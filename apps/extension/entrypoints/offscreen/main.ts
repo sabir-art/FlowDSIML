@@ -59,6 +59,13 @@ let micDenied = false;
 let camDenied = false;
 /** Pistes du micro de l'enregistrement en cours (coupées par la barre). */
 let micTracks: MediaStreamTrack[] = [];
+/** P0 : minuterie du montage onglet + webcam (requestAnimationFrame ne tourne pas hors écran). */
+let camTimer: ReturnType<typeof setInterval> | null = null;
+/** Montage arrêté : à la fin, à l'annulation, ou avant un nouvel enregistrement. */
+const stopCompose = () => {
+  if (camTimer !== null) clearInterval(camTimer);
+  camTimer = null;
+};
 let mime = 'video/webm';
 let meta: Start['meta'] | null = null;
 
@@ -156,7 +163,6 @@ async function start(m: Start) {
       c.height = preview.videoHeight || 720;
       const g = c.getContext('2d')!;
       const draw = () => {
-        if (!recorder) return;
         g.drawImage(preview!, 0, 0, c.width, c.height);
         const r = 60;
         const cx = c.width - r - 24;
@@ -167,10 +173,13 @@ async function start(m: Start) {
         g.clip();
         g.drawImage(camEl, cx - r, cy - r, r * 2, r * 2);
         g.restore();
-        requestAnimationFrame(draw);
       };
+      // Un document hors écran n'est jamais affiché : requestAnimationFrame n'y tourne pas, la vidéo
+      // restait vide. Minuterie à 15 images par seconde, et une première image avant le démarrage
+      stopCompose();
       video = c.captureStream(15);
-      requestAnimationFrame(draw);
+      draw();
+      camTimer = setInterval(draw, 1000 / 15);
     } catch {
       // Webcam refusée ou absente : vidéo de l'onglet seule, et alerte dans la barre
       camDenied = true;
@@ -208,6 +217,7 @@ async function stop(durationMs: number, blurredZones: number) {
   r.stop();
   await done;
   recorder = null;
+  stopCompose();
   tracks.forEach((t) => t.stop());
   const blob = new Blob(chunks, { type: mime.split(';')[0] });
   await videoStore.put({
@@ -268,6 +278,7 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
   if (m.type === 'fd:rec-cancel') {
     recorder?.stop();
     recorder = null;
+    stopCompose();
     tracks.forEach((t) => t.stop());
     return Promise.resolve(true);
   }
