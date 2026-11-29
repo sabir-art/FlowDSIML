@@ -2,13 +2,19 @@
  * P0 du client : vidéo avec micro ou webcam, « ni son ni caméra ». Le document hors écran ne peut pas
  * afficher la demande d'autorisation de Chrome. Extension construite (WXT_E2E=1) et chargée, faux
  * périphériques de Chrome ; les autorisations de l'origine de l'extension sont posées par CDP, comme les
- * réponses d'une personne.
- *  1. autorisation non encore donnée : rien n'est enregistré, la page « Autoriser le micro » s'ouvre ;
- *  2. accordée sur cette page : la capture attendue démarre, AVEC le micro, et la page se ferme ;
- *  3. refusée : message clair dans la popup (« Micro bloqué : autorisez-le pour TutoClick dans Chrome. »),
- *     et sur la page, avec comment faire et « Continuer sans micro ni caméra » ;
- *  4. webcam : même traitement (« Autoriser la caméra »), capture avec la webcam ;
- *  5. continuer sans : la capture démarre sans micro.
+ * réponses d'une personne. Plan de recette de l'UX (docs/ux/recettes/p0-micro-webcam-capture-video).
+ *  1. autorisation non encore donnée : rien n'est enregistré, la page « Autoriser le micro » s'ouvre
+ *     (focus sur « Autoriser ») ; demande fermée : « Le micro est bloqué », comment faire, « Continuer
+ *     sans le micro », « Réessayer » ; une seule page à la fois ;
+ *  2. accordée dans Chrome : la page le voit sans recharger, la capture démarre AVEC le micro, sans
+ *     second clic, et la page se ferme ; déjà accordée : capture directe, sans page ;
+ *  3. refusée : message clair dans la popup, et la page s'ouvre sur le refus ;
+ *  4. webcam : « Autoriser la webcam » seulement (micro déjà accordé), capture avec la webcam ;
+ *  5. refus partiel : micro accordé, webcam refusée : seule la webcam est signalée, « Continuer sans la
+ *     webcam » enregistre avec le micro ;
+ *  6. accès perdu pendant l'enregistrement : la barre le dit, avec « Autoriser », et l'enregistrement
+ *     continue ; le lien ouvre la page ;
+ *  7. page à 390 px : pas de défilement horizontal, boutons en pleine largeur, cibles de 44 px.
  * Prérequis : node e2e/mock-supabase.cjs, node e2e/banc/serveur.cjs, build WXT_E2E=1.
  * Usage : node e2e/banc/micro-autorisation.cjs [SHOTS_DIR=…]
  */
@@ -33,6 +39,7 @@ const until = async (fn, ms = 15000) => {
   }
   return false;
 };
+const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
 
 (async () => {
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-micro-')), {
@@ -86,8 +93,10 @@ const until = async (fn, ms = 15000) => {
     await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }));
     await until(async () => !(await status()).recording, 8000);
   };
+  const permPages = () => ctx.pages().filter((p) => p.url().includes('/permissions.html'));
   const pageOpened = () =>
-    ctx.waitForEvent('page', { predicate: (p) => p.url().includes('/permissions.html') });
+    ctx.waitForEvent('page', { predicate: (p) => p.url().includes('/permissions.html'), timeout: 8000 });
+  const failed = (p) => until(async () => !(await p.locator('#alert').isHidden()), 8000);
 
   // ===== 1. Autorisation non encore donnée =====
   ok(
@@ -105,27 +114,37 @@ const until = async (fn, ms = 15000) => {
   ok(
     /mic=1&camera=0/.test(perm1.url()) &&
       (await perm1.getByRole('heading').innerText()) === 'Autoriser le micro' &&
-      /seulement pendant une capture vidéo que vous lancez/.test(await perm1.locator('#intro').innerText()),
-    `page « Autoriser le micro » ouverte dans un onglet (${perm1.url().replace(origin, '')})`,
+      sp(await perm1.locator('#intro').innerText()) ===
+        'Chrome va vous demander l’accès. Il ne sert que pendant vos enregistrements vidéo : votre voix, et l’image de la webcam dans un coin.' &&
+      (await perm1.locator('#devs li').count()) === 1 &&
+      (await perm1.locator('#devs li svg[data-icon=mic]').count()) === 1,
+    `page « Autoriser le micro » dans un onglet, une ligne Micro avec son icône (${perm1.url().replace(origin, '')})`,
   );
-  // Sans réponse automatique, la demande de Chrome est fermée : la page le dit, pas d'échec silencieux
-  await until(async () => !(await perm1.locator('#alert').isHidden()), 6000);
-  const alerte = (await perm1.locator('#alert').isVisible()) ? await perm1.locator('#alert').innerText() : '';
+  await failed(perm1);
+  const a1 = sp(await perm1.locator('#alert').innerText());
   ok(
-    /Micro bloqué\s?: autorisez-le pour TutoClick dans Chrome\./.test(alerte) &&
-      /Paramètres des sites/.test(alerte) &&
-      (await perm1.getByRole('button', { name: 'Continuer sans micro ni caméra' }).isVisible()),
-    `demande fermée ou refusée : message clair, comment faire, « Continuer sans » (${alerte.replace(/\s+/g, ' ').slice(0, 90)})`,
+    /^Le micro est bloqué Cliquez sur l’icône à gauche de l’adresse de cette page, mettez Micro sur « Autoriser », puis revenez ici\.$/.test(
+      a1,
+    ) &&
+      (await perm1.getByRole('button', { name: 'Continuer sans le micro' }).isVisible()) &&
+      (await perm1.getByRole('button', { name: 'Réessayer' }).isVisible()) &&
+      (await perm1.getByRole('button', { name: 'Autoriser' }).isHidden()),
+    `demande fermée : « Le micro est bloqué », comment faire, « Continuer sans le micro », « Réessayer » (${a1.slice(0, 60)})`,
   );
   if (SHOTS) await perm1.screenshot({ path: `${SHOTS}/autorisation-micro-bloque.png` });
+  // Une seule page à la fois : un second Démarrer la ramène au premier plan
+  await start({ mic: true, webcam: false });
+  await popup.waitForTimeout(800);
+  ok(permPages().length === 1, `un second Démarrer ne rouvre pas de page (${permPages().length} ouverte)`);
+  const perm1b = permPages()[0];
+  await failed(perm1b);
 
-  // ===== 2. Accordée : la capture repart avec le micro, la page se ferme =====
+  // ===== 2. Accordée dans Chrome : la page le voit sans recharger, la capture démarre =====
+  const closed = perm1b.waitForEvent('close', { timeout: 10000 });
   await perm('microphone', 'granted');
-  const closed = perm1.waitForEvent('close');
-  await perm1.getByRole('button', { name: 'Autoriser' }).click();
   ok(
     await until(async () => (await status()).recording === true),
-    'autorisé sur la page : la capture attendue démarre',
+    'accordée dans Chrome : la capture démarre sans second clic',
   );
   const s2 = await status();
   ok(
@@ -140,8 +159,6 @@ const until = async (fn, ms = 15000) => {
     'la page d’autorisation se ferme',
   );
   await cancel();
-
-  // Accordé dès le départ : aucune page, la capture démarre directement avec le micro
   let ouverte = false;
   const guet = (p) => p.url().includes('/permissions.html') && (ouverte = true);
   ctx.on('page', guet);
@@ -150,19 +167,60 @@ const until = async (fn, ms = 15000) => {
     (await until(async () => (await status()).recording === true)) &&
       (await status()).micOn === true &&
       !ouverte,
-    'déjà accordé : capture directe avec le micro, sans page',
+    'déjà accordée : capture directe avec le micro, sans page',
   );
   ctx.off('page', guet);
+
+  // ===== 6. Accès perdu pendant l'enregistrement =====
+  await page.bringToFront();
+  // Autorisation retirée dans Chrome : le document hors écran voit la piste du micro finir et prévient le
+  // service. Le faux micro ne s'arrête pas quand CDP retire l'autorisation : on envoie ce même message.
+  await perm('microphone', 'denied');
+  await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:media-lost', kind: 'mic' }));
+  const bar = page.locator('[data-fd-ui]').first();
+  const lost = await until(
+    () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('[data-fd-ui]')].some((h) => {
+          const a = h.shadowRoot?.querySelector('.alert');
+          return a && !a.hidden && /Le micro n’est pas autorisé/.test(a.textContent);
+        }),
+      ),
+    8000,
+  );
+  const sLost = await status();
+  ok(
+    lost && sLost.recording === true,
+    `accès perdu en cours de route : la barre le dit, l’enregistrement continue (${sLost.recording})`,
+  );
+  if (lost) {
+    const p6 = pageOpened();
+    await page.evaluate(() => {
+      for (const h of document.querySelectorAll('[data-fd-ui]'))
+        h.shadowRoot?.querySelector('.alert-allow')?.click();
+    });
+    const perm6 = await p6.catch(() => null);
+    ok(!!perm6 && /later=1/.test(perm6.url()), 'lien « Autoriser » de la barre : la page s’ouvre');
+    await perm6?.close();
+  } else ok(false, 'lien « Autoriser » de la barre : la page s’ouvre');
+  void bar;
   await cancel();
 
-  // ===== 3. Refusée : message clair dans la popup =====
-  await perm('microphone', 'denied');
+  // ===== 3. Refusée : message clair dans la popup, la page s'ouvre sur le refus =====
+  const p3 = pageOpened();
   const r3 = await start({ mic: true, webcam: false });
+  const perm3 = await p3;
   ok(
     !(await status()).recording &&
       /^Micro bloqué\s?: autorisez-le pour TutoClick dans Chrome\.$/.test(r3?.lastError ?? ''),
     `refusée : pas d’enregistrement muet, « ${r3?.lastError} » dans la popup`,
   );
+  await failed(perm3);
+  ok(
+    /Le micro est bloqué/.test(await perm3.locator('#alert').innerText()),
+    'refusée : la page dit ce qui est bloqué',
+  );
+  await perm3.close();
 
   // ===== 4. Webcam : même traitement =====
   await perm('microphone', 'granted');
@@ -173,34 +231,79 @@ const until = async (fn, ms = 15000) => {
   ok(
     r4?.accessAsked === true &&
       /mic=0&camera=1/.test(perm4.url()) &&
-      (await perm4.getByRole('heading').innerText()) === 'Autoriser la caméra',
-    'webcam non encore autorisée : « Autoriser la caméra » seulement (le micro est déjà accordé)',
+      (await perm4.getByRole('heading').innerText()) === 'Autoriser la webcam' &&
+      (await perm4.locator('#devs li svg[data-icon=video]').count()) === 1,
+    'webcam non encore autorisée : « Autoriser la webcam » seulement (le micro est déjà accordé)',
   );
-  await until(async () => !(await perm4.locator('#alert').isHidden()), 6000);
+  await failed(perm4);
   ok(
-    /Caméra bloquée\s?: autorisez-la pour TutoClick dans Chrome\./.test(
-      await perm4.locator('#alert').innerText(),
-    ),
-    'caméra : message clair sur la page',
+    /La webcam est bloquée/.test(await perm4.locator('#alert').innerText()),
+    'webcam : message clair sur la page',
   );
   await perm('camera', 'granted');
-  await perm4.getByRole('button', { name: 'Autoriser' }).click();
-  ok(await until(async () => (await status()).recording === true), 'caméra autorisée : la capture démarre');
+  ok(await until(async () => (await status()).recording === true), 'webcam accordée : la capture démarre');
   const s4 = await status();
   ok(s4.micOn === true && !s4.camDenied, `capture avec micro et webcam (camDenied ${s4.camDenied})`);
   await cancel();
 
-  // ===== 5. Continuer sans micro ni caméra =====
-  await perm('microphone', 'prompt');
+  // ===== 5. Refus partiel : micro accordé, webcam refusée =====
+  await perm('camera', 'denied');
   const p5 = pageOpened();
-  await start({ mic: true, webcam: false });
+  const r5 = await start({ mic: true, webcam: true });
   const perm5 = await p5;
-  await perm5.getByRole('button', { name: 'Continuer sans micro ni caméra' }).waitFor({ timeout: 8000 });
-  if (SHOTS) await perm5.screenshot({ path: `${SHOTS}/autorisation-continuer-sans.png` });
-  await perm5.getByRole('button', { name: 'Continuer sans micro ni caméra' }).click();
-  ok(await until(async () => (await status()).recording === true), '« Continuer sans » : la capture démarre');
-  ok(!(await status()).micOn, 'sans micro, comme choisi');
+  await failed(perm5);
+  ok(
+    /^Webcam bloquée/.test(r5?.lastError ?? '') &&
+      (await perm5.locator('#devs li').count()) === 1 &&
+      /La webcam est bloquée/.test(await perm5.locator('#alert').innerText()) &&
+      !/micro/i.test(await perm5.locator('#alert').innerText()),
+    'refus partiel : seule la webcam est signalée',
+  );
+  if (SHOTS) await perm5.screenshot({ path: `${SHOTS}/autorisation-webcam-bloquee.png` });
+  await perm5.getByRole('button', { name: 'Continuer sans la webcam' }).click();
+  ok(
+    await until(async () => (await status()).recording === true),
+    '« Continuer sans la webcam » : la capture démarre',
+  );
+  const s5 = await status();
+  const pref = await popup.evaluate(async () => (await chrome.storage.local.get('fd.webcam'))['fd.webcam']);
+  ok(
+    s5.micOn === true && pref === false,
+    `avec le micro, sans la webcam ; le popup le retient (micOn ${s5.micOn})`,
+  );
   await cancel();
+
+  // ===== 7. Page à 390 px =====
+  await perm('microphone', 'prompt');
+  await perm('camera', 'prompt');
+  const p7 = pageOpened();
+  await start({ mic: true, webcam: true });
+  const perm7 = await p7;
+  await perm7.setViewportSize({ width: 390, height: 844 });
+  await failed(perm7);
+  const m7 = await perm7.evaluate(() => {
+    const bs = [...document.querySelectorAll('.perm-acts .bt')].filter((b) => !b.hidden);
+    const card = document.querySelector('.perm').getBoundingClientRect();
+    return {
+      over: document.documentElement.scrollWidth - window.innerWidth,
+      full: bs.every(
+        (b) => Math.abs(b.getBoundingClientRect().width - bs[0].getBoundingClientRect().width) < 1,
+      ),
+      h: Math.min(...bs.map((b) => b.getBoundingClientRect().height)),
+      stacked: bs.length > 1 && bs[1].getBoundingClientRect().top > bs[0].getBoundingClientRect().bottom,
+      w: Math.round(card.width),
+    };
+  });
+  ok(
+    m7.over <= 0 && m7.full && m7.stacked && m7.h >= 44,
+    `390 px : pas de défilement, boutons empilés en pleine largeur, 44 px (${JSON.stringify(m7)})`,
+  );
+  ok(
+    (await perm7.getByRole('heading').innerText()) === 'Autoriser le micro et la webcam' &&
+      (await perm7.getByRole('button', { name: 'Continuer sans les deux' }).isVisible()),
+    'micro et webcam : titre et « Continuer sans les deux »',
+  );
+  if (SHOTS) await perm7.screenshot({ path: `${SHOTS}/autorisation-390.png`, fullPage: true });
 
   await ctx.close();
 })().catch((e) => {

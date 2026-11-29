@@ -121,6 +121,12 @@ async function start(m: Start) {
     try {
       mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       tracks.push(...mic.getTracks());
+      // Autorisation retirée ou micro débranché en cours de route : la barre le dit (sans s'arrêter)
+      for (const t of mic.getAudioTracks())
+        t.addEventListener('ended', () => {
+          if (recorder)
+            void browser.runtime.sendMessage({ type: 'fd:media-lost', kind: 'mic' }).catch(() => {});
+        });
     } catch {
       // Refus du micro : l'enregistrement continue sans son (alerte dans la barre)
       micDenied = true;
@@ -136,6 +142,11 @@ async function start(m: Start) {
     try {
       const cam = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 320 } });
       tracks.push(...cam.getTracks());
+      for (const t of cam.getVideoTracks())
+        t.addEventListener('ended', () => {
+          if (recorder)
+            void browser.runtime.sendMessage({ type: 'fd:media-lost', kind: 'camera' }).catch(() => {});
+        });
       const camEl = document.createElement('video');
       camEl.muted = true;
       camEl.srcObject = cam;

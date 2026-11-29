@@ -222,10 +222,12 @@ export default defineContentScript({
         .toast,.alert{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
           border-radius:10px;background:#16181d;color:#fff;font:500 13px system-ui,sans-serif}
         .alert{background:#7a1f12}
+        .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;cursor:pointer}
+        .alert-allow:focus-visible{outline:2px solid #fff;outline-offset:2px}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
-      <div class="alert" role="alert" hidden></div>
+      <div class="alert" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
       ${barMarkup({
         label: s.recBar,
         name: s.barVideo,
@@ -265,7 +267,10 @@ export default defineContentScript({
     const alertEl = $<HTMLDivElement>('.alert');
     let warned = false;
     let stopped = false;
-    let micShown = false;
+    let micShown = '';
+    alertEl
+      .querySelector('.alert-allow')!
+      .addEventListener('click', () => void send({ type: 'fd:video-allow' }));
 
     function finish() {
       if (stopped) return;
@@ -298,13 +303,20 @@ export default defineContentScript({
       micBtn.hidden = !st.micOn;
       if (st.micOn) paintMic(!st.micMuted);
       // P0 : micro ou webcam refusé ou absent au démarrage, dit clairement (un seul message à la fois)
-      if ((st.micDenied || st.camDenied) && !micShown) {
-        micShown = true;
-        alertEl.textContent = [st.micDenied ? s.micDenied : '', st.camDenied ? s.camDenied : '']
+      // Le message reste, avec le lien « Autoriser » qui ouvre la page d'autorisation (recette UX)
+      const lost = `${st.micDenied ? 'm' : ''}${st.camDenied ? 'c' : ''}`;
+      if (lost && lost !== micShown) {
+        micShown = lost;
+        alertEl.querySelector('.alert-t')!.textContent = [
+          st.micDenied ? s.micDenied : '',
+          st.camDenied ? s.camDenied : '',
+        ]
           .filter(Boolean)
           .join(' ');
+        const allow = alertEl.querySelector<HTMLButtonElement>('.alert-allow')!;
+        allow.textContent = s.barAllow;
+        allow.hidden = false;
         alertEl.hidden = false;
-        setTimeout(() => (alertEl.hidden = true), 8000);
       }
       if (!warned && ms >= WARN_MS) {
         warned = true;

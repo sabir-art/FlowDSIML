@@ -36,7 +36,8 @@ export type CaptureMode = 'clicks' | 'video' | 'mobile' | 'html';
 export type PopupRequest =
   /** P0 : page d'autorisation, accès accordé (relancer la capture) ou refusé (continuer sans). */
   | { type: 'fd:media-ready' }
-  | { type: 'fd:media-skip' }
+  /** Continuer sans le périphérique refusé ou absent (l'autre reste). */
+  | { type: 'fd:media-skip'; mic?: boolean; webcam?: boolean }
   | {
       type: 'fd:start';
       workspaceId: string;
@@ -99,6 +100,8 @@ export type VideoBarRequest =
   | { type: 'fd:video-mic' }
   /** L60 §2 : fin du compte à rebours, l'enregistrement commence. */
   | { type: 'fd:video-go' }
+  /** P0 : lien « Autoriser » de la barre (micro ou webcam non autorisé) : ouvre la page d'autorisation. */
+  | { type: 'fd:video-allow' }
   | { type: 'fd:video-blurs'; count: number }
   /** EXT-02 §4 : données repérées (extrait masqué, origine) et leurs positions relevées dans la page. */
   | {
