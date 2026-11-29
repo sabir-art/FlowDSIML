@@ -156,3 +156,74 @@ Demandes concernées : P0 micro et webcam de la capture vidéo, 9777c0e (page d'
 | 12 | Clavier et lecteur d'écran | **VERT** | Ordre logique, focus de 2 px, zones status et alert. Une remarque : le focus initial (point 2). |
 | 13 | Textes | **ROUGE** | Corrections exactes en FR et EN ci-dessus. |
 | 14 | Sécurité | **VERT** | La page n'appelle que l'extension (`runtime.sendMessage`). Le manifeste et les permissions sont inchangés. Données fictives. |
+
+## Contre-recette sur cbb1ab7 → 466ad97 (29/11) : ROUGE, à cause de la webcam (la vidéo est vide)
+
+**Banc** :
+- `claude/dev-mvp` à 466ad97 (extension 0.3.5), construite comme en CI (`WXT_E2E=1`) ;
+- faux Supabase local, site d'essai du banc, faux micro et fausse caméra de Chromium ;
+- autorisations posées par CDP ;
+- 1280 × 800 et 390 px, en clair et en sombre.
+
+**Tests** :
+- e2e du dev `banc/micro-autorisation.cjs` : **29/29** ;
+- mon scénario `_ux-p0e.cjs` (tous les états, clavier, 390 px, barre), en clair et en sombre ;
+- `_ux-p0f.cjs` : la page avec micro et webcam bloqués ; puis **4 enregistrements réels lus dans le fichier** : micro seul, webcam seule, micro + webcam, et un témoin sans les deux. Pour chacun, la vidéo est lue dans IndexedDB, la piste audio est décodée (`decodeAudioData`), et une image est lue à 2 s.
+
+### Le défaut bloquant : avec la webcam, le fichier est vide
+
+| Enregistrement | Fichier | Son (RMS, crête) | Image à 2 s |
+| --- | --- | --- | --- |
+| Témoin, sans micro ni webcam | 15 066 octets | aucune piste (normal) | onglet visible |
+| Micro seul | 20 235 octets | **0,096, 1,04** : la tonalité du faux micro | onglet visible |
+| Webcam seule | **0 octet** | — | noire |
+| Micro + webcam | **0 octet** | — | noire |
+
+- **Le micro est réparé.** La piste audio est bien dans le fichier et elle n'est pas muette.
+- **La webcam ne l'est pas : toute vidéo avec la webcam est vide.** L'enregistrement semble avoir lieu (la barre tourne, `camDenied: false`), mais le fichier remis à la revue fait 0 octet.
+- **Cause, dans le code** (`offscreen/main.ts`, l. 158-173) : avec la webcam, l'image de l'onglet et le rond de la webcam sont composés dans un canvas, redessiné par `requestAnimationFrame`. Or un document hors écran n'est jamais affiché, et `requestAnimationFrame` n'y tourne pas. Le canvas ne reçoit donc aucune image, `captureStream(15)` ne produit rien, et `MediaRecorder` n'écrit rien. Le faux flux d'onglet du banc, lui, est redessiné par `setInterval` et s'enregistre bien (témoin à 15 Ko). Ce n'est donc pas un effet du banc.
+- **Correction attendue** :
+  - redessiner avec un minuteur (`setInterval(draw, 1000 / 15)`) au lieu de `requestAnimationFrame`, et dessiner une première image avant `recorder.start()` ;
+  - arrêter le minuteur à la fin de l'enregistrement ;
+  - ajouter à l'e2e un enregistrement avec la webcam, dont le fichier fait plus de 5 000 octets et dont le rond en bas à droite n'est pas noir.
+- Le défaut existait avant le P0. Mais le P0 du client dit justement « ni son **ni caméra** » : il n'est réglé qu'à moitié.
+
+Captures : `466ad97-video-micro-seul-image-a-2s.png` (image lue dans le fichier) et `466ad97-video-micro-et-webcam-vide.png` (noire).
+
+### Verdict selon les 14 points
+
+| # | Point | Verdict | Mesure |
+| --- | --- | --- | --- |
+| 1 | Quand la page s'ouvre | **VERT** | Seulement s'il manque une autorisation, et une seule page : un 2e Démarrer ne rouvre rien (e2e). |
+| 2 | Page d'autorisation | **VERT** | Une ligne par périphérique, avec icônes Lucide `mic` et `video`, et un état coché ou en alerte. Focus sur le titre à chaque état. |
+| 3 | Accordé | **VERT** | Plus de boutons ; la capture repart sans 2e clic et la page se ferme. Les pistes de la page sont arrêtées aussitôt. |
+| 4 | Vrai son et vraie webcam dans le fichier | **ROUGE** | Son : VERT (mesuré dans le fichier). Webcam : fichier de 0 octet (voir plus haut). |
+| 5 | Refusé | **VERT** | Titre « Le micro est bloqué » (variantes webcam, et les deux), comment faire. Boutons : Ouvrir les réglages de Chrome, Réessayer, Continuer sans… Débloqué dans Chrome : la vidéo démarre seule et la page se ferme (mesuré). Le bouton des réglages ouvre bien la page de TutoClick (e2e). |
+| 6 | Refus partiel | **VERT** | Seule la webcam est signalée ; « Continuer sans la webcam » garde le micro. |
+| 7 | Aucun périphérique, périphérique occupé | **VERT** | Leurs propres messages, avec Réessayer et Continuer sans le micro ; plus jamais « bloqué » à tort. Demande fermée : « La demande de Chrome a été fermée. Cliquez sur Autoriser pour la rouvrir. », simulée comme dans l'e2e du dev. |
+| 8 | Accès perdu pendant l'enregistrement | **VERT** | La barre dit « Micro bloqué par Chrome : la vidéo continue sans son. » avec « Débloquer ». L'enregistrement continue ; « Débloquer » ouvre la page (`later=1`). |
+| 9 | Pas de nouvelle demande | **VERT** | Déjà accordé : capture directe, sans page. |
+| 10 | 390 px | **VERT** | Pas de défilement ; boutons empilés en pleine largeur, 44 px, le principal en premier. Pareil à 600 px. |
+| 11 | Clair et sombre | **VERT** | Page, alerte et barre lisibles dans les deux thèmes. |
+| 12 | Clavier et lecteur d'écran | **VERT** | Ordre : Autoriser puis Continuer sans… Focus de 2 px. Le titre reçoit le focus à chaque changement d'état ; zones status et alert. |
+| 13 | Textes | **VERT**, 2 remarques | FR et EN conformes au rapport. Remarques plus bas. |
+| 14 | Sécurité | **VERT** | La page ne parle qu'à l'extension. Manifeste inchangé. Données fictives. |
+
+Popup : je ne peux pas l'afficher sur mon banc (ouverte dans un onglet, elle se prend pour la page à capturer). L'e2e du dev vérifie « Micro bloqué par Chrome. » avec « Débloquer », qui ouvre la page en état bloqué.
+
+### Remarques non bloquantes (textes)
+
+1. `permGrantedLater` : « C'est autorisé. Il servira à votre prochaine vidéo. » « Il » ne va ni pour la webcam ni pour les deux. → « C'est autorisé. Ce sera pris en compte à votre prochaine vidéo. » (EN : « Allowed. It will apply to your next video. »)
+2. **Aucun micro** ou **micro occupé** : le titre reste « Autoriser le micro », avec l'intro « Chrome va vous demander… », alors qu'aucune demande n'aura lieu. Proposition :
+   - titres « Aucun micro trouvé » et « Le micro est déjà utilisé » (variantes webcam) ;
+   - intro « Sans micro, la vidéo sera muette. » ;
+   - les messages de l'alerte restent tels quels.
+
+Captures :
+- `466ad97-light-1-demande-fermee(-390).png`, `466ad97-dark-1-demande-fermee.png` ;
+- `466ad97-light-2-aucun-micro.png`, `466ad97-dark-3-micro-occupe.png` ;
+- `466ad97-light-4-micro-bloque(-390).png`, `466ad97-dark-4-micro-bloque-390.png` ;
+- `466ad97-light-6-deux-bloques.png` ;
+- `466ad97-light-7-barre-acces-perdu.png`, `466ad97-dark-7-barre-acces-perdu.png`.
+
+Demandes concernées : P0 micro et webcam, contre-recette sur cbb1ab7 → 466ad97 (14 points, accès perdu, piste audio et webcam mesurées dans le fichier, textes FR et EN, clair, sombre et 390 px).
