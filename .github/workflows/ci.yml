@@ -563,6 +563,9 @@ jobs:
           # Vidéo de bout en bout sur un faux flux d'onglet (build des e2e seulement)
           node e2e/banc/etat-video.cjs | tee /tmp/banc-video.log
           ! grep -q '^NOT OK' /tmp/banc-video.log
+          # P0 : micro et webcam, autorisation non encore donnée, accordée, refusée (faux périphériques)
+          node e2e/banc/micro-autorisation.cjs | tee /tmp/banc-micro.log
+          ! grep -q '^NOT OK' /tmp/banc-micro.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
         if: always()
         env:

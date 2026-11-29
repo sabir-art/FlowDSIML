@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { AUDIO_BPS, VIDEO_BPS, pickMime, type Mark, type Zone } from '@/lib/video';
 import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } from '@/lib/videoMasks';
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
+import { asPermState, type MediaStates } from '@/lib/mediaAccess';
 
 /**
  * F7 : document hors écran (MV3) qui enregistre l'onglet. Flux de l'onglet (tabCapture), micro et
@@ -41,7 +42,9 @@ type Msg =
     }
   | { type: 'fd:rec-cancel' }
   /** L60 §2 : bouton Micro de la barre (piste coupée, l'enregistrement continue). */
-  | { type: 'fd:rec-mic'; on: boolean };
+  | { type: 'fd:rec-mic'; on: boolean }
+  /** P0 : état des autorisations micro et caméra de l'extension (même origine que ce document). */
+  | { type: 'fd:media-state' };
 
 let recorder: MediaRecorder | null = null;
 let chunks: Blob[] = [];
@@ -53,6 +56,7 @@ let masks = new Map<string, VideoMask>();
 let frames: Blob[] = [];
 let hasVoice = false;
 let micDenied = false;
+let camDenied = false;
 /** Pistes du micro de l'enregistrement en cours (coupées par la barre). */
 let micTracks: MediaStreamTrack[] = [];
 let mime = 'video/webm';
@@ -99,6 +103,9 @@ async function start(m: Start) {
   masks = new Map();
   frames = [];
   meta = m.meta;
+  // Remis à zéro à chaque enregistrement (un refus passé ne vaut pas pour le suivant)
+  micDenied = false;
+  camDenied = false;
   const tab =
     import.meta.env.WXT_E2E === '1' && m.streamId === FAKE_STREAM
       ? fakeTabStream()
@@ -154,7 +161,8 @@ async function start(m: Start) {
       video = c.captureStream(15);
       requestAnimationFrame(draw);
     } catch {
-      /* webcam refusée : vidéo de l'onglet seule */
+      // Webcam refusée ou absente : vidéo de l'onglet seule, et alerte dans la barre
+      camDenied = true;
     }
   }
   micTracks = mic?.getAudioTracks() ?? [];
@@ -167,7 +175,19 @@ async function start(m: Start) {
   });
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   recorder.start(1000);
-  return { micDenied };
+  return { micDenied, camDenied };
+}
+
+/** État des autorisations ; API absente ou nom refusé : « à demander ». */
+async function mediaStates(): Promise<MediaStates> {
+  const q = async (name: string) => {
+    try {
+      return asPermState((await navigator.permissions.query({ name: name as PermissionName })).state);
+    } catch {
+      return asPermState(null);
+    }
+  };
+  return { mic: await q('microphone'), camera: await q('camera') };
 }
 
 async function stop(durationMs: number, blurredZones: number) {
@@ -199,6 +219,7 @@ async function stop(durationMs: number, blurredZones: number) {
 browser.runtime.onMessage.addListener((msg: unknown) => {
   const m = msg as Msg;
   if (m.type === 'fd:rec-start') return start(m).catch((e: Error) => ({ error: e.message }));
+  if (m.type === 'fd:media-state') return mediaStates();
   if (m.type === 'fd:rec-pause') return void recorder?.pause();
   if (m.type === 'fd:rec-mic') {
     for (const t of micTracks) t.enabled = m.on;

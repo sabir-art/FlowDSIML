@@ -19,6 +19,7 @@ import { APP_URL, DEBUGGER } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode, frameFor } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
+import { PENDING_MEDIA_KEY, accessPagePath, accessPlan, type MediaStates } from '@/lib/mediaAccess';
 import {
   ASSET_MAX_BYTES,
   ASSET_TIMEOUT_MS,
@@ -421,6 +422,37 @@ async function fullCapture(dataUrl: string, msg: ClickPayload) {
   };
 }
 
+/** L60, banc : faux flux d'onglet des e2e (voir offscreen/main.ts). */
+const FAKE_TAB_STREAM = 'fd-e2e-faux-flux';
+
+/**
+ * P0 : la page d'autorisation a obtenu l'accès (ou la personne continue sans) : la capture attendue
+ * repart, avec un nouveau flux de l'onglet obtenu ici (comme l'exemple d'enregistrement hors écran de
+ * Chrome : le service y a droit tant que l'extension a été ouverte sur cet onglet).
+ */
+async function resumeMedia(without: boolean, pageTab?: number): Promise<{ ok: boolean; error?: string }> {
+  const req = (await browser.storage.local.get(PENDING_MEDIA_KEY))[PENDING_MEDIA_KEY] as
+    Extract<PopupRequest, { type: 'fd:start' }> | undefined;
+  await browser.storage.local.remove(PENDING_MEDIA_KEY);
+  if (!req) return { ok: false, error: 'NO_PENDING' };
+  let streamId = req.streamId;
+  try {
+    if (!streamId)
+      streamId = await (
+        browser as unknown as {
+          tabCapture: { getMediaStreamId(o: { targetTabId: number }): Promise<string> };
+        }
+      ).tabCapture.getMediaStreamId({ targetTabId: req.tabId });
+    await browser.tabs.update(req.tabId, { active: true });
+    const st = await start({ ...req, streamId, ...(without ? { mic: false, webcam: false } : {}) });
+    if (!st.recording) return { ok: false, error: st.lastError ?? 'NOT_STARTED' };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message ?? 'STREAM' };
+  }
+  if (pageTab !== undefined) void browser.tabs.remove(pageTab).catch(() => undefined);
+  return { ok: true };
+}
+
 async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<RecordingStatus> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error('Non connecté');
@@ -445,8 +477,29 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   }
   if (mode === 'video') {
     if (!req.streamId) throw new Error("Flux de l'onglet indisponible.");
-    await videoStore.clear();
     await ensureOffscreen();
+    // P0 : le document hors écran ne peut pas demander le micro ni la caméra. Accès à demander : une page
+    // de l'extension s'ouvre dans un onglet et relancera la capture ; refusé : message clair
+    if (req.mic || req.webcam) {
+      const st = (await browser.runtime.sendMessage({ type: 'fd:media-state' })) as MediaStates;
+      const plan = accessPlan({ mic: !!req.mic, webcam: !!req.webcam }, st);
+      if (plan.action === 'blocked')
+        throw new Error(
+          plan.mic && plan.camera ? strings.bothBlocked : plan.mic ? strings.micBlocked : strings.camBlocked,
+        );
+      if (plan.action === 'ask') {
+        // Le flux de l'onglet expire vite : il est redemandé à la relance (sauf le faux flux des e2e)
+        const keep = import.meta.env.WXT_E2E === '1' && req.streamId === FAKE_TAB_STREAM;
+        await browser.storage.local.set({
+          [PENDING_MEDIA_KEY]: { ...req, streamId: keep ? req.streamId : undefined },
+        });
+        await browser.tabs.create({
+          url: browser.runtime.getURL(accessPagePath(plan) as '/permissions.html'),
+        });
+        return { ...(await getState()), accessAsked: true };
+      }
+    }
+    await videoStore.clear();
     const tab = await browser.tabs.get(req.tabId);
     const r = (await browser.runtime.sendMessage({
       type: 'fd:rec-start',
@@ -460,7 +513,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
         viewport: null,
         url: (tab.url ?? '').slice(0, 2000),
       },
-    })) as { micDenied?: boolean; error?: string };
+    })) as { micDenied?: boolean; camDenied?: boolean; error?: string };
     if (r?.error) throw new Error(r.error);
     const state = await setState({
       recording: true,
@@ -477,6 +530,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       pausedMs: 0,
       countdown: true,
       micDenied: !!r?.micDenied,
+      camDenied: !!req.webcam && !!r?.camDenied,
       micOn: !!req.mic && !r?.micDenied,
       micMuted: false,
       blurredZones: 0,
@@ -1103,6 +1157,8 @@ export default defineBackground(() => {
       });
     const p = m as PopupRequest;
     if (p.type === 'fd:status') return getState();
+    if (p.type === 'fd:media-ready') return resumeMedia(false, sender.tab?.id);
+    if (p.type === 'fd:media-skip') return resumeMedia(true, sender.tab?.id);
     if (p.type === 'fd:start')
       return start(p).catch((e: unknown) => setState({ lastError: (e as Error).message ?? String(e) }));
     if (m.type === 'fd:stop') return stop();
