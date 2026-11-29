@@ -137,3 +137,22 @@ Rendu proposé, sur la vraie page avec les textes injectés (aucun changement au
 - Le bouton « Ouvrir les réglages de Chrome » sur la version stable : vérifié ici sur Chromium de test seulement.
 
 Demandes concernées : P0 micro et webcam de la capture vidéo, 9777c0e (page d'autorisation, cas pas encore donnée, accordée, refusée et « Continuer sans », textes de la popup, de la page et de la barre, clair et sombre, 390 px, clavier et lecteur d'écran).
+
+## Verdict selon les 14 points du plan de recette
+
+| # | Point | Verdict | Mesure |
+| --- | --- | --- | --- |
+| 1 | Quand la page s'ouvre | **VERT** | Elle s'ouvre seulement s'il manque une autorisation : jamais si tout est accordé, et seul ce qui manque est demandé. Le cas d'un 2e Démarrer avec la page déjà ouverte n'a pas été mesuré. |
+| 2 | Page d'autorisation | **ROUGE léger** | Identité et carte correctes. Il n'y a pas d'icône par périphérique. À l'ouverture, le focus est sur `<main>` et non sur le titre. |
+| 3 | Accordé | **VERT** | La capture repart sans 2e clic, et la page se ferme. Les pistes de la page sont arrêtées tout de suite (`getTracks().forEach(stop)`). |
+| 4 | Vrai son et vraie webcam | **VERT** (état de l'enregistrement) | `micOn: true` et `camDenied: false`. La piste audio n'a pas été mesurée sur le fichier : à faire à la contre-recette. |
+| 5 | Refusé | **ROUGE** | Titre et bouton « Autoriser » contradictoires ; chemin à recopier (voir plus haut). |
+| 6 | Refus partiel | **VERT** | Micro accordé et caméra à demander : seule la caméra est demandée. |
+| 7 | Aucun périphérique, périphérique occupé | **ROUGE léger** | À la lecture du code : tout échec est affiché « bloqué ». |
+| 8 | Accès perdu pendant l'enregistrement | **Non mesuré** | Le texte de la barre existe (`micDenied`, `camDenied`) ; il n'y a pas de lien « Autoriser ». |
+| 9 | Pas de nouvelle demande à chaque fois | **VERT** | Déjà accordé : capture directe, sans page. |
+| 10 | 390 px | **ROUGE léger** | Pas de défilement horizontal, mais les boutons font 32 px et se répartissent sur 2 lignes sans ordre. |
+| 11 | Clair et sombre | **VERT** | Le logo et les couleurs suivent le thème ; l'alerte est lisible. |
+| 12 | Clavier et lecteur d'écran | **VERT** | Ordre logique, focus de 2 px, zones status et alert. Une remarque : le focus initial (point 2). |
+| 13 | Textes | **ROUGE** | Corrections exactes en FR et EN ci-dessus. |
+| 14 | Sécurité | **VERT** | La page n'appelle que l'extension (`runtime.sendMessage`). Le manifeste et les permissions sont inchangés. Données fictives. |
