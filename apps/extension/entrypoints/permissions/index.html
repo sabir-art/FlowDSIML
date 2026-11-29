@@ -13,7 +13,7 @@
       </picture>
     </header>
     <main id="main" class="perm">
-      <h1 id="h1"></h1>
+      <h1 id="h1" tabindex="-1"></h1>
       <p class="mu" id="intro"></p>
       <ul class="perm-devs" id="devs"></ul>
       <p class="perm-status" id="status" role="status"></p>
@@ -23,8 +23,9 @@
       </div>
       <div class="perm-acts">
         <button type="button" class="bt pr" id="allow"></button>
-        <button type="button" class="bt" id="without" hidden></button>
+        <button type="button" class="bt pr" id="settings" hidden></button>
         <button type="button" class="bt" id="retry" hidden></button>
+        <button type="button" class="bt" id="without"></button>
       </div>
     </main>
     <script type="module" src="./main.ts"></script>

@@ -74,8 +74,13 @@
 .perm-acts .bt {
   min-height: 40px;
 }
-/* 390 px : boutons l'un sous l'autre, en pleine largeur, le principal en premier ; cibles de 44 px */
-@media (max-width: 520px) {
+/* Le titre reçoit le focus à l'ouverture et après chaque état : pas d'anneau sur un titre */
+.perm h1:focus {
+  outline: none;
+}
+/* Moins de 600 px (rapport de l'UX) : boutons l'un sous l'autre, en pleine largeur, le principal en
+   premier ; cibles de 44 px */
+@media (max-width: 600px) {
   .perm {
     margin: 16px auto;
     padding: 20px 16px;
