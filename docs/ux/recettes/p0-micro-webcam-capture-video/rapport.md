@@ -227,3 +227,48 @@ Captures :
 - `466ad97-light-7-barre-acces-perdu.png`, `466ad97-dark-7-barre-acces-perdu.png`.
 
 Demandes concernées : P0 micro et webcam, contre-recette sur cbb1ab7 → 466ad97 (14 points, accès perdu, piste audio et webcam mesurées dans le fichier, textes FR et EN, clair, sombre et 390 px).
+
+## Contre-recette du point 4 sur 99bc53c → 8752880 (29/11) : VERT
+
+**Banc** : `claude/dev-mvp` à 8752880 (extension 0.3.5), construite comme en CI, faux micro et fausse caméra de Chromium, autorisations posées par CDP.
+
+### Les 4 enregistrements, mesurés dans le fichier
+
+| Enregistrement | Fichier | Son (RMS, crête) | Rond de la webcam à 2 s (RVB moyen) |
+| --- | --- | --- | --- |
+| Témoin, sans micro ni webcam | 15 065 octets | aucune piste (normal) | onglet (245, 243, 237) |
+| Micro seul | 20 272 octets | **0,081, 1,03** | onglet (245, 243, 237) |
+| Webcam seule | **25 094 octets** | aucune piste (normal) | **mire de la caméra (33, 188, 10)** |
+| Micro + webcam | **26 387 octets** | **0,095, 1,04** | **mire de la caméra (34, 189, 11)** |
+
+- **Son** : la piste audio est présente et non muette dès que le micro est coché.
+- **Webcam** : la vidéo n'est plus vide. Le rond en bas à droite montre l'image de la caméra : vert, c'est la mire de la fausse caméra de Chromium. Le reste de l'image est l'onglet, identique au témoin.
+- **Contrôle** : le témoin et le micro seul ont le même pixel que l'onglet à l'endroit du rond. La couleur verte vient donc bien de la webcam.
+
+Images lues dans les fichiers : `8752880-video-micro-et-webcam-image-a-2s.png` et `8752880-video-webcam-seule-image-a-2s.png`.
+
+### Pas de régression sur les autres points
+
+- e2e du dev `banc/micro-autorisation.cjs` : tout vert (30 contrôles « ok », aucun « NOT OK »), avec désormais l'enregistrement webcam lu dans le fichier.
+- Mon scénario `_ux-p0e.cjs`, rejoué en clair et en sombre, donne les mêmes résultats qu'avant :
+  - demande fermée ;
+  - bloqué, à 1280 et à 390 px (boutons de 44 px empilés) ;
+  - déblocage dans Chrome : la vidéo démarre seule et la page se ferme ;
+  - accès perdu en cours d'enregistrement : la barre affiche « Débloquer » ;
+  - focus sur le titre.
+- La page « micro et webcam bloqués » ne change pas.
+- **Les 2 remarques de textes sont faites** :
+  - « Aucun micro trouvé » et « Le micro est déjà utilisé » en titres, avec l'intro « Sans micro, la vidéo sera muette. » ;
+  - « C'est autorisé. Ce sera pris en compte à votre prochaine vidéo. » (EN « Allowed. It will apply to your next video. »).
+
+Captures : `8752880-light-aucun-micro.png`, `8752880-dark-micro-occupe.png`.
+
+**Bilan du P0 : les 14 points sont VERT.**
+
+Restent pour la liste de contrôle du client, sur un vrai Chrome avec du vrai matériel :
+- la demande fermée sans réponse ;
+- la position de la demande « en haut à gauche » ;
+- le bouton « Ouvrir les réglages de Chrome » sur Chrome stable ;
+- une vraie webcam et un vrai micro.
+
+Demandes concernées : P0 micro et webcam, contre-recette du point 4 sur 99bc53c → 8752880 (4 enregistrements mesurés dans le fichier, non-régression des 13 autres points, 2 textes).
