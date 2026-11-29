@@ -318,7 +318,53 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   ok(await until(async () => (await status()).recording === true), 'webcam accordée : la capture démarre');
   const s4 = await status();
   ok(s4.micOn === true && !s4.camDenied, `capture avec micro et webcam (camDenied ${s4.camDenied})`);
-  await cancel();
+  // Contre-recette de l'UX : le fichier enregistré avec la webcam n'est pas vide, et le rond de la webcam
+  // (en bas à droite, centre à 84 px des bords) a une image. Le montage hors écran tournait sur
+  // requestAnimationFrame, qui ne tourne pas hors écran : fichier de 0 octet.
+  await popup.waitForTimeout(2500);
+  const revueP = ctx.waitForEvent('page', {
+    predicate: (p) => p.url().includes('/video-review.html'),
+    timeout: 30000,
+  });
+  await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:video-stop' }).catch(() => undefined));
+  const revue = await revueP;
+  await revue.waitForLoadState('domcontentloaded');
+  const f4 = await revue.evaluate(
+    () =>
+      new Promise((res) => {
+        const r = indexedDB.open('fd-video', 1);
+        r.onsuccess = () => {
+          const g = r.result.transaction('video').objectStore('video').get('current');
+          g.onsuccess = async () => {
+            const blob = g.result?.blob;
+            if (!blob?.size) return res({ octets: 0 });
+            const v = document.createElement('video');
+            v.muted = true;
+            v.src = URL.createObjectURL(blob);
+            await v.play().catch(() => {});
+            await new Promise((ok) => setTimeout(ok, 1200));
+            v.pause();
+            const c = document.createElement('canvas');
+            c.width = v.videoWidth;
+            c.height = v.videoHeight;
+            const x = c.getContext('2d');
+            x.drawImage(v, 0, 0);
+            // Moyenne d'un carré de 40 px au centre du rond de la webcam
+            const d = x.getImageData(c.width - 84 - 20, c.height - 84 - 20, 40, 40).data;
+            let sum = 0;
+            for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+            res({ octets: blob.size, w: c.width, h: c.height, rond: Math.round(sum / (d.length / 4) / 3) });
+          };
+        };
+      }),
+  );
+  ok(
+    f4.octets > 5000 && f4.w > 0 && f4.rond > 16,
+    `micro et webcam : fichier de ${f4.octets} octets, rond de la webcam non noir (luminosité ${f4.rond}, ${f4.w}×${f4.h})`,
+  );
+  if (SHOTS) await revue.screenshot({ path: `${SHOTS}/autorisation-video-webcam.png` });
+  await revue.close();
+  await until(async () => !(await status()).recording, 8000);
 
   // ===== 5. Refus partiel : micro accordé, webcam bloquée =====
   await perm('camera', 'denied');
@@ -364,7 +410,8 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   await failed(perm7);
   const b7 = await visibles(perm7);
   ok(
-    (await perm7.getByRole('heading').innerText()) === 'Autoriser le micro' &&
+    (await perm7.getByRole('heading').innerText()) === 'Aucun micro trouvé' &&
+      sp(await perm7.locator('#intro').innerText()) === 'Sans micro, la vidéo sera muette.' &&
       sp(await perm7.locator('#alert').innerText()) ===
         'Aucun micro trouvé. Branchez-en un, ou continuez sans.' &&
       b7.join('|') === 'Réessayer|Continuer sans le micro' &&
@@ -378,7 +425,8 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
     await until(
       async () =>
         sp(await perm7.locator('#alert').innerText()) ===
-        'Le micro est utilisé par une autre application. Fermez-la, puis réessayez.',
+          'Le micro est utilisé par une autre application. Fermez-la, puis réessayez.' &&
+        (await perm7.getByRole('heading').innerText()) === 'Le micro est déjà utilisé',
     ),
     'micro occupé : « Le micro est utilisé par une autre application… »',
   );
