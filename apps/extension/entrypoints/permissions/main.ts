@@ -113,9 +113,18 @@ function paintFailure() {
     ].join(' ');
     buttons({ settings: true, retry: true, without: true });
   } else {
+    // Aucune demande n'aura lieu : le titre dit le problème, l'intro ce que devient la vidéo
+    const ko = wanted.filter((x) => state.get(x) === 'notfound' || state.get(x) === 'busy');
+    const busy = state.get(ko[0]) === 'busy';
     head(
-      pick(wanted, s.permTitleMic, s.permTitleCam, s.permTitleBoth),
-      pick(wanted, s.permIntroMic, s.permIntroCam, s.permIntroBoth),
+      ko[0] === 'mic'
+        ? busy
+          ? s.busyTitleMic
+          : s.notFoundTitleMic
+        : busy
+          ? s.busyTitleCam
+          : s.notFoundTitleCam,
+      pick(ko, s.withoutIntroMic, s.withoutIntroCam, s.withoutIntroBoth),
     );
     $('alert-t').textContent = other.shift() ?? '';
     $('alert-how').textContent = other.join(' ');
