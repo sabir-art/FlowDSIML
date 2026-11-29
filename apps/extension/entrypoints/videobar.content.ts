@@ -297,9 +297,12 @@ export default defineContentScript({
       clk.textContent = barCount('clicks', st.steps);
       micBtn.hidden = !st.micOn;
       if (st.micOn) paintMic(!st.micMuted);
-      if (st.micDenied && !micShown) {
+      // P0 : micro ou webcam refusé ou absent au démarrage, dit clairement (un seul message à la fois)
+      if ((st.micDenied || st.camDenied) && !micShown) {
         micShown = true;
-        alertEl.textContent = s.micDenied;
+        alertEl.textContent = [st.micDenied ? s.micDenied : '', st.camDenied ? s.camDenied : '']
+          .filter(Boolean)
+          .join(' ');
         alertEl.hidden = false;
         setTimeout(() => (alertEl.hidden = true), 8000);
       }

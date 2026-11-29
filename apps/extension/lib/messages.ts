@@ -34,6 +34,9 @@ export interface ClickPayload {
 export type CaptureMode = 'clicks' | 'video' | 'mobile' | 'html';
 
 export type PopupRequest =
+  /** P0 : page d'autorisation, accès accordé (relancer la capture) ou refusé (continuer sans). */
+  | { type: 'fd:media-ready' }
+  | { type: 'fd:media-skip' }
   | {
       type: 'fd:start';
       workspaceId: string;
@@ -147,6 +150,10 @@ export interface RecordingStatus {
   pausedAt?: number | null;
   pausedMs?: number;
   micDenied?: boolean;
+  /** P0 : webcam demandée mais refusée ou absente (alerte dans la barre). */
+  camDenied?: boolean;
+  /** P0 : la capture attend l'autorisation du micro ou de la caméra (page de l'extension ouverte). */
+  accessAsked?: boolean;
   /** L60 §2 : micro demandé et obtenu (bouton Micro de la barre), coupé ou non. */
   micOn?: boolean;
   micMuted?: boolean;
