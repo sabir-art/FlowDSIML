@@ -39,6 +39,24 @@ export function accessPlan(want: MediaWant, st: MediaStates): AccessPlan {
   return { action: 'start' };
 }
 
-/** Adresse de la page d'autorisation, avec ce qu'elle doit demander. */
-export const accessPagePath = (p: { mic: boolean; camera: boolean }) =>
-  `/permissions.html?mic=${p.mic ? 1 : 0}&camera=${p.camera ? 1 : 0}`;
+/**
+ * Adresse de la page d'autorisation, avec ce qu'elle doit demander. `later` : ouverte depuis la barre
+ * pendant un enregistrement (rien à relancer, l'accès servira au suivant).
+ */
+export const accessPagePath = (p: { mic: boolean; camera: boolean }, later = false) =>
+  `/permissions.html?mic=${p.mic ? 1 : 0}&camera=${p.camera ? 1 : 0}${later ? '&later=1' : ''}`;
+
+/** Ce que la page doit demander : chaque périphérique voulu et pas encore accordé (refusé compris). */
+export const missing = (want: MediaWant, st: MediaStates) => ({
+  mic: want.mic && st.mic !== 'granted',
+  camera: want.webcam && st.camera !== 'granted',
+});
+
+/** Raison d'un échec de getUserMedia, d'après le nom de l'erreur. */
+export type DeviceState = 'ok' | 'denied' | 'notfound' | 'busy';
+export function deviceError(name: string | undefined): Exclude<DeviceState, 'ok'> {
+  if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'DevicesNotFoundError')
+    return 'notfound';
+  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') return 'busy';
+  return 'denied';
+}

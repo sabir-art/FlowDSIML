@@ -1,34 +1,92 @@
-/* P0 : page d'autorisation du micro et de la caméra (contrôles communs : feuille de « Vérifier avant
-   l'envoi »). */
+/* P0 : page d'autorisation du micro et de la webcam. Même identité que les autres pages de l'extension
+   (en-tête, boutons, alertes : feuille de « Vérifier avant l'envoi »), carte centrée de 480 px au plus. */
 .perm {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 40px 24px;
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 32px));
+  margin: 40px auto;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-.perm:focus {
-  outline: none;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 16px;
+  background: var(--fd-color-surface);
 }
 .perm h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.25;
   font-weight: 700;
 }
 .perm p {
   margin: 0;
 }
+.perm-devs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.perm-devs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 10px;
+}
+.perm-devs svg {
+  width: 18px;
+  height: 18px;
+  color: var(--fd-color-text-muted);
+}
+.perm-devs b {
+  flex: 1;
+  font-weight: 600;
+}
+.perm-devs .st {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.perm-devs .st.is-ok {
+  color: var(--fd-color-success);
+}
+.perm-devs .st.is-ko {
+  color: var(--fd-color-danger);
+}
 .perm-status:empty {
   display: none;
 }
 .perm-alert {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+}
+.perm-alert__t {
+  font-weight: 600;
 }
 .perm-acts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.perm-acts .bt {
+  min-height: 40px;
+}
+/* 390 px : boutons l'un sous l'autre, en pleine largeur, le principal en premier ; cibles de 44 px */
+@media (max-width: 520px) {
+  .perm {
+    margin: 16px auto;
+    padding: 20px 16px;
+  }
+  .perm-acts {
+    flex-direction: column;
+  }
+  .perm-acts .bt {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    text-align: center;
+  }
 }

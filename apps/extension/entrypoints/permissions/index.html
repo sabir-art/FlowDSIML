@@ -12,18 +12,19 @@
         <img src="/logo-tutoclick-compact.svg" height="28" alt="TutoClick" />
       </picture>
     </header>
-    <main id="main" class="perm" tabindex="-1">
+    <main id="main" class="perm">
       <h1 id="h1"></h1>
       <p class="mu" id="intro"></p>
+      <ul class="perm-devs" id="devs"></ul>
       <p class="perm-status" id="status" role="status"></p>
       <div id="alert" class="alert perm-alert" role="alert" hidden>
-        <p id="alert-t"></p>
-        <p class="mu" id="alert-how"></p>
+        <p class="perm-alert__t" id="alert-t"></p>
+        <p id="alert-how"></p>
       </div>
       <div class="perm-acts">
         <button type="button" class="bt pr" id="allow"></button>
         <button type="button" class="bt" id="without" hidden></button>
-        <button type="button" class="bt" id="close"></button>
+        <button type="button" class="bt" id="retry" hidden></button>
       </div>
     </main>
     <script type="module" src="./main.ts"></script>

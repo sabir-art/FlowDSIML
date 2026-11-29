@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accessPagePath, accessPlan, asPermState } from './mediaAccess';
+import { accessPagePath, accessPlan, asPermState, deviceError, missing } from './mediaAccess';
 
 describe('accessPlan', () => {
   it('rien de demandé ou tout accordé : la capture démarre', () => {
@@ -33,5 +33,22 @@ describe('accessPlan', () => {
     expect(asPermState(undefined)).toBe('prompt');
     expect(asPermState('denied')).toBe('denied');
     expect(accessPagePath({ mic: true, camera: false })).toBe('/permissions.html?mic=1&camera=0');
+  });
+});
+
+describe('page d’autorisation', () => {
+  it('demande ce qui n’est pas accordé, refusé compris ; ouverte depuis la barre', () => {
+    expect(missing({ mic: true, webcam: true }, { mic: 'granted', camera: 'denied' })).toEqual({
+      mic: false,
+      camera: true,
+    });
+    expect(accessPagePath({ mic: true, camera: true }, true)).toBe(
+      '/permissions.html?mic=1&camera=1&later=1',
+    );
+  });
+  it('raison d’un échec : refusé, aucun périphérique, occupé', () => {
+    expect(deviceError('NotAllowedError')).toBe('denied');
+    expect(deviceError('NotFoundError')).toBe('notfound');
+    expect(deviceError('NotReadableError')).toBe('busy');
   });
 });

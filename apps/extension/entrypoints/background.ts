@@ -19,7 +19,7 @@ import { APP_URL, DEBUGGER } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode, frameFor } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
-import { PENDING_MEDIA_KEY, accessPagePath, accessPlan, type MediaStates } from '@/lib/mediaAccess';
+import { PENDING_MEDIA_KEY, accessPagePath, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
 import {
   ASSET_MAX_BYTES,
   ASSET_TIMEOUT_MS,
@@ -430,7 +430,25 @@ const FAKE_TAB_STREAM = 'fd-e2e-faux-flux';
  * repart, avec un nouveau flux de l'onglet obtenu ici (comme l'exemple d'enregistrement hors écran de
  * Chrome : le service y a droit tant que l'extension a été ouverte sur cet onglet).
  */
-async function resumeMedia(without: boolean, pageTab?: number): Promise<{ ok: boolean; error?: string }> {
+/** Onglet de la page d'autorisation : une seule à la fois, ramenée au premier plan si elle est ouverte. */
+const ACCESS_TAB_KEY = 'fd.accessTab';
+async function openAccessPage(need: { mic: boolean; camera: boolean }, later = false) {
+  const url = browser.runtime.getURL(accessPagePath(need, later) as '/permissions.html');
+  const id = (await browser.storage.local.get(ACCESS_TAB_KEY))[ACCESS_TAB_KEY] as number | undefined;
+  const open = id !== undefined ? await browser.tabs.get(id).catch(() => null) : null;
+  const tab =
+    open && (open.url ?? '').includes('/permissions.html')
+      ? await browser.tabs.update(open.id!, { url, active: true })
+      : await browser.tabs.create({ url });
+  if (tab?.windowId !== undefined)
+    await browser.windows.update(tab.windowId, { focused: true }).catch(() => {});
+  await browser.storage.local.set({ [ACCESS_TAB_KEY]: tab?.id });
+}
+
+async function resumeMedia(
+  drop: { mic?: boolean; webcam?: boolean } | null,
+  pageTab?: number,
+): Promise<{ ok: boolean; error?: string }> {
   const req = (await browser.storage.local.get(PENDING_MEDIA_KEY))[PENDING_MEDIA_KEY] as
     Extract<PopupRequest, { type: 'fd:start' }> | undefined;
   await browser.storage.local.remove(PENDING_MEDIA_KEY);
@@ -444,7 +462,12 @@ async function resumeMedia(without: boolean, pageTab?: number): Promise<{ ok: bo
         }
       ).tabCapture.getMediaStreamId({ targetTabId: req.tabId });
     await browser.tabs.update(req.tabId, { active: true });
-    const st = await start({ ...req, streamId, ...(without ? { mic: false, webcam: false } : {}) });
+    // « Continuer sans… » : seulement le périphérique refusé ou absent ; le popup le dit ensuite
+    const mic = !!req.mic && !drop?.mic;
+    const webcam = !!req.webcam && !drop?.webcam;
+    if (drop?.mic) await browser.storage.local.set({ 'fd.mic': false });
+    if (drop?.webcam) await browser.storage.local.set({ 'fd.webcam': false });
+    const st = await start({ ...req, streamId, mic, webcam });
     if (!st.recording) return { ok: false, error: st.lastError ?? 'NOT_STARTED' };
   } catch (e) {
     return { ok: false, error: (e as Error).message ?? 'STREAM' };
@@ -483,19 +506,22 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     if (req.mic || req.webcam) {
       const st = (await browser.runtime.sendMessage({ type: 'fd:media-state' })) as MediaStates;
       const plan = accessPlan({ mic: !!req.mic, webcam: !!req.webcam }, st);
-      if (plan.action === 'blocked')
-        throw new Error(
-          plan.mic && plan.camera ? strings.bothBlocked : plan.mic ? strings.micBlocked : strings.camBlocked,
-        );
-      if (plan.action === 'ask') {
+      if (plan.action !== 'start') {
         // Le flux de l'onglet expire vite : il est redemandé à la relance (sauf le faux flux des e2e)
         const keep = import.meta.env.WXT_E2E === '1' && req.streamId === FAKE_TAB_STREAM;
         await browser.storage.local.set({
           [PENDING_MEDIA_KEY]: { ...req, streamId: keep ? req.streamId : undefined },
         });
-        await browser.tabs.create({
-          url: browser.runtime.getURL(accessPagePath(plan) as '/permissions.html'),
-        });
+        // La page demande ce qui manque ; refusé, elle dit comment l'autoriser ou continuer sans
+        await openAccessPage(missing({ mic: !!req.mic, webcam: !!req.webcam }, st));
+        if (plan.action === 'blocked')
+          throw new Error(
+            plan.mic && plan.camera
+              ? strings.bothBlocked
+              : plan.mic
+                ? strings.micBlocked
+                : strings.camBlocked,
+          );
         return { ...(await getState()), accessAsked: true };
       }
     }
@@ -621,6 +647,7 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
   const s = await getState();
   if (!s.recording || s.mode !== 'video') return null;
   if (m.type === 'fd:video-stop') return stopVideo();
+  if (m.type === 'fd:video-allow') return openAccessPage({ mic: !!s.micDenied, camera: !!s.camDenied }, true);
   if (m.type === 'fd:video-blurs') return setState({ blurredZones: Math.max(s.blurredZones ?? 0, m.count) });
   if (m.type === 'fd:video-track') {
     // Positions relevées dans la page : horodatées en temps d'enregistrement (pauses exclues)
@@ -1157,8 +1184,13 @@ export default defineBackground(() => {
       });
     const p = m as PopupRequest;
     if (p.type === 'fd:status') return getState();
-    if (p.type === 'fd:media-ready') return resumeMedia(false, sender.tab?.id);
-    if (p.type === 'fd:media-skip') return resumeMedia(true, sender.tab?.id);
+    if (p.type === 'fd:media-ready') return resumeMedia(null, sender.tab?.id);
+    if (p.type === 'fd:media-skip') return resumeMedia({ mic: p.mic, webcam: p.webcam }, sender.tab?.id);
+    // P0 : micro ou webcam perdu en cours d'enregistrement (autorisation retirée, appareil débranché)
+    if ((m as { type: string }).type === 'fd:media-lost') {
+      const kind = (m as { kind?: string }).kind;
+      return setState(kind === 'mic' ? { micDenied: true, micOn: false } : { camDenied: true });
+    }
     if (p.type === 'fd:start')
       return start(p).catch((e: unknown) => setState({ lastError: (e as Error).message ?? String(e) }));
     if (m.type === 'fd:stop') return stop();
