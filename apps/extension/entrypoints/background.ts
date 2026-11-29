@@ -445,6 +445,20 @@ async function openAccessPage(need: { mic: boolean; camera: boolean }, later = f
   await browser.storage.local.set({ [ACCESS_TAB_KEY]: tab?.id });
 }
 
+/** P0 : « Débloquer » du popup : la page d'autorisation de la capture attendue, au premier plan. */
+async function unblockMedia(): Promise<{ ok: boolean }> {
+  const req = (await browser.storage.local.get(PENDING_MEDIA_KEY))[PENDING_MEDIA_KEY] as
+    Extract<PopupRequest, { type: 'fd:start' }> | undefined;
+  if (!req) return { ok: false };
+  const st = (await browser.runtime
+    .sendMessage({ type: 'fd:media-state' })
+    .catch(() => null)) as MediaStates | null;
+  await openAccessPage(
+    st ? missing({ mic: !!req.mic, webcam: !!req.webcam }, st) : { mic: !!req.mic, camera: !!req.webcam },
+  );
+  return { ok: true };
+}
+
 async function resumeMedia(
   drop: { mic?: boolean; webcam?: boolean } | null,
   pageTab?: number,
@@ -1186,6 +1200,7 @@ export default defineBackground(() => {
     if (p.type === 'fd:status') return getState();
     if (p.type === 'fd:media-ready') return resumeMedia(null, sender.tab?.id);
     if (p.type === 'fd:media-skip') return resumeMedia({ mic: p.mic, webcam: p.webcam }, sender.tab?.id);
+    if (p.type === 'fd:media-unblock') return unblockMedia();
     // P0 : micro ou webcam perdu en cours d'enregistrement (autorisation retirée, appareil débranché)
     if ((m as { type: string }).type === 'fd:media-lost') {
       const kind = (m as { kind?: string }).kind;

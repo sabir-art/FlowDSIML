@@ -38,6 +38,8 @@ export type PopupRequest =
   | { type: 'fd:media-ready' }
   /** Continuer sans le périphérique refusé ou absent (l'autre reste). */
   | { type: 'fd:media-skip'; mic?: boolean; webcam?: boolean }
+  /** P0 : « Débloquer » du popup : rouvre la page d'autorisation (état bloqué) de la capture attendue. */
+  | { type: 'fd:media-unblock' }
   | {
       type: 'fd:start';
       workspaceId: string;
