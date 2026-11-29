@@ -414,12 +414,13 @@ function viewport(): { w: number; h: number } {
 }
 
 // ===== Bandeau d'erreur (EXT-02 §1.3) : titre, phrase, action ; « Démarrer » désactivé, jamais masqué =====
-type Problem = { title?: string; text: string; retry?: boolean; blocking?: boolean };
+type Problem = { title?: string; text: string; retry?: boolean; unblock?: boolean; blocking?: boolean };
 let blocked = false;
 function problem(p: Problem | null) {
   $('error-title').textContent = p?.title ?? '';
   $('error-text').textContent = p ? ` ${p.text} ` : '';
   show('error-retry', !!p?.retry);
+  show('error-unblock', !!p?.unblock);
   $('error').hidden = !p;
   blocked = !!p?.blocking;
   // Page impossible à capturer : les 4 lignes restent, désactivées ; destination et aide masquées
@@ -427,7 +428,9 @@ function problem(p: Problem | null) {
   show('modes-help', !blocked);
   renderModes();
 }
-const error = (msg: string | null) => problem(msg ? { text: msg } : null);
+/** P0 : micro ou webcam bloqué par Chrome : « Débloquer » rouvre la page qui explique comment faire. */
+const BLOCKED = new Set([strings.micBlocked, strings.camBlocked, strings.bothBlocked]);
+const error = (msg: string | null) => problem(msg ? { text: msg, unblock: BLOCKED.has(msg) } : null);
 /** Page système, hors ligne : la capture ne peut pas démarrer d'ici. */
 async function checkPage(): Promise<boolean> {
   if (!navigator.onLine) {
@@ -443,6 +446,7 @@ async function checkPage(): Promise<boolean> {
   return true;
 }
 $('error-retry').addEventListener('click', () => void checkPage());
+$('error-unblock').addEventListener('click', () => void send({ type: 'fd:media-unblock' }));
 
 function send<T>(req: PopupRequest): Promise<T> {
   return browser.runtime.sendMessage(req) as Promise<T>;
