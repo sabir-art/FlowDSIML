@@ -30,6 +30,8 @@ export interface PlayerOrbProps {
 }
 
 const POS_KEY = 'fd.orb.pos';
+/** Durée de Mouvement à un changement d'écran (transition du lecteur, dans la borne 0,6–4 s). */
+const SCREEN_CHANGE_MS = 900;
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -101,17 +103,29 @@ export function PlayerOrb(p: PlayerOrbProps) {
   const [avoid, setAvoid] = useState(false);
   const [moving, setMoving] = useState(false);
   /**
-   * État Mouvement : SEUL point de branchement. Déclencheur provisoire (le client choisira un vrai moment
-   * du produit : changement d'étape, changements appliqués par l'assistant…) : le glissement de l'orbe
-   * et l'écart automatique d'une zone cliquable. `hold` : le temps de la glissade, puis l'état d'avant.
+   * État Mouvement : SEUL point de branchement (proposition de l'UX validée par le client,
+   * orbe-v4-integration/mouvement) : changement d'écran (étape suivante ou précédente, page du Sandbox),
+   * le temps de la transition ; glissement de l'orbe ; écart automatique d'une zone cliquable. `hold` :
+   * durée de l'événement, de 0,6 à 4 s, puis l'état d'avant. En mouvement réduit, le moteur ne déplace
+   * pas l'orbe : seul l'éclairage change.
    */
   const moveTimer = useRef(0);
   const cueMoving = (on: boolean, hold?: number) => {
     clearTimeout(moveTimer.current);
     setMoving(on);
-    if (on && hold) moveTimer.current = window.setTimeout(() => setMoving(false), hold);
+    if (on && hold)
+      moveTimer.current = window.setTimeout(() => setMoving(false), Math.min(4000, Math.max(600, hold)));
   };
   useEffect(() => () => clearTimeout(moveTimer.current), []);
+  // Changement d'écran : Mouvement pendant la transition du lecteur (pas au premier affichage)
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    cueMoving(true, SCREEN_CHANGE_MS);
+  }, [p.stepId]);
   const host = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const orb = useRef<OrbHandle | null>(null);
