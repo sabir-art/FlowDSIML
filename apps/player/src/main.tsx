@@ -25,6 +25,7 @@ import { PublicPage } from './PublicPage';
 import { fromCenterParams, type FromCenter } from './CenterNext';
 import '@flowdsiml/player-core/player-core.css';
 import '@flowdsiml/ui/tooltip.css';
+import '@flowdsiml/ui/password.css';
 import './player.css';
 import { installTooltips } from '@flowdsiml/ui/tooltip';
 

@@ -1611,22 +1611,16 @@ a.p-btn:hover {
   font-size: 13px;
   font-weight: 600;
 }
-.p-gate-pw {
-  display: flex;
-  gap: 8px;
-}
-.p-gate-pw .p-input {
-  flex: 1;
-  min-width: 0;
-}
-.p-gate .p-icon-btn.p-gate-eye {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: 1px solid #c3ccd6;
-  border-radius: 12px;
-  background: #fff;
-  color: #4f5966;
+/* Champ de mot de passe commun (@flowdsiml/ui/password.css), aux couleurs du lecteur */
+.p-gate .fd-pw {
+  --fd-pw-height: 44px;
+  --fd-pw-radius: 12px;
+  --fd-color-surface: var(--p-surface);
+  --fd-color-text: var(--p-text);
+  --fd-color-border-field: #8793a3;
+  --fd-color-primary: var(--p-primary);
+  --fd-color-focus: var(--p-focus);
+  font-weight: 400;
 }
 .p-gate-err {
   color: #b3093f;
@@ -1644,7 +1638,7 @@ a.p-btn:hover {
 .p-gate .p-field {
   margin: 0;
 }
-.p-gate .p-field input {
+.p-gate .p-field input:not(.fd-pw__input) {
   height: 44px;
   border-radius: 12px;
 }

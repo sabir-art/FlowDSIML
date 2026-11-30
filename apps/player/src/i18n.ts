@@ -260,7 +260,6 @@ const dict = {
       protectedTextNoWs:
         'Saisissez le mot de passe qui vous a été communiqué pour ouvrir «\u202f{{title}}\u202f».',
       password: 'Mot de passe',
-      show: 'Afficher le mot de passe',
       access: 'Accéder à la démo',
       wrong: 'Mot de passe incorrect. Vérifiez-le ou demandez-le à la personne qui vous a partagé la démo.',
       remaining_one: 'Il vous reste {{count}} essai.',
@@ -685,7 +684,6 @@ const dict = {
       protectedText: 'Enter the password shared by {{ws}} to open “{{title}}”.',
       protectedTextNoWs: 'Enter the password you were given to open “{{title}}”.',
       password: 'Password',
-      show: 'Show password',
       access: 'Open the demo',
       wrong: 'Wrong password. Check it or ask the person who shared the demo.',
       remaining_one: '{{count}} attempt left.',
