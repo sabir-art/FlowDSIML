@@ -1,3 +1,15 @@
+import { normUrl, siteSummary } from '@/lib/linkedPages';
+import {
+  currentPage,
+  nextPass,
+  pageCaptured,
+  pageFailed,
+  resumeSeries,
+  retrySeries,
+  startSeries,
+  stopSeries,
+  type Series,
+} from '@/lib/linkedSeries';
 import { defineBackground } from 'wxt/utils/define-background';
 import { browser, type Browser } from 'wxt/browser';
 import { supabase } from '@/lib/supabase';
@@ -613,6 +625,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     viewport: mode === 'mobile' ? (req.viewport ?? null) : null,
     // A8 : la page de départ est capturée dès l'injection de la barre
     htmlAwait: mode === 'html',
+    series: null,
   });
   await inject(req.tabId, mode);
   return state;
@@ -822,6 +835,12 @@ async function onHtmlBar(
   if (m.type === 'fd:html-ready') {
     // L60 §2 : en pause, la page chargée n'est pas ajoutée (la capture attendue reste en attente)
     if (s.paused) return { capture: false, pages: s.steps, target: targetChip(s) };
+    // Pages liées : la page attendue de la série est introuvable (404…) : en échec, on passe à la suivante
+    const cur = currentPage(s.series);
+    if (cur && (m.status ?? 0) >= 400 && samePage(sender?.tab?.url ?? '', cur.url)) {
+      await seriesGo(pageFailed(s.series!, '404'));
+      return { capture: false, pages: s.steps, target: targetChip(s) };
+    }
     if (s.htmlAwait) await setState({ htmlAwait: false });
     // EXT-02 §8 : la barre de capture HTML porte la même pastille de cible que celle des captures
     return { capture: !!s.htmlAwait, pages: s.steps, target: targetChip(s) };
@@ -838,7 +857,11 @@ async function onHtmlBar(
       await htmlStore.put({ ...prev, clickSel: menu.sel, clickLabel: menu.label, clickRect: menu.rect });
     const label = prev ? (menu && !prev.clickSel ? menu.label : (prev.clickLabel ?? '')) : '';
     await htmlStore.put({ ...m.capture, order });
-    return { ...(await setState({ steps: order, htmlAwait: false })), label };
+    const done = await setState({ steps: order, htmlAwait: false });
+    // Pages liées : la page attendue de la série est ajoutée ; la suivante s'ouvre
+    const cur = currentPage(s.series);
+    if (cur && samePage(m.capture.url, cur.url)) void seriesGo(pageCaptured(s.series!));
+    return { ...done, label };
   }
   if (m.type === 'fd:html-click') {
     if (s.paused) return null;
@@ -851,7 +874,51 @@ async function onHtmlBar(
     return setState({ htmlAwait: true });
   }
   if (m.type === 'fd:html-stop') return stop();
+  if (m.type === 'fd:linked-info') {
+    const all = (await htmlStore.all()).sort((a, b) => a.order - b.order);
+    return {
+      summary: siteSummary(all.map((p) => ({ url: p.url, links: p.links ?? [] }))),
+      series: s.series ?? null,
+      pages: s.steps,
+      firstTitle: all[0]?.title ?? '',
+      captured: all.map((p) => (p.heading || p.title || p.url).slice(0, 80)),
+    };
+  }
+  if (m.type === 'fd:linked-start') return seriesGo(startSeries(m.checked, m.unchecked, s.series));
+  if (m.type === 'fd:linked-stop' && s.series) return seriesGo(stopSeries(s.series));
+  if (m.type === 'fd:linked-resume' && s.series) return seriesGo(resumeSeries(s.series));
+  if (m.type === 'fd:linked-retry' && s.series) return seriesGo(retrySeries(s.series));
+  if (m.type === 'fd:linked-next' && s.series) return seriesGo(nextPass(s.series));
   return null;
+}
+
+/** Pages liées : même page (barre finale et ancre seule ignorées, route « #/… » gardée). */
+function samePage(a: string, b: string): boolean {
+  return normUrl(a) === normUrl(b) || sameAddress(a, b);
+}
+
+/**
+ * Pages liées, variante B : applique l'état de la série et ouvre la page suivante dans l'onglet capturé
+ * (la barre la capture à son chargement). Une page qui ne se charge pas dans le délai est en échec.
+ * Un lien ignoré par sécurité n'est jamais dans la série (résumé : pages « à capturer » seulement).
+ */
+const SERIES_TIMEOUT_MS = import.meta.env.WXT_E2E === '1' ? 8000 : 20000;
+let seriesTimer: ReturnType<typeof setTimeout> | undefined;
+async function seriesGo(series: Series): Promise<RecordingStatus> {
+  clearTimeout(seriesTimer);
+  const cur = currentPage(series);
+  const st = await setState({ series, ...(cur ? { htmlAwait: true } : {}) });
+  if (cur && st.tabId !== null) {
+    const at = series.i;
+    seriesTimer = setTimeout(() => {
+      void getState().then((x) => {
+        if (x.series && currentPage(x.series)?.url === cur.url && x.series.i === at)
+          void seriesGo(pageFailed(x.series, 'timeout'));
+      });
+    }, SERIES_TIMEOUT_MS);
+    await browser.tabs.update(st.tabId, { url: cur.url }).catch(() => undefined);
+  }
+  return st;
 }
 
 /** Même page, hors ancre (la copie menu ouvert garde l'adresse de la page). */
@@ -1150,7 +1217,7 @@ export default defineBackground(() => {
     const m = msg as ClickPayload | PopupRequest | VideoBarRequest | { type: string };
     if (m.type.startsWith('fd:rec-')) return undefined; // messages destinés au document hors écran
     if (m.type.startsWith('fd:video-')) return onVideoBar(m as VideoBarRequest);
-    if (m.type.startsWith('fd:html-') || m.type === 'fd:fetch-asset')
+    if (m.type.startsWith('fd:html-') || m.type.startsWith('fd:linked-') || m.type === 'fd:fetch-asset')
       return onHtmlBar(m as HtmlBarRequest, sender);
     if (m.type === 'fd:click') {
       // On répond après la capture : le badge REC reste masqué jusque-là (il n'apparaît pas à l'image)

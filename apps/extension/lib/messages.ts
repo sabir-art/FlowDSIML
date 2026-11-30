@@ -1,3 +1,5 @@
+import type { SitePage } from './linkedPages';
+import type { Series } from './linkedSeries';
 import type { PxRect, RelRect, Viewport } from './geometry';
 import type { Detection } from './scan';
 import type { HtmlCapture } from './htmlCapture';
@@ -119,7 +121,15 @@ export type VideoBarRequest =
 
 /** A8 : barre de la capture HTML (content script) vers le service worker. */
 export type HtmlBarRequest =
-  | { type: 'fd:html-ready' }
+  /** status : code HTTP de la page chargée (pages liées : une page introuvable n'est pas capturée). */
+  | { type: 'fd:html-ready'; status?: number }
+  /** Pages liées, variante B : résumé, lancement, arrêt et reprises de la capture en série. */
+  | { type: 'fd:linked-info' }
+  | { type: 'fd:linked-start'; checked: SitePage[]; unchecked: SitePage[] }
+  | { type: 'fd:linked-stop' }
+  | { type: 'fd:linked-resume' }
+  | { type: 'fd:linked-retry' }
+  | { type: 'fd:linked-next' }
   | { type: 'fd:html-page'; capture: HtmlCapture }
   /** transient : l'élément cliqué n'était pas visible dans la dernière page copiée (entrée d'un menu). */
   | {
@@ -169,6 +179,8 @@ export interface RecordingStatus {
   liveMask?: boolean;
   /** A8 : capture HTML à faire au prochain chargement de page (après un clic qui navigue). */
   htmlAwait?: boolean;
+  /** Pages liées, variante B : capture en série en cours ou terminée (null : aucune). */
+  series?: Series | null;
   /** L25-01 : taille de l'onglet imposée pendant la capture (null : taille actuelle). */
   size?: { w: number; h: number } | null;
   followTabs?: boolean;
