@@ -84,3 +84,21 @@ Captures : `a1490f7-pastille-orbe-a-gauche.png` (orbe écarté en bas à gauche,
 **Bilan : le lot 1 de l'orbe v4 est VERT.**
 
 Demandes concernées : orbe v4, lot 1, contre-recette sur a1490f7 (pastille à droite et à gauche, à 1280 et à 390 px, au survol et au focus ; halo ; non-régression).
+
+## Retouche demandée après la contre-recette : fond du bouton Sous-titres dans la pastille
+
+**Constat** (relevé à l'écran) :
+- la pastille est une gélule de 36 px, arrondie à 18 px ;
+- le bouton Sous-titres activé a un fond de 28 px, presque carré (arrondi de 6 px, `.p-voice-cc-btn`) ;
+- au bout de la gélule, les deux formes se contredisent.
+
+Planche : `captures/pastille-sous-titres.png` (vrai lecteur, zoom ×3).
+
+**Correction (A, recommandée)** :
+- `.p-orb-pill .p-voice-cc-btn { border-radius: 999px; }` : bouton rond de 28 px ;
+- `.p-orb-pill { padding-right: 4px; }`, aussi en `.is-left` : la marge fait 4 px tout autour et le rond est concentrique à la gélule (rayon 14 = 18 − 4) ;
+- activé : disque teinté et icône rose ; désactivé : pas de fond et icône grise. L'état se voit par la forme et pas seulement par la couleur.
+
+**Variante B** (aucun fond) : acceptable seulement avec l'icône Lucide `captions-off` quand les sous-titres sont désactivés. Sans elle, l'état ne tiendrait qu'à la couleur.
+
+**Règle générale** : un contrôle à fond posé dans un conteneur arrondi suit son arrondi (rayon intérieur = rayon extérieur − marge).
