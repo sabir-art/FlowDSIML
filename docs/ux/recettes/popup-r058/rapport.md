@@ -51,3 +51,18 @@ Ce n'est pas propre à r058 : **tout le popup** est touché (cartes de mode, « 
 - `captures/4b5d3b2-{light,dark}-{non-connecte,connecte,reglages,menu,enregistrement}.png`.
 
 Demandes concernées : popup r058, 0.3.5 (en-tête Aide, Réglages et Plus, engrenage `aria-pressed`, retour du focus, masqué hors connexion et pendant l'enregistrement, menu Plus, pied « Version 0.3.5 » et « Données vérifiées », focus clavier visible).
+
+## Contre-recette sur 0f8959a et c082558 (focus clavier) : VERT
+
+| Point | Verdict | Mesure |
+| --- | --- | --- |
+| Focus visible sur l'engrenage | **VERT** | Tab depuis Aide : `box-shadow: inset 0 0 0 2px`, prune `rgb(163, 25, 91)` en clair, `rgb(207, 134, 169)` en sombre, sans outline. Planche : `captures/0f8959a-focus-engrenage.png`. |
+| Reste du popup | **VERT** | Cartes de mode et « Changer » : même trait au clavier. Il n'apparaît pas au clic souris (`:focus-visible`). |
+| Jeton retiré | **VERT** | Plus aucun `--fd-shadow-focus` dans `apps/extension/entrypoints`. |
+| Non-régression | **VERT** | e2e `popup` **127/127** : en-tête, engrenage, aria-pressed, retour du focus, masqué hors connexion et pendant l'enregistrement, pied « Version 0.3.5 ». |
+
+**Remarque non bloquante** (antérieure, hors du popup) : dans les écrans de vérification, `review/style.css` garde un `outline: 3px solid #2563eb`, un bleu hors charte, sur `.rv-zone:focus-visible`, `.rv-zone.is-selected` (ligne 184) et `.rv-sw--sel` (ligne 218). À passer en `--fd-color-focus` dans un prochain lot.
+
+**Bilan : le popup r058 (0.3.5) est VERT.** La 0.3.5 peut être construite pour le client.
+
+Demandes concernées : popup r058, 0.3.5, contre-recette du focus clavier (engrenage, cartes de mode, jeton retiré, e2e 127/127).
