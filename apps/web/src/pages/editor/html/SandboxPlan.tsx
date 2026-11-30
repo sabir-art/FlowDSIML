@@ -240,40 +240,45 @@ export function SandboxPlan({
     <div className="sb-plan">
       <div className="sb-main">
         <h2 className="sb-title">{t('editor.sandbox.planTitle', { title: demo.title })}</h2>
-        {/* Pages liées B (§4) : couverture du site à la place du sous-titre */}
-        <div className="sb-cov">
-          {cov.missing.length ? (
-            <>
-              <b className="sb-cov__t">{t('editor.sandbox.covCount', { c: cov.captured, t: cov.total })}</b>
-              <span
-                className="sb-cov__g"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={cov.total}
-                aria-valuenow={cov.captured}
-                aria-label={t('editor.sandbox.covCount', { c: cov.captured, t: cov.total })}
-              >
-                <i style={{ width: `${Math.round((cov.captured / Math.max(1, cov.total)) * 100)}%` }} />
-              </span>
-              <button
-                type="button"
-                className="link-button sb-cov__more"
-                aria-expanded={showMissing}
-                aria-controls="sb-missing"
-                onClick={() => setShowMissing((v) => !v)}
-              >
-                {t('editor.sandbox.covMissing', { count: cov.missing.length })}
-              </button>
-            </>
-          ) : (
-            <>
-              <b className="sb-cov__t">{t('editor.sandbox.covComplete', { c: cov.captured })}</b>
-              <span className="sb-cov__g" aria-hidden="true">
-                <i style={{ width: '100%' }} />
-              </span>
-            </>
-          )}
-        </div>
+        {/* Pages liées B (§4) : couverture du site à la place du sous-titre, seulement si des pages du site ont
+            été écartées ; sinon le sous-titre garde le nombre de pages */}
+        {!cov.linked ? (
+          <p className="muted sb-sub">{t('editor.sandbox.sub', { count: cov.captured })}</p>
+        ) : (
+          <div className="sb-cov">
+            {cov.missing.length ? (
+              <>
+                <b className="sb-cov__t">{t('editor.sandbox.covCount', { c: cov.captured, t: cov.total })}</b>
+                <span
+                  className="sb-cov__g"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={cov.total}
+                  aria-valuenow={cov.captured}
+                  aria-label={t('editor.sandbox.covCount', { c: cov.captured, t: cov.total })}
+                >
+                  <i style={{ width: `${Math.round((cov.captured / Math.max(1, cov.total)) * 100)}%` }} />
+                </span>
+                <button
+                  type="button"
+                  className="link-button sb-cov__more"
+                  aria-expanded={showMissing}
+                  aria-controls="sb-missing"
+                  onClick={() => setShowMissing((v) => !v)}
+                >
+                  {t('editor.sandbox.covMissing', { count: cov.missing.length })}
+                </button>
+              </>
+            ) : (
+              <>
+                <b className="sb-cov__t">{t('editor.sandbox.covComplete', { c: cov.captured })}</b>
+                <span className="sb-cov__g" aria-hidden="true">
+                  <i style={{ width: '100%' }} />
+                </span>
+              </>
+            )}
+          </div>
+        )}
         {showMissing && cov.missing.length > 0 && (
           <section className="card sb-missing" id="sb-missing" aria-labelledby="sb-missing-h">
             <h3 id="sb-missing-h">{t('editor.sandbox.missingTitle')}</h3>

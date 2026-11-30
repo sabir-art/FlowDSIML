@@ -71,6 +71,13 @@ const ok = (c, l) => {
   );
   await fond.click();
   const list = page.locator('.fd-sel-pop [role="option"]');
+  // Les vignettes de la liste se chargent à l'ouverture : on attend leur décodage avant de les lire
+  await list.first().waitFor();
+  await page
+    .locator('.fd-sel-pop .fd-opt__icon img')
+    .evaluateAll((imgs) =>
+      Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? null : i.decode().catch(() => null)))),
+    );
   const items = await list.evaluateAll((os) =>
     os.map((o) => {
       const img = o.querySelector('.fd-opt__icon img');
