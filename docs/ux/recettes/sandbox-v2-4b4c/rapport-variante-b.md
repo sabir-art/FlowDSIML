@@ -145,3 +145,13 @@ Planche : `captures-b/planche-ca36efd-verifier.png` (DSF 3).
 **Pour l'extension 0.3.6** : VERT de mon côté. Popup r058, Pages liées B, champ de mot de passe commun et ce correctif ont tous passé leur recette.
 
 Demandes concernées : Pages liées B, décision e8661ea implémentée (« autre site » exclu, « Liens ignorés par sécurité (n) », jamais 0) ; feu vert UX pour l'extension 0.3.6.
+
+## Remarques faites en ad6622e (prochaine version de l'extension, après la 0.3.6) : VERT
+
+- e2e `autres-pages` **44/44**, lancé à DSF 3.
+- `/seule` : icône **shield**. La sous-ligne qui répétait le titre a disparu ; le lien est listé avec sa raison (« Se déconnecter », puis « déconnexion »). Compteur 1.
+- `/multi` : inchangé. « Pages du site non ajoutées », icône `file-x` (elle contient des pages), compteur 1, puis les 4 liens ignorés.
+
+Captures : `captures-b/ad6622e-seule.png` et `ad6622e-multi.png`.
+
+Demandes concernées : Pages liées B, remarques non bloquantes de Vérifier avant l'envoi (sous-ligne répétée, icône shield).
