@@ -3568,3 +3568,98 @@ h1.p-title {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* ===== Orbe v4 (spec d'intégration §2, §5) : 3e lecteur audio. Globe fixe en bas à droite, bouton de
+   lecture ; pastille du temps et des sous-titres à sa gauche, au survol ou au focus ; icône d'état. ===== */
+.p-orb {
+  position: fixed;
+  z-index: 30;
+  width: var(--orb);
+  height: var(--orb);
+  transition:
+    left var(--p-motion-duration-slow, 0.3s) var(--p-motion-ease-standard, ease),
+    top var(--p-motion-duration-slow, 0.3s) var(--p-motion-ease-standard, ease);
+}
+.p-orb.is-dragging {
+  transition: none;
+}
+.p-orb-btn {
+  position: relative;
+  width: var(--orb);
+  height: var(--orb);
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.p-orb-btn[aria-disabled='true'] {
+  cursor: default;
+}
+.p-root .p-orb-btn:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--p-focus);
+  outline-offset: 2px;
+}
+.p-orb-host {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.p-orb-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--p-surface);
+  color: var(--p-text);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+}
+.p-orb.is-small .p-orb-badge {
+  width: 22px;
+  height: 22px;
+  right: -5px;
+  bottom: -5px;
+}
+.p-orb[data-state='error'] .p-orb-badge {
+  color: #b3122e;
+}
+.p-orb-pill {
+  position: absolute;
+  right: calc(var(--orb) + 8px);
+  top: 50%;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  transform: translateY(-50%);
+  border-radius: 18px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  box-shadow: var(--p-shadow);
+  white-space: nowrap;
+}
+.p-orb:hover .p-orb-pill,
+.p-orb:focus-within .p-orb-pill {
+  display: flex;
+}
+.p-orb.is-dragging .p-orb-pill {
+  display: none;
+}
+.p-orb-err {
+  font-size: 13px;
+  padding-right: 6px;
+}
+/* Sous 600 px : la ligne des sous-titres laisse la place de l'orbe à sa droite */
+@media (max-width: 599px) {
+  .p-root.has-orb .p-voice-cc {
+    margin: 6px 76px 0 16px;
+    align-self: stretch;
+    max-width: none;
+  }
+}

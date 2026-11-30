@@ -80,6 +80,7 @@ import { GuideBubble, GuidePill, ring } from './SandboxGuide';
 import { advance, GUIDE_START, guideKey, guidePath, guideView, readGuide, type GuideState } from './guide';
 import { InfoDialog } from './InfoDialog';
 import { VoiceLine, VoiceLineContext, type VoiceLineState } from './VoiceLine';
+import type { PlayerOrb as PlayerOrbType } from './PlayerOrb';
 import { GlossaryDrawer, GlossaryTip } from './Glossary';
 import { Quiz, ringVars } from './Quiz';
 import { submitQuizAttempt } from './api';
@@ -678,9 +679,14 @@ export function Player({
   }
 
   // Changement d'étape : la voix s'arrête ; elle repart à l'arrivée si le son est actif et la voix automatique
+  const voiceStep = useRef<string | null>(null);
   useEffect(() => {
     const a = voiceRef.current;
     if (!a) return;
+    // Son activé par un clic sur la voix (orbe, ligne de la bulle) : la lecture lancée par ce clic continue
+    const same = voiceStep.current === step.id;
+    voiceStep.current = step.id;
+    if (same && !a.paused) return;
     a.pause();
     a.currentTime = 0;
     if (voice && soundOn && voice.autoplay) void a.play().catch(() => undefined);
@@ -719,6 +725,13 @@ export function Player({
         : null,
     [voice, m.voice.player, step.id, voiceCc, t],
   );
+  // Orbe v4 : 3e lecteur audio. Le composant et three.js ne se chargent que si la démo l'a choisi
+  const orbMode = m.voice.player === 'orb';
+  const [Orb, setOrb] = useState<typeof PlayerOrbType | null>(null);
+  useEffect(() => {
+    if (!orbMode || !voice || Orb) return;
+    void import('./PlayerOrb').then((x) => setOrb(() => x.PlayerOrb)).catch(() => undefined);
+  }, [orbMode, voice, Orb]);
   // L62 : le visiteur garde la main sur la voix, même lancée automatiquement (pause, reprise)
   const [voicePlaying, setVoicePlaying] = useState(false);
   useEffect(() => {
@@ -864,7 +877,7 @@ export function Player({
   return (
     <VoiceLineContext.Provider value={voiceLine}>
       <div
-        class={`p-root ${compact ? 'is-compact' : ''}${mobile ? ' is-mobile' : ''}${framed ? ' is-framed' : ''}${dark ? ' is-dark' : ''}${present ? ' is-present' : ''}${present?.hideHotspots ? ' is-present-nohs' : ''}`}
+        class={`p-root ${compact ? 'is-compact' : ''}${mobile ? ' is-mobile' : ''}${framed ? ' is-framed' : ''}${dark ? ' is-dark' : ''}${present ? ' is-present' : ''}${present?.hideHotspots ? ' is-present-nohs' : ''}${orbMode && voice ? ' has-orb' : ''}`}
         style={style}
         ref={rootRef}
         // L30-03 : langue du contenu (copies traduites) ; l'arabe se lit de droite à gauche
@@ -1548,7 +1561,14 @@ export function Player({
 
         {voice && (
           <>
-            <audio ref={voiceRef} src={voice.src} preload="auto" aria-label={t.voice.label} />
+            <audio
+              ref={voiceRef}
+              src={voice.src}
+              preload="auto"
+              aria-label={t.voice.label}
+              // Orbe : le niveau de la voix est lu par un analyseur (piste servie avec CORS)
+              crossOrigin={orbMode ? 'anonymous' : undefined}
+            />
             {voiceCc && voice.transcript && (
               <p class="p-voice-cc" lang={locale}>
                 {sub(voice.transcript)}
@@ -1614,13 +1634,13 @@ export function Player({
           >
             <ArrowRight {...ICON} />
           </button>
-          {voice && !voiceHosted && !soundOn && (
+          {voice && !voiceHosted && !orbMode && !soundOn && (
             <button class="p-sound-btn" onClick={enableSound}>
               <Volume2 {...ICON} />
               {t.voice.enableSound}
             </button>
           )}
-          {voice && !voiceHosted && soundOn && (
+          {voice && !voiceHosted && !orbMode && soundOn && (
             <button
               class="p-icon-btn p-icon-btn--ghost p-voice-toggle"
               onClick={toggleVoice}
@@ -1640,7 +1660,7 @@ export function Player({
               <Flashlight {...ICON} />
             </button>
           )}
-          {voice && !voiceHosted && (
+          {voice && !voiceHosted && !orbMode && (
             <button
               class="p-icon-btn p-icon-btn--ghost p-cc"
               onClick={() => setVoiceCc(!voiceCc)}
@@ -1669,6 +1689,34 @@ export function Player({
             </button>
           )}
         </nav>
+        {voice && Orb && !gateForm && !ended && (
+          <Orb
+            audio={voiceRef}
+            stepId={step.id}
+            durationMs={voice.durationMs}
+            soundOn={soundOn}
+            onPlay={() => {
+              setSoundOn(true);
+              try {
+                sessionStorage.setItem('fd.voice.sound', '1');
+              } catch {
+                /* stockage indisponible */
+              }
+            }}
+            cc={voiceCc}
+            hasCaptions={!!voice.transcript}
+            onCc={() => setVoiceCc((c) => !c)}
+            dark={dark}
+            look={m.voice.orbLook}
+            labels={{
+              play: t.voice.orbPlay,
+              pause: t.voice.orbPause,
+              resume: t.voice.orbResume,
+              error: t.voice.orbError,
+              captions: t.voice.captions,
+            }}
+          />
+        )}
         {theme.showBranding && <p class="p-branding">{t.madeWith}</p>}
       </div>
     </VoiceLineContext.Provider>

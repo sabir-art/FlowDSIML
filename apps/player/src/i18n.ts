@@ -369,6 +369,10 @@ const dict = {
       listen: 'Écouter la voix off',
       play: 'Écouter la voix',
       pause: 'Mettre la voix en pause',
+      orbPlay: 'Écouter la voix off',
+      orbPause: 'La voix off parle — mettre en pause',
+      orbResume: 'Voix off en pause — reprendre la lecture',
+      orbError: 'Voix indisponible pour cette étape.',
     },
     mobile: {
       tap: 'Touchez',
@@ -785,6 +789,10 @@ const dict = {
       listen: 'Play the voice-over',
       play: 'Play the voice',
       pause: 'Pause the voice',
+      orbPlay: 'Play the voice-over',
+      orbPause: 'Voice-over playing — pause',
+      orbResume: 'Voice-over paused — resume',
+      orbError: 'Voice-over unavailable for this step.',
     },
     mobile: {
       tap: 'Tap',

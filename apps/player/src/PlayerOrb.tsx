@@ -1,0 +1,392 @@
+import '@flowdsiml/orb/orb.css';
+import type { RefObject } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { Captions, LoaderCircle, Move, Pause, Play, TriangleAlert, Volume2 } from 'lucide-preact';
+import { mountOrb, type OrbHandle, type OrbLookName, type OrbState } from '@flowdsiml/orb';
+
+/**
+ * Orbe v4 (spec d'intégration §2, §4, §5) : 3e lecteur audio de la voix off, « Orbe ». Le globe est un
+ * bouton (lecture, pause) fixé en bas à droite, centré sur la barre du lecteur (72 px ; 48 px sous 600 px,
+ * sur la ligne des sous-titres). Au survol ou au focus, une pastille à sa gauche donne le temps et les
+ * sous-titres. Le visiteur peut le glisser (état Mouvement, position gardée pour la session) ; si la zone
+ * cliquable de l'étape passe dessous, il glisse seul en bas à gauche. Chargé à la demande, comme three.js.
+ */
+export interface PlayerOrbProps {
+  audio: RefObject<HTMLAudioElement>;
+  stepId: string;
+  durationMs: number;
+  /** Son déjà activé pour la session (premier clic fait). */
+  soundOn: boolean;
+  onPlay: () => void;
+  cc: boolean;
+  hasCaptions: boolean;
+  onCc: () => void;
+  dark: boolean;
+  look: OrbLookName;
+  labels: { play: string; pause: string; resume: string; error: string; captions: string };
+}
+
+const POS_KEY = 'fd.orb.pos';
+const clock = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+type Pos = { x: number; y: number };
+const readPos = (): Pos | null => {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(POS_KEY) ?? 'null') as Pos | null;
+    return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : null;
+  } catch {
+    return null;
+  }
+};
+const savePos = (p: Pos | null) => {
+  try {
+    if (p) sessionStorage.setItem(POS_KEY, JSON.stringify(p));
+    else sessionStorage.removeItem(POS_KEY);
+  } catch {
+    /* stockage indisponible */
+  }
+};
+const overlaps = (a: DOMRect, b: DOMRect, pad = 8) =>
+  a.left - pad < b.right && a.right + pad > b.left && a.top - pad < b.bottom && a.bottom + pad > b.top;
+
+/** Niveau de la voix (RMS de l'élément audio, 0 à 1), par un AnalyserNode créé au premier geste. */
+const analysers = new WeakMap<HTMLAudioElement, { an: AnalyserNode; buf: Float32Array<ArrayBuffer> }>();
+function levelOf(a: HTMLAudioElement): (() => number) | null {
+  let x = analysers.get(a);
+  // Sans CORS, une source de l'élément rendrait la voix muette : niveau simulé de la v4
+  if (!x && a.crossOrigin !== 'anonymous') return null;
+  if (!x) {
+    try {
+      const AC =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return null;
+      const ctx = new AC();
+      const an = ctx.createAnalyser();
+      an.fftSize = 1024;
+      an.smoothingTimeConstant = 0;
+      // La voix passe par l'analyseur puis par la sortie : le son reste celui de l'élément
+      ctx.createMediaElementSource(a).connect(an);
+      an.connect(ctx.destination);
+      x = { an, buf: new Float32Array(an.fftSize) };
+      analysers.set(a, x);
+    } catch {
+      return null;
+    }
+  }
+  const { an, buf } = x;
+  if (an.context.state === 'suspended') void (an.context as AudioContext).resume().catch(() => undefined);
+  return () => {
+    an.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) sum += buf[i]! * buf[i]!;
+    // Même échelle que le micro de la v4 : de -52 dB à -12 dB
+    const db = 10 * Math.log10(sum / buf.length + 1e-10);
+    return Math.min(1, Math.max(0, (db + 52) / 40));
+  };
+}
+
+export function PlayerOrb(p: PlayerOrbProps) {
+  const small = useSmall();
+  const size = small ? 48 : 72;
+  const [state, setState] = useState<OrbState>('stopped');
+  const [at, setAt] = useState(0);
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [avoid, setAvoid] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const host = useRef<HTMLSpanElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const orb = useRef<OrbHandle | null>(null);
+  const userPaused = useRef(false);
+  const voice = useRef<(() => number) | null>(null);
+
+  // Montage du globe (WebGL ou globe CSS), une fois ; l'état, l'affichage et la taille suivent
+  useEffect(() => {
+    if (!host.current) return;
+    const h = mountOrb(host.current, { state: 'stopped', look: p.look, dark: p.dark, size });
+    orb.current = h;
+    (box.current as unknown as { orb?: OrbHandle }).orb = h;
+    return () => {
+      h.destroy();
+      orb.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const shown: OrbState = moving ? 'moving' : state;
+  useEffect(() => {
+    orb.current?.update({ state: shown, look: p.look, dark: p.dark, size, voice: voice.current });
+  }, [shown, p.look, p.dark, size]);
+
+  // États branchés sur l'élément audio (spec §4)
+  const audio = p.audio;
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    let wait = 0;
+    const clear = () => {
+      clearTimeout(wait);
+      wait = 0;
+    };
+    const on: Record<string, () => void> = {
+      playing: () => {
+        clear();
+        userPaused.current = false;
+        voice.current = voice.current ?? levelOf(a);
+        orb.current?.update({ voice: voice.current });
+        setState('speaking');
+      },
+      // Connexion seulement au-delà de 300 ms d'attente ; sinon l'état précédent reste
+      waiting: () => {
+        clear();
+        wait = window.setTimeout(() => setState('connecting'), 300);
+      },
+      canplay: clear,
+      pause: () => {
+        clear();
+        if (!a.ended) setState(userPaused.current ? 'paused' : 'stopped');
+      },
+      ended: () => {
+        clear();
+        setState('stopped');
+      },
+      emptied: () => {
+        clear();
+        userPaused.current = false;
+        setState('stopped');
+      },
+      error: () => {
+        clear();
+        // Piste servie sans CORS : relue sans analyseur (niveau simulé), plutôt qu'une voix muette
+        if (a.crossOrigin && !analysers.has(a)) {
+          a.removeAttribute('crossorigin');
+          a.load();
+          return;
+        }
+        setState('error');
+      },
+      timeupdate: () => setAt(a.currentTime * 1000),
+      seeked: () => setAt(a.currentTime * 1000),
+    };
+    for (const [k, f] of Object.entries(on)) a.addEventListener(k, f);
+    setState(a.error ? 'error' : !a.paused && !a.ended ? 'speaking' : 'stopped');
+    setAt(a.currentTime * 1000);
+    return () => {
+      clear();
+      for (const [k, f] of Object.entries(on)) a.removeEventListener(k, f);
+    };
+  }, [audio, p.stepId]);
+
+  function toggle() {
+    const a = audio.current;
+    if (!a || state === 'error') return;
+    if (a.paused) {
+      p.onPlay();
+      userPaused.current = false;
+      void a.play().catch(() => undefined);
+    } else {
+      userPaused.current = true;
+      a.pause();
+    }
+  }
+
+  // Place par défaut : bas à droite, centré sur la barre (ou la ligne des sous-titres sous 600 px)
+  const [home, setHome] = useState<Pos>({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    const place = () => {
+      const ctl = document.querySelector('.p-controls')?.getBoundingClientRect();
+      const cc = document.querySelector('.p-voice-cc')?.getBoundingClientRect();
+      const W = innerWidth;
+      const H = innerHeight;
+      const right = small ? 16 : 24;
+      const cy = small
+        ? cc
+          ? cc.top + cc.height / 2
+          : (ctl?.top ?? H) - 8 - size / 2
+        : ctl
+          ? ctl.top + ctl.height / 2
+          : H - 24 - size / 2;
+      setHome({ x: W - right - size, y: Math.round(cy - size / 2) });
+    };
+    place();
+    addEventListener('resize', place);
+    const ro = new ResizeObserver(place);
+    const ctl = document.querySelector('.p-controls');
+    if (ctl) ro.observe(ctl);
+    return () => {
+      removeEventListener('resize', place);
+      ro.disconnect();
+    };
+  }, [small, size, p.cc, p.hasCaptions, p.stepId]);
+  useEffect(() => setPos(readPos()), []);
+  const base = pos
+    ? {
+        x: Math.min(Math.max(0, pos.x * innerWidth), innerWidth - size),
+        y: Math.min(Math.max(0, pos.y * innerHeight), innerHeight - size),
+      }
+    : home;
+  const at2 = avoid ? { x: small ? 16 : 24, y: home.y } : base;
+
+  // La zone cliquable de l'étape passe sous l'orbe : il glisse seul en bas à gauche (état Mouvement)
+  useEffect(() => {
+    let glide = 0;
+    const check = () => {
+      const me = box.current?.querySelector('.p-orb-btn')?.getBoundingClientRect();
+      if (!me) return;
+      const r = new DOMRect(base.x, base.y, size, size);
+      const zones = [...document.querySelectorAll('.p-spotlight, .p-beacon')].map((z) =>
+        z.getBoundingClientRect(),
+      );
+      const hit = zones.some((z) => overlaps(r, z));
+      setAvoid((was) => {
+        if (was !== hit) {
+          setMoving(true);
+          clearTimeout(glide);
+          glide = window.setTimeout(() => setMoving(false), 900);
+        }
+        return hit;
+      });
+    };
+    const t = window.setTimeout(check, 350);
+    addEventListener('resize', check);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(glide);
+      removeEventListener('resize', check);
+    };
+  }, [p.stepId, base.x, base.y, size]);
+
+  // Glisser l'orbe (pointeur) : au-delà de 4 px c'est un déplacement, sinon un clic
+  const drag = useRef<{ dx: number; dy: number; x0: number; y0: number; moved: boolean } | null>(null);
+  const [dragAt, setDragAt] = useState<Pos | null>(null);
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    drag.current = {
+      dx: e.clientX - at2.x,
+      dy: e.clientY - at2.y,
+      x0: e.clientX,
+      y0: e.clientY,
+      moved: false,
+    };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
+    if (!d.moved) setMoving(true);
+    d.moved = true;
+    setDragAt({
+      x: Math.min(Math.max(0, e.clientX - d.dx), innerWidth - size),
+      y: Math.min(Math.max(0, e.clientY - d.dy), innerHeight - size),
+    });
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (!d.moved) return toggle();
+    setMoving(false);
+    if (dragAt) {
+      const next = { x: dragAt.x / innerWidth, y: dragAt.y / innerHeight };
+      savePos(next);
+      setPos(next);
+      setAvoid(false);
+    }
+    setDragAt(null);
+  };
+
+  const label =
+    state === 'error'
+      ? p.labels.error
+      : state === 'speaking' || state === 'connecting'
+        ? p.labels.pause
+        : state === 'paused'
+          ? p.labels.resume
+          : p.labels.play;
+  const Icon =
+    shown === 'error'
+      ? TriangleAlert
+      : shown === 'moving'
+        ? Move
+        : shown === 'paused'
+          ? Pause
+          : shown === 'connecting'
+            ? LoaderCircle
+            : shown === 'speaking'
+              ? Volume2
+              : Play;
+  const where = dragAt ?? at2;
+  return (
+    <div
+      ref={box}
+      class={`p-orb${small ? ' is-small' : ''}${dragAt ? ' is-dragging' : ''}`}
+      data-state={shown}
+      style={{ '--orb': `${size}px`, left: `${where.x}px`, top: `${where.y}px` }}
+    >
+      <div class="p-orb-pill">
+        {state === 'error' ? (
+          <span class="p-orb-err">{p.labels.error}</span>
+        ) : (
+          <span class="p-voice-time">
+            {clock(at)} / {clock(p.durationMs)}
+          </span>
+        )}
+        {p.hasCaptions && (
+          <button
+            type="button"
+            class="p-voice-cc-btn"
+            aria-pressed={p.cc}
+            aria-label={p.labels.captions}
+            aria-keyshortcuts="C"
+            onClick={p.onCc}
+          >
+            <Captions size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <div
+        class="p-orb-btn"
+        role="button"
+        tabIndex={0}
+        aria-label={label}
+        aria-pressed={state === 'speaking' || state === 'connecting'}
+        aria-disabled={state === 'error' ? true : undefined}
+        title={state === 'error' ? p.labels.error : undefined}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={() => {
+          drag.current = null;
+          setDragAt(null);
+          setMoving(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            toggle();
+          }
+        }}
+      >
+        <span ref={host} class="p-orb-host" />
+        <span class="p-orb-badge" aria-hidden="true">
+          <Icon size={small ? 12 : 14} strokeWidth={2.25} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function useSmall() {
+  const q = '(max-width: 599px)';
+  const [m, setM] = useState(() => matchMedia(q).matches);
+  useEffect(() => {
+    const mq = matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return m;
+}
