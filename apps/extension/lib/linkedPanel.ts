@@ -322,7 +322,7 @@ export function wireLinked(
           el(
             'div',
             {},
-            el('p', {}, bold(tr('lkDone', { k: sr.added.length }, sr.added.length))),
+            el('p', {}, bold(tr('lkDone', { k: sr.passAdded }, sr.passAdded))),
             el('p', { class: 'help' }, tr('lkDoneHelp', { t: info.pages })),
           ),
         ),
@@ -334,7 +334,7 @@ export function wireLinked(
     } else if (sr?.status === 'stopped') {
       const r = sr.queue.length - sr.i;
       body.append(
-        el('p', {}, bold(tr('lkStopped', { k: sr.added.length }))),
+        el('p', {}, bold(tr('lkStopped', { k: sr.passAdded }))),
         el('p', { class: 'help' }, tr('lkStoppedHelp', { r })),
       );
       foot.append(
@@ -359,7 +359,7 @@ export function wireLinked(
         'div',
         { class: 'st' },
         icon(CircleAlert, 18),
-        el('p', {}, bold(tr('lkErrorAdded', { k: sr.added.length })), ' ', msg),
+        el('p', {}, bold(tr('lkErrorAdded', { k: sr.passAdded })), ' ', msg),
       );
       (st.firstChild as SVGElement).classList.add('ko');
       body.append(st);
@@ -392,7 +392,7 @@ export function wireLinked(
       const titles = titlesOf(
         sum.todo.map((p) => p.title),
         s.lkAnd,
-        (list, k) => tr('lkAndMore', { list, k }),
+        (list, k) => tr('lkAndMore', { list, k }, k),
       );
       body.append(el('p', { class: 'sum' }, bold(tr('lkFound', { n }, n)), `\u202f: ${titles}.`));
       if (already) body.append(already);
