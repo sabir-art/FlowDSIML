@@ -3499,7 +3499,6 @@
       "token": "For an intranet or a portal: your site signs the access."
     },
     "password": "Password",
-    "showPw": "Show password",
     "pwHelp": "At least 8 characters. Share it separately from the link.",
     "pwChanged": "Set {{when}}.",
     "pwChangedCap": "Password changed {{when}}",

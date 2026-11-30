@@ -44,14 +44,16 @@ const ok = (c, l) => {
     await page.getByRole('radio', { name: /Avec un mot de passe/ }).check();
     const field = page.locator('#acc-pw');
     await field.waitFor();
-    const box = await field.boundingBox();
+    // Champ composé : le cadre visible est `.fd-pw` (composant commun), le champ est dedans
+    const frame = page.locator('.pwf .fd-pw');
+    const box = await frame.boundingBox();
     const geo = await page.evaluate(() => {
       const f = document.getElementById('acc-pw');
-      const r = f.getBoundingClientRect();
-      const btns = [...f.parentElement.querySelectorAll('.pwf-acts .btn')].map((x) =>
-        x.getBoundingClientRect(),
+      const r = f.closest('.fd-pw').getBoundingClientRect();
+      const btns = [...f.parentElement.querySelectorAll('.fd-pw__eye:not([hidden]), .fd-pw__acts .btn')].map(
+        (x) => x.getBoundingClientRect(),
       );
-      const key = f.parentElement.querySelector('.pwf-key').getBoundingClientRect();
+      const key = f.closest('.pwf-box').querySelector('.pwf-key').getBoundingClientRect();
       return {
         inside: btns.every(
           (x) => x.left >= r.left && x.right <= r.right && x.top >= r.top && x.bottom <= r.bottom,
@@ -61,8 +63,8 @@ const ok = (c, l) => {
       };
     });
     ok(
-      Math.round(box.height) === 40 && geo.inside && geo.sizes.join() === '32,32' && geo.keyLeft,
-      `${tag} · champ de 40 px, clé à gauche, Afficher et Copier (32 px) dans le champ (${JSON.stringify(geo)})`,
+      Math.round(box.height) === 40 && geo.inside && geo.sizes.join() === '32' && geo.keyLeft,
+      `${tag} · champ de 40 px (cadre), clé à gauche, Copier (32 px) dans le champ ; pas d’œil sur un champ vide (${JSON.stringify(geo)})`,
     );
     ok(
       (await page.getByRole('button', { name: /Proposer|Générer/ }).count()) === 0 &&
@@ -118,7 +120,7 @@ const ok = (c, l) => {
       `${tag} · Entrée remplit le champ et ferme la liste ; Enregistrer actif`,
     );
     // Afficher, Copier
-    const eye = page.getByRole('button', { name: 'Afficher le mot de passe' });
+    const eye = page.getByRole('button', { name: /^(Afficher|Masquer) le mot de passe$/ });
     await eye.click();
     ok(
       (await eye.getAttribute('aria-pressed')) === 'true' && (await field.getAttribute('type')) === 'text',
@@ -141,7 +143,7 @@ const ok = (c, l) => {
       `${tag} · taper ferme la liste ; sous 8 caractères, Enregistrer désactivé`,
     );
     const sb = await save.boundingBox();
-    const fb = await field.boundingBox();
+    const fb = await frame.boundingBox();
     ok(Math.abs(sb.x + sb.width - (fb.x + fb.width)) <= 1, `${tag} · Enregistrer aligné à droite`);
     // Clic sur la suggestion
     await field.fill('');

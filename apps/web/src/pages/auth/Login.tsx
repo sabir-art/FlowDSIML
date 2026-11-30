@@ -6,7 +6,7 @@ import { authRedirect, supabase } from '../../lib/supabase';
 import { check, useAction } from '../../lib/useAction';
 import { fieldA11y, focusFirstError, validateForm, type FieldErrors } from '../../lib/validation';
 import { useAuth } from '../../auth/AuthProvider';
-import { PasswordInput } from '../../components/PasswordField';
+import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { AuthLayout, GoogleMark, MkFieldError } from './AuthLayout';
 
 /** Connexion (CNX-01), à l'identique de la maquette connexion.html. */

@@ -26,6 +26,7 @@ import { formatDate } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { WriteButton, useConsoleRole } from './shared';
 import '../../components/ai/ai.css';
+import { PasswordInput } from '@flowdsiml/ui/password-react';
 
 type Provider = 'anthropic' | 'openai' | 'elevenlabs';
 interface ProviderState {
@@ -391,10 +392,9 @@ function KeyDialog({ p, onClose, onSaved }: { p: ProviderState; onClose: () => v
     >
       <form id="ai-key-f" className="field" onSubmit={submit} noValidate>
         <label htmlFor="ai-key">{t('console.ai.keyLabel')}</label>
-        <input
+        <PasswordInput
           id="ai-key"
-          className="input"
-          type="password"
+          secret
           autoComplete="off"
           spellCheck={false}
           aria-invalid={err ? true : undefined}

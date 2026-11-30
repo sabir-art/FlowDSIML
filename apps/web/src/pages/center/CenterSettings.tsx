@@ -47,6 +47,7 @@ import {
 import './center.css';
 import { AppPage } from '../../components/AppPage';
 import { MediaThumb } from '../../components/MediaThumb';
+import { PasswordInput } from '@flowdsiml/ui/password-react';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const MAX_LOGO = 512 * 1024;
@@ -878,20 +879,20 @@ export function CenterSettings() {
                 });
               }}
             >
-              <label className="fd-field">
-                <span className="fd-label">
+              {/* Libellé lié par id : l'œil, dans le champ, ne fait pas partie du nom du champ */}
+              <div className="fd-field">
+                <label className="fd-label" htmlFor="center-pw">
                   {row?.password_changed_at ? t('center.passwordNew') : t('center.passwordLabel')}
-                </span>
-                <input
-                  className="fd-input"
-                  type="password"
+                </label>
+                <PasswordInput
+                  id="center-pw"
                   autoComplete="new-password"
                   minLength={8}
                   maxLength={200}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-              </label>
+              </div>
               <Button type="submit" disabled={password.length < 8 || slugState !== 'ok'}>
                 {t('center.passwordSave')}
               </Button>

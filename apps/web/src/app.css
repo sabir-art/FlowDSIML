@@ -2723,73 +2723,7 @@ button.fd-nav__item:hover {
   }
 }
 
-/* ---- EXT-02 §7 : champ de mot de passe (œil intégré, jauge de force, règles en direct) ---- */
-/* Champ composé (FIELD-01 §11.3) : le groupe porte la bordure et le trait de focus */
-.fd-pw {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  height: var(--fd-layout-control-height-md, 40px);
-  border: 1px solid var(--fd-color-border-field);
-  border-radius: var(--fd-radius-md, 10px);
-  background: var(--fd-color-surface);
-  transition:
-    border-color var(--fd-motion-duration-fast),
-    box-shadow var(--fd-motion-duration-fast);
-}
-.fd-pw:hover {
-  border-color: var(--fd-color-border-field-hover);
-}
-.fd-pw:has(.fd-pw__input:focus) {
-  border-color: var(--fd-color-primary);
-  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
-}
-.fd-pw:has(.fd-pw__input[aria-invalid='true']) {
-  border-color: var(--fd-color-danger);
-}
-.fd-pw:has(.fd-pw__input[aria-invalid='true']:focus) {
-  box-shadow: inset 0 0 0 1px var(--fd-color-danger);
-}
-.fd-pw .fd-pw__input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0 4px 0 var(--fd-space-3, 12px);
-  border: 0;
-  border-radius: inherit;
-  outline: none;
-  box-shadow: none;
-  background: none;
-  color: var(--fd-color-text);
-  font: inherit;
-}
-.fd-pw__eye {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-inline-end: 4px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--fd-color-text-muted);
-  cursor: pointer;
-}
-.fd-pw__eye > svg {
-  width: 16px;
-  height: 16px;
-}
-.fd-pw__eye:hover {
-  background: var(--fd-color-surface-hover);
-  color: var(--fd-color-text);
-}
-.fd-pw__eye:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
+/* ---- EXT-02 §7 : jauge de force et règles en direct (le champ et son œil : @flowdsiml/ui/password.css) ---- */
 .fd-pw-meter {
   display: flex;
   align-items: center;

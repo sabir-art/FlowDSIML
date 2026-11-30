@@ -282,7 +282,7 @@ function measure() {
     });
     ok(bg.got === bg.want, `connexion (${theme}) : formulaire sur le fond du contenu (${bg.got})`);
     await p.getByLabel('Adresse e-mail professionnelle').fill('camille.martin@example.com');
-    const eye = p.getByRole('button', { name: 'Afficher le mot de passe' });
+    const eye = p.getByRole('button', { name: /^(Afficher|Masquer) le mot de passe$/ });
     ok((await eye.count()) === 0, `connexion (${theme}) : pas d’œil tant que rien n’est tapé`);
     await p.locator('#password').pressSequentially('mot-de-passe-faux');
     ok((await eye.count()) === 1, `connexion (${theme}) : œil sur le mot de passe une fois tapé`);

@@ -6,7 +6,8 @@ import { authRedirect, supabase } from '../../lib/supabase';
 import { check, useAction } from '../../lib/useAction';
 import { fieldA11y, focusFirstError, validateForm, type FieldErrors } from '../../lib/validation';
 import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
-import { PasswordError, PasswordInput, PasswordMeter, PasswordRules } from '../../components/PasswordField';
+import { PasswordError, PasswordMeter, PasswordRules } from '../../components/PasswordField';
+import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { AuthLayout, GoogleMark, MkFieldError, StepsAside } from './AuthLayout';
 
