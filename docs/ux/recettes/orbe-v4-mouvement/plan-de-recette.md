@@ -5,7 +5,7 @@ Préparé le 30/11, avant la livraison. Le client jugera en ligne ; cette recett
 **Référence** : `docs/ux/propositions/orbe-v4-integration/mouvement/proposition.md`. Ce sont les déclencheurs recommandés :
 - **lecteur** : le changement d'écran (étape suivante ou précédente, page du Sandbox) ;
 - **assistant** : le moment où il applique ses changements à la démo ;
-- **voix off** : « Générer toute la démo », au passage d'une étape à la suivante.
+- ~~**voix off** : « Générer toute la démo »~~ : retiré le 30/11. Ce bouton n'existe pas dans le produit (génération étape par étape) ; ce sera une future fonction, avec sa spec.
 
 ## Banc
 
@@ -28,8 +28,8 @@ Préparé le 30/11, avant la livraison. Le client jugera en ligne ; cette recett
 | 5 | **Lecteur : glissement et écart automatique** | Glisser l'orbe ; zone cliquable passant sous l'orbe | Toujours Mouvement, comme au lot 1 (non-régression). |
 | 6 | **Assistant : application des changements** | Proposition de l'assistant, puis « Appliquer » | Mouvement du clic jusqu'à l'enregistrement (de 0,6 à 4 s), puis Arrêt. « Ignorer » ne déclenche rien. |
 | 7 | **Assistant : pas de confusion** | Envoi d'un message, réponse, lecture des étapes | Réception, puis Réflexion, puis Recherche (si l'API la signale), puis Parole. **Jamais Mouvement** sans « Appliquer ». |
-| 8 | **Voix off : « Générer toute la démo »** | Lancer la génération sur une démo de 3 étapes | Pour chaque étape, Réflexion pendant la génération, puis Mouvement au passage à l'étape suivante. Arrêt à la fin. Dans la suite d'états : 2 Mouvements pour 3 étapes. |
-| 9 | **Voix off : pas de Mouvement pour un clic de l'auteur** | Changer d'étape à la main, panneau Voix off ouvert | Aucun Mouvement. |
+| ~~8~~ | ~~**Voix off : « Générer toute la démo »** | Lancer la génération sur une démo de 3 étapes | Pour chaque étape, Réflexion pendant la génération, puis Mouvement au passage à l'étape suivante. Arrêt à la fin. Dans la suite d'états : 2 Mouvements pour 3 étapes. |
+| ~~9~~ | ~~**Voix off : pas de Mouvement pour un clic de l'auteur** | Changer d'étape à la main, panneau Voix off ouvert | Aucun Mouvement. |
 | 10 | **Durée** | Tous les Mouvements mesurés | Entre 0,6 et 4 s ; jamais coupé net (la transition de la v4 a lieu, avec l'écrasement de 5 %). |
 | 11 | **Retour à l'état suivant** | Suite d'états après chaque Mouvement | Ce n'est jamais Mouvement deux fois de suite sans événement. L'orbe revient à l'état d'avant, ou à l'état suivant de l'événement. |
 | 12 | **Mouvement réduit** | `prefers-reduced-motion`, points 1, 6 et 8 | L'état passe bien à Mouvement (`data-state`), mais le déplacement et l'écrasement sont nuls (sonde) ; seul l'éclairage change. |
