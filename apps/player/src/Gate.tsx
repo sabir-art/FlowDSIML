@@ -8,8 +8,6 @@ import {
   CircleCheck,
   Clock,
   ExternalLink,
-  Eye,
-  EyeOff,
   Key,
   Mail,
   Play,
@@ -17,6 +15,7 @@ import {
   SearchX,
   WifiOff,
 } from 'lucide-preact';
+import { PasswordInput } from '@flowdsiml/ui/password-preact';
 import { openDemo, requestAccess, type GateInfo } from './api';
 import { fmt, strings, type Dict } from './i18n';
 import { initials } from './Player';
@@ -163,7 +162,6 @@ export function PasswordGate({
   const t = strings(locale.startsWith('en') ? 'en' : 'fr');
   const g = t.gate as unknown as Record<string, string>;
   const [value, setValue] = useState('');
-  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<GateInfo>(info);
   const [wait, setWait] = useState(info.status === 'locked' ? (info.retryIn ?? 60) : 0);
@@ -220,33 +218,20 @@ export function PasswordGate({
         )}
         <div class="p-field p-gate-field">
           <label for="p-gate-pw">{g.password}</label>
-          <div class="p-gate-pw">
-            <input
-              ref={input}
-              id="p-gate-pw"
-              class="p-input"
-              type={show ? 'text' : 'password'}
-              autocomplete="current-password"
-              name="password"
-              autoFocus
-              required
-              disabled={locked}
-              value={value}
-              aria-invalid={wrong && !locked ? true : undefined}
-              aria-describedby={wrong && !locked ? 'p-gate-err' : undefined}
-              onInput={(e) => setValue((e.target as HTMLInputElement).value)}
-            />
-            <button
-              type="button"
-              class="p-icon-btn p-gate-eye"
-              aria-label={g.show}
-              aria-pressed={show}
-              disabled={locked}
-              onClick={() => setShow((v) => !v)}
-            >
-              {show ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
+          <PasswordInput
+            inputRef={input}
+            id="p-gate-pw"
+            lang={locale.startsWith('en') ? 'en' : 'fr'}
+            autocomplete="current-password"
+            name="password"
+            autoFocus
+            required
+            disabled={locked}
+            value={value}
+            aria-invalid={wrong && !locked ? true : undefined}
+            aria-describedby={wrong && !locked ? 'p-gate-err' : undefined}
+            onInput={(e) => setValue((e.target as HTMLInputElement).value)}
+          />
           {wrong && !locked && (
             <span class="p-gate-err" id="p-gate-err" role="alert">
               {failed ? g.error : g.wrong}
