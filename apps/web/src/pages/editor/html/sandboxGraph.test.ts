@@ -193,6 +193,7 @@ describe('couverture du site (pages liées B)', () => {
         { url: `${S}/aide`, title: 'Aide', reason: 'timeout' },
       ],
     });
+    expect(c.linked).toBe(true);
     expect(c.captured).toBe(2);
     expect(c.total).toBe(4);
     expect(c.missing.map((m) => `${m.title}:${m.reason}`)).toEqual(['Tarifs:unchecked', 'FAQ:404']);
@@ -200,6 +201,8 @@ describe('couverture du site (pages liées B)', () => {
   });
   it('à 100 % : aucune page manquante', () => {
     const c = siteCoverage(steps, null);
+    // Sans pages liées : pas de couverture à montrer, le plan garde son sous-titre (nombre de pages)
+    expect(c.linked).toBe(false);
     expect(c.total).toBe(c.captured);
     expect(c.missing).toEqual([]);
   });

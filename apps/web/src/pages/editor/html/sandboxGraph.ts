@@ -210,6 +210,8 @@ export function coverageRatio(c: Coverage): number {
  * page capturée depuis sort des manquantes. Les liens ignorés par sécurité ne comptent jamais dans t.
  */
 export interface SiteCoverage {
+  /** Pages liées utilisées (des pages du site ont été écartées) : la couverture a un sens. */
+  linked: boolean;
   captured: number;
   total: number;
   missing: Array<{ url: string; title: string; reason: 'unchecked' | '404' | 'timeout' }>;
@@ -256,6 +258,9 @@ export function siteCoverage(steps: StepRow[], sandbox: unknown): SiteCoverage {
     }
   }
   return {
+    // Clé posée par la capture quand des pages du site ont été écartées ; elle reste une fois ces
+    // pages capturées depuis le plan (« Toutes les pages du site sont capturées »)
+    linked: Array.isArray(raw),
     captured: pages.length,
     total: pages.length + missing.size,
     missing: [...missing.values()],
