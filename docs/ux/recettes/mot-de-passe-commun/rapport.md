@@ -50,3 +50,18 @@
 - Une capture par champ et par état : `{light,dark}-NN-…-{saisi,focus-oeil,affiche}.png`.
 
 Demandes concernées : champ de mot de passe commun (règle des composants partagés du client), sur les 14 champs de l'inventaire (§20.3), dont la popup de l'extension 0.3.6.
+
+## Contre-recette sur 820f62d : VERT
+
+**Mesure** : l'arbre d'accessibilité de Chromium (`ariaSnapshot`, c'est-à-dire ce que reçoit un lecteur d'écran), après Tab puis Espace sur l'œil, en clair et en sombre, sur les 14 champs.
+
+| Point | Verdict | Mesure |
+| --- | --- | --- |
+| Nom accessible fixe | **VERT** | Avant : `button "Afficher le mot de passe"` avec `aria-pressed="false"`. Après Espace : `button "Afficher le mot de passe" [pressed]`. Le nom ne change plus ; seul l'état passe à « enfoncé ». En variante secret (Console) : « Afficher la clé ». |
+| Infobulle | **VERT** | « Masquer le mot de passe » (ou « la clé ») en infobulle quand la valeur est affichée : `data-tip` dans l'app et le lecteur, `title` dans la popup. |
+| 14 champs | **VERT** | 1 à 4, 6, 7 et 9 à 13 : nom fixe et `aria-pressed`. 5 et 8 : toujours sans œil. Popup 0.3.6 : « Afficher le mot de passe », puis `aria-pressed="true"`, la valeur affichée. |
+| Non-régression | **VERT** | e2e `mot-de-passe-partout` **66/66**, `popup.e2e` **129/129**. Focus FIELD-01, remasque en sortant, remplissage automatique masqué : inchangés. |
+
+**Bilan : le champ de mot de passe commun est VERT sur les 14 champs.**
+
+Demandes concernées : champ de mot de passe commun, contre-recette du nom accessible de l'œil, au lecteur d'écran, en clair et en sombre.
