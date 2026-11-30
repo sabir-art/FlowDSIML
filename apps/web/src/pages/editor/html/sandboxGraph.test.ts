@@ -92,6 +92,17 @@ describe('deadLinks (L48-G)', () => {
       false,
     );
   });
+  it('un lien vers un autre site (autre domaine, www., http) n’est jamais un « lien sans page »', () => {
+    // Il est déjà listé dans « Liens externes » : pas de doublon (recette UX du 30/11)
+    const ext = [
+      pg(A, 'https://app.acme.example/', [
+        ['a.p', 'https://partenaire.example/'],
+        ['a.w', 'https://www.app.acme.example/tarifs'],
+        ['a.h', 'http://app.acme.example/tarifs'],
+      ]),
+    ];
+    expect(deadLinks(ext, null).dead).toEqual([]);
+  });
   it('liens laissés volontairement : hors de la liste, dans « ignored »', () => {
     const r = deadLinks(steps, { ignoredLinks: [{ url: 'https://app.acme.example/factures', from: A }] });
     expect(r.dead.map((d) => d.from)).toEqual([B]);
