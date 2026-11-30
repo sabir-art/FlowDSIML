@@ -755,7 +755,10 @@ function skippedPages(): Array<{ url: string; title: string; reason: 'unchecked'
 function notAddedSection(): HTMLElement | null {
   if (!(kind === 'sandbox' || liveOn())) return null;
   const skipped = skippedPages();
-  const ignored = siteSummary(active().map((p) => ({ url: p.url, links: p.links ?? [] }))).ignored;
+  // Les liens vers un autre site ont leur propre groupe (« Liens externes ») : pas de doublon ici
+  const ignored = siteSummary(active().map((p) => ({ url: p.url, links: p.links ?? [] }))).ignored.filter(
+    (i) => i.reason !== 'external',
+  );
   // Le compteur dit les pages seulement (comme le plan) ; la ligne des liens ignorés garde son nombre
   if (!skipped.length && !ignored.length) return null;
   const names = {
@@ -806,7 +809,11 @@ function notAddedSection(): HTMLElement | null {
         h('h2', { id: 'gt-notadded' }, strings.rvNotAdded),
         h('span', { class: 'mu' }, strings.rvNotAddedHelp),
       ),
-      h('span', { class: 'cnt' }, skipped.length ? String(skipped.length) : ''),
+      // Compteur : les pages seulement (la ligne des liens ignorés garde son nombre) ; mêmes colonnes que
+      // les autres groupes (« Pourquoi ? » et bouton absents : cases vides)
+      h('span', { class: 'cnt' }, String(skipped.length)),
+      h('span', { 'aria-hidden': 'true' }),
+      h('span', { 'aria-hidden': 'true' }),
     ),
     h('ul', { class: 'na-list' }, ...rows),
   );
