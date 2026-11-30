@@ -3,8 +3,8 @@
  * dans l'app et le lecteur (la popup de l'extension est vérifiée par apps/extension/e2e/popup.e2e.cjs).
  * Pour chaque champ :
  *  - il est rendu par le composant commun (cadre `.fd-pw`, bouton `.fd-pw__eye`) ;
- *  - aucun œil avant la frappe ; après une frappe, l'œil (sauf `noEye`) ; nom « Afficher… » puis
- *    « Masquer… » avec aria-pressed ; quitter le champ remasque ;
+ *  - aucun œil avant la frappe ; après une frappe, l'œil (sauf `noEye`) ; nom fixe « Afficher… »,
+ *    seul aria-pressed change (infobulle « Masquer… ») ; quitter le champ remasque ;
  *  - une valeur arrivée sans frappe (remplissage automatique) reste masquée et sans œil.
  * Usage : [SHOTS_DIR=…] node e2e/mot-de-passe-partout.e2e.cjs
  */
@@ -32,6 +32,7 @@ async function contract(page, input, name, kind = 'eye') {
   const st = async () => ({
     type: await input.getAttribute('type'),
     label: (await eye.count()) ? await eye.getAttribute('aria-label') : null,
+    tip: (await eye.count()) ? await eye.getAttribute('data-tip') : null,
     pressed: (await eye.count()) ? await eye.getAttribute('aria-pressed') : null,
   });
   ok(
@@ -56,10 +57,11 @@ async function contract(page, input, name, kind = 'eye') {
     const b = await st();
     ok(
       b.type === 'text' &&
-        b.label === `Masquer ${what}` &&
+        b.label === `Afficher ${what}` &&
+        b.tip === `Masquer ${what}` &&
         b.pressed === 'true' &&
         (await page.evaluate(() => document.activeElement?.classList.contains('fd-pw__input'))),
-      `${n}. ${name} : affiché, « Masquer ${what} », aria-pressed, focus gardé dans le champ (${JSON.stringify(b)})`,
+      `${n}. ${name} : affiché, nom fixe « Afficher ${what} », aria-pressed, infobulle « Masquer ${what} », focus gardé dans le champ (${JSON.stringify(b)})`,
     );
     // Tab jusqu'à sortir du champ (l'œil et les actions comme Copier en font partie)
     for (let k = 0; k < 5; k++) {
