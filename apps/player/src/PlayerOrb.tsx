@@ -333,7 +333,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
       ref={box}
       class={`p-orb${small ? ' is-small' : ''}${dragAt ? ' is-dragging' : ''}${pillRight ? ' is-left' : ''}`}
       data-state={shown}
-      style={{ '--orb': `${size}px`, left: `${where.x}px`, top: `${where.y}px` }}
+      style={{ '--orb': `${size}px`, '--orb-x': `${where.x}px`, '--orb-y': `${where.y}px` }}
     >
       <div class="p-orb-pill">
         {state === 'error' ? (
