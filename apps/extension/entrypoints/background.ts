@@ -593,7 +593,10 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     await inject(req.tabId, 'video');
     return state;
   }
-  if (mode === 'html') await htmlStore.clear();
+  if (mode === 'html') {
+    await htmlStore.clear();
+    await browser.storage.local.remove('fd.linkedSeries');
+  }
   if (mode === 'clicks' || mode === 'html') await prepareTab(req.tabId, { ...(await getState()), mode });
   // EXT-02 §8 : une cible posée par l'éditeur vaut pour cette capture (captures d'écran, même espace)
   const wanted = await addTarget();
@@ -902,12 +905,15 @@ function samePage(a: string, b: string): boolean {
  * (la barre la capture à son chargement). Une page qui ne se charge pas dans le délai est en échec.
  * Un lien ignoré par sécurité n'est jamais dans la série (résumé : pages « à capturer » seulement).
  */
+const LINKED_KEY = 'fd.linkedSeries';
 const SERIES_TIMEOUT_MS = import.meta.env.WXT_E2E === '1' ? 8000 : 20000;
 let seriesTimer: ReturnType<typeof setTimeout> | undefined;
 async function seriesGo(series: Series): Promise<RecordingStatus> {
   clearTimeout(seriesTimer);
   const cur = currentPage(series);
   const st = await setState({ series, ...(cur ? { htmlAwait: true } : {}) });
+  // Bilan gardé pour « Vérifier avant l'envoi » (pages ajoutées, décochées, en échec)
+  await browser.storage.local.set({ [LINKED_KEY]: series });
   if (cur && st.tabId !== null) {
     const at = series.i;
     seriesTimer = setTimeout(() => {

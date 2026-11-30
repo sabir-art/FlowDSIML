@@ -155,8 +155,14 @@ export function siteSummary(pages: CapturedPage[], routes: string[] = []): SiteS
         continue;
       }
       const r = riskReason(href, l.label ?? '', origin);
-      if ((r === 'external' || r === 'email') && !ignored.has(href))
-        ignored.set(href, { url: href, title: pageTitle(href, l.label), reason: r });
+      // Un lien e-mail est relevé sans son adresse : on le distingue par son libellé
+      const key = r === 'email' ? `mailto:${l.label ?? ''}` : href;
+      if ((r === 'external' || r === 'email') && !ignored.has(key))
+        ignored.set(key, {
+          url: href,
+          title: r === 'email' ? l.label || 'e-mail' : pageTitle(href, l.label),
+          reason: r,
+        });
     }
   return {
     todo: list

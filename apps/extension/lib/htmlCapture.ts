@@ -204,7 +204,14 @@ export async function captureHtml(fetchAsset: FetchAsset): Promise<HtmlCapture> 
   // Lien de la copie → son sélecteur sur la page (pour « Garder » un lien externe)
   const linkOf = new Map<Element, { sel: string; href: string }>();
   for (const a of [...document.querySelectorAll<HTMLAnchorElement>('a[href]')]) {
-    if (a.closest('[data-fd-ui]') || !/^https?:/.test(a.href)) continue;
+    if (a.closest('[data-fd-ui]')) continue;
+    // Pages liées B : un lien e-mail compte parmi les liens ignorés, sans jamais garder l'adresse
+    if (/^mailto:/i.test(a.href)) {
+      const label = ((map.get(a) as Element | undefined)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      links.push({ sel: stableSelector(a), href: 'mailto:', label: label.slice(0, 120) });
+      continue;
+    }
+    if (!/^https?:/.test(a.href)) continue;
     const label = ((map.get(a) as Element | undefined)?.textContent ?? '').replace(/\s+/g, ' ').trim();
     const sel = stableSelector(a);
     links.push({ sel, href: a.href, label: label.slice(0, 120) });

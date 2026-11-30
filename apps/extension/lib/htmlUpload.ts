@@ -107,6 +107,8 @@ export async function sendHtml(
     appendTo?: string;
     /** L64 §2 : dossier de la nouvelle démo. */
     folderId?: string | null;
+    /** Pages liées B : pages du site non ajoutées (décochées, en échec), pour le plan du Sandbox. */
+    skipped?: Array<{ url: string; title: string; reason: 'unchecked' | '404' | 'timeout' }>;
   },
   onProgress: (done: number) => void,
 ): Promise<{ demoId: string; dropped: DroppedLink[]; stepIds: string[] }> {
@@ -152,6 +154,7 @@ export async function sendHtml(
                 unlinked: 'toast',
                 guide: false,
                 keyPages: [],
+                ...(target.skipped?.length ? { skipped: target.skipped.slice(0, 200) } : {}),
                 // Sandbox v2 (décision du chef) : autorisé par défaut, dès qu'une page vivante est envoyée
                 ...(ordered.some((p) => p.liveSend) ? { live: true } : {}),
               } as Json)
