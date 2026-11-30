@@ -102,3 +102,11 @@ Planche : `captures/pastille-sous-titres.png` (vrai lecteur, zoom ×3).
 **Variante B** (aucun fond) : acceptable seulement avec l'icône Lucide `captions-off` quand les sous-titres sont désactivés. Sans elle, l'état ne tiendrait qu'à la couleur.
 
 **Règle générale** : un contrôle à fond posé dans un conteneur arrondi suit son arrondi (rayon intérieur = rayon extérieur − marge).
+
+## Contrôle sur main c83b3f3 (orbe déplacé en transform) : inchangé à l'œil
+
+- e2e `orbe-lecteur` sur main : **26/26**, avec la pastille à droite et à gauche, l'écart automatique (left 24, en bas), le mouvement réduit et 390 px.
+- Sonde, en clair et en sombre :
+  - **Départ** : l'orbe est au même endroit qu'au lot 1 (1184 × 699, à 24 px du bord droit) ; la position passe maintenant par `transform`, avec left et top à 0.
+  - **Glissement** : sur 10 pas de 60 × 30 px, le centre de l'orbe reste sous le pointeur, avec un écart de 0 px à chaque pas. L'orbe arrive exactement où on le lâche, puis revient à Arrêt. Aucune erreur.
+  - **Écart automatique** (capture `orbe-lecteur-ecart`) : orbe en bas à gauche, halo entier, pastille à sa droite. C'est identique à a1490f7.
