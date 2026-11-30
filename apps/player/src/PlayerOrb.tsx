@@ -2,7 +2,7 @@ import '@flowdsiml/orb/orb.css';
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Captions, LoaderCircle, Move, Pause, Play, TriangleAlert, Volume2 } from 'lucide-preact';
-import { mountOrb, type OrbHandle, type OrbLookName, type OrbState } from '@flowdsiml/orb';
+import { mountOrb, stageSize, type OrbHandle, type OrbLookName, type OrbState } from '@flowdsiml/orb';
 
 /**
  * Orbe v4 (spec d'intégration §2, §4, §5) : 3e lecteur audio de la voix off, « Orbe ». Le globe est un
@@ -219,7 +219,9 @@ export function PlayerOrb(p: PlayerOrbProps) {
         : ctl
           ? ctl.top + ctl.height / 2
           : H - 24 - size / 2;
-      setHome({ x: W - right - size, y: Math.round(cy - size / 2) });
+      // Le halo déborde du globe de (scène - globe) / 2 : il reste entier au-dessus du bas de la fenêtre
+      const halo = Math.ceil((stageSize(size) - size) / 2);
+      setHome({ x: W - right - size, y: Math.round(Math.min(cy - size / 2, H - size - halo)) });
     };
     place();
     addEventListener('resize', place);
@@ -324,10 +326,12 @@ export function PlayerOrb(p: PlayerOrbProps) {
               ? Volume2
               : Play;
   const where = dragAt ?? at2;
+  // La pastille s'ouvre du côté où il y a le plus de place (à droite si l'orbe est dans la moitié gauche)
+  const pillRight = where.x + size / 2 < innerWidth / 2;
   return (
     <div
       ref={box}
-      class={`p-orb${small ? ' is-small' : ''}${dragAt ? ' is-dragging' : ''}`}
+      class={`p-orb${small ? ' is-small' : ''}${dragAt ? ' is-dragging' : ''}${pillRight ? ' is-left' : ''}`}
       data-state={shown}
       style={{ '--orb': `${size}px`, left: `${where.x}px`, top: `${where.y}px` }}
     >

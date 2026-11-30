@@ -3644,6 +3644,12 @@ h1.p-title {
   box-shadow: var(--p-shadow);
   white-space: nowrap;
 }
+/* Orbe dans la moitié gauche de la fenêtre : la pastille s'ouvre à sa droite */
+.p-orb.is-left .p-orb-pill {
+  right: auto;
+  left: calc(var(--orb) + 8px);
+  padding: 0 6px 0 12px;
+}
 .p-orb:hover .p-orb-pill,
 .p-orb:focus-within .p-orb-pill {
   display: flex;
