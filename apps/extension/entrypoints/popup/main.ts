@@ -36,7 +36,6 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
-  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Trash2,
@@ -91,7 +90,6 @@ const ICONS = {
   ScrollText,
   Settings,
   ShieldCheck,
-  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Trash2,
@@ -113,6 +111,11 @@ $<HTMLAnchorElement>('help').href = `${app}/#/extension`;
 $<HTMLAnchorElement>('menu-help').href = `${app}/#/extension`;
 $('help').setAttribute('aria-label', strings.helpTab);
 $('more').setAttribute('aria-label', strings.more);
+// Info-bulles natives : mêmes libellés que les noms accessibles
+$('help').title = strings.helpTab;
+$('more').title = strings.more;
+$('settings-btn').setAttribute('aria-label', strings.prefsTitle);
+$('settings-btn').title = strings.prefsTitle;
 $<HTMLAnchorElement>('open-app').href = `${app}/`;
 $('open-app').querySelector('span')!.textContent = strings.openApp;
 const menu = $('more-menu');
@@ -880,7 +883,9 @@ function view(v: View) {
   show('foot-login', v === 'login');
   // Pied commun aux vues de la capture : Réglages, « Données vérifiées »
   show('foot-setup', v === 'setup' || v === 'dest' || v === 'settings');
-  show('open-prefs', v !== 'settings');
+  // Engrenage : connecté, sur l'accueil, le choix de démo et les Réglages (pressé tant qu'ils sont ouverts)
+  show('settings-btn', v === 'setup' || v === 'dest' || v === 'settings');
+  $('settings-btn').setAttribute('aria-pressed', String(v === 'settings'));
   show('foot-recording', v === 'recording');
   // Hors session : ni réglages ni déconnexion dans le menu
   show('open-settings', v !== 'login');
@@ -985,14 +990,20 @@ $('version').textContent = strings.versionLine.replace('{{v}}', browser.runtime.
 $('settings-back').setAttribute('aria-label', strings.back);
 $('dest-back').setAttribute('aria-label', strings.back);
 $('dest-change').setAttribute('aria-label', strings.destChangeLabel);
-let prefsFrom: HTMLElement = $('open-prefs');
+let prefsFrom: HTMLElement = $('settings-btn');
 const openPrefs = (from: HTMLElement) => {
   prefsFrom = from;
   view('settings');
   $('settings-back').focus();
 };
 $('open-settings').addEventListener('click', () => openPrefs($('more')));
-$('open-prefs').addEventListener('click', () => openPrefs($('open-prefs')));
+// Engrenage : ouvre les Réglages ; un 2e clic revient à l'accueil, comme la flèche
+$('settings-btn').addEventListener('click', () => {
+  if (!$('settings').hidden) {
+    view('setup');
+    $('settings-btn').focus();
+  } else openPrefs($('settings-btn'));
+});
 $('settings-back').addEventListener('click', () => {
   view('setup');
   prefsFrom.focus();
