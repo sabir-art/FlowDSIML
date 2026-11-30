@@ -37,7 +37,7 @@ const VALIDE = 'Acmedemo2026!';
     const pw = page.locator('#password');
     const cf = page.locator('#confirm');
     await pw.waitFor();
-    const eyes = page.getByRole('button', { name: 'Afficher le mot de passe' });
+    const eyes = page.getByRole('button', { name: /^(Afficher|Masquer) le mot de passe$/ });
     // EXT-02 §7.1 : l'œil n'apparaît qu'une fois que la personne a tapé dans le champ
     ok((await eyes.count()) === 0, `${tag} : champs vides, aucun œil avant la frappe`);
     ok((await page.locator('#password-rules').count()) === 0, `${tag} : règles masquées avant le focus`);
@@ -87,7 +87,7 @@ const VALIDE = 'Acmedemo2026!';
     ok(
       (await eyes.count()) === 1 &&
         (await eyes.first().getAttribute('aria-label')) === 'Afficher le mot de passe',
-      `${tag} : l’œil apparaît à la frappe, nom fixe « Afficher le mot de passe »`,
+      `${tag} : l’œil apparaît à la frappe, « Afficher le mot de passe »`,
     );
     await pw.evaluate((e) => e.setSelectionRange(3, 3));
     await eyes.first().click();
@@ -96,9 +96,10 @@ const VALIDE = 'Acmedemo2026!';
     ok(
       (await pw.getAttribute('type')) === 'text' &&
         (await eyes.first().getAttribute('aria-pressed')) === 'true' &&
+        (await eyes.first().getAttribute('aria-label')) === 'Masquer le mot de passe' &&
         (await page.evaluate(() => document.activeElement?.id)) === 'password' &&
         (await pw.evaluate((e) => e.selectionStart)) === 3,
-      `${tag} : l’œil affiche le mot de passe, focus et curseur gardés`,
+      `${tag} : l’œil affiche le mot de passe (« Masquer le mot de passe », pressé), focus et curseur gardés`,
     );
     // Une sélection est gardée aussi, et le retour au masquage ne déplace rien
     await pw.evaluate((e) => e.setSelectionRange(2, 5));
@@ -262,7 +263,7 @@ const VALIDE = 'Acmedemo2026!';
     ok(
       (await page.locator('#password-rules li').count()) === 5 &&
         sp(await page.locator('.fd-pw-meter__label').innerText()) === 'Force du mot de passe : Faible' &&
-        (await page.getByRole('button', { name: 'Afficher le mot de passe' }).count()) === 1,
+        (await page.getByRole('button', { name: /^(Afficher|Masquer) le mot de passe$/ }).count()) === 1,
       'Inscription : œil, jauge « Faible » et cinq règles',
     );
     await page.locator('form button[type=submit]').click();
@@ -291,7 +292,7 @@ const VALIDE = 'Acmedemo2026!';
     await page.goto(`${APP}/#/settings/profile`);
     const np = page.locator('#np');
     const cp = page.locator('#cp');
-    const eyes = page.getByRole('button', { name: 'Afficher le mot de passe' });
+    const eyes = page.getByRole('button', { name: /^(Afficher|Masquer) le mot de passe$/ });
     // Sécurité (retour client du 24/11) : aucun champ de mot de passe tant qu'on n'a rien demandé
     const openPw = page.getByRole('button', { name: 'Mettre à jour le mot de passe' });
     await openPw.waitFor();
@@ -456,7 +457,7 @@ const VALIDE = 'Acmedemo2026!';
     );
     const pw = page.locator('#password');
     await pw.waitFor();
-    const eye = pw.locator('xpath=..').getByRole('button', { name: 'Afficher le mot de passe' });
+    const eye = pw.locator('xpath=..').getByRole('button', { name: /^(Afficher|Masquer) le mot de passe$/ });
     const SECRET = 'Enregistre-2024!';
     // Remplissage par le navigateur ou un gestionnaire : la valeur arrive sans frappe
     const autofill = () =>

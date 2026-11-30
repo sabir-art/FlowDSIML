@@ -115,7 +115,10 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     await dlg.evaluate(() => {
       const e = document.getElementById('ai-key-e');
       const h = document.getElementById('ai-key-h');
-      return document.getElementById('ai-key').nextElementSibling === e && e.nextElementSibling === h;
+      return (
+        document.getElementById('ai-key').closest('.fd-pw').nextElementSibling === e &&
+        e.nextElementSibling === h
+      );
     }),
     'erreur juste sous le champ, avant l’aide',
   );

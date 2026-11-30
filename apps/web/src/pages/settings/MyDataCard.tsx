@@ -9,6 +9,7 @@ import { errorMessage } from '../../lib/errors';
 import { useAuth } from '../../auth/AuthProvider';
 import { useToast } from '../../components/Toast';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
+import { PasswordInput } from '@flowdsiml/ui/password-react';
 
 type Check = {
   blocking: Array<{ id: string; name: string }>;
@@ -312,10 +313,9 @@ export function MyDataCard() {
                 {check.hasPassword && (
                   <div className="fd-modal__field">
                     <label htmlFor="md-pwd">{t('myData.password')}</label>
-                    <input
+                    <PasswordInput
                       id="md-pwd"
-                      className="fd-input"
-                      type="password"
+                      noEye
                       autoComplete="current-password"
                       name="password"
                       value={password}

@@ -3101,11 +3101,8 @@
   display: flex;
   align-items: center;
 }
-.mk .pwf-input {
-  width: 100%;
-  height: 40px;
-  padding-left: 36px;
-  padding-right: 80px;
+.mk .pwf .fd-pw {
+  --fd-pw-pad: 36px;
 }
 .mk .pwf-key {
   position: absolute;
@@ -3115,19 +3112,13 @@
   color: var(--fd-color-text-muted);
   pointer-events: none;
 }
-.mk .pwf-acts {
-  position: absolute;
-  right: 4px;
-  display: flex;
-  gap: 4px;
-}
-.mk .pwf-acts .btn {
+.mk .pwf .fd-pw__acts .btn {
   width: 32px;
   height: 32px;
   padding: 0;
   border-radius: 8px;
 }
-.mk .pwf-acts .btn[aria-disabled='true'] {
+.mk .pwf .fd-pw__acts .btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
 }

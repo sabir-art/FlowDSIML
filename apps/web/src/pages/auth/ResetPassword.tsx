@@ -6,13 +6,8 @@ import { Alert, Button, Field } from '@flowdsiml/ui';
 import { supabase } from '../../lib/supabase';
 import { check, useAction } from '../../lib/useAction';
 import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
-import {
-  PasswordError,
-  PasswordInput,
-  PasswordMatch,
-  PasswordMeter,
-  PasswordRules,
-} from '../../components/PasswordField';
+import { PasswordError, PasswordMatch, PasswordMeter, PasswordRules } from '../../components/PasswordField';
+import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { AuthLayout } from './AuthLayout';
 import { Loading } from '../../components/guards';

@@ -1,4 +1,5 @@
-import { Copy, Eye, EyeOff, Key, Lock } from 'lucide-react';
+import { PasswordInput } from '@flowdsiml/ui/password-react';
+import { Copy, Key, Lock } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/Toast';
@@ -70,7 +71,8 @@ export function PasswordField({
   const id = useId();
   const listId = `${id}-list`;
   const optId = `${id}-opt`;
-  const [show, setShow] = useState(false);
+  // Valeur générée par TutoClick à la demande de l'auteur : elle peut être affichée (composants.md §20.3)
+  const [generated, setGenerated] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [active, setActive] = useState(false);
   const open = suggestion !== null;
@@ -80,6 +82,7 @@ export function PasswordField({
   };
   const choose = () => {
     if (!suggestion) return;
+    setGenerated(suggestion);
     onChange(suggestion);
     close();
   };
@@ -109,10 +112,8 @@ export function PasswordField({
     <div className="pwf">
       <div className="pwf-box">
         <Key className="pwf-key" aria-hidden="true" />
-        <input
+        <PasswordInput
           id="acc-pw"
-          className="input pwf-input"
-          type={show ? 'text' : 'password'}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}
@@ -125,6 +126,7 @@ export function PasswordField({
           placeholder={placeholder}
           aria-describedby={describedBy}
           disabled={disabled}
+          allowValue={generated}
           onFocus={() => !value && setSuggestion(suggestPassword())}
           onBlur={close}
           onKeyDown={onKey}
@@ -133,34 +135,24 @@ export function PasswordField({
             close();
             onChange(e.target.value);
           }}
+          actions={
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon btn-sm"
+              aria-label={t('access.copyPw')}
+              aria-disabled={!value || disabled ? true : undefined}
+              onClick={() => {
+                if (!value || disabled) return;
+                void navigator.clipboard
+                  .writeText(value)
+                  .then(() => toast(t('access.pwCopied')))
+                  .catch(() => undefined);
+              }}
+            >
+              <Copy aria-hidden="true" />
+            </button>
+          }
         />
-        <span className="pwf-acts">
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon btn-sm"
-            aria-label={t('access.showPw')}
-            aria-pressed={show}
-            disabled={disabled}
-            onClick={() => setShow((v) => !v)}
-          >
-            {show ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon btn-sm"
-            aria-label={t('access.copyPw')}
-            aria-disabled={!value || disabled ? true : undefined}
-            onClick={() => {
-              if (!value || disabled) return;
-              void navigator.clipboard
-                .writeText(value)
-                .then(() => toast(t('access.pwCopied')))
-                .catch(() => undefined);
-            }}
-          >
-            <Copy aria-hidden="true" />
-          </button>
-        </span>
       </div>
       <ul
         id={listId}
