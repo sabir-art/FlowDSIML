@@ -1,3 +1,4 @@
+import { getOrbLook, isOrbLook, setOrbLook } from '../lib/orbLook';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import type { Tables } from '@flowdsiml/supabase-types';
@@ -27,6 +28,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   function syncTheme(s: Session | null) {
     const remote = s?.user.user_metadata?.theme;
     if (isThemePref(remote) && remote !== getTheme()) setTheme(remote);
+    // Orbe v4 : affichage de l'orbe sur fond clair, mémorisé sur le compte comme le thème
+    const look = s?.user.user_metadata?.orbLook;
+    if (isOrbLook(look) && look !== getOrbLook()) setOrbLook(look);
   }
 
   async function loadProfile(userId: string | undefined) {

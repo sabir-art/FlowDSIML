@@ -3,12 +3,14 @@
 .fd-orb {
   --orb-stage: calc(var(--orb-size, 72px) / 0.56);
   position: relative;
+  display: block;
   width: var(--orb-size, 72px);
   height: var(--orb-size, 72px);
   flex: none;
   pointer-events: none;
 }
 .fd-orb__stage {
+  display: block;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -56,4 +58,11 @@
   .fd-orb__fallback {
     transition-duration: 0.01ms;
   }
+}
+/* Hôte dans une ligne (assistant, voix off) : une case de la taille du globe, qui ne rétrécit pas */
+.fd-orb-host {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  vertical-align: middle;
 }
