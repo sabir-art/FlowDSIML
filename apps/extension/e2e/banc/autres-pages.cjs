@@ -345,6 +345,23 @@ async function finDeSerie(page, x, n, ms = 90000) {
             .length,
         }))
         .catch(() => null);
+      // Même grille que les autres groupes : compteur, « Pourquoi ? » et bouton aux mêmes colonnes
+      const xs = await review.$$eval('section.grp .gh2', (hs) =>
+        hs.map((h) =>
+          [...h.children]
+            .slice(2)
+            .map((c) => Math.round(c.getBoundingClientRect().x))
+            .join(','),
+        ),
+      );
+      ok(
+        new Set(xs).size === 1,
+        `Vérifier : « non ajoutées » aligné sur les autres groupes (${[...new Set(xs)].join(' / ')})`,
+      );
+      ok(
+        !/Notre partenaire/.test(t),
+        'Vérifier : les liens vers un autre site restent dans « Liens externes », pas en double',
+      );
       ok(
         cnt && cnt.cnt === String(cnt.pages),
         `Vérifier : le compteur de « non ajoutées » compte les pages seulement (${JSON.stringify(cnt)})`,
