@@ -66,3 +66,14 @@
   flex: none;
   vertical-align: middle;
 }
+/* Vignette fixe (Profil, listes) : globe de 18 px et son halo dans une image de 32 px ; la marge négative
+   garde l'encombrement d'une icône de 18 px, le halo déborde sans être coupé (aucun parent ne rogne) */
+/* Sélecteur renforcé : passe devant les règles génériques d'image des apps (.mk img { max-width: 100% }) */
+img.fd-orb-vignette.fd-orb-vignette {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -7px;
+  max-width: none;
+}

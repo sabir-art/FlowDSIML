@@ -140,8 +140,6 @@
 .fd-opt__icon > img,
 .fd-sel__icon > img {
   display: block;
-  width: 18px;
-  height: 18px;
 }
 .fd-opt__icon + .fd-opt__text {
   flex: 1;
