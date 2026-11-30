@@ -482,6 +482,71 @@ const waitGl = (p, v) =>
     await x.ctx.close();
   }
 
+  // ===== 9. Changement d'écran : Mouvement le temps de la transition (0,6 à 4 s), puis l'état d'avant =====
+  for (const reduced of [false, true]) {
+    const v = (id, t) => ({
+      id,
+      kind: 'text',
+      title: t,
+      body: 'Texte.',
+      voice: { src: 'assets/voice-a1.wav', durationMs: 3000, transcript: t, autoplay: false },
+    });
+    const x = await open(
+      b,
+      manifest({ captions: true, player: 'orb' }, [v('m1', 'Un'), v('m2', 'Deux'), v('m3', 'Trois')]),
+      {
+        reduced,
+      },
+    );
+    await x.p.locator('.p-orb-btn').waitFor();
+    if (!reduced) await waitGl(x.p, 'on');
+    // Journal des états de l'orbe, horodatés dans la page
+    await x.p.evaluate(() => {
+      const o = document.querySelector('.p-orb');
+      window.__orbLog = [{ s: o.dataset.state, t: performance.now() }];
+      new MutationObserver(() => window.__orbLog.push({ s: o.dataset.state, t: performance.now() })).observe(
+        o,
+        {
+          attributes: true,
+          attributeFilter: ['data-state'],
+        },
+      );
+    });
+    await x.p.locator('body').press('ArrowRight');
+    await x.p.waitForFunction(() => window.__orbLog.some((e) => e.s === 'moving'), null, { timeout: 3000 });
+    const pos = [];
+    if (reduced) {
+      for (let k = 0; k < 5; k++) {
+        await x.p.waitForTimeout(100);
+        const pr = await x.p.locator('.p-orb').evaluate((e) => e.orb?.engine?.probe() ?? null);
+        if (pr) pos.push(Math.hypot(pr.x, pr.y));
+      }
+    }
+    await x.p.waitForFunction(
+      () => {
+        const l = window.__orbLog;
+        const i = l.findIndex((e) => e.s === 'moving');
+        return i >= 0 && l.slice(i + 1).some((e) => e.s !== 'moving');
+      },
+      null,
+      { timeout: 6000 },
+    );
+    const log = await x.p.evaluate(() => window.__orbLog);
+    const i = log.findIndex((e) => e.s === 'moving');
+    const j = log.findIndex((e, k) => k > i && e.s !== 'moving');
+    const ms = Math.round(log[j].t - log[i].t);
+    ok(
+      ms >= 600 && ms <= 4000 && log[j].s === 'stopped' && log[0].s === 'stopped',
+      `${reduced ? 'mouvement réduit · ' : ''}étape suivante : Mouvement ${ms} ms, puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
+    );
+    if (reduced)
+      ok(
+        pos.length > 0 && pos.every((d) => d < 0.02),
+        `mouvement réduit : l’orbe ne se déplace pas, seul l’éclairage change (${pos.map((d) => d.toFixed(3)).join(', ')})`,
+      );
+    await x.ctx.close();
+  }
+
   // ===== 7. Zone cliquable sous l'orbe : il s'écarte en bas à gauche =====
   {
     const steps = [
