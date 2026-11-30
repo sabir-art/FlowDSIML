@@ -30,7 +30,7 @@ Planches :
 - **Fermeture** : par la croix ou Échap ; le focus revient sur le bouton.
 - **En-tête** :
   - titre « Capturer d'autres pages de ce site » (15 px, 700) ;
-  - dessous, le **nom du site** : `og:site_name`, à défaut le `<title>` de la page d'accueil, à défaut l'hôte sans port ;
+  - dessous, le **nom du site** (amendé le 30/11) : `og:site_name`, puis `<meta name="application-name">`, puis le segment commun des titres des pages vues (coupés sur « | », « - », « – », « — », « · ») s'il revient sur au moins 2 pages, puis l'hôte sans `www.` ni port ; jamais le titre d'une seule page ;
   - jamais une adresse technique.
 
 ### 2.1 Résumé (vue par défaut)
@@ -103,7 +103,7 @@ Planches :
   - les liens ignorés par sécurité ne comptent **jamais** dans le total.
 - **À 100 %** : « Toutes les pages du site sont capturées ({c}) » ; la jauge est pleine et le lien disparaît.
 - **Liste des pages manquantes** (titre « Pages du site pas encore dans la démo ») :
-  - une ligne par page, avec sa raison : « Décochée lors de la capture » ou « N'a pas pu être capturée : page introuvable », et l'action « Capturer » ;
+  - une ligne par page, avec sa raison : « Décochée lors de la capture » ou « N'a pas pu être capturée : page introuvable », et l'action « Capturer cette page » (libellé existant, décision du 30/11) ;
   - en dernière ligne, avec l'icône `shield` : « {r} liens ignorés par sécurité ({raisons}). Les visiteurs y verront « Page non disponible ». » ;
   - un lien ignoré garde « Relier à une étape » et « Laisser le message » dans son panneau de lien ; il n'a jamais « Capturer cette page ».
 
@@ -113,14 +113,14 @@ Planches :
 | --- | --- | --- |
 | `linked.button` | Autres pages | Other pages |
 | `linked.title` | Capturer d'autres pages de ce site | Capture other pages of this site |
-| `linked.found_one` | **1 nouvelle page trouvée** : {{titles}}. | **1 new page found**: {{titles}}. |
+| `linked.found_one` | **{{n}} nouvelle page trouvée** : {{titles}}. | **{{n}} new page found**: {{titles}}. |
 | `linked.found_other` | **{{n}} nouvelles pages trouvées** : {{titles}}. | **{{n}} new pages found**: {{titles}}. |
 | `linked.andMore` | {{list}} et {{k}} autres | {{list}} and {{k}} more |
-| `linked.already_one` / `_other` | 1 page déjà dans votre démo / {{n}} pages déjà dans votre démo | 1 page already in your demo / {{n}} pages already in your demo |
+| `linked.already_one` / `_other` | {{n}} page déjà dans votre démo / {{n}} pages déjà dans votre démo | 1 page already in your demo / {{n}} pages already in your demo |
 | `linked.ignored` | {{n}} liens ignorés par sécurité ({{reasons}}) | {{n}} links skipped for safety ({{reasons}}) |
 | `linked.reason.*` | déconnexion · suppression de compte · désabonnement · autre site · e-mail · fichier | sign-out · account deletion · unsubscribe · other site · email · file |
 | `linked.capture_other` | Capturer {{n}} pages | Capture {{n}} pages |
-| `linked.capture_one` | Capturer 1 page | Capture 1 page |
+| `linked.capture_one` | Capturer {{n}} page | Capture {{n}} page |
 | `linked.choose` | Choisir les pages | Choose pages |
 | `linked.back` | Revenir au résumé | Back to summary |
 | `linked.uncheckAll` / `checkAll` | Tout décocher / Tout cocher | Uncheck all / Check all |
@@ -152,6 +152,7 @@ Planches :
 | `plan.unchecked` | Décochée lors de la capture | Unchecked during capture |
 
 **Règles d'écriture** :
+- en français, 0 relève de `_one` : les clés `_one` portent `{{n}}`, jamais « 1 » en dur ;
 - espace insécable avant « : », et entre un nombre et son unité (NUM-01) ;
 - pluriels par `_one` / `_other` ;
 - guillemets « » avec espaces insécables.

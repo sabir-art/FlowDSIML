@@ -1,0 +1,79 @@
+# Recette réelle : Pages liées, variante B « le résumé d'abord », dd65b68
+
+**Référence** : `docs/ux/propositions/sandbox-v2-pages-liees/spec.md` (variante B, 30/11). Les 16 points du plan, alignés ici sur la variante B ; le plan du 26/11 visait l'ancienne version.
+
+**Banc** :
+- `claude/dev-mvp` à dd65b68 (commits 9113b04 à dd65b68) ;
+- extension construite avec `WXT_E2E=1`, faux Supabase, banc `/multi` (7 pages et pièges) et grand site (23 pages et une 404) ;
+- app locale ; compte et données fictifs ;
+- Chromium en clair et en sombre, à DSF 3 pour les captures.
+
+**Tests** : e2e `autres-pages.cjs` **33/33**, plus ma sonde (géométrie, focus, contrastes, NUM-01, états Vide et réouverture, deux passes complètes, en clair et en sombre).
+
+## Verdict : ROUGE, sur 4 corrections courtes
+
+| # | Point (variante B) | Verdict | Mesure |
+| --- | --- | --- | --- |
+| 1 | Bouton « Autres pages » | **VERT** | Icône `files`, badge = pages cochées (3, puis 2 après un décochage, rien à 0), `aria-expanded` à jour. Le compteur de pages et le bouton sont alignés dans la barre. |
+| 2 | Panneau | **VERT** | 400 px de large, 560 px de haut au plus, rayon 16, ombre de la barre ; titre en 15 px, 700. La croix et Échap le ferment et rendent le focus au bouton. |
+| 3 | Résumé | **VERT** | « **3 nouvelles pages trouvées** : Produits, Tarifs et Aide. » « 1 page déjà dans votre démo », « 5 liens ignorés par sécurité (déconnexion, suppression de compte…) ». Les lignes se déplient. « et 21 autres » sur le grand site. |
+| 4 | Liens ignorés | **VERT** | **0 visite** sur les pièges (déconnexion, suppression, PDF), en 4 passes. Le lien e-mail est listé sans son adresse : ni `mailto:` ni `@` dans le DOM de la barre. |
+| 5 | Choisir les pages | **ROUGE** | Toutes cochées au départ, cases de 18 px, lignes de 40 px ; « Revenir au résumé » garde les choix. **Mais avec 0 page cochée, le bouton dit « Capturer 1 page »**, et il est en prune pâle (opacité 0,45) au lieu de gris. |
+| 6 | Série | **VERT** | Barre : jauge de 96 px, « Page 1 sur 3 · Produits », Arrêter. Une annonce par page. Même site, un niveau, 20 pages au plus. Le panneau se ferme pendant la série ; on voit les pages défiler. |
+| 7 | Arrêter | **VERT** (e2e) | « Arrêté : k pages ajoutées », « r restent à capturer » ; pages gardées, badge r. |
+| 8 | Terminé | **VERT** | « 3 pages ajoutées à votre démo », « 4 pages en tout. Rien n'est encore envoyé. », « Vérifier et envoyer ». Pas de badge. |
+| 9 | Limite de 20 et erreur | **VERT** | « Capturer 20 pages » et « 4 autres pages au prochain passage ». « 19 pages ajoutées. « Page absente » n'a pas pu être capturée : page introuvable. » « Réessayer » ne relance que la page en échec. |
+| 10 | Vide | **VERT** | « Aucune autre page trouvée pour l'instant », l'aide, « 7 pages déjà dans votre démo » et pas de bouton ni de badge. Atteint après deux passes complètes sur `/multi`. |
+| 11 | Vérifier avant l'envoi | **VERT**, 1 remarque | « dont 3 ajoutées depuis « Autres pages » ». Le groupe « Pages du site non ajoutées » montre l'aide et les raisons (« Décochée par vous », « page introuvable », liens ignorés). |
+| 12 | Plan | **VERT** | « 5 pages sur 6 capturées », jauge, « Voir la page manquante ». La liste donne la raison et « Capturer cette page ». Les liens ignorés sont hors du total. À 100 % : « Toutes les pages du site sont capturées (5) ». |
+| 13 | Nom du site | **ROUGE** | Sous le titre s'affiche « Bienvenue », le `<title>` de la page d'accueil. Le visiteur prend ce mot pour un nom de site (voir le point 5 du dev ci-dessous). |
+| 14 | Clavier et focus | **ROUGE** | Ordre juste : croix, lignes repliables, Capturer, Choisir. **Mais le focus est un anneau extérieur bleu `#6cb8e6` de 3 px** (`linkedPanel.ts` ligne 46, et aussi `captureBar.ts` lignes 51 et 240), hors charte et contraire à FIELD-01. |
+| 15 | Clair et sombre, contrastes | **ROUGE** (sombre) | Texte discret à 5,96:1 en clair et à 9,34:1 en sombre. **En sombre, les cases non cochées sont des carrés blancs pleins** : cases natives sans `color-scheme: dark`. On croit qu'elles sont cochées. |
+| 16 | Sécurité et textes | **VERT** | 0 visite sur les pièges, aucune adresse e-mail, aucune donnée réelle. NUM-01 : aucune espace ordinaire avant « : » ni entre un nombre et son unité. axe : 0 violation en clair et en sombre (e2e). 390 px : point, Autres pages, Pause et Terminer, sans défilement (e2e). |
+
+## Corrections attendues (4, toutes courtes)
+
+1. **Pluriels `_one`** : c'est **mon erreur de spec**. J'avais écrit « 1 » en dur dans `linked.capture_one`, `found_one`, `already_one`, etc. Or le français range 0 dans `_one`. Il faut écrire `{{n}}` partout :
+   - `capture_one` : « Capturer {{n}} page » ;
+   - `found_one` : « **{{n}} nouvelle page trouvée** : {{titles}}. » ;
+   - `already_one` : « {{n}} page déjà dans votre démo ».
+   
+   Avec 0 cochée, le bouton dira « Capturer 0 page ».
+2. **Bouton désactivé en gris**, comme dans l'app : fond `--fdb-disabled-bg`, texte atténué, opacité 1, en clair comme en sombre. Pas de prune pâle.
+3. **Focus FIELD-01** dans le panneau, la barre et la carte « Étape capturée » :
+   - boutons : `outline: none; box-shadow: inset 0 0 0 2px var(--fdb-focus)` ;
+   - cases : `outline: 2px solid var(--fdb-focus); outline-offset: 2px` ;
+   - `--fdb-focus` vaut `#a3195b` en clair et `#cf86a9` en sombre.
+   
+   e2e : la couleur calculée au clavier n'est pas `#6cb8e6`.
+4. **Sombre** : `color-scheme: dark` sur le panneau. Mieux : cases maison de 18 px (COMP-01), bord `--fdb-border-strong`, cochées en prune.
+
+**Nom du site, nouvel ordre** (amendement de spec, à livrer avec ces corrections) :
+1. `og:site_name` ;
+2. `<meta name="application-name">` ;
+3. le **segment commun** des titres des pages vues, coupés sur « | », « - », « – », « — », « · », s'il revient sur au moins 2 pages (« Produits – ExempleCRM » et « Tarifs – ExempleCRM » donnent « ExempleCRM ») ;
+4. l'hôte sans `www.` ni port.
+
+On n'utilise jamais le titre d'une seule page. Sur le banc, cela donnera « localhost », ce qui est attendu pour un banc.
+
+## Les 5 points du dev, tranchés
+
+1. **« et 1 autre »** au singulier avec `_one` : **accepté**. Même règle que la correction 1 : `{{k}}` et non « 1 » en dur.
+2. **Compteurs par passe** (Terminé, Arrêté, Erreur) ; cumul seulement pour « dont k ajoutées » : **accepté**. Le panneau raconte ce qui vient de se passer, et « {t} pages en tout » donne le cumul.
+3. **Fermé sur Terminé, il rouvre sur le résumé du niveau suivant** : **accepté**. Terminé est un moment, pas un état. Le résumé suivant garde l'information (« 4 pages déjà dans votre démo »), et « Terminer » reste dans la barre.
+4. **Plan : « Capturer cette page »** : **accepté**. C'est le libellé existant du panneau de lien, et la cohérence l'emporte. Je corrige ma spec (§4).
+5. **Nom du site « Bienvenue »** : **refusé**. Il faut le nouvel ordre ci-dessus. Le repli sur un titre de page donne « Bienvenue » ou « Accueil » chez la plupart des clients.
+
+## Remarques non bloquantes
+
+- **Panneau « En cours »** : le panneau se ferme au départ de la série et le bouton est remplacé par la jauge. Le contenu « Capture en cours… » du panneau n'est donc jamais visible. C'est **mieux ainsi**, puisque l'auteur voit ses pages défiler. Je retire cet état de la spec ; le code mort peut partir.
+- **Ouverture automatique en fin de série** : le focus va sur la croix, qui montre l'anneau même sans clavier. Il vaut mieux le poser sur le titre du panneau (`tabindex="-1"`), sans anneau.
+- **Vérifier avant l'envoi** : le groupe « Pages du site non ajoutées » compte 6, soit 1 page et 5 liens ignorés, alors que le plan dit 1 page manquante. Mieux vaut compter les pages seulement (1), la ligne des liens ignorés gardant son propre nombre. Le compteur 6 est aussi aligné en haut, et non au centre comme celui de « Pages copiées ».
+
+## Captures (`captures-b/`)
+
+- `planche-recette-dd65b68.png` : focus, 0 cochée, Terminé, Vide, en clair et en sombre, à DSF 3.
+- `dd65b68-{light,dark}-*.png` : résumé, focus, choisir, 0 cochée, barre en série, Terminé, niveau suivant, Vide.
+- `dd65b68-verification.png`, `-plan-manque.png`, `-plan-complet.png`, `-dark-erreur-grand-site.png`, `-390.png`.
+
+Demandes concernées : Sandbox v2, Pages liées variante B (bouton « Autres pages » et badge, panneau Résumé, Choisir, Terminé, Arrêté, Erreur et Vide, série de 20 pages au plus, Vérifier avant l'envoi, couverture dans le plan, liens ignorés) ; les 5 points du dev.
