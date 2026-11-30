@@ -12,6 +12,8 @@ export default tseslint.config(
       '**/node_modules/**',
       'supabase/functions/**',
       'packages/supabase-types/src/database.ts',
+      // Orbe v4 : moteur repris tel quel de la maquette (docs/ux/orbe-v4), comparable ligne à ligne
+      'packages/orb/src/engine.js',
     ],
   },
   js.configs.recommended,
