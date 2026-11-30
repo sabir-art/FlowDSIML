@@ -78,7 +78,37 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     ok(await popup.locator('#settings-btn').isHidden(), `${tag} · connexion : pas d’engrenage`);
     await shot(popup, 'connexion');
+    // Champ de mot de passe commun (composants.md §20.3, n° 13) : œil après frappe, comme dans l'app
+    const pw = popup.locator('#password');
+    const eye = popup.locator('.fd-pw__eye');
+    const eyeOk0 =
+      (await pw.evaluate((e) => !!e.closest('.fd-pw'))) &&
+      (await eye.count()) === 1 &&
+      !(await eye.isVisible());
     await popup.fill('#email', 'a@b.c');
+    await pw.click();
+    await pw.pressSequentially('Abcd-1234');
+    const eyeOk1 =
+      (await eye.isVisible()) && (await eye.getAttribute('aria-label')) === 'Afficher le mot de passe';
+    await eye.click();
+    const eyeOk2 =
+      (await pw.getAttribute('type')) === 'text' &&
+      (await eye.getAttribute('aria-pressed')) === 'true' &&
+      (await eye.getAttribute('aria-label')) === 'Masquer le mot de passe';
+    const eb = await eye.boundingBox();
+    await shot(popup, 'connexion-oeil');
+    await popup.locator('#email').focus();
+    const eyeOk3 = (await pw.getAttribute('type')) === 'password';
+    await pw.fill('');
+    await pw.evaluate((e) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'Rempli-auto');
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const eyeOk4 = !(await eye.isVisible()) && (await pw.getAttribute('type')) === 'password';
+    ok(
+      eyeOk0 && eyeOk1 && eyeOk2 && eyeOk3 && eyeOk4 && Math.round(eb.width) === 32,
+      `${tag} · connexion : œil commun (aucun avant la frappe ; Afficher puis Masquer, aria-pressed ; 32 px ; remasqué en quittant ; jamais sur un remplissage automatique) (${[eyeOk0, eyeOk1, eyeOk2, eyeOk3, eyeOk4, eb?.width]})`,
+    );
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');
     await popup.waitForSelector('#setup:not([hidden])');
