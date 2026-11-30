@@ -203,6 +203,22 @@ const waitGl = (p, v) =>
     `72 px, à 24 px du bord droit, sur la barre, halo entier au-dessus du bas (${JSON.stringify(place)})`,
   );
   const pr = await pillInView(p);
+  // Bouton Sous-titres rond, à 4 px du bout de la gélule (recette UX, variante A)
+  const forme = await p.evaluate(() => {
+    const pill = document.querySelector('.p-orb-pill').getBoundingClientRect();
+    const b = document.querySelector('.p-orb-pill .p-voice-cc-btn');
+    const r = b.getBoundingClientRect();
+    return {
+      rayon: getComputedStyle(b).borderRadius,
+      w: Math.round(r.width),
+      bout: Math.round(pill.right - r.right),
+      haut: Math.round(r.top - pill.top),
+    };
+  });
+  ok(
+    forme.w === 28 && parseFloat(forme.rayon) >= 14 && forme.bout === 4 && forme.haut === 4,
+    `Sous-titres : bouton rond de 28 px, concentrique à la gélule (${JSON.stringify(forme)})`,
+  );
   ok(
     pr.pill && pr.cc && pr.side === 'gauche',
     `orbe à droite : pastille à sa gauche, entière (${JSON.stringify(pr)})`,
