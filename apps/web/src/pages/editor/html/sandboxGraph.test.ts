@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { StepRow } from '../types';
-import { coverage, coverageRatio, coverageTotal, deadByUrl, deadLinks, sandboxGraph } from './sandboxGraph';
+import {
+  siteCoverage,
+  coverage,
+  coverageRatio,
+  coverageTotal,
+  deadByUrl,
+  deadLinks,
+  sandboxGraph,
+} from './sandboxGraph';
 
 const page = (id: string, url: string, links: Array<[string, string]>, ops: unknown[] = []) =>
   ({
@@ -157,5 +165,42 @@ describe('couverture du site (Sandbox v2, étape 4a)', () => {
     // Un lien refusé que l'auteur a aussi laissé reste compté comme refusé, une seule fois
     const sb = { ignoredLinks: [{ from: A, url: `${site}/guide.pdf` }] };
     expect(coverage(risky, sb)).toEqual({ captured: 2, missing: 0, left: 0, refused: 3 });
+  });
+});
+
+describe('couverture du site (pages liées B)', () => {
+  const page = (id: string, url: string, links: Array<{ href: string; label?: string }>) =>
+    ({
+      id,
+      kind: 'html',
+      html_meta: { url, links: links.map((l, i) => ({ sel: `a:nth-of-type(${i + 1})`, ...l })) },
+    }) as never;
+  const S = 'https://crm.exemple.test';
+  const steps = [
+    page('a', `${S}/`, [
+      { href: `${S}/tarifs`, label: 'Tarifs' },
+      { href: `${S}/deconnexion`, label: 'Se déconnecter' },
+      { href: 'https://autre.exemple.test/', label: 'Partenaire' },
+      { href: 'mailto:', label: 'Nous écrire' },
+    ]),
+    page('b', `${S}/aide/`, []),
+  ];
+  it('t = capturées + décochées + en échec ; les liens ignorés ne comptent jamais', () => {
+    const c = siteCoverage(steps, {
+      skipped: [
+        { url: `${S}/tarifs`, title: 'Tarifs', reason: 'unchecked' },
+        { url: `${S}/faq`, title: 'FAQ', reason: '404' },
+        { url: `${S}/aide`, title: 'Aide', reason: 'timeout' },
+      ],
+    });
+    expect(c.captured).toBe(2);
+    expect(c.total).toBe(4);
+    expect(c.missing.map((m) => `${m.title}:${m.reason}`)).toEqual(['Tarifs:unchecked', 'FAQ:404']);
+    expect(c.ignored.map((i) => i.reason).sort()).toEqual(['email', 'external', 'logout']);
+  });
+  it('à 100 % : aucune page manquante', () => {
+    const c = siteCoverage(steps, null);
+    expect(c.total).toBe(c.captured);
+    expect(c.missing).toEqual([]);
   });
 });

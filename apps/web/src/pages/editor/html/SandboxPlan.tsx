@@ -11,13 +11,23 @@ import {
   MessageSquareOff,
   Plus,
   Unlink,
+  Shield,
   ShieldAlert,
 } from 'lucide-react';
 import type { Json } from '@flowdsiml/supabase-types';
 import { isRisky } from '@flowdsiml/core';
 import type { DemoEditor } from '../useDemoEditor';
 import { sandboxOf } from '../draftManifest';
-import { deadByUrl, deadLinks, ignoredOf, sandboxGraph, type DeadLink, type SbNode } from './sandboxGraph';
+import {
+  deadByUrl,
+  deadLinks,
+  ignoredOf,
+  sandboxGraph,
+  siteCoverage,
+  type DeadLink,
+  type SbNode,
+} from './sandboxGraph';
+import { RISK_REASONS } from '@flowdsiml/core';
 import { guideOnPages, guideRows, type GuideRow, type GuideStepRef } from './sandboxGuide';
 import { GuideList } from './GuideList';
 import { guideHint, upsertOp } from './htmlModel';
@@ -129,6 +139,8 @@ export function SandboxPlan({
   const cols = Math.max(1, ...nodes.map((n) => n.col + 1));
   const rows = Math.max(1, ...nodes.map((n) => n.row + 1));
   // L48-G §5 : liens sans page ; un nœud fantôme par adresse non capturée, dans une colonne à droite
+  const cov = useMemo(() => siteCoverage(editor.steps, demo.sandbox), [editor.steps, demo.sandbox]);
+  const [showMissing, setShowMissing] = useState(false);
   const { dead, ignored } = useMemo(
     () => deadLinks(editor.steps, demo.sandbox),
     [editor.steps, demo.sandbox],
@@ -228,7 +240,98 @@ export function SandboxPlan({
     <div className="sb-plan">
       <div className="sb-main">
         <h2 className="sb-title">{t('editor.sandbox.planTitle', { title: demo.title })}</h2>
-        <p className="muted sb-sub">{t('editor.sandbox.sub', { count: pages.length })}</p>
+        {/* Pages liées B (§4) : couverture du site à la place du sous-titre */}
+        <div className="sb-cov">
+          {cov.missing.length ? (
+            <>
+              <b className="sb-cov__t">{t('editor.sandbox.covCount', { c: cov.captured, t: cov.total })}</b>
+              <span
+                className="sb-cov__g"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={cov.total}
+                aria-valuenow={cov.captured}
+                aria-label={t('editor.sandbox.covCount', { c: cov.captured, t: cov.total })}
+              >
+                <i style={{ width: `${Math.round((cov.captured / Math.max(1, cov.total)) * 100)}%` }} />
+              </span>
+              <button
+                type="button"
+                className="link-button sb-cov__more"
+                aria-expanded={showMissing}
+                aria-controls="sb-missing"
+                onClick={() => setShowMissing((v) => !v)}
+              >
+                {t('editor.sandbox.covMissing', { count: cov.missing.length })}
+              </button>
+            </>
+          ) : (
+            <>
+              <b className="sb-cov__t">{t('editor.sandbox.covComplete', { c: cov.captured })}</b>
+              <span className="sb-cov__g" aria-hidden="true">
+                <i style={{ width: '100%' }} />
+              </span>
+            </>
+          )}
+        </div>
+        {showMissing && cov.missing.length > 0 && (
+          <section className="card sb-missing" id="sb-missing" aria-labelledby="sb-missing-h">
+            <h3 id="sb-missing-h">{t('editor.sandbox.missingTitle')}</h3>
+            <ul className="sb-missing__list">
+              {cov.missing.map((m) => {
+                const d = dead.find((x) => x.url === m.url);
+                return (
+                  <li key={m.url}>
+                    <b>{m.title}</b>
+                    <span className="muted">
+                      {m.reason === 'unchecked'
+                        ? t('editor.sandbox.missingUnchecked')
+                        : t('editor.sandbox.missingFailed', {
+                            reason: t(
+                              m.reason === '404'
+                                ? 'editor.sandbox.reason404'
+                                : 'editor.sandbox.reasonTimeout',
+                            ),
+                          })}
+                    </span>
+                    {!readOnly && d && (
+                      <button
+                        type="button"
+                        className="fd-btn fd-btn--sm"
+                        aria-disabled={htmlOff || undefined}
+                        onClick={() => {
+                          if (!htmlOff) void capture(d);
+                        }}
+                      >
+                        <Camera {...ICON} />
+                        {t('editor.sandbox.deadCapture')}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+              {cov.ignored.length > 0 && (
+                <li className="sb-missing__ign">
+                  <Shield {...ICON} />
+                  <span>
+                    {t('editor.sandbox.ignoredRow', {
+                      count: cov.ignored.length,
+                      reasons: (() => {
+                        const set = RISK_REASONS.filter((r) => cov.ignored.some((i) => i.reason === r));
+                        return (
+                          set
+                            .slice(0, 2)
+                            .map((r) => t(`editor.sandbox.riskReason.${r}`))
+                            .join(', ') + (set.length > 2 ? '…' : '')
+                        );
+                      })(),
+                    })}
+                  </span>
+                </li>
+              )}
+            </ul>
+          </section>
+        )}
         <div className="sb-row">
           {/* Zone défilante atteignable au clavier quand le plan dépasse (RGAA 7.3) */}
           <div className="sb-scroll" tabIndex={0} role="region" aria-label={t('editor.sandbox.mapRegion')}>

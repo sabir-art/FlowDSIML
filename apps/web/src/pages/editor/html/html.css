@@ -566,3 +566,64 @@
   font-size: 13px;
   color: var(--fd-color-text-muted);
 }
+
+/* Pages liées B (§4) : couverture du site sous le titre du plan, et pages manquantes */
+.sb-cov {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+.sb-cov__t {
+  font-weight: 600;
+}
+.sb-cov__g {
+  width: 120px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+  overflow: hidden;
+}
+.sb-cov__g i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fd-color-primary);
+}
+.sb-missing {
+  margin: 0 0 12px;
+  padding: 16px;
+}
+.sb-missing h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.sb-missing__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.sb-missing__list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 36px;
+}
+.sb-missing__list > li > b {
+  font-weight: 600;
+}
+.sb-missing__list > li > .fd-btn {
+  margin-left: auto;
+}
+.sb-missing__ign {
+  color: var(--fd-color-text-muted);
+}
+.sb-missing__ign svg {
+  flex: none;
+}

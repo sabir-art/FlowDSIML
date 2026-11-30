@@ -1681,7 +1681,26 @@
       "guideNotFound": "Element not found on the page: the bubble shows at its original position. Place it again.",
       "guideReplace": "Place the bubble again",
       "guideReplaceHelp": "Select the element on the page, then “Place the bubble again”.",
-      "deadRisky": "Never opened, for safety"
+      "deadRisky": "Never opened, for safety",
+      "covCount": "{{c}} of {{t}} pages captured",
+      "covMissing_one": "See the missing page",
+      "covMissing_other": "See the {{count}} missing pages",
+      "covComplete": "All site pages are captured ({{c}})",
+      "missingTitle": "Site pages not in the demo yet",
+      "missingUnchecked": "Unchecked during capture",
+      "missingFailed": "Couldn’t be captured: {{reason}}",
+      "reason404": "page not found",
+      "reasonTimeout": "timed out",
+      "ignoredRow_one": "1 link skipped for safety ({{reasons}}). Visitors will see “Page not available”.",
+      "ignoredRow_other": "{{count}} links skipped for safety ({{reasons}}). Visitors will see “Page not available”.",
+      "riskReason": {
+        "logout": "sign-out",
+        "delete": "account deletion",
+        "unsubscribe": "unsubscribe",
+        "external": "other site",
+        "email": "email",
+        "file": "file"
+      }
     },
     "importUnverified": "This image is not checked automatically: blur personal data before publishing.",
     "noFormShort": "No form",

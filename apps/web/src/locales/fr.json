@@ -1681,7 +1681,26 @@
       "guideNotFound": "Élément introuvable sur la page : la bulle s’affiche à sa position d’origine. Replacez-la.",
       "guideReplace": "Replacer la bulle",
       "guideReplaceHelp": "Sélectionnez l’élément dans la page, puis « Replacer la bulle ».",
-      "deadRisky": "Jamais ouverte par sécurité"
+      "deadRisky": "Jamais ouverte par sécurité",
+      "covCount": "{{c}} pages sur {{t}} capturées",
+      "covMissing_one": "Voir la page manquante",
+      "covMissing_other": "Voir les {{count}} pages manquantes",
+      "covComplete": "Toutes les pages du site sont capturées ({{c}})",
+      "missingTitle": "Pages du site pas encore dans la démo",
+      "missingUnchecked": "Décochée lors de la capture",
+      "missingFailed": "N’a pas pu être capturée : {{reason}}",
+      "reason404": "page introuvable",
+      "reasonTimeout": "délai dépassé",
+      "ignoredRow_one": "1 lien ignoré par sécurité ({{reasons}}). Les visiteurs y verront « Page non disponible ».",
+      "ignoredRow_other": "{{count}} liens ignorés par sécurité ({{reasons}}). Les visiteurs y verront « Page non disponible ».",
+      "riskReason": {
+        "logout": "déconnexion",
+        "delete": "suppression de compte",
+        "unsubscribe": "désabonnement",
+        "external": "autre site",
+        "email": "e-mail",
+        "file": "fichier"
+      }
     },
     "importUnverified": "Cette image n’est pas vérifiée automatiquement : floutez les données personnelles avant de publier.",
     "noFormShort": "Aucun formulaire",
