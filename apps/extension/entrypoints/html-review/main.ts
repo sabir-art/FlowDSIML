@@ -756,8 +756,8 @@ function notAddedSection(): HTMLElement | null {
   if (!(kind === 'sandbox' || liveOn())) return null;
   const skipped = skippedPages();
   const ignored = siteSummary(active().map((p) => ({ url: p.url, links: p.links ?? [] }))).ignored;
-  const n = skipped.length + ignored.length;
-  if (!n) return null;
+  // Le compteur dit les pages seulement (comme le plan) ; la ligne des liens ignorés garde son nombre
+  if (!skipped.length && !ignored.length) return null;
   const names = {
     logout: strings.lkReason_logout,
     delete: strings.lkReason_delete,
@@ -806,7 +806,7 @@ function notAddedSection(): HTMLElement | null {
         h('h2', { id: 'gt-notadded' }, strings.rvNotAdded),
         h('span', { class: 'mu' }, strings.rvNotAddedHelp),
       ),
-      h('span', { class: 'cnt' }, String(n)),
+      h('span', { class: 'cnt' }, skipped.length ? String(skipped.length) : ''),
     ),
     h('ul', { class: 'na-list' }, ...rows),
   );

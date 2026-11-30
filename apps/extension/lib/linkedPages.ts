@@ -185,6 +185,40 @@ export function reasonsOf(ignored: Array<{ reason: RiskReason }>, names: Record<
 }
 
 /** « t1, t2 et t3 », ou « t1, t2, t3 et k autres » au-delà de 3 titres. */
+/**
+ * Nom du site sous le titre du panneau (spec amendée du 30/11), dans cet ordre : og:site_name, meta
+ * application-name, segment commun des titres coupés sur « | - – — · » s'il revient sur au moins 2 pages,
+ * l'hôte sans www ni port. Jamais le titre d'une seule page (« Bienvenue », « Accueil »).
+ */
+export function siteNameOf(o: {
+  og?: string | null;
+  app?: string | null;
+  titles: string[];
+  host: string;
+}): string {
+  const og = o.og?.trim();
+  if (og) return og;
+  const app = o.app?.trim();
+  if (app) return app;
+  const seen = new Map<string, { n: number; split: boolean }>();
+  for (const t of o.titles) {
+    const parts = t
+      .split(/\s+[|\-–—·]\s+/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    for (const p of new Set(parts)) {
+      const e = seen.get(p) ?? { n: 0, split: false };
+      e.n++;
+      e.split ||= parts.length > 1;
+      seen.set(p, e);
+    }
+  }
+  let best = '';
+  let bestN = 1;
+  for (const [p, e] of seen) if (e.split && e.n >= 2 && e.n > bestN) [best, bestN] = [p, e.n];
+  return best || o.host.replace(/^www\./, '').replace(/:\d+$/, '');
+}
+
 export function titlesOf(titles: string[], and: string, more: (list: string, k: number) => string): string {
   if (titles.length <= 1) return titles[0] ?? '';
   if (titles.length <= 3) return `${titles.slice(0, -1).join(', ')} ${and} ${titles.at(-1)}`;

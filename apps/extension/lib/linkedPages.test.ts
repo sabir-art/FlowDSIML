@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { isRisky, linkedPages, nextBatch, normUrl, reasonsOf, siteSummary, titlesOf } from './linkedPages';
+import {
+  isRisky,
+  linkedPages,
+  nextBatch,
+  normUrl,
+  reasonsOf,
+  siteNameOf,
+  siteSummary,
+  titlesOf,
+} from './linkedPages';
 import { riskReason } from '@flowdsiml/core';
 
 const S = 'https://crm.exemple.test';
@@ -140,5 +149,28 @@ describe('pages liées, variante B (résumé)', () => {
     expect(riskReason('https://y.test/', '', 'https://x.test')).toBe('external');
     expect(riskReason('mailto:a@b.test')).toBe('email');
     expect(riskReason('https://x.test/aide', 'Aide', 'https://x.test')).toBeNull();
+  });
+});
+
+describe('nom du site (spec amendée du 30/11)', () => {
+  const base = { titles: ['Bienvenue'], host: 'www.exemple.test:8080' };
+  it('og:site_name, puis application-name', () => {
+    expect(siteNameOf({ ...base, og: ' ExempleCRM ', app: 'Autre' })).toBe('ExempleCRM');
+    expect(siteNameOf({ ...base, og: '', app: 'ExempleApp' })).toBe('ExempleApp');
+  });
+  it('segment commun des titres coupés, sur au moins 2 pages', () => {
+    expect(
+      siteNameOf({ titles: ['Produits – ExempleCRM', 'Tarifs | ExempleCRM', 'Accueil'], host: 'x.test' }),
+    ).toBe('ExempleCRM');
+    expect(siteNameOf({ titles: ['ExempleCRM · Aide', 'Bienvenue — ExempleCRM'], host: 'x.test' })).toBe(
+      'ExempleCRM',
+    );
+    // Trait d'union dans un mot : pas une coupure
+    expect(siteNameOf({ titles: ['Pré-vente', 'Pré-vente'], host: 'x.test' })).toBe('x.test');
+  });
+  it('jamais le titre d’une seule page : l’hôte sans www ni port', () => {
+    expect(siteNameOf(base)).toBe('exemple.test');
+    expect(siteNameOf({ titles: ['Produits – ExempleCRM'], host: 'localhost' })).toBe('localhost');
+    expect(siteNameOf({ titles: [], host: 'localhost' })).toBe('localhost');
   });
 });

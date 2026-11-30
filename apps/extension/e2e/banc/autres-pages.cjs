@@ -49,6 +49,33 @@ const ui = (page) => ({
       return -1;
     }),
 });
+/** Évalue `fn(racine)` dans la racine Shadow DOM du panneau « Autres pages ». */
+const inShadow = (page, fn, arg) =>
+  page.evaluate(
+    ([src, a]) => {
+      const h = [...document.querySelectorAll('[data-fd-ui]')].find((e) =>
+        e.shadowRoot?.querySelector('.lk-btn'),
+      );
+      return new Function('r', 'a', `return (${src})(r, a)`)(h.shadowRoot, a);
+    },
+    [fn.toString(), arg],
+  );
+/** Focus clavier FIELD-01 : trait intérieur prune (#a3195b en clair, #cf86a9 en sombre), jamais #6cb8e6. */
+const PRUNE = /rgb\(163, 25, 91\)|rgb\(207, 134, 169\)/;
+const focusOf = (page) =>
+  inShadow(page, (r) => {
+    const e = r.activeElement;
+    const c = e && getComputedStyle(e);
+    return e
+      ? {
+          tag: e.tagName,
+          cls: e.className,
+          shadow: c.boxShadow,
+          outline: `${c.outlineStyle} ${c.outlineColor}`,
+        }
+      : null;
+  });
+
 /** Attend la fin de la série (le panneau s'ouvre sur son état) et rend son texte. */
 async function finDeSerie(page, x, n, ms = 90000) {
   const fin = Date.now() + ms;
@@ -86,6 +113,9 @@ async function finDeSerie(page, x, n, ms = 90000) {
         ok((await badge()) === 3, `1. badge « Autres pages » : 3 pages cochées (${await badge()})`);
         await btn.click();
         await panel.waitFor();
+        // Nom du site (spec amendée) : jamais le titre d'une seule page ; sur le banc, l'hôte
+        const site = sp(await panel.locator('.lk-h p').innerText());
+        ok(site === 'localhost', `nom du site : « ${site} » (jamais « Bienvenue », le titre de l’accueil)`);
         // 2. Résumé
         const t = sp(await panel.innerText());
         ok(
@@ -127,6 +157,25 @@ async function finDeSerie(page, x, n, ms = 90000) {
             (await btn.getAttribute('aria-expanded')) === 'false',
           '1. Échap ferme le panneau ; focus rendu à « Autres pages »',
         );
+        // Focus clavier FIELD-01 (recette dd65b68, point 14) : bouton de la barre, puis du panneau
+        const f1 = await focusOf(page);
+        await btn.click();
+        await panel.waitFor();
+        await page.keyboard.press('Tab');
+        const f2 = await focusOf(page);
+        ok(
+          [f1, f2].every(
+            (f) =>
+              f &&
+              PRUNE.test(f.shadow) &&
+              /inset/.test(f.shadow) &&
+              /^none/.test(f.outline) &&
+              !/108, 184, 230/.test(f.shadow),
+          ),
+          `14. focus : trait intérieur prune de 2 px, plus d’anneau bleu #6cb8e6 (${JSON.stringify([f1, f2])})`,
+        );
+        await shot(page, 'focus');
+        await page.keyboard.press('Escape');
         // 3. Choisir les pages
         await btn.click();
         await panel.getByRole('button', { name: 'Choisir les pages' }).click();
@@ -145,6 +194,28 @@ async function finDeSerie(page, x, n, ms = 90000) {
         await panel.getByRole('button', { name: 'Tout cocher' }).click();
         await panel.getByRole('button', { name: 'Tout décocher' }).click();
         const go = panel.getByRole('button', { name: /^Capturer/ });
+        const off = await go.evaluate((b) => {
+          const c = getComputedStyle(b);
+          return {
+            txt: b.textContent.replace(/\s+/g, ' ').trim(),
+            bg: c.backgroundColor,
+            color: c.color,
+            opacity: c.opacity,
+          };
+        });
+        ok(
+          off.txt === 'Capturer 0 page' && off.opacity === '1' && !PRUNE.test(off.bg),
+          `5. 0 cochée : « Capturer 0 page », bouton gris (opacité 1, pas de prune pâle) (${JSON.stringify(off)})`,
+        );
+        const box = await panel
+          .getByRole('checkbox')
+          .first()
+          .evaluate((b) => {
+            const c = getComputedStyle(b);
+            return { app: c.appearance, w: b.offsetWidth, bg: c.backgroundColor };
+          });
+        ok(box.app === 'none' && box.w === 18, `case dessinée commune de 18 px (${JSON.stringify(box)})`);
+        await shot(page, 'zero');
         ok(
           (await go.isDisabled()) &&
             (await panel.getByText('Cochez au moins une page').isVisible()) &&
@@ -186,6 +257,11 @@ async function finDeSerie(page, x, n, ms = 90000) {
           `6. fin de passe : « 2 pages ajoutées à votre démo » (${fin.slice(0, 120)})`,
         );
         ok((await badge()) === 0, '6. Terminé : pas de badge');
+        const fT = await focusOf(page);
+        ok(
+          fT?.tag === 'H2' && !PRUNE.test(fT.shadow),
+          `ouverture en fin de série : focus sur le titre, sans anneau (${JSON.stringify(fT)})`,
+        );
         await shot(page, 'termine');
         // Fermé, le panneau rouvre sur le résumé : le niveau suivant (Produits → CRM, Facture ; Aide → FAQ)
         await page.keyboard.press('Escape');
@@ -261,6 +337,17 @@ async function finDeSerie(page, x, n, ms = 90000) {
           /Questions fréquentes Décochée par vous/.test(t) &&
           /liens ignorés par sécurité/.test(t),
         `8. Vérifier avant l’envoi : « Pages du site non ajoutées », raisons (${t.slice(0, 160)})`,
+      );
+      const cnt = await na
+        .evaluate((sec) => ({
+          cnt: sec.querySelector('.cnt')?.textContent,
+          pages: [...sec.querySelectorAll('.na-row')].filter((r) => !/liens? ignorés?/.test(r.textContent))
+            .length,
+        }))
+        .catch(() => null);
+      ok(
+        cnt && cnt.cnt === String(cnt.pages),
+        `Vérifier : le compteur de « non ajoutées » compte les pages seulement (${JSON.stringify(cnt)})`,
       );
       ok(
         /dont \d+ ajoutées depuis « Autres pages »/.test(
@@ -406,6 +493,26 @@ async function finDeSerie(page, x, n, ms = 90000) {
           bad.length === 0,
           `11. axe : 0 violation sur le panneau, en sombre (${bad.map((v) => v.id).join(', ')})`,
         );
+        // 15. Sombre : cases dessinées, la case décochée n'est pas un carré blanc plein
+        await panel.getByRole('button', { name: 'Choisir les pages' }).click();
+        await panel.getByRole('checkbox').first().uncheck();
+        const dk = await panel.getByRole('checkbox').evaluateAll((bs) =>
+          bs.slice(0, 2).map((b) => {
+            const c = getComputedStyle(b);
+            return { checked: b.checked, app: c.appearance, bg: c.backgroundColor, scheme: c.colorScheme };
+          }),
+        );
+        ok(
+          dk[0].app === 'none' &&
+            !dk[0].checked &&
+            !/255, 255, 255/.test(dk[0].bg) &&
+            PRUNE.test(dk[1].bg) &&
+            dk[0].scheme === 'dark',
+          `15. sombre : case décochée transparente, cochée en prune, color-scheme dark (${JSON.stringify(dk)})`,
+        );
+        await shot(page, 'sombre-cases');
+        await panel.getByRole('checkbox').first().check();
+        await panel.getByRole('button', { name: 'Revenir au résumé' }).click();
         await panel.getByRole('button', { name: 'Capturer 20 pages' }).click();
         // 19 pages ajoutées, 1 en échec (404)
         const err = await finDeSerie(page, x, 20, 150000);

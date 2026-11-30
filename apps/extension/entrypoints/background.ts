@@ -883,7 +883,7 @@ async function onHtmlBar(
       summary: siteSummary(all.map((p) => ({ url: p.url, links: p.links ?? [] }))),
       series: s.series ?? null,
       pages: s.steps,
-      firstTitle: all[0]?.title ?? '',
+      titles: all.map((p) => p.title ?? ''),
       captured: all.map((p) => (p.heading || p.title || p.url).slice(0, 80)),
     };
   }
