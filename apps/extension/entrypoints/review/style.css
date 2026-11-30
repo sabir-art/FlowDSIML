@@ -181,7 +181,7 @@ body {
 }
 .rv-zone.is-selected,
 .rv-zone:focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid var(--fd-color-focus);
   outline-offset: 2px;
 }
 .rv-draft {
@@ -215,7 +215,7 @@ body {
   border: 2px dashed var(--fd-color-hotspot, #d60b52);
 }
 .rv-sw--sel {
-  outline: 3px solid #2563eb;
+  outline: 3px solid var(--fd-color-focus);
 }
 .rv-panel {
   background: var(--fd-color-surface);

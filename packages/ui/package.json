@@ -15,7 +15,8 @@
     "./popover.css": "./src/popover.css",
     "./modal.css": "./src/modal.css",
     "./tooltip": "./src/tooltip.ts",
-    "./tooltip.css": "./src/tooltip.css"
+    "./tooltip.css": "./src/tooltip.css",
+    "./shadow": "./src/shadow.ts"
   },
   "scripts": {
     "lint": "eslint src",

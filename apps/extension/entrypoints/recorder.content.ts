@@ -1,3 +1,4 @@
+import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
@@ -66,7 +67,7 @@ export default defineContentScript({
         button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:999px;
           background:transparent;color:#d6d3d1;font:inherit;cursor:pointer}
         button:hover{color:#fff}
-        button:focus-visible{outline:3px solid #6cb8e6;outline-offset:2px}
+        ${shadowControlsCss(':host')}
         .seg [aria-checked=true]{background:#fff;color:#141311}
         .btn{height:32px;padding:0 12px;background:#2b2926;color:#fff}
         .btn:hover{background:#3a3734}
@@ -84,7 +85,7 @@ export default defineContentScript({
         .kept.low span{top:auto;bottom:-24px}
         .veil{position:fixed;inset:0;pointer-events:auto;cursor:crosshair}
         .zone{position:fixed;outline:2px solid #fff;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);cursor:move}
-        .zone:focus-visible{outline:2px solid #fff;box-shadow:0 0 0 100vmax rgba(0,0,0,.5),0 0 0 5px #6cb8e6}
+        .zone:focus-visible{outline:2px solid #fff;box-shadow:0 0 0 100vmax rgba(0,0,0,.5),0 0 0 5px var(--fdb-focus)}
         .hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #141311;border-radius:2px}
         .size{position:absolute;right:0;bottom:-30px;padding:2px 8px;border-radius:4px;background:#141311;color:#fff;
           font:600 12px system-ui,sans-serif;white-space:nowrap}
