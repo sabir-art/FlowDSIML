@@ -125,3 +125,23 @@ Demandes concernées : Pages liées B, contre-recette des 4 corrections (pluriel
 Captures : `captures-b/ac0bf9e-verification-{multi,tiers,tiers-sombre,spa}.png`.
 
 Demandes concernées : Pages liées B, correctif ac0bf9e (Vérifier avant l'envoi, liens externes, compteur) ; décisions « autre site » et compteur « 0 ».
+
+## Décision e8661ea implémentée (90d1c51, sur main en ca36efd) : contre-recette VERT
+
+- e2e `autres-pages` **44/44**, lancé une fois à DSF 1, puis une fois à DSF 3 pour les captures au zoom.
+
+| Cas | Verdict | Mesure |
+| --- | --- | --- |
+| `/seule` : Sandbox sans pages liées, une déconnexion seule | **VERT** | Le groupe s'intitule « **Liens ignorés par sécurité** », avec le compteur **1** (jamais 0) et l'aide « Le visiteur verra « Page non disponible » s'il clique dessus. ». « Pages du site non ajoutées » n'apparaît pas. |
+| `/multi` | **VERT** | « Pages du site non ajoutées », compteur **1** (Questions fréquentes, décochée), puis « 4 liens ignorés par sécurité (déconnexion, suppression de compte…) ». « Autre site » n'y est plus : il reste dans « Liens externes ». |
+| Alignement | **VERT** | Les compteurs de « Pages copiées » et du groupe sont dans la même colonne. Les espaces insécables des guillemets sont présents. |
+
+**Remarques non bloquantes**, pour un prochain lot :
+- Dans le groupe « Liens ignorés par sécurité », la sous-ligne « 1 lien ignoré par sécurité (déconnexion) » répète le titre. Il suffit de lister les liens (« Se déconnecter · déconnexion »).
+- Icône : `shield` plutôt que `file-x` pour ce groupe, comme dans le panneau et le plan.
+
+Planche : `captures-b/planche-ca36efd-verifier.png` (DSF 3).
+
+**Pour l'extension 0.3.6** : VERT de mon côté. Popup r058, Pages liées B, champ de mot de passe commun et ce correctif ont tous passé leur recette.
+
+Demandes concernées : Pages liées B, décision e8661ea implémentée (« autre site » exclu, « Liens ignorés par sécurité (n) », jamais 0) ; feu vert UX pour l'extension 0.3.6.
