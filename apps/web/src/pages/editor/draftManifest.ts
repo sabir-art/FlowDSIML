@@ -50,7 +50,14 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
     })(),
     voice: {
       captions: settings.voice?.captions !== false,
-      player: settings.voice?.player === 'bar' ? 'bar' : 'bubble',
+      player:
+        settings.voice?.player === 'bar' || settings.voice?.player === 'orb'
+          ? settings.voice.player
+          : 'bubble',
+      orbLook:
+        settings.voice?.orbLook === 'medallion' || settings.voice?.orbLook === 'pearl'
+          ? settings.voice.orbLook
+          : 'aura',
     },
     publishedAt: new Date().toISOString(),
     // L25-03 : cadre par défaut tant qu'il n'a pas été réglé (comme à la publication)

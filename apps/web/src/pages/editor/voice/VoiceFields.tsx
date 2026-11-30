@@ -14,11 +14,13 @@ import {
   RotateCcw,
   Sparkles,
   Square,
+  Sun,
   Trash2,
   Upload,
   Volume2,
 } from 'lucide-react';
 import { Select, Switch } from '@flowdsiml/ui';
+import { ORB_VIGNETTES } from '@flowdsiml/orb/vignettes';
 import { Menu } from '../../../components/Menu';
 import { aiBlock, useAiStatus } from '../../../lib/ai';
 import { VoiceGenerate } from './VoiceGenerate';
@@ -864,14 +866,50 @@ export function VoiceFields({
                 aria-labelledby="vo-player-l"
                 value={demoVoice.player ?? 'bubble'}
                 disabled={readOnly}
-                onChange={(e) => setDemoVoice({ player: e.target.value === 'bar' ? 'bar' : 'bubble' })}
+                onChange={(e) =>
+                  setDemoVoice({
+                    player: e.target.value === 'bar' || e.target.value === 'orb' ? e.target.value : 'bubble',
+                  })
+                }
                 options={[
                   { value: 'bubble', label: t('editor.voice.playerBubble') },
                   { value: 'bar', label: t('editor.voice.playerBar') },
+                  { value: 'orb', label: t('editor.voice.playerOrb') },
                 ]}
               />
             </span>
           </div>
+          {/* Orbe v4 : affichage de l'orbe quand le lecteur est clair (en sombre : l'orbe d'origine) */}
+          {demoVoice.player === 'orb' && (
+            <div className="vo-row">
+              <span className="vo-row__k" id="vo-orb-l">
+                <Sun aria-hidden="true" />
+                {t('editor.voice.orbLight')}
+              </span>
+              <span className="vo-row__v">
+                <Select
+                  size="sm"
+                  aria-labelledby="vo-orb-l"
+                  value={demoVoice.orbLook ?? 'aura'}
+                  disabled={readOnly}
+                  onChange={(e) =>
+                    setDemoVoice({
+                      orbLook:
+                        e.target.value === 'medallion' || e.target.value === 'pearl'
+                          ? e.target.value
+                          : 'aura',
+                    })
+                  }
+                  options={(['medallion', 'aura', 'pearl'] as const).map((k) => ({
+                    value: k,
+                    label: t(`orb.look.${k}`),
+                    description: k === 'aura' ? t('orb.look.default') : undefined,
+                    icon: <img src={ORB_VIGNETTES[k]} alt="" width={18} height={18} />,
+                  }))}
+                />
+              </span>
+            </div>
+          )}
         </div>
       </div>
       <div className="vo-info" role="note">

@@ -2037,6 +2037,8 @@
       "playerDemo": "Audio player",
       "playerBubble": "Bubble",
       "playerBar": "Player bar",
+      "playerOrb": "Orb",
+      "orbLight": "On light backgrounds",
       "soundNote": "Browsers block sound before the visitor’s first click: the voice starts on their first click, captions show on arrival.",
       "genFromText": "Generate the voice from this text",
       "genFromTextHelp": "With {{voice}} ({{lang}}). Your recording stays in place until you choose the new voice.",
@@ -6760,5 +6762,13 @@
     "labelHelp": "Each demo turns it on in its Sandbox settings. When not allowed, all pages stay fixed copies.",
     "readOnly": "Only owners and administrators can change this setting.",
     "saved": "Live Sandbox setting saved"
+  },
+  "orb": {
+    "look": {
+      "medallion": "Medallion",
+      "aura": "Aura",
+      "pearl": "Pearl",
+      "default": "default"
+    }
   }
 }
