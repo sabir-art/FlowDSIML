@@ -96,6 +96,18 @@ export function PlayerOrb(p: PlayerOrbProps) {
   const [pos, setPos] = useState<Pos | null>(null);
   const [avoid, setAvoid] = useState(false);
   const [moving, setMoving] = useState(false);
+  /**
+   * État Mouvement : SEUL point de branchement. Déclencheur provisoire (le client choisira un vrai moment
+   * du produit : changement d'étape, changements appliqués par l'assistant…) : le glissement de l'orbe
+   * et l'écart automatique d'une zone cliquable. `hold` : le temps de la glissade, puis l'état d'avant.
+   */
+  const moveTimer = useRef(0);
+  const cueMoving = (on: boolean, hold?: number) => {
+    clearTimeout(moveTimer.current);
+    setMoving(on);
+    if (on && hold) moveTimer.current = window.setTimeout(() => setMoving(false), hold);
+  };
+  useEffect(() => () => clearTimeout(moveTimer.current), []);
   const host = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const orb = useRef<OrbHandle | null>(null);
@@ -230,7 +242,6 @@ export function PlayerOrb(p: PlayerOrbProps) {
 
   // La zone cliquable de l'étape passe sous l'orbe : il glisse seul en bas à gauche (état Mouvement)
   useEffect(() => {
-    let glide = 0;
     const check = () => {
       const me = box.current?.querySelector('.p-orb-btn')?.getBoundingClientRect();
       if (!me) return;
@@ -240,11 +251,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
       );
       const hit = zones.some((z) => overlaps(r, z));
       setAvoid((was) => {
-        if (was !== hit) {
-          setMoving(true);
-          clearTimeout(glide);
-          glide = window.setTimeout(() => setMoving(false), 900);
-        }
+        if (was !== hit) cueMoving(true, 900);
         return hit;
       });
     };
@@ -252,7 +259,6 @@ export function PlayerOrb(p: PlayerOrbProps) {
     addEventListener('resize', check);
     return () => {
       clearTimeout(t);
-      clearTimeout(glide);
       removeEventListener('resize', check);
     };
   }, [p.stepId, base.x, base.y, size]);
@@ -275,7 +281,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
     const d = drag.current;
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
-    if (!d.moved) setMoving(true);
+    if (!d.moved) cueMoving(true);
     d.moved = true;
     setDragAt({
       x: Math.min(Math.max(0, e.clientX - d.dx), innerWidth - size),
@@ -287,7 +293,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
     drag.current = null;
     if (!d) return;
     if (!d.moved) return toggle();
-    setMoving(false);
+    cueMoving(false);
     if (dragAt) {
       const next = { x: dragAt.x / innerWidth, y: dragAt.y / innerHeight };
       savePos(next);
@@ -360,7 +366,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
         onPointerCancel={() => {
           drag.current = null;
           setDragAt(null);
-          setMoving(false);
+          cueMoving(false);
         }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
