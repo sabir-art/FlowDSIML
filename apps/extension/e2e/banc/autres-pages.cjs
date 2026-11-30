@@ -594,6 +594,9 @@ async function finDeSerie(page, x, n, ms = 90000) {
       const r = await g
         .evaluate((sec) => ({
           titre: sec.querySelector('h2')?.textContent,
+          // Icône shield de Lucide, reconnue à son tracé
+          icone: /M20 13c0 5-3\.5/.test(sec.querySelector('.gi svg')?.innerHTML ?? '') ? 'shield' : 'autre',
+          lignes: [...sec.querySelectorAll('.na-row')].map((l) => l.innerText.replace(/\s+/g, ' ')),
           cnt: sec.querySelector('.cnt')?.textContent,
           texte: sec.innerText.replace(/\s+/g, ' '),
         }))
@@ -602,10 +605,12 @@ async function finDeSerie(page, x, n, ms = 90000) {
         r &&
           r.titre === 'Liens ignorés par sécurité' &&
           r.cnt === '1' &&
-          /Se déconnecter \(déconnexion\)/.test(r.texte) &&
+          r.lignes.join('|') === 'Se déconnecter déconnexion' &&
+          !/lien ignoré par sécurité/.test(r.lignes.join(' ')) &&
+          r.icone === 'shield' &&
           !/partenaire/i.test(r.texte) &&
           (await review.getByRole('region', { name: 'Pages du site non ajoutées' }).count()) === 0,
-        `Vérifier : une déconnexion seule donne « Liens ignorés par sécurité (1) », sans page ni autre site (${JSON.stringify(r)})`,
+        `Vérifier : une déconnexion seule donne « Liens ignorés par sécurité (1) », icône shield, les liens seulement (sans sous-titre répété), sans page ni autre site (${JSON.stringify(r)})`,
       );
       if (SHOTS) await review.screenshot({ path: `${SHOTS}/autres-pages-liens-seuls.png`, fullPage: true });
     },
