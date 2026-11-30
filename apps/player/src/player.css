@@ -3636,7 +3636,7 @@ h1.p-title {
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 6px 0 12px;
+  padding: 0 4px 0 12px;
   transform: translateY(-50%);
   border-radius: 18px;
   background: var(--p-surface);
@@ -3648,7 +3648,11 @@ h1.p-title {
 .p-orb.is-left .p-orb-pill {
   right: auto;
   left: calc(var(--orb) + 8px);
-  padding: 0 6px 0 12px;
+  padding: 0 4px 0 12px;
+}
+/* Bouton Sous-titres de la pastille : rond de 28 px, concentrique à la gélule (marge de 4 px, rayon 14) */
+.p-orb-pill .p-voice-cc-btn {
+  border-radius: 999px;
 }
 .p-orb:hover .p-orb-pill,
 .p-orb:focus-within .p-orb-pill {
