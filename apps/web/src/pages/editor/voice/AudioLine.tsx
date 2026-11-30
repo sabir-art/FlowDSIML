@@ -39,6 +39,7 @@ export function AudioLine({
   pauseLabel,
   end,
   middle,
+  onPlaying,
 }: {
   src: string | null;
   durationMs: number;
@@ -51,6 +52,8 @@ export function AudioLine({
    * seule à droite.
    */
   middle?: ReactNode;
+  /** Orbe v4 : écoute en cours, en pause ou arrêtée. */
+  onPlaying?: (s: 'playing' | 'paused' | 'stopped') => void;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -87,9 +90,16 @@ export function AudioLine({
           ref={audio}
           src={src}
           preload="metadata"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
+          onPlay={() => {
+            setPlaying(true);
+            onPlaying?.('playing');
+          }}
+          onPause={(e) => {
+            setPlaying(false);
+            if (!e.currentTarget.ended) onPlaying?.('paused');
+          }}
           onEnded={() => {
+            onPlaying?.('stopped');
             setPlaying(false);
             setAt(0);
           }}

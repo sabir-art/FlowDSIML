@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { Select, Switch } from '@flowdsiml/ui';
 import { ORB_VIGNETTES } from '@flowdsiml/orb/vignettes';
+import type { OrbState } from '@flowdsiml/orb';
+import { Orb } from '../../../components/Orb';
 import { Menu } from '../../../components/Menu';
 import { aiBlock, useAiStatus } from '../../../lib/ai';
 import { VoiceGenerate } from './VoiceGenerate';
@@ -90,6 +92,11 @@ export function VoiceFields({
   /** Onde de l'enregistrement en cours (niveaux du micro) */
   const [levels, setLevels] = useState<number[]>(FLAT);
   const meter = useRef<{ ctx: AudioContext; raf: number } | null>(null);
+  // Orbe v4 : niveau du micro (0 à 1) pendant l'enregistrement, état des générations et de l'écoute
+  const [micLevel, setMicLevel] = useState<(() => number) | null>(null);
+  const [genPhase, setGenPhase] = useState<string>('idle');
+  const [capPhase, setCapPhase] = useState<string>('idle');
+  const [hearing, setHearing] = useState<'playing' | 'paused' | 'stopped'>('stopped');
   const { status: ai } = useAiStatus(ws?.id);
   const toast = useToast();
   // Les « Annuler » des toasts agissent après d'autres rendus : toujours l'éditeur courant
@@ -145,6 +152,7 @@ export function VoiceFields({
       void meter.current.ctx.close().catch(() => undefined);
       meter.current = null;
     }
+    setMicLevel(null);
     setLevels(FLAT);
   }
 
@@ -157,6 +165,15 @@ export function VoiceFields({
       an.fftSize = 256;
       ctx.createMediaStreamSource(stream).connect(an);
       const buf = new Uint8Array(an.frequencyBinCount);
+      const fbuf = new Float32Array(an.fftSize);
+      // Même échelle que la v4 : RMS de -52 dB à -12 dB
+      setMicLevel(() => () => {
+        an.getFloatTimeDomainData(fbuf);
+        let sum = 0;
+        for (const v of fbuf) sum += v * v;
+        const db = 10 * Math.log10(sum / fbuf.length + 1e-10);
+        return Math.min(1, Math.max(0, (db + 52) / 40));
+      });
       let last = 0;
       const loop = (now: number) => {
         if (!meter.current) return;
@@ -392,6 +409,7 @@ export function VoiceFields({
             : undefined
         }
         auto={auto ?? undefined}
+        onPhase={setGenPhase}
         onRememberVoice={(v) =>
           v !== settings.aiVoice && editor.updateDemo({ settings: { ...settings, aiVoice: v } })
         }
@@ -470,13 +488,35 @@ export function VoiceFields({
   ]
     .filter(Boolean)
     .join(' · ');
+  // Orbe v4 (spec §4) : un vrai événement allume chaque état ; aucun autre n'est utilisé ici
+  const orbState: OrbState =
+    err || genPhase === 'error' || capPhase === 'error'
+      ? 'error'
+      : rec
+        ? rec.state === 'paused'
+          ? 'paused'
+          : 'listening'
+        : busy
+          ? 'receiving'
+          : genPhase === 'busy' || capPhase === 'busy'
+            ? 'thinking'
+            : hearing === 'playing'
+              ? 'speaking'
+              : hearing === 'paused'
+                ? 'paused'
+                : 'stopped';
   const fullCard = (
     <div className="vo-card">
       <div className="vo-card__head">
-        {/* L62 §6 : icône de la source (Fichier, Enregistrée, Générée) */}
-        <span className="vo-card__icon" aria-hidden="true">
-          {kind === 'imported' ? <Upload /> : kind === 'recorded' ? <Mic /> : <Sparkles />}
-        </span>
+        {/* Orbe v4 : 36 px à la place de l'icône de la source ; masquée pendant l'enregistrement (un seul
+            orbe visible, celui de la ligne d'enregistrement) */}
+        {rec ? (
+          <span className="vo-card__icon" aria-hidden="true">
+            {kind === 'imported' ? <Upload /> : kind === 'recorded' ? <Mic /> : <Sparkles />}
+          </span>
+        ) : (
+          <Orb state={orbState} size={36} className="vo-card__orb" />
+        )}
         <div className="vo-card__txt">
           <b>{t('editor.voice.inPlace')}</b>
           <span className="muted">{placedLine}</span>
@@ -503,6 +543,7 @@ export function VoiceFields({
         durationMs={step.voice_duration_ms ?? 0}
         label={t('editor.voice.listen')}
         pauseLabel={t('editor.voice.pause')}
+        onPlaying={setHearing}
       />
     </div>
   );
@@ -684,6 +725,8 @@ export function VoiceFields({
                         <Mic aria-hidden="true" />
                       </button>
                     )}
+                    {/* Orbe v4 : 36 px juste après Arrêter, en Écoute (niveau du micro) ou en Pause */}
+                    {rec && <Orb state={orbState} size={36} listen={micLevel} className="vo-rec-orb" />}
                     <Wave levels={levels} played={rec ? 1 : 0} />
                     <span className="vo-time">{formatClock(rec?.ms ?? 0)}</span>
                     {rec && (
@@ -798,6 +841,7 @@ export function VoiceFields({
               durationMs={step.voice_duration_ms ?? 0}
               label={t('ai.captions.voiceOpen')}
               onResult={(r) => setHeard({ text: r.text, language: r.language })}
+              onPhase={setCapPhase}
             />
           )}
           {heard && (
