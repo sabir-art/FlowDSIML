@@ -606,6 +606,14 @@ jobs:
           cd apps/extension && node e2e/banc/serie.cjs | tee /tmp/banc-serie.log
           ! grep -q '^NOT OK' /tmp/banc-serie.log
           grep -q '^ok - couverture à 100' /tmp/banc-serie.log
+      - name: 'Pages liées B : « Autres pages », résumé, choisir, série, arrêt, 404, limite de 20, vérification, plan, 390 px, axe'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          cd apps/extension && node e2e/banc/autres-pages.cjs | tee /tmp/banc-autres-pages.log
+          ! grep -q '^NOT OK' /tmp/banc-autres-pages.log
+          grep -q '^ok - 11. axe' /tmp/banc-autres-pages.log
       - name: Popup, variante B (EXT-02 §1.2) (types en liste décrite, options résumées, aides, erreur, clavier, aucun contrôle natif)
         if: always()
         env:

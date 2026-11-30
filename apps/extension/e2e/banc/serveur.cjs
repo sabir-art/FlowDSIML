@@ -49,6 +49,13 @@ const multi = (titre, texte, liens = '') =>
      <main id="haut"><h1>${titre}</h1><p class="carte">${texte}</p>${liens}</main>`,
   );
 const RISQUES = { '/multi/deconnexion': 0, '/multi/compte/supprimer': 0, '/multi/guide.pdf': 0 };
+/**
+ * Pages liées B : grand site pour la limite de 20 pages par passe et l'erreur. L'accueil mène à 23 pages
+ * et à une page introuvable (404), placée en 2e lien pour tomber dans la première passe.
+ */
+const GRAND_N = 23;
+const grand = (titre, texte, liens = '') =>
+  page(titre, `${entete}</header><main><h1>${titre}</h1><p class="carte">${texte}</p>${liens}</main>`);
 const PRODUITS = [
   { nom: 'ExempleCRM', prix: '19 € par mois' },
   { nom: 'ExempleFacture', prix: '9 € par mois' },
@@ -265,6 +272,30 @@ function site(req, res) {
   if (u.pathname === '/api/contact' && req.method === 'POST')
     return attendre(200, () => send('application/json', JSON.stringify({ numero: 1042 })));
   if (u.pathname.startsWith('/app')) return send('text/html; charset=utf-8', PAGES['/app']);
+  if (u.pathname === '/grand')
+    return send(
+      'text/html; charset=utf-8',
+      grand(
+        'Grand site',
+        'Un accueil et beaucoup de pages.',
+        `<ul class="carte">${Array.from({ length: GRAND_N }, (_, i) => i + 1)
+          .flatMap((i) => [
+            `<li><a href="/grand/p${i}">Page ${i}</a></li>`,
+            ...(i === 1 ? ['<li><a href="/grand/absente">Page absente</a></li>'] : []),
+          ])
+          .join('')}</ul>`,
+      ),
+    );
+  if (/^\/grand\/p\d+$/.test(u.pathname)) {
+    const n = Number(u.pathname.slice('/grand/p'.length));
+    if (n >= 1 && n <= GRAND_N)
+      return send(
+        'text/html; charset=utf-8',
+        grand(`Page ${n}`, `Contenu de la page ${n}.`, '<a href="/grand">Accueil</a>'),
+      );
+  }
+  if (u.pathname === '/grand/absente')
+    return send('text/html; charset=utf-8', grand('Page introuvable', 'Cette page n’existe pas.'), 404);
   if (PAGES[u.pathname]) return send('text/html; charset=utf-8', PAGES[u.pathname]);
   send('text/plain', 'introuvable', 404);
 }
