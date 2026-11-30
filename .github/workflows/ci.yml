@@ -288,6 +288,9 @@ jobs:
       - name: 'Orbe v4 : réglage de la démo (Lecteur audio : Orbe, Sur fond clair)'
         if: always()
         run: cd apps/web && node e2e/orbe-editeur.e2e.cjs && THEME=dark node e2e/orbe-editeur.e2e.cjs
+      - name: 'Orbe v4 : assistant (96 puis 28 px) et voix off (36 px), états branchés, un seul orbe'
+        if: always()
+        run: cd apps/web && node e2e/orbe-assistant-voix.e2e.cjs && THEME=dark node e2e/orbe-assistant-voix.e2e.cjs
       - name: 'Voix de synthèse dans le panneau et sous-titres automatiques (L30b, EXT-02 §6.4)'
         if: always()
         run: cd apps/web && node e2e/voix-sous-titres-ia.e2e.cjs

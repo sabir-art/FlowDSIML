@@ -188,10 +188,11 @@ function wav(sec) {
       (await sec.getByRole('tablist').count()) === 1 &&
       (await tabs.nth(2).getAttribute('aria-selected')) === 'true' &&
       (await tabs.nth(2).locator('.vo-dot').count()) === 1 &&
-      (await card.locator('.vo-card__icon svg.lucide-upload').count()) === 1 &&
+      // Orbe v4 : l'orbe de 36 px remplace l'icône de la source (la source reste dans la ligne)
+      (await card.locator('.vo-card__orb').count()) === 1 &&
       (await sec.locator('.vo-src-label').isVisible()) &&
       /\(Voix en place\)/.test(await tabs.nth(2).textContent()),
-    'voix en place : carte « Voix en place · Fichier · 0:02 », lecteur, segmenté visible, point vert sur « Fichier »',
+    'voix en place : carte « Voix en place · Fichier · 0:02 », orbe, lecteur, segmenté visible, point vert sur « Fichier »',
   );
   await card.getByRole('button', { name: 'Plus d’actions sur la voix' }).click();
   ok(
@@ -354,8 +355,8 @@ function wav(sec) {
   ok(
     /^Enregistrée · 0:0\d$/.test((await card.locator('.vo-card__txt .muted').innerText()).trim()) &&
       (await tabs.nth(1).locator('.vo-dot').count()) === 1 &&
-      (await card.locator('.vo-card__icon svg.lucide-mic').count()) === 1,
-    'carte « Voix en place · Enregistrée », icône Micro, point vert sur « Enregistrée »',
+      (await card.locator('.vo-card__orb').count()) === 1,
+    'carte « Voix en place · Enregistrée », orbe à la place de l’icône, point vert sur « Enregistrée »',
   );
   // L62 §6 : import avec une voix en place : carte « À écouter », la voix en place reste jusqu'au choix
   {
