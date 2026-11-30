@@ -407,7 +407,7 @@ dialog::backdrop {
 }
 .rv-zone.is-selected,
 .rv-zone:focus-visible {
-  outline: 3px solid #2897d5;
+  outline: 3px solid var(--fd-color-selection);
   outline-offset: 0;
 }
 .rv-sw--blur {
@@ -420,7 +420,7 @@ dialog::backdrop {
   outline: 2px dashed var(--fd-color-danger, #d60b52);
 }
 .rv-sw--sel {
-  outline: 3px solid #2897d5;
+  outline: 3px solid var(--fd-color-selection);
 }
 /* FL-3 : libellé « n · titre » et pastille à droite, sous la vignette */
 .rv-thumb__label {
@@ -447,8 +447,8 @@ dialog::backdrop {
 }
 .rv-row.is-selected {
   background: var(--fd-color-surface);
-  border-color: #2897d5;
-  box-shadow: 0 0 0 1px #2897d5;
+  border-color: var(--fd-color-selection);
+  box-shadow: 0 0 0 1px var(--fd-color-selection);
 }
 .rv-row .rv-chip {
   background: var(--fd-color-primary-soft, #fbe8f0);

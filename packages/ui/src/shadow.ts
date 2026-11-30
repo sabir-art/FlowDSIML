@@ -9,13 +9,14 @@ import { colors, type ColorToken } from './tokens';
  * - bouton désactivé : gris (fond et texte désactivés), opacité 1, jamais la couleur de marque pâlie ;
  * - case à cocher dessinée COMP-01 de 18 px : bord fort, cochée en prune ; jamais de case native (blanche
  *   pleine en sombre).
+ * `--fdb-selection` : sélection d'un objet (même valeur que --fd-color-selection dans les pages).
  * Les variables `--fdb-*` se posent avec le thème de la surface (sombre par défaut, clair au besoin).
  */
 const mark = (stroke: string) =>
   `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='${encodeURIComponent(stroke)}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
 
 const vars = (c: Record<ColorToken, string>, scheme: 'light' | 'dark') =>
-  `color-scheme:${scheme};--fdb-focus:${c.focus};--fdb-disabled-bg:${c.border};` +
+  `color-scheme:${scheme};--fdb-focus:${c.focus};--fdb-selection:${c.selection};--fdb-disabled-bg:${c.border};` +
   `--fdb-disabled-fg:${c['text-disabled']};--fdb-border-strong:${c['border-strong']};` +
   `--fdb-check-on:${c.primary};--fdb-check-mark:${mark(c['on-primary'])}`;
 

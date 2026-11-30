@@ -263,6 +263,7 @@
   --fd-color-on-accent: #ffffff;
   --fd-color-hotspot: #d60b52;
   --fd-color-focus: #a3195b;
+  --fd-color-selection: #2897d5;
   --fd-color-primary-focus: #67123b;
   --fd-color-danger-focus: #9a2216;
   --fd-color-tint: #fbf0f5;
@@ -348,6 +349,7 @@
   --fd-color-on-accent: #080808;
   --fd-color-hotspot: #dc326d;
   --fd-color-focus: #cf86a9;
+  --fd-color-selection: #51abdd;
   --fd-color-primary-focus: #e3a9c4;
   --fd-color-danger-focus: #fba29a;
   --fd-color-tint: #2a1a23;
@@ -433,6 +435,7 @@
     --fd-color-on-accent: #080808;
     --fd-color-hotspot: #dc326d;
     --fd-color-focus: #cf86a9;
+    --fd-color-selection: #51abdd;
     --fd-color-primary-focus: #e3a9c4;
     --fd-color-danger-focus: #fba29a;
     --fd-color-tint: #2a1a23;
@@ -612,6 +615,7 @@
   --fd-color-on-accent: #ffffff;
   --fd-color-hotspot: #d60b52;
   --fd-color-focus: #a3195b;
+  --fd-color-selection: #2897d5;
   --fd-color-primary-focus: #67123b;
   --fd-color-danger-focus: #9a2216;
   --fd-color-tint: #fbf0f5;

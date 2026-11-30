@@ -166,6 +166,8 @@ export const colors = {
     // FIELD-01 (§11.4, §11.5) : focus en prune ; fond assombri du bouton primaire et du destructif
     // au focus clavier ; teinte du remplissage automatique et du lien au focus
     focus: prune[600],
+    // Sélection d'un objet sur une image (zone de flou choisie) : distincte du focus et de la marque
+    selection: bleu[500],
     'primary-focus': prune[800],
     'danger-focus': '#9A2216',
     tint: prune[50],
@@ -235,6 +237,7 @@ export const colors = {
     'on-accent': noir[900],
     hotspot: framboise[500],
     focus: prune[300],
+    selection: bleu[400],
     'primary-focus': prune[200],
     'danger-focus': '#FBA29A',
     tint: '#2A1A23',
