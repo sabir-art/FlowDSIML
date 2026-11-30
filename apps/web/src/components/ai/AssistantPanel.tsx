@@ -88,18 +88,22 @@ export function AssistantPanel({
   useEffect(() => () => clearTimeout(orbTimer.current), []);
   /**
    * État Mouvement : SEUL point de branchement de l'assistant (proposition validée par le client) :
-   * il applique ses changements à la démo, jusqu'à l'enregistrement ; 0,6 s au moins, 4 s au plus.
+   * il applique ses changements à la démo, jusqu'à l'enregistrement ; 1 s au moins (visible à 28 px), 4 s au plus.
    */
   const moveAt = useRef(0);
   const cueMoving = () => {
     moveAt.current = Date.now();
     orbTo('moving', { s: 'stopped', ms: 4000 });
   };
+  // Le minimum se compte depuis l'affichage de Mouvement, pas depuis le clic (rendu entre les deux)
+  useEffect(() => {
+    if (orb === 'moving') moveAt.current = Date.now();
+  }, [orb]);
   const saved = editor.saveState;
   useEffect(() => {
     if (orb !== 'moving' || saved === 'saving') return;
-    // Enregistré (ou échec) : retour au repos, une fois les 0,6 s minimum passées
-    orbTo('moving', { s: 'stopped', ms: Math.max(0, 600 - (Date.now() - moveAt.current)) });
+    // Enregistré (ou échec) : retour au repos, une fois la seconde minimum passée
+    orbTo('moving', { s: 'stopped', ms: Math.max(0, 1000 - (Date.now() - moveAt.current)) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved]);
   useEffect(() => {
