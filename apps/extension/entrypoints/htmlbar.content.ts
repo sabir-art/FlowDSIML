@@ -19,6 +19,7 @@ import {
   wireBar,
   wireCard,
 } from '@/lib/captureBar';
+import { LINKED_CSS, wireLinked } from '@/lib/linkedPanel';
 
 /**
  * A8 (L20) : barre de la capture HTML. Chaque page est copiée (DOM assaini, données remplacées) au
@@ -55,6 +56,7 @@ export default defineContentScript({
       <style>
         ${BAR_CSS}
         ${CARD_CSS}
+        ${LINKED_CSS}
         .card{position:absolute;bottom:56px;left:50%;transform:translateX(-50%)}
         .cap:disabled{opacity:.6;cursor:progress}
         .toast{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
@@ -84,10 +86,19 @@ export default defineContentScript({
       onStop: () => void send({ type: 'fd:html-stop' }),
       shortcut: true,
     });
+    // Pages liées, variante B : dans le Sandbox, « Autres pages » prend la place de la phrase de la barre
+    let linked: ReturnType<typeof wireLinked> | null = null;
     void browser.storage.local.get('fd.htmlKind').then((r) => {
       if (r['fd.htmlKind'] !== 'sandbox') return;
       ui.setName(s.barSandbox);
-      $<HTMLSpanElement>('.mnote').textContent = s.barSandboxNote;
+      const slot = $<HTMLSpanElement>('.mnote');
+      slot.className = 'lk-slot';
+      linked = wireLinked(root, {
+        slot,
+        send: (m) => send(m as HtmlBarRequest),
+        onReview: () => void send({ type: 'fd:html-stop' }),
+      });
+      void linked.refresh();
     });
     // L60 §2 : carte « Étape n capturée » ; « Annuler » retire la dernière page
     const card = wireCard(root, {
@@ -150,6 +161,8 @@ export default defineContentScript({
         }
         const st = await send<{ steps: number; label?: string }>({ type: 'fd:html-page', capture: c });
         setCount(st?.steps ?? 0);
+        // Nouvelle page : ses liens enrichissent « Autres pages »
+        void linked?.refresh();
         remember();
         toast.hidden = true;
         if (st?.steps) card.show({ n: st.steps, label: st.label ? defaultHotspotTitle(st.label, lang) : '' });
@@ -295,20 +308,24 @@ export default defineContentScript({
     browser.runtime.onMessage.addListener(onMsg);
 
     // Au chargement : capture si la page suit un clic (ou au démarrage)
-    void send<{ capture: boolean; pages: number; target?: string | null }>({ type: 'fd:html-ready' }).then(
-      (r) => {
-        target = r?.target ?? null;
-        setCount(r?.pages ?? pages);
-        // L60 §1 : l'avertissement HTML s'affiche une fois, dans le popup, et ne recouvre plus la page
-        if (r?.capture) {
-          // Capture de départ en attente : un clic fait entre-temps ne doit pas produire un doublon
-          initial = true;
-          setTimeout(() => {
-            initial = false;
-            void capture();
-          }, 600);
-        }
-      },
-    );
+    // Code HTTP de la page (pages liées : une page introuvable de la série n'est pas capturée)
+    const status = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
+      ?.responseStatus;
+    void send<{ capture: boolean; pages: number; target?: string | null }>({
+      type: 'fd:html-ready',
+      status,
+    }).then((r) => {
+      target = r?.target ?? null;
+      setCount(r?.pages ?? pages);
+      // L60 §1 : l'avertissement HTML s'affiche une fois, dans le popup, et ne recouvre plus la page
+      if (r?.capture) {
+        // Capture de départ en attente : un clic fait entre-temps ne doit pas produire un doublon
+        initial = true;
+        setTimeout(() => {
+          initial = false;
+          void capture();
+        }, 600);
+      }
+    });
   },
 });
