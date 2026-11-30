@@ -635,6 +635,3 @@ p {
 .na-row b {
   font-weight: 600;
 }
-.grp.na .gr {
-  grid-template-columns: 36px minmax(0, 1fr) 100px;
-}

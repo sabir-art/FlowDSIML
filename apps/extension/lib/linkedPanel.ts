@@ -12,14 +12,15 @@ import {
 } from 'lucide';
 import { barIcon } from './captureBar';
 import { strings as s, tr } from './i18n';
-import { PASS_MAX, reasonsOf, titlesOf, type SitePage, type SiteSummary } from './linkedPages';
+import { PASS_MAX, reasonsOf, siteNameOf, titlesOf, type SitePage, type SiteSummary } from './linkedPages';
 import { badgeOf, type Series } from './linkedSeries';
 import type { RiskReason } from '@flowdsiml/core';
+import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 
 /**
  * Pages liées, variante B « le résumé d'abord » (spec sandbox-v2-pages-liees du 30/11). Bouton « Autres
  * pages » de la barre du Sandbox, avec son badge, et son panneau au-dessus de la barre : Résumé, Choisir
- * les pages, En cours, Terminé, Arrêté, Erreur, Vide. Pendant une série, le bouton laisse la place à la
+ * les pages, Terminé, Arrêté, Erreur, Vide. Pendant une série, le bouton laisse la place à la
  * jauge « Page i sur n · titre » et à « Arrêter ». Les titres viennent du site capturé : tout le texte est
  * posé par textContent, jamais en HTML.
  */
@@ -36,22 +37,21 @@ export const LINKED_CSS = `
     font:400 13.5px/1.45 system-ui,sans-serif;white-space:normal}
   .lk-h{display:flex;align-items:flex-start;gap:8px;padding:14px 12px 10px 16px}
   .lk-h div{flex:1;min-width:0}
-  .lk-h h2{margin:0;font-size:15px;font-weight:700;line-height:1.3}
+  .lk-h h2{outline:none;margin:0;font-size:15px;font-weight:700;line-height:1.3}
   .lk-h p{margin:2px 0 0;color:var(--fdb-muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lk-b{flex:1;min-height:0;overflow:auto;padding:0 16px 12px;display:grid;gap:10px;align-content:start}
   .lk-f{display:grid;gap:8px;padding:12px 16px 14px;border-top:1px solid var(--fdb-line)}
   .lk p{margin:0}
   .lk b{font-weight:700}
   .lk button{box-sizing:border-box;font:inherit;color:inherit;cursor:pointer}
-  .lk button:focus-visible,.lk input:focus-visible{outline:3px solid #6cb8e6;outline-offset:2px}
+  ${shadowControlsCss('.lk')}
   .lk .x{width:32px;height:32px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:999px;
     background:var(--fdb-ctl)}
   .lk .x:hover{background:var(--fdb-ctl-hover)}
   .lk .pri,.lk .sec{height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;
     border:0;border-radius:999px;font-weight:600}
   .lk .pri{background:var(--fdb-fin-bg);color:var(--fdb-fin-fg)}
-  .lk .pri:hover{background:var(--fdb-fin-hover)}
-  .lk .pri:disabled{opacity:.45;cursor:not-allowed}
+  .lk .pri:hover:enabled{background:var(--fdb-fin-hover)}
   .lk .sec{background:var(--fdb-ctl)}
   .lk .sec:hover{background:var(--fdb-ctl-hover)}
   .lk .lnk{justify-self:center;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border:0;
@@ -70,7 +70,6 @@ export const LINKED_CSS = `
   .lk ul.pick{list-style:none;margin:0;padding:0;display:grid}
   .lk ul.pick label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 6px;border-radius:8px;cursor:pointer}
   .lk ul.pick label:hover{background:var(--fdb-ctl)}
-  .lk ul.pick input{width:18px;height:18px;margin:0;flex:none;accent-color:#a3195b}
   .lk ul.pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lk .g{height:6px;border-radius:999px;background:var(--fdb-pill);overflow:hidden}
   .lk .ok{color:#3fb26d}
@@ -88,7 +87,8 @@ export interface LinkedInfo {
   summary: SiteSummary;
   series: Series | null;
   pages: number;
-  firstTitle: string;
+  /** Titres des pages déjà copiées (nom du site). */
+  titles: string[];
   /** Noms des pages déjà dans la démo (ligne repliable « déjà dans votre démo »). */
   captured?: string[];
 }
@@ -116,10 +116,15 @@ function el<K extends keyof HTMLElementTagNameMap>(
 const icon = (n: IconNode, size = 16) => barIcon(n, size);
 const bold = (t: string) => el('b', {}, t);
 
-/** Nom du site : og:site_name, sinon le titre de la première page, sinon l'hôte sans port. */
-export function siteName(firstTitle: string): string {
-  const og = document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content?.trim();
-  return og || firstTitle.trim() || location.hostname;
+/** Nom du site de la page ouverte (ordre de `siteNameOf`), avec les titres des pages déjà copiées. */
+export function siteName(titles: string[]): string {
+  const meta = (sel: string) => document.querySelector<HTMLMetaElement>(sel)?.content;
+  return siteNameOf({
+    og: meta('meta[property="og:site_name"]'),
+    app: meta('meta[name="application-name"]'),
+    titles,
+    host: location.hostname,
+  });
 }
 
 /**
@@ -169,12 +174,13 @@ export function wireLinked(
     btn.setAttribute('aria-expanded', 'false');
     if (focus) btn.focus();
   }
-  function show() {
+  /** `title` : ouverture automatique (fin de série), le focus va sur le titre, sans anneau. */
+  function show(to: 'x' | 'title' = 'x') {
     open = true;
     panel.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
     render();
-    panel.querySelector<HTMLElement>('.x')?.focus();
+    panel.querySelector<HTMLElement>(to === 'title' ? 'h2' : '.x')?.focus();
   }
   btn.onclick = () => (open ? close() : show());
   stop.onclick = async () => {
@@ -225,7 +231,10 @@ export function wireLinked(
     const x = el('button', { type: 'button', class: 'x', 'aria-label': s.lkClose, title: s.lkClose });
     x.append(icon(X));
     x.onclick = () => close();
-    h.append(el('div', {}, el('h2', {}, s.lkTitle), el('p', {}, siteName(info?.firstTitle ?? ''))), x);
+    h.append(
+      el('div', {}, el('h2', { tabindex: '-1' }, s.lkTitle), el('p', {}, siteName(info?.titles ?? []))),
+      x,
+    );
     return h;
   }
   function primary(label: string, onClick: () => void, ic: IconNode = Files) {
@@ -292,28 +301,8 @@ export function wireLinked(
         )
       : null;
 
-    if (sr?.status === 'running') {
-      const cur = sr.queue[sr.i];
-      body.append(
-        el(
-          'p',
-          { role: 'status' },
-          s.lkRunning,
-          bold(tr('lkRunningPage', { i: sr.i + 1, n: sr.queue.length })),
-          `, ${cur?.title ?? ''}`,
-        ),
-        el(
-          'div',
-          { class: 'g' },
-          (() => {
-            const i = el('i');
-            i.style.width = `${Math.round((sr.i / sr.queue.length) * 100)}%`;
-            return i;
-          })(),
-        ),
-        el('p', { class: 'help' }, s.lkStopHint),
-      );
-    } else if (sr?.status === 'done' && sr.queue.length && !acknowledged) {
+    // Pas d'état « En cours » : le panneau se ferme au départ de la série (recette dd65b68)
+    if (sr?.status === 'done' && sr.queue.length && !acknowledged) {
       body.append(
         el(
           'div',
@@ -470,7 +459,7 @@ export function wireLinked(
     if ((st === 'done' && info?.series?.queue.length) || st === 'error' || st === 'stopped') {
       if (!open && !panel.dataset.shown) {
         panel.dataset.shown = '1';
-        show();
+        show('title');
       }
     } else render();
     return info;
