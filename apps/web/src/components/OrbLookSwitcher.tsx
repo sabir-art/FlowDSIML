@@ -1,3 +1,4 @@
+import '@flowdsiml/orb/orb.css';
 import { useTranslation } from 'react-i18next';
 import type { OrbLookName } from '@flowdsiml/orb';
 import { ORB_VIGNETTES } from '@flowdsiml/orb/vignettes';
@@ -59,7 +60,7 @@ export function OrbLookSwitcher({
           tabIndex={look === v ? 0 : -1}
           onClick={() => void chooseOrbLook(v)}
         >
-          <img src={ORB_VIGNETTES[v]} alt="" width={18} height={18} />
+          <img className="fd-orb-vignette" src={ORB_VIGNETTES[v]} alt="" width={32} height={32} />
           <span>{t(`orb.look.${v}`)}</span>
         </button>
       ))}
