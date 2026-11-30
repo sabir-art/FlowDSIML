@@ -1,0 +1,59 @@
+/* Orbe v4 : scène du globe. Le canvas déborde du globe pour laisser respirer le halo ; seul le disque du
+   globe reçoit les clics. Repli sans WebGL : le globe CSS de la v4, fixe. */
+.fd-orb {
+  --orb-stage: calc(var(--orb-size, 72px) / 0.56);
+  position: relative;
+  width: var(--orb-size, 72px);
+  height: var(--orb-size, 72px);
+  flex: none;
+  pointer-events: none;
+}
+.fd-orb__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--orb-stage);
+  height: var(--orb-stage);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fd-orb__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.fd-orb__stage.gl-ok canvas {
+  opacity: 1;
+}
+.fd-orb__stage.swap canvas {
+  opacity: 0;
+}
+.fd-orb__fallback {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5) 0 3%, transparent 16%),
+    radial-gradient(
+      circle at 50% 50%,
+      #070812 0 58%,
+      #3b1c8a 66%,
+      #19e3ff 70%,
+      rgba(5, 6, 11, 0.9) 71%,
+      rgba(5, 6, 11, 0) 100%
+    );
+  transition: opacity 0.3s ease;
+}
+.fd-orb__stage.gl-ok .fd-orb__fallback {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-orb__stage canvas,
+  .fd-orb__fallback {
+    transition-duration: 0.01ms;
+  }
+}

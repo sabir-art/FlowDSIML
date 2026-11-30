@@ -9,3 +9,5 @@ packages/ui/src/tokens.ts
 # Gabarits d'e-mails Supabase Auth : HTML pour messageries, mis en forme à la main (copie de docs/ux/emails)
 supabase/templates
 apps/web/public/legal/
+# Orbe v4 : moteur repris tel quel de docs/ux/orbe-v4/orbe-v4.html, comparable ligne à ligne
+packages/orb/src/engine.js

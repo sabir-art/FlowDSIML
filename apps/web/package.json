@@ -17,6 +17,7 @@
     "@flowdsiml/core": "workspace:*",
     "@flowdsiml/exports": "workspace:*",
     "@flowdsiml/manifest": "workspace:*",
+    "@flowdsiml/orb": "workspace:*",
     "@flowdsiml/player-core": "workspace:*",
     "@flowdsiml/supabase-types": "workspace:*",
     "@flowdsiml/ui": "workspace:*",

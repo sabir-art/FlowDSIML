@@ -15,6 +15,7 @@
     "@flowdsiml/core": "workspace:*",
     "@flowdsiml/exports": "workspace:*",
     "@flowdsiml/manifest": "workspace:*",
+    "@flowdsiml/orb": "workspace:*",
     "@flowdsiml/player-core": "workspace:*",
     "@flowdsiml/ui": "workspace:*",
     "lucide-preact": "^0.577.0",
