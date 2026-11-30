@@ -930,3 +930,57 @@ Pour chaque fenêtre de l'inventaire, ouverte par son déclencheur, en clair et 
 4. **Corps** : padding de 24 px (16 px pour un popover), gap de 24 px entre les champs.
 5. Focus à l'ouverture, Échap, et focus rendu au déclencheur.
 6. **Liste des fenêtres** : le test parcourt le DOM après chaque ouverture et **échoue** sur toute `<dialog>` ou tout `role="dialog"` sans `.fd-modal`, `.fd-drawer` ou `.fd-popover`. Une nouvelle fenêtre ne peut donc pas échapper à la règle.
+
+## 20. Composants partagés obligatoires (règle du client du 30/11)
+
+**Règle du client** : quand un changement doit être identique à plusieurs endroits, on en fait **un composant partagé**, puis on remplace chaque usage. On ne corrige pas endroit par endroit.
+
+**Déclencheur** : l'œil du mot de passe avait été demandé partout, mais la popup de l'extension n'en a pas, ni trois champs de l'app.
+
+### 20.1 Comment on applique la règle
+
+1. **Le composant d'abord**, dans `packages/ui`. Il a une version React (app), une version Preact (lecteur) et une version vanilla (extension), qui partagent les mêmes règles, les mêmes jetons et les mêmes textes.
+2. **L'inventaire** : un grep liste tous les usages avant le changement. Il est joint au commit, et l'UX le valide.
+3. **Plus de copie locale** : un test de CI échoue si le motif réapparaît hors du composant. Exemples : `type="password"` hors de `PasswordInput`, la couleur `#6cb8e6`, le jeton `--fd-shadow-focus`, une `<select>` native.
+4. **La recette passe sur chaque usage** de l'inventaire, en clair et en sombre, avec les petits éléments au zoom ×3. Pas seulement sur une page témoin.
+
+### 20.2 Motifs déjà communs qui doivent passer par un composant
+
+| Motif | Composant | Où il sert | Écart connu le 30/11 |
+| --- | --- | --- | --- |
+| Champ de mot de passe et son œil (EXT-02 §7.1 à 7.4) | `PasswordInput` | App, lecteur, extension | Voir 20.3 : 5 champs sur 12 n'utilisent pas le composant commun. |
+| Focus clavier (FIELD-01 §11.4) | une règle unique sur `--fd-color-focus` (`--fdb-focus` dans l'extension, de même valeur) | Partout | Popup : jeton retiré, focus invisible (corrigé 0f8959a). Barre de capture, carte et Pages liées : anneau bleu `#6cb8e6` (recette dd65b68). Vérification : `outline` bleu `#2563eb`. |
+| Boutons, dont l'état désactivé | `.fd-btn` (`.pri`/`.sec` dans l'extension, alignés) | Partout | Pages liées : bouton désactivé en prune pâle au lieu de gris. |
+| Listes déroulantes | `Select` (COMP-01) | App, extension | — |
+| Contrôles segmentés | `Segmented` | App (Profil, réglages), popup (Apparence, Taille) | Hauteurs à unifier : 30 px dans la popup. |
+| Cases à cocher | case maison 18 px (COMP-01) | App, extension | Pages liées : cases natives, blanches pleines en sombre. |
+| Toasts | `toast()` | App, extension | — |
+| Modales | MODAL-01 (`.fd-modal`) | App | Déjà contrôlé par l'e2e (§19). |
+| Vignettes de l'orbe | `ORB_VIGNETTES` et `.fd-orb-vignette` | Profil, « Sur fond clair » | Conforme (fd8642f). |
+| Orbe | `@flowdsiml/orb` | Lecteur, assistant, voix off | Conforme. |
+| Photo et logo | `MediaThumb` (MEDIA-01) | Profil, Centre, Équipe | — |
+| En-tête de page et navigation | `PageHeader`, `Breadcrumb`, `BackButton` (§12 de COMP-01) | App | — |
+| Pluriels | clés `_one` / `_other` avec `{{n}}`, jamais « 1 » en dur (en français, 0 relève de `_one`) | App, lecteur, extension | Pages liées : « Capturer 1 page » avec 0 page cochée. |
+
+### 20.3 Inventaire des champs de mot de passe (relevé UX du 30/11 sur dd65b68, à confronter à celui du dev)
+
+| # | Écran | Fichier actuel | Œil aujourd'hui | Attendu avec `PasswordInput` |
+| --- | --- | --- | --- | --- |
+| 1 | Connexion | `web/pages/auth/Login.tsx` | Oui (composant) | Œil après frappe ; `current-password`. |
+| 2 | Inscription | `web/pages/auth/Signup.tsx` | Oui | Œil après frappe ; règles et force (§7.2 et 7.3) ; `new-password`. |
+| 3 et 4 | Nouveau mot de passe et confirmation | `web/pages/auth/ResetPassword.tsx` | Oui | Œil après frappe ; règles ; la confirmation a sa règle unique. |
+| 5 | Profil : mot de passe actuel | `web/pages/settings/Profile.tsx` | Non (`noEye`) | **Sans œil**, décision du 24/11. |
+| 6 et 7 | Profil : nouveau et confirmation | `Profile.tsx` | Oui | Comme 3 et 4. |
+| 8 | Mes données : confirmer avec son mot de passe | `web/pages/settings/MyDataCard.tsx` | **Non, champ natif** | Composant **sans œil** : c'est le mot de passe actuel, comme 5 ; `current-password`. |
+| 9 | Centre : mot de passe d'accès | `web/pages/center/CenterSettings.tsx` | **Non, champ natif** | Composant, œil après frappe, `new-password`, sans les règles du compte (c'est un mot de passe d'accès, 8 caractères au moins). |
+| 10 | Partager : accès protégé d'une démo | `web/pages/share/PasswordField.tsx` | Oui, **œil à part** | Composant. Exception écrite : la valeur générée par TutoClick sur demande de l'auteur peut être affichée et copiée, puisque l'auteur l'a demandée pour la donner. Une valeur ancienne, en revanche, s'ouvre masquée. |
+| 11 | Lecteur : démo protégée | `player/Gate.tsx` | Oui, **œil à part** | Version Preact du composant, œil après frappe. |
+| 12 | Console : clé d'un fournisseur d'IA | `web/pages/console/ConsoleModels.tsx` | **Non, champ natif** | Composant en variante « secret » : `autocomplete="off"`, pas de correcteur, œil après frappe. Une clé enregistrée n'est jamais renvoyée au navigateur : on n'affiche que ses 4 derniers caractères. |
+| 13 | Popup de l'extension : connexion | `extension/entrypoints/popup/index.html` | **Non, champ natif** | Version vanilla, œil après frappe, `current-password`, mêmes 32 px et même icône. |
+
+**Bilan du relevé** : 13 champs dans 10 écrans.
+- 8 utilisent déjà `PasswordInput` (1 à 7 et la page de connexion).
+- 2 ont un œil copié à part (10 et 11).
+- **4 sont des champs natifs sans œil** (8, 9, 12 et 13).
+
+La recette du composant passera sur les 13 champs.
