@@ -4,8 +4,15 @@
  * ne coupe l'image (overflow autre que visible dont la boîte ne la contient pas).
  */
 async function vignettes(locator) {
+  // Lire les pixels d'une image pas encore décodée échoue (largeur 0) : on attend chaque vignette
+  await locator.evaluateAll((imgs) =>
+    Promise.all(
+      imgs.map((img) => (img.complete && img.naturalWidth > 0 ? null : img.decode().catch(() => null))),
+    ),
+  );
   return locator.evaluateAll((imgs) =>
     imgs.map((img) => {
+      if (!img.naturalWidth) return { natural: 0, shown: img.offsetWidth, edge: -1, cut: 'non décodée' };
       const c = document.createElement('canvas');
       c.width = img.naturalWidth;
       c.height = img.naturalHeight;

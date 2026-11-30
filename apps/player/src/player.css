@@ -3568,11 +3568,13 @@ h1.p-title {
 .p-orb {
   position: fixed;
   z-index: 30;
+  left: 0;
+  top: 0;
   width: var(--orb);
   height: var(--orb);
-  transition:
-    left var(--p-motion-duration-slow, 0.3s) var(--p-motion-ease-standard, ease),
-    top var(--p-motion-duration-slow, 0.3s) var(--p-motion-ease-standard, ease);
+  /* MOTION-01 §6 : le glissement et l'écart passent par transform, jamais par left/top */
+  transform: translate(var(--orb-x, 0), var(--orb-y, 0));
+  transition: transform var(--p-motion-duration-slow, 0.3s) var(--p-motion-ease-standard, ease);
 }
 .p-orb.is-dragging {
   transition: none;
@@ -3659,10 +3661,14 @@ h1.p-title {
   font-size: 13px;
   padding-right: 6px;
 }
+/* Espacements §18.6 : 8 px entre les sous-titres et la barre quand l'orbe est là */
+.p-root.has-orb .p-voice-cc {
+  margin-bottom: 4px;
+}
 /* Sous 600 px : la ligne des sous-titres laisse la place de l'orbe à sa droite */
 @media (max-width: 599px) {
   .p-root.has-orb .p-voice-cc {
-    margin: 6px 76px 0 16px;
+    margin: 6px 76px 4px 16px;
     align-self: stretch;
     max-width: none;
   }
