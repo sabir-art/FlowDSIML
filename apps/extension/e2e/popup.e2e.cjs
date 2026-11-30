@@ -16,6 +16,7 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 const ui = require('./popup-ui.cjs');
+const { version } = require('../package.json');
 
 const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
@@ -60,6 +61,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       (await popup.locator('#foot-login').evaluate((f) => getComputedStyle(f).padding)) === '12px 16px 16px',
       `${tag} · pied de la connexion : 12 px au-dessus, 16 px en bas`,
     );
+    ok(await popup.locator('#settings-btn').isHidden(), `${tag} · connexion : pas d’engrenage`);
     await shot(popup, 'connexion');
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
@@ -147,8 +149,44 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     ok(!box.scrollX && box.native === 0, `${tag} · pas de défilement horizontal, aucun contrôle natif`);
     ok(
-      box.foot === '12px 16px' && box.left === 'Réglages' && box.right === 'Données vérifiées',
-      `${tag} · pied : « Réglages » à gauche, « Données vérifiées » à droite, 12 px / 16 px (${box.foot})`,
+      box.foot === '12px 16px' && box.left === `Version ${version}` && box.right === 'Données vérifiées',
+      `${tag} · pied : « Version ${version} » à gauche, « Données vérifiées » à droite, 12 px / 16 px (${box.foot})`,
+    );
+    // Spec popup-version-reglages : en-tête ?, engrenage, ⋯ (32 × 32, nom et info-bulle) ; version discrète
+    const head = await popup.evaluate(() =>
+      [...document.querySelectorAll('.pph .ib')]
+        .filter((e) => !e.hidden)
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          return { id: e.id, w: r.width, h: r.height, name: e.getAttribute('aria-label'), title: e.title };
+        }),
+    );
+    ok(
+      head.map((h) => h.id).join(',') === 'help,settings-btn,more' &&
+        head.every((h) => h.w === 32 && h.h === 32 && h.name && h.title === h.name) &&
+        head.map((h) => h.name).join(' | ') === 'Aide (nouvel onglet) | Réglages de capture | Plus d’options',
+      `${tag} · en-tête : Aide, Réglages de capture, Plus d’options, 32 × 32, avec info-bulle (${JSON.stringify(head)})`,
+    );
+    const ver = await popup.evaluate(() => {
+      const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      const L = (c) => {
+        const [r, g, b] = c.match(/[\d.]+/g).map(Number);
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      };
+      const e = document.querySelector('#foot-setup .ver');
+      const a = L(getComputedStyle(e).color);
+      const b = L(getComputedStyle(e.parentElement).backgroundColor);
+      return {
+        tag: e.tagName,
+        size: getComputedStyle(e).fontSize,
+        ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100,
+        prefsGone:
+          !document.querySelector('#foot-setup button') && !document.querySelector('#settings #version'),
+      };
+    });
+    ok(
+      ver.tag === 'SPAN' && ver.size === '12px' && ver.ratio >= 4.5 && ver.prefsGone,
+      `${tag} · version en texte de 12 px, contraste ${ver.ratio}:1 ; plus de bouton Réglages au pied ni de ligne Version (${JSON.stringify(ver)})`,
     );
     ok(
       !box.title && (await popup.locator('#start').count()) === 0,
@@ -162,7 +200,11 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
 
     // Réglages de capture, mémorisés
-    await popup.click('#open-prefs');
+    await popup.click('#settings-btn');
+    ok(
+      (await popup.locator('#settings-btn').getAttribute('aria-pressed')) === 'true',
+      `${tag} · engrenage : Réglages ouverts, aria-pressed`,
+    );
     ok(
       (await popup.locator('#settings-t').innerText()) === 'Réglages de capture' &&
         (await popup.locator('#size [role=radio]').allInnerTexts()).join(' | ') ===
@@ -246,8 +288,16 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     await popup.click('#settings-back');
     ok(
       (await popup.locator('#setup').isVisible()) &&
-        (await popup.evaluate(() => document.activeElement?.id)) === 'open-prefs',
-      `${tag} · Retour : les modes, focus sur « Réglages »`,
+        (await popup.evaluate(() => document.activeElement?.id)) === 'settings-btn' &&
+        (await popup.locator('#settings-btn').getAttribute('aria-pressed')) === 'false',
+      `${tag} · Retour : les modes, focus sur l’engrenage, qui n’est plus pressé`,
+    );
+    // 2e clic sur l'engrenage : retour à l'accueil, comme la flèche
+    await popup.click('#settings-btn');
+    await popup.click('#settings-btn');
+    ok(
+      (await popup.locator('#setup').isVisible()) && (await popup.locator('#settings').isHidden()),
+      `${tag} · 2e clic sur l’engrenage : retour à l’accueil`,
     );
     // Remise à l'état par défaut pour la suite
     await popup.evaluate(() => chrome.storage.local.set({ 'fd.tabSize': 'current', 'fd.follow': false }));
@@ -303,6 +353,10 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         (await popup.locator('#logout').evaluate((b) => getComputedStyle(b).color)) !==
           (await popup.locator('#open-app').evaluate((b) => getComputedStyle(b).color)),
       `${tag} · menu ⋯ : ${items.join(', ')} ; déconnexion en couleur de danger, avec l’adresse du compte`,
+    );
+    ok(
+      (await popup.locator('#open-settings svg.lucide-settings').count()) === 1,
+      `${tag} · menu ⋯ : « Réglages de capture » avec l’icône engrenage`,
     );
     await shot(popup, 'menu');
     // Changer d'espace : la destination suit

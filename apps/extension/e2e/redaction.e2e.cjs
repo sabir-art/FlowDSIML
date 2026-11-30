@@ -79,7 +79,7 @@ const journal = async () => (await fetch(`${MOCK}/__log`)).json();
   await popup.waitForTimeout(600);
 
   // Réglage : encadré en tête des Réglages, aide, mémorisé
-  await popup.click('#open-prefs');
+  await popup.click('#settings-btn');
   const first = await popup.evaluate(() => {
     const box = document.querySelector('#settings .ai-box');
     return {
@@ -111,7 +111,7 @@ const journal = async () => (await fetch(`${MOCK}/__log`)).json();
   await setAi({ enabled: false });
   await popup.reload();
   await popup.waitForSelector('#setup:not([hidden])');
-  await popup.click('#open-prefs');
+  await popup.click('#settings-btn');
   await popup.waitForFunction(
     () => document.getElementById('auto-draft').getAttribute('aria-disabled') === 'true',
   );

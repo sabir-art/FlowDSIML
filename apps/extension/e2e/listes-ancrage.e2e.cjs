@@ -91,7 +91,7 @@ async function mesure(popup, buttonSel, listSel) {
     // Menu ⋯
     await verifier('menu ⋯', '#more', '#more-menu');
     // Réglages de capture (« Cadre par défaut » : défaut signalé par le client)
-    await popup.click('#open-prefs');
+    await popup.click('#settings-btn');
     await popup.waitForSelector('#settings-t');
     for (const b of await listes()) {
       vues.push(b);
