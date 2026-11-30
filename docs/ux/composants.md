@@ -979,7 +979,7 @@ Pour chaque fenêtre de l'inventaire, ouverte par son déclencheur, en clair et 
 | 13 | Popup de l'extension : connexion | `extension/entrypoints/popup/index.html` | **Non, champ natif** | Version vanilla, œil après frappe, `current-password`, mêmes 32 px et même icône. |
 
 **Bilan du relevé** : 13 champs dans 10 écrans.
-- 8 utilisent déjà `PasswordInput` (1 à 7 et la page de connexion).
+- 7 utilisent déjà `PasswordInput` (1 à 7).
 - 2 ont un œil copié à part (10 et 11).
 - **4 sont des champs natifs sans œil** (8, 9, 12 et 13).
 
