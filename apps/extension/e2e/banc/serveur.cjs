@@ -307,7 +307,15 @@ function site(req, res) {
   }
   if (u.pathname === '/grand/absente')
     return send('text/html; charset=utf-8', grand('Page introuvable', 'Cette page n’existe pas.'), 404);
-  if (PAGES[u.pathname]) return send('text/html; charset=utf-8', PAGES[u.pathname]);
+  // Banc ralenti à la demande (e2e « Arrêter » d'une série) : GET /__lent?ms=1500, puis /__lent?ms=0
+  if (u.pathname === '/__lent') {
+    LENT = Math.max(0, Math.min(5000, Number(u.searchParams.get('ms')) || 0));
+    return send('text/plain', String(LENT));
+  }
+  if (PAGES[u.pathname])
+    return LENT && u.pathname !== '/multi'
+      ? attendre(LENT, () => send('text/html; charset=utf-8', PAGES[u.pathname]))
+      : send('text/html; charset=utf-8', PAGES[u.pathname]);
   send('text/plain', 'introuvable', 404);
 }
 function tiers(req, res) {
@@ -324,5 +332,6 @@ function tiers(req, res) {
   });
   res.end(js ?? '');
 }
+let LENT = 0;
 http.createServer(site).listen(54410, () => console.log('banc : http://localhost:54410'));
 http.createServer(tiers).listen(54411, () => console.log('tiers : http://localhost:54411'));
