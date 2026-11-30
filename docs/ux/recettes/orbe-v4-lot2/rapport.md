@@ -32,7 +32,16 @@ Captures (clair et `-sombre`) :
 
 ## Hors de ce lot
 
-- **Bouton Sous-titres rond dans la pastille du lecteur** (retouche A, commit 4c00698) : il n'est pas dans ce lot. `.p-orb-pill .p-voice-cc-btn` garde l'arrondi de 6 px. Je le vérifierai quand il sera livré.
 - **Choix de la préférence dans Profil › Préférences** : il arrive au lot 3, d'après la planche de la popup et du Profil.
 
 Demandes concernées : orbe v4, lot 2 (assistant 96 px puis 28 px avec ses états, voix off 36 px dans la carte et pendant l'enregistrement avec ses états, préférence « Orbe sur fond clair » appliquée, un seul orbe visible).
+
+## Retouche du bouton Sous-titres dans la pastille, 0c1c20e : VERT
+
+- `.p-orb-pill .p-voice-cc-btn { border-radius: 999px }` : bouton rond de 28 px.
+- Marge intérieure de 4 px à droite de la pastille, que l'orbe soit à droite ou à gauche (`.is-left`) : le bouton est concentrique à la gélule.
+- Activé : disque teinté et icône rose. Désactivé : pas de fond et icône grise.
+- Pastille toujours entière (de 1062 à 1176 px, bouton visible).
+- e2e `orbe-lecteur` : 26/26, avec les nouveaux contrôles du bouton rond.
+
+Capture (vrai lecteur, zoom ×3) : `0c1c20e-pastille-sous-titres-rond.png`.
