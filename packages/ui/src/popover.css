@@ -128,6 +128,24 @@
   font: 400 14px / 1.4 var(--fd-font-sans);
   cursor: pointer;
 }
+/* Vignette de 18 px avant le libellé (option et valeur choisie) */
+.fd-opt__icon,
+.fd-sel__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+.fd-opt__icon > img,
+.fd-sel__icon > img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.fd-opt__icon + .fd-opt__text {
+  flex: 1;
+}
 .fd-opt__text {
   display: flex;
   flex-direction: column;

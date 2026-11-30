@@ -26,6 +26,8 @@ export interface SelectOption {
   label: string;
   /** Ligne grise de 12 px sous le libellé. */
   description?: string;
+  /** Image de 18 px avant le libellé (vignette), reprise dans le déclencheur quand l'option est choisie. */
+  icon?: ReactNode;
   disabled?: boolean;
   /** Titre du groupe (11 px, capitales). */
   group?: string;
@@ -312,6 +314,11 @@ export function Select({
         onClick={() => (open ? close() : openList())}
         onKeyDown={onKeyDown}
       >
+        {selected?.icon && (
+          <span className="fd-sel__icon" aria-hidden="true">
+            {selected.icon}
+          </span>
+        )}
         <span className={`fd-sel__value${selected ? '' : ' fd-sel__value--placeholder'}`}>
           {selected ? selected.label : (placeholder ?? '')}
         </span>
@@ -379,6 +386,11 @@ export function Select({
                       onPointerMove={() => !o.disabled && i !== active && setActive(i)}
                       onClick={() => choose(o)}
                     >
+                      {o.icon && (
+                        <span className="fd-opt__icon" aria-hidden="true">
+                          {o.icon}
+                        </span>
+                      )}
                       <span className="fd-opt__text">
                         <span className="fd-opt__label">{o.label}</span>
                         {o.description && <span className="fd-opt__desc">{o.description}</span>}
