@@ -113,6 +113,44 @@ async function open(b, m, o = {}) {
   await p.locator('.p-controls').waitFor();
   return { ctx, p, errors, three };
 }
+/** Pastille ouverte au focus : elle et le bouton Sous-titres sont entièrement dans la fenêtre. */
+async function pillInView(p) {
+  await p.locator('.p-orb-btn').focus();
+  await p.locator('.p-orb-pill').waitFor();
+  return p.evaluate(() => {
+    const inV = (e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    };
+    const pill = document.querySelector('.p-orb-pill');
+    const cc = pill.querySelector('.p-voice-cc-btn');
+    const o = document.querySelector('.p-orb-btn').getBoundingClientRect();
+    const r = pill.getBoundingClientRect();
+    return {
+      pill: inV(pill),
+      cc: cc ? inV(cc) : null,
+      side: r.left >= o.right ? 'droite' : 'gauche',
+      x: [Math.round(r.left), Math.round(r.right)],
+    };
+  });
+}
+/** Attend que la place de l'orbe ne bouge plus (transition de left et top). */
+async function settled(p) {
+  await p.waitForFunction(
+    () =>
+      new Promise((res) => {
+        const e = document.querySelector('.p-orb-btn');
+        const a = e.getBoundingClientRect();
+        setTimeout(() => {
+          const b = e.getBoundingClientRect();
+          res(Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5);
+        }, 120);
+      }),
+    null,
+    { timeout: 8000, polling: 50 },
+  );
+  return p.locator('.p-orb-btn').boundingBox();
+}
 const gl = (p) => p.locator('.fd-orb').getAttribute('data-gl');
 const waitGl = (p, v) =>
   p.waitForFunction((x) => document.querySelector('.fd-orb')?.dataset.gl === x, v, { timeout: 15000 });
@@ -152,12 +190,24 @@ const waitGl = (p, v) =>
   const place = await p.evaluate(() => {
     const o = document.querySelector('.p-orb-btn').getBoundingClientRect();
     const c = document.querySelector('.p-controls').getBoundingClientRect();
-    return { w: o.width, right: innerWidth - o.right, dy: o.top + o.height / 2 - (c.top + c.height / 2) };
+    const st = document.querySelector('.fd-orb__stage').getBoundingClientRect();
+    return {
+      w: o.width,
+      right: innerWidth - o.right,
+      dy: Math.round(o.top + o.height / 2 - (c.top + c.height / 2)),
+      halo: Math.round(innerHeight - st.bottom),
+    };
   });
   ok(
-    place.w === 72 && Math.abs(place.right - 24) <= 1 && Math.abs(place.dy) <= 1,
-    `72 px, à 24 px du bord droit, centré sur la barre (${JSON.stringify(place)})`,
+    place.w === 72 && Math.abs(place.right - 24) <= 1 && place.dy <= 0 && place.dy >= -10 && place.halo >= 0,
+    `72 px, à 24 px du bord droit, sur la barre, halo entier au-dessus du bas (${JSON.stringify(place)})`,
   );
+  const pr = await pillInView(p);
+  ok(
+    pr.pill && pr.cc && pr.side === 'gauche',
+    `orbe à droite : pastille à sa gauche, entière (${JSON.stringify(pr)})`,
+  );
+  await p.locator('body').click({ position: { x: 10, y: 400 } });
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/orbe-lecteur-arret.png` });
 
   // ===== 2. Clavier et nom accessible =====
@@ -304,7 +354,25 @@ const waitGl = (p, v) =>
       r.w === 48 && Math.abs(r.right - 16) <= 1 && !r.controls && !r.cc && r.center <= 1 && r.over <= 0,
       `390 px : 48 px à 16 px du bord, sur la ligne des sous-titres, sans chevauchement (${JSON.stringify(r)})`,
     );
+    const p390 = await pillInView(x.p);
+    ok(
+      p390.pill && p390.cc,
+      `390 px : pastille et Sous-titres entiers dans la fenêtre (${JSON.stringify(p390)})`,
+    );
     if (SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-390.png` });
+    // Glissé tout à gauche à 390 px : la pastille passe à droite et reste entière
+    const o = await settled(x.p);
+    await x.p.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+    await x.p.mouse.down();
+    for (let k = 1; k <= 8; k++)
+      await x.p.mouse.move(o.x + o.width / 2 - (k * (o.x - 10)) / 8, o.y + o.height / 2);
+    await x.p.mouse.up();
+    await settled(x.p);
+    const g390 = await pillInView(x.p);
+    ok(
+      g390.pill && g390.cc && g390.side === 'droite',
+      `390 px, orbe glissé à gauche : pastille à sa droite, entière (${JSON.stringify(g390)})`,
+    );
     await x.ctx.close();
   }
 
@@ -422,14 +490,8 @@ const waitGl = (p, v) =>
     const hs = x.p.locator('.p-beacon').first();
     await hs.waitFor();
     // Le visiteur glisse l'orbe (état Mouvement) et la lâche sur la zone cliquable de l'étape
-    // Position stable (l'orbe se place sur la barre avec une transition) avant de le saisir
-    let o0 = await x.p.locator('.p-orb-btn').boundingBox();
-    for (let k = 0; k < 20; k++) {
-      await x.p.waitForTimeout(150);
-      const o1 = await x.p.locator('.p-orb-btn').boundingBox();
-      if (Math.abs(o1.x - o0.x) < 0.5 && Math.abs(o1.y - o0.y) < 0.5) break;
-      o0 = o1;
-    }
+    // Place stable (l'orbe se place sur la barre avec une transition) avant de le saisir
+    const o0 = await settled(x.p);
     const z0 = await hs.boundingBox();
     await x.p.mouse.move(o0.x + o0.width / 2, o0.y + o0.height / 2);
     await x.p.mouse.down();
@@ -438,7 +500,14 @@ const waitGl = (p, v) =>
         o0.x + o0.width / 2 + ((z0.x + z0.width / 2 - o0.x - o0.width / 2) * k) / 10,
         o0.y + o0.height / 2 + ((z0.y + z0.height / 2 - o0.y - o0.height / 2) * k) / 10,
       );
-    const enMouvement = (await x.p.locator('.p-orb').getAttribute('data-state')) === 'moving';
+    const enMouvement = await x.p
+      .waitForFunction(() => document.querySelector('.p-orb').dataset.state === 'moving', null, {
+        timeout: 3000,
+      })
+      .then(
+        () => true,
+        () => false,
+      );
     await x.p.mouse.up();
     ok(enMouvement, 'glisser l’orbe : état Mouvement');
     const moved = await x.p
@@ -453,20 +522,30 @@ const waitGl = (p, v) =>
         () => true,
         () => false,
       );
-    await x.p.waitForTimeout(600);
+    await settled(x.p);
+    await x.p.waitForFunction(() => document.querySelector('.p-orb').dataset.state !== 'moving', null, {
+      timeout: 3000,
+    });
     const r = await x.p.evaluate(() => {
       const o = document.querySelector('.p-orb-btn').getBoundingClientRect();
       const z = document.querySelector('.p-beacon').getBoundingClientRect();
       const c = document.querySelector('.p-controls').getBoundingClientRect();
       return {
         left: Math.round(o.left),
-        bottom: Math.abs(o.top + o.height / 2 - (c.top + c.height / 2)) <= 1,
+        bottom:
+          o.top + o.height / 2 - (c.top + c.height / 2) <= 0 &&
+          o.top + o.height / 2 - (c.top + c.height / 2) >= -10,
         hit: o.left < z.right && o.right > z.left && o.top < z.bottom && o.bottom > z.top,
       };
     });
     ok(
       moved && !r.hit && Math.abs(r.left - 24) <= 1 && r.bottom,
       `zone cliquable sous l’orbe : il glisse seul en bas à gauche (${JSON.stringify(r)})`,
+    );
+    const pl = await pillInView(x.p);
+    ok(
+      pl.pill && pl.side === 'droite',
+      `orbe à gauche : pastille à sa droite, entière (${JSON.stringify(pl)})`,
     );
     if (SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-ecart.png` });
     await x.ctx.close();
