@@ -422,7 +422,14 @@ const waitGl = (p, v) =>
     const hs = x.p.locator('.p-beacon').first();
     await hs.waitFor();
     // Le visiteur glisse l'orbe (état Mouvement) et la lâche sur la zone cliquable de l'étape
-    const o0 = await x.p.locator('.p-orb-btn').boundingBox();
+    // Position stable (l'orbe se place sur la barre avec une transition) avant de le saisir
+    let o0 = await x.p.locator('.p-orb-btn').boundingBox();
+    for (let k = 0; k < 20; k++) {
+      await x.p.waitForTimeout(150);
+      const o1 = await x.p.locator('.p-orb-btn').boundingBox();
+      if (Math.abs(o1.x - o0.x) < 0.5 && Math.abs(o1.y - o0.y) < 0.5) break;
+      o0 = o1;
+    }
     const z0 = await hs.boundingBox();
     await x.p.mouse.move(o0.x + o0.width / 2, o0.y + o0.height / 2);
     await x.p.mouse.down();
