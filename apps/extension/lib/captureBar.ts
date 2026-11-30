@@ -1,3 +1,4 @@
+import { SHADOW_VARS_DARK, SHADOW_VARS_LIGHT, shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { browser } from 'wxt/browser';
 import { Check, Code, Pause, Sparkles, Undo2, createElement, type IconNode } from 'lucide';
 import { strings as s } from './i18n';
@@ -16,16 +17,16 @@ export const BAR_VARS = `
   :host{--fdb-bg:#16181d;--fdb-fg:#fff;--fdb-muted:#b8bcc6;--fdb-line:rgba(255,255,255,.18);
     --fdb-pill:rgba(255,255,255,.14);--fdb-ctl:rgba(255,255,255,.08);--fdb-ctl-hover:rgba(255,255,255,.16);
     --fdb-seg-on-bg:#fff;--fdb-seg-on-fg:#16181d;--fdb-fin-bg:#fff;--fdb-fin-fg:#16181d;--fdb-fin-hover:#e7e5e4;
-    --fdb-thumb:#2b2f38;--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2)}
+    --fdb-thumb:#2b2f38;--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);${SHADOW_VARS_DARK}}
   /* L64 §4 : barre claire (fond blanc, contour de 1 px à 8 %, segment actif sombre, Terminer de marque) */
   :host([data-theme=light]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08)}
+    --fdb-thumb:#eef0f4;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}
   @media (prefers-color-scheme: light){:host([data-theme=system]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08)}}
+    --fdb-thumb:#eef0f4;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}}
 `;
 
 export const BAR_CSS = `
@@ -48,7 +49,7 @@ export const BAR_CSS = `
   .bar button{box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
     padding:0 12px;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;cursor:pointer}
   .bar button:hover{background:var(--fdb-ctl-hover)}
-  .bar button:focus-visible{outline:3px solid #6cb8e6;outline-offset:2px}
+  ${shadowControlsCss('.bar')}
   .bar button.ico{width:36px;padding:0}
   .bar .fin{background:var(--fdb-fin-bg);color:var(--fdb-fin-fg)}
   .bar .fin:hover{background:var(--fdb-fin-hover)}
@@ -237,7 +238,7 @@ export const CARD_CSS = `
     margin-left:auto;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;
     cursor:pointer}
   .card button:hover{background:var(--fdb-ctl-hover)}
-  .card button:focus-visible{outline:3px solid #6cb8e6;outline-offset:2px}
+  ${shadowControlsCss('.card')}
   /* L64 §3 : « Texte proposé : « … » », précédé de Sparkles ; « Rédaction… » bat en attendant */
   .card .ai{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;color:var(--fdb-fg)}
   .card .ai svg{flex:none;margin-top:1px}
