@@ -62,3 +62,23 @@ describe('capture en série des pages liées (variante B)', () => {
     expect(startSeries([p(2)], [], s).unchecked).toEqual([]);
   });
 });
+
+describe('pages ajoutées par passe', () => {
+  it('le compteur de la passe repart de zéro à chaque passe ; le total est gardé', () => {
+    let s = startSeries([{ url: 'https://x.test/a', title: 'A' }], []);
+    s = pageCaptured(s);
+    expect(s.passAdded).toBe(1);
+    s = startSeries(
+      [
+        { url: 'https://x.test/b', title: 'B' },
+        { url: 'https://x.test/c', title: 'C' },
+      ],
+      [],
+      s,
+    );
+    expect(s.passAdded).toBe(0);
+    s = stopSeries(pageCaptured(s));
+    expect(s.passAdded).toBe(1);
+    expect(s.added).toHaveLength(2);
+  });
+});

@@ -621,9 +621,13 @@
 .sb-missing__list > li > .fd-btn {
   margin-left: auto;
 }
-.sb-missing__ign {
+.sb-missing__list > li.sb-missing__ign {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
   color: var(--fd-color-text-muted);
 }
 .sb-missing__ign svg {
   flex: none;
+  margin-top: 2px;
 }

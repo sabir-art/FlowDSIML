@@ -316,6 +316,8 @@ export default defineContentScript({
       status,
     }).then((r) => {
       target = r?.target ?? null;
+      // Pages liées : le service a pu changer la série à ce chargement (page introuvable : en échec)
+      void linked?.refresh();
       setCount(r?.pages ?? pages);
       // L60 §1 : l'avertissement HTML s'affiche une fois, dans le popup, et ne recouvre plus la page
       if (r?.capture) {

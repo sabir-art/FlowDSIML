@@ -13,6 +13,8 @@ export interface Series {
   queue: SitePage[];
   i: number;
   added: SitePage[];
+  /** Pages ajoutées pendant la passe en cours (messages Terminé, Arrêté, Erreur). */
+  passAdded: number;
   failed: Array<SitePage & { reason: FailReason }>;
   /** Décochées par l'auteur (jamais ouvertes ; « Vérifier avant l'envoi » et le plan les listent). */
   unchecked: SitePage[];
@@ -26,6 +28,7 @@ export function startSeries(checked: SitePage[], unchecked: SitePage[], prev?: S
     queue: checked.slice(0, PASS_MAX),
     i: 0,
     added: prev?.added ?? [],
+    passAdded: 0,
     failed: [],
     unchecked: mergeUnique(prev?.unchecked ?? [], unchecked).filter(
       (u) => !checked.some((c) => c.url === u.url),
@@ -51,7 +54,7 @@ function advance(s: Series): Series {
 
 export const pageCaptured = (s: Series): Series =>
   s.status === 'running' && s.queue[s.i]
-    ? advance({ ...s, added: mergeUnique(s.added, [s.queue[s.i]!]) })
+    ? advance({ ...s, added: mergeUnique(s.added, [s.queue[s.i]!]), passAdded: s.passAdded + 1 })
     : s;
 
 export const pageFailed = (s: Series, reason: FailReason): Series =>
@@ -84,6 +87,7 @@ export const nextPass = (s: Series): Series =>
         rest: s.rest.slice(PASS_MAX),
         i: 0,
         failed: [],
+        passAdded: 0,
       }
     : s;
 
