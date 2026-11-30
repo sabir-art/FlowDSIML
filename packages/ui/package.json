@@ -16,7 +16,11 @@
     "./modal.css": "./src/modal.css",
     "./tooltip": "./src/tooltip.ts",
     "./tooltip.css": "./src/tooltip.css",
-    "./shadow": "./src/shadow.ts"
+    "./shadow": "./src/shadow.ts",
+    "./password": "./src/password.ts",
+    "./password-react": "./src/passwordReact.ts",
+    "./password-preact": "./src/passwordPreact.ts",
+    "./password.css": "./src/password.css"
   },
   "scripts": {
     "lint": "eslint src",
@@ -26,7 +30,8 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "lucide-react": ">=0.400.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "preact": "^10.29.8"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
@@ -34,6 +39,12 @@
     "lucide-react": "^0.577.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "preact": "^10.29.8"
+  },
+  "peerDependenciesMeta": {
+    "preact": {
+      "optional": true
+    }
   }
 }
