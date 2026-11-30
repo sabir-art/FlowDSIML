@@ -1,8 +1,8 @@
 -- Tests pgTAP : EXT-02 §6.4, réglages de la voix off pour toute la démo dans le manifeste publié
--- (sous-titres affichés par défaut, lecteur dans la bulle ou dans la barre).
+-- (sous-titres affichés par défaut, lecteur dans la bulle, dans la barre ou orbe ; affichage de l'orbe).
 begin;
 set search_path = public, extensions;
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000097a1', 'voix-reglages@example.com'),
@@ -62,7 +62,7 @@ create temp table pub as select public.publish_demo('00000000-0000-0000-0000-000
 reset role;
 create temp table man as select v.manifest as m from public.demo_versions v
   where v.id = ((select r from pub) ->> 'versionId')::uuid;
-select is((select m -> 'voice' from man), '{"captions": true, "player": "bubble"}'::jsonb,
+select is((select m -> 'voice' from man), '{"captions": true, "player": "bubble", "orbLook": "aura"}'::jsonb,
   'sans réglage : sous-titres affichés, lecteur dans la bulle');
 select is((select m -> 'steps' -> 0 -> 'voice' ->> 'autoplay' from man), 'false',
   'la lecture automatique reste celle de l’étape');
@@ -74,7 +74,7 @@ select pg_temp.login('00000000-0000-0000-0000-0000000097a1');
 create temp table pub2 as select public.publish_demo('00000000-0000-0000-0000-0000000097d1', '{"reviewed": true, "fictional": true}') as r;
 reset role;
 select is((select v.manifest -> 'voice' from public.demo_versions v where v.id = ((select r from pub2) ->> 'versionId')::uuid),
-  '{"captions": false, "player": "bar"}'::jsonb, 'réglages de la démo repris dans le manifeste');
+  '{"captions": false, "player": "bar", "orbLook": "aura"}'::jsonb, 'réglages de la démo repris dans le manifeste');
 
 -- Valeurs inattendues : défauts, sans erreur
 update public.demos set settings = settings || '{"voice": {"captions": "peut-être", "player": "caché"}}'::jsonb
@@ -83,7 +83,23 @@ select pg_temp.login('00000000-0000-0000-0000-0000000097a1');
 create temp table pub3 as select public.publish_demo('00000000-0000-0000-0000-0000000097d1', '{"reviewed": true, "fictional": true}') as r;
 reset role;
 select is((select v.manifest -> 'voice' from public.demo_versions v where v.id = ((select r from pub3) ->> 'versionId')::uuid),
-  '{"captions": true, "player": "bubble"}'::jsonb, 'valeurs inattendues : défauts, publication sans erreur');
+  '{"captions": true, "player": "bubble", "orbLook": "aura"}'::jsonb, 'valeurs inattendues : défauts, publication sans erreur');
+
+-- Orbe v4 : lecteur « Orbe » et affichage sur fond clair
+update public.demos set settings = settings || '{"voice": {"player": "orb", "orbLook": "pearl"}}'::jsonb
+ where id = '00000000-0000-0000-0000-0000000097d1';
+select pg_temp.login('00000000-0000-0000-0000-0000000097a1');
+create temp table pub5 as select public.publish_demo('00000000-0000-0000-0000-0000000097d1', '{"reviewed": true, "fictional": true}') as r;
+reset role;
+select is((select v.manifest -> 'voice' from public.demo_versions v where v.id = ((select r from pub5) ->> 'versionId')::uuid),
+  '{"captions": true, "player": "orb", "orbLook": "pearl"}'::jsonb, 'orbe : lecteur « orb » et affichage Nacre');
+update public.demos set settings = settings || '{"voice": {"player": "orb", "orbLook": "or"}}'::jsonb
+ where id = '00000000-0000-0000-0000-0000000097d1';
+select pg_temp.login('00000000-0000-0000-0000-0000000097a1');
+create temp table pub6 as select public.publish_demo('00000000-0000-0000-0000-0000000097d1', '{"reviewed": true, "fictional": true}') as r;
+reset role;
+select is((select v.manifest -> 'voice' ->> 'orbLook' from public.demo_versions v where v.id = ((select r from pub6) ->> 'versionId')::uuid),
+  'aura', 'affichage inattendu : Aura, par défaut');
 
 -- Démo sans voix : pas de clé « voice »
 select pg_temp.login('00000000-0000-0000-0000-0000000097a1');
