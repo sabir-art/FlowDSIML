@@ -60,3 +60,27 @@ Captures :
 - `0e70c66-ux-pastille-orbe-a-gauche.png`.
 
 Demandes concernées : orbe v4, lot 1 (lecteur, style « Orbe », réglage de la démo « Lecteur audio » et « Sur fond clair », tailles, états, clavier, mouvement réduit, repli sans WebGL, glissement et écart automatique).
+
+## Contre-recette sur a1490f7 (commits 7c78ded, b3c596b, 0e1b60f et a1490f7) : VERT
+
+**Tests** :
+- e2e `orbe-lecteur` : **25/25**, avec les nouveaux contrôles de la pastille et du halo ;
+- e2e `orbe-editeur` : **9/9** ;
+- ma sonde, indépendante de l'e2e, au **focus** et au **survol**, orbe à droite puis à gauche.
+
+| Point | Verdict | Mesure |
+| --- | --- | --- |
+| Pastille, orbe à droite (1280 px) | **VERT** | Elle s'ouvre à gauche de l'orbe, de 1060 à 1176 px, entièrement dans la fenêtre, au focus comme au survol. Le bouton Sous-titres est visible. |
+| Pastille, orbe à gauche (1280 px, après l'écart automatique) | **VERT** | Elle s'ouvre **à droite** de l'orbe, de 104 à 220 px, entièrement dans la fenêtre, au focus comme au survol. Le bouton Sous-titres est visible. Avant le correctif : de -100 à 16 px. |
+| Pastille à 390 px | **VERT** (e2e) | Orbe à droite : pastille de 194 à 318 px. Orbe glissé à gauche : pastille à sa droite, de 66 à 190 px. Entière dans les deux cas. |
+| Halo | **VERT** | Il reste entier en bas (l'orbe est remonté de 8 px ; marge de 1 px sous le canvas). Sur le côté, le canvas dépasse encore de 4 px, mais cette bordure est transparente : sur les 2 dernières colonnes de l'écran, le plus grand écart de couleur avec le fond est de 8 sur 765. Invisible. |
+| Non-régression du lot | **VERT** | Bulle sans three.js ; tailles 72 et 48 px ; états, noms accessibles, Entrée, Espace et C ; un seul canvas ; boucle arrêtée onglet caché ; repli sans WebGL ; mouvement réduit ; 0 flash ; glissement et écart automatique ; réglage de la démo. Tout est inchangé. |
+| Stabilité de l'e2e | **VERT** | Il attend désormais sur l'état. Le dev l'a fait passer 10 fois de suite, et il est passé à chacun de mes 3 passages. |
+
+**Mouvement** : le déclenchement est maintenant regroupé en un seul endroit (`cueMoving`). Le déclencheur « changement d'écran » attend toujours le choix du client : il n'est pas jugé ici.
+
+Captures : `a1490f7-pastille-orbe-a-gauche.png` (orbe écarté en bas à gauche, focus, pastille à droite) et `a1490f7-pastille-orbe-a-droite.png` (survol, pastille à gauche, halo).
+
+**Bilan : le lot 1 de l'orbe v4 est VERT.**
+
+Demandes concernées : orbe v4, lot 1, contre-recette sur a1490f7 (pastille à droite et à gauche, à 1280 et à 390 px, au survol et au focus ; halo ; non-régression).
