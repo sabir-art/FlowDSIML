@@ -1023,6 +1023,36 @@ const APP_PAGES = [
 const GUIDE_PAGE = '0b5c1f0e-0000-4000-8000-0000000000e1';
 const PLAYER_PAGES = [
   { name: 'Lecteur · démo', path: '/d/0b5c1f0e-0000-4000-8000-000000000001' },
+  // Orbe v4 : 3e lecteur audio, globe-bouton en bas à droite ; pastille du temps ouverte au focus
+  {
+    name: 'Lecteur · voix off, orbe',
+    path: '/d/0b5c1f0e-0000-4000-8000-0000000000e3',
+    manifest: {
+      schemaVersion: 1,
+      demoId: '0b5c1f0e-0000-4000-8000-0000000000e3',
+      versionId: '0b5c1f0e-0000-4000-8000-0000000000e4',
+      workspaceId: 'w',
+      title: 'Saisir un congé',
+      locale: 'fr',
+      publishedAt: '2026-11-30T10:00:00Z',
+      theme: {},
+      voice: { captions: true, player: 'orb', orbLook: 'aura' },
+      steps: [
+        {
+          id: 'o1',
+          kind: 'text',
+          title: 'Bienvenue',
+          body: 'Ce module présente la demande de congé.',
+          voice: { src: 'assets/voix.wav', durationMs: 2000, transcript: 'Bienvenue.', autoplay: false },
+        },
+        { id: 'o2', kind: 'text', title: 'Fin', body: 'Merci.' },
+      ],
+    },
+    open: async (p) => {
+      await p.locator('.p-orb-btn').focus();
+      await p.locator('.p-orb-pill').waitFor();
+    },
+  },
   // A8 : Sandbox avec le guide optionnel ouvert (bulle non modale, pastille dans la barre)
   {
     name: 'Lecteur · Sandbox, guide ouvert',
