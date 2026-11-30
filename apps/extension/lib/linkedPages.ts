@@ -4,7 +4,7 @@
  * (capturée ou à capturer), et la prochaine passe de la capture en série. Fonctions pures, sans navigateur.
  */
 
-import { isRisky } from '@flowdsiml/core';
+import { isRisky, riskReason, RISK_REASONS, type RiskReason } from '@flowdsiml/core';
 
 export interface CapturedPage {
   url: string;
@@ -96,3 +96,94 @@ export function linkedPages(pages: CapturedPage[], routes: string[] = []): Linke
 export function nextBatch(list: LinkedPage[], max = 20): LinkedPage[] {
   return list.filter((p) => p.state === 'todo').slice(0, max);
 }
+
+/** Pages liées, variante B : une page proposée ou ignorée, nommée par le libellé du lien qui y mène. */
+export interface SitePage {
+  url: string;
+  title: string;
+}
+export interface SiteSummary {
+  /** Nouvelles pages du site, ni capturées ni dangereuses, dans l'ordre où elles ont été vues. */
+  todo: SitePage[];
+  /** Pages déjà dans la démo. */
+  already: number;
+  /** Liens jamais ouverts, avec leur raison (déconnexion, suppression, autre site, e-mail, fichier…). */
+  ignored: Array<SitePage & { reason: RiskReason }>;
+}
+
+/** Nom lisible d'une page : libellé du lien, sinon le dernier segment de son chemin. */
+export function pageTitle(url: string, label = ''): string {
+  const l = label.replace(/\s+/g, ' ').trim();
+  if (l) return l.slice(0, 80);
+  try {
+    const u = new URL(url);
+    const seg = decodeURIComponent(u.pathname.replace(/\/$/, '').split('/').pop() ?? '');
+    return seg ? seg.replace(/[-_]+/g, ' ').slice(0, 80) : u.hostname;
+  } catch {
+    return url.slice(0, 80);
+  }
+}
+
+/**
+ * Résumé du panneau « Autres pages » : nouvelles pages à capturer, pages déjà dans la démo, liens ignorés
+ * par sécurité (dont ceux d'un autre site et les adresses e-mail, que linkedPages écarte sans les compter).
+ */
+export function siteSummary(pages: CapturedPage[], routes: string[] = []): SiteSummary {
+  const list = linkedPages(pages, routes);
+  const origin = (() => {
+    try {
+      return new URL(pages[0]?.url ?? '').origin;
+    } catch {
+      return '';
+    }
+  })();
+  const ignored = new Map<string, SitePage & { reason: RiskReason }>();
+  for (const p of list)
+    if (p.state === 'risky')
+      ignored.set(p.url, {
+        url: p.url,
+        title: pageTitle(p.url, p.label),
+        reason: riskReason(p.url, p.label, origin) ?? 'delete',
+      });
+  // Autre site, e-mail : relevés à part (hors du site, ils ne sont pas des destinations)
+  for (const p of pages)
+    for (const l of p.links.slice(0, 300)) {
+      let href = l.href;
+      try {
+        href = /^mailto:/i.test(href) ? href : new URL(href, p.url).href;
+      } catch {
+        continue;
+      }
+      const r = riskReason(href, l.label ?? '', origin);
+      if ((r === 'external' || r === 'email') && !ignored.has(href))
+        ignored.set(href, { url: href, title: pageTitle(href, l.label), reason: r });
+    }
+  return {
+    todo: list
+      .filter((p) => p.state === 'todo')
+      .map((p) => ({ url: p.url, title: pageTitle(p.url, p.label) })),
+    already: list.filter((p) => p.state === 'captured').length,
+    ignored: [...ignored.values()],
+  };
+}
+
+/** Raisons des liens ignorés, dans l'ordre de la spec, deux au plus puis « … ». */
+export function reasonsOf(ignored: Array<{ reason: RiskReason }>, names: Record<RiskReason, string>): string {
+  const set = RISK_REASONS.filter((r) => ignored.some((i) => i.reason === r));
+  return (
+    set
+      .slice(0, 2)
+      .map((r) => names[r])
+      .join(', ') + (set.length > 2 ? '…' : '')
+  );
+}
+
+/** « t1, t2 et t3 », ou « t1, t2, t3 et k autres » au-delà de 3 titres. */
+export function titlesOf(titles: string[], and: string, more: (list: string, k: number) => string): string {
+  if (titles.length <= 1) return titles[0] ?? '';
+  if (titles.length <= 3) return `${titles.slice(0, -1).join(', ')} ${and} ${titles.at(-1)}`;
+  return more(titles.slice(0, 3).join(', '), titles.length - 3);
+}
+
+/** Taille d'une passe de la capture en série. */
+export const PASS_MAX = 20;

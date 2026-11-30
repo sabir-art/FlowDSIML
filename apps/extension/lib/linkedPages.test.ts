@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isRisky, linkedPages, nextBatch, normUrl } from './linkedPages';
+import { isRisky, linkedPages, nextBatch, normUrl, reasonsOf, siteSummary, titlesOf } from './linkedPages';
+import { riskReason } from '@flowdsiml/core';
 
 const S = 'https://crm.exemple.test';
 
@@ -83,5 +84,61 @@ describe('pages liées (Sandbox v2, étape 4)', () => {
   it('normalisation identique à l’éditeur', () => {
     expect(normUrl(`${S}/a/#section`)).toBe(`${S}/a`);
     expect(normUrl(`${S}/app#/x/`)).toBe(`${S}/app#/x`);
+  });
+});
+
+describe('pages liées, variante B (résumé)', () => {
+  const S2 = 'https://crm.exemple.test';
+  const pages = [
+    {
+      url: `${S2}/`,
+      links: [
+        { href: `${S2}/clients`, label: 'Clients' },
+        { href: '/agenda', label: 'Agenda' },
+        { href: '/rapports/mensuels', label: '' },
+        { href: 'https://autre.exemple.test/', label: 'Partenaire' },
+        { href: 'mailto:contact@exemple.test', label: 'Écrire' },
+        { href: '/deconnexion', label: 'Se déconnecter' },
+        { href: '/compte/supprimer', label: 'Supprimer mon compte' },
+        { href: '/lettre/desabonner', label: 'Se désabonner' },
+        { href: '/factures/export.pdf', label: 'Export' },
+      ],
+    },
+    { url: `${S2}/clients`, links: [] },
+  ];
+  it('nouvelles pages, pages déjà dans la démo, liens ignorés avec leur raison', () => {
+    const r = siteSummary(pages);
+    expect(r.todo.map((p) => p.title)).toEqual(['Agenda', 'mensuels']);
+    expect(r.already).toBe(2);
+    expect(Object.fromEntries(r.ignored.map((i) => [i.title, i.reason]))).toEqual({
+      'Se déconnecter': 'logout',
+      'Supprimer mon compte': 'delete',
+      'Se désabonner': 'unsubscribe',
+      Export: 'file',
+      Partenaire: 'external',
+      Écrire: 'email',
+    });
+  });
+  it('raisons dans l’ordre, deux au plus puis « … » ; titres « et k autres »', () => {
+    const names = {
+      logout: 'déconnexion',
+      delete: 'suppression de compte',
+      unsubscribe: 'désabonnement',
+      external: 'autre site',
+      email: 'e-mail',
+      file: 'fichier',
+    } as const;
+    expect(reasonsOf(siteSummary(pages).ignored, names)).toBe('déconnexion, suppression de compte…');
+    expect(reasonsOf([{ reason: 'file' }, { reason: 'external' }], names)).toBe('autre site, fichier');
+    const more = (l: string, k: number) => `${l} et ${k} autres`;
+    expect(titlesOf(['A'], 'et', more)).toBe('A');
+    expect(titlesOf(['A', 'B', 'C'], 'et', more)).toBe('A, B et C');
+    expect(titlesOf(['A', 'B', 'C', 'D', 'E'], 'et', more)).toBe('A, B, C et 2 autres');
+  });
+  it('raison d’un lien : ordre de priorité, hors du site', () => {
+    expect(riskReason('https://x.test/logout?next=/delete', '', 'https://x.test')).toBe('logout');
+    expect(riskReason('https://y.test/', '', 'https://x.test')).toBe('external');
+    expect(riskReason('mailto:a@b.test')).toBe('email');
+    expect(riskReason('https://x.test/aide', 'Aide', 'https://x.test')).toBeNull();
   });
 });
