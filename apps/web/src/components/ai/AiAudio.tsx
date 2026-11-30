@@ -200,6 +200,7 @@ export function AiCaptions({
   durationMs,
   label,
   onResult,
+  onPhase,
 }: {
   ws: string;
   lang: string;
@@ -209,6 +210,8 @@ export function AiCaptions({
   durationMs: number;
   label: string;
   onResult: (r: CaptionsResult) => void;
+  /** Orbe v4 : transcription en cours (Réflexion) ou échouée (Erreur). */
+  onPhase?: (p: 'idle' | 'busy' | 'error') => void;
 }) {
   const { t } = useTranslation();
   const at = useAudioText();
@@ -219,6 +222,7 @@ export function AiCaptions({
   const [message, setMessage] = useState('');
   const ctrl = useRef<AbortController | null>(null);
   useEffect(() => () => ctrl.current?.abort(), []);
+  useEffect(() => onPhase?.(phase), [phase, onPhase]);
 
   const b = aiBlock(status, 'captions');
   if (b === 'disabled' || b === 'role' || b === 'unavailable')

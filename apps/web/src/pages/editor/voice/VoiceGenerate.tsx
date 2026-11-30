@@ -27,6 +27,7 @@ export function VoiceGenerate({
   auto,
   onRememberVoice,
   onApply,
+  onPhase,
 }: {
   ws: string;
   lang: string;
@@ -52,6 +53,8 @@ export function VoiceGenerate({
   auto?: { n: number; text: string; voice: string };
   onRememberVoice: (v: string) => void;
   onApply: (r: { path: string; durationMs: number; transcript: string; voiceName?: string }) => void;
+  /** Orbe v4 : génération en cours (Réflexion) ou échouée (Erreur). */
+  onPhase?: (p: 'idle' | 'busy' | 'ready' | 'error') => void;
 }) {
   const { t, i18n } = useTranslation();
   const at = useAudioText();
@@ -88,6 +91,7 @@ export function VoiceGenerate({
   // Quota atteint : message et date de remise à zéro dès l'ouverture, sans envoi
   const quota = aiBlock(status, 'voice') === 'quota' ? at.block('voice', status) : '';
   const busy = phase === 'busy';
+  useEffect(() => onPhase?.(phase), [phase, onPhase]);
   const langName = langLabel(lang, i18n.language);
 
   const run = async (req?: { text: string; voice: string }) => {
