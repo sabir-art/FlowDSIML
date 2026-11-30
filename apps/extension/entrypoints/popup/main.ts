@@ -1,4 +1,5 @@
 import '@flowdsiml/ui/tokens.css';
+import '@flowdsiml/ui/password.css';
 import '@/lib/fonts.css';
 import './style.css';
 import { browser } from 'wxt/browser';
@@ -7,6 +8,7 @@ import { APP_URL, DEBUGGER } from '@/lib/config';
 import { APP_NAME, htmlCaptureVerdict, parseHtmlCapture } from '@flowdsiml/core';
 import type { CaptureMode, FillTarget, PopupRequest, RecordingStatus } from '@/lib/messages';
 import { lang, stepsCaptured, strings } from '@/lib/i18n';
+import { enhancePassword } from '@flowdsiml/ui/password';
 import { ADD_KEY, attachFor, liveTarget, type AddTarget, type PendingAttach } from '@/lib/external';
 import {
   ArrowLeft,
@@ -105,6 +107,9 @@ for (const svg of document.querySelectorAll<SVGElement>('.pph .ib svg')) {
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const show = (id: string, visible: boolean) => ($(id).hidden = !visible);
 const app = APP_URL.replace(/\/$/, '');
+// Connexion : champ de mot de passe commun (composants.md §20), œil après frappe
+$<HTMLInputElement>('password').classList.remove('inp');
+enhancePassword($<HTMLInputElement>('password'), { lang });
 
 // ===== En-tête : aide (nouvel onglet) et menu ⋯ =====
 $<HTMLAnchorElement>('help').href = `${app}/#/extension`;
