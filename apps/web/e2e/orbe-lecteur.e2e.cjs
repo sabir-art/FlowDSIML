@@ -538,6 +538,39 @@ const waitGl = (p, v) =>
       ms >= 600 && ms <= 4000 && log[j].s === 'stopped' && log[0].s === 'stopped',
       `${reduced ? 'mouvement réduit · ' : ''}étape suivante : Mouvement ${ms} ms, puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
     );
+    if (!reduced) {
+      // Plan de recette, point 4 : pause, reprise, sous-titres (C), survol : aucun Mouvement
+      await x.p.evaluate(() => (window.__orbLog = []));
+      const btn = x.p.locator('.p-orb-btn');
+      await btn.focus();
+      await x.p.keyboard.press('Enter');
+      await x.p.waitForTimeout(500);
+      await x.p.keyboard.press('Enter');
+      await x.p.locator('body').press('c');
+      await x.p.locator('body').press('c');
+      await btn.hover();
+      await x.p.waitForTimeout(700);
+      const l4 = await x.p.evaluate(() => window.__orbLog.map((e) => e.s));
+      ok(
+        !l4.includes('moving'),
+        `pause, reprise, sous-titres, survol : aucun Mouvement (${l4.join(' > ') || 'aucun changement'})`,
+      );
+      // Point 14 : 5 changements d'étape en 2 s : un seul Mouvement, sans empilement, un seul canvas
+      await x.p.evaluate(() => (window.__orbLog = []));
+      for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) {
+        await x.p.locator('body').press(k);
+        await x.p.waitForTimeout(400);
+      }
+      await x.p.waitForFunction(() => document.querySelector('.p-orb')?.dataset.state !== 'moving', null, {
+        timeout: 6000,
+      });
+      const l14 = await x.p.evaluate(() => window.__orbLog.map((e) => e.s));
+      ok(
+        l14.filter((st) => st === 'moving').length === 1 &&
+          (await x.p.locator('.fd-orb canvas').count()) === 1,
+        `5 changements d’étape en 2 s : un seul Mouvement, un seul canvas (${l14.join(' > ')})`,
+      );
+    }
     if (reduced)
       ok(
         pos.length > 0 && pos.every((d) => d < 0.02),
