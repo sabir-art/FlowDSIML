@@ -47,7 +47,7 @@ const modes = (popup) =>
   );
 /** Ouvre la vue Réglages de capture. */
 async function openPrefs(popup) {
-  if (await popup.locator('#settings').isHidden()) await popup.click('#open-prefs');
+  if (await popup.locator('#settings').isHidden()) await popup.click('#settings-btn');
 }
 
 module.exports = { options, pick, isOn, setSwitch, openOptions, rows, modes, openPrefs };
