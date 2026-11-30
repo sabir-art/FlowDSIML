@@ -120,7 +120,7 @@ const ok = (c, l) => {
       `${tag} · Entrée remplit le champ et ferme la liste ; Enregistrer actif`,
     );
     // Afficher, Copier
-    const eye = page.getByRole('button', { name: /^(Afficher|Masquer) le mot de passe$/ });
+    const eye = page.getByRole('button', { name: 'Afficher le mot de passe' });
     await eye.click();
     ok(
       (await eye.getAttribute('aria-pressed')) === 'true' && (await field.getAttribute('type')) === 'text',

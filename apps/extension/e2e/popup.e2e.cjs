@@ -94,7 +94,8 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     const eyeOk2 =
       (await pw.getAttribute('type')) === 'text' &&
       (await eye.getAttribute('aria-pressed')) === 'true' &&
-      (await eye.getAttribute('aria-label')) === 'Masquer le mot de passe';
+      (await eye.getAttribute('aria-label')) === 'Afficher le mot de passe' &&
+      (await eye.getAttribute('title')) === 'Masquer le mot de passe';
     const eb = await eye.boundingBox();
     await shot(popup, 'connexion-oeil');
     await popup.locator('#email').focus();
@@ -107,7 +108,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     const eyeOk4 = !(await eye.isVisible()) && (await pw.getAttribute('type')) === 'password';
     ok(
       eyeOk0 && eyeOk1 && eyeOk2 && eyeOk3 && eyeOk4 && Math.round(eb.width) === 32,
-      `${tag} · connexion : œil commun (aucun avant la frappe ; Afficher puis Masquer, aria-pressed ; 32 px ; remasqué en quittant ; jamais sur un remplissage automatique) (${[eyeOk0, eyeOk1, eyeOk2, eyeOk3, eyeOk4, eb?.width]})`,
+      `${tag} · connexion : œil commun (aucun avant la frappe ; nom fixe « Afficher », aria-pressed ; 32 px ; remasqué en quittant ; jamais sur un remplissage automatique) (${[eyeOk0, eyeOk1, eyeOk2, eyeOk3, eyeOk4, eb?.width]})`,
     );
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');

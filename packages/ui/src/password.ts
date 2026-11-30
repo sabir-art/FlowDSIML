@@ -25,7 +25,7 @@ export interface PasswordOptions {
   lang?: PasswordLang;
 }
 
-/** Textes du bouton : le nom accessible suit l'état (Afficher, puis Masquer), avec aria-pressed. */
+/** Textes du bouton : nom accessible fixe (Afficher…) avec aria-pressed ; Masquer… sert d'infobulle. */
 export const PASSWORD_TEXTS = {
   fr: {
     show: 'Afficher le mot de passe',
@@ -141,10 +141,12 @@ export function enhancePassword(input: HTMLInputElement, opts: PasswordOptions =
     }
     btn.hidden = !visible;
     const t = PASSWORD_TEXTS[o.lang ?? (doc.documentElement.lang.startsWith('en') ? 'en' : 'fr')];
-    btn.setAttribute(
-      'aria-label',
-      o.secret ? (shown ? t.hideSecret : t.showSecret) : shown ? t.hide : t.show,
-    );
+    // EXT-02 §7.1 : nom fixe, seul aria-pressed dit l'état ; l'infobulle dit l'action du clic
+    btn.setAttribute('aria-label', o.secret ? t.showSecret : t.show);
+    const tip = o.secret ? (shown ? t.hideSecret : t.showSecret) : shown ? t.hide : t.show;
+    // `data-tip` : infobulles de l'app et du lecteur (tooltip.ts) ; `title` : ailleurs (popup)
+    btn.dataset.tip = tip;
+    btn.title = tip;
     btn.setAttribute('aria-pressed', String(shown));
     btn.innerHTML = shown ? EYE_OFF : EYE;
   };
