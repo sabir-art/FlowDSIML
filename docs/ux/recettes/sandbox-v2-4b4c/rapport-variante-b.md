@@ -105,3 +105,23 @@ Planche : `captures-b/planche-contre-recette-9ddcc3c.png` (focus, 0 cochée, cas
 **Bilan : Pages liées B est VERT.**
 
 Demandes concernées : Pages liées B, contre-recette des 4 corrections (pluriels, bouton désactivé, focus FIELD-01, cases en sombre), nom du site, fin de série, compteur de Vérifier ; jeton de la sélection de zone de flou.
+
+## Correctif ac0bf9e (CI de main) : « Vérifier avant l'envoi » sans doublon des liens externes. Contre-recette : VERT
+
+**Décisions** (la spec est amendée en conséquence) :
+1. **« Autre site » est exclu partout** des « liens ignorés par sécurité », dans le panneau comme dans Vérifier. Un lien vers un autre site n'est pas une page de ce site et n'est pas ignoré « par sécurité » : il a sa place dans « Liens externes ». Sur `/multi`, le panneau dit donc « 4 liens ignorés », comme le groupe de Vérifier ; les deux comptes concordent.
+2. **Jamais de compteur « 0 »**. S'il n'y a ni page décochée ni page en échec, mais des liens ignorés (déconnexion, suppression, fichier, e-mail), le groupe s'intitule « **Liens ignorés par sécurité** », avec le nombre de liens et la même aide. « Pages du site non ajoutées » n'apparaît qu'avec au moins une page.
+
+**Contre-recette** :
+- e2e : `autres-pages` **42/42** sur deux passages ; un premier passage, à froid, avait expiré une fois sur un clic (non reproduit). `etat-html` **7/7**, `verification-vivant` **27/27**.
+
+| Cas | Verdict | Mesure |
+| --- | --- | --- |
+| Capture HTML avec seulement des liens vers d'autres sites (banc `tiers`), en clair et en sombre | **VERT** | Plus de groupe « Pages du site non ajoutées », ni de doublon avec « Liens externes ». Les compteurs restent dans la même colonne que ceux des autres groupes. |
+| Sandbox avec pages liées (`/multi`) | **VERT** | « dont 4 ajoutées depuis « Autres pages » ». Le groupe compte **1** (« Questions fréquentes, Décochée par vous »), puis « 4 liens ignorés par sécurité (déconnexion, suppression de compte…) » ; « Liens externes 1 » reste à part. Les compteurs sont dans la même colonne (x 790). |
+| Sandbox sans pages liées (banc `spa`) | **VERT** | Pas de groupe « non ajoutées ». |
+| Compteur « 0 » | à faire | Le cas ne se produit pas sur le banc. À traiter selon la décision 2, avec un e2e : une déconnexion seule donne « Liens ignorés par sécurité (1) ». |
+
+Captures : `captures-b/ac0bf9e-verification-{multi,tiers,tiers-sombre,spa}.png`.
+
+Demandes concernées : Pages liées B, correctif ac0bf9e (Vérifier avant l'envoi, liens externes, compteur) ; décisions « autre site » et compteur « 0 ».

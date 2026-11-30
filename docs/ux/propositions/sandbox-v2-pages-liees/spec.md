@@ -41,7 +41,7 @@ Planches :
 - **Deux lignes discrètes** (12,5 px, couleur atténuée), chacune avec son icône :
   - `circle-check` : « {k} pages déjà dans votre démo » ;
   - `shield` : « {r} liens ignorés par sécurité ({raisons}) ».
-  - Les raisons, dans cet ordre, deux au plus, puis « … » : déconnexion, suppression de compte, désabonnement, autre site, e-mail, fichier.
+  - Les raisons, dans cet ordre, deux au plus, puis « … » : déconnexion, suppression de compte, désabonnement, e-mail, fichier. Un lien vers **un autre site** n'est pas une page de ce site : il n'est compté nulle part ici et reste dans « Liens externes » (décision du 30/11).
   - Chaque ligne s'ouvre au clic et liste ses pages ; elle n'a pas d'autre action.
 - **Pied** :
   - bouton principal « **Capturer {n} pages** » (icône `files`) ;
@@ -85,7 +85,7 @@ Planches :
 ## 3. « Vérifier avant l'envoi »
 
 - **« Pages copiées »** : « Prêtes à l'envoi · dont {k} ajoutées depuis « Autres pages » ».
-- **Groupe « Pages du site non ajoutées » ({n})**, juste après :
+- **Groupe « Pages du site non ajoutées » ({n})**, juste après. Il n'apparaît que s'il y a au moins une page décochée ou en échec. S'il n'y a que des liens ignorés (déconnexion, suppression, fichier, e-mail), le groupe s'intitule « **Liens ignorés par sécurité** » et son compteur donne le nombre de liens : jamais « 0 ». Les liens vers d'autres sites restent dans « Liens externes » (décision du 30/11) :
   - aide : « Le visiteur verra « Page non disponible » s'il clique dessus. » ;
   - une ligne par raison, en clair :
     - « N'a pas pu être capturée : page introuvable » (ou « délai dépassé ») ;
@@ -118,7 +118,7 @@ Planches :
 | `linked.andMore` | {{list}} et {{k}} autres | {{list}} and {{k}} more |
 | `linked.already_one` / `_other` | {{n}} page déjà dans votre démo / {{n}} pages déjà dans votre démo | 1 page already in your demo / {{n}} pages already in your demo |
 | `linked.ignored` | {{n}} liens ignorés par sécurité ({{reasons}}) | {{n}} links skipped for safety ({{reasons}}) |
-| `linked.reason.*` | déconnexion · suppression de compte · désabonnement · autre site · e-mail · fichier | sign-out · account deletion · unsubscribe · other site · email · file |
+| `linked.reason.*` | déconnexion · suppression de compte · désabonnement · e-mail · fichier | sign-out · account deletion · unsubscribe · email · file |
 | `linked.capture_other` | Capturer {{n}} pages | Capture {{n}} pages |
 | `linked.capture_one` | Capturer {{n}} page | Capture {{n}} page |
 | `linked.choose` | Choisir les pages | Choose pages |
