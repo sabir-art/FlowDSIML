@@ -15,6 +15,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { setLocale } from '../../i18n';
 import { Alert, Button, Select } from '@flowdsiml/ui';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
+import { OrbLookSwitcher } from '../../components/OrbLookSwitcher';
 import { useToast } from '../../components/Toast';
 import { MyDataCard } from './MyDataCard';
 import { ProfilePhoto } from './ProfilePhoto';
@@ -239,6 +240,18 @@ export function Profile() {
               </div>
               <div className="stg-ctl">
                 <ThemeSwitcher withLabels className="stg-seg" />
+              </div>
+            </div>
+            {/* Orbe v4 : affichage de l'orbe de l'app quand l'interface est claire (appliqué sans Enregistrer) */}
+            <div className="stg-row">
+              <div className="stg-text">
+                <div className="stg-lab">{t('profile.orbLook')}</div>
+                <div className="stg-help" id="pf-orb-help">
+                  {t('profile.orbLookHelp')}
+                </div>
+              </div>
+              <div className="stg-ctl">
+                <OrbLookSwitcher className="stg-seg" describedBy="pf-orb-help" />
               </div>
             </div>
           </div>

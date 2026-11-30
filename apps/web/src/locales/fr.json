@@ -306,7 +306,9 @@
     "passwordNew": "Nouveau mot de passe",
     "passwordHelp": "8 caractères au moins.",
     "passwordConfirm": "Confirmation",
-    "passwordMismatch": "Les deux mots de passe ne sont pas identiques."
+    "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
+    "orbLook": "Orbe sur fond clair",
+    "orbLookHelp": "Assistant et voix off, quand l’interface est claire."
   },
   "members": {
     "title": "Membres",
