@@ -619,3 +619,22 @@ p {
     transition: background-color 120ms ease-out;
   }
 }
+
+/* Pages liées B : « Pages du site non ajoutées », une ligne par raison, sans action */
+.na-list {
+  margin: 0;
+  padding: 0 16px 14px 64px;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.na-row {
+  display: grid;
+  gap: 2px;
+}
+.na-row b {
+  font-weight: 600;
+}
+.grp.na .gr {
+  grid-template-columns: 36px minmax(0, 1fr) 100px;
+}

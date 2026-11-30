@@ -2,7 +2,9 @@ import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
 import './style.css';
 import { browser } from 'wxt/browser';
-import { strings } from '@/lib/i18n';
+import { strings, tr } from '@/lib/i18n';
+import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
+import type { Series } from '@/lib/linkedSeries';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
 import {
   Box,
@@ -14,6 +16,7 @@ import {
   Code,
   ExternalLink,
   EyeOff,
+  FileX,
   Files,
   Info,
   PanelTop,
@@ -463,7 +466,10 @@ function stateOf(g: GroupKey): string {
   }
   if (g === 'pages') {
     const heavy = active().filter((p) => p.tooBig).length;
-    return heavy ? plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy) : s.pagesReady;
+    // Pages liées B : « Prêtes à l'envoi · dont k ajoutées depuis « Autres pages » »
+    const k = linkedAdded();
+    const ready = k ? `${s.pagesReady} · ${tr('rvCopiedFrom', { k })}` : s.pagesReady;
+    return heavy ? plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy) : ready;
   }
   if (g === 'frames') return plural(s.framesRemoved_one, s.framesRemoved_other, countOf(g));
   const k = keptIn(g);
@@ -730,6 +736,82 @@ function renderLiveSummary() {
   );
 }
 
+// ---------- Pages liées, variante B : pages du site non ajoutées ----------
+let linkedSeries: Series | null = null;
+const inDemo = (url: string) => active().some((p) => normUrl(p.url) === normUrl(url));
+/** Pages ajoutées par « Autres pages » et toujours dans la démo. */
+const linkedAdded = () => (linkedSeries?.added ?? []).filter((p) => inDemo(p.url)).length;
+/** Décochées ou en échec (et pas capturées depuis), pour l'écran et pour le plan du Sandbox. */
+function skippedPages(): Array<{ url: string; title: string; reason: 'unchecked' | '404' | 'timeout' }> {
+  if (!linkedSeries) return [];
+  const out = new Map<string, { url: string; title: string; reason: 'unchecked' | '404' | 'timeout' }>();
+  for (const f of linkedSeries.failed)
+    if (!inDemo(f.url)) out.set(f.url, { url: f.url, title: f.title, reason: f.reason });
+  for (const u of linkedSeries.unchecked)
+    if (!inDemo(u.url) && !out.has(u.url))
+      out.set(u.url, { url: u.url, title: u.title, reason: 'unchecked' });
+  return [...out.values()];
+}
+function notAddedSection(): HTMLElement | null {
+  if (!(kind === 'sandbox' || liveOn())) return null;
+  const skipped = skippedPages();
+  const ignored = siteSummary(active().map((p) => ({ url: p.url, links: p.links ?? [] }))).ignored;
+  const n = skipped.length + ignored.length;
+  if (!n) return null;
+  const names = {
+    logout: strings.lkReason_logout,
+    delete: strings.lkReason_delete,
+    unsubscribe: strings.lkReason_unsubscribe,
+    external: strings.lkReason_external,
+    email: strings.lkReason_email,
+    file: strings.lkReason_file,
+  } as const;
+  const rows: HTMLElement[] = skipped.map((p) =>
+    h(
+      'li',
+      { class: 'na-row' },
+      h('b', {}, p.title),
+      h(
+        'span',
+        { class: 'mu' },
+        p.reason === 'unchecked'
+          ? strings.rvUnchecked
+          : tr('rvFailed', { reason: p.reason === '404' ? strings.lkReason404 : strings.lkReasonTimeout }),
+      ),
+    ),
+  );
+  if (ignored.length)
+    rows.push(
+      h(
+        'li',
+        { class: 'na-row' },
+        h(
+          'b',
+          {},
+          tr('lkIgnored', { n: ignored.length, reasons: reasonsOf(ignored, names) }, ignored.length),
+        ),
+        h('span', { class: 'mu' }, ignored.map((i) => `${i.title} (${names[i.reason]})`).join(' · ')),
+      ),
+    );
+  return h(
+    'section',
+    { class: 'grp na', 'aria-labelledby': 'gt-notadded' },
+    h(
+      'div',
+      { class: 'gh2 gr' },
+      h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(FileX, 20)),
+      h(
+        'div',
+        { class: 'tx' },
+        h('h2', { id: 'gt-notadded' }, strings.rvNotAdded),
+        h('span', { class: 'mu' }, strings.rvNotAddedHelp),
+      ),
+      h('span', { class: 'cnt' }, String(n)),
+    ),
+    h('ul', { class: 'na-list' }, ...rows),
+  );
+}
+
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
 function renderAll() {
   renderSummary();
@@ -771,6 +853,9 @@ function renderAll() {
     renderGroup(v);
     kids.push(v.root);
   }
+  // Pages liées B : « Pages du site non ajoutées », juste après les pages
+  const na = notAddedSection();
+  if (na) kids.splice(kids.indexOf(views.get('pages')?.root as HTMLElement) + 1, 0, na);
   $('groups').replaceChildren(...kids);
   $<HTMLButtonElement>('send').disabled = sent || !active().some((p) => !p.tooBig);
 }
@@ -965,6 +1050,8 @@ async function main() {
   $('send').textContent = s.send;
 
   pages = (await htmlStore.all()).sort((a, b) => a.order - b.order);
+  linkedSeries =
+    ((await browser.storage.local.get('fd.linkedSeries'))['fd.linkedSeries'] as Series | undefined) ?? null;
   const target = (await browser.storage.local.get('fd.htmlReview'))['fd.htmlReview'] as
     | {
         workspaceId: string;
@@ -1071,6 +1158,7 @@ async function main() {
           kind: target.appendTo ? 'sandbox' : kind,
           appendTo: target.appendTo,
           folderId: target.folderId ?? null,
+          skipped: kind === 'sandbox' || target.appendTo ? skippedPages() : undefined,
         },
         (done) => {
           $('progress').textContent = fmt(s.sending, { done, total: batch.length });
