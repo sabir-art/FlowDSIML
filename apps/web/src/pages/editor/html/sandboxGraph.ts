@@ -1,7 +1,7 @@
 import type { StepRow } from '../types';
 import { normUrl, resolveLinks, sandboxOf } from '../draftManifest';
 import { asOps } from './htmlModel';
-import { isRisky } from '@flowdsiml/core';
+import { isRisky, riskReason, type RiskReason } from '@flowdsiml/core';
 
 export interface SbNode {
   id: string;
@@ -202,4 +202,63 @@ export const coverageTotal = (c: Coverage) => c.captured + c.missing;
 export function coverageRatio(c: Coverage): number {
   const total = coverageTotal(c);
   return total ? Math.round((c.captured / total) * 100) : 100;
+}
+
+/**
+ * Pages liées, variante B (spec du 30/11, §4) : couverture du site affichée sous le titre du plan.
+ * t = pages capturées + pages décochées + pages en échec (sandbox.skipped, envoyé par l'extension) ; une
+ * page capturée depuis sort des manquantes. Les liens ignorés par sécurité ne comptent jamais dans t.
+ */
+export interface SiteCoverage {
+  captured: number;
+  total: number;
+  missing: Array<{ url: string; title: string; reason: 'unchecked' | '404' | 'timeout' }>;
+  ignored: Array<{ url: string; title: string; reason: RiskReason }>;
+}
+type Meta = { url?: string; links?: Array<{ sel: string; href: string; label?: string }> };
+
+export function siteCoverage(steps: StepRow[], sandbox: unknown): SiteCoverage {
+  const pages = steps.filter((s) => s.kind === 'html');
+  const urls = pages.map((p) => (p.html_meta as Meta | null)?.url ?? '').filter(Boolean);
+  const known = new Set(urls.map(normUrl));
+  const raw = (sandbox as { skipped?: unknown } | null)?.skipped;
+  const missing = new Map<string, SiteCoverage['missing'][number]>();
+  if (Array.isArray(raw))
+    for (const x of raw.slice(0, 200)) {
+      const m = x as { url?: unknown; title?: unknown; reason?: unknown };
+      if (typeof m.url !== 'string') continue;
+      const url = normUrl(m.url);
+      if (known.has(url) || missing.has(url)) continue;
+      const reason = m.reason === '404' || m.reason === 'timeout' ? m.reason : 'unchecked';
+      missing.set(url, { url, title: typeof m.title === 'string' && m.title ? m.title : url, reason });
+    }
+  let origin = '';
+  try {
+    origin = new URL(urls[0] ?? '').origin;
+  } catch {
+    /* aucune page web */
+  }
+  const ignored = new Map<string, SiteCoverage['ignored'][number]>();
+  for (const p of pages) {
+    const meta = (p.html_meta as Meta | null) ?? {};
+    for (const l of (meta.links ?? []).slice(0, 300)) {
+      let href = l.href;
+      if (!/^mailto:/i.test(href))
+        try {
+          href = new URL(href, meta.url).href;
+        } catch {
+          continue;
+        }
+      const reason = riskReason(href, l.label ?? '', origin || undefined);
+      if (!reason) continue;
+      const key = reason === 'email' ? `mailto:${l.label ?? ''}` : normUrl(href);
+      if (!ignored.has(key)) ignored.set(key, { url: href, title: (l.label ?? '').trim() || href, reason });
+    }
+  }
+  return {
+    captured: pages.length,
+    total: pages.length + missing.size,
+    missing: [...missing.values()],
+    ignored: [...ignored.values()],
+  };
 }
