@@ -14,6 +14,10 @@
           <img src="/logo-tutoclick-compact.svg" width="102" height="28" alt="TutoClick" />
         </picture>
         <a id="help" class="ib" target="_blank" rel="noopener"><i data-lucide="circle-question-mark"></i></a>
+        <!-- Réglages de capture : entre l'aide et ⋯ (spec popup-version-reglages §1), connecté seulement -->
+        <button type="button" id="settings-btn" class="ib" aria-pressed="false" hidden>
+          <i data-lucide="settings"></i>
+        </button>
         <button
           type="button"
           id="more"
@@ -35,7 +39,7 @@
             ><i data-lucide="external-link"></i><span></span
           ></a>
           <button type="button" id="open-settings" role="menuitem" tabindex="-1">
-            <i data-lucide="sliders-horizontal"></i><span data-i18n="prefsTitle"></span>
+            <i data-lucide="settings"></i><span data-i18n="prefsTitle"></span>
           </button>
           <a id="menu-help" role="menuitem" tabindex="-1" target="_blank" rel="noopener"
             ><i data-lucide="circle-question-mark"></i><span data-i18n="menuHelp"></span
@@ -232,7 +236,6 @@
           </div>
           <p class="muted small" data-i18n="autoDraftNote"></p>
           <p class="muted small" data-i18n="prefsSaved"></p>
-          <p class="muted small" id="version"></p>
         </section>
         <section id="recording" hidden>
           <!-- EXT-02 §8.3 : capture lancée depuis l'éditeur, carte de cible -->
@@ -265,9 +268,8 @@
       </div>
 
       <footer class="ppf" id="foot-setup" hidden>
-        <button type="button" id="open-prefs" class="btn btn-ghost">
-          <i data-lucide="sliders-horizontal"></i><span data-i18n="prefs"></span>
-        </button>
+        <!-- Version de l'extension, en texte discret (la ligne Version des Réglages est retirée) -->
+        <span class="ver" id="version"></span>
         <span class="ok"><i data-lucide="shield-check"></i><span data-i18n="verified"></span></span>
       </footer>
       <footer class="ppf" id="foot-login" hidden>
