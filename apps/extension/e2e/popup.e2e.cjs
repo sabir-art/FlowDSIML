@@ -25,6 +25,21 @@ const ok = (c, l) => {
 const SHOTS = process.env.SHOTS_DIR;
 const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
 
+// Recette r058 : le jeton --fd-shadow-focus (retiré avec FIELD-01) n'est plus utilisé dans l'extension
+{
+  const walk = (d) =>
+    fs
+      .readdirSync(d, { withFileTypes: true })
+      .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+  const left = walk(path.resolve(__dirname, '../entrypoints')).filter((f) =>
+    fs.readFileSync(f, 'utf8').includes('--fd-shadow-focus'),
+  );
+  console.log(
+    `${left.length ? 'NOT OK' : 'ok'} - plus de --fd-shadow-focus dans entrypoints (${left.join(', ')})`,
+  );
+  if (left.length) process.exitCode = 1;
+}
+
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   for (const theme of ['light', 'dark']) {
@@ -166,6 +181,25 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         head.every((h) => h.w === 32 && h.h === 32 && h.name && h.title === h.name) &&
         head.map((h) => h.name).join(' | ') === 'Aide (nouvel onglet) | Réglages de capture | Plus d’options',
       `${tag} · en-tête : Aide, Réglages de capture, Plus d’options, 32 × 32, avec info-bulle (${JSON.stringify(head)})`,
+    );
+    // Recette r058 : focus clavier visible (règle FIELD-01 : trait intérieur de 2 px), engrenage puis carte
+    await popup.focus('#help');
+    await popup.keyboard.press('Tab');
+    const focusOf = (sel) =>
+      popup.evaluate((q) => {
+        const e = document.activeElement;
+        return { ok: !!e?.matches(q), shadow: e ? getComputedStyle(e).boxShadow : '' };
+      }, sel);
+    const fGear = await focusOf('#settings-btn');
+    let fMode = { ok: false, shadow: '' };
+    for (let k = 0; k < 20 && !fMode.ok; k++) {
+      await popup.keyboard.press('Tab');
+      fMode = await focusOf('.mode');
+    }
+    const visible = (f) => f.ok && f.shadow !== 'none' && /inset/.test(f.shadow) && /2px/.test(f.shadow);
+    ok(
+      visible(fGear) && visible(fMode),
+      `${tag} · focus clavier visible : engrenage (${fGear.shadow}), carte de mode (${fMode.shadow})`,
     );
     const ver = await popup.evaluate(() => {
       const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
