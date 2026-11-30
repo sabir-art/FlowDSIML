@@ -10,6 +10,7 @@ const { install, seed } = require('./fake-supabase.cjs');
 const { openTool } = require('./editor-rail.cjs');
 const { themedContext } = require('./_theme.cjs');
 const { pick } = require('./_select.cjs');
+const { vignettes, vignettesOk } = require('./_vignette.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -63,6 +64,11 @@ const ok = (c, l) => {
     /Aura/.test(await fond.innerText()) && (await fond.locator('.fd-sel__icon img').count()) === 1,
     `Aura choisie par défaut, avec sa vignette (${(await fond.innerText()).trim()})`,
   );
+  const vt = await vignettes(fond.locator('.fd-sel__icon img'));
+  ok(
+    vignettesOk(vt),
+    `vignette du déclencheur : bord transparent, halo jamais coupé (${JSON.stringify(vt)})`,
+  );
   await fond.click();
   const list = page.locator('.fd-sel-pop [role="option"]');
   const items = await list.evaluateAll((os) =>
@@ -71,14 +77,19 @@ const ok = (c, l) => {
       return {
         label: o.querySelector('.fd-opt__label')?.textContent,
         desc: o.querySelector('.fd-opt__desc')?.textContent ?? '',
-        img: img ? { w: img.offsetWidth, ok: img.complete && img.naturalWidth === 36 } : null,
+        img: img ? { w: img.offsetWidth, ok: img.complete && img.naturalWidth === 96 } : null,
       };
     }),
   );
   ok(
     items.map((x) => `${x.label}${x.desc ? ` (${x.desc})` : ''}`).join('|') ===
-      'Médaillon|Aura (par défaut)|Nacre' && items.every((x) => x.img && x.img.w === 18 && x.img.ok),
-    `Médaillon, Aura « par défaut », Nacre, vignettes de 18 px en @2x (${JSON.stringify(items)})`,
+      'Médaillon|Aura (par défaut)|Nacre' && items.every((x) => x.img && x.img.w === 32 && x.img.ok),
+    `Médaillon, Aura « par défaut », Nacre, vignettes (globe 18 px, image 32 px en @3x) (${JSON.stringify(items)})`,
+  );
+  const vl = await vignettes(page.locator('.fd-sel-pop .fd-opt__icon img'));
+  ok(
+    vignettesOk(vl) && vl.length === 3,
+    `liste : bord transparent, halo jamais coupé (${JSON.stringify(vl)})`,
   );
   await page.waitForTimeout(400);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/orbe-editeur-liste.png` });

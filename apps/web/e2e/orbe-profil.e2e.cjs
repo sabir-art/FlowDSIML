@@ -9,6 +9,7 @@
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { openTool } = require('./editor-rail.cjs');
+const { vignettes, vignettesOk } = require('./_vignette.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const DARK = process.env.THEME === 'dark';
@@ -90,10 +91,19 @@ const ok = (c, l) => {
   );
   ok(
     opts.map((o) => o.name).join('|') === 'Médaillon|Aura|Nacre' &&
-      opts.every((o) => o.img === '18:36:') &&
+      opts.every((o) => o.img === '32:96:') &&
       opts.find((o) => o.on === 'true')?.name === 'Aura',
-    `Médaillon, Aura, Nacre avec vignettes de 18 px @2x ; Aura par défaut (${JSON.stringify(opts)})`,
+    `Médaillon, Aura, Nacre avec vignettes (globe 18 px, image 32 px en @3x) ; Aura par défaut (${JSON.stringify(opts)})`,
   );
+  const vg = await vignettes(group.locator('img'));
+  ok(vignettesOk(vg), `vignettes du Profil : bord transparent, halo jamais coupé (${JSON.stringify(vg)})`);
+  // Le libellé ne bouge pas : même hauteur de bouton que le segmenté du thème
+  const hh = await page.evaluate(() =>
+    [...document.querySelectorAll('.theme-switch')].map((g) =>
+      Math.round(g.querySelector('button').getBoundingClientRect().height),
+    ),
+  );
+  ok(hh.length === 2 && hh[0] === hh[1], `même hauteur que le segmenté du thème (${hh.join(' / ')})`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/orbe-profil${DARK ? '-sombre' : ''}.png` });
   // Clavier : flèche droite depuis Aura → Nacre, appliqué et mémorisé sans « Enregistrer »
   await group.getByRole('radio', { name: 'Aura' }).focus();
