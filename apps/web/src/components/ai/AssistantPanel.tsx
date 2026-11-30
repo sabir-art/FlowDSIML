@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import type { OrbState } from '@flowdsiml/orb';
+import { Orb } from '../Orb';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import { Composer } from '@flowdsiml/ui';
@@ -73,6 +76,16 @@ export function AssistantPanel({
   const log = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => ctrl.current?.abort(), []);
+  // Orbe v4 (spec §4) : Réception 400 ms à l'envoi, Réflexion tant que la réponse est attendue, Parole
+  // 1,2 s à l'affichage de la réponse, Erreur sur un échec ; Arrêt au repos
+  const [orb, setOrb] = useState<OrbState>('stopped');
+  const orbTimer = useRef(0);
+  const orbTo = (s: OrbState, then?: { s: OrbState; ms: number }) => {
+    clearTimeout(orbTimer.current);
+    setOrb(s);
+    if (then) orbTimer.current = window.setTimeout(() => setOrb(then.s), then.ms);
+  };
+  useEffect(() => () => clearTimeout(orbTimer.current), []);
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [msgs, busy]);
@@ -105,13 +118,17 @@ export function AssistantPanel({
     setMsgs(history);
     setDraft('');
     input.current?.focus();
-    if (b) return setMsgs((m) => [...m, { role: 'error', text: blockText(b, status) }]);
+    if (b) {
+      orbTo('error');
+      return setMsgs((m) => [...m, { role: 'error', text: blockText(b, status) }]);
+    }
     const fields = demoFields(editor);
     const nOf = new Map(fields.map((f) => [f.id, f.n]));
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
     setBusy(true);
+    orbTo('receiving', { s: 'thinking', ms: 400 });
     try {
       const { result: r, model: used } = await callAiWith<{
         text: string;
@@ -131,6 +148,7 @@ export function AssistantPanel({
         },
         { signal: c.signal, model },
       );
+      orbTo('speaking', { s: 'stopped', ms: 1200 });
       // Pied de la réponse : le modèle réellement utilisé (« Auto · Claude Sonnet » avec Auto)
       const shown = used ? (model === 'auto' ? `${t('ai.model.auto')} · ${used}` : used) : '';
       setMsgs((m) => [
@@ -143,7 +161,8 @@ export function AssistantPanel({
         },
       ]);
     } catch (e) {
-      if (e instanceof AiRequestError && e.code === 'ABORTED') return;
+      if (e instanceof AiRequestError && e.code === 'ABORTED') return orbTo('stopped');
+      orbTo('error');
       const msg =
         e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')
           ? blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status)
@@ -161,8 +180,11 @@ export function AssistantPanel({
   // Recette UX (L41 étape 3) : coupé par TutoClick, l'assistant le dit dès l'ouverture ; suggestions
   // et envoi désactivés (aucune demande ne partirait)
   const cut = aiBlock(status, 'assistant') === 'unavailable';
+  // Un seul orbe visible : 96 px à l'état vide, puis 28 px dans l'en-tête du panneau dès le 1er message
+  const lead = msgs.length ? document.getElementById('ed-tool-lead') : null;
   return (
     <div className="ai-assistant">
+      {lead && createPortal(<Orb state={orb} size={28} className="ai-as-orb-sm" />, lead)}
       <p className="t-caption muted ai-as-context">
         {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
       </p>
@@ -250,6 +272,12 @@ export function AssistantPanel({
           </div>
         )}
       </div>
+      {msgs.length === 0 && (
+        <div className="ai-as-empty">
+          <Orb state={orb} size={96} className="ai-as-orb" />
+          <p className="ai-as-empty-t">{t('ai.assistant.emptyTitle')}</p>
+        </div>
+      )}
       {msgs.length === 0 && (
         <div className="ai-as-starters">
           {starters.map((s) => (

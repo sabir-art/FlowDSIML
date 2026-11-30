@@ -5437,7 +5437,8 @@
       "cleared": "La conversation est effacée à la fermeture.",
       "label": "Message à l’assistant",
       "stop": "Arrêter la réponse",
-      "enterKey": "Entrée"
+      "enterKey": "Entrée",
+      "emptyTitle": "Que voulez-vous améliorer dans cette démo ?"
     },
     "voice": {
       "picker": {

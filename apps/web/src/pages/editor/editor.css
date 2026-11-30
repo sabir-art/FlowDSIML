@@ -3171,6 +3171,18 @@
   padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--fd-color-border);
 }
+.mk .ed-tool__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mk .ed-tool__lead:empty {
+  display: none;
+}
+.mk .ed-tool__lead {
+  display: inline-flex;
+}
 .mk .ed-tool__head h2 {
   margin: 0;
   font-size: 17px;

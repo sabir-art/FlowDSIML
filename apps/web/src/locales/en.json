@@ -5437,7 +5437,8 @@
       "cleared": "The conversation is cleared when the panel closes.",
       "label": "Message to the assistant",
       "stop": "Stop the answer",
-      "enterKey": "Enter"
+      "enterKey": "Enter",
+      "emptyTitle": "What would you like to improve in this demo?"
     },
     "voice": {
       "picker": {

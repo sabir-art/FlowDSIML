@@ -196,9 +196,13 @@ export function ToolPanel({
       data-tool-panel={id}
     >
       <header className="ed-tool__head">
-        <h2 id="ed-tool-title" tabIndex={-1}>
-          {title}
-        </h2>
+        <div className="ed-tool__title">
+          {/* Orbe v4 : place d'un orbe de 28 px avant le titre (l'assistant y rend le sien) */}
+          <span className="ed-tool__lead" id="ed-tool-lead" />
+          <h2 id="ed-tool-title" tabIndex={-1}>
+            {title}
+          </h2>
+        </div>
         <button
           type="button"
           className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
