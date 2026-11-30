@@ -2037,6 +2037,8 @@
       "playerDemo": "Lecteur audio",
       "playerBubble": "Bulle",
       "playerBar": "Barre du lecteur",
+      "playerOrb": "Orbe",
+      "orbLight": "Sur fond clair",
       "soundNote": "Les navigateurs bloquent le son avant le premier clic du visiteur : la voix démarre à son premier clic, les sous-titres s’affichent dès l’arrivée.",
       "genFromText": "Générer la voix depuis ce texte",
       "genFromTextHelp": "Avec {{voice}} ({{lang}}). Votre enregistrement reste en place jusqu’à ce que vous choisissiez la nouvelle voix.",
@@ -6760,5 +6762,13 @@
     "labelHelp": "Chaque démo l’active dans ses réglages de Sandbox. Interdit, toutes les pages restent des copies fixes.",
     "readOnly": "Seuls les propriétaires et les administrateurs peuvent modifier ce réglage.",
     "saved": "Réglage du Sandbox vivant enregistré"
+  },
+  "orb": {
+    "look": {
+      "medallion": "Médaillon",
+      "aura": "Aura",
+      "pearl": "Nacre",
+      "default": "par défaut"
+    }
   }
 }

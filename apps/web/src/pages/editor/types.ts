@@ -32,7 +32,12 @@ export type DemoSettings = {
    * l'étape ; `captions` : sous-titres affichés par défaut (le visiteur garde son bouton) ; `player` : lecteur
    * dans la bulle (par défaut) ou boutons de la barre du lecteur.
    */
-  voice?: { autoplay?: boolean; captions?: boolean; player?: 'bubble' | 'bar' };
+  voice?: {
+    autoplay?: boolean;
+    captions?: boolean;
+    player?: 'bubble' | 'bar' | 'orb';
+    orbLook?: 'medallion' | 'aura' | 'pearl';
+  };
   /** EXT-02 §6.3 : projecteur libre, réglage de toute la démo. */
   spotlight?: { enabled?: boolean; size?: number; dim?: number; fixedOnReducedMotion?: boolean };
   theme?: Partial<Theme>;
