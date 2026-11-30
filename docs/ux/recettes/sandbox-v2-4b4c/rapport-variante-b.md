@@ -77,3 +77,31 @@ On n'utilise jamais le titre d'une seule page. Sur le banc, cela donnera « loca
 - `dd65b68-verification.png`, `-plan-manque.png`, `-plan-complet.png`, `-dark-erreur-grand-site.png`, `-390.png`.
 
 Demandes concernées : Sandbox v2, Pages liées variante B (bouton « Autres pages » et badge, panneau Résumé, Choisir, Terminé, Arrêté, Erreur et Vide, série de 20 pages au plus, Vérifier avant l'envoi, couverture dans le plan, liens ignorés) ; les 5 points du dev.
+
+## Contre-recette sur 9ddcc3c (commits 2491158 et 9ddcc3c) : VERT
+
+**Tests** : e2e `autres-pages` **40/40**, plus ma sonde au zoom ×3 (DSF 3), en clair et en sombre, avec deux passes complètes sur `/multi`.
+
+| Correction | Verdict | Mesure |
+| --- | --- | --- |
+| 1. Pluriels avec `{{n}}` | **VERT** | Avec 0 page cochée : « Capturer 0 page ». Les autres textes sont inchangés et justes. |
+| 2. Bouton désactivé gris | **VERT** | Clair : fond `rgb(226, 232, 239)`, texte `rgb(135, 147, 163)`, opacité 1. Sombre : fond `rgb(39, 46, 55)`. Il n'y a plus de prune pâle. |
+| 3. Focus FIELD-01 | **VERT** | Croix, lignes repliables, Capturer et Choisir : `inset 0 0 0 2px`, `rgb(163, 25, 91)` en clair et `rgb(207, 134, 169)` en sombre. Plus aucun `#6cb8e6` ni `#2563eb` dans l'extension, grâce au module partagé `@flowdsiml/ui/shadow`, conforme au §20. |
+| 4. Cases en sombre | **VERT** | Cases maison de 18 px : bord gris non cochées, prune avec une coche cochées, lisibles en sombre. |
+| Nom du site | **VERT** | « localhost » sur le banc, comme prévu par la règle. |
+| Fin de série | **VERT** | Le focus va sur le titre, sans anneau. Le panneau « En cours » est retiré. |
+| Vérifier avant l'envoi | **VERT** (e2e) | Le compteur ne compte que les pages. |
+| Non-régression | **VERT** | Les 12 points VERT de la recette sont inchangés : 0 visite sur les pièges, aucune adresse e-mail, NUM-01, géométrie, Terminé, réouverture, Vide. |
+
+**`#2897d5` dans `review/style.css`** (sélection d'une zone de flou) : **accepté sur le fond**. Un bleu distingue bien la sélection du bord prune des zones floutées. Mais il doit passer **par un jeton** : c'est déjà `--fd-bleu-500` de la charte.
+- Ajouter un jeton sémantique `--fd-color-selection` : `var(--fd-bleu-500)` en clair et `var(--fd-bleu-400)` en sombre (`--fdb-selection` dans l'extension).
+- L'utiliser aux lignes 410, 423, 450 et 451.
+- Ajouter ce motif au §20.2 (sélection d'un objet sur un canevas).
+
+Ce n'est pas bloquant pour la 0.3.5.
+
+Planche : `captures-b/planche-contre-recette-9ddcc3c.png` (focus, 0 cochée, cases, Terminé, en clair et en sombre).
+
+**Bilan : Pages liées B est VERT.**
+
+Demandes concernées : Pages liées B, contre-recette des 4 corrections (pluriels, bouton désactivé, focus FIELD-01, cases en sombre), nom du site, fin de série, compteur de Vérifier ; jeton de la sélection de zone de flou.
