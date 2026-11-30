@@ -155,3 +155,20 @@ Demandes concernées : Pages liées B, décision e8661ea implémentée (« autre
 Captures : `captures-b/ad6622e-seule.png` et `ad6622e-multi.png`.
 
 Demandes concernées : Pages liées B, remarques non bloquantes de Vérifier avant l'envoi (sous-ligne répétée, icône shield).
+
+## d03b846 (plan web) et 4f96b6a (pluriels de la série) : VERT
+
+**Tests** : e2e `autres-pages` **44/44** (le faux backend avait été relancé) ; tests unitaires de l'extension **108/108**.
+
+| Commit | Verdict | Mesure |
+| --- | --- | --- |
+| d03b846, plan du Sandbox | **VERT** | « Voir la page manquante » sur `/multi` : « Questions fréquentes, Décochée lors de la capture », avec « Capturer cette page », puis « **4 liens ignorés par sécurité** (déconnexion, suppression de compte…) ». « Notre partenaire » n'y est plus et reste dans « Liens externes ». Couverture : « 4 pages sur 5 capturées » ; à 100 % : « Toutes les pages du site sont capturées (4) ». |
+| 4f96b6a, pluriels | **VERT** | « Arrêté : 0 page ajoutée » mesuré sur le banc `/__lent`, avec 3 pages à capturer. `lkStopped`, `lkStoppedHelp`, `lkErrorAdded`, `lkDoneHelp` et `lkNext` sont en `_one` / `_other` avec `{{n}}`, en FR et en EN ; espaces insécables en FR (NUM-01). |
+
+**Remarques non bloquantes** :
+- EN, `lkNext_one` : « Capture the next 1 page » se lit mal. Mieux : « Capture the next page ».
+- Plan : la liste « Liens sans page (6) » du panneau de droite sert à relier ou laisser chaque lien. Il faut vérifier qu'un lien vers un autre site n'y figure pas en double avec « Liens externes ». C'est hors de la règle des liens ignorés ; à regarder dans un prochain lot.
+
+Capture : `captures-b/d03b846-plan-manque.png`.
+
+Demandes concernées : plan du Sandbox (« autre site » exclu des liens ignorés) ; pluriels de la série (« Arrêté : 0 page ajoutée »).
