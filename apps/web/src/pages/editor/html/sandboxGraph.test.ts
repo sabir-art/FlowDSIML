@@ -197,7 +197,8 @@ describe('couverture du site (pages liées B)', () => {
     expect(c.captured).toBe(2);
     expect(c.total).toBe(4);
     expect(c.missing.map((m) => `${m.title}:${m.reason}`)).toEqual(['Tarifs:unchecked', 'FAQ:404']);
-    expect(c.ignored.map((i) => i.reason).sort()).toEqual(['email', 'external', 'logout']);
+    // Jamais un autre site (il reste dans « Liens externes »)
+    expect(c.ignored.map((i) => i.reason).sort()).toEqual(['email', 'logout']);
   });
   it('à 100 % : aucune page manquante', () => {
     const c = siteCoverage(steps, null);

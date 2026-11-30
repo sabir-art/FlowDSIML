@@ -252,7 +252,8 @@ export function siteCoverage(steps: StepRow[], sandbox: unknown): SiteCoverage {
           continue;
         }
       const reason = riskReason(href, l.label ?? '', origin || undefined);
-      if (!reason) continue;
+      // Un lien vers un autre site n'est pas une page de ce site : il reste dans « Liens externes » (30/11)
+      if (!reason || reason === 'external') continue;
       const key = reason === 'email' ? `mailto:${l.label ?? ''}` : normUrl(href);
       if (!ignored.has(key)) ignored.set(key, { url: href, title: (l.label ?? '').trim() || href, reason });
     }
