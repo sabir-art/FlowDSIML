@@ -306,7 +306,9 @@
     "passwordNew": "New password",
     "passwordHelp": "At least 8 characters.",
     "passwordConfirm": "Confirmation",
-    "passwordMismatch": "The two passwords do not match."
+    "passwordMismatch": "The two passwords do not match.",
+    "orbLook": "Orb on light backgrounds",
+    "orbLookHelp": "Assistant and voice-over, when the interface is light."
   },
   "members": {
     "title": "Members",
