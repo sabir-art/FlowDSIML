@@ -145,7 +145,8 @@ export function siteSummary(pages: CapturedPage[], routes: string[] = []): SiteS
         title: pageTitle(p.url, p.label),
         reason: riskReason(p.url, p.label, origin) ?? 'delete',
       });
-  // Autre site, e-mail : relevés à part (hors du site, ils ne sont pas des destinations)
+  // E-mail : relevé à part (hors du site, ce n'est pas une destination). Un lien vers un autre site n'est
+  // pas une page de ce site : il n'est compté nulle part ici, il reste dans « Liens externes » (30/11)
   for (const p of pages)
     for (const l of p.links.slice(0, 300)) {
       let href = l.href;
@@ -157,7 +158,7 @@ export function siteSummary(pages: CapturedPage[], routes: string[] = []): SiteS
       const r = riskReason(href, l.label ?? '', origin);
       // Un lien e-mail est relevé sans son adresse : on le distingue par son libellé
       const key = r === 'email' ? `mailto:${l.label ?? ''}` : href;
-      if ((r === 'external' || r === 'email') && !ignored.has(key))
+      if (r === 'email' && !ignored.has(key))
         ignored.set(key, {
           url: href,
           title: r === 'email' ? l.label || 'e-mail' : pageTitle(href, l.label),

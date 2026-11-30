@@ -272,6 +272,17 @@ function site(req, res) {
   if (u.pathname === '/api/contact' && req.method === 'POST')
     return attendre(200, () => send('application/json', JSON.stringify({ numero: 1042 })));
   if (u.pathname.startsWith('/app')) return send('text/html; charset=utf-8', PAGES['/app']);
+  // Pages liées B (spec du 30/11) : une page seule dont le seul lien écarté est une déconnexion, plus un
+  // lien vers un autre site (il reste dans « Liens externes »)
+  if (u.pathname === '/seule')
+    return send(
+      'text/html; charset=utf-8',
+      grand(
+        'Page seule',
+        'Une seule page à capturer.',
+        '<p><a href="/seule/deconnexion">Se déconnecter</a> · <a href="https://partenaire.example/">Notre partenaire</a></p>',
+      ),
+    );
   if (u.pathname === '/grand')
     return send(
       'text/html; charset=utf-8',

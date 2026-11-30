@@ -121,20 +121,22 @@ async function finDeSerie(page, x, n, ms = 90000) {
         ok(
           /3 nouvelles pages trouvées : Produits, Tarifs et Aide\./.test(t) &&
             /1 page déjà dans votre démo/.test(t) &&
-            /5 liens ignorés par sécurité \(déconnexion, suppression de compte…\)/.test(t) &&
+            /4 liens ignorés par sécurité \(déconnexion, suppression de compte…\)/.test(t) &&
             /Les pages s’ouvrent une à une dans cet onglet\. Rien n’est envoyé avant votre vérification\./.test(
               t,
             ),
-          `2. résumé : 3 titres, 1 déjà dans la démo, 5 liens ignorés et leurs raisons (${t.slice(0, 160)})`,
+          `2. résumé : 3 titres, 1 déjà dans la démo, 4 liens ignorés et leurs raisons (jamais un autre site) (${t.slice(0, 160)})`,
         );
         // Ligne repliable : elle liste ses pages
         await panel.getByRole('button', { name: /liens ignorés par sécurité/ }).click();
         const ig = sp(await panel.innerText());
         ok(
-          ['Se déconnecter', 'Supprimer mon compte', 'Guide (PDF)', 'Notre partenaire', 'Nous écrire'].every(
-            (l) => ig.includes(l),
-          ) && !/@/.test(ig),
-          '2. « liens ignorés » se déplie et liste ses pages (aucune adresse e-mail)',
+          ['Se déconnecter', 'Supprimer mon compte', 'Guide (PDF)', 'Nous écrire'].every((l) =>
+            ig.includes(l),
+          ) &&
+            !ig.includes('Notre partenaire') &&
+            !/@/.test(ig),
+          '2. « liens ignorés » se déplie et liste ses pages (ni autre site, ni adresse e-mail)',
         );
         await shot(page, 'resume');
         // 11. axe sur le panneau (clair)
@@ -576,6 +578,40 @@ async function finDeSerie(page, x, n, ms = 90000) {
     r2.pages.length === 20 && !r2.pages.some((p) => /absente/.test(p.url)),
     `5. 20 pages au plus par passe ; la page introuvable n’est pas capturée (${r2.pages.length} pages)`,
   );
+
+  // Sandbox sans pages liées, une déconnexion seule : « Liens ignorés par sécurité (1) », jamais « 0 »
+  const r3 = await capturer(
+    {
+      id: 'seule',
+      nom: 'Page seule',
+      depart: '/seule',
+      pret: (p) => p.getByRole('heading', { name: 'Page seule' }).waitFor(),
+      gestes: async () => {},
+    },
+    async (review) => {
+      const g = review.locator('section.grp.na');
+      await g.waitFor({ timeout: 8000 }).catch(() => {});
+      const r = await g
+        .evaluate((sec) => ({
+          titre: sec.querySelector('h2')?.textContent,
+          cnt: sec.querySelector('.cnt')?.textContent,
+          texte: sec.innerText.replace(/\s+/g, ' '),
+        }))
+        .catch(() => null);
+      ok(
+        r &&
+          r.titre === 'Liens ignorés par sécurité' &&
+          r.cnt === '1' &&
+          /Se déconnecter \(déconnexion\)/.test(r.texte) &&
+          !/partenaire/i.test(r.texte) &&
+          (await review.getByRole('region', { name: 'Pages du site non ajoutées' }).count()) === 0,
+        `Vérifier : une déconnexion seule donne « Liens ignorés par sécurité (1) », sans page ni autre site (${JSON.stringify(r)})`,
+      );
+      if (SHOTS) await review.screenshot({ path: `${SHOTS}/autres-pages-liens-seuls.png`, fullPage: true });
+    },
+    { kind: 'sandbox' },
+  );
+  ok(!r3.erreur, `page seule sans erreur (${r3.erreur ?? 'aucune'})`);
 })().catch((e) => {
   console.error(e);
   process.exit(1);

@@ -115,7 +115,7 @@ describe('pages liées, variante B (résumé)', () => {
     },
     { url: `${S2}/clients`, links: [] },
   ];
-  it('nouvelles pages, pages déjà dans la démo, liens ignorés avec leur raison', () => {
+  it('nouvelles pages, pages déjà dans la démo, liens ignorés avec leur raison (jamais un autre site)', () => {
     const r = siteSummary(pages);
     expect(r.todo.map((p) => p.title)).toEqual(['Agenda', 'mensuels']);
     expect(r.already).toBe(2);
@@ -124,7 +124,6 @@ describe('pages liées, variante B (résumé)', () => {
       'Supprimer mon compte': 'delete',
       'Se désabonner': 'unsubscribe',
       Export: 'file',
-      Partenaire: 'external',
       Écrire: 'email',
     });
   });
