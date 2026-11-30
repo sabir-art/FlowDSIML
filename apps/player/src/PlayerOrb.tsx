@@ -1,7 +1,16 @@
 import '@flowdsiml/orb/orb.css';
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Captions, LoaderCircle, Move, Pause, Play, TriangleAlert, Volume2 } from 'lucide-preact';
+import {
+  ArrowRightLeft,
+  Captions,
+  LoaderCircle,
+  Move,
+  Pause,
+  Play,
+  TriangleAlert,
+  Volume2,
+} from 'lucide-preact';
 import { mountOrb, stageSize, type OrbHandle, type OrbLookName, type OrbState } from '@flowdsiml/orb';
 
 /**
@@ -106,9 +115,16 @@ export function PlayerOrb(p: PlayerOrbProps) {
    * pas l'orbe : seul l'éclairage change.
    */
   const moveTimer = useRef(0);
-  const cueMoving = (on: boolean, hold?: number) => {
+  /** Ce qui a déclenché Mouvement : l'icône `move` est réservée au glissement (arbitrage du chef). */
+  const [moveBy, setMoveBy] = useState<'drag' | 'screen' | 'avoid'>('screen');
+  const moveByRef = useRef(moveBy);
+  const cueMoving = (on: boolean, hold?: number, by: 'drag' | 'screen' | 'avoid' = 'screen') => {
     clearTimeout(moveTimer.current);
     setMoving(on);
+    if (on) {
+      moveByRef.current = by;
+      setMoveBy(by);
+    }
     if (on && hold)
       moveTimer.current = window.setTimeout(() => setMoving(false), Math.min(4000, Math.max(600, hold)));
   };
@@ -158,6 +174,8 @@ export function PlayerOrb(p: PlayerOrbProps) {
     const on: Record<string, () => void> = {
       playing: () => {
         clear();
+        // La voix joue vraiment : Parole prend le relais d'un Mouvement de changement d'écran
+        if (moveByRef.current !== 'drag') cueMoving(false);
         userPaused.current = false;
         voice.current = voice.current ?? levelOf(a);
         orb.current?.update({ voice: voice.current });
@@ -267,7 +285,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
       );
       const hit = zones.some((z) => overlaps(r, z));
       setAvoid((was) => {
-        if (was !== hit) cueMoving(true, 900);
+        if (was !== hit) cueMoving(true, 900, 'avoid');
         return hit;
       });
     };
@@ -297,7 +315,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
     const d = drag.current;
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
-    if (!d.moved) cueMoving(true);
+    if (!d.moved) cueMoving(true, undefined, 'drag');
     d.moved = true;
     setDragAt({
       x: Math.min(Math.max(0, e.clientX - d.dx), innerWidth - size),
@@ -331,7 +349,9 @@ export function PlayerOrb(p: PlayerOrbProps) {
     shown === 'error'
       ? TriangleAlert
       : shown === 'moving'
-        ? Move
+        ? moveBy === 'drag'
+          ? Move
+          : ArrowRightLeft
         : shown === 'paused'
           ? Pause
           : shown === 'connecting'
