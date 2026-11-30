@@ -67,7 +67,13 @@ const AI = {
   const state = seed();
   state.ai = AI;
   state.aiDelay = 1500;
-  state.aiReply = () => ({ text: 'La démo compte 3 étapes.', changes: [] });
+  state.aiReply = (task, input) =>
+    /claire/.test(input.messages.at(-1).text)
+      ? {
+          text: 'Je propose une bulle plus directe.',
+          changes: [{ id: 'h:h1:body', text: 'Cliquez sur « Nouvelle opportunité ».' }],
+        }
+      : { text: 'La démo compte 3 étapes.', changes: [] };
   await install(page, state);
   const orbs = () => page.locator('.fd-orb').count();
   const stateOf = (sel) => page.locator(sel).getAttribute('data-state');
@@ -121,11 +127,20 @@ const AI = {
 
   // Message envoyé : Réception, puis Réflexion tant que la réponse est attendue, Parole, puis Arrêt
   const small = page.locator('#ed-tool-lead .fd-orb-host');
-  const seen = [];
-  const watch = setInterval(async () => {
-    const s = await small.getAttribute('data-state', { timeout: 50 }).catch(() => null);
-    if (s && seen.at(-1) !== s) seen.push(s);
-  }, 60);
+  // Journal des états de l'orbe de l'en-tête, relevé dans la page à chaque changement (aucun échantillonnage)
+  await page.evaluate(() => {
+    window.__seen = [];
+    const note = () => {
+      const s = document.querySelector('#ed-tool-lead .fd-orb-host')?.dataset.state;
+      if (s && window.__seen.at(-1) !== s) window.__seen.push(s);
+    };
+    new MutationObserver(note).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-state'],
+    });
+  });
   await panel.getByLabel('Message à l’assistant').fill('Combien d’étapes ?');
   await page.keyboard.press('Enter');
   await small.waitFor();
@@ -150,9 +165,7 @@ const AI = {
     null,
     { timeout: 4000 },
   );
-  clearInterval(watch);
-  await page.waitForTimeout(100);
-  if (seen.at(-1) !== 'stopped') seen.push(await small.getAttribute('data-state'));
+  const seen = await page.evaluate(() => window.__seen);
   ok(
     seen.join('>') === 'receiving>thinking>speaking>stopped',
     `états : Réception, Réflexion, Parole, Arrêt (${seen.join(' > ')})`,
@@ -169,6 +182,52 @@ const AI = {
   );
   ok(true, 'échec : Erreur, avec le message existant');
   state.aiFail = false;
+
+  // Mouvement : l'assistant applique ses changements à la démo, jusqu'à l'enregistrement (0,6 à 4 s)
+  state.aiDelay = 0;
+  await panel.getByLabel('Message à l’assistant').fill('Rends la bulle plus claire');
+  await page.keyboard.press('Enter');
+  await panel.getByRole('button', { name: 'Appliquer' }).waitFor();
+  await page.waitForFunction(
+    () => document.querySelector('#ed-tool-lead .fd-orb-host')?.dataset.state === 'stopped',
+    null,
+    {
+      timeout: 4000,
+    },
+  );
+  await page.evaluate(() => {
+    const o = document.querySelector('#ed-tool-lead .fd-orb-host');
+    window.__orbLog = [{ s: o.dataset.state, t: performance.now() }];
+    new MutationObserver(() => window.__orbLog.push({ s: o.dataset.state, t: performance.now() })).observe(
+      o,
+      {
+        attributes: true,
+        attributeFilter: ['data-state'],
+      },
+    );
+  });
+  await panel.getByRole('button', { name: 'Appliquer' }).click();
+  await page.waitForFunction(
+    () => {
+      const l = window.__orbLog;
+      const i = l.findIndex((e) => e.s === 'moving');
+      return i >= 0 && l.slice(i + 1).some((e) => e.s !== 'moving');
+    },
+    null,
+    { timeout: 6000 },
+  );
+  const mlog = await page.evaluate(() => window.__orbLog);
+  const mi = mlog.findIndex((e) => e.s === 'moving');
+  const mj = mlog.findIndex((e, k) => k > mi && e.s !== 'moving');
+  const mms = Math.round(mlog[mj].t - mlog[mi].t);
+  const hs = state.tables.hotspots.find((h) => h.id === 'h1');
+  ok(
+    mms >= 600 &&
+      mms <= 4000 &&
+      mlog[mj].s === 'stopped' &&
+      hs.body === 'Cliquez sur « Nouvelle opportunité ».',
+    `Appliquer : Mouvement ${mms} ms jusqu’à l’enregistrement, puis Arrêt (${mlog.map((e) => e.s).join(' > ')})`,
+  );
 
   // ===== Voix off =====
   await openTool(page, 'voice');
