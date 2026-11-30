@@ -948,7 +948,9 @@ export function VoiceFields({
                     value: k,
                     label: t(`orb.look.${k}`),
                     description: k === 'aura' ? t('orb.look.default') : undefined,
-                    icon: <img className="fd-orb-vignette" src={ORB_VIGNETTES[k]} alt="" width={32} height={32} />,
+                    icon: (
+                      <img className="fd-orb-vignette" src={ORB_VIGNETTES[k]} alt="" width={32} height={32} />
+                    ),
                   }))}
                 />
               </span>
