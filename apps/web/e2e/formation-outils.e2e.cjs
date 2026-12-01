@@ -127,7 +127,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     await page.goto(`${APP}/#/demos/${DEMO}/distribute`);
     await page
       .locator('dialog.dif-dialog[open]')
-      .getByRole('tab', { name: /^Parcours de formation/ })
+      .getByRole('tab', { name: /^Formation/ })
       .click();
     const card = page.locator('.sh-training');
     await card.waitFor();

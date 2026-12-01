@@ -676,8 +676,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.locator('dialog.dif-dialog[open]').getByRole('tab').first().waitFor();
     const tabs = await page.locator('dialog.dif-dialog[open]').getByRole('tab').allTextContents();
     ok(
-      tabs[0]?.trim() === 'Parcours de formation',
-      `Diffuser : « Parcours de formation » en premier (${tabs.map((x) => x.trim()).join(', ')})`,
+      tabs[0]?.trim() === 'Formation',
+      `Diffuser : « Formation » en premier (${tabs.map((x) => x.trim()).join(', ')})`,
     );
     await page.context().close();
   }

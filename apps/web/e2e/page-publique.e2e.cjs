@@ -329,7 +329,7 @@ const D = (n) => `0b5c1f0e-0000-4000-8000-0000000000a${n}`;
           'Cette adresse affiche aujourd’hui votre centre de formation «\u202fSe former chez Acme\u202f».',
         ) &&
         (await banner.textContent()).includes(
-          'Le centre de formation et ses parcours restent dans Parcours de formation.',
+          'Le centre de formation et ses formations restent dans Centre de formation.',
         ),
       'centre de formation en ligne : bandeau d’information',
     );
@@ -340,7 +340,7 @@ const D = (n) => `0b5c1f0e-0000-4000-8000-0000000000a${n}`;
     await dlg.waitFor();
     ok(
       (await dlg.textContent()).includes(
-        'Vous pourrez remettre le centre de formation depuis Parcours de formation.',
+        'Vous pourrez remettre le centre de formation depuis Centre de formation.',
       ) &&
         (await dlg
           .getByRole('button', { name: 'Remplacer et enregistrer' })
@@ -369,7 +369,7 @@ const D = (n) => `0b5c1f0e-0000-4000-8000-0000000000a${n}`;
     );
     await page.locator('.pp-banner').waitFor({ state: 'detached' });
 
-    // Parcours de formation : le bandeau dit que la page publique a pris l'adresse, et permet le retour
+    // Centre de formation : le bandeau dit que la page publique a pris l'adresse, et permet le retour
     await page.goto(`${BASE}/#/center`);
     const notice = page.locator('.pp-banner--act');
     await notice.waitFor();
@@ -378,7 +378,7 @@ const D = (n) => `0b5c1f0e-0000-4000-8000-0000000000a${n}`;
         /Votre centre de formation n’est plus affiché à .+\/#\/c\/acme\. La page publique des démos l’a remplacé\./.test(
           await notice.textContent(),
         ),
-      'Parcours de formation : bandeau «\u202fVotre centre de formation n’est plus affiché à…\u202f»',
+      'Centre de formation : bandeau «\u202fVotre centre de formation n’est plus affiché à…\u202f»',
     );
     await shot(page, 'page-publique-parcours');
     await notice.getByRole('button', { name: 'Remettre le centre de formation' }).click();

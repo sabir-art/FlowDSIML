@@ -247,7 +247,7 @@ export function Layout() {
           {/* L48-G §4 : le Sandbox a sa propre entrée (pages reliées, exploration libre) */}
           {item('/sandbox', path === '/sandbox', <Box {...ICON} />, t('nav.sandbox'))}
           {/* L14 : parcours (centre de formation), propriétaires et admins (droits inchangés) */}
-          {can('members.manage') && item('/center', path === '/center', <Route {...ICON} />, t('nav.paths'))}
+          {can('members.manage') && item('/center', path === '/center', <Route {...ICON} />, t('nav.center'))}
           {/* §3.1 : la Médiathèque de l'espace, entre Parcours de formation et Analytics */}
           {item('/media', path === '/media', <Images {...ICON} />, t('nav.media'))}
           {/* Leads reste un onglet d'Analytics (?tab=leads) */}

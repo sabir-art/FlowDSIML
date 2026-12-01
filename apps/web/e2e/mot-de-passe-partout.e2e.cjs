@@ -156,7 +156,7 @@ const errors = [];
     seedCenterTables(s);
     const { ctx, page } = await ctxPage(b, s, { width: 1440, height: 900 });
     await page.goto(`${APP}/#/`);
-    await page.getByRole('link', { name: 'Parcours de formation' }).click();
+    await page.getByRole('link', { name: 'Centre de formation', exact: true }).click();
     await page.waitForSelector('.cfg14');
     await contract(page, page.getByLabel('Mot de passe de la page'), 'Centre');
     await ctx.close();

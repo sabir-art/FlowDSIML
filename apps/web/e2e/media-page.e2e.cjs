@@ -95,10 +95,10 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
       const i = order.findIndex((x) => x.trim() === 'Médiathèque');
       ok(
         i > 0 &&
-          order[i - 1].trim() === 'Parcours de formation' &&
+          order[i - 1].trim() === 'Centre de formation' &&
           order[i + 1].trim() === 'Analytics' &&
           (await nav.getByRole('link', { name: 'Médiathèque' }).locator('svg.lucide-images').count()) === 1,
-        'navigation : « Médiathèque » (icône Images) entre Parcours de formation et Analytics',
+        'navigation : « Médiathèque » (icône Images) entre Centre de formation et Analytics',
       );
     }
     ok(

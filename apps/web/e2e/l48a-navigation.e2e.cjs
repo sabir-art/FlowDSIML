@@ -43,7 +43,7 @@ const MB = 1024 * 1024;
     const utils = page.getByRole('navigation', { name: 'Utilitaires' });
     const names = (await main.locator('.fd-nav__item').allTextContents()).map((s) => s.trim());
     ok(
-      names.join('|') === 'Démos|Sandbox|Parcours de formation|Médiathèque|Analytics|Apprenants', // L48-G : entrée Sandbox
+      names.join('|') === 'Démos|Sandbox|Centre de formation|Médiathèque|Analytics|Apprenants', // L48-G : entrée Sandbox
       `Contenus puis Formation : ${names.join(', ')}`,
     );
     ok(
@@ -162,7 +162,7 @@ const MB = 1024 * 1024;
     await ctx.close();
   }
 
-  // Extension détectée ; éditeur : pas d'entrée «\u202fParcours de formation\u202f» (droits inchangés)
+  // Extension détectée ; éditeur : pas d'entrée «\u202fCentre de formation\u202f» (droits inchangés)
   {
     const { page, ctx } = await open('/#/', (d) => {
       d.tables.profiles[0].extension_seen_at = '2026-11-02T10:00:00Z';
@@ -170,8 +170,8 @@ const MB = 1024 * 1024;
     });
     await page.getByRole('navigation', { name: 'Navigation principale' }).waitFor();
     ok(
-      (await page.getByRole('link', { name: 'Parcours de formation' }).count()) === 0,
-      'éditeur : pas de «\u202fParcours de formation\u202f»',
+      (await page.getByRole('link', { name: 'Centre de formation', exact: true }).count()) === 0,
+      'éditeur : pas de «\u202fCentre de formation\u202f»',
     );
     await page.getByRole('link', { name: 'Extension', exact: true }).click();
     await page.getByRole('heading', { name: 'L’extension est prête' }).waitFor();

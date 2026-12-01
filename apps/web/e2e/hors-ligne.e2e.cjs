@@ -67,7 +67,7 @@ function seedOffline(s, { rules = null, role = null } = {}) {
     const { ctx, page, dlg } = await open();
     const tabs = (await dlg.getByRole('tab').allInnerTexts()).map((x) => x.replace(/\s+\d+$/, '').trim());
     ok(
-      tabs.join('|') === 'Parcours de formation|SCORM|Intranet|Hors ligne|E-mail|Où elle est diffusée' &&
+      tabs.join('|') === 'Formation|SCORM|Intranet|Hors ligne|E-mail|Où elle est diffusée' &&
         !/Bientôt/.test(await dlg.getByRole('tab', { name: 'Hors ligne' }).innerText()),
       `Diffuser : onglet « Hors ligne » avec SCORM et Intranet, sans « Bientôt » (${tabs.join('|')})`,
     );

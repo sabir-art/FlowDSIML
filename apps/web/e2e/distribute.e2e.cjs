@@ -134,21 +134,21 @@ function seedDistribute(s, { published = true } = {}) {
       /version 3, publiée le/.test(nb(await dlg.locator('.dif-sub').textContent())),
     'Sous-titre : badge et version',
   );
-  // Première ouverture : le premier onglet affiché (« Parcours de formation ») ; ensuite, le dernier utilisé
+  // Première ouverture : le premier onglet affiché (« Formation ») ; ensuite, le dernier utilisé
   ok(
-    (await dlg.getByRole('tab').first().textContent()).trim() === 'Parcours de formation' &&
-      (await tab('Parcours de formation').getAttribute('aria-selected')) === 'true',
-    'Premier onglet « Parcours de formation » par défaut (ordre affiché = ordre par défaut)',
+    (await dlg.getByRole('tab').first().textContent()).trim() === 'Formation' &&
+      (await tab('Formation').getAttribute('aria-selected')) === 'true',
+    'Premier onglet « Formation » par défaut (ordre affiché = ordre par défaut)',
   );
   ok(
-    await tab('Parcours de formation').evaluate((el) => el === document.activeElement),
+    await tab('Formation').evaluate((el) => el === document.activeElement),
     'Focus sur l’onglet actif à l’ouverture',
   );
   // §8 : « Hors ligne » est un onglet de Diffuser, avec le SCORM et l'intranet (voir hors-ligne.e2e)
   ok(
     (await dlg.getByRole('tab').allInnerTexts()).map((x) => x.replace(/\s+\d+$/, '').trim()).join('|') ===
-      'Parcours de formation|SCORM|Intranet|Hors ligne|E-mail|Où elle est diffusée',
-    'Onglets : Parcours de formation, SCORM, Intranet, Hors ligne, E-mail, Où elle est diffusée',
+      'Formation|SCORM|Intranet|Hors ligne|E-mail|Où elle est diffusée',
+    'Onglets : Formation, SCORM, Intranet, Hors ligne, E-mail, Où elle est diffusée',
   );
   await tab('SCORM').click();
   ok(
