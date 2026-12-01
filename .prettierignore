@@ -11,3 +11,5 @@ supabase/templates
 apps/web/public/legal/
 # Orbe v4 : moteur repris tel quel de docs/ux/orbe-v4/orbe-v4.html, comparable ligne à ligne
 packages/orb/src/engine.js
+# Base d'aide de l'assistant agent : générée par scripts/build-help-kb.mjs (contrôlée par --check)
+supabase/functions/_shared/ai/help-kb.*.json
