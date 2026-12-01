@@ -93,16 +93,16 @@ function wav(sec) {
   const forDemo = sec.getByRole('group', { name: /^Lecteur/ });
   ok(
     /Toute la démo/.test(await forDemo.innerText()) &&
-      (await forDemo.getByRole('switch', { name: /^Lecture automatique/ }).isChecked()) &&
-      (await forDemo.getByRole('switch', { name: 'Sous-titres affichés' }).isChecked()) &&
+      (await forDemo.getByRole('switch', { name: /^Lecture auto/ }).isChecked()) &&
+      (await forDemo.getByRole('switch', { name: 'Sous-titres' }).isChecked()) &&
       (await forDemo.getByRole('radio', { name: 'Bulle' }).getAttribute('aria-checked')) === 'true',
-    '« Lecteur · Toute la démo » : lecture automatique, sous-titres affichés, style « Bulle »',
+    '« Lecteur · Toute la démo » : « Lecture auto », « Sous-titres », style « Bulle » (libellés de la planche v1.1)',
   );
   ok(
     /Les navigateurs bloquent le son avant le premier clic du visiteur/.test(
       (await forDemo.locator('.insp-help').first().getAttribute('data-tip')) ?? '',
     ) && (await sec.getByRole('note').count()) === 0,
-    'blocage du son : aide « ? » de « Lecture automatique », plus de bandeau',
+    'blocage du son : aide « ? » de « Lecture auto », plus de bandeau',
   );
   await tabs.nth(1).focus();
   await page.keyboard.press('ArrowRight');
@@ -187,18 +187,19 @@ function wav(sec) {
   // L62 §6 : carte « Voix en place », la source reste visible, point vert sur « Fichier »
   ok(
     (await card.locator('b').innerText()) === 'Voix en place' &&
-      (await card.locator('.vo-card__txt .muted').innerText()).trim() === 'Fichier · 0:02' &&
+      (await card.locator('.vo-card__txt .muted').innerText()).trim() === '· Fichier' &&
       (await card.getByRole('button', { name: 'Écouter' }).count()) === 1 &&
-      (await card.locator('.vo-time').innerText()) === '0:00 / 0:02' &&
+      (await card.locator('.vo-time').innerText()) === '0:02' &&
       (await sec.getByRole('button', { name: 'Remplacer…' }).count()) === 0 &&
       (await sec.getByRole('tablist').count()) === 1 &&
       (await tabs.nth(2).getAttribute('aria-selected')) === 'true' &&
       (await tabs.nth(2).locator('.vo-dot').count()) === 1 &&
-      // Orbe v4 : l'orbe de 36 px remplace l'icône de la source (la source reste dans la ligne)
-      (await card.locator('.vo-card__orb').count()) === 1 &&
+      // Planche v1.1 : icône de la source, pas d'orbe dans la carte
+      (await card.locator('.vo-card__orb').count()) === 0 &&
+      (await card.locator('.vo-card__icon svg').count()) === 1 &&
       (await sec.locator('.vo-src-label').isVisible()) &&
       /\(Voix en place\)/.test(await tabs.nth(2).textContent()),
-    'voix en place : carte « Voix en place · Fichier · 0:02 », orbe, lecteur, segmenté visible, point vert sur « Fichier »',
+    'voix en place : carte « Voix en place · Fichier », icône, lecture et durée (planche v1.1), segmenté visible, point vert sur « Fichier »',
   );
   await card.getByRole('button', { name: 'Plus d’actions sur la voix' }).click();
   ok(
@@ -216,7 +217,7 @@ function wav(sec) {
     'transcription préremplie avec le texte de la bulle ; « Obligatoire pour publier » dans son aide « ? »',
   );
   // Lecture automatique : réglage de la démo, appliqué aux voix en place
-  const auto = forDemo.getByRole('switch', { name: /^Lecture automatique/ });
+  const auto = forDemo.getByRole('switch', { name: /^Lecture auto/ });
   await auto.uncheck({ force: true });
   const demoRow = () => state.tables.demos.find((d) => d.id === DEMO);
   ok(
@@ -316,11 +317,11 @@ function wav(sec) {
     });
     ok(
       g.dedans &&
-        Math.abs(g.retrait - 12) <= 1 &&
+        Math.abs(g.retrait - 8) <= 1 &&
         g.titre === 'Nouvelle voix' &&
-        g.ligne === 'Enregistrée' &&
+        g.ligne.trim() === '· Enregistrée' &&
         g.icone,
-      `carte « Nouvelle voix » : icône Micro, « Enregistrée » (sans durée), actions dans la carte à 12 px du bord (${JSON.stringify(g)})`,
+      `carte « Nouvelle voix » : icône Micro, « Enregistrée » (sans durée), actions dans la carte à 8 px du bord, planche v1.1 (${JSON.stringify(g)})`,
     );
   }
   if (SHOTS) {
@@ -361,10 +362,11 @@ function wav(sec) {
   ok(/haut à gauche/.test(s1().voice_transcript), 'transcription conservée après réenregistrement');
   await card.waitFor();
   ok(
-    /^Enregistrée · 0:0\d$/.test((await card.locator('.vo-card__txt .muted').innerText()).trim()) &&
+    (await card.locator('.vo-card__txt .muted').innerText()).trim() === '· Enregistrée' &&
+      /^0:0\d$/.test((await card.locator('.vo-time').innerText()).trim()) &&
       (await tabs.nth(1).locator('.vo-dot').count()) === 1 &&
-      (await card.locator('.vo-card__orb').count()) === 1,
-    'carte « Voix en place · Enregistrée », orbe à la place de l’icône, point vert sur « Enregistrée »',
+      (await card.locator('.vo-card__icon svg.lucide-mic').count()) === 1,
+    'carte « Voix en place · Enregistrée », icône Micro, durée seule au repos, point vert sur « Enregistrée »',
   );
   // L62 §6 : import avec une voix en place : carte « À écouter », la voix en place reste jusqu'au choix
   {
