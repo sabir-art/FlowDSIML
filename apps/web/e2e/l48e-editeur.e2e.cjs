@@ -233,8 +233,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       return { tt: c.textTransform, fs: c.fontSize, fw: c.fontWeight };
     });
     ok(
-      (await h.innerText()) === 'Aucune zone' && st.tt === 'none' && st.fs === '13px' && st.fw === '600',
-      `E3 : « Aucune zone » en casse normale, 13 px 600 (${st.tt} ${st.fs} ${st.fw})`,
+      (await h.innerText()) === 'Aucune zone' && st.tt === 'none' && st.fs === '12px' && st.fw === '650',
+      `INSPECTOR-01 v1.1 : « Aucune zone » en casse normale, 12 px 650 (${st.tt} ${st.fs} ${st.fw})`,
     );
   }
   const draw = async (x, y) => {
@@ -247,7 +247,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await draw(0.1, 0.1);
   await draw(0.78, 0.04);
   ok((await dlg.locator('.blurm-zones > li').count()) === 2, '2 zones dessinées');
-  ok((await dlg.locator('#blurm-list').innerText()) === 'Zones · 2', 'E3 : « Zones · 2 »');
+  ok(
+    (await dlg.locator('#blurm-list').innerText()) === 'Zones floutées' &&
+      (await dlg.locator('.blurm-side__head .insp-scope').innerText()) === '2',
+    'INSPECTOR-01 v1.1 : « Zones floutées » et le compte 2 à droite',
+  );
   await dlg.getByRole('button', { name: 'Annuler' }).first().click();
   const confirm = p.getByRole('dialog', { name: 'Abandonner les zones modifiées ?' });
   await confirm.waitFor();
