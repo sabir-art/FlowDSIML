@@ -19,6 +19,7 @@ import { AnimationFields } from '../capture/AnimationFields';
 import { Select, Switch } from '@flowdsiml/ui';
 import { Preview, Row, Section, SectionTitle } from '../../../components/inspector/Inspector';
 import { StepBubble } from './StepBubble';
+import { BubbleButtonsFold } from './BubbleButtonsFold';
 import { PctField } from './RectFields';
 
 export function StepPanel({
@@ -85,6 +86,9 @@ export function StepPanel({
               readOnly={readOnly}
             />
           )}
+          {bubbleHs && step.kind === 'image' && (
+            <BubbleButtonsFold editor={editor} step={step} hotspot={bubbleHs} readOnly={readOnly} />
+          )}
           <Section title={step.kind === 'text' ? textTitle : t('editor.stepSec.title')}>
             <VarTextField
               singleLine
@@ -127,6 +131,7 @@ export function StepPanel({
             <Row label={t('editor.chapter')} htmlFor="st-chapter">
               <Select
                 id="st-chapter"
+                className={step.chapter_id ? undefined : 'is-empty'}
                 disabled={readOnly}
                 value={step.chapter_id ?? ''}
                 onChange={(e) => editor.updateStep(step.id, { chapter_id: e.target.value || null })}
@@ -148,11 +153,12 @@ export function StepPanel({
             >
               <Select
                 id="st-gate"
+                className={step.gate_form_id ? undefined : 'is-empty'}
                 disabled={readOnly || !editor.forms.length}
                 value={step.gate_form_id ?? ''}
                 onChange={(e) => editor.updateStep(step.id, { gate_form_id: e.target.value || null })}
               >
-                <option value="">{editor.forms.length ? t('common.none') : t('editor.noFormShort')}</option>
+                <option value="">{t('common.none')}</option>
                 {editor.forms.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.title}
