@@ -28,14 +28,14 @@ async function openTool(page, tool, timeout = 15000, opts = {}) {
   const panel = page.locator(`[data-tool-panel="${tool}"]`);
   // INSPECTOR-01 v1.1 : les réglages rares sont repliés ; les tests qui les manipulent les déplient
   // (l'audit de l'inspecteur passe keepFolds pour mesurer l'état replié par défaut)
-  if (tool === 'settings' && !opts.keepFolds) await openFolds(page);
+  if ((tool === 'settings' || tool === 'design') && !opts.keepFolds) await openFolds(page, tool);
   return panel;
 }
 
 /** INSPECTOR-01 v1.1 : déplie les sections repliées des Réglages de la démo. */
-async function openFolds(page) {
-  const closed = page.locator('[data-tool-panel="settings"] .insp-fold[aria-expanded="false"]');
-  await page.locator('[data-tool-panel="settings"] .insp-fold').first().waitFor();
+async function openFolds(page, tool = 'settings') {
+  const closed = page.locator(`[data-tool-panel="${tool}"] .insp-fold[aria-expanded="false"]`);
+  await page.locator(`[data-tool-panel="${tool}"] .insp-fold`).first().waitFor();
   for (let i = 0; i < 20 && (await closed.count()) > 0; i++) await closed.first().click();
 }
 
