@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "lint": "pnpm check:workflows && node scripts/build-legal.mjs --check && turbo run lint",
+    "lint": "pnpm check:workflows && node scripts/build-legal.mjs --check && node scripts/build-help-kb.mjs --check && turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
