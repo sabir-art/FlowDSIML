@@ -506,6 +506,33 @@ function wav(sec) {
   );
   await lineCc.click();
   ok((await cc.count()) === 1, 'bouton Sous-titres : réaffichés');
+  // L62 §3 : « Couper le son » (bouton et touche M, mémorisé pour la visite) ; K met en pause ou relance
+  {
+    const mute = line.getByRole('button', { name: 'Couper le son' });
+    const muted = () => pl.locator('audio').evaluate((a) => a.muted);
+    ok((await mute.getAttribute('aria-pressed')) === 'false' && !(await muted()), 'son actif au départ');
+    await mute.click();
+    ok(
+      (await mute.getAttribute('aria-pressed')) === 'true' && (await muted()),
+      '« Couper le son » : piste muette',
+    );
+    await pl.keyboard.press('m');
+    ok((await mute.getAttribute('aria-pressed')) === 'false' && !(await muted()), 'touche M : son rétabli');
+    await pl.keyboard.press('k');
+    ok(
+      await pl.locator('audio').evaluate((a) => new Promise((res) => setTimeout(() => res(a.paused), 150))),
+      'touche K : voix en pause',
+    );
+    await pl.keyboard.press('k');
+    ok(
+      await pl.locator('audio').evaluate((a) => new Promise((res) => setTimeout(() => res(!a.paused), 300))),
+      'touche K : voix relancée',
+    );
+    ok(
+      /K : pause/.test((await line.getAttribute('aria-description')) ?? ''),
+      'raccourcis K, M et C annoncés avec le lecteur',
+    );
+  }
   await pl
     .getByRole('button', { name: /Étape suivante|Suivant/ })
     .first()

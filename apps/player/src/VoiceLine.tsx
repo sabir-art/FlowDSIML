@@ -1,7 +1,7 @@
 import { createContext } from 'preact';
 import type { RefObject } from 'preact';
 import { useContext, useEffect, useMemo, useState } from 'preact/hooks';
-import { Captions, Pause, Play } from 'lucide-preact';
+import { Captions, Pause, Play, Volume2, VolumeX } from 'lucide-preact';
 
 /**
  * EXT-02 §6.4 : lecteur de la voix off dans la bulle (réglage « Lecteur audio : Bulle »). Sous le texte,
@@ -19,7 +19,10 @@ export interface VoiceLineState {
   onPlay: () => void;
   /** La ligne est affichée : les boutons de la barre du lecteur s'effacent. */
   onHosted: (hosted: boolean) => void;
-  labels: { play: string; pause: string; captions: string };
+  /** L62 §3 : « Couper le son » (touche M), mémorisé pour la visite. */
+  muted: boolean;
+  onMute: () => void;
+  labels: { play: string; pause: string; captions: string; mute: string; keys: string };
 }
 export const VoiceLineContext = createContext<VoiceLineState | null>(null);
 
@@ -70,11 +73,13 @@ export function VoiceLine() {
   const total = Math.max(1, v.durationMs);
   const played = Math.round(Math.min(1, at / total) * levels.length);
   return (
-    <div class="p-voice-line">
+    // L62 §3 : les raccourcis K, M et C sont annoncés avec le lecteur
+    <div class="p-voice-line" aria-description={v.labels.keys}>
       <button
         type="button"
         class="p-voice-play"
         aria-label={playing ? v.labels.pause : v.labels.play}
+        aria-keyshortcuts="K"
         onClick={() => {
           const a = v.audio.current;
           if (!a) return;
@@ -94,6 +99,16 @@ export function VoiceLine() {
       <span class="p-voice-time">
         {clock(at)} / {clock(v.durationMs)}
       </span>
+      <button
+        type="button"
+        class="p-voice-cc-btn p-voice-mute-btn"
+        aria-pressed={v.muted}
+        aria-label={v.labels.mute}
+        aria-keyshortcuts="M"
+        onClick={v.onMute}
+      >
+        {v.muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+      </button>
       <button
         type="button"
         class="p-voice-cc-btn"
