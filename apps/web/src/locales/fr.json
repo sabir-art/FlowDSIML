@@ -1019,7 +1019,11 @@
       "cText": "Texte",
       "corners": "Coins",
       "frameAddress": "Adresse",
-      "frameNone": "Aucun"
+      "frameNone": "Aucun",
+      "addressBarSum": "barre d’adresse",
+      "bgGradient": "Dégradé",
+      "bgPlain": "Uni",
+      "logoMention": "Logo et mention"
     },
     "settings": {
       "reading": "Lecture",
@@ -1233,7 +1237,7 @@
       "tint_blue": "Bleu",
       "tint_white": "Blanc",
       "tintHelp": "Teinte à 30 % par-dessus le flou. Le texte masqué n’est jamais lisible, quelle que soit la teinte.",
-      "moreFold": "Forme, teinte et position"
+      "moreFold": "Forme et position"
     },
     "blurTag": "Flou",
     "applyStyle": {
@@ -5741,7 +5745,7 @@
         "claude-haiku-5-5": "Le plus rapide, pour les textes courts"
       }
     },
-    "mentionModel": "Généré par IA ({{model}}), à vérifier",
+    "mentionModel": "Généré par IA · {{model}}, à vérifier",
     "models": {
       "title": "Modèles proposés dans l’assistant",
       "help": "La liste est définie par TutoClick. Vous pouvez retirer des modèles pour votre espace, pas en ajouter.",

@@ -260,7 +260,8 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
           </Select>
         </div>
       )}
-      {current && (
+      {/* Recette du lot 6 : l'aperçu Avant / Après n'apparaît que si le format ou la sortie diffère de l'origine */}
+      {current && (choice.format !== 'original' || choice.outWidth !== defaultWidth) && (
         <div className="fmt-preview" role="group" aria-label={t('editor.format.preview')}>
           <div className="fmt-thumbs">
             <figure>

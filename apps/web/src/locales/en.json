@@ -1019,7 +1019,11 @@
       "cText": "Text",
       "corners": "Corners",
       "frameAddress": "Address",
-      "frameNone": "None"
+      "frameNone": "None",
+      "addressBarSum": "address bar",
+      "bgGradient": "Gradient",
+      "bgPlain": "Plain",
+      "logoMention": "Logo and mention"
     },
     "settings": {
       "reading": "Playback",
@@ -1233,7 +1237,7 @@
       "tint_blue": "Blue",
       "tint_white": "White",
       "tintHelp": "Tint at 30% over the blur. The masked text is never readable, whatever the tint.",
-      "moreFold": "Shape, tint and position"
+      "moreFold": "Shape and position"
     },
     "blurTag": "Blur",
     "applyStyle": {
@@ -5741,7 +5745,7 @@
         "claude-haiku-5-5": "Fastest, for short texts"
       }
     },
-    "mentionModel": "AI-generated ({{model}}), please review",
+    "mentionModel": "AI-generated · {{model}}, please review",
     "models": {
       "title": "Models offered in the assistant",
       "help": "The list is set by TutoClick. You can remove models for your workspace, not add any.",
