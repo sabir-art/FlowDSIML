@@ -152,4 +152,20 @@ describe('gardes de l’assistant agent', () => {
         expect(g![k]?.length, `${t.name}.${k}`).toBeGreaterThan(10);
     }
   });
+
+  it('Parité : plafonds SQL (agent_zone_max) = plafonds du registre', () => {
+    const dir = resolve(__dirname, '../../../../supabase/migrations');
+    const file = readdirSync(dir)
+      .filter((f) => f.endsWith('.sql'))
+      .sort()
+      .reverse()
+      .map((f) => readFileSync(join(dir, f), 'utf8'))
+      .find((sql) => sql.includes('function public.agent_zone_max'));
+    expect(file).toBeTruthy();
+    const body = file!.slice(file!.indexOf('function public.agent_zone_max'));
+    const sql = Object.fromEntries(
+      [...body.matchAll(/when '([a-z_.]+)' then '([a-zA-Z]+)'/g)].map((m) => [m[1], m[2]]),
+    );
+    expect(sql).toEqual(Object.fromEntries(ZONES.map((z) => [z.id, z.max])));
+  });
 });
