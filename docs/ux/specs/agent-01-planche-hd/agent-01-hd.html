@@ -1,0 +1,1948 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-look="C">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Assistant agent HD</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#eef0f4; --surface:#fff; --ink:#12141a; --muted:#4f5562; --line:rgba(18,20,26,.13); --soft:rgba(18,20,26,.05);
+    --accent:#a3195b; --accent-ink:#fff; --focus:#a3195b; --ok:#0f6b46; --bad:#b3122e; --user:#f1e7ee;
+    --shadow:0 1px 2px rgba(18,20,26,.06),0 8px 24px rgba(18,20,26,.07);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#050609; --surface:#090a0f; --ink:#f2f3f7; --muted:#a4aab7; --line:rgba(255,255,255,.13); --soft:rgba(255,255,255,.06);
+    --accent:#f08cba; --accent-ink:#1a0a12; --focus:#f08cba; --ok:#6fdcae; --bad:#ff8fa0; --user:#2a1722;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font:400 14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  button,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .muted{color:var(--muted)} .cap{font-size:12px}
+
+  /* barre de la maquette (hors produit) */
+  .demo-bar{height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--surface);font-size:12.5px;overflow-x:auto;white-space:nowrap}
+  .demo-bar b{font-weight:650;margin-right:4px}
+  .demo-bar .grp{display:flex;gap:3px;align-items:center}
+  .demo-bar button{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer}
+  .demo-bar button[aria-checked="true"],.demo-bar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+  .demo-bar select{height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;max-width:300px}
+
+  /* éditeur : rail, panneau d'outil (assistant), canevas */
+  .editor{display:grid;grid-template-columns:52px 360px minmax(0,1fr) 216px;height:calc(100svh - 44px);min-height:520px}
+  .rail{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+  .rail button{width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer;display:grid;place-items:center}
+  .rail button svg{width:18px;height:18px}
+  .rail button[aria-pressed="true"]{background:var(--soft);border-color:var(--line);color:var(--accent)}
+  .tool{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0;position:relative;transition:transform .22s ease,opacity .22s ease}
+  .tool[hidden]{display:none}
+  .tool.closing{transform:translateX(-14px);opacity:0}
+  .tool-head{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;border-bottom:1px solid var(--line)}
+  .tool-head h2{margin:0;font-size:14px;font-weight:650;flex:1}
+  #ed-tool-lead{width:28px;height:28px;position:relative;flex:none;display:none}
+  .has-msgs #ed-tool-lead{display:block}
+  .icon-btn{width:32px;height:32px;border-radius:8px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+  .icon-btn:hover{background:var(--soft)}
+  .canvas{padding:18px 22px;overflow:auto;min-width:0}
+  .canvas h1{margin:0 0 12px;font-size:15px;font-weight:650}
+  .steps{display:grid;gap:8px;max-width:560px}
+  .step{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:9px 12px;transition:box-shadow .5s ease,border-color .5s ease}
+  .step.cur{border-color:var(--accent)}
+  .step.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
+  .step b{display:block;font-weight:650}
+  .step span{color:var(--muted);font-size:13px}
+  .step small{float:right;color:var(--muted);font-size:11.5px}
+
+  /* panneau assistant (structure d'AssistantPanel.tsx) */
+  .ai-assistant{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+  .ai-as-context{margin:8px 14px 0;font-size:12px;color:var(--muted)}
+  .ai-as-cleared{margin:0 14px 6px;font-size:11.5px;color:var(--muted)}
+  .ai-as-unavailable{margin:6px 12px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:13px}
+  .ai-as-log{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;overscroll-behavior:contain}
+  .ai-as-msg{margin:10px 0 0;animation:msg-in .22s ease both}
+  @keyframes msg-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .ai-as-author{margin:0 0 2px;font-size:11.5px;font-weight:650;color:var(--muted)}
+  .ai-as-msg.is-user .ai-as-text{background:var(--user);border-radius:12px 12px 4px 12px;padding:8px 11px;margin-left:28px}
+  .ai-as-msg.is-user .ai-as-author{text-align:right}
+  .ai-as-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ai-as-text .caret{display:inline-block;width:2px;height:1em;margin-left:1px;vertical-align:-2px;background:var(--accent);animation:caret 1s steps(2) infinite}
+  @keyframes caret{50%{opacity:0}}
+  .ai-as-msg.is-error .ai-after{color:var(--bad);margin:0}
+  .ai-as-msg.is-error.resolved{opacity:.55}
+  .ai-as-note{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .ai-phase{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted)}
+  .ai-phase i{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;animation:dot 1.2s ease-in-out infinite}
+  @keyframes dot{50%{opacity:.25;transform:scale(.7)}}
+  .ai-progress{height:2px;border-radius:2px;margin:7px 0 0;background:var(--line);overflow:hidden;position:relative}
+  .ai-progress::after{content:"";position:absolute;inset:0;width:38%;border-radius:2px;background:linear-gradient(90deg,#19b8d6,#7b3dff,#e0218a);animation:prog 1.5s ease-in-out infinite}
+  @keyframes prog{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+  .ai-preview{margin:8px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;animation:msg-in .24s ease both;transition:border-color .3s ease,background-color .3s ease,opacity .3s ease}
+  .ai-preview h4{margin:0 0 4px;font-size:12px;font-weight:650}
+  .ai-before{margin:0 0 3px;color:var(--muted);text-decoration:line-through;font-size:13px}
+  .ai-after{margin:0}
+  .ai-actions{display:flex;gap:6px;margin:8px 0 0}
+  .ai-preview.is-applied{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,transparent)}
+  .ai-preview.is-ignored{opacity:.6}
+  .ai-preview .state{margin:6px 0 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .ai-preview.is-applied .state{color:var(--ok);font-weight:600}
+  .ai-mention{margin:6px 0 0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .ai-mention svg{width:12px;height:12px}
+  .btn{height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600;font-size:13px;transition:transform .12s ease,background-color .2s ease}
+  .btn:hover{background:var(--soft)}
+  .btn.pressed{transform:scale(.95)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn-primary:hover{background:var(--accent);filter:brightness(1.08)}
+  .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+  .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .ai-as-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 20px;text-align:center}
+  .ai-as-orb{width:96px;height:96px;position:relative}
+  .ai-as-empty-t{margin:0;font-size:15px;font-weight:620}
+  .ai-as-starters{display:grid;gap:6px;padding:0 12px 10px}
+  .ai-as-starters .btn{height:34px;text-align:left}
+  .has-msgs .ai-as-empty,.has-msgs .ai-as-starters{display:none}
+  .ai-assistant:not(.has-msgs) .ai-as-log{display:none}
+  .ai-new{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--composer-h,96px) + 10px);z-index:2;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font-size:12.5px;font-weight:600;animation:msg-in .2s ease both}
+  .ai-new[hidden]{display:none}
+
+  /* composeur collé en bas ; liseré discret pendant que l'assistant travaille */
+  .fd-composer{flex:none;margin:0 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);position:relative;transition:border-color .25s ease,box-shadow .25s ease}
+  .fd-composer:focus-within{border-color:var(--focus);box-shadow:0 0 0 2px color-mix(in srgb,var(--focus) 28%,transparent)}
+  .fd-composer__bar{position:relative}
+  .fd-composer::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:2px;opacity:0;transition:opacity .3s ease;
+    background:linear-gradient(90deg,#19b8d6,#7b3dff,#e0218a,#ffb02e,#19b8d6);background-size:200% 100%}
+  .is-busy .fd-composer::before{opacity:.9;animation:edge 2.6s linear infinite}
+  .is-error .fd-composer::before{opacity:.9;background:var(--bad);animation:none}
+  @keyframes edge{to{background-position:-200% 0}}
+  .fd-composer textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:10px 12px 4px;min-height:42px;max-height:168px;outline:none;line-height:1.45}
+  .fd-composer textarea:disabled{opacity:.5}
+  .fd-composer__bar{display:flex;align-items:center;gap:4px;padding:4px 8px 8px 8px}
+  .fd-composer__hint{flex:1;font-size:11.5px;color:var(--muted);min-height:16px;min-width:0;line-height:1.25}
+  .fd-composer__hint.warn{color:var(--bad)}
+  .model{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:3px 7px}
+  .send{width:32px;height:32px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;display:grid;place-items:center;flex:none}
+  .send[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+  .send svg{width:16px;height:16px}
+  .send.stop{background:var(--ink);color:var(--surface)}
+
+  /* composeur riche : contexte (+), autorisation (bouclier), modèle et effort */
+  .fd-chips{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 0}
+  .fd-chips:empty{display:none}
+  .chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 4px 0 8px;border-radius:7px;border:1px solid var(--line);background:var(--soft);font-size:12px}
+  .chip button{width:18px;height:18px;border:0;border-radius:5px;background:transparent;cursor:pointer;line-height:1}
+  .tool-btn{height:30px;min-width:30px;padding:0 7px;border-radius:9px;border:1px solid transparent;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);flex:none}
+  .tool-btn:hover,.tool-btn[aria-expanded="true"]{background:var(--soft);color:var(--ink)}
+  .tool-btn svg{width:16px;height:16px}
+  .tool-btn.sum{border-color:var(--line)}
+  .tool-btn.mode-auto{color:var(--accent)} .tool-btn.mode-read{color:var(--ok)}
+  .menu{position:absolute;z-index:6;bottom:calc(100% + 6px);left:0;min-width:250px;max-width:330px;padding:5px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);animation:msg-in .14s ease both}
+  .menu.right{left:auto;right:0}
+  .menu h5{margin:6px 8px 3px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .menu [role^="menuitem"]{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:center;width:100%;text-align:left;padding:6px 8px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-size:13px}
+  .menu [role^="menuitem"]:hover,.menu [role^="menuitem"]:focus-visible{background:var(--soft)}
+  .menu small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+  .menu .ic{width:20px;height:20px;display:grid;place-items:center;color:var(--accent);font-weight:700}
+  .menu .thumb{width:20px;height:14px;border-radius:3px;border:1px solid var(--line);background:linear-gradient(135deg,var(--soft),transparent);font-size:9px;display:grid;place-items:center;color:var(--muted)}
+  /* accueil */
+  .ai-hello{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(90deg,#1aa3c4,#7b3dff,#e0218a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  :root[data-theme="dark"] .ai-hello{background-image:linear-gradient(90deg,#5fe0ff,#b79bff,#ff8fc4)}
+  /* agent : plan, cartes d'action */
+  .ai-plan{margin:8px 0 0;padding:9px 11px 9px 30px;border:1px dashed var(--line);border-radius:12px}
+  .ai-plan li{margin:2px 0}
+  .act{margin:8px 0 0;border:1px solid var(--line);border-radius:12px;animation:msg-in .24s ease both;overflow:hidden}
+  .act-head{display:flex;align-items:center;gap:8px;padding:8px 10px}
+  .act-head b{flex:1;font-size:13px}
+  .act-head .sum{font-size:11.5px;color:var(--muted)}
+  .act-toggle{height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:12px}
+  .act-bar{height:2px;background:var(--line)} .act-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19b8d6,#7b3dff,#e0218a);transition:width .3s ease}
+  .act-list{list-style:none;margin:0;padding:2px 10px 4px}
+  .act-list li{padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+  .act-list li:first-child{border-top:0}
+  .act-row{display:flex;align-items:center;gap:8px}
+  .act-row .lab{flex:1;min-width:0}
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;white-space:nowrap;color:var(--muted)}
+  .st::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+  .st.running{color:var(--accent)} .st.running::before{border-top-color:transparent;animation:spin .8s linear infinite}
+  .st.done{color:var(--ok)} .st.done::before{background:currentColor}
+  .st.failed{color:var(--bad)} .st.failed::before{background:currentColor;border-radius:2px}
+  .st.cancelled,.st.declined{color:var(--muted);text-decoration:line-through}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .act-detail{margin:5px 0 0;padding:6px 8px;border-radius:8px;background:var(--soft);font-size:12.5px}
+  .act-detail[hidden]{display:none}
+  .act-warn{margin:6px 0 0;padding:7px 9px;border-radius:9px;border:1px solid var(--bad);color:var(--bad);font-size:12.5px}
+  .act-save{margin:0;padding:6px 10px;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted)}
+  .act-save:empty{display:none}
+  .act-save.saved{color:var(--ok)} .act-save.retry{color:var(--bad)}
+  .act-foot{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
+  .act-foot:empty{display:none}
+  .btn-sm{height:26px;padding:0 9px;font-size:12px}
+  .ux-modal-back{position:fixed;inset:0;background:rgba(10,11,15,.45);display:grid;place-items:center;z-index:50}
+  .ux-modal{width:min(440px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+  .ux-modal h2{margin:0 0 8px;font-size:17px;line-height:1.3}
+  .ux-modal p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+  .ux-modal .ux-rev{display:flex;gap:6px;align-items:center;font-size:12.5px}
+  .ux-modal .ai-actions{justify-content:flex-end;margin-top:14px;display:flex;gap:8px}
+  .act-wait{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .btn-danger{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+  .btn-danger:hover{background:var(--bad);filter:brightness(1.08)}
+  /* propriétés de la démo (outils de droite) */
+  .props{border-left:1px solid var(--line);background:var(--surface);padding:12px;overflow:auto;font-size:13px}
+  .props h2{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .prop{padding:7px 9px;border:1px solid var(--line);border-radius:10px;margin:0 0 6px;transition:box-shadow .5s ease,border-color .5s ease}
+  .prop b{display:block;font-size:11.5px;color:var(--muted);font-weight:650}
+  .prop.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
+  .prop .pop{margin:6px 0 0;padding:7px 8px;border-radius:8px;background:var(--soft);font-size:12.5px}
+  .tags{display:inline-flex;gap:4px;margin-left:6px;vertical-align:1px}
+  .tag{font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+  .step.gone{opacity:.35;text-decoration:line-through}
+
+  /* orbe : le canvas dépasse du gabarit (halo), le globe mesure exactement la taille demandée */
+  .stage{position:absolute;left:50%;top:50%;width:178.6%;aspect-ratio:1/1;transform:translate(-50%,-50%);pointer-events:none}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .22s ease}
+  .stage.gl-ok canvas{opacity:1}
+  .stage.swap canvas{opacity:0}
+  .fallback{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.5) 0 3%,transparent 16%),
+    radial-gradient(circle at 50% 50%,#070812 0 58%,#3b1c8a 66%,#19e3ff 70%,rgba(5,6,11,.9) 71%,rgba(5,6,11,0) 100%)}
+  .stage.gl-ok .fallback{opacity:0}
+
+  /* toast, loupe, sous-titre (les deux derniers : aides de lecture de la maquette, hors produit) */
+  .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px;border-radius:12px;background:var(--ink);color:var(--surface);
+    box-shadow:var(--shadow);animation:msg-in .22s ease both;font-size:13px}
+  .toast[hidden]{display:none}
+  .toast button{height:28px;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--surface) 40%,transparent);background:transparent;color:inherit;cursor:pointer;font-weight:600}
+  .loupe{position:fixed;right:234px;bottom:18px;z-index:3;width:168px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);font-size:11px;color:var(--muted);text-align:center}
+  .loupe canvas{width:150px;height:150px;display:block;margin:0 auto 4px}
+  .loupe[hidden]{display:none}
+  .caption{position:fixed;left:436px;right:420px;bottom:18px;z-index:3;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);font-size:13.5px;min-height:40px}
+  .caption[hidden]{display:none}
+  .caption span{color:var(--accent);font-weight:650;margin-right:6px}
+
+  @media (max-width:820px){
+    .editor{grid-template-columns:minmax(0,1fr)}
+    .rail,.canvas,.props{display:none}
+    .tool{border-right:0}
+    .loupe{width:112px;right:8px;bottom:auto;top:52px;padding:5px;font-size:9.5px}.loupe canvas{width:100px;height:100px}
+    .caption{left:8px;right:8px;bottom:auto;top:auto;position:static;margin:0;border-radius:0;border-width:1px 0 0;box-shadow:none;font-size:12.5px}
+    .editor{height:calc(100svh - 44px - var(--cap-h,0px))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .is-busy .fd-composer::before{opacity:.9}
+    .ai-progress::after{width:100%;opacity:.6}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="demo-bar" role="toolbar" aria-label="Réglages de la maquette (hors produit)">
+  <b>Maquette v6</b>
+  <button id="theme" type="button" aria-pressed="false">Sombre</button>
+  <span class="grp" id="looks" role="radiogroup" aria-label="Affichage de l’orbe sur fond clair"></span>
+  <label for="scn" class="muted">Situation</label>
+  <select id="scn"><option value="">Essai libre (tapez dans le panneau)</option></select>
+  <button id="replay" type="button">Rejouer</button>
+  <label class="muted"><input type="checkbox" id="net-down"> Panne réseau</label>
+  <label class="muted"><input type="checkbox" id="cut"> Assistant coupé</label>
+</div>
+
+<div class="editor" id="editor">
+  <nav class="rail" aria-label="Outils">
+    <button type="button" id="rail-ai" aria-pressed="true" aria-label="Assistant" aria-controls="tool">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg>
+    </button>
+    <button type="button" aria-label="Texte (inactif dans la maquette)" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg></button>
+    <button type="button" aria-label="Zones (inactif dans la maquette)" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg></button>
+  </nav>
+
+  <aside class="tool" id="tool" aria-labelledby="tool-title">
+    <header class="tool-head">
+      <div id="ed-tool-lead" aria-hidden="true"></div>
+      <h2 id="tool-title">Assistant</h2>
+      <button class="icon-btn" id="tool-close" type="button" aria-label="Fermer l’assistant">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="ai-assistant" id="ai">
+      <p class="ai-as-context" id="ai-context"></p>
+      <p class="ai-as-cleared" id="ai-as-cleared">La conversation est effacée à la fermeture.</p>
+      <p class="ai-as-unavailable" id="ai-cut" role="status" hidden>L’assistant est momentanément indisponible. Vos textes ne sont pas modifiés ; réessayez plus tard.</p>
+      <div class="ai-as-log" id="ai-log" role="log" aria-live="off" aria-busy="false" aria-label="Conversation avec l’assistant" tabindex="0"></div>
+      <div class="ai-as-empty">
+        <div class="ai-as-orb" id="orb-empty" aria-hidden="true">
+          <div class="stage" id="stage"><div class="fallback"></div><canvas id="orb" role="img" aria-label="Orbe de l’assistant"></canvas></div>
+        </div>
+        <p class="ai-hello">Bonjour Camille</p>
+        <p class="ai-as-empty-t">Que puis-je faire pour vous ?</p>
+      </div>
+      <div class="ai-as-starters" id="ai-starters"></div>
+      <button class="ai-new" id="ai-new" type="button" hidden>Nouveaux messages ↓</button>
+      <form class="fd-composer ai-as-form" id="composer">
+        <div class="fd-chips" id="ai-chips" aria-label="Contexte joint à la demande"></div>
+        <label class="sr-only" for="ai-input">Message à l’assistant</label>
+        <textarea id="ai-input" rows="1" maxlength="2000" placeholder="Posez une question sur cette démo…" aria-describedby="ai-as-cleared ai-hint"></textarea>
+        <div class="fd-composer__bar">
+          <button class="tool-btn" id="btn-plus" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Ajouter du contexte">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="tool-btn" id="btn-perm" type="button" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/></svg></button>
+          <span class="fd-composer__hint" id="ai-hint" role="status"></span>
+          <button class="tool-btn sum" id="btn-model" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+          <button class="send" id="ai-send" type="submit" aria-label="Envoyer" aria-disabled="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <main class="canvas" aria-label="Démo en cours d’édition (données fictives)">
+    <h1 id="demo-title">Boutique en ligne</h1>
+    <div class="steps" id="steps"></div>
+  </main>
+  <aside class="props" aria-label="Propriétés de la démo (données fictives)">
+    <h2>Propriétés</h2>
+    <div id="props"></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-undo">Annuler</button></div>
+<div class="loupe" id="loupe" hidden aria-hidden="true"><canvas id="loupe-c" width="300" height="300"></canvas>Orbe de l’en-tête, agrandie<br>(aide de lecture, hors produit)</div>
+<p class="caption" id="caption" hidden></p>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Interface (script classique) : la fenêtre de chat fonctionne même si le module 3D ne se charge pas. -->
+<script>
+(function(){
+  'use strict';
+  const $ = (id) => document.getElementById(id), root = document.documentElement;
+  const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, {detail}));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const STATES = {stopped:{label:'Arrêt'}, connecting:{label:'Connexion'}, listening:{label:'Écoute'}, receiving:{label:'Réception'}, thinking:{label:'Réflexion'},
+    searching:{label:'Recherche'}, speaking:{label:'Parole'}, paused:{label:'Pause'}, error:{label:'Erreur'}};
+  const LOOKS = {B:{name:'Médaillon'}, C:{name:'Aura'}, D:{name:'Cristal'}, E:{name:'Trait'}};
+  const ui = window.__orbeUI = {STATES, LOOKS, state:'stopped', look:'C', motion:'auto', dark:false, mic:{on:false, sample:() => 0, show(){}}};
+  const live = $('live'); const announce = (t) => { live.textContent = ''; live.textContent = t; };
+
+  /* ---------- pont vers l'orbe : les seuls appels dont le produit a besoin ---------- */
+  const calls = [];                                              // journal des appels (affiché par les tests)
+  function orbState(s){ if (ui.state === s) return; const prev = ui.state; ui.state = s; calls.push([+T.toFixed(2), 'setState', s]); emit('orbe:state', {state:s, prev}); }
+  function orbBurst(sec){ calls.push([+T.toFixed(2), 'burstMotion', sec]); emit('orbe:burst', {seconds:sec}); }
+  ui.setState = (s) => orbState(s); ui.setMotion = (m) => { ui.motion = m; emit('orbe:motion', {motion:m}); }; ui.burst = orbBurst;
+  ui.setLook = (k) => { if (!LOOKS[k]) return; ui.look = k; root.dataset.look = k; markLook(); emit('orbe:look', {look:k}); };
+  ui.setTheme = (d) => { ui.dark = !!d; root.dataset.theme = d ? 'dark' : 'light'; $('theme').setAttribute('aria-pressed', String(!!d)); emit('orbe:theme', {dark:!!d}); };
+  $('theme').addEventListener('click', () => ui.setTheme(!ui.dark));
+  const lookBtns = Object.keys(LOOKS).map((k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.look = k; b.textContent = k + ' ' + LOOKS[k].name;
+    b.addEventListener('click', () => ui.setLook(k)); $('looks').appendChild(b); return b; });
+  $('looks').addEventListener('keydown', (e) => { const ks = Object.keys(LOOKS), i = ks.indexOf(ui.look); let j = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % ks.length; else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i + ks.length - 1) % ks.length;
+    if (j < 0) return; e.preventDefault(); ui.setLook(ks[j]); lookBtns[j].focus(); });
+  function markLook(){ lookBtns.forEach(b => { const on = b.dataset.look === ui.look; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); }
+
+  /* ---------- horloge : celle de l'orbe (ui.tick), ou la sienne si three.js n'est pas chargé ---------- */
+  let T = 0; const timers = [];
+  const after = (sec, fn) => { const t = {at:T + sec, fn}; timers.push(t); return t; };
+  const cancel = (t) => { const i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); };
+  let co = null, coWait = 0;                                     // scénario en cours (générateur)
+  ui.tick = (dt) => {
+    T += dt;
+    for (let i = 0; i < timers.length; ) { if (timers[i].at <= T) { const t = timers.splice(i, 1)[0]; t.fn(); } else i++; }
+    streamTick();
+    if (co) { if (typeof coWait === 'number') coWait -= dt; while (co && (coWait === 'idle' ? !busy : coWait <= 0)) { const r = co.next(); if (r.done) { co = null; break; } coWait = r.value === undefined ? 0 : r.value; } }
+  };
+  ui.now = () => T;
+
+  /* ---------- données fictives : la démo et les réponses de l'assistant ---------- */
+  const DEMO = {title:'Boutique en ligne', step:3, steps:[
+    {t:'Bienvenue', b:'Découvrez la boutique en quelques clics.'}, {t:'Création du compte', b:'Renseignez votre e-mail puis validez.'},
+    {t:'Panier', b:'Ici vous pouvez voir les articles que vous avez mis dans votre panier et modifier les quantités si besoin.'},
+    {t:'Livraison', b:'Choisissez un mode de livraison.'}, {t:'Confirmation', b:'Votre commande est enregistrée.'}],
+    theme:'Clair', chapters:'Aucun', quiz:'Aucun', share:'Lien public, sans mot de passe', pub:'Brouillon'};
+  const initial = JSON.stringify(DEMO);
+  const MODEL = 'Auto';
+  const ANSWERS = {
+    simple:   {text:'Cette démo compte 5 étapes, de l’accueil à la confirmation de commande. L’étape 3, « Panier », est la plus longue à lire.'},
+    one:      {read:true, text:'Voici une version plus directe de la bulle de l’étape 3.', changes:[{n:3, f:'b', text:'Vérifiez vos articles et ajustez les quantités.'}]},
+    multi:    {read:true, text:'J’ai relu les 5 étapes. Trois textes gagnent à être raccourcis ; les autres sont déjà clairs.', changes:[
+                {n:2, f:'t', text:'Créer un compte'}, {n:3, f:'b', text:'Vérifiez vos articles et ajustez les quantités.'}, {n:4, f:'b', text:'Choisissez la livraison qui vous convient.'}]},
+    ambiguous:{text:'Je peux le faire de deux façons. Que voulez-vous raccourcir ?', chips:['Seulement l’étape 3', 'Toutes les étapes']},
+    offtopic: {text:'Je ne peux pas vous aider sur ce point : je travaille seulement sur les textes de cette démo. Je peux par exemple clarifier une étape ou vérifier la cohérence des titres.', chips:['Rendre l’étape plus claire']},
+    nochange: {read:true, text:'J’ai vérifié les titres et les bulles des 5 étapes : le ton est cohérent et rien ne se contredit.', note:'Aucune modification proposée.'},
+    long:     {read:true, text:'Voici une relecture complète.\n\nÉtape 1, « Bienvenue » : le texte est court et accueillant, je le garderais tel quel.\n\nÉtape 2, « Création du compte » : le titre est un nom, alors que les autres étapes décrivent une action. Un verbe à l’infinitif serait plus cohérent.\n\nÉtape 3, « Panier » : la bulle fait 23 mots. Sur un écran étroit elle occupe quatre lignes et cache une partie de la capture. Je propose de la réduire à une seule phrase.\n\nÉtape 4, « Livraison » : la consigne est claire, mais elle ne dit pas ce qui se passe ensuite. Une précision courte rassure.\n\nÉtape 5, « Confirmation » : rien à changer.\n\nEn résumé : deux textes à reprendre, les étapes 3 et 4. Les propositions sont juste en dessous.', changes:[
+                {n:3, f:'b', text:'Vérifiez vos articles et ajustez les quantités.'}, {n:4, f:'b', text:'Choisissez la livraison, puis passez au paiement.'}]},
+  };
+  // Agent : chaque action nomme l'outil de l'éditeur concerné, décrit l'avant / après, sait s'exécuter et rend sa fonction d'annulation.
+  const setStep = (n, patch, prop) => () => { const s = DEMO.steps[n - 1], old = {}; for (const k in patch) old[k] = s[k]; Object.assign(s, patch); redraw(n, prop); return () => { Object.assign(s, old); redraw(n, prop); }; };
+  const setProp = (k, v) => () => { const old = DEMO[k]; DEMO[k] = v; redraw(0, k); return () => { DEMO[k] = old; redraw(0, k); }; };
+  const both = (...fs) => () => { const us = fs.map(f => f()); return () => us.reverse().forEach(u => u()); };
+  Object.assign(ANSWERS, {
+    quiz: {read:true, plan:['Relire les étapes 2 à 4 pour en tirer les questions.', 'Ajouter une étape « Quiz » après l’étape 5.', 'Écrire 3 questions à choix unique, avec la bonne réponse.'],
+      text:'Voici le quiz : une nouvelle étape à la fin, avec 3 questions tirées des étapes 2 à 4.', agent:{title:'Quiz de 3 questions', actions:[
+        {tool:'Étapes', label:'Ajouter l’étape 6 « Quiz »', before:'5 étapes', after:'6 étapes, le quiz à la fin', run:() => { DEMO.steps.push({t:'Quiz', b:'Vérifiez ce que vous avez retenu.', quiz:true}); redraw(6); return () => { DEMO.steps.pop(); redraw(); }; }},
+        {tool:'Quiz', label:'Question 1 · le compte', before:'Aucune question', after:'« Que faut-il pour créer un compte ? » 3 réponses, 1 bonne', run:setProp('quiz', '1 question')},
+        {tool:'Quiz', label:'Question 2 · le panier', before:'1 question', after:'« Où modifie-t-on les quantités ? » 3 réponses, 1 bonne', run:setProp('quiz', '2 questions')},
+        {tool:'Quiz', label:'Question 3 · la livraison', before:'2 questions', after:'« Quand choisit-on la livraison ? » 3 réponses, 1 bonne', run:setProp('quiz', '3 questions')}]}},
+    voice: {read:true, text:'Je génère la voix off de chaque étape à partir du texte de sa bulle. La génération consomme des crédits : je vous demande d’abord votre accord.', agent:{title:'Voix off', each:.75, listen:true, gate:{title:'Générer la voix off de 5 étapes ?', label:'Générer 5 voix off', warn:'Voix « Claire », environ 24 s au total. Coût : 10 crédits.', rev:'Réversible : Annuler retire les voix ; l’audio précédent reste récupérable.'}, actions:[1, 2, 3, 4, 5].map(n => (
+        {tool:'Voix off', label:'Étape ' + n + ' · ' + ['Bienvenue', 'Création du compte', 'Panier', 'Livraison', 'Confirmation'][n - 1], before:'Pas de voix', after:'Voix « Claire », ' + [4, 5, 7, 4, 4][n - 1] + ' s', failOnce:n === 4, run:setStep(n, {voice:true}, 'voice')}))},
+      done:'La voix off est prête. Vous pouvez l’écouter ici ou la régler dans l’outil Voix off.'},
+    help: {text:'Pour publier cette démo avec un mot de passe :\n1. En haut de l’éditeur, cliquez sur **Partager**.\n2. Dans l’onglet **Accès**, choisissez **Avec un mot de passe**.\n3. Tapez le mot de passe dans le champ, puis cliquez sur **Enregistrer**.\n4. Revenez dans l’éditeur et cliquez sur **Publier**.', note:'Je n’ai rien modifié ni ouvert.'},
+    exporter: {text:'Je ne peux pas exporter les analytics à votre place : un export sort des données de l’éditeur, vous le faites vous-même. En quelques clics :\n1. En haut de l’éditeur, cliquez sur **Analytics**.\n2. Choisissez la **Période**.\n3. Cliquez sur **Exporter en CSV**.', note:'Je n’ai rien modifié ni ouvert.'},
+    polish: {read:true, text:'Je prépare la démo pour une présentation client, avec cinq réglages dans cinq outils.', agent:{title:'Préparation client', saveFailOnce:true, actions:[
+        {tool:'Thème', label:'Passer au thème de la marque', before:'Clair', after:'Marque (prune)', run:setProp('theme', 'Marque (prune)')},
+        {tool:'Chapitres', label:'Créer 2 chapitres', before:'Aucun', after:'« Compte » (1 à 2), « Commande » (3 à 5)', run:setProp('chapters', '2 chapitres')},
+        {tool:'Flou', label:'Masquer l’e-mail à l’étape 2', before:'E-mail visible sur la capture', after:'Zone floutée', run:setStep(2, {blur:true})},
+        {tool:'Zoom', label:'Zoomer sur le panier à l’étape 3', before:'Vue entière', after:'Zoom ×1,6 sur le panier', run:setStep(3, {zoom:true})},
+        {tool:'Bouton d’action', label:'Ajouter « Commander » à l’étape 5', before:'Aucun bouton', after:'Bouton « Commander » vers la boutique', run:setStep(5, {cta:true})}]},
+      done:'C’est fait. Chaque réglage reste modifiable dans son outil.'},
+    danger: {read:true, text:'Ces deux actions sont sensibles. Je ne les lance jamais sans votre accord, quel que soit le mode choisi.', agent:{title:'Actions sensibles', actions:[
+        {tool:'Étapes', label:'Supprimer les étapes 4 et 5', sensitive:'Supprimer 2 étapes', warn:'Les étapes 4 « Livraison » et 5 « Confirmation » seront retirées de la démo. Vous pourrez annuler.', before:'5 étapes', after:'3 étapes',
+          run:() => { const cut = DEMO.steps.splice(3, 2); redraw(); return () => { DEMO.steps.splice(3, 0, ...cut); redraw(4); }; }},
+        {tool:'Partage', label:'Publier la démo', sensitive:'Publier', warn:'La démo deviendra visible par toute personne qui a le lien. Vérifier avant publication : 0 point bloquant.', rev:'Réversible : vous pourrez la dépublier.', before:'Brouillon', after:'Publiée', run:setProp('pub', 'Publiée')}]}},
+  });
+  const pick = (q) => { const s = q.toLowerCase();
+    if (/quiz/.test(s)) return 'quiz'; if (/voix/.test(s)) return 'voice'; if (/mot de passe|publie avec|comment je/.test(s)) return 'help'; if (/export|analytics/.test(s)) return 'exporter';
+    if (/supprime|publie/.test(s)) return 'danger'; if (/client|prépare/.test(s)) return 'polish';
+    if (/météo|recette|blague/.test(s)) return 'offtopic';
+    if (/seulement l’étape|étape 3|plus claire|cette étape/.test(s)) return 'one';
+    if (/raccourci/.test(s)) return 'ambiguous';
+    if (/cohérence|vérifi/.test(s)) return 'nochange';
+    if (/relecture|détail|complète/.test(s)) return 'long';
+    if (/toutes|chaque|titres?|plusieurs/.test(s)) return 'multi';
+    if (/combien|quoi|qu’est-ce|\?$/.test(s)) return 'simple';
+    return 'one'; };
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  /* ---------- canevas de l'éditeur ---------- */
+  function drawSteps(flash){ $('steps').innerHTML = DEMO.steps.map((s, i) => '<div class="step' + (i + 1 === DEMO.step ? ' cur' : '') + '" data-n="' + (i + 1) + '"><small>Étape ' + (i + 1) + '</small><b></b><span></span></div>').join('');
+    [...$('steps').children].forEach((el, i) => { const s = DEMO.steps[i]; el.querySelector('b').textContent = s.t; el.querySelector('span').textContent = s.b;
+      const tags = ['voice:voix off', 'zoom:zoom', 'blur:flou', 'cta:bouton', 'quiz:quiz'].filter(k => s[k.split(':')[0]]).map(k => '<i class="tag">' + k.split(':')[1] + '</i>').join(''); if (tags) el.querySelector('b').insertAdjacentHTML('beforeend', '<span class="tags">' + tags + '</span>'); });
+    $('demo-title').textContent = DEMO.title + ' · ' + DEMO.steps.length + ' étapes';
+  }
+  const PROPS = {theme:'Thème', chapters:'Chapitres', quiz:'Quiz', voice:'Voix off', share:'Partage', pub:'Publication'};
+  function drawProps(flash){ const nv = DEMO.steps.filter(s => s.voice).length; $('props').innerHTML = '';
+    for (const k of Object.keys(PROPS)) { const d = el('div', 'prop'); d.dataset.k = k; d.appendChild(el('b', '', PROPS[k]));
+      d.appendChild(document.createTextNode(k === 'voice' ? (nv ? nv + ' étape' + (nv > 1 ? 's' : '') + ' sur ' + DEMO.steps.length : 'Aucune') : DEMO[k])); $('props').appendChild(d); }
+  }
+  const redraw = (step, prop) => { drawSteps(step); drawProps(prop); };
+
+  /* ---------- la fenêtre de chat ---------- */
+  const ai = $('ai'), log = $('ai-log'), input = $('ai-input'), sendBtn = $('ai-send'), hint = $('ai-hint'), tool = $('tool');
+  let msgs = 0, busy = false, stream = null, phaseEl = null, pending = [], lastQ = '', forced = null, orbTimer = null, stick = true, runCard = null;
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'}[c]));
+  const rich = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '');
+  const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+  function toBottom(force){ if (force) stick = true; if (stick) { log.scrollTop = log.scrollHeight; $('ai-new').hidden = true; } else if (busy || force === false) $('ai-new').hidden = false; }
+  log.addEventListener('scroll', () => { stick = nearBottom(); if (stick) $('ai-new').hidden = true; });
+  $('ai-new').addEventListener('click', () => { toBottom(true); input.focus(); });
+  const orbTo = (s, then) => { if (orbTimer) cancel(orbTimer); orbTimer = null; orbState(s); if (then) orbTimer = after(then.s, () => orbState(then.to)); };
+  function addMsg(role, text){
+    const m = el('div', 'ai-as-msg is-' + role); m.appendChild(el('p', 'ai-as-author', role === 'user' ? 'Vous' : 'Assistant'));
+    const p = el('p', role === 'error' ? 'ai-after' : 'ai-as-text', text); if (role === 'error') p.setAttribute('role', 'alert'); m.appendChild(p);
+    log.appendChild(m); msgs++; ai.classList.add('has-msgs'); tool.classList.add('has-msgs'); mountOrb(); return m;
+  }
+  function setBusy(b){ busy = b; ai.classList.toggle('is-busy', b); log.setAttribute('aria-busy', String(b));
+    sendBtn.classList.toggle('stop', b); sendBtn.setAttribute('aria-label', b ? 'Arrêter la réponse' : 'Envoyer');
+    sendBtn.innerHTML = b ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+    syncSend(); }
+  function syncSend(){ sendBtn.setAttribute('aria-disabled', String(!busy && (!input.value.trim() || isCut()))); }
+  const isCut = () => $('cut').checked;
+  function phase(text){ if (!phaseEl) { phaseEl = el('div', 'ai-as-msg is-assistant'); phaseEl.appendChild(el('p', 'ai-as-author', 'Assistant'));
+      const p = el('p', 'ai-phase'); p.appendChild(el('i')); p.appendChild(el('span')); phaseEl.appendChild(p); const bar = el('div', 'ai-progress'); bar.setAttribute('aria-hidden', 'true'); phaseEl.appendChild(bar); log.appendChild(phaseEl); }
+    phaseEl.querySelector('span').textContent = text; toBottom(); }
+  function endPhase(){ if (phaseEl) phaseEl.remove(); phaseEl = null; }
+  function clearPending(){ pending.forEach(cancel); pending = []; }
+
+  function send(text){
+    const q = text.trim();
+    if (!q) return;
+    if (busy) { hint.textContent = 'Une réponse est en cours. Arrêtez-la, ou attendez la fin pour envoyer.'; hint.classList.add('warn'); return; }   // messages enchaînés : rien n'est perdu
+    if (isCut()) return;
+    lastQ = q; ai.classList.remove('is-error'); hint.textContent = ''; hint.classList.remove('warn');
+    log.querySelectorAll('.is-error').forEach(e => e.classList.add('resolved'));
+    const um = addMsg('user', q); if (opts.chips.length || opts.plan) um.appendChild(el('p', 'ai-as-note', [opts.plan ? 'Mode Plan' : '', ...opts.chips].filter(Boolean).join(' · '))); opts.chips = []; drawChips();
+    input.value = ''; grow(); toBottom(true); input.focus();
+    setBusy(true); orbTo('receiving'); phase('Message reçu…'); announce('Message envoyé. L’assistant prépare sa réponse.');
+    const kind = forced || pick(q); forced = null; const a = ANSWERS[kind];
+    pending.push(after(.4, () => { orbTo('thinking'); phase('Réflexion…'); }));
+    if ($('net-down').checked) { pending.push(after(2.2, () => fail())); return; }
+    let t = {fast:1.1, bal:1.7, deep:2.6}[opts.effort];
+    if (a.read) { pending.push(after(t, () => { orbTo('searching'); phase('Lecture des étapes de la démo… 1 sur 5'); }));
+      for (let i = 2; i <= 5; i++) pending.push(after(t + (i - 1) * .42, () => phase('Lecture des étapes de la démo… ' + i + ' sur 5')));
+      t += 5 * .42 + .2; }
+    pending.push(after(t, () => startStream(a)));
+  }
+  function startStream(a){
+    endPhase(); orbTo('speaking');
+    const m = addMsg('assistant', ''); const p = m.querySelector('.ai-as-text'); p.setAttribute('aria-hidden', 'true');      // le flux n'est pas lu morceau par morceau
+    const caret = el('span', 'caret'); stream = {a, m, p, caret, shown:0, acc:0}; p.appendChild(caret); toBottom();
+  }
+  function streamTick(){
+    if (!stream) return; const s = stream; s.acc += 1 / 60 * 62;                    // environ 62 caractères par seconde
+    const n = Math.min(s.a.text.length, Math.floor(s.acc)); if (n === s.shown) return;
+    s.shown = n; s.p.innerHTML = rich(s.a.text.slice(0, n)); s.p.appendChild(s.caret); toBottom();
+    if (n >= s.a.text.length) finish(false);
+  }
+  function finish(stopped){
+    const s = stream; stream = null; if (!s) return; s.caret.remove(); s.p.removeAttribute('aria-hidden');
+    if (stopped) { s.m.appendChild(el('p', 'ai-as-note', 'Réponse interrompue.')); orbTo('stopped'); announce('Réponse interrompue.'); }
+    else {
+      (s.a.changes || []).forEach((c, i) => pending.push(after(.12 * (i + 1), () => { s.m.insertBefore(card(c), s.m.querySelector('.ai-mention')); toBottom(); })));
+      if (s.a.note) s.m.appendChild(el('p', 'ai-as-note', '✓ ' + s.a.note));
+      if (s.a.agent) agentPart(s.m, s.a);
+      if (s.a.chips) { const w = el('div', 'ai-chips'); s.a.chips.forEach(c => { const b = el('button', 'btn', c); b.type = 'button'; b.addEventListener('click', () => { if (/Seulement/.test(c)) forced = 'one'; if (/Toutes/.test(c)) forced = 'multi'; send(c); }); w.appendChild(b); }); s.m.appendChild(w); }
+      const men = el('p', 'ai-mention'); men.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>';
+      men.appendChild(document.createTextNode('Généré par IA · ' + modelText())); s.m.appendChild(men);
+      orbTo('speaking', {s:.6, to:'stopped'});
+      const k = (s.a.changes || []).length;
+      announce('Réponse de l’assistant : ' + s.a.text.replace(/\*\*/g, '') + (k ? ' ' + k + (k > 1 ? ' modifications proposées.' : ' modification proposée.') : ''));
+    }
+    setBusy(false); toBottom(); if (!stick) $('ai-new').hidden = false;
+  }
+  function stop(){ clearPending(); if (runCard) return runCard.halt(); if (stream) return finish(true); endPhase(); setBusy(false); orbTo('stopped');
+    const m = addMsg('assistant', ''); m.querySelector('.ai-as-text').remove(); m.appendChild(el('p', 'ai-as-note', 'Demande annulée avant la réponse.')); toBottom(); announce('Demande annulée.'); }
+  function fail(){ clearPending(); endPhase(); setBusy(false); orbTo('error'); ai.classList.add('is-error');
+    const m = addMsg('error', 'La proposition n’a pas pu être générée. Vérifiez votre connexion, puis réessayez.');
+    const b = el('button', 'btn', 'Réessayer'); b.type = 'button'; b.style.marginTop = '8px'; b.addEventListener('click', () => { b.remove(); send(lastQ); }); m.appendChild(b); toBottom(true); }
+  function card(c){
+    const st = DEMO.steps[c.n - 1], before = st[c.f];
+    const d = el('div', 'ai-preview'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Étape ' + c.n); d.appendChild(el('h4', '', 'Étape ' + c.n + (c.f === 't' ? ' · titre' : ' · bulle')));
+    const b = el('p', 'ai-before'); b.innerHTML = '<span class="sr-only">Avant : </span>'; b.appendChild(document.createTextNode(before)); d.appendChild(b);
+    const a = el('p', 'ai-after'); a.innerHTML = '<span class="sr-only">Après : </span>'; a.appendChild(document.createTextNode(c.text)); d.appendChild(a);
+    const act = el('div', 'ai-actions'), ap = el('button', 'btn btn-primary', 'Appliquer'), ig = el('button', 'btn', 'Ignorer'); ap.type = ig.type = 'button'; act.appendChild(ap); act.appendChild(ig); d.appendChild(act);
+    const settle = (cls, text) => { act.remove(); d.classList.add(cls); d.appendChild(el('p', 'state', text)); input.focus(); };
+    ap.addEventListener('click', () => { st[c.f] = c.text; drawSteps(c.n); settle('is-applied', '✓ Texte appliqué · enregistrement…'); const stEl = d.querySelector('.state'); after(.7, () => { if (stEl.isConnected) stEl.textContent = '✓ Texte appliqué · Enregistré'; });
+      orbTo('receiving', {s:1.3, to:'stopped'}); orbBurst(1.2);
+      toast('Texte appliqué.', () => { st[c.f] = before; drawSteps(c.n); d.classList.remove('is-applied'); d.querySelector('.state').remove(); d.appendChild(act); announce('Modification annulée.'); }); });
+    ig.addEventListener('click', () => { settle('is-ignored', 'Proposition ignorée.'); announce('Proposition ignorée.'); });
+    return d;
+  }
+  /* ---------- agent : plan, puis carte d'actions (en attente, en cours, fait, échoué, annulé) ---------- */
+  const ST = {pending:'En attente', running:'En cours', done:'Faite', failed:'Échouée', cancelled:'Annulée', declined:'Refusée'};
+  function agentPart(m, a){
+    if (opts.perm === 'read') { const ul = el('ol', 'ai-plan'); a.agent.actions.forEach(x => ul.appendChild(el('li', '', x.tool + ' : ' + x.label + '.'))); m.appendChild(ul);
+      m.appendChild(el('p', 'ai-as-note', 'Lecture seule : je décris ce que je ferais, sans rien modifier. Changez de mode (bouclier) pour appliquer.')); return; }
+    if (opts.plan && a.plan) { const ol = el('ol', 'ai-plan'); a.plan.forEach(x => ol.appendChild(el('li', '', x))); m.appendChild(ol);
+      const w = el('div', 'ai-actions'), go = el('button', 'btn btn-primary', 'Lancer le plan'), no = el('button', 'btn', 'Modifier la demande'); go.type = no.type = 'button'; w.appendChild(go); w.appendChild(no); m.appendChild(w);
+      go.addEventListener('click', () => { w.remove(); m.insertBefore(actionCard(a), m.querySelector('.ai-mention')); toBottom(); input.focus(); announce('Plan accepté. ' + a.agent.actions.length + ' actions à valider.'); });
+      no.addEventListener('click', () => { w.remove(); m.appendChild(el('p', 'ai-as-note', 'Plan abandonné. Rien n’a été modifié.')); input.value = lastQ; grow(); input.focus(); }); return; }
+    m.appendChild(actionCard(a));
+  }
+  function actionCard(a){
+    const spec = a.agent, acts = spec.actions.map(x => ({...x, st:'pending', undo:null})); let open = false;
+    const card = el('div', 'act'); card.setAttribute('role', 'group'); card.setAttribute('aria-label', spec.title);
+    const head = el('div', 'act-head'), title = el('b'), sum = el('span', 'sum'), tog = el('button', 'act-toggle', 'Détails'); tog.type = 'button'; tog.setAttribute('aria-expanded', 'false');
+    head.appendChild(title); head.appendChild(sum); head.appendChild(tog); card.appendChild(head);
+    const bar = el('div', 'act-bar'); bar.appendChild(el('i')); card.appendChild(bar);
+    const list = el('ul', 'act-list'); card.appendChild(list); const saveEl = el('p', 'act-save'); card.appendChild(saveEl); const foot = el('div', 'act-foot'); card.appendChild(foot);
+    // enregistrement : « Enregistrement… », puis « Enregistré », ou « Non enregistré · nouvel essai automatique » jusqu'à réussite
+    const SAVE = {saving:'Enregistrement…', saved:'✓ Enregistré', retry:'Non enregistré · nouvel essai automatique'};
+    function save(){ const set = (k) => { saveEl.className = 'act-save ' + k; saveEl.textContent = SAVE[k]; toBottom(); }; set('saving');
+      after(.7, () => { if (spec.saveFailOnce && !card.dataset.saveTried) { card.dataset.saveTried = 1; set('retry'); announce('Non enregistré. Nouvel essai automatique.'); after(2.4, () => { set('saved'); announce('Enregistré.'); }); } else set('saved'); }); }
+    const count = (s) => acts.filter(x => x.st === s).length;
+    const mk = (label, cls, fn) => { const b = el('button', 'btn btn-sm ' + (cls || ''), label); b.type = 'button'; b.addEventListener('click', fn); return b; };
+    function draw(){
+      const n = acts.length, d = count('done'); title.textContent = n + ' action' + (n > 1 ? 's' : '') + ' · ' + spec.title;
+      sum.textContent = ['done:faite:faites', 'running:en cours:en cours', 'failed:échouée:échouées', 'pending:en attente:en attente', 'cancelled:annulée:annulées', 'declined:refusée:refusées'].map(k => { const [s, one, many] = k.split(':'), c = count(s); return c ? c + ' ' + (c > 1 ? many : one) : ''; }).filter(Boolean).join(' · ');
+      bar.firstChild.style.width = (100 * (d + count('failed')) / n) + '%'; list.innerHTML = '';
+      acts.forEach((x, i) => { const li = el('li'), row = el('div', 'act-row'); row.appendChild(el('span', 'st ' + x.st, ST[x.st])); const lab = el('span', 'lab'); lab.appendChild(el('span', 'muted cap', x.tool + ' · ')); lab.appendChild(document.createTextNode(x.label)); row.appendChild(lab);
+        if (x.st === 'pending' && !x.sensitive && !runCard && !(spec.gate && !spec.gateOk)) row.appendChild(mk('Appliquer', '', () => runOne(i, endRun)));
+        if (x.st === 'failed' && !runCard) row.appendChild(mk('Réessayer', '', () => runOne(i, endRun)));
+        li.appendChild(row);
+        if (x.sensitive && x.st === 'pending') { li.appendChild(el('p', 'act-wait', 'En attente de votre confirmation')); if (!x.asked) { x.asked = true; uxConfirm({title:x.sensitive + ' ?', label:x.sensitive, warn:x.warn, rev:x.rev || 'Réversible : Annuler rétablit l’état précédent.', ok:() => runOne(i, endRun), cancel:() => { x.st = 'declined'; draw(); announce('Action refusée.'); }}); } }
+        const det = el('p', 'act-detail'); det.hidden = !open; det.innerHTML = '<span class="sr-only">Avant : </span><s class="muted"></s><br><span class="sr-only">Après : </span><span></span>'; det.querySelector('s').textContent = x.before; det.lastChild.textContent = x.after; li.appendChild(det); list.appendChild(li); });
+      foot.innerHTML = '';
+      if (spec.gate && !spec.gateOk && acts.some(x => x.st === 'pending')) foot.appendChild(el('p', 'act-wait', 'En attente de votre confirmation (crédits)'));
+      if (!runCard && !(spec.gate && !spec.gateOk)) { if (acts.some(x => x.st === 'pending' && !x.sensitive)) { foot.appendChild(mk('Tout appliquer', 'btn-primary', () => runAll())); foot.appendChild(mk('Ignorer', '', () => { acts.forEach(x => { if (x.st === 'pending' && !x.sensitive) x.st = 'declined'; }); draw(); announce('Actions ignorées.'); input.focus(); })); }
+        if (d) foot.appendChild(mk('Tout annuler', '', undoAll));
+        if (d && spec.listen) foot.appendChild(mk('Écouter l’étape 1', '', () => { orbTo('speaking', {s:2.6, to:'stopped'}); announce('Lecture de la voix off de l’étape 1.'); })); }
+      toBottom();
+    }
+    tog.addEventListener('click', () => { open = !open; tog.setAttribute('aria-expanded', String(open)); tog.textContent = open ? 'Masquer' : 'Détails'; draw(); });
+    function runOne(i, then){ const x = acts[i]; if (!runCard) { runCard = api; setBusy(true); orbTo('searching'); } x.st = 'running'; draw();
+      pending.push(after(spec.each || .6, () => { if (x.failOnce && !x.tried) { x.tried = true; x.st = 'failed'; } else { x.undo = x.run(); x.st = 'done'; } draw(); then(); })); }
+    function runAll(){ announce(spec.title + ' : ' + acts.filter(x => x.st === 'pending' && !x.sensitive).length + ' actions en cours.'); orbBurst(1.2); const next = () => { const i = acts.findIndex(x => x.st === 'pending' && !x.sensitive); if (i < 0) return endRun(); runOne(i, next); }; next(); }
+    function endRun(){ runCard = null; setBusy(false); const f = count('failed'), d = count('done'); draw(); if (d) save();
+      if (f) { orbTo('error', {s:2.2, to:'stopped'}); announce(d + ' actions faites, ' + f + ' échouée. Vous pouvez réessayer.'); }
+      else { orbTo('speaking', {s:1, to:'stopped'}); announce(d + (d > 1 ? ' actions faites.' : ' action faite.') + ' Tout annuler reste possible.'); if (a.done && !card.dataset.said && !acts.some(x => x.st === 'pending')) { card.dataset.said = 1; card.parentElement.insertBefore(el('p', 'ai-as-note', a.done), card.nextSibling); } }
+      input.focus(); toBottom(); }
+    function undoAll(){ acts.slice().reverse().forEach(x => { if (x.st === 'done') { x.undo(); x.st = 'cancelled'; } }); draw(); save(); orbTo('receiving', {s:.6, to:'stopped'}); announce('Tout est annulé. La démo est revenue à son état précédent.'); input.focus(); }
+    const api = {halt(){ acts.forEach(x => { if (x.st === 'running') x.st = 'pending'; }); runCard = null; setBusy(false); orbTo('stopped'); draw(); announce('Arrêté. Les actions déjà faites restent ; les autres attendent.'); }};
+    draw(); if (spec.gate) { if (opts.perm !== 'read') pending.push(after(.3, () => uxConfirm({...spec.gate, ok:() => { spec.gateOk = true; runAll(); }, cancel:() => { acts.forEach(x => { if (x.st === 'pending') x.st = 'declined'; }); draw(); announce('Génération annulée.'); }}))); }
+    else if (opts.perm === 'auto' && acts.some(x => !x.sensitive)) pending.push(after(.5, runAll));
+    return card;
+  }
+
+
+  /* MODAL-01 (AGENT-01 §1.1 et §5) : chaque action C passe par une fenêtre par-dessus l'écran courant, sans le changer */
+  let uxModalOpen = false; const uxQueue = [];
+  function uxConfirm(o){ if (uxModalOpen) { uxQueue.push(o); return; } uxModalOpen = true; const opener = document.activeElement;
+    const back = document.createElement('div'); back.className = 'ux-modal-back'; const d = document.createElement('div'); d.className = 'ux-modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'ux-mt');
+    d.innerHTML = '<h2 id="ux-mt"></h2><p class="ux-w"></p><p class="ux-rev"></p><div class="ai-actions"></div>'; d.querySelector('h2').textContent = o.title; d.querySelector('.ux-w').textContent = o.warn; d.querySelector('.ux-rev').textContent = o.rev || '';
+    const close = (ok) => { back.remove(); uxModalOpen = false; (ok ? o.ok : o.cancel)(); const n = uxQueue.shift(); if (n) uxConfirm(n); else input.focus(); };
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = 'Annuler'; no.onclick = () => close(false);
+    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn btn-danger'; yes.textContent = o.label; yes.onclick = () => close(true);
+    d.querySelector('.ai-actions').append(no, yes); back.appendChild(d); document.body.appendChild(back); no.focus(); announce('Confirmation demandée : ' + o.title); }
+
+  /* ---------- composeur riche : contexte (+, @, /), mode Plan, autorisation, modèle et effort ---------- */
+  const opts = {model:'auto', effort:'bal', perm:'ask', plan:false, chips:[]};
+  const MODELS = {auto:['Auto', 'Choisit le modèle selon l’effort'], standard:['Modèle standard', 'Nom donné dans la Console'], avance:['Modèle avancé', 'Nom donné dans la Console'], leger:['Modèle léger', 'Nom donné dans la Console']};
+  const EFFORTS = {fast:['Rapide', 'Réponse courte, tout de suite'], bal:['Équilibré', 'Recommandé'], deep:['Approfondi', 'Relit toute la démo, plus lent']};
+  const PERMS = {ask:['Me demander avant chaque modification', 'Rien ne change sans votre accord'], auto:['Appliquer et me laisser annuler', 'Les actions sensibles restent à confirmer'], read:['Lecture seule', 'Des conseils, aucune modification']};
+  const COMMANDS = {'/quiz':'Créer un quiz à partir des étapes', '/voix-off':'Générer la voix off', '/traduire':'Traduire la démo', '/chapitres':'Proposer des chapitres', '/verifier':'Vérifier la cohérence des textes'};
+  const modelText = () => MODELS[opts.model][0] + ' · ' + EFFORTS[opts.effort][0];
+  function drawChips(){ const c = $('ai-chips'); c.innerHTML = ''; const all = (opts.plan ? ['Mode Plan'] : []).concat(opts.chips);
+    all.forEach((t) => { const s = el('span', 'chip', t), x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Retirer ' + t); x.addEventListener('click', () => { if (t === 'Mode Plan') opts.plan = false; else opts.chips = opts.chips.filter(y => y !== t); drawChips(); input.focus(); }); s.appendChild(x); c.appendChild(s); });
+    grow(); }
+  function drawTools(){ $('btn-model').textContent = MODELS[opts.model][0] + ' · ' + EFFORTS[opts.effort][0]; $('btn-model').setAttribute('aria-label', 'Modèle et effort : ' + MODELS[opts.model][0] + ', ' + EFFORTS[opts.effort][0]);
+    const b = $('btn-perm'); b.className = 'tool-btn' + (opts.perm === 'auto' ? ' mode-auto' : opts.perm === 'read' ? ' mode-read' : ''); b.setAttribute('aria-label', 'Autorisation : ' + PERMS[opts.perm][0]); b.title = PERMS[opts.perm][0]; }
+  let menuEl = null, menuBtn = null;
+  function closeMenu(focus){ if (!menuEl) return; menuEl.remove(); menuEl = null; if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); if (focus) menuBtn.focus(); } menuBtn = null; }
+  function openMenu(btn, label, items, right){ closeMenu(); const m = el('div', 'menu' + (right ? ' right' : '')); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', label);
+    items.forEach(it => { if (it.head) return m.appendChild(el('h5', '', it.head));
+      const b = el('button'); b.type = 'button'; b.setAttribute('role', it.radio ? 'menuitemradio' : it.check !== undefined ? 'menuitemcheckbox' : 'menuitem'); if (it.radio || it.check !== undefined) b.setAttribute('aria-checked', String(!!it.on)); b.tabIndex = -1;
+      const ic = el('span', it.thumb ? 'thumb' : 'ic', it.thumb || (it.on ? '✓' : it.icon || '')); ic.setAttribute('aria-hidden', 'true'); b.appendChild(ic); const t = el('span', '', it.label); if (it.hint) t.appendChild(el('small', '', it.hint)); b.appendChild(t);
+      b.addEventListener('click', () => { const keep = it.keep; it.go(); if (!keep) closeMenu(false); }); m.appendChild(b); });
+    m.addEventListener('keydown', (e) => { const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement); let j = -1;
+      if (e.key === 'ArrowDown') j = (i + 1) % bs.length; else if (e.key === 'ArrowUp') j = (i + bs.length - 1) % bs.length; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = bs.length - 1;
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return closeMenu(true); } else if (e.key === 'Tab') return closeMenu(false); if (j >= 0) { e.preventDefault(); bs[j].focus(); } });
+    (btn.closest('.fd-composer__bar') || $('composer')).appendChild(m); menuEl = m; menuBtn = btn; btn.setAttribute('aria-expanded', 'true'); m.querySelector('button').focus({preventScroll:true}); }
+  document.addEventListener('pointerdown', (e) => { if (menuEl && !menuEl.contains(e.target) && e.target !== menuBtn && !menuBtn.contains(e.target)) closeMenu(false); });
+  const stepMenu = (btn) => openMenu(btn, 'Mentionner une étape', [{head:'Étapes de la démo'}].concat(DEMO.steps.map((s, i) => ({label:'Étape ' + (i + 1) + ' · ' + s.t, thumb:String(i + 1), go:() => { input.value = input.value.replace(/@$/, ''); const c = '@Étape ' + (i + 1) + ' · ' + s.t; if (!opts.chips.includes(c)) opts.chips.push(c); drawChips(); input.focus(); }}))));
+  const cmdMenu = (btn) => openMenu(btn, 'Commandes', [{head:'Commandes'}].concat(Object.keys(COMMANDS).map(c => ({label:c, hint:COMMANDS[c], icon:'/', go:() => { input.value = c + ' '; grow(); input.focus(); }}))));
+  $('btn-plus').addEventListener('click', () => menuBtn === $('btn-plus') ? closeMenu(true) : openMenu($('btn-plus'), 'Ajouter du contexte', [
+    {label:'Joindre une image ou un fichier', hint:'Capture, PDF, texte', icon:'⊕', go:() => { if (!opts.chips.includes('capture-panier.png')) opts.chips.push('capture-panier.png'); drawChips(); input.focus(); }},
+    {label:'Mentionner une étape', hint:'ou tapez @', icon:'@', keep:true, go:() => stepMenu($('btn-plus'))},
+    {label:'Commandes', hint:'ou tapez / en début de message', icon:'/', keep:true, go:() => cmdMenu($('btn-plus'))},
+    {label:'Mode Plan', hint:'L’assistant propose un plan avant d’agir', check:true, on:opts.plan, go:() => { opts.plan = !opts.plan; drawChips(); input.focus(); announce('Mode Plan ' + (opts.plan ? 'activé.' : 'désactivé.')); }}]));
+  $('btn-perm').addEventListener('click', () => menuBtn === $('btn-perm') ? closeMenu(true) : openMenu($('btn-perm'), 'Autorisation', [{head:'Ce que l’assistant peut faire'}].concat(Object.keys(PERMS).map(k => (
+    {label:PERMS[k][0], hint:PERMS[k][1], radio:true, on:opts.perm === k, go:() => { opts.perm = k; drawTools(); input.focus(); announce('Autorisation : ' + PERMS[k][0] + '.'); }})))));
+  $('btn-model').addEventListener('click', () => menuBtn === $('btn-model') ? closeMenu(true) : openMenu($('btn-model'), 'Modèle et effort', [{head:'Modèle'}].concat(Object.keys(MODELS).map(k => (
+    {label:MODELS[k][0], hint:MODELS[k][1], radio:true, on:opts.model === k, go:() => { opts.model = k; drawTools(); input.focus(); }})), [{head:'Effort'}], Object.keys(EFFORTS).map(k => (
+    {label:EFFORTS[k][0], hint:EFFORTS[k][1], radio:true, on:opts.effort === k, go:() => { opts.effort = k; drawTools(); input.focus(); }}))), true));
+  function onInput(){ grow(); const v = input.value; if (/(^|\s)@$/.test(v)) stepMenu($('btn-plus')); else if (v === '/') cmdMenu($('btn-plus')); }
+
+  let toastTimer = null, toastUndo = null;
+  function toast(text, undo){ $('toast-t').textContent = text; toastUndo = undo; $('toast').hidden = false; if (toastTimer) cancel(toastTimer); toastTimer = after(8, () => { $('toast').hidden = true; }); }
+  $('toast-undo').addEventListener('click', () => { $('toast').hidden = true; if (toastUndo) toastUndo(); });
+
+  // composeur : Entrée envoie, Maj+Entrée va à la ligne, Échap ferme ; la saisie n'est jamais bloquée
+  function grow(){ input.style.height = 'auto'; input.style.height = Math.min(168, input.scrollHeight) + 'px'; ai.style.setProperty('--composer-h', $('composer').offsetHeight + 'px');
+    const n = input.value.length; if (!hint.classList.contains('warn') || n >= 1600) { hint.classList.toggle('warn', n >= 2000); hint.textContent = n >= 2000 ? '2000 / 2000 · limite atteinte, la suite est coupée' : n >= 1600 ? n + ' / 2000' : ''; }
+    syncSend(); }
+  input.addEventListener('input', onInput);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } else if (e.key === 'Escape') closePanel(); });
+  $('composer').addEventListener('submit', (e) => { e.preventDefault(); if (busy) stop(); else send(input.value); });
+  ['Rendre l’étape plus claire', 'Ajouter un quiz à la fin', 'Vérifier la cohérence des textes'].forEach((s, i) => { const b = el('button', 'btn', s); b.type = 'button';
+    b.addEventListener('click', () => { if (isCut()) return; send(s); }); $('ai-starters').appendChild(b); });
+  function applyCut(){ const c = isCut(); $('ai-cut').hidden = !c; input.disabled = c; $('ai-starters').querySelectorAll('button').forEach(b => c ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled'));
+    if (c) { if (busy) stop(); orbTo('paused'); } else if (ui.state === 'paused') orbTo('stopped'); syncSend(); }
+  $('cut').addEventListener('change', applyCut);
+
+  // un seul orbe : 96 px dans l'état vide, 28 px dans l'en-tête dès le premier message (il y glisse)
+  const stage = $('stage');
+  function mountOrb(){ const to = msgs ? $('ed-tool-lead') : $('orb-empty'); if (stage.parentElement === to) return;
+    const a = stage.getBoundingClientRect(); to.appendChild(stage); const b = stage.getBoundingClientRect(); $('loupe').hidden = !msgs || !ui.engine;
+    if (!reduced.matches && a.width && b.width && stage.animate) stage.animate([{transform:'translate(-50%,-50%) translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(' + a.width / b.width + ')'},
+      {transform:'translate(-50%,-50%)'}], {duration:420, easing:'cubic-bezier(.2,.8,.2,1)'}); }
+  const lc = $('loupe-c').getContext('2d');
+  ui.afterRender = (cv) => { if ($('loupe').hidden) return; lc.fillStyle = getComputedStyle(tool).backgroundColor; lc.fillRect(0, 0, 300, 300); lc.drawImage(cv, 0, 0, 300, 300); };
+
+  // fermer / rouvrir : la conversation est effacée (comme dans le produit)
+  function closePanel(){ if (tool.hidden) return; clearPending(); stream = null; endPhase(); setBusy(false); tool.classList.add('closing'); $('rail-ai').setAttribute('aria-pressed', 'false');
+    after(reduced.matches ? 0 : .22, () => { tool.hidden = true; tool.classList.remove('closing'); log.innerHTML = ''; msgs = 0; ai.classList.remove('has-msgs', 'is-error'); tool.classList.remove('has-msgs'); $('toast').hidden = true; $('ai-new').hidden = true;
+      input.value = ''; hint.textContent = ''; grow(); mountOrb(); orbTo(isCut() ? 'paused' : 'stopped'); $('rail-ai').focus(); }); }
+  function openPanel(){ if (!tool.hidden) return; tool.hidden = false; $('rail-ai').setAttribute('aria-pressed', 'true'); stick = true; input.focus(); announce('Assistant ouvert. Nouvelle conversation.'); }
+  $('tool-close').addEventListener('click', closePanel);
+  $('rail-ai').addEventListener('click', () => tool.hidden ? openPanel() : closePanel());
+
+  /* ---------- situations jouées automatiquement (frise écrite ; mêmes fonctions que l'essai libre) ---------- */
+  const cap = $('caption');
+  const say = (who, text) => { cap.hidden = false; cap.innerHTML = '<span>' + who + '</span>'; cap.appendChild(document.createTextNode(text)); root.style.setProperty('--cap-h', cap.offsetHeight + 'px'); };
+  const snaps = ui.snaps = [];                                    // instants clés, pour les planches
+  const snap = (name) => snaps.push(name);
+  function* typeIn(text, dur){ const n = Math.max(1, Math.round(dur * 30)); for (let i = 1; i <= n; i++) { input.value = text.slice(0, Math.round(text.length * i / n)); onInput(); yield 1 / 30; } }
+  function* press(btn){ if (!btn) return; btn.classList.add('pressed'); btn.focus({preventScroll:true}); yield .16; btn.classList.remove('pressed'); btn.click(); }
+  const lastBtn = (label) => [...log.querySelectorAll('button')].filter(b => b.textContent === label).pop();
+  const firstBtn = (label) => [...log.querySelectorAll('button')].find(b => b.textContent === label);
+  function* ask(text, kind, dur){ say('Utilisateur', 'écrit sa demande.'); yield* typeIn(text, dur || Math.min(2.2, .5 + text.length / 45)); yield .25; forced = kind; send(input.value); }
+  const SCN = {
+    simple: {label:'1 · Question simple, réponse courte', run:function*(){
+      say('Orbe', 'Arrêt. État vide : grande orbe, un titre, trois suggestions.'); snap('etat-vide'); yield 1.6;
+      yield* ask('Combien d’étapes compte cette démo ?', 'simple'); say('Fenêtre', 'le message part, l’orbe glisse dans l’en-tête et passe en Réception. Retour visible en moins de 0,1 s.'); yield .3; snap('envoi'); yield 1;
+      say('Orbe', 'Réflexion + mouvement. Indicateur dans le journal, liseré discret sur le composeur, bouton Arrêter.'); snap('reflexion'); yield 1.2; say('Orbe', 'Parole, stable : la réponse courte arrive en flux.'); yield 'idle'; yield .8; snap('fin-de-reponse'); say('Fenêtre', 'fin de réponse : mention du modèle, bouton Envoyer de retour, l’orbe revient à l’Arrêt.'); yield 2.4; }},
+    changes: {label:'2 · Modifications : Appliquer, Annuler, Ignorer', run:function*(){
+      say('Orbe', 'Arrêt.'); yield 1;
+      yield* ask('Raccourcis les titres et les bulles de toutes les étapes', 'multi'); say('Fenêtre', 'envoi : Réception, puis Réflexion.'); yield 1.7;
+      say('Orbe', 'Recherche + mouvement : il lit les étapes, le journal dit où il en est.'); yield .9; snap('recherche'); yield 1.6;
+      say('Orbe', 'Parole, stable : la réponse arrive en flux.'); yield .5; snap('flux'); yield 'idle'; yield .6;
+      say('Fenêtre', 'fin de réponse : trois cartes avant / après, une par étape, et la mention du modèle.'); snap('cartes'); yield 1.6;
+      say('Utilisateur', 'clique sur Appliquer (étape 2). Orbe : mouvement court ; la carte confirme puis indique « Enregistré ».'); yield* press(firstBtn('Appliquer')); yield .5; snap('applique'); yield 2.2;
+      say('Utilisateur', 'clique sur Annuler dans le toast : le texte d’origine revient, la carte redevient une proposition.'); yield* press($('toast-undo')); yield 1.6;
+      say('Utilisateur', 'applique de nouveau, puis ignore la proposition suivante.'); yield* press(firstBtn('Appliquer')); yield 1.5; yield* press(firstBtn('Ignorer')); yield .4; snap('ignore'); yield 1.6;
+      yield* ask('Et seulement l’étape 3, en plus direct ?', 'one'); say('Fenêtre', 'demande sur une seule étape : une seule carte.'); yield 'idle'; yield 2; }},
+    long: {label:'3 · Réponse longue : défilement et « Nouveaux messages »', run:function*(){
+      yield .8; yield* ask('Fais une relecture complète, étape par étape', 'long'); say('Orbe', 'Réception, Réflexion, puis Recherche.'); yield 4.3;
+      say('Fenêtre', 'la réponse longue défile toute seule tant que l’utilisateur reste en bas.'); yield 3.2;
+      say('Utilisateur', 'remonte dans le journal pendant le flux : aucun saut forcé.'); for (let i = 0; i < 24; i++) { log.scrollTop -= 9; yield 1 / 30; } stick = false; toBottom(false); yield .6; snap('nouveaux-messages');
+      say('Fenêtre', 'un bouton « Nouveaux messages » apparaît ; le texte continue d’arriver sans bouger la lecture.'); yield 'idle'; yield 1.4;
+      say('Utilisateur', 'clique sur « Nouveaux messages » : retour en bas, le focus revient dans la saisie.'); yield* press($('ai-new')); yield 2.4; }},
+    stop: {label:'4 · Arrêter, erreur réseau, Réessayer, reprise', run:function*(){
+      yield .8; yield* ask('Fais une relecture complète, étape par étape', 'long'); say('Orbe', 'Réflexion, Recherche, puis Parole.'); yield 5.6;
+      say('Utilisateur', 'clique sur Arrêter : le flux s’arrête net, le texte déjà reçu reste, l’orbe revient à l’Arrêt.'); yield* press(sendBtn); yield .5; snap('arrete'); yield 2;
+      $('net-down').checked = true; yield* ask('Rends l’étape 3 plus claire', 'one'); say('Fenêtre', 'envoi pendant une panne réseau.'); yield 2.6;
+      say('Orbe', 'Erreur : rouge, immobile, lent « non ». Message d’erreur avec Réessayer, liseré rouge fixe.'); snap('erreur'); yield 2.8;
+      $('net-down').checked = false; say('Utilisateur', 'clique sur Réessayer : reprise, l’erreur passe en retrait, la demande repart.'); yield* press(lastBtn('Réessayer')); yield .6; snap('reprise'); yield 'idle'; yield 2; }},
+    clarify: {label:'5 · Précision demandée, refus poli, aucune modification', run:function*(){
+      yield .8; yield* ask('Raccourcis le texte', 'ambiguous'); say('Fenêtre', 'demande ambiguë : l’assistant pose une question, avec deux réponses possibles au plus.'); yield 'idle'; yield .5; snap('precision'); yield 1.6;
+      say('Utilisateur', 'choisit « Seulement l’étape 3 ».'); yield* press(lastBtn('Seulement l’étape 3')); yield 'idle'; yield 1.8;
+      yield* ask('Quelle est la météo demain ?', 'offtopic'); say('Fenêtre', 'demande hors sujet : refus poli, sans carte, avec une piste utile.'); yield 'idle'; yield .5; snap('refus'); yield 2;
+      yield* ask('Vérifie la cohérence des textes', 'nochange'); say('Fenêtre', 'rien à changer : l’assistant le dit clairement, aucune carte.'); yield 'idle'; yield .5; snap('aucune-modification'); yield 2; }},
+    typing: {label:'6 · Texte long collé, messages enchaînés, fermeture', run:function*(){
+      yield .8; say('Utilisateur', 'colle un texte très long : le champ grandit jusqu’à 8 lignes, puis défile ; un compteur apparaît près de la limite.');
+      input.value = ('Voici le brief complet de la démo, à respecter mot pour mot. ' + 'La boutique s’adresse à des clients pressés, sur mobile, qui veulent commander en moins d’une minute. ').repeat(11) + 'Rends l’étape 3 plus claire.'; grow(); input.scrollTop = input.scrollHeight; yield .8; snap('texte-long'); yield 2.4;
+      forced = 'one'; send(input.value); say('Fenêtre', 'envoi : le message long est affiché en entier dans le journal, le champ reprend sa taille.'); yield 1.4;
+      say('Utilisateur', 'tape déjà la suite et appuie sur Entrée pendant la réponse : rien n’est perdu, le brouillon reste, un rappel s’affiche.'); yield* typeIn('Et l’étape 4 ?', .7); send(input.value); yield .5; snap('messages-enchaines'); yield 'idle'; yield .6;
+      say('Utilisateur', 'envoie le brouillon dès que la réponse est finie.'); forced = 'one'; send(input.value); yield 'idle'; yield 1.2;
+      say('Utilisateur', 'ferme le panneau.'); yield* press($('tool-close')); yield 1.2; snap('ferme');
+      say('Utilisateur', 'le rouvre : la conversation est effacée, comme annoncé sous la ligne de contexte.'); yield* press($('rail-ai')); yield .6; snap('rouvert'); yield 2.2; }},
+    cut: {label:'7 · Assistant indisponible', run:function*(){
+      $('cut').checked = true; applyCut(); say('Fenêtre', 'assistant indisponible : bandeau dès l’ouverture, suggestions et saisie désactivées. Orbe en Pause, immobile.'); yield .6; snap('indisponible'); yield 3.4;
+      $('cut').checked = false; applyCut(); say('Fenêtre', 'le service revient : tout se réactive, l’orbe repasse à l’Arrêt.'); yield 1.6;
+      yield* ask('Rends l’étape 3 plus claire', 'one'); yield 'idle'; yield 1.6; }},
+  };
+  const item = (text) => menuEl && [...menuEl.querySelectorAll('button')].find(b => b.children[1].firstChild.textContent.startsWith(text));
+  const cardBtn = (label) => [...document.querySelectorAll('.ux-modal button')].find(b => b.textContent.startsWith(label)) || [...log.querySelectorAll('.act button, .ai-actions button, .ai-as-msg > button')].filter(b => b.textContent.startsWith(label)).pop();
+  Object.assign(SCN, {
+    composer: {label:'9 · Composeur : contexte, @, /, Plan, autorisation, modèle et effort', run:function*(){
+      say('Fenêtre', 'accueil : salutation, une question, trois suggestions. Le composeur a trois commandes de plus, pas davantage.'); snap('accueil'); yield 1.8;
+      say('Utilisateur', 'ouvre « + Ajouter du contexte » : joindre, mentionner une étape, commandes, mode Plan.'); yield* press($('btn-plus')); yield .5; snap('menu-contexte'); yield 1.8;
+      say('Utilisateur', 'choisit « Mentionner une étape » : la liste des étapes, avec vignette.'); yield* press(item('Mentionner')); yield .5; snap('menu-etapes'); yield 1.4; yield* press(item('Étape 3')); yield .9;
+      say('Utilisateur', 'tape « / » : les commandes s’ouvrent toutes seules.'); yield* typeIn('/', .2); yield .5; snap('menu-commandes'); yield 1.6; yield* press(item('/verifier')); yield .8;
+      say('Utilisateur', 'ouvre le bouclier : trois modes d’autorisation, aucun « sans restriction ».'); yield* press($('btn-perm')); yield .5; snap('menu-autorisation'); yield 2.2; yield* press(item('Lecture seule')); yield .8;
+      say('Utilisateur', 'ouvre Modèle et effort : un seul menu, trois niveaux d’effort, le résumé reste sur le bouton.'); yield* press($('btn-model')); yield .5; snap('menu-modele-effort'); yield 2.2; yield* press(item('Approfondi')); yield 1;
+      say('Utilisateur', 'envoie. En lecture seule, l’assistant conseille et ne modifie rien.'); input.value = 'Prépare la démo pour un client'; grow(); yield .6; forced = 'polish'; send(input.value); yield 'idle'; yield .6; snap('lecture-seule'); yield 2.6; }},
+    quiz: {label:'10 · Agent : quiz de 3 questions (plan, aperçu, Appliquer, Tout annuler)', run:function*(){
+      yield .6; say('Utilisateur', 'active le mode Plan, puis demande un quiz.'); yield* press($('btn-plus')); yield .5; yield* press(item('Mode Plan')); yield .5;
+      yield* ask('Ajoute un quiz de 3 questions à la fin', 'quiz'); say('Orbe', 'Réception, Réflexion, puis Recherche + mouvement : il relit les étapes.'); yield 'idle'; yield .5;
+      say('Fenêtre', 'mode Plan : l’assistant propose d’abord un plan. Rien n’est encore modifié.'); snap('plan'); yield 2.6;
+      say('Utilisateur', 'lance le plan : la carte d’actions liste chaque changement, en attente.'); yield* press(cardBtn('Lancer le plan')); yield .6; snap('actions-en-attente'); yield 1.6;
+      say('Utilisateur', 'déplie les détails : avant / après pour chaque action.'); yield* press(cardBtn('Détails')); yield .6; snap('actions-details'); yield 2;
+      say('Utilisateur', 'applique d’abord une seule action, étape par étape.'); yield* press(log.querySelector('.act-row button')); yield 'idle'; yield 1.2;
+      say('Utilisateur', 'puis « Tout appliquer ». Orbe : mouvement court, Recherche pendant l’exécution, Parole à la fin.'); yield* press(cardBtn('Tout appliquer')); yield 1; snap('actions-en-cours'); yield 'idle'; yield 1.5; snap('actions-faites'); yield 1.6;
+      say('Utilisateur', 'clique sur « Tout annuler » : la démo revient à son état précédent.'); yield* press(cardBtn('Tout annuler')); yield .6; snap('actions-annulees'); yield 2.4; }},
+    voice: {label:'11 · Agent : voix off sur toutes les étapes (progression, échec, Réessayer)', run:function*(){
+      yield .6; say('Utilisateur', 'choisit « Appliquer et me laisser annuler », puis demande la voix off.'); yield* press($('btn-perm')); yield .5; yield* press(item('Appliquer et')); yield .5;
+      yield* ask('Mets une voix off sur toutes les étapes', 'voice'); say('Orbe', 'Réception, Réflexion, Recherche.'); yield 'idle'; yield .6; say('Fenêtre', 'la génération consomme des crédits : fenêtre de confirmation, même dans ce mode.'); snap('confirmation-credits'); yield 1.6; yield* press(cardBtn('Générer 5 voix off')); yield .2;
+      say('Fenêtre', 'la carte avance étape par étape : en cours, puis fait. Orbe en Recherche + mouvement.'); yield 1.8; snap('progression'); yield 'idle'; yield .4;
+      say('Fenêtre', 'une étape a échoué : la carte le dit, l’orbe passe en Erreur, le reste est fait.'); snap('action-echouee'); yield 2.6;
+      say('Utilisateur', 'clique sur Réessayer pour l’étape 4.'); yield* press(cardBtn('Réessayer')); yield 'idle'; yield .8; snap('voix-prete'); say('Orbe', 'Parole : c’est prêt. Les étapes portent la marque « voix off ».'); yield 2;
+      say('Utilisateur', 'écoute l’étape 1 : l’orbe parle, stable.'); yield* press(cardBtn('Écouter')); yield 3.2; }},
+    help: {label:'12 · Aide en étapes, sans navigation (mot de passe, export)', run:function*(){
+      yield .6; yield* ask('Comment je publie avec un mot de passe ?', 'help'); say('Orbe', 'Réception, Réflexion, puis Parole. Aucune Recherche : il n’a pas besoin de lire la démo.'); yield 'idle'; yield .6;
+      say('Fenêtre', 'réponse d’aide : des étapes numérotées, les libellés à cliquer en gras. Aucun bouton, aucun changement d’écran : l’utilisateur garde la main.'); snap('aide'); yield 4;
+      yield* ask('Exporte les analytics', 'exporter'); say('Fenêtre', 'demande que l’assistant ne peut pas faire : il le dit, puis explique comment le faire soi-même.'); yield 'idle'; yield .6; snap('refus-avec-etapes'); yield 4; }},
+    tools: {label:'13 · Agent : cinq outils d’un coup, puis actions sensibles à confirmer', run:function*(){
+      yield .6; say('Utilisateur', 'est en mode « Appliquer et me laisser annuler ».'); yield* press($('btn-perm')); yield .5; yield* press(item('Appliquer et')); yield .5;
+      yield* ask('Prépare la démo pour un client', 'polish'); say('Orbe', 'Recherche + mouvement : il agit dans cinq outils, à gauche comme à droite.'); yield 'idle'; yield 1.4; snap('cinq-outils-en-cours'); yield 'idle'; yield .8; snap('cinq-outils-faits');
+      say('Fenêtre', 'la carte indique l’enregistrement : ici un premier essai échoue, « Non enregistré · nouvel essai automatique », puis « Enregistré ».'); snap('non-enregistre'); yield 2.6; snap('enregistre');
+      say('Fenêtre', '« 5 actions », dépliable, avec avant / après. Rien n’est surligné ni déplacé dans l’éditeur. « Tout annuler » reste là.'); yield* press(cardBtn('Détails')); yield 2.6;
+      yield* ask('Supprime les étapes 4 et 5 et publie la démo', 'danger'); say('Fenêtre', 'actions sensibles : même dans ce mode, chacune attend une confirmation explicite.'); yield 'idle'; yield .8; snap('confirmation-suppression'); yield 2.6;
+      say('Utilisateur', 'confirme la suppression…'); yield* press(cardBtn('Supprimer 2 étapes')); yield .6; snap('confirmation-publication'); yield 'idle'; yield 1.4;
+      say('Utilisateur', '…et refuse la publication. La démo reste en brouillon.'); yield* press(cardBtn('Annuler')); yield .6; snap('sensible-confirmee-refusee'); yield 2.6; }},
+  });
+  SCN.mobile = {label:'8 · Mobile 390 px', run:function*(){ yield* SCN.changes.run(); }};
+  SCN.mobileAgent = {label:'14 · Mobile 390 px, agent', run:function*(){ yield* SCN.quiz.run(); }};
+  function reset(){ co = null; timers.length = 0; pending = []; stream = null; phaseEl = null; busy = false; forced = null; T = T; snaps.length = 0; calls.length = 0;
+    Object.assign(DEMO, JSON.parse(initial)); redraw(); closeMenu(false); runCard = null; Object.assign(opts, {model:'auto', effort:'bal', perm:'ask', plan:false, chips:[]}); drawTools(); drawChips(); tool.hidden = false; $('rail-ai').setAttribute('aria-pressed', 'true'); log.innerHTML = ''; msgs = 0; stick = true;
+    ai.classList.remove('has-msgs', 'is-error', 'is-busy'); tool.classList.remove('has-msgs'); $('toast').hidden = true; $('ai-new').hidden = true; cap.hidden = true; root.style.setProperty('--cap-h', '0px');
+    $('net-down').checked = false; $('cut').checked = false; applyCut(); input.value = ''; hint.textContent = ''; hint.classList.remove('warn'); setBusy(false); grow(); mountOrb(); orbState('stopped'); }
+  ui.play = (name) => { reset(); $('scn').value = SCN[name] ? name : ''; if (!SCN[name]) return; co = SCN[name].run(); coWait = 0; };
+  ui.playing = () => !!co; ui.SCN = SCN; ui.calls = calls; ui.reset = reset;
+  for (const k of Object.keys(SCN)) { const o = document.createElement('option'); o.value = k; o.textContent = SCN[k].label; $('scn').appendChild(o); }
+  $('scn').addEventListener('change', () => ui.play($('scn').value)); $('replay').addEventListener('click', () => ui.play($('scn').value));
+
+  $('ai-context').textContent = 'Démo : ' + DEMO.title + ' · Étape ' + DEMO.step;
+  let last = performance.now();
+  requestAnimationFrame(function own(now){ if (!ui.engine) ui.tick(Math.min(.1, Math.max(0, now - last) / 1000)); last = now; requestAnimationFrame(own); });
+  markLook(); ui.setTheme(matchMedia('(prefers-color-scheme: dark)').matches); redraw(); drawTools(); grow();
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const ui = window.__orbeUI;
+const ORDER = Object.keys(ui.STATES);
+const stage = document.getElementById('stage');
+
+/* ------------------------------------------------------------------ */
+/*  Paramètres par état. Chaque paramètre appartient à une famille     */
+/*  (corps, points, ligne, lumière, mouvement) qui a son propre ressort */
+/*  et son propre retard : le mouvement se transmet d'un élément à     */
+/*  l'autre au lieu de fondre d'un bloc.                               */
+/* ------------------------------------------------------------------ */
+const BASE = {
+  spin:.07, rate:1, drift:0, sway:.04, flow:.32, bow:0, gaze:0,
+  scale:1, breath:.012, breathRate:.8,
+  gather:0, orbit:0, flatten:0, hollow:0, settle:0, vortex:0, scatter:0, pSize:1,
+  amp:.2, lWave:1, lPacket:0, lHarm:0, lSine:0, lPulse:0, lHelix:0, lKink:0, len:1, gap:0, tilt:.34, halo:1, thick:1,
+  bright:.95, pBright:.9, spec:1, rim:1, glow:.55, hold:0, beat:0, sweep:0, voice:0, listen:0, err:0, connect:0,
+  mr:.3, mg:.45, mb:1,
+};
+const FAMILY = {
+  spin:'motion', rate:'motion', drift:'motion', sway:'motion', flow:'motion', bow:'motion', gaze:'motion',
+  scale:'body', breath:'body', breathRate:'body',
+  gather:'points', orbit:'points', flatten:'points', hollow:'points', settle:'points', vortex:'points', scatter:'points', pSize:'points',
+  amp:'line', lWave:'line', lPacket:'line', lHarm:'line', lSine:'line', lPulse:'line', lHelix:'line', lKink:'line', len:'line', gap:'line',
+  tilt:'line', halo:'line', thick:'line',
+};                                              // tout le reste : 'light'
+//            pulsation rad/s, amortissement, retard (s) après le clic
+const SPRING = {light:[5.2, 1, 0], body:[7.6, .5, .12], points:[5.6, .62, .18], line:[6.8, .52, .24], motion:[3.6, .85, .12]};
+const P = {
+  stopped:    {spin:.03, scale:.92, settle:1, amp:.08, lWave:.6, len:.4, tilt:.04, bright:.74, pBright:.66, pSize:.95, breath:.026, breathRate:1.15,
+               glow:.3, rim:.75, flow:.14, spec:.75, sway:.025, mr:.42, mg:.5, mb:.8},
+  connecting: {spin:.16, vortex:1, connect:1, bow:5.2, amp:.12, lWave:.5, len:.36, tilt:.34, bright:.95, flow:.42, glow:.68, rim:1.05, pBright:1.05,
+               mr:.1, mg:.89, mb:1},
+  listening:  {spin:.05, listen:1, bow:1, scale:1.03, amp:.24, lWave:.08, lPacket:1, tilt:0, hollow:1, breath:.018, breathRate:1.1,
+               bright:1.05, pBright:1, rim:1.3, glow:.78, flow:.5, mr:.12, mg:.82, mb:1},
+  receiving:  {spin:.08, beat:1, amp:.2, lWave:.1, lPulse:1, tilt:.12, bright:1.05, pBright:1, glow:.68, gather:.14, mr:.5, mg:.3, mb:1},
+  thinking:   {spin:.045, orbit:1, amp:.19, lWave:0, lSine:1, tilt:.3, flow:.5, bright:.95, glow:.6, pSize:1.08, mr:.64, mg:.3, mb:1},
+  searching:  {spin:.34, sweep:1, gaze:1, amp:.12, lWave:.8, len:.92, tilt:.2, flow:.9, bright:1.05, pBright:.8, glow:.7, rim:1.15,
+               mr:1, mg:.2, mb:.75},
+  speaking:   {spin:.14, voice:1, scale:1.05, amp:.3, lWave:.25, lHarm:1, tilt:.26, flow:.8, bright:1.25, halo:1.35, spec:1.9, rim:1.3,
+               glow:.95, pBright:1.05, mr:1, mg:.32, mb:.6},
+  paused:     {rate:.1, hold:1, spin:.04, scale:.955, amp:.05, lWave:.5, gap:1, len:.84, tilt:0, bright:.62, pBright:.45, breath:.014, glow:.32,
+               rim:.75, spec:.6, mr:1, mg:.66, mb:.2},
+  error:      {err:1, scatter:1, lKink:1, gap:1, spin:.02, scale:.97, amp:.15, lWave:.25, len:.66, tilt:-.08, bright:1, flow:.15, glow:.85,
+               rim:1.15, pBright:.85, mr:1, mg:.16, mb:.25},
+};
+// Entrée dans un état : anticipation (retrait + écrasement), élan, étirement, hochement, roulis, impulsion de rotation,
+// onde, déplacement vertical, torsion du nuage de points.
+const ENTER = {
+  stopped:    {ant:.5, pop:.2,  sq:-.5, nod:.5,  roll:0,   spin:-.4, wave:.35, y:-.5, tw:-.5},
+  connecting: {ant:.8, pop:.7,  sq:.5,  nod:-.3, roll:0,   spin:.8,  wave:.7,  y:0,   tw:1.2},
+  listening:  {ant:.7, pop:.9,  sq:.6,  nod:.9,  roll:0,   spin:.1,  wave:.65, y:.25, tw:.5},
+  receiving:  {ant:1,  pop:1.1, sq:-.9, nod:.4,  roll:0,   spin:.2,  wave:1,   y:-.2, tw:-.4},
+  thinking:   {ant:.6, pop:.5,  sq:.3,  nod:-.7, roll:.2,  spin:.3,  wave:.5,  y:.1,  tw:-1.1},
+  searching:  {ant:.8, pop:.6,  sq:.4,  nod:-.2, roll:.4,  spin:1.3, wave:.6,  y:0,   tw:1},
+  speaking:   {ant:1,  pop:1.2, sq:1,   nod:-.45,roll:0,   spin:.4,  wave:.9,  y:.3,  tw:.6},
+  paused:     {ant:.3, pop:.1,  sq:-.6, nod:.3,  roll:0,   spin:-.5, wave:.2,  y:-.5, tw:-.3},
+  error:      {ant:1,  pop:.5,  sq:-.8, nod:.25, roll:.3,  spin:-.5, wave:.85, y:-.2, tw:-.7},
+};
+/* ------------------------------------------------------------------ */
+/*  Mouvement : une couche qui se combine avec l'état, pas un état.    */
+/*  auto  : intensité utilisée quand setMotion('auto') (réglage par    */
+/*          défaut) ; max : plafond, quelle que soit la demande.       */
+/*  Le tracé donne le sens du déplacement dans chaque état.            */
+/* ------------------------------------------------------------------ */
+const MOTION = {
+  stopped:    {auto:0,   max:.35, path:'drift'},     // immobile ; une légère dérive reste possible sur demande
+  connecting: {auto:.7,  max:1,   path:'settle'},    // se balance puis se cale au centre
+  listening:  {auto:.08, max:.15, path:'drift'},     // presque immobile : il écoute
+  receiving:  {auto:.4,  max:1,   path:'bounce'},    // élan court
+  thinking:   {auto:.75, max:1,   path:'orbit'},     // tourne autour d'une idée
+  searching:  {auto:1,   max:1,   path:'explore'},   // va voir à plusieurs endroits
+  speaking:   {auto:.06, max:.15, path:'drift'},     // posé : la voix porte
+  paused:     {auto:0,   max:0,   path:'drift'},     // aucun mouvement
+  error:      {auto:0,   max:0,   path:'drift'},     // aucun mouvement
+};
+const KEYS = Object.keys(BASE);
+const TARGET = Object.fromEntries(ORDER.map(s => [s, {...BASE, ...P[s]}]));
+
+/* ------------------------------------------------------------------ */
+/*  Rendu                                                              */
+/* ------------------------------------------------------------------ */
+const canvas = document.getElementById('orb');
+// Pas de MSAA : chaque élément est adouci dans son shader (bord du verre et du disque en analytique, points et ligne
+// en gaussiennes).
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:false, premultipliedAlpha:true, powerPreference:'high-performance'});
+// Petites tailles (96 px dans l'état vide, 28 px dans l'en-tête) : le canvas garde au moins 168 px réels de côté
+const DPR = () => { const w = canvas.clientWidth || 300; return Math.min(6, Math.max(Math.min(window.devicePixelRatio || 1, 2), 168 / w)); };
+renderer.setPixelRatio(DPR());
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const CAM_DIST = 6, SPHERE_NDC = .56;                         // rayon apparent du globe (fraction de la demi-largeur)
+const halfFov = Math.atan(Math.tan(Math.asin(1 / CAM_DIST)) / SPHERE_NDC);
+const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(halfFov * 2), 1, .1, 20);
+camera.position.set(0, 0, CAM_DIST);
+
+const reducedMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = reducedMQ.matches;
+reducedMQ.addEventListener?.('change', e => reduced = e.matches);
+
+const f = (v) => ({value:v});
+const U = {
+  uTime:f(0), uTheme:f(0), uDpr:f(DPR()), uRes:f(new THREE.Vector2(1, 1)), uScale:f(1),
+  uCenter:f(new THREE.Vector2()), uRadius:f(SPHERE_NDC), uOuter:f(1.62), uSquash:f(new THREE.Vector2(1, 1)), uWob:f(new THREE.Vector4()), uDeform:f(0),
+  uFlash:f(0), uEnergy:f(.16), uGain:f(1),
+  uInk:f(0), uGlassK:f(1), uPxK:f(1), uMood:f(new THREE.Vector3(.3, .45, 1)),
+  uMoodPrev:f(new THREE.Vector3(.3, .45, 1)), uMoodNew:f(new THREE.Vector3(.3, .45, 1)), uWipe:f(1),
+  uRot:f(new THREE.Matrix3()), uMotion:f(1), uVel:f(new THREE.Vector2()), uArc:f(0), uArcDir:f(new THREE.Vector2(1, 0)),
+  uBreath:f(0), uGather:f(0), uOrbit:f(0), uOrbitPh:f(0), uFlatten:f(0), uHollow:f(0), uDrift:f(0), uPLag:f(0), uTwist:f(0),
+  uSettle:f(0), uVortex:f(0), uVortexPh:f(0), uScatter:f(0),
+  uPBright:f(1), uPSize:f(1),
+  uBeat:f(new THREE.Vector4(1, 0, 1, 0)), uKick:f(0), uKickPh:f(1),
+  uRingPh:f(new THREE.Vector3(1, 1, 1)), uRingAmp:f(new THREE.Vector3()), uRingDir:f(new THREE.Vector3(1, 1, 1)),
+  uSweep:f(0), uSweepAng:f(0), uSearchPos:f(0), uConnect:f(0), uConnectOn:f(0), uArcAng:f(0), uConnectPos:f(0),
+  uVoice:f(0), uVoiceF:f(0), uListen:f(0), uListenF:f(0), uErr:f(0), uErrPulse:f(0),
+  uFlow:f(0), uAmp:f(.2), uBright:f(1), uHalo:f(1), uThick:f(1), uLWave:f(1), uLPacket:f(0), uLHarm:f(0), uLSine:f(0), uLPulse:f(0),
+  uLHelix:f(0), uLKink:f(0), uLen:f(1), uGap:f(0), uTilt:f(.34), uLinePluck:f(0),
+  uSpec:f(1), uRim:f(1), uGlow:f(.5), uRpx:f(100), uSlosh:f(0), uPtr:f(new THREE.Vector2()), uHover:f(0),
+};
+
+const GLSL_COMMON = /* glsl */`
+  const vec3 CYAN   = vec3(0.10, 0.89, 1.00);
+  const vec3 BLUE   = vec3(0.17, 0.38, 1.00);
+  const vec3 VIOLET = vec3(0.50, 0.22, 1.00);
+  const vec3 PINK   = vec3(1.00, 0.17, 0.62);
+  const vec3 AMBER  = vec3(1.00, 0.66, 0.16);
+  const vec3 RED    = vec3(1.00, 0.16, 0.25);
+  const vec3 PRUNE  = vec3(0.64, 0.10, 0.36);
+  const float PI = 3.14159265, TAU = 6.2831853;
+  // Ligne de marque : cyan -> violet -> rose -> ambre
+  vec3 neon(float x){
+    vec3 c = mix(CYAN, VIOLET, smoothstep(0.08, 0.42, x));
+    c = mix(c, PINK, smoothstep(0.40, 0.70, x));
+    return mix(c, AMBER, smoothstep(0.74, 0.97, x));
+  }
+  // Palette cyclique pour l'iridescence du verre (cyan, bleu, violet, rose)
+  vec3 irid(float h){
+    h = fract(h) * 4.0; float f = smoothstep(0.0, 1.0, fract(h));
+    if (h < 1.0) return mix(CYAN, BLUE, f);
+    if (h < 2.0) return mix(BLUE, VIOLET, f);
+    if (h < 3.0) return mix(VIOLET, PINK, f);
+    return mix(PINK, CYAN, f);
+  }
+  float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float vnoise(vec3 x){
+    vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+  }
+  float wrapPi(float a){ return mod(a + PI, TAU) - PI; }
+  // gaussiennes sans pow() : nettement moins cher en rendu logiciel
+  float g2(float x){ return exp(-x * x); }
+  float g4(float x){ x *= x; return exp(-x * x); }
+  float max3(vec3 c){ return max(c.r, max(c.g, c.b)); }
+  // Membrane : la silhouette ondule de quelques pour cent avec la voix (2 et 3 lobes qui glissent), jamais plus.
+  // dir : direction unitaire dans le plan de l'écran ; w : amplitudes et phases précalculées (aucune trigonométrie par pixel).
+  float wobble(vec2 dir, vec4 w){
+    float c = dir.x, s = dir.y;
+    return 2.0 * s * c * w.x + (c * c - s * s) * w.y + (3.0 * s - 4.0 * s * s * s) * w.z - (4.0 * c * c * c - 3.0 * c) * w.w;
+  }
+  // Lumière -> encre : sur un verre clair, une lumière additive devient une teinte saturée posée en transparence.
+  vec4 toInk(vec3 e, float k){
+    float m = max3(e); vec3 h = e / max(m, 1e-4);
+    h *= mix(vec3(0.82), h, 0.55);
+    float a = clamp(m * k, 0.0, 1.0);
+    return vec4(h * a, a);
+  }
+`;
+
+// Prémultiplié « un / un-moins-alpha » : avec alpha = 0 c'est un additif pur (lumière sur fond sombre),
+// avec alpha > 0 c'est une encre posée (affichage Nacre). Un seul réglage sert donc aux deux rendus.
+function lightBlend(mat){
+  mat.blending = THREE.CustomBlending; mat.blendEquation = THREE.AddEquation;
+  mat.blendSrc = THREE.OneFactor; mat.blendDst = THREE.OneMinusSrcAlphaFactor;
+  mat.blendEquationAlpha = THREE.AddEquation;
+  mat.blendSrcAlpha = THREE.OneFactor; mat.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  return mat;
+}
+
+/* ---------- 1. Fond : sombre (inchangé), ou Médaillon / Aura / Nacre sur fond clair ---------- */
+// Une variante de shader est compilée par affichage (#define LOOK) : en rendu logiciel, les branches « if (uniform) »
+// sont toutes exécutées ; avec des variantes, chaque affichage ne paie que son propre calcul.
+const LOOK_ID = {dark:0, B:1, C:2, D:3, E:4};
+const GLASS_K = {dark:1, B:1, C:1, D:.26, E:0};      // présence du verre (film irisé, reflets) dans chaque affichage
+const allMaterials = [];
+const keep = (m) => { allMaterials.push(m); return m; };
+const makeBackdrop = (look) => keep(new THREE.ShaderMaterial({
+  defines:{LOOK:look}, uniforms:U, transparent:true, depthTest:false, depthWrite:false, premultipliedAlpha:true,   // la sortie est déjà prémultipliée
+  vertexShader:/* glsl */`
+    varying vec2 vNdc;
+    void main(){ vNdc = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader:/* glsl */`
+    ${GLSL_COMMON}
+    uniform vec2 uCenter, uRes, uSquash, uArcDir; uniform vec3 uMood; uniform vec4 uWob; uniform float uArc, uPxK;
+    uniform float uRadius, uOuter, uTheme, uGlow, uErr, uErrPulse, uVoice, uListen, uTime, uConnect, uKick, uKickPh,
+                  uDeform, uFlash, uEnergy;
+    varying vec2 vNdc;
+    void main(){
+      vec2 q = (vNdc - uCenter); q.x *= uRes.x / uRes.y;
+      // suit l'écrasement / étirement et la membrane du verre (seulement quand il y en a)
+      if (uDeform > 0.5) q /= uSquash * (1.0 + wobble(q / max(length(q), 1e-5), uWob));
+      float len = length(q);
+      float d = len / uRadius;                           // 1.0 = bord du globe
+      if (d > uOuter + 0.02) discard;
+      float dither = (hash(vec3(gl_FragCoord.xy, 1.7)) - 0.5) / 255.0;
+
+      // halo d'état, juste autour du verre ; onde de transition qui quitte le bord.
+      // uFlash (éclat de transition) et uEnergy (énergie de l'état) sont calculés une fois par image, pas par pixel.
+      float kr = uKick * (1.0 - uKickPh), flash = uFlash, energy = uEnergy;
+      float ang = 0.0, wave = 0.0, arc = 0.0;
+      vec3 tint = vec3(0.0); float ring = 0.0;
+      if (d > 0.66 && d < (kr > 0.002 ? 1.6 : 1.4)) {    // le halo n'existe qu'autour du bord : inutile de le calculer ailleurs
+        ang = atan(q.y, q.x);
+        if (kr > 0.002) wave = kr * g2((d - 1.02 - 0.4 * uKickPh) / 0.07) * smoothstep(0.55, 0.8, uKickPh + 0.4);
+        tint = mix(CYAN, PINK, 0.5 + 0.5 * sin(ang + 2.2 + uTime * 0.05));
+        tint = mix(mix(tint, VIOLET, 0.35), uMood, 0.45);
+        tint = mix(tint, RED, uErr);
+        // Mouvement : le halo s'éclaire du côté où l'orbe se dirige (seul signe du mouvement en « mouvement réduit »)
+        float lead = 0.5 + 0.5 * dot(q / max(len, 1e-5), uArcDir); lead *= lead * lead;
+        arc = uArc * lead;
+        ring = g2((d - 1.03) / 0.13) * (energy + 0.5 * arc) + wave * 0.5;
+      }
+      float inner = d < 1.0 ? (1.0 - d * d * (3.0 - 2.0 * d)) * 0.04 : 0.0;
+      vec3 dark = mix(vec3(0.012, 0.014, 0.03), vec3(0.008, 0.009, 0.02), uTheme);
+      vec3 body = dark + tint * ring * uGlow + vec3(0.03, 0.05, 0.12) * inner;
+      vec4 o = vec4(0.0);
+      // (utilisés seulement par les affichages sur fond clair)
+      float px = 2.0 * uPxK / (uRes.y * uRadius), along = 0.5;  // un pixel, en unités de rayon
+      #if LOOK != 0
+        vec2 dir = q / max(len, 1e-5);
+        along = 0.5 + 0.5 * dot(dir, vec2(0.91, 0.41));  // 0 en bas à gauche, 1 en haut à droite : sens de la ligne néon
+      #endif
+
+      #if LOOK == 0
+      {
+        // Thème sombre : long fondu, nul avant le bord du canvas
+        float s = 1.0 - smoothstep(0.99, uOuter, d);
+        float a = clamp(s * s * (3.0 - 2.0 * s) + dither, 0.0, 1.0);
+        o = vec4(body * a, a);
+      }
+      #endif
+      #if LOOK == 1
+      {
+        // B. Médaillon : laque noire à bord net, liseré néon, ombre portée
+        float RB = 1.1;
+        float disc = 1.0 - smoothstep(RB - px, RB + px, d);
+        vec3 col = body;
+        float bez = smoothstep(1.0, 1.015, d);
+        float lq = 0.5 + 0.5 * dot(dir, vec2(-0.6, 0.8));
+        col += bez * vec3(0.05, 0.055, 0.09) * lq * lq;          // brillant de laque
+        vec3 hl = mix(mix(neon(along * 0.96 + 0.02), uMood, 0.18), RED, uErr);
+        // le liseré s'épaissit et s'éclaire avec l'état : il porte la voix, l'écoute et l'onde de transition
+        float hw = 1.5 + 2.2 * (uVoice + 0.7 * uListen) + 2.6 * flash + 1.0 * uErr * uErrPulse;
+        float hair = g2((d - (RB - (0.9 + hw) * px)) / (hw * px));
+        col = mix(col, hl * (0.95 + 0.6 * energy + 0.5 * flash + 0.9 * arc), hair);
+        vec2 qs = q - vec2(0.0, -0.2 * uRadius);
+        float ds = length(qs * vec2(1.0, 1.1)) / uRadius;
+        float sh = 1.0 - smoothstep(0.7, 1.52, ds); sh = sh * sh * 0.5;
+        float amb = (1.0 - smoothstep(RB, RB + 0.2, d)); amb = amb * amb * 0.3;
+        float sa = clamp(max(sh, amb) + dither, 0.0, 1.0) * (1.0 - disc);
+        // lueur colorée posée sur la page autour de la laque (voix, écoute, erreur, transition)
+        float gl = (1.0 - smoothstep(RB, RB + 0.34, d)); gl *= gl;
+        float ga = clamp(gl * (0.9 * uVoice + 0.55 * uListen + 0.5 * uErr * uErrPulse + 0.8 * flash + 0.25 * uConnect + 0.9 * arc), 0.0, 0.8) * (1.0 - disc);
+        vec3 sc = vec3(0.06, 0.05, 0.16) * sa * (1.0 - ga) + hl * ga;
+        o = vec4(col * disc + sc, disc + sa + ga - sa * ga);
+      }
+      #endif
+      #if LOOK == 2
+      {
+        // C. Aura : globe sombre, halo coloré lumineux, aucun noir autour
+        float disc = 1.0 - smoothstep(1.0 - px, 1.0 + px, d);
+        vec3 col = vec3(0.014, 0.014, 0.045) + tint * ring * uGlow + vec3(0.03, 0.05, 0.12) * inner;
+        vec3 ac = neon(along * 0.94 + 0.03 + 0.04 * sin(uTime * 0.17));
+        ac = mix(mix(ac, uMood, 0.22), RED, uErr);
+        float lobes = 1.0 + 0.2 * sin(ang * 2.0 + uTime * 0.21) + 0.12 * sin(ang * 3.0 - uTime * 0.16 + 1.0);
+        float e2 = clamp(uGlow + 0.5 * uVoice + 0.35 * uListen + 0.3 * uErr * uErrPulse + 0.3 * uConnect + 0.6 * flash, 0.0, 1.6);
+        float w = 0.11 * lobes * (0.75 + 0.55 * e2) * (1.0 + 0.9 * arc);
+        float x = max(d - 1.0, 0.0);
+        float au = (0.72 + 0.2 * e2) * exp(-x / w) + 0.2 * exp(-x / (w * 2.6)) + wave * 0.55;
+        au = clamp(au, 0.0, 1.0) * (1.0 - smoothstep(uOuter * 0.72, uOuter, d));
+        au = clamp(au + dither * 2.0, 0.0, 1.0) * (1.0 - disc);
+        o = vec4(col * disc + ac * au, disc + au);
+      }
+      #endif
+      #if LOOK >= 3
+      // Deux affichages pensés pour une page blanche (Cristal, Trait) : rien de flou ni de voilé, le blanc reste visible.
+      float disc = 1.0 - smoothstep(1.0 - px, 1.0 + px, d);
+      vec3 wash = mix(mix(neon(along * 0.9 + 0.05), uMood, 0.3), RED, uErr);
+      // énergie de l'état portée par un trait net (jamais un halo flou) : voix, écoute, erreur, transition, direction du mouvement
+      float live = clamp(0.9 * uVoice + 0.6 * uListen + 0.45 * uErr * uErrPulse + 0.8 * flash + 0.25 * uConnect + 0.9 * arc, 0.0, 1.4);
+      #endif
+      #if LOOK == 3
+      {
+        // D. Cristal : verre transparent, le blanc se voit à travers. Liseré fin, ombre de contact courte, reflet coloré au sol.
+        float r2 = clamp(d, 0.0, 1.0); r2 *= r2;
+        float lens = r2 * r2 * (0.05 + 0.05 * live) * disc;                          // la lentille fonce à peine vers le bord
+        vec3 lensCol = mix(vec3(0.30, 0.33, 0.52), wash, 0.55);
+        float hw = 0.9 + 2.2 * live;
+        float halo2 = g2((d - (1.0 + (2.2 + hw) * px)) / (hw * px)) * (0.25 + 0.6 * min(live, 1.0));   // second trait, juste hors du verre
+        float wv = wave > 0.0 ? clamp(wave * 1.2, 0.0, 0.6) : 0.0;
+        vec2 qs = (q - vec2(0.0, -1.0 * uRadius)) * vec2(1.0, 3.6);
+        float ds = length(qs) / uRadius;
+        float sh = 1.0 - smoothstep(0.1, 0.95, ds); sh = sh * sh * 0.2;               // ombre de contact
+        float ca = g2(ds / 0.36) * (0.3 + 0.35 * min(live, 1.0));                     // lumière colorée concentrée sous le verre
+        float oa = clamp(sh + dither, 0.0, 1.0);
+        vec3 oc = vec3(0.16, 0.18, 0.3) * oa; oc = oc * (1.0 - ca) + wash * ca; oa = oa + ca - oa * ca;
+        float la = clamp(halo2 + wv, 0.0, 1.0);
+        oc = oc * (1.0 - la) + wash * la; oa = oa + la - oa * la;
+        o = vec4(lensCol * lens, lens) + vec4(oc, oa) * (1.0 - disc);
+      }
+      #endif
+      #if LOOK == 4
+      {
+        // E. Trait : aucun volume, aucune ombre. Un cercle net aux couleurs de la marque ; son épaisseur porte l'état.
+        float hw = 1.5 + 2.6 * live;
+        float line = g4((d - 1.0) / ((hw + 0.6) * px));
+        float wv = wave > 0.0 ? clamp(wave * 1.3, 0.0, 0.7) : 0.0;
+        float la = clamp(line * 0.96 + wv * (1.0 - line) + dither, 0.0, 1.0);
+        vec3 lc = wash * mix(vec3(0.9), wash, 0.45);
+        o = vec4(lc * la, la);
+      }
+      #endif
+      float safe = 1.0 - smoothstep(0.9, 0.995, max(abs(vNdc.x), abs(vNdc.y)));
+      gl_FragColor = (o + vec4(dither) * step(0.002, o.a)) * safe;
+    }`,
+}));
+const backdropMats = {0:makeBackdrop(0)};
+const backdrop = new THREE.Mesh(new THREE.BufferGeometry(), backdropMats[0]);
+backdrop.geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1,-1,0, 3,-1,0, -1,3,0], 3));
+backdrop.frustumCulled = false; backdrop.renderOrder = 0;
+scene.add(backdrop);
+
+/* ---------- 2. Assemblage : « rig » (position, écrasement / étirement) > « orb » (rotation) > verre ---------- */
+const rig = new THREE.Group();
+const orb = new THREE.Group();
+scene.add(rig); rig.add(orb);
+
+const glassVS = /* glsl */`
+  ${GLSL_COMMON}
+  uniform float uTime, uSlosh; uniform vec4 uWob;
+  varying vec3 vN, vV, vObjN, vObjH, vWorldN;
+  varying vec2 vNoise;
+  void main(){
+    vObjN = normalize(position);
+    // les reflets ont un peu d'inertie : ils glissent légèrement dans le verre quand la rotation change
+    float cs = cos(uSlosh), sn = sin(uSlosh);
+    vObjH = vec3(cs * vObjN.x + sn * vObjN.z, vObjN.y, -sn * vObjN.x + cs * vObjN.z);
+    vWorldN = normalize(mat3(modelMatrix) * normal);
+    float t = uTime;
+    vNoise = vec2(vnoise(vObjN * 1.7 + vec3(0.0, t * 0.05, t * 0.035)),
+                  vnoise(vObjN * 2.6 - vec3(t * 0.04, 0.0, t * 0.03) + 7.0));
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    // membrane : la silhouette ondule dans le plan de l'écran (même formule que le fond, donc aucun décalage)
+    vec2 c = modelViewMatrix[3].xy, dd = mv.xy - c;
+    mv.xy = c + dd * (1.0 + wobble(dd / max(length(dd), 1e-5), uWob));
+    vN = normalize(normalMatrix * normal); vV = -mv.xyz;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const glassFS = (back) => /* glsl */`
+  ${GLSL_COMMON}
+  uniform float uTime, uSpec, uRim, uGain, uErr, uErrPulse, uConnectOn, uArcAng, uKick, uWipe,
+                uSweep, uSweepAng, uHover, uInk, uRpx;
+  uniform vec2 uPtr; uniform vec3 uMoodPrev, uMoodNew; uniform float uGlassK;
+  varying vec3 vN, vV, vObjN, vObjH, vWorldN;
+  varying vec2 vNoise;
+  float glint(vec3 o, vec3 L, float size){
+    float a = acos(clamp(dot(o, normalize(L)), -1.0, 1.0));
+    return g2(a / size);
+  }
+  // reflet courbe : arc d'un petit cercle à la surface (fenêtre reflétée sur une bulle)
+  float streak(vec3 o, vec3 A, vec3 B, float rad, float w, float span){
+    A = normalize(A);
+    float c = dot(o, A);
+    float band = g2((acos(clamp(c, -1.0, 1.0)) - rad) / w);
+    vec3 pr = o - A * c;
+    vec3 b = normalize(B - A * dot(B, A)), b2 = cross(A, b);
+    float phi = atan(dot(pr, b2), dot(pr, b));
+    return band * smoothstep(span, span * 0.2, abs(phi));
+  }
+  void main(){
+    vec3 n = normalize(vN), v = normalize(vV), o = normalize(vObjH), ob = normalize(vObjN);
+    float facing = abs(dot(n, v));
+    float edge = 1.0 - facing;
+    float radial = sqrt(max(1.0 - facing * facing, 0.0));       // 0 au centre du disque, 1 sur la silhouette
+    // anticrénelage analytique de la silhouette : distance au bord, en pixels
+    float aa = clamp((1.0 - radial) * uRpx, 0.0, 1.0);
+    float n1 = vNoise.x, n2 = vNoise.y;
+    // Changement d'état : la teinte du nouvel état gagne le verre du centre vers le bord, derrière un front lumineux
+    vec3 mood = uMoodNew; float frontBand = 0.0;
+    if (uWipe < 0.999) {
+      float wf = uWipe * 1.5 - 0.25;
+      mood = mix(uMoodPrev, uMoodNew, smoothstep(-0.2, 0.2, wf - radial));
+      frontBand = uKick * (1.0 - uWipe) * g2((radial - wf) / 0.1);
+    }
+    vec3 film = irid(n1 * 0.9 + ob.y * 0.22 + ob.x * 0.1);
+    film = mix(film, mood, 0.16);
+    float patchy = smoothstep(0.28, 0.85, n2);
+    // uGain (état, battements, éclat de transition) est calculé une fois par image, pas par pixel
+    float gain = uGain + uRim * 0.54 * frontBand;
+    vec3 C = vec3(0.0), S = vec3(0.0);        // C : lumière colorée, S : reflets blancs
+    ${back ? `
+      float fres = pow(edge, 1.6);
+      C = film * (0.10 + 0.5 * fres) * (0.25 + 0.95 * patchy) * gain * 0.55;
+      C += vec3(0.012, 0.022, 0.06) * (0.5 + 0.8 * fres) * (1.0 - uInk);
+    ` : `
+      float fres = pow(edge, 2.3);
+      C = film * fres * (0.45 + 1.05 * patchy) * gain;
+      // liseré net du bord (verre épais), teinté par l'état
+      vec3 rimCol = mix(mix(film, vec3(0.80, 0.97, 1.0), 0.55 * (1.0 - uInk)), mood, 0.24);
+      float e3 = edge * edge * edge;
+      C += rimCol * e3 * e3 * e3 * 1.1 * gain;
+      // front de transition : un anneau de lumière traverse la face du verre
+      C += mix(mood, vec3(0.85, 0.95, 1.0), 0.35) * frontBand * (0.07 + 0.5 * fres);
+      // reflets courbes fixés dans le verre : ils tournent avec l'orbe
+      // deux jeux de reflets, aux antipodes : on n'évalue que celui de l'hémisphère où se trouve le pixel
+      vec3 A1 = vec3(0.18, -0.16, 1.0);
+      float hs = dot(o, A1) > 0.0 ? 1.0 : -1.0;
+      float sMain = streak(o, A1 * hs, vec3(-hs, 1.0, 0.0), 1.2, 0.045, 0.75);
+      float sSoft = streak(o, A1 * hs, vec3(hs, -1.0, 0.0), 1.22, 0.035, 0.55);
+      float gl = glint(o, dot(o, vec3(-0.55, 0.55, 0.63)) > 0.0 ? vec3(-0.55, 0.55, 0.63) : vec3(0.55, -0.5, -0.67), 0.07);
+      float sEdge = smoothstep(0.2, 0.85, edge);
+      S = mix(vec3(0.9, 0.98, 1.0), CYAN, 0.35 * (1.0 - uInk)) * (sMain * 1.1 + gl * 0.7) * uSpec * (0.08 + 0.92 * sEdge);
+      C += mix(PINK, VIOLET, 0.3) * sSoft * 0.3 * uSpec * sEdge;
+      // survol : un reflet doux suit le pointeur (parallaxe)
+      if (uHover > 0.002) {
+        vec2 gp = n.xy - (vec2(-0.36, 0.4) + uPtr * 0.3);
+        S += vec3(0.85, 0.95, 1.0) * exp(-dot(gp, gp) / 0.022) * uHover * 0.34;
+      }
+      // second liseré intérieur, comme l'épaisseur du verre
+      C += mix(CYAN, film, 0.5) * g2((edge - 0.83) / 0.05) * 0.16 * gain;
+      // Recherche : un méridien lumineux parcourt la coque, avec une traîne
+      if (uSweep > 0.002) {
+        float sd = mod(atan(vWorldN.z, vWorldN.x) - uSweepAng + PI * 0.5, PI) - PI * 0.5;
+        float beam = sd > 0.0 ? exp(-sd * sd / 0.012) : exp(sd / 0.85) * 0.75;
+        C += mix(mix(CYAN, VIOLET, 0.3), mood, 0.35) * beam * uSweep * (0.3 + 0.95 * fres);
+      }
+      // Connexion : deux arcs longent le bord en sens opposés et se rejoignent
+      if (uConnectOn > 0.002) {
+        float th = atan(n.x, n.y);
+        float a1 = wrapPi(th - uArcAng), a2 = wrapPi(th + uArcAng);
+        float arcs = exp(-a1 * a1 / 0.16) + exp(-a2 * a2 / 0.16);
+        C += mix(CYAN, vec3(0.85, 0.98, 1.0), 0.35) * arcs * pow(edge, 2.6) * uConnectOn * 1.5;
+      }
+    `}
+    C /= 1.0 + 0.32 * max3(C);                 // compression douce : le bord reste coloré, jamais brûlé
+    // Erreur : la coque vire au rouge (pulsation lente)
+    if (uErr > 0.002) {
+      float lum = dot(C + S * 0.6, vec3(0.3, 0.5, 0.2));
+      C = mix(C, mix(PRUNE, RED, 0.6) * (lum * 1.6 + 0.02), uErr * 0.85);
+      S *= 1.0 - 0.6 * uErr;
+      C += RED * edge * edge * edge * uErr * (0.25 + 0.35 * uErrPulse);
+    }
+    #if INK == 1
+      C *= uGlassK; S *= uGlassK;
+      vec4 ic = toInk(C, ${back ? '0.95' : '1.25'});
+      float aS = clamp(max3(S) * 0.9, 0.0, 1.0);
+      gl_FragColor = vec4(ic.rgb * (1.0 - aS) + vec3(aS), ic.a + aS - ic.a * aS) * aa;
+    #else
+      gl_FragColor = vec4((C + S) * aa, 0.0);
+    #endif
+  }`;
+
+const sphereGeo = new THREE.SphereGeometry(1, 80, 56);
+// Deux variantes par matériau : lumière (INK 0 : sombre, Médaillon, Aura) et encre (INK 1 : Nacre).
+const makeGlass = (back, ink) => keep(lightBlend(new THREE.ShaderMaterial({
+  defines:{INK:ink}, uniforms:U, transparent:true, depthTest:false, depthWrite:false, side:back ? THREE.BackSide : THREE.FrontSide,
+  vertexShader:glassVS, fragmentShader:glassFS(back)})));
+const inkMats = {0:{}, 1:{}};                 // remplis plus bas, la variante encre seulement si elle sert
+inkMats[0].back = makeGlass(true, 0); inkMats[0].front = makeGlass(false, 0);
+const glassBack = new THREE.Mesh(sphereGeo, inkMats[0].back);
+glassBack.renderOrder = 1;
+const glassFront = new THREE.Mesh(sphereGeo, inkMats[0].front);
+glassFront.renderOrder = 4;
+orb.add(glassBack, glassFront);
+
+/* ---------- 3. Nuage de points ---------- */
+const N_SHELL = 460, N_VOL = 300, N = N_SHELL + N_VOL;
+const pos = new Float32Array(N * 3), seed = new Float32Array(N), size = new Float32Array(N), tone = new Float32Array(N);
+let rs = 1234567; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;   // pseudo-aléatoire stable
+const GOLD = Math.PI * (3 - Math.sqrt(5));
+for (let i = 0; i < N; i++) {
+  let x, y, z, r;
+  if (i < N_SHELL) {
+    y = 1 - (i + .5) / N_SHELL * 2; const rr = Math.sqrt(1 - y * y), a = GOLD * i;
+    r = .86 + rnd() * .07; x = Math.cos(a) * rr * r; z = Math.sin(a) * rr * r; y *= r;
+    size[i] = .75 + rnd() * .6;
+  } else {
+    r = Math.cbrt(rnd()) * .78; const ph = Math.acos(2 * rnd() - 1), th = rnd() * Math.PI * 2;
+    x = r * Math.sin(ph) * Math.cos(th); y = r * Math.cos(ph); z = r * Math.sin(ph) * Math.sin(th);
+    size[i] = .55 + rnd() * .55;
+  }
+  if (rnd() < .06) size[i] *= 1.7;        // quelques étincelles plus grosses
+  pos.set([x, y, z], i * 3); seed[i] = rnd(); tone[i] = rnd();
+}
+const ptsGeo = new THREE.BufferGeometry();
+ptsGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+ptsGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+ptsGeo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+ptsGeo.setAttribute('aTone', new THREE.BufferAttribute(tone, 1));
+// Les points sont calculés dans le repère du « rig » (uRot = rotation de l'orbe) : chaque comportement collectif
+// (dépôt, spirale, orbites, traîne, ondes) se compose ensuite simplement.
+const makePoints = (ink) => keep(lightBlend(new THREE.ShaderMaterial({
+  defines:{INK:ink}, uniforms:U, transparent:true, depthTest:false, depthWrite:false,
+  vertexShader:/* glsl */`
+    ${GLSL_COMMON}
+    attribute float aSeed, aSize, aTone;
+    uniform mat3 uRot;
+    uniform float uTime, uBreath, uGather, uConnect, uKick, uKickPh, uOrbit, uOrbitPh, uFlatten, uHollow, uPLag, uTwist, uSettle,
+                  uVortex, uVortexPh, uScatter, uSweep, uSweepAng, uVoice, uVoiceF, uListen, uListenF, uErr, uErrPulse, uDrift,
+                  uPBright, uPSize, uDpr, uScale, uInk, uMotion;
+    uniform vec2 uVel; uniform vec3 uRingPh, uRingAmp, uRingDir; uniform vec4 uBeat;
+    varying vec3 vColor; varying float vAlpha;
+    float shock(float rr, float ph, float amp){ return g2((rr - ph * 1.3) / 0.1) * (1.0 - ph) * (1.0 - ph) * smoothstep(0.0, 0.06, ph) * amp; }
+    void main(){
+      vec3 p = position;
+      float r = length(p); vec3 n = p / max(r, 1e-4);
+      float t = uTime;
+      float h3 = fract(aSeed * 7.13 + aTone * 3.71);
+      float az = atan(n.z, n.x);
+      float fade = 1.0, lift = 0.0;
+
+      // Réflexion : gyroscope. Cinq orbites inclinées (trois grandes, deux petites) qui précessent ; un paquet de lumière les parcourt.
+      if (uOrbit > 0.002) {
+        float k = floor(aTone * 5.0);
+        float small = step(3.0, k);
+        float dir = mod(k, 2.0) * 2.0 - 1.0;
+        float oa = aSeed * TAU * 3.0 + uOrbitPh * dir * (1.0 + 0.22 * k);
+        float inc = 0.5 + k * 1.13 + 0.22 * sin(uOrbitPh * 0.21 + k * 1.7);
+        float nd = k * 2.4 + uOrbitPh * 0.16 * dir;
+        vec3 e1 = vec3(cos(nd), 0.0, sin(nd));
+        vec3 e2 = vec3(-sin(nd) * cos(inc), sin(inc), cos(nd) * cos(inc));
+        float rO = mix(0.88, 0.46 + 0.14 * (k - 3.0), small) + (h3 - 0.5) * 0.03;
+        float w = smoothstep(0.0, 1.0, uOrbit * 1.35 - aSeed * 0.35);        // arrivée échelonnée
+        p = mix(p, rO * (cos(oa) * e1 + sin(oa) * e2), w);
+        float hd = wrapPi(oa - uOrbitPh * dir * 2.3 - k * 1.3);
+        lift += w * (exp(-hd * hd / 0.35) * 1.5 - 0.2);
+      }
+      // Arrêt : comme dans une boule à neige au repos, la plupart des points se déposent au fond en une nappe qui ondule à peine.
+      if (uSettle > 0.002) {
+        float w = smoothstep(0.0, 1.0, uSettle * 1.4 - h3 * 0.4) * step(0.22, aTone);
+        vec2 hx = p.xz * 0.8;
+        float yb = -sqrt(max(0.7396 - dot(hx, hx), 0.0));
+        float top = -0.42 + 0.028 * sin(hx.x * 4.0 + t * 0.55) + 0.022 * sin(hx.y * 3.3 - t * 0.41 + 1.0);
+        p = mix(p, vec3(hx.x, mix(yb, max(top, yb), sqrt(aSeed)), hx.y), w);
+      }
+      // Mouvement : le nuage s'aplatit en disque autour de l'axe, la rotation devient lisible
+      p.y *= 1.0 - uFlatten * (0.42 + 0.3 * aSeed);
+      // Écoute : le cœur se dégage, les points s'ouvrent vers la coque
+      float r0 = max(length(p), 1e-3);
+      p *= mix(1.0, max(r0, 0.66 + 0.24 * aSeed) / r0, uHollow);
+      // Connexion : aspiration en spirale. Deux bras tournent et tombent vers le cœur, puis renaissent au bord.
+      if (uVortex > 0.002) {
+        float fl = fract(az / TAU * 2.0 + (aSeed - 0.5) * 0.22 + uVortexPh);
+        float rv = 0.06 + 0.84 * (1.0 - pow(fl, 1.6));
+        float sw = 4.2 * fl * fl, ca = cos(sw), sa = sin(sw);
+        vec3 d0 = normalize(vec3(n.x, n.y * 0.22, n.z));
+        vec3 vp = rv * vec3(ca * d0.x - sa * d0.z, d0.y, sa * d0.x + ca * d0.z);
+        float w = smoothstep(0.0, 1.0, uVortex * 1.3 - h3 * 0.3);
+        p = mix(p, vp, w);
+        fade = mix(1.0, smoothstep(0.0, 0.1, fl) * (1.0 - smoothstep(0.86, 1.0, fl)), w);
+        lift += w * fl * fl * 0.9;
+      }
+      // Erreur : le nuage perd sa cohésion. Les points sont chassés vers la coque, s'affaissent un peu et tremblent lentement.
+      if (uScatter > 0.002) {
+        float r1 = max(length(p), 1e-3);
+        vec3 q = p * (mix(r1, 0.76 + 0.16 * aSeed, 0.85) / r1);
+        q.y -= 0.05;
+        q += 0.011 * uMotion * vec3(sin(t * 6.3 + aSeed * 31.0), sin(t * 5.1 + aTone * 27.0), sin(t * 5.7 + h3 * 23.0));
+        p = mix(p, q, uScatter);
+      }
+      // respiration ; Connexion et Réception : resserrement vers le cœur
+      p *= (1.0 + uBreath) * (1.0 - uGather * (0.55 + 0.45 * aSeed));
+      // vie propre de chaque point (toujours présente), dérive plus ample en Mouvement
+      p += (0.011 + uDrift * 0.04) * vec3(sin(t * 0.55 + aSeed * 12.0), sin(t * 0.47 + aTone * 7.0 + 1.0), sin(t * 0.51 + h3 * 9.0 + 2.0));
+
+      // ---- repère du rig : rotation de l'orbe, puis effets dans l'espace de l'écran ----
+      vec3 rel = uRot * p;
+      float rr = length(rel);
+      // changement d'état : le nuage se tord autour de la verticale (le cœur tourne plus que le bord) et suit la coque avec retard
+      float tw = uTwist * (1.15 - rr) * (0.5 + aSeed);
+      float ct = cos(tw), st = sin(tw);
+      rel.xz = vec2(ct * rel.x - st * rel.z, st * rel.x + ct * rel.z);
+      rel *= 1.0 + uPLag * (0.35 + 1.1 * aSeed);
+      // Mouvement : traîne de comète, les points les plus légers restent en arrière du déplacement
+      rel.xy -= uVel * (0.2 + 0.8 * aSeed);
+      // Recherche : le faisceau entraîne les points sur son passage, front net et traîne lumineuse
+      float sw = 0.0;
+      if (uSweep > 0.002) {
+        float sd = mod(atan(rel.z, rel.x) - uSweepAng + PI * 0.5, PI) - PI * 0.5;
+        sw = (sd > 0.0 ? exp(-sd * sd / 0.03) : exp(sd / 0.9) * 0.8) * uSweep;
+        float da = uSweep * 0.2 * exp(-sd * sd / 0.14) * uMotion, cd = cos(da), sn2 = sin(da);
+        rel.xz = vec2(cd * rel.x - sn2 * rel.z, sn2 * rel.x + cd * rel.z);
+        rel *= 1.0 + 0.045 * sw * uMotion;
+      }
+      // ondes sphériques : transition (une) et Réception (battement double)
+      rr = length(rel);
+      float wave = g2((rr - uKickPh * 1.3) / 0.13) * (1.0 - uKickPh) * smoothstep(0.0, 0.08, uKickPh) * uKick * 0.8;
+      wave += shock(rr, uBeat.x, uBeat.y) + shock(rr, uBeat.z, uBeat.w);
+      rel += normalize(rel + 1e-5) * wave * 0.12 * uMotion;
+      // Parole / Écoute : anneaux lancés à chaque syllabe, vus de face. Ils s'éloignent du centre en Parole, convergent en Écoute.
+      float rho = length(rel.xy), ring = 0.0, push = 0.0;
+      for (int i = 0; i < 3; i++) {
+        float ph = uRingPh[i], dr = uRingDir[i];
+        float at = dr > 0.0 ? ph * 1.02 : 0.98 - ph * 0.98;
+        float b = g2((rho - at) / 0.085) * uRingAmp[i] * (1.0 - ph) * smoothstep(0.0, 0.12, ph);
+        ring += b; push += b * dr;
+      }
+      rel.xy += rel.xy / max(rho, 1e-3) * push * 0.07 * uMotion;
+      // relief organique porté par le niveau sonore
+      float vn = 0.5 + 0.5 * sin(dot(n, vec3(3.1, 2.3, 1.7)) * 1.4 + t * 0.9 + aSeed * 2.0);
+      rel += normalize(rel + 1e-5) * (uVoiceF * 0.06 + uListenF * 0.05) * vn * uMotion;
+      float lp = length(rel); if (lp > 0.955) rel *= 0.955 / lp;      // jamais hors du verre
+
+      vec4 mv = viewMatrix * modelMatrix * vec4(rel, 1.0);
+      gl_Position = projectionMatrix * mv;
+
+      float front = smoothstep(-0.95, 0.95, rel.z);
+      float twinkle = 0.78 + 0.22 * sin(t * (0.5 + aSeed * 0.7) + aSeed * 40.0);
+      float boost = 1.0 + wave * 2.2 + sw * 1.7 + ring * 2.3 + lift + uConnect * 0.5 + uVoice * vn * 0.4 + uListen * vn * 0.35 - uSweep * 0.25;
+      gl_PointSize = (1.0 + 0.12 * uInk) * aSize * uPSize * (0.7 + 0.45 * front) * (1.0 + wave * 0.9 + sw * 0.8 + ring * 0.9 + max(lift, 0.0) * 0.35)
+                     * 36.0 * uScale * uDpr / -mv.z;
+
+      // couleur : cyan -> violet -> rose selon l'azimut (lissé, sans couture) + variation par point
+      float kc = 0.5 - 0.5 * cos(az + 0.6);
+      vec3 c = neon(clamp(kc * 0.68 + (aTone - 0.5) * 0.22, 0.0, 0.7));
+      c = mix(c, mix(PRUNE, RED, 0.7), uErr * 0.85);
+      vColor = c;
+      vAlpha = uPBright * fade * (0.28 + 0.72 * front) * twinkle * max(boost, 0.0) * (1.0 - 0.25 * uErr * (1.0 - uErrPulse));
+    }`,
+  fragmentShader:/* glsl */`
+    uniform float uInk;
+    varying vec3 vColor; varying float vAlpha;
+    void main(){
+      float d = length(gl_PointCoord - 0.5) * 1.636;       // sprite resserré : même rendu, moins de pixels
+      if (d > 0.818) discard;
+      #if INK == 1
+        // encre : le cyan est assombri pour rester aussi lisible que le rose sur le verre clair
+        vec3 deep = vColor * (1.0 - 0.5 * vColor.g);
+        float a = clamp((exp(-d * d * 6.0) * 0.22 + exp(-d * d * 20.0) * 0.95) * vAlpha * 1.2, 0.0, 1.0);
+        gl_FragColor = vec4(deep * a, a);
+      #else
+        float glow = exp(-d * d * 7.0);
+        float core = exp(-d * d * 38.0);
+        vec3 col = vColor * glow * 0.9 + mix(vColor, vec3(1.0), 0.65) * core * 0.9;
+        gl_FragColor = vec4(col * vAlpha, 0.0);
+      #endif
+    }`,
+})));
+inkMats[0].points = makePoints(0);
+const points = new THREE.Points(ptsGeo, inkMats[0].points);
+points.renderOrder = 2; points.frustumCulled = false;
+rig.add(points);
+
+/* ---------- 4. Ligne néon : ruban en espace écran (largeur nette en pixels), solidaire du rig ---------- */
+const SEG = 400;
+const lineS = new Float32Array((SEG + 1) * 2), lineSide = new Float32Array((SEG + 1) * 2), idx = [];
+for (let i = 0; i <= SEG; i++) {
+  lineS[i * 2] = lineS[i * 2 + 1] = i / SEG; lineSide[i * 2] = -1; lineSide[i * 2 + 1] = 1;
+  if (i < SEG) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+}
+const lineGeo = new THREE.BufferGeometry();
+lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((SEG + 1) * 6), 3));
+lineGeo.setAttribute('aS', new THREE.BufferAttribute(lineS, 1));
+lineGeo.setAttribute('aSide', new THREE.BufferAttribute(lineSide, 1));
+lineGeo.setIndex(idx);
+// Mélange « max » sur fond sombre : évite les surbrillances là où le ruban se replie. En encre (Nacre), mélange normal.
+const makeLine = (ink) => { const m = keep(new THREE.ShaderMaterial({
+  defines:{INK:ink}, uniforms:U, transparent:true, depthTest:false, depthWrite:false, side:THREE.DoubleSide,
+  vertexShader:/* glsl */`
+    attribute float aS, aSide;
+    uniform float uFlow, uAmp, uVoiceF, uListenF, uDpr, uHalo, uThick, uTime, uTilt, uInk, uSweep, uSearchPos,
+                  uLWave, uLPacket, uLHarm, uLSine, uLPulse, uLHelix, uLKink, uKick, uKickPh, uLinePluck;
+    uniform vec2 uRes, uVel; uniform vec4 uBeat;
+    varying float vS, vSide, vW, vDepth;
+    float g2(float x){ return exp(-x * x); }
+    float pulse(float au, float ph){ return g2((au - ph * 1.25) / 0.13) * (1.0 - ph); }
+    vec3 curve(float s){
+      float u = s * 2.0 - 1.0;
+      float e = pow(max(1.0 - u * u, 0.0), 0.75);
+      float f = uFlow, au = abs(u);
+      // 1. onde fluide de repos
+      float y = uLWave * (sin(u * 2.7 + f) * 0.62 + sin(u * 5.1 - f * 1.31 + 1.2) * 0.26);
+      // 2. Écoute : paquet d'ondes centré, à plat, dont la hauteur suit de près le niveau d'entrée
+      float g = exp(-u * u * 4.2);
+      y += uLPacket * g * (sin(u * 11.0 - f * 2.4) * (0.2 + 1.6 * uListenF) + sin(u * 17.0 + f * 3.3 + 1.0) * 0.6 * uListenF);
+      // 3. Parole : grande onde à harmoniques, portée par la voix
+      y += uLHarm * (sin(u * 3.6 + f * 1.2) * 0.62 + sin(u * 6.3 - f * 1.9 + 0.7) * 0.36 + sin(u * 10.4 + f * 2.6 + 0.3) * 0.3 * uVoiceF)
+                  * (0.2 + 1.3 * uVoiceF);
+      // 4. Réflexion : onde stationnaire régulière (nœuds fixes)
+      y += uLSine * sin(u * 7.85) * cos(f * 1.5) * 0.82;
+      // 5. Réception : battement double, deux impulsions quittent le centre
+      y += uLPulse * (pulse(au, uBeat.x) * uBeat.y * 1.7 - pulse(au, uBeat.z) * uBeat.w * 1.5);
+      // 6. Mouvement : hélice, visible en profondeur
+      y += uLHelix * sin(u * 3.3 + f * 1.3) * 0.72;
+      // 7. Recherche : une bosse suit l'éclat qui parcourt la ligne
+      y += uSweep * g2((s - uSearchPos) / 0.07) * 1.1;
+      // 8. Erreur : cassure nette au milieu, les deux moitiés ne sont plus alignées
+      y += uLKink * tanh(u * 40.0) * 0.95;
+      // onde de transition : le changement d'état se propage du centre vers les extrémités
+      y += uKick * g2((au - uKickPh * 1.2) / 0.2) * (1.0 - uKickPh) * 0.9 * u / (au + 0.22);
+      y *= e * uAmp * (1.0 + uLinePluck);
+      float z = e * 0.24 * sin(u * 2.2 - f * 0.7 + 0.6) + uLHelix * e * uAmp * 0.72 * cos(u * 3.3 + f * 1.3);
+      vec3 p = vec3(u * 0.94, y, z);
+      float ca = cos(uTilt), sa = sin(uTilt);
+      p.xy = vec2(ca * p.x - sa * p.y, sa * p.x + ca * p.y);
+      p.xy -= uVel * 0.5 * (1.0 - e);                     // en déplacement, les extrémités traînent un peu
+      return p;
+    }
+    void main(){
+      vec3 p = curve(aS), q = curve(aS + 0.0015);
+      mat4 pvm = projectionMatrix * viewMatrix * modelMatrix;
+      vec4 c1 = pvm * vec4(p, 1.0), c2 = pvm * vec4(q, 1.0);
+      vec2 s1 = c1.xy / c1.w * uRes * 0.5, s2 = c2.xy / c2.w * uRes * 0.5;
+      vec2 d = normalize(s2 - s1 + 1e-6); vec2 nrm = vec2(-d.y, d.x);
+      float w = mix(26.0 * uHalo, 15.0 * max(1.0, uThick), uInk) * uDpr;
+      c1.xy += nrm * aSide * w / (uRes * 0.5) * c1.w;
+      gl_Position = c1;
+      vS = aS; vSide = aSide; vW = w; vDepth = p.z;
+    }`,
+  fragmentShader:/* glsl */`
+    ${GLSL_COMMON}
+    uniform float uBright, uHalo, uThick, uDpr, uErr, uErrPulse, uConnect, uConnectPos, uSweep, uSearchPos, uTime,
+                  uLen, uGap, uKick, uKickPh, uInk;
+    uniform vec4 uBeat;
+    varying float vS, vSide, vW, vDepth;
+    void main(){
+      float px = abs(vSide) * vW / uDpr;                 // distance au centre, en px CSS
+      float a = abs(vS - 0.5) * 2.0;
+      float ends = (1.0 - smoothstep(uLen - 0.32, uLen, a)) * mix(1.0, smoothstep(0.06, 0.16, a), uGap);
+      vec3 c = neon(vS);
+      c = mix(c, mix(RED, PRUNE, 0.25 + 0.5 * vS), uErr * 0.9);
+      // éclats qui voyagent le long de la ligne selon l'état
+      float hi = 0.0;
+      if (uConnect > 0.002) hi += uConnect * g2((a - uConnectPos * uLen) / 0.09);
+      if (uBeat.y * (1.0 - uBeat.x) > 0.002) hi += g2((a - uBeat.x * 1.25) / 0.08) * (1.0 - uBeat.x) * uBeat.y * 1.4;
+      if (uBeat.w * (1.0 - uBeat.z) > 0.002) hi += g2((a - uBeat.z * 1.25) / 0.08) * (1.0 - uBeat.z) * uBeat.w * 1.4;
+      if (uSweep > 0.002) hi += uSweep * g2((vS - uSearchPos) / 0.05) * 1.5;
+      if (uKick * (1.0 - uKickPh) > 0.002) hi += uKick * g2((a - uKickPh * 1.2) / 0.14) * (1.0 - uKickPh) * 1.1;
+      float shimmer = 0.92 + 0.08 * sin(vS * 26.0 - uTime * 0.8);
+      float depth = 0.72 + 0.28 * smoothstep(-0.25, 0.25, vDepth);
+      float e = ends * depth * uBright * shimmer * (1.0 + hi * 0.9) * (1.0 + 0.12 * uErr * uErrPulse);
+      #if INK == 1
+        vec3 deep = c * mix(vec3(0.9), c, 0.45);
+        float body = g4(px / (3.1 * uThick));
+        float al = clamp((g2(px / (8.0 * uThick)) * 0.3 + body * 0.96) * min(e, 1.25), 0.0, 1.0);
+        vec3 col = mix(c, deep, body);
+        gl_FragColor = vec4(col * al, al);
+      #else
+        float core = g2(px / (1.6 * uThick));
+        float mid  = g2(px / (5.0 * uThick));
+        float halo = g2(px / (13.0 * uHalo));
+        vec3 col = c * (halo * 0.42 + mid * 0.9) + mix(c, vec3(1.0), 0.7) * core * 1.2;
+        gl_FragColor = vec4(col * e, 0.0);
+      #endif
+    }`,
+  }));
+  if (ink) lightBlend(m);
+  else { m.blending = THREE.CustomBlending; m.blendEquation = THREE.MaxEquation; m.blendEquationAlpha = THREE.MaxEquation; }
+  return m;
+};
+inkMats[0].line = makeLine(0);
+const neonLine = new THREE.Mesh(lineGeo, inkMats[0].line);
+neonLine.renderOrder = 3; neonLine.frustumCulled = false;
+rig.add(neonLine);
+
+/* ------------------------------------------------------------------ */
+/*  Taille / pixel ratio                                               */
+/* ------------------------------------------------------------------ */
+let R0 = SPHERE_NDC, tanHalf = Math.tan(halfFov);
+function resize(){
+  const r = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  renderer.setPixelRatio(DPR());
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // garde le globe entier et rond quel que soit le format
+  tanHalf = Math.tan(halfFov) * Math.max(1, 1 / camera.aspect);
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(tanHalf));
+  camera.updateProjectionMatrix();
+  // épaisseurs : en px CSS à grande taille, proportionnées (exposant 0,6) quand l'orbe devient petite
+  const pr = renderer.getPixelRatio(), small = Math.pow(Math.min(1, Math.min(w, h) / 456), .6);
+  U.uDpr.value = pr * small; U.uPxK.value = pr * small;
+  U.uRes.value.set(w * pr, h * pr);
+  U.uScale.value = Math.pow(Math.min(w, h) / 500, .72) * pr / U.uDpr.value;
+  R0 = SPHERE_NDC * Math.min(1, camera.aspect);
+}
+new ResizeObserver(resize).observe(canvas);
+resize();
+
+/* ------------------------------------------------------------------ */
+/*  Moteur de mouvement                                                */
+/* ------------------------------------------------------------------ */
+class Spring {                        // ressort amorti : w = pulsation (rad/s), z = amortissement (1 = sans rebond)
+  constructor(x, w, z){ this.x = x; this.v = 0; this.w = w; this.z = z; }
+  step(target, dt, z){
+    const n = Math.max(1, Math.ceil(dt * 90)), h = dt / n, zz = z ?? this.z;
+    for (let i = 0; i < n; i++) { this.v += (this.w * this.w * (target - this.x) - 2 * zz * this.w * this.v) * h; this.x += this.v * h; }
+    return this.x;
+  }
+}
+const famOf = (k) => FAMILY[k] || 'light';
+const springs = Object.fromEntries(KEYS.map(k => [k, new Spring(TARGET[ui.state][k], SPRING[famOf(k)][0], SPRING[famOf(k)][1])]));
+const params = {...TARGET[ui.state]};
+
+// Élan de transition : la coque d'abord, puis les points, la ligne et enfin les reflets (chaîne de ressorts).
+const kick = {body:new Spring(0, 9, .42), pts:new Spring(0, 6, .46), line:new Spring(0, 7, .4), refl:new Spring(0, 3.6, .5),
+  squash:new Spring(0, 10, .34), twist:new Spring(0, 5.2, .5), retract:new Spring(0, 14, .8),
+  nod:new Spring(0, 5.2, .42), roll:new Spring(0, 7.2, .3), y:new Spring(0, 5, .5), boost:new Spring(0, 2.8, .75), slosh:new Spring(0, 3.4, .42),
+  shake:new Spring(0, 8.4, .2), gx:new Spring(0, 9, .72), gy:new Spring(0, 9, .72)};
+const ANT = .16;                                   // durée de l'anticipation (s)
+let current = ui.state, previous = ui.state, sinceChange = 10, antLeft = 0, enter = ENTER[current], kickAmp = 0, kickPh = 1, wipePh = 1;
+const ph = {rot:0, flow:0, breath:0, connect:0, orbit:0, vortex:0, sweep:0, search:0, err:0, time:0, swayT:0, wob:0, hold:0};
+const moodOf = (s, v) => v.set(TARGET[s].mr, TARGET[s].mg, TARGET[s].mb);
+moodOf(current, U.uMoodPrev.value); moodOf(current, U.uMoodNew.value);
+
+// Événements rythmiques (tous en temps simulé, donc reproductibles image par image)
+let es = 424242; const ernd = () => (es = (es * 16807) % 2147483647) / 2147483647;
+const beats = [{ph:1, amp:0}, {ph:1, amp:0}];      // Réception : battement double
+let beatT = 0, beatStage = 0;
+const rings = [0, 1, 2].map(() => ({ph:1, amp:0, dir:1, life:1}));   // Parole / Écoute : un anneau par syllabe
+let ringCool = 0, lastVF = 0, lastLF = 0;
+let gazeT = 0, gazeX = 0, gazeY = 0, shakeT = 0, shakeSign = 1;
+
+function changeState(s){
+  if (s === current) return;
+  // la teinte affichée devient le point de départ du prochain balayage de couleur
+  U.uMoodPrev.value.lerp(U.uMoodNew.value, ease(wipePh));
+  previous = current; current = s; sinceChange = 0; enter = ENTER[s];
+  moodOf(s, U.uMoodNew.value); wipePh = 0;
+  if (reduced) return;
+  antLeft = ANT;
+  kick.boost.v -= .35 * Math.sign(enter.spin || 1);          // léger contre-mouvement avant l'élan
+}
+function release(){
+  kick.body.v += enter.pop * 5.6; kick.squash.v += enter.sq * .42; kick.twist.v += enter.tw * 5.2;
+  kick.nod.v += enter.nod * 1.6; kick.roll.v += enter.roll * 1.5;
+  kick.boost.v += enter.spin * 1.3; kick.y.v += enter.y * .55;
+  kickAmp = enter.wave; kickPh = 0;
+  ph.connect = 0; ph.search = 0; beatT = 0; beatStage = 0; gazeT = .25; wpT = .15;    // l'action propre à l'état part sur le temps fort
+  if (current === 'error') { kick.shake.v += 2.6; shakeT = 3.2; }          // « non » amorti
+  if (current === 'speaking') voiceSrc.restart(.12);                       // la voix simulée commence avec l'état
+  if (current === 'listening' && !ui.mic.on) userSrc.restart(.3);
+}
+document.addEventListener('orbe:state', (e) => changeState(e.detail.state));
+document.addEventListener('orbe:motion', (e) => { motionCmd = e.detail.motion; });
+document.addEventListener('orbe:burst', (e) => { burstLeft = e.detail.seconds; });
+
+// Bruit lisse 1D (somme de sinus incommensurables) : variations organiques, jamais périodiques à l'œil.
+const organic = (t, a) => .5 * Math.sin(t * 1.0 + a) + .3 * Math.sin(t * 2.31 + a * 1.7 + 1.3) + .2 * Math.sin(t * 4.17 + a * 2.9 + 2.1);
+
+// Voix simulée : syllabes, mots et silences (suite pseudo-aléatoire stable), puis suiveur d'enveloppe attaque / relâche.
+function speech(seedN, o){
+  let s = seedN, on = false, left = .25, amp = 0, syl = 0;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const next = (dt) => {
+    left -= dt;
+    if (left <= 0) {
+      if (on) { on = false; syl--; left = syl > 0 ? o.gap[0] + r() * o.gap[1] : o.pause[0] + r() * o.pause[1]; }
+      else { if (syl <= 0) syl = o.n[0] + Math.floor(r() * o.n[1]); on = true; amp = o.amp[0] + r() * o.amp[1]; left = o.dur[0] + r() * o.dur[1]; }
+    }
+    return on ? amp : 0;
+  };
+  next.restart = (delay) => { on = false; syl = 0; left = delay; };        // reprend au début d'une phrase
+  return next;
+}
+class Envelope {
+  constructor(att, rel){ this.att = att; this.rel = rel; this.x = 0; }
+  step(target, dt){ const tau = target > this.x ? this.att : this.rel; this.x += (target - this.x) * (1 - Math.exp(-dt / tau)); return this.x; }
+}
+const voiceSrc = speech(20241, {dur:[.15, .2], gap:[.05, .09], n:[5, 7], pause:[.45, .6], amp:[.55, .45]});
+const userSrc  = speech(77123, {dur:[.17, .24], gap:[.06, .1], n:[3, 6], pause:[.9, 1.1], amp:[.45, .5]});
+// Enveloppe rapide : géométrie (ligne, anneaux, taille). Enveloppe lente : lumière, pour ne jamais clignoter au rythme des syllabes.
+const voiceFast = new Envelope(.055, .22), voiceSlow = new Envelope(.3, .65);
+const listenFast = new Envelope(.055, .24), listenSlow = new Envelope(.3, .65);
+
+// Pointeur : léger suivi et parallaxe des reflets
+const ptrTarget = {x:0, y:0, hover:0};
+const ptr = {x:new Spring(0, 4.2, .9), y:new Spring(0, 4.2, .9), hover:new Spring(0, 5, 1)};
+window.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect(), half = r.width / 2;
+  const dx = (e.clientX - (r.left + half)) / half, dy = -(e.clientY - (r.top + r.height / 2)) / half;
+  const dist = Math.hypot(dx, dy), fall = 1 - Math.min(1, Math.max(0, (dist - 1) / 1.6));       // s'éteint loin du globe
+  const k = fall / Math.max(1, dist);
+  ptrTarget.x = dx * k; ptrTarget.y = dy * k; ptrTarget.hover = dist < SPHERE_NDC * 1.15 ? 1 : 0;
+}, {passive:true});
+const ptrOut = () => { ptrTarget.x = ptrTarget.y = ptrTarget.hover = 0; };
+document.documentElement.addEventListener('pointerleave', ptrOut); window.addEventListener('blur', ptrOut);
+
+// Affichage : l'encre (Nacre) change le mode de mélange, on masque donc le canvas un court instant.
+let lookApplied = null, swapTimer = 0;
+function applyLook(){
+  const k = ui.dark ? 'dark' : ui.look;
+  if (k === lookApplied) return;
+  const set = () => {
+    lookApplied = k;
+    U.uTheme.value = ui.dark ? 1 : 0;
+    const look = LOOK_ID[k], ink = look >= 3 ? 1 : 0;
+    U.uGlassK.value = GLASS_K[k]; glassFront.visible = GLASS_K[k] > 0; glassBack.visible = GLASS_K[k] > 0 && k !== 'D';   // Cristal : pas de face arrière, l'intérieur reste blanc
+    backdrop.material = backdropMats[look] || (backdropMats[look] = makeBackdrop(look));
+    const im = inkMats[ink];
+    if (!im.back) { im.back = makeGlass(true, ink); im.front = makeGlass(false, ink); im.points = makePoints(ink); im.line = makeLine(ink); }
+    glassBack.material = im.back; glassFront.material = im.front; points.material = im.points; neonLine.material = im.line;
+    U.uInk.value = ink;
+    stage.classList.remove('swap');
+    if (!running) renderOnce();
+  };
+  clearTimeout(swapTimer);
+  if (lookApplied === null || reduced || manual) return set();
+  stage.classList.add('swap'); swapTimer = setTimeout(set, 230);
+}
+document.addEventListener('orbe:look', applyLook);
+document.addEventListener('orbe:theme', applyLook);
+
+const ease = (x) => x * x * (3 - 2 * x);
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const tmpV = new THREE.Vector3();
+let spinLag = 0, micShown = 0, lastX = 0, lastY = 0, velX = 0, velY = 0;
+// Couche de mouvement : niveau (ressort lent, sans rebond), position suivie par ressort (l'orbe glisse, puis revient se poser)
+let mLevelPrev = 0, motionCmd = 'auto', burstLeft = 0, wpT = 0, wpX = 0, wpY = 0, wpSide = 1;
+const motion = {level:new Spring(0, 3.2, 1), x:new Spring(0, 3.3, .88), y:new Spring(0, 3.3, .88), ax:1, ay:0};
+const PATH_LABEL = {drift:'dérive légère', settle:'il se cale', bounce:'élan court', orbit:'il tourne autour de l’idée', explore:'il explore'};
+function motionTarget(){
+  const m = MOTION[current];
+  let v = motionCmd === 'auto' ? m.auto : Math.min(1, Math.max(0, +motionCmd || 0));
+  if (burstLeft > 0) v = Math.max(v, .9);
+  return Math.min(v, m.max);
+}
+// Tracé du déplacement à pleine intensité, en rayons du globe. Toujours lent et ample, jamais nerveux.
+function motionPath(kind, mt, d){
+  if (kind === 'orbit')  { const a = mt * 1.25, r = 1 + .18 * organic(mt * .31, 3); return [.25 * r * Math.cos(a), .115 * r * Math.sin(a)]; }
+  if (kind === 'settle') { const A = .05 + .27 * Math.exp(-sinceChange * .6); return [A * Math.sin(mt * 1.9), A * .38 * Math.sin(mt * 1.31 + 1)]; }
+  if (kind === 'bounce') return [.17 * Math.sin(mt * 2.2), .08 * Math.sin(mt * 4.4)];
+  if (kind === 'explore') {            // va d'un point d'intérêt à l'autre, s'y arrête un instant, repart
+    wpT -= d;
+    if (wpT <= 0) { wpSide = -wpSide; wpX = wpSide * (.13 + .2 * ernd()); wpY = (ernd() * 2 - 1) * .14; wpT = 1.1 + ernd() * .7; }
+    return [wpX, wpY];
+  }
+  return [.05 * Math.sin(mt * .9), .03 * Math.sin(mt * 1.3 + .8)];
+}
+
+function step(dt){
+  const rm = reduced ? 1 : 0, live = 1 - rm;
+  sinceChange += dt;
+  if (ui.tick) ui.tick(dt);                                // scénarios de démonstration : même horloge que l'orbe
+
+  // 1. cibles par famille (retards échelonnés) puis ressorts
+  for (const key of KEYS) {
+    const [, , delay] = SPRING[famOf(key)];
+    const st = (rm || sinceChange >= delay) ? current : previous;
+    params[key] = springs[key].step(TARGET[st][key], dt, rm ? 1 : undefined);
+  }
+
+  // 2. élan de transition : anticipation (retrait, écrasement, contre-torsion, ligne rentrée), détente, transmission
+  let bodyT = 0, sqT = 0, twT = 0, retT = 0;
+  if (antLeft > 0) { antLeft -= dt; bodyT = -enter.ant; sqT = -.036 * enter.ant; twT = -.18 * enter.tw; retT = 1; if (antLeft <= 0) release(); }
+  kick.body.step(bodyT, dt); kick.pts.step(kick.body.x, dt); kick.line.step(kick.pts.x, dt); kick.refl.step(kick.line.x, dt);
+  kick.squash.step(sqT, dt); kick.twist.step(twT, dt); kick.retract.step(retT, dt);
+  kick.nod.step(0, dt); kick.roll.step(0, dt); kick.y.step(0, dt); kick.boost.step(0, dt); kick.shake.step(0, dt);
+  if (kickPh < 1) kickPh = Math.min(1, kickPh + dt / .9);
+  if (wipePh < 1 && antLeft <= 0) wipePh = Math.min(1, wipePh + dt / .8);
+
+  // 3. temps et phases intégrées (changer de vitesse ne crée jamais de saut)
+  const rate = Math.max(0, params.rate) * (rm ? .35 : 1);
+  const d = dt * rate;
+  ph.time += d; ph.flow += d * params.flow; ph.swayT += d;
+  const t = ph.time;
+  ph.breath += d * params.breathRate * (1 + .25 * organic(t * .23, 1));           // souffle un peu irrégulier
+  ph.connect += d / 3.6; ph.orbit += d * .85 * (1 + .15 * organic(t * .37, 5)); ph.vortex += d * .27;
+  ph.hold += dt * 1.25;                                    // la veilleuse de la Pause bat en temps réel, même quand tout le reste est ralenti
+  const veil = 1 + params.hold * .2 * Math.sin(ph.hold);
+  ph.sweep += d * 2.2; ph.search += d * 1.1; ph.err += d * 2.0;
+
+  // 4. niveaux sonores : simulés, ou micro réel pour l'écoute
+  const vRaw = voiceSrc(d), uRaw = ui.mic.on ? ui.mic.sample() : userSrc(d);
+  const vF = voiceFast.step(vRaw, dt), vS = voiceSlow.step(vF, dt);
+  const lF = listenFast.step(uRaw, dt), lS = listenSlow.step(lF, dt);
+  const voiceLight = .8 * vS + .2 * vF, voiceGeo = .35 * vS + .65 * vF;
+  const listenLight = .8 * lS + .2 * lF, listenGeo = .35 * lS + .65 * lF;
+  if (ui.mic.on) { micShown += (lF - micShown) * .5; ui.mic.show(micShown); }
+  ph.wob += d * (1.2 + 2.6 * params.voice * vS + 1.4 * params.listen * lS);
+
+  // 5. événements : un anneau par syllabe, battement double de la Réception, regard de la Recherche, « non » de l'Erreur
+  ringCool -= dt;
+  // attaque d'une syllabe : le niveau instantané passe nettement au-dessus de son enveloppe (vaut pour la voix simulée comme pour le micro)
+  const vOn = params.voice > .5 && vRaw - lastVF > .14, lOn = params.listen > .5 && uRaw - lastLF > .14;
+  lastVF = vF; lastLF = lF;
+  if (ringCool <= 0 && (vOn || lOn)) {
+    const r = rings.find(r => r.ph >= 1);
+    if (r) { r.ph = 0; r.dir = vOn ? 1 : -1; r.amp = Math.min(1.2, .5 + .7 * (vOn ? vRaw : uRaw)); r.life = vOn ? .95 : .8; ringCool = .27; }
+  }
+  for (const r of rings) if (r.ph < 1) r.ph = Math.min(1, r.ph + d / r.life);
+  beatT -= d;
+  if (params.beat > .5 && current === 'receiving' && antLeft <= 0 && beatT <= 0) {
+    const b = beats[beatStage], a = beatStage ? .7 : 1;
+    b.ph = 0; b.amp = a;
+    if (live) { kick.body.v += 1.5 * a; kick.squash.v -= .12 * a; kick.nod.v += .35 * a; }
+    beatT = beatStage ? .95 + ernd() * .45 : .26; beatStage = 1 - beatStage;
+  }
+  for (const b of beats) if (b.ph < 1) b.ph = Math.min(1, b.ph + d / 1.05);
+  gazeT -= d;
+  if (params.gaze > .5 && current === 'searching') {
+    if (gazeT <= 0) { gazeX = ernd() * 2 - 1; gazeY = ernd() * 1.6 - .8; gazeT = .55 + ernd() * .75; }
+  } else gazeX = gazeY = 0;
+  kick.gx.step(gazeX * live, dt); kick.gy.step(gazeY * live, dt);
+  shakeT -= d;
+  if (current === 'error' && live && antLeft <= 0 && shakeT <= 0 && sinceChange > 1) { shakeSign = -shakeSign; kick.shake.v += 2.2 * shakeSign; shakeT = 2.9 + ernd() * 1.3; }
+
+  // 6. rotation du bloc verre + points, avec inertie
+  const spinRate = (params.spin + params.voice * vS * .1 + kick.boost.x * .35 + mLevelPrev * .07 * live) * (rm ? .2 : 1) * (1 + .12 * organic(t * .31, 4));
+  ph.rot += dt * rate * spinRate;
+  spinLag += (spinRate - spinLag) * (1 - Math.exp(-dt * 1.4));
+  kick.slosh.step((spinLag - spinRate) * 1.6 - kick.refl.x * .22 + kick.gx.x * .12, dt);
+
+  ptr.x.step(rm ? 0 : ptrTarget.x, dt); ptr.y.step(rm ? 0 : ptrTarget.y, dt); ptr.hover.step(ptrTarget.hover, dt);
+  // trajectoire du Mouvement : grandes courbes lentes, jamais deux fois la même
+  // couche de mouvement : le tracé de l'état, pondéré par le niveau, suivi par ressort. En mouvement réduit, le tracé
+  // est calculé mais pas appliqué : seul le halo indique la direction.
+  if (burstLeft > 0) burstLeft -= dt;
+  const mLevel = clamp01(motion.level.step(motionTarget(), dt)), mt = ph.swayT;
+  const [tx, ty] = motionPath(MOTION[current].path, mt, d);
+  motion.x.step(tx * mLevel, dt); motion.y.step(ty * mLevel, dt);
+  const mvx = motion.x.x, mvy = motion.y.x;
+  if (dt > 0) {
+    const kv = 1 - Math.exp(-dt * 9);
+    velX += ((mvx - lastX) / dt - velX) * kv; velY += ((mvy - lastY) / dt - velY) * kv;
+  }
+  lastX = mvx; lastY = mvy;
+  const sp = Math.hypot(velX, velY);
+  if (sp > .012) { const k = 1 - Math.exp(-dt * 5); motion.ax += (velX / sp - motion.ax) * k; motion.ay += (velY / sp - motion.ay) * k; }
+  const px = mvx * live + ptr.x.x * .014 + kick.gx.x * .03;
+  const py = mvy * live + kick.y.x * .05 + ptr.y.x * .014 + kick.gy.x * .024;
+  const bankX = velX * live, bankY = velY * live; mLevelPrev = mLevel;
+  const sway = params.sway * (rm ? .2 : 1);
+  orb.rotation.set(
+    .2 + params.bow * .13 * live + Math.sin(ph.swayT * .31) * sway + .025 * organic(t * .19, 2) * live + kick.nod.x * .55 - ptr.y.x * .12
+       - kick.gy.x * .2 + bankY * .5,
+    ph.rot + ptr.x.x * .16 + kick.shake.x,
+    Math.sin(ph.swayT * .23 + 1) * sway * .6 + kick.roll.x * .32 - bankX * .85 - kick.gx.x * .1);
+  rig.position.set(px, py, 0);
+  // taille : respire avec la voix ; écrasement / étirement à volume constant pendant les transitions et les battements
+  const scale = params.scale * (1 + .045 * kick.body.x) * (1 + .012 * ptr.hover.x)
+              * (1 + live * (params.voice * (voiceGeo - .25) * .06 + params.listen * (listenGeo - .2) * .04));
+  const sq = kick.squash.x * live, sxz = 1 - sq * .5, sy = 1 + sq;
+  rig.scale.set(scale * sxz, scale * sy, scale * sxz);
+  orb.updateMatrix(); U.uRot.value.setFromMatrix4(orb.matrix);
+
+  // 7. uniforms
+  const cyc = ph.connect % 1;
+  const meet = Math.pow(Math.cos(cyc * Math.PI * 2) * .5 + .5, 3);                  // 1 quand les deux arcs se rejoignent (haut puis bas)
+  const meet2 = Math.max(meet, Math.pow(Math.cos(cyc * Math.PI * 2 + Math.PI) * .5 + .5, 3));
+  U.uTime.value = t; U.uFlow.value = ph.flow; U.uMotion.value = live;
+  U.uBreath.value = Math.sin(ph.breath) * params.breath;
+  U.uPLag.value = (kick.pts.x - kick.body.x) * .07 * live;
+  U.uTwist.value = kick.twist.x * live;
+  U.uVel.value.set(bankX * .32, bankY * .32);
+  const an = Math.hypot(motion.ax, motion.ay) || 1;
+  U.uArcDir.value.set(motion.ax / an, motion.ay / an);
+  U.uArc.value = mLevel * Math.min(1, sp / .12) * (rm ? 1 : .45);
+  U.uGather.value = clamp01(params.gather + params.connect * .1 * meet2);
+  U.uConnect.value = params.connect * meet2; U.uConnectOn.value = params.connect;
+  U.uArcAng.value = cyc * Math.PI * 2; U.uConnectPos.value = ease(1 - Math.abs((cyc * 2) % 1 * 2 - 1));
+  U.uBeat.value.set(beats[0].ph, beats[0].amp, beats[1].ph, beats[1].amp);
+  U.uRingPh.value.set(rings[0].ph, rings[1].ph, rings[2].ph); U.uRingAmp.value.set(rings[0].amp, rings[1].amp, rings[2].amp);
+  U.uRingDir.value.set(rings[0].dir, rings[1].dir, rings[2].dir);
+  U.uKick.value = kickAmp; U.uKickPh.value = kickPh; U.uWipe.value = ease(wipePh);
+  U.uOrbit.value = clamp01(params.orbit); U.uOrbitPh.value = ph.orbit;
+  U.uSettle.value = clamp01(params.settle); U.uVortex.value = clamp01(params.vortex); U.uVortexPh.value = ph.vortex;
+  U.uScatter.value = clamp01(params.scatter);
+  U.uFlatten.value = clamp01(params.flatten); U.uHollow.value = clamp01(params.hollow);
+  U.uSweep.value = Math.max(0, params.sweep); U.uSweepAng.value = ph.sweep;
+  U.uSearchPos.value = .5 - .42 * Math.cos(ph.search * 2);
+  U.uVoice.value = Math.max(0, params.voice) * voiceLight; U.uVoiceF.value = Math.max(0, params.voice) * voiceGeo;
+  U.uListen.value = Math.max(0, params.listen) * listenLight; U.uListenF.value = Math.max(0, params.listen) * listenGeo;
+  U.uErr.value = clamp01(params.err); U.uErrPulse.value = .5 + .5 * Math.sin(ph.err);
+  U.uDrift.value = mLevel * .5 * live;
+  U.uAmp.value = params.amp; U.uLinePluck.value = kick.line.x * .6;
+  U.uLWave.value = params.lWave; U.uLPacket.value = params.lPacket; U.uLHarm.value = params.lHarm; U.uLSine.value = params.lSine;
+  U.uLPulse.value = params.lPulse; U.uLHelix.value = params.lHelix; U.uLKink.value = params.lKink;
+  // la ligne se rétracte pendant l'anticipation puis se redéploie ; en Arrêt, elle s'allonge et raccourcit avec le souffle
+  U.uLen.value = Math.min(1, Math.max(.16, (params.len + params.connect * .34 * meet2 + params.settle * .07 * Math.sin(ph.breath))
+                 * (1 - .6 * clamp01(kick.retract.x))));
+  U.uGap.value = clamp01(params.gap);
+  U.uTilt.value = params.tilt + kick.roll.x * .16 + .012 * organic(t * .27, 3) + kick.gx.x * .07 - bankX * .35;
+  U.uBright.value = Math.max(0, params.bright) * veil * (1 + params.voice * voiceLight * .15 + .1 * Math.max(0, kick.line.x));
+  U.uHalo.value = params.halo * (1 + params.voice * vS * .2);
+  U.uThick.value = Math.max(.6, params.thick * (1 + live * (U.uVoiceF.value * .75 + U.uListenF.value * .45) + .25 * Math.max(0, kick.line.x)));
+  U.uPBright.value = Math.max(0, params.pBright); U.uPSize.value = params.pSize;
+  U.uSpec.value = Math.max(0, params.spec) * (1 + params.voice * voiceLight * .5 + .25 * Math.abs(kick.slosh.x));
+  U.uRim.value = Math.max(0, params.rim) * veil * (1 + .22 * Math.max(0, kick.body.x) + .1 * ptr.hover.x);
+  U.uGlow.value = Math.max(0, params.glow) * (ui.dark ? 1.15 : 1) * (1 + .1 * Math.sin(ph.breath * .5)) * (2 * veil - 1);
+  U.uSlosh.value = kick.slosh.x; U.uPtr.value.set(ptr.x.x, ptr.y.x); U.uHover.value = clamp01(ptr.hover.x) * live;
+  U.uMood.value.set(params.mr, params.mg, params.mb);
+  // membrane : 2 et 3 lobes qui glissent autour du bord (amplitudes et phases précalculées pour les shaders)
+  const wob = live * (params.voice * voiceGeo * .034 + params.listen * listenGeo * .018 + Math.abs(kick.squash.x) * .03), wp2 = ph.wob * 1.37 - 1.1;
+  U.uWob.value.set(wob * .6 * Math.cos(ph.wob), wob * .6 * Math.sin(ph.wob), wob * .4 * Math.cos(wp2), wob * .4 * Math.sin(wp2));
+  U.uSquash.value.set(sxz, sy); U.uDeform.value = (wob > 2e-4 || Math.abs(sq) > 2e-4) ? 1 : 0;
+  // éclats qui ne dépendent pas du pixel : calculés ici, une fois par image
+  const g2 = (x) => Math.exp(-x * x);
+  const flash = kickAmp * g2((kickPh * 1.35 - 1.05) / .22);
+  U.uFlash.value = flash;
+  U.uEnergy.value = .16 + .22 * U.uVoice.value + .14 * U.uListen.value + .18 * U.uErr.value * U.uErrPulse.value + .12 * U.uConnect.value + .22 * flash;
+  const gFlash = beats[0].amp * (1 - beats[0].ph) * g2((beats[0].ph * 1.6 - 1) / .2) + beats[1].amp * (1 - beats[1].ph) * g2((beats[1].ph * 1.6 - 1) / .2)
+               + kickAmp * g2((kickPh * 1.35 - 1.02) / .2);
+  U.uGain.value = U.uRim.value * (1 + .6 * U.uListen.value + .5 * U.uConnect.value + .9 * gFlash + .5 * U.uVoice.value);
+
+  // fond : centre et rayon projetés du globe
+  const c = tmpV.copy(rig.position).project(camera);
+  U.uCenter.value.set(c.x, c.y);
+  U.uRadius.value = Math.tan(Math.asin(Math.min(.99, scale / CAM_DIST))) / tanHalf;
+  const outer = Math.min(1.62 * R0, .955 - Math.max(Math.abs(c.x), Math.abs(c.y)));
+  U.uOuter.value = Math.max(1.25, outer / U.uRadius.value);
+  U.uRpx.value = U.uRadius.value * U.uRes.value.y * .5;
+}
+
+const clock = new THREE.Clock();
+let raf = 0, running = false, manual = false;
+function renderOnce(){ renderer.render(scene, camera); if (ui.afterRender) ui.afterRender(canvas); }
+function frame(){
+  raf = requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 1 / 20);
+  step(dt);
+  renderOnce();
+}
+function start(){ if (running || manual) return; running = true; clock.getDelta(); raf = requestAnimationFrame(frame); }
+function stop(){ running = false; cancelAnimationFrame(raf); }
+document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+
+applyLook();
+step(0); renderOnce();
+stage.classList.add('gl-ok');
+if (!document.hidden) start();
+
+// Point d'accès pour les tests et l'intégration (aucune donnée, aucun réseau).
+// Brancher un vrai signal : remplacer voiceSrc / userSrc dans step() par un niveau 0..1.
+/* API d'intégration (aucune donnée, aucun réseau).
+   setState(état)      : 'stopped' | 'connecting' | 'listening' | 'receiving' | 'thinking' | 'searching' | 'speaking' | 'paused' | 'error'
+   setMotion(valeur)   : 'auto' (défaut : l'orbe choisit selon l'état, table MOTION) ou un nombre de 0 (immobile) à 1 ;
+                         le plafond de l'état s'applique toujours (Parole et Écoute presque immobiles, Pause et Erreur immobiles)
+   burstMotion(s)      : mouvement court de s secondes (ex. « Appliquer »), puis retour au réglage en cours
+   Brancher un vrai signal sonore : remplacer voiceSrc / userSrc dans step() par un niveau 0..1. */
+window.__orbe = {
+  setState: (s) => ui.setState(s, true), setLook: (k) => ui.setLook(k, true), setTheme: (d) => ui.setTheme(!!d),
+  setMotion: (m) => ui.setMotion(m, true), burstMotion: (seconds = 1.2) => ui.burst(seconds),
+  get state(){ return ui.state; }, get look(){ return ui.look; }, get motion(){ return ui.motion; },
+  get motionLevel(){ return mLevelPrev; }, get motionMeaning(){ return mLevelPrev < .04 ? 'immobile' : PATH_LABEL[MOTION[current].path]; },
+  MOTION,
+  // avance le temps à pas fixes de 1/60 s (captures, vidéos et mesures reproductibles)
+  manual(on){ manual = !!on; if (manual) stop(); else start(); },
+  advance(seconds){ const n = Math.max(1, Math.round(seconds * 60)); for (let i = 0; i < n; i++) step(1 / 60); renderOnce(); },
+  // état du mouvement, pour les tests
+  probe(){ return {x:rig.position.x, y:rig.position.y, sx:rig.scale.x, sy:rig.scale.y, wob:U.uWob.value.length(), twist:U.uTwist.value,
+    rotX:orb.rotation.x, rotY:orb.rotation.y, rotZ:orb.rotation.z, rings:rings.filter(r => r.ph < 1).length, voice:U.uVoiceF.value, listen:U.uListenF.value,
+    motion:mLevelPrev, arc:U.uArc.value}; },
+};
+ui.engine = true;
+
+window.addEventListener('pagehide', () => {
+  stop();
+  [sphereGeo, ptsGeo, lineGeo, backdrop.geometry].forEach(g => g.dispose());
+  allMaterials.forEach(m => m.dispose());
+  renderer.dispose();
+});
+</script>
+<script>
+/* NUM-01 (maquette) : espace insécable avant « : », « ; », « ? », « ! » et entre un nombre et son unité */
+(function(){ const fix = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:n => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? 2 : 1});
+  let n; while ((n = w.nextNode())) { const t = n.nodeValue.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (s|px|crédits?|étapes?|actions?|questions?|réponses?|min|%)(?![\wà-ÿ])/g, '$1\u00a0$2'); if (t !== n.nodeValue) n.nodeValue = t; } };
+  new MutationObserver(fix).observe(document.body, {subtree:true, childList:true, characterData:true}); fix(); })();
+</script>
+</body>
+</html>

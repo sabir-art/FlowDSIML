@@ -362,7 +362,7 @@ Les touches `@` et `/` ouvrent leur liste sans passer par le menu, `/` seulement
 
 - Un seul bouton, à droite de la barre, avant l'envoi : il affiche le modèle (« Auto » par défaut, comme aujourd'hui avec `ModelPicker`), un point médian, puis l'effort, par exemple « Auto · Équilibré ». Il a une icône `chevron-down` et le nom accessible « Modèle et effort : Auto, Équilibré ».
 - Le menu a deux groupes séparés par un trait :
-  - **Modèle** : la liste lue sur le serveur (L41), avec « Auto » en premier. Les noms affichés sont ceux de la Console, sans nom de fournisseur imposé par l'UX.
+  - **Modèle** : la liste lue sur le serveur (L41), avec « Auto » en premier. Les noms affichés sont ceux que la Console donne aux modèles (par exemple « Modèle standard », « Modèle avancé ») : **jamais un nom de fournisseur ni le nom commercial d'un modèle** (règle « aucun nom de fournisseur », relevée dans la v6 de Fable le 01/12). Quand Auto est choisi, le bouton et la mention disent « Auto », jamais le modèle qu'Auto a retenu.
   - **Effort** :
 
 | Niveau | Libellé FR / EN | Aide (12,5 px, atténuée) | Valeur envoyée au serveur |
@@ -410,7 +410,7 @@ Le journal est la zone de conversation du panneau.
 
 | État | Contenu | Actions |
 | --- | --- | --- |
-| **Plan proposé** | Carte « Plan · 4 actions ». Liste numérotée : chaque ligne a sa classe (pastille M ou C), sa cible (« Étape 3 · bulle ») et un verbe. Total des crédits s'il y en a. | « Lancer le plan » (principal), « Modifier », « Annuler ». Une ligne peut être décochée avant le lancement. |
+| **Plan proposé** | Carte « Plan · 4 actions ». Liste numérotée : chaque ligne a sa cible (« Étape 3 · bulle ») et un verbe. Une ligne C porte l'icône `shield` et la mention « Confirmation » (pas de pastille M ou C : c'est notre vocabulaire, pas celui de la personne). Total des crédits s'il y en a. Rien n'est modifié avant « Lancer le plan ». | « Lancer le plan » (principal), « Modifier la demande » (repris de la v6). Une ligne peut être décochée avant le lancement. |
 | **Progression** | En haut de la carte du plan : « 3 sur 12 · Bulle de l'étape 5 » (même forme que la jauge des pages liées), jauge pleine largeur. | « Arrêter » (§2.6) : coupe aussi le flux de la réponse |
 | **Carte d'action, en cours** | Icône animée (statique en mouvement réduit), verbe au présent : « Réécriture de la bulle 3… » | — |
 | **Carte d'action, faite** | `circle-check` (succès), puis « Bulle de l'étape 3 réécrite ». L'aperçu avant/après se replie. | « Annuler ». L'état « Enregistré » s'affiche à droite (§2.2). |
@@ -426,4 +426,4 @@ Le journal est la zone de conversation du panneau.
 | **Mention sous la réponse** | Sous chaque réponse, en 12 px atténué, icône `sparkles` : « Généré par IA · Auto · Équilibré » (EN « AI-generated · Auto · Balanced »). On affiche le **réglage choisi** (Auto ou le nom du modèle tel que la Console le nomme, puis l'effort), **jamais un nom de fournisseur** ni le modèle qu'Auto a choisi en coulisse. Corrigé le 01/12 : la v6 de Fable affichait « (Auto · Claude Sonnet · Équilibré) ». | — |
 | **Flux long** | La réponse s'écrit au fil de l'eau. **Pas de défilement forcé** : si la personne a remonté le journal, il ne saute pas en bas ; un bouton flottant « Nouveaux messages ↓ » apparaît. Les cartes ne changent pas de hauteur pendant l'écriture (place réservée). | « Nouveaux messages » |
 
-*La planche HD (états, composeur, menus, clair et sombre, 390 px) sera alignée sur la v6 de Fable dès réception : réactions de la fenêtre et de l'orbe, toutes les situations de chat, composeur moderne. Les §3 à §5 seront ajustés si la v6 change une forme.*
+**Planche HD** (01/12) : `docs/ux/specs/agent-01-planche-hd/`. Elle part de la v6 de Fable (branche du chef, 6fa75129) et **fait foi** : la v6 corrigée sur 6 points (mention, noms de modèles, vouvoiement et libellés réels, confirmations C en fenêtre MODAL-01, génération de voix en C avec son coût, NUM-01). Le détail est dans `ecarts-v6.md`. Les 25 réactions de la v6 (déclencheur, durée, appel à l'orbe) sont la référence de mouvement.
