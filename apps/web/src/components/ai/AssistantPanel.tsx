@@ -18,7 +18,9 @@ import {
 } from '../../lib/ai';
 import { ModelPicker } from './ModelPicker';
 import { mentionModelLabel } from './modelMention';
-import { markAiApplied, useBlockText } from './AiWrite';
+import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
+import { AiSpellAll } from './AiSpellAll';
+import type { StepRow } from '../../pages/editor/types';
 import './ai.css';
 
 type Change = { id: string; text: string; before: string; n: number; state?: 'applied' | 'ignored' };
@@ -67,6 +69,12 @@ export function AssistantPanel({
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
+  const [spellAll, setSpellAll] = useState(false);
+  // Recette INSPECTOR-01 v1.1 du 01/12 : la rédaction assistée du texte de la bulle (L30-02) vit dans l'Assistant
+  const curStep = editor.steps[stepIndex];
+  const bubbleHs = curStep
+    ? editor.hotspots.filter((h) => h.step_id === curStep.id).sort((a, b) => a.position - b.position)[0]
+    : undefined;
   // Planche 3 : modèle demandé (« Auto » par défaut), gardé tant que le panneau est ouvert
   const [chosen, setModel] = useState<AiModelChoice>('auto');
   // L41 étape 4 : menu lu sur le serveur ; un modèle retiré du menu revient à Auto
@@ -288,6 +296,30 @@ export function AssistantPanel({
         <div className="ai-as-empty">
           <Orb state={orb} size={96} className="ai-as-orb" />
           <p className="ai-as-empty-t">{t('ai.assistant.emptyTitle')}</p>
+        </div>
+      )}
+      {msgs.length === 0 && bubbleHs && curStep && (
+        <div className="ai-as-write">
+          <AiWrite
+            ws={ws}
+            lang={lang}
+            fieldKey={`hs:${bubbleHs.id}:body`}
+            text={bubbleHs.body}
+            title={bubbleHs.title || curStep.title || ''}
+            onApply={(next, _before, undo) =>
+              editor.batch(() => {
+                editor.updateHotspot(bubbleHs.id, { body: next });
+                editor.updateStep(curStep.id, {
+                  options: {
+                    ...(curStep.options as Record<string, unknown>),
+                    aiText: undo ? undefined : true,
+                  } as unknown as StepRow['options'],
+                });
+              })
+            }
+            onAll={() => setSpellAll(true)}
+          />
+          {spellAll && <AiSpellAll editor={editor} ws={ws} lang={lang} onClose={() => setSpellAll(false)} />}
         </div>
       )}
       {msgs.length === 0 && (

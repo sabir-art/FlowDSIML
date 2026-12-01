@@ -11,6 +11,9 @@ import { GuideBubblePanel } from './GuideBubblePanel';
  * ses réglages (HotspotPanel). Sinon, la liste des points de l'étape et « Ajouter un point », qui
  * met le canevas en mode « placer un point ».
  */
+/** Dernier point d'intérêt ouvert depuis la liste ou le canevas (surligné au retour à la liste). */
+let lastOpened: string | null = null;
+
 export function HotspotsTool({
   editor,
   step,
@@ -29,6 +32,7 @@ export function HotspotsTool({
   const { t } = useTranslation();
   const hotspot =
     selection.kind === 'hotspot' ? editor.hotspots.find((h) => h.id === selection.id) : undefined;
+  if (selection.kind === 'hotspot') lastOpened = selection.id;
   // A8 : sur une page de Sandbox, les points sont les bulles du guide (posées sur un élément de la page)
   const html = step.kind === 'html';
   if (hotspot)
@@ -54,7 +58,10 @@ export function HotspotsTool({
                   key={h.id}
                   type="button"
                   className="field-row sp-item"
-                  onClick={() => setSelection({ kind: 'hotspot', id: h.id })}
+                  onClick={() => {
+                    lastOpened = h.id;
+                    setSelection({ kind: 'hotspot', id: h.id });
+                  }}
                 >
                   <Target aria-hidden="true" />
                   <span className="grow">
@@ -84,6 +91,8 @@ export function HotspotsTool({
               <ListRow
                 key={h.id}
                 num={i + 1}
+                // Planche v1.1 : le dernier point ouvert reste surligné au retour à la liste (‹)
+                selected={h.id === lastOpened}
                 meta={h.style === 'spotlight' ? t('editor.hs.typeZone') : t('editor.hs.typeHotspot')}
                 onClick={() => setSelection({ kind: 'hotspot', id: h.id })}
               >

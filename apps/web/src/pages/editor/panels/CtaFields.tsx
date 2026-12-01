@@ -44,9 +44,7 @@ export function CtaFields({
             type="checkbox"
             checked={!!value}
             disabled={disabled}
-            onChange={(e) =>
-              onChange(e.target.checked ? { label: t('editor.ctaDefault'), url: 'https://' } : null)
-            }
+            onChange={(e) => onChange(e.target.checked ? { label: t('editor.ctaDefault'), url: '' } : null)}
           />
           <span />
         </span>
@@ -83,7 +81,9 @@ export function CtaFields({
             chipHint={t('variables.urlHint')}
             canManage={!disabled}
             disabled={disabled}
-            value={value.url}
+            // Planche v1.1 : « https:// » en texte indicatif gris, le champ reste vide tant que rien n'est saisi
+            placeholder="https://"
+            value={value.url === 'https://' ? '' : value.url}
             onChange={(v) => onChange({ ...value, url: v })}
             extra={<span className="help">{t('editor.ctaNewTabHelp')}</span>}
           />
