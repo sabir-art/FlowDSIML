@@ -178,4 +178,127 @@ Quand la demande sort de l'outil (rédaction générale, conseil pédagogique, q
 
 ---
 
-*Version 2 à venir, alignée sur la v6 de Fable : §3 mode aide, §4 composeur (« + », `@`, `/`, mode Plan, menu Modèle et Effort, bouclier ; FR et EN ; clavier et lecteurs d'écran), §5 états du journal, et la planche HD.*
+---
+
+## 3. Mode aide
+
+L'agent répond sur **tout l'outil**, pas seulement sur la démo ouverte. Il le fait en classe L : il ne modifie rien pour répondre.
+
+### 3.1 Sources, dans cet ordre
+
+1. **Les articles publiés** du centre d'aide : `apps/web/src/aide/*.md`, soit les articles réellement livrés, et non les brouillons de `docs/ux/aide/lot2`. Ceux-là décrivent des fonctions qui n'existent peut-être pas encore.
+2. **Les visites guidées** : `help/tours.ts`.
+3. **Les textes de l'interface** (`locales/fr.json` et `en.json`) : les noms exacts des boutons, onglets et réglages.
+4. **L'état réel de l'espace et de la démo** : réglages actifs, rôle de la personne, ce qui est publié.
+
+L'agent cite toujours sa source : une ligne discrète « D'après l'aide : Partager une démo », avec un lien qui ouvre l'article dans le tiroir d'aide (`HelpDrawer`).
+
+### 3.2 Liens directs
+
+- Chaque réponse qui nomme un écran ou un réglage propose un **lien d'action** : un bouton secondaire de 32 px, icône `arrow-up-right`. Exemples : « Ouvrir Partager › Accès », « Ouvrir l'outil Voix off », « Ouvrir Paramètres › Membres ».
+- Le lien **ouvre le vrai écran** et met en évidence le réglage visé pendant 2 s : anneau prune, sans flash en mouvement réduit. Il n'active rien : activer reste un geste de la personne, ou une action M ou C de l'agent avec son aperçu.
+- Le libellé suit le chemin réel des écrans, avec « › » comme séparateur. Il est relu dans les textes de l'interface, jamais inventé.
+
+### 3.3 Guider vers les bons réglages
+
+- **« Que dois-je activer pour… ? »** : l'agent répond par une liste courte, au plus 5 réglages. Chacun indique son état actuel (« Sous-titres : désactivés ») et son lien direct. Quand il le peut, il ajoute « Je peux l'activer pour vous », qui crée une action M ou C selon la classe.
+- **Conseils de lui-même** : au plus un par réponse, et seulement s'il se rapporte à la demande. Exemple : « Votre démo a 3 champs d'e-mail visibles non floutés ; voulez-vous que je les floute ? »
+
+### 3.4 Honnêteté
+
+- **La fonction n'existe pas** : « TutoClick ne sait pas encore faire cela. » Puis l'alternative réelle s'il y en a une, et le lien « Proposer cette idée » (retours d'aide L41). Jamais de chemin inventé.
+- **La fonction existe mais elle est hors des droits** : « Votre rôle ne permet pas de… ; un administrateur de l'espace peut le faire. »
+- **L'agent n'est pas sûr** : il le dit (« Je ne trouve pas cette information dans l'aide ») et propose d'ouvrir le centre d'aide, plutôt que de deviner.
+
+---
+
+## 4. Composeur
+
+C'est le `Composer` partagé (L43) : champ pleine largeur, barre d'actions de 46 px dessous, bouton d'envoi rond de 32 px. L'agent ajoute **trois commandes à gauche** de la barre et le menu Modèle et Effort à droite, avant l'envoi. Tout le reste de L43 est inchangé : Entrée envoie, Maj + Entrée passe à la ligne, et une composition en cours (accents, IME) n'envoie jamais.
+
+### 4.1 « + » : ajouter du contexte
+
+Bouton à icône `plus`, 32 px, infobulle « Ajouter du contexte ». Il ouvre un menu de 280 px au-dessus du cadre (L44) :
+
+| Entrée | Icône | Effet |
+| --- | --- | --- |
+| « Joindre un fichier » | `paperclip` | Image, PDF ou texte, 10 Mo au plus. C'est une donnée (§2.4), masquée (§2.5). Il apparaît en puce au-dessus du champ, avec une croix pour la retirer. |
+| « Mentionner une étape » | `at-sign` | Insère `@`, puis ouvre la liste des étapes (numéro, titre, vignette de 40 px), filtrée par la saisie. La puce s'affiche « @3 · Valider la demande ». |
+| « Commandes » | `slash` | Insère `/`, puis ouvre la liste des commandes (4.2). |
+| « Mode Plan » | `list-checks` | Bascule (`role="menuitemcheckbox"`). Activé, l'agent propose **toujours** un plan à valider avant d'agir, même pour une action unique. Une pastille « Plan » apparaît dans la barre. |
+
+Les touches `@` et `/` ouvrent leur liste sans passer par le menu, `/` seulement en début de message.
+
+### 4.2 Commandes `/`
+
+| Commande | Libellé dans la liste | Ce qu'elle lance |
+| --- | --- | --- |
+| `/quiz` | « Créer un quiz à partir des étapes » | Plan : 5 questions par défaut, puis aperçu (M) |
+| `/voix-off` | « Écrire les scripts de voix off » | Scripts pour chaque étape (M). La génération audio reste C. |
+| `/traduire` | « Traduire la démo » | Choix de la langue, puis C (crédits, nombre de textes) |
+| `/chapitres` | « Découper en chapitres » | Plan de chapitres (M) |
+| `/verifier` | « Vérifier avant publication » | Rapport L : liens morts, textes vides, données non floutées, accessibilité. Chaque point a son lien direct ou une action « Corriger ». |
+| `/aide` | « Poser une question sur TutoClick » | Force le mode aide (§3) |
+
+- La liste est filtrée par la saisie. Flèches pour choisir, Entrée ou Tab pour insérer, Échap pour fermer sans vider le champ.
+- Une commande inconnue est envoyée comme du texte, et l'agent répond en mode aide.
+
+### 4.3 Menu « Modèle et effort »
+
+- Un seul bouton, à droite de la barre, avant l'envoi : il affiche le modèle (« Auto » par défaut, comme aujourd'hui avec `ModelPicker`), un point médian, puis l'effort, par exemple « Auto · Équilibré ». Il a une icône `chevron-down` et le nom accessible « Modèle et effort : Auto, Équilibré ».
+- Le menu a deux groupes séparés par un trait :
+  - **Modèle** : la liste lue sur le serveur (L41), avec « Auto » en premier. Les noms affichés sont ceux de la Console, sans nom de fournisseur imposé par l'UX.
+  - **Effort** :
+
+| Niveau | Libellé FR / EN | Aide (12,5 px, atténuée) | Valeur envoyée au serveur |
+| --- | --- | --- | --- |
+| 1 | Rapide / Fast | « Réponses courtes, petites modifications » | `low` |
+| 2 | Équilibré / Balanced (par défaut) | « Le bon réglage pour la plupart des tâches » | `medium` |
+| 3 | Approfondi / Thorough | « Plans longs, toute la démo, vérifications » | `high` |
+
+- Le serveur garde la main : si un modèle ne prend pas un niveau d'effort, ce niveau est désactivé avec « Non disponible avec ce modèle ». Aujourd'hui, l'effort est fixé par modèle ; il deviendra un paramètre de la requête.
+- Le choix est gardé par personne. L'effort ne change ni les droits ni les confirmations (§2.7).
+
+### 4.4 Bouclier : mode d'autorisation
+
+- Bouton à icône de 32 px dans la barre, après « + ». Son icône dépend du mode (§2.1) : `shield-check`, `shield` ou `eye`. Infobulle et nom accessible : « Mode : Me demander avant chaque modification ».
+- Il ouvre un menu `menuitemradio` avec les 3 modes. Chacun a une ligne d'explication, par exemple « Je vous montre chaque modification avant de l'appliquer. ».
+- Pour le rôle Lecteur, seul « Lecture seule » est actif, et le motif est affiché.
+- Hors du mode par défaut, une pastille discrète rappelle le mode actif au-dessus du champ (« Appliquer et annuler »). On ne l'oublie pas.
+
+### 4.5 Clavier et lecteurs d'écran
+
+- Ordre de tabulation : champ, « + », bouclier, Modèle et effort, Envoyer. Les puces de contexte sont avant le champ, chacune avec sa croix « Retirer @3 ».
+- Les menus sont en `role="menu"` avec flèches, Début et Fin. Échap ferme le menu et rend le focus au bouton.
+- Les listes `@` et `/` sont en `combobox` dans le champ (`aria-activedescendant`). Le nombre de résultats est annoncé poliment.
+- Raccourcis :
+  - `Ctrl` (ou `Cmd`) + `/` ouvre les commandes ;
+  - `Ctrl` (ou `Cmd`) + `.` arrête la réponse : c'est le bouton Arrêter, qui remplace Envoyer pendant le travail, comme aujourd'hui.
+- Le focus est toujours visible (FIELD-01). Les cibles font au moins 24 px ; les boutons de 32 px ont une zone de 40 px.
+
+---
+
+## 5. États du journal
+
+Le journal est la zone de conversation du panneau.
+- Il est en `role="log"` avec `aria-live="polite"`, et annonce une ligne par changement d'état, jamais chaque mot.
+- Chaque état a une icône **et** un texte : la couleur n'est jamais seule.
+
+| État | Contenu | Actions |
+| --- | --- | --- |
+| **Plan proposé** | Carte « Plan · 4 actions ». Liste numérotée : chaque ligne a sa classe (pastille M ou C), sa cible (« Étape 3 · bulle ») et un verbe. Total des crédits s'il y en a. | « Lancer le plan » (principal), « Modifier », « Annuler ». Une ligne peut être décochée avant le lancement. |
+| **Progression** | En haut de la carte du plan : « Action 2 sur 4 », jauge pleine largeur, puis l'action en cours. | « Arrêter » (§2.6) |
+| **Carte d'action, en cours** | Icône animée (statique en mouvement réduit), verbe au présent : « Réécriture de la bulle 3… » | — |
+| **Carte d'action, faite** | `circle-check` (succès), puis « Bulle de l'étape 3 réécrite ». L'aperçu avant/après se replie. | « Annuler », « Voir » (ouvre l'étape) |
+| **Carte d'action, en attente** (mode par défaut) | Aperçu avant/après déplié | « Appliquer », « Ignorer » |
+| **Carte d'action, échouée** | `circle-alert` (danger) et la raison en une phrase (« Cette étape a été supprimée entre-temps. ») | « Réessayer », « Ignorer » |
+| **Carte d'action, annulée** | `undo-2` en gris, texte barré léger, « Annulée » | — |
+| **Question de précision** | L'agent pose **une** question, avec 2 à 4 réponses en boutons et « Autre… », qui remet le focus dans le champ. Utilisée quand la cible est ambiguë (« Quelle bulle : 3a ou 3b ? »), jamais pour se couvrir. | Les réponses |
+| **Confirmation C** | Fenêtre MODAL-01 au-dessus du panneau ; la carte affiche « En attente de votre confirmation ». | Dans la fenêtre : l'action nommée, puis « Annuler » |
+| **Refus poli** | `shield` et une phrase qui dit pourquoi (classe X, droits, mode Lecture seule), puis le **geste à faire soi-même** avec son lien direct. Ni reproche ni sermon. | Lien direct |
+| **Consigne ignorée** (§2.4) | `shield-alert` et « Une consigne trouvée dans le contenu de l'étape 4 n'a pas été suivie. » | « Voir l'étape » |
+| **Erreur** | `circle-alert`, puis une phrase claire (réseau, quota, modèle indisponible), sans code technique | « Réessayer » ; « Changer de modèle » si le modèle est en cause |
+| **Bilan** | Fin de tâche : « 4 actions faites · 1 ignorée », le crédit consommé, puis « Annuler ces 4 actions » (Annuler groupé) | « Annuler ces actions » |
+| **Flux long** | La réponse s'écrit au fil de l'eau. **Pas de défilement forcé** : si la personne a remonté le journal, il ne saute pas en bas ; un bouton flottant « Nouveaux messages ↓ » apparaît. Les cartes ne changent pas de hauteur pendant l'écriture (place réservée). | « Nouveaux messages » |
+
+*La planche HD (états, composeur, menus, clair et sombre, 390 px) sera alignée sur la v6 de Fable dès réception : réactions de la fenêtre et de l'orbe, toutes les situations de chat, composeur moderne. Les §3 à §5 seront ajustés si la v6 change une forme.*
