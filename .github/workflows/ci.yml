@@ -4,16 +4,21 @@ on:
   push:
     branches: ['**']
   pull_request:
-  # Suite d'accessibilité complète : chaque nuit (03 h 17, heure de Paris en hiver) et à la demande.
+  # Même suite, relancée chaque nuit (03 h 17, heure de Paris en hiver) et à la demande.
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  # Sur main, chaque commit garde sa CI jusqu'au bout (une CI complète par lot intégré) ;
-  # sur les autres branches, un nouveau push annule la CI en cours.
-  group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'latest' }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Un commit plus récent sur la même branche annule la CI en cours, sur main aussi : seul le
+  # dernier commit est déployé, et deploy.yml ne déploie qu'après une CI « success » (une CI
+  # annulée ne déploie rien). Le type d'événement est dans le groupe : la CI de nuit et celle
+  # d'un push ne s'annulent pas l'une l'autre.
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 jobs:
   node:
@@ -88,12 +93,17 @@ jobs:
           sudo -u postgres env PGHOST=/var/run/postgresql PGUSER=postgres bash /tmp/fdrepo/supabase/tests/local/run.sh
 
   a11y:
-    name: Accessibilité (axe-core, WCAG 2.2 AA, RGAA)
+    name: Accessibilité et e2e de l'app (part ${{ matrix.shard }} sur 8)
     runs-on: ubuntu-24.04
-    env:
-      # À chaque push : le socle commun (axe-core, clavier, focus, contrôles natifs,
-      # défilement, espacements). La nuit et à la demande : toute la suite par écran.
-      A11Y_FULL: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    # Plafond : une part dure 15 à 20 min ; au-delà, un test est bloqué
+    timeout-minutes: 45
+    strategy:
+      # Une part en échec n'arrête pas les autres : la CI donne la liste complète des échecs
+      fail-fast: false
+      matrix:
+        # Parts équilibrées d'après les durées mesurées (docs/tech/ci.md). Chaque étape porte le
+        # numéro de sa part ; une nouvelle étape va dans la part la plus courte.
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -122,291 +132,296 @@ jobs:
           done
           cat /tmp/web.log /tmp/player.log; exit 1
       - name: Audit axe-core (0 violation serious ou critical)
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/a11y.e2e.cjs --report /tmp/a11y-report.json
       - name: Clavier, focus, animations réduites, zoom 200 %, lecteur annoncé
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/a11y-clavier.e2e.cjs
       - name: Chevrons des listes déroulantes et menus à 12 px au moins du bord, sur toutes les pages
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/chevrons.e2e.cjs
       - name: Aucun bouton à l'apparence native (toutes les pages)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/boutons-natifs.e2e.cjs
       - name: Aucun contrôle natif visible, listes et menus ouverts (COMP-01)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/controles-natifs.e2e.cjs
       - name: Aucun défilement horizontal dans les panneaux et les pages (1 440 et 390 px, outils de l'éditeur)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/defilement-horizontal.e2e.cjs
-      - name: Espacements mesurés §18.6 (toutes les routes, clair et sombre, 1440 et 390 px)
-        if: always()
-        run: cd apps/web && node e2e/espacements.e2e.cjs
+      - name: Espacements mesurés §18.6 (toutes les routes, clair et sombre, 1 440 px)
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && WIDTHS=1440 node e2e/espacements.e2e.cjs
+      - name: Espacements mesurés §18.6 (toutes les routes, clair et sombre, 390 px)
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && WIDTHS=390 node e2e/espacements.e2e.cjs
       - name: 'Tableau et panneau côte à côte, nombres et unités (SPLIT-01, NUM-01)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/separation.e2e.cjs
       - name: 'En-tête de page commun, un seul h1 dans la barre (PAGE-01)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/page-header.e2e.cjs
       - name: 'Prise en main : bouton du PageHeader, panneau à droite, tiroir mobile (ONB-01)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/prise-en-main.e2e.cjs
       - name: Paramètres, 24 px entre les blocs (clair et sombre)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/parametres-espacement.e2e.cjs
       - name: 'SETTINGS-HDR-01 : en-tête des pages Paramètres (bande et filet, ordre des actions, 390 px, barre collée en bas)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/parametres-entete.e2e.cjs
       - name: 'EMPTY-01 : états vides (aucun bouton qui répète l’en-tête, aperçu décoratif, clair et sombre, 1440 et 390 px)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/etats-vides.e2e.cjs
       - name: 'L61 : connexion avec une adresse non confirmée (message clair, renvoi de l’e-mail de confirmation)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/connexion-non-confirmee.e2e.cjs
       - name: Barres de liste L40 (40 px, une ligne à 1 440 px, feuille Filtres sous 768 px)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/l40-barres.e2e.cjs
       - name: "NAV-02 et NAV-03 (surfaces, PageHeader, fil d'Ariane, retour, accueil mobile des Paramètres)"
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/navigation.e2e.cjs
       - name: Navigation L48-A (barre latérale, Extension, Paramètres groupés, Utilisation)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/l48a-navigation.e2e.cjs
       - name: Colonne Dossiers L48-A (sélection, compteurs, sous-dossiers, glisser-déposer, repli)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/l48a-dossiers.e2e.cjs
       - name: Colonne Dossiers pleine hauteur, repliée par défaut sous 1 280 px (retours client 2 et 7)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/colonne-dossiers.e2e.cjs
       - name: Poignée de bord des colonnes secondaires (COL-02)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/colonne-poignee.e2e.cjs
       - name: Barre latérale repliable en rail (retour client 6)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/barre-laterale-rail.e2e.cjs
       - name: Photo de profil (retour client 4)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/photo-profil.e2e.cjs
       - name: Mot de passe (EXT-02 §7, œil, règles en direct, erreurs qui nomment la règle)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/mot-de-passe.e2e.cjs
       - name: Champ de mot de passe commun sur chaque champ (composants.md §20.3, app et lecteur)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/mot-de-passe-partout.e2e.cjs
       - name: Boutons des pages d'authentification lisibles (libellé, contraste au repos, au survol, au focus)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/boutons-auth.e2e.cjs
       - name: AUTH-ILL panneau illustré des pages d'accès (couleurs de la marque, contrastes, fenêtre, bulle, mouvement réduit)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/auth-illustration.e2e.cjs
       - name: MOTION-01 scène de l’éditeur (FLIP 0,32 s), fenêtres (entrée et sortie), menus, onglets et pastille, barre latérale et Dossiers, squelette, toasts et liste des étapes (FLIP), mouvement réduit
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/mouvement.e2e.cjs
       - name: MOTION-01 §6 garde des feuilles de style, app et lecteur (aucune transition sur une propriété de mise en page, aucune durée en dur)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/mouvement-regles.e2e.cjs
       - name: Bulle « Afficher « Précédent » » (désactivé à l'étape 1, aperçu à l'étape 2, toutes les étapes)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/bulle-precedent.e2e.cjs
       - name: Paramètres › Notifications (par événement, dans l'app et par e-mail, démos coupées)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/parametres-notifications.e2e.cjs
       - name: Paramètres › Clés d'accès (création, clé affichée une fois, révocation, section « Utiliser l'API »)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/cles-acces.e2e.cjs
       - name: Paramètres › Page publique (catalogue public, démos choisies, refus, centre de formation, lecteur)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/page-publique.e2e.cjs
       - name: Médiathèque /media (catégorie déduite à l'import, filtres, menu d'une carte, rôle lecteur)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/media-page.e2e.cjs
       - name: Résumé par e-mail (préférence, « Bientôt » sans service d'envoi, désinscription)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/email-digest.e2e.cjs
       - name: Finalité des champs personnels (RGAA 11.13, autocomplete et name)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/autocomplete.e2e.cjs
       - name: FIELD-01 un seul indicateur de focus (champs, boutons, liens), rouge d'erreur
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/champs-focus.e2e.cjs
       - name: Focus clavier visible sur chaque bouton (WCAG 2.4.7, authentification et Paramètres)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/boutons-focus.e2e.cjs
       - name: Menu du compte (groupes, intitulé, thème sans double contour)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/menu-compte.e2e.cjs
       - name: États vides L48-B (page Démos neuve, recherche sans résultat)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/l48b-vides.e2e.cjs
       - name: Analytics L48-D (onglets, widgets, onglet Démos)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/l48d-analytics.e2e.cjs
       - name: Intégrations L48-F (liste, connectées, demande à la DSI, page Webhooks)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/l48f-integrations.e2e.cjs
       - name: Types de contenu L48-G (création en deux étapes, Sandbox, filtre Type)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/l48g-types.e2e.cjs
       - name: 'Nouvelle démo vidéo : import MP4 ou WebM (envoi avec reprise, erreurs, arrêt)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/nouvelle-video.e2e.cjs
       - name: 'Étape « Fenêtre » image + texte (éditeur, lecteur, Échap, 390 px) EXT-02 §6.1'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/fenetre.e2e.cjs
       - name: 'Flou stylé : forme, intensité, teinte, rendu incrusté (EXT-02 §6.2)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/flou-style.e2e.cjs
       - name: 'Images ajoutées par-dessus la capture : panneau Image, canevas, incrustation à la publication (retours du 24/11 §1)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/image-calques.e2e.cjs && THEME=dark node e2e/image-calques.e2e.cjs
       - name: 'Toasts : fermés par une navigation décidée par la personne, gardés sur la page'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/toasts-navigation.e2e.cjs
       - name: 'Éditeur sans contenu : barre en erreur et en chargement, fond du contenu (audit UX du 25/11)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/editeur-erreur.e2e.cjs && THEME=dark node e2e/editeur-erreur.e2e.cjs
       - name: 'Page Extension : absente, présente, version et dernière capture (retours du 24/11, 2e série §7)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/extension.e2e.cjs && THEME=dark node e2e/extension.e2e.cjs && WIDTH=390 node e2e/extension.e2e.cjs
       - name: Éditeur, capturer de nouvelles étapes (EXT-02 §8) (fenêtre, extension détectée ou requise, bandeau, repère, insertion, « Nouveau », annulation)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/capture-etapes.e2e.cjs && THEME=dark node e2e/capture-etapes.e2e.cjs
       - name: Démo mélangée, captures et étape HTML (EXT-02 §8) (éditeur selon le type de l'étape, lecteur capture puis page HTML puis capture)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/demo-melangee.e2e.cjs
       - name: 'Démo hors ligne : archive générée, ouverte depuis le disque réseau coupé, aucune requête sortante (retours du 24/11, 2e série §8)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/hors-ligne.e2e.cjs && THEME=dark node e2e/hors-ligne.e2e.cjs
       - name: 'Vues d’une démo : Analytics, Leads, Visiteurs dans la démo, barre commune (retours du 24/11, 2e série §9)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/demo-vues.e2e.cjs && THEME=dark node e2e/demo-vues.e2e.cjs && WIDTH=390 node e2e/demo-vues.e2e.cjs && THEME=dark WIDTH=390 node e2e/demo-vues.e2e.cjs
       - name: 'Partager en fenêtre : ouverture, modes, pastille d’accès, non publiée, 390 px (retours du 24/11, 2e série §1)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/partager.e2e.cjs && THEME=dark node e2e/partager.e2e.cjs && WIDTH=390 node e2e/partager.e2e.cjs && THEME=dark WIDTH=390 node e2e/partager.e2e.cjs
       - name: 'Mode présentateur complet : lancement, un seul écran, notes'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/presentateur-complet.e2e.cjs
       - name: 'Projecteur libre : outil du rail, halo du lecteur, moins d’animations (EXT-02 §6.3)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/projecteur.e2e.cjs
       - name: 'Texte riche du lecteur : liens, variables et mise en forme'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/liens-variables.e2e.cjs
       - name: 'Voix off : panneau en trois sources, lecteur dans la bulle (EXT-02 §6.4)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/voix-off.e2e.cjs
       - name: 'Orbe v4 : lecteur « Orbe » (bouton, états, repli sans WebGL, mouvement réduit, clignotement, 390 px)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/orbe-lecteur.e2e.cjs
       - name: 'Orbe v4 : réglage de la démo (Lecteur audio : Orbe, Sur fond clair)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/orbe-editeur.e2e.cjs && THEME=dark node e2e/orbe-editeur.e2e.cjs
       - name: 'Orbe v4 : assistant (96 puis 28 px) et voix off (36 px), états branchés, un seul orbe'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/orbe-assistant-voix.e2e.cjs && THEME=dark node e2e/orbe-assistant-voix.e2e.cjs
       - name: 'Orbe v4 : Profil › Préférences, « Orbe sur fond clair » appliqué sans recharger'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/orbe-profil.e2e.cjs && THEME=dark node e2e/orbe-profil.e2e.cjs
       - name: 'Voix de synthèse dans le panneau et sous-titres automatiques (L30b, EXT-02 §6.4)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/voix-sous-titres-ia.e2e.cjs
       - name: 'Guide optionnel du Sandbox A8 (lecteur : bulle, pause, reprise, fin, 390 px)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/guide-sandbox.e2e.cjs
       - name: 'Guide optionnel du Sandbox A8 (éditeur : liste, bulles sur les éléments, ordre, orphelines)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/guide-sandbox-editeur.e2e.cjs
       - name: Sandbox L48-G (liens sans page)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/l48g-liens.e2e.cjs
       - name: L49 P1 réglage « Captures HTML » (radios, domaines, lecture seule, types désactivés, mention)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/l49-reglage.e2e.cjs
       - name: Rapport d'analyse de sécurité L49 (Sécurité de la page, statut, détail des compteurs, liste avant publication)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/l49-rapport.e2e.cjs
       - name: Liens externes L49 (désactivés par défaut, autorisation https, « Vous quittez la démo », formulaire jamais envoyé)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/l49-liens.e2e.cjs
       - name: 'Étiquettes L52 (8 couleurs et contrastes, page Paramètres › Étiquettes, fusion, lecture seule, clavier, « + Étiquette » et sélecteur sur la carte)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/l52-etiquettes.e2e.cjs
       - name: 'Audit L50, écarts transverses (focus des champs, cartes sans aplat)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/l50-transverses.e2e.cjs
       - name: 'Tableau de bord des démos (grille, liste, tris, mobile, modale « Nouvelle démo »)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/dashboard.e2e.cjs
       - name: 'Formation et outils (voix off enchaînée, quiz, SCORM, lecteur sous 640 px)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/formation-outils.e2e.cjs
       - name: 'Test A/B dans l’éditeur (création, résultats, arrêt)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/ab-editor.e2e.cjs
       # Liste courte par risque (partage, export, formation, lecteur, aide) ; le reste : e2e-complet.yml
       - name: 'Partage : règles de l’espace (mot de passe, expiration, exports)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/regles-partage.e2e.cjs
       - name: 'Partage : accès aux dossiers'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/acces-dossiers.e2e.cjs
       - name: 'Partage : lien, intégration et options (REV-10)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/partager-rev10.e2e.cjs
       - name: 'Diffuser : SCORM, LMS, intranet, où elle est diffusée'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/distribute.e2e.cjs
       - name: 'Exports : PDF, GIF et version accessible'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/exports.e2e.cjs
       - name: 'Centre de formation : accueil, filtres, cartes, page d’une formation'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/center.e2e.cjs
       - name: 'Parcours de formation dans le lecteur'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/parcours.e2e.cjs
       - name: 'Quiz dans le lecteur (questions, correction, résultat)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/quiz-player.e2e.cjs
       - name: 'Lecteur : navigation, clavier, fin de démo'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/player-ux.e2e.cjs
       - name: Lecteur, changement d'étape (MOTION-01) (capture en fondu croisé 200 ms, bulle en opacité et 4 px, mouvement réduit)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/player-mouvement.e2e.cjs
       - name: 'Aide intégrée (tiroir, recherche, articles de la page)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/aide.e2e.cjs
       - name: Google Safe Browsing L49 (lien signalé bloqué, vérification indisponible, nouvelle vérification à la publication, lecteur)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/l49-safebrowsing.e2e.cjs
       - name: Éditeur de page HTML (sélection souris et clavier, actions, liens, annulation)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/html-editor.e2e.cjs
       - name: Plan du Sandbox (liaisons, pages clés, clic non relié)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/html-sandbox.e2e.cjs
       - name: Éditeur L48-E (rail d'outils, panneau, flou en modale)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/l48e-editeur.e2e.cjs
       - name: 'Éditeur : menu d’une étape (copier, coller, dupliquer, supprimer, raccourcis)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/etapes-menu.e2e.cjs
       - name: Commentaires sous le canevas (retour client 1)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/commentaires-dock.e2e.cjs
       - name: "Commentaires de l'éditeur (envoi, modification, résolution, par étape)"
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/comments.e2e.cjs
       - name: 'Commentaires : ouverture sur le premier non lu'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/comments-unread.e2e.cjs
       - name: 'Commentaires : mentions'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/mentions.e2e.cjs
       - name: 'Notifications (cloche, lien vers un commentaire)'
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/notifications.e2e.cjs
       - name: Cloche sur le build de production, réseau ralenti (clic pendant le chargement)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         # Plafond : l'étape a déjà pendu plus de 2 h 40 ; elle échoue proprement au lieu de bloquer le job
         timeout-minutes: 12
         env:
@@ -426,34 +441,34 @@ jobs:
           # 5 min pour le test lui-même (SIGTERM, puis SIGKILL 20 s plus tard) ; code 124 = délai dépassé
           APP_URL=http://localhost:5175 timeout -k 20 300 node e2e/cloche-build.e2e.cjs
       - name: Assistant de démarrage L48-C (5 étapes, reprise, extension détectée, Nouvel espace)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/onboarding-import.e2e.cjs
       - name: Infobulles L44 (boutons à icône nommés, sans title ; clavier, Échap, bords du lecteur)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/infobulles.e2e.cjs
       - name: Composeur L43 (un cadre, Entrée, mentions, modification, erreur, assistant)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/composeur.e2e.cjs
       - name: Changement d'espace (retour sur Démos, toast)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/changement-espace.e2e.cjs
       - name: L45 espacements (E1 à E21)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/l45-espacements.e2e.cjs
       - name: Inspecteur de l'éditeur, langage commun des panneaux (INSPECTOR-01 v1.1, clair et sombre)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/inspecteur.e2e.cjs
       - name: Variables lisibles L46 (pastilles, catalogue, repli, aperçu, Paramètres)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/variables.e2e.cjs
       - name: Indicateurs en onglets L47 (Analytics espace et démo, clavier, adresse)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/analytics.e2e.cjs
       - name: Console propriétaire L41 (retours sur l'aide, accès, lecture seule, Nouveautés)
-        if: ${{ always() && env.A11Y_FULL == 'true' }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/console.e2e.cjs
       - name: Rapport
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         uses: actions/upload-artifact@v4
         with:
           name: a11y-report
