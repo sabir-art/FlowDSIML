@@ -154,9 +154,9 @@ interface AgentTool<I> {
 | Formulaire | `delete_form`, *plus tard* | C (EXT-02 §7.5) |
 | Voix off | `set_voice_script`, `set_voice_settings` ; `generate_voice` ; `delete_voice` | M ; **C, coût estimé et solde affichés** (écart UX 3) ; C |
 | Traduction | `translate_texts` (une sélection) ; `translate_demo` (« /traduire » sur toute la démo) : *plus tard* | M ; **C, coût estimé, solde et nombre de textes** (écart UX 3) |
-| Variables | `add_variable`, `set_variable` ; `delete_variable` : *plus tard* | M ; C si utilisée, avec le nombre d'usages |
+| Variables (zone `editor.variables`, `M`) | `add_variable`, `set_variable`, `apply_variable` ; `delete_variable` : *plus tard* | M ; C si utilisée, avec le nombre d'usages. Valeurs des liens personnalisés déjà envoyés : X. |
 | Design et réglages | `set_theme` (cette démo) ; `set_player_settings` (lecteur audio, sous-titres, langue, navigation), *plus tard* | M |
-| Commentaires | `add_comment`, *plus tard* | C (visible par l'équipe) |
+| Commentaires (zone `comments`, `C`) | `get_comments_summary` (lire, résumer, lister l'ouvert) ; `add_comment`, *plus tard* | L ; C (visible par l'équipe). Modifier ou supprimer le commentaire d'un autre : X. |
 | Publication | `publish_demo`, `unpublish_demo` | C, fenêtre avec différences et résultat de « Vérifier » |
 | Partage et accès (zone `share`, `C`) | `set_access_mode`, `create_share_link`, `revoke_share_link`, `set_allowed_domains`, `set_password` | C, toujours. Voir la règle du mot de passe ci-dessous. Inviter par e-mail : X. |
 | Plusieurs démos | aucun outil | **X** (règle du client : démo ouverte uniquement) |
@@ -301,7 +301,7 @@ déclarés = registre (ready) ∩ matrice(zone, niveau, interdits) ∩ rôle ∩
   modifiable une zone en `L`. Le calcul est une fonction pure de `packages/core`, testée par une table de cas.
 - Un appel à un outil hors de cette liste est traité comme un nom inconnu.
 
-**La matrice : 15 zones** (table de la spec ; la spec en compte 15, le message du chef disait 16, à confirmer)
+**La matrice : 16 zones** (AGENT-01 §1.6, b1f95cc). **Le niveau d'une zone est celui de son action la plus forte** (règle de l'UX) ; la garde 11 le vérifie.
 
 | Id de zone | Zone (libellé UX) | Défaut | Toujours X (geste guidé) |
 | --- | --- | --- | --- |
@@ -312,7 +312,8 @@ déclarés = registre (ready) ∩ matrice(zone, niveau, interdits) ∩ rôle ∩
 | `editor.quiz_form` | Éditeur : quiz et formulaire | `M` (supprimer : C) | Toucher aux réponses et aux leads reçus |
 | `editor.voice` | Éditeur : voix off et traduction | `C` (scripts en M ; génération et traduction complète en C, avec le coût) | — |
 | `editor.design` | Éditeur : design et réglages de la démo | `M` | Thème de l'espace, style appliqué à d'autres démos |
-| `comments` | Commentaires | `L` (publier un commentaire : C, voir le point 1 ci-dessous) | Modifier ou supprimer le commentaire d'un autre membre |
+| `editor.variables` | Éditeur : variables | `M` : lire, créer, modifier, appliquer ; supprimer une variable utilisée en C, avec le nombre d'usages | Toucher aux valeurs des liens personnalisés déjà envoyés |
+| `comments` | Commentaires | `C` : lire et résumer en L ; publier un commentaire en C ; aucune M (arbitrage du chef) | Modifier ou supprimer le commentaire d'un autre membre |
 | `preview` | Aperçu | `L` | — |
 | `analytics` | Analytics de la démo | `L` | Exporter : ouvre Analytics, bouton « Exporter » surligné |
 | `leads` | Leads et pipeline de la démo | `M` (déplacer, reclasser des leads **masqués** ; plus de 25 leads : C) | Supprimer, exporter : ouvre Leads, bouton surligné. Contacter un lead : X. |
@@ -329,7 +330,7 @@ déclarés = registre (ready) ∩ matrice(zone, niveau, interdits) ∩ rôle ∩
 
 **Où vit la matrice, et qui la règle**
 
-- **Dans le registre des outils**, `packages/core/src/agent/zones.ts` : les 15 zones, leur défaut, leurs X et leurs C
+- **Dans le registre des outils**, `packages/core/src/agent/zones.ts` : les 16 zones, leur défaut, leurs X et leurs C
   nommées. Le fichier est versionné et relu comme le registre, et partagé par le web et l'Edge Function.
 - **Réglage dans la Console**, écran « Modèles IA › Droits de l'agent », par un **administrateur de la plateforme
   uniquement** :
@@ -349,14 +350,11 @@ déclarés = registre (ready) ∩ matrice(zone, niveau, interdits) ∩ rôle ∩
 - Un refus dû à la matrice donne la carte « Refus poli » de la spec, par exemple « Je ne peux pas exporter les analytics.
   Voici comment faire : », avec le bouton qui ouvre l'écran, cible surlignée.
 
-**Points à trancher avec l'UX**
+**Arbitrages intégrés** (chef et UX, b1f95cc)
 
-1. **Commentaires** : la zone est en `L`, mais « Publier un commentaire » y est en C. Or la garde CI demandée (aucun outil
-   M ou C dans une zone `L` ou `none`) l'interdit. Aujourd'hui, la garde passe, puisque `add_comment` est *plus tard*. Avant
-   de le rendre disponible, il faut soit monter la zone à `C`, avec seulement L et cette C, soit classer « Publier un
-   commentaire » en X. Je propose de monter la zone à `C`.
-2. **Nombre de zones** : 15 dans la table de la spec, 16 annoncées. S'il en manque une, elle s'ajoute dans `zones.ts`
-   sans autre changement.
+- Commentaires : la zone monte à `C`, avec seulement des L et « Publier un commentaire » en C. La garde 11 reste stricte.
+- Variables : la 16e zone, `editor.variables`, en `M`. Ses outils sont encore *plus tard* (§1.3) ; leur zone et leurs
+  classes sont fixées dès maintenant.
 
 ## 2. L'effort : trois niveaux pour la personne
 
@@ -707,14 +705,14 @@ Autre point : « Auto » par niveau se règle dans la Console, et l'interface n'
 **Règle du client (01/12) : la démo ouverte uniquement, avec des droits par zone** (§1.8)
 
 - Jeton de demande lié au `demo_id` ; tout outil visant une autre démo est refusé par le serveur. « Plusieurs démos » en X.
-- Matrice de la spec UX (AGENT-01 §1.6, 63a9a4a) : 15 zones, niveaux Aucun, L, M, C ; matrice ∩ rôle ∩ mode, le rôle et
+- Matrice de la spec UX (AGENT-01 §1.6, 63a9a4a puis b1f95cc) : 16 zones, niveaux Aucun, L, M, C ; matrice ∩ rôle ∩ mode, le rôle et
   le mode ne faisant que restreindre.
   - Elle vit dans le registre (`packages/core`).
   - Elle se règle dans la Console (« Modèles IA › Droits de l'agent »), par un administrateur de la plateforme seulement.
 - Leads : déplacer et reclasser des leads masqués en M (C au-delà de 25) ; supprimer, exporter, contacter en X.
 - Partage en C, mais inviter par e-mail en X. Publication en C, mais supprimer la démo en X.
 - Ligne « Ce que l'assistant peut faire ici » construite à partir de la matrice effective renvoyée par le serveur.
-- Gardes CI 11 à 13. Points à trancher avec l'UX : la zone Commentaires et le nombre de zones (§1.8).
+- Gardes CI 11 à 13. Commentaires en C (seulement L et la publication en C) ; Variables, 16e zone, en M (§1.8).
 
 **Base d'aide EN** : les 23 articles anglais sont sur main (`apps/web/src/aide/en`, f87db25e, anglais britannique). La
 liste d'exceptions part vide dès A1. La garde « rien sous `docs/` » reste valable (§4.2).
