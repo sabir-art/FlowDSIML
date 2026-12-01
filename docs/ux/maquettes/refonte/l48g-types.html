@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types de contenu (lot L48-G) — TutoClick</title>
+<link rel="icon" href="../../brand-tutoclic/production/favicon.svg">
+<link rel="stylesheet" href="refonte.css">
+<link rel="stylesheet" href="ui2.css">
+<script src="ui2.js"></script>
+<style>
+  /* L48-G, reprise UI (composants §17). Spec : docs/ux/specs/l48g-types.md. Données fictives. */
+  .t-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; border: 0; }
+  .t-type { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 16px; border: 1px solid var(--fd-color-border); cursor: pointer; position: relative; }
+  .t-type input { position: absolute; opacity: 0; }
+  .t-type:has(input:checked) { border-color: var(--fd-color-text); box-shadow: inset 0 0 0 1px var(--fd-color-text); }
+  .t-type:has(input:focus-visible) { box-shadow: var(--fd-shadow-focus); }
+  .t-type b { font-size: 16px; } .t-type span { font-size: 14px; line-height: 1.45; color: var(--fd-color-text-muted); }
+  .t-ill { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; background: var(--fd-color-surface-sunken); }
+  .t-src { display: flex; flex-direction: column; }
+  .t-src button { all: unset; display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 4px; border-top: 1px solid var(--fd-color-border); cursor: pointer; font-size: 15px; }
+  .t-src button:first-child { border-top: 0; } .t-src button span { flex: 1; } .t-src button small { display: block; font-size: 13px; color: var(--fd-color-text-muted); }
+  .t-src button[aria-disabled] { color: var(--fd-color-text-muted); cursor: not-allowed; }
+  .t-src em { font-style: normal; font-size: 13px; color: var(--fd-color-text-muted); }
+  /* Plan */
+  .t-plan { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 640px; }
+  .t-map { position: relative; background: var(--fd-color-surface-sunken); }
+  .t-node { position: absolute; width: 168px; padding: 10px; border-radius: 14px; background: var(--fd-color-surface); font-size: 14px; box-shadow: 0 1px 2px rgb(8 10 14 / .06); }
+  .t-node i { display: block; height: 72px; border-radius: 8px; background: var(--fd-color-surface-sunken); margin-bottom: 8px; }
+  .t-node b { display: block; font-weight: 600; } .t-node small { font-size: 12.5px; color: var(--fd-color-text-muted); }
+  .t-node.start { box-shadow: inset 0 0 0 2px var(--fd-color-text); }
+  .t-node.ghost { background: transparent; box-shadow: none; border: 1.5px dashed var(--fd-color-danger, #b4234b); }
+  .t-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .t-side { background: var(--fd-color-surface); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .t-side h3 { margin: 0; font-size: 16px; } .t-side > p { margin: -8px 0 0; font-size: 13px; color: var(--fd-color-text-muted); }
+  .t-dl { flex-direction: column; align-items: flex-start !important; gap: 4px; padding: 14px 0; }
+  .t-dl b { font-size: 14px; font-weight: 600; } .t-dl small { font-size: 13px; color: var(--fd-color-text-muted); }
+  .t-dl .acts { display: flex; gap: 12px; margin-top: 6px; }
+  .t-lk { all: unset; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--fd-color-primary); }
+</style>
+</head>
+<body>
+<main class="u2">
+  <header class="u2-head"><div><small>Lot L48-G · Reprise UI</small><h1>Trois types de contenu</h1><p>Le choix du type tient en trois cartes égales : une image simple, un nom, une phrase. Pas de liste de points forts, pas de badge.</p></div></header>
+  <div id="a1"></div>
+  <section class="u2-sec"><h2>Étape 2 : la source, en liste</h2><div class="u2-row" id="a2"></div></section>
+  <section class="u2-sec"><h2>Plan du Sandbox : liens sans page</h2><p>Les pages en cartes blanches sur fond gris ; la page de départ cerclée ; une page manquante en pointillé. Une action principale par lien.</p><div id="a3"></div></section>
+  <section class="u2-sec"><h2>En sombre et sur mobile</h2><div class="u2-row" id="a4"></div></section>
+</main>
+<script>
+  const { I, app, pair } = U2;
+  const ill = {
+    cap: `<svg class="t-ill" viewBox="0 0 160 100" aria-hidden="true"><rect x="20" y="16" width="120" height="70" rx="6" fill="var(--fd-color-surface)"/><rect x="30" y="28" width="44" height="6" rx="3" fill="var(--fd-color-border)"/><circle cx="96" cy="56" r="8" fill="none" stroke="var(--fd-color-primary)" stroke-width="2.5"/></svg>`,
+    html: `<svg class="t-ill" viewBox="0 0 160 100" aria-hidden="true"><rect x="20" y="16" width="120" height="70" rx="6" fill="var(--fd-color-surface)"/><rect x="30" y="28" width="44" height="6" rx="3" fill="var(--fd-color-border)"/><rect x="30" y="44" width="70" height="14" rx="3" fill="none" stroke="var(--fd-color-primary)" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="30" y="66" width="56" height="5" rx="2.5" fill="var(--fd-color-border)"/></svg>`,
+    sb: `<svg class="t-ill" viewBox="0 0 160 100" aria-hidden="true"><path d="M58 50 C 78 50, 78 30, 98 30 M58 50 C 78 50, 78 70, 98 70" fill="none" stroke="var(--fd-color-primary)" stroke-width="2"/><rect x="18" y="38" width="40" height="24" rx="4" fill="var(--fd-color-surface)"/><rect x="98" y="18" width="40" height="24" rx="4" fill="var(--fd-color-surface)"/><rect x="98" y="58" width="40" height="24" rx="4" fill="var(--fd-color-surface)"/></svg>`
+  };
+  const dlg = (n = '') => `<div class="u2-dlg" role="dialog" aria-labelledby="nd${n}" style="width:820px"><div class="u2-dlg__h"><h2 id="nd${n}">Que voulez-vous créer ?</h2><button class="fd-btn fd-btn--ghost fd-btn--icon" type="button" aria-label="Fermer">${I('x')}</button></div>
+    <div class="u2-dlg__b"><fieldset class="t-types"><legend class="sr-only">Type de contenu</legend>
+      <label class="t-type"><input type="radio" name="t${n}" checked>${ill.cap}<b>Démo par captures</b><span>Un parcours guidé, une capture d’écran par étape.</span></label>
+      <label class="t-type"><input type="radio" name="t${n}">${ill.html}<b>Démo HTML</b><span>Un parcours guidé sur de vraies pages, textes modifiables.</span></label>
+      <label class="t-type"><input type="radio" name="t${n}">${ill.sb}<b>Sandbox</b><span>Des pages reliées, à explorer librement.</span></label></fieldset></div>
+    <div class="u2-dlg__f"><button class="fd-btn" type="button">Annuler</button><button class="fd-btn fd-btn--primary" type="button">Continuer</button></div></div>`;
+  const scrim = (inner, theme) => `<div class="u2-app u2-app--bare u2-scrim"${theme ? ` data-theme="${theme}"` : ''} style="min-height:620px"><main class="u2-main"></main>${inner}</div>`;
+  document.getElementById('a1').outerHTML = pair('« Nouvelle démo » : d’abord le type', scrim(dlg()), 'img/avant/l48g-nouvelle-demo.png', 'Dialogue actuel : quatre sources, aucun type', 'Sélection : contour noir de 2 px, sans aplat de couleur. Les points forts et les détails passent dans l’aide.');
+  const src = `<div class="u2-dlg" role="dialog" aria-labelledby="sb" style="width:620px;position:static;transform:none"><div class="u2-dlg__h"><h2 id="sb">Nouveau Sandbox</h2><button class="fd-btn fd-btn--ghost fd-btn--icon" type="button" aria-label="Fermer">${I('x')}</button></div>
+    <div class="u2-dlg__b"><div class="fd-field"><label class="fd-label" for="sbn" style="display:block;margin-bottom:6px;font-weight:600;font-size:14px">Nom</label><input id="sbn" class="fd-input" style="width:100%" value="Bac à sable du logiciel métier"></div>
+      <div class="t-src" role="list"><button type="button" role="listitem">${I('puzzle')}<span>Capturer des pages avec l’extension<small>Les liens identiques sont reliés automatiquement</small></span>${I('right')}</button><button type="button" role="listitem" aria-disabled="true">${I('grid')}<span>Partir d’un modèle</span><em>Bientôt</em></button></div>
+      <p class="u2-s" style="margin:0">Capturez uniquement des logiciels que vous êtes autorisé à reproduire.</p></div>
+    <div class="u2-dlg__f"><button class="fd-btn fd-btn--ghost" type="button" style="margin-right:auto">Retour</button><button class="fd-btn" type="button">Annuler</button></div></div>`;
+  document.getElementById('a2').innerHTML = src;
+  const node = (x, y, t, s, cls = '') => `<div class="t-node ${cls}" style="left:${x}px;top:${y}px">${cls === 'ghost' ? '' : '<i></i>'}<b>${t}</b><small>${s}</small></div>`;
+  const plan = `<div class="t-plan"><div class="t-map" role="img" aria-label="Plan : Accueil mène à Usagers et Agenda ; Usagers mène à Fiche usager ; un lien mène à une page non capturée">
+      <svg aria-hidden="true"><g fill="none" stroke-width="2"><path d="M208 160 C 260 160, 260 110, 312 110" stroke="var(--fd-color-text-muted)"/><path d="M208 180 C 260 180, 260 330, 312 330" stroke="var(--fd-color-text-muted)"/><path d="M480 110 C 530 110, 530 110, 580 110" stroke="var(--fd-color-text-muted)"/><path d="M480 340 C 530 340, 530 360, 580 360" stroke="var(--fd-color-danger, #b4234b)" stroke-dasharray="6 5"/></g></svg>
+      ${node(40, 110, 'Accueil', 'Page de départ', 'start')}${node(312, 50, 'Usagers', '2 liens')}${node(312, 270, 'Agenda', '1 lien sans page')}${node(580, 50, 'Fiche usager', '1 lien')}${node(580, 330, '/agenda/semaine', 'Page non capturée', 'ghost')}</div>
+    <aside class="t-side" aria-labelledby="dl"><h3 id="dl">Liens sans page · 1</h3><p>Au clic, le visiteur voit « Cette partie n’est pas disponible ».</p>
+      <ul class="u2-list"><li class="t-dl"><b>« Vue semaine »</b><small>Agenda → /agenda/semaine</small><span class="acts"><button class="fd-btn fd-btn--sm" type="button">Capturer cette page</button><button class="fd-btn fd-btn--ghost fd-btn--sm fd-btn--icon" type="button" aria-label="Autres actions">${I('dots')}</button></span></li></ul></aside></div>`;
+  document.getElementById('a3').innerHTML = app('', plan, { bare: true, h: 640 }).replace('<main class="u2-main">', '<main class="u2-main" style="padding:0">');
+  document.getElementById('a4').innerHTML = `<div style="flex:1;min-width:900px">${scrim(dlg('d'), 'dark')}</div><div class="u2-ph"><h1 style="margin:0;font-size:22px">Que voulez-vous créer ?</h1>${['cap', 'html', 'sb'].map((k, i) => `<label class="t-type" style="flex-direction:row;align-items:center"><input type="radio" name="tm" ${i === 0 ? 'checked' : ''}><span style="width:96px;flex:none">${ill[k]}</span><span><b style="display:block;color:var(--fd-color-text)">${['Démo par captures', 'Démo HTML', 'Sandbox'][i]}</b>${['Une capture par étape.', 'Pages réelles, textes modifiables.', 'Pages reliées, exploration libre.'][i]}</span></label>`).join('')}<button class="fd-btn fd-btn--primary" type="button">Continuer</button></div>`;
+</script>
+</body>
+</html>

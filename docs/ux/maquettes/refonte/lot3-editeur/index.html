@@ -1,0 +1,57 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lot 3 · Éditeur</title>
+<link rel="stylesheet" href="../../../../../packages/ui/src/base.css"><style>body{margin:0;padding:32px;font:14px/1.5 var(--fd-font-sans);background:var(--fd-color-bg);color:var(--fd-color-text)}table{border-collapse:collapse}th,td{padding:8px 12px;border-bottom:1px solid var(--fd-color-border);text-align:left}a{color:var(--fd-color-primary)}ul,p{max-width:90ch;color:var(--fd-color-text-muted)}</style></head><body>
+<h1>Lot 3 · Éditeur (6 écrans)</h1>
+<p>Nouveau système, plus les P1 et P2 de l'éditeur (specs/editeur-densite-p1.md) et ICON-01. Le dev reproduit à l'identique ; recette par superposition. Données fictives.</p>
+<ul>
+<li>En-tête de 56 px : BackButton « Démos », titre modifiable (crayon) avec auteur et statut ; onglets segmentés au centre (Édition, Aperçu, Analytics, Leads) ; à droite annuler et rétablir, ⋯, Améliorer avec l'IA, Partager, Publier.</li>
+<li>Colonne Étapes (264 px, fond teinté) : en-tête avec la bascule « panneau », « Ajouter une étape » en bouton pleine largeur, cartes d'étape (n°, vignette, titre, badges). L'étape choisie a une bordure prune de 2 px. « Lire depuis ici » et ⋯ apparaissent au survol et sur l'étape choisie.</li>
+<li>Menu ⋯ : raccourcis en kbd, « Masquer l'étape » en Bientôt, Supprimer en danger.</li>
+<li>Canevas sur surface-sunken : barre d'étape (Exemples / Valeurs de repli, Ajuster), scène dans le cadre de navigateur, hotspot et bulle.</li>
+<li>Panneau de 320 px et rail de 48 px à droite : icônes de 20 px, outil actif sur nav-active. En-tête du panneau de 52 px avec un filet. Sections en titres de 12 px majuscules. « Supprimer l'étape » en bouton ghost danger, en pied. « Ajouter un quiz » : bouton ghost pleine largeur de 36 px, aligné sur « Ajouter une étape », séparé par un filet, en bas de la colonne.</li>
+<li>État vide d'un panneau : PanelEmpty (P1-4). Commentaires : panneau du bas de 320 px.</li>
+<li>Modale « Depuis une autre démo » : 720 px, liste des démos à gauche (lecture seule grisée), vignettes à cocher, pied avec le compte et les actions.</li>
+<li>Mobile : barre avec retour, titre et Partager ; bandeau « L'éditeur s'utilise sur ordinateur », Voir la démo, étapes avec leurs commentaires.</li>
+</ul>
+<h2>Recette du 22/11 : rail d’outils et panneau de 320 px (dev-mvp 13c1904)</h2>
+<ul>
+<li><b>Conformes</b>, en clair et en sombre : rail de 48 px, outils de 36 px groupés avec leurs filets, Réglages en bas ; panneau de 320 px, en-tête « Étape » avec sa croix, sections Étape 1, Accessibilité, Animation et Organisation. Les aides de l’app plus longues que la maquette sont gardées : ce sont les textes réels.</li>
+<li><b>P1</b> : « Variable » porte l’icône <code>Braces</code> (accolades), comme Variables dans la navigation (ICON-01), et non <code>Plus</code>.</li>
+<li><b>P2</b> : le texte alternatif est un champ multiligne qui grandit avec son contenu (FIELD-01), sans poignée de redimensionnement native (<code>resize: none</code>).</li>
+<li><b>P3</b> : les aides des champs sont en 13 px <code>text-muted</code> (app : 12 px).</li>
+<li><b>P4</b> : le segmenté Animation prend toute la largeur du panneau (287 px, segments égaux), comme ALIGN-01 (app : 235 px).</li>
+<li><b>P5</b> : Chapitre et Formulaire de lead sont des Select de 40 px en 14 px (FIELD-01) ; l’app les fait en 32 px et 13 px.</li>
+<li><b>P6</b> : « Supprimer l’étape » est en pied fixe du panneau, toujours visible (y 852 à 1440 × 900), au-dessus d’un filet. Aujourd’hui il est en bas du contenu qui défile (y 1326).</li>
+<li><b>P7</b> : dans le rail, « Assistant » à y 490 (app : 503). L’écart entre deux groupes d’outils est le même partout : un filet avec 8 px de chaque côté.</li>
+</ul>
+<h2>Recette du 22/11 : colonne Étapes, menu ⋯ et rail (dev-mvp 45d745f)</h2>
+<ul>
+<li><b>Conformes</b>, en clair et en sombre. Au survol, au focus et sur l’étape choisie : « Lire depuis ici » et ⋯ (28 px), la poignée <code>GripVertical</code> à la place du numéro, la carte reste à 64 px. Menu ⋯ de 240 px (aussi au clic droit) avec Modifier, Copier, Coller après, Couper, Dupliquer, Monter, Descendre, Masquer l’étape · Bientôt, puis Supprimer en danger, chaque entrée avec son raccourci. Rail replié de 48 px : pastilles de 32 px, l’étape choisie en prune, nom accessible « Étape n : titre ». Quiz en <code>ListChecks</code>.</li>
+<li><b>M1</b> : « Coller après », quand rien n’est copié, passe en <code>aria-disabled="true"</code> et reste atteignable aux flèches (APG). Aujourd’hui, il est grisé mais pas annoncé comme désactivé.</li>
+<li><b>1. Bascule</b> : à gauche de « Étapes », comme la colonne Dossiers. Elle est à x 8 et y 68, dépliée comme repliée, donc à la même place. La maquette est corrigée (captures refaites, seul l’en-tête de la colonne change).</li>
+<li><b>2.</b> « Remplacer la capture… » et « Télécharger la capture » : à ajouter ensuite, ils font partie de P1-1. Télécharger exporte la capture avec les flous appliqués.</li>
+<li><b>3. Rail</b> : les étapes seulement, d’accord. Si la démo a un quiz, une pastille <code>ListChecks</code> de 32 px s’ajoute après la dernière étape, avant le bouton Plus.</li>
+<li><b>4.</b> D’accord : le raccourci de « Masquer l’étape » s’affichera avec la fonction.</li>
+<li><b>5.</b> La section « Étapes » de la fenêtre des raccourcis (« ? ») vient avec la fin de P1-1 : mêmes libellés et mêmes touches que le menu ⋯.</li>
+</ul>
+<h2>Recette du 22/11 : colonne Étapes et « Publier » (dev-mvp a00f232)</h2>
+<ul>
+<li><b>H1 : conforme.</b> « Publier » est en prune uni (97,8 × 36 px). En sombre, c’est le jeton <code>--fd-color-primary</code> (#CF86A9) qui fait foi. Le #D9619A cité plus haut venait de la palette des graphiques : il est corrigé.</li>
+<li><b>Colonne Étapes : conforme</b>, en clair et en sombre. Elle fait 264 px sur le fond de navigation ; « Ajouter une étape » mesure 239 × 36 ; les cartes, 239 × 64, sont à y 156, 226 et 296 ; l’étape choisie porte le trait prune de 2 px ; « Ajouter un quiz » est en pied, avec son filet. Les vignettes et les icônes d’état viennent des données.</li>
+<li><b>a. Colonne repliée</b> : un rail de 48 px, comme la colonne Dossiers. On y trouve la bascule « Afficher les étapes » (icône panneau, même place que dépliée), puis les numéros d’étape en pastilles de 32 px, avec l’étape choisie en prune et une infobulle portant le titre. En bas, « Ajouter une étape » devient un bouton icône Plus.</li>
+<li><b>b.</b> « Lire depuis ici » et ⋯ : la suite prévue, avec P1-1.</li>
+<li><b>c. Quiz</b> : l’icône <code>ListChecks</code>, pour « Ajouter un quiz » comme pour la ligne d’un quiz existant (« 3 questions · seuil 70 % », libellé gardé). Jamais <code>GraduationCap</code>, réservé à Apprenants (ICON-01, table mise à jour dans <code>composants.md</code>).</li>
+<li><b>d. Monter / Descendre et poignée</b> (révisé le 22/11) : on garde le réordonnancement au clavier, mais pas avec des boutons dans la carte. Quatre boutons de 28 px laisseraient environ 22 px au titre sur 239 px. Donc : (1) au survol et au focus de la carte, la poignée <code>GripVertical</code> (16 px, <code>text-subtle</code>) remplace le numéro, à la même place ; (2) « Monter » et « Descendre » vont dans le menu ⋯ de l’étape (P1-1), avec les raccourcis Alt+↑ et Alt+↓, qui marchent aussi sur une carte au focus ; (3) à droite, « Lire depuis ici » et ⋯ seulement, comme dans la maquette ; (4) chaque déplacement est annoncé (<code>aria-live</code> : « Étape déplacée en position 2 sur 3. »).</li>
+</ul>
+<h2>Recette du 22/11 : en-tête de l’éditeur (dev-mvp 171c0c3) et réponses du dev</h2>
+<ul>
+<li><b>Conforme à 1440, en clair et en sombre</b> : retour « Démos », filet, titre (texte à x 109) avec son crayon, ligne d’état, onglets segmentés centrés, Annuler / Rétablir, ⋯, Partager. À 1 100 px, les onglets se rangent sans chevauchement ni débordement.</li>
+<li><b>H1, à reprendre : « Publier »</b> est un bouton principal en prune uni (<code>--fd-color-primary</code> : #A3195B en clair, #CF86A9 en sombre, valeurs du jeton du dépôt). L’app l’affiche en framboise (#D60B52). Il n’y a pas de dégradé (question 2).</li>
+<li><b>1. « Améliorer avec l’IA »</b> : à faire avec sa modale, plus tard dans le lot 3. Pas de bouton intermédiaire vers le menu ⋯. La recette de l’en-tête sera close à ce moment-là.</li>
+<li><b>3. État sous le titre</b> : on garde « Modifications non publiées » ou « Non publié » avec le point (recette client L48-E).</li>
+<li><b>4. Leads</b> : d’accord, il ouvre l’Analytics de la démo sur l’indicateur Leads.</li>
+<li><b>5. Entre 1 024 et 1 180 px</b> : d’accord, les onglets se rangent à gauche des actions. Le titre se tronque avec « … » ; son infobulle donne le titre complet.</li>
+<li><b>6. Focus du titre</b> : d’accord (FIELD-01).</li>
+<li><b>Mobile (390 px)</b>, à faire à la fin du lot comme prévu. L’app affiche aujourd’hui l’avis plein écran, sans barre. La maquette <code>edition-*-390</code> garde la barre : retour, titre de la démo, « Partager ». L’avis « L’éditeur s’utilise sur ordinateur » y est un encart, avec ses deux actions.</li>
+<li><b>Lot 2</b> : E3 conforme sur 171c0c3 (raison sur sa ligne, 4 px sous l’aide ; plus de chevron). <b>Le lot 2 est conforme.</b></li>
+</ul>
+<table><thead><tr><th>Écran</th><th colspan="4">Maquettes et captures</th></tr></thead><tbody><tr><th>Édition, panneau Étape (+ mobile)</th><td><a href="edition-clair-1440.html">clair 1440</a> · <a href="img/edition-clair-1440.png">png</a></td><td><a href="edition-clair-390.html">clair 390</a> · <a href="img/edition-clair-390.png">png</a></td><td><a href="edition-sombre-1440.html">sombre 1440</a> · <a href="img/edition-sombre-1440.png">png</a></td><td><a href="edition-sombre-390.html">sombre 390</a> · <a href="img/edition-sombre-390.png">png</a></td></tr><tr><th>Menu ⋯ d’une étape, raccourcis (P1-1)</th><td><a href="menu-etape-clair-1440.html">clair 1440</a> · <a href="img/menu-etape-clair-1440.png">png</a></td><td>—</td><td><a href="menu-etape-sombre-1440.html">sombre 1440</a> · <a href="img/menu-etape-sombre-1440.png">png</a></td><td>—</td></tr><tr><th>Bouton d’action, état vide (P1-4)</th><td><a href="cta-vide-clair-1440.html">clair 1440</a> · <a href="img/cta-vide-clair-1440.png">png</a></td><td>—</td><td><a href="cta-vide-sombre-1440.html">sombre 1440</a> · <a href="img/cta-vide-sombre-1440.png">png</a></td><td>—</td></tr><tr><th>Points d’intérêt</th><td><a href="hotspots-clair-1440.html">clair 1440</a> · <a href="img/hotspots-clair-1440.png">png</a></td><td>—</td><td><a href="hotspots-sombre-1440.html">sombre 1440</a> · <a href="img/hotspots-sombre-1440.png">png</a></td><td>—</td></tr><tr><th>Panneau des commentaires ouvert</th><td><a href="commentaires-clair-1440.html">clair 1440</a> · <a href="img/commentaires-clair-1440.png">png</a></td><td>—</td><td><a href="commentaires-sombre-1440.html">sombre 1440</a> · <a href="img/commentaires-sombre-1440.png">png</a></td><td>—</td></tr><tr><th>Ajouter des étapes depuis une démo (P1-2)</th><td><a href="depuis-demo-clair-1440.html">clair 1440</a> · <a href="img/depuis-demo-clair-1440.png">png</a></td><td>—</td><td><a href="depuis-demo-sombre-1440.html">sombre 1440</a> · <a href="img/depuis-demo-sombre-1440.png">png</a></td><td>—</td></tr></tbody></table></body></html>

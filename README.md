@@ -10,19 +10,26 @@ Stack : **GitHub + Supabase** uniquement (voir [`docs/DECISIONS.md`](docs/DECISI
 
 ```
 apps/
-  web/         SPA Vite + React : comptes, workspaces, éditeur, analytics (GitHub Pages)
-  player/      Player public Preact : lecture des démos publiées, embed iframe (GitHub Pages)
-  extension/   Extension Chrome MV3 (WXT) : capture des clics et screenshots
+  web/         SPA Vite + React : comptes, espaces, éditeur, partage, analytics, formation (GitHub Pages)
+  player/      Lecteur public Preact : lecture des démos publiées, embed iframe (GitHub Pages)
+  extension/   Extension Chrome MV3 (WXT) : captures d'écran, capture HTML, vidéo
 packages/
-  manifest/        Schéma Zod du manifeste publié (contrat éditeur ↔ player ↔ functions)
-  core/            Logique pure : variables, texte riche sûr, rôles, plans, analytics, CSV
-  ui/              Design system (tokens provisoires, la Lead UX les remplacera)
-  supabase-types/  Types TypeScript de la base
+  manifest/        Schéma Zod du manifeste publié (contrat éditeur ↔ lecteur ↔ fonctions)
+  core/            Logique pure : variables, texte riche sûr, rôles, plans, outils de l'assistant
+  ui/              Design system : jetons (tokens.ts → tokens.css) et composants fd-*
+  player-core/     Rendu partagé entre l'éditeur et le lecteur (cadre HTML isolé, animations)
+  exports/         PDF, GIF, MP4, version accessible
+  orb/             Moteur de l'orbe
+  supabase-types/  Types TypeScript de la base (générés)
 supabase/
   migrations/  Schéma SQL, RLS, RPC, buckets Storage, pg_cron
   functions/   Edge Functions (Deno)
   tests/       Tests pgTAP (+ tests/local pour un Postgres nu)
+scripts/       Scripts de garde (check-*) et générateurs
+docs/          Specs et maquettes (ux/), notes techniques (tech/), décisions
 ```
+
+Carte détaillée : [`docs/tech/carte.md`](docs/tech/carte.md). Instructions pour les agents : [`CLAUDE.md`](CLAUDE.md).
 
 ## Démarrer
 

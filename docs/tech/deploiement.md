@@ -12,7 +12,25 @@ Ce document décrit la mise en production : base de données, Edge Functions, fr
 | Player public | GitHub Pages `/<repo>/player/` | job `pages` |
 | Extension Chrome (.zip) | artefact GitHub Actions → Chrome Web Store (manuel) | `.github/workflows/extension.yml` (tag `ext-v*`) |
 
-Le workflow `Deploy` se lance sur un push sur `main`, ou à la main (*Actions → Deploy → Run workflow*). L'option « skip_database » permet de ne redéployer que le front.
+Le workflow `Deploy` se lance tout seul après une CI réussie sur `main`, ou à la main (*Actions → Deploy → Run workflow*). L'option « skip_database » permet de ne redéployer que le front.
+
+### Garde : pas de mise en ligne sans CI verte
+
+- **Lancement automatique** : `Deploy` ne part que si la CI du commit a la conclusion « success ». Une CI rouge ou annulée ne déploie rien.
+- **Lancement à la main** : la tâche `garde` interroge l'API GitHub (jeton du workflow, lecture seule) et cherche une CI réussie sur le commit exact. Sans CI verte, le déploiement est refusé avant toute étape Supabase ou Pages.
+- **Urgence** : cocher `force` au lancement. Le déploiement part sans CI verte, et le résumé du run l'écrit en toutes lettres (commit, compte qui a lancé). Chaque usage de `force` se note dans `docs/tech/decisions-autonomes.md`, avec la raison.
+- La CI dure 15 à 20 minutes (voir `docs/tech/ci.md`) : attendre son résultat est la règle, `force` l'exception.
+
+### Règle : `main` rouge, on s'arrête
+
+Une CI rouge sur `main` bloque la mise en ligne automatique. Tant qu'elle est rouge :
+
+1. aucun nouveau lot n'est intégré sur `main` ;
+2. le lead identifie l'étape rouge (onglet Actions, ou `docs/tech/ci-etapes-rouges.md` si elle est connue) et la transmet au dev ;
+3. le dev la corrige avant de reprendre son lot ; un test ne se désactive pas pour passer ;
+4. le lot suivant n'est intégré qu'une fois la CI revenue au vert.
+
+La règle vaut aussi pour le contrôle de nuit : une nuit rouge se traite le lendemain matin, avant le premier lot.
 
 ## 2. Secrets et variables GitHub Actions
 

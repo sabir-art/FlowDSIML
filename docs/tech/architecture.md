@@ -1,5 +1,7 @@
 # FlowDSIML — Architecture technique (phase 1 : analyse)
 
+> **Document historique.** Cette analyse a été écrite avant le code. Elle cite des éléments qui n'existent pas dans le dépôt (Stripe, ClickHouse, `packages/integrations`). Pour l'architecture réelle, lire [`carte.md`](carte.md) ; pour l'état des lieux mesuré, [`audit-architecture.md`](audit-architecture.md).
+
 > Statut : v0.2. **Décision client : la stack est limitée à GitHub + Supabase.** La section [« Révision : stack GitHub + Supabase »](#révision--stack-github--supabase) en fin de document **remplace** les §3 (stack), §5 (monorepo), §7.2–7.3 (services et secrets) et les ADR 001, 005, 006 et 007. Les §0, 1, 2, 4 et 6 restent valables, avec les adaptations indiquées dans la révision.
 > Auteur : développeur senior / architecte full-stack.
 > Périmètre : ce document décrit **comment** construire une plateforme de démos interactives offrant les capacités de Guideflow (capture → démo guidée → partage → analytics → leads), sans reprendre sa marque. Aucun code applicatif n'est écrit à ce stade.
