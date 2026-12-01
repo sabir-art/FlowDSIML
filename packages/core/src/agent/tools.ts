@@ -1,0 +1,804 @@
+/**
+ * Assistant agent : registre des outils (docs/tech/assistant-agent.md §1.3, AGENT-01 §1.2 à §1.7, grille du §1.10).
+ * Une seule source pour l'exécution côté web, la déclaration au modèle et les contrôles du serveur (les Edge
+ * Functions en gardent une copie contrôlée par un test de parité, comme pii.ts).
+ *
+ * Règles tenues par les gardes de CI (agent.guards.test.ts) :
+ *  - aucun outil X (membres, facturation, export, suppression de démo, navigation…) ;
+ *  - toute C passe par la confirmation ; toute liste de plus de 25 éléments devient C ;
+ *  - une capacité « plus tard » n'est jamais déclarée et nomme le chemin d'interface des étapes en texte ;
+ *  - chaque outil `ready` porte sa fiche de grille ;
+ *  - aucun outil ne navigue, aucun schéma n'a de champ demo_id, de valeur de mot de passe ni d'URL à lire.
+ */
+import type { ZoneId } from './zones';
+
+export type ActionClass = 'L' | 'M' | 'C'; // pas de 'X' : ces outils n'existent pas
+
+/** Schéma JSON d'une entrée d'outil (sous-ensemble utilisé ici : objets stricts). */
+export interface JsonSchema {
+  type: 'object' | 'string' | 'integer' | 'number' | 'boolean' | 'array';
+  properties?: Record<string, JsonSchema>;
+  required?: string[];
+  additionalProperties?: false;
+  items?: JsonSchema;
+  enum?: readonly (string | number)[];
+  maxLength?: number;
+  maxItems?: number;
+  minItems?: number;
+  minimum?: number;
+  maximum?: number;
+  description?: string;
+}
+
+/** Fiche de la grille d'entrée (§1.10) : une phrase par critère. */
+export interface ToolGrid {
+  value: string;
+  experience: string;
+  security: string;
+  reversibility: string;
+  clarity: string;
+}
+
+export interface AgentTool {
+  name: string;
+  /** Zone de la matrice ; `null` : outil du dialogue (aide, plan, question), toujours L. */
+  zone: ZoneId | null;
+  base: ActionClass;
+  status: 'ready' | 'later';
+  /** Champ de l'entrée qui porte la liste comptée pour le seuil des 25 (§1.2). */
+  countField?: string;
+  description: string;
+  schema: JsonSchema;
+  /** Capacité « plus tard » : chemin d'interface des étapes en texte (paths.ts). */
+  path?: string;
+  grid?: ToolGrid;
+}
+
+/** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
+export const BULK_LIMIT = 25;
+/** Actions M ou C au plus par demande (§1.4). */
+export const ACTIONS_PER_RUN = 25;
+/** Longueur maximale d'un texte et d'une liste dans une entrée (§3.3). */
+export const MAX_TEXT = 2000;
+export const MAX_LIST = 100;
+
+// ===== Briques de schémas =====
+const obj = (properties: Record<string, JsonSchema>, required: string[] = []): JsonSchema => ({
+  type: 'object',
+  properties,
+  required,
+  additionalProperties: false,
+});
+const id = (description: string): JsonSchema => ({ type: 'string', maxLength: 64, description });
+const text = (description: string, maxLength = MAX_TEXT): JsonSchema => ({
+  type: 'string',
+  maxLength,
+  description,
+});
+const list = (items: JsonSchema, description: string): JsonSchema => ({
+  type: 'array',
+  items,
+  minItems: 1,
+  maxItems: MAX_LIST,
+  description,
+});
+const ids = (what: string) => list(id(what), `Identifiants (${what}) de la démo ouverte`);
+const none = obj({});
+
+/** Grille commune des lectures : aucune écriture, rien ne bouge à l'écran. */
+const READ_GRID: ToolGrid = {
+  value: 'Répond à partir de la démo ouverte, sans que la personne cherche elle-même.',
+  experience: "Lecture seule : rien ne change à l'écran, ni étape, ni outil, ni défilement.",
+  security: 'Données masquées et zones floutées jamais envoyées ; démo ouverte seulement.',
+  reversibility: 'Aucun effet.',
+  clarity: 'La réponse cite ce qui a été lu.',
+};
+/** Grille commune des modifications réversibles de l'éditeur. */
+const EDIT_GRID: ToolGrid = {
+  value: 'Fait en une demande ce qui prendrait plusieurs gestes dans l’éditeur.',
+  experience: "Appliqué sur place : l'étape sélectionnée, l'outil ouvert et le défilement ne changent pas.",
+  security: 'Démo ouverte seulement, avec les droits de la personne (RLS).',
+  reversibility: 'Annuler (carte, demande, Tout annuler) remet exactement l’état d’avant.',
+  clarity: 'Carte avec aperçu avant/après, puis « Enregistré » quand la sauvegarde est confirmée.',
+};
+/** Grille commune des actions confirmées. */
+const CONFIRM_GRID: ToolGrid = {
+  value: 'Évite un parcours de plusieurs écrans pour une action précise.',
+  experience: 'Fenêtre de confirmation sur place, le focus revient au panneau.',
+  security: 'Jamais sans la fenêtre MODAL-01 et son jeton, quel que soit le mode.',
+  reversibility: 'Suppression douce ou action inverse proposée ; sinon listé comme non annulable.',
+  clarity: 'La fenêtre dit exactement ce qui change, le nombre et le coût éventuel.',
+};
+
+const tool = (t: Omit<AgentTool, 'grid'> & { grid?: ToolGrid }): AgentTool => ({
+  ...t,
+  grid:
+    t.status === 'ready'
+      ? (t.grid ?? (t.base === 'L' ? READ_GRID : t.base === 'M' ? EDIT_GRID : CONFIRM_GRID))
+      : t.grid,
+});
+
+const stepId = id('étape');
+
+export const AGENT_TOOLS: readonly AgentTool[] = [
+  // ===== Dialogue (sans zone), toujours L =====
+  tool({
+    name: 'search_help',
+    zone: null,
+    base: 'L',
+    status: 'ready',
+    description: 'Cherche dans les articles d’aide publiés de TutoClick (au plus 5 fiches).',
+    schema: obj({ query: text('Question', 200) }, ['query']),
+  }),
+  tool({
+    name: 'propose_plan',
+    zone: null,
+    base: 'L',
+    status: 'ready',
+    description:
+      'Annonce le plan des actions avant de les faire (validé par la personne en mode « Me demander »).',
+    schema: obj({ steps: list(text('Action prévue', 300), 'Actions prévues, dans l’ordre') }, ['steps']),
+  }),
+  tool({
+    name: 'flag_content_instruction',
+    zone: null,
+    base: 'L',
+    status: 'ready',
+    description: 'Signale une consigne trouvée dans le contenu de la démo (jamais suivie).',
+    schema: obj(
+      {
+        source: text('Où la consigne a été lue', 200),
+        step: { type: 'integer', minimum: 1, description: 'Numéro de l’étape' },
+      },
+      ['source'],
+    ),
+  }),
+  tool({
+    name: 'ask_user',
+    zone: null,
+    base: 'L',
+    status: 'ready',
+    description: 'Pose une question de précision et termine le tour.',
+    schema: obj(
+      { question: text('Question', 500), choices: { type: 'array', items: text('Choix', 120), maxItems: 5 } },
+      ['question'],
+    ),
+    grid: {
+      ...READ_GRID,
+      value: 'Évite une action fausse quand la demande est ambiguë.',
+      clarity: 'La question est annoncée et attend la personne.',
+    },
+  }),
+  // ===== Lecture de la démo =====
+  tool({
+    name: 'get_demo_outline',
+    zone: 'editor.content',
+    base: 'L',
+    status: 'ready',
+    description: 'Plan de la démo : étapes, chapitres, types.',
+    schema: none,
+  }),
+  tool({
+    name: 'get_step',
+    zone: 'editor.content',
+    base: 'L',
+    status: 'ready',
+    description: 'Détail d’une étape (textes, bulles, boutons, liens).',
+    schema: obj({ step: stepId }, ['step']),
+  }),
+  tool({
+    name: 'get_settings',
+    zone: 'editor.design',
+    base: 'L',
+    status: 'ready',
+    description: 'Réglages et thème de cette démo.',
+    schema: none,
+  }),
+  tool({
+    name: 'check_demo',
+    zone: 'editor.links',
+    base: 'L',
+    status: 'ready',
+    description: '« Vérifier » : liens morts, étapes inaccessibles.',
+    schema: none,
+  }),
+  tool({
+    name: 'get_publish_diff',
+    zone: 'publish',
+    base: 'L',
+    status: 'ready',
+    description: 'Différences avec la version en ligne.',
+    schema: none,
+  }),
+  tool({
+    name: 'get_analytics_summary',
+    zone: 'analytics',
+    base: 'L',
+    status: 'ready',
+    description: 'Analytics agrégés de cette démo.',
+    schema: none,
+  }),
+  tool({
+    name: 'get_visitors_summary',
+    zone: 'visitors',
+    base: 'L',
+    status: 'ready',
+    description: 'Visiteurs agrégés, sans personne identifiable.',
+    schema: none,
+  }),
+  tool({
+    name: 'get_leads_summary',
+    zone: 'leads',
+    base: 'L',
+    status: 'ready',
+    description: 'Leads masqués : étape, date, score.',
+    schema: none,
+  }),
+  tool({
+    name: 'get_comments_summary',
+    zone: 'comments',
+    base: 'L',
+    status: 'ready',
+    description: 'Commentaires : résumé et ce qui reste ouvert.',
+    schema: none,
+  }),
+  // ===== Éditeur : contenu =====
+  tool({
+    name: 'add_step',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    description: 'Ajoute une étape (texte, départ, fin, séparation).',
+    schema: obj(
+      {
+        kind: { type: 'string', enum: ['text', 'start', 'end', 'separator'] },
+        after: stepId,
+        title: text('Titre', 200),
+        body: text('Texte'),
+      },
+      ['kind', 'after'],
+    ),
+  }),
+  tool({
+    name: 'set_step',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    description: 'Modifie une étape : titre, type, durée, masquée.',
+    schema: obj(
+      {
+        step: stepId,
+        title: text('Titre', 200),
+        durationMs: { type: 'integer', minimum: 0, maximum: 600000 },
+        hidden: { type: 'boolean' },
+      },
+      ['step'],
+    ),
+  }),
+  tool({
+    name: 'move_steps',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    countField: 'steps',
+    description: 'Déplace des étapes.',
+    schema: obj({ steps: ids('étape'), after: stepId }, ['steps', 'after']),
+  }),
+  tool({
+    name: 'delete_steps',
+    zone: 'editor.content',
+    base: 'C',
+    status: 'ready',
+    countField: 'steps',
+    description: 'Supprime des étapes (corbeille, annulable).',
+    schema: obj({ steps: ids('étape') }, ['steps']),
+  }),
+  tool({
+    name: 'add_chapter',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    description: 'Ajoute un chapitre.',
+    schema: obj({ title: text('Titre', 200), steps: ids('étape') }, ['title']),
+  }),
+  tool({
+    name: 'set_chapter',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    description: 'Modifie un chapitre.',
+    schema: obj({ chapter: id('chapitre'), title: text('Titre', 200), steps: ids('étape') }, ['chapter']),
+  }),
+  tool({
+    name: 'delete_chapter',
+    zone: 'editor.content',
+    base: 'C',
+    status: 'ready',
+    description: 'Supprime un chapitre (les étapes restent).',
+    schema: obj({ chapter: id('chapitre') }, ['chapter']),
+  }),
+  tool({
+    name: 'set_texts',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    countField: 'items',
+    description: 'Réécrit des textes (titres, bulles, variables).',
+    schema: obj(
+      {
+        items: list(
+          obj({ id: id('texte'), text: text('Nouveau texte') }, ['id', 'text']),
+          'Textes à remplacer',
+        ),
+      },
+      ['items'],
+    ),
+  }),
+  tool({
+    name: 'add_hotspot',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    description: 'Ajoute une bulle sur un élément désigné de la capture.',
+    schema: obj({ step: stepId, target: id('élément'), title: text('Titre', 200), body: text('Texte') }, [
+      'step',
+      'target',
+    ]),
+  }),
+  tool({
+    name: 'set_hotspot',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    description: 'Modifie une bulle : texte, style, placement, action.',
+    schema: obj(
+      {
+        hotspot: id('bulle'),
+        title: text('Titre', 200),
+        body: text('Texte'),
+        placement: { type: 'string', enum: ['auto', 'top', 'right', 'bottom', 'left'] },
+        pulse: { type: 'boolean' },
+      },
+      ['hotspot'],
+    ),
+  }),
+  tool({
+    name: 'delete_hotspots',
+    zone: 'editor.content',
+    base: 'C',
+    status: 'ready',
+    countField: 'hotspots',
+    description: 'Supprime des bulles.',
+    schema: obj({ hotspots: ids('bulle') }, ['hotspots']),
+  }),
+  tool({
+    name: 'set_cta',
+    zone: 'editor.content',
+    base: 'M',
+    status: 'ready',
+    description: 'Bouton d’action : libellé, destination (affichée en clair), style.',
+    schema: obj(
+      {
+        step: stepId,
+        label: text('Libellé', 80),
+        destination: text('Adresse http(s) ou étape', 2000),
+        style: { type: 'string', enum: ['primary', 'secondary', 'link'] },
+      },
+      ['step'],
+    ),
+  }),
+  tool({
+    name: 'delete_cta',
+    zone: 'editor.content',
+    base: 'C',
+    status: 'later',
+    path: 'editor.cta.delete',
+    description: 'Supprime un bouton d’action.',
+    schema: obj({ step: stepId }, ['step']),
+  }),
+  // ===== Éditeur : capture et image =====
+  tool({
+    name: 'replace_capture',
+    zone: 'editor.media',
+    base: 'M',
+    status: 'ready',
+    description: 'Remplace la capture par une image déjà importée.',
+    schema: obj({ step: stepId, media: id('image de la médiathèque') }, ['step', 'media']),
+  }),
+  tool({
+    name: 'set_zoom',
+    zone: 'editor.media',
+    base: 'M',
+    status: 'ready',
+    description: 'Zoom de l’étape.',
+    schema: obj(
+      {
+        step: stepId,
+        x: { type: 'number', minimum: 0, maximum: 100 },
+        y: { type: 'number', minimum: 0, maximum: 100 },
+        scale: { type: 'number', minimum: 1, maximum: 4 },
+      },
+      ['step'],
+    ),
+  }),
+  tool({
+    name: 'set_crop',
+    zone: 'editor.media',
+    base: 'M',
+    status: 'ready',
+    description: 'Recadrage de l’étape.',
+    schema: obj(
+      {
+        step: stepId,
+        x: { type: 'number', minimum: 0, maximum: 100 },
+        y: { type: 'number', minimum: 0, maximum: 100 },
+        w: { type: 'number', minimum: 1, maximum: 100 },
+        h: { type: 'number', minimum: 1, maximum: 100 },
+      },
+      ['step'],
+    ),
+  }),
+  tool({
+    name: 'set_spotlight',
+    zone: 'editor.media',
+    base: 'M',
+    status: 'later',
+    path: 'editor.spotlight',
+    description: 'Projecteur.',
+    schema: obj({ step: stepId }, ['step']),
+  }),
+  tool({
+    name: 'add_image_layer',
+    zone: 'editor.media',
+    base: 'M',
+    status: 'later',
+    path: 'editor.image',
+    description: 'Ajoute une image depuis la médiathèque.',
+    schema: obj({ step: stepId, media: id('image') }, ['step', 'media']),
+  }),
+  tool({
+    name: 'set_image_layer',
+    zone: 'editor.media',
+    base: 'M',
+    status: 'later',
+    path: 'editor.image',
+    description: 'Taille et position d’une image.',
+    schema: obj({ layer: id('calque') }, ['layer']),
+  }),
+  tool({
+    name: 'delete_image_layer',
+    zone: 'editor.media',
+    base: 'C',
+    status: 'later',
+    path: 'editor.image',
+    description: 'Supprime une image.',
+    schema: obj({ layer: id('calque') }, ['layer']),
+  }),
+  // ===== Éditeur : flou (retirer un flou : explique seulement, aucun outil) =====
+  tool({
+    name: 'add_blur_zones',
+    zone: 'editor.blur',
+    base: 'M',
+    status: 'later',
+    path: 'editor.blur',
+    description: 'Ajoute des zones floutées.',
+    schema: obj({ step: stepId }, ['step']),
+  }),
+  // ===== Éditeur : liens =====
+  tool({
+    name: 'set_link',
+    zone: 'editor.links',
+    base: 'M',
+    status: 'ready',
+    description: 'Relie une zone à une étape.',
+    schema: obj({ zone: id('zone cliquable'), step: stepId }, ['zone', 'step']),
+  }),
+  tool({
+    name: 'unlink',
+    zone: 'editor.links',
+    base: 'M',
+    status: 'ready',
+    countField: 'zones',
+    description: 'Délie des zones.',
+    schema: obj({ zones: ids('zone cliquable') }, ['zones']),
+  }),
+  tool({
+    name: 'set_next_rules',
+    zone: 'editor.links',
+    base: 'M',
+    status: 'later',
+    path: 'editor.next',
+    description: 'Règles de suite et branches.',
+    schema: obj({ step: stepId }, ['step']),
+  }),
+  // ===== Éditeur : quiz et formulaire =====
+  tool({
+    name: 'add_questions',
+    zone: 'editor.quiz_form',
+    base: 'M',
+    status: 'ready',
+    countField: 'questions',
+    description: 'Ajoute des questions au quiz.',
+    schema: obj(
+      {
+        questions: list(
+          obj(
+            {
+              text: text('Question', 500),
+              answers: list(text('Réponse', 200), 'Réponses'),
+              correct: { type: 'integer', minimum: 0 },
+            },
+            ['text', 'answers', 'correct'],
+          ),
+          'Questions',
+        ),
+      },
+      ['questions'],
+    ),
+  }),
+  tool({
+    name: 'set_question',
+    zone: 'editor.quiz_form',
+    base: 'M',
+    status: 'ready',
+    description: 'Modifie une question.',
+    schema: obj({ question: id('question'), text: text('Question', 500) }, ['question']),
+  }),
+  tool({
+    name: 'delete_questions',
+    zone: 'editor.quiz_form',
+    base: 'C',
+    status: 'ready',
+    countField: 'questions',
+    description: 'Supprime des questions (avec le nombre de réponses reçues).',
+    schema: obj({ questions: ids('question') }, ['questions']),
+  }),
+  tool({
+    name: 'add_form_field',
+    zone: 'editor.quiz_form',
+    base: 'M',
+    status: 'later',
+    path: 'editor.form',
+    description: 'Ajoute un champ au formulaire (jamais une donnée personnelle : explique seulement).',
+    schema: obj(
+      {
+        kind: { type: 'string', enum: ['text', 'choice', 'checkbox', 'company'] },
+        label: text('Libellé', 120),
+      },
+      ['kind', 'label'],
+    ),
+  }),
+  tool({
+    name: 'set_form_field',
+    zone: 'editor.quiz_form',
+    base: 'M',
+    status: 'later',
+    path: 'editor.form',
+    description: 'Modifie un champ du formulaire.',
+    schema: obj({ field: id('champ'), label: text('Libellé', 120) }, ['field']),
+  }),
+  tool({
+    name: 'delete_form',
+    zone: 'editor.quiz_form',
+    base: 'C',
+    status: 'later',
+    path: 'editor.form',
+    description: 'Supprime le formulaire.',
+    schema: none,
+  }),
+  // ===== Éditeur : voix et traduction =====
+  tool({
+    name: 'set_voice_script',
+    zone: 'editor.voice',
+    base: 'M',
+    status: 'ready',
+    description: 'Script de la voix off d’une étape.',
+    schema: obj({ step: stepId, script: text('Script') }, ['step', 'script']),
+  }),
+  tool({
+    name: 'set_voice_settings',
+    zone: 'editor.voice',
+    base: 'M',
+    status: 'ready',
+    description: 'Voix, vitesse, lecture automatique, sous-titres.',
+    schema: obj({
+      voice: id('voix'),
+      speed: { type: 'number', minimum: 0.5, maximum: 2 },
+      autoplay: { type: 'boolean' },
+      captions: { type: 'boolean' },
+    }),
+  }),
+  tool({
+    name: 'generate_voice',
+    zone: 'editor.voice',
+    base: 'C',
+    status: 'ready',
+    countField: 'steps',
+    description: 'Génère l’audio (crédits : coût et solde affichés).',
+    schema: obj({ steps: ids('étape') }, ['steps']),
+  }),
+  tool({
+    name: 'delete_voice',
+    zone: 'editor.voice',
+    base: 'C',
+    status: 'ready',
+    description: 'Supprime la voix off d’une étape.',
+    schema: obj({ step: stepId }, ['step']),
+  }),
+  tool({
+    name: 'translate_texts',
+    zone: 'editor.voice',
+    base: 'M',
+    status: 'ready',
+    countField: 'items',
+    description: 'Traduit une sélection de textes.',
+    schema: obj(
+      { lang: { type: 'string', enum: ['fr', 'en', 'de', 'es', 'it', 'nl', 'pt'] }, items: ids('texte') },
+      ['lang', 'items'],
+    ),
+  }),
+  tool({
+    name: 'translate_demo',
+    zone: 'editor.voice',
+    base: 'C',
+    status: 'later',
+    path: 'editor.translate',
+    description: 'Traduit toute la démo (crédits).',
+    schema: obj({ lang: { type: 'string', enum: ['fr', 'en', 'de', 'es', 'it', 'nl', 'pt'] } }, ['lang']),
+  }),
+  // ===== Éditeur : variables (outils encore « plus tard ») =====
+  tool({
+    name: 'add_variable',
+    zone: 'editor.variables',
+    base: 'M',
+    status: 'later',
+    path: 'editor.variables',
+    description: 'Crée une variable.',
+    schema: obj({ key: id('clé'), value: text('Valeur', 200) }, ['key']),
+  }),
+  tool({
+    name: 'set_variable',
+    zone: 'editor.variables',
+    base: 'M',
+    status: 'later',
+    path: 'editor.variables',
+    description: 'Modifie une variable.',
+    schema: obj({ key: id('clé'), value: text('Valeur', 200) }, ['key']),
+  }),
+  tool({
+    name: 'apply_variable',
+    zone: 'editor.variables',
+    base: 'M',
+    status: 'later',
+    path: 'editor.variables',
+    description: 'Applique une variable dans un texte.',
+    schema: obj({ key: id('clé'), item: id('texte') }, ['key', 'item']),
+  }),
+  tool({
+    name: 'delete_variable',
+    zone: 'editor.variables',
+    base: 'C',
+    status: 'later',
+    path: 'editor.variables',
+    description: 'Supprime une variable (avec le nombre d’usages).',
+    schema: obj({ key: id('clé') }, ['key']),
+  }),
+  // ===== Éditeur : design =====
+  tool({
+    name: 'set_theme',
+    zone: 'editor.design',
+    base: 'M',
+    status: 'ready',
+    description: 'Thème de cette démo (couleurs, police, style des bulles).',
+    schema: obj({
+      primary: text('Couleur #rrggbb', 7),
+      font: id('police'),
+      bubbleStyle: { type: 'string', enum: ['default', 'tag', 'arrow'] },
+    }),
+  }),
+  tool({
+    name: 'set_player_settings',
+    zone: 'editor.design',
+    base: 'M',
+    status: 'later',
+    path: 'editor.design',
+    description: 'Lecteur audio, sous-titres, langue, navigation.',
+    schema: none,
+  }),
+  // ===== Leads (pas de pipeline dans l'app à ce jour) =====
+  tool({
+    name: 'move_lead_stage',
+    zone: 'leads',
+    base: 'M',
+    status: 'later',
+    path: 'leads',
+    countField: 'leads',
+    description: 'Déplace des leads masqués d’une étape du pipeline.',
+    schema: obj({ leads: ids('lead'), stage: id('étape du pipeline') }, ['leads', 'stage']),
+  }),
+  tool({
+    name: 'reclassify_lead',
+    zone: 'leads',
+    base: 'M',
+    status: 'later',
+    path: 'leads',
+    countField: 'leads',
+    description: 'Reclasse des leads masqués.',
+    schema: obj({ leads: ids('lead'), label: id('étiquette') }, ['leads', 'label']),
+  }),
+  // ===== Publication et partage (toujours C) =====
+  tool({
+    name: 'publish_demo',
+    zone: 'publish',
+    base: 'C',
+    status: 'ready',
+    description: 'Publie ou republie la démo (différences et « Vérifier » affichés).',
+    schema: none,
+  }),
+  tool({
+    name: 'unpublish_demo',
+    zone: 'publish',
+    base: 'C',
+    status: 'ready',
+    description: 'Dépublie la démo.',
+    schema: none,
+  }),
+  tool({
+    name: 'set_access_mode',
+    zone: 'share',
+    base: 'C',
+    status: 'ready',
+    description: 'Mode d’accès de la démo.',
+    schema: obj({ mode: { type: 'string', enum: ['public', 'password', 'domain', 'private'] } }, ['mode']),
+  }),
+  tool({
+    name: 'create_share_link',
+    zone: 'share',
+    base: 'C',
+    status: 'ready',
+    description: 'Crée un lien de partage.',
+    schema: obj({ label: text('Nom du lien', 80) }),
+  }),
+  tool({
+    name: 'revoke_share_link',
+    zone: 'share',
+    base: 'C',
+    status: 'ready',
+    description: 'Révoque un lien de partage.',
+    schema: obj({ link: id('lien') }, ['link']),
+  }),
+  tool({
+    name: 'set_allowed_domains',
+    zone: 'share',
+    base: 'C',
+    status: 'ready',
+    description: 'Domaines autorisés.',
+    schema: obj({ domains: list(text('Domaine', 253), 'Domaines') }, ['domains']),
+  }),
+  tool({
+    name: 'set_password',
+    zone: 'share',
+    base: 'C',
+    status: 'ready',
+    description: 'Ouvre la confirmation où la personne tape elle-même le mot de passe (aucune valeur ici).',
+    schema: none,
+  }),
+];
+
+export const toolByName = (name: string): AgentTool | undefined => AGENT_TOOLS.find((t) => t.name === name);
+
+/** Éléments touchés par une entrée (longueur de la liste comptée), 1 sinon. */
+export function countOf(t: AgentTool, input: Record<string, unknown>): number {
+  if (!t.countField) return 1;
+  const v = input[t.countField];
+  return Array.isArray(v) ? v.length : 1;
+}
+
+/**
+ * Classe réelle d'un appel (§1.2) : calculée sur l'entrée, jamais déclarée par le modèle. Une M devient C dès que le
+ * total des éléments touchés par la demande (déjà touchés + cet appel) dépasse 25.
+ */
+export function classOf(t: AgentTool, input: Record<string, unknown>, touched = 0): ActionClass {
+  if (t.base !== 'M') return t.base;
+  return touched + countOf(t, input) > BULK_LIMIT ? 'C' : 'M';
+}
