@@ -217,7 +217,7 @@ Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élar
   - texte : différence mot à mot (barré, puis ajouté), comme les propositions actuelles ;
   - élément visuel (bulle, flou, zoom, recadrage, image) : vignette de l'étape **avant** et **après**, avec l'élément entouré ;
   - réglage : « Lecteur audio : Bulle → Orbe ».
-- **Rien ne bouge dans l'éditeur** : appliquer une action ne change ni l'étape sélectionnée, ni l'outil ouvert, ni le défilement. La carte dit où l'action a eu lieu (« Étape 5 · Zoom ») et montre sa vignette avant/après.
+- **Rien ne bouge dans l'éditeur** : appliquer une action ne change ni l'étape sélectionnée, ni l'outil ouvert, ni le défilement. La carte dit où l'action a eu lieu (« Étape 5 · Zoom ») et montre sa vignette avant/après. **Aucune mise en évidence sur le canevas**, même au survol d'une carte : les cibles ne sont entourées que dans les vignettes de la carte (décision du 01/12).
 - **Enregistrement visible** : une action appliquée est enregistrée comme une modification manuelle. Sa carte passe à « Enregistré » quand la sauvegarde de l'éditeur est confirmée (même état que « Enregistré » en haut de l'éditeur), et à « Non enregistré · Réessayer » en cas d'échec. La personne sait toujours ce qui est enregistré (grille, critère 5).
 - **Annuler** sur chaque carte, avec la même portée qu'un Ctrl + Z de l'éditeur. L'action annulée garde sa carte, à l'état « Annulé ».
 - **Annuler groupé** : une demande qui a produit plusieurs actions (« réécris les bulles du chapitre 2 ») les annule ensemble, en une fois, avec le bouton de son bilan.
@@ -410,7 +410,7 @@ Le journal est la zone de conversation du panneau.
 | **Carte d'action, échouée** | `circle-alert` (danger) et la raison en une phrase (« Cette étape a été supprimée entre-temps. ») | « Réessayer », « Ignorer » |
 | **Carte d'action, annulée** | `undo-2` en gris, texte barré léger, « Annulée » | — |
 | **Question de précision** | L'agent pose **une** question, avec 2 à 4 réponses en boutons et « Autre… », qui remet le focus dans le champ. Utilisée quand la cible est ambiguë (« Quelle bulle : 3a ou 3b ? »), jamais pour se couvrir. | Les réponses |
-| **Confirmation C** | Fenêtre MODAL-01 au-dessus du panneau ; la carte affiche « En attente de votre confirmation ». | Dans la fenêtre : l'action nommée, puis « Annuler » |
+| **Confirmation C** | Fenêtre MODAL-01 **par-dessus l'écran courant**, sans le changer ; à la fermeture (confirmée ou annulée), le focus revient dans le panneau, sur la carte. La carte affiche « En attente de votre confirmation ». C'est une confirmation, pas une navigation (décision du 01/12). | Dans la fenêtre : l'action nommée, puis « Annuler » |
 | **Refus poli** | `shield` et une phrase qui dit pourquoi (classe X, droits, mode Lecture seule), puis les **étapes à faire soi-même** (§3.2). Ni reproche ni sermon. | Aucune (texte seul) |
 | **Consigne ignorée** (§2.4) | `shield-alert` et « Une consigne trouvée dans le contenu de l'étape 4 n'a pas été suivie. » | — |
 | **Erreur** | `circle-alert`, puis une phrase claire (réseau, quota, modèle indisponible), sans code technique | « Réessayer » ; « Changer de modèle » si le modèle est en cause |
