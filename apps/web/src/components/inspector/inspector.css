@@ -2147,3 +2147,15 @@
   font: 500 12px var(--fd-font-sans);
   color: var(--fd-insp-label);
 }
+/* Orbe de 24 px de l'en-tête de l'Assistant : coupé à son cercle (aucun trait hors du disque) */
+:root .mk .ed-tool__lead .ai-as-orb-sm {
+  overflow: hidden;
+  border-radius: 50%;
+  clip-path: circle(50%);
+}
+:root .mk .ed-tool__lead .ai-as-orb-sm canvas {
+  clip-path: circle(50%);
+}
+:root .mk .ed-tool .insp-fold__sum {
+  text-overflow: clip;
+}
