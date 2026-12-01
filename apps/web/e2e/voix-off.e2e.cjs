@@ -67,11 +67,15 @@ function wav(sec) {
   await openTool(page, 'voice');
   const sec = page.locator('.voice-sec');
   await sec.waitFor();
-  ok(/Voix off/i.test(await sec.innerText()), 'section « Voix off » dans l’onglet Étape');
-  // L62 §6 : segmenté « Source de la voix » : Générée, Enregistrée, Fichier
+  ok(
+    (await page.locator('[data-tool-panel="voice"] .ed-tool__head h2').innerText()) === 'Voix off',
+    'panneau « Voix off » (titre de l’en-tête, celui du rail)',
+  );
+  // L62 §6, INSPECTOR-01 v1.1 : segmenté « Source » : IA · Micro · Fichier, avec icônes
   const tabs = sec.getByRole('tablist', { name: 'Source de la voix' }).getByRole('tab');
   ok(
-    (await tabs.allInnerTexts()).join('|') === 'Générée|Enregistrée|Fichier',
+    (await tabs.allInnerTexts()).map((x) => x.trim()).join('|') === 'IA|Micro|Fichier' &&
+      (await tabs.locator('svg').count()) === 3,
     `segmenté de la source (${(await tabs.allInnerTexts()).join(', ')})`,
   );
   ok(
@@ -85,18 +89,20 @@ function wav(sec) {
       /Votre micro\. 2 minutes au plus\./.test(sp(await sec.innerText())),
     'Enregistrer : bouton rond et aide',
   );
-  const forDemo = sec.getByRole('group', { name: 'Pour toute la démo' });
+  // INSPECTOR-01 v1.1 : section « Lecteur », portée « Toute la démo », Style en icônes, aides derrière « ? »
+  const forDemo = sec.getByRole('group', { name: /^Lecteur/ });
   ok(
-    (await forDemo.getByRole('switch', { name: 'Lecture automatique' }).isChecked()) &&
+    /Toute la démo/.test(await forDemo.innerText()) &&
+      (await forDemo.getByRole('switch', { name: /^Lecture automatique/ }).isChecked()) &&
       (await forDemo.getByRole('switch', { name: 'Sous-titres affichés' }).isChecked()) &&
-      /Bulle/.test(await forDemo.getByRole('combobox', { name: 'Lecteur audio' }).innerText()),
-    '« Pour toute la démo » : lecture automatique, sous-titres affichés, lecteur audio « Bulle »',
+      (await forDemo.getByRole('radio', { name: 'Bulle' }).getAttribute('aria-checked')) === 'true',
+    '« Lecteur · Toute la démo » : lecture automatique, sous-titres affichés, style « Bulle »',
   );
   ok(
     /Les navigateurs bloquent le son avant le premier clic du visiteur/.test(
-      await sec.getByRole('note').innerText(),
-    ),
-    'encart permanent sur le blocage du son',
+      (await forDemo.locator('.insp-help').first().getAttribute('data-tip')) ?? '',
+    ) && (await sec.getByRole('note').count()) === 0,
+    'blocage du son : aide « ? » de « Lecture automatique », plus de bandeau',
   );
   await tabs.nth(1).focus();
   await page.keyboard.press('ArrowRight');
@@ -204,11 +210,13 @@ function wav(sec) {
   const tr = sec.getByLabel(/^Transcription/);
   ok(
     /Créez une opportunité/.test(await tr.inputValue()) &&
-      /Transcription \(obligatoire pour publier\)/.test(sp(await sec.innerText())),
-    'transcription préremplie avec le texte de la bulle, « (obligatoire pour publier) »',
+      /Obligatoire pour publier/.test(
+        (await sec.locator('label[for^="voice-tr-"] .insp-help').getAttribute('data-tip')) ?? '',
+      ),
+    'transcription préremplie avec le texte de la bulle ; « Obligatoire pour publier » dans son aide « ? »',
   );
   // Lecture automatique : réglage de la démo, appliqué aux voix en place
-  const auto = forDemo.getByRole('switch', { name: 'Lecture automatique' });
+  const auto = forDemo.getByRole('switch', { name: /^Lecture automatique/ });
   await auto.uncheck({ force: true });
   const demoRow = () => state.tables.demos.find((d) => d.id === DEMO);
   ok(

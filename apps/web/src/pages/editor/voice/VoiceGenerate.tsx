@@ -6,6 +6,7 @@ import { AiRequestError, aiBlock, audioLeft, callAi, useAiStatus } from '../../.
 import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../../../components/ai/AiAudio';
 import { AudioLine } from './AudioLine';
 import { VoicePicker } from './VoicePicker';
+import { Help, Region } from '../../../components/inspector/Inspector';
 import { FreshVoice } from './FreshVoice';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 
@@ -162,12 +163,22 @@ export function VoiceGenerate({
       </span>
       <div>
         <label className="vo-label" htmlFor={`vo-gt-${stepId}`}>
-          {t('editor.voice.readText')}{' '}
-          <span className="vo-opt">
-            {hasVoice && fromTranscript && !bound
-              ? t('editor.voice.fromTranscript')
-              : t('editor.voice.readTextNote')}
-          </span>
+          {t('editor.voice.readText')}
+          <Help
+            text={[
+              hasVoice && fromTranscript && !bound
+                ? t('editor.voice.fromTranscript')
+                : t('editor.voice.readTextHelp'),
+              firstVar
+                ? t('ai.voice.varsHelp', {
+                    key: `{{${firstVar.key}}}`,
+                    value: firstVar.default_value || t('ai.voice.varsExample'),
+                  })
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          />
         </label>
         <textarea
           id={`vo-gt-${stepId}`}
@@ -180,18 +191,9 @@ export function VoiceGenerate({
           aria-invalid={bound?.invalid || undefined}
           onChange={(e) => (bound ? bound.onChange(e.target.value) : setText(e.target.value))}
         />
-        <p className="vo-help" id={`vo-gt-h-${stepId}`}>
+        <p className="insp-count vo-count" id={`vo-gt-h-${stepId}`}>
           {t('editor.voice.genCount', { count: txt.length })}
           {spoken.trim() ? ` · ${t('editor.voice.genAbout', { n: est })}` : ''}
-          {firstVar && (
-            <>
-              <br />
-              {t('ai.voice.varsHelp', {
-                key: `{{${firstVar.key}}}`,
-                value: firstVar.default_value || t('ai.voice.varsExample'),
-              })}
-            </>
-          )}
         </p>
         {bound?.invalid && (
           <p className="field-error" role="alert">
@@ -199,24 +201,32 @@ export function VoiceGenerate({
           </p>
         )}
       </div>
-      <div>
-        <span className="vo-label" id={`vo-gv-${stepId}`}>
-          {t('ai.voice.voice')}
-        </span>
-        <VoicePicker
-          ws={ws}
-          lang={lang}
-          voices={voices}
-          value={voice}
-          disabled={busy}
-          labelledBy={`vo-gv-${stepId}`}
-          describedBy={`vo-gv-h-${stepId}`}
-          onChange={setVoice}
-        />
-        <p className="vo-help" id={`vo-gv-h-${stepId}`}>
-          {t('editor.voice.genLang', { lang: langName })}
-        </p>
-      </div>
+      {/* Région commune « Synthèse » : la langue et la voix forment un tout ; l'action est posée 12 px dessous */}
+      <Region title={t('editor.voice.synthesis')}>
+        <div className="field">
+          <span className="t-label" id={`vo-gl-${stepId}`}>
+            {t('editor.voice.language')}
+          </span>
+          <span className="insp-value" aria-labelledby={`vo-gl-${stepId}`} role="note">
+            {langName.charAt(0).toUpperCase() + langName.slice(1)}
+          </span>
+        </div>
+        <div className="field">
+          <span className="t-label" id={`vo-gv-${stepId}`}>
+            {t('ai.voice.voice')}
+            <Help text={t('ai.voice.notice')} />
+          </span>
+          <VoicePicker
+            ws={ws}
+            lang={lang}
+            voices={voices}
+            value={voice}
+            disabled={busy}
+            labelledBy={`vo-gv-${stepId}`}
+            onChange={setVoice}
+          />
+        </div>
+      </Region>
       {phase === 'ready' && res && hasVoice && (
         // L62 §6 : une voix est en place ; la voix générée attend le choix (carte commune aux 3 sources)
         <FreshVoice
@@ -269,7 +279,6 @@ export function VoiceGenerate({
         </p>
       )}
       {hasVoice && !bound && phase !== 'ready' && <p className="vo-help">{t('editor.voice.keepsVoice')}</p>}
-      {phase !== 'ready' && !busy && !quota && <p className="vo-notice">{t('ai.voice.notice')}</p>}
       {phase === 'ready' && res && hasVoice ? null : phase === 'ready' && res ? (
         <div className="vo-two">
           <button
@@ -294,25 +303,20 @@ export function VoiceGenerate({
           {t('ai.stop')}
         </button>
       ) : bound && phase !== 'error' ? (
-        <div className="vo-fromtext">
-          <button
-            type="button"
-            className="btn btn-secondary vo-wide"
-            disabled={!spoken.trim() || tooMuch || !!quota}
-            aria-describedby={`vo-rg-h-${stepId}`}
-            onClick={() => void run()}
-          >
-            <Sparkles aria-hidden="true" />
-            {t('editor.voice.regenVoice')}
-          </button>
-          <p className="vo-help" id={`vo-rg-h-${stepId}`}>
-            {t('editor.voice.regenVoiceHelp')}
-          </p>
-        </div>
+        <button
+          type="button"
+          className="btn btn-secondary vo-wide insp-act"
+          disabled={!spoken.trim() || tooMuch || !!quota}
+          data-tip={t('editor.voice.regenVoiceHelp')}
+          onClick={() => void run()}
+        >
+          <Sparkles aria-hidden="true" />
+          {t('editor.voice.regenVoice')}
+        </button>
       ) : (
         <button
           type="button"
-          className="btn btn-primary btn-sm vo-wide"
+          className="btn btn-primary btn-sm vo-wide insp-act"
           disabled={!spoken.trim() || tooMuch || !!quota}
           onClick={() => void run()}
         >

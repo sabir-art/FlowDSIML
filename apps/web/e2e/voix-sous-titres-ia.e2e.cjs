@@ -146,7 +146,7 @@ function prepare(over = {}) {
   // EXT-02 §6.4 : «\u202fGénérer\u202f» dans le panneau, sans fenêtre à part
   const toGenerate = async () => {
     // L62 §6 : la source est toujours visible, plus de « Remplacer… »
-    await sec.getByRole('tab', { name: /^Générée/ }).click();
+    await sec.getByRole('tab', { name: /^IA/ }).click();
   };
   // L62 §8 : sélecteur de voix (déclencheur, fenêtre de 400 px, liste des voix du compte)
   const voices = async () => {
@@ -164,26 +164,29 @@ function prepare(over = {}) {
   );
   ok(
     // L62 §6 : une voix est en place et l'étape a une transcription : le texte lu en est repris
-    (await panel.getByText('(repris de la transcription)').count()) === 1,
-    'Le texte lu est repris de la transcription',
+    /repris de la transcription/.test(
+      (await panel.locator('label[for^="vo-gt-"] .insp-help').getAttribute('data-tip')) ?? '',
+    ),
+    'Le texte lu est repris de la transcription (aide « ? »)',
   );
   ok(
     /Les variables sont lues avec leur valeur par défaut \(\{\{company\}\} → «\u202fvotre entreprise\u202f»\)/.test(
-      await panel.textContent(),
+      (await panel.locator('label[for^="vo-gt-"] .insp-help').getAttribute('data-tip')) ?? '',
     ),
-    'Aide : variables lues avec leur valeur par défaut',
+    'Aide « ? » : variables lues avec leur valeur par défaut',
   );
   ok(/53\scaractères · environ\s\d+\ss/.test(await panel.textContent()), 'Compteur et durée estimée');
   ok(
-    (await panel.getByText('Langue de la démo : français.').count()) === 1,
-    'Langue de la démo rappelée sous la voix',
+    (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-value').innerText()).trim() ===
+      'Français',
+    'Région « Synthèse » : ligne Langue « Français », puis la voix',
   );
   ok((await panel.getByRole('radio').count()) === 0, 'Ni liste de voix à cocher, ni vitesse');
   ok(
-    (await panel
-      .getByText('Le texte est envoyé à notre service de synthèse vocale (ElevenLabs) pour créer la voix.')
-      .count()) === 1,
-    'Avertissement au-dessus du bouton',
+    (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-help').getAttribute('data-tip')) ===
+      'Le texte est envoyé à notre service de synthèse vocale pour créer la voix.' &&
+      !/ElevenLabs/.test(await panel.textContent()),
+    'Mention de la synthèse dans l’aide « ? » de la voix, sans nom de fournisseur',
   );
   ok(
     (state.aiCalls || []).every((c) => c.task === 'voice_list'),
@@ -453,7 +456,7 @@ function prepare(over = {}) {
     `Sous la transcription : « Générer la voix depuis ce texte » (40 px), aide « ${ftHelp} »`,
   );
   // Ailleurs que dans « Générée » : un clic suffit
-  await sec.getByRole('tab', { name: /^Enregistrée/ }).click();
+  await sec.getByRole('tab', { name: /^Micro/ }).click();
   const nVoice = state.aiCalls.filter((c) => c.task === 'voice').length;
   await fromText.click();
   await panel.locator('.vo-fresh').waitFor();
@@ -465,15 +468,18 @@ function prepare(over = {}) {
     'Un clic envoie la tâche « voice » avec le texte de la transcription et la voix retenue pour la démo',
   );
   ok(
-    (await sec.getByRole('tab', { name: /^Générée/ }).getAttribute('aria-selected')) === 'true' &&
+    (await sec.getByRole('tab', { name: /^IA/ }).getAttribute('aria-selected')) === 'true' &&
       /Nouvelle voix/.test(await panel.locator('.vo-fresh').innerText()) &&
       (await panel.locator('.vo-fresh .vo-card__txt .muted').innerText()).trim() === 'Générée · Antoine' &&
       /b1\.webm$/.test(s1().voice_path),
     'Résultat dans la carte « Nouvelle voix » (onglet Générée), enregistrement toujours en place',
   );
   ok(
-    /^Texte lu \(repris de la transcription\)/.test(await panel.locator(`label[for^="vo-gt-"]`).innerText()),
-    'Onglet Générée : « Texte lu (repris de la transcription) »',
+    /^Texte lu/.test(await panel.locator(`label[for^="vo-gt-"]`).innerText()) &&
+      /repris de la transcription/.test(
+        (await panel.locator('label[for^="vo-gt-"] .insp-help').getAttribute('data-tip')) ?? '',
+      ),
+    'Onglet IA : « Texte lu », « repris de la transcription » dans son aide « ? »',
   );
   await shot('l62-source-3-depuis-texte');
   await panel.locator('.vo-fresh').getByRole('button', { name: 'Garder l’actuelle' }).click();
@@ -509,7 +515,9 @@ function prepare(over = {}) {
   ok(
     (await readFields.count()) === 1 &&
       (await sec.locator('textarea').count()) === 1 &&
-      /\(sert aussi de transcription\)/.test(await sec.locator('label[for^="vo-gt-"]').innerText()) &&
+      /Sert aussi de transcription/.test(
+        (await sec.locator('label[for^="vo-gt-"] .insp-help').getAttribute('data-tip')) ?? '',
+      ) &&
       (await readFields.inputValue()).includes('{{company}}'),
     'Voix générée en place, onglet Générée : un seul champ « Texte lu (sert aussi de transcription) », avec {{company}}',
   );
@@ -517,9 +525,8 @@ function prepare(over = {}) {
     (await genButtons.count()) === 1 &&
       (await regen.count()) === 1 &&
       (await regen.evaluate((b) => b.matches('.btn-secondary') && !!b.querySelector('svg'))) &&
-      (await regen.evaluate(
-        (b) => document.getElementById(b.getAttribute('aria-describedby'))?.textContent,
-      )) === 'À faire après une modification du texte ou de la voix.',
+      (await regen.getAttribute('data-tip')) === 'À faire après une modification du texte ou de la voix.' &&
+      (await regen.evaluate((b) => b.classList.contains('insp-act'))),
     'Un seul bouton de génération : « Régénérer la voix » (secondaire, icône), aide « À faire après une modification du texte ou de la voix. »',
   );
   // Le champ unique est la transcription de l'étape
@@ -708,7 +715,7 @@ function prepare(over = {}) {
 
   state = prepare({ features: { ...FEATURES, voice: false, captions: false } });
   await open(state);
-  const entry = sec.getByRole('tab', { name: /^Générée/ });
+  const entry = sec.getByRole('tab', { name: /^IA/ });
   ok(
     (await entry.getAttribute('aria-disabled')) === 'true',
     'Voix désactivée : onglet «\u202fGénérer\u202f» grisé',
