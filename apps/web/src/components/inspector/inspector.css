@@ -572,3 +572,71 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* ===== Suite du parcours : chaque règle sur sa surface, flèche vers la destination, « Sinon » sous un filet ===== */
+:root .mk .ed-tool .insp-h {
+  margin: 0;
+  font: inherit;
+}
+:root .mk .ed-tool .rules-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:root .mk .ed-tool .rules-sec > .sec-title {
+  margin: 0;
+}
+:root .mk .ed-tool .rules-sec .br-rule {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px 10px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--fd-insp-sep);
+}
+:root .mk .ed-tool .rules-sec .br-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  font-size: 12px;
+}
+:root .mk .ed-tool .rules-sec .br-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+:root .mk .ed-tool .rules-sec .br-if {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+:root .mk .ed-tool .rules-sec .br-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--fd-insp-label);
+}
+:root .mk .ed-tool .rules-sec .br-k svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .rules-sec .br-then {
+  margin-top: 4px;
+}
+:root .mk .ed-tool .rules-sec .br-else {
+  margin: 4px -16px 0;
+  padding: 12px 16px 0;
+  border: 0;
+  border-top: 1px solid var(--fd-insp-sep);
+  border-radius: 0;
+  background: transparent;
+}
+:root .mk .ed-tool .rules-sec .br-else > .sec-title {
+  margin-bottom: 8px;
+}
+/* « Ajouter une règle » : 12 px sous la dernière règle (8 de l'écart + 4) */
+:root .mk .ed-tool .rules-sec > .btn.line {
+  margin-top: 4px;
+}

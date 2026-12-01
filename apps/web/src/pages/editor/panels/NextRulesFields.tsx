@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { CornerDownRight, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { Help } from '../../../components/inspector/Inspector';
 import type { ChoiceAction, RuleCond } from '@flowdsiml/manifest';
 import { Button, Select } from '@flowdsiml/ui';
 import type { DemoEditor } from '../useDemoEditor';
@@ -139,21 +140,38 @@ export function NextRulesFields({
 
   return (
     <section className="sec panel-group rules-sec" aria-labelledby={`nr-${step.id}`}>
-      {/* L45 (E9) : même titre de section que les autres sections du panneau */}
-      <h2 className="sec-title" id={`nr-${step.id}`}>
-        {t('editor.rules.title')}
-      </h2>
-      <p className="fd-help" style={{ margin: 0 }}>
-        {t('editor.rules.intro')}
-      </p>
+      {/* INSPECTOR-01 v1.1 : titre « Règles » (le panneau porte déjà « Suite du parcours »), aides derrière « ? »,
+          compte des règles à droite */}
+      <div className="sec-title">
+        <h2 className="insp-h" id={`nr-${step.id}`}>
+          {t('editor.rules.titleShort')}
+        </h2>
+        <Help text={`${t('editor.rules.intro')} ${t('editor.rules.help')}`} />
+        <span className="insp-scope">
+          {rules.length} / {MAX_COND_RULES}
+        </span>
+      </div>
       {rules.map((r, k) => {
         const missing = missingDest(r.goto);
         const dead = !missing && isDead(r.goto, stepIds, chapterIds);
         const errId = `nr-err-${step.id}-${k}`;
         return (
           <div key={k} className="br-rule" role="group" aria-label={t('editor.rules.group', { n: k + 1 })}>
-            <div className="br-row">
-              <b>{t('editor.rules.if')}</b>
+            <div className="br-head">
+              <b>{t('editor.rules.group', { n: k + 1 })}</b>
+              {!readOnly && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Trash2 />}
+                  aria-label={t('editor.rules.remove', { n: k + 1 })}
+                  title={t('editor.rules.remove', { n: k + 1 })}
+                  onClick={() => save(rules.filter((_, j) => j !== k))}
+                />
+              )}
+            </div>
+            <div className="br-row br-if">
+              <span className="br-k">{t('editor.rules.if')}</span>
               <Select
                 aria-label={t('editor.rules.source', { n: k + 1 })}
                 disabled={readOnly}
@@ -178,16 +196,6 @@ export function NextRulesFields({
                 <option value="score">{t('editor.rules.src_score')}</option>
                 <option value="ab">{t('editor.rules.src_ab')}</option>
               </Select>
-              {!readOnly && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon={<Trash2 />}
-                  aria-label={t('editor.rules.remove', { n: k + 1 })}
-                  title={t('editor.rules.remove', { n: k + 1 })}
-                  onClick={() => save(rules.filter((_, j) => j !== k))}
-                />
-              )}
             </div>
             <div className="br-row nr-cond">
               <Select
@@ -205,8 +213,12 @@ export function NextRulesFields({
               </Select>
               {valueField(r, k)}
             </div>
-            <div className="br-row">
-              <b>{t('editor.rules.then')}</b>
+            {/* Connexité : la flèche relie la condition à sa destination */}
+            <div className="br-row br-then">
+              <span className="br-k">
+                <CornerDownRight aria-hidden="true" />
+                {t('editor.rules.then')}
+              </span>
               <span aria-describedby={missing ? errId : undefined}>
                 <DestinationSelect
                   editor={editor}
@@ -227,9 +239,25 @@ export function NextRulesFields({
           </div>
         );
       })}
-      <div className="br-rule br-else">
-        <div className="br-row">
-          <b>{t('editor.rules.else')}</b>
+      {!readOnly && (
+        <button
+          type="button"
+          className="btn btn-sm line btn-block"
+          disabled={rules.length >= MAX_COND_RULES}
+          onClick={() => save([...rules, newRule(editor.variables[0]?.key ?? null)])}
+        >
+          <Plus aria-hidden="true" />
+          {t('editor.rules.add')}
+        </button>
+      )}
+      {/* « Sinon » : sa propre sous-section, sous le filet */}
+      <div className="br-else">
+        <div className="sec-title">{t('editor.rules.elseShort')}</div>
+        <div className="br-row br-then">
+          <span className="br-k">
+            <CornerDownRight aria-hidden="true" />
+            {t('editor.rules.goTo')}
+          </span>
           <DestinationSelect
             editor={editor}
             index={index}
@@ -241,18 +269,6 @@ export function NextRulesFields({
           />
         </div>
       </div>
-      {!readOnly && (
-        <Button
-          size="sm"
-          variant="default"
-          icon={<Plus />}
-          disabled={rules.length >= MAX_COND_RULES}
-          onClick={() => save([...rules, newRule(editor.variables[0]?.key ?? null)])}
-        >
-          {t('editor.rules.add')}
-        </Button>
-      )}
-      <p className="fd-help">{t('editor.rules.help')}</p>
       {rules.length > 0 && loops.includes(index) && (
         <div className="fd-alert fd-alert--warning" role="status">
           <TriangleAlert {...ICON} />
