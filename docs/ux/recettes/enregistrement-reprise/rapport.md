@@ -89,3 +89,26 @@ Recette réelle sur 68a2f37, faux Supabase, données fictives.
 **Grille de décision** : valeur forte (réponse directe au client) ; risque pour l'expérience faible (l'auteur et le texte du statut cèdent la place seulement en largeur réduite et restent accessibles) ; réversible ; clarté ✓. **Oui.**
 
 Demandes concernées : recette e4ffd56a, 7bb0145f, 68a2f37c ; décision sur l'état d'enregistrement masqué dans l'en-tête de l'éditeur (« on ne sait pas si c'est enregistré »).
+
+---
+
+## Recette SAVE-01 et 5375c544 : VERT
+
+Recette réelle sur 54d81a6 (0654162b, 54d81a65, et 5375c544), faux Supabase, données fictives, en mode développement (StrictMode actif).
+
+| # | Point | Résultat |
+| --- | --- | --- |
+| 1 | e2e `entete-enregistrement` 86/86 (deux passages) ; `enregistrement-reprise` 13/13 ; `saveQueue` 10/10 | VERT |
+| 2 | État entier dans `.ed-state` à 1 024, 1 280 et 1 440 px, FR et EN, pour les 3 états ; pas de défilement horizontal | VERT |
+| 3 | Icône Lucide à gauche du texte dans les 3 états (`loader-circle`, `cloud-check`, `cloud-off`), 4 px d'écart | VERT |
+| 4 | Échec : « Non enregistré » / « Not saved » à l'écran, en couleur d'avertissement ; le texte court est `aria-hidden` ; le `role="status"` n'annonce que le texte entier (sr-only), sans doublon ; infobulle seulement en échec | VERT |
+| 5 | Sous 1 280 px : auteur masqué, statut réduit à sa pastille, « Démos » réduit à sa flèche ; le titre « Démo CRM » reste entier | VERT |
+| 6 | Écart du bloc de gauche resserré de 6 à 4 px sous 1 280 px pour que « Enregistrement… » tienne à 1 024 px (marge mesurée : 0 px en FR, 21 px en EN) | VERT, **écart accepté** : 2 px ne se voient pas à 1 024 px, et c'était la seule façon de garder le texte entier sans le raccourcir |
+| 7 | 5375c544 : page quittée pendant un échec : un dernier envoi part au démontage, puis **aucun** nouvel essai pendant 32 s (minuterie arrêtée) | VERT |
+| 8 | 5375c544 : sous StrictMode, la minuterie n'est pas coupée par le démontage puis remontage (un refus 500 repart seul en 5 s) | VERT |
+
+Planches à zoom ×3 : `captures/planche-save01-fr.png` et `captures/planche-save01-en.png` (3 largeurs × 3 états).
+
+**Remarque pour plus tard, hors de ce lot** : si le dernier envoi au démontage échoue aussi, la modification est perdue sans que la personne le sache. Proposition pour un prochain lot : quand l'état est « Non enregistré », quitter l'éditeur ouvre une fenêtre MODAL-01 « Des modifications ne sont pas enregistrées » (« Rester » par défaut, « Quitter sans enregistrer »).
+
+Demandes concernées : recette SAVE-01 (0654162b, 54d81a65) et 5375c544 (arrêt de la minuterie, StrictMode).
