@@ -7,3 +7,4 @@ de l'application, ouvert à 1 440 px en thème clair, sur le faux Supabase et de
 | --- | --- | --- |
 | 1. Voix off | `01-voix-off-voix-en-place.png`, `01-voix-off-nouvelle-voix.png` | voir `docs/tech/decisions-autonomes.md`, entrée « Voix off fidèle à la planche » |
 | 2. Étape | `02-etape.png` | voir l'entrée « Étape fidèle à la planche » |
+| 3. Hotspot sélectionné | `03-hotspot.png` | voir l'entrée « Hotspot fidèle à la planche » |
