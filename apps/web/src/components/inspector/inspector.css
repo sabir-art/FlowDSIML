@@ -1707,3 +1707,250 @@
   margin-top: 8px;
   padding-top: 8px;
 }
+
+/* ===== Design (planche v1.1) : tuiles de style compactes sur 2 colonnes ===== */
+:root .mk .ed-tool .sty-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+:root .mk .ed-tool .sty-card {
+  position: relative;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+  box-shadow: none;
+}
+:root .mk .ed-tool .sty-card.is-active {
+  background: var(--fd-color-surface-selected);
+  box-shadow: inset 0 0 0 1.5px var(--fd-color-border-selected);
+}
+:root .mk .ed-tool .sty-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+:root .mk .ed-tool .sty-view {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--st-bg);
+}
+/* Mini-bulle : un trait de texte et le bouton à la couleur principale */
+:root .mk .ed-tool .sty-bubble {
+  position: relative;
+  width: 46px;
+  height: 22px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--st-tip);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  font-size: 0;
+  color: transparent;
+}
+:root .mk .ed-tool .sty-bubble::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 30px;
+  height: 3px;
+  border-radius: 2px;
+  background: #cbd2db;
+}
+:root .mk .ed-tool .sty-cta {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  width: 18px;
+  height: 5px;
+  padding: 0;
+  border-radius: 3px;
+  background: var(--st-primary);
+  font-size: 0;
+}
+:root .mk .ed-tool :is(.sty-dot, .sty-swatches, .sty-by) {
+  display: none;
+}
+:root .mk .ed-tool .sty-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 4px 2px 0;
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* « Par défaut » reste lu par le lecteur d'écran ; la planche ne l'affiche pas */
+:root .mk .ed-tool .sty-name .fd-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root .mk .ed-tool .sty-check {
+  width: 13px;
+  height: 13px;
+  margin-left: auto;
+  color: var(--fd-color-primary);
+}
+/* Coins : segmenté à sa largeur, à droite de la ligne (planche v1.1) */
+:root .mk .ed-tool #th-corners + .insp-seg {
+  justify-self: end;
+  width: auto;
+}
+:root .mk .ed-tool .sty-sec > .sec-title {
+  min-height: 24px;
+}
+
+/* ===== Assistant (planche v1.1) ===== */
+:root .mk .ed-tool .ai-as-context {
+  margin: 0 0 8px;
+}
+:root .mk .ed-tool .ai-as-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--fd-insp-fill);
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-insp-label);
+}
+:root .mk .ed-tool .ai-as-ctx > svg {
+  width: 13px;
+  height: 13px;
+}
+:root .mk .ed-tool .ai-as-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:root .mk .ed-tool .ai-as-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:root .mk .ed-tool .ai-as-msg > .ai-as-text {
+  max-width: 86%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root .mk .ed-tool .ai-as-msg.is-user > .ai-as-text {
+  align-self: flex-end;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+:root .mk .ed-tool .ai-as-msg.is-assistant > .ai-as-text {
+  align-self: flex-start;
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview {
+  margin: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview h4 {
+  margin: 0 0 4px;
+  font: 650 12px var(--fd-font-sans);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview h4 .muted {
+  font-weight: 400;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview :is(.ai-before, .ai-after) {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+:root .mk .ed-tool .ai-as-msg .ai-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+:root .mk .ed-tool .ai-as-msg .ai-actions > .btn {
+  height: 28px;
+  min-height: 28px;
+}
+:root .mk .ed-tool .ai-as-msg .ai-mention {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+/* Saisie sur une ligne : champ rempli, « Auto ▾ » et Envoyer dans la même ligne ; mention d'effacement dessous */
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 0 0 10px;
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__input {
+  flex: 1;
+  min-height: 32px;
+  height: 32px;
+  padding: 7px 0;
+  resize: none;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__bar {
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__send {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+:root .mk .ed-tool .ai-as-cleared {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .ai-as-cleared > svg {
+  width: 12px;
+  height: 12px;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  flex-direction: row;
+}
+:root .mk .ed-tool .ai-as-log > .ai-as-msg {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  height: 32px;
+  overflow: hidden;
+}
+:root .mk .ed-tool .ai-as-form :is(.fd-composer__bar, .fd-composer__end) {
+  min-height: 0;
+  height: 32px;
+  gap: 4px;
+}

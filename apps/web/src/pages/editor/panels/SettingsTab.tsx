@@ -1,3 +1,4 @@
+import { Flag } from '../../../components/inspector/Flag';
 import { FormatSection } from '../format/FormatSection';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { CircleAlert, Plus, Trash2, X } from 'lucide-react';
@@ -106,35 +107,39 @@ export function SettingsTab({
         <SectionTitle>{t('editor.settings.langTags')}</SectionTitle>
         <div className="field">
           <label htmlFor="th-locale">{t('editor.settings.languageShort')}</label>
-          <Select
-            id="th-locale"
-            size="sm"
-            aria-label={t('editor.settings.language')}
-            disabled={readOnly}
-            value={settings.locale ?? 'fr'}
-            onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
-          >
-            {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
-            <option value="fr">Français</option>
-            <option value="en" lang="en">
-              English
-            </option>
-            <option value="es" lang="es">
-              Español
-            </option>
-            <option value="de" lang="de">
-              Deutsch
-            </option>
-            <option value="it" lang="it">
-              Italiano
-            </option>
-            <option value="pt" lang="pt">
-              Português
-            </option>
-            <option value="ar" lang="ar" dir="rtl">
-              {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
-            </option>
-          </Select>
+          {/* Planche v1.1 : drapeau devant le nom de la langue */}
+          <span className="insp-flagsel">
+            <Flag lang={settings.locale ?? 'fr'} />
+            <Select
+              id="th-locale"
+              size="sm"
+              aria-label={t('editor.settings.language')}
+              disabled={readOnly}
+              value={settings.locale ?? 'fr'}
+              onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
+            >
+              {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
+              <option value="fr">Français</option>
+              <option value="en" lang="en">
+                English
+              </option>
+              <option value="es" lang="es">
+                Español
+              </option>
+              <option value="de" lang="de">
+                Deutsch
+              </option>
+              <option value="it" lang="it">
+                Italiano
+              </option>
+              <option value="pt" lang="pt">
+                Português
+              </option>
+              <option value="ar" lang="ar" dir="rtl">
+                {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
+              </option>
+            </Select>
+          </span>
         </div>
         <div className="field">
           <span className="label" id="tg-label">

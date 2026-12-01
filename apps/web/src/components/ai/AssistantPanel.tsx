@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { OrbState } from '@flowdsiml/orb';
 import { Orb } from '../Orb';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
+import { FileText, History, Sparkles } from 'lucide-react';
 import { Composer } from '@flowdsiml/ui';
 import type { DemoEditor } from '../../pages/editor/useDemoEditor';
 import { asSettings } from '../../pages/editor/types';
@@ -207,11 +207,15 @@ export function AssistantPanel({
   return (
     <div className="ai-assistant">
       {lead && createPortal(<Orb state={orb} size={28} className="ai-as-orb-sm" />, lead)}
-      <p className="t-caption muted ai-as-context">
-        {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
-      </p>
-      <p className="fd-composer__context ai-as-cleared" id="ai-as-cleared">
-        {t('ai.assistant.cleared')}
+      {/* Planche v1.1 : le contexte en pastille « Étape n » ; la démo reste lue par le lecteur d'écran */}
+      <p className="ai-as-context">
+        <span className="ai-as-ctx">
+          <FileText aria-hidden="true" />
+          {t('editor.stepN', { n: stepIndex + 1 })}
+        </span>
+        <span className="sr-only">
+          {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
+        </span>
       </p>
       {cut && (
         <p className="ai-as-unavailable" role="status">
@@ -221,7 +225,7 @@ export function AssistantPanel({
       <div className="ai-suggest-body ai-as-log" ref={log} role="log" aria-live="polite" aria-busy={busy}>
         {msgs.map((m, mi) => (
           <div key={mi} className={`ai-as-msg is-${m.role}`}>
-            <p className="ai-as-author">
+            <p className="ai-as-author sr-only">
               {m.role === 'user' ? t('ai.assistant.you') : t('ai.assistant.name')}
             </p>
             <p
@@ -233,7 +237,12 @@ export function AssistantPanel({
             {m.role === 'assistant' &&
               m.changes.map((c, ci) => (
                 <div key={ci} className="ai-preview" role="group" aria-label={t('ai.write.step', { n: c.n })}>
-                  <h4>{t('ai.write.step', { n: c.n })}</h4>
+                  <h4>
+                    {t('ai.write.step', { n: c.n })}
+                    {/^h:.*:body$/.test(c.id) && (
+                      <span className="muted"> · {t('ai.assistant.bubbleText')}</span>
+                    )}
+                  </h4>
                   {c.before && (
                     <p className="ai-before">
                       <span className="sr-only">{t('ai.beforeSr')} </span>
@@ -290,7 +299,7 @@ export function AssistantPanel({
         ))}
         {busy && (
           <div className="ai-as-msg is-assistant">
-            <p className="ai-as-author">{t('ai.assistant.name')}</p>
+            <p className="ai-as-author sr-only">{t('ai.assistant.name')}</p>
             <p className="ai-after">{t('ai.assistant.busy')}</p>
             <div className="ai-progress" aria-hidden="true" />
           </div>
@@ -348,6 +357,10 @@ export function AssistantPanel({
           />
         )}
       />
+      <p className="fd-composer__context ai-as-cleared" id="ai-as-cleared">
+        <History aria-hidden="true" />
+        {t('ai.assistant.cleared')}
+      </p>
     </div>
   );
 }
