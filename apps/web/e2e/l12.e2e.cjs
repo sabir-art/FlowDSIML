@@ -133,7 +133,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.2, { steps: 5 });
   await page.mouse.up();
   await page.waitForSelector('.blur-panel');
-  await page.getByRole('radio', { name: 'Aplat' }).click();
+  await page.getByRole('radio', { name: 'Masque' }).click();
   await page.getByRole('button', { name: 'Blanc' }).click();
   await page.fill('#mk-t', 'Donnée masquée');
   await page.waitForTimeout(900);
@@ -147,6 +147,8 @@ const SHOTS = process.env.SHOTS_DIR;
     'L12-01 : étiquette « Masque » sur le canevas',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/l12-mask.png` });
+  // INSPECTOR-01 v1.1 : la portée est dans « Forme, teinte et position » (repliée)
+  await page.locator('.blur-panel .insp-fold').click();
   await page.getByRole('switch', { name: 'Appliquer à toutes les étapes' }).check();
   await page.waitForTimeout(900);
   ok(

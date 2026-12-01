@@ -234,8 +234,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       return { tt: c.textTransform, fs: c.fontSize, fw: c.fontWeight };
     });
     ok(
-      (await h.innerText()) === 'Aucune zone' && st.tt === 'none' && st.fs === '12px' && st.fw === '650',
-      `INSPECTOR-01 v1.1 : « Aucune zone » en casse normale, 12 px 650 (${st.tt} ${st.fs} ${st.fw})`,
+      // Planche v1.1 : titre de la fenêtre comme un en-tête de panneau (14 px 650)
+      (await h.innerText()) === 'Aucune zone' && st.tt === 'none' && st.fs === '14px' && st.fw === '650',
+      `INSPECTOR-01 v1.1 : « Aucune zone » en casse normale, 14 px 650 (${st.tt} ${st.fs} ${st.fw})`,
     );
   }
   const draw = async (x, y) => {

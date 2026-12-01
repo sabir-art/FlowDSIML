@@ -208,7 +208,8 @@ const ARROW =
   // ===== Réglages =====
   const set = panel.locator('.imgp-set');
   ok(
-    (await set.getByRole('spinbutton').count()) === 4 &&
+    // Planche v1.1 : champs décimaux écrits à la française (« 24,3 % »)
+    (await set.locator('.insp-xywh__f--pct input[inputmode="decimal"]').count()) === 4 &&
       (await set.getByRole('group', { name: 'Position et taille' }).count()) === 1,
     'Position et taille : Gauche, Haut, Largeur, Hauteur en %',
   );
