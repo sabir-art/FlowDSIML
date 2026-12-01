@@ -52,6 +52,7 @@ import {
   ZoomIn,
   Captions,
   Volume2,
+  VolumeX,
 } from 'lucide-preact';
 import {
   abVariant,
@@ -270,6 +271,23 @@ export function Player({
   });
   // EXT-02 §6.4 : sous-titres affichés par défaut selon le réglage de la démo ; le visiteur garde la main
   const [voiceCc, setVoiceCc] = useState(m.voice.captions);
+  // L62 §3 : « Couper le son » (touche M), mémorisé pour toute la visite
+  const [voiceMuted, setVoiceMuted] = useState(() => {
+    try {
+      return sessionStorage.getItem('fd.voice.muted') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleMute = () =>
+    setVoiceMuted((mu) => {
+      try {
+        sessionStorage.setItem('fd.voice.muted', mu ? '0' : '1');
+      } catch {
+        /* stockage indisponible */
+      }
+      return !mu;
+    });
   /** La ligne audio est affichée dans une bulle : la barre n'a plus ses boutons de voix. */
   const [voiceHosted, setVoiceHosted] = useState(false);
   const voiceRef = useRef<HTMLAudioElement>(null);
@@ -720,10 +738,18 @@ export function Player({
               }
             },
             onHosted: setVoiceHosted,
-            labels: { play: t.voice.play, pause: t.voice.pause, captions: t.voice.captions },
+            muted: voiceMuted,
+            onMute: toggleMute,
+            labels: {
+              play: t.voice.play,
+              pause: t.voice.pause,
+              captions: t.voice.captions,
+              mute: t.voice.mute,
+              keys: t.voice.keys,
+            },
           }
         : null,
-    [voice, m.voice.player, step.id, voiceCc, t],
+    [voice, m.voice.player, step.id, voiceCc, voiceMuted, t],
   );
   // Orbe v4 : 3e lecteur audio. Le composant et three.js ne se chargent que si la démo l'a choisi
   const orbMode = m.voice.player === 'orb';
@@ -751,6 +777,10 @@ export function Player({
     if (a.paused) void a.play().catch(() => undefined);
     else a.pause();
   }
+  // L62 §3 : le choix « Couper le son » s'applique à la piste de chaque étape
+  useEffect(() => {
+    if (voiceRef.current) voiceRef.current.muted = voiceMuted;
+  }, [voiceMuted, step.id, voice]);
 
   // Clavier : écouteur posé une fois, gestionnaire courant lu dans une ref (mis à jour à chaque rendu),
   // pour qu'une touche reçue entre un rendu et son effet ne voie jamais l'étape précédente
@@ -779,8 +809,14 @@ export function Player({
     const tgt = e.target as HTMLElement | null;
     if (tgt?.closest?.('form, input, textarea, select, dialog') || gateForm || view === 'quiz') return;
     // L28-03 : C masque ou affiche les sous-titres de la voix off
-    if ((e.key === 'c' || e.key === 'C') && voice && !e.ctrlKey && !e.metaKey && !e.altKey)
-      setVoiceCc((v) => !v);
+    const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+    if ((e.key === 'c' || e.key === 'C') && voice && plain) setVoiceCc((v) => !v);
+    // L62 §3 : K met la voix en pause ou la relance ; M coupe ou rétablit le son
+    if ((e.key === 'k' || e.key === 'K') && voice && plain) {
+      if (!soundOn) enableSound();
+      else toggleVoice();
+    }
+    if ((e.key === 'm' || e.key === 'M') && voice && plain) toggleMute();
     if (e.key === 'ArrowRight') next();
     if (e.key === 'ArrowLeft') go(index - 1);
   };
@@ -1565,6 +1601,8 @@ export function Player({
               ref={voiceRef}
               src={voice.src}
               preload="auto"
+              // L62 §3 : « Couper le son », sur l'élément lui-même (recréé à chaque étape)
+              muted={voiceMuted}
               aria-label={t.voice.label}
               // Orbe : le niveau de la voix est lu par un analyseur (piste servie avec CORS)
               crossOrigin={orbMode ? 'anonymous' : undefined}
@@ -1645,6 +1683,8 @@ export function Player({
               class="p-icon-btn p-icon-btn--ghost p-voice-toggle"
               onClick={toggleVoice}
               aria-label={voicePlaying ? t.voice.pause : t.voice.listen}
+              aria-keyshortcuts="K"
+              aria-description={t.voice.keys}
             >
               {voicePlaying ? <Pause {...ICON} /> : <Volume2 {...ICON} />}
             </button>
@@ -1658,6 +1698,17 @@ export function Player({
               aria-label={t.spotlight}
             >
               <Flashlight {...ICON} />
+            </button>
+          )}
+          {voice && !voiceHosted && !orbMode && soundOn && (
+            <button
+              class="p-icon-btn p-icon-btn--ghost p-mute"
+              onClick={toggleMute}
+              aria-pressed={voiceMuted}
+              aria-label={t.voice.mute}
+              aria-keyshortcuts="M"
+            >
+              {voiceMuted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
             </button>
           )}
           {voice && !voiceHosted && !orbMode && (

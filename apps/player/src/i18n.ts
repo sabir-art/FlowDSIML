@@ -372,6 +372,8 @@ const dict = {
       orbPause: 'La voix off parle — mettre en pause',
       orbResume: 'Voix off en pause — reprendre la lecture',
       orbError: 'Voix indisponible pour cette étape.',
+      mute: 'Couper le son',
+      keys: 'K : pause ou lecture de la voix · M : couper ou rétablir le son · C : sous-titres',
     },
     mobile: {
       tap: 'Touchez',
@@ -791,6 +793,8 @@ const dict = {
       orbPause: 'Voice-over playing — pause',
       orbResume: 'Voice-over paused — resume',
       orbError: 'Voice-over unavailable for this step.',
+      mute: 'Mute',
+      keys: 'K: pause or play the voice · M: mute or unmute · C: captions',
     },
     mobile: {
       tap: 'Tap',
