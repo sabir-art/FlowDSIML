@@ -2218,7 +2218,12 @@
       "size": "Halo size",
       "dim": "Dimming",
       "fixed": "Fixed halo if the visitor prefers reduced motion",
-      "ignored": "Ignored while the free spotlight is on."
+      "ignored": "Ignored while the free spotlight is on.",
+      "halo": "Halo",
+      "sizeShort": "Size",
+      "dimShort": "Dim",
+      "fixedShort": "Fixed if fewer animations",
+      "preview": "Halo preview on the screenshot"
     },
     "image": {
       "capture": "Step capture",

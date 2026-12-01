@@ -102,20 +102,28 @@ const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
     (await size.getAttribute('aria-valuemin')) === '120' &&
       (await size.getAttribute('aria-valuemax')) === '400' &&
       (await size.getAttribute('aria-valuenow')) === '220' &&
-      /^Taille du halo\s·\s220\spx$/.test(await panel.locator('#sp-size').textContent()),
+      (await panel.locator('#sp-size').textContent()) === 'Taille' &&
+      /^220\spx$/.test(await panel.locator('#sp-size ~ .insp-slide__v').textContent()),
     'Taille du halo : 120 à 400 px, 220 par défaut',
   );
   ok(
     (await dim.getAttribute('aria-valuemin')) === '20' &&
       (await dim.getAttribute('aria-valuemax')) === '80' &&
       (await dim.getAttribute('aria-valuenow')) === '55' &&
-      /^Assombrissement\s·\s55\s%$/.test(await panel.locator('#sp-dim').textContent()),
+      (await panel.locator('#sp-dim').textContent()) === 'Assombrir' &&
+      /^55\s%$/.test(await panel.locator('#sp-dim ~ .insp-slide__v').textContent()),
     'Assombrissement : 20 à 80 %, 55 par défaut',
   );
-  const fixed = panel.getByRole('switch', { name: 'Halo fixe si le visiteur préfère moins d’animations' });
-  ok(await fixed.isChecked(), '« Halo fixe si le visiteur préfère moins d’animations » : activé par défaut');
+  // INSPECTOR-01 v1.1 : libellé court, la phrase entière derrière « ? »
+  const fixed = panel.getByRole('switch', { name: 'Fixe si moins d’animations' });
+  ok(await fixed.isChecked(), '« Fixe si moins d’animations » : activé par défaut');
+  ok(
+    (await fixed.locator('xpath=ancestor::label').locator('.insp-help').getAttribute('data-tip')) ===
+      'Halo fixe si le visiteur préfère moins d’animations',
+    'aide « ? » : la phrase entière',
+  );
   const row = await fixed.evaluate((el) => {
-    const card = el.closest('.sp-card');
+    const card = el.closest('.fd-switch');
     const sw = card.querySelector('[role="switch"], input');
     const c = card.getBoundingClientRect();
     const s = sw.getBoundingClientRect();

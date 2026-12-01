@@ -2218,7 +2218,12 @@
       "size": "Taille du halo",
       "dim": "Assombrissement",
       "fixed": "Halo fixe si le visiteur préfère moins d’animations",
-      "ignored": "Ignoré tant que le projecteur libre est activé."
+      "ignored": "Ignoré tant que le projecteur libre est activé.",
+      "halo": "Halo",
+      "sizeShort": "Taille",
+      "dimShort": "Assombrir",
+      "fixedShort": "Fixe si moins d’animations",
+      "preview": "Aperçu du halo sur la capture"
     },
     "image": {
       "capture": "Capture de l’étape",

@@ -218,6 +218,12 @@ function audit() {
         await p.locator('#zoom-on').check();
         await panel.locator('#zoom-x').waitFor();
       }
+      // Projecteur : allumé, pour mesurer la vignette et les curseurs actifs
+      if (panel && tool === 'spotlight') {
+        const on = panel.getByRole('switch', { name: 'Projecteur libre' });
+        if (!(await on.isChecked())) await on.check();
+        await panel.locator('.insp-preview').waitFor();
+      }
       // Bouton d'action : allumé, pour mesurer l'aperçu et la section « Bouton »
       if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').isChecked())) {
         await p.locator('#st-cta-on').check();
