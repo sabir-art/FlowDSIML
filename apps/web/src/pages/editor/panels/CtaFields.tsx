@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { Cta } from '@flowdsiml/manifest';
 import { VarTextField } from '../vars/VarTextField';
-import type { CatalogItem } from '../../../lib/varCatalog';
+import { previewValues, type CatalogItem } from '../../../lib/varCatalog';
+import { ArrowRight } from 'lucide-react';
+import { SectionTitle } from '../../../components/inspector/Inspector';
 
 /** Bouton d'appel à l'action (libellé + URL), habillage maquette (.setting / .switch / .field). */
 export function CtaFields({
@@ -11,6 +13,7 @@ export function CtaFields({
   disabled,
   label,
   catalog,
+  preview = false,
 }: {
   idPrefix: string;
   value: Cta | null;
@@ -20,8 +23,15 @@ export function CtaFields({
   catalog: CatalogItem[];
   /** Libellé de l'interrupteur (par défaut « Bouton d'action (CTA) »). */
   label?: string;
+  /**
+   * INSPECTOR-01 v1.1 (panneau Bouton d'action) : aperçu du bouton sous l'interrupteur, puis la section « Bouton »
+   * en lignes « Libellé | Lien ». Les variables y prennent leur valeur d'exemple.
+   */
+  preview?: boolean;
 }) {
   const { t } = useTranslation();
+  const ex = previewValues(catalog, 'examples');
+  const shown = (v: string) => v.replace(/\{\{\s*([\w.-]+)[^}]*\}\}/g, (_m, k: string) => ex[k] ?? k);
   return (
     <div className="cta-fields">
       <div className="setting">
@@ -41,12 +51,21 @@ export function CtaFields({
           <span />
         </span>
       </div>
+      {value && preview && (
+        <figure className="insp-cta-preview" aria-label={t('editor.ctaPreview')}>
+          <span className="insp-cta-preview__btn">
+            {shown(value.label) || t('editor.ctaDefault')}
+            <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </figure>
+      )}
+      {value && preview && <SectionTitle>{t('editor.ctaButton')}</SectionTitle>}
       {value && (
         <>
           <VarTextField
             singleLine
             id={`${idPrefix}-cta-l`}
-            label={t('editor.ctaLabel')}
+            label={preview ? t('editor.ctaLabelShort') : t('editor.ctaLabel')}
             maxLength={80}
             catalog={catalog}
             canManage={!disabled}
@@ -57,7 +76,7 @@ export function CtaFields({
           <VarTextField
             singleLine
             id={`${idPrefix}-cta-u`}
-            label={t('editor.ctaUrl')}
+            label={preview ? t('editor.ctaUrlShort') : t('editor.ctaUrl')}
             maxLength={2000}
             catalog={catalog}
             groups={['visitor', 'company']}

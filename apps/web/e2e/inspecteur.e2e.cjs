@@ -208,6 +208,11 @@ function audit() {
         await panel.locator('.insp-li--btn').first().click();
         await panel.getByRole('button', { name: /^Retour à / }).waitFor();
       }
+      // Bouton d'action : allumé, pour mesurer l'aperçu et la section « Bouton »
+      if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').isChecked())) {
+        await p.locator('#st-cta-on').check();
+        await panel.locator('.insp-cta-preview').waitFor();
+      }
       if (!panel) {
         ok(false, `${theme} ${tool} : panneau introuvable`);
         continue;
