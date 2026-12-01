@@ -32,7 +32,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   const s = seed();
   s.tables.demos = [];
   const p = await open(s);
-  const empty = p.locator('.fd-empty');
+  // EMPTY-01 : état vide commun avec l'aperçu du résultat
+  const empty = p.locator('.fd-es');
   await empty.waitFor();
   ok((await p.locator('.kpi-short').count()) === 0, 'pas d’indicateurs avant la première publication');
   ok((await p.locator('.demos-section .list-toolbar').count()) === 0, 'pas de barre de liste sans démo');
@@ -45,21 +46,32 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     (await empty.getByRole('heading', { level: 2 }).textContent()) === 'Créez votre première démo',
     'titre «\u202fCréez votre première démo\u202f»',
   );
+  ok(
+    (await empty.locator('.fd-es__base').getAttribute('aria-hidden')) === 'true' &&
+      (await empty.locator('.fd-es__preview .fd-es-row').count()) === 2,
+    'aperçu décoratif : deux démos fictives',
+  );
   ok((await empty.locator('.demos-start__tile, .demos-start').count()) === 0, 'B1 : pas de tuiles de départ');
   ok(
     (await p.getByRole('button', { name: 'Nouvelle démo' }).count()) === 1 &&
-      (await empty.getByRole('button', { name: 'Nouvelle démo' }).count()) === 1,
-    'B2 : une seule action principale, au centre (pas dans l’en-tête)',
+      (await empty.getByRole('button', { name: 'Nouvelle démo' }).count()) === 0,
+    'EMPTY-01 : « Nouvelle démo » dans l’en-tête seulement, jamais répétée dans l’état vide',
   );
-  const example = empty.getByRole('link', { name: 'Voir un exemple' });
-  ok(
-    (await example.getAttribute('aria-disabled')) === 'true' &&
-      (await empty.locator('.demos-example .soon-text').textContent()) === 'Bientôt',
-    'B3 : «\u202fVoir un exemple\u202f» en lien désactivé, «\u202fBientôt\u202f» en texte',
-  );
-  await empty.getByRole('button', { name: 'Nouvelle démo' }).click();
+  // « Voir un exemple » : la démo d'exemple fictive dans le lecteur réel (aperçu, sans statistiques)
+  await empty.getByRole('button', { name: 'Voir un exemple' }).click();
+  const tour = p.getByRole('dialog', { name: 'Exemple : créer une opportunité dans Acme CRM' });
+  await tour.waitFor();
+  const frame = tour.frameLocator('iframe');
+  await frame
+    .getByText(/Toutes les affaires en cours sont ici/)
+    .first()
+    .waitFor({ timeout: 15000 });
+  ok(true, '«\u202fVoir un exemple\u202f» ouvre la démo d’exemple dans le lecteur');
+  await p.keyboard.press('Escape');
+  await tour.waitFor({ state: 'detached' }).catch(() => {});
+  await p.getByRole('button', { name: 'Nouvelle démo' }).click();
   await p.locator('dialog[open]').first().waitFor();
-  ok(true, '«\u202fNouvelle démo\u202f» ouvre la création');
+  ok(true, '«\u202fNouvelle démo\u202f» de l’en-tête ouvre la création');
   await p.keyboard.press('Escape');
   const axe = await new AxeBuilder({ page: p }).analyze();
   const bad = axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact));

@@ -3334,8 +3334,8 @@
       "archivedBody": "Archivez une démo depuis son menu « … » pour la retirer des listes sans la supprimer.",
       "folderTitle": "Rangez vos premières démos ici",
       "folderBody": "Ce dossier est vide. Glissez une démo depuis la liste, ou créez-en une directement dans « {{folder}} ».",
-      "folderAction": "Nouvelle démo dans ce dossier",
-      "example": "Voir un exemple"
+      "example": "Voir un exemple",
+      "exampleTitle": "Exemple : créer une opportunité dans Acme CRM"
     },
     "newShort": "Nouvelle",
     "installExtension": "Installer l’extension",
@@ -6869,7 +6869,19 @@
     "var1": "prenom",
     "var2": "logiciel",
     "conn1": "Alertes analytics",
-    "connected": "Connecté"
+    "connected": "Connecté",
+    "steps_one": "{{count}} étape",
+    "steps_other": "{{count}} étapes",
+    "mediaImage": "Image",
+    "mediaVideo": "Vidéo",
+    "lead1": "Onboarding CRM · 28 nov.",
+    "lead2": "Relance des devis · 27 nov.",
+    "visits": "visites",
+    "alert": "Taux de complétion sous 50 %",
+    "alertMeta": "Onboarding CRM · chaque lundi",
+    "course": "Prise en main d’Acme CRM",
+    "modules_one": "{{count}} module",
+    "modules_other": "{{count}} modules"
   },
   "sandboxLive": {
     "title": "Sandbox vivant",
