@@ -208,6 +208,11 @@ function audit() {
         await panel.locator('.insp-li--btn').first().click();
         await panel.getByRole('button', { name: /^Retour à / }).waitFor();
       }
+      // Suite du parcours : une règle (sans destination, donc en erreur) pour mesurer sa surface
+      if (panel && tool === 'next' && (await panel.locator('.br-rule').count()) === 0) {
+        await panel.getByRole('button', { name: 'Ajouter une règle' }).click();
+        await panel.locator('.br-rule').waitFor();
+      }
       // Bouton d'action : allumé, pour mesurer l'aperçu et la section « Bouton »
       if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').isChecked())) {
         await p.locator('#st-cta-on').check();

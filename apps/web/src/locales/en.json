@@ -1883,7 +1883,10 @@
       "publishMissing": "Step {{n}} has a rule with no destination: choose where it leads before publishing.",
       "rail": "Rules to {{dests}}",
       "railEnd": "end",
-      "railUrl": "link"
+      "railUrl": "link",
+      "titleShort": "Rules",
+      "elseShort": "Otherwise",
+      "goTo": "Go to"
     },
     "dataset": {
       "title": "Dataset",

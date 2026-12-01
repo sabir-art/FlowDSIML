@@ -1883,7 +1883,10 @@
       "publishMissing": "L'étape {{n}} a une règle sans destination : choisissez où elle mène avant de publier.",
       "rail": "Règles vers {{dests}}",
       "railEnd": "fin",
-      "railUrl": "lien"
+      "railUrl": "lien",
+      "titleShort": "Règles",
+      "elseShort": "Sinon",
+      "goTo": "Aller à"
     },
     "dataset": {
       "title": "Jeu de données",

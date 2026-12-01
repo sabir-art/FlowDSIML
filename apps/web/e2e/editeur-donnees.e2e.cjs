@@ -424,11 +424,8 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     await openTool(p, 'next');
     const sec = p.locator('.rules-sec');
     await sec.scrollIntoViewIfNeeded();
-    ok(
-      (await sec.getByRole('heading').textContent()) === 'Suite de l’étape' ||
-        (await sec.getByRole('heading').textContent()) === "Suite de l'étape",
-      'section «\u202fSuite de l’étape\u202f»',
-    );
+    // INSPECTOR-01 v1.1 : le panneau porte « Suite du parcours », la section « Règles »
+    ok((await sec.getByRole('heading').textContent()) === 'Règles', 'section «\u202fRègles\u202f»');
     const elseSel = sec.getByRole('combobox', { name: 'Destination par défaut' });
     ok(
       (await pickedLabel(elseSel)) === 'Étape suivante (4)',
@@ -483,10 +480,7 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
       'rail : flèche secondaire vers chaque destination',
     );
     // Panneau défilé : «\u202fSinon\u202f» en entier, «\u202fAjouter une règle\u202f» et l'aide de lecture visibles
-    await sec
-      .locator('p.fd-help')
-      .last()
-      .evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    await sec.locator('.br-else').evaluate((el) => el.scrollIntoView({ block: 'end' }));
     await shot('l25-10-conditions');
     // Boucle sans sortie : 3 → 4 → 3
     await pick(r1.getByRole('combobox', { name: 'Destination, règle 1' }), { label: '4 · Écran 2' });
