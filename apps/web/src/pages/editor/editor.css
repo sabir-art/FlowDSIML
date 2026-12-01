@@ -2589,19 +2589,6 @@
 .crop-panel .segmented {
   margin-bottom: 4px;
 }
-.crop-panel > .sec > .t-label {
-  display: block;
-  margin: 12px 0 6px;
-}
-.crop-size {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
-}
-.crop-size .field {
-  margin: 0;
-}
 .crop-actions {
   display: flex;
   align-items: center;
@@ -2613,9 +2600,6 @@
 }
 .rail-warn {
   color: var(--fd-color-warning);
-}
-.crop-size .field + .field {
-  margin-top: 0;
 }
 
 /* ===== L25-03 : styles du cadre du navigateur ===== */

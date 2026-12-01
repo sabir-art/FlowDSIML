@@ -88,7 +88,7 @@ const near = (a, b) => Math.abs(a - b) < 0.002;
   await page.mouse.up();
   ok((await page.locator('.crop-dims').textContent()) === '880 × 495 · 16:9', 'déplacement du cadre');
   await panel.getByRole('radio', { name: 'Toutes (2)' }).click();
-  await panel.locator('.sec').scrollIntoViewIfNeeded();
+  await panel.locator('.insp-foot').scrollIntoViewIfNeeded();
   await shot(page, 'l25-02-recadrer');
 
   // ===== Recadrer : options.crop, hotspot qui suit, cadre recadré =====

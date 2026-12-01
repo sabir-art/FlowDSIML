@@ -724,3 +724,53 @@
 :root .mk :is(.ed-tool, .blurm-side) .insp-slide + .fd-switch {
   margin-top: 4px;
 }
+
+/* Pied du panneau (Recadrage) : collé en bas, filet au-dessus, ce qui conclut à droite */
+:root .mk :is(.ed-tool, .blurm-side) .insp-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--fd-insp-sep);
+  background: var(--fd-insp-bg);
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-foot .sp {
+  flex: 1;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-foot svg {
+  width: 14px;
+  height: 14px;
+}
+/* Aperçu seul dans sa section : la vignette sans marge haute */
+:root .mk :is(.ed-tool, .blurm-side) .sec > .insp-preview:first-child {
+  margin-top: 0;
+}
+/* Le pied reste en bas du panneau même quand le contenu est court ; boutons compacts (planche : 28 px) */
+:root .mk .ed-tool .crop-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+:root .mk .ed-tool .crop-panel > .insp-foot {
+  margin-top: auto;
+  margin-bottom: -16px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-foot .btn {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+:root .mk .ed-tool .crop-panel .segmented {
+  display: flex;
+  width: 100%;
+}
+:root .mk .ed-tool .crop-panel .segmented > button {
+  flex: 1;
+}
+:root .mk .ed-tool .sp-panel.crop-panel {
+  margin-top: 0;
+}

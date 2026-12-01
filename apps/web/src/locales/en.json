@@ -1783,7 +1783,11 @@
       "handle_sw": "Bottom left handle",
       "handle_w": "Left handle",
       "left": "Left (px)",
-      "top": "Top (px)"
+      "top": "Top (px)",
+      "zone": "Area",
+      "wShort": "W",
+      "hShort": "H",
+      "link": "Link width and height"
     },
     "frame": {
       "title": "Browser frame",
