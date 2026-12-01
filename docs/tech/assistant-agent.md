@@ -510,7 +510,7 @@ Règles :
 - **niveau au-dessus du plafond** (écart UX 8) : il reste **visible mais désactivé** dans le menu du composeur, avec son
   motif « Disponible avec un plan supérieur ». Le serveur rend ce motif avec le menu (`assistant_models`), pour que
   l'interface ne le devine pas. Envoyé quand même, il donne 403 `EFFORT` ;
-- l'interface **n'affiche aucun nom de fournisseur** : le menu montre les niveaux et les noms de modèles du catalogue.
+- l'interface affiche **les noms réels des modèles, jamais le modèle choisi par Auto** (décision du client, option B) : le menu montre les niveaux et les noms de modèles du catalogue.
   « Auto » par niveau se règle dans la Console ;
 - l'agent est une **fonction** de plus dans `ai_features()` : `agent`, cochée par les propriétaires comme les autres.
 
@@ -740,7 +740,7 @@ bus, pour que le panneau n'ait qu'une source.
 - Une carte est créée **dès le début** d'un appel d'outil (nom et cible), avant l'entrée complète. Elle reste en
   « Prépare… » jusqu'à la validation de l'entrée (§1.4). Une entrée invalide passe la carte à `failed`.
 - Les événements sont typés et testés (schéma par `type`). Un type inconnu est ignoré par le client.
-- Les données ne contiennent ni le nom du fournisseur ni le modèle résolu : la mention suit le réglage choisi (Auto ou le
+- Les données ne contiennent pas le modèle choisi par Auto (les noms réels des modèles s'affichent, jamais le modèle choisi par Auto) : la mention suit le réglage choisi (Auto ou le
   nom du modèle dans la Console, comme `mentionModelLabel`, c518d480).
 
 ### 5.2 « Arrêter » (AGENT-01 §2.6)
@@ -866,7 +866,7 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 | 8 | Niveau au-dessus du plafond visible, désactivé, « Disponible avec un plan supérieur » | §2.2 |
 | 9 | Mode gardé par personne et par espace, remis au défaut si le rôle change | §1.5 |
 
-Autre point : « Auto » par niveau se règle dans la Console, et l'interface n'affiche aucun nom de fournisseur (§2.1, §2.2).
+Autre point : « Auto » par niveau se règle dans la Console, et les noms réels des modèles s'affichent, jamais le modèle choisi par Auto (décision du client, option B ; §2.1, §2.2).
 
 **Règle du client (01/12) : la démo ouverte uniquement, avec des droits par zone** (§1.8)
 
