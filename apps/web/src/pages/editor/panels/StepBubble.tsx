@@ -8,37 +8,49 @@ import { asAction, asStepOptions, type HotspotRow, type StepRow } from '../types
 import { VarTextField } from '../vars/VarTextField';
 import type { CatalogItem } from '../../../lib/varCatalog';
 import { Row, Section, SegmentedIcons } from '../../../components/inspector/Inspector';
+import { AiBadge } from '../../../components/ai/AiWrite';
 
 type Place = 'auto' | 'top' | 'bottom' | 'left' | 'right';
 type Btn = 'next' | 'goto' | 'url' | 'none';
 
-/**
- * INSPECTOR-01 v1.1 (planche « Contenu de l'étape ») : section « Bulle » en tête du panneau Étape. L'aperçu de la
- * bulle est modifiable sur place (titre et texte, variables en pastille) ; dessous, la mention IA et « Modifier dans
- * l'aperçu », puis les lignes Position (5 icônes) et Bouton.
- */
-export function StepBubble({
-  editor,
-  step,
-  index,
-  hotspot,
-  catalog,
-  readOnly,
-}: {
+type Props = {
+  /** Identifiants des champs titre et texte : « hs » dans le Hotspot (hs-title, hs-body), sinon propres à la bulle. */
+  idPrefix?: string;
   editor: DemoEditor;
   step: StepRow;
   index: number;
   hotspot: HotspotRow;
   catalog: CatalogItem[];
   readOnly: boolean;
-}) {
+};
+
+const placeOf = (h: HotspotRow): Place =>
+  (['top', 'bottom', 'left', 'right'] as const).includes(h.placement as never)
+    ? (h.placement as Place)
+    : 'auto';
+const btnOf = (h: HotspotRow): Btn => asAction(h.action).type as Btn;
+
+/** Résumé « Automatique · Suivant » des lignes Position et Bouton (section repliée du Hotspot). */
+export function useBubbleSummary(hotspot: HotspotRow) {
+  const { t } = useTranslation();
+  const p = placeOf(hotspot);
+  return `${p === 'auto' ? t('editor.bubble.auto') : t(`editor.placement_${p}`)} · ${t(`editor.bubble.btn_${btnOf(hotspot)}`)}`;
+}
+
+/**
+ * INSPECTOR-01 v1.1 (planche « Contenu de l'étape ») : aperçu de la bulle, modifiable sur place (titre et texte,
+ * variables en pastille), puis la mention IA et « Modifier dans l'aperçu ». En tête d'Étape et du Hotspot.
+ */
+export function BubblePreview({ idPrefix, editor, step, index, hotspot, catalog, readOnly }: Props) {
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const opts = asStepOptions(step.options);
   const aiMarked = !!(step.options as { aiText?: boolean } | null)?.aiText;
-  const action = asAction(hotspot.action);
   const last = index === editor.steps.length - 1;
   const set = (patch: Partial<HotspotRow>) => editor.updateHotspot(hotspot.id, patch);
+  const first =
+    editor.hotspots.filter((h) => h.step_id === step.id).sort((a, b) => a.position - b.position)[0]?.id ===
+    hotspot.id;
   /** La première saisie retire « Généré par IA, à vérifier » (L64 §3). */
   const clearAi = () =>
     aiMarked &&
@@ -48,29 +60,18 @@ export function StepBubble({
         aiText: undefined,
       } as unknown as StepRow['options'],
     });
-  const btn: Btn = action.type === 'none' ? 'none' : (action.type as Btn);
-  const setBtn = (type: Btn) => {
-    const next: HotspotAction =
-      type === 'goto'
-        ? { type, stepId: editor.steps[Math.min(index + 1, editor.steps.length - 1)]?.id ?? '' }
-        : type === 'url'
-          ? { type, url: 'https://', newTab: true }
-          : { type };
-    set({ action: next });
-  };
-  const place: Place = (['top', 'bottom', 'left', 'right'] as const).includes(hotspot.placement as never)
-    ? (hotspot.placement as Place)
-    : 'auto';
+  const ids = `bubble-${hotspot.id.slice(0, 8)}`;
+  const titleId = idPrefix ? `${idPrefix}-title` : `${ids}-title`;
+  const textId = idPrefix ? `${idPrefix}-body` : `${ids}-text`;
 
   return (
-    <Section title={t('editor.bubble.title')} className="st-bubble-sec">
-      {/* Aperçu : la bulle telle que le visiteur la verra, titre et texte modifiables sur place */}
+    <>
       <div className="st-bubble" ref={box}>
         {/* data-gap-exempt : titre et texte d'une même bulle, serrés comme dans le lecteur */}
         <div className="st-bubble__card" data-gap-exempt>
           <VarTextField
             singleLine
-            id="st-bubble-title"
+            id={titleId}
             label={t('editor.bubble.titleLabel')}
             maxLength={200}
             catalog={catalog}
@@ -82,13 +83,13 @@ export function StepBubble({
               if (v === hotspot.title) return;
               set({ title: v });
               // L38-9 : l'étape reprend le titre de sa première bulle tant qu'il n'a pas été saisi
-              if (!step.title.trim() || step.title === hotspot.title)
+              if (first && (!step.title.trim() || step.title === hotspot.title))
                 editor.updateStep(step.id, { title: v });
               clearAi();
             }}
           />
           <VarTextField
-            id="st-bubble-text"
+            id={textId}
             label={t('editor.bubble.textLabel')}
             catalog={catalog}
             canManage={!readOnly}
@@ -104,7 +105,7 @@ export function StepBubble({
           />
           <div className="st-bubble__foot" aria-hidden="true">
             <span>{t('editor.bubble.count', { n: index + 1, total: editor.steps.length })}</span>
-            {btn !== 'none' && (
+            {btnOf(hotspot) !== 'none' && (
               <span className="st-bubble__btn">
                 {opts.buttonLabel || (last ? t('editor.hs.finish') : t('editor.hs.next'))}
               </span>
@@ -113,14 +114,16 @@ export function StepBubble({
         </div>
       </div>
       <div className="st-bubble__meta">
-        {aiMarked ? (
-          <span className="ai-mention st-ai-mention">
-            <Sparkles aria-hidden="true" />
-            {t('ai.mention')}
-          </span>
-        ) : (
-          <span />
-        )}
+        <span className="st-bubble__ai">
+          {/* L30-02 : repère « IA » jusqu'à la prochaine modification manuelle */}
+          <AiBadge fieldKey={`hs:${hotspot.id}:body`} text={hotspot.body} marked={aiMarked} />
+          {aiMarked && (
+            <span className="ai-mention st-ai-mention">
+              <Sparkles aria-hidden="true" />
+              {t('ai.mention')}
+            </span>
+          )}
+        </span>
         {!readOnly && (
           <button
             type="button"
@@ -131,10 +134,31 @@ export function StepBubble({
           </button>
         )}
       </div>
+    </>
+  );
+}
+
+/** Lignes Position (5 icônes) et Bouton de la bulle, avec la ligne Vers ou Lien de l'action choisie. */
+export function BubbleRows({ editor, index, hotspot, readOnly }: Omit<Props, 'catalog' | 'step'>) {
+  const { t } = useTranslation();
+  const action = asAction(hotspot.action);
+  const set = (patch: Partial<HotspotRow>) => editor.updateHotspot(hotspot.id, patch);
+  const setBtn = (type: Btn) => {
+    const next: HotspotAction =
+      type === 'goto'
+        ? { type, stepId: editor.steps[Math.min(index + 1, editor.steps.length - 1)]?.id ?? '' }
+        : type === 'url'
+          ? { type, url: 'https://', newTab: true }
+          : { type };
+    set({ action: next });
+  };
+  const ids = `bubble-${hotspot.id.slice(0, 8)}`;
+  return (
+    <>
       <Row label={t('editor.bubble.position')}>
         <SegmentedIcons<Place>
           label={t('editor.bubble.position')}
-          value={place}
+          value={placeOf(hotspot)}
           disabled={readOnly}
           onChange={(v) => set({ placement: v })}
           options={[
@@ -146,11 +170,11 @@ export function StepBubble({
           ]}
         />
       </Row>
-      <Row label={t('editor.bubble.button')} htmlFor="st-bubble-btn">
+      <Row label={t('editor.bubble.button')} htmlFor={`${ids}-btn`}>
         <Select
-          id="st-bubble-btn"
+          id={`${ids}-btn`}
           disabled={readOnly}
-          value={btn}
+          value={btnOf(hotspot)}
           onChange={(e) => setBtn(e.target.value as Btn)}
         >
           {(['next', 'goto', 'url', 'none'] as const).map((k) => (
@@ -161,9 +185,9 @@ export function StepBubble({
         </Select>
       </Row>
       {action.type === 'goto' && (
-        <Row label={t('editor.bubble.target')} htmlFor="st-bubble-goto">
+        <Row label={t('editor.bubble.target')} htmlFor={`${ids}-goto`}>
           <Select
-            id="st-bubble-goto"
+            id={`${ids}-goto`}
             disabled={readOnly}
             value={action.stepId}
             onChange={(e) => set({ action: { type: 'goto', stepId: e.target.value } })}
@@ -177,9 +201,9 @@ export function StepBubble({
         </Row>
       )}
       {action.type === 'url' && (
-        <Row label={t('editor.bubble.link')} htmlFor="st-bubble-url">
+        <Row label={t('editor.bubble.link')} htmlFor={`${ids}-url`}>
           <input
-            id="st-bubble-url"
+            id={`${ids}-url`}
             className="input"
             type="url"
             disabled={readOnly}
@@ -188,6 +212,22 @@ export function StepBubble({
           />
         </Row>
       )}
+    </>
+  );
+}
+
+/** Section « Bulle » en tête du panneau Étape : aperçu, puis Position et Bouton. */
+export function StepBubble(props: Props) {
+  const { t } = useTranslation();
+  return (
+    <Section title={t('editor.bubble.title')} className="st-bubble-sec">
+      <BubblePreview {...props} />
+      <BubbleRows
+        editor={props.editor}
+        index={props.index}
+        hotspot={props.hotspot}
+        readOnly={props.readOnly}
+      />
     </Section>
   );
 }
