@@ -1,11 +1,12 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { MASK_INTENSITY, MASK_SHAPES, MASK_TINTS, maskIntensity, type MaskTint } from '@flowdsiml/manifest';
 import { Slider, Switch } from '@flowdsiml/ui';
-import { Ban, ChevronLeft, Info, Layers, Trash2 } from 'lucide-react';
+import { Ban, Info, Layers } from 'lucide-react';
+import { Help, SectionTitle } from '../../../components/inspector/Inspector';
 import { useTranslation } from 'react-i18next';
 import { RectFields } from './RectFields';
 import type { DemoEditor } from '../useDemoEditor';
-import { asMasks, type MaskRect, type Selection, type StepRow } from '../types';
+import { asMasks, type MaskRect, type StepRow } from '../types';
 import { unit } from '../../../lib/format';
 
 type Style = NonNullable<MaskRect['style']>;
@@ -89,13 +90,11 @@ export function BlurPanel({
   step,
   index,
   readOnly,
-  setSelection,
 }: {
   editor: DemoEditor;
   step: StepRow;
   index: number;
   readOnly: boolean;
-  setSelection: (s: Selection) => void;
 }) {
   const { t } = useTranslation();
   const masks = asMasks(step.blurs);
@@ -165,33 +164,9 @@ export function BlurPanel({
   const styles: Style[] = ['blur', 'pixels', 'solid'];
   return (
     <div className="hs-panel blur-panel">
-      <div className="hs-head">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelection({ kind: 'step' })}>
-          <ChevronLeft aria-hidden="true" />
-          {t('editor.backToStep')}
-        </button>
-        <span className="t-label">{t('editor.blurN', { n: index + 1 })}</span>
-        <span className="hs-head__sp" />
-      </div>
-
       <div className="sec">
-        <div className="sec-title">
-          {style === 'solid' ? t('editor.blur.maskTitle') : t('editor.blur.title')}
-          {!readOnly && (
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm btn-icon"
-              aria-label={t('editor.deleteBlur')}
-              title={t('editor.deleteBlur')}
-              onClick={() => {
-                editor.updateStep(step.id, { blurs: masks.filter((_, i) => i !== index) });
-                setSelection({ kind: 'step' });
-              }}
-            >
-              <Trash2 aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        {/* INSPECTOR-01 v1.1 : la zone choisie porte son nom ; la corbeille est sur sa ligne de la liste */}
+        <SectionTitle>{t('editor.blurN', { n: index + 1 })}</SectionTitle>
         {/* EXT-02 §6.2 : Forme, Effet, Intensité, Teinte */}
         <div className="blur-field">
           <span className="label" id="mk-shape">
@@ -215,8 +190,9 @@ export function BlurPanel({
           </div>
         </div>
         <div className="blur-field">
-          <span className="label" id="mk-style">
-            {t('editor.blur.effect')}
+          <span className="label">
+            <span id="mk-style">{t('editor.blur.effect')}</span>
+            <Help text={t(`editor.blur.help_${style}`)} />
           </span>
           <div className="fd-segmented blur-seg blur-styles" role="radiogroup" aria-labelledby="mk-style">
             {styles.map((st, i) => (
@@ -234,7 +210,6 @@ export function BlurPanel({
               </button>
             ))}
           </div>
-          <p className="help blur-help">{t(`editor.blur.help_${style}`)}</p>
         </div>
         {style !== 'solid' && (
           <>
@@ -259,8 +234,9 @@ export function BlurPanel({
               />
             </div>
             <div className="blur-field">
-              <span className="label" id="mk-tint">
-                {t('editor.blur.tint')}
+              <span className="label">
+                <span id="mk-tint">{t('editor.blur.tint')}</span>
+                <Help text={t('editor.blur.tintHelp')} />
               </span>
               <div
                 className="blur-tints"
@@ -286,7 +262,7 @@ export function BlurPanel({
                   </button>
                 ))}
               </div>
-              <p className="help" id="mk-tint-h">
+              <p className="sr-only" id="mk-tint-h">
                 {t('editor.blur.tintHelp')}
               </p>
             </div>

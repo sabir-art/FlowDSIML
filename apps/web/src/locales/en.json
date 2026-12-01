@@ -2162,7 +2162,8 @@
       "discardBody": "Areas drawn or changed since opening will be lost.",
       "discard": "Discard",
       "zones": "Zones · {{count}}",
-      "noZone": "No zone"
+      "noZone": "No zone",
+      "zonesTitle": "Blurred areas"
     },
     "notPublished": "Not published",
     "stepMove": {

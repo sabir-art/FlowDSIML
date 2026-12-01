@@ -2162,7 +2162,8 @@
       "discardBody": "Les zones dessinées ou modifiées depuis l’ouverture seront perdues.",
       "discard": "Abandonner",
       "zones": "Zones · {{count}}",
-      "noZone": "Aucune zone"
+      "noZone": "Aucune zone",
+      "zonesTitle": "Zones floutées"
     },
     "notPublished": "Non publié",
     "stepMove": {

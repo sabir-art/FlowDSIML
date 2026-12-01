@@ -23,7 +23,7 @@
 }
 
 /* ===== Panneau : 320 px, en-tête de 48 px, retrait de 16 px ===== */
-:root .mk .ed-tool {
+:root .mk :is(.ed-tool, .blurm-side) {
   background: var(--fd-insp-bg);
 }
 :root .mk .ed-tool__head {
@@ -45,7 +45,7 @@
   padding-left: 12px;
 }
 :root .mk .ed-tool__head .btn-icon,
-:root .mk .ed-tool .btn-icon {
+:root .mk :is(.ed-tool, .blurm-side) .btn-icon {
   width: 28px;
   min-width: 28px;
   height: 28px;
@@ -53,19 +53,19 @@
 }
 
 /* ===== Sections : 12 px en haut et en bas, filet entre deux sections ===== */
-:root .mk .ed-tool .sec {
+:root .mk :is(.ed-tool, .blurm-side) .sec {
   margin: 0 -16px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--fd-insp-sep);
 }
-:root .mk .ed-tool .sec:first-child {
+:root .mk :is(.ed-tool, .blurm-side) .sec:first-child {
   margin-top: -16px;
 }
-:root .mk .ed-tool .sec:last-child {
+:root .mk :is(.ed-tool, .blurm-side) .sec:last-child {
   border-bottom: 0;
 }
 /* Titre de section : 24 px, 12 px demi-gras, couleur du texte, sans capitales ; 8 px jusqu'au contenu */
-:root .mk .ed-tool .sec-title {
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -78,7 +78,7 @@
 }
 
 /* ===== Lignes « libellé | contrôle » : libellé de 92 px, contrôle de 32 px, 4 px entre deux lignes ===== */
-:root .mk .ed-tool .field {
+:root .mk :is(.ed-tool, .blurm-side) .field {
   display: grid;
   grid-template-columns: var(--fd-insp-label-w) minmax(0, 1fr);
   align-items: center;
@@ -86,30 +86,30 @@
   row-gap: 4px;
   margin: 0;
 }
-:root .mk .ed-tool .field + .field,
-:root .mk .ed-tool .field + .setting,
-:root .mk .ed-tool .setting + .field,
-:root .mk .ed-tool .setting + .setting {
+:root .mk :is(.ed-tool, .blurm-side) .field + .field,
+:root .mk :is(.ed-tool, .blurm-side) .field + .setting,
+:root .mk :is(.ed-tool, .blurm-side) .setting + .field,
+:root .mk :is(.ed-tool, .blurm-side) .setting + .setting {
   margin-top: 4px;
 }
-:root .mk .ed-tool .field > label,
-:root .mk .ed-tool .field > .t-label,
-:root .mk .ed-tool .field > .label {
+:root .mk :is(.ed-tool, .blurm-side) .field > label,
+:root .mk :is(.ed-tool, .blurm-side) .field > .t-label,
+:root .mk :is(.ed-tool, .blurm-side) .field > .label {
   margin: 0;
   font: 500 12px / 1.3 var(--fd-font-sans);
   color: var(--fd-insp-label);
   overflow-wrap: anywhere;
 }
 /* Variante pleine largeur : zone de texte, contenu riche, aide ou erreur sous le contrôle */
-:root .mk .ed-tool .field:has(> textarea, > .textarea, > .fd-rich, > .vo-text),
-:root .mk .ed-tool .field.field--full {
+:root .mk :is(.ed-tool, .blurm-side) .field:has(> textarea, > .textarea, > .fd-rich, > .vo-text),
+:root .mk :is(.ed-tool, .blurm-side) .field.field--full {
   grid-template-columns: minmax(0, 1fr);
 }
-:root .mk .ed-tool .field > :is(.help, .field-error, .fd-help, .insp-warn) {
+:root .mk :is(.ed-tool, .blurm-side) .field > :is(.help, .field-error, .fd-help, .insp-warn) {
   grid-column: 1 / -1;
 }
 /* Interrupteur : la ligne entière (32 px) est cliquable, libellé pleine largeur, interrupteur à droite */
-:root .mk .ed-tool .setting {
+:root .mk :is(.ed-tool, .blurm-side) .setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -117,8 +117,8 @@
   min-height: 32px;
   margin: 0;
 }
-:root .mk .ed-tool .setting > .t-label,
-:root .mk .ed-tool .setting > label:first-child {
+:root .mk :is(.ed-tool, .blurm-side) .setting > .t-label,
+:root .mk :is(.ed-tool, .blurm-side) .setting > label:first-child {
   flex: 1;
   min-width: 0;
   font: 500 12px / 1.3 var(--fd-font-sans);
@@ -126,54 +126,54 @@
 }
 
 /* ===== Champs remplis, sans contour (Similarité) ; FIELD-01 au focus ; trait rouge en erreur ===== */
-:root .mk .ed-tool :is(.input, .textarea, .fd-input, .fd-sel):not(.btn) {
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel):not(.btn) {
   border-color: transparent;
   background: var(--fd-insp-fill);
   font-weight: 500;
 }
-:root .mk .ed-tool :is(.input, .fd-input, .fd-sel):not(.btn, textarea) {
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .fd-input, .fd-sel):not(.btn, textarea) {
   height: var(--fd-insp-row);
   min-height: var(--fd-insp-row);
   border-radius: var(--fd-radius-control-sm);
   font-size: 13px;
 }
-:root .mk .ed-tool :is(.input, .textarea, .fd-input, .fd-sel):not(.btn, :disabled):hover {
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel):not(.btn, :disabled):hover {
   background: var(--fd-insp-fill-hover);
 }
-:root .mk .ed-tool :is(.input, .textarea, .fd-input, .fd-sel)[aria-invalid='true'] {
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel)[aria-invalid='true'] {
   border-color: transparent;
   box-shadow: inset 0 0 0 1px var(--fd-color-danger);
 }
-:root .mk .ed-tool .segmented {
+:root .mk :is(.ed-tool, .blurm-side) .segmented {
   background: var(--fd-insp-fill);
 }
 
 /* ===== Actions : jamais remplies comme un champ ; secondaire = contour 1 px (.btn.line) ===== */
-:root .mk .ed-tool :is(.btn-secondary, .btn.line),
+:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line),
 :root .btn.line {
   border-color: transparent;
   background: transparent;
   color: var(--fd-color-text);
   box-shadow: inset 0 0 0 1px var(--fd-insp-action-line);
 }
-:root .mk .ed-tool :is(.btn-secondary, .btn.line):not(:disabled):hover,
+:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line):not(:disabled):hover,
 :root .btn.line:not(:disabled):hover {
   background: var(--fd-insp-fill);
 }
 /* Sur une carte remplie, contour plus soutenu (WCAG 1.4.11, 3:1) */
-:root .mk .ed-tool :is(.insp-card, .insp-li, .card, .li) :is(.btn-secondary, .btn.line) {
+:root .mk :is(.ed-tool, .blurm-side) :is(.insp-card, .insp-li, .card, .li) :is(.btn-secondary, .btn.line) {
   box-shadow: inset 0 0 0 1px var(--fd-insp-action-line-on-fill);
 }
-:root .mk .ed-tool :is(.insp-card, .insp-li, .card, .li) :is(.btn-secondary, .btn.line):not(:disabled):hover {
+:root .mk :is(.ed-tool, .blurm-side) :is(.insp-card, .insp-li, .card, .li) :is(.btn-secondary, .btn.line):not(:disabled):hover {
   background: var(--fd-insp-fill-hover);
 }
-:root .mk .ed-tool :is(.btn-secondary, .btn.line):focus-visible {
+:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line):focus-visible {
   box-shadow:
     inset 0 0 0 1px var(--fd-insp-action-line),
     0 0 0 2px var(--fd-color-focus);
 }
 /* Action qui dépend d'un groupe : 12 px sous le groupe */
-:root .mk .ed-tool .insp-act {
+:root .mk :is(.ed-tool, .blurm-side) .insp-act {
   margin-top: 12px;
 }
 
@@ -227,10 +227,10 @@
   background: var(--fd-insp-bg);
   box-shadow: inset 0 0 0 1px var(--fd-insp-sep);
 }
-:root .mk .ed-tool .insp-region .field {
+:root .mk :is(.ed-tool, .blurm-side) .insp-region .field {
   --fd-insp-label-w: 76px;
 }
-:root .mk .ed-tool .insp-region .field + .field {
+:root .mk :is(.ed-tool, .blurm-side) .insp-region .field + .field {
   margin-top: 0;
 }
 .insp-region__title {
@@ -356,28 +356,28 @@
 
 /* ===== Enveloppes communes, au langage de l'inspecteur ===== */
 /* Champ riche à variables : rempli, sans contour ; FIELD-01 (trait intérieur) au focus */
-:root .mk .ed-tool .var-rte {
+:root .mk :is(.ed-tool, .blurm-side) .var-rte {
   border-color: transparent;
   border-radius: var(--fd-radius-control-sm);
   background: var(--fd-insp-fill);
 }
-:root .mk .ed-tool .var-rte:not(.is-disabled):hover {
+:root .mk :is(.ed-tool, .blurm-side) .var-rte:not(.is-disabled):hover {
   background: var(--fd-insp-fill-hover);
 }
-:root .mk .ed-tool .var-rte:focus-within {
+:root .mk :is(.ed-tool, .blurm-side) .var-rte:focus-within {
   border-color: transparent;
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
 /* Segmenté : conteneur de 32 px rempli, retrait de 2 px, options de 28 px ; option choisie en fill-on */
-:root .mk .ed-tool .fd-segmented,
-:root .mk .ed-tool .segmented {
+:root .mk :is(.ed-tool, .blurm-side) .fd-segmented,
+:root .mk :is(.ed-tool, .blurm-side) .segmented {
   min-height: 32px;
   padding: 2px;
   border: 0;
   border-radius: var(--fd-radius-control-sm);
   background: var(--fd-insp-fill);
 }
-:root .mk .ed-tool :is(.fd-segmented, .segmented) > button {
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button {
   min-height: 28px;
   padding: 2px 8px;
   border-radius: 6px;
@@ -385,44 +385,44 @@
   font-weight: 650;
   color: var(--fd-insp-label);
 }
-:root .mk .ed-tool :is(.fd-segmented, .segmented) > button[aria-checked='true'],
-:root .mk .ed-tool :is(.fd-segmented, .segmented) > button[aria-pressed='true'],
-:root .mk .ed-tool :is(.fd-segmented, .segmented) > button[aria-selected='true'],
-:root .mk .ed-tool :is(.fd-segmented, .segmented) > button.is-active {
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button[aria-checked='true'],
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button[aria-pressed='true'],
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button[aria-selected='true'],
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button.is-active {
   background: var(--fd-insp-fill-on);
   color: var(--fd-color-text);
 }
 /* Cartes de la voix (lecture, enregistrement) : carte compacte remplie de 12 px de rayon */
-:root .mk .ed-tool .vo-aud {
+:root .mk :is(.ed-tool, .blurm-side) .vo-aud {
   border: 0;
   border-radius: var(--fd-radius-surface);
   background: var(--fd-insp-fill);
 }
 /* Groupe de lignes « Lecteur » : lignes simples, sans cadre */
-:root .mk .ed-tool .vo-rows {
+:root .mk :is(.ed-tool, .blurm-side) .vo-rows {
   border: 0;
   border-radius: 0;
   background: transparent;
 }
-:root .mk .ed-tool .vo-rows > * {
+:root .mk :is(.ed-tool, .blurm-side) .vo-rows > * {
   min-height: 32px;
   border: 0;
   padding-left: 0;
   padding-right: 0;
 }
 /* Segmenté à icônes : option à icône seule de 32 px de large, icône de 16 px */
-:root .mk .ed-tool .insp-seg {
+:root .mk :is(.ed-tool, .blurm-side) .insp-seg {
   display: inline-flex;
   gap: 2px;
 }
-:root .mk .ed-tool .insp-seg > button {
+:root .mk :is(.ed-tool, .blurm-side) .insp-seg > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-width: 32px;
 }
-:root .mk .ed-tool .insp-seg > button > svg {
+:root .mk :is(.ed-tool, .blurm-side) .insp-seg > button > svg {
   width: 16px;
   height: 16px;
 }
@@ -452,11 +452,11 @@
   display: none;
 }
 /* Lignes du Lecteur : libellé de ligne (12 px, 500, couleur des libellés) */
-:root .mk .ed-tool .vo-row__k {
+:root .mk :is(.ed-tool, .blurm-side) .vo-row__k {
   font: 500 12px / 1.3 var(--fd-font-sans);
   color: var(--fd-insp-label);
 }
-:root .mk .ed-tool .vo-src-label {
+:root .mk :is(.ed-tool, .blurm-side) .vo-src-label {
   display: flex;
   align-items: center;
   min-height: 24px;
@@ -466,19 +466,19 @@
 }
 
 /* Fitts : un lien d'action du panneau (« Afficher sur toutes les étapes »…) a une cible de 28 px */
-:root .mk .ed-tool .link-button {
+:root .mk :is(.ed-tool, .blurm-side) .link-button {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
 }
 
 /* Position et taille : 2 × 2, champ rempli de 32 px avec sa lettre en préfixe et l'unité en suffixe */
-:root .mk .ed-tool .insp-xywh {
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px 8px;
 }
-:root .mk .ed-tool .insp-xywh__f {
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -489,15 +489,15 @@
   font-size: 12px;
   color: var(--fd-insp-label);
 }
-:root .mk .ed-tool .insp-xywh__f:focus-within {
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f:focus-within {
   box-shadow: 0 0 0 2px var(--fd-color-focus);
 }
-:root .mk .ed-tool .insp-xywh__f label {
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f label {
   margin: 0;
   font-weight: 600;
   color: var(--fd-insp-label);
 }
-:root .mk .ed-tool .insp-xywh__f .input {
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f .input {
   flex: 1;
   min-width: 0;
   height: 32px;
@@ -509,15 +509,15 @@
   font-size: 13px;
   -moz-appearance: textfield;
 }
-:root .mk .ed-tool .insp-xywh__f .input:focus {
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f .input:focus {
   outline: none;
   box-shadow: none;
 }
-:root .mk .ed-tool .insp-xywh__f .input::-webkit-inner-spin-button {
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f .input::-webkit-inner-spin-button {
   -webkit-appearance: none;
 }
 /* Interrupteur sous un segmenté : 8 px d'écart */
-:root .mk .ed-tool .segmented + .fd-switch {
+:root .mk :is(.ed-tool, .blurm-side) .segmented + .fd-switch {
   margin-top: 8px;
 }
 
@@ -574,19 +574,19 @@
 }
 
 /* ===== Suite du parcours : chaque règle sur sa surface, flèche vers la destination, « Sinon » sous un filet ===== */
-:root .mk .ed-tool .insp-h {
+:root .mk :is(.ed-tool, .blurm-side) .insp-h {
   margin: 0;
   font: inherit;
 }
-:root .mk .ed-tool .rules-sec {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-:root .mk .ed-tool .rules-sec > .sec-title {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec > .sec-title {
   margin: 0;
 }
-:root .mk .ed-tool .rules-sec .br-rule {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-rule {
   display: grid;
   gap: 4px;
   padding: 8px 10px 10px;
@@ -595,37 +595,37 @@
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--fd-insp-sep);
 }
-:root .mk .ed-tool .rules-sec .br-head {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 28px;
   font-size: 12px;
 }
-:root .mk .ed-tool .rules-sec .br-row {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-row {
   display: grid;
   grid-template-columns: 1fr;
   gap: 4px;
 }
-:root .mk .ed-tool .rules-sec .br-if {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-if {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
 }
-:root .mk .ed-tool .rules-sec .br-k {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-k {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
   color: var(--fd-insp-label);
 }
-:root .mk .ed-tool .rules-sec .br-k svg {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-k svg {
   width: 14px;
   height: 14px;
 }
-:root .mk .ed-tool .rules-sec .br-then {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-then {
   margin-top: 4px;
 }
-:root .mk .ed-tool .rules-sec .br-else {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-else {
   margin: 4px -16px 0;
   padding: 12px 16px 0;
   border: 0;
@@ -633,10 +633,47 @@
   border-radius: 0;
   background: transparent;
 }
-:root .mk .ed-tool .rules-sec .br-else > .sec-title {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-else > .sec-title {
   margin-bottom: 8px;
 }
 /* « Ajouter une règle » : 12 px sous la dernière règle (8 de l'écart + 4) */
-:root .mk .ed-tool .rules-sec > .btn.line {
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec > .btn.line {
   margin-top: 4px;
+}
+
+/* ===== Flou (fenêtre) : panneau des zones avec Annuler et Appliquer au pied ===== */
+:root .mk .blurm-side {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: var(--fd-insp-bg);
+}
+:root .mk .blurm-side__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px;
+}
+:root .mk .blurm-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+:root .mk .blurm-side .blurm-side__title {
+  margin: 0;
+  font: 650 12px var(--fd-font-sans);
+}
+:root .mk .blurm-del svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .blurm-foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--fd-insp-sep);
 }

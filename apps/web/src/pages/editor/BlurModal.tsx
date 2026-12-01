@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EyeOff, Minus, Plus } from 'lucide-react';
+import { EyeOff, Minus, Plus, Trash2 } from 'lucide-react';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { Canvas, type Tool } from './Canvas';
 import { BlurPanel } from './panels/BlurPanel';
@@ -91,15 +91,6 @@ export function BlurModal({
       {dialog}
       <header className="blurm-head">
         <h2 id="blurm-title">{t('editor.blurModal.title')}</h2>
-        <span className="grow" />
-        <button type="button" className="fd-btn fd-btn--ghost" onClick={() => void cancel()}>
-          {t('common.cancel')}
-        </button>
-        {!readOnly && (
-          <button type="button" className="fd-btn fd-btn--primary" onClick={onClose}>
-            {t('editor.blurModal.apply')}
-          </button>
-        )}
       </header>
       <div className="blurm-body">
         <div className="blurm-stage">
@@ -158,52 +149,65 @@ export function BlurModal({
           {!readOnly && <p className="muted blurm-hint">{t('editor.hint_blur')}</p>}
         </div>
         <aside className="blurm-side fd-dense" aria-labelledby="blurm-list">
-          {/* E3 : casse normale, 13 px 600 */}
-          <h3 id="blurm-list" className="blurm-side__title">
-            {masks.length
-              ? t('editor.blurModal.zones', { count: masks.length })
-              : t('editor.blurModal.noZone')}
-          </h3>
-          {masks.length === 0 && <p className="help">{t('editor.blurModal.none')}</p>}
-          <ul className="blurm-zones">
-            {masks.map((_, i) => (
-              <li key={i} className={i === sel ? 'is-selected' : undefined}>
-                <button
-                  type="button"
-                  className="field-row sp-item"
-                  aria-pressed={i === sel}
-                  onClick={() => setSelection({ kind: 'blur', index: i })}
-                >
-                  <EyeOff aria-hidden="true" />
-                  <span className="grow">{t('editor.blurN', { n: i + 1 })}</span>
-                </button>
-                {!readOnly && (
+          <div className="blurm-side__scroll">
+            {/* INSPECTOR-01 v1.1 : titre de 12 px, compte à droite */}
+            <div className="blurm-side__head">
+              <h3 id="blurm-list" className="blurm-side__title">
+                {masks.length ? t('editor.blurModal.zonesTitle') : t('editor.blurModal.noZone')}
+              </h3>
+              {masks.length > 0 && <span className="insp-scope">{masks.length}</span>}
+            </div>
+            {masks.length === 0 && <p className="help">{t('editor.blurModal.none')}</p>}
+            <ul className="blurm-zones">
+              {masks.map((_, i) => (
+                <li key={i} className={i === sel ? 'is-selected' : undefined}>
                   <button
                     type="button"
-                    className="link-button"
-                    aria-label={t('editor.blurModal.removeN', { n: i + 1 })}
-                    onClick={() => {
-                      editor.updateStep(live.id, {
-                        blurs: masks.filter((_, k) => k !== i) as unknown as StepRow['blurs'],
-                      });
-                      setSelection({ kind: 'step' });
-                    }}
+                    className="field-row sp-item"
+                    aria-pressed={i === sel}
+                    onClick={() => setSelection({ kind: 'blur', index: i })}
                   >
-                    {t('editor.blurModal.remove')}
+                    <EyeOff aria-hidden="true" />
+                    <span className="grow">{t('editor.blurN', { n: i + 1 })}</span>
                   </button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {sel >= 0 && masks[sel] && (
-            <BlurPanel
-              editor={editor}
-              step={live}
-              index={sel}
-              readOnly={readOnly}
-              setSelection={setSelection}
-            />
-          )}
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm blurm-del"
+                      aria-label={t('editor.blurModal.removeN', { n: i + 1 })}
+                      onClick={() => {
+                        editor.updateStep(live.id, {
+                          blurs: masks.filter((_, k) => k !== i) as unknown as StepRow['blurs'],
+                        });
+                        setSelection({ kind: 'step' });
+                      }}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {sel >= 0 && masks[sel] && (
+              <BlurPanel
+                editor={editor}
+                step={live}
+                index={sel}
+                readOnly={readOnly}
+              />
+            )}
+          </div>
+          {/* Décision du chef (INSPECTOR-01 v1.1) : Annuler et Appliquer au pied, comme le Recadrage */}
+          <div className="blurm-foot">
+            <button type="button" className="btn btn-sm line" onClick={() => void cancel()}>
+              {t('common.cancel')}
+            </button>
+            {!readOnly && (
+              <button type="button" className="btn btn-sm btn-primary" onClick={onClose}>
+                {t('editor.blurModal.apply')}
+              </button>
+            )}
+          </div>
         </aside>
       </div>
     </dialog>
