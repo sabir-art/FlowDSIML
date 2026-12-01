@@ -177,6 +177,10 @@ export function VarTextField({
   groups,
   chipHint = '',
   extra,
+  labelContent,
+  hideCount = false,
+  describedBy,
+  invalid = false,
 }: {
   id: string;
   label: string;
@@ -198,6 +202,12 @@ export function VarTextField({
   /** L46-bis : aide affichée au survol des pastilles de ce champ. */
   chipHint?: string;
   extra?: React.ReactNode;
+  /** Libellé visible enrichi (ex. aide « ? ») ; `label` reste le nom accessible du champ. */
+  labelContent?: React.ReactNode;
+  /** Le compteur est affiché par l'appelant (ex. caractères et durée de la voix off). */
+  hideCount?: boolean;
+  describedBy?: string;
+  invalid?: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -242,6 +252,8 @@ export function VarTextField({
           role: 'textbox',
           'aria-multiline': singleLine ? 'false' : 'true',
           'aria-label': label,
+          ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+          ...(invalid ? { 'aria-invalid': 'true' } : {}),
           class: `var-rte__area${singleLine ? ' is-single' : ''}`,
           ...(singleLine ? {} : { style: `min-height:${rows * 22}px` }),
           ...(placeholder && state.doc.childCount === 1 && state.doc.firstChild?.childCount === 0
@@ -276,7 +288,7 @@ export function VarTextField({
         onChange(out);
       },
     },
-    [id, singleLine, plain, label, placeholder],
+    [id, singleLine, plain, label, placeholder, describedBy, invalid],
   );
   const editorRef = useRef<Editor | null>(null);
   editorRef.current = editor;
@@ -336,7 +348,7 @@ export function VarTextField({
   return (
     <div className="field var-field">
       <label className="label" htmlFor={id} onClick={() => editor?.commands.focus()}>
-        {label}
+        {labelContent ?? label}
       </label>
       <div className={`var-rte${disabled ? ' is-disabled' : ''}${singleLine ? ' var-rte--single' : ''}`}>
         {!singleLine && !plain && !disabled && editor && (
@@ -370,10 +382,17 @@ export function VarTextField({
             {addButton()}
           </div>
         )}
+        {/* Texte simple : pas de mise en forme, mais « Variable » reste à portée */}
+        {plain && !singleLine && !disabled && editor && (
+          <div className="var-rte__bar">
+            <span className="grow" />
+            {addButton()}
+          </div>
+        )}
         <EditorContent editor={editor} />
         {singleLine && !disabled && addButton()}
       </div>
-      {!singleLine && (
+      {!singleLine && !hideCount && (
         <span className="help">
           {t('editor.chars', { n: len, max: maxLength })}
           {extra}

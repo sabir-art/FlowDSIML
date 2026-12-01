@@ -7,6 +7,8 @@ import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../.
 import { AudioLine } from './AudioLine';
 import { VoicePicker } from './VoicePicker';
 import { Help, Region } from '../../../components/inspector/Inspector';
+import { VarTextField } from '../vars/VarTextField';
+import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 
@@ -35,7 +37,7 @@ export function VoiceGenerate({
   stepId: string;
   /** Transcription de l'étape, sinon texte de la bulle. */
   initialText: string;
-  variables: Array<{ key: string; default_value: string }>;
+  variables: Array<{ key: string; label: string; default_value: string }>;
   /** Voix mémorisée pour la démo (demo.settings). */
   savedVoice?: string;
   /** L62 §6 : une voix est en place ; la nouvelle attend « Utiliser cette voix » ou « Garder l'actuelle ». */
@@ -60,6 +62,8 @@ export function VoiceGenerate({
   const { t, i18n } = useTranslation();
   const at = useAudioText();
   const { status } = useAiStatus(ws);
+  // L62 §1 : catalogue des variables du texte lu (pastilles)
+  const catalog = useVarCatalog(variables);
   const [text, setText] = useState(initialText);
   // L62 §8 : toutes les voix du compte ; une démo qui garde un ancien emplacement (« claire »…) retrouve
   // sa voix par la correspondance renvoyée par le serveur
@@ -162,34 +166,40 @@ export function VoiceGenerate({
         {phase === 'ready' ? t('ai.ready') : ''}
       </span>
       <div>
-        <label className="vo-label" htmlFor={`vo-gt-${stepId}`}>
-          {t('editor.voice.readText')}
-          <Help
-            text={[
-              hasVoice && fromTranscript && !bound
-                ? t('editor.voice.fromTranscript')
-                : t('editor.voice.readTextHelp'),
-              firstVar
-                ? t('ai.voice.varsHelp', {
-                    key: `{{${firstVar.key}}}`,
-                    value: firstVar.default_value || t('ai.voice.varsExample'),
-                  })
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          />
-        </label>
-        <textarea
+        {/* L62 §1 : les variables du texte lu s'affichent en pastille (champ à variables commun) */}
+        <VarTextField
           id={`vo-gt-${stepId}`}
-          className="textarea input-sm"
+          plain
+          hideCount
           rows={3}
+          label={t('editor.voice.readText')}
+          labelContent={
+            <>
+              {t('editor.voice.readText')}
+              <Help
+                text={[
+                  hasVoice && fromTranscript && !bound
+                    ? t('editor.voice.fromTranscript')
+                    : t('editor.voice.readTextHelp'),
+                  firstVar
+                    ? t('ai.voice.varsHelp', {
+                        key: `{{${firstVar.key}}}`,
+                        value: firstVar.default_value || t('ai.voice.varsExample'),
+                      })
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+            </>
+          }
+          catalog={catalog}
           maxLength={TTS_MAX_CHARS}
           value={txt}
           disabled={busy}
-          aria-describedby={`vo-gt-h-${stepId}`}
-          aria-invalid={bound?.invalid || undefined}
-          onChange={(e) => (bound ? bound.onChange(e.target.value) : setText(e.target.value))}
+          describedBy={`vo-gt-h-${stepId}`}
+          invalid={!!bound?.invalid}
+          onChange={(v) => (bound ? bound.onChange(v) : setText(v))}
         />
         <p className="insp-count vo-count" id={`vo-gt-h-${stepId}`}>
           {t('editor.voice.genCount', { count: txt.length })}

@@ -159,8 +159,10 @@ function prepare(over = {}) {
   await toGenerate();
   const txt = panel.getByLabel(/^Texte lu/);
   ok(
-    (await txt.inputValue()) === 'Bienvenue chez {{company}}. Ouvrez la fiche du jeune.',
-    'Texte lu prérempli avec la transcription',
+    // L62 §1 : champ à variables, {{company}} en pastille
+    /^Bienvenue chez .+\. Ouvrez la fiche du jeune\.$/.test((await txt.innerText()).trim()) &&
+      (await txt.locator('.var-chip:not(.var-chip--gone)').count()) === 1,
+    'Texte lu prérempli avec la transcription, variable en pastille',
   );
   ok(
     // L62 §6 : une voix est en place et l'étape a une transcription : le texte lu en est repris
@@ -514,11 +516,11 @@ function prepare(over = {}) {
   const regen = sec.getByRole('button', { name: 'Régénérer la voix' });
   ok(
     (await readFields.count()) === 1 &&
-      (await sec.locator('textarea').count()) === 1 &&
+      (await sec.locator('textarea').count()) === 0 &&
       /Sert aussi de transcription/.test(
         (await sec.locator('label[for^="vo-gt-"] .insp-help').getAttribute('data-tip')) ?? '',
       ) &&
-      (await readFields.inputValue()).includes('{{company}}'),
+      (await readFields.locator('.var-chip:not(.var-chip--gone)').count()) === 1,
     'Voix générée en place, onglet Générée : un seul champ « Texte lu (sert aussi de transcription) », avec {{company}}',
   );
   ok(
