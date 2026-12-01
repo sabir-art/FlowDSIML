@@ -5,6 +5,7 @@
  * (aria-disabled), avec la raison dans l'infobulle.
  */
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import '../../components/inspector/inspector.css';
 import { useTranslation } from 'react-i18next';
 import {
   Flashlight,

@@ -5,6 +5,7 @@ import type {
   ReactNode,
   SelectHTMLAttributes,
 } from 'react';
+import { useId } from 'react';
 import { ChevronDown, CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 
 type Variant = 'default' | 'primary' | 'accent' | 'danger' | 'ghost';
@@ -152,16 +153,24 @@ export function Checkbox({
 export function Switch({
   label,
   hint,
+  help,
   className = '',
   ...props
-}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role'> & { label: ReactNode; hint?: ReactNode }) {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role'> & {
+  label: ReactNode;
+  hint?: ReactNode;
+  /** Aide « ? » après le libellé : hors du nom de l'interrupteur, cliquable au-dessus de la ligne. */
+  help?: ReactNode;
+}) {
+  const textId = useId();
   return (
     <label className={`fd-switch ${className}`.trim()}>
       <span className="fd-switch__text">
-        {label}
+        <span id={help ? textId : undefined}>{label}</span>
+        {help && <span className="fd-switch__help">{help}</span>}
         {hint && <span className="fd-check__hint">{hint}</span>}
       </span>
-      <input type="checkbox" role="switch" {...props} />
+      <input type="checkbox" role="switch" aria-labelledby={help ? textId : undefined} {...props} />
       <span className="fd-switch__track" aria-hidden="true" />
     </label>
   );
