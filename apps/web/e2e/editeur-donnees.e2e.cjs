@@ -261,7 +261,7 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
       (await dlg.locator('.ds-table').first().locator('tbody tr').count()) === 3,
       'aperçu des 3 premières lignes',
     );
-    // Un fichier qui n'est pas un CSV, après un bon : erreur dans la zone, ancien aperçu retiré, «\u202fRelier\u202f» inactif
+    // Un fichier qui n’est pas un CSV, après un bon : erreur dans la zone, ancien aperçu retiré, «\u202fRelier\u202f» inactif
     await input.setInputFiles({
       name: 'photo.png',
       mimeType: 'image/png',
@@ -420,7 +420,7 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
               .position,
       );
     await p.locator('[data-step-index="2"]').click();
-    // L48-E : «\u202fSuite de l'étape\u202f» est l'outil «\u202fSuite du parcours\u202f» du rail
+    // L48-E : «\u202fSuite de l’étape\u202f» est l'outil «\u202fSuite du parcours\u202f» du rail
     await openTool(p, 'next');
     const sec = p.locator('.rules-sec');
     await sec.scrollIntoViewIfNeeded();
@@ -443,13 +443,13 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     await p.waitForTimeout(300);
     ok(
       (await p.getByText('L’étape 3 a une règle sans destination').count()) +
-        (await p.getByText("L'étape 3 a une règle sans destination").count()) >=
+        (await p.getByText('L’étape 3 a une règle sans destination').count()) >=
         1,
       'publication bloquée',
     );
     const ops = await optionsOf(r1.getByRole('combobox', { name: 'Opérateur, règle 1' }));
     ok(
-      ops.join('|') === "est|n'est pas|contient|moins de|plus de",
+      ops.join('|') === 'est|n’est pas|contient|moins de|plus de',
       `opérateurs en liste fermée (${ops.join('|')})`,
     );
     // Planche v1.1 : la source s'écrit « {{company}} », précédée de « Si » dans le champ

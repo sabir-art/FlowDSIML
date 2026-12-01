@@ -160,7 +160,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await count(n0 + 1);
   const after = await titles();
   ok(after[2] === before[0], `collée en position 3 (${after.join(', ')})`);
-  // L'étape collée est la seule dont l'identifiant est nouveau
+  // L’étape collée est la seule dont l'identifiant est nouveau
   const pasted = steps().find((s) => !ids0.has(s.id));
   ok(
     !!pasted && t.hotspots.filter((h) => h.step_id === pasted.id).length === spots0,

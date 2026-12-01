@@ -234,7 +234,7 @@ function audit(modal) {
         await bm.waitFor({ state: 'detached' }).catch(() => {});
         continue;
       }
-      // « hotspot » : le sous-objet du panneau Points d'intérêt (premier point de l'étape choisi)
+      // « hotspot » : le sous-objet du panneau Points d’intérêt (premier point de l'étape choisi)
       const panel = await openTool(p, tool === 'hotspot' ? 'hotspots' : tool, 15000, {
         keepFolds: true,
       }).catch(() => null);
@@ -268,7 +268,7 @@ function audit(modal) {
           `${theme} settings : 2 sections ouvertes, ${folded} repliées avec leur résumé (${sums.join(' | ')})`,
         );
       }
-      // Bouton d'action : allumé, pour mesurer l'aperçu et la section « Bouton »
+      // Bouton d’action : allumé, pour mesurer l'aperçu et la section « Bouton »
       if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').isChecked())) {
         await p.locator('#st-cta-on').check();
         await panel.locator('.insp-cta-preview').waitFor();

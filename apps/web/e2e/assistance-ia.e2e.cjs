@@ -5,7 +5,9 @@
  * Données fictives (faux Supabase, aucun appel au fournisseur). Usage : SHOTS_DIR=… [THEME=dark] node e2e/assistance-ia.e2e.cjs
  */
 const { chromium } = require('playwright');
-const { openHsFolds } = require('./editor-rail.cjs');
+const { openTool } = require('./editor-rail.cjs');
+// Recette INSPECTOR-01 v1.1 du 01/12 : la rédaction assistée du texte de la bulle est dans l'Assistant
+const openWrite = (page) => openTool(page, 'assistant');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -48,7 +50,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
   await page.waitForSelector('#hs-body');
-  await openHsFolds(page);
+  await openWrite(page);
   // L38-10 : la voix off (sous la bulle) a aussi son entrée IA ; « Rédiger » vient en premier
   const entry = page.locator('.ai-entry').first();
   await entry.waitFor();
@@ -152,7 +154,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
   await page.waitForSelector('#hs-body');
-  await openHsFolds(page);
+  await openWrite(page);
   const before = hs('h1').body;
   state.aiDelay = 600;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
@@ -192,7 +194,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.getByText('Texte appliqué.').waitFor();
   await page.waitForTimeout(900);
   ok(hs('h1').body === `${before} (proposition)`, 'Appliquer : texte écrit');
-  ok((await page.locator('.ai-badge').count()) === 1, 'Repère « IA » sur le champ');
+  // Repère « IA » de l'étape (affiché sous l'aperçu de la bulle, panneaux Étape et Hotspot)
+  ok(
+    state.tables.steps.find((st) => st.id === hs('h1').step_id)?.options?.aiText === true,
+    'Repère « IA » posé sur l’étape',
+  );
   ok(
     state.tables.steps.find((x) => x.id === 's1').options?.aiText === true,
     'Repère IA enregistré sur l’étape (bilan RGPD)',
@@ -249,7 +255,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
-  await openHsFolds(page);
+  await openWrite(page);
   const n = state.aiCalls.length;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
   await page.getByRole('menuitem', { name: 'Raccourcir' }).click();

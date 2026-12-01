@@ -25,7 +25,7 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 
-/** WAV PCM 16 bits mono, 8 kHz : une tonalité de `sec` secondes (le niveau de la voix n'est pas nul). */
+/** WAV PCM 16 bits mono, 8 kHz : une tonalité de `sec` secondes (le niveau de la voix n’est pas nul). */
 function wav(sec) {
   const n = 8000 * sec;
   const b = Buffer.alloc(44 + n * 2);

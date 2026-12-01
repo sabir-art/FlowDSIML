@@ -9,7 +9,7 @@ const SHOTS = process.env.SHOTS_DIR;
 (async () => {
   const b = await chromium.launch();
   const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
-  // L48-E : outils du rail (bouton bascule : n'ouvrir que s'il n'est pas déjà ouvert)
+  // L48-E : outils du rail (bouton bascule : n'ouvrir que s'il n’est pas déjà ouvert)
   const tool = async (name) => {
     const btn = page.locator(`.ed-rail button[aria-label="${name}"]`);
     if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
@@ -42,9 +42,9 @@ const SHOTS = process.env.SHOTS_DIR;
   );
   // Panneau « Hotspot et bulle » (maquette EDT-01) : type de guidage et position en grille
   await page.getByRole('radio', { name: 'Zone' }).click();
-  // INSPECTOR-01 v1.1 : Position en 5 icônes, dans la section repliée « Position et boutons »
+  // Recette INSPECTOR-01 v1.1 du 01/12 : Position en 5 icônes, dans la Bulle du panneau Étape
   await openHsFolds(page);
-  await page.locator('.hs-panel').getByRole('radio', { name: 'Au-dessus' }).click();
+  await page.locator('[data-tool-panel="step"]').getByRole('radio', { name: 'Au-dessus' }).click();
   await page.waitForTimeout(900);
   ok(
     state.calls.some(
@@ -60,12 +60,14 @@ const SHOTS = process.env.SHOTS_DIR;
   );
   ok(
     (await page
-      .locator('.hs-panel')
+      .locator('[data-tool-panel="step"]')
       .getByRole('radiogroup', { name: 'Position' })
       .getByRole('radio')
       .count()) === 5,
     'Position en 5 icônes : Automatique, Au-dessus, En dessous, À gauche, À droite (planche v1.1)',
   );
+  // Retour au hotspot sélectionné (Guidage)
+  await page.locator('.canvas-hotspot').first().click();
   await page.getByRole('radio', { name: 'Hotspot' }).click();
 
   // Déplacement du hotspot
@@ -96,9 +98,9 @@ const SHOTS = process.env.SHOTS_DIR;
     'annonce aria-live du déplacement',
   );
 
-  // L48-E : ajout d'un hotspot depuis l'outil « Points d'intérêt » du rail
+  // L48-E : ajout d'un hotspot depuis l'outil « Points d’intérêt » du rail
   await page.keyboard.press('Escape');
-  await tool("Points d'intérêt");
+  await tool('Points d’intérêt');
   await page.getByRole('button', { name: 'Ajouter un hotspot' }).click();
   const frame = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.click(frame.x + frame.width * 0.8, frame.y + frame.height * 0.2);
@@ -302,7 +304,7 @@ const SHOTS = process.env.SHOTS_DIR;
     const st = await install(pe);
     await pe.goto(page.url());
     await pe.locator('.rail-list .step').last().click();
-    await pe.locator(`.ed-rail button[aria-label="Bouton d'action"]`).click();
+    await pe.locator(`.ed-rail button[aria-label="Bouton d’action"]`).click();
     const sec = pe.locator('.sec', { hasText: 'Bouton secondaire' });
     await sec.waitFor();
     const on = sec.locator('#st-sec-on');

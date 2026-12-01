@@ -101,9 +101,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(!/Bientôt|V2/.test(await writer.innerText()), 'L30-02 : « Rédiger les textes » n’est plus en Bientôt');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/vb-01-menu${sfx}.png` });
   await page.keyboard.press('Escape');
-  await page.locator('.canvas-hotspot').first().click();
-  await page.waitForSelector('#hs-title');
-  // L30-02 : l'entrée « Bientôt » est remplacée par l'Assistance IA (désactivée par défaut)
+  // L30-02 : l'entrée « Bientôt » est remplacée par l'Assistance IA (désactivée par défaut). Recette INSPECTOR-01
+  // v1.1 du 01/12 : la rédaction assistée du texte de la bulle est dans le panneau Assistant
+  await page.locator('.ed-rail [data-tool="assistant"]').click();
   const entry = page.locator('[data-tool-panel] .ai-entry').first();
   ok(
     (await entry.innerText()).includes('Assistance IA') &&

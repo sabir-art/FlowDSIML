@@ -59,7 +59,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(/^8 pages/.test(await help(p)), 'L15-01 : 7 étapes + couverture = 8 pages');
     ok(!/balisé/.test(await help(p)), 'L15-01 : aucune promesse de PDF balisé');
     ok(await p.getByRole('radio', { name: /PDF/ }).first().isChecked(), 'L15-01 : PDF choisi par défaut');
-    // Le hors ligne n'est pas un export : il est annoncé dans Diffuser (voir distribute.e2e)
+    // Le hors ligne n’est pas un export : il est annoncé dans Diffuser (voir distribute.e2e)
     ok(
       (await p.getByRole('radio', { name: /Hors ligne/ }).count()) === 0,
       'Exporter : pas de «\u202fHors ligne\u202f» (il est dans Diffuser)',
@@ -231,7 +231,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await p.close();
   }
 
-  // Brouillon : l'export n'est pas proposé, un message explique pourquoi
+  // Brouillon : l'export n’est pas proposé, un message explique pourquoi
   {
     const { p } = await open({ published: false }, `/#/demos/${DEMO}/share`);
     // §1 : l'export est un mode de la fenêtre Partager

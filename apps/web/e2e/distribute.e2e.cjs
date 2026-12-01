@@ -312,7 +312,7 @@ function seedDistribute(s, { published = true } = {}) {
     await sco.getByRole('button', { name: 'Voir mon résultat' }).click();
     await sco.locator('.p-quiz-result').waitFor();
     // Statistiques : envoi groupé 2 s après le dernier événement (l'envoi par balise au
-    // déchargement n'est pas toujours intercepté par Playwright)
+    // déchargement n’est pas toujours intercepté par Playwright)
     if (waitStats) await lms.waitForTimeout(2600);
     // Fin de session : le LMS décharge le SCO
     await lms.evaluate(() => {

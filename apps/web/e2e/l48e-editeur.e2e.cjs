@@ -1,7 +1,7 @@
 /**
  * Recette L48-E (spec docs/ux/specs/l48e-editeur.md §8). Données fictives, faux Supabase.
  *  - rail d'outils (groupes, flèches, Alt + 3, Échap), un seul panneau, fermeture par l'outil actif ;
- *  - point d'intérêt du canevas → « Points d'intérêt » ; flou en modale (Annuler confirmé, Appliquer) ;
+ *  - point d'intérêt du canevas → « Points d’intérêt » ; flou en modale (Annuler confirmé, Appliquer) ;
  *  - commentaires sous le canevas (21/11 §1, largeur du canevas gardée) ; en-tête (un seul primaire, menu Plus) ;
  *  - étape HTML : Zoom et Recadrage désactivés avec la raison ; outil gardé (fd.editor.tool) ; axe.
  * Usage : node e2e/l48e-editeur.e2e.cjs
@@ -50,7 +50,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
   const rail = p
     .getByRole('toolbar', { name: 'Outils de l’étape' })
-    .or(p.getByRole('toolbar', { name: "Outils de l'étape" }));
+    .or(p.getByRole('toolbar', { name: 'Outils de l’étape' }));
   await rail.waitFor();
 
   // ===== Rail =====
@@ -156,7 +156,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       const form = el.querySelector('.ai-as-form .fd-composer').getBoundingClientRect();
       const chips = [...el.querySelectorAll('.ai-as-starters button')].map((x) => x.getBoundingClientRect());
       return {
-        bottom: Math.round(panel.bottom - form.bottom),
+        // Planche v1.1 : la mention « La conversation est effacée à la fermeture » est sous la saisie
+        bottom: Math.round(panel.bottom - el.querySelector('.ai-as-cleared').getBoundingClientRect().bottom),
         // depuis l'intérieur du filet de gauche du panneau
         left: Math.round(form.left - panel.left - el.clientLeft),
         right: Math.round(panel.right - form.right),

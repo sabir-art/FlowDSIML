@@ -99,7 +99,7 @@ async function gap(p, a, b) {
       );
     });
     ok(near(e7, 12), `E7 : test A/B, texte → « Créer une variante B » : ${e7} px (12)`);
-    // E9 : « Suite de l'étape » (outil Suite du parcours) avec le même titre de section que l'outil Étape
+    // E9 : « Suite de l’étape » (outil Suite du parcours) avec le même titre de section que l'outil Étape
     const style = (sel) =>
       p.evaluate((q) => {
         const el = document.querySelector(q);

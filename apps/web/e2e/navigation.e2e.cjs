@@ -322,7 +322,7 @@ const TOKENS = {
         `Accueil des Paramètres (${theme}) : lignes de 52 px, icône de 20 px, 15 px, rayon de 12 px (${h.minH}, ${h.icon}, ${h.font})`,
       );
       ok(
-        // « Bientôt » ne reste que sur ce qui n'est pas encore livré (Notifications et Clés d'accès livrés le 24/11)
+        // « Bientôt » ne reste que sur ce qui n’est pas encore livré (Notifications et Clés d'accès livrés le 24/11)
         h.soon.length === 0,
         `Accueil des Paramètres (${theme}) : plus aucun « Bientôt » (${h.soon.join(', ')})`,
       );

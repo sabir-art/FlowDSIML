@@ -498,7 +498,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       (await p.locator('[data-step-index="1"][aria-current="step"]').count()) === 1,
       'Éditeur au clavier : l’étape 2 est sélectionnée',
     );
-    // Titre de l'étape sans son numéro (qui change avec la position)
+    // Titre de l’étape sans son numéro (qui change avec la position)
     const title = async (i) =>
       ((await p.locator(`[data-step-index="${i}"]`).textContent()) || '').replace(/^\s*\d+/, '').trim();
     const before = await title(1);
@@ -539,7 +539,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       'Éditeur au clavier : la position se règle aussi dans le panneau (sans glisser)',
     );
     // L48-E : rail d'outils, flèches haut et bas entre les outils, Entrée ouvre le panneau
-    const rail = p.getByRole('toolbar', { name: "Outils de l'étape" });
+    const rail = p.getByRole('toolbar', { name: 'Outils de l’étape' });
     await rail.locator('button[data-tool="hotspots"]').focus();
     await p.keyboard.press('ArrowDown');
     await p.waitForTimeout(150);

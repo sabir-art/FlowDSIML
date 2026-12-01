@@ -4,7 +4,7 @@
  * a11y.e2e.cjs (app, lecteur, centre), en clair et en sombre.
  *
  * Un bouton est « natif » si l'un de ces critères est vrai (styles calculés) :
- *  - il affiche du texte et sa police n'est pas celle de son parent (un <button> sans style ne l'hérite pas : Arial
+ *  - il affiche du texte et sa police n’est pas celle de son parent (un <button> sans style ne l'hérite pas : Arial
  *    ou system-ui). Le parent plutôt que <body> : une page publique peut avoir la police de sa marque ;
  *  - il affiche du texte dans une police par défaut du navigateur (Arial, system-ui…) alors que la page en a une
  *    autre : le cas où le parent est lui-même sans style (L48-02, le critère précédent ne le voyait pas) ;

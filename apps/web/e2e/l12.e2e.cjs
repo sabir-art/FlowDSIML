@@ -52,6 +52,8 @@ const SHOTS = process.env.SHOTS_DIR;
 
   // L12-03 : appliquer le style à toutes les étapes, puis Ctrl Z (une seule annulation)
   await page.locator('[data-canvas-item]').first().click();
+  // Recette INSPECTOR-01 v1.1 du 01/12 : dans « Boutons de la bulle » du panneau Étape
+  await openHsFolds(page);
   await page.getByRole('button', { name: 'Appliquer à toutes les étapes…' }).click();
   await page.waitForSelector('.modal');
   ok(
@@ -114,9 +116,12 @@ const SHOTS = process.env.SHOTS_DIR;
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/l12-keys.png` });
   await page.keyboard.press('Escape');
   await page.waitForSelector('.kb-modal', { state: 'detached' });
+  await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('h');
   ok(
-    (await page.getByRole('button', { name: /hotspot/i, pressed: true }).count()) >= 1,
+    // Outil actif : le canevas passe en mode « placer un hotspot » (ou un bouton d'outil enfoncé)
+    (await page.locator('.canvas-frame.tool-hotspot').count()) === 1 ||
+      (await page.getByRole('button', { name: /hotspot/i, pressed: true }).count()) >= 1,
     'L12-06 : H active l’outil hotspot',
   );
 

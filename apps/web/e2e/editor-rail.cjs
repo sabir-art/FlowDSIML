@@ -8,7 +8,7 @@
 async function openTool(page, tool, timeout = 15000, opts = {}) {
   // L'état réel est aria-pressed du bouton du rail. Le panneau mémorisé peut s'ouvrir après le
   // premier rendu, ce qui fermerait l'outil si l'on cliquait trop tôt. On ne clique donc que si
-  // l'outil n'est pas actif, et au plus une fois par seconde, jusqu'à ce que son panneau soit visible.
+  // l'outil n’est pas actif, et au plus une fois par seconde, jusqu'à ce que son panneau soit visible.
   await page.waitForFunction(
     (id) => {
       const panel = document.querySelector(`[data-tool-panel="${id}"]`);
@@ -55,13 +55,14 @@ async function openComments(page, timeout = 15000) {
 }
 
 /**
- * INSPECTOR-01 v1.1 : déplie les sections repliées du Hotspot sélectionné (Position et boutons, Bouton d'appel à
- * l'action, Assistance IA, Voix off), sous ce que montre la planche.
+ * Recette INSPECTOR-01 v1.1 du 01/12 : les libellés et options des boutons de la bulle sont dans la section repliée
+ * « Boutons de la bulle » du panneau Étape. Ouvre l'outil Étape et déplie cette section.
  */
 async function openHsFolds(page) {
-  const closed = page.locator('.hs-panel .insp-fold[aria-expanded="false"]');
-  await page.locator('.hs-panel .insp-fold').first().waitFor();
-  for (let i = 0; i < 10 && (await closed.count()) > 0; i++) await closed.first().click();
+  await openTool(page, 'step');
+  const f = page.locator('[data-tool-panel="step"] .insp-fold', { hasText: 'Boutons de la bulle' });
+  await f.waitFor();
+  if ((await f.getAttribute('aria-expanded')) !== 'true') await f.click();
 }
 
 module.exports = { openTool, openComments, fromMore, openFolds, openHsFolds };

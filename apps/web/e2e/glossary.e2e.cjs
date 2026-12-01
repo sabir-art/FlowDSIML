@@ -100,7 +100,7 @@ const SHOTS = process.env.SHOTS_DIR;
   fs.writeFileSync(file, csv);
   await page.getByRole('button', { name: 'Importer un CSV' }).click();
   const imp = page.getByRole('dialog', { name: 'Importer un CSV' });
-  // Recette UX du 23/11 : un fichier qui n'est pas un CSV est refusé dans la zone, rien n'est importé
+  // Recette UX du 23/11 : un fichier qui n’est pas un CSV est refusé dans la zone, rien n'est importé
   const zone = imp.getByRole('group', { name: 'Fichier CSV' });
   await zone
     .locator('input[type=file]')

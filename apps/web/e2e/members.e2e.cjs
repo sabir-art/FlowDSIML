@@ -29,7 +29,7 @@ const SHOTS = process.env.SHOTS_DIR;
   const links = await page.locator('.st-nav a.st-nav__item').count();
   const soonLinks = await page.locator('.st-nav a.st-nav__item:has(.st-nav__soon)').allTextContents();
   ok(
-    // Notifications et Clés d'accès livrés le 24/11 : ce sont des liens ; « Bientôt » ne reste que sur ce qui n'est pas livré
+    // Notifications et Clés d'accès livrés le 24/11 : ce sont des liens ; « Bientôt » ne reste que sur ce qui n’est pas livré
     links >= 13 &&
       soon.length === 0 &&
       soonLinks.length === 0 &&
