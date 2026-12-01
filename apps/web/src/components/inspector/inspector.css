@@ -929,3 +929,263 @@
 :root .mk .blurm-side .sec:first-child {
   box-shadow: none;
 }
+
+/* ===== Voix off à l'identique de la planche v1.1 (inspector.css de l'UX : .card, .play, .wave, .time) ===== */
+:root .mk .ed-tool .vo-card {
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .vo-card__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-card__icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .vo-card__icon svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .vo-card__txt {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .vo-card__txt b {
+  font-weight: 600;
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .vo-card__txt .muted {
+  color: var(--fd-insp-meta);
+}
+/* Ligne de lecture dans la carte : 28 px, sans fond propre */
+:root .mk .ed-tool .vo-card .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini) .vo-play {
+  width: 28px;
+  height: 28px;
+}
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini) .vo-play svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .vo-wave i {
+  flex: 0 0 2px;
+  background: var(--fd-insp-meta);
+  opacity: 0.55;
+}
+:root .mk .ed-tool .vo-wave i.p {
+  background: var(--fd-color-primary);
+  opacity: 1;
+}
+:root .mk .ed-tool .vo-time {
+  font: 500 12px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-insp-meta);
+}
+/* Texte lu : titre de section (12 px, 650, aide « ? ») puis la zone pleine largeur, 13 px (planche v1.1) */
+:root .mk .ed-tool .var-field--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8px;
+}
+:root .mk .ed-tool .var-field--stacked > label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .var-field--stacked .var-rte__area {
+  min-height: 76px !important;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root .mk .ed-tool .vo-count {
+  display: block;
+  margin: 4px 0 0;
+  text-align: right;
+}
+/* Voix off : sections de la planche (Source | Voix en place | Texte lu et Synthèse | Lecteur | pied), filets
+   pleine largeur dessinés en ombre (une bordure ferait d'un ancêtre le porteur du focus, FIELD-01) */
+:root .mk .ed-tool .voice-sec > :is(.vo-card-sec, .vo-panel, .vo-demo) {
+  margin: 12px -16px 0;
+  padding: 12px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0 0 8px;
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label + .vo-tabs {
+  margin-top: 0;
+}
+/* Interrupteur : libellé et aide « ? » sur une ligne */
+:root .mk .ed-tool .fd-switch__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Pied « Retirer la voix » : 12 px, couleur danger, sans fond, sous un filet pleine largeur */
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin: 12px -16px 0;
+  padding: 10px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+:root .mk .ed-tool .vo-foot .sp-delete {
+  min-height: 28px;
+  padding: 0;
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-color-danger);
+}
+:root .mk .ed-tool .vo-foot .sp-delete svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .field.var-field--stacked > label.label {
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* Voix off : les écarts viennent des blocs eux-mêmes (titre → segmenté 8 px, sections 12 + filet + 12) */
+:root .mk .ed-tool .voice-sec {
+  gap: 0;
+}
+/* Liste de langue : le drapeau posé dans le champ, à gauche du nom (planche v1.1) */
+:root .mk .ed-tool .insp-flagsel {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+:root .mk .ed-tool .insp-flagsel > .insp-flag {
+  position: absolute;
+  top: 9.5px;
+  left: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+:root .mk .ed-tool .insp-flagsel select,
+:root .mk .ed-tool .insp-flagsel .fd-sel {
+  padding-left: 36px;
+}
+/* Voix : liste compacte, avatar de 20 px et prénom, chevron ; le détail est dans la liste ouverte */
+:root .mk .ed-tool .vp-trigger {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+  box-shadow: none;
+}
+:root .mk .ed-tool .vp-trigger:hover {
+  background: var(--fd-insp-fill-hover);
+}
+:root .mk .ed-tool .vp-trigger:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--fd-color-primary),
+    inset 0 0 0 2px var(--fd-color-primary);
+}
+:root .mk .ed-tool .vp-trigger .vp-av {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+:root .mk .ed-tool .vp-trigger .vp-meta {
+  display: none;
+}
+:root .mk .ed-tool .vp-trigger .vp-name {
+  font: 500 13px var(--fd-font-sans);
+}
+:root .mk .ed-tool .vp-trigger .vp-chev {
+  width: 14px;
+  height: 14px;
+  color: var(--fd-insp-meta);
+}
+/* Actions du panneau : 32 px, 13 px demi-gras (inspector.css de l'UX, .btn) */
+:root .mk .ed-tool .voice-sec :is(.btn, .fd-btn):not(.btn-icon, .fd-btn--icon, .sp-delete, .vo-play) {
+  min-height: 32px;
+  height: 32px;
+  font: 600 13px var(--fd-font-sans);
+}
+/* Carte « Nouvelle voix » (planche v1.1, .card.fresh) : fond du panneau, contour de marque de 1 px,
+   en-tête de 24 px, lecture de 28 px, actions de 28 px à parts égales */
+:root .mk .ed-tool .vo-fresh {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-bg);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border-selected);
+}
+:root .mk .ed-tool .vo-fresh__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-fresh__head .vo-card__txt {
+  display: block;
+}
+:root .mk .ed-tool .vo-fresh__tag {
+  align-self: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--fd-radius-tag);
+  font: 650 11px / 20px var(--fd-font-sans);
+}
+:root .mk .ed-tool .vo-fresh .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool .vo-fresh__main {
+  display: flex;
+  gap: 6px;
+}
+:root .mk .ed-tool .voice-sec .vo-fresh__main > .btn {
+  flex: 1;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 8px;
+  font: 600 12px var(--fd-font-sans);
+}
+/* Planche v1.1 : le pied « Retirer la voix » est collé en bas du panneau quand le contenu est court */
+:root .mk .ed-tool .ed-tool__body:has(> .sp-panel > .voice-sec) {
+  display: flex;
+  flex-direction: column;
+}
+:root .mk .ed-tool .ed-tool__body > .sp-panel:has(> .voice-sec) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+:root .mk .ed-tool .sp-panel > .voice-sec {
+  flex: 1 0 auto;
+}
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin-top: auto;
+}

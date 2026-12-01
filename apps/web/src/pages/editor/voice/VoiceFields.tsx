@@ -493,6 +493,11 @@ export function VoiceFields({
   ]
     .filter(Boolean)
     .join(' · ');
+  // Carte : la voix générée par son prénom, sinon la source (« Enregistrée », « Fichier »)
+  const cardWho =
+    generated && typeof opts.aiVoiceName === 'string' && opts.aiVoiceName
+      ? opts.aiVoiceName
+      : t(`editor.voice.short.${kind}`);
   // Orbe v4 (spec §4) : un vrai événement allume chaque état ; aucun autre n'est utilisé ici
   const orbState: OrbState =
     err || genPhase === 'error' || capPhase === 'error'
@@ -512,20 +517,15 @@ export function VoiceFields({
                 : 'stopped';
   const fullCard = (
     <div className="vo-card">
+      {/* INSPECTOR-01 v1.1 (planche) : ligne de 24 px, icône de la source, « Voix en place · Antoine », ⋯ */}
       <div className="vo-card__head">
-        {/* Orbe v4 : 36 px à la place de l'icône de la source ; masquée pendant l'enregistrement (un seul
-            orbe visible, celui de la ligne d'enregistrement) */}
-        {rec ? (
-          <span className="vo-card__icon" aria-hidden="true">
-            {kind === 'imported' ? <Upload /> : kind === 'recorded' ? <Mic /> : <Sparkles />}
-          </span>
-        ) : (
-          <Orb state={orbState} size={36} className="vo-card__orb" />
-        )}
-        <div className="vo-card__txt">
+        <span className="vo-card__icon" aria-hidden="true">
+          {kind === 'imported' ? <Upload /> : kind === 'recorded' ? <Mic /> : <Sparkles />}
+        </span>
+        <span className="vo-card__txt">
           <b>{t('editor.voice.inPlace')}</b>
-          <span className="muted">{placedLine}</span>
-        </div>
+          <span className="muted"> · {cardWho}</span>
+        </span>
         {!readOnly && (
           <Menu
             label={t('editor.voice.more')}
@@ -644,7 +644,8 @@ export function VoiceFields({
               {t('editor.voice.generateOff')}
             </p>
           )}
-          {has && (tab === placed ? fullCard : miniCard)}
+          {/* Planche v1.1 : la voix en place a sa propre section, sous un filet */}
+          {has && <div className="vo-card-sec">{tab === placed ? fullCard : miniCard}</div>}
           <div id="vo-panel" role="tabpanel" aria-labelledby={`vo-tab-${tab}`} className="vo-panel">
             {tab === 'generate' && aiVoice}
             {tab === 'record' &&

@@ -32,20 +32,29 @@ export function FreshVoice({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  // Recette l62-source-3 : pas de durée ici, le lecteur l'affiche déjà (« Générée · Antoine »)
-  const line = [t(`editor.voice.short.${source}`), source === 'generated' ? voiceName : '']
-    .filter(Boolean)
-    .join(' · ');
+  // Planche v1.1 : « Nouvelle voix · Antoine » (une voix générée par son prénom, sinon la source)
+  const who = source === 'generated' && voiceName ? voiceName : t(`editor.voice.short.${source}`);
   return (
     <div className="vo-fresh" role="group" aria-labelledby={`${id}-t`}>
       <div className="vo-fresh__head">
         <span className="vo-card__icon" aria-hidden="true">
           {source === 'imported' ? <Upload /> : source === 'recorded' ? <Mic /> : <Sparkles />}
         </span>
-        <div className="vo-card__txt">
+        <span className="vo-card__txt">
           <b id={`${id}-t`}>{t('editor.voice.newVoice')}</b>
-          <span className="muted">{line}</span>
-        </div>
+          <span className="muted"> · {who}</span>
+        </span>
+        {/* Refaire (Régénérer, Recommencer, Autre fichier) : bouton icône de 28 px, nom en infobulle */}
+        <button
+          type="button"
+          className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm vo-fresh__redo"
+          aria-label={redo.label}
+          data-tip={redo.label}
+          disabled={busy}
+          onClick={redo.onClick}
+        >
+          {redo.icon}
+        </button>
         <span className="vo-fresh__tag">{t('editor.voice.toListen')}</span>
       </div>
       <AudioLine
@@ -54,19 +63,13 @@ export function FreshVoice({
         label={t('editor.voice.listen')}
         pauseLabel={t('editor.voice.pause')}
       />
-      <div className="vo-fresh__acts">
-        <button type="button" className="link-button vo-fresh__redo" disabled={busy} onClick={redo.onClick}>
-          {redo.icon}
-          {redo.label}
+      <div className="vo-fresh__main">
+        <button type="button" className="btn btn-sm line" disabled={busy} onClick={onKeep}>
+          {t('editor.voice.keepCurrent')}
         </button>
-        <span className="vo-fresh__main">
-          <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={onKeep}>
-            {t('editor.voice.keepCurrent')}
-          </button>
-          <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={onUse}>
-            {t('editor.voice.useThis')}
-          </button>
-        </span>
+        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={onUse}>
+          {t('editor.voice.useThis')}
+        </button>
       </div>
     </div>
   );
