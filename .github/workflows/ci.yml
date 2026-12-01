@@ -399,6 +399,8 @@ jobs:
         run: cd apps/web && node e2e/notifications.e2e.cjs
       - name: Cloche sur le build de production, réseau ralenti (clic pendant le chargement)
         if: always()
+        # Plafond : l'étape a déjà pendu plus de 2 h 40 ; elle échoue proprement au lieu de bloquer le job
+        timeout-minutes: 12
         env:
           VITE_SUPABASE_ANON_KEY: test
           VITE_SUPABASE_URL: https://api.tutoclick.example
@@ -413,7 +415,8 @@ jobs:
             curl -sf http://localhost:5175/ >/dev/null && break
             sleep 1
           done
-          APP_URL=http://localhost:5175 node e2e/cloche-build.e2e.cjs
+          # 5 min pour le test lui-même (SIGTERM, puis SIGKILL 20 s plus tard) ; code 124 = délai dépassé
+          APP_URL=http://localhost:5175 timeout -k 20 300 node e2e/cloche-build.e2e.cjs
       - name: Assistant de démarrage L48-C (5 étapes, reprise, extension détectée, Nouvel espace)
         if: always()
         run: cd apps/web && node e2e/onboarding-import.e2e.cjs
