@@ -2273,7 +2273,11 @@
       "new": "New"
     },
     "gateShort": "Lead",
-    "pulseShort": "Pulse"
+    "pulseShort": "Pulse",
+    "ctaPreview": "Button preview",
+    "ctaButton": "Button",
+    "ctaLabelShort": "Label",
+    "ctaUrlShort": "Link"
   },
   "status": {
     "draft": "Draft",

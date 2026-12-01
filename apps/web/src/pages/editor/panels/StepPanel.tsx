@@ -152,11 +152,11 @@ export function StepPanel({
 
       {section === 'cta' && step.kind !== 'before_after' && step.kind !== 'video' && (
         <div className="sec">
-          <div className="sec-title">
-            {step.kind === 'text' ? t('editor.end.primary') : t('editor.end.stepCta')}
-          </div>
+          {/* INSPECTOR-01 v1.1 : le nom du panneau suffit ; l'écran de fin garde « Bouton principal » */}
+          {step.kind === 'text' && <SectionTitle>{t('editor.end.primary')}</SectionTitle>}
           <CtaFields
             idPrefix="st"
+            preview
             catalog={catalog}
             label={t('editor.end.showButton')}
             value={asCta(step.cta)}

@@ -2273,7 +2273,11 @@
       "new": "Nouvelle"
     },
     "gateShort": "Lead",
-    "pulseShort": "Pulsation"
+    "pulseShort": "Pulsation",
+    "ctaPreview": "Aperçu du bouton",
+    "ctaButton": "Bouton",
+    "ctaLabelShort": "Libellé",
+    "ctaUrlShort": "Lien"
   },
   "status": {
     "draft": "Brouillon",

@@ -546,3 +546,29 @@
   display: flex;
   flex-direction: column;
 }
+
+/* Bouton d'action : aperçu du bouton sur une surface remplie, sous l'interrupteur */
+.insp-cta-preview {
+  display: grid;
+  place-items: center;
+  margin: 8px 0 12px;
+  padding: 20px 12px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+}
+.insp-cta-preview__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
