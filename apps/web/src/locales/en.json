@@ -563,7 +563,7 @@
     "hotspots": "Hotspots",
     "noHotspot": "No hotspot. Use the “Hotspot” tool.",
     "blurs": "Blurred areas",
-    "blurN": "Blur {{n}}",
+    "blurN": "Zone {{n}}",
     "capturedOn": "Captured on",
     "confirmDeleteStep": "Delete this step?",
     "deleteStep": "Delete step",
@@ -1194,7 +1194,7 @@
       "style": "Masking style",
       "blur": "Blur",
       "pixels": "Pixels",
-      "solid": "Solid",
+      "solid": "Mask",
       "intensity": "Intensity",
       "intensityValue": "Intensity, value",
       "applyTo": "Apply to",
@@ -1230,7 +1230,8 @@
       "tint_plum": "Plum",
       "tint_blue": "Blue",
       "tint_white": "White",
-      "tintHelp": "Tint at 30% over the blur. The masked text is never readable, whatever the tint."
+      "tintHelp": "Tint at 30% over the blur. The masked text is never readable, whatever the tint.",
+      "moreFold": "Shape, tint and position"
     },
     "blurTag": "Blur",
     "applyStyle": {
@@ -2196,7 +2197,9 @@
       "discard": "Discard",
       "zones": "Zones · {{count}}",
       "noZone": "No zone",
-      "zonesTitle": "Blurred areas"
+      "zonesTitle": "Blurred areas",
+      "onCapture": "On this capture",
+      "drawHint": "Draw a rectangle on the capture"
     },
     "notPublished": "Not published",
     "stepMove": {

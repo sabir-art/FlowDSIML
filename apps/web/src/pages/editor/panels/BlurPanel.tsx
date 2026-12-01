@@ -1,8 +1,8 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { MASK_INTENSITY, MASK_SHAPES, MASK_TINTS, maskIntensity, type MaskTint } from '@flowdsiml/manifest';
 import { Slider, Switch } from '@flowdsiml/ui';
-import { Ban, Info, Layers } from 'lucide-react';
-import { Help, SectionTitle } from '../../../components/inspector/Inspector';
+import { Ban, Layers } from 'lucide-react';
+import { Fold, Help, Section } from '../../../components/inspector/Inspector';
 import { useTranslation } from 'react-i18next';
 import { RectFields } from './RectFields';
 import type { DemoEditor } from '../useDemoEditor';
@@ -164,32 +164,10 @@ export function BlurPanel({
   const styles: Style[] = ['blur', 'pixels', 'solid'];
   return (
     <div className="hs-panel blur-panel">
-      <div className="sec">
-        {/* INSPECTOR-01 v1.1 : la zone choisie porte son nom ; la corbeille est sur sa ligne de la liste */}
-        <SectionTitle>{t('editor.blurN', { n: index + 1 })}</SectionTitle>
-        {/* EXT-02 §6.2 : Forme, Effet, Intensité, Teinte */}
-        <div className="blur-field">
-          <span className="label" id="mk-shape">
-            {t('editor.blur.shape')}
-          </span>
-          <div className="fd-segmented blur-seg" role="radiogroup" aria-labelledby="mk-shape">
-            {MASK_SHAPES.map((sh, i) => (
-              <button
-                key={sh}
-                type="button"
-                role="radio"
-                aria-checked={shape === sh}
-                tabIndex={shape === sh ? 0 : -1}
-                disabled={readOnly}
-                onClick={() => patch({ shape: sh })}
-                onKeyDown={(e) => radioKey(e, MASK_SHAPES, i, (v) => patch({ shape: v }))}
-              >
-                {t(`editor.blur.shape_${sh}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="blur-field">
+      {/* INSPECTOR-01 v1.1 (planche « Écran ») : la zone choisie, Effet et Intensité en lignes ; l'information sur
+          l'incrustation derrière « ? » */}
+      <Section title={t('editor.blurN', { n: index + 1 })} help={t('editor.blur.burnInfo')}>
+        <div className="field blur-field">
           <span className="label">
             <span id="mk-style">{t('editor.blur.effect')}</span>
             <Help text={t(`editor.blur.help_${style}`)} />
@@ -212,63 +190,30 @@ export function BlurPanel({
           </div>
         </div>
         {style !== 'solid' && (
-          <>
-            <div
-              className="blur-field"
-              // Les touches du curseur règlent l'intensité, pas l'étape (raccourcis de l'éditeur)
-              onKeyDown={(e) => {
-                if (/^(Arrow|Home$|End$|Page)/.test(e.key)) e.stopPropagation();
-              }}
-            >
-              <span className="label" id="mk-int">
-                {t('editor.blur.intensity')} <span className="blur-val">· {intensity} px</span>
-              </span>
-              <Slider
-                aria-labelledby="mk-int"
-                min={MASK_INTENSITY.min}
-                max={MASK_INTENSITY.max}
-                value={intensity}
-                valueText={unit(intensity, 'px')}
-                disabled={readOnly}
-                onChange={(v) => patch({ intensity: v })}
-              />
-            </div>
-            <div className="blur-field">
-              <span className="label">
-                <span id="mk-tint">{t('editor.blur.tint')}</span>
-                <Help text={t('editor.blur.tintHelp')} />
-              </span>
-              <div
-                className="blur-tints"
-                role="radiogroup"
-                aria-labelledby="mk-tint"
-                aria-describedby="mk-tint-h"
-              >
-                {TINTS.map((k, i) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="radio"
-                    aria-checked={tint === k}
-                    aria-label={t(`editor.blur.tint_${k}`)}
-                    title={t(`editor.blur.tint_${k}`)}
-                    tabIndex={tint === k ? 0 : -1}
-                    disabled={readOnly}
-                    style={MASK_TINTS[k] ? { background: MASK_TINTS[k]! } : undefined}
-                    onClick={() => patch({ tint: k })}
-                    onKeyDown={(e) => radioKey(e, TINTS, i, (v) => patch({ tint: v }))}
-                  >
-                    {k === 'none' && <Ban aria-hidden="true" />}
-                  </button>
-                ))}
-              </div>
-              <p className="sr-only" id="mk-tint-h">
-                {t('editor.blur.tintHelp')}
-              </p>
-            </div>
-          </>
+          <div
+            className="insp-slide"
+            // Les touches du curseur règlent l'intensité, pas l'étape (raccourcis de l'éditeur)
+            onKeyDown={(e) => {
+              if (/^(Arrow|Home$|End$|Page)/.test(e.key)) e.stopPropagation();
+            }}
+          >
+            <span className="insp-slide__k" id="mk-int">
+              {t('editor.blur.intensity')}
+            </span>
+            <Slider
+              aria-labelledby="mk-int"
+              min={MASK_INTENSITY.min}
+              max={MASK_INTENSITY.max}
+              value={intensity}
+              valueText={unit(intensity, 'px')}
+              disabled={readOnly}
+              onChange={(v) => patch({ intensity: v })}
+            />
+            <span className="insp-slide__v" aria-hidden="true">
+              {unit(intensity, 'px')}
+            </span>
+          </div>
         )}
-
         {style === 'solid' && (
           <>
             <div className="field blur-field">
@@ -333,34 +278,91 @@ export function BlurPanel({
             </div>
           </>
         )}
-      </div>
+      </Section>
 
-      {m && (
-        <RectFields
-          id="blur-rect"
-          rect={m}
-          disabled={readOnly}
-          onChange={(r) => patch({ x: r.x, y: r.y, w: r.w, h: r.h })}
-        />
-      )}
-
-      <div className="blur-all">
-        <Switch
-          label={
-            <>
-              <Layers aria-hidden="true" />
-              {t('editor.blur.allSteps')}
-            </>
-          }
-          checked={grouped}
-          disabled={readOnly}
-          onChange={(e) => setScope(e.target.checked)}
-        />
-      </div>
-      <div className="alert alert-info blur-info">
-        <Info aria-hidden="true" />
-        <span className="t-caption">{t('editor.blur.burnInfo')}</span>
-      </div>
+      {/* Pareto : Forme, Teinte, Position et taille et la portée, repliés (aucune fonction retirée) */}
+      <Fold
+        title={t('editor.blur.moreFold')}
+        summary={`${t(`editor.blur.shape_${shape}`)}${style !== 'solid' ? ` · ${t(`editor.blur.tint_${tint}`)}` : ''}`}
+      >
+        <div className="field blur-field">
+          <span className="label" id="mk-shape">
+            {t('editor.blur.shape')}
+          </span>
+          <div className="fd-segmented blur-seg" role="radiogroup" aria-labelledby="mk-shape">
+            {MASK_SHAPES.map((sh, i) => (
+              <button
+                key={sh}
+                type="button"
+                role="radio"
+                aria-checked={shape === sh}
+                tabIndex={shape === sh ? 0 : -1}
+                disabled={readOnly}
+                onClick={() => patch({ shape: sh })}
+                onKeyDown={(e) => radioKey(e, MASK_SHAPES, i, (v) => patch({ shape: v }))}
+              >
+                {t(`editor.blur.shape_${sh}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+        {style !== 'solid' && (
+          <div className="blur-field">
+            <span className="label">
+              <span id="mk-tint">{t('editor.blur.tint')}</span>
+              <Help text={t('editor.blur.tintHelp')} />
+            </span>
+            <div
+              className="blur-tints"
+              role="radiogroup"
+              aria-labelledby="mk-tint"
+              aria-describedby="mk-tint-h"
+            >
+              {TINTS.map((k, i) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={tint === k}
+                  aria-label={t(`editor.blur.tint_${k}`)}
+                  title={t(`editor.blur.tint_${k}`)}
+                  tabIndex={tint === k ? 0 : -1}
+                  disabled={readOnly}
+                  style={MASK_TINTS[k] ? { background: MASK_TINTS[k]! } : undefined}
+                  onClick={() => patch({ tint: k })}
+                  onKeyDown={(e) => radioKey(e, TINTS, i, (v) => patch({ tint: v }))}
+                >
+                  {k === 'none' && <Ban aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+            <p className="sr-only" id="mk-tint-h">
+              {t('editor.blur.tintHelp')}
+            </p>
+          </div>
+        )}
+        {m && (
+          <RectFields
+            id="blur-rect"
+            rect={m}
+            disabled={readOnly}
+            onChange={(r) => patch({ x: r.x, y: r.y, w: r.w, h: r.h })}
+          />
+        )}
+        <div className="blur-all">
+          <Switch
+            label={
+              <>
+                <Layers aria-hidden="true" />
+                {t('editor.blur.allSteps')}
+              </>
+            }
+            checked={grouped}
+            disabled={readOnly}
+            onChange={(e) => setScope(e.target.checked)}
+          />
+        </div>
+      </Fold>
     </div>
   );
 }
