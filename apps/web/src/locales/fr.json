@@ -994,9 +994,9 @@
       "lowContrast": "Contraste faible ({{ratio}}:1) : le texte des boutons sera difficile à lire.",
       "useColor": "Utiliser {{color}}",
       "shape": "Forme",
-      "shape_square": "Carré",
-      "shape_soft": "Doux",
-      "shape_round": "Rond",
+      "shape_square": "Droits",
+      "shape_soft": "Arrondis",
+      "shape_round": "Ronds",
       "frame": "Cadre",
       "browserBar": "Barre de navigateur",
       "background": "Fond",
@@ -1017,7 +1017,9 @@
       "cHotspot": "Hotspot",
       "cSurface": "Bulle",
       "cText": "Texte",
-      "corners": "Coins"
+      "corners": "Coins",
+      "frameAddress": "Adresse",
+      "frameNone": "Aucun"
     },
     "settings": {
       "reading": "Lecture",
@@ -5585,18 +5587,19 @@
       "name": "Assistant",
       "you": "Vous",
       "context": "Démo : {{title}} · Étape {{n}}",
-      "placeholder": "Posez une question sur cette démo…",
+      "placeholder": "Demandez une modification…",
       "send": "Envoyer",
       "busy": "Réponse en cours…",
       "s1": "Rendre l’étape plus claire",
       "s2": "Proposer un titre de chapitre",
       "s3": "Vérifier la cohérence des textes",
       "ignored": "Proposition ignorée.",
-      "cleared": "La conversation est effacée à la fermeture.",
+      "cleared": "La conversation est effacée à la fermeture",
       "label": "Message à l’assistant",
       "stop": "Arrêter la réponse",
       "enterKey": "Entrée",
-      "emptyTitle": "Que voulez-vous améliorer dans cette démo ?"
+      "emptyTitle": "Que voulez-vous améliorer dans cette démo ?",
+      "bubbleText": "texte de la bulle"
     },
     "voice": {
       "picker": {

@@ -995,7 +995,7 @@
       "useColor": "Use {{color}}",
       "shape": "Shape",
       "shape_square": "Square",
-      "shape_soft": "Soft",
+      "shape_soft": "Rounded",
       "shape_round": "Round",
       "frame": "Frame",
       "browserBar": "Browser bar",
@@ -1017,7 +1017,9 @@
       "cHotspot": "Hotspot",
       "cSurface": "Bubble",
       "cText": "Text",
-      "corners": "Corners"
+      "corners": "Corners",
+      "frameAddress": "Address",
+      "frameNone": "None"
     },
     "settings": {
       "reading": "Playback",
@@ -5585,18 +5587,19 @@
       "name": "Assistant",
       "you": "You",
       "context": "Demo: {{title}} · Step {{n}}",
-      "placeholder": "Ask a question about this demo…",
+      "placeholder": "Ask for a change…",
       "send": "Send",
       "busy": "Answering…",
       "s1": "Make the step clearer",
       "s2": "Suggest a chapter title",
       "s3": "Check text consistency",
       "ignored": "Proposal dismissed.",
-      "cleared": "The conversation is cleared when the panel closes.",
+      "cleared": "The conversation is cleared when the panel closes",
       "label": "Message to the assistant",
       "stop": "Stop the answer",
       "enterKey": "Enter",
-      "emptyTitle": "What would you like to improve in this demo?"
+      "emptyTitle": "What would you like to improve in this demo?",
+      "bubbleText": "bubble text"
     },
     "voice": {
       "picker": {
