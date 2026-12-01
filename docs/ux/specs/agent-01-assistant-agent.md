@@ -8,7 +8,7 @@
 - l'orbe de l'assistant (orbe v4, lot 2 ; ses réactions viendront de la v6 de Fable) ;
 - la conversation est gardée tant que le panneau est ouvert.
 
-**Décisions du 01/12 intégrées** (proposition technique `docs/tech/assistant-agent.md`, fc1dee4) : accès, mot de passe, domaines, membres et clés ne sont pas des outils ; suppression d'étape douce, donc annulable ; effort low, medium et high, avec Auto par niveau ; progression « 3 sur 12 » et Arrêter qui coupe le flux ; aide en FR et en EN.
+**Décisions du 01/12 intégrées** (proposition technique `docs/tech/assistant-agent.md`, fc1dee4 puis v2 0c9b2354) : partage, accès et mot de passe en C, le mot de passe tapé par la personne dans la fenêtre de confirmation (jamais par le modèle) ; membres, rôles et clés en X ; niveau d'effort au-dessus du plafond visible mais désactivé ; suppression d'étape douce, donc annulable ; effort low, medium et high, avec Auto par niveau ; progression « 3 sur 12 » et Arrêter qui coupe le flux ; aide en FR et en EN.
 
 **Livrables par ordre** :
 - **§1 catalogue des capacités et §2 sécurité** : ce document, version 1. Ils ne dépendent pas de la v6.
@@ -87,7 +87,7 @@ Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau
 | Domaine | Lire | Agir | Classe |
 | --- | --- | --- | --- |
 | **Publication** | État, différences avec la version en ligne, liste « À vérifier avant publication » | Publier, republier, dépublier | **C**. La fenêtre montre les différences et le résultat de « Vérifier ». |
-| **Partage et accès** | Mode d'accès (sans jamais lire un mot de passe), liens, domaines, intégration | **Aucun outil** (décision du 01/12). L'agent explique, puis ouvre le bon réglage : « Ouvrir Partager › Accès », le champ déjà en évidence. C'est la personne qui change le mode d'accès, le mot de passe ou les domaines. | **X** avec lien direct. Une valeur secrète ne passe jamais par le modèle. |
+| **Partage et accès** | Mode d'accès (sans jamais lire un mot de passe), liens, domaines, intégration | Changer le mode d'accès, créer ou révoquer un lien, autoriser un domaine. **Mot de passe** (arbitrage du 01/12, v2 technique 0c9b2354) : l'outil `set_password` n'a **aucun champ de valeur**. La fenêtre de confirmation contient le champ commun `PasswordInput` ; la personne tape le mot de passe elle-même, et le client l'enregistre. | **C**, toujours. La valeur ne passe jamais par le modèle, et l'agent ne lit jamais un mot de passe existant. |
 | **Plusieurs démos** (dossiers, styles, modèles, recherche dans l'espace) | ✓, dans la limite des droits | Déplacer, dupliquer, appliquer un style, renommer en lot | **C**, avec la liste des démos concernées |
 | **Diffusion, apprenants, centre** | Statistiques, inscrits, parcours | Inviter, relancer, envoyer un e-mail, changer un parcours | **C** (effet visible hors de l'éditeur) |
 | **Analytics** | ✓ (explique les chiffres, compare des étapes) | — | L |
@@ -96,7 +96,7 @@ Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau
 ### 1.5 Ce que l'agent ne fait jamais (classe X)
 
 - Changer les membres, les rôles, la facturation, les clés d'IA, la Console, les intégrations ou la sécurité du compte.
-- Lire, écrire ou répéter un mot de passe, une clé, un jeton ou un lien d'invitation. Changer l'accès, le mot de passe ou les domaines d'une démo : l'agent ouvre le réglage, et la personne agit (décision du 01/12).
+- Lire, écrire ou répéter un mot de passe, une clé, un jeton ou un lien d'invitation. Le mot de passe d'une démo se change seulement par la confirmation C de §1.4, où la personne le tape elle-même. Membres, rôles et clés : l'agent ouvre le réglage, sans agir.
 - Supprimer une démo entière, un dossier ou un espace. Il ouvre l'écran, et la suppression reste un geste de la personne.
 - Désactiver un flou de sécurité automatique ou un contrôle de « Vérifier avant l'envoi ».
 - Agir hors de TutoClick : naviguer sur un site, envoyer un message ailleurs, appeler un service tiers.
