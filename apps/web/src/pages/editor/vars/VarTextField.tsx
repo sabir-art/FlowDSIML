@@ -181,6 +181,8 @@ export function VarTextField({
   hideCount = false,
   describedBy,
   invalid = false,
+  stacked = false,
+  addable = true,
 }: {
   id: string;
   label: string;
@@ -208,6 +210,10 @@ export function VarTextField({
   hideCount?: boolean;
   describedBy?: string;
   invalid?: boolean;
+  /** Libellé au-dessus du champ, en titre de section (panneau de l'inspecteur). */
+  stacked?: boolean;
+  /** Bouton « Variable » ; sans lui, « { » ouvre toujours le catalogue. */
+  addable?: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -346,7 +352,7 @@ export function VarTextField({
   const len = value.length;
 
   return (
-    <div className="field var-field">
+    <div className={`field var-field${stacked ? ' var-field--stacked' : ''}`}>
       <label className="label" htmlFor={id} onClick={() => editor?.commands.focus()}>
         {labelContent ?? label}
       </label>
@@ -383,7 +389,7 @@ export function VarTextField({
           </div>
         )}
         {/* Texte simple : pas de mise en forme, mais « Variable » reste à portée */}
-        {plain && !singleLine && !disabled && editor && (
+        {plain && addable && !singleLine && !disabled && editor && (
           <div className="var-rte__bar">
             <span className="grow" />
             {addButton()}

@@ -7,6 +7,8 @@ import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../.
 import { AudioLine } from './AudioLine';
 import { VoicePicker } from './VoicePicker';
 import { Help, Region } from '../../../components/inspector/Inspector';
+import { Flag } from '../../../components/inspector/Flag';
+import { Select } from '@flowdsiml/ui';
 import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
@@ -17,6 +19,9 @@ import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
  * transcription, variables lues avec leur valeur par défaut), voix (la langue est celle de la démo),
  * aperçu, puis « Régénérer » ou « Utiliser ». Rien n'est appliqué à l'étape avant « Utiliser ».
  */
+/** Langues de la synthèse proposées (celles des copies traduites de la démo). */
+const TTS_LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'];
+
 export function VoiceGenerate({
   ws,
   lang,
@@ -72,7 +77,10 @@ export function VoiceGenerate({
   const [message, setMessage] = useState('');
   // raw : texte avec ses variables ({{company}}), gardé tel quel comme transcription (sous-titres du visiteur)
   const [res, setRes] = useState<{ path: string; durationMs: number; url: string; raw: string } | null>(null);
-  const { voices, aliases, ready } = useVoiceList(ws, lang);
+  // L62 §1 / INSPECTOR-01 : langue de la synthèse, celle de la démo par défaut
+  const [ttsLang, setTtsLang] = useState(lang);
+  useEffect(() => setTtsLang(lang), [lang]);
+  const { voices, aliases, ready } = useVoiceList(ws, ttsLang);
   useEffect(() => {
     if (ready) setVoice((cur) => pickVoice(voices, aliases, cur)?.id ?? cur);
   }, [ready, voices, aliases]);
@@ -97,7 +105,10 @@ export function VoiceGenerate({
   const quota = aiBlock(status, 'voice') === 'quota' ? at.block('voice', status) : '';
   const busy = phase === 'busy';
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
-  const langName = langLabel(lang, i18n.language);
+  const langName = (code: string) => {
+    const n = langLabel(code, i18n.language);
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  };
 
   const run = async (req?: { text: string; voice: string }) => {
     const raw = req?.text ?? txt;
@@ -120,7 +131,7 @@ export function VoiceGenerate({
       const r = await callAi<{ path: string; durationMs: number }>(
         ws,
         'voice',
-        lang,
+        ttsLang,
         { stepId, text: said, voice: who, speed: 'normal' },
         c.signal,
       );
@@ -170,6 +181,8 @@ export function VoiceGenerate({
         <VarTextField
           id={`vo-gt-${stepId}`}
           plain
+          stacked
+          addable={false}
           hideCount
           rows={3}
           label={t('editor.voice.readText')}
@@ -187,6 +200,8 @@ export function VoiceGenerate({
                         value: firstVar.default_value || t('ai.voice.varsExample'),
                       })
                     : '',
+                  // INSPECTOR-01 §3.4 : la mention de confidentialité est dans l'aide, sans nom de fournisseur
+                  t('ai.voice.notice'),
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -213,22 +228,33 @@ export function VoiceGenerate({
       </div>
       {/* Région commune « Synthèse » : la langue et la voix forment un tout ; l'action est posée 12 px dessous */}
       <Region title={t('editor.voice.synthesis')}>
+        {/* Planche v1.1 : liste compacte, drapeau (SVG) et nom de la langue */}
         <div className="field">
-          <span className="t-label" id={`vo-gl-${stepId}`}>
-            {t('editor.voice.language')}
-          </span>
-          <span className="insp-value" aria-labelledby={`vo-gl-${stepId}`} role="note">
-            {langName.charAt(0).toUpperCase() + langName.slice(1)}
+          <label htmlFor={`vo-gl-${stepId}`}>{t('editor.voice.language')}</label>
+          <span className="insp-flagsel">
+            <Flag lang={ttsLang} />
+            <Select
+              id={`vo-gl-${stepId}`}
+              size="sm"
+              disabled={busy}
+              value={ttsLang}
+              onChange={(e) => setTtsLang(e.target.value)}
+            >
+              {Array.from(new Set([lang, ...TTS_LANGS])).map((c) => (
+                <option key={c} value={c}>
+                  {langName(c)}
+                </option>
+              ))}
+            </Select>
           </span>
         </div>
         <div className="field">
           <span className="t-label" id={`vo-gv-${stepId}`}>
             {t('ai.voice.voice')}
-            <Help text={t('ai.voice.notice')} />
           </span>
           <VoicePicker
             ws={ws}
-            lang={lang}
+            lang={ttsLang}
             voices={voices}
             value={voice}
             disabled={busy}
