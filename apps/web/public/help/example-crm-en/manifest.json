@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "demoId": "00000000-0000-4000-8000-0000000000e1",
+  "versionId": "00000000-0000-4000-8000-0000000001e1",
+  "workspaceId": "00000000-0000-4000-8000-000000000000",
+  "title": "Example: create a deal in Acme CRM",
+  "locale": "en",
+  "publishedAt": "2026-12-01T00:00:00.000Z",
+  "theme": {},
+  "variables": [],
+  "chapters": [],
+  "forms": [],
+  "allowedEmbedOrigins": [],
+  "trackUrl": null,
+  "steps": [
+    {
+      "id": "example-crm-en-1",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "1.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "Your deals",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-en-1-h",
+          "x": 0.8845458984375,
+          "y": 0.03,
+          "w": 0.0904541015625,
+          "h": 0.0575,
+          "title": "Your deals",
+          "body": "Every open deal is here. Click “+ New deal”.",
+          "placement": "auto",
+          "action": {
+            "type": "next"
+          },
+          "cta": null,
+          "pulse": true
+        }
+      ]
+    },
+    {
+      "id": "example-crm-en-2",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "2.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "Name the deal",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-en-2-h",
+          "x": 0.421875,
+          "y": 0.198671875,
+          "w": 0.328125,
+          "h": 0.06,
+          "title": "Name the deal",
+          "body": "A short name the whole team will recognise.",
+          "placement": "auto",
+          "action": {
+            "type": "next"
+          },
+          "cta": null,
+          "pulse": true
+        }
+      ]
+    },
+    {
+      "id": "example-crm-en-3",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "3.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "Save",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-en-3-h",
+          "x": 0.6928466796875,
+          "y": 0.47328125,
+          "w": 0.0571533203125,
+          "h": 0.0575,
+          "title": "Save",
+          "body": "Company, amount and stage are filled in: all that is left is to save.",
+          "placement": "auto",
+          "action": {
+            "type": "next"
+          },
+          "cta": null,
+          "pulse": true
+        }
+      ]
+    },
+    {
+      "id": "example-crm-en-4",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "4.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "Done",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-en-4-h",
+          "x": 0.196875,
+          "y": 0.28009765625,
+          "w": 0.778125,
+          "h": 0.06798828125,
+          "title": "Done",
+          "body": "The new deal is at the top of the list. That was a TutoClick demo: now create your own.",
+          "placement": "auto",
+          "action": {
+            "type": "none"
+          },
+          "cta": null,
+          "pulse": false
+        }
+      ]
+    }
+  ]
+}

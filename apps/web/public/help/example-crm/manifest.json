@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "demoId": "00000000-0000-4000-8000-0000000000e1",
+  "versionId": "00000000-0000-4000-8000-0000000001e1",
+  "workspaceId": "00000000-0000-4000-8000-000000000000",
+  "title": "Exemple : créer une opportunité dans Acme CRM",
+  "locale": "fr",
+  "publishedAt": "2026-12-01T00:00:00.000Z",
+  "theme": {},
+  "variables": [],
+  "chapters": [],
+  "forms": [],
+  "allowedEmbedOrigins": [],
+  "trackUrl": null,
+  "steps": [
+    {
+      "id": "example-crm-1",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "1.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "Vos opportunités",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-1-h",
+          "x": 0.82249755859375,
+          "y": 0.03,
+          "w": 0.15250244140625,
+          "h": 0.0575,
+          "title": "Vos opportunités",
+          "body": "Toutes les affaires en cours sont ici. Cliquez sur « + Nouvelle opportunité ».",
+          "placement": "auto",
+          "action": {
+            "type": "next"
+          },
+          "cta": null,
+          "pulse": true
+        }
+      ]
+    },
+    {
+      "id": "example-crm-2",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "2.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "Nommez l’affaire",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-2-h",
+          "x": 0.421875,
+          "y": 0.198671875,
+          "w": 0.328125,
+          "h": 0.06,
+          "title": "Nommez l’affaire",
+          "body": "Un nom court, que toute l’équipe reconnaîtra.",
+          "placement": "auto",
+          "action": {
+            "type": "next"
+          },
+          "cta": null,
+          "pulse": true
+        }
+      ]
+    },
+    {
+      "id": "example-crm-3",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "3.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "Enregistrez",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-3-h",
+          "x": 0.6603759765625,
+          "y": 0.47328125,
+          "w": 0.0896240234375,
+          "h": 0.0575,
+          "title": "Enregistrez",
+          "body": "Entreprise, montant et étape sont remplis : il ne reste qu’à enregistrer.",
+          "placement": "auto",
+          "action": {
+            "type": "next"
+          },
+          "cta": null,
+          "pulse": true
+        }
+      ]
+    },
+    {
+      "id": "example-crm-4",
+      "chapterId": null,
+      "kind": "image",
+      "image": {
+        "url": "4.webp",
+        "width": 1280,
+        "height": 800
+      },
+      "snapshotUrl": null,
+      "beforeAfter": null,
+      "title": "C’est fait",
+      "body": "",
+      "blurs": [],
+      "zoom": null,
+      "cta": null,
+      "gateFormId": null,
+      "hotspots": [
+        {
+          "id": "example-crm-4-h",
+          "x": 0.196875,
+          "y": 0.28009765625,
+          "w": 0.778125,
+          "h": 0.06798828125,
+          "title": "C’est fait",
+          "body": "La nouvelle opportunité apparaît en tête de liste. Voilà une démo TutoClick : à vous de créer la vôtre.",
+          "placement": "auto",
+          "action": {
+            "type": "none"
+          },
+          "cta": null,
+          "pulse": false
+        }
+      ]
+    }
+  ]
+}

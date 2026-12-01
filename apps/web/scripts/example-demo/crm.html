@@ -1,0 +1,290 @@
+<!doctype html>
+<!--
+  EMPTY-01 : produit fictif « Acme CRM » pour la démo d'exemple (« Voir un exemple » de la page Démos).
+  Page maison, données fictives (Acme, example.com) ; aucune ressource externe. Les textes viennent de
+  example-capture.cjs (?lang=fr|en) ; l'écran affiché vient de ?screen=list|form|filled|done.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Acme CRM</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #1f2430;
+        background: #f4f6fa;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        height: 100vh;
+      }
+      nav {
+        padding: 20px 14px;
+        background: #1e2b4a;
+        color: #d9e0ef;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 6px 24px;
+        font-weight: 700;
+        font-size: 16px;
+        color: #fff;
+      }
+      .logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #4f7cff, #7a5cff);
+      }
+      nav a {
+        display: block;
+        padding: 8px 10px;
+        border-radius: 8px;
+        color: inherit;
+        text-decoration: none;
+      }
+      nav a.on {
+        background: #2d3e66;
+        color: #fff;
+        font-weight: 600;
+      }
+      main {
+        position: relative;
+        padding: 28px 36px;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 8px;
+        background: #3d63f0;
+        color: #fff;
+        font:
+          600 14px system-ui,
+          sans-serif;
+      }
+      .btn.ghost {
+        background: #fff;
+        color: #1f2430;
+        box-shadow: inset 0 0 0 1px #cfd5e2;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .kpi {
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+      }
+      .kpi b {
+        display: block;
+        font-size: 22px;
+      }
+      .kpi span {
+        color: #5b6478;
+        font-size: 13px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+      }
+      th,
+      td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #edf0f5;
+      }
+      th {
+        color: #5b6478;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .p1 {
+        background: #e7edff;
+        color: #2c4fd6;
+      }
+      .p2 {
+        background: #fff1d6;
+        color: #8a5a00;
+      }
+      .p3 {
+        background: #ddf5e6;
+        color: #1b7340;
+      }
+      tr.new td {
+        background: #f0f5ff;
+      }
+      .veil {
+        position: absolute;
+        inset: 0;
+        background: rgb(20 28 48 / 35%);
+      }
+      .modal {
+        position: absolute;
+        top: 70px;
+        left: 50%;
+        width: 460px;
+        transform: translateX(-50%);
+        padding: 24px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+      }
+      .modal h2 {
+        margin: 0 0 18px;
+        font-size: 18px;
+      }
+      label {
+        display: block;
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .input {
+        display: flex;
+        align-items: center;
+        height: 40px;
+        margin-bottom: 14px;
+        padding: 0 12px;
+        border: 1px solid #cfd5e2;
+        border-radius: 8px;
+        color: #8b93a6;
+      }
+      .input.filled {
+        color: #1f2430;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .acts {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .toast {
+        position: absolute;
+        right: 36px;
+        bottom: 28px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: #1b7340;
+        color: #fff;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <nav>
+        <div class="brand"><span class="logo"></span>Acme CRM</div>
+        <a data-t="navHome">Accueil</a>
+        <a data-t="navContacts">Contacts</a>
+        <a class="on" data-t="navDeals">Opportunités</a>
+        <a data-t="navReports">Rapports</a>
+        <a data-t="navSettings">Paramètres</a>
+      </nav>
+      <main>
+        <header>
+          <h1 data-t="title">Opportunités</h1>
+          <button class="btn" id="new" data-t="new">+ Nouvelle opportunité</button>
+        </header>
+        <div class="kpis">
+          <div class="kpi"><b>12</b><span data-t="kpiOpen">En cours</span></div>
+          <div class="kpi"><b id="won">5</b><span data-t="kpiWon">Gagnées ce mois</span></div>
+          <div class="kpi"><b>48 200 €</b><span data-t="kpiAmount">Montant en jeu</span></div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-t="colName">Nom</th>
+              <th data-t="colCompany">Entreprise</th>
+              <th data-t="colAmount">Montant</th>
+              <th data-t="colStage">Étape</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="layer"></div>
+      </main>
+    </div>
+    <script>
+      const p = new URLSearchParams(location.search);
+      const T = JSON.parse(decodeURIComponent(p.get('t') || '%7B%7D'));
+      const screen = p.get('screen') || 'list';
+      document.documentElement.lang = p.get('lang') || 'fr';
+      for (const el of document.querySelectorAll('[data-t]'))
+        if (T[el.dataset.t]) el.textContent = T[el.dataset.t];
+      const rows = [
+        [T.r1, 'Globex', '9 600 €', T.s1, 'p1'],
+        [T.r2, 'Initech', '14 000 €', T.s2, 'p2'],
+        [T.r3, 'Umbrella', '6 400 €', T.s3, 'p3'],
+        [T.r4, 'Stark & Co', '18 200 €', T.s1, 'p1'],
+      ];
+      if (screen === 'done') rows.unshift([T.newName, 'Acme', '12 000 €', T.s1, 'p1', 'new']);
+      document.getElementById('rows').innerHTML = rows
+        .map(
+          ([n, c, a, s, cls, row]) =>
+            `<tr class="${row || ''}"><td>${n}</td><td>${c}</td><td>${a}</td><td><span class="pill ${cls}">${s}</span></td></tr>`,
+        )
+        .join('');
+      const filled = screen === 'filled';
+      if (screen === 'form' || filled)
+        document.getElementById('layer').innerHTML =
+          `<div class="veil"></div><div class="modal" role="dialog">
+          <h2>${T.modalTitle}</h2>
+          <label>${T.fName}</label><div class="input${filled ? ' filled' : ''}" id="f-name">${filled ? T.newName : T.fNamePh}</div>
+          <label>${T.fCompany}</label><div class="input${filled ? ' filled' : ''}">${filled ? 'Acme' : T.fCompanyPh}</div>
+          <div class="row"><div><label>${T.fAmount}</label><div class="input${filled ? ' filled' : ''}">${filled ? '12 000 €' : '0 €'}</div></div>
+          <div><label>${T.fStage}</label><div class="input filled">${T.s1}</div></div></div>
+          <div class="acts"><button class="btn ghost">${T.cancel}</button><button class="btn" id="save">${T.save}</button></div>
+        </div>`;
+      if (screen === 'done')
+        document.getElementById('layer').innerHTML = `<div class="toast" id="toast">${T.toast}</div>`;
+    </script>
+  </body>
+</html>
