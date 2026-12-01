@@ -180,7 +180,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     const txt = (await limit.count()) ? await limit.innerText() : '';
     ok(
       JSON.stringify(sent).split('"id":').length - 1 === 100 &&
-        /^Analyse limitée aux 100 premiers textes sur 12\d : .* à partir de l’étape 2/.test(txt),
+        /^Analyse limitée aux 100 premiers textes sur\s12\d : .* à partir de l’étape 2/.test(txt),
       `Limite de 100 textes : dite dans le panneau (« ${txt} »)`,
     );
     if (SHOTS) await p2.screenshot({ path: `${SHOTS}/l30-04-limite${sfx}.png` });
