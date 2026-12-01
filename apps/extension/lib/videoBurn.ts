@@ -43,6 +43,21 @@ export function drawMasked(
   for (const m of masks) for (const r of rectsAt(m, t)) coverRect(ctx, video, r, width, height);
 }
 
+/** Graphe audio démarré (état « running »), ou null s'il ne démarre pas en `waitMs`. */
+export async function startAudio(waitMs = 1000): Promise<AudioContext | null> {
+  let ctx: AudioContext;
+  try {
+    ctx = new AudioContext();
+  } catch {
+    return null;
+  }
+  if (ctx.state !== 'running')
+    await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, waitMs))]);
+  if (ctx.state === 'running') return ctx;
+  void ctx.close().catch(() => undefined);
+  return null;
+}
+
 export async function burnVideo(
   blob: Blob,
   masks: VideoMask[],
@@ -66,14 +81,16 @@ export async function burnVideo(
     if (!ctx) throw new Error('Canvas 2D indisponible');
     drawMasked(ctx, video, masks, 0, width, height);
     const tracks = [...canvas.captureStream(30).getVideoTracks()];
-    // Le son passe par un graphe audio non relié aux haut-parleurs : rien n'est joué pendant la préparation
-    let audio: AudioContext | null = null;
-    try {
-      audio = new AudioContext();
+    // Le son passe par un graphe audio non relié aux haut-parleurs : rien n'est joué pendant la préparation.
+    // Sans geste de la personne, le navigateur crée ce graphe « suspendu » : la vidéo branchée dessus ne joue
+    // pas, la gravure ne finit jamais et le son est muet. On le démarre AVANT d'y brancher la vidéo ; s'il ne
+    // démarre pas, la vidéo est gravée sans son plutôt que de bloquer la préparation.
+    const audio = await startAudio();
+    if (audio) {
       const dest = audio.createMediaStreamDestination();
       audio.createMediaElementSource(video).connect(dest);
       tracks.push(...dest.stream.getAudioTracks());
-    } catch {
+    } else {
       video.muted = true;
     }
     const mime = pickMime((t) => MediaRecorder.isTypeSupported(t));

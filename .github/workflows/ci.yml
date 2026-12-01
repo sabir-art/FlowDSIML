@@ -617,6 +617,14 @@ jobs:
           cd apps/extension && node e2e/banc/autres-pages.cjs | tee /tmp/banc-autres-pages.log
           ! grep -q '^NOT OK' /tmp/banc-autres-pages.log
           grep -q '^ok - 11. axe' /tmp/banc-autres-pages.log
+      - name: Vidéo gravée avec son (diagnostic 2d) (graphe audio démarré avant la gravure ; bloqué, gravure sans son mais terminée)
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          cd apps/extension && node e2e/burn-audio.e2e.cjs | tee /tmp/e2e-ext-burn-audio.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-burn-audio.log
+          grep -q '^ok - vidéo gravée : son audible' /tmp/e2e-ext-burn-audio.log
       - name: Popup, variante B (EXT-02 §1.2) (types en liste décrite, options résumées, aides, erreur, clavier, aucun contrôle natif)
         if: always()
         env:
