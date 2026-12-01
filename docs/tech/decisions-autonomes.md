@@ -200,3 +200,24 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Contrôle** : `inspecteur` (PANELS=hotspots,cta,next), `editeur-donnees`, `branch`, `mouvement-regles`,
   `parcours`, `regles-partage`, `l48e-editeur`, `editor` ; `champs-focus`, `espacements`, `defilement-horizontal`
   filtrés sur l'éditeur.
+
+## 01/12 · INSPECTOR-01 v1.1 : planche Écran (Flou, Zoom, Projecteur, Recadrage, Image)
+
+- **Communs** : l'aide « ? » suit toujours le titre de section (portée et compte à droite) ; options des segmentés
+  à texte centrées ; aperçus (Zoom, Projecteur, Recadrage, Image) posés sur la surface du canevas avec 14 px
+  autour, poignées aux coins du cadre du Recadrage.
+- **Flou (fenêtre)** : en-tête « Zones floutées » de 48 px ; « Sur cette capture » en lignes de 36 px (icône, « Zone
+  N », taille en pixels, corbeille de 28 px), « Tracez un rectangle sur la capture » sous la liste (déplacé de sous
+  le canevas) ; la zone choisie : Effet (Flou, Pixels, Masque) et Intensité en lignes, l'information sur
+  l'incrustation derrière « ? » ; Forme, Teinte, Position et taille et « Appliquer à toutes les étapes » repliés
+  dans « Forme, teinte et position » (aucune fonction retirée). « Flou N » devient « Zone N », « Aplat » devient
+  « Masque » (libellés de la planche).
+- **Zoom** : H et V écrits « 50 % » (même champ que Position et taille) ; icône de « Centrer sur le hotspot ».
+- **Projecteur** : « Fixe si moins d'animations » dans sa propre section ; valeurs des curseurs en 600.
+- **Image** : icônes « Remplacer la capture » et « Ajouter une image » de la planche.
+- **Écarts restants** : poignée des curseurs à 20 px (COMP-01 §6, que la spec INSPECTOR ne change pas) au lieu de
+  14 px ; Intensité affichée en pixels (« 12 px ») au lieu d'un mot (« Forte ») : la valeur exacte reste lisible ;
+  section repliée du Flou en plus de la planche ; proportions des vignettes : celles de la capture fictive.
+- **Contrôle** : `inspecteur` (PANELS=zoom,spotlight,crop,image,blur), `flou-style`, `l12`, `l48e-editeur`,
+  `capture-recadrage`, `image-calques`, `projecteur` ; `champs-focus`, `espacements`, `defilement-horizontal`
+  filtrés sur l'éditeur ; `conformite` (Masque) mis à jour pour la CI.
