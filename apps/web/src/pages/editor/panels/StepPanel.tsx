@@ -1,7 +1,7 @@
 import { displayAddress } from '@flowdsiml/core';
 import { VoiceFields } from '../voice/VoiceFields';
 import { useConfirm } from '../../../components/ConfirmDialog';
-import { Lock, Presentation, Sparkles, Target, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Lock, Sparkles, Target, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DemoEditor } from '../useDemoEditor';
 import { asCta, asStepOptions, asZoom, type StepRow } from '../types';
@@ -17,7 +17,8 @@ import { HtmlFields } from '../html/HtmlFields';
 import { CaptureTabFields } from '../capture/CaptureFields';
 import { AnimationFields } from '../capture/AnimationFields';
 import { Select, Switch } from '@flowdsiml/ui';
-import { Help, Preview, SectionTitle } from '../../../components/inspector/Inspector';
+import { Preview, Row, Section, SectionTitle } from '../../../components/inspector/Inspector';
+import { StepBubble } from './StepBubble';
 
 export function StepPanel({
   editor,
@@ -58,6 +59,8 @@ export function StepPanel({
     .filter((h) => h.step_id === step.id)
     .sort((a, b) => a.position - b.position)[0];
   const catalog = useVarCatalog(editor.variables);
+  /** INSPECTOR-01 v1.1 : la bulle de l'étape (son premier hotspot) en tête du panneau Étape. */
+  const bubbleHs = firstHotspot;
 
   const last = index === editor.steps.length - 1;
   const textTitle = last ? t('editor.end.title') : t('editor.end.textTitle');
@@ -70,14 +73,22 @@ export function StepPanel({
       {dialog}
       {section === 'step' && (
         <>
-          <div className="sec">
-            <div className="sec-title">
-              {step.kind === 'text' ? textTitle : t('editor.stepN', { n: index + 1 })}
-            </div>
+          {/* INSPECTOR-01 v1.1 (Position sérielle, Pareto) : la bulle en tête, modifiable sur place */}
+          {bubbleHs && step.kind === 'image' && (
+            <StepBubble
+              editor={editor}
+              step={step}
+              index={index}
+              hotspot={bubbleHs}
+              catalog={catalog}
+              readOnly={readOnly}
+            />
+          )}
+          <Section title={step.kind === 'text' ? textTitle : t('editor.stepSec.title')}>
             <VarTextField
               singleLine
               id="st-title"
-              label={step.kind === 'text' ? t('editor.hs.title') : t('editor.stepTitle')}
+              label={step.kind === 'text' ? t('editor.hs.title') : t('editor.stepSec.name')}
               maxLength={200}
               catalog={catalog}
               canManage={!readOnly}
@@ -94,29 +105,79 @@ export function StepPanel({
                 })
               }
             />
-            {opts.aiText && step.kind !== 'text' && (
+            {opts.aiText && step.kind !== 'text' && !(bubbleHs && step.kind === 'image') && (
               <p className="ai-mention st-ai-mention">
                 <Sparkles aria-hidden="true" />
                 {t('ai.mention')}
               </p>
             )}
             {step.kind === 'text' && (
-              <>
-                <VarTextField
-                  id="st-body"
-                  label={t('editor.hs.text')}
-                  value={step.body}
-                  catalog={catalog}
-                  canManage={!readOnly}
-                  disabled={readOnly}
-                  onChange={(v) => editor.updateStep(step.id, { body: v })}
-                />
-              </>
+              <VarTextField
+                id="st-body"
+                label={t('editor.hs.text')}
+                value={step.body}
+                catalog={catalog}
+                canManage={!readOnly}
+                disabled={readOnly}
+                onChange={(v) => editor.updateStep(step.id, { body: v })}
+              />
             )}
+            {step.kind === 'image' && <AnimationFields editor={editor} step={step} readOnly={readOnly} row />}
+            <Row label={t('editor.chapter')} htmlFor="st-chapter">
+              <Select
+                id="st-chapter"
+                disabled={readOnly}
+                value={step.chapter_id ?? ''}
+                onChange={(e) => editor.updateStep(step.id, { chapter_id: e.target.value || null })}
+              >
+                <option value="">{t('common.none')}</option>
+                {editor.chapters.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title || t('editor.untitled')}
+                  </option>
+                ))}
+              </Select>
+            </Row>
+            <Row
+              label={t('editor.gateShort')}
+              htmlFor="st-gate"
+              help={
+                editor.forms.length ? t('editor.gateForm') : `${t('editor.gateForm')}. ${t('editor.noForm')}`
+              }
+            >
+              <Select
+                id="st-gate"
+                disabled={readOnly || !editor.forms.length}
+                value={step.gate_form_id ?? ''}
+                onChange={(e) => editor.updateStep(step.id, { gate_form_id: e.target.value || null })}
+              >
+                <option value="">{editor.forms.length ? t('common.none') : t('editor.noFormShort')}</option>
+                {editor.forms.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.title}
+                  </option>
+                ))}
+              </Select>
+            </Row>
             {step.page_url && (
-              <p className="help sp-url">
-                {t('editor.capturedOn')} {step.page_url}
-              </p>
+              <div className="field st-page">
+                <span className="label">{t('editor.stepSec.page')}</span>
+                <span className="st-page__url" title={step.page_url}>
+                  {displayAddress(step.page_url) || step.page_url}
+                </span>
+                {/^https?:\/\//.test(step.page_url) && (
+                  <a
+                    className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+                    href={step.page_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('editor.stepSec.openPage')}
+                    data-tip={t('editor.stepSec.openPage')}
+                  >
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             )}
             {/* Lot B (recette UX §3.4) : adresse du cadre du navigateur, préremplie à la capture, à
                 modifier pour masquer une adresse interne */}
@@ -140,7 +201,7 @@ export function StepPanel({
                 </span>
               </div>
             )}
-          </div>
+          </Section>
 
           {step.kind === 'before_after' && (
             <BeforeAfterFields editor={editor} step={step} readOnly={readOnly} />
@@ -212,28 +273,22 @@ export function StepPanel({
 
       {section === 'step' && (step.kind === 'image' || step.kind === 'html') && (
         // L29 §3.5 : texte alternatif de la capture (lecteur, version accessible), facultatif
-        <div className="sec">
-          <SectionTitle help={t('editor.alt.help', { title: step.title || t('editor.untitled') })}>
-            {t('editor.alt.section')}
-          </SectionTitle>
-          <div className="field">
-            <label htmlFor="st-alt">{t('editor.alt.short')}</label>
-            <textarea
+        <Section
+          title={t('editor.alt.section')}
+          help={t('editor.alt.help', { title: step.title || t('editor.untitled') })}
+        >
+          <Row label={t('editor.alt.short')} htmlFor="st-alt">
+            <input
               id="st-alt"
-              className="textarea input-sm"
-              rows={2}
+              className="input"
               maxLength={250}
               disabled={readOnly}
               placeholder={t('editor.alt.default', { title: step.title || t('editor.untitled') })}
-              aria-describedby="st-alt-n"
               value={step.alt_text ?? ''}
               onChange={(e) => editor.updateStep(step.id, { alt_text: e.target.value || null })}
             />
-            <span className="insp-count" id="st-alt-n">
-              {t('editor.alt.count', { n: (step.alt_text ?? '').length })}
-            </span>
-          </div>
-        </div>
+          </Row>
+        </Section>
       )}
 
       {section === 'zoom' && step.kind === 'image' && (
@@ -368,66 +423,16 @@ export function StepPanel({
         </>
       )}
 
-      {section === 'step' && step.kind === 'image' && (
-        <AnimationFields editor={editor} step={step} readOnly={readOnly} />
-      )}
       {section === 'image' && step.kind === 'image' && (
         <CaptureTabFields editor={editor} step={step} readOnly={readOnly} />
       )}
       {/* L28-02 : voix off ajoutée après coup (toutes les étapes ; vidéo : remplace la piste son) */}
       {section === 'voice' && <VoiceFields editor={editor} step={step} readOnly={readOnly} />}
 
-      {section === 'step' && (
-        <>
-          <div className="sec">
-            <SectionTitle>{t('editor.end.organisation')}</SectionTitle>
-            <div className="field">
-              <label htmlFor="st-chapter">{t('editor.chapter')}</label>
-              <Select
-                id="st-chapter"
-                disabled={readOnly}
-                value={step.chapter_id ?? ''}
-                onChange={(e) => editor.updateStep(step.id, { chapter_id: e.target.value || null })}
-              >
-                <option value="">{t('common.none')}</option>
-                {editor.chapters.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title || t('editor.untitled')}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div className="field">
-              <label htmlFor="st-gate">
-                {t('editor.gateShort')}
-                <Help
-                  text={
-                    editor.forms.length
-                      ? t('editor.gateForm')
-                      : `${t('editor.gateForm')}. ${t('editor.noForm')}`
-                  }
-                />
-              </label>
-              <Select
-                id="st-gate"
-                disabled={readOnly || !editor.forms.length}
-                value={step.gate_form_id ?? ''}
-                onChange={(e) => editor.updateStep(step.id, { gate_form_id: e.target.value || null })}
-              >
-                <option value="">{editor.forms.length ? t('common.none') : t('editor.noFormShort')}</option>
-                {editor.forms.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.title}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-
-          <div className="sec">
-            <GuidedStepFields editor={editor} step={step} index={index} readOnly={readOnly} />
-          </div>
-        </>
+      {section === 'step' && step.kind === 'text' && (
+        <div className="sec">
+          <GuidedStepFields editor={editor} step={step} index={index} readOnly={readOnly} />
+        </div>
       )}
 
       {/* L25-10 : « Suite de l'étape » (un menu de choix a ses propres règles, L22-09) */}
@@ -444,17 +449,18 @@ export function StepPanel({
       {/* L22-01 : notes du présentateur, jamais publiées ni exportées */}
       {section === 'step' && (
         <>
-          <div className="sec notes-sec">
-            <div className="sec-title">
-              <Presentation aria-hidden="true" />
-              {t('editor.notes.title')}
-              <Help text={t('editor.notes.help')} />
-              <span className="lock">
+          {/* L22-01 : notes du présentateur, jamais publiées ni exportées (planche v1.1 : « Notes de l'étape ») */}
+          <Section
+            className="notes-sec"
+            title={t('editor.notesStep.title')}
+            scope={
+              <>
                 <Lock aria-hidden="true" />
                 {t('editor.notes.private')}
-              </span>
-            </div>
-            <div className="field">
+              </>
+            }
+          >
+            <div className="field field--full">
               <label className="sr-only" htmlFor="st-notes">
                 {t('editor.notes.label')}
               </label>
@@ -463,13 +469,18 @@ export function StepPanel({
                 className="textarea"
                 maxLength={1000}
                 readOnly={readOnly}
+                placeholder={t('editor.notesStep.placeholder')}
+                aria-describedby="st-notes-h"
                 value={step.presenter_notes ?? ''}
                 onChange={(e) =>
                   editor.updateStep(step.id, { presenter_notes: e.target.value.slice(0, 1000) })
                 }
               />
+              <span className="sr-only" id="st-notes-h">
+                {t('editor.notes.help')}
+              </span>
             </div>
-          </div>
+          </Section>
           {/* L48-E §3 : « Supprimer l'étape » en pied du panneau Étape, avec confirmation */}
           {!readOnly && (
             <div className="sp-foot">

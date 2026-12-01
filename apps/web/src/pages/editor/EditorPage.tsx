@@ -1512,7 +1512,10 @@ export function EditorPage() {
                 ? t('editor.hs.titleN', { n: subHotspot.n })
                 : selectedForm
                   ? t('editor.leadForm')
-                  : t(`editor.rail.${panel}`)
+                  : // INSPECTOR-01 v1.1 : le panneau Étape porte le numéro de l'étape (« Étape 1 »)
+                    panel === 'step' && step && step.kind !== 'text'
+                    ? t('editor.stepN', { n: editor.steps.indexOf(step) + 1 })
+                    : t(`editor.rail.${panel}`)
             }
             back={
               subHotspot

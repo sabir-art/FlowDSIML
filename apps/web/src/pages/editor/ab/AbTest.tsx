@@ -1,3 +1,4 @@
+import { Help } from '../../../components/inspector/Inspector';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GitBranch } from 'lucide-react';
@@ -180,15 +181,17 @@ export function AbSection({
     return (
       <div className="sec ab-sec">
         {dialog}
-        <div className="sec-title">{t('editor.ab.title')}</div>
-        {/* L45 (E7) : texte → son bouton à 12 px */}
-        <div className="fd-stack fd-stack--action">
-          <p className="help">{t('editor.ab.intro')}</p>
+        {/* INSPECTOR-01 v1.1 : « Test A/B » et son action sur une ligne, l'explication derrière « ? » */}
+        <div className="ab-row">
+          <span className="label">
+            <span id="ab-t">{t('editor.ab.title')}</span>
+            <Help text={t('editor.ab.intro')} />
+          </span>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
-            disabled={readOnly || busy || !!test}
+            className="btn btn-sm line"
             aria-describedby={test ? 'ab-busy' : undefined}
+            disabled={readOnly || busy || !!test}
             onClick={() => void start()}
           >
             <GitBranch aria-hidden="true" />
