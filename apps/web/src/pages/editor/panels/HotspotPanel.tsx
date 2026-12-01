@@ -6,7 +6,7 @@ import { asSettings, type HotspotRow, type Selection, freeSpotlightOf } from '..
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { Switch } from '@flowdsiml/ui';
 import { Section, SectionTitle } from '../../../components/inspector/Inspector';
-import { BubblePreview } from './StepBubble';
+import { BubblePreview, BubbleRows } from './StepBubble';
 
 /**
  * Panneau « Hotspot sélectionné » (INSPECTOR-01 v1.1) : Bulle, Guidage, Position et taille, puis le pied. Recette
@@ -51,6 +51,8 @@ export function HotspotPanel({
             catalog={catalog}
             readOnly={readOnly}
           />
+          {/* Recette du 01/12 : Position et Bouton de la bulle, pour chaque hotspot (mêmes lignes qu'Étape) */}
+          <BubbleRows editor={editor} index={index} hotspot={hotspot} readOnly={readOnly} />
         </Section>
       )}
 

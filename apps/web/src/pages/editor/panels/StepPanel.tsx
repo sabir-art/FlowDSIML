@@ -4,7 +4,7 @@ import { useConfirm } from '../../../components/ConfirmDialog';
 import { ArrowUpRight, LocateFixed, Lock, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DemoEditor } from '../useDemoEditor';
-import { asCta, asStepOptions, asZoom, type StepRow } from '../types';
+import { asCta, asStepOptions, asZoom, type HotspotRow, type StepRow } from '../types';
 import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { CtaFields } from './CtaFields';
@@ -29,7 +29,10 @@ export function StepPanel({
   readOnly,
   ab,
   section,
+  ctaHotspot,
 }: {
+  /** Recette du 01/12 : hotspot sélectionné dont le panneau Bouton d'action règle le bouton (« Sur : Hotspot N »). */
+  ctaHotspot?: HotspotRow;
   editor: DemoEditor;
   step: StepRow;
   index: number;
@@ -223,13 +226,28 @@ export function StepPanel({
           {/* INSPECTOR-01 v1.1 : le nom du panneau suffit ; l'écran de fin garde « Bouton principal » */}
           {step.kind === 'text' && <SectionTitle>{t('editor.end.primary')}</SectionTitle>}
           <CtaFields
-            idPrefix="st"
+            idPrefix={ctaHotspot ? 'hs' : 'st'}
             preview
             catalog={catalog}
             label={t('editor.end.showButton')}
-            value={asCta(step.cta)}
+            value={asCta(ctaHotspot ? ctaHotspot.cta : step.cta)}
             disabled={readOnly}
-            onChange={(v) => editor.updateStep(step.id, { cta: v })}
+            onChange={(v) =>
+              ctaHotspot
+                ? editor.updateHotspot(ctaHotspot.id, { cta: v })
+                : editor.updateStep(step.id, { cta: v })
+            }
+            target={
+              ctaHotspot
+                ? t('editor.ctaOnHotspot', {
+                    n:
+                      editor.hotspots
+                        .filter((h) => h.step_id === step.id)
+                        .sort((a, b) => a.position - b.position)
+                        .findIndex((h) => h.id === ctaHotspot.id) + 1,
+                  })
+                : undefined
+            }
           />
         </div>
       )}

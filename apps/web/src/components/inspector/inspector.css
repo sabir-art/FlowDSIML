@@ -2133,3 +2133,17 @@
   padding-inline: 4px;
   font-size: 12px;
 }
+/* Bouton d'action d'un hotspot : ligne « Sur : Hotspot N » sous l'interrupteur */
+:root .mk .ed-tool .insp-cta-target {
+  display: grid;
+  grid-template-columns: var(--fd-insp-label-w) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  min-height: 32px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+:root .mk .ed-tool .insp-cta-target > .label {
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-insp-label);
+}
