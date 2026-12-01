@@ -4,18 +4,10 @@
   display: flex;
   flex-direction: column;
 }
+/* INSPECTOR-01 v1.1 : titres, écarts et actions du langage commun (inspector.css) */
 .mk .imgp-sec {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-.mk .ed-tool .imgp-sec > .sec-title {
-  margin-bottom: 0;
-  font: 600 13px var(--fd-font-sans);
-  letter-spacing: 0;
-  text-transform: none;
-  min-height: 32px;
-  color: var(--fd-color-text);
 }
 /* Capture de l'étape : vignette de 56 × 36, nom et taille, « Remplacer… » */
 .mk .imgp-cap {
@@ -59,14 +51,8 @@
   font-size: 12px;
 }
 /* État vide : encart sunken, icône, texte, bouton */
-.mk .imgp-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 16px;
-  border-radius: 10px;
-  background: var(--fd-color-surface-sunken);
+.mk .imgp-empty .help {
+  margin: 0;
 }
 .mk .imgp-empty > svg {
   width: 20px;
@@ -262,4 +248,8 @@
 }
 .mk .imgp-set > .sec > .help {
   display: none;
+}
+/* Réglages de l'étape logés dans la section Capture : sans la remontée propre au panneau Étape */
+.mk .ed-tool .imgp .sp-panel {
+  margin-top: 0;
 }

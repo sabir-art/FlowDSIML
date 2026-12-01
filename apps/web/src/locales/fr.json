@@ -2277,7 +2277,10 @@
       "destLayer": "Image ajoutée sur l’étape « {{title}} »",
       "dropAdd": "Déposer pour ajouter une image",
       "dropReplace": "Déposer pour remplacer la capture",
-      "svgHelp": "Converti en image à la pose. L’original reste dans la médiathèque."
+      "svgHelp": "Converti en image à la pose. L’original reste dans la médiathèque.",
+      "replaceCapture": "Remplacer la capture",
+      "over": "Par-dessus la capture",
+      "none": "Aucune image ajoutée"
     },
     "arrival": {
       "ready_one": "Démo prête : {{count}} étape capturée",

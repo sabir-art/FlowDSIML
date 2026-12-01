@@ -56,15 +56,20 @@ const ARROW =
   await panel.waitFor();
   const cap = panel.getByRole('region', { name: 'Capture de l’étape' });
   ok(
-    /Capture/.test(await cap.innerText()) && /1\u202f100\u00a0×\u00a0750/.test(await cap.innerText()),
-    `capture : nom et taille (${(await cap.innerText()).replace(/\s+/g, ' ')})`,
+    // INSPECTOR-01 v1.1 : vignette nommée par le fichier, dimensions en portée du titre
+    (await cap.locator('figure.insp-preview').getAttribute('aria-label')) === 'Capture' &&
+      /1\u202f100\u00a0×\u00a0750/.test(await cap.locator('.insp-scope').innerText()),
+    `capture : vignette et taille (${(await cap.innerText()).replace(/\s+/g, ' ')})`,
   );
   const added = panel.locator('section[aria-labelledby="imgp-list"]');
   ok(
-    (await added.innerText()).includes(
-      'Ajoutez un logo, une flèche ou une illustration par-dessus la capture.',
-    ) && (await added.locator('#imgp-list').textContent()).trim() === 'Images ajoutées',
-    'aucune image : encart d’explication, titre sans compteur',
+    (await added.innerText()).includes('Aucune image ajoutée') &&
+      (await added.locator('.insp-help').getAttribute('data-tip')).startsWith(
+        'Ajoutez un logo, une flèche ou une illustration par-dessus la capture.',
+      ) &&
+      (await added.locator('#imgp-list').textContent()).trim() === 'Par-dessus la capture' &&
+      (await added.locator('.imgp-count').count()) === 0,
+    'aucune image : « Aucune image ajoutée », explication derrière « ? », titre sans compteur',
   );
   ok(
     (await page.locator('.canvas-hint').textContent()).trim() ===
@@ -79,8 +84,8 @@ const ARROW =
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/image-vide${sfx}-1440.png` });
 
-  // « Remplacer… » : trois entrées
-  await cap.getByRole('button', { name: 'Remplacer…' }).click();
+  // « Remplacer la capture » : trois entrées
+  await cap.getByRole('button', { name: 'Remplacer la capture' }).click();
   const menu = page.getByRole('menu');
   await menu.waitFor();
   ok(
@@ -130,8 +135,8 @@ const ARROW =
   );
   ok(
     (await added.locator('.imgp-row.is-on').count()) === 1 &&
-      (await added.locator('#imgp-list').textContent()).trim() === 'Images ajoutées · 1',
-    'liste : rangée choisie, compteur « · 1 »',
+      (await added.locator('.imgp-count').textContent()).trim() === '1',
+    'liste : rangée choisie, compte 1 à droite du titre',
   );
   ok(
     (await page.locator('.canvas-hint').textContent()).trim() === 'Image sélectionnée : fleche.svg.',

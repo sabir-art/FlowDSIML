@@ -774,3 +774,12 @@
 :root .mk .ed-tool .sp-panel.crop-panel {
   margin-top: 0;
 }
+
+/* Menu déroulant posé comme action pleine largeur (« Remplacer la capture », « Ajouter une image ») : à contour */
+:root .mk :is(.ed-tool, .blurm-side) .insp-act > .menu {
+  display: block;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-act > .menu > .menu-trigger {
+  width: 100%;
+  justify-content: center;
+}
