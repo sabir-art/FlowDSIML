@@ -487,7 +487,8 @@ const live = (n) => ({
     .click();
   // Le libellé choisi est déjà dans la fenêtre : on attend sa fermeture, puis la ligne mise à jour
   await page.getByRole('dialog', { name: 'Modifier l’alerte' }).waitFor({ state: 'detached' });
-  await page.getByText('Clic sur le bouton d’action', { exact: true }).waitFor();
+  // La ligne de la liste (le texte seul désigne aussi la valeur de la liste « Quand »)
+  await page.getByRole('button', { name: 'Clic sur le bouton d’action', exact: true }).waitFor();
   ok(state.tables.alerts[1].trigger === 'cta', 'alerte modifiée');
 
   // ===== ALERT-01 : canal « E-mail » des alertes (envoi d'e-mails configuré, clé factice) =====
