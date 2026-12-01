@@ -5,7 +5,7 @@ summary: Feedback, backlog, news, team and log
 audience: console
 ---
 
-Reserved for TutoClick team accounts that have a role in the console. Organization workspaces do not have access to it.
+Reserved for TutoClick team accounts that have a role in the console. Organisation workspaces do not have access to it.
 
 1. Open the account menu, then **Owner console**, in the **TutoClick team** group.
 2. **Overview**: key figures, help articles to watch and the team’s recent activity.
