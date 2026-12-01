@@ -637,7 +637,7 @@
   input.addEventListener('input', onInput);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } else if (e.key === 'Escape') closePanel(); });
   $('composer').addEventListener('submit', (e) => { e.preventDefault(); if (busy) stop(); else send(input.value); });
-  ['Rendre l’étape plus claire', 'Ajouter un quiz à la fin', 'Vérifier la cohérence des textes'].forEach((s, i) => { const b = el('button', 'btn', s); b.type = 'button';
+  ['Rendre l’étape plus claire', 'Proposer un titre de chapitre', 'Vérifier la cohérence des textes'].forEach((s, i) => { const b = el('button', 'btn', s); b.type = 'button';
     b.addEventListener('click', () => { if (isCut()) return; send(s); }); $('ai-starters').appendChild(b); });
   function applyCut(){ const c = isCut(); $('ai-cut').hidden = !c; input.disabled = c; $('ai-starters').querySelectorAll('button').forEach(b => c ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled'));
     if (c) { if (busy) stop(); orbTo('paused'); } else if (ui.state === 'paused') orbTo('stopped'); syncSend(); }

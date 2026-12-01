@@ -1,6 +1,6 @@
 # AGENT-01 : planche HD, alignée sur la v6 de Fable
 
-**Source** : v6 de Fable (`docs/ux/orbe-v6/`, branche du chef, commit 6fa75129). **Maquette qui fait foi** : `agent-01-hd.html`, la v6 corrigée sur les 6 points ci-dessous, sans autre changement. Toutes les données sont fictives (démo « Boutique en ligne », prénom « Camille »). La seule requête externe est three.js, comme dans la v6.
+**Source** : v6 de Fable (`docs/ux/orbe-v6/`, branche du chef, commit 6fa75129). **Maquette qui fait foi** : `agent-01-hd.html`, la v6 corrigée sur les 7 points ci-dessous, sans autre changement. Toutes les données sont fictives (démo « Boutique en ligne », prénom « Camille »). La seule requête externe est three.js, comme dans la v6.
 
 **Planches** : `planche-agent-01-clair.png` (Aura, clair) et `planche-agent-01-sombre.png`. 39 états par thème, capturés dans la maquette corrigée à DSF 2 en jouant les situations de la v6 (0 erreur de page) : 36 panneaux, puis les 3 fenêtres de confirmation C. Les captures clés en taille réelle sont dans `captures/` (confirmations, aide, menu Modèle et effort, non enregistré).
 
@@ -13,6 +13,7 @@
 | 3 | Étapes d'aide au tutoiement (« Clique sur… », « Ouvre… »), libellés inventés (« Protéger par mot de passe », « Exporter, puis CSV ») | Vouvoiement ; libellés réels de `fr.json` : **Partager** › **Accès** › **Avec un mot de passe** › **Enregistrer** › **Publier** ; **Analytics** › **Période** › **Exporter en CSV** | §3.2 |
 | 4 | Action sensible confirmée dans la carte (« Confirmation nécessaire », bouton rouge et Refuser) | Fenêtre **MODAL-01 par-dessus l'écran courant**, sans le changer : titre qui nomme l'action, quoi et combien, ligne « Réversible : … », boutons « Annuler » (focus par défaut) et l'action nommée en rouge. La carte affiche « En attente de votre confirmation ». Une fenêtre à la fois ; les suivantes attendent. | §1.1 classe C, §5 Confirmation C. La fenêtre est nécessaire au mot de passe, que la personne tape elle-même (§1.4). |
 | 5 | Voix off générée sur 5 étapes sans confirmation en mode « Appliquer et me laisser annuler » | Fenêtre « Générer la voix off de 5 étapes ? », avec le coût (10 crédits) et la réversibilité, **dans tous les modes**. Tant qu'elle n'est pas confirmée, la carte n'offre ni « Appliquer » ni « Tout appliquer ». | §1.2 : générer de l'audio consomme des crédits, donc C |
+| 7 | Suggestion de départ « Ajouter un quiz à la fin » | « Proposer un titre de chapitre » : les trois suggestions restent celles de l'app, à la demande du client (01/12) | §1.0 |
 | 6 | Espaces ordinaires avant « : » et entre un nombre et son unité | Espaces insécables à l'affichage | NUM-01 |
 
 ## 2. Repris de la v6 dans la spec
