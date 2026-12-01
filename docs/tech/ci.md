@@ -1,0 +1,65 @@
+# CI : comment elle est organisée
+
+Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-architecture.md`, axe 8.
+
+## Les tâches
+
+| Tâche | Contenu | Durée mesurée |
+|---|---|---|
+| Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, tests Deno | environ 2 min 30 |
+| Secrets | gitleaks sur tout l'historique | 30 s |
+| Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests | 1 min 30 |
+| Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 15 à 20 min attendues par part |
+| E2E publication | éditeur vers lecteur | 2 à 4 min |
+| E2E extension | manifeste figé, banc de capture | 6 min |
+
+La suite complète tourne à chaque push, sur toutes les branches, puis une fois chaque nuit.
+
+## Les 8 parts de la tâche « Accessibilité et e2e de l'app »
+
+Avant, cette tâche enchaînait 116 étapes sur une seule machine : 1 h 50. Les mêmes étapes sont
+maintenant réparties sur 8 machines (matrice `shard: [1..8]`). Chaque étape porte le numéro de sa
+part dans sa condition :
+
+```yaml
+- name: Nom de l'étape
+  if: ${{ !cancelled() && matrix.shard == 3 }}
+  run: cd apps/web && node e2e/mon-test.e2e.cjs
+```
+
+- La répartition équilibre les durées mesurées sur la CI verte du 1ᵉʳ décembre 2026 : environ
+  820 secondes de tests par part, plus 2 minutes d'installation.
+- Le test des espacements (19 minutes à lui seul) est lancé en deux étapes, `WIDTHS=1440` et
+  `WIDTHS=390`. Les deux réunies contrôlent exactement ce que l'étape unique contrôlait.
+- `!cancelled()` remplace `always()` : une étape en échec n'empêche pas les suivantes, mais une CI
+  annulée s'arrête tout de suite.
+- `fail-fast: false` : une part en échec n'arrête pas les autres. La CI donne la liste complète.
+- Le rapport axe-core (`a11y-report`) est publié par la part qui lance l'audit.
+
+### Ajouter une étape
+
+1. Écrire l'étape dans la tâche `a11y`, avec `if: ${{ !cancelled() && matrix.shard == N }}`.
+2. Choisir pour N la part la plus courte de la dernière CI verte (durées visibles dans l'onglet
+   Actions).
+3. Lancer `pnpm check:workflows` et `pnpm format:check`.
+
+Une étape sans numéro de part tournerait sur les 8 machines : ne jamais l'oublier.
+
+### Rééquilibrer
+
+Si une part dépasse 20 minutes, déplacer une ou deux de ses étapes vers la part la plus courte en
+changeant leur numéro. Si un seul test dépasse 10 minutes, le lancer en plusieurs étapes (par thème
+ou par largeur) plutôt que d'ajouter des machines.
+
+## Annulation des CI dépassées
+
+Un commit plus récent sur la même branche annule la CI en cours, sur `main` aussi. Seul le dernier
+commit est déployé : une CI annulée a la conclusion « cancelled », et `deploy.yml` ne déploie que sur
+« success ». La CI de nuit et la CI d'un push sont dans deux groupes différents et ne s'annulent pas.
+
+Conséquence à connaître : si des commits arrivent sur `main` toutes les dix minutes, aucun n'est
+déployé avant que le dernier ait fini sa CI. Intégrer par lots.
+
+## Règle : `main` rouge, on s'arrête
+
+Voir `CLAUDE.md` et `docs/tech/deploiement.md`.
