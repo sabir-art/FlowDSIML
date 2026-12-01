@@ -563,7 +563,7 @@
     "hotspots": "Hotspots",
     "noHotspot": "Aucun hotspot. Utilisez l'outil « Hotspot ».",
     "blurs": "Zones floutées",
-    "blurN": "Flou {{n}}",
+    "blurN": "Zone {{n}}",
     "capturedOn": "Capturé sur",
     "confirmDeleteStep": "Supprimer cette étape ?",
     "deleteStep": "Supprimer l'étape",
@@ -1194,7 +1194,7 @@
       "style": "Style de masquage",
       "blur": "Flou",
       "pixels": "Pixels",
-      "solid": "Aplat",
+      "solid": "Masque",
       "intensity": "Intensité",
       "intensityValue": "Intensité, valeur",
       "applyTo": "Appliquer à",
@@ -1230,7 +1230,8 @@
       "tint_plum": "Prune",
       "tint_blue": "Bleu",
       "tint_white": "Blanc",
-      "tintHelp": "Teinte à 30 % par-dessus le flou. Le texte masqué n’est jamais lisible, quelle que soit la teinte."
+      "tintHelp": "Teinte à 30 % par-dessus le flou. Le texte masqué n’est jamais lisible, quelle que soit la teinte.",
+      "moreFold": "Forme, teinte et position"
     },
     "blurTag": "Flou",
     "applyStyle": {
@@ -2196,7 +2197,9 @@
       "discard": "Abandonner",
       "zones": "Zones · {{count}}",
       "noZone": "Aucune zone",
-      "zonesTitle": "Zones floutées"
+      "zonesTitle": "Zones floutées",
+      "onCapture": "Sur cette capture",
+      "drawHint": "Tracez un rectangle sur la capture"
     },
     "notPublished": "Non publié",
     "stepMove": {
