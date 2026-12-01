@@ -394,7 +394,11 @@ export function VoiceFields({
         lang={lang}
         stepId={step.id}
         initialText={step.voice_transcript?.trim() || bubbleText(step, editor.hotspots)}
-        variables={editor.variables.map((v) => ({ key: v.key, default_value: v.default_value ?? '' }))}
+        variables={editor.variables.map((v) => ({
+          key: v.key,
+          label: v.label,
+          default_value: v.default_value ?? '',
+        }))}
         savedVoice={settings.aiVoice}
         hasVoice={!!step.voice_path}
         fromTranscript={!!step.voice_transcript?.trim()}
