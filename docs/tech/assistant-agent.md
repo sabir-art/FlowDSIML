@@ -553,13 +553,11 @@ Garde CI : le script refuse toute source dont le chemin commence par `docs/`, et
   - chaque fiche a un texte non vide ;
   - chaque clé i18n citée existe dans `fr.json` **et** `en.json`.
   - Une fiche ou une clé manquante d'un côté fait échouer le build.
-  - **Décision du chef** : les 23 articles n'existent aujourd'hui qu'en français. Pour ne pas bloquer A1, le contrôle
-    porte une **liste d'exceptions datée** :
-    - la base EN reprend l'article FR, marqué `lang: "fr"`, et l'agent répond en anglais ;
-    - la liste ne peut que raccourcir ;
-    - en parallèle, l'UX traduit les 23 articles dans `docs/ux/aide/en`. Le chef les copie dans `apps/web/src/aide/en/*.md`
-      à l'intégration, seule source lue. Chaque article traduit sort de la liste, et le contrôle refuse d'y remettre un
-      article.
+  - **Articles EN disponibles** : les 23 articles anglais sont sur main (f87db25e), dans `apps/web/src/aide/en`, en anglais
+    britannique, aligné sur `en.json`. Les noms de fichiers FR et EN sont déjà contrôlés par un test de parité.
+    - La **liste d'exceptions part vide dès A1** : toute fiche FR a sa fiche EN, sans repli.
+    - L'app ne charge pas encore `aide/en` (`import.meta.glob` ne lit que `src/aide/*.md`) : le script de la base d'aide
+      lit les deux dossiers lui-même. Le chargement dans l'app est un sujet à part, hors de l'agent.
 - **Injection** :
   - si la base compilée d'une langue tient sous ~25 000 jetons, elle va dans le prompt système, après les règles, avec un
     point de cache (`cache_control`) ;
@@ -649,7 +647,7 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 5. Liste des outils triée et stable : instantané du préfixe `tools`.
 6. `DEEP_LINKS` ⊂ routes de `App.tsx` et `ToolId`.
 7. Base d'aide à jour par rapport à ses sources, **aucune source sous `docs/`**, et **parité FR / EN** (fiches et clés
-   i18n, liste d'exceptions qui ne peut que raccourcir).
+   i18n ; liste d'exceptions vide).
 8. Correspondance d'effort complète pour chaque modèle texte du catalogue, et règles d'Auto par niveau présentes. Aucune
    valeur hors liste.
 9. **Capacités `later`** : chacune a un `link` de `DEEP_LINKS` et n'est jamais déclarée au modèle. La liste `later` couvre
@@ -718,6 +716,5 @@ Autre point : « Auto » par niveau se règle dans la Console, et l'interface n'
 - Ligne « Ce que l'assistant peut faire ici » construite à partir de la matrice effective renvoyée par le serveur.
 - Gardes CI 11 à 13. Points à trancher avec l'UX : la zone Commentaires et le nombre de zones (§1.8).
 
-**Base d'aide EN (décision du chef)** : liste d'exceptions datée, qui ne peut que raccourcir. L'UX dépose ses traductions
-dans `docs/ux/aide/en`, et le chef les copie dans `apps/web/src/aide/en` à l'intégration. La garde « rien sous `docs/` »
-reste donc valable (§4.2).
+**Base d'aide EN** : les 23 articles anglais sont sur main (`apps/web/src/aide/en`, f87db25e, anglais britannique). La
+liste d'exceptions part vide dès A1. La garde « rien sous `docs/` » reste valable (§4.2).
