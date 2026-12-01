@@ -18,7 +18,6 @@ import {
   Sun,
   Trash2,
   Upload,
-  Volume2,
 } from 'lucide-react';
 import { Select, Switch } from '@flowdsiml/ui';
 import { Help, SegmentedIcons, SectionTitle, Warning } from '../../../components/inspector/Inspector';
