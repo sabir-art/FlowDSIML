@@ -45,7 +45,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'aide de la spec, derrière « ? » (INSPECTOR-01 v1.1)',
   );
   await field.fill('Tableau de bord, menu Opportunités ouvert.');
-  ok((await p.locator('#st-alt-n').innerText()) === '42 / 250', 'compteur');
+  // Planche v1.1 : « Texte alt. » sur une ligne, sans compteur visible (250 caractères au plus)
+  ok((await field.evaluate((el) => el.tagName)) === 'INPUT', 'champ d’une ligne (planche v1.1)');
   for (let i = 0; i < 40 && !state.tables.steps.find((s) => s.id === step.id)?.alt_text; i++)
     await p.waitForTimeout(100);
   await p.waitForTimeout(1200);
