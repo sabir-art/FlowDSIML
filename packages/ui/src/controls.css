@@ -478,3 +478,11 @@
   cursor: not-allowed;
   opacity: 0.5;
 }
+/* Aide « ? » d'un interrupteur : au-dessus de l'entrée qui couvre la ligne, hors de son nom */
+.fd-switch__help {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  margin-left: 4px;
+  vertical-align: middle;
+}
