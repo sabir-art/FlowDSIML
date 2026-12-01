@@ -113,6 +113,7 @@ export function useDemoEditor(demoId: string) {
   // Écrit les modifications en attente avant de quitter la page.
   // Reprise des écritures refusées au retour du réseau.
   useEffect(() => {
+    saves.current.resume();
     const handler = () => void flush();
     window.addEventListener('beforeunload', handler);
     window.addEventListener('online', handler);
@@ -120,6 +121,8 @@ export function useDemoEditor(demoId: string) {
       window.removeEventListener('beforeunload', handler);
       window.removeEventListener('online', handler);
       void flush();
+      // Page quittée : plus de nouvel essai à minuterie
+      saves.current.dispose();
     };
   }, [flush]);
 
