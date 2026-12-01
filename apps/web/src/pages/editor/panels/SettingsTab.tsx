@@ -157,13 +157,14 @@ export function SettingsTab({
         icon={<Play />}
         title={t('editor.settings.reading')}
         summary={[
-          t(`editor.advanced.mode.${settings.mode ?? 'walkthrough'}`).toLowerCase(),
           autoplay.enabled
             ? t('editor.settings.sumAuto', { s: String(autoplay.delayMs / 1000).replace('.', ',') })
             : t('editor.settings.sumAutoOff'),
           wsGlossary && settings.glossary !== false ? t('editor.settings.glossary').toLowerCase() : null,
         ]
           .filter(Boolean)
+          // Recette du lot 6 : 2 éléments au plus, jamais coupé par « … »
+          .slice(0, 2)
           .join(' · ')}
       >
         {/* Recette du lot 6 : le mode lecture vient de Design */}
