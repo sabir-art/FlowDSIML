@@ -48,6 +48,18 @@ describe('articles d’aide connus en base', () => {
       ...new Set(blocks.flatMap((b) => [...b.matchAll(/'([a-z0-9-]+)'/g)].map((x) => x[1]))),
     ].sort();
     expect(slugs).toEqual(ARTICLES.map((a) => a.slug).sort());
-    expect(readdirSync(resolve(__dirname, '../aide')).length).toBe(ARTICLES.length);
+    expect(readdirSync(resolve(__dirname, '../aide')).filter((f) => f.endsWith('.md')).length).toBe(
+      ARTICLES.length,
+    );
+  });
+});
+
+describe('aide en anglais', () => {
+  it('apps/web/src/aide/en a exactement les mêmes articles que le français', () => {
+    const md = (d: string) =>
+      readdirSync(resolve(__dirname, d))
+        .filter((f) => f.endsWith('.md'))
+        .sort();
+    expect(md('../aide/en')).toEqual(md('../aide'));
   });
 });
