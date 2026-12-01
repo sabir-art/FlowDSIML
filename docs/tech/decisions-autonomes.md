@@ -311,3 +311,7 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Contrôle** : `variables` (« Sur : Hotspot 1 »), `editor`, `l48e-editeur`, `l12`, `bulle-precedent`,
   `assistance-ia`, `vague-b`, `arrivee-capture`, `inspecteur` ; `champs-focus`, `espacements`,
   `defilement-horizontal` filtrés sur l'éditeur.
+- **Contre-recette des lots 5 et 6** : orbe de 24 px de l'en-tête de l'Assistant coupé à son cercle (plus de
+  trait hors du disque) ; résumé de Lecture limité à 2 éléments (« auto désactivée · glossaire »), jamais coupé.
+  `orbe-assistant-voix` aligné : 24 px dans l'en-tête, icône de la source (pas d'orbe) dans la carte « Voix en
+  place » (planche v1.1).
