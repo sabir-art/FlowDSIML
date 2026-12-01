@@ -242,3 +242,39 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Contrôle** : `inspecteur` (PANELS=design,assistant,settings), `assistant`, `editor`, `composeur`, `theme`,
   `styles`, `marque`, `captures-a2`, `l49-reglage`, `capture-cadre`, `sandbox-vivant-reglages` ; `champs-focus`,
   `espacements`, `defilement-horizontal` filtrés.
+
+## 01/12 · INSPECTOR-01 v1.1 : passage de correction unique (recettes des lots 1 à 5)
+
+- **Contexte** : recettes UX des lots 1 à 4 (messages du chef de 20 h 20 à 22 h 27) et source HTML/CSS de l'UX
+  (origin/claude/ux-design-system, c5ce2924, `docs/ux/propositions/inspector-01/source/`).
+- **Communs** :
+  - aperçu de la bulle aux mesures de `.bub` (titre 13 px, texte 12,5 px, interligne 1,45, 10 × 12 px, rayon 12),
+    pastille de variable bleue dans l'aperçu (`.bub .var`), couleurs du lecteur ; « Généré par IA, à vérifier »
+    (icône) et « Modifier dans l'aperçu » sur une ligne ;
+  - « ? » à 4 px du libellé partout (le bouton garde sa cible : son retrait intérieur fait l'écart) ;
+  - apostrophe typographique ’ dans tous les textes de l'éditeur et de l'Assistant (`editor.*`, `ai.*`) ;
+  - texte indicatif des champs à variables : il ne s'affichait nulle part (`attr()` lu sur le paragraphe au lieu
+    de la zone) ; corrigé.
+- **Voix off** : 8 px du compteur à « Synthèse », 12 px de « Synthèse » à « Régénérer la voix » (deux états) ;
+  Lecteur : lignes de 32 px au pas de 40 ; onde jusqu'à 12 px de la durée.
+- **Étape** : « Aucun » gris dans Chapitre et Lead (et « Aucun » au lieu de « Aucun formulaire ») ; texte alt.
+  indicatif sans point ; section repliée « Boutons de la bulle » entre Bulle et Étape, fermée, résumé
+  « Précédent · Suivant » (libellés, Afficher « Précédent », appliquer à toutes, copier ce style).
+- **Hotspot** : les 4 sections repliées sont retirées ; le panneau s'arrête à Position et taille. Position et
+  Bouton : Bulle d'Étape ; bouton d'appel à l'action : panneau Bouton d'action ; voix : Voix off ; rédaction
+  assistée (Rédiger, Raccourcir, Corriger, L30-02) : panneau Assistant, sous les suggestions de l'état vide.
+- **Points d'intérêt** : « Ajouter un hotspot » à 32 px ; le dernier point ouvert reste surligné au retour à la
+  liste (capture : 2 points, le n° 1 sélectionné).
+- **Bouton d'action** : Lien vide avec « https:// » en texte indicatif gris ; pas de contour au repos sur Libellé
+  (le contour de la capture précédente était le focus laissé par la saisie du script de capture).
+- **e2e de la CI** : `bulle-precedent` (section « Boutons de la bulle »), `presentateur-complet` (section repliée
+  des Réglages, déjà corrigé), `onboarding-import` (« Remplacer la capture », libellé de la planche) ; `l12`
+  vérifie l'outil hotspot par le mode du canevas.
+- **Écarts restants** :
+  - 8 px entre deux lignes et du titre au contenu (§18.6) : du titre du Lecteur à la ligne Style, 32 px au lieu de
+    26 ;
+  - état « écoute » de la voix : non capturé (l'audio fictif ne se lit pas dans le navigateur de capture) ; le
+    code (icône pause, onde lue en couleur de marque, « 0:02 / 0:04 ») est couvert par `voix-off` ;
+  - un hotspot autre que le premier n'a plus de Position ni de Bouton dans l'inspecteur (Bulle d'Étape = premier
+    hotspot) ; un bouton d'appel à l'action posé sur un hotspot ne se règle plus que par Bouton d'action (étape) :
+    à confirmer par l'UX.
