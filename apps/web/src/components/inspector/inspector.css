@@ -2159,3 +2159,12 @@
 :root .mk .ed-tool .insp-fold__sum {
   text-overflow: clip;
 }
+/* Actions à contour (.btn.line) : le contour est l'ombre intérieure ; sans bordure transparente, il fait toute la
+   hauteur du bouton (32 px visibles, et non 30) */
+:root .mk :is(.ed-tool, .blurm-side) .btn.line {
+  border-width: 0;
+}
+/* Carte « Nouvelle voix » : les deux actions sans bordure, à parts égales */
+:root .mk .ed-tool .voice-sec .vo-fresh__main > .btn {
+  border-width: 0;
+}
