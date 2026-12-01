@@ -41,7 +41,9 @@ export function RectFields({
           <PctField
             key={k}
             id={`${id}-${k}`}
-            k={k}
+            short={t(`editor.rect.${k}Short`)}
+            long={t(`editor.rect.${k}`)}
+            min={k === 'w' || k === 'h' ? 1 : 0}
             value={Math.round(rect[k] * 1000) / 10}
             disabled={disabled}
             onValue={(v) => onChange(clampRect({ ...rect, [k]: v / 100 }))}
@@ -56,30 +58,34 @@ export function RectFields({
  * Planche v1.1 : « 24,3 % », nombre écrit à la française et unité collée au nombre. Champ texte décimal (la virgule
  * et le point sont acceptés) ; flèches haut et bas : ± 1 (Maj : ± 0,1). Le reflet invisible du nombre place l'unité.
  */
-function PctField({
+export function PctField({
   id,
-  k,
+  short,
+  long,
+  min = 0,
   value,
   disabled,
   onValue,
 }: {
   id: string;
-  k: (typeof KEYS)[number];
+  /** Lettre affichée dans le champ (X, Y, L, H…) et nom complet lu par le lecteur d'écran. */
+  short: string;
+  long: string;
+  min?: number;
   value: number;
   disabled?: boolean;
   onValue: (v: number) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const fmt = (v: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(v);
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? fmt(value);
-  const min = k === 'w' || k === 'h' ? 1 : 0;
   const parse = (s: string) => Number(s.replace(/[\s\u00a0\u202f%]/g, '').replace(',', '.'));
   return (
     <div className="insp-xywh__f insp-xywh__f--pct">
       <label htmlFor={id}>
-        <span aria-hidden="true">{t(`editor.rect.${k}Short`)}</span>
-        <span className="sr-only">{t(`editor.rect.${k}`)}</span>
+        <span aria-hidden="true">{short}</span>
+        <span className="sr-only">{long}</span>
       </label>
       <input
         id={id}

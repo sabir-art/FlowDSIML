@@ -1567,3 +1567,143 @@
   color: var(--fd-insp-meta);
   box-shadow: inset 0 0 0 1px var(--fd-color-danger);
 }
+
+/* Planche v1.1 : l'aide « ? » suit toujours le titre de section ; portée et compte à droite */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
+  justify-content: flex-start;
+}
+:root .mk :is(.ed-tool, .blurm-side) .sec-title > .insp-scope {
+  margin-left: auto;
+}
+/* Curseurs : valeur en 600, 12 px, 44 px à droite (planche v1.1 ; la poignée garde ses 20 px, COMP-01 §6) */
+:root .mk :is(.ed-tool, .blurm-side) .insp-slide__v {
+  min-width: 44px;
+  font-weight: 600;
+}
+
+/* Aperçu (Zoom, Projecteur, Recadrage) : vignette posée sur la surface du canevas, 14 px autour (planche v1.1) */
+:root .mk .ed-tool .insp-preview {
+  padding: 14px;
+}
+.insp-preview__img {
+  position: relative;
+}
+.insp-preview__img > img {
+  display: block;
+  border-radius: 4px;
+  width: 100%;
+  height: auto;
+}
+.insp-preview__h {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #7b8594;
+  border-radius: 1px;
+  background: #fff;
+}
+.insp-preview__h--tl {
+  top: -4px;
+  left: -4px;
+}
+.insp-preview__h--tr {
+  top: -4px;
+  right: -4px;
+}
+.insp-preview__h--bl {
+  bottom: -4px;
+  left: -4px;
+}
+.insp-preview__h--br {
+  right: -4px;
+  bottom: -4px;
+}
+/* Segmentés à texte : libellé centré dans son option (planche v1.1) */
+:root .mk :is(.ed-tool, .blurm-side) .segmented > button {
+  justify-content: center;
+  text-align: center;
+}
+
+/* ===== Flou (fenêtre, planche v1.1) ===== */
+:root .mk .blurm-side .blurm-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  box-shadow: inset 0 -1px 0 var(--fd-insp-sep);
+}
+:root .mk .blurm-side .blurm-side__title {
+  margin: 0;
+  font: 650 14px / 1.3 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .blurm-side .blurm-zones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .mk .blurm-side .blurm-zones > li.insp-li {
+  padding: 0 4px 0 0;
+}
+:root .mk .blurm-side .blurm-zones .blurm-zone {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--fd-color-text);
+  font: 500 13px var(--fd-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+:root .mk .blurm-side .blurm-zones .blurm-zone > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--fd-insp-label);
+}
+:root .mk .blurm-side .blurm-zones .insp-li__meta {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+:root .mk .blurm-side .blurm-zones .blurm-del {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .blurm-side .blurm-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .blurm-side .blurm-tip > svg {
+  width: 12px;
+  height: 12px;
+}
+:root .mk .blurm-side .blur-panel .field + .insp-slide {
+  margin-top: 8px;
+}
+:root .mk .blurm-side .blurm-side__head {
+  margin-top: -12px;
+}
+:root .mk .blurm-side .blur-panel > .sec:first-child {
+  margin-top: 0;
+  padding-top: 12px;
+}
+/* §18.6 : 8 px entre l'en-tête de la fenêtre et la liste (le retrait de la section complète les 16 px) */
+:root .mk .blurm-side .blurm-list-sec {
+  margin-top: 8px;
+  padding-top: 8px;
+}

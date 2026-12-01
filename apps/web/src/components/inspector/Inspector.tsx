@@ -229,6 +229,7 @@ export function Preview({
   frame,
   halo,
   dim,
+  handles,
   children,
 }: {
   src?: string;
@@ -239,36 +240,50 @@ export function Preview({
   halo?: { x: number; y: number; r: number } | null;
   /** Assombrissement autour du cadre ou du halo (0 à 1). */
   dim?: number;
+  /** Poignées aux quatre coins du cadre (Recadrage). */
+  handles?: boolean;
   children?: ReactNode;
 }) {
   const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
   const shade = dim === undefined ? undefined : `0 0 0 999px rgba(8, 8, 8, ${dim})`;
   return (
     <figure className="insp-preview" aria-label={alt}>
-      {src && <img src={src} alt="" />}
-      {frame && (
-        <span
-          className="insp-preview__frame"
-          style={{
-            left: pct(frame.x),
-            top: pct(frame.y),
-            width: pct(frame.w),
-            height: pct(frame.h),
-            boxShadow: shade,
-          }}
-        />
-      )}
-      {halo && (
-        <span
-          className="insp-preview__halo"
-          style={{
-            left: pct(halo.x - halo.r),
-            top: pct(halo.y),
-            width: pct(halo.r * 2),
-            boxShadow: shade,
-          }}
-        />
-      )}
+      {/* Planche v1.1 : la vignette posée sur la surface du canevas ; cadre et halo en fractions de l'image */}
+      <div className="insp-preview__img">
+        {src && <img src={src} alt="" />}
+        {frame && (
+          <span
+            className="insp-preview__frame"
+            style={{
+              left: pct(frame.x),
+              top: pct(frame.y),
+              width: pct(frame.w),
+              height: pct(frame.h),
+              boxShadow: shade,
+            }}
+          >
+            {handles && (
+              <>
+                <i className="insp-preview__h insp-preview__h--tl" />
+                <i className="insp-preview__h insp-preview__h--tr" />
+                <i className="insp-preview__h insp-preview__h--bl" />
+                <i className="insp-preview__h insp-preview__h--br" />
+              </>
+            )}
+          </span>
+        )}
+        {halo && (
+          <span
+            className="insp-preview__halo"
+            style={{
+              left: pct(halo.x - halo.r),
+              top: pct(halo.y),
+              width: pct(halo.r * 2),
+              boxShadow: shade,
+            }}
+          />
+        )}
+      </div>
       {children}
     </figure>
   );

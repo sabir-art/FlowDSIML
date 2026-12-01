@@ -104,6 +104,9 @@ export function SpotlightPanel({
             {unit(sp.dim, '%')}
           </span>
         </div>
+      </div>
+      {/* Planche v1.1 : le réglage du mouvement réduit dans sa propre section */}
+      <div className="sec">
         <Switch
           label={t('editor.spotlight.fixedShort')}
           help={<Help text={t('editor.spotlight.fixed')} />}
