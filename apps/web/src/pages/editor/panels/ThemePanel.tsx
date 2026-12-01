@@ -5,7 +5,9 @@ import {
   Images,
   Replace,
   Square,
-  SquareRoundCorner,
+  PanelTop,
+  SquareDashed,
+  Squircle,
   Trash2,
   TriangleAlert,
   Upload,
@@ -13,8 +15,8 @@ import {
 import { SectionTitle, SegmentedIcons } from '../../../components/inspector/Inspector';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FrameFields } from '../capture/FrameFields';
-import { themeSchema, type Theme } from '@flowdsiml/manifest';
+import { FrameFields, demoFrame } from '../capture/FrameFields';
+import { themeSchema, type Frame, type Theme } from '@flowdsiml/manifest';
 import { Select, ColorSwatch } from '@flowdsiml/ui';
 import { supabase } from '../../../lib/supabase';
 import { SUPABASE_URL } from '../../../lib/env';
@@ -102,12 +104,13 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
           className="input input-sm t-mono"
           maxLength={7}
           disabled={readOnly}
-          defaultValue={theme[key].toUpperCase()}
+          // Planche v1.1 : le code s'écrit sans « # » (« A3195B ») ; il est accepté avec ou sans
+          defaultValue={theme[key].toUpperCase().replace(/^#/, '')}
           key={theme[key]}
           onBlur={(e) => {
-            const v = e.target.value.trim().toUpperCase();
+            const v = `#${e.target.value.trim().toUpperCase().replace(/^#/, '')}`;
             if (/^#[0-9A-F]{6}$/.test(v) && v !== theme[key]) set({ [key]: v });
-            else e.target.value = theme[key].toUpperCase();
+            else e.target.value = theme[key].toUpperCase().replace(/^#/, '');
           }}
         />
         <span className="insp-color__a" aria-hidden="true">
@@ -119,6 +122,13 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
   );
 
   // Texte des boutons sur la couleur principale (AA : 4,5:1) ; correction proposée pour un texte blanc
+  const frame = demoFrame(editor);
+  const setFrame = (patch: Partial<Frame>) => {
+    const st = asSettings(editor.demo?.settings);
+    editor.updateDemo({
+      settings: { ...st, theme: { ...(st.theme ?? {}), frame: { ...frame, ...patch } } } as never,
+    });
+  };
   const ratio = contrastRatio(theme.primary, theme.onPrimary);
   const fix =
     ratio < 4.5 && theme.onPrimary.toUpperCase() === '#FFFFFF' ? darkenToContrast(theme.primary) : null;
@@ -161,7 +171,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
 
       <div className="sec">
         <SectionTitle>{t('editor.design.shape')}</SectionTitle>
-        {/* Coins en icônes (nom en aria-label et en infobulle), sur une ligne « libellé | contrôle » */}
+        {/* Planche v1.1 : Coins (3 icônes), Cadre (Adresse, Aucun), Police, en lignes « libellé | contrôle » */}
         <div className="field">
           <span className="label" id="th-corners">
             {t('editor.design.corners')}
@@ -174,9 +184,48 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
             options={SHAPES.map((x) => ({
               value: x.key,
               label: t(`editor.design.shape_${x.key}`),
-              icon: x.key === 'square' ? <Square /> : x.key === 'soft' ? <SquareRoundCorner /> : <Circle />,
+              icon: x.key === 'square' ? <Square /> : x.key === 'soft' ? <Squircle /> : <Circle />,
             }))}
           />
+        </div>
+        {editor.demo?.device !== 'mobile' && (
+          <div className="field">
+            <span className="label" id="th-frame">
+              {t('editor.design.frame')}
+            </span>
+            <SegmentedIcons
+              labelledBy="th-frame"
+              disabled={readOnly}
+              value={frame.style === 'none' ? 'none' : 'address'}
+              onChange={(k) =>
+                setFrame({ style: k === 'none' ? 'none' : frame.style === 'none' ? 'light' : frame.style })
+              }
+              options={[
+                { value: 'address', label: t('editor.design.frameAddress'), icon: <PanelTop />, text: true },
+                { value: 'none', label: t('editor.design.frameNone'), icon: <SquareDashed />, text: true },
+              ]}
+            />
+          </div>
+        )}
+        <div className="field">
+          <label htmlFor="th-font">{t('editor.font')}</label>
+          <Select
+            id="th-font"
+            disabled={readOnly}
+            value={theme.fontUrl ? 'media' : theme.fontFamily}
+            onChange={(e) =>
+              e.target.value === 'media'
+                ? setLibrary('font')
+                : set({ fontFamily: e.target.value, fontUrl: null })
+            }
+          >
+            {FONTS.map((f) => (
+              <option key={f} value={f}>
+                {f.split(',')[0]!.replace(/'/g, '')}
+              </option>
+            ))}
+            <option value="media">{theme.fontUrl ? t('editor.design.fontMedia') : t('media.choose')}</option>
+          </Select>
         </div>
       </div>
 
@@ -207,29 +256,6 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
 
       <div className="sec">
         <ReadingModePanel editor={editor} readOnly={readOnly} />
-      </div>
-
-      <div className="sec">
-        <div className="sec-title">{t('editor.design.typography')}</div>
-        <Select
-          id="th-font"
-          size="sm"
-          aria-label={t('editor.font')}
-          disabled={readOnly}
-          value={theme.fontUrl ? 'media' : theme.fontFamily}
-          onChange={(e) =>
-            e.target.value === 'media'
-              ? setLibrary('font')
-              : set({ fontFamily: e.target.value, fontUrl: null })
-          }
-        >
-          {FONTS.map((f) => (
-            <option key={f} value={f}>
-              {f.split(',')[0]!.replace(/'/g, '')}
-            </option>
-          ))}
-          <option value="media">{theme.fontUrl ? t('editor.design.fontMedia') : t('media.choose')}</option>
-        </Select>
       </div>
 
       <div className="sec">
