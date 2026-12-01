@@ -166,11 +166,13 @@ export function BlurPanel({
     <div className="hs-panel blur-panel">
       {/* INSPECTOR-01 v1.1 (planche « Écran ») : la zone choisie, Effet et Intensité en lignes ; l'information sur
           l'incrustation derrière « ? » */}
-      <Section title={t('editor.blurN', { n: index + 1 })} help={t('editor.blur.burnInfo')}>
+      <Section
+        title={t('editor.blurN', { n: index + 1 })}
+        help={`${t(`editor.blur.help_${style}`)} ${t('editor.blur.burnInfo')}`}
+      >
         <div className="field blur-field">
           <span className="label">
             <span id="mk-style">{t('editor.blur.effect')}</span>
-            <Help text={t(`editor.blur.help_${style}`)} />
           </span>
           <div className="fd-segmented blur-seg blur-styles" role="radiogroup" aria-labelledby="mk-style">
             {styles.map((st, i) => (
