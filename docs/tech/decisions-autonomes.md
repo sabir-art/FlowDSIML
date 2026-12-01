@@ -221,3 +221,24 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Contrôle** : `inspecteur` (PANELS=zoom,spotlight,crop,image,blur), `flou-style`, `l12`, `l48e-editeur`,
   `capture-recadrage`, `image-calques`, `projecteur` ; `champs-focus`, `espacements`, `defilement-horizontal`
   filtrés sur l'éditeur ; `conformite` (Masque) mis à jour pour la CI.
+
+## 01/12 · INSPECTOR-01 v1.1 : planche Apparence et démo (Design, Assistant, Réglages)
+
+- **Design** : tuiles de style compactes sur 2 colonnes (vignette avec mini-bulle, nom, coche ; « Par défaut »
+  lu par le lecteur d'écran) ; codes de couleur sans « # » (acceptés avec ou sans) ; Forme : Coins (Droits,
+  Arrondis, Ronds), Cadre (Adresse, Aucun), Police, en lignes.
+- **Assistant** : contexte en pastille « Étape n » (la démo reste lue par le lecteur d'écran) ; messages en bulles,
+  auteur lu par le lecteur d'écran ; proposition « Étape n · texte de la bulle » ; saisie d'une ligne
+  « Demandez une modification… » avec « Auto » et Envoyer ; « La conversation est effacée à la fermeture » sous la
+  saisie, sans point.
+- **Réglages** : drapeau devant la langue.
+- **Écarts imposés par la CI** : bordure visible au repos sur la saisie de l'Assistant (FIELD-01, champ à bordure) ;
+  8 px entre Ignorer et Appliquer (§18.6).
+- **Écarts à trancher par l'UX** (fonctions validées absentes de la planche, gardées sous ce qu'elle montre) :
+  Design : détails du cadre du navigateur, fond et dégradé, mode lecture, marque (logo, mention), bouton de la page ;
+  Assistant : orbe de l'en-tête (Orbe v4) et modèle dans la mention (« Généré par IA (Auto) », L41) ; Réglages :
+  aperçu Avant / Après du format, sections repliées Formulaire de lead, Chapitres et Checklist, aide « ? » des
+  Étiquettes.
+- **Contrôle** : `inspecteur` (PANELS=design,assistant,settings), `assistant`, `editor`, `composeur`, `theme`,
+  `styles`, `marque`, `captures-a2`, `l49-reglage`, `capture-cadre`, `sandbox-vivant-reglages` ; `champs-focus`,
+  `espacements`, `defilement-horizontal` filtrés.
