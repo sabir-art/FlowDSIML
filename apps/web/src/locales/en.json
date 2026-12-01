@@ -6150,7 +6150,7 @@
         "fallback": "Model unavailable or quota reached"
       },
       "nextInList": "Next in the list",
-      "autoHelp": "The model actually used is shown on each answer (“Auto · Claude Sonnet”).",
+      "autoHelp": "Each answer shows the chosen setting (“Auto” or the model name), never the model used behind the scenes.",
       "preview": "Menu preview in the editor",
       "previewHelp": "Unchecked models do not appear. A provider without a key does not appear either.",
       "notProposed": "{{name}} (not proposed)",
