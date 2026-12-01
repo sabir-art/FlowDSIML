@@ -2,7 +2,7 @@
 
 **Source** : v6 de Fable (`docs/ux/orbe-v6/`, branche du chef, commit 6fa75129). **Maquette qui fait foi** : `agent-01-hd.html`, la v6 corrigée sur les 6 points ci-dessous, sans autre changement. Toutes les données sont fictives (démo « Boutique en ligne », prénom « Camille »). La seule requête externe est three.js, comme dans la v6.
 
-**Planches** : `planche-agent-01-clair.png` (Aura, clair) et `planche-agent-01-sombre.png`. Les états sont capturés dans la vraie maquette, à DSF 2, en jouant les situations de la v6 (`captures/`).
+**Planches** : `planche-agent-01-clair.png` (Aura, clair) et `planche-agent-01-sombre.png`. 39 états par thème, capturés dans la maquette corrigée à DSF 2 en jouant les situations de la v6 (0 erreur de page) : 36 panneaux, puis les 3 fenêtres de confirmation C. Les captures clés en taille réelle sont dans `captures/` (confirmations, aide, menu Modèle et effort, non enregistré).
 
 ## 1. Corrections apportées à la v6
 

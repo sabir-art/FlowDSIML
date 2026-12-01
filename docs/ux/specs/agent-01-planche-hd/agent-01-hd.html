@@ -401,7 +401,7 @@
     danger: {read:true, text:'Ces deux actions sont sensibles. Je ne les lance jamais sans votre accord, quel que soit le mode choisi.', agent:{title:'Actions sensibles', actions:[
         {tool:'Étapes', label:'Supprimer les étapes 4 et 5', sensitive:'Supprimer 2 étapes', warn:'Les étapes 4 « Livraison » et 5 « Confirmation » seront retirées de la démo. Vous pourrez annuler.', before:'5 étapes', after:'3 étapes',
           run:() => { const cut = DEMO.steps.splice(3, 2); redraw(); return () => { DEMO.steps.splice(3, 0, ...cut); redraw(4); }; }},
-        {tool:'Partage', label:'Publier la démo', sensitive:'Publier', warn:'La démo deviendra visible par toute personne qui a le lien. Vérifier avant publication : 0 point bloquant.', rev:'Réversible : vous pourrez la dépublier.', before:'Brouillon', after:'Publiée', run:setProp('pub', 'Publiée')}]}},
+        {tool:'Partage', label:'Publier la démo', sensitive:'Publier', ctitle:'Publier la démo', warn:'La démo deviendra visible par toute personne qui a le lien. Vérifier avant publication : 0 point bloquant.', rev:'Réversible : vous pourrez la dépublier.', before:'Brouillon', after:'Publiée', run:setProp('pub', 'Publiée')}]}},
   });
   const pick = (q) => { const s = q.toLowerCase();
     if (/quiz/.test(s)) return 'quiz'; if (/voix/.test(s)) return 'voice'; if (/mot de passe|publie avec|comment je/.test(s)) return 'help'; if (/export|analytics/.test(s)) return 'exporter';
@@ -553,7 +553,7 @@
         if (x.st === 'pending' && !x.sensitive && !runCard && !(spec.gate && !spec.gateOk)) row.appendChild(mk('Appliquer', '', () => runOne(i, endRun)));
         if (x.st === 'failed' && !runCard) row.appendChild(mk('Réessayer', '', () => runOne(i, endRun)));
         li.appendChild(row);
-        if (x.sensitive && x.st === 'pending') { li.appendChild(el('p', 'act-wait', 'En attente de votre confirmation')); if (!x.asked) { x.asked = true; uxConfirm({title:x.sensitive + ' ?', label:x.sensitive, warn:x.warn, rev:x.rev || 'Réversible : Annuler rétablit l’état précédent.', ok:() => runOne(i, endRun), cancel:() => { x.st = 'declined'; draw(); announce('Action refusée.'); }}); } }
+        if (x.sensitive && x.st === 'pending') { li.appendChild(el('p', 'act-wait', 'En attente de votre confirmation')); if (!x.asked) { x.asked = true; uxConfirm({title:(x.ctitle || x.sensitive) + ' ?', label:x.sensitive, warn:x.warn, rev:x.rev || 'Réversible : Annuler rétablit l’état précédent.', ok:() => runOne(i, endRun), cancel:() => { x.st = 'declined'; draw(); announce('Action refusée.'); }}); } }
         const det = el('p', 'act-detail'); det.hidden = !open; det.innerHTML = '<span class="sr-only">Avant : </span><s class="muted"></s><br><span class="sr-only">Après : </span><span></span>'; det.querySelector('s').textContent = x.before; det.lastChild.textContent = x.after; li.appendChild(det); list.appendChild(li); });
       foot.innerHTML = '';
       if (spec.gate && !spec.gateOk && acts.some(x => x.st === 'pending')) foot.appendChild(el('p', 'act-wait', 'En attente de votre confirmation (crédits)'));
@@ -569,7 +569,7 @@
     function endRun(){ runCard = null; setBusy(false); const f = count('failed'), d = count('done'); draw(); if (d) save();
       if (f) { orbTo('error', {s:2.2, to:'stopped'}); announce(d + ' actions faites, ' + f + ' échouée. Vous pouvez réessayer.'); }
       else { orbTo('speaking', {s:1, to:'stopped'}); announce(d + (d > 1 ? ' actions faites.' : ' action faite.') + ' Tout annuler reste possible.'); if (a.done && !card.dataset.said && !acts.some(x => x.st === 'pending')) { card.dataset.said = 1; card.parentElement.insertBefore(el('p', 'ai-as-note', a.done), card.nextSibling); } }
-      input.focus(); toBottom(); }
+      if (!uxModalOpen) input.focus(); toBottom(); }
     function undoAll(){ acts.slice().reverse().forEach(x => { if (x.st === 'done') { x.undo(); x.st = 'cancelled'; } }); draw(); save(); orbTo('receiving', {s:.6, to:'stopped'}); announce('Tout est annulé. La démo est revenue à son état précédent.'); input.focus(); }
     const api = {halt(){ acts.forEach(x => { if (x.st === 'running') x.st = 'pending'; }); runCard = null; setBusy(false); orbTo('stopped'); draw(); announce('Arrêté. Les actions déjà faites restent ; les autres attendent.'); }};
     draw(); if (spec.gate) { if (opts.perm !== 'read') pending.push(after(.3, () => uxConfirm({...spec.gate, ok:() => { spec.gateOk = true; runAll(); }, cancel:() => { acts.forEach(x => { if (x.st === 'pending') x.st = 'declined'; }); draw(); announce('Génération annulée.'); }}))); }
@@ -716,7 +716,8 @@
       yield* ask('Rends l’étape 3 plus claire', 'one'); yield 'idle'; yield 1.6; }},
   };
   const item = (text) => menuEl && [...menuEl.querySelectorAll('button')].find(b => b.children[1].firstChild.textContent.startsWith(text));
-  const cardBtn = (label) => [...document.querySelectorAll('.ux-modal button')].find(b => b.textContent.startsWith(label)) || [...log.querySelectorAll('.act button, .ai-actions button, .ai-as-msg > button')].filter(b => b.textContent.startsWith(label)).pop();
+  const nb = (b) => b.textContent.replace(/\u00a0/g, ' ');
+  const cardBtn = (label) => [...document.querySelectorAll('.ux-modal button')].find(b => nb(b).startsWith(label)) || [...log.querySelectorAll('.act button, .ai-actions button, .ai-as-msg > button')].filter(b => nb(b).startsWith(label)).pop();
   Object.assign(SCN, {
     composer: {label:'9 · Composeur : contexte, @, /, Plan, autorisation, modèle et effort', run:function*(){
       say('Fenêtre', 'accueil : salutation, une question, trois suggestions. Le composeur a trois commandes de plus, pas davantage.'); snap('accueil'); yield 1.8;
