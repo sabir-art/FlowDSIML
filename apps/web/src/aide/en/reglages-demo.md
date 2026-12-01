@@ -1,5 +1,5 @@
 ---
-title: Set up the path: checklist, autoplay, quiz
+title: Set up the journey: checklist, autoplay, quiz
 section: Editor
 summary: Settings tab
 ---
