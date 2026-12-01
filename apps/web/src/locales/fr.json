@@ -2093,7 +2093,8 @@
       "label": "Texte alternatif de la capture",
       "default": "Capture d’écran : {{title}}.",
       "help": "Décrivez ce que montre l’écran, en une phrase. Laissé vide, le texte est « Capture d’écran : {{title}}. ».",
-      "count": "{{n}} / 250"
+      "count": "{{n}} / 250",
+      "short": "Texte alt."
     },
     "rect": {
       "title": "Position et taille",
@@ -2262,7 +2263,8 @@
       "ready_other": "Démo prête : {{count}} étapes capturées",
       "preview": "Aperçu",
       "new": "Nouvelle"
-    }
+    },
+    "gateShort": "Lead"
   },
   "status": {
     "draft": "Brouillon",

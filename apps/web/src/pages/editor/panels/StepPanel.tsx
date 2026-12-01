@@ -17,6 +17,7 @@ import { HtmlFields } from '../html/HtmlFields';
 import { CaptureTabFields } from '../capture/CaptureFields';
 import { AnimationFields } from '../capture/AnimationFields';
 import { Select } from '@flowdsiml/ui';
+import { Help, SectionTitle } from '../../../components/inspector/Inspector';
 
 export function StepPanel({
   editor,
@@ -212,9 +213,11 @@ export function StepPanel({
       {section === 'step' && (step.kind === 'image' || step.kind === 'html') && (
         // L29 §3.5 : texte alternatif de la capture (lecteur, version accessible), facultatif
         <div className="sec">
-          <div className="sec-title">{t('editor.alt.section')}</div>
+          <SectionTitle help={t('editor.alt.help', { title: step.title || t('editor.untitled') })}>
+            {t('editor.alt.section')}
+          </SectionTitle>
           <div className="field">
-            <label htmlFor="st-alt">{t('editor.alt.label')}</label>
+            <label htmlFor="st-alt">{t('editor.alt.short')}</label>
             <textarea
               id="st-alt"
               className="textarea input-sm"
@@ -222,14 +225,11 @@ export function StepPanel({
               maxLength={250}
               disabled={readOnly}
               placeholder={t('editor.alt.default', { title: step.title || t('editor.untitled') })}
-              aria-describedby="st-alt-h st-alt-n"
+              aria-describedby="st-alt-n"
               value={step.alt_text ?? ''}
               onChange={(e) => editor.updateStep(step.id, { alt_text: e.target.value || null })}
             />
-            <span className="help" id="st-alt-h">
-              {t('editor.alt.help', { title: step.title || t('editor.untitled') })}
-            </span>
-            <span className="help sp-count" id="st-alt-n">
+            <span className="insp-count" id="st-alt-n">
               {t('editor.alt.count', { n: (step.alt_text ?? '').length })}
             </span>
           </div>
@@ -280,7 +280,6 @@ export function StepPanel({
                   </button>
                 ))}
               </div>
-              <p className="help zoom-help">{t('editor.zoomHelp')}</p>
               <div className="zoom-pos">
                 {(['x', 'y'] as const).map((k) => (
                   <div key={k} className="field">
@@ -357,7 +356,6 @@ export function StepPanel({
                   <span />
                 </span>
               </div>
-              <p className="help zoom-help">{t('editor.zoomMotionHelp')}</p>
             </>
           )}
         </div>
@@ -375,7 +373,7 @@ export function StepPanel({
       {section === 'step' && (
         <>
           <div className="sec">
-            <div className="sec-title">{t('editor.end.organisation')}</div>
+            <SectionTitle>{t('editor.end.organisation')}</SectionTitle>
             <div className="field">
               <label htmlFor="st-chapter">{t('editor.chapter')}</label>
               <Select
@@ -393,7 +391,16 @@ export function StepPanel({
               </Select>
             </div>
             <div className="field">
-              <label htmlFor="st-gate">{t('editor.gateForm')}</label>
+              <label htmlFor="st-gate">
+                {t('editor.gateShort')}
+                <Help
+                  text={
+                    editor.forms.length
+                      ? t('editor.gateForm')
+                      : `${t('editor.gateForm')}. ${t('editor.noForm')}`
+                  }
+                />
+              </label>
               <Select
                 id="st-gate"
                 disabled={readOnly || !editor.forms.length}
@@ -407,8 +414,6 @@ export function StepPanel({
                   </option>
                 ))}
               </Select>
-              {/* L18-01 : libellé court dans le select, explication en aide */}
-              {!editor.forms.length && <p className="help">{t('editor.noForm')}</p>}
             </div>
           </div>
 
@@ -436,6 +441,7 @@ export function StepPanel({
             <div className="sec-title">
               <Presentation aria-hidden="true" />
               {t('editor.notes.title')}
+              <Help text={t('editor.notes.help')} />
               <span className="lock">
                 <Lock aria-hidden="true" />
                 {t('editor.notes.private')}
@@ -449,7 +455,6 @@ export function StepPanel({
                 id="st-notes"
                 className="textarea"
                 maxLength={1000}
-                aria-describedby="st-notes-h"
                 readOnly={readOnly}
                 value={step.presenter_notes ?? ''}
                 onChange={(e) =>
@@ -457,9 +462,6 @@ export function StepPanel({
                 }
               />
             </div>
-            <p className="help" id="st-notes-h">
-              {t('editor.notes.help')}
-            </p>
           </div>
           {/* L48-E §3 : « Supprimer l'étape » en pied du panneau Étape, avec confirmation */}
           {!readOnly && (
