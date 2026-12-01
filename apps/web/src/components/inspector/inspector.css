@@ -826,3 +826,18 @@
   color: var(--fd-insp-label);
   font-variant-numeric: tabular-nums;
 }
+
+/* ===== Assistant : proposition en carte remplie, actions à parts égales ; « Envoyer » en couleur douce ===== */
+:root .mk .ed-tool .ai-preview {
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-preview .ai-actions > .btn {
+  flex: 1;
+  justify-content: center;
+}
+:root .mk .ed-tool[data-tool-panel='assistant'] .fd-composer__send:not(.is-stop):not(:disabled) {
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
