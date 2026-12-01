@@ -12,7 +12,14 @@ Ce document décrit la mise en production : base de données, Edge Functions, fr
 | Player public | GitHub Pages `/<repo>/player/` | job `pages` |
 | Extension Chrome (.zip) | artefact GitHub Actions → Chrome Web Store (manuel) | `.github/workflows/extension.yml` (tag `ext-v*`) |
 
-Le workflow `Deploy` se lance sur un push sur `main`, ou à la main (*Actions → Deploy → Run workflow*). L'option « skip_database » permet de ne redéployer que le front.
+Le workflow `Deploy` se lance tout seul après une CI réussie sur `main`, ou à la main (*Actions → Deploy → Run workflow*). L'option « skip_database » permet de ne redéployer que le front.
+
+### Garde : pas de mise en ligne sans CI verte
+
+- **Lancement automatique** : `Deploy` ne part que si la CI du commit a la conclusion « success ». Une CI rouge ou annulée ne déploie rien.
+- **Lancement à la main** : la tâche `garde` interroge l'API GitHub (jeton du workflow, lecture seule) et cherche une CI réussie sur le commit exact. Sans CI verte, le déploiement est refusé avant toute étape Supabase ou Pages.
+- **Urgence** : cocher `force` au lancement. Le déploiement part sans CI verte, et le résumé du run l'écrit en toutes lettres (commit, compte qui a lancé). Chaque usage de `force` se note dans `docs/tech/decisions-autonomes.md`, avec la raison.
+- La CI dure 15 à 20 minutes (voir `docs/tech/ci.md`) : attendre son résultat est la règle, `force` l'exception.
 
 ## 2. Secrets et variables GitHub Actions
 
