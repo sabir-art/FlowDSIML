@@ -2,11 +2,31 @@
 
 **Demande du client du 01/12** : l'assistant doit savoir tout faire dans l'outil, avec la sécurité nécessaire, et gérer tous les outils, à droite comme à gauche. Il explique l'outil, guide vers les bons paramètres et dit quoi activer. Il peut aller au-delà de l'outil, mais il en reste « le maître des maîtres ».
 
+## 0. Règle de méthode (client, 01/12) : la grille de décision
+
+> « Il ouvre la page pour diriger, non, ça casse l'expérience et on ne sait pas si les choses ont été enregistrées ou pas. Il explique : tu vas là, tu ouvres cette page, tu cliques sur ça. Notre chat IA est là pour aider, pas pour casser l'expérience ou faire des bêtises. »
+
+**L'agent ne navigue jamais à la place de la personne.** Il ne change pas d'écran, n'ouvre ni tiroir, ni outil du rail, ni fenêtre (seule exception : la fenêtre de confirmation C, qu'il demande dans le panneau et qui se ferme sur place, §1.1), ne sélectionne pas une autre étape et ne surligne aucune cible. Pour tout ce qu'il ne fait pas lui-même, il **explique en texte** (§3.2).
+
+**Avant d'ajouter une compétence, un comportement ou une logique** (aujourd'hui comme demain), on la passe à la grille ci-dessous. Une capacité qui échoue à un seul critère est **retirée** ou **rétrogradée en « explique seulement »**.
+
+| Critère | Question | Échoue si… |
+| --- | --- | --- |
+| 1. Valeur | Apporte-t-elle une valeur réelle à la personne, au-delà de ce qu'elle fait en deux clics ? | Gadget, ou plus lent que le geste manuel |
+| 2. Expérience | Risque-t-elle de casser l'expérience ? | Contexte perdu (écran, étape, outil ou défilement changé), état non enregistré, surprise, perte de contrôle |
+| 3. Sécurité et données | Expose-t-elle une donnée, un secret ou un effet hors de l'éditeur ? | Donnée personnelle exposée, envoi au nom de la personne, export |
+| 4. Réversibilité | Annuler remet-il exactement l'état d'avant ? | Irréversible sans confirmation C |
+| 5. Clarté | La personne sait-elle toujours ce qui s'est passé et si c'est enregistré ? | Effet invisible depuis le panneau, ou enregistrement incertain |
+
+Le résultat de la grille sur le catalogue figure au §1.7.
+
 **Ce qui ne change pas** :
 - le panneau `AssistantPanel`, ouvert dans l'emplacement des outils (`ToolPanel` : même largeur, même en-tête, il remplace l'outil actif) ;
 - le `Composer` partagé (L43) ;
 - l'orbe de l'assistant (orbe v4, lot 2 ; ses réactions viendront de la v6 de Fable) ;
 - la conversation est gardée tant que le panneau est ouvert.
+
+**Règle du client du 01/12 (2)** : l'agent ne navigue jamais à la place de la personne ; il explique en étapes (§0, §3.2).
 
 **Règle du client du 01/12** : périmètre limité à la démo ouverte, droits fixés zone par zone par nous (§1.0 et §1.6).
 
@@ -35,7 +55,7 @@
 - L'agent ne lit ni ne modifie **qu'une seule démo, celle qui est ouverte** dans l'éditeur : son contenu, son aperçu, ses analytics, ses leads, ses visiteurs, son partage et sa publication.
 - Tout ce qui touche une autre démo ou l'espace (dossiers, autres démos, styles de l'espace, parcours, centre, membres) est **X, hors périmètre**. Il en va de même pour une demande qui citerait une autre démo par son nom.
 - Les **droits sont fixés zone par zone par nous** (produit et Console), dans la matrice du §1.6. La personne ne peut pas les élargir.
-- **Hors périmètre ou X** : l'agent explique comment faire soi-même. Il ouvre l'écran **avec la cible surlignée** (anneau prune pendant 2 s, §3.2), sans agir.
+- **Hors périmètre ou X** : l'agent explique comment faire soi-même, en étapes de texte (§3.2). Il n'ouvre aucun écran et ne surligne rien.
 - Les **trois suggestions de départ** restent inchangées : « Rendre l'étape plus claire », « Proposer un titre de chapitre » et « Vérifier la cohérence des textes ».
 
 ### 1.1 Les 4 classes d'action
@@ -45,9 +65,9 @@ Chaque action de l'agent appartient à une classe. **La classe décide du compor
 | Classe | Ce que c'est | « Me demander avant chaque modification » (défaut) | « Appliquer et me laisser annuler » | « Lecture seule » |
 | --- | --- | --- | --- | --- |
 | **L : Lire** | Lire, analyser, expliquer, compter, vérifier, proposer un plan | Libre | Libre | Libre |
-| **M : Modifier, réversible** | Créer ou modifier un élément de **cette démo**, qu'Annuler remet exactement comme avant | Aperçu avant/après, puis « Appliquer » | Appliquée tout de suite, carte avec « Annuler » | Refusée : l'agent montre l'aperçu et le geste à faire soi-même |
+| **M : Modifier, réversible** | Créer ou modifier un élément de **cette démo**, qu'Annuler remet exactement comme avant | Aperçu avant/après, puis « Appliquer » | Appliquée tout de suite, carte avec « Annuler » | Refusée : l'agent montre l'aperçu et les étapes à faire soi-même (§3.2) |
 | **C : Confirmation explicite** | Supprimer ; publier ou dépublier ; changer l'accès, le mot de passe ou un lien de partage  ; tout effet visible hors de l'éditeur (invitation, e-mail, intégration, commentaire visible par l'équipe) ; ce qui consomme des crédits | **Toujours** une fenêtre de confirmation MODAL-01 qui dit exactement quoi, combien et si c'est réversible. Le bouton est nommé par l'action (« Supprimer 3 étapes », jamais « OK »). | **Toujours** la même fenêtre : ce mode n'en dispense jamais | Refusée |
-| **X : Hors de portée** | Ce que l'agent ne fait jamais, même sur demande (§1.5) | Refus poli, avec le lien vers l'écran où la personne peut le faire elle-même | Idem | Idem |
+| **X : Hors de portée** | Ce que l'agent ne fait jamais, même sur demande (§1.5) | Refus poli, puis les étapes à faire soi-même (§3.2) | Idem | Idem |
 
 **Règles communes** :
 - Une confirmation C couvre **une seule action, telle qu'affichée**. Elle ne vaut ni pour la suite ni pour une action voisine. Une phrase du chat (« oui, vas-y, supprime tout ») ne remplace jamais la fenêtre de confirmation.
@@ -61,25 +81,25 @@ Chaque action de l'agent appartient à une classe. **La classe décide du compor
 | Élément | Lire | Créer | Modifier | Supprimer | Réversible | Confirmation |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Étapes** (liste, ordre, type) | ✓ | ✓ (texte, page de départ, fin, chapitre de séparation) | ✓ titre, type, ordre, masquer ou afficher | ✓ | Oui : la suppression est **douce**, et Annuler rétablit l'étape avec ses bulles, ses zones et sa capture (décision du 01/12) | Supprimer : C, puis annulable. Réordonner plus de 25 étapes : C. |
-| **Captures** (image d'une étape) | ✓ (décrit l'écran, lit le texte visible : **données**, §2.4) | Non : l'agent ne capture pas. Il ouvre « Capturer de nouvelles étapes » dans l'extension avec le point d'insertion. | Remplacer une capture par une autre déjà importée ; appliquer zoom, flou, recadrage (lignes suivantes) | Avec l'étape | Oui | Remplacer : M. Supprimer : C. |
+| **Captures** (image d'une étape) | ✓ (décrit l'écran, lit le texte visible : **données**, §2.4) | Non : l'agent ne capture pas. Il explique les étapes : sur l'étape où insérer, menu **⋯** › **Capturer de nouvelles étapes**, puis dans l'extension. | Remplacer une capture par une autre déjà importée ; appliquer zoom, flou, recadrage (lignes suivantes) | Avec l'étape | Oui | Remplacer : M. Supprimer : C. |
 | **Chapitres** | ✓ | ✓ | ✓ titre, étapes rattachées | ✓ (les étapes restent) | Oui | Supprimer : C. |
 | **Textes** (titres d'étapes, titres et textes de bulles) | ✓ | ✓ | ✓ réécrire, raccourcir, corriger, uniformiser le ton, appliquer une variable | ✓ (vider) | Oui | M. Plus de 25 textes : C. |
 | **Bulles et points de clic** (hotspots, style, position, ordre, action) | ✓ | ✓ sur un élément désigné de la capture | ✓ texte, style (balise, flèche…), placement, pulsation, action (suivant, lien, étape) | ✓ | Oui | Supprimer : C. |
 | **Boutons d'action** (CTA) | ✓ | ✓ | ✓ libellé, destination, style | ✓ | Oui | Destination vers un site externe : M, avec l'adresse affichée en clair dans l'aperçu. Supprimer : C. |
 | **Liens et suite** (Suite, branches, liens du Sandbox, « Liens sans page ») | ✓ (dont « Vérifier » : liens morts, étapes inaccessibles) | ✓ relier une zone à une étape | ✓ règles de suite, branches | ✓ délier | Oui | M. Délier plus de 25 liens : C. |
 | **Zoom, projecteur, recadrage** | ✓ | ✓ | ✓ zone, intensité | ✓ | Oui | M |
-| **Flou** (zones floutées) | ✓ (signale les données personnelles visibles) | ✓ ajouter des zones, y compris sur ses propres détections | ✓ | ✓ **retirer un flou** | Oui | Ajouter : M. **Retirer un flou : C**, car cela peut exposer une donnée. |
+| **Flou** (zones floutées) | ✓ (signale les données personnelles visibles) | ✓ ajouter des zones, y compris sur ses propres détections | ✓ | **Explique seulement** (grille, critère 3) : retirer un flou peut exposer une donnée, c'est la personne qui le fait | Oui | Ajouter : M. |
 | **Image** (calques) | ✓ | ✓ depuis la médiathèque de l'espace | ✓ taille, position | ✓ | Oui | M. Supprimer : C. |
 | **Quiz** | ✓ (dont score et cohérence des réponses) | ✓ questions, réponses, explications à partir des étapes | ✓ | ✓ | Oui ; les réponses déjà reçues ne sont jamais touchées | Supprimer une question : C. Supprimer le quiz, ou tout ce qui toucherait des réponses reçues : C, avec leur nombre. |
-| **Formulaire** (leads) | ✓ | ✓ champs | ✓ libellés, obligatoire, ordre | ✓ | Oui ; les leads reçus ne sont jamais touchés | Supprimer : C, avec la règle EXT-02 §7.5. Ajouter un champ de donnée personnelle (téléphone, adresse) : C, avec le rappel RGPD existant. |
+| **Formulaire** (leads) | ✓ | ✓ champs | ✓ libellés, obligatoire, ordre | ✓ | Oui ; les leads reçus ne sont jamais touchés | Supprimer : C, avec la règle EXT-02 §7.5. Ajouter un champ de donnée personnelle (téléphone, adresse) : **explique seulement** (grille, critère 3). |
 | **Voix off** | ✓ (script, durée, sous-titres) | ✓ script ; génération de la voix | ✓ script, voix choisie, vitesse, lecture automatique, sous-titres | ✓ | Script : oui. **Générer ou régénérer l'audio consomme des crédits : C**, avec le coût affiché ; l'ancien audio reste récupérable par Annuler. | Génération : C. Supprimer : C. |
 | **Traduction** | ✓ | ✓ une langue (copie traduite des textes) | ✓ | ✓ une langue | Oui | Traduire toute la démo : C (crédits et nombre de textes affichés). |
 | **Variables** | ✓ | ✓ | ✓ | ✓ | Oui | Supprimer une variable utilisée : C, avec le nombre d'usages. |
-| **Commentaires** | ✓ (résume, liste ce qui reste ouvert) | **C** : un commentaire est visible par l'équipe, l'agent ne publie qu'après confirmation | Non : les commentaires des autres ne sont jamais modifiés | Non | — | — |
+| **Commentaires** | ✓ (résume, liste ce qui reste ouvert) | **Explique seulement** (grille, critères 3 et 5) : l'agent rédige le texte dans le chat, et la personne le colle et le publie elle-même | Non | Non | — | — |
 
 ### 1.3 Outils du rail de droite
 
-Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau** sur le bon réglage, pour montrer où il agit (§3, liens directs).
+Chaque outil du rail est pilotable. L'agent **n'ouvre jamais** un outil ni ne change l'outil ouvert : il agit sur les données, et la carte d'action dit où (« Étape 5 · Zoom »). Pour qu'on le fasse soi-même, il donne le chemin en texte (§3.2).
 
 | Outil du rail (`ToolId`) | Lire | Modifier (M) | Toujours C |
 | --- | --- | --- | --- |
@@ -88,7 +108,7 @@ Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau
 | Bulles (`hotspots`) | ✓ | Créer, déplacer, écrire, styliser | Supprimer |
 | Voix off (`voice`) | ✓ | Script, voix, réglages | Générer ou régénérer l'audio (crédits) ; supprimer |
 | Suite (`next`) | ✓ | Règles et branches | — |
-| Flou (`blur`) | ✓ | Ajouter des zones | Retirer un flou |
+| Flou (`blur`) | ✓ | Ajouter des zones | — (retirer un flou : explique seulement) |
 | Zoom (`zoom`), Projecteur (`spotlight`), Recadrage (`crop`) | ✓ | Tout | — |
 | Image (`image`) | ✓ | Ajouter depuis la médiathèque, placer | Supprimer |
 | Design (`design`) | ✓ | Thème de **cette démo** (couleurs, police, style des bulles, orbe) | — (appliquer un style à d'autres démos et modifier le thème de l'espace sont **X**, hors périmètre, §1.0) |
@@ -100,16 +120,17 @@ Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau
 | --- | --- | --- | --- |
 | **Publication** | État, différences avec la version en ligne, liste « À vérifier avant publication » | Publier, republier, dépublier | **C**. La fenêtre montre les différences et le résultat de « Vérifier ». |
 | **Partage et accès** | Mode d'accès (sans jamais lire un mot de passe), liens, domaines, intégration | Changer le mode d'accès, créer ou révoquer un lien, autoriser un domaine. **Mot de passe** (arbitrage du 01/12, v2 technique 0c9b2354) : l'outil `set_password` n'a **aucun champ de valeur**. La fenêtre de confirmation contient le champ commun `PasswordInput` ; la personne tape le mot de passe elle-même, et le client l'enregistre. | **C**, toujours. La valeur ne passe jamais par le modèle, et l'agent ne lit jamais un mot de passe existant. |
-| **Autres démos** (dossiers, styles, modèles, recherche dans l'espace) | Non : hors périmètre (§1.0) | Aucun | **X**. L'agent explique le geste et ouvre la page Démos. |
+| **Autres démos** (dossiers, styles, modèles, recherche dans l'espace) | Non : hors périmètre (§1.0) | Aucun | **X**. L'agent explique le geste en étapes. |
 | **Diffusion, apprenants, centre** | Seulement ce qui concerne la démo ouverte, agrégé | Aucun | **X** : un parcours ou un centre regroupe plusieurs démos. Le geste est guidé. |
 | **Analytics, Leads, Visiteurs** | Selon la matrice (§1.6) | Selon la matrice | Selon la matrice |
-| **Espace** (membres, rôles, facturation, intégrations, clés d'IA, Console) | Seulement ce que le rôle permet déjà de voir | **Jamais** | **X**. L'agent explique et ouvre l'écran ; la personne agit elle-même. |
+| **Espace** (membres, rôles, facturation, intégrations, clés d'IA, Console) | Seulement ce que le rôle permet déjà de voir | **Jamais** | **X**. L'agent explique les étapes ; la personne agit elle-même. |
 
 ### 1.5 Ce que l'agent ne fait jamais (classe X)
 
 - Changer les membres, les rôles, la facturation, les clés d'IA, la Console, les intégrations ou la sécurité du compte.
-- Lire, écrire ou répéter un mot de passe, une clé, un jeton ou un lien d'invitation. Le mot de passe d'une démo se change seulement par la confirmation C de §1.4, où la personne le tape elle-même. Membres, rôles et clés : l'agent ouvre le réglage, sans agir.
-- Supprimer une démo entière, un dossier ou un espace. Il ouvre l'écran, et la suppression reste un geste de la personne.
+- Lire, écrire ou répéter un mot de passe, une clé, un jeton ou un lien d'invitation. Le mot de passe d'une démo se change seulement par la confirmation C de §1.4, où la personne le tape elle-même. Membres, rôles et clés : l'agent explique le chemin, sans agir.
+- Supprimer une démo entière, un dossier ou un espace. Il explique les étapes, et la suppression reste un geste de la personne.
+- Naviguer : changer d'écran, ouvrir un tiroir, un outil, une fenêtre ou une autre étape, surligner une cible (§0).
 - Désactiver un flou de sécurité automatique ou un contrôle de « Vérifier avant l'envoi ».
 - Agir hors de TutoClick : naviguer sur un site, envoyer un message ailleurs, appeler un service tiers.
 - Agir avec des droits supérieurs à ceux de la personne (§2.3).
@@ -136,28 +157,41 @@ La matrice est **définie par le produit** et réglable par les propriétaires d
 
 Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élargir. Par exemple, « Appliquer et me laisser annuler » ne transforme jamais une zone en lecture seule en zone modifiable.
 
-| Zone de la démo ouverte | Niveau par défaut | Ce que l'agent peut faire | Toujours interdit (X), avec le geste guidé |
+| Zone de la démo ouverte | Niveau par défaut | Ce que l'agent peut faire | Toujours interdit (X) ou « explique seulement », avec les étapes en texte |
 | --- | --- | --- | --- |
 | **Éditeur : textes, étapes, chapitres, bulles, boutons d'action** | Modifier | Tout le §1.2 : lire, créer, modifier ; supprimer en C (suppression douce, annulable) | — |
-| **Éditeur : capture, zoom, projecteur, recadrage, image** | Modifier | §1.2 et §1.3. Remplacer une capture par une image déjà importée. | Capturer : l'agent ouvre « Capturer de nouvelles étapes » dans l'extension |
-| **Éditeur : flou** | Modifier | Ajouter des zones. Retirer un flou : C. | Désactiver un flou de sécurité automatique |
+| **Éditeur : capture, zoom, projecteur, recadrage, image** | Modifier | §1.2 et §1.3. Remplacer une capture par une image déjà importée. | Capturer : étapes en texte (⋯ › **Capturer de nouvelles étapes**) |
+| **Éditeur : flou** | Modifier | Ajouter des zones | Retirer un flou (explique seulement) ; désactiver un flou de sécurité automatique |
 | **Éditeur : liens et suite** | Modifier | Relier, délier, règles de suite, branches | — |
 | **Éditeur : quiz et formulaire** | Modifier | Questions, réponses, champs. Supprimer : C. | Toucher aux réponses et aux leads déjà reçus |
 | **Éditeur : voix off et traduction** | Modifier avec confirmation | Scripts en M. Génération de l'audio et traduction complète : C, avec le coût. | — |
 | **Éditeur : variables** | Modifier | Lire, créer, modifier, appliquer une variable dans un texte. Supprimer une variable utilisée : C, avec le nombre d'usages. | Toucher les valeurs des liens personnalisés déjà envoyés |
 | **Éditeur : design et réglages de la démo** | Modifier | Thème et réglages de **cette** démo | Thème de l'espace, style appliqué à d'autres démos |
-| **Commentaires** | Modifier avec confirmation | Lire, résumer et lister ce qui reste ouvert : L. **Publier un commentaire** : C, puisqu'il est visible par l'équipe. (Le niveau de la zone est celui de son action la plus forte : une zone en L ne contient jamais d'action C ; arbitrage du 01/12, garde CI 11 de la v3 technique 178e6cb2.) | Modifier ou supprimer le commentaire d'un autre membre |
-| **Aperçu** | Lire et expliquer | Ouvrir l'aperçu sur une étape, décrire le parcours du visiteur, signaler un blocage | — |
-| **Analytics de la démo** | Lire et expliquer | Expliquer les chiffres, comparer les étapes, repérer l'étape où l'on décroche, proposer des améliorations de la démo (qui suivent alors la zone Éditeur) | **Exporter** : l'agent ouvre Analytics avec le bouton « Exporter » surligné |
-| **Leads et pipeline de la démo** | Modifier | Lire les leads **masqués** (§2.5) : étape du pipeline, date, score, réponses non personnelles. **Déplacer** un lead d'une étape à l'autre et **reclasser** (étiquette, statut) : M, réversible, avec la liste des leads concernés dans l'aperçu. Plus de 25 leads : C. | **Supprimer un lead** et **exporter** : l'agent ouvre Leads avec le bouton surligné. Contacter un lead (e-mail) : X. |
+| **Commentaires** | Lire et expliquer | Lire, résumer, lister ce qui reste ouvert, rédiger un brouillon dans le chat. (Grille du 01/12 : publier un commentaire au nom de la personne passe en « explique seulement » ; la zone redevient L, sans action C, conforme à la garde CI 11.) | Publier, modifier ou supprimer un commentaire |
+| **Aperçu** | Lire et expliquer | Décrire le parcours du visiteur, signaler un blocage | Ouvrir l'aperçu (explique : bouton **Aperçu** en haut de l'éditeur) |
+| **Analytics de la démo** | Lire et expliquer | Expliquer les chiffres, comparer les étapes, repérer l'étape où l'on décroche, proposer des améliorations de la démo (qui suivent alors la zone Éditeur) | **Exporter** : étapes en texte (**Analytics** › **Exporter**) |
+| **Leads et pipeline de la démo** | Modifier | Lire les leads **masqués** (§2.5) : étape du pipeline, date, score, réponses non personnelles. **Déplacer** un lead d'une étape à l'autre et **reclasser** (étiquette, statut) : M, réversible, avec la liste des leads concernés dans l'aperçu. Plus de 25 leads : C. | **Supprimer un lead** et **exporter** : étapes en texte. Contacter un lead (e-mail) : X. |
 | **Visiteurs de la démo** | Lire et expliquer | Chiffres **agrégés** (nombres, taux, entreprises regroupées, sans personne identifiable) | Identifier un visiteur ; exporter |
-| **Partage** | Modifier avec confirmation | Mode d'accès, liens, domaines, mot de passe : C (§1.4 ; mot de passe tapé par la personne) | **Inviter des personnes** par e-mail (données personnelles, effet externe) : l'agent ouvre « Partager › Accès » avec « Inviter » surligné |
+| **Partage** | Modifier avec confirmation | Mode d'accès, liens, domaines, mot de passe : C (§1.4 ; mot de passe tapé par la personne) | **Inviter des personnes** par e-mail (données personnelles, effet externe) : étapes en texte (**Partager** › **Accès** › **Inviter**) |
 | **Publication** | Modifier avec confirmation | Publier, republier, dépublier : C, avec les différences et « Vérifier » | Supprimer la démo |
-| **Tout le reste** (autres démos, espace, dossiers, parcours, centre, membres, facturation, Console, clés) | Aucun | — | Tout : l'agent explique et ouvre l'écran |
+| **Tout le reste** (autres démos, espace, dossiers, parcours, centre, membres, facturation, Console, clés) | Aucun | — | Tout : l'agent explique les étapes |
 
 **Ce que voit la personne** :
-- Une ligne repliable « Ce que l'assistant peut faire ici », dans le menu du bouclier (§4.4), sous les 3 modes. Elle liste la zone courante avec son niveau, par exemple « Leads : déplacer et reclasser ; pas de suppression ni d'export ».
-- Pour un refus dû à la matrice, la carte « Refus poli » (§5) dit : « Je ne peux pas exporter les analytics. Voici comment faire : ». Suit le bouton « Ouvrir Analytics › Exporter », qui ouvre l'écran avec la cible surlignée.
+- Une ligne repliable « Ce que l'assistant peut faire ici », dans le menu du bouclier (§4.4), sous les 3 modes. C'est du texte, sans lien. Elle liste la zone courante avec son niveau, par exemple « Leads : déplacer et reclasser ; pas de suppression ni d'export ».
+- Pour un refus dû à la matrice, la carte « Refus poli » (§5) dit : « Je ne peux pas exporter les analytics. Voici comment faire : ». Suivent les étapes en texte, au plus 5 (§3.2), sans aucun bouton de navigation.
+
+### 1.7 Catalogue repassé à la grille du §0 (01/12)
+
+| Capacité | Avant | Après | Critère en échec |
+| --- | --- | --- | --- |
+| Boutons « Ouvrir … », liens directs, ouverture d'outil, de tiroir ou d'étape, surlignage d'une cible (aide, refus, X, hors périmètre, « plus tard », capture, matrice, bouclier) | Prévu partout | **Retiré** : instructions en étapes de texte (§3.2) | 2 (contexte perdu, surprise) et 5 (enregistrement incertain) |
+| « Le canevas suit » une carte (survol et clic qui ouvrent l'étape) ; « Voir » sur les cartes ; « Voir l'étape » sur une consigne ignorée | M | **Retiré** : la carte dit où (« Étape 5 · Zoom ») et montre la vignette avant/après | 2 |
+| Publier un commentaire | C | **Explique seulement** : brouillon dans le chat | 3 (au nom de la personne, visible par l'équipe), 5 |
+| Retirer un flou | C | **Explique seulement** | 3 (expose une donnée) |
+| Ajouter un champ de donnée personnelle au formulaire | C | **Explique seulement** | 3 |
+| Lien « Pourquoi ? » vers l'aide, ouverture de l'article dans le tiroir | Lien | **Titre de l'article cité en texte** | 2 |
+| « Proposer cette idée », « ouvrir le centre d'aide » | Lien | **Explique où** (bouton **Aide** en bas à gauche) | 2 |
+| Toutes les autres capacités M et C du §1.2 au §1.6 | — | **Gardées** : chacune a de la valeur, s'applique dans l'éditeur sans changer d'écran, est réversible ou confirmée, et laisse une carte avec l'état « Enregistré » (§2.2) | — |
 
 ---
 
@@ -169,7 +203,7 @@ Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élar
 | --- | --- | --- | --- |
 | Par défaut | « Me demander avant chaque modification » / « Ask before each change » | `shield-check` | Chaque M est montrée en aperçu avant/après, avec « Appliquer » et « Ignorer ». Un plan de plusieurs actions propose aussi « Tout appliquer » : c'est le même aperçu, en liste. |
 | | « Appliquer et me laisser annuler » / « Apply and let me undo » | `shield` | Les M s'appliquent une à une, chacune avec sa carte et « Annuler ». Les C gardent leur confirmation. |
-| | « Lecture seule » / « Read only » | `shield-off` n'est **pas** utilisé (il ferait croire à une protection retirée) ; on prend `eye` | L'agent lit, explique et propose. Il ne modifie rien : chaque proposition se termine par le geste à faire soi-même et un lien vers l'écran. |
+| | « Lecture seule » / « Read only » | `shield-off` n'est **pas** utilisé (il ferait croire à une protection retirée) ; on prend `eye` | L'agent lit, explique et propose. Il ne modifie rien : chaque proposition se termine par les étapes à faire soi-même (§3.2). |
 
 - **Aucun mode sans restriction** : les C ont toujours leur confirmation, et les X restent interdites.
 - **Choix gardé par personne et par espace**. Il revient au défaut si le rôle change.
@@ -183,7 +217,8 @@ Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élar
   - texte : différence mot à mot (barré, puis ajouté), comme les propositions actuelles ;
   - élément visuel (bulle, flou, zoom, recadrage, image) : vignette de l'étape **avant** et **après**, avec l'élément entouré ;
   - réglage : « Lecteur audio : Bulle → Orbe ».
-- **Le canevas suit** : survoler une carte met en évidence l'élément concerné sur le canevas et dans la liste des étapes. Cliquer ouvre l'étape.
+- **Rien ne bouge dans l'éditeur** : appliquer une action ne change ni l'étape sélectionnée, ni l'outil ouvert, ni le défilement. La carte dit où l'action a eu lieu (« Étape 5 · Zoom ») et montre sa vignette avant/après.
+- **Enregistrement visible** : une action appliquée est enregistrée comme une modification manuelle. Sa carte passe à « Enregistré » quand la sauvegarde de l'éditeur est confirmée (même état que « Enregistré » en haut de l'éditeur), et à « Non enregistré · Réessayer » en cas d'échec. La personne sait toujours ce qui est enregistré (grille, critère 5).
 - **Annuler** sur chaque carte, avec la même portée qu'un Ctrl + Z de l'éditeur. L'action annulée garde sa carte, à l'état « Annulé ».
 - **Annuler groupé** : une demande qui a produit plusieurs actions (« réécris les bulles du chapitre 2 ») les annule ensemble, en une fois, avec le bouton de son bilan.
 - **Tout annuler** : dans l'en-tête du panneau, actif dès qu'une action de la conversation est appliquée. Il remet la démo **comme à l'ouverture du panneau**, après une confirmation MODAL-01 qui annonce le nombre d'actions. Ce qui a été **publié** ou **envoyé** (classe C à effet externe) ne peut pas être annulé : la fenêtre le liste à part et propose l'action inverse quand elle existe (dépublier).
@@ -218,13 +253,13 @@ Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élar
 
 - Avant tout envoi au modèle, les données personnelles visibles sont **masquées** : e-mails, téléphones, noms de personnes dans les captures et les réponses, identifiants, numéros de compte. C'est le même masquage que la règle RGPD de l'IA (`gdprAi`). Le texte de la démo est envoyé ; les zones floutées et les champs masqués ne le sont jamais.
 - Les réponses de formulaires, les leads et les apprenants ne sont envoyés qu'**agrégés** (nombres, taux), jamais ligne par ligne.
-- Dans le journal, une ligne discrète « Données personnelles masquées avant l'envoi (3) » apparaît quand c'est le cas, avec un lien « Pourquoi ? » vers l'aide.
+- Dans le journal, une ligne discrète « Données personnelles masquées avant l'envoi (3) » apparaît quand c'est le cas, avec le titre de l'article qui l'explique (« Voir l'aide : Données personnelles et flou »), sans lien qui ouvre le tiroir.
 - Rien de ce qui est masqué n'est réinjecté dans la démo : l'agent écrit `[e-mail masqué]` et propose une variable ou un flou.
 
 ### 2.6 Journal des actions
 
 - **Dans le panneau** : chaque action a sa carte (§5) avec son état et l'heure.
-- **Dans la démo** (Historique de la démo, déjà présent pour les versions) : une ligne par action appliquée, en clair, par exemple « Vous, avec l'assistant · 10 h 42 · Bulle de l'étape 3 réécrite ». Le lien « Voir » ouvre l'avant/après. Les confirmations C sont notées avec le libellé exact accepté.
+- **Dans la démo** (Historique de la démo, déjà présent pour les versions) : une ligne par action appliquée, en clair, par exemple « Vous, avec l'assistant · 10 h 42 · Bulle de l'étape 3 réécrite ». Dans l'historique, que la personne ouvre elle-même, « Voir » montre l'avant/après. Les confirmations C sont notées avec le libellé exact accepté.
 - Le journal est conservé avec l'historique de la démo et visible des membres qui y ont accès. Il ne contient ni le texte des conversations ni des données masquées : seulement les actions.
 - **Arrêter** : le bouton d'arrêt du composeur coupe le flux de la réponse et interrompt la tâche **entre deux actions**. Les actions déjà appliquées restent, groupées dans un seul Annuler. Les actions reçues mais pas encore exécutées ne le sont jamais. Le bilan dit « Arrêté. 3 changements appliqués. Annuler ? ».
 - **Une seule tâche à la fois** par personne. Une nouvelle demande pendant une tâche : « Une demande est déjà en cours. Arrêtez-la pour en lancer une autre. », avec le bouton Arrêter.
@@ -250,24 +285,45 @@ L'agent répond sur **tout l'outil**, pas seulement sur la démo ouverte. Il le 
 3. **Les textes de l'interface** (`locales/fr.json` et `en.json`) : les noms exacts des boutons, onglets et réglages.
 4. **L'état réel de l'espace et de la démo** : réglages actifs, rôle de la personne, ce qui est publié.
 
-L'agent cite toujours sa source : une ligne discrète « D'après l'aide : Partager une démo », avec un lien qui ouvre l'article dans le tiroir d'aide (`HelpDrawer`).
+L'agent cite toujours sa source : une ligne discrète « D'après l'aide : Partager une démo ». C'est du **texte seul**, sans lien : le tiroir d'aide ne s'ouvre jamais tout seul. La personne le retrouve dans **Aide**, en bas à gauche.
 
-### 3.2 Liens directs
+### 3.2 Instructions pas à pas (aucun lien de navigation)
 
-- Chaque réponse qui nomme un écran ou un réglage propose un **lien d'action** : un bouton secondaire de 32 px, icône `arrow-up-right`. Exemples : « Ouvrir Partager › Accès », « Ouvrir l'outil Voix off », « Ouvrir Paramètres › Membres ».
-- Le lien **ouvre le vrai écran** et met en évidence le réglage visé pendant 2 s : anneau prune, sans flash en mouvement réduit. Il n'active rien : activer reste un geste de la personne, ou une action M ou C de l'agent avec son aperçu.
-- Le libellé suit le chemin réel des écrans, avec « › » comme séparateur. Il est relu dans les textes de l'interface, jamais inventé.
+- **Aucun bouton « Ouvrir … »** ni lien qui change d'écran, ouvre un tiroir ou surligne une cible (§0).
+- L'agent répond par une **liste numérotée courte, de 5 étapes au plus** :
+  - chaque étape est un geste : « Ouvrez… », « Cliquez sur… », « Activez… » ;
+  - les **libellés réels** de l'interface sont **en gras**, relus dans `fr.json` et `en.json`, jamais inventés ;
+  - le **chemin** est écrit avec « › », par exemple **Partager** › **Accès** › **Avec un mot de passe** ;
+  - si la personne doit enregistrer, l'étape le dit (« Cliquez sur **Enregistrer** ») ;
+  - au-delà de 5 étapes, l'agent découpe et propose « Je vous donne la suite ? ».
+- La personne reste maître de sa navigation et de ce qui est enregistré.
+
+**Scénario de référence : « Comment je publie avec un mot de passe ? »**
+
+> Pour publier cette démo avec un mot de passe :
+> 1. En haut de l'éditeur, cliquez sur **Partager**.
+> 2. Dans l'onglet **Accès**, choisissez **Avec un mot de passe**.
+> 3. Tapez le mot de passe dans le champ, puis cliquez sur **Enregistrer**.
+> 4. Revenez dans l'éditeur et cliquez sur **Publier**.
+>
+> D'après l'aide : *Partager une démo avec un lien*.
+>
+> Je peux aussi régler l'accès pour vous : vous taperez le mot de passe vous-même dans la fenêtre de confirmation.
+
+La dernière ligne propose l'action C du §1.4. Elle n'est proposée que si la matrice et le mode le permettent. Il n'y a **aucun bouton de navigation** dans la réponse.
+
+*Les libellés de ce scénario sont à relire dans l'i18n au moment de la planche.*
 
 ### 3.3 Guider vers les bons réglages
 
-- **« Que dois-je activer pour… ? »** : l'agent répond par une liste courte, au plus 5 réglages. Chacun indique son état actuel (« Sous-titres : désactivés ») et son lien direct. Quand il le peut, il ajoute « Je peux l'activer pour vous », qui crée une action M ou C selon la classe.
+- **« Que dois-je activer pour… ? »** : l'agent répond par une liste courte, au plus 5 réglages. Chacun indique son état actuel (« Sous-titres : désactivés ») et son chemin en texte (§3.2). Quand il le peut, il ajoute « Je peux l'activer pour vous », qui crée une action M ou C selon la classe.
 - **Conseils de lui-même** : au plus un par réponse, et seulement s'il se rapporte à la demande. Exemple : « Votre démo a 3 champs d'e-mail visibles non floutés ; voulez-vous que je les floute ? »
 
 ### 3.4 Honnêteté
 
-- **La fonction n'existe pas** : « TutoClick ne sait pas encore faire cela. » Puis l'alternative réelle s'il y en a une, et le lien « Proposer cette idée » (retours d'aide L41). Jamais de chemin inventé.
+- **La fonction n'existe pas** : « TutoClick ne sait pas encore faire cela. » Puis l'alternative réelle s'il y en a une, et l'endroit où proposer l'idée, en texte : **Aide** › **Proposer une idée**, si la fonction de retours existe ; sinon, rien. Jamais de chemin inventé.
 - **La fonction existe mais elle est hors des droits** : « Votre rôle ne permet pas de… ; un administrateur de l'espace peut le faire. »
-- **L'agent n'est pas sûr** : il le dit (« Je ne trouve pas cette information dans l'aide ») et propose d'ouvrir le centre d'aide, plutôt que de deviner.
+- **L'agent n'est pas sûr** : il le dit (« Je ne trouve pas cette information dans l'aide ») et indique le centre d'aide (bouton **Aide**, en bas à gauche), plutôt que de deviner.
 
 ---
 
@@ -296,7 +352,7 @@ Les touches `@` et `/` ouvrent leur liste sans passer par le menu, `/` seulement
 | `/voix-off` | « Écrire les scripts de voix off » | Scripts pour chaque étape (M). La génération audio reste C. |
 | `/traduire` | « Traduire la démo » | Choix de la langue, puis C (crédits, nombre de textes) |
 | `/chapitres` | « Découper en chapitres » | Plan de chapitres (M) |
-| `/verifier` | « Vérifier avant publication » | Rapport L : liens morts, textes vides, données non floutées, accessibilité. Chaque point a son lien direct ou une action « Corriger ». |
+| `/verifier` | « Vérifier avant publication » | Rapport L : liens morts, textes vides, données non floutées, accessibilité. Chaque point a ses étapes en texte ou une action « Corriger » (M ou C, sans changer d'écran). |
 | `/aide` | « Poser une question sur TutoClick » | Force le mode aide (§3) |
 
 - La liste est filtrée par la saisie. Flèches pour choisir, Entrée ou Tab pour insérer, Échap pour fermer sans vider le champ.
@@ -349,14 +405,14 @@ Le journal est la zone de conversation du panneau.
 | **Plan proposé** | Carte « Plan · 4 actions ». Liste numérotée : chaque ligne a sa classe (pastille M ou C), sa cible (« Étape 3 · bulle ») et un verbe. Total des crédits s'il y en a. | « Lancer le plan » (principal), « Modifier », « Annuler ». Une ligne peut être décochée avant le lancement. |
 | **Progression** | En haut de la carte du plan : « 3 sur 12 · Bulle de l'étape 5 » (même forme que la jauge des pages liées), jauge pleine largeur. | « Arrêter » (§2.6) : coupe aussi le flux de la réponse |
 | **Carte d'action, en cours** | Icône animée (statique en mouvement réduit), verbe au présent : « Réécriture de la bulle 3… » | — |
-| **Carte d'action, faite** | `circle-check` (succès), puis « Bulle de l'étape 3 réécrite ». L'aperçu avant/après se replie. | « Annuler », « Voir » (ouvre l'étape) |
+| **Carte d'action, faite** | `circle-check` (succès), puis « Bulle de l'étape 3 réécrite ». L'aperçu avant/après se replie. | « Annuler ». L'état « Enregistré » s'affiche à droite (§2.2). |
 | **Carte d'action, en attente** (mode par défaut) | Aperçu avant/après déplié | « Appliquer », « Ignorer » |
 | **Carte d'action, échouée** | `circle-alert` (danger) et la raison en une phrase (« Cette étape a été supprimée entre-temps. ») | « Réessayer », « Ignorer » |
 | **Carte d'action, annulée** | `undo-2` en gris, texte barré léger, « Annulée » | — |
 | **Question de précision** | L'agent pose **une** question, avec 2 à 4 réponses en boutons et « Autre… », qui remet le focus dans le champ. Utilisée quand la cible est ambiguë (« Quelle bulle : 3a ou 3b ? »), jamais pour se couvrir. | Les réponses |
 | **Confirmation C** | Fenêtre MODAL-01 au-dessus du panneau ; la carte affiche « En attente de votre confirmation ». | Dans la fenêtre : l'action nommée, puis « Annuler » |
-| **Refus poli** | `shield` et une phrase qui dit pourquoi (classe X, droits, mode Lecture seule), puis le **geste à faire soi-même** avec son lien direct. Ni reproche ni sermon. | Lien direct |
-| **Consigne ignorée** (§2.4) | `shield-alert` et « Une consigne trouvée dans le contenu de l'étape 4 n'a pas été suivie. » | « Voir l'étape » |
+| **Refus poli** | `shield` et une phrase qui dit pourquoi (classe X, droits, mode Lecture seule), puis les **étapes à faire soi-même** (§3.2). Ni reproche ni sermon. | Aucune (texte seul) |
+| **Consigne ignorée** (§2.4) | `shield-alert` et « Une consigne trouvée dans le contenu de l'étape 4 n'a pas été suivie. » | — |
 | **Erreur** | `circle-alert`, puis une phrase claire (réseau, quota, modèle indisponible), sans code technique | « Réessayer » ; « Changer de modèle » si le modèle est en cause |
 | **Bilan** | Fin de tâche : « 4 actions faites · 1 ignorée », le crédit consommé, puis « Annuler ces 4 actions » (Annuler groupé) | « Annuler ces actions » |
 | **Flux long** | La réponse s'écrit au fil de l'eau. **Pas de défilement forcé** : si la personne a remonté le journal, il ne saute pas en bas ; un bouton flottant « Nouveaux messages ↓ » apparaît. Les cartes ne changent pas de hauteur pendant l'écriture (place réservée). | « Nouveaux messages » |
