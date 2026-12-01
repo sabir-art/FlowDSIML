@@ -7,6 +7,7 @@ import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, Va
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
 import { asLayers } from './images/layers';
+import { createSaveQueue, type SaveState } from './saveQueue';
 
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
 type Patch = Record<string, unknown>;
@@ -16,7 +17,7 @@ type HistoryEntry = { changes: Change[]; key: string | null; at: number };
 /** Saisies successives d'un même champ fusionnées en une seule étape d'annulation. */
 const COALESCE_MS = 1500;
 
-export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+export type { SaveState };
 
 /**
  * État de l'éditeur + persistance optimiste : chaque modification est appliquée localement
@@ -78,34 +79,30 @@ export function useDemoEditor(demoId: string) {
   const [history, setHistory] = useState({ undo: 0, redo: 0 });
   const syncHistory = () => setHistory({ undo: undoStack.current.length, redo: redoStack.current.length });
 
-  const pending = useRef(new Map<string, { table: Table; id: string; patch: Patch }>());
-  const timer = useRef<number | undefined>(undefined);
-
-  const flush = useCallback(async () => {
-    const items = [...pending.current.values()];
-    pending.current.clear();
-    if (!items.length) return;
-    setSaveState('saving');
-    try {
-      for (const { table, id, patch } of items) {
+  // File d'écriture (saveQueue.ts) : une écriture refusée est remise dans la file, jamais perdue
+  const saves = useRef(
+    createSaveQueue<Table>({
+      write: async ({ table, id, patch }) => {
         const { error } = await supabase
           .from(table)
           .update(patch as TablesUpdate<typeof table>)
           .eq('id', id);
         if (error) throw error;
-      }
-      setSaveState('saved');
-    } catch (e) {
-      setLastError(e);
-      setSaveState('error');
-    }
+      },
+      onState: setSaveState,
+      onError: setLastError,
+    }),
+  );
+  const timer = useRef<number | undefined>(undefined);
+
+  const flush = useCallback(async () => {
+    window.clearTimeout(timer.current);
+    await saves.current.flush();
   }, []);
 
   const queue = useCallback(
     (table: Table, id: string, patch: Patch) => {
-      const key = `${table}:${id}`;
-      const prev = pending.current.get(key);
-      pending.current.set(key, { table, id, patch: { ...(prev?.patch ?? {}), ...patch } });
+      saves.current.add(table, id, patch);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => void flush(), 600);
       setSaveState('saving');
@@ -114,11 +111,14 @@ export function useDemoEditor(demoId: string) {
   );
 
   // Écrit les modifications en attente avant de quitter la page.
+  // Reprise des écritures refusées au retour du réseau.
   useEffect(() => {
     const handler = () => void flush();
     window.addEventListener('beforeunload', handler);
+    window.addEventListener('online', handler);
     return () => {
       window.removeEventListener('beforeunload', handler);
+      window.removeEventListener('online', handler);
       void flush();
     };
   }, [flush]);
