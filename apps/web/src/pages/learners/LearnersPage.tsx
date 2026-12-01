@@ -19,7 +19,6 @@ import {
   Layers,
   Link2Off,
   Mail,
-  Plus,
   RefreshCw,
   Search,
   Settings2,
@@ -29,7 +28,8 @@ import {
 } from 'lucide-react';
 import { toCsv } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
-import { Alert, Button, Empty, Status, Select } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState, Status, Select } from '@flowdsiml/ui';
+import { CenterPreview, LearnersPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { supabase } from '../../lib/supabase';
 import { downloadText } from '../../lib/download';
@@ -329,17 +329,11 @@ export function LearnersPage() {
         {!data ? (
           !loadError && <p className="fd-muted">{t('common.loading')}</p>
         ) : data.paths.length === 0 ? (
-          <Empty
-            icon={<GraduationCap />}
+          // EMPTY-01 : « Gérer les formations » de l'en-tête crée la première ; rien n'est répété ici
+          <EmptyState
+            preview={<CenterPreview />}
             title={t('learners.empty.noPath')}
             body={can('members.manage') ? t('learners.empty.noPathHint') : t('learners.empty.askAdmin')}
-            action={
-              can('members.manage') ? (
-                <Button variant="primary" icon={<Plus />} onClick={() => setOverlay({ kind: 'paths' })}>
-                  {t('learners.paths.create')}
-                </Button>
-              ) : undefined
-            }
           />
         ) : tab === 'liste' ? (
           <ListView
@@ -847,9 +841,9 @@ function ListView(props: {
           </div>
         )}
         {rows.length === 0 ? (
-          <Empty
+          <EmptyState
             level={3}
-            icon={<Users />}
+            preview={<LearnersPreview />}
             title={t('learners.empty.none')}
             body={t('learners.empty.noneHint')}
           />

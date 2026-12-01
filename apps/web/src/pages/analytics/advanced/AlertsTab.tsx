@@ -21,7 +21,8 @@ import { emailDigestAvailable } from '../../../components/notifications/useNotif
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { Loading } from '../../../components/guards';
 import type { Segment } from './SegmentsTab';
-import { Empty, Status, Select } from '@flowdsiml/ui';
+import { EmptyState, Status, Select } from '@flowdsiml/ui';
+import { AlertsPreview } from '../../../components/EmptyPreviews';
 
 export type Alert = Tables<'alerts'>;
 export const TRIGGERS = [
@@ -141,11 +142,12 @@ export function AlertsTab({
         )}
       </div>
       {alerts.length === 0 && (
-        <Empty
+        // EMPTY-01 : « Nouvelle alerte » est dans la barre de l'onglet
+        <EmptyState
           live
-          icon={<BellRing />}
+          preview={<AlertsPreview />}
           title={t('analytics.adv.al.emptyTitle')}
-          body={t('analytics.adv.al.empty')}
+          body={t('analytics.adv.al.emptyBody')}
         />
       )}
       <ul className="l19-alerts">

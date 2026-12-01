@@ -479,7 +479,13 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       (await v.locator('.warn14').textContent()).includes('au moins une formation visible'),
       'L14-09 : avertissement',
     );
-    ok((await v.locator('.cfg-empty').count()) === 1, 'L14-09 : état vide des formations');
+    // EMPTY-01 : état vide commun, aperçu d'une formation ; « Gérer les formations » reste dans la barre
+    ok(
+      (await v.locator('.fd-es .fd-es__base').count()) === 1 &&
+        (await v.locator('.fd-es').getByRole('button').count()) === 0 &&
+        (await v.getByRole('button', { name: 'Gérer les formations' }).count()) === 1,
+      'L14-09 : état vide des formations (aperçu, action dans la barre seulement)',
+    );
     await v.close();
 
     const e = await b.newPage({ viewport: { width: 1440, height: 900 } });

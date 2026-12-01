@@ -4,7 +4,8 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { completionRate, computeFunnel, countTrend, rateTrend, toCsv } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, Card, Empty } from '@flowdsiml/ui';
+import { Alert, Button, Card, EmptyState } from '@flowdsiml/ui';
+import { AnalyticsPreview } from '../../components/EmptyPreviews';
 import { supabase } from '../../lib/supabase';
 import { errorMessage } from '../../lib/errors';
 import { downloadText } from '../../lib/download';
@@ -23,7 +24,6 @@ import {
 } from '../../components/kpi/KpiTabs';
 import { formatNumber } from '../../lib/format';
 import { Loading } from '../../components/guards';
-import { ChartColumn } from 'lucide-react';
 
 interface Analytics {
   views: number;
@@ -243,10 +243,9 @@ export function DemoAnalyticsPage() {
               </Button>
             </div>
             {data.visitors === 0 ? (
-              <Empty
-                variant="compact"
+              <EmptyState
                 level={3}
-                icon={<ChartColumn />}
+                preview={<AnalyticsPreview />}
                 title={t('empty.analyticsTitle')}
                 body={t('empty.analyticsBody')}
               />

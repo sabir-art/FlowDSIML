@@ -64,7 +64,7 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
   const imp = block.getByRole('button', { name: 'Importer…' });
   ok(
     Math.round((await imp.boundingBox()).height) === 32 &&
-      /PNG, JPEG, WebP ou SVG, 2 Mo au plus\. Ou déposez le fichier sur ce bloc\./.test(
+      /PNG, JPEG, WebP ou SVG, 2\sMo au plus\. Ou déposez le fichier sur ce bloc\./.test(
         await block.textContent(),
       ),
     'logo : « Importer… » de 32 px, formats et poids dans l’aide',

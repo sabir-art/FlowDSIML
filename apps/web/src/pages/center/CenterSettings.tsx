@@ -14,13 +14,13 @@ import {
   Images,
   LayoutTemplate,
   Palette,
-  Plus,
   Settings2,
   ShieldCheck,
   TriangleAlert,
 } from 'lucide-react';
 import type { Json } from '@flowdsiml/supabase-types';
-import { Alert, Button, Select, ColorSwatch } from '@flowdsiml/ui';
+import { Alert, Button, Select, ColorSwatch, EmptyState } from '@flowdsiml/ui';
+import { CenterPreview } from '../../components/EmptyPreviews';
 import { supabase } from '../../lib/supabase';
 import { check, useAction } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
@@ -609,23 +609,18 @@ export function CenterSettings() {
                 <h2 className="fd-card__title" id="c-vis">
                   {t('center.visible')}
                 </h2>
-                {visible.length > 0 && (
-                  <Button size="sm" icon={<Settings2 />} onClick={() => setManaging(true)}>
-                    {t('learners.paths.manage')}
-                  </Button>
-                )}
+                {/* EMPTY-01 : l'action reste dans la barre de la section, même vide */}
+                <Button size="sm" icon={<Settings2 />} onClick={() => setManaging(true)}>
+                  {t('learners.paths.manage')}
+                </Button>
               </div>
               {visible.length === 0 ? (
-                <div className="cfg-empty">
-                  <span className="fd-icon-chip">
-                    <GraduationCap {...ICON} />
-                  </span>
-                  <b>{t('center.visibleEmpty')}</b>
-                  <p>{t('center.visibleEmptyHelp')}</p>
-                  <Button variant="primary" icon={<Plus />} onClick={() => setManaging(true)}>
-                    {t('learners.paths.create')}
-                  </Button>
-                </div>
+                <EmptyState
+                  level={3}
+                  preview={<CenterPreview />}
+                  title={t('center.visibleEmpty')}
+                  body={t('center.visibleEmptyHelp')}
+                />
               ) : (
                 <>
                   <ul className="vis" aria-label={t('center.visibleOrder')}>

@@ -11,8 +11,8 @@ import { completionRate, trendDirection, type Trend } from '@flowdsiml/core';
 import { formatDate, formatNumber, unit } from '../../lib/format';
 import { Sk } from '../Skeleton';
 import './kpi.css';
-import { Empty } from '@flowdsiml/ui';
-import { ChartColumn } from 'lucide-react';
+import { EmptyState } from '@flowdsiml/ui';
+import { AnalyticsPreview } from '../EmptyPreviews';
 
 /** L47-01 : 4 indicateurs (les visiteurs récurrents ont leur bloc ; les clics vont sous « Étape par étape »). */
 export type KpiKey = 'views' | 'visitors' | 'completion' | 'leads';
@@ -357,10 +357,9 @@ export function MetricTable({
     <section className="fd-card kpi-table">
       <h2 className="kpi-table__t">{title}</h2>
       {sorted.length === 0 ? (
-        <Empty
-          variant="compact"
+        <EmptyState
           level={3}
-          icon={<ChartColumn />}
+          preview={<AnalyticsPreview />}
           title={t('empty.analyticsTitle')}
           body={t('empty.analyticsBody')}
         />

@@ -21,8 +21,26 @@ const PAGES = [
   ['/settings/variables', 'Créez votre première variable'],
   ['/settings/members', 'Invitez votre équipe'],
   ['/settings/integrations?categorie=connectees', 'Aucune connexion active', 'Voir les intégrations'],
+  // Pages de liste (EMPTY-01, 2e lot)
+  ['/', 'Créez votre première démo', 'Voir un exemple'],
+  ['/sandbox', 'Aucun Sandbox'],
+  ['/media', 'La médiathèque est vide'],
+  ['/analytics?tab=leads', 'Aucun lead pour l’instant', 'Ajouter un formulaire'],
 ];
-const EMPTY = ['glossary_terms', 'tags', 'demo_tags', 'api_keys', 'webhooks', 'variables', 'invitations'];
+const EMPTY = [
+  'glossary_terms',
+  'tags',
+  'demo_tags',
+  'api_keys',
+  'webhooks',
+  'variables',
+  'invitations',
+  'demos',
+  'steps',
+  'hotspots',
+  'leads',
+  'media_files',
+];
 
 (async () => {
   const b = await chromium.launch();
