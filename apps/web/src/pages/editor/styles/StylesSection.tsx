@@ -180,15 +180,29 @@ export function StylesSection({
 
   return (
     <div className="sec sty-sec">
+      {/* INSPECTOR-01 v1.1 : titre « Style », « + » de 28 px à droite pour enregistrer le style actuel */}
       <div className="sec-title">
-        <span id="sty-title">{t('editor.styles.title')}</span>
+        <span>{t('editor.styles.titleShort')}</span>
         {!active && (
           <Status size="sm" className="sty-custom">
             {t('editor.styles.custom')}
           </Status>
         )}
+        {!readOnly && (
+          <span className="insp-scope">
+            <button
+              type="button"
+              className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm sty-save"
+              aria-label={t('editor.styles.save')}
+              data-tip={t('editor.styles.save')}
+              onClick={() => setNaming('new')}
+            >
+              <Plus aria-hidden="true" />
+            </button>
+          </span>
+        )}
       </div>
-      <div className="sty-grid" role="group" aria-labelledby="sty-title">
+      <div className="sty-grid" role="group" aria-label={t('editor.styles.title')}>
         {PRESETS.map((p) => (
           <StyleCard
             key={p.id}
@@ -239,12 +253,6 @@ export function StylesSection({
           );
         })}
       </div>
-      {!readOnly && (
-        <button type="button" className="btn btn-secondary btn-sm sty-save" onClick={() => setNaming('new')}>
-          <Plus aria-hidden="true" />
-          {t('editor.styles.save')}
-        </button>
-      )}
       {naming && (
         <NameDialog
           initial={naming === 'new' ? '' : naming.name}

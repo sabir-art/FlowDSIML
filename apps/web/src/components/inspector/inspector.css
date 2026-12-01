@@ -44,6 +44,7 @@
 :root .mk .ed-tool__head:has(.ed-tool__back) {
   padding-left: 12px;
 }
+:root .mk :is(.ed-tool__body, .blurm-side) .fd-btn--icon,
 :root .mk .ed-tool__head .btn-icon,
 :root .mk :is(.ed-tool, .blurm-side) .btn-icon {
   width: 28px;
@@ -782,4 +783,46 @@
 :root .mk :is(.ed-tool, .blurm-side) .insp-act > .menu > .menu-trigger {
   width: 100%;
   justify-content: center;
+}
+
+/* ===== Design : couleur sur un seul champ rempli « pastille + code + 100 % » ===== */
+:root .mk :is(.ed-tool, .blurm-side) .insp-color {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px 0 2px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-color:focus-within {
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+/* Pastille de 16 px (anneau de 1 px pour le blanc) dans une cible de 28 px */
+:root .mk :is(.ed-tool, .blurm-side) .insp-color .fd-color {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--fd-color-value), var(--fd-color-value)) center / 14px 14px no-repeat,
+    linear-gradient(var(--fd-insp-action-line), var(--fd-insp-action-line)) center / 16px 16px no-repeat;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-color .input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-color .input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.insp-color__a {
+  font-size: 12px;
+  color: var(--fd-insp-label);
+  font-variant-numeric: tabular-nums;
 }

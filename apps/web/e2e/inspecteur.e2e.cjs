@@ -41,9 +41,10 @@ const ok = (c, l) => {
 };
 
 /** Mesures dans le panneau ouvert (exécuté dans la page). */
-function audit() {
-  const panel = document.querySelector('.ed-tool');
-  const body = panel.querySelector('.ed-tool__body');
+function audit(modal) {
+  // Flou : le panneau de la fenêtre (.blurm-side) suit le même langage, sans l'en-tête du rail
+  const panel = document.querySelector(modal ? 'dialog[open] .blurm-side' : '.ed-tool');
+  const body = panel.querySelector(modal ? '.blurm-side__scroll' : '.ed-tool__body');
   const vis = (e) => {
     const r = e.getBoundingClientRect();
     const cs = getComputedStyle(e);
@@ -82,10 +83,12 @@ function audit() {
     .toLowerCase();
   const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const fillRgb = /^#[0-9a-f]{6}$/.test(fillHex) ? hexToRgb(fillHex) : fill;
-  const out = {
-    width: Math.round(panel.getBoundingClientRect().width),
-    head: Math.round(panel.querySelector('.ed-tool__head').getBoundingClientRect().height),
-  };
+  const out = modal
+    ? { width: 320, head: 48 }
+    : {
+        width: Math.round(panel.getBoundingClientRect().width),
+        head: Math.round(panel.querySelector('.ed-tool__head').getBoundingClientRect().height),
+      };
   // Contrôles de 32 px
   out.badControls = [
     ...body.querySelectorAll('input.input:not([type=checkbox]):not([type=radio]), .fd-sel, .fd-input'),
@@ -202,6 +205,35 @@ function audit() {
     await p.goto(`${APP}/#/demos/${DEMO}/edit`);
     await p.waitForSelector('.ed-rail');
     for (const tool of PANELS) {
+      if (tool === 'blur') {
+        await p.locator('.ed-rail button[data-tool="blur"]').click();
+        const bm = p.locator('dialog[open]').filter({ has: p.locator('#blurm-title') });
+        await bm.waitFor();
+        const bf = await bm.locator('.canvas-frame').boundingBox();
+        await p.mouse.move(bf.x + 50, bf.y + 50);
+        await p.mouse.down();
+        await p.mouse.move(bf.x + 250, bf.y + 100, { steps: 4 });
+        await p.mouse.up();
+        await p.waitForTimeout(350);
+        const a = await p.evaluate(audit, true);
+        const tag = `${theme} blur (fenêtre)`;
+        ok(a.badControls.length === 0, `${tag} : contrôles de 32 px (${a.badControls.join(' | ')})`);
+        ok(a.bordered.length === 0, `${tag} : champs remplis sans contour (${a.bordered.join(' | ')})`);
+        ok(a.filledActions.length === 0, `${tag} : aucune action remplie (${a.filledActions.join(' | ')})`);
+        ok(a.smallTargets.length === 0, `${tag} : cibles de 28 px (${a.smallTargets.join(' | ')})`);
+        ok(a.lowContrast.length === 0, `${tag} : contraste ≥ 4,5:1 (${a.lowContrast.join(' | ')})`);
+        ok(a.unlabelled.length === 0, `${tag} : libellés reliés (${a.unlabelled.join(' | ')})`);
+        ok(
+          (await bm.locator('.blurm-foot').getByRole('button', { name: 'Appliquer le flou' }).count()) === 1,
+          `${tag} : « Appliquer le flou » au pied du panneau`,
+        );
+        if (SHOTS) await bm.locator('.blurm-side').screenshot({ path: `${SHOTS}/insp-blur-${theme}.png` });
+        await bm.locator('.blurm-foot').getByRole('button', { name: 'Annuler' }).click();
+        const discard = p.getByRole('button', { name: 'Abandonner' });
+        if (await discard.isVisible().catch(() => false)) await discard.click();
+        await bm.waitFor({ state: 'detached' }).catch(() => {});
+        continue;
+      }
       // « hotspot » : le sous-objet du panneau Points d'intérêt (premier point de l'étape choisi)
       const panel = await openTool(p, tool === 'hotspot' ? 'hotspots' : tool).catch(() => null);
       if (panel && tool === 'hotspot') {
