@@ -6,7 +6,8 @@
  *    « Équilibre la vitesse, l'effort et le coût »), Recommandé (Claude Sonnet, Claude Opus en
  *    menuitemradio), Autres modèles › (sous-menu : autres modèles proposés par la Console ; masqué s'il est vide) ;
  *  - clavier : flèches, Entrée choisit, flèche droite ouvre le sous-menu, Échap ferme ;
- *  - la demande porte le modèle choisi ; le pied dit « Généré par IA (Auto · Claude Sonnet), à vérifier ».
+ *  - la demande porte le modèle choisi ; le pied dit le réglage choisi : « Généré par IA (Auto), à vérifier »,
+ *    jamais le modèle qu'Auto a résolu (AGENT-01 61fbd25).
  * Faux Supabase, aucun appel au fournisseur. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/assistant-modele.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -182,7 +183,7 @@ const ok = (c, l) => {
       (await panel.locator('.ai-mention').last().innerText()) === 'Généré par IA (Claude Opus), à vérifier',
     'demande avec le modèle claude-opus-5-5 ; pied « Généré par IA (Claude Opus), à vérifier »',
   );
-  // Retour à Auto : pas de modèle dans la demande, le pied dit le modèle réellement utilisé
+  // Retour à Auto : pas de modèle dans la demande, le pied dit « Auto », pas le modèle résolu en coulisse
   await panel.getByRole('button', { name: 'Modèle : Claude Opus' }).click();
   await menu.getByRole('menuitemradio', { name: /^Auto/ }).click();
   await panel.getByLabel('Message à l’assistant').fill('Et le titre ?');
@@ -190,9 +191,8 @@ const ok = (c, l) => {
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 2);
   ok(
     !('model' in state.aiCalls.at(-1)) &&
-      (await panel.locator('.ai-mention').last().innerText()) ===
-        'Généré par IA (Auto · Claude Sonnet), à vérifier',
-    'Auto : aucun modèle imposé ; pied « Généré par IA (Auto · Claude Sonnet), à vérifier »',
+      (await panel.locator('.ai-mention').last().innerText()) === 'Généré par IA (Auto), à vérifier',
+    'Auto : aucun modèle imposé ; pied « Généré par IA (Auto), à vérifier », sans le modèle résolu',
   );
   // Échap ferme le menu et rend le focus
   await panel.getByRole('button', { name: 'Modèle : Auto' }).click();

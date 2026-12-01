@@ -96,10 +96,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     (await panel.locator('.ai-as-author').allTextContents()).join('|') === 'Vous|Assistant',
     'Auteurs « Vous » et « Assistant »',
   );
-  // Planche 3 : la mention dit le modèle réellement utilisé (« Auto » par défaut)
+  // AGENT-01 61fbd25 : la mention dit le réglage choisi (« Auto » par défaut), jamais le modèle résolu
   ok(
-    (await panel.getByText('Généré par IA (Auto · Claude Sonnet), à vérifier').count()) === 1,
-    'Mention de la règle 2, avec le modèle',
+    (await panel.getByText('Généré par IA (Auto), à vérifier').count()) === 1 &&
+      !(await panel.locator('.ai-mention').allTextContents()).some((x) => /Sonnet|Claude|Anthropic/.test(x)),
+    'Mention de la règle 2, avec le réglage choisi (Auto), sans le modèle résolu ni le fournisseur',
   );
   ok(hs('h1').body !== 'Cliquez sur « + Nouvelle opportunité ».', 'Rien n’est modifié sans « Appliquer »');
   await shot('l30-08-proposition');

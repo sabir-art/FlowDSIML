@@ -17,6 +17,7 @@ import {
   type AiModelChoice,
 } from '../../lib/ai';
 import { ModelPicker } from './ModelPicker';
+import { mentionModelLabel } from './modelMention';
 import { markAiApplied, useBlockText } from './AiWrite';
 import './ai.css';
 
@@ -150,7 +151,7 @@ export function AssistantPanel({
     setBusy(true);
     orbTo('receiving', { s: 'thinking', ms: 400 });
     try {
-      const { result: r, model: used } = await callAiWith<{
+      const { result: r } = await callAiWith<{
         text: string;
         changes: Array<{ id: string; text: string }>;
       }>(
@@ -169,8 +170,9 @@ export function AssistantPanel({
         { signal: c.signal, model },
       );
       orbTo('speaking', { s: 'stopped', ms: 1200 });
-      // Pied de la réponse : le modèle réellement utilisé (« Auto · Claude Sonnet » avec Auto)
-      const shown = used ? (model === 'auto' ? `${t('ai.model.auto')} · ${used}` : used) : '';
+      // Pied de la réponse : le réglage choisi (Auto ou le nom du modèle dans la Console), jamais le modèle
+      // résolu en coulisse ni un nom de fournisseur (AGENT-01 61fbd25)
+      const shown = mentionModelLabel(model, models, t('ai.model.auto'));
       setMsgs((m) => [
         ...m,
         {
