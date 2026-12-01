@@ -436,7 +436,7 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     const r1 = sec.getByRole('group', { name: 'Règle 1' });
     ok(
       (await r1.getByRole('combobox', { name: 'Destination, règle 1' }).getAttribute('aria-invalid')) ===
-        'true' && (await r1.getByText('Choisissez une destination pour cette règle.').count()) === 1,
+        'true' && (await r1.getByText('Choisissez une destination', { exact: true }).count()) === 1,
       'règle sans destination signalée en erreur',
     );
     await p.getByRole('button', { name: 'Publier', exact: true }).click();
@@ -452,7 +452,8 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
       ops.join('|') === "est|n'est pas|contient|moins de|plus de",
       `opérateurs en liste fermée (${ops.join('|')})`,
     );
-    await pick(r1.getByRole('combobox', { name: 'Critère, règle 1' }), { label: 'Variable {{company}}' });
+    // Planche v1.1 : la source s'écrit « {{company}} », précédée de « Si » dans le champ
+    await pick(r1.getByRole('combobox', { name: 'Critère, règle 1' }), { label: '{{company}}' });
     await r1.getByRole('textbox', { name: 'Valeur, règle 1' }).fill('Acme');
     await pick(r1.getByRole('combobox', { name: 'Destination, règle 1' }), { label: '5 · Merci !' });
     await sec.getByRole('button', { name: 'Ajouter une règle' }).click();
