@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSaveQueue, requeue, type Pending, type SaveState } from './saveQueue';
 
 /** Base fictive : chaque ligne écrite, et un réseau qu'on peut couper. */
@@ -20,6 +20,7 @@ function bench() {
       db.set(k, { ...(db.get(k) ?? {}), ...item.patch });
     },
     onState: (s) => states.push(s),
+    retryDelays: [],
   });
   return {
     q,
@@ -114,5 +115,88 @@ describe('file d’écriture de l’éditeur', () => {
     ]);
     requeue(file, [{ table: 'steps', id: 's', patch: { title: 'ancien', hidden: true } }]);
     expect(file.get('steps:s')?.patch).toEqual({ title: 'neuf', hidden: true });
+  });
+
+  describe('nouvel essai automatique (5 s, 15 s, 30 s, puis toutes les 30 s)', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('refus serveur sans frappe : l’écriture repart seule, puis la minuterie s’arrête', async () => {
+      vi.useFakeTimers();
+      const db: Record<string, unknown> = {};
+      const at: number[] = [];
+      let refusals = 3;
+      const states: SaveState[] = [];
+      const q = createSaveQueue({
+        write: async (item) => {
+          at.push(Date.now());
+          if (refusals-- > 0) throw new Error('500');
+          Object.assign(db, item.patch);
+        },
+        onState: (s) => states.push(s),
+      });
+      const t0 = Date.now();
+      q.add('steps', 's', { title: 'v' });
+      expect(await q.flush()).toBe(false);
+      await vi.advanceTimersByTimeAsync(4999);
+      expect(at).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1); // 5 s
+      expect(at).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(15000); // + 15 s
+      expect(at).toHaveLength(3);
+      await vi.advanceTimersByTimeAsync(30000); // + 30 s : passe
+      expect(at.map((x) => x - t0)).toEqual([0, 5000, 20000, 50000]);
+      expect(db).toEqual({ title: 'v' });
+      expect(states.at(-1)).toBe('saved');
+      // Minuterie annulée : plus aucun essai
+      await vi.advanceTimersByTimeAsync(120000);
+      expect(at).toHaveLength(4);
+    });
+
+    it('au-delà de 3 échecs, un essai toutes les 30 s', async () => {
+      vi.useFakeTimers();
+      const at: number[] = [];
+      const q = createSaveQueue({
+        write: async () => {
+          at.push(Date.now());
+          throw new Error('500');
+        },
+      });
+      const t0 = Date.now();
+      q.add('steps', 's', { title: 'v' });
+      await q.flush();
+      await vi.advanceTimersByTimeAsync(5000 + 15000 + 30000 + 30000 + 30000);
+      expect(at.map((x) => x - t0)).toEqual([0, 5000, 20000, 50000, 80000, 110000]);
+      q.dispose();
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(at).toHaveLength(6);
+    });
+
+    it('une frappe qui réussit annule la minuterie et remet les délais à zéro', async () => {
+      vi.useFakeTimers();
+      let fail = true;
+      const at: number[] = [];
+      const q = createSaveQueue({
+        write: async () => {
+          at.push(Date.now());
+          if (fail) throw new Error('500');
+        },
+      });
+      q.add('steps', 's', { title: 'a' });
+      await q.flush();
+      fail = false;
+      q.add('steps', 's', { title: 'ab' });
+      expect(await q.flush()).toBe(true);
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(at).toHaveLength(2);
+      // Nouvel échec : on repart de 5 s
+      fail = true;
+      const t1 = Date.now();
+      q.add('steps', 's', { title: 'abc' });
+      await q.flush();
+      fail = false;
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(at.at(-1)! - t1).toBe(5000);
+      expect(q.pending()).toEqual([]);
+    });
   });
 });
