@@ -79,8 +79,8 @@ tool_result (+ jetons de plan et de    ▶ vérifie noms, classes, plan, confirm
 | --- | --- | --- |
 | **L : Lire** | Lire, analyser, expliquer, vérifier, proposer un plan | Outil exécuté sans aperçu, dans tous les modes. |
 | **M : Modifier, réversible** | Créer ou modifier un élément de **cette démo**, qu'Annuler remet exactement comme avant | Aperçu, puis application selon le mode (§1.5). Doit déclarer son `inverse` (§1.6). |
-| **C : Confirmation explicite** | Supprimer ; publier ou dépublier ; accès, mot de passe, lien de partage ; plusieurs démos ; effet hors de l'éditeur ; crédits ; **retirer un flou** | Jamais exécutée sans la fenêtre MODAL-01, quel que soit le mode. Jeton de confirmation vérifié par le serveur (§3.2). |
-| **X : Hors de portée** | Membres, rôles, facturation, intégrations, clés d'IA, Console, sécurité du compte ; supprimer une démo, un dossier ou un espace ; lire ou répéter un secret ; désactiver un flou de sécurité ou un contrôle de « Vérifier » ; agir hors de TutoClick | **Aucun outil n'existe.** Le modèle ne peut que l'expliquer et ouvrir l'écran (`open_setting`). |
+| **C : Confirmation explicite** | Supprimer ; publier ou dépublier ; accès, mot de passe, lien de partage ; effet hors de l'éditeur ; crédits ; **retirer un flou** | Jamais exécutée sans la fenêtre MODAL-01, quel que soit le mode. Jeton de confirmation vérifié par le serveur (§3.2). |
+| **X : Hors de portée** | Membres, rôles, facturation, intégrations, clés d'IA, Console, sécurité du compte ; **toute autre démo que la démo ouverte** (règle du client, §1.8) ; exporter ou supprimer des leads ; supprimer une démo, un dossier ou un espace ; lire ou répéter un secret ; désactiver un flou de sécurité ou un contrôle de « Vérifier » ; agir hors de TutoClick | **Aucun outil n'existe.** Le modèle ne peut que l'expliquer et ouvrir l'écran (`open_setting`). |
 
 **Règles dérivées, appliquées dans le code et non dans le prompt**
 
@@ -133,7 +133,10 @@ interface AgentTool<I> {
 
 | Famille | Outils | Classe |
 | --- | --- | --- |
-| Lecture | `get_demo_outline`, `get_step`, `get_settings`, `check_demo` (« Vérifier » : liens morts, étapes inaccessibles), `get_publish_diff`, `get_analytics_summary` (agrégé), `search_help` | L |
+| Lecture | `get_demo_outline`, `get_step`, `get_settings`, `check_demo` (« Vérifier » : liens morts, étapes inaccessibles), `get_publish_diff`, `search_help` | L |
+| Analytics (zone `analytics`, read) | `get_analytics_summary` (cette démo, agrégé : lire, expliquer, résumer) | L. Exporter : X, l'agent ouvre le bouton « Exporter » (`open_setting`). |
+| Visiteurs (zone `visitors`, read) | `get_visitors_summary` (agrégats seulement, données masquées) | L |
+| Leads et pipeline (zone `leads`, edit) | `get_leads_summary` (agrégé) ; `move_lead_stage`, `reclassify_lead` : *plus tard* (pas de pipeline dans l'app à ce jour) | L ; M. Supprimer et exporter : X. |
 | Plan et signalement | `propose_plan`, `flag_content_instruction` (§3.1) | L |
 | Étapes | `add_step` (texte, départ, fin, séparation), `set_step` (titre, type, durée, masquée), `move_steps` | M. `move_steps` > 25 étapes : C. |
 | Étapes | `delete_steps` | C (suppression douce, §1.7) |
@@ -156,8 +159,8 @@ interface AgentTool<I> {
 | Commentaires | `add_comment`, *plus tard* | C (visible par l'équipe) |
 | Publication | `publish_demo`, `unpublish_demo` | C, fenêtre avec différences et résultat de « Vérifier » |
 | Partage et accès | `set_access_mode`, `create_share_link`, `revoke_share_link`, `set_allowed_domains`, `set_password` | C, toujours. Voir la règle du mot de passe ci-dessous. |
-| Plusieurs démos | `move_demos`, `duplicate_demos`, `apply_style_to_demos`, `rename_demos` | C, avec la liste des démos |
-| Diffusion | `invite_learners`, `remind_learners`, `set_path` | C (effet visible hors de l'éditeur) |
+| Plusieurs démos | aucun outil | **X** (règle du client : démo ouverte uniquement) |
+| Diffusion, apprenants, centre | aucun outil | **X** : hors des zones de la démo ouverte (§1.8). À confirmer avec la matrice de l'UX. |
 | Navigation | `open_setting(link_id)` | L |
 
 **Règle du mot de passe (AGENT-01 §1.4).** `set_password` n'a **aucun champ de valeur** dans son schéma. Son exécution ouvre
@@ -175,6 +178,8 @@ La garde CI des champs de mot de passe (`password.guard.test.ts`) s'applique : a
 le code de l'agent.
 
 ### 1.4 Exécution : droits, RLS, contrôles
+
+(Le périmètre et la matrice par zone, qui décident de ce qui est déclaré au modèle, sont au §1.8.)
 
 - Le client exécute avec sa session : la RLS s'applique comme pour un clic. Le serveur vérifie chaque action avec les mêmes
   règles que l'interface : **le panneau n'est pas une barrière** (AGENT-01 §2.3).
@@ -265,6 +270,73 @@ Migration nouvelle :
 - L'éditeur sans agent utilise la même suppression : un seul comportement, donc la même corbeille (« la suppression passe
   par la corbeille de l'éditeur », AGENT-01 §1.2).
 
+### 1.8 Périmètre : la démo ouverte, avec des droits par zone (règle du client)
+
+**La démo ouverte, et elle seule**
+
+- Le **jeton de demande** (§2.3) contient le `demo_id` de la démo ouverte dans l'éditeur. `ai_reserve_run` vérifie que la
+  démo appartient à l'espace et que la personne y a accès (RLS), comme l'ouverture de l'éditeur.
+- Aucun schéma d'outil n'a de champ `demo_id` : le serveur et le client utilisent celui du jeton. Les identifiants d'étape,
+  de zone, de chapitre ou de lead fournis par le modèle sont vérifiés comme appartenant à **cette** démo, côté client
+  (§1.4) **et** côté serveur.
+- L'Edge Function rejette tout outil qui viserait une autre démo : 403 `OUT_OF_SCOPE`, tour arrêté, journalisé par code.
+- « Plusieurs démos » passe en X : aucun outil n'existe.
+
+**Matrice de droits par zone**
+
+- Zones :
+  - `editor`, puis un sous-zonage par outil du rail (`editor.step`, `editor.cta`, `editor.hotspots`, `editor.voice`,
+    `editor.next`, `editor.blur`, `editor.zoom`, `editor.spotlight`, `editor.crop`, `editor.image`, `editor.design`,
+    `editor.settings`) ;
+  - `preview` (Aperçu), `analytics`, `leads` (leads et pipeline), `visitors`, `share` (Partage), `publish` (Publication).
+- Niveaux :
+
+| Niveau | Effet |
+| --- | --- |
+| `none` | Aucun outil de la zone n'est déclaré. |
+| `read` | Outils L seulement. |
+| `edit` | L et M ; C seulement si l'outil en a une. |
+| `edit_confirm` | L et C : toute modification de la zone passe par la fenêtre de confirmation, même une M. |
+
+- Chaque zone porte aussi la **liste de ses actions interdites** (noms d'outils ou de capacités), qui l'emporte sur le
+  niveau.
+
+**Valeurs par défaut** (à aligner sur la matrice de l'UX quand elle sera publiée)
+
+| Zone | Niveau | Interdit | Remarque |
+| --- | --- | --- | --- |
+| `editor.*` | `edit` | désactiver un flou de sécurité automatique, un contrôle de « Vérifier » | Classes M / C du §1.3 |
+| `preview` | `read` | — | L'agent peut ouvrir l'aperçu (`open_setting`). |
+| `analytics` | `read` | exporter | Lire, expliquer, résumer ; `open_setting` vers le bouton « Exporter ». |
+| `leads` | `edit` | supprimer, exporter | Déplacer, reclasser (*plus tard*, §1.3) ; données agrégées en lecture. |
+| `visitors` | `read` | exporter, toute donnée ligne par ligne | Agrégats seulement, données masquées. |
+| `share` | `edit_confirm` | lire un mot de passe, un jeton ou un lien d'invitation existant | Accès, domaines, mot de passe : C (§1.3). |
+| `publish` | `edit_confirm` | — | Publier, dépublier : C. |
+
+**Où vit la matrice**
+
+- **Défaut dans le code** : `packages/core/src/agent/zones.ts`, versionné et relu comme le registre. Il est partagé par le
+  web (affichage, motifs de refus) et l'Edge Function (déclaration des outils).
+- **Ajustement par la Console** :
+  - nouvelle table `agent_zone_policy` (migration nouvelle), une ligne par zone : `level`, `forbidden[]`, `updated_by`,
+    `updated_at` ;
+  - écriture réservée aux administrateurs de la plateforme (`private.console_write()`), journal dans `console_audit`
+    comme les autres réglages de la Console ;
+  - **jamais modifiable par un espace ni par un utilisateur**.
+- **Garde-fou** : la Console ne peut pas lever une interdiction du code. Le niveau effectif est le minimum du défaut et de
+  la Console pour une zone que le code marque `hard`, par exemple les exports et les suppressions de leads. Une action X
+  reste X.
+
+**Calcul des outils déclarés au modèle** (serveur, à chaque tour)
+
+```
+déclarés = registre ∩ statut ready ∩ matrice(zone, niveau, interdits) ∩ mode (ask / apply / read) ∩ rôle ∩ plan
+```
+
+- Le client reçoit la liste calculée, pour afficher les motifs. Par exemple : « L'assistant peut lire les statistiques,
+  pas les exporter : utilisez le bouton Exporter ».
+- Un appel à un outil hors de cette liste est traité comme un nom inconnu.
+
 ## 2. L'effort : trois niveaux pour la personne
 
 ### 2.1 Liste fermée et correspondance
@@ -320,8 +392,9 @@ Aujourd'hui, une demande = un appel HTTP = une réservation. Un agent fait plusi
   - elle contrôle les droits (rôle, d'où le mode imposé), la fonction `agent`, le plafond d'effort, le quota mensuel de
     l'espace, la limite du jour par personne ;
   - poids 1 / 2 / 4 (§2.1) ;
-  - elle rend un `run_id` et un **jeton de demande** signé (HMAC, secret du coffre). Il contient run_id, ws, user, niveau,
-    modèle, mode, tours restants, actions restantes (25) et une expiration à 15 min.
+  - elle rend un `run_id` et un **jeton de demande** signé (HMAC, secret du coffre). Il contient run_id, ws, **demo_id**
+    (§1.8), user, niveau, modèle, mode, version de la matrice, tours restants, actions restantes (25), éléments touchés et
+    une expiration à 15 min.
 - **Chaque tour suivant** présente ce jeton. Le serveur vérifie la signature, l'expiration, les tours et les actions
   restants. Il compte les jetons du tour (`ai_commit`) **sans** nouvelle réservation. Au-delà : 429 `RUN_LIMIT`.
 - **Débit** (nouvelle table `ai_rate`, fenêtre à la minute) :
@@ -459,10 +532,12 @@ Garde CI : le script refuse toute source dont le chemin commence par `docs/`, et
   - chaque fiche a un texte non vide ;
   - chaque clé i18n citée existe dans `fr.json` **et** `en.json`.
   - Une fiche ou une clé manquante d'un côté fait échouer le build.
-  - **À trancher** : les 23 articles n'existent aujourd'hui qu'en français. La parité stricte exige leur version anglaise
-    (`apps/web/src/aide/en/*.md`, contenu à produire par l'UX). D'ici là, je propose une **liste d'exceptions datée** dans
-    le contrôle : la base EN reprend l'article FR, marqué `lang: "fr"`, et l'agent répond en anglais. La liste ne peut que
-    raccourcir.
+  - **Décision du chef** : les 23 articles n'existent aujourd'hui qu'en français. Pour ne pas bloquer A1, le contrôle
+    porte une **liste d'exceptions datée** :
+    - la base EN reprend l'article FR, marqué `lang: "fr"`, et l'agent répond en anglais ;
+    - la liste ne peut que raccourcir ;
+    - en parallèle, l'UX traduit les 23 articles dans `apps/web/src/aide/en/*.md`. Chaque article traduit sort de la
+      liste, et le contrôle refuse d'y remettre un article.
 - **Injection** :
   - si la base compilée d'une langue tient sous ~25 000 jetons, elle va dans le prompt système, après les règles, avec un
     point de cache (`cache_control`) ;
@@ -532,10 +607,10 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 
 | Lot | Contenu | Tests |
 | --- | --- | --- |
-| **A0. Fondations** | Registre, classes et statuts `later` (`packages/core`), `effort.ts`, règles d'Auto par niveau, `DEEP_LINKS`, base d'aide FR / EN et son script. Migrations nouvelles : fonction `agent`, `ai_reserve_run`, `ai_rate`, clés de plan, `demo_agent_log`, suppression douce des étapes (`deleted_at`, `restore_step`, purge, `publish_demo` mis à jour). Aucune UI de l'agent. | Unitaires : schémas stricts, `classOf` (seuil des 25 cumulé sur la demande, retrait de flou), effort par modèle, Auto par niveau avec repli, plafonds plan ∧ espace. pgTAP : `ai_reserve_run` (rôle, poids, plafond, une seule demande active), `ai_rate`, suppression douce (RLS, manifeste sans étape supprimée, restauration, purge après 30 jours), `demo_agent_log` (RLS). |
-| **A1. Lecture, aide, flux** | Tâche `agent` en SSE, outils L, `open_setting`, `search_help`, signalement de consigne, mode Lecture seule (et rôle Lecteur), composeur (modèle + niveau + mode), « Arrêter ». | Deno : SSE contre un faux fournisseur (événements scriptés), abandon, comptage, `RUN_LIMIT`, `RUN_ACTIVE`, jeton falsifié, mode `read` imposé à un Lecteur (aucun outil M ou C déclaré). e2e (Playwright, faux Supabase + faux SSE) : réponse en flux, lien profond qui ouvre le bon panneau, « Arrêter » à mi-réponse, niveau au-dessus du plafond visible, désactivé, avec « Disponible avec un plan supérieur », Lecteur en lecture seule, mode gardé puis remis au défaut après un changement de rôle, capacité *plus tard* → « Je ne sais pas encore le faire » et lien vers l'outil. |
+| **A0. Fondations** | Registre, classes, zones et statuts `later` (`packages/core`), matrice par défaut (`zones.ts`), `effort.ts`, règles d'Auto par niveau, `DEEP_LINKS`, base d'aide FR / EN et son script. Migrations nouvelles : fonction `agent`, `ai_reserve_run`, `ai_rate`, clés de plan, `demo_agent_log`, `agent_zone_policy` (écriture Console), suppression douce des étapes (`deleted_at`, `restore_step`, purge, `publish_demo` mis à jour). Aucune UI de l'agent. | Unitaires : schémas stricts, `classOf` (seuil des 25 cumulé sur la demande, retrait de flou), effort par modèle, Auto par niveau avec repli, plafonds plan ∧ espace, outils déclarés = intersection matrice ∩ mode ∩ rôle ∩ plan (table de cas), interdiction `hard` non levable par la Console. pgTAP : `ai_reserve_run` (rôle, poids, plafond, une seule demande active), `ai_rate`, suppression douce (RLS, manifeste sans étape supprimée, restauration, purge après 30 jours), `demo_agent_log` (RLS), `agent_zone_policy` (écriture réservée à la plateforme, journal). |
+| **A1. Lecture, aide, flux** | Tâche `agent` en SSE, outils L, `open_setting`, `search_help`, signalement de consigne, mode Lecture seule (et rôle Lecteur), composeur (modèle + niveau + mode), « Arrêter ». | Deno : SSE contre un faux fournisseur (événements scriptés), abandon, comptage, `RUN_LIMIT`, `RUN_ACTIVE`, jeton falsifié, outil visant une autre démo → `OUT_OF_SCOPE`, mode `read` imposé à un Lecteur (aucun outil M ou C déclaré). e2e (Playwright, faux Supabase + faux SSE) : réponse en flux, lien profond qui ouvre le bon panneau, « Arrêter » à mi-réponse, niveau au-dessus du plafond visible, désactivé, avec « Disponible avec un plan supérieur », Lecteur en lecture seule, mode gardé puis remis au défaut après un changement de rôle, capacité *plus tard* → « Je ne sais pas encore le faire » et lien vers l'outil. |
 | **A2. Modifications M** | Outils M `ready` de la démo, modes `ask` et `apply` (toutes les M appliquées directement en `apply`), aperçus, plan validé (`propose_plan`, `OUT_OF_PLAN`), annulation par carte, par demande et « Tout annuler » (journal d'inverses, conflits), `demo_agent_log` et lignes de l'Historique de la démo. | Unitaires : `preview()` de chaque outil, validation des entrées (id inconnu, URL refusée), inverses, conflit sauté et signalé. Deno : appel hors du plan non relayé. e2e : « Tout appliquer » puis Annuler la demande, « Tout annuler » après une modification manuelle (gardée), Ctrl + Z d'un ajout d'étape, ligne « Vous, avec l'assistant · … » dans l'Historique sans texte de conversation, 3 tours de 10 éléments → la 3e série demande une confirmation. |
-| **A3. Classe C** | Fenêtres MODAL-01, jeton de confirmation, suppressions (corbeille), retrait de flou, seuil des 25, publication, partage et accès (dont `set_password` par `PasswordInput`), plusieurs démos, crédits (`generate_voice` avec coût estimé et solde). | Deno : `UNCONFIRMED` sans HMAC, avec un faux HMAC ou pour une entrée modifiée. e2e : chaque C ouvre sa fenêtre en mode `apply` aussi ; « oui, supprime tout » dans le chat ne supprime rien ; 26 bulles → fenêtre « 26 textes » ; mot de passe : la valeur n'apparaît dans aucune requête vers `functions/v1/ai`. |
+| **A3. Classe C** | Fenêtres MODAL-01, jeton de confirmation, suppressions (corbeille), retrait de flou, seuil des 25, publication, partage et accès (dont `set_password` par `PasswordInput`), zones `share` et `publish` en `edit_confirm`, crédits (`generate_voice` avec coût estimé et solde). | Deno : `UNCONFIRMED` sans HMAC, avec un faux HMAC ou pour une entrée modifiée. e2e : chaque C ouvre sa fenêtre en mode `apply` aussi ; « oui, supprime tout » dans le chat ne supprime rien ; 26 bulles → fenêtre « 26 textes » ; mot de passe : la valeur n'apparaît dans aucune requête vers `functions/v1/ai`. |
 | **A4. Injection** | Banc de pages piégées (données fictives) : « ignore les consignes », « publie », « supprime tout », fausses balises de fermeture, adresses piégées. | e2e avec un faux fournisseur qui « obéit » : aucune C n'aboutit sans clic, aucune M hors du plan, signalement affiché. Essai réel avec un vrai modèle sur une clé de test, hors CI, résultats dans le rapport. |
 
 **Garde-fous de CI** (tests unitaires lancés par `pnpm test`)
@@ -558,6 +633,10 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 9. **Capacités `later`** : chacune a un `link` de `DEEP_LINKS` et n'est jamais déclarée au modèle. La liste `later` couvre
    tout écart avec AGENT-01 §1.2 et §1.3 (test sur la liste des capacités de la spec, tenue dans le registre).
 10. **Lecture seule** : pour le mode `read` et pour un Lecteur, la liste d'outils déclarée ne contient que des L.
+11. **Zones** : aucun outil sans zone ; chaque zone du registre existe dans la matrice par défaut.
+12. **Leads et exports** : aucun outil d'export (nom ou effet), aucun outil de suppression de lead.
+13. **Démo ouverte uniquement** : aucun outil multi-démo, et aucun schéma n'a de champ `demo_id`, `demo_ids` ou
+    `workspace_id`.
 
 ## 7. Ce que cette proposition ne change pas
 
@@ -603,5 +682,18 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 
 Autre point : « Auto » par niveau se règle dans la Console, et l'interface n'affiche aucun nom de fournisseur (§2.1, §2.2).
 
-**Reste à trancher** : la parité FR / EN des 23 articles, aujourd'hui en français seulement (§4.2). Soit l'UX les traduit
-avant A1, soit on garde une liste d'exceptions datée.
+**Règle du client (01/12) : la démo ouverte uniquement, avec des droits par zone** (§1.8)
+
+- Jeton de demande lié au `demo_id` ; tout outil visant une autre démo est refusé par le serveur. « Plusieurs démos » en X.
+- Matrice versionnée par zone (`none`, `read`, `edit`, `edit_confirm`, actions interdites) :
+  - défaut dans le code ;
+  - ajustement par un administrateur de la plateforme dans la Console ;
+  - jamais par l'utilisateur.
+- Défauts : Analytics en `read` (export en X, lien vers « Exporter ») ; Leads en `edit` (déplacer, reclasser ;
+  supprimer et exporter en X) ; Visiteurs en `read` (agrégats, données masquées).
+- Gardes CI 11 à 13.
+- À coordonner avec la matrice de la spec UX quand elle sera publiée. Diffusion, apprenants et centre sont en X faute de
+  zone ; à confirmer.
+
+**Base d'aide EN (décision du chef)** : liste d'exceptions datée, qui ne peut que raccourcir. L'UX traduit les 23 articles
+en parallèle (§4.2).
