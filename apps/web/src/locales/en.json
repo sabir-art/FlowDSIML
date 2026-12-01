@@ -2220,7 +2220,8 @@
       "duplicated": "Step duplicated at position {{n}}",
       "deleted": "Step {{n}} deleted",
       "deletedToast": "Step deleted",
-      "replace": "Replace the capture…"
+      "replace": "Replace the capture…",
+      "headerActions": "Step menu"
     },
     "collapseSteps": "Collapse steps",
     "expandSteps": "Expand steps",
@@ -2340,7 +2341,8 @@
       "btn_none": "None",
       "target": "To",
       "link": "Link",
-      "count": "{{n}} / {{total}}"
+      "count": "{{n}} / {{total}}",
+      "auto": "Automatic"
     },
     "stepSec": {
       "title": "Step",
@@ -2353,6 +2355,13 @@
     "notesStep": {
       "title": "Step notes",
       "placeholder": "What you will say at this step…"
+    },
+    "hsFold": {
+      "buttons": "Position and buttons",
+      "shown": "Shown",
+      "none": "None",
+      "ai": "Assisted writing",
+      "voiceOn": "Voice in place"
     }
   },
   "status": {
