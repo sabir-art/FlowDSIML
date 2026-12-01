@@ -67,3 +67,22 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Choix** : son réglage (`set_ai_settings`) arrive avec l'écran des réglages, au lot A1.
 - **Raison** : pas de RPC sans interface ni appelant ; la lecture est déjà testée (le plafond de l'espace ne peut que
   baisser celui du plan).
+
+## 01/12 · INSPECTOR-01 v1.1 : écarts assumés avec les planches
+
+- **Contexte** : conversion des 13 panneaux de droite au langage v1.1 (jetons, composants, audit automatique).
+- **Choix** :
+  - aperçu de la bulle en tête d'Étape et du Hotspot reporté : il demande un éditeur de bulle sur place, hors du
+    périmètre « grammaire » de la v1.1 ; le reste des deux panneaux est livré ;
+  - libellé « Titre de l'étape » gardé dans Étape (4 e2e et la recherche y renvoient), drapeaux de langue non
+    affichés (pas de jeu de drapeaux dans le dépôt ; un drapeau ne dit pas une langue) ;
+  - Voix off : le titre en double de la section est masqué en CSS plutôt que retiré (VoiceFields sert aussi sous la
+    bulle du Hotspot, où il reste utile) ;
+  - Projecteur : la vignette montre l'étape en cours, halo au repos sur son premier hotspot, comme le canevas ;
+  - Format des écrans : l'aperçu Avant / Après est gardé (absent de la planche) : c'est le seul moyen de voir l'effet
+    avant « Appliquer à toutes les étapes », action lourde ; le bouton passe à contour, sans confirmation retirée ;
+  - Réglages de la démo : Formulaire de lead, Chapitres et Checklist (absents de la planche) sont repliés comme les
+    5 sections nommées, avec leur résumé (Miller : 2 sections ouvertes) ;
+  - Recadrage : « Lier » largeur et hauteur est désactivé par défaut (la saisie libre reste le cas courant).
+- **Raison** : specs et lois de l'UX d'abord ; on ne retire pas une fonction livrée sans décision écrite.
+- **Contrôle** : `apps/web/e2e/inspecteur.e2e.cjs` (277 contrôles, clair et sombre, Flou compris), ajouté à la CI.
