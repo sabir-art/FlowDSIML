@@ -427,3 +427,49 @@ Le journal est la zone de conversation du panneau.
 | **Flux long** | La réponse s'écrit au fil de l'eau. **Pas de défilement forcé** : si la personne a remonté le journal, il ne saute pas en bas ; un bouton flottant « Nouveaux messages ↓ » apparaît. Les cartes ne changent pas de hauteur pendant l'écriture (place réservée). | « Nouveaux messages » |
 
 **Planche HD** (01/12) : `docs/ux/specs/agent-01-planche-hd/`. Elle part de la v6 de Fable (branche du chef, 6fa75129) et **fait foi** : la v6 corrigée sur 6 points (mention, noms de modèles, vouvoiement et libellés réels, confirmations C en fenêtre MODAL-01, génération de voix en C avec son coût, NUM-01). Le détail est dans `ecarts-v6.md`. Les 25 réactions de la v6 (déclencheur, durée, appel à l'orbe) sont la référence de mouvement.
+
+---
+
+## 6. Largeur du panneau : poignée de redimensionnement (retour du client, 01/12)
+
+> « Le panneau de droite doit pouvoir s'élargir, dans une certaine limite. »
+
+Le panneau de l'assistant est un panneau d'outil du rail (`.ed-tool`, 320 px aujourd'hui, à gauche du rail de 56 px). On ajoute une **poignée sur son bord gauche**. Le canevas se réajuste à la largeur restante (zoom « Ajuster », point 4 du retour du 01/12).
+
+### 6.1 Valeurs
+
+| Mesure | Valeur | Pourquoi |
+| --- | --- | --- |
+| **Largeur par défaut** | **360 px** | Largeur de la planche HD (v6) : les cartes avant/après et les menus du composeur y tiennent sans retour à la ligne forcé |
+| **Minimum** | **320 px** | Largeur actuelle des autres panneaux d'outils ; en dessous, le composeur (« + », bouclier, « Auto · Équilibré », Envoyer) ne tient plus sur une ligne |
+| **Maximum** | **560 px**, et jamais plus que ce qui laisse **560 px au canevas** | Au-delà, une ligne de réponse dépasse 80 caractères (lecture moins bonne) et le canevas devient trop petit pour suivre ce que l'agent modifie |
+| **Pas au clavier** | 16 px ; 64 px avec `Maj` | 16 px = un cran visible ; 64 px pour aller vite |
+| **Aimant** | La largeur par défaut attire à ± 8 px pendant le glisser | Revenir à 360 px sans viser |
+
+Selon la fenêtre : à **1 440 px**, la plage est 320 à 560 px ; à **1 280 px**, le maximum tombe à 1 280 − 56 (rail) − 560 (canevas) − la colonne des étapes, soit environ **420 px** ; **sous 1 280 px**, le panneau passe déjà par-dessus le canevas : la plage reste 320 à 560 px, et le maximum laisse toujours **400 px** du canevas visibles à gauche.
+
+### 6.2 Poignée
+
+- **Zone active** : 12 px de large sur toute la hauteur du panneau, centrée sur la bordure gauche. Le curseur devient `col-resize`.
+- **Visuel** : au repos, la bordure de 1 px habituelle ; au survol et pendant le glisser, un trait de 2 px en `--fd-color-primary` ; au focus clavier, le trait de focus FIELD-01 (`--fd-color-focus`).
+- **Infobulle** (composant commun `data-tip`) : « Glisser pour élargir · double-clic : largeur par défaut » (EN « Drag to resize · double-click: default width »).
+- **Double-clic** (ou `Entrée` au clavier) : retour à **360 px**, sans animation si le mouvement est réduit (sinon 150 ms, MOTION-01).
+- Pendant le glisser : pas de sélection de texte, `pointer capture`, le canevas se réajuste à la fin du glisser (pas à chaque pixel, pour rester fluide).
+
+### 6.3 Clavier et lecteur d'écran
+
+- La poignée est un élément focalisable, `role="separator"`, `aria-orientation="vertical"`, `aria-controls` vers le panneau, `aria-valuemin="320"`, `aria-valuemax` (maximum du moment), `aria-valuenow` (largeur), `aria-valuetext="360 pixels"`.
+- Nom accessible : « Largeur du panneau de l'assistant » (EN « Assistant panel width »).
+- Touches : `←` élargit, `→` rétrécit (la poignée est à gauche du panneau) ; `Maj` + flèche : 64 px ; `Début` : minimum ; `Fin` : maximum ; `Entrée` : largeur par défaut.
+- Le lecteur d'écran annonce la nouvelle valeur par `aria-valuetext` ; aucune autre annonce.
+- **Alternative sans glisser** (WCAG 2.5.7) : dans l'en-tête du panneau, un bouton icône `maximize-2` « Élargir le panneau » bascule entre la largeur par défaut et le maximum du moment ; il devient `minimize-2` « Largeur par défaut » quand le panneau est élargi. Le bouton fait 32 px, avec une zone de 40 px.
+
+### 6.4 Mémoire
+
+- La largeur est **gardée par personne**, pour toutes les démos, dans les préférences du profil (comme la langue), pas seulement dans le navigateur. Elle s'applique au prochain ouvert du panneau.
+- Si la fenêtre est plus étroite que la largeur gardée, le panneau prend le maximum du moment, **sans écraser** la valeur gardée.
+- Les autres panneaux d'outils gardent 320 px dans ce lot. Les étendre à tous les panneaux est une décision séparée (même composant de poignée, valeurs propres).
+
+### 6.5 e2e
+
+1 440, 1 280 et 1 024 px : glisser jusqu'au maximum et au-delà (bloqué), jusqu'au minimum et en deçà (bloqué) ; flèches, `Maj`, `Début`, `Fin`, `Entrée` ; double-clic ; `aria-valuenow` juste ; la largeur revient après rechargement et sur une autre démo ; le composeur tient sur une ligne au minimum ; pas de défilement horizontal de la page ; mouvement réduit.
