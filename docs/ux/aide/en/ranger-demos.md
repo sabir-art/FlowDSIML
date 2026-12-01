@@ -1,5 +1,5 @@
 ---
-title: Organize demos: folders and tags
+title: Organise demos: folders and tags
 section: Demos
 summary: Find a demo quickly
 ---

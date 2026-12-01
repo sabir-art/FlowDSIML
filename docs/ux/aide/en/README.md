@@ -1,4 +1,4 @@
-# Help center, English (parity with apps/web/src/aide/*.md)
+# Help centre, English (parity with apps/web/src/aide/*.md)
 
 The 23 published articles, translated on 01/12, with the same file names as the French. **To be copied** into `apps/web/src/aide/en/` at integration time.
 

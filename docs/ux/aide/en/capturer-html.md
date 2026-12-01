@@ -6,7 +6,7 @@ summary: HTML demo and Sandbox, page security
 
 An HTML capture copies the structure of your software’s pages instead of a simple image. Text and data stay editable, and the page stays sharp on every screen. It is used for the **HTML demo** and **Sandbox** types.
 
-> Only capture software you are allowed to reproduce. Some organizations forbid HTML copies of their screens: use screenshots instead.
+> Only capture software you are allowed to reproduce. Some organisations forbid HTML copies of their screens: use screenshots instead.
 
 ## Capture
 

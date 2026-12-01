@@ -10,6 +10,6 @@ To make your demos accessible:
 
 - give each step a clear title;
 - write short bubbles that say what to do;
-- keep enough contrast if you change the colors.
+- keep enough contrast if you change the colours.
 
 The player follows the system “reduce motion” setting.
