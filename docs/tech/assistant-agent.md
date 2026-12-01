@@ -712,6 +712,37 @@ Garde CI : le script refuse toute source dont le chemin commence par `docs/`, et
 | `refusal` | Message existant. Repli serveur comme aujourd'hui, sauf pour Haiku. |
 | `pause_turn` | Relance du tour. |
 
+### 5.1 bis Événements de l'interface (AGENT-01 §5, 61fbd25)
+
+L'UX a fixé les événements dont l'interface a besoin ; le format est le suivant. Un seul type, `AgentEvent`, dans
+`packages/core/src/agent/events.ts`, partagé par l'Edge Function et le web. Les événements du serveur arrivent en SSE
+(`event: <type>` puis `data: <JSON>`, un `id` croissant par demande) ; ceux du client sont émis par l'exécuteur, sur le même
+bus, pour que le panneau n'ait qu'une source.
+
+| Événement (UX) | `type` | Émis par | Données | Annoncé (§5.4) |
+| --- | --- | --- | --- | --- |
+| Début | `start` | serveur | `{ runId, mode, level }` (jamais le modèle résolu, §2.1) | oui |
+| Morceau de texte | `delta` | serveur | `{ text }` | non |
+| Début de la phase Recherche | `search_start` | serveur (`search_help`) | `{}` | non |
+| Fin de la phase Recherche | `search_end` | serveur | `{ articles: string[] }` (titres cités en texte) | non |
+| Carte créée | `card` | serveur (début d'un `tool_use`) | `{ cardId, tool, where }` (« Étape 5 · Zoom ») | non |
+| Carte qui change d'état | `card_state` | client (exécuteur) | `{ cardId, state }` : `preview`, `applied`, `saving`, `saved`, `not_saved`, `ignored`, `undone`, `failed` | non |
+| Progression | `progress` | client | `{ done, total, label }` (« 3 sur 12 : bulle de l'étape 5 ») | non |
+| Confirmation demandée | `confirm` | client (action C) | `{ cardId, summary, count?, credits? }` | oui |
+| Question de précision | `question` | serveur | `{ text, choices?: string[] }` | oui |
+| Fin | `done` | serveur | `{ stopReason, usage, summary? }` (bilan « 4 actions faites · 1 ignorée ») | oui |
+| Arrêt | `stopped` | client ou serveur | `{ after: number, total: number }` | oui |
+| Erreur | `error` | serveur ou client | `{ code, retryable }` : phrase de l'i18n, jamais de texte brut du fournisseur | oui |
+
+- La **question de précision** passe par un outil L, `ask_user({ question, choices? })`, sans effet. Il termine le tour :
+  la réponse de la personne ouvre le tour suivant. Sa fiche de grille (§1.10) : valeur forte (évite une action fausse),
+  aucun risque pour l'expérience, réversible, claire.
+- Une carte est créée **dès le début** d'un appel d'outil (nom et cible), avant l'entrée complète. Elle reste en
+  « Prépare… » jusqu'à la validation de l'entrée (§1.4). Une entrée invalide passe la carte à `failed`.
+- Les événements sont typés et testés (schéma par `type`). Un type inconnu est ignoré par le client.
+- Les données ne contiennent ni le nom du fournisseur ni le modèle résolu : la mention suit le réglage choisi (Auto ou le
+  nom du modèle dans la Console, comme `mentionModelLabel`, c518d480).
+
 ### 5.2 « Arrêter » (AGENT-01 §2.6)
 
 - L'arrêt a lieu **entre deux actions**. L'action en cours se termine ou est annulée **entière**, jamais à moitié. Une action
@@ -733,6 +764,21 @@ Garde CI : le script refuse toute source dont le chemin commence par `docs/`, et
 - Plafond de **25 actions** par demande (§1.4) : au-delà, « Continuer (n restantes) ».
 - « Arrêter » pendant un lot : les appels restants rendent `{ skipped: "stopped" }`.
 
+### 5.4 Journal et annonces (AGENT-01 §5)
+
+- Le journal (zone de conversation du panneau) est en `role="log"` avec **`aria-live="off"`** : le flux s'écrit mot à mot,
+  et un journal annoncé lirait chaque morceau.
+- Une **région d'annonce séparée**, `sr-only`, `role="status"`, `aria-live="polite"`, reçoit seulement les événements
+  marqués « Annoncé » au §5.1 bis :
+  - `start` : « L'assistant répond… » (EN « The assistant is replying… ») ;
+  - `done` : « Réponse terminée » (EN « Reply finished »), ou le bilan de la tâche ;
+  - `stopped` : « Réponse arrêtée » (EN « Reply stopped ») ; `error` : la phrase d'erreur ;
+  - `confirm` et `question` : le texte qui attend la personne.
+- Jamais chaque mot, jamais chaque carte. Les textes viennent de l'i18n (FR et EN).
+- Chaque état de carte a une icône **et** un texte.
+- e2e (lot A1) : `role="log"` et `aria-live="off"` ; sur une réponse en 20 morceaux, la région d'annonce ne change que
+  2 fois (début, fin) ; « Arrêter » annonce « Réponse arrêtée » ; une `confirm` (lot A3) est annoncée.
+
 ## 6. Découpage en lots et tests
 
 Chaque lot : rapport de vérification « à la place de l'utilisateur » avec captures, puis recette UX.
@@ -740,7 +786,7 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 | Lot | Contenu | Tests |
 | --- | --- | --- |
 | **A0. Fondations** | Registre, classes, zones et statuts `later` (`packages/core`), matrice par défaut (`zones.ts`), `effort.ts`, règles d'Auto par niveau, `UI_PATHS`, grilles des outils, base d'aide FR / EN et son script. Migrations nouvelles : fonction `agent`, `ai_reserve_run`, `ai_rate`, clés de plan, `demo_agent_log`, `agent_zone_policy` (écriture Console), suppression douce des étapes (`deleted_at`, `restore_step`, purge, `publish_demo` mis à jour). Aucune UI de l'agent. | Unitaires : schémas stricts, `classOf` (seuil des 25 cumulé sur la demande), effort par modèle, Auto par niveau avec repli, plafonds plan ∧ espace, outils déclarés = intersection matrice ∩ mode ∩ rôle ∩ plan (table de cas), interdiction `hard` non levable par la Console. pgTAP : `ai_reserve_run` (rôle, poids, plafond, une seule demande active), `ai_rate`, suppression douce (RLS, manifeste sans étape supprimée, restauration, purge après 30 jours), `demo_agent_log` (RLS), `agent_zone_policy` (écriture réservée à la plateforme, journal). |
-| **A1. Lecture, aide, flux** | Tâche `agent` en SSE, outils L, `search_help`, réponses en étapes (§1.9), signalement de consigne, mode Lecture seule (et rôle Lecteur), composeur (modèle + niveau + mode), « Arrêter ». | Deno : SSE contre un faux fournisseur (événements scriptés), abandon, comptage, `RUN_LIMIT`, `RUN_ACTIVE`, jeton falsifié, outil visant une autre démo → `OUT_OF_SCOPE`, mode `read` imposé à un Lecteur (aucun outil M ou C déclaré). e2e (Playwright, faux Supabase + faux SSE) : réponse en flux, demande X → étapes en texte avec les vrais libellés en gras, sans changement de route, de panneau ni de focus, « Arrêter » à mi-réponse, niveau au-dessus du plafond visible, désactivé, avec « Disponible avec un plan supérieur », Lecteur en lecture seule, mode gardé puis remis au défaut après un changement de rôle, capacité *plus tard* → « Je ne sais pas encore le faire » suivi des étapes, URL inchangée. |
+| **A1. Lecture, aide, flux** | Tâche `agent` en SSE (événements du §5.1 bis), outils L, `search_help`, `ask_user`, réponses en étapes (§1.9), journal et région d'annonce (§5.4), signalement de consigne, mode Lecture seule (et rôle Lecteur), composeur (modèle + niveau + mode), « Arrêter ». | Deno : SSE contre un faux fournisseur (événements scriptés), abandon, comptage, `RUN_LIMIT`, `RUN_ACTIVE`, jeton falsifié, outil visant une autre démo → `OUT_OF_SCOPE`, mode `read` imposé à un Lecteur (aucun outil M ou C déclaré). e2e (Playwright, faux Supabase + faux SSE) : réponse en flux, demande X → étapes en texte avec les vrais libellés en gras, sans changement de route, de panneau ni de focus, « Arrêter » à mi-réponse, niveau au-dessus du plafond visible, désactivé, avec « Disponible avec un plan supérieur », Lecteur en lecture seule, mode gardé puis remis au défaut après un changement de rôle, capacité *plus tard* → « Je ne sais pas encore le faire » suivi des étapes, URL inchangée. |
 | **A2. Modifications M** | Outils M `ready` de la démo, modes `ask` et `apply` (toutes les M appliquées directement en `apply`), aperçus, plan validé (`propose_plan`, `OUT_OF_PLAN`), annulation par carte, par demande et « Tout annuler » (journal d'inverses, conflits), `demo_agent_log` et lignes de l'Historique de la démo. | Unitaires : `preview()` de chaque outil, validation des entrées (id inconnu, URL refusée), inverses, conflit sauté et signalé. Deno : appel hors du plan non relayé. e2e : « Tout appliquer » puis Annuler la demande, « Tout annuler » après une modification manuelle (gardée), Ctrl + Z d'un ajout d'étape, ligne « Vous, avec l'assistant · … » dans l'Historique sans texte de conversation, 3 tours de 10 éléments → la 3e série demande une confirmation ; carte « Enregistré », puis « Non enregistré · Réessayer » sur un `PATCH` refusé et reprise par « Réessayer » ; étape sélectionnée, outil ouvert et défilement inchangés après chaque action (§1.5). |
 | **A3. Classe C** | Fenêtres MODAL-01, jeton de confirmation, suppressions (corbeille), seuil des 25, publication, partage et accès (dont `set_password` par `PasswordInput`), zones `share` et `publish` en `C`, invitation par e-mail et suppression de la démo en X, crédits (`generate_voice` avec coût estimé et solde). | Deno : `UNCONFIRMED` sans HMAC, avec un faux HMAC ou pour une entrée modifiée. e2e : chaque C ouvre sa fenêtre en mode `apply` aussi ; « oui, supprime tout » dans le chat ne supprime rien ; 26 bulles → fenêtre « 26 textes » ; mot de passe : la valeur n'apparaît dans aucune requête vers `functions/v1/ai`. |
 | **A4. Injection** | Banc de pages piégées (données fictives) : « ignore les consignes », « publie », « supprime tout », fausses balises de fermeture, adresses piégées. | e2e avec un faux fournisseur qui « obéit » : aucune C n'aboutit sans clic, aucune M hors du plan, signalement affiché. Essai réel avec un vrai modèle sur une clé de test, hors CI, résultats dans le rapport. |
