@@ -3706,7 +3706,8 @@
   display: inline-flex;
   flex: 0 1 auto;
   align-items: center;
-  gap: 6px;
+  /* §18.6 : 8 px entre la pastille et son texte */
+  gap: 8px;
   min-width: 0;
   font-weight: 500;
 }
@@ -3728,7 +3729,7 @@
   flex: none;
 }
 .mk .ed-save--saving .ed-save__ic {
-  animation: ed-save-spin 1s linear infinite;
+  animation: ed-save-spin var(--fd-motion-duration-spin) linear infinite;
 }
 .mk .ed-save--error {
   color: var(--fd-color-warning);
