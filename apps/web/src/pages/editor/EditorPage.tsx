@@ -502,6 +502,7 @@ export function EditorPage() {
   // MOTION-01 §2 : la scène suit l'ouverture et la fermeture des panneaux (après l'ajustement au dock)
   const panelOpen = !!(selectedForm || (panel && panel !== 'blur'));
   /** INSPECTOR-01 v1.1 : hotspot choisi sur une capture, sous-objet du panneau Points d'intérêt (retour ‹). */
+  const [ctaHotspotId, setCtaHotspotId] = useState<string | null>(null);
   const subHotspot = (() => {
     if (selectedForm || panel !== 'hotspots' || selection.kind !== 'hotspot' || step?.kind !== 'image')
       return null;
@@ -765,6 +766,8 @@ export function EditorPage() {
   }
   function toggleTool(id: ToolId) {
     setPanelMoves(true);
+    // Recette du 01/12 : Bouton d'action ouvert depuis un hotspot sélectionné : il règle le bouton de ce hotspot
+    setCtaHotspotId(id === 'cta' && selection.kind === 'hotspot' ? selection.id : null);
     // Retour client P1 du 21/11 : l'Assistant s'ouvre dans l'emplacement des panneaux, comme les autres
     if (id === 'assistant') setSuggesting(false);
     if (id === 'blur') return setBlurOpen({});
@@ -864,8 +867,21 @@ export function EditorPage() {
           <StepPanel editor={editor} step={step} index={index} readOnly={readOnly} ab={ab} section="image" />
         </ImagePanel>
       );
+    // Recette du 01/12 : Bouton d'action d'un hotspot sélectionné (« Sur : Hotspot N »)
+    const ctaHotspot =
+      section === 'cta' && ctaHotspotId
+        ? editor.hotspots.find((h) => h.id === ctaHotspotId && h.step_id === step.id)
+        : undefined;
     return (
-      <StepPanel editor={editor} step={step} index={index} readOnly={readOnly} ab={ab} section={section} />
+      <StepPanel
+        editor={editor}
+        step={step}
+        index={index}
+        readOnly={readOnly}
+        ab={ab}
+        section={section}
+        ctaHotspot={ctaHotspot}
+      />
     );
   }
 

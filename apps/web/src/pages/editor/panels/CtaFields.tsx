@@ -14,7 +14,10 @@ export function CtaFields({
   label,
   catalog,
   preview = false,
+  target,
 }: {
+  /** Recette du 01/12 : objet réglé, sous l'interrupteur (« Sur : Hotspot 2 »). */
+  target?: string;
   idPrefix: string;
   value: Cta | null;
   onChange: (v: Cta | null) => void;
@@ -49,6 +52,12 @@ export function CtaFields({
           <span />
         </span>
       </div>
+      {target && (
+        <p className="insp-cta-target">
+          <span className="label">{t('editor.ctaOn')}</span>
+          <span>{target}</span>
+        </p>
+      )}
       {value && preview && (
         <figure className="insp-cta-preview" aria-label={t('editor.ctaPreview')}>
           <span className="insp-cta-preview__btn">
