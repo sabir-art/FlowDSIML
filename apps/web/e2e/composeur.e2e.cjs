@@ -268,10 +268,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     await p.getByRole('button', { name: 'Assistant' }).click();
     const panel = p.locator('[data-tool-panel="assistant"]');
     const field = panel.getByLabel('Message à l’assistant');
-    ok(
-      (await field.getAttribute('placeholder')) === 'Posez une question sur cette démo…',
-      'assistant : placeholder',
-    );
+    ok((await field.getAttribute('placeholder')) === 'Demandez une modification…', 'assistant : placeholder');
     // FIELD-01 (retour client 21/11) : un seul indicateur au focus, la bordure du cadre en prune sur 2 px
     // (1 px + 1 px intérieur), sans outline ni ombre extérieure, sur le cadre comme sur le champ
     const ring = () =>

@@ -142,7 +142,7 @@ const SHOTS = process.env.SHOTS_DIR;
 
   // Onglets thème, formulaire, variables
   await tool('Design');
-  await page.getByRole('radio', { name: 'Doux' }).click();
+  await page.getByRole('radio', { name: 'Arrondis' }).click();
   // EDT-10 : fond dégradé (nouvelle option du thème) et alerte de contraste
   await page.getByLabel('Fond dégradé').check();
   await page.locator('#th-primary-hex').fill('#9AD1C8');
