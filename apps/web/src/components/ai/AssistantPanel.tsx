@@ -229,7 +229,15 @@ export function AssistantPanel({
                       {c.state === 'applied' ? t('ai.applied') : t('ai.assistant.ignored')}
                     </p>
                   ) : (
+                    /* INSPECTOR-01 v1.1 : Ignorer à contour, Appliquer seule action primaire (Von Restorff) */
                     <div className="ai-actions">
+                      <button
+                        type="button"
+                        className="btn btn-sm line"
+                        onClick={() => setChange(mi, ci, 'ignored')}
+                      >
+                        {t('ai.ignore')}
+                      </button>
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
@@ -246,13 +254,6 @@ export function AssistantPanel({
                         }}
                       >
                         {t('ai.apply')}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        onClick={() => setChange(mi, ci, 'ignored')}
-                      >
-                        {t('ai.ignore')}
                       </button>
                     </div>
                   )}
