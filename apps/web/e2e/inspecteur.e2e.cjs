@@ -235,7 +235,9 @@ function audit(modal) {
         continue;
       }
       // « hotspot » : le sous-objet du panneau Points d'intérêt (premier point de l'étape choisi)
-      const panel = await openTool(p, tool === 'hotspot' ? 'hotspots' : tool).catch(() => null);
+      const panel = await openTool(p, tool === 'hotspot' ? 'hotspots' : tool, 15000, {
+        keepFolds: true,
+      }).catch(() => null);
       if (panel && tool === 'hotspot') {
         await panel.locator('.insp-li--btn').first().click();
         await panel.getByRole('button', { name: /^Retour à / }).waitFor();
@@ -255,6 +257,16 @@ function audit(modal) {
         const on = panel.getByRole('switch', { name: 'Projecteur libre' });
         if (!(await on.isChecked())) await on.check();
         await panel.locator('.insp-preview').waitFor();
+      }
+      // Réglages de la démo (Hick, Miller) : 2 sections ouvertes, le reste replié avec son résumé
+      if (panel && tool === 'settings') {
+        const open = await panel.locator('.sec:not(.insp-fold-sec)').count();
+        const folded = await panel.locator('.insp-fold[aria-expanded="false"]').count();
+        const sums = await panel.locator('.insp-fold__sum').allTextContents();
+        ok(
+          open === 2 && folded >= 5 && sums.every((x) => x.trim().length > 0),
+          `${theme} settings : 2 sections ouvertes, ${folded} repliées avec leur résumé (${sums.join(' | ')})`,
+        );
       }
       // Bouton d'action : allumé, pour mesurer l'aperçu et la section « Bouton »
       if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').isChecked())) {

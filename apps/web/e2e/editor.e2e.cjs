@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
 const { pick, picked } = require('./_select.cjs');
+const { openFolds } = require('./editor-rail.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -146,6 +147,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.waitForTimeout(300);
   ok((await page.locator('.th-warn').count()) === 0, 'couleur proposée appliquée (contraste ≥ 4,5:1)');
   await tool('Réglages de la démo');
+  await openFolds(page);
   await page.getByRole('button', { name: 'Créer le formulaire' }).click();
   await page.waitForSelector('#f-title');
   ok(state.tables.forms.length === 1, 'formulaire de lead créé');
@@ -216,6 +218,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.locator('.rail-li--form .step--form').click();
   await page.locator('#f-gate').waitFor();
   await tool('Réglages de la démo');
+  await openFolds(page);
   ok((await page.locator('text={{company}}').count()) > 0, 'variables du workspace listées');
   await tool('Étape');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/editor-after.png` });
@@ -252,6 +255,7 @@ const SHOTS = process.env.SHOTS_DIR;
 
   // F1 : checklist (onglet Réglages)
   await tool('Réglages de la démo');
+  await openFolds(page);
   await page.getByLabel('Afficher la checklist dans le player').check();
   await page.waitForTimeout(900);
   ok(

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Layers, TriangleAlert } from 'lucide-react';
+import { SectionTitle } from '../../../components/inspector/Inspector';
 import { themeSchema } from '@flowdsiml/manifest';
 import { supabase } from '../../../lib/supabase';
 import { useConfirm } from '../../../components/ConfirmDialog';
@@ -155,25 +156,35 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
   return (
     <div className="sec fmt-sec">
       {dialog}
-      <div className="sec-title">{t('editor.format.title')}</div>
-      <p className="help fmt-found">
-        {sizes.length === 1
-          ? t('editor.format.allSame', { w: nf(sizes[0]!.w), h: nf(sizes[0]!.h) })
-          : sizes.map((s) => t('editor.format.size', { w: nf(s.w), h: nf(s.h), count: s.n })).join(' · ')}
-      </p>
+      {/* INSPECTOR-01 v1.1 : tailles trouvées et portée derrière « ? » ; format en segmenté pleine largeur */}
+      <SectionTitle
+        id="fmt-title"
+        help={`${
+          sizes.length === 1
+            ? t('editor.format.allSame', { w: nf(sizes[0]!.w), h: nf(sizes[0]!.h) })
+            : sizes.map((s) => t('editor.format.size', { w: nf(s.w), h: nf(s.h), count: s.n })).join(' · ')
+        } ${t('editor.format.scope')}`}
+      >
+        {t('editor.format.title')}
+      </SectionTitle>
       <fieldset className="fmt-group" disabled={readOnly || !!busy}>
-        <legend className="label">{t('editor.format.format')}</legend>
-        <div className="fmt-radios">
+        <legend className="sr-only">{t('editor.format.format')}</legend>
+        <div className="segmented fmt-seg" role="radiogroup" aria-labelledby="fmt-title">
           {FORMATS.map((f) => (
-            <label key={f} className="check">
-              <input
-                type="radio"
-                name="fmt-format"
-                checked={choice.format === f}
-                onChange={() => setChoice({ ...choice, format: f })}
-              />
-              {label(f)}
-            </label>
+            <button
+              key={f}
+              type="button"
+              role="radio"
+              aria-checked={choice.format === f}
+              aria-label={label(f)}
+              onClick={() => setChoice({ ...choice, format: f })}
+            >
+              {f === 'original'
+                ? t('editor.format.originalShort')
+                : f === 'custom'
+                  ? t('editor.format.customShort')
+                  : f}
+            </button>
           ))}
         </div>
         {choice.format === 'custom' && (
@@ -230,7 +241,10 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
       )}
       {choice.format !== 'custom' && (
         <div className="field">
-          <label htmlFor="fmt-out">{t('editor.format.outWidth')}</label>
+          <label htmlFor="fmt-out">
+            <span aria-hidden="true">{t('editor.format.outShort')}</span>
+            <span className="sr-only">{t('editor.format.outWidth')}</span>
+          </label>
           <Select
             id="fmt-out"
             size="sm"
@@ -291,15 +305,15 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
           ))}
         </ul>
       )}
-      <p className="help">{t('editor.format.scope')}</p>
       {!readOnly && (
         <div className="row wrap fmt-actions">
           <button
             type="button"
-            className="btn btn-primary btn-sm"
+            className="btn btn-sm line btn-block"
             disabled={!!busy || customBad || !plans.length}
             onClick={() => void apply()}
           >
+            <Layers aria-hidden="true" />
             {t('editor.format.apply')}
           </button>
           {hasOriginals && (

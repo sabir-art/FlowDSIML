@@ -5,6 +5,7 @@
  */
 const { chromium } = require('playwright');
 const { APP_PAGES, appPage } = require('./a11y.e2e.cjs');
+const { openFolds } = require('./editor-rail.cjs');
 
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
@@ -38,44 +39,39 @@ async function gap(p, a, b) {
     // L48-E : outils du rail (Réglages de la démo, Design, Suite du parcours)
     await p.locator('.ed-rail [data-tool="settings"]').click();
     await p.waitForTimeout(400);
-    const e1 = await gap(p, '.fmt-sec .fmt-group:last-of-type', '.fmt-sec .field:has(#fmt-out)');
-    ok(near(e1, 20), `E1 : format → « Largeur de sortie » : ${e1} px (20)`);
+    // INSPECTOR-01 v1.1 : format en segmenté pleine largeur ; 8 px du titre au segmenté et du segmenté à « Sortie »
+    const e1 = await gap(p, '.fmt-sec .fmt-group', '.fmt-sec .field:has(#fmt-out)');
+    ok(near(e1, 8), `E1 : format → « Sortie » : ${e1} px (8)`);
     const e2 = await p.evaluate(() => {
-      const r = [...document.querySelectorAll('.fmt-sec .fmt-radios')][0].children;
-      return Math.round(r[1].getBoundingClientRect().top - r[0].getBoundingClientRect().bottom);
+      const r = [...document.querySelectorAll('.fmt-sec .fmt-seg [role="radio"]')];
+      return { n: r.length, line: new Set(r.map((x) => Math.round(x.getBoundingClientRect().top))).size };
     });
-    ok(near(e2, 8), `E2 : option → option : ${e2} px (8)`);
-    const e3 = await p.evaluate(() => {
-      const g = document.querySelector('.fmt-sec .fmt-group');
-      return Math.round(
-        g.querySelector('legend').getBoundingClientRect().left -
-          g.querySelector('.fmt-radios').getBoundingClientRect().left,
-      );
-    });
-    ok(e3 === 0, `E3 : légende alignée sur les radios (${e3} px)`);
+    ok(e2.n === 5 && e2.line === 1, `E2 : 5 formats sur une ligne (${e2.n}, ${e2.line} ligne)`);
+    const e3 = await gap(p, '.fmt-sec > .sec-title', '.fmt-sec .fmt-group');
+    ok(near(e3, 8), `E3 : titre → segmenté : ${e3} px (8)`);
+    await openFolds(p);
     const e4 = await p.evaluate(() => {
-      const sec = [...document.querySelectorAll('.ed-tool .sec')].find((s) =>
-        /Jeu de données/i.test(s.querySelector('.sec-title')?.textContent || ''),
+      const sec = [...document.querySelectorAll('.ed-tool .insp-fold-sec')].find((s) =>
+        /Jeu de données/i.test(s.querySelector('.insp-fold b')?.textContent || ''),
       );
-      const help = sec.querySelector('.help');
-      const btn = sec.querySelector('button');
+      const help = sec.querySelector('.insp-fold__body .help');
+      const btn = sec.querySelector('.insp-fold__body button');
       return Math.round(btn.getBoundingClientRect().top - help.getBoundingClientRect().bottom);
     });
     ok(near(e4, 12), `E4 : « Aucun jeu de données… » → bouton : ${e4} px (12)`);
     const e5 = await p.evaluate(() => {
-      const t = document.querySelector('.ed-tool .notes-sec .sec-title');
-      const lock = t.querySelector('.lock');
+      // INSPECTOR-01 v1.1 : les notes de la démo sont repliées ; « Privées » et son cadenas sur une ligne
+      const lock = document.querySelector('.ed-tool .notes-sec .notes-lock');
       const svg = lock.querySelector('svg');
       return {
-        // INSPECTOR-01 v1.1 : titre de section de 24 px (aide « ? » comprise)
-        oneLine: t.getBoundingClientRect().height <= 24.5,
+        oneLine: lock.getBoundingClientRect().height <= 24.5,
         sameLine: Math.abs(svg.getBoundingClientRect().top - lock.getBoundingClientRect().top) < 6,
       };
     });
-    ok(e5.oneLine && e5.sameLine, 'E5 : en-tête des notes sur une ligne, cadenas à côté de « Privées »');
+    ok(e5.oneLine && e5.sameLine, 'E5 : « Privées » sur une ligne, cadenas à côté');
     const e6 = await p.evaluate(() => {
-      const sec = [...document.querySelectorAll('.ed-tool .sec')].find((s) =>
-        /Lecture/i.test(s.querySelector('.sec-title')?.textContent || ''),
+      const sec = [...document.querySelectorAll('.ed-tool .insp-fold-sec')].find((s) =>
+        /Lecture/i.test(s.querySelector('.insp-fold b')?.textContent || ''),
       );
       const rows = [...sec.querySelectorAll('.setting')];
       const help = rows[1].parentElement.querySelector('.help');
