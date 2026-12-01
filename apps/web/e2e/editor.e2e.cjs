@@ -145,6 +145,8 @@ const SHOTS = process.env.SHOTS_DIR;
   // Onglets thème, formulaire, variables
   await tool('Design');
   await page.getByRole('radio', { name: 'Arrondis' }).click();
+  // Recette du lot 6 : « Fond » est une section repliée de Design
+  await page.locator('[data-tool-panel="design"] .insp-fold', { hasText: 'Fond' }).click();
   // EDT-10 : fond dégradé (nouvelle option du thème) et alerte de contraste
   await page.getByLabel('Fond dégradé').check();
   await page.locator('#th-primary-hex').fill('#9AD1C8');
@@ -246,8 +248,9 @@ const SHOTS = process.env.SHOTS_DIR;
     ),
     'EDT-10 : fond dégradé enregistré',
   );
-  // F1 : mode de lecture Spotlight (onglet Design)
-  await tool('Design');
+  // F1 : mode de lecture Spotlight (Réglages, section Lecture depuis la recette du lot 6)
+  await tool('Réglages de la démo');
+  await page.locator('[data-tool-panel="settings"] .insp-fold', { hasText: 'Lecture' }).click();
   await page.getByRole('button', { name: /Spotlight/ }).click();
   await page.waitForTimeout(900);
   ok(

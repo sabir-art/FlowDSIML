@@ -98,7 +98,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   // AGENT-01 61fbd25 : la mention dit le réglage choisi (« Auto » par défaut), jamais le modèle résolu
   ok(
-    (await panel.getByText('Généré par IA (Auto), à vérifier').count()) === 1 &&
+    (await panel.getByText('Généré par IA · Auto, à vérifier').count()) === 1 &&
       !(await panel.locator('.ai-mention').allTextContents()).some((x) => /Sonnet|Claude|Anthropic/.test(x)),
     'Mention de la règle 2, avec le réglage choisi (Auto), sans le modèle résolu ni le fournisseur',
   );
