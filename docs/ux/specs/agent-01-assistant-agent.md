@@ -8,6 +8,8 @@
 - l'orbe de l'assistant (orbe v4, lot 2 ; ses réactions viendront de la v6 de Fable) ;
 - la conversation est gardée tant que le panneau est ouvert.
 
+**Règle du client du 01/12** : périmètre limité à la démo ouverte, droits fixés zone par zone par nous (§1.0 et §1.6).
+
 **Décisions du 01/12 intégrées** (proposition technique `docs/tech/assistant-agent.md`, fc1dee4 puis v2 0c9b2354) : partage, accès et mot de passe en C, le mot de passe tapé par la personne dans la fenêtre de confirmation (jamais par le modèle) ; membres, rôles et clés en X ; niveau d'effort au-dessus du plafond visible mais désactivé ; suppression d'étape douce, donc annulable ; effort low, medium et high, avec Auto par niveau ; progression « 3 sur 12 » et Arrêter qui coupe le flux ; aide en FR et en EN.
 
 **Livrables par ordre** :
@@ -26,6 +28,16 @@
 
 ## 1. Catalogue des capacités
 
+### 1.0 Périmètre : la démo ouverte, et rien d'autre (règle du client du 01/12)
+
+> « Le niveau auquel il peut réagir est limité à la démo sur laquelle il est en train de travailler, avec des niveaux que nous lui donnons. »
+
+- L'agent ne lit ni ne modifie **qu'une seule démo, celle qui est ouverte** dans l'éditeur : son contenu, son aperçu, ses analytics, ses leads, ses visiteurs, son partage et sa publication.
+- Tout ce qui touche une autre démo ou l'espace (dossiers, autres démos, styles de l'espace, parcours, centre, membres) est **X, hors périmètre**. Il en va de même pour une demande qui citerait une autre démo par son nom.
+- Les **droits sont fixés zone par zone par nous** (produit et Console), dans la matrice du §1.6. La personne ne peut pas les élargir.
+- **Hors périmètre ou X** : l'agent explique comment faire soi-même. Il ouvre l'écran **avec la cible surlignée** (anneau prune pendant 2 s, §3.2), sans agir.
+- Les **trois suggestions de départ** restent inchangées : « Rendre l'étape plus claire », « Proposer un titre de chapitre » et « Vérifier la cohérence des textes ».
+
 ### 1.1 Les 4 classes d'action
 
 Chaque action de l'agent appartient à une classe. **La classe décide du comportement, pas la formulation de la demande.**
@@ -34,7 +46,7 @@ Chaque action de l'agent appartient à une classe. **La classe décide du compor
 | --- | --- | --- | --- | --- |
 | **L : Lire** | Lire, analyser, expliquer, compter, vérifier, proposer un plan | Libre | Libre | Libre |
 | **M : Modifier, réversible** | Créer ou modifier un élément de **cette démo**, qu'Annuler remet exactement comme avant | Aperçu avant/après, puis « Appliquer » | Appliquée tout de suite, carte avec « Annuler » | Refusée : l'agent montre l'aperçu et le geste à faire soi-même |
-| **C : Confirmation explicite** | Supprimer ; publier ou dépublier ; changer l'accès, le mot de passe ou un lien de partage ; toucher **plusieurs démos** ; tout effet visible hors de l'éditeur (invitation, e-mail, intégration, commentaire visible par l'équipe) ; ce qui consomme des crédits | **Toujours** une fenêtre de confirmation MODAL-01 qui dit exactement quoi, combien et si c'est réversible. Le bouton est nommé par l'action (« Supprimer 3 étapes », jamais « OK »). | **Toujours** la même fenêtre : ce mode n'en dispense jamais | Refusée |
+| **C : Confirmation explicite** | Supprimer ; publier ou dépublier ; changer l'accès, le mot de passe ou un lien de partage  ; tout effet visible hors de l'éditeur (invitation, e-mail, intégration, commentaire visible par l'équipe) ; ce qui consomme des crédits | **Toujours** une fenêtre de confirmation MODAL-01 qui dit exactement quoi, combien et si c'est réversible. Le bouton est nommé par l'action (« Supprimer 3 étapes », jamais « OK »). | **Toujours** la même fenêtre : ce mode n'en dispense jamais | Refusée |
 | **X : Hors de portée** | Ce que l'agent ne fait jamais, même sur demande (§1.5) | Refus poli, avec le lien vers l'écran où la personne peut le faire elle-même | Idem | Idem |
 
 **Règles communes** :
@@ -79,7 +91,7 @@ Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau
 | Flou (`blur`) | ✓ | Ajouter des zones | Retirer un flou |
 | Zoom (`zoom`), Projecteur (`spotlight`), Recadrage (`crop`) | ✓ | Tout | — |
 | Image (`image`) | ✓ | Ajouter depuis la médiathèque, placer | Supprimer |
-| Design (`design`) | ✓ | Thème de **cette démo** (couleurs, police, style des bulles, orbe) | Appliquer un style à **plusieurs démos** ; modifier le thème de l'**espace** (§1.4) |
+| Design (`design`) | ✓ | Thème de **cette démo** (couleurs, police, style des bulles, orbe) | — (appliquer un style à d'autres démos et modifier le thème de l'espace sont **X**, hors périmètre, §1.0) |
 | Réglages (`settings`) | ✓ | Langue, lecteur audio, sous-titres, navigation, options du lecteur | Ce qui relève de la publication ou de l'accès (§1.4) |
 
 ### 1.4 Hors de la démo : publication, partage, espace
@@ -88,9 +100,9 @@ Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau
 | --- | --- | --- | --- |
 | **Publication** | État, différences avec la version en ligne, liste « À vérifier avant publication » | Publier, republier, dépublier | **C**. La fenêtre montre les différences et le résultat de « Vérifier ». |
 | **Partage et accès** | Mode d'accès (sans jamais lire un mot de passe), liens, domaines, intégration | Changer le mode d'accès, créer ou révoquer un lien, autoriser un domaine. **Mot de passe** (arbitrage du 01/12, v2 technique 0c9b2354) : l'outil `set_password` n'a **aucun champ de valeur**. La fenêtre de confirmation contient le champ commun `PasswordInput` ; la personne tape le mot de passe elle-même, et le client l'enregistre. | **C**, toujours. La valeur ne passe jamais par le modèle, et l'agent ne lit jamais un mot de passe existant. |
-| **Plusieurs démos** (dossiers, styles, modèles, recherche dans l'espace) | ✓, dans la limite des droits | Déplacer, dupliquer, appliquer un style, renommer en lot | **C**, avec la liste des démos concernées |
-| **Diffusion, apprenants, centre** | Statistiques, inscrits, parcours | Inviter, relancer, envoyer un e-mail, changer un parcours | **C** (effet visible hors de l'éditeur) |
-| **Analytics** | ✓ (explique les chiffres, compare des étapes) | — | L |
+| **Autres démos** (dossiers, styles, modèles, recherche dans l'espace) | Non : hors périmètre (§1.0) | Aucun | **X**. L'agent explique le geste et ouvre la page Démos. |
+| **Diffusion, apprenants, centre** | Seulement ce qui concerne la démo ouverte, agrégé | Aucun | **X** : un parcours ou un centre regroupe plusieurs démos. Le geste est guidé. |
+| **Analytics, Leads, Visiteurs** | Selon la matrice (§1.6) | Selon la matrice | Selon la matrice |
 | **Espace** (membres, rôles, facturation, intégrations, clés d'IA, Console) | Seulement ce que le rôle permet déjà de voir | **Jamais** | **X**. L'agent explique et ouvre l'écran ; la personne agit elle-même. |
 
 ### 1.5 Ce que l'agent ne fait jamais (classe X)
@@ -101,8 +113,48 @@ Chaque outil du rail est pilotable. Pour chacun, l'agent ouvre le **vrai panneau
 - Désactiver un flou de sécurité automatique ou un contrôle de « Vérifier avant l'envoi ».
 - Agir hors de TutoClick : naviguer sur un site, envoyer un message ailleurs, appeler un service tiers.
 - Agir avec des droits supérieurs à ceux de la personne (§2.3).
+- Lire ou modifier une autre démo que celle qui est ouverte, ou quoi que ce soit dans l'espace (§1.0).
+- Exporter des analytics, des leads ou des visiteurs ; supprimer un lead ; contacter un lead ou un visiteur ; inviter des personnes par e-mail (§1.6).
 
 Quand la demande sort de l'outil (rédaction générale, conseil pédagogique, question de fond), l'agent répond comme un assistant. Il ne prétend jamais l'avoir fait dans l'outil, et il signale ce qu'on peut en faire dans TutoClick (« Voulez-vous que j'en fasse une étape ? »).
+
+### 1.6 Matrice des droits par zone (fixée par nous, règle du client du 01/12)
+
+**Niveaux** :
+- **Aucun** : l'agent ne lit pas la zone. Il peut seulement en expliquer le fonctionnement à partir de l'aide.
+- **Lire et expliquer** : classe L.
+- **Modifier** : classe M, réversible, qui suit le mode de la personne.
+- **Modifier avec confirmation** : classe C, toujours confirmée.
+
+La matrice est **définie par le produit** et réglable par les propriétaires de la plateforme dans la **Console** (« Modèles IA › Droits de l'agent »). Elle ne se règle ni dans l'espace ni par la personne. Le serveur ne déclare à l'agent que les outils permis par la matrice (§2.3).
+
+**Ordre d'application**, du plus large au plus étroit :
+
+`matrice (nous) ∩ rôle de la personne (§2.3) ∩ mode choisi (§2.1)`
+
+Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élargir. Par exemple, « Appliquer et me laisser annuler » ne transforme jamais une zone en lecture seule en zone modifiable.
+
+| Zone de la démo ouverte | Niveau par défaut | Ce que l'agent peut faire | Toujours interdit (X), avec le geste guidé |
+| --- | --- | --- | --- |
+| **Éditeur : textes, étapes, chapitres, bulles, boutons d'action** | Modifier | Tout le §1.2 : lire, créer, modifier ; supprimer en C (suppression douce, annulable) | — |
+| **Éditeur : capture, zoom, projecteur, recadrage, image** | Modifier | §1.2 et §1.3. Remplacer une capture par une image déjà importée. | Capturer : l'agent ouvre « Capturer de nouvelles étapes » dans l'extension |
+| **Éditeur : flou** | Modifier | Ajouter des zones. Retirer un flou : C. | Désactiver un flou de sécurité automatique |
+| **Éditeur : liens et suite** | Modifier | Relier, délier, règles de suite, branches | — |
+| **Éditeur : quiz et formulaire** | Modifier | Questions, réponses, champs. Supprimer : C. | Toucher aux réponses et aux leads déjà reçus |
+| **Éditeur : voix off et traduction** | Modifier avec confirmation | Scripts en M. Génération de l'audio et traduction complète : C, avec le coût. | — |
+| **Éditeur : design et réglages de la démo** | Modifier | Thème et réglages de **cette** démo | Thème de l'espace, style appliqué à d'autres démos |
+| **Commentaires** | Lire et expliquer | Résumer, lister ce qui reste ouvert. Publier un commentaire : C. | Modifier ou supprimer le commentaire d'un autre membre |
+| **Aperçu** | Lire et expliquer | Ouvrir l'aperçu sur une étape, décrire le parcours du visiteur, signaler un blocage | — |
+| **Analytics de la démo** | Lire et expliquer | Expliquer les chiffres, comparer les étapes, repérer l'étape où l'on décroche, proposer des améliorations de la démo (qui suivent alors la zone Éditeur) | **Exporter** : l'agent ouvre Analytics avec le bouton « Exporter » surligné |
+| **Leads et pipeline de la démo** | Modifier | Lire les leads **masqués** (§2.5) : étape du pipeline, date, score, réponses non personnelles. **Déplacer** un lead d'une étape à l'autre et **reclasser** (étiquette, statut) : M, réversible, avec la liste des leads concernés dans l'aperçu. Plus de 25 leads : C. | **Supprimer un lead** et **exporter** : l'agent ouvre Leads avec le bouton surligné. Contacter un lead (e-mail) : X. |
+| **Visiteurs de la démo** | Lire et expliquer | Chiffres **agrégés** (nombres, taux, entreprises regroupées, sans personne identifiable) | Identifier un visiteur ; exporter |
+| **Partage** | Modifier avec confirmation | Mode d'accès, liens, domaines, mot de passe : C (§1.4 ; mot de passe tapé par la personne) | **Inviter des personnes** par e-mail (données personnelles, effet externe) : l'agent ouvre « Partager › Accès » avec « Inviter » surligné |
+| **Publication** | Modifier avec confirmation | Publier, republier, dépublier : C, avec les différences et « Vérifier » | Supprimer la démo |
+| **Tout le reste** (autres démos, espace, dossiers, parcours, centre, membres, facturation, Console, clés) | Aucun | — | Tout : l'agent explique et ouvre l'écran |
+
+**Ce que voit la personne** :
+- Une ligne repliable « Ce que l'assistant peut faire ici », dans le menu du bouclier (§4.4), sous les 3 modes. Elle liste la zone courante avec son niveau, par exemple « Leads : déplacer et reclasser ; pas de suppression ni d'export ».
+- Pour un refus dû à la matrice, la carte « Refus poli » (§5) dit : « Je ne peux pas exporter les analytics. Voici comment faire : ». Suit le bouton « Ouvrir Analytics › Exporter », qui ouvre l'écran avec la cible surlignée.
 
 ---
 
@@ -136,6 +188,7 @@ Quand la demande sort de l'outil (rédaction générale, conseil pédagogique, q
 
 ### 2.3 Droits
 
+- La **matrice du §1.6** est appliquée en premier, côté serveur : un outil que la matrice interdit n'est même pas déclaré au modèle.
 - L'agent agit **avec la session de la personne**, et le serveur vérifie chaque action avec les mêmes règles que l'interface (RLS, rôle de l'espace). **Le panneau n'est pas une barrière** : un contrôle côté interface seul ne suffit pas.
 - **Lecteur** : lecture seule. **Éditeur** : M et C sur les démos qu'il peut modifier ; publier, si l'espace le permet aux éditeurs. **Admin et propriétaire** : idem, et lecture des réglages de l'espace, jamais leur modification (X).
 - Quand une action dépasse le rôle, la carte dit pourquoi (« Seul un administrateur peut changer l'accès de cette démo »), sans tenter de contournement.
