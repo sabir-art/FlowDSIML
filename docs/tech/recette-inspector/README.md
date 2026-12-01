@@ -16,3 +16,6 @@ de l'application, ouvert à 1 440 px en thème clair, sur le faux Supabase et de
 | 9. Projecteur | `09-projecteur.png` | idem |
 | 10. Recadrage | `10-recadrage.png` | idem |
 | 11. Image | `11-image.png` | idem |
+| 12. Design | `12-design.png` | entrée « Planche Apparence et démo » |
+| 13. Assistant | `13-assistant.png` | idem |
+| 14. Réglages de la démo | `14-reglages.png` | idem |
