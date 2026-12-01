@@ -639,7 +639,7 @@
     "save_idle": "—",
     "save_saving": "Saving…",
     "save_saved": "Saved",
-    "save_error": "Save failed",
+    "save_error": "Not saved · retrying automatically",
     "toolSelect": "Select",
     "preview": "Preview",
     "share": "Share",

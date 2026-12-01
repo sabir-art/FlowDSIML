@@ -639,7 +639,7 @@
     "save_idle": "—",
     "save_saving": "Enregistrement…",
     "save_saved": "Enregistré",
-    "save_error": "Erreur d'enregistrement",
+    "save_error": "Non enregistré · nouvel essai automatique",
     "toolSelect": "Sélection",
     "preview": "Aperçu",
     "share": "Partager",
