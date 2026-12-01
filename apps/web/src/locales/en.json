@@ -2277,7 +2277,10 @@
       "destLayer": "Image added to the step “{{title}}”",
       "dropAdd": "Drop to add an image",
       "dropReplace": "Drop to replace the capture",
-      "svgHelp": "Converted to an image when placed. The original stays in the media library."
+      "svgHelp": "Converted to an image when placed. The original stays in the media library.",
+      "replaceCapture": "Replace screenshot",
+      "over": "Over the screenshot",
+      "none": "No image added"
     },
     "arrival": {
       "ready_one": "Demo ready: {{count}} step captured",

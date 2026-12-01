@@ -15,7 +15,6 @@ import {
   Eye,
   EyeOff,
   FolderOpen,
-  ImagePlus,
   ImageUp,
   Info,
   Layers,
@@ -26,6 +25,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Menu } from '../../../components/Menu';
 import { MediaLibrary } from '../../../components/media/MediaLibrary';
+import { Help, Preview, SectionTitle } from '../../../components/inspector/Inspector';
 import { RectFields } from '../panels/RectFields';
 import type { DemoEditor } from '../useDemoEditor';
 import type { Selection, StepRow } from '../types';
@@ -126,25 +126,23 @@ export function ImagePanel({
   return (
     <div className="imgp">
       <section className="sec imgp-sec" aria-labelledby="imgp-cap">
-        <div className="sec-title" id="imgp-cap">
+        {/* INSPECTOR-01 v1.1 : la capture en vignette, ses dimensions en portée, « Remplacer la capture » 12 px dessous */}
+        <SectionTitle
+          id="imgp-cap"
+          scope={
+            step.image_width && step.image_height
+              ? `${nf.format(step.image_width)}\u00a0×\u00a0${nf.format(step.image_height)}`
+              : undefined
+          }
+        >
           {t('editor.image.capture')}
-        </div>
-        <div className="imgp-cap">
-          <span className="imgp-cap__thumb">
-            {captureUrl && <img src={captureUrl} alt="" draggable={false} />}
-          </span>
-          <div className="imgp-cap__text">
-            <b title={fileName}>{fileName}</b>
-            {step.image_width && step.image_height ? (
-              <span className="muted">
-                {`${nf.format(step.image_width)}\u00a0×\u00a0${nf.format(step.image_height)}`}
-              </span>
-            ) : null}
-          </div>
-          {!readOnly && (
+        </SectionTitle>
+        {captureUrl && <Preview src={captureUrl} alt={fileName} />}
+        {!readOnly && (
+          <div className="insp-act">
             <Menu
-              label={t('editor.image.replace')}
-              trigger={{ icon: <ImageUp />, text: t('editor.image.replace') }}
+              label={t('editor.image.replaceCapture')}
+              trigger={{ icon: <ImageUp />, text: t('editor.image.replaceCapture'), block: true }}
               items={[
                 { label: t('editor.image.import'), icon: <Upload />, onSelect: onImportCapture },
                 {
@@ -155,16 +153,16 @@ export function ImagePanel({
                 { label: t('editor.image.crop'), icon: <Crop />, onSelect: onCrop },
               ]}
             />
-          )}
-        </div>
+          </div>
+        )}
         {children}
       </section>
 
       <section className="sec imgp-sec" aria-labelledby="imgp-list">
         <div className="sec-title">
-          <span id="imgp-list">
-            {layers.length ? t('editor.image.addedN', { n: layers.length }) : t('editor.image.added')}
-          </span>
+          <span id="imgp-list">{t('editor.image.over')}</span>
+          <Help text={t('editor.image.empty')} />
+          {layers.length > 0 && <span className="insp-scope imgp-count">{layers.length}</span>}
           {!readOnly &&
             layers.length > 0 &&
             (full ? (
@@ -187,15 +185,16 @@ export function ImagePanel({
         </div>
         {layers.length === 0 ? (
           <div className="imgp-empty">
-            <ImagePlus aria-hidden="true" />
-            <p>{t('editor.image.empty')}</p>
+            <p className="help">{t('editor.image.none')}</p>
             {!readOnly && (
-              <Menu
-                label={t('editor.image.addImage')}
-                align="start"
-                trigger={{ icon: <Plus />, text: t('editor.image.addImage') }}
-                items={addItems}
-              />
+              <div className="insp-act">
+                <Menu
+                  label={t('editor.image.addImage')}
+                  align="start"
+                  trigger={{ icon: <Plus />, text: t('editor.image.addImage'), block: true }}
+                  items={addItems}
+                />
+              </div>
             )}
           </div>
         ) : (
