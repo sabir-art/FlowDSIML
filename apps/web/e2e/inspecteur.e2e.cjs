@@ -213,6 +213,11 @@ function audit() {
         await panel.getByRole('button', { name: 'Ajouter une règle' }).click();
         await panel.locator('.br-rule').waitFor();
       }
+      // Zoom : allumé, pour mesurer la vignette, le centre et le mouvement
+      if (panel && tool === 'zoom' && !(await p.locator('#zoom-on').isChecked())) {
+        await p.locator('#zoom-on').check();
+        await panel.locator('#zoom-x').waitFor();
+      }
       // Bouton d'action : allumé, pour mesurer l'aperçu et la section « Bouton »
       if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').isChecked())) {
         await p.locator('#st-cta-on').check();

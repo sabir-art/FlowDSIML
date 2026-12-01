@@ -16,8 +16,8 @@ import { VideoFields } from '../video/VideoFields';
 import { HtmlFields } from '../html/HtmlFields';
 import { CaptureTabFields } from '../capture/CaptureFields';
 import { AnimationFields } from '../capture/AnimationFields';
-import { Select } from '@flowdsiml/ui';
-import { Help, SectionTitle } from '../../../components/inspector/Inspector';
+import { Select, Switch } from '@flowdsiml/ui';
+import { Help, Preview, SectionTitle } from '../../../components/inspector/Inspector';
 
 export function StepPanel({
   editor,
@@ -237,54 +237,66 @@ export function StepPanel({
       )}
 
       {section === 'zoom' && step.kind === 'image' && (
-        <div className="sec">
-          <div className="sec-title">{t('editor.zoom')}</div>
-          <div className="setting">
-            <label className="t-label" htmlFor="zoom-on">
-              {t('editor.end.zoomOn')}
-            </label>
-            <span className="switch">
-              <input
-                id="zoom-on"
-                type="checkbox"
-                checked={!!zoom}
-                disabled={readOnly}
-                onChange={(e) =>
-                  editor.updateStep(step.id, {
-                    zoom: e.target.checked
-                      ? { x: 0.5, y: 0.5, scale: 2, transition: 'smooth', keep: false }
-                      : null,
-                  })
-                }
+        <>
+          {/* INSPECTOR-01 v1.1 : interrupteur pleine ligne, puis la vignette avec le cadre du zoom (Connexité) */}
+          <div className="sec">
+            <Switch
+              id="zoom-on"
+              label={t('editor.end.zoomOn')}
+              checked={!!zoom}
+              disabled={readOnly}
+              onChange={(e) =>
+                editor.updateStep(step.id, {
+                  zoom: e.target.checked
+                    ? { x: 0.5, y: 0.5, scale: 2, transition: 'smooth', keep: false }
+                    : null,
+                })
+              }
+            />
+            {zoom && step.image_path && (
+              <Preview
+                src={editor.imageUrls[step.image_path]}
+                alt={t('editor.zoomPreview', { n: Math.round(zoom.scale * 100) })}
+                frame={{
+                  x: zoom.x - 0.5 / zoom.scale,
+                  y: zoom.y - 0.5 / zoom.scale,
+                  w: 1 / zoom.scale,
+                  h: 1 / zoom.scale,
+                }}
               />
-              <span />
-            </span>
+            )}
           </div>
           {zoom && (
             <>
               {/* L12-02 : niveau, position en %, centrage sur le hotspot, mouvement */}
-              <span className="label" id="zl">
-                {t('editor.zoomLevel')}
-              </span>
-              <div className="segmented zoom-levels" role="radiogroup" aria-labelledby="zl">
-                {[1.5, 2, 3].map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    role="radio"
-                    aria-checked={Math.abs(zoom.scale - v) < 0.05}
-                    disabled={readOnly}
-                    onClick={() => setZoom({ scale: v, ...center(zoom.x, zoom.y, v) })}
-                  >
-                    {Math.round(v * 100)}&nbsp;%
-                  </button>
-                ))}
+              <div className="sec">
+                <SectionTitle id="zl">{t('editor.zoomLevel')}</SectionTitle>
+                <div className="segmented zoom-levels" role="radiogroup" aria-labelledby="zl">
+                  {[1.5, 2, 3].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={Math.abs(zoom.scale - v) < 0.05}
+                      disabled={readOnly}
+                      onClick={() => setZoom({ scale: v, ...center(zoom.x, zoom.y, v) })}
+                    >
+                      {Math.round(v * 100)}&nbsp;%
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="zoom-pos">
-                {(['x', 'y'] as const).map((k) => (
-                  <div key={k} className="field">
-                    <label htmlFor={`zoom-${k}`}>{t(`editor.zoom_${k}`)}</label>
-                    <div className="input-affix-r">
+              <div className="sec">
+                <SectionTitle id="zc" help={t('editor.zoomHelp')}>
+                  {t('editor.zoomCenterTitle')}
+                </SectionTitle>
+                <div className="insp-xywh" role="group" aria-labelledby="zc">
+                  {(['x', 'y'] as const).map((k) => (
+                    <div key={k} className="insp-xywh__f">
+                      <label htmlFor={`zoom-${k}`}>
+                        <span aria-hidden="true">{t(`editor.zoom_${k}Short`)}</span>
+                        <span className="sr-only">{t(`editor.zoom_${k}`)}</span>
+                      </label>
                       <input
                         id={`zoom-${k}`}
                         className="input input-sm"
@@ -301,64 +313,59 @@ export function StepPanel({
                       />
                       <span aria-hidden="true">%</span>
                     </div>
-                  </div>
-                ))}
-              </div>
-              {firstHotspot && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm zoom-center"
-                  disabled={readOnly}
-                  onClick={() =>
-                    setZoom(
-                      center(
-                        firstHotspot.x + firstHotspot.w / 2,
-                        firstHotspot.y + firstHotspot.h / 2,
-                        zoom.scale,
-                      ),
-                    )
-                  }
-                >
-                  <Target aria-hidden="true" />
-                  {t('editor.zoomCenter')}
-                </button>
-              )}
-              <div className="sec-sub">{t('editor.zoomMotion')}</div>
-              <span className="label" id="zt">
-                {t('editor.zoomTransition')}
-              </span>
-              <div className="segmented zoom-levels" role="radiogroup" aria-labelledby="zt">
-                {(['smooth', 'instant'] as const).map((v) => (
+                  ))}
+                </div>
+                {firstHotspot && (
                   <button
-                    key={v}
                     type="button"
-                    role="radio"
-                    aria-checked={(zoomExtra.transition ?? 'smooth') === v}
+                    className="btn btn-sm line btn-block insp-act zoom-center"
                     disabled={readOnly}
-                    onClick={() => setZoom({ transition: v })}
+                    onClick={() =>
+                      setZoom(
+                        center(
+                          firstHotspot.x + firstHotspot.w / 2,
+                          firstHotspot.y + firstHotspot.h / 2,
+                          zoom.scale,
+                        ),
+                      )
+                    }
                   >
-                    {t(`editor.zoomTr.${v}`)}
+                    <Target aria-hidden="true" />
+                    {t('editor.zoomCenter')}
                   </button>
-                ))}
+                )}
               </div>
-              <div className="setting">
-                <span className="t-label" id="zoom-keep">
-                  {t('editor.zoomKeep')}
-                </span>
-                <span className="switch">
-                  <input
-                    type="checkbox"
-                    aria-labelledby="zoom-keep"
-                    checked={!!zoomExtra.keep}
-                    disabled={readOnly}
-                    onChange={(e) => setZoom({ keep: e.target.checked })}
-                  />
-                  <span />
-                </span>
+              <div className="sec">
+                <SectionTitle help={t('editor.zoomMotionHelp')}>{t('editor.zoomMotion')}</SectionTitle>
+                <div className="field">
+                  <span className="label" id="zt">
+                    {t('editor.zoomTransition')}
+                  </span>
+                  <div className="segmented zoom-levels" role="radiogroup" aria-labelledby="zt">
+                    {(['smooth', 'instant'] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={(zoomExtra.transition ?? 'smooth') === v}
+                        disabled={readOnly}
+                        onClick={() => setZoom({ transition: v })}
+                      >
+                        {t(`editor.zoomTr.${v}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <Switch
+                  label={t('editor.zoomKeepShort')}
+                  checked={!!zoomExtra.keep}
+                  disabled={readOnly}
+                  onChange={(e) => setZoom({ keep: e.target.checked })}
+                />
               </div>
             </>
           )}
-        </div>
+        </>
       )}
 
       {section === 'step' && step.kind === 'image' && (

@@ -677,3 +677,16 @@
   padding: 12px 16px;
   border-top: 1px solid var(--fd-insp-sep);
 }
+
+/* Vignette en tête : pleine largeur, 8 px sous la ligne qui l'allume */
+.insp-preview {
+  margin: 8px 0 0;
+}
+/* Interrupteur (Fitts) : ligne entière de 32 px, libellé de 13 px comme les autres lignes */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch {
+  min-height: 32px;
+  font-size: 13px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .field + .fd-switch {
+  margin-top: 4px;
+}

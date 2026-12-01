@@ -2281,7 +2281,12 @@
     "ctaPreview": "Aperçu du bouton",
     "ctaButton": "Bouton",
     "ctaLabelShort": "Libellé",
-    "ctaUrlShort": "Lien"
+    "ctaUrlShort": "Lien",
+    "zoom_xShort": "H",
+    "zoom_yShort": "V",
+    "zoomCenterTitle": "Centre",
+    "zoomKeepShort": "Garder à l’étape suivante",
+    "zoomPreview": "Aperçu du zoom à {{n}} %"
   },
   "status": {
     "draft": "Brouillon",
