@@ -574,7 +574,8 @@ function prepare(over = {}) {
         Math.abs(keep.top - use.top) < 1 && keep.right <= use.left && Math.abs(keep.width - use.width) < 1,
       right: Math.round(box.right - use.right),
       // une seule ligne : tous les fragments du texte sur la même ligne (« · » et le nom en font deux)
-      oneLine: new Set([...line.getClientRects()].map((q) => Math.round(q.top))).size === 1 && r(line).height < 24,
+      oneLine:
+        new Set([...line.getClientRects()].map((q) => Math.round(q.top))).size === 1 && r(line).height < 24,
       width: Math.round(box.width),
     };
   });
