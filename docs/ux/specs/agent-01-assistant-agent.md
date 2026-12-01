@@ -291,7 +291,7 @@ L'agent cite toujours sa source : une ligne discrète « D'après l'aide : Parta
 
 - **Aucun bouton « Ouvrir … »** ni lien qui change d'écran, ouvre un tiroir ou surligne une cible (§0).
 - L'agent répond par une **liste numérotée courte, de 5 étapes au plus** :
-  - chaque étape est un geste : « Ouvrez… », « Cliquez sur… », « Activez… » ;
+  - chaque étape est un geste, **toujours au vouvoiement** comme le reste de l'interface : « Ouvrez… », « Cliquez sur… », « Activez… ». Jamais « Clique… » ni « Ouvre… » (relevé dans la v6 de Fable, 01/12) ;
   - les **libellés réels** de l'interface sont **en gras**, relus dans `fr.json` et `en.json`, jamais inventés ;
   - le **chemin** est écrit avec « › », par exemple **Partager** › **Accès** › **Avec un mot de passe** ;
   - si la personne doit enregistrer, l'étape le dit (« Cliquez sur **Enregistrer** ») ;
@@ -397,7 +397,15 @@ Les touches `@` et `/` ouvrent leur liste sans passer par le menu, `/` seulement
 ## 5. États du journal
 
 Le journal est la zone de conversation du panneau.
-- Il est en `role="log"` avec `aria-live="polite"`, et annonce une ligne par changement d'état, jamais chaque mot.
+- Il est en `role="log"` avec **`aria-live="off"`** (décision du 01/12, d'après la v6 de Fable) : le flux s'écrit mot à mot, et un journal annoncé lirait chaque morceau.
+- Une **région d'annonce séparée**, masquée à l'écran (`sr-only`, `role="status"`, `aria-live="polite"`), annonce **seulement le début et la fin** :
+  - début : « L'assistant répond… » (EN « The assistant is replying… ») ;
+  - fin : « Réponse terminée » (EN « Reply finished »), ou le bilan d'une tâche (« 4 actions faites · 1 ignorée ») ;
+  - arrêt et erreur : « Réponse arrêtée » (EN « Reply stopped »), ou la phrase d'erreur ;
+  - une **confirmation C** ou une **question de précision** s'annonce aussi, puisqu'elle attend la personne.
+  
+  Jamais chaque mot, jamais chaque carte en cours. La personne relit le journal à son rythme, au clavier.
+- **Technique, à caler avec le dev** : le flux de la réponse, la phase « Recherche » et le travail de l'agent (cartes, progression « 3 sur 12 ») demandent des **événements serveur (SSE)**. L'UX fixe les événements dont l'interface a besoin : début, morceau de texte, début et fin de phase Recherche, carte créée, carte changée d'état, progression, confirmation demandée, question de précision, fin, arrêt, erreur. Le format reste au dev.
 - Chaque état a une icône **et** un texte : la couleur n'est jamais seule.
 
 | État | Contenu | Actions |
@@ -415,6 +423,7 @@ Le journal est la zone de conversation du panneau.
 | **Consigne ignorée** (§2.4) | `shield-alert` et « Une consigne trouvée dans le contenu de l'étape 4 n'a pas été suivie. » | — |
 | **Erreur** | `circle-alert`, puis une phrase claire (réseau, quota, modèle indisponible), sans code technique | « Réessayer » ; « Changer de modèle » si le modèle est en cause |
 | **Bilan** | Fin de tâche : « 4 actions faites · 1 ignorée », le crédit consommé, puis « Annuler ces 4 actions » (Annuler groupé) | « Annuler ces actions » |
+| **Mention sous la réponse** | Sous chaque réponse, en 12 px atténué, icône `sparkles` : « Généré par IA · Auto · Équilibré » (EN « AI-generated · Auto · Balanced »). On affiche le **réglage choisi** (Auto ou le nom du modèle tel que la Console le nomme, puis l'effort), **jamais un nom de fournisseur** ni le modèle qu'Auto a choisi en coulisse. Corrigé le 01/12 : la v6 de Fable affichait « (Auto · Claude Sonnet · Équilibré) ». | — |
 | **Flux long** | La réponse s'écrit au fil de l'eau. **Pas de défilement forcé** : si la personne a remonté le journal, il ne saute pas en bas ; un bouton flottant « Nouveaux messages ↓ » apparaît. Les cartes ne changent pas de hauteur pendant l'écriture (place réservée). | « Nouveaux messages » |
 
 *La planche HD (états, composeur, menus, clair et sombre, 390 px) sera alignée sur la v6 de Fable dès réception : réactions de la fenêtre et de l'orbe, toutes les situations de chat, composeur moderne. Les §3 à §5 seront ajustés si la v6 change une forme.*

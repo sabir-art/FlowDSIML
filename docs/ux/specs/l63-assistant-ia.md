@@ -41,7 +41,7 @@ Chaque proposition est une carte : surface, bordure, rayon 12 px (RADIUS-01), re
   - Une dernière ligne, grise, indique « Autres fournisseurs · Bientôt » et « Modèles choisis par le propriétaire dans Paramètres › Assistance IA ».
 - **Un seul modèle autorisé** : son nom s'affiche en texte simple, sans sélecteur.
 - **Mémoire du choix** : il est retenu pour la personne, par espace.
-- **Traçabilité** : chaque réponse de l'assistant porte en pied « Généré par IA ({modèle}), à vérifier ».
+- **Traçabilité** : chaque réponse de l'assistant porte en pied « Généré par IA ({modèle}), à vérifier ». *Remplacé le 01/12 par AGENT-01 §5 : « Généré par IA · Auto · Équilibré », le réglage choisi, jamais un nom de fournisseur.*
 
 ## 4. Paramètres › Assistance IA › Modèles (propriétaires)
 
