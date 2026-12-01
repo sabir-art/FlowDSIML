@@ -137,3 +137,29 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Contrôle** : `voix-off`, `voix-sous-titres-ia`, `interrupteur-lecture`, `inspecteur` (PANELS=voice),
   `champs-focus`, `espacements` et `defilement-horizontal` filtrés sur l'éditeur ; captures dans
   `docs/tech/recette-inspector/`.
+
+## 01/12 · INSPECTOR-01 v1.1 : Étape fidèle à la planche
+
+- **Contexte** : deuxième panneau du plan de recette (planche « Contenu de l'étape », colonne Après).
+- **Choix** :
+  - en-tête « Étape 1 » (numéro de l'étape) ;
+  - section « Bulle » en tête : aperçu de la bulle sur la couleur du canevas, titre et texte modifiables sur place
+    (variables en pastille, Ctrl + B et Ctrl + I gardés), « 1 / 5 » et le bouton ; dessous « Généré par IA, à
+    vérifier » et « Modifier dans l'aperçu » (place le curseur dans le titre) ; Position en 5 icônes
+    (Automatique, Au-dessus, En dessous, À gauche, À droite) ; Bouton (Suivant, Aller à une étape, Ouvrir un lien,
+    Aucun), avec sa ligne Vers ou Lien ;
+  - section « Étape » : Nom (« { } » en icône), Animation (Aucune, Saisie, Défil. ; nom complet lu par le lecteur
+    d'écran), Chapitre, Lead « ? », Page avec ↗ ;
+  - Accessibilité : Texte alt. sur une ligne (le compteur disparaît, 250 caractères au plus) ;
+  - Test A/B : libellé « ? » et « Créer une variante B » à contour sur une ligne ;
+  - « Notes de l'étape » avec « Privées », l'aide reste lue par le lecteur d'écran ;
+  - la bulle garde les couleurs du lecteur en thème sombre.
+- **Écarts restants** :
+  - menu ⋯ de l'en-tête absent : ses actions (dupliquer, déplacer, supprimer…) sont dans le menu de l'étape de la
+    liste ; il sera branché dans l'en-tête avec le panneau Hotspot ;
+  - 8 px entre deux lignes (au lieu de 4) : §18.6 ;
+  - pastille de variable au style du catalogue L46 ;
+  - titre et texte de la bulle serrés à 2 px : `data-gap-exempt` sur la carte, comme dans le lecteur.
+- **Contrôle** : `inspecteur` (PANELS=step), `texte-alternatif`, `capture-animations`, `ab-editor`, `present`,
+  `presentateur-complet` (corrigé : « Notes de la démo » est repliée), `champs-focus`, `espacements`,
+  `defilement-horizontal` filtrés sur l'éditeur ; capture `docs/tech/recette-inspector/02-etape.png`.
