@@ -34,6 +34,10 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   // ===== L26-09 : notes de la démo dans l'éditeur =====
   await page.goto(`${BASE}/#/demos/${DEMO}/edit?tab=settings`);
   const dn = page.locator('#demo-notes');
+  // INSPECTOR-01 v1.1 : « Notes de la démo » est une section repliée des Réglages
+  const fold = page.getByRole('button', { name: /^Notes de la démo/ });
+  await fold.waitFor();
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
   await dn.waitFor();
   ok((await dn.getAttribute('maxlength')) === '2000', 'notes de la démo : 2 000 caractères au plus');
   await dn.fill('Introduction : le nouveau logiciel\nQuestions à anticiper : les doublons');
