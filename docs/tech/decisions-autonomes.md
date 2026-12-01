@@ -185,3 +185,18 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   `bulle-precedent`, `l12`, `l48e-editeur`, `vague-b`, `etapes-menu`, `capture-etapes` ; `champs-focus`,
   `espacements`, `defilement-horizontal` filtrés (éditeur, Assistance IA) ; la route a11y « Assistance IA
   (proposition) » et `a11y-clavier` (valeurs à la française) mises à jour pour la CI.
+
+## 01/12 · INSPECTOR-01 v1.1 : Points d'intérêt, Bouton d'action, Suite du parcours fidèles à la planche
+
+- **Points d'intérêt** : 8 px du titre à la liste, 12 px de la liste à « Ajouter un hotspot » ; pastille à la couleur
+  du point du canevas (#d60b52, 5:1 avec le blanc dans les deux thèmes) ; chevron à la couleur du texte.
+- **Bouton d'action** : ligne de l'interrupteur à 32 px ; aperçu sur la couleur du canevas, 16 px de marge ; filet
+  entre l'aperçu et la section « Bouton » ; champs Libellé et Lien à 32 px avec « { } » en icône seule (règle
+  étendue à tous les champs d'une ligne de l'inspecteur).
+- **Suite du parcours** : règle sur la surface du panneau encadrée (rayon 12, 8 px) ; « Si {{company}} ▾ » et
+  « est ▾ » sur une ligne, Valeur dessous ; la source s'écrit « {{company}} » (sans « Variable ») ; erreur courte
+  avec icône (« Choisissez une destination »), le champ garde son fond gris et prend un trait rouge.
+- **Écarts restants** : 8 px entre deux lignes (§18.6).
+- **Contrôle** : `inspecteur` (PANELS=hotspots,cta,next), `editeur-donnees`, `branch`, `mouvement-regles`,
+  `parcours`, `regles-partage`, `l48e-editeur`, `editor` ; `champs-focus`, `espacements`, `defilement-horizontal`
+  filtrés sur l'éditeur.
