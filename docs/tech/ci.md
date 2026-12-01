@@ -9,9 +9,12 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 | Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, tests Deno | environ 2 min 30 |
 | Secrets | gitleaks sur tout l'historique | 30 s |
 | Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests | 1 min 30 |
-| Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 15 à 20 min attendues par part |
+| Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 14 min 30 à 19 min 50 par part |
 | E2E publication | éditeur vers lecteur | 2 à 4 min |
 | E2E extension | manifeste figé, banc de capture | 6 min |
+
+Durée totale mesurée sur la CI `46765430009` du 1ᵉʳ décembre 2026 : 20 minutes, contre 1 h 50 avant.
+Les parts 3 et 4 sont les plus longues (18 min 20 et 19 min 50) : ce sont les premières à alléger.
 
 La suite complète tourne à chaque push, sur toutes les branches, puis une fois chaque nuit.
 

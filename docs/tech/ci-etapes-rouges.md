@@ -19,6 +19,7 @@ les correctifs sont à appliquer par la session dev.
 | `suggestions` | Nuit | Espace insécable non prévue par le test | Dev, correctif 4 |
 | `cloche-build` | Nuit | Le workflow de nuit ne sert pas le build de production | Lead, correctif 5 |
 | `espacements` | Nuit | Plafond de 900 s par test, le test dure environ 1 140 s | Lead, correctif 5 |
+| `temps_reel_espace.test.sql` (pgTAP) | CI, autour de minuit | Test sensible à l'heure | Dev, correctif 6 |
 
 Aucun de ces six derniers échecs ne révèle un défaut de l'app : quatre viennent des tests, deux du
 workflow de nuit. Les quatre correctifs de tests ont été vérifiés en local, sur des copies des
@@ -125,6 +126,26 @@ for f in e2e/*.e2e.cjs; do
 ```
 
 La nuit ne lance plus qu'une soixantaine de tests, et les deux échecs de workflow disparaissent.
+
+## Correctif 6 : `supabase/tests/temps_reel_espace.test.sql`, lignes 46 et 52
+
+**Cause.** Vu sur la CI `46765430009`, lancée à 23 h 00 UTC, soit 0 h 00 à Paris. Le test insère une
+fin de démo à `now() - interval '10 minutes'` et un lead à `now() - interval '90 seconds'`, puis
+attend qu'ils comptent « du jour ». La fonction calcule le jour à l'heure de Paris
+(`20261201270000_temps_reel_espace.sql`, ligne 17). Entre 0 h 00 et 0 h 10 à Paris, ces événements
+tombent la veille : les contrôles 3 et 4 échouent. Le test est donc rouge dix minutes par jour, sans
+lien avec le code poussé.
+
+**Correctif.** Ne jamais dater ces deux événements avant le début du jour de Paris :
+
+```sql
+-- ligne 46 (demo_complete) : remplacer  now() - interval '10 minutes'  par
+greatest(now() - interval '10 minutes', date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris')
+-- ligne 52 (lead) : remplacer  now() - interval '90 seconds'  par
+greatest(now() - interval '90 seconds', date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris')
+```
+
+Ce correctif n'a pas été lancé : il est à vérifier par le dev avec `supabase/tests/local/run.sh`.
 
 ## Les trois tests déjà corrigés par le dev
 
