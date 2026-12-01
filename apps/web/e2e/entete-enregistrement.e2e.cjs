@@ -1,0 +1,223 @@
+/**
+ * SAVE-01 (docs/ux/recettes/enregistrement-reprise/rapport.md, 6e3c6d5) : l'état d'enregistrement de l'en-tête
+ * de l'éditeur est toujours visible et entier dès 1 024 px.
+ * À 1 024, 1 280 et 1 440 px, en FR et en EN, pour « Enregistrement… », « Enregistré » et l'échec :
+ *  - le role="status" est entier dans la boîte de .ed-state (et dans l'écran) ;
+ *  - le texte annoncé est le texte entier (échec : texte long en sr-only, texte court à l'écran, infobulle) ;
+ *  - l'icône d'état est présente (loader-circle, cloud-check, cloud-off) ;
+ *  - pas de défilement horizontal ;
+ *  - sous 1 280 px : auteur masqué, statut de publication réduit à sa pastille (texte en sr-only + infobulle),
+ *    « Démos » réduit à sa flèche (aria-label gardé).
+ * Données fictives, faux Supabase. Usage : [SHOTS_DIR=…] node e2e/entete-enregistrement.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { openTool } = require('./editor-rail.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
+const SHOTS = process.env.SHOTS_DIR;
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+
+const TEXT = {
+  fr: {
+    saving: 'Enregistrement…',
+    saved: 'Enregistré',
+    error: 'Non enregistré · nouvel essai automatique',
+    short: 'Non enregistré',
+    title: /Titre de l.étape/,
+    back: 'Retour aux démos',
+  },
+  en: {
+    saving: 'Saving…',
+    saved: 'Saved',
+    error: 'Not saved · retrying automatically',
+    short: 'Not saved',
+    title: /Step title/,
+    back: 'Back to demos',
+  },
+};
+const ICON = { saving: 'lucide-loader-circle', saved: 'lucide-cloud-check', error: 'lucide-cloud-off' };
+
+/** Mesures de l'en-tête, dans la page. */
+function measure() {
+  const st = document.querySelector('.ed-state');
+  const live = st?.querySelector('[role="status"]');
+  const save = st?.querySelector('.ed-save');
+  if (!st || !live || !save) return null;
+  const a = st.getBoundingClientRect();
+  const r = live.getBoundingClientRect();
+  // Texte annoncé : le contenu du role="status" sans ce qui est aria-hidden
+  let spoken = '';
+  const walk = (n) => {
+    if (n.nodeType === 3) spoken += n.textContent;
+    else if (n.nodeType === 1 && n.getAttribute('aria-hidden') !== 'true') n.childNodes.forEach(walk);
+  };
+  live.childNodes.forEach(walk);
+  const visible = [...live.querySelectorAll(':scope > [aria-hidden="true"]')]
+    .map((e) => e.textContent)
+    .join('');
+  const icon = save.querySelector('svg');
+  const author = st.querySelector('.ed-state__author');
+  const pub = st.querySelector('.ed-state__st');
+  const pubTxt = st.querySelector('.ed-state__st-txt');
+  const back = document.querySelector('.ed-bar__l .fd-back');
+  const shown = (e) => !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().width > 1;
+  return {
+    whole: r.left >= a.left - 0.5 && r.right <= a.right + 0.5 && r.width > 0,
+    inScreen: r.left >= 0 && r.right <= window.innerWidth,
+    oneLine: r.height <= 20,
+    spoken: spoken.replace(/\s+/g, ' ').trim(),
+    shortText: visible || live.textContent,
+    icon: icon ? [...icon.classList].find((c) => c.startsWith('lucide-') && c !== 'lucide') : null,
+    iconSize: icon ? Number(icon.getAttribute('width')) : 0,
+    iconHidden: icon?.getAttribute('aria-hidden') === 'true',
+    tip: save.getAttribute('data-tip'),
+    color: getComputedStyle(save).color,
+    weight: getComputedStyle(save).fontWeight,
+    authorShown: shown(author),
+    pubTextShown: shown(pubTxt),
+    pubTip: pub?.getAttribute('data-tip') ?? null,
+    pubSpoken: pubTxt?.textContent ?? '',
+    backText: back ? back.textContent.trim() : null,
+    backLabel: back?.getAttribute('aria-label') ?? null,
+    titleW: Math.round(document.querySelector('.ed-title')?.getBoundingClientRect().width ?? 0),
+    pageScroll: document.documentElement.scrollWidth > window.innerWidth,
+  };
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  for (const lang of ['fr', 'en']) {
+    const T = TEXT[lang];
+    for (const width of [1024, 1280, 1440]) {
+      const state = seed();
+      // Langue du profil (l'app la reprend à la connexion)
+      for (const rows of Object.values(state.tables))
+        if (Array.isArray(rows)) for (const row of rows) if (row && 'locale' in row) row.locale = lang;
+      const ctx = await b.newContext({
+        viewport: { width, height: 800 },
+        locale: lang === 'fr' ? 'fr-FR' : 'en-GB',
+      });
+      await ctx.addInitScript((l) => {
+        try {
+          localStorage.setItem('fd.locale', l);
+        } catch {}
+      }, lang);
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => {
+        if (!/lacks the 'allow-same-origin' flag/.test(e.message)) errors.push(e.message);
+      });
+      await install(p, state);
+      // PATCH des étapes : retenus (« Enregistrement… ») ou refusés (500) à la demande
+      let mode = 'pass';
+      let release = () => {};
+      await p.route('**/rest/v1/steps**', async (r) => {
+        if (r.request().method() !== 'PATCH') return r.fallback();
+        if (mode === 'hold') await new Promise((res) => (release = res));
+        if (mode === 'fail')
+          return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"erreur"}' });
+        return r.fallback();
+      });
+      await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+      await p.waitForSelector('.ed-state [role="status"]');
+      const panel = await openTool(p, 'step');
+      const title = panel.getByLabel(T.title).first();
+      await title.waitFor();
+      const tag = `${lang.toUpperCase()} ${width} px`;
+      const narrow = width < 1280;
+
+      const check = async (st) => {
+        const m = await p.evaluate(measure);
+        const want = st === 'error' ? T.error : T[st];
+        ok(
+          !!m && m.whole && m.inScreen && m.oneLine,
+          `${tag}, ${st} : role="status" entier dans .ed-state, sur une ligne (${JSON.stringify(m && { whole: m.whole, inScreen: m.inScreen, oneLine: m.oneLine })})`,
+        );
+        ok(m?.spoken === want, `${tag}, ${st} : texte annoncé entier « ${m?.spoken} »`);
+        if (st === 'error')
+          ok(
+            m.shortText === T.short && m.tip === T.error && m.weight === '500',
+            `${tag}, échec : « ${m.shortText} » à l'écran, infobulle « ${m.tip} », graisse ${m.weight}`,
+          );
+        ok(
+          m?.icon === ICON[st] && m.iconSize === 14 && m.iconHidden,
+          `${tag}, ${st} : icône ${m?.icon} de ${m?.iconSize} px, aria-hidden`,
+        );
+        ok(!m?.pageScroll, `${tag}, ${st} : pas de défilement horizontal`);
+        return m;
+      };
+
+      // Enregistré (état de départ, une fois les écritures de l'ouverture faites)
+      await p.waitForFunction(
+        (s) => document.querySelector('.ed-state [role="status"]')?.textContent === s,
+        T.saved,
+        {
+          timeout: 8000,
+        },
+      );
+      const saved = await check('saved');
+      ok(
+        narrow
+          ? !saved.authorShown &&
+              !saved.pubTextShown &&
+              !!saved.pubTip &&
+              saved.pubSpoken === saved.pubTip &&
+              saved.backText === '' &&
+              saved.backLabel === T.back
+          : saved.pubTextShown && saved.backText !== '' && saved.backLabel === T.back,
+        `${tag} : repli ${narrow ? 'sous 1 280 px (auteur masqué, pastille seule + infobulle, flèche seule)' : 'aucun (auteur, statut et « Démos » visibles)'} (${JSON.stringify({ author: saved.authorShown, pubText: saved.pubTextShown, pubTip: saved.pubTip, back: saved.backText, label: saved.backLabel, titre: saved.titleW })})`,
+      );
+      if (SHOTS)
+        await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-${width}-saved.png` });
+
+      // Enregistrement… (PATCH retenu)
+      mode = 'hold';
+      await title.fill(`Titre ${lang} ${width}`);
+      await p.waitForFunction(
+        (s) => document.querySelector('.ed-state [role="status"]')?.textContent === s,
+        T.saving,
+        {
+          timeout: 5000,
+        },
+      );
+      await check('saving');
+      if (SHOTS)
+        await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-${width}-saving.png` });
+      mode = 'fail';
+      release();
+
+      // Échec (500)
+      await p.waitForFunction(() => !!document.querySelector('.ed-save--error'), null, { timeout: 5000 });
+      await check('error');
+      if (SHOTS)
+        await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-${width}-error.png` });
+      mode = 'pass';
+      await ctx.close();
+    }
+  }
+  // Mouvement réduit : l'icône d'enregistrement ne tourne pas
+  {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 800 }, reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    await install(p, seed());
+    await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await p.waitForSelector('.ed-state [role="status"]');
+    const anim = await p.evaluate(() => {
+      const save = document.querySelector('.ed-save');
+      save.className = 'ed-save ed-save--saving';
+      return getComputedStyle(save.querySelector('svg')).animationName;
+    });
+    ok(anim === 'none', `mouvement réduit : l'icône ne tourne pas (${anim})`);
+    await ctx.close();
+  }
+  ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
