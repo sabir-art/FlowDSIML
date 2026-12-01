@@ -11,7 +11,7 @@
  *  - la reprise a lieu au prochain `flush()` (prochaine modification, action de structure, sortie de page), au
  *    retour du réseau (`online`, branché par le hook), et seule après un échec : nouvel essai après 5 s, 15 s,
  *    30 s, puis toutes les 30 s (un refus du serveur sans coupure réseau repart aussi). La minuterie est
- *    annulée dès qu'une écriture passe.
+ *    annulée dès qu'une écriture passe, et pour de bon quand la page est quittée (`dispose()`).
  */
 
 export type Patch = Record<string, unknown>;
@@ -29,8 +29,10 @@ export interface SaveQueue<T extends string = string> {
   flush(): Promise<boolean>;
   /** Écritures en attente (copie), pour les tests et le diagnostic. */
   pending(): Pending<T>[];
-  /** Arrête la minuterie de nouvel essai (démontage). */
+  /** Page quittée : arrête la minuterie de nouvel essai, et n'en relance plus (le dernier flush reste permis). */
   dispose(): void;
+  /** Page (re)montée : réarme la minuterie après un `dispose()` (StrictMode démonte puis remonte). */
+  resume(): void;
 }
 
 /** Délais des nouveaux essais après un échec ; le dernier se répète. */
@@ -58,6 +60,7 @@ export function createSaveQueue<T extends string>(opts: {
   const delays = opts.retryDelays ?? RETRY_DELAYS_MS;
   let failures = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
+  let disposed = false;
   const stopRetry = () => {
     if (retry !== undefined) clearTimeout(retry);
     retry = undefined;
@@ -76,7 +79,7 @@ export function createSaveQueue<T extends string>(opts: {
         opts.onError?.(e);
         opts.onState?.('error');
         stopRetry();
-        if (delays.length) {
+        if (delays.length && !disposed) {
           const wait = delays[Math.min(failures, delays.length - 1)]!;
           failures++;
           retry = setTimeout(() => {
@@ -105,7 +108,13 @@ export function createSaveQueue<T extends string>(opts: {
       return running;
     },
     pending: () => [...file.values()].map((p) => ({ ...p, patch: { ...p.patch } })),
-    dispose: stopRetry,
+    dispose() {
+      disposed = true;
+      stopRetry();
+    },
+    resume() {
+      disposed = false;
+    },
   };
   return queue;
 }

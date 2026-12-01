@@ -198,5 +198,41 @@ describe('file d’écriture de l’éditeur', () => {
       expect(at.at(-1)! - t1).toBe(5000);
       expect(q.pending()).toEqual([]);
     });
+
+    it('page quittée : la minuterie s’arrête, même si le dernier envoi échoue', async () => {
+      vi.useFakeTimers();
+      const at: number[] = [];
+      const q = createSaveQueue({
+        write: async () => {
+          at.push(Date.now());
+          throw new Error('500');
+        },
+      });
+      q.add('steps', 's', { title: 'v' });
+      await q.flush();
+      q.dispose();
+      q.add('steps', 's', { title: 'v2' });
+      await q.flush(); // dernier envoi à la sortie : permis, mais n'arme plus la minuterie
+      await vi.advanceTimersByTimeAsync(120000);
+      expect(at).toHaveLength(2);
+    });
+
+    it('page remontée (StrictMode) : resume() réarme la minuterie', async () => {
+      vi.useFakeTimers();
+      const at: number[] = [];
+      const q = createSaveQueue({
+        write: async () => {
+          at.push(Date.now());
+          throw new Error('500');
+        },
+      });
+      q.dispose();
+      q.resume();
+      q.add('steps', 's', { title: 'v' });
+      await q.flush();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(at).toHaveLength(2);
+      q.dispose();
+    });
   });
 });
