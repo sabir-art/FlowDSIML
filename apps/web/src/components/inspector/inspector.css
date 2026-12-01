@@ -1285,10 +1285,10 @@
   text-decoration: underline;
 }
 /* Titres de section : l'aide « ? » suit le titre */
-:root .mk .ed-tool[data-tool-panel='step'] .sec-title {
+:root .mk .ed-tool:is([data-tool-panel='step'], [data-tool-panel='hotspots']) .sec-title {
   justify-content: flex-start;
 }
-:root .mk .ed-tool[data-tool-panel='step'] .sec-title > .insp-scope {
+:root .mk .ed-tool:is([data-tool-panel='step'], [data-tool-panel='hotspots']) .sec-title > .insp-scope {
   margin-left: auto;
 }
 /* Nom : la variable en icône seule « { } » (la ligne est courte) */
@@ -1384,4 +1384,66 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* Position et taille (planche v1.1) : « 24,3 % », unité collée au nombre grâce à un reflet invisible */
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f--pct .input {
+  padding-right: 10px;
+  font-size: 13px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f--pct > span.insp-xywh__val[aria-hidden] {
+  /* bordure de 1 px + retrait de 26 px du champ */
+  left: 27px;
+  right: auto;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text);
+  white-space: pre;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__mirror {
+  visibility: hidden;
+}
+/* Hotspot : le pied « Supprimer le hotspot » collé en bas du panneau (planche v1.1) */
+:root .mk .ed-tool .ed-tool__body:has(> .hs-panel) {
+  display: flex;
+  flex-direction: column;
+}
+:root .mk .ed-tool .ed-tool__body > .hs-panel {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+:root .mk .ed-tool .hs-panel > .sp-foot {
+  margin-top: auto;
+}
+/* Libellé d'un interrupteur : 12 px, couleur des libellés de ligne (C5) */
+:root .mk .ed-tool .fd-switch__text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fd-insp-label);
+}
+/* Menu ⋯ de l'objet, avant la croix de l'en-tête */
+:root .mk .ed-tool__menu {
+  display: inline-flex;
+  margin-left: auto;
+}
+:root .mk .ed-tool__menu:empty {
+  display: none;
+}
+/* Modification sur place : la barre de mise en forme et « { } » n'apparaissent que pendant la saisie */
+:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__bar {
+  display: flex;
+  margin: 0 -4px 4px;
+}
+:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__add {
+  display: inline-flex;
+}
+:root .mk .ed-tool .st-bubble .var-rte__bar .var-rte__add {
+  color: var(--fd-color-primary-soft-text);
+}
+:root .mk .ed-tool .st-bubble__ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
