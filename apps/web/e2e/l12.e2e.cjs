@@ -1,7 +1,7 @@
 /** L12 : gains rapides de l'éditeur (libellés, style, rechercher-remplacer, annulation, raccourcis). */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
-const { openTool } = require('./editor-rail.cjs');
+const { openTool, openHsFolds } = require('./editor-rail.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -32,6 +32,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.goto(`${BASE}/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit`);
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
+  await openHsFolds(page);
   await page.waitForSelector('#hs-next');
 
   // L12-05 : libellés des boutons, montrés tout de suite dans la bulle du canevas

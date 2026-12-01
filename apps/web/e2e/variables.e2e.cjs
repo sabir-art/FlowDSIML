@@ -10,6 +10,7 @@
  * Usage : node e2e/variables.e2e.cjs (THEME=dark et SHOTS_DIR pour les captures)
  */
 const { chromium } = require('playwright');
+const { openHsFolds } = require('./editor-rail.cjs');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
@@ -140,6 +141,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   );
 
   // L46-bis : adresse du bouton d'action : Visiteur et Entreprise seulement, valeurs encodées
+  await openHsFolds(p);
   await p.locator('#hs-cta-on').check();
   const url = p.locator('.var-rte').filter({ has: p.locator('#hs-cta-u') });
   await url.getByRole('button', { name: 'Insérer une variable' }).click();

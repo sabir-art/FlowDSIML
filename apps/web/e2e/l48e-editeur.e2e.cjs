@@ -67,7 +67,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   // Retours client 21/11 §1 : Commentaires sortis du rail (panneau sous le canevas)
   ok((await rail.locator('button[data-tool]').count()) === 13, '13 outils (dont « Projecteur »)');
   ok((await p.locator('.ed-tool').count()) === 1, 'un panneau ouvert (Étape par défaut)');
-  ok((await p.locator('#ed-tool-title').innerText()) === 'Étape', 'panneau « Étape »');
+  // INSPECTOR-01 v1.1 : le panneau Étape porte le numéro de l'étape
+  ok((await p.locator('#ed-tool-title').innerText()) === 'Étape 1', 'panneau « Étape 1 »');
   ok((await p.locator('.stage-head + * .floatbar, .floatbar').count()) === 0, 'plus de barre flottante');
   // Fermer par l'outil actif : le canevas s'élargit
   const w0 = (await p.locator('.stage').boundingBox()).width;

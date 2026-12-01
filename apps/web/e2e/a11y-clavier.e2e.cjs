@@ -523,17 +523,19 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     );
     await p.keyboard.press('Enter');
     await p.locator('#hs-rect-x').waitFor();
-    const x0 = Number(await p.locator('#hs-rect-x').inputValue());
+    // Planche v1.1 : valeur écrite à la française (« 24,3 »)
+    const rx = async () => Number((await p.locator('#hs-rect-x').inputValue()).replace(',', '.'));
+    const x0 = await rx();
     await p.keyboard.press('ArrowRight');
     await p.waitForTimeout(150);
-    const x1 = Number(await p.locator('#hs-rect-x').inputValue());
+    const x1 = await rx();
     ok(Math.abs(x1 - x0 - 1) < 0.2, `Éditeur au clavier : → déplace la zone de 1 % (${x0} → ${x1})`);
     // Champs du panneau et onglets
     await p.locator('#hs-rect-x').focus();
     await p.keyboard.press('ArrowUp');
     await p.waitForTimeout(100);
     ok(
-      Number(await p.locator('#hs-rect-x').inputValue()) === Math.round(x1 + 1),
+      Math.abs((await rx()) - (x1 + 1)) < 0.2,
       'Éditeur au clavier : la position se règle aussi dans le panneau (sans glisser)',
     );
     // L48-E : rail d'outils, flèches haut et bas entre les outils, Entrée ouvre le panneau

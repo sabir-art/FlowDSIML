@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
 const { pick, picked } = require('./_select.cjs');
-const { openFolds } = require('./editor-rail.cjs');
+const { openFolds, openHsFolds } = require('./editor-rail.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -42,7 +42,9 @@ const SHOTS = process.env.SHOTS_DIR;
   );
   // Panneau « Hotspot et bulle » (maquette EDT-01) : type de guidage et position en grille
   await page.getByRole('radio', { name: 'Zone' }).click();
-  await page.getByRole('button', { name: 'Au-dessus' }).click();
+  // INSPECTOR-01 v1.1 : Position en 5 icônes, dans la section repliée « Position et boutons »
+  await openHsFolds(page);
+  await page.locator('.hs-panel').getByRole('radio', { name: 'Au-dessus' }).click();
   await page.waitForTimeout(900);
   ok(
     state.calls.some(
@@ -54,11 +56,15 @@ const SHOTS = process.env.SHOTS_DIR;
     state.calls.some(
       (c) => c.method === 'PATCH' && c.path.endsWith('/hotspots') && c.body?.placement === 'top',
     ),
-    'position « Au-dessus » enregistrée depuis la grille',
+    'position « Au-dessus » enregistrée',
   );
   ok(
-    (await page.getByRole('button', { name: /En haut à gauche/ }).isDisabled()) === true,
-    'coins de la grille inactifs (Bientôt)',
+    (await page
+      .locator('.hs-panel')
+      .getByRole('radiogroup', { name: 'Position' })
+      .getByRole('radio')
+      .count()) === 5,
+    'Position en 5 icônes : Automatique, Au-dessus, En dessous, À gauche, À droite (planche v1.1)',
   );
   await page.getByRole('radio', { name: 'Hotspot' }).click();
 
