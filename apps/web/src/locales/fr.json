@@ -2326,7 +2326,34 @@
     "zoom_yShort": "V",
     "zoomCenterTitle": "Centre",
     "zoomKeepShort": "Garder à l’étape suivante",
-    "zoomPreview": "Aperçu du zoom à {{n}} %"
+    "zoomPreview": "Aperçu du zoom à {{n}} %",
+    "bubble": {
+      "title": "Bulle",
+      "editInPreview": "Modifier dans l’aperçu",
+      "titleLabel": "Titre de la bulle",
+      "textLabel": "Texte de la bulle",
+      "position": "Position",
+      "button": "Bouton",
+      "btn_next": "Suivant",
+      "btn_goto": "Aller à une étape",
+      "btn_url": "Ouvrir un lien",
+      "btn_none": "Aucun",
+      "target": "Vers",
+      "link": "Lien",
+      "count": "{{n}} / {{total}}"
+    },
+    "stepSec": {
+      "title": "Étape",
+      "name": "Nom",
+      "animation": "Animation",
+      "anim_scrollShort": "Défil.",
+      "page": "Page",
+      "openPage": "Ouvrir la page dans un nouvel onglet"
+    },
+    "notesStep": {
+      "title": "Notes de l’étape",
+      "placeholder": "Ce que vous direz à cette étape…"
+    }
   },
   "status": {
     "draft": "Brouillon",
@@ -6694,10 +6721,10 @@
     "expires": "Expiration",
     "expiresHelp": "Jamais, 30 jours, 90 jours ou 1 an.",
     "expiresIn": {
-      "never": "Jamais",
       "30": "30 jours",
       "90": "90 jours",
-      "365": "1 an"
+      "365": "1 an",
+      "never": "Jamais"
     },
     "scopesLegend": "Ce que la clé peut lire",
     "scopesNone": "Choisissez au moins un accès.",
