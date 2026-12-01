@@ -30,7 +30,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const state = seed();
   await install(p, state);
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
-  const field = p.getByLabel('Texte alternatif de la capture');
+  const field = p.getByLabel('Texte alt.', { exact: true });
   await field.waitFor();
   const step = state.tables.steps.find((s) => s.demo_id === DEMO && s.kind === 'image');
   ok(
@@ -38,7 +38,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'placeholder : texte par défaut',
   );
   ok((await field.getAttribute('maxlength')) === '250', '250 caractères au plus');
-  ok(/Laissé vide, le texte est/.test(await p.locator('#st-alt-h').innerText()), 'aide de la spec');
+  ok(
+    /Laissé vide, le texte est/.test(
+      (await p.locator('.sec', { has: field }).locator('.insp-help').first().getAttribute('data-tip')) ?? '',
+    ),
+    'aide de la spec, derrière « ? » (INSPECTOR-01 v1.1)',
+  );
   await field.fill('Tableau de bord, menu Opportunités ouvert.');
   ok((await p.locator('#st-alt-n').innerText()) === '42 / 250', 'compteur');
   for (let i = 0; i < 40 && !state.tables.steps.find((s) => s.id === step.id)?.alt_text; i++)
