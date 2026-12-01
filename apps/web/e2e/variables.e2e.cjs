@@ -141,10 +141,15 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   );
 
   // L46-bis : adresse du bouton d'action : Visiteur et Entreprise seulement, valeurs encodées
-  // Recette INSPECTOR-01 v1.1 du 01/12 : le bouton d'action se règle dans le panneau Bouton d'action
+  // Recette INSPECTOR-01 v1.1 du 01/12 : le bouton d'action du hotspot sélectionné se règle dans le panneau
+  // Bouton d'action (« Sur : Hotspot 1 »)
   await openTool(p, 'cta');
-  await p.locator('#st-cta-on').check();
-  const url = p.locator('.var-rte').filter({ has: p.locator('#st-cta-u') });
+  ok(
+    /Sur\s:\s*Hotspot 1/.test(await p.locator('.insp-cta-target').innerText()),
+    'Bouton d’action : « Sur : Hotspot 1 » sous l’interrupteur',
+  );
+  await p.locator('#hs-cta-on').check();
+  const url = p.locator('.var-rte').filter({ has: p.locator('#hs-cta-u') });
   await url.getByRole('button', { name: 'Insérer une variable' }).click();
   ok(
     (await cat.locator('.var-cat__group').allInnerTexts()).join('|') === 'Visiteur|Entreprise',
@@ -154,7 +159,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   ok(
     (await p
       .locator('.var-rte')
-      .filter({ has: p.locator('#st-cta-l') })
+      .filter({ has: p.locator('#hs-cta-l') })
       .count()) === 1,
     'libellé du bouton : « + Variable »',
   );
