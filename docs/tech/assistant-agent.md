@@ -159,7 +159,7 @@ interface AgentTool<I> {
 | Traduction | `translate_texts` (une sélection) ; `translate_demo` (« /traduire » sur toute la démo) : *plus tard* | M ; **C, coût estimé, solde et nombre de textes** (écart UX 3) |
 | Variables (zone `editor.variables`, `M`) | `add_variable`, `set_variable`, `apply_variable` ; `delete_variable` : *plus tard* | M ; C si utilisée, avec le nombre d'usages. Valeurs des liens personnalisés déjà envoyés : X. |
 | Design et réglages | `set_theme` (cette démo) ; `set_player_settings` (lecteur audio, sous-titres, langue, navigation), *plus tard* | M |
-| Commentaires (zone `comments`, `L`) | `get_comments_summary` (lire, résumer, lister l'ouvert). Publier un commentaire : **aucun outil**, l'agent rédige le brouillon dans le chat et la personne le publie (grille, critères 3 et 5) | L. Publier, modifier ou supprimer un commentaire : explique seulement. |
+| Commentaires (zone `comments`, `L`) | `get_comments_summary` (lire, résumer, lister l'ouvert). Publier un commentaire : **aucun outil**, l'agent écrit un brouillon dans le chat, que la personne copie et publie elle-même (grille, critères 3 et 5) | L. Publier, modifier ou supprimer un commentaire : explique seulement. |
 | Publication | `publish_demo`, `unpublish_demo` | C, fenêtre avec différences et résultat de « Vérifier » |
 | Partage et accès (zone `share`, `C`) | `set_access_mode`, `create_share_link`, `revoke_share_link`, `set_allowed_domains`, `set_password` | C, toujours. Voir la règle du mot de passe ci-dessous. Inviter par e-mail : X. |
 | Plusieurs démos | aucun outil | **X** (règle du client : démo ouverte uniquement) |
@@ -412,6 +412,8 @@ sur la démo ouverte **depuis le panneau de l'assistant**, et l'écran reste cel
 - Le surlignage d'une cible (anneau prune) et la mise en évidence sur le canevas au survol d'une carte (§1.5).
 - Toute ouverture automatique du tiroir d'aide ; le lien « Pourquoi ? » vers un article : le **titre de l'article** est
   cité en texte.
+- Les liens « Proposer cette idée » et « ouvrir le centre d'aide » : l'emplacement est donné en texte (bouton **Aide**,
+  en bas à gauche).
 - « Voir » sur les cartes, « Voir l'étape » sur une consigne ignorée, le canevas qui suit une carte (§1.5).
 - L'outil `open_capture_extension` : ouvrir la capture fait quitter l'éditeur.
 
@@ -460,6 +462,7 @@ Avant d'ajouter un outil au registre, ou de passer une capacité « plus tard »
 | Retirer un flou (`remove_blur_zones`) | C | **Explique seulement**, sorti du registre | 3 |
 | Ajouter un champ de donnée personnelle au formulaire | C | **Explique seulement** : types refusés par le schéma de `add_form_field` | 3 |
 | Lien « Pourquoi ? » vers l'aide | Lien | Titre de l'article cité en texte | 2 |
+| « Proposer cette idée », « ouvrir le centre d'aide » | Lien | L'emplacement en texte (bouton **Aide**, en bas à gauche) | 2 |
 | Toutes les autres M et C | — | Gardées, avec l'état « Enregistré » sur la carte (§1.5) | — |
 
 - Une capacité « explique seulement » **n'est pas** une capacité « plus tard » : elle ne deviendra pas un outil sans repasser
