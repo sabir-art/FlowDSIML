@@ -6150,7 +6150,7 @@
         "fallback": "Modèle indisponible ou quota atteint"
       },
       "nextInList": "Le suivant de la liste",
-      "autoHelp": "Le modèle réellement utilisé s’affiche sur chaque réponse (« Auto · Claude Sonnet »).",
+      "autoHelp": "Chaque réponse indique le réglage choisi (« Auto » ou le nom du modèle), jamais le modèle utilisé en coulisse.",
       "preview": "Aperçu du menu dans l’éditeur",
       "previewHelp": "Les modèles non cochés n’apparaissent pas. Un fournisseur sans clé n’apparaît pas non plus.",
       "notProposed": "{{name}} (non proposé)",
