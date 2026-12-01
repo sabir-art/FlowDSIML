@@ -2134,7 +2134,7 @@
     "alt": {
       "section": "Accessibility",
       "label": "Screenshot alternative text",
-      "default": "Screenshot: {{title}}.",
+      "default": "Screenshot: {{title}}",
       "help": "Describe what the screen shows, in one sentence. If left empty, the text is “Screenshot: {{title}}.”",
       "count": "{{n}} / 250",
       "short": "Alt text"
@@ -2348,7 +2348,8 @@
       "target": "To",
       "link": "Link",
       "count": "{{n}} / {{total}}",
-      "auto": "Automatic"
+      "auto": "Automatic",
+      "buttonsFold": "Bubble buttons"
     },
     "stepSec": {
       "title": "Step",
