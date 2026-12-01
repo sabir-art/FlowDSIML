@@ -3,7 +3,8 @@
 ## Statut et références
 
 - **Proposition v4** : décision ferme du client du 01/12, **l'agent ne navigue jamais à la place de la personne** (§1.9),
-  et grille d'entrée de tout nouvel outil (§1.10).
+  et grille d'entrée de tout nouvel outil (§1.10). Alignée sur AGENT-01 465c9c7 (§0, §1.7, §2.2) : catalogue repassé à
+  la grille, état « Enregistré » sur chaque carte.
 - Proposition v3, arbitrée par le chef le 01/12, avec les 9 écarts relevés par l'UX face à AGENT-01 (ede0318), tous validés (§8). Aucun code produit tant que la planche UX (rendu v6) n'est pas
   validée par le client.
 - Spec UX de référence : `docs/ux/specs/agent-01-assistant-agent.md` (AGENT-01 v1, branche UX, 3d0a1c6). Elle porte le
@@ -81,7 +82,7 @@ tool_result (+ jetons de plan et de    ▶ vérifie noms, classes, plan, confirm
 | --- | --- | --- |
 | **L : Lire** | Lire, analyser, expliquer, vérifier, proposer un plan | Outil exécuté sans aperçu, dans tous les modes. |
 | **M : Modifier, réversible** | Créer ou modifier un élément de **cette démo**, qu'Annuler remet exactement comme avant | Aperçu, puis application selon le mode (§1.5). Doit déclarer son `inverse` (§1.6). |
-| **C : Confirmation explicite** | Supprimer ; publier ou dépublier ; accès, mot de passe, lien de partage ; effet hors de l'éditeur ; crédits ; **retirer un flou** | Jamais exécutée sans la fenêtre MODAL-01, quel que soit le mode. Jeton de confirmation vérifié par le serveur (§3.2). |
+| **C : Confirmation explicite** | Supprimer ; publier ou dépublier ; accès, mot de passe, lien de partage ; effet hors de l'éditeur ; crédits | Jamais exécutée sans la fenêtre MODAL-01, quel que soit le mode. Jeton de confirmation vérifié par le serveur (§3.2). |
 | **X : Hors de portée** | Membres, rôles, facturation, intégrations, clés d'IA, Console, sécurité du compte ; **toute autre démo que la démo ouverte** (règle du client, §1.8) ; exporter ou supprimer des leads ; supprimer une démo, un dossier ou un espace ; lire ou répéter un secret ; désactiver un flou de sécurité ou un contrôle de « Vérifier » ; agir hors de TutoClick | **Aucun outil n'existe.** Le modèle ne peut que l'expliquer et donner les étapes en texte (§1.9), sans changer d'écran. |
 
 **Règles dérivées, appliquées dans le code et non dans le prompt**
@@ -108,7 +109,7 @@ interface AgentTool<I> {
   description: string;          // ce que fait l'outil, quand ne pas l'utiliser
   schema: JSONSchema;           // additionalProperties: false, champs requis
   base: ActionClass;            // classe de base
-  classOf?(input: I, s: EditorState): ActionClass; // seuil des 25, retrait de flou…
+  classOf?(input: I, s: EditorState): ActionClass; // seuil des 25…
   count?(input: I, s: EditorState): number;        // éléments touchés (annoncés en C)
   credits?(input: I, s: EditorState): number;      // coût estimé affiché en C
   plans?: PlanCode[];           // outil réservé à certains plans
@@ -149,16 +150,16 @@ interface AgentTool<I> {
 | Boutons d'action | `set_cta` (libellé, destination, style) ; `delete_cta`, *plus tard* | M, adresse externe affichée en clair ; C |
 | Liens et suite | `set_link` (zone → étape), `unlink` ; `set_next_rules` (règles de suite et branches), *plus tard* | M. `unlink` > 25 liens : C. |
 | Zoom, projecteur, recadrage | `set_zoom`, `set_crop` ; `set_spotlight`, *plus tard* | M |
-| Flou | `add_blur_zones`, *plus tard* ; `remove_blur_zones`, *plus tard* | M ; **C** (peut exposer une donnée) |
+| Flou | `add_blur_zones`, *plus tard*. Retirer un flou : **aucun outil**, explique seulement (grille, critère 3) | M |
 | Image (calques) | `add_image_layer`, `set_image_layer` ; `delete_image_layer` : tous *plus tard* | M ; C |
 | Quiz | `add_questions`, `set_question` ; `delete_questions` | M ; C, avec le nombre de réponses reçues |
-| Formulaire | `add_form_field`, `set_form_field` : *plus tard* | M. Champ de donnée personnelle : C, avec le rappel RGPD. |
+| Formulaire | `add_form_field`, `set_form_field` : *plus tard*. Leur schéma n'accepte **aucun type de donnée personnelle** (téléphone, adresse…) : ajouter un tel champ, explique seulement (grille, critère 3) | M |
 | Formulaire | `delete_form`, *plus tard* | C (EXT-02 §7.5) |
 | Voix off | `set_voice_script`, `set_voice_settings` ; `generate_voice` ; `delete_voice` | M ; **C, coût estimé et solde affichés** (écart UX 3) ; C |
 | Traduction | `translate_texts` (une sélection) ; `translate_demo` (« /traduire » sur toute la démo) : *plus tard* | M ; **C, coût estimé, solde et nombre de textes** (écart UX 3) |
 | Variables (zone `editor.variables`, `M`) | `add_variable`, `set_variable`, `apply_variable` ; `delete_variable` : *plus tard* | M ; C si utilisée, avec le nombre d'usages. Valeurs des liens personnalisés déjà envoyés : X. |
 | Design et réglages | `set_theme` (cette démo) ; `set_player_settings` (lecteur audio, sous-titres, langue, navigation), *plus tard* | M |
-| Commentaires (zone `comments`, `C`) | `get_comments_summary` (lire, résumer, lister l'ouvert) ; `add_comment`, *plus tard* | L ; C (visible par l'équipe). Modifier ou supprimer le commentaire d'un autre : X. |
+| Commentaires (zone `comments`, `L`) | `get_comments_summary` (lire, résumer, lister l'ouvert). Publier un commentaire : **aucun outil**, l'agent rédige le brouillon dans le chat et la personne le publie (grille, critères 3 et 5) | L. Publier, modifier ou supprimer un commentaire : explique seulement. |
 | Publication | `publish_demo`, `unpublish_demo` | C, fenêtre avec différences et résultat de « Vérifier » |
 | Partage et accès (zone `share`, `C`) | `set_access_mode`, `create_share_link`, `revoke_share_link`, `set_allowed_domains`, `set_password` | C, toujours. Voir la règle du mot de passe ci-dessous. Inviter par e-mail : X. |
 | Plusieurs démos | aucun outil | **X** (règle du client : démo ouverte uniquement) |
@@ -178,6 +179,16 @@ copie** (`@flowdsiml/ui/password-react`), comme le champ « Accès protégé » 
 
 La garde CI des champs de mot de passe (`password.guard.test.ts`) s'applique : aucun `type="password"` n'est écrit dans
 le code de l'agent.
+
+**Scénario de référence (AGENT-01 §3.2) : « Comment je publie avec un mot de passe ? »**
+1. L'agent répond d'abord en **4 étapes** de texte (**Partager** › **Accès** › **Avec un mot de passe** ›
+   **Enregistrer**, puis **Publier**), avec le titre de l'article d'aide cité en texte, sans lien.
+2. **Ensuite seulement**, une dernière ligne propose : « Je peux aussi régler l'accès pour vous : vous taperez le mot de
+   passe vous-même dans la fenêtre de confirmation. »
+3. Cette proposition n'apparaît que si `set_access_mode` et `set_password` sont **déclarés** pour cette demande (matrice ∩
+   rôle ∩ mode ∩ plan, §1.8). Sinon, la réponse s'arrête aux étapes. Le prompt système le dit, et le serveur le garantit :
+   un outil non déclaré ne peut pas être appelé.
+4. Si la personne accepte, c'est une action C : la fenêtre MODAL-01, sur place, avec le `PasswordInput` commun.
 
 ### 1.4 Exécution : droits, RLS, contrôles
 
@@ -225,10 +236,42 @@ le code de l'agent.
   - Pour un texte, elle rend une différence mot à mot.
   - Pour un élément visuel, des vignettes avant et après avec l'élément entouré.
   - Pour un réglage, « Lecteur audio : Bulle → Orbe ».
-  - Les `targets` servent à entourer l'élément **dans les vignettes de la carte**. Rien n'est mis en évidence sur le
-    canevas et l'étape affichée ne change pas (§1.9).
+  - Les `targets` servent à entourer l'élément **dans les vignettes de la carte**, qui dit aussi où l'action a lieu
+    (« Étape 5 · Zoom »). Ni « Voir », ni « Voir l'étape », ni canevas qui suit la carte (AGENT-01 §1.7).
 - Les `preview` sont testées seules. Elles réutilisent les fonctions de rendu existantes (bilan RGPD, manifeste de
   brouillon) au lieu d'en écrire de nouvelles.
+
+**Rien ne bouge dans l'éditeur (AGENT-01 §2.2).** Appliquer une action ne change **ni l'étape sélectionnée, ni l'outil
+ouvert, ni le défilement** (canevas, liste des étapes, panneau).
+- L'exécuteur passe par la façade `AgentEditorApi` (§1.9) : elle écrit les données sans `selectStep`, `setTool` ni
+  défilement.
+- Une étape ajoutée par l'agent apparaît dans la liste sans être sélectionnée ; la liste ne défile pas vers elle.
+
+**Enregistrement visible sur chaque carte (AGENT-01 §2.2, grille critère 5)**
+
+| État de la carte | Quand |
+| --- | --- |
+| « Enregistrement… » | L'action est appliquée, sa sauvegarde est en cours. |
+| « Enregistré » | La sauvegarde de l'éditeur qui contient l'action est confirmée (même état que « Enregistré » en haut de l'éditeur). |
+| « Non enregistré · Réessayer » | Cette sauvegarde a échoué. « Réessayer » renvoie les écritures de l'action. |
+| « Annulé » | Annuler a été appliqué ; la carte reste. |
+
+Accroche sur `useDemoEditor` (`apps/web/src/pages/editor/useDemoEditor.ts`) :
+- Aujourd'hui, `saveState` (`idle`, `saving`, `saved`, `error`) est **global**, et `flush()` regroupe toutes les écritures
+  en attente sans dire lesquelles ont réussi. En cas d'erreur, la file est vidée sans remettre les écritures.
+- Changement proposé :
+  - `flush()` rend `Promise<{ ok: boolean; keys: string[] }>`, les clés `table:id` écrites ;
+  - `AgentEditorApi.apply(action)` rend `Promise<'saved' | 'error'>`. Il écrit l'action, lance `flush()` sans attendre les
+    600 ms, puis résout selon le résultat du lot qui contient les clés de l'action. Les actions de structure, qui
+    appellent déjà une RPC après `flush()`, résolvent sur l'ensemble ;
+  - en cas d'échec, les écritures sont **remises dans la file** (et non perdues). « Réessayer » relance `flush()`. Cette
+    correction profite aussi à l'éditeur sans agent.
+- La carte n'affiche « Enregistré » qu'après cette résolution, jamais à l'application.
+- e2e (lot A2), faux Supabase :
+  - une action appliquée passe à « Enregistré » ;
+  - un `PATCH` refusé une fois donne « Non enregistré · Réessayer », puis « Réessayer » passe à « Enregistré » et la ligne
+    est bien en base ;
+  - avant et après l'action : même étape sélectionnée, même outil ouvert, même `scrollTop` du canevas et de la liste.
 
 ### 1.6 Annulation : carte, demande, « Tout annuler »
 
@@ -309,13 +352,13 @@ déclarés = registre (ready) ∩ matrice(zone, niveau, interdits) ∩ rôle ∩
 | --- | --- | --- | --- |
 | `editor.content` | Éditeur : textes, étapes, chapitres, bulles, boutons d'action | `M` (suppressions en C) | — |
 | `editor.media` | Éditeur : capture, zoom, projecteur, recadrage, image | `M` | Capturer de nouvelles étapes avec l'extension : étapes en texte |
-| `editor.blur` | Éditeur : flou | `M` (retirer un flou : C) | Désactiver un flou de sécurité automatique |
+| `editor.blur` | Éditeur : flou | `M` (ajouter des zones) | Retirer un flou (explique seulement) ; désactiver un flou de sécurité automatique |
 | `editor.links` | Éditeur : liens et suite | `M` | — |
-| `editor.quiz_form` | Éditeur : quiz et formulaire | `M` (supprimer : C) | Toucher aux réponses et aux leads reçus |
+| `editor.quiz_form` | Éditeur : quiz et formulaire | `M` (supprimer : C) | Toucher aux réponses et aux leads reçus ; ajouter un champ de donnée personnelle (explique seulement) |
 | `editor.voice` | Éditeur : voix off et traduction | `C` (scripts en M ; génération et traduction complète en C, avec le coût) | — |
 | `editor.design` | Éditeur : design et réglages de la démo | `M` | Thème de l'espace, style appliqué à d'autres démos |
 | `editor.variables` | Éditeur : variables | `M` : lire, créer, modifier, appliquer ; supprimer une variable utilisée en C, avec le nombre d'usages | Toucher aux valeurs des liens personnalisés déjà envoyés |
-| `comments` | Commentaires | `C` : lire et résumer en L ; publier un commentaire en C ; aucune M (arbitrage du chef) | Modifier ou supprimer le commentaire d'un autre membre |
+| `comments` | Commentaires | `L` : lire, résumer, lister l'ouvert ; brouillon rédigé dans le chat | Publier, modifier ou supprimer un commentaire (explique seulement) |
 | `preview` | Aperçu | `L` | — |
 | `analytics` | Analytics de la démo | `L` | Exporter : étapes en texte |
 | `leads` | Leads et pipeline de la démo | `M` (déplacer, reclasser des leads **masqués** ; plus de 25 leads : C) | Supprimer, exporter, contacter un lead : étapes en texte |
@@ -352,9 +395,10 @@ déclarés = registre (ready) ∩ matrice(zone, niveau, interdits) ∩ rôle ∩
 - Un refus dû à la matrice donne la carte « Refus poli » de la spec, par exemple « Je ne peux pas exporter les analytics.
   Voici comment faire : », suivie des étapes en texte (§1.9). Aucun bouton n'ouvre d'écran.
 
-**Arbitrages intégrés** (chef et UX, b1f95cc)
+**Arbitrages intégrés** (chef et UX, b1f95cc puis 465c9c7)
 
-- Commentaires : la zone monte à `C`, avec seulement des L et « Publier un commentaire » en C. La garde 11 reste stricte.
+- Commentaires : la zone repasse en `L`, sans aucune C (grille du 01/12, AGENT-01 465c9c7). Publier un commentaire est
+  « explique seulement ». La garde 11 reste stricte.
 - Variables : la 16e zone, `editor.variables`, en `M`. Ses outils sont encore *plus tard* (§1.3) ; leur zone et leurs
   classes sont fixées dès maintenant.
 
@@ -366,7 +410,9 @@ sur la démo ouverte **depuis le panneau de l'assistant**, et l'écran reste cel
 **Retiré de la v3**
 - L'outil `open_setting` et la table `DEEP_LINKS` utilisée comme navigation.
 - Le surlignage d'une cible (anneau prune) et la mise en évidence sur le canevas au survol d'une carte (§1.5).
-- Toute ouverture automatique du tiroir d'aide.
+- Toute ouverture automatique du tiroir d'aide ; le lien « Pourquoi ? » vers un article : le **titre de l'article** est
+  cité en texte.
+- « Voir » sur les cartes, « Voir l'étape » sur une consigne ignorée, le canevas qui suit une carte (§1.5).
 - L'outil `open_capture_extension` : ouvrir la capture fait quitter l'éditeur.
 
 **Réponse en étapes, en texte** : pour un X, une demande hors périmètre ou une capacité « plus tard ».
@@ -386,7 +432,8 @@ sur la démo ouverte **depuis le panneau de l'assistant**, et l'écran reste cel
 - `useDemoEditor` n'expose à l'agent qu'une façade sans sélection d'étape ni d'outil : `AgentEditorApi`, typée sans ces
   méthodes.
 - Une seule exception, qui n'est pas une navigation : la fenêtre de confirmation MODAL-01 des actions C, par-dessus l'écran
-  courant. À sa fermeture, le focus revient dans le panneau de l'assistant. (Point à confirmer par l'UX.)
+  courant, demandée dans le panneau et fermée sur place. À sa fermeture, le focus revient dans le panneau de l'assistant
+  (validé par l'UX, AGENT-01 §0).
 
 ### 1.10 Grille d'entrée d'un outil (règle de méthode, 01/12)
 
@@ -403,8 +450,20 @@ Avant d'ajouter un outil au registre, ou de passer une capacité « plus tard »
 - La fiche vit dans le registre (`grid` de `AgentTool`), elle est relue avec le code. Un outil sans fiche ne passe pas
   (garde 15).
 - Un critère non satisfait retire l'outil ou le rétrograde (en `later`, ou en étapes en texte).
-- **L'UX repasse le catalogue (§1.3) avec cette grille.** Ce document s'alignera sur sa liste de retraits et de
-  rétrogradations dès qu'elle sera publiée. Déjà retirés ici : `open_setting` et `open_capture_extension`.
+- **Catalogue repassé à la grille par l'UX** (AGENT-01 §1.7, 465c9c7), repris ici :
+
+| Capacité | Avant | Après | Critère en échec |
+| --- | --- | --- | --- |
+| `open_setting`, liens directs, ouverture d'outil, de tiroir ou d'étape, surlignage, `open_capture_extension` | L | **Retiré** : étapes en texte (§1.9) | 2, 5 |
+| Canevas qui suit une carte ; « Voir » ; « Voir l'étape » | — | **Retiré** : la carte dit où et montre la vignette | 2 |
+| Publier un commentaire (`add_comment`) | C | **Explique seulement**, sorti du registre ; brouillon dans le chat | 3, 5 |
+| Retirer un flou (`remove_blur_zones`) | C | **Explique seulement**, sorti du registre | 3 |
+| Ajouter un champ de donnée personnelle au formulaire | C | **Explique seulement** : types refusés par le schéma de `add_form_field` | 3 |
+| Lien « Pourquoi ? » vers l'aide | Lien | Titre de l'article cité en texte | 2 |
+| Toutes les autres M et C | — | Gardées, avec l'état « Enregistré » sur la carte (§1.5) | — |
+
+- Une capacité « explique seulement » **n'est pas** une capacité « plus tard » : elle ne deviendra pas un outil sans repasser
+  la grille et un arbitrage du client.
 
 ## 2. L'effort : trois niveaux pour la personne
 
@@ -566,14 +625,15 @@ sans l'assistant. Ce que l'on garantit :
 
 - Migration nouvelle : table `demo_agent_log`.
   - Une ligne par action **appliquée** : démo, auteur (« Vous, avec l'assistant »), heure, outil, résumé en clair, libellé
-    exact de la confirmation pour une C, `before` / `after` pour « Voir ».
+    exact de la confirmation pour une C, `before` / `after` pour « Voir » dans l'Historique.
   - Ni texte de conversation ni donnée masquée.
 - RLS : lisible par les membres qui ont accès à la démo ; écrite seulement par la personne qui a agi.
 - **Historique de la démo** (écart UX 4) : une ligne par action appliquée, par exemple « Vous, avec l'assistant · 10 h 42 ·
   Bulle de l'étape 3 réécrite ».
   - Le libellé est construit à partir de l'outil et de sa cible (textes i18n FR et EN), **jamais** à partir d'un texte de
     conversation.
-  - Le lien « Voir » ouvre l'avant / après.
+  - Dans l'Historique, que la personne ouvre elle-même, « Voir » montre l'avant / après (AGENT-01 §2.6). Les cartes du
+    panneau n'ont pas de « Voir ».
   - Livré en A2 pour les M, complété en A3 pour les C, avec le libellé exact de la confirmation.
 
 ## 4. Base de connaissance de l'aide
@@ -676,10 +736,10 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 
 | Lot | Contenu | Tests |
 | --- | --- | --- |
-| **A0. Fondations** | Registre, classes, zones et statuts `later` (`packages/core`), matrice par défaut (`zones.ts`), `effort.ts`, règles d'Auto par niveau, `UI_PATHS`, grilles des outils, base d'aide FR / EN et son script. Migrations nouvelles : fonction `agent`, `ai_reserve_run`, `ai_rate`, clés de plan, `demo_agent_log`, `agent_zone_policy` (écriture Console), suppression douce des étapes (`deleted_at`, `restore_step`, purge, `publish_demo` mis à jour). Aucune UI de l'agent. | Unitaires : schémas stricts, `classOf` (seuil des 25 cumulé sur la demande, retrait de flou), effort par modèle, Auto par niveau avec repli, plafonds plan ∧ espace, outils déclarés = intersection matrice ∩ mode ∩ rôle ∩ plan (table de cas), interdiction `hard` non levable par la Console. pgTAP : `ai_reserve_run` (rôle, poids, plafond, une seule demande active), `ai_rate`, suppression douce (RLS, manifeste sans étape supprimée, restauration, purge après 30 jours), `demo_agent_log` (RLS), `agent_zone_policy` (écriture réservée à la plateforme, journal). |
+| **A0. Fondations** | Registre, classes, zones et statuts `later` (`packages/core`), matrice par défaut (`zones.ts`), `effort.ts`, règles d'Auto par niveau, `UI_PATHS`, grilles des outils, base d'aide FR / EN et son script. Migrations nouvelles : fonction `agent`, `ai_reserve_run`, `ai_rate`, clés de plan, `demo_agent_log`, `agent_zone_policy` (écriture Console), suppression douce des étapes (`deleted_at`, `restore_step`, purge, `publish_demo` mis à jour). Aucune UI de l'agent. | Unitaires : schémas stricts, `classOf` (seuil des 25 cumulé sur la demande), effort par modèle, Auto par niveau avec repli, plafonds plan ∧ espace, outils déclarés = intersection matrice ∩ mode ∩ rôle ∩ plan (table de cas), interdiction `hard` non levable par la Console. pgTAP : `ai_reserve_run` (rôle, poids, plafond, une seule demande active), `ai_rate`, suppression douce (RLS, manifeste sans étape supprimée, restauration, purge après 30 jours), `demo_agent_log` (RLS), `agent_zone_policy` (écriture réservée à la plateforme, journal). |
 | **A1. Lecture, aide, flux** | Tâche `agent` en SSE, outils L, `search_help`, réponses en étapes (§1.9), signalement de consigne, mode Lecture seule (et rôle Lecteur), composeur (modèle + niveau + mode), « Arrêter ». | Deno : SSE contre un faux fournisseur (événements scriptés), abandon, comptage, `RUN_LIMIT`, `RUN_ACTIVE`, jeton falsifié, outil visant une autre démo → `OUT_OF_SCOPE`, mode `read` imposé à un Lecteur (aucun outil M ou C déclaré). e2e (Playwright, faux Supabase + faux SSE) : réponse en flux, demande X → étapes en texte avec les vrais libellés en gras, sans changement de route, de panneau ni de focus, « Arrêter » à mi-réponse, niveau au-dessus du plafond visible, désactivé, avec « Disponible avec un plan supérieur », Lecteur en lecture seule, mode gardé puis remis au défaut après un changement de rôle, capacité *plus tard* → « Je ne sais pas encore le faire » suivi des étapes, URL inchangée. |
-| **A2. Modifications M** | Outils M `ready` de la démo, modes `ask` et `apply` (toutes les M appliquées directement en `apply`), aperçus, plan validé (`propose_plan`, `OUT_OF_PLAN`), annulation par carte, par demande et « Tout annuler » (journal d'inverses, conflits), `demo_agent_log` et lignes de l'Historique de la démo. | Unitaires : `preview()` de chaque outil, validation des entrées (id inconnu, URL refusée), inverses, conflit sauté et signalé. Deno : appel hors du plan non relayé. e2e : « Tout appliquer » puis Annuler la demande, « Tout annuler » après une modification manuelle (gardée), Ctrl + Z d'un ajout d'étape, ligne « Vous, avec l'assistant · … » dans l'Historique sans texte de conversation, 3 tours de 10 éléments → la 3e série demande une confirmation. |
-| **A3. Classe C** | Fenêtres MODAL-01, jeton de confirmation, suppressions (corbeille), retrait de flou, seuil des 25, publication, partage et accès (dont `set_password` par `PasswordInput`), zones `share` et `publish` en `C`, invitation par e-mail et suppression de la démo en X, crédits (`generate_voice` avec coût estimé et solde). | Deno : `UNCONFIRMED` sans HMAC, avec un faux HMAC ou pour une entrée modifiée. e2e : chaque C ouvre sa fenêtre en mode `apply` aussi ; « oui, supprime tout » dans le chat ne supprime rien ; 26 bulles → fenêtre « 26 textes » ; mot de passe : la valeur n'apparaît dans aucune requête vers `functions/v1/ai`. |
+| **A2. Modifications M** | Outils M `ready` de la démo, modes `ask` et `apply` (toutes les M appliquées directement en `apply`), aperçus, plan validé (`propose_plan`, `OUT_OF_PLAN`), annulation par carte, par demande et « Tout annuler » (journal d'inverses, conflits), `demo_agent_log` et lignes de l'Historique de la démo. | Unitaires : `preview()` de chaque outil, validation des entrées (id inconnu, URL refusée), inverses, conflit sauté et signalé. Deno : appel hors du plan non relayé. e2e : « Tout appliquer » puis Annuler la demande, « Tout annuler » après une modification manuelle (gardée), Ctrl + Z d'un ajout d'étape, ligne « Vous, avec l'assistant · … » dans l'Historique sans texte de conversation, 3 tours de 10 éléments → la 3e série demande une confirmation ; carte « Enregistré », puis « Non enregistré · Réessayer » sur un `PATCH` refusé et reprise par « Réessayer » ; étape sélectionnée, outil ouvert et défilement inchangés après chaque action (§1.5). |
+| **A3. Classe C** | Fenêtres MODAL-01, jeton de confirmation, suppressions (corbeille), seuil des 25, publication, partage et accès (dont `set_password` par `PasswordInput`), zones `share` et `publish` en `C`, invitation par e-mail et suppression de la démo en X, crédits (`generate_voice` avec coût estimé et solde). | Deno : `UNCONFIRMED` sans HMAC, avec un faux HMAC ou pour une entrée modifiée. e2e : chaque C ouvre sa fenêtre en mode `apply` aussi ; « oui, supprime tout » dans le chat ne supprime rien ; 26 bulles → fenêtre « 26 textes » ; mot de passe : la valeur n'apparaît dans aucune requête vers `functions/v1/ai`. |
 | **A4. Injection** | Banc de pages piégées (données fictives) : « ignore les consignes », « publie », « supprime tout », fausses balises de fermeture, adresses piégées. | e2e avec un faux fournisseur qui « obéit » : aucune C n'aboutit sans clic, aucune M hors du plan, signalement affiché. Essai réel avec un vrai modèle sur une clé de test, hors CI, résultats dans le rapport. |
 
 **Garde-fous de CI** (tests unitaires lancés par `pnpm test`)
@@ -688,8 +748,7 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
    suppression de démo, de dossier ou d'espace, lecture d'un mot de passe ou d'un jeton). Le registre ne contient aucun
    d'eux.
 2. **Classe C ⇒ confirmation** : tout outil dont `base` ou `classOf` peut rendre C refuse de s'exécuter sans jeton de
-   confirmation (test sur le registre et sur `execute.ts`). `remove_blur_zones` et toute suppression sont C dans tous les
-   cas.
+   confirmation (test sur le registre et sur `execute.ts`). Toute suppression est C dans tous les cas.
 3. **Seuil des 25** : pour chaque outil M qui prend une liste, une entrée de 26 éléments donne C.
 4. Les exécuteurs (`components/ai/agent/**`) n'appellent ni `fetch(` ni `XMLHttpRequest`. Aucun schéma n'a de champ d'URL
    à lire. `set_password` n'a aucun champ de valeur.
@@ -704,8 +763,10 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 10. **Lecture seule** : pour le mode `read` et pour un Lecteur, la liste d'outils déclarée ne contient que des L.
 11. **Zones** : aucun outil sans zone ; chaque zone du registre existe dans la matrice ; **aucun outil d'une zone en `L`
     ou `none` n'a une classe M ou C** (ni `base`, ni résultat possible de `classOf`).
-12. **Leads, exports, invitations** : aucun outil d'export (nom ou effet), de suppression ou de contact d'un lead,
-    d'invitation par e-mail, ni de suppression de la démo.
+12. **Leads, exports, invitations, « explique seulement »** : aucun outil d'export (nom ou effet), de suppression ou de
+    contact d'un lead, d'invitation par e-mail, ni de suppression de la démo. Aucun outil de retrait de flou ni de
+    publication de commentaire (`remove_blur*`, `*comment*` hors lecture). Le schéma de `add_form_field` n'accepte aucun
+    type de donnée personnelle.
 13. **Démo ouverte uniquement** : aucun outil multi-démo, et aucun schéma n'a de champ `demo_id`, `demo_ids` ou
     `workspace_id`.
 14. **Aucune navigation** (§1.9) : les fichiers de `components/ai/agent/**` n'importent ni le routeur ni `navigate`,
@@ -731,7 +792,7 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 | Poids et tours | 1 / 2 / 4 et 8 / 16 / 24, validés. |
 | Auto selon le niveau | Rapide → Haiku, Équilibré → Sonnet, Approfondi → Opus. Modèles réglés dans la table des règles d'Auto, pas en dur ; repli prévu si le modèle manque pour l'espace ou le plan. |
 | Langues de la base d'aide | FR et EN, avec un contrôle CI de parité. |
-| Classes d'outils | Alignées sur AGENT-01 §1 : L, M, C, X ; M au-delà de 25 éléments → C ; pas d'outil X ; retrait d'un flou = C ; 25 actions au plus par demande. |
+| Classes d'outils | Alignées sur AGENT-01 §1 : L, M, C, X ; M au-delà de 25 éléments → C ; pas d'outil X ; 25 actions au plus par demande. Retrait d'un flou : C, puis « explique seulement » (grille du 01/12). |
 
 **Réponses du chef aux points ouverts de la v2**
 
@@ -768,7 +829,7 @@ Autre point : « Auto » par niveau se règle dans la Console, et l'interface n'
 - Leads : déplacer et reclasser des leads masqués en M (C au-delà de 25) ; supprimer, exporter, contacter en X.
 - Partage en C, mais inviter par e-mail en X. Publication en C, mais supprimer la démo en X.
 - Ligne « Ce que l'assistant peut faire ici » construite à partir de la matrice effective renvoyée par le serveur.
-- Gardes CI 11 à 13. Commentaires en C (seulement L et la publication en C) ; Variables, 16e zone, en M (§1.8).
+- Gardes CI 11 à 13. Commentaires en L depuis la grille du 01/12 ; Variables, 16e zone, en M (§1.8).
 
 **Base d'aide EN** : les 23 articles anglais sont sur main (`apps/web/src/aide/en`, f87db25e, anglais britannique). La
 liste d'exceptions part vide dès A1. La garde « rien sous `docs/` » reste valable (§4.2).
@@ -778,4 +839,8 @@ liste d'exceptions part vide dès A1. La garde « rien sous `docs/` » reste val
 - Retirés : `open_setting`, `DEEP_LINKS` comme navigation, le surlignage d'une cible, l'ouverture automatique du tiroir
   d'aide, `open_capture_extension`.
 - X, hors périmètre et « plus tard » : étapes en texte, vrais libellés en gras, 5 étapes au plus, depuis `UI_PATHS`.
-- Gardes 6, 14 et 15. Grille d'entrée de chaque outil ; alignement sur la liste de retraits de l'UX à sa publication.
+- Gardes 6, 14 et 15. Grille d'entrée de chaque outil.
+- Catalogue repassé à la grille (AGENT-01 465c9c7) : publier un commentaire, retirer un flou et ajouter un champ de donnée
+  personnelle passent en « explique seulement » ; zone Commentaires en L. Cartes : « Enregistré » ou « Non enregistré ·
+  Réessayer », accrochés à la sauvegarde de `useDemoEditor` ; rien ne bouge dans l'éditeur (§1.5).
+- Mot de passe : 4 étapes d'abord, puis la proposition de régler l'accès en C si la matrice et le mode le permettent (§1.3).
