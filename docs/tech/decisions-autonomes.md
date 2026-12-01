@@ -278,3 +278,22 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   - un hotspot autre que le premier n'a plus de Position ni de Bouton dans l'inspecteur (Bulle d'Étape = premier
     hotspot) ; un bouton d'appel à l'action posé sur un hotspot ne se règle plus que par Bouton d'action (étape) :
     à confirmer par l'UX.
+
+## 01/12 · INSPECTOR-01 v1.1 : recettes des lots 5 et 6
+
+- **Flou** : un seul filet sous « Zones floutées » ; un seul « ? », sur « Zone N » (l'aide de l'effet y est
+  ajoutée) ; section repliée « Forme et position ».
+- **Interrupteurs** : éteints, piste gris clair (`--fd-insp-fill-hover`) et bouton blanc, en clair et en sombre,
+  dans tout l'inspecteur ; allumés et désactivés : piste grise inchangée (L41 étape 5).
+- **Design** : « + » de Style centré sur le titre ; sections repliées fermées, dans l'ordre « Cadre du navigateur »
+  (résumé « Clair · barre d'adresse », masquée si Cadre = Aucun ; en démo mobile : « Cadre du téléphone »), « Fond »
+  (Uni ou Dégradé), « Logo et mention », « Bouton d'action de la page » ; segmenté Style du cadre sous son
+  libellé, sans débordement. Le mode lecture part dans Réglages (section Lecture, ajouté à son résumé).
+- **Assistant** : orbe de 24 px avant le titre ; « Généré par IA · Auto, à vérifier » ou « · <modèle choisi> »
+  (jamais le modèle résolu en Auto) ; texte indicatif de la saisie coupé par « … ».
+- **Réglages** : pas de « ? » sur Étiquettes (les limites restent lues par le lecteur d'écran) ; aperçu Avant /
+  Après seulement si le format ou la sortie diffère de l'origine ; « Appliquer à toutes les étapes » 12 px sous le
+  dernier élément visible.
+- **Contrôle** : `inspecteur` (tous les panneaux), `captures-a2`, `editor`, `capture-cadre`, `theme`, `styles`,
+  `marque`, `assistant`, `assistant-modele`, `flou-style`, `l48e-editeur`, `interrupteur-lecture`, `parcours` ;
+  `champs-focus`, `espacements`, `defilement-horizontal` filtrés (Éditeur, Assistant, zone de flou).
