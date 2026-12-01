@@ -315,3 +315,6 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   trait hors du disque) ; résumé de Lecture limité à 2 éléments (« auto désactivée · glossaire »), jamais coupé.
   `orbe-assistant-voix` aligné : 24 px dans l'en-tête, icône de la source (pas d'orbe) dans la carte « Voix en
   place » (planche v1.1).
+- **« Ajouter un hotspot » à 32 px** : la boîte mesurait 32 px, mais une bordure transparente de 1 px faisait
+  tracer le contour (ombre intérieure) 1 px en retrait : 30 px visibles. Les actions à contour de l'inspecteur
+  n'ont plus de bordure ; mesuré sur la capture : contour de la ligne 184 à 215, 32 px.
