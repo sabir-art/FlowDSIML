@@ -1,5 +1,5 @@
 import { VoiceFields } from '../voice/VoiceFields';
-import { ChevronLeft, Crop, Layers, MessageSquare, Sparkles, Target, Trash2 } from 'lucide-react';
+import { Crop, Layers, MessageSquare, Sparkles, Target, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ApplyStyleDialog } from '../ApplyStyleDialog';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +22,8 @@ import { CtaFields } from './CtaFields';
 import { AiBadge, AiWrite, isAiApplied } from '../../../components/ai/AiWrite';
 import { AiSpellAll } from '../../../components/ai/AiSpellAll';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
-import { Select } from '@flowdsiml/ui';
+import { Select, Switch } from '@flowdsiml/ui';
+import { Help, SectionTitle } from '../../../components/inspector/Inspector';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 /** Grille 3 × 3 de la maquette : les côtés correspondent aux placements gérés par le player ;
@@ -95,31 +96,21 @@ export function HotspotPanel({
 
   return (
     <div className="hs-panel">
-      <div className="hs-head">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelection({ kind: 'step' })}>
-          <ChevronLeft aria-hidden="true" />
-          {t('editor.backToStep')}
-        </button>
-        <span className="t-label">{t('editor.hotspotSettings')}</span>
-        {!readOnly && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm btn-icon"
-            aria-label={t('editor.deleteHotspot')}
-            title={t('editor.deleteHotspot')}
-            onClick={() => {
-              void editor.deleteHotspot(hotspot.id);
-              setSelection({ kind: 'step' });
-            }}
-          >
-            <Trash2 aria-hidden="true" />
-          </button>
-        )}
-      </div>
-
       <div className="sec">
-        <div className="sec-title">{t('editor.hs.guideType')}</div>
-        <div className="segmented" role="radiogroup" aria-label={t('editor.hs.guideType')}>
+        {/* INSPECTOR-01 v1.1 (Prägnanz) : l'aide du guidage passe derrière « ? » */}
+        <SectionTitle
+          id="hs-guide-t"
+          help={
+            demoSpotlight
+              ? t('editor.hs.forcedByDemo')
+              : style === 'spotlight'
+                ? t('editor.hs.zoneHelp')
+                : t('editor.hs.hotspotHelp')
+          }
+        >
+          {t('editor.hs.guideShort')}
+        </SectionTitle>
+        <div className="segmented" role="radiogroup" aria-labelledby="hs-guide-t">
           {guide.map((g) => (
             <button
               key={g.key}
@@ -142,23 +133,14 @@ export function HotspotPanel({
         {freeSpotlightOf(asSettings(editor.demo!.settings)).enabled && (
           <p className="help hs-free-note">{t('editor.spotlight.ignored')}</p>
         )}
-        <p className="help">
-          {demoSpotlight
-            ? t('editor.hs.forcedByDemo')
-            : style === 'spotlight'
-              ? t('editor.hs.zoneHelp')
-              : t('editor.hs.hotspotHelp')}
-        </p>
+        {/* Similarité : un réglage oui / non est un interrupteur sur sa ligne */}
         {style === 'beacon' && (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={hotspot.pulse}
-              disabled={readOnly}
-              onChange={(e) => set({ pulse: e.target.checked })}
-            />
-            {t('editor.pulse')}
-          </label>
+          <Switch
+            label={t('editor.pulseShort')}
+            checked={hotspot.pulse}
+            disabled={readOnly}
+            onChange={(e) => set({ pulse: e.target.checked })}
+          />
         )}
       </div>
 
@@ -280,24 +262,21 @@ export function HotspotPanel({
               ),
             )}
           </div>
-          <div className="col t-caption muted hs-auto">
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={auto}
-                disabled={readOnly}
-                onChange={(e) => set({ placement: e.target.checked ? 'auto' : 'bottom' })}
-              />
-              {t('editor.hs.autoPlacement')}
-            </label>
-            <span>{t('editor.hs.autoHelp')}</span>
+          <div className="col hs-auto">
+            <Switch
+              label={t('editor.hs.autoPlacement')}
+              help={<Help text={t('editor.hs.autoHelp')} />}
+              checked={auto}
+              disabled={readOnly}
+              onChange={(e) => set({ placement: e.target.checked ? 'auto' : 'bottom' })}
+            />
           </div>
         </div>
       </div>
 
       <div className="sec">
         {/* L12-05 : libellés de la bulle (vides = ceux du thème) et bouton « Précédent » facultatif */}
-        <div className="sec-title">{t('editor.hs.buttons')}</div>
+        <SectionTitle help={t('editor.hs.labelsHelp')}>{t('editor.hs.buttons')}</SectionTitle>
         <div className="hs-btns">
           <div className="field">
             <label htmlFor="hs-prev">{t('editor.hs.prev')}</label>
@@ -339,7 +318,8 @@ export function HotspotPanel({
             <span className="t-label" id="hs-showprev">
               {t('editor.hs.showPrev')}
             </span>
-            <span className="help" id="hs-showprev-h">
+            <Help text={isFirst ? t('editor.hs.showPrevFirst') : t('editor.hs.showPrevHelp')} />
+            <span className="sr-only" id="hs-showprev-h">
               {isFirst ? t('editor.hs.showPrevFirst') : t('editor.hs.showPrevHelp')}
             </span>
           </span>
@@ -386,14 +366,14 @@ export function HotspotPanel({
             <span />
           </span>
         </div>
-        <p className="help hs-btns-help">{t('editor.hs.labelsHelp')}</p>
       </div>
 
       {/* L12-03 : copier le style de cette étape sur toutes les étapes à bulle */}
       {!readOnly && step && (
         <div className="sec">
-          <div className="sec-title">{t('editor.applyStyle.section')}</div>
-          <p className="help hs-style-help">{t('editor.applyStyle.sectionHelp')}</p>
+          <SectionTitle help={t('editor.applyStyle.sectionHelp')}>
+            {t('editor.applyStyle.section')}
+          </SectionTitle>
           <button
             type="button"
             className="btn btn-secondary btn-sm btn-block"
@@ -477,6 +457,22 @@ export function HotspotPanel({
           onChange={(v) => set({ cta: v })}
         />
       </div>
+      {/* Jakob : l'action destructive au pied du panneau */}
+      {!readOnly && (
+        <div className="sp-foot">
+          <button
+            type="button"
+            className="fd-btn fd-btn--ghost sp-delete"
+            onClick={() => {
+              void editor.deleteHotspot(hotspot.id);
+              setSelection({ kind: 'step' });
+            }}
+          >
+            <Trash2 aria-hidden="true" />
+            {t('editor.deleteHotspot')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

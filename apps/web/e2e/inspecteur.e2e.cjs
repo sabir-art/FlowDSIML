@@ -21,6 +21,7 @@ const ALL = [
   'step',
   'cta',
   'hotspots',
+  'hotspot',
   'voice',
   'next',
   'blur',
@@ -201,7 +202,12 @@ function audit() {
     await p.goto(`${APP}/#/demos/${DEMO}/edit`);
     await p.waitForSelector('.ed-rail');
     for (const tool of PANELS) {
-      const panel = await openTool(p, tool).catch(() => null);
+      // « hotspot » : le sous-objet du panneau Points d'intérêt (premier point de l'étape choisi)
+      const panel = await openTool(p, tool === 'hotspot' ? 'hotspots' : tool).catch(() => null);
+      if (panel && tool === 'hotspot') {
+        await panel.locator('.sp-item').first().click();
+        await panel.getByRole('button', { name: /^Retour à / }).waitFor();
+      }
       if (!panel) {
         ok(false, `${theme} ${tool} : panneau introuvable`);
         continue;
