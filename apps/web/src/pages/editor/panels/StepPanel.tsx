@@ -1,7 +1,7 @@
 import { displayAddress } from '@flowdsiml/core';
 import { VoiceFields } from '../voice/VoiceFields';
 import { useConfirm } from '../../../components/ConfirmDialog';
-import { ArrowUpRight, Lock, Sparkles, Target, Trash2 } from 'lucide-react';
+import { ArrowUpRight, LocateFixed, Lock, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DemoEditor } from '../useDemoEditor';
 import { asCta, asStepOptions, asZoom, type StepRow } from '../types';
@@ -19,6 +19,7 @@ import { AnimationFields } from '../capture/AnimationFields';
 import { Select, Switch } from '@flowdsiml/ui';
 import { Preview, Row, Section, SectionTitle } from '../../../components/inspector/Inspector';
 import { StepBubble } from './StepBubble';
+import { PctField } from './RectFields';
 
 export function StepPanel({
   editor,
@@ -347,27 +348,18 @@ export function StepPanel({
                 </SectionTitle>
                 <div className="insp-xywh" role="group" aria-labelledby="zc">
                   {(['x', 'y'] as const).map((k) => (
-                    <div key={k} className="insp-xywh__f">
-                      <label htmlFor={`zoom-${k}`}>
-                        <span aria-hidden="true">{t(`editor.zoom_${k}Short`)}</span>
-                        <span className="sr-only">{t(`editor.zoom_${k}`)}</span>
-                      </label>
-                      <input
-                        id={`zoom-${k}`}
-                        className="input input-sm"
-                        type="number"
-                        min={0}
-                        max={100}
-                        disabled={readOnly}
-                        value={Math.round(zoom[k] * 100)}
-                        onChange={(e) => {
-                          const v = Number(e.target.value) / 100;
-                          const p = { x: zoom.x, y: zoom.y, [k]: v };
-                          setZoom(center(p.x, p.y, zoom.scale));
-                        }}
-                      />
-                      <span aria-hidden="true">%</span>
-                    </div>
+                    <PctField
+                      key={k}
+                      id={`zoom-${k}`}
+                      short={t(`editor.zoom_${k}Short`)}
+                      long={t(`editor.zoom_${k}`)}
+                      disabled={readOnly}
+                      value={Math.round(zoom[k] * 1000) / 10}
+                      onValue={(v) => {
+                        const p = { x: zoom.x, y: zoom.y, [k]: v / 100 };
+                        setZoom(center(p.x, p.y, zoom.scale));
+                      }}
+                    />
                   ))}
                 </div>
                 {firstHotspot && (
@@ -385,7 +377,7 @@ export function StepPanel({
                       )
                     }
                   >
-                    <Target aria-hidden="true" />
+                    <LocateFixed aria-hidden="true" />
                     {t('editor.zoomCenter')}
                   </button>
                 )}

@@ -15,10 +15,11 @@ import {
   Eye,
   EyeOff,
   FolderOpen,
-  ImageUp,
+  ImagePlus,
   Info,
   Layers,
   Plus,
+  Replace,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -142,7 +143,7 @@ export function ImagePanel({
           <div className="insp-act">
             <Menu
               label={t('editor.image.replaceCapture')}
-              trigger={{ icon: <ImageUp />, text: t('editor.image.replaceCapture'), block: true }}
+              trigger={{ icon: <Replace />, text: t('editor.image.replaceCapture'), block: true }}
               items={[
                 { label: t('editor.image.import'), icon: <Upload />, onSelect: onImportCapture },
                 {
@@ -191,7 +192,7 @@ export function ImagePanel({
                 <Menu
                   label={t('editor.image.addImage')}
                   align="start"
-                  trigger={{ icon: <Plus />, text: t('editor.image.addImage'), block: true }}
+                  trigger={{ icon: <ImagePlus />, text: t('editor.image.addImage'), block: true }}
                   items={addItems}
                 />
               </div>
