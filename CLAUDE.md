@@ -9,6 +9,14 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
 - Session UX : maquettes HTML/CSS et specs dans `docs/ux/`, sur `claude/ux-design-system`.
 - Session lead : intègre sur `main`, vérifie, déploie. Seule à toucher `main` et `.github/workflows/deploy.yml`.
 
+## Règle : `main` rouge, on s'arrête
+
+- Quand la CI de `main` est rouge, la seule tâche autorisée est de la remettre au vert. Aucun nouveau lot n'est intégré.
+- Le lead transmet l'étape rouge au dev, qui la corrige en priorité, avant son lot en cours.
+- Un test rouge se corrige ou se discute. Il ne se désactive pas et ne s'assouplit pas pour passer.
+- Pas de mise en ligne sur un commit rouge : `Deploy` le refuse, sauf `force` en cas d'urgence.
+- Causes et correctifs des étapes rouges connues : `docs/tech/ci-etapes-rouges.md`.
+
 ## Carte
 
 - `apps/web` : application des membres (React). Une zone = un dossier de `src/pages/`.
