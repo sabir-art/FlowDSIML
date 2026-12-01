@@ -1,6 +1,6 @@
 /**
  * Interrupteur activé mais désactivé (recette UX de 31bc369 et bc4b452) : dans l'éditeur ouvert par un
- * lecteur, « Lecture automatique » et « Sous-titres affichés » (Voix off, pour toute la démo) ont la piste
+ * lecteur, « Lecture auto » et « Sous-titres » (Voix off, pour toute la démo) ont la piste
  * grise du composant partagé, pas la prune de la maquette (.mk). Propriétaire : piste prune.
  * Usage : [THEME=dark] node e2e/interrupteur-lecture.e2e.cjs
  */
@@ -63,7 +63,7 @@ async function pistes(p) {
       ok(
         r.sw.length === 2 &&
           r.sw.every((s) => s.checked && s.disabled && s.track === r.muted && s.knob === r.surface),
-        `lecteur : « Lecture automatique » et « Sous-titres affichés » activés et désactivés, piste grise (${JSON.stringify(r)})`,
+        `lecteur : « Lecture auto » et « Sous-titres » activés et désactivés, piste grise (${JSON.stringify(r)})`,
       );
     else
       ok(

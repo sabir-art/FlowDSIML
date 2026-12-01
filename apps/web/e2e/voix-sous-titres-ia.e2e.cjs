@@ -177,18 +177,25 @@ function prepare(over = {}) {
     ),
     'Aide « ? » : variables lues avec leur valeur par défaut',
   );
-  ok(/53\scaractères · environ\s\d+\ss/.test(await panel.textContent()), 'Compteur et durée estimée');
   ok(
-    (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-value').innerText()).trim() ===
-      'Français',
-    'Région « Synthèse » : ligne Langue « Français », puis la voix',
+    /53\scar\. · ≈\s\d+\ss/.test(await panel.textContent()),
+    'Compteur et durée estimée (« 53 car. · ≈ 5 s », planche v1.1)',
+  );
+  ok(
+    (await panel
+      .getByRole('group', { name: 'Synthèse' })
+      .getByRole('combobox', { name: 'Langue' })
+      .evaluate((el) => (el.selectedOptions?.[0] ?? el).textContent.trim())) === 'Français',
+    'Région « Synthèse » : liste Langue « Français » (drapeau), puis la voix',
   );
   ok((await panel.getByRole('radio').count()) === 0, 'Ni liste de voix à cocher, ni vitesse');
   ok(
-    (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-help').getAttribute('data-tip')) ===
-      'Le texte est envoyé à notre service de synthèse vocale pour créer la voix.' &&
+    /Le texte est envoyé à notre service de synthèse vocale pour créer la voix\./.test(
+      (await panel.locator('label[for^="vo-gt-"] .insp-help').getAttribute('data-tip')) ?? '',
+    ) &&
+      (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-help').count()) === 0 &&
       !/ElevenLabs/.test(await panel.textContent()),
-    'Mention de la synthèse dans l’aide « ? » de la voix, sans nom de fournisseur',
+    'Mention de la synthèse dans l’aide « ? » de Texte lu (planche v1.1 : pas de « ? » sur Voix), sans nom de fournisseur',
   );
   ok(
     (state.aiCalls || []).every((c) => c.task === 'voice_list'),
@@ -381,9 +388,15 @@ function prepare(over = {}) {
         .evaluate((b) => getComputedStyle(b).borderRadius)) === '50%',
     'Carte « À écouter », bouton Écouter rond (RADIUS-01)',
   );
-  ok(/0:00 \/ 0:04/.test(await panel.locator('.vo-time').textContent()), 'Durée réelle');
+  ok(
+    /^0:04$/.test((await panel.locator('.vo-fresh .vo-time').textContent()).trim()),
+    'Durée réelle, seule au repos (planche v1.1)',
+  );
   ok((await panel.locator('audio[controls]').count()) === 0, 'Pas de lecteur natif');
-  const two = await panel.locator('.vo-fresh .vo-fresh__acts button').allTextContents();
+  const two = [
+    await panel.locator('.vo-fresh .vo-fresh__redo').getAttribute('aria-label'),
+    ...(await panel.locator('.vo-fresh .vo-fresh__main button').allTextContents()),
+  ];
   ok(
     two.join('|') === 'Régénérer|Garder l’actuelle|Utiliser cette voix',
     'Carte «\u202fNouvelle voix\u202f» : «\u202fRégénérer\u202f», «\u202fGarder l’actuelle\u202f» et «\u202fUtiliser cette voix\u202f» dans la carte',
@@ -454,8 +467,8 @@ function prepare(over = {}) {
   ok(
     ftHelp ===
       'Avec Antoine (français). Votre enregistrement reste en place jusqu’à ce que vous choisissiez la nouvelle voix.' &&
-      (await fromText.evaluate((b) => b.getBoundingClientRect().height)) === 40,
-    `Sous la transcription : « Générer la voix depuis ce texte » (40 px), aide « ${ftHelp} »`,
+      (await fromText.evaluate((b) => b.getBoundingClientRect().height)) === 32,
+    `Sous la transcription : « Générer la voix depuis ce texte » (32 px, actions du panneau en v1.1), aide « ${ftHelp} »`,
   );
   // Ailleurs que dans « Générée » : un clic suffit
   await sec.getByRole('tab', { name: /^Micro/ }).click();
@@ -472,7 +485,7 @@ function prepare(over = {}) {
   ok(
     (await sec.getByRole('tab', { name: /^IA/ }).getAttribute('aria-selected')) === 'true' &&
       /Nouvelle voix/.test(await panel.locator('.vo-fresh').innerText()) &&
-      (await panel.locator('.vo-fresh .vo-card__txt .muted').innerText()).trim() === 'Générée · Antoine' &&
+      (await panel.locator('.vo-fresh .vo-card__txt .muted').innerText()).trim() === '· Antoine' &&
       /b1\.webm$/.test(s1().voice_path),
     'Résultat dans la carte « Nouvelle voix » (onglet Générée), enregistrement toujours en place',
   );
@@ -546,7 +559,8 @@ function prepare(over = {}) {
       /a1\.mp3$/.test(s1().voice_path || ''),
     'Régénérer : texte lu avec les valeurs par défaut, résultat dans la carte « Nouvelle voix », voix en place intacte',
   );
-  // Gêne l62-source-3 : lien au-dessus à gauche, « Garder l’actuelle » et « Utiliser cette voix » côte à côte
+  // Planche v1.1 : Régénérer en bouton icône de 28 px dans l'en-tête, à droite ; « Garder l’actuelle » et
+  // « Utiliser cette voix » côte à côte, à parts égales
   const lay = await card.evaluate((c) => {
     const r = (el) => el.getBoundingClientRect();
     const box = r(c);
@@ -554,16 +568,19 @@ function prepare(over = {}) {
     const [keep, use] = [...c.querySelectorAll('.vo-fresh__main .btn')].map(r);
     const line = c.querySelector('.vo-fresh__head .muted');
     return {
-      redoAbove: redo.bottom <= keep.top && redo.left - box.left < 20,
-      sameRow: Math.abs(keep.top - use.top) < 1 && keep.right <= use.left,
+      redoAbove:
+        redo.bottom <= keep.top && redo.left - box.left > box.width / 2 && Math.round(redo.width) === 28,
+      sameRow:
+        Math.abs(keep.top - use.top) < 1 && keep.right <= use.left && Math.abs(keep.width - use.width) < 1,
       right: Math.round(box.right - use.right),
-      oneLine: line.getClientRects().length === 1 && r(line).height < 24,
+      // une seule ligne : tous les fragments du texte sur la même ligne (« · » et le nom en font deux)
+      oneLine: new Set([...line.getClientRects()].map((q) => Math.round(q.top))).size === 1 && r(line).height < 24,
       width: Math.round(box.width),
     };
   });
   ok(
-    lay.redoAbove && lay.sameRow && lay.right >= 12 && lay.oneLine,
-    `Carte « Nouvelle voix » : lien au-dessus à gauche, « Garder l’actuelle » et « Utiliser cette voix » sur une ligne à droite, ligne « Générée · … » sur une ligne (${JSON.stringify(lay)})`,
+    lay.redoAbove && lay.sameRow && lay.right >= 8 && lay.oneLine,
+    `Carte « Nouvelle voix » : Régénérer (28 px) dans l’en-tête, « Garder l’actuelle » et « Utiliser cette voix » à parts égales, « Nouvelle voix · … » sur une ligne (${JSON.stringify(lay)})`,
   );
   await shot('l62-source-3-regenerer');
   await card.getByRole('button', { name: 'Garder l’actuelle' }).click();
