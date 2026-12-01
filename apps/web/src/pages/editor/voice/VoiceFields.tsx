@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
-  Captions,
+  CircleDot,
   Download,
   Ellipsis,
-  Info,
-  MessageSquare,
+  Layers,
+  MessageCircle,
+  PanelBottom,
   Mic,
   Pause,
   Play,
@@ -20,6 +21,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { Select, Switch } from '@flowdsiml/ui';
+import { Help, SegmentedIcons, SectionTitle, Warning } from '../../../components/inspector/Inspector';
 import { ORB_VIGNETTES } from '@flowdsiml/orb/vignettes';
 import type { OrbState } from '@flowdsiml/orb';
 import { Orb } from '../../../components/Orb';
@@ -583,9 +585,9 @@ export function VoiceFields({
       {choosing && (
         <>
           <span className="vo-label vo-src-label" id={`vo-src-${step.id}`}>
-            {t('editor.voice.source')}
+            {t('editor.voice.sourceShort')}
           </span>
-          <div className="fd-segmented vo-tabs" role="tablist" aria-labelledby={`vo-src-${step.id}`}>
+          <div className="fd-segmented vo-tabs insp-seg" role="tablist" aria-label={t('editor.voice.source')}>
             {SOURCES.map((k) => {
               const off = k === 'generate' && genOff;
               return (
@@ -617,7 +619,14 @@ export function VoiceFields({
                     document.getElementById(`vo-tab-${n}`)?.focus();
                   }}
                 >
-                  {t(`editor.voice.tab.${k}`)}
+                  {k === 'generate' ? (
+                    <Sparkles aria-hidden="true" />
+                  ) : k === 'record' ? (
+                    <Mic aria-hidden="true" />
+                  ) : (
+                    <Upload aria-hidden="true" />
+                  )}
+                  {t(`editor.voice.tabShort.${k}`)}
                   {placed === k && (
                     <span className="vo-dot" title={t('editor.voice.inPlace')}>
                       <span className="sr-only">{` (${t('editor.voice.inPlace')})`}</span>
@@ -791,10 +800,8 @@ export function VoiceFields({
       {has && !(generated && tab === 'generate' && aiVoice) && (
         <div className="field">
           <label htmlFor={`voice-tr-${step.id}`}>
-            {generated ? t('editor.voice.readText') : t('editor.voice.transcript')}{' '}
-            <span className="vo-opt">
-              {generated ? t('editor.voice.readTextNote') : t('editor.voice.transcriptNote')}
-            </span>
+            {generated ? t('editor.voice.readText') : t('editor.voice.transcript')}
+            <Help text={generated ? t('editor.voice.readTextHelp') : t('editor.voice.transcriptHelpFull')} />
           </label>
           <textarea
             id={`voice-tr-${step.id}`}
@@ -807,8 +814,11 @@ export function VoiceFields({
             aria-invalid={missing || undefined}
             onChange={(e) => editor.updateStep(step.id, { voice_transcript: e.target.value })}
           />
-          <span className="help" id={`voice-tr-h-${step.id}`}>
-            {t('editor.voice.transcriptHelp')}
+          <span className="insp-count" id={`voice-tr-h-${step.id}`}>
+            {t('editor.voice.count', {
+              n: (step.voice_transcript ?? '').length,
+              s: Math.max(1, Math.round((step.voice_transcript ?? '').length / 15)),
+            })}
           </span>
           {ws && !readOnly && !genOff && !generated && quickVoice && (
             <div className="vo-fromtext">
@@ -862,66 +872,50 @@ export function VoiceFields({
             />
           )}
           {missing && (
-            <span className="field-error" role="alert">
-              {t('editor.voice.transcriptMissing')}
+            <span role="alert">
+              <Warning>{t('editor.voice.transcriptMissing')}</Warning>
             </span>
           )}
         </div>
       )}
 
-      {/* Réglages de la voix pour toute la démo (pas seulement cette étape) */}
+      {/* Lecteur : réglages de toute la démo (Tesler : la portée est dite), aides derrière « ? » */}
       <div className="vo-demo" role="group" aria-labelledby="vo-demo-t">
-        <p className="vo-demo__t" id="vo-demo-t">
-          {t('editor.voice.forDemo')}
-        </p>
+        <SectionTitle
+          id="vo-demo-t"
+          scope={
+            <>
+              <Layers size={12} aria-hidden="true" />
+              {t('editor.voice.forDemoShort')}
+            </>
+          }
+        >
+          {t('editor.voice.playerSection')}
+        </SectionTitle>
         <div className="vo-rows">
-          <Switch
-            className="vo-row"
-            label={
-              <span className="vo-row__k">
-                <Volume2 aria-hidden="true" />
-                {t('editor.voice.autoplayDemo')}
-              </span>
-            }
-            checked={autoplay}
-            disabled={readOnly}
-            onChange={(e) => setDemoVoice({ autoplay: e.target.checked })}
-          />
-          <Switch
-            className="vo-row"
-            label={
-              <span className="vo-row__k">
-                <Captions aria-hidden="true" />
-                {t('editor.voice.captionsDemo')}
-              </span>
-            }
-            checked={demoVoice.captions !== false}
-            disabled={readOnly}
-            onChange={(e) => setDemoVoice({ captions: e.target.checked })}
-          />
           <div className="vo-row">
             <span className="vo-row__k" id="vo-player-l">
-              <MessageSquare aria-hidden="true" />
-              {t('editor.voice.playerDemo')}
+              {t('editor.voice.playerStyle')}
             </span>
-            <span className="vo-row__v">
-              <Select
-                size="sm"
-                aria-labelledby="vo-player-l"
-                value={demoVoice.player ?? 'bubble'}
-                disabled={readOnly}
-                onChange={(e) =>
-                  setDemoVoice({
-                    player: e.target.value === 'bar' || e.target.value === 'orb' ? e.target.value : 'bubble',
-                  })
-                }
-                options={[
-                  { value: 'bubble', label: t('editor.voice.playerBubble') },
-                  { value: 'bar', label: t('editor.voice.playerBar') },
-                  { value: 'orb', label: t('editor.voice.playerOrb') },
-                ]}
-              />
-            </span>
+            <SegmentedIcons
+              labelledBy="vo-player-l"
+              value={demoVoice.player ?? 'bubble'}
+              disabled={readOnly}
+              onChange={(v) => setDemoVoice({ player: v })}
+              options={[
+                {
+                  value: 'bubble',
+                  label: t('editor.voice.playerBubble'),
+                  icon: <MessageCircle aria-hidden="true" />,
+                },
+                { value: 'orb', label: t('editor.voice.playerOrb'), icon: <CircleDot aria-hidden="true" /> },
+                {
+                  value: 'bar',
+                  label: t('editor.voice.playerBar'),
+                  icon: <PanelBottom aria-hidden="true" />,
+                },
+              ]}
+            />
           </div>
           {/* Orbe v4 : affichage de l'orbe quand le lecteur est clair (en sombre : l'orbe d'origine) */}
           {demoVoice.player === 'orb' && (
@@ -956,13 +950,33 @@ export function VoiceFields({
               </span>
             </div>
           )}
+          <Switch
+            className="vo-row"
+            label={<span className="vo-row__k">{t('editor.voice.autoplayDemo')}</span>}
+            help={<Help text={t('editor.voice.soundNote')} />}
+            checked={autoplay}
+            disabled={readOnly}
+            onChange={(e) => setDemoVoice({ autoplay: e.target.checked })}
+          />
+          <Switch
+            className="vo-row"
+            label={<span className="vo-row__k">{t('editor.voice.captionsDemo')}</span>}
+            checked={demoVoice.captions !== false}
+            disabled={readOnly}
+            onChange={(e) => setDemoVoice({ captions: e.target.checked })}
+          />
         </div>
       </div>
-      <div className="vo-info" role="note">
-        <Info aria-hidden="true" />
-        <span>{t('editor.voice.soundNote')}</span>
-      </div>
 
+      {/* Pied : l'action destructive conclut le panneau (position sérielle) */}
+      {has && !readOnly && !rec && (
+        <div className="sp-foot vo-foot">
+          <button type="button" className="fd-btn fd-btn--ghost sp-delete" onClick={() => void remove()}>
+            <Trash2 aria-hidden="true" />
+            {t('editor.voice.removeFoot')}
+          </button>
+        </div>
+      )}
       {chain && has && !rec && !readOnly && editor.steps[editor.steps.length - 1]?.id !== step.id && (
         <button
           type="button"

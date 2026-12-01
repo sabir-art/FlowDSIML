@@ -31,23 +31,25 @@ const ok = (c, l) => {
   await install(page, state);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await openTool(page, 'voice');
-  const forDemo = page.getByRole('group', { name: 'Pour toute la démo' });
+  // INSPECTOR-01 v1.1 : section « Lecteur · Toute la démo », Style en segmenté à icônes (Bulle, Orbe, Barre)
+  const forDemo = page.getByRole('group', { name: /^Lecteur/ });
   await forDemo.waitFor();
-  const lecteur = forDemo.getByRole('combobox', { name: 'Lecteur audio' });
+  const lecteur = forDemo.getByRole('radiogroup', { name: 'Style' });
   const fond = forDemo.getByRole('combobox', { name: 'Sur fond clair' });
+  const style = (v) =>
+    lecteur
+      .getByRole('radio', { name: { bubble: 'Bulle', orb: 'Orbe', bar: 'Barre du lecteur' }[v] })
+      .click();
 
   // Options du lecteur audio
-  await lecteur.click();
-  const opts = await page.locator('.fd-sel-pop [role="option"]').allInnerTexts();
-  await page.keyboard.press('Escape');
-  ok(
-    opts.map((o) => o.trim()).join('|') === 'Bulle|Barre du lecteur|Orbe',
-    `Lecteur audio : ${opts.join(', ')}`,
-  );
+  const opts = await lecteur
+    .getByRole('radio')
+    .evaluateAll((rs) => rs.map((r) => r.getAttribute('aria-label')));
+  ok(opts.join('|') === 'Bulle|Orbe|Barre du lecteur', `Style du lecteur : ${opts.join(', ')}`);
   ok((await fond.count()) === 0, 'Bulle : pas de ligne « Sur fond clair »');
 
   // Orbe : la ligne « Sur fond clair » apparaît juste dessous, Aura par défaut
-  await pick(lecteur, 'orb');
+  await style('orb');
   await fond.waitFor();
   const rows = await forDemo.locator('.vo-row').evaluateAll((rs) =>
     rs.map((r) => ({
@@ -55,10 +57,10 @@ const ok = (c, l) => {
       sun: !!r.querySelector('svg.lucide-sun'),
     })),
   );
-  const i = rows.findIndex((r) => r.k === 'Lecteur audio');
+  const i = rows.findIndex((r) => r.k === 'Style');
   ok(
     rows[i + 1]?.k === 'Sur fond clair' && rows[i + 1].sun,
-    `« Sur fond clair » juste sous « Lecteur audio », icône sun (${rows.map((r) => r.k).join(' / ')})`,
+    `« Sur fond clair » juste sous « Style », icône sun (${rows.map((r) => r.k).join(' / ')})`,
   );
   ok(
     /Aura/.test(await fond.innerText()) && (await fond.locator('.fd-sel__icon img').count()) === 1,
@@ -109,9 +111,9 @@ const ok = (c, l) => {
   );
 
   // Bulle ou Barre : la ligne disparaît (le choix reste enregistré pour un retour à Orbe)
-  await pick(lecteur, 'bar');
+  await style('bar');
   ok((await fond.count()) === 0, 'Barre du lecteur : « Sur fond clair » disparaît');
-  await pick(lecteur, 'orb');
+  await style('orb');
   ok(/Nacre/.test(await fond.innerText()), 'retour à Orbe : Nacre retrouvée');
   ok(errors.length === 0, `aucune erreur (${errors.join(' | ')})`);
   await b.close();

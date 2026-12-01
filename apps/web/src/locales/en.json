@@ -2067,7 +2067,22 @@
       "fromTranscript": "(taken from the transcript)",
       "keepsVoice": "The current voice is not touched until you choose.",
       "regenVoice": "Regenerate the voice",
-      "regenVoiceHelp": "Do this after editing the text or changing the voice."
+      "regenVoiceHelp": "Do this after editing the text or changing the voice.",
+      "sourceShort": "Source",
+      "tabShort": {
+        "generate": "AI",
+        "record": "Mic",
+        "import": "File"
+      },
+      "readTextHelp": "Also used as the transcript. Variables are read with their default value.",
+      "transcriptHelpFull": "Required to publish. Read by screen readers and shown as subtitles.",
+      "count": "{{n}} chars · ≈ {{s}} s",
+      "forDemoShort": "Whole demo",
+      "playerSection": "Player",
+      "playerStyle": "Style",
+      "synthesis": "Synthesis",
+      "language": "Language",
+      "removeFoot": "Remove the voice"
     },
     "railQuiz_one": "Quiz · {{count}} question",
     "railQuiz_other": "Quiz · {{count}} questions",
@@ -5544,7 +5559,7 @@
       "speed_normal": "Normal",
       "speed_fast": "Fast",
       "estimate": "About {{n}} s",
-      "notice": "The text is sent to our speech synthesis service (ElevenLabs) to create the voice.",
+      "notice": "The text is sent to our speech synthesis service to create the voice.",
       "go": "Generate voice",
       "busy": "Generating voice…",
       "preview": "Generated voice preview",

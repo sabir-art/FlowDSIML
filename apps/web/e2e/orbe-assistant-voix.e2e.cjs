@@ -235,7 +235,7 @@ const AI = {
   await sec.waitFor();
   ok((await orbs()) === 0, 'assistant fermé : son orbe est démonté');
   // Une voix en place sur l'étape (fichier fictif)
-  await sec.getByRole('tab', { name: 'Enregistrée' }).click();
+  await sec.getByRole('tab', { name: /^Micro/ }).click();
   await sec.getByRole('button', { name: 'Démarrer l’enregistrement' }).click();
   const recOrb = sec.locator('.vo-rec-orb');
   await recOrb.waitFor();
