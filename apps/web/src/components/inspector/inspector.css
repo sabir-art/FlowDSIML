@@ -2086,3 +2086,50 @@
 :root .mk .ed-tool .st-bubble__meta .link-button {
   padding: 0;
 }
+
+/* Recette du lot 5 : interrupteur éteint et désactivé, piste gris clair (clair et sombre) ; l'interrupteur
+   allumé et désactivé garde sa piste grise (L41 étape 5) */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch input:not(:checked) + .fd-switch__track,
+:root .mk :is(.ed-tool, .blurm-side) .switch input:not(:checked) + span {
+  opacity: 1;
+  background: var(--fd-insp-fill-hover);
+}
+/* Bouton de l'interrupteur éteint : blanc, avec un léger trait pour rester visible sur le gris clair */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch input:not(:checked) + .fd-switch__track::after,
+:root .mk :is(.ed-tool, .blurm-side) .switch input:not(:checked) + span::after {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.24);
+}
+/* Flou : un seul filet sous l'en-tête « Zones floutées » */
+:root .mk .blurm-side .blurm-list-sec {
+  border-top: 0;
+  box-shadow: none;
+}
+/* Réglages : « Appliquer à toutes les étapes » à 12 px sous le dernier élément visible (recette du lot 6) */
+:root .mk .ed-tool .fmt-sec > .fmt-actions {
+  margin-top: 12px;
+}
+/* Assistant : le texte indicatif de la saisie finit par « … » quand il est coupé (recette du lot 6) */
+:root .mk .ed-tool .ai-as-form .fd-composer__input::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Design : « + » de Style centré sur le titre de section */
+:root .mk .ed-tool .sty-sec > .sec-title {
+  align-items: center;
+  height: 24px;
+}
+:root .mk .ed-tool .sty-sec > .sec-title .sty-save {
+  margin-block: -2px;
+}
+/* Design, Cadre du navigateur : segmenté Style sur toute la largeur, sous son libellé (sans débordement) */
+:root .mk .ed-tool .fr-fields > .field:has(.frame-seg) {
+  grid-template-columns: 1fr;
+  row-gap: 4px;
+}
+:root .mk .ed-tool .frame-seg > button {
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: 12px;
+}
