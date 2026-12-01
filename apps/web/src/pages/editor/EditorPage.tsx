@@ -1250,6 +1250,7 @@ export function EditorPage() {
         >
           <StepList
             collapsed={stepsCollapsed}
+            headerMenu={panelOpen && panel === 'step' && !selectedForm && !subHotspot}
             capture={readOnly ? undefined : capture}
             arrived={readOnly ? [] : arrival.fresh}
             editor={editor}

@@ -218,6 +218,8 @@ export function ToolPanel({
             {title}
           </h2>
         </div>
+        {/* INSPECTOR-01 v1.1 : place du menu ⋯ de l'objet (Étape : rendu par la liste des étapes) */}
+        <span className="ed-tool__menu" id="ed-tool-menu" />
         <button
           type="button"
           className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"

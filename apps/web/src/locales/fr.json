@@ -2220,7 +2220,8 @@
       "duplicated": "Étape dupliquée en position {{n}}",
       "deleted": "Étape {{n}} supprimée",
       "deletedToast": "Étape supprimée",
-      "replace": "Remplacer la capture…"
+      "replace": "Remplacer la capture…",
+      "headerActions": "Menu de l’étape"
     },
     "collapseSteps": "Replier les étapes",
     "expandSteps": "Déplier les étapes",
@@ -2340,7 +2341,8 @@
       "btn_none": "Aucun",
       "target": "Vers",
       "link": "Lien",
-      "count": "{{n}} / {{total}}"
+      "count": "{{n}} / {{total}}",
+      "auto": "Automatique"
     },
     "stepSec": {
       "title": "Étape",
@@ -2353,6 +2355,13 @@
     "notesStep": {
       "title": "Notes de l’étape",
       "placeholder": "Ce que vous direz à cette étape…"
+    },
+    "hsFold": {
+      "buttons": "Position et boutons",
+      "shown": "Affiché",
+      "none": "Aucun",
+      "ai": "Rédaction assistée",
+      "voiceOn": "Voix en place"
     }
   },
   "status": {
