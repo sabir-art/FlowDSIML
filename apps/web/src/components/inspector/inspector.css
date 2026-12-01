@@ -1504,3 +1504,66 @@
 :root .mk .ed-tool .cta-fields > .insp-cta-preview {
   background: var(--fd-color-canvas-editor);
 }
+
+/* ===== Suite du parcours (planche v1.1, .rule) : surface du panneau encadrée, rayon 12, padding 8 ===== */
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-rule {
+  padding: 8px;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-bg);
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-head {
+  min-height: 24px;
+  font-weight: 650;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-head .fd-btn {
+  width: 28px;
+  height: 28px;
+  margin: -2px -4px -2px 0;
+  color: var(--fd-insp-meta);
+}
+/* « Si » posé dans le champ de la source, l'opérateur à côté, à sa largeur */
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-if {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre {
+  position: relative;
+  min-width: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre > .br-k {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre .fd-select__trigger,
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre > :is(button, select) {
+  padding-left: 30px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-if .nr-op {
+  min-width: 78px;
+  max-width: 140px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .nr-cond:empty {
+  display: none;
+}
+/* Erreur : icône et phrase courte en rouge ; le champ garde son fond, seul son trait passe au rouge */
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-err {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-color-danger);
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-err svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-then .is-invalid {
+  background: var(--fd-insp-fill);
+  color: var(--fd-insp-meta);
+  box-shadow: inset 0 0 0 1px var(--fd-color-danger);
+}

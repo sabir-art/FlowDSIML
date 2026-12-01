@@ -1897,7 +1897,7 @@
       "remove": "Supprimer la règle {{n}}",
       "add": "Ajouter une règle",
       "help": "Lues dans l'ordre : la première qui correspond s'applique. Une variable absente compte comme vide. 8 règles au plus.",
-      "src_var": "Variable {{key}}",
+      "src_var": "{{key}}",
       "src_answer": "Réponse à l'étape {{n}}",
       "src_score": "Score du quiz (%)",
       "src_ab": "Variante A/B",
@@ -1915,7 +1915,8 @@
       "railUrl": "lien",
       "titleShort": "Règles",
       "elseShort": "Sinon",
-      "goTo": "Aller à"
+      "goTo": "Aller à",
+      "missingShort": "Choisissez une destination"
     },
     "dataset": {
       "title": "Jeu de données",
