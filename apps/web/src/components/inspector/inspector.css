@@ -841,3 +841,76 @@
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary-soft-text);
 }
+
+/* ===== Réglages de la démo : sections repliées en liste serrée (titre + résumé + chevron) ===== */
+:root .mk .ed-tool .insp-fold-sec {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+:root .mk .ed-tool .sec:not(.insp-fold-sec) + .insp-fold-sec {
+  padding-top: 10px;
+}
+:root .mk .ed-tool .insp-fold-sec:has(> .insp-fold[aria-expanded='true']) {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fd-insp-sep);
+}
+:root .mk .ed-tool .insp-fold__body {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+:root .mk .ed-tool .insp-fold__body[hidden] {
+  display: none;
+}
+.insp-fold__icon {
+  display: inline-flex;
+  color: var(--fd-insp-label);
+}
+.insp-fold__icon > svg {
+  width: 14px;
+  height: 14px;
+}
+.insp-fold__acts {
+  display: flex;
+  justify-content: flex-end;
+}
+.notes-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.notes-lock > svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Format des écrans : segmenté pleine largeur ; étiquettes sans contour */
+:root .mk .ed-tool .fmt-seg {
+  display: flex;
+  width: 100%;
+}
+:root .mk .ed-tool .fmt-seg > button {
+  flex: 1;
+}
+:root .mk .ed-tool .fmt-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root .mk .ed-tool .tg-field {
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .sec.fmt-sec {
+  gap: 8px;
+}
+:root .mk .ed-tool .fmt-sec > .sec-title {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .fmt-sec .fmt-actions {
+  margin-top: 4px;
+}

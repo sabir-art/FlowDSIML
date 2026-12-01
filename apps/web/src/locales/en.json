@@ -1031,7 +1031,26 @@
       "add": "Add",
       "glossary": "Glossary",
       "glossaryHelp": "Underlines the workspace glossary terms and explains them on hover.",
-      "glossaryOff": "Turned off for the whole workspace in Settings › Glossary."
+      "glossaryOff": "Turned off for the whole workspace in Settings › Glossary.",
+      "langTags": "Language and tags",
+      "languageShort": "Language",
+      "variablesShort": "Variables",
+      "notesShort": "Demo notes",
+      "sumAuto": "auto {{s}} s",
+      "sumAutoOff": "auto off",
+      "sumNone_f": "none",
+      "sumNone_m": "none",
+      "sumBefore": "before step {{n}}",
+      "sumNotPlaced": "not placed",
+      "sumChapters_one": "{{count}} chapter",
+      "sumChapters_other": "{{count}} chapters",
+      "sumShown_f": "shown",
+      "sumHidden_f": "hidden",
+      "sumCursorsOn": "cursors shown",
+      "sumCursorsOff": "cursors hidden",
+      "sumChars_one": "{{count}} character",
+      "sumChars_other": "{{count}} characters",
+      "sumEmpty": "empty"
     },
     "form": {
       "addField": "Add a field",
@@ -1989,7 +2008,10 @@
       "restoring": "Going back to the original images…",
       "restored_one": "{{count}} step is back to its original image.",
       "restored_other": "{{count}} steps are back to their original images.",
-      "checkImages": "Check the position of the added images on the steps."
+      "checkImages": "Check the position of the added images on the steps.",
+      "originalShort": "Original",
+      "customShort": "Custom",
+      "outShort": "Output"
     },
     "voice": {
       "newVoice": "New voice",

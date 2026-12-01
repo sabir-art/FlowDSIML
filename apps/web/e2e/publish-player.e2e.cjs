@@ -8,6 +8,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const { PUBLIC_PLAYER } = require('./fake-supabase.cjs');
 const { pick } = require('./_select.cjs');
+const { openFolds } = require('./editor-rail.cjs');
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
@@ -30,6 +31,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await app.waitForSelector('.canvas-frame img');
   // L48-E : réglages de la démo dans le rail d'outils
   await app.locator('.ed-rail [data-tool="settings"][aria-pressed="false"]').click();
+  await openFolds(app);
   await app.getByRole('button', { name: 'Créer le formulaire' }).click();
   await app.waitForSelector('#f-title');
   // EDT-08 : le formulaire est placé dans le rail, avant l'étape 2

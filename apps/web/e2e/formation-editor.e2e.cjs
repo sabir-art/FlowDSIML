@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
+const { openFolds } = require('./editor-rail.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -103,7 +104,7 @@ const N = ' ';
   );
   ok(zr[0].y === zr[1].y && zr[0].h === zr[1].h && zr[0].x < zr[1].x, 'zones côte à côte, même hauteur');
   ok(
-    /PNG, JPEG ou WebP, 10 Mo au plus\./.test(await zones.first().innerText()) &&
+    /PNG, JPEG ou WebP, 10\sMo au plus\./.test(await zones.first().innerText()) &&
       (await zones.first().getByRole('button', { name: 'Importer…' }).count()) === 1,
     'zone : formats et poids dans l’aide, « Importer… »',
   );
@@ -276,6 +277,7 @@ const N = ' ';
 
   // Réglage « Glossaire » de la démo (Réglages > Lecture)
   await page.locator('.ed-rail [data-tool="settings"][aria-pressed="false"]').click();
+  await openFolds(page);
   const gl = page.getByLabel('Glossaire', { exact: true });
   await gl.scrollIntoViewIfNeeded();
   ok(await gl.isChecked(), 'Glossaire activé par défaut pour la démo');

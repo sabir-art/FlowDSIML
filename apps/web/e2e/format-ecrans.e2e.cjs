@@ -57,7 +57,13 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   await openTool(page, 'settings');
   const sec = page.locator('.fmt-sec');
   await sec.waitFor();
-  ok(/Toutes les captures font 1 100 × 750\./.test(sp(await sec.innerText())), 'constat : une seule taille');
+  // INSPECTOR-01 v1.1 : le constat est derrière le « ? » du titre
+  ok(
+    /Toutes les captures font 1 100 × 750\./.test(
+      sp(await sec.locator('.insp-help').first().getAttribute('data-tip')),
+    ),
+    'constat : une seule taille',
+  );
   ok(
     (await sec.getByRole('radio', { name: 'D’origine' }).isChecked()) === true,
     'format « D’origine » par défaut',

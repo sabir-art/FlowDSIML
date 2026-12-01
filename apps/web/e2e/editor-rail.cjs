@@ -5,7 +5,7 @@
  * et renvoie le panneau. Outils : step, cta, hotspots, voice, next, blur, zoom, crop, image, design,
  * assistant, settings. Les Commentaires sont dans le panneau sous le canevas : openComments(page).
  */
-async function openTool(page, tool, timeout = 15000) {
+async function openTool(page, tool, timeout = 15000, opts = {}) {
   // L'état réel est aria-pressed du bouton du rail. Le panneau mémorisé peut s'ouvrir après le
   // premier rendu, ce qui fermerait l'outil si l'on cliquait trop tôt. On ne clique donc que si
   // l'outil n'est pas actif, et au plus une fois par seconde, jusqu'à ce que son panneau soit visible.
@@ -25,7 +25,18 @@ async function openTool(page, tool, timeout = 15000) {
     tool,
     { timeout, polling: 100 },
   );
-  return page.locator(`[data-tool-panel="${tool}"]`);
+  const panel = page.locator(`[data-tool-panel="${tool}"]`);
+  // INSPECTOR-01 v1.1 : les réglages rares sont repliés ; les tests qui les manipulent les déplient
+  // (l'audit de l'inspecteur passe keepFolds pour mesurer l'état replié par défaut)
+  if (tool === 'settings' && !opts.keepFolds) await openFolds(page);
+  return panel;
+}
+
+/** INSPECTOR-01 v1.1 : déplie les sections repliées des Réglages de la démo. */
+async function openFolds(page) {
+  const closed = page.locator('[data-tool-panel="settings"] .insp-fold[aria-expanded="false"]');
+  await page.locator('[data-tool-panel="settings"] .insp-fold').first().waitFor();
+  for (let i = 0; i < 20 && (await closed.count()) > 0; i++) await closed.first().click();
 }
 
 /** L48-E §6 : actions de la démo dans le menu « Plus d’options » de la barre (Présenter, Exporter…). */
@@ -43,4 +54,4 @@ async function openComments(page, timeout = 15000) {
   return page.locator('.cm-dock');
 }
 
-module.exports = { openTool, openComments, fromMore };
+module.exports = { openTool, openComments, fromMore, openFolds };

@@ -7,7 +7,18 @@ import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import type { DemoEditor } from '../useDemoEditor';
 import { asSettings, type DemoSettings } from '../types';
-import { ClipboardList, Database, Lock, Presentation } from 'lucide-react';
+import {
+  Braces,
+  ClipboardList,
+  Database,
+  ListChecks,
+  ListTree,
+  Lock,
+  Play,
+  Presentation,
+  Users,
+} from 'lucide-react';
+import { Fold, Help, SectionTitle } from '../../../components/inspector/Inspector';
 import { DATASET_OPEN } from '../html/ChartFields';
 import { publishedColumns, useDataset } from '../data/datasetStore';
 import { DEMO_TAG_LIMIT, TAG_COLORS, TAG_LIMIT, useWorkspaceTags } from '../../../components/Tags';
@@ -89,52 +100,64 @@ export function SettingsTab({
 
   return (
     <div className="st-panel">
-      {/* L12-07 : étiquettes de la démo (organiser et filtrer le tableau de bord) */}
-      <TagsField demoId={editor.demo!.id} wsId={editor.demo!.workspace_id} readOnly={readOnly} />
-      {/* L26-09 : notes du présentateur pour toute la démo (jamais publiées ni exportées) */}
-      <div className="sec notes-sec">
-        <div className="sec-title">
-          <Presentation aria-hidden="true" />
-          {t('editor.notes.demoTitle')}
-          <span className="lock">
-            <Lock aria-hidden="true" />
-            {t('editor.notes.private')}
-          </span>
+      {/* INSPECTOR-01 v1.1 (Hick, Miller) : 2 sections ouvertes (Langue et étiquettes, Format des écrans), les
+          réglages rares repliés avec leur résumé */}
+      <div className="sec">
+        <SectionTitle>{t('editor.settings.langTags')}</SectionTitle>
+        <div className="field">
+          <label htmlFor="th-locale">{t('editor.settings.languageShort')}</label>
+          <Select
+            id="th-locale"
+            size="sm"
+            aria-label={t('editor.settings.language')}
+            disabled={readOnly}
+            value={settings.locale ?? 'fr'}
+            onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
+          >
+            {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
+            <option value="fr">Français</option>
+            <option value="en" lang="en">
+              English
+            </option>
+            <option value="es" lang="es">
+              Español
+            </option>
+            <option value="de" lang="de">
+              Deutsch
+            </option>
+            <option value="it" lang="it">
+              Italiano
+            </option>
+            <option value="pt" lang="pt">
+              Português
+            </option>
+            <option value="ar" lang="ar" dir="rtl">
+              {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
+            </option>
+          </Select>
         </div>
         <div className="field">
-          <label className="sr-only" htmlFor="demo-notes">
-            {t('editor.notes.demoLabel')}
-          </label>
-          <textarea
-            id="demo-notes"
-            className="textarea"
-            maxLength={2000}
-            rows={4}
-            aria-describedby="demo-notes-h"
-            readOnly={readOnly}
-            value={editor.demo?.presenter_notes ?? ''}
-            onChange={(e) => editor.updateDemo({ presenter_notes: e.target.value.slice(0, 2000) })}
-          />
+          <span className="label" id="tg-label">
+            {t('tags.title')}
+            <Help text={t('tags.fieldHelp', { ws: TAG_LIMIT, demo: DEMO_TAG_LIMIT })} />
+          </span>
+          <TagsField demoId={editor.demo!.id} wsId={editor.demo!.workspace_id} readOnly={readOnly} />
         </div>
-        <p className="help" id="demo-notes-h">
-          {t('editor.notes.demoHelp')}
-        </p>
       </div>
-      {onShowCursors && (
-        <div className="sec">
-          <div className="sec-title">{t('presence.collab')}</div>
-          <SettingSwitch
-            id="show-cursors"
-            label={t('presence.showCursors')}
-            checked={showCursors}
-            onChange={onShowCursors}
-          />
-        </div>
-      )}
       {/* L28-04 : format des écrans après capture */}
       <FormatSection editor={editor} readOnly={readOnly} />
-      <div className="sec">
-        <div className="sec-title">{t('editor.settings.reading')}</div>
+      <Fold
+        icon={<Play />}
+        title={t('editor.settings.reading')}
+        summary={[
+          autoplay.enabled
+            ? t('editor.settings.sumAuto', { s: String(autoplay.delayMs / 1000).replace('.', ',') })
+            : t('editor.settings.sumAutoOff'),
+          wsGlossary && settings.glossary !== false ? t('editor.settings.glossary').toLowerCase() : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      >
         {/* L45 (E6) : une ligne par réglage, aide collée à son interrupteur, sans filet */}
         <div className="fd-stack">
           <SettingSwitch
@@ -198,43 +221,17 @@ export function SettingsTab({
             </p>
           </div>
         </div>
-      </div>
+      </Fold>
 
-      <div className="sec">
-        <div className="sec-title">{t('editor.settings.language')}</div>
-        <Select
-          id="th-locale"
-          size="sm"
-          aria-label={t('editor.settings.language')}
-          disabled={readOnly}
-          value={settings.locale ?? 'fr'}
-          onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
-        >
-          {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
-          <option value="fr">Français</option>
-          <option value="en" lang="en">
-            English
-          </option>
-          <option value="es" lang="es">
-            Español
-          </option>
-          <option value="de" lang="de">
-            Deutsch
-          </option>
-          <option value="it" lang="it">
-            Italiano
-          </option>
-          <option value="pt" lang="pt">
-            Português
-          </option>
-          <option value="ar" lang="ar" dir="rtl">
-            {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
-          </option>
-        </Select>
-      </div>
-
-      <div className="sec">
-        <div className="sec-title">{t('editor.settings.variables')}</div>
+      <Fold
+        icon={<Braces />}
+        title={t('editor.settings.variablesShort')}
+        summary={
+          editor.variables.length
+            ? editor.variables.map((v) => `{{${v.key}}}`).join(', ')
+            : t('editor.settings.sumNone_f')
+        }
+      >
         {editor.variables.length === 0 && <p className="help">{t('editor.variablesHint')}</p>}
         {editor.variables.map((v) => (
           <div key={v.id} className="field-row var-row">
@@ -280,13 +277,22 @@ export function SettingsTab({
             </button>
           </form>
         )}
-      </div>
+      </Fold>
 
       {/* L25-09 : jeu de données CSV (données fictives ou agrégées) */}
       <DatasetSection editor={editor} readOnly={readOnly} />
 
-      <div className="sec">
-        <div className="sec-title">{t('editor.leadForm')}</div>
+      <Fold
+        icon={<ClipboardList />}
+        title={t('editor.leadForm')}
+        summary={
+          form && gateIndex >= 0
+            ? t('editor.settings.sumBefore', { n: gateIndex + 1 })
+            : form
+              ? t('editor.settings.sumNotPlaced')
+              : t('editor.settings.sumNone_m')
+        }
+      >
         <p className="help sec-help">
           {form && gateIndex >= 0
             ? t('editor.form.inRail', { n: gateIndex + 1 })
@@ -318,11 +324,18 @@ export function SettingsTab({
             {form ? t('editor.form.open') : t('editor.createForm')}
           </button>
         )}
-      </div>
+      </Fold>
 
-      <div className="sec">
-        <div className="sec-title">
-          {t('editor.chapters')}
+      <Fold
+        icon={<ListTree />}
+        title={t('editor.chapters')}
+        summary={
+          editor.chapters.length
+            ? t('editor.settings.sumChapters', { count: editor.chapters.length })
+            : t('editor.settings.sumNone_m')
+        }
+      >
+        <div className="insp-fold__acts">
           {!readOnly && (
             <button
               type="button"
@@ -357,10 +370,13 @@ export function SettingsTab({
             )}
           </div>
         ))}
-      </div>
+      </Fold>
 
-      <div className="sec">
-        <div className="sec-title">{t('editor.advanced.checklist.title')}</div>
+      <Fold
+        icon={<ListChecks />}
+        title={t('editor.advanced.checklist.title')}
+        summary={checklist.enabled ? t('editor.settings.sumShown_f') : t('editor.settings.sumHidden_f')}
+      >
         <SettingSwitch
           id="cl-on"
           label={t('editor.advanced.checklist.show')}
@@ -407,7 +423,58 @@ export function SettingsTab({
             </p>
           </>
         )}
-      </div>
+      </Fold>
+
+      {onShowCursors && (
+        <Fold
+          icon={<Users />}
+          title={t('presence.collab')}
+          summary={showCursors ? t('editor.settings.sumCursorsOn') : t('editor.settings.sumCursorsOff')}
+        >
+          <SettingSwitch
+            id="show-cursors"
+            label={t('presence.showCursors')}
+            checked={showCursors}
+            onChange={onShowCursors}
+          />
+        </Fold>
+      )}
+
+      {/* L26-09 : notes du présentateur pour toute la démo (jamais publiées ni exportées) */}
+      <Fold
+        icon={<Presentation />}
+        title={t('editor.settings.notesShort')}
+        summary={
+          editor.demo?.presenter_notes?.trim()
+            ? t('editor.settings.sumChars', { count: editor.demo.presenter_notes.length })
+            : t('editor.settings.sumEmpty')
+        }
+      >
+        <div className="notes-sec">
+          <p className="insp-scope notes-lock">
+            <Lock aria-hidden="true" />
+            {t('editor.notes.private')}
+          </p>
+          <div className="field">
+            <label className="sr-only" htmlFor="demo-notes">
+              {t('editor.notes.demoLabel')}
+            </label>
+            <textarea
+              id="demo-notes"
+              className="textarea"
+              maxLength={2000}
+              rows={4}
+              aria-describedby="demo-notes-h"
+              readOnly={readOnly}
+              value={editor.demo?.presenter_notes ?? ''}
+              onChange={(e) => editor.updateDemo({ presenter_notes: e.target.value.slice(0, 2000) })}
+            />
+          </div>
+          <p className="help" id="demo-notes-h">
+            {t('editor.notes.demoHelp')}
+          </p>
+        </div>
+      </Fold>
     </div>
   );
 }
@@ -431,9 +498,8 @@ function TagsField({ demoId, wsId, readOnly }: { demoId: string; wsId: string; r
     setQ('');
   };
   return (
-    <div className="sec">
-      <div className="sec-title">{t('tags.title')}</div>
-      <div className="tg-field" role="group" aria-label={t('tags.title')}>
+    <div className="tg-wrap">
+      <div className="tg-field" role="group" aria-labelledby="tg-label">
         {mine.map((x) => (
           <span key={x.id} className={`tg tg--${x.color} tg--removable`}>
             {x.name}
@@ -478,7 +544,6 @@ function TagsField({ demoId, wsId, readOnly }: { demoId: string; wsId: string; r
           {store.error}
         </p>
       )}
-      <p className="help">{t('tags.fieldHelp', { ws: TAG_LIMIT, demo: DEMO_TAG_LIMIT })}</p>
     </div>
   );
 }
@@ -487,8 +552,11 @@ function DatasetSection({ editor, readOnly }: { editor: DemoEditor; readOnly: bo
   const { t } = useTranslation();
   const { dataset } = useDataset(editor.demo?.id);
   return (
-    <div className="sec">
-      <div className="sec-title">{t('editor.dataset.title')}</div>
+    <Fold
+      icon={<Database />}
+      title={t('editor.dataset.title')}
+      summary={dataset ? dataset.name : t('editor.settings.sumNone_m')}
+    >
       {/* L45 (E4) : texte → son bouton à 12 px */}
       <div className="fd-stack fd-stack--action">
         {dataset ? (
@@ -514,6 +582,6 @@ function DatasetSection({ editor, readOnly }: { editor: DemoEditor; readOnly: bo
           {dataset ? t('editor.dataset.edit') : t('editor.dataset.import')}
         </button>
       </div>
-    </div>
+    </Fold>
   );
 }

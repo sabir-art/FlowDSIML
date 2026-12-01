@@ -129,11 +129,14 @@ export function Scope({ children }: { children: ReactNode }) {
 export function Fold({
   title,
   summary,
+  icon,
   defaultOpen = false,
   children,
 }: {
   title: string;
   summary?: ReactNode;
+  /** Icône de 14 px avant le titre (comme le rail). */
+  icon?: ReactNode;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
@@ -148,6 +151,11 @@ export function Fold({
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
       >
+        {icon && (
+          <span className="insp-fold__icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
         <b>{title}</b>
         {!open && summary ? (
           <span className="insp-fold__sum">{summary}</span>

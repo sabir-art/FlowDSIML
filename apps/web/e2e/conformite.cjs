@@ -8,6 +8,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { install } = require('./fake-supabase.cjs');
+const { openFolds } = require('./editor-rail.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const { learnersFixture, resumeFixture, seedPathTables } = require('./learners-data.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
@@ -78,6 +79,7 @@ const SCREENS = {
     // EDT-08 : le formulaire se place dans le rail (avant l'étape 2) et s'édite dans l'onglet Étape
     async prepare(p) {
       await p.locator('.ed-rail [data-tool="settings"][aria-pressed="false"]').click();
+      await openFolds(p);
       await p.getByRole('button', { name: 'Créer le formulaire' }).click();
       await p.waitForSelector('#f-title');
       await p
