@@ -8,8 +8,10 @@
  *    qu'elle ne touche pas reprennent la valeur refusée ;
  *  - les envois ne se chevauchent jamais (un `flush()` attend le précédent), pour qu'une valeur ancienne ne
  *    puisse pas être écrite après une plus récente ;
- *  - la reprise a lieu au prochain `flush()` (prochaine modification, action de structure, sortie de page) ou au
- *    retour du réseau (`online`, branché par le hook).
+ *  - la reprise a lieu au prochain `flush()` (prochaine modification, action de structure, sortie de page), au
+ *    retour du réseau (`online`, branché par le hook), et seule après un échec : nouvel essai après 5 s, 15 s,
+ *    30 s, puis toutes les 30 s (un refus du serveur sans coupure réseau repart aussi). La minuterie est
+ *    annulée dès qu'une écriture passe.
  */
 
 export type Patch = Record<string, unknown>;
@@ -27,7 +29,12 @@ export interface SaveQueue<T extends string = string> {
   flush(): Promise<boolean>;
   /** Écritures en attente (copie), pour les tests et le diagnostic. */
   pending(): Pending<T>[];
+  /** Arrête la minuterie de nouvel essai (démontage). */
+  dispose(): void;
 }
+
+/** Délais des nouveaux essais après un échec ; le dernier se répète. */
+export const RETRY_DELAYS_MS = [5000, 15000, 30000];
 
 const keyOf = (table: string, id: string) => `${table}:${id}`;
 
@@ -44,9 +51,17 @@ export function createSaveQueue<T extends string>(opts: {
   write: (item: Pending<T>) => Promise<void>;
   onState?: (s: SaveState) => void;
   onError?: (e: unknown) => void;
+  retryDelays?: number[];
 }): SaveQueue<T> {
   const file = new Map<string, Pending<T>>();
   let running: Promise<boolean> = Promise.resolve(true);
+  const delays = opts.retryDelays ?? RETRY_DELAYS_MS;
+  let failures = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  const stopRetry = () => {
+    if (retry !== undefined) clearTimeout(retry);
+    retry = undefined;
+  };
 
   const run = async (): Promise<boolean> => {
     const items = [...file.values()];
@@ -60,15 +75,26 @@ export function createSaveQueue<T extends string>(opts: {
         requeue(file, items.slice(i));
         opts.onError?.(e);
         opts.onState?.('error');
+        stopRetry();
+        if (delays.length) {
+          const wait = delays[Math.min(failures, delays.length - 1)]!;
+          failures++;
+          retry = setTimeout(() => {
+            retry = undefined;
+            void queue.flush();
+          }, wait);
+        }
         return false;
       }
     }
+    failures = 0;
+    stopRetry();
     // Une modification arrivée pendant l'envoi reste « en cours » : son propre flush dira la suite
     opts.onState?.(file.size ? 'saving' : 'saved');
     return true;
   };
 
-  return {
+  const queue: SaveQueue<T> = {
     add(table, id, patch) {
       const key = keyOf(table, id);
       const prev = file.get(key);
@@ -79,5 +105,7 @@ export function createSaveQueue<T extends string>(opts: {
       return running;
     },
     pending: () => [...file.values()].map((p) => ({ ...p, patch: { ...p.patch } })),
+    dispose: stopRetry,
   };
+  return queue;
 }
