@@ -391,7 +391,7 @@ const SCREENS = {
       await p.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.4, { steps: 5 });
       await p.mouse.up();
       await p.waitForSelector('.blur-panel');
-      await p.getByRole('radio', { name: 'Aplat' }).click();
+      await p.getByRole('radio', { name: 'Masque' }).click();
       await p.waitForTimeout(400);
     },
   },

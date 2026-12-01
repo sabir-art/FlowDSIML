@@ -1,6 +1,6 @@
 /**
  * EXT-02 §6.2 : flou stylé. Panneau de la zone : Forme (Rectangle, Arrondi, Ellipse), Effet (Flou, Pixels,
- * Aplat), Intensité (2 à 24 px), Teinte (6 valeurs à 30 %), « Appliquer à toutes les étapes ». Une zone
+ * Masque), Intensité (2 à 24 px), Teinte (6 valeurs à 30 %), « Appliquer à toutes les étapes ». Une zone
  * d'avant ce réglage garde son rendu et affiche sa valeur réelle. Rendu incrusté : forme, teinte, pavés.
  * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/flou-style.e2e.cjs
  */
@@ -52,11 +52,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const pick = (i) => dlg.locator('.blurm-zones li').nth(i).locator('button.sp-item').click();
   await pick(0);
   await panel.waitFor();
-  const label = () => panel.locator('#mk-int').textContent();
-  ok(/^Intensité\s·\s6\spx$/.test(await label()), 'zone d’avant ce réglage, flou : « Intensité · 6 px »');
+  // INSPECTOR-01 v1.1 : la valeur est à droite du curseur (« Intensité | curseur | 6 px »)
+  const label = () => panel.locator('.insp-slide__v').textContent();
+  ok(/^6\spx$/.test(await label()), 'zone d’avant ce réglage, flou : « 6 px »');
   ok(st('s1').blurs[0].intensity === undefined, 'ouvrir le panneau ne modifie pas la zone');
   await pick(1);
-  ok(await until(async () => /·\s12\spx$/.test(await label())), 'zone d’avant ce réglage, pavés : 12 px');
+  ok(await until(async () => /12\spx$/.test(await label())), 'zone d’avant ce réglage, pavés : 12 px');
 
   // Nouvelle zone : 12 px par défaut, Rectangle, Flou, aucune teinte
   const box = await dlg.locator('.canvas-frame').boundingBox();
@@ -68,22 +69,30 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await until(() => (st('s1').blurs || []).length === 3 && last().intensity === 12),
     'nouvelle zone : 12 px',
   );
-  await until(async () => /·\s12\spx$/.test(await label()));
+  await until(async () => /12\spx$/.test(await label()));
+  // Forme, Teinte, Position et taille et la portée sont dans « Forme, teinte et position » (repliée)
+  const unfold = async () => {
+    const f = panel.locator('.insp-fold[aria-expanded="false"]');
+    if (await f.count()) await f.first().click();
+  };
+  await unfold();
   const names = async (group) =>
     (await panel.getByRole('radiogroup', { name: group }).getByRole('radio').allTextContents()).join('|');
   ok((await names('Forme')) === 'Rectangle|Arrondi|Ellipse', 'Forme : Rectangle, Arrondi, Ellipse');
-  ok((await names('Effet')) === 'Flou|Pixels|Aplat', 'Effet : Flou, Pixels, Aplat');
+  ok((await names('Effet')) === 'Flou|Pixels|Masque', 'Effet : Flou, Pixels, Masque (planche v1.1)');
   const order = await panel.evaluate((el) => {
     const y = (s) => el.querySelector(s).getBoundingClientRect().top;
     return (
-      y('#mk-shape') < y('#mk-style') &&
       y('#mk-style') < y('#mk-int') &&
-      y('#mk-int') < y('#mk-tint') &&
-      y('#mk-tint') < y('.blur-all') &&
-      y('.blur-all') < y('.blur-info')
+      y('#mk-int') < y('#mk-shape') &&
+      y('#mk-shape') < y('#mk-tint') &&
+      y('#mk-tint') < y('.blur-all')
     );
   });
-  ok(order, 'ordre : Forme, Effet, Intensité, Teinte, « Appliquer à toutes les étapes », information');
+  ok(
+    order,
+    'ordre (planche v1.1) : Effet, Intensité, puis repliés Forme, Teinte, « Appliquer à toutes les étapes »',
+  );
   ok(
     (await panel.getByRole('radio', { name: 'Rectangle' }).getAttribute('aria-checked')) === 'true' &&
       (await panel.getByRole('radio', { name: 'Flou' }).getAttribute('aria-checked')) === 'true' &&
@@ -130,7 +139,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.keyboard.press('End');
   ok(await until(() => last().intensity === 24), 'Fin : 24 px');
   ok(
-    /·\s24\spx$/.test(await label()) && /blur\(24px\)/.test(await css(2, 'backdropFilter')),
+    /24\spx$/.test(await label()) && /blur\(24px\)/.test(await css(2, 'backdropFilter')),
     'libellé et aperçu à 24 px',
   );
   await page.keyboard.press('Home');
@@ -186,18 +195,18 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await tints.count()) === 6,
     'Pixels : Intensité et Teinte restent',
   );
-  // Aplat : ni Intensité ni Teinte ; Couleur et Texte
-  await panel.getByRole('radio', { name: 'Aplat' }).click();
+  // Masque : ni Intensité ni Teinte ; Couleur et Texte
+  await panel.getByRole('radio', { name: 'Masque' }).click();
   ok(
     (await until(() => last().style === 'solid')) &&
       (await panel.getByRole('slider').count()) === 0 &&
       (await panel.getByRole('radiogroup', { name: 'Teinte' }).count()) === 0,
-    'Aplat : Intensité et Teinte masquées',
+    'Masque : Intensité et Teinte masquées',
   );
   ok(
     (await panel.getByText('Couleur', { exact: true }).count()) === 1 &&
       (await panel.locator('#mk-t').count()) === 1,
-    'Aplat : Couleur et Texte',
+    'Masque : Couleur et Texte',
   );
   await axe('aplat');
   ok(
