@@ -120,6 +120,8 @@ Quand la demande sort de l'outil (rédaction générale, conseil pédagogique, q
 
 ### 1.6 Matrice des droits par zone (fixée par nous, règle du client du 01/12)
 
+**Règle de cohérence** : le niveau d'une zone est celui de son action la plus forte. Une zone en « Lire et expliquer » ne contient jamais d'action M ni C.
+
 **Niveaux** :
 - **Aucun** : l'agent ne lit pas la zone. Il peut seulement en expliquer le fonctionnement à partir de l'aide.
 - **Lire et expliquer** : classe L.
@@ -142,8 +144,9 @@ Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élar
 | **Éditeur : liens et suite** | Modifier | Relier, délier, règles de suite, branches | — |
 | **Éditeur : quiz et formulaire** | Modifier | Questions, réponses, champs. Supprimer : C. | Toucher aux réponses et aux leads déjà reçus |
 | **Éditeur : voix off et traduction** | Modifier avec confirmation | Scripts en M. Génération de l'audio et traduction complète : C, avec le coût. | — |
+| **Éditeur : variables** | Modifier | Lire, créer, modifier, appliquer une variable dans un texte. Supprimer une variable utilisée : C, avec le nombre d'usages. | Toucher les valeurs des liens personnalisés déjà envoyés |
 | **Éditeur : design et réglages de la démo** | Modifier | Thème et réglages de **cette** démo | Thème de l'espace, style appliqué à d'autres démos |
-| **Commentaires** | Lire et expliquer | Résumer, lister ce qui reste ouvert. Publier un commentaire : C. | Modifier ou supprimer le commentaire d'un autre membre |
+| **Commentaires** | Modifier avec confirmation | Lire, résumer et lister ce qui reste ouvert : L. **Publier un commentaire** : C, puisqu'il est visible par l'équipe. (Le niveau de la zone est celui de son action la plus forte : une zone en L ne contient jamais d'action C ; arbitrage du 01/12, garde CI 11 de la v3 technique 178e6cb2.) | Modifier ou supprimer le commentaire d'un autre membre |
 | **Aperçu** | Lire et expliquer | Ouvrir l'aperçu sur une étape, décrire le parcours du visiteur, signaler un blocage | — |
 | **Analytics de la démo** | Lire et expliquer | Expliquer les chiffres, comparer les étapes, repérer l'étape où l'on décroche, proposer des améliorations de la démo (qui suivent alors la zone Éditeur) | **Exporter** : l'agent ouvre Analytics avec le bouton « Exporter » surligné |
 | **Leads et pipeline de la démo** | Modifier | Lire les leads **masqués** (§2.5) : étape du pipeline, date, score, réponses non personnelles. **Déplacer** un lead d'une étape à l'autre et **reclasser** (étiquette, statut) : M, réversible, avec la liste des leads concernés dans l'aperçu. Plus de 25 leads : C. | **Supprimer un lead** et **exporter** : l'agent ouvre Leads avec le bouton surligné. Contacter un lead (e-mail) : X. |
