@@ -54,4 +54,14 @@ async function openComments(page, timeout = 15000) {
   return page.locator('.cm-dock');
 }
 
-module.exports = { openTool, openComments, fromMore, openFolds };
+/**
+ * INSPECTOR-01 v1.1 : déplie les sections repliées du Hotspot sélectionné (Position et boutons, Bouton d'appel à
+ * l'action, Assistance IA, Voix off), sous ce que montre la planche.
+ */
+async function openHsFolds(page) {
+  const closed = page.locator('.hs-panel .insp-fold[aria-expanded="false"]');
+  await page.locator('.hs-panel .insp-fold').first().waitFor();
+  for (let i = 0; i < 10 && (await closed.count()) > 0; i++) await closed.first().click();
+}
+
+module.exports = { openTool, openComments, fromMore, openFolds, openHsFolds };

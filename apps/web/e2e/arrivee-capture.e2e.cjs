@@ -91,7 +91,8 @@ const ok = (c, l) => {
   // Première modification : l'étape 1 perd « Nouvelle », les autres la gardent
   await page.locator('[data-step-index="0"]').click();
   await openTool(page, 'step');
-  const title = page.getByLabel('Titre de l’étape').or(page.getByLabel("Titre de l'étape")).first();
+  // INSPECTOR-01 v1.1 : le nom de l'étape est la ligne « Nom » de la section Étape
+  const title = page.locator('[data-tool-panel="step"]').getByLabel('Nom', { exact: true });
   const mention = page.locator('[data-tool-panel="step"] .st-ai-mention');
   await mention.waitFor();
   ok(
@@ -125,12 +126,12 @@ const ok = (c, l) => {
   await page.locator('[data-step-index="1"]').click();
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
-  const hsMention = page.locator('.hs-ai-mention');
+  // INSPECTOR-01 v1.1 : la mention est sous l'aperçu de la bulle
+  const hsMention = page.locator('.hs-panel .st-ai-mention');
   await hsMention.waitFor();
   ok(
-    (await hsMention.innerText()) === 'Généré par IA, à vérifier' &&
-      (await page.locator('.ai-badge').count()) >= 1,
-    'bulle rédigée par l’IA : repère « IA » et « Généré par IA, à vérifier » sous le texte',
+    (await hsMention.innerText()) === 'Généré par IA, à vérifier',
+    'bulle rédigée par l’IA : « Généré par IA, à vérifier » sous l’aperçu de la bulle',
   );
   await page.locator('#hs-body [contenteditable], #hs-body').first().click();
   await page.keyboard.press('End');

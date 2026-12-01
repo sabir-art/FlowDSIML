@@ -360,6 +360,8 @@ const APP_PAGES = [
     },
     open: async (p) => {
       await p.locator('.canvas-hotspot').first().click();
+      // INSPECTOR-01 v1.1 : « Assistance IA » est dans la section repliée « Rédaction assistée »
+      await p.getByRole('button', { name: 'Rédaction assistée' }).click();
       await p.getByRole('button', { name: 'Assistance IA' }).click();
       await p.getByRole('menuitem', { name: 'Raccourcir' }).click();
       await p.getByRole('button', { name: 'Appliquer', exact: true }).waitFor();

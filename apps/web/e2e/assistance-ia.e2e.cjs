@@ -5,6 +5,7 @@
  * Données fictives (faux Supabase, aucun appel au fournisseur). Usage : SHOTS_DIR=… [THEME=dark] node e2e/assistance-ia.e2e.cjs
  */
 const { chromium } = require('playwright');
+const { openHsFolds } = require('./editor-rail.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -47,6 +48,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
   await page.waitForSelector('#hs-body');
+  await openHsFolds(page);
   // L38-10 : la voix off (sous la bulle) a aussi son entrée IA ; « Rédiger » vient en premier
   const entry = page.locator('.ai-entry').first();
   await entry.waitFor();
@@ -150,6 +152,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
   await page.waitForSelector('#hs-body');
+  await openHsFolds(page);
   const before = hs('h1').body;
   state.aiDelay = 600;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
@@ -246,6 +249,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
+  await openHsFolds(page);
   const n = state.aiCalls.length;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
   await page.getByRole('menuitem', { name: 'Raccourcir' }).click();
