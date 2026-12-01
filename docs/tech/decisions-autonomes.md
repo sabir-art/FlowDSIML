@@ -155,11 +155,33 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   - « Notes de l'étape » avec « Privées », l'aide reste lue par le lecteur d'écran ;
   - la bulle garde les couleurs du lecteur en thème sombre.
 - **Écarts restants** :
-  - menu ⋯ de l'en-tête absent : ses actions (dupliquer, déplacer, supprimer…) sont dans le menu de l'étape de la
-    liste ; il sera branché dans l'en-tête avec le panneau Hotspot ;
+  - menu ⋯ de l'en-tête : branché avec le lot Hotspot (mêmes actions que le menu de l'étape de la liste) ;
   - 8 px entre deux lignes (au lieu de 4) : §18.6 ;
   - pastille de variable au style du catalogue L46 ;
   - titre et texte de la bulle serrés à 2 px : `data-gap-exempt` sur la carte, comme dans le lecteur.
 - **Contrôle** : `inspecteur` (PANELS=step), `texte-alternatif`, `capture-animations`, `ab-editor`, `present`,
   `presentateur-complet` (corrigé : « Notes de la démo » est repliée), `champs-focus`, `espacements`,
   `defilement-horizontal` filtrés sur l'éditeur ; capture `docs/tech/recette-inspector/02-etape.png`.
+
+## 01/12 · INSPECTOR-01 v1.1 : Hotspot fidèle à la planche
+
+- **Contexte** : troisième panneau du plan de recette (planche « Contenu de l'étape », Hotspot sélectionné, Après).
+- **Choix** :
+  - en tête, ce que montre la planche : retour ‹ « Hotspot 1 », « Bulle » (aperçu modifiable sur place, partagé
+    avec Étape), « Guidage ? » (Hotspot, Zone, Libre · Bientôt, icônes de la planche) et Pulsation en interrupteur,
+    « Position et taille ? » en 2 × 2 écrit à la française (« 24,3 % », virgule ou point acceptés, flèches ± 1,
+    Maj ± 0,1) ; pied « Supprimer le hotspot » collé en bas ;
+  - la spec (§ « La règle vaut pour tous les panneaux ») interdit de retirer une fonction validée : les réglages
+    absents de la planche sont repliés sous ces trois sections, avec leur résumé, comme les Réglages de la démo
+    (Pareto) : « Position et boutons » (Position en 5 icônes, Bouton, libellés Précédent et Suivant, Afficher
+    « Précédent », appliquer à toutes les étapes, copier ce style), « Bouton d'appel à l'action », « Rédaction
+    assistée » (Assistance IA), « Voix off » (L38-10) ;
+  - pendant la saisie dans l'aperçu, la barre B, I, lien et « { } » apparaît : la mise en forme et l'insertion
+    de variables restent possibles sur place ; le repère « IA » (L30-02) est sous l'aperçu ;
+  - Étape : menu ⋯ dans l'en-tête, « Menu de l'étape », mêmes actions et raccourcis que la liste des étapes.
+- **Écarts restants** : sections repliées en plus de la planche (ci-dessus) ; pastille de variable au style du
+  catalogue L46.
+- **Contrôle** : `inspecteur` (PANELS=step,hotspots), `editor`, `variables`, `assistance-ia`, `arrivee-capture`,
+  `bulle-precedent`, `l12`, `l48e-editeur`, `vague-b`, `etapes-menu`, `capture-etapes` ; `champs-focus`,
+  `espacements`, `defilement-horizontal` filtrés (éditeur, Assistance IA) ; la route a11y « Assistance IA
+  (proposition) » et `a11y-clavier` (valeurs à la française) mises à jour pour la CI.
