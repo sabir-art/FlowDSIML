@@ -112,3 +112,26 @@ Planches à zoom ×3 : `captures/planche-save01-fr.png` et `captures/planche-sav
 **Remarque pour plus tard, hors de ce lot** : si le dernier envoi au démontage échoue aussi, la modification est perdue sans que la personne le sache. Proposition pour un prochain lot : quand l'état est « Non enregistré », quitter l'éditeur ouvre une fenêtre MODAL-01 « Des modifications ne sont pas enregistrées » (« Rester » par défaut, « Quitter sans enregistrer »).
 
 Demandes concernées : recette SAVE-01 (0654162b, 54d81a65) et 5375c544 (arrêt de la minuterie, StrictMode).
+
+---
+
+## Recette c518d480 : mention sans modèle résolu (assistant actuel) : VERT, avec un texte à corriger dans le même lot
+
+Recette réelle sur c518d48, faux Supabase.
+
+| # | Point | Résultat |
+| --- | --- | --- |
+| 1 | En Auto, la mention dit « Généré par IA (Auto), à vérifier », sans le modèle choisi en coulisse | VERT |
+| 2 | Modèle choisi : la mention dit le libellé du menu, même si le serveur s'est replié sur un autre ; modèle inconnu : mention simple, sans identifiant technique | VERT (`modelMention` 3/3) |
+| 3 | e2e `assistant-modele` 15/15, `assistant` 18/18, aucune erreur JS | VERT |
+| 4 | Texte d'aide de la Console `console.ai.autoHelp` : « Le modèle réellement utilisé s'affiche sur chaque réponse (« Auto · Claude Sonnet »). » est devenu **faux** | **À corriger dans le même lot** |
+
+Texte de remplacement pour `console.ai.autoHelp` :
+- FR : « Chaque réponse indique le réglage choisi (« Auto » ou le nom du modèle), jamais le modèle utilisé en coulisse. »
+- EN : « Each answer shows the chosen setting (“Auto” or the model name), never the model used behind the scenes. »
+
+**Format intermédiaire** : « Généré par IA (Auto), à vérifier » est accepté jusqu'à l'agent. Avec l'agent et l'effort, la mention passe au format AGENT-01 §5 : « Généré par IA · Auto · Équilibré ».
+
+**Écart plus ancien, hors de ce commit, à décider (lot séparé)** : le menu des modèles de l'assistant, côté personne, affiche « Claude Sonnet », « Claude Opus », « Claude Haiku ». Ce sont les libellés du serveur (`supabase/functions/ai/lib.ts`). Dès qu'on choisit un modèle, la mention les reprend (« Généré par IA (Claude Opus) »). Cela contredit la règle « aucun nom de fournisseur », comme le point relevé dans la v6. Proposition, cohérente avec AGENT-01 §4.3 : la Console donne à chaque modèle un **nom d'usage** (« Modèle standard », « Modèle avancé », « Modèle léger », avec son aide d'une ligne). Le menu, la mention et les réglages de l'espace affichent ce nom. Le nom du fournisseur reste dans la Console, où les opérateurs en ont besoin.
+
+Demandes concernées : recette c518d480 (mention sans fournisseur dans l'assistant actuel) ; noms des modèles côté personne.
