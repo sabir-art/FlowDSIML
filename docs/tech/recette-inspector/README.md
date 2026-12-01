@@ -19,3 +19,4 @@ de l'application, ouvert à 1 440 px en thème clair, sur le faux Supabase et de
 | 12. Design | `12-design.png` | entrée « Planche Apparence et démo » |
 | 13. Assistant | `13-assistant.png` | idem |
 | 14. Réglages de la démo | `14-reglages.png` | idem |
+| 5 bis. Bouton d'action d'un hotspot | `05-bouton-d-action-hotspot.png` | entrée « 4 derniers points » |

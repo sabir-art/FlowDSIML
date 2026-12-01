@@ -297,3 +297,17 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Contrôle** : `inspecteur` (tous les panneaux), `captures-a2`, `editor`, `capture-cadre`, `theme`, `styles`,
   `marque`, `assistant`, `assistant-modele`, `flou-style`, `l48e-editeur`, `interrupteur-lecture`, `parcours` ;
   `champs-focus`, `espacements`, `defilement-horizontal` filtrés (Éditeur, Assistant, zone de flou).
+
+## 01/12 · INSPECTOR-01 v1.1 : 4 derniers points avant la mise en ligne
+
+- **Points d'intérêt** : « Ajouter un hotspot » mesure 32 px (mesuré sur le bouton) ; la capture précédente datait
+  d'avant le correctif.
+- **Bouton d'action, Libellé** : aucun contour au repos ; le contour vu sur la capture était le focus laissé par la
+  saisie du script de capture. Le bouton est désormais posé dans les données fictives, sans saisie.
+- **Hotspot** : Position (5 icônes) et Bouton sous l'aperçu de la bulle, pour chaque hotspot (mêmes lignes
+  qu'Étape).
+- **Bouton d'action d'un hotspot** : ouvert depuis un hotspot sélectionné, le panneau règle le bouton de ce hotspot
+  et l'indique par la ligne « Sur : Hotspot N » sous l'interrupteur ; ouvert autrement, il règle celui de l'étape.
+- **Contrôle** : `variables` (« Sur : Hotspot 1 »), `editor`, `l48e-editeur`, `l12`, `bulle-precedent`,
+  `assistance-ia`, `vague-b`, `arrivee-capture`, `inspecteur` ; `champs-focus`, `espacements`,
+  `defilement-horizontal` filtrés sur l'éditeur.
