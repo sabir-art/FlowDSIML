@@ -284,7 +284,7 @@ Il apparaît sous un sélecteur de couleur quand le ratio est inférieur à 4,5:
 ### 15.1 Icônes
 
 - **Bibliothèque unique : [`lucide-react`](https://lucide.dev)** (licence ISC). Aucune autre source (emoji, caractères Unicode, SVG copiés d'ailleurs). Dans le player (Preact) : `lucide-preact`. Dans la popup de l'extension (vanilla) : `lucide` (ou les SVG Lucide inlinés).
-- **Tailles** : **16 px** (boutons `sm`, champs, tableaux, menus), **20 px** (boutons `md`/`lg`, navigation), 24 px (états vides uniquement). Toujours `strokeWidth={1.75}`, couleur `currentColor`.
+- **Tailles et trait** : voir **ICON-01** (§15.1 bis), qui remplace l'ancienne règle `strokeWidth={1.75}` partout. Couleur `currentColor`.
 - **Import** : `import { Plus } from 'lucide-react'` puis `<Plus size={16} strokeWidth={1.75} aria-hidden />`. Recommandé : un composant `<Icon as={Plus} size="sm|md" />` dans `packages/ui` qui fixe taille et trait.
 - **Accessibilité** : icône décorative → `aria-hidden`. Bouton icône seule → `aria-label` + infobulle (§1.2).
 - **Interdits** : les caractères `+`, `×`, `✕`, `✖`, `▾`, `▸`, `▶`, `←`, `→`, `✓`, `●`, `⋯`, `📁` (et tout emoji) **utilisés comme icônes**. Un libellé ne commence jamais par « + » : on écrit « Ajouter une étape » avec l'icône `Plus`.
@@ -298,7 +298,7 @@ Il apparaît sous un sélecteur de couleur quand le ratio est inférieur à 4,5:
 | Modifier / ouvrir dans l'éditeur | `Pencil` | | Dépublier | `GlobeLock` |
 | Nouvelle démo | `Plus` (+ libellé) | | Retirer / révoquer (membre, invitation) | `UserMinus` / `Ban` |
 | Écran texte (étape texte) | `Type` | | Fermer, effacer un champ | `X` |
-| Image (importer) | `ImagePlus` | | Dupliquer | `Copy` |
+| Image (importer) | `ImagePlus` | | Dupliquer | `CopyPlus` (ICON-01) |
 | Capturer (extension) | `ScreenShare` | | Copier un lien / du code | `Link` / `ClipboardCopy` |
 | Démarrer l'enregistrement | `Circle` plein (`fill="currentColor"`) | | Copié (confirmation) | `Check` |
 | Pause / reprendre | `Pause` / `Play` | | Partager | `Share2` |
@@ -332,6 +332,66 @@ Il apparaît sous un sélecteur de couleur quand le ratio est inférieur à 4,5:
 | Démo (lecture) | `PlayCircle` | | Démo centers | `LayoutGrid` |
 
 Une action absente de cette table : choisir l'icône Lucide la plus littérale, l'ajouter ici (PR sur `docs/ux/composants.md`).
+
+### 15.1 bis ICON-01 : un seul style d'icône (retour client du 21/11)
+
+> Retour client : les icônes doivent être « belles et minimalistes », avec un trait franc et sans flèches inutiles. L'audit de l'app (3 033 icônes rendues sur toutes les pages, en clair) relève **deux épaisseurs** de trait (2 et 1,75, 37 icônes utilisées avec les deux), **six tailles** (12, 13, 14, 16, 18 et 20 px), des **variantes à flèche** pour plier et déplier (`PanelLeftClose` / `PanelLeftOpen`), et des **doublons** pour un même concept (`Sparkles` / `WandSparkles`, `Settings` / `Settings2`, `Key` / `KeyRound`, `Shield` / `ShieldCheck`, `ImagePlus` / `ImageUp`, `Package` / `PackageOpen`, `Bell` / `BellRing`).
+
+**1. Source** : Lucide uniquement (`lucide-react` 0.577, `lucide-preact` dans le lecteur), plus **une** icône maison, « panneau » (point 4). Aucune autre.
+
+**2. Trois tailles, un trait rendu fixe par taille.** Le trait est réglé pour que l'icône ait le même poids optique partout :
+
+| Taille | Où | `stroke-width` (grille de 24) | Trait rendu |
+|---|---|---|---|
+| **20 px** | barres : barre latérale et rail, rail d'outils de l'éditeur, barre du haut, onglets de navigation, boutons `md`/`lg` | **2,1** | 1,75 px |
+| **16 px** | boutons compacts (`sm`), menus, champs, tableaux, puces, badges, chevrons | **2,25** | 1,5 px |
+| **24 px** | états vides et tuiles d'illustration uniquement | **1,75** | 1,75 px |
+
+- Toute autre taille (12, 13, 14, 18 px…) est interdite. Un texte de 13 px prend une icône de 16 px.
+- **Mise en œuvre** : un seul endroit, `packages/ui` (composant `<Icon as={…} size="sm|md|lg" />` ou règles CSS `svg.lucide[width="16"]`, `[width="20"]`, `[width="24"]`). Plus aucun `strokeWidth` local dans les composants et plus aucun `stroke-width` dans les CSS de page.
+
+**3. Une icône fixe pour plier et déplier.** Pas de variante à flèche (`PanelLeftClose`/`Open`, `ChevronsLeft`/`Right`, `FolderOpen` pour « ouvert », `ArrowLeftToLine`…). L'icône ne change pas. L'état est porté par `aria-pressed` (épingler, afficher un panneau) ou `aria-expanded` (déplier une section), et le libellé de l'infobulle dit l'action. Seul le chevron d'une section repliable (`ChevronDown`) peut **tourner** de 180° (transition de 150 ms, désactivée en mouvement réduit).
+
+**4. Icône maison « panneau »** pour **toutes** les bascules de colonne : barre latérale, colonne Dossiers, panneaux de l'éditeur. Elle est dessinée sur la grille Lucide (24 × 24, trait de la taille, bouts et angles arrondis) :
+
+```svg
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="3" width="18" height="18" rx="4"/>
+  <path d="M9.5 3v18"/>
+  <path d="M6.25 8h.01M6.25 12h.01M6.25 16h.01"/>
+</svg>
+```
+
+Un rectangle aux grands arrondis (rx 4 au lieu de 2), une colonne de gauche avec trois points, sans flèche. Panneau de droite : symétrie horizontale (`transform: scaleX(-1)`). Panneau du bas (commentaires) : rotation de -90°. Classe `lucide lucide-panneau`, pour que l'e2e la contrôle comme les autres.
+
+**5. Une icône par concept, partout la même.** Cette table complète celle du §15.1 et **prime sur elle** en cas de désaccord (par exemple, Dupliquer passe de `Copy` à `CopyPlus`). `BarChart3` et `CircleHelp` sont d'anciens alias de `ChartColumn` et de `CircleQuestionMark` : même dessin.
+
+| Concept | Icône | Concept | Icône |
+|---|---|---|---|
+| Démos | `LayoutGrid` | Partager | `Share2` |
+| Sandbox | `Map` | Exporter, télécharger | `Download` |
+| Parcours de formation | `Route` | Importer | `Upload` |
+| Suite du parcours, embranchement, variante A/B | `GitBranch` | Commentaires | `MessageSquare` |
+| Analytics | `ChartColumn` | Dupliquer | `CopyPlus` |
+| Apprenants | `GraduationCap` | Copier | `Copy` |
+| Paramètres | `Settings` (jamais `Settings2`) | Coller / couper | `ClipboardPaste` / `Scissors` |
+| Aide, centre d'aide | `CircleQuestionMark` | Remplacer (capture) | `Replace` |
+| Extension | `Puzzle` | Masquer une étape | `EyeOff` |
+| Notifications | `Bell` (jamais `BellRing`) | Supprimer | `Trash2` |
+| Quiz (ajouter, ligne du quiz, éditeur de quiz) | `ListChecks` (jamais `GraduationCap`, réservé aux Apprenants) | Réordonner (poignée) | `GripVertical` |
+| IA, assistant, génération | `Sparkles` (jamais `WandSparkles`) | Plus d'actions | `Ellipsis` |
+| Clé d'accès | `KeyRound` (jamais `Key`) | Sécurité | `ShieldCheck` (jamais `Shield`) |
+| Ajouter une image | `ImagePlus` | Remplacer l'image | `ImageUp` |
+| Paquet SCORM | `Package` | Bascule de colonne | `panneau` (maison) |
+| Toutes les démos | `Layers` | Mes démos | `User` |
+
+**6. Recette et e2e** (`icones.e2e.cjs`, sur toutes les pages de `APP_PAGES` et `PLAYER_PAGES`, en clair et en sombre) :
+- chaque `svg.lucide` visible mesure 16, 20 ou 24 px ;
+- son `stroke-width` calculé est celui de sa taille (2,25, 2,1 ou 1,75, à 0,01 près) ;
+- aucune classe `lucide-panel-left-close`, `-open`, `lucide-chevrons-left`, `-right`, `lucide-settings-2`, `lucide-wand-sparkles`, `lucide-bell-ring`, `lucide-key` (seule), `lucide-shield` (seule) ;
+- toutes les bascules de colonne (`aria-pressed` sur un bouton qui contrôle un panneau) contiennent `lucide-panneau`.
+
+Planche avant/après, en clair et en sombre : `maquettes/refonte/icones-icon-01.html` et `img/icones-icon-01/`.
 
 ### 15.2 Champs : spécifications exactes
 
@@ -392,6 +452,32 @@ Exception unique : 6 px (libellé → champ, gap des boutons `sm`). **Interdits*
 | Padding de page (app) | 32 px desktop, 16 px mobile |
 | Élément de liste (rail, menu, navigation) | padding 8 px, gap 4 px entre éléments |
 
+### 15.4 bis Loi de proximité : espacements par relation (règle obligatoire, L45)
+
+> Retour client : des blocs collés (« Largeur de sortie » sous les boutons radio de Format ; « Importer un fichier CSV » collé à son texte) alors que d'autres sont bien espacés (Formulaire de lead).
+> Règle : **plus deux éléments sont liés, plus ils sont proches**. L'écart dépend de la **relation** entre les deux éléments, jamais du composant. Chaque relation a un token sémantique (à ajouter à `tokens.css`, en alias de l'échelle §15.4).
+
+| Relation | Token | Panneau compact (éditeur, tiroirs, ≤ 360 px) | Pages, cartes, modales |
+|---|---|---|---|
+| Libellé → son champ | `--fd-gap-label` | 6 px | 6 px |
+| Champ → son aide, son compteur ou son erreur | `--fd-gap-help` | 4 px | 6 px |
+| Option → option (radios, cases, au sein d'un groupe) | `--fd-gap-option` | 8 px | 8 px |
+| Légende d'un groupe d'options → première option | `--fd-gap-label` | 6 px | 6 px |
+| Texte (description, aide, état vide) → son bouton ou son lien d'action | `--fd-gap-action` | 12 px | 12 px |
+| Champ → champ, dans un même groupe | `--fd-gap-field` | 16 px | 20 px |
+| Ligne d'interrupteur → ligne d'interrupteur | `--fd-gap-field` | 16 px | 20 px |
+| Groupe → groupe, dans une même section (ex. Format → Largeur de sortie) | `--fd-gap-group` | 20 px | 24 px |
+| Titre de section → premier contenu | `--fd-gap-title` | 12 px | 16 px |
+| Section → section | `--fd-gap-section` | filet 1 px `border`, avec 16 px au-dessus et au-dessous | filet, avec 24 px au-dessus et au-dessous |
+| Dernier champ → boutons de validation de la carte ou de la modale | `--fd-gap-group` | 20 px | 24 px |
+| Bouton → bouton (même rangée) | `--fd-space-2` | 8 px | 8 px |
+
+- **Un groupe** est un ensemble qui se lit ensemble : un libellé, son champ et son aide ; un groupe de radios et sa légende ; un interrupteur et sa description. Un groupe est un `<div>` (ou `<fieldset>`) qui porte `gap` ; les marges des enfants sont à zéro.
+- **Pas de marge sur les composants** (`margin-top` sur un bouton, `<p>` avec marge par défaut) : l'écart est porté **uniquement** par le `gap` du conteneur. Les `<p>` des panneaux ont `margin: 0`.
+- **Aide sous un interrupteur** : elle fait partie de la ligne (écart `--fd-gap-help`), pas de la ligne suivante.
+- **Une seule exception** de taille : un écart plus grand que `--fd-gap-group` à l'intérieur d'une section signale qu'il faut une nouvelle section.
+- **Contrôle** : la recette mesure les écarts entre blocs voisins (script de l'audit L45, `docs/ux/specs/l45-espacements.md` §5). Tout écart hors de ce tableau est un défaut.
+
 ### 15.5 Typographie et accents
 
 - **Accents sur les capitales obligatoires** : « Écran », « Étape », « État », « À propos ». Jamais « Ecran ».
@@ -400,6 +486,9 @@ Exception unique : 6 px (libellé → champ, gap des boutons `sm`). **Interdits*
 - Les nombres, dates et pluriels passent par `Intl` et i18n (« 0 vue », « 17 nov. 2026 »), jamais par concaténation.
 
 ### 15.6 Motifs proscrits (« effet IA générique »)
+
+> **Règle client absolue (20 nov.) : jamais de barre de couleur sur le bord gauche d'un bloc.** Elle vaut pour les toasts, les cartes, les notes, les citations, les alertes, les bandeaux, les encadrés, les éléments actifs (navigation, étape, ligne) et les e-mails, quels que soient l'épaisseur (1 px compris) et le moyen : `border-left`, `border-inline-start`, `box-shadow: inset`, `::before` ou `::after`, image de fond. Un bloc a une bordure **uniforme** sur tout son pourtour, ou pas de bordure.
+> Seules exceptions, qui ne sont pas des barres d'accent : le filet neutre de séparation entre deux panneaux juxtaposés (`border`, 1 px, sur toute la hauteur) et l'axe gris d'une frise chronologique ou du rail des étapes, qui relie des points.
 
 > Retour client du 17 nov. : le bloc arrondi avec une **barre de couleur épaisse sur le bord gauche** est jugé « trop slop IA ». Plus largement, tout ornement qui ne porte pas d'information est proscrit. Chaque motif ci-dessous est un **défaut de recette** ; l'alternative est obligatoire.
 
@@ -420,7 +509,7 @@ Exception unique : 6 px (libellé → champ, gap des boutons `sm`). **Interdits*
 | M13 | **Animations décoratives** (rebonds, flottement, confettis, gradients animés) | Distrait, ignore `prefers-reduced-motion` | Transitions d'état uniquement (`duration-fast/base`), pulsation du hotspot seulement. |
 | M14 | **Arrondis excessifs** (`radius` ≥ 20 px) sur des cartes et champs d'interface | Aspect « jouet » | Échelle `radius` : 6–8 px pour les contrôles, 12 px cartes/menus, 16 px modales et bulles du player. |
 
-**Contrôle automatique conseillé (CI)** : refuser dans `apps/**/*.css` et `packages/ui/**/*.css` : `border-left: [2-9]px`, `border-inline-start: [2-9]px`, `background-clip: text`, `linear-gradient(` hors `.skeleton`/masques, `backdrop-filter` hors classes de floutage ; et dans les `.tsx`/`.json` : les emojis (plage Unicode U+1F300–U+1FAFF, U+2728).
+**Contrôle automatique conseillé (CI)** : refuser dans `apps/**/*.css`, `packages/ui/**/*.css` et `docs/ux/maquettes/**` : tout `border-left` ou `border-inline-start` coloré (hors `border-left: 1px solid var(--fd-color-border)` entre deux panneaux), `box-shadow: inset <n>px 0`, un `::before`/`::after` de 1 à 6 px de large collé au bord gauche, `background-clip: text`, `linear-gradient(` hors `.skeleton`/masques, `backdrop-filter` hors classes de floutage ; et dans les `.tsx`/`.json` : les emojis (plage Unicode U+1F300–U+1FAFF, U+2728).
 
 ### 15.7 Overlays : toujours dans un portail, jamais coupés (règle obligatoire)
 
@@ -461,3 +550,437 @@ S'applique aux menus (⋯, compte, workspace), select personnalisés, popovers, 
 - ouvrir chaque overlay près des quatre bords et dans les conteneurs défilants (barre latérale, panneau de l'éditeur, tableau) ;
 - vérifier que la boîte de chaque overlay est **entièrement dans le viewport**, à 8 px au moins des bords, et qu'aucun ancêtre en `overflow` autre que `#fd-portal` ne le contient ;
 - vérifier qu'aucun libellé n'est coupé.
+
+## 16. Logo TutoClick
+
+> Logo officiel du 20 novembre 2026. Charte complète, couleurs et fichiers : `identite-visuelle.md` §2. Planche de contrôle : `brand-tutoclic/production/apercu.html`.
+
+### 16.1 Versions
+
+| Version | Contenu | Où | Taille minimale |
+|---|---|---|---|
+| **Complète** (`logo-tutoclick.svg`, `-sombre.svg`) | Icône, « TutoClick », trait, signature « Porté par la DSIML », cinq points | **Barre latérale dépliée** (décision client du 21/11, LOGO-01), page de connexion et d'inscription, accueil de l'onboarding, en-tête des e-mails, documents, supports imprimés | 224 px dans la barre latérale (exception, §16.5) ; 400 px ailleurs |
+| **Compacte** (`logo-tutoclick-compact.svg`, `-compact-sombre.svg`) | Icône, « TutoClick », trait, sans la signature | Barre latérale (40 px de haut), en-tête de l'extension (32 px), e-mails, connexion sous 480 px | 28 px de haut |
+| **Icône seule** (`symbole-tutoclick.svg`) | Carré magenta, curseur et cible | **Rail replié de la barre latérale (32 px)**, barre mobile, barre du haut de l'éditeur (32 px), avatar d'app, écran de chargement | 24 px |
+| **Icône petite** (`symbole-tutoclick-petit.svg`) | Carré et curseur, sans la cible | Favicon, icônes de 16 à 23 px | 16 px |
+| **Mono** (`-mono-noir.svg`, `-mono-blanc.svg`) | Une couleur, curseur et cible évidés | Fond photo ou couleur vive (panneau de marque de la connexion), impression | comme la version d'origine |
+
+### 16.2 Thème sombre
+
+- Le thème choisit le **fichier**, jamais un filtre CSS (`filter: invert` interdit) :
+  - `<picture>` avec `<source srcset="…-sombre.svg" media="(prefers-color-scheme: dark)">`,
+  - ou deux `<img>` alternées par `[data-theme]`, comme dans les maquettes (`wm-l` et `wm-d`).
+- En sombre, seules changent les couleurs du texte : « Tuto » et le trait passent en `#CF86A9`, « Click » en `#F3F5F8`, la signature en `#C9D1DA`. L'icône ne change pas.
+
+### 16.3 Zone de protection
+
+- **Valeur** : un quart de la hauteur de l'icône, tout autour du cadrage (compact ou icône seule).
+- **Exemples** :
+  - barre latérale, logo compact de 40 px : 10 px au moins jusqu'au sélecteur d'espace et aux bords ;
+  - icône de 32 px dans la barre de l'éditeur : 8 px.
+- Le logo complet inclut déjà sa marge dans son cadrage (28 unités sur 260) : on ne l'ajoute pas en plus.
+- Aucun texte, aucun bouton, aucun bord de carte dans la zone.
+
+### 16.4 Intégration
+
+- `<img src="…" alt="TutoClick">`, avec `height` fixé et `width: auto`. Le logo n'est jamais recomposé en texte HTML.
+- Si le logo est un lien vers l'accueil, l'`alt` reste « TutoClick » : le lien porte `aria-label="TutoClick, accueil"`.
+- Le logo complet a pour `alt` « TutoClick, porté par la DSIML » : la signature est ainsi lue par les lecteurs d'écran, même là où elle est trop petite pour l'œil.
+- **Plus de sous-titre en texte HTML** sous le logo (« DSI des Missions Locales » est retiré, décision client du 21/11) : la signature vient uniquement du SVG du client, intégré tel quel.
+- **Interdits** :
+  - recolorer ;
+  - étirer ;
+  - ajouter une ombre ou un contour ;
+  - poser la version couleur sur du magenta, du prune ou du framboise ;
+  - utiliser l'icône petite au-dessus de 23 px ou l'icône complète en dessous de 24 px.
+- **Contrôle CI suggéré** : aucun fichier de l'ancien logo (dégradé `#A52B60`) dans `apps/*/public` et `packages/*` ; tous les `<img>` du logo ont `alt="TutoClick"`.
+
+### 16.5 LOGO-01 : logo complet et lisibilité de la signature (21/11)
+
+> Décision client : le logo complet, **tel quel** (SVG du client, signature « PORTÉ PAR LA DSIML » et cinq points compris), remplace le logo compact suivi de « DSI des Missions Locales ». Il n'est jamais recomposé en HTML.
+
+- **Où** :
+  - barre latérale dépliée, au survol ou épinglée : logo complet, 224 px de large (256 px moins 2 × 16 px) ;
+  - rail replié et barre mobile : **icône seule** (32 px), jamais le logo complet ;
+  - connexion et inscription : logo complet, **400 px de large au moins** ; logo compact sous 480 px ;
+  - accueil de l'onboarding : logo complet de 400 px dans la barre du haut **à partir de 900 px**, logo compact en dessous (la barre de progression et « Passer » ne laissent pas 400 px). Arbitrage UX du 21/11 : on ne duplique pas le logo au-dessus du titre ;
+  - en-tête des e-mails : PNG du logo complet, 400 px affichés (fichier en 800 px pour les écrans 2×) ;
+  - pied du lecteur : logo complet seulement s'il dispose de 400 px, sinon logo compact.
+- **Mesure de la signature** : ses capitales font 10 unités sur les 803,5 du cadrage. Hauteur affichée = largeur du logo × 0,0124.
+
+  | Largeur du logo | Capitales de la signature | Lisible ? |
+  |---|---|---|
+  | 224 px (barre latérale) | 2,8 px | non : élément graphique, l'information passe par l'`alt` |
+  | 400 px | 5,0 px | oui, minimum |
+  | 480 px | 6,0 px | oui, confortable |
+
+- **Exception de la barre latérale** : à 224 px, la signature n'est pas lisible. Elle est acceptée comme élément du logotype : WCAG 1.4.3 exempte les logotypes du contraste minimal, et le nom accessible porte le texte. On ne grossit pas la barre et on n'ajoute pas de texte HTML pour compenser (**décision du chef du 21/11**).
+- **Thème sombre** : fichier `logo-tutoclick-sombre.svg` existant (§16.2), jamais un filtre CSS. Contrastes mesurés sur `#14161B` :
+  - « Click » `#F3F5F8` : 16,6:1 ;
+  - signature `#C9D1DA` : 11,7:1 ;
+  - « Tuto » et trait en `#CF86A9` : 6,6:1. Garder « Tuto » en `#A3195B` sur ce fond ne donnerait que 2,5:1, sous le seuil de 3:1 des grands textes. La variante sombre éclaircit donc aussi « Tuto » et le trait, et pas seulement « Click » et la signature (**décision du chef du 21/11** : l'accessibilité prime ; le client est informé).
+  - Clair : signature `#123A49` sur blanc, 12,0:1.
+- **Recette** : pour chaque emplacement, largeur affichée du `<img>` (224 px dans la barre latérale, 400 px ou plus ailleurs), `alt` exact, fichier sombre chargé en thème sombre (pas de filtre), zone de protection de §16.3, et icône seule dans le rail et sur mobile.
+
+## 17. Qualité visuelle (UI) : règles mesurables
+
+> Retour du client du 20 novembre : les maquettes doivent être lisibles d'un coup d'œil, légères et aérées, avec une hiérarchie nette et sans « slop ». Ces règles s'appliquent à toute nouvelle maquette et à toute reprise. Les maquettes L41 à L49 ont été reprises selon elles (`specs/ui-deltas-l41-l49.md`).
+
+### 17.1 Un écran, une intention
+- **Une seule action principale visible** (`fd-btn--primary`) par écran ou par dialogue. Les autres actions sont secondaires (contour) ou en lien.
+- **Emplacements connus (Jakob)** :
+  - action principale de page en haut à droite ;
+  - action de dialogue en bas à droite ;
+  - Annuler à gauche de l'action.
+- **Au plus 7 éléments de premier niveau** par écran (Miller) : au-delà, on regroupe (sections, onglets, « Plus »).
+- **Au plus 5 choix visibles** dans une décision (Hick) : au-delà, on ajoute une recherche ou un regroupement.
+
+### 17.2 Hiérarchie
+- **Trois tailles de texte au plus par écran** :
+  - titre de page 28/700 ;
+  - titre de section 18/700 ;
+  - corps 15/400 ;
+  - le texte secondaire en 13/400 `text-muted` ne compte pas comme une taille.
+- **Ordre de lecture** : le titre, l'essentiel (chiffre, état, action), puis le détail (repliable, infobulle ou aide).
+- **Texte** :
+  - une ligne d'aide au plus sous un champ ;
+  - pas de paragraphe d'explication dans l'interface : il va dans l'aide (F1) ;
+  - pas de phrase qui répète le titre.
+
+### 17.3 Espace et alignement
+- **Grille de 8 px** et écarts de §15.4 bis.
+- **Marges** :
+  - 32 px entre deux sections d'une page ;
+  - 24 px de marge intérieure dans une carte ;
+  - 16 px entre deux lignes d'une liste.
+- **Alignement** : à gauche, sur une seule ligne de départ par colonne. Les chiffres sont alignés à droite, en `tabular-nums`.
+- **Réglages** : disposition en deux colonnes, libellé et une ligne d'aide à gauche (40 %), contrôle à droite, comme Paramètres > Sécurité aujourd'hui.
+
+### 17.4 Sobriété (anti-« slop »)
+- **Cartes** :
+  - une carte égale un objet ;
+  - jamais de carte dans une carte ;
+  - bordure **ou** ombre, pas les deux ;
+  - pas de carte autour d'une liste qui est déjà dans une carte.
+- **Badges** :
+  - au plus un par ligne ou par carte ;
+  - seulement pour un état qui change ce que l'on peut faire (Bientôt, Brouillon, Bloqué, Erreur) ;
+  - pas de badge décoratif (« Admins », « Recommandé », compteurs redondants). Un état simple s'écrit en texte, `text-muted` ou couleur d'état.
+- **Icônes** :
+  - une par élément au plus, à 18 px ;
+  - pas de pastille de fond systématique derrière les icônes ;
+  - pas d'icône devant chaque ligne d'une liste de texte.
+- **Couleur** :
+  - neutre par défaut ;
+  - couleur de marque pour l'action principale, la sélection et les liens ;
+  - couleurs d'état (succès, avertissement, danger) seulement pour un état réel ;
+  - jamais de grand aplat de couleur pour mettre en avant un élément ordinaire.
+- **Toujours interdits** : barre colorée sur un bord (§15.6), dégradés, ombres colorées, emoji, texte en capitales au-delà des sur-titres de 11 px.
+
+### 17.5 Cibles et confort
+- **Taille des cibles (Fitts)** : 40 px de haut au moins sur ordinateur, 44 px au toucher. La zone cliquable couvre toute la ligne quand la ligne entière est une action.
+- **Esthétique et utilisabilité** :
+  - les états vides, les chargements et les erreurs sont dessinés avec le même soin que l'état nominal ;
+  - aucun texte tronqué sans infobulle.
+
+### 17.6 Présentation des maquettes
+- Chaque maquette ouvre sur l'**après**, à la taille réelle, dans le cadre de l'app (barre latérale incluse quand c'est pertinent), avec un sélecteur **Après / Avant** (capture de l'app actuelle).
+- Viennent ensuite les états utiles (3 au plus), puis le sombre et le mobile.
+- Les annotations restent hors de l'écran dessiné, en une ligne chacune : le détail est dans la spec.
+
+## 18. Bases vérifiables (retour client du 21 novembre)
+
+> Trois défauts sont arrivés en production (c9e5925) : un bouton natif du navigateur dans « Installer l'extension », une case collée à son bloc dans « Activer l'Assistance IA ? », et des groupes de la sous-navigation des Paramètres qu'on ne distingue pas de leurs éléments. Soit la spec n'était pas assez précise, soit le code ne l'a pas suivie. Dans les deux cas, ma validation aurait dû les voir. Chaque règle ci-dessous se mesure dans le navigateur, sur des styles calculés. Un écart est un défaut bloquant.
+
+### 18.1 Aucun bouton natif
+- **Règle** : tout élément cliquable visible (`button`, `[role="button"]`, `input[type=button|submit|reset]`) utilise une classe du design system :
+  - `fd-btn` avec sa variante : principale `fd-btn--primary`, secondaire (sans modificateur, contour), `fd-btn--ghost`, `fd-btn--danger` ;
+  - ou un composant qui définit lui-même police, couleur, fond, bordure et focus : élément de navigation, segmenté, onglet, rail, carte cliquable ;
+  - ou le lien d'action `.link-button` de `app.css` : texte `primary` souligné, police héritée, sans fond ni bordure.
+- **Interdit** : un `<button>` sans classe, ou avec une classe qui n'est définie dans aucune feuille chargée sur l'écran. C'était le cas de `link-btn` dans `ExtensionDialog.tsx` : la classe existe seulement sous `.mk` et dans l'éditeur HTML, alors que `.link-button` existe dans `app.css`.
+- **Mesure** (styles calculés), un bouton est natif si au moins un critère est vrai :
+  - le bouton affiche du texte et sa police n'est pas celle de `<body>` (Plus Jakarta Sans) : le navigateur met Arial ou system-ui sur un `<button>` sans style ;
+  - `border-style` vaut `outset` ou `inset` ;
+  - `background-color` vaut `rgb(239, 239, 239)` en clair, ou `rgb(107, 107, 107)` en sombre (valeurs de Chromium).
+- **Base de secours** dans `base.css`, pour qu'un oubli ne se voie jamais comme un bouton gris en relief :
+  ```css
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  ```
+  Cette base ne remplace pas la règle : un bouton doit garder sa classe du design system, et le contrôle CI continue de vérifier.
+- **Contrôle CI** : `docs/ux/ci/boutons-natifs.e2e.cjs`, à copier dans `apps/web/e2e/`. Il parcourt toutes les routes de l'app et les dialogues qui ont déjà eu le défaut, en clair et en sombre, et échoue au premier bouton natif. Sur dev-mvp (d33d5a1), il en trouve deux :
+  - « Voir l'article d'aide » (`.link-btn`) dans « Installer l'extension » : police Arial, bordure `outset`, fond gris ;
+  - « Nouveau dossier » (`.fcol__new`) dans la colonne Dossiers de Démos et de Sandbox : police Arial.
+- **Pour aller plus loin, en option** : une règle ESLint (`react/forbid-elements` ou une règle locale) qui refuse un `<button>` JSX sans `className`.
+
+### 18.2 Corps de modale : un écart entre chaque bloc
+- **Règle** : le corps d'une modale (`.dialog-body`, `.modal-body`) est une colonne flex avec `gap: 16px` (`--fd-gap-title`) au moins. Les enfants directs ont `margin: 0`. Cela vaut **partout**, pour les deux systèmes de modale actuels (`.dialog` et `.mk .modal`), et pour tous les blocs : texte, encadré d'information, liste, champ, case à cocher, lien d'action.
+- **Écarts plus grands** (§15.4 bis) :
+  - 24 px entre deux groupes distincts (un formulaire, puis une case de consentement indépendante) ;
+  - 24 px entre le dernier bloc du corps et le pied (filet compris).
+- **Mesure** : pour deux enfants visibles consécutifs du corps, `next.top - prev.bottom` doit valoir 16 px au moins. Dans « Activer l'Assistance IA ? », l'écart entre l'encadré (`.ai-notice`) et « J'ai lu ces informations » (`.check`) vaut aujourd'hui **0 px** : c'est un défaut.
+- **Case de consentement** : elle est un bloc à part. Il y a 16 px au-dessus, la case de 18 px est alignée sur la première ligne du libellé, et le libellé est en 14 px `text`.
+
+### 18.3 Navigation groupée (sous-navigation des Paramètres, et toute liste à groupes)
+- **Titre de groupe** : c'est une étiquette, pas un lien.
+  - Texte de 11 px, graisse 600, en capitales, `letter-spacing: .06em`, couleur `text-muted` (4,5:1 au moins sur le fond).
+  - Padding horizontal identique aux éléments (12 px), pour que tout s'aligne à gauche. Boîte serrée : `line-height: 16px`, aucun padding vertical. L'écart vient de la marge (ou du `gap`), pour qu'on puisse le mesurer.
+  - Ni survol, ni `cursor: pointer`, ni focus. Balisage : `<h3>` (ou `<p id>`) et `aria-labelledby` sur la liste du groupe.
+- **Éléments** :
+  - hauteur 36 px, padding horizontal 12 px, rayon `md` ;
+  - texte de 14 px 500, couleur `text` : ils sont donc plus foncés et plus grands que le titre de groupe ;
+  - **écart de 2 px** entre deux éléments d'un même groupe.
+- **Espacements (loi de proximité)** :
+  - **24 px** entre le dernier élément d'un groupe et le titre du groupe suivant, mais pas au-dessus du premier groupe ;
+  - **6 px** entre un titre de groupe et son premier élément.
+  - Le titre est donc 4 fois plus près de son groupe que du groupe précédent.
+- **États** (corrigé le 21 novembre : avec `surface-sunken` ou `surface-raised`, le survol ressemblait à l'actif en clair, et en sombre il était même plus clair que lui) :
+  - **repos** : fond transparent, texte `text`, graisse 500 ;
+  - **survol** : fond `color-mix(in srgb, var(--fd-color-text) 6%, transparent)`, c'est-à-dire un voile neutre qui fonce en clair et éclaircit en sombre. Le texte et la graisse ne changent pas, il n'y a pas de soulignement ;
+  - **actif** : graisse **600**, `aria-current="page"`, et le seul élément avec un fond plein :
+    - en clair, fond `surface` et ombre `0 1px 2px rgb(8 10 14 / .08)` ;
+    - en sombre, fond `surface-raised` et bordure de 1 px `border`, sans ombre (§17.4 : bordure ou ombre, pas les deux ; une ombre ne se voit pas sur fond sombre).
+  - L'actif se distingue du survol par **trois signaux** : la graisse, le fond plein et l'ombre ou la bordure. Jamais par la couleur seule ;
+  - **focus clavier** : anneau `focus` de 2 px (`:focus-visible`), en plus de l'état ;
+  - **« Bientôt »** : la mention, en 13 px `text-muted`, est alignée à droite. L'élément reste cliquable vers la page « Bientôt » (L48-A).
+- **Contrôle du survol** : on capture l'élément actif et un élément survolé côte à côte, en clair et en sombre. Les deux doivent se distinguer sans hésiter ; l'actif est le seul en graisse 600.
+- **Mesure** :
+  - écart entre éléments du même groupe : 2 px ;
+  - écart entre un groupe et le titre suivant : 24 px ;
+  - écart entre un titre et son premier élément : 6 px ;
+  - titre : `font-size: 11px`, `text-transform: uppercase`, `cursor: default` ;
+  - élément actif : `font-weight: 600` et `aria-current="page"`.
+  - Mesuré sur dev-mvp (d33d5a1), `nav.snav` :
+    - les éléments font bien 36 px et sont espacés de 2 px, ce qui est conforme ;
+    - le titre de groupe (`span.grp`) est une boîte de 31 px de haut, collée à 2 px de l'élément précédent : il n'y a qu'environ 15 px de vide au-dessus de son texte, contre 24 attendus ;
+    - les éléments sont en `rgb(79, 89, 102)`, presque la même couleur que les titres (`rgb(95, 107, 120)`) : ils doivent passer en `text`.
+    - Ce sont des défauts.
+
+### 18.4 Fonction qui n'est pas encore publiée : l'extension
+- **Condition** : `VITE_EXTENSION_URL` est vide et l'extension n'a jamais été détectée pour ce compte (`profiles.extension_seen_at` nul).
+- **Modale « Extension TutoClick »**, état « Bientôt disponible » :
+  - titre « Extension TutoClick », suivi de « Bientôt disponible » en 13 px `text-muted` sur la même ligne ;
+  - une seule phrase : « L'extension créera une démo à partir de vos clics dans votre logiciel : chaque clic deviendra une étape. » ;
+  - aucune étape d'installation, aucun lien vers l'article d'aide, aucun bouton d'action ;
+  - pied : « Fermer » seul (`fd-btn`, secondaire).
+- **Partout ailleurs où l'installation est proposée**, le même état s'applique :
+  - l'étape « Installer l'extension » de la checklist : « Bientôt » en texte à la place du bouton « Installer » ;
+  - l'étape Extension de l'accueil (L48-C) : la phrase ci-dessus, puis « Continuer sans l'extension » ;
+  - la source « Capturer avec l'extension » de « Nouvelle démo » : désactivée, avec « Bientôt ».
+  - Rien n'est masqué (règle « Bientôt »).
+- **Quand l'URL est définie** : on affiche le titre « Installer l'extension », l'introduction et les 3 étapes, puis le lien « Voir l'article d'aide » en `.link-button`. Le pied contient « Fermer » (secondaire) et « Installer l'extension » (principal, lien externe).
+- **Extension détectée** : rien ne change, avec « Extension installée » et « Lancer une capture ».
+- **Textes (i18n, nouvelles clés)** :
+  - `extension.soonTitle` : « Extension TutoClick » ;
+  - `extension.soon` : « Bientôt disponible » ;
+  - `extension.soonBody` : « L'extension créera une démo à partir de vos clics dans votre logiciel : chaque clic deviendra une étape. »
+
+### 18.5 Validation UX : captures réelles, clair et sombre
+- Je ne valide jamais un écran d'après le code ou la seule maquette. Pour chaque écran touché par un lot :
+  1. je prends des captures **réelles** de l'app de dev-mvp (faux backend, données fictives) en **clair et en sombre**, à 1440 px, et à 390 px si l'écran existe sur mobile ;
+  2. j'ouvre aussi **chaque dialogue, menu et état** que le lot touche : état vide, « Bientôt », erreur, chargement ;
+  3. je compare chaque capture à la maquette et aux règles §15 à §18, en mesurant les écarts annoncés ici (styles calculés) ;
+  4. je lance `boutons-natifs.e2e.cjs` et le contrôle des espacements (§15.4 bis) ;
+  5. les captures vont sur le tracker. Un écran n'est « conforme » que si les captures en clair et en sombre ont été regardées.
+- Un défaut visible sur une capture que je n'ai pas prise reste un défaut de validation : la recette doit dire quelles captures ont été regardées.
+
+### 18.6 Espacements mesurables (retour client du 21 novembre)
+Le client trouve les espacements négligés. Règle vérifiée automatiquement (e2e `espacements.e2e.cjs`, sur toutes les routes, en clair et en sombre, à 1440 px et à 390 px) :
+
+| Cas | Écart mesuré (bord à bord) | Exemples |
+|---|---|---|
+| Deux éléments **frères** visibles empilés ou côte à côte, dans un même conteneur | **8 px au moins** (jamais 0) | lignes d'une liste d'éléments cliquables, boutons d'une barre, champs d'un groupe |
+| Une **liste** et son **action** (« Ajouter… », « Nouveau… », « Voir tout ») | **12 à 16 px** | liste des hotspots et « Ajouter un hotspot », étapes du guide et « Ajouter une étape », dossiers et « Nouveau dossier » |
+| Deux **cartes** empilées | **24 px** | Paramètres, Analytics, Démos |
+| Blocs d'un corps de modale | 16 px au moins (§18.2) | |
+| Aide sous son champ | 6 px (exception admise, même groupe) | |
+
+- **Exceptions** (exclues du contrôle par attribut `data-gap-exempt`, à justifier dans le code) :
+  - éléments qui se touchent volontairement : segmentés, onglets accolés, groupes de boutons soudés ;
+  - lignes d'un tableau ou d'une liste à filets, où l'écart est assuré par le padding des lignes (au moins 8 px de padding vertical) ;
+  - texte en ligne.
+- **Mesure** : `getBoundingClientRect()` de chaque paire de frères visibles (hauteur et largeur > 0, hors `position: absolute` ou `fixed`). L'écart est la distance entre les bords qui se font face. Le test liste chaque écart sous le minimum, avec la route, le sélecteur des deux éléments et la valeur.
+- **Mise en œuvre** : poser l'écart sur le **conteneur** (`display: flex` ou `grid` avec `gap`), jamais avec des marges isolées sur les enfants. Les classes de section (`.sec`, `.settings-main`, `.dialog-body`) portent leur `gap`.
+- **Recette** : dans chaque recette UX, je contrôle les espacements élément par élément sur les captures, et je joins le relevé du test.
+
+### 18.7 Aucun défilement horizontal dans un panneau (bug client du 21 novembre)
+- Aucun conteneur ne défile en largeur, sauf ceux qui sont faits pour : canevas, tableaux larges avec en-tête figé, rangée de filtres qui défile (MOB-01 M3), éditeur de code. Ils portent `data-scroll-x` (justifié dans le code).
+- **Mesure** (e2e global) : pour chaque élément visible sans `data-scroll-x`, `scrollWidth - clientWidth <= 1`. Le test liste la route, le sélecteur, `scrollWidth` et `clientWidth`.
+- **Causes à traiter à la source** : enfant en `width: 100%` avec une marge ou une bordure (utiliser `box-sizing: border-box`) ; texte long sans `overflow-wrap: anywhere` (adresses, sélecteurs CSS, URL) ; `min-width` implicite des enfants flex (mettre `min-width: 0`) ; marges négatives.
+- `overflow-x: hidden` ne remplace pas la correction : il masque le débordement au trackpad mais coupe le contenu.
+- **Recette** : dans chaque panneau touché par un lot, je fais un geste horizontal au trackpad (molette horizontale) et à la molette avec Maj. Le contenu ne doit pas bouger, et `scrollLeft` reste à 0.
+
+## 19. MODAL-01 : une seule forme de modale (retour client du 21/11)
+
+> Le client veut des modales « minimalistes et modernes ». La règle s'applique à **toutes** les modales de l'app (création, confirmation, suppression, invitation, réglages). Maquette : `maquettes/refonte/modales-composants.html`, vues « Équipe + invitation » et « États de la modale ». Captures dans `img/modales-composants/`.
+
+### 19.1 Gabarit
+
+- **Largeur** : 400 px par défaut, 560 px pour une modale à deux colonnes ou à tableau, 720 px pour Partager (P1-3). Plein écran sous 480 px. Rayon de 16 px, filet de 1 px `border`, ombre `--fd-shadow-lg`, voile `rgb(8 10 14 / .45)`.
+- **En-tête**, padding de 16 px 16 px 16 px 24px, filet de 1 px dessous :
+  - **tuile d'icône** de 40 px : fond `surface`, filet de 1 px `border`, rayon de 10 px, icône Lucide de 18 px en `text` (en `danger` pour une suppression). Cette taille déroge à ICON-01 pour la seule tuile ;
+  - titre en 18 px 500, sur une ligne ;
+  - bouton Fermer (`X`, 32 px, `aria-label="Fermer"`) à droite.
+- **Corps** : padding de 24 px, `gap` de **24 px** entre les champs ou les blocs.
+  - Libellé au-dessus du champ, en 14 px 500 `text-muted`, 6 px au-dessus du champ.
+  - Champ de 40 px, bordure `--fd-color-border-field`.
+  - **Pas de texte long** : une phrase au plus avant les champs. Le détail va dans un popover d'information ou dans l'aide en ligne.
+- **Erreur en ligne** : la bordure du champ passe en `danger`, avec un halo de 3 px à 15 %. Le message est en 13 px `danger`, **directement sous le champ** (6 px), sans encadré. Il est relié au champ par `aria-describedby`, et le champ porte `aria-invalid="true"`.
+- **Pied** :
+  - filet de 1 px au-dessus, fond **`--fd-color-nav-bg`** (#F7F7F8 en clair, #101317 en sombre), padding de 16 × 24 px ;
+  - boutons **alignés à droite** : Annuler (contour), puis l'action principale. Pour une suppression, l'action principale prend `danger`.
+- **Action principale indisponible** : `aria-disabled="true"`, jamais `disabled` seul. Elle reste focalisable, et un clic affiche les erreurs.
+  - Elle reste **lisible** : fond `prune-200` et texte `prune-900` en clair (7,8:1), fond `prune-800` et texte `prune-100` en sombre (8,8:1).
+  - Un bouton pâle aux lettres illisibles est interdit.
+- **Comportement** : focus sur le premier champ à l'ouverture (sur Annuler pour une confirmation). Le focus reste piégé dans la modale. Échap ferme, et le focus revient au déclencheur. Animation MOTION-01 (200 ms). `role="dialog"`, `aria-modal="true"`, `aria-labelledby` sur le titre.
+
+### 19.2 Confirmation après action
+
+- Elle s'affiche dans la même modale, avec une nouvelle tuile (par exemple `MailCheck`) et un nouveau titre. Le pied n'a qu'un bouton primaire, « Terminé ».
+- Les actions de secours, comme « Copier le lien », sont dans le corps, en boutons secondaires de 40 px.
+
+### 19.3 Recette
+
+- Sur chaque modale de l'app :
+  - mesures (largeur, en-tête, tuile de 40 px, padding de 24 px, gap de 24 px, pied teinté avec ses boutons à droite) ;
+  - en clair et en sombre ;
+  - erreur en ligne et action indisponible lisible ;
+  - focus et Échap.
+- La liste des modales et leur passage à MODAL-01 sont dans la livraison du dev.
+
+
+### 19.4 Périmètre : partout (confirmation du client, 21/11)
+
+> Le client valide la structure en trois parties : **en-tête séparé** (tuile d'icône, titre, ×) avec un filet, **corps**, **pied gris clair** avec les boutons. Il la veut **partout** : chaque confirmation, chaque modale, les tiroirs et les popovers d'action. Inventaire relevé dans `apps/web/src` (dev-mvp fdbb6d3) : 30 fichiers avec `<dialog>` et 29 avec `role="dialog"`. Le dev complète la liste s'il en trouve d'autres, et le test e2e la tient à jour.
+
+**Composant unique** : `Modal` dans `packages/ui`, avec les props `icon`, `title`, `size` (`sm` = 400 px, `md` = 560 px, `lg` = 720 px, `xl` = 960 px), `footer` et `tone` (`default` ou `danger`). Ses parties ont des classes stables, utilisées par l'e2e :
+- `.fd-modal` : la racine `<dialog>` ;
+- `.fd-modal__head` : l'en-tête ;
+- `.fd-modal__body` : le corps ;
+- `.fd-modal__foot` : le pied.
+
+| Fenêtre | Fichier (`apps/web/src/…`) | Cible |
+|---|---|---|
+| Confirmations (supprimer, archiver, retirer, dépublier, quitter sans enregistrer…) | `components/ConfirmDialog.tsx` | `sm`. Tuile `Trash2`, `Archive`… et `tone="danger"` si destructif. Focus sur Annuler, primaire à droite |
+| Nouvelle démo | `pages/demos/NewDemoDialog.tsx` | `md` |
+| Partir d'un modèle | `pages/demos/TemplatesDialog.tsx` | `xl` (grille), pied avec « Utiliser ce modèle » |
+| Accès au dossier | `pages/demos/FolderAccessDialog.tsx` | `md` |
+| Partager | `pages/share/SharePage.tsx`, qui devient une modale (P1-3) | `lg`, navigation à gauche. Sans pied : chaque volet enregistre seul (P1-3 §3.1). En-tête MODAL-01 avec l'interrupteur « Accès public » |
+| Diffuser | `pages/share/DistributeDialog.tsx` | `lg` |
+| Importer des liens | `pages/share/ImportLinksDialog.tsx` | `md` |
+| Accès par e-mail (invités) | `pages/share/AccessEmail.tsx` | `md` |
+| Exporter (PDF, GIF, vidéo, HTML, SCORM) | `pages/export/ExportDialog.tsx` | `md` |
+| Générer avec l'IA | `components/ai/GenerateDialog.tsx` | `md`, puis la modale « Améliorer avec l'IA » en 3 onglets (P2-1) |
+| Traduire la démo | `components/ai/TranslateDialog.tsx` | intégrée à P2-1 ; d'ici là, `sm` |
+| Correction de toute la démo | `components/ai/AiSpellAll.tsx` | `md` |
+| Voix de synthèse | `components/ai/AiAudio.tsx` | `sm` |
+| Contrôle RGPD avant l'IA | `pages/editor/GdprDialog.tsx` | `md` |
+| Flouter des zones | `pages/editor/BlurModal.tsx` | `lg` (capture), pied Annuler et Appliquer |
+| Appliquer le style à toutes les étapes | `pages/editor/ApplyStyleDialog.tsx` | `sm` |
+| Enregistrer comme modèle | `pages/editor/SaveTemplateDialog.tsx` | `sm` |
+| Jeu de données fictif | `pages/editor/data/DatasetDialog.tsx` | `md` |
+| Avant / Après, choix des captures | `pages/editor/BeforeAfterEditor.tsx` | `lg` |
+| Styles de la démo | `pages/editor/styles/StylesSection.tsx` | `md` |
+| Vidéo d'étape | `pages/editor/video/VideoFields.tsx` | `md` |
+| Test A/B | `pages/editor/ab/AbTest.tsx` | `md` |
+| Raccourcis clavier | `pages/editor/ShortcutsDialog.tsx` | `md`, pied avec « Fermer » seul |
+| Médiathèque | `components/media/MediaLibrary.tsx` | `xl`, pied avec « Insérer » |
+| Extension | `components/ExtensionDialog.tsx` | `sm` |
+| Quota atteint | `components/QuotaDialog.tsx` | `sm` |
+| Visite guidée de l'aide | `help/TourDialog.tsx` | `sm`, pied avec Précédent et Suivant |
+| Membres : inviter, changer de rôle | `pages/settings/Members.tsx` | `sm` (§11.8) |
+| Recadrer la photo | `pages/settings/ProfilePhoto.tsx` | `sm` (déjà conforme sur le pied) |
+| Mes données : effacer le compte | `pages/settings/MyDataCard.tsx` | `sm`, `danger` |
+| Style de marque | `pages/settings/brand/StyleDialog.tsx` | `md` |
+| Règles de partage | `pages/settings/security/ShareRulesCard.tsx` | `md` |
+| Glossaire, Étiquettes, IA, Webhooks : ajout et modification | `GlossarySettings.tsx`, `tags/TagsSettings.tsx`, `AiSettings.tsx`, `integrations/WebhooksPage.tsx` | `sm` |
+| Parcours, Relance des apprenants | `pages/learners/PathsDialog.tsx`, `ReminderDialog.tsx` | `md` |
+| Alertes, Segments, Filtres d'analytics | `pages/analytics/advanced/AlertsTab.tsx`, `SegmentsTab.tsx`, `segmentUi.tsx` | `md` |
+| Console (équipe, nouveautés, retours, backlog) | `pages/console/*.tsx` | `sm` ou `md` |
+| Présentateur, télécommande | `pages/present/PresentDialog.tsx`, `RemoteDialogs.tsx` | `md` |
+
+**Tiroirs** (panneau latéral, même structure verticale) :
+- **Tiroirs concernés** : Filtres de la liste (`components/toolbar/ListToolbar.tsx`), Sondages d'analytics (`SurveysTab.tsx`), Aide (`help/HelpDrawer.tsx`), Notifications (`NotificationBell.tsx`), Backlog de la console.
+- **En-tête** de 64 px, avec tuile, titre, × et un filet dessous.
+- **Corps** qui défile seul.
+- **Pied** teinté, seulement s'il y a des actions (Filtres : « Réinitialiser » à gauche, « Appliquer » à droite). Sans actions, pas de pied (Aide, Notifications).
+
+**Popovers d'action** (Étiquettes `Tags.tsx`, variables `VarPopovers.tsx`, présence `PresenceUI.tsx`, suggestions et Assistant de l'IA) :
+- popover COMP-01 avec un en-tête compact : 44 px, titre de 14 px 600 et ×, sans tuile, filet dessous ;
+- pied teinté avec les boutons à droite, s'il y a une validation.
+
+**Exceptions**, avec une structure adaptée :
+- **Aperçu de la démo** (`PreviewDialog.tsx`) est en plein écran : en-tête MODAL-01 sans tuile, sans pied.
+- **Recadrage de l'image** dans l'éditeur : il reste un outil du panneau, ce n'est pas une modale.
+
+### 19.5 e2e `modales.e2e.cjs`
+
+Pour chaque fenêtre de l'inventaire, ouverte par son déclencheur, en clair et en sombre, à 1440 et 390 px :
+
+1. **Structure** : la racine porte `.fd-modal` (ou `.fd-drawer`, ou `.fd-popover`) et contient, dans cet ordre, `__head`, `__body`, puis `__foot` s'il y a des actions.
+2. **En-tête** :
+   - `border-bottom` de 1 px de la couleur `border` ;
+   - tuile de 40 px, sauf pour les popovers et l'aperçu ;
+   - titre relié par `aria-labelledby` ;
+   - bouton dont le nom accessible est « Fermer ».
+3. **Pied** :
+   - `border-top` de 1 px ;
+   - `background-color` égale à `--fd-color-nav-bg` ;
+   - `justify-content: flex-end` ;
+   - le bouton primaire (ou `danger`) est le **dernier** bouton, à moins de 24 px du bord droit (padding de 24 px).
+4. **Corps** : padding de 24 px (16 px pour un popover), gap de 24 px entre les champs.
+5. Focus à l'ouverture, Échap, et focus rendu au déclencheur.
+6. **Liste des fenêtres** : le test parcourt le DOM après chaque ouverture et **échoue** sur toute `<dialog>` ou tout `role="dialog"` sans `.fd-modal`, `.fd-drawer` ou `.fd-popover`. Une nouvelle fenêtre ne peut donc pas échapper à la règle.
+
+## 20. Composants partagés obligatoires (règle du client du 30/11)
+
+**Règle du client** : quand un changement doit être identique à plusieurs endroits, on en fait **un composant partagé**, puis on remplace chaque usage. On ne corrige pas endroit par endroit.
+
+**Déclencheur** : l'œil du mot de passe avait été demandé partout, mais la popup de l'extension n'en a pas, ni trois champs de l'app.
+
+### 20.1 Comment on applique la règle
+
+1. **Le composant d'abord**, dans `packages/ui`. Il a une version React (app), une version Preact (lecteur) et une version vanilla (extension), qui partagent les mêmes règles, les mêmes jetons et les mêmes textes.
+2. **L'inventaire** : un grep liste tous les usages avant le changement. Il est joint au commit, et l'UX le valide.
+3. **Plus de copie locale** : un test de CI échoue si le motif réapparaît hors du composant. Exemples : `type="password"` hors de `PasswordInput`, la couleur `#6cb8e6`, le jeton `--fd-shadow-focus`, une `<select>` native.
+4. **La recette passe sur chaque usage** de l'inventaire, en clair et en sombre, avec les petits éléments au zoom ×3. Pas seulement sur une page témoin.
+
+### 20.2 Motifs déjà communs qui doivent passer par un composant
+
+| Motif | Composant | Où il sert | Écart connu le 30/11 |
+| --- | --- | --- | --- |
+| Champ de mot de passe et son œil (EXT-02 §7.1 à 7.4) | `PasswordInput` | App, lecteur, extension | Voir 20.3 : 5 champs sur 12 n'utilisent pas le composant commun. |
+| Focus clavier (FIELD-01 §11.4) | une règle unique sur `--fd-color-focus` (`--fdb-focus` dans l'extension, de même valeur) | Partout | Popup : jeton retiré, focus invisible (corrigé 0f8959a). Barre de capture, carte et Pages liées : anneau bleu `#6cb8e6` (recette dd65b68). Vérification : `outline` bleu `#2563eb`. |
+| Boutons, dont l'état désactivé | `.fd-btn` (`.pri`/`.sec` dans l'extension, alignés) | Partout | Pages liées : bouton désactivé en prune pâle au lieu de gris. |
+| Listes déroulantes | `Select` (COMP-01) | App, extension | — |
+| Contrôles segmentés | `Segmented` | App (Profil, réglages), popup (Apparence, Taille) | Hauteurs à unifier : 30 px dans la popup. |
+| Cases à cocher | case maison 18 px (COMP-01) | App, extension | Pages liées : cases natives, blanches pleines en sombre. |
+| Toasts | `toast()` | App, extension | — |
+| Modales | MODAL-01 (`.fd-modal`) | App | Déjà contrôlé par l'e2e (§19). |
+| Vignettes de l'orbe | `ORB_VIGNETTES` et `.fd-orb-vignette` | Profil, « Sur fond clair » | Conforme (fd8642f). |
+| Orbe | `@flowdsiml/orb` | Lecteur, assistant, voix off | Conforme. |
+| Photo et logo | `MediaThumb` (MEDIA-01) | Profil, Centre, Équipe | — |
+| En-tête de page et navigation | `PageHeader`, `Breadcrumb`, `BackButton` (§12 de COMP-01) | App | — |
+| Pluriels | clés `_one` / `_other` avec `{{n}}`, jamais « 1 » en dur (en français, 0 relève de `_one`) | App, lecteur, extension | Pages liées : « Capturer 1 page » avec 0 page cochée. |
+
+### 20.3 Inventaire des champs de mot de passe (relevé UX du 30/11 sur dd65b68, à confronter à celui du dev)
+
+| # | Écran | Fichier actuel | Œil aujourd'hui | Attendu avec `PasswordInput` |
+| --- | --- | --- | --- | --- |
+| 1 | Connexion | `web/pages/auth/Login.tsx` | Oui (composant) | Œil après frappe ; `current-password`. |
+| 2 | Inscription | `web/pages/auth/Signup.tsx` | Oui | Œil après frappe ; règles et force (§7.2 et 7.3) ; `new-password`. |
+| 3 et 4 | Nouveau mot de passe et confirmation | `web/pages/auth/ResetPassword.tsx` | Oui | Œil après frappe ; règles ; la confirmation a sa règle unique. |
+| 5 | Profil : mot de passe actuel | `web/pages/settings/Profile.tsx` | Non (`noEye`) | **Sans œil**, décision du 24/11. |
+| 6 et 7 | Profil : nouveau et confirmation | `Profile.tsx` | Oui | Comme 3 et 4. |
+| 8 | Mes données : confirmer avec son mot de passe | `web/pages/settings/MyDataCard.tsx` | **Non, champ natif** | Composant **sans œil** : c'est le mot de passe actuel, comme 5 ; `current-password`. |
+| 9 | Centre : mot de passe d'accès | `web/pages/center/CenterSettings.tsx` | **Non, champ natif** | Composant, œil après frappe, `new-password`, sans les règles du compte (c'est un mot de passe d'accès, 8 caractères au moins). |
+| 10 | Partager : accès protégé d'une démo | `web/pages/share/PasswordField.tsx` | Oui, **œil à part** | Composant. Exception écrite : la valeur générée par TutoClick sur demande de l'auteur peut être affichée et copiée, puisque l'auteur l'a demandée pour la donner. Une valeur ancienne, en revanche, s'ouvre masquée. |
+| 11 | Lecteur : démo protégée | `player/Gate.tsx` | Oui, **œil à part** | Version Preact du composant, œil après frappe. |
+| 12 | Console : clé d'un fournisseur d'IA | `web/pages/console/ConsoleModels.tsx` | **Non, champ natif** | Composant en variante « secret » : `autocomplete="off"`, pas de correcteur, œil après frappe. Une clé enregistrée n'est jamais renvoyée au navigateur : on n'affiche que ses 4 derniers caractères. |
+| 13 | Popup de l'extension : connexion | `extension/entrypoints/popup/index.html` | **Non, champ natif** | Version vanilla, œil après frappe, `current-password`, mêmes 32 px et même icône. |
+
+**Bilan du relevé** : 13 champs dans 10 écrans.
+- 7 utilisent déjà `PasswordInput` (1 à 7).
+- 2 ont un œil copié à part (10 et 11).
+- **4 sont des champs natifs sans œil** (8, 9, 12 et 13).
+
+La recette du composant passera sur les 13 champs.

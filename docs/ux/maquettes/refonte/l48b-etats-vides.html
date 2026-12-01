@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>États vides (lot L48-B) — TutoClick</title>
+<link rel="icon" href="../../brand-tutoclic/production/favicon.svg">
+<link rel="stylesheet" href="refonte.css">
+<link rel="stylesheet" href="ui2.css">
+<script src="ui2.js"></script>
+<style>
+  /* L48-B, reprise UI (composants §17). Spec : docs/ux/specs/l48b-etats-vides.md. Données fictives. */
+  .e-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 72px 24px; }
+  .e-empty > svg { color: var(--fd-color-text-muted); margin-bottom: 8px; }
+  .e-empty h2 { margin: 0; font-size: 22px; } .e-empty p { margin: 0; max-width: 440px; font-size: 15px; line-height: 1.5; color: var(--fd-color-text-muted); }
+  .e-empty .acts { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 16px; }
+  .e-link { all: unset; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--fd-color-primary); }
+  .e-check { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-radius: 16px; background: var(--fd-color-surface); font-size: 15px; }
+  .e-check b { flex: 1; font-weight: 600; } .e-check span { font-size: 14px; color: var(--fd-color-text-muted); }
+  .e-small { padding: 40px 24px; } .e-small h2 { font-size: 17px; } .e-small p { font-size: 14px; }
+  .e-cmp { display: flex; align-items: center; gap: 12px; padding: 20px 0 4px; font-size: 14px; color: var(--fd-color-text-muted); }
+  .e-tile { width: 440px; }
+  .e-stat { display: flex; flex-direction: column; gap: 8px; }
+  .e-stat h3 { margin: 0; font-size: 16px; }
+  .e-dlg { padding: 24px; display: flex; flex-direction: column; gap: 12px; width: 420px; background: var(--fd-color-surface); border-radius: 20px; box-shadow: 0 24px 64px rgb(8 10 14 / .18); }
+  .e-dlg h2 { margin: 0; font-size: 20px; } .e-dlg p { margin: 0; font-size: 15px; color: var(--fd-color-text-muted); }
+  .e-dlg .f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main class="u2">
+  <header class="u2-head"><div><small>Lot L48-B · Reprise UI</small><h1>États vides</h1><p>Un état vide dit ce qu’on peut faire et propose une seule action. Pas de bloc de statistiques vide, pas de choix multiples : le reste attend que l’utilisateur en ait besoin.</p></div></header>
+  <div id="a1"></div>
+  <section class="u2-sec"><h2>Mêmes règles, plus petit</h2><p>Dossier vide, recherche sans résultat, widget sans données, limite atteinte.</p><div class="u2-row" id="a2"></div></section>
+  <section class="u2-sec"><h2>En sombre et sur mobile</h2><div class="u2-row" id="a3"></div></section>
+</main>
+<script>
+  const { I, app, pair } = U2;
+  const empty = (h) => `<div class="u2-top"><div style="flex:1"><h1>Démos</h1></div></div>
+    <div class="e-check"><b>Prise en main de votre espace</b><span>2 étapes sur 7</span><button class="fd-btn fd-btn--ghost fd-btn--sm" type="button">Afficher</button></div>
+    <section class="u2-card e-empty" role="status">${I('grid', 40)}<h2>Créez votre première démo</h2><p>Ouvrez votre logiciel et lancez une capture : chaque clic devient une étape, avec sa bulle d’explication.</p><div class="acts"><button class="fd-btn fd-btn--primary fd-btn--lg" type="button">${I('plus')}Nouvelle démo</button><button class="e-link" type="button">Voir un exemple</button></div></section>`;
+  document.getElementById('a1').outerHTML = pair('Page Démos d’un espace neuf', app('demos', empty(), { h: 760 }), 'img/avant/l48b-demos-vide.png', 'Page Démos vide actuelle : grand bloc de statistiques vide, checklist dépliée', 'Le bouton du haut disparaît tant que la liste est vide : l’action principale est au centre, une seule fois. La checklist tient sur une ligne.');
+  const tile = (inner) => `<div class="u2-card e-tile">${inner}</div>`;
+  document.getElementById('a2').innerHTML =
+    tile(`<div class="e-empty e-small">${I('folder', 32)}<h2>Ce dossier est vide</h2><p>Glissez une démo ici, ou créez-la directement dans « Procédures ».</p><div class="acts"><button class="fd-btn" type="button">${I('plus')}Nouvelle démo ici</button></div></div>`) +
+    tile(`<div class="e-empty e-small" role="status">${I('search', 32)}<h2>Aucun résultat pour « fiche usager »</h2><p>2 filtres sont actifs.</p><div class="acts"><button class="e-link" type="button">Réinitialiser les filtres</button></div></div>`) +
+    tile(`<div class="e-stat"><h3>Étape par étape</h3><p class="e-cmp">${I('chart', 18)}Rien à analyser pour l’instant</p></div>`) +
+    `<div class="e-dlg" role="dialog" aria-labelledby="lm"><h2 id="lm">Stockage plein</h2><p>500 Mo sur 500 Mo. Supprimez des fichiers inutilisés, ou demandez plus à la DSI.</p><div class="f"><button class="fd-btn" type="button">Voir l’utilisation</button><button class="fd-btn fd-btn--primary" type="button">Demander plus</button></div></div>`;
+  document.getElementById('a3').innerHTML = `<div style="width:100%">${app('demos', empty(), { theme: 'dark', h: 720 })}</div><div class="u2-ph"><h1 style="margin:0;font-size:24px">Glossaire</h1><section class="u2-card e-empty" style="padding:48px 20px">${I('list', 36)}<h2 style="font-size:20px">Ajoutez votre premier terme</h2><p>L’ancien mot, le nouveau et une définition courte.</p><div class="acts"><button class="fd-btn fd-btn--primary" type="button">${I('plus')}Ajouter un terme</button><button class="e-link" type="button">Importer un fichier CSV</button></div></section></div>`;
+</script>
+</body>
+</html>
