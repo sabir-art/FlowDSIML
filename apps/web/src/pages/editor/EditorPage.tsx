@@ -501,6 +501,14 @@ export function EditorPage() {
     selection.kind === 'form' ? editor.forms.find((f) => f.id === selection.id) : undefined;
   // MOTION-01 §2 : la scène suit l'ouverture et la fermeture des panneaux (après l'ajustement au dock)
   const panelOpen = !!(selectedForm || (panel && panel !== 'blur'));
+  /** INSPECTOR-01 v1.1 : hotspot choisi sur une capture, sous-objet du panneau Points d'intérêt (retour ‹). */
+  const subHotspot = (() => {
+    if (selectedForm || panel !== 'hotspots' || selection.kind !== 'hotspot' || step?.kind !== 'image')
+      return null;
+    const list = editor.hotspots.filter((h) => h.step_id === step.id).sort((a, b) => a.position - b.position);
+    const i = list.findIndex((h) => h.id === selection.id);
+    return i < 0 ? null : { n: i + 1 };
+  })();
   useStageFlip(stageInner, `${panelOpen ? 1 : 0}|${dock.open ? 1 : 0}|${zoom}|${stepsCollapsed ? 1 : 0}`);
   // Le panneau n'entre en mouvement qu'après un geste : jamais d'animation au premier affichage
   const [panelMoves, setPanelMoves] = useState(false);
@@ -1499,7 +1507,21 @@ export function EditorPage() {
           <ToolPanel
             enter={panelMoves}
             id={selectedForm ? 'form' : panel!}
-            title={selectedForm ? t('editor.leadForm') : t(`editor.rail.${panel}`)}
+            title={
+              subHotspot
+                ? t('editor.hs.titleN', { n: subHotspot.n })
+                : selectedForm
+                  ? t('editor.leadForm')
+                  : t(`editor.rail.${panel}`)
+            }
+            back={
+              subHotspot
+                ? {
+                    label: t('editor.hs.backToList', { name: t('editor.rail.hotspots') }),
+                    onClick: () => setSelection({ kind: 'step' }),
+                  }
+                : undefined
+            }
             onClose={closePanel}
           >
             {panelBody()}

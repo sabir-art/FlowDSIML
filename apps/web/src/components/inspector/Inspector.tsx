@@ -31,8 +31,9 @@ export function SectionTitle({
   id?: string;
 }) {
   return (
-    <div className="sec-title" id={id}>
-      <span>{children}</span>
+    <div className="sec-title">
+      {/* L'identifiant est sur le texte seul : un groupe nommé par ce titre ne lit pas l'aide « ? » */}
+      <span id={id}>{children}</span>
       {help && <Help text={help} />}
       {scope && <span className="insp-scope">{scope}</span>}
       {action && <span className={scope ? undefined : 'insp-scope'}>{action}</span>}

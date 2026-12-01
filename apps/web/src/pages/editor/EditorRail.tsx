@@ -8,6 +8,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import '../../components/inspector/inspector.css';
 import { useTranslation } from 'react-i18next';
 import {
+  ChevronLeft,
   Flashlight,
   Crop,
   Droplet,
@@ -180,10 +181,13 @@ export function ToolPanel({
   title,
   onClose,
   enter = false,
+  back,
   children,
 }: {
   id: ToolId | 'form';
   title: string;
+  /** INSPECTOR-01 v1.1 (Jakob) : retour ‹ vers l'objet parent, pour un sous-objet (hotspot choisi). */
+  back?: { label: string; onClick: () => void };
   onClose: () => void;
   /** MOTION-01 §2.3 : le panneau entre en glissant (après un geste, jamais au premier affichage). */
   enter?: boolean;
@@ -200,6 +204,16 @@ export function ToolPanel({
         <div className="ed-tool__title">
           {/* Orbe v4 : place d'un orbe de 28 px avant le titre (l'assistant y rend le sien) */}
           <span className="ed-tool__lead" id="ed-tool-lead" />
+          {back && (
+            <button
+              type="button"
+              className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm ed-tool__back"
+              aria-label={back.label}
+              onClick={back.onClick}
+            >
+              <ChevronLeft aria-hidden="true" />
+            </button>
+          )}
           <h2 id="ed-tool-title" tabIndex={-1}>
             {title}
           </h2>

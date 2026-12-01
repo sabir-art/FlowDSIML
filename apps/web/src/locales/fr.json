@@ -978,7 +978,10 @@
       "showPrevAllInfo_other": "Le bouton « Précédent » sera affiché dans la bulle de {{count}} étapes, à partir de l’étape 2.",
       "showPrevDone_one": "Option appliquée à {{count}} étape.",
       "showPrevDone_other": "Option appliquée à {{count}} étapes.",
-      "labelsHelp": "Libellés vides : ceux du thème sont utilisés (« Précédent », « Suivant », « Terminer » à la dernière étape)."
+      "labelsHelp": "Libellés vides : ceux du thème sont utilisés (« Précédent », « Suivant », « Terminer » à la dernière étape).",
+      "guideShort": "Guidage",
+      "titleN": "Hotspot {{n}}",
+      "backToList": "Retour à {{name}}"
     },
     "variable": "Variable",
     "v2": "V2",
@@ -2102,7 +2105,11 @@
       "y": "Haut",
       "w": "Largeur",
       "h": "Hauteur",
-      "help": "En pourcentage de la capture. Vous pouvez aussi déplacer la zone sur le canevas, ou avec les flèches du clavier."
+      "help": "En pourcentage de la capture. Vous pouvez aussi déplacer la zone sur le canevas, ou avec les flèches du clavier.",
+      "xShort": "X",
+      "yShort": "Y",
+      "wShort": "L",
+      "hShort": "H"
     },
     "todo": {
       "title": "À compléter",
@@ -2264,7 +2271,8 @@
       "preview": "Aperçu",
       "new": "Nouvelle"
     },
-    "gateShort": "Lead"
+    "gateShort": "Lead",
+    "pulseShort": "Pulsation"
   },
   "status": {
     "draft": "Brouillon",

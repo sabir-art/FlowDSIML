@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { SectionTitle } from '../../../components/inspector/Inspector';
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -30,35 +31,36 @@ export function RectFields({
   const { t } = useTranslation();
   return (
     <div className="sec">
-      <div className="sec-title" id={`${id}-t`}>
+      <SectionTitle id={`${id}-t`} help={t('editor.rect.help')}>
         {t('editor.rect.title')}
-      </div>
-      <div className="zoom-pos" role="group" aria-labelledby={`${id}-t`}>
+      </SectionTitle>
+      {/* INSPECTOR-01 v1.1 : X / Y / L / H en 2 × 2, lettre en préfixe dans le champ (comme la Zone du Recadrage) */}
+      <div className="insp-xywh" role="group" aria-labelledby={`${id}-t`}>
         {KEYS.map((k) => (
-          <div key={k} className="field">
-            <label htmlFor={`${id}-${k}`}>{t(`editor.rect.${k}`)}</label>
-            <div className="input-affix-r">
-              <input
-                id={`${id}-${k}`}
-                className="input input-sm"
-                type="number"
-                min={k === 'w' || k === 'h' ? 1 : 0}
-                max={100}
-                step={1}
-                disabled={disabled}
-                value={Math.round(rect[k] * 1000) / 10}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (!Number.isFinite(v)) return;
-                  onChange(clampRect({ ...rect, [k]: v / 100 }));
-                }}
-              />
-              <span aria-hidden="true">%</span>
-            </div>
+          <div key={k} className="insp-xywh__f">
+            <label htmlFor={`${id}-${k}`}>
+              <span aria-hidden="true">{t(`editor.rect.${k}Short`)}</span>
+              <span className="sr-only">{t(`editor.rect.${k}`)}</span>
+            </label>
+            <input
+              id={`${id}-${k}`}
+              className="input input-sm"
+              type="number"
+              min={k === 'w' || k === 'h' ? 1 : 0}
+              max={100}
+              step={1}
+              disabled={disabled}
+              value={Math.round(rect[k] * 1000) / 10}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (!Number.isFinite(v)) return;
+                onChange(clampRect({ ...rect, [k]: v / 100 }));
+              }}
+            />
+            <span aria-hidden="true">%</span>
           </div>
         ))}
       </div>
-      <p className="help">{t('editor.rect.help')}</p>
     </div>
   );
 }

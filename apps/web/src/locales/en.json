@@ -978,7 +978,10 @@
       "showPrevAllInfo_other": "The “Previous” button will be shown in the tooltip of {{count}} steps, from step 2.",
       "showPrevDone_one": "Option applied to {{count}} step.",
       "showPrevDone_other": "Option applied to {{count}} steps.",
-      "labelsHelp": "Empty labels use the theme’s (“Previous”, “Next”, “Finish” on the last step)."
+      "labelsHelp": "Empty labels use the theme’s (“Previous”, “Next”, “Finish” on the last step).",
+      "guideShort": "Guidance",
+      "titleN": "Hotspot {{n}}",
+      "backToList": "Back to {{name}}"
     },
     "variable": "Variable",
     "v2": "V2",
@@ -2102,7 +2105,11 @@
       "y": "Top",
       "w": "Width",
       "h": "Height",
-      "help": "As a percentage of the screenshot. You can also move the area on the canvas, or with the arrow keys."
+      "help": "As a percentage of the screenshot. You can also move the area on the canvas, or with the arrow keys.",
+      "xShort": "X",
+      "yShort": "Y",
+      "wShort": "W",
+      "hShort": "H"
     },
     "todo": {
       "title": "To complete",
@@ -2264,7 +2271,8 @@
       "preview": "Preview",
       "new": "New"
     },
-    "gateShort": "Lead"
+    "gateShort": "Lead",
+    "pulseShort": "Pulse"
   },
   "status": {
     "draft": "Draft",
