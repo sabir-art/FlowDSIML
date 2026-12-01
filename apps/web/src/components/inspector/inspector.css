@@ -84,14 +84,15 @@
   grid-template-columns: var(--fd-insp-label-w) minmax(0, 1fr);
   align-items: center;
   column-gap: 8px;
-  row-gap: 4px;
+  row-gap: 8px;
   margin: 0;
 }
 :root .mk :is(.ed-tool, .blurm-side) .field + .field,
 :root .mk :is(.ed-tool, .blurm-side) .field + .setting,
 :root .mk :is(.ed-tool, .blurm-side) .setting + .field,
 :root .mk :is(.ed-tool, .blurm-side) .setting + .setting {
-  margin-top: 4px;
+  /* §18.6 (contrôle CI) : 8 px au moins entre deux lignes empilées */
+  margin-top: 8px;
 }
 :root .mk :is(.ed-tool, .blurm-side) .field > label,
 :root .mk :is(.ed-tool, .blurm-side) .field > .t-label,
@@ -141,6 +142,13 @@
 :root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel):not(.btn, :disabled):hover {
   background: var(--fd-insp-fill-hover);
 }
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input):focus {
+  /* FIELD-01 : un seul indicateur, bordure prune et trait intérieur de 1 px ; le fond ne change pas */
+  outline: none;
+  border-color: var(--fd-color-primary);
+  background: var(--fd-insp-fill);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
 :root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel)[aria-invalid='true'] {
   border-color: transparent;
   box-shadow: inset 0 0 0 1px var(--fd-color-danger);
@@ -172,10 +180,11 @@
   :is(.btn-secondary, .btn.line):not(:disabled):hover {
   background: var(--fd-insp-fill-hover);
 }
-:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line):focus-visible {
-  box-shadow:
-    inset 0 0 0 1px var(--fd-insp-action-line),
-    0 0 0 2px var(--fd-color-focus);
+:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line):focus-visible,
+:root .btn.line:focus-visible {
+  /* FIELD-01 : bordure prune et trait intérieur, aucune ombre extérieure */
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-primary);
 }
 /* Action qui dépend d'un groupe : 12 px sous le groupe */
 :root .mk :is(.ed-tool, .blurm-side) .insp-act {
@@ -236,7 +245,7 @@
   --fd-insp-label-w: 76px;
 }
 :root .mk :is(.ed-tool, .blurm-side) .insp-region .field + .field {
-  margin-top: 0;
+  margin-top: 8px;
 }
 .insp-region__title {
   display: flex;
@@ -477,46 +486,41 @@
   min-height: 28px;
 }
 
-/* Position et taille : 2 × 2, champ rempli de 32 px avec sa lettre en préfixe et l'unité en suffixe */
+/* Position et taille : 2 × 2. Le champ couvre toute la case (fond, focus FIELD-01) ; la lettre et l'unité sont
+   posées dessus, sans recevoir le clic (la lettre est le libellé : un clic dessus focalise le champ) */
 :root .mk :is(.ed-tool, .blurm-side) .insp-xywh {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 8px;
+  gap: 8px;
 }
 :root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f {
+  position: relative;
+  min-width: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f > label,
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f > span[aria-hidden] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background: var(--fd-insp-fill);
+  margin: 0;
   font-size: 12px;
   color: var(--fd-insp-label);
 }
-:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f:focus-within {
-  box-shadow: 0 0 0 2px var(--fd-color-focus);
-}
-:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f label {
-  margin: 0;
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f > label {
+  left: 10px;
   font-weight: 600;
-  color: var(--fd-insp-label);
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f > span[aria-hidden] {
+  right: 10px;
+  pointer-events: none;
 }
 :root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f .input {
-  flex: 1;
-  min-width: 0;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--fd-color-text);
-  font-size: 13px;
+  width: 100%;
+  padding: 0 26px 0 26px;
+  font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
-}
-:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f .input:focus {
-  outline: none;
-  box-shadow: none;
 }
 :root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f .input::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -785,21 +789,23 @@
   justify-content: center;
 }
 
-/* ===== Design : couleur sur un seul champ rempli « pastille + code + 100 % » ===== */
+/* ===== Design : couleur « pastille + code + 100 % ». Le champ du code couvre toute la ligne (focus FIELD-01) ;
+   la pastille (bouton de 28 px) et le « 100 % » sont posés dessus ===== */
 :root .mk :is(.ed-tool, .blurm-side) .insp-color {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 10px 0 2px;
-  border-radius: var(--fd-radius-control-sm);
-  background: var(--fd-insp-fill);
+  position: relative;
+  display: block;
+  min-width: 0;
 }
-:root .mk :is(.ed-tool, .blurm-side) .insp-color:focus-within {
-  box-shadow: 0 0 0 2px var(--fd-color-focus);
+:root .mk :is(.ed-tool, .blurm-side) .insp-color .input {
+  width: 100%;
+  padding: 0 48px 0 36px;
 }
 /* Pastille de 16 px (anneau de 1 px pour le blanc) dans une cible de 28 px */
 :root .mk :is(.ed-tool, .blurm-side) .insp-color .fd-color {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 1;
   width: 28px;
   height: 28px;
   border: 0;
@@ -808,20 +814,14 @@
     linear-gradient(var(--fd-color-value), var(--fd-color-value)) center / 14px 14px no-repeat,
     linear-gradient(var(--fd-insp-action-line), var(--fd-insp-action-line)) center / 16px 16px no-repeat;
 }
-:root .mk :is(.ed-tool, .blurm-side) .insp-color .input {
-  flex: 1;
-  min-width: 0;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-:root .mk :is(.ed-tool, .blurm-side) .insp-color .input:focus {
-  outline: none;
-  box-shadow: none;
-}
 .insp-color__a {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
   font-size: 12px;
   color: var(--fd-insp-label);
   font-variant-numeric: tabular-nums;
@@ -913,4 +913,19 @@
 }
 :root .mk .ed-tool .fmt-sec .fmt-actions {
   margin-top: 4px;
+}
+
+/* WCAG 2.4.11 : un pied collé en bas du panneau (Supprimer l'étape, Recadrer) ne masque jamais le contrôle
+   focalisé ; le défilement au focus garde la hauteur du pied libre */
+:root .mk .ed-tool__body {
+  scroll-padding-bottom: 72px;
+}
+/* Fenêtre du Flou : filet entre sections dessiné en ombre ; une bordure de section serait prise pour celle de
+   ses champs remplis (FIELD-01 : le champ porte seul son indicateur) */
+:root .mk .blurm-side .sec {
+  border-top: 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+:root .mk .blurm-side .sec:first-child {
+  box-shadow: none;
 }

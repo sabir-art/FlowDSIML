@@ -104,3 +104,17 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Raison** : spec EMPTY-01 §1 et §3 ; une démo d'exemple ne doit ni montrer un produit tiers ni créer de données.
 - **Contrôle** : `e2e/etats-vides.e2e.cjs` couvre 11 pages (clair, sombre, 1 440 et 390 px) ; `l48b-vides` ouvre
   la démo d'exemple dans le lecteur.
+
+## 01/12 · INSPECTOR-01 v1.1 : correctifs de la CI a11y de main
+
+- **Contexte** : la CI a11y (job 142772205007) refusait les nouveaux panneaux (FIELD-01, §18.6, 2.4.11,
+  débordement, MOTION-01).
+- **Choix** :
+  - 8 px entre deux lignes empilées (au lieu des 4 px de la Proximité v1.1) : la règle §18.6 contrôlée par la CI
+    prime ; l'écart reste plus petit que les 25 px entre sections, donc les groupes se lisent toujours ;
+  - champs à préfixe (X / Y / L / H, couleurs) : le vrai champ couvre la case et porte seul le focus FIELD-01 ;
+    la lettre, la pastille et l'unité sont posées dessus ;
+  - filets de la carte A/B et des sections de la fenêtre du Flou dessinés en ombre, pour qu'aucun ancêtre ne soit
+    pris pour le porteur du focus ;
+  - pied collé du panneau : `scroll-padding-bottom` sur le corps, le contrôle focalisé n'est jamais dessous.
+- **Raison** : demande du chef ; les contrôles CI sont la référence de mise en ligne.
