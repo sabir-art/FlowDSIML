@@ -44,7 +44,7 @@ const ok = (c, l) => {
   });
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
   const panel = await openTool(p, 'step');
-  const title = panel.getByLabel('Titre de l’étape').or(panel.getByLabel("Titre de l'étape")).first();
+  const title = panel.getByLabel('Titre de l’étape').or(panel.getByLabel('Titre de l’étape')).first();
   await title.waitFor();
   const state1 = () => p.locator('.ed-state').innerText();
   const current = () => state.tables.steps.filter((s) => s.demo_id === DEMO).map((s) => s.title);

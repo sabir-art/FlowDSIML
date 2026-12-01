@@ -34,8 +34,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await field.waitFor();
   const step = state.tables.steps.find((s) => s.demo_id === DEMO && s.kind === 'image');
   ok(
-    /^Capture d’écran : .+\.$/.test((await field.getAttribute('placeholder')) || ''),
-    'placeholder : texte par défaut',
+    /^Capture d’écran : .+[^.]$/.test((await field.getAttribute('placeholder')) || ''),
+    'placeholder : texte par défaut, sans point final (planche v1.1)',
   );
   ok((await field.getAttribute('maxlength')) === '250', '250 caractères au plus');
   ok(

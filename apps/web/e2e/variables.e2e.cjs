@@ -10,7 +10,7 @@
  * Usage : node e2e/variables.e2e.cjs (THEME=dark et SHOTS_DIR pour les captures)
  */
 const { chromium } = require('playwright');
-const { openHsFolds } = require('./editor-rail.cjs');
+const { openTool } = require('./editor-rail.cjs');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
@@ -141,9 +141,10 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   );
 
   // L46-bis : adresse du bouton d'action : Visiteur et Entreprise seulement, valeurs encodées
-  await openHsFolds(p);
-  await p.locator('#hs-cta-on').check();
-  const url = p.locator('.var-rte').filter({ has: p.locator('#hs-cta-u') });
+  // Recette INSPECTOR-01 v1.1 du 01/12 : le bouton d'action se règle dans le panneau Bouton d'action
+  await openTool(p, 'cta');
+  await p.locator('#st-cta-on').check();
+  const url = p.locator('.var-rte').filter({ has: p.locator('#st-cta-u') });
   await url.getByRole('button', { name: 'Insérer une variable' }).click();
   ok(
     (await cat.locator('.var-cat__group').allInnerTexts()).join('|') === 'Visiteur|Entreprise',
@@ -153,7 +154,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   ok(
     (await p
       .locator('.var-rte')
-      .filter({ has: p.locator('#hs-cta-l') })
+      .filter({ has: p.locator('#st-cta-l') })
       .count()) === 1,
     'libellé du bouton : « + Variable »',
   );

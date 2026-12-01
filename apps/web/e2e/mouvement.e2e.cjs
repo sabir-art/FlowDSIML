@@ -111,7 +111,7 @@ function act(target) {
     await page.waitForSelector('.ed-tool', { state: 'detached' });
   }
 
-  // ===== Ouverture de « Bouton d'action » =====
+  // ===== Ouverture de « Bouton d’action » =====
   const o = await page.evaluate(act, 'cta');
   const moving = o.frames.filter((f) => f.scale !== null);
   const start = o.before.scene.width / o.after.scene.width;

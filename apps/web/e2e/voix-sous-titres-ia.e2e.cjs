@@ -110,7 +110,7 @@ function prepare(over = {}) {
   };
   let fresh = true;
   const open = async (state) => {
-    // Une page neuve par scénario (même URL : sinon l'application n'est pas rechargée)
+    // Une page neuve par scénario (même URL : sinon l'application n’est pas rechargée)
     if (!fresh) {
       await page.close();
       page = await ctx.newPage();
