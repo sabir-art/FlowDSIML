@@ -103,7 +103,8 @@
   scrollbar-width: none;
   min-height: 22px;
 }
-.var-rte__area[data-placeholder] > p:first-child::before {
+/* Texte indicatif : attr() lit l'attribut de l'élément qui porte le pseudo-élément, donc la zone elle-même */
+.var-rte__area[data-placeholder]::before {
   content: attr(data-placeholder);
   float: left;
   height: 0;

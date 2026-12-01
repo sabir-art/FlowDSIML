@@ -1954,3 +1954,135 @@
   height: 32px;
   gap: 4px;
 }
+
+/* ===== Recette : aperçu de la bulle aux mesures de .bub (source UX c5ce2924) ===== */
+:root .mk .ed-tool .st-bubble {
+  padding: 14px;
+}
+:root .mk .ed-tool .st-bubble__card {
+  gap: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: #080808;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.12);
+}
+:root .mk .ed-tool .st-bubble .field > .var-rte--single,
+:root .mk .ed-tool .st-bubble .var-rte {
+  height: auto;
+  min-height: 0;
+}
+:root .mk .ed-tool .st-bubble .var-rte--single .ProseMirror {
+  font: 700 13px / 1.45 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble .var-field + .var-field {
+  margin-top: 2px;
+}
+:root .mk .ed-tool .st-bubble .var-rte:not(.var-rte--single) .ProseMirror {
+  font: 400 12.5px / 1.45 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble__foot {
+  margin-top: 8px;
+  font: 400 11px / 1 var(--fd-font-sans);
+  color: #5f6b78;
+}
+:root .mk .ed-tool .st-bubble__btn {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #a3195b;
+  color: #fff;
+  font: 600 11px / 1.45 var(--fd-font-sans);
+}
+/* Variable dans la bulle : pastille bleue de l'aperçu (.bub .var) */
+:root .mk .ed-tool .st-bubble .var-chip {
+  padding: 0 4px;
+  background: #edf6fc;
+  color: #1e6a95;
+}
+/* « ? » à 4 px du libellé, partout (titres de section, lignes, interrupteurs) */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
+  gap: 4px;
+}
+/* Le bouton « ? » a 4 px de marge intérieure autour de son icône : 0 px d'écart en plus après le libellé */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title > .insp-help {
+  margin-left: -4px;
+}
+:root
+  .mk
+  :is(.ed-tool, .blurm-side)
+  :is(label, .label, .fd-switch__text, .insp-slide__k, .t-label)
+  > .insp-help,
+:root .mk :is(.ed-tool, .blurm-side) :is(.hs-showprev__text, .ab-row > .label) > .insp-help {
+  margin-left: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-switch__text, .hs-showprev__text, .ab-row > .label) {
+  gap: 0;
+}
+:root .mk .ed-tool .field.var-field--stacked > label.label {
+  gap: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch__help {
+  margin-left: 0;
+}
+
+/* ===== Recette Voix off ===== */
+/* Onde : les barres se répartissent jusqu'à 12 px de la durée */
+:root .mk .ed-tool .vo-wave {
+  justify-content: space-between;
+  margin-right: 4px;
+}
+/* 8 px du compteur à la région « Synthèse », 12 px de la région à « Régénérer la voix » */
+:root .mk .ed-tool .vo-panel .vo-count {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .vo-panel .vo-count + .insp-region,
+:root .mk .ed-tool .vo-panel .field + .insp-region {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel .insp-region + * {
+  margin-top: 12px;
+}
+/* Lecteur : lignes de 32 px au pas de 40 (8 px entre les lignes, §18.6), segmenté Style centré */
+:root .mk .ed-tool .vo-demo .vo-row {
+  min-height: 32px;
+  height: 32px;
+  padding-block: 0;
+  align-items: center;
+}
+:root .mk .ed-tool .vo-demo .vo-row + .vo-row {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel:has(> .insp-region) {
+  row-gap: 0;
+}
+:root .mk .ed-tool .vo-panel > .insp-region {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel > .insp-region + * {
+  margin-top: 12px;
+}
+/* Liste sans valeur (« Aucun ») : texte gris, comme un texte indicatif (planche v1.1) */
+:root .mk .ed-tool .fd-sel.is-empty {
+  color: var(--fd-insp-meta);
+}
+/* Points d'intérêt : « Ajouter un hotspot » à 32 px (recette du lot 4) */
+:root .mk .ed-tool .sec--list > .btn.line {
+  min-height: 32px;
+  height: 32px;
+}
+/* « Généré par IA, à vérifier » et « Modifier dans l'aperçu » sur une ligne (planche v1.1) */
+:root .mk .ed-tool .st-bubble__meta {
+  flex-wrap: nowrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention {
+  gap: 4px;
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention svg {
+  width: 12px;
+  height: 12px;
+}
+:root .mk .ed-tool .st-bubble__meta .link-button {
+  padding: 0;
+}

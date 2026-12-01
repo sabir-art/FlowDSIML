@@ -10,7 +10,8 @@ import './inspector.css';
 /** Aide « ? » de 13 px : infobulle au survol et au focus (moteur commun des infobulles, Échap la ferme). */
 export function Help({ text, label }: { text: string; label?: string }) {
   return (
-    <button type="button" className="insp-help" aria-label={label ?? text} data-tip={text}>
+    // data-gap-exempt (§18.6) : le « ? » suit son libellé à 4 px (planche v1.1, recette du 01/12)
+    <button type="button" className="insp-help" aria-label={label ?? text} data-tip={text} data-gap-exempt="">
       <CircleQuestionMark size={13} aria-hidden="true" />
     </button>
   );

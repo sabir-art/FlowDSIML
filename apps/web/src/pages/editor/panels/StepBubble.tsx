@@ -30,13 +30,6 @@ const placeOf = (h: HotspotRow): Place =>
     : 'auto';
 const btnOf = (h: HotspotRow): Btn => asAction(h.action).type as Btn;
 
-/** Résumé « Automatique · Suivant » des lignes Position et Bouton (section repliée du Hotspot). */
-export function useBubbleSummary(hotspot: HotspotRow) {
-  const { t } = useTranslation();
-  const p = placeOf(hotspot);
-  return `${p === 'auto' ? t('editor.bubble.auto') : t(`editor.placement_${p}`)} · ${t(`editor.bubble.btn_${btnOf(hotspot)}`)}`;
-}
-
 /**
  * INSPECTOR-01 v1.1 (planche « Contenu de l'étape ») : aperçu de la bulle, modifiable sur place (titre et texte,
  * variables en pastille), puis la mention IA et « Modifier dans l'aperçu ». En tête d'Étape et du Hotspot.
@@ -116,7 +109,7 @@ export function BubblePreview({ idPrefix, editor, step, index, hotspot, catalog,
       <div className="st-bubble__meta">
         <span className="st-bubble__ai">
           {/* L30-02 : repère « IA » jusqu'à la prochaine modification manuelle */}
-          <AiBadge fieldKey={`hs:${hotspot.id}:body`} text={hotspot.body} marked={aiMarked} />
+          {!aiMarked && <AiBadge fieldKey={`hs:${hotspot.id}:body`} text={hotspot.body} />}
           {aiMarked && (
             <span className="ai-mention st-ai-mention">
               <Sparkles aria-hidden="true" />
