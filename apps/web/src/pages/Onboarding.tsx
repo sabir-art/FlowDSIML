@@ -288,7 +288,7 @@ export function Onboarding() {
           <span className="obx-ws__logo">{initials(name || '?')}</span>
           <b>{name || t('onboarding.name')}</b>
         </span>
-        {[t('nav.demos'), t('nav.paths'), t('nav.analytics')].map((x) => (
+        {[t('nav.demos'), t('nav.center'), t('nav.analytics')].map((x) => (
           <span key={x} className="obx-side__item">
             {x}
           </span>
