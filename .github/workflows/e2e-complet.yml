@@ -54,6 +54,8 @@ jobs:
           failed=""
           total=0
           for f in e2e/*.e2e.cjs; do
+            # Déjà lancé à chaque push par ci.yml (8 parts) : la nuit ne garde que les autres.
+            grep -q "node $f" ../../.github/workflows/ci.yml && continue
             total=$((total + 1))
             echo "::group::$f"
             rc=0
