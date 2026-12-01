@@ -93,6 +93,30 @@
   - le bouton garde le focus FIELD-01 ;
   - à 390 px, les 3 étapes passent l'une sous l'autre.
 
+### 2.4 bis Disposition et largeurs (retour du client du 01/12 : « garder un œil sur la carte »)
+
+Sur la première planche, la carte était posée **dans la colonne des réglages** (700 px) : chaque étape n'avait que 210 px, le titre « Créez une formation » passait sur deux lignes, l'aide sur trois, et le bouton débordait de l'étape. Corrigé ainsi (planche `planche-guide-v2.png`, captures `captures-v2/`, injectées dans la vraie page) :
+
+- **Place** : la carte est **au-dessus des deux colonnes** (réglages et aperçu), sur toute la largeur du contenu de la page. Elle ne partage plus la colonne des réglages.
+- **Largeur minimale d'une étape : 280 px.** Les 3 étapes sont côte à côte seulement si la carte fait **au moins 880 px** de large (3 × 280 + 2 × 12 d'écart + marges) ; en dessous, elles passent **l'une sous l'autre**. Le seuil se règle par une requête de conteneur sur la carte, pas sur la largeur de l'écran.
+- **Mesuré** :
+
+| Fenêtre | Largeur de la carte | Disposition | Étape |
+| --- | --- | --- | --- |
+| 1 024 px | ≈ 895 px, moins les marges : sous le seuil | **Liste** : une ligne par étape (pastille, titre et aide, bouton à droite) | toute la largeur |
+| 1 280 px | ≈ 1 150 px | **3 colonnes** | ≈ 360 px |
+| 1 440 px | ≈ 1 120 px (barre latérale dépliée) | **3 colonnes** | ≈ 350 px |
+
+- **Hiérarchie des textes** (de haut en bas) :
+  1. phrase d'explication, 15 px, 70 caractères par ligne au plus ;
+  2. dans chaque étape : pastille numérotée de 28 px, **titre 15 px 600, toujours sur une ligne** à ces largeurs ;
+  3. état en **pastille** de 12 px 600 sous le titre (« À faire maintenant », « Fait »), et pas en texte coloré seul ;
+  4. aide 13,5 px atténuée, **2 lignes au plus** en colonnes, 1 ligne en liste ;
+  5. bouton sous l'aide en colonnes, à droite de l'étape en liste ; **jamais plus large que l'étape**.
+- **Étape « à faire maintenant »** : fond de marque léger sur toute l'étape, bouton compris. Les autres étapes ont un filet de 1 px.
+- **3 étapes faites** : la carte se replie en **une ligne** (coche, « Les 3 étapes sont faites. Votre centre est publié ; la progression des apprenants est dans Apprenants. », « Gérer les formations », « Masquer le guide »). EN : « All 3 steps are done. Your centre is published; learner progress is in Learners. »
+- **e2e** à ajouter : à 1 024, 1 280 et 1 440 px, aucun titre d'étape sur deux lignes, aide sur 2 lignes au plus, bouton entièrement dans son étape, disposition en liste sous 880 px de carte.
+
 ### 2.5 Grille de décision (AGENT-01 §0, appliquée ici)
 
 | Changement | Valeur | Risque pour l'expérience | Clarté | Décision |
