@@ -5,6 +5,8 @@ import { useToast } from '../../../components/Toast';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { FULL_CROP, RATIOS, applyCrop, ratioLabel, sameSize, type CropRatio } from './crop';
+import { Link2, RotateCcw, Unlink2 } from 'lucide-react';
+import { Preview, SectionTitle } from '../../../components/inspector/Inspector';
 
 /** L25-02 : brouillon du recadrage, partagé entre le canevas et le panneau. */
 export type CropDraft = { rect: CropRect; ratio: CropRatio; scope: 'step' | 'all' };
@@ -176,6 +178,8 @@ export function CropPanel({
 }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
+  // « Lier » : largeur et hauteur gardent leurs proportions
+  const [link, setLink] = useState(false);
   const W = step.image_width ?? 1280;
   const H = step.image_height ?? 800;
   const same = sameSize(editor.steps, step);
@@ -203,13 +207,46 @@ export function CropPanel({
     if (draft.scope === 'all' && others > 0) toast(t('editor.crop.othersUnchanged', { count: others }));
     onClose();
   };
+  // INSPECTOR-01 v1.1 : L / H / X / Y en 2 × 2 avec la lettre en préfixe, comme Position et taille
+  const field = (
+    id: string,
+    short: string,
+    label: string,
+    value: number,
+    max: number,
+    set: (v: number) => void,
+  ) => (
+    <div className="insp-xywh__f">
+      <label htmlFor={id}>
+        <span aria-hidden="true">{short}</span>
+        <span className="sr-only">{label}</span>
+      </label>
+      <input
+        id={id}
+        className="input input-sm num"
+        type="number"
+        min={id === 'crop-x' || id === 'crop-y' ? 0 : 1}
+        max={max}
+        value={value}
+        onChange={(e) => set(Number(e.target.value))}
+      />
+    </div>
+  );
   return (
     <div className="sp-panel crop-panel">
+      {/* Position sérielle : l'aperçu du cadrage en tête */}
+      {step.image_path && (
+        <div className="sec">
+          <Preview
+            src={editor.imageUrls[step.image_path]}
+            alt={t('editor.crop.dims', { w: nf(pw), h: nf(ph) })}
+            frame={draft.rect}
+            dim={0.45}
+          />
+        </div>
+      )}
       <div className="sec">
-        <div className="sec-title">{t('editor.crop.title')}</div>
-        <span className="t-label" id="crop-fmt">
-          {t('editor.crop.format')}
-        </span>
+        <SectionTitle id="crop-fmt">{t('editor.crop.format')}</SectionTitle>
         <div className="segmented" role="radiogroup" aria-labelledby="crop-fmt">
           {(['free', '16:9', '4:3', '1:1'] as const).map((k) => (
             <button
@@ -230,71 +267,42 @@ export function CropPanel({
             </button>
           ))}
         </div>
-        <div className="crop-size">
-          <div className="field">
-            <label className="t-label" htmlFor="crop-w">
-              {t('editor.crop.width')}
-            </label>
-            <input
-              id="crop-w"
-              className="input input-sm num"
-              type="number"
-              min={1}
-              max={W}
-              value={pw}
-              onChange={(e) => setSize(Number(e.target.value) || 1, ph)}
-            />
-          </div>
-          <div className="field">
-            <label className="t-label" htmlFor="crop-h">
-              {t('editor.crop.height')}
-            </label>
-            <input
-              id="crop-h"
-              className="input input-sm num"
-              type="number"
-              min={1}
-              max={H}
-              value={ph}
-              onChange={(e) => setSize(pw, Number(e.target.value) || 1)}
-            />
-          </div>
-          <div className="field">
-            <label className="t-label" htmlFor="crop-x">
-              {t('editor.crop.left')}
-            </label>
-            <input
-              id="crop-x"
-              className="input input-sm num"
-              type="number"
-              min={0}
-              max={W - pw}
-              value={px}
-              onChange={(e) => setPos(Number(e.target.value) || 0, py)}
-            />
-          </div>
-          <div className="field">
-            <label className="t-label" htmlFor="crop-y">
-              {t('editor.crop.top')}
-            </label>
-            <input
-              id="crop-y"
-              className="input input-sm num"
-              type="number"
-              min={0}
-              max={H - ph}
-              value={py}
-              onChange={(e) => setPos(px, Number(e.target.value) || 0)}
-            />
-          </div>
+      </div>
+      <div className="sec">
+        <SectionTitle
+          id="crop-zone"
+          help={t('editor.crop.help')}
+          action={
+            <button
+              type="button"
+              className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+              aria-pressed={link}
+              aria-label={t('editor.crop.link')}
+              data-tip={t('editor.crop.link')}
+              onClick={() => setLink((l) => !l)}
+            >
+              {link ? <Link2 aria-hidden="true" /> : <Unlink2 aria-hidden="true" />}
+            </button>
+          }
+        >
+          {t('editor.crop.zone')}
+        </SectionTitle>
+        <div className="insp-xywh" role="group" aria-labelledby="crop-zone">
+          {field('crop-w', t('editor.crop.wShort'), t('editor.crop.width'), pw, W, (v) =>
+            setSize(v || 1, link ? Math.round(((v || 1) * ph) / pw) : ph),
+          )}
+          {field('crop-h', t('editor.crop.hShort'), t('editor.crop.height'), ph, H, (v) =>
+            setSize(link ? Math.round(((v || 1) * pw) / ph) : pw, v || 1),
+          )}
+          {field('crop-x', 'X', t('editor.crop.left'), px, W - pw, (v) => setPos(v || 0, py))}
+          {field('crop-y', 'Y', t('editor.crop.top'), py, H - ph, (v) => setPos(px, v || 0))}
         </div>
-        <p className="help">{t('editor.crop.help')}</p>
         <p className="sr-only" aria-live="polite">
           {t('editor.crop.dims', { w: nf(pw), h: nf(ph) })}
         </p>
-        <span className="t-label" id="crop-scope">
-          {t('editor.crop.applyTo')}
-        </span>
+      </div>
+      <div className="sec">
+        <SectionTitle id="crop-scope">{t('editor.crop.applyTo')}</SectionTitle>
         <div className="segmented" role="radiogroup" aria-labelledby="crop-scope">
           <button
             type="button"
@@ -316,22 +324,24 @@ export function CropPanel({
         {draft.scope === 'all' && others > 0 && (
           <p className="help">{t('editor.crop.allHelp', { count: others })}</p>
         )}
-        <div className="crop-actions">
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setDraft({ ...draft, ratio: 'free', rect: FULL_CROP })}
-          >
-            {t('editor.crop.reset')}
-          </button>
-          <span className="sp" />
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={apply}>
-            {t('editor.crop.apply')}
-          </button>
-        </div>
+      </div>
+      {/* Position sérielle : ce qui conclut au pied ; Annuler à contour */}
+      <div className="insp-foot crop-actions">
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => setDraft({ ...draft, ratio: 'free', rect: FULL_CROP })}
+        >
+          <RotateCcw aria-hidden="true" />
+          {t('editor.crop.reset')}
+        </button>
+        <span className="sp" />
+        <button type="button" className="btn btn-sm line" onClick={onClose}>
+          {t('common.cancel')}
+        </button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={apply}>
+          {t('editor.crop.apply')}
+        </button>
       </div>
     </div>
   );

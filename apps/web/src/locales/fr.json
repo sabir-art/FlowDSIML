@@ -1783,7 +1783,11 @@
       "handle_sw": "Poignée bas gauche",
       "handle_w": "Poignée gauche",
       "left": "Gauche (px)",
-      "top": "Haut (px)"
+      "top": "Haut (px)",
+      "zone": "Zone",
+      "wShort": "L",
+      "hShort": "H",
+      "link": "Lier largeur et hauteur"
     },
     "frame": {
       "title": "Cadre du navigateur",
