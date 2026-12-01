@@ -1,9 +1,11 @@
 ---
 title: Le centre de formation
 section: Centre de formation
-summary: Un catalogue de vos parcours
+summary: La page publique de vos formations
 ---
 
-Le centre de formation est une page qui regroupe vos parcours publiés, à une adresse propre à votre espace.
+Le centre de formation est la page publique où vos apprenants trouvent vos formations et suivent leur progression, à une adresse propre à votre espace.
 
-Choisissez les parcours affichés, leur ordre et l’apparence de la page dans **Centre de formation**. Les apprenants y retrouvent leur progression.
+1. Créez une formation dans **Gérer les formations** : choisissez des démos publiées, chacune devient un module.
+2. Dans **Centre de formation** › **Formations visibles**, cochez la formation et choisissez l’ordre.
+3. Cliquez sur **Publier le centre**. Les apprenants s’inscrivent et suivent la formation ; leur progression est dans **Apprenants**.
