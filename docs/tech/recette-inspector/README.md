@@ -1,0 +1,8 @@
+# Recette INSPECTOR-01 v1.1 : captures de l'application
+
+Chaque image met côte à côte la vignette de la planche v1.1 (`docs/ux/propositions/inspector-01/`) et le panneau
+de l'application, ouvert à 1 440 px en thème clair, sur le faux Supabase et des données fictives.
+
+| Panneau | Captures | Écarts connus |
+| --- | --- | --- |
+| 1. Voix off | `01-voix-off-voix-en-place.png`, `01-voix-off-nouvelle-voix.png` | voir `docs/tech/decisions-autonomes.md`, entrée « Voix off fidèle à la planche » |

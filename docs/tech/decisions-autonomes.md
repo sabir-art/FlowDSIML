@@ -118,3 +118,22 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
     pris pour le porteur du focus ;
   - pied collé du panneau : `scroll-padding-bottom` sur le corps, le contrôle focalisé n'est jamais dessous.
 - **Raison** : demande du chef ; les contrôles CI sont la référence de mise en ligne.
+
+## 01/12 · INSPECTOR-01 v1.1 : Voix off fidèle à la planche
+
+- **Contexte** : le client exige la reprise à l'identique des planches v1.1 ; premier panneau du plan de recette.
+- **Choix** : structure, ordre, libellés et composants de `v1-1-planche-voix-off.png` repris tels quels (carte
+  « Voix en place · Antoine » sans orbe, durée seule au repos, Texte lu rempli avec « 53 car. · ≈ 5 s », région
+  « Synthèse » avec la liste Langue à drapeau et la voix compacte, carte « Nouvelle voix » à contour de marque avec
+  Régénérer en bouton icône de 28 px et « Garder l'actuelle » à contour, « Lecture auto », « Sous-titres », pied
+  « Retirer la voix » collé en bas). La mention de la synthèse vocale passe dans l'aide « ? » de Texte lu, la
+  planche n'en ayant pas sur Voix.
+- **Écarts restants** :
+  - 8 px entre Langue et Voix (au lieu de 4) : règle §18.6 de la CI, voir l'entrée des correctifs a11y ;
+  - pastille de variable « Nom de l'entreprise » en couleur de marque (catalogue des variables L46) au lieu de
+    « Entreprise » en bleu sur la planche : le libellé vient de la donnée, le style est celui du catalogue partagé ;
+  - voix par défaut « Camille » au lieu d'« Antoine » : donnée fictive du seed, pas un écart d'interface ;
+  - boutons de la région à 32 px (au lieu de 40 px auparavant) : taille des contrôles de la planche (C4).
+- **Contrôle** : `voix-off`, `voix-sous-titres-ia`, `interrupteur-lecture`, `inspecteur` (PANELS=voice),
+  `champs-focus`, `espacements` et `defilement-horizontal` filtrés sur l'éditeur ; captures dans
+  `docs/tech/recette-inspector/`.
