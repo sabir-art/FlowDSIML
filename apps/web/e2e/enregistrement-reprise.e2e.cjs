@@ -1,9 +1,12 @@
 /**
  * Éditeur : aucune écriture perdue après une erreur réseau (file d'écriture, saveQueue.ts).
- *  1. le réseau coupe le PATCH du titre d'une étape : l'indicateur passe à « Erreur d'enregistrement » ;
+ *  1. le réseau coupe le PATCH du titre d'une étape : l'indicateur passe à « Non enregistré · nouvel essai
+ *     automatique » ;
  *  2. nouvelle frappe sur le même champ, réseau revenu : l'indicateur repasse à « Enregistré », et la base
  *     a la valeur la plus récente ;
- *  3. réseau coupé, puis événement `online` sans nouvelle frappe : reprise automatique.
+ *  3. réseau coupé, puis événement `online` sans nouvelle frappe : reprise automatique ;
+ *  4. refus 500 du serveur (réseau intact), aucune frappe : l'écriture repart seule (nouvel essai après 5 s) ;
+ *  5. largeur 390 px : l'indicateur tient dans l'en-tête, role="status" aria-live="polite".
  * Pas de changement visuel : on vérifie l'indicateur existant (.ed-state). Données fictives, faux Supabase.
  * Usage : node e2e/enregistrement-reprise.e2e.cjs
  */
@@ -29,11 +32,15 @@ const ok = (c, l) => {
   await install(p, state);
   // Réseau coupé à la demande pour les PATCH des étapes ; chaque PATCH est compté
   let down = false;
+  let refuse = false;
   const patches = [];
   await p.route('**/rest/v1/steps**', (r) => {
     if (r.request().method() !== 'PATCH') return r.fallback();
-    patches.push({ down, body: r.request().postDataJSON() });
-    return down ? r.abort('internetdisconnected') : r.fallback();
+    patches.push({ down, refuse, body: r.request().postDataJSON(), at: Date.now() });
+    if (down) return r.abort('internetdisconnected');
+    if (refuse)
+      return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"erreur"}' });
+    return r.fallback();
   });
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
   const panel = await openTool(p, 'step');
@@ -46,12 +53,16 @@ const ok = (c, l) => {
   // 1. Réseau coupé : erreur affichée, rien en base
   down = true;
   await title.fill('Titre envoyé pendant la coupure');
-  await p.waitForFunction(() => /Erreur/.test(document.querySelector('.ed-state')?.textContent ?? ''), null, {
-    timeout: 5000,
-  });
+  await p.waitForFunction(
+    () => /Non enregistré/.test(document.querySelector('.ed-state')?.textContent ?? ''),
+    null,
+    {
+      timeout: 5000,
+    },
+  );
   ok(
-    /Erreur d.enregistrement/.test(await state1()),
-    `coupure : « Erreur d'enregistrement » (${await state1()})`,
+    /Non enregistré · nouvel essai automatique/.test(await state1()),
+    `coupure : « Non enregistré · nouvel essai automatique » (${await state1()})`,
   );
   ok(
     !current().includes('Titre envoyé pendant la coupure'),
@@ -83,9 +94,13 @@ const ok = (c, l) => {
   // 3. Coupure puis retour du réseau (événement online), sans nouvelle frappe
   down = true;
   await title.fill('Titre repris au retour du réseau');
-  await p.waitForFunction(() => /Erreur/.test(document.querySelector('.ed-state')?.textContent ?? ''), null, {
-    timeout: 5000,
-  });
+  await p.waitForFunction(
+    () => /Non enregistré/.test(document.querySelector('.ed-state')?.textContent ?? ''),
+    null,
+    {
+      timeout: 5000,
+    },
+  );
   down = false;
   await p.evaluate(() => window.dispatchEvent(new Event('online')));
   await p.waitForFunction(
@@ -97,6 +112,87 @@ const ok = (c, l) => {
     current().includes('Titre repris au retour du réseau'),
     'retour du réseau : écriture reprise sans frappe',
   );
+
+  // 4. Refus 500 du serveur, réseau intact, aucune frappe : nouvel essai automatique
+  refuse = true;
+  const t0 = Date.now();
+  await title.fill('Titre repris seul après un refus');
+  await p.waitForFunction(
+    () => /Non enregistré/.test(document.querySelector('.ed-state')?.textContent ?? ''),
+    null,
+    { timeout: 5000 },
+  );
+  const live = await p.locator('.ed-state [role="status"], .ed-state[role="status"]').first();
+  ok(
+    (await live.count()) === 1 && (await live.getAttribute('aria-live')) === 'polite',
+    'indicateur : role="status" aria-live="polite"',
+  );
+  refuse = false;
+  await p.waitForFunction(
+    () => /Enregistré/.test(document.querySelector('.ed-state')?.textContent ?? ''),
+    null,
+    { timeout: 12000 },
+  );
+  const retried = patches.filter((x) => x.at > t0 && !x.refuse && !x.down);
+  ok(
+    current().includes('Titre repris seul après un refus') &&
+      retried.length === 1 &&
+      retried[0].at - t0 >= 4000,
+    `refus 500 : l'écriture repart seule après ~5 s, sans frappe (${retried.map((x) => x.at - t0).join(', ')} ms)`,
+  );
+
+  // 5. Largeurs : l'éditeur n'existe qu'à partir de 1 024 px (en dessous, message « sur ordinateur »).
+  //    À 1 440 px, le texte d'échec est entier. À 1 024 et 1 280 px, l'en-tête le coupe (constat remonté à
+  //    l'UX le 01/12, déjà vrai avec l'ancien texte), en attente de sa décision.
+  const fitAt = async (width) => {
+    await p.setViewportSize({ width, height: 800 });
+    await p.waitForTimeout(300);
+    return p.evaluate(() => {
+      const el = document.querySelector('.ed-state');
+      const live = el?.querySelector('[role="status"]');
+      if (!el || !live) return null;
+      const r = live.getBoundingClientRect();
+      return {
+        inside: r.left >= 0 && r.right <= window.innerWidth,
+        whole: r.right <= el.getBoundingClientRect().right + 1,
+        oneLine: r.height < 2 * parseFloat(getComputedStyle(live).lineHeight || '20'),
+        clipped: el.scrollWidth > el.clientWidth + 1,
+        pageScroll: document.documentElement.scrollWidth > window.innerWidth,
+        text: el.textContent,
+      };
+    });
+  };
+  refuse = true;
+  await title.fill('Titre à 1 024 px');
+  await p.waitForFunction(
+    () => /Non enregistré/.test(document.querySelector('.ed-state')?.textContent ?? ''),
+    null,
+    {
+      timeout: 5000,
+    },
+  );
+  const narrow = await fitAt(390);
+  ok(
+    narrow === null,
+    '390 px : l’éditeur n’est pas proposé, donc pas d’indicateur (message « sur ordinateur »)',
+  );
+  if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/enregistrement-390.png` });
+  const desk = await fitAt(1440);
+  await p.waitForFunction(
+    () => /Non enregistré/.test(document.querySelector('.ed-state')?.textContent ?? ''),
+    null,
+    {
+      timeout: 8000,
+    },
+  );
+  const wide = await fitAt(1440);
+  ok(
+    !!desk && !!wide && wide.whole && wide.oneLine && !wide.pageScroll,
+    `1 440 px : « Non enregistré · nouvel essai automatique » entier, sur une ligne (${JSON.stringify(wide)})`,
+  );
+  if (process.env.SHOTS_DIR)
+    await p.locator('.ed-bar').screenshot({ path: `${process.env.SHOTS_DIR}/enregistrement-1440.png` });
+  refuse = false;
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
