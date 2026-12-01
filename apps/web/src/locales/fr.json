@@ -640,6 +640,7 @@
     "save_saving": "Enregistrement…",
     "save_saved": "Enregistré",
     "save_error": "Non enregistré · nouvel essai automatique",
+    "save_errorShort": "Non enregistré",
     "toolSelect": "Sélection",
     "preview": "Aperçu",
     "share": "Partager",

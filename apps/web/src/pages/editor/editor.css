@@ -3711,15 +3711,77 @@
   font-size: 12px;
   line-height: 15px;
 }
+/* SAVE-01 : l'auteur et le statut cèdent la place ; l'état d'enregistrement jamais */
 .mk .ed-state__author {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .mk .ed-state__st {
   display: inline-flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-weight: 500;
+}
+.mk .ed-state__st > i {
+  flex: none;
+}
+.mk .ed-state__st-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk .ed-save {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.mk .ed-save__ic {
+  flex: none;
+}
+.mk .ed-save--saving .ed-save__ic {
+  animation: ed-save-spin 1s linear infinite;
+}
+.mk .ed-save--error {
+  color: var(--fd-color-warning);
+  font-weight: 500;
+}
+@keyframes ed-save-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk .ed-save--saving .ed-save__ic {
+    animation: none;
+  }
+}
+/* Sous 1 280 px : l'auteur et son point disparaissent, le statut ne garde que sa pastille ; le bloc de gauche
+   resserre ses écarts (à 1 024 px, la colonne ne fait que 181 px et « Enregistrement… » doit tenir entier) */
+@media (max-width: 1279px) {
+  .mk .ed-bar__l {
+    gap: 4px;
+  }
+  .mk .ed-state__author,
+  .mk .ed-state__author + span[aria-hidden] {
+    display: none;
+  }
+  .mk .ed-state__st {
+    flex: none;
+  }
+  .mk .ed-state__st-txt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 .mk .ed-state__st > i {
   width: 7px;

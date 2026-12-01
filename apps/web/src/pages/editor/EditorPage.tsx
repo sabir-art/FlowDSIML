@@ -25,7 +25,11 @@ import {
   Users,
   Play,
   EyeOff,
+  LoaderCircle,
+  CloudCheck,
+  CloudOff,
 } from 'lucide-react';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 import {
   EditorRail,
   SHORTCUT_ORDER,
@@ -140,6 +144,9 @@ const CrumbLink = (p: { to: string; className?: string; title?: string; children
 );
 
 export function EditorPage() {
+  // SAVE-01 : sous 1 280 px, le statut de publication ne garde que sa pastille (texte en sr-only + infobulle),
+  // et « Démos » que sa flèche
+  const narrowBar = useMediaQuery('(max-width: 1279px)');
   const { t } = useTranslation();
   const { demoId = '' } = useParams();
   const { can, current: ws } = useWorkspace();
@@ -690,6 +697,13 @@ export function EditorPage() {
     (publishedAt !== null && Date.parse(editor.demo.updated_at) > Date.parse(publishedAt) + 2000);
   /** Auteur de la démo (ligne sous le titre), quand son nom est connu. */
   const author = editor.demo.created_by ? (names[editor.demo.created_by] ?? null) : null;
+  const saveSt = editor.saveState === 'idle' ? 'saved' : editor.saveState;
+  const SaveIcon = saveSt === 'saving' ? LoaderCircle : saveSt === 'error' ? CloudOff : CloudCheck;
+  const pubLabel = unpublished
+    ? editor.demo.status === 'published'
+      ? t('editor.unpublishedChanges')
+      : t('editor.notPublished')
+    : t(`status.${editor.demo.status}`);
   // L48-E §2 : outils sans objet pour l'étape : visibles, désactivés, avec la raison
   const capOnly = t('editor.rail.why.capture');
   const noStep = step ? undefined : t('editor.rail.why.noStep');
@@ -907,7 +921,13 @@ export function EditorPage() {
         {/* Lot 3 : retour « Démos », filet, titre modifiable sur place (crayon), puis auteur, statut et
             enregistrement sur une ligne de 12 px */}
         <div className="ed-bar__l">
-          <BackButton to="/" label={t('demos.title')} ariaLabel={t('editor.backToDemos')} as={CrumbLink} />
+          <BackButton
+            to="/"
+            label={t('demos.title')}
+            ariaLabel={t('editor.backToDemos')}
+            iconOnly={narrowBar}
+            as={CrumbLink}
+          />
           <span className="ed-vsep" aria-hidden="true" />
           {/* §18.6 : titre et ligne d'état forment un bloc (19 + 15 px, maquette du lot 3) */}
           <div className="ed-tt" data-gap-exempt="">
@@ -936,17 +956,29 @@ export function EditorPage() {
               )}
               <span
                 className={`ed-state__st${editor.demo.status === 'published' && !unpublished ? ' is-pub' : ''}`}
+                data-tip={narrowBar ? pubLabel : undefined}
               >
                 <i aria-hidden="true" />
-                {unpublished
-                  ? editor.demo.status === 'published'
-                    ? t('editor.unpublishedChanges')
-                    : t('editor.notPublished')
-                  : t(`status.${editor.demo.status}`)}
+                <span className="ed-state__st-txt">{pubLabel}</span>
               </span>
               <span aria-hidden="true">·</span>
-              <span role="status" aria-live="polite">
-                {t(`editor.save_${editor.saveState === 'idle' ? 'saved' : editor.saveState}`)}
+              {/* SAVE-01 : l'état d'enregistrement n'est jamais coupé ni masqué ; icône d'état ; en échec, texte
+                  court à l'écran, texte entier annoncé (sr-only) et en infobulle */}
+              <span
+                className={`ed-save ed-save--${saveSt}`}
+                data-tip={saveSt === 'error' ? t('editor.save_error') : undefined}
+              >
+                <SaveIcon className="ed-save__ic" size={14} aria-hidden="true" />
+                <span role="status" aria-live="polite">
+                  {saveSt === 'error' ? (
+                    <>
+                      <span aria-hidden="true">{t('editor.save_errorShort')}</span>
+                      <span className="sr-only">{t('editor.save_error')}</span>
+                    </>
+                  ) : (
+                    t(`editor.save_${saveSt}`)
+                  )}
+                </span>
               </span>
             </span>
           </div>

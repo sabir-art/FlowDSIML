@@ -640,6 +640,7 @@
     "save_saving": "Saving…",
     "save_saved": "Saved",
     "save_error": "Not saved · retrying automatically",
+    "save_errorShort": "Not saved",
     "toolSelect": "Select",
     "preview": "Preview",
     "share": "Share",
