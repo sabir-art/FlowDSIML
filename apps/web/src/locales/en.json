@@ -1897,7 +1897,7 @@
       "remove": "Delete rule {{n}}",
       "add": "Add a rule",
       "help": "Read in order: the first match applies. A missing variable counts as empty. Up to 8 rules.",
-      "src_var": "Variable {{key}}",
+      "src_var": "{{key}}",
       "src_answer": "Answer to step {{n}}",
       "src_score": "Quiz score (%)",
       "src_ab": "A/B variant",
@@ -1915,7 +1915,8 @@
       "railUrl": "link",
       "titleShort": "Rules",
       "elseShort": "Otherwise",
-      "goTo": "Go to"
+      "goTo": "Go to",
+      "missingShort": "Choose a destination"
     },
     "dataset": {
       "title": "Dataset",

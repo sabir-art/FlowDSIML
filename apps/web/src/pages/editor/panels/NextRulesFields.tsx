@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CornerDownRight, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { CircleAlert, CornerDownRight, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Help } from '../../../components/inspector/Inspector';
 import type { ChoiceAction, RuleCond } from '@flowdsiml/manifest';
 import { Button, Select } from '@flowdsiml/ui';
@@ -170,34 +170,37 @@ export function NextRulesFields({
                 />
               )}
             </div>
+            {/* Planche v1.1 : « Si {{company}} ▾ » et « est ▾ » sur une ligne, la valeur dessous */}
             <div className="br-row br-if">
-              <span className="br-k">{t('editor.rules.if')}</span>
-              <Select
-                aria-label={t('editor.rules.source', { n: k + 1 })}
-                disabled={readOnly}
-                value={sourceValue(r.cond)}
-                onChange={(e) => setSource(k, e.target.value)}
-              >
-                {editor.variables.map((v) => (
-                  <option key={v.id} value={`var:${v.key}`}>
-                    {t('editor.rules.src_var', { key: `{{${v.key}}}` })}
-                  </option>
-                ))}
-                {r.cond.source === 'var' && !editor.variables.some((v) => v.key === r.cond.key) && (
-                  <option value={sourceValue(r.cond)}>
-                    {t('editor.rules.src_var', { key: `{{${r.cond.key ?? ''}}}` })}
-                  </option>
-                )}
-                {menus.map(({ s, j }) => (
-                  <option key={s.id} value={`answer:${s.id}`}>
-                    {t('editor.rules.src_answer', { n: j + 1 })}
-                  </option>
-                ))}
-                <option value="score">{t('editor.rules.src_score')}</option>
-                <option value="ab">{t('editor.rules.src_ab')}</option>
-              </Select>
-            </div>
-            <div className="br-row nr-cond">
+              <span className="br-pre">
+                <span className="br-k" aria-hidden="true">
+                  {t('editor.rules.if')}
+                </span>
+                <Select
+                  aria-label={t('editor.rules.source', { n: k + 1 })}
+                  disabled={readOnly}
+                  value={sourceValue(r.cond)}
+                  onChange={(e) => setSource(k, e.target.value)}
+                >
+                  {editor.variables.map((v) => (
+                    <option key={v.id} value={`var:${v.key}`}>
+                      {t('editor.rules.src_var', { key: `{{${v.key}}}` })}
+                    </option>
+                  ))}
+                  {r.cond.source === 'var' && !editor.variables.some((v) => v.key === r.cond.key) && (
+                    <option value={sourceValue(r.cond)}>
+                      {t('editor.rules.src_var', { key: `{{${r.cond.key ?? ''}}}` })}
+                    </option>
+                  )}
+                  {menus.map(({ s, j }) => (
+                    <option key={s.id} value={`answer:${s.id}`}>
+                      {t('editor.rules.src_answer', { n: j + 1 })}
+                    </option>
+                  ))}
+                  <option value="score">{t('editor.rules.src_score')}</option>
+                  <option value="ab">{t('editor.rules.src_ab')}</option>
+                </Select>
+              </span>
               <Select
                 className="nr-op"
                 aria-label={t('editor.rules.op', { n: k + 1 })}
@@ -211,8 +214,8 @@ export function NextRulesFields({
                   </option>
                 ))}
               </Select>
-              {valueField(r, k)}
             </div>
+            <div className="br-row nr-cond">{valueField(r, k)}</div>
             {/* Connexité : la flèche relie la condition à sa destination */}
             <div className="br-row br-then">
               <span className="br-k">
@@ -232,8 +235,9 @@ export function NextRulesFields({
               </span>
             </div>
             {missing && (
-              <p className="field-error" id={errId}>
-                {t('editor.rules.missing')}
+              <p className="field-error br-err" id={errId}>
+                <CircleAlert aria-hidden="true" />
+                {t('editor.rules.missingShort')}
               </p>
             )}
           </div>
