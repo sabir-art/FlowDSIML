@@ -205,7 +205,7 @@ function audit() {
       // « hotspot » : le sous-objet du panneau Points d'intérêt (premier point de l'étape choisi)
       const panel = await openTool(p, tool === 'hotspot' ? 'hotspots' : tool).catch(() => null);
       if (panel && tool === 'hotspot') {
-        await panel.locator('.sp-item').first().click();
+        await panel.locator('.insp-li--btn').first().click();
         await panel.getByRole('button', { name: /^Retour à / }).waitFor();
       }
       if (!panel) {

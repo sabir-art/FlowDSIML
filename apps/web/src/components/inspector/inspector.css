@@ -520,3 +520,29 @@
 :root .mk .ed-tool .segmented + .fd-switch {
   margin-top: 8px;
 }
+
+/* Ligne de liste cliquable : toute la ligne est le bouton, chevron à droite */
+.insp-li--btn {
+  width: 100%;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.insp-li--btn:hover {
+  background: var(--fd-insp-fill-hover);
+}
+.insp-li--btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+.insp-li__chev {
+  flex: none;
+  color: var(--fd-insp-meta);
+}
+.insp-list {
+  display: flex;
+  flex-direction: column;
+}

@@ -981,7 +981,8 @@
       "labelsHelp": "Empty labels use the theme’s (“Previous”, “Next”, “Finish” on the last step).",
       "guideShort": "Guidance",
       "titleN": "Hotspot {{n}}",
-      "backToList": "Back to {{name}}"
+      "backToList": "Back to {{name}}",
+      "onStep": "On this step"
     },
     "variable": "Variable",
     "v2": "V2",

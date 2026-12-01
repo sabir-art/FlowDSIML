@@ -163,22 +163,27 @@ export function Fold({
   );
 }
 
-/** Ligne de liste de 36 px (hotspots, zones) avec la pastille numérotée du canevas. */
+/**
+ * Ligne de liste de 36 px (hotspots, zones) avec la pastille numérotée du canevas. Avec `onClick`, toute la ligne est
+ * un bouton (Fitts) terminé par un chevron ; sinon, un conteneur qui peut porter ses propres actions.
+ */
 export function ListRow({
   num,
   selected,
   children,
   meta,
   actions,
+  onClick,
 }: {
   num?: number;
   selected?: boolean;
   children: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
+  onClick?: () => void;
 }) {
-  return (
-    <div className={`insp-li${selected ? ' is-selected' : ''}`}>
+  const inner = (
+    <>
       {num !== undefined && (
         <span className="insp-li__num" aria-hidden="true">
           {num}
@@ -186,6 +191,24 @@ export function ListRow({
       )}
       <span className="insp-li__grow">{children}</span>
       {meta && <span className="insp-li__meta">{meta}</span>}
+    </>
+  );
+  const cls = `insp-li${selected ? ' is-selected' : ''}`;
+  if (onClick)
+    return (
+      <button
+        type="button"
+        className={`${cls} insp-li--btn`}
+        aria-current={selected || undefined}
+        onClick={onClick}
+      >
+        {inner}
+        <ChevronRight size={14} aria-hidden="true" className="insp-li__chev" />
+      </button>
+    );
+  return (
+    <div className={cls}>
+      {inner}
       {actions}
     </div>
   );

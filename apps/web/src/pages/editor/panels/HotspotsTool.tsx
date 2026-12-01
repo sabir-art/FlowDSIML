@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Target } from 'lucide-react';
+import { Plus, Target } from 'lucide-react';
+import { ListRow, SectionTitle } from '../../../components/inspector/Inspector';
 import type { DemoEditor } from '../useDemoEditor';
 import type { Selection, StepRow } from '../types';
 import { HotspotPanel } from './HotspotPanel';
@@ -71,29 +72,33 @@ export function HotspotsTool({
     );
   return (
     <div className="sp-panel">
-      {/* §18.6 : 12 px entre la liste et « Ajouter un hotspot », 4 px entre les lignes (gap du conteneur) */}
+      {/* INSPECTOR-01 v1.1 : lignes de 36 px avec la pastille du canevas ; « Ajouter » à contour, 12 px dessous */}
       <div className="sec sec--list">
+        <SectionTitle scope={hotspots.length > 0 ? hotspots.length : undefined}>
+          {t('editor.hs.onStep')}
+        </SectionTitle>
         {hotspots.length === 0 && readOnly && <p className="help">{t('editor.noHotspot')}</p>}
         {hotspots.length > 0 && (
-          <div className="sec-list">
+          <div className="insp-list">
             {hotspots.map((h, i) => (
-              <button
+              <ListRow
                 key={h.id}
-                type="button"
-                className="field-row sp-item"
+                num={i + 1}
+                meta={h.style === 'spotlight' ? t('editor.hs.typeZone') : t('editor.hs.typeHotspot')}
                 onClick={() => setSelection({ kind: 'hotspot', id: h.id })}
               >
-                <Target aria-hidden="true" />
-                <span className="grow">
-                  {i + 1}. {h.title || t('editor.untitled')}
-                </span>
-              </button>
+                {h.title || t('editor.untitled')}
+              </ListRow>
             ))}
           </div>
         )}
         {!readOnly && (
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onAdd}>
-            <Target aria-hidden="true" />
+          <button
+            type="button"
+            className={`btn btn-sm line btn-block${hotspots.length ? ' insp-act' : ''}`}
+            onClick={onAdd}
+          >
+            <Plus aria-hidden="true" />
             {t('editor.addHotspot')}
           </button>
         )}

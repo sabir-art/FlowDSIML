@@ -981,7 +981,8 @@
       "labelsHelp": "Libellés vides : ceux du thème sont utilisés (« Précédent », « Suivant », « Terminer » à la dernière étape).",
       "guideShort": "Guidage",
       "titleN": "Hotspot {{n}}",
-      "backToList": "Retour à {{name}}"
+      "backToList": "Retour à {{name}}",
+      "onStep": "Sur cette étape"
     },
     "variable": "Variable",
     "v2": "V2",
