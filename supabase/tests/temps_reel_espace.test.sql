@@ -43,13 +43,13 @@ insert into public.events (workspace_id, demo_id, visitor_id, session_id, type, 
   ((select ws from ctx), '00000000-0000-0000-0000-0000000327d1', 'v-2', 's-2', 'demo_view', 0, 'mobile', 'FR', now() - interval '2 minutes'),
   -- Onboarding : une démo terminée il y a 10 min (hors du direct, dans le fil), une vue il y a 20 min
   ((select ws from ctx), '00000000-0000-0000-0000-0000000327d2', 'v-3', 's-3', 'demo_view', 0, 'desktop', 'BE', now() - interval '20 minutes'),
-  ((select ws from ctx), '00000000-0000-0000-0000-0000000327d2', 'v-3', 's-3', 'demo_complete', 0, 'desktop', 'BE', now() - interval '10 minutes'),
+  ((select ws from ctx), '00000000-0000-0000-0000-0000000327d2', 'v-3', 's-3', 'demo_complete', 0, 'desktop', 'BE', greatest(now() - interval '10 minutes', date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris')),
   -- Dossier restreint : un visiteur en direct
   ((select ws from ctx), '00000000-0000-0000-0000-0000000327d3', 'v-4', 's-4', 'demo_view', 0, 'desktop', 'FR', now() - interval '3 minutes'),
   -- Trop ancien pour le fil (plus d'une heure)
   ((select ws from ctx), '00000000-0000-0000-0000-0000000327d2', 'v-5', 's-5', 'demo_view', 0, 'desktop', 'FR', now() - interval '3 hours');
 insert into public.leads (workspace_id, demo_id, visitor_id, email, created_at)
-  values ((select ws from ctx), '00000000-0000-0000-0000-0000000327d1', 'v-1', 'camille@acme.example', now() - interval '90 seconds');
+  values ((select ws from ctx), '00000000-0000-0000-0000-0000000327d1', 'v-1', 'camille@acme.example', greatest(now() - interval '90 seconds', date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris'));
 
 -- ===== Éditrice : tout l'espace =====
 select pg_temp.login('00000000-0000-0000-0000-0000000327a1');
