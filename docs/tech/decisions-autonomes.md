@@ -86,3 +86,21 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   - Recadrage : « Lier » largeur et hauteur est désactivé par défaut (la saisie libre reste le cas courant).
 - **Raison** : specs et lois de l'UX d'abord ; on ne retire pas une fonction livrée sans décision écrite.
 - **Contrôle** : `apps/web/e2e/inspecteur.e2e.cjs` (277 contrôles, clair et sombre, Flou compris), ajouté à la CI.
+
+## 01/12 · EMPTY-01 : démo d'exemple et pages de liste
+
+- **Contexte** : « Voir un exemple » était grisé (« Bientôt »), faute de démo d'exemple ; la règle L48-B mettait
+  « Nouvelle démo » au centre de l'état vide et la retirait de l'en-tête.
+- **Choix** :
+  - démo d'exemple = produit fictif maison « Acme CRM » (`apps/web/scripts/example-demo/crm.html`), capturé en
+    démo statique embarquée (`public/help/example-crm[-en]/`) par `scripts/example-capture.cjs`, et jouée par le
+    lecteur réel en aperçu dans la fenêtre des visites (aucune statistique, aucune donnée créée dans l'espace) ;
+  - EMPTY-01 prime sur L48-B : l'action de création reste dans l'en-tête, même liste vide ; l'état vide n'a que
+    des actions qui font autre chose (« Voir un exemple », « Ajouter un formulaire » qui mène à l'éditeur) ;
+  - Apprenants et Centre : le bouton « Créer une formation » de l'état vide ouvrait le même panneau que « Gérer
+    les formations » de l'en-tête : retiré ; « Gérer les formations » est affiché même sans formation ;
+  - Commentaires d'une étape : variante compacte (une ligne), sans aperçu ;
+  - aperçus faits de briques sans dégradé (le socle et le masque restent la seule exception de la spec).
+- **Raison** : spec EMPTY-01 §1 et §3 ; une démo d'exemple ne doit ni montrer un produit tiers ni créer de données.
+- **Contrôle** : `e2e/etats-vides.e2e.cjs` couvre 11 pages (clair, sombre, 1 440 et 390 px) ; `l48b-vides` ouvre
+  la démo d'exemple dans le lecteur.

@@ -2,13 +2,14 @@ import { ScrollX } from '../../components/ScrollX';
 import { formatDateTime } from '../../lib/format';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { YesNo } from '../../components/YesNo';
-import { Download, Inbox, Plus, Trash2 } from 'lucide-react';
+import { Download, Plus, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toCsv } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, Empty } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState } from '@flowdsiml/ui';
+import { LeadsPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { supabase } from '../../lib/supabase';
 import { check, useAction } from '../../lib/useAction';
@@ -93,17 +94,15 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
       {leads.length === 0 && q.trim() ? (
         <NoMatch what="lead" query={q} filters={0} />
       ) : leads.length === 0 ? (
-        <Empty
+        // EMPTY-01 : aperçu ; « Ajouter un formulaire » mène ailleurs (éditeur), action secondaire
+        <EmptyState
           level={3}
-          icon={<Inbox />}
-          title={t('leads.empty')}
+          preview={<LeadsPreview />}
+          title={t('leads.emptyTitle')}
           body={t(demoId ? 'leads.emptyHintDemo' : 'leads.emptyHint')}
           action={
             can('demo.edit') ? (
-              <Link
-                className="fd-btn fd-btn--primary"
-                to={demoId ? `/demos/${demoId}/edit?tab=settings` : '/'}
-              >
+              <Link className="fd-btn" to={demoId ? `/demos/${demoId}/edit?tab=settings` : '/'}>
                 <span className="fd-btn__icon" aria-hidden="true">
                   <Plus />
                 </span>

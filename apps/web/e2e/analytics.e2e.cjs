@@ -197,13 +197,17 @@ const DEMO2 = '0b5c1f0e-0000-4000-8000-000000000002';
   await page.locator('dialog[open]').getByRole('button', { name: 'Supprimer' }).click();
   await page.waitForTimeout(500);
   ok(state.tables.leads.length === 0, 'suppression d’un lead (RGPD)');
-  await page.waitForSelector('#an-panel-leads .fd-empty');
+  // EMPTY-01 : état vide commun avec l'aperçu ; « Ajouter un formulaire » en action secondaire
+  await page.waitForSelector('#an-panel-leads .fd-es');
   ok(
-    /prospects/.test(await page.textContent('#an-panel-leads .fd-empty')) &&
+    /prospects/.test(await page.textContent('#an-panel-leads .fd-es')) &&
+      (await page.locator('#an-panel-leads .fd-es__base[aria-hidden="true"]').count()) === 1 &&
       (await page
-        .locator('#an-panel-leads .fd-empty a.fd-btn--primary', { hasText: 'Ajouter un formulaire' })
+        .locator('#an-panel-leads .fd-es a.fd-btn:not(.fd-btn--primary)', {
+          hasText: 'Ajouter un formulaire',
+        })
         .count()) === 1,
-    'ANA-09 : état vide avec « Ajouter un formulaire »',
+    'ANA-09 : état vide avec aperçu et « Ajouter un formulaire »',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/leads.png` });
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

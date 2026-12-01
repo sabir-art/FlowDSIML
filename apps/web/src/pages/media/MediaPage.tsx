@@ -17,7 +17,8 @@ import {
   Stamp,
   Trash2,
 } from 'lucide-react';
-import { Button, Modal } from '@flowdsiml/ui';
+import { Button, EmptyState, Modal } from '@flowdsiml/ui';
+import { MediaPreview } from '../../components/EmptyPreviews';
 import { foldText } from '@flowdsiml/core';
 import { AppPage } from '../../components/AppPage';
 import { FileDropzone } from '../../components/FileDropzone';
@@ -165,7 +166,14 @@ export function MediaPage() {
           onClose={() => setFull(false)}
         />
       )}
-      {empty && !editable && <p className="mp-none">{t('media.noneYet')}</p>}
+      {/* EMPTY-01 : la zone d'import (en haut) est l'action ; l'état vide montre ce que la médiathèque contiendra */}
+      {empty && (
+        <EmptyState
+          preview={<MediaPreview />}
+          title={t('media.emptyTitle')}
+          body={editable ? t('media.emptyBody') : t('media.noneYet')}
+        />
+      )}
       {/* Médiathèque vide : seulement la zone d'import (ni recherche ni filtres sur une liste vide) */}
       {!empty && files !== null && (
         <>

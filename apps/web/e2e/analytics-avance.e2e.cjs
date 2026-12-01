@@ -432,7 +432,14 @@ const live = (n) => ({
   // ===== L19-05 / 06 : alertes =====
   await page.locator('.an-more').click();
   await page.getByRole('menuitem', { name: 'Alertes' }).click();
-  await page.getByText(/Aucune alerte/).waitFor();
+  // EMPTY-01 : état vide commun avec l'aperçu d'une alerte ; « Nouvelle alerte » dans la barre seulement
+  const alEmpty = page.locator('.fd-es').filter({ hasText: 'Créez votre première alerte' });
+  await alEmpty.waitFor();
+  ok(
+    (await alEmpty.locator('.fd-es__base[aria-hidden="true"]').count()) === 1 &&
+      (await alEmpty.getByRole('button').count()) === 0,
+    'alertes : état vide avec aperçu, sans bouton répété',
+  );
   await page.getByRole('button', { name: 'Nouvelle alerte' }).click();
   const dlg = page.getByRole('dialog', { name: 'Nouvelle alerte' });
   await pick(dlg.getByLabel('Quand'), 'completion_below');

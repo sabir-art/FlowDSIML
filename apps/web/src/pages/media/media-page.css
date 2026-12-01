@@ -21,10 +21,6 @@
   color: var(--fd-color-text-muted);
   white-space: nowrap;
 }
-.mp-none {
-  margin: 0;
-  color: var(--fd-color-text-muted);
-}
 .mp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

@@ -16,7 +16,7 @@ import {
   Trash2,
   WifiOff,
 } from 'lucide-react';
-import { Button, Composer, Empty, Switch } from '@flowdsiml/ui';
+import { Button, Composer, EmptyState, Switch } from '@flowdsiml/ui';
 import { useAuth } from '../../../auth/AuthProvider';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { useConfirm } from '../../../components/ConfirmDialog';
@@ -387,13 +387,8 @@ export function CommentsPanel({
               ))}
             </div>
           ) : forStep.length === 0 ? (
-            <Empty
-              variant="compact"
-              level={3}
-              icon={<MessageSquare />}
-              title={t('editor.comments.emptyTitle')}
-              body={t('editor.comments.emptyBody')}
-            />
+            // EMPTY-01 : vide dans un panneau, une ligne de texte gris
+            <EmptyState size="compact" title={t('editor.comments.emptyTitle')} />
           ) : visible.length === 0 ? (
             <div className="cm-state">
               <span className="fd-icon-chip" aria-hidden="true">

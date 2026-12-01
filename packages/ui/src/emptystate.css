@@ -43,7 +43,8 @@
   width: 20px;
   height: 20px;
 }
-.fd-es__title {
+/* .fd-es .fd-es__title : passe devant les titres de page génériques (.mk h2) */
+.fd-es .fd-es__title {
   margin: 24px 0 0;
   font: 600 16px / 1.4 var(--fd-font-sans);
   color: var(--fd-color-text);

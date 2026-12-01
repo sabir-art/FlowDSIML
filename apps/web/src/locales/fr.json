@@ -3158,7 +3158,8 @@
         "ch_slack": "Slack",
         "slackHelp": "Un administrateur doit d’abord connecter Slack dans Intégrations.",
         "chWebhookLabel": "Webhook",
-        "emptyTitle": "Créez votre première alerte"
+        "emptyTitle": "Créez votre première alerte",
+        "emptyBody": "Soyez prévenu d’un nouveau lead ou d’une baisse de complétion, par e-mail ou dans l’app."
       },
       "filtersNotApplied": "Les filtres ne s’appliquent pas encore à cet onglet."
     },
@@ -5188,7 +5189,9 @@
       "workspaceLogo": "Logo de l’espace",
       "centerLogo": "Logo du centre de formation"
     },
-    "clearSearch": "Effacer la recherche"
+    "clearSearch": "Effacer la recherche",
+    "emptyTitle": "La médiathèque est vide",
+    "emptyBody": "Logos, images, vidéos et PDF importés ici servent dans toutes les démos de l’espace."
   },
   "soon": {
     "badge": "Bientôt disponible",

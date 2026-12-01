@@ -1,4 +1,4 @@
-import { Plus, Trash2, Users } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,8 @@ import { check, useAction } from '../../lib/useAction';
 import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { YesNo } from '../../components/YesNo';
-import { Empty, Status } from '@flowdsiml/ui';
+import { EmptyState, Status } from '@flowdsiml/ui';
+import { LeadsPreview } from '../../components/EmptyPreviews';
 
 interface LeadRow {
   id: string;
@@ -98,15 +99,12 @@ export function LeadsMkTable({
   if (!res) return null;
   if (res.total === 0)
     return (
-      <Empty
-        icon={<Users />}
+      <EmptyState
+        preview={<LeadsPreview />}
         title={t('leads.emptyTitle')}
         body={t('leads.emptyBody')}
         action={
-          <Link
-            className="fd-btn fd-btn--primary"
-            to={formDemo ? `/demos/${formDemo}/edit?tab=settings` : '/'}
-          >
+          <Link className="fd-btn" to={formDemo ? `/demos/${formDemo}/edit?tab=settings` : '/'}>
             <Plus aria-hidden="true" />
             {t('leads.addForm')}
           </Link>
