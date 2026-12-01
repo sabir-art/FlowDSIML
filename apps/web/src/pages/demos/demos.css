@@ -1709,20 +1709,6 @@ button.nd-src:focus-visible {
   cursor: grab;
 }
 
-/* L48-B : « Voir un exemple » désactivé (pas encore de démo d'exemple), « Bientôt » en texte */
-/* L48-B : « Voir un exemple · Bientôt » centré sur la hauteur du bouton principal */
-.demos-example {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: center;
-}
-.demos-example .link-button[aria-disabled='true'] {
-  color: var(--fd-color-text-muted);
-  text-decoration: none;
-  cursor: default;
-}
-
 /* §18.4 : étape de la prise en main pas encore disponible (texte, pas de bouton) */
 .onb-soon {
   flex: none;

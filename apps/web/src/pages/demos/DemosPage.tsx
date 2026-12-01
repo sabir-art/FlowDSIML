@@ -45,10 +45,12 @@ import {
   Users,
   Shapes,
   Upload,
-  Box,
+  Play,
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, Empty, PageHeader, Select, Status } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState, PageHeader, Select, Status } from '@flowdsiml/ui';
+import { DemosPreview, FolderPreview, SandboxPreview } from '../../components/EmptyPreviews';
+import { TourDialog } from '../../help/TourDialog';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { completionRate, contentType, countTrend, rateTrend, type ContentType } from '@flowdsiml/core';
 import { TypeBadge } from '../../components/TypeBadge';
@@ -152,6 +154,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const publicPage = usePublicPageList(current?.id);
   const ws = current!;
   const [demos, setDemos] = useState<Demo[] | null>(null);
+  // EMPTY-01 : démo d'exemple fictive (Acme CRM), jouée par le lecteur en aperçu
+  const [example, setExample] = useState(false);
   const onb = useOnboarding({ deferred: true });
   // L32 : erreur de la requête de démarrage (carte d'erreur, « Réessayer »)
   const [loadError, setLoadError] = useState(false);
@@ -688,8 +692,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   <span className="ph-wide">{t('demos.installExtension')}</span>
                 </Link>
               )}
-            {/* L48-B : liste vide, une seule action principale (au centre de l'état vide) */}
-            {editable && !(demos && demos.length === 0) && (
+            {/* EMPTY-01 : l'action de création est toujours dans l'en-tête, même liste vide (jamais répétée
+                dans l'état vide) */}
+            {editable && (
               <Button
                 variant="primary"
                 icon={<Plus />}
@@ -1241,61 +1246,37 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               )}
 
               {demos.length === 0 && sandbox ? (
-                <Empty
-                  icon={<Box />}
+                // EMPTY-01 : l'action « Nouveau Sandbox » est dans l'en-tête, jamais répétée ici
+                <EmptyState
+                  preview={<SandboxPreview />}
                   title={t('sandboxPage.emptyTitle')}
                   body={t('sandboxPage.emptyBody')}
-                  action={
-                    editable ? (
-                      <Button variant="primary" icon={<Plus />} onClick={openNew}>
-                        {t('sandboxPage.new')}
-                      </Button>
-                    ) : undefined
-                  }
                 />
               ) : demos.length === 0 ? (
-                // L48-B : une seule action au centre, « Nouvelle démo », et « Voir un exemple » (pas encore de
-                // démo d'exemple : lien désactivé, « Bientôt » en texte)
-                <Empty
-                  icon={<LayoutGrid />}
+                // EMPTY-01 : aperçu du résultat ; « Nouvelle démo » reste dans l'en-tête ; « Voir un exemple »
+                // ouvre la démo d'exemple fictive (Acme CRM) dans le lecteur, sans statistiques
+                <EmptyState
+                  preview={<DemosPreview />}
                   title={editable ? t('demos.empty.title') : t('demos.empty.titleViewer')}
                   body={editable ? t('demos.empty.body') : t('demos.empty.bodyViewer')}
                   action={
-                    editable ? (
-                      <Button variant="primary" icon={<Plus />} onClick={openNew}>
-                        {t('demos.new')}
-                      </Button>
-                    ) : undefined
-                  }
-                  secondary={
-                    editable ? (
-                      <span className="demos-example">
-                        <span className="link-button" role="link" aria-disabled="true">
-                          {t('demos.empty.example')}
-                        </span>{' '}
-                        <span className="soon-text">{t('shell.soon')}</span>
-                      </span>
-                    ) : undefined
+                    <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
+                      {t('demos.empty.example')}
+                    </Button>
                   }
                 />
               ) : visible.length === 0 && inView.length === 0 && scope === 'archived' ? (
-                <Empty
+                <EmptyState
                   icon={<Archive />}
                   title={t('demos.empty.archivedTitle')}
                   body={t('demos.empty.archivedBody')}
                 />
               ) : visible.length === 0 && inView.length === 0 && folder !== 'all' ? (
-                <Empty
-                  icon={<FolderOpen />}
+                // EMPTY-01 : « Nouvelle démo » de l'en-tête crée déjà dans le dossier ouvert
+                <EmptyState
+                  preview={<FolderPreview />}
                   title={t('demos.empty.folderTitle')}
                   body={t('demos.empty.folderBody', { folder: scopeName ?? '' })}
-                  action={
-                    editable ? (
-                      <Button variant="primary" icon={<Plus />} onClick={openNew}>
-                        {t('demos.empty.folderAction')}
-                      </Button>
-                    ) : undefined
-                  }
                 />
               ) : visible.length === 0 ? (
                 <NoMatch
@@ -1689,6 +1670,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               onCapture={openNew}
               latestDemoId={demos[0]?.id ?? null}
               publishedDemoId={demos.find((d) => d.status === 'published')?.id ?? null}
+            />
+          )}
+          {example && (
+            <TourDialog
+              tourId={i18n.language.startsWith('en') ? 'example-crm-en' : 'example-crm'}
+              title={t('demos.empty.exampleTitle')}
+              onClose={() => setExample(false)}
             />
           )}
         </div>

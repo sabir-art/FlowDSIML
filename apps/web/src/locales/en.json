@@ -3334,8 +3334,8 @@
       "archivedBody": "Archive a demo from its “…” menu to remove it from lists without deleting it.",
       "folderTitle": "Put your first demos here",
       "folderBody": "This folder is empty. Drag a demo from the list, or create one directly in “{{folder}}”.",
-      "folderAction": "New demo in this folder",
-      "example": "See an example"
+      "example": "See an example",
+      "exampleTitle": "Example: create a deal in Acme CRM"
     },
     "newShort": "New",
     "installExtension": "Install the extension",
@@ -6869,7 +6869,19 @@
     "var1": "first_name",
     "var2": "software",
     "conn1": "Analytics alerts",
-    "connected": "Connected"
+    "connected": "Connected",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "mediaImage": "Image",
+    "mediaVideo": "Video",
+    "lead1": "CRM onboarding · 28 Nov",
+    "lead2": "Quote follow-up · 27 Nov",
+    "visits": "visits",
+    "alert": "Completion rate below 50%",
+    "alertMeta": "CRM onboarding · every Monday",
+    "course": "Getting started with Acme CRM",
+    "modules_one": "{{count}} module",
+    "modules_other": "{{count}} modules"
   },
   "sandboxLive": {
     "title": "Live Sandbox",
