@@ -2281,7 +2281,12 @@
     "ctaPreview": "Button preview",
     "ctaButton": "Button",
     "ctaLabelShort": "Label",
-    "ctaUrlShort": "Link"
+    "ctaUrlShort": "Link",
+    "zoom_xShort": "H",
+    "zoom_yShort": "V",
+    "zoomCenterTitle": "Centre",
+    "zoomKeepShort": "Keep on the next step",
+    "zoomPreview": "Zoom preview at {{n}}%"
   },
   "status": {
     "draft": "Draft",
