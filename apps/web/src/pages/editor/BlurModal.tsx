@@ -189,12 +189,7 @@ export function BlurModal({
               ))}
             </ul>
             {sel >= 0 && masks[sel] && (
-              <BlurPanel
-                editor={editor}
-                step={live}
-                index={sel}
-                readOnly={readOnly}
-              />
+              <BlurPanel editor={editor} step={live} index={sel} readOnly={readOnly} />
             )}
           </div>
           {/* Décision du chef (INSPECTOR-01 v1.1) : Annuler et Appliquer au pied, comme le Recadrage */}
