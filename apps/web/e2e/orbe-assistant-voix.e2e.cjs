@@ -135,8 +135,8 @@ const AI = {
     return { w: Math.round(h.width), gap: Math.round(t.left - h.right) };
   });
   ok(
-    head.w === 28 && head.gap === 10 && (await big.count()) === 0 && (await orbs()) === 1,
-    `dès le 1er message : 28 px dans l’en-tête, 10 px avant le titre, le grand orbe disparaît (${JSON.stringify(head)})`,
+    head.w === 24 && head.gap === 10 && (await big.count()) === 0 && (await orbs()) === 1,
+    `dès le 1er message : 24 px dans l’en-tête (recette du lot 6), 10 px avant le titre, le grand orbe disparaît (${JSON.stringify(head)})`,
   );
   await page.waitForFunction(
     () => document.querySelector('#ed-tool-lead .fd-orb-host')?.dataset.state === 'thinking',
@@ -198,20 +198,14 @@ const AI = {
   await sec.getByRole('button', { name: 'Reprendre', exact: true }).click();
   await sec.getByRole('button', { name: 'Arrêter l’enregistrement' }).click();
   await sec.getByRole('button', { name: 'Garder' }).click();
-  const card = sec.locator('.vo-card__orb');
+  // Planche v1.1 (Voix off) : la carte « Voix en place » porte l'icône de la source, sans orbe
+  const card = sec.locator('.vo-card');
   await card.waitFor({ timeout: 10000 });
   ok(
-    (await card.evaluate((e) => Math.round(e.getBoundingClientRect().width))) === 36 &&
-      (await sec.locator('.vo-card__icon').count()) === 0 &&
-      (await orbs()) === 1,
-    'voix en place : orbe de 36 px à la place de l’icône de la source, un seul orbe',
+    (await card.locator('.vo-card__orb').count()) === 0 &&
+      (await card.locator('.vo-card__icon svg').count()) === 1,
+    'voix en place : icône de la source dans la carte, pas d’orbe (planche v1.1)',
   );
-  await page.waitForFunction(
-    () => document.querySelector('.vo-card__orb')?.dataset.state === 'stopped',
-    null,
-    { timeout: 5000 },
-  );
-  ok(true, 'voix en place, au repos : Arrêt');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/orbe-voix-en-place${sfx}.png` });
   ok(errors.length === 0, `aucune erreur (${errors.join(' | ')})`);
   await b.close();
