@@ -1012,7 +1012,12 @@
       "logoHelp": "PNG, JPEG, WebP or SVG, 2 MB at most. Or drop the file on this block.",
       "logoBadType": "Format not accepted: PNG, JPEG, WebP or SVG.",
       "logoTooBig": "File too large: 2 MB at most.",
-      "logoError": "The logo could not be uploaded. Try again."
+      "logoError": "The logo could not be uploaded. Try again.",
+      "cPrimary": "Primary",
+      "cHotspot": "Hotspot",
+      "cSurface": "Bubble",
+      "cText": "Text",
+      "corners": "Corners"
     },
     "settings": {
       "reading": "Playback",
@@ -1404,7 +1409,8 @@
       "rename": "Rename",
       "delete": "Delete",
       "deleteTitle": "Delete the style “{{name}}”?",
-      "deleteBody": "Demos using it keep their current colours."
+      "deleteBody": "Demos using it keep their current colours.",
+      "titleShort": "Style"
     },
     "ab": {
       "title": "A/B test",

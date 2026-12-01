@@ -67,7 +67,8 @@ async function gap(p, a, b) {
       const lock = t.querySelector('.lock');
       const svg = lock.querySelector('svg');
       return {
-        oneLine: t.getBoundingClientRect().height <= 22,
+        // INSPECTOR-01 v1.1 : titre de section de 24 px (aide « ? » comprise)
+        oneLine: t.getBoundingClientRect().height <= 24.5,
         sameLine: Math.abs(svg.getBoundingClientRect().top - lock.getBoundingClientRect().top) < 6,
       };
     });
@@ -136,14 +137,13 @@ async function gap(p, a, b) {
       return Math.round(next.getBoundingClientRect().top - f.getBoundingClientRect().bottom);
     });
     ok(near(e10b, 20), `E10 : cadre → « Fond autour du cadre » : ${e10b} px (20)`);
+    // INSPECTOR-01 v1.1 : « Enregistrer le style actuel » devient le « + » de 28 px du titre « Style »
     const e11 = await p.evaluate(() => {
-      const btn = document.querySelector('.ed-tool .sty-save');
-      const prev = btn?.previousElementSibling;
-      return btn && prev
-        ? Math.round(btn.getBoundingClientRect().top - prev.getBoundingClientRect().bottom)
-        : null;
+      const btn = document.querySelector('.ed-tool .sty-sec > .sec-title .sty-save');
+      const r = btn?.getBoundingClientRect();
+      return r ? `${Math.round(r.width)}×${Math.round(r.height)}` : null;
     });
-    ok(near(e11, 12), `E11 : styles → « Enregistrer le style actuel » : ${e11} px (12)`);
+    ok(e11 === '28×28', `E11 : « + » du titre Style en 28 × 28 (${e11})`);
     const e12 = await p.evaluate(() => {
       const row = document.querySelector('.ed-tool .logo-row');
       const check = row.parentElement.querySelector('.check');

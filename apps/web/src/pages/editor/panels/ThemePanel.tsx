@@ -1,4 +1,16 @@
-import { Ellipsis, Image as ImageIcon, Images, Replace, Trash2, TriangleAlert, Upload } from 'lucide-react';
+import {
+  Circle,
+  Ellipsis,
+  Image as ImageIcon,
+  Images,
+  Replace,
+  Square,
+  SquareRoundCorner,
+  Trash2,
+  TriangleAlert,
+  Upload,
+} from 'lucide-react';
+import { SectionTitle, SegmentedIcons } from '../../../components/inspector/Inspector';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameFields } from '../capture/FrameFields';
@@ -59,10 +71,20 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
     set({ logoUrl: `${SUPABASE_URL}/storage/v1/object/public/branding/${path}` });
   }
 
-  const color = (key: ColorKey, label: string, extra?: ReactNode) => (
+  // INSPECTOR-01 v1.1 : ligne « libellé court | pastille + code + 100 % » sur un seul champ rempli
+  const color = (key: ColorKey, label: string, extra?: ReactNode, short?: string) => (
     <div className="field">
-      <label htmlFor={`th-${key}-hex`}>{label}</label>
-      <div className="color-row">
+      <label htmlFor={`th-${key}-hex`}>
+        {short ? (
+          <>
+            <span aria-hidden="true">{short}</span>
+            <span className="sr-only">{label}</span>
+          </>
+        ) : (
+          label
+        )}
+      </label>
+      <div className="color-row insp-color">
         <ColorSwatch
           label={t('brand.picker', { label })}
           labels={{
@@ -88,6 +110,9 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
             else e.target.value = theme[key].toUpperCase();
           }}
         />
+        <span className="insp-color__a" aria-hidden="true">
+          100&nbsp;%
+        </span>
       </div>
       {extra}
     </div>
@@ -110,7 +135,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
       />
 
       <div className="sec">
-        <div className="sec-title">{t('editor.design.colors')}</div>
+        <SectionTitle>{t('editor.design.colors')}</SectionTitle>
         {color(
           'primary',
           t('editor.colorPrimary'),
@@ -127,27 +152,31 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
               </span>
             </div>
           ),
+          t('editor.design.cPrimary'),
         )}
-        {color('hotspot', t('editor.colorHotspot'))}
-        {color('surface', t('editor.colorSurface'))}
-        {color('text', t('editor.colorText'))}
+        {color('hotspot', t('editor.colorHotspot'), undefined, t('editor.design.cHotspot'))}
+        {color('surface', t('editor.colorSurface'), undefined, t('editor.design.cSurface'))}
+        {color('text', t('editor.colorText'), undefined, t('editor.design.cText'))}
       </div>
 
       <div className="sec">
-        <div className="sec-title">{t('editor.design.shape')}</div>
-        <div className="segmented" role="radiogroup" aria-label={t('editor.design.shape')}>
-          {SHAPES.map((s) => (
-            <button
-              key={s.key}
-              type="button"
-              role="radio"
-              aria-checked={theme.radius === s.radius}
-              disabled={readOnly}
-              onClick={() => set({ radius: s.radius })}
-            >
-              {t(`editor.design.shape_${s.key}`)}
-            </button>
-          ))}
+        <SectionTitle>{t('editor.design.shape')}</SectionTitle>
+        {/* Coins en icônes (nom en aria-label et en infobulle), sur une ligne « libellé | contrôle » */}
+        <div className="field">
+          <span className="label" id="th-corners">
+            {t('editor.design.corners')}
+          </span>
+          <SegmentedIcons
+            labelledBy="th-corners"
+            disabled={readOnly}
+            value={(SHAPES.find((x) => x.radius === theme.radius) ?? SHAPES[1]).key}
+            onChange={(k) => set({ radius: SHAPES.find((x) => x.key === k)!.radius })}
+            options={SHAPES.map((x) => ({
+              value: x.key,
+              label: t(`editor.design.shape_${x.key}`),
+              icon: x.key === 'square' ? <Square /> : x.key === 'soft' ? <SquareRoundCorner /> : <Circle />,
+            }))}
+          />
         </div>
       </div>
 
@@ -334,8 +363,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
       )}
 
       <div className="sec">
-        <div className="sec-title">{t('editor.pageCta')}</div>
-        <p className="help th-help-top">{t('editor.pageCtaHint')}</p>
+        <SectionTitle help={t('editor.pageCtaHint')}>{t('editor.pageCta')}</SectionTitle>
         <CtaFields
           idPrefix="page"
           catalog={catalog}
