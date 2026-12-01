@@ -793,7 +793,7 @@ export function EditorPage() {
         />
       );
     if (panel === 'design') return <ThemePanel editor={editor} readOnly={readOnly} />;
-    if (panel === 'spotlight') return <SpotlightPanel editor={editor} readOnly={readOnly} />;
+    if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
     if (panel === 'assistant')
       return ws && can('demo.edit') ? (
         <AssistantPanel

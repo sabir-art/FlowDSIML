@@ -220,24 +220,34 @@ export function Preview({
   alt,
   frame,
   halo,
+  dim,
   children,
 }: {
   src?: string;
   alt: string;
   /** Cadre en fractions de l'image (0 à 1). */
   frame?: { x: number; y: number; w: number; h: number } | null;
-  /** Halo : centre et rayon en fractions de la largeur. */
+  /** Halo : centre en fractions de l'image, rayon en fraction de sa largeur. */
   halo?: { x: number; y: number; r: number } | null;
+  /** Assombrissement autour du cadre ou du halo (0 à 1). */
+  dim?: number;
   children?: ReactNode;
 }) {
   const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+  const shade = dim === undefined ? undefined : `0 0 0 999px rgba(8, 8, 8, ${dim})`;
   return (
     <figure className="insp-preview" aria-label={alt}>
       {src && <img src={src} alt="" />}
       {frame && (
         <span
           className="insp-preview__frame"
-          style={{ left: pct(frame.x), top: pct(frame.y), width: pct(frame.w), height: pct(frame.h) }}
+          style={{
+            left: pct(frame.x),
+            top: pct(frame.y),
+            width: pct(frame.w),
+            height: pct(frame.h),
+            boxShadow: shade,
+          }}
         />
       )}
       {halo && (
@@ -245,9 +255,9 @@ export function Preview({
           className="insp-preview__halo"
           style={{
             left: pct(halo.x - halo.r),
-            top: `calc(${pct(halo.y)} - ${pct(halo.r)} * var(--insp-ratio, 1))`,
+            top: pct(halo.y),
             width: pct(halo.r * 2),
-            aspectRatio: '1',
+            boxShadow: shade,
           }}
         />
       )}
