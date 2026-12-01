@@ -9,7 +9,7 @@
 | # | Dans la v6 | Dans la planche HD | Règle |
 | --- | --- | --- | --- |
 | 1 | Mention « Généré par IA (Auto · Claude Sonnet · Équilibré), à vérifier » | « Généré par IA · Auto · Équilibré » | Aucun nom de fournisseur ; on affiche le réglage choisi, jamais le modèle qu'Auto a retenu (§5) |
-| 2 | Menu Modèle : « Claude Sonnet », « Claude Opus », « Claude Haiku » | « Auto », puis les noms donnés dans la Console (« Modèle standard », « Modèle avancé », « Modèle léger ») | Aucun nom de fournisseur ni nom commercial de modèle (§4.3) |
+| 2 | Menu Modèle : « Claude Sonnet », « Claude Opus », « Claude Haiku » | « Auto », puis les noms donnés dans la Console (« Modèle standard », « Modèle avancé », « Modèle léger ») | **En attente de la décision du client** (01/12) : noms d'usage, comme dans la planche, ou noms des modèles. La planche montre la proposition UX ; elle sera reprise si le client garde les noms des modèles (§4.3) |
 | 3 | Étapes d'aide au tutoiement (« Clique sur… », « Ouvre… »), libellés inventés (« Protéger par mot de passe », « Exporter, puis CSV ») | Vouvoiement ; libellés réels de `fr.json` : **Partager** › **Accès** › **Avec un mot de passe** › **Enregistrer** › **Publier** ; **Analytics** › **Période** › **Exporter en CSV** | §3.2 |
 | 4 | Action sensible confirmée dans la carte (« Confirmation nécessaire », bouton rouge et Refuser) | Fenêtre **MODAL-01 par-dessus l'écran courant**, sans le changer : titre qui nomme l'action, quoi et combien, ligne « Réversible : … », boutons « Annuler » (focus par défaut) et l'action nommée en rouge. La carte affiche « En attente de votre confirmation ». Une fenêtre à la fois ; les suivantes attendent. | §1.1 classe C, §5 Confirmation C. La fenêtre est nécessaire au mot de passe, que la personne tape elle-même (§1.4). |
 | 5 | Voix off générée sur 5 étapes sans confirmation en mode « Appliquer et me laisser annuler » | Fenêtre « Générer la voix off de 5 étapes ? », avec le coût (10 crédits) et la réversibilité, **dans tous les modes**. Tant qu'elle n'est pas confirmée, la carte n'offre ni « Appliquer » ni « Tout appliquer ». | §1.2 : générer de l'audio consomme des crédits, donc C |
@@ -28,7 +28,7 @@
 ## 3. Changé dans la spec au vu de la v6
 
 - **Plan** : plus de pastille « M » ou « C » sur les lignes. C'est notre vocabulaire, pas celui de la personne. Une ligne qui demandera une confirmation porte l'icône `shield` et la mention « Confirmation ».
-- **Noms des modèles** : la Console donne un nom d'usage, sans fournisseur (§4.3).
+- **Noms des modèles** : proposition UX de noms d'usage, **en attente de la décision du client** (§4.3).
 
 ## 4. Restent à faire, hors de la planche
 

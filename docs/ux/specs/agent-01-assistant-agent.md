@@ -362,7 +362,7 @@ Les touches `@` et `/` ouvrent leur liste sans passer par le menu, `/` seulement
 
 - Un seul bouton, à droite de la barre, avant l'envoi : il affiche le modèle (« Auto » par défaut, comme aujourd'hui avec `ModelPicker`), un point médian, puis l'effort, par exemple « Auto · Équilibré ». Il a une icône `chevron-down` et le nom accessible « Modèle et effort : Auto, Équilibré ».
 - Le menu a deux groupes séparés par un trait :
-  - **Modèle** : la liste lue sur le serveur (L41), avec « Auto » en premier. Les noms affichés sont ceux que la Console donne aux modèles (par exemple « Modèle standard », « Modèle avancé ») : **jamais un nom de fournisseur ni le nom commercial d'un modèle** (règle « aucun nom de fournisseur », relevée dans la v6 de Fable le 01/12). Quand Auto est choisi, le bouton et la mention disent « Auto », jamais le modèle qu'Auto a retenu.
+  - **Modèle** : la liste lue sur le serveur (L41), avec « Auto » en premier. Les noms affichés sont ceux que la Console donne aux modèles. **En attente de la décision du client (01/12)** : noms d'usage (« Modèle standard », « Modèle avancé », proposition UX, montrés dans la planche HD) ou noms des modèles (le client a montré un menu qui les affiche). Ce qui est déjà décidé : **jamais le nom d'un fournisseur**, et quand Auto est choisi, le bouton et la mention disent « Auto », jamais le modèle qu'Auto a retenu.
   - **Effort** :
 
 | Niveau | Libellé FR / EN | Aide (12,5 px, atténuée) | Valeur envoyée au serveur |
