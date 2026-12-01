@@ -165,6 +165,15 @@ la fenêtre de confirmation avec le champ commun `PasswordInput` ; la personne t
 `set_demo_password`. La valeur ne transite ni par le modèle ni par l'Edge Function `ai`. Aucun outil ne lit un mot de passe,
 une clé, un jeton ou un lien d'invitation existant.
 
+Précision de la spec alignée (AGENT-01, 4a4296e) : la fenêtre utilise le `PasswordInput` commun **tel quel, sans aucune
+copie** (`@flowdsiml/ui/password-react`), comme le champ « Accès protégé » du Partage :
+- l'œil n'apparaît qu'après une frappe ;
+- `autocomplete="new-password"` ;
+- les règles du mot de passe d'accès d'une démo (8 caractères au moins, sans les règles du compte).
+
+La garde CI des champs de mot de passe (`password.guard.test.ts`) s'applique : aucun `type="password"` n'est écrit dans
+le code de l'agent.
+
 ### 1.4 Exécution : droits, RLS, contrôles
 
 - Le client exécute avec sa session : la RLS s'applique comme pour un clic. Le serveur vérifie chaque action avec les mêmes
