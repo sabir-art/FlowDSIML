@@ -19,7 +19,8 @@ import {
   Presentation,
   Users,
 } from 'lucide-react';
-import { Fold, Help, SectionTitle } from '../../../components/inspector/Inspector';
+import { Fold, SectionTitle } from '../../../components/inspector/Inspector';
+import { ReadingModePanel } from './GuidedDemoPanels';
 import { DATASET_OPEN } from '../html/ChartFields';
 import { publishedColumns, useDataset } from '../data/datasetStore';
 import { DEMO_TAG_LIMIT, TAG_COLORS, TAG_LIMIT, useWorkspaceTags } from '../../../components/Tags';
@@ -144,7 +145,8 @@ export function SettingsTab({
         <div className="field">
           <span className="label" id="tg-label">
             {t('tags.title')}
-            <Help text={t('tags.fieldHelp', { ws: TAG_LIMIT, demo: DEMO_TAG_LIMIT })} />
+            {/* Recette du lot 6 : pas de « ? » ; les limites restent lues par le lecteur d'écran */}
+            <span className="sr-only"> {t('tags.fieldHelp', { ws: TAG_LIMIT, demo: DEMO_TAG_LIMIT })}</span>
           </span>
           <TagsField demoId={editor.demo!.id} wsId={editor.demo!.workspace_id} readOnly={readOnly} />
         </div>
@@ -155,6 +157,7 @@ export function SettingsTab({
         icon={<Play />}
         title={t('editor.settings.reading')}
         summary={[
+          t(`editor.advanced.mode.${settings.mode ?? 'walkthrough'}`).toLowerCase(),
           autoplay.enabled
             ? t('editor.settings.sumAuto', { s: String(autoplay.delayMs / 1000).replace('.', ',') })
             : t('editor.settings.sumAutoOff'),
@@ -163,6 +166,8 @@ export function SettingsTab({
           .filter(Boolean)
           .join(' · ')}
       >
+        {/* Recette du lot 6 : le mode lecture vient de Design */}
+        <ReadingModePanel editor={editor} readOnly={readOnly} />
         {/* L45 (E6) : une ligne par réglage, aide collée à son interrupteur, sans filet */}
         <div className="fd-stack">
           <SettingSwitch

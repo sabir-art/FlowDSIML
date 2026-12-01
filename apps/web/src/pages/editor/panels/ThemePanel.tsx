@@ -12,7 +12,7 @@ import {
   TriangleAlert,
   Upload,
 } from 'lucide-react';
-import { SectionTitle, SegmentedIcons } from '../../../components/inspector/Inspector';
+import { Fold, SectionTitle, SegmentedIcons } from '../../../components/inspector/Inspector';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FrameFields, demoFrame } from '../capture/FrameFields';
@@ -23,7 +23,6 @@ import { SUPABASE_URL } from '../../../lib/env';
 import { contrastRatio, darkenToContrast } from '../../../lib/contrast';
 import type { DemoEditor } from '../useDemoEditor';
 import { CtaFields } from './CtaFields';
-import { ReadingModePanel } from './GuidedDemoPanels';
 import { asSettings } from '../types';
 import { StylesSection } from '../styles/StylesSection';
 import { FONTS, SHAPES } from '../styles/presets';
@@ -229,37 +228,44 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
         </div>
       </div>
 
-      <div className="sec">
-        {/* L25-03 : cadre du navigateur (toute la démo), remplace la bascule d'A2-01 */}
-        <div className="sec-title">{t('editor.frame.title')}</div>
-        <div className="fd-stack fd-stack--group">
+      {/* Recette du lot 6 : fonctions hors planche en sections repliées (composant des Réglages), fermées */}
+      {(editor.demo?.device === 'mobile' || frame.style !== 'none') && (
+        <Fold
+          title={editor.demo?.device === 'mobile' ? t('editor.frame.phone') : t('editor.frame.title')}
+          summary={
+            editor.demo?.device === 'mobile'
+              ? t(frame.phone ? 'editor.frame.show' : 'editor.frame.hide')
+              : `${t(`editor.frame.style_${frame.style}`)}${frame.addressBar ? ` · ${t('editor.design.addressBarSum')}` : ''}`
+          }
+        >
+          {/* L25-03 : cadre du navigateur (toute la démo), remplace la bascule d'A2-01 */}
           <FrameFields editor={editor} readOnly={readOnly} />
-          {color('background', t('editor.frame.background'))}
-          <div className="setting">
-            <span className="t-label" id="th-grad-l">
-              {t('editor.design.gradient')}
-            </span>
-            <span className="switch">
-              <input
-                id="th-grad"
-                type="checkbox"
-                aria-labelledby="th-grad-l"
-                checked={theme.backgroundGradient}
-                disabled={readOnly}
-                onChange={(e) => set({ backgroundGradient: e.target.checked })}
-              />
-              <span />
-            </span>
-          </div>
+        </Fold>
+      )}
+      <Fold
+        title={t('editor.design.background')}
+        summary={theme.backgroundGradient ? t('editor.design.bgGradient') : t('editor.design.bgPlain')}
+      >
+        {color('background', t('editor.frame.background'))}
+        <div className="setting">
+          <span className="t-label" id="th-grad-l">
+            {t('editor.design.gradient')}
+          </span>
+          <span className="switch">
+            <input
+              id="th-grad"
+              type="checkbox"
+              aria-labelledby="th-grad-l"
+              checked={theme.backgroundGradient}
+              disabled={readOnly}
+              onChange={(e) => set({ backgroundGradient: e.target.checked })}
+            />
+            <span />
+          </span>
         </div>
-      </div>
+      </Fold>
 
-      <div className="sec">
-        <ReadingModePanel editor={editor} readOnly={readOnly} />
-      </div>
-
-      <div className="sec">
-        <div className="sec-title">{t('editor.design.brand')}</div>
+      <Fold title={t('editor.design.logoMention')}>
         {/* L45 (E12) : médiathèque → « Afficher Créé avec TutoClick » à 16 px */}
         <div className="fd-stack">
           {/* MEDIA-01 §18.3 : forme étroite (vignette de 72 px, « Importer… », dépôt sur tout le bloc, ⋯) */}
@@ -372,7 +378,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
             </label>
           </div>
         </div>
-      </div>
+      </Fold>
 
       {library && (
         <MediaLibrary
@@ -388,8 +394,8 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
         />
       )}
 
-      <div className="sec">
-        <SectionTitle help={t('editor.pageCtaHint')}>{t('editor.pageCta')}</SectionTitle>
+      <Fold title={t('editor.pageCta')}>
+        <p className="help">{t('editor.pageCtaHint')}</p>
         <CtaFields
           idPrefix="page"
           catalog={catalog}
@@ -397,7 +403,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
           disabled={readOnly}
           onChange={(v) => editor.updateDemo({ settings: { ...settings, cta: v } })}
         />
-      </div>
+      </Fold>
     </div>
   );
 }

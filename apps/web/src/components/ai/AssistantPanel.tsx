@@ -194,7 +194,7 @@ export function AssistantPanel({
   const lead = msgs.length ? document.getElementById('ed-tool-lead') : null;
   return (
     <div className="ai-assistant">
-      {lead && createPortal(<Orb state={orb} size={28} className="ai-as-orb-sm" />, lead)}
+      {lead && createPortal(<Orb state={orb} size={24} className="ai-as-orb-sm" />, lead)}
       {/* Planche v1.1 : le contexte en pastille « Étape n » ; la démo reste lue par le lecteur d'écran */}
       <p className="ai-as-context">
         <span className="ai-as-ctx">
