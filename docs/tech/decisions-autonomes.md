@@ -440,3 +440,13 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **« Appliquer à » (L12-01)** : non ajouté. La maquette INSPECTOR v1.1 du panneau Flou, plus récente que L12, n'a pas
   ce choix ; elle prime. La copie sur toutes les étapes reste le bouton existant (testé par l'e2e L12-01).
 
+## 02/12 : contre-recette des lots 1 et 2 de l'inventaire
+
+- **Suite du parcours** : la variable prend le libellé du catalogue (« Nom de l’entreprise »), comme partout. Pour
+  qu'il tienne entier avec l'icône « { } », la colonne « est » se resserre (64 px au lieu de 78) et la pastille passe
+  en 12 px. L'e2e editeur-donnees choisit la variable par ce libellé.
+- **Rechercher et remplacer** : une variable trouvée surligne la pastille entière (fond et contour orange), sans le
+  surlignage du texte autour.
+- **Portée** : « Tout le texte » plutôt que « Bulles et titres » proposé, qui oubliait les boutons ; « Titres
+  seulement » pour le dernier choix.
+

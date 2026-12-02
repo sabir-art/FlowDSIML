@@ -1273,9 +1273,9 @@
       "word": "Mot entier",
       "scope": "Où chercher",
       "scopes": {
-        "all": "Bulles, titres et boutons",
+        "all": "Tout le texte",
         "bubbles": "Bulles seulement",
-        "titles": "Titres des étapes seulement"
+        "titles": "Titres seulement"
       },
       "replace": "Remplacer",
       "replaceAll": "Tout remplacer ({{n}})",

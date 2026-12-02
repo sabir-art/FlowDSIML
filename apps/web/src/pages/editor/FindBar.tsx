@@ -287,13 +287,19 @@ export function FindBar({
                   <span>
                     {m.field === 'title' && m.table === 'steps' && `${t('editor.find.titlePrefix')} `}
                     <VarText text={sn.before} labelOf={labelOf} />
-                    <mark className={`hit${isCur ? ' cur' : ''}`}>
-                      {m.isVar ? (
-                        <VarChip label={labelOf(varKeysFor(sn.hit, catalog)[0] ?? '') ?? sn.hit} />
-                      ) : (
+                    {m.isVar ? (
+                      // La pastille entière est surlignée, sans le surlignage du texte autour
+                      <mark className="var-hit">
+                        <VarChip
+                          label={labelOf(varKeysFor(sn.hit, catalog)[0] ?? '') ?? sn.hit}
+                          hit={isCur ? 'cur' : 'hit'}
+                        />
+                      </mark>
+                    ) : (
+                      <mark className={`hit${isCur ? ' cur' : ''}`}>
                         <VarText text={sn.hit} labelOf={labelOf} />
-                      )}
-                    </mark>
+                      </mark>
+                    )}
                     <VarText text={sn.after} labelOf={labelOf} />
                   </span>
                 </button>

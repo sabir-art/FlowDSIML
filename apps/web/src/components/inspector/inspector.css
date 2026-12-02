@@ -2211,14 +2211,23 @@
   display: inline-flex;
   flex: 0 1 auto;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   height: 22px;
   min-width: 0;
-  padding: 0 7px;
+  padding: 0 5px;
   border-radius: 6px;
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary-soft-text);
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
+}
+/* La pastille porte l'icône « { } » en plus de la maquette : « est » se resserre pour que « Nom de l'entreprise »
+   tienne entier dans la colonne de 320 px */
+:root .mk .ed-tool .rules-sec .br-if:has(.nr-src.is-var) .nr-op {
+  min-width: 64px;
+}
+:root .mk .ed-tool .rules-sec .nr-src.is-var {
+  padding-right: 8px;
 }
 :root .mk .ed-tool .nr-src.is-var .fd-sel__value::before {
   content: '';
