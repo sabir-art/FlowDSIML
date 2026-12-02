@@ -21,3 +21,15 @@ du client :
 | 2026-11-19 | ~~L27 : `set_demo_access` en mode mot de passe~~ **Réglée le 2026-11-19 (L27)** | Avant le correctif de la migration 20261122090000, régler l'accès d'une démo déjà protégée (par exemple changer son expiration) échouait sur la contrainte `demo_access_check` : la ligne proposée par `insert … on conflict` n'avait pas de mot de passe. | Corrigé : la fonction met à jour la ligne existante et n'insère que si elle n'existe pas (test pgTAP dans `regles_partage.test.sql`). | Aucun. |
 | 2026-11-19 | ~~L27-09 : images des démos d'un dossier restreint~~ **Réglée le 2026-11-20 (L29)** | Le filtrage par dossier porte sur les tables et les RPC. La politique du bucket `captures` reste celle de l'espace (membre de l'espace). | Moyen (revu en L29) : le listage de l'API de stockage applique la politique de lecture ; un membre exclu du dossier peut lister `<espace>/` et obtenir les identifiants des démos, puis leurs fichiers (voir docs/tech/securite-revue.md, S1). | Corrigé (L29, schéma E) : migration `20261123170000_stockage_dossiers.sql`, `demo_visible` ajouté aux politiques de `captures`, `videos`, `voices`, `html` et `published` ; test pgTAP `stockage_dossiers.test.sql` (chemin mal formé : rien au-delà de `has_role`). |
 | 2026-11-20 | L34 : aperçu Open Graph | Aperçu Open Graph : attend un domaine personnalisé (décision client). Supabase sert en texte brut toute page HTML d'une Edge Function sur le domaine par défaut, et le fragment `#/p/…`, `#/l/…` n'est jamais envoyé au serveur. | Faible : un lien partagé s'affiche sans titre ni image dans les messageries et réseaux. | Avec un domaine personnalisé : Edge Function publique (mêmes règles que `resolve_share_link`, plafond de débit, image signée courte) et adresse de partage dédiée. |
+| 2026-12-02 | Extension : `e2e/capture.e2e.cjs` en échec | Test hors CI, lancé avec l'extension construite pour les tests (`WXT_E2E=1 WXT_DEBUGGER=1 WXT_SUPABASE_URL=http://localhost:54400 WXT_SUPABASE_ANON_KEY=anon WXT_APP_URL=http://localhost:54400`). Il échouait déjà avant la correction de la pause (6e98765e). Cas en échec : « le popup liste les workspaces », « rien n'est envoyé pendant la capture », « rien n'est envoyé avant « Flouter et envoyer » », « métadonnées : type, boîte et état de flou », « métadonnées sans texte ni extrait ». | Faible à vérifier : les mêmes parcours sont couverts en CI par `ajout`, `cadre`, `html-spa` et le banc ; le test est sans doute en retard sur la popup EXT-02 et le flux de vérification actuels. | Reprendre le test sur le parcours actuel (popup en liste, page de vérification), puis l'inscrire en CI. |
+
+## Extension 0.3.7 (non publiée)
+
+Le client n'a pas encore publié la 0.3.6 : la version n'est pas montée. Corrections à livrer avec la 0.3.7 :
+
+- ad6622e4 : Vérifier, « Liens ignorés par sécurité » liste les liens, icône shield ;
+- 4f96b6af : Pages liées, pluriels de la série ;
+- f7514c4a : (EN) « Capture the next page », sans « 1 » ;
+- 6e98765e : Pause puis Reprendre au clic ne laisse plus la capture en pause (l'anti-doublon de 400 ms ne vaut plus
+  que pour le raccourci clavier).
+
