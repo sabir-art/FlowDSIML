@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, Copy, Mail, Plus, Send, Trash2, X } from 'lucide-react';
+import { CircleAlert, Copy, Info, Mail, Plus, Send, Trash2, X } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { supabase } from '../../lib/supabase';
 import { check } from '../../lib/useAction';
@@ -17,11 +17,18 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { Menu } from '../../components/Menu';
 import { cleanDomain } from '../learners/progress';
 import { Status } from '@flowdsiml/ui';
+import { emailDigestAvailable } from '../../components/notifications/useNotifications';
+import './access-message.css';
 
 type Invite = Pick<Tables<'demo_access_invites'>, 'email' | 'invited_at' | 'last_sent_at' | 'opened_at'>;
 /** Un lien d'accès personnel vaut 1 heure (otp_expiry du projet). */
 const LINK_TTL_MS = 3_600_000;
 const MAX_INVITES = 50;
+/** L11 §3 : message de l'invitant, 500 caractères et 10 lignes au plus. */
+export const MESSAGE_MAX = 500;
+const MESSAGE_LINES = 10;
+export const clampMessage = (v: string) =>
+  v.split('\n').slice(0, MESSAGE_LINES).join('\n').slice(0, MESSAGE_MAX);
 
 export function inviteStatus(i: Invite, now = Date.now()): 'opened' | 'expired' | 'invited' {
   if (i.opened_at) return 'opened';
@@ -71,6 +78,15 @@ export function InviteConfig({
   const [confirmDialog, confirm] = useConfirm();
   const [invites, setInvites] = useState<Invite[] | null>(null);
   const [dialog, setDialog] = useState(false);
+  // L11 §4 : sans service d'envoi configuré, le message ne peut pas partir (gabarit d'Auth)
+  const [mailAvailable, setMailAvailable] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void emailDigestAvailable().then((ok) => live && setMailAvailable(ok));
+    return () => {
+      live = false;
+    };
+  }, []);
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('demo_access_invites')
@@ -213,10 +229,18 @@ export function InviteConfig({
       {dialog && (
         <InviteDialog
           canSend={canSend}
+          mailAvailable={mailAvailable}
           onClose={() => setDialog(false)}
-          onSubmit={async (emails, send) => {
+          onSubmit={async (emails, send, message) => {
             const added =
-              check(await supabase.rpc('add_demo_invites', { p_demo: demoId, p_emails: emails })) ?? [];
+              check(
+                await supabase.rpc(
+                  'add_demo_invites',
+                  message
+                    ? { p_demo: demoId, p_emails: emails, p_message: message }
+                    : { p_demo: demoId, p_emails: emails },
+                ),
+              ) ?? [];
             const list = await load();
             if (list.length && list.length === added.length) onFirst();
             if (send && added.length) report(await sendInvites(demoId, added));
@@ -230,16 +254,19 @@ export function InviteConfig({
 
 function InviteDialog({
   canSend,
+  mailAvailable,
   onClose,
   onSubmit,
 }: {
   canSend: boolean;
+  mailAvailable: boolean;
   onClose: () => void;
-  onSubmit: (emails: string[], send: boolean) => Promise<void>;
+  onSubmit: (emails: string[], send: boolean, message: string | null) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const id = useId();
   const [raw, setRaw] = useState('');
+  const [message, setMessage] = useState('');
   const [send, setSend] = useState(canSend);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -257,7 +284,7 @@ function InviteDialog({
     setBusy(true);
     setErr(null);
     try {
-      await onSubmit(list, send);
+      await onSubmit(list, send, mailAvailable ? message.trim() || null : null);
       onClose();
     } catch (x) {
       setErr(t('errors.generic', { message: (x as Error).message }));
@@ -301,6 +328,53 @@ function InviteDialog({
                 <CircleAlert aria-hidden="true" />
                 {err}
               </span>
+            )}
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-m`}>{t('share.invite.messageLabel')}</label>
+            {mailAvailable ? (
+              <>
+                <textarea
+                  id={`${id}-m`}
+                  className="textarea"
+                  rows={3}
+                  value={message}
+                  maxLength={MESSAGE_MAX}
+                  placeholder={t('share.invite.messagePlaceholder')}
+                  aria-describedby={`${id}-mh ${id}-mc`}
+                  onChange={(e) => setMessage(clampMessage(e.target.value))}
+                />
+                <span className="l11-msg-row">
+                  <span className="help" id={`${id}-mh`}>
+                    {t('share.invite.messageHelp')}
+                  </span>
+                  <span
+                    className={`help l11-msg-count${message.length >= MESSAGE_MAX ? ' is-full' : ''}`}
+                    id={`${id}-mc`}
+                  >
+                    {t('share.invite.messageCount', { count: message.length })}
+                  </span>
+                </span>
+              </>
+            ) : (
+              <>
+                {/* §4 : visible mais inactif, lisible avec son aide ; pas de compteur */}
+                <textarea
+                  id={`${id}-m`}
+                  className="textarea l11-msg-off"
+                  rows={3}
+                  readOnly
+                  aria-disabled="true"
+                  tabIndex={-1}
+                  value=""
+                  placeholder={t('share.invite.messagePlaceholder')}
+                  aria-describedby={`${id}-mh`}
+                />
+                <span className="help l11-msg-help" id={`${id}-mh`}>
+                  <Info aria-hidden="true" />
+                  {t('share.invite.messageUnavailable')}
+                </span>
+              </>
             )}
           </div>
           <label className="setting l11-send">

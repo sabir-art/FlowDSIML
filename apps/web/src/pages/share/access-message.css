@@ -1,0 +1,30 @@
+/* L11 §3 et §4 : champ « Message (facultatif) » de la modale « Inviter des personnes ». */
+.mk .l11-msg-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fd-space-3);
+}
+.mk .l11-msg-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Au plafond de 500 caractères, le compteur passe en danger */
+.mk .l11-msg-count.is-full {
+  color: var(--fd-color-danger);
+}
+/* Sans service d'envoi : visible mais inactif (fond creusé), texte indicatif en gris */
+.mk .l11-msg-off {
+  background: var(--fd-color-surface-sunken);
+  cursor: not-allowed;
+}
+.mk .l11-msg-help {
+  display: flex;
+  gap: var(--fd-space-2);
+  align-items: flex-start;
+}
+.mk .l11-msg-help svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}

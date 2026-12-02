@@ -2922,7 +2922,14 @@
     "publishToSend": "Publiez la démo pour envoyer son lien.",
     "inviteNoSend": "Accès sur invitation : invitez les personnes depuis Accès.",
     "changeAccess": "Changer l’accès",
-    "qrFile": "qr-code-demo"
+    "qrFile": "qr-code-demo",
+    "invite": {
+      "messageLabel": "Message (facultatif)",
+      "messagePlaceholder": "Ajouter un message…",
+      "messageHelp": "Ajouté tel quel à l’e-mail, sous votre nom.",
+      "messageCount": "{{count}} / 500",
+      "messageUnavailable": "Pas de message possible pour l’instant : l’envoi d’e-mails personnalisés n’est pas configuré pour cet espace. L’invitation part quand même."
+    }
   },
   "analytics": {
     "title": "Analytics",
