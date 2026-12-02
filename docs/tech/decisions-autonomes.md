@@ -940,3 +940,40 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Extraction préalable** : le bloc passe dans `pages/editor/EditorTitleState.tsx` (commit séparé, sans changement
   de comportement), car `EditorPage.tsx` dépasse 600 lignes.
 
+## 2026-12-02 · Rangement G1 : Partage et export
+
+- **Déplacements seuls**, par sous-composant : `NewLinkDialog.tsx` et `EmbedPanel.tsx` sortent de `SharePage.tsx` ;
+  les quatre panneaux de « Diffuser » (`DistributeScorm`, `DistributeIntranet`, `DistributeMail`,
+  `DistributeWhere`) sortent de `DistributeDialog.tsx` ; `ExportOptions.tsx`, `GifPreview.tsx` et `exportMedia.ts`
+  sortent de `ExportDialog.tsx`.
+- **Un seul renommage** : le type `Info` de « Diffuser » s'appelle `DemoInfo` dans `distributeTypes.ts`, parce qu'une
+  icône importée porte déjà le nom `Info`. Chaque fichier garde l'alias `type Info = DemoInfo`, le code déplacé est
+  inchangé.
+- **Les quatre panneaux de « Diffuser » sont dans un seul commit** : ils se suivaient dans le fichier et dépendent
+  des mêmes types.
+- **Le build n'est pas identique à l'octet** après un découpage en modules (les noms de fichiers produits changent
+  en cascade) ; les feuilles de style produites, elles, sont identiques. Preuve retenue : typage, 365 tests
+  unitaires, e2e de la zone.
+- **`SharePanel` (900 lignes) et `ExportDialog` (917 lignes) restent gros** : ce sont chacun un seul composant, dont
+  l'état est partagé par tout le rendu. Les couper demande d'en extraire des hooks : ce n'est plus un déplacement.
+- **`partager-lien.e2e.cjs`** a deux vérifications rouges en local (« Sur invitation : envoi grisé »), avant comme
+  après le chantier.
+
+
+## 2026-12-02 · VIDEO-ZOOM-01 §3 : frise de l'étape vidéo
+
+- **« Raccourcis » ouvre la liste sur place** (bouton `aria-expanded`, liste sous la barre), pas dans un popover : le
+  popover commun (`usePopover`) n'est pas exporté par `packages/ui`, hors périmètre. Les raccourcis restent annoncés
+  avec les pistes (`aria-describedby`).
+- **Pas de ligne Webcam** pour l'instant : la spec la veut absente sans webcam, et la webcam enregistrée à part
+  arrive au §1. La mention « Muet » de la ligne Son arrive avec le bouton Son (§2).
+- **Forme d'onde calculée dans le navigateur** : le fichier est relu et décodé à 8 kHz sur une voie (peu de mémoire,
+  même pour une longue vidéo), une fois par fichier et par session. Sans piste son, muet ou illisible : « Aucun son
+  enregistré ».
+- **« Générer »** ouvre le panneau Étape et lance la transcription automatique, comme son entrée du panneau. Si l'IA
+  n'est pas disponible, le focus va sur cette entrée désactivée, dont l'infobulle dit pourquoi.
+- **Pastilles des sous-titres** cliquables à la souris seulement (`tabIndex -1`) : au clavier, « Modifier » du panneau
+  fait la même chose, sans ajouter un arrêt de tabulation par sous-titre.
+- **Vidéo d'essai des e2e** (`e2e/fixture-video.webm`) : même image et même durée, son remplacé par un son qui varie
+  (l'ancien était un son continu, l'onde faisait un bloc). Nouvelle vidéo muette de 16 Ko pour « Aucun son
+  enregistré » (`e2e/fixture-video-muette.webm`).
