@@ -1,7 +1,7 @@
 /**
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
- * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête). Faux Supabase, aucun envoi réel.
+ * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes. Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -79,6 +79,37 @@ function diffuseState(kind) {
   return s;
 }
 
+const ALERTS = { Active: 'vert', 'En pause': 'ardoise' };
+
+/** Deux alertes de l'espace : une active, une en pause. */
+function alertsState() {
+  const s = seed();
+  const ws = s.tables.workspaces[0].id;
+  const now = new Date().toISOString();
+  const alert = (id, trigger, active) => ({
+    id,
+    workspace_id: ws,
+    demo_id: null,
+    path_id: null,
+    segment_id: null,
+    trigger,
+    threshold: null,
+    channels: ['app'],
+    frequency: 'immediate',
+    active,
+    pending: 0,
+    last_state: false,
+    last_fired_at: null,
+    digest_at: null,
+    checked_at: now,
+    created_by: s.user.id,
+    created_at: now,
+    updated_at: now,
+  });
+  s.tables.alerts = [alert('al-1', 'lead', true), alert('al-2', 'cta', false)];
+  return s;
+}
+
 (async () => {
   const b = await chromium.launch();
   const errors = [];
@@ -146,6 +177,22 @@ function diffuseState(kind) {
       if (SHOTS) await sub.screenshot({ path: path.join(SHOTS, `diffuser-${kind}-${theme}.png`) });
       await ctx.close();
     }
+  }
+
+  // ===== Alertes : Active, En pause =====
+  for (const theme of ['light', 'dark']) {
+    const { p, ctx } = await page(theme, alertsState(), 'grid');
+    await p.goto(`${APP}/#/analytics?tab=alerts`);
+    await p.locator('.l19-alerts .fd-status-badge').nth(1).waitFor();
+    const rows = await p.evaluate(measureBadges, { root: '.l19-alerts', dark: theme === 'dark' });
+    ok(
+      rows.map((r) => r.label).join() === 'Active,En pause',
+      `Alertes ${theme} : ${rows.map((r) => r.label).join(', ')}`,
+    );
+    checkBadges(ok, rows, ALERTS, `Alertes ${theme}`);
+    ok((await p.locator('.l19-alerts .fd-status').count()) === 0, `Alertes ${theme} : plus de point d’état`);
+    if (SHOTS) await p.locator('.l19-alerts').screenshot({ path: path.join(SHOTS, `alertes-${theme}.png`) });
+    await ctx.close();
   }
 
   ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);

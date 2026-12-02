@@ -21,7 +21,7 @@ import { emailDigestAvailable } from '../../../components/notifications/useNotif
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { Loading } from '../../../components/guards';
 import type { Segment } from './SegmentsTab';
-import { EmptyState, Status, Select } from '@flowdsiml/ui';
+import { EmptyState, Select, StatusBadge } from '@flowdsiml/ui';
 import { AlertsPreview } from '../../../components/EmptyPreviews';
 
 export type Alert = Tables<'alerts'>;
@@ -169,9 +169,9 @@ export function AlertsTab({
                 )}
                 <span className="t-caption muted l19-block">{l.meta}</span>
               </span>
-              <Status size="sm" tone={a.active ? 'success' : 'neutral'}>
+              <StatusBadge tone={a.active ? 'success' : 'neutral'}>
                 {a.active ? t('analytics.adv.al.active') : t('analytics.adv.al.paused')}
-              </Status>
+              </StatusBadge>
               <span className="switch">
                 <input
                   type="checkbox"
