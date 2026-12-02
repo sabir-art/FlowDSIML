@@ -530,8 +530,9 @@ async function install(page, state = seed()) {
         const limit = state.accessLimit ?? 10;
         const sent = b.emails.slice(0, limit);
         for (const e of sent) {
-          state.accessEmails.push({ action: 'invite', email: e });
           const inv = state.tables.demo_access_invites.find((i) => i.demo_id === b.demoId && i.email === e);
+          // L11 : le message part avec l'invitation (lu en base par la vraie fonction)
+          state.accessEmails.push({ action: 'invite', email: e, message: inv?.message ?? null });
           if (inv) inv.last_sent_at = new Date().toISOString();
         }
         return json(route, 200, { sent, limited: b.emails.slice(limit), failed: [] });
@@ -2054,6 +2055,13 @@ async function install(page, state = seed()) {
               last_sent_at: null,
               opened_at: null,
             });
+          // L11 : message de l'invitant (3e argument), gardé avec les invitations de cet envoi
+          if (a.p_message !== undefined) {
+            if (a.p_message.length > 500 || a.p_message.split('\n').length > 10)
+              return json(route, 400, { code: 'P0001', message: 'INVITE_MESSAGE_TOO_LONG' });
+            for (const i of t.demo_access_invites)
+              if (i.demo_id === a.p_demo && list.includes(i.email)) i.message = a.p_message.trim() || null;
+          }
           return json(route, 200, added.sort());
         }
         case 'remove_demo_invite': {

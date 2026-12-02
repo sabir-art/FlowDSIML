@@ -2922,7 +2922,14 @@
     "publishToSend": "Publish the demo to send its link.",
     "inviteNoSend": "Invitation only: invite people from Access.",
     "changeAccess": "Change access",
-    "qrFile": "demo-qr-code"
+    "qrFile": "demo-qr-code",
+    "invite": {
+      "messageLabel": "Message (optional)",
+      "messagePlaceholder": "Add a message…",
+      "messageHelp": "Added as is to the email, under your name.",
+      "messageCount": "{{count}} / 500",
+      "messageUnavailable": "A message cannot be added for now: custom email sending is not set up for this workspace. The invitation will still be sent."
+    }
   },
   "analytics": {
     "title": "Analytics",
