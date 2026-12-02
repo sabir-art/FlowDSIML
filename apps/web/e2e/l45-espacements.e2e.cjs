@@ -90,15 +90,22 @@ async function gap(p, a, b) {
 
   // ===== Éditeur > Étape (E7 à E9) et Design (E10 à E12) =====
   await appPage(b, editor, 'light', async (p) => {
+    // INSPECTOR-01 v1.1 (recette du lot 2) : « Test A/B ? » et « Créer une variante B » sur une ligne, l'explication
+    // derrière « ? » ; le bouton est à droite de son libellé, centré sur la ligne
     const e7 = await p.evaluate(() => {
-      const st = document.querySelector('.ed-tool .ab-sec .fd-stack--action');
-      if (!st) return null;
-      return Math.round(
-        st.querySelector(':scope > button').getBoundingClientRect().top -
-          st.querySelector(':scope > .help').getBoundingClientRect().bottom,
-      );
+      const row = document.querySelector('.ed-tool .ab-sec .ab-row');
+      if (!row) return null;
+      const lab = row.querySelector(':scope > .label').getBoundingClientRect();
+      const btn = row.querySelector(':scope > button').getBoundingClientRect();
+      return {
+        sameRow: Math.abs(lab.top + lab.height / 2 - (btn.top + btn.height / 2)) <= 1,
+        after: btn.left > lab.right,
+      };
     });
-    ok(near(e7, 12), `E7 : test A/B, texte → « Créer une variante B » : ${e7} px (12)`);
+    ok(
+      !!e7 && e7.sameRow && e7.after,
+      `E7 : « Test A/B » et « Créer une variante B » sur une ligne (${JSON.stringify(e7)})`,
+    );
     // E9 : « Suite de l’étape » (outil Suite du parcours) avec le même titre de section que l'outil Étape
     const style = (sel) =>
       p.evaluate((q) => {
@@ -120,6 +127,9 @@ async function gap(p, a, b) {
     ok(e9 === true, 'E9 : « Suite de l’étape » avec le titre de section commun');
     await p.locator('.ed-rail [data-tool="design"]').click();
     await p.waitForTimeout(400);
+    // Recette du lot 6 : « Cadre du navigateur » est une section repliée de Design ; on la déplie pour mesurer
+    await p.locator('.ed-tool .insp-fold', { hasText: 'Cadre du navigateur' }).click();
+    await p.waitForTimeout(200);
     const e10 = await p.evaluate(() => {
       const f = document.querySelector('.ed-tool .fr-fields');
       const sw = f.querySelector('.setting');
@@ -127,12 +137,13 @@ async function gap(p, a, b) {
       return Math.round(field.getBoundingClientRect().top - sw.getBoundingClientRect().bottom);
     });
     ok(near(e10, 20), `E10 : « Barre d’adresse » → « Adresse affichée » : ${e10} px (20)`);
+    // Le fond autour du cadre est la section repliée « Fond », juste après « Cadre du navigateur »
     const e10b = await p.evaluate(() => {
-      const f = document.querySelector('.ed-tool .fr-fields');
-      const next = f.nextElementSibling;
-      return Math.round(next.getBoundingClientRect().top - f.getBoundingClientRect().bottom);
+      const folds = [...document.querySelectorAll('.ed-tool .insp-fold')].map((f) => f.textContent.trim());
+      const i = folds.findIndex((x) => x.startsWith('Cadre du navigateur'));
+      return i >= 0 && folds[i + 1]?.startsWith('Fond');
     });
-    ok(near(e10b, 20), `E10 : cadre → « Fond autour du cadre » : ${e10b} px (20)`);
+    ok(e10b === true, 'E10 : « Fond » suit « Cadre du navigateur » (sections repliées de Design)');
     // INSPECTOR-01 v1.1 : « Enregistrer le style actuel » devient le « + » de 28 px du titre « Style »
     const e11 = await p.evaluate(() => {
       const btn = document.querySelector('.ed-tool .sty-sec > .sec-title .sty-save');
@@ -140,6 +151,9 @@ async function gap(p, a, b) {
       return r ? `${Math.round(r.width)}×${Math.round(r.height)}` : null;
     });
     ok(e11 === '28×28', `E11 : « + » du titre Style en 28 × 28 (${e11})`);
+    // Recette du lot 6 : le logo et la mention sont dans la section repliée « Logo et mention »
+    await p.locator('.ed-tool .insp-fold', { hasText: 'Logo et mention' }).click();
+    await p.waitForTimeout(200);
     const e12 = await p.evaluate(() => {
       const row = document.querySelector('.ed-tool .logo-row');
       const check = row.parentElement.querySelector('.check');
