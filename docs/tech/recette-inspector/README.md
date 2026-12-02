@@ -31,3 +31,6 @@ de l'application, ouvert à 1 440 px en thème clair, sur le faux Supabase et de
 | Orbe côté visiteur | `17-l62-orbe-visiteur-coin.png` | lecteur public, position « En bas à droite », à 16 px des bords de la zone du lecteur, hors de la carte |
 
 Écarts connus : voir l'entrée « L62 : Aperçu et Position du lecteur » de `docs/tech/decisions-autonomes.md`.
+| Bouton muet du visiteur | `19-l62-bouton-muet.png` | lecteur Orbe, bouton « Couper le son » enfoncé dans la barre, à gauche du globe |
+
+Les captures 02 et 03 ont été refaites le 02/12 : la variable de l'aperçu de bulle prend la pastille du catalogue L46.
