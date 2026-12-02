@@ -44,7 +44,8 @@ const ok = (c, l) => {
   });
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
   const panel = await openTool(p, 'step');
-  const title = panel.getByLabel('Titre de l’étape').or(panel.getByLabel('Titre de l’étape')).first();
+  // INSPECTOR v1.1 : le titre de l'étape est le champ « Nom » du panneau Étape
+  const title = panel.locator('#st-title');
   await title.waitFor();
   const state1 = () => p.locator('.ed-state').innerText();
   const current = () => state.tables.steps.filter((s) => s.demo_id === DEMO).map((s) => s.title);
@@ -67,6 +68,19 @@ const ok = (c, l) => {
   ok(
     !current().includes('Titre envoyé pendant la coupure'),
     'coupure : le titre n’est pas en base (PATCH refusé)',
+  );
+  // r075 (décision du client) : quitter l'éditeur avec une écriture en échec demande confirmation au navigateur ;
+  // on reste sur la page (dialogue refusé)
+  const dialogs = [];
+  p.on('dialog', (d) => {
+    dialogs.push(d.type());
+    void d.dismiss().catch(() => undefined);
+  });
+  await p.evaluate(() => location.reload()).catch(() => undefined);
+  await p.waitForTimeout(800);
+  ok(
+    dialogs.includes('beforeunload') && /Non enregistré/.test(await state1()),
+    `r075 : écriture en échec, quitter la page demande confirmation, la page reste (${dialogs.join(', ')})`,
   );
 
   // 2. Nouvelle frappe sur le même champ, réseau revenu : la valeur la plus récente gagne
@@ -193,6 +207,24 @@ const ok = (c, l) => {
   if (process.env.SHOTS_DIR)
     await p.locator('.ed-bar').screenshot({ path: `${process.env.SHOTS_DIR}/enregistrement-1440.png` });
   refuse = false;
+
+  // r075 : tout est enregistré, quitter la page ne demande rien (retour du réseau : l'éditeur réécrit tout de suite)
+  await p.evaluate(() => window.dispatchEvent(new Event('online')));
+  await p.waitForFunction(
+    () => {
+      const t = document.querySelector('.ed-state')?.textContent ?? '';
+      return /Enregistré/.test(t) && !/Non enregistré/.test(t);
+    },
+    null,
+    { timeout: 10000 },
+  );
+  dialogs.length = 0;
+  await p.reload();
+  await p.waitForSelector('.ed-state');
+  ok(
+    dialogs.length === 0,
+    `r075 : tout est enregistré, quitter la page ne demande rien (${dialogs.join(', ')})`,
+  );
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
