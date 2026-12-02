@@ -741,6 +741,17 @@
   border-color: var(--fd-color-primary);
   box-shadow: inset 0 0 0 1px var(--fd-color-primary);
 }
+/* D3 : sous 1 280 px, titre et pastille de statut sur une ligne ; le titre cède la place (« … ») */
+.mk .ed-tt__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 19px;
+}
+.mk .ed-tt__line > .ed-tt__h {
+  flex: 0 1 auto;
+}
 .mk .ed-tt__pen {
   flex: none;
   color: var(--fd-color-text-subtle);
@@ -760,17 +771,8 @@
   text-overflow: ellipsis;
 }
 .mk .ed-state__st {
-  display: inline-flex;
-  flex: 0 1 auto;
-  align-items: center;
-  /* §18.6 : 8 px entre la pastille et son texte */
-  gap: 8px;
-  min-width: 0;
-  font-weight: 500;
-}
-.mk .ed-state__st-txt {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* D3 (BADGE-01) : pastille de statut, jamais coupée */
+  flex: none;
 }
 .mk .ed-save {
   display: inline-flex;
@@ -935,10 +937,7 @@
   border-radius: 50%;
   background: var(--fd-color-warning);
 }
-.mk .ed-state__st > i {
-  flex: none;
-}
-/* Sous 1 280 px : l'auteur et son point disparaissent, le statut ne garde que sa pastille ; le bloc de gauche
+/* Sous 1 280 px : l'auteur et son point disparaissent, le statut garde sa pastille (D3) ; le bloc de gauche
    resserre ses écarts (à 1 024 px, la colonne ne fait que 181 px et « Enregistrement… » doit tenir entier) */
 @media (max-width: 1279px) {
   .mk .ed-bar__l {
@@ -948,27 +947,6 @@
   .mk .ed-state__author + span[aria-hidden] {
     display: none;
   }
-  .mk .ed-state__st {
-    flex: none;
-  }
-  .mk .ed-state__st-txt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-}
-.mk .ed-state__st > i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--fd-color-text-subtle);
-}
-.mk .ed-state__st.is-pub > i {
-  background: var(--fd-color-success);
 }
 /* Onglets segmentés : 36 px, boutons de 30 px en 13 px */
 .mk .ed-tabs {

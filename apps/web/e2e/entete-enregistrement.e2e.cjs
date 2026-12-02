@@ -6,7 +6,9 @@
  *  - le texte annoncé est le texte entier (échec : texte long en sr-only, texte court à l'écran, infobulle) ;
  *  - l'icône d'état est présente (loader-circle, cloud-check, cloud-off) ;
  *  - pas de défilement horizontal ;
- *  - sous 1 280 px : auteur masqué, statut de publication réduit à sa pastille (texte en sr-only + infobulle),
+ *  - D3 (BADGE-01) : le statut de publication est une pastille StatusBadge sans point, au ton et au libellé de la
+ *    liste des démos (brouillon : neutre, « Brouillon »), jamais coupée ;
+ *  - sous 1 280 px : auteur masqué, pastille sur la ligne du titre (le titre cède la place, infobulle entière),
  *    « Démos » réduit à sa flèche (aria-label gardé).
  * Données fictives, faux Supabase. Usage : [SHOTS_DIR=…] node e2e/entete-enregistrement.e2e.cjs
  */
@@ -29,6 +31,7 @@ const TEXT = {
     error: 'Non enregistré · nouvel essai automatique',
     short: 'Non enregistré',
     back: 'Retour aux démos',
+    draft: 'Brouillon',
   },
   en: {
     saving: 'Saving…',
@@ -36,6 +39,7 @@ const TEXT = {
     error: 'Not saved · retrying automatically',
     short: 'Not saved',
     back: 'Back to demos',
+    draft: 'Draft',
   },
 };
 const ICON = { saving: 'lucide-loader-circle', saved: 'lucide-cloud-check', error: 'lucide-cloud-off' };
@@ -60,8 +64,8 @@ function measure() {
     .join('');
   const icon = save.querySelector('svg');
   const author = st.querySelector('.ed-state__author');
-  const pub = st.querySelector('.ed-state__st');
-  const pubTxt = st.querySelector('.ed-state__st-txt');
+  const pub = document.querySelector('.ed-tt .ed-state__st');
+  const title = document.querySelector('.ed-title');
   const back = document.querySelector('.ed-bar__l .fd-back');
   const shown = (e) => !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().width > 1;
   return {
@@ -77,12 +81,18 @@ function measure() {
     color: getComputedStyle(save).color,
     weight: getComputedStyle(save).fontWeight,
     authorShown: shown(author),
-    pubTextShown: shown(pubTxt),
-    pubTip: pub?.getAttribute('data-tip') ?? null,
-    pubSpoken: pubTxt?.textContent ?? '',
+    pubShown: shown(pub),
+    pubText: pub?.textContent.trim() ?? '',
+    pubBadge: !!pub?.classList.contains('fd-status-badge'),
+    pubTone: pub ? ([...pub.classList].find((c) => /^fd-status-badge--/.test(c)) ?? '') : '',
+    pubWhole: !!pub && pub.scrollWidth <= pub.clientWidth + 0.5,
+    pubDot: !!pub?.querySelector('i, [class*="dot"]'),
+    pubOnTitleLine: !!pub?.closest('.ed-tt__line'),
+    titleTip: title?.getAttribute('title') ?? null,
+    titleValue: title?.value ?? null,
     backText: back ? back.textContent.trim() : null,
     backLabel: back?.getAttribute('aria-label') ?? null,
-    titleW: Math.round(document.querySelector('.ed-title')?.getBoundingClientRect().width ?? 0),
+    titleW: Math.round(title?.getBoundingClientRect().width ?? 0),
     pageScroll: document.documentElement.scrollWidth > window.innerWidth,
   };
 }
@@ -161,15 +171,23 @@ function measure() {
       );
       const saved = await check('saved');
       ok(
+        saved.pubShown &&
+          saved.pubBadge &&
+          saved.pubTone === 'fd-status-badge--neutral' &&
+          saved.pubText === T.draft &&
+          saved.pubWhole &&
+          !saved.pubDot,
+        `${tag} : statut en pastille neutre « ${saved.pubText} », sans point, entière (${JSON.stringify({ tone: saved.pubTone, whole: saved.pubWhole, dot: saved.pubDot })})`,
+      );
+      ok(
         narrow
           ? !saved.authorShown &&
-              !saved.pubTextShown &&
-              !!saved.pubTip &&
-              saved.pubSpoken === saved.pubTip &&
+              saved.pubOnTitleLine &&
+              saved.titleTip === saved.titleValue &&
               saved.backText === '' &&
               saved.backLabel === T.back
-          : saved.pubTextShown && saved.backText !== '' && saved.backLabel === T.back,
-        `${tag} : repli ${narrow ? 'sous 1 280 px (auteur masqué, pastille seule + infobulle, flèche seule)' : 'aucun (auteur, statut et « Démos » visibles)'} (${JSON.stringify({ author: saved.authorShown, pubText: saved.pubTextShown, pubTip: saved.pubTip, back: saved.backText, label: saved.backLabel, titre: saved.titleW })})`,
+          : saved.authorShown && !saved.pubOnTitleLine && saved.backText !== '' && saved.backLabel === T.back,
+        `${tag} : repli ${narrow ? 'sous 1 280 px (auteur masqué, pastille sur la ligne du titre, titre en infobulle, flèche seule)' : 'aucun (auteur, statut et « Démos » sur la ligne d’état)'} (${JSON.stringify({ author: saved.authorShown, titleLine: saved.pubOnTitleLine, tip: saved.titleTip, back: saved.backText, label: saved.backLabel, titre: saved.titleW })})`,
       );
       if (SHOTS)
         await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-${width}-saved.png` });
