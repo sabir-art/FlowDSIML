@@ -370,7 +370,7 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   `VoiceFields.tsx` reste sous 600 lignes.
 - **Pastille de variable (recette UX du 02/12)** : un seul style, celui du catalogue L46. La règle qui teintait en
   bleu la pastille de l'aperçu de bulle est retirée.
-- **Bouton muet dans la barre (recette UX du 02/12)** : à gauche du globe, dès que la démo a une voix, avec la
+- **Bouton muet dans la barre (recette UX du 02/12)** : après le filet, en premier du groupe des outils (muet, globe, plein écran), dès que la démo a une voix, avec la
   Bulle, l'Orbe ou la Barre. Son nom accessible reste « Couper le son » avec `aria-pressed` (un nom qui change
   avec l'état contredirait `aria-pressed`). L'infobulle dit l'action : « Couper le son » ou « Activer le son ».
   Avec la Bulle, la ligne de la bulle garde aussi son bouton ; les deux suivent le même état et la touche M. Les
