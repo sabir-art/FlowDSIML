@@ -125,11 +125,6 @@
   font-weight: 700;
   padding-inline: var(--fd-space-5);
 }
-.editor-bar .save-state {
-  font-size: var(--fd-text-caption-size);
-  color: var(--fd-color-text-muted);
-  white-space: nowrap;
-}
 .editor-body {
   grid-template-columns: 248px minmax(0, 1fr) 340px;
   gap: var(--fd-space-4);
@@ -161,9 +156,6 @@
 }
 .editor-right .stack {
   gap: var(--fd-space-5);
-}
-.editor-right .panel-title {
-  font-size: var(--fd-text-h3-size);
 }
 .editor-right hr {
   border: 0;
@@ -222,10 +214,6 @@
 .editor-narrow__steps {
   border-radius: var(--fd-radius-full);
 }
-/* Le cadre du canevas garde son ratio : la zone centrale défile plutôt que de l'écraser */
-.editor-center > .canvas-frame {
-  flex: none;
-}
 .editor-center {
   justify-content: safe center;
 }
@@ -252,6 +240,9 @@
 }
 .editor-narrow__notice p {
   margin: 0 0 var(--fd-space-3);
+}
+.editor-right .panel-title {
+  font-size: var(--fd-text-h3-size);
 }
 .panel-title {
   margin: 0;
@@ -826,19 +817,6 @@
 .mk.ed {
   --fd-layout-editor-rail-width: 264px;
 }
-.mk .ed-body > .rail {
-  padding: 12px 0 0;
-  /* COL-01 : rien n'est teinté dans l'éditeur, la colonne est séparée par son filet */
-  background: var(--fd-color-content-bg);
-}
-
-/* ---- Lot 3 : bascule de la colonne Étapes et rail de 48 px (pastilles numérotées de 32 px) ---- */
-/* COL-02 (COMP-01 §19) : la colonne Étapes prend la largeur choisie à la poignée de son bord */
-.mk .ed-body > .rail {
-  flex: 0 0 var(--rail-w, 264px);
-  width: var(--rail-w, 264px);
-  /* MOTION-01 §6 : pas de transition de largeur ; la colonne bascule d'un coup, la scène suit par FLIP */
-}
 /* Poignée : à cheval sur le filet de la colonne ; repliée, demi-pastille contre le bord droit du rail */
 .mk .ed-body > .fd-cgrip {
   inset-inline-end: auto;
@@ -846,10 +824,6 @@
 }
 .mk .ed-body > .fd-cgrip.is-closed {
   left: 48px;
-}
-.mk .ed-body > .rail.rail--collapsed {
-  flex-basis: 48px;
-  width: 48px;
 }
 .mk .ed-rail__grp + .ed-rail__grp::before {
   width: 20px;
@@ -885,19 +859,10 @@
   padding-top: 16px;
   border-top: 1px solid var(--fd-color-border);
 }
-/* Panneau Étape : sa première section suit une modale fermée, on remonte le panneau lui-même */
-.mk .ed-tool .sp-panel {
-  margin-top: -16px;
-}
 .mk .ed-tool .sec-title {
   font: 600 12px var(--fd-font-sans);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-/* « Supprimer l'étape » : bouton ghost danger en pied, sans filet */
-.mk .ed-tool .sp-foot {
-  padding: 16px 0 0;
-  border-top: 0;
 }
 @media (max-width: 1279px) {
   .mk .ed-body > .ed-tool {
@@ -912,11 +877,6 @@
   height: 32px;
   min-height: 32px;
   padding: 0 8px;
-}
-/* Panneau de 320 px : Réenregistrer, Remplacer et Supprimer restent sur une ligne */
-.mk .ed-tool .voice-sec .voice-actions {
-  flex-wrap: nowrap;
-  gap: 4px;
 }
 .mk .ed-tool .voice-sec .voice-actions .btn-sm:not(.btn-icon) {
   flex: 0 1 auto;
@@ -1069,17 +1029,6 @@
   flex: 1;
   justify-content: center;
 }
-/* P6 : « Supprimer l'étape » en pied fixe du panneau, toujours visible, au-dessus d'un filet */
-.mk .ed-tool .sp-foot {
-  position: sticky;
-  /* Le bas collant se mesure dans la zone de contenu : -16 px pour toucher le bord du panneau */
-  bottom: -16px;
-  z-index: 1;
-  margin: 0 -16px -16px;
-  padding: 16px;
-  border-top: 1px solid var(--fd-color-border);
-  background: var(--fd-color-surface);
-}
 
 /* MOTION-01 §2.3 : entrée du panneau d'outil (transform et opacity seulement), en même temps que la
    scène ; au changement de panneau, seul le contenu passe en fondu. Durées par les jetons : 0 ms en
@@ -1121,15 +1070,29 @@
   width: 16px;
   height: 16px;
 }
+.mk .ed-body > .rail {
+  padding: 12px 0 0;
+  /* COL-01 : rien n'est teinté dans l'éditeur, la colonne est séparée par son filet */
+  background: var(--fd-color-content-bg);
+}
+
+/* ---- Lot 3 : bascule de la colonne Étapes et rail de 48 px (pastilles numérotées de 32 px) ---- */
+/* COL-02 (COMP-01 §19) : la colonne Étapes prend la largeur choisie à la poignée de son bord */
+.mk .ed-body > .rail {
+  flex: 0 0 var(--rail-w, 264px);
+  width: var(--rail-w, 264px);
+  /* MOTION-01 §6 : pas de transition de largeur ; la colonne bascule d'un coup, la scène suit par FLIP */
+}
+.mk .ed-body > .rail.rail--collapsed {
+  flex-basis: 48px;
+  width: 48px;
+}
 .rail-who {
   position: absolute;
   right: 4px;
   top: 4px;
   z-index: 2;
   display: inline-flex;
-}
-.rail-who .pr-av + .pr-av {
-  margin-left: -4px;
 }
 /* Puce « Onglet 2 » sous le titre de l'étape (liste des étapes) */
 .rail-tab {
@@ -1147,11 +1110,6 @@
 }
 .rail-warn {
   color: var(--fd-color-warning);
-}
-.rail-who .pr-av {
-  width: 20px;
-  height: 20px;
-  font-size: 9px;
 }
 .rail-tab svg {
   width: 12px;
@@ -1186,10 +1144,6 @@
   align-content: start;
   gap: 6px;
   padding: 4px 12px 12px;
-}
-/* Plus de pointillés entre les étapes : les cartes se suivent à 6 px */
-.mk .rail-li + .rail-li .step::before {
-  content: none;
 }
 /* « Ajouter un quiz » : bouton ghost pleine largeur de 36 px, séparé par un filet, en bas */
 .mk .rail-quiz {
@@ -1369,6 +1323,27 @@
 .mk .rail--collapsed .rail-foot > :not(input) {
   display: none;
 }
+/* Nom de l'étape : deux lignes au plus, jamais coupé net ; « Écran · Partie » sur deux lignes */
+.mk .step .rail-name {
+  display: grid;
+  min-width: 0;
+}
+.mk .step .rail-screen {
+  overflow: hidden;
+  font: 400 12px / 16px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mk .step .meta b.rail-part {
+  font-size: 14px;
+  line-height: 18px;
+  -webkit-line-clamp: 1;
+}
+/* Plus de pointillés entre les étapes : les cartes se suivent à 6 px */
+.mk .rail-li + .rail-li .step::before {
+  content: none;
+}
 
 /* MEDIA-01 : remplacer la capture par dépôt. Pas de zone visible : la carte de l'étape ou le canevas
    prennent le pointillé primary et le fond à 7 % pendant le survol avec un fichier */
@@ -1460,23 +1435,6 @@
   color: var(--fd-color-text-muted);
   box-shadow: 0 0 0 1px var(--fd-color-border);
 }
-/* Nom de l'étape : deux lignes au plus, jamais coupé net ; « Écran · Partie » sur deux lignes */
-.mk .step .rail-name {
-  display: grid;
-  min-width: 0;
-}
 .mk .step .meta b {
   overflow-wrap: break-word;
-}
-.mk .step .rail-screen {
-  overflow: hidden;
-  font: 400 12px / 16px var(--fd-font-sans);
-  color: var(--fd-color-text-muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.mk .step .meta b.rail-part {
-  font-size: 14px;
-  line-height: 18px;
-  -webkit-line-clamp: 1;
 }

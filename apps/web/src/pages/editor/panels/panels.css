@@ -1,3 +1,43 @@
+/* Panneau Étape : sa première section suit une modale fermée, on remonte le panneau lui-même */
+.mk .ed-tool .sp-panel {
+  margin-top: -16px;
+}
+/* « Supprimer l'étape » : bouton ghost danger en pied, sans filet */
+.mk .ed-tool .sp-foot {
+  padding: 16px 0 0;
+  border-top: 0;
+}
+/* P6 : « Supprimer l'étape » en pied fixe du panneau, toujours visible, au-dessus d'un filet */
+.mk .ed-tool .sp-foot {
+  position: sticky;
+  /* Le bas collant se mesure dans la zone de contenu : -16 px pour toucher le bord du panneau */
+  bottom: -16px;
+  z-index: 1;
+  margin: 0 -16px -16px;
+  padding: 16px;
+  border-top: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+}
+.mk .sp-foot {
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .sp-delete {
+  color: var(--fd-color-danger);
+}
+/* Lot B : « Adresse affichée » sous « Capturé sur … » */
+.mk .sp-url + .field {
+  margin-top: 16px;
+}
+.crop-actions .sp {
+  flex: 1;
+}
+.blurm-zones > li > .sp-item {
+  flex: 1;
+}
+.blurm-zones > li.is-selected > .sp-item {
+  background: var(--fd-color-surface-sunken);
+}
 .logo-row {
   display: flex;
   align-items: center;
@@ -204,17 +244,6 @@
 }
 .mk .rules-sec {
   gap: var(--fd-gap-title);
-}
-.mk .sp-foot {
-  padding: 16px 0 4px;
-  border-top: 1px solid var(--fd-color-border);
-}
-.mk .sp-delete {
-  color: var(--fd-color-danger);
-}
-/* Lot B : « Adresse affichée » sous « Capturé sur … » */
-.mk .sp-url + .field {
-  margin-top: 16px;
 }
 .win-img {
   display: flex;

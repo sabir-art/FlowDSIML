@@ -1,3 +1,8 @@
+/* Panneau de 320 px : Réenregistrer, Remplacer et Supprimer restent sur une ligne */
+.mk .ed-tool .voice-sec .voice-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
 /* L28-02 : section « Voix off » de l'onglet Étape */
 .voice-sec .voice-actions {
   gap: 6px;
@@ -67,9 +72,6 @@
 .voice-sec > .field-error {
   margin: 0;
 }
-.voice-sec .vo-tabs {
-  display: flex;
-}
 .voice-sec .vo-tabs > button {
   flex: 1;
   padding: 0 6px;
@@ -78,6 +80,9 @@
   color: var(--fd-color-text-muted);
   opacity: 0.6;
   cursor: not-allowed;
+}
+.voice-sec .vo-tabs {
+  display: flex;
 }
 .vo-panel {
   display: flex;

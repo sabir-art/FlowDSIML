@@ -6,9 +6,9 @@
 @import './comments/comments.css';
 @import './presence/presence.css';
 @import './shell.css';
+@import './divers.css';
+@import './canvas.css';
 @import './format/format.css';
 @import './panels/panels.css';
-@import './divers.css';
 @import './html/html-panneaux.css';
-@import './canvas.css';
 @import './voice/voice.css';

@@ -1,3 +1,8 @@
+.editor-bar .save-state {
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
 .save-error {
   color: var(--fd-color-danger);
 }

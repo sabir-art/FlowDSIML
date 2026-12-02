@@ -1,7 +1,5 @@
 {
-  "gel": {
-    "apps/web/src/pages/editor/editor.css": 14
-  },
+  "gel": {},
   "taille": {
     "apps/player/src/player.css": 3675,
     "apps/web/src/app.css": 2904,
@@ -53,7 +51,7 @@
     "btn-secondary": 2,
     "btn-sm": 3,
     "canvas-blur": 2,
-    "canvas-frame": 4,
+    "canvas-frame": 3,
     "canvas-hint": 2,
     "canvas-zoom": 2,
     "cap": 2,
@@ -175,7 +173,6 @@
     "panel-title": 2,
     "perm": 2,
     "perm-acts": 2,
-    "pr-av": 2,
     "pv": 2,
     "r": 4,
     "rail": 2,
@@ -187,7 +184,7 @@
     "row-3": 2,
     "rules-sec": 2,
     "s": 2,
-    "save-state": 3,
+    "save-state": 2,
     "search-pill": 2,
     "sec": 5,
     "sec-sub": 2,
@@ -211,7 +208,7 @@
     "soon": 2,
     "sp": 2,
     "sp-delete": 2,
-    "sp-foot": 3,
+    "sp-foot": 2,
     "sp-item": 2,
     "sp-panel": 3,
     "spin": 3,
@@ -296,7 +293,6 @@
     "vo-tabs": 2,
     "vo-time": 2,
     "vo-wave": 2,
-    "voice-actions": 2,
     "voice-sec": 2,
     "vp-av": 2,
     "vp-chev": 2,
