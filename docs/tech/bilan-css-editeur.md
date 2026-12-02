@@ -11,9 +11,10 @@
 - Aucun sélecteur ni aucune déclaration n'a été modifié, aucun composant n'a été touché. Les règles ont seulement
   changé de place.
 - Chaque étape a sa preuve « zéro changement visuel » (section 3).
-- **Réserve** : à l'heure où ce bilan est écrit, aucune CI complète n'a fini sur les commits d'E1 à E3. Chaque
-  nouvelle intégration a annulé la CI précédente. Les contrôles d'accessibilité, d'espacements, de focus et de
-  défilement horizontal restent donc à confirmer par la CI du dernier commit (`1ce8f403`).
+- **Confirmé par la CI** : la CI complète est verte sur le dernier commit de code (`1ce8f403`, 13 tâches sur 13), avec
+  les contrôles d'accessibilité, d'espacements, de focus et de défilement horizontal. Ce commit est en ligne.
+  Les CI des commits intermédiaires avaient été annulées par l'intégration suivante : c'est celle-ci qui valide E1 à E3
+  d'un coup.
 
 ## 2. Mesures avant et après
 
@@ -80,7 +81,6 @@ coïncider » viennent du code (classes posées ensemble) et des 195 écrans ouv
 
 | Risque | Niveau | Pourquoi, et quoi faire |
 |---|---|---|
-| CI complète pas encore verte sur E1 à E3 | À lever tout de suite | Laisser finir la CI de `1ce8f403` sans rien intégrer par-dessus. Si une part rougit, la corriger avant toute autre étape |
 | Un état que ni l'instantané ni la relecture ne couvrent | Faible | Un survol ou un état d'erreur, dans un écran jamais ouvert par les tests, où deux zones s'emboîtent sans que le code le montre. S'il apparaît : `git revert` du lot, puis ajouter l'état à l'instantané |
 | Relectures à la main (25 paires) | Faible | Chaque raison est écrite avec le fichier et la ligne. Une refonte qui emboîterait ces éléments ne casserait rien d'ancien : l'ordre des règles est maintenant figé par les fichiers |
 | 5 classes mortes laissées en place | Nul à l'écran | `editor-right`, `voice-actions`, `vo-voice`, `sp-url`, `choice-block__dest` ne sont plus dans le code. Le chantier ne supprime rien. À nettoyer dans un lot à part |
