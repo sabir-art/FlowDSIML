@@ -399,7 +399,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     await p3.getByRole('heading', { name: 'Modèle par fonction' }).waitFor();
     await p3.locator('.console-ai-attention').waitFor();
     ok(
-      (await fnRow('Traduction').innerText()).includes('Clé Anthropic manquante : coupée') &&
+      (await fnRow('Traduction').innerText()).includes('Clé Anthropic manquante\u00a0: coupée') &&
         (await fnRow('Voix').innerText()).includes('Actif') &&
         /4 fonctions coupées faute de clé Anthropic : Assistant IA de l’éditeur, Rédaction automatique, Vérification de cohérence et Traduction\./.test(
           (await p3.locator('.console-ai-attention').innerText()).replace(/\s+/g, ' '),

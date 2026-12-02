@@ -257,7 +257,7 @@ const D = (n) => `0b5c1f0e-0000-4000-8000-0000000000a${n}`;
     const why = page.locator('.pp-refusal');
     ok(
       (await why.textContent()).includes(
-        'Impossible de l’activer : les liens publics sont coupés pour l’espace.',
+        'Impossible de l’activer\u00a0: les liens publics sont coupés pour l’espace.',
       ) &&
         /#\/settings\/security$/.test(
           await why.getByRole('link', { name: 'Ouvrir Sécurité' }).getAttribute('href'),

@@ -523,15 +523,15 @@ function wav(sec) {
     await pl.keyboard.press('k');
     ok(
       await pl.locator('audio').evaluate((a) => new Promise((res) => setTimeout(() => res(a.paused), 150))),
-      'touche K : voix en pause',
+      'touche K\u00a0: voix en pause',
     );
     await pl.keyboard.press('k');
     ok(
       await pl.locator('audio').evaluate((a) => new Promise((res) => setTimeout(() => res(!a.paused), 300))),
-      'touche K : voix relancée',
+      'touche K\u00a0: voix relancée',
     );
     ok(
-      /K : pause/.test((await line.getAttribute('aria-description')) ?? ''),
+      /K\u00a0: pause/.test((await line.getAttribute('aria-description')) ?? ''),
       'raccourcis K, M et C annoncés avec le lecteur',
     );
   }

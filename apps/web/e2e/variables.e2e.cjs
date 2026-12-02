@@ -45,15 +45,15 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
   // Champ riche
   const txt = await body.innerText();
-  ok(!/\{\{|\}\}|\*\*/.test(txt), `champ : ni {{ }} ni ** visibles (« ${txt.trim()} »)`);
+  ok(!/\{\{|\}\}|\*\*/.test(txt), `champ\u00a0: ni {{ }} ni ** visibles (« ${txt.trim()} »)`);
   const chip = body.locator('.var-chip').first();
   ok(
     (await chip.innerText()).trim() === 'Prénom du visiteur',
-    'pastille : le nom seul, sans accolades ni repli (L46-01)',
+    'pastille\u00a0: le nom seul, sans accolades ni repli (L46-01)',
   );
-  ok((await chip.getAttribute('data-tip')) === 'Si inconnu : vous', 'repli dans l’infobulle');
+  ok((await chip.getAttribute('data-tip')) === 'Si inconnu\u00a0: vous', 'repli dans l’infobulle');
   ok(
-    (await chip.getAttribute('aria-label')) === 'Variable : Prénom du visiteur, si inconnu : vous',
+    (await chip.getAttribute('aria-label')) === 'Variable\u00a0: Prénom du visiteur, si inconnu\u00a0: vous',
     'pastille lue « Variable : Prénom du visiteur, si inconnu : vous »',
   );
   ok((await body.locator('strong').innerText()) === 'Pipeline', 'gras mis en forme');
@@ -130,9 +130,9 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await set.getByLabel('Si inconnu, afficher').fill('à vous');
   await set.getByRole('button', { name: 'Appliquer' }).click();
   await p.waitForTimeout(1200);
-  ok(/\{\{first_name\|à vous\}\}/.test(h1.body), 'repli réglé sur la pastille : {{first_name|à vous}}');
+  ok(/\{\{first_name\|à vous\}\}/.test(h1.body), 'repli réglé sur la pastille\u00a0: {{first_name|à vous}}');
   ok(
-    (await body.locator('.var-chip').first().getAttribute('data-tip')) === 'Si inconnu : à vous',
+    (await body.locator('.var-chip').first().getAttribute('data-tip')) === 'Si inconnu\u00a0: à vous',
     'repli dans l’infobulle de la pastille',
   );
   ok(

@@ -110,7 +110,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     await page.goto(`${APP}/#/demos/${DEMO}/edit`);
     await page.locator('.rail-quiz').waitFor();
     ok(
-      (await page.locator('.rail-quiz').textContent()).replace(/ /g, ' ') ===
+      (await page.locator('.rail-quiz').textContent()).replace(/[\u202f\u00a0]/g, ' ') ===
         'Quiz · 2 questions · seuil 70 %',
       'n° 6 : « Quiz · 2 questions · seuil 70 % »',
     );
