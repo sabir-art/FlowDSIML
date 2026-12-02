@@ -73,7 +73,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 
 | Élément | Décision |
 | --- | --- |
-| **Par défaut** | **Ajuster** : la capture entière dans la zone du canevas (`contain`), **sans plafond**, avec 32 px de marge de chaque côté |
+| **Par défaut** | **Ajuster** : la capture entière dans la zone du canevas (`contain`), **sans plafond**, avec 40 px de marge de chaque côté (celle de la zone du canevas) |
 | **100 %** | La **taille réelle** de la capture en pixels CSS (largeur de la capture ÷ sa densité d'écran) |
 | **Niveaux** | Ajuster, **50, 75, 100, 125, 150, 200 %** (7 entrées : Miller) |
 | **Sélecteur** | `[−] [Ajuster · 74 % ▾] [+]` à droite du fil d'Ariane du canevas. Le bouton dit toujours le **pourcentage réel**, même en Ajuster (« Ajuster · 74 % »). − et + sont des boutons de 28 px, avec infobulle et raccourci |
@@ -81,7 +81,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 | **Molette** | `Ctrl` (ou `Cmd`) + molette, ou pincement au pavé tactile : ± 10 %, de 25 à 400 %, **centré sur le pointeur** |
 | **Déplacement** | Dès que la capture dépasse la zone : barres de défilement, `Espace` + glisser (curseur main), bouton du milieu, défilement à deux doigts |
 | **Mémoire** | Chaque étape s'ouvre en Ajuster. Le niveau choisi reste quand on change d'étape, jusqu'au retour à Ajuster |
-| **Mouvement** | Passage d'un niveau à l'autre en 150 ms, 0 ms avec mouvement réduit (MOTION-01) |
+| **Mouvement** | Passage d'un niveau à l'autre en 120 ms (jeton rapide), 0 ms avec mouvement réduit (MOTION-01). Tout le contenu de la capture suit le zoom (image et cibles) ; la bulle d'étape garde sa taille |
 | **Accessibilité** | Le sélecteur est un bouton de menu nommé « Zoom : Ajuster, 74 % » ; une annonce polie à chaque changement (« Zoom 150 % ») |
 
 ## 6. Grille de décision (AGENT-01 §0)
