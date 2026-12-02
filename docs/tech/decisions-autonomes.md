@@ -728,3 +728,16 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   et ces tests, restés tels quels, prouvent que la requête envoyée est la même.
 - **Réglages inchangés** : `BREVO_API_KEY` et `EMAIL_FROM` gardent leur nom. Les renommer sera à faire lors du passage
   à Azure, avec le propriétaire.
+
+## 02/12 : rangement, chantier S2 (`track` et `open-demo` testables)
+
+- **Logique sortie dans `logic.ts`**, sur le modèle d'`open-center` : `index.ts` ne garde que les accès à la
+  plateforme (base, stockage, Auth, réglages). Le code est déplacé ligne à ligne, dans le même ordre ; pour
+  `open-demo`, par remplacement exact des seuls appels à la plateforme.
+- **17 tests de refus** (8 pour `track`, 9 pour `open-demo`), ajoutés à l'étape Deno de `ci.yml`.
+- **Non changé, exprès** : un corps JSON valant `null` fait toujours échouer `open-demo` par une erreur interne
+  (réponse 500), comme avant. C'est sans conséquence, mais ce n'est pas un comportement voulu : à corriger dans un lot
+  de fonctionnalité, pas dans un déplacement.
+- **Limite de la preuve** : ces fonctions ne tournent pas dans les e2e (le faux Supabase répond à leur place). La
+  preuve est le typage, les tests unitaires et la relecture du déplacement. Après le premier déploiement : ouvrir une
+  démo publique et une démo à mot de passe.

@@ -113,7 +113,7 @@ reste dans un composant. Un module par zone suffit, sans couche générique en p
 | A6 | Dépendances : mises à jour mineures et correctifs seulement (audit 4.1) | 0,5 |
 | A7 | CI : cache Turbo, actions épinglées (audit 8.3, 4.3) | 0,5 |
 | S1 | Sécurité : revue des 7 fonctions Edge sans jeton, tests de refus manquants (audit 7.3). **Placé en tête, à la demande du chef d'orchestre.** Résultat : `docs/tech/securite-fonctions-edge.md` | 0,5 |
-| S2 | Sortir la logique de `track` et `open-demo` dans un fichier testable, puis tests de refus | 1 |
+| S2 | Sortir la logique de `track` et `open-demo` dans un fichier testable, puis tests de refus. **Fait le 2 décembre** | 1 |
 | S3 | E-mails : un seul envoi dans `_shared` (trois copies aujourd'hui : `notify-email`, `access-email`, `invite-email`), pour changer de fournisseur en un endroit | 0,5 |
 | A8 | Classes CSS mortes repérées par le chantier (5 dans l'éditeur) : suppression, avec preuve par l'instantané | 0,5 |
 
