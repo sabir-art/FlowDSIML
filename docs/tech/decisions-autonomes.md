@@ -852,3 +852,14 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   IA »). La copie masque donc plus, jamais moins, avant l'envoi au fournisseur. Le garde ne compare pas ces
   conditions, seulement les motifs.
 - **Gabarits d'e-mail** : déjà regroupés au chantier S3 (`_shared/email.ts`), rien à comparer.
+
+## 2026-12-02 · Rangement A7 : réglages de la CI
+
+- **Actions de `ci.yml` épinglées par empreinte** (checkout 4.4.0, setup-node 4.4.0, pnpm/action-setup 4.3.0,
+  upload-artifact 4.6.2) : ce sont les versions vers lesquelles pointait `@v4` le 2 décembre, donc aucun
+  changement de version.
+- **Durées maximales** : 15 min (lint et build), 10 (secrets), 15 (migrations), 20 (e2e publication), 30 (e2e
+  extension). Les tâches d'accessibilité et d'instantané avaient déjà 45 min.
+- **Cache de Turbo non branché** : l'audit (8.3) recommande de ne rien faire, la tâche dure deux minutes.
+- **`deploy.yml`, `e2e-complet.yml` et `extension.yml` non touchés** : l'audit demande d'épingler d'abord
+  `deploy.yml`, qui manipule les secrets de production. Ce fichier est réservé au chef d'orchestre : signalé.

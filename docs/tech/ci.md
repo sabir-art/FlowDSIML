@@ -67,3 +67,19 @@ déployé avant que le dernier ait fini sa CI. Intégrer par lots.
 ## Règle : `main` rouge, on s'arrête
 
 Voir `CLAUDE.md` et `docs/tech/deploiement.md`.
+
+## Actions épinglées et durées maximales
+
+Dans `ci.yml`, chaque action est appelée par l'empreinte de son commit, avec la version en commentaire
+(`actions/checkout@11d5960a… # v4.4.0`). Une étiquette comme `@v4` peut être déplacée par son auteur ; une
+empreinte, non. Pour mettre une action à jour : lire la nouvelle empreinte avec
+`git ls-remote https://github.com/<auteur>/<action> 'refs/tags/v<version>^{}' 'refs/tags/v<version>'`
+(la ligne `^{}` quand elle existe, sinon l'autre), puis remplacer l'empreinte et le commentaire partout.
+
+Chaque tâche a une durée maximale (`timeout-minutes`), environ quatre fois sa durée habituelle : une tâche bloquée
+s'arrête seule au lieu d'occuper un exécuteur pendant six heures.
+
+Les trois autres workflows gardent leurs étiquettes : `deploy.yml` n'est modifié que par le chef d'orchestre.
+Le cache de Turbo n'est pas branché : la tâche « Lint, types, tests, build » dure deux minutes, le gain serait
+faible (audit 8.3).
+
