@@ -290,7 +290,18 @@ const hook = (id, state, ws) => ({
     (await line.count()) === 1 && /2 actifs/.test(await line.innerText()),
     '« Connectées » : Webhooks · 2 actifs',
   );
-  ok(/1 en pause après des échecs/.test(await line.innerText()), '1 en pause après des échecs');
+  ok(
+    /1 suspendu après des échecs/.test(await line.innerText()) &&
+      (await line.locator('.int-row__warn').evaluate((el) => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--fd-color-text-muted)';
+        document.body.append(probe);
+        const muted = getComputedStyle(probe).color;
+        probe.remove();
+        return getComputedStyle(el).color === muted && !el.classList.contains('fd-status-badge');
+      })),
+    '« 1 suspendu après des échecs » en texte gris (recette BADGE-01)',
+  );
   await q.getByRole('link', { name: 'Renseigner le lien du support' }).click();
   await q.waitForURL(/settings\/workspace/);
   await q.waitForTimeout(300);

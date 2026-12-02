@@ -150,7 +150,7 @@ function abState() {
   return s;
 }
 
-/** Trois webhooks : actif, en pause après des échecs, désactivé. */
+/** Trois webhooks : actif, suspendu après des échecs, désactivé. */
 function webhooksState() {
   const s = seed();
   const ws = s.tables.workspaces[0].id;

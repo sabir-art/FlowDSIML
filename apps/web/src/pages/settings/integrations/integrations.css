@@ -280,8 +280,9 @@ a.int-row--link:focus-visible {
 .int-row__txt a {
   color: var(--fd-color-primary);
 }
+/* Recette BADGE-01 : « n suspendus après des échecs » en texte gris, pas en pastille ; l'état est dans la liste */
 .int-row__txt .int-row__warn {
-  color: var(--fd-color-warning);
+  color: var(--fd-color-text-muted);
 }
 .int-row__state {
   display: flex;
