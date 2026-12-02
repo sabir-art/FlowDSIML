@@ -328,6 +328,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       ok(
         (await d.locator('.shd-access').count()) === 0 &&
           (await d.locator('.shd-panel .shl-access').count()) === (band ? 1 : 0) &&
+          // Recette L65 : la ligne d'aide du bandeau n'a pas de point final
+          (!band || !/\.$/.test((await d.locator('.shd-panel .shl-access small').innerText()).trim())) &&
           (!band ||
             (await d
               .locator('.shd-panel section')
