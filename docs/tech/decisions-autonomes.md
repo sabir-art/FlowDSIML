@@ -545,3 +545,18 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   `demo_pages.workspace_id` sont obligatoires mais remplies par un trigger « before insert ». `index.ts` les rend
   facultatives à l'insertion.
 - **jsonb `not null`** : typées `NonNullable<Json>` ; les conversions de l'app et de l'extension visent ce type.
+
+## 2026-12-02 · INVITE-01 lot B (page d'un lien d'invitation)
+
+- **Demande côté base dans le lot B** : la RPC `request_invitation` (limites par lien et par IP, journal,
+  notification « invite_request » dans la cloche) est livrée avec la page, pour que le bouton fonctionne. Le
+  lot C garde le côté admin : affichage de la notification et son bouton « Renvoyer », e-mail aux admins,
+  réglage dans Paramètres › Notifications, états de Paramètres › Équipe. B et C partent ensemble (accord du chef).
+- **Adresse IP** : même règle que l'Edge Function open-demo (cf-connecting-ip, x-real-ip, puis la dernière
+  valeur de x-forwarded-for), lue dans `request.headers` de PostgREST. Sans IP lisible, seule la limite par lien
+  s'applique.
+- **Invitation valide** : le parcours d'acceptation est gardé. Le titre « Invitation » seul disparaît (§2) :
+  « Invitation à rejoindre {espace} ». L'adresse affichée est masquée (§4).
+- **Ponctuation** : « Camille M. » termine la phrase du cas b ; le point final n'est pas doublé.
+- **Demain** : « Vous pourrez redemander à partir de {heure} demain » n'emploie « demain » que si l'heure du
+  prochain essai tombe un autre jour.
