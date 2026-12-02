@@ -646,3 +646,52 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   La base de comparaison est le point de départ de la branche sur `main` (`git merge-base`), pas la tête de `main` :
   un lot du dev intégré entre-temps ne fausse pas la comparaison. Sur `main` et sur les branches de fonctionnalité,
   la tâche est sautée.
+
+## 2026-12-02 · INVITE-01 lot C (côté admin)
+
+- **E-mail aux admins** : la demande passe par le résumé horaire existant (notify-email, budget commun, une
+  ligne « {adresse masquée} demande une nouvelle invitation à {Espace} »), pas par un e-mail dédié avec
+  l'objet « Demande d'invitation à {Espace} ». Le résumé respecte déjà « au plus un e-mail par heure » et le
+  réglage par événement ; un gabarit dédié demanderait une nouvelle Edge Function. À trancher par l'UX.
+- **Pastilles** : le texte porte l'état (`stg-pill`) et la famille est posée en `data-tone`. Les couleurs
+  BADGE-01 arrivent avec le lot D (StatusBadge), après le signal du chef.
+- **Seuil mobile** : l'adresse remplace « En attente » sous 768 px, le seuil où la table masque déjà la
+  colonne E-mail (la spec dit 600 px ; un seul seuil évite une adresse absente entre 600 et 767 px).
+- **Renvoi d'un lien retiré** (depuis la cloche) : l'invitation est recréée au rôle gardé dans la trace ; les
+  traces antérieures à ce lot n'ont pas de rôle et donnent Lecteur.
+- **« Pas envoyée »** : la raison gardée est « Service d'e-mail indisponible » (échec de l'envoi) ; « Adresse
+  refusée » est prévue en base mais l'Edge Function ne distingue pas encore ce cas.
+- **Tests alignés sur la spec** (comportement remplacé, pas assoupli) : `members.e2e` (« Invité » devient
+  l'état réel, « Expirée » pour l'invitation de la maquette échue le 22/11), `invitations-email.e2e`
+  (« Renvoyer l'invitation » n'est plus désactivé une fois envoyée, §7.3), `parametres-notifications.e2e`
+  (6 événements pour un propriétaire), `notifications.test.ts` (clé `invite_request`).
+
+## 2026-12-02 · INVITE-01 lot C, retouches UX
+
+- Détail d'une invitation sur une ligne : raisons courtes « Service indisponible » (raison `unavailable`) et
+  « Envoi impossible » (toute autre raison, dont `refused` tant que l'Edge Function ne la distingue pas). La
+  phrase complète est dans le `title` et l'`aria-description` de la pastille.
+- Résumé par e-mail : la ligne d'une demande porte « Renvoyer l'invitation », vers
+  `#/settings/members?invite={id}` (ligne en surbrillance). Sans invitation en cours (lien retiré), le lien
+  ouvre Équipe sans surbrillance. La ligne n'entre dans le résumé que si « Demandes d'invitation » est coché
+  pour l'e-mail (email_kind_wanted, déjà en place).
+
+## 2026-12-02 · INVITE-01 lot E (L11, e-mail d'invitation à une démo)
+
+- **Validité** (décision du chef) : le lien reste celui d'Auth ; l'e-mail écrit sa vraie durée (« valable
+  1 heure », `otp_expiry` via `DEFAULT_TTL_SECONDS`, ou `ACCESS_LINK_TTL_SECONDS`), pas « jusqu'au {date} ».
+- **Langue** (décision du chef) : profil de l'invitant (`profiles.locale`), sinon le français. Dette
+  « réglage de langue de démo » inscrite.
+- **Liens dans le message** : un espace sans chasse (U+200B) est inséré après « :// » et après chaque point,
+  en HTML et en texte brut, pour qu'aucun client de messagerie ne transforme une adresse en lien.
+- **Auteur du message** : quand une invitation porte un message, l'e-mail est signé par l'invitant d'origine,
+  même si un autre admin le renvoie (« Renvoyer » renvoie le même message, sous le même nom).
+- **Réinviter une adresse déjà invitée** avec un nouveau message remplace son message.
+- **Sans service d'envoi** : la modale n'envoie pas de message (le champ est inactif) ; rien n'est stocké.
+- **Contre-recette du lot C, 390 px** : la colonne Nom cède la place pour garder la gouttière de 16 px. Avec
+  cellules à 4 px et pastilles à 8 px de retrait (forme BADGE-01) sous 768 px, il reste 148 px au nom : les
+  adresses les plus longues et « Service indisponible · 30 nov. » (164 px) se coupent par « … » et restent
+  complètes en infobulle (`title`). À 1440, tout reste entier (vérifié). Une forme courte à 390 est à décider
+  par l'UX si la coupure gêne.
+- **Surbrillance** : `surface-selected`, effacée au bout de 2 s en `calc(base × 3)` (600 ms, aucun jeton de
+  600 ms), 0 ms en mouvement réduit.

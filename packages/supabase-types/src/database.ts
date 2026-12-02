@@ -878,6 +878,7 @@ export type Database = {
           invited_at: string;
           invited_by: string | null;
           last_sent_at: string | null;
+          message: string | null;
           opened_at: string | null;
           workspace_id: string;
         };
@@ -888,6 +889,7 @@ export type Database = {
           invited_at?: string;
           invited_by?: string | null;
           last_sent_at?: string | null;
+          message?: string | null;
           opened_at?: string | null;
           workspace_id: string;
         };
@@ -897,6 +899,7 @@ export type Database = {
           invited_at?: string;
           invited_by?: string | null;
           last_sent_at?: string | null;
+          message?: string | null;
           opened_at?: string | null;
           workspace_id?: string;
         };
@@ -2312,6 +2315,7 @@ export type Database = {
         Row: {
           created_at: string;
           email: string;
+          handled_at: string | null;
           id: string;
           ip: string | null;
           token: string;
@@ -2321,6 +2325,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           email: string;
+          handled_at?: string | null;
           id?: string;
           ip?: string | null;
           token: string;
@@ -2329,6 +2334,7 @@ export type Database = {
         Update: {
           created_at?: string;
           email?: string;
+          handled_at?: string | null;
           id?: string;
           ip?: string | null;
           token?: string;
@@ -2350,6 +2356,7 @@ export type Database = {
           email: string;
           invited_by: string | null;
           reason: string;
+          role: Database['public']['Enums']['workspace_role'] | null;
           token: string;
           workspace_id: string;
         };
@@ -2359,6 +2366,7 @@ export type Database = {
           email: string;
           invited_by?: string | null;
           reason: string;
+          role?: Database['public']['Enums']['workspace_role'] | null;
           token: string;
           workspace_id: string;
         };
@@ -2367,6 +2375,7 @@ export type Database = {
           email?: string;
           invited_by?: string | null;
           reason?: string;
+          role?: Database['public']['Enums']['workspace_role'] | null;
           token?: string;
           workspace_id?: string;
         };
@@ -2388,7 +2397,9 @@ export type Database = {
           expires_at: string;
           id: string;
           invited_by: string | null;
+          resent_at: string | null;
           role: Database['public']['Enums']['workspace_role'];
+          send_error: string | null;
           sent_at: string | null;
           token: string;
           workspace_id: string;
@@ -2401,7 +2412,9 @@ export type Database = {
           expires_at?: string;
           id?: string;
           invited_by?: string | null;
+          resent_at?: string | null;
           role?: Database['public']['Enums']['workspace_role'];
+          send_error?: string | null;
           sent_at?: string | null;
           token?: string;
           workspace_id: string;
@@ -2413,7 +2426,9 @@ export type Database = {
           expires_at?: string;
           id?: string;
           invited_by?: string | null;
+          resent_at?: string | null;
           role?: Database['public']['Enums']['workspace_role'];
+          send_error?: string | null;
           sent_at?: string | null;
           token?: string;
           workspace_id?: string;
@@ -4503,7 +4518,9 @@ export type Database = {
       };
       access_link_check: { Args: { p_demo: string; p_email: string; p_user: string }; Returns: Json };
       account_deletion_check: { Args: Record<PropertyKey, never>; Returns: Json };
-      add_demo_invites: { Args: { p_demo: string; p_emails: string[] }; Returns: string[] };
+      add_demo_invites:
+        | { Args: { p_demo: string; p_emails: string[] }; Returns: string[] }
+        | { Args: { p_demo: string; p_emails: string[]; p_message: string }; Returns: string[] };
       agent_zone_levels: { Args: Record<PropertyKey, never>; Returns: Json };
       agent_zone_max: { Args: { p_zone: string }; Returns: string };
       ai_assistant_set: {
@@ -4789,8 +4806,16 @@ export type Database = {
       html_security_ok: { Args: { v: Json }; Returns: boolean };
       html_style_ok: { Args: { v: Json }; Returns: boolean };
       html_url_host: { Args: { p_url: string }; Returns: string };
+      invitation_requests_pending: {
+        Args: { p_workspace: string };
+        Returns: {
+          email: string;
+          requested_at: string;
+        }[];
+      };
       invitation_status: { Args: { p_token: string }; Returns: Json };
       invite_quota: { Args: { p_workspace: string }; Returns: Json };
+      invite_send_failed: { Args: { p_invitation: string; p_reason: string }; Returns: undefined };
       invite_send_reserve: { Args: { p_invitation: string; p_user: string }; Returns: Json };
       invite_send_undo: { Args: { p_invitation: string }; Returns: undefined };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -4967,6 +4992,7 @@ export type Database = {
       rename_api_key: { Args: { p_id: string; p_name: string }; Returns: undefined };
       rename_media_file: { Args: { p_id: string; p_name: string }; Returns: undefined };
       request_invitation: { Args: { p_token: string }; Returns: Json };
+      resend_invitation: { Args: { p_token: string }; Returns: Json };
       resolve_demo_address: { Args: { p_address: string }; Returns: string };
       resolve_share_link: { Args: { p_token: string }; Returns: Json };
       restore_original_sizes: { Args: { p_demo: string }; Returns: number };

@@ -986,6 +986,58 @@ fieldset.stg-row {
 .st-invite-who .stg-table__sub {
   font-weight: 400;
 }
+/* INVITE-01 §7.2 : « En attente » sous le nom à 1440 ; l'adresse le remplace quand la colonne E-mail est masquée */
+.st-inv-mail {
+  display: none;
+}
+@media (max-width: 767px) {
+  .st-inv-pending {
+    display: none;
+  }
+  .st-inv-mail {
+    display: block;
+  }
+}
+/* Le détail d'une invitation tient sur une ligne, à 1440 comme à 390 (retouche UX du lot C) */
+.st-invite-who .stg-table__sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Ligne ouverte depuis le lien « Renvoyer l'invitation » du résumé par e-mail : fond sélectionné, qui
+   s'efface en 600 ms au bout de 2 s (comme L65 §4). Les jetons tombent à 0 ms en mouvement réduit. */
+.st-inv-highlight > td {
+  background: var(--fd-color-surface-selected);
+  transition: background-color calc(var(--fd-motion-duration-base) * 3) var(--fd-motion-ease-standard);
+}
+.st-inv-highlight.is-faded > td {
+  background: transparent;
+}
+/* Contre-recette du lot C : sous 768 px, la colonne Nom cède la place, les lignes gardent la gouttière de
+   16 px à droite ; l'adresse et le détail se coupent alors par « … » (texte complet en infobulle) */
+@media (max-width: 767px) {
+  .st-team .stg-table td:first-child {
+    width: 100%;
+    max-width: 0;
+  }
+  /* Place rendue au nom : cellules de 4 px, pastilles à 8 px de retrait (forme BADGE-01) */
+  .st-team .stg-table td {
+    padding: 0 var(--fd-space-1);
+  }
+  .st-team .stg-pill {
+    padding: 0 var(--fd-space-2);
+  }
+  /* « Pas envoyée » : la raison seule, la date est dans l'infobulle */
+  .st-inv-date {
+    display: none;
+  }
+}
+/* « Renvoyer » à gauche du menu ⋯ (état Demande reçue) */
+.st-inv-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
 
 /* ---- ALIGN-01 (COMP-01 §13, retour client du 22/11) : un seul bord droit par ligne, celui du filet ---- */
 /* Segmentés : toute la colonne, segments de largeur égale */

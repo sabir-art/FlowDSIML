@@ -44,7 +44,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       s.tables.notification_mutes = [{ demo_id: DEMO, workspace_id: 'ws-1', user_id: s.user.id }];
     });
     const title = state.tables.demos.find((d) => d.id === DEMO).title;
-    ok((await page.locator('.nt-table tbody tr').count()) === 5, 'cinq événements dans le tableau');
+    // INVITE-01 §3 : « Demandes d'invitation » s'ajoute pour un propriétaire (compte du test)
+    ok((await page.locator('.nt-table tbody tr').count()) === 6, 'six événements dans le tableau');
     ok(
       (await page.locator('.nt-table thead th').allTextContents()).join('|') ===
         'Événement|Dans l’app|Par e-mail',
@@ -168,7 +169,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     const n = await all.count();
     let disabled = 0;
     for (let i = 0; i < n; i++) if (await all.nth(i).isDisabled()) disabled++;
-    ok(n === 5 && disabled === 5, 'sans service d’e-mail : toute la colonne est désactivée');
+    ok(n === 6 && disabled === 6, 'sans service d’e-mail : toute la colonne est désactivée');
     ok(
       await page
         .getByRole('radiogroup', { name: 'Fréquence des e-mails' })

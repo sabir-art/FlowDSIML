@@ -421,7 +421,35 @@
     "sentTitle": "Invitations sent",
     "sentBody_one": "{{count}} invitation sent. If the email does not arrive, share the link yourself.",
     "sentBody_other": "{{count}} invitations sent. If the email does not arrive, share the link yourself.",
-    "done": "Done"
+    "done": "Done",
+    "resendFailed": "The invitation could not be sent. Try again later.",
+    "inv": {
+      "pending": "Pending",
+      "resendShort": "Resend",
+      "resent": "Invitation resent to {{email}}",
+      "requestedToday": "Resend requested at {{time}}",
+      "requestedOn": "Resend requested on {{date}} at {{time}}",
+      "expiresOn": "Expires on {{date}}",
+      "expiresTomorrow": "Expires tomorrow",
+      "expiredSince": "Since {{date}}",
+      "resendWait": "Resent at {{at}}. Next resend possible at {{next}}.",
+      "state": {
+        "sent": "Sent",
+        "soon": "Expires soon",
+        "requested": "Request received",
+        "expired": "Expired",
+        "not_sent": "Not sent"
+      },
+      "short": {
+        "unavailable": "Service unavailable",
+        "failed": "Sending failed"
+      },
+      "long": {
+        "unavailable": "The email service was unavailable: the invitation was not sent.",
+        "failed": "The invitation could not be sent."
+      },
+      "onDate": "On {{date}}."
+    }
   },
   "workspace": {
     "title": "Workspace settings",
@@ -2895,7 +2923,14 @@
     "publishToSend": "Publish the demo to send its link.",
     "inviteNoSend": "Invitation only: invite people from Access.",
     "changeAccess": "Change access",
-    "qrFile": "demo-qr-code"
+    "qrFile": "demo-qr-code",
+    "invite": {
+      "messageLabel": "Message (optional)",
+      "messagePlaceholder": "Add a message…",
+      "messageHelp": "Added as is to the email, under your name.",
+      "messageCount": "{{count}} / 500",
+      "messageUnavailable": "A message cannot be added for now: custom email sending is not set up for this workspace. The invitation will still be sent."
+    }
   },
   "analytics": {
     "title": "Analytics",
@@ -4857,7 +4892,11 @@
     "open_webhook": "Open integrations: {{text}}",
     "k_lead": "New lead on “{{demo}}”",
     "p_lead": "A visitor leaves their address on one of my demos",
-    "open_lead": "View leads: {{text}}"
+    "open_lead": "View leads: {{text}}",
+    "k_invite_request": "{{email}} is asking for a new invitation to {{workspace}}",
+    "resendInvite": "Resend the invitation",
+    "inviteResent": "Invitation resent",
+    "inviteResendLimit": "Invitation already resent less than an hour ago."
   },
   "presence": {
     "someone": "A member",
@@ -6717,6 +6756,10 @@
       "lead": {
         "name": "New leads",
         "help": "A visitor leaves their address on one of your demos."
+      },
+      "invite_request": {
+        "name": "Invitation requests",
+        "help": "An invited person asks for a new invitation."
       }
     },
     "emailHelp": "The summary groups your unread notifications. Unsubscribe link in every email. A notification turned off in the app is not sent by email.",

@@ -421,7 +421,35 @@
     "sentTitle": "Invitations envoyées",
     "sentBody_one": "{{count}} invitation envoyée. Si l’e-mail n’arrive pas, transmettez le lien vous-même.",
     "sentBody_other": "{{count}} invitations envoyées. Si l’e-mail n’arrive pas, transmettez le lien vous-même.",
-    "done": "Terminé"
+    "done": "Terminé",
+    "resendFailed": "L’invitation n’a pas pu être envoyée. Réessayez plus tard.",
+    "inv": {
+      "pending": "En attente",
+      "resendShort": "Renvoyer",
+      "resent": "Invitation renvoyée à {{email}}",
+      "requestedToday": "Renvoi demandé à {{time}}",
+      "requestedOn": "Renvoi demandé le {{date}} à {{time}}",
+      "expiresOn": "Expire le {{date}}",
+      "expiresTomorrow": "Expire demain",
+      "expiredSince": "Depuis le {{date}}",
+      "resendWait": "Renvoyée à {{at}}. Nouveau renvoi possible à {{next}}.",
+      "state": {
+        "sent": "Envoyée",
+        "soon": "Expire bientôt",
+        "requested": "Demande reçue",
+        "expired": "Expirée",
+        "not_sent": "Pas envoyée"
+      },
+      "short": {
+        "unavailable": "Service indisponible",
+        "failed": "Envoi impossible"
+      },
+      "long": {
+        "unavailable": "Le service d’e-mail était indisponible : l’invitation n’est pas partie.",
+        "failed": "L’invitation n’a pas pu être envoyée."
+      },
+      "onDate": "Le {{date}}."
+    }
   },
   "workspace": {
     "title": "Paramètres de l’espace",
@@ -2895,7 +2923,14 @@
     "publishToSend": "Publiez la démo pour envoyer son lien.",
     "inviteNoSend": "Accès sur invitation : invitez les personnes depuis Accès.",
     "changeAccess": "Changer l’accès",
-    "qrFile": "qr-code-demo"
+    "qrFile": "qr-code-demo",
+    "invite": {
+      "messageLabel": "Message (facultatif)",
+      "messagePlaceholder": "Ajouter un message…",
+      "messageHelp": "Ajouté tel quel à l’e-mail, sous votre nom.",
+      "messageCount": "{{count}} / 500",
+      "messageUnavailable": "Pas de message possible pour l’instant : l’envoi d’e-mails personnalisés n’est pas configuré pour cet espace. L’invitation part quand même."
+    }
   },
   "analytics": {
     "title": "Analytics",
@@ -4857,7 +4892,11 @@
     "open_webhook": "Ouvrir les intégrations : {{text}}",
     "k_lead": "Nouveau lead sur « {{demo}} »",
     "p_lead": "Un visiteur laisse son adresse sur une de mes démos",
-    "open_lead": "Voir les leads : {{text}}"
+    "open_lead": "Voir les leads : {{text}}",
+    "k_invite_request": "{{email}} demande une nouvelle invitation à {{workspace}}",
+    "resendInvite": "Renvoyer l’invitation",
+    "inviteResent": "Invitation renvoyée",
+    "inviteResendLimit": "Invitation déjà renvoyée il y a moins d’une heure."
   },
   "presence": {
     "someone": "Un membre",
@@ -6717,6 +6756,10 @@
       "lead": {
         "name": "Nouveaux leads",
         "help": "Un visiteur laisse son adresse sur une de vos démos."
+      },
+      "invite_request": {
+        "name": "Demandes d’invitation",
+        "help": "Une personne invitée demande une nouvelle invitation."
       }
     },
     "emailHelp": "Le résumé regroupe vos notifications non lues. Lien de désinscription dans chaque e-mail. Une notification coupée dans l’app ne part pas par e-mail.",

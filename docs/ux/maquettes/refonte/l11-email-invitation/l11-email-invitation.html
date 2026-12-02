@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L11 · e-mail d’invitation à une démo</title>
+<!-- Maquette L11 : e-mail « X vous invite à voir… », avec et sans message, FR et EN, et état de la modale sans service d'envoi.
+     Données fictives (Acme, example). Couleurs et règles de docs/ux/emails/README.md. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:#f4f6f9;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#080808}
+[data-theme='dark'] body,body[data-theme='dark']{background:#0b0d10;color:#f3f5f8}
+h1.pl{font-size:22px;margin:0 0 6px}.sub{margin:0 0 24px;color:#4f5966;max-width:1200px}
+.grid{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;width:600px}
+.cap{font-size:13px;font-weight:700;color:#4f5966}
+[data-theme='dark'] .cap,[data-theme='dark'] .sub{color:#a9b3bf}
+/* en-tête de messagerie (contexte, hors e-mail) */
+.meta{font-size:13px;display:flex;flex-direction:column;gap:3px;padding:10px 14px;border:1px solid #dde3ea;border-radius:10px;background:#fff}
+.meta .k{color:#5f6b78;display:inline-block;width:52px}
+[data-theme='dark'] .meta{background:#15191f;border-color:#272e37}[data-theme='dark'] .meta .k{color:#a9b3bf}
+/* e-mail : 600 px, une colonne */
+.em{width:600px;border-collapse:collapse;background:#fff;color:#1a1f26;border:1px solid #e3e6eb;border-radius:12px;overflow:hidden}
+
+.eh{padding:20px 32px;border-bottom:1px solid #eef0f3}
+.lg{display:inline-block;padding:6px 10px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px #eef0f3;font-weight:800;color:#a3195b;letter-spacing:-.01em}
+.eb{padding:28px 32px}
+.eb h2{font-size:22px;line-height:1.3;margin:0 0 12px;font-weight:700}
+.eb p{margin:0 0 16px;font-size:15px;line-height:1.5}
+/* message de l'invitant : bloc cité, neutre, texte brut */
+.msg{margin:0 0 20px;padding:12px 16px;border-left:3px solid #cbd3dd;background:#f6f8fa;border-radius:0 8px 8px 0}
+.msg .who{display:block;font-size:12px;color:#4f5966;margin-bottom:4px}
+.msg .tx{font-size:15px;line-height:1.5;white-space:pre-wrap;margin:0}
+.btn{display:inline-block;background:#a3195b;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:999px}
+.raw{font-size:12px;color:#4f5966;word-break:break-all}
+.sm{font-size:13px!important;color:#4f5966}
+.ef{padding:16px 32px;background:#f6f8fa;font-size:12px;color:#4f5966;line-height:1.5}
+[data-theme='dark'] .em{background:#15191f;color:#f3f5f8;border-color:#272e37}
+[data-theme='dark'] .eh{border-color:#272e37}[data-theme='dark'] .lg{background:#fff}
+[data-theme='dark'] .msg{background:#1c2128;border-color:#3a424d}
+[data-theme='dark'] .msg .who,[data-theme='dark'] .sm,[data-theme='dark'] .raw,[data-theme='dark'] .ef{color:#a9b3bf}
+[data-theme='dark'] .ef{background:#0f1115}
+[data-theme='dark'] .btn{background:#cf86a9;color:#1a0510}
+/* modale (extrait) : champ Message, avec et sans service d'envoi */
+.dlg{width:560px;background:#fff;border-radius:16px;box-shadow:0 16px 48px rgba(16,24,40,.18);border:1px solid #dde3ea}
+.dh{display:flex;gap:12px;align-items:center;padding:20px 24px;border-bottom:1px solid #e2e8ef}
+.tile{width:40px;height:40px;border-radius:10px;background:#fbf0f5;color:#a3195b;display:grid;place-items:center;flex:none}
+.dh b{font-size:18px;flex:1}
+.db{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.fld{display:flex;flex-direction:column;gap:6px}.fld label{font-size:13px;font-weight:600}
+.in{min-height:40px;border:1px solid #cbd3dd;border-radius:8px;padding:9px 12px;font-size:14px;background:#fff}
+.in.ta{min-height:88px;white-space:pre-wrap}
+.in.dis{background:#eef2f6;color:#8a94a2;border-color:#e2e8ef}
+.row{display:flex;justify-content:space-between;font-size:12px;color:#5f6b78}
+.help{font-size:12px;color:#4f5966;display:flex;gap:6px;align-items:flex-start}
+.df{display:flex;gap:8px;justify-content:flex-end;padding:16px 24px;border-top:1px solid #e2e8ef;background:#f6f8fa;border-radius:0 0 16px 16px}
+.b2{height:40px;padding:0 16px;border-radius:8px;border:1px solid #8a94a2;background:#fff;font-weight:600;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.b2.pr{background:#a3195b;border-color:#a3195b;color:#fff}
+[data-theme='dark'] .dlg{background:#15191f;border-color:#272e37}[data-theme='dark'] .dh,[data-theme='dark'] .df{border-color:#272e37}
+[data-theme='dark'] .df{background:#101318}[data-theme='dark'] .in{background:#15191f;border-color:#3a424d;color:#f3f5f8}
+[data-theme='dark'] .in.dis{background:#1c2128;color:#6b7684;border-color:#272e37}[data-theme='dark'] .tile{background:#2a0c1a;color:#cf86a9}
+[data-theme='dark'] .b2{background:#15191f;border-color:#5e6978;color:#f3f5f8}[data-theme='dark'] .b2.pr{background:#cf86a9;border-color:#cf86a9;color:#1a0510}
+[data-theme='dark'] .help,[data-theme='dark'] .row{color:#a9b3bf}
+</style>
+</head>
+<body>
+<h1 class="pl">L11 · e-mail d’invitation à une démo</h1>
+<p class="sub">Variante « invitation » de l’e-mail d’accès : la personne n’a rien demandé, quelqu’un l’invite. Avec et sans message, en français et en anglais (britannique), puis le champ Message de la modale avec et sans service d’envoi. Données fictives.</p>
+
+<div class="grid">
+
+<!-- A. FR avec message -->
+<section class="col" id="fr-avec-message" aria-label="FR, avec message">
+  <div class="cap">A · Français, avec message</div>
+  <div class="meta">
+    <div><span class="k">De</span> Camille Martin via TutoClick &lt;invitations@tutoclick.example&gt;</div>
+    <div><span class="k">À</span> lea.durand@globex.example</div>
+    <div><span class="k">Objet</span> <b>Camille Martin vous invite à voir «&#8239;Démo CRM&#8239;»</b></div>
+  </div>
+  <table class="em" role="presentation"><tr><td class="eh"><span class="lg">TutoClick</span></td></tr>
+  <tr><td class="eb">
+    <h2>Camille Martin vous invite à voir «&#8239;Démo CRM&#8239;»</h2>
+    <p>Camille Martin, de l’espace Acme, vous a donné accès à cette démo interactive. Elle s’ouvre dans votre navigateur, sans rien installer.</p>
+    <div class="msg"><span class="who">Message de Camille Martin</span><p class="tx">Bonjour Léa,
+voici la démo du nouveau CRM dont je vous ai parlé. Elle dure 3 minutes. Dites-moi ce que vous en pensez&#8239;!</p></div>
+    <p><a class="btn" href="#">Ouvrir la démo</a></p>
+    <p class="raw">Ou copiez ce lien&nbsp;: https://demos.tutoclick.example/d/demo-crm?invite=…</p>
+    <p class="sm">Ce lien est personnel et valable jusqu’au 16&nbsp;décembre&nbsp;2026. Ne transférez pas cet e-mail&#8239;: le lien ouvre la démo avec votre adresse.</p>
+  </td></tr>
+  <tr><td class="ef">Envoyé par TutoClick pour Acme, à la demande de Camille Martin. Vous recevez cet e-mail parce qu’on vous a invité à voir cette démo&#8239;; vous ne recevrez rien d’autre. Si vous ne connaissez pas cette personne, ignorez cet e-mail.</td></tr>
+  </table>
+</section>
+
+<!-- B. FR sans message -->
+<section class="col" id="fr-sans-message" aria-label="FR, sans message">
+  <div class="cap">B · Français, sans message</div>
+  <div class="meta">
+    <div><span class="k">De</span> Camille Martin via TutoClick &lt;invitations@tutoclick.example&gt;</div>
+    <div><span class="k">À</span> lea.durand@globex.example</div>
+    <div><span class="k">Objet</span> <b>Camille Martin vous invite à voir «&#8239;Démo CRM&#8239;»</b></div>
+  </div>
+  <table class="em" role="presentation"><tr><td class="eh"><span class="lg">TutoClick</span></td></tr>
+  <tr><td class="eb">
+    <h2>Camille Martin vous invite à voir «&#8239;Démo CRM&#8239;»</h2>
+    <p>Camille Martin, de l’espace Acme, vous a donné accès à cette démo interactive. Elle s’ouvre dans votre navigateur, sans rien installer.</p>
+    <p><a class="btn" href="#">Ouvrir la démo</a></p>
+    <p class="raw">Ou copiez ce lien&nbsp;: https://demos.tutoclick.example/d/demo-crm?invite=…</p>
+    <p class="sm">Ce lien est personnel et valable jusqu’au 16&nbsp;décembre&nbsp;2026. Ne transférez pas cet e-mail&#8239;: le lien ouvre la démo avec votre adresse.</p>
+  </td></tr>
+  <tr><td class="ef">Envoyé par TutoClick pour Acme, à la demande de Camille Martin. Vous recevez cet e-mail parce qu’on vous a invité à voir cette démo&#8239;; vous ne recevrez rien d’autre. Si vous ne connaissez pas cette personne, ignorez cet e-mail.</td></tr>
+  </table>
+</section>
+
+<!-- C. EN avec message -->
+<section class="col" id="en-avec-message" aria-label="EN, with message" lang="en-GB">
+  <div class="cap">C · English (UK), with message</div>
+  <div class="meta">
+    <div><span class="k">From</span> Camille Martin via TutoClick &lt;invitations@tutoclick.example&gt;</div>
+    <div><span class="k">To</span> lea.durand@globex.example</div>
+    <div><span class="k">Subject</span> <b>Camille Martin has invited you to view “CRM demo”</b></div>
+  </div>
+  <table class="em" role="presentation"><tr><td class="eh"><span class="lg">TutoClick</span></td></tr>
+  <tr><td class="eb">
+    <h2>Camille Martin has invited you to view “CRM demo”</h2>
+    <p>Camille Martin, from the Acme workspace, has given you access to this interactive demo. It opens in your browser; there is nothing to install.</p>
+    <div class="msg"><span class="who">Message from Camille Martin</span><p class="tx">Hi Léa,
+here is the demo of the new CRM I mentioned. It takes 3 minutes. Let me know what you think!</p></div>
+    <p><a class="btn" href="#">Open the demo</a></p>
+    <p class="raw">Or copy this link: https://demos.tutoclick.example/d/demo-crm?invite=…</p>
+    <p class="sm">This link is personal and valid until 16 December 2026. Please do not forward this email: the link opens the demo with your address.</p>
+  </td></tr>
+  <tr><td class="ef">Sent by TutoClick for Acme, on behalf of Camille Martin. You are receiving this email because you were invited to view this demo; you will not receive anything else. If you do not know this person, please ignore this email.</td></tr>
+  </table>
+</section>
+
+<!-- D. Modale : champ Message, avec service d'envoi -->
+<section class="col" id="modale-avec-envoi" aria-label="Modale, avec service d'envoi">
+  <div class="cap">D · Modale «&#8239;Inviter des personnes&#8239;», service d’envoi configuré</div>
+  <div class="dlg">
+    <div class="dh"><span class="tile"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span><b>Inviter des personnes</b></div>
+    <div class="db">
+      <div class="fld"><label>Adresses e-mail</label><div class="in">lea.durand@globex.example</div></div>
+      <div class="fld"><label>Message (facultatif)</label>
+        <div class="in ta">Bonjour Léa,
+voici la démo du nouveau CRM dont je vous ai parlé.</div>
+        <div class="row"><span>Ajouté tel quel à l’e-mail, sous votre nom.</span><span>79&nbsp;/&nbsp;500</span></div>
+      </div>
+    </div>
+    <div class="df"><span class="b2">Annuler</span><span class="b2 pr">Inviter 1 personne</span></div>
+  </div>
+</section>
+
+<!-- E. Modale : sans service d'envoi -->
+<section class="col" id="modale-sans-envoi" aria-label="Modale, sans service d'envoi">
+  <div class="cap">E · Même modale, sans service d’envoi (repli sur l’e-mail de connexion)</div>
+  <div class="dlg">
+    <div class="dh"><span class="tile"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span><b>Inviter des personnes</b></div>
+    <div class="db">
+      <div class="fld"><label>Adresses e-mail</label><div class="in">lea.durand@globex.example</div></div>
+      <div class="fld"><label>Message (facultatif)</label>
+        <div class="in ta dis" aria-disabled="true">Ajouter un message…</div>
+        <div class="help"><span style="flex:none;margin-top:1px"><svg class="ic " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span>Pas de message possible pour l’instant&nbsp;: l’envoi d’e-mails personnalisés n’est pas configuré pour cet espace. L’invitation part quand même.</span></div>
+      </div>
+    </div>
+    <div class="df"><span class="b2">Annuler</span><span class="b2 pr">Inviter 1 personne</span></div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
