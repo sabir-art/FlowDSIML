@@ -209,7 +209,7 @@ export async function sendHtml(
       options: { address: displayAddress(p.url) } as NonNullable<Json>,
       html_path: path,
       html_live_path: live?.livePath ?? null,
-      html_ops: ops as unknown as Json,
+      html_ops: ops as unknown as NonNullable<Json>,
       html_meta: {
         title: p.title,
         url: p.url,
@@ -219,7 +219,7 @@ export async function sendHtml(
         blurred: p.blurred,
         canvases: p.canvases,
         ...(live ? { live: live.live } : {}),
-      } as unknown as Json,
+      } as unknown as NonNullable<Json>,
     });
     if (ins.error) throw ins.error;
     if (p.clickSel && target.kind === 'guided') {

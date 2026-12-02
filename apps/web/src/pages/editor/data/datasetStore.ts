@@ -69,9 +69,9 @@ export async function saveDataset(
 ): Promise<DemoDataset> {
   const values = {
     name: d.name.slice(0, 120),
-    columns: d.columns as unknown as Json,
-    rows: d.rows as unknown as Json,
-    bindings: d.bindings as unknown as Json,
+    columns: d.columns as unknown as NonNullable<Json>,
+    rows: d.rows as unknown as NonNullable<Json>,
+    bindings: d.bindings as unknown as NonNullable<Json>,
     row_mode: d.row_mode,
     link_column: d.link_column,
   };

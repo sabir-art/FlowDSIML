@@ -128,7 +128,7 @@ export function upsertOp(
         scope,
         ...(group ? { group } : {}),
       };
-      editor.updateStep(s.id, { html_ops: [...rest, next] as unknown as Json });
+      editor.updateStep(s.id, { html_ops: [...rest, next] as unknown as NonNullable<Json> });
     }
   });
 }
@@ -159,7 +159,7 @@ export function addStyleOp(
         scope,
         ...(group ? { group } : {}),
       };
-      editor.updateStep(s.id, { html_ops: [...asOps(s.html_ops), op] as unknown as Json });
+      editor.updateStep(s.id, { html_ops: [...asOps(s.html_ops), op] as unknown as NonNullable<Json> });
     }
   });
 }
@@ -184,7 +184,8 @@ export function removeOp(editor: DemoEditor, step: StepRow, id: string) {
     for (const s of targets) {
       const ops = asOps(s.html_ops);
       const next = ops.filter((o) => (target.group ? o.group !== target.group : o.id !== id));
-      if (next.length !== ops.length) editor.updateStep(s.id, { html_ops: next as unknown as Json });
+      if (next.length !== ops.length)
+        editor.updateStep(s.id, { html_ops: next as unknown as NonNullable<Json> });
     }
   });
 }
