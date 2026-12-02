@@ -987,3 +987,12 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Vidéo d'essai des e2e** (`e2e/fixture-video.webm`) : même image et même durée, son remplacé par un son qui varie
   (l'ancien était un son continu, l'onde faisait un bloc). Nouvelle vidéo muette de 16 Ko pour « Aucun son
   enregistré » (`e2e/fixture-video-muette.webm`).
+## 2026-12-02 · Rangement G3 : Analytics et Console
+
+- **Déplacements seuls**, éléments partagés sortis en premier (`analyticsShared.ts`, `consoleAi.ts`).
+- **`AnalyticsPage.tsx` réexporte `Sessions`** : la vue « Visiteurs » d'une démo (`pages/demo`) l'importe depuis ce
+  fichier, et `pages/demo` n'est pas dans le périmètre du chantier.
+- **Paramètres** : `Members.tsx`, `PublicPage.tsx`, `BrandSettings.tsx` et `AccessKeys.tsx`, cités par le plan,
+  sont passés sous 600 lignes avec les lots du dev. Rien à faire.
+- **`PresenterPage.tsx` (757 lignes) non découpé** : un seul composant de 675 lignes.
+
