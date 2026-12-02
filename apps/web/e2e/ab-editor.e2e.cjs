@@ -57,7 +57,7 @@ const N = ' ';
   );
   ok(
     (await panel.getByRole('status').filter({ hasText: 'mène' }).textContent()).includes(
-      'Résultat fiable à partir d’environ 1\u202f000 visiteurs.',
+      'Résultat fiable à partir d’environ 1\u00a0000 visiteurs.',
     ),
     'phrase prudente et seuil de fiabilité',
   );

@@ -16,6 +16,7 @@ clair, sur le faux Supabase et des données fictives.
 | L12 : raccourci Z | `08-l12-raccourcis-z.png` | fenêtre des raccourcis : « Outil zoom » Z dans Canevas, note « (H, B, Z, ?) inactifs pendant la saisie » |
 | L12 : outil « Flou ou masque » | `09-l12-z-zoom-rail-flou-ou-masque.png` | Z a ouvert le panneau Zoom (bouton du rail enfoncé) ; infobulle « Flou ou masque » avec la touche B ; titre « Zoom » sans anneau |
 | L48-B : QuotaDialog sur l'ancien gabarit | `10-l48b-limite-atteinte.png` | avant (`.dialog`), après sur `Modal` (MODAL-01 : tuile d'icône, titre, Fermer, pied teinté), en clair et en sombre ; « Demander plus à la DSI » n'apparaît qu'avec un lien de support (absent des données fictives) |
+| L48-B : lien de support et quota mensuel | `11-l48b-limite-atteinte-dsi-et-mensuel.png` | « Voir l'utilisation » en secondaire puis « Demander plus à la DSI » en principal, à droite ; quota IA du mois : « Assistance IA : 16 sur 500 requêtes » et « Disponible à nouveau le 1er décembre. » |
 
 Captures 01 et 02 refaites le 02/12 : pastille « { } » et « + Variable » ; aide du bandeau sans point final.
 Captures 04 et 07 refaites le 02/12 (contre-recette) : libellé du catalogue, pastille surlignée, portée non tronquée.

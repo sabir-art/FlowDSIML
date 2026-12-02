@@ -3304,7 +3304,7 @@
     "deleteTitle_other": "Permanently delete these {{count}} leads?",
     "deleteBody": "Right to erasure (GDPR): the data is deleted and cannot be recovered.",
     "emptyTitle": "No leads yet",
-    "emptyBody": "Add a form to a demo to collect emails, or share personalised links to identify your prospects.",
+    "emptyBody": "Add a form to a demo, or share personalised links to identify your visitors.",
     "emptyHintDemo": "Add a form to this demo to collect leads."
   },
   "demos": {
@@ -6475,7 +6475,9 @@
     "seeUsage": "See usage",
     "renews": "Available again on {{date}}.",
     "near": "Almost reached: {{used}} of {{total}}.",
-    "storage": "Storage: {{used}} of {{total}}"
+    "storage": "Storage: {{used}} of {{total}}",
+    "figure": "{{name}}: {{value}}",
+    "firstOf": "{{month}} 1"
   },
   "ctype": {
     "filter": "Type",

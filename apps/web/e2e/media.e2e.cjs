@@ -75,7 +75,7 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
     buffer: Buffer.from('x'),
   });
   ok(
-    (await block.getByRole('alert').textContent()) === 'Format non accepté : PNG, JPEG, WebP ou SVG.',
+    (await block.getByRole('alert').textContent()) === 'Format non accepté\u00a0: PNG, JPEG, WebP ou SVG.',
     'logo : format refusé, erreur dans le bloc',
   );
   await block.locator('input[type=file]').setInputFiles(logo);
@@ -212,6 +212,9 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
   qs.tables.media_files = [];
   qs.mediaBaseUsed = 524288000 - 2000;
   qs.mediaFiles = { 'logo-acme.png': fs.readFileSync(logo) };
+  // Lien du support de l'espace (fictif) : « Demander plus à la DSI » apparaît dans « Limite atteinte »
+  for (const w of qs.tables.workspaces)
+    w.settings = { ...(w.settings || {}), helpContact: 'support@acme.example' };
   await install(qp, qs);
   await qp.goto(`${APP}/#/demos/${DEMO}/edit`);
   await qp.waitForSelector('.canvas-frame img');
@@ -235,6 +238,27 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
     'quota atteint : dialogue « Limite atteinte », chiffres, « Voir l’utilisation »',
   );
   ok(!/\bplan\b|offre/i.test(await full.innerText()), 'aucun badge ni nom d’offre');
+  {
+    // Pied MODAL-01 : « Voir l'utilisation » en secondaire, puis « Demander plus à la DSI » en principal, à droite
+    const acts = await full.locator('a.fd-btn').evaluateAll((els) =>
+      els.map((e) => ({
+        t: e.textContent.trim(),
+        primary: e.classList.contains('fd-btn--primary'),
+        x: e.getBoundingClientRect().x,
+        href: e.getAttribute('href'),
+      })),
+    );
+    ok(
+      acts.length === 2 &&
+        acts[0].t === 'Voir l’utilisation' &&
+        !acts[0].primary &&
+        acts[1].t === 'Demander plus à la DSI' &&
+        acts[1].primary &&
+        acts[1].x > acts[0].x &&
+        acts[1].href.startsWith('mailto:support@acme.example'),
+      `pied : « Voir l’utilisation » puis « Demander plus à la DSI » en principal (${JSON.stringify(acts.map((a) => a.t))})`,
+    );
+  }
 
   // ===== §3.1 : logo du centre de formation pris dans la médiathèque (copie côté serveur) =====
   {
