@@ -57,14 +57,12 @@ function published(extra = {}) {
     await field.waitFor();
     ok((await field.getAttribute('placeholder')) === 'Ajouter un message…', `${theme} : texte indicatif`);
     // Retouche UX : tuile MODAL-01 de 40 px avec l'icône mail dans l'en-tête
-    const tile = await dlg
-      .locator('.modal-head .fd-modal__tile')
-      .evaluate((el) => ({
-        w: el.offsetWidth,
-        h: el.offsetHeight,
-        svg: !!el.querySelector('svg'),
-        hidden: el.getAttribute('aria-hidden'),
-      }));
+    const tile = await dlg.locator('.modal-head .fd-modal__tile').evaluate((el) => ({
+      w: el.offsetWidth,
+      h: el.offsetHeight,
+      svg: !!el.querySelector('svg'),
+      hidden: el.getAttribute('aria-hidden'),
+    }));
     ok(
       tile.w === 40 && tile.h === 40 && tile.svg && tile.hidden === 'true',
       `${theme} : tuile de 40 px, icône mail`,
