@@ -1,8 +1,7 @@
 import { DropBlock, UploadBar } from '../../../components/DropBlock';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Sparkles, Trash2, Upload } from 'lucide-react';
-import { Help, Warning } from '../../../components/inspector/Inspector';
+import { ArrowRight, Trash2, Upload } from 'lucide-react';
 import type { OrbState } from '@flowdsiml/orb';
 import { aiBlock, useAiStatus } from '../../../lib/ai';
 import { VoiceGenerate } from './VoiceGenerate';
@@ -10,10 +9,10 @@ import { useRecorder } from './useRecorder';
 import { VoiceRecordPanel } from './VoiceRecordPanel';
 import { VoiceSourceTabs, type Source } from './VoiceSourceTabs';
 import { VoicePlayerSettings } from './VoicePlayerSettings';
+import { VoiceTranscript } from './VoiceTranscript';
 import { VoiceCard, VoiceMiniCard } from './VoiceCard';
 import { FreshVoice } from './FreshVoice';
-import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
-import { AiCaptions, TranscriptPreview } from '../../../components/ai/AiAudio';
+import { pickVoice, useVoiceList } from './useVoiceList';
 import { useToast } from '../../../components/Toast';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { asSettings } from '../types';
@@ -44,7 +43,7 @@ export function VoiceFields({
   chain?: boolean;
 }) {
   const { current: ws } = useWorkspace();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const demoVoice = asSettings(editor.demo?.settings).voice ?? {};
   const [dialog, ask] = useConfirm();
   const [url, setUrl] = useState<string | null>(null);
@@ -75,9 +74,7 @@ export function VoiceFields({
   const live = useRef(editor);
   live.current = editor;
   const [auto, setAuto] = useState<{ n: number; text: string; voice: string } | null>(null);
-  const [heard, setHeard] = useState<{ text: string; language: string } | null>(null);
   useEffect(() => {
-    setHeard(null);
     setFresh((f) => {
       if (f) {
         URL.revokeObjectURL(f.url);
@@ -456,85 +453,19 @@ export function VoiceFields({
       )}
 
       {has && !(generated && tab === 'generate' && aiVoice) && (
-        <div className="field">
-          <label htmlFor={`voice-tr-${step.id}`}>
-            {generated ? t('editor.voice.readText') : t('editor.voice.transcript')}
-            <Help text={generated ? t('editor.voice.readTextHelp') : t('editor.voice.transcriptHelpFull')} />
-          </label>
-          <textarea
-            id={`voice-tr-${step.id}`}
-            className="textarea"
-            rows={3}
-            maxLength={4000}
-            readOnly={readOnly}
-            value={step.voice_transcript ?? ''}
-            aria-describedby={`voice-tr-h-${step.id}`}
-            aria-invalid={missing || undefined}
-            onChange={(e) => editor.updateStep(step.id, { voice_transcript: e.target.value })}
-          />
-          <span className="insp-count" id={`voice-tr-h-${step.id}`}>
-            {t('editor.voice.count', {
-              n: (step.voice_transcript ?? '').length,
-              s: Math.max(1, Math.round((step.voice_transcript ?? '').length / 15)),
-            })}
-          </span>
-          {ws && !readOnly && !genOff && !generated && quickVoice && (
-            <div className="vo-fromtext">
-              <button
-                type="button"
-                className="btn btn-secondary vo-wide"
-                disabled={!step.voice_transcript?.trim()}
-                aria-describedby={`vo-ft-h-${step.id}`}
-                onClick={fromText}
-              >
-                <Sparkles aria-hidden="true" />
-                {t('editor.voice.genFromText')}
-              </button>
-              <p className="vo-help" id={`vo-ft-h-${step.id}`}>
-                {t('editor.voice.genFromTextHelp', {
-                  voice: quickVoice.name,
-                  lang: langLabel(lang, i18n.language),
-                })}
-              </p>
-            </div>
-          )}
-          {/* 066 (L30-11) : transcription automatique d'une voix enregistrée */}
-          {ws && !readOnly && !generated && !heard && (
-            <AiCaptions
-              ws={ws.id}
-              lang={lang}
-              demoId={step.demo_id}
-              stepId={step.id}
-              source="voice"
-              durationMs={step.voice_duration_ms ?? 0}
-              label={t('ai.captions.voiceOpen')}
-              onResult={(r) => setHeard({ text: r.text, language: r.language })}
-              onPhase={setCapPhase}
-            />
-          )}
-          {heard && (
-            <TranscriptPreview
-              text={heard.text}
-              language={heard.language}
-              onIgnore={() => setHeard(null)}
-              onApply={() => {
-                const before = step.voice_transcript;
-                editor.updateStep(step.id, { voice_transcript: heard.text.slice(0, 4000) });
-                setHeard(null);
-                toast(t('ai.captions.transcriptApplied'), {
-                  label: t('ai.undo'),
-                  durationMs: 8000,
-                  onClick: () => live.current.updateStep(step.id, { voice_transcript: before }),
-                });
-              }}
-            />
-          )}
-          {missing && (
-            <span role="alert">
-              <Warning>{t('editor.voice.transcriptMissing')}</Warning>
-            </span>
-          )}
-        </div>
+        <VoiceTranscript
+          key={step.id}
+          editor={editor}
+          step={step}
+          readOnly={readOnly}
+          generated={generated}
+          missing={missing}
+          ws={ws?.id ?? null}
+          lang={lang}
+          quickVoice={!genOff && quickVoice ? quickVoice.name : null}
+          onFromText={fromText}
+          onCapPhase={setCapPhase}
+        />
       )}
 
       <VoicePlayerSettings
