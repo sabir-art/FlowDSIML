@@ -174,7 +174,7 @@ export function SurveysTab({
               <p className="t-caption muted l19-after">
                 {t('analytics.adv.tests.after', {
                   values: c.choices
-                    .map((x) => `${x.label}\u00a0${pct(x.completed, x.visitors)}\u202f%`)
+                    .map((x) => `${x.label}\u00a0${pct(x.completed, x.visitors)}\u00a0%`)
                     .join(', '),
                 })}
               </p>

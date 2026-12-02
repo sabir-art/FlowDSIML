@@ -809,7 +809,7 @@ export function StepList({
                 ? t('editor.railQuiz', { count: editor.questions.length })
                 : t('editor.railQuizThreshold', {
                     count: editor.questions.length,
-                    pct: `${asSettings(editor.demo.settings).quiz?.threshold ?? 70}\u202f%`,
+                    pct: `${asSettings(editor.demo.settings).quiz?.threshold ?? 70}\u00a0%`,
                   })}
           </span>
         </Link>

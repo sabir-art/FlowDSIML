@@ -7,9 +7,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Bell, Copy, FileText, Film, Image as ImageIcon, KeyRound, Webhook } from 'lucide-react';
 import { TagChip } from './Tags';
-
-/** NUM-01 : espace fine insécable entre le nombre et « % ». */
-const NNBSP = '\u202f';
+/** Espace insécable entre un nombre et son unité (règle des espaces du 02/12). */
+const NBSP = '\u00a0';
 
 const Row = ({ children }: { children: ReactNode }) => <div className="fd-es-row">{children}</div>;
 const Main = ({ a, b }: { a: ReactNode; b?: ReactNode }) => (
@@ -285,7 +284,7 @@ export function LearnersPreview() {
         <Row key={name}>
           <span className="fd-es-avatar">{(name as string)[0]}</span>
           <Main a={name} b={<span className="fd-es-progress" style={{ ['--p' as string]: `${pct}%` }} />} />
-          <span className="fd-es-muted fd-es-end">{`${pct}${NNBSP}%`}</span>
+          <span className="fd-es-muted fd-es-end">{`${pct}${NBSP}%`}</span>
         </Row>
       ))}
     </>

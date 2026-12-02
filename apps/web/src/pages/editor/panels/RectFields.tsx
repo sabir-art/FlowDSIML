@@ -80,7 +80,7 @@ export function PctField({
   const fmt = (v: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(v);
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? fmt(value);
-  const parse = (s: string) => Number(s.replace(/[\s\u00a0\u202f%]/g, '').replace(',', '.'));
+  const parse = (s: string) => Number(s.replace(/[\s\u00a0\u00a0%]/g, '').replace(',', '.'));
   return (
     <div className="insp-xywh__f insp-xywh__f--pct">
       <label htmlFor={id}>
@@ -114,7 +114,7 @@ export function PctField({
       />
       <span className="insp-xywh__val" aria-hidden="true">
         <span className="insp-xywh__mirror">{shown}</span>
-        {'\u202f%'}
+        {'\u00a0%'}
       </span>
     </div>
   );

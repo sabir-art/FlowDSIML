@@ -85,7 +85,7 @@ export function Academy() {
                 <button
                   type="button"
                   className={`academy-act${m === next ? ' is-next' : ''}`}
-                  aria-label={`${ok ? t('learn.again') : t('learn.start')}\u202f: ${t(`learn.m.${m}`)}`}
+                  aria-label={`${ok ? t('learn.again') : t('learn.start')}\u00a0: ${t(`learn.m.${m}`)}`}
                   onClick={() => setPlaying(m)}
                 >
                   {ok ? t('learn.again') : t('learn.start')}

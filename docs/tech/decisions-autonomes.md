@@ -470,3 +470,18 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   récente) fixe « Aucun lead pour l'instant » et « Aucune formation pour l'instant », déjà affichés. Question posée
   au chef ; à reprendre si l'UX tranche pour L48-B.
 
+## 02/12 : règle des espaces typographiques (décision du chef)
+
+- **Règle** : « … » et avant ; ! ? en U+202F ; avant « : » et entre un nombre et son unité en U+00A0 ; milliers en
+  U+202F ; U+00A0 partout dans les e-mails. Unités contrôlées : ms, s, min, h, o, Ko, Mo, Go, KB, MB, GB, %, px, €
+  (celles de NUM-01). « 7 jours », « 1 heure » ne sont pas traités comme des unités.
+- **fr.json** : normalisé (489 textes), et `typographie.test.ts` vérifie les cinq règles. Les e-mails de `fr.json`
+  sont `email.*` et `distribute.mail.*`. Les listes de symboles (« par ex. ! ? # @ ») ne sont pas touchées.
+- **Code** : unités et « : » écrits en dur passés en U+00A0 (éditeur, export, A/B, sondages, médiathèque, Académie,
+  textes du lecteur).
+- **E-mails** (fonctions `notify-email`, `access-email`, `invite-email`) : U+00A0 partout. La copie des textes de
+  `notify-email` reste celle de l'app, U+202F remplacée par U+00A0 ; le test de l'app le vérifie.
+- **Non changé, à arbitrer** : `formatNumber` (lib/format.ts) remplace l'espace fine des milliers par U+00A0, selon
+  le retour UX L26-06 (U+202F presque invisible dans la police de l'app). La nouvelle règle dit U+202F : question
+  posée au chef.
+

@@ -706,7 +706,7 @@ export function ExportDialog({
           </div>
           <p className="fd-label x15-live" aria-live="polite">
             {phase.stage === 0 || phase.fmt === 'mp4' || phase.fmt === 'html'
-              ? `${phase.pct}\u202f%`
+              ? `${phase.pct}\u00a0%`
               : t(phase.fmt === 'pdf' ? 'export.livePdf' : 'export.liveGif', {
                   pct: phase.pct,
                   n: phase.n,
