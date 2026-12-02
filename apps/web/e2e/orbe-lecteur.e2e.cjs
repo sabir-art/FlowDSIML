@@ -753,6 +753,13 @@ const waitGl = (p, v) =>
         Math.abs(o2.x - o.x - 200) <= 2 && Math.abs(o2.y - o.y - 160) <= 2,
         `coin choisi : le visiteur peut toujours glisser l'orbe (${Math.round(o2.x - o.x)}, ${Math.round(o2.y - o.y)})`,
       );
+      // L62 §3 : sans bouton muet dans la pastille (Orbe v4), la touche M coupe et rétablit le son
+      await x.p.locator('body').click({ position: { x: 5, y: 5 } });
+      await x.p.keyboard.press('m');
+      const mu1 = await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted));
+      await x.p.keyboard.press('m');
+      const mu2 = await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted));
+      ok(mu1 && !mu2, `orbe : la touche M coupe puis rétablit le son (${mu1}, ${mu2})`);
       if (SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-coin.png` });
     }
     await x.ctx.close();
