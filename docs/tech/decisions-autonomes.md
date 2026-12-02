@@ -376,3 +376,6 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   Avec la Bulle, la ligne de la bulle garde aussi son bouton ; les deux suivent le même état et la touche M. Les
   boutons de voix de la barre sont sortis dans `VoiceBar.tsx` (commit de déplacement seul), car `Player.tsx`
   dépasse 600 lignes.
+- **Coin de l'orbe et badge d'état (recette UX du 02/12)** : les 16 px se comptent depuis l'élément le plus à
+  l'extérieur. Le badge ▷ déborde du globe de 4 px (5 px en petite taille), à droite et en bas : les coins de
+  droite et du bas en tiennent compte. L'e2e mesure le globe et le badge ensemble.
