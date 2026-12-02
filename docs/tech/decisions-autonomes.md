@@ -840,3 +840,15 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Deux instructions d'origine** restent admises par `scripts/migrations-destructives.json` (la table
   `help_tours`, la colonne `ai_usage.audio_seconds`) : une migration existante ne se modifie pas.
 - **Tables temporaires** ignorées (`pg_temp`, `create temp table` du même fichier).
+
+## 2026-12-02 · Rangement A3 : parité des règles copiées dans les fonctions Edge
+
+- **Comparaison du texte des constantes**, pas d'exécution croisée : un test qui importerait un fichier Deno
+  depuis Node ferait entrer ce fichier dans le typage du paquet (c'est ce qui avait cassé la CI au chantier S3).
+  Le garde lit les deux fichiers et compare 16 constantes : 8 motifs de données personnelles, 3 motifs et 5 listes
+  du nettoyage HTML.
+- **Écart voulu, laissé tel quel** : la copie de l'IA (`functions/ai/lib.ts`) masque toutes les dates et tous les
+  « Prénom NOM » ; le cœur n'en retient qu'une partie (date près d'un libellé de naissance, exceptions « Assistant
+  IA »). La copie masque donc plus, jamais moins, avant l'envoi au fournisseur. Le garde ne compare pas ces
+  conditions, seulement les motifs.
+- **Gabarits d'e-mail** : déjà regroupés au chantier S3 (`_shared/email.ts`), rien à comparer.

@@ -107,7 +107,7 @@ reste dans un composant. Un module par zone suffit, sans couche générique en p
 |---|---|---|
 | A1 | Dépendances entre dossiers : casser les 2 boucles d'import, règle ESLint « `components/`, `lib/` et `help/` n'importent pas `pages/` » (audit 2.3) | 1 |
 | A2 | Garde de dérive de `database.ts` par rapport aux migrations (dette du 2 décembre). **Fait le 2 décembre** | 0,5 |
-| A3 | Garde des migrations destructrices ; test de parité des règles copiées dans les fonctions Edge (audit 6.5, 2.4). **Garde fait le 2 décembre** (`scripts/check-migrations-destructives.mjs`) ; parité à faire | 1 |
+| A3 | Garde des migrations destructrices ; test de parité des règles copiées dans les fonctions Edge (audit 6.5, 2.4). **Fait le 2 décembre** : `scripts/check-migrations-destructives.mjs` et `scripts/check-parite-regles.mjs` | 1 |
 | A4 | Traductions : découper `fr.json` et `en.json` par zone (audit 3.3) | 1 |
 | A5 | Tests : ESLint sur `e2e/`, garde du faux Supabase (audit 4.2, 6.3) | 1 |
 | A6 | Dépendances : mises à jour mineures et correctifs seulement (audit 4.1) | 0,5 |

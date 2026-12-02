@@ -41,6 +41,8 @@ jobs:
         run: pnpm check:rpc
       - name: Migrations, aucune instruction destructrice sans accord (drop table, drop column, truncate, delete sans condition)
         run: pnpm check:migrations
+      - name: Règles de sécurité copiées dans les fonctions Edge identiques à leur original (données personnelles, nettoyage du HTML)
+        run: pnpm check:parite
       - name: Aucune barre de couleur à gauche des blocs
         run: node scripts/check-left-bars.mjs
       - name: Feuilles de style, aucun nouvel écart (une classe par fichier, fd-* dans packages/ui, taille)
