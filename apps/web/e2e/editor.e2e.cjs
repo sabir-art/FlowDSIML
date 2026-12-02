@@ -229,7 +229,12 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.locator('#f-gate').waitFor();
   await tool('Réglages de la démo');
   await openFolds(page);
-  ok((await page.locator('text={{company}}').count()) > 0, 'variables du workspace listées');
+  // L46 : les variables de l'espace sont listées par leur pastille (nom), jamais par leur clé
+  ok(
+    (await page.locator('.var-row .var-chip').count()) > 0 &&
+      (await page.locator('text={{company}}').count()) === 0,
+    'variables du workspace listées, par leur nom',
+  );
   await tool('Étape');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/editor-after.png` });
   await page.waitForTimeout(900);

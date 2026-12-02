@@ -1056,7 +1056,9 @@
       "sumCursorsOff": "curseurs masqués",
       "sumChars_one": "{{count}} caractère",
       "sumChars_other": "{{count}} caractères",
-      "sumEmpty": "vides"
+      "sumEmpty": "vides",
+      "varsCount_one": "{{count}} variable",
+      "varsCount_other": "{{count}} variables"
     },
     "form": {
       "addField": "Ajouter un champ",
@@ -3637,6 +3639,13 @@
       "invite": "Seules les adresses invitées reçoivent un lien d’accès personnel.",
       "domain": "Toute adresse d’un domaine autorisé, confirmée par un lien envoyé par e-mail.",
       "token": "Pour un intranet ou un portail : votre site signe l’accès."
+    },
+    "bandHelp": {
+      "link": "Accès libre, sans identification",
+      "password": "Le visiteur saisit un mot de passe que vous lui communiquez",
+      "invite": "Seules les adresses invitées reçoivent un lien d’accès personnel",
+      "domain": "Toute adresse d’un domaine autorisé, confirmée par un lien envoyé par e-mail",
+      "token": "Pour un intranet ou un portail : votre site signe l’accès"
     },
     "password": "Mot de passe",
     "pwHelp": "8 caractères au moins. Communiquez-le séparément du lien.",
