@@ -567,6 +567,41 @@ const waitGl = (p, v) =>
     await x.ctx.close();
   }
 
+  // ===== L62 (arbitrage UX du 02/12) : coin choisi dans l'éditeur, à 16 px des bords du cadre =====
+  for (const place of ['top-left', 'bottom-right']) {
+    const x = await open(b, manifest({ captions: true, player: 'orb', orbPlace: place }));
+    await x.p.locator('.p-orb-btn').waitFor();
+    await x.p.waitForTimeout(500);
+    const r = await x.p.evaluate(() => {
+      const o = document.querySelector('.p-orb-btn').getBoundingClientRect();
+      const s = document.querySelector('.p-stage, .p-text-step').getBoundingClientRect();
+      return {
+        l: Math.round(o.left - s.left),
+        t: Math.round(o.top - s.top),
+        r: Math.round(s.right - o.right),
+        b: Math.round(s.bottom - o.bottom),
+      };
+    });
+    const near = place === 'top-left' ? r.l === 16 && r.t === 16 : r.r === 16 && r.b === 16;
+    ok(near, `orbe « ${place} » : posé au coin du cadre, à 16 px de ses bords (${JSON.stringify(r)})`);
+    if (place === 'top-left') {
+      // Le visiteur garde la main : il peut toujours glisser l'orbe
+      const o = await x.p.locator('.p-orb-btn').boundingBox();
+      await x.p.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+      await x.p.mouse.down();
+      await x.p.mouse.move(o.x + o.width / 2 + 200, o.y + o.height / 2 + 160, { steps: 8 });
+      await x.p.mouse.up();
+      await x.p.waitForTimeout(400);
+      const o2 = await x.p.locator('.p-orb-btn').boundingBox();
+      ok(
+        Math.abs(o2.x - o.x - 200) <= 2 && Math.abs(o2.y - o.y - 160) <= 2,
+        `coin choisi : le visiteur peut toujours glisser l'orbe (${Math.round(o2.x - o.x)}, ${Math.round(o2.y - o.y)})`,
+      );
+      if (SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-coin.png` });
+    }
+    await x.ctx.close();
+  }
+
   await b.close();
 })().catch((e) => {
   console.error(e);

@@ -1759,6 +1759,7 @@ export function Player({
             onCc={() => setVoiceCc((c) => !c)}
             dark={dark}
             look={m.voice.orbLook}
+            place={m.voice.orbPlace}
             labels={{
               play: t.voice.orbPlay,
               pause: t.voice.orbPause,
