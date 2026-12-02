@@ -51,6 +51,8 @@ export type PopupRequest =
       /** Vidéo : identifiant du flux de l'onglet (tabCapture, obtenu dans la popup). */
       streamId?: string;
       mic?: boolean;
+      /** VIDEO-ZOOM-01 §2 : son de l'onglet (activé par défaut). */
+      tabAudio?: boolean;
       webcam?: boolean;
       /** EXT-02 §4.2 : masquer les données dans la page pendant l'enregistrement (définitif). */
       liveMask?: boolean;
@@ -105,6 +107,8 @@ export type VideoBarRequest =
   | { type: 'fd:video-stop' }
   /** L60 §2 : bouton Micro de la barre. */
   | { type: 'fd:video-mic' }
+  /** VIDEO-ZOOM-01 §2 : bouton « Son de l'onglet » de la barre. */
+  | { type: 'fd:video-tab-audio' }
   /** L60 §2 : fin du compte à rebours, l'enregistrement commence. */
   | { type: 'fd:video-go' }
   /** P0 : lien « Autoriser » de la barre (micro ou webcam non autorisé) : ouvre la page d'autorisation. */
@@ -175,6 +179,9 @@ export interface RecordingStatus {
   /** L60 §2 : micro demandé et obtenu (bouton Micro de la barre), coupé ou non. */
   micOn?: boolean;
   micMuted?: boolean;
+  /** VIDEO-ZOOM-01 §2 : son de l'onglet demandé (bouton de la barre), coupé ou non. */
+  tabAudioOn?: boolean;
+  tabAudioMuted?: boolean;
   /** L60 §2 : compte à rebours de 3 s en cours (enregistrement en pause). */
   countdown?: boolean;
   blurredZones?: number;

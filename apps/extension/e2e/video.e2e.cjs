@@ -50,6 +50,23 @@ const WS = '11111111-1111-1111-1111-111111111111';
   );
   await ui.openPrefs(popup);
   ok(!(await ui.isOn(popup, 'webcam')), 'webcam désactivée par défaut');
+  // VIDEO-ZOOM-01 §2 : « Son de l'onglet », activé par défaut, choix mémorisé
+  const tabSound = popup.getByRole('switch', { name: 'Son de l’onglet' });
+  ok(
+    (await tabSound.isChecked()) &&
+      (await popup.textContent('#tab-audio-h')) ===
+        'Vidéo. Le son de la page, mixé avec le micro. Se coupe aussi dans la barre.',
+    '« Son de l’onglet » activé par défaut, avec son aide',
+  );
+  await tabSound.uncheck();
+  await popup.waitForFunction(
+    async () => (await chrome.storage.local.get('fd.tabAudio'))['fd.tabAudio'] === false,
+  );
+  await tabSound.check();
+  await popup.waitForFunction(
+    async () => (await chrome.storage.local.get('fd.tabAudio'))['fd.tabAudio'] === true,
+  );
+  ok(true, '« Son de l’onglet » : choix mémorisé');
   // EXT-02 §4.2 : « Flouter en direct », désactivé par défaut, choix mémorisé
   const live = popup.getByRole('switch', { name: 'Flouter en direct' });
   ok(
@@ -209,6 +226,8 @@ const WS = '11111111-1111-1111-1111-111111111111';
           ],
           frames: [await frame(200), await frame(210), await frame(120), await frame(30)],
           hasVoice: false,
+          // VIDEO-ZOOM-01 §2 : son de l'onglet sans voix
+          hasSound: true,
           micDenied: true,
           blurredZones: 7,
           workspaceId: a.WS,
@@ -291,6 +310,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
   );
   ok(Object.keys(step?.video.frames ?? {}).length === 3, 'images des pauses téléversées');
   ok(step?.video.autoplayMuted === true && step.video.hasVoice === false, 'lecture muette, sans voix');
+  ok(step?.video.hasSound === true, 'son de l’onglet : l’étape a une piste son (hasSound)');
   const after = await popup.evaluate(
     () =>
       new Promise((res) => {

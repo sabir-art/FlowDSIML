@@ -201,6 +201,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       type: 'fd:rec-start',
       streamId: req.streamId,
       mic: !!req.mic,
+      tabAudio: !!req.tabAudio,
       webcam: !!req.webcam,
       meta: {
         workspaceId: req.workspaceId,
@@ -229,6 +230,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       camDenied: !!req.webcam && !!r?.camDenied,
       micOn: !!req.mic && !r?.micDenied,
       micMuted: false,
+      tabAudioOn: !!req.tabAudio,
+      tabAudioMuted: false,
       blurredZones: 0,
       liveMask: !!req.liveMask,
       viewport: null,
@@ -356,6 +359,15 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
     if (!s.micOn) return s;
     await browser.runtime.sendMessage({ type: 'fd:rec-mic', on: !!s.micMuted }).catch(() => undefined);
     return setState({ micMuted: !s.micMuted });
+  }
+  if (m.type === 'fd:video-tab-audio') {
+    if (!s.tabAudioOn) return s;
+    // L'état d'abord : la barre le relit aussitôt ; le document hors écran suit
+    const next = await setState({ tabAudioMuted: !s.tabAudioMuted });
+    void browser.runtime
+      .sendMessage({ type: 'fd:rec-tab-audio', on: !next.tabAudioMuted })
+      .catch(() => undefined);
+    return next;
   }
   if (m.type === 'fd:video-pause') {
     if (s.countdown) return s;

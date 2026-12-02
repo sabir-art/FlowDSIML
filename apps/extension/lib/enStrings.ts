@@ -410,6 +410,9 @@ export const en: typeof fr = {
   followHelp: 'Screenshots and HTML.',
   micLabel: 'Microphone',
   micHelp: 'Video. Can also be muted from the bar.',
+  // VIDEO-ZOOM-01 §2
+  tabAudioLabel: 'Tab sound',
+  tabAudioHelp: 'Video. The page sound, mixed with the microphone. Can also be muted from the bar.',
   blurLabel: 'Live blur',
   blurHelp: 'Video. Detected data is blurred while recording.',
   webcamHelp: 'Video.',
