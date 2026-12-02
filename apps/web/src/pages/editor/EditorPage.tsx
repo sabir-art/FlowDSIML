@@ -6,7 +6,6 @@ import {
   Clock,
   Copy,
   LayoutTemplate,
-  Download,
   ListChecks,
   Upload,
   Keyboard,
@@ -90,7 +89,6 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
-import { useShareRules } from '../../lib/shareRules';
 import { PreviewDialog } from './PreviewDialog';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 
@@ -132,7 +130,6 @@ import { usePublicPageList } from '../share/usePublicPageList';
 import { unit } from '../../lib/format';
 
 // L32 : boîtes de dialogue chargées à l'ouverture (hors du chargement initial de la page)
-const ExportDialog = lazy(() => import('../export/ExportDialog').then((m) => ({ default: m.ExportDialog })));
 const DistributeDialog = lazy(() =>
   import('../share/DistributeDialog').then((m) => ({ default: m.DistributeDialog })),
 );
@@ -150,7 +147,6 @@ export function EditorPage() {
   const { t } = useTranslation();
   const { demoId = '' } = useParams();
   const { can, current: ws } = useWorkspace();
-  const rules = useShareRules(ws?.id);
   const rawEditor = useDemoEditor(demoId);
   const { user } = useAuth();
   const toast = useToast();
@@ -361,7 +357,6 @@ export function EditorPage() {
   const sandbox = editor.demo?.kind === 'sandbox';
   const [planView, setPlanView] = useState(false);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
   // L26-05 : enregistrer comme modèle
   const [savingTpl, setSavingTpl] = useState(false);
   // L16 : « Diffuser » (menu « … », aussi ouvert par #/demos/:id/distribute → ?distribute=1)
@@ -883,9 +878,7 @@ export function EditorPage() {
       <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.editorDone')} />
       {/* L25-09 : modale « Jeu de données » (Réglages ou graphique) */}
       <DatasetDialog editor={editor} readOnly={readOnly} />
-      <Suspense fallback={null}>
-        {exporting && demoId && <ExportDialog demoId={demoId} onClose={() => setExporting(false)} />}
-      </Suspense>
+      <Suspense fallback={null}></Suspense>
       {savingTpl && demoId && (
         <SaveTemplateDialog
           demoId={demoId}
@@ -1089,14 +1082,6 @@ export function EditorPage() {
               ...(can('demo.edit')
                 ? [{ label: t('distribute.menu'), icon: <Send />, onSelect: () => setDistributing(true) }]
                 : []),
-              {
-                label: t('export.menu'),
-                icon: <Download />,
-                // L27 : exports hors de l'app interdits par les règles de l'espace
-                disabled: !rules.exports_allowed,
-                hint: rules.exports_allowed ? undefined : t('rules.errExports'),
-                onSelect: () => setExporting(true),
-              },
               // L30-03 : copie traduite (Assistance IA)
               ...(can('demo.edit')
                 ? [

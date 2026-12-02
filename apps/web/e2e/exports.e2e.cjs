@@ -1,7 +1,7 @@
 /** L15 : exports PDF et GIF d'une démo publiée (modale, aperçu, en cours, terminé, erreur). */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 const { pick } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -32,17 +32,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     return { p, state };
   }
   const openFromMenu = async (p) => {
-    await p
-      .getByRole('button', { name: /Actions.*Créer une fiche usager/ })
-      .first()
-      .click();
-    await p.getByRole('menuitem', { name: 'Exporter (PDF, GIF)' }).click();
-    await p.waitForSelector('dialog.x15-dialog[open]');
+    await openExportFromShare(p);
     await p.waitForFunction(() =>
       /Créer une fiche usager/.test(document.querySelector('dialog.x15-dialog h2')?.textContent || ''),
     );
   };
   const help = (p) => p.locator('.x15-foot .fd-help').textContent();
+  // L'export s'ouvre depuis Partager › Exporter : on cherche dans la fenêtre d'export (Partager reste derrière)
+  const x = (p) => p.locator('dialog.x15-dialog');
 
   // L15-01 : modale, PDF par défaut, aperçu de la vraie page
   {
@@ -58,16 +55,23 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     );
     ok(/^8 pages/.test(await help(p)), 'L15-01 : 7 étapes + couverture = 8 pages');
     ok(!/balisé/.test(await help(p)), 'L15-01 : aucune promesse de PDF balisé');
-    ok(await p.getByRole('radio', { name: /PDF/ }).first().isChecked(), 'L15-01 : PDF choisi par défaut');
+    ok(await x(p).getByRole('radio', { name: /PDF/ }).first().isChecked(), 'L15-01 : PDF choisi par défaut');
     // Le hors ligne n’est pas un export : il est annoncé dans Diffuser (voir distribute.e2e)
     ok(
-      (await p.getByRole('radio', { name: /Hors ligne/ }).count()) === 0,
+      (await x(p)
+        .getByRole('radio', { name: /Hors ligne/ })
+        .count()) === 0,
       'Exporter : pas de «\u202fHors ligne\u202f» (il est dans Diffuser)',
     );
-    ok(!(await p.getByRole('radio', { name: /Vidéo MP4/ }).isDisabled()), 'L25-11 : MP4 sélectionnable');
+    ok(
+      !(await x(p)
+        .getByRole('radio', { name: /Vidéo MP4/ })
+        .isDisabled()),
+      'L25-11 : MP4 sélectionnable',
+    );
     ok((await p.locator('.x15-svg').count()) === 1, 'L15-01 : aperçu rendu');
     ok((await p.locator('.x15-side .pager span').textContent()) === 'Page 1 sur\u00a08', 'L15-01 : pager');
-    await p.getByRole('button', { name: 'Page suivante' }).click();
+    await x(p).getByRole('button', { name: 'Page suivante' }).click();
     ok(
       (await p.locator('.x15-svg text').allTextContents()).join(' ').includes('Ouvrir le menu Usagers'),
       'L15-01 : page 2 = étape 1',
@@ -85,9 +89,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await bubbles.click();
     ok((await titleCount()) === 1, 'bulles coupées : capture sans bulle');
     await bubbles.click();
-    await p.getByRole('radio', { name: 'Deux étapes par page' }).click();
+    await x(p).getByRole('radio', { name: 'Deux étapes par page' }).click();
     ok(/^5 pages/.test(await help(p)), 'L15-01 : deux étapes par page = 5 pages');
-    await p.getByRole('radio', { name: 'Une étape par page' }).click();
+    await x(p).getByRole('radio', { name: 'Une étape par page' }).click();
     // Captures coupées : le texte ne peut plus être coupé
     await p.getByRole('switch', { name: /Captures d'écran/ }).click();
     const txt = p.getByRole('switch', { name: /Texte des bulles/ });
@@ -105,7 +109,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     // L15-03 / L15-04 : export PDF, téléchargement réel
     const [dl] = await Promise.all([
       p.waitForEvent('download'),
-      p.getByRole('button', { name: 'Exporter en PDF' }).click(),
+      x(p).getByRole('button', { name: 'Exporter en PDF' }).click(),
     ]);
     ok(dl.suggestedFilename() === 'creer-une-fiche-usager.pdf', 'L15-04 : nom tiré du titre');
     const buf = require('fs').readFileSync(await dl.path());
@@ -130,29 +134,33 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       /8 pages · [\d,]+\s(Ko|Mo) · A4 portrait/.test(await p.locator('.exp-file small').textContent()),
       'L15-04 : pages, poids réel, format',
     );
-    await p.getByRole('button', { name: 'Exporter dans un autre format' }).click();
-    await p.getByRole('radio', { name: /GIF animé/ }).click();
+    await x(p).getByRole('button', { name: 'Exporter dans un autre format' }).click();
+    await x(p)
+      .getByRole('radio', { name: /GIF animé/ })
+      .click();
 
     // L15-02 : GIF
     ok(
       /^17,5 secondes en boucle/.test(await help(p)) && /Au-delà de 15 étapes/.test(await help(p)),
       'L15-02 : durée = 7 × 2,5 s',
     );
-    await p.getByRole('radio', { name: /Rapide/ }).click();
+    await x(p)
+      .getByRole('radio', { name: /Rapide/ })
+      .click();
     ok(/^10,5 secondes/.test(await help(p)), 'L15-02 : vitesse rapide');
-    await pick(p.getByLabel('Étapes', { exact: true }), 'range');
-    await pick(p.getByLabel(/^À l.étape/), '2');
+    await pick(x(p).getByLabel('Étapes', { exact: true }), 'range');
+    await pick(x(p).getByLabel(/^À l.étape/), '2');
     ok(/^4,5 secondes/.test(await help(p)), 'L15-02 : plage de 3 étapes');
     await p.getByRole('switch', { name: 'Lecture en boucle' }).click();
     ok(/lecture unique/.test(await help(p)), 'L15-02 : lecture unique');
-    await pick(p.getByLabel('Taille'), '640');
+    await pick(x(p).getByLabel('Taille'), '640');
     ok(
       (await p.locator('.gif-meta span').textContent()).startsWith('Étape'),
       'L15-02 : barre «\u202fÉtape n sur N\u202f»',
     );
     const [g] = await Promise.all([
       p.waitForEvent('download', { timeout: 60000 }),
-      p.getByRole('button', { name: 'Exporter en GIF' }).click(),
+      x(p).getByRole('button', { name: 'Exporter en GIF' }).click(),
     ]);
     const gif = require('fs').readFileSync(await g.path());
     ok(
@@ -179,7 +187,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await p.waitForFunction(() =>
       /\d+ pages/.test(document.querySelector('.x15-foot .fd-help')?.textContent || ''),
     );
-    await p.getByRole('button', { name: 'Exporter en PDF' }).click();
+    await x(p).getByRole('button', { name: 'Exporter en PDF' }).click();
     await p.waitForSelector('dialog[role="alertdialog"]');
     ok(
       (await p.locator('dialog.x15-dialog h2').textContent()) === 'L’export n’a pas abouti' ||
@@ -196,7 +204,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     );
     const [dl] = await Promise.all([
       p.waitForEvent('download'),
-      p.getByRole('button', { name: 'Exporter sans les captures' }).click(),
+      x(p).getByRole('button', { name: 'Exporter sans les captures' }).click(),
     ]);
     ok(
       /\/Count 2/.test(
@@ -213,9 +221,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   {
     const { p } = await open();
     await openFromMenu(p);
-    await p.getByRole('radio', { name: /GIF animé/ }).click();
-    await pick(p.getByLabel('Taille'), '1280');
-    await p.getByRole('button', { name: 'Exporter en GIF' }).click();
+    await x(p)
+      .getByRole('radio', { name: /GIF animé/ })
+      .click();
+    await pick(x(p).getByLabel('Taille'), '1280');
+    await x(p).getByRole('button', { name: 'Exporter en GIF' }).click();
     await p.waitForSelector('[role="progressbar"]');
     ok(
       (await p.locator('.x15-dialog h2').textContent()) === 'Export GIF en cours',
@@ -224,7 +234,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(/onglet ouvert/.test(await p.locator('.x15-dialog').textContent()), 'L15-03 : garder l’onglet ouvert');
     await p
       .getByRole('button', { name: 'Annuler l’export' })
-      .or(p.getByRole('button', { name: "Annuler l'export" }))
+      .or(x(p).getByRole('button', { name: "Annuler l'export" }))
       .click();
     await p.waitForSelector('.x15-dlg[open]');
     ok(true, 'L15-03 : annulation, retour aux options');
@@ -243,7 +253,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'Brouillon : message explicatif',
     );
     ok(
-      (await p.getByRole('button', { name: 'Exporter en PDF' }).count()) === 0,
+      (await x(p).getByRole('button', { name: 'Exporter en PDF' }).count()) === 0,
       'Brouillon : aucun bouton d’export',
     );
     await p.close();
@@ -252,9 +262,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   // Point d'entrée : éditeur
   {
     const { p } = await open({}, `/#/demos/${DEMO}/edit`);
+    // Plus d'entrée « Exporter » dans le menu ⋯ : l'export passe par Partager › Exporter
     await p.getByRole('button', { name: 'Plus d’options' }).first().click();
-    await p.getByRole('menuitem', { name: 'Exporter (PDF, GIF)' }).click();
-    await p.waitForSelector('dialog.x15-dialog[open]');
+    ok(
+      (await p.getByRole('menuitem', { name: /^Exporter/ }).count()) === 0,
+      'Éditeur : plus d’« Exporter » dans le menu ⋯ (Partager › Exporter)',
+    );
+    await p.keyboard.press('Escape');
+    await openExportFromShare(p);
     await p.waitForTimeout(800);
     const eh = await p.locator('dialog.x15-dialog h2').textContent();
     ok(eh.includes('Créer une fiche usager'), `Éditeur : modale d’export (${eh})`);

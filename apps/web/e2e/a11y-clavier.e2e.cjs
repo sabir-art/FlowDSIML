@@ -10,7 +10,7 @@ const { install } = require('./fake-supabase.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const { seedPathTables, learnersFixture } = require('./learners-data.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
@@ -315,24 +315,23 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       await p.evaluate(() => document.activeElement?.textContent?.includes('Nouvelle démo')),
       'Modale « Nouvelle démo » : Échap rend le focus au bouton d’ouverture',
     );
-    // Export ouvert depuis le menu « … » : le focus revient au bouton du menu
-    const trigger = p.getByRole('button', { name: /Actions.*Créer une fiche usager/ }).first();
-    await trigger.focus();
-    await p.keyboard.press('Enter');
-    await p.waitForSelector('[role=menu]');
-    const item = p.getByRole('menuitem', { name: 'Exporter (PDF, GIF)' });
-    await item.focus();
-    await p.keyboard.press('Enter');
-    await p.waitForSelector('dialog.x15-dialog[open]');
+    // Export ouvert depuis Partager › Exporter (plus d'entrée dans le menu ⋯) : le focus entre dans la modale,
+    // puis Échap le rend au bouton « Exporter » de Partager
+    await openExportFromShare(p);
     ok(
       await p.evaluate(() => !!document.activeElement?.closest('dialog.x15-dialog')),
       'Modale d’export : le focus entre dans la modale',
     );
     await p.keyboard.press('Escape');
     await p.waitForTimeout(300);
+    // La fenêtre d'export remplace Partager : Échap rend la main à la démo, le focus revient sur « Partager »
+    const focused = await p.evaluate(
+      () =>
+        `${document.activeElement?.tagName} ${(document.activeElement?.textContent || '').trim().slice(0, 30)}`,
+    );
     ok(
-      await p.evaluate(() => /Actions/.test(document.activeElement?.getAttribute('aria-label') || '')),
-      'Modale d’export : Échap rend le focus au bouton « … » de la carte',
+      /^BUTTON Partager/.test(focused) && (await p.locator('dialog.x15-dialog[open], .shd').count()) === 0,
+      `Modale d’export : Échap rend la main à la démo, focus sur « Partager » (${focused})`,
     );
     await ctx.close();
   }
