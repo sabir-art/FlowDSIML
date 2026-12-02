@@ -12,6 +12,7 @@ import {
   Volume2,
 } from 'lucide-preact';
 import { mountOrb, stageSize, type OrbHandle, type OrbLookName, type OrbState } from '@flowdsiml/orb';
+import type { OrbPlace } from '@flowdsiml/manifest';
 
 /**
  * Orbe v4 (spec d'intégration §2, §4, §5) : 3e lecteur audio de la voix off, « Orbe ». Le globe est un
@@ -32,6 +33,8 @@ export interface PlayerOrbProps {
   onCc: () => void;
   dark: boolean;
   look: OrbLookName;
+  /** L62 : coin du cadre choisi dans l'éditeur (à 16 px de ses bords), sinon la place automatique. */
+  place?: OrbPlace;
   labels: { play: string; pause: string; resume: string; error: string; captions: string };
 }
 
@@ -102,6 +105,7 @@ function levelOf(a: HTMLAudioElement): (() => number) | null {
 export function PlayerOrb(p: PlayerOrbProps) {
   const small = useSmall();
   const size = small ? 48 : 72;
+  const corner = p.place ?? 'auto';
   const [state, setState] = useState<OrbState>('stopped');
   const [at, setAt] = useState(0);
   const [pos, setPos] = useState<Pos | null>(null);
@@ -253,6 +257,16 @@ export function PlayerOrb(p: PlayerOrbProps) {
           : H - 24 - size / 2;
       // Le halo déborde du globe de (scène - globe) / 2 : il reste entier au-dessus du bas de la fenêtre
       const halo = Math.ceil((stageSize(size) - size) / 2);
+      // L62 : coin choisi dans l'éditeur, à 16 px des bords du cadre de l'étape (capture ou étape texte)
+      const stage = document.querySelector('.p-stage, .p-text-step')?.getBoundingClientRect();
+      if (corner !== 'auto' && stage) {
+        const x = corner.endsWith('left') ? stage.left + 16 : stage.right - 16 - size;
+        const y = corner.startsWith('top') ? stage.top + 16 : stage.bottom - 16 - size;
+        return setHome({
+          x: Math.round(Math.min(Math.max(0, x), W - size)),
+          y: Math.round(Math.min(Math.max(0, y), H - size - halo)),
+        });
+      }
       setHome({ x: W - right - size, y: Math.round(Math.min(cy - size / 2, H - size - halo)) });
     };
     place();
@@ -260,11 +274,13 @@ export function PlayerOrb(p: PlayerOrbProps) {
     const ro = new ResizeObserver(place);
     const ctl = document.querySelector('.p-controls');
     if (ctl) ro.observe(ctl);
+    const stageEl = document.querySelector('.p-stage, .p-text-step');
+    if (stageEl) ro.observe(stageEl);
     return () => {
       removeEventListener('resize', place);
       ro.disconnect();
     };
-  }, [small, size, p.cc, p.hasCaptions, p.stepId]);
+  }, [small, size, p.cc, p.hasCaptions, p.stepId, corner]);
   useEffect(() => setPos(readPos()), []);
   const base = pos
     ? {
@@ -272,7 +288,10 @@ export function PlayerOrb(p: PlayerOrbProps) {
         y: Math.min(Math.max(0, pos.y * innerHeight), innerHeight - size),
       }
     : home;
-  const at2 = avoid ? { x: small ? 16 : 24, y: home.y } : base;
+  // Zone de l'étape sous l'orbe : il passe du côté opposé (à gauche par défaut, à droite s'il y était déjà)
+  const at2 = avoid
+    ? { x: corner.endsWith('left') ? innerWidth - (small ? 16 : 24) - size : small ? 16 : 24, y: home.y }
+    : base;
 
   // La zone cliquable de l'étape passe sous l'orbe : il glisse seul en bas à gauche (état Mouvement)
   useEffect(() => {
