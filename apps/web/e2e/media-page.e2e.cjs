@@ -94,11 +94,12 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
       const order = await nav.getByRole('link').allTextContents();
       const i = order.findIndex((x) => x.trim() === 'Médiathèque');
       ok(
+        // Place validée par l'UX (240f8a6b) : le Centre de formation est passé dans la section Formation
         i > 0 &&
-          order[i - 1].trim() === 'Centre de formation' &&
+          order[i - 1].trim() === 'Sandbox' &&
           order[i + 1].trim() === 'Analytics' &&
           (await nav.getByRole('link', { name: 'Médiathèque' }).locator('svg.lucide-images').count()) === 1,
-        'navigation : « Médiathèque » (icône Images) entre Centre de formation et Analytics',
+        'navigation : « Médiathèque » (icône Images) entre Sandbox et Analytics',
       );
     }
     ok(

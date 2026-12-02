@@ -718,20 +718,37 @@
   min-width: 0;
 }
 /* Titre modifiable sur place : le champ a l'air d'un titre, le crayon dit qu'il se modifie */
-.mk .ed-tt .ed-title {
-  box-sizing: border-box;
-  width: auto;
+.mk .ed-tt__field {
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
   min-width: 0;
   max-width: 100%;
-  height: 21px;
   /* Bordure et marge intérieure du champ rattrapées : le texte reste à sa place (19 px de haut) */
   margin: -1px 0 -1px -5px;
+}
+.mk .ed-tt__field > * {
+  grid-area: 1 / 1;
+}
+/* Copie invisible du titre : donne au champ la largeur exacte de son texte */
+.mk .ed-tt__mirror,
+.mk .ed-tt .ed-title {
+  box-sizing: border-box;
+  height: 21px;
   padding: 0 4px;
   border: 1px solid transparent;
-  border-radius: 4px;
   font: 600 15px / 19px var(--fd-font-sans);
+}
+.mk .ed-tt__mirror {
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+.mk .ed-tt .ed-title {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border-radius: 4px;
   text-overflow: ellipsis;
-  field-sizing: content;
 }
 .mk .ed-tt .ed-title:hover {
   border-color: var(--fd-color-border-field-hover);
