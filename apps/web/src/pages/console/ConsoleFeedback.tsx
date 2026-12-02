@@ -14,7 +14,7 @@ import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { Menu } from '../../components/Menu';
 import { MIN_ANSWERS, satisfaction } from './ConsoleOverview';
-import { ItemDialog } from './ConsoleBacklog';
+import { ItemDialog } from './BacklogDialogs';
 import { consoleChanged } from './ConsolePage';
 import {
   WriteButton,
