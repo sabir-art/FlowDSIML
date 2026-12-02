@@ -19,7 +19,7 @@ import {
   Menu as MenuIcon,
   Plus,
   Puzzle,
-  Route,
+  School,
   Settings,
   ShieldCheck,
   UserRound,
@@ -246,13 +246,15 @@ export function Layout() {
           {item('/', path === '/' || path.startsWith('/demos/'), <LayoutGrid {...ICON} />, t('nav.demos'))}
           {/* L48-G §4 : le Sandbox a sa propre entrée (pages reliées, exploration libre) */}
           {item('/sandbox', path === '/sandbox', <Box {...ICON} />, t('nav.sandbox'))}
-          {/* L14 : parcours (centre de formation), propriétaires et admins (droits inchangés) */}
-          {can('members.manage') && item('/center', path === '/center', <Route {...ICON} />, t('nav.center'))}
-          {/* §3.1 : la Médiathèque de l'espace, entre Parcours de formation et Analytics */}
+          {/* §3.1 : la Médiathèque de l'espace, après les démos */}
           {item('/media', path === '/media', <Images {...ICON} />, t('nav.media'))}
           {/* Leads reste un onglet d'Analytics (?tab=leads) */}
           {item('/analytics', path === '/analytics', <ChartColumn {...ICON} />, t('nav.analytics'))}
           <div className="fd-nav__section">{t('nav.training')}</div>
+          {/* Centre de formation (centre-formation-clarte §2.1) : en tête de la section Formation, icône school ;
+              propriétaires et admins (droits inchangés) */}
+          {can('members.manage') &&
+            item('/center', path === '/center', <School {...ICON} />, t('nav.center'))}
           {item('/learners', path === '/learners', <GraduationCap {...ICON} />, t('nav.learners'))}
         </nav>
         <div className="spacer" />
