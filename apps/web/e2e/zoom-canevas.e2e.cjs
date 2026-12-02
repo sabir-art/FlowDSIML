@@ -132,6 +132,26 @@ function measure() {
       btns.length === 2 && btns.every(([w, h]) => w === 28 && h === 28),
       `− et + de 28 px (${JSON.stringify(btns)})`,
     );
+    // Les raccourcis du zoom sont dans la liste des raccourcis (« ? »)
+    await p
+      .locator('body')
+      .click({ position: { x: 5, y: 5 } })
+      .catch(() => {});
+    await p.keyboard.press('?');
+    const keys = p.getByRole('dialog', { name: /Raccourcis/ });
+    await keys.waitFor();
+    const txt = norm(await keys.innerText());
+    ok(
+      [
+        'Zoom du canevas : avant ou arrière',
+        'Ajuster la capture à la zone',
+        'Taille réelle (100 %)',
+        'Zoom centré sur le pointeur',
+        'Se déplacer dans la capture agrandie',
+      ].every((x) => txt.includes(x)),
+      'liste des raccourcis : zoom du canevas',
+    );
+    await p.keyboard.press('Escape');
     await ctx.close();
   }
 

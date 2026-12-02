@@ -69,6 +69,12 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
         [t('editor.keys.moveFast'), k(t('editor.keys.shift'), '←', '→')],
         [t('editor.keys.deleteItem'), k(t('editor.keys.del'))],
         [t('editor.keys.deselect'), k(t('editor.keys.esc'))],
+        // VIDEO-ZOOM-01 §5 : zoom du canevas
+        [t('editor.keys.canvasZoomStep'), k(ctrl, '+ / −')],
+        [t('editor.keys.canvasZoomFit'), k(ctrl, '0')],
+        [t('editor.keys.canvasZoom100'), k(ctrl, '1')],
+        [t('editor.keys.canvasZoomWheel'), k(ctrl, t('editor.keys.wheel'))],
+        [t('editor.keys.canvasPan'), k(t('editor.keys.space'), t('editor.keys.drag'))],
       ],
     },
     {
