@@ -12,7 +12,7 @@ const { install } = require('./fake-supabase.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const { seedPathTables, learnersFixture } = require('./learners-data.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
@@ -310,11 +310,7 @@ const APP_PAGES = [
     route: '/#/',
     seed: (d) => seedExport(d),
     open: async (p) => {
-      await p
-        .getByRole('button', { name: /Actions.*Créer une fiche usager/ })
-        .first()
-        .click();
-      await p.getByRole('menuitem', { name: 'Exporter (PDF, GIF)' }).click();
+      await openExportFromShare(p);
       await p.waitForFunction(() =>
         /\d+ pages/.test(document.querySelector('.x15-foot .fd-help')?.textContent || ''),
       );

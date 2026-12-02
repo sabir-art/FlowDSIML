@@ -75,4 +75,20 @@ function seedExport(d, { published = true, steps = STEPS.length, video = null } 
   ];
 }
 
-module.exports = { seedExport, STEPS };
+/**
+ * Retours 24/11 (2e série) §0 et §1 : l'export (PDF, GIF, vidéo) est un mode de Partager, et une action
+ * n'apparaît qu'une fois : il s'ouvre par Partager › Exporter (plus d'entrée « Exporter » dans les menus ⋯).
+ * La page doit déjà être sur l'application (origine reprise de son adresse).
+ */
+async function openExportFromShare(p, demoId = '0b5c1f0e-0000-4000-8000-000000000001') {
+  const origin = new URL(p.url()).origin;
+  await p.goto(`${origin}/#/demos/${demoId}/edit?share=exporter`);
+  const panel = p.locator('#sh-panel-export');
+  await panel.waitFor();
+  const go = panel.getByRole('button', { name: 'Exporter', exact: true });
+  await go.click();
+  await p.waitForSelector('dialog.x15-dialog[open]');
+  return go;
+}
+
+module.exports = { seedExport, STEPS, openExportFromShare };
