@@ -421,7 +421,30 @@
     "sentTitle": "Invitations sent",
     "sentBody_one": "{{count}} invitation sent. If the email does not arrive, share the link yourself.",
     "sentBody_other": "{{count}} invitations sent. If the email does not arrive, share the link yourself.",
-    "done": "Done"
+    "done": "Done",
+    "resendFailed": "The invitation could not be sent. Try again later.",
+    "inv": {
+      "pending": "Pending",
+      "resendShort": "Resend",
+      "resent": "Invitation resent to {{email}}",
+      "requestedToday": "Resend requested at {{time}}",
+      "requestedOn": "Resend requested on {{date}} at {{time}}",
+      "expiresOn": "Expires on {{date}}",
+      "expiresTomorrow": "Expires tomorrow",
+      "expiredSince": "Since {{date}}",
+      "resendWait": "Resent at {{at}}. Next resend possible at {{next}}.",
+      "error": {
+        "unavailable": "Email service unavailable",
+        "refused": "Address refused"
+      },
+      "state": {
+        "sent": "Sent",
+        "soon": "Expires soon",
+        "requested": "Request received",
+        "expired": "Expired",
+        "not_sent": "Not sent"
+      }
+    }
   },
   "workspace": {
     "title": "Workspace settings",
@@ -4857,7 +4880,11 @@
     "open_webhook": "Open integrations: {{text}}",
     "k_lead": "New lead on “{{demo}}”",
     "p_lead": "A visitor leaves their address on one of my demos",
-    "open_lead": "View leads: {{text}}"
+    "open_lead": "View leads: {{text}}",
+    "k_invite_request": "{{email}} is asking for a new invitation to {{workspace}}",
+    "resendInvite": "Resend the invitation",
+    "inviteResent": "Invitation resent",
+    "inviteResendLimit": "Invitation already resent less than an hour ago."
   },
   "presence": {
     "someone": "A member",
@@ -6717,6 +6744,10 @@
       "lead": {
         "name": "New leads",
         "help": "A visitor leaves their address on one of your demos."
+      },
+      "invite_request": {
+        "name": "Invitation requests",
+        "help": "An invited person asks for a new invitation."
       }
     },
     "emailHelp": "The summary groups your unread notifications. Unsubscribe link in every email. A notification turned off in the app is not sent by email.",

@@ -963,6 +963,24 @@ fieldset.stg-row {
 .st-invite-who .stg-table__sub {
   font-weight: 400;
 }
+/* INVITE-01 §7.2 : « En attente » sous le nom à 1440 ; l'adresse le remplace quand la colonne E-mail est masquée */
+.st-inv-mail {
+  display: none;
+}
+@media (max-width: 767px) {
+  .st-inv-pending {
+    display: none;
+  }
+  .st-inv-mail {
+    display: block;
+  }
+}
+/* « Renvoyer » à gauche du menu ⋯ (état Demande reçue) */
+.st-inv-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
 
 /* ---- ALIGN-01 (COMP-01 §13, retour client du 22/11) : un seul bord droit par ligne, celui du filet ---- */
 /* Segmentés : toute la colonne, segments de largeur égale */

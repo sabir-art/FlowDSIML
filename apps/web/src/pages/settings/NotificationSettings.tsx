@@ -18,12 +18,14 @@ import { emailDigestAvailable } from '../../components/notifications/useNotifica
 import { SettingsShell } from './SettingsShell';
 
 /** Événements réglables, dans l'ordre du tableau. */
-const EVENTS = ['mention', 'reply', 'comment', 'resolved', 'alert', 'lead'] as const;
+const EVENTS = ['mention', 'reply', 'comment', 'resolved', 'alert', 'lead', 'invite_request'] as const;
 /**
  * Événements du tableau. La mention n'y figure plus (retours du 24/11, 2e série §4) : elle est toujours
  * notifiée dans l'app (règle tenue en base) ; son e-mail se règle par l'interrupteur sous le tableau.
  */
 const SHOWN = EVENTS.filter((k) => k !== 'mention');
+/** INVITE-01 §3 : « Demandes d'invitation » ne concerne que les propriétaires et admins. */
+const ADMIN_ONLY: readonly EventKey[] = ['invite_request'];
 type EventKey = (typeof EVENTS)[number];
 type Flags = Partial<Record<EventKey, boolean>>;
 const FREQUENCIES = ['hourly', 'daily'] as const;
@@ -45,9 +47,10 @@ const asFlags = (raw: unknown): Flags =>
 export function NotificationSettings() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { current } = useWorkspace();
+  const { current, can } = useWorkspace();
   const toast = useToast();
   const me = user?.id;
+  const shown = SHOWN.filter((k) => !ADMIN_ONLY.includes(k) || can('members.manage'));
   const ws = current?.id;
   const hasRow = useRef(false);
   const [ready, setReady] = useState(false);
@@ -178,7 +181,7 @@ export function NotificationSettings() {
             </tr>
           </thead>
           <tbody>
-            {SHOWN.map((k) => {
+            {shown.map((k) => {
               const name = t(`notifSettings.events.${k}.name`);
               return (
                 <tr key={k}>

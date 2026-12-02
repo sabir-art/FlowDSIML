@@ -4,10 +4,18 @@
  */
 
 export type NotificationKind =
-  'mention' | 'comment' | 'reply' | 'resolved' | 'alert' | 'webhook_paused' | 'invite' | 'lead';
+  | 'mention'
+  | 'comment'
+  | 'reply'
+  | 'resolved'
+  | 'alert'
+  | 'webhook_paused'
+  | 'invite'
+  | 'lead'
+  | 'invite_request';
 /** Notifications système : sans fil de commentaires. */
 export const isSystemKind = (k: NotificationKind) =>
-  k === 'alert' || k === 'webhook_paused' || k === 'invite' || k === 'lead';
+  k === 'alert' || k === 'webhook_paused' || k === 'invite' || k === 'lead' || k === 'invite_request';
 export const NOTIFICATION_KINDS: NotificationKind[] = [
   'mention',
   'reply',
@@ -15,6 +23,7 @@ export const NOTIFICATION_KINDS: NotificationKind[] = [
   'resolved',
   'alert',
   'lead',
+  'invite_request',
 ];
 
 /** L19 : contenu d'une alerte (aucune donnée personnelle). */
@@ -33,6 +42,9 @@ export interface AlertData {
   workspace?: string;
   actor?: string | null;
   answer?: 'accepted' | 'declined';
+  /** INVITE-01 §3 : demande de renvoi (adresse masquée, jeton du lien concerné). */
+  email?: string;
+  token?: string;
 }
 
 export interface NotificationRow {
@@ -114,4 +126,6 @@ export const notificationHref = (n: Pick<NotificationRow, 'kind' | 'demo_id' | '
       ? '/settings/integrations'
       : n.kind === 'lead'
         ? `/demos/${n.demo_id}/leads`
-        : `/demos/${n.demo_id}/edit?step=${n.step_id}${n.comment_id ? `&comment=${n.comment_id}` : ''}`;
+        : n.kind === 'invite_request'
+          ? '/settings/members'
+          : `/demos/${n.demo_id}/edit?step=${n.step_id}${n.comment_id ? `&comment=${n.comment_id}` : ''}`;

@@ -10,6 +10,7 @@ import { HelpButton } from '../../help/HelpButton';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import {
   Mail,
+  MailQuestion,
   AtSign,
   Bell,
   BellRing,
@@ -32,6 +33,7 @@ import { useToast } from '../Toast';
 import { formatRelativeShort } from '../../lib/format';
 import { avatarTone } from '../../lib/avatarTone';
 import { useNotifications, type NotificationItem } from './useNotifications';
+import { InviteRequestRow } from './InviteRequestRow';
 import { bellStore, useBellOpen } from './bellState';
 import { badge, bodyParts, grouped, notificationHref } from './notifications';
 import './notifications.css';
@@ -49,6 +51,7 @@ const KIND_ICON = {
   webhook_paused: Webhook,
   invite: UserPlus,
   lead: Mail,
+  invite_request: MailQuestion,
 };
 
 function BellPanel() {
@@ -311,6 +314,7 @@ function Row({
   const { t } = useTranslation();
   const Icon = KIND_ICON[x.kind];
   if (x.kind === 'invite') return <InviteRow item={x} onAnswered={onAnswered} onJoined={onJoined} />;
+  if (x.kind === 'invite_request') return <InviteRequestRow item={x} onDone={onAnswered} />;
   if (x.kind === 'alert' || x.kind === 'webhook_paused' || x.kind === 'lead')
     return <AlertRow item={x} icon={Icon} onOpen={onOpen} />;
   const actor = x.actorName || t('notifications.someone');
