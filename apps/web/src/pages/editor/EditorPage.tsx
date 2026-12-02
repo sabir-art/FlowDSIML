@@ -103,7 +103,7 @@ function stepsClosedBefore() {
 }
 import { PresentDialog } from '../present/PresentDialog';
 import { FindBar } from './FindBar';
-import { ShortcutsDialog, isMac } from './ShortcutsDialog';
+import { ShortcutsDialog, isMac } from '../../components/ShortcutsDialog';
 import type { Manifest } from '@flowdsiml/manifest';
 import '@flowdsiml/player-core/player-core.css';
 import './editor.css';
