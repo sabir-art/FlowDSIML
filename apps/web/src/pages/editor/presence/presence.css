@@ -93,6 +93,20 @@
 .pr-help {
   margin: 8px 4px 0;
 }
+.co-banner .pr-av {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+  flex: none;
+}
+.rail-who .pr-av + .pr-av {
+  margin-left: -4px;
+}
+.rail-who .pr-av {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
 .co-banner {
   display: flex;
   align-items: center;
@@ -103,12 +117,6 @@
   background: var(--fd-color-info-soft);
   color: var(--fd-color-text);
   font-size: 13px;
-}
-.co-banner .pr-av {
-  width: 24px;
-  height: 24px;
-  font-size: 10px;
-  flex: none;
 }
 .rcursor {
   position: absolute;

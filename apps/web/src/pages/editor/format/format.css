@@ -100,3 +100,19 @@
   gap: 8px;
   margin-top: var(--fd-gap-field);
 }
+
+/* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */
+
+/* Format des écrans : segmenté pleine largeur ; étiquettes sans contour */
+:root .mk .ed-tool .fmt-seg {
+  display: flex;
+  width: 100%;
+}
+:root .mk .ed-tool .fmt-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root .mk .ed-tool .fmt-sec .fmt-actions {
+  margin-top: 4px;
+}
