@@ -910,6 +910,40 @@ async function install(page, state = seed()) {
         // Page d'invitation : invitation décrite par le test (state.invitation), sinon aucune
         case 'get_invitation':
           return json(route, 200, state.invitation ? [state.invitation] : []);
+        // INVITE-01 : état du lien (state.inviteStatus[jeton]), sinon déduit de state.invitation
+        case 'invitation_status': {
+          const given = state.inviteStatus?.[a.p_token];
+          if (given) return json(route, 200, given);
+          const i = state.invitation;
+          if (!i) return json(route, 200, { state: 'invalid' });
+          if (i.accepted) return json(route, 200, { state: 'accepted', workspace: i.workspace_name });
+          if (i.expired)
+            return json(route, 200, { state: 'expired', workspace: i.workspace_name, email: i.email });
+          return json(route, 200, {
+            state: 'pending',
+            workspace: i.workspace_name,
+            inviter: i.inviter_name ?? null,
+            email: i.email,
+            role: i.role,
+          });
+        }
+        // INVITE-01 §3 : demande de renvoi ; journal dans state.inviteRequests, limite de 5 par connexion
+        case 'request_invitation': {
+          if (state.inviteRequestFail) return json(route, 500, { message: 'erreur' });
+          const st = state.inviteStatus?.[a.p_token];
+          if (!st || !['expired', 'revoked'].includes(st.state))
+            return json(route, 400, { code: 'P0001', message: 'INVITE_NOT_REQUESTABLE' });
+          state.inviteRequests = state.inviteRequests || [];
+          const prev = state.inviteRequests.find((r) => r.token === a.p_token);
+          if (prev) return json(route, 200, { already: true, at: prev.at, inviter: st.inviter ?? null });
+          if (state.inviteRequests.length >= (state.inviteRequestLimit ?? 5))
+            return json(route, 400, { code: 'P0001', message: 'INVITE_REQUEST_RATE_LIMIT' });
+          const at = new Date().toISOString();
+          state.inviteRequests.push({ token: a.p_token, at });
+          // Notification de la personne qui avait invité (lue par le test)
+          state.inviteRequestNotifications = (state.inviteRequestNotifications || 0) + 1;
+          return json(route, 200, { already: false, at, inviter: st.inviter ?? null });
+        }
         // L32 : lectures de démarrage regroupées (mêmes données que les lectures séparées)
         case 'merge_tags': {
           // L52 P3 : même logique que la RPC (retrait de p_from puis ajout de p_to sans doublon)

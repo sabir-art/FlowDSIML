@@ -6973,5 +6973,54 @@
       "pearl": "Nacre",
       "default": "par défaut"
     }
+  },
+  "invitePage": {
+    "pendingTitle": "Invitation à rejoindre {{workspace}}",
+    "back": "Retour à l’accueil",
+    "request": "Demander une nouvelle invitation",
+    "requestError": "La demande n’a pas pu être envoyée. Réessayez dans un instant.",
+    "requestRate": "Trop de demandes depuis cette connexion. Réessayez dans une heure.",
+    "ctx": {
+      "label": "Détails de l’invitation",
+      "workspace": "Espace",
+      "inviter": "Invité par",
+      "email": "Adresse"
+    },
+    "expired": {
+      "title": "Cette invitation a expiré",
+      "body": "Elle était valable jusqu’au {{date}}. Demandez-en une nouvelle à {{inviter}} : votre demande lui arrivera dans l’app et par e-mail.",
+      "bodyAnon": "Elle était valable jusqu’au {{date}}. Demandez-en une nouvelle à la personne qui vous a invité : votre demande lui arrivera dans l’app et par e-mail."
+    },
+    "revoked": {
+      "title": "Cette invitation a été annulée",
+      "body": "L’espace {{workspace}} l’a retirée. Si c’est une erreur, demandez-en une nouvelle à {{inviter}}.",
+      "bodyAnon": "L’espace {{workspace}} l’a retirée. Si c’est une erreur, demandez-en une nouvelle à la personne qui vous a invité."
+    },
+    "accepted": {
+      "title": "Vous avez déjà rejoint {{workspace}}",
+      "body": "Cette invitation a été acceptée le {{date}} avec votre compte.",
+      "open": "Ouvrir l’espace"
+    },
+    "wrongAccount": {
+      "title": "Cette invitation est adressée à un autre compte",
+      "body": "Elle a été envoyée à {{email}}. Vous êtes connecté avec {{me}}.",
+      "switch": "Changer de compte",
+      "signOut": "Se déconnecter"
+    },
+    "replaced": {
+      "title": "Ce lien a été remplacé",
+      "body": "Une invitation plus récente vous a été envoyée le {{date}}. Ouvrez le dernier e-mail reçu de {{app}}."
+    },
+    "invalid": {
+      "title": "Ce lien n’est pas valide",
+      "body": "Il a peut-être été copié en partie. Demandez un nouveau lien à la personne qui vous a invité."
+    },
+    "sent": {
+      "title": "Demande envoyée à {{inviter}}",
+      "titleAnon": "Demande envoyée",
+      "body": "Vous recevrez un nouvel e-mail d’invitation dès que cette personne l’aura renvoyée. Vous pourrez redemander dans 24 h si rien n’arrive.",
+      "alreadyToday": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}}.",
+      "alreadyTomorrow": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}} demain."
+    }
   }
 }

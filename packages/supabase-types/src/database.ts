@@ -2308,6 +2308,42 @@ export type Database = {
           },
         ];
       };
+      invitation_requests: {
+        Row: {
+          created_at: string;
+          email: string;
+          id: string;
+          ip: string | null;
+          token: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          id?: string;
+          ip?: string | null;
+          token: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          id?: string;
+          ip?: string | null;
+          token?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitation_requests_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       invitation_tombstones: {
         Row: {
           at: string;
@@ -4930,6 +4966,7 @@ export type Database = {
       remove_demo_invite: { Args: { p_demo: string; p_email: string }; Returns: undefined };
       rename_api_key: { Args: { p_id: string; p_name: string }; Returns: undefined };
       rename_media_file: { Args: { p_id: string; p_name: string }; Returns: undefined };
+      request_invitation: { Args: { p_token: string }; Returns: Json };
       resolve_demo_address: { Args: { p_address: string }; Returns: string };
       resolve_share_link: { Args: { p_token: string }; Returns: Json };
       restore_original_sizes: { Args: { p_demo: string }; Returns: number };

@@ -1,91 +1,217 @@
-import { Check } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, Mail } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button } from '@flowdsiml/ui';
-import { supabase } from '../lib/supabase';
-import { check, useAction } from '../lib/useAction';
+import { useAction } from '../lib/useAction';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { AuthLayout } from './auth/AuthLayout';
 import { Loading } from '../components/guards';
+import {
+  acceptInvite,
+  fetchInviteStatus,
+  requestNewInvite,
+  type InviteStatus,
+  type RequestError,
+} from './invite/inviteApi';
+import {
+  BackHome,
+  InviteContext,
+  InviteTile,
+  RequestFailure,
+  useInviteView,
+  type Sent,
+} from './invite/InviteCase';
 
-interface InviteInfo {
-  workspace_name: string;
-  email: string;
-  role: string;
-  expired: boolean;
-  accepted: boolean;
-  /** Nom de la personne qui invite, quand le serveur le donne. */
-  inviter_name?: string | null;
-}
-
+/**
+ * INVITE-01 : page d'un lien d'invitation (`/#/invite/:jeton`). Elle dit pourquoi le lien ne s'ouvre pas
+ * et, pour un lien expiré ou retiré, permet de demander une nouvelle invitation. Une invitation valide
+ * garde le parcours d'acceptation.
+ */
 export function AcceptInvite() {
-  const { t } = useTranslation();
   const { token = '' } = useParams();
-  const { user, loading } = useAuth();
-  const { reload, select } = useWorkspace();
-  const navigate = useNavigate();
-  const [info, setInfo] = useState<InviteInfo | null | undefined>(undefined);
-  const { busy, error, run } = useAction();
+  const { loading } = useAuth();
+  const [status, setStatus] = useState<InviteStatus | undefined>(undefined);
 
   useEffect(() => {
-    void supabase.rpc('get_invitation', { p_token: token }).then(({ data }) => setInfo(data?.[0] ?? null));
+    let live = true;
+    void fetchInviteStatus(token).then((s) => live && setStatus(s));
+    return () => {
+      live = false;
+    };
   }, [token]);
 
-  if (loading || info === undefined) return <Loading />;
+  if (loading || !status) return <Loading />;
+  return status.state === 'pending' ? (
+    <PendingInvite token={token} s={status} />
+  ) : (
+    <InviteOutcome token={token} s={status} />
+  );
+}
+
+/** Le h1 reçoit le focus à l'arrivée et à chaque changement de cas (§5). */
+function useTitleFocus(key: string) {
+  useEffect(() => {
+    const h = document.querySelector<HTMLElement>('#main h1');
+    if (!h) return;
+    if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+    h.focus();
+  }, [key]);
+}
+
+function InviteOutcome({ token, s }: { token: string; s: InviteStatus }) {
+  const { t } = useTranslation();
+  const { signOut } = useAuth();
+  const { reload, select } = useWorkspace();
+  const navigate = useNavigate();
+  // Demande déjà faite dans les 24 h : la page s'ouvre sur la confirmation (§2)
+  const [sent, setSent] = useState<Sent | null>(s.requestedAt ? { at: s.requestedAt, already: true } : null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<RequestError | null>(null);
+  const view = useInviteView(s, sent);
+  useTitleFocus(sent ? 'sent' : s.state);
   const here = `/invite/${token}`;
+  const canRequest = !sent && (s.state === 'expired' || s.state === 'revoked');
+
+  const ask = async () => {
+    setBusy(true);
+    setError(null);
+    const r = await requestNewInvite(token);
+    setBusy(false);
+    if (typeof r === 'string') setError(r);
+    else setSent({ at: r.at, inviter: r.inviter, already: r.already });
+  };
 
   return (
-    <AuthLayout title={t('invite.title')}>
-      {!info && <Alert kind="error">{t('errors.inviteNotFound')}</Alert>}
-      {info && (
-        <>
-          {/* Sans accord ni écriture inclusive ; le nom de la personne qui invite s'il est connu */}
-          <p>
-            {t(info.inviter_name ? 'invite.bodyFrom' : 'invite.body', {
-              inviter: info.inviter_name,
-              workspace: info.workspace_name,
-              as: t(`invite.as.${info.role}`, { defaultValue: t('invite.as.viewer') }),
-            })}
-          </p>
-          {info.expired && <Alert kind="error">{t('errors.inviteExpired')}</Alert>}
-          {info.accepted && <Alert kind="error">{t('errors.inviteUsed')}</Alert>}
-          {error && <Alert kind="error">{error}</Alert>}
-          {!user ? (
-            <div className="stack">
-              <p className="fd-muted">{t('invite.loginFirst', { email: info.email })}</p>
-              <Link className="fd-btn fd-btn--primary" to={`/login?redirect=${encodeURIComponent(here)}`}>
-                {t('auth.signIn')}
-              </Link>
-              <Link className="fd-btn" to={`/signup?redirect=${encodeURIComponent(here)}`}>
-                {t('auth.signUp')}
-              </Link>
-            </div>
-          ) : (
-            !info.expired &&
-            !info.accepted && (
-              <Button
-                icon={<Check />}
-                variant="primary"
-                disabled={busy}
-                onClick={async () => {
-                  const wsId = await run(async () =>
-                    check(await supabase.rpc('accept_invitation', { p_token: token })),
-                  );
-                  if (wsId) {
-                    await reload();
-                    select(wsId);
-                    navigate('/', { replace: true });
-                  }
-                }}
-              >
-                {t('invite.accept')}
-              </Button>
-            )
-          )}
-        </>
-      )}
+    <AuthLayout
+      title={view.title}
+      titleClassName="inv-title"
+      lead={<InviteTile tone={view.tone} icon={view.icon} />}
+    >
+      <p className="muted t-lg auth-sub" role={view.status ? 'status' : undefined}>
+        {view.body}
+      </p>
+      <InviteContext s={s} rows={view.ctx} />
+      <div className="inv-actions">
+        {canRequest && (
+          <>
+            <button
+              type="button"
+              className="btn btn-primary btn-lg btn-block inv-btn"
+              aria-busy={busy || undefined}
+              disabled={busy}
+              onClick={() => void ask()}
+            >
+              <Mail aria-hidden="true" />
+              {t('invitePage.request')}
+            </button>
+            <RequestFailure error={error} />
+          </>
+        )}
+        {!sent && s.state === 'accepted' && (
+          <button
+            type="button"
+            className="btn btn-primary btn-lg btn-block inv-btn"
+            onClick={async () => {
+              // Bascule sur l'espace et ouvre Démos
+              await reload();
+              if (s.workspaceId) select(s.workspaceId);
+              navigate('/', { replace: true });
+            }}
+          >
+            {t('invitePage.accepted.open')}
+          </button>
+        )}
+        {!sent && s.state === 'wrong_account' && (
+          <>
+            <button
+              type="button"
+              className="btn btn-primary btn-lg btn-block inv-btn"
+              onClick={async () => {
+                // Déconnecte puis ouvre la connexion, l'invitation en attente
+                await signOut();
+                navigate(`/login?redirect=${encodeURIComponent(here)}`, { replace: true });
+              }}
+            >
+              {t('invitePage.wrongAccount.switch')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-lg btn-block inv-btn"
+              onClick={async () => {
+                await signOut();
+                navigate('/login', { replace: true });
+              }}
+            >
+              {t('invitePage.wrongAccount.signOut')}
+            </button>
+          </>
+        )}
+        {(sent || ['expired', 'revoked', 'replaced', 'invalid'].includes(s.state)) && <BackHome />}
+      </div>
+    </AuthLayout>
+  );
+}
+
+/** Invitation valide : parcours d'acceptation, inchangé sauf l'adresse, désormais masquée (§4). */
+function PendingInvite({ token, s }: { token: string; s: InviteStatus }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const { reload, select } = useWorkspace();
+  const navigate = useNavigate();
+  const { busy, error, run } = useAction();
+  const done = useRef(false);
+  useTitleFocus('pending');
+  const here = `/invite/${token}`;
+  return (
+    <AuthLayout title={t('invitePage.pendingTitle', { workspace: s.workspace })} titleClassName="inv-title">
+      {/* Sans accord ni écriture inclusive ; le nom de la personne qui invite s'il est connu */}
+      <p className="muted t-lg auth-sub">
+        {t(s.inviter ? 'invite.bodyFrom' : 'invite.body', {
+          inviter: s.inviter,
+          workspace: s.workspace,
+          as: t(`invite.as.${s.role ?? 'viewer'}`, { defaultValue: t('invite.as.viewer') }),
+        })}
+      </p>
+      {error && <Alert kind="error">{error}</Alert>}
+      <div className="inv-actions">
+        {!user ? (
+          <>
+            <p className="fd-muted">{t('invite.loginFirst', { email: s.email })}</p>
+            <Link
+              className="btn btn-primary btn-lg btn-block inv-btn"
+              to={`/login?redirect=${encodeURIComponent(here)}`}
+            >
+              {t('auth.signIn')}
+            </Link>
+            <Link
+              className="btn btn-secondary btn-lg btn-block inv-btn"
+              to={`/signup?redirect=${encodeURIComponent(here)}`}
+            >
+              {t('auth.signUp')}
+            </Link>
+          </>
+        ) : (
+          <Button
+            icon={<Check />}
+            variant="primary"
+            disabled={busy}
+            onClick={async () => {
+              if (done.current) return;
+              const wsId = await run(() => acceptInvite(token));
+              if (wsId) {
+                done.current = true;
+                await reload();
+                select(wsId);
+                navigate('/', { replace: true });
+              }
+            }}
+          >
+            {t('invite.accept')}
+          </Button>
+        )}
+      </div>
     </AuthLayout>
   );
 }
