@@ -21,6 +21,8 @@ import { mentionModelLabel } from './modelMention';
 import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
 import { AiSpellAll } from './AiSpellAll';
 import type { StepRow } from '../../pages/editor/types';
+import { VarText } from '../VarChip';
+import { useVarCatalog } from '../../lib/varCatalog';
 import './ai.css';
 
 type Change = { id: string; text: string; before: string; n: number; state?: 'applied' | 'ignored' };
@@ -62,6 +64,9 @@ export function AssistantPanel({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  // L46 : nom des variables (catalogue : prédéfinies et variables de l'espace) pour les pastilles
+  const catalog = useVarCatalog(editor.variables);
+  const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
   const toast = useToast();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
@@ -234,12 +239,13 @@ export function AssistantPanel({
                   {c.before && (
                     <p className="ai-before">
                       <span className="sr-only">{t('ai.beforeSr')} </span>
-                      {c.before}
+                      {/* L46 (maquette 2c1577f5) : les variables en pastilles, jamais la clé */}
+                      <VarText text={c.before} labelOf={labelOf} />
                     </p>
                   )}
                   <p className="ai-after">
                     <span className="sr-only">{t('ai.afterSr')} </span>
-                    {c.text}
+                    <VarText text={c.text} labelOf={labelOf} />
                   </p>
                   {c.state ? (
                     <p className="t-caption muted">

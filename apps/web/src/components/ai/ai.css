@@ -721,3 +721,11 @@
   font: 600 11px / 1 var(--fd-font-sans);
   vertical-align: 2px;
 }
+/* L46 (maquette 2c1577f5) : pastille en ligne dans l'aperçu avant / après, à la taille du texte */
+:is(.ai-before, .ai-after) .var-chip {
+  height: 18px;
+  padding: 0 5px;
+  font-size: inherit;
+  line-height: 18px;
+  vertical-align: 0;
+}

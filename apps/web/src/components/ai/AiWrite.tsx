@@ -14,6 +14,8 @@ import {
   type AiFeature,
   type AiStatus,
 } from '../../lib/ai';
+import { VarText } from '../VarChip';
+import { labelFromKey, useVarCatalog } from '../../lib/varCatalog';
 import './ai.css';
 
 export type WriteAction = 'simplify' | 'shorten' | 'spelling' | 'from_title' | 'tone';
@@ -182,6 +184,9 @@ export function AiWrite({
     setView({ kind: 'idle' });
   }, [fieldKey]);
 
+  // L46 : nom des variables (catalogue prédéfini, sinon nom déduit de la clé)
+  const catalog = useVarCatalog([]);
+  const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label ?? labelFromKey(key);
   const b = aiBlock(status, 'write');
   // Zone d'annonce gardée dans les deux affichages : « Indisponible » n'est annoncé que par elle
   const live = (
@@ -356,17 +361,18 @@ export function AiWrite({
               {before.current.trim() && (
                 <p className="ai-before">
                   <span className="sr-only">{t('ai.beforeSr')} </span>
-                  {before.current}
+                  {/* L46 (recette du 02/12) : variables en pastilles, jamais la clé */}
+                  <VarText text={before.current} labelOf={labelOf} />
                 </p>
               )}
               <p className="ai-after">
                 <span className="sr-only">{t('ai.afterSr')} </span>
-                {view.text}
+                <VarText text={view.text} labelOf={labelOf} />
               </p>
               {lost.map((v) => (
                 <p key={v} className="alert alert-warning ai-lost" role="alert">
                   <TriangleAlert aria-hidden="true" />
-                  {t('ai.lostVar', { name: `{{${v}}}` })}
+                  {t('ai.lostVar', { name: labelOf(v) })}
                 </p>
               ))}
               <p className="ai-mention">
