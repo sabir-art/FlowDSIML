@@ -395,3 +395,6 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   la recherche porte sur le texte stocké (`{{first_name}}` est un exemple de recherche) : point soumis à l'UX.
 - `SharePage.tsx` dépasse 600 lignes : les champs de variables d'un lien sont sortis dans `LinkVarFields.tsx`
   (commit de déplacement seul) avant d'y toucher.
+- **L65 §3, bandeau d'accès** : la pastille « accès · Modifier » quitte l'en-tête de tous les modes. Le bandeau de
+  Lien (sorti dans `AccessBand.tsx`) est la première ligne d'Intégrer, de Liens personnalisés et de Page de la
+  démo, suivi du contenu à 24 px. Exporter n'a ni pastille ni bandeau (la spec ne le liste pas).
