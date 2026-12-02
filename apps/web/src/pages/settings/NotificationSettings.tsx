@@ -10,7 +10,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Switch } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import {
+  deleteNotificationMute,
+  insertNotificationSettings,
+  notificationMutes,
+  notificationSettings,
+  updateNotificationSettings,
+} from './api';
 import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
@@ -71,30 +77,22 @@ export function NotificationSettings() {
   useEffect(() => {
     if (!me) return;
     let live = true;
-    void supabase
-      .from('notification_settings')
-      .select('prefs, email, email_prefs, email_frequency')
-      .eq('user_id', me)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!live) return;
-        hasRow.current = !!data;
-        setPrefs(asFlags(data?.prefs));
-        setEmail(!!data?.email);
-        setEmailPrefs(asFlags(data?.email_prefs));
-        setFrequency(data?.email_frequency === 'daily' ? 'daily' : 'hourly');
-        setReady(true);
-      });
+    void notificationSettings(me).then(({ data }) => {
+      if (!live) return;
+      hasRow.current = !!data;
+      setPrefs(asFlags(data?.prefs));
+      setEmail(!!data?.email);
+      setEmailPrefs(asFlags(data?.email_prefs));
+      setFrequency(data?.email_frequency === 'daily' ? 'daily' : 'hourly');
+      setReady(true);
+    });
     return () => {
       live = false;
     };
   }, [me]);
   const loadMuted = useCallback(async () => {
     if (!ws || !me) return;
-    const { data } = await supabase
-      .from('notification_mutes')
-      .select('demo_id, demos(title)')
-      .eq('workspace_id', ws);
+    const { data } = await notificationMutes(ws);
     setMuted(
       ((data ?? []) as unknown as Array<{ demo_id: string; demos: { title: string } | null }>).map((m) => ({
         demoId: m.demo_id,
@@ -118,8 +116,8 @@ export function NotificationSettings() {
   }) => {
     if (!me) return false;
     const { error } = hasRow.current
-      ? await supabase.from('notification_settings').update(patch).eq('user_id', me)
-      : await supabase.from('notification_settings').insert({ user_id: me, ...patch });
+      ? await updateNotificationSettings(me, patch)
+      : await insertNotificationSettings({ user_id: me, ...patch });
     if (!error) hasRow.current = true;
     else toast(t('notifSettings.saveError'), undefined, { tone: 'warning' });
     return !error;
@@ -150,7 +148,7 @@ export function NotificationSettings() {
     if (!(await save({ email_frequency: f, timezone: browserTimezone() }))) setFrequency(before);
   };
   const unmute = async (demoId: string, title: string) => {
-    const { error } = await supabase.from('notification_mutes').delete().eq('demo_id', demoId);
+    const { error } = await deleteNotificationMute(demoId);
     await loadMuted();
     if (!error) toast(t('notifSettings.unmuted', { title }));
   };

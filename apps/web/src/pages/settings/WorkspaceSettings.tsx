@@ -3,7 +3,7 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../lib/supabase';
+import { countLeads, countLiveDemos, deleteWorkspace, updateWorkspace } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { formatNumber } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -65,14 +65,9 @@ export function WorkspaceSettings() {
   // PRM-06 / PRM-11 : conséquences chiffrées de la suppression
   useEffect(() => {
     if (!can('workspace.delete')) return;
-    void Promise.all([
-      supabase
-        .from('demos')
-        .select('id', { count: 'exact', head: true })
-        .eq('workspace_id', ws.id)
-        .is('deleted_at', null),
-      supabase.from('leads').select('id', { count: 'exact', head: true }).eq('workspace_id', ws.id),
-    ]).then(([d, l]) => setCounts({ demos: d.count ?? 0, leads: l.count ?? 0 }));
+    void Promise.all([countLiveDemos(ws.id), countLeads(ws.id)]).then(([d, l]) =>
+      setCounts({ demos: d.count ?? 0, leads: l.count ?? 0 }),
+    );
   }, [ws.id, can]);
 
   async function save(e: FormEvent) {
@@ -101,7 +96,7 @@ export function WorkspaceSettings() {
       websiteUrl: website.trim() || null,
     };
     await run(async () => {
-      check(await supabase.from('workspaces').update({ name, slug, settings }).eq('id', ws.id));
+      check(await updateWorkspace(ws.id, { name, slug, settings }));
       await reload();
       toast(t('workspace.saved'));
     });
@@ -129,7 +124,7 @@ export function WorkspaceSettings() {
     )
       return;
     void run(async () => {
-      check(await supabase.from('workspaces').delete().eq('id', ws.id));
+      check(await deleteWorkspace(ws.id));
       await reload();
       navigate('/', { replace: true });
     });
@@ -352,12 +347,7 @@ export function WorkspaceSettings() {
                     onChange={(e) => {
                       const enabled = e.target.checked;
                       void run(async () => {
-                        check(
-                          await supabase
-                            .from('workspaces')
-                            .update({ public_links_enabled: enabled })
-                            .eq('id', ws.id),
-                        );
+                        check(await updateWorkspace(ws.id, { public_links_enabled: enabled }));
                         await reload();
                         toast(t('workspace.saved'));
                       });

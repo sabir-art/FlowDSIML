@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Lock } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { setAiModels } from './api';
 import { useWorkspaceModels } from '../../lib/ai';
 import { useToast } from '../../components/Toast';
 
@@ -30,7 +30,7 @@ export function AiModelsSection({ ws, role }: { ws: string; role: string | undef
     const prev = state.chosen;
     set({ ...state, chosen: next });
     setBusy(true);
-    const { data, error } = await supabase.rpc('set_ai_models', { p_ws: ws, p_models: next });
+    const { data, error } = await setAiModels({ p_ws: ws, p_models: next });
     setBusy(false);
     if (error) {
       set({ ...state, chosen: prev });

@@ -4,7 +4,17 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CircleAlert, Download, TriangleAlert, UsersRound } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { strToU8, zipSync } from 'fflate';
-import { supabase } from '../../lib/supabase';
+import {
+  accountDeletionCheck,
+  deleteMyAccount,
+  demoIdsOf,
+  downloadAvatar,
+  exportMyData,
+  listFiles,
+  removeFiles,
+  signInWithPassword,
+  signOut,
+} from './api';
 import { errorMessage } from '../../lib/errors';
 import { useAuth } from '../../auth/AuthProvider';
 import { useToast } from '../../components/Toast';
@@ -31,7 +41,7 @@ const BUCKETS = ['captures', 'videos', 'voices', 'html', 'media', 'branding'];
 
 /** Tous les fichiers sous un préfixe (dossiers parcourus jusqu'à 3 niveaux). */
 async function listAll(bucket: string, prefix: string, depth = 3): Promise<string[]> {
-  const { data } = await supabase.storage.from(bucket).list(prefix, { limit: 1000 });
+  const { data } = await listFiles(bucket, prefix);
   const out: string[] = [];
   for (const it of data ?? []) {
     const path = `${prefix}/${it.name}`;
@@ -78,7 +88,7 @@ export function MyDataCard() {
     setExporting(true);
     setExportErr(null);
     try {
-      const { data, error } = await supabase.rpc('export_my_data');
+      const { data, error } = await exportMyData();
       if (error) throw error;
       const d = (data ?? {}) as Record<string, unknown>;
       const files: Record<string, Uint8Array> = {
@@ -88,7 +98,7 @@ export function MyDataCard() {
       // Photo de profil (bucket avatars, dossier de la personne) : jointe telle quelle
       if (user)
         for (const path of await listAll('avatars', user.id, 1)) {
-          const { data: blob } = await supabase.storage.from('avatars').download(path);
+          const { data: blob } = await downloadAvatar(path);
           if (blob)
             files[`photo-de-profil.${path.split('.').pop()}`] = new Uint8Array(await blob.arrayBuffer());
         }
@@ -117,7 +127,7 @@ export function MyDataCard() {
     setEmail('');
     setPassword('');
     setSure(false);
-    const { data, error } = await supabase.rpc('account_deletion_check');
+    const { data, error } = await accountDeletionCheck();
     if (error) return setExportErr(errorMessage(t, error));
     setCheck(data as unknown as Check);
   }
@@ -130,7 +140,7 @@ export function MyDataCard() {
       if (email.trim().toLowerCase() !== (user?.email ?? '').toLowerCase()) throw new Error('EMAIL_MISMATCH');
       // Mot de passe : nouvelle connexion juste avant (connexion de moins de 5 minutes exigée par la base)
       if (check.hasPassword) {
-        const r = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const r = await signInWithPassword(email.trim(), password);
         if (r.error) throw new Error('PASSWORD_MISMATCH');
       }
       // Fichiers des espaces supprimés avec le compte : effacés d'abord ; échecs confiés à la purge différée
@@ -138,14 +148,14 @@ export function MyDataCard() {
       for (const ws of check.solo) {
         const paths: Array<[string, string]> = [];
         for (const b of BUCKETS) for (const p of await listAll(b, ws.id)) paths.push([b, p]);
-        const demos = await supabase.from('demos').select('id').eq('workspace_id', ws.id);
+        const demos = await demoIdsOf(ws.id);
         for (const d of demos.data ?? [])
           for (const p of await listAll('published', d.id, 2)) paths.push(['published', p]);
         for (const b of new Set(paths.map(([x]) => x))) {
           const mine = paths.filter(([x]) => x === b).map(([, p]) => p);
           for (let i = 0; i < mine.length; i += 100) {
             const part = mine.slice(i, i + 100);
-            const r = await supabase.storage.from(b).remove(part);
+            const r = await removeFiles(b, part);
             if (r.error) orphans.push(...part.map((path) => ({ bucket: b, path })));
           }
         }
@@ -153,9 +163,9 @@ export function MyDataCard() {
       // Photo de profil effacée d'abord ; un reste éventuel est inscrit pour la purge par la base
       if (user) {
         const mine = await listAll('avatars', user.id, 1);
-        if (mine.length) await supabase.storage.from('avatars').remove(mine);
+        if (mine.length) await removeFiles('avatars', mine);
       }
-      const { error } = await supabase.rpc('delete_my_account', {
+      const { error } = await deleteMyAccount({
         p_email: email.trim(),
         p_password: check.hasPassword ? password : null,
         p_orphans: orphans,
@@ -167,7 +177,7 @@ export function MyDataCard() {
       } catch {
         /* stockage indisponible */
       }
-      await supabase.auth.signOut();
+      await signOut();
       navigate('/login?deleted=1', { replace: true });
     } catch (e) {
       const msg = (e as { message?: string }).message ?? '';
@@ -182,7 +192,7 @@ export function MyDataCard() {
   // Sans mot de passe à saisir, une connexion ancienne se refait avant le formulaire
   const needReauth = reauth || (!!check && !check.hasPassword && !check.recentAuth);
   const reconnect = async () => {
-    await supabase.auth.signOut();
+    await signOut();
     navigate(`/login?redirect=${encodeURIComponent('/settings/profile?delete=1')}`, { replace: true });
   };
   const ready = !!email.trim() && sure && (!check?.hasPassword || !!password);
