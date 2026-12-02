@@ -357,8 +357,10 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
   }
   if (m.type === 'fd:video-mic') {
     if (!s.micOn) return s;
-    await browser.runtime.sendMessage({ type: 'fd:rec-mic', on: !!s.micMuted }).catch(() => undefined);
-    return setState({ micMuted: !s.micMuted });
+    // L'état d'abord : la barre le relit aussitôt ; le document hors écran suit (comme « Son de l'onglet »)
+    const next = await setState({ micMuted: !s.micMuted });
+    void browser.runtime.sendMessage({ type: 'fd:rec-mic', on: !next.micMuted }).catch(() => undefined);
+    return next;
   }
   if (m.type === 'fd:video-tab-audio') {
     if (!s.tabAudioOn) return s;

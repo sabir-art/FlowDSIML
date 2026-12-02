@@ -279,7 +279,8 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
   if (m.type === 'fd:rec-pause') return void recorder?.pause();
   if (m.type === 'fd:rec-mic') {
     for (const t of micTracks) t.enabled = m.on;
-    return true;
+    // Réponse tout de suite (`true` seul annonce une réponse plus tard, jamais envoyée)
+    return Promise.resolve(true);
   }
   if (m.type === 'fd:rec-tab-audio') {
     mix?.setTab(m.on);
