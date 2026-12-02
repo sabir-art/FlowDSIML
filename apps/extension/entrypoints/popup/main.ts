@@ -3,7 +3,22 @@ import '@flowdsiml/ui/password.css';
 import '@/lib/fonts.css';
 import './style.css';
 import { browser } from 'wxt/browser';
-import { supabase } from '@/lib/supabase';
+import {
+  aiStatus,
+  currentUser,
+  demosOf,
+  foldersOf,
+  hasSession,
+  htmlCaptureSetting,
+  memberWorkspaces,
+  memberships,
+  reportExtension,
+  signIn,
+  signOut,
+  stepsToFill,
+  type DemoRow,
+  type FolderRow,
+} from '@/lib/popupData';
 import { APP_URL, DEBUGGER } from '@/lib/config';
 import { APP_NAME, htmlCaptureVerdict, parseHtmlCapture } from '@flowdsiml/core';
 import type { CaptureMode, FillTarget, PopupRequest, RecordingStatus } from '@/lib/messages';
@@ -355,8 +370,7 @@ function paintAutoDraft() {
 async function syncAi() {
   const ws = workspace.value;
   if (!ws) return;
-  const { data } = await supabase.rpc('ai_status', { p_ws: ws });
-  const st = data as { enabled?: boolean; features?: Record<string, boolean> } | null;
+  const st = await aiStatus(ws);
   aiAllowed = !!st?.enabled && st.features?.write !== false;
   const saved = (await browser.storage.local.get('fd.autoDraft'))['fd.autoDraft'] === true;
   paintAutoDraft();
@@ -474,37 +488,20 @@ const workspace = createSelect($<HTMLButtonElement>('workspace'), {
   },
 });
 async function loadWorkspaces() {
-  const { data: u } = await supabase.auth.getUser();
-  // L26-01 : « Installer l'extension » se coche quand l'extension a répondu au moins une fois
-  void supabase.rpc('extension_seen').then(() => undefined);
-  // §7 : la page Extension de l'app affiche la version installée
-  void supabase.rpc('extension_report', { p_version: browser.runtime.getManifest().version }).then(
-    () => undefined,
-    () => undefined,
-  );
-  // L64 §1 : tous les espaces de la personne (le menu ⋯ montre aussi ceux où elle est lectrice)
-  const { data, error: err } = await supabase
-    .from('members')
-    .select('role, workspaces(id, name)')
-    .eq('user_id', u.user!.id);
-  if (err) return error(err.message);
-  $('logout-mail').textContent = u.user?.email ?? '';
+  const user = await currentUser();
+  reportExtension(browser.runtime.getManifest().version);
+  const { rows, error: err } = await memberships(user!.id);
+  if (err) return error(err);
+  $('logout-mail').textContent = user?.email ?? '';
   spaces = [];
-  for (const m of data ?? []) {
-    const ws = m.workspaces as unknown as { id: string; name: string } | null;
-    if (ws) spaces.push({ id: ws.id, name: ws.name, role: m.role as string, members: 0 });
+  for (const m of rows) {
+    const ws = m.workspace;
+    if (ws) spaces.push({ id: ws.id, name: ws.name, role: m.role, members: 0 });
   }
   // Nombre de membres de chaque espace (« 6 membres · Éditeur »)
   if (spaces.length) {
-    const { data: rows } = await supabase
-      .from('members')
-      .select('workspace_id')
-      .in(
-        'workspace_id',
-        spaces.map((w) => w.id),
-      );
-    for (const r of (rows ?? []) as Array<{ workspace_id: string }>) {
-      const w = spaces.find((x) => x.id === r.workspace_id);
+    for (const id of await memberWorkspaces(spaces.map((w) => w.id))) {
+      const w = spaces.find((x) => x.id === id);
       if (w) w.members += 1;
     }
   }
@@ -589,21 +586,8 @@ async function loadFills() {
   const ws = workspace.value;
   fills = [];
   if (ws) {
-    const { data } = await supabase
-      .from('steps')
-      .select('id, title, position, demo_id, demos!inner(title, deleted_at)')
-      .eq('workspace_id', ws)
-      .eq('to_capture', true)
-      .is('image_path', null)
-      .is('demos.deleted_at', null)
-      .order('position');
     const byDemo = new Map<string, FillTarget>();
-    for (const r of (data ?? []) as unknown as Array<{
-      id: string;
-      title: string;
-      demo_id: string;
-      demos: { title: string } | null;
-    }>) {
+    for (const r of await stepsToFill(ws)) {
       const f = byDemo.get(r.demo_id) ?? { demoId: r.demo_id, title: r.demos?.title ?? '', steps: [] };
       f.steps.push({ id: r.id, title: r.title });
       byDemo.set(r.demo_id, f);
@@ -633,8 +617,6 @@ function syncDest() {
 }
 
 // ===== L64 §2 : vue Destination (dossier d'une nouvelle démo, ou démo où ajouter à la fin) =====
-type FolderRow = { id: string; name: string; parent_id: string | null };
-type DemoRow = { id: string; title: string; folder_id: string | null; steps: number };
 let destKind: 'new' | 'append' = 'new';
 let folderId: string | null = null;
 let appendDemo: { id: string; title: string } | null = null;
@@ -651,25 +633,12 @@ async function loadDest() {
   const ws = workspace.value;
   if (!ws) return;
   const [f, d, saved] = await Promise.all([
-    supabase.from('folders').select('id, name, parent_id').eq('workspace_id', ws).order('name'),
-    supabase
-      .from('demos')
-      .select('id, title, folder_id, steps(count)')
-      .eq('workspace_id', ws)
-      .is('deleted_at', null)
-      .order('updated_at', { ascending: false })
-      .limit(200),
+    foldersOf(ws),
+    demosOf(ws),
     browser.storage.local.get(['fd.destKind', `fd.folder.${ws}`, `fd.appendDemo.${ws}`]),
   ]);
-  folders = (f.data ?? []) as FolderRow[];
-  demosList = (
-    (d.data ?? []) as unknown as Array<{
-      id: string;
-      title: string | null;
-      folder_id: string | null;
-      steps: Array<{ count: number }> | null;
-    }>
-  ).map((r) => ({ id: r.id, title: r.title || '', folder_id: r.folder_id, steps: r.steps?.[0]?.count ?? 0 }));
+  folders = f;
+  demosList = d;
   destKind = saved['fd.destKind'] === 'append' ? 'append' : 'new';
   const sf = saved[`fd.folder.${ws}`] as string | undefined;
   folderId = sf && folders.some((x) => x.id === sf) ? sf : null;
@@ -863,13 +832,11 @@ $('dest-ws-change').addEventListener('click', (e) => {
  */
 async function syncHtmlRule() {
   const ws = workspace.value;
-  const [{ data }, [tab]] = await Promise.all([
-    ws
-      ? supabase.from('workspaces').select('settings').eq('id', ws).maybeSingle()
-      : Promise.resolve({ data: null }),
+  const [setting, [tab]] = await Promise.all([
+    ws ? htmlCaptureSetting(ws) : Promise.resolve(undefined),
     browser.tabs.query({ active: true, currentWindow: true }),
   ]);
-  const rule = parseHtmlCapture((data?.settings as Record<string, unknown> | null)?.htmlCapture);
+  const rule = parseHtmlCapture(setting);
   htmlHost = '';
   try {
     const u = new URL(tab?.url ?? '');
@@ -936,8 +903,7 @@ async function render() {
     }
     return;
   }
-  const { data } = await supabase.auth.getSession();
-  if (!data.session) return view('login');
+  if (!(await hasSession())) return view('login');
   if ($('settings').hidden && $('dest').hidden) view('setup');
   await loadWorkspaces();
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
@@ -1033,11 +999,8 @@ $('login').addEventListener('submit', async (e) => {
     invalid.focus();
     return error(invalid.type === 'email' ? strings.email + ' ?' : strings.password + ' ?');
   }
-  const { error: err } = await supabase.auth.signInWithPassword({
-    email: $<HTMLInputElement>('email').value,
-    password: $<HTMLInputElement>('password').value,
-  });
-  if (err) return error(err.message === 'Invalid login credentials' ? strings.badCredentials : err.message);
+  const err = await signIn($<HTMLInputElement>('email').value, $<HTMLInputElement>('password').value);
+  if (err) return error(err === 'Invalid login credentials' ? strings.badCredentials : err);
   await render();
 });
 
@@ -1048,14 +1011,14 @@ $('logout').addEventListener('click', async () => {
     $('logout-no').focus();
     return;
   }
-  await supabase.auth.signOut();
+  await signOut();
   await render();
 });
 $('logout-no').addEventListener('click', () => show('logout-ask', false));
 $('logout-yes').addEventListener('click', async () => {
   show('logout-ask', false);
   await send({ type: 'fd:cancel' });
-  await supabase.auth.signOut();
+  await signOut();
   await render();
 });
 

@@ -813,3 +813,19 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Bouton radio** gardé pour le clavier et la lecture, invisible et étendu à toute la carte : sa colonne de 18 px
   disparaît (aucune colonne réservée).
 - **Contrôle l48g-types** : « sélection en trait prune de 2 px » (MODAL-01 lot 2) remplacé par la règle CHOIX-01.
+
+## 2026-12-02 · Rangement G7 : extension
+
+- **`background.ts` découpé par déplacements seuls** (1 250 → 886 lignes) : état d'enregistrement, émulation
+  DevTools, onglets suivis, document hors écran, file d'attente, page d'autorisation, capture au clic, comparaison
+  d'adresses. Un déplacement par commit, aucun changement de code.
+- **Textes séparés par langue** : `lib/frStrings.ts` et `lib/enStrings.ts`. Les noms finissent par `Strings.ts`
+  exprès : `redaction.e2e.cjs` lit `lib/i18n.ts` et tout fichier `*Strings.ts` pour vérifier qu'aucun nom de
+  fournisseur n'y figure. Avec un autre nom, ce contrôle aurait cessé de lire les textes sans que le test rougisse.
+- **Accès aux données du popup regroupé** dans `lib/popupData.ts` : le popup n'importe plus Supabase. Ce n'est pas
+  un simple déplacement (les requêtes sont séparées de l'affichage), mais chaque requête, son ordre et son
+  attente sont repris tels quels. Vérifié par les e2e `popup` (129), `capture`, `ajout`, `redaction`,
+  `permissions`, `tabs`, `html`.
+- **Popup et écrans de vérification non découpés davantage** : leur état est partagé par des variables de
+  module modifiées partout dans le fichier. Les découper demanderait de réécrire ce partage : ce n'est plus un
+  déplacement, c'est un chantier à part, avec ses propres tests.
