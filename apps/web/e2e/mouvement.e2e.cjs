@@ -296,8 +296,19 @@ function act(target) {
   /** MOTION-01 §4 : en mouvement réduit, les seules animations en cours sont des fondus (opacité seule,
    *  120 ms au plus, une fois) sur une modale, son voile ou un toast. */
   const onlyFades = (page) =>
-    page.evaluate(() =>
-      document.getAnimations().flatMap((a) => {
+    page.evaluate(async () => {
+      // Le garde-fou global du mouvement réduit change toute transition en 0,01 ms : ces transitions invisibles
+      // peuvent tomber pendant la mesure (une vague arrive ~100 à 200 ms après une suppression d'étape). On les
+      // laisse finir, puis on vérifie les animations qui restent : les vraies, visibles.
+      const micro = () => document.getAnimations().filter((a) => Number(a.effect.getTiming().duration) < 1);
+      const frame = () => new Promise((r) => requestAnimationFrame(r));
+      const t0 = performance.now();
+      let calm = 0;
+      while (calm < 2 && performance.now() - t0 < 600) {
+        await frame();
+        calm = micro().length ? 0 : calm + 1;
+      }
+      return document.getAnimations().flatMap((a) => {
         const t = a.effect.getTiming();
         const el = a.effect.target;
         const pseudo = a.effect.pseudoElement || '';
@@ -313,8 +324,8 @@ function act(target) {
         const fine =
           where && props.every((n) => n === 'opacity') && Number(t.duration) <= 120 && t.iterations === 1;
         return fine ? [] : [`${el.tagName.toLowerCase()}.${el.className}${pseudo} ${props} ${t.duration}`];
-      }),
-    );
+      });
+    });
 
   // ===== §3 : fenêtres, menus et toasts (liste des démos) =====
   const windows = async (reduced) => {
