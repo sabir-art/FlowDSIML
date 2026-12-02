@@ -11,6 +11,7 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 | Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests | 1 min 30 |
 | Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 14 min 30 à 19 min 50 par part |
 | E2E publication | éditeur vers lecteur | 2 à 4 min |
+| Instantané des styles | branches `claude/chantier*` et `claude/rangement*` seulement : styles calculés du build de la branche comparés à ceux de son point de départ sur `main` (`e2e/styles-instantane.cjs`) | environ 10 min, à mesurer |
 | E2E extension | manifeste figé, banc de capture | 6 min |
 
 Durée totale mesurée sur la CI `46765430009` du 1ᵉʳ décembre 2026 : 20 minutes, contre 1 h 50 avant.

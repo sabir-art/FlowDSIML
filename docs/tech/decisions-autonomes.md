@@ -631,3 +631,18 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
   comptes rendus d'étape donnaient 29 paires : c'était un décompte approximatif.
 - **Familles c et d non traitées** (`maquette-ajouts.css`, `app.css`, classes communes des maquettes) : hors périmètre
   ou impossibles sans changer un sélecteur. Voir `docs/tech/bilan-css-editeur.md`, sections 6 et 7.
+
+## 02/12 : rangement, chantier C0 (garde et instantané en CI)
+
+Mission élargie au rangement complet par le propriétaire (confirmé dans la session du chantier). Plan :
+`docs/tech/plan-rangement.md`.
+
+- **Adaptation locale, définition retenue dans le garde** : un sélecteur ne « définit » pas sa classe cible quand
+  cette classe est commune et que le sélecteur commence par une classe définie dans le même fichier (`.mk` à part).
+  « Commune » veut dire : définie dans `packages/ui` ou dans une feuille générée depuis les maquettes (`maquette.css`,
+  `maquette-peau.css`). `maquette-ajouts.css` et `app.css` n'en font pas partie, exprès : sinon les classes de
+  l'éditeur qu'ils re-stylent sortiraient de la liste sans être rangées. La liste passe de 266 à 249 classes.
+- **Instantané en CI** : tâche `styles`, lancée seulement sur les branches `claude/chantier*` et `claude/rangement*`.
+  La base de comparaison est le point de départ de la branche sur `main` (`git merge-base`), pas la tête de `main` :
+  un lot du dev intégré entre-temps ne fausse pas la comparaison. Sur `main` et sur les branches de fonctionnalité,
+  la tâche est sautée.

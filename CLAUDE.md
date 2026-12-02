@@ -43,6 +43,9 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
 - Maquettes : copie le balisage et le CSS de la maquette. Ne les réinterprète pas (règle D13).
 - CSS : un fichier de zone ne style que les classes à son préfixe. Les classes `fd-*` se modifient
   dans `packages/ui` seulement. Couleurs, espacements et durées viennent des jetons, jamais en dur.
+  Adapter une classe commune des maquettes (`help`, `field`…) est permis dans la feuille de la zone, si le
+  sélecteur commence par une classe de cette zone (`.cap-anim .help`). Le garde `scripts/check-css-scope.mjs`
+  le vérifie ; une règle de l'éditeur va dans la feuille de sa sous-fonction, jamais dans `editor.css`.
 - Ne touche pas à `packages/ui`, `apps/web/src/styles/` ni `apps/web/src/app.css` sans que le lot le prévoie.
 - `components/`, `lib/` et `help/` n'importent pas `pages/`. N'ajoute aucun nouvel import dans ce sens.
 - Accès aux données : regroupe les appels à Supabase d'une zone, n'en disperse pas de nouveaux dans les composants.

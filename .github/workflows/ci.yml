@@ -499,6 +499,59 @@ jobs:
 
   # Publication de bout en bout (éditeur, RGPD, publish_demo, copies, lecteur) : cassée sans signal
   # en 5358f08. Prévu pour bloquer le déploiement une fois deploy.yml relié à la CI.
+  styles:
+    name: Instantané des styles (branches de rangement, zéro changement visuel)
+    # Chantiers de rangement (docs/tech/plan-rangement.md) : les styles calculés de chaque élément de chaque écran
+    # sont comparés entre le build de la branche et celui de son point de départ sur main. Sur les autres
+    # branches, la tâche est sautée : un lot de fonctionnalité change l'écran exprès.
+    if: ${{ github.event_name == 'push' && (startsWith(github.ref_name, 'claude/chantier') || startsWith(github.ref_name, 'claude/rangement')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VITE_SUPABASE_ANON_KEY: test
+      VITE_SUPABASE_URL: https://api.tutoclick.example
+      VITE_PLAYER_URL: https://demos.tutoclick.example
+      VITE_APP_ORIGIN: http://localhost:5173
+      VITE_EXTENSION_ID: abcdefghijklmnopabcdefghijklmnop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # tout l'historique : il faut retrouver le point de départ de la branche sur main
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Navigateur Chromium (Playwright)
+        run: pnpm --filter @flowdsiml/web exec playwright install --with-deps chromium
+      - name: Build de la base (point de départ de la branche sur main)
+        run: |
+          set -o pipefail
+          base=$(git merge-base HEAD origin/main)
+          echo "Base de comparaison : $base"
+          git worktree add ../base "$base"
+          cd ../base
+          pnpm install --frozen-lockfile
+          cd apps/web && pnpm exec vite build
+      - name: Build de la branche, puis les deux builds et le lecteur servis
+        run: |
+          set -o pipefail
+          (cd apps/web && pnpm exec vite build)
+          (cd apps/web && nohup pnpm exec vite preview --port 5173 --strictPort > /tmp/web.log 2>&1 &)
+          (cd apps/web && nohup pnpm exec vite preview --port 5183 --strictPort --outDir ../../../base/apps/web/dist > /tmp/base.log 2>&1 &)
+          (cd apps/player && nohup pnpm exec vite --port 5174 --strictPort > /tmp/player.log 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:5173/ >/dev/null && curl -sf http://localhost:5183/ >/dev/null && curl -sf http://localhost:5174/ >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/web.log /tmp/base.log /tmp/player.log; exit 1
+      - name: Styles calculés identiques sur tous les écrans (clair, sombre, 1 440 et 390 px, outils de l'éditeur)
+        run: |
+          set -o pipefail
+          cd apps/web && BASE_URL=http://localhost:5183 CONC=3 node e2e/styles-instantane.cjs
+
   e2e:
     name: E2E publication (éditeur → lecteur)
     runs-on: ubuntu-24.04
