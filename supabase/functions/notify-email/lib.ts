@@ -65,6 +65,12 @@ export function lineText(l: Line): string {
       actor: String(d.actor || '') || FR['notifications.someone']!,
       workspace: String(d.workspace ?? ''),
     });
+  // INVITE-01 §3 : adresse masquée et nom de l'espace, portés par la notification
+  if (l.kind === 'invite_request')
+    return fill(FR['notifications.k_invite_request']!, {
+      email: String(d.email ?? ''),
+      workspace: String(d.workspace ?? ''),
+    });
   if (l.kind === 'alert') {
     const trigger = String(d.trigger ?? 'lead');
     const v = {

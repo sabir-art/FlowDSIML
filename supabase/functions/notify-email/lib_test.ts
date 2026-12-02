@@ -70,6 +70,17 @@ Deno.test("lignes : même texte que dans l'app, sans contenu de commentaire", ()
     lineText({ kind: 'alert', actor: '', demo: 'Acme', step: null, data: { trigger: 'lead', count: 2 } }),
     '2 nouveaux leads · Acme',
   );
+  // INVITE-01 §3 : demande de renvoi, adresse masquée seulement
+  assertEquals(
+    lineText({
+      kind: 'invite_request',
+      actor: '',
+      demo: '',
+      step: null,
+      data: { email: 'c••••@acme.example', workspace: 'Acme Formation' },
+    }),
+    'c••••@acme.example demande une nouvelle invitation à Acme Formation',
+  );
   assertEquals(
     flat(
       lineText({
