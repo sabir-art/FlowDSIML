@@ -201,6 +201,60 @@ function prepare(over = {}) {
     (state.aiCalls || []).every((c) => c.task === 'voice_list'),
     'Rien n’est envoyé à l’ouverture (liste des voix seulement)',
   );
+  // ===== L62 §1.4 (arbitrage UX du 02/12) : Aperçu, dernière ligne de la région Synthèse =====
+  const synth = panel.getByRole('group', { name: 'Synthèse' });
+  const pvBtn = synth.getByRole('button', { name: /^Écouter un aperçu/ });
+  const pvBox = await pvBtn.boundingBox();
+  ok(
+    (await synth.locator('.field').last().locator('.t-label').innerText()) === 'Aperçu' &&
+      (await pvBtn.getAttribute('data-tip')) === 'Écouter un aperçu (compte dans le quota de voix)' &&
+      Math.round(pvBox.width) === 28 &&
+      Math.round(pvBox.height) === 28 &&
+      (await pvBtn.evaluate((e) => getComputedStyle(e).borderRadius)) === '50%' &&
+      (await synth.locator('.pv .vo-wave').count()) === 1 &&
+      /^\d+:\d{2}$/.test(await synth.locator('.pv .vo-time').innerText()),
+    'Aperçu : dernière ligne de Synthèse, bouton rond de 28 px, onde et durée, infobulle du quota',
+  );
+  const tts = () => (state.aiCalls || []).filter((c) => c.task === 'voice').length;
+  const t0 = tts();
+  state.aiDelay = 600;
+  await pvBtn.click();
+  ok(
+    (await synth.locator('.pv[aria-busy="true"]').count()) === 1,
+    'Aperçu : état « préparation » dès le clic (aria-busy, Doherty)',
+  );
+  await until(() => tts() === t0 + 1);
+  await synth.locator('.pv:not([aria-busy])').waitFor();
+  state.aiDelay = 0;
+  const pvCall = state.aiCalls.filter((c) => c.task === 'voice').at(-1);
+  ok(
+    pvCall.input.text === 'Bienvenue chez votre entreprise. Ouvrez la fiche du jeune.' &&
+      (await synth.locator('.pv .vo-time').innerText()) === '0:04',
+    'Aperçu : lit le texte saisi avec la voix choisie (une demande), durée de l’aperçu',
+  );
+  await synth.locator('.vo-play').click();
+  await synth.locator('.vo-play').click();
+  await page.waitForTimeout(300);
+  ok(tts() === t0 + 1, 'Aperçu : rien n’a changé, l’aperçu déjà produit est réécouté sans nouvelle demande');
+  await txt.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Merci.', { delay: 30 });
+  await page.waitForTimeout(400);
+  ok(tts() === t0 + 1, 'Aperçu : aucune demande pendant la frappe');
+  await pvBtn.click();
+  await until(() => tts() === t0 + 2);
+  ok(
+    state.aiCalls
+      .filter((c) => c.task === 'voice')
+      .at(-1)
+      .input.text.endsWith('Merci.'),
+    'Aperçu : texte modifié, une nouvelle demande au clic',
+  );
+  await synth.locator('.pv:not([aria-busy])').waitFor();
+  await txt.click();
+  await page.keyboard.press('End');
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Backspace');
+  await page.waitForTimeout(200);
   const v0 = await voices();
   const pop = page.locator('.vp-pop');
   // Recette UX : la fenêtre n'est coupée ni par le panneau ni par le bas de l'écran (portail, position

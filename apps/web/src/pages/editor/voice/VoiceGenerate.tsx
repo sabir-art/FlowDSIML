@@ -12,6 +12,7 @@ import { Select } from '@flowdsiml/ui';
 import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
+import { VoicePreview } from './VoicePreview';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 
 /**
@@ -87,10 +88,19 @@ export function VoiceGenerate({
   const ctrl = useRef<AbortController | null>(null);
   // Aperçu non utilisé : le fichier est retiré en quittant « Générer »
   const pending = useRef<string | null>(null);
+  /**
+   * L62 §1.4 : aperçu écouté avant de générer, gardé pour le texte, la langue et la voix qui l'ont produit
+   * (`key`). Son fichier est retiré quand il ne sert plus ; « Générer » le reprend s'il vaut toujours.
+   */
+  const [pv, setPv] = useState<{ key: string; path: string; url: string; durationMs: number } | null>(null);
+  const [pvBusy, setPvBusy] = useState(false);
+  const pvPath = useRef<string | null>(null);
+  pvPath.current = pv?.path ?? null;
   useEffect(
     () => () => {
       ctrl.current?.abort();
       if (pending.current) void supabase.storage.from('voices').remove([pending.current]);
+      if (pvPath.current) void supabase.storage.from('voices').remove([pvPath.current]);
     },
     [],
   );
@@ -98,6 +108,8 @@ export function VoiceGenerate({
   const txt = bound ? bound.text : text;
   const spoken = withDefaults(txt, variables);
   const est = estimateSeconds(spoken);
+  const pvKey = JSON.stringify([spoken, ttsLang, voice]);
+  const pvNow = pv && pv.key === pvKey ? pv : null;
   const left = audioLeft(status, 'voice');
   const tooMuch = left != null && left > 0 && est > left;
   const firstVar = variables.find((v) => txt.includes(`{{${v.key}`));
@@ -123,6 +135,13 @@ export function VoiceGenerate({
     pending.current = null;
     setRes(null);
     onRememberVoice(who);
+    // L62 §1.4 : l'aperçu écouté vaut pour ce texte, cette langue et cette voix : il devient la voix générée
+    if (pv && pv.key === JSON.stringify([said, ttsLang, who])) {
+      pending.current = pv.path;
+      setRes({ path: pv.path, durationMs: pv.durationMs, url: pv.url, raw });
+      setPv(null);
+      return setPhase('ready');
+    }
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
@@ -143,6 +162,37 @@ export function VoiceGenerate({
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('idle');
       setMessage(at.error(e, 'voice', status));
       setPhase('error');
+    }
+  };
+  /** L62 §1.4 : aperçu au clic ; un nouvel appel seulement si le texte, la langue ou la voix ont changé. */
+  const preview = async (): Promise<string | null> => {
+    if (pvNow) return pvNow.url;
+    const blocked = at.block('voice', status);
+    if (blocked) {
+      setMessage(blocked);
+      setPhase('error');
+      return null;
+    }
+    const key = pvKey;
+    setPvBusy(true);
+    try {
+      const r = await callAi<{ path: string; durationMs: number }>(ws, 'voice', ttsLang, {
+        stepId,
+        text: spoken,
+        voice,
+        speed: 'normal',
+      });
+      const { data } = await supabase.storage.from('voices').createSignedUrl(r.path, 3600);
+      if (pvPath.current) void supabase.storage.from('voices').remove([pvPath.current]);
+      const url = data?.signedUrl ?? '';
+      setPv({ key, path: r.path, url, durationMs: r.durationMs });
+      return url || null;
+    } catch (e) {
+      setMessage(at.error(e, 'voice', status));
+      setPhase('error');
+      return null;
+    } finally {
+      setPvBusy(false);
     }
   };
   // Demande venue de la transcription : texte et voix repris, génération lancée tout de suite
@@ -262,6 +312,14 @@ export function VoiceGenerate({
             onChange={setVoice}
           />
         </div>
+        <VoicePreview
+          id={`vo-pv-${stepId}`}
+          src={pvNow?.url ?? null}
+          durationMs={pvNow?.durationMs ?? est * 1000}
+          busy={pvBusy}
+          disabled={busy || !spoken.trim() || tooMuch || !!quota}
+          onRequest={preview}
+        />
       </Region>
       {phase === 'ready' && res && hasVoice && (
         // L62 §6 : une voix est en place ; la voix générée attend le choix (carte commune aux 3 sources)
