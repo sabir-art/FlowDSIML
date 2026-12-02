@@ -1,10 +1,8 @@
 import {
-  Blocks,
   Braces,
   Check,
   ChevronLeft,
   ChevronRight,
-  CircleAlert,
   Clapperboard,
   Code,
   Copy,
@@ -30,14 +28,13 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { extractVariableKeys } from '@flowdsiml/core';
 import { supabase } from '../../lib/supabase';
 import { check, useAction } from '../../lib/useAction';
-import { addressUrl, embedSnippet, personalPageUrl, publicDemoUrl, shareLinkUrl } from '../../lib/embed';
+import { addressUrl, personalPageUrl, publicDemoUrl, shareLinkUrl } from '../../lib/embed';
 import { formatDate, formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
@@ -47,31 +44,21 @@ import { AccessPanel, useDemoAccess } from './AccessPanel';
 import { useShareRules } from '../../lib/shareRules';
 import { downloadQrPng } from '../../lib/qrPng';
 import { PublicPagePanel } from './PublicPagePanel';
-import {
-  PersonalPageFields,
-  emptyPersonalPage,
-  personalPageErrors,
-  type PersonalPageDraft,
-} from './PersonalPageFields';
-import { LinkVarFields } from './LinkVarFields';
 import { AccessBand } from './AccessBand';
 import { AddressField } from './AddressField';
-import { TargetGuide, TargetPicker, useEmbedTarget } from './EmbedGuide';
-import { addressOnly, popupAllowed } from './snippets';
-import { highlightHtml } from './codeBlock';
-import { popupCode } from './distribute';
 import { PLAYER_URL } from '../../lib/env';
 import { centerLinkUrl, centerModuleOf, type CenterModule } from './centerModule';
 import { ImportLinksDialog } from './ImportLinksDialog';
-import { COHORT_MAX, cohorts, exportLinks, linkFromRow } from './linksCsv';
+import { cohorts, exportLinks, linkFromRow } from './linksCsv';
 import { downloadText } from '../../lib/download';
-import { Status, Select } from '@flowdsiml/ui';
+import { Status } from '@flowdsiml/ui';
 import { CopyField } from '../../components/CopyField';
 import { Fold } from './Fold';
 import { CopyAction } from './CopyAction';
 import { RadioCards } from './RadioCards';
 import { useCopied } from '../../components/useCopied';
-import { useEmbedSize } from './embedSize';
+import { NewLinkDialog } from './NewLinkDialog';
+import { EmbedPanel } from './EmbedPanel';
 
 type Tab = 'link' | 'embed' | 'perso' | 'access' | 'export' | 'page';
 /** Modes de la fenêtre Partager, tels qu'ils figurent dans l'adresse (?share=…). */
@@ -1024,389 +1011,6 @@ export function SharePanel({
           }}
         />
       )}
-    </div>
-  );
-}
-
-function EmbedPanel({
-  url,
-  demoId,
-  title,
-  published,
-  editable,
-  origins,
-  setOrigins,
-  onSaveOrigins,
-}: {
-  url: string;
-  demoId: string;
-  title: string;
-  published: boolean;
-  editable: boolean;
-  origins: string;
-  setOrigins: (v: string) => void;
-  onSaveOrigins: () => void;
-}) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [format, setFormat] = useState<'responsive' | 'popup' | 'full'>('responsive');
-  // Encadré : taille automatique (suit la largeur de la page) ou fixe, en pixels ; gardée par démo
-  const [size, setSize] = useEmbedSize(demoId);
-  const [copied, copyValue] = useCopied();
-  // L29-01 : outil cible ; l'adresse personnalisée (L28-01) est reprise si elle existe
-  const [target, setTarget] = useEmbedTarget();
-  const limitId = useId();
-  const popupOff = !popupAllowed(target);
-  const mode = popupOff && format === 'popup' ? 'responsive' : format;
-  const safe = title.replace(/[<>"&]/g, '');
-  const code =
-    mode === 'popup'
-      ? popupCode(PLAYER_URL, demoId, {
-          clickToStart: false,
-          lang: null,
-          label: t('share.popupLabel'),
-          float: false,
-        })
-      : mode === 'full'
-        ? `<iframe src="${url}" title="${safe}" loading="lazy" allow="fullscreen; clipboard-write" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`
-        : size.fixed
-          ? `<iframe src="${url}" title="${safe}" width="${size.width}" height="${size.height}" loading="lazy" allow="fullscreen; clipboard-write" style="border:0;border-radius:12px"></iframe>`
-          : embedSnippet(url, title);
-  // L29-01 : certains outils ne prennent qu'une adresse
-  const onlyAddress = addressOnly(target);
-  const value = onlyAddress ? url : code;
-  const host = new URL(url).host;
-  return (
-    <>
-      {/* §1.3 : mode Intégrer sobre. Trois formats en cartes radio, le code, sa copie, un aperçu ; l'outil
-          cible et les sites autorisés sont des réglages rares, repliés. */}
-      <RadioCards
-        className="she-formats"
-        label={t('share.embedFormat')}
-        value={mode}
-        onChange={setFormat}
-        options={[
-          {
-            value: 'responsive',
-            label: t('share.embedFrame'),
-            art: <span className="she-art she-art--frame" />,
-          },
-          {
-            value: 'popup',
-            label: t('share.embedButton'),
-            art: <span className="she-art she-art--button" />,
-            // L29-02 : jamais masqué ; désactivé pour un outil sans script, la limite sert d'aide
-            disabled: popupOff,
-            describedBy: limitId,
-            hint: popupOff ? t(`snippets.limit_${target}`, { host }) : undefined,
-          },
-          { value: 'full', label: t('share.embedFull'), art: <span className="she-art she-art--full" /> },
-        ]}
-      />
-      {mode === 'responsive' && (
-        <div className="she-size">
-          <div className="she-size__row">
-            <span className="t-label" id="she-size-l">
-              {t('share.embedSize')}
-            </span>
-            <div className="segmented" role="radiogroup" aria-labelledby="she-size-l">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={!size.fixed}
-                onClick={() => setSize({ ...size, fixed: false })}
-              >
-                {t('share.embedSizeAuto')}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={size.fixed}
-                onClick={() => setSize({ ...size, fixed: true })}
-              >
-                {t('share.embedSizeFixed')}
-              </button>
-            </div>
-            {size.fixed && (
-              <div className="she-size__px">
-                {(['width', 'height'] as const).map((k) => (
-                  <label key={k} className="she-size__f">
-                    <span>{t(`share.embedSize_${k}`)}</span>
-                    <input
-                      className="input"
-                      inputMode="numeric"
-                      value={String(size[k])}
-                      aria-describedby="she-size-u"
-                      onChange={(e) => {
-                        const n = Number(e.target.value.replace(/\D/g, '').slice(0, 4));
-                        setSize({ ...size, [k]: n });
-                      }}
-                      onBlur={() => setSize({ ...size, [k]: Math.min(4000, Math.max(200, size[k])) })}
-                    />
-                  </label>
-                ))}
-                <span className="help" id="she-size-u">
-                  {t('share.embedSizeUnit')}
-                </span>
-              </div>
-            )}
-          </div>
-          {/* « Bientôt » : en gris, jamais caché */}
-          <p className="she-soon" aria-disabled="true">
-            <span title={t('share.clickToStartHint')}>{t('share.clickToStart')}</span>
-            <span className="fd-badge">{t('shell.soon')}</span>
-          </p>
-        </div>
-      )}
-      <pre
-        className="code sh-code she-code"
-        aria-label={onlyAddress ? t('snippets.addressLabel') : t('snippets.codeLabel')}
-        tabIndex={0}
-      >
-        {onlyAddress ? value : highlightHtml(value)}
-      </pre>
-      <div className="row sh-embed-actions">
-        <button
-          type="button"
-          className="fd-btn fd-btn--primary"
-          aria-disabled={!published || undefined}
-          title={published ? undefined : t('share.publishFirst')}
-          onClick={() => published && void copyValue(value)}
-        >
-          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? t('common.copied') : onlyAddress ? t('snippets.copyAddress') : t('snippets.copyCode')}
-        </button>
-        <span className="sr-only" role="status">
-          {copied ? t('common.copied') : ''}
-        </span>
-      </div>
-      <div className={`she-prev she-prev--${mode}`} role="img" aria-label={t(`share.embedPreview_${mode}`)}>
-        <span className="she-prev__page">
-          <span className="she-prev__demo" />
-        </span>
-      </div>
-      <div className="shd-folds">
-        <Fold
-          icon={<Blocks aria-hidden="true" />}
-          title={t('share.embedTool')}
-          defaultOpen={target !== 'html'}
-        >
-          <div className="fd-stack fd-stack--group">
-            <TargetPicker value={target} onChange={setTarget} />
-            <TargetGuide
-              codeless
-              target={target}
-              code={code}
-              address={url}
-              published={published}
-              limitId={limitId}
-              playerHost={host}
-              onScorm={() => navigate(`/demos/${demoId}/distribute`)}
-            />
-          </div>
-        </Fold>
-        <Fold icon={<ShieldCheck aria-hidden="true" />} title={t('share.embedSites')}>
-          <div className="field sh-field">
-            <label htmlFor="sh-origins">{t('share.allowedOrigins')}</label>
-            <textarea
-              id="sh-origins"
-              className="textarea"
-              rows={3}
-              disabled={!editable}
-              placeholder={'www.exemple.org\n*.exemple.org'}
-              value={origins}
-              onChange={(e) => setOrigins(e.target.value)}
-            />
-            {/* L45 (E14) : aide → « Enregistrer » à 12 px */}
-            <div className="fd-stack fd-stack--action">
-              <span className="help">
-                {t('share.allowedOriginsHint')} {t('share.cspNote', { host })}
-              </span>
-              {editable && (
-                <button type="button" className="fd-btn fd-btn--sm sh-save" onClick={onSaveOrigins}>
-                  {t('common.save')}
-                </button>
-              )}
-            </div>
-          </div>
-        </Fold>
-      </div>
-    </>
-  );
-}
-
-/** Modale « Nouveau lien personnalisé » (PRT-05). */
-function NewLinkDialog({
-  variables,
-  publicPage,
-  members,
-  datasetRows,
-  demoTitle,
-  cohortList,
-  onEnablePublicPage,
-  onClose,
-  onCreate,
-}: {
-  variables: Tables<'variables'>[];
-  cohortList: string[];
-  publicPage: { enabled: boolean; cta: { label: string; url: string } | null };
-  members: Array<{ id: string; name: string }>;
-  datasetRows: string[] | null;
-  demoTitle: string;
-  onEnablePublicPage: () => void;
-  onClose: () => void;
-  onCreate: (
-    name: string,
-    vars: Record<string, string>,
-    days: number | null,
-    pp: PersonalPageDraft,
-    cohort: string,
-  ) => Promise<void>;
-}) {
-  const { t } = useTranslation();
-  const [name, setName] = useState('');
-  const [cohort, setCohort] = useState('');
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [expires, setExpires] = useState(false);
-  const [days, setDays] = useState(30);
-  const [err, setErr] = useState<Record<string, string>>({});
-  // L25-13 : activée par défaut si la page publique l'est
-  const [pp, setPp] = useState<PersonalPageDraft>(() => emptyPersonalPage(publicPage.enabled));
-  const ppErr = personalPageErrors(pp);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const errs: Record<string, string> = {};
-    if (!name.trim()) errs.name = t('validation.required');
-    for (const v of variables) {
-      const val = (values[v.key] ?? '').trim();
-      if (v.key.includes('email') && val && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val))
-        errs[v.key] = t('share.invalidEmail');
-    }
-    setErr(errs);
-    if (Object.keys(errs).length || Object.keys(ppErr).length) return;
-    const vars = Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim()));
-    await onCreate(name.trim(), vars, expires ? days : null, pp, cohort.trim().replace(/\s+/g, ' '));
-  }
-  return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <form
-        className="modal modal-lg"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="sh-link-t"
-        onSubmit={submit}
-        noValidate
-      >
-        <div className="modal-head">
-          <h2 id="sh-link-t">{t('share.newLinkTitle')}</h2>
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon btn-sm"
-            aria-label={t('common.close')}
-            onClick={onClose}
-          >
-            <X aria-hidden="true" />
-          </button>
-        </div>
-        <div className="modal-body">
-          <div className="field">
-            <label htmlFor="sh-ln">{t('share.linkName')}</label>
-            <input
-              id="sh-ln"
-              className="input"
-              autoFocus
-              maxLength={120}
-              placeholder={t('share.linkNamePlaceholder')}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              aria-invalid={err.name ? true : undefined}
-              aria-describedby={err.name ? 'sh-ln-e sh-ln-h' : 'sh-ln-h'}
-            />
-            {err.name && (
-              <span className="error-msg" id="sh-ln-e">
-                <CircleAlert aria-hidden="true" />
-                {err.name}
-              </span>
-            )}
-            <span className="help" id="sh-ln-h">
-              {t('share.linkNameHelp')}
-            </span>
-          </div>
-          {/* L38-3 : groupe (session de formation), avec les groupes existants en suggestion */}
-          <div className="field">
-            <label htmlFor="sh-cohort">
-              {t('share.cohort')} <span className="opt">{t('plans.optional')}</span>
-            </label>
-            <input
-              id="sh-cohort"
-              className="input"
-              list="sh-cohort-l"
-              maxLength={COHORT_MAX}
-              placeholder={t('share.cohortPlaceholder')}
-              value={cohort}
-              onChange={(e) => setCohort(e.target.value)}
-            />
-            <datalist id="sh-cohort-l">
-              {cohortList.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </div>
-          <LinkVarFields variables={variables} values={values} errors={err} onChange={setValues} />
-          <PersonalPageFields
-            draft={pp}
-            onChange={setPp}
-            publicPage={publicPage}
-            members={members}
-            datasetRows={datasetRows}
-            values={values}
-            variables={variables}
-            demoTitle={demoTitle}
-            onEnablePublicPage={onEnablePublicPage}
-            errors={ppErr}
-          />
-          <div className="setting sh-exp">
-            <span className="t-label">{t('share.expiration')}</span>
-            <span className="switch">
-              <input
-                type="checkbox"
-                aria-label={t('share.expiration')}
-                checked={expires}
-                onChange={(e) => setExpires(e.target.checked)}
-              />
-              <span />
-            </span>
-          </div>
-          {expires && (
-            <div className="field">
-              <label htmlFor="sh-days">{t('share.expiresAfter')}</label>
-              <Select id="sh-days" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-                {[7, 30, 90].map((d) => (
-                  <option key={d} value={d}>
-                    {t('share.expiresIn', {
-                      count: d,
-                      date: formatDate(new Date(Date.now() + d * 86400_000).toISOString()),
-                    })}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          )}
-        </div>
-        <div className="modal-foot">
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button type="submit" className="btn btn-primary">
-            {t('share.createAndCopy')}
-          </button>
-        </div>
-      </form>
     </div>
   );
 }

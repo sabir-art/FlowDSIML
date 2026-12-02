@@ -908,3 +908,22 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Extraction préalable** : le bloc passe dans `pages/editor/EditorTitleState.tsx` (commit séparé, sans changement
   de comportement), car `EditorPage.tsx` dépasse 600 lignes.
 
+## 2026-12-02 · Rangement G1 : Partage et export
+
+- **Déplacements seuls**, par sous-composant : `NewLinkDialog.tsx` et `EmbedPanel.tsx` sortent de `SharePage.tsx` ;
+  les quatre panneaux de « Diffuser » (`DistributeScorm`, `DistributeIntranet`, `DistributeMail`,
+  `DistributeWhere`) sortent de `DistributeDialog.tsx` ; `ExportOptions.tsx`, `GifPreview.tsx` et `exportMedia.ts`
+  sortent de `ExportDialog.tsx`.
+- **Un seul renommage** : le type `Info` de « Diffuser » s'appelle `DemoInfo` dans `distributeTypes.ts`, parce qu'une
+  icône importée porte déjà le nom `Info`. Chaque fichier garde l'alias `type Info = DemoInfo`, le code déplacé est
+  inchangé.
+- **Les quatre panneaux de « Diffuser » sont dans un seul commit** : ils se suivaient dans le fichier et dépendent
+  des mêmes types.
+- **Le build n'est pas identique à l'octet** après un découpage en modules (les noms de fichiers produits changent
+  en cascade) ; les feuilles de style produites, elles, sont identiques. Preuve retenue : typage, 365 tests
+  unitaires, e2e de la zone.
+- **`SharePanel` (900 lignes) et `ExportDialog` (917 lignes) restent gros** : ce sont chacun un seul composant, dont
+  l'état est partagé par tout le rendu. Les couper demande d'en extraire des hooks : ce n'est plus un déplacement.
+- **`partager-lien.e2e.cjs`** a deux vérifications rouges en local (« Sur invitation : envoi grisé »), avant comme
+  après le chantier.
+
