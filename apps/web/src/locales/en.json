@@ -2736,7 +2736,7 @@
       "off": "The demo's public page is turned off.",
       "enablePublic": "Enable the demo page",
       "pageTitle": "Title",
-      "titlePlaceholder": "Your personalized demo",
+      "titlePlaceholder": "Your personalised demo",
       "preview": "Preview: {{title}}",
       "message": "Message",
       "count": "{{n}} / 400 characters",
