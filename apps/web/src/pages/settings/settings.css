@@ -1004,6 +1004,10 @@ fieldset.stg-row {
   .st-team .stg-pill {
     padding: 0 var(--fd-space-2);
   }
+  /* « Pas envoyée » : la raison seule, la date est dans l'infobulle */
+  .st-inv-date {
+    display: none;
+  }
 }
 /* « Renvoyer » à gauche du menu ⋯ (état Demande reçue) */
 .st-inv-acts {

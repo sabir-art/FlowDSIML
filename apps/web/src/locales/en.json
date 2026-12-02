@@ -447,7 +447,8 @@
       "long": {
         "unavailable": "The email service was unavailable: the invitation was not sent.",
         "failed": "The invitation could not be sent."
-      }
+      },
+      "onDate": "On {{date}}."
     }
   },
   "workspace": {
