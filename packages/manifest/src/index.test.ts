@@ -30,6 +30,16 @@ describe('manifest', () => {
     expect(m.locale).toBe('fr');
   });
 
+  it('L62 : place de l’orbe, automatique par défaut ou si la valeur est inattendue', () => {
+    expect(parseManifest(base).voice.orbPlace).toBe('auto');
+    const orb = (orbPlace: unknown) =>
+      parseManifest({ ...base, voice: { captions: true, player: 'orb', orbLook: 'aura', orbPlace } }).voice
+        .orbPlace;
+    expect(orb('top-left')).toBe('top-left');
+    expect(orb('bottom-right')).toBe('bottom-right');
+    expect(orb('au-milieu')).toBe('auto');
+  });
+
   it('refuse une version de schéma inconnue', () => {
     expect(() => parseManifest({ ...base, schemaVersion: 2 })).toThrow();
   });
