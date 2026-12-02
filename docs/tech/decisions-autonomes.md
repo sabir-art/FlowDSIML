@@ -705,3 +705,12 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   pastilles sont dans `.dt-status`, avec l'écart de la carte (4 px / 8 px).
 - **Test** : `e2e/badge-statuts.e2e.cjs` regroupe toutes les zones de D2 (une étape CI, part 5) ; la mesure est dans
   `e2e/badge-check.cjs`. La famille est vérifiée par la couleur du texte, comparée au jeton 800 (clair) ou 200 (sombre).
+- **Apprenants « En cours »** passe de neutre à bleu (inventaire). « À relancer » (orange) et « Quiz non validé »
+  (framboise) passent aussi en pastille : règle « jamais de point et de pastille pour le même genre de statut sur un
+  écran ». Le composant local `StatusBadge` de la page devient `LearnerBadge` (le nom est pris par `packages/ui`).
+- **Leads** : « Qualifié » et « Nouveau » n'existent pas dans l'app. Seule la progression « Terminée » (vert) change.
+- **Tests A/B** : « En cours · jour n » en bleu (au lieu de vert), « Terminé » en ardoise. Le contrôle d'ab-editor
+  « état en texte (L50 X4) » devient « état en pastille (BADGE-01) », même mesure de taille.
+- **Import de liens** : une pastille framboise par erreur (une ligne peut en cumuler), séparateur « · » lu seulement par
+  les lecteurs d'écran. Petite feuille `share/import-links.css` pour l'écart entre pastilles.
+- **Diffuser** : « À jour » reste en ardoise (ton neutre d'avant), « Version ancienne » en orange.
