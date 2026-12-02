@@ -269,6 +269,15 @@ function measure() {
     );
     const empty = norm(await p.locator('.vd-track .vd-empty').innerText());
     ok(empty === 'Aucune pause · P pour en ajouter', `sans pause : « ${empty} »`);
+    const bg = await p.evaluate(() => ({
+      segs: document.querySelectorAll('.vd-track .vd-seg').length,
+      pauses: getComputedStyle(document.querySelector('.vd-track')).backgroundColor,
+      sound: getComputedStyle(document.querySelector('.vd-wave')).backgroundColor,
+    }));
+    ok(
+      bg.segs === 0 && bg.pauses === bg.sound,
+      `sans pause : fond neutre des lignes vides, pas de barre rose (${bg.segs} segment, ${bg.pauses})`,
+    );
     if (SHOTS)
       await p.locator('.vd-tl').screenshot({ path: path.join(SHOTS, `frise-sans-son-1280${sfx}.png`) });
     await ctx.close();

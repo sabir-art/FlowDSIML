@@ -170,18 +170,20 @@ export function VideoTimeline({
               onSeek(((e.clientX - r.left) / r.width) * dur);
             }}
           >
-            {segs.map((s, i) => {
-              const inSeg = v.pauses.find((p) => p.t >= s.from && p.t < s.to);
-              return (
-                <span
-                  key={i}
-                  className="vd-seg"
-                  style={{ left: pct(s.from), width: `calc(${pct(s.to)} - ${pct(s.from)})` }}
-                >
-                  {inSeg?.title}
-                </span>
-              );
-            })}
+            {/* Sans pause, la ligne garde le fond neutre des lignes vides (pas de barre rose) */}
+            {!!v.pauses.length &&
+              segs.map((s, i) => {
+                const inSeg = v.pauses.find((p) => p.t >= s.from && p.t < s.to);
+                return (
+                  <span
+                    key={i}
+                    className="vd-seg"
+                    style={{ left: pct(s.from), width: `calc(${pct(s.to)} - ${pct(s.from)})` }}
+                  >
+                    {inSeg?.title}
+                  </span>
+                );
+              })}
             {cuts.map((c, i) => (
               <span
                 key={`c${i}`}
