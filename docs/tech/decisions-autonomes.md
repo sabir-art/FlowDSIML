@@ -398,3 +398,14 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **L65 §3, bandeau d'accès** : la pastille « accès · Modifier » quitte l'en-tête de tous les modes. Le bandeau de
   Lien (sorti dans `AccessBand.tsx`) est la première ligne d'Intégrer, de Liens personnalisés et de Page de la
   démo, suivi du contenu à 24 px. Exporter n'a ni pastille ni bandeau (la spec ne le liste pas).
+
+## 02/12 · Inventaire UX : retours du 24/11
+
+- **Exporter** : l'entrée « Exporter (PDF, GIF) » quitte le menu ⋯ de l'éditeur et celui des cartes de la
+  bibliothèque. L'export est un mode de Partager, et une action n'apparaît qu'une fois (retours 24/11, 2e série,
+  §0 et §1). La règle d'espace « exports autorisés » reste appliquée dans Partager › Exporter. Les e2e passent par
+  Partager › Exporter (`openExportFromShare`, e2e/export-data.cjs) ; captures de conformité L15 refaites.
+- **Focus après l'export** : fermer la fenêtre d'export (Échap ou croix) laissait le focus sur la page. Il revient
+  au bouton « Partager » (SHARE-02 §1.1), comme à la fermeture de Partager.
+- **Logo de Design** : « Choisir dans la médiathèque » en entier (§3.1). Pour tenir dans la colonne de 203 px à
+  côté du logo, les deux boutons prennent le format `.btn.sm` de la planche (12 px), dans `inspector.css`.
