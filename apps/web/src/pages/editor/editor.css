@@ -2300,63 +2300,6 @@
   margin-top: 2px;
 }
 
-/* L28-02 : section « Voix off » de l'onglet Étape */
-.voice-sec .voice-actions {
-  gap: 6px;
-  margin-bottom: 8px;
-}
-/* Réenregistrer, Remplacer et Supprimer tiennent sur une ligne dans le panneau de droite */
-.voice-sec .voice-actions .btn-sm:not(.btn-icon) {
-  padding-inline: 8px;
-}
-.voice-sec .voice-del {
-  color: var(--fd-color-danger);
-}
-.voice-rec {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.voice-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--fd-color-danger);
-  animation: voice-blink var(--fd-motion-duration-loop) ease-in-out infinite;
-}
-.voice-dot.is-paused {
-  animation: none;
-  opacity: 0.5;
-}
-@keyframes voice-blink {
-  50% {
-    opacity: 0.35;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .voice-dot {
-    animation: none;
-  }
-}
-.voice-clock {
-  font-size: var(--fd-font-sm);
-}
-.voice-player {
-  display: block;
-  width: 100%;
-  height: 36px;
-  margin-bottom: 8px;
-}
-.voice-player.is-loading {
-  border-radius: var(--fd-radius-md);
-  background: var(--fd-color-surface-sunken);
-}
-.voice-auto {
-  margin: 4px 0 10px;
-}
-
 /* L28-04 : format des écrans (onglet Réglages) ; L45 : un groupe par réglage (E1 à E3) */
 .mk .sec.fmt-sec {
   display: flex;
@@ -4177,127 +4120,62 @@
   width: 320px;
   background: var(--fd-color-content-bg);
 }
-.mk .ed-tool__head {
-  height: 52px;
+
+/* L28-02 : section « Voix off » de l'onglet Étape */
+.voice-sec .voice-actions {
+  gap: 6px;
+  margin-bottom: 8px;
 }
-.mk .ed-tool__head h2 {
-  font: 600 15px var(--fd-font-sans);
+/* Réenregistrer, Remplacer et Supprimer tiennent sur une ligne dans le panneau de droite */
+.voice-sec .voice-actions .btn-sm:not(.btn-icon) {
+  padding-inline: 8px;
 }
-/* Sections d'un bord à l'autre, séparées par un filet ; titres de 12 px en majuscules */
-.mk .ed-tool .sec {
-  margin: 0 -16px;
-  padding: 16px;
-  border-top: 0;
-  border-bottom: 1px solid var(--fd-color-border);
+.voice-sec .voice-del {
+  color: var(--fd-color-danger);
 }
-.mk .ed-tool .sec:first-child {
-  margin-top: -16px;
-  padding-top: 16px;
+.voice-rec {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
 }
-/* Après l'en-tête d'un hotspot : 8 px, puis la section */
-.mk .ed-tool .hs-head + .sec {
-  margin-top: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--fd-color-border);
+.voice-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fd-color-danger);
+  animation: voice-blink var(--fd-motion-duration-loop) ease-in-out infinite;
 }
-/* Panneau Étape : sa première section suit une modale fermée, on remonte le panneau lui-même */
-.mk .ed-tool .sp-panel {
-  margin-top: -16px;
+.voice-dot.is-paused {
+  animation: none;
+  opacity: 0.5;
 }
-.mk .ed-tool .sec-title {
-  font: 600 12px var(--fd-font-sans);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-/* « Supprimer l'étape » : bouton ghost danger en pied, sans filet */
-.mk .ed-tool .sp-foot {
-  padding: 16px 0 0;
-  border-top: 0;
-}
-@media (max-width: 1279px) {
-  .mk .ed-body > .ed-tool {
-    right: 48px;
+@keyframes voice-blink {
+  50% {
+    opacity: 0.35;
   }
 }
-.mk .ed-tool .sp-panel > .sec,
-.mk .ed-tool .sp-panel > :first-child:not(.sec) + .sec {
-  padding-top: 16px;
+@media (prefers-reduced-motion: reduce) {
+  .voice-dot {
+    animation: none;
+  }
 }
-.mk .ed-tool .sp-foot .fd-btn {
-  height: 32px;
-  min-height: 32px;
-  padding: 0 8px;
+.voice-clock {
+  font-size: var(--fd-font-sm);
 }
-/* Panneau de 320 px : Réenregistrer, Remplacer et Supprimer restent sur une ligne */
-.mk .ed-tool .voice-sec .voice-actions {
-  flex-wrap: nowrap;
-  gap: 4px;
-}
-.mk .ed-tool .voice-sec .voice-actions .btn-sm:not(.btn-icon) {
-  flex: 0 1 auto;
-  min-width: 0;
-  padding-inline: 6px;
-  gap: 4px;
-  overflow: hidden;
-  font-size: 13px;
-}
-/* Panneau de 320 px : l'entrée IA indisponible et son lien passent à la ligne plutôt que de déborder */
-.mk .ed-tool .ai-disabled-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-/* Titre de section des notes : il tient sur une ligne avec sa mention « Privées » (L45 E5) */
-.mk .ed-tool .notes-sec .sec-title {
-  letter-spacing: 0.03em;
-}
-.mk .ed-tool .notes-sec .lock {
-  letter-spacing: 0;
-}
-
-/* ---- Recette UX du lot 3 (13c1904), P2 à P6 ---- */
-/* P2 : texte alternatif sans poignée native, il grandit avec son contenu */
-.mk .ed-tool #st-alt {
-  min-height: 72px;
-  resize: none;
-  field-sizing: content;
-}
-/* P3 : aides des champs en 13 px */
-.mk .ed-tool .help {
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
-/* P4 : segmenté Animation sur toute la largeur du panneau, segments égaux (ALIGN-01) */
-.mk .ed-tool .cap-anim > .segmented {
-  display: flex;
+.voice-player {
+  display: block;
   width: 100%;
+  height: 36px;
+  margin-bottom: 8px;
 }
-.mk .ed-tool .cap-anim > .segmented > button {
-  flex: 1;
-  justify-content: center;
+.voice-player.is-loading {
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-sunken);
 }
-/* P6 : « Supprimer l'étape » en pied fixe du panneau, toujours visible, au-dessus d'un filet */
-.mk .ed-tool .sp-foot {
-  position: sticky;
-  /* Le bas collant se mesure dans la zone de contenu : -16 px pour toucher le bord du panneau */
-  bottom: -16px;
-  z-index: 1;
-  margin: 0 -16px -16px;
-  padding: 16px;
-  border-top: 1px solid var(--fd-color-border);
-  background: var(--fd-color-surface);
-}
-
-/* MEDIA-01 : remplacer la capture par dépôt. Pas de zone visible : la carte de l'étape ou le canevas
-   prennent le pointillé primary et le fond à 7 % pendant le survol avec un fichier */
-.mk .rail-li.is-file-over .step {
-  outline: 2px dashed var(--fd-color-primary);
-  outline-offset: -2px;
-  background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
-}
-.mk .stage > .stage-drop {
-  inset: 8px;
-  z-index: 6;
+.voice-auto {
+  margin: 4px 0 10px;
 }
 
 /* ---- EXT-02 §6.4 : voix off dans le panneau de 320 px (maquettes ext02/popup-voix-*) ---- */
@@ -4585,276 +4463,139 @@
   color: var(--fd-color-info);
 }
 
-/* EXT-02 §6.1 : étape « Fenêtre » dans le canevas (comme le lecteur) et son image dans le panneau */
-.canvas-text--window .canvas-window-bg {
-  filter: brightness(0.55);
-  transform: none;
-}
-.canvas-window {
-  position: relative;
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  width: min(680px, 100%);
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--fd-color-surface);
-  color: var(--fd-color-text);
-  box-shadow: var(--fd-shadow-lg, 0 24px 48px rgb(8 8 8 / 0.28));
-  text-align: left;
-}
-.canvas-window--text {
-  grid-template-columns: minmax(0, 1fr);
-  width: min(480px, 100%);
-}
-.canvas-window__img {
-  position: relative;
-  min-height: 240px;
-  background: var(--fd-color-surface-sunken);
-}
-.canvas-window__img > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.canvas-window__body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  padding: 28px;
-}
-.canvas-window__body h2 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.25;
-}
-.canvas-window__mu {
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
-.canvas-window__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
-}
-.canvas-window__foot > .canvas-window__mu {
-  margin-right: auto;
-}
-.canvas-window__btns {
-  display: flex;
+/* ---- L62 §6 : source de la voix toujours visible ---- */
+/* Point vert sur l'onglet de la voix en place (famille Rond) */
+.vo-dot {
+  display: inline-block;
   flex: none;
-  gap: 8px;
-  max-width: 100%;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--fd-color-success);
+  vertical-align: middle;
 }
-.canvas-window__foot.is-stacked > .canvas-window__mu {
-  order: 2;
-  flex-basis: 100%;
-  margin-right: 0;
-  font-size: 12px;
-}
-.canvas-window__foot .p-btn {
-  min-height: 36px;
-  height: 36px;
-  padding: 0 14px;
-  font-size: 14px;
-}
-.win-img {
+/* Voix en place dans un autre onglet : une ligne de 44 px (nom, lecture, durée) */
+.vo-mini {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-.win-img__row {
-  display: flex;
+  box-sizing: border-box;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-.win-img__thumb {
-  flex: none;
-  width: 72px;
-  height: 56px;
-  overflow: hidden;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px 0 4px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 8px;
-  background: var(--fd-color-surface-sunken);
+  border-radius: 12px;
 }
-.win-img__thumb > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.win-img__meta {
+.vo-mini__txt {
+  display: grid;
   flex: 1;
   min-width: 0;
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
+  line-height: 16px;
 }
-
-.hs-free-note {
-  font-size: 13px;
+.vo-mini__txt b {
+  font: 600 13px / 16px var(--fd-font-sans);
 }
-
-/* MEDIA-01 §18.3 : Avant / Après, deux zones larges côte à côte, même hauteur ; une colonne sous 640 px */
-.ba-canvas {
-  container: bacanvas / inline-size;
-}
-.ba-pic > .ba-zone {
-  flex: 1;
-  align-self: stretch;
-  align-content: center;
-  min-width: 0;
-}
-/* Deux sources par zone (« Importer… », « Choisir une étape… ») : elles passent à la ligne plutôt que
-   de pousser la zone hors de sa colonne */
-.ba-cols > .ba-col,
-.ba-col > .ba-pic {
-  min-width: 0;
-}
-.ba-zone .fd-dz__acts {
-  flex-wrap: wrap;
-  flex: 0 1 auto;
-  min-width: 0;
-}
-@container bacanvas (max-width: 639px) {
-  .ba-cols {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* MOTION-01 §2.3 : entrée du panneau d'outil (transform et opacity seulement), en même temps que la
-   scène ; au changement de panneau, seul le contenu passe en fondu. Durées par les jetons : 0 ms en
-   mouvement réduit. */
-.mk .ed-tool.is-entering {
-  animation: ed-tool-in var(--fd-motion-duration-slow) var(--fd-motion-ease-standard) both;
-}
-.mk .ed-tool.is-entering > .ed-tool__body {
-  animation: ed-tool-fade var(--fd-motion-duration-fast) var(--fd-motion-ease-standard) both;
-}
-@keyframes ed-tool-in {
-  from {
-    transform: translateX(16px);
-    opacity: 0;
-  }
-}
-@keyframes ed-tool-fade {
-  from {
-    opacity: 0;
-  }
-}
-/* MOTION-01 §2.3 : sortie, l'inverse de l'entrée, en 240 ms (ease-exit), sur la copie posée par ToolPanel */
-.mk .ed-tool.is-leaving {
-  animation: ed-tool-out var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit) both;
-}
-@keyframes ed-tool-out {
-  to {
-    transform: translateX(16px);
-    opacity: 0;
-  }
-}
-
-/* Retours client du 24/11 §2 : « Afficher « Précédent » » : 16 px au-dessus de la ligne, aide sous le
-   libellé, interrupteur gris à l'étape 1 (désactivé, jamais masqué), lien « sur toutes les étapes » */
-.mk .hs-showprev {
-  align-items: flex-start;
-  padding-top: 16px;
-  padding-bottom: 0;
-}
-.mk .hs-showprev__text {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.mk .hs-showprev__text .help {
-  margin: 0;
-  font-size: 12px;
-  color: var(--fd-color-text-muted);
-}
-.mk .switch.is-off {
-  cursor: not-allowed;
-}
-.mk .switch.is-off span {
-  background: var(--fd-color-surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--fd-color-border);
-}
-.mk .switch.is-off span::after {
-  background: var(--fd-color-text-subtle);
-}
-.mk .hs-showprev__all {
-  display: block;
-  margin-top: 8px;
-  margin-bottom: 12px;
-  font-size: 13px;
-}
-
-/* §9 : onglets de la barre de démo avec leur icône (Édition, Aperçu, Analytics, Leads, Visiteurs) */
-.mk .ed-tabs :is(button, a) {
-  gap: 6px;
-}
-.mk .ed-tabs :is(button, a) > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-/* Lot B (recette UX §3.3) : vignette d'une étape HTML, rendu réduit de la page copiée */
-.mk .step .th-html {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: #fff;
-}
-.mk .step .th-html iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-/* Le type « HTML » en pastille dans le coin de la vignette */
-.mk .step .th-kind {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 18px;
-  height: 18px;
-  padding: 3px;
-  border-radius: var(--fd-radius-xs);
-  background: var(--fd-color-surface);
-  color: var(--fd-color-text-muted);
-  box-shadow: 0 0 0 1px var(--fd-color-border);
-}
-/* Nom de l'étape : deux lignes au plus, jamais coupé net ; « Écran · Partie » sur deux lignes */
-.mk .step .rail-name {
-  display: grid;
-  min-width: 0;
-}
-.mk .step .meta b {
-  overflow-wrap: break-word;
-}
-/* Lot B : « Adresse affichée » sous « Capturé sur … » */
-.mk .sp-url + .field {
-  margin-top: 16px;
-}
-.mk .step .rail-screen {
+.vo-mini__txt span {
   overflow: hidden;
   font: 400 12px / 16px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.mk .step .meta b.rail-part {
-  font-size: 14px;
-  line-height: 18px;
-  -webkit-line-clamp: 1;
+/* « Source de la voix » au-dessus du segmenté, 13 px demi-gras */
+.vo-src-label {
+  font: 600 13px var(--fd-font-sans);
+}
+.vo-mini .vo-aud {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+/* L62 §6 : nouvelle voix « À écouter » (générée, réenregistrée, importée), à bordure de marque */
+.vo-fresh {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1.5px solid var(--fd-color-primary);
+  border-radius: 12px;
+}
+/* En-tête commun aux 3 sources : icône, « Nouvelle voix » et sa ligne, étiquette « À écouter » à droite */
+.vo-fresh__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.vo-fresh__head .vo-card__txt {
+  flex: 1;
+  min-width: 0;
+}
+.vo-fresh__tag {
+  flex: none;
+  align-self: flex-start;
+  padding: 0 8px;
+  border-radius: var(--fd-radius-xs);
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font: 600 12px / 22px var(--fd-font-sans);
+}
+/* Actions dans la carte : le lien pour refaire à gauche, Garder l'actuelle et Utiliser à droite */
+/* Recette l62-source-3 : lien pour refaire au-dessus, à gauche ; « Garder l'actuelle » et « Utiliser cette
+   voix » côte à côte, à droite, sur une ligne */
+.vo-fresh__acts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.vo-fresh > * {
+  min-width: 0;
+}
+.vo-fresh__main {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-self: stretch;
+  min-width: 0;
+}
+.vo-fresh__main .btn {
+  white-space: nowrap;
+}
+/* « Générée · Antoine · 0:04 » sur une ligne, avec « … » si besoin */
+.vo-fresh__head .vo-card__txt .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vo-fresh__main .btn {
+  min-width: 0;
+  padding-inline: 12px;
+}
+.vo-fresh .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vo-fresh .link-button svg {
+  width: 16px;
+  height: 16px;
+}
+/* Trois actions (Régénérer, Garder l'actuelle, Utiliser) : Régénérer sur sa propre ligne */
+.vo-two:has(> :nth-child(3)) > :first-child {
+  grid-column: 1 / -1;
+}
+
+/* L62 §6 (commit 3) : « Générer la voix depuis ce texte », sous la transcription */
+.vo-fromtext {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.vo-fromtext .vo-help {
+  margin: 0;
 }
 
 /* ---- L62 §8 : sélecteur de voix (toutes les voix du compte) ---- */
@@ -5150,140 +4891,399 @@
   font: 400 12px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
 }
-
-/* ---- L62 §6 : source de la voix toujours visible ---- */
-/* Point vert sur l'onglet de la voix en place (famille Rond) */
-.vo-dot {
-  display: inline-block;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: var(--fd-color-success);
-  vertical-align: middle;
+.mk .ed-tool__head {
+  height: 52px;
 }
-/* Voix en place dans un autre onglet : une ligne de 44 px (nom, lecture, durée) */
-.vo-mini {
+.mk .ed-tool__head h2 {
+  font: 600 15px var(--fd-font-sans);
+}
+/* Sections d'un bord à l'autre, séparées par un filet ; titres de 12 px en majuscules */
+.mk .ed-tool .sec {
+  margin: 0 -16px;
+  padding: 16px;
+  border-top: 0;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.mk .ed-tool .sec:first-child {
+  margin-top: -16px;
+  padding-top: 16px;
+}
+/* Après l'en-tête d'un hotspot : 8 px, puis la section */
+.mk .ed-tool .hs-head + .sec {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fd-color-border);
+}
+/* Panneau Étape : sa première section suit une modale fermée, on remonte le panneau lui-même */
+.mk .ed-tool .sp-panel {
+  margin-top: -16px;
+}
+.mk .ed-tool .sec-title {
+  font: 600 12px var(--fd-font-sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* « Supprimer l'étape » : bouton ghost danger en pied, sans filet */
+.mk .ed-tool .sp-foot {
+  padding: 16px 0 0;
+  border-top: 0;
+}
+@media (max-width: 1279px) {
+  .mk .ed-body > .ed-tool {
+    right: 48px;
+  }
+}
+.mk .ed-tool .sp-panel > .sec,
+.mk .ed-tool .sp-panel > :first-child:not(.sec) + .sec {
+  padding-top: 16px;
+}
+.mk .ed-tool .sp-foot .fd-btn {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+}
+/* Panneau de 320 px : Réenregistrer, Remplacer et Supprimer restent sur une ligne */
+.mk .ed-tool .voice-sec .voice-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.mk .ed-tool .voice-sec .voice-actions .btn-sm:not(.btn-icon) {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: 6px;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 13px;
+}
+/* Panneau de 320 px : l'entrée IA indisponible et son lien passent à la ligne plutôt que de déborder */
+.mk .ed-tool .ai-disabled-wrap {
   display: flex;
-  box-sizing: border-box;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 8px 0 4px;
-  border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
-.vo-mini__txt {
+/* Titre de section des notes : il tient sur une ligne avec sa mention « Privées » (L45 E5) */
+.mk .ed-tool .notes-sec .sec-title {
+  letter-spacing: 0.03em;
+}
+.mk .ed-tool .notes-sec .lock {
+  letter-spacing: 0;
+}
+
+/* ---- Recette UX du lot 3 (13c1904), P2 à P6 ---- */
+/* P2 : texte alternatif sans poignée native, il grandit avec son contenu */
+.mk .ed-tool #st-alt {
+  min-height: 72px;
+  resize: none;
+  field-sizing: content;
+}
+/* P3 : aides des champs en 13 px */
+.mk .ed-tool .help {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+/* P4 : segmenté Animation sur toute la largeur du panneau, segments égaux (ALIGN-01) */
+.mk .ed-tool .cap-anim > .segmented {
+  display: flex;
+  width: 100%;
+}
+.mk .ed-tool .cap-anim > .segmented > button {
+  flex: 1;
+  justify-content: center;
+}
+/* P6 : « Supprimer l'étape » en pied fixe du panneau, toujours visible, au-dessus d'un filet */
+.mk .ed-tool .sp-foot {
+  position: sticky;
+  /* Le bas collant se mesure dans la zone de contenu : -16 px pour toucher le bord du panneau */
+  bottom: -16px;
+  z-index: 1;
+  margin: 0 -16px -16px;
+  padding: 16px;
+  border-top: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+}
+
+/* MEDIA-01 : remplacer la capture par dépôt. Pas de zone visible : la carte de l'étape ou le canevas
+   prennent le pointillé primary et le fond à 7 % pendant le survol avec un fichier */
+.mk .rail-li.is-file-over .step {
+  outline: 2px dashed var(--fd-color-primary);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
+}
+.mk .stage > .stage-drop {
+  inset: 8px;
+  z-index: 6;
+}
+
+/* EXT-02 §6.1 : étape « Fenêtre » dans le canevas (comme le lecteur) et son image dans le panneau */
+.canvas-text--window .canvas-window-bg {
+  filter: brightness(0.55);
+  transform: none;
+}
+.canvas-window {
+  position: relative;
   display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  width: min(680px, 100%);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  box-shadow: var(--fd-shadow-lg, 0 24px 48px rgb(8 8 8 / 0.28));
+  text-align: left;
+}
+.canvas-window--text {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(480px, 100%);
+}
+.canvas-window__img {
+  position: relative;
+  min-height: 240px;
+  background: var(--fd-color-surface-sunken);
+}
+.canvas-window__img > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.canvas-window__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 28px;
+}
+.canvas-window__body h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.canvas-window__mu {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.canvas-window__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.canvas-window__foot > .canvas-window__mu {
+  margin-right: auto;
+}
+.canvas-window__btns {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  max-width: 100%;
+}
+.canvas-window__foot.is-stacked > .canvas-window__mu {
+  order: 2;
+  flex-basis: 100%;
+  margin-right: 0;
+  font-size: 12px;
+}
+.canvas-window__foot .p-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.win-img {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.win-img__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.win-img__thumb {
+  flex: none;
+  width: 72px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+  background: var(--fd-color-surface-sunken);
+}
+.win-img__thumb > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.win-img__meta {
   flex: 1;
   min-width: 0;
-  line-height: 16px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
 }
-.vo-mini__txt b {
-  font: 600 13px / 16px var(--fd-font-sans);
+
+.hs-free-note {
+  font-size: 13px;
 }
-.vo-mini__txt span {
+
+/* MEDIA-01 §18.3 : Avant / Après, deux zones larges côte à côte, même hauteur ; une colonne sous 640 px */
+.ba-canvas {
+  container: bacanvas / inline-size;
+}
+.ba-pic > .ba-zone {
+  flex: 1;
+  align-self: stretch;
+  align-content: center;
+  min-width: 0;
+}
+/* Deux sources par zone (« Importer… », « Choisir une étape… ») : elles passent à la ligne plutôt que
+   de pousser la zone hors de sa colonne */
+.ba-cols > .ba-col,
+.ba-col > .ba-pic {
+  min-width: 0;
+}
+.ba-zone .fd-dz__acts {
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+@container bacanvas (max-width: 639px) {
+  .ba-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* MOTION-01 §2.3 : entrée du panneau d'outil (transform et opacity seulement), en même temps que la
+   scène ; au changement de panneau, seul le contenu passe en fondu. Durées par les jetons : 0 ms en
+   mouvement réduit. */
+.mk .ed-tool.is-entering {
+  animation: ed-tool-in var(--fd-motion-duration-slow) var(--fd-motion-ease-standard) both;
+}
+.mk .ed-tool.is-entering > .ed-tool__body {
+  animation: ed-tool-fade var(--fd-motion-duration-fast) var(--fd-motion-ease-standard) both;
+}
+@keyframes ed-tool-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+@keyframes ed-tool-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* MOTION-01 §2.3 : sortie, l'inverse de l'entrée, en 240 ms (ease-exit), sur la copie posée par ToolPanel */
+.mk .ed-tool.is-leaving {
+  animation: ed-tool-out var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit) both;
+}
+@keyframes ed-tool-out {
+  to {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+
+/* Retours client du 24/11 §2 : « Afficher « Précédent » » : 16 px au-dessus de la ligne, aide sous le
+   libellé, interrupteur gris à l'étape 1 (désactivé, jamais masqué), lien « sur toutes les étapes » */
+.mk .hs-showprev {
+  align-items: flex-start;
+  padding-top: 16px;
+  padding-bottom: 0;
+}
+.mk .hs-showprev__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mk .hs-showprev__text .help {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.mk .switch.is-off {
+  cursor: not-allowed;
+}
+.mk .switch.is-off span {
+  background: var(--fd-color-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border);
+}
+.mk .switch.is-off span::after {
+  background: var(--fd-color-text-subtle);
+}
+.mk .hs-showprev__all {
+  display: block;
+  margin-top: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+/* §9 : onglets de la barre de démo avec leur icône (Édition, Aperçu, Analytics, Leads, Visiteurs) */
+.mk .ed-tabs :is(button, a) {
+  gap: 6px;
+}
+.mk .ed-tabs :is(button, a) > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* Lot B (recette UX §3.3) : vignette d'une étape HTML, rendu réduit de la page copiée */
+.mk .step .th-html {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #fff;
+}
+.mk .step .th-html iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* Le type « HTML » en pastille dans le coin de la vignette */
+.mk .step .th-kind {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: var(--fd-radius-xs);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-muted);
+  box-shadow: 0 0 0 1px var(--fd-color-border);
+}
+/* Nom de l'étape : deux lignes au plus, jamais coupé net ; « Écran · Partie » sur deux lignes */
+.mk .step .rail-name {
+  display: grid;
+  min-width: 0;
+}
+.mk .step .meta b {
+  overflow-wrap: break-word;
+}
+/* Lot B : « Adresse affichée » sous « Capturé sur … » */
+.mk .sp-url + .field {
+  margin-top: 16px;
+}
+.mk .step .rail-screen {
   overflow: hidden;
   font: 400 12px / 16px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* « Source de la voix » au-dessus du segmenté, 13 px demi-gras */
-.vo-src-label {
-  font: 600 13px var(--fd-font-sans);
-}
-.vo-mini .vo-aud {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-}
-/* L62 §6 : nouvelle voix « À écouter » (générée, réenregistrée, importée), à bordure de marque */
-.vo-fresh {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
-  border: 1.5px solid var(--fd-color-primary);
-  border-radius: 12px;
-}
-/* En-tête commun aux 3 sources : icône, « Nouvelle voix » et sa ligne, étiquette « À écouter » à droite */
-.vo-fresh__head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.vo-fresh__head .vo-card__txt {
-  flex: 1;
-  min-width: 0;
-}
-.vo-fresh__tag {
-  flex: none;
-  align-self: flex-start;
-  padding: 0 8px;
-  border-radius: var(--fd-radius-xs);
-  background: var(--fd-color-primary-soft);
-  color: var(--fd-color-primary-soft-text);
-  font: 600 12px / 22px var(--fd-font-sans);
-}
-/* Actions dans la carte : le lien pour refaire à gauche, Garder l'actuelle et Utiliser à droite */
-/* Recette l62-source-3 : lien pour refaire au-dessus, à gauche ; « Garder l'actuelle » et « Utiliser cette
-   voix » côte à côte, à droite, sur une ligne */
-.vo-fresh__acts {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-.vo-fresh > * {
-  min-width: 0;
-}
-.vo-fresh__main {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  align-self: stretch;
-  min-width: 0;
-}
-.vo-fresh__main .btn {
-  white-space: nowrap;
-}
-/* « Générée · Antoine · 0:04 » sur une ligne, avec « … » si besoin */
-.vo-fresh__head .vo-card__txt .muted {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vo-fresh__main .btn {
-  min-width: 0;
-  padding-inline: 12px;
-}
-.vo-fresh .link-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.vo-fresh .link-button svg {
-  width: 16px;
-  height: 16px;
-}
-/* Trois actions (Régénérer, Garder l'actuelle, Utiliser) : Régénérer sur sa propre ligne */
-.vo-two:has(> :nth-child(3)) > :first-child {
-  grid-column: 1 / -1;
-}
-
-/* L62 §6 (commit 3) : « Générer la voix depuis ce texte », sous la transcription */
-.vo-fromtext {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
-}
-.vo-fromtext .vo-help {
-  margin: 0;
+.mk .step .meta b.rail-part {
+  font-size: 14px;
+  line-height: 18px;
+  -webkit-line-clamp: 1;
 }
 
 /* L60 §3 : étape arrivée de l'extension, « Nouvelle » en vert jusqu'à sa première modification */
