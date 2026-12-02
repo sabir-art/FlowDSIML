@@ -434,6 +434,8 @@ export const motion = {
   /** Sortie d'un tiroir (MOTION-01 §3) */
   'duration-exit-slow': '240ms',
   'duration-slow': '320ms',
+  /** Fondu court gardé en mouvement réduit (MOTION-01 §5) : modales et toasts, opacité seule ; jamais 0 */
+  'duration-fade-reduced': '120ms',
   'duration-pulse': '1800ms',
   /** Rotation d'un indicateur de chargement (MOTION-01 §6) */
   'duration-spin': '800ms',

@@ -4,7 +4,7 @@
  * Alt + 1 à 9 ouvre les 9 premiers outils. Un outil sans objet pour l'étape reste visible, désactivé
  * (aria-disabled), avec la raison dans l'infobulle.
  */
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import '../../components/inspector/inspector.css';
 import { useTranslation } from 'react-i18next';
 import {
@@ -198,8 +198,43 @@ export function ToolPanel({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const ref = useRef<HTMLElement>(null);
+  // MOTION-01 §2.3 : sortie en 240 ms (exit). React retire le panneau d'un coup : une copie inerte, posée à sa
+  // place, joue la sortie pendant que la scène s'agrandit, puis disparaît. Rien en mouvement réduit.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => {
+      if (!el?.isConnected || !el.parentElement || matchMedia('(prefers-reduced-motion: reduce)').matches)
+        return;
+      const r = el.getBoundingClientRect();
+      const ghost = el.cloneNode(true) as HTMLElement;
+      ghost.removeAttribute('id');
+      // La copie n'est plus « le panneau » : ni identifiant ni repère pour le code et les tests
+      ghost.removeAttribute('data-tool-panel');
+      ghost.removeAttribute('aria-labelledby');
+      ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      ghost.classList.remove('is-entering');
+      ghost.classList.add('is-leaving');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.inert = true;
+      Object.assign(ghost.style, {
+        position: 'fixed',
+        top: `${r.top}px`,
+        left: `${r.left}px`,
+        width: `${r.width}px`,
+        height: `${r.height}px`,
+        margin: '0',
+        zIndex: '5',
+        pointerEvents: 'none',
+      });
+      el.parentElement.appendChild(ghost);
+      ghost.addEventListener('animationend', () => ghost.remove(), { once: true });
+      window.setTimeout(() => ghost.remove(), 400);
+    };
+  }, []);
   return (
     <aside
+      ref={ref}
       className={`ed-tool fd-dense${enter ? ' is-entering' : ''}`}
       aria-labelledby="ed-tool-title"
       data-tool-panel={id}

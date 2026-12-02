@@ -190,6 +190,7 @@
   --fd-motion-duration-exit: 160ms;
   --fd-motion-duration-exit-slow: 240ms;
   --fd-motion-duration-slow: 320ms;
+  --fd-motion-duration-fade-reduced: 120ms;
   --fd-motion-duration-pulse: 1800ms;
   --fd-motion-duration-spin: 800ms;
   --fd-motion-duration-loop: 1200ms;
