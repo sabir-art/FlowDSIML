@@ -64,11 +64,11 @@
   gap: var(--fd-space-3);
   margin-top: var(--fd-space-6);
 }
-.mk .inv-actions .btn {
+.mk .inv-btn {
   min-height: 44px;
   border-radius: var(--fd-radius-control);
 }
-.mk .inv-actions .auth-alt {
+.mk .inv-back {
   margin-top: 0;
 }
 .mk .inv-error {

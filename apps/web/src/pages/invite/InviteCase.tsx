@@ -137,7 +137,7 @@ export function InviteContext({ s, rows }: { s: InviteStatus; rows: InviteView['
 export function BackHome() {
   const { t } = useTranslation();
   return (
-    <p className="auth-alt">
+    <p className="auth-alt inv-back">
       <Link to="/">{t('invitePage.back')}</Link>
     </p>
   );
