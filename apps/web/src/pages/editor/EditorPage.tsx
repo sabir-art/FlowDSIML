@@ -557,9 +557,12 @@ export function EditorPage() {
         editor.redo();
         return;
       }
-      // L48-E §2 : Alt + 1 à 9 ouvre les outils du rail (jamais pendant la saisie, vérifié plus haut)
-      if (e.altKey && !mod && /^Digit[1-9]$/.test(e.code)) {
-        const id = railOrder.filter((x) => SHORTCUT_ORDER.includes(x))[Number(e.code.slice(5)) - 1];
+      // L48-E §2 : Alt + 1 à 9 ouvre les outils du rail ; L12-06 : Z ouvre le Zoom (jamais pendant la saisie)
+      const altDigit = e.altKey && !mod && /^Digit[1-9]$/.test(e.code);
+      if (altDigit || (key === 'z' && !mod && !e.altKey && !readOnly)) {
+        const id = !altDigit
+          ? 'zoom'
+          : railOrder.filter((x) => SHORTCUT_ORDER.includes(x))[Number(e.code.slice(5)) - 1];
         if (id) {
           e.preventDefault();
           document.querySelector<HTMLButtonElement>(`.ed-rail button[data-tool="${id}"]`)?.click();

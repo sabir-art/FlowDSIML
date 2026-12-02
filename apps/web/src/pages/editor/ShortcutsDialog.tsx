@@ -64,6 +64,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
       rows: [
         [t('editor.keys.hotspot'), k('H')],
         [t('editor.keys.blur'), k('B')],
+        [t('editor.keys.zoom'), k('Z')],
         [t('editor.keys.moveItem'), k('←', '→', '↑', '↓')],
         [t('editor.keys.moveFast'), k(t('editor.keys.shift'), '←', '→')],
         [t('editor.keys.deleteItem'), k(t('editor.keys.del'))],

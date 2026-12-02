@@ -108,7 +108,7 @@ const SHOTS = process.env.SHOTS_DIR;
   ok((await page.locator('.stage .canvas-hotspot').count()) === 2, 'nouveau hotspot ajouté');
 
   // L48-E : flou dans sa fenêtre (outil « Flou » du rail), puis « Appliquer le flou »
-  await tool('Flou');
+  await tool('Flou ou masque');
   const bm = page.locator('dialog[open], [role="dialog"]').filter({ has: page.locator('#blurm-title') });
   await bm.waitFor();
   const bf = await bm.locator('.canvas-frame').boundingBox();

@@ -128,7 +128,11 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.keyboard.press('?');
   await page.waitForSelector('.kb-modal');
   ok((await page.locator('.kb-grid section').count()) === 4, 'L12-06 : quatre groupes de raccourcis');
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/l12-keys.png` });
+  ok(
+    (await page.locator('.kb-modal').innerText()).includes('Outil zoom'),
+    'L12-06 : Z listé dans les raccourcis',
+  );
+  if (SHOTS) await page.waitForTimeout(500).then(() => page.screenshot({ path: `${SHOTS}/l12-keys.png` }));
   await page.keyboard.press('Escape');
   await page.waitForSelector('.kb-modal', { state: 'detached' });
   await page.evaluate(() => document.activeElement?.blur?.());
@@ -141,6 +145,23 @@ const SHOTS = process.env.SHOTS_DIR;
   );
 
   await page.keyboard.press('Escape');
+  // L12-06 : Z ouvre l'outil Zoom du rail, mais pas pendant la saisie
+  const zoomBtn = page.locator('.ed-rail button[data-tool="zoom"]');
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('z');
+  ok((await zoomBtn.getAttribute('aria-pressed')) === 'true', 'L12-06 : Z ouvre l’outil Zoom');
+  if (SHOTS) {
+    await page.locator('.ed-rail button[data-tool="blur"]').hover();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${SHOTS}/l12-zoom-z.png` });
+  }
+  await zoomBtn.click();
+  await page.keyboard.press('Control+f');
+  await page.locator('.find input').first().focus();
+  await page.keyboard.press('z');
+  ok((await zoomBtn.getAttribute('aria-pressed')) !== 'true', 'L12-06 : Z inactif pendant la saisie');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => document.activeElement?.blur?.());
 
   // L12-01 : masque opaque (outil B, Aplat, couleur, texte), puis toutes les étapes
   // L48-E §4 : B ouvre la fenêtre « Flou », avec son propre canevas
