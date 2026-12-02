@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, CornerDownRight, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { Braces, CircleAlert, CornerDownRight, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Help } from '../../../components/inspector/Inspector';
 import type { ChoiceAction, RuleCond } from '@flowdsiml/manifest';
 import { Button, Select } from '@flowdsiml/ui';
@@ -170,36 +170,36 @@ export function NextRulesFields({
                 />
               )}
             </div>
-            {/* Planche v1.1 : « Si {{company}} ▾ » et « est ▾ » sur une ligne, la valeur dessous */}
+            {/* Planche v1.1 : « Si Nom de l’entreprise ▾ » et « est ▾ » sur une ligne, la valeur dessous */}
             <div className="br-row br-if">
               <span className="br-pre">
                 <span className="br-k" aria-hidden="true">
                   {t('editor.rules.if')}
                 </span>
+                {/* L46 (maquette 2c1577f5) : « Si Nom de l'entreprise » : la variable en pastille, jamais sa clé */}
                 <Select
+                  className={`nr-src${r.cond.source === 'var' ? ' is-var' : ''}`}
                   aria-label={t('editor.rules.source', { n: k + 1 })}
                   disabled={readOnly}
                   value={sourceValue(r.cond)}
                   onChange={(e) => setSource(k, e.target.value)}
-                >
-                  {editor.variables.map((v) => (
-                    <option key={v.id} value={`var:${v.key}`}>
-                      {t('editor.rules.src_var', { key: `{{${v.key}}}` })}
-                    </option>
-                  ))}
-                  {r.cond.source === 'var' && !editor.variables.some((v) => v.key === r.cond.key) && (
-                    <option value={sourceValue(r.cond)}>
-                      {t('editor.rules.src_var', { key: `{{${r.cond.key ?? ''}}}` })}
-                    </option>
-                  )}
-                  {menus.map(({ s, j }) => (
-                    <option key={s.id} value={`answer:${s.id}`}>
-                      {t('editor.rules.src_answer', { n: j + 1 })}
-                    </option>
-                  ))}
-                  <option value="score">{t('editor.rules.src_score')}</option>
-                  <option value="ab">{t('editor.rules.src_ab')}</option>
-                </Select>
+                  options={[
+                    ...editor.variables.map((v) => ({
+                      value: `var:${v.key}`,
+                      label: v.label || v.key,
+                      icon: <Braces />,
+                    })),
+                    ...(r.cond.source === 'var' && !editor.variables.some((v) => v.key === r.cond.key)
+                      ? [{ value: sourceValue(r.cond), label: t('variables.deleted'), icon: <Braces /> }]
+                      : []),
+                    ...menus.map(({ s, j }) => ({
+                      value: `answer:${s.id}`,
+                      label: t('editor.rules.src_answer', { n: j + 1 }),
+                    })),
+                    { value: 'score', label: t('editor.rules.src_score') },
+                    { value: 'ab', label: t('editor.rules.src_ab') },
+                  ]}
+                />
               </span>
               <Select
                 className="nr-op"
