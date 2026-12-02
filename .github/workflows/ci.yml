@@ -360,6 +360,12 @@ jobs:
       - name: 'Test A/B dans l’éditeur (création, résultats, arrêt)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/ab-editor.e2e.cjs
+      - name: 'Page d’un lien d’invitation : 6 cas, demande de renvoi, limite (INVITE-01)'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/invitation-etats.e2e.cjs | tee /tmp/e2e-invitation.log
+          ! grep -q '^NOT OK' /tmp/e2e-invitation.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |
