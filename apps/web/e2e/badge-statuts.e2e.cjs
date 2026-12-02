@@ -23,6 +23,9 @@ const DEMOS = {
   Publiée: 'vert',
   Modifiée: 'orange',
   'Accès à régler': 'orange',
+  // Prévus par l'UX, pas encore produits par l'app : la table les fixe dès maintenant
+  Planifiée: 'bleu',
+  'Lien expiré': 'framboise',
   Brouillon: 'ardoise',
   Archivée: 'ardoise',
 };
@@ -178,6 +181,12 @@ function abState() {
         `Démos ${view} ${theme} : une pastille par démo et l’accès à régler (${labels.join(', ')})`,
       );
       checkBadges(ok, rows, DEMOS, `Démos ${view} ${theme}`);
+      const mod = p.locator(`${root} .fd-status-badge`, { hasText: 'Modifiée' });
+      ok(
+        (await mod.getAttribute('title')) === 'Modifications non publiées' &&
+          (await mod.getAttribute('aria-description')) === 'Modifications non publiées',
+        `Démos ${view} ${theme} : « Modifiée », phrase complète en infobulle et pour la lecture`,
+      );
       ok(
         (await p.locator(`${root} .fd-status`).count()) === 0,
         `Démos ${view} ${theme} : plus de point d’état`,

@@ -61,6 +61,7 @@ import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/for
 import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { LoadError, LoadStatus, SlowLine, useMainBusy, useSkeleton } from '../../components/Skeleton';
+import { DEMO_STATUS_TONE, type DemoStatusKey } from './demoStatus';
 import { DemosSkeleton } from './DemosSkeleton';
 import { Menu, endCheck, type MenuItem } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
@@ -739,10 +740,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     d.status === 'published' &&
     !!publishedAt[d.id] &&
     new Date(d.updated_at).getTime() - new Date(publishedAt[d.id]!).getTime() > 2000;
-  const statusOf = (d: Demo) => (isModified(d) ? 'modified' : d.status);
-  // BADGE-01 : pastille de statut (publiée en vert, modifiée en orange, brouillon et archivée en ardoise)
-  const toneOf = (d: Demo) =>
-    statusOf(d) === 'published' ? 'success' : statusOf(d) === 'modified' ? 'attention' : 'neutral';
+  const statusOf = (d: Demo): DemoStatusKey => (isModified(d) ? 'modified' : d.status);
+  const toneOf = (d: Demo) => DEMO_STATUS_TONE[statusOf(d)];
+  // « Modifiée » : la phrase complète en infobulle et pour les lecteurs d'écran
+  const hintOf = (d: Demo) => (statusOf(d) === 'modified' ? t('status.modifiedHint') : undefined);
 
   async function copyLink(d: Demo) {
     try {
@@ -1334,7 +1335,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                             )}
                             <td className="dt-md">
                               <span className="dt-status">
-                                <StatusBadge tone={toneOf(d)}>{t(`status.${statusOf(d)}`)}</StatusBadge>
+                                <StatusBadge tone={toneOf(d)} title={hintOf(d)} aria-description={hintOf(d)}>
+                                  {t(`status.${statusOf(d)}`)}
+                                </StatusBadge>
                                 {lockedIds.has(d.id) && (
                                   <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
                                     {t('rules.accessToFix')}
@@ -1413,7 +1416,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                             <Menu wide label={t('demos.actions', { title: d.title })} items={menuFor(d)} />
                           </div>
                           <div className="demo-meta">
-                            <StatusBadge tone={toneOf(d)}>{t(`status.${statusOf(d)}`)}</StatusBadge>
+                            <StatusBadge tone={toneOf(d)} title={hintOf(d)} aria-description={hintOf(d)}>
+                              {t(`status.${statusOf(d)}`)}
+                            </StatusBadge>
                             {lockedIds.has(d.id) && (
                               <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
                                 {t('rules.accessToFix')}

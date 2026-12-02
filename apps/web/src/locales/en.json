@@ -2422,7 +2422,10 @@
     "draft": "Draft",
     "published": "Published",
     "archived": "Archived",
-    "modified": "Modified"
+    "modified": "Modified",
+    "modifiedHint": "Unpublished changes",
+    "scheduled": "Scheduled",
+    "expired": "Link expired"
   },
   "publish": {
     "goStep": "Go to step {{n}}",
