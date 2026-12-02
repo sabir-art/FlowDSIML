@@ -18,11 +18,6 @@ import {
   Undo2,
   Languages,
   Lightbulb,
-  Pencil,
-  ChartColumn,
-  Mail,
-  Users,
-  Play,
   EyeOff,
 } from 'lucide-react';
 import { useMediaQuery } from '../../lib/useMediaQuery';
@@ -63,6 +58,7 @@ import { errorMessage } from '../../lib/errors';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useDemoEditor } from './useDemoEditor';
 import { EditorTitleState } from './EditorTitleState';
+import { EditorTabs } from './EditorTabs';
 import { Canvas, type Tool } from './Canvas';
 import { PreviewSwitch } from './vars/varPreview';
 import { SandboxPlan } from './html/SandboxPlan';
@@ -959,45 +955,14 @@ export function EditorPage() {
         </div>
         {/* Lot 3 : onglets segmentés au centre. Édition et Aperçu basculent sur place ; Analytics et Leads
             ouvrent les pages de la démo */}
-        <div className="ed-tabs">
-          <div className="ed-tabs__modes" role="radiogroup" aria-label={t('editor.mode')}>
-            {/* EDT-12 : le segmenté passe sur « Aperçu » pendant l'aperçu */}
-            <button
-              type="button"
-              aria-checked={!previewManifest}
-              role="radio"
-              onClick={() => setPreviewManifest(null)}
-            >
-              <Pencil aria-hidden="true" />
-              {t('editor.modeEdit')}
-            </button>
-            <button
-              type="button"
-              aria-checked={!!previewManifest}
-              role="radio"
-              onClick={() => preview()}
-              disabled={!editor.steps.length}
-            >
-              <Play aria-hidden="true" />
-              {t('editor.preview')}
-            </button>
-          </div>
-          {/* §9 : mêmes onglets que les autres vues de la démo */}
-          <Link to={`/demos/${demoId}/analytics`}>
-            <ChartColumn aria-hidden="true" />
-            {t('nav.analytics')}
-          </Link>
-          {can('leads.view') && (
-            <Link to={`/demos/${demoId}/leads`}>
-              <Mail aria-hidden="true" />
-              {t('kpi.leads')}
-            </Link>
-          )}
-          <Link to={`/demos/${demoId}/visitors`}>
-            <Users aria-hidden="true" />
-            {t('demoViews.visitors')}
-          </Link>
-        </div>
+        <EditorTabs
+          demoId={demoId}
+          previewing={!!previewManifest}
+          canPreview={!!editor.steps.length}
+          canLeads={can('leads.view')}
+          onEdit={() => setPreviewManifest(null)}
+          onPreview={() => preview()}
+        />
         <div className="ed-bar__r">
           {user && (
             <PresenceStack
