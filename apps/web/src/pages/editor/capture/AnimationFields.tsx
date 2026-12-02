@@ -222,7 +222,7 @@ export function AnimationFields({
                 disabled={readOnly}
                 onClick={() => patch({ duration: v })}
               >
-                {`${nf(v)}\u202fs`}
+                {`${nf(v)}\u00a0s`}
               </button>
             ))}
           </div>

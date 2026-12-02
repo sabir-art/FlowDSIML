@@ -1,12 +1,13 @@
 // E-mails P2 : textes du résumé, repris de apps/web/src/locales/fr.json (même texte que dans l'app).
-// Copie nécessaire (la fonction est déployée seule) ; un test de l'app vérifie qu'ils restent identiques.
+// Copie nécessaire (la fonction est déployée seule) ; un test de l'app vérifie qu'ils restent identiques,
+// à une différence près : un e-mail n'a que des espaces insécables U+00A0 (règle des espaces du 02/12).
 export const FR: Record<string, string> = {
-  'notifications.k_mention': '{{actor}} vous a mentionné·e dans « {{demo}} » · étape {{step}}',
-  'notifications.k_reply': '{{actor}} a répondu à votre commentaire · « {{demo}} » · étape {{step}}',
-  'notifications.k_comment': '{{actor}} a commenté « {{demo}} » · étape {{step}}',
-  'notifications.k_resolved': '{{actor}} a résolu votre commentaire · « {{demo}} » · étape {{step}}',
-  'notifications.k_invite': '{{actor}} vous invite à rejoindre « {{workspace}} »',
-  'notifications.k_lead': 'Nouveau lead sur « {{demo}} »',
+  'notifications.k_mention': '{{actor}} vous a mentionné·e dans « {{demo}} » · étape {{step}}',
+  'notifications.k_reply': '{{actor}} a répondu à votre commentaire · « {{demo}} » · étape {{step}}',
+  'notifications.k_comment': '{{actor}} a commenté « {{demo}} » · étape {{step}}',
+  'notifications.k_resolved': '{{actor}} a résolu votre commentaire · « {{demo}} » · étape {{step}}',
+  'notifications.k_invite': '{{actor}} vous invite à rejoindre « {{workspace}} »',
+  'notifications.k_lead': 'Nouveau lead sur « {{demo}} »',
   'notifications.someone': 'Un membre',
   'notifications.allDemos': 'toutes les démos',
   'notifications.alert_lead_one': '1 nouveau lead · {{demo}}',
@@ -20,10 +21,10 @@ export const FR: Record<string, string> = {
   'notifications.alert_quiz_failed_last_other':
     '{{count}} apprenants ont échoué au quiz à leur dernière tentative · {{demo}}',
   'notifications.alert_completion_below':
-    'Taux de complétion à {{value}} %, sous le seuil de {{threshold}} % · {{demo}}',
+    'Taux de complétion à {{value}} %, sous le seuil de {{threshold}} % · {{demo}}',
   'notifications.alert_views_above': '{{value}} vues en 24 h, au-dessus du seuil de {{threshold}} · {{demo}}',
   'notifications.alert_structure_below_goal':
-    'Une structure est à {{value}} % de personnes formées, sous l’objectif de {{threshold}} %',
+    'Une structure est à {{value}} % de personnes formées, sous l’objectif de {{threshold}} %',
   'demos.untitled': 'Nouvelle démo',
   'email.digest.subject_one': '1 nouvelle notification dans TutoClick',
   'email.digest.subject_other': '{{count}} nouvelles notifications dans TutoClick',

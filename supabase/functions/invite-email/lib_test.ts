@@ -85,7 +85,7 @@ Deno.test("recette 3 : Auth et e-mail direct en échec, l'envoi est rendu au bud
 });
 
 Deno.test(
-  'recettes 2, 4 et 8 : plafond, compte existant (réponse « sent » comme un e-mail), budget',
+  'recettes 2, 4 et 8 : plafond, compte existant (réponse « sent » comme un e-mail), budget',
   async () => {
     const by: Record<string, Reserve> = {
       [ID(1)]: mail('paul@acme.example', 'notify'),
@@ -108,7 +108,7 @@ Deno.test(
 );
 
 Deno.test(
-  'réinvitation, compte jamais confirmé : Auth renvoie son invitation, pas de second e-mail',
+  'réinvitation, compte jamais confirmé : Auth renvoie son invitation, pas de second e-mail',
   async () => {
     const { deps, calls } = fake(() => mail('nina@acme.example'));
     const r = await handle({ invitations: [ID(1)], appUrl: APP }, 'jwt-admin', deps);
@@ -165,10 +165,10 @@ Deno.test("e-mail direct : espace, invitant et lien seulement, texte venu de l'e
   assertEquals(m.html.includes('<b>&</b>'), false);
   assertEquals(m.html.split('href="https://app.tutoclick.example/#/invite/tok-1"').length, 3);
   assertEquals(
-    m.text.includes('Olga Exemple vous invite à rejoindre l’espace « Acme <b>&</b> Co » sur TutoClick.'),
+    m.text.includes('Olga Exemple vous invite à rejoindre l’espace « Acme <b>&</b> Co » sur TutoClick.'),
     true,
   );
-  assertEquals(m.text.includes('Accepter l’invitation : https://app.tutoclick.example/#/invite/tok-1'), true);
+  assertEquals(m.text.includes('Accepter l’invitation : https://app.tutoclick.example/#/invite/tok-1'), true);
   // Aucune image de suivi : la seule image est le logo
   assertEquals(m.html.split('<img').length, 2);
 });

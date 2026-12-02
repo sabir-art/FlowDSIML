@@ -81,7 +81,7 @@ describe('errorMessage', () => {
     });
     it('refus sans précision : message général, jamais « 8 caractères minimum »', async () => {
       expect(await msg({ code: 'weak_password', message: 'weak' })).toBe(
-        'Mot de passe refusé\u202f: choisissez-en un plus robuste.',
+        'Mot de passe refusé\u00a0: choisissez-en un plus robuste.',
       );
     });
     it('une autre erreur n’est pas prise pour une erreur de mot de passe', async () => {

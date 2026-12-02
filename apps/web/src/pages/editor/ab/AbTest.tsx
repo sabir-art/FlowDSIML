@@ -226,7 +226,7 @@ export function AbSection({
           </span>
           <span className="ab-card-name">{v === 'A' ? t('editor.ab.original') : test!.label_b}</span>
         </span>
-        <span className="ab-card-value">{rate === null ? '—' : `${rate}\u202f%`}</span>
+        <span className="ab-card-value">{rate === null ? '—' : `${rate}\u00a0%`}</span>
         <span className="help">
           {t(`editor.ab.of_${goal}`)} ·{' '}
           {t('editor.ab.visitors', { count: c?.visitors ?? 0, n: formatNumber(c?.visitors ?? 0) })}
