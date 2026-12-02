@@ -19,7 +19,7 @@ import {
   Webhook as WebhookIcon,
 } from 'lucide-react';
 import { SettingsShell } from '../SettingsShell';
-import { supabase } from '../../../lib/supabase';
+import { membersOf, webhookById } from './api';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
@@ -64,7 +64,7 @@ export function WebhookDetail() {
   const [secret, setSecret] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('webhooks').select('*').eq('id', id).maybeSingle();
+    const { data } = await webhookById(id);
     setHook((data as Webhook | null) ?? null);
     setLog(await listDeliveries(id));
   }, [id]);
@@ -73,7 +73,7 @@ export function WebhookDetail() {
   }, [load]);
   useEffect(() => {
     if (!hook?.created_by || !current) return;
-    void supabase.rpc('list_members', { p_workspace: current.id }).then(({ data }) => {
+    void membersOf(current.id).then(({ data }) => {
       const m = (data ?? []).find((x) => x.user_id === hook.created_by);
       setAuthor(m ? m.full_name || m.email : '');
     });
