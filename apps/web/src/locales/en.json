@@ -2088,6 +2088,8 @@
       "genAbout": "≈ {{n}} s",
       "genLang": "Demo language: {{lang}}.",
       "preview": "Preview",
+      "previewListen": "Play a preview (counts toward the voice quota)",
+      "previewBusy": "Preparing the preview…",
       "regenerate": "Regenerate",
       "use": "Use",
       "listenFirst": "Listen before keeping",

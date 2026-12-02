@@ -975,11 +975,11 @@
   padding: 0;
   background: transparent;
 }
-:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini) .vo-play {
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini, .vo-pv-row) .vo-play {
   width: 28px;
   height: 28px;
 }
-:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini) .vo-play svg {
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini, .vo-pv-row) .vo-play svg {
   width: 14px;
   height: 14px;
 }
@@ -2061,6 +2061,32 @@
 }
 :root .mk .ed-tool .vo-panel > .insp-region + * {
   margin-top: 12px;
+}
+/* L62 (02/12) : ligne Aperçu, la dernière de la région Synthèse (source v1-1.css, `.region .pv`) */
+:root .mk .ed-tool .insp-region .pv {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root .mk .ed-tool .insp-region .pv .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .insp-region .pv .vo-time {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+/* Préparation de l'aperçu : l'onde bat en opacité (MOTION-01), seul signe de chargement, gardé en mouvement réduit */
+:root .mk .ed-tool .insp-region .pv > span:has(> .vo-wave) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+:root .mk .ed-tool .insp-region .pv .vo-pv-wait {
+  animation: fd-wait var(--fd-motion-duration-pulse) ease-in-out infinite;
 }
 /* Liste sans valeur (« Aucun ») : texte gris, comme un texte indicatif (planche v1.1) */
 :root .mk .ed-tool .fd-sel.is-empty {
