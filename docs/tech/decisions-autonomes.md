@@ -643,3 +643,16 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
   `#/settings/members?invite={id}` (ligne en surbrillance). Sans invitation en cours (lien retiré), le lien
   ouvre Équipe sans surbrillance. La ligne n'entre dans le résumé que si « Demandes d'invitation » est coché
   pour l'e-mail (email_kind_wanted, déjà en place).
+
+## 2026-12-02 · INVITE-01 lot E (L11, e-mail d'invitation à une démo)
+
+- **Validité** (décision du chef) : le lien reste celui d'Auth ; l'e-mail écrit sa vraie durée (« valable
+  1 heure », `otp_expiry` via `DEFAULT_TTL_SECONDS`, ou `ACCESS_LINK_TTL_SECONDS`), pas « jusqu'au {date} ».
+- **Langue** (décision du chef) : profil de l'invitant (`profiles.locale`), sinon le français. Dette
+  « réglage de langue de démo » inscrite.
+- **Liens dans le message** : un espace sans chasse (U+200B) est inséré après « :// » et après chaque point,
+  en HTML et en texte brut, pour qu'aucun client de messagerie ne transforme une adresse en lien.
+- **Auteur du message** : quand une invitation porte un message, l'e-mail est signé par l'invitant d'origine,
+  même si un autre admin le renvoie (« Renvoyer » renvoie le même message, sous le même nom).
+- **Réinviter une adresse déjà invitée** avec un nouveau message remplace son message.
+- **Sans service d'envoi** : la modale n'envoie pas de message (le champ est inactif) ; rien n'est stocké.
