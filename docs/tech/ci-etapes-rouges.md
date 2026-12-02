@@ -20,6 +20,7 @@ les correctifs sont à appliquer par la session dev.
 | `cloche-build` | Nuit | Le workflow de nuit ne sert pas le build de production | Lead, correctif 5 |
 | `espacements` | Nuit | Plafond de 900 s par test, le test dure environ 1 140 s | Lead, correctif 5 |
 | `temps_reel_espace.test.sql` (pgTAP) | CI, autour de minuit | Test sensible à l'heure | Dev, correctif 6 |
+| `mouvement` | CI, par moments | Course : contrôle pris pendant les micro-transitions du mouvement réduit | Dev, correctif 7 (fait, 7b57d8f8) |
 
 Aucun de ces six derniers échecs ne révèle un défaut de l'app : quatre viennent des tests, deux du
 workflow de nuit. Les quatre correctifs de tests ont été vérifiés en local, sur des copies des
@@ -146,6 +147,17 @@ greatest(now() - interval '90 seconds', date_trunc('day', now() at time zone 'Eu
 ```
 
 Ce correctif n'a pas été lancé : il est à vérifier par le dev avec `supabase/tests/local/run.sh`.
+
+## Correctif 7 : `apps/web/e2e/mouvement.e2e.cjs` (fait, 7b57d8f8, accepté par le lead)
+
+**Cause.** En mouvement réduit, un garde-fou global donne à chaque élément `transition: all 0,01 ms`.
+Après la suppression d'une étape, une vague de ces micro-transitions arrive 100 à 200 ms plus tard.
+Le contrôle « aucune autre animation que des fondus » listait les animations à ce moment-là et
+pouvait les compter. Avec le zoom du canevas (VIDEO-ZOOM-01 §5), la vague tombait plus souvent
+pendant la mesure.
+
+**Correctif.** Le test attend la fin de ces micro-transitions avant de lister les animations. Les
+animations visibles restent toutes contrôlées : rien n'est assoupli.
 
 ## Les trois tests déjà corrigés par le dev
 
