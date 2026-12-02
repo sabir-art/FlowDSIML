@@ -352,3 +352,19 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   s'il était déjà à gauche). Le visiteur peut toujours le glisser.
 - **Publication** : `manifest.voice.orbPlace` n'est écrit qu'avec le lecteur Orbe et un coin choisi
   (migration 20261202100000). Sinon la clé est absente, et le lecteur garde la place automatique.
+
+## 02/12 · Fin de L62 (liste Langue, muet du visiteur, « Générer la voix », Texte lu)
+
+- **Liste Langue** : déjà livrée par INSPECTOR v1.1 (région Synthèse, drapeau dessiné, nom de la langue). INSPECTOR
+  prime sur L62 §1.2 : la liste garde la hauteur compacte de la planche, pas 40 px.
+- **« Générer la voix » à 40 px (L62 §1.5, §4)** : INSPECTOR v1.1 fixe les actions du panneau à 32 px (`.btn`,
+  « Régénérer la voix » compris). INSPECTOR prime : le bouton reste à 32 px.
+- **Muet du visiteur (L62 §3)** : déjà en place pour la Bulle et la Barre (bouton « Couper le son » avec
+  `aria-pressed`, touche M, choix gardé pour la visite ; e2e voix-off). Avec l'Orbe, la spec Orbe v4 (plus
+  récente que L62 §7) limite la pastille au temps et aux sous-titres : pas de bouton muet, la touche M coupe et
+  rétablit le son (e2e orbe-lecteur).
+- **Variables dans Texte lu** : le « Texte lu » d'une voix générée, vu depuis l'onglet Micro ou Fichier, était un
+  champ simple qui affichait `{{company}}`. C'est maintenant le champ à variables de l'onglet IA (pastilles). La
+  « Transcription » d'une voix enregistrée ou importée reste un champ texte, comme avant.
+- **Découpage** : la transcription est sortie dans `VoiceTranscript.tsx` (commit de déplacement seul), pour que
+  `VoiceFields.tsx` reste sous 600 lignes.

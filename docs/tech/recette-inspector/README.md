@@ -27,6 +27,7 @@ de l'application, ouvert à 1 440 px en thème clair, sur le faux Supabase et de
 | --- | --- | --- |
 | Aperçu et Position | `15-l62-voix-off-apercu-position.png` | à gauche le panneau `#voix-off-nouvelle-voix` de la source, à droite l'app (voix générée en place, nouvelle voix, lecteur Orbe) |
 | Orbe dans l'éditeur | `16-l62-orbe-dans-l-editeur.png` | à gauche la planche L62, à droite l'orbe dans l'aperçu (contour pointillé, mention), position Automatique |
+| Texte lu, variables | `18-l62-texte-lu-variables.png` | « Texte lu » d'une voix générée, vu depuis l'onglet Micro : la variable en pastille, comme dans l'onglet IA |
 | Orbe côté visiteur | `17-l62-orbe-visiteur-coin.png` | lecteur public, position « En haut à gauche », à 16 px du cadre de l'étape |
 
 Écarts connus : voir l'entrée « L62 : Aperçu et Position du lecteur » de `docs/tech/decisions-autonomes.md`.
