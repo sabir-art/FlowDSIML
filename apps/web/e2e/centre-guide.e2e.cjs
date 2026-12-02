@@ -54,6 +54,14 @@ function measure() {
     sr: steps.map((s) => s.querySelector('.sr-only')?.textContent ?? ''),
     above:
       card.getBoundingClientRect().bottom <= document.querySelector('.cfg14').getBoundingClientRect().top,
+    // Recette UX : même écart qu'entre deux sections de la colonne (20 px)
+    gapBelow: Math.round(
+      document.querySelector('.cfg14').getBoundingClientRect().top - card.getBoundingClientRect().bottom,
+    ),
+    gapSections: (() => {
+      const kids = [...document.querySelectorAll('.cfg14 .col > *')].map((x) => x.getBoundingClientRect());
+      return Math.round(kids[1].top - kids[0].bottom);
+    })(),
     wide:
       Math.abs(
         card.getBoundingClientRect().width - document.querySelector('.cfg14').getBoundingClientRect().width,
@@ -98,6 +106,10 @@ function measure() {
       `${width} vide : « Plus tard » lu`,
     );
     ok(m.above && m.wide, `${width} : carte au-dessus des deux colonnes, sur toute la largeur`);
+    ok(
+      m.gapBelow === m.gapSections,
+      `${width} : écart guide / colonnes = écart entre sections (${m.gapBelow} / ${m.gapSections} px)`,
+    );
     ok(
       m.columns === m.width >= 880,
       `${width} : ${m.columns ? '3 colonnes' : 'liste'} pour ${m.width} px intérieurs (seuil 880)`,
