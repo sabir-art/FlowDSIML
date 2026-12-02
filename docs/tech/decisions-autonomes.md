@@ -518,3 +518,17 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   L'e2e mouvement vérifie ce fondu (0,12 s, opacité seule) au lieu de « aucune animation ». Les toasts n'ont pas
   d'animation : rien à changer.
 
+## 02/12 : INVITE-01, lot A (base)
+
+- **Traces plutôt que suppression douce** : retirer une invitation reste une suppression (Members.tsx inchangé) ;
+  un déclencheur garde le jeton dans `invitation_tombstones` (cas b « annulée »). Un nouveau jeton (renvoi, lot C)
+  y garde l'ancien (cas e′ « remplacé »). Aucune politique : seule `invitation_status` (security definer) la lit.
+- **invitation_status(p_token)** : `invalid`, `pending`, `expired`, `accepted`, `wrong_account`, `revoked`,
+  `replaced`. Jeton mal formé et inconnu : même réponse `{"state":"invalid"}`. Seuls l'espace, « Prénom I. » et
+  l'adresse masquée (`c••••@domaine`) sortent ; le rôle seulement pour `pending` (texte d'acceptation actuel).
+- **Accepté** : l'état est rendu à qui détient le lien (nom de l'espace seulement), pour que la personne qui l'a
+  accepté le retrouve même déconnectée.
+- **get_invitation** rend désormais l'adresse masquée (§4 : jamais d'adresse complète).
+- **Types** : `database.ts` est un fichier généré, non modifié à la main ; la RPC n'est pas encore appelée par l'app
+  (lot B). Régénération demandée au chef.
+
