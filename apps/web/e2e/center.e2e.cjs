@@ -475,9 +475,12 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       (await pub.isDisabled()) && (await pub.getAttribute('aria-describedby')) === 'cfg-why',
       'L14-09 : publication désactivée, raison liée',
     );
+    // Guide v2 (centre-formation-clarte §2.4) : à l'état vide, le guide remplace l'avertissement ; la raison
+    // liée au bouton est l'étape « à faire maintenant »
     ok(
-      (await v.locator('.warn14').textContent()).includes('au moins une formation visible'),
-      'L14-09 : avertissement',
+      (await v.locator('.warn14').count()) === 0 &&
+        (await v.locator('#cfg-why').textContent()).includes('Créez une formation'),
+      'L14-09 : raison dans le guide, sans avertissement en double',
     );
     // EMPTY-01 : état vide commun, aperçu d'une formation ; « Gérer les formations » reste dans la barre
     ok(

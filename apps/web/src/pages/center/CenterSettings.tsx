@@ -19,6 +19,8 @@ import { check, useAction } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
 import { PLAYER_URL } from '../../lib/env';
 import { DemoCenterCard } from './DemoCenterCard';
+import { CenterGuide, guideSteps, useGuideHidden } from './CenterGuide';
+import { useAuth } from '../../auth/AuthProvider';
 import { VisibleCoursesCard } from './VisibleCoursesCard';
 import { CenterPreviewPane } from './CenterPreviewPane';
 import { CenterFooterCard } from './CenterFooterCard';
@@ -66,6 +68,7 @@ const ratio = (n: number) => n.toFixed(1).replace('.', ',');
 export function CenterSettings() {
   const { t } = useTranslation();
   const { current, can } = useWorkspace();
+  const { user } = useAuth();
   const toast = useToast();
   const { error, run, busy } = useAction();
   const ws = current?.id ?? '';
@@ -84,6 +87,8 @@ export function CenterSettings() {
   const [brandInput, setBrandInput] = useState('');
   const [password, setPassword] = useState('');
   const [managing, setManaging] = useState(false);
+  /** Guide : « Créer une formation » ouvre la même fenêtre, sur le champ de la nouvelle formation. */
+  const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const saveTimer = useRef<number | undefined>(undefined);
   const allowed = can('members.manage');
@@ -214,6 +219,10 @@ export function CenterSettings() {
   );
   const canPublish = publishable(draft, paths);
   const pending = row?.published ? pendingChanges(row.draft, row.published) : null;
+  // Guide v2 : 3 étapes calculées (formations, formations visibles, publication) ; masqué pour un catalogue
+  const steps = guideSteps({ courses: paths.length, publishable: canPublish, published: !!row?.published });
+  const guide = useGuideHidden(user?.id, ws);
+  const showGuide = loaded && draft.kind !== 'demo' && !(guide.hidden && steps.every((x) => x === 'done'));
   const url = centerUrl(PLAYER_URL, row?.slug ?? slug);
 
   // Couleur principale du centre (la couleur d'accent a été retirée : la clé stockée est ignorée)
@@ -363,9 +372,22 @@ export function CenterSettings() {
         />
       )}
 
+      {showGuide && (
+        <CenterGuide
+          steps={steps}
+          onManage={() => setManaging(true)}
+          onCreate={() => {
+            setCreating(true);
+            setManaging(true);
+          }}
+          onHide={guide.hide}
+        />
+      )}
+
       <div className="cfg14">
         <div className="col">
-          {!canPublish && loaded && (
+          {/* Le guide dit déjà ce qu'il manque : pas d'avertissement en double */}
+          {!canPublish && loaded && !showGuide && (
             <div className="warn14" id="cfg-why">
               <TriangleAlert aria-hidden="true" />
               <span>{t('center.noVisible')}</span>
@@ -718,8 +740,10 @@ export function CenterSettings() {
         <PathsDialog
           wsId={ws}
           counts={counts}
+          create={creating}
           onClose={() => {
             setManaging(false);
+            setCreating(false);
             void load();
           }}
         />

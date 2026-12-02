@@ -29,9 +29,12 @@ type DemoInfo = { steps: number; quiz: boolean; threshold: number };
 export function PathsDialog({
   wsId,
   counts,
+  create = false,
   onClose,
 }: {
   wsId: string;
+  /** Guide du Centre de formation : ouverte sur le champ de la nouvelle formation. */
+  create?: boolean;
   /** Apprenants par formation et par structure (calculés par la page). */
   counts: { paths: Record<string, number>; structures: Record<string, number> };
   onClose: () => void;
@@ -256,6 +259,7 @@ export function PathsDialog({
                 ))}
                 <PathNewForm
                   wsId={wsId}
+                  autoFocus={create}
                   run={run}
                   onCreated={async (p) => {
                     await load();

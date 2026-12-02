@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
@@ -12,16 +12,25 @@ type Path = Tables<'paths'>;
 /** L13-07 : champ « Nom de la nouvelle formation » de la fenêtre « Formations et structures ». */
 export function PathNewForm({
   wsId,
+  autoFocus = false,
   run,
   onCreated,
 }: {
   wsId: string;
+  autoFocus?: boolean;
   run: (fn: () => Promise<void>) => Promise<unknown>;
   onCreated: (p: Path) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
   const [newTitle, setNewTitle] = useState('');
+  const field = useRef<HTMLInputElement>(null);
+  // Guide du centre : la fenêtre s'ouvre sur ce champ (après la mise au point de la fenêtre elle-même)
+  useEffect(() => {
+    if (!autoFocus) return;
+    const id = requestAnimationFrame(() => field.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [autoFocus]);
   return (
     <form
       className="gm-new"
@@ -47,6 +56,7 @@ export function PathNewForm({
         placeholder={t('learners.paths.newTitle')}
         aria-label={t('learners.paths.newTitle')}
         maxLength={160}
+        ref={field}
         value={newTitle}
         onChange={(e) => setNewTitle(e.target.value)}
       />

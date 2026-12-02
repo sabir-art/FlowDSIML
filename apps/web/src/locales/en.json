@@ -4307,7 +4307,9 @@
       "hide": "Hide the guide",
       "done": "Done",
       "now": "To do now",
-      "later": "Later"
+      "later": "Later",
+      "label": "Getting the training centre started",
+      "allDone": "<b>All 3 steps are done.</b> Your centre is published; learner progress is in Learners."
     }
   },
   "export": {
