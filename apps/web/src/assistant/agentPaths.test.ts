@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { agent } from '@flowdsiml/core';
-import fr from '../../locales/fr.json';
-import en from '../../locales/en.json';
+import fr from '../locales/fr.json';
+import en from '../locales/en.json';
 
 const get = (o: unknown, key: string) =>
   key

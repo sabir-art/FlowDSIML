@@ -97,17 +97,24 @@ Supabase pendant les e2e de la zone est la même avant et après.
 
 Ces chantiers suivent les découpages de la famille 2 sur la même zone : on ne gèle chaque dossier qu'une fois.
 
+**Intention (ajoutée le 2 décembre).** Le propriétaire prévoit de remplacer Supabase par une base PostgreSQL directe.
+Chaque module de zone est donc écrit pour que ce remplacement ne touche que ces modules : aucun appel à Supabase ne
+reste dans un composant. Un module par zone suffit, sans couche générique en plus.
+
 ### Famille 4 : divers
 
 | N° | Chantier | Durée |
 |---|---|---|
 | A1 | Dépendances entre dossiers : casser les 2 boucles d'import, règle ESLint « `components/`, `lib/` et `help/` n'importent pas `pages/` » (audit 2.3) | 1 |
-| A2 | Garde de dérive de `database.ts` par rapport aux migrations (dette du 2 décembre) | 0,5 |
-| A3 | Garde des migrations destructrices ; test de parité des règles copiées dans les fonctions Edge (audit 6.5, 2.4) | 1 |
+| A2 | Garde de dérive de `database.ts` par rapport aux migrations (dette du 2 décembre). **Fait le 2 décembre** | 0,5 |
+| A3 | Garde des migrations destructrices ; test de parité des règles copiées dans les fonctions Edge (audit 6.5, 2.4). **Fait le 2 décembre** : `scripts/check-migrations-destructives.mjs` et `scripts/check-parite-regles.mjs` | 1 |
 | A4 | Traductions : découper `fr.json` et `en.json` par zone (audit 3.3) | 1 |
 | A5 | Tests : ESLint sur `e2e/`, garde du faux Supabase (audit 4.2, 6.3) | 1 |
 | A6 | Dépendances : mises à jour mineures et correctifs seulement (audit 4.1) | 0,5 |
-| A7 | CI : cache Turbo, actions épinglées (audit 8.3, 4.3) | 0,5 |
+| A7 | CI : cache Turbo, actions épinglées (audit 8.3, 4.3). **Fait le 2 décembre** pour `ci.yml` (empreintes, durées maximales) ; cache Turbo écarté, `deploy.yml` laissé au chef d'orchestre | 0,5 |
+| S1 | Sécurité : revue des 7 fonctions Edge sans jeton, tests de refus manquants (audit 7.3). **Placé en tête, à la demande du chef d'orchestre.** Résultat : `docs/tech/securite-fonctions-edge.md` | 0,5 |
+| S2 | Sortir la logique de `track` et `open-demo` dans un fichier testable, puis tests de refus. **Fait le 2 décembre** | 1 |
+| S3 | E-mails : un seul envoi dans `_shared` (trois copies aujourd'hui : `notify-email`, `access-email`, `invite-email`), pour changer de fournisseur en un endroit | 0,5 |
 | A8 | Classes CSS mortes repérées par le chantier (5 dans l'éditeur) : suppression, avec preuve par l'instantané | 0,5 |
 
 **Total estimé** : environ 35 journées d'agent au plafond. Au rythme constaté sur l'éditeur, nettement moins.
@@ -136,6 +143,22 @@ n'envoie le suivant qu'après une CI verte de `main`.
 | Mises à jour majeures de dépendances | Risque de changement de comportement | Une par une, chacune dans son lot |
 | Fonctions Edge sans jeton, CORS (audit 7.3) | Restreindre le CORS peut casser une intégration cliente | Faire le tableau et les tests de refus ; ne restreindre qu'après accord |
 | `maquette.css` qui n'est plus la sortie de son générateur | Touche le circuit de l'UX | Voir `docs/tech/dettes.md` |
+
+### À faire lors de la migration d'infrastructure
+
+Le propriétaire prévoit un vrai nom de domaine, une base PostgreSQL directe à la place de Supabase, et Azure pour les
+e-mails à la place de Brevo. Tout ce qui en dépend est reporté à ce moment-là : lecteur sur une origine séparée, CSP
+stricte liée aux domaines, CORS restreint à des origines fixes, secret dédié pour les liens d'accès. Les chantiers
+D1 à D4 (accès aux données) et S3 (envoi des e-mails) préparent cette migration.
+
+## 6 bis. Constats faits en cours de route (2 décembre)
+
+- **C3 abandonné** : découper `inspector.css` donne un build identique, mais ajoute 23 écarts au garde sans rien
+  isoler (un seul composant derrière ce fichier).
+- **C2 et C4 rapportent peu** : sur 608 blocs de `maquette-ajouts.css`, 15 pouvaient rejoindre sans risque la feuille
+  de leur classe (fait) ; pour `app.css`, 3 sur 470 (non fait). Les feuilles des écrans sont chargées à la demande,
+  ces deux fichiers partout : déplacer une règle peut la faire manquer sur un écran.
+- **G1 attend** le lot du dev sur `DistributeDialog` ; **C6 et G3 attendent** son lot sur les Paramètres.
 
 ## 7. Fin du rangement
 

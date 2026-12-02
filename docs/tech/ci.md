@@ -8,7 +8,7 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 |---|---|---|
 | Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, tests Deno | environ 2 min 30 |
 | Secrets | gitleaks sur tout l'historique | 30 s |
-| Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests | 1 min 30 |
+| Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests, puis `database.ts` comparé au schéma obtenu (`scripts/check-db-types.mjs`) | 1 min 30 |
 | Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 14 min 30 à 19 min 50 par part |
 | E2E publication | éditeur vers lecteur | 2 à 4 min |
 | Instantané des styles | branches `claude/chantier*` et `claude/rangement*` seulement : styles calculés du build de la branche comparés à ceux de son point de départ sur `main` (`e2e/styles-instantane.cjs`) | 12 min 30 (mesuré le 2 décembre) |
@@ -67,3 +67,19 @@ déployé avant que le dernier ait fini sa CI. Intégrer par lots.
 ## Règle : `main` rouge, on s'arrête
 
 Voir `CLAUDE.md` et `docs/tech/deploiement.md`.
+
+## Actions épinglées et durées maximales
+
+Dans `ci.yml`, chaque action est appelée par l'empreinte de son commit, avec la version en commentaire
+(`actions/checkout@11d5960a… # v4.4.0`). Une étiquette comme `@v4` peut être déplacée par son auteur ; une
+empreinte, non. Pour mettre une action à jour : lire la nouvelle empreinte avec
+`git ls-remote https://github.com/<auteur>/<action> 'refs/tags/v<version>^{}' 'refs/tags/v<version>'`
+(la ligne `^{}` quand elle existe, sinon l'autre), puis remplacer l'empreinte et le commentaire partout.
+
+Chaque tâche a une durée maximale (`timeout-minutes`), environ quatre fois sa durée habituelle : une tâche bloquée
+s'arrête seule au lieu d'occuper un exécuteur pendant six heures.
+
+Les trois autres workflows gardent leurs étiquettes : `deploy.yml` n'est modifié que par le chef d'orchestre.
+Le cache de Turbo n'est pas branché : la tâche « Lint, types, tests, build » dure deux minutes, le gain serait
+faible (audit 8.3).
+

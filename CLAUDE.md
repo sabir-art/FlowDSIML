@@ -47,7 +47,8 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
   sélecteur commence par une classe de cette zone (`.cap-anim .help`). Le garde `scripts/check-css-scope.mjs`
   le vérifie ; une règle de l'éditeur va dans la feuille de sa sous-fonction, jamais dans `editor.css`.
 - Ne touche pas à `packages/ui`, `apps/web/src/styles/` ni `apps/web/src/app.css` sans que le lot le prévoie.
-- `components/`, `lib/` et `help/` n'importent pas `pages/`. N'ajoute aucun nouvel import dans ce sens.
+- `components/`, `lib/` et `help/` n'importent pas `pages/` : ESLint le refuse. Ce qui dépend d'un écran vit avec lui
+  (`pages/`, ou `assistant/` pour l'assistant de l'éditeur).
 - Accès aux données : regroupe les appels à Supabase d'une zone, n'en disperse pas de nouveaux dans les composants.
 - Textes : dans `locales/fr.json` et `en.json`, jamais en dur. Respecte `docs/ux/microcopy.md`.
 - Fichiers générés, à ne jamais éditer à la main : `packages/ui/src/tokens.css`,
@@ -62,6 +63,8 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
 - Toute nouvelle table a la RLS activée. Toute fonction `security definer` fixe `search_path`
   et retire les droits de `public`.
 - Une instruction destructrice (`drop`, `truncate`, `delete` sans condition) demande l'accord du propriétaire.
+  Le garde `scripts/check-migrations-destructives.mjs` la refuse sans la mention `-- destructif : accepté (raison)`
+  sur la ligne du dessus.
 - Ne lance jamais de migration ni d'écriture sur la production depuis une session.
 
 ## Sécurité

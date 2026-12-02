@@ -16,7 +16,7 @@ import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { AiModelsSection } from './AiModelsSection';
-import '../../components/ai/ai.css';
+import '../../assistant/ai.css';
 
 /** Fonctions à venir, listées sous les cases (§2) : toujours désactivées, mention « Bientôt ». */
 const SOON = [{ k: 'images' }] as const;

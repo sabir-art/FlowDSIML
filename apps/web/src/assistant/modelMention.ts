@@ -1,4 +1,4 @@
-import type { AiModelChoice, AssistantModel } from '../../lib/ai';
+import type { AiModelChoice, AssistantModel } from '../lib/ai';
 
 /**
  * Nom affiché dans la mention « Généré par IA (…) » d'une réponse de l'assistant (AGENT-01 61fbd25) : le réglage

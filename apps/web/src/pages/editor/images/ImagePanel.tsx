@@ -41,7 +41,7 @@ import {
   needsAlt,
   reorder,
   type ImageLayer,
-} from './layers';
+} from '../../../lib/layers';
 import { LAYER_ACCEPT, useLayerEdit, useLayerImport } from './useLayerActions';
 
 /** Groupe de boutons radio : les flèches changent le choix et déplacent le focus (COMP-01). */

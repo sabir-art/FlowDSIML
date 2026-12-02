@@ -13,7 +13,7 @@ import {
   resizeRect,
   type ImageLayer,
   type Rect,
-} from './layers';
+} from '../../../lib/layers';
 import { useLayerEdit } from './useLayerActions';
 
 const HANDLES = [

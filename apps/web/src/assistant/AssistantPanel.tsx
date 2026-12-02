@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { OrbState } from '@flowdsiml/orb';
-import { Orb } from '../Orb';
+import { Orb } from '../components/Orb';
 import { useTranslation } from 'react-i18next';
 import { FileText, History, Sparkles } from 'lucide-react';
 import { Composer } from '@flowdsiml/ui';
-import type { DemoEditor } from '../../pages/editor/useDemoEditor';
-import { asSettings } from '../../pages/editor/types';
-import { useToast } from '../Toast';
+import type { DemoEditor } from '../pages/editor/useDemoEditor';
+import { asSettings } from '../pages/editor/types';
+import { useToast } from '../components/Toast';
 import {
   AiRequestError,
   aiBlock,
@@ -15,15 +15,15 @@ import {
   useAiStatus,
   useAssistantModels,
   type AiModelChoice,
-} from '../../lib/ai';
+} from '../lib/ai';
 import { ModelPicker } from './ModelPicker';
 import { mentionModelLabel } from './modelMention';
 import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
 import { AiSpellAll } from './AiSpellAll';
 import { useAiQuotaGate } from './AiQuotaDialog';
-import type { StepRow } from '../../pages/editor/types';
-import { VarText } from '../VarChip';
-import { useVarCatalog } from '../../lib/varCatalog';
+import type { StepRow } from '../pages/editor/types';
+import { VarText } from '../components/VarChip';
+import { useVarCatalog } from '../lib/varCatalog';
 import './ai.css';
 
 type Change = { id: string; text: string; before: string; n: number; state?: 'applied' | 'ignored' };

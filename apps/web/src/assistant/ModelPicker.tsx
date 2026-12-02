@@ -2,8 +2,8 @@ import { Check, ChevronDown, ChevronRight, Sparkles } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import type { AiModelChoice, AssistantModel } from '../../lib/ai';
-import { getPortal } from '../../lib/floating';
+import type { AiModelChoice, AssistantModel } from '../lib/ai';
+import { getPortal } from '../lib/floating';
 
 /**
  * Retours client, planche 3 : pilule du modèle dans le champ de l'assistant (« Auto » par défaut) et son

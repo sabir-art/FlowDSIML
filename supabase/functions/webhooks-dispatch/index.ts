@@ -12,7 +12,7 @@
 // Déployée sans vérification JWT par la plateforme : chaque mode vérifie lui-même son accès.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
-import { deliver, purgeOrphans, safeEqual, type Delivery, type Orphan } from './lib.ts';
+import { accessMode, deliver, purgeOrphans, type Delivery, type Orphan } from './lib.ts';
 import { pinnedFetch } from './pinned.ts';
 import { postSlack, type SlackMessage } from './slack.ts';
 
@@ -138,7 +138,8 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'method' });
   const auth = req.headers.get('authorization') ?? '';
   const secret = Deno.env.get('WEBHOOKS_DISPATCH_SECRET') ?? '';
-  if (secret && safeEqual(auth, `Bearer ${secret}`)) {
+  const mode = accessMode(auth, secret);
+  if (mode === 'scheduled') {
     // L25 : purge planifiée des vidéos orphelines (même secret, appel distinct de pg_cron)
     const body = (await req.json().catch(() => null)) as { task?: unknown } | null;
     if (body?.task === 'purge_videos') return purgeVideos();
@@ -146,7 +147,6 @@ Deno.serve(async (req) => {
     if (body?.task === 'slack') return slackScheduled();
     return scheduled();
   }
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!token) return json(401, { error: 'auth' });
-  return immediate(req, token);
+  if (mode === 'refused') return json(401, { error: 'auth' });
+  return immediate(req, auth.slice(7));
 });

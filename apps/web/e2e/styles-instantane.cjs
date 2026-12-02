@@ -14,7 +14,8 @@
  * Variables : THEMES=light,dark  WIDTHS=1440,390  CONC=3 (écrans en parallèle)  ESSAIS=3
  *   PARCOURS=liste        la version à vérifier arrive sur l'écran depuis la liste des démos (ordre de
  *   PARCOURS_BASE=liste   chargement des feuilles différent d'une arrivée directe) ; idem pour la base.
- * Un écran qui diffère est rouvert (ESSAIS fois au plus) : seule une différence qui se répète est un échec.
+ * Chaque page est comparée une fois stable (settle). Un écran qui diffère au premier passage est rouvert à la
+ * fin, seul, ESSAIS fois au plus : seule une différence qui se répète est un échec.
  */
 const { chromium } = require('playwright');
 const { APP_PAGES, appPage } = require('./a11y.e2e.cjs');
@@ -87,8 +88,47 @@ function detail(wanted) {
   });
 }
 
+/**
+ * Attend que la page ne bouge plus : même nombre d'éléments et mêmes classes sur trois relevés de suite, à
+ * 250 ms d'écart (8 s au plus). Sans cela, deux pages saisies à des instants différents de leur chargement
+ * (liste pas encore arrivée, « Enregistrement… » pas encore passé à « Enregistré ») paraissent différentes.
+ */
+async function settle(p) {
+  let last = '';
+  let same = 0;
+  for (let i = 0; i < 32 && same < 2; i++) {
+    const sig = await p.evaluate(() => {
+      let h = 0;
+      const els = document.body.querySelectorAll('*');
+      for (const el of els) {
+        const c = typeof el.className === 'string' ? el.className : '';
+        for (let k = 0; k < c.length; k++) h = (Math.imul(h, 31) + c.charCodeAt(k)) | 0;
+        h = (Math.imul(h, 31) + el.tagName.length) | 0;
+      }
+      return `${els.length}.${h}`;
+    });
+    same = sig === last ? same + 1 : 0;
+    last = sig;
+    if (same < 2) await p.waitForTimeout(250);
+  }
+}
+
 /** Compare deux pages ouvertes sur le même écran. Renvoie { n, diffs } (diffs : lignes lisibles). */
 async function comparePages(pa, pb) {
+  // Les deux pages n'arrivent pas au même instant au même état (fenêtre qui s'ouvre, liste qui arrive,
+  // « Enregistrement… » puis « Enregistré »). Une différence est donc relue, sur les mêmes pages, jusqu'à
+  // 6 fois en 10 s environ : une vraie différence de style ou de structure, elle, ne disparaît pas.
+  let r;
+  for (let n = 0; n < 6; n++) {
+    await Promise.all([settle(pa), settle(pb)]);
+    r = await compareOnce(pa, pb);
+    if (!r.diffs.length) break;
+    await pa.waitForTimeout(700);
+  }
+  return r;
+}
+
+async function compareOnce(pa, pb) {
   const [a, b] = await Promise.all([pa.evaluate(collect), pb.evaluate(collect)]);
   if (a.length !== b.length || a.some((x, i) => x[2] !== b[i][2] || x[1] !== b[i][1])) {
     const i = a.findIndex((x, k) => !b[k] || x[2] !== b[k][2] || x[1] !== b[k][1]);
@@ -257,20 +297,14 @@ async function compareScreen(b, s, theme) {
   let elements = 0;
   let states = 0;
   let retried = 0;
-  const run = async (s) => {
-    let last;
-    for (let n = 1; n <= ESSAIS; n++) {
-      try {
-        last = await compareScreen(b, s, s.theme);
-      } catch (e) {
-        last = [{ label: '', n: 0, diffs: [`comparaison impossible (${e.message.split('\n')[0]})`] }];
-      }
-      if (last.every((r) => !r.diffs.length)) break;
-      if (n < ESSAIS) {
-        retried++;
-        console.log(`    (réouverture : ${s.label}, essai ${n} différent)`);
-      }
+  const attempt = async (s) => {
+    try {
+      return await compareScreen(b, s, s.theme);
+    } catch (e) {
+      return [{ label: '', n: 0, diffs: [`comparaison impossible (${e.message.split('\n')[0]})`] }];
     }
+  };
+  const report = (s, last) => {
     for (const r of last) {
       states++;
       elements += r.n;
@@ -279,12 +313,32 @@ async function compareScreen(b, s, theme) {
       for (const d of r.diffs) console.log(`    ${d}`);
     }
   };
+  // Premier passage : CONC écrans à la fois. Un écran qui diffère n'est pas encore un échec : sous charge,
+  // les deux pages peuvent finir dans deux états différents (fenêtre pas ouverte, onglet pas encore actif).
+  const later = [];
+  const run = async (s) => {
+    const last = await attempt(s);
+    if (last.every((r) => !r.diffs.length)) report(s, last);
+    else later.push(s);
+  };
   const queue = [...todo];
   await Promise.all(
     Array.from({ length: CONC }, async () => {
       for (let s = queue.shift(); s; s = queue.shift()) await run(s);
     }),
   );
+  // Second passage : les écrans qui différaient sont rouverts un par un, machine au calme, ESSAIS fois au
+  // plus. Une vraie différence se répète à chaque fois ; elle seule est un échec.
+  for (const s of later) {
+    let last;
+    for (let n = 1; n <= ESSAIS; n++) {
+      retried++;
+      console.log(`    (réouverture au calme : ${s.label}, essai ${n} sur ${ESSAIS})`);
+      last = await attempt(s);
+      if (last.every((r) => !r.diffs.length)) break;
+    }
+    report(s, last);
+  }
   await b.close();
   console.log(
     `\n${bad} état(s) différent(s) sur ${states} (${elements} styles d'éléments comparés, ${retried} réouverture(s)) ; ` +

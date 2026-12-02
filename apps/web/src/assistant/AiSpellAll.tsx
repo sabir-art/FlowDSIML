@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, X } from 'lucide-react';
-import type { DemoEditor } from '../../pages/editor/useDemoEditor';
-import { useToast } from '../Toast';
-import { AiRequestError, aiBlock, callAi, lostVariables, useAiStatus } from '../../lib/ai';
+import type { DemoEditor } from '../pages/editor/useDemoEditor';
+import { useToast } from '../components/Toast';
+import { AiRequestError, aiBlock, callAi, lostVariables, useAiStatus } from '../lib/ai';
 import { markAiApplied, useBlockText } from './AiWrite';
 import './ai.css';
 

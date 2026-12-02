@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, VariableRow } from './types';
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
-import { asLayers } from './images/layers';
+import { asLayers } from '../../lib/layers';
 import { createSaveQueue, type SaveState } from './saveQueue';
 
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';

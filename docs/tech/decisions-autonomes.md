@@ -696,6 +696,91 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Surbrillance** : `surface-selected`, effacée au bout de 2 s en `calc(base × 3)` (600 ms, aucun jeton de
   600 ms), 0 ms en mouvement réduit.
 
+## 02/12 : rangement, chantier S1 (sécurité des fonctions Edge)
+
+- **Aucun trou trouvé** dans les sept fonctions déployées sans vérification de jeton : chacune porte sa protection.
+  Tableau et faiblesses connues : `docs/tech/securite-fonctions-edge.md`.
+- **Seul changement de code** : la porte d'entrée de `webhooks-dispatch` est sortie dans `lib.ts` (`accessMode`), à
+  l'identique, pour pouvoir la tester. Trois tests ajoutés.
+- **Non fait, exprès** : restreindre le CORS (dépend du futur domaine), tester `track` et `open-demo` (il faut d'abord
+  sortir leur logique du fichier d'entrée : chantier S2).
+
+## 02/12 : rangement, chantier A1 (le code partagé n'importe plus les écrans)
+
+- **Quatre déplacements, un commit chacun** : `pages/console/platform.ts` → `lib/platform.ts` ;
+  `pages/editor/ShortcutsDialog.tsx` → `components/ShortcutsDialog.tsx` ; `pages/editor/images/layers.ts` (et son
+  test) → `lib/layers.ts` ; `components/ai/` → `assistant/`.
+- **Pourquoi `assistant/` et pas `components/`** : ces fichiers dépendent de l'éditeur (`useDemoEditor`, types du
+  modèle). Ce n'est pas du code partagé, c'est une fonctionnalité de l'éditeur. C'est le choix de l'audit (étape C3).
+- **Conséquence pour l'agent A1-A4** : le dossier prévu pour ses exécuteurs devient `apps/web/src/assistant/agent`. Le
+  garde 14 bis de `packages/core` et `docs/tech/assistant-agent.md` sont mis à jour. `docs/ux/composants.md` cite
+  encore `components/ai/…` : c'est un document de l'UX, je ne l'ai pas touché.
+- **Règle ESLint** `no-restricted-imports` sur `components/`, `lib/` et `help/` : un essai d'import interdit est refusé.
+- **Preuve** : build de production identique à l'octet avant et après (279 fichiers).
+
+## 02/12 : rangement, chantier S3 (un seul envoi d'e-mail)
+
+- **`supabase/functions/_shared/email.ts`** : `sendMail` est le seul endroit qui connaît le fournisseur (Brevo). Les
+  trois copies de l'appel (`notify-email`, `access-email`, `invite-email`) l'appellent. Changer de fournisseur se
+  fera dans ce fichier.
+- **Les trois fonctions d'envoi gardent leur nom et leur signature** (`sendBrevo`, `sendAccessMail`,
+  `sendInviteMail`) : elles ne font plus que passer la main. Ainsi aucun appelant ni aucun test existant ne change,
+  et ces tests, restés tels quels, prouvent que la requête envoyée est la même.
+- **Réglages inchangés** : `BREVO_API_KEY` et `EMAIL_FROM` gardent leur nom. Les renommer sera à faire lors du passage
+  à Azure, avec le propriétaire.
+
+## 02/12 : rangement, chantier S2 (`track` et `open-demo` testables)
+
+- **Logique sortie dans `logic.ts`**, sur le modèle d'`open-center` : `index.ts` ne garde que les accès à la
+  plateforme (base, stockage, Auth, réglages). Le code est déplacé ligne à ligne, dans le même ordre ; pour
+  `open-demo`, par remplacement exact des seuls appels à la plateforme.
+- **17 tests de refus** (8 pour `track`, 9 pour `open-demo`), ajoutés à l'étape Deno de `ci.yml`.
+- **Non changé, exprès** : un corps JSON valant `null` fait toujours échouer `open-demo` par une erreur interne
+  (réponse 500), comme avant. C'est sans conséquence, mais ce n'est pas un comportement voulu : à corriger dans un lot
+  de fonctionnalité, pas dans un déplacement.
+- **Limite de la preuve** : ces fonctions ne tournent pas dans les e2e (le faux Supabase répond à leur place). La
+  preuve est le typage, les tests unitaires et la relecture du déplacement. Après le premier déploiement : ouvrir une
+  démo publique et une démo à mot de passe.
+
+## 02/12 : rangement, chantier A2 (garde de dérive de `database.ts`)
+
+- **Comparaison de noms, pas régénération** : la dette proposait de régénérer les types en CI avec la CLI Supabase et
+  de comparer le fichier. La CLI a besoin de Docker et d'une image en plus, et `database.ts` a été retouché à la main
+  après génération (`NonNullable<Json>`, arguments nullables) : la comparaison de fichiers échouerait. Le garde compare
+  donc les noms : tables et leurs colonnes, vues, fonctions. C'est la dérive qui s'était produite (33 tables et
+  116 fonctions manquantes). Il ne voit pas un changement de type d'une colonne.
+- **Ignorés des deux côtés** : les partitions datées (`events_2026_12`…), les fonctions de déclencheur, les fonctions
+  d'extension.
+- **Essais** : passe sur `main` et sur `claude/dev-mvp` (88 tables, 288 fonctions) ; échoue sur une table, une colonne
+  et une fonction ajoutées exprès dans une base locale.
+- **Fichier ajouté dans `supabase/tests/local/`** : `schema_names.sql`, une requête de lecture. Aucune migration.
+
+## 02/12 : rangement, correctif de S3 (CI rouge sur la branche)
+
+- **Cause** : `apps/web/src/lib/accessMail.test.ts` lit une constante dans `supabase/functions/access-email/mail.ts`.
+  Ce fichier est donc aussi compilé avec le typage de l'app, qui refuse un import terminé par `.ts`. S3 y avait
+  ajouté un tel import (`../_shared/email.ts`). L'étape « Lint · types · tests · build » a échoué sur `06cbc248`.
+- **Mon erreur** : après S3 je n'avais lancé que les contrôles Deno, pas le typage ni le build de l'app.
+- **Correctif** : la constante vit dans `access-email/ttl.ts`, un fichier sans import ; `mail.ts` la ré-exporte et le
+  test de l'app la lit là. Rien d'autre ne change.
+- **Règle que je m'applique désormais** : tout lot qui touche `supabase/functions` lance aussi
+  `pnpm turbo run lint typecheck test build`, parce que des tests de l'app lisent des fichiers des fonctions.
+
+## 02/12 : instantané des styles rendu plus robuste (CI rouge sur la branche)
+
+- **Constat** : la tâche « Instantané des styles » a échoué sur `f3d06e0d` pour 3 états (Diffuser, Partager clair et
+  sombre), alors que le build de l'app était le même des deux côtés. Les écarts étaient des écarts d'instant :
+  « Enregistrement… » d'un côté et « Enregistré » de l'autre, une fenêtre ouverte d'un côté et pas encore de l'autre.
+  Sous charge, deux pages peuvent même finir dans deux états différents, et les rouvrir aussitôt ne suffit pas.
+- **Trois changements dans `apps/web/e2e/styles-instantane.cjs`**, sans rien comparer de moins :
+  1. chaque page est comparée une fois stable (même nombre d'éléments et mêmes classes sur trois relevés) ;
+  2. une différence est relue sur les mêmes pages, jusqu'à 6 fois en 10 secondes environ ;
+  3. un écran qui diffère encore est rouvert à la fin, seul, machine au calme, 3 fois au plus.
+- **Une vraie différence reste un échec** : essai refait avec une règle modifiée exprès, toujours signalée (code 1).
+- **Essais** : sous forte charge artificielle (6 écrans à la fois, 3 processeurs saturés), 6 écrans différaient au
+  premier passage et sont tous identiques à la première réouverture au calme. Passage complet : 0 différence sur
+  416 états, 2 réouvertures, 7 min 20.
+
 ## 2026-12-02 · BADGE-01 (INVITE-01 lot D2) : Démos
 
 - **Libellé « Modifiée » gardé** : la spec liste « Modifications non publiées » en orange. La liste des démos affiche
@@ -728,6 +813,56 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Bouton radio** gardé pour le clavier et la lecture, invisible et étendu à toute la carte : sa colonne de 18 px
   disparaît (aucune colonne réservée).
 - **Contrôle l48g-types** : « sélection en trait prune de 2 px » (MODAL-01 lot 2) remplacé par la règle CHOIX-01.
+
+## 2026-12-02 · Rangement G7 : extension
+
+- **`background.ts` découpé par déplacements seuls** (1 250 → 886 lignes) : état d'enregistrement, émulation
+  DevTools, onglets suivis, document hors écran, file d'attente, page d'autorisation, capture au clic, comparaison
+  d'adresses. Un déplacement par commit, aucun changement de code.
+- **Textes séparés par langue** : `lib/frStrings.ts` et `lib/enStrings.ts`. Les noms finissent par `Strings.ts`
+  exprès : `redaction.e2e.cjs` lit `lib/i18n.ts` et tout fichier `*Strings.ts` pour vérifier qu'aucun nom de
+  fournisseur n'y figure. Avec un autre nom, ce contrôle aurait cessé de lire les textes sans que le test rougisse.
+- **Accès aux données du popup regroupé** dans `lib/popupData.ts` : le popup n'importe plus Supabase. Ce n'est pas
+  un simple déplacement (les requêtes sont séparées de l'affichage), mais chaque requête, son ordre et son
+  attente sont repris tels quels. Vérifié par les e2e `popup` (129), `capture`, `ajout`, `redaction`,
+  `permissions`, `tabs`, `html`.
+- **Popup et écrans de vérification non découpés davantage** : leur état est partagé par des variables de
+  module modifiées partout dans le fichier. Les découper demanderait de réécrire ce partage : ce n'est plus un
+  déplacement, c'est un chantier à part, avec ses propres tests.
+
+## 2026-12-02 · Rangement A3 : garde des migrations destructrices
+
+- **Ce que le garde relève** : `drop table`, `drop schema`, `drop column`, `truncate`, `delete from` sans `where`,
+  y compris dans le corps des fonctions. Pas `drop function`, `drop policy`, `drop index` ni `drop trigger` : ils
+  n'effacent aucune donnée et les migrations idempotentes en contiennent des centaines.
+- **Mention d'accord** : `-- destructif : accepté (raison)`, sur la ligne ou juste au-dessus (formule de
+  l'audit 6.5). La mention ne remplace pas l'accord du propriétaire : elle le rend visible à la relecture.
+- **Deux instructions d'origine** restent admises par `scripts/migrations-destructives.json` (la table
+  `help_tours`, la colonne `ai_usage.audio_seconds`) : une migration existante ne se modifie pas.
+- **Tables temporaires** ignorées (`pg_temp`, `create temp table` du même fichier).
+
+## 2026-12-02 · Rangement A3 : parité des règles copiées dans les fonctions Edge
+
+- **Comparaison du texte des constantes**, pas d'exécution croisée : un test qui importerait un fichier Deno
+  depuis Node ferait entrer ce fichier dans le typage du paquet (c'est ce qui avait cassé la CI au chantier S3).
+  Le garde lit les deux fichiers et compare 16 constantes : 8 motifs de données personnelles, 3 motifs et 5 listes
+  du nettoyage HTML.
+- **Écart voulu, laissé tel quel** : la copie de l'IA (`functions/ai/lib.ts`) masque toutes les dates et tous les
+  « Prénom NOM » ; le cœur n'en retient qu'une partie (date près d'un libellé de naissance, exceptions « Assistant
+  IA »). La copie masque donc plus, jamais moins, avant l'envoi au fournisseur. Le garde ne compare pas ces
+  conditions, seulement les motifs.
+- **Gabarits d'e-mail** : déjà regroupés au chantier S3 (`_shared/email.ts`), rien à comparer.
+
+## 2026-12-02 · Rangement A7 : réglages de la CI
+
+- **Actions de `ci.yml` épinglées par empreinte** (checkout 4.4.0, setup-node 4.4.0, pnpm/action-setup 4.3.0,
+  upload-artifact 4.6.2) : ce sont les versions vers lesquelles pointait `@v4` le 2 décembre, donc aucun
+  changement de version.
+- **Durées maximales** : 15 min (lint et build), 10 (secrets), 15 (migrations), 20 (e2e publication), 30 (e2e
+  extension). Les tâches d'accessibilité et d'instantané avaient déjà 45 min.
+- **Cache de Turbo non branché** : l'audit (8.3) recommande de ne rien faire, la tâche dure deux minutes.
+- **`deploy.yml`, `e2e-complet.yml` et `extension.yml` non touchés** : l'audit demande d'épingler d'abord
+  `deploy.yml`, qui manipule les secrets de production. Ce fichier est réservé au chef d'orchestre : signalé.
 
 ## 2026-12-02 · Centre de formation, guide v2
 

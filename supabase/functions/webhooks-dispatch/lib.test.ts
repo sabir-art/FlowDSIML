@@ -1,6 +1,7 @@
 // Tests unitaires du dispatch (deno test) : signature, refus d'IP privée après DNS, pas de redirection.
 import { assert, assertEquals, assertMatch } from 'jsr:@std/assert@1';
 import {
+  accessMode,
   checkUrl,
   deliver,
   isPrivateIp,
@@ -172,4 +173,27 @@ Deno.test('purge des orphelins : par bucket, lots de 100, lot en erreur gardé',
   assertEquals(r.removed, 148);
   assertEquals(r.done.length, 150);
   assert(!r.done.includes(900));
+});
+
+// Revue de sécurité du 2 décembre 2026 (audit 7.3) : la fonction est déployée sans vérification JWT,
+// sa porte d'entrée décide seule qui passe.
+Deno.test('porte d\u2019entrée : le secret des tâches ouvre le mode planifié, lui seul', () => {
+  assertEquals(accessMode('Bearer s3cret-des-taches', 's3cret-des-taches'), 'scheduled');
+  // un jeton d'utilisateur, ou un secret approché, n'ouvre jamais le mode planifié
+  assertEquals(accessMode('Bearer s3cret-des-tache', 's3cret-des-taches'), 'immediate');
+  assertEquals(accessMode('Bearer s3cret-des-taches ', 's3cret-des-taches'), 'immediate');
+  assertEquals(accessMode('bearer s3cret-des-taches', 's3cret-des-taches'), 'refused');
+});
+
+Deno.test('porte d\u2019entrée : sans secret réglé, le mode planifié reste fermé', () => {
+  assertEquals(accessMode('Bearer ', ''), 'refused');
+  assertEquals(accessMode('Bearer undefined', ''), 'immediate');
+  assertEquals(accessMode('', ''), 'refused');
+});
+
+Deno.test('porte d\u2019entrée : sans jeton, refus', () => {
+  assertEquals(accessMode('', 's3cret-des-taches'), 'refused');
+  assertEquals(accessMode('Bearer ', 's3cret-des-taches'), 'refused');
+  assertEquals(accessMode('Basic abc', 's3cret-des-taches'), 'refused');
+  assertEquals(accessMode('s3cret-des-taches', 's3cret-des-taches'), 'refused');
 });

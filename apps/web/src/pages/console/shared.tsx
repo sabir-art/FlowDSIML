@@ -8,7 +8,7 @@ import { toCsv } from '@flowdsiml/core';
 import { downloadText } from '../../lib/download';
 import { supabase } from '../../lib/supabase';
 import { articleBySlug } from '../../help/articles';
-import type { PlatformRole } from './platform';
+import type { PlatformRole } from '../../lib/platform';
 
 export const RoleCtx = createContext<PlatformRole>('read_only');
 export const useConsoleRole = () => useContext(RoleCtx);

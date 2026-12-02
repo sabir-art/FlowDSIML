@@ -3,8 +3,8 @@
  * console_me() renvoie null pour tout autre compte : rien n'est révélé côté client.
  */
 import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
-import { useAuth } from '../../auth/AuthProvider';
+import { supabase } from './supabase';
+import { useAuth } from '../auth/AuthProvider';
 
 export type PlatformRole = 'admin' | 'read_only';
 const cache = new Map<string, Promise<PlatformRole | null>>();

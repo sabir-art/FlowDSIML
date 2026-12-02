@@ -2,7 +2,7 @@ import { DropBlock } from '../../../components/DropBlock';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Layers, Pencil, Plus, Sparkles, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
-import { AiCaptions, languageName, type CaptionsResult } from '../../../components/ai/AiAudio';
+import { AiCaptions, languageName, type CaptionsResult } from '../../../assistant/AiAudio';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { asSettings } from '../types';

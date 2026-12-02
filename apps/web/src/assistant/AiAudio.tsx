@@ -10,7 +10,7 @@ import {
   formatSeconds,
   useAiStatus,
   type AiStatus,
-} from '../../lib/ai';
+} from '../lib/ai';
 import { DisabledEntry, useBlockText } from './AiWrite';
 import './ai.css';
 import { useAiQuotaGate } from './AiQuotaDialog';

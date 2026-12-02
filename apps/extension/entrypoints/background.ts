@@ -1,4 +1,4 @@
-import { normUrl, siteSummary } from '@/lib/linkedPages';
+import { siteSummary } from '@/lib/linkedPages';
 import {
   currentPage,
   nextPass,
@@ -13,34 +13,30 @@ import {
 import { defineBackground } from 'wxt/utils/define-background';
 import { browser, type Browser } from 'wxt/browser';
 import { supabase } from '@/lib/supabase';
-import { capturedViewport, toRelRect } from '@/lib/geometry';
 import { pending } from '@/lib/pending';
 import type {
   ClickPayload,
   HtmlBarRequest,
   PopupRequest,
   RecordingStatus,
-  TrackedTab,
   VideoBarRequest,
 } from '@/lib/messages';
-import { fullHeight } from '@/lib/fullpage';
 import { htmlStore } from '@/lib/htmlStore';
 import { elapsed } from '@/lib/video';
 import { videoStore } from '@/lib/videoStore';
 import { APP_URL, DEBUGGER } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
-import { asFrameMode, frameFor } from '@/lib/frame';
+import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
-import { PENDING_MEDIA_KEY, accessPagePath, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
-import {
-  ASSET_MAX_BYTES,
-  ASSET_TIMEOUT_MS,
-  DATA_MAX_BYTES,
-  assetDecision,
-  assetTooLong,
-  assetTypeAllowed,
-  type AssetKind,
-} from '@/lib/assetPolicy';
+import { PENDING_MEDIA_KEY, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
+import { fetchAsset } from '@/lib/assetFetch';
+import { EMPTY, getState, setState } from '@/lib/recordingState';
+import { sameAddress, samePage } from '@/lib/pageAddress';
+import { handleClick } from '@/lib/clickCapture';
+import { openAccessPage, unblockMedia } from '@/lib/accessPage';
+import { ensureOffscreen, closeOffscreen } from '@/lib/offscreen';
+import { emulate } from '@/lib/devtools';
+import { prepareTab, releaseTabs, tracked } from '@/lib/trackedTabs';
 import {
   ADD_KEY,
   ATTACH_TTL_MS,
@@ -59,30 +55,6 @@ import {
  * Rien n'est envoyé pendant la capture : à la fin, l'écran de vérification (review.html) floute les
  * pixels puis envoie. Un arrêt du worker ne perd pas les captures déjà prises.
  */
-const KEY = 'fd.recording';
-const EMPTY: RecordingStatus = {
-  recording: false,
-  paused: false,
-  demoId: null,
-  workspaceId: null,
-  title: '',
-  tabId: null,
-  steps: 0,
-  lastError: null,
-  addTo: null,
-};
-
-async function getState(): Promise<RecordingStatus> {
-  const r = await browser.storage.session.get(KEY);
-  return { ...EMPTY, ...((r[KEY] as RecordingStatus | undefined) ?? {}) };
-}
-async function setState(patch: Partial<RecordingStatus>): Promise<RecordingStatus> {
-  const next = { ...(await getState()), ...patch };
-  await browser.storage.session.set({ [KEY]: next });
-  await browser.action.setBadgeText({ text: next.recording ? String(next.steps) : '' });
-  await browser.action.setBadgeBackgroundColor({ color: '#d93f4c' });
-  return next;
-}
 
 async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
   try {
@@ -135,305 +107,6 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
   }
 }
 
-// ===== F7 : format mobile (émulation par le protocole DevTools : taille et mode tactile) =====
-const dbg = () => browser.debugger;
-async function emulate(tabId: number, vp: { w: number; h: number }) {
-  const target = { tabId };
-  await dbg().attach(target, '1.3');
-  await dbg().sendCommand(target, 'Emulation.setDeviceMetricsOverride', {
-    width: vp.w,
-    height: vp.h,
-    deviceScaleFactor: 2,
-    mobile: true,
-  });
-  await dbg().sendCommand(target, 'Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-}
-async function stopEmulation(tabId: number) {
-  try {
-    await dbg().sendCommand({ tabId }, 'Emulation.clearDeviceMetricsOverride');
-    await dbg().detach({ tabId });
-  } catch {
-    /* onglet fermé ou débogage déjà arrêté */
-  }
-}
-/** Capture de l'écran émulé (exactement la taille du téléphone). */
-async function captureMobile(tabId: number): Promise<string> {
-  const r = (await dbg().sendCommand({ tabId }, 'Page.captureScreenshot', { format: 'png' })) as {
-    data: string;
-  };
-  return `data:image/png;base64,${r.data}`;
-}
-
-// ===== L25-01 : taille de l'onglet, capture pleine page, onglets suivis =====
-/** Attache le protocole DevTools à un onglet (une fois) ; false si impossible (DevTools ouvert…). */
-async function attach(tabId: number): Promise<boolean> {
-  const s = await getState();
-  if (s.debugged?.includes(tabId)) return true;
-  // Option B : pas de protocole DevTools dans la version de la boutique
-  if (!DEBUGGER) return false;
-  try {
-    await dbg().attach({ tabId }, '1.3');
-  } catch {
-    return false;
-  }
-  await setState({ debugged: [...((await getState()).debugged ?? []), tabId] });
-  return true;
-}
-/** Prépare un onglet suivi : taille imposée ou émulation mobile, protocole pour la page entière. */
-async function prepareTab(tabId: number, s: RecordingStatus) {
-  if (s.mode === 'mobile' && s.viewport) {
-    if (await attach(tabId)) {
-      await dbg().sendCommand({ tabId }, 'Emulation.setDeviceMetricsOverride', {
-        width: s.viewport.w,
-        height: s.viewport.h,
-        deviceScaleFactor: 2,
-        mobile: true,
-      });
-      await dbg().sendCommand({ tabId }, 'Emulation.setTouchEmulationEnabled', {
-        enabled: true,
-        maxTouchPoints: 5,
-      });
-    }
-    return;
-  }
-  // Option B : la taille d'onglet passe par la fenêtre (inexacte de quelques pixels), le premier onglet seulement
-  if (!DEBUGGER) {
-    if (s.size && !s.restoreWindow) await resizeWindow(tabId, s.size);
-    return;
-  }
-  // Capture à chaque clic : le protocole sert aussi à la capture pleine page
-  const need = !!s.size || s.mode === 'clicks';
-  if (!need || !(await attach(tabId))) return;
-  if (s.size)
-    await dbg()
-      .sendCommand({ tabId }, 'Emulation.setDeviceMetricsOverride', {
-        width: s.size.w,
-        height: s.size.h,
-        deviceScaleFactor: 0,
-        mobile: false,
-      })
-      .catch(() => undefined);
-}
-/** Option B : fenêtre redimensionnée pour que la zone de la page ait la taille choisie (bord du navigateur compris). */
-async function resizeWindow(tabId: number, size: { w: number; h: number }) {
-  try {
-    const tab = await browser.tabs.get(tabId);
-    const win = await browser.windows.get(tab.windowId);
-    if (!win.id || !win.width || !win.height || !tab.width || !tab.height) return;
-    await setState({
-      restoreWindow: { id: win.id, width: win.width, height: win.height, state: win.state ?? 'normal' },
-    });
-    await browser.windows.update(win.id, {
-      state: 'normal',
-      width: size.w + (win.width - tab.width),
-      height: size.h + (win.height - tab.height),
-    });
-  } catch {
-    /* fenêtre fermée ou plein écran imposé : la capture garde la taille actuelle */
-  }
-}
-/** Remet chaque onglet à sa taille et détache le protocole (option B : rend sa taille à la fenêtre). */
-async function releaseTabs(s: RecordingStatus) {
-  for (const tabId of s.debugged ?? []) await stopEmulation(tabId);
-  const w = s.restoreWindow;
-  if (w)
-    await browser.windows
-      .update(
-        w.id,
-        w.state === 'normal' ? { width: w.width, height: w.height } : { state: w.state as 'maximized' },
-      )
-      .catch(() => undefined);
-  await setState({ debugged: [], restoreWindow: null });
-}
-/** Capture du viewport (et de la page entière si le protocole est attaché). */
-async function shoot(
-  tabId: number,
-  windowId: number,
-  s: RecordingStatus,
-  msg: ClickPayload,
-): Promise<{ view: string; full: string | null }> {
-  if (!s.debugged?.includes(tabId))
-    return { view: await browser.tabs.captureVisibleTab(windowId, { format: 'png' }), full: null };
-  const view = await captureMobile(tabId);
-  let full: string | null = null;
-  if (msg.page && msg.page.height > msg.viewport.height + 1) {
-    try {
-      const r = (await dbg().sendCommand({ tabId }, 'Page.captureScreenshot', {
-        format: 'png',
-        captureBeyondViewport: true,
-        // Image en pixels CSS : la page entière reste sous la limite des canevas
-        clip: {
-          x: 0,
-          y: 0,
-          width: msg.page.width,
-          height: fullHeight(msg.page),
-          scale: 1 / Math.max(1, msg.dpr),
-        },
-      })) as { data: string };
-      full = `data:image/png;base64,${r.data}`;
-    } catch {
-      full = null;
-    }
-  }
-  return { view, full };
-}
-const tracked = (s: RecordingStatus, tabId: number | undefined): TrackedTab | null =>
-  tabId === undefined ? null : ((s.tabs ?? []).find((t) => t.id === tabId) ?? null);
-
-// ===== F7 : vidéo de l'onglet (document hors écran) =====
-async function ensureOffscreen() {
-  const c = browser;
-  if (await c.offscreen.hasDocument?.()) return;
-  await c.offscreen.createDocument({
-    url: 'offscreen.html',
-    reasons: ['USER_MEDIA' as Browser.offscreen.Reason],
-    justification: "Enregistrer la vidéo de l'onglet choisi (tabCapture), le micro et la webcam si demandés.",
-  });
-}
-async function closeOffscreen() {
-  if (await browser.offscreen.hasDocument?.()) await browser.offscreen.closeDocument();
-}
-
-// File d'attente : Chrome limite captureVisibleTab à ~2 appels/seconde.
-let chain: Promise<unknown> = Promise.resolve();
-let lastCapture = 0;
-function enqueue<T>(fn: () => Promise<T>): Promise<T> {
-  const p = chain.then(async () => {
-    const wait = 550 - (Date.now() - lastCapture);
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    lastCapture = Date.now();
-    return fn();
-  });
-  chain = p.catch(() => undefined);
-  return p;
-}
-
-/** L60 §2 : miniature de la carte « Étape n capturée » (144 × 90, 2× la taille affichée). */
-async function thumbOf(bitmap: ImageBitmap): Promise<string> {
-  const c = new OffscreenCanvas(144, 90);
-  const g = c.getContext('2d')!;
-  const k = Math.max(144 / bitmap.width, 90 / bitmap.height);
-  g.drawImage(bitmap, 0, 0, bitmap.width * k, bitmap.height * k);
-  return toDataUrl(await c.convertToBlob({ type: 'image/jpeg', quality: 0.7 }));
-}
-
-/**
- * L64 §3 : titre et texte proposés pour une étape. Seuls le libellé du clic et le titre de la page sont
- * envoyés (jamais la capture, jamais une donnée floutée). Échec ou délai dépassé : rien n'est proposé,
- * l'étape garde le libellé du clic.
- */
-async function draftStep(id: string, n: number, tabId: number, msg: ClickPayload, ws: string) {
-  const tell = (text: string | null) =>
-    browser.tabs.sendMessage(tabId, { type: 'fd:draft', n, text }).catch(() => undefined);
-  try {
-    const lang = (navigator.language || 'fr').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'fr';
-    const call = supabase.functions.invoke('ai', {
-      body: {
-        ws,
-        task: 'step_draft',
-        lang,
-        input: { label: msg.label.slice(0, 200), page: msg.title.slice(0, 200) },
-      },
-    });
-    // Le serveur abandonne au-delà de 4 s (TIMEOUT, aucun crédit décompté) ; 5 s ici, réseau compris
-    const late = new Promise<never>((_, no) => setTimeout(() => no(new Error('late')), 5000));
-    const r = (await Promise.race([call, late])) as { data?: { result?: { title?: string; text?: string } } };
-    const out = r.data?.result;
-    if (!out?.title || !out.text) throw new Error('empty');
-    const c = (await pending.all()).find((x) => x.id === id);
-    if (!c) return void tell(null);
-    await pending.put({ ...c, ai: { title: out.title.slice(0, 80), text: out.text.slice(0, 280) } });
-    await tell(out.text);
-  } catch {
-    await tell(null);
-  }
-}
-
-async function handleClick(
-  msg: ClickPayload,
-  windowId: number,
-  tabId: number | undefined,
-): Promise<{ n: number; id: string; thumb: string; drafting: boolean } | undefined> {
-  const state = await getState();
-  if (!state.recording || state.paused || !state.workspaceId) return;
-  // L25-01 : seuls l'onglet de départ et les onglets qu'il a ouverts sont capturés
-  const tab = tracked(state, tabId) ?? (tabId === state.tabId ? { id: tabId!, n: 1, title: '' } : null);
-  if (!tab) return;
-  try {
-    const shot = await enqueue(() => shoot(tab.id, windowId, state, msg));
-    const image = await (await fetch(shot.view)).blob();
-    const bitmap = await createImageBitmap(image);
-    const { width, height } = bitmap;
-    const thumb = await thumbOf(bitmap).catch(() => '');
-    bitmap.close();
-    // Fenêtre réellement capturée : une barre a pu s'ouvrir entre le clic et la capture
-    const viewport = capturedViewport(msg.viewport, msg.dpr, { width, height });
-    let full: Awaited<ReturnType<typeof fullCapture>> = undefined;
-    if (shot.full && msg.page) full = await fullCapture(shot.full, msg);
-    const order = (await getState()).steps;
-    const id = crypto.randomUUID();
-    await pending.put({
-      id,
-      order,
-      image,
-      width,
-      height,
-      viewport,
-      dpr: msg.dpr,
-      url: msg.url.slice(0, 2000),
-      title: msg.title.slice(0, 300),
-      label: msg.label,
-      selector: msg.selector,
-      tag: msg.tag,
-      element: msg.element,
-      click: msg.click,
-      zones: msg.detections.flatMap((d) => {
-        const rect = toRelRect(d.rect, viewport);
-        return rect ? [{ id: crypto.randomUUID(), type: d.type, rect, excerpt: d.excerpt, blur: true }] : [];
-      }),
-      // L25-06 : onglet de la capture quand le suivi des onglets est activé
-      tab: state.followTabs ? { n: tab.n, title: msg.title.slice(0, 120) } : undefined,
-      full,
-      // EXT-02 §5 : cadre demandé dans la barre ; l'image reste entière
-      frame: frameFor(asFrameMode(msg.frame?.mode), {
-        element: msg.element,
-        click: msg.click,
-        viewport,
-        zone: msg.frame?.zone ?? null,
-      }),
-      zone: msg.frame?.zone ?? null,
-    });
-    await setState({ steps: order + 1, lastError: null });
-    // L64 §3 : rédaction automatique, après la capture (la carte de la page affiche « Rédaction… »)
-    if (state.autoDraft) void draftStep(id, order + 1, tab.id, msg, state.workspaceId);
-    return { n: order + 1, id, thumb, drafting: !!state.autoDraft };
-  } catch (e) {
-    await setState({
-      lastError: e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e),
-    });
-  }
-}
-
-/** L25-01 : capture pleine page et ses zones (relatives à la page entière). */
-async function fullCapture(dataUrl: string, msg: ClickPayload) {
-  if (!msg.page) return undefined;
-  const image = await (await fetch(dataUrl)).blob();
-  const bmp = await createImageBitmap(image);
-  const { width, height } = bmp;
-  bmp.close();
-  const box = { width: msg.page.width, height: fullHeight(msg.page) };
-  return {
-    image,
-    width,
-    height,
-    page: msg.page,
-    zones: (msg.pageDetections ?? []).flatMap((d) => {
-      const rect = toRelRect(d.rect, box);
-      return rect ? [{ type: d.type, rect }] : [];
-    }),
-  };
-}
-
 /** L60, banc : faux flux d'onglet des e2e (voir offscreen/main.ts). */
 const FAKE_TAB_STREAM = 'fd-e2e-faux-flux';
 
@@ -442,35 +115,6 @@ const FAKE_TAB_STREAM = 'fd-e2e-faux-flux';
  * repart, avec un nouveau flux de l'onglet obtenu ici (comme l'exemple d'enregistrement hors écran de
  * Chrome : le service y a droit tant que l'extension a été ouverte sur cet onglet).
  */
-/** Onglet de la page d'autorisation : une seule à la fois, ramenée au premier plan si elle est ouverte. */
-const ACCESS_TAB_KEY = 'fd.accessTab';
-async function openAccessPage(need: { mic: boolean; camera: boolean }, later = false) {
-  const url = browser.runtime.getURL(accessPagePath(need, later) as '/permissions.html');
-  const id = (await browser.storage.local.get(ACCESS_TAB_KEY))[ACCESS_TAB_KEY] as number | undefined;
-  const open = id !== undefined ? await browser.tabs.get(id).catch(() => null) : null;
-  const tab =
-    open && (open.url ?? '').includes('/permissions.html')
-      ? await browser.tabs.update(open.id!, { url, active: true })
-      : await browser.tabs.create({ url });
-  if (tab?.windowId !== undefined)
-    await browser.windows.update(tab.windowId, { focused: true }).catch(() => {});
-  await browser.storage.local.set({ [ACCESS_TAB_KEY]: tab?.id });
-}
-
-/** P0 : « Débloquer » du popup : la page d'autorisation de la capture attendue, au premier plan. */
-async function unblockMedia(): Promise<{ ok: boolean }> {
-  const req = (await browser.storage.local.get(PENDING_MEDIA_KEY))[PENDING_MEDIA_KEY] as
-    Extract<PopupRequest, { type: 'fd:start' }> | undefined;
-  if (!req) return { ok: false };
-  const st = (await browser.runtime
-    .sendMessage({ type: 'fd:media-state' })
-    .catch(() => null)) as MediaStates | null;
-  await openAccessPage(
-    st ? missing({ mic: !!req.mic, webcam: !!req.webcam }, st) : { mic: !!req.mic, camera: !!req.webcam },
-  );
-  return { ok: true };
-}
-
 async function resumeMedia(
   drop: { mic?: boolean; webcam?: boolean } | null,
   pageTab?: number,
@@ -744,88 +388,6 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
 
 /** Fin de capture : ouvre l'écran de vérification (rien n'a encore été envoyé). */
 // ===== A8 : capture HTML =====
-async function toDataUrl(blob: Blob): Promise<string> {
-  const buf = new Uint8Array(await blob.arrayBuffer());
-  let bin = '';
-  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-  return `data:${blob.type || 'application/octet-stream'};base64,${btoa(bin)}`;
-}
-/** Corps lu par morceaux, abandonné dès que la limite est dépassée (la longueur annoncée peut manquer). */
-async function readBounded(res: Response, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
-  const reader = res.body?.getReader();
-  if (!reader) return null;
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      void reader.cancel().catch(() => undefined);
-      return null;
-    }
-    parts.push(value);
-  }
-  const out = new Uint8Array(new ArrayBuffer(size));
-  let at = 0;
-  for (const p of parts) {
-    out.set(p, at);
-    at += p.byteLength;
-  }
-  return out;
-}
-/**
- * Ressource de la page capturée : image en WebP, police, CSS. La demande suit la règle de
- * lib/assetPolicy (adresse, hôte, cookies du site capturé seulement), y compris après une redirection ;
- * le type et la taille de la réponse sont contrôlés avant tout retour à la page.
- */
-async function fetchAsset(
-  rawUrl: unknown,
-  kind: unknown,
-  pageUrl: string | undefined,
-): Promise<string | null> {
-  const ask = assetDecision(rawUrl, kind, pageUrl);
-  if (!ask) return null;
-  const k = kind as AssetKind;
-  const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), ASSET_TIMEOUT_MS);
-  try {
-    const res = await fetch(ask.url, {
-      credentials: ask.credentials,
-      redirect: 'follow',
-      signal: stop.signal,
-    });
-    if (!res.ok) return null;
-    // Redirection : l'adresse finale doit satisfaire la même règle
-    if (res.url && res.url !== ask.url && !assetDecision(res.url, k, pageUrl)) return null;
-    const type = res.headers.get('content-type');
-    if (!assetTypeAllowed(k, type) || assetTooLong(res.headers.get('content-length'))) return null;
-    const bytes = await readBounded(res, ASSET_MAX_BYTES);
-    if (!bytes) return null;
-    const blob = new Blob([bytes], { type: (type ?? '').split(';')[0]!.trim() });
-    if (k === 'css' || k === 'js') return await blob.text();
-    // Sandbox v2 : réponse relue pour être rejouée (type et statut gardés, 1 Mo au plus)
-    if (k === 'data')
-      return bytes.length > DATA_MAX_BYTES
-        ? null
-        : JSON.stringify({ type: blob.type, status: res.status, body: await blob.text() });
-    if (k === 'font') return toDataUrl(blob);
-    if (/svg/.test(blob.type)) return toDataUrl(new Blob([blob], { type: 'image/svg+xml' }));
-    try {
-      const bmp = await createImageBitmap(blob);
-      const c = new OffscreenCanvas(bmp.width, bmp.height);
-      c.getContext('2d')!.drawImage(bmp, 0, 0);
-      return toDataUrl(await c.convertToBlob({ type: 'image/webp', quality: 0.82 }));
-    } catch {
-      return toDataUrl(blob);
-    }
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 async function onHtmlBar(
   m: HtmlBarRequest,
   sender?: { tab?: { id?: number; url?: string }; frameId?: number; url?: string },
@@ -899,11 +461,6 @@ async function onHtmlBar(
   return null;
 }
 
-/** Pages liées : même page (barre finale et ancre seule ignorées, route « #/… » gardée). */
-function samePage(a: string, b: string): boolean {
-  return normUrl(a) === normUrl(b) || sameAddress(a, b);
-}
-
 /**
  * Pages liées, variante B : applique l'état de la série et ouvre la page suivante dans l'onglet capturé
  * (la barre la capture à son chargement). Une page qui ne se charge pas dans le délai est en échec.
@@ -929,17 +486,6 @@ async function seriesGo(series: Series): Promise<RecordingStatus> {
     await browser.tabs.update(st.tabId, { url: cur.url }).catch(() => undefined);
   }
   return st;
-}
-
-/** Même page, hors ancre (la copie menu ouvert garde l'adresse de la page). */
-function sameAddress(a: string, b: string): boolean {
-  try {
-    const x = new URL(a);
-    const y = new URL(b);
-    return x.origin === y.origin && x.pathname === y.pathname && x.search === y.search;
-  } catch {
-    return false;
-  }
 }
 
 /** Attend qu'un onglet ait fini de charger (30 s au plus). */

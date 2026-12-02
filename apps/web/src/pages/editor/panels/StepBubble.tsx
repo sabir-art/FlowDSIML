@@ -8,7 +8,7 @@ import { asAction, asStepOptions, type HotspotRow, type StepRow } from '../types
 import { VarTextField } from '../vars/VarTextField';
 import type { CatalogItem } from '../../../lib/varCatalog';
 import { Row, Section, SegmentedIcons } from '../../../components/inspector/Inspector';
-import { AiBadge } from '../../../components/ai/AiWrite';
+import { AiBadge } from '../../../assistant/AiWrite';
 
 type Place = 'auto' | 'top' | 'bottom' | 'left' | 'right';
 type Btn = 'next' | 'goto' | 'url' | 'none';

@@ -2,7 +2,7 @@
  * Assistant agent : registre fermé des chemins d'interface (docs/tech/assistant-agent.md §1.9, §4.3). Il sert
  * UNIQUEMENT à écrire des étapes exactes en texte (« En haut de l'éditeur, cliquez sur **Partager** ») : rien ne s'y
  * résout en route, rien n'ouvre d'écran. Chaque libellé est une clé i18n existante en FR et en EN (garde 6, testée côté
- * web : apps/web/src/components/ai/agentPaths.test.ts). L'emplacement (`where`) est un identifiant fermé, traduit au
+ * web : apps/web/src/assistant/agentPaths.test.ts). L'emplacement (`where`) est un identifiant fermé, traduit au
  * lot A1. 5 éléments au plus par chemin.
  */
 export const UI_WHERE = [

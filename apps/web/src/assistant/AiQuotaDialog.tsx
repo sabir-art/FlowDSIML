@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { QuotaDialog } from '../QuotaDialog';
-import { formatNumber } from '../../lib/format';
-import { aiBlock, audioLeft, quotaRenewal, type AiFeature, type AiStatus } from '../../lib/ai';
+import { QuotaDialog } from '../components/QuotaDialog';
+import { formatNumber } from '../lib/format';
+import { aiBlock, audioLeft, quotaRenewal, type AiFeature, type AiStatus } from '../lib/ai';
 
 /**
  * L48-B §5 : quota mensuel de l'Assistance IA épuisé (requêtes, voix de synthèse ou sous-titres). L'entrée

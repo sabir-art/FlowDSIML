@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import { labelType, personalColumn } from '@flowdsiml/core';
-import { AiRequestError, aiBlock, callAi, useAiStatus } from '../../lib/ai';
+import { AiRequestError, aiBlock, callAi, useAiStatus } from '../lib/ai';
 import { useBlockText } from './AiWrite';
 import './ai.css';
 import { Select } from '@flowdsiml/ui';

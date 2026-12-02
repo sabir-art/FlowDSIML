@@ -4,7 +4,9 @@
 // suivi). Le lien mène à la page d'acceptation de l'app : la personne s'y connecte, ou crée son compte.
 // La clé ne sort jamais de sendInviteMail : ni dans les réponses, ni dans les journaux.
 
-export const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
+import { BREVO_URL, sendMail } from '../_shared/email.ts';
+
+export { BREVO_URL };
 const LOGO = 'https://sabir-art.github.io/FlowDSIML/email/logo-tutoclick.png';
 
 export interface InviteMail {
@@ -102,29 +104,12 @@ export function renderInvite(a: { to: string; workspace: string; inviter: string
 }
 
 /** Appel de l'API transactionnelle de Brevo. Ni la clé, ni le lien, ni la réponse ne sont journalisés. */
-export async function sendInviteMail(
+export function sendInviteMail(
   mail: InviteMail,
   key: string,
   from: string,
   fetcher: typeof fetch = fetch,
   url = BREVO_URL,
 ): Promise<boolean> {
-  try {
-    const r = await fetcher(url, {
-      method: 'POST',
-      headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        sender: { name: 'TutoClick', email: from },
-        to: [{ email: mail.to }],
-        subject: mail.subject,
-        htmlContent: mail.html,
-        textContent: mail.text,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    await r.body?.cancel();
-    return r.ok;
-  } catch {
-    return false;
-  }
+  return sendMail(mail, key, from, fetcher, url);
 }

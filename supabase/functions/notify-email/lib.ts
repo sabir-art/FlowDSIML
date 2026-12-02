@@ -6,7 +6,9 @@
 // La clé Brevo ne sort jamais de sendBrevo : ni dans les réponses, ni dans les journaux.
 import { FR } from './texts.ts';
 
-export const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
+import { BREVO_URL, sendMail } from '../_shared/email.ts';
+
+export { BREVO_URL };
 const TOKEN = /^[0-9a-f]{48}$/;
 
 export interface Line {
@@ -192,32 +194,14 @@ export function renderDigest(c: Claim, cfg: Config): Mail {
 }
 
 /** Appel de l'API transactionnelle de Brevo. Ni la clé ni la réponse ne sont journalisées. */
-export async function sendBrevo(
+export function sendBrevo(
   mail: Mail,
   key: string,
   from: string,
   fetcher: typeof fetch = fetch,
   url = BREVO_URL,
 ): Promise<boolean> {
-  try {
-    const r = await fetcher(url, {
-      method: 'POST',
-      headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        sender: { name: 'TutoClick', email: from },
-        to: [{ email: mail.to }],
-        subject: mail.subject,
-        htmlContent: mail.html,
-        textContent: mail.text,
-        headers: mail.headers,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    await r.body?.cancel();
-    return r.ok;
-  } catch {
-    return false;
-  }
+  return sendMail(mail, key, from, fetcher, url);
 }
 
 export interface Result {

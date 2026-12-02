@@ -10,7 +10,7 @@ import { supabase } from '../../lib/supabase';
 import { formatDate } from '../../lib/format';
 import { useHelp } from '../../help/HelpProvider';
 import { articleBySlug } from '../../help/articles';
-import { notifyNewsSeen } from './platform';
+import { notifyNewsSeen } from '../../lib/platform';
 import './console.css';
 import { Status } from '@flowdsiml/ui';
 import { AppPage } from '../../components/AppPage';

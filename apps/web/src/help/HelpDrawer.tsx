@@ -9,12 +9,12 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, BookOpen, CircleHelp, Keyboard, Play, Search, Sparkles, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
-import { ShortcutsDialog } from '../pages/editor/ShortcutsDialog';
+import { ShortcutsDialog } from '../components/ShortcutsDialog';
 import { Markdown } from './Markdown';
 import { TourDialog } from './TourDialog';
 import { PAGE_TOUR, loadTours } from './tours';
 import { Academy } from './Academy';
-import { usePlatformRole } from '../pages/console/platform';
+import { usePlatformRole } from '../lib/platform';
 import { supportContact, supportHref } from '../lib/support';
 import {
   PAGE_ARTICLES,

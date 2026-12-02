@@ -41,9 +41,9 @@ import {
 import { HotspotsTool } from './panels/HotspotsTool';
 import { BlurModal } from './BlurModal';
 import { SpotlightPanel } from './panels/SpotlightPanel';
-import { AssistantPanel } from '../../components/ai/AssistantPanel';
-import { SuggestionsPanel } from '../../components/ai/SuggestionsPanel';
-import { TranslateDialog } from '../../components/ai/TranslateDialog';
+import { AssistantPanel } from '../../assistant/AssistantPanel';
+import { SuggestionsPanel } from '../../assistant/SuggestionsPanel';
+import { TranslateDialog } from '../../assistant/TranslateDialog';
 import {
   lazy,
   Suspense,
@@ -103,7 +103,7 @@ function stepsClosedBefore() {
 }
 import { PresentDialog } from '../present/PresentDialog';
 import { FindBar } from './FindBar';
-import { ShortcutsDialog, isMac } from './ShortcutsDialog';
+import { ShortcutsDialog, isMac } from '../../components/ShortcutsDialog';
 import type { Manifest } from '@flowdsiml/manifest';
 import '@flowdsiml/player-core/player-core.css';
 import './editor.css';
@@ -120,7 +120,7 @@ import { supabase } from '../../lib/supabase';
 import { DatasetDialog } from './data/DatasetDialog';
 import { BackButton } from '@flowdsiml/ui';
 import { ImagePanel } from './images/ImagePanel';
-import { asLayers, layerName } from './images/layers';
+import { asLayers, layerName } from '../../lib/layers';
 import { ShareDialog, useShareWindow } from '../share/ShareDialog';
 import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';

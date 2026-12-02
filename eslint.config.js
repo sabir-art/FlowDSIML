@@ -26,4 +26,23 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
+  {
+    // Audit 2.3 : le code partagé de l'app ne dépend pas des écrans. Ce qui sert à plusieurs écrans vit dans
+    // components/, lib/ ou help/ ; ce qui dépend d'un écran vit avec lui (pages/, assistant/).
+    files: ['apps/web/src/components/**', 'apps/web/src/lib/**', 'apps/web/src/help/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/pages/**', '**/pages'],
+              message:
+                'components/, lib/ et help/ n’importent pas pages/ : déplacez ce qui est partagé dans lib/ ou components/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );
