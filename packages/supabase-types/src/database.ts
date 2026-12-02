@@ -3,6 +3,670 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      ab_tests: {
+        Row: {
+          created_by: string | null;
+          demo_id: string;
+          ended_at: string | null;
+          goal: string;
+          history: NonNullable<Json>;
+          hotspot_id: string | null;
+          id: string;
+          kept: string | null;
+          label_b: string;
+          split_b: number;
+          started_at: string;
+          status: string;
+          step_id: string;
+          variant_b: NonNullable<Json>;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_by?: string | null;
+          demo_id: string;
+          ended_at?: string | null;
+          goal?: string;
+          history?: NonNullable<Json>;
+          hotspot_id?: string | null;
+          id?: string;
+          kept?: string | null;
+          label_b?: string;
+          split_b?: number;
+          started_at?: string;
+          status?: string;
+          step_id: string;
+          variant_b?: NonNullable<Json>;
+          workspace_id: string;
+        };
+        Update: {
+          created_by?: string | null;
+          demo_id?: string;
+          ended_at?: string | null;
+          goal?: string;
+          history?: NonNullable<Json>;
+          hotspot_id?: string | null;
+          id?: string;
+          kept?: string | null;
+          label_b?: string;
+          split_b?: number;
+          started_at?: string;
+          status?: string;
+          step_id?: string;
+          variant_b?: NonNullable<Json>;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ab_tests_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ab_tests_hotspot_id_fkey';
+            columns: ['hotspot_id'];
+            isOneToOne: false;
+            referencedRelation: 'hotspots';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ab_tests_step_id_fkey';
+            columns: ['step_id'];
+            isOneToOne: false;
+            referencedRelation: 'steps';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ab_tests_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      access_email_sends: {
+        Row: {
+          client_key: string | null;
+          demo_id: string | null;
+          email_hash: string;
+          id: number;
+          kind: string;
+          sent_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_key?: string | null;
+          demo_id?: string | null;
+          email_hash: string;
+          id?: never;
+          kind: string;
+          sent_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          client_key?: string | null;
+          demo_id?: string | null;
+          email_hash?: string;
+          id?: never;
+          kind?: string;
+          sent_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'access_email_sends_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'access_email_sends_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      agent_zone_policy: {
+        Row: {
+          level: string;
+          updated_at: string;
+          updated_by: string | null;
+          zone: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          level: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          zone: string;
+        };
+        Update: {
+          level?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          zone?: string;
+        };
+        Relationships: [];
+      };
+      ai_agent_runs: {
+        Row: {
+          created_at: string;
+          demo_id: string;
+          ended_at: string | null;
+          id: string;
+          level: string;
+          mode: string;
+          status: string;
+          turns_max: number;
+          turns_used: number;
+          user_id: string;
+          weight: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          demo_id: string;
+          ended_at?: string | null;
+          id?: string;
+          level: string;
+          mode: string;
+          status?: string;
+          turns_max: number;
+          turns_used?: number;
+          user_id: string;
+          weight: number;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          demo_id?: string;
+          ended_at?: string | null;
+          id?: string;
+          level?: string;
+          mode?: string;
+          status?: string;
+          turns_max?: number;
+          turns_used?: number;
+          user_id?: string;
+          weight?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ai_agent_runs_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ai_agent_runs_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      ai_assistant_models: {
+        Row: {
+          model: string;
+          position: number;
+          proposed: boolean;
+          proposed_at: string | null;
+          tag: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          model: string;
+          position: number;
+          proposed?: boolean;
+          proposed_at?: string | null;
+          tag?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          model?: string;
+          position?: number;
+          proposed?: boolean;
+          proposed_at?: string | null;
+          tag?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      ai_auto_rules: {
+        Row: {
+          model: string;
+          rule: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          model: string;
+          rule: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          model?: string;
+          rule?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      ai_cut: {
+        Row: {
+          feature: string;
+          since: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          feature: string;
+          since?: string;
+        };
+        Update: {
+          feature?: string;
+          since?: string;
+        };
+        Relationships: [];
+      };
+      ai_function_models: {
+        Row: {
+          fn: string;
+          model: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          fn: string;
+          model: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          fn?: string;
+          model?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      ai_providers: {
+        Row: {
+          added_at: string | null;
+          added_by: string | null;
+          last_test_at: string | null;
+          last_test_error: string | null;
+          last_test_ms: number | null;
+          last_test_ok: boolean | null;
+          provider: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_at?: string | null;
+          added_by?: string | null;
+          last_test_at?: string | null;
+          last_test_error?: string | null;
+          last_test_ms?: number | null;
+          last_test_ok?: boolean | null;
+          provider: string;
+        };
+        Update: {
+          added_at?: string | null;
+          added_by?: string | null;
+          last_test_at?: string | null;
+          last_test_error?: string | null;
+          last_test_ms?: number | null;
+          last_test_ok?: boolean | null;
+          provider?: string;
+        };
+        Relationships: [];
+      };
+      ai_rate: {
+        Row: {
+          bucket: string;
+          hits: number;
+          minute: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket: string;
+          hits?: number;
+          minute: string;
+        };
+        Update: {
+          bucket?: string;
+          hits?: number;
+          minute?: string;
+        };
+        Relationships: [];
+      };
+      ai_usage: {
+        Row: {
+          day: string;
+          input_tokens: number;
+          output_tokens: number;
+          requests: number;
+          stt_seconds: number;
+          tts_seconds: number;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          day: string;
+          input_tokens?: number;
+          output_tokens?: number;
+          requests?: number;
+          stt_seconds?: number;
+          tts_seconds?: number;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          day?: string;
+          input_tokens?: number;
+          output_tokens?: number;
+          requests?: number;
+          stt_seconds?: number;
+          tts_seconds?: number;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ai_usage_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      alerts: {
+        Row: {
+          active: boolean;
+          channels: string[];
+          checked_at: string;
+          created_at: string;
+          created_by: string | null;
+          demo_id: string | null;
+          digest_at: string | null;
+          frequency: string;
+          id: string;
+          last_fired_at: string | null;
+          last_state: boolean;
+          path_id: string | null;
+          pending: number;
+          segment_id: string | null;
+          threshold: number | null;
+          trigger: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          channels?: string[];
+          checked_at?: string;
+          created_at?: string;
+          created_by?: string | null;
+          demo_id?: string | null;
+          digest_at?: string | null;
+          frequency?: string;
+          id?: string;
+          last_fired_at?: string | null;
+          last_state?: boolean;
+          path_id?: string | null;
+          pending?: number;
+          segment_id?: string | null;
+          threshold?: number | null;
+          trigger: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          active?: boolean;
+          channels?: string[];
+          checked_at?: string;
+          created_at?: string;
+          created_by?: string | null;
+          demo_id?: string | null;
+          digest_at?: string | null;
+          frequency?: string;
+          id?: string;
+          last_fired_at?: string | null;
+          last_state?: boolean;
+          path_id?: string | null;
+          pending?: number;
+          segment_id?: string | null;
+          threshold?: number | null;
+          trigger?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'alerts_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'alerts_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'paths';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'alerts_segment_id_fkey';
+            columns: ['segment_id'];
+            isOneToOne: false;
+            referencedRelation: 'segments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'alerts_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      api_keys: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          expires_at: string | null;
+          id: string;
+          key_hash: string;
+          last_used_at: string | null;
+          last4: string;
+          name: string;
+          revoked_at: string | null;
+          scopes: string[];
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          id?: string;
+          key_hash: string;
+          last_used_at?: string | null;
+          last4: string;
+          name: string;
+          revoked_at?: string | null;
+          scopes: string[];
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          id?: string;
+          key_hash?: string;
+          last_used_at?: string | null;
+          last4?: string;
+          name?: string;
+          revoked_at?: string | null;
+          scopes?: string[];
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'api_keys_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      audit_log: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          created_at: string;
+          id: string;
+          meta: NonNullable<Json>;
+          target_ref: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          meta?: NonNullable<Json>;
+          target_ref?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          meta?: NonNullable<Json>;
+          target_ref?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audit_log_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      builtin_styles: {
+        Row: {
+          key: string;
+          sort: number;
+          tokens: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          sort: number;
+          tokens: NonNullable<Json>;
+        };
+        Update: {
+          key?: string;
+          sort?: number;
+          tokens?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      center_access_attempts: {
+        Row: {
+          client_key: string;
+          failures: number;
+          locked_until: string | null;
+          updated_at: string;
+          window_start: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_key: string;
+          failures?: number;
+          locked_until?: string | null;
+          updated_at?: string;
+          window_start?: string;
+          workspace_id: string;
+        };
+        Update: {
+          client_key?: string;
+          failures?: number;
+          locked_until?: string | null;
+          updated_at?: string;
+          window_start?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'center_access_attempts_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      center_access_grants: {
+        Row: {
+          created_at: string;
+          expires_at: string;
+          token_hash: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          expires_at?: string;
+          token_hash: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string;
+          token_hash?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'center_access_grants_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       chapters: {
         Row: {
           demo_id: string;
@@ -43,6 +707,43 @@ export type Database = {
           },
         ];
       };
+      console_audit: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          at: string;
+          id: number;
+          new_value: string | null;
+          object_id: string;
+          object_label: string;
+          object_type: string;
+          old_value: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          at?: string;
+          id?: never;
+          new_value?: string | null;
+          object_id?: string;
+          object_label?: string;
+          object_type?: string;
+          old_value?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          at?: string;
+          id?: never;
+          new_value?: string | null;
+          object_id?: string;
+          object_label?: string;
+          object_type?: string;
+          old_value?: string | null;
+        };
+        Relationships: [];
+      };
       demo_access: {
         Row: {
           ask_email: boolean;
@@ -52,7 +753,9 @@ export type Database = {
           locked_by_rules: boolean;
           mode: string;
           password_changed_at: string | null;
+          password_hash: string | null;
           updated_at: string;
+          updated_by: string | null;
           workspace_id: string;
         };
         ComputedFields: never;
@@ -64,7 +767,9 @@ export type Database = {
           locked_by_rules?: boolean;
           mode?: string;
           password_changed_at?: string | null;
+          password_hash?: string | null;
           updated_at?: string;
+          updated_by?: string | null;
           workspace_id: string;
         };
         Update: {
@@ -75,10 +780,96 @@ export type Database = {
           locked_by_rules?: boolean;
           mode?: string;
           password_changed_at?: string | null;
+          password_hash?: string | null;
           updated_at?: string;
+          updated_by?: string | null;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'demo_access_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: true;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_access_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_access_attempts: {
+        Row: {
+          client_key: string;
+          demo_id: string;
+          failures: number;
+          locked_until: string | null;
+          updated_at: string;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_key: string;
+          demo_id: string;
+          failures?: number;
+          locked_until?: string | null;
+          updated_at?: string;
+          window_start?: string;
+        };
+        Update: {
+          client_key?: string;
+          demo_id?: string;
+          failures?: number;
+          locked_until?: string | null;
+          updated_at?: string;
+          window_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_access_attempts_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_access_grants: {
+        Row: {
+          created_at: string;
+          demo_id: string;
+          email: string | null;
+          expires_at: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          demo_id: string;
+          email?: string | null;
+          expires_at?: string;
+          token_hash: string;
+        };
+        Update: {
+          created_at?: string;
+          demo_id?: string;
+          email?: string | null;
+          expires_at?: string;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_access_grants_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       demo_access_invites: {
         Row: {
@@ -109,32 +900,245 @@ export type Database = {
           opened_at?: string | null;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'demo_access_invites_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_access_invites_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
-      tags: {
+      demo_addresses: {
         Row: {
-          color: string;
+          address: string;
           created_at: string;
-          id: string;
-          name: string;
+          demo_id: string;
+          retired_at: string | null;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
-          color?: string;
+          address: string;
           created_at?: string;
-          id?: string;
-          name: string;
+          demo_id: string;
+          retired_at?: string | null;
           workspace_id: string;
         };
         Update: {
-          color?: string;
+          address?: string;
           created_at?: string;
-          id?: string;
-          name?: string;
+          demo_id?: string;
+          retired_at?: string | null;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'demo_addresses_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_addresses_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_agent_log: {
+        Row: {
+          after: Json | null;
+          at: string;
+          before: Json | null;
+          confirm_label: string | null;
+          demo_id: string;
+          id: number;
+          run_id: string | null;
+          summary_key: string;
+          summary_params: NonNullable<Json>;
+          tool: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          after?: Json | null;
+          at?: string;
+          before?: Json | null;
+          confirm_label?: string | null;
+          demo_id: string;
+          id?: never;
+          run_id?: string | null;
+          summary_key: string;
+          summary_params?: NonNullable<Json>;
+          tool: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          after?: Json | null;
+          at?: string;
+          before?: Json | null;
+          confirm_label?: string | null;
+          demo_id?: string;
+          id?: never;
+          run_id?: string | null;
+          summary_key?: string;
+          summary_params?: NonNullable<Json>;
+          tool?: string;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_agent_log_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_agent_log_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_datasets: {
+        Row: {
+          bindings: NonNullable<Json>;
+          columns: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          demo_id: string;
+          id: string;
+          link_column: string | null;
+          name: string;
+          row_mode: string;
+          rows: NonNullable<Json>;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bindings?: NonNullable<Json>;
+          columns: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          demo_id: string;
+          id?: string;
+          link_column?: string | null;
+          name: string;
+          row_mode?: string;
+          rows?: NonNullable<Json>;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          bindings?: NonNullable<Json>;
+          columns?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          demo_id?: string;
+          id?: string;
+          link_column?: string | null;
+          name?: string;
+          row_mode?: string;
+          rows?: NonNullable<Json>;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_datasets_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: true;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_datasets_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_pages: {
+        Row: {
+          cta_label: string | null;
+          cta_url: string | null;
+          demo_id: string;
+          description: string;
+          enabled: boolean;
+          indexable: boolean;
+          related: boolean;
+          style: string;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cta_label?: string | null;
+          cta_url?: string | null;
+          demo_id: string;
+          description?: string;
+          enabled?: boolean;
+          indexable?: boolean;
+          related?: boolean;
+          style?: string;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          cta_label?: string | null;
+          cta_url?: string | null;
+          demo_id?: string;
+          description?: string;
+          enabled?: boolean;
+          indexable?: boolean;
+          related?: boolean;
+          style?: string;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_pages_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: true;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_pages_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       demo_tags: {
         Row: {
@@ -156,7 +1160,83 @@ export type Database = {
           tag_id?: string;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'demo_tags_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_tags_tag_id_fkey';
+            columns: ['tag_id'];
+            isOneToOne: false;
+            referencedRelation: 'tags';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'demo_tags_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      demo_templates: {
+        Row: {
+          builtin_key: string | null;
+          category: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          icon: string;
+          id: string;
+          name: string;
+          structure: NonNullable<Json>;
+          updated_at: string;
+          with_captures: boolean;
+          workspace_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          builtin_key?: string | null;
+          category: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          icon?: string;
+          id?: string;
+          name: string;
+          structure: NonNullable<Json>;
+          updated_at?: string;
+          with_captures?: boolean;
+          workspace_id?: string | null;
+        };
+        Update: {
+          builtin_key?: string | null;
+          category?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          icon?: string;
+          id?: string;
+          name?: string;
+          structure?: NonNullable<Json>;
+          updated_at?: string;
+          with_captures?: boolean;
+          workspace_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'demo_templates_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       demo_versions: {
         Row: {
@@ -209,64 +1289,64 @@ export type Database = {
       };
       demos: {
         Row: {
-          device: string;
-          viewport: Json | null;
-          kind: string;
-          sandbox: Json | null;
           cover_path: string | null;
           created_at: string;
           created_by: string | null;
           current_version_id: string | null;
           deleted_at: string | null;
+          device: string;
           folder_id: string | null;
           id: string;
+          kind: string;
+          presenter_notes: string;
+          sandbox: Json | null;
           settings: NonNullable<Json>;
           status: Database['public']['Enums']['demo_status'];
           theme_id: string | null;
-          presenter_notes: string;
           title: string;
           updated_at: string;
+          viewport: Json | null;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
-          device?: string;
-          viewport?: Json | null;
-          kind?: string;
-          sandbox?: Json | null;
           cover_path?: string | null;
           created_at?: string;
           created_by?: string | null;
           current_version_id?: string | null;
           deleted_at?: string | null;
+          device?: string;
           folder_id?: string | null;
           id?: string;
+          kind?: string;
+          presenter_notes?: string;
+          sandbox?: Json | null;
           settings?: NonNullable<Json>;
           status?: Database['public']['Enums']['demo_status'];
           theme_id?: string | null;
-          presenter_notes?: string;
           title?: string;
           updated_at?: string;
+          viewport?: Json | null;
           workspace_id: string;
         };
         Update: {
-          device?: string;
-          viewport?: Json | null;
-          kind?: string;
-          sandbox?: Json | null;
           cover_path?: string | null;
           created_at?: string;
           created_by?: string | null;
           current_version_id?: string | null;
           deleted_at?: string | null;
+          device?: string;
           folder_id?: string | null;
           id?: string;
+          kind?: string;
+          presenter_notes?: string;
+          sandbox?: Json | null;
           settings?: NonNullable<Json>;
           status?: Database['public']['Enums']['demo_status'];
           theme_id?: string | null;
-          presenter_notes?: string;
           title?: string;
           updated_at?: string;
+          viewport?: Json | null;
           workspace_id?: string;
         };
         Relationships: [
@@ -300,12 +1380,77 @@ export type Database = {
           },
         ];
       };
+      diffusions: {
+        Row: {
+          created_by: string | null;
+          demo_id: string;
+          first_at: string;
+          id: string;
+          kind: string;
+          label: string;
+          last_at: string;
+          settings: NonNullable<Json>;
+          uses: number;
+          version_id: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_by?: string | null;
+          demo_id: string;
+          first_at?: string;
+          id?: string;
+          kind: string;
+          label: string;
+          last_at?: string;
+          settings?: NonNullable<Json>;
+          uses?: number;
+          version_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_by?: string | null;
+          demo_id?: string;
+          first_at?: string;
+          id?: string;
+          kind?: string;
+          label?: string;
+          last_at?: string;
+          settings?: NonNullable<Json>;
+          uses?: number;
+          version_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'diffusions_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'diffusions_version_id_fkey';
+            columns: ['version_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_versions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'diffusions_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       events: {
         Row: {
-          demo_id: string;
           browser: string | null;
           channel: string | null;
           country: string | null;
+          demo_id: string;
           device: string | null;
           embed_origin: string | null;
           hotspot_id: string | null;
@@ -326,18 +1471,18 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          demo_id: string;
           browser?: string | null;
           channel?: string | null;
           country?: string | null;
+          demo_id: string;
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id?: never;
           lang?: string | null;
           link_id?: string | null;
-          os?: string | null;
           occurred_at?: string;
+          os?: string | null;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id: string;
@@ -349,73 +1494,18 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
-          demo_id?: string;
           browser?: string | null;
           channel?: string | null;
           country?: string | null;
+          demo_id?: string;
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id?: never;
           lang?: string | null;
           link_id?: string | null;
+          occurred_at?: string;
           os?: string | null;
-          occurred_at?: string;
-          props?: NonNullable<Json>;
-          referrer_host?: string | null;
-          session_id?: string;
-          step_id?: string | null;
-          step_index?: number | null;
-          type?: string;
-          version_id?: string | null;
-          visitor_id?: string;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      events_2026_11: {
-        Row: {
-          demo_id: string;
-          embed_origin: string | null;
-          hotspot_id: string | null;
-          id: number;
-          link_id: string | null;
-          occurred_at: string;
-          props: NonNullable<Json>;
-          referrer_host: string | null;
-          session_id: string;
-          step_id: string | null;
-          step_index: number | null;
-          type: string;
-          version_id: string | null;
-          visitor_id: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          demo_id: string;
-          embed_origin?: string | null;
-          hotspot_id?: string | null;
-          id: number;
-          link_id?: string | null;
-          occurred_at?: string;
-          props?: NonNullable<Json>;
-          referrer_host?: string | null;
-          session_id: string;
-          step_id?: string | null;
-          step_index?: number | null;
-          type: string;
-          version_id?: string | null;
-          visitor_id: string;
-          workspace_id: string;
-        };
-        Update: {
-          demo_id?: string;
-          embed_origin?: string | null;
-          hotspot_id?: string | null;
-          id?: number;
-          link_id?: string | null;
-          occurred_at?: string;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id?: string;
@@ -430,12 +1520,18 @@ export type Database = {
       };
       events_2026_12: {
         Row: {
+          browser: string | null;
+          channel: string | null;
+          country: string | null;
           demo_id: string;
+          device: string | null;
           embed_origin: string | null;
           hotspot_id: string | null;
           id: number;
+          lang: string | null;
           link_id: string | null;
           occurred_at: string;
+          os: string | null;
           props: NonNullable<Json>;
           referrer_host: string | null;
           session_id: string;
@@ -448,12 +1544,18 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
           demo_id: string;
+          device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id: number;
+          lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
+          os?: string | null;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id: string;
@@ -465,12 +1567,18 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
           demo_id?: string;
+          device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id?: number;
+          lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
+          os?: string | null;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id?: string;
@@ -485,12 +1593,18 @@ export type Database = {
       };
       events_2027_01: {
         Row: {
+          browser: string | null;
+          channel: string | null;
+          country: string | null;
           demo_id: string;
+          device: string | null;
           embed_origin: string | null;
           hotspot_id: string | null;
           id: number;
+          lang: string | null;
           link_id: string | null;
           occurred_at: string;
+          os: string | null;
           props: NonNullable<Json>;
           referrer_host: string | null;
           session_id: string;
@@ -503,12 +1617,18 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
           demo_id: string;
+          device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id: number;
+          lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
+          os?: string | null;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id: string;
@@ -520,12 +1640,91 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
           demo_id?: string;
+          device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id?: number;
+          lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
+          os?: string | null;
+          props?: NonNullable<Json>;
+          referrer_host?: string | null;
+          session_id?: string;
+          step_id?: string | null;
+          step_index?: number | null;
+          type?: string;
+          version_id?: string | null;
+          visitor_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
+      events_2027_02: {
+        Row: {
+          browser: string | null;
+          channel: string | null;
+          country: string | null;
+          demo_id: string;
+          device: string | null;
+          embed_origin: string | null;
+          hotspot_id: string | null;
+          id: number;
+          lang: string | null;
+          link_id: string | null;
+          occurred_at: string;
+          os: string | null;
+          props: NonNullable<Json>;
+          referrer_host: string | null;
+          session_id: string;
+          step_id: string | null;
+          step_index: number | null;
+          type: string;
+          version_id: string | null;
+          visitor_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
+          demo_id: string;
+          device?: string | null;
+          embed_origin?: string | null;
+          hotspot_id?: string | null;
+          id: number;
+          lang?: string | null;
+          link_id?: string | null;
+          occurred_at?: string;
+          os?: string | null;
+          props?: NonNullable<Json>;
+          referrer_host?: string | null;
+          session_id: string;
+          step_id?: string | null;
+          step_index?: number | null;
+          type: string;
+          version_id?: string | null;
+          visitor_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
+          demo_id?: string;
+          device?: string | null;
+          embed_origin?: string | null;
+          hotspot_id?: string | null;
+          id?: number;
+          lang?: string | null;
+          link_id?: string | null;
+          occurred_at?: string;
+          os?: string | null;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id?: string;
@@ -540,12 +1739,18 @@ export type Database = {
       };
       events_default: {
         Row: {
+          browser: string | null;
+          channel: string | null;
+          country: string | null;
           demo_id: string;
+          device: string | null;
           embed_origin: string | null;
           hotspot_id: string | null;
           id: number;
+          lang: string | null;
           link_id: string | null;
           occurred_at: string;
+          os: string | null;
           props: NonNullable<Json>;
           referrer_host: string | null;
           session_id: string;
@@ -558,12 +1763,18 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
           demo_id: string;
+          device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id: number;
+          lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
+          os?: string | null;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id: string;
@@ -575,12 +1786,18 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          browser?: string | null;
+          channel?: string | null;
+          country?: string | null;
           demo_id?: string;
+          device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
           id?: number;
+          lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
+          os?: string | null;
           props?: NonNullable<Json>;
           referrer_host?: string | null;
           session_id?: string;
@@ -592,6 +1809,43 @@ export type Database = {
           workspace_id?: string;
         };
         Relationships: [];
+      };
+      folder_members: {
+        Row: {
+          created_at: string;
+          folder_id: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          folder_id: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          folder_id?: string;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'folder_members_folder_id_fkey';
+            columns: ['folder_id'];
+            isOneToOne: false;
+            referencedRelation: 'folders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'folder_members_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       folders: {
         Row: {
@@ -694,6 +1948,154 @@ export type Database = {
           },
         ];
       };
+      glossary_terms: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          definition: string;
+          forms: string[];
+          id: string;
+          old_term: string | null;
+          term: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          definition: string;
+          forms?: string[];
+          id?: string;
+          old_term?: string | null;
+          term: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          definition?: string;
+          forms?: string[];
+          id?: string;
+          old_term?: string | null;
+          term?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'glossary_terms_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      help_articles: {
+        Row: {
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          slug: string;
+        };
+        Update: {
+          slug?: string;
+        };
+        Relationships: [];
+      };
+      help_feedback: {
+        Row: {
+          article: string;
+          no: number;
+          updated_at: string;
+          yes: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          article: string;
+          no?: number;
+          updated_at?: string;
+          yes?: number;
+        };
+        Update: {
+          article?: string;
+          no?: number;
+          updated_at?: string;
+          yes?: number;
+        };
+        Relationships: [];
+      };
+      help_feedback_entries: {
+        Row: {
+          article: string;
+          author_id: string | null;
+          backlog_item_id: string | null;
+          comment: string | null;
+          comment_at: string | null;
+          comment_status: string | null;
+          created_at: string;
+          helpful: boolean;
+          id: string;
+          is_current: boolean;
+          page: string;
+          workspace_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          article: string;
+          author_id?: string | null;
+          backlog_item_id?: string | null;
+          comment?: string | null;
+          comment_at?: string | null;
+          comment_status?: string | null;
+          created_at?: string;
+          helpful: boolean;
+          id?: string;
+          is_current?: boolean;
+          page?: string;
+          workspace_id?: string | null;
+        };
+        Update: {
+          article?: string;
+          author_id?: string | null;
+          backlog_item_id?: string | null;
+          comment?: string | null;
+          comment_at?: string | null;
+          comment_status?: string | null;
+          created_at?: string;
+          helpful?: boolean;
+          id?: string;
+          is_current?: boolean;
+          page?: string;
+          workspace_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'help_feedback_entries_article_fkey';
+            columns: ['article'];
+            isOneToOne: false;
+            referencedRelation: 'help_articles';
+            referencedColumns: ['slug'];
+          },
+          {
+            foreignKeyName: 'help_feedback_entries_backlog_item_id_fkey';
+            columns: ['backlog_item_id'];
+            isOneToOne: false;
+            referencedRelation: 'improvement_items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'help_feedback_entries_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       hotspots: {
         Row: {
           action: NonNullable<Json>;
@@ -708,13 +2110,13 @@ export type Database = {
           pulse: boolean;
           sel: string | null;
           step_id: string;
+          style: string;
           title: string;
           updated_at: string;
           w: number;
           workspace_id: string;
           x: number;
           y: number;
-          style: string;
         };
         ComputedFields: never;
         Insert: {
@@ -730,13 +2132,13 @@ export type Database = {
           pulse?: boolean;
           sel?: string | null;
           step_id: string;
+          style?: string;
           title?: string;
           updated_at?: string;
           w?: number;
           workspace_id: string;
           x: number;
           y: number;
-          style?: string;
         };
         Update: {
           action?: NonNullable<Json>;
@@ -751,13 +2153,13 @@ export type Database = {
           pulse?: boolean;
           sel?: string | null;
           step_id?: string;
+          style?: string;
           title?: string;
           updated_at?: string;
           w?: number;
           workspace_id?: string;
           x?: number;
           y?: number;
-          style?: string;
         };
         Relationships: [
           {
@@ -776,6 +2178,165 @@ export type Database = {
           },
           {
             foreignKeyName: 'hotspots_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      html_page_security: {
+        Row: {
+          created_at: string;
+          path: string;
+          security: NonNullable<Json>;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          path: string;
+          security: NonNullable<Json>;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          path?: string;
+          security?: NonNullable<Json>;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'html_page_security_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      improvement_history: {
+        Row: {
+          actor_id: string | null;
+          at: string;
+          id: number;
+          item_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          at?: string;
+          id?: never;
+          item_id: string;
+          status: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          at?: string;
+          id?: never;
+          item_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'improvement_history_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'improvement_items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      improvement_items: {
+        Row: {
+          announced_at: string | null;
+          article: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          github_url: string | null;
+          id: string;
+          note: string;
+          priority: string;
+          reject_reason: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          announced_at?: string | null;
+          article?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          github_url?: string | null;
+          id?: string;
+          note?: string;
+          priority?: string;
+          reject_reason?: string | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          announced_at?: string | null;
+          article?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          github_url?: string | null;
+          id?: string;
+          note?: string;
+          priority?: string;
+          reject_reason?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'improvement_items_article_fkey';
+            columns: ['article'];
+            isOneToOne: false;
+            referencedRelation: 'help_articles';
+            referencedColumns: ['slug'];
+          },
+        ];
+      };
+      invitation_tombstones: {
+        Row: {
+          at: string;
+          email: string;
+          invited_by: string | null;
+          reason: string;
+          token: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          email: string;
+          invited_by?: string | null;
+          reason: string;
+          token: string;
+          workspace_id: string;
+        };
+        Update: {
+          at?: string;
+          email?: string;
+          invited_by?: string | null;
+          reason?: string;
+          token?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitation_tombstones_workspace_id_fkey';
             columns: ['workspace_id'];
             isOneToOne: false;
             referencedRelation: 'workspaces';
@@ -900,6 +2461,303 @@ export type Database = {
           },
         ];
       };
+      learn_progress: {
+        Row: {
+          done_at: string;
+          module: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          done_at?: string;
+          module: string;
+          user_id?: string;
+        };
+        Update: {
+          done_at?: string;
+          module?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      learner_certificates: {
+        Row: {
+          id: number;
+          issued_at: string;
+          learner_id: string;
+          path_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: never;
+          issued_at?: string;
+          learner_id: string;
+          path_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          id?: never;
+          issued_at?: string;
+          learner_id?: string;
+          path_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'learner_certificates_learner_id_fkey';
+            columns: ['learner_id'];
+            isOneToOne: false;
+            referencedRelation: 'learners';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learner_certificates_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'paths';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learner_certificates_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      learner_overrides: {
+        Row: {
+          demo_id: string;
+          extra_attempts: number;
+          learner_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          demo_id: string;
+          extra_attempts?: number;
+          learner_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          demo_id?: string;
+          extra_attempts?: number;
+          learner_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'learner_overrides_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learner_overrides_learner_id_fkey';
+            columns: ['learner_id'];
+            isOneToOne: false;
+            referencedRelation: 'learners';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learner_overrides_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      learner_reminders: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          learner_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          learner_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          learner_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'learner_reminders_learner_id_fkey';
+            columns: ['learner_id'];
+            isOneToOne: false;
+            referencedRelation: 'learners';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learner_reminders_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      learner_visitors: {
+        Row: {
+          created_at: string;
+          learner_id: string;
+          visitor_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          learner_id: string;
+          visitor_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          learner_id?: string;
+          visitor_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'learner_visitors_learner_id_fkey';
+            columns: ['learner_id'];
+            isOneToOne: false;
+            referencedRelation: 'learners';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learner_visitors_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      learners: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          full_name: string;
+          id: string;
+          last_seen_at: string;
+          share_link_id: string | null;
+          source: string;
+          structure_id: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          full_name?: string;
+          id?: string;
+          last_seen_at?: string;
+          share_link_id?: string | null;
+          source: string;
+          structure_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string | null;
+          full_name?: string;
+          id?: string;
+          last_seen_at?: string;
+          share_link_id?: string | null;
+          source?: string;
+          structure_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'learners_share_link_id_fkey';
+            columns: ['share_link_id'];
+            isOneToOne: true;
+            referencedRelation: 'share_links';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learners_structure_id_fkey';
+            columns: ['structure_id'];
+            isOneToOne: false;
+            referencedRelation: 'structures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'learners_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      media_files: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          height: number | null;
+          id: string;
+          kind: string;
+          mime: string;
+          name: string;
+          path: string;
+          size_bytes: number;
+          width: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          height?: number | null;
+          id?: string;
+          kind: string;
+          mime: string;
+          name: string;
+          path: string;
+          size_bytes?: number;
+          width?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          height?: number | null;
+          id?: string;
+          kind?: string;
+          mime?: string;
+          name?: string;
+          path?: string;
+          size_bytes?: number;
+          width?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'media_files_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       members: {
         Row: {
           created_at: string;
@@ -930,340 +2788,55 @@ export type Database = {
           },
         ];
       };
-      plans: {
+      news_seen: {
         Row: {
-          code: string;
-          limits: NonNullable<Json>;
-          name: string;
-          sort: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          code: string;
-          limits?: NonNullable<Json>;
-          name: string;
-          sort?: number;
-        };
-        Update: {
-          code?: string;
-          limits?: NonNullable<Json>;
-          name?: string;
-          sort?: number;
-        };
-        Relationships: [];
-      };
-      profiles: {
-        Row: {
-          avatar_path: string | null;
-          avatar_url: string | null;
-          created_at: string;
-          extension_last_capture_at: string | null;
-          extension_last_demo: string | null;
-          extension_seen_at: string | null;
-          extension_version: string | null;
-          full_name: string;
-          id: string;
-          locale: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          avatar_path?: string | null;
-          avatar_url?: string | null;
-          created_at?: string;
-          full_name?: string;
-          id: string;
-          locale?: string;
-          updated_at?: string;
-        };
-        Update: {
-          avatar_path?: string | null;
-          avatar_url?: string | null;
-          created_at?: string;
-          full_name?: string;
-          id?: string;
-          locale?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
-      api_keys: {
-        Row: {
-          created_at: string;
-          created_by: string | null;
-          expires_at: string | null;
-          id: string;
-          last4: string;
-          last_used_at: string | null;
-          name: string;
-          revoked_at: string | null;
-          scopes: string[];
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      audit_log: {
-        Row: {
-          action: string;
-          actor_id: string | null;
-          created_at: string;
-          id: string;
-          meta: Json;
-          target_ref: string | null;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          action: string;
-          actor_id?: string | null;
-          created_at?: string;
-          id?: string;
-          meta?: Json;
-          target_ref?: string | null;
-          workspace_id: string;
-        };
-        Update: {
-          action?: string;
-          actor_id?: string | null;
-          created_at?: string;
-          id?: string;
-          meta?: Json;
-          target_ref?: string | null;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      webhooks: {
-        Row: {
-          created_at: string;
-          created_by: string | null;
-          events: string[];
-          failures: number;
-          id: string;
-          name: string;
-          secret_hint: string;
-          state: string;
-          updated_at: string;
-          url: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: never;
-        Update: {
-          events?: string[];
-          name?: string;
-          url?: string;
-        };
-        Relationships: [];
-      };
-      diffusions: {
-        Row: {
-          created_by: string | null;
-          demo_id: string;
-          first_at: string;
-          id: string;
-          kind: string;
-          label: string;
-          last_at: string;
-          settings: Json;
-          uses: number;
-          version_id: string | null;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      ai_usage: {
-        Row: {
-          workspace_id: string;
+          last_seen_at: string;
           user_id: string;
-          day: string;
-          requests: number;
-          input_tokens: number;
-          output_tokens: number;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      webhook_deliveries: {
-        Row: {
-          attempt: number;
-          created_at: string;
-          duration_ms: number | null;
-          error: string | null;
-          event_id: string;
-          event_type: string;
-          finished_at: string | null;
-          id: string;
-          next_attempt_at: string;
-          payload: NonNullable<Json>;
-          replay_of: string | null;
-          response_body: string | null;
-          response_status: number | null;
-          status: string;
-          webhook_id: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      demo_templates: {
-        Row: {
-          builtin_key: string | null;
-          category: string;
-          created_at: string;
-          created_by: string | null;
-          description: string;
-          icon: string;
-          id: string;
-          name: string;
-          structure: Json;
-          updated_at: string;
-          with_captures: boolean;
-          workspace_id: string | null;
         };
         ComputedFields: never;
         Insert: {
-          builtin_key?: string | null;
-          category: string;
-          created_at?: string;
-          created_by?: string | null;
-          description?: string;
-          icon?: string;
-          id?: string;
-          name: string;
-          structure: Json;
-          updated_at?: string;
-          with_captures?: boolean;
-          workspace_id?: string | null;
+          last_seen_at?: string;
+          user_id: string;
         };
         Update: {
-          category?: string;
-          description?: string;
-          name?: string;
+          last_seen_at?: string;
+          user_id?: string;
         };
         Relationships: [];
       };
-      folder_members: {
-        Row: { created_at: string; folder_id: string; user_id: string; workspace_id: string };
-        ComputedFields: never;
-        Insert: { created_at?: string; folder_id: string; user_id: string; workspace_id: string };
-        Update: { created_at?: string; folder_id?: string; user_id?: string; workspace_id?: string };
-        Relationships: [];
-      };
-      share_rules: {
-        Row: {
-          exports_allowed: boolean;
-          max_link_days: number | null;
-          modes: string[];
-          publish_role: string;
-          updated_at: string;
-          updated_by: string | null;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          exports_allowed?: boolean;
-          max_link_days?: number | null;
-          modes?: string[];
-          publish_role?: string;
-          updated_at?: string;
-          updated_by?: string | null;
-          workspace_id: string;
-        };
-        Update: {
-          exports_allowed?: boolean;
-          max_link_days?: number | null;
-          modes?: string[];
-          publish_role?: string;
-          updated_at?: string;
-          updated_by?: string | null;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      builtin_styles: {
-        Row: { key: string; sort: number; tokens: NonNullable<Json> };
-        ComputedFields: never;
-        Insert: { key: string; sort: number; tokens: NonNullable<Json> };
-        Update: { key?: string; sort?: number; tokens?: NonNullable<Json> };
-        Relationships: [];
-      };
-      learn_progress: {
-        Row: { done_at: string; module: string; user_id: string };
-        ComputedFields: never;
-        Insert: { done_at?: string; module: string; user_id?: string };
-        Update: { done_at?: string; module?: string; user_id?: string };
-        Relationships: [];
-      };
-      onboarding_prefs: {
-        Row: { hidden_at: string | null; user_id: string; workspace_id: string };
-        ComputedFields: never;
-        Insert: { hidden_at?: string | null; user_id?: string; workspace_id: string };
-        Update: { hidden_at?: string | null; user_id?: string; workspace_id?: string };
-        Relationships: [];
-      };
-      present_reports: {
+      notification_mutes: {
         Row: {
           created_at: string;
           demo_id: string;
-          duration_s: number;
-          id: string;
-          mode: string | null;
-          notes_changed: number;
-          owner: string;
-          started_at: string;
-          steps: Json;
-          target_min: number | null;
+          user_id: string;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
           demo_id: string;
-          duration_s: number;
-          id?: string;
-          mode?: string | null;
-          notes_changed?: number;
-          owner?: string;
-          started_at: string;
-          steps?: Json;
-          target_min?: number | null;
+          user_id?: string;
           workspace_id: string;
         };
         Update: {
           created_at?: string;
           demo_id?: string;
-          duration_s?: number;
-          id?: string;
-          mode?: string | null;
-          notes_changed?: number;
-          owner?: string;
-          started_at?: string;
-          steps?: Json;
-          target_min?: number | null;
+          user_id?: string;
           workspace_id?: string;
         };
-        Relationships: [];
-      };
-      notification_mutes: {
-        Row: { created_at: string; demo_id: string; user_id: string; workspace_id: string };
-        Insert: { demo_id: string; workspace_id: string };
-        Update: never;
         Relationships: [
           {
             foreignKeyName: 'notification_mutes_demo_id_fkey';
             columns: ['demo_id'];
             isOneToOne: false;
             referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notification_mutes_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
             referencedColumns: ['id'];
           },
         ];
@@ -1308,7 +2881,7 @@ export type Database = {
           alert_id: string | null;
           comment_id: string | null;
           created_at: string;
-          data: Json;
+          data: NonNullable<Json>;
           demo_id: string | null;
           email_forced: boolean;
           emailed_at: string | null;
@@ -1325,7 +2898,7 @@ export type Database = {
           alert_id?: string | null;
           comment_id?: string | null;
           created_at?: string;
-          data?: Json;
+          data?: NonNullable<Json>;
           demo_id?: string | null;
           email_forced?: boolean;
           emailed_at?: string | null;
@@ -1341,7 +2914,7 @@ export type Database = {
           alert_id?: string | null;
           comment_id?: string | null;
           created_at?: string;
-          data?: Json;
+          data?: NonNullable<Json>;
           demo_id?: string | null;
           email_forced?: boolean;
           emailed_at?: string | null;
@@ -1352,105 +2925,94 @@ export type Database = {
           user_id?: string;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_alert_id_fkey';
+            columns: ['alert_id'];
+            isOneToOne: false;
+            referencedRelation: 'alerts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'step_comments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_step_id_fkey';
+            columns: ['step_id'];
+            isOneToOne: false;
+            referencedRelation: 'steps';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
-      learner_certificates: {
+      onboarding_done: {
         Row: {
-          id: number;
-          issued_at: string;
-          learner_id: string;
-          path_id: string;
+          done_at: string;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
-          id?: never;
-          issued_at?: string;
-          learner_id: string;
-          path_id: string;
+          done_at?: string;
           workspace_id: string;
         };
         Update: {
-          id?: never;
-          issued_at?: string;
-          learner_id?: string;
-          path_id?: string;
+          done_at?: string;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'onboarding_done_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: true;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
-      training_centers: {
+      onboarding_prefs: {
         Row: {
-          access_mode: string;
-          draft: Json;
-          password_changed_at: string | null;
-          public_page: Json;
-          public_page_enabled: boolean;
-          published: Json | null;
-          published_at: string | null;
-          slug: string;
-          updated_at: string;
+          hidden_at: string | null;
+          user_id: string;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
-          access_mode?: string;
-          draft?: Json;
-          password_changed_at?: string | null;
-          published?: Json | null;
-          published_at?: string | null;
-          slug?: string;
-          updated_at?: string;
-          workspace_id?: string;
-        };
-        Update: {
-          access_mode?: string;
-          draft?: Json;
-          password_changed_at?: string | null;
-          published?: Json | null;
-          published_at?: string | null;
-          slug?: string;
-          updated_at?: string;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      learners: {
-        Row: {
-          created_at: string;
-          email: string | null;
-          full_name: string;
-          id: string;
-          last_seen_at: string;
-          share_link_id: string | null;
-          source: string;
-          structure_id: string | null;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          email?: string | null;
-          full_name?: string;
-          id?: string;
-          last_seen_at?: string;
-          share_link_id?: string | null;
-          source: string;
-          structure_id?: string | null;
+          hidden_at?: string | null;
+          user_id?: string;
           workspace_id: string;
         };
         Update: {
-          created_at?: string;
-          email?: string | null;
-          full_name?: string;
-          id?: string;
-          last_seen_at?: string;
-          share_link_id?: string | null;
-          source?: string;
-          structure_id?: string | null;
+          hidden_at?: string | null;
+          user_id?: string;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'onboarding_prefs_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       path_modules: {
         Row: {
@@ -1475,7 +3037,29 @@ export type Database = {
           required?: boolean;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'path_modules_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'path_modules_path_id_fkey';
+            columns: ['path_id'];
+            isOneToOne: false;
+            referencedRelation: 'paths';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'path_modules_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       paths: {
         Row: {
@@ -1509,32 +3093,287 @@ export type Database = {
           updated_at?: string;
           workspace_id?: string;
         };
+        Relationships: [
+          {
+            foreignKeyName: 'paths_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      plans: {
+        Row: {
+          code: string;
+          limits: NonNullable<Json>;
+          name: string;
+          sort: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          limits?: NonNullable<Json>;
+          name: string;
+          sort?: number;
+        };
+        Update: {
+          code?: string;
+          limits?: NonNullable<Json>;
+          name?: string;
+          sort?: number;
+        };
         Relationships: [];
       };
-      structures: {
+      platform_admins: {
+        Row: {
+          added_at: string;
+          added_by: string | null;
+          role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_at?: string;
+          added_by?: string | null;
+          role?: string;
+          user_id: string;
+        };
+        Update: {
+          added_at?: string;
+          added_by?: string | null;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      present_remotes: {
+        Row: {
+          channel_key: string;
+          code_expires_at: string | null;
+          code_hash: string | null;
+          created_at: string;
+          demo_id: string;
+          ended_at: string | null;
+          expires_at: string;
+          failures: number;
+          id: string;
+          owner: string;
+          paired_at: string | null;
+          token_hash: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel_key: string;
+          code_expires_at?: string | null;
+          code_hash?: string | null;
+          created_at?: string;
+          demo_id: string;
+          ended_at?: string | null;
+          expires_at?: string;
+          failures?: number;
+          id?: string;
+          owner: string;
+          paired_at?: string | null;
+          token_hash?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          channel_key?: string;
+          code_expires_at?: string | null;
+          code_hash?: string | null;
+          created_at?: string;
+          demo_id?: string;
+          ended_at?: string | null;
+          expires_at?: string;
+          failures?: number;
+          id?: string;
+          owner?: string;
+          paired_at?: string | null;
+          token_hash?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'present_remotes_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'present_remotes_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      present_reports: {
         Row: {
           created_at: string;
-          domains: string[];
+          demo_id: string;
+          duration_s: number;
           id: string;
-          name: string;
+          mode: string | null;
+          notes_changed: number;
+          owner: string;
+          started_at: string;
+          steps: NonNullable<Json>;
+          target_min: number | null;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          domains?: string[];
+          demo_id: string;
+          duration_s: number;
           id?: string;
-          name: string;
+          mode?: string | null;
+          notes_changed?: number;
+          owner?: string;
+          started_at: string;
+          steps?: NonNullable<Json>;
+          target_min?: number | null;
           workspace_id: string;
         };
         Update: {
           created_at?: string;
-          domains?: string[];
+          demo_id?: string;
+          duration_s?: number;
           id?: string;
-          name?: string;
+          mode?: string | null;
+          notes_changed?: number;
+          owner?: string;
+          started_at?: string;
+          steps?: NonNullable<Json>;
+          target_min?: number | null;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'present_reports_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'present_reports_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      product_news: {
+        Row: {
+          article: string | null;
+          body: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          item_id: string | null;
+          published_at: string | null;
+          state: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          article?: string | null;
+          body: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          item_id?: string | null;
+          published_at?: string | null;
+          state?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          article?: string | null;
+          body?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          item_id?: string | null;
+          published_at?: string | null;
+          state?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'product_news_article_fkey';
+            columns: ['article'];
+            isOneToOne: false;
+            referencedRelation: 'help_articles';
+            referencedColumns: ['slug'];
+          },
+          {
+            foreignKeyName: 'product_news_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'improvement_items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_path: string | null;
+          avatar_url: string | null;
+          created_at: string;
+          extension_last_capture_at: string | null;
+          extension_last_demo: string | null;
+          extension_seen_at: string | null;
+          extension_version: string | null;
+          full_name: string;
+          id: string;
+          locale: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          avatar_url?: string | null;
+          created_at?: string;
+          extension_last_capture_at?: string | null;
+          extension_last_demo?: string | null;
+          extension_seen_at?: string | null;
+          extension_version?: string | null;
+          full_name?: string;
+          id: string;
+          locale?: string;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          avatar_url?: string | null;
+          created_at?: string;
+          extension_last_capture_at?: string | null;
+          extension_last_demo?: string | null;
+          extension_seen_at?: string | null;
+          extension_version?: string | null;
+          full_name?: string;
+          id?: string;
+          locale?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'profiles_extension_last_demo_fkey';
+            columns: ['extension_last_demo'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       quiz_attempts: {
         Row: {
@@ -1552,6 +3391,7 @@ export type Database = {
           visitor_id: string;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
           answers: NonNullable<Json>;
           correct: number;
@@ -1582,189 +3422,36 @@ export type Database = {
           visitor_id?: string;
           workspace_id?: string;
         };
-        Relationships: [];
-      };
-      alerts: {
-        Row: {
-          active: boolean;
-          channels: string[];
-          checked_at: string;
-          created_at: string;
-          created_by: string | null;
-          demo_id: string | null;
-          digest_at: string | null;
-          frequency: string;
-          id: string;
-          last_fired_at: string | null;
-          last_state: boolean;
-          path_id: string | null;
-          pending: number;
-          segment_id: string | null;
-          threshold: number | null;
-          trigger: string;
-          updated_at: string;
-          workspace_id: string;
-        };
-        Insert: {
-          active?: boolean;
-          channels?: string[];
-          demo_id?: string | null;
-          frequency?: string;
-          id?: string;
-          path_id?: string | null;
-          segment_id?: string | null;
-          threshold?: number | null;
-          trigger: string;
-          workspace_id: string;
-        };
-        /** État interne (pending, last_state…) réservé à alerts_tick. */
-        Update: {
-          active?: boolean;
-          channels?: string[];
-          demo_id?: string | null;
-          frequency?: string;
-          path_id?: string | null;
-          segment_id?: string | null;
-          threshold?: number | null;
-          trigger?: string;
-        };
-        Relationships: [];
-      };
-      demo_datasets: {
-        Row: {
-          bindings: Json;
-          columns: Json;
-          created_at: string;
-          created_by: string | null;
-          demo_id: string;
-          id: string;
-          link_column: string | null;
-          name: string;
-          row_mode: string;
-          rows: Json;
-          updated_at: string;
-          workspace_id: string;
-        };
-        Insert: {
-          bindings?: Json;
-          columns: Json;
-          demo_id: string;
-          id?: string;
-          link_column?: string | null;
-          name: string;
-          row_mode?: string;
-          rows?: Json;
-          workspace_id: string;
-        };
-        Update: {
-          bindings?: Json;
-          columns?: Json;
-          link_column?: string | null;
-          name?: string;
-          row_mode?: string;
-          rows?: Json;
-        };
-        Relationships: [];
-      };
-      demo_addresses: {
-        Row: {
-          address: string;
-          created_at: string;
-          demo_id: string;
-          retired_at: string | null;
-          workspace_id: string;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      demo_pages: {
-        Row: {
-          cta_label: string | null;
-          cta_url: string | null;
-          demo_id: string;
-          description: string;
-          enabled: boolean;
-          indexable: boolean;
-          related: boolean;
-          style: string;
-          title: string;
-          updated_at: string;
-          updated_by: string | null;
-          workspace_id: string;
-        };
-        Insert: {
-          cta_label?: string | null;
-          cta_url?: string | null;
-          demo_id: string;
-          description?: string;
-          enabled?: boolean;
-          indexable?: boolean;
-          related?: boolean;
-          style?: string;
-          title?: string;
-          workspace_id?: string;
-        };
-        Update: {
-          cta_label?: string | null;
-          cta_url?: string | null;
-          description?: string;
-          enabled?: boolean;
-          indexable?: boolean;
-          related?: boolean;
-          style?: string;
-          title?: string;
-        };
-        Relationships: [];
-      };
-      segments: {
-        Row: {
-          conditions: Json;
-          created_at: string;
-          created_by: string | null;
-          id: string;
-          match: string;
-          name: string;
-          updated_at: string;
-          workspace_id: string;
-        };
-        Insert: {
-          conditions: Json;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          match?: string;
-          name: string;
-          updated_at?: string;
-          workspace_id: string;
-        };
-        Update: {
-          conditions?: Json;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          match?: string;
-          name?: string;
-          updated_at?: string;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      survey_text_answers: {
-        Row: {
-          attempt_id: string;
-          body: string;
-          created_at: string;
-          demo_id: string;
-          id: string;
-          question_id: string;
-          visitor_id: string;
-          workspace_id: string;
-        };
-        /** Écrites seulement par submit_quiz_attempt (aucune écriture directe). */
-        Insert: never;
-        Update: never;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_attempts_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_attempts_link_id_fkey';
+            columns: ['link_id'];
+            isOneToOne: false;
+            referencedRelation: 'share_links';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_attempts_version_id_fkey';
+            columns: ['version_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_versions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_attempts_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       quiz_questions: {
         Row: {
@@ -1781,6 +3468,7 @@ export type Database = {
           updated_at: string;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
           answers?: NonNullable<Json>;
           created_at?: string;
@@ -1793,7 +3481,7 @@ export type Database = {
           step_id?: string | null;
           type?: string;
           updated_at?: string;
-          workspace_id?: string;
+          workspace_id: string;
         };
         Update: {
           answers?: NonNullable<Json>;
@@ -1809,70 +3497,136 @@ export type Database = {
           updated_at?: string;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_questions_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_questions_step_id_fkey';
+            columns: ['step_id'];
+            isOneToOne: false;
+            referencedRelation: 'steps';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_questions_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      segments: {
+        Row: {
+          conditions: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          match: string;
+          name: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conditions: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          match?: string;
+          name: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          conditions?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          match?: string;
+          name?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'segments_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       share_links: {
         Row: {
+          cohort: string;
           created_at: string;
           created_by: string | null;
+          cta_label: string | null;
+          cta_url: string | null;
+          dataset_row: number | null;
           demo_id: string;
           expires_at: string | null;
           id: string;
           is_active: boolean;
           name: string;
+          page_code: string | null;
+          page_enabled: boolean;
+          page_message: string;
+          page_title: string;
+          signed_by: string | null;
           token: string;
           variables: NonNullable<Json>;
           workspace_id: string;
-          page_enabled: boolean;
-          page_title: string;
-          page_message: string;
-          signed_by: string | null;
-          dataset_row: number | null;
-          cta_label: string | null;
-          cta_url: string | null;
-          page_code: string | null;
-          cohort: string;
         };
         ComputedFields: never;
         Insert: {
+          cohort?: string;
           created_at?: string;
           created_by?: string | null;
+          cta_label?: string | null;
+          cta_url?: string | null;
+          dataset_row?: number | null;
           demo_id: string;
           expires_at?: string | null;
           id?: string;
           is_active?: boolean;
           name?: string;
+          page_code?: string | null;
+          page_enabled?: boolean;
+          page_message?: string;
+          page_title?: string;
+          signed_by?: string | null;
           token?: string;
           variables?: NonNullable<Json>;
           workspace_id: string;
-          page_enabled?: boolean;
-          page_title?: string;
-          page_message?: string;
-          signed_by?: string | null;
-          dataset_row?: number | null;
-          cta_label?: string | null;
-          cta_url?: string | null;
-          cohort?: string;
         };
         Update: {
+          cohort?: string;
           created_at?: string;
           created_by?: string | null;
+          cta_label?: string | null;
+          cta_url?: string | null;
+          dataset_row?: number | null;
           demo_id?: string;
           expires_at?: string | null;
           id?: string;
           is_active?: boolean;
           name?: string;
+          page_code?: string | null;
+          page_enabled?: boolean;
+          page_message?: string;
+          page_title?: string;
+          signed_by?: string | null;
           token?: string;
           variables?: NonNullable<Json>;
           workspace_id?: string;
-          page_enabled?: boolean;
-          page_title?: string;
-          page_message?: string;
-          signed_by?: string | null;
-          dataset_row?: number | null;
-          cta_label?: string | null;
-          cta_url?: string | null;
-          cohort?: string;
         };
         Relationships: [
           {
@@ -1886,6 +3640,45 @@ export type Database = {
             foreignKeyName: 'share_links_workspace_id_fkey';
             columns: ['workspace_id'];
             isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      share_rules: {
+        Row: {
+          exports_allowed: boolean;
+          max_link_days: number | null;
+          modes: string[];
+          publish_role: string;
+          updated_at: string;
+          updated_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          exports_allowed?: boolean;
+          max_link_days?: number | null;
+          modes?: string[];
+          publish_role?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          exports_allowed?: boolean;
+          max_link_days?: number | null;
+          modes?: string[];
+          publish_role?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'share_rules_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: true;
             referencedRelation: 'workspaces';
             referencedColumns: ['id'];
           },
@@ -1906,19 +3699,19 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          author_id?: string;
+          author_id?: string | null;
           body: string;
           created_at?: string;
-          demo_id?: string;
+          demo_id: string;
           id?: string;
           resolved_at?: string | null;
           resolved_by?: string | null;
           step_id: string;
           updated_at?: string;
-          workspace_id?: string;
+          workspace_id: string;
         };
         Update: {
-          author_id?: string;
+          author_id?: string | null;
           body?: string;
           created_at?: string;
           demo_id?: string;
@@ -1929,23 +3722,33 @@ export type Database = {
           updated_at?: string;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'step_comments_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'step_comments_step_id_fkey';
+            columns: ['step_id'];
+            isOneToOne: false;
+            referencedRelation: 'steps';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'step_comments_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       steps: {
         Row: {
-          original: Json | null;
-          voice_autoplay: boolean;
-          voice_duration_ms: number | null;
-          voice_path: string | null;
-          voice_transcript: string | null;
           alt_text: string | null;
-          video: Json;
-          video_duration_ms: number | null;
-          video_path: string | null;
-          html_path: string | null;
-          html_live_path: string | null;
-          html_ops: Json;
-          html_meta: Json;
           before_blurs: NonNullable<Json>;
           before_image_height: number | null;
           before_image_path: string | null;
@@ -1955,41 +3758,43 @@ export type Database = {
           chapter_id: string | null;
           created_at: string;
           cta: Json | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
           demo_id: string;
           element_meta: NonNullable<Json>;
           gate_form_id: string | null;
+          html_live_path: string | null;
+          html_meta: NonNullable<Json>;
+          html_ops: NonNullable<Json>;
+          html_path: string | null;
           id: string;
           image_height: number | null;
           image_path: string | null;
           image_width: number | null;
           kind: Database['public']['Enums']['step_kind'];
+          options: NonNullable<Json>;
+          original: Json | null;
           page_title: string | null;
           page_url: string | null;
           position: number;
+          presenter_notes: string;
           snapshot_path: string | null;
           title: string;
           to_capture: boolean;
           updated_at: string;
+          video: NonNullable<Json>;
+          video_duration_ms: number | null;
+          video_path: string | null;
+          voice_autoplay: boolean;
+          voice_duration_ms: number | null;
+          voice_path: string | null;
+          voice_transcript: string | null;
           workspace_id: string;
           zoom: Json | null;
-          options: NonNullable<Json>;
-          presenter_notes: string;
         };
         ComputedFields: never;
         Insert: {
-          original?: Json | null;
-          voice_autoplay?: boolean;
-          voice_duration_ms?: number | null;
-          voice_path?: string | null;
-          voice_transcript?: string | null;
           alt_text?: string | null;
-          video?: Json;
-          video_duration_ms?: number | null;
-          video_path?: string | null;
-          html_path?: string | null;
-          html_live_path?: string | null;
-          html_ops?: Json;
-          html_meta?: Json;
           before_blurs?: NonNullable<Json>;
           before_image_height?: number | null;
           before_image_path?: string | null;
@@ -1999,40 +3804,42 @@ export type Database = {
           chapter_id?: string | null;
           created_at?: string;
           cta?: Json | null;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
           demo_id: string;
           element_meta?: NonNullable<Json>;
           gate_form_id?: string | null;
+          html_live_path?: string | null;
+          html_meta?: NonNullable<Json>;
+          html_ops?: NonNullable<Json>;
+          html_path?: string | null;
           id?: string;
           image_height?: number | null;
           image_path?: string | null;
           image_width?: number | null;
           kind?: Database['public']['Enums']['step_kind'];
+          options?: NonNullable<Json>;
+          original?: Json | null;
           page_title?: string | null;
           page_url?: string | null;
           position?: number;
+          presenter_notes?: string;
           snapshot_path?: string | null;
           title?: string;
           to_capture?: boolean;
           updated_at?: string;
-          workspace_id: string;
-          zoom?: Json | null;
-          options?: NonNullable<Json>;
-          presenter_notes?: string;
-        };
-        Update: {
-          original?: Json | null;
+          video?: NonNullable<Json>;
+          video_duration_ms?: number | null;
+          video_path?: string | null;
           voice_autoplay?: boolean;
           voice_duration_ms?: number | null;
           voice_path?: string | null;
           voice_transcript?: string | null;
+          workspace_id: string;
+          zoom?: Json | null;
+        };
+        Update: {
           alt_text?: string | null;
-          video?: Json;
-          video_duration_ms?: number | null;
-          video_path?: string | null;
-          html_path?: string | null;
-          html_live_path?: string | null;
-          html_ops?: Json;
-          html_meta?: Json;
           before_blurs?: NonNullable<Json>;
           before_image_height?: number | null;
           before_image_path?: string | null;
@@ -2042,25 +3849,39 @@ export type Database = {
           chapter_id?: string | null;
           created_at?: string;
           cta?: Json | null;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
           demo_id?: string;
           element_meta?: NonNullable<Json>;
           gate_form_id?: string | null;
+          html_live_path?: string | null;
+          html_meta?: NonNullable<Json>;
+          html_ops?: NonNullable<Json>;
+          html_path?: string | null;
           id?: string;
           image_height?: number | null;
           image_path?: string | null;
           image_width?: number | null;
           kind?: Database['public']['Enums']['step_kind'];
+          options?: NonNullable<Json>;
+          original?: Json | null;
           page_title?: string | null;
           page_url?: string | null;
           position?: number;
+          presenter_notes?: string;
           snapshot_path?: string | null;
           title?: string;
           to_capture?: boolean;
           updated_at?: string;
+          video?: NonNullable<Json>;
+          video_duration_ms?: number | null;
+          video_path?: string | null;
+          voice_autoplay?: boolean;
+          voice_duration_ms?: number | null;
+          voice_path?: string | null;
+          voice_transcript?: string | null;
           workspace_id?: string;
           zoom?: Json | null;
-          options?: NonNullable<Json>;
-          presenter_notes?: string;
         };
         Relationships: [
           {
@@ -2086,6 +3907,61 @@ export type Database = {
           },
           {
             foreignKeyName: 'steps_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      storage_orphans: {
+        Row: {
+          bucket: string;
+          created_at: string;
+          id: number;
+          path: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket: string;
+          created_at?: string;
+          id?: never;
+          path: string;
+        };
+        Update: {
+          bucket?: string;
+          created_at?: string;
+          id?: never;
+          path?: string;
+        };
+        Relationships: [];
+      };
+      structures: {
+        Row: {
+          created_at: string;
+          domains: string[];
+          id: string;
+          name: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          domains?: string[];
+          id?: string;
+          name: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          domains?: string[];
+          id?: string;
+          name?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'structures_workspace_id_fkey';
             columns: ['workspace_id'];
             isOneToOne: false;
             referencedRelation: 'workspaces';
@@ -2139,6 +4015,95 @@ export type Database = {
           },
         ];
       };
+      survey_text_answers: {
+        Row: {
+          attempt_id: string;
+          body: string;
+          created_at: string;
+          demo_id: string;
+          id: string;
+          question_id: string;
+          visitor_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt_id: string;
+          body: string;
+          created_at?: string;
+          demo_id: string;
+          id?: string;
+          question_id: string;
+          visitor_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          attempt_id?: string;
+          body?: string;
+          created_at?: string;
+          demo_id?: string;
+          id?: string;
+          question_id?: string;
+          visitor_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'survey_text_answers_attempt_id_fkey';
+            columns: ['attempt_id'];
+            isOneToOne: false;
+            referencedRelation: 'quiz_attempts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'survey_text_answers_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'survey_text_answers_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      tags: {
+        Row: {
+          color: string;
+          created_at: string;
+          id: string;
+          name: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          workspace_id: string;
+        };
+        Update: {
+          color?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tags_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       themes: {
         Row: {
           builtin_key: string | null;
@@ -2176,6 +4141,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: 'themes_builtin_key_fkey';
+            columns: ['builtin_key'];
+            isOneToOne: false;
+            referencedRelation: 'builtin_styles';
+            referencedColumns: ['key'];
+          },
+          {
             foreignKeyName: 'themes_workspace_id_fkey';
             columns: ['workspace_id'];
             isOneToOne: false;
@@ -2184,88 +4156,58 @@ export type Database = {
           },
         ];
       };
-      ab_tests: {
+      training_centers: {
         Row: {
-          created_by: string | null;
-          demo_id: string;
-          ended_at: string | null;
-          goal: string;
-          history: NonNullable<Json>;
-          hotspot_id: string | null;
-          id: string;
-          kept: string | null;
-          label_b: string;
-          split_b: number;
-          started_at: string;
-          status: string;
-          step_id: string;
-          variant_b: NonNullable<Json>;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      media_files: {
-        Row: {
-          created_at: string;
-          created_by: string | null;
-          height: number | null;
-          id: string;
-          kind: string;
-          mime: string;
-          name: string;
-          path: string;
-          size_bytes: number;
-          width: number | null;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      glossary_terms: {
-        Row: {
-          created_at: string;
-          created_by: string | null;
-          definition: string;
-          forms: string[];
-          id: string;
-          old_term: string | null;
-          term: string;
+          access_mode: string;
+          draft: NonNullable<Json>;
+          password_changed_at: string | null;
+          password_hash: string | null;
+          path_first_published: NonNullable<Json>;
+          public_page: NonNullable<Json>;
+          public_page_enabled: boolean;
+          published: Json | null;
+          published_at: string | null;
+          slug: string;
           updated_at: string;
+          updated_by: string | null;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
-          created_at?: string;
-          created_by?: string | null;
-          definition: string;
-          forms?: string[];
-          id?: string;
-          old_term?: string | null;
-          term: string;
+          access_mode?: string;
+          draft?: NonNullable<Json>;
+          password_changed_at?: string | null;
+          password_hash?: string | null;
+          path_first_published?: NonNullable<Json>;
+          public_page?: NonNullable<Json>;
+          public_page_enabled?: boolean;
+          published?: Json | null;
+          published_at?: string | null;
+          slug: string;
           updated_at?: string;
+          updated_by?: string | null;
           workspace_id: string;
         };
         Update: {
-          created_at?: string;
-          created_by?: string | null;
-          definition?: string;
-          forms?: string[];
-          id?: string;
-          old_term?: string | null;
-          term?: string;
+          access_mode?: string;
+          draft?: NonNullable<Json>;
+          password_changed_at?: string | null;
+          password_hash?: string | null;
+          path_first_published?: NonNullable<Json>;
+          public_page?: NonNullable<Json>;
+          public_page_enabled?: boolean;
+          published?: Json | null;
+          published_at?: string | null;
+          slug?: string;
           updated_at?: string;
+          updated_by?: string | null;
           workspace_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: 'glossary_terms_workspace_id_fkey';
+            foreignKeyName: 'training_centers_workspace_id_fkey';
             columns: ['workspace_id'];
-            isOneToOne: false;
+            isOneToOne: true;
             referencedRelation: 'workspaces';
             referencedColumns: ['id'];
           },
@@ -2313,55 +4255,186 @@ export type Database = {
           },
         ];
       };
-      workspaces: {
+      webhook_deliveries: {
+        Row: {
+          attempt: number;
+          created_at: string;
+          duration_ms: number | null;
+          error: string | null;
+          event_id: string;
+          event_type: string;
+          finished_at: string | null;
+          id: string;
+          next_attempt_at: string;
+          payload: NonNullable<Json>;
+          replay_of: string | null;
+          response_body: string | null;
+          response_status: number | null;
+          status: string;
+          webhook_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt?: number;
+          created_at?: string;
+          duration_ms?: number | null;
+          error?: string | null;
+          event_id: string;
+          event_type: string;
+          finished_at?: string | null;
+          id?: string;
+          next_attempt_at?: string;
+          payload: NonNullable<Json>;
+          replay_of?: string | null;
+          response_body?: string | null;
+          response_status?: number | null;
+          status?: string;
+          webhook_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          attempt?: number;
+          created_at?: string;
+          duration_ms?: number | null;
+          error?: string | null;
+          event_id?: string;
+          event_type?: string;
+          finished_at?: string | null;
+          id?: string;
+          next_attempt_at?: string;
+          payload?: NonNullable<Json>;
+          replay_of?: string | null;
+          response_body?: string | null;
+          response_status?: number | null;
+          status?: string;
+          webhook_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'webhook_deliveries_replay_of_fkey';
+            columns: ['replay_of'];
+            isOneToOne: false;
+            referencedRelation: 'webhook_deliveries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'webhook_deliveries_webhook_id_fkey';
+            columns: ['webhook_id'];
+            isOneToOne: false;
+            referencedRelation: 'webhooks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'webhook_deliveries_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      webhooks: {
         Row: {
           created_at: string;
           created_by: string | null;
+          events: string[];
+          failures: number;
           id: string;
-          logo_path: string | null;
-          brand_primary: string | null;
-          brand_accent: string | null;
           name: string;
-          plan_code: string;
-          public_links_enabled: boolean;
-          visit_measure: boolean;
-          visit_gap_minutes: number;
-          settings: NonNullable<Json>;
-          slug: string;
+          secret_hint: string;
+          state: string;
           updated_at: string;
+          url: string;
+          workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string | null;
+          events: string[];
+          failures?: number;
           id?: string;
-          logo_path?: string | null;
-          brand_primary?: string | null;
-          brand_accent?: string | null;
-          name: string;
-          plan_code?: string;
-          public_links_enabled?: boolean;
-          visit_measure?: boolean;
-          visit_gap_minutes?: number;
-          settings?: NonNullable<Json>;
-          slug: string;
+          name?: string;
+          secret_hint?: string;
+          state?: string;
           updated_at?: string;
+          url: string;
+          workspace_id: string;
         };
         Update: {
           created_at?: string;
           created_by?: string | null;
+          events?: string[];
+          failures?: number;
+          id?: string;
+          name?: string;
+          secret_hint?: string;
+          state?: string;
+          updated_at?: string;
+          url?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'webhooks_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      workspaces: {
+        Row: {
+          brand_accent: string | null;
+          brand_primary: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          logo_path: string | null;
+          name: string;
+          plan_code: string;
+          public_links_enabled: boolean;
+          settings: NonNullable<Json>;
+          slug: string;
+          updated_at: string;
+          visit_gap_minutes: number;
+          visit_measure: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand_accent?: string | null;
+          brand_primary?: string | null;
+          created_at?: string;
+          created_by?: string | null;
           id?: string;
           logo_path?: string | null;
-          brand_primary?: string | null;
+          name: string;
+          plan_code?: string;
+          public_links_enabled?: boolean;
+          settings?: NonNullable<Json>;
+          slug: string;
+          updated_at?: string;
+          visit_gap_minutes?: number;
+          visit_measure?: boolean;
+        };
+        Update: {
           brand_accent?: string | null;
+          brand_primary?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          logo_path?: string | null;
           name?: string;
           plan_code?: string;
           public_links_enabled?: boolean;
-          visit_measure?: boolean;
-          visit_gap_minutes?: number;
           settings?: NonNullable<Json>;
           slug?: string;
           updated_at?: string;
+          visit_gap_minutes?: number;
+          visit_measure?: boolean;
         };
         Relationships: [
           {
@@ -2378,84 +4451,210 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      accept_invitation: { Args: { p_token: string }; Returns: string };
-      public_page_info: { Args: { p_ws: string }; Returns: Json };
-      public_page_demo: { Args: { p_demo: string }; Returns: Json };
-      set_public_page_demo: { Args: { p_demo: string; p_shown: boolean }; Returns: Json };
-      media_file_demos: { Args: { p_id: string }; Returns: Json };
-      rename_media_file: { Args: { p_id: string; p_name: string }; Returns: undefined };
-      set_media_kind: { Args: { p_id: string; p_kind: string }; Returns: undefined };
-      save_public_page: {
-        Args: { p_ws: string; p_slug: string; p_page: Json; p_enabled: boolean; p_replace?: boolean };
+      ab_end: { Args: { p_keep?: string; p_test: string }; Returns: undefined };
+      ab_results: { Args: { p_goal?: string; p_test: string }; Returns: Json };
+      ab_start: { Args: { p_hotspot: string; p_label?: string }; Returns: string };
+      ab_update: {
+        Args: { p_b?: Json; p_goal?: string; p_label?: string; p_split?: number; p_test: string };
         Returns: undefined;
       };
-      create_api_key: {
-        Args: { p_workspace: string; p_name: string; p_scopes: string[]; p_expires_days?: number | null };
+      accept_invitation: { Args: { p_token: string }; Returns: string };
+      access_account_of: { Args: { p_email: string }; Returns: Json };
+      access_email_allowed: { Args: { p_demo: string; p_email: string }; Returns: boolean };
+      access_email_reserve: {
+        Args: { p_client?: string; p_demo: string; p_email: string; p_kind: string; p_user?: string };
         Returns: Json;
       };
-      rename_api_key: { Args: { p_id: string; p_name: string }; Returns: undefined };
-      revoke_api_key: { Args: { p_id: string }; Returns: undefined };
-      answer_invitation: { Args: { p_accept: boolean; p_invitation: string }; Returns: string | null };
-      set_invitation_role: {
-        Args: { p_invitation: string; p_role: Database['public']['Enums']['workspace_role'] };
+      access_link_check: { Args: { p_demo: string; p_email: string; p_user: string }; Returns: Json };
+      account_deletion_check: { Args: Record<PropertyKey, never>; Returns: Json };
+      add_demo_invites: { Args: { p_demo: string; p_emails: string[] }; Returns: string[] };
+      agent_zone_levels: { Args: Record<PropertyKey, never>; Returns: Json };
+      agent_zone_max: { Args: { p_zone: string }; Returns: string };
+      ai_assistant_set: {
+        Args: { p_actor: string; p_label?: string; p_models: Json; p_new?: string; p_old?: string };
         Returns: undefined;
       };
-      email_budget_today: { Args: { p_workspace: string }; Returns: Json };
-      invite_quota: { Args: { p_workspace: string }; Returns: Json };
-      shares_workspace: { Args: { p_other: string }; Returns: boolean };
-      my_invitations: {
-        Args: never;
-        Returns: Array<{ id: string; workspace_name: string; inviter_name: string | null; expires_at: string }>;
+      ai_auto_rule_set: {
+        Args: {
+          p_actor: string;
+          p_label?: string;
+          p_model: string;
+          p_new?: string;
+          p_old?: string;
+          p_rule: string;
+        };
+        Returns: Json;
       };
-      console_add_owner: { Args: { p_email: string; p_role: string }; Returns: string };
-      console_articles: { Args: { p_days?: number; p_workspace?: string | null }; Returns: Json };
-      console_audit_list: { Args: { p_limit?: number }; Returns: Json };
-      console_comments: { Args: { p_article?: string | null; p_days?: number; p_workspace?: string | null }; Returns: Json };
-      console_create_item: {
-        Args: { p_article?: string | null; p_comments?: string[]; p_github_url?: string | null; p_priority?: string; p_title: string };
-        Returns: string;
+      ai_commit: {
+        Args: {
+          p_input: number;
+          p_output: number;
+          p_refund?: boolean;
+          p_stt_seconds?: number;
+          p_tts_seconds?: number;
+          p_user: string;
+          p_ws: string;
+        };
+        Returns: undefined;
       };
-      console_delete_comment: { Args: { p_comment: string }; Returns: undefined };
-      console_item: { Args: { p_id: string }; Returns: Json };
-      console_items: { Args: never; Returns: Json };
-      console_link_comments: { Args: { p_comments: string[]; p_item: string }; Returns: number };
-      console_log_event: { Args: { p_action: string; p_label?: string }; Returns: undefined };
-      console_me: { Args: never; Returns: string | null };
-      console_news: { Args: never; Returns: Json };
-      console_overview: { Args: { p_days?: number }; Returns: Json };
-      console_remove_owner: { Args: { p_user: string }; Returns: undefined };
-      console_save_news: {
-        Args: { p_article: string | null; p_body: string; p_id: string | null; p_item: string | null; p_publish: boolean; p_title: string };
-        Returns: string;
+      ai_config: { Args: { p_ws: string }; Returns: Json };
+      ai_enabled: { Args: { p_ws: string }; Returns: boolean };
+      ai_features: { Args: Record<PropertyKey, never>; Returns: string[] };
+      ai_key_read: { Args: { p_provider: string }; Returns: string };
+      ai_key_save: {
+        Args: { p_actor: string; p_key: string; p_ms: number; p_provider: string };
+        Returns: Json;
       };
-      console_set_comments: { Args: { p_comments: string[]; p_status: string }; Returns: undefined };
-      console_set_owner_role: { Args: { p_role: string; p_user: string }; Returns: undefined };
-      console_team: { Args: never; Returns: Json };
-      console_update_item: { Args: { p_id: string; p_patch: Json }; Returns: undefined };
-      console_withdraw_news: { Args: { p_id: string }; Returns: undefined };
-      console_workspaces: { Args: never; Returns: Json };
-      help_comment: { Args: { p_entry: string; p_text: string }; Returns: undefined };
-      help_vote: { Args: { p_article: string; p_helpful: boolean; p_page: string; p_workspace: string }; Returns: string };
-      is_platform_admin: { Args: never; Returns: boolean };
-      is_platform_owner: { Args: never; Returns: boolean };
-      list_product_news: { Args: never; Returns: Json };
-      my_help_vote: { Args: { p_article: string; p_workspace: string }; Returns: Json };
-      news_mark_seen: { Args: never; Returns: undefined };
-      news_unseen_count: { Args: never; Returns: number };
+      ai_key_tested: {
+        Args: { p_actor: string; p_cause: string; p_ms: number; p_ok: boolean; p_provider: string };
+        Returns: undefined;
+      };
+      ai_rate_hit: { Args: { p_bucket: string; p_limit: number }; Returns: undefined };
+      ai_reserve: {
+        Args: { p_audio_seconds?: number; p_feature: string; p_user: string; p_ws: string };
+        Returns: Json;
+      };
+      ai_reserve_run: {
+        Args: { p_demo: string; p_level: string; p_mode: string; p_user: string; p_ws: string };
+        Returns: Json;
+      };
+      ai_run_end: {
+        Args: { p_refund?: boolean; p_run: string; p_status: string; p_user: string };
+        Returns: undefined;
+      };
+      ai_run_turn: { Args: { p_run: string; p_user: string }; Returns: Json };
+      ai_set_cut: { Args: { p_features: string[] }; Returns: undefined };
+      ai_set_function_model: {
+        Args: {
+          p_actor: string;
+          p_fn: string;
+          p_label?: string;
+          p_model: string;
+          p_new?: string;
+          p_old?: string;
+        };
+        Returns: Json;
+      };
+      ai_status: { Args: { p_ws: string }; Returns: Json };
+      alerts_tick: { Args: Record<PropertyKey, never>; Returns: number };
       analytics_series: {
         Args: {
-          p_demo?: string | null;
+          p_demo?: string;
           p_from: string;
-          p_source?: string | null;
-          p_segment?: Json | null;
+          p_segment?: Json;
+          p_source?: string;
           p_to?: string;
           p_workspace: string;
         };
         Returns: Json;
       };
+      answer_invitation: { Args: { p_accept: boolean; p_invitation: string }; Returns: string };
+      api_demo_leads: {
+        Args: {
+          p_before?: string;
+          p_before_id?: string;
+          p_demo: string;
+          p_limit?: number;
+          p_workspace: string;
+        };
+        Returns: Json;
+      };
+      api_demo_stats: { Args: { p_days?: number; p_demo: string; p_workspace: string }; Returns: Json };
+      api_demos: { Args: { p_workspace: string }; Returns: Json };
+      api_key_use: { Args: { p_hash: string }; Returns: Json };
+      center_demos: { Args: { p_ws: string }; Returns: Json };
+      center_draft_valid: { Args: { d: Json }; Returns: boolean };
+      center_open: {
+        Args: {
+          p_client?: string;
+          p_grant?: string;
+          p_link_token?: string;
+          p_password?: string;
+          p_slug: string;
+          p_visitor?: string;
+        };
+        Returns: Json;
+      };
+      center_open_centre: {
+        Args: {
+          p_client?: string;
+          p_grant?: string;
+          p_link_token?: string;
+          p_password?: string;
+          p_slug: string;
+          p_visitor?: string;
+        };
+        Returns: Json;
+      };
+      center_payload: { Args: { p_link_token: string; p_visitor: string; p_ws: string }; Returns: Json };
+      center_slug_available: { Args: { p_slug: string; p_ws: string }; Returns: boolean };
+      center_slug_reserved: { Args: { s: string }; Returns: boolean };
+      center_visible_paths: {
+        Args: { p_conf: Json; p_ws: string };
+        Returns: {
+          ord: number;
+          path_id: string;
+        }[];
+      };
+      choice_results: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
+      console_add_owner: { Args: { p_email: string; p_role: string }; Returns: string };
+      console_agent_zones: { Args: Record<PropertyKey, never>; Returns: Json };
+      console_articles: { Args: { p_days?: number; p_workspace?: string }; Returns: Json };
+      console_audit_list: { Args: { p_limit?: number }; Returns: Json };
+      console_comments: {
+        Args: { p_article?: string; p_days?: number; p_workspace?: string };
+        Returns: Json;
+      };
+      console_create_item: {
+        Args: {
+          p_article?: string;
+          p_comments?: string[];
+          p_github_url?: string;
+          p_priority?: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
+      console_delete_comment: { Args: { p_comment: string }; Returns: undefined };
+      console_item: { Args: { p_id: string }; Returns: Json };
+      console_items: { Args: Record<PropertyKey, never>; Returns: Json };
+      console_link_comments: { Args: { p_comments: string[]; p_item: string }; Returns: number };
+      console_log_event: { Args: { p_action: string; p_label?: string }; Returns: undefined };
+      console_me: { Args: Record<PropertyKey, never>; Returns: string };
+      console_news: { Args: Record<PropertyKey, never>; Returns: Json };
+      console_overview: { Args: { p_days?: number }; Returns: Json };
+      console_remove_owner: { Args: { p_user: string }; Returns: undefined };
+      console_save_news: {
+        Args: {
+          p_article: string;
+          p_body: string;
+          p_id: string;
+          p_item: string;
+          p_publish: boolean;
+          p_title: string;
+        };
+        Returns: string;
+      };
+      console_set_agent_zone: { Args: { p_level: string; p_zone: string }; Returns: Json };
+      console_set_comments: { Args: { p_comments: string[]; p_status: string }; Returns: undefined };
+      console_set_owner_role: { Args: { p_role: string; p_user: string }; Returns: undefined };
+      console_team: { Args: Record<PropertyKey, never>; Returns: Json };
+      console_update_item: { Args: { p_id: string; p_patch: Json }; Returns: undefined };
+      console_withdraw_news: { Args: { p_id: string }; Returns: undefined };
+      console_workspaces: { Args: Record<PropertyKey, never>; Returns: Json };
+      create_api_key: {
+        Args: { p_expires_days?: number; p_name: string; p_scopes: string[]; p_workspace: string };
+        Returns: Json;
+      };
+      create_demo_from_template: {
+        Args: { p_folder?: string; p_template: string; p_ws: string };
+        Returns: string;
+      };
       create_workspace: {
         Args: { p_name: string; p_slug?: string };
         Returns: {
+          brand_accent: string | null;
+          brand_primary: string | null;
           created_at: string;
           created_by: string | null;
           id: string;
@@ -2463,11 +4662,11 @@ export type Database = {
           name: string;
           plan_code: string;
           public_links_enabled: boolean;
-          visit_measure: boolean;
-          visit_gap_minutes: number;
           settings: NonNullable<Json>;
           slug: string;
           updated_at: string;
+          visit_gap_minutes: number;
+          visit_measure: boolean;
         };
         SetofOptions: {
           from: '*';
@@ -2476,16 +4675,46 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      demo_analytics: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
-      demo_workspace: { Args: { p_demo: string }; Returns: string };
-      duplicate_demo: { Args: { p_demo: string }; Returns: string };
-      // L32 : lectures de démarrage regroupées (tableau de bord, éditeur)
       dashboard_home: { Args: { p_ws: string }; Returns: Json };
+      dataset_cell_personal: { Args: { c: string }; Returns: boolean };
+      dataset_ok: { Args: { binds: Json; cols: Json; rws: Json }; Returns: boolean };
+      default_style_impact: { Args: { p_ws: string }; Returns: number };
+      delete_my_account: {
+        Args: { p_email: string; p_orphans?: Json; p_password?: string };
+        Returns: undefined;
+      };
+      demo_analytics: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
+      demo_embed_views: { Args: { p_demo: string }; Returns: Json };
+      demo_gate: {
+        Args: { p_client?: string; p_demo: string; p_email?: string; p_grant?: string; p_password?: string };
+        Returns: Json;
+      };
       demo_step_counts: { Args: { p_ws: string }; Returns: Json };
-      merge_tags: { Args: { p_from: string; p_to: string }; Returns: number };
+      demo_text: { Args: { p_demo: string }; Returns: string };
+      demo_visible: { Args: { p_demo: string }; Returns: boolean };
+      demo_visible_to: { Args: { p_demo: string; p_user: string }; Returns: boolean };
+      demo_workspace: { Args: { p_demo: string }; Returns: string };
+      digest_claim: { Args: { p_limit?: number }; Returns: Json };
+      digest_undo: { Args: { p_ids: string[]; p_previous: string; p_user: string }; Returns: undefined };
+      duplicate_demo: { Args: { p_demo: string }; Returns: string };
       editor_load: { Args: { p_demo: string }; Returns: Json };
+      email_budget_release: { Args: Record<PropertyKey, never>; Returns: undefined };
+      email_budget_take: { Args: Record<PropertyKey, never>; Returns: boolean };
+      email_budget_today: { Args: { p_workspace: string }; Returns: Json };
+      email_digest_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
+      email_unsubscribe: { Args: { p_token: string }; Returns: boolean };
+      enqueue_webhook_event: {
+        Args: { p_data: Json; p_only?: string; p_type: string; p_ws: string };
+        Returns: number;
+      };
       ensure_events_partitions: { Args: { months_ahead?: number }; Returns: undefined };
+      erase_learner: { Args: { p_confirm: string; p_learner: string }; Returns: undefined };
+      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      extension_report: { Args: { p_demo?: string; p_version: string }; Returns: undefined };
+      extension_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
       finalize_publication: { Args: { p_version: string }; Returns: undefined };
+      folder_hidden_count: { Args: { p_folder: string }; Returns: number };
+      folder_visible: { Args: { p_folder: string; p_ws: string }; Returns: boolean };
       get_invitation: {
         Args: { p_token: string };
         Returns: {
@@ -2496,10 +4725,67 @@ export type Database = {
           workspace_name: string;
         }[];
       };
+      glossary_fold: { Args: { p: string }; Returns: string };
+      glossary_forms_ok: { Args: { p: string[] }; Returns: boolean };
+      glossary_import: { Args: { p_replace?: boolean; p_rows: Json; p_ws: string }; Returns: Json };
+      glossary_in_text: { Args: { p_forms: string[]; p_term: string; p_text: string }; Returns: boolean };
+      glossary_set_underline: { Args: { p_on: boolean; p_ws: string }; Returns: undefined };
+      glossary_usage: { Args: { p_ws: string }; Returns: Json };
+      grant_quiz_attempt: { Args: { p_demo: string; p_learner: string }; Returns: number };
       has_role: {
         Args: { min_role: Database['public']['Enums']['workspace_role']; ws: string };
         Returns: boolean;
       };
+      help_comment: { Args: { p_entry: string; p_text: string }; Returns: undefined };
+      help_vote: {
+        Args: { p_article: string; p_helpful: boolean; p_page: string; p_workspace: string };
+        Returns: string;
+      };
+      html_capture_allows: { Args: { p_host: string; p_ws: string }; Returns: string };
+      html_capture_config: { Args: { p_ws: string }; Returns: Json };
+      html_capture_domain_ok: { Args: { p: string }; Returns: boolean };
+      html_capture_host_in: { Args: { p_domains: string[]; p_host: string }; Returns: boolean };
+      html_chart_ok: { Args: { v: Json }; Returns: boolean };
+      html_link_key: { Args: { u: string }; Returns: string };
+      html_live_meta_ok: { Args: { v: Json }; Returns: boolean };
+      html_meta_ok: { Args: { v: Json }; Returns: boolean };
+      html_ops_ok: { Args: { v: Json }; Returns: boolean };
+      html_security_ok: { Args: { v: Json }; Returns: boolean };
+      html_style_ok: { Args: { v: Json }; Returns: boolean };
+      html_url_host: { Args: { p_url: string }; Returns: string };
+      invitation_status: { Args: { p_token: string }; Returns: Json };
+      invite_quota: { Args: { p_workspace: string }; Returns: Json };
+      invite_send_reserve: { Args: { p_invitation: string; p_user: string }; Returns: Json };
+      invite_send_undo: { Args: { p_invitation: string }; Returns: undefined };
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_platform_owner: { Args: Record<PropertyKey, never>; Returns: boolean };
+      issue_certificate: { Args: { p_link_token: string; p_path: string }; Returns: Json };
+      learner_attach_visitor: {
+        Args: { p_from_link: boolean; p_learner: string; p_visitor: string; p_ws: string };
+        Returns: undefined;
+      };
+      learner_detail: { Args: { p_learner: string }; Returns: Json };
+      learner_erase_data: { Args: { p_learner: string }; Returns: undefined };
+      learner_modules: {
+        Args: { p_ws: string };
+        Returns: {
+          attempts_max: number;
+          attempts_used: number;
+          best_score: number;
+          completed: boolean;
+          demo_id: string;
+          has_quiz: boolean;
+          last_activity: string;
+          learner_id: string;
+          passed: boolean;
+          status: string;
+          steps_seen: number;
+          total_steps: number;
+        }[];
+      };
+      learner_resume: { Args: { p_demo: string; p_link_token: string }; Returns: Json };
+      learner_structure_for: { Args: { p_email: string; p_ws: string }; Returns: string };
+      learners_progress: { Args: { p_workspace: string }; Returns: Json };
       limit_reached: { Args: { current_count: number; key: string; ws: string }; Returns: boolean };
       list_members: {
         Args: { p_workspace: string };
@@ -2511,183 +4797,268 @@ export type Database = {
           user_id: string;
         }[];
       };
-      my_role: { Args: { ws: string }; Returns: Database['public']['Enums']['workspace_role'] };
-      path_uuid: { Args: { idx: number; path: string }; Returns: string };
-      plan_limit: { Args: { key: string; ws: string }; Returns: Json };
-      publish_demo: { Args: { p_ack?: Json; p_demo: string }; Returns: Json };
-      quiz_stats: { Args: { p_demo: string }; Returns: Json };
-      learners_progress: { Args: { p_workspace: string }; Returns: Json };
-      learner_detail: { Args: { p_learner: string }; Returns: Json };
-      mark_notifications_read: { Args: { p_ids?: string[] | null }; Returns: number };
-      record_diffusion: {
-        Args: { p_demo: string; p_kind: string; p_label: string; p_settings?: Json };
-        Returns: string;
+      list_product_news: { Args: Record<PropertyKey, never>; Returns: Json };
+      live_demo: { Args: { p_demo: string }; Returns: Json };
+      live_space: { Args: { p_demo?: string; p_workspace: string }; Returns: Json };
+      live_steps: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          alt_text: string | null;
+          before_blurs: NonNullable<Json>;
+          before_image_height: number | null;
+          before_image_path: string | null;
+          before_image_width: number | null;
+          blurs: NonNullable<Json>;
+          body: string;
+          chapter_id: string | null;
+          created_at: string;
+          cta: Json | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+          demo_id: string;
+          element_meta: NonNullable<Json>;
+          gate_form_id: string | null;
+          html_live_path: string | null;
+          html_meta: NonNullable<Json>;
+          html_ops: NonNullable<Json>;
+          html_path: string | null;
+          id: string;
+          image_height: number | null;
+          image_path: string | null;
+          image_width: number | null;
+          kind: Database['public']['Enums']['step_kind'];
+          options: NonNullable<Json>;
+          original: Json | null;
+          page_title: string | null;
+          page_url: string | null;
+          position: number;
+          presenter_notes: string;
+          snapshot_path: string | null;
+          title: string;
+          to_capture: boolean;
+          updated_at: string;
+          video: NonNullable<Json>;
+          video_duration_ms: number | null;
+          video_path: string | null;
+          voice_autoplay: boolean;
+          voice_duration_ms: number | null;
+          voice_path: string | null;
+          voice_transcript: string | null;
+          workspace_id: string;
+          zoom: Json | null;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'steps';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
-      demo_embed_views: { Args: { p_demo: string }; Returns: Json };
-      glossary_import: { Args: { p_ws: string; p_rows: Json; p_replace?: boolean }; Returns: Json };
-      glossary_set_underline: { Args: { p_ws: string; p_on: boolean }; Returns: undefined };
-      glossary_usage: { Args: { p_ws: string }; Returns: Json };
-      ab_start: { Args: { p_hotspot: string; p_label?: string }; Returns: string };
-      ab_update: {
-        Args: { p_test: string; p_label?: string; p_b?: Json; p_split?: number; p_goal?: string };
-        Returns: undefined;
-      };
-      ab_end: { Args: { p_test: string; p_keep?: string }; Returns: undefined };
-      ab_results: { Args: { p_test: string; p_goal?: string }; Returns: Json };
-      media_used: { Args: { p_ws: string }; Returns: number };
-      media_usage: { Args: { p_ws: string }; Returns: Json };
-      webhook_create: { Args: { p_ws: string; p_url: string; p_events: string[]; p_name?: string }; Returns: Json };
-      webhook_rotate_secret: { Args: { p_id: string }; Returns: string };
-      webhook_send_test: { Args: { p_id: string }; Returns: string };
-      webhook_replay: { Args: { p_delivery: string }; Returns: string };
-      webhook_set_state: { Args: { p_id: string; p_state: string }; Returns: undefined };
-      webhook_url_ok: { Args: { p_url: string }; Returns: boolean };
-      webhook_event_types: { Args: Record<string, never>; Returns: string[] };
-      issue_certificate: { Args: { p_link_token: string; p_path: string }; Returns: Json };
-      structure_overview: { Args: { p_path: string }; Returns: Json };
-      grant_quiz_attempt: { Args: { p_demo: string; p_learner: string }; Returns: number };
-      record_reminders: { Args: { p_learners: string[] }; Returns: string[] };
+      live_visits: { Args: { p_demo: string }; Returns: Json };
+      lock_events_partition: { Args: { p_table: unknown }; Returns: undefined };
       log_learners_export: {
         Args: { p_columns: string[]; p_rows: number; p_workspace: string };
         Returns: undefined;
       };
-      erase_learner: { Args: { p_confirm: string; p_learner: string }; Returns: undefined };
-      learner_resume: { Args: { p_demo: string; p_link_token: string }; Returns: Json };
-      center_slug_available: { Args: { p_slug: string; p_ws: string }; Returns: boolean };
-      save_center_draft: { Args: { p_draft: Json; p_slug: string; p_ws: string }; Returns: undefined };
-      publish_center: { Args: { p_ws: string }; Returns: string };
-      unpublish_center: { Args: { p_ws: string }; Returns: undefined };
-      set_center_access: { Args: { p_mode: string; p_ws: string }; Returns: undefined };
-      slack_webhook_connected: { Args: { p_ws: string }; Returns: boolean };
-      slack_webhook_info: { Args: { p_ws: string }; Returns: Json };
-      slack_webhook_alerts: { Args: { p_on: boolean; p_ws: string }; Returns: undefined };
-      slack_webhook_remove: { Args: { p_ws: string }; Returns: undefined };
-      slack_webhook_set: { Args: { p_url: string; p_ws: string }; Returns: undefined };
-      slack_webhook_test: { Args: { p_ws: string }; Returns: number | null };
-      set_center_password: { Args: { p_password: string; p_ws: string }; Returns: undefined };
-      submit_quiz_attempt: { Args: { p_batch: Json }; Returns: Json };
-      segment_count: {
-        Args: { p_workspace: string; p_segment: Json; p_from: string; p_to?: string };
-        Returns: Json;
+      mail_domain_ok: { Args: { p: string }; Returns: boolean };
+      mail_domains_ok: { Args: { p: string[] }; Returns: boolean };
+      mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number };
+      media_file_demos: { Args: { p_id: string }; Returns: Json };
+      media_usage: { Args: { p_ws: string }; Returns: Json };
+      media_used: { Args: { p_ws: string }; Returns: number };
+      merge_tags: { Args: { p_from: string; p_to: string }; Returns: number };
+      my_help_vote: { Args: { p_article: string; p_workspace: string }; Returns: Json };
+      my_hidden_demos: { Args: Record<PropertyKey, never>; Returns: string[] };
+      my_hidden_folders: { Args: Record<PropertyKey, never>; Returns: string[] };
+      my_invitations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          expires_at: string;
+          id: string;
+          inviter_name: string;
+          workspace_name: string;
+        }[];
       };
-      public_page: { Args: { p_demo: string }; Returns: Json };
-      personal_page: { Args: { p_demo: string; p_code: string }; Returns: Json };
-      live_demo: { Args: { p_demo: string }; Returns: Json };
-      live_space: { Args: { p_workspace: string; p_demo?: string }; Returns: Json };
-      live_visits: { Args: { p_demo: string }; Returns: Json };
-      present_remote_start: { Args: { p_demo: string }; Returns: Json };
-      present_remote_new_code: { Args: { p_id: string }; Returns: Json };
-      present_remote_status: { Args: { p_id: string }; Returns: Json };
+      my_role: { Args: { ws: string }; Returns: Database['public']['Enums']['workspace_role'] };
+      name_initials: { Args: { p: string }; Returns: string };
+      news_mark_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
+      news_unseen_count: { Args: Record<PropertyKey, never>; Returns: number };
+      notification_prefs_valid: { Args: { p: Json }; Returns: boolean };
+      notification_wanted: { Args: { p_kind: string; p_user: string }; Returns: boolean };
+      orphan_videos: {
+        Args: { p_limit?: number };
+        Returns: {
+          name: string;
+        }[];
+      };
+      path_uuid: { Args: { idx: number; path: string }; Returns: string };
+      personal_page: { Args: { p_code: string; p_demo: string }; Returns: Json };
+      plan_limit: { Args: { key: string; ws: string }; Returns: Json };
+      presence_topic_allowed: { Args: { p_topic: string }; Returns: boolean };
       present_remote_end: { Args: { p_id: string }; Returns: undefined };
-      extension_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
-      extension_report: { Args: { p_version: string; p_demo?: string }; Returns: undefined };
-      workspace_onboarding: { Args: { p_ws: string }; Returns: Json };
-      set_default_style: {
-        Args: { p_ws: string; p_builtin?: string | null; p_theme?: string | null };
+      present_remote_new_code: { Args: { p_id: string }; Returns: Json };
+      present_remote_pair: { Args: { p_code: string; p_id: string }; Returns: Json };
+      present_remote_start: { Args: { p_demo: string }; Returns: Json };
+      present_remote_state: { Args: { p_token: string }; Returns: Json };
+      present_remote_status: { Args: { p_id: string }; Returns: Json };
+      present_report_steps_ok: { Args: { p: Json }; Returns: boolean };
+      public_page: { Args: { p_demo: string }; Returns: Json };
+      public_page_demo: { Args: { p_demo: string }; Returns: Json };
+      public_page_demos: { Args: { p_page: Json; p_ws: string }; Returns: Json };
+      public_page_info: { Args: { p_ws: string }; Returns: Json };
+      public_page_valid: { Args: { p: Json }; Returns: boolean };
+      publish_center: { Args: { p_ws: string }; Returns: string };
+      publish_demo: { Args: { p_ack?: Json; p_demo: string }; Returns: Json };
+      publish_rules_check: { Args: { p_ws: string }; Returns: undefined };
+      purge_access_email: { Args: Record<PropertyKey, never>; Returns: Json };
+      purge_center_access: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_console: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_deleted_steps: { Args: Record<PropertyKey, never>; Returns: number };
+      purge_demo_access: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_learners: { Args: Record<PropertyKey, never>; Returns: number };
+      purge_old_events: { Args: Record<PropertyKey, never>; Returns: number };
+      purge_present: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_webhook_deliveries: { Args: Record<PropertyKey, never>; Returns: number };
+      quiz_stats: { Args: { p_demo: string }; Returns: Json };
+      random_code62: { Args: { n: number }; Returns: string };
+      recent_auth: { Args: { p_seconds?: number }; Returns: boolean };
+      record_diffusion: {
+        Args: { p_demo: string; p_kind: string; p_label: string; p_settings?: Json };
+        Returns: string;
+      };
+      record_reminders: { Args: { p_learners: string[] }; Returns: string[] };
+      remove_demo_invite: { Args: { p_demo: string; p_email: string }; Returns: undefined };
+      rename_api_key: { Args: { p_id: string; p_name: string }; Returns: undefined };
+      rename_media_file: { Args: { p_id: string; p_name: string }; Returns: undefined };
+      resolve_demo_address: { Args: { p_address: string }; Returns: string };
+      resolve_share_link: { Args: { p_token: string }; Returns: Json };
+      restore_original_sizes: { Args: { p_demo: string }; Returns: number };
+      restore_step: { Args: { p_step: string }; Returns: boolean };
+      revoke_api_key: { Args: { p_id: string }; Returns: undefined };
+      sandbox_live_allowed: { Args: { p_ws: string }; Returns: boolean };
+      sandbox_ok: { Args: { v: Json }; Returns: boolean };
+      save_center_draft: { Args: { p_draft: Json; p_slug: string; p_ws: string }; Returns: undefined };
+      save_demo_as_template: {
+        Args: {
+          p_ack?: boolean;
+          p_category: string;
+          p_demo: string;
+          p_description: string;
+          p_name: string;
+          p_with_captures: boolean;
+        };
+        Returns: string;
+      };
+      save_public_page: {
+        Args: { p_enabled: boolean; p_page: Json; p_replace?: boolean; p_slug: string; p_ws: string };
         Returns: undefined;
       };
-      default_style_impact: { Args: { p_ws: string }; Returns: number };
+      segment_conditions_ok: { Args: { p: Json }; Returns: boolean };
+      segment_count: {
+        Args: { p_from: string; p_segment: Json; p_to?: string; p_workspace: string };
+        Returns: Json;
+      };
+      session_visits: { Args: { p_sessions: string[]; p_workspace: string }; Returns: Json };
+      set_ai_models: { Args: { p_models: string[]; p_ws: string }; Returns: Json };
+      set_ai_settings: {
+        Args: {
+          p_enabled: boolean;
+          p_features?: Json;
+          p_monthly_requests?: number;
+          p_user_daily_requests?: number;
+          p_ws: string;
+        };
+        Returns: Json;
+      };
+      set_center_access: { Args: { p_mode: string; p_ws: string }; Returns: undefined };
+      set_center_password: { Args: { p_password: string; p_ws: string }; Returns: undefined };
+      set_comment_resolved: { Args: { p_comment: string; p_resolved: boolean }; Returns: undefined };
+      set_default_style: { Args: { p_builtin?: string; p_theme?: string; p_ws: string }; Returns: undefined };
+      set_demo_access: {
+        Args: { p_ask_email: boolean; p_demo: string; p_expires_at: string; p_mode: string };
+        Returns: undefined;
+      };
+      set_demo_address: { Args: { p_demo: string; p_label: string }; Returns: string };
+      set_demo_domains: { Args: { p_demo: string; p_domains: string[] }; Returns: string[] };
+      set_demo_password: { Args: { p_demo: string; p_password: string }; Returns: undefined };
       set_folder_access: {
         Args: { p_folder: string; p_restricted: boolean; p_users?: string[] };
         Returns: undefined;
       };
-      folder_hidden_count: { Args: { p_folder: string }; Returns: number };
-      share_rules_preview: {
-        Args: { p_ws: string; p_modes: string[]; p_max_days: number | null };
-        Returns: Json;
+      set_html_capture: { Args: { p_domains?: string[]; p_mode: string; p_ws: string }; Returns: Json };
+      set_invitation_role: {
+        Args: { p_invitation: string; p_role: Database['public']['Enums']['workspace_role'] };
+        Returns: undefined;
       };
-      // L30 : Assistance IA
-      ai_status: { Args: { p_ws: string }; Returns: Json };
-      ai_enabled: { Args: { p_ws: string }; Returns: boolean };
-      set_ai_models: {
-        Args: { p_ws: string; p_models: string[] };
-        Returns: Json;
-      };
-      set_ai_settings: {
-        Args: {
-          p_ws: string;
-          p_enabled: boolean;
-          p_features?: Json | null;
-          p_monthly_requests?: number | null;
-          p_user_daily_requests?: number | null;
-        };
-        Returns: Json;
-      };
-      set_html_capture: {
-        Args: { p_ws: string; p_mode: string; p_domains?: string[] };
-        Returns: Json;
-      };
-      set_sandbox_live: {
-        Args: { p_ws: string; p_on: boolean };
-        Returns: boolean;
-      };
-      sandbox_live_allowed: {
-        Args: { p_ws: string };
-        Returns: boolean;
-      };
+      set_media_kind: { Args: { p_id: string; p_kind: string }; Returns: undefined };
+      set_public_page_demo: { Args: { p_demo: string; p_shown: boolean }; Returns: Json };
+      set_sandbox_live: { Args: { p_on: boolean; p_ws: string }; Returns: boolean };
       set_share_rules: {
         Args: {
-          p_ws: string;
-          p_modes: string[];
-          p_max_days: number | null;
-          p_publish_role: string;
           p_exports: boolean;
           p_fix?: boolean;
+          p_max_days: number;
+          p_modes: string[];
+          p_publish_role: string;
+          p_ws: string;
         };
         Returns: Json;
       };
-      template_set_images: { Args: { p_template: string; p_map: Json }; Returns: undefined };
-      save_demo_as_template: {
-        Args: {
-          p_demo: string;
-          p_name: string;
-          p_description: string;
-          p_category: string;
-          p_with_captures: boolean;
-          p_ack?: boolean | null;
+      share_rules_conflicts: {
+        Args: { p_max_days: number; p_modes: string[]; p_ws: string };
+        Returns: {
+          demo_id: string;
+          has_password: boolean;
+          kind: string;
+          link_id: string;
+          mode: string;
+          title: string;
+        }[];
+      };
+      share_rules_of: {
+        Args: { p_ws: string };
+        Returns: {
+          exports_allowed: boolean;
+          max_link_days: number | null;
+          modes: string[];
+          publish_role: string;
+          updated_at: string;
+          updated_by: string | null;
+          workspace_id: string;
         };
-        Returns: string;
-      };
-      create_demo_from_template: {
-        Args: { p_template: string; p_ws: string; p_folder?: string | null };
-        Returns: string;
-      };
-      present_remote_pair: { Args: { p_id: string | null; p_code: string }; Returns: Json };
-      present_remote_state: { Args: { p_token: string }; Returns: Json };
-      session_visits: { Args: { p_workspace: string; p_sessions: string[] }; Returns: Json };
-      workspace_returning: {
-        Args: {
-          p_workspace: string;
-          p_from: string;
-          p_to?: string;
-          p_demo?: string | null;
-          p_source?: string | null;
-          p_segment?: Json | null;
+        SetofOptions: {
+          from: '*';
+          to: 'share_rules';
+          isOneToOne: true;
+          isSetofReturn: false;
         };
-        Returns: Json;
       };
-      survey_results: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
-      survey_texts: { Args: { p_demo: string; p_question?: string | null; p_limit?: number }; Returns: Json };
-      choice_results: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
-      purge_old_events: { Args: Record<PropertyKey, never>; Returns: number };
-      restore_original_sizes: { Args: { p_demo: string }; Returns: number };
-      account_deletion_check: { Args: Record<PropertyKey, never>; Returns: Json };
-      delete_my_account: {
-        Args: { p_email: string; p_password?: string | null; p_orphans?: Json };
-        Returns: undefined;
+      share_rules_preview: { Args: { p_max_days: number; p_modes: string[]; p_ws: string }; Returns: Json };
+      shares_workspace: { Args: { p_other: string }; Returns: boolean };
+      slack_claim_due: { Args: { p_limit?: number }; Returns: Json };
+      slack_claim_test: { Args: { p_id: number; p_user: string }; Returns: Json };
+      slack_dispatch_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
+      slack_record_result: { Args: { p_id: number; p_ok: boolean }; Returns: undefined };
+      slack_webhook_alerts: { Args: { p_on: boolean; p_ws: string }; Returns: undefined };
+      slack_webhook_connected: { Args: { p_ws: string }; Returns: boolean };
+      slack_webhook_info: { Args: { p_ws: string }; Returns: Json };
+      slack_webhook_remove: { Args: { p_ws: string }; Returns: undefined };
+      slack_webhook_set: { Args: { p_url: string; p_ws: string }; Returns: undefined };
+      slack_webhook_test: { Args: { p_ws: string }; Returns: number };
+      soft_delete_steps: { Args: { p_steps: string[] }; Returns: number };
+      step_capture_options_ok: { Args: { o: Json; ws: string }; Returns: boolean };
+      step_original_ok: { Args: { v: Json }; Returns: boolean };
+      storage_orphans_claim: {
+        Args: { p_limit?: number };
+        Returns: {
+          bucket: string;
+          id: number;
+          path: string;
+        }[];
       };
-      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
-      resolve_demo_address: { Args: { p_address: string }; Returns: string | null };
-      resolve_share_link: { Args: { p_token: string }; Returns: Json };
-      set_demo_address: { Args: { p_demo: string; p_label: string }; Returns: string };
-      set_demo_access: {
-        Args: { p_ask_email: boolean; p_demo: string; p_expires_at: string | null; p_mode: string };
-        Returns: undefined;
-      };
-      set_demo_password: { Args: { p_demo: string; p_password: string }; Returns: undefined };
-      set_demo_domains: { Args: { p_demo: string; p_domains: string[] }; Returns: string[] };
-      add_demo_invites: { Args: { p_demo: string; p_emails: string[] }; Returns: string[] };
-      remove_demo_invite: { Args: { p_demo: string; p_email: string }; Returns: undefined };
+      storage_orphans_done: { Args: { p_ids: number[] }; Returns: number };
+      storage_orphans_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
+      structure_overview: { Args: { p_path: string }; Returns: Json };
       submit_lead: {
         Args: {
           p_consent?: boolean;
@@ -2700,8 +5071,80 @@ export type Database = {
         };
         Returns: string;
       };
+      submit_quiz_attempt: { Args: { p_batch: Json }; Returns: Json };
+      survey_results: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
+      survey_texts: { Args: { p_demo: string; p_limit?: number; p_question?: string }; Returns: Json };
+      template_set_images: { Args: { p_map: Json; p_template: string }; Returns: undefined };
       track_events: { Args: { p_batch: Json }; Returns: number };
+      unpublish_center: { Args: { p_ws: string }; Returns: undefined };
       unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
+      video_options_ok: { Args: { v: Json }; Returns: boolean };
+      videos_purge_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
+      voice_pub_path: { Args: { p_path: string }; Returns: string };
+      webhook_claim_due: {
+        Args: { p_limit?: number };
+        Returns: {
+          attempt: number;
+          body: string;
+          event_id: string;
+          event_type: string;
+          id: string;
+          secrets: string[];
+          url: string;
+        }[];
+      };
+      webhook_claim_one: {
+        Args: { p_delivery: string; p_user: string };
+        Returns: {
+          attempt: number;
+          body: string;
+          event_id: string;
+          event_type: string;
+          id: string;
+          secrets: string[];
+          url: string;
+        }[];
+      };
+      webhook_create: {
+        Args: { p_events: string[]; p_name?: string; p_url: string; p_ws: string };
+        Returns: Json;
+      };
+      webhook_event_types: { Args: Record<PropertyKey, never>; Returns: string[] };
+      webhook_record_result: {
+        Args: { p_body: string; p_duration: number; p_error: string; p_id: string; p_status: number };
+        Returns: string;
+      };
+      webhook_replay: { Args: { p_delivery: string }; Returns: string };
+      webhook_rotate_secret: { Args: { p_id: string }; Returns: string };
+      webhook_send_test: { Args: { p_id: string }; Returns: string };
+      webhook_set_state: { Args: { p_id: string; p_state: string }; Returns: undefined };
+      webhook_url_ok: { Args: { p_url: string }; Returns: boolean };
+      webhooks_dispatch_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
+      workspace_analytics: {
+        Args: {
+          p_demo?: string;
+          p_from: string;
+          p_segment?: Json;
+          p_source?: string;
+          p_to?: string;
+          p_workspace: string;
+        };
+        Returns: Json;
+      };
+      workspace_kpis: { Args: { p_from: string; p_to?: string; p_workspace: string }; Returns: Json };
+      workspace_leads: {
+        Args: {
+          p_demo?: string;
+          p_from: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_segment?: Json;
+          p_to?: string;
+          p_workspace: string;
+        };
+        Returns: Json;
+      };
+      workspace_onboarding: { Args: { p_ws: string }; Returns: Json };
       workspace_overview: {
         Args: { p_days?: number; p_workspace: string };
         Returns: {
@@ -2712,26 +5155,12 @@ export type Database = {
           visitors: number;
         }[];
       };
-      set_comment_resolved: { Args: { p_comment: string; p_resolved: boolean }; Returns: undefined };
-      workspace_analytics: {
+      workspace_returning: {
         Args: {
-          p_demo?: string | null;
+          p_demo?: string;
           p_from: string;
-          p_source?: string | null;
-          p_segment?: Json | null;
-          p_to?: string;
-          p_workspace: string;
-        };
-        Returns: Json;
-      };
-      workspace_kpis: { Args: { p_from: string; p_to?: string; p_workspace: string }; Returns: Json };
-      workspace_leads: {
-        Args: {
-          p_demo?: string | null;
-          p_from: string;
-          p_limit?: number;
-          p_offset?: number;
-          p_segment?: Json | null;
+          p_segment?: Json;
+          p_source?: string;
           p_to?: string;
           p_workspace: string;
         };
@@ -2739,12 +5168,12 @@ export type Database = {
       };
       workspace_sessions: {
         Args: {
-          p_demo?: string | null;
+          p_demo?: string;
           p_from: string;
           p_limit?: number;
           p_offset?: number;
-          p_source?: string | null;
-          p_segment?: Json | null;
+          p_segment?: Json;
+          p_source?: string;
           p_to?: string;
           p_workspace: string;
         };

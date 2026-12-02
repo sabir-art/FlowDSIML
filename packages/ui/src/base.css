@@ -879,6 +879,35 @@ input[type='radio']:disabled:checked::after {
     width: 100%;
     transform: none;
   }
+  /* MOTION-01 §4 : seule exception à la remise à zéro, et seulement pour les modales et les toasts. Un
+     fondu (opacité seule, jamais de déplacement ni d'échelle), une fois, 120 ms au plus par le jeton. Le
+     nom de l'animation est imposé : une règle de composant ne peut pas y glisser un transform. */
+  .fd-modal[open],
+  .fd-modal[open]::backdrop,
+  dialog[open],
+  dialog[open]::backdrop {
+    animation-name: fd-modal-veil !important;
+    animation-duration: var(--fd-motion-duration-fade-reduced) !important;
+    animation-timing-function: linear !important;
+  }
+  .mk .toast {
+    animation-name: fd-fade-reduced !important;
+    animation-duration: var(--fd-motion-duration-fade-reduced) !important;
+    animation-timing-function: linear !important;
+  }
+  .mk .toast.toast--leaving {
+    animation-name: fd-fade-reduced-out !important;
+  }
+}
+@keyframes fd-fade-reduced {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fd-fade-reduced-out {
+  to {
+    opacity: 0;
+  }
 }
 @keyframes fd-wait {
   0%,

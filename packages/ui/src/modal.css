@@ -240,18 +240,7 @@ dialog[open]:not(.fd-modal)::backdrop {
     opacity: 0;
   }
 }
-/* MOTION-01 §5 : en mouvement réduit, un fondu court seulement (opacité, 120 ms), jamais de déplacement ni
-   d'échelle */
-@media (prefers-reduced-motion: reduce) {
-  .fd-modal[open],
-  .fd-modal[open]::backdrop,
-  dialog[open]:not(.fd-modal),
-  dialog[open]:not(.fd-modal)::backdrop {
-    animation: fd-modal-veil var(--fd-motion-duration-fade-reduced) linear;
-    /* Seule exception au garde-fou global du mouvement réduit (base.css) */
-    animation-duration: var(--fd-motion-duration-fade-reduced) !important;
-  }
-}
+/* Mouvement réduit : fondu court seulement, exception écrite dans base.css (MOTION-01 §4) */
 /* Plein écran sous 480 px */
 @media (max-width: 479px) {
   .fd-modal {

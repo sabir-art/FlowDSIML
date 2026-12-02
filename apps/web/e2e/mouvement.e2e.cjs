@@ -214,18 +214,20 @@ function act(target) {
       await wait(500);
       document.querySelector('.ed-tool__head button[aria-label="Fermer le panneau"]').click();
       await new Promise((r) => requestAnimationFrame(r));
-      const gh = document.querySelector('.ed-tool.is-leaving');
-      const cs = gh && getComputedStyle(gh);
+      // La copie vit dans une racine fantôme fermée : seul son hôte est visible, et son animation
+      const host = document.querySelector('.fd-exit-ghost');
+      const cs = host && getComputedStyle(host);
       const out = {
-        found: !!gh,
+        found: !!host && host.getAnimations().some((x) => x.animationName === 'ed-tool-out'),
         name: cs?.animationName,
         duration: cs?.animationDuration,
         easing: cs?.animationTimingFunction,
-        hidden: gh?.getAttribute('aria-hidden') === 'true' && gh.inert,
-        live: document.querySelectorAll('.ed-tool:not(.is-leaving)').length,
+        hidden: host?.getAttribute('aria-hidden') === 'true' && host.inert && host.shadowRoot === null,
+        // Ni panneau ni copie trouvables par un sélecteur pendant la sortie
+        live: document.querySelectorAll('.ed-tool, [data-tool-panel], #ed-tool-title').length,
       };
       await wait(500);
-      out.left = document.querySelectorAll('.ed-tool').length;
+      out.left = document.querySelectorAll('.ed-tool, .fd-exit-ghost').length;
       return out;
     });
     ok(
@@ -290,6 +292,29 @@ function act(target) {
     );
     await c2.close();
   }
+
+  /** MOTION-01 §4 : en mouvement réduit, les seules animations en cours sont des fondus (opacité seule,
+   *  120 ms au plus, une fois) sur une modale, son voile ou un toast. */
+  const onlyFades = (page) =>
+    page.evaluate(() =>
+      document.getAnimations().flatMap((a) => {
+        const t = a.effect.getTiming();
+        const el = a.effect.target;
+        const pseudo = a.effect.pseudoElement || '';
+        const props = [
+          ...new Set(
+            a.effect
+              .getKeyframes()
+              .flatMap((k) => Object.keys(k))
+              .filter((n) => !/^(offset|easing|composite|computedOffset)$/.test(n)),
+          ),
+        ];
+        const where = el.matches('dialog, .fd-modal, .toast');
+        const fine =
+          where && props.every((n) => n === 'opacity') && Number(t.duration) <= 120 && t.iterations === 1;
+        return fine ? [] : [`${el.tagName.toLowerCase()}.${el.className}${pseudo} ${props} ${t.duration}`];
+      }),
+    );
 
   // ===== §3 : fenêtres, menus et toasts (liste des démos) =====
   const windows = async (reduced) => {
@@ -388,6 +413,10 @@ function act(target) {
         return `${cs.animationName} ${cs.animationDuration}`;
       });
       ok(veil === 'fd-modal-veil 0.2s', `fenêtre : voile en fondu (${veil})`);
+    }
+    if (reduced) {
+      const others = await onlyFades(page);
+      ok(others.length === 0, `${tag} : fenêtre ouverte, aucune autre animation (${others.join(' | ')})`);
     }
     // Au repos, la fenêtre ne garde aucun transform
     await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
@@ -701,8 +730,23 @@ function act(target) {
     await page.keyboard.press('Delete');
     await page.waitForFunction(() => document.querySelectorAll('.toast').length === 2);
     const toasts = await moving('.toast');
-    if (reduced) ok(toasts.length === 0, `${tag} : le toast en place ne glisse pas`);
-    else
+    if (reduced) {
+      ok(toasts.length === 0, `${tag} : le toast en place ne glisse pas`);
+      // MOTION-01 §3 et §4 : le toast entre en fondu de 120 ms, sans déplacement
+      const entry = await page
+        .locator('.toast')
+        .last()
+        .evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return `${cs.animationName} ${cs.animationDuration} ${cs.animationIterationCount}`;
+        });
+      ok(entry === 'fd-fade-reduced 0.12s 1', `${tag} : le toast entre en fondu de 120 ms (${entry})`);
+      const others = await onlyFades(page);
+      ok(
+        others.length === 0,
+        `${tag} : toasts, aucune autre animation que des fondus (${others.join(' | ')})`,
+      );
+    } else
       ok(
         toasts.length === 1 && toasts[0].duration === 200 && /translate\(0px, [3-9]\d/.test(toasts[0].from),
         `FLIP : le toast en place remonte en glissant quand un autre entre (${toasts.map((a) => a.from).join()})`,

@@ -360,6 +360,18 @@ jobs:
       - name: 'Test A/B dans l’éditeur (création, résultats, arrêt)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/ab-editor.e2e.cjs
+      - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/enregistrement-reprise.e2e.cjs | tee /tmp/e2e-reprise.log
+          ! grep -q '^NOT OK' /tmp/e2e-reprise.log
+      - name: 'Éditeur : état d’enregistrement dans l’en-tête (FR, EN, 3 largeurs)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/entete-enregistrement.e2e.cjs | tee /tmp/e2e-entete.log
+          ! grep -q '^NOT OK' /tmp/e2e-entete.log
       # Liste courte par risque (partage, export, formation, lecteur, aide) ; le reste : e2e-complet.yml
       - name: 'Partage : règles de l’espace (mot de passe, expiration, exports)'
         if: ${{ !cancelled() && matrix.shard == 6 }}

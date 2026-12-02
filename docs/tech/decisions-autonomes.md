@@ -523,14 +523,16 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 
 Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étape.
 
-- **Garde `scripts/check-css-scope.mjs`** : branché dans `ci.yml` (tâche « Lint, types, tests, build »). Il n'est pas
-  ajouté à `pnpm lint` : `package.json` est hors du périmètre du chantier. En local : `node scripts/check-css-scope.mjs`.
+- **Garde `scripts/check-css-scope.mjs`** : branché dans `ci.yml` (tâche « Lint, types, tests, build »). Il est aussi
+  dans `pnpm lint` (une ligne de `package.json`, accord du chef d'orchestre).
 - **Ce que « définir une classe » veut dire** : la classe est la cible finale d'un sélecteur (`.a .b` définit `b`), et
   seule la première classe de la cible compte (`.b.is-on` définit `b`). Le conflit se mesure par application (web,
   lecteur, extension), pas sur tout le dépôt. D'où 293 classes en écart, et non les 502 du plan, qui comptait toute
   classe citée dans deux fichiers.
 - **Liste des écarts `scripts/css-ecarts.json`** : un nombre de fichiers par classe, pas leurs noms. Un déplacement de
   fichier ne la change donc pas. `--update` ne fait que retirer ; `--init` réécrit tout (retour arrière seulement).
+- **Liste recalculée sur `main` a69421a6** (après l'intégration du lot du dev) : 295 classes en écart, dont `.toast`
+  et `.fd-modal`, que MOTION-01 style maintenant aussi dans `packages/ui/src/base.css`.
 - **`editor.css` gelé à 5 300 lignes** dès maintenant (clé `gel`) : une règle nouvelle de l'éditeur va dans la feuille
   de sa sous-fonction. Les cinq autres fichiers de plus de 1 500 lignes sont tolérés tels quels, sans plafond.
 - **Règles CSS imbriquées** : le garde s'arrête avec un message clair s'il en rencontre (aucune aujourd'hui), plutôt
@@ -538,7 +540,7 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
 - **Contrôle « fichiers générés » non écrit** : le plan voulait comparer `maquette.css` et `maquette-peau.css` à la
   sortie de `scripts/maquette-css.py`. Sur `main`, ces deux fichiers ne sont plus la sortie du générateur : ils sont
   passés par Prettier et `maquette.css` porte une correction manuelle (lien violet sur fond violet). La comparaison
-  échouerait dès le premier jour. À trancher avec l'UX avant d'écrire ce contrôle.
+  échouerait dès le premier jour. À trancher avec l'UX avant d'écrire ce contrôle. Inscrit dans `docs/tech/dettes.md`.
 - **Instantané `apps/web/e2e/styles-instantane.cjs`** : il compare deux builds servis côte à côte (la base et la
   version à vérifier), écran par écran, au lieu de garder des fichiers d'empreintes. Il n'est pas dans la CI : le
   périmètre n'autorise `ci.yml` que pour le garde. Il se lance à la main à chaque étape, sur des builds de production
@@ -551,3 +553,31 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
 - **Risque R2 mesuré** (un style change-t-il selon l'écran ouvert en premier ?) : arrivée directe comparée à une arrivée
   depuis la liste des démos, même build, 122 états en clair à 1 440 px. Un seul écart, le chronomètre du présentateur,
   qui tourne. Aucun effet d'ordre de chargement observé aujourd'hui.
+
+## 02/12 : INVITE-01, lot A (base)
+
+- **Traces plutôt que suppression douce** : retirer une invitation reste une suppression (Members.tsx inchangé) ;
+  un déclencheur garde le jeton dans `invitation_tombstones` (cas b « annulée »). Un nouveau jeton (renvoi, lot C)
+  y garde l'ancien (cas e′ « remplacé »). Aucune politique : seule `invitation_status` (security definer) la lit.
+- **invitation_status(p_token)** : `invalid`, `pending`, `expired`, `accepted`, `wrong_account`, `revoked`,
+  `replaced`. Jeton mal formé et inconnu : même réponse `{"state":"invalid"}`. Seuls l'espace, « Prénom I. » et
+  l'adresse masquée (`c••••@domaine`) sortent ; le rôle seulement pour `pending` (texte d'acceptation actuel).
+- **Accepté** : l'état est rendu à qui détient le lien (nom de l'espace seulement), pour que la personne qui l'a
+  accepté le retrouve même déconnectée.
+- **get_invitation** rend désormais l'adresse masquée (§4 : jamais d'adresse complète).
+- **Types** : `database.ts` est un fichier généré, non modifié à la main ; la RPC n'est pas encore appelée par l'app
+  (lot B). Régénération demandée au chef.
+
+
+## 2026-12-02 · Types régénérés depuis les migrations
+
+- **Générateur** : supabase CLI 3.5.0, `gen types typescript --db-url` sur la base de `supabase/tests/local/run.sh`
+  (toutes les migrations). La pile `--local` (Docker Supabase complet) n'existe pas dans la session.
+- **Arguments `null`** : le générateur type les arguments des fonctions SQL sans `null`. L'ancien fichier avait été
+  retouché à la main. Remplacer `null` par `undefined` changerait le sens (argument omis, valeur par défaut :
+  90 jours pour `create_api_key`, par exemple). `index.ts` rend donc tous les arguments nullables, sans toucher
+  au fichier généré.
+- **Colonnes remplies par trigger** : `step_comments.demo_id`, `step_comments.workspace_id` et
+  `demo_pages.workspace_id` sont obligatoires mais remplies par un trigger « before insert ». `index.ts` les rend
+  facultatives à l'insertion.
+- **jsonb `not null`** : typées `NonNullable<Json>` ; les conversions de l'app et de l'extension visent ce type.
