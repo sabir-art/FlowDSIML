@@ -30,9 +30,10 @@ import { APP_URL, DEBUGGER } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode, frameFor } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
-import { PENDING_MEDIA_KEY, accessPagePath, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
+import { PENDING_MEDIA_KEY, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
 import { fetchAsset, toDataUrl } from '@/lib/assetFetch';
 import { EMPTY, getState, setState } from '@/lib/recordingState';
+import { openAccessPage, unblockMedia } from '@/lib/accessPage';
 import { enqueue } from '@/lib/captureQueue';
 import { ensureOffscreen, closeOffscreen } from '@/lib/offscreen';
 import { emulate } from '@/lib/devtools';
@@ -241,35 +242,6 @@ const FAKE_TAB_STREAM = 'fd-e2e-faux-flux';
  * repart, avec un nouveau flux de l'onglet obtenu ici (comme l'exemple d'enregistrement hors écran de
  * Chrome : le service y a droit tant que l'extension a été ouverte sur cet onglet).
  */
-/** Onglet de la page d'autorisation : une seule à la fois, ramenée au premier plan si elle est ouverte. */
-const ACCESS_TAB_KEY = 'fd.accessTab';
-async function openAccessPage(need: { mic: boolean; camera: boolean }, later = false) {
-  const url = browser.runtime.getURL(accessPagePath(need, later) as '/permissions.html');
-  const id = (await browser.storage.local.get(ACCESS_TAB_KEY))[ACCESS_TAB_KEY] as number | undefined;
-  const open = id !== undefined ? await browser.tabs.get(id).catch(() => null) : null;
-  const tab =
-    open && (open.url ?? '').includes('/permissions.html')
-      ? await browser.tabs.update(open.id!, { url, active: true })
-      : await browser.tabs.create({ url });
-  if (tab?.windowId !== undefined)
-    await browser.windows.update(tab.windowId, { focused: true }).catch(() => {});
-  await browser.storage.local.set({ [ACCESS_TAB_KEY]: tab?.id });
-}
-
-/** P0 : « Débloquer » du popup : la page d'autorisation de la capture attendue, au premier plan. */
-async function unblockMedia(): Promise<{ ok: boolean }> {
-  const req = (await browser.storage.local.get(PENDING_MEDIA_KEY))[PENDING_MEDIA_KEY] as
-    Extract<PopupRequest, { type: 'fd:start' }> | undefined;
-  if (!req) return { ok: false };
-  const st = (await browser.runtime
-    .sendMessage({ type: 'fd:media-state' })
-    .catch(() => null)) as MediaStates | null;
-  await openAccessPage(
-    st ? missing({ mic: !!req.mic, webcam: !!req.webcam }, st) : { mic: !!req.mic, camera: !!req.webcam },
-  );
-  return { ok: true };
-}
-
 async function resumeMedia(
   drop: { mic?: boolean; webcam?: boolean } | null,
   pageTab?: number,
