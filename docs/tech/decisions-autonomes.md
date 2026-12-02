@@ -450,3 +450,14 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Portée** : « Tout le texte » plutôt que « Bulles et titres » proposé, qui oubliait les boutons ; « Titres
   seulement » pour le dernier choix.
 
+## 02/12 : recette UX du lot 4 (L12)
+
+- **Infobulles du rail** : un outil qui a un raccourci d'une lettre l'affiche (Flou ou masque : B ; Zoom : Z) à la
+  place de Alt + chiffre, qui reste dans `aria-keyshortcuts` (« Z Alt+7 », e2e projecteur mis à jour).
+- **Titre du panneau** : le focus donné à l'ouverture ne montre plus d'anneau, même ouvert au clavier (option
+  `focusVisible: false` des navigateurs récents ; ailleurs, l'anneau reste comme avant).
+- **Afficher « Précédent »** : espaces insécables U+00A0 dans les guillemets (microcopy), « ? » sur la même ligne.
+  Les autres textes avec « » gardent leur espace fine (U+202F) : pas de reprise d'ensemble sans demande.
+- **Nom de l'étape** : le bouton d'insertion en icône seule montre « { } », le « + Variable » reste pour les
+  boutons avec texte.
+

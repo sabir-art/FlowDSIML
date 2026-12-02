@@ -71,8 +71,8 @@ const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
       Object.fromEntries(els.map((e) => [e.dataset.tool, e.getAttribute('aria-keyshortcuts')])),
     );
   ok(
-    keys.spotlight === null && keys.zoom === 'Alt+7' && keys.crop === 'Alt+8' && keys.image === 'Alt+9',
-    `raccourcis inchangés : Zoom Alt+7, Recadrage Alt+8, Image Alt+9, Projecteur sans raccourci`,
+    keys.spotlight === null && keys.zoom === 'Z Alt+7' && keys.crop === 'Alt+8' && keys.image === 'Alt+9',
+    `raccourcis inchangés : Zoom Z et Alt+7, Recadrage Alt+8, Image Alt+9, Projecteur sans raccourci`,
   );
   await page.keyboard.press('Alt+Digit9');
   await page.locator('[data-tool-panel="image"]').waitFor();

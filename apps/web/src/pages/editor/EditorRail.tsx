@@ -56,6 +56,8 @@ export const TOOL_ORDER: ToolId[] = [...TOOL_GROUPS.flatMap((g) => g.tools), 'se
  * les raccourcis déjà connus ne bougent pas (Recadrage et Image gardent les leurs).
  */
 export const SHORTCUT_ORDER: ToolId[] = TOOL_ORDER.filter((x) => x !== 'spotlight');
+/** L12-06 : outils à raccourci d'une lettre, affiché dans l'infobulle à la place de Alt + chiffre */
+const LETTER: Partial<Record<ToolId, string>> = { blur: 'B', zoom: 'Z' };
 
 const ICONS: Record<ToolId, LucideIcon> = {
   step: Type,
@@ -133,9 +135,11 @@ export function EditorRail({
         aria-pressed={active === id}
         aria-disabled={reason ? 'true' : undefined}
         aria-describedby={reason ? `rail-why-${id}` : undefined}
-        aria-keyshortcuts={k >= 0 && k < 9 ? `Alt+${k + 1}` : undefined}
+        aria-keyshortcuts={
+          [LETTER[id], k >= 0 && k < 9 ? `Alt+${k + 1}` : ''].filter(Boolean).join(' ') || undefined
+        }
         data-tip={reason ? `${label} · ${reason}` : undefined}
-        data-tip-shortcut={k >= 0 && k < 9 ? `Alt ${k + 1}` : undefined}
+        data-tip-shortcut={LETTER[id] ?? (k >= 0 && k < 9 ? `Alt ${k + 1}` : undefined)}
         tabIndex={(active ? active === id : n === 0) ? 0 : -1}
         onClick={() => !reason && onToggle(id)}
       >
