@@ -12,7 +12,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Menu, type MenuItem } from '../../components/Menu';
 import { SettingsShell } from './SettingsShell';
-import { Alert, Button, EmptyState } from '@flowdsiml/ui';
+import { Alert, Button, StatusBadge, EmptyState } from '@flowdsiml/ui';
 import { TeamPreview } from '../../components/EmptyPreviews';
 import { useToast } from '../../components/Toast';
 export { initials };
@@ -301,7 +301,7 @@ export function Members() {
                   </td>
                   <td className="stg-table__m-hide">{t(`roles.${m.role}`)}</td>
                   <td>
-                    <span className="stg-pill">{t('members.statusActive')}</span>
+                    <StatusBadge tone="success">{t('members.statusActive')}</StatusBadge>
                   </td>
                   <td className="stg-table__act">
                     {items.length > 0 && (
