@@ -11,7 +11,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, CircleAlert, Copy, KeyRound, Plus } from 'lucide-react';
-import { Alert, Button, Modal, Select, EmptyState } from '@flowdsiml/ui';
+import { Alert, Button, Modal, Select, EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { KeysPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
 import { supabase } from '../../../lib/supabase';
@@ -121,9 +121,19 @@ export function AccessKeys() {
     </Button>
   );
   const state = (k: KeyRow) => {
-    if (k.revoked_at) return <span className="ak-pill">{t('accessKeys.revokedPill')}</span>;
+    // BADGE-01 : une clé révoquée ou expirée est un problème (framboise) ; active, la date d'usage suffit
+    if (k.revoked_at)
+      return (
+        <StatusBadge tone="danger" className="ak-pill">
+          {t('accessKeys.revokedPill')}
+        </StatusBadge>
+      );
     if (k.expires_at && new Date(k.expires_at).getTime() <= Date.now())
-      return <span className="ak-pill">{t('accessKeys.expiredPill')}</span>;
+      return (
+        <StatusBadge tone="danger" className="ak-pill">
+          {t('accessKeys.expiredPill')}
+        </StatusBadge>
+      );
     return k.last_used_at ? formatRelativeShort(k.last_used_at) : t('accessKeys.neverUsed');
   };
 
