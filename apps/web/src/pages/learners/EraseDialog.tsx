@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { eraseLearner } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { type LearnerRow } from './progress';
 import { useOverlayFocus } from './useOverlayFocus';
@@ -45,7 +45,7 @@ export function EraseDialog({
             e.preventDefault();
             if (!ok) return;
             void run(async () => {
-              check(await supabase.rpc('erase_learner', { p_learner: row.raw.id, p_confirm: text.trim() }));
+              check(await eraseLearner(row.raw.id, text.trim()));
               await onErased();
             });
           }}

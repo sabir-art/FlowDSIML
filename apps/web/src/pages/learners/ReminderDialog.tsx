@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { applyVariables, computedVariables } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import { workspaceVariables } from './api';
 import { useVarCatalog, type CatalogItem } from '../../lib/varCatalog';
 import { VarTextField } from '../editor/vars/VarTextField';
 
@@ -44,11 +44,7 @@ export function ReminderDialog({
   const { t, i18n } = useTranslation();
   const [rows, setRows] = useState<VarRow[]>([]);
   useEffect(() => {
-    void supabase
-      .from('variables')
-      .select('key, label, default_value, description, example, value')
-      .eq('workspace_id', ws.id)
-      .then(({ data }) => setRows(data ?? []));
+    void workspaceVariables(ws.id).then(({ data }) => setRows(data ?? []));
   }, [ws.id]);
   const base = useVarCatalog(rows);
   const catalog = useMemo<CatalogItem[]>(() => {

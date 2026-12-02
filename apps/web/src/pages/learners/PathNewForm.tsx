@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Button } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { createPath } from './api';
 import { check } from '../../lib/useAction';
 import { useToast } from '../../components/Toast';
 
@@ -38,13 +38,7 @@ export function PathNewForm({
         e.preventDefault();
         if (!newTitle.trim()) return;
         void run(async () => {
-          const p = check(
-            await supabase
-              .from('paths')
-              .insert({ workspace_id: wsId, title: newTitle.trim() })
-              .select()
-              .single(),
-          );
+          const p = check(await createPath(wsId, newTitle.trim()));
           setNewTitle('');
           await onCreated(p);
           toast(t('learners.paths.created', { title: p.title }));

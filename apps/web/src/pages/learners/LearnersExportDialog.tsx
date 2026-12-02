@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Download, X } from 'lucide-react';
 import { toCsv } from '@flowdsiml/core';
 import { Alert, Button } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { logLearnersExport } from './api';
 import { downloadText } from '../../lib/download';
 import { check, useAction } from '../../lib/useAction';
 import { csvTable, type ExportColumn, type LearnerRow, type ProgressData } from './progress';
@@ -89,13 +89,7 @@ export function ExportDialog({
 
   function exportNow() {
     void run(async () => {
-      check(
-        await supabase.rpc('log_learners_export', {
-          p_workspace: wsId,
-          p_rows: chosen.length,
-          p_columns: cols,
-        }),
-      );
+      check(await logLearnersExport(wsId, chosen.length, cols));
       const table = csvTable(chosen, data, cols, {
         name: t('learners.csv.name'),
         email: t('learners.csv.email'),
