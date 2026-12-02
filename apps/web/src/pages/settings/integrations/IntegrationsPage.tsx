@@ -16,7 +16,7 @@ import {
   Users,
   Webhook as WebhookIcon,
 } from 'lucide-react';
-import { Button, EmptyState } from '@flowdsiml/ui';
+import { Button, EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { ConnectionsPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
 import slackLogo from '../../../assets/brands/slack.svg';
@@ -126,8 +126,7 @@ export function IntegrationsPage() {
           <Button onClick={() => setAdding(true)}>{t('integrations.connect')}</Button>
         ) : (
           <span className="int-on">
-            <i aria-hidden="true" />
-            {t('integrations.activeCount', { count: active })}
+            <StatusBadge tone="success">{t('integrations.activeCount', { count: active })}</StatusBadge>
             <ChevronRight aria-hidden="true" />
           </span>
         )
@@ -144,10 +143,7 @@ export function IntegrationsPage() {
       state={
         slack ? (
           <span className="int-acts">
-            <span className="int-on">
-              <i aria-hidden="true" />
-              {t('integrations.slack.connected')}
-            </span>
+            <StatusBadge tone="success">{t('integrations.slack.connected')}</StatusBadge>
             <Button aria-label={t('integrations.slack.manage')} onClick={() => setSlackOpen(true)}>
               {t('integrations.open')}
             </Button>
