@@ -1,7 +1,7 @@
 /**
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
- * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads, Tests A/B. Faux Supabase, aucun envoi réel.
+ * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads, Tests A/B, import de liens. Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -296,6 +296,54 @@ function abState() {
         .locator('.chart-card', { has: p.locator('.fd-status-badge') })
         .first()
         .screenshot({ path: path.join(SHOTS, `tests-ab-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== Partager › Liens personnalisés › Importer (CSV) : Prêt, erreurs =====
+  const IMPORT = {
+    Prêt: 'vert',
+    'E-mail invalide': 'framboise',
+    'Doublon dans le fichier': 'framboise',
+    'Prénom ou nom manquant': 'framboise',
+  };
+  for (const theme of ['light', 'dark']) {
+    const { p, ctx } = await page(theme, diffuseState('published'), 'grid');
+    await p.goto(`${APP}/#/demos/${DEMO}/share?tab=perso`);
+    await p.getByRole('button', { name: 'Importer (CSV)' }).click();
+    const dlg = p.getByRole('dialog', { name: 'Importer une liste d’apprenants' });
+    const csv = [
+      'Prénom;Nom;E-mail;Groupe',
+      'Camille;Exemple;camille@structure.example;',
+      'Léa;Sans;pas-un-email;',
+      'Camille;Bis;camille@structure.example;',
+      ';;encore-faux;',
+    ].join('\n');
+    await dlg
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'groupe.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await dlg.locator('.sh-import-preview table').waitFor();
+    const root = '.sh-import-preview table';
+    // Le séparateur lu par les lecteurs d'écran ne fait pas partie du libellé
+    const rows = (await p.evaluate(measureBadges, { root, dark: theme === 'dark' })).map((r) => ({
+      ...r,
+      label: r.label.replace(/^·\s*/, ''),
+    }));
+    ok(
+      rows.map((r) => r.label).join('|') ===
+        'Prêt|E-mail invalide|Doublon dans le fichier|Prénom ou nom manquant|E-mail invalide',
+      `Import ${theme} : une pastille par erreur (${rows.map((r) => r.label).join(' | ')})`,
+    );
+    checkBadges(ok, rows, IMPORT, `Import ${theme}`);
+    const last = await p
+      .locator(`${root} tbody tr`)
+      .last()
+      .evaluate((tr) => tr.lastElementChild.textContent);
+    ok(
+      last === 'Prénom ou nom manquant · E-mail invalide',
+      `Import ${theme} : erreurs séparées pour la lecture`,
+    );
+    if (SHOTS)
+      await dlg.locator('.sh-import-preview').screenshot({ path: path.join(SHOTS, `import-${theme}.png`) });
     await ctx.close();
   }
 

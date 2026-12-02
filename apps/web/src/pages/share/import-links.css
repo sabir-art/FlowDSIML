@@ -1,0 +1,6 @@
+/* BADGE-01 : une pastille par erreur de la ligne importée, qui passent à la ligne entre elles */
+.sh-import-errs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--fd-space-1);
+}

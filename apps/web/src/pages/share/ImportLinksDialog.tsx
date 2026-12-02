@@ -8,8 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Download, FileUp, Upload, X } from 'lucide-react';
 import { downloadText } from '../../lib/download';
 import { COHORT_MAX, previewImport, TEMPLATE, type ImportPreview, type ImportRow } from './linksCsv';
-import { Status } from '@flowdsiml/ui';
+import { StatusBadge } from '@flowdsiml/ui';
 import { FileDropzone, isCsvFile } from '../../components/FileDropzone';
+import './import-links.css';
 
 export function ImportLinksDialog({
   existing,
@@ -202,13 +203,17 @@ export function ImportLinksDialog({
                               <td className="sh-import-cohort">{r.cohort || '—'}</td>
                               <td>
                                 {r.errors.length ? (
-                                  <Status size="sm" tone="danger" className="sh-import-err">
-                                    {r.errors.map((e) => t(`share.import.err.${e}`)).join(' · ')}
-                                  </Status>
+                                  <span className="sh-import-err sh-import-errs">
+                                    {r.errors.map((e, i) => (
+                                      <StatusBadge key={e} tone="danger">
+                                        {/* Séparateur lu par les lecteurs d'écran, invisible à l'œil */}
+                                        {i > 0 && <span className="sr-only"> · </span>}
+                                        {t(`share.import.err.${e}`)}
+                                      </StatusBadge>
+                                    ))}
+                                  </span>
                                 ) : (
-                                  <Status size="sm" tone="success">
-                                    {t('share.import.ok')}
-                                  </Status>
+                                  <StatusBadge tone="success">{t('share.import.ok')}</StatusBadge>
                                 )}
                               </td>
                             </tr>
