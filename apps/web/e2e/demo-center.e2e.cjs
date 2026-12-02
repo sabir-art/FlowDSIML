@@ -130,7 +130,9 @@ const fixture = (center = {}) => ({
     'démos sans dossier : « Autres démos »',
   );
   ok(
-    (await p.locator('.ctr-foot').innerText()).includes('Accessibilité : non conforme'),
+    (await p.locator('.ctr-foot').innerText())
+      .replace(/[\u00a0\u202f]/g, ' ')
+      .includes('Accessibilité : non conforme'),
     'accessibilité « non conforme » par défaut',
   );
   ok((await p.locator('a.fc').first().getAttribute('href')) === `#/d/${D(1)}`, 'carte : lien vers la démo');
