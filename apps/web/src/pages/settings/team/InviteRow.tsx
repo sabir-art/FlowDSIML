@@ -99,9 +99,20 @@ export function InviteRow({
             <span className="stg-who__name st-inv-mail" title={i.email}>
               {i.email}
             </span>
-            <span className="stg-table__sub" title={detail}>
-              {detail}
-            </span>
+            {state === 'not_sent' ? (
+              // Sous 768 px, la raison seule ; la date passe dans l'infobulle avec la phrase complète
+              <span
+                className="stg-table__sub"
+                title={`${long} ${t('members.inv.onDate', { date: formatDate(i.resent_at ?? i.created_at, { day: 'numeric', month: 'long' }) })}`}
+              >
+                {t(`members.inv.short.${failure}`)}
+                <span className="st-inv-date"> · {day(i.resent_at ?? i.created_at)}</span>
+              </span>
+            ) : (
+              <span className="stg-table__sub" title={detail}>
+                {detail}
+              </span>
+            )}
           </span>
         </span>
       </td>

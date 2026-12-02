@@ -88,7 +88,7 @@ const rows = (p) =>
         email: tr.querySelectorAll('td')[1].textContent.trim(),
         pending: vis(pending) ? pending.textContent : null,
         mailInName: vis(mail),
-        detail: tr.querySelector('.stg-table__sub').textContent,
+        detail: tr.querySelector('.stg-table__sub').innerText,
         // Retouche UX : le détail tient sur une ligne
         oneLine: (() => {
           const sub = tr.querySelector('.stg-table__sub');
@@ -137,11 +137,24 @@ const rows = (p) =>
       for (const x of r) {
         const e = EXPECT[x.email];
         ok(x.state === e.state && x.tone === e.tone, `${tag} ${x.email} : « ${x.state} » (${x.tone})`);
-        ok(e.detail.test(norm(x.detail)), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
+        if (width === 1440 || x.email !== 'sofia@acme.example')
+          ok(e.detail.test(norm(x.detail)), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
         ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne`);
         // Entier à 1440 ; à 390, un détail trop long se coupe par « … » et reste complet en infobulle
         if (width === 1440) ok(x.whole, `${tag} ${x.email} : détail entier`);
-        else
+        else if (x.email === 'sofia@acme.example') {
+          // Sous 768 px, « Pas envoyée » : la raison seule, la date dans l'infobulle avec la phrase complète
+          ok(
+            norm(x.detail) === 'Service indisponible' && x.whole,
+            `${tag} : raison seule, sans date (${norm(x.detail)})`,
+          );
+          ok(
+            /^Le service d’e-mail était indisponible : l’invitation n’est pas partie\. Le \d+ \S+\.$/.test(
+              norm(x.subTitle || ''),
+            ),
+            `${tag} : date et phrase complète en infobulle (« ${norm(x.subTitle || '')} »)`,
+          );
+        } else
           ok(x.whole || x.subTitle === x.detail, `${tag} ${x.email} : détail entier ou complet en infobulle`);
         const vw = width;
         ok(

@@ -447,7 +447,8 @@
       "long": {
         "unavailable": "Le service d’e-mail était indisponible : l’invitation n’est pas partie.",
         "failed": "L’invitation n’a pas pu être envoyée."
-      }
+      },
+      "onDate": "Le {{date}}."
     }
   },
   "workspace": {
