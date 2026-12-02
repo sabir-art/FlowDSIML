@@ -1,0 +1,75 @@
+/* BADGE-01 (INVITE-01 §8) : pastille de statut. 22 px de haut, 8 px de retrait, texte 500 12px/1, rayon
+   des étiquettes (6 px), sans bordure ni point. Clair : fond 100, texte 800. Sombre : fond 500 à 22 %
+   sur la surface, texte 200. Contraste AA dans les deux thèmes (table de la spec). */
+.fd-status-badge {
+  --fd-status-badge-bg: var(--fd-ardoise-100);
+  --fd-status-badge-fg: var(--fd-ardoise-800);
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--fd-space-2);
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-status-badge-bg);
+  color: var(--fd-status-badge-fg);
+  font: 500 12px / 1 var(--fd-font-sans);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.fd-status-badge--success {
+  --fd-status-badge-bg: var(--fd-vert-100);
+  --fd-status-badge-fg: var(--fd-vert-800);
+}
+.fd-status-badge--info {
+  --fd-status-badge-bg: var(--fd-bleu-100);
+  --fd-status-badge-fg: var(--fd-bleu-800);
+}
+.fd-status-badge--attention {
+  --fd-status-badge-bg: var(--fd-orange-100);
+  --fd-status-badge-fg: var(--fd-orange-800);
+}
+.fd-status-badge--danger {
+  --fd-status-badge-bg: var(--fd-framboise-100);
+  --fd-status-badge-fg: var(--fd-framboise-800);
+}
+[data-theme='dark'] .fd-status-badge {
+  --fd-status-badge-bg: color-mix(in srgb, var(--fd-ardoise-500) 22%, var(--fd-color-surface));
+  --fd-status-badge-fg: var(--fd-ardoise-200);
+}
+[data-theme='dark'] .fd-status-badge--success {
+  --fd-status-badge-bg: color-mix(in srgb, var(--fd-vert-500) 22%, var(--fd-color-surface));
+  --fd-status-badge-fg: var(--fd-vert-200);
+}
+[data-theme='dark'] .fd-status-badge--info {
+  --fd-status-badge-bg: color-mix(in srgb, var(--fd-bleu-500) 22%, var(--fd-color-surface));
+  --fd-status-badge-fg: var(--fd-bleu-200);
+}
+[data-theme='dark'] .fd-status-badge--attention {
+  --fd-status-badge-bg: color-mix(in srgb, var(--fd-orange-500) 22%, var(--fd-color-surface));
+  --fd-status-badge-fg: var(--fd-orange-200);
+}
+[data-theme='dark'] .fd-status-badge--danger {
+  --fd-status-badge-bg: color-mix(in srgb, var(--fd-framboise-500) 22%, var(--fd-color-surface));
+  --fd-status-badge-fg: var(--fd-framboise-200);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .fd-status-badge {
+    --fd-status-badge-bg: color-mix(in srgb, var(--fd-ardoise-500) 22%, var(--fd-color-surface));
+    --fd-status-badge-fg: var(--fd-ardoise-200);
+  }
+  :root:not([data-theme='light']) .fd-status-badge--success {
+    --fd-status-badge-bg: color-mix(in srgb, var(--fd-vert-500) 22%, var(--fd-color-surface));
+    --fd-status-badge-fg: var(--fd-vert-200);
+  }
+  :root:not([data-theme='light']) .fd-status-badge--info {
+    --fd-status-badge-bg: color-mix(in srgb, var(--fd-bleu-500) 22%, var(--fd-color-surface));
+    --fd-status-badge-fg: var(--fd-bleu-200);
+  }
+  :root:not([data-theme='light']) .fd-status-badge--attention {
+    --fd-status-badge-bg: color-mix(in srgb, var(--fd-orange-500) 22%, var(--fd-color-surface));
+    --fd-status-badge-fg: var(--fd-orange-200);
+  }
+  :root:not([data-theme='light']) .fd-status-badge--danger {
+    --fd-status-badge-bg: color-mix(in srgb, var(--fd-framboise-500) 22%, var(--fd-color-surface));
+    --fd-status-badge-fg: var(--fd-framboise-200);
+  }
+}
