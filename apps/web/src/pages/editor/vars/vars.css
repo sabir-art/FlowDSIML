@@ -117,7 +117,7 @@
 .var-rte__area a {
   color: var(--fd-color-primary);
 }
-/* Pastille : 24 px, nom seul (jamais la clé ni le repli, qui est dans l'infobulle) */
+/* Pastille : 24 px, icône et nom seul (jamais la clé ni le repli, qui est dans l'infobulle) */
 .var-chip {
   display: inline-flex;
   align-items: center;
@@ -136,9 +136,15 @@
   cursor: grab;
   user-select: none;
 }
-.var-chip--ws {
-  background: var(--fd-color-info-soft, #edf6fc);
-  color: var(--fd-color-info, #1e6a95);
+/* L46 (recette du 02/12) : icône « { } » devant le nom ; un seul style, celui du catalogue, aussi pour les
+   variables de l'espace */
+.var-chip__ic {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.var-chip--static {
+  cursor: default;
 }
 .var-chip--gone {
   background: var(--fd-color-surface-sunken);

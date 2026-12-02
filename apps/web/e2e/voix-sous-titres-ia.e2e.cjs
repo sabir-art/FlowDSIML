@@ -160,8 +160,10 @@ function prepare(over = {}) {
   const txt = panel.getByLabel(/^Texte lu/);
   ok(
     // L62 §1 : champ à variables, {{company}} en pastille
-    /^Bienvenue chez .+\. Ouvrez la fiche du jeune\.$/.test((await txt.innerText()).trim()) &&
-      (await txt.locator('.var-chip:not(.var-chip--gone)').count()) === 1,
+    // L46 : l'icône « { } » de la pastille fait lire un saut de ligne par innerText : espaces normalisés
+    /^Bienvenue chez .+\. Ouvrez la fiche du jeune\.$/.test(
+      (await txt.innerText()).replace(/\s+/g, ' ').trim(),
+    ) && (await txt.locator('.var-chip:not(.var-chip--gone)').count()) === 1,
     'Texte lu prérempli avec la transcription, variable en pastille',
   );
   ok(

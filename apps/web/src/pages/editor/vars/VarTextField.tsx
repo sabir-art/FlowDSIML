@@ -7,7 +7,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Bold as BoldIcon, Braces, Italic as ItalicIcon, Link2 } from 'lucide-react';
+import { Bold as BoldIcon, Italic as ItalicIcon, Link2, Plus } from 'lucide-react';
+import { chipIconElement } from '../../../components/VarChip';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { Node, mergeAttributes } from '@tiptap/core';
 import Document from '@tiptap/extension-document';
@@ -90,8 +91,8 @@ const VariableNode = Node.create<{ ctx: { current: Ctx } }>({
         const item = c.catalog.find((x) => x.key === key);
         dom.className = `var-chip${item ? (item.group === 'workspace' ? ' var-chip--ws' : '') : ' var-chip--gone'}`;
         const label = item ? item.label : c.deletedLabel;
-        // L46-01 : le nom seul ; le repli est dans l'infobulle et dans le réglage de la pastille
-        dom.textContent = label;
+        // L46-01 : l'icône « { } » et le nom seul ; le repli est dans l'infobulle et dans le réglage de la pastille
+        dom.replaceChildren(chipIconElement(), document.createTextNode(label));
         const tip = [c.hint, item && fb ? c.tip(fb) : ''].filter(Boolean).join(' · ');
         if (tip) dom.dataset.tip = tip;
         else delete dom.dataset.tip;
@@ -467,7 +468,8 @@ export function VarTextField({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setCat({ rect: addBtn.current!.getBoundingClientRect(), brace: null })}
       >
-        <Braces aria-hidden="true" />
+        {/* L46 §3 (recette du 02/12) : « + Variable », icône plus */}
+        <Plus aria-hidden="true" />
         {t('variables.add')}
       </button>
     );
