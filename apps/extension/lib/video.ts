@@ -7,7 +7,8 @@ export const MAX_MS = 10 * 60 * 1000;
 export const WARN_MS = 9 * 60 * 1000;
 export const MAX_BYTES = 50 * 1024 * 1024;
 export const VIDEO_BPS = 560_000;
-export const AUDIO_BPS = 40_000;
+/** VIDEO-ZOOM-01 §2 : 64 kb/s, le son de l'onglet n'est pas que de la voix. */
+export const AUDIO_BPS = 64_000;
 
 /** Premier format WebM accepté par le navigateur (VP9 + Opus de préférence). */
 export function pickMime(supported: (t: string) => boolean): string {
