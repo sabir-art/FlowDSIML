@@ -218,9 +218,9 @@ const manifests = {
         (await s.locator('.p-video__nosound').count()) === 0,
       'son de l’onglet sans voix : « Activer le son » proposé',
     );
+    if (SHOTS) await s.screenshot({ path: `${SHOTS}/video-son-onglet${sfx}.png` });
     await s.getByRole('button', { name: 'Activer le son' }).first().click();
     ok((await s.locator('video').evaluate((v) => v.muted)) === false, 'son de l’onglet : son activé');
-    if (SHOTS) await s.screenshot({ path: `${SHOTS}/video-son-onglet${sfx}.png` });
     await s.context().close();
     const z = await open(MUET, { width: 1280, height: 860 });
     await z.waitForSelector('.p-video video');
