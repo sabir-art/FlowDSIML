@@ -17,7 +17,7 @@ Les deux e-mails restent distincts :
 
 ## 2. Textes
 
-`{invitant}` : nom affiché du membre qui invite. S'il n'en a pas, le nom de l'espace remplace « {invitant} » partout, et la ligne « {invitant}, de l'espace {espace}, » devient « L'espace {espace} ». Jamais l'adresse e-mail de l'invitant (règle `emails-notifications-invitations.md` §1).
+`{invitant}` : nom affiché du membre qui invite. S'il n'en a pas, le nom de l'espace remplace « {invitant} » partout, et la ligne « {invitant}, de l'espace {espace}, » devient « L'espace {espace} ». Le libellé du message devient « Message de l'espace {espace} » (EN : « Message from the {workspace} workspace »), pour éviter l'élision selon le nom. Jamais l'adresse e-mail de l'invitant (règle `emails-notifications-invitations.md` §1).
 
 Espaces : U+202F dans « … » et avant `; ! ?`, U+00A0 avant `:` et dans les dates (règle de `microcopy.md`).
 
