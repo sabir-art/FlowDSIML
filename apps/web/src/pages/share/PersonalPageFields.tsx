@@ -2,6 +2,9 @@ import { CircleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { personalTitle } from '@flowdsiml/core';
 import { Select } from '@flowdsiml/ui';
+import type { Tables } from '@flowdsiml/supabase-types';
+import { useVarCatalog } from '../../lib/varCatalog';
+import { VarTextField } from '../editor/vars/VarTextField';
 
 /** L25-13 : réglages de la page personnalisée d'un lien. */
 export interface PersonalPageDraft {
@@ -44,6 +47,7 @@ export function PersonalPageFields({
   members,
   datasetRows,
   values,
+  variables,
   demoTitle,
   onEnablePublicPage,
   errors,
@@ -54,6 +58,8 @@ export function PersonalPageFields({
   members: Array<{ id: string; name: string }>;
   datasetRows: string[] | null;
   values: Record<string, string>;
+  /** Variables de l'espace : catalogue du titre (« + Variable », pastilles, L46). */
+  variables: Tables<'variables'>[];
   demoTitle: string;
   onEnablePublicPage: () => void;
   errors: Record<string, string>;
@@ -62,6 +68,7 @@ export function PersonalPageFields({
   const set = (patch: Partial<PersonalPageDraft>) => onChange({ ...draft, ...patch });
   const off = !publicPage.enabled;
   const preview = personalTitle(draft.title, values, demoTitle);
+  const catalog = useVarCatalog(variables);
   return (
     <fieldset className="sh-pp" disabled={false}>
       <legend className="sr-only">{t('share.pp.title')}</legend>
@@ -94,15 +101,17 @@ export function PersonalPageFields({
       {draft.enabled && !off && (
         <>
           <div className="field">
-            <label htmlFor="sh-pp-title">{t('share.pp.pageTitle')}</label>
-            <input
+            {/* L46 §3 : le titre de la page personnalisée est un champ à variables (« + Variable », pastilles) */}
+            <VarTextField
+              singleLine
               id="sh-pp-title"
-              className="input"
+              label={t('share.pp.pageTitle')}
               maxLength={90}
-              placeholder={t('share.pp.titlePlaceholder', { company: '{{company}}' })}
+              catalog={catalog}
+              placeholder={t('share.pp.titlePlaceholder')}
               value={draft.title}
-              aria-describedby="sh-pp-title-h"
-              onChange={(e) => set({ title: e.target.value })}
+              describedBy="sh-pp-title-h"
+              onChange={(v) => set({ title: v })}
             />
             <span className="help" id="sh-pp-title-h">
               {t('share.pp.preview', { title: preview })}

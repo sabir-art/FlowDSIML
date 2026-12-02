@@ -21,8 +21,8 @@ export function LinkVarFields({
       {variables.map((v) => (
         <div key={v.id} className="field">
           <label htmlFor={`sh-v-${v.key}`}>
-            <span className="t-mono">{`{{${v.key}}}`}</span>{' '}
-            <span className="opt">{t('plans.optional')}</span>
+            {/* L65 : le libellé de la variable, jamais sa clé */}
+            {v.label || v.key} <span className="opt">{t('plans.optional')}</span>
           </label>
           <input
             id={`sh-v-${v.key}`}

@@ -1405,6 +1405,7 @@ function NewLinkDialog({
             members={members}
             datasetRows={datasetRows}
             values={values}
+            variables={variables}
             demoTitle={demoTitle}
             onEnablePublicPage={onEnablePublicPage}
             errors={ppErr}

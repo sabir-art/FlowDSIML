@@ -2736,7 +2736,7 @@
       "off": "La page publique de la démo est désactivée.",
       "enablePublic": "Activer la page de la démo",
       "pageTitle": "Titre",
-      "titlePlaceholder": "Votre démo, {{company}}",
+      "titlePlaceholder": "Votre démo personnalisée",
       "preview": "Aperçu : {{title}}",
       "message": "Message",
       "count": "{{n}} / 400 caractères",

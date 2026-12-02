@@ -91,12 +91,39 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   await page.fill('#sh-v-company', 'Globex');
   await page.fill('#sh-v-email', 'marie@globex.example');
   ok((await page.getByText(/Jamais affichée sur la page/).count()) === 1, 'aide sous la variable email');
-  await page.fill('#sh-pp-title', 'Votre démo, {{company}}');
-  ok(sp(await page.textContent('#sh-pp-title-h')) === 'Aperçu : Votre démo, Globex', 'aperçu du titre');
+  // L65 : la valeur d'une variable porte son libellé, jamais sa clé
+  ok(
+    sp(await page.locator('label[for="sh-v-company"]').innerText()).startsWith('Entreprise') &&
+      !/\{\{/.test(await page.locator('.sh-vars', { has: page.locator('#sh-v-company') }).innerText()),
+    'Nouveau lien personnalisé : libellé de la variable, jamais « {{clé}} »',
+  );
+  // L46 : la variable s'insère par « Insérer une variable » (catalogue), comme le fait la personne
+  await page.fill('#sh-pp-title', 'Votre démo, ');
+  await page.locator('#sh-pp-title').press('End');
+  await page
+    .locator('.var-field', { has: page.locator('#sh-pp-title') })
+    .getByRole('button', { name: 'Insérer une variable' })
+    .click();
+  await page
+    .getByRole('option', { name: /^Nom de l’entreprise/ })
+    .first()
+    .click();
+  // L46 §3 : titre de la page personnalisée = champ à variables (« Insérer une variable », pastille)
+  const ppField = page.locator('.var-field', { has: page.locator('#sh-pp-title') });
+  ok(
+    (await ppField.getByRole('button', { name: 'Insérer une variable' }).count()) === 1 &&
+      (await page.locator('#sh-pp-title .var-chip').count()) === 1 &&
+      !/\{\{/.test(await page.locator('#sh-pp-title').innerText()),
+    'titre de la page : « + Variable » et variable en pastille',
+  );
+  const pv = sp(await page.textContent('#sh-pp-title-h'));
+  ok(pv === 'Aperçu : Votre démo, Globex', 'aperçu du titre');
   await page.fill('#sh-v-company', '');
   ok(
-    sp(await page.textContent('#sh-pp-title-h')) === 'Aperçu : Votre démo',
-    'variable vide : retirée avec la virgule',
+    // L46 : la pastille insérée par le catalogue porte un repli ; le cas sans repli (variable retirée avec la
+    // virgule) reste couvert par packages/core/src/variables.test.ts
+    sp(await page.textContent('#sh-pp-title-h')) === 'Aperçu : Votre démo, votre structure',
+    'variable vide : repli de la pastille',
   );
   await page.fill('#sh-v-company', 'Globex');
   await page.fill('#sh-pp-msg', 'Bonjour Marie, voici la démo dont nous avons parlé.');
@@ -126,7 +153,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   ok(
     link?.page_enabled === true &&
       /^[0-9A-Za-z]{12}$/.test(link.page_code || '') &&
-      link.page_title === 'Votre démo, {{company}}' &&
+      sp(link.page_title) === 'Votre démo, {{company|votre structure}}' &&
       link.signed_by === CAMILLE &&
       link.cta_url === null,
     'lien créé avec sa page (code tiré par la base)',
