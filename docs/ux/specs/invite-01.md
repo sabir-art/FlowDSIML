@@ -179,7 +179,7 @@ La famille orange en 700 ne passe pas AA sur son fond 100 (3,9). D'où le 800 po
 **Composant** : `<StatusBadge tone="success|info|attention|danger|neutral">` dans `packages/ui`. Les classes actuelles (`.stg-pill`, `.fd-status--*`) passent par lui.
 
 **Périmètre** (arbitrage du 02/12) : seuls les statuts d'objet de l'inventaire ci-dessous passent à `StatusBadge`, sur tous les écrans où ils apparaissent (Démos et Distribuer, Alertes, Apprenants, Leads, Test A/B, import de liens…). Le composant `Status` (point de 8 px) reste pour ce qui n'est pas un statut d'objet : étiquettes de marque, visiteur récurrent, libellés de styles. Sur un même écran, jamais de point et de badge pour le même genre de statut. Correspondance des tons : `warning` → `attention` ; `brand` n'existe pas dans `StatusBadge`.
-L'en-tête de l'éditeur montre le statut de la démo avec `StatusBadge` (mêmes tons et libellés que la liste), sans point. Dans « Où elle est diffusée », « À jour » est en ardoise à côté d'« Actif » en vert, et « Version ancienne » est en orange.
+L'en-tête de l'éditeur montre le statut de la démo avec `StatusBadge` (mêmes tons et libellés que la liste), sans point. À 1 280 px et plus : « auteur · pastille · Enregistré » sur la ligne d'état. Sous 1 280 px, la pastille monte sur la ligne du titre, et c'est le titre qui se coupe (« … », titre entier en infobulle) : l'état d'enregistrement ne se coupe jamais (SAVE-01). Le bloc fait 41 px de haut, dans la barre de 56 px. Dans « Où elle est diffusée », « À jour » est en ardoise à côté d'« Actif » en vert, et « Version ancienne » est en orange.
 
 **Inventaire** (voir la planche admin) :
 
