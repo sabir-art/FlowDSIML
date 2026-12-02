@@ -276,7 +276,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const now = measure(readRepo());
   const total = (l) =>
     `${Object.keys(l.propriete).length} classes définies dans plusieurs fichiers, ${l.socle.length} classes fd-* stylées seules, ` +
-    `${l.nus.length} éléments nus, ${new Set([...Object.keys(l.taille), ...Object.keys(l.gel ?? {})]).size} fichiers de plus de ${MAX_LINES} lignes`;
+    `${l.nus.length} éléments nus, ${new Set([...Object.keys(l.taille), ...Object.keys(l.gel ?? {}).filter((f) => l.gel[f] > MAX_LINES)]).size} fichiers de plus de ${MAX_LINES} lignes`;
   if (mode === '--init' || mode === '--update') {
     const list = nextList(now, known, mode === '--update');
     writeFileSync(LIST, stringify(list));

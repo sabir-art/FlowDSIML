@@ -1,0 +1,108 @@
+/* L49 §3 : « Sécurité de la page » (statut en point de 8 px et texte, sans badge ni fond) */
+.hsec-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.hsec-status .link-button {
+  margin-left: auto;
+}
+.hsec-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.hsec-dot.is-safe {
+  background: var(--fd-color-success);
+}
+.hsec-dot.is-removed {
+  background: var(--fd-color-warning);
+}
+.hsec-dot.is-partial {
+  background: var(--fd-color-text-muted);
+}
+.hsec-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.hsec-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.hsec-n {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.hsec-gsb-off > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.hsec-when {
+  flex-basis: 100%;
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+}
+/* Retour UX R3 : source de la vérification sous la liste des compteurs */
+.hsec .hsec-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.hsec .help {
+  margin: 6px 0 0;
+}
+
+/* L49 §4 : « Liens externes · n » (texte, adresse complète en chasse fixe, interrupteur) */
+.xlinks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.xlinks-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.xlinks-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.xlinks-text b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.xlinks-text code {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.xlinks-reason {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.xlinks-blocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fd-color-danger);
+}
+/* Retour UX R2 : l'état de l'interrupteur reste sous le nom du lien dans la hiérarchie */
+.xlinks-switch .fd-switch__text {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}

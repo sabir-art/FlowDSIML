@@ -1,0 +1,678 @@
+.cm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 0;
+}
+.cm-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--fd-space-3);
+  padding: var(--fd-space-4) var(--fd-space-5);
+  border: 1px solid transparent;
+  border-radius: var(--fd-radius-2xl);
+  background: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-sm);
+}
+.cm-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-3);
+}
+.cm-head__titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cm-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.cm-head__line {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
+.cm-head__line .fd-card__title {
+  white-space: nowrap;
+}
+.cm-head__end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+  font-size: var(--fd-text-label-size);
+  color: var(--fd-color-text-muted);
+}
+.cm-count {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-accent-soft);
+  color: var(--fd-color-accent-soft-text);
+  font-size: var(--fd-text-caption-size);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cm-private,
+.cm-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-subtle);
+}
+.cm-offline {
+  color: var(--fd-color-warning);
+  font-weight: 600;
+}
+.cm-private svg,
+.cm-offline svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.cm-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cm-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--fd-space-2));
+  padding: 0 var(--fd-space-2);
+  list-style: none;
+}
+.cm-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: var(--fd-space-3);
+  padding: var(--fd-space-3);
+  border-radius: var(--fd-radius-lg);
+}
+.cm-item:hover,
+.cm-item:focus-within {
+  background: var(--fd-color-surface-hover);
+}
+.cm-item--new {
+  background: var(--fd-color-info-soft);
+}
+/* L22-05 : commentaire ouvert depuis une notification */
+.cm-item--focus {
+  background: var(--fd-color-primary-soft);
+}
+.cm-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* Couleur stable par membre : texte noir sur orange, bleu, vert ; blanc sur framboise et prune */
+.cm-avatar--1 {
+  background: var(--fd-color-chart-1);
+  color: #080808;
+}
+.cm-avatar--2 {
+  background: var(--fd-color-chart-2);
+  color: #ffffff;
+}
+.cm-avatar--3 {
+  background: var(--fd-color-chart-3);
+  color: #080808;
+}
+.cm-avatar--4 {
+  background: var(--fd-color-chart-4);
+  color: #080808;
+}
+.cm-avatar--5 {
+  background: var(--fd-color-chart-5);
+  color: #ffffff;
+}
+.cm-item__main {
+  min-width: 0;
+}
+.cm-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--fd-space-2);
+  font-size: var(--fd-text-label-size);
+}
+.cm-meta strong {
+  font-weight: 600;
+}
+.cm-meta > :not(strong):not(.cm-new) {
+  font-size: var(--fd-text-caption-size);
+  font-weight: 500;
+  color: var(--fd-color-text-subtle);
+}
+.cm-new {
+  padding: 1px 8px;
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-info-soft);
+  color: var(--fd-color-info);
+  font-size: var(--fd-text-caption-size);
+  font-weight: 700;
+}
+.cm-item--new .cm-new {
+  background: var(--fd-color-surface);
+}
+.cm-body {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cm-body a {
+  color: var(--fd-color-primary);
+}
+.cm-item--resolved .cm-item__main {
+  color: var(--fd-color-text-muted);
+}
+.cm-item--resolved .cm-avatar {
+  opacity: 0.6;
+}
+.cm-resolved-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: var(--fd-text-caption-size);
+  font-weight: 600;
+  color: var(--fd-color-success);
+}
+.cm-resolved-by svg {
+  width: 14px;
+  height: 14px;
+}
+.cm-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fd-space-1);
+  opacity: 0;
+}
+.cm-item:hover .cm-actions,
+.cm-item:focus-within .cm-actions,
+.cm-item--resolved .cm-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .cm-actions {
+    opacity: 1;
+  }
+}
+.cm-state {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--fd-space-3);
+  align-items: center;
+  padding: var(--fd-space-4) var(--fd-space-2);
+}
+.cm-state .fd-icon-chip {
+  grid-row: span 3;
+}
+.cm-state p {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+}
+.cm-state .link-button {
+  justify-self: start;
+}
+.cm-skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+  padding: var(--fd-space-3);
+}
+.cm-skeleton {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: var(--fd-space-3);
+}
+.cm-skeleton__avatar,
+.cm-skeleton__lines > span {
+  display: block;
+  background: var(--fd-color-surface-sunken);
+  animation: cm-pulse var(--fd-motion-duration-pulse) ease-in-out infinite;
+}
+.cm-skeleton__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.cm-skeleton__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.cm-skeleton__lines > span {
+  height: 10px;
+  border-radius: var(--fd-radius-full);
+}
+@keyframes cm-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-skeleton__avatar,
+  .cm-skeleton__lines > span {
+    animation: none;
+  }
+}
+.cm-pending {
+  position: absolute;
+  left: 50%;
+  bottom: var(--fd-space-2);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--fd-space-4);
+  border: 0;
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-surface-inverse);
+  color: var(--fd-color-text-inverse);
+  font: 600 var(--fd-text-label-size) / 1 var(--fd-font-sans);
+  box-shadow: var(--fd-shadow-md);
+  cursor: pointer;
+}
+.cm-pending svg {
+  width: 14px;
+  height: 14px;
+}
+.cm-compose {
+  flex: none;
+  padding-top: var(--fd-space-3);
+  border-top: 1px solid var(--fd-color-border);
+}
+.cm-edit {
+  margin-top: var(--fd-space-1);
+}
+.cm--mobile {
+  flex: 1;
+}
+.cm--mobile .cm-head {
+  flex-wrap: wrap;
+}
+.cm--mobile .cm-compose {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: max(var(--fd-space-4), env(safe-area-inset-bottom));
+  background: var(--fd-color-surface);
+}
+@media (pointer: coarse) {
+  .cm-actions .fd-btn,
+  .cm-actions .menu-trigger {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+/* Mobile : la page défile (pas la liste), actions sous le texte, saisie collée en bas de l'écran */
+.cm--mobile .cm-card {
+  flex: none;
+}
+.cm--mobile .cm-scroll,
+.cm--mobile .cm-list {
+  flex: none;
+  overflow: visible;
+}
+.cm--mobile .cm-item {
+  grid-template-columns: 32px minmax(0, 1fr);
+}
+.cm--mobile .cm-actions {
+  grid-column: 2;
+  opacity: 1;
+  flex-wrap: wrap;
+}
+.cm--mobile .cm-head__end {
+  margin-left: 0;
+  width: 100%;
+  justify-content: flex-start;
+}
+/* Ouverture sur le premier non lu : pilule « n plus anciens ↑ » en haut de la liste */
+.cm-list {
+  position: relative;
+}
+.cm-pending--top {
+  top: var(--fd-space-2);
+  bottom: auto;
+}
+/* F1-6 : l'état vide des commentaires défile au lieu de passer sous le champ de saisie */
+.cm-scroll {
+  overflow: hidden;
+}
+.cm-scroll > .cm-state {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  padding-block: var(--fd-space-3);
+}
+/* F1-8 : bande « n commentaires plus anciens » au-dessus de la liste (ne recouvre rien) */
+.cm-older {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  border: 0;
+  border-bottom: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+  font: 600 var(--fd-text-label-size, 13px) / 1 var(--fd-font-sans);
+  cursor: pointer;
+}
+.cm-older svg {
+  width: 14px;
+  height: 14px;
+}
+.cm-mtag {
+  font-weight: 700;
+}
+.cm-avatar.mi-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 10px;
+}
+.cm-avatar.pr-av {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  box-shadow: 0 0 0 2px var(--fd-color-surface);
+}
+
+/* ---- Retours client 21/11 §1 : panneau Commentaires sous le canevas ---- */
+.mk .cm-dock {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: 40px;
+  min-height: 0;
+  background: var(--fd-color-surface);
+  border-top: 1px solid var(--fd-color-border);
+  /* MOTION-01 §6 : pas de transition de hauteur ; le panneau s'ouvre d'un coup, la scène suit par FLIP */
+}
+/* Poignée : 8 px de zone de saisie, trait centré de 32 × 4 px */
+.mk .cm-dock__handle {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 8px;
+  cursor: row-resize;
+  touch-action: none;
+}
+.mk .cm-dock__handle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fd-color-border-strong);
+}
+.mk .cm-dock__handle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.mk .cm-dock__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-3);
+  height: 40px;
+  padding: 0 var(--fd-space-3);
+}
+.mk .cm-dock__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--fd-space-2);
+  border: 0;
+  border-radius: var(--fd-radius-md);
+  background: transparent;
+  color: var(--fd-color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mk .cm-dock__toggle:hover {
+  background: color-mix(in srgb, var(--fd-color-text) 6%, transparent);
+}
+.mk .cm-dock__toggle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.mk .cm-dock__toggle svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.mk .cm-dock__badge {
+  display: inline-grid;
+  place-items: center;
+  height: 18px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.mk .cm-dock__badge.is-unread {
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+}
+.mk .cm-dock__private {
+  margin-left: auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .cm-dock__private > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mk .cm-dock__private svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.mk .cm-dock__step {
+  flex: none;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
+.mk .cm-dock__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mk .cm-dock__body[hidden] {
+  display: none;
+}
+.mk .cm-dock .cm--dock {
+  flex: 1;
+}
+/* Pas de carte dans le panneau : la liste défile, le champ de saisie reste collé en bas */
+.mk .cm-dock .cm-card {
+  /* Pas d'écart entre blocs : l'en-tête masqué et la région annoncée (sr-only) en prendraient un chacun */
+  gap: 0;
+  /* §18.6 (retour client 21/11) : 16 px autour du composeur, en bas comme sur les côtés */
+  padding: 0 var(--fd-space-4) var(--fd-space-4);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mk .cm-dock .cm-head:has(.cm-head__end > *, .cm-offline) {
+  padding-bottom: var(--fd-space-2);
+}
+.mk .cm-dock .cm-compose {
+  margin-top: var(--fd-space-2);
+  padding-top: var(--fd-space-4);
+}
+/* État vide sur une ligne : le panneau peut ne faire que 160 px */
+.mk .cm-dock .fd-empty {
+  padding: var(--fd-space-2) 0;
+}
+.mk .cm-dock .fd-empty__icon {
+  display: none;
+}
+.mk .cm-dock.is-open .cm-dock__bar {
+  border-bottom: 1px solid var(--fd-color-border);
+}
+/* Liste : dans la largeur du panneau (sans marge négative rognée par .cm-scroll), 8 px sous la barre */
+.mk .cm-dock .cm-list {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--fd-space-2) 0 0;
+}
+
+/* L22-07 : champ avec mentions. Le calque (.mi-mirror) a exactement la boîte du champ ;
+   la pastille ne change que les couleurs (jamais la largeur), sinon le curseur se décale. */
+.mi {
+  position: relative;
+  min-width: 0;
+}
+.mi-input {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  color: transparent;
+  caret-color: var(--fd-color-text);
+  background: transparent;
+}
+.mi-input::placeholder {
+  color: var(--fd-color-text-subtle);
+}
+.mi-input::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--fd-color-primary) 30%, transparent);
+}
+.mi-mirror {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--fd-color-text);
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.mi-tag,
+.cm-mtag {
+  border-radius: 4px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  box-shadow: 0 0 0 2px var(--fd-color-primary-soft);
+}
+/* L43 : liste des mentions au-dessus du cadre du composeur (dessous si la place manque) */
+.mi textarea.mi-input {
+  color: transparent;
+}
+.mi-ac {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 7px);
+  z-index: 20;
+  width: 280px;
+  max-width: calc(100vw - 32px);
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--fd-color-surface);
+  border: 1px solid var(--fd-color-border);
+  box-shadow: var(--fd-shadow-lg);
+}
+.mi-ac.is-below {
+  bottom: auto;
+  top: calc(100% + 54px);
+}
+.mi-ac ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mi-ac__title {
+  margin: 0;
+  padding: 6px 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+}
+.mi-ac__empty {
+  margin: 0;
+  padding: 6px 8px 8px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mi-ac li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mi-ac li[aria-selected='true'] {
+  background: var(--fd-color-primary-soft);
+}
+.mi-ac__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mi-ac small {
+  display: block;
+  color: var(--fd-color-text-muted);
+  font-size: 11px;
+}
+.mi-ac__role {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}

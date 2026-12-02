@@ -1,0 +1,257 @@
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
+.logo-preview {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-subtle);
+  overflow: hidden;
+  flex: none;
+}
+.logo-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.logo-name {
+  font-size: var(--fd-font-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choice-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken, var(--fd-color-bg));
+}
+.choice-block__dest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.choice-block__dest > svg {
+  flex: none;
+  color: var(--fd-color-text-muted);
+}
+.choice-block__dest .fd-select,
+.choice-block__dest select {
+  flex: 1;
+  min-width: 0;
+}
+.mode-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 14px;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mode-card[aria-pressed='true'] {
+  border-color: var(--fd-color-primary);
+  box-shadow: 0 0 0 1px var(--fd-color-primary);
+}
+.mode-card:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.mode-card__art {
+  position: relative;
+  height: 64px;
+  border-radius: 8px;
+  background: var(--fd-color-bg);
+  overflow: hidden;
+}
+.mode-card__zone {
+  position: absolute;
+  left: 22%;
+  top: 30%;
+  width: 46%;
+  height: 34%;
+  border-radius: 6px;
+  background: var(--fd-color-surface);
+  border: 1px solid var(--fd-color-border);
+}
+.mode-card__art--spotlight .mode-card__zone {
+  border: 0;
+  box-shadow:
+    0 0 0 2px var(--fd-color-hotspot),
+    0 0 0 999px rgb(8 8 8 / 0.6);
+}
+.mode-card__dot {
+  position: absolute;
+  left: calc(68% - 6px);
+  top: calc(30% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--fd-color-hotspot);
+}
+.mode-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: var(--fd-font-sm, 14px);
+}
+.mode-card__label svg {
+  width: 16px;
+  height: 16px;
+}
+.mode-card__desc {
+  font-size: var(--fd-font-xs, 12px);
+  color: var(--fd-color-text-muted);
+}
+
+/* L22-01 : notes du présentateur (bas de l'onglet Étape) */
+.mk .notes-sec .textarea {
+  min-height: 110px;
+}
+.mk .notes-sec .sec-title {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.mk .notes-sec .sec-title svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.mk .notes-sec .lock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font: 500 11px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.mk .notes-sec .lock svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* L22-09 : règles de suite (maquette editeur-collab.html ?etat=regles) */
+/* Audit L50 X5 : titre de section en casse normale */
+.br-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+}
+.br-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.br-row > b {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+}
+.br-dest {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.br-dest .is-invalid {
+  border-color: var(--fd-color-danger);
+  color: var(--fd-color-danger);
+}
+
+/* L25-10 : « Suite de l'étape » (opérateur et valeur côte à côte) */
+.br-row.nr-cond {
+  grid-template-columns: minmax(120px, 42%) minmax(0, 1fr);
+}
+.br-rule {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+}
+.br-else {
+  background: transparent;
+  border: 1px dashed var(--fd-color-border-strong);
+}
+/* L45 (E9) : « Suite de l'étape » avec le titre de section commun ; l'écart vient du groupe */
+.mk .rules-sec > .sec-title {
+  margin: 0;
+}
+.mk .rules-sec {
+  gap: var(--fd-gap-title);
+}
+.mk .sp-foot {
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .sp-delete {
+  color: var(--fd-color-danger);
+}
+/* Lot B : « Adresse affichée » sous « Capturé sur … » */
+.mk .sp-url + .field {
+  margin-top: 16px;
+}
+.win-img {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.win-img__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.win-img__thumb {
+  flex: none;
+  width: 72px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+  background: var(--fd-color-surface-sunken);
+}
+.win-img__thumb > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.win-img__meta {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+
+/* L64 §3 : « Généré par IA, à vérifier » sous le titre de l'étape ou le texte de la bulle */
+.st-ai-mention,
+.hs-ai-mention {
+  margin-top: 6px;
+}

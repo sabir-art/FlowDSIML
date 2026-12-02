@@ -596,3 +596,21 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
 - **Ponctuation** : « Camille M. » termine la phrase du cas b ; le point final n'est pas doublé.
 - **Demain** : « Vous pourrez redemander à partir de {heure} demain » n'emploie « demain » que si l'heure du
   prochain essai tombe un autre jour.
+
+## 02/12 : chantier CSS, étapes E1 et E2 (éditeur)
+
+- **E1, méthode** : les règles de `editor.css` ont été regroupées par un tri qui n'inverse jamais deux règles pouvant se
+  disputer une propriété (même force, même pseudo-élément, propriété commune, éléments pouvant coïncider). La famille
+  d'une règle est le préfixe de sa première classe, `.mk` mis à part : `.cm-actions .fd-btn` va avec les commentaires.
+- **E1, relectures à la main** : 29 paires signalées par le tri ont été relues dans le code (éléments jamais emboîtés).
+  Quatre classes sont absentes du code (`editor-right`, `voice-actions`, `vo-voice`, `sp-url`) : leurs règles sont
+  mortes et laissées en place, le chantier ne supprime rien.
+- **E1, exception** : `gdpr` et `publish` restent mêlés dans leur ordre d'origine, leurs règles se croisent (même fenêtre).
+- **E2, fichiers** : onze feuilles, une par sous-dossier existant, plus `shell.css`, `canvas.css` et `divers.css` à la
+  racine de l'éditeur. `html/html-panneaux.css` et non `html.css`, déjà pris par l'éditeur HTML. `divers.css`
+  (748 lignes) réunit les petits préfixes sans dossier (`ba`, `ck`, `gdpr`, `publish`, `preview`, `svt`…).
+- **E2, liste des écarts réécrite (`--init`)** : le découpage ne crée aucun chevauchement, mais le garde compte les
+  fichiers : 15 classes communes (`help`, `field`, `sec-title`…) que `editor.css` stylait une fois le sont maintenant
+  dans plusieurs feuilles de l'éditeur, et 3 classes passent de 1 à 2 fichiers (`lock`, `pr-av`, `voice-actions`).
+  La liste passe de 295 à 298 classes. C'est le travail d'E3 de la faire redescendre.
+- **`editor.css` reste gelé, à 14 lignes** : c'est un sommaire d'`@import`, aucune règle n'y revient.
