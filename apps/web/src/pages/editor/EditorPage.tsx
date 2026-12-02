@@ -18,15 +18,7 @@ import {
   Undo2,
   Languages,
   Lightbulb,
-  Pencil,
-  ChartColumn,
-  Mail,
-  Users,
-  Play,
   EyeOff,
-  LoaderCircle,
-  CloudCheck,
-  CloudOff,
 } from 'lucide-react';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import {
@@ -65,6 +57,8 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../lib/errors';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useDemoEditor } from './useDemoEditor';
+import { EditorTitleState } from './EditorTitleState';
+import { EditorTabs } from './EditorTabs';
 import { Canvas, type Tool } from './Canvas';
 import { PreviewSwitch } from './vars/varPreview';
 import { SandboxPlan } from './html/SandboxPlan';
@@ -118,20 +112,19 @@ import { useNarrow } from '../../lib/useNarrow';
 import { useHelp } from '../../help/HelpProvider';
 import { supabase } from '../../lib/supabase';
 import { DatasetDialog } from './data/DatasetDialog';
-import { BackButton, Select } from '@flowdsiml/ui';
+import { BackButton } from '@flowdsiml/ui';
 import { ImagePanel } from './images/ImagePanel';
 import { asLayers, layerName } from '../../lib/layers';
 import { ShareDialog, useShareWindow } from '../share/ShareDialog';
 import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';
-import { unit } from '../../lib/format';
+import { useCanvasZoom } from './zoom/useCanvasZoom';
+import { ZoomControl } from './zoom/ZoomControl';
 
 // L32 : boîtes de dialogue chargées à l'ouverture (hors du chargement initial de la page)
 const DistributeDialog = lazy(() =>
   import('../share/DistributeDialog').then((m) => ({ default: m.DistributeDialog })),
 );
-
-type Zoom = 'fit' | '50' | '100';
 
 const CrumbLink = (p: { to: string; className?: string; title?: string; children?: ReactNode }) => (
   <Link {...p} />
@@ -245,6 +238,15 @@ export function EditorPage() {
     window.addEventListener('fd:add-hotspot', on);
     return () => window.removeEventListener('fd:add-hotspot', on);
   }, []);
+  // VIDEO-ZOOM-01 §3 : la frise ouvre le panneau Étape (modifier ou générer les sous-titres)
+  useEffect(() => {
+    const on = () => {
+      setSelection({ kind: 'step' });
+      setPanel('step');
+    };
+    window.addEventListener('fd:open-step-panel', on);
+    return () => window.removeEventListener('fd:open-step-panel', on);
+  }, []);
   // L18 : police de la médiathèque (règle @font-face contrôlée)
   const fontCss = editor.demo
     ? fontFaceCss(themeSchema.parse(asSettings(editor.demo.settings).theme ?? {}))
@@ -352,7 +354,6 @@ export function EditorPage() {
   const [findOpen, setFindOpen] = useState(false);
   const [findHits, setFindHits] = useState<Record<number, number>>({});
   const [keysOpen, setKeysOpen] = useState(false);
-  const [zoom, setZoom] = useState<Zoom>('fit');
   // A8 (L20-02) : plan du Sandbox (démo de pages HTML reliées)
   const sandbox = editor.demo?.kind === 'sandbox';
   const [planView, setPlanView] = useState(false);
@@ -459,8 +460,11 @@ export function EditorPage() {
   }, [presence]);
   const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
   const stageInner = useRef<HTMLDivElement>(null);
-  useDockFit(stageInner, dock.open, zoom === 'fit', [dock.height, step?.id, selection, step?.kind]);
-  const stageScrolls = useScrollable(stageInner, [step?.id, dock.open, dock.height, zoom]);
+  // VIDEO-ZOOM-01 §5 : taille réelle d'une page HTML = la fenêtre capturée (html_meta), comme dans HtmlCanvas
+  const zoomMeta = step?.kind === 'html' ? step.html_meta : step?.element_meta;
+  const zoom = useCanvasZoom(stageInner, step?.id, zoomMeta);
+  useDockFit(stageInner, dock.open, zoom.level === 'fit', [dock.height, step?.id, selection, step?.kind]);
+  const stageScrolls = useScrollable(stageInner, [step?.id, dock.open, dock.height, zoom.level]);
   useEffect(() => {
     setFrameEl(document.querySelector<HTMLElement>('.canvas-frame'));
   }, [step?.id, rawEditor.loading, narrow]);
@@ -498,7 +502,10 @@ export function EditorPage() {
     const i = list.findIndex((h) => h.id === selection.id);
     return i < 0 ? null : { n: i + 1 };
   })();
-  useStageFlip(stageInner, `${panelOpen ? 1 : 0}|${dock.open ? 1 : 0}|${zoom}|${stepsCollapsed ? 1 : 0}`);
+  useStageFlip(
+    stageInner,
+    `${panelOpen ? 1 : 0}|${dock.open ? 1 : 0}|${zoom.level}|${stepsCollapsed ? 1 : 0}`,
+  );
   // Le panneau n'entre en mouvement qu'après un geste : jamais d'animation au premier affichage
   const [panelMoves, setPanelMoves] = useState(false);
   // L48-E §3 : lien avec le canevas. Un point choisi ouvre « Points d'intérêt » ; une zone floutée
@@ -697,13 +704,6 @@ export function EditorPage() {
     (publishedAt !== null && Date.parse(editor.demo.updated_at) > Date.parse(publishedAt) + 2000);
   /** Auteur de la démo (ligne sous le titre), quand son nom est connu. */
   const author = editor.demo.created_by ? (names[editor.demo.created_by] ?? null) : null;
-  const saveSt = editor.saveState === 'idle' ? 'saved' : editor.saveState;
-  const SaveIcon = saveSt === 'saving' ? LoaderCircle : saveSt === 'error' ? CloudOff : CloudCheck;
-  const pubLabel = unpublished
-    ? editor.demo.status === 'published'
-      ? t('editor.unpublishedChanges')
-      : t('editor.notPublished')
-    : t(`status.${editor.demo.status}`);
   // L48-E §2 : outils sans objet pour l'étape : visibles, désactivés, avec la raison
   const capOnly = t('editor.rail.why.capture');
   const noStep = step ? undefined : t('editor.rail.why.noStep');
@@ -942,101 +942,27 @@ export function EditorPage() {
             as={CrumbLink}
           />
           <span className="ed-vsep" aria-hidden="true" />
-          {/* §18.6 : titre et ligne d'état forment un bloc (19 + 15 px, maquette du lot 3) */}
-          <div className="ed-tt" data-gap-exempt="">
-            <label className="ed-tt__h">
-              <input
-                className="ed-title"
-                aria-label={t('editor.demoTitle')}
-                maxLength={160}
-                disabled={readOnly}
-                value={editor.demo.title}
-                /* Titre tronqué par « … » quand la place manque : l'infobulle le donne en entier */
-                title={editor.demo.title}
-                /* Le champ suit la longueur du titre : le crayon reste collé au texte */
-                size={Math.max(4, Math.min(48, editor.demo.title.length + 1))}
-                onChange={(e) => editor.updateDemo({ title: e.target.value })}
-              />
-              {!readOnly && <Pencil className="ed-tt__pen" size={16} aria-hidden="true" />}
-            </label>
-            {/* L48-E §6 : état en texte : auteur · statut · « Enregistré » */}
-            <span className="ed-state" data-gap-exempt="">
-              {author && (
-                <>
-                  <span className="ed-state__author">{author}</span>
-                  <span aria-hidden="true">·</span>
-                </>
-              )}
-              <span
-                className={`ed-state__st${editor.demo.status === 'published' && !unpublished ? ' is-pub' : ''}`}
-                data-tip={narrowBar ? pubLabel : undefined}
-              >
-                <i aria-hidden="true" />
-                <span className="ed-state__st-txt">{pubLabel}</span>
-              </span>
-              <span aria-hidden="true">·</span>
-              {/* SAVE-01 : l'état d'enregistrement n'est jamais coupé ni masqué ; icône d'état ; en échec, texte
-                  court à l'écran, texte entier annoncé (sr-only) et en infobulle */}
-              <span
-                className={`ed-save ed-save--${saveSt}`}
-                data-tip={saveSt === 'error' ? t('editor.save_error') : undefined}
-              >
-                <SaveIcon className="ed-save__ic" size={14} aria-hidden="true" />
-                <span role="status" aria-live="polite">
-                  {saveSt === 'error' ? (
-                    <>
-                      <span aria-hidden="true">{t('editor.save_errorShort')}</span>
-                      <span className="sr-only">{t('editor.save_error')}</span>
-                    </>
-                  ) : (
-                    t(`editor.save_${saveSt}`)
-                  )}
-                </span>
-              </span>
-            </span>
-          </div>
+          <EditorTitleState
+            title={editor.demo.title}
+            status={editor.demo.status}
+            unpublished={unpublished}
+            author={author}
+            saveState={editor.saveState}
+            readOnly={readOnly}
+            onTitle={(title) => editor.updateDemo({ title })}
+          />
         </div>
         {/* Lot 3 : onglets segmentés au centre. Édition et Aperçu basculent sur place ; Analytics et Leads
             ouvrent les pages de la démo */}
-        <div className="ed-tabs">
-          <div className="ed-tabs__modes" role="radiogroup" aria-label={t('editor.mode')}>
-            {/* EDT-12 : le segmenté passe sur « Aperçu » pendant l'aperçu */}
-            <button
-              type="button"
-              aria-checked={!previewManifest}
-              role="radio"
-              onClick={() => setPreviewManifest(null)}
-            >
-              <Pencil aria-hidden="true" />
-              {t('editor.modeEdit')}
-            </button>
-            <button
-              type="button"
-              aria-checked={!!previewManifest}
-              role="radio"
-              onClick={() => preview()}
-              disabled={!editor.steps.length}
-            >
-              <Play aria-hidden="true" />
-              {t('editor.preview')}
-            </button>
-          </div>
-          {/* §9 : mêmes onglets que les autres vues de la démo */}
-          <Link to={`/demos/${demoId}/analytics`}>
-            <ChartColumn aria-hidden="true" />
-            {t('nav.analytics')}
-          </Link>
-          {can('leads.view') && (
-            <Link to={`/demos/${demoId}/leads`}>
-              <Mail aria-hidden="true" />
-              {t('kpi.leads')}
-            </Link>
-          )}
-          <Link to={`/demos/${demoId}/visitors`}>
-            <Users aria-hidden="true" />
-            {t('demoViews.visitors')}
-          </Link>
-        </div>
+        <EditorTabs
+          demoId={demoId}
+          previewing={!!previewManifest}
+          canPreview={!!editor.steps.length}
+          canLeads={can('leads.view')}
+          compact={narrowBar}
+          onEdit={() => setPreviewManifest(null)}
+          onPreview={() => preview()}
+        />
         <div className="ed-bar__r">
           {user && (
             <PresenceStack
@@ -1353,17 +1279,7 @@ export function EditorPage() {
                 ))}
               </div>
             )}
-            <Select
-              size="sm"
-              className="stage-zoom"
-              aria-label={t('editor.zoom')}
-              value={zoom}
-              onChange={(e) => setZoom(e.target.value as Zoom)}
-            >
-              <option value="fit">{t('editor.zoomFit')}</option>
-              <option value="50">{unit(50, '%')}</option>
-              <option value="100">{unit(100, '%')}</option>
-            </Select>
+            <ZoomControl zoom={zoom} />
           </div>
           {findOpen && (
             <FindBar
@@ -1423,7 +1339,7 @@ export function EditorPage() {
                       editor.hotspots.some((h) => h.step_id === step.id && /\{\{/.test(h.title + h.body))
                     }
                   />
-                  <div className={`frame fd-player-scope frame--${zoom}`}>
+                  <div className="frame fd-player-scope">
                     {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
                     {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}
                     {fontCss && <style>{fontCss}</style>}

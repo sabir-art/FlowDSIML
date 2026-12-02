@@ -102,3 +102,31 @@ export function useVideoEdit(stepId: string): EditState {
 }
 /** Élément <video> du canevas (piloté par les pistes et le panneau). */
 export const videoEl: { current: HTMLVideoElement | null } = { current: null };
+
+/**
+ * VIDEO-ZOOM-01 §3 : demande de la frise au panneau Étape (clic sur un sous-titre : les modifier ;
+ * « Générer » : la transcription automatique). Le panneau s'ouvre (événement `fd:open-step-panel`) puis
+ * lit la demande en attente.
+ */
+export type CaptionsRequest = 'edit' | 'generate';
+let captionsReq: CaptionsRequest | null = null;
+const reqSubs = new Set<() => void>();
+export function requestCaptions(r: CaptionsRequest) {
+  captionsReq = r;
+  reqSubs.forEach((f) => f());
+  window.dispatchEvent(new Event('fd:open-step-panel'));
+}
+/** Demande en attente (null une fois prise). */
+export function useCaptionsRequest(): CaptionsRequest | null {
+  return useSyncExternalStore(
+    (f) => {
+      reqSubs.add(f);
+      return () => reqSubs.delete(f);
+    },
+    () => captionsReq,
+  );
+}
+export function takeCaptionsRequest() {
+  captionsReq = null;
+  reqSubs.forEach((f) => f());
+}

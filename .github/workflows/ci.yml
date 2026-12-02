@@ -403,6 +403,18 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/centre-guide.e2e.cjs | tee /tmp/e2e-centre-guide.log
           ! grep -q '^NOT OK' /tmp/e2e-centre-guide.log
+      - name: 'Zoom du canevas : Ajuster sans plafond, 100 % réel, 7 niveaux, raccourcis, molette (VIDEO-ZOOM-01)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/zoom-canevas.e2e.cjs | tee /tmp/e2e-zoom-canevas.log
+          ! grep -q '^NOT OK' /tmp/e2e-zoom-canevas.log
+      - name: 'Étape vidéo : frise étiquetée, forme d’onde, sous-titres (VIDEO-ZOOM-01 §3)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/frise-video.e2e.cjs | tee /tmp/e2e-frise-video.log
+          ! grep -q '^NOT OK' /tmp/e2e-frise-video.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |

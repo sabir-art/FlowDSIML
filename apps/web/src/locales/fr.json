@@ -959,7 +959,6 @@
       "requiredSurvey": "Réponse obligatoire pour terminer le module"
     },
     "backToDemos": "Retour aux démos",
-    "unpublishedChanges": "Modifications non publiées",
     "undo": "Annuler",
     "redo": "Rétablir",
     "mode": "Mode",
@@ -970,6 +969,14 @@
     "shortcuts": "Raccourcis clavier",
     "canvas": "Canevas",
     "zoomFit": "Ajuster",
+    "zoomCtl": {
+      "label": "Zoom : {{value}}",
+      "fitValue": "Ajuster · {{pct}}",
+      "fitSaid": "Ajuster, {{pct}}",
+      "in": "Zoom avant",
+      "out": "Zoom arrière",
+      "said": "Zoom {{value}}"
+    },
     "toolReplace": "Remplacer l’image",
     "hs": {
       "guideType": "Type de guidage",
@@ -1333,6 +1340,13 @@
       "zoom": "Outil zoom",
       "moveItem": "Déplacer l’élément choisi",
       "moveFast": "Déplacer plus vite",
+      "canvasZoomStep": "Zoom du canevas : avant ou arrière",
+      "canvasZoomFit": "Ajuster la capture à la zone",
+      "canvasZoom100": "Taille réelle (100 %)",
+      "canvasZoomWheel": "Zoom centré sur le pointeur",
+      "wheel": "molette",
+      "canvasPan": "Se déplacer dans la capture agrandie",
+      "drag": "glisser",
       "deleteItem": "Supprimer l’élément choisi",
       "deselect": "Désélectionner",
       "text": "Texte",
@@ -1531,6 +1545,22 @@
       "subSummary_other": "Piste des sous-titres : {{count}} sous-titres",
       "none": "aucune",
       "keys": "Flèches : ±1 s (Maj : ±5 s) · C : couper · P : ajouter une pause · Suppr : retirer la pause sélectionnée · Espace : lire",
+      "lanes": {
+        "pauses": "Pauses",
+        "sound": "Son",
+        "captions": "Sous-titres",
+        "webcam": "Webcam"
+      },
+      "noPauses": "Aucune pause · P pour en ajouter",
+      "noPausesRo": "Aucune pause",
+      "noSound": "Aucun son enregistré",
+      "soundLoading": "Lecture du son…",
+      "soundSummary": "Piste son de {{total}}",
+      "noCaptions": "Aucun sous-titre",
+      "generate": "Générer",
+      "generateHint": "Ouvre la transcription automatique dans le panneau Étape",
+      "editCaption": "Modifier les sous-titres",
+      "shortcuts": "Raccourcis",
       "pauseAdded": "Pause-étape ajoutée à {{time}}.",
       "cutStarted": "Début de coupe à {{time}}. Placez la tête de lecture à la fin, puis appuyez à nouveau sur C.",
       "cutDone": "Passage coupé de {{from}} à {{to}}.",
@@ -2248,7 +2278,6 @@
       "onCapture": "Sur cette capture",
       "drawHint": "Tracez un rectangle sur la capture"
     },
-    "notPublished": "Non publié",
     "stepMove": {
       "moved": "Étape déplacée en position {{n}} sur {{total}}.",
       "grabbed": "Étape {{n}} saisie. Flèches pour la déplacer, Espace pour la poser.",
@@ -4309,7 +4338,9 @@
       "now": "À faire maintenant",
       "later": "Plus tard",
       "label": "Mise en route du centre de formation",
-      "allDone": "<b>Les 3 étapes sont faites.</b> Votre centre est publié ; la progression des apprenants est dans Apprenants."
+      "allDone": "<b>Les 3 étapes sont faites.</b> Votre centre est publié ; la progression des apprenants est dans Apprenants.",
+      "reopen": "Rouvrir le guide du centre",
+      "reopenHint": "Les 3 étapes en tête de la page."
     }
   },
   "export": {

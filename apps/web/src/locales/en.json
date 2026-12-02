@@ -959,7 +959,6 @@
       "requiredSurvey": "Answer required to finish the module"
     },
     "backToDemos": "Back to demos",
-    "unpublishedChanges": "Unpublished changes",
     "undo": "Undo",
     "redo": "Redo",
     "mode": "Mode",
@@ -970,6 +969,14 @@
     "shortcuts": "Keyboard shortcuts",
     "canvas": "Canvas",
     "zoomFit": "Fit",
+    "zoomCtl": {
+      "label": "Zoom: {{value}}",
+      "fitValue": "Fit · {{pct}}",
+      "fitSaid": "Fit, {{pct}}",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "said": "Zoom {{value}}"
+    },
     "toolReplace": "Replace the image",
     "hs": {
       "guideType": "Guidance type",
@@ -1333,6 +1340,13 @@
       "zoom": "Zoom tool",
       "moveItem": "Move the selected item",
       "moveFast": "Move faster",
+      "canvasZoomStep": "Canvas zoom: in or out",
+      "canvasZoomFit": "Fit the capture to the area",
+      "canvasZoom100": "Actual size (100%)",
+      "canvasZoomWheel": "Zoom around the pointer",
+      "wheel": "wheel",
+      "canvasPan": "Move around the enlarged capture",
+      "drag": "drag",
       "deleteItem": "Delete the selected item",
       "deselect": "Deselect",
       "text": "Text",
@@ -1531,6 +1545,22 @@
       "subSummary_other": "Caption track: {{count}} captions",
       "none": "none",
       "keys": "Arrows: ±1 s (Shift: ±5 s) · C: cut · P: add a pause · Delete: remove the selected pause · Space: play",
+      "lanes": {
+        "pauses": "Pauses",
+        "sound": "Sound",
+        "captions": "Subtitles",
+        "webcam": "Webcam"
+      },
+      "noPauses": "No pause · P to add one",
+      "noPausesRo": "No pause",
+      "noSound": "No sound recorded",
+      "soundLoading": "Reading the sound…",
+      "soundSummary": "Sound track of {{total}}",
+      "noCaptions": "No subtitles",
+      "generate": "Generate",
+      "generateHint": "Opens automatic transcription in the Step panel",
+      "editCaption": "Edit subtitles",
+      "shortcuts": "Shortcuts",
       "pauseAdded": "Step pause added at {{time}}.",
       "cutStarted": "Cut starts at {{time}}. Move the playhead to the end, then press C again.",
       "cutDone": "Cut from {{from}} to {{to}}.",
@@ -2248,7 +2278,6 @@
       "onCapture": "On this capture",
       "drawHint": "Draw a rectangle on the capture"
     },
-    "notPublished": "Not published",
     "stepMove": {
       "moved": "Step moved to position {{n}} of {{total}}.",
       "grabbed": "Step {{n}} grabbed. Arrows to move it, Space to drop.",
@@ -4309,7 +4338,9 @@
       "now": "To do now",
       "later": "Later",
       "label": "Getting the training centre started",
-      "allDone": "<b>All 3 steps are done.</b> Your centre is published; learner progress is in Learners."
+      "allDone": "<b>All 3 steps are done.</b> Your centre is published; learner progress is in Learners.",
+      "reopen": "Reopen the centre guide",
+      "reopenHint": "The 3 steps at the top of the page."
     }
   },
   "export": {

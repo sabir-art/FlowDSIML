@@ -907,6 +907,86 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   rangé sous le titre « suppression RGPD » dans le fichier d'origine.
 - **`PathsDialog.tsx` (628 lignes) non découpé** : un seul composant, dont le dev vient de sortir `PathNewForm`.
 
+## 2026-12-02 · VIDEO-ZOOM-01 §5 : zoom du canevas
+
+- **Largeur du cadre en style calculé** (hook `zoom/useCanvasZoom`), comme `useDockFit` : la règle `.frame` (980 px) est
+  dans `styles/maquette-ajouts.css`, hors périmètre. Ajuster = `min(100 %, plafond de hauteur)`, pour que le cadre suive
+  la zone sans attendre une image (animation de la scène et mouvement réduit).
+- **Marge** : celle de la zone actuelle (40 px sur les côtés), pas les 32 px de la spec, qui demanderaient de toucher
+  `maquette-ajouts.css`.
+- **Durée** : jeton `--fd-motion-duration-fast` (120 ms) au lieu des 150 ms de la spec (pas de jeton à 150 ms), par
+  l'API Web Animations pour ne pas toucher la transition de la scène.
+- **Pourcentage hors de l'état de la page** : seul le sélecteur se met à jour à chaque mesure.
+- **mouvement.e2e** : le contrôle « aucune autre animation que des fondus » attend la fin des transitions de 0,01 ms du
+  garde-fou du mouvement réduit avant de lister les animations (course préexistante : une vague arrive 100 à 200 ms
+  après une suppression d'étape ; elle tombait parfois pendant la mesure avec le nouveau zoom). Les animations
+  visibles restent toutes contrôlées. À valider par le chef.
+- **Retouche UX (contenu qui suit le zoom)** : dans la zone du canevas, `.canvas-frame` et `.ba-canvas` perdent leur
+  plafond de 1 100 px (règles limitées à `.stage-inner > .frame`) ; la page HTML n'est plus plafonnée à l'échelle 1, et
+  sa taille réelle est la fenêtre capturée (`html_meta.viewport.w`). La bulle garde sa taille, comme dans le lecteur.
+
+## 2026-12-02 · D3 : statut de l'en-tête de l'éditeur en pastille
+
+- **Sous 1 280 px, la pastille monte sur la ligne du titre.** À 1 024 px, la colonne de gauche ne fait que 181 px
+  (140 px pour le bloc titre). « Brouillon » (67 px) et « Enregistrement… » (environ 110 px) ne tiennent pas ensemble
+  sur la ligne d'état, et SAVE-01 interdit de couper ou de masquer l'état d'enregistrement. Le titre cède donc la place
+  (« … », titre entier en infobulle), comme il le faisait déjà quand la place manquait. À 1 280 px et plus : auteur ·
+  pastille · « Enregistré », comme la maquette. À valider par la lead UX.
+- **Bloc 41 px au lieu de 34 px** à 1 280 px et plus : la pastille fait 22 px (StatusBadge) dans une ligne de 15 px.
+  Il tient dans la barre de 56 px.
+- **Clés retirées** : `editor.unpublishedChanges` et `editor.notPublished` (FR et EN), plus utilisées. L'état
+  « publiée puis modifiée » prend le libellé et le ton de la liste (« Modifiée », attention, infobulle « Modifications
+  non publiées »).
+- **Extraction préalable** : le bloc passe dans `pages/editor/EditorTitleState.tsx` (commit séparé, sans changement
+  de comportement), car `EditorPage.tsx` dépasse 600 lignes.
+
+## 2026-12-02 · Rangement G1 : Partage et export
+
+- **Déplacements seuls**, par sous-composant : `NewLinkDialog.tsx` et `EmbedPanel.tsx` sortent de `SharePage.tsx` ;
+  les quatre panneaux de « Diffuser » (`DistributeScorm`, `DistributeIntranet`, `DistributeMail`,
+  `DistributeWhere`) sortent de `DistributeDialog.tsx` ; `ExportOptions.tsx`, `GifPreview.tsx` et `exportMedia.ts`
+  sortent de `ExportDialog.tsx`.
+- **Un seul renommage** : le type `Info` de « Diffuser » s'appelle `DemoInfo` dans `distributeTypes.ts`, parce qu'une
+  icône importée porte déjà le nom `Info`. Chaque fichier garde l'alias `type Info = DemoInfo`, le code déplacé est
+  inchangé.
+- **Les quatre panneaux de « Diffuser » sont dans un seul commit** : ils se suivaient dans le fichier et dépendent
+  des mêmes types.
+- **Le build n'est pas identique à l'octet** après un découpage en modules (les noms de fichiers produits changent
+  en cascade) ; les feuilles de style produites, elles, sont identiques. Preuve retenue : typage, 365 tests
+  unitaires, e2e de la zone.
+- **`SharePanel` (900 lignes) et `ExportDialog` (917 lignes) restent gros** : ce sont chacun un seul composant, dont
+  l'état est partagé par tout le rendu. Les couper demande d'en extraire des hooks : ce n'est plus un déplacement.
+- **`partager-lien.e2e.cjs`** a deux vérifications rouges en local (« Sur invitation : envoi grisé »), avant comme
+  après le chantier.
+
+
+## 2026-12-02 · D3 (retouche) : en-tête de l'éditeur sous 1 280 px
+
+- **Disposition de 1 280 px dès 1 024 px** : avec les onglets en icônes, la colonne de gauche fait 430 px à 1 024 px ;
+  la ligne « auteur · pastille · Enregistrement… » en demande environ 260. Le repli (pastille sur la ligne du titre,
+  auteur masqué) dépend donc de la largeur de la colonne (requête de conteneur, sous 270 px), plus de celle de
+  l'écran. Sous 1 024 px, l'éditeur n'est pas proposé : le repli ne sert qu'au zoom du navigateur ou aux grands
+  caractères. La pastille est écrite deux fois dans la page, une seule est affichée (l'autre est en `display: none`,
+  donc absente pour les lecteurs d'écran).
+- **Onglets en icônes** : 32 px de large, 30 px de haut comme les autres boutons du segmenté (36 px en tout).
+
+## 2026-12-02 · VIDEO-ZOOM-01 §3 : frise de l'étape vidéo
+
+- **« Raccourcis » ouvre la liste sur place** (bouton `aria-expanded`, liste sous la barre), pas dans un popover : le
+  popover commun (`usePopover`) n'est pas exporté par `packages/ui`, hors périmètre. Les raccourcis restent annoncés
+  avec les pistes (`aria-describedby`).
+- **Pas de ligne Webcam** pour l'instant : la spec la veut absente sans webcam, et la webcam enregistrée à part
+  arrive au §1. La mention « Muet » de la ligne Son arrive avec le bouton Son (§2).
+- **Forme d'onde calculée dans le navigateur** : le fichier est relu et décodé à 8 kHz sur une voie (peu de mémoire,
+  même pour une longue vidéo), une fois par fichier et par session. Sans piste son, muet ou illisible : « Aucun son
+  enregistré ».
+- **« Générer »** ouvre le panneau Étape et lance la transcription automatique, comme son entrée du panneau. Si l'IA
+  n'est pas disponible, le focus va sur cette entrée désactivée, dont l'infobulle dit pourquoi.
+- **Pastilles des sous-titres** cliquables à la souris seulement (`tabIndex -1`) : au clavier, « Modifier » du panneau
+  fait la même chose, sans ajouter un arrêt de tabulation par sous-titre.
+- **Vidéo d'essai des e2e** (`e2e/fixture-video.webm`) : même image et même durée, son remplacé par un son qui varie
+  (l'ancien était un son continu, l'onde faisait un bloc). Nouvelle vidéo muette de 16 Ko pour « Aucun son
+  enregistré » (`e2e/fixture-video-muette.webm`).
 ## 2026-12-02 · Rangement G3 : Analytics et Console
 
 - **Déplacements seuls**, éléments partagés sortis en premier (`analyticsShared.ts`, `consoleAi.ts`).

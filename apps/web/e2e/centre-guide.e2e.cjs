@@ -188,6 +188,21 @@ function measure() {
     await p.locator('.cfg14').waitFor();
     await p.waitForTimeout(400);
     ok((await p.locator('.cfg-guide').count()) === 0, 'Masquer le guide : choix gardé après rechargement');
+    // Le guide masqué se rouvre depuis l'aide de la page (?)
+    await p.getByRole('button', { name: 'Aide', exact: true }).first().click();
+    await p.getByRole('button', { name: /Rouvrir le guide du centre/ }).click();
+    await p.locator('.cfg-guide').waitFor();
+    ok(
+      (await p.locator('.cfg-guide--done').count()) === 1,
+      'aide : « Rouvrir le guide du centre » le réaffiche',
+    );
+    await p.reload();
+    await p.locator('.cfg14').waitFor();
+    await p.waitForTimeout(400);
+    ok(
+      (await p.locator('.cfg-guide').count()) === 1,
+      'aide : le guide rouvert reste affiché après rechargement',
+    );
     await ctx.close();
   }
 

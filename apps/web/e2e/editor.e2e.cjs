@@ -94,7 +94,8 @@ const SHOTS = process.env.SHOTS_DIR;
   const after = Number((await hs.getAttribute('style')).match(/left: ([\d.]+)%/)[1]);
   ok(Math.abs(after - before - 5) < 0.6, 'hotspot déplacé au clavier (Maj+→ = 5 %)');
   ok(
-    (await page.textContent('.sr-only[aria-live="polite"]')).includes('%'),
+    // Annonce du canevas (la page a d'autres régions polies, dont celle du zoom)
+    (await page.textContent('.canvas-frame .sr-only[aria-live="polite"]')).includes('%'),
     'annonce aria-live du déplacement',
   );
 

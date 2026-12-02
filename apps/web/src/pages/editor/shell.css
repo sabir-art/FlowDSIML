@@ -713,7 +713,8 @@
 .mk .ed-tt__h {
   display: flex;
   align-items: center;
-  gap: 2px;
+  /* D3 : crayon à 4 px du titre (la marge intérieure droite du champ, sans écart en plus) */
+  gap: 0;
   min-width: 0;
 }
 /* Titre modifiable sur place : le champ a l'air d'un titre, le crayon dit qu'il se modifie */
@@ -741,6 +742,17 @@
   border-color: var(--fd-color-primary);
   box-shadow: inset 0 0 0 1px var(--fd-color-primary);
 }
+/* D3 : ligne du titre ; la pastille n'y monte qu'en repli (colonne trop étroite, voir plus bas) */
+.mk .ed-tt__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 19px;
+}
+.mk .ed-tt__line > .ed-tt__h {
+  flex: 0 1 auto;
+}
 .mk .ed-tt__pen {
   flex: none;
   color: var(--fd-color-text-subtle);
@@ -760,17 +772,8 @@
   text-overflow: ellipsis;
 }
 .mk .ed-state__st {
-  display: inline-flex;
-  flex: 0 1 auto;
-  align-items: center;
-  /* §18.6 : 8 px entre la pastille et son texte */
-  gap: 8px;
-  min-width: 0;
-  font-weight: 500;
-}
-.mk .ed-state__st-txt {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* D3 (BADGE-01) : pastille de statut, jamais coupée */
+  flex: none;
 }
 .mk .ed-save {
   display: inline-flex;
@@ -935,40 +938,34 @@
   border-radius: 50%;
   background: var(--fd-color-warning);
 }
-.mk .ed-state__st > i {
-  flex: none;
-}
-/* Sous 1 280 px : l'auteur et son point disparaissent, le statut ne garde que sa pastille ; le bloc de gauche
-   resserre ses écarts (à 1 024 px, la colonne ne fait que 181 px et « Enregistrement… » doit tenir entier) */
+/* Sous 1 280 px : le bloc de gauche resserre ses écarts */
 @media (max-width: 1279px) {
   .mk .ed-bar__l {
     gap: 4px;
   }
+}
+/* D3 : la ligne d'état « auteur · pastille · Enregistrement… » demande environ 260 px de colonne (l'auteur cède sa
+   place, « … ») ; c'est le cas dès 1 024 px depuis que les onglets passent en icônes. En dessous (repli), la pastille
+   monte sur la ligne du titre et l'auteur disparaît. Une seule pastille est affichée. */
+.mk .ed-bar__l {
+  container: ed-left / inline-size;
+}
+.mk .ed-tt__badge {
+  display: none;
+  flex: none;
+}
+.mk .ed-state__pub {
+  display: contents;
+}
+@container ed-left (max-width: 269px) {
+  .mk .ed-tt__badge {
+    display: inline-flex;
+  }
+  .mk .ed-state__pub,
   .mk .ed-state__author,
   .mk .ed-state__author + span[aria-hidden] {
     display: none;
   }
-  .mk .ed-state__st {
-    flex: none;
-  }
-  .mk .ed-state__st-txt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-}
-.mk .ed-state__st > i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--fd-color-text-subtle);
-}
-.mk .ed-state__st.is-pub > i {
-  background: var(--fd-color-success);
 }
 /* Onglets segmentés : 36 px, boutons de 30 px en 13 px */
 .mk .ed-tabs {
@@ -1083,6 +1080,12 @@
   flex: none;
   width: 16px;
   height: 16px;
+}
+/* D3 : sous 1 280 px, onglets inactifs en icônes de 32 px (libellé en infobulle) ; le titre reprend la place */
+.mk .ed-tabs .is-icon {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
 }
 .mk .ed-body > .rail {
   padding: 12px 0 0;

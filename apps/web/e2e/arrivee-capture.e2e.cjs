@@ -55,7 +55,8 @@ const ok = (c, l) => {
   const toast = page.locator('.toast', { hasText: 'Démo prête' });
   await toast.waitFor();
   ok(
-    (await toast.innerText()).includes(`Démo prête : ${n} étapes capturées`) &&
+    // Espace insécable avant « : » (microcopy, lot des espaces typographiques)
+    (await toast.innerText()).includes(`Démo prête\u00a0: ${n} étapes capturées`) &&
       (await toast.getByRole('button', { name: 'Aperçu' }).count()) === 1,
     `toast « Démo prête : ${n} étapes capturées » avec « Aperçu »`,
   );

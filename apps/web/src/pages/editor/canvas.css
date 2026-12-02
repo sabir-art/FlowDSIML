@@ -29,6 +29,10 @@
   user-select: none;
   touch-action: none;
 }
+/* VIDEO-ZOOM-01 §5 : dans la zone du canevas, la capture suit la largeur du cadre zoomé (sans plafond de 1 100 px) */
+.stage-inner > .frame .shot > .canvas-frame {
+  max-width: none;
+}
 .canvas-frame img {
   position: absolute;
   inset: 0;

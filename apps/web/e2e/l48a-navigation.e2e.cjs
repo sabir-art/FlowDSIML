@@ -43,9 +43,19 @@ const MB = 1024 * 1024;
     await main.waitFor();
     const utils = page.getByRole('navigation', { name: 'Utilitaires' });
     const names = (await main.locator('.fd-nav__item').allTextContents()).map((s) => s.trim());
+    // centre-formation-clarte §2.1 : « Centre de formation » en tête de la section Formation, avant « Apprenants »
     ok(
-      names.join('|') === 'Démos|Sandbox|Centre de formation|Médiathèque|Analytics|Apprenants', // L48-G : entrée Sandbox
+      names.join('|') === 'Démos|Sandbox|Médiathèque|Analytics|Centre de formation|Apprenants', // L48-G : entrée Sandbox
       `Contenus puis Formation : ${names.join(', ')}`,
+    );
+    ok(
+      await main.evaluate((nav) => {
+        const kids = [...nav.children];
+        const sec = kids.findIndex((k) => k.classList.contains('fd-nav__section'));
+        const center = kids.findIndex((k) => k.textContent.trim() === 'Centre de formation');
+        return sec >= 0 && center === sec + 1 && !!kids[center].querySelector('svg.lucide-school');
+      }),
+      '« Centre de formation » juste sous le titre Formation, icône school',
     );
     ok(
       (await utils.locator('.fd-nav__item').allTextContents()).map((s) => s.trim()).join('|') ===

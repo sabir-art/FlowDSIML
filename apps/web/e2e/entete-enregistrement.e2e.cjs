@@ -6,8 +6,14 @@
  *  - le texte annoncé est le texte entier (échec : texte long en sr-only, texte court à l'écran, infobulle) ;
  *  - l'icône d'état est présente (loader-circle, cloud-check, cloud-off) ;
  *  - pas de défilement horizontal ;
- *  - sous 1 280 px : auteur masqué, statut de publication réduit à sa pastille (texte en sr-only + infobulle),
- *    « Démos » réduit à sa flèche (aria-label gardé).
+ *  - D3 (BADGE-01) : le statut de publication est une pastille StatusBadge sans point, au ton et au libellé de la
+ *    liste des démos (brouillon : neutre, « Brouillon »), jamais coupée ;
+ *  - dès 1 024 px : auteur · pastille · état sur la ligne d'état ; sous 1 280 px, « Démos » réduit à sa flèche
+ *    (aria-label gardé) ; repli d'une colonne trop étroite (forcée) : pastille sur la ligne du titre, auteur masqué,
+ *    une seule pastille affichée.
+ *  - D3 (retouche) : sous 1 280 px, onglets inactifs en icônes de 32 px (libellé en infobulle et en aria-label),
+ *    l'onglet actif garde son libellé ; à 1 024 px, un titre long garde au moins 12 caractères avant « … » ;
+ *    crayon à 4 px du titre.
  * Données fictives, faux Supabase. Usage : [SHOTS_DIR=…] node e2e/entete-enregistrement.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -29,6 +35,7 @@ const TEXT = {
     error: 'Non enregistré · nouvel essai automatique',
     short: 'Non enregistré',
     back: 'Retour aux démos',
+    draft: 'Brouillon',
   },
   en: {
     saving: 'Saving…',
@@ -36,6 +43,7 @@ const TEXT = {
     error: 'Not saved · retrying automatically',
     short: 'Not saved',
     back: 'Back to demos',
+    draft: 'Draft',
   },
 };
 const ICON = { saving: 'lucide-loader-circle', saved: 'lucide-cloud-check', error: 'lucide-cloud-off' };
@@ -60,8 +68,11 @@ function measure() {
     .join('');
   const icon = save.querySelector('svg');
   const author = st.querySelector('.ed-state__author');
-  const pub = st.querySelector('.ed-state__st');
-  const pubTxt = st.querySelector('.ed-state__st-txt');
+  // La pastille affichée (une seule : ligne d'état, ou ligne du titre en repli)
+  const pub = [...document.querySelectorAll('.ed-tt .ed-state__st')].find(
+    (e) => e.getClientRects().length > 0,
+  );
+  const title = document.querySelector('.ed-title');
   const back = document.querySelector('.ed-bar__l .fd-back');
   const shown = (e) => !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().width > 1;
   return {
@@ -77,12 +88,21 @@ function measure() {
     color: getComputedStyle(save).color,
     weight: getComputedStyle(save).fontWeight,
     authorShown: shown(author),
-    pubTextShown: shown(pubTxt),
-    pubTip: pub?.getAttribute('data-tip') ?? null,
-    pubSpoken: pubTxt?.textContent ?? '',
+    pubShown: shown(pub),
+    pubText: pub?.textContent.trim() ?? '',
+    pubBadge: !!pub?.classList.contains('fd-status-badge'),
+    pubTone: pub ? ([...pub.classList].find((c) => /^fd-status-badge--/.test(c)) ?? '') : '',
+    pubWhole: !!pub && pub.scrollWidth <= pub.clientWidth + 0.5,
+    pubDot: !!pub?.querySelector('i, [class*="dot"]'),
+    pubOnTitleLine: !!pub?.closest('.ed-tt__line'),
+    pubCount: [...document.querySelectorAll('.ed-tt .ed-state__st')].filter(
+      (e) => e.getClientRects().length > 0,
+    ).length,
+    titleTip: title?.getAttribute('title') ?? null,
+    titleValue: title?.value ?? null,
     backText: back ? back.textContent.trim() : null,
     backLabel: back?.getAttribute('aria-label') ?? null,
-    titleW: Math.round(document.querySelector('.ed-title')?.getBoundingClientRect().width ?? 0),
+    titleW: Math.round(title?.getBoundingClientRect().width ?? 0),
     pageScroll: document.documentElement.scrollWidth > window.innerWidth,
   };
 }
@@ -161,16 +181,36 @@ function measure() {
       );
       const saved = await check('saved');
       ok(
-        narrow
-          ? !saved.authorShown &&
-              !saved.pubTextShown &&
-              !!saved.pubTip &&
-              saved.pubSpoken === saved.pubTip &&
-              saved.backText === '' &&
-              saved.backLabel === T.back
-          : saved.pubTextShown && saved.backText !== '' && saved.backLabel === T.back,
-        `${tag} : repli ${narrow ? 'sous 1 280 px (auteur masqué, pastille seule + infobulle, flèche seule)' : 'aucun (auteur, statut et « Démos » visibles)'} (${JSON.stringify({ author: saved.authorShown, pubText: saved.pubTextShown, pubTip: saved.pubTip, back: saved.backText, label: saved.backLabel, titre: saved.titleW })})`,
+        saved.pubShown &&
+          saved.pubBadge &&
+          saved.pubTone === 'fd-status-badge--neutral' &&
+          saved.pubText === T.draft &&
+          saved.pubWhole &&
+          !saved.pubDot,
+        `${tag} : statut en pastille neutre « ${saved.pubText} », sans point, entière (${JSON.stringify({ tone: saved.pubTone, whole: saved.pubWhole, dot: saved.pubDot })})`,
       );
+      ok(
+        saved.authorShown &&
+          !saved.pubOnTitleLine &&
+          saved.pubCount === 1 &&
+          saved.titleTip === saved.titleValue &&
+          (narrow ? saved.backText === '' : saved.backText !== '') &&
+          saved.backLabel === T.back,
+        `${tag} : auteur · pastille · état sur la ligne d’état${narrow ? ', « Démos » réduit à sa flèche' : ''} (${JSON.stringify({ author: saved.authorShown, titleLine: saved.pubOnTitleLine, badges: saved.pubCount, back: saved.backText, label: saved.backLabel, titre: saved.titleW })})`,
+      );
+      // Repli : colonne forcée sous 260 px (zoom du navigateur, grands caractères)
+      if (width === 1024) {
+        const narrowCol = await p.addStyleTag({ content: '.mk .ed-bar__l { max-width: 250px; }' });
+        await p.waitForTimeout(100);
+        const f = await p.evaluate(measure);
+        ok(
+          !f.authorShown && f.pubOnTitleLine && f.pubCount === 1 && f.whole && f.oneLine,
+          `${tag} : repli d’une colonne de 250 px (pastille sur la ligne du titre, auteur masqué, état entier) (${JSON.stringify({ author: f.authorShown, titleLine: f.pubOnTitleLine, badges: f.pubCount, whole: f.whole })})`,
+        );
+        if (SHOTS) await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-repli.png` });
+        await narrowCol.evaluate((el) => el.remove());
+        await p.waitForTimeout(100);
+      }
       if (SHOTS)
         await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-${width}-saved.png` });
 
@@ -214,6 +254,92 @@ function measure() {
     ok(anim === 'none', `mouvement réduit : l'icône ne tourne pas (${anim})`);
     await ctx.close();
   }
+  // ===== D3 (retouche) : onglets en icônes sous 1 280 px, titre long, crayon à 4 px =====
+  const LONG = 'Démo CRM du service commercial Europe';
+  for (const lang of ['fr', 'en']) {
+    for (const width of [1024, 1440]) {
+      const state = seed();
+      state.tables.demos.find((d) => d.id === DEMO).title = LONG;
+      for (const rows of Object.values(state.tables))
+        if (Array.isArray(rows)) for (const row of rows) if (row && 'locale' in row) row.locale = lang;
+      const ctx = await b.newContext({
+        viewport: { width, height: 800 },
+        locale: lang === 'fr' ? 'fr-FR' : 'en-GB',
+      });
+      await ctx.addInitScript((l) => {
+        try {
+          localStorage.setItem('fd.locale', l);
+        } catch {}
+      }, lang);
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => errors.push(e.message));
+      await install(p, state);
+      await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+      await p.waitForSelector('.ed-state [role="status"]');
+      await p.waitForTimeout(400);
+      const tag = `${lang.toUpperCase()} ${width} px`;
+      const m = await p.evaluate(() => {
+        const i = document.querySelector('.ed-title');
+        const cs = getComputedStyle(i);
+        // Largeur du texte mesurée dans la page, avec la police du champ
+        const span = document.createElement('span');
+        span.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+        document.body.append(span);
+        const w = (t) => {
+          span.textContent = t;
+          return span.getBoundingClientRect().width;
+        };
+        const inner = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const full = w(i.value);
+        const cut = full > inner + 0.5;
+        let visible = i.value.length;
+        if (cut) {
+          const dots = w('…');
+          visible = 0;
+          while (visible < i.value.length && w(i.value.slice(0, visible + 1)) + dots <= inner) visible++;
+        }
+        span.remove();
+        const r = i.getBoundingClientRect();
+        const pen = document.querySelector('.ed-tt__pen').getBoundingClientRect();
+        const textEnd = cut
+          ? r.right - parseFloat(cs.paddingRight)
+          : r.left + parseFloat(cs.paddingLeft) + full;
+        const tabs = [...document.querySelectorAll('.ed-tabs :is(button, a)')].map((e) => ({
+          w: Math.round(e.getBoundingClientRect().width),
+          icon: e.classList.contains('is-icon'),
+          name: e.getAttribute('aria-label') || e.textContent.trim(),
+          tip: e.getAttribute('data-tip'),
+          text: e.textContent.trim(),
+          active: e.getAttribute('aria-checked') === 'true',
+        }));
+        return { visible, cut, penGap: Math.round((pen.left - textEnd) * 10) / 10, tabs };
+      });
+      if (width < 1280) {
+        const inactive = m.tabs.filter((x) => !x.active);
+        const active = m.tabs.find((x) => x.active);
+        ok(
+          inactive.length === 4 &&
+            inactive.every((x) => x.icon && x.w === 32 && x.text === '' && x.name && x.tip === x.name),
+          `${tag} : onglets inactifs en icônes de 32 px, libellé en aria-label et en infobulle (${inactive.map((x) => `${x.name} ${x.w}`).join(', ')})`,
+        );
+        ok(
+          !!active && !active.icon && active.text === active.name,
+          `${tag} : l'onglet actif garde son libellé (« ${active?.text} »)`,
+        );
+        ok(m.visible >= 12, `${tag} : titre long, ${m.visible} caractères avant « … » (12 au moins)`);
+      } else {
+        ok(
+          m.tabs.every((x) => !x.icon && x.text),
+          `${tag} : onglets avec leur libellé`,
+        );
+      }
+      ok(Math.abs(m.penGap - 4) <= 0.5, `${tag} : crayon à ${m.penGap} px du titre (4)`);
+      if (SHOTS)
+        await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-titre-long-${lang}-${width}.png` });
+      await ctx.close();
+    }
+  }
+
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {
