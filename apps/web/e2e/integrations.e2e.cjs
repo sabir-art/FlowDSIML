@@ -231,7 +231,7 @@ const delivery = (hook, type, status, code, min, extra = {}) => ({
   await alert.waitFor();
   ok(
     /Le test a échoué : HTTP 404 en 210\sms\.\s*L’adresse ne répond pas/.test(
-      (await alert.textContent()).replace(/ /g, ' '),
+      (await alert.textContent()).replace(/[  ]/g, ' '),
     ),
     'L23-06 : bandeau avec code et conseil',
   );
