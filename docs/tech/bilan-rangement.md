@@ -1,6 +1,6 @@
 # Bilan du rangement du code
 
-> État au 2 décembre 2026 (soir). Plan : `docs/tech/plan-rangement.md`. Branche : `claude/chantier-css`.
+> État au 2 décembre 2026 (fin de journée). Plan : `docs/tech/plan-rangement.md`. Branche : `claude/chantier-css`.
 > Ce bilan est provisoire : les chantiers marqués « en attente » dépendent des lots en cours du dev.
 > Bilan détaillé de l'éditeur (première étape) : `docs/tech/bilan-css-editeur.md`.
 
@@ -30,6 +30,10 @@
 | S3 | Un seul envoi d'e-mail dans `_shared/email.ts` (trois copies avant) | Fait |
 | A7 | Actions de `ci.yml` épinglées par empreinte, durée maximale sur chaque tâche | Fait (`deploy.yml` laissé au chef d'orchestre) |
 | G7 | Extension : `background.ts` découpé, textes séparés par langue, données du popup regroupées | Fait pour ce qui est un déplacement |
+| G1 | Partage et export : `SharePage.tsx`, `DistributeDialog.tsx`, `ExportDialog.tsx` découpés | Fait, en ligne |
+| G2 | Apprenants : `LearnersPage.tsx` découpé | Fait, intégré |
+| G3 | Analytics et Console : `AnalyticsPage.tsx`, `ConsoleModels.tsx`, `ConsoleBacklog.tsx` découpés | Fait, intégré |
+| D1 | Accès aux données regroupé par zone : Apprenants, Présentateur, Médiathèque (un fichier `api.ts` chacun) | Fait, envoyé au chef d'orchestre |
 
 ## 3. Mesures avant et après
 
@@ -44,6 +48,10 @@
 | `apps/extension/entrypoints/background.ts` | 1 340 lignes | 886 lignes |
 | `apps/extension/lib/i18n.ts` | 1 051 lignes | 47 lignes (deux fichiers de textes à côté) |
 | Appels directs à Supabase dans le popup de l'extension | 14 | 0 |
+| Appels directs à Supabase dans les composants d'Apprenants, Présentateur, Médiathèque | 44 | 0 |
+| `SharePage.tsx` / `DistributeDialog.tsx` / `ExportDialog.tsx` | 1 412 / 1 507 / 1 507 lignes | 1 016 / 394 / 917 |
+| `LearnersPage.tsx` | 1 896 lignes | 432 |
+| `AnalyticsPage.tsx` / `ConsoleModels.tsx` / `ConsoleBacklog.tsx` | 825 / 812 / 677 lignes | 516 / 170 / 287 |
 | Gardes automatiques ajoutés | | 5 (CSS, instantané des styles, types de la base, migrations destructrices, parité des règles) |
 
 ## 4. Les preuves
@@ -52,7 +60,8 @@
 |---|---|
 | Déplacement de règles CSS | Instantané : tous les styles calculés de tous les éléments, sur tous les écrans, clair et sombre, 1 440 et 390 px (416 états), comparés avant et après. Plus une vérification de l'ordre des règles pour les états que l'instantané ne voit pas (survols) |
 | Découpage de fichiers CSS | Build de production identique à l'octet |
-| Déplacement de code de l'app | Typage, tests unitaires, build identique à l'octet quand c'est possible |
+| Déplacement de code de l'app | Typage, tests unitaires, e2e de la zone ; feuilles de style produites identiques à l'octet |
+| Regroupement de l'accès aux données | Les requêtes reçues par le faux Supabase pendant les e2e de la zone sont notées avant et après, puis comparées |
 | Déplacement de code de l'extension | Typage, 108 tests unitaires, e2e de l'extension lancés en local (16 parcours, 535 vérifications) |
 | Fonctions serveur | Tests Deno, dont les nouveaux tests de refus |
 | Gardes | Chaque garde a ses tests et a été vu rouge sur un cas d'essai avant d'être branché |
@@ -65,13 +74,10 @@ Aucun test n'a été désactivé ni assoupli.
 
 | Chantier | Ce qui bloque |
 |---|---|
-| G1 Partage et export | Lot du dev sur `DistributeDialog` |
-| G2 Apprenants | Lot D2 du dev |
-| C6 et G3 Paramètres | Lot D du dev |
 | C5, G6 Démos et Centre | Nouvelle démo et Centre de formation en cours |
 | C7, G4 Lecteur | Vidéo, zoom et Centre en cours |
 | G5 Éditeur (gros fichiers) | Vidéo et zoom en cours |
-| D1 à D4 Accès aux données par zone | Suivent les découpages ci-dessus : on ne gèle chaque dossier qu'une fois |
+| D1 (Centre), D2 à D4 Accès aux données des autres zones | D2 (Paramètres) et D3 (Partage, Analytics, Console) sont libres et viennent ensuite ; D4 (éditeur, démos) attend les lots du dev |
 
 ### Abandonné ou réduit, avec la raison
 
@@ -81,6 +87,12 @@ Aucun test n'a été désactivé ni assoupli.
   pour `app.css` (non fait). Ces deux fichiers sont chargés partout, les feuilles des écrans à la demande : une
   règle déplacée peut manquer sur un écran. Aller plus loin demande de réécrire des sélecteurs, donc un risque
   visuel : c'est un travail à faire avec l'UX, écran par écran.
+- **C6 (feuilles des Paramètres, du partage, du présentateur, de la console, des apprenants)** : mesuré, écarté.
+  Ces cinq feuilles portent 38 des 239 classes en écart, presque toutes partagées avec les deux fichiers communs
+  ci-dessus. Même blocage.
+- **Gros composants restants** : le panneau de partage (900 lignes), `ExportDialog` (917), `PresenterPage` (757),
+  `PathsDialog` (628). Chacun est un seul composant : le couper demande d'en extraire des morceaux de logique, ce
+  n'est plus un déplacement.
 - **63 règles `fd-*` nues dans `app.css`** : leur place est `packages/ui`. Décision de l'UX.
 - **Popup et écrans de vérification de l'extension** : leur état est partagé par des variables de module. Les
   découper plus loin n'est plus un déplacement.
