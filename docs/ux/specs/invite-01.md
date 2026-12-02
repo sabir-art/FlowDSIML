@@ -193,6 +193,8 @@ L'en-tête de l'éditeur montre le statut de la démo avec `StatusBadge` (mêmes
 
 « Bientôt » n'est pas un statut : il reste un texte gris de 13 px, sans fond.
 
+Ce qui n'est pas un statut (formation suivie, accès d'une clé, étiquette) prend l'étiquette à contour : contour ardoise, fond surface, jamais une pastille pleine. Un même libellé garde toujours la même famille. Le webhook arrêté automatiquement après des échecs s'appelle donc « Suspendu » (orange), et « En pause » reste ardoise. Deux pastilles empilées sont séparées de 4 px.
+
 **e2e** : sur chaque écran de l'inventaire, en clair et sombre, chaque pastille de statut doit :
 - avoir un rayon de 6 px ;
 - avoir un contraste ≥ 4,5 ;
