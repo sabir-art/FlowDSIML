@@ -765,3 +765,18 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   test de l'app la lit là. Rien d'autre ne change.
 - **Règle que je m'applique désormais** : tout lot qui touche `supabase/functions` lance aussi
   `pnpm turbo run lint typecheck test build`, parce que des tests de l'app lisent des fichiers des fonctions.
+
+## 02/12 : instantané des styles rendu plus robuste (CI rouge sur la branche)
+
+- **Constat** : la tâche « Instantané des styles » a échoué sur `f3d06e0d` pour 3 états (Diffuser, Partager clair et
+  sombre), alors que le build de l'app était le même des deux côtés. Les écarts étaient des écarts d'instant :
+  « Enregistrement… » d'un côté et « Enregistré » de l'autre, une fenêtre ouverte d'un côté et pas encore de l'autre.
+  Sous charge, deux pages peuvent même finir dans deux états différents, et les rouvrir aussitôt ne suffit pas.
+- **Trois changements dans `apps/web/e2e/styles-instantane.cjs`**, sans rien comparer de moins :
+  1. chaque page est comparée une fois stable (même nombre d'éléments et mêmes classes sur trois relevés) ;
+  2. une différence est relue sur les mêmes pages, jusqu'à 6 fois en 10 secondes environ ;
+  3. un écran qui diffère encore est rouvert à la fin, seul, machine au calme, 3 fois au plus.
+- **Une vraie différence reste un échec** : essai refait avec une règle modifiée exprès, toujours signalée (code 1).
+- **Essais** : sous forte charge artificielle (6 écrans à la fois, 3 processeurs saturés), 6 écrans différaient au
+  premier passage et sont tous identiques à la première réouverture au calme. Passage complet : 0 différence sur
+  416 états, 2 réouvertures, 7 min 20.
