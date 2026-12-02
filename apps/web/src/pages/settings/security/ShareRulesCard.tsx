@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CircleAlert, Link2 } from 'lucide-react';
 import { Button, Modal, Select } from '@flowdsiml/ui';
 import { APP_NAME } from '@flowdsiml/core';
-import { supabase } from '../../../lib/supabase';
+import { setShareRules, shareRulesPreview } from './api';
 import { check } from '../../../lib/useAction';
 import { errorMessage } from '../../../lib/errors';
 import { LINK_DAYS, shareRulesChanged, useShareRules, type ShareRules } from '../../../lib/shareRules';
@@ -49,7 +49,7 @@ export function ShareRulesCard() {
     try {
       if (fix === null) {
         // Liens actifs qui ne respecteraient pas les nouvelles règles
-        const { data, error: e } = await supabase.rpc('share_rules_preview', {
+        const { data, error: e } = await shareRulesPreview({
           p_ws: ws.id,
           p_modes: draft.modes,
           p_max_days: draft.max_link_days,
@@ -59,7 +59,7 @@ export function ShareRulesCard() {
         if (p.count > 0) return setConflicts(p);
       }
       check(
-        await supabase.rpc('set_share_rules', {
+        await setShareRules({
           p_ws: ws.id,
           p_modes: draft.modes,
           p_max_days: draft.max_link_days,
