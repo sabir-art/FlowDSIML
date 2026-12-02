@@ -695,3 +695,12 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   par l'UX si la coupure gêne.
 - **Surbrillance** : `surface-selected`, effacée au bout de 2 s en `calc(base × 3)` (600 ms, aucun jeton de
   600 ms), 0 ms en mouvement réduit.
+
+## 02/12 : rangement, chantier S1 (sécurité des fonctions Edge)
+
+- **Aucun trou trouvé** dans les sept fonctions déployées sans vérification de jeton : chacune porte sa protection.
+  Tableau et faiblesses connues : `docs/tech/securite-fonctions-edge.md`.
+- **Seul changement de code** : la porte d'entrée de `webhooks-dispatch` est sortie dans `lib.ts` (`accessMode`), à
+  l'identique, pour pouvoir la tester. Trois tests ajoutés.
+- **Non fait, exprès** : restreindre le CORS (dépend du futur domaine), tester `track` et `open-demo` (il faut d'abord
+  sortir leur logique du fichier d'entrée : chantier S2).

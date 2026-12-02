@@ -37,6 +37,16 @@ export function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/**
+ * Porte d'entrée de la fonction (déployée sans vérification JWT) : « scheduled » avec le secret des tâches,
+ * « immediate » avec un jeton d'utilisateur (vérifié ensuite par auth.getUser), sinon « refused ».
+ * Un secret non réglé n'ouvre jamais le mode planifié.
+ */
+export function accessMode(authorization: string, secret: string): 'scheduled' | 'immediate' | 'refused' {
+  if (secret && safeEqual(authorization, `Bearer ${secret}`)) return 'scheduled';
+  return authorization.startsWith('Bearer ') && authorization.length > 7 ? 'immediate' : 'refused';
+}
+
 function v4(ip: string): number[] | null {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
   if (!m) return null;
