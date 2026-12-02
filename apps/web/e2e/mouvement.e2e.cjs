@@ -39,7 +39,8 @@ function act(target) {
   const before = { scene: rect(scene), shot: rect(document.querySelector('.canvas-frame')), spot: spot() };
   const btn =
     target === 'close'
-      ? document.querySelector('.ed-tool .ed-tool__head button')
+      ? // La croix est le dernier bouton de l'en-tête (le menu ⋯ d'Étape la précède)
+        document.querySelector('.ed-tool .ed-tool__head > button:last-of-type')
       : document.querySelector(`.ed-rail button[data-tool="${target}"]`);
   btn.click();
   return new Promise((resolve) => {
