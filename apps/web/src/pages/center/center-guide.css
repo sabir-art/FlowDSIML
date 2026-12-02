@@ -5,7 +5,7 @@
   container: cfg-guide / inline-size;
   display: grid;
   gap: var(--fd-space-4);
-  margin-bottom: var(--fd-space-6);
+  /* L'écart avec les colonnes est le gap de la page (20 px), comme entre deux sections */
   padding: var(--fd-space-6);
   border: 1px solid var(--fd-color-border);
   border-radius: var(--fd-radius-surface);
