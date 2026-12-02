@@ -959,7 +959,6 @@
       "requiredSurvey": "Réponse obligatoire pour terminer le module"
     },
     "backToDemos": "Retour aux démos",
-    "unpublishedChanges": "Modifications non publiées",
     "undo": "Annuler",
     "redo": "Rétablir",
     "mode": "Mode",
@@ -2263,7 +2262,6 @@
       "onCapture": "Sur cette capture",
       "drawHint": "Tracez un rectangle sur la capture"
     },
-    "notPublished": "Non publié",
     "stepMove": {
       "moved": "Étape déplacée en position {{n}} sur {{total}}.",
       "grabbed": "Étape {{n}} saisie. Flèches pour la déplacer, Espace pour la poser.",

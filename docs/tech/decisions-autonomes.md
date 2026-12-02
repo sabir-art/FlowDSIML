@@ -921,3 +921,19 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   garde-fou du mouvement réduit avant de lister les animations (course préexistante : une vague arrive 100 à 200 ms
   après une suppression d'étape ; elle tombait parfois pendant la mesure avec le nouveau zoom). Les animations
   visibles restent toutes contrôlées. À valider par le chef.
+
+## 2026-12-02 · D3 : statut de l'en-tête de l'éditeur en pastille
+
+- **Sous 1 280 px, la pastille monte sur la ligne du titre.** À 1 024 px, la colonne de gauche ne fait que 181 px
+  (140 px pour le bloc titre). « Brouillon » (67 px) et « Enregistrement… » (environ 110 px) ne tiennent pas ensemble
+  sur la ligne d'état, et SAVE-01 interdit de couper ou de masquer l'état d'enregistrement. Le titre cède donc la place
+  (« … », titre entier en infobulle), comme il le faisait déjà quand la place manquait. À 1 280 px et plus : auteur ·
+  pastille · « Enregistré », comme la maquette. À valider par la lead UX.
+- **Bloc 41 px au lieu de 34 px** à 1 280 px et plus : la pastille fait 22 px (StatusBadge) dans une ligne de 15 px.
+  Il tient dans la barre de 56 px.
+- **Clés retirées** : `editor.unpublishedChanges` et `editor.notPublished` (FR et EN), plus utilisées. L'état
+  « publiée puis modifiée » prend le libellé et le ton de la liste (« Modifiée », attention, infobulle « Modifications
+  non publiées »).
+- **Extraction préalable** : le bloc passe dans `pages/editor/EditorTitleState.tsx` (commit séparé, sans changement
+  de comportement), car `EditorPage.tsx` dépasse 600 lignes.
+

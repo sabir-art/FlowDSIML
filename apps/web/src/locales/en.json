@@ -959,7 +959,6 @@
       "requiredSurvey": "Answer required to finish the module"
     },
     "backToDemos": "Back to demos",
-    "unpublishedChanges": "Unpublished changes",
     "undo": "Undo",
     "redo": "Redo",
     "mode": "Mode",
@@ -2263,7 +2262,6 @@
       "onCapture": "On this capture",
       "drawHint": "Draw a rectangle on the capture"
     },
-    "notPublished": "Not published",
     "stepMove": {
       "moved": "Step moved to position {{n}} of {{total}}.",
       "grabbed": "Step {{n}} grabbed. Arrows to move it, Space to drop.",
