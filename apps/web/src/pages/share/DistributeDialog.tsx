@@ -34,7 +34,6 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import type { Tables } from '@flowdsiml/supabase-types';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
 import { supabase } from '../../lib/supabase';
 import { check } from '../../lib/useAction';
@@ -73,20 +72,10 @@ import type { PassCriterion, ScormOptions, ScormVersion } from './scormPackage';
 import './distribute.css';
 import { Select, StatusBadge } from '@flowdsiml/ui';
 import { TrainingSection } from './TrainingCard';
+import { formatSize, Segmented } from './distributeParts';
+import type { DemoInfo, ScormSettings } from './distributeTypes';
 
-interface Info {
-  demo: Tables<'demos'>;
-  version: { id: string; number: number; published_at: string | null } | null;
-  manifest: Manifest | null;
-  allowed: string[];
-}
-
-interface ScormSettings {
-  version: ScormVersion;
-  criterion: 'steps' | 'quiz';
-  min: number;
-  stats: boolean;
-}
+type Info = DemoInfo;
 
 const TABS: Array<{ id: Tab; icon: ReactNode }> = [
   // §1 (retours du 24/11, 2e série) : les parcours de formation de la démo, en première section
@@ -111,44 +100,6 @@ function readTab(): Tab {
   } catch {
     return 'training';
   }
-}
-
-const formatSize = (n: number, lang: string) => {
-  const mb = n / 1_000_000;
-  const fmt = (x: number) =>
-    new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1 }).format(x);
-  return mb >= 1 ? `${fmt(mb)}\u00a0Mo` : `${Math.max(1, Math.round(n / 1000))}\u00a0Ko`;
-};
-
-/** Choix exclusif (radiogroup), comme les sélecteurs de la maquette. */
-function Segmented<T extends string>({
-  labelledBy,
-  value,
-  options,
-  onChange,
-}: {
-  labelledBy: string;
-  value: T;
-  options: Array<{ id: T; label: string; disabledBy?: string }>;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div className="segmented" role="radiogroup" aria-labelledby={labelledBy}>
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          role="radio"
-          aria-checked={value === o.id}
-          aria-disabled={o.disabledBy ? true : undefined}
-          aria-describedby={o.disabledBy}
-          onClick={() => !o.disabledBy && onChange(o.id)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 export function DistributeDialog({
