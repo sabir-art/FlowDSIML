@@ -101,7 +101,7 @@ Chaque invitation en attente est une ligne du tableau, avec une pastille de stat
 | Expire bientôt | « Expire bientôt » (orange) | « Expire {demain / le date} » | moins de 48 h avant l'expiration |
 | Demande reçue | « Demande reçue » (orange) | « Renvoi demandé {aujourd'hui / le date} à {heure} » | une demande INVITE-01 §3 en attente ; prioritaire sur les autres états |
 | Expirée | « Expirée » (framboise) | « Depuis le {date} » | plus de 14 jours |
-| Pas envoyée | « Pas envoyée » (framboise) | « {raison courte} · {date} », sur une ligne : « Service indisponible », « Envoi impossible » (cause inconnue), « Adresse refusée » quand l'envoi sait le dire. Phrase complète dans le `title` et l'`aria-description` de la pastille | l'envoi a échoué ou n'a pas eu lieu |
+| Pas envoyée | « Pas envoyée » (framboise) | « {raison courte} · {date} », sur une ligne : « Service indisponible », « Envoi impossible » (cause inconnue), « Adresse refusée » quand l'envoi sait le dire. Phrase complète dans le `title` et l'`aria-description` de la pastille. Sous 768 px, le détail ne garde que la raison, sans la date, qui passe dans l'infobulle ; les adresses longues se coupent par « … », l'adresse complète dans l'infobulle | l'envoi a échoué ou n'a pas eu lieu |
 
 ### 7.2 Colonne Nom, sans répéter l'adresse
 
