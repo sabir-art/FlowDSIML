@@ -1,0 +1,76 @@
+/* INVITE-01 §1 : contenu de la page d'un lien d'invitation, sous le logo du gabarit des pages d'accès. */
+
+/* Focus donné par programme à l'arrivée (§5, annonce du titre) : pas d'anneau, comme les autres titres */
+.mk .inv-title[tabindex='-1']:focus,
+.mk .inv-title[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Tuile d'icône : 40 px, rayon des contrôles, icône de 20 px, 16 px au-dessus du titre (décorative) */
+.mk .inv-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--fd-space-4);
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-surface-muted);
+  color: var(--fd-color-text-muted);
+}
+.mk .inv-tile svg {
+  width: 20px;
+  height: 20px;
+}
+.mk .inv-tile--warning {
+  background: color-mix(in srgb, var(--fd-color-warning) 14%, transparent);
+  color: var(--fd-color-warning);
+}
+.mk .inv-tile--success {
+  background: color-mix(in srgb, var(--fd-color-success) 14%, transparent);
+  color: var(--fd-color-success);
+}
+
+/* Encadré de contexte : liste de définitions, 20 px sous la phrase, lignes séparées par un filet */
+.mk .inv-ctx {
+  margin: var(--fd-space-5) 0 0;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface);
+}
+.mk .inv-ctx > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fd-space-4);
+  padding: var(--fd-space-3) var(--fd-space-4);
+}
+.mk .inv-ctx > div + div {
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .inv-ctx dt {
+  color: var(--fd-color-text-muted);
+}
+.mk .inv-ctx dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Actions : 24 px plus bas, bouton principal pleine largeur (44 px) */
+.mk .inv-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+  margin-top: var(--fd-space-6);
+}
+.mk .inv-actions .btn {
+  min-height: 44px;
+  border-radius: var(--fd-radius-control);
+}
+.mk .inv-actions .auth-alt {
+  margin-top: 0;
+}
+.mk .inv-error {
+  margin: 0;
+}
