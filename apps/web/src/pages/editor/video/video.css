@@ -86,27 +86,107 @@
   font: 500 13px var(--fd-font-mono, monospace);
   color: var(--fd-color-text-muted);
 }
+/* VIDEO-ZOOM-01 §3 : frise étiquetée. Colonne d'étiquettes de 112 px, puis la règle des temps et les lignes
+   (Pauses 32 px, Son 40 px, Sous-titres 28 px) ; la tête de lecture traverse toutes les lignes */
 .vd-tracks {
+  --vd-row-gap: 6px;
+  --vd-scale-h: 16px;
   display: grid;
-  gap: 8px;
-  padding-top: 8px;
+  grid-template-columns: 112px minmax(0, 1fr);
+  /* 4 px autour : l'anneau de focus (2 px, intérieur) ne couvre ni la règle ni les étiquettes */
+  padding: 8px 4px 4px;
   border-radius: 8px;
+}
+.vd-labels,
+.vd-lanes {
+  display: grid;
+  grid-template-rows: var(--vd-scale-h) 32px 40px 28px;
+  gap: var(--vd-row-gap);
+}
+.vd-lanes {
+  position: relative;
+}
+.vd-lbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-insp-label);
+}
+.vd-lbl svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.vd-lane {
+  position: relative;
+  border-radius: 8px;
+  background: var(--fd-color-surface-sunken);
+}
+/* Ligne vide : ce qui manque, en texte */
+.vd-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.vd-gen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fd-color-primary);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.vd-gen:hover {
+  text-decoration: underline;
+}
+.vd-gen svg {
+  width: 14px;
+  height: 14px;
+}
+/* Ligne Son : barres de 2 px, écart de 1 px ; partie jouée en couleur principale */
+.vd-wave {
+  overflow: hidden;
+  cursor: pointer;
+}
+.vd-wave.is-empty {
+  cursor: default;
+}
+.vd-wave svg {
+  display: block;
+}
+.vd-wave rect {
+  fill: var(--fd-color-text-subtle);
+}
+.vd-wave rect.is-played {
+  fill: var(--fd-color-primary);
+}
+.vd-keys-btn {
+  color: var(--fd-color-text-muted);
 }
 .vd-tracks:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
 .vd-track {
-  position: relative;
-  height: 40px;
-  border-radius: 8px;
-  background: var(--fd-color-surface-sunken);
   cursor: pointer;
 }
 .vd-seg {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: 2px;
+  bottom: 2px;
   border-radius: 6px;
   background: var(--fd-color-primary-soft);
   box-shadow: inset 0 0 0 1px var(--fd-color-primary);
@@ -119,8 +199,8 @@
 }
 .vd-cut {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: 2px;
+  bottom: 2px;
   border-radius: 6px;
   background: repeating-linear-gradient(135deg, var(--fd-color-border-strong) 0 6px, transparent 6px 12px);
 }
@@ -153,8 +233,8 @@
 }
 .vd-head {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
+  top: calc(var(--vd-scale-h) + var(--vd-row-gap) - 4px);
+  bottom: -2px;
   width: 2px;
   background: #d60b52;
   pointer-events: none;
@@ -169,14 +249,13 @@
   border-radius: 2px;
   background: #d60b52;
 }
-.vd-subtrack {
-  position: relative;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--fd-color-surface-sunken);
-}
+/* Sous-titres : chaque sous-titre en pastille sur sa durée ; clic = modifier */
 .vd-subblock {
   position: absolute;
+  border: 0;
+  color: var(--fd-color-text);
+  text-align: start;
+  cursor: pointer;
   top: 3px;
   bottom: 3px;
   border-radius: 5px;
@@ -190,6 +269,7 @@
 }
 .vd-scale {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   font: 11px var(--fd-font-mono, monospace);
   color: var(--fd-color-text-subtle);

@@ -242,6 +242,15 @@ export function EditorPage() {
     window.addEventListener('fd:add-hotspot', on);
     return () => window.removeEventListener('fd:add-hotspot', on);
   }, []);
+  // VIDEO-ZOOM-01 §3 : la frise ouvre le panneau Étape (modifier ou générer les sous-titres)
+  useEffect(() => {
+    const on = () => {
+      setSelection({ kind: 'step' });
+      setPanel('step');
+    };
+    window.addEventListener('fd:open-step-panel', on);
+    return () => window.removeEventListener('fd:open-step-panel', on);
+  }, []);
   // L18 : police de la médiathèque (règle @font-face contrôlée)
   const fontCss = editor.demo
     ? fontFaceCss(themeSchema.parse(asSettings(editor.demo.settings).theme ?? {}))

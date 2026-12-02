@@ -15,6 +15,8 @@ import {
   asVideo,
   mmss,
   setVideoEdit,
+  takeCaptionsRequest,
+  useCaptionsRequest,
   useVideoEdit,
   videoEl,
   type VideoCaption,
@@ -53,6 +55,25 @@ export function VideoFields({
   const file = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [aiCues, setAiCues] = useState<CaptionsResult | null>(null);
+  // VIDEO-ZOOM-01 §3 : demande de la frise (sous-titre cliqué : les modifier ; « Générer » : la transcription)
+  const aiEntry = useRef<HTMLDivElement>(null);
+  const request = useCaptionsRequest();
+  useEffect(() => {
+    if (!request) return;
+    takeCaptionsRequest();
+    if (request === 'edit') return setEditing(true);
+    // Après le focus que le panneau donne à son titre en s'ouvrant (deux images plus tard). Pas d'annulation :
+    // prendre la demande ré-affiche le panneau ; panneau fermé entre-temps, la référence est vide
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const btn = aiEntry.current?.querySelector<HTMLButtonElement>('button');
+        aiEntry.current?.scrollIntoView({ block: 'nearest' });
+        btn?.focus();
+        // IA indisponible : le focus sur l'entrée suffit, son infobulle dit pourquoi
+        if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') btn.click();
+      });
+    });
+  }, [request]);
   const [dialog, ask] = useConfirm();
   // « Annuler » du toast : toujours l'éditeur courant
   const live = useRef(editor);
@@ -255,16 +276,18 @@ export function VideoFields({
         )}
         {/* 066 : sous-titres automatiques (ElevenLabs), remplace l'entrée « Bientôt » */}
         {!readOnly && ws && step.video_path && (
-          <AiCaptions
-            ws={ws.id}
-            lang={asSettings(editor.demo!.settings).locale ?? 'fr'}
-            demoId={step.demo_id}
-            stepId={step.id}
-            source="video"
-            durationMs={step.video_duration_ms ?? 0}
-            label={t('ai.captions.open')}
-            onResult={setAiCues}
-          />
+          <div ref={aiEntry} className="vd-ai">
+            <AiCaptions
+              ws={ws.id}
+              lang={asSettings(editor.demo!.settings).locale ?? 'fr'}
+              demoId={step.demo_id}
+              stepId={step.id}
+              source="video"
+              durationMs={step.video_duration_ms ?? 0}
+              label={t('ai.captions.open')}
+              onResult={setAiCues}
+            />
+          </div>
         )}
         <div className="setting">
           <span className="t-label" id={`${id}-cd`}>
