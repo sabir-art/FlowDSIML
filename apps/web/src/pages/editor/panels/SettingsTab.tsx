@@ -1,3 +1,4 @@
+import { VarChip } from '../../../components/VarChip';
 import { Flag } from '../../../components/inspector/Flag';
 import { FormatSection } from '../format/FormatSection';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
@@ -239,15 +240,15 @@ export function SettingsTab({
         title={t('editor.settings.variablesShort')}
         summary={
           editor.variables.length
-            ? editor.variables.map((v) => `{{${v.key}}}`).join(', ')
+            ? t('editor.settings.varsCount', { count: editor.variables.length })
             : t('editor.settings.sumNone_f')
         }
       >
         {editor.variables.length === 0 && <p className="help">{t('editor.variablesHint')}</p>}
         {editor.variables.map((v) => (
           <div key={v.id} className="field-row var-row">
-            {/* L46 : la variable par son nom seul (pastille), jamais sa clé */}
-            <span className="var-chip">{v.label || v.key}</span>
+            {/* L46 : la pastille (nom seul, jamais la clé) ; le résumé dit le nombre de variables */}
+            <VarChip label={v.label || v.key} />
             <label className="sr-only" htmlFor={`v-d-${v.id}`}>
               {t('editor.variableDefault')}
             </label>

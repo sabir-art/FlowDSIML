@@ -1056,7 +1056,9 @@
       "sumCursorsOff": "cursors hidden",
       "sumChars_one": "{{count}} character",
       "sumChars_other": "{{count}} characters",
-      "sumEmpty": "empty"
+      "sumEmpty": "empty",
+      "varsCount_one": "{{count}} variable",
+      "varsCount_other": "{{count}} variables"
     },
     "form": {
       "addField": "Add a field",
@@ -3637,6 +3639,13 @@
       "invite": "Only invited addresses receive a personal access link.",
       "domain": "Any address from an allowed domain, confirmed by an emailed link.",
       "token": "For an intranet or a portal: your site signs the access."
+    },
+    "bandHelp": {
+      "link": "Open access, no identification",
+      "password": "Visitors enter a password you give them",
+      "invite": "Only invited addresses receive a personal access link",
+      "domain": "Any address from an allowed domain, confirmed by an emailed link",
+      "token": "For an intranet or a portal: your site signs the access"
     },
     "password": "Password",
     "pwHelp": "At least 8 characters. Share it separately from the link.",
