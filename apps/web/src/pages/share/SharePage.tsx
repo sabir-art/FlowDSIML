@@ -1,5 +1,4 @@
 import {
-  AtSign,
   Blocks,
   Braces,
   Check,
@@ -16,7 +15,6 @@ import {
   GraduationCap,
   ImagePlay,
   Info,
-  KeyRound,
   Link2,
   Lock,
   Mail,
@@ -343,14 +341,6 @@ export function SharePanel({
     }
     await copyMsg(text);
   };
-  const AccessIcon =
-    access.access.mode === 'password'
-      ? KeyRound
-      : access.access.mode === 'invite'
-        ? Mail
-        : access.access.mode === 'domain'
-          ? AtSign
-          : Globe;
   // « Page de la démo » : la page propre à la démo (à ne pas confondre avec le catalogue public de
   // l'espace) ; « Fichiers » : l'export produit un fichier, hors de l'accès
   const groups: Array<{ label?: string; modes: ShareMode[] }> = [
@@ -436,18 +426,6 @@ export function SharePanel({
           <h3 id="shd-mode" tabIndex={-1}>
             {t(`share.modeName.${mode}`)}
           </h3>
-          {/* L'accès vaut pour tous les moyens de partage : il est rappelé en tête de chaque mode */}
-          {mode !== 'acces' && mode !== 'lien' && (
-            <span className="shd-access">
-              <AccessIcon aria-hidden="true" />
-              <span className="shd-access__txt">{t(`access.mode.${access.access.mode}`)}</span>
-              {editable && (
-                <button type="button" className="fd-btn fd-btn--sm" onClick={() => onView('acces')}>
-                  {t('share.editAccess')}
-                </button>
-              )}
-            </span>
-          )}
           <button
             type="button"
             className="fd-btn fd-btn--ghost fd-btn--icon shd-close"
@@ -629,6 +607,8 @@ export function SharePanel({
 
             {tab === 'embed' && (
               <section id="sh-panel-embed" aria-labelledby="shd-mode">
+                {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
+                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
                 <EmbedPanel
                   url={publicUrl}
                   demoId={demo.id}
@@ -659,6 +639,8 @@ export function SharePanel({
 
             {tab === 'perso' && (
               <section id="sh-panel-perso" aria-labelledby="shd-mode">
+                {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
+                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
                 {/* §1.3 : mode sobre. Recherche, liste (destinataire, date, vues) ; « Créer un lien » et
                     « Importer (CSV) » sous la liste. */}
                 {links.length > 0 && (
@@ -891,6 +873,8 @@ export function SharePanel({
             )}
             {tab === 'page' && (
               <section id="sh-panel-page" aria-labelledby="shd-mode">
+                {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
+                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
                 <PublicPagePanel
                   demoId={demo.id}
                   demoTitle={demo.title}
