@@ -433,16 +433,20 @@
       "expiresTomorrow": "Expire demain",
       "expiredSince": "Depuis le {{date}}",
       "resendWait": "Renvoyée à {{at}}. Nouveau renvoi possible à {{next}}.",
-      "error": {
-        "unavailable": "Service d’e-mail indisponible",
-        "refused": "Adresse refusée"
-      },
       "state": {
         "sent": "Envoyée",
         "soon": "Expire bientôt",
         "requested": "Demande reçue",
         "expired": "Expirée",
         "not_sent": "Pas envoyée"
+      },
+      "short": {
+        "unavailable": "Service indisponible",
+        "failed": "Envoi impossible"
+      },
+      "long": {
+        "unavailable": "Le service d’e-mail était indisponible : l’invitation n’est pas partie.",
+        "failed": "L’invitation n’a pas pu être envoyée."
       }
     }
   },

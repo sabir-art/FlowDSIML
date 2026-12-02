@@ -41,6 +41,16 @@ export function Members() {
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [invites, setInvites] = useState<Tables<'invitations'>[]>([]);
   const [requests, setRequests] = useState<Record<string, string>>({});
+  // INVITE-01 §3 : « Renvoyer l'invitation » du résumé par e-mail ouvre Équipe sur la ligne (?invite=)
+  const [highlighted] = useState(
+    () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('invite') ?? null,
+  );
+  useEffect(() => {
+    if (!highlighted) return;
+    document
+      .querySelector(`tr[data-invite="${CSS.escape(highlighted)}"]`)
+      ?.scrollIntoView({ block: 'center' });
+  }, [highlighted, invites]);
   const [usage, setUsage] = useState<{ limits: { members: number | null } } | null>(null);
   const [q, setQ] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -301,6 +311,7 @@ export function Members() {
                 key={i.id}
                 i={i}
                 requestedAt={requests[i.email] ?? null}
+                highlight={i.id === highlighted}
                 roles={roles}
                 // Une invitation Propriétaire ne se modifie que par un propriétaire
                 canEditRole={i.role !== 'owner' || myRole === 'owner'}

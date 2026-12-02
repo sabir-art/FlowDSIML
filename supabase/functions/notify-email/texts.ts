@@ -9,6 +9,7 @@ export const FR: Record<string, string> = {
   'notifications.k_invite': '{{actor}} vous invite à rejoindre « {{workspace}} »',
   'notifications.k_lead': 'Nouveau lead sur « {{demo}} »',
   'notifications.k_invite_request': '{{email}} demande une nouvelle invitation à {{workspace}}',
+  'notifications.resendInvite': 'Renvoyer l’invitation',
   'notifications.someone': 'Un membre',
   'notifications.allDemos': 'toutes les démos',
   'notifications.alert_lead_one': '1 nouveau lead · {{demo}}',

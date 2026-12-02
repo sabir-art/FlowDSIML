@@ -89,6 +89,17 @@ export function lineText(l: Line): string {
   });
 }
 
+/**
+ * INVITE-01 §3 : une demande d'invitation porte « Renvoyer l'invitation », qui ouvre Paramètres › Équipe sur
+ * la ligne de l'invitation. Les autres lignes n'ont pas de lien propre.
+ */
+export function lineLink(l: Line, app: string): { label: string; url: string } | null {
+  if (l.kind !== 'invite_request') return null;
+  const id = String(l.data?.invitation_id ?? '');
+  const q = /^[0-9a-f-]{36}$/i.test(id) ? `?invite=${id}` : '';
+  return { label: FR['notifications.resendInvite']!, url: `${app}#/settings/members${q}` };
+}
+
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -105,11 +116,15 @@ export function renderDigest(c: Claim, cfg: Config): Mail {
   const texts = c.lines.slice(0, 10).map(lineText);
   const more = c.total > texts.length ? plural('email.digest.more', c.total - texts.length) : '';
   const subject = plural('email.digest.subject', c.total);
+  const shown = c.lines.slice(0, 10);
   const rows = texts
-    .map(
-      (t) =>
-        `<tr><td class="em-text em-rule" style="padding:12px 0;border-top:1px solid #E2E8EF;${FONT}font-size:16px;line-height:24px;color:#080808;">${esc(t)}</td></tr>`,
-    )
+    .map((t, i) => {
+      const link = lineLink(shown[i]!, app);
+      const action = link
+        ? ` <a href="${esc(link.url)}" style="color:#A3195B;font-weight:600;text-decoration:underline;">${esc(link.label)}</a>`
+        : '';
+      return `<tr><td class="em-text em-rule" style="padding:12px 0;border-top:1px solid #E2E8EF;${FONT}font-size:16px;line-height:24px;color:#080808;">${esc(t)}${action}</td></tr>`;
+    })
     .join('');
   const html = `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -156,7 +171,10 @@ export function renderDigest(c: Claim, cfg: Config): Mail {
   const text = [
     subject,
     '',
-    ...texts.map((t) => `- ${t}`),
+    ...texts.map((t, i) => {
+      const link = lineLink(shown[i]!, app);
+      return link ? `- ${t} (${link.label} : ${link.url})` : `- ${t}`;
+    }),
     ...(more ? [more] : []),
     '',
     `${FR['email.digest.open']} : ${open}`,

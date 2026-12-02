@@ -975,6 +975,16 @@ fieldset.stg-row {
     display: block;
   }
 }
+/* Le détail d'une invitation tient sur une ligne, à 1440 comme à 390 (retouche UX du lot C) */
+.st-invite-who .stg-table__sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Ligne ouverte depuis le lien « Renvoyer l'invitation » du résumé par e-mail */
+.st-inv-highlight > td {
+  background: var(--fd-color-surface-muted);
+}
 /* « Renvoyer » à gauche du menu ⋯ (état Demande reçue) */
 .st-inv-acts {
   display: inline-flex;

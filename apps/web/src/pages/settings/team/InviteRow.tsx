@@ -17,6 +17,7 @@ const hour = (iso: string) => formatDate(iso, { hour: '2-digit', minute: '2-digi
 export function InviteRow({
   i,
   requestedAt,
+  highlight = false,
   roles,
   canEditRole,
   onResend,
@@ -26,6 +27,8 @@ export function InviteRow({
 }: {
   i: Tables<'invitations'>;
   requestedAt: string | null;
+  /** Ouverte depuis le lien « Renvoyer l'invitation » du résumé par e-mail. */
+  highlight?: boolean;
   roles: Role[];
   canEditRole: boolean;
   onResend: () => void;
@@ -35,6 +38,9 @@ export function InviteRow({
 }) {
   const { t } = useTranslation();
   const state = inviteAdminState(i, requestedAt);
+  // « Adresse refusée » n'est pas encore distinguée par l'Edge Function : raison générique
+  const failure = i.send_error === 'unavailable' ? 'unavailable' : 'failed';
+  const long = state === 'not_sent' ? t(`members.inv.long.${failure}`) : undefined;
   const wait = resendWait(i);
   const detail =
     state === 'requested'
@@ -45,9 +51,8 @@ export function InviteRow({
       : state === 'expired'
         ? t('members.inv.expiredSince', { date: day(i.expires_at) })
         : state === 'not_sent'
-          ? [i.send_error ? t(`members.inv.error.${i.send_error}`) : null, day(i.resent_at ?? i.created_at)]
-              .filter(Boolean)
-              .join(' · ')
+          ? // Une seule ligne : raison courte ; la phrase complète est sur la pastille (title, aria-description)
+            `${t(`members.inv.short.${failure}`)} · ${day(i.resent_at ?? i.created_at)}`
           : state === 'soon' && isTomorrow(i.expires_at)
             ? t('members.inv.expiresTomorrow')
             : t('members.inv.expiresOn', { date: day(i.expires_at) });
@@ -80,7 +85,7 @@ export function InviteRow({
     { label: t('members.removeInvite'), icon: <Trash2 />, danger: true, onSelect: onRemove },
   ];
   return (
-    <tr data-invite={i.id}>
+    <tr data-invite={i.id} className={highlight ? 'st-inv-highlight' : undefined}>
       <td>
         <span className="stg-who">
           <span className="avatar st-pending-av" aria-hidden="true">
@@ -98,7 +103,7 @@ export function InviteRow({
       </td>
       <td className="stg-table__m-hide">{t(`roles.${i.role}`)}</td>
       <td>
-        <span className="stg-pill" data-tone={STATE_TONE[state]}>
+        <span className="stg-pill" data-tone={STATE_TONE[state]} title={long} aria-description={long}>
           {t(`members.inv.state.${state}`)}
         </span>
       </td>

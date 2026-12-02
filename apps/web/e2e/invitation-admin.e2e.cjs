@@ -70,7 +70,7 @@ const EXPECT = {
   'sofia@acme.example': {
     state: 'Pas envoyée',
     tone: 'danger',
-    detail: /^Service d’e-mail indisponible · \d+ \S+$/,
+    detail: /^Service indisponible · \d+ \S+$/,
   },
   'hugo@acme.example': { state: 'Expire bientôt', tone: 'attention', detail: /^Expire (demain|le \d+ \S+)$/ },
   'nina@acme.example': { state: 'Envoyée', tone: 'info', detail: /^Expire le \d+ \S+$/ },
@@ -89,6 +89,13 @@ const rows = (p) =>
         pending: vis(pending) ? pending.textContent : null,
         mailInName: vis(mail),
         detail: tr.querySelector('.stg-table__sub').textContent,
+        // Retouche UX : le détail tient sur une ligne
+        oneLine: (() => {
+          const sub = tr.querySelector('.stg-table__sub');
+          return sub.getClientRects().length === 1 && sub.scrollWidth <= sub.clientWidth + 1;
+        })(),
+        pillTitle: pill.getAttribute('title'),
+        pillDesc: pill.getAttribute('aria-description'),
         state: pill.textContent,
         tone: pill.dataset.tone,
         rowResend: vis(btn),
@@ -121,6 +128,14 @@ const rows = (p) =>
         const e = EXPECT[x.email];
         ok(x.state === e.state && x.tone === e.tone, `${tag} ${x.email} : « ${x.state} » (${x.tone})`);
         ok(e.detail.test(norm(x.detail)), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
+        ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne, entier`);
+        if (x.email === 'sofia@acme.example')
+          ok(
+            norm(x.pillTitle || '') ===
+              'Le service d’e-mail était indisponible : l’invitation n’est pas partie.' &&
+              x.pillDesc === x.pillTitle,
+            `${tag} : phrase complète sur la pastille (title et aria-description)`,
+          );
         if (width === 1440) {
           ok(
             x.pending === 'En attente' && !x.mailInName,
@@ -233,6 +248,25 @@ const rows = (p) =>
     await row.getByRole('button', { name: /Actions/ }).click();
     const first = (await p.locator('[role="menu"] [role^="menuitem"]').first().textContent()).trim();
     ok(first === 'Renvoyer l’invitation', `390 : « Renvoyer l’invitation » en tête du menu (${first})`);
+    await ctx.close();
+  }
+
+  // ===== Lien « Renvoyer l'invitation » du résumé par e-mail : ligne en surbrillance =====
+  {
+    const state = admin();
+    const marc = state.tables.invitations.find((i) => i.email === 'marc@acme.example');
+    const { p, ctx } = await open(state, { route: `/#/settings/members?invite=${marc.id}` });
+    await p.locator('tr[data-invite]').first().waitFor();
+    const hl = await p.evaluate(() =>
+      [...document.querySelectorAll('tr.st-inv-highlight')].map((tr) =>
+        tr.querySelectorAll('td')[1].textContent.trim(),
+      ),
+    );
+    ok(
+      JSON.stringify(hl) === JSON.stringify(['marc@acme.example']),
+      `résumé : ligne en surbrillance (${hl.join()})`,
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'equipe-surbrillance.png') });
     await ctx.close();
   }
 
