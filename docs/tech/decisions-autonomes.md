@@ -754,3 +754,14 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Essais** : passe sur `main` et sur `claude/dev-mvp` (88 tables, 288 fonctions) ; échoue sur une table, une colonne
   et une fonction ajoutées exprès dans une base locale.
 - **Fichier ajouté dans `supabase/tests/local/`** : `schema_names.sql`, une requête de lecture. Aucune migration.
+
+## 02/12 : rangement, correctif de S3 (CI rouge sur la branche)
+
+- **Cause** : `apps/web/src/lib/accessMail.test.ts` lit une constante dans `supabase/functions/access-email/mail.ts`.
+  Ce fichier est donc aussi compilé avec le typage de l'app, qui refuse un import terminé par `.ts`. S3 y avait
+  ajouté un tel import (`../_shared/email.ts`). L'étape « Lint · types · tests · build » a échoué sur `06cbc248`.
+- **Mon erreur** : après S3 je n'avais lancé que les contrôles Deno, pas le typage ni le build de l'app.
+- **Correctif** : la constante vit dans `access-email/ttl.ts`, un fichier sans import ; `mail.ts` la ré-exporte et le
+  test de l'app la lit là. Rien d'autre ne change.
+- **Règle que je m'applique désormais** : tout lot qui touche `supabase/functions` lance aussi
+  `pnpm turbo run lint typecheck test build`, parce que des tests de l'app lisent des fichiers des fonctions.

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TTL_SECONDS } from '../../../../supabase/functions/access-email/mail';
+import { DEFAULT_TTL_SECONDS } from '../../../../supabase/functions/access-email/ttl';
 
 /**
  * §8 : l'e-mail d'accès annonce la durée de validité du lien. Elle doit être celle qu'Auth applique

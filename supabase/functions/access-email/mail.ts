@@ -6,9 +6,8 @@
 import { BREVO_URL, sendMail } from '../_shared/email.ts';
 
 export { BREVO_URL };
-/** Validité du lien, en secondes : celle d'Auth (supabase/config.toml, otp_expiry). Un test de l'app
- *  vérifie que les deux valeurs restent égales ; ACCESS_LINK_TTL_SECONDS la remplace si Auth change. */
-export const DEFAULT_TTL_SECONDS = 3600;
+// La validité du lien vit dans ttl.ts : un test de l'app la lit, et ce fichier-ci ne se compile que sous Deno.
+export { DEFAULT_TTL_SECONDS } from './ttl.ts';
 
 export interface AccessMail {
   to: string;
