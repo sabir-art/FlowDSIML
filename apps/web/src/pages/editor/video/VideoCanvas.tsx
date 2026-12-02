@@ -18,6 +18,8 @@ import {
 } from './videoModel';
 import { VideoTimeline } from './VideoTimeline';
 import { useWaveform } from './useWaveform';
+import { useVideoSound } from './videoSound';
+import { useAuth } from '../../../auth/AuthProvider';
 import './video.css';
 
 /** Image de la vidéo au temps courant (WebP), pour une pause ajoutée au montage. */
@@ -63,6 +65,12 @@ export function VideoCanvas({
   const caption = captionAt(ed.t, v.captions);
   // VIDEO-ZOOM-01 §3 : forme d'onde de la ligne Son (fichier repéré par son chemin, stable)
   const wave = useWaveform(step.video_path, url);
+  // §2 : son activé par défaut (la lecture part d'un clic), choix gardé par personne
+  const { user } = useAuth();
+  const [soundOn, toggleSound] = useVideoSound(user?.id);
+  useEffect(() => {
+    if (ref.current) ref.current.muted = !soundOn;
+  }, [soundOn, url]);
 
   useEffect(() => {
     const el = ref.current;
@@ -166,6 +174,8 @@ export function VideoCanvas({
       readOnly={readOnly}
       notice={notice}
       onPlay={togglePlay}
+      soundOn={soundOn}
+      onToggleSound={toggleSound}
       onCut={cut}
       onAddPause={() => void addPause()}
       onSeek={seek}
@@ -182,7 +192,7 @@ export function VideoCanvas({
             crossOrigin="anonymous"
             preload="auto"
             playsInline
-            muted
+            muted={!soundOn}
             aria-label={t('editor.video.frameAt', {
               time: mmss(ed.t),
               pause: pause ? t('editor.video.pauseN', { n: pauseIdx + 1 }) : '',

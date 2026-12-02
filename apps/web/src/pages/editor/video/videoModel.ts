@@ -20,6 +20,8 @@ export interface VideoConfig {
   captionsDefault: boolean;
   autoplayMuted: boolean;
   hasVoice: boolean;
+  /** VIDEO-ZOOM-01 §2 : piste son (son de l'onglet ou micro). */
+  hasSound: boolean;
   frames: Record<string, string>;
 }
 
@@ -44,6 +46,8 @@ export function asVideo(raw: Json | null | undefined): VideoConfig {
     captionsDefault: o.captionsDefault === true,
     autoplayMuted: o.autoplayMuted !== false,
     hasVoice: o.hasVoice === true,
+    // Vidéo d'avant le son de l'onglet : une voix enregistrée veut dire une piste son
+    hasSound: o.hasSound === true || o.hasVoice === true,
     frames:
       o.frames && typeof o.frames === 'object' && !Array.isArray(o.frames)
         ? Object.fromEntries(
