@@ -1,63 +1,8 @@
-.editor {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-.editor-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-2);
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--fd-color-border);
-  background: var(--fd-color-surface);
-  flex-wrap: wrap;
-}
-.editor-title {
-  max-width: 320px;
-  font-weight: 600;
-}
 .save-error {
   color: var(--fd-color-danger);
 }
 .save-saved {
   color: var(--fd-color-success);
-}
-.editor-body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 220px 1fr 320px;
-  min-height: 0;
-}
-.editor-left,
-.editor-right {
-  overflow-y: auto;
-  background: var(--fd-color-surface);
-}
-.editor-left {
-  border-right: 1px solid var(--fd-color-border);
-}
-.editor-right {
-  border-left: 1px solid var(--fd-color-border);
-  padding: var(--fd-space-4);
-}
-.editor-center {
-  overflow: auto;
-  padding: var(--fd-space-5);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: var(--fd-color-surface-muted);
-}
-.panel-title {
-  margin: 0;
-  font-size: var(--fd-font-md);
-}
-.panel-fieldset {
-  border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
-  padding: var(--fd-space-3);
-  margin: 0;
 }
 .rt-toolbar {
   margin-bottom: 4px;
@@ -69,128 +14,6 @@
   border-radius: var(--fd-radius-sm);
   background: var(--fd-color-surface-muted);
   margin-top: 4px;
-}
-
-.steplist ol {
-  list-style: none;
-  margin: 0;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.steplist li {
-  position: relative;
-  border-radius: var(--fd-radius-md);
-  border: 2px solid transparent;
-}
-.steplist li.active {
-  border-color: var(--fd-color-primary);
-}
-.steplist li.over {
-  border-style: dashed;
-  border-color: var(--fd-color-primary);
-}
-/* Audit L50 X5 : titre de section en casse normale */
-.steplist-chapter {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fd-color-text-muted);
-  padding: 6px 4px 2px;
-}
-.steplist-item {
-  display: grid;
-  grid-template-columns: 20px 1fr;
-  grid-template-rows: auto auto;
-  gap: 4px;
-  width: 100%;
-  border: 0;
-  background: var(--fd-color-surface-muted);
-  border-radius: var(--fd-radius-sm);
-  padding: 6px;
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-}
-.steplist-item img,
-.steplist-text {
-  grid-column: 2;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 4px;
-  background: var(--fd-color-surface);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  color: var(--fd-color-text-muted);
-}
-.steplist-n {
-  grid-row: 1 / 3;
-  font-size: 12px;
-  color: var(--fd-color-text-muted);
-}
-.steplist-title {
-  grid-column: 2;
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.steplist-move {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: none;
-  gap: 2px;
-}
-.steplist li:hover .steplist-move,
-.steplist li:focus-within .steplist-move {
-  display: flex;
-}
-.steplist-move button {
-  border: 1px solid var(--fd-color-border);
-  background: var(--fd-color-surface);
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 11px;
-  padding: 0 5px;
-}
-@media (max-width: 1000px) {
-  .editor-body {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-  }
-  .editor-left ol {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-  .editor-left li {
-    min-width: 140px;
-  }
-}
-.editor-right .tabs {
-  flex-wrap: wrap;
-}
-.editor-right .tabs button {
-  padding: 6px 8px;
-  font-size: var(--fd-font-xs);
-}
-.panel-fieldset:not(:has(> :not(legend))) {
-  border-color: transparent;
-  padding: 0;
-}
-.panel-sections > * + * {
-  border-top: 1px solid var(--fd-color-border);
-  padding-top: var(--fd-space-4);
-}
-.editor-right .tabs {
-  flex-wrap: nowrap;
-}
-.editor-right .tabs button {
-  font-size: var(--fd-font-sm);
-  padding: 8px 12px;
 }
 .rt-toolbar {
   gap: 2px;
@@ -320,48 +143,9 @@
 .preview-error svg {
   color: var(--fd-color-warning);
 }
-.steplist-badges {
-  grid-column: 2;
-  display: flex;
-  gap: 6px;
-  color: var(--fd-color-text-muted);
-}
-.steplist-badges svg {
-  width: 13px;
-  height: 13px;
-}
 .fd-btn--block {
   width: 100%;
   justify-content: center;
-}
-.steplist .menu {
-  display: flex;
-}
-/* Panneaux : rythme vertical régulier (20 px entre champs) */
-.editor-right .stack {
-  gap: var(--fd-space-5, 20px);
-}
-.editor-right .fd-field {
-  margin-bottom: 0;
-}
-.panel-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fd-space-3);
-}
-.panel-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fd-space-3);
-  padding: var(--fd-space-3);
-  border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
-}
-.panel-card-head {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-2);
-  color: var(--fd-color-text-muted);
 }
 .logo-row {
   display: flex;
@@ -391,296 +175,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-/* Vignette d'étape texte (ED18) : carte avec le titre sur le fond du player */
-.steplist-text--card {
-  background: var(--fd-player-backdrop);
-  padding: 6px;
-}
-.steplist-text__card {
-  max-width: 100%;
-  padding: 4px 6px;
-  border-radius: 4px;
-  background: var(--fd-color-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--fd-color-text);
-  text-align: center;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
 .var-preview {
   margin: 4px 0 0;
 }
 .var-preview__label {
   font-weight: 600;
-}
-
-/* DB3 : barre du haut sur une seule ligne de 56 px ; sous 1280 px, outils en icônes (info-bulle title) */
-.editor-bar {
-  flex-wrap: nowrap;
-  min-height: 56px;
-}
-.editor-bar .editor-title {
-  flex: 1 1 auto;
-  min-width: 160px;
-}
-.editor-bar > .row {
-  flex: none;
-  flex-wrap: nowrap;
-}
-@media (max-width: 1279px) {
-  .editor-bar .bar-label {
-    display: none;
-  }
-  .editor-bar .fd-segmented > button {
-    padding-inline: 9px;
-  }
-}
-
-/* ===================================================================== */
-/* Refonte DSI §6 : fond bg visible entre trois cartes (maquette editeur) */
-/* ===================================================================== */
-.editor {
-  background: var(--fd-color-bg);
-}
-.editor-bar {
-  border-bottom: 0;
-  background: transparent;
-  padding: var(--fd-space-4);
-  gap: var(--fd-space-3);
-}
-.editor-bar .editor-symbol {
-  flex: none;
-  display: block;
-}
-.editor-bar .editor-title {
-  height: 44px;
-  max-width: 320px;
-  border-radius: var(--fd-radius-full);
-  border-color: transparent;
-  box-shadow: var(--fd-shadow-xs);
-  font-weight: 700;
-  padding-inline: var(--fd-space-5);
-}
-.editor-bar .save-state {
-  font-size: var(--fd-text-caption-size);
-  color: var(--fd-color-text-muted);
-  white-space: nowrap;
-}
-.editor-body {
-  grid-template-columns: 248px minmax(0, 1fr) 340px;
-  gap: var(--fd-space-4);
-  padding: 0 var(--fd-space-4) var(--fd-space-4);
-}
-.editor-left,
-.editor-right {
-  border: 1px solid transparent;
-  border-radius: var(--fd-radius-2xl);
-  background: var(--fd-color-surface);
-  box-shadow: var(--fd-shadow-sm);
-}
-.editor-left {
-  padding: var(--fd-space-4);
-}
-.editor-right {
-  padding: var(--fd-space-5);
-}
-.editor-center {
-  border-radius: var(--fd-radius-2xl);
-  background: var(--fd-color-canvas-editor);
-  padding: var(--fd-space-8) var(--fd-space-6);
-  justify-content: center;
-}
-
-/* Rail des étapes : cartes sunken, numéro en pastille noire, étape courante bordée primary */
-.steplist ol {
-  padding: 0;
-  gap: var(--fd-space-3);
-}
-.steplist li {
-  border: 0;
-  border-radius: var(--fd-radius-xl);
-}
-.steplist-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--fd-space-2);
-  padding: var(--fd-space-2) var(--fd-space-2) var(--fd-space-3);
-  border: 2px solid transparent;
-  border-radius: var(--fd-radius-xl);
-  background: var(--fd-color-surface-sunken);
-}
-.steplist li.active .steplist-item,
-.steplist-item[aria-current='true'] {
-  border-color: var(--fd-color-primary);
-  background: var(--fd-color-primary-soft);
-}
-.steplist li.over .steplist-item {
-  border-style: dashed;
-  border-color: var(--fd-color-primary);
-}
-.steplist-n {
-  position: absolute;
-  top: var(--fd-space-3);
-  left: var(--fd-space-3);
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: var(--fd-radius-full);
-  background: var(--fd-color-surface-inverse);
-  color: var(--fd-color-text-inverse);
-  font-size: 11px;
-  font-weight: 700;
-}
-.steplist-item img,
-.steplist-text {
-  border-radius: var(--fd-radius-lg);
-}
-.steplist-title {
-  padding: 0 var(--fd-space-1);
-  font-size: 13px;
-  font-weight: 600;
-}
-.steplist-badges {
-  padding: 0 var(--fd-space-1);
-}
-.steplist-move {
-  top: var(--fd-space-3);
-  right: var(--fd-space-3);
-}
-.steplist-move button {
-  border-radius: var(--fd-radius-full);
-  padding: 0 6px;
-}
-.steplist-chapter {
-  text-transform: none;
-  font-size: var(--fd-text-caption-size);
-  color: var(--fd-color-text-subtle);
-  padding: var(--fd-space-2) var(--fd-space-1) 0;
-}
-
-/* Panneau de droite : onglets pilules, champs espacés de 20 px */
-.editor-right .fd-tabs {
-  margin-bottom: var(--fd-space-5);
-}
-.editor-right .stack {
-  gap: var(--fd-space-5);
-}
-.editor-right .panel-title {
-  font-size: var(--fd-text-h3-size);
-}
-.editor-right hr {
-  border: 0;
-  border-top: 1px solid var(--fd-color-border);
-  margin: 0;
-}
-
-@media (max-width: 1279px) {
-  .editor-body {
-    grid-template-columns: 220px minmax(0, 1fr) 320px;
-  }
-  .editor-bar .editor-symbol {
-    display: none;
-  }
-}
-.editor-bar .fd-segmented > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.editor-bar .fd-segmented > button > svg {
-  flex: none;
-}
-.panel-head {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-3);
-  min-width: 0;
-}
-.panel-head .panel-title {
-  margin: 0;
-  font-size: var(--fd-text-h3-size);
-  font-weight: 700;
-}
-
-/* ===================================================================== */
-/* Panneau Commentaires : sous le canevas, toute la largeur de la zone   */
-/* centrale, poignée horizontale (redimensionner, replier / déplier)     */
-/* ===================================================================== */
-.editor-center-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fd-space-3);
-  min-height: 0;
-  min-width: 0;
-}
-.editor-center-col > .editor-center {
-  flex: 1;
-  min-height: 0;
-}
-
-/* Replié : barre de 48 px, toute la barre est un bouton */
-
-/* Écran étroit (< 1 024 px) : lecture et réponse aux commentaires */
-.editor-narrow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fd-space-4);
-  min-height: 100vh;
-  padding: var(--fd-space-4);
-  background: var(--fd-color-content-bg);
-}
-.editor-narrow__notice h1 {
-  margin: 0 0 var(--fd-space-1);
-  font-size: var(--fd-text-h3-size);
-}
-.editor-narrow__steps {
-  border-radius: var(--fd-radius-full);
-}
-
-/* Badge de commentaires ouverts : pilule framboise en haut à droite de la vignette (texte blanc 5,2:1) */
-.steplist-comments {
-  position: absolute;
-  top: var(--fd-space-3);
-  right: var(--fd-space-3);
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--fd-radius-full);
-  background: var(--fd-color-accent);
-  color: var(--fd-color-on-accent);
-  font-size: 11px;
-  font-weight: 700;
-}
-.steplist-comments svg {
-  width: 12px;
-  height: 12px;
-}
-/* Le badge cède la place aux flèches de déplacement au survol */
-@media (hover: hover) {
-  .steplist li:hover .steplist-comments {
-    opacity: 0;
-  }
-}
-/* Le cadre du canevas garde son ratio : la zone centrale défile plutôt que de l'écraser */
-.editor-center > .canvas-frame {
-  flex: none;
-}
-.editor-center {
-  justify-content: safe center;
 }
 .choice-block {
   display: flex;
@@ -872,27 +371,6 @@
   cursor: not-allowed;
 }
 
-/* EDT-13 : avis mobile de l'éditeur, centré sans carte */
-.editor-narrow__notice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 360px;
-  margin: var(--fd-space-6) auto;
-  padding: 0 var(--fd-space-4);
-}
-.editor-narrow__icon {
-  width: 32px;
-  height: 32px;
-  color: var(--fd-color-primary);
-  margin-bottom: var(--fd-space-3);
-}
-.editor-narrow__acts {
-  justify-content: center;
-  gap: var(--fd-space-2);
-}
-
 /* L22-01 : notes du présentateur (bas de l'onglet Étape) */
 .mk .notes-sec .textarea {
   min-height: 110px;
@@ -1029,16 +507,6 @@
   color: var(--fd-color-text);
   font-size: 13px;
 }
-.rail-who {
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  z-index: 2;
-  display: inline-flex;
-}
-.rail-who .pr-av + .pr-av {
-  margin-left: -4px;
-}
 .rcursor {
   position: absolute;
   z-index: 40;
@@ -1098,17 +566,6 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--fd-color-text-muted);
-}
-.br-rule {
-  display: grid;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--fd-color-surface-sunken);
-}
-.br-else {
-  background: transparent;
-  border: 1px dashed var(--fd-color-border-strong);
 }
 .br-row {
   display: grid;
@@ -1451,20 +908,6 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
-/* Puce « Onglet 2 » sous le titre de l'étape (liste des étapes) */
-.rail-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  width: max-content;
-  margin-top: 2px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--fd-color-info-soft, #e8f3fa);
-  color: var(--fd-color-info, #155e8a);
-  font-size: 11px;
-  font-weight: 600;
-}
 
 /* ===== L25-04/05 : animation de l'étape ===== */
 .cap-anim .segmented + .help,
@@ -1581,9 +1024,6 @@
 .cap-anim > .field,
 .cap-anim > .field + .field {
   margin-top: 12px;
-}
-.rail-warn {
-  color: var(--fd-color-warning);
 }
 /* L25-05 : indicateur de défilement à droite de la capture (page entière, arrivée) */
 .cap-scrollbar {
@@ -1897,52 +1337,6 @@
 }
 .mk .rules-sec {
   gap: var(--fd-gap-title);
-}
-
-/* ===== L48-E : rail d'outils, panneau de l'outil, en-tête allégé, flou en modale ===== */
-.mk .ed-rail {
-  flex: 0 0 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  padding: 8px 0;
-  background: var(--fd-color-surface);
-  border-left: 1px solid var(--fd-color-border);
-  min-height: 0;
-}
-.mk .ed-rail__grp {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-/* Filet de 24 px entre les groupes */
-.mk .ed-rail__grp + .ed-rail__grp::before {
-  content: '';
-  display: block;
-  width: 24px;
-  height: 1px;
-  margin: 8px auto;
-  background: var(--fd-color-border-strong, var(--fd-color-border));
-}
-.mk .ed-rail .grow {
-  flex: 1;
-}
-.mk .ed-rail__btn {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--fd-color-text-muted);
-  cursor: pointer;
-}
-.mk .ed-rail__btn svg {
-  width: 20px;
-  height: 20px;
 }
 .cm {
   position: relative;
@@ -2622,27 +2016,582 @@
   font-size: 12px;
   color: var(--fd-color-text-muted);
 }
-.editor-narrow__notice p {
-  margin: 0 0 var(--fd-space-3);
-}
 .co-banner .pr-av {
   width: 24px;
   height: 24px;
   font-size: 10px;
   flex: none;
 }
-.rail-who .pr-av {
-  width: 20px;
-  height: 20px;
-  font-size: 9px;
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
-.rail-tab svg {
+.editor-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+  flex-wrap: wrap;
+}
+.editor-title {
+  max-width: 320px;
+  font-weight: 600;
+}
+.editor-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px 1fr 320px;
+  min-height: 0;
+}
+.editor-left,
+.editor-right {
+  overflow-y: auto;
+  background: var(--fd-color-surface);
+}
+.editor-left {
+  border-right: 1px solid var(--fd-color-border);
+}
+.editor-right {
+  border-left: 1px solid var(--fd-color-border);
+  padding: var(--fd-space-4);
+}
+.editor-center {
+  overflow: auto;
+  padding: var(--fd-space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--fd-color-surface-muted);
+}
+@media (max-width: 1000px) {
+  .editor-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+  .editor-left ol {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .editor-left li {
+    min-width: 140px;
+  }
+}
+.editor-right .tabs {
+  flex-wrap: wrap;
+}
+.editor-right .tabs button {
+  padding: 6px 8px;
+  font-size: var(--fd-font-xs);
+}
+.editor-right .tabs {
+  flex-wrap: nowrap;
+}
+.editor-right .tabs button {
+  font-size: var(--fd-font-sm);
+  padding: 8px 12px;
+}
+/* Panneaux : rythme vertical régulier (20 px entre champs) */
+.editor-right .stack {
+  gap: var(--fd-space-5, 20px);
+}
+.editor-right .fd-field {
+  margin-bottom: 0;
+}
+
+/* DB3 : barre du haut sur une seule ligne de 56 px ; sous 1280 px, outils en icônes (info-bulle title) */
+.editor-bar {
+  flex-wrap: nowrap;
+  min-height: 56px;
+}
+.editor-bar .editor-title {
+  flex: 1 1 auto;
+  min-width: 160px;
+}
+.editor-bar > .row {
+  flex: none;
+  flex-wrap: nowrap;
+}
+@media (max-width: 1279px) {
+  .editor-bar .bar-label {
+    display: none;
+  }
+  .editor-bar .fd-segmented > button {
+    padding-inline: 9px;
+  }
+}
+
+/* ===================================================================== */
+/* Refonte DSI §6 : fond bg visible entre trois cartes (maquette editeur) */
+/* ===================================================================== */
+.editor {
+  background: var(--fd-color-bg);
+}
+.editor-bar {
+  border-bottom: 0;
+  background: transparent;
+  padding: var(--fd-space-4);
+  gap: var(--fd-space-3);
+}
+.editor-bar .editor-symbol {
+  flex: none;
+  display: block;
+}
+.editor-bar .editor-title {
+  height: 44px;
+  max-width: 320px;
+  border-radius: var(--fd-radius-full);
+  border-color: transparent;
+  box-shadow: var(--fd-shadow-xs);
+  font-weight: 700;
+  padding-inline: var(--fd-space-5);
+}
+.editor-bar .save-state {
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
+.editor-body {
+  grid-template-columns: 248px minmax(0, 1fr) 340px;
+  gap: var(--fd-space-4);
+  padding: 0 var(--fd-space-4) var(--fd-space-4);
+}
+.editor-left,
+.editor-right {
+  border: 1px solid transparent;
+  border-radius: var(--fd-radius-2xl);
+  background: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-sm);
+}
+.editor-left {
+  padding: var(--fd-space-4);
+}
+.editor-right {
+  padding: var(--fd-space-5);
+}
+.editor-center {
+  border-radius: var(--fd-radius-2xl);
+  background: var(--fd-color-canvas-editor);
+  padding: var(--fd-space-8) var(--fd-space-6);
+  justify-content: center;
+}
+
+/* Panneau de droite : onglets pilules, champs espacés de 20 px */
+.editor-right .fd-tabs {
+  margin-bottom: var(--fd-space-5);
+}
+.editor-right .stack {
+  gap: var(--fd-space-5);
+}
+.editor-right .panel-title {
+  font-size: var(--fd-text-h3-size);
+}
+.editor-right hr {
+  border: 0;
+  border-top: 1px solid var(--fd-color-border);
+  margin: 0;
+}
+
+@media (max-width: 1279px) {
+  .editor-body {
+    grid-template-columns: 220px minmax(0, 1fr) 320px;
+  }
+  .editor-bar .editor-symbol {
+    display: none;
+  }
+}
+.editor-bar .fd-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.editor-bar .fd-segmented > button > svg {
+  flex: none;
+}
+
+/* ===================================================================== */
+/* Panneau Commentaires : sous le canevas, toute la largeur de la zone   */
+/* centrale, poignée horizontale (redimensionner, replier / déplier)     */
+/* ===================================================================== */
+.editor-center-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+  min-height: 0;
+  min-width: 0;
+}
+.editor-center-col > .editor-center {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Replié : barre de 48 px, toute la barre est un bouton */
+
+/* Écran étroit (< 1 024 px) : lecture et réponse aux commentaires */
+.editor-narrow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-4);
+  min-height: 100vh;
+  padding: var(--fd-space-4);
+  background: var(--fd-color-content-bg);
+}
+.editor-narrow__notice h1 {
+  margin: 0 0 var(--fd-space-1);
+  font-size: var(--fd-text-h3-size);
+}
+.editor-narrow__steps {
+  border-radius: var(--fd-radius-full);
+}
+/* Le cadre du canevas garde son ratio : la zone centrale défile plutôt que de l'écraser */
+.editor-center > .canvas-frame {
+  flex: none;
+}
+.editor-center {
+  justify-content: safe center;
+}
+
+/* EDT-13 : avis mobile de l'éditeur, centré sans carte */
+.editor-narrow__notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 360px;
+  margin: var(--fd-space-6) auto;
+  padding: 0 var(--fd-space-4);
+}
+.editor-narrow__icon {
+  width: 32px;
+  height: 32px;
+  color: var(--fd-color-primary);
+  margin-bottom: var(--fd-space-3);
+}
+.editor-narrow__acts {
+  justify-content: center;
+  gap: var(--fd-space-2);
+}
+.editor-narrow__notice p {
+  margin: 0 0 var(--fd-space-3);
+}
+.panel-title {
+  margin: 0;
+  font-size: var(--fd-font-md);
+}
+.panel-fieldset {
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  padding: var(--fd-space-3);
+  margin: 0;
+}
+.panel-fieldset:not(:has(> :not(legend))) {
+  border-color: transparent;
+  padding: 0;
+}
+.panel-sections > * + * {
+  border-top: 1px solid var(--fd-color-border);
+  padding-top: var(--fd-space-4);
+}
+.panel-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+}
+.panel-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+  padding: var(--fd-space-3);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+}
+.panel-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+  color: var(--fd-color-text-muted);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-3);
+  min-width: 0;
+}
+.panel-head .panel-title {
+  margin: 0;
+  font-size: var(--fd-text-h3-size);
+  font-weight: 700;
+}
+
+.steplist ol {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.steplist li {
+  position: relative;
+  border-radius: var(--fd-radius-md);
+  border: 2px solid transparent;
+}
+.steplist li.active {
+  border-color: var(--fd-color-primary);
+}
+.steplist li.over {
+  border-style: dashed;
+  border-color: var(--fd-color-primary);
+}
+/* Audit L50 X5 : titre de section en casse normale */
+.steplist-chapter {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+  padding: 6px 4px 2px;
+}
+.steplist-item {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  grid-template-rows: auto auto;
+  gap: 4px;
+  width: 100%;
+  border: 0;
+  background: var(--fd-color-surface-muted);
+  border-radius: var(--fd-radius-sm);
+  padding: 6px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.steplist-item img,
+.steplist-text {
+  grid-column: 2;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--fd-color-surface);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--fd-color-text-muted);
+}
+.steplist-n {
+  grid-row: 1 / 3;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.steplist-title {
+  grid-column: 2;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.steplist-move {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: none;
+  gap: 2px;
+}
+.steplist li:hover .steplist-move,
+.steplist li:focus-within .steplist-move {
+  display: flex;
+}
+.steplist-move button {
+  border: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0 5px;
+}
+.steplist-badges {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  color: var(--fd-color-text-muted);
+}
+.steplist-badges svg {
+  width: 13px;
+  height: 13px;
+}
+.steplist .menu {
+  display: flex;
+}
+
+/* Vignette d'étape texte (ED18) : carte avec le titre sur le fond du player */
+.steplist-text--card {
+  background: var(--fd-player-backdrop);
+  padding: 6px;
+}
+.steplist-text__card {
+  max-width: 100%;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--fd-color-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--fd-color-text);
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Rail des étapes : cartes sunken, numéro en pastille noire, étape courante bordée primary */
+.steplist ol {
+  padding: 0;
+  gap: var(--fd-space-3);
+}
+.steplist li {
+  border: 0;
+  border-radius: var(--fd-radius-xl);
+}
+.steplist-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--fd-space-2);
+  padding: var(--fd-space-2) var(--fd-space-2) var(--fd-space-3);
+  border: 2px solid transparent;
+  border-radius: var(--fd-radius-xl);
+  background: var(--fd-color-surface-sunken);
+}
+.steplist li.active .steplist-item,
+.steplist-item[aria-current='true'] {
+  border-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+}
+.steplist li.over .steplist-item {
+  border-style: dashed;
+  border-color: var(--fd-color-primary);
+}
+.steplist-n {
+  position: absolute;
+  top: var(--fd-space-3);
+  left: var(--fd-space-3);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-surface-inverse);
+  color: var(--fd-color-text-inverse);
+  font-size: 11px;
+  font-weight: 700;
+}
+.steplist-item img,
+.steplist-text {
+  border-radius: var(--fd-radius-lg);
+}
+.steplist-title {
+  padding: 0 var(--fd-space-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+.steplist-badges {
+  padding: 0 var(--fd-space-1);
+}
+.steplist-move {
+  top: var(--fd-space-3);
+  right: var(--fd-space-3);
+}
+.steplist-move button {
+  border-radius: var(--fd-radius-full);
+  padding: 0 6px;
+}
+.steplist-chapter {
+  text-transform: none;
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-subtle);
+  padding: var(--fd-space-2) var(--fd-space-1) 0;
+}
+
+/* Badge de commentaires ouverts : pilule framboise en haut à droite de la vignette (texte blanc 5,2:1) */
+.steplist-comments {
+  position: absolute;
+  top: var(--fd-space-3);
+  right: var(--fd-space-3);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-accent);
+  color: var(--fd-color-on-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+.steplist-comments svg {
   width: 12px;
   height: 12px;
 }
-.th-tocapture svg {
-  width: 14px;
-  height: 14px;
+/* Le badge cède la place aux flèches de déplacement au survol */
+@media (hover: hover) {
+  .steplist li:hover .steplist-comments {
+    opacity: 0;
+  }
+}
+
+/* ===== L48-E : rail d'outils, panneau de l'outil, en-tête allégé, flou en modale ===== */
+.mk .ed-rail {
+  flex: 0 0 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 8px 0;
+  background: var(--fd-color-surface);
+  border-left: 1px solid var(--fd-color-border);
+  min-height: 0;
+}
+.mk .ed-rail__grp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Filet de 24 px entre les groupes */
+.mk .ed-rail__grp + .ed-rail__grp::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  margin: 8px auto;
+  background: var(--fd-color-border-strong, var(--fd-color-border));
+}
+.mk .ed-rail .grow {
+  flex: 1;
+}
+.mk .ed-rail__btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.mk .ed-rail__btn svg {
+  width: 20px;
+  height: 20px;
 }
 .mk .ed-rail__btn:hover {
   background: var(--fd-color-surface-hover);
@@ -2719,13 +2668,6 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.mk .sp-foot {
-  padding: 16px 0 4px;
-  border-top: 1px solid var(--fd-color-border);
-}
-.mk .sp-delete {
-  color: var(--fd-color-danger);
-}
 /* De 1024 à 1279 px : le panneau passe au-dessus du canevas */
 @media (max-width: 1279px) {
   .mk .ed-body > .ed-tool {
@@ -2755,116 +2697,6 @@
 }
 .mk .ed-state__unpub::before {
   content: '·';
-  color: var(--fd-color-text-muted);
-}
-.menu-soon-text {
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
-
-/* L49 §3 : « Sécurité de la page » (statut en point de 8 px et texte, sans badge ni fond) */
-.hsec-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-}
-.hsec-status .link-button {
-  margin-left: auto;
-}
-.hsec-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-.hsec-dot.is-safe {
-  background: var(--fd-color-success);
-}
-.hsec-dot.is-removed {
-  background: var(--fd-color-warning);
-}
-.hsec-dot.is-partial {
-  background: var(--fd-color-text-muted);
-}
-.hsec-list {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-.hsec-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
-  font-size: 13px;
-}
-.hsec-n {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-/* L49 §4 : « Liens externes · n » (texte, adresse complète en chasse fixe, interrupteur) */
-.xlinks-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.xlinks-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.xlinks-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.xlinks-text b {
-  font-size: 13px;
-  font-weight: 600;
-}
-.xlinks-text code {
-  font-size: 12px;
-  color: var(--fd-color-text-muted);
-  overflow-wrap: anywhere;
-}
-.xlinks-reason {
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
-.xlinks-blocked {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--fd-color-danger);
-}
-.hsec-gsb-off > span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-}
-.hsec-when {
-  flex-basis: 100%;
-  color: var(--fd-color-text-muted);
-  font-size: 12px;
-}
-/* Retour UX R2 : l'état de l'interrupteur reste sous le nom du lien dans la hiérarchie */
-.xlinks-switch .fd-switch__text {
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
-/* Retour UX R3 : source de la vérification sous la liste des compteurs */
-.hsec .hsec-note {
-  margin: 4px 0 0;
-  font-size: 12px;
   color: var(--fd-color-text-muted);
 }
 
@@ -3023,168 +2855,6 @@
   /* COL-01 : rien n'est teinté dans l'éditeur, la colonne est séparée par son filet */
   background: var(--fd-color-content-bg);
 }
-.mk .rail-head {
-  height: 32px;
-  flex: none;
-  margin-bottom: 8px;
-  padding: 0 12px;
-}
-.mk .rail-head .t-label {
-  font: 600 14px var(--fd-font-sans);
-}
-.mk .rail-head .subtle {
-  margin-left: 2px;
-  font-weight: 400;
-  color: var(--fd-color-text-muted);
-}
-.mk .rail-foot {
-  flex: none;
-  margin-bottom: 8px;
-  padding: 0 12px;
-  border-top: 0;
-}
-.mk .rail-foot .menu-trigger {
-  height: 36px;
-  border-radius: 999px;
-}
-.mk .rail-list {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  padding: 4px 12px 12px;
-}
-/* Plus de pointillés entre les étapes : les cartes se suivent à 6 px */
-.mk .rail-li + .rail-li .step::before {
-  content: none;
-}
-.mk .step {
-  grid-template-columns: 16px 72px minmax(0, 1fr);
-  align-items: center;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-}
-.mk .step:hover {
-  background: var(--fd-color-nav-hover);
-}
-/* Étape choisie : fond du contenu, trait prune de 2 px (bordure et trait intérieur) */
-.mk .step[aria-current='step'] {
-  background: var(--fd-color-content-bg);
-  border-color: var(--fd-color-primary);
-  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
-}
-.mk .step .n {
-  padding-top: 0;
-  font: 500 12px var(--fd-font-sans);
-  color: var(--fd-color-text-muted);
-}
-.mk .step .th {
-  width: 72px;
-  height: 46px;
-  aspect-ratio: auto;
-}
-.mk .step .meta {
-  display: grid;
-  gap: 2px;
-}
-.mk .step .meta b {
-  font-size: 13px;
-  line-height: 16px;
-}
-.mk .step .icons {
-  margin-top: 0;
-  color: var(--fd-color-text-muted);
-}
-.mk .step .icons svg {
-  width: 16px;
-  height: 16px;
-}
-/* « Ajouter un quiz » : bouton ghost pleine largeur de 36 px, séparé par un filet, en bas */
-.mk .rail-quiz {
-  flex: none;
-  justify-content: center;
-  height: 36px;
-  margin: 12px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font: 600 14px var(--fd-font-sans);
-  position: relative;
-}
-.mk .rail-quiz::before {
-  content: '';
-  position: absolute;
-  top: -13px;
-  right: -12px;
-  left: -12px;
-  border-top: 1px solid var(--fd-color-border);
-}
-.mk .rail-quiz:hover {
-  background: var(--fd-color-nav-hover);
-}
-
-/* ---- P1-1 : actions d'une carte d'étape (« Lire depuis ici » et « … », 28 px) : au survol, au
-   focus clavier et sur l'étape choisie ---- */
-.mk .rail-acts {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  display: flex;
-  opacity: 0;
-}
-.mk .rail-li:hover .rail-acts,
-.mk .rail-li:has(:focus-visible) .rail-acts,
-.mk .rail-li:has(.step[aria-current='step']) .rail-acts,
-.mk .rail-li:has(.menu-trigger[aria-expanded='true']) .rail-acts {
-  opacity: 1;
-}
-.mk .rail-acts :is(.rail-act, .menu-trigger) {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--fd-color-text-muted);
-  cursor: pointer;
-}
-.mk .rail-acts :is(.rail-act, .menu-trigger):hover,
-.mk .rail-acts .menu-trigger[aria-expanded='true'] {
-  background: var(--fd-color-nav-active);
-  color: var(--fd-color-text);
-}
-.mk .rail-acts :is(.rail-act, .menu-trigger):focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
-/* Lot B : les deux actions se posent sur la ligne des icônes, en bas à droite ; le nom garde toute la
-   largeur (il n'avait que 55 px : « Catalogue » passait sur deux lignes, « menu Produits » était rogné) */
-.mk .rail-li .step .icons {
-  padding-right: 64px;
-}
-/* Au survol et au focus clavier, la poignée (GripVertical, 16 px) remplace le numéro, à sa place */
-.mk .step .grip {
-  left: 9px;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  color: var(--fd-color-text-muted);
-}
-.mk .step .grip svg {
-  width: 16px;
-  height: 16px;
-}
-.mk .rail-li:hover .step .grip,
-.mk .step:focus-visible .grip {
-  opacity: 1;
-}
-.mk .rail-li:hover .step .n,
-.mk .step:focus-visible .n {
-  visibility: hidden;
-}
 
 /* ---- Lot 3 : bascule de la colonne Étapes et rail de 48 px (pastilles numérotées de 32 px) ---- */
 /* COL-02 (COMP-01 §19) : la colonne Étapes prend la largeur choisie à la poignée de son bord */
@@ -3204,98 +2874,6 @@
 .mk .ed-body > .rail.rail--collapsed {
   flex-basis: 48px;
   width: 48px;
-}
-/* Repliée : pas d'en-tête (le nom de la colonne est celui de sa poignée et de sa liste) */
-.mk .rail--collapsed .rail-head {
-  display: none;
-}
-/* Repliée : « Ajouter un quiz » (ou le quiz) est une icône de 32 px en bas du rail */
-.mk .rail--collapsed .rail-quiz {
-  align-self: flex-start;
-  width: 32px;
-  height: 32px;
-  margin: 8px;
-  padding: 0;
-  border-radius: 8px;
-  color: var(--fd-color-text-muted);
-}
-.mk .rail--collapsed .rail-quiz::before {
-  display: none;
-}
-.mk .rail--collapsed .rail-quiz > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-.mk .rail--collapsed .rail-foot {
-  padding: 0;
-}
-.mk .rail-pills {
-  display: grid;
-  flex: 1;
-  align-content: start;
-  justify-items: center;
-  gap: 4px;
-  min-height: 0;
-  margin: 0;
-  padding: 0 8px 12px;
-  overflow-y: auto;
-  list-style: none;
-}
-.mk .rail-pill {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--fd-color-border);
-  border-radius: 8px;
-  background: var(--fd-color-surface);
-  color: var(--fd-color-text-muted);
-  font: 500 13px var(--fd-font-sans);
-  cursor: pointer;
-}
-.mk .rail-pill:hover {
-  background: var(--fd-color-nav-hover);
-  color: var(--fd-color-text);
-}
-/* Étape choisie : primary-soft, bord primary */
-.mk .rail-pill[aria-current='step'] {
-  border-color: var(--fd-color-primary);
-  background: var(--fd-color-primary-soft);
-  color: var(--fd-color-primary-soft-text);
-  font-weight: 600;
-}
-.mk .rail-pill:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
-/* « Ajouter une étape » en haut du rail, puis un filet de 24 px */
-.mk .rail-pills__add {
-  position: relative;
-  display: grid;
-  flex: none;
-  align-items: center;
-  justify-items: start;
-  margin-top: -4px;
-  padding: 0 8px 17px;
-}
-.mk .rail-pills__add::after {
-  content: '';
-  position: absolute;
-  bottom: 8px;
-  left: 12px;
-  width: 24px;
-  border-top: 1px solid var(--fd-color-border);
-}
-.mk .rail-pills__add .menu-trigger {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  color: var(--fd-color-text-muted);
 }
 .mk .ed-rail__grp + .ed-rail__grp::before {
   width: 20px;
@@ -3396,6 +2974,666 @@
 /* P3 : aides des champs en 13 px */
 .mk .ed-tool .help {
   font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .ed-tool__why {
+  margin: 0;
+}
+.mk .ed-state__unpub > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fd-color-warning);
+}
+.mk .ed-state__st > i {
+  flex: none;
+}
+/* Sous 1 280 px : l'auteur et son point disparaissent, le statut ne garde que sa pastille ; le bloc de gauche
+   resserre ses écarts (à 1 024 px, la colonne ne fait que 181 px et « Enregistrement… » doit tenir entier) */
+@media (max-width: 1279px) {
+  .mk .ed-bar__l {
+    gap: 4px;
+  }
+  .mk .ed-state__author,
+  .mk .ed-state__author + span[aria-hidden] {
+    display: none;
+  }
+  .mk .ed-state__st {
+    flex: none;
+  }
+  .mk .ed-state__st-txt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+.mk .ed-state__st > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fd-color-text-subtle);
+}
+.mk .ed-state__st.is-pub > i {
+  background: var(--fd-color-success);
+}
+/* Onglets segmentés : 36 px, boutons de 30 px en 13 px */
+.mk .ed-tabs {
+  display: inline-flex;
+  gap: 2px;
+  justify-self: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+}
+.mk .ed-tabs__modes {
+  display: contents;
+}
+.mk .ed-tabs :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fd-color-text-muted);
+  font: 500 13px var(--fd-font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mk .ed-tabs button[aria-checked='true'] {
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  box-shadow: 0 1px 2px rgb(8 10 14 / 0.08);
+}
+.mk .ed-tabs :is(button, a):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.mk .ed-bar__r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+  min-width: 0;
+}
+
+/* ---- Lot 3 : rail d'outils de 48 px et panneau de 320 px (fond du contenu, filets) ---- */
+.mk .ed-rail {
+  flex-basis: 48px;
+  background: var(--fd-color-content-bg);
+}
+.mk .ed-rail__btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+.mk .ed-tool {
+  flex-basis: 320px;
+  width: 320px;
+  background: var(--fd-color-content-bg);
+}
+.mk .ed-tool__head {
+  height: 52px;
+}
+.mk .ed-tool__head h2 {
+  font: 600 15px var(--fd-font-sans);
+}
+/* P4 : segmenté Animation sur toute la largeur du panneau, segments égaux (ALIGN-01) */
+.mk .ed-tool .cap-anim > .segmented {
+  display: flex;
+  width: 100%;
+}
+.mk .ed-tool .cap-anim > .segmented > button {
+  flex: 1;
+  justify-content: center;
+}
+/* P6 : « Supprimer l'étape » en pied fixe du panneau, toujours visible, au-dessus d'un filet */
+.mk .ed-tool .sp-foot {
+  position: sticky;
+  /* Le bas collant se mesure dans la zone de contenu : -16 px pour toucher le bord du panneau */
+  bottom: -16px;
+  z-index: 1;
+  margin: 0 -16px -16px;
+  padding: 16px;
+  border-top: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+}
+
+/* MOTION-01 §2.3 : entrée du panneau d'outil (transform et opacity seulement), en même temps que la
+   scène ; au changement de panneau, seul le contenu passe en fondu. Durées par les jetons : 0 ms en
+   mouvement réduit. */
+.mk .ed-tool.is-entering {
+  animation: ed-tool-in var(--fd-motion-duration-slow) var(--fd-motion-ease-standard) both;
+}
+.mk .ed-tool.is-entering > .ed-tool__body {
+  animation: ed-tool-fade var(--fd-motion-duration-fast) var(--fd-motion-ease-standard) both;
+}
+@keyframes ed-tool-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+@keyframes ed-tool-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* MOTION-01 §2.3 : sortie, l'inverse de l'entrée, en 240 ms (ease-exit), sur la copie posée par ToolPanel */
+.mk .ed-tool.is-leaving {
+  animation: ed-tool-out var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit) both;
+}
+@keyframes ed-tool-out {
+  to {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+
+/* §9 : onglets de la barre de démo avec leur icône (Édition, Aperçu, Analytics, Leads, Visiteurs) */
+.mk .ed-tabs :is(button, a) {
+  gap: 6px;
+}
+.mk .ed-tabs :is(button, a) > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.rail-who {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  z-index: 2;
+  display: inline-flex;
+}
+.rail-who .pr-av + .pr-av {
+  margin-left: -4px;
+}
+/* Puce « Onglet 2 » sous le titre de l'étape (liste des étapes) */
+.rail-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--fd-color-info-soft, #e8f3fa);
+  color: var(--fd-color-info, #155e8a);
+  font-size: 11px;
+  font-weight: 600;
+}
+.rail-warn {
+  color: var(--fd-color-warning);
+}
+.rail-who .pr-av {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+.rail-tab svg {
+  width: 12px;
+  height: 12px;
+}
+.mk .rail-head {
+  height: 32px;
+  flex: none;
+  margin-bottom: 8px;
+  padding: 0 12px;
+}
+.mk .rail-head .t-label {
+  font: 600 14px var(--fd-font-sans);
+}
+.mk .rail-head .subtle {
+  margin-left: 2px;
+  font-weight: 400;
+  color: var(--fd-color-text-muted);
+}
+.mk .rail-foot {
+  flex: none;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border-top: 0;
+}
+.mk .rail-foot .menu-trigger {
+  height: 36px;
+  border-radius: 999px;
+}
+.mk .rail-list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 4px 12px 12px;
+}
+/* Plus de pointillés entre les étapes : les cartes se suivent à 6 px */
+.mk .rail-li + .rail-li .step::before {
+  content: none;
+}
+/* « Ajouter un quiz » : bouton ghost pleine largeur de 36 px, séparé par un filet, en bas */
+.mk .rail-quiz {
+  flex: none;
+  justify-content: center;
+  height: 36px;
+  margin: 12px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 600 14px var(--fd-font-sans);
+  position: relative;
+}
+.mk .rail-quiz::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  right: -12px;
+  left: -12px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .rail-quiz:hover {
+  background: var(--fd-color-nav-hover);
+}
+
+/* ---- P1-1 : actions d'une carte d'étape (« Lire depuis ici » et « … », 28 px) : au survol, au
+   focus clavier et sur l'étape choisie ---- */
+.mk .rail-acts {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  opacity: 0;
+}
+.mk .rail-li:hover .rail-acts,
+.mk .rail-li:has(:focus-visible) .rail-acts,
+.mk .rail-li:has(.step[aria-current='step']) .rail-acts,
+.mk .rail-li:has(.menu-trigger[aria-expanded='true']) .rail-acts {
+  opacity: 1;
+}
+.mk .rail-acts :is(.rail-act, .menu-trigger) {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.mk .rail-acts :is(.rail-act, .menu-trigger):hover,
+.mk .rail-acts .menu-trigger[aria-expanded='true'] {
+  background: var(--fd-color-nav-active);
+  color: var(--fd-color-text);
+}
+.mk .rail-acts :is(.rail-act, .menu-trigger):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* Lot B : les deux actions se posent sur la ligne des icônes, en bas à droite ; le nom garde toute la
+   largeur (il n'avait que 55 px : « Catalogue » passait sur deux lignes, « menu Produits » était rogné) */
+.mk .rail-li .step .icons {
+  padding-right: 64px;
+}
+.mk .rail-li:hover .step .grip,
+.mk .step:focus-visible .grip {
+  opacity: 1;
+}
+.mk .rail-li:hover .step .n,
+.mk .step:focus-visible .n {
+  visibility: hidden;
+}
+/* Repliée : pas d'en-tête (le nom de la colonne est celui de sa poignée et de sa liste) */
+.mk .rail--collapsed .rail-head {
+  display: none;
+}
+/* Repliée : « Ajouter un quiz » (ou le quiz) est une icône de 32 px en bas du rail */
+.mk .rail--collapsed .rail-quiz {
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  margin: 8px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--fd-color-text-muted);
+}
+.mk .rail--collapsed .rail-quiz::before {
+  display: none;
+}
+.mk .rail--collapsed .rail-quiz > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.mk .rail--collapsed .rail-foot {
+  padding: 0;
+}
+.mk .rail-pills {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+.mk .rail-pill {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-muted);
+  font: 500 13px var(--fd-font-sans);
+  cursor: pointer;
+}
+.mk .rail-pill:hover {
+  background: var(--fd-color-nav-hover);
+  color: var(--fd-color-text);
+}
+/* Étape choisie : primary-soft, bord primary */
+.mk .rail-pill[aria-current='step'] {
+  border-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-weight: 600;
+}
+.mk .rail-pill:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* « Ajouter une étape » en haut du rail, puis un filet de 24 px */
+.mk .rail-pills__add {
+  position: relative;
+  display: grid;
+  flex: none;
+  align-items: center;
+  justify-items: start;
+  margin-top: -4px;
+  padding: 0 8px 17px;
+}
+.mk .rail-pills__add::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  width: 24px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .rail-pills__add .menu-trigger {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--fd-color-text-muted);
+}
+.mk .rail-quiz svg {
+  color: inherit;
+}
+.mk .rail-acts svg {
+  width: 16px;
+  height: 16px;
+}
+/* Le champ fichier de « Ajouter une étape » reste dans la page (masqué) ; son bouton est dans le rail */
+.mk .rail--collapsed .rail-list,
+.mk .rail--collapsed .rail-foot > :not(input) {
+  display: none;
+}
+
+/* MEDIA-01 : remplacer la capture par dépôt. Pas de zone visible : la carte de l'étape ou le canevas
+   prennent le pointillé primary et le fond à 7 % pendant le survol avec un fichier */
+.mk .rail-li.is-file-over .step {
+  outline: 2px dashed var(--fd-color-primary);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
+}
+.mk .step {
+  grid-template-columns: 16px 72px minmax(0, 1fr);
+  align-items: center;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+.mk .step:hover {
+  background: var(--fd-color-nav-hover);
+}
+/* Étape choisie : fond du contenu, trait prune de 2 px (bordure et trait intérieur) */
+.mk .step[aria-current='step'] {
+  background: var(--fd-color-content-bg);
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.mk .step .n {
+  padding-top: 0;
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.mk .step .th {
+  width: 72px;
+  height: 46px;
+  aspect-ratio: auto;
+}
+.mk .step .meta {
+  display: grid;
+  gap: 2px;
+}
+.mk .step .meta b {
+  font-size: 13px;
+  line-height: 16px;
+}
+.mk .step .icons {
+  margin-top: 0;
+  color: var(--fd-color-text-muted);
+}
+.mk .step .icons svg {
+  width: 16px;
+  height: 16px;
+}
+/* Au survol et au focus clavier, la poignée (GripVertical, 16 px) remplace le numéro, à sa place */
+.mk .step .grip {
+  left: 9px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  color: var(--fd-color-text-muted);
+}
+.mk .step .grip svg {
+  width: 16px;
+  height: 16px;
+}
+/* Lot B (recette UX §3.3) : vignette d'une étape HTML, rendu réduit de la page copiée */
+.mk .step .th-html {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #fff;
+}
+.mk .step .th-html iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* Le type « HTML » en pastille dans le coin de la vignette */
+.mk .step .th-kind {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: var(--fd-radius-xs);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-muted);
+  box-shadow: 0 0 0 1px var(--fd-color-border);
+}
+/* Nom de l'étape : deux lignes au plus, jamais coupé net ; « Écran · Partie » sur deux lignes */
+.mk .step .rail-name {
+  display: grid;
+  min-width: 0;
+}
+.mk .step .meta b {
+  overflow-wrap: break-word;
+}
+.mk .step .rail-screen {
+  overflow: hidden;
+  font: 400 12px / 16px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mk .step .meta b.rail-part {
+  font-size: 14px;
+  line-height: 18px;
+  -webkit-line-clamp: 1;
+}
+.br-rule {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+}
+.br-else {
+  background: transparent;
+  border: 1px dashed var(--fd-color-border-strong);
+}
+.th-tocapture svg {
+  width: 14px;
+  height: 14px;
+}
+.mk .sp-foot {
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .sp-delete {
+  color: var(--fd-color-danger);
+}
+.menu-soon-text {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+
+/* L49 §3 : « Sécurité de la page » (statut en point de 8 px et texte, sans badge ni fond) */
+.hsec-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.hsec-status .link-button {
+  margin-left: auto;
+}
+.hsec-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.hsec-dot.is-safe {
+  background: var(--fd-color-success);
+}
+.hsec-dot.is-removed {
+  background: var(--fd-color-warning);
+}
+.hsec-dot.is-partial {
+  background: var(--fd-color-text-muted);
+}
+.hsec-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.hsec-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.hsec-n {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* L49 §4 : « Liens externes · n » (texte, adresse complète en chasse fixe, interrupteur) */
+.xlinks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.xlinks-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.xlinks-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.xlinks-text b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.xlinks-text code {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.xlinks-reason {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.xlinks-blocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fd-color-danger);
+}
+.hsec-gsb-off > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.hsec-when {
+  flex-basis: 100%;
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+}
+/* Retour UX R2 : l'état de l'interrupteur reste sous le nom du lien dans la hiérarchie */
+.xlinks-switch .fd-switch__text {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+/* Retour UX R3 : source de la vérification sous la liste des compteurs */
+.hsec .hsec-note {
+  margin: 4px 0 0;
+  font-size: 12px;
   color: var(--fd-color-text-muted);
 }
 
@@ -4195,122 +4433,8 @@
 .publish-todo .help {
   margin: 0;
 }
-.mk .ed-tool__why {
-  margin: 0;
-}
-.mk .ed-state__unpub > i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--fd-color-warning);
-}
 .hsec .help {
   margin: 6px 0 0;
-}
-.mk .ed-state__st > i {
-  flex: none;
-}
-/* Sous 1 280 px : l'auteur et son point disparaissent, le statut ne garde que sa pastille ; le bloc de gauche
-   resserre ses écarts (à 1 024 px, la colonne ne fait que 181 px et « Enregistrement… » doit tenir entier) */
-@media (max-width: 1279px) {
-  .mk .ed-bar__l {
-    gap: 4px;
-  }
-  .mk .ed-state__author,
-  .mk .ed-state__author + span[aria-hidden] {
-    display: none;
-  }
-  .mk .ed-state__st {
-    flex: none;
-  }
-  .mk .ed-state__st-txt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-}
-.mk .ed-state__st > i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--fd-color-text-subtle);
-}
-.mk .ed-state__st.is-pub > i {
-  background: var(--fd-color-success);
-}
-/* Onglets segmentés : 36 px, boutons de 30 px en 13 px */
-.mk .ed-tabs {
-  display: inline-flex;
-  gap: 2px;
-  justify-self: center;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--fd-color-surface-sunken);
-}
-.mk .ed-tabs__modes {
-  display: contents;
-}
-.mk .ed-tabs :is(button, a) {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--fd-color-text-muted);
-  font: 500 13px var(--fd-font-sans);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.mk .ed-tabs button[aria-checked='true'] {
-  background: var(--fd-color-surface);
-  color: var(--fd-color-text);
-  box-shadow: 0 1px 2px rgb(8 10 14 / 0.08);
-}
-.mk .ed-tabs :is(button, a):focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
-.mk .ed-bar__r {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: end;
-  min-width: 0;
-}
-.mk .rail-quiz svg {
-  color: inherit;
-}
-.mk .rail-acts svg {
-  width: 16px;
-  height: 16px;
-}
-/* Le champ fichier de « Ajouter une étape » reste dans la page (masqué) ; son bouton est dans le rail */
-.mk .rail--collapsed .rail-list,
-.mk .rail--collapsed .rail-foot > :not(input) {
-  display: none;
-}
-
-/* ---- Lot 3 : rail d'outils de 48 px et panneau de 320 px (fond du contenu, filets) ---- */
-.mk .ed-rail {
-  flex-basis: 48px;
-  background: var(--fd-color-content-bg);
-}
-.mk .ed-rail__btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-}
-.mk .ed-tool {
-  flex-basis: 320px;
-  width: 320px;
-  background: var(--fd-color-content-bg);
 }
 
 /* L28-02 : section « Voix off » de l'onglet Étape */
@@ -5083,40 +5207,6 @@
   font: 400 12px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
 }
-.mk .ed-tool__head {
-  height: 52px;
-}
-.mk .ed-tool__head h2 {
-  font: 600 15px var(--fd-font-sans);
-}
-/* P4 : segmenté Animation sur toute la largeur du panneau, segments égaux (ALIGN-01) */
-.mk .ed-tool .cap-anim > .segmented {
-  display: flex;
-  width: 100%;
-}
-.mk .ed-tool .cap-anim > .segmented > button {
-  flex: 1;
-  justify-content: center;
-}
-/* P6 : « Supprimer l'étape » en pied fixe du panneau, toujours visible, au-dessus d'un filet */
-.mk .ed-tool .sp-foot {
-  position: sticky;
-  /* Le bas collant se mesure dans la zone de contenu : -16 px pour toucher le bord du panneau */
-  bottom: -16px;
-  z-index: 1;
-  margin: 0 -16px -16px;
-  padding: 16px;
-  border-top: 1px solid var(--fd-color-border);
-  background: var(--fd-color-surface);
-}
-
-/* MEDIA-01 : remplacer la capture par dépôt. Pas de zone visible : la carte de l'étape ou le canevas
-   prennent le pointillé primary et le fond à 7 % pendant le survol avec un fichier */
-.mk .rail-li.is-file-over .step {
-  outline: 2px dashed var(--fd-color-primary);
-  outline-offset: -2px;
-  background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
-}
 .mk .stage > .stage-drop {
   inset: 8px;
   z-index: 6;
@@ -5181,37 +5271,6 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* MOTION-01 §2.3 : entrée du panneau d'outil (transform et opacity seulement), en même temps que la
-   scène ; au changement de panneau, seul le contenu passe en fondu. Durées par les jetons : 0 ms en
-   mouvement réduit. */
-.mk .ed-tool.is-entering {
-  animation: ed-tool-in var(--fd-motion-duration-slow) var(--fd-motion-ease-standard) both;
-}
-.mk .ed-tool.is-entering > .ed-tool__body {
-  animation: ed-tool-fade var(--fd-motion-duration-fast) var(--fd-motion-ease-standard) both;
-}
-@keyframes ed-tool-in {
-  from {
-    transform: translateX(16px);
-    opacity: 0;
-  }
-}
-@keyframes ed-tool-fade {
-  from {
-    opacity: 0;
-  }
-}
-/* MOTION-01 §2.3 : sortie, l'inverse de l'entrée, en 240 ms (ease-exit), sur la copie posée par ToolPanel */
-.mk .ed-tool.is-leaving {
-  animation: ed-tool-out var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit) both;
-}
-@keyframes ed-tool-out {
-  to {
-    transform: translateX(16px);
-    opacity: 0;
-  }
-}
 .mk .switch.is-off {
   cursor: not-allowed;
 }
@@ -5222,68 +5281,9 @@
 .mk .switch.is-off span::after {
   background: var(--fd-color-text-subtle);
 }
-
-/* §9 : onglets de la barre de démo avec leur icône (Édition, Aperçu, Analytics, Leads, Visiteurs) */
-.mk .ed-tabs :is(button, a) {
-  gap: 6px;
-}
-.mk .ed-tabs :is(button, a) > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-/* Lot B (recette UX §3.3) : vignette d'une étape HTML, rendu réduit de la page copiée */
-.mk .step .th-html {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: #fff;
-}
-.mk .step .th-html iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-/* Le type « HTML » en pastille dans le coin de la vignette */
-.mk .step .th-kind {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 18px;
-  height: 18px;
-  padding: 3px;
-  border-radius: var(--fd-radius-xs);
-  background: var(--fd-color-surface);
-  color: var(--fd-color-text-muted);
-  box-shadow: 0 0 0 1px var(--fd-color-border);
-}
-/* Nom de l'étape : deux lignes au plus, jamais coupé net ; « Écran · Partie » sur deux lignes */
-.mk .step .rail-name {
-  display: grid;
-  min-width: 0;
-}
-.mk .step .meta b {
-  overflow-wrap: break-word;
-}
 /* Lot B : « Adresse affichée » sous « Capturé sur … » */
 .mk .sp-url + .field {
   margin-top: 16px;
-}
-.mk .step .rail-screen {
-  overflow: hidden;
-  font: 400 12px / 16px var(--fd-font-sans);
-  color: var(--fd-color-text-muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.mk .step .meta b.rail-part {
-  font-size: 14px;
-  line-height: 18px;
-  -webkit-line-clamp: 1;
 }
 
 /* L60 §3 : étape arrivée de l'extension, « Nouvelle » en vert jusqu'à sa première modification */
