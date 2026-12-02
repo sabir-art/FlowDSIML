@@ -15,6 +15,15 @@ describe('L25-13 : titre de la page personnalisée', () => {
     expect(personalTitle('{{first_name}}', {}, 'Créer un rapport')).toBe('Créer un rapport');
     expect(personalTitle('Aide {{x}}', {}, 'Démo')).toBe('Aide');
   });
+  it('L46 : repli de la pastille pris quand la valeur manque', () => {
+    expect(personalTitle('Votre démo, {{company|votre structure}}', { company: 'Acme' }, 'Démo')).toBe(
+      'Votre démo, Acme',
+    );
+    expect(personalTitle('Votre démo, {{company|votre structure}}', {}, 'Démo')).toBe(
+      'Votre démo, votre structure',
+    );
+    expect(personalTitle('Votre démo, {{company|}}', {}, 'Démo')).toBe('Votre démo');
+  });
 });
 
 describe('L46 : variables prédéfinies', () => {
