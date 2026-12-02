@@ -33,7 +33,8 @@ const deps: Deps = {
     return error || !data ? { ok: false, reason: 'not_found' } : (data as Reserve);
   },
   async undo(invitationId) {
-    await admin.rpc('invite_send_undo', { p_invitation: invitationId });
+    // INVITE-01 §7.1 : la ligne passe en « Pas envoyée », raison gardée jusqu'au prochain envoi réussi
+    await admin.rpc('invite_send_failed', { p_invitation: invitationId, p_reason: 'unavailable' });
   },
   async invite(email, redirectTo, meta) {
     const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo, data: meta });
