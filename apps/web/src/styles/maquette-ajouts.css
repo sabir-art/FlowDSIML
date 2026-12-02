@@ -148,9 +148,6 @@
 .mk.an {
   background: transparent;
 }
-.mk .chart-card {
-  padding: 20px 24px;
-}
 .mk .funnel {
   display: grid;
   gap: 8px;
@@ -1029,14 +1026,6 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.mk .step .icons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-  color: var(--fd-color-text-subtle);
-  align-items: center;
-}
 .mk .step .icons svg {
   width: 13px;
   height: 13px;
@@ -1513,16 +1502,6 @@
 .mk .th-panel .th-help-top {
   margin: -4px 0 8px;
 }
-/* MEDIA-01 §18.3 : logo en forme étroite (vignette carrée de 72 px, actions et aide à droite) */
-.mk .th-panel .logo-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.mk .th-panel .logo-block .logo-preview {
-  width: 72px;
-  height: 72px;
-}
 .mk .logo-block__main {
   display: flex;
   flex: 1;
@@ -1547,11 +1526,6 @@
   /* Boutons secondaires en pilule, comme ailleurs */
   border-radius: 999px;
   width: 100%;
-}
-.mk .logo-block__acts .logo-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
 }
 .mk .logo-block__err {
   font-size: 13px;
@@ -1630,9 +1604,6 @@
   font: inherit;
   text-align: left;
 }
-.mk .sp-panel .sp-item:hover {
-  background: var(--fd-color-surface-hover);
-}
 .mk .sp-panel .sp-url {
   margin-top: 8px;
   word-break: break-all;
@@ -1672,10 +1643,6 @@
 .mk .step--form .th--form svg {
   width: 18px;
   height: 18px;
-}
-.mk .step--form .meta .icons {
-  font-size: var(--fd-text-caption-size);
-  color: var(--fd-color-text-muted);
 }
 .mk .field-row .fr-grip {
   display: inline-grid;
@@ -2553,16 +2520,6 @@
   margin-right: 8px;
   vertical-align: -3px;
 }
-.mk .canvas-blur.canvas-blur--solid {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  display: grid;
-  place-items: center;
-}
-.mk .canvas-blur.canvas-blur--pixels {
-  backdrop-filter: blur(5px) contrast(1.2);
-  -webkit-backdrop-filter: blur(5px) contrast(1.2);
-}
 .mk .canvas-mask-text {
   font: 600 12px/1.2 var(--fd-font-sans);
   text-align: center;
@@ -2575,10 +2532,6 @@
   border-radius: 6px;
   box-shadow: 0 0 0 9999px rgb(8 8 8 / 0.38);
   z-index: 2;
-}
-.mk .canvas-zoom.is-live {
-  pointer-events: auto;
-  cursor: move;
 }
 .mk .canvas-zoom:focus-visible {
   outline: none;
@@ -2796,11 +2749,6 @@
 .mk .st-mydata-dlg {
   width: min(520px, calc(100vw - 32px));
 }
-.mk .st-mydata-list {
-  display: grid;
-  gap: 6px;
-  padding-left: 18px;
-}
 .mk .st-mydata-solo {
   margin: 8px 0;
 }
@@ -3005,26 +2953,10 @@
   flex-direction: column;
   min-width: 0;
 }
-.mk .inv-results__email {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mk .inv-results__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-}
 .mk .inv-results__status svg {
   width: 14px;
   height: 14px;
   flex: none;
-}
-.mk .inv-results__status.is-sent {
-  color: var(--fd-color-success);
-}
-.mk .inv-results__status.is-failed {
-  color: var(--fd-color-warning);
 }
 /* PAGE-01 : état de publication en tête du contenu de Partager */
 .mk.sh .sh-pub {

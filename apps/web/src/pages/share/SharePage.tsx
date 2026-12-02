@@ -65,9 +65,6 @@ import { centerLinkUrl, centerModuleOf, type CenterModule } from './centerModule
 import { ImportLinksDialog } from './ImportLinksDialog';
 import { COHORT_MAX, cohorts, exportLinks, linkFromRow } from './linksCsv';
 import { downloadText } from '../../lib/download';
-import '../../styles/maquette.css';
-import '../../styles/maquette-ajouts.css';
-import '../../styles/maquette-peau.css';
 import { Status, Select } from '@flowdsiml/ui';
 import { CopyField } from '../../components/CopyField';
 import { Fold } from './Fold';

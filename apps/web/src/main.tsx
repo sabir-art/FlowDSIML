@@ -13,6 +13,10 @@ import { installDialogFocusLoop } from './lib/dialogFocus';
 import { installTooltips } from '@flowdsiml/ui/tooltip';
 import { installTabGlide } from './lib/tabGlide';
 import { installPillGlide } from './lib/pillGlide';
+// Les trois feuilles « maquette » : importées ici une seule fois, avant l'app (même place qu'avant dans la feuille construite)
+import './styles/maquette.css';
+import './styles/maquette-ajouts.css';
+import './styles/maquette-peau.css';
 import { App } from './App';
 
 applyTheme(getTheme());

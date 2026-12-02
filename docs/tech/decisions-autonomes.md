@@ -615,6 +615,38 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
   La liste passe de 295 à 298 classes. C'est le travail d'E3 de la faire redescendre.
 - **`editor.css` reste gelé, à 14 lignes** : c'est un sommaire d'`@import`, aucune règle n'y revient.
 
+## 02/12 : chantier CSS, étape E3 et bilan
+
+- **Lot 1 remplacé** : le lot « classes utilisées hors de l'éditeur » du plan était vide (aucune classe `mode-*`,
+  `preview-*`, `logo-*`, `notes-*` de l'éditeur n'est citée ailleurs). À la place : chaque règle de l'éditeur va dans
+  la feuille de la classe qu'elle définit, au sens du garde.
+- **Lot 2, règles gardées** : 20 règles restent dans `inspector.css`. 17 parce que leur déplacement aurait inversé
+  l'ordre face à une règle de même force ; 3 pour ne pas couper une classe entre deux fichiers. Liste dans
+  `docs/tech/chantier-css/regles-gardees-inspecteur.json`.
+- **Lot 2, place des règles déplacées** : à la fin de la feuille d'arrivée, dans leur ordre d'origine, sous un
+  commentaire « INSPECTOR-01 ». L'ordre est vérifié dans l'ordre réel des feuilles de l'écran Éditeur.
+- **Outils et relectures rangés dans `docs/tech/chantier-css/`** : `scripts/` n'est dans le périmètre que pour le
+  garde. Ces scripts gardent des chemins de la session d'origine ; ce sont des références, pas des commandes prêtes.
+- **Nombre de relectures** : 25 paires de règles relues à la main et 5 classes mortes (`relectures.json`). Mes
+  comptes rendus d'étape donnaient 29 paires : c'était un décompte approximatif.
+- **Familles c et d non traitées** (`maquette-ajouts.css`, `app.css`, classes communes des maquettes) : hors périmètre
+  ou impossibles sans changer un sélecteur. Voir `docs/tech/bilan-css-editeur.md`, sections 6 et 7.
+
+## 02/12 : rangement, chantier C0 (garde et instantané en CI)
+
+Mission élargie au rangement complet par le propriétaire (confirmé dans la session du chantier). Plan :
+`docs/tech/plan-rangement.md`.
+
+- **Adaptation locale, définition retenue dans le garde** : un sélecteur ne « définit » pas sa classe cible quand
+  cette classe est commune et que le sélecteur commence par une classe définie dans le même fichier (`.mk` à part).
+  « Commune » veut dire : définie dans `packages/ui` ou dans une feuille générée depuis les maquettes (`maquette.css`,
+  `maquette-peau.css`). `maquette-ajouts.css` et `app.css` n'en font pas partie, exprès : sinon les classes de
+  l'éditeur qu'ils re-stylent sortiraient de la liste sans être rangées. La liste passe de 266 à 249 classes.
+- **Instantané en CI** : tâche `styles`, lancée seulement sur les branches `claude/chantier*` et `claude/rangement*`.
+  La base de comparaison est le point de départ de la branche sur `main` (`git merge-base`), pas la tête de `main` :
+  un lot du dev intégré entre-temps ne fausse pas la comparaison. Sur `main` et sur les branches de fonctionnalité,
+  la tâche est sautée.
+
 ## 2026-12-02 · INVITE-01 lot C (côté admin)
 
 - **E-mail aux admins** : la demande passe par le résumé horaire existant (notify-email, budget commun, une

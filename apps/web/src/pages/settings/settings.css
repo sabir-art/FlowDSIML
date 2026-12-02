@@ -1,3 +1,26 @@
+/* ===== Compléments à la maquette (venus de styles/maquette-ajouts.css), à garder en tête de feuille ===== */
+.mk .st-mydata-list {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+}
+.mk .inv-results__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk .inv-results__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.mk .inv-results__status.is-sent {
+  color: var(--fd-color-success);
+}
+.mk .inv-results__status.is-failed {
+  color: var(--fd-color-warning);
+}
+
 /* Paramètres, lot 1 de la refonte : gabarit des pages (§11 de retours-client-21-11.md), porté des
    maquettes docs/ux/maquettes/refonte/lot1-parametres. Sections sans carte séparées par des filets,
    rangées « libellé et aide | contrôle », Zone de danger encadrée. Le cadre (navigation, barre de page)

@@ -5,7 +5,10 @@
  * connus (scripts/css-ecarts.json) :
  *   - propriété : une classe définie dans plus de fichiers qu'avant. Un fichier « définit » une classe
  *     quand elle est la cible finale d'un de ses sélecteurs (« .a .b » définit b ; « .b.is-on » définit b,
- *     la première classe de la cible) ;
+ *     la première classe de la cible). Exception décidée par le propriétaire (2 décembre 2026) : adapter une
+ *     classe commune des maquettes dans la feuille d'une zone est permis quand le sélecteur commence par une
+ *     classe de cette zone (« .cap-anim .help » dans la feuille qui définit cap-anim). Les classes communes sont
+ *     celles de packages/ui et des feuilles générées depuis les maquettes (COMMON) ;
  *   - socle : une classe fd-* stylée seule hors de packages/ui (« .fd-btn » ; « .cm-bar .fd-btn » est permis) ;
  *   - éléments nus : un sélecteur sans classe, identifiant ni attribut (« button », « h2 ») hors de packages/ui ;
  *   - taille : un nouveau fichier de plus de 1 500 lignes, ou un fichier gelé (en cours de découpage) qui grossit.
@@ -22,6 +25,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LIST = join(ROOT, 'scripts/css-ecarts.json');
 export const MAX_LINES = 1500;
 const SOCLE = 'packages/ui/src/';
+/** Feuilles des classes communes : le socle et les feuilles générées depuis les maquettes de l'UX. */
+export const COMMON = [SOCLE, 'apps/web/src/styles/maquette.css', 'apps/web/src/styles/maquette-peau.css'];
+const isCommon = (file) => COMMON.some((c) => file.startsWith(c));
 /** Feuilles chargées ensemble : une classe n'entre en conflit qu'à l'intérieur d'une même application. */
 export const BUNDLES = {
   web: ['apps/web/src', 'packages/ui/src', 'packages/orb/src', 'packages/player-core/src'],
@@ -119,6 +125,8 @@ export function analyse(selector) {
   const target = classes(last);
   return {
     defines: target[0] ?? null,
+    // première classe du sélecteur, « .mk » (racine des écrans des maquettes) mise à part
+    first: classes(flat(selector)).find((c) => c !== 'mk') ?? null,
     fdAlone: target.some((c) => c.startsWith('fd-')) && all.every((c) => c.startsWith('fd-')),
     bare: all.length === 0 && !/[#[]/.test(selector),
   };
@@ -164,17 +172,36 @@ export function measure(files) {
   const nus = new Set();
   const taille = {};
   const lignes = {};
+  // Première lecture : sélecteurs de chaque fichier, classes définies par fichier, classes communes
+  const read = {};
+  const defs = {};
+  const common = new Set();
+  for (const [file, { css }] of Object.entries(files)) {
+    read[file] = parseSelectors(css).map(({ selector }) => ({ selector, ...analyse(selector) }));
+    defs[file] = new Set(read[file].map((a) => a.defines).filter(Boolean));
+    if (isCommon(file)) for (const c of defs[file]) common.add(c);
+  }
+  /** Adaptation locale permise : classe commune en cible, sélecteur ouvert par une classe propre à ce fichier. */
+  const adapts = (file, a) =>
+    !isCommon(file) &&
+    common.has(a.defines) &&
+    a.first !== null &&
+    a.first !== a.defines &&
+    !a.first.startsWith('fd-') &&
+    !common.has(a.first) &&
+    defs[file].has(a.first);
   for (const [file, { css, bundles }] of Object.entries(files)) {
     const n = css.split('\n').length - (css.endsWith('\n') ? 1 : 0);
     lignes[file] = n;
     if (n > MAX_LINES) taille[file] = n;
     const inSocle = file.startsWith(SOCLE);
-    for (const { selector } of parseSelectors(css)) {
-      const a = analyse(selector);
+    for (const a of read[file]) {
+      const { selector } = a;
       if (!inSocle && a.fdAlone) socle.add(`${file} | ${selector}`);
       if (!inSocle && a.bare) nus.add(`${file} | ${selector}`);
       // Une classe fd-* n'a de propriétaire que dans le socle ; ailleurs c'est une adaptation (contrôle « socle »)
       if (!a.defines || (a.defines.startsWith('fd-') && !inSocle)) continue;
+      if (adapts(file, a)) continue;
       for (const b of bundles) ((owners[a.defines] ??= {})[b] ??= new Set()).add(file);
     }
   }

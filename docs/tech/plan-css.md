@@ -81,6 +81,13 @@ Trois faits décident de la méthode.
 
 **Règle 3 : adapter sans peser.** Quand une zone doit adapter une classe commune, elle écrit `:where(.cm-bar) .fd-btn`. La partie entre `:where()` ne compte pas dans la force du sélecteur : l'adaptation reste locale sans gagner en priorité sur le reste. `:where()` est pris en charge par tous les navigateurs depuis 2021.
 
+**Règle 3 bis, décidée par le propriétaire le 2 décembre 2026 : l'adaptation locale est permise.** Une zone peut
+adapter une classe commune des maquettes (`help`, `field`, `btn`…) dans sa propre feuille, à condition que le
+sélecteur commence par une classe de cette zone : `.cap-anim .help` dans la feuille qui définit `cap-anim`. Le garde
+ne compte plus ce cas comme un écart. Il reste strict sur le reste : `.help` seule dans une feuille de zone, ou une
+zone qui style la classe d'une autre zone, sont refusées. Les classes communes sont celles de `packages/ui` et des
+feuilles générées depuis les maquettes (`maquette.css`, `maquette-peau.css`).
+
 **Règle 4 : les maquettes restent intactes.** Les fichiers générés ne sont pas touchés, les noms de classes de l'UX non plus. Quand une maquette apporte un nom déjà pris (par exemple `mode`), la collision est signalée par le garde et se règle à la source, avec l'UX, pas par une retouche dans l'app.
 
 **Ce que la méthode ne fait pas.** Elle ne renomme aucune classe, ne change aucun sélecteur existant pendant les déplacements, et n'introduit aucun outil de construction nouveau.

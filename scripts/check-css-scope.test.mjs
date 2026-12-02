@@ -107,3 +107,27 @@ test('la liste accepte les écarts connus, refuse les nouveaux, réclame le retr
   assert.deepEqual(shrunk.taille, {});
   assert.deepEqual(nextList(better, known, true), { gel: {}, taille: {}, propriete: {}, socle: [], nus: [] });
 });
+
+test('adaptation locale d\u2019une classe commune des maquettes : permise si le sélecteur commence par une classe de la zone', () => {
+  const m = measure({
+    'apps/web/src/styles/maquette.css': web('.mk .help { } .mk .field { }'),
+    // cap-anim est définie ici : « .cap-anim .help » adapte help, ne la définit pas
+    'apps/web/src/zone/capture.css': web(
+      '.cap-anim { } .cap-anim .help { } .mk .cap-anim > .field + .field { }',
+    ),
+    // « .help » seule, ou précédée d\u2019une classe définie ailleurs : c\u2019est encore un écart
+    'apps/web/src/zone/autre.css': web('.help { }'),
+    'apps/web/src/zone/panneaux.css': web('.cap-anim .field { } .pan { }'),
+  });
+  assert.deepEqual(m.propriete, { help: 2, field: 2 });
+  assert.deepEqual(m.fichiers.help, ['apps/web/src/styles/maquette.css', 'apps/web/src/zone/autre.css']);
+  assert.deepEqual(m.fichiers.field, ['apps/web/src/styles/maquette.css', 'apps/web/src/zone/panneaux.css']);
+});
+
+test('une classe de zone stylée depuis une autre zone reste un écart, même préfixée', () => {
+  const m = measure({
+    'apps/web/src/zone/a.css': web('.za { } .za .zb-item { }'),
+    'apps/web/src/zone/b.css': web('.zb-item { }'),
+  });
+  assert.deepEqual(m.propriete, { 'zb-item': 2 });
+});

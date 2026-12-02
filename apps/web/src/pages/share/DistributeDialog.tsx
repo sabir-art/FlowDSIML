@@ -70,9 +70,6 @@ import {
 import { clearScormJob, getScormJob, startScormJob, useScormJob } from './scormJobs';
 import { OfflinePanel } from './OfflinePanel';
 import type { PassCriterion, ScormOptions, ScormVersion } from './scormPackage';
-import '../../styles/maquette.css';
-import '../../styles/maquette-ajouts.css';
-import '../../styles/maquette-peau.css';
 import './distribute.css';
 import { Status, Select } from '@flowdsiml/ui';
 import { TrainingSection } from './TrainingCard';
