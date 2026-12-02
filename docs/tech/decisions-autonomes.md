@@ -532,3 +532,16 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Types** : `database.ts` est un fichier généré, non modifié à la main ; la RPC n'est pas encore appelée par l'app
   (lot B). Régénération demandée au chef.
 
+
+## 2026-12-02 · Types régénérés depuis les migrations
+
+- **Générateur** : supabase CLI 3.5.0, `gen types typescript --db-url` sur la base de `supabase/tests/local/run.sh`
+  (toutes les migrations). La pile `--local` (Docker Supabase complet) n'existe pas dans la session.
+- **Arguments `null`** : le générateur type les arguments des fonctions SQL sans `null`. L'ancien fichier avait été
+  retouché à la main. Remplacer `null` par `undefined` changerait le sens (argument omis, valeur par défaut :
+  90 jours pour `create_api_key`, par exemple). `index.ts` rend donc tous les arguments nullables, sans toucher
+  au fichier généré.
+- **Colonnes remplies par trigger** : `step_comments.demo_id`, `step_comments.workspace_id` et
+  `demo_pages.workspace_id` sont obligatoires mais remplies par un trigger « before insert ». `index.ts` les rend
+  facultatives à l'insertion.
+- **jsonb `not null`** : typées `NonNullable<Json>` ; les conversions de l'app et de l'extension visent ce type.

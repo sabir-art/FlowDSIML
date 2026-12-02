@@ -52,7 +52,7 @@ export async function sendVideo(
       title: (v.title || 'Nouvelle démo').slice(0, 160),
       created_by: user.id,
       device: v.device,
-      viewport: v.viewport as unknown as Json,
+      viewport: v.viewport as unknown as NonNullable<Json>,
     })
     .select('id')
     .single();
@@ -94,7 +94,7 @@ export async function sendVideo(
       hasVoice: v.hasVoice,
       captionsDefault: false,
       autoplayMuted: true,
-    } as unknown as Json,
+    } as unknown as NonNullable<Json>,
   });
   if (ins.error) {
     // Étape refusée (quota, fichier absent) : la vidéo déposée est retirée

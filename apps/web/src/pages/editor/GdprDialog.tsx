@@ -127,7 +127,7 @@ export function GdprDialog({
   const sum = gdprSummary(steps);
   // L49 §3 : pages HTML analysées (information, ne bloque pas la publication)
   const scanned = steps.flatMap((s) => {
-    const r = s.kind === 'html' ? stepSecurity({ html_meta: s.html_meta ?? null }) : null;
+    const r = s.kind === 'html' && s.html_meta ? stepSecurity({ html_meta: s.html_meta }) : null;
     return r ? [htmlSecurityStatus(r)] : [];
   });
   const ready = reviewed && fictional;
