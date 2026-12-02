@@ -1,4 +1,4 @@
-import { normUrl, siteSummary } from '@/lib/linkedPages';
+import { siteSummary } from '@/lib/linkedPages';
 import {
   currentPage,
   nextPass,
@@ -31,6 +31,7 @@ import { strings } from '@/lib/i18n';
 import { PENDING_MEDIA_KEY, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
 import { fetchAsset } from '@/lib/assetFetch';
 import { EMPTY, getState, setState } from '@/lib/recordingState';
+import { sameAddress, samePage } from '@/lib/pageAddress';
 import { handleClick } from '@/lib/clickCapture';
 import { openAccessPage, unblockMedia } from '@/lib/accessPage';
 import { ensureOffscreen, closeOffscreen } from '@/lib/offscreen';
@@ -460,11 +461,6 @@ async function onHtmlBar(
   return null;
 }
 
-/** Pages liées : même page (barre finale et ancre seule ignorées, route « #/… » gardée). */
-function samePage(a: string, b: string): boolean {
-  return normUrl(a) === normUrl(b) || sameAddress(a, b);
-}
-
 /**
  * Pages liées, variante B : applique l'état de la série et ouvre la page suivante dans l'onglet capturé
  * (la barre la capture à son chargement). Une page qui ne se charge pas dans le délai est en échec.
@@ -490,17 +486,6 @@ async function seriesGo(series: Series): Promise<RecordingStatus> {
     await browser.tabs.update(st.tabId, { url: cur.url }).catch(() => undefined);
   }
   return st;
-}
-
-/** Même page, hors ancre (la copie menu ouvert garde l'adresse de la page). */
-function sameAddress(a: string, b: string): boolean {
-  try {
-    const x = new URL(a);
-    const y = new URL(b);
-    return x.origin === y.origin && x.pathname === y.pathname && x.search === y.search;
-  } catch {
-    return false;
-  }
 }
 
 /** Attend qu'un onglet ait fini de charger (30 s au plus). */
