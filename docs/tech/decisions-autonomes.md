@@ -379,3 +379,19 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Coin de l'orbe et badge d'état (recette UX du 02/12)** : les 16 px se comptent depuis l'élément le plus à
   l'extérieur. Le badge ▷ déborde du globe de 4 px (5 px en petite taille), à droite et en bas : les coins de
   droite et du bas en tiennent compte. L'e2e mesure le globe et le badge ensemble.
+
+## 02/12 · Inventaire UX : L46 et L65 (variables par leur nom)
+
+- **Titre de la page personnalisée (L46 §3)** : champ à variables sur une ligne (« Variable », pastilles), comme le
+  sujet d'une relance. La pastille insérée porte son repli (`{{company|votre structure}}`, syntaxe L46).
+- **Repli dans le titre** : `personalTitle` (packages/core) ignorait la syntaxe de repli et affichait
+  `{{company|…}}` tel quel. Il la lit maintenant : la valeur, sinon le repli, sinon la variable est retirée avec
+  ses mots de liaison, comme avant (test unitaire ajouté). Le lecteur public s'en sert aussi.
+- **Nouveau lien personnalisé (L65 §4)** : chaque valeur de variable porte le libellé de la variable, jamais sa clé.
+- **Réglages › Variables** : chaque ligne nomme la variable par sa pastille (libellé). Le **résumé** de la section
+  garde `{{company}}`, comme la maquette INSPECTOR v1.1 (`#reglages`, « {{company}}, {{first_name}} ») :
+  contradiction avec L46 (« jamais la clé »), soumise à l'UX.
+- **Recherche et remplacement de l'éditeur** : non modifiée. L46 exclut les champs de recherche des pastilles, et
+  la recherche porte sur le texte stocké (`{{first_name}}` est un exemple de recherche) : point soumis à l'UX.
+- `SharePage.tsx` dépasse 600 lignes : les champs de variables d'un lien sont sortis dans `LinkVarFields.tsx`
+  (commit de déplacement seul) avant d'y toucher.
