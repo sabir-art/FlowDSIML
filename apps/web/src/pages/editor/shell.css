@@ -742,7 +742,7 @@
   border-color: var(--fd-color-primary);
   box-shadow: inset 0 0 0 1px var(--fd-color-primary);
 }
-/* D3 : sous 1 280 px, titre et pastille de statut sur une ligne ; le titre cède la place (« … ») */
+/* D3 : ligne du titre ; la pastille n'y monte qu'en repli (colonne trop étroite, voir plus bas) */
 .mk .ed-tt__line {
   display: flex;
   align-items: center;
@@ -938,12 +938,30 @@
   border-radius: 50%;
   background: var(--fd-color-warning);
 }
-/* Sous 1 280 px : l'auteur et son point disparaissent, le statut garde sa pastille (D3) ; le bloc de gauche
-   resserre ses écarts (à 1 024 px, la colonne ne fait que 181 px et « Enregistrement… » doit tenir entier) */
+/* Sous 1 280 px : le bloc de gauche resserre ses écarts */
 @media (max-width: 1279px) {
   .mk .ed-bar__l {
     gap: 4px;
   }
+}
+/* D3 : la ligne d'état « auteur · pastille · Enregistrement… » demande environ 260 px de colonne (l'auteur cède sa
+   place, « … ») ; c'est le cas dès 1 024 px depuis que les onglets passent en icônes. En dessous (repli), la pastille
+   monte sur la ligne du titre et l'auteur disparaît. Une seule pastille est affichée. */
+.mk .ed-bar__l {
+  container: ed-left / inline-size;
+}
+.mk .ed-tt__badge {
+  display: none;
+  flex: none;
+}
+.mk .ed-state__pub {
+  display: contents;
+}
+@container ed-left (max-width: 269px) {
+  .mk .ed-tt__badge {
+    display: inline-flex;
+  }
+  .mk .ed-state__pub,
   .mk .ed-state__author,
   .mk .ed-state__author + span[aria-hidden] {
     display: none;

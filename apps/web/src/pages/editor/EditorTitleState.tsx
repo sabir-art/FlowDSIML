@@ -15,7 +15,6 @@ export function EditorTitleState({
   author,
   saveState,
   readOnly,
-  narrowBar,
   onTitle,
 }: {
   title: string;
@@ -26,8 +25,6 @@ export function EditorTitleState({
   author: string | null;
   saveState: SaveState;
   readOnly: boolean;
-  /** Sous 1 280 px : la pastille de statut monte sur la ligne du titre (D3). */
-  narrowBar: boolean;
   onTitle: (title: string) => void;
 }) {
   const { t } = useTranslation();
@@ -65,16 +62,13 @@ export function EditorTitleState({
   );
   return (
     <div className="ed-tt" data-gap-exempt="">
-      {/* D3 : sous 1 280 px, la pastille monte sur la ligne du titre : la ligne d'état garde
-          « Enregistrement… » entier (SAVE-01) dans les 181 px de la colonne à 1 024 px ; le titre cède la place */}
-      {narrowBar ? (
-        <div className="ed-tt__line">
-          {field}
-          {badge}
-        </div>
-      ) : (
-        field
-      )}
+      {/* D3 : la pastille est sur la ligne d'état (auteur · pastille · Enregistré). Repli, quand la colonne est trop
+          étroite pour cette ligne (requête de conteneur, shell.css) : la pastille monte sur la ligne du titre et
+          l'auteur disparaît, pour que « Enregistrement… » reste entier (SAVE-01). Une seule des deux est affichée. */}
+      <div className="ed-tt__line">
+        {field}
+        <span className="ed-tt__badge">{badge}</span>
+      </div>
       {/* L48-E §6 : état en texte : auteur · statut · « Enregistré » */}
       <span className="ed-state" data-gap-exempt="">
         {author && (
@@ -83,12 +77,10 @@ export function EditorTitleState({
             <span aria-hidden="true">·</span>
           </>
         )}
-        {!narrowBar && (
-          <>
-            {badge}
-            <span aria-hidden="true">·</span>
-          </>
-        )}
+        <span className="ed-state__pub">
+          {badge}
+          <span aria-hidden="true">·</span>
+        </span>
         {/* SAVE-01 : l'état d'enregistrement n'est jamais coupé ni masqué ; icône d'état ; en échec, texte
             court à l'écran, texte entier annoncé (sr-only) et en infobulle */}
         <span
