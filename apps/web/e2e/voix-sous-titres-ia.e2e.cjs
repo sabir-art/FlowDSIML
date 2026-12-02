@@ -799,6 +799,19 @@ function prepare(over = {}) {
       new RegExp(`Disponible à nouveau le 1er ${nextMonth}\\.`).test(vText),
     `Quota de voix : « Limite atteinte », chiffres et 1er ${nextMonth} (${vText})`,
   );
+  {
+    // MODAL-01 : une seule taille de bouton dans le pied, 40 px, même ouverte depuis un panneau
+    const hs = await limit
+      // offsetHeight : hauteur de mise en page, sans le léger zoom de l'animation d'ouverture
+      .locator('a.fd-btn, button.fd-btn')
+      .evaluateAll((els) =>
+        els.filter((e) => e.closest('footer, .fd-modal__foot')).map((e) => e.offsetHeight),
+      );
+    ok(
+      hs.length >= 1 && hs.every((h) => h === 40),
+      `Quota de voix : boutons du pied de 40 px (${hs.join(', ')})`,
+    );
+  }
   await shot('l30-13-quota-voix');
   await limit.getByRole('button', { name: 'Fermer' }).click();
   await limit.waitFor({ state: 'detached' });
