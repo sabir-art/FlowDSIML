@@ -549,7 +549,18 @@ export function Canvas({
           role="button"
           tabIndex={0}
           data-canvas-item=""
-          aria-label={t('editor.blurN', { n: i + 1 })}
+          // 2.5.3 : le nom accessible contient le texte visible (étiquette Flou / Masque, texte du masque)
+          aria-label={[
+            t('editor.blurN', { n: i + 1 }),
+            selection.kind === 'blur' && selection.index === i
+              ? b.style === 'solid'
+                ? t('editor.maskTag')
+                : t('editor.blurTag')
+              : null,
+            b.style === 'solid' && b.text ? b.text : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           aria-pressed={selection.kind === 'blur' && selection.index === i}
           onKeyDown={(e) => onItemKey(e, 'blur', '', i)}
           style={{
