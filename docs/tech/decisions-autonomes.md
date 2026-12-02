@@ -518,3 +518,36 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   L'e2e mouvement vérifie ce fondu (0,12 s, opacité seule) au lieu de « aucune animation ». Les toasts n'ont pas
   d'animation : rien à changer.
 
+
+## 02/12 : chantier CSS, étape 0 (outillage)
+
+Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étape.
+
+- **Garde `scripts/check-css-scope.mjs`** : branché dans `ci.yml` (tâche « Lint, types, tests, build »). Il n'est pas
+  ajouté à `pnpm lint` : `package.json` est hors du périmètre du chantier. En local : `node scripts/check-css-scope.mjs`.
+- **Ce que « définir une classe » veut dire** : la classe est la cible finale d'un sélecteur (`.a .b` définit `b`), et
+  seule la première classe de la cible compte (`.b.is-on` définit `b`). Le conflit se mesure par application (web,
+  lecteur, extension), pas sur tout le dépôt. D'où 293 classes en écart, et non les 502 du plan, qui comptait toute
+  classe citée dans deux fichiers.
+- **Liste des écarts `scripts/css-ecarts.json`** : un nombre de fichiers par classe, pas leurs noms. Un déplacement de
+  fichier ne la change donc pas. `--update` ne fait que retirer ; `--init` réécrit tout (retour arrière seulement).
+- **`editor.css` gelé à 5 300 lignes** dès maintenant (clé `gel`) : une règle nouvelle de l'éditeur va dans la feuille
+  de sa sous-fonction. Les cinq autres fichiers de plus de 1 500 lignes sont tolérés tels quels, sans plafond.
+- **Règles CSS imbriquées** : le garde s'arrête avec un message clair s'il en rencontre (aucune aujourd'hui), plutôt
+  que de mal les lire.
+- **Contrôle « fichiers générés » non écrit** : le plan voulait comparer `maquette.css` et `maquette-peau.css` à la
+  sortie de `scripts/maquette-css.py`. Sur `main`, ces deux fichiers ne sont plus la sortie du générateur : ils sont
+  passés par Prettier et `maquette.css` porte une correction manuelle (lien violet sur fond violet). La comparaison
+  échouerait dès le premier jour. À trancher avec l'UX avant d'écrire ce contrôle.
+- **Instantané `apps/web/e2e/styles-instantane.cjs`** : il compare deux builds servis côte à côte (la base et la
+  version à vérifier), écran par écran, au lieu de garder des fichiers d'empreintes. Il n'est pas dans la CI : le
+  périmètre n'autorise `ci.yml` que pour le garde. Il se lance à la main à chaque étape, sur des builds de production
+  (`vite build` puis `vite preview`), parce que l'ordre des feuilles d'un build n'est pas celui du serveur de dev.
+- **Empreinte indépendante de l'ordre** : Chromium n'énumère pas les propriétés personnalisées dans le même ordre d'une
+  page à l'autre. La première version signalait à tort 31 états sur 32.
+- **Preuves de l'étape 0** : l'instantané d'un build comparé à sa copie donne 0 différence sur 416 états (188 248
+  styles d'éléments), deux passages de suite ; 3 puis 1 écrans ont été rouverts une fois (chargement trop lent au premier
+  essai). Une règle modifiée exprès est vue. Le garde passe sur `main` et échoue sur une classe dupliquée d'essai.
+- **Risque R2 mesuré** (un style change-t-il selon l'écran ouvert en premier ?) : arrivée directe comparée à une arrivée
+  depuis la liste des démos, même build, 122 états en clair à 1 440 px. Un seul écart, le chronomètre du présentateur,
+  qui tourne. Aucun effet d'ordre de chargement observé aujourd'hui.
