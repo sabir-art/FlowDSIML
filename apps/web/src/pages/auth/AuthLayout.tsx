@@ -55,10 +55,16 @@ export function AuthLayout({
   aside,
   compact,
   footer = true,
+  lead,
+  titleClassName,
   children,
 }: {
   title: string;
   subtitle?: string;
+  /** INVITE-01 §1 : élément posé entre le logo et le titre (tuile d'icône décorative). */
+  lead?: ReactNode;
+  /** Classe du titre, pour la feuille de la page qui l'utilise. */
+  titleClassName?: string;
   aside?: ReactNode;
   /** Logo plus proche du titre (inscription : 40 px au lieu de 48) */
   compact?: boolean;
@@ -85,7 +91,8 @@ export function AuthLayout({
               <BrandMark size={40} />
             </span>
           </Link>
-          <h1>{title}</h1>
+          {lead}
+          <h1 className={titleClassName}>{title}</h1>
           {subtitle && <p className="muted t-lg auth-sub">{subtitle}</p>}
           {children}
           {/* Pied : la langue (sauf sur l'inscription) et les liens légaux, sur toutes les pages d'accès */}

@@ -6973,5 +6973,54 @@
       "pearl": "Pearl",
       "default": "default"
     }
+  },
+  "invitePage": {
+    "pendingTitle": "Invitation to join {{workspace}}",
+    "back": "Back to home",
+    "request": "Request a new invitation",
+    "requestError": "The request could not be sent. Try again in a moment.",
+    "requestRate": "Too many requests from this connection. Try again in an hour.",
+    "ctx": {
+      "label": "Invitation details",
+      "workspace": "Workspace",
+      "inviter": "Invited by",
+      "email": "Address"
+    },
+    "expired": {
+      "title": "This invitation has expired",
+      "body": "It was valid until {{date}}. Ask {{inviter}} for a new one: your request will reach them in the app and by email.",
+      "bodyAnon": "It was valid until {{date}}. Ask the person who invited you for a new one: your request will reach them in the app and by email."
+    },
+    "revoked": {
+      "title": "This invitation was cancelled",
+      "body": "The {{workspace}} workspace withdrew it. If this is a mistake, ask {{inviter}} for a new one.",
+      "bodyAnon": "The {{workspace}} workspace withdrew it. If this is a mistake, ask the person who invited you for a new one."
+    },
+    "accepted": {
+      "title": "You have already joined {{workspace}}",
+      "body": "This invitation was accepted on {{date}} with your account.",
+      "open": "Open the workspace"
+    },
+    "wrongAccount": {
+      "title": "This invitation is for another account",
+      "body": "It was sent to {{email}}. You are signed in as {{me}}.",
+      "switch": "Switch account",
+      "signOut": "Sign out"
+    },
+    "replaced": {
+      "title": "This link has been replaced",
+      "body": "A more recent invitation was sent to you on {{date}}. Open the latest email from {{app}}."
+    },
+    "invalid": {
+      "title": "This link is not valid",
+      "body": "It may have been copied only in part. Ask the person who invited you for a new link."
+    },
+    "sent": {
+      "title": "Request sent to {{inviter}}",
+      "titleAnon": "Request sent",
+      "body": "You will receive a new invitation email as soon as this person sends it again. You can ask again in 24 hours if nothing arrives.",
+      "alreadyToday": "You already requested a new invitation on {{date}} at {{time}}. You can ask again from {{retry}}.",
+      "alreadyTomorrow": "You already requested a new invitation on {{date}} at {{time}}. You can ask again from {{retry}} tomorrow."
+    }
   }
 }
