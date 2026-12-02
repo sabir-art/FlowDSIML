@@ -112,13 +112,24 @@ export function useDemoEditor(demoId: string) {
 
   // Écrit les modifications en attente avant de quitter la page.
   // Reprise des écritures refusées au retour du réseau.
+  // r075 (décision du client) : confirmation du navigateur en quittant l'éditeur, SEULEMENT quand une écriture a
+  // échoué et attend son nouvel essai (« Non enregistré · nouvel essai automatique ») ; jamais en temps normal
+  const saveStateRef = useRef(saveState);
+  saveStateRef.current = saveState;
   useEffect(() => {
     saves.current.resume();
     const handler = () => void flush();
-    window.addEventListener('beforeunload', handler);
+    const onLeave = (e: BeforeUnloadEvent) => {
+      const unsaved = saveStateRef.current === 'error' && saves.current.pending().length > 0;
+      void flush();
+      if (!unsaved) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onLeave);
     window.addEventListener('online', handler);
     return () => {
-      window.removeEventListener('beforeunload', handler);
+      window.removeEventListener('beforeunload', onLeave);
       window.removeEventListener('online', handler);
       void flush();
       // Page quittée : plus de nouvel essai à minuterie
