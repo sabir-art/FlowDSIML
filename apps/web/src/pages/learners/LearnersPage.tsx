@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +11,6 @@ import {
   Check,
   CircleDot,
   CircleHelp,
-  CircleX,
   Clock,
   Download,
   Eye,
@@ -28,7 +27,7 @@ import {
 } from 'lucide-react';
 import { toCsv } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
-import { Alert, Button, EmptyState, Select, StatusBadge, type StatusTone } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState, Select } from '@flowdsiml/ui';
 import { CenterPreview, LearnersPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { supabase } from '../../lib/supabase';
@@ -57,7 +56,6 @@ import {
   type Filters,
   type LearnerRow,
   type LearnerStatus,
-  type QuizIssue,
   type ProgressData,
   type RawLearner,
   type SortKey,
@@ -65,57 +63,9 @@ import {
 import { COHORT_MAX, cohorts } from '../share/linksCsv';
 import './learners.css';
 import { AppPageHeader } from '../../components/AppPage';
-
-const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const PAGE = 50;
-const NNBSP = String.fromCharCode(0x202f);
-const pct = (r: number) => `${Math.round(r * 100)}${NNBSP}%`;
-
-const STATUS_ICON: Record<LearnerStatus, ReactNode> = {
-  done: <Award {...ICON} />,
-  active: <Clock {...ICON} />,
-  stale: <BellRing {...ICON} />,
-  quiz: <CircleX {...ICON} />,
-};
-// BADGE-01 : pastille de statut (Terminé vert, En cours bleu, À relancer orange, Quiz non validé framboise)
-const STATUS_TONE: Record<LearnerStatus, StatusTone> = {
-  done: 'success',
-  active: 'info',
-  stale: 'attention',
-  quiz: 'danger',
-};
-const STATUS_CLASS: Record<LearnerStatus, string> = {
-  done: 'done',
-  active: 'prog',
-  stale: 'relance',
-  quiz: 'quiz',
-};
-
-export function LearnerBadge({ status, children }: { status: LearnerStatus; children?: ReactNode }) {
-  const { t } = useTranslation();
-  return (
-    <StatusBadge tone={STATUS_TONE[status]} className={`st-badge ${STATUS_CLASS[status]}`}>
-      {children ?? t(`learners.status.${status}`)}
-    </StatusBadge>
-  );
-}
-
-/** Barre de progression d'un apprenant (audit L50 X1 : même couleur, validé ou non ; le statut le dit). */
-function ProgressBar({ value }: { value: number }) {
-  const { t } = useTranslation();
-  return (
-    <span className="lp">
-      <span
-        className="fd-bar fd-bar--h"
-        role="img"
-        aria-label={t('learners.progressAria', { pct: pct(value) })}
-      >
-        <span className="fd-bar__fill" style={{ width: `${Math.round(value * 100)}%` }} />
-      </span>
-      <span>{pct(value)}</span>
-    </span>
-  );
-}
+import { ICON, PAGE, NNBSP, pct, STATUS_ICON, LearnerBadge, ProgressBar } from './learnersParts';
+import { useOverlayFocus } from './useOverlayFocus';
+import { QuizLeft } from './QuizLeft';
 
 type Overlay =
   | { kind: 'fiche'; id: string }
@@ -500,21 +450,6 @@ export function LearnersPage() {
 }
 
 type TFn = ReturnType<typeof useTranslation>['t'];
-
-function QuizLeft({ issue, onGrant }: { issue: QuizIssue; onGrant: () => void }) {
-  const { t } = useTranslation();
-  if (issue.left === 0)
-    return (
-      <span className="l13-quizleft">
-        {t('learners.quiz.exhausted')}{' '}
-        <button type="button" className="l13-link" onClick={onGrant}>
-          {t('learners.actions.grant')}
-        </button>
-      </span>
-    );
-  if (issue.left === null) return null;
-  return <span className="l13-quizleft">{t('learners.quiz.left', { count: issue.left })}</span>;
-}
 
 function filterSummary(t: TFn, d: ProgressData, f: Filters): string {
   const parts: string[] = [];
@@ -1234,53 +1169,6 @@ function FormationView({
       </article>
     </section>
   );
-}
-
-// ---------------------------------------------------------------------------
-// Fenêtres : focus initial, Échap, retour du focus
-// ---------------------------------------------------------------------------
-function useOverlayFocus(onEscape: () => void, active = true) {
-  const ref = useRef<HTMLElement>(null);
-  const back = useRef<Element | null>(null);
-  const esc = useRef(onEscape);
-  esc.current = onEscape;
-  useEffect(() => {
-    back.current = document.activeElement;
-    ref.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    return () => {
-      const el = back.current as HTMLElement | null;
-      if (el?.isConnected) el.focus();
-    };
-  }, []);
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        esc.current();
-      }
-      if (e.key === 'Tab' && ref.current) {
-        const f = [
-          ...ref.current.querySelectorAll<HTMLElement>(
-            'button, input, select, textarea, a[href], [tabindex="0"]',
-          ),
-        ].filter((x) => !x.hasAttribute('disabled'));
-        if (!f.length) return;
-        const first = f[0]!;
-        const last = f[f.length - 1]!;
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [active]);
-  return ref;
 }
 
 // ---------------------------------------------------------------------------
