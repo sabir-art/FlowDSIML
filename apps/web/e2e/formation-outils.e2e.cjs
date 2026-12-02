@@ -3,7 +3,7 @@
  *  - n° 6 : entrée « Quiz » au bas du rail (« Ajouter un quiz » ou questions et seuil).
  *  - n° 7 : bloc « Formation » de Partager : ajout à une formation (formation, position), puis
  *    « Module n de … » ; lien vers le paquet SCORM.
- *  - n° 10 : voix off sous le texte de la bulle, « Étape suivante » après un enregistrement.
+ *  - n° 10 : voix off dans son panneau (plus dans la vue Hotspot), « Étape suivante » après un enregistrement.
  *  - n° 11 : lecteur sous 640 px : zone du hotspot agrandie, « Voir tout l'écran ».
  *  - n° 12 : Apprenants : « Quiz non validé », tentatives restantes, « Accorder une tentative ».
  * Usage : node e2e/formation-outils.e2e.cjs
@@ -13,6 +13,7 @@ const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { learnersFixture } = require('./learners-data.cjs');
 const { pick } = require('./_select.cjs');
+const { openTool } = require('./editor-rail.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -48,23 +49,23 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
         (await quiz.getAttribute('href')).endsWith(`/demos/${DEMO}/quiz`),
       'n° 6 : « Ajouter un quiz » au bas du rail, vers la page Quiz',
     );
-    // n° 10 : bulle sélectionnée, voix off visible sous le texte de la bulle
+    // n° 10 : décision UX (refonte INSPECTOR) : la voix off quitte la vue Hotspot et vit dans son panneau
     await page.locator('.canvas-hotspot').first().click();
     await page.locator('#hs-title').waitFor();
-    const voice = page.locator('.voice-sec');
-    ok((await voice.count()) === 1, 'n° 10 : section Voix off dans la vue Hotspot et bulle');
-    const order = await page.evaluate(() => {
-      const v = document.querySelector('.voice-sec');
-      const body = document.getElementById('hs-body');
-      return !!(v && body && body.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    ok(order, 'n° 10 : placée après le texte de la bulle');
+    ok(
+      (await page.locator('.voice-sec').count()) === 0,
+      'n° 10 : plus de section Voix off dans la vue Hotspot',
+    );
+    await openTool(page, 'voice');
+    const voice = page.locator('[data-tool-panel="voice"] .voice-sec');
+    await voice.waitFor();
+    ok((await voice.count()) === 1, 'n° 10 : section Voix off dans le panneau Voix off');
     // L62 §6 : voix en place = carte (durée, écoute), source toujours visible, « Supprimer » dans le menu ⋯
     const card = voice.locator('.vo-card');
     const more = card.getByRole('button', { name: 'Plus d’actions sur la voix' });
     ok(
       (await card.count()) === 1 &&
-        /\d+:\d{2}/.test(await card.locator('.vo-card__txt').innerText()) &&
+        /\d+:\d{2}/.test(await card.locator('.vo-time').innerText()) &&
         (await card.getByRole('button', { name: /^Écouter/ }).count()) === 1 &&
         (await voice.getByRole('tablist', { name: 'Source de la voix' }).count()) === 1 &&
         (await more.count()) === 1,
@@ -82,7 +83,10 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       /^Étape 2 · /.test(await page.locator('.stage-head .t-caption').first().innerText()),
       'n° 10 : « Étape suivante » ouvre l’étape 2',
     );
-    ok((await page.locator('.voice-sec').count()) === 1, 'n° 10 : la voix off de l’étape 2 est à portée');
+    ok(
+      (await page.locator('[data-tool-panel="voice"] .voice-sec').count()) === 1,
+      'n° 10 : la voix off de l’étape 2 est à portée',
+    );
     await page.context().close();
   }
   {
