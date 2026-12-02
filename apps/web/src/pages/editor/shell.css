@@ -713,7 +713,8 @@
 .mk .ed-tt__h {
   display: flex;
   align-items: center;
-  gap: 2px;
+  /* D3 : crayon à 4 px du titre (la marge intérieure droite du champ, sans écart en plus) */
+  gap: 0;
   min-width: 0;
 }
 /* Titre modifiable sur place : le champ a l'air d'un titre, le crayon dit qu'il se modifie */
@@ -1061,6 +1062,12 @@
   flex: none;
   width: 16px;
   height: 16px;
+}
+/* D3 : sous 1 280 px, onglets inactifs en icônes de 32 px (libellé en infobulle) ; le titre reprend la place */
+.mk .ed-tabs .is-icon {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
 }
 .mk .ed-body > .rail {
   padding: 12px 0 0;
