@@ -47,7 +47,7 @@ import {
   Play,
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, EmptyState, PageHeader, Select, Status } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState, PageHeader, Select, StatusBadge } from '@flowdsiml/ui';
 import { DemosPreview, FolderPreview, SandboxPreview } from '../../components/EmptyPreviews';
 import { TourDialog } from '../../help/TourDialog';
 import { NoMatch } from '../../components/empty/NoMatch';
@@ -740,9 +740,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     !!publishedAt[d.id] &&
     new Date(d.updated_at).getTime() - new Date(publishedAt[d.id]!).getTime() > 2000;
   const statusOf = (d: Demo) => (isModified(d) ? 'modified' : d.status);
-  // Audit L50 X4 : statut en texte avec un point de 8 px (publiée, modifiée, brouillon)
+  // BADGE-01 : pastille de statut (publiée en vert, modifiée en orange, brouillon et archivée en ardoise)
   const toneOf = (d: Demo) =>
-    statusOf(d) === 'published' ? 'success' : statusOf(d) === 'modified' ? 'warning' : 'neutral';
+    statusOf(d) === 'published' ? 'success' : statusOf(d) === 'modified' ? 'attention' : 'neutral';
 
   async function copyLink(d: Demo) {
     try {
@@ -1333,14 +1333,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                               </td>
                             )}
                             <td className="dt-md">
-                              <Status size="sm" tone={toneOf(d)}>
-                                {t(`status.${statusOf(d)}`)}
-                              </Status>
-                              {lockedIds.has(d.id) && (
-                                <Status size="sm" tone="warning" title={t('rules.accessToFixHelp')}>
-                                  {t('rules.accessToFix')}
-                                </Status>
-                              )}
+                              <span className="dt-status">
+                                <StatusBadge tone={toneOf(d)}>{t(`status.${statusOf(d)}`)}</StatusBadge>
+                                {lockedIds.has(d.id) && (
+                                  <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
+                                    {t('rules.accessToFix')}
+                                  </StatusBadge>
+                                )}
+                              </span>
                             </td>
                             <td className="fd-muted dt-xl">
                               {folders.find((f) => f.id === d.folder_id)?.name ?? '—'}
@@ -1413,13 +1413,11 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                             <Menu wide label={t('demos.actions', { title: d.title })} items={menuFor(d)} />
                           </div>
                           <div className="demo-meta">
-                            <Status size="sm" tone={toneOf(d)}>
-                              {t(`status.${statusOf(d)}`)}
-                            </Status>
+                            <StatusBadge tone={toneOf(d)}>{t(`status.${statusOf(d)}`)}</StatusBadge>
                             {lockedIds.has(d.id) && (
-                              <Status size="sm" tone="warning" title={t('rules.accessToFixHelp')}>
+                              <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
                                 {t('rules.accessToFix')}
-                              </Status>
+                              </StatusBadge>
                             )}
                             <span>
                               {/* L48-G §4 : un Sandbox dit toujours son nombre de pages */}

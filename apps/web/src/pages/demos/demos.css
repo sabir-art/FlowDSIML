@@ -1781,6 +1781,12 @@ button.nd-src:focus-visible {
   width: 16px;
   height: 16px;
 }
+/* BADGE-01 : statut et « Accès à régler » côte à côte, avec l'écart de la carte (4 px / 8 px) */
+.dt-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--fd-space-1) var(--fd-space-2);
+}
 .demo-table .fd-status {
   gap: 6px;
   font: 500 12px / 15px var(--fd-font-sans);
