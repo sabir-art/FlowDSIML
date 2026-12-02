@@ -20,7 +20,7 @@ Il s'appuie sur l'existant décrit dans `docs/tech/ia-fournisseurs.md` (L41) et 
 
 | Élément | Où | Ce qu'il fait |
 | --- | --- | --- |
-| Assistant actuel | `apps/web/src/components/ai/AssistantPanel.tsx`, tâche `assistant` de `supabase/functions/ai/lib.ts` | Un seul appel au modèle. Le modèle rend `{ text, changes[] }` (remplacements de textes par id). La personne clique « Appliquer » pour chaque changement. |
+| Assistant actuel | `apps/web/src/assistant/AssistantPanel.tsx`, tâche `assistant` de `supabase/functions/ai/lib.ts` | Un seul appel au modèle. Le modèle rend `{ text, changes[] }` (remplacements de textes par id). La personne clique « Appliquer » pour chaque changement. |
 | Menu des modèles, « Auto », repli | `_shared/ai/assistant.ts` | Modèles proposés par la Console, filtrés par l'espace. Le modèle demandé est contrôlé côté serveur (403 `MODEL`). |
 | Appel au fournisseur | `_shared/ai/providers/anthropic.ts` | SDK `@anthropic-ai/sdk`, effort fixe, repli serveur sur refus, sortie JSON par schéma. |
 | Quotas | `ai_reserve` / `ai_commit` (migration `20261123220000_assistance_ia_audio_separe.sql`), `plans.limits` | Une demande réservée **avant** l'appel : espace activé, fonction cochée, quota mensuel (demandes, jetons), limite du jour par personne. Jetons comptés après l'appel ; rendus sur échec. |
@@ -122,7 +122,7 @@ interface AgentTool<I> {
   - `strict: true` sur chaque outil (arguments conformes au schéma) ;
   - `tool_choice: auto` : les modèles actuels refusent `any` et `tool` forcés ;
   - liste triée par nom, sans date ni identifiant variable, pour que le préfixe `tools` + `system` reste en cache.
-- Exécution côté web : `apps/web/src/components/ai/agent/execute.ts`. Une table `name → (input, editor, ctx)`. Chaque
+- Exécution côté web : `apps/web/src/assistant/agent/execute.ts`. Une table `name → (input, editor, ctx)`. Chaque
   exécuteur n'appelle **que** `useDemoEditor` ou une RPC déjà utilisée par l'interface.
 
 **Capacités « plus tard »** (écart UX 6).
@@ -427,7 +427,7 @@ sur la démo ouverte **depuis le panneau de l'assistant**, et l'écran reste cel
 - Capacité « plus tard » : « Je ne sais pas encore le faire. », puis les étapes pour le faire soi-même.
 
 **Garantie technique** (garde 14)
-- Les exécuteurs (`components/ai/agent/**`) n'importent ni le routeur ni `navigate`. Ils n'écrivent ni `location` ni
+- Les exécuteurs (`assistant/agent/**`) n'importent ni le routeur ni `navigate`. Ils n'écrivent ni `location` ni
   `history`.
 - Ils n'appellent aucune fonction d'ouverture de panneau, d'outil du rail ou de tiroir (`setTool`, `openHelp`…), ni
   `focus()` ou `scrollIntoView()` hors du panneau de l'assistant.
@@ -799,7 +799,7 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
 2. **Classe C ⇒ confirmation** : tout outil dont `base` ou `classOf` peut rendre C refuse de s'exécuter sans jeton de
    confirmation (test sur le registre et sur `execute.ts`). Toute suppression est C dans tous les cas.
 3. **Seuil des 25** : pour chaque outil M qui prend une liste, une entrée de 26 éléments donne C.
-4. Les exécuteurs (`components/ai/agent/**`) n'appellent ni `fetch(` ni `XMLHttpRequest`. Aucun schéma n'a de champ d'URL
+4. Les exécuteurs (`assistant/agent/**`) n'appellent ni `fetch(` ni `XMLHttpRequest`. Aucun schéma n'a de champ d'URL
    à lire. `set_password` n'a aucun champ de valeur.
 5. Liste des outils triée et stable : instantané du préfixe `tools`.
 6. **Chemins d'interface** : chaque clé de `UI_PATHS` existe dans `fr.json` et `en.json` ; 5 éléments au plus par chemin.
@@ -818,7 +818,7 @@ Chaque lot : rapport de vérification « à la place de l'utilisateur » avec ca
     type de donnée personnelle.
 13. **Démo ouverte uniquement** : aucun outil multi-démo, et aucun schéma n'a de champ `demo_id`, `demo_ids` ou
     `workspace_id`.
-14. **Aucune navigation** (§1.9) : les fichiers de `components/ai/agent/**` n'importent ni le routeur ni `navigate`,
+14. **Aucune navigation** (§1.9) : les fichiers de `assistant/agent/**` n'importent ni le routeur ni `navigate`,
     n'écrivent ni `location` ni `history`, n'appellent ni ouverture de panneau, d'outil du rail ou de tiroir, ni `focus()`
     ou `scrollIntoView()` hors du panneau. Le registre n'a aucun outil nommé `open_*`, `go_*` ou `navigate*`. e2e : URL,
     outil du rail et tiroir inchangés après chaque réponse.

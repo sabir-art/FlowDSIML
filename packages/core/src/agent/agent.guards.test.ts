@@ -129,7 +129,7 @@ describe('gardes de l’assistant agent', () => {
   });
 
   it('14 bis. Exécuteurs : ni routeur, ni location, ni history, ni ouverture de panneau, ni focus hors du panneau', () => {
-    const dir = resolve(__dirname, '../../../../apps/web/src/components/ai/agent');
+    const dir = resolve(__dirname, '../../../../apps/web/src/assistant/agent');
     if (!existsSync(dir)) return; // exécuteurs livrés au lot A1
     const bad =
       /react-router|useNavigate|navigate\(|location\.|history\.|setTool\(|openHelp|\.focus\(|scrollIntoView/;

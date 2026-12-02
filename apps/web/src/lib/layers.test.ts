@@ -13,7 +13,7 @@ import {
   reorder,
   resizeRect,
   type ImageLayer,
-} from '../../../lib/layers';
+} from './layers';
 
 const base: ImageLayer = { id: 'a', path: 'ws/demo/a.webp', x: 0.4, y: 0.4, w: 0.2, h: 0.2 };
 
