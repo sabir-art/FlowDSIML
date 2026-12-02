@@ -109,7 +109,8 @@ function prepare(state) {
   ok(
     (await unlinked.isDisabled()) &&
       (await p.locator('#sb-unlinked-h').innerText()) ===
-        'Sans effet sur une page vivante : elle réagit elle-même.' &&
+        // Espace insécable avant « : » (microcopy, lot des espaces typographiques)
+        'Sans effet sur une page vivante\u00a0: elle réagit elle-même.' &&
       (await unlinked.getAttribute('aria-describedby')) === 'sb-unlinked-h',
     'vivant : « Clic sur un élément non relié » grisé, aide « Sans effet sur une page vivante »',
   );
