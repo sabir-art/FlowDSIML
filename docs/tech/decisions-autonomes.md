@@ -996,3 +996,16 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   sont passés sous 600 lignes avec les lots du dev. Rien à faire.
 - **`PresenterPage.tsx` (757 lignes) non découpé** : un seul composant de 675 lignes.
 
+## 2026-12-02 · Rangement D1 : accès aux données de la zone Apprenants
+
+- **`pages/learners/api.ts`** regroupe les 30 appels à Supabase de la zone. Plus aucun composant de la zone
+  n'importe `lib/supabase`.
+- **Chaque fonction rend la requête telle quelle**, sans `async` ni traitement : une requête Supabase ne part qu'au
+  moment où on l'attend, et les composants l'attendent au même endroit qu'avant. Ni l'ordre ni le moment des
+  requêtes ne changent.
+- **Trois mises à jour d'une formation** (titre, description, ordre imposé) passent par une seule fonction
+  `updatePath(id, modification)` ; de même `updatePathModule` pour la position et le caractère obligatoire.
+- **Preuve** : requêtes reçues par le faux Supabase pendant les e2e `learners`, `learners-manage`,
+  `formation-groupes` et `parcours`, comparées avant et après, bruit retiré (identifiants et dates aléatoires) :
+  131 requêtes de la zone, identiques. Outils rangés dans `docs/tech/chantier-css/donnees/`.
+

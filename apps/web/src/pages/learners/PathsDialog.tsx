@@ -5,7 +5,21 @@ import { Building2, ChevronDown, ChevronUp, GraduationCap, Plus, Trash2, X } fro
 import type { Tables } from '@flowdsiml/supabase-types';
 import type { ContentType } from '@flowdsiml/core';
 import { Alert, Button, Select } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import {
+  addPathModule,
+  createStructure,
+  deletePath,
+  deleteStructure,
+  demoVersions,
+  demosOf,
+  pathModulesOf,
+  pathsOf,
+  removePathModule,
+  setStructureDomains,
+  structuresOf,
+  updatePath,
+  updatePathModule,
+} from './api';
 import { loadDemoTypes } from '../../lib/demoTypes';
 import { TypeBadge } from '../../components/TypeBadge';
 import { check, useAction } from '../../lib/useAction';
@@ -59,15 +73,10 @@ export function PathsDialog({
 
   const load = useCallback(async () => {
     const [p, m, d, s] = await Promise.all([
-      supabase.from('paths').select('*').eq('workspace_id', wsId).order('created_at'),
-      supabase.from('path_modules').select('*').eq('workspace_id', wsId).order('position'),
-      supabase
-        .from('demos')
-        .select('id, title, current_version_id, kind')
-        .eq('workspace_id', wsId)
-        .is('deleted_at', null)
-        .order('title'),
-      supabase.from('structures').select('*').eq('workspace_id', wsId).order('name'),
+      pathsOf(wsId),
+      pathModulesOf(wsId),
+      demosOf(wsId),
+      structuresOf(wsId),
     ]);
     const list = (d.data ?? []) as Demo[];
     setPaths(p.data ?? []);
@@ -78,7 +87,7 @@ export function PathsDialog({
     setCurrent((c) => (c && (p.data ?? []).some((x) => x.id === c) ? c : (p.data?.[0]?.id ?? null)));
     const ids = list.map((x) => x.current_version_id).filter((x): x is string => !!x);
     if (ids.length) {
-      const v = await supabase.from('demo_versions').select('id, demo_id, manifest').in('id', ids);
+      const v = await demoVersions(ids);
       const out: Record<string, DemoInfo> = {};
       for (const row of v.data ?? []) {
         const mf = (row.manifest ?? {}) as {
@@ -127,14 +136,7 @@ export function PathsDialog({
   const saved = t('learners.paths.saved');
 
   async function reorder(pathId: string, next: Mod[]) {
-    for (const [i, m] of next.entries())
-      check(
-        await supabase
-          .from('path_modules')
-          .update({ position: i })
-          .eq('path_id', pathId)
-          .eq('demo_id', m.demo_id),
-      );
+    for (const [i, m] of next.entries()) check(await updatePathModule(pathId, m.demo_id, { position: i }));
   }
   const moduleMeta = (demoId: string) => {
     const x = info[demoId];
@@ -172,23 +174,14 @@ export function PathsDialog({
       setError(t('learners.paths.domainLimit'));
       return false;
     }
-    act(
-      async () =>
-        check(
-          await supabase
-            .from('structures')
-            .update({ domains: [...s.domains, r.domain] })
-            .eq('id', s.id),
-        ),
-      saved,
-    );
+    act(async () => check(await setStructureDomains(s.id, [...s.domains, r.domain])), saved);
     return true;
   }
 
   const removeModule = (m: Mod, name: string) =>
     act(
       async () => {
-        check(await supabase.from('path_modules').delete().eq('path_id', m.path_id).eq('demo_id', m.demo_id));
+        check(await removePathModule(m.path_id, m.demo_id));
         await reorder(
           m.path_id,
           list.filter((x) => x.demo_id !== m.demo_id),
@@ -281,11 +274,7 @@ export function PathsDialog({
                       onBlur={(e) => {
                         const v = e.target.value.trim();
                         if (v !== path.title)
-                          act(
-                            async () =>
-                              check(await supabase.from('paths').update({ title: v }).eq('id', path.id)),
-                            saved,
-                          );
+                          act(async () => check(await updatePath(path.id, { title: v })), saved);
                       }}
                     />
                   </div>
@@ -304,13 +293,7 @@ export function PathsDialog({
                       onBlur={(e) => {
                         const v = e.target.value.trim();
                         if (v !== (path.description ?? ''))
-                          act(
-                            async () =>
-                              check(
-                                await supabase.from('paths').update({ description: v }).eq('id', path.id),
-                              ),
-                            saved,
-                          );
+                          act(async () => check(await updatePath(path.id, { description: v })), saved);
                       }}
                     />
                     <span className="fd-help" id="gm-desc-h">
@@ -328,11 +311,7 @@ export function PathsDialog({
                       checked={path.ordered}
                       onChange={(e) => {
                         const v = e.target.checked;
-                        act(
-                          async () =>
-                            check(await supabase.from('paths').update({ ordered: v }).eq('id', path.id)),
-                          saved,
-                        );
+                        act(async () => check(await updatePath(path.id, { ordered: v })), saved);
                       }}
                     />
                     <span className="fd-switch__track" aria-hidden="true" />
@@ -361,13 +340,7 @@ export function PathsDialog({
                                   const v = e.target.checked;
                                   act(
                                     async () =>
-                                      check(
-                                        await supabase
-                                          .from('path_modules')
-                                          .update({ required: v })
-                                          .eq('path_id', path.id)
-                                          .eq('demo_id', m.demo_id),
-                                      ),
+                                      check(await updatePathModule(path.id, m.demo_id, { required: v })),
                                     saved,
                                   );
                                 }}
@@ -436,7 +409,7 @@ export function PathsDialog({
                       act(
                         async () =>
                           check(
-                            await supabase.from('path_modules').insert({
+                            await addPathModule({
                               path_id: path.id,
                               demo_id: demoId,
                               workspace_id: wsId,
@@ -503,10 +476,10 @@ export function PathsDialog({
                             act(
                               async () =>
                                 check(
-                                  await supabase
-                                    .from('structures')
-                                    .update({ domains: s.domains.filter((x) => x !== d) })
-                                    .eq('id', s.id),
+                                  await setStructureDomains(
+                                    s.id,
+                                    s.domains.filter((x) => x !== d),
+                                  ),
                                 ),
                               saved,
                             )
@@ -549,7 +522,7 @@ export function PathsDialog({
                         })
                       )
                         act(
-                          async () => check(await supabase.from('structures').delete().eq('id', s.id)),
+                          async () => check(await deleteStructure(s.id)),
                           t('learners.paths.structureDeleted', { name: s.name }),
                         );
                     }}
@@ -564,7 +537,7 @@ export function PathsDialog({
                   if (!name) return;
                   act(
                     async () => {
-                      check(await supabase.from('structures').insert({ workspace_id: wsId, name }));
+                      check(await createStructure(wsId, name));
                       setNewStructure('');
                     },
                     t('learners.paths.structureAdded', { name }),
@@ -605,7 +578,7 @@ export function PathsDialog({
                 )
                   act(
                     async () => {
-                      check(await supabase.from('paths').delete().eq('id', path.id));
+                      check(await deletePath(path.id));
                       setCurrent(null);
                     },
                     t('learners.paths.deleted', { title: path.title }),
