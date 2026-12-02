@@ -695,3 +695,13 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   par l'UX si la coupure gêne.
 - **Surbrillance** : `surface-selected`, effacée au bout de 2 s en `calc(base × 3)` (600 ms, aucun jeton de
   600 ms), 0 ms en mouvement réduit.
+
+## 2026-12-02 · BADGE-01 (INVITE-01 lot D2) : Démos
+
+- **Libellé « Modifiée » gardé** : la spec liste « Modifications non publiées » en orange. La liste des démos affiche
+  depuis DSH-10 le libellé court « Modifiée » ; changer le texte sort du lot (microcopie). Seule la pastille change.
+- **« Planifiée » et « Lien expiré »** : ces statuts n'existent pas dans la liste des démos aujourd'hui. Rien à convertir.
+- **« Accès à régler »** en orange (arbitrage UX transmis par le chef), à côté du statut. Dans le tableau, les deux
+  pastilles sont dans `.dt-status`, avec l'écart de la carte (4 px / 8 px).
+- **Test** : `e2e/badge-statuts.e2e.cjs` regroupe toutes les zones de D2 (une étape CI, part 5) ; la mesure est dans
+  `e2e/badge-check.cjs`. La famille est vérifiée par la couleur du texte, comparée au jeton 800 (clair) ou 200 (sombre).
