@@ -173,7 +173,7 @@ Infobulles : « Retour aux points d’intérêt », « Fermer », « Hotspot : u
 - 1 / 8
 - Règle 1
 - Si
-- {{company}}
+- Nom de l’entreprise
 - est
 - Valeur
 - Alors aller à
@@ -323,7 +323,7 @@ Infobulles : « Fermer », « Enregistrer le style actuel », « Droits », « A
 - Rendre l’étape plus claire
 - Je propose une bulle plus directe.
 - Étape 1 · texte de la bulle
-- Bienvenue chez {{company|vous}} : cliquez sur « + Nouvelle opportunité ».
+- Bienvenue chez Nom de l’entreprise : cliquez sur « + Nouvelle opportunité ».
 - Cliquez sur « + Nouvelle opportunité ».
 - Ignorer
 - Appliquer
@@ -356,7 +356,7 @@ Infobulles : « Fermer », « Envoyer »
 - Lecture
 - auto désactivée · glossaire
 - Variables
-- {{company}}, {{first_name}}
+- 2 variables
 - Jeu de données
 - aucun
 - Collaboration

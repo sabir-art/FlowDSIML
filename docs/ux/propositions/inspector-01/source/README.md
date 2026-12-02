@@ -51,3 +51,7 @@ Ces deux lignes de la Voix off ont été arbitrées après les planches. Le HTML
 
 - **Aperçu**, attribut `data-l62="apercu"` : la dernière ligne de la région Synthèse, sous Voix. Elle comprend le bouton rond de 28 px (même composant que la carte « Voix en place »), l'onde et la durée. Le bouton lit le texte avec la langue et la voix choisies, sans enregistrer, et l'écoute compte dans le quota. Un clic sert l'aperçu déjà produit tant que le texte, la langue et la voix n'ont pas changé ; sinon, il en demande un nouveau. Aucune génération pendant la frappe. Classe `.pv`, dans `v1-1.css`.
 - **Position du lecteur**, attribut `data-l62="position-lecteur"` : la ligne sous Style dans la section Lecteur, présente seulement quand Style = Orbe (section `#voix-off-nouvelle-voix`). C'est un segmenté de 5 icônes : Automatique, puis les 4 coins (En haut à gauche, En haut à droite, En bas à gauche, En bas à droite). La position vaut pour toute la démo. Dans l'aperçu de l'éditeur, l'orbe s'affiche à cette position quand l'outil Voix off est ouvert, et on peut l'y glisser ; un dépôt près d'un coin le prend comme réglage. Côté visiteur, ce choix remplace la place automatique, et le visiteur peut toujours déplacer l'orbe.
+
+## Variables nommées par leur libellé (L46, 02/12)
+
+La maquette ne montre plus aucune clé `{{…}}`. Suite du parcours (« Si Nom de l’entreprise »), Assistant (texte barré) et le résumé de Réglages › Variables (« 2 variables ») suivent L46 : jamais la clé.
