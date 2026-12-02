@@ -2,7 +2,7 @@ import { Fragment, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, X, Plus } from 'lucide-react';
 import { Button } from '@flowdsiml/ui';
-import { supabase } from '../../../lib/supabase';
+import { setHtmlCapture } from './api';
 import { check } from '../../../lib/useAction';
 import { errorMessage } from '../../../lib/errors';
 import {
@@ -60,7 +60,7 @@ export function HtmlCaptureCard() {
     setError(null);
     try {
       check(
-        await supabase.rpc('set_html_capture', {
+        await setHtmlCapture({
           p_ws: ws.id,
           p_mode: draft.mode,
           p_domains: draft.mode === 'domains' ? draft.domains : [],
