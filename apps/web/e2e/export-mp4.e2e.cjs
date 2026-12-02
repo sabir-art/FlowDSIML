@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const { install, seed } = require('./fake-supabase.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const { pick, optionsOf } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -37,12 +37,8 @@ const SHOTS = process.env.SHOTS_DIR;
     await install(p, s);
     await p.goto(`${APP}/#/`);
     await p.waitForTimeout(900);
-    await p
-      .getByRole('button', { name: /Actions.*Créer une fiche usager/ })
-      .first()
-      .click();
-    await p.getByRole('menuitem', { name: /Exporter/ }).click();
-    await p.waitForSelector('dialog.x15-dialog[open]');
+    // Retours 24/11 (2e série) : l'export s'ouvre par Partager › Exporter
+    await openExportFromShare(p);
     await p.waitForFunction(() =>
       /\d+ pages/.test(document.querySelector('.x15-foot .fd-help')?.textContent || ''),
     );
@@ -55,10 +51,22 @@ const SHOTS = process.env.SHOTS_DIR;
   // ===== L25-11 : options =====
   {
     const p = await open();
-    await p.getByRole('radio', { name: /Vidéo MP4/ }).click();
-    ok(await p.getByRole('radio', { name: /Vidéo MP4/ }).isChecked(), 'carte MP4 active');
+    await p
+      .locator('dialog.x15-dialog')
+      .getByRole('radio', { name: /Vidéo MP4/ })
+      .click();
+    ok(
+      await p
+        .locator('dialog.x15-dialog')
+        .getByRole('radio', { name: /Vidéo MP4/ })
+        .isChecked(),
+      'carte MP4 active',
+    );
     const formats = await optionsOf(
-      p.getByLabel('Format de l’image').or(p.getByLabel("Format de l'image")),
+      p
+        .locator('dialog.x15-dialog')
+        .getByLabel('Format de l’image')
+        .or(p.locator('dialog.x15-dialog').getByLabel("Format de l'image")),
     ).then((a) => a.map(sp));
     ok(
       formats.length === 4 &&
@@ -83,15 +91,15 @@ const SHOTS = process.env.SHOTS_DIR;
       /n'est pas accessible|n’est pas accessible/.test(await p.locator('.x15-dialog').textContent()),
       'aide : accessibilité des sous-titres',
     );
-    await pick(p.getByLabel('Étapes', { exact: true }), 'range');
-    await pick(p.getByLabel(/^À l.étape/), '2');
-    await pick(p.getByLabel("Format de l'image"), '1280x720');
+    await pick(p.locator('dialog.x15-dialog').getByLabel('Étapes', { exact: true }), 'range');
+    await pick(p.locator('dialog.x15-dialog').getByLabel(/^À l.étape/), '2');
+    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1280x720');
     await shot(p, 'l25-11-mp4');
 
     // ===== L25-12 : en cours puis prêt =====
     const downloads = [];
     p.on('download', (d) => downloads.push(d));
-    await p.getByRole('button', { name: 'Exporter en MP4' }).click();
+    await p.locator('dialog.x15-dialog').getByRole('button', { name: 'Exporter en MP4' }).click();
     await p.waitForSelector('.exp-progress [role="progressbar"]');
     const steps = await p.locator('.exp-steps li').allTextContents();
     ok(
@@ -101,8 +109,8 @@ const SHOTS = process.env.SHOTS_DIR;
       `étapes de l'export (${steps.join(' | ')})`,
     );
     ok(
-      (await p.getByRole('button', { name: "Annuler l'export" }).count()) +
-        (await p.getByRole('button', { name: 'Annuler l’export' }).count()) ===
+      (await p.locator('dialog.x15-dialog').getByRole('button', { name: "Annuler l'export" }).count()) +
+        (await p.locator('dialog.x15-dialog').getByRole('button', { name: 'Annuler l’export' }).count()) ===
         1,
       '« Annuler l’export »',
     );
@@ -148,14 +156,17 @@ const SHOTS = process.env.SHOTS_DIR;
   // ===== Étape vidéo : son et coupes gardés =====
   {
     const p = await open({ steps: 1, video: { cuts: [{ from: 2000, to: 10000 }] } });
-    await p.getByRole('radio', { name: /Vidéo MP4/ }).click();
+    await p
+      .locator('dialog.x15-dialog')
+      .getByRole('radio', { name: /Vidéo MP4/ })
+      .click();
     await p.getByRole('switch', { name: 'Écran de titre' }).click();
     // 1 étape × 2,5 s + vidéo gardée (12,008 − 8 s)
     ok(/^6,5 secondes/.test(await help(p)), `durée : étape vidéo coupée (${await help(p)})`);
-    await pick(p.getByLabel("Format de l'image"), '1280x720');
+    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1280x720');
     const [d] = await Promise.all([
       p.waitForEvent('download', { timeout: 120000 }),
-      p.getByRole('button', { name: 'Exporter en MP4' }).click(),
+      p.locator('dialog.x15-dialog').getByRole('button', { name: 'Exporter en MP4' }).click(),
     ]);
     await p.waitForSelector('text=Vidéo prête', { timeout: 120000 });
     const out = process.env.KEEP_MP4_VIDEO || require('path').join(require('os').tmpdir(), 'fd-video.mp4');
@@ -175,11 +186,11 @@ const SHOTS = process.env.SHOTS_DIR;
     const p = await open({}, () => {
       delete window.VideoEncoder;
     });
-    const card = p.getByRole('radio', { name: /Vidéo MP4/ });
+    const card = p.locator('dialog.x15-dialog').getByRole('radio', { name: /Vidéo MP4/ });
     ok(
       (await card.isDisabled()) &&
         /Votre navigateur ne permet pas de créer une vidéo/.test(
-          await p.locator('label.exp-format', { has: card }).textContent(),
+          await card.locator('xpath=ancestor::label[contains(@class, "exp-format")]').textContent(),
         ),
       'sans WebCodecs : carte désactivée avec l’aide',
     );
