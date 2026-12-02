@@ -869,10 +869,10 @@ Le client trouve les espacements négligés. Règle vérifiée automatiquement (
 | Importer des liens | `pages/share/ImportLinksDialog.tsx` | `md` |
 | Accès par e-mail (invités) | `pages/share/AccessEmail.tsx` | `md` |
 | Exporter (PDF, GIF, vidéo, HTML, SCORM) | `pages/export/ExportDialog.tsx` | `md` |
-| Générer avec l'IA | `components/ai/GenerateDialog.tsx` | `md`, puis la modale « Améliorer avec l'IA » en 3 onglets (P2-1) |
-| Traduire la démo | `components/ai/TranslateDialog.tsx` | intégrée à P2-1 ; d'ici là, `sm` |
-| Correction de toute la démo | `components/ai/AiSpellAll.tsx` | `md` |
-| Voix de synthèse | `components/ai/AiAudio.tsx` | `sm` |
+| Générer avec l'IA | `assistant/GenerateDialog.tsx` | `md`, puis la modale « Améliorer avec l'IA » en 3 onglets (P2-1) |
+| Traduire la démo | `assistant/TranslateDialog.tsx` | intégrée à P2-1 ; d'ici là, `sm` |
+| Correction de toute la démo | `assistant/AiSpellAll.tsx` | `md` |
+| Voix de synthèse | `assistant/AiAudio.tsx` | `sm` |
 | Contrôle RGPD avant l'IA | `pages/editor/GdprDialog.tsx` | `md` |
 | Flouter des zones | `pages/editor/BlurModal.tsx` | `lg` (capture), pied Annuler et Appliquer |
 | Appliquer le style à toutes les étapes | `pages/editor/ApplyStyleDialog.tsx` | `sm` |
