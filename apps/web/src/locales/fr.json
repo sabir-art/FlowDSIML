@@ -4317,7 +4317,9 @@
       "now": "À faire maintenant",
       "later": "Plus tard",
       "label": "Mise en route du centre de formation",
-      "allDone": "<b>Les 3 étapes sont faites.</b> Votre centre est publié ; la progression des apprenants est dans Apprenants."
+      "allDone": "<b>Les 3 étapes sont faites.</b> Votre centre est publié ; la progression des apprenants est dans Apprenants.",
+      "reopen": "Rouvrir le guide du centre",
+      "reopenHint": "Les 3 étapes en tête de la page."
     }
   },
   "export": {

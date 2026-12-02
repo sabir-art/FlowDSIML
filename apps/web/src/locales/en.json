@@ -4317,7 +4317,9 @@
       "now": "To do now",
       "later": "Later",
       "label": "Getting the training centre started",
-      "allDone": "<b>All 3 steps are done.</b> Your centre is published; learner progress is in Learners."
+      "allDone": "<b>All 3 steps are done.</b> Your centre is published; learner progress is in Learners.",
+      "reopen": "Reopen the centre guide",
+      "reopenHint": "The 3 steps at the top of the page."
     }
   },
   "export": {

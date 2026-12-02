@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { Button } from '@flowdsiml/ui';
@@ -29,6 +29,19 @@ export function useGuideHidden(user: string | undefined, ws: string) {
       return false;
     }
   });
+  // « Rouvrir le guide du centre » dans l'aide de la page
+  useEffect(() => {
+    const reopen = () => {
+      setHidden(false);
+      try {
+        if (key) localStorage.removeItem(key);
+      } catch {
+        /* stockage indisponible */
+      }
+    };
+    window.addEventListener('fd:center-guide', reopen);
+    return () => window.removeEventListener('fd:center-guide', reopen);
+  }, [key]);
   const hide = () => {
     setHidden(true);
     try {
