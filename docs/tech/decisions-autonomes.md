@@ -948,3 +948,13 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Vidéo d'essai des e2e** (`e2e/fixture-video.webm`) : même image et même durée, son remplacé par un son qui varie
   (l'ancien était un son continu, l'onde faisait un bloc). Nouvelle vidéo muette de 16 Ko pour « Aucun son
   enregistré » (`e2e/fixture-video-muette.webm`).
+
+## 2026-12-02 · Rangement G2 : Apprenants
+
+- **Déplacements seuls** : `LearnersPage.tsx` garde la page ; en sortent `ListView.tsx`, `ScopeFilters.tsx`,
+  `FormationView.tsx`, `LearnerDrawer.tsx`, `EraseDialog.tsx`, `LearnersExportDialog.tsx`, et les éléments
+  partagés (`learnersParts.tsx`, `useOverlayFocus.ts`, `QuizLeft.tsx`), sortis en premier pour éviter toute
+  boucle d'import.
+- **`GroupField`** (groupe de l'apprenant) suit la fiche dans `LearnerDrawer.tsx`, son seul utilisateur ; il était
+  rangé sous le titre « suppression RGPD » dans le fichier d'origine.
+- **`PathsDialog.tsx` (628 lignes) non découpé** : un seul composant, dont le dev vient de sortir `PathNewForm`.
