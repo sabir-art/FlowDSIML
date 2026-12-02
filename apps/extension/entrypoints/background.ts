@@ -33,6 +33,7 @@ import { strings } from '@/lib/i18n';
 import { PENDING_MEDIA_KEY, accessPagePath, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
 import { fetchAsset, toDataUrl } from '@/lib/assetFetch';
 import { EMPTY, getState, setState } from '@/lib/recordingState';
+import { enqueue } from '@/lib/captureQueue';
 import { ensureOffscreen, closeOffscreen } from '@/lib/offscreen';
 import { emulate } from '@/lib/devtools';
 import { prepareTab, releaseTabs, shoot, tracked } from '@/lib/trackedTabs';
@@ -104,20 +105,6 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
   } catch {
     /* pages internes (chrome://, Web Store) : capture impossible */
   }
-}
-
-// File d'attente : Chrome limite captureVisibleTab à ~2 appels/seconde.
-let chain: Promise<unknown> = Promise.resolve();
-let lastCapture = 0;
-function enqueue<T>(fn: () => Promise<T>): Promise<T> {
-  const p = chain.then(async () => {
-    const wait = 550 - (Date.now() - lastCapture);
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    lastCapture = Date.now();
-    return fn();
-  });
-  chain = p.catch(() => undefined);
-  return p;
 }
 
 /** L60 §2 : miniature de la carte « Étape n capturée » (144 × 90, 2× la taille affichée). */
