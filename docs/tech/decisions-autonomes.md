@@ -704,3 +704,16 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   l'identique, pour pouvoir la tester. Trois tests ajoutés.
 - **Non fait, exprès** : restreindre le CORS (dépend du futur domaine), tester `track` et `open-demo` (il faut d'abord
   sortir leur logique du fichier d'entrée : chantier S2).
+
+## 02/12 : rangement, chantier A1 (le code partagé n'importe plus les écrans)
+
+- **Quatre déplacements, un commit chacun** : `pages/console/platform.ts` → `lib/platform.ts` ;
+  `pages/editor/ShortcutsDialog.tsx` → `components/ShortcutsDialog.tsx` ; `pages/editor/images/layers.ts` (et son
+  test) → `lib/layers.ts` ; `components/ai/` → `assistant/`.
+- **Pourquoi `assistant/` et pas `components/`** : ces fichiers dépendent de l'éditeur (`useDemoEditor`, types du
+  modèle). Ce n'est pas du code partagé, c'est une fonctionnalité de l'éditeur. C'est le choix de l'audit (étape C3).
+- **Conséquence pour l'agent A1-A4** : le dossier prévu pour ses exécuteurs devient `apps/web/src/assistant/agent`. Le
+  garde 14 bis de `packages/core` et `docs/tech/assistant-agent.md` sont mis à jour. `docs/ux/composants.md` cite
+  encore `components/ai/…` : c'est un document de l'UX, je ne l'ai pas touché.
+- **Règle ESLint** `no-restricted-imports` sur `components/`, `lib/` et `help/` : un essai d'import interdit est refusé.
+- **Preuve** : build de production identique à l'octet avant et après (280 fichiers).
