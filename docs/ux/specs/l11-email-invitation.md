@@ -32,10 +32,10 @@ Espaces : U+202F dans « … » et avant `; ! ?`, U+00A0 avant `:` et dans les d
 | Libellé du message | `Message de {invitant}` |
 | Bouton | `Ouvrir la démo` |
 | Lien en clair | `Ou copiez ce lien : {url}` |
-| Validité | `Ce lien est personnel et valable jusqu'au {date}. Ne transférez pas cet e-mail : le lien ouvre la démo avec votre adresse.` |
+| Validité | `Ce lien est personnel et valable {durée}. Ne transférez pas cet e-mail : le lien ouvre la démo avec votre adresse.` (aujourd'hui « valable 1 heure ») |
 | Pied | `Envoyé par TutoClick pour {espace}, à la demande de {invitant}. Vous recevez cet e-mail parce qu'on vous a invité à voir cette démo ; vous ne recevrez rien d'autre. Si vous ne connaissez pas cette personne, ignorez cet e-mail.` |
 
-`{date}` : date d'expiration du lien d'invitation, au format long (« 16 décembre 2026 »), calculée et jamais écrite en dur. Sans expiration, la phrase devient « Ce lien est personnel. Ne transférez pas… ».
+`{durée}` : décision du chef du 02/12, pour la sécurité. L'e-mail garde le lien d'Auth actuel, **à usage unique, valable 1 heure**. La durée est lue depuis la configuration (`otp_expiry`), jamais écrite en dur. Une fois le lien expiré, l'invité redemande un lien sur la page de la démo (« Recevoir mon lien »).
 
 ### 2.2 English (UK)
 
@@ -48,10 +48,10 @@ Espaces : U+202F dans « … » et avant `; ! ?`, U+00A0 avant `:` et dans les d
 | Message label | `Message from {inviter}` |
 | Button | `Open the demo` |
 | Plain link | `Or copy this link: {url}` |
-| Validity | `This link is personal and valid until {date}. Please do not forward this email: the link opens the demo with your address.` |
+| Validity | `This link is personal and valid for {duration}. Please do not forward this email: the link opens the demo with your address.` (today “valid for 1 hour”) |
 | Footer | `Sent by TutoClick for {workspace}, on behalf of {inviter}. You are receiving this email because you were invited to view this demo; you will not receive anything else. If you do not know this person, please ignore this email.` |
 
-La langue de l'e-mail suit la langue de la démo (réglage de la démo), sinon celle de l'espace.
+La langue de l'e-mail est celle du profil de l'invitant, sinon le français (décision du chef du 02/12 : il n'existe pas encore de réglage de langue de la démo).
 
 ## 3. Le message de l'invitant
 
@@ -93,7 +93,7 @@ L'invitation part alors par le gabarit de Supabase Auth, qui ne peut pas porter 
 2. Même chose sans message : pas de bloc, pas d'espace vide à sa place.
 3. Message contenant `<b>x</b>` et `https://example.com` : rendu en texte, rien en gras, aucun lien cliquable.
 4. 501e caractère refusé ; compteur en `danger` à 500.
-5. Démo en anglais : e-mail en anglais (britannique), avec « “ ” ».
+5. Invitant au profil en anglais : e-mail en anglais (britannique), avec « “ ” » ; profil sans langue : français.
 6. Sans `BREVO_API_KEY` : champ inactif avec l'aide du §4, invitation envoyée par le gabarit d'Auth, sans message.
 7. Membre sans nom affiché : le nom de l'espace remplace l'invitant ; aucune adresse e-mail de l'invitant dans l'e-mail.
 8. Clair et sombre, Gmail et Outlook (inversion des couleurs) : bloc cité et bouton lisibles.
