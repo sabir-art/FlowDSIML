@@ -2422,7 +2422,10 @@
     "draft": "Brouillon",
     "published": "Publiée",
     "archived": "Archivée",
-    "modified": "Modifiée"
+    "modified": "Modifiée",
+    "modifiedHint": "Modifications non publiées",
+    "scheduled": "Planifiée",
+    "expired": "Lien expiré"
   },
   "publish": {
     "goStep": "Aller à l’étape {{n}}",
