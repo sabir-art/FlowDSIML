@@ -5,7 +5,7 @@ import { CircleAlert, ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { Button, EmptyState } from '@flowdsiml/ui';
 import { TagsPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
-import { supabase } from '../../../lib/supabase';
+import { liveDemoIds } from './api';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { Menu } from '../../../components/Menu';
 import { ConfirmDialog, useConfirm } from '../../../components/ConfirmDialog';
@@ -52,12 +52,7 @@ export function TagsSettings() {
 
   // Démos non supprimées : le compte de chaque ligne est celui que montre Démos filtré
   useEffect(() => {
-    void supabase
-      .from('demos')
-      .select('id')
-      .eq('workspace_id', ws.id)
-      .is('deleted_at', null)
-      .then((r) => setLive(new Set((r.data ?? []).map((d) => d.id))));
+    void liveDemoIds(ws.id).then((r) => setLive(new Set((r.data ?? []).map((d) => d.id))));
   }, [ws.id, store.links]);
 
   const count = (id: string) =>
