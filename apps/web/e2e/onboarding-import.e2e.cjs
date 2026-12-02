@@ -211,7 +211,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     buffer: Buffer.from('x'),
   });
   ok(
-    (await zone.getByRole('alert').textContent()) === 'Format non accepté : PNG, JPEG ou WebP.',
+    (await zone.getByRole('alert').textContent()) === 'Format non accepté\u00a0: PNG, JPEG ou WebP.',
     'fichier refusé : erreur dans la zone',
   );
   await nd.locator('#newdemodialog-file').setInputFiles(files);
@@ -307,14 +307,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   ok(
     (await page.getByRole('button', { name: 'Capturer avec l’extension à la place' }).count()) === 1,
-    'onboarding : lien de retour vers l’extension',
+    'onboarding\u00a0: lien de retour vers l’extension',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/onboarding-import-zone${sfx}.png` });
   await page
     .locator('#onboarding-file')
     .setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
   ok(
-    (await oz.getByRole('alert').textContent()) === 'Format non accepté : PNG, JPEG ou WebP.',
+    (await oz.getByRole('alert').textContent()) === 'Format non accepté\u00a0: PNG, JPEG ou WebP.',
     'onboarding : fichier refusé, erreur dans la zone',
   );
   await page.locator('#onboarding-file').setInputFiles(files.slice(1));

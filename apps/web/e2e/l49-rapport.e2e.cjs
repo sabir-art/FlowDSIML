@@ -132,7 +132,7 @@ const page = (h1) =>
   // ===== Page plus ancienne : pas de rapport =====
   await goStep(3);
   ok(
-    (await sec.innerText()).includes('Page capturée avant l’analyse de sécurité : pas de rapport.'),
+    (await sec.innerText()).includes('Page capturée avant l’analyse de sécurité\u00a0: pas de rapport.'),
     'page sans rapport : expliquée, sans statut',
   );
 

@@ -245,12 +245,12 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     (await show.getAttribute('aria-expanded')) === 'false' &&
       (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) ===
         'Déplier les étapes',
-    'bascule : aria-expanded à jour, focus gardé',
+    'bascule\u00a0: aria-expanded à jour, focus gardé',
   );
   await page.locator('.rail-pill').nth(1).click();
   ok(
     (await page.locator('.rail-pill[aria-current="step"]').innerText()).trim() === '2' &&
-      /^Étape 2 : /.test(await page.locator('.rail-pill').nth(1).getAttribute('aria-label')),
+      /^Étape 2\u00a0: /.test(await page.locator('.rail-pill').nth(1).getAttribute('aria-label')),
     'pastille : choisit l’étape, nom accessible avec le titre',
   );
   ok(

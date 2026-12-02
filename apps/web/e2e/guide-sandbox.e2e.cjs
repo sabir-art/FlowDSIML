@@ -184,10 +184,10 @@ const manifests = {
     (await p.getByRole('button', { name: 'Guide, étape 1 sur 4', exact: true }).count()) === 1,
     'recette 9 : pastille nommée « Guide, étape 1 sur 4 »',
   );
-  ok((await pill(p).getAttribute('aria-haspopup')) === 'menu', 'pastille : aria-haspopup="menu"');
+  ok((await pill(p).getAttribute('aria-haspopup')) === 'menu', 'pastille\u00a0: aria-haspopup="menu"');
   ok(/Guide · 1\/4/.test(await pill(p).innerText()), 'pastille « Guide · 1/4 »');
   ok(
-    /Étape 1 sur\s4 du guide : Vos rendez-vous/.test(
+    /Étape 1 sur\s4 du guide\u00a0: Vos rendez-vous/.test(
       await p
         .locator('p.sr-only[aria-live="polite"]')
         .allInnerTexts()

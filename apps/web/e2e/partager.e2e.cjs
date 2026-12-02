@@ -743,7 +743,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(
       (await off.getAttribute('aria-disabled')) === 'true' &&
         (await off.getAttribute('title')) ===
-          'Accès restreint : la démo ne peut pas être sur la page publique',
+          'Accès restreint\u00a0: la démo ne peut pas être sur la page publique',
       'accès restreint : entrée désactivée, « Accès restreint : la démo ne peut pas être sur la page publique »',
     );
     await page.keyboard.press('Escape');

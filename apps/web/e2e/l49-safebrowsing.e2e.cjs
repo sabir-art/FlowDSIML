@@ -173,7 +173,7 @@ const links = [
   await alert.waitFor({ timeout: 5000 }).catch(() => undefined);
   ok(
     (await alert.count()) &&
-      (await alert.innerText()).startsWith('Le lien Guide mène à un site signalé : il a été bloqué.'),
+      (await alert.innerText()).startsWith('Le lien Guide mène à un site signalé\u00a0: il a été bloqué.'),
     `alerte dans l’éditeur (${(await alert.count()) ? await alert.innerText() : 'absente'})`,
   );
   ok(

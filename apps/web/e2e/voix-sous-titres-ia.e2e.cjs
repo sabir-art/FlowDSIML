@@ -803,10 +803,10 @@ function prepare(over = {}) {
   const entry = sec.getByRole('tab', { name: /^IA/ });
   ok(
     (await entry.getAttribute('aria-disabled')) === 'true',
-    'Voix désactivée : onglet «\u202fGénérer\u202f» grisé',
+    'Voix désactivée\u00a0: onglet «\u202fGénérer\u202f» grisé',
   );
   ok(
-    (await sec.locator('#vo-gen-off').textContent()) === 'Générer : désactivé par l’espace.',
+    (await sec.locator('#vo-gen-off').textContent()) === 'Générer\u00a0: désactivé par l’espace.',
     'Raison affichée sous les onglets',
   );
   await shot('l30-13-desactive');
