@@ -60,6 +60,17 @@ Deno.test('recette 7 : sans nom affiché, l’espace remplace l’invitant ; jam
   assertStringIncludes(flat(m.text), 'L’espace Acme vous a donné accès');
   assert(!flat(m.text).includes('à la demande de'));
   assertEquals(m.senderName, 'Acme via TutoClick');
+  assertStringIncludes(m.html, 'Message de l’espace Acme');
+  assertStringIncludes(
+    renderInvitation({ ...base, inviter: null, lang: 'en' }).html,
+    'Message from the Acme workspace',
+  );
+});
+
+Deno.test('logo image sur son pavé blanc (README des e-mails), aucune autre image', () => {
+  const m = renderInvitation(base);
+  assertEquals(m.html.match(/<img /g)?.length, 1);
+  assertStringIncludes(m.html, 'logo-tutoclick.png');
 });
 
 Deno.test('longueur : 500 caractères et 10 lignes au plus', () => {

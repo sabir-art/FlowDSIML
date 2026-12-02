@@ -296,7 +296,13 @@ function InviteDialog({
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <form className="modal" role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} onSubmit={submit}>
         <div className="modal-head">
-          <h2 id={`${id}-t`}>{t('access.inv.title')}</h2>
+          {/* MODAL-01 : tuile décorative de 40 px, icône mail, comme « Inviter des membres » */}
+          <span className="fd-modal__tile" aria-hidden="true">
+            <Mail />
+          </span>
+          <h2 id={`${id}-t`} className="l11-dlg-title">
+            {t('access.inv.title')}
+          </h2>
           <button
             type="button"
             className="btn btn-ghost btn-icon btn-sm"
@@ -401,7 +407,8 @@ function InviteDialog({
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy || list.length === 0}>
             {send ? <Send aria-hidden="true" /> : <Mail aria-hidden="true" />}
-            {t('access.inv.submit', { count: list.length })}
+            {/* Jamais « Inviter 0 personne » : sans adresse, le libellé de la fenêtre, bouton désactivé */}
+            {list.length ? t('access.inv.submit', { count: list.length }) : t('access.inv.title')}
           </button>
         </div>
       </form>
