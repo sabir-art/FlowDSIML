@@ -22,7 +22,7 @@
 - `--fd-motion-ease-emphasized`, avec son dépassement de 1,3, est **réservé** aux confirmations ponctuelles (coche « Copié », pastille de nouveauté). Il est interdit sur la scène, les panneaux, les menus et les modales : un rebond y paraît mou.
 - Les trois durées tombent déjà à 0 ms sous `prefers-reduced-motion: reduce` (tokens.css). Toute animation **doit** passer par ces jetons pour en hériter (§4).
 - Boucles et mouvement réduit : seuls les indicateurs de chargement (rotation, barre indéterminée) continuent, sans jamais être figés ; pulsations, reflet du squelette et illustration de la prise en main s'arrêtent.
-- Exceptions écrites dans la garde §6, toutes deux dans `packages/ui/base.css` : la remise à zéro globale du mouvement réduit (0,01 ms) et l'astuce du remplissage automatique des champs (transition de 600000 s).
+- Exceptions écrites dans la garde §6, dans `packages/ui/base.css` : la remise à zéro globale du mouvement réduit (0,01 ms) et l'astuce du remplissage automatique des champs (transition de 600000 s). Une troisième, validée le 02/12 au regard de RGAA 13.8 : sous mouvement réduit, le fondu des modales et des toasts (§4), en `opacity` seule par `--fd-motion-duration-fade-reduced` (120 ms au plus), sans `transform`. Le sélecteur de cette exception ne vise que ces deux composants ; tout le reste garde le 0,01 ms.
 - Les noms courts proposés par le chef (`--fd-motion-fast`, `-base`, `-slow`) ne sont pas créés. Ce seraient des doublons des jetons existants.
 
 ### 1 bis. Jetons du lecteur (player-core, valables aussi dans l'aperçu de l'éditeur)
