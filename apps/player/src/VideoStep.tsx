@@ -58,6 +58,8 @@ export function VideoStep({
   const [ended, setEnded] = useState(false);
   // L36 : vidéo absente (supprimée, réseau coupé) : message, nouvel essai, et l'étape suivante reste accessible
   const [failed, setFailed] = useState(false);
+  // VIDEO-ZOOM-01 §4 : le cadre prend le rapport réel de la vidéo, sans bande (largeur réduite si la hauteur manque)
+  const [ratio, setRatio] = useState<number | null>(null);
   const shown = useRef(new Set<string>());
   const reload = () => {
     setFailed(false);
@@ -139,7 +141,10 @@ export function VideoStep({
   const p = paused !== null ? pauses[paused] : null;
   return (
     <div class="p-video" ref={box} onKeyDown={onKey}>
-      <div class="p-video__stage">
+      <div
+        class={`p-video__stage${ratio ? ' is-sized' : ''}`}
+        style={ratio ? { aspectRatio: String(ratio), width: `min(100%, calc(72vh * ${ratio}))` } : undefined}
+      >
         <video
           ref={ref}
           src={v.url}
@@ -152,6 +157,10 @@ export function VideoStep({
           onTimeUpdate={onTime}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onLoadedMetadata={(e) => {
+            const { videoWidth: w, videoHeight: h } = e.currentTarget;
+            if (w && h) setRatio(w / h);
+          }}
           onError={() => {
             setPlaying(false);
             setFailed(true);

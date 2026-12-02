@@ -11,10 +11,15 @@
   background: #000;
   aspect-ratio: 16 / 9;
 }
+/* §4 : cadre au rapport de la vidéo, sans fond noir (le pixel des arrondis ne se voit plus) */
+.vd-stage.is-sized {
+  background: transparent;
+}
 .vd-stage video {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  /* §4 : cadre au rapport de la vidéo ; « cover » évite le pixel noir des arrondis de largeur */
+  object-fit: cover;
   display: block;
 }
 .vd-missing {

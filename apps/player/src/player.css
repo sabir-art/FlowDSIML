@@ -2344,15 +2344,26 @@ h1.p-title {
 }
 .p-video__stage {
   position: relative;
+  /* VIDEO-ZOOM-01 §4 : centré quand sa largeur suit le rapport de la vidéo */
+  align-self: center;
+  width: 100%;
   border-radius: var(--p-radius);
   overflow: hidden;
   background: #000;
   box-shadow: var(--p-shadow);
 }
+.p-video__stage.is-sized,
+.p-video__stage.is-sized video {
+  /* §4 : cadre au rapport de la vidéo, sans fond noir (le pixel des arrondis ne se voit plus) */
+  background: transparent;
+}
 .p-video__stage video {
   display: block;
   width: 100%;
+  height: 100%;
   max-height: 72vh;
+  /* §4 : cadre au rapport de la vidéo ; « cover » évite le pixel noir des arrondis de largeur */
+  object-fit: cover;
   background: #000;
 }
 .p-video__sound {

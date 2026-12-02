@@ -415,6 +415,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/frise-video.e2e.cjs | tee /tmp/e2e-frise-video.log
           ! grep -q '^NOT OK' /tmp/e2e-frise-video.log
+      - name: 'Étape vidéo : rapport réel de la vidéo, sans bande noire, éditeur et lecteur (VIDEO-ZOOM-01 §4)'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/video-rapport.e2e.cjs | tee /tmp/e2e-video-rapport.log
+          ! grep -q '^NOT OK' /tmp/e2e-video-rapport.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |
