@@ -28,7 +28,6 @@ const TEXT = {
     saved: 'Enregistré',
     error: 'Non enregistré · nouvel essai automatique',
     short: 'Non enregistré',
-    title: /Titre de l.étape/,
     back: 'Retour aux démos',
   },
   en: {
@@ -36,7 +35,6 @@ const TEXT = {
     saved: 'Saved',
     error: 'Not saved · retrying automatically',
     short: 'Not saved',
-    title: /Step title/,
     back: 'Back to demos',
   },
 };
@@ -126,7 +124,8 @@ function measure() {
       await p.goto(`${APP}/#/demos/${DEMO}/edit`);
       await p.waitForSelector('.ed-state [role="status"]');
       const panel = await openTool(p, 'step');
-      const title = panel.getByLabel(T.title).first();
+      // INSPECTOR v1.1 : le titre de l'étape est le champ « Nom » du panneau Étape
+      const title = panel.locator('#st-title');
       await title.waitFor();
       const tag = `${lang.toUpperCase()} ${width} px`;
       const narrow = width < 1280;
