@@ -25,7 +25,8 @@ export function AccessBand({
       </span>
       <span className="shl-access__tx">
         <b>{t(`access.mode.${mode}`)}</b>
-        <small>{t(`access.modeHelp.${mode}`)}</small>
+        {/* Recette L65 : ligne d'aide du bandeau sans point final */}
+        <small>{t(`access.bandHelp.${mode}`)}</small>
         {editable && (
           <button type="button" className="link-button shl-access__link" onClick={onChange}>
             {t('share.changeAccess')}
