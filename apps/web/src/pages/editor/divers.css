@@ -750,3 +750,104 @@
 .mk .switch.is-off span::after {
   background: var(--fd-color-text-subtle);
 }
+
+/* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */
+
+/* ===== Enveloppes communes, au langage de l'inspecteur ===== */
+/* Champ riche à variables : rempli, sans contour ; FIELD-01 (trait intérieur) au focus */
+:root .mk :is(.ed-tool, .blurm-side) .var-rte {
+  border-color: transparent;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+}
+:root .mk :is(.ed-tool, .blurm-side) .var-rte:not(.is-disabled):hover {
+  background: var(--fd-insp-fill-hover);
+}
+:root .mk :is(.ed-tool, .blurm-side) .var-rte:focus-within {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+:root .mk .ed-tool .var-field--stacked .var-rte__area {
+  min-height: 76px !important;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root .mk .ed-tool .st-bubble .var-rte {
+  min-height: 0;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+/* Nom : la variable en icône seule « { } » (la ligne est courte) */
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
+  font-size: 0;
+  gap: 0;
+}
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool[data-tool-panel='step'] .field > .var-rte--single {
+  min-height: 32px;
+  height: 32px;
+  padding-block: 0;
+}
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
+  min-width: 28px;
+  justify-content: center;
+}
+/* Modification sur place : la barre de mise en forme et « { } » n'apparaissent que pendant la saisie */
+:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__bar {
+  display: flex;
+  margin: 0 -4px 4px;
+}
+:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__add {
+  display: inline-flex;
+}
+:root .mk .ed-tool .st-bubble .var-rte__bar .var-rte__add {
+  color: var(--fd-color-primary-soft-text);
+}
+/* Variable d'un champ d'une ligne : « { } » en icône seule, champ de 32 px (C4) */
+:root .mk .ed-tool .field > .var-rte--single {
+  min-height: 32px;
+  height: 32px;
+  padding-block: 0;
+}
+:root .mk .ed-tool .field > .var-rte--single .var-rte__add {
+  min-width: 28px;
+  justify-content: center;
+  gap: 0;
+  font-size: 0;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .st-bubble .field > .var-rte--single,
+:root .mk .ed-tool .st-bubble .var-rte {
+  height: auto;
+  min-height: 0;
+}
+/* Aperçu de la bulle : le titre ou le texte en cours de saisie porte l'indicateur de focus des champs (2.4.7) */
+:root .mk .ed-tool .st-bubble .var-rte:focus-within {
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* Icône seule (Nom de l'étape, champs d'une ligne) : « { } » et non « + » (recette L12 du 02/12) */
+:root
+  .mk
+  .ed-tool
+  :is([data-tool-panel='step'] .var-rte--single, .field > .var-rte--single)
+  .var-rte__add
+  > .var-rte__add-plus {
+  display: none;
+}
+:root
+  .mk
+  .ed-tool
+  :is([data-tool-panel='step'] .var-rte--single, .field > .var-rte--single)
+  .var-rte__add
+  > .var-rte__add-braces {
+  display: block;
+}

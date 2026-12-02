@@ -1438,3 +1438,29 @@
 .mk .step .meta b {
   overflow-wrap: break-word;
 }
+
+/* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */
+:root .mk .ed-tool__head {
+  height: 48px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--fd-insp-sep);
+}
+:root .mk .ed-tool__head:has(.ed-tool__back) {
+  padding-left: 12px;
+}
+
+/* WCAG 2.4.11 : un pied collé en bas du panneau (Supprimer l'étape, Recadrer) ne masque jamais le contrôle
+   focalisé ; le défilement au focus garde la hauteur du pied libre */
+:root .mk .ed-tool__body {
+  scroll-padding-bottom: 72px;
+}
+/* Planche v1.1 : le pied « Retirer la voix » est collé en bas du panneau quand le contenu est court */
+:root .mk .ed-tool .ed-tool__body:has(> .sp-panel > .voice-sec) {
+  display: flex;
+  flex-direction: column;
+}
+/* Hotspot : le pied « Supprimer le hotspot » collé en bas du panneau (planche v1.1) */
+:root .mk .ed-tool .ed-tool__body:has(> .hs-panel) {
+  display: flex;
+  flex-direction: column;
+}

@@ -773,3 +773,172 @@
   font: 400 12px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
 }
+
+/* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */
+/* Cartes de la voix (lecture, enregistrement) : carte compacte remplie de 12 px de rayon */
+:root .mk :is(.ed-tool, .blurm-side) .vo-aud {
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-fill);
+}
+/* Groupe de lignes « Lecteur » : lignes simples, sans cadre */
+:root .mk :is(.ed-tool, .blurm-side) .vo-rows {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* Lignes du Lecteur : libellé de ligne (12 px, 500, couleur des libellés) */
+:root .mk :is(.ed-tool, .blurm-side) .vo-row__k {
+  font: 500 12px / 1.3 var(--fd-font-sans);
+  color: var(--fd-insp-label);
+}
+:root .mk .ed-tool .vo-card__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-card__icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .vo-card__txt {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+/* Ligne de lecture dans la carte : 28 px, sans fond propre */
+:root .mk .ed-tool .vo-card .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini, .vo-pv-row) .vo-play {
+  width: 28px;
+  height: 28px;
+}
+:root .mk .ed-tool .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .vo-time {
+  font: 500 12px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .vo-count {
+  display: block;
+  margin: 4px 0 0;
+  text-align: right;
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0 0 8px;
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label + .vo-tabs {
+  margin-top: 0;
+}
+/* Pied « Retirer la voix » : 12 px, couleur danger, sans fond, sous un filet pleine largeur */
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin: 12px -16px 0;
+  padding: 10px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+/* Voix off : les écarts viennent des blocs eux-mêmes (titre → segmenté 8 px, sections 12 + filet + 12) */
+:root .mk .ed-tool .voice-sec {
+  gap: 0;
+}
+/* Voix : liste compacte, avatar de 20 px et prénom, chevron ; le détail est dans la liste ouverte */
+:root .mk .ed-tool .vp-trigger {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+  box-shadow: none;
+}
+:root .mk .ed-tool .vp-trigger:hover {
+  background: var(--fd-insp-fill-hover);
+}
+:root .mk .ed-tool .vp-trigger:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--fd-color-primary),
+    inset 0 0 0 2px var(--fd-color-primary);
+}
+:root .mk .ed-tool .vp-trigger .vp-av {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+:root .mk .ed-tool .vp-trigger .vp-meta {
+  display: none;
+}
+:root .mk .ed-tool .vp-trigger .vp-name {
+  font: 500 13px var(--fd-font-sans);
+}
+:root .mk .ed-tool .vp-trigger .vp-chev {
+  width: 14px;
+  height: 14px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .vo-fresh__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-fresh__head .vo-card__txt {
+  display: block;
+}
+:root .mk .ed-tool .vo-fresh .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool .vo-fresh__main {
+  display: flex;
+  gap: 6px;
+}
+:root .mk .ed-tool .sp-panel > .voice-sec {
+  flex: 1 0 auto;
+}
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin-top: auto;
+}
+
+/* ===== Recette Voix off ===== */
+/* Onde : les barres se répartissent jusqu'à 12 px de la durée */
+:root .mk .ed-tool .vo-wave {
+  justify-content: space-between;
+  margin-right: 4px;
+}
+/* 8 px du compteur à la région « Synthèse », 12 px de la région à « Régénérer la voix » */
+:root .mk .ed-tool .vo-panel .vo-count {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .vo-demo .vo-row + .vo-row {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel:has(> .insp-region) {
+  row-gap: 0;
+}
+:root .mk .ed-tool .insp-region .pv .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .insp-region .pv .vo-time {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+:root .mk .ed-tool .insp-region .pv .vo-pv-wait {
+  animation: fd-wait var(--fd-motion-duration-pulse) ease-in-out infinite;
+}
