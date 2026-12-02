@@ -730,7 +730,15 @@ const waitGl = (p, v) =>
     await x.p.locator('.p-orb-btn').waitFor();
     await x.p.waitForTimeout(500);
     const r = await x.p.evaluate(() => {
-      const o = document.querySelector('.p-orb-btn').getBoundingClientRect();
+      // Les 16 px se comptent depuis l'élément le plus à l'extérieur (globe et badge d'état)
+      const g = document.querySelector('.p-orb-btn').getBoundingClientRect();
+      const bd = document.querySelector('.p-orb-badge').getBoundingClientRect();
+      const o = {
+        left: Math.min(g.left, bd.left),
+        top: Math.min(g.top, bd.top),
+        right: Math.max(g.right, bd.right),
+        bottom: Math.max(g.bottom, bd.bottom),
+      };
       const z = document.querySelector('.p-stage-wrap').getBoundingClientRect();
       const hit = (e) => {
         const c = e.getBoundingClientRect();
