@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install } = require('./fake-supabase.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
+const { measureBadges, checkBadges } = require('./badge-check.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const MB = 1024 * 1024;
 
@@ -264,6 +265,13 @@ const MB = 1024 * 1024;
       /Limite atteinte/.test(await storage.innerText()),
       'stockage : «\u202fLimite atteinte\u202f» en texte',
     );
+    // BADGE-01 : « Limite atteinte » en pastille framboise
+    checkBadges(
+      ok,
+      await page.evaluate(measureBadges, { root: '.us-row', dark: false }),
+      { 'Limite atteinte': 'framboise', 'Bientôt atteinte': 'orange' },
+      'Utilisation :',
+    );
     ok(/Ajout de fichiers bloqué/.test(await storage.innerText()), 'stockage : conséquence écrite');
     ok(
       /Médiathèque 300\sMo · vidéos 160\sMo · voix 40\sMo/.test(await storage.innerText()),
@@ -322,6 +330,12 @@ const MB = 1024 * 1024;
       (await ai.getByRole('meter').getAttribute('aria-valuenow')) === '82' &&
         /Bientôt atteinte/.test(await ai.innerText()),
       'Assistance IA : 82 %, «\u202fBientôt atteinte\u202f»',
+    );
+    checkBadges(
+      ok,
+      await page.evaluate(measureBadges, { root: '.us-row', dark: false }),
+      { 'Limite atteinte': 'framboise', 'Bientôt atteinte': 'orange' },
+      'Utilisation (quota proche) :',
     );
     ok(
       (await page.getByRole('link', { name: 'Demander plus à la DSI' }).getAttribute('href')) ===

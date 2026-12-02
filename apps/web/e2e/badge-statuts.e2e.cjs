@@ -2,7 +2,7 @@
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
  * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads, Tests A/B, import de liens,
- * Paramètres (Webhooks, Intégrations). Faux Supabase, aucun envoi réel.
+ * Paramètres (Webhooks, Intégrations, Utilisation). Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -11,6 +11,7 @@ const { install, seed } = require('./fake-supabase.cjs');
 const { seedExport } = require('./export-data.cjs');
 const { measureBadges, checkBadges } = require('./badge-check.cjs');
 const { learnersFixture } = require('./learners-data.cjs');
+const { seedMaquette } = require('./maquette-data.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -424,6 +425,32 @@ function webhooksState() {
     const inDlg = await p.evaluate(measureBadges, { root: 'dialog[open]', dark: theme === 'dark' });
     checkBadges(ok, inDlg, { Connecté: 'vert' }, `Fenêtre Slack ${theme}`);
     ok(inDlg.length === 1, `Fenêtre Slack ${theme} : une pastille « Connecté »`);
+    await ctx.close();
+  }
+
+  // ===== Paramètres › Utilisation : Limite atteinte (stockage), Bientôt atteinte (Assistance IA à 82 %) =====
+  for (const theme of ['light', 'dark']) {
+    const s = seedMaquette();
+    s.ai = { used: 410 };
+    s.storageUsage = { media: 524288000 };
+    const { p, ctx } = await page(theme, s, 'grid');
+    await p.goto(`${APP}/#/settings/usage`);
+    await p.locator('.us-row .fd-status-badge', { hasText: 'Bientôt atteinte' }).waitFor();
+    const rows = await p.evaluate(measureBadges, { root: '.us-row', dark: theme === 'dark' });
+    ok(
+      rows
+        .map((r) => r.label)
+        .sort()
+        .join() === 'Bientôt atteinte,Limite atteinte',
+      `Utilisation ${theme} : ${rows.map((r) => r.label).join(', ')}`,
+    );
+    checkBadges(
+      ok,
+      rows,
+      { 'Bientôt atteinte': 'orange', 'Limite atteinte': 'framboise' },
+      `Utilisation ${theme}`,
+    );
+    if (SHOTS) await p.locator('main').screenshot({ path: path.join(SHOTS, `utilisation-${theme}.png`) });
     await ctx.close();
   }
 
