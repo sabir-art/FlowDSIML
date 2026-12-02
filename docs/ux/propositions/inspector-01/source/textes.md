@@ -20,6 +20,8 @@ Extraits du HTML source `inspector-01-v1-1.html`, panneau par panneau, dans l’
 - Voix
 - A
 - Antoine
+- Aperçu
+- 0:05
 - Régénérer la voix
 - Lecteur
 - Toute la démo
@@ -28,7 +30,7 @@ Extraits du HTML source `inspector-01-v1-1.html`, panneau par panneau, dans l’
 - Sous-titres
 - Retirer la voix
 
-Infobulles : « Fermer », « Voix générée », « Voix en place », « Voix enregistrée », « Fichier importé », « Plus », « Sert aussi de transcription. Les variables sont lues avec leur valeur par défaut. », « Bulle », « Orbe », « Barre », « Le son démarre au premier clic du visiteur : les navigateurs bloquent le son avant. »
+Infobulles : « Fermer », « Voix générée », « Voix en place », « Voix enregistrée », « Fichier importé », « Plus », « Sert aussi de transcription. Les variables sont lues avec leur valeur par défaut. », « Écouter un aperçu (compte dans le quota de voix) », « Bulle », « Orbe », « Barre », « Le son démarre au premier clic du visiteur : les navigateurs bloquent le son avant. »
 
 ## Voix off · nouvelle voix à écouter · `#voix-off-nouvelle-voix`
 
@@ -48,6 +50,8 @@ Infobulles : « Fermer », « Voix générée », « Voix en place », « Voix e
 - Voix
 - A
 - Antoine
+- Aperçu
+- 0:05
 - Nouvelle voix · Antoine
 - À écouter
 - 0:02 / 0:04
@@ -56,11 +60,12 @@ Infobulles : « Fermer », « Voix générée », « Voix en place », « Voix e
 - Lecteur
 - Toute la démo
 - Style
+- Position
 - Lecture auto
 - Sous-titres
 - Retirer la voix
 
-Infobulles : « Fermer », « Voix générée », « Voix en place », « Voix enregistrée », « Fichier importé », « Plus », « Sert aussi de transcription. Les variables sont lues avec leur valeur par défaut. », « Régénérer », « Bulle », « Orbe », « Barre », « Le son démarre au premier clic du visiteur : les navigateurs bloquent le son avant. »
+Infobulles : « Fermer », « Voix générée », « Voix en place », « Voix enregistrée », « Fichier importé », « Plus », « Sert aussi de transcription. Les variables sont lues avec leur valeur par défaut. », « Écouter un aperçu (compte dans le quota de voix) », « Régénérer », « Bulle », « Orbe », « Barre », « Automatique », « En haut à gauche », « En haut à droite », « En bas à gauche », « En bas à droite », « Le son démarre au premier clic du visiteur : les navigateurs bloquent le son avant. »
 
 ## Étape · `#etape`
 
