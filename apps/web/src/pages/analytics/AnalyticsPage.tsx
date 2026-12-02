@@ -2,30 +2,18 @@ import { Calendar, Check, ChevronDown, Download, Info, Link2, Monitor, ShieldChe
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { completionRate, countTrend, rateTrend, toCsv, type ContentType } from '@flowdsiml/core';
-import { MeasureDialog, VisitBadge, type Returning } from './returning';
-import {
-  KPI_KEYS,
-  KpiTabs,
-  TrendChart,
-  alignDays,
-  dayValue,
-  kpiFromParam,
-  type KpiItem,
-  type KpiKey,
-  type Series,
-  type SeriesDay,
-} from '../../components/kpi/KpiTabs';
+import { toCsv, type ContentType } from '@flowdsiml/core';
+import { MeasureDialog, type Returning } from './returning';
+import { KPI_KEYS, kpiFromParam, type Series } from '../../components/kpi/KpiTabs';
 import { supabase } from '../../lib/supabase';
 import { loadDemoTypes } from '../../lib/demoTypes';
 import { TypeBadge } from '../../components/TypeBadge';
 import { downloadText } from '../../lib/download';
-import { formatNumber, formatRelativeShort } from '../../lib/format';
+import { formatRelativeShort } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
 import { Menu } from '../../components/Menu';
 import { LeadsMkTable } from './LeadsMkTable';
-import { initials } from '../../lib/initials';
 import { FilterMenu, ListToolbar } from '../../components/toolbar/ListToolbar';
 import { AppPage } from '../../components/AppPage';
 import { LiveTab } from './advanced/LiveTab';
@@ -35,50 +23,23 @@ import { AlertsTab } from './advanced/AlertsTab';
 import { FilterBar } from './advanced/FilterBar';
 import { decodeDef, encodeDef, type SegmentDef } from './advanced/segmentModel';
 import { DemosTab } from './DemosTab';
-import { DevicesWidget, ReturningWidget, SourcesWidget, StepsWidget } from './widgets';
 import './advanced/advanced.css';
 import './analytics.css';
-import { Status } from '@flowdsiml/ui';
 import { useScrollFade } from '../../components/useScrollFade';
+import {
+  type Source,
+  type WsAnalytics,
+  type Tab,
+  MORE,
+  FILTERED,
+  PERIODS,
+  SEARCH_MIN,
+} from './analyticsShared';
+import { Sessions } from './AnalyticsSessions';
+import { emptyAnalytics, Overview } from './AnalyticsOverview';
 
-/** L19b : « page » = lecteur affiché dans la page publique. */
-type Source = 'direct' | 'embed' | 'link' | 'page';
-interface WsAnalytics {
-  views: number;
-  visitors: number;
-  completions: number;
-  ctaClicks: number;
-  leads: number;
-  daily: Array<{ day: string; views: number; completions: number }>;
-  sources: Record<Exclude<Source, 'page'>, number> & { page?: number };
-  /** L48-D : vues par type d'appareil et par navigateur (migration 150000). */
-  devices?: Record<string, number>;
-  browsers?: Record<string, number>;
-  /** L19 : visiteurs du segment appliqué (null sans segment). */
-  segmentVisitors?: number | null;
-}
-interface Session {
-  session_id: string;
-  demo_id: string;
-  source: Source;
-  started_at: string;
-  duration_s: number;
-  max_step: number | null;
-  completed: boolean;
-  steps_total: number;
-  has_lead?: boolean;
-  lead_email: string | null;
-  lead_fields: Record<string, unknown> | null;
-}
-type Tab = 'overview' | 'demos' | 'sessions' | 'leads' | 'live' | 'tests' | 'segments' | 'alerts';
-/** L48-D §1 : onglets rangés dans le menu « Plus » (routes inchangées). */
-const MORE: Tab[] = ['live', 'tests', 'segments', 'alerts'];
-/** Onglets où la barre de filtres (segment) s'applique. */
-const FILTERED: Tab[] = ['overview', 'demos', 'sessions', 'leads', 'segments'];
-const PERIODS = [7, 30, 90] as const;
-const PAGE = 25;
-/** L48-D §2 : au-delà, le menu Démo a un champ de recherche. */
-const SEARCH_MIN = 10;
+// Réexport : la vue « Visiteurs » d'une démo (pages/demo) importe Sessions depuis ce fichier
+export { Sessions } from './AnalyticsSessions';
 
 /** Analytics de l'espace (ANA-01, L48-D) : 4 onglets et « Plus », 4 indicateurs, grille de widgets. */
 export function AnalyticsPage() {
@@ -555,271 +516,5 @@ export function AnalyticsPage() {
         </section>
       )}
     </AppPage>
-  );
-}
-
-function emptyAnalytics(): WsAnalytics {
-  return {
-    views: 0,
-    visitors: 0,
-    completions: 0,
-    ctaClicks: 0,
-    leads: 0,
-    daily: [],
-    sources: { direct: 0, embed: 0, link: 0 },
-  };
-}
-
-function Overview({
-  data,
-  prev,
-  series,
-  keys,
-  metric,
-  onMetric,
-  days,
-  onWiden,
-  demo,
-  demos,
-  ret,
-  onHow,
-}: {
-  data: WsAnalytics;
-  prev: WsAnalytics | null;
-  series: { cur: Series | null; prev: Series | null; end: number } | null;
-  keys: KpiKey[];
-  metric: KpiKey;
-  onMetric: (k: KpiKey) => void;
-  days: number;
-  onWiden: () => void;
-  demo: string;
-  demos: Array<{ id: string; title: string }>;
-  ret: Returning | null;
-  onHow: () => void;
-}) {
-  const { t } = useTranslation();
-  const rate = completionRate(data.visitors, data.completions);
-  const none = { kind: 'none' } as const;
-  const all: KpiItem[] = [
-    {
-      key: 'views',
-      label: t('kpi.views'),
-      value: formatNumber(data.views),
-      trend: prev ? countTrend(data.views, prev.views) : none,
-    },
-    {
-      key: 'visitors',
-      label: t('kpi.visitors'),
-      value: formatNumber(data.visitors),
-      trend: prev ? countTrend(data.visitors, prev.visitors) : none,
-    },
-    {
-      key: 'completion',
-      label: t('kpi.completion'),
-      value: `${Math.round(rate * 100)}\u00a0%`,
-      trend: prev ? rateTrend(rate, completionRate(prev.visitors, prev.completions), prev.visitors) : none,
-    },
-    {
-      key: 'leads',
-      label: t('kpi.leads'),
-      value: formatNumber(data.leads),
-      trend: prev ? countTrend(data.leads, prev.leads) : none,
-    },
-  ];
-  const items = all.filter((i) => keys.includes(i.key as KpiKey));
-  const pick = (d: SeriesDay) => dayValue(d, metric);
-  // Étape par étape : démo filtrée, sinon la plus vue de la période, sinon la première
-  const top = [...(series?.cur?.byDemo ?? [])].sort((a, b) => b.views - a.views)[0]?.demo_id;
-  const initial = demo || top || demos[0]?.id || '';
-  const common = { days, onWiden };
-
-  return (
-    <>
-      <KpiTabs items={items} active={metric} onSelect={onMetric} days={days}>
-        <TrendChart
-          title={t(`kpi.perDay.${metric}`)}
-          days={days}
-          rate={metric === 'completion'}
-          loading={!series}
-          cur={series?.cur ? alignDays(series.cur.daily, days, series.end, pick) : null}
-          prev={series?.prev ? alignDays(series.prev.daily, days, series.end - days * 86400_000, pick) : null}
-        />
-      </KpiTabs>
-      <div className="an-grid">
-        <SourcesWidget {...common} sources={data.sources} />
-        <StepsWidget {...common} demos={demos} initial={initial} />
-        <ReturningWidget {...common} ret={ret} onHow={onHow} />
-        <DevicesWidget {...common} devices={data.devices ?? {}} browsers={data.browsers ?? {}} />
-      </div>
-    </>
-  );
-}
-
-export function Sessions({
-  wsId,
-  days,
-  demo,
-  source,
-  title,
-  segment,
-  hideDemo = false,
-  sourceLabel,
-}: {
-  wsId: string;
-  days: number;
-  demo: string;
-  source: Source | '';
-  title: (id: string) => string;
-  segment: unknown;
-  /** Vue « Visiteurs » d'une démo : la colonne Démo répéterait la démo courante. */
-  hideDemo?: boolean;
-  /** Nom du moyen de partage (dans une démo : ceux de la fenêtre Partager). */
-  sourceLabel?: (source: Source) => string;
-}) {
-  const { t } = useTranslation();
-  const [page, setPage] = useState(0);
-  const [res, setRes] = useState<{ total: number; rows: Session[]; tooSmall?: boolean } | null>(null);
-  const [visits, setVisits] = useState<Record<string, number>>({});
-  const segKey = JSON.stringify(segment);
-  useEffect(() => setPage(0), [days, demo, source, segKey]);
-  useEffect(() => {
-    setRes(null);
-    void supabase
-      .rpc('workspace_sessions', {
-        p_workspace: wsId,
-        p_from: new Date(Date.now() - days * 86400_000).toISOString(),
-        p_to: new Date().toISOString(),
-        p_demo: demo || null,
-        p_source: source || null,
-        p_limit: PAGE,
-        p_offset: page * PAGE,
-        p_segment: segment as never,
-      })
-      .then(async ({ data }) => {
-        const r = (data as unknown as { total: number; rows: Session[] }) ?? { total: 0, rows: [] };
-        // L26-07 : numéro de visite des sessions affichées (vide si la mesure est désactivée)
-        const ids = r.rows.map((x) => x.session_id);
-        const v = ids.length
-          ? await supabase.rpc('session_visits', { p_workspace: wsId, p_sessions: ids })
-          : { data: {} };
-        setVisits((v.data as Record<string, number> | null) ?? {});
-        setRes(r);
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsId, days, demo, source, page, segKey]);
-  if (!res) return <Loading />;
-  const dur = (s: number) =>
-    s >= 60
-      ? t('analytics.durMin', { m: Math.floor(s / 60), s: String(s % 60).padStart(2, '0') })
-      : t('analytics.durSec', { s });
-  const from = res.total ? page * PAGE + 1 : 0;
-  const to = Math.min(res.total, (page + 1) * PAGE);
-  return (
-    <div className="card">
-      {/* Tableau large : la zone qui défile se parcourt aussi au clavier (RGAA 12.9) */}
-      <div className="table-wrap" role="region" aria-label={t('analytics.tab.sessions')} tabIndex={0}>
-        <table className="table">
-          <caption className="sr-only">{t('analytics.tab.sessions')}</caption>
-          <thead>
-            <tr>
-              <th>{t('analytics.visitor')}</th>
-              {!hideDemo && <th>{t('leads.demo')}</th>}
-              <th>{t('analytics.source')}</th>
-              <th className="r">{t('analytics.duration')}</th>
-              <th className="r">{t('analytics.progress')}</th>
-              <th>{t('analytics.date')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {res.rows.length === 0 && (
-              <tr>
-                <td colSpan={hideDemo ? 5 : 6} className="muted">
-                  {res.tooSmall ? t('analytics.adv.seg.tooSmall') : t('analytics.noSessions')}
-                </td>
-              </tr>
-            )}
-            {res.rows.map((s) => {
-              const f = s.lead_fields ?? {};
-              const str = (k: string) => (typeof f[k] === 'string' ? (f[k] as string).trim() : '');
-              const company = str('company');
-              const name =
-                str('name') ||
-                str('full_name') ||
-                [str('first_name'), str('last_name')].filter(Boolean).join(' ');
-              // Ligne 1 : nom (ou email) ; ligne 2 : « email · entreprise ». Lieu et navigateur des anonymes
-              // ne sont pas enregistrés. Un viewer ne voit pas le lead (has_lead seulement).
-              const main =
-                name || s.lead_email || (s.has_lead ? t('analytics.identified') : t('analytics.anonymous'));
-              const sub = [name ? s.lead_email : null, company || null].filter(Boolean).join(' · ');
-              return (
-                <tr key={s.session_id}>
-                  <td>
-                    <div className="row">
-                      <span
-                        className={`avatar avatar-sm${s.lead_email ? '' : ' an-anon'}`}
-                        aria-hidden="true"
-                      >
-                        {s.lead_email ? initials(name || s.lead_email) : '?'}
-                      </span>
-                      <div>
-                        <b>{main}</b>
-                        {sub && <div className="t-caption subtle">{sub}</div>}
-                        <VisitBadge no={visits[s.session_id]} />
-                      </div>
-                    </div>
-                  </td>
-                  {!hideDemo && <td>{title(s.demo_id)}</td>}
-                  <td>
-                    <span className="badge">
-                      {sourceLabel ? sourceLabel(s.source as Source) : t(`analytics.src.${s.source}`)}
-                    </span>
-                  </td>
-                  <td className="r">{dur(s.duration_s)}</td>
-                  <td className="r">
-                    {s.completed ? (
-                      <Status size="sm" tone="success">
-                        {t('analytics.completed')}
-                      </Status>
-                    ) : (
-                      <span className="num">
-                        {(s.max_step ?? -1) + 1} / {s.steps_total}
-                      </span>
-                    )}
-                  </td>
-                  <td className="muted">{formatRelativeShort(s.started_at)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div className="row between an-pager">
-        <span className="t-caption muted">
-          {t('analytics.range', {
-            from: formatNumber(from),
-            to: formatNumber(to),
-            total: formatNumber(res.total),
-          })}
-        </span>
-        <div className="row">
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            aria-disabled={page === 0 ? 'true' : undefined}
-            onClick={() => page > 0 && setPage(page - 1)}
-          >
-            {t('analytics.prev')}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            aria-disabled={to >= res.total ? 'true' : undefined}
-            onClick={() => to < res.total && setPage(page + 1)}
-          >
-            {t('analytics.next')}
-          </button>
-        </div>
-      </div>
-    </div>
   );
 }
