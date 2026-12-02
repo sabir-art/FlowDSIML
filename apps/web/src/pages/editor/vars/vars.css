@@ -325,3 +325,17 @@
   font-size: 12px;
   color: var(--fd-color-text-muted);
 }
+
+/* Rechercher et remplacer : une variable trouvée est surlignée en entier, comme le texte trouvé */
+mark.var-hit {
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+.var-chip--hit {
+  background: var(--fd-orange-100);
+  box-shadow: 0 0 0 1px var(--fd-orange-300);
+}
+.var-chip--hit.is-cur {
+  background: var(--fd-orange-300);
+}

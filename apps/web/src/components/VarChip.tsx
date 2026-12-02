@@ -34,9 +34,19 @@ export function chipIconElement(): SVGSVGElement {
  * L46 : une variable affichée hors d'un champ (réglages, Suite du parcours, Assistant, recherche) : la pastille
  * du catalogue, l'icône « { } » puis le nom seul, jamais la clé.
  */
-export function VarChip({ label, gone = false }: { label: string; gone?: boolean }) {
+export function VarChip({
+  label,
+  gone = false,
+  hit,
+}: {
+  label: string;
+  gone?: boolean;
+  /** Résultat de Rechercher et remplacer : la pastille entière est surlignée (`cur` : résultat courant). */
+  hit?: 'hit' | 'cur';
+}) {
+  const mod = `${gone ? ' var-chip--gone' : ''}${hit ? ` var-chip--hit${hit === 'cur' ? ' is-cur' : ''}` : ''}`;
   return (
-    <span className={`var-chip var-chip--static${gone ? ' var-chip--gone' : ''}`}>
+    <span className={`var-chip var-chip--static${mod}`}>
       <Braces className="var-chip__ic" aria-hidden="true" />
       {label}
     </span>

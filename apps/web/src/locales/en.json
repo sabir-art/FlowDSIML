@@ -1273,9 +1273,9 @@
       "word": "Whole word",
       "scope": "Where to search",
       "scopes": {
-        "all": "Bubbles, titles and buttons",
+        "all": "All text",
         "bubbles": "Bubbles only",
-        "titles": "Step titles only"
+        "titles": "Titles only"
       },
       "replace": "Replace",
       "replaceAll": "Replace all ({{n}})",

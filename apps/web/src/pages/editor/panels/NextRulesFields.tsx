@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Braces, CircleAlert, CornerDownRight, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Help } from '../../../components/inspector/Inspector';
+import { useVarCatalog } from '../../../lib/varCatalog';
 import type { ChoiceAction, RuleCond } from '@flowdsiml/manifest';
 import { Button, Select } from '@flowdsiml/ui';
 import type { DemoEditor } from '../useDemoEditor';
@@ -43,6 +44,8 @@ export function NextRulesFields({
   readOnly: boolean;
 }) {
   const { t } = useTranslation();
+  // Une variable n'a qu'un libellé : celui du catalogue (« Nom de l’entreprise »), comme ailleurs
+  const catalog = useVarCatalog(editor.variables);
   const opts = asStepOptions(step.options);
   const rules = condRules(opts);
   const elseAction: ChoiceAction = opts.rulesElse ?? { type: 'next' };
@@ -186,7 +189,7 @@ export function NextRulesFields({
                   options={[
                     ...editor.variables.map((v) => ({
                       value: `var:${v.key}`,
-                      label: v.label || v.key,
+                      label: catalog.find((c) => c.key === v.key)?.label ?? v.key,
                       icon: <Braces />,
                     })),
                     ...(r.cond.source === 'var' && !editor.variables.some((v) => v.key === r.cond.key)
