@@ -41,36 +41,39 @@ export function VoiceBarLead(p: VoiceBarProps) {
   );
 }
 
-/**
- * Couper le son (M) et sous-titres (C). L62 §3 (recette UX du 02/12) : le bouton muet est dans la barre, à gauche
- * du globe, dès que la démo a une voix, quel que soit le lecteur (Bulle, Orbe, Barre), synchronisé avec la touche
- * M. Son nom reste « Couper le son » avec aria-pressed ; l'infobulle dit l'action (« Couper » / « Activer le son »).
- */
+/** Sous-titres (C), avec le lecteur dans la barre. */
 export function VoiceBarTail(p: VoiceBarProps) {
+  if (!p.inBar) return null;
+  return (
+    <button
+      class="p-icon-btn p-icon-btn--ghost p-cc"
+      onClick={p.onCc}
+      aria-pressed={p.cc}
+      aria-label={p.t.captions}
+      aria-keyshortcuts="C"
+    >
+      <Captions {...ICON} />
+    </button>
+  );
+}
+
+/**
+ * L62 §3 (recette UX du 02/12) : bouton muet, après le filet, en premier dans le groupe des outils (muet, globe,
+ * plein écran), dès que la démo a une voix, quel que soit le lecteur (Bulle, Orbe, Barre), synchronisé avec la
+ * touche M. Son nom reste « Couper le son » avec aria-pressed ; l'infobulle dit l'action.
+ */
+export function VoiceBarMute(p: VoiceBarProps) {
   if (!p.voice) return null;
   return (
-    <>
-      <button
-        class="p-icon-btn p-icon-btn--ghost p-mute"
-        onClick={p.onMute}
-        aria-pressed={p.muted}
-        aria-label={p.t.mute}
-        title={p.muted ? p.t.unmute : p.t.mute}
-        aria-keyshortcuts="M"
-      >
-        {p.muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
-      </button>
-      {p.inBar && (
-        <button
-          class="p-icon-btn p-icon-btn--ghost p-cc"
-          onClick={p.onCc}
-          aria-pressed={p.cc}
-          aria-label={p.t.captions}
-          aria-keyshortcuts="C"
-        >
-          <Captions {...ICON} />
-        </button>
-      )}
-    </>
+    <button
+      class="p-icon-btn p-icon-btn--ghost p-mute"
+      onClick={p.onMute}
+      aria-pressed={p.muted}
+      aria-label={p.t.mute}
+      title={p.muted ? p.t.unmute : p.t.mute}
+      aria-keyshortcuts="M"
+    >
+      {p.muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
+    </button>
   );
 }

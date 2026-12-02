@@ -78,7 +78,7 @@ import { GuideBubble, GuidePill, ring } from './SandboxGuide';
 import { advance, GUIDE_START, guideKey, guidePath, guideView, readGuide, type GuideState } from './guide';
 import { InfoDialog } from './InfoDialog';
 import { VoiceLine, VoiceLineContext, type VoiceLineState } from './VoiceLine';
-import { VoiceBarLead, VoiceBarTail, type VoiceBarProps } from './VoiceBar';
+import { VoiceBarLead, VoiceBarMute, VoiceBarTail, type VoiceBarProps } from './VoiceBar';
 import type { PlayerOrb as PlayerOrbType } from './PlayerOrb';
 import { GlossaryDrawer, GlossaryTip } from './Glossary';
 import { Quiz, ringVars } from './Quiz';
@@ -1698,6 +1698,7 @@ export function Player({
           )}
           <VoiceBarTail {...voiceBar} />
           <span class="p-sep" aria-hidden="true" />
+          <VoiceBarMute {...voiceBar} />
           <button
             class="p-icon-btn p-icon-btn--ghost p-lang"
             onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
