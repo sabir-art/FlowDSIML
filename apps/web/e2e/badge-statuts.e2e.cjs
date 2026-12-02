@@ -1,7 +1,7 @@
 /**
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
- * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes. Faux Supabase, aucun envoi réel.
+ * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants. Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -9,6 +9,7 @@ const path = require('path');
 const { install, seed } = require('./fake-supabase.cjs');
 const { seedExport } = require('./export-data.cjs');
 const { measureBadges, checkBadges } = require('./badge-check.cjs');
+const { learnersFixture } = require('./learners-data.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -110,6 +111,13 @@ function alertsState() {
   return s;
 }
 
+const LEARNERS = {
+  Terminé: 'vert',
+  'En cours': 'bleu',
+  'À relancer': 'orange',
+  'Quiz non validé': 'framboise',
+};
+
 (async () => {
   const b = await chromium.launch();
   const errors = [];
@@ -192,6 +200,37 @@ function alertsState() {
     checkBadges(ok, rows, ALERTS, `Alertes ${theme}`);
     ok((await p.locator('.l19-alerts .fd-status').count()) === 0, `Alertes ${theme} : plus de point d’état`);
     if (SHOTS) await p.locator('.l19-alerts').screenshot({ path: path.join(SHOTS, `alertes-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== Apprenants : Terminé, En cours, À relancer, Quiz non validé =====
+  for (const theme of ['light', 'dark']) {
+    const s = seed();
+    const f = learnersFixture();
+    s.learners = f.progress;
+    s.learnerDetail = f.detail;
+    const { p, ctx } = await page(theme, s, 'grid');
+    await p.goto(`${APP}/#/learners`);
+    await p.locator('.l13-table .fd-status-badge').first().waitFor();
+    const rows = await p.evaluate(measureBadges, { root: '.l13-table', dark: theme === 'dark' });
+    const seen = [...new Set(rows.map((r) => r.label))].sort();
+    ok(
+      JSON.stringify(seen) === JSON.stringify(Object.keys(LEARNERS).sort()),
+      `Apprenants ${theme} : quatre statuts (${seen.join(', ')})`,
+    );
+    // Une mesure par libellé suffit : les lignes d'un même statut sont identiques
+    checkBadges(
+      ok,
+      seen.map((l) => rows.find((r) => r.label === l)),
+      LEARNERS,
+      `Apprenants ${theme}`,
+    );
+    ok(
+      (await p.locator('.l13-table .fd-status').count()) === 0,
+      `Apprenants ${theme} : plus de point d’état`,
+    );
+    if (SHOTS)
+      await p.locator('.l13-table').screenshot({ path: path.join(SHOTS, `apprenants-${theme}.png`) });
     await ctx.close();
   }
 
