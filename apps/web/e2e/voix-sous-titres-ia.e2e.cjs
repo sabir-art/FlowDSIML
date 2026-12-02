@@ -94,13 +94,15 @@ function prepare(over = {}) {
     console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
     if (!c) process.exitCode = 1;
   };
+  // Attend le résultat de f, synchrone ou non : une promesse n'est jamais prise pour « vrai », et aucun appel
+  // ne reste en cours quand on passe à la suite (sinon il échoue à la fermeture de la page)
   const until = async (f, ms = 4000) => {
     const end = Date.now() + ms;
     while (Date.now() < end) {
-      if (f()) return true;
+      if (await f()) return true;
       await page.waitForTimeout(100);
     }
-    return f();
+    return !!(await f());
   };
   const shot = async (name, keepToast = false) => {
     if (!keepToast)
