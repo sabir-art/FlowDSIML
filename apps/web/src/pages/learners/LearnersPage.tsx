@@ -955,11 +955,16 @@ function ListView(props: {
                         </span>
                       </td>
                       <td>
-                        <LearnerBadge status={scope ? scope.status : r.status} />
-                        {/* L38-12 : tentatives restantes, ou « Accorder une tentative » si épuisées */}
-                        {(scope ? scope.quiz : r.quiz) && (
-                          <QuizLeft issue={(scope ? scope.quiz : r.quiz)!} onGrant={() => props.onGrant(r)} />
-                        )}
+                        <span className="l13-status">
+                          <LearnerBadge status={scope ? scope.status : r.status} />
+                          {/* L38-12 : tentatives restantes, ou « Accorder une tentative » si épuisées */}
+                          {(scope ? scope.quiz : r.quiz) && (
+                            <QuizLeft
+                              issue={(scope ? scope.quiz : r.quiz)!}
+                              onGrant={() => props.onGrant(r)}
+                            />
+                          )}
+                        </span>
                       </td>
                       <td>
                         <Menu

@@ -31,9 +31,15 @@
   }
 }
 
+/* Statut et tentatives du quiz : 8 px entre la pastille et la ligne dessous, portés par le conteneur (§18.6) */
+.l13-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fd-space-2);
+}
 .l13-quizleft {
   display: block;
-  margin-top: 4px;
   font-size: var(--fd-text-caption-size);
   color: var(--fd-color-text-muted);
 }
