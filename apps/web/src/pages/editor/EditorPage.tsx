@@ -949,7 +949,6 @@ export function EditorPage() {
             author={author}
             saveState={editor.saveState}
             readOnly={readOnly}
-            narrowBar={narrowBar}
             onTitle={(title) => editor.updateDemo({ title })}
           />
         </div>

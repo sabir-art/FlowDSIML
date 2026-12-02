@@ -8,8 +8,9 @@
  *  - pas de défilement horizontal ;
  *  - D3 (BADGE-01) : le statut de publication est une pastille StatusBadge sans point, au ton et au libellé de la
  *    liste des démos (brouillon : neutre, « Brouillon »), jamais coupée ;
- *  - sous 1 280 px : auteur masqué, pastille sur la ligne du titre (le titre cède la place, infobulle entière),
- *    « Démos » réduit à sa flèche (aria-label gardé).
+ *  - dès 1 024 px : auteur · pastille · état sur la ligne d'état ; sous 1 280 px, « Démos » réduit à sa flèche
+ *    (aria-label gardé) ; repli d'une colonne trop étroite (forcée) : pastille sur la ligne du titre, auteur masqué,
+ *    une seule pastille affichée.
  *  - D3 (retouche) : sous 1 280 px, onglets inactifs en icônes de 32 px (libellé en infobulle et en aria-label),
  *    l'onglet actif garde son libellé ; à 1 024 px, un titre long garde au moins 12 caractères avant « … » ;
  *    crayon à 4 px du titre.
@@ -67,7 +68,10 @@ function measure() {
     .join('');
   const icon = save.querySelector('svg');
   const author = st.querySelector('.ed-state__author');
-  const pub = document.querySelector('.ed-tt .ed-state__st');
+  // La pastille affichée (une seule : ligne d'état, ou ligne du titre en repli)
+  const pub = [...document.querySelectorAll('.ed-tt .ed-state__st')].find(
+    (e) => e.getClientRects().length > 0,
+  );
   const title = document.querySelector('.ed-title');
   const back = document.querySelector('.ed-bar__l .fd-back');
   const shown = (e) => !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().width > 1;
@@ -91,6 +95,9 @@ function measure() {
     pubWhole: !!pub && pub.scrollWidth <= pub.clientWidth + 0.5,
     pubDot: !!pub?.querySelector('i, [class*="dot"]'),
     pubOnTitleLine: !!pub?.closest('.ed-tt__line'),
+    pubCount: [...document.querySelectorAll('.ed-tt .ed-state__st')].filter(
+      (e) => e.getClientRects().length > 0,
+    ).length,
     titleTip: title?.getAttribute('title') ?? null,
     titleValue: title?.value ?? null,
     backText: back ? back.textContent.trim() : null,
@@ -183,15 +190,27 @@ function measure() {
         `${tag} : statut en pastille neutre « ${saved.pubText} », sans point, entière (${JSON.stringify({ tone: saved.pubTone, whole: saved.pubWhole, dot: saved.pubDot })})`,
       );
       ok(
-        narrow
-          ? !saved.authorShown &&
-              saved.pubOnTitleLine &&
-              saved.titleTip === saved.titleValue &&
-              saved.backText === '' &&
-              saved.backLabel === T.back
-          : saved.authorShown && !saved.pubOnTitleLine && saved.backText !== '' && saved.backLabel === T.back,
-        `${tag} : repli ${narrow ? 'sous 1 280 px (auteur masqué, pastille sur la ligne du titre, titre en infobulle, flèche seule)' : 'aucun (auteur, statut et « Démos » sur la ligne d’état)'} (${JSON.stringify({ author: saved.authorShown, titleLine: saved.pubOnTitleLine, tip: saved.titleTip, back: saved.backText, label: saved.backLabel, titre: saved.titleW })})`,
+        saved.authorShown &&
+          !saved.pubOnTitleLine &&
+          saved.pubCount === 1 &&
+          saved.titleTip === saved.titleValue &&
+          (narrow ? saved.backText === '' : saved.backText !== '') &&
+          saved.backLabel === T.back,
+        `${tag} : auteur · pastille · état sur la ligne d’état${narrow ? ', « Démos » réduit à sa flèche' : ''} (${JSON.stringify({ author: saved.authorShown, titleLine: saved.pubOnTitleLine, badges: saved.pubCount, back: saved.backText, label: saved.backLabel, titre: saved.titleW })})`,
       );
+      // Repli : colonne forcée sous 260 px (zoom du navigateur, grands caractères)
+      if (width === 1024) {
+        const narrowCol = await p.addStyleTag({ content: '.mk .ed-bar__l { max-width: 250px; }' });
+        await p.waitForTimeout(100);
+        const f = await p.evaluate(measure);
+        ok(
+          !f.authorShown && f.pubOnTitleLine && f.pubCount === 1 && f.whole && f.oneLine,
+          `${tag} : repli d’une colonne de 250 px (pastille sur la ligne du titre, auteur masqué, état entier) (${JSON.stringify({ author: f.authorShown, titleLine: f.pubOnTitleLine, badges: f.pubCount, whole: f.whole })})`,
+        );
+        if (SHOTS) await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-repli.png` });
+        await narrowCol.evaluate((el) => el.remove());
+        await p.waitForTimeout(100);
+      }
       if (SHOTS)
         await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-${lang}-${width}-saved.png` });
 
