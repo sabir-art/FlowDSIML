@@ -33,6 +33,7 @@ import { asFrameMode, frameFor } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
 import { PENDING_MEDIA_KEY, accessPagePath, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
 import { fetchAsset, toDataUrl } from '@/lib/assetFetch';
+import { EMPTY, getState, setState } from '@/lib/recordingState';
 import {
   ADD_KEY,
   ATTACH_TTL_MS,
@@ -51,30 +52,6 @@ import {
  * Rien n'est envoyé pendant la capture : à la fin, l'écran de vérification (review.html) floute les
  * pixels puis envoie. Un arrêt du worker ne perd pas les captures déjà prises.
  */
-const KEY = 'fd.recording';
-const EMPTY: RecordingStatus = {
-  recording: false,
-  paused: false,
-  demoId: null,
-  workspaceId: null,
-  title: '',
-  tabId: null,
-  steps: 0,
-  lastError: null,
-  addTo: null,
-};
-
-async function getState(): Promise<RecordingStatus> {
-  const r = await browser.storage.session.get(KEY);
-  return { ...EMPTY, ...((r[KEY] as RecordingStatus | undefined) ?? {}) };
-}
-async function setState(patch: Partial<RecordingStatus>): Promise<RecordingStatus> {
-  const next = { ...(await getState()), ...patch };
-  await browser.storage.session.set({ [KEY]: next });
-  await browser.action.setBadgeText({ text: next.recording ? String(next.steps) : '' });
-  await browser.action.setBadgeBackgroundColor({ color: '#d93f4c' });
-  return next;
-}
 
 async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
   try {
