@@ -318,3 +318,18 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **« Ajouter un hotspot » à 32 px** : la boîte mesurait 32 px, mais une bordure transparente de 1 px faisait
   tracer le contour (ombre intérieure) 1 px en retrait : 30 px visibles. Les actions à contour de l'inspecteur
   n'ont plus de bordure ; mesuré sur la capture : contour de la ligne 184 à 215, 32 px.
+
+## 02/12 · main rouge après la refonte INSPECTOR (7 étapes)
+
+- **« Étape suivante » de la voix off (L38-10)** : le bouton n'était affiché que depuis la vue Hotspot, d'où la
+  voix off a été retirée (décision UX). Il est rendu au panneau Voix off. Il ouvre maintenant toujours le panneau
+  Voix off de l'étape suivante, même si cette étape a une bulle, pour enchaîner les enregistrements.
+- **formation-outils n° 10** : le test vérifie l'absence de la voix off dans la vue Hotspot, puis la carte de voix
+  du panneau Voix off (L62 §6). La durée est lue dans le lecteur de la carte (`.vo-time`).
+- **Zone de flou** : le nom accessible commence par l'étiquette visible (« Flou » ou « Masque »), pour l'axe
+  label-content-name-mismatch.
+- **Aperçu de la bulle** : anneau de focus de 2 px sur le titre et le texte (`:focus-within`, 2.4.7).
+- **COMP-01** : la liste vide « Aucun » du chapitre prend la couleur des libellés (contraste).
+- **L45** : E7 vérifie la ligne Libellé et bouton de la bulle ; E10 et E12 déplient d'abord leur section repliée.
+- **L49** : le libellé de 12 px des interrupteurs de l'inspecteur ne touche plus l'interrupteur des liens externes.
+- **MOTION-01** : la croix de fermeture est le dernier bouton de l'en-tête (le menu ⋯ la précède).
