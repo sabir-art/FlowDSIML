@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const { install, seed } = require('./fake-supabase.cjs');
 const { seedExport } = require('./export-data.cjs');
-const { measureBadges, checkBadges } = require('./badge-check.cjs');
+const { measureBadges, checkBadges, measureTags } = require('./badge-check.cjs');
 const { learnersFixture } = require('./learners-data.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 
@@ -290,6 +290,11 @@ function webhooksState() {
       (await p.locator('.l13-table .fd-status').count()) === 0,
       `Apprenants ${theme} : plus de point d’état`,
     );
+    const tags = await p.evaluate(measureTags, { selector: '.l13-table .fm' });
+    ok(
+      tags.length > 0 && tags.every((x) => x.neutral),
+      `Apprenants ${theme} : formations en étiquettes neutres à contour (${tags.length})`,
+    );
     // Fenêtre haute : l'en-tête collant ne recouvre pas le tableau sur la capture
     if (SHOTS) {
       await p.setViewportSize({ width: 1440, height: 3000 });
@@ -379,12 +384,32 @@ function webhooksState() {
       last === 'Prénom ou nom manquant · E-mail invalide',
       `Import ${theme} : erreurs séparées pour la lecture`,
     );
+    // Recette : 4 px entre deux pastilles empilées, au moins 8 px à droite de la colonne Contrôle
+    const room = await p.evaluate(() => {
+      const last = [
+        ...document.querySelectorAll(
+          '.sh-import-preview tbody tr:last-child .sh-import-ctl .fd-status-badge',
+        ),
+      ].map((x) => x.getBoundingClientRect());
+      const wrap = document.querySelector('.sh-import-preview .table-wrap');
+      const badges = [...document.querySelectorAll('.sh-import-preview .sh-import-ctl .fd-status-badge')];
+      return {
+        gap: Math.round(last[1].top - last[0].bottom),
+        right: Math.round(
+          wrap.getBoundingClientRect().right -
+            Math.max(...badges.map((x) => x.getBoundingClientRect().right)),
+        ),
+        scroll: wrap.scrollWidth - wrap.clientWidth,
+      };
+    });
+    ok(room.gap === 4, `Import ${theme} : 4 px entre deux pastilles empilées (${room.gap})`);
+    ok(room.right >= 8 && room.scroll <= 0, `Import ${theme} : ${room.right} px à droite, sans défilement`);
     if (SHOTS)
       await dlg.locator('.sh-import-preview').screenshot({ path: path.join(SHOTS, `import-${theme}.png`) });
     await ctx.close();
   }
 
-  // ===== Paramètres › Webhooks : Actif, En pause, Désactivé =====
+  // ===== Paramètres › Webhooks : Actif, Suspendu (arrêt automatique, orange), Désactivé =====
   for (const theme of ['light', 'dark']) {
     const { p, ctx } = await page(theme, webhooksState(), 'grid');
     await p.goto(`${APP}/#/settings/integrations/webhooks`);
@@ -392,10 +417,19 @@ function webhooksState() {
     await p.locator(`${root} .fd-status-badge`).nth(2).waitFor();
     const rows = await p.evaluate(measureBadges, { root, dark: theme === 'dark' });
     ok(
-      rows.map((r) => r.label).join() === 'Actif,En pause,Désactivé',
+      rows.map((r) => r.label).join() === 'Actif,Suspendu,Désactivé',
       `Webhooks ${theme} : ${rows.map((r) => r.label).join(', ')}`,
     );
-    checkBadges(ok, rows, { Actif: 'vert', 'En pause': 'orange', Désactivé: 'ardoise' }, `Webhooks ${theme}`);
+    checkBadges(ok, rows, { Actif: 'vert', Suspendu: 'orange', Désactivé: 'ardoise' }, `Webhooks ${theme}`);
+    const fail = await p
+      .locator(`${root} tbody tr`)
+      .nth(1)
+      .evaluate((tr) => {
+        const b = tr.querySelector('.fd-status-badge').getBoundingClientRect();
+        const f = tr.querySelector('.wh-fail');
+        return f ? { text: f.textContent.trim(), below: f.getBoundingClientRect().top >= b.bottom } : null;
+      });
+    ok(fail?.text === '6 échecs' && fail.below, `Webhooks ${theme} : « 6 échecs » sous « Suspendu »`);
     if (SHOTS) await p.locator(root).screenshot({ path: path.join(SHOTS, `webhooks-${theme}.png`) });
     await ctx.close();
   }

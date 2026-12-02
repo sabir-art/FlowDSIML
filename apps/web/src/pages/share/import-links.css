@@ -4,3 +4,11 @@
   flex-wrap: wrap;
   gap: var(--fd-space-1);
 }
+/* Recette BADGE-01 : le tableau tient dans sa zone, avec au moins 8 px à droite des pastilles de la colonne
+   Contrôle. Les colonnes Ligne et Contrôle passent à 8 px de marge intérieure. */
+.mk .sh-import-preview .sh-import-line {
+  padding-inline: var(--fd-space-2);
+}
+.mk .sh-import-preview .sh-import-ctl {
+  padding-inline: var(--fd-space-2);
+}
