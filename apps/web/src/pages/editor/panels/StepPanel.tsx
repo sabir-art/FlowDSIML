@@ -443,7 +443,7 @@ export function StepPanel({
         <CaptureTabFields editor={editor} step={step} readOnly={readOnly} />
       )}
       {/* L28-02 : voix off ajoutée après coup (toutes les étapes ; vidéo : remplace la piste son) */}
-      {section === 'voice' && <VoiceFields editor={editor} step={step} readOnly={readOnly} />}
+      {section === 'voice' && <VoiceFields chain editor={editor} step={step} readOnly={readOnly} />}
 
       {section === 'step' && step.kind === 'text' && (
         <div className="sec">

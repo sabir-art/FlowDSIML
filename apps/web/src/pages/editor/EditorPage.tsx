@@ -230,22 +230,15 @@ export function EditorPage() {
     window.addEventListener('fd:pick-field', on);
     return () => window.removeEventListener('fd:pick-field', on);
   }, []);
-  // L38-10 : « Étape suivante » de la voix off : étape suivante, sur sa première bulle s'il y en a une ;
-  // sans bulle, l'outil « Voix off » de l'étape, pour enchaîner les enregistrements
+  // L38-10 : « Étape suivante » de la voix off : l'outil « Voix off » de l'étape suivante, pour enchaîner
+  // les enregistrements (refonte INSPECTOR : la voix off ne vit plus dans la vue Hotspot)
   useEffect(() => {
     const on = () => {
       const i = Math.min(index + 1, editor.steps.length - 1);
-      const next = editor.steps[i];
-      if (!next || i === index) return;
+      if (!editor.steps[i] || i === index) return;
       setIndex(i);
-      const first = editor.hotspots
-        .filter((h) => h.step_id === next.id)
-        .sort((a, b) => a.position - b.position)[0];
-      if (first) setSelection({ kind: 'hotspot', id: first.id });
-      else {
-        setSelection({ kind: 'step' });
-        setPanel('voice');
-      }
+      setSelection({ kind: 'step' });
+      setPanel('voice');
     };
     window.addEventListener('fd:next-step', on);
     return () => window.removeEventListener('fd:next-step', on);
