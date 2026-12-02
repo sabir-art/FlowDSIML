@@ -6,3 +6,4 @@ clair, sur le faux Supabase et des données fictives.
 | Écart de l'inventaire | Capture | Ce qu'on y voit |
 | --- | --- | --- |
 | L46 : titre de la page personnalisée sans « + Variable » | `01-l46-titre-page-personnalisee.png` | champ sur une ligne de la maquette L46 ; dans l'app, le titre de la page personnalisée avec « Variable » et la pastille, et l'aperçu calculé |
+| L65 §3 : pastille d'accès dans l'en-tête d'Intégrer, Liens personnalisés et Page de la démo | `02-l65-bandeau-acces.png` | bandeau d'accès de la planche (Lien) ; dans l'app, le même bandeau en tête d'Intégrer, et plus de pastille dans l'en-tête |
