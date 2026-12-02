@@ -7,7 +7,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BarChart3, CircleAlert, ExternalLink, Lock, MessageSquare, Send, UserPlus } from 'lucide-react';
-import { Button, Modal } from '@flowdsiml/ui';
+import { Button, Modal, StatusBadge } from '@flowdsiml/ui';
 import { supabase } from '../../../lib/supabase';
 import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
@@ -140,7 +140,9 @@ export function SlackDialog({
         subtitle={t('integrations.slack.subtitle')}
         titleEnd={
           info.connected ? (
-            <span className="fd-badge int-slack__on">{t('integrations.slack.connected')}</span>
+            <StatusBadge tone="success" className="int-slack__on">
+              {t('integrations.slack.connected')}
+            </StatusBadge>
           ) : null
         }
         closeLabel={t('common.close')}

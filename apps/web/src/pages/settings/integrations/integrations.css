@@ -299,12 +299,6 @@ a.int-row--link:focus-visible {
   color: var(--fd-color-text-muted);
   white-space: nowrap;
 }
-.int-on > i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--fd-color-success);
-}
 .int-on svg {
   width: 16px;
   height: 16px;
@@ -322,10 +316,6 @@ a.int-row--link:focus-visible {
 }
 .int-slack p {
   margin: 0;
-}
-.int-slack__on {
-  background: var(--fd-color-success-soft);
-  color: var(--fd-color-success);
 }
 .int-slack__t {
   margin: 0 0 var(--fd-space-2, 8px);

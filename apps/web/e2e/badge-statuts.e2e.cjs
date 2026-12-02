@@ -2,7 +2,7 @@
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
  * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads, Tests A/B, import de liens,
- * Paramètres (Webhooks). Faux Supabase, aucun envoi réel.
+ * Paramètres (Webhooks, Intégrations). Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -393,6 +393,37 @@ function webhooksState() {
     );
     checkBadges(ok, rows, { Actif: 'vert', 'En pause': 'orange', Désactivé: 'ardoise' }, `Webhooks ${theme}`);
     if (SHOTS) await p.locator(root).screenshot({ path: path.join(SHOTS, `webhooks-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== Paramètres › Intégrations : webhooks « n actifs », Slack « Connecté » (ligne et fenêtre) =====
+  for (const theme of ['light', 'dark']) {
+    const s = webhooksState();
+    s.tables.webhooks[1].state = 'active';
+    s.slack = { url: 'https://hooks.slack.com/services/T0000000/B0000000/EXEMPLE', alerts: true };
+    const { p, ctx } = await page(theme, s, 'grid');
+    await p.goto(`${APP}/#/settings/integrations`);
+    await p.locator('main .fd-status-badge', { hasText: 'Connecté' }).waitFor();
+    const rows = await p.evaluate(measureBadges, { root: 'main', dark: theme === 'dark' });
+    ok(
+      rows
+        .map((r) => r.label)
+        .sort()
+        .join() === '2 actifs,Connecté',
+      `Intégrations ${theme} : ${rows.map((r) => r.label).join(', ')}`,
+    );
+    checkBadges(ok, rows, { '2 actifs': 'vert', Connecté: 'vert' }, `Intégrations ${theme}`);
+    ok((await p.locator('main .int-on > i').count()) === 0, `Intégrations ${theme} : plus de point d’état`);
+    if (SHOTS) await p.locator('main').screenshot({ path: path.join(SHOTS, `integrations-${theme}.png`) });
+    await p
+      .getByRole('button', { name: /Gérer Slack|Slack/ })
+      .first()
+      .click();
+    const dlg = p.getByRole('dialog');
+    await dlg.locator('.fd-status-badge').waitFor();
+    const inDlg = await p.evaluate(measureBadges, { root: 'dialog[open]', dark: theme === 'dark' });
+    checkBadges(ok, inDlg, { Connecté: 'vert' }, `Fenêtre Slack ${theme}`);
+    ok(inDlg.length === 1, `Fenêtre Slack ${theme} : une pastille « Connecté »`);
     await ctx.close();
   }
 
