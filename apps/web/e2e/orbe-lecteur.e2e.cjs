@@ -621,6 +621,51 @@ const waitGl = (p, v) =>
     await x.ctx.close();
   }
 
+  // ===== L62 §3 (recette UX du 02/12) : bouton muet dans la barre, à gauche du globe, quel que soit le lecteur,
+  // synchronisé avec la touche M =====
+  for (const player of ['orb', 'bubble', 'bar']) {
+    const x = await open(b, manifest({ captions: true, player }), { sound: true });
+    const bar = x.p.locator('.p-controls');
+    const mute = bar.getByRole('button', { name: 'Couper le son' });
+    await mute.waitFor();
+    const left = await x.p.evaluate(() => {
+      const m = document.querySelector('.p-controls .p-mute').getBoundingClientRect();
+      const g = document.querySelector('.p-controls .p-lang').getBoundingClientRect();
+      return m.right <= g.left;
+    });
+    const st = async () => ({
+      pressed: await mute.getAttribute('aria-pressed'),
+      // Infobulle du lecteur : le title est repris dans data-tip-title
+      tip: (await mute.getAttribute('data-tip-title')) ?? (await mute.getAttribute('title')),
+      muted: await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted)),
+    });
+    const s0 = await st();
+    await mute.click();
+    const s1 = await st();
+    await x.p.locator('body').click({ position: { x: 5, y: 5 } });
+    await x.p.keyboard.press('m');
+    const s2 = await st();
+    ok(
+      left &&
+        s0.pressed === 'false' &&
+        s0.tip === 'Couper le son' &&
+        !s0.muted &&
+        s1.pressed === 'true' &&
+        s1.tip === 'Activer le son' &&
+        s1.muted &&
+        s2.pressed === 'false' &&
+        !s2.muted,
+      `lecteur « ${player} » : bouton muet dans la barre, à gauche du globe, aria-pressed et touche M synchronisés (${JSON.stringify([s0, s1, s2])})`,
+    );
+    if (player === 'orb' && SHOTS) {
+      await mute.click();
+      await mute.hover();
+      await x.p.waitForTimeout(400);
+      await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-muet.png` });
+    }
+    await x.ctx.close();
+  }
+
   await b.close();
 })().catch((e) => {
   console.error(e);

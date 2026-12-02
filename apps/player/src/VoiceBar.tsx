@@ -41,31 +41,36 @@ export function VoiceBarLead(p: VoiceBarProps) {
   );
 }
 
-/** Couper le son (M) et sous-titres (C). */
+/**
+ * Couper le son (M) et sous-titres (C). L62 §3 (recette UX du 02/12) : le bouton muet est dans la barre, à gauche
+ * du globe, dès que la démo a une voix, quel que soit le lecteur (Bulle, Orbe, Barre), synchronisé avec la touche
+ * M. Son nom reste « Couper le son » avec aria-pressed ; l'infobulle dit l'action (« Couper » / « Activer le son »).
+ */
 export function VoiceBarTail(p: VoiceBarProps) {
-  if (!p.inBar) return null;
+  if (!p.voice) return null;
   return (
     <>
-      {p.soundOn && (
+      <button
+        class="p-icon-btn p-icon-btn--ghost p-mute"
+        onClick={p.onMute}
+        aria-pressed={p.muted}
+        aria-label={p.t.mute}
+        title={p.muted ? p.t.unmute : p.t.mute}
+        aria-keyshortcuts="M"
+      >
+        {p.muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
+      </button>
+      {p.inBar && (
         <button
-          class="p-icon-btn p-icon-btn--ghost p-mute"
-          onClick={p.onMute}
-          aria-pressed={p.muted}
-          aria-label={p.t.mute}
-          aria-keyshortcuts="M"
+          class="p-icon-btn p-icon-btn--ghost p-cc"
+          onClick={p.onCc}
+          aria-pressed={p.cc}
+          aria-label={p.t.captions}
+          aria-keyshortcuts="C"
         >
-          {p.muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
+          <Captions {...ICON} />
         </button>
       )}
-      <button
-        class="p-icon-btn p-icon-btn--ghost p-cc"
-        onClick={p.onCc}
-        aria-pressed={p.cc}
-        aria-label={p.t.captions}
-        aria-keyshortcuts="C"
-      >
-        <Captions {...ICON} />
-      </button>
     </>
   );
 }
