@@ -1,3 +1,8 @@
+/* ===== Compléments à la maquette (venus de styles/maquette-ajouts.css), à garder en tête de feuille ===== */
+.mk .chart-card {
+  padding: 20px 24px;
+}
+
 /* L19 : analytics avancées (maquette reference/analytics-avance.html). */
 .mk .live-dot {
   display: inline-block;

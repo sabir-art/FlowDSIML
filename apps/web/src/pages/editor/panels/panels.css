@@ -1,3 +1,23 @@
+/* ===== Compléments à la maquette (venus de styles/maquette-ajouts.css), à garder en tête de feuille ===== */
+/* MEDIA-01 §18.3 : logo en forme étroite (vignette carrée de 72 px, actions et aide à droite) */
+.mk .th-panel .logo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.mk .th-panel .logo-block .logo-preview {
+  width: 72px;
+  height: 72px;
+}
+.mk .logo-block__acts .logo-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.mk .sp-panel .sp-item:hover {
+  background: var(--fd-color-surface-hover);
+}
+
 /* Panneau Étape : sa première section suit une modale fermée, on remonte le panneau lui-même */
 .mk .ed-tool .sp-panel {
   margin-top: -16px;
