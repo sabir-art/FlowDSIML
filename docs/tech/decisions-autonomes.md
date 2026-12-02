@@ -633,3 +633,13 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
   l'état réel, « Expirée » pour l'invitation de la maquette échue le 22/11), `invitations-email.e2e`
   (« Renvoyer l'invitation » n'est plus désactivé une fois envoyée, §7.3), `parametres-notifications.e2e`
   (6 événements pour un propriétaire), `notifications.test.ts` (clé `invite_request`).
+
+## 2026-12-02 · INVITE-01 lot C, retouches UX
+
+- Détail d'une invitation sur une ligne : raisons courtes « Service indisponible » (raison `unavailable`) et
+  « Envoi impossible » (toute autre raison, dont `refused` tant que l'Edge Function ne la distingue pas). La
+  phrase complète est dans le `title` et l'`aria-description` de la pastille.
+- Résumé par e-mail : la ligne d'une demande porte « Renvoyer l'invitation », vers
+  `#/settings/members?invite={id}` (ligne en surbrillance). Sans invitation en cours (lien retiré), le lien
+  ouvre Équipe sans surbrillance. La ligne n'entre dans le résumé que si « Demandes d'invitation » est coché
+  pour l'e-mail (email_kind_wanted, déjà en place).

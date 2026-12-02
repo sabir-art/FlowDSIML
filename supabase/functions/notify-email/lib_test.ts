@@ -2,6 +2,7 @@
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import {
   handle,
+  lineLink,
   lineText,
   renderDigest,
   sendBrevo,
@@ -214,3 +215,30 @@ Deno.test(
     );
   },
 );
+
+Deno.test("INVITE-01 §3 : « Renvoyer l'invitation » ouvre Équipe sur la ligne de l'invitation", () => {
+  const l = {
+    kind: 'invite_request',
+    actor: '',
+    demo: '',
+    step: null,
+    data: {
+      email: 'c••••@acme.example',
+      workspace: 'Acme',
+      invitation_id: '00000000-0000-4000-8000-000000000001',
+    },
+  };
+  assertEquals(lineLink(l, 'https://app.tutoclick.example/'), {
+    label: 'Renvoyer l’invitation',
+    url: 'https://app.tutoclick.example/#/settings/members?invite=00000000-0000-4000-8000-000000000001',
+  });
+  // Lien retiré (aucune invitation en cours) : la page Équipe, sans ligne
+  assertEquals(
+    lineLink(
+      { ...l, data: { email: 'c••••@acme.example', workspace: 'Acme', invitation_id: null } },
+      'https://a.example/',
+    )?.url,
+    'https://a.example/#/settings/members',
+  );
+  assertEquals(lineLink({ ...l, kind: 'lead' }, 'https://a.example/'), null);
+});
