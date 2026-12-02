@@ -204,12 +204,14 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     'éditeur : « Publier » désactivé avec infobulle',
   );
   ok((await page.getByText('Demander la publication').count()) === 0, 'rien à la place de « Publier »');
-  await page.getByRole('button', { name: 'Plus d’options' }).click();
-  const exp = page.getByRole('menuitem', { name: 'Exporter' });
+  // Retours 24/11 (2e série) : l'export est un mode de Partager (plus d'entrée dans le menu ⋯)
+  await page.goto(`${APP}/#/demos/${DEMO}/edit?share=exporter`);
+  const exp = page.locator('#sh-panel-export').getByRole('button', { name: 'Exporter', exact: true });
+  await exp.waitFor();
   ok(
     (await exp.getAttribute('aria-disabled')) === 'true' &&
       (await exp.getAttribute('title')) === 'Les exports sont désactivés par les règles de l’espace.',
-    'menu « Exporter » désactivé et expliqué',
+    'Partager › Exporter : « Exporter » désactivé et expliqué',
   );
   await page.keyboard.press('Escape');
 
