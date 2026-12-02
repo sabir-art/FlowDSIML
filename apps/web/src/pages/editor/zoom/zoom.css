@@ -1,0 +1,22 @@
+/* VIDEO-ZOOM-01 §5 : sélecteur de zoom du canevas, − et + de 28 px de part et d'autre du menu des niveaux */
+.cz {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-1);
+  margin-inline-start: auto;
+}
+.cz > .cz-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+.cz > .cz-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.cz-menu {
+  gap: var(--fd-space-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

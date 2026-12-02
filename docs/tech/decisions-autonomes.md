@@ -742,3 +742,18 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   (`center.css` dépasse 600 lignes).
 - **Seuil de 880 px** mesuré sur la largeur intérieure de la carte (celle de la requête de conteneur) : à 1 024 px, la
   carte fait 846 px intérieurs, d'où la liste, comme sur la planche.
+
+## 2026-12-02 · VIDEO-ZOOM-01 §5 : zoom du canevas
+
+- **Largeur du cadre en style calculé** (hook `zoom/useCanvasZoom`), comme `useDockFit` : la règle `.frame` (980 px) est
+  dans `styles/maquette-ajouts.css`, hors périmètre. Ajuster = `min(100 %, plafond de hauteur)`, pour que le cadre suive
+  la zone sans attendre une image (animation de la scène et mouvement réduit).
+- **Marge** : celle de la zone actuelle (40 px sur les côtés), pas les 32 px de la spec, qui demanderaient de toucher
+  `maquette-ajouts.css`.
+- **Durée** : jeton `--fd-motion-duration-fast` (120 ms) au lieu des 150 ms de la spec (pas de jeton à 150 ms), par
+  l'API Web Animations pour ne pas toucher la transition de la scène.
+- **Pourcentage hors de l'état de la page** : seul le sélecteur se met à jour à chaque mesure.
+- **mouvement.e2e** : le contrôle « aucune autre animation que des fondus » attend la fin des transitions de 0,01 ms du
+  garde-fou du mouvement réduit avant de lister les animations (course préexistante : une vague arrive 100 à 200 ms
+  après une suppression d'étape ; elle tombait parfois pendant la mesure avec le nouveau zoom). Les animations
+  visibles restent toutes contrôlées. À valider par le chef.

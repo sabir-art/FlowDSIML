@@ -118,20 +118,19 @@ import { useNarrow } from '../../lib/useNarrow';
 import { useHelp } from '../../help/HelpProvider';
 import { supabase } from '../../lib/supabase';
 import { DatasetDialog } from './data/DatasetDialog';
-import { BackButton, Select } from '@flowdsiml/ui';
+import { BackButton } from '@flowdsiml/ui';
 import { ImagePanel } from './images/ImagePanel';
 import { asLayers, layerName } from './images/layers';
 import { ShareDialog, useShareWindow } from '../share/ShareDialog';
 import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';
-import { unit } from '../../lib/format';
+import { useCanvasZoom } from './zoom/useCanvasZoom';
+import { ZoomControl } from './zoom/ZoomControl';
 
 // L32 : boîtes de dialogue chargées à l'ouverture (hors du chargement initial de la page)
 const DistributeDialog = lazy(() =>
   import('../share/DistributeDialog').then((m) => ({ default: m.DistributeDialog })),
 );
-
-type Zoom = 'fit' | '50' | '100';
 
 const CrumbLink = (p: { to: string; className?: string; title?: string; children?: ReactNode }) => (
   <Link {...p} />
@@ -352,7 +351,6 @@ export function EditorPage() {
   const [findOpen, setFindOpen] = useState(false);
   const [findHits, setFindHits] = useState<Record<number, number>>({});
   const [keysOpen, setKeysOpen] = useState(false);
-  const [zoom, setZoom] = useState<Zoom>('fit');
   // A8 (L20-02) : plan du Sandbox (démo de pages HTML reliées)
   const sandbox = editor.demo?.kind === 'sandbox';
   const [planView, setPlanView] = useState(false);
@@ -459,8 +457,9 @@ export function EditorPage() {
   }, [presence]);
   const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
   const stageInner = useRef<HTMLDivElement>(null);
-  useDockFit(stageInner, dock.open, zoom === 'fit', [dock.height, step?.id, selection, step?.kind]);
-  const stageScrolls = useScrollable(stageInner, [step?.id, dock.open, dock.height, zoom]);
+  const zoom = useCanvasZoom(stageInner, step?.id, step?.element_meta); // VIDEO-ZOOM-01 §5
+  useDockFit(stageInner, dock.open, zoom.level === 'fit', [dock.height, step?.id, selection, step?.kind]);
+  const stageScrolls = useScrollable(stageInner, [step?.id, dock.open, dock.height, zoom.level]);
   useEffect(() => {
     setFrameEl(document.querySelector<HTMLElement>('.canvas-frame'));
   }, [step?.id, rawEditor.loading, narrow]);
@@ -498,7 +497,10 @@ export function EditorPage() {
     const i = list.findIndex((h) => h.id === selection.id);
     return i < 0 ? null : { n: i + 1 };
   })();
-  useStageFlip(stageInner, `${panelOpen ? 1 : 0}|${dock.open ? 1 : 0}|${zoom}|${stepsCollapsed ? 1 : 0}`);
+  useStageFlip(
+    stageInner,
+    `${panelOpen ? 1 : 0}|${dock.open ? 1 : 0}|${zoom.level}|${stepsCollapsed ? 1 : 0}`,
+  );
   // Le panneau n'entre en mouvement qu'après un geste : jamais d'animation au premier affichage
   const [panelMoves, setPanelMoves] = useState(false);
   // L48-E §3 : lien avec le canevas. Un point choisi ouvre « Points d'intérêt » ; une zone floutée
@@ -1353,17 +1355,7 @@ export function EditorPage() {
                 ))}
               </div>
             )}
-            <Select
-              size="sm"
-              className="stage-zoom"
-              aria-label={t('editor.zoom')}
-              value={zoom}
-              onChange={(e) => setZoom(e.target.value as Zoom)}
-            >
-              <option value="fit">{t('editor.zoomFit')}</option>
-              <option value="50">{unit(50, '%')}</option>
-              <option value="100">{unit(100, '%')}</option>
-            </Select>
+            <ZoomControl zoom={zoom} />
           </div>
           {findOpen && (
             <FindBar
@@ -1423,7 +1415,7 @@ export function EditorPage() {
                       editor.hotspots.some((h) => h.step_id === step.id && /\{\{/.test(h.title + h.body))
                     }
                   />
-                  <div className={`frame fd-player-scope frame--${zoom}`}>
+                  <div className="frame fd-player-scope">
                     {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
                     {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}
                     {fontCss && <style>{fontCss}</style>}

@@ -970,6 +970,14 @@
     "shortcuts": "Raccourcis clavier",
     "canvas": "Canevas",
     "zoomFit": "Ajuster",
+    "zoomCtl": {
+      "label": "Zoom : {{value}}",
+      "fitValue": "Ajuster · {{pct}}",
+      "fitSaid": "Ajuster, {{pct}}",
+      "in": "Zoom avant",
+      "out": "Zoom arrière",
+      "said": "Zoom {{value}}"
+    },
     "toolReplace": "Remplacer l’image",
     "hs": {
       "guideType": "Type de guidage",
