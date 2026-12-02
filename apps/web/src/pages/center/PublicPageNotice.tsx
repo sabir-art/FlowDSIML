@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { Button } from '@flowdsiml/ui';
 import type { Json } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import { disablePublicPage } from './api';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { errorMessage } from '../../lib/errors';
@@ -39,12 +39,7 @@ export function PublicPageNotice({
       alert: true,
     });
     if (!yes) return;
-    const { error } = await supabase.rpc('save_public_page', {
-      p_ws: ws,
-      p_slug: slug,
-      p_page: page,
-      p_enabled: false,
-    });
+    const { error } = await disablePublicPage(ws, slug, page);
     if (error) return toast(errorMessage(t, error), undefined, { tone: 'warning' });
     toast(t('center.restored'));
     onRestored();
