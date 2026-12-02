@@ -429,3 +429,14 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Bandeau d'accès (L65)** : ligne d'aide sans point final (`access.bandHelp`, les cartes d'Accès gardent le leur).
 - **Lot 3, oubli corrigé** : quatre e2e ouvraient encore l'export par le menu ⋯ (l48e-editeur, export-mp4,
   version-accessible, regles-partage) ; ils passent par Partager › Exporter.
+
+## 02/12 : inventaire UX, lot 4 (L12)
+
+- **Raccourci Z** : ouvre l'outil Zoom du rail, exactement comme son bouton (même chemin que Alt + chiffre) : inactif
+  pendant la saisie, avec un modificateur, en lecture seule, et hors capture (bouton désactivé avec sa raison). Ajouté
+  à la fenêtre des raccourcis (Canevas) et à sa note « (H, B, Z, ?) ».
+- **« Flou ou masque »** : nom de l'outil du rail (et du titre de son panneau). Le texte de la modale reste « Flouter
+  des zones ».
+- **« Appliquer à » (L12-01)** : non ajouté. La maquette INSPECTOR v1.1 du panneau Flou, plus récente que L12, n'a pas
+  ce choix ; elle prime. La copie sur toutes les étapes reste le bouton existant (testé par l'e2e L12-01).
+
