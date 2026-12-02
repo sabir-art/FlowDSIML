@@ -72,7 +72,7 @@ modifier le code déplacé. Après chaque fichier : typage, tests unitaires, e2e
 | N° | Chantier | Fichiers gelés | Durée |
 |---|---|---|---|
 | G1 | Partage et export : `SharePage.tsx`, `DistributeDialog.tsx`, `ExportDialog.tsx`. **Fait le 2 décembre** (1 412 → 1 016, 1 507 → 394, 1 507 → 917 lignes) | `pages/share/`, `pages/export/` | 1,5 |
-| G2 | Apprenants : `LearnersPage.tsx`, `PathsDialog.tsx` | `pages/learners/` | 1 |
+| G2 | Apprenants : `LearnersPage.tsx`, `PathsDialog.tsx`. **Fait le 2 décembre** pour `LearnersPage.tsx` (1 896 → 432 lignes) ; `PathsDialog.tsx` (628 lignes) est un seul composant, laissé tel quel | `pages/learners/` | 1 |
 | G3 | Paramètres, analytics, console, présentateur : `Members.tsx`, `PublicPage.tsx`, `BrandSettings.tsx`, `AccessKeys.tsx`, `AnalyticsPage.tsx`, `ConsoleModels.tsx`, `ConsoleBacklog.tsx`, `PresenterPage.tsx` | Le dossier du fichier en cours | 2 |
 | G4 | Lecteur : `Player.tsx` (un hook par commit : voix, sous-titres, clavier, suivi), `Center.tsx`, `i18n.ts` | `apps/player/src/`. **Vidéo, zoom et Centre en cours chez le dev** | 2 |
 | G5 | Éditeur : `EditorPage.tsx`, `useDemoEditor.ts`, `Canvas.tsx`, `StepList.tsx`, `SandboxPlan.tsx`, `CommentsPanel.tsx` | `pages/editor/`. **Vidéo et zoom en cours chez le dev** | 2,5 |
