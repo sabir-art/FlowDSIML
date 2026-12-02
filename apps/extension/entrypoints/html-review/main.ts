@@ -26,9 +26,9 @@ import {
   Trash2,
   TriangleAlert,
   UserRound,
-  createElement as lucide,
   type IconNode,
 } from 'lucide';
+import { h, icon } from '@/lib/dom';
 import {
   HTML_MAX_BYTES,
   HTML_REVIEW_GROUPS,
@@ -74,27 +74,6 @@ const REVIEW_GROUPS: ReviewGroup[] = [
 const groupOf = (it: HtmlRemovedItem): ReviewGroup =>
   it.reason === 'widgetThirdParty' ? 'widgets' : it.group;
 
-function icon(node: IconNode, size = 16): SVGElement {
-  const el = lucide(node);
-  el.setAttribute('width', String(size));
-  el.setAttribute('height', String(size));
-  el.setAttribute('aria-hidden', 'true');
-  return el as unknown as SVGElement;
-}
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string | undefined> = {},
-  ...children: Array<Node | string | null | undefined>
-): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined) continue;
-    if (k === 'class') el.className = v;
-    else el.setAttribute(k, v);
-  }
-  for (const c of children) if (c !== null && c !== undefined) el.append(c);
-  return el;
-}
 // Sous 0,1 Mo, le poids est donné en Ko (« 12 Ko » plutôt que « 0,0 Mo »)
 const size = (bytes: number) =>
   bytes < 104858

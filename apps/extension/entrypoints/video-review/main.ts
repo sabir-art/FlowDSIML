@@ -2,18 +2,8 @@ import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
 import '../html-review/style.css';
 import './style.css';
-import {
-  Check,
-  CircleQuestionMark,
-  Info,
-  Pause,
-  Play,
-  Plus,
-  Trash2,
-  TriangleAlert,
-  createElement as lucide,
-  type IconNode,
-} from 'lucide';
+import { Check, CircleQuestionMark, Info, Pause, Play, Plus, Trash2, TriangleAlert } from 'lucide';
+import { h, icon } from '@/lib/dom';
 import { APP_URL } from '@/lib/config';
 import { strings } from '@/lib/i18n';
 import { rs } from '@/lib/reviewStrings';
@@ -49,28 +39,6 @@ followAppearance();
 const s = vr;
 const old = strings;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-
-function icon(node: IconNode, size = 16): SVGElement {
-  const el = lucide(node);
-  el.setAttribute('width', String(size));
-  el.setAttribute('height', String(size));
-  el.setAttribute('aria-hidden', 'true');
-  return el as unknown as SVGElement;
-}
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string | undefined> = {},
-  ...children: Array<Node | string | null | undefined>
-): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined) continue;
-    if (k === 'class') el.className = v;
-    else el.setAttribute(k, v);
-  }
-  for (const c of children) if (c !== null && c !== undefined) el.append(c);
-  return el;
-}
 
 function alertMsg(msg: string | null) {
   $('alert').textContent = msg ?? '';
