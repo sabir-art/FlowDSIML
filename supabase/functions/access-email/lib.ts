@@ -6,11 +6,21 @@
 //              limité à la démo et à l'adresse : il ne passe pas par Auth (ni compte, ni session).
 // Droits, adresses autorisées et plafonds sont décidés en base (access_email_reserve, access_link_check).
 
-import { renderAccess, type AccessMail } from './mail.ts';
+import { renderAccess, renderInvitation, type AccessMail } from './mail.ts';
 
 export type Reason = 'forbidden' | 'not_found' | 'not_allowed' | 'domain_refused' | 'rate_limited';
 export type Reserve =
-  { ok: true; email: string; demoTitle: string; workspace: string } | { ok: false; reason: Reason };
+  | {
+      ok: true;
+      email: string;
+      demoTitle: string;
+      workspace: string;
+      /** L11 : invitation seulement. Nom de l'invitant (jamais son adresse), message, langue. */
+      inviter?: string | null;
+      message?: string | null;
+      lang?: 'fr' | 'en';
+    }
+  | { ok: false; reason: Reason };
 
 export interface Meta {
   /** Lus par les gabarits invite et magic_link : « pour voir la démo X » (sinon texte de l'app). */
@@ -69,7 +79,12 @@ export const redirectFor = (playerUrl: string, demoId: string) =>
   `${playerUrl.replace(/\/+$/, '')}/?acces=${demoId}`;
 
 /** Envoie le lien d'accès à une adresse autorisée : invitation (nouveau compte) ou lien magique. */
-async function sendAccess(deps: Deps, r: Extract<Reserve, { ok: true }>, demoId: string): Promise<boolean> {
+async function sendAccess(
+  deps: Deps,
+  r: Extract<Reserve, { ok: true }>,
+  demoId: string,
+  kind: 'invite' | 'request' = 'request',
+): Promise<boolean> {
   const to = redirectFor(deps.playerUrl, demoId);
   const meta: Meta = { demo_title: r.demoTitle, workspace_name: r.workspace };
   const acc = await deps.accountOf(r.email);
@@ -80,14 +95,26 @@ async function sendAccess(deps: Deps, r: Extract<Reserve, { ok: true }>, demoId:
     if (!made) return false;
     if (!acc) await deps.markVisitor(made.userId, meta, true);
     else if (acc.visitor) await deps.markVisitor(acc.id, meta, false);
+    // L11 : un membre invite (variante « invitation », invitant nommé, message) ; un visiteur demande son lien
     return m.send(
-      renderAccess({
-        to: r.email,
-        demoTitle: r.demoTitle,
-        workspace: r.workspace,
-        url: made.url,
-        ttlSeconds: m.ttlSeconds,
-      }),
+      kind === 'invite'
+        ? renderInvitation({
+            to: r.email,
+            demoTitle: r.demoTitle,
+            workspace: r.workspace,
+            inviter: r.inviter ?? null,
+            message: r.message ?? null,
+            url: made.url,
+            ttlSeconds: m.ttlSeconds,
+            lang: r.lang === 'en' ? 'en' : 'fr',
+          })
+        : renderAccess({
+            to: r.email,
+            demoTitle: r.demoTitle,
+            workspace: r.workspace,
+            url: made.url,
+            ttlSeconds: m.ttlSeconds,
+          }),
     );
   }
   if (!acc) {
@@ -150,7 +177,7 @@ export async function handle(
         else failed.push(email);
         continue;
       }
-      if (await sendAccess(deps, r, demoId)) sent.push(email);
+      if (await sendAccess(deps, r, demoId, 'invite')) sent.push(email);
       else failed.push(email);
     }
     return { status: 200, body: { sent, limited, failed } };

@@ -878,6 +878,7 @@ export type Database = {
           invited_at: string;
           invited_by: string | null;
           last_sent_at: string | null;
+          message: string | null;
           opened_at: string | null;
           workspace_id: string;
         };
@@ -888,6 +889,7 @@ export type Database = {
           invited_at?: string;
           invited_by?: string | null;
           last_sent_at?: string | null;
+          message?: string | null;
           opened_at?: string | null;
           workspace_id: string;
         };
@@ -897,6 +899,7 @@ export type Database = {
           invited_at?: string;
           invited_by?: string | null;
           last_sent_at?: string | null;
+          message?: string | null;
           opened_at?: string | null;
           workspace_id?: string;
         };
@@ -4515,7 +4518,9 @@ export type Database = {
       };
       access_link_check: { Args: { p_demo: string; p_email: string; p_user: string }; Returns: Json };
       account_deletion_check: { Args: Record<PropertyKey, never>; Returns: Json };
-      add_demo_invites: { Args: { p_demo: string; p_emails: string[] }; Returns: string[] };
+      add_demo_invites:
+        | { Args: { p_demo: string; p_emails: string[] }; Returns: string[] }
+        | { Args: { p_demo: string; p_emails: string[]; p_message: string }; Returns: string[] };
       agent_zone_levels: { Args: Record<PropertyKey, never>; Returns: Json };
       agent_zone_max: { Args: { p_zone: string }; Returns: string };
       ai_assistant_set: {
