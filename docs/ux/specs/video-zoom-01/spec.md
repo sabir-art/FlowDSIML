@@ -52,7 +52,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 | Ligne | Hauteur | Contenu | Vide |
 | --- | --- | --- | --- |
 | **Pauses** | 32 px | Les pauses-étapes : pastille numérotée et titre (comme aujourd'hui) | « Aucune pause · P pour en ajouter » |
-| **Son** | 40 px | **Forme d'onde** : barres de 2 px, écart de 1 px, `--fd-color-text-subtle` ; partie jouée en `--fd-color-primary`. Son coupé dans l'éditeur : onde à 40 % d'opacité et mention « Muet » | « Aucun son enregistré » |
+| **Son** | 40 px | **Forme d'onde** : barres de 2 px, écart de 1 px, `--fd-color-text-subtle` ; partie jouée en `--fd-color-primary`. Son coupé dans l'éditeur : onde à 40 % d'opacité, et mention « Muet » dans la colonne d'étiquettes, sous « Son » (11 px atténué, icône `volume-x` de 12 px), jamais posée sur l'onde | « Aucun son enregistré » |
 | **Sous-titres** | 28 px | Chaque sous-titre en pastille, sur sa durée ; clic = édition | « **Aucun sous-titre** · **Générer** » (Générer ouvre la transcription automatique) |
 | **Webcam** | 20 px | Une barre sur la durée où la bulle est visible | Ligne absente s'il n'y a pas de webcam |
 
