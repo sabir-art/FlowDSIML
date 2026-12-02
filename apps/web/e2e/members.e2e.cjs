@@ -50,9 +50,10 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.waitForSelector('text=Thomas Bernard');
   ok((await page.locator('tbody tr').count()) >= 6, 'membres et invitation en attente');
   ok(
-    (await page.locator('.stg-pill', { hasText: 'Invité' }).count()) === 1 &&
+    // INVITE-01 §7.1 : l'invitation de la maquette a expiré le 22/11 : « Expirée » (remplace « Invité »)
+    (await page.locator('.stg-pill', { hasText: 'Expirée' }).count()) === 1 &&
       (await page.locator('.stg-pill', { hasText: 'Actif' }).count()) >= 5,
-    'statut en pastille : « Actif » pour les membres, « Invité » pour l’invitation',
+    'statut en pastille : « Actif » pour les membres, « Expirée » pour l’invitation',
   );
   // §11.8 : tableau sans carte, lignes de 56 px, colonnes Nom, E-mail, Rôle, Statut
   {

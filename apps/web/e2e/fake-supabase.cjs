@@ -579,7 +579,12 @@ async function install(page, state = seed()) {
           (state.directEmails ||= []).push({ email: inv.email, link: `#/invite/${inv.token}` });
           return { id, status: 'sent' };
         }
-        if (state.inviteTransport === 'fail') return { id, status: 'failed' };
+        // INVITE-01 §7.1 : comme invite_send_failed, la raison est gardée (« Pas envoyée »)
+        if (state.inviteTransport === 'fail') {
+          inv.send_error = 'unavailable';
+          return { id, status: 'failed' };
+        }
+        inv.send_error = null;
         state.emailBudget = (state.emailBudget ?? 0) + 1;
         inv.sent_at = new Date().toISOString();
         state.inviteEmails.push({
@@ -926,6 +931,29 @@ async function install(page, state = seed()) {
             email: i.email,
             role: i.role,
           });
+        }
+        // INVITE-01 §7.1 : demandes de renvoi en attente (state.inviteRequestsPending : [{ email, requested_at }])
+        case 'invitation_requests_pending':
+          return json(route, 200, state.inviteRequestsPending || []);
+        // INVITE-01 §7.3 : renvoi (nouveau lien, 14 jours, rôle conservé, demande close), un par heure
+        case 'resend_invitation': {
+          const inv = state.tables.invitations.find((i) => i.token === a.p_token);
+          if (!inv) return json(route, 400, { code: 'P0001', message: 'INVITE_NOT_FOUND' });
+          if (inv.resent_at && Date.parse(inv.resent_at) > Date.now() - 3600_000)
+            return json(route, 400, { code: 'P0001', message: 'INVITE_RESEND_LIMIT' });
+          inv.token = crypto.randomUUID();
+          inv.expires_at = new Date(Date.now() + 14 * 86400_000).toISOString();
+          inv.sent_at = null;
+          inv.send_error = null;
+          inv.resent_at = new Date().toISOString();
+          state.inviteRequestsPending = (state.inviteRequestsPending || []).filter(
+            (r) => r.email !== inv.email,
+          );
+          for (const n of t.notifications || [])
+            if (n.kind === 'invite_request' && n.data?.email && !n.read_at && n.data.invitation_id === inv.id)
+              n.read_at = new Date().toISOString();
+          (state.resent ||= []).push(inv.email);
+          return json(route, 200, { id: inv.id, email: inv.email, role: inv.role, resent_at: inv.resent_at });
         }
         // INVITE-01 §3 : demande de renvoi ; journal dans state.inviteRequests, limite de 5 par connexion
         case 'request_invitation': {
