@@ -347,8 +347,8 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   allonger `EditorPage.tsx` ni `Canvas.tsx`, qui dépassent déjà 600 lignes. Automatique y est montré en bas à
   droite. Au dépôt, le coin le plus proche (quart du cadre) devient le réglage. Au clavier : les flèches passent
   d'un coin à l'autre. L'affichage de l'orbe suit le profil de la personne, comme ailleurs dans l'éditeur.
-- **Visiteur** : le coin choisi se mesure sur le cadre de l'étape (capture ou carte d'une étape texte), à 16 px de
-  ses bords. Si la zone de l'étape passe dessous, l'orbe glisse du côté opposé (à gauche par défaut, à droite
+- **Visiteur** : le coin choisi se mesure sur la zone du lecteur (`.p-stage-wrap`), à 16 px de ses bords (recette UX
+  du 02/12 : la 1re version le mesurait sur la carte d'une étape texte, d'où un orbe posé sur le contenu, corrigé). Si la zone de l'étape passe dessous, l'orbe glisse du côté opposé (à gauche par défaut, à droite
   s'il était déjà à gauche). Le visiteur peut toujours le glisser.
 - **Publication** : `manifest.voice.orbPlace` n'est écrit qu'avec le lecteur Orbe et un coin choisi
   (migration 20261202100000). Sinon la clé est absente, et le lecteur garde la place automatique.
