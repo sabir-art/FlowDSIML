@@ -236,6 +236,53 @@ function measure() {
     await ctx.close();
   }
 
+  // ===== §2 : bouton Son de l'éditeur (activé par défaut, gardé par personne), ligne Son « Muet » =====
+  {
+    const { p, ctx } = await open(withVideo(seed()));
+    await p.waitForSelector('.vd-wave rect', { timeout: 15000 });
+    const btn = p.getByRole('button', { name: 'Son', exact: true });
+    const state = () =>
+      p.evaluate(() => {
+        const svg = document.querySelector('.vd-wave svg');
+        return {
+          videoMuted: document.querySelector('.vd-stage video').muted,
+          laneMuted: document.querySelector('.vd-wave').classList.contains('is-muted'),
+          opacity: svg ? getComputedStyle(svg).opacity : null,
+          label: document.querySelector('.vd-muted')?.textContent ?? null,
+          icon: [...document.querySelector('.vd-sound svg').classList].find((c) => /^lucide-volume/.test(c)),
+          tip: document.querySelector('.vd-sound').getAttribute('data-tip'),
+          after: document.querySelector('.vd-sound').previousElementSibling?.textContent.trim(),
+        };
+      });
+    let s0 = await state();
+    ok(
+      (await btn.getAttribute('aria-pressed')) === 'true' && !s0.videoMuted && s0.icon === 'lucide-volume2',
+      `Son activé par défaut (aria-pressed, vidéo non muette, ${s0.icon}, infobulle « ${s0.tip} »)`,
+    );
+    ok(s0.after === 'Lire', `bouton Son juste après « Lire » (${s0.after})`);
+    await btn.click();
+    s0 = await state();
+    ok(
+      (await btn.getAttribute('aria-pressed')) === 'false' &&
+        s0.videoMuted &&
+        s0.icon === 'lucide-volume-x' &&
+        s0.tip === 'Activer le son',
+      'Couper le son : aria-pressed faux, vidéo muette, icône volume-x',
+    );
+    ok(
+      s0.laneMuted && s0.opacity === '0.4' && s0.label === 'Muet',
+      `ligne Son : onde à 40 % et « Muet » (${s0.opacity}, ${s0.label})`,
+    );
+    if (SHOTS) await p.locator('.vd-tl').screenshot({ path: path.join(SHOTS, `frise-muet-1280${sfx}.png`) });
+    await p.reload();
+    await p.waitForSelector('.vd-wave rect', { timeout: 15000 });
+    ok(
+      (await p.getByRole('button', { name: 'Son', exact: true }).getAttribute('aria-pressed')) === 'false',
+      'choix gardé après rechargement',
+    );
+    await ctx.close();
+  }
+
   // ===== Vidéo sans son ni pause : « Aucun son enregistré », « Aucune pause · P pour en ajouter » =====
   {
     const state = withVideo(seed());
