@@ -17,6 +17,7 @@ import {
   type VideoConfig,
 } from './videoModel';
 import { VideoTimeline } from './VideoTimeline';
+import { useWaveform } from './useWaveform';
 import './video.css';
 
 /** Image de la vidéo au temps courant (WebP), pour une pause ajoutée au montage. */
@@ -60,6 +61,8 @@ export function VideoCanvas({
   const pauseIdx = v.pauses.findIndex((p) => p.id === ed.pause);
   const pause = pauseIdx >= 0 ? v.pauses[pauseIdx] : null;
   const caption = captionAt(ed.t, v.captions);
+  // VIDEO-ZOOM-01 §3 : forme d'onde de la ligne Son (fichier repéré par son chemin, stable)
+  const wave = useWaveform(step.video_path, url);
 
   useEffect(() => {
     const el = ref.current;
@@ -159,6 +162,7 @@ export function VideoCanvas({
       after={after}
       ed={ed}
       hasVideo={!!url}
+      wave={wave}
       readOnly={readOnly}
       notice={notice}
       onPlay={togglePlay}

@@ -1,11 +1,32 @@
-import type { KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pause, Play, Scissors, Target } from 'lucide-react';
-import { MAX_PAUSES, mmss, setVideoEdit, type VideoConfig, type useVideoEdit } from './videoModel';
+import {
+  AudioLines,
+  Captions,
+  CircleHelp,
+  Milestone,
+  Pause,
+  Play,
+  Scissors,
+  Sparkles,
+  Target,
+} from 'lucide-react';
+import {
+  MAX_PAUSES,
+  mmss,
+  requestCaptions,
+  setVideoEdit,
+  type VideoConfig,
+  type useVideoEdit,
+} from './videoModel';
+import { SoundLane } from './SoundLane';
+import type { Waveform } from './useWaveform';
 
 /**
  * F7 (L21-03) : carte Montage de l'étape vidéo, sous le canevas. Lire, temps, « Couper ici » C,
- * « Ajouter une pause-étape » P, pistes vidéo et sous-titres, échelle de temps.
+ * « Ajouter une pause-étape » P. VIDEO-ZOOM-01 §3 : frise étiquetée (colonne de 112 px), règle des temps en haut,
+ * tête de lecture sur toutes les lignes ; lignes Pauses, Son (forme d'onde) et Sous-titres ; raccourcis derrière
+ * le bouton « Raccourcis ». La ligne Webcam viendra avec la webcam enregistrée à part (§1).
  */
 export function VideoTimeline({
   v,
@@ -14,6 +35,7 @@ export function VideoTimeline({
   after,
   ed,
   hasVideo,
+  wave,
   readOnly,
   notice,
   onPlay,
@@ -28,6 +50,7 @@ export function VideoTimeline({
   after: number;
   ed: ReturnType<typeof useVideoEdit>;
   hasVideo: boolean;
+  wave: Waveform;
   readOnly: boolean;
   notice: string;
   onPlay: () => void;
@@ -37,6 +60,8 @@ export function VideoTimeline({
   onKey: (e: KeyboardEvent) => void;
 }) {
   const { t } = useTranslation();
+  const id = useId();
+  const [keysOpen, setKeysOpen] = useState(false);
   const pct = (ms: number) => `${(Math.max(0, Math.min(dur, ms)) / Math.max(1, dur)) * 100}%`;
   // Segments conservés (entre les coupes), titrés par la pause qui y tombe
   const segs: Array<{ from: number; to: number }> = [];
@@ -82,95 +107,164 @@ export function VideoTimeline({
             </button>
           </>
         )}
+        {/* §3 : les raccourcis passent derrière un bouton (au lieu d'une ligne de texte sous la frise) */}
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm vd-keys-btn"
+          aria-expanded={keysOpen}
+          aria-controls={`${id}-keys`}
+          onClick={() => setKeysOpen((o) => !o)}
+        >
+          <CircleHelp aria-hidden="true" />
+          {t('editor.video.shortcuts')}
+        </button>
       </div>
+      {keysOpen && (
+        <p className="help vd-keys" id={`${id}-keys`}>
+          {t('editor.video.keys')}
+        </p>
+      )}
       <div
         className="vd-tracks"
         tabIndex={0}
         role="group"
         aria-label={t('editor.video.tracksLabel')}
-        aria-describedby="vd-keys"
+        aria-describedby={`${id}-desc`}
         onKeyDown={onKey}
       >
-        <div
-          className="vd-track"
-          role="img"
-          aria-label={t('editor.video.trackSummary', {
-            total: mmss(dur),
-            segs: segs.length,
-            cuts: cuts.length
-              ? cuts.map((c) => `${mmss(c.from)}–${mmss(c.to)}`).join(', ')
-              : t('editor.video.none'),
-            pauses: v.pauses.length ? v.pauses.map((p) => mmss(p.t)).join(', ') : t('editor.video.none'),
-          })}
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            onSeek(((e.clientX - r.left) / r.width) * dur);
-          }}
-        >
-          {segs.map((s, i) => {
-            const inSeg = v.pauses.find((p) => p.t >= s.from && p.t < s.to);
-            return (
+        {/* §3 : colonne d'étiquettes de 112 px ; chaque ligne dit ce qu'elle est */}
+        <div className="vd-labels" aria-hidden="true">
+          <span className="vd-lbl vd-lbl--scale" />
+          <span className="vd-lbl vd-lbl--pauses">
+            <Milestone />
+            {t('editor.video.lanes.pauses')}
+          </span>
+          <span className="vd-lbl vd-lbl--sound">
+            <AudioLines />
+            {t('editor.video.lanes.sound')}
+          </span>
+          <span className="vd-lbl vd-lbl--captions">
+            <Captions />
+            {t('editor.video.lanes.captions')}
+          </span>
+        </div>
+        <div className="vd-lanes">
+          <div className="vd-scale" aria-hidden="true">
+            {ticks.map((x, i) => (
+              <span key={i}>{mmss(x)}</span>
+            ))}
+          </div>
+          <div
+            className="vd-lane vd-track"
+            role="img"
+            aria-label={t('editor.video.trackSummary', {
+              total: mmss(dur),
+              segs: segs.length,
+              cuts: cuts.length
+                ? cuts.map((c) => `${mmss(c.from)}–${mmss(c.to)}`).join(', ')
+                : t('editor.video.none'),
+              pauses: v.pauses.length ? v.pauses.map((p) => mmss(p.t)).join(', ') : t('editor.video.none'),
+            })}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              onSeek(((e.clientX - r.left) / r.width) * dur);
+            }}
+          >
+            {segs.map((s, i) => {
+              const inSeg = v.pauses.find((p) => p.t >= s.from && p.t < s.to);
+              return (
+                <span
+                  key={i}
+                  className="vd-seg"
+                  style={{ left: pct(s.from), width: `calc(${pct(s.to)} - ${pct(s.from)})` }}
+                >
+                  {inSeg?.title}
+                </span>
+              );
+            })}
+            {cuts.map((c, i) => (
               <span
-                key={i}
-                className="vd-seg"
-                style={{ left: pct(s.from), width: `calc(${pct(s.to)} - ${pct(s.from)})` }}
+                key={`c${i}`}
+                className="vd-cut"
+                style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
+              />
+            ))}
+            {ed.cutStart !== null && <span className="vd-cutmark" style={{ left: pct(ed.cutStart) }} />}
+            {v.pauses.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                tabIndex={-1}
+                // L21-03 : une pause placée dans une coupe est ignorée à la lecture (contour warning)
+                className={`vd-pin${p.id === ed.pause ? ' sel' : ''}${(v.cuts ?? []).some((c) => p.t >= c.from && p.t < c.to) ? ' in-cut' : ''}`}
+                style={{ left: pct(p.t) }}
+                aria-hidden="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setVideoEdit({ pause: p.id });
+                  onSeek(p.t);
+                }}
               >
-                {inSeg?.title}
+                {i + 1}
+              </button>
+            ))}
+            {!v.pauses.length && (
+              <span className="vd-empty">
+                {readOnly ? t('editor.video.noPausesRo') : t('editor.video.noPauses')}
               </span>
-            );
-          })}
-          {cuts.map((c, i) => (
-            <span
-              key={`c${i}`}
-              className="vd-cut"
-              style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
-            />
-          ))}
-          {ed.cutStart !== null && <span className="vd-cutmark" style={{ left: pct(ed.cutStart) }} />}
-          {v.pauses.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              tabIndex={-1}
-              // L21-03 : une pause placée dans une coupe est ignorée à la lecture (contour warning)
-              className={`vd-pin${p.id === ed.pause ? ' sel' : ''}${(v.cuts ?? []).some((c) => p.t >= c.from && p.t < c.to) ? ' in-cut' : ''}`}
-              style={{ left: pct(p.t) }}
-              aria-hidden="true"
-              onClick={(e) => {
-                e.stopPropagation();
-                setVideoEdit({ pause: p.id });
-                onSeek(p.t);
-              }}
+            )}
+          </div>
+          <SoundLane wave={wave} dur={dur} now={ed.t} onSeek={onSeek} />
+          {v.captions.length ? (
+            <div
+              className="vd-lane vd-subtrack"
+              role="img"
+              aria-label={t('editor.video.subSummary', { count: v.captions.length })}
             >
-              {i + 1}
-            </button>
-          ))}
-          <span className="vd-head" style={{ left: pct(ed.t) }} />
-        </div>
-        <div
-          className="vd-subtrack"
-          role="img"
-          aria-label={t('editor.video.subSummary', { count: v.captions.length })}
-        >
-          {v.captions.map((c, i) => (
-            <span
-              key={i}
-              className="vd-subblock"
-              style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
-            >
-              {c.text}
-            </span>
-          ))}
-        </div>
-        <div className="vd-scale" aria-hidden="true">
-          {ticks.map((x, i) => (
-            <span key={i}>{mmss(x)}</span>
-          ))}
+              {v.captions.map((c, i) => (
+                // Clic sur un sous-titre : la fenêtre « Modifier les sous-titres » du panneau Étape
+                <button
+                  key={i}
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="vd-subblock"
+                  title={t('editor.video.editCaption')}
+                  style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
+                  onClick={() => requestCaptions('edit')}
+                >
+                  {c.text}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="vd-lane vd-subtrack is-empty">
+              <span className="vd-empty">
+                {t('editor.video.noCaptions')}
+                {!readOnly && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <button
+                      type="button"
+                      className="vd-gen"
+                      aria-description={t('editor.video.generateHint')}
+                      onClick={() => requestCaptions('generate')}
+                    >
+                      <Sparkles aria-hidden="true" />
+                      {t('editor.video.generate')}
+                    </button>
+                  </>
+                )}
+              </span>
+            </div>
+          )}
+          {/* La tête de lecture traverse toutes les lignes */}
+          <span className="vd-head" style={{ left: pct(ed.t) }} aria-hidden="true" />
         </div>
       </div>
-      <p className="help" id="vd-keys">
+      <span className="sr-only" id={`${id}-desc`}>
         {t('editor.video.keys')}
-      </p>
+      </span>
       <span className="sr-only" role="status">
         {notice}
       </span>
