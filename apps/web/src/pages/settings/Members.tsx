@@ -1,8 +1,7 @@
-import { formatDate } from '../../lib/format';
 import { initials } from '../../lib/initials';
 import { AvatarPhoto } from '../../components/AvatarPhoto';
 import { useConfirm } from '../../components/ConfirmDialog';
-import { Check, Copy, LogOut, Mail, Search, Star, Trash2, UserPlus, UserMinus } from 'lucide-react';
+import { Check, LogOut, Search, Star, UserPlus, UserMinus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { assignableRoles, type Role } from '@flowdsiml/core';
@@ -18,7 +17,9 @@ import { TeamPreview } from '../../components/EmptyPreviews';
 import { useToast } from '../../components/Toast';
 export { initials };
 
-import { delivered, inviteUrl, sendInvitations } from './team/invites';
+import { inviteUrl } from './team/invites';
+import { InviteRow } from './team/InviteRow';
+import { resendInvitation } from '../../lib/invitations';
 import { RolesInfo } from './team/RolesInfo';
 import { InviteDialog } from './team/InviteDialog';
 
@@ -39,6 +40,7 @@ export function Members() {
   const { current, can, reload: reloadWs } = useWorkspace();
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [invites, setInvites] = useState<Tables<'invitations'>[]>([]);
+  const [requests, setRequests] = useState<Record<string, string>>({});
   const [usage, setUsage] = useState<{ limits: { members: number | null } } | null>(null);
   const [q, setQ] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -54,7 +56,7 @@ export function Members() {
 
   const load = useCallback(async () => {
     // Tout est chargé avant l'affichage : membres et invitations arrivent ensemble (pas de saut)
-    const [m, u, i] = await Promise.all([
+    const [m, u, i, r] = await Promise.all([
       supabase.rpc('list_members', { p_workspace: ws.id }),
       supabase.rpc('workspace_usage', { p_workspace: ws.id }),
       canManage
@@ -65,10 +67,15 @@ export function Members() {
             .is('accepted_at', null)
             .order('created_at', { ascending: false })
         : Promise.resolve({ data: [] as Tables<'invitations'>[] }),
+      // INVITE-01 §7.1 : demandes de renvoi en attente (« Demande reçue »)
+      canManage
+        ? supabase.rpc('invitation_requests_pending', { p_workspace: ws.id })
+        : Promise.resolve({ data: [] }),
     ]);
     const us = u.data as unknown as { limits: { members: number | null } } | null;
     setMembers((m.data ?? []) as MemberRow[]);
     setInvites(i.data ?? []);
+    setRequests(Object.fromEntries((r.data ?? []).map((x) => [x.email, x.requested_at])));
     setUsage(us);
   }, [ws.id, canManage]);
 
@@ -141,6 +148,13 @@ export function Members() {
       toast(t('members.roleChanged', { name: m.full_name || m.email, role: t(`roles.${role}`) }));
       await load();
     });
+  /** INVITE-01 §7.3 : nouveau lien, 14 jours, rôle conservé, puis l'e-mail ; la ligne dit le résultat. */
+  const resend = async (i: Tables<'invitations'>) => {
+    const r = await resendInvitation(i.token);
+    if (r.ok) toast(t('members.inv.resent', { email: r.email }));
+    else toast(t(r.reason === 'limit' ? 'notifications.inviteResendLimit' : 'members.resendFailed'));
+    await load();
+  };
   /** Rôle d'une invitation en attente : même geste que pour un membre, même toast. */
   const setInviteRole = (i: Tables<'invitations'>, role: WorkspaceRole) =>
     void run(async () => {
@@ -283,101 +297,36 @@ export function Members() {
               );
             })}
             {shownInvites.map((i) => (
-              <tr key={i.id}>
-                <td>
-                  <span className="stg-who">
-                    <span className="avatar st-pending-av" aria-hidden="true">
-                      {i.email.slice(0, 1).toUpperCase()}
-                    </span>
-                    {/* Date d'envoi en 2e ligne (lisible au toucher), pas en infobulle */}
-                    <span className="st-invite-who">
-                      <span className="stg-who__name stg-muted">{i.email}</span>
-                      <span className="stg-table__sub">
-                        {t('members.invitedShort', {
-                          date: formatDate(i.created_at, { day: 'numeric', month: 'short' }),
-                        })}
-                      </span>
-                    </span>
-                  </span>
-                </td>
-                <td className="stg-table__m-hide">
-                  <span className="stg-muted">{i.email}</span>
-                </td>
-                <td className="stg-table__m-hide">{t(`roles.${i.role}`)}</td>
-                <td>
-                  <span className="stg-pill">{t('members.statusInvited')}</span>
-                </td>
-                <td className="stg-table__act">
-                  <Menu
-                    label={t('members.actionsFor', { name: i.email })}
-                    items={[
-                      // Admin, Éditeur, Lecteur, comme pour un membre ; une invitation Propriétaire ne se
-                      // modifie que par un propriétaire
-                      ...(i.role !== 'owner' || myRole === 'owner'
-                        ? [
-                            ...[...roles]
-                              .reverse()
-                              .filter((r) => r !== 'owner')
-                              .map((r) => ({
-                                label: t(`roles.${r}`),
-                                group: t('members.changeRole'),
-                                icon: i.role === r ? <Check /> : <span />,
-                                current: i.role === r,
-                                radio: true,
-                                onSelect: () =>
-                                  i.role === r ? undefined : setInviteRole(i, r as WorkspaceRole),
-                              })),
-                            'separator' as const,
-                          ]
-                        : []),
-                      {
-                        label: t('members.copyInviteLink'),
-                        icon: <Copy />,
-                        onSelect: () =>
-                          void navigator.clipboard
-                            .writeText(inviteUrl(i.token))
-                            .then(() => run(async () => undefined, t('members.linkCopied'))),
-                      },
-                      {
-                        // Une invitation pas encore envoyée (échec, plafond) part ici
-                        label: t('members.resend'),
-                        icon: <Mail />,
-                        disabled: !!i.sent_at,
-                        onSelect: () =>
-                          void run(
-                            async () => {
-                              const ok = delivered((await sendInvitations([i.id]))[i.id]);
-                              await load();
-                              if (!ok) throw new Error(t('members.emailFailed'));
-                            },
-                            t('members.sent', { count: 1 }),
-                          ),
-                      },
-                      'separator',
-                      {
-                        // « Révoquer » est réservé aux clés d'accès ; les points annoncent la confirmation
-                        label: t('members.removeInvite'),
-                        icon: <Trash2 />,
-                        danger: true,
-                        onSelect: () =>
-                          void (async () => {
-                            const yes = await ask({
-                              title: t('members.removeInviteTitle'),
-                              body: t('members.removeInviteBody', { email: i.email }),
-                              confirmLabel: t('members.removeInviteConfirm'),
-                              danger: true,
-                            });
-                            if (!yes) return;
-                            await run(async () => {
-                              check(await supabase.from('invitations').delete().eq('id', i.id));
-                              await load();
-                            }, t('members.inviteRemoved'));
-                          })(),
-                      },
-                    ]}
-                  />
-                </td>
-              </tr>
+              <InviteRow
+                key={i.id}
+                i={i}
+                requestedAt={requests[i.email] ?? null}
+                roles={roles}
+                // Une invitation Propriétaire ne se modifie que par un propriétaire
+                canEditRole={i.role !== 'owner' || myRole === 'owner'}
+                onResend={() => void resend(i)}
+                onRole={(r) => setInviteRole(i, r)}
+                onCopy={() =>
+                  void navigator.clipboard
+                    .writeText(inviteUrl(i.token))
+                    .then(() => run(async () => undefined, t('members.linkCopied')))
+                }
+                onRemove={() =>
+                  void (async () => {
+                    const yes = await ask({
+                      title: t('members.removeInviteTitle'),
+                      body: t('members.removeInviteBody', { email: i.email }),
+                      confirmLabel: t('members.removeInviteConfirm'),
+                      danger: true,
+                    });
+                    if (!yes) return;
+                    await run(async () => {
+                      check(await supabase.from('invitations').delete().eq('id', i.id));
+                      await load();
+                    }, t('members.inviteRemoved'));
+                  })()
+                }
+              />
             ))}
             {shown.length + shownInvites.length === 0 && needle && (
               <tr>

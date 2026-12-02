@@ -42,6 +42,8 @@ describe('L22-05 : centre de notifications', () => {
       resolved: true,
       alert: true,
       lead: true,
+      // INVITE-01 §3 : « Demandes d'invitation », activée par défaut
+      invite_request: true,
     });
     expect(readPrefs(null).mention).toBe(true);
   });
