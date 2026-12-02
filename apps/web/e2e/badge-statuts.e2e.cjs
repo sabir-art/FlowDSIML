@@ -1,7 +1,7 @@
 /**
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
- * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads. Faux Supabase, aucun envoi réel.
+ * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads, Tests A/B. Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -117,6 +117,33 @@ const LEARNERS = {
   'À relancer': 'orange',
   'Quiz non validé': 'framboise',
 };
+
+/** Deux tests A/B sur la démo : un en cours, un terminé. */
+function abState() {
+  const s = seed();
+  const d = s.tables.demos[0];
+  const old = new Date(Date.now() - 5 * 86400000).toISOString();
+  const ab = (id, step, status) => ({
+    id,
+    workspace_id: d.workspace_id,
+    demo_id: d.id,
+    step_id: step,
+    hotspot_id: null,
+    status,
+    split_b: 50,
+    goal: 'completion',
+    label_b: 'Variante B',
+    variant_b: {},
+    history: [],
+    kept: null,
+    started_at: old,
+    ended_at: status === 'running' ? null : new Date().toISOString(),
+    created_by: s.user.id,
+  });
+  s.tables.ab_tests = [ab('ab-1', 's1', 'running'), ab('ab-2', 's2', 'stopped')];
+  s.abResults = { completion: { A: { visitors: 40, reached: 20 }, B: { visitors: 40, reached: 22 } } };
+  return s;
+}
 
 (async () => {
   const b = await chromium.launch();
@@ -245,6 +272,30 @@ const LEARNERS = {
     checkBadges(ok, rows, { Terminée: 'vert' }, `Leads ${theme}`);
     ok((await p.locator(`${root} .fd-status`).count()) === 0, `Leads ${theme} : plus de point d’état`);
     if (SHOTS) await p.locator(root).screenshot({ path: path.join(SHOTS, `leads-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== Tests A/B (Analytics › Tests) : En cours, Terminé =====
+  for (const theme of ['light', 'dark']) {
+    const { p, ctx } = await page(theme, abState(), 'grid');
+    await p.goto(`${APP}/#/analytics?tab=tests&demo=${DEMO}`);
+    await p.locator('.chart-card .fd-status-badge').nth(1).waitFor();
+    const rows = (await p.evaluate(measureBadges, { root: '.chart-card', dark: theme === 'dark' })).map(
+      (r) => ({
+        ...r,
+        label: r.label.replace(/\s·\sjour\s\d+$/, ''),
+      }),
+    );
+    ok(
+      rows.map((r) => r.label).join() === 'En cours,Terminé',
+      `Tests A/B ${theme} : ${rows.map((r) => r.label).join(', ')}`,
+    );
+    checkBadges(ok, rows, { 'En cours': 'bleu', Terminé: 'ardoise' }, `Tests A/B ${theme}`);
+    if (SHOTS)
+      await p
+        .locator('.chart-card', { has: p.locator('.fd-status-badge') })
+        .first()
+        .screenshot({ path: path.join(SHOTS, `tests-ab-${theme}.png`) });
     await ctx.close();
   }
 
