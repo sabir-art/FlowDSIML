@@ -56,6 +56,7 @@ import {
   type PersonalPageDraft,
 } from './PersonalPageFields';
 import { LinkVarFields } from './LinkVarFields';
+import { AccessBand } from './AccessBand';
 import { AddressField } from './AddressField';
 import { TargetGuide, TargetPicker, useEmbedTarget } from './EmbedGuide';
 import { addressOnly, popupAllowed } from './snippets';
@@ -500,33 +501,11 @@ export function SharePanel({
                   24 px entre les sections.
                 */}
                 <div className="shl-secs">
-                  <div className="shl-access">
-                    <span className="shl-access__tile">
-                      <AccessIcon aria-hidden="true" />
-                    </span>
-                    <span className="shl-access__tx">
-                      <b>{t(`access.mode.${access.access.mode}`)}</b>
-                      <small>{t(`access.modeHelp.${access.access.mode}`)}</small>
-                      {editable && (
-                        <button
-                          type="button"
-                          className="link-button shl-access__link"
-                          onClick={() => onView('acces')}
-                        >
-                          {t('share.changeAccess')}
-                        </button>
-                      )}
-                    </span>
-                    {editable && (
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--sm shl-access__btn"
-                        onClick={() => onView('acces')}
-                      >
-                        {t('share.changeAccess')}
-                      </button>
-                    )}
-                  </div>
+                  <AccessBand
+                    mode={access.access.mode}
+                    editable={editable}
+                    onChange={() => onView('acces')}
+                  />
                   <div className="shl-sec">
                     <span className="shl-label" aria-hidden="true">
                       {t('share.demoLink')}
