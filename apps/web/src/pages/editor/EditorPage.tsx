@@ -960,6 +960,7 @@ export function EditorPage() {
           previewing={!!previewManifest}
           canPreview={!!editor.steps.length}
           canLeads={can('leads.view')}
+          compact={narrowBar}
           onEdit={() => setPreviewManifest(null)}
           onPreview={() => preview()}
         />

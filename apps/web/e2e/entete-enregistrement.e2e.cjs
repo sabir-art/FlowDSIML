@@ -10,6 +10,9 @@
  *    liste des démos (brouillon : neutre, « Brouillon »), jamais coupée ;
  *  - sous 1 280 px : auteur masqué, pastille sur la ligne du titre (le titre cède la place, infobulle entière),
  *    « Démos » réduit à sa flèche (aria-label gardé).
+ *  - D3 (retouche) : sous 1 280 px, onglets inactifs en icônes de 32 px (libellé en infobulle et en aria-label),
+ *    l'onglet actif garde son libellé ; à 1 024 px, un titre long garde au moins 12 caractères avant « … » ;
+ *    crayon à 4 px du titre.
  * Données fictives, faux Supabase. Usage : [SHOTS_DIR=…] node e2e/entete-enregistrement.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -232,6 +235,92 @@ function measure() {
     ok(anim === 'none', `mouvement réduit : l'icône ne tourne pas (${anim})`);
     await ctx.close();
   }
+  // ===== D3 (retouche) : onglets en icônes sous 1 280 px, titre long, crayon à 4 px =====
+  const LONG = 'Démo CRM du service commercial Europe';
+  for (const lang of ['fr', 'en']) {
+    for (const width of [1024, 1440]) {
+      const state = seed();
+      state.tables.demos.find((d) => d.id === DEMO).title = LONG;
+      for (const rows of Object.values(state.tables))
+        if (Array.isArray(rows)) for (const row of rows) if (row && 'locale' in row) row.locale = lang;
+      const ctx = await b.newContext({
+        viewport: { width, height: 800 },
+        locale: lang === 'fr' ? 'fr-FR' : 'en-GB',
+      });
+      await ctx.addInitScript((l) => {
+        try {
+          localStorage.setItem('fd.locale', l);
+        } catch {}
+      }, lang);
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => errors.push(e.message));
+      await install(p, state);
+      await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+      await p.waitForSelector('.ed-state [role="status"]');
+      await p.waitForTimeout(400);
+      const tag = `${lang.toUpperCase()} ${width} px`;
+      const m = await p.evaluate(() => {
+        const i = document.querySelector('.ed-title');
+        const cs = getComputedStyle(i);
+        // Largeur du texte mesurée dans la page, avec la police du champ
+        const span = document.createElement('span');
+        span.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+        document.body.append(span);
+        const w = (t) => {
+          span.textContent = t;
+          return span.getBoundingClientRect().width;
+        };
+        const inner = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const full = w(i.value);
+        const cut = full > inner + 0.5;
+        let visible = i.value.length;
+        if (cut) {
+          const dots = w('…');
+          visible = 0;
+          while (visible < i.value.length && w(i.value.slice(0, visible + 1)) + dots <= inner) visible++;
+        }
+        span.remove();
+        const r = i.getBoundingClientRect();
+        const pen = document.querySelector('.ed-tt__pen').getBoundingClientRect();
+        const textEnd = cut
+          ? r.right - parseFloat(cs.paddingRight)
+          : r.left + parseFloat(cs.paddingLeft) + full;
+        const tabs = [...document.querySelectorAll('.ed-tabs :is(button, a)')].map((e) => ({
+          w: Math.round(e.getBoundingClientRect().width),
+          icon: e.classList.contains('is-icon'),
+          name: e.getAttribute('aria-label') || e.textContent.trim(),
+          tip: e.getAttribute('data-tip'),
+          text: e.textContent.trim(),
+          active: e.getAttribute('aria-checked') === 'true',
+        }));
+        return { visible, cut, penGap: Math.round((pen.left - textEnd) * 10) / 10, tabs };
+      });
+      if (width < 1280) {
+        const inactive = m.tabs.filter((x) => !x.active);
+        const active = m.tabs.find((x) => x.active);
+        ok(
+          inactive.length === 4 &&
+            inactive.every((x) => x.icon && x.w === 32 && x.text === '' && x.name && x.tip === x.name),
+          `${tag} : onglets inactifs en icônes de 32 px, libellé en aria-label et en infobulle (${inactive.map((x) => `${x.name} ${x.w}`).join(', ')})`,
+        );
+        ok(
+          !!active && !active.icon && active.text === active.name,
+          `${tag} : l'onglet actif garde son libellé (« ${active?.text} »)`,
+        );
+        ok(m.visible >= 12, `${tag} : titre long, ${m.visible} caractères avant « … » (12 au moins)`);
+      } else {
+        ok(
+          m.tabs.every((x) => !x.icon && x.text),
+          `${tag} : onglets avec leur libellé`,
+        );
+      }
+      ok(Math.abs(m.penGap - 4) <= 0.5, `${tag} : crayon à ${m.penGap} px du titre (4)`);
+      if (SHOTS)
+        await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-titre-long-${lang}-${width}.png` });
+      await ctx.close();
+    }
+  }
+
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {
