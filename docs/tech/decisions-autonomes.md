@@ -409,3 +409,23 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   au bouton « Partager » (SHARE-02 §1.1), comme à la fermeture de Partager.
 - **Logo de Design** : « Choisir dans la médiathèque » en entier (§3.1). Pour tenir dans la colonne de 203 px à
   côté du logo, les deux boutons prennent le format `.btn.sm` de la planche (12 px), dans `inspector.css`.
+
+## 02/12 · Recette des lots 1 et 2 de l'inventaire (L46 partout, bandeau d'accès)
+
+- **Pastille** : icône « { } » (12 px) devant le nom, dans le champ riche et hors champ (`components/VarChip.tsx`,
+  sans import de `pages/`). Un seul style, celui du catalogue, aussi pour les variables de l'espace (plus de bleu).
+- **« + Variable »** : icône plus à la place de « { } ».
+- **Réglages › Variables** : le résumé dit « n variable(s) » (maquette 2c1577f5), les lignes montrent la pastille.
+- **Suite du parcours** : « Si » suivi de la variable en pastille. Le Select de `packages/ui` n'accepte qu'un libellé
+  en texte : options en données (nom et icône « { } »), et le déclencheur prend l'aspect de la pastille par du CSS de
+  zone (`inspector.css`), sans toucher à `packages/ui`.
+- **Assistant et Assistance IA d'un champ** : texte barré, proposition et avertissement « La variable … a disparu »
+  nomment la variable (pastille compacte de 18 px dans les aperçus). Hors de l'éditeur, l'Assistance IA d'un champ lit
+  le catalogue prédéfini, sinon un nom déduit de la clé.
+- **Rechercher et remplacer** : une variable se cherche par son nom, ou par sa clé saisie (« company », « {{company}} »),
+  jamais affichée. Elle est trouvée entière et montrée en pastille ; elle n'est jamais remplacée (« Remplacer » et
+  « Tout remplacer » ne comptent que le texte). Les extraits ne coupent jamais une variable. L'aide cite « Prénom du
+  visiteur ». L'e2e L12-04 « une variable n'est jamais un résultat » est remplacé par cette règle.
+- **Bandeau d'accès (L65)** : ligne d'aide sans point final (`access.bandHelp`, les cartes d'Accès gardent le leur).
+- **Lot 3, oubli corrigé** : quatre e2e ouvraient encore l'export par le menu ⋯ (l48e-editeur, export-mp4,
+  version-accessible, regles-partage) ; ils passent par Partager › Exporter.
