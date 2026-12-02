@@ -36,6 +36,8 @@ du client :
 | 2026-12-02 | En-tête de page à 390 px : titre coupé par l'action principale | Sur la page du Centre de formation (et toute page dont l'action principale est longue), « Publier le centre » coupe le titre à 390 px. Relevé à la recette du guide v2. | Moyen : le titre de la page n'est plus lisible sur mobile. | Dans `PageHeader` mobile, passer les actions sous le titre (composant commun, `packages/ui` ou `components/AppPage`), avec un e2e à 390 px. |
 | 2026-12-02 | `e2e/partager-lien.e2e.cjs` : 2 vérifications rouges sur `main` cc0c5ebe | « Sur invitation : envoi grisé (aria-disabled) » échoue à 1 440 et à 390 px. Ce test n'est pas dans la CI. Relevé par le chef d'orchestre. | Faible : test hors CI, le défaut réel reste à confirmer (test ou interface). | Corriger après D3, quand Fable aura libéré `pages/share` (gel en cours). |
 | 2026-12-02 | Frise vidéo : « Raccourcis » ouvre une liste sur place, pas un popover | Le popover commun (`usePopover`) n'est pas exporté par `packages/ui` ; la liste s'affiche sous la barre du montage (`aria-expanded`, `aria-controls`). Écart accepté par l'UX (VIDEO-ZOOM-01 §3). | Faible : la liste pousse la frise vers le bas quand elle est ouverte. | Quand `packages/ui` exportera `usePopover`, ouvrir la liste dans un popover depuis `VideoTimeline.tsx`. |
+| 2026-12-02 | Extension : bouton Micro de la barre vidéo probablement sans effet | Même schéma que le bouton « Son de l'onglet » avant correction : le document hors écran répond `return true` à `fd:rec-mic` (réponse « plus tard » jamais envoyée) et le service attend cette réponse avant d'enregistrer l'état ; la barre reste sur « Micro » activé. Vu en corrigeant « Son de l'onglet » (VIDEO-ZOOM-01 §2), non vérifié avec un vrai micro. | Moyen : la personne croit avoir coupé son micro. | Comme pour `fd:video-tab-audio` : état d'abord, message ensuite, et `Promise.resolve(true)` dans `offscreen/main.ts` ; e2e avec `--use-fake-device-for-media-stream`. |
+| 2026-12-02 | Vidéo importée depuis un fichier : piste son non détectée | `importVideo.ts` crée l'étape avec `hasVoice` et sans `hasSound` : le lecteur ne propose pas « Activer le son », même si le fichier a du son. Inchangé par VIDEO-ZOOM-01 §2 (même comportement qu'avant). | Moyen : le son du fichier n'est pas jouable dans le lecteur (bouton de volume grisé sans piste son). | Détecter la piste son à l'import (décodage, comme la forme d'onde de l'éditeur) et poser `hasSound`. |
 
 ## Extension 0.3.7 (non publiée)
 
@@ -46,4 +48,6 @@ Le client n'a pas encore publié la 0.3.6 : la version n'est pas montée. Correc
 - f7514c4a : (EN) « Capture the next page », sans « 1 » ;
 - 6e98765e : Pause puis Reprendre au clic ne laisse plus la capture en pause (l'anti-doublon de 400 ms ne vaut plus
   que pour le raccourci clavier).
+- VIDEO-ZOOM-01 §2 : « Son de l'onglet » (réglage activé par défaut, bouton de la barre après Micro), son de l'onglet
+  et micro mixés en une piste à 64 kb/s, l'onglet reste audible pendant la capture, `hasSound` envoyé avec la vidéo.
 
