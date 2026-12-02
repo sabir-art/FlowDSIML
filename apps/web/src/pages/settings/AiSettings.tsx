@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CircleAlert, Shield } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { SettingsShell } from './SettingsShell';
-import { supabase } from '../../lib/supabase';
+import { setAiSettings } from './api';
 import {
   AI_FEATURES,
   AUDIO_FEATURES,
@@ -39,7 +39,7 @@ export function AiSettings() {
   const save = async (enabled: boolean, features?: Partial<Record<AiFeature, boolean>>) => {
     if (!current) return false;
     setBusy(true);
-    const { error: e } = await supabase.rpc('set_ai_settings', {
+    const { error: e } = await setAiSettings({
       p_ws: current.id,
       p_enabled: enabled,
       p_features: features ?? null,

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { StatusBadge } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { emailBudgetToday, workspaceUsage } from './api';
 import { formatNumber } from '../../lib/format';
 import { useAiStatus } from '../../lib/ai';
 import { supportHref } from '../../lib/support';
@@ -55,13 +55,11 @@ export function UsagePage() {
 
   useEffect(() => {
     if (!current) return;
-    void supabase
-      .rpc('workspace_usage', { p_workspace: current.id })
-      .then(({ data }) => setUsage(data as unknown as Usage));
+    void workspaceUsage(current.id).then(({ data }) => setUsage(data as unknown as Usage));
     if (admin)
-      void supabase
-        .rpc('email_budget_today', { p_workspace: current.id })
-        .then(({ data }) => setEmails(data as { sent: number; cap: number } | null));
+      void emailBudgetToday(current.id).then(({ data }) =>
+        setEmails(data as { sent: number; cap: number } | null),
+      );
   }, [current, admin]);
 
   if (!current || !usage) return <Loading />;

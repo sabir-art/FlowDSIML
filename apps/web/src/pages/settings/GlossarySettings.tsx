@@ -4,7 +4,15 @@ import { BookA, CircleAlert, Download, Pencil, Plus, Search, Trash2, Upload } fr
 import type { Json, Tables } from '@flowdsiml/supabase-types';
 import { foldText } from '@flowdsiml/core';
 import { SettingsShell } from './SettingsShell';
-import { supabase } from '../../lib/supabase';
+import {
+  deleteGlossaryTerm,
+  glossaryImport,
+  glossarySetUnderline,
+  glossaryTerms,
+  glossaryUsage,
+  insertGlossaryTerm,
+  updateGlossaryTerm,
+} from './api';
 import { check, useAction } from '../../lib/useAction';
 import { downloadText } from '../../lib/download';
 import { formatNumber } from '../../lib/format';
@@ -56,10 +64,7 @@ export function GlossarySettings() {
   const editable = can('demo.edit');
 
   const load = useCallback(async () => {
-    const [r, u] = await Promise.all([
-      supabase.from('glossary_terms').select('*').eq('workspace_id', ws.id),
-      supabase.rpc('glossary_usage', { p_ws: ws.id }),
-    ]);
+    const [r, u] = await Promise.all([glossaryTerms(ws.id), glossaryUsage(ws.id)]);
     setTerms([...(r.data ?? [])].sort((a, b) => a.term.localeCompare(b.term, 'fr', { sensitivity: 'base' })));
     const list = Array.isArray(u.data) ? (u.data as Array<{ id: string; modules: number }>) : [];
     setUsage(Object.fromEntries(list.map((x) => [x.id, x.modules])));
@@ -80,7 +85,7 @@ export function GlossarySettings() {
 
   async function toggleUnderline(on: boolean) {
     setUnderline(on);
-    const { error } = await supabase.rpc('glossary_set_underline', { p_ws: ws.id, p_on: on });
+    const { error } = await glossarySetUnderline(ws.id, on);
     if (error) {
       setUnderline(!on);
       toast(error.message);
@@ -262,7 +267,7 @@ export function GlossarySettings() {
         onClose={() => setDeleting(null)}
         onConfirm={async () => {
           const d = deleting!;
-          check(await supabase.from('glossary_terms').delete().eq('id', d.id));
+          check(await deleteGlossaryTerm(d.id));
           setDeleting(null);
           toast(t('glossary.deleted', { term: d.term }));
           void load();
@@ -320,8 +325,8 @@ function TermDialog({
     await run(async () => {
       const row = { term: n, old_term: old.trim() || null, definition: d, forms: splitForms(forms) };
       const res = term
-        ? await supabase.from('glossary_terms').update(row).eq('id', term.id)
-        : await supabase.from('glossary_terms').insert({ ...row, workspace_id: wsId });
+        ? await updateGlossaryTerm(term.id, row)
+        : await insertGlossaryTerm({ ...row, workspace_id: wsId });
       if (res.error?.code === '23505') {
         setErrs({ term: t('glossary.errTaken') });
         return;
@@ -478,7 +483,7 @@ function ImportDialog({
     if (!preview) return;
     await run(async () => {
       const rows = [...preview.add, ...preview.update];
-      const { data, error: e } = await supabase.rpc('glossary_import', {
+      const { data, error: e } = await glossaryImport({
         p_ws: wsId,
         p_rows: rows as unknown as Json,
       });
