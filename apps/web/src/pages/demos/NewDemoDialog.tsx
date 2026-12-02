@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
+  Check,
   ChevronRight,
   FilePlus2,
   ImagePlus,
@@ -232,7 +233,8 @@ export function NewDemoDialog({
         {step === 1 ? (
           <fieldset className="nd-types">
             <legend className="nd-legend">{t('ctype.question')}</legend>
-            {/* MODAL-01 : un choix par ligne (tuile, nom, phrase, bouton radio) ; l'écart est porté par la grille */}
+            {/* MODAL-01 : un choix par ligne (tuile, nom, phrase) ; l'écart est porté par la grille. CHOIX-01 :
+                le bouton radio reste pour le clavier et la lecture, sans colonne visible */}
             <div ref={cards} className="nd-types__grid" data-gap-exempt="">
               {CONTENT_TYPES.map((k) => {
                 const Icon = TYPE_ICON[k];
@@ -243,6 +245,12 @@ export function NewDemoDialog({
                   >
                     <span className="nd-type__tile" aria-hidden="true">
                       <Icon />
+                      {/* CHOIX-01 : pastille cochée sur la tuile du type choisi, sans décalage */}
+                      {type === k && (
+                        <span className="nd-type__check">
+                          <Check />
+                        </span>
+                      )}
                     </span>
                     <span className="nd-type__txt">
                       <b>{t(`ctype.name.${k}`)}</b>

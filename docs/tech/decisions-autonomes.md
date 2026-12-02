@@ -720,3 +720,11 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   « Limite atteinte » en framboise, sans l'icône. Le code HTTP de la colonne « Dernier envoi » des webhooks n'est pas un
   statut d'objet : inchangé.
 - **Absents de l'app** : Exports « En préparation / Échec », Membres « Désactivé », Webhooks « Lent ».
+
+## 2026-12-02 · CHOIX-01, delta T5 : « Nouvelle démo »
+
+- **Coche de la pastille** : couleur principale et texte sur couleur principale, comme le sélecteur de voix déjà validé
+  (en sombre, la coche est foncée ; la spec écrit « coche blanche »). Question posée au chef.
+- **Bouton radio** gardé pour le clavier et la lecture, invisible et étendu à toute la carte : sa colonne de 18 px
+  disparaît (aucune colonne réservée).
+- **Contrôle l48g-types** : « sélection en trait prune de 2 px » (MODAL-01 lot 2) remplacé par la règle CHOIX-01.
