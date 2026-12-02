@@ -1009,3 +1009,16 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   `formation-groupes` et `parcours`, comparées avant et après, bruit retiré (identifiants et dates aléatoires) :
   131 requêtes de la zone, identiques. Outils rangés dans `docs/tech/chantier-css/donnees/`.
 
+## 2026-12-02 · Rangement D1 : accès aux données de Présentateur et Médiathèque
+
+- **`pages/present/api.ts`** (13 appels : télécommande, canal temps réel, bilans) et **`pages/media/api.ts`**
+  (1 appel). Même méthode que pour Apprenants : la requête est rendue telle quelle.
+- **`pages/export`** : rien à faire, ses cinq appels sont déjà dans `exportData.ts`, qui joue ce rôle.
+- **Jumelage du téléphone** : `remotePair` accepte un identifiant vide et l'envoie tel quel, comme le faisait
+  l'appel d'origine.
+- **Preuve** : requêtes de la zone identiques avant et après pendant `present`, `presenter-l66`, `projecteur` et
+  `media-page`. Pendant `presentateur-complet`, deux écarts qui tiennent au temps d'exécution (durée de la
+  présentation en secondes, une interrogation périodique de plus), pas au code.
+- **Deux vérifications rouges en local, avant comme après** : `presenter-l66` (« 2 cartes radio ») et `media-page`
+  (« navigation : Médiathèque »).
+
