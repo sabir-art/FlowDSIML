@@ -63,8 +63,17 @@ export function ShareDialog(props: {
         initialFormat={exporting}
         onBack={() => setExporting(null)}
         // Fermeture : on rend la main à la démo. L'état « export » est gardé jusqu'au démontage, sinon la
-        // fenêtre Partager réapparaîtrait un instant, le temps que l'adresse perde ?share
-        onClose={props.onClose}
+        // fenêtre Partager réapparaîtrait un instant, le temps que l'adresse perde ?share. Le focus revient au
+        // bouton « Partager » (SHARE-02 §1.1) : celui qui a ouvert l'export a disparu avec la fenêtre Partager
+        onClose={() => {
+          props.onClose();
+          requestAnimationFrame(() => {
+            if (document.querySelector('dialog[open]')) return;
+            [...document.querySelectorAll<HTMLElement>('[data-share-open]')]
+              .find((el) => el.getClientRects().length > 0)
+              ?.focus();
+          });
+        }}
       />
     );
   return <ShareWindow {...props} onExport={setExporting} />;
