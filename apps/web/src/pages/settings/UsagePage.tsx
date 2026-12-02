@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Mail, TriangleAlert } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import { StatusBadge } from '@flowdsiml/ui';
 import { supabase } from '../../lib/supabase';
 import { formatNumber } from '../../lib/format';
 import { useAiStatus } from '../../lib/ai';
@@ -206,11 +207,11 @@ export function UsagePage() {
               ) : (
                 <span className="stg-help us-val">
                   {r.value}
+                  {/* BADGE-01 : quota bientôt atteint en orange, atteint en framboise */}
                   {state && (
-                    <span className={`us-state us-state--${state}`}>
-                      <TriangleAlert size={16} aria-hidden="true" />
+                    <StatusBadge tone={state === 'full' ? 'danger' : 'attention'}>
                       {t(state === 'full' ? 'usage.full' : 'usage.near')}
-                    </span>
+                    </StatusBadge>
                   )}
                 </span>
               )}

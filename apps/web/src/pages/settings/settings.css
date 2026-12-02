@@ -649,16 +649,6 @@
   gap: 8px;
   margin: 0;
 }
-.us-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 600;
-  color: var(--fd-color-warning);
-}
-.us-state--full {
-  color: var(--fd-color-danger);
-}
 .us-blocked {
   margin: 0;
 }
