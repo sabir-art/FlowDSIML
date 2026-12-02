@@ -333,3 +333,22 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **L45** : E7 vérifie la ligne Libellé et bouton de la bulle ; E10 et E12 déplient d'abord leur section repliée.
 - **L49** : le libellé de 12 px des interrupteurs de l'inspecteur ne touche plus l'interrupteur des liens externes.
 - **MOTION-01** : la croix de fermeture est le dernier bouton de l'en-tête (le menu ⋯ la précède).
+
+## 02/12 · L62 : Aperçu et Position du lecteur (arbitrage UX, source a5ff3e93)
+
+- **Aperçu, fichier temporaire** : l'aperçu passe par la même synthèse que « Générer » ; son fichier reste dans le
+  bucket des voix tant qu'il sert, puis il est retiré (texte, langue ou voix changés, panneau fermé). Rien n'est
+  appliqué à l'étape.
+- **« Générer » reprend l'aperçu** : si le texte, la langue et la voix n'ont pas changé depuis l'aperçu écouté,
+  « Générer la voix » le reprend sans nouvel appel. Le quota n'est donc pas compté deux fois.
+- **Ordre des lignes du Lecteur** : Style, « Sur fond clair », Position. L'Orbe v4 garde « Sur fond clair » juste
+  sous Style (son e2e le vérifie) ; Position reste sous Style, comme le veut l'arbitrage.
+- **Orbe dans l'éditeur** : il est monté par le panneau Voix off, dans le cadre du canevas (portail), sans
+  allonger `EditorPage.tsx` ni `Canvas.tsx`, qui dépassent déjà 600 lignes. Automatique y est montré en bas à
+  droite. Au dépôt, le coin le plus proche (quart du cadre) devient le réglage. Au clavier : les flèches passent
+  d'un coin à l'autre. L'affichage de l'orbe suit le profil de la personne, comme ailleurs dans l'éditeur.
+- **Visiteur** : le coin choisi se mesure sur le cadre de l'étape (capture ou carte d'une étape texte), à 16 px de
+  ses bords. Si la zone de l'étape passe dessous, l'orbe glisse du côté opposé (à gauche par défaut, à droite
+  s'il était déjà à gauche). Le visiteur peut toujours le glisser.
+- **Publication** : `manifest.voice.orbPlace` n'est écrit qu'avec le lecteur Orbe et un coin choisi
+  (migration 20261202100000). Sinon la clé est absente, et le lecteur garde la place automatique.

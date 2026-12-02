@@ -20,3 +20,13 @@ de l'application, ouvert à 1 440 px en thème clair, sur le faux Supabase et de
 | 13. Assistant | `13-assistant.png` | idem |
 | 14. Réglages de la démo | `14-reglages.png` | idem |
 | 5 bis. Bouton d'action d'un hotspot | `05-bouton-d-action-hotspot.png` | entrée « 4 derniers points » |
+
+## L62 : ajouts arbitrés le 02/12 (source `a5ff3e93`)
+
+| Point | Capture | Ce qu'on y voit |
+| --- | --- | --- |
+| Aperçu et Position | `15-l62-voix-off-apercu-position.png` | à gauche le panneau `#voix-off-nouvelle-voix` de la source, à droite l'app (voix générée en place, nouvelle voix, lecteur Orbe) |
+| Orbe dans l'éditeur | `16-l62-orbe-dans-l-editeur.png` | à gauche la planche L62, à droite l'orbe dans l'aperçu (contour pointillé, mention), position Automatique |
+| Orbe côté visiteur | `17-l62-orbe-visiteur-coin.png` | lecteur public, position « En haut à gauche », à 16 px du cadre de l'étape |
+
+Écarts connus : voir l'entrée « L62 : Aperçu et Position du lecteur » de `docs/tech/decisions-autonomes.md`.
