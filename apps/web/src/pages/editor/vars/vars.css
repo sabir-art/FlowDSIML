@@ -339,3 +339,7 @@ mark.var-hit {
 .var-chip--hit.is-cur {
   background: var(--fd-orange-300);
 }
+/* Bouton d'insertion : « + Variable » ; l'icône « { } » ne sert qu'en icône seule (voir inspector.css) */
+.var-rte__add > .var-rte__add-braces {
+  display: none;
+}

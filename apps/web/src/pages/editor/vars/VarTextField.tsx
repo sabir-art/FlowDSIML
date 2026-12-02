@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Bold as BoldIcon, Italic as ItalicIcon, Link2, Plus } from 'lucide-react';
+import { Bold as BoldIcon, Braces, Italic as ItalicIcon, Link2, Plus } from 'lucide-react';
 import { chipIconElement } from '../../../components/VarChip';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { Node, mergeAttributes } from '@tiptap/core';
@@ -468,8 +468,9 @@ export function VarTextField({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setCat({ rect: addBtn.current!.getBoundingClientRect(), brace: null })}
       >
-        {/* L46 §3 (recette du 02/12) : « + Variable », icône plus */}
-        <Plus aria-hidden="true" />
+        {/* L46 §3 (recette du 02/12) : « + Variable », icône plus ; en icône seule (ligne courte), « { } » */}
+        <Plus className="var-rte__add-plus" aria-hidden="true" />
+        <Braces className="var-rte__add-braces" aria-hidden="true" />
         {t('variables.add')}
       </button>
     );

@@ -140,6 +140,9 @@ const CrumbLink = (p: { to: string; className?: string; title?: string; children
   <Link {...p} />
 );
 
+/** Focus donné par le code, sans anneau (option des navigateurs récents, absente des types DOM) */
+const NO_RING: FocusOptions & { focusVisible?: boolean } = { focusVisible: false };
+
 export function EditorPage() {
   // SAVE-01 : sous 1 280 px, le statut de publication ne garde que sa pastille (texte en sr-only + infobulle),
   // et « Démos » que sa flèche
@@ -315,13 +318,13 @@ export function EditorPage() {
       } catch {
         /* préférence non gardée */
       }
-    // Le titre du panneau prend le focus à l'ouverture ; l'Assistant donne le focus à son champ (L30-08)
+    // Le titre du panneau prend le focus à l'ouverture, sans anneau (L12 : même ouvert au clavier, par Z) ;
+    // l'Assistant donne le focus à son champ (L30-08)
     if (p)
       requestAnimationFrame(() =>
-        (p === 'assistant'
-          ? document.querySelector<HTMLElement>('[data-tool-panel="assistant"] textarea')
-          : document.getElementById('ed-tool-title')
-        )?.focus(),
+        p === 'assistant'
+          ? document.querySelector<HTMLElement>('[data-tool-panel="assistant"] textarea')?.focus()
+          : document.getElementById('ed-tool-title')?.focus(NO_RING),
       );
   };
   const panelRef = useRef(panel);
