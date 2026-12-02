@@ -290,8 +290,11 @@ function webhooksState() {
       (await p.locator('.l13-table .fd-status').count()) === 0,
       `Apprenants ${theme} : plus de point d’état`,
     );
-    if (SHOTS)
+    // Fenêtre haute : l'en-tête collant ne recouvre pas le tableau sur la capture
+    if (SHOTS) {
+      await p.setViewportSize({ width: 1440, height: 3000 });
       await p.locator('.l13-table').screenshot({ path: path.join(SHOTS, `apprenants-${theme}.png`) });
+    }
     await ctx.close();
   }
 

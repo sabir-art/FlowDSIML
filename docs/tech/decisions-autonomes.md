@@ -714,3 +714,9 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Import de liens** : une pastille framboise par erreur (une ligne peut en cumuler), séparateur « · » lu seulement par
   les lecteurs d'écran. Petite feuille `share/import-links.css` pour l'écart entre pastilles.
 - **Diffuser** : « À jour » reste en ardoise (ton neutre d'avant), « Version ancienne » en orange.
+- **Paramètres** : Webhooks « En pause » (pause automatique après des échecs) en orange, selon la règle « warning
+  devient attention » ; « Connecté » (Slack) et « n actifs » (webhooks) en vert dans Intégrations ; Clés « Révoquée »
+  et « Expirée » en framboise, sans pastille « Active » ajoutée ; Utilisation « Bientôt atteinte » en orange et
+  « Limite atteinte » en framboise, sans l'icône. Le code HTTP de la colonne « Dernier envoi » des webhooks n'est pas un
+  statut d'objet : inchangé.
+- **Absents de l'app** : Exports « En préparation / Échec », Membres « Désactivé », Webhooks « Lent ».
