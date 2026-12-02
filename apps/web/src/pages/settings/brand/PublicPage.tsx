@@ -27,7 +27,7 @@ import {
 import { Button } from '@flowdsiml/ui';
 import type { ContentType } from '@flowdsiml/core';
 import { SettingsShell } from '../SettingsShell';
-import { supabase } from '../../../lib/supabase';
+import { brandingUrl, centerPublicPage, publicPageInfo, savePublicPage, workspaceLogoPath } from './api';
 import { PLAYER_URL } from '../../../lib/env';
 import { loadDemoTypes } from '../../../lib/demoTypes';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
@@ -101,13 +101,9 @@ export function PublicPage() {
   const load = useCallback(async () => {
     if (!ws || !current) return;
     const [row, inf, space] = await Promise.all([
-      supabase
-        .from('training_centers')
-        .select('slug, draft, public_page, public_page_enabled')
-        .eq('workspace_id', ws)
-        .maybeSingle(),
-      supabase.rpc('public_page_info', { p_ws: ws }),
-      supabase.from('workspaces').select('logo_path').eq('id', ws).maybeSingle(),
+      centerPublicPage(ws),
+      publicPageInfo(ws),
+      workspaceLogoPath(ws),
     ]);
     const data = (inf.data ?? { publicLinks: false, demos: [], centre: null }) as unknown as Info;
     const page = (row.data?.public_page ?? {}) as Stored;
@@ -129,7 +125,7 @@ export function PublicPage() {
     setSaved(next);
     setSlugTaken(false);
     const path = space.data?.logo_path;
-    setWsLogo(path ? supabase.storage.from('branding').getPublicUrl(path).data.publicUrl : null);
+    setWsLogo(path ? brandingUrl(path) : null);
     setTypes(await loadDemoTypes(ws, data.demos));
   }, [ws, current]);
   useEffect(() => {
@@ -233,7 +229,7 @@ export function PublicPage() {
       if (!yes) return;
     }
     setBusy(true);
-    const { error } = await supabase.rpc('save_public_page', {
+    const { error } = await savePublicPage({
       p_ws: ws,
       p_slug: form.slug,
       p_page: {
