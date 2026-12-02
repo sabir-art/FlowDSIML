@@ -1,0 +1,3 @@
+{ "comments/comments.css": ["cm", "mi"], "voice/voice.css": ["vo", "voice", "vp"], "canvas.css": ["canvas", "crop", "blurm", "browser", "hs", "frame"], "shell.css": ["ed", "editor", "rail", "steplist", "panel", "step"],
+  "capture/capture.css": ["cap"], "format/format.css": ["fmt"], "presence/presence.css": ["pr", "rcursor", "co"], "html/html-panneaux.css": ["hsec", "xlinks"], "data/data.css": ["ds"],
+  "panels/panels.css": ["mode", "br", "win", "notes", "logo", "rules", "st", "sp", "choice"], "divers.css": ["ba", "ck", "gdpr", "publish", "preview", "svt", "guide", "save", "rt", "var", "*"] }
