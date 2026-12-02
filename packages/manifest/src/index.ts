@@ -500,6 +500,9 @@ export const videoSchema = z.object({
   captionsDefault: z.boolean().default(false),
   autoplayMuted: z.boolean().default(true),
   hasVoice: z.boolean().default(false),
+  /** VIDEO-ZOOM-01 §2 : la vidéo a une piste son (son de l'onglet ou micro). Absent des anciennes vidéos : seul
+   * hasVoice le dit alors. */
+  hasSound: z.boolean().default(false),
   /** Image de chaque pause (PDF, conversion en captures). */
   frames: z.record(z.string(), z.string()).default({}),
 });
