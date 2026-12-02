@@ -182,7 +182,13 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       .catch(() => false),
     'Annonce « Proposition prête. » (role="status")',
   );
-  ok((await page.locator('.ai-before').textContent()).includes(before), 'Aperçu : avant barré');
+  // L46 (recette du 02/12) : le texte barré montre la variable en pastille, jamais sa clé
+  ok(
+    (await page.locator('.ai-before').textContent()).includes(
+      before.replace(/\{\{company[^}]*\}\}/, 'Nom de l’entreprise'),
+    ) && (await page.locator('.ai-before .var-chip').count()) === (/\{\{/.test(before) ? 1 : 0),
+    'Aperçu : avant barré, variable en pastille',
+  );
   ok(
     (await page.getByText('Généré par IA, à vérifier').count()) === 1,
     'Mention « Généré par IA, à vérifier »',
@@ -215,7 +221,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.getByRole('menuitem', { name: 'Reformuler plus simplement' }).click();
   await page.getByRole('button', { name: 'Appliquer', exact: true }).waitFor();
   ok(
-    (await page.getByText('La variable {{company}} a disparu de la proposition.').count()) === 1,
+    (await page.getByText('La variable Nom de l’entreprise a disparu de la proposition.').count()) === 1,
     'Avertissement : variable disparue',
   );
   await shot('l30-02-variable');
