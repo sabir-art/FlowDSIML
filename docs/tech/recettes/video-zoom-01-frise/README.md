@@ -8,7 +8,7 @@ Captures de l'éditeur réel, faux Supabase, données fictives. Version sombre :
 | `frise-1280.png` | Colonne d'étiquettes de 112 px (Pauses, Son, Sous-titres), règle des temps en haut, tête de lecture à 00:06 sur toutes les lignes ; onde jouée en couleur principale ; « Aucun sous-titre · Générer » |
 | `frise-raccourcis-1280.png` | « Raccourcis » ouvert : la liste des raccourcis du montage |
 | `frise-sous-titres-1920.png` | Sous-titres en pastilles sur leur durée (clic : les modifier) |
-| `frise-sans-son-1280.png` | Vidéo sans piste son ni pause : « Aucun son enregistré », « Aucune pause · P pour en ajouter » |
+| `frise-sans-son-1280.png` | Vidéo sans piste son ni pause : « Aucun son enregistré », « Aucune pause · P pour en ajouter » sur le fond neutre des lignes vides (retouche UX) |
 
 ## Comportement
 
@@ -22,7 +22,7 @@ Captures de l'éditeur réel, faux Supabase, données fictives. Version sombre :
 
 ## Vérifications
 
-`e2e/frise-video.e2e.cjs` (CI, part 7), 28 contrôles en clair et en sombre, dont : 112 px, 3 étiquettes et leurs
+`e2e/frise-video.e2e.cjs` (CI, part 7), 29 contrôles en clair et en sombre, dont : 112 px, 3 étiquettes et leurs
 icônes, hauteurs 32/40/28, tête de lecture sur toutes les lignes, 142 barres sur 12 s (50 au moins), partie jouée
 71/142 à 00:06, « Aucun sous-titre · Générer », Générer donne le focus à la transcription, clic sur un sous-titre,
 « Aucun son enregistré ». Calcul pur : `video/waveform.test.ts` (5 tests). Tests relancés avec la nouvelle vidéo

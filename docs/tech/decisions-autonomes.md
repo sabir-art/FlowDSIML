@@ -931,6 +931,16 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   après le chantier.
 
 
+## 2026-12-02 · D3 (retouche) : en-tête de l'éditeur sous 1 280 px
+
+- **Disposition de 1 280 px dès 1 024 px** : avec les onglets en icônes, la colonne de gauche fait 430 px à 1 024 px ;
+  la ligne « auteur · pastille · Enregistrement… » en demande environ 260. Le repli (pastille sur la ligne du titre,
+  auteur masqué) dépend donc de la largeur de la colonne (requête de conteneur, sous 270 px), plus de celle de
+  l'écran. Sous 1 024 px, l'éditeur n'est pas proposé : le repli ne sert qu'au zoom du navigateur ou aux grands
+  caractères. La pastille est écrite deux fois dans la page, une seule est affichée (l'autre est en `display: none`,
+  donc absente pour les lecteurs d'écran).
+- **Onglets en icônes** : 32 px de large, 30 px de haut comme les autres boutons du segmenté (36 px en tout).
+
 ## 2026-12-02 · VIDEO-ZOOM-01 §3 : frise de l'étape vidéo
 
 - **« Raccourcis » ouvre la liste sur place** (bouton `aria-expanded`, liste sous la barre), pas dans un popover : le
