@@ -1,7 +1,8 @@
 /**
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
- * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads, Tests A/B, import de liens. Faux Supabase, aucun envoi réel.
+ * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads, Tests A/B, import de liens,
+ * Paramètres (Webhooks). Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -145,6 +146,29 @@ function abState() {
   });
   s.tables.ab_tests = [ab('ab-1', 's1', 'running'), ab('ab-2', 's2', 'stopped')];
   s.abResults = { completion: { A: { visitors: 40, reached: 20 }, B: { visitors: 40, reached: 22 } } };
+  return s;
+}
+
+/** Trois webhooks : actif, en pause après des échecs, désactivé. */
+function webhooksState() {
+  const s = seed();
+  const ws = s.tables.workspaces[0].id;
+  const now = new Date().toISOString();
+  const hook = (id, state, failures) => ({
+    id,
+    workspace_id: ws,
+    url: `https://hooks.acme.example/${id}`,
+    name: id,
+    events: ['lead.created'],
+    secret_hint: 'tcsec_EXEMPLE',
+    state,
+    failures,
+    created_by: s.user.id,
+    created_at: now,
+    updated_at: now,
+  });
+  s.tables.webhooks = [hook('wh-1', 'active', 0), hook('wh-2', 'paused_auto', 6), hook('wh-3', 'paused', 0)];
+  s.tables.webhook_deliveries = s.tables.webhook_deliveries || [];
   return s;
 }
 
@@ -353,6 +377,22 @@ function abState() {
     );
     if (SHOTS)
       await dlg.locator('.sh-import-preview').screenshot({ path: path.join(SHOTS, `import-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== Paramètres › Webhooks : Actif, En pause, Désactivé =====
+  for (const theme of ['light', 'dark']) {
+    const { p, ctx } = await page(theme, webhooksState(), 'grid');
+    await p.goto(`${APP}/#/settings/integrations/webhooks`);
+    const root = '.l23 table';
+    await p.locator(`${root} .fd-status-badge`).nth(2).waitFor();
+    const rows = await p.evaluate(measureBadges, { root, dark: theme === 'dark' });
+    ok(
+      rows.map((r) => r.label).join() === 'Actif,En pause,Désactivé',
+      `Webhooks ${theme} : ${rows.map((r) => r.label).join(', ')}`,
+    );
+    checkBadges(ok, rows, { Actif: 'vert', 'En pause': 'orange', Désactivé: 'ardoise' }, `Webhooks ${theme}`);
+    if (SHOTS) await p.locator(root).screenshot({ path: path.join(SHOTS, `webhooks-${theme}.png`) });
     await ctx.close();
   }
 
