@@ -28,3 +28,8 @@
   height: 14px;
   margin-top: 2px;
 }
+/* MODAL-01 : tuile, puis titre aligné à gauche à 12 px ; la croix reste à droite */
+.mk .l11-dlg-title {
+  flex: 1;
+  margin-left: var(--fd-space-3);
+}

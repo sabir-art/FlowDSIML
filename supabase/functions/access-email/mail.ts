@@ -39,6 +39,8 @@ export function ttlText(seconds: number): string {
 }
 
 const FONT = "font-family:'Segoe UI', Arial, Helvetica, sans-serif;";
+/** Logo sur son pavé blanc, lisible quand la messagerie inverse les couleurs (docs/ux/emails/README.md). */
+const LOGO = 'https://sabir-art.github.io/FlowDSIML/email/logo-tutoclick.png';
 
 export function renderAccess(a: {
   to: string;
@@ -133,7 +135,7 @@ const INVITE_TEXTS = {
     subject: (who: string, demo: string) => `${who} vous invite à voir «${NB}${demo}${NB}»`,
     intro: (who: string, ws: string, named: boolean) =>
       `${named ? `${who}, de l’espace ${ws},` : `L’espace ${ws}`} vous a donné accès à cette démo interactive. Elle s’ouvre dans votre navigateur, sans rien installer.`,
-    label: (who: string) => `Message de ${who}`,
+    label: (who: string, named: boolean) => (named ? `Message de ${who}` : `Message de l’espace ${who}`),
     cta: 'Ouvrir la démo',
     raw: (url: string) => `Ou copiez ce lien${NB}: ${url}`,
     valid: (ttl: number) =>
@@ -145,7 +147,8 @@ const INVITE_TEXTS = {
     subject: (who: string, demo: string) => `${who} has invited you to view “${demo}”`,
     intro: (who: string, ws: string, named: boolean) =>
       `${named ? `${who}, from the ${ws} workspace,` : `The ${ws} workspace`} has given you access to this interactive demo. It opens in your browser; there is nothing to install.`,
-    label: (who: string) => `Message from ${who}`,
+    label: (who: string, named: boolean) =>
+      named ? `Message from ${who}` : `Message from the ${who} workspace`,
     cta: 'Open the demo',
     raw: (url: string) => `Or copy this link: ${url}`,
     valid: (ttl: number) =>
@@ -192,7 +195,7 @@ export function renderInvitation(a: {
   const block = msg
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;"><tr>
       <td class="em-quote" style="border-left:3px solid #CBD3DD;background-color:#F6F8FA;border-radius:0 8px 8px 0;padding:12px 16px;">
-        <p class="em-muted" style="margin:0 0 4px;${FONT}font-size:12px;line-height:16px;color:#4F5966;">${esc(T.label(who))}</p>
+        <p class="em-muted" style="margin:0 0 4px;${FONT}font-size:12px;line-height:16px;color:#4F5966;">${esc(T.label(who, named))}</p>
         <p class="em-text" style="margin:0;${FONT}font-size:15px;line-height:22px;color:#080808;">${msgHtml}</p>
       </td></tr></table>`
     : '';
@@ -221,7 +224,7 @@ export function renderInvitation(a: {
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" class="em-wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
   <tr><td class="em-card em-pad" style="background-color:#FFFFFF;border:1px solid #E2E8EF;border-radius:16px;padding:32px 40px;">
-    <p class="em-text" style="margin:0 0 24px;${FONT}font-size:16px;line-height:24px;font-weight:700;color:#A3195B;">TutoClick</p>
+    <img src="${LOGO}" width="400" height="129" alt="TutoClick" style="display:block;width:400px;max-width:100%;height:auto;margin:0 0 24px;${FONT}font-size:20px;font-weight:bold;color:#A3195B;">
     <h1 class="em-text" style="margin:0 0 16px;${FONT}font-size:24px;line-height:32px;font-weight:700;color:#080808;">${esc(subject)}</h1>
     <p class="em-text" style="margin:0 0 24px;${FONT}font-size:16px;line-height:24px;color:#080808;">${esc(intro)}</p>
     ${block}
@@ -245,7 +248,7 @@ export function renderInvitation(a: {
     intro,
     // Même règle en texte brut : ni adresse web ni domaine reconnu comme lien
     ...(msg
-      ? ['', T.label(who), msg.replace(/(https?):\/\//gi, '$1:\u200b//').replace(/\./g, '.\u200b')]
+      ? ['', T.label(who, named), msg.replace(/(https?):\/\//gi, '$1:\u200b//').replace(/\./g, '.\u200b')]
       : []),
     '',
     `${T.cta} : ${a.url}`,
