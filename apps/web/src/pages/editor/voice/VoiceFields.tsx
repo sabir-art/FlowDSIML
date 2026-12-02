@@ -1,33 +1,16 @@
 import { DropBlock, UploadBar } from '../../../components/DropBlock';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowRight,
-  CircleDot,
-  Download,
-  Ellipsis,
-  Layers,
-  MessageCircle,
-  PanelBottom,
-  Mic,
-  Pause,
-  Play,
-  RotateCcw,
-  Sparkles,
-  Square,
-  Sun,
-  Trash2,
-  Upload,
-} from 'lucide-react';
-import { Select, Switch } from '@flowdsiml/ui';
-import { Help, SegmentedIcons, SectionTitle, Warning } from '../../../components/inspector/Inspector';
-import { ORB_VIGNETTES } from '@flowdsiml/orb/vignettes';
+import { ArrowRight, Sparkles, Trash2, Upload } from 'lucide-react';
+import { Help, Warning } from '../../../components/inspector/Inspector';
 import type { OrbState } from '@flowdsiml/orb';
-import { Orb } from '../../../components/Orb';
-import { Menu } from '../../../components/Menu';
 import { aiBlock, useAiStatus } from '../../../lib/ai';
 import { VoiceGenerate } from './VoiceGenerate';
-import { AudioLine, Wave } from './AudioLine';
+import { useRecorder } from './useRecorder';
+import { VoiceRecordPanel } from './VoiceRecordPanel';
+import { VoiceSourceTabs, type Source } from './VoiceSourceTabs';
+import { VoicePlayerSettings } from './VoicePlayerSettings';
+import { VoiceCard, VoiceMiniCard } from './VoiceCard';
 import { FreshVoice } from './FreshVoice';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 import { AiCaptions, TranscriptPreview } from '../../../components/ai/AiAudio';
@@ -39,12 +22,6 @@ import { useConfirm } from '../../../components/ConfirmDialog';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { VOICE_ACCEPT, VOICE_MAX_BYTES, VOICE_MAX_MS, bubbleText, formatClock, voiceExt } from './voice';
-
-type Rec = { state: 'recording' | 'paused'; ms: number };
-
-type Source = 'generate' | 'record' | 'import';
-const SOURCES: Source[] = ['generate', 'record', 'import'];
-const FLAT = Array.from({ length: 22 }, () => 4);
 
 /**
  * EXT-02 §6.4 : « Voix off » dans le panneau de 320 px. Une piste par étape, 2 min et 5 Mo au plus.
@@ -71,13 +48,14 @@ export function VoiceFields({
   const demoVoice = asSettings(editor.demo?.settings).voice ?? {};
   const [dialog, ask] = useConfirm();
   const [url, setUrl] = useState<string | null>(null);
-  const [rec, setRec] = useState<Rec | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   /** MEDIA-01 §18.2 : envoi d'un fichier importé (bouton « Envoi… » et barre). */
   const [sending, setSending] = useState(false);
   const [announce, setAnnounce] = useState('');
   const [source, setSource] = useState<Source | null>(null);
+  const recorder = useRecorder({ stepId: step.id, setErr, setAnnounce });
+  const { rec, take } = recorder;
   /**
    * L62 §6 : nouvelle voix importée alors qu'une voix est en place. Elle est envoyée, puis attend le
    * choix : « Utiliser cette voix » ou « Garder l'actuelle » (son fichier est alors retiré).
@@ -88,13 +66,6 @@ export function VoiceFields({
     from: 'import';
     url: string;
   } | null>(null);
-  /** Enregistrement terminé, à écouter avant de le garder */
-  const [take, setTake] = useState<{ blob: Blob; ms: number; url: string } | null>(null);
-  /** Onde de l'enregistrement en cours (niveaux du micro) */
-  const [levels, setLevels] = useState<number[]>(FLAT);
-  const meter = useRef<{ ctx: AudioContext; raf: number } | null>(null);
-  // Orbe v4 : niveau du micro (0 à 1) pendant l'enregistrement, état des générations et de l'écoute
-  const [micLevel, setMicLevel] = useState<(() => number) | null>(null);
   const [genPhase, setGenPhase] = useState<string>('idle');
   const [capPhase, setCapPhase] = useState<string>('idle');
   const [hearing, setHearing] = useState<'playing' | 'paused' | 'stopped'>('stopped');
@@ -115,19 +86,8 @@ export function VoiceFields({
       return null;
     });
     setSource(null);
-    setTake((k) => {
-      if (k) URL.revokeObjectURL(k.url);
-      return null;
-    });
   }, [step.id]);
   const file = useRef<HTMLInputElement>(null);
-  const media = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
-  const clock = useRef<{ started: number; acc: number; timer: number | null }>({
-    started: 0,
-    acc: 0,
-    timer: null,
-  });
 
   useEffect(() => {
     let live = true;
@@ -141,58 +101,6 @@ export function VoiceFields({
       live = false;
     };
   }, [step.voice_path]);
-  // Arrêt propre si l'étape change pendant un enregistrement
-  useEffect(() => () => stopTracks(), [step.id]);
-
-  function stopTracks() {
-    if (clock.current.timer) window.clearInterval(clock.current.timer);
-    clock.current.timer = null;
-    media.current?.stream.getTracks().forEach((tr) => tr.stop());
-    if (meter.current) {
-      cancelAnimationFrame(meter.current.raf);
-      void meter.current.ctx.close().catch(() => undefined);
-      meter.current = null;
-    }
-    setMicLevel(null);
-    setLevels(FLAT);
-  }
-
-  /** Onde en direct : niveau du micro, une barre toutes les 120 ms (figée si l'animation est réduite). */
-  function watch(stream: MediaStream) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try {
-      const ctx = new AudioContext();
-      const an = ctx.createAnalyser();
-      an.fftSize = 256;
-      ctx.createMediaStreamSource(stream).connect(an);
-      const buf = new Uint8Array(an.frequencyBinCount);
-      const fbuf = new Float32Array(an.fftSize);
-      // Même échelle que la v4 : RMS de -52 dB à -12 dB
-      setMicLevel(() => () => {
-        an.getFloatTimeDomainData(fbuf);
-        let sum = 0;
-        for (const v of fbuf) sum += v * v;
-        const db = 10 * Math.log10(sum / fbuf.length + 1e-10);
-        return Math.min(1, Math.max(0, (db + 52) / 40));
-      });
-      let last = 0;
-      const loop = (now: number) => {
-        if (!meter.current) return;
-        if (now - last > 120 && media.current?.state === 'recording') {
-          last = now;
-          an.getByteTimeDomainData(buf);
-          let peak = 0;
-          for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
-          setLevels((l) => [...l.slice(1), 4 + Math.min(16, Math.round((peak / 128) * 40))]);
-        }
-        meter.current.raf = requestAnimationFrame(loop);
-      };
-      meter.current = { ctx, raf: requestAnimationFrame(loop) };
-    } catch {
-      /* pas d'analyse du son : l'onde reste plate */
-    }
-  }
-
   /**
    * L62 §6 : met une voix en place. S'il y en avait une, le toast « Voix remplacée par la voix … » porte
    * « Annuler », qui remet l'ancienne (chemin, durée, transcription, options) ; l'ancien fichier n'est
@@ -282,67 +190,6 @@ export function VoiceFields({
     URL.revokeObjectURL(fresh.url);
     setFresh(null);
   };
-
-  async function start() {
-    setErr(null);
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      return setErr(t('editor.voice.micBlocked'));
-    }
-    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-      ? 'audio/webm;codecs=opus'
-      : 'audio/webm';
-    const mr = new MediaRecorder(stream, { mimeType: mime });
-    media.current = mr;
-    chunks.current = [];
-    mr.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
-    mr.onstop = () => {
-      const ms = elapsed();
-      stopTracks();
-      setRec(null);
-      // EXT-02 §6.4 : on écoute avant de garder
-      const blob = new Blob(chunks.current, { type: 'audio/webm' });
-      setTake({ blob, ms: Math.min(ms, VOICE_MAX_MS), url: URL.createObjectURL(blob) });
-    };
-    clock.current = { started: Date.now(), acc: 0, timer: null };
-    mr.start(250);
-    watch(stream);
-    setRec({ state: 'recording', ms: 0 });
-    clock.current.timer = window.setInterval(tick, 250);
-  }
-  const elapsed = () =>
-    clock.current.acc + (media.current?.state === 'recording' ? Date.now() - clock.current.started : 0);
-  function tick() {
-    const ms = elapsed();
-    setRec((r) => (r ? { ...r, ms } : r));
-    // Minuteur annoncé toutes les 30 s, sans plus
-    const s = Math.floor(ms / 1000);
-    if (s > 0 && s % 30 === 0) setAnnounce(t('editor.voice.elapsed', { time: formatClock(s * 1000) }));
-    if (ms >= VOICE_MAX_MS) finish();
-  }
-  function pause() {
-    const mr = media.current;
-    if (!mr) return;
-    if (mr.state === 'recording') {
-      clock.current.acc += Date.now() - clock.current.started;
-      mr.pause();
-      setRec((r) => (r ? { ...r, state: 'paused' } : r));
-    } else if (mr.state === 'paused') {
-      clock.current.started = Date.now();
-      mr.resume();
-      setRec((r) => (r ? { ...r, state: 'recording' } : r));
-    }
-  }
-  function finish() {
-    const mr = media.current;
-    if (mr && mr.state !== 'inactive') {
-      if (mr.state === 'recording') clock.current.acc += Date.now() - clock.current.started;
-      clock.current.started = Date.now();
-      mr.stop();
-    }
-  }
 
   async function importFile(f: File) {
     const ms = await new Promise<number>((resolve) => {
@@ -443,7 +290,7 @@ export function VoiceFields({
   const missing = has && !step.voice_transcript?.trim();
   // L62 §6 : la source est toujours visible (hors lecture seule) ; changer d'onglet ne supprime rien
   const choosing = !readOnly;
-  const kind = generated
+  const kind: 'generated' | 'imported' | 'recorded' = generated
     ? 'generated'
     : opts.voiceSource === 'import' ||
         (opts.voiceSource !== 'record' && !/\.webm$/.test(step.voice_path ?? ''))
@@ -458,12 +305,6 @@ export function VoiceFields({
         : 'import'
     : null;
   const tab: Source = source ?? placed ?? (genOff ? 'record' : 'generate');
-  const discardTake = () =>
-    setTake((k) => {
-      if (k) URL.revokeObjectURL(k.url);
-      return null;
-    });
-
   /** Réglage de la démo ; « Lecture automatique » s'applique aussi aux voix déjà en place. */
   const setDemoVoice = (patch: NonNullable<typeof settings.voice>) => {
     editor.updateDemo({ settings: { ...settings, voice: { ...demoVoice, ...patch } } });
@@ -515,62 +356,23 @@ export function VoiceFields({
               : hearing === 'paused'
                 ? 'paused'
                 : 'stopped';
+  const cardProps = {
+    kind,
+    who: cardWho,
+    line: placedLine,
+    url,
+    durationMs: step.voice_duration_ms ?? 0,
+  };
   const fullCard = (
-    <div className="vo-card">
-      {/* INSPECTOR-01 v1.1 (planche) : ligne de 24 px, icône de la source, « Voix en place · Antoine », ⋯ */}
-      <div className="vo-card__head">
-        <span className="vo-card__icon" aria-hidden="true">
-          {kind === 'imported' ? <Upload /> : kind === 'recorded' ? <Mic /> : <Sparkles />}
-        </span>
-        <span className="vo-card__txt">
-          <b>{t('editor.voice.inPlace')}</b>
-          <span className="muted"> · {cardWho}</span>
-        </span>
-        {!readOnly && (
-          <Menu
-            label={t('editor.voice.more')}
-            icon={<Ellipsis />}
-            items={[
-              { label: t('editor.voice.download'), icon: <Download />, onSelect: () => void download() },
-              'separator',
-              {
-                label: t('editor.voice.removeLabel'),
-                icon: <Trash2 />,
-                danger: true,
-                onSelect: () => void remove(),
-              },
-            ]}
-          />
-        )}
-      </div>
-      <AudioLine
-        src={url}
-        durationMs={step.voice_duration_ms ?? 0}
-        label={t('editor.voice.listen')}
-        pauseLabel={t('editor.voice.pause')}
-        onPlaying={setHearing}
-      />
-    </div>
+    <VoiceCard
+      {...cardProps}
+      readOnly={readOnly}
+      onDownload={() => void download()}
+      onRemove={() => void remove()}
+      onPlaying={setHearing}
+    />
   );
-  // Dans un autre onglet : une ligne de 44 px, Lecture en tête, « Voix en place » et sa source sur deux
-  // lignes, durée à droite (le point vert reste sur l'onglet)
-  const miniCard = (
-    <div className="vo-mini" aria-label={t('editor.voice.inPlace')} role="group">
-      <AudioLine
-        src={url}
-        durationMs={step.voice_duration_ms ?? 0}
-        label={t('editor.voice.listen')}
-        pauseLabel={t('editor.voice.pause')}
-        middle={
-          <span className="vo-mini__txt">
-            <b>{t('editor.voice.inPlace')}</b>
-            <span>{placedLine.replace(/ · \d+:\d{2}$/, '')}</span>
-          </span>
-        }
-      />
-    </div>
-  );
-
+  const miniCard = <VoiceMiniCard {...cardProps} />;
   return (
     // MEDIA-01 §18.2 : un fichier audio déposé n'importe où sur le bloc est importé
     <DropBlock
@@ -587,177 +389,29 @@ export function VoiceFields({
       {has && !choosing && fullCard}
       {choosing && (
         <>
-          <span className="vo-label vo-src-label" id={`vo-src-${step.id}`}>
-            {t('editor.voice.sourceShort')}
-          </span>
-          <div className="fd-segmented vo-tabs insp-seg" role="tablist" aria-label={t('editor.voice.source')}>
-            {SOURCES.map((k) => {
-              const off = k === 'generate' && genOff;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  id={`vo-tab-${k}`}
-                  aria-selected={tab === k}
-                  aria-controls="vo-panel"
-                  aria-disabled={off || undefined}
-                  aria-describedby={off ? 'vo-gen-off' : undefined}
-                  // Recette UX : la raison en infobulle de l'onglet grisé, plus une ligne sous le segmenté
-                  data-tip={off ? t('editor.voice.generateOff') : undefined}
-                  tabIndex={tab === k ? 0 : -1}
-                  disabled={!!rec || busy}
-                  onClick={() => !off && setSource(k)}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                    e.preventDefault();
-                    // Les flèches changent d'onglet, pas d'étape (raccourci de l'éditeur)
-                    e.stopPropagation();
-                    const list = SOURCES.filter((x) => !(x === 'generate' && genOff));
-                    const n =
-                      list[
-                        (list.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length
-                      ]!;
-                    setSource(n);
-                    document.getElementById(`vo-tab-${n}`)?.focus();
-                  }}
-                >
-                  {k === 'generate' ? (
-                    <Sparkles aria-hidden="true" />
-                  ) : k === 'record' ? (
-                    <Mic aria-hidden="true" />
-                  ) : (
-                    <Upload aria-hidden="true" />
-                  )}
-                  {t(`editor.voice.tabShort.${k}`)}
-                  {placed === k && (
-                    <span className="vo-dot" title={t('editor.voice.inPlace')}>
-                      <span className="sr-only">{` (${t('editor.voice.inPlace')})`}</span>
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          {genOff && (
-            <p className="sr-only" id="vo-gen-off">
-              {t('editor.voice.generateOff')}
-            </p>
-          )}
+          <VoiceSourceTabs
+            stepId={step.id}
+            tab={tab}
+            placed={placed}
+            genOff={genOff}
+            disabled={!!rec || busy}
+            onSelect={setSource}
+          />
           {/* Planche v1.1 : la voix en place a sa propre section, sous un filet */}
           {has && <div className="vo-card-sec">{tab === placed ? fullCard : miniCard}</div>}
           <div id="vo-panel" role="tabpanel" aria-labelledby={`vo-tab-${tab}`} className="vo-panel">
             {tab === 'generate' && aiVoice}
-            {tab === 'record' &&
-              (take ? (
-                has ? (
-                  // L62 §6 : nouvelle voix enregistrée, voix en place gardée jusqu'au choix
-                  <FreshVoice
-                    source="recorded"
-                    url={take.url}
-                    durationMs={take.ms}
-                    busy={busy}
-                    redo={{
-                      label: t('editor.voice.again'),
-                      icon: <RotateCcw aria-hidden="true" />,
-                      onClick: () => {
-                        discardTake();
-                        void start();
-                      },
-                    }}
-                    onKeep={discardTake}
-                    onUse={() => {
-                      const k = take;
-                      void store(k.blob, k.ms, 'record', true).then(discardTake);
-                    }}
-                  />
-                ) : (
-                  <>
-                    <div>
-                      <span className="vo-label" id="vo-take">
-                        {t('editor.voice.listenFirst')}
-                      </span>
-                      <AudioLine
-                        src={take.url}
-                        durationMs={take.ms}
-                        label={t('editor.voice.listen')}
-                        pauseLabel={t('editor.voice.pause')}
-                      />
-                    </div>
-                    <div className="vo-two">
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        disabled={busy}
-                        onClick={() => {
-                          discardTake();
-                          void start();
-                        }}
-                      >
-                        <RotateCcw aria-hidden="true" />
-                        {t('editor.voice.again')}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={busy}
-                        onClick={() => {
-                          const k = take;
-                          void store(k.blob, k.ms, 'record').then(discardTake);
-                        }}
-                      >
-                        {t('editor.voice.keep')}
-                      </button>
-                    </div>
-                  </>
-                )
-              ) : (
-                <>
-                  <div
-                    className="vo-aud vo-aud--rec"
-                    role="group"
-                    aria-label={rec ? t('editor.voice.recording') : t('editor.voice.tab.record')}
-                  >
-                    {rec ? (
-                      <button
-                        type="button"
-                        className="vo-play is-stop"
-                        aria-label={t('editor.voice.stop')}
-                        onClick={finish}
-                      >
-                        <Square aria-hidden="true" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="vo-play"
-                        aria-label={t('editor.voice.startRec')}
-                        disabled={busy}
-                        onClick={() => void start()}
-                      >
-                        <Mic aria-hidden="true" />
-                      </button>
-                    )}
-                    {/* Orbe v4 : 36 px juste après Arrêter, en Écoute (niveau du micro) ou en Pause */}
-                    {rec && <Orb state={orbState} size={36} listen={micLevel} className="vo-rec-orb" />}
-                    <Wave levels={levels} played={rec ? 1 : 0} />
-                    <span className="vo-time">{formatClock(rec?.ms ?? 0)}</span>
-                    {rec && (
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm btn-icon"
-                        aria-label={
-                          rec.state === 'paused' ? t('editor.voice.resume') : t('editor.voice.pause')
-                        }
-                        onClick={pause}
-                      >
-                        {rec.state === 'paused' ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                      </button>
-                    )}
-                  </div>
-                  <p className="help">{t('editor.voice.recHelp')}</p>
-                </>
-              ))}
+            {tab === 'record' && (
+              <VoiceRecordPanel
+                recorder={recorder}
+                has={has}
+                busy={busy}
+                orbState={orbState}
+                onStore={(k, replace) =>
+                  replace ? store(k.blob, k.ms, 'record', true) : store(k.blob, k.ms, 'record')
+                }
+              />
+            )}
             {tab === 'import' && fresh && (
               // L62 §6 : fichier importé, voix en place gardée jusqu'au choix
               <FreshVoice
@@ -883,94 +537,12 @@ export function VoiceFields({
         </div>
       )}
 
-      {/* Lecteur : réglages de toute la démo (Tesler : la portée est dite), aides derrière « ? » */}
-      <div className="vo-demo" role="group" aria-labelledby="vo-demo-t">
-        <SectionTitle
-          id="vo-demo-t"
-          scope={
-            <>
-              <Layers size={12} aria-hidden="true" />
-              {t('editor.voice.forDemoShort')}
-            </>
-          }
-        >
-          {t('editor.voice.playerSection')}
-        </SectionTitle>
-        <div className="vo-rows">
-          <div className="vo-row">
-            <span className="vo-row__k" id="vo-player-l">
-              {t('editor.voice.playerStyle')}
-            </span>
-            <SegmentedIcons
-              labelledBy="vo-player-l"
-              value={demoVoice.player ?? 'bubble'}
-              disabled={readOnly}
-              onChange={(v) => setDemoVoice({ player: v })}
-              options={[
-                {
-                  value: 'bubble',
-                  label: t('editor.voice.playerBubble'),
-                  icon: <MessageCircle aria-hidden="true" />,
-                },
-                { value: 'orb', label: t('editor.voice.playerOrb'), icon: <CircleDot aria-hidden="true" /> },
-                {
-                  value: 'bar',
-                  label: t('editor.voice.playerBar'),
-                  icon: <PanelBottom aria-hidden="true" />,
-                },
-              ]}
-            />
-          </div>
-          {/* Orbe v4 : affichage de l'orbe quand le lecteur est clair (en sombre : l'orbe d'origine) */}
-          {demoVoice.player === 'orb' && (
-            <div className="vo-row">
-              <span className="vo-row__k" id="vo-orb-l">
-                <Sun aria-hidden="true" />
-                {t('editor.voice.orbLight')}
-              </span>
-              <span className="vo-row__v">
-                <Select
-                  size="sm"
-                  aria-labelledby="vo-orb-l"
-                  value={demoVoice.orbLook ?? 'aura'}
-                  disabled={readOnly}
-                  onChange={(e) =>
-                    setDemoVoice({
-                      orbLook:
-                        e.target.value === 'medallion' || e.target.value === 'pearl'
-                          ? e.target.value
-                          : 'aura',
-                    })
-                  }
-                  options={(['medallion', 'aura', 'pearl'] as const).map((k) => ({
-                    value: k,
-                    label: t(`orb.look.${k}`),
-                    description: k === 'aura' ? t('orb.look.default') : undefined,
-                    icon: (
-                      <img className="fd-orb-vignette" src={ORB_VIGNETTES[k]} alt="" width={32} height={32} />
-                    ),
-                  }))}
-                />
-              </span>
-            </div>
-          )}
-          <Switch
-            className="vo-row"
-            label={<span className="vo-row__k">{t('editor.voice.autoplayDemo')}</span>}
-            help={<Help text={t('editor.voice.soundNote')} />}
-            checked={autoplay}
-            disabled={readOnly}
-            onChange={(e) => setDemoVoice({ autoplay: e.target.checked })}
-          />
-          <Switch
-            className="vo-row"
-            label={<span className="vo-row__k">{t('editor.voice.captionsDemo')}</span>}
-            checked={demoVoice.captions !== false}
-            disabled={readOnly}
-            onChange={(e) => setDemoVoice({ captions: e.target.checked })}
-          />
-        </div>
-      </div>
+      <VoicePlayerSettings
+        demoVoice={demoVoice}
+        autoplay={autoplay}
+        readOnly={readOnly}
+        onChange={setDemoVoice}
+      />
 
       {/* Pied : l'action destructive conclut le panneau (position sérielle) */}
       {has && !readOnly && !rec && (
