@@ -44,3 +44,10 @@ Le HTML de chacun des 15 panneaux est identique, octet pour octet, à celui des 
 Seule différence avec les images : sur les planches, le cadre masque le filet gauche du panneau (`border-left: 0`). Dans l'app, ce filet reste : c'est la séparation entre le canevas et le panneau. Le fichier le garde.
 
 Toutes les données sont fictives.
+
+## Ajouts L62 du 02/12 (hors planches v1.1)
+
+Ces deux lignes de la Voix off ont été arbitrées après les planches. Le HTML des sections `#voix-off` et `#voix-off-nouvelle-voix` n'est donc plus identique aux images v1.1.
+
+- **Aperçu**, attribut `data-l62="apercu"` : la dernière ligne de la région Synthèse, sous Voix. Elle comprend le bouton rond de 28 px (même composant que la carte « Voix en place »), l'onde et la durée. Le bouton lit le texte avec la langue et la voix choisies, sans enregistrer, et l'écoute compte dans le quota. Un clic sert l'aperçu déjà produit tant que le texte, la langue et la voix n'ont pas changé ; sinon, il en demande un nouveau. Aucune génération pendant la frappe. Classe `.pv`, dans `v1-1.css`.
+- **Position du lecteur**, attribut `data-l62="position-lecteur"` : la ligne sous Style dans la section Lecteur, présente seulement quand Style = Orbe (section `#voix-off-nouvelle-voix`). C'est un segmenté de 5 icônes : Automatique, puis les 4 coins (En haut à gauche, En haut à droite, En bas à gauche, En bas à droite). La position vaut pour toute la démo. Dans l'aperçu de l'éditeur, l'orbe s'affiche à cette position quand l'outil Voix off est ouvert, et on peut l'y glisser ; un dépôt près d'un coin le prend comme réglage. Côté visiteur, ce choix remplace la place automatique, et le visiteur peut toujours déplacer l'orbe.
