@@ -325,7 +325,7 @@ const MB = 1024 * 1024;
     );
     ok(
       (await page.getByRole('link', { name: 'Demander plus à la DSI' }).getAttribute('href')) ===
-        `mailto:dsi@acme.example?subject=${encodeURIComponent('Demande de quota : Acme Analytics')}`,
+        `mailto:dsi@acme.example?subject=${encodeURIComponent('Demande de quota\u00a0: Acme Analytics')}`,
       '«\u202fDemander plus à la DSI\u202f» : lien du support, objet prérempli',
     );
     await page.goto(`${APP}/#/settings/soon`);

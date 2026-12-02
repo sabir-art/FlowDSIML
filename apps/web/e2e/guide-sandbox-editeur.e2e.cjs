@@ -207,7 +207,7 @@ const U = 'https://logiciel.acme.example';
   );
   ok(
     (await p.locator('.sbnode', { hasText: 'Tableau de bord' }).locator('.sb-guide-on').innerText()) ===
-      'Guide : 1, 2',
+      'Guide\u00a0: 1, 2',
     'recette 8 : «\u202fGuide : 1, 2\u202f» sur la carte',
   );
   ok(
