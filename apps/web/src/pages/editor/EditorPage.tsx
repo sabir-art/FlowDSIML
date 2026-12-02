@@ -455,7 +455,9 @@ export function EditorPage() {
   }, [presence]);
   const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
   const stageInner = useRef<HTMLDivElement>(null);
-  const zoom = useCanvasZoom(stageInner, step?.id, step?.element_meta); // VIDEO-ZOOM-01 §5
+  // VIDEO-ZOOM-01 §5 : taille réelle d'une page HTML = la fenêtre capturée (html_meta), comme dans HtmlCanvas
+  const zoomMeta = step?.kind === 'html' ? step.html_meta : step?.element_meta;
+  const zoom = useCanvasZoom(stageInner, step?.id, zoomMeta);
   useDockFit(stageInner, dock.open, zoom.level === 'fit', [dock.height, step?.id, selection, step?.kind]);
   const stageScrolls = useScrollable(stageInner, [step?.id, dock.open, dock.height, zoom.level]);
   useEffect(() => {

@@ -921,6 +921,9 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   garde-fou du mouvement réduit avant de lister les animations (course préexistante : une vague arrive 100 à 200 ms
   après une suppression d'étape ; elle tombait parfois pendant la mesure avec le nouveau zoom). Les animations
   visibles restent toutes contrôlées. À valider par le chef.
+- **Retouche UX (contenu qui suit le zoom)** : dans la zone du canevas, `.canvas-frame` et `.ba-canvas` perdent leur
+  plafond de 1 100 px (règles limitées à `.stage-inner > .frame`) ; la page HTML n'est plus plafonnée à l'échelle 1, et
+  sa taille réelle est la fenêtre capturée (`html_meta.viewport.w`). La bulle garde sa taille, comme dans le lecteur.
 
 ## 2026-12-02 · D3 : statut de l'en-tête de l'éditeur en pastille
 

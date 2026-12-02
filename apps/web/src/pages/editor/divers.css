@@ -711,6 +711,10 @@
 .svt-ack input {
   margin-top: 2px;
 }
+/* VIDEO-ZOOM-01 §5 : l'Avant / Après suit la largeur du cadre zoomé */
+.stage-inner > .frame .shot .ba-canvas {
+  max-width: none;
+}
 /* L38-8 : aide après un import d'images, au-dessus du canevas */
 .guide-bar {
   display: flex;

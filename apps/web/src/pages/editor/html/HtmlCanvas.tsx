@@ -107,7 +107,8 @@ export function HtmlCanvas({
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / vw)));
+    // VIDEO-ZOOM-01 §5 : la page suit la largeur du cadre zoomé, au-delà de sa taille réelle
+    const ro = new ResizeObserver(() => setScale(el.clientWidth / vw));
     ro.observe(el);
     return () => ro.disconnect();
   }, [vw, doc]);
