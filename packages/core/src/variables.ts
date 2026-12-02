@@ -142,9 +142,11 @@ export function computedVariables(
 export function personalTitle(tpl: string, values: VariableValues, fallback: string): string {
   const out = tpl
     .replace(
-      /(\s*(?:,|·|-|—|:)?\s*(?:(?<!\p{L})(?:pour|de|d’|d'|du|chez|à|avec|for|at|with)(?!\p{L}))?\s*)\{\{\s*([a-z][a-z0-9_]{0,39})\s*\}\}/giu,
-      (m, lead: string, key: string) => {
-        const v = (values[key.toLowerCase()] ?? '').trim();
+      /(\s*(?:,|·|-|—|:)?\s*(?:(?<!\p{L})(?:pour|de|d’|d'|du|chez|à|avec|for|at|with)(?!\p{L}))?\s*)\{\{\s*([a-z][a-z0-9_]{0,39})\s*(?:\|([^}]*))?\}\}/giu,
+      // L46 : une pastille peut porter un repli ({{company|votre structure}}), pris quand la valeur manque ;
+      // sans valeur ni repli, la variable est retirée avec ses mots de liaison
+      (m, lead: string, key: string, fb: string | undefined) => {
+        const v = (values[key.toLowerCase()] ?? '').trim() || (fb ?? '').trim();
         return v ? `${lead}${v}` : '';
       },
     )
