@@ -79,11 +79,6 @@ export function SoundLane({
           );
         })}
       </svg>
-      {muted && (
-        <span className="vd-muted" aria-hidden="true">
-          {t('editor.video.muted')}
-        </span>
-      )}
     </div>
   );
 }
