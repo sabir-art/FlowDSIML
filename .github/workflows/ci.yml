@@ -366,6 +366,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/invitation-etats.e2e.cjs | tee /tmp/e2e-invitation.log
           ! grep -q '^NOT OK' /tmp/e2e-invitation.log
+      - name: 'Équipe : états des invitations, renvoi, cloche et réglage (INVITE-01 lot C)'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/invitation-admin.e2e.cjs | tee /tmp/e2e-invitation-admin.log
+          ! grep -q '^NOT OK' /tmp/e2e-invitation-admin.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |
