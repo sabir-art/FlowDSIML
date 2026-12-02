@@ -498,6 +498,15 @@ function prepare(over = {}) {
     // Recette l62-source-3 : la transcription garde les variables (sous-titres du visiteur)
     'Transcription = texte lu, avec ses variables, repère IA',
   );
+  // L62 §1 : hors de l'onglet IA, le « Texte lu » de la voix générée garde ses variables en pastille
+  await sec.getByRole('tab', { name: /^Micro/ }).click();
+  const readText = sec.getByLabel(/^Texte lu/);
+  ok(
+    (await readText.locator('.var-chip:not(.var-chip--gone)').count()) === 1 &&
+      !/\{\{/.test(await readText.innerText()),
+    'Texte lu (onglet Micro) : variable en pastille, jamais « {{…}} » brut',
+  );
+  await sec.getByRole('tab', { name: /^IA/ }).click();
   const demo = () => state.tables.demos.find((d) => d.id === DEMO);
   ok(await until(() => demo().settings?.aiVoice === 'voixFrM0000001'), 'Voix mémorisée pour la démo');
   await page.locator('.toast', { hasText: 'Voix remplacée par la voix générée' }).waitFor();
