@@ -716,4 +716,15 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   garde 14 bis de `packages/core` et `docs/tech/assistant-agent.md` sont mis à jour. `docs/ux/composants.md` cite
   encore `components/ai/…` : c'est un document de l'UX, je ne l'ai pas touché.
 - **Règle ESLint** `no-restricted-imports` sur `components/`, `lib/` et `help/` : un essai d'import interdit est refusé.
-- **Preuve** : build de production identique à l'octet avant et après (280 fichiers).
+- **Preuve** : build de production identique à l'octet avant et après (279 fichiers).
+
+## 02/12 : rangement, chantier S3 (un seul envoi d'e-mail)
+
+- **`supabase/functions/_shared/email.ts`** : `sendMail` est le seul endroit qui connaît le fournisseur (Brevo). Les
+  trois copies de l'appel (`notify-email`, `access-email`, `invite-email`) l'appellent. Changer de fournisseur se
+  fera dans ce fichier.
+- **Les trois fonctions d'envoi gardent leur nom et leur signature** (`sendBrevo`, `sendAccessMail`,
+  `sendInviteMail`) : elles ne font plus que passer la main. Ainsi aucun appelant ni aucun test existant ne change,
+  et ces tests, restés tels quels, prouvent que la requête envoyée est la même.
+- **Réglages inchangés** : `BREVO_API_KEY` et `EMAIL_FROM` gardent leur nom. Les renommer sera à faire lors du passage
+  à Azure, avec le propriétaire.

@@ -3,7 +3,9 @@
 // sombre, aucun pixel de suivi, aucune image distante hors de la marque. Envoi par l'API HTTP de Brevo ;
 // la clé ne sort jamais de sendAccessMail : ni dans les réponses, ni dans les journaux.
 
-export const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
+import { BREVO_URL, sendMail } from '../_shared/email.ts';
+
+export { BREVO_URL };
 /** Validité du lien, en secondes : celle d'Auth (supabase/config.toml, otp_expiry). Un test de l'app
  *  vérifie que les deux valeurs restent égales ; ACCESS_LINK_TTL_SECONDS la remplace si Auth change. */
 export const DEFAULT_TTL_SECONDS = 3600;
@@ -261,29 +263,12 @@ export function renderInvitation(a: {
 }
 
 /** Appel de l'API transactionnelle de Brevo. Ni la clé, ni le lien, ni la réponse ne sont journalisés. */
-export async function sendAccessMail(
+export function sendAccessMail(
   mail: AccessMail,
   key: string,
   from: string,
   fetcher: typeof fetch = fetch,
   url = BREVO_URL,
 ): Promise<boolean> {
-  try {
-    const r = await fetcher(url, {
-      method: 'POST',
-      headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        sender: { name: mail.senderName, email: from },
-        to: [{ email: mail.to }],
-        subject: mail.subject,
-        htmlContent: mail.html,
-        textContent: mail.text,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    await r.body?.cancel();
-    return r.ok;
-  } catch {
-    return false;
-  }
+  return sendMail(mail, key, from, fetcher, url);
 }
