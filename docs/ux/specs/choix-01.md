@@ -6,7 +6,7 @@ Décision du client du 26/11 (sélecteur de voix, L62). Une coche à gauche rés
 
 1. **Aucune colonne réservée** : le premier élément de chaque ligne (avatar, icône ou texte) s'aligne sur la marge intérieure de la liste, sélectionné ou non.
 2. **L'élément choisi** garde le **fond teinté** de sa ligne (`color-mix(--fd-prune-500 8 %)`, `aria-selected="true"` ou `aria-checked="true"`). On y ajoute un repère **sans décalage** :
-   - **ligne avec avatar ou vignette** : une pastille cochée de 16 px, en bas à droite de l'avatar (décalée de −3 px). Elle est ronde, en couleur principale (`--fd-prune-700` ; `--fd-prune-500` en sombre), avec une coche blanche de 10 px et un contour de 2 px de la couleur du fond de la ligne ;
+   - **ligne avec avatar ou vignette** : une pastille cochée de 16 px, en bas à droite de l'avatar (décalée de −3 px). Elle est ronde, en couleur principale (`--fd-color-primary`), avec une coche de 10 px en `--fd-color-on-primary` (blanche en clair, foncée en sombre : une coche blanche sur le primaire sombre `#cf86a9` ne fait que 2,6:1) et un contour de 2 px de la couleur du fond de la ligne ;
    - **ligne de texte seul** (menus de tri, de type, de filtre) : une coche de 16 px, en couleur principale, **à droite** de la ligne, dans la colonne de fin. Il n'y a plus de `menu-blank` ni de `<span />` vide en tête.
 3. La couleur n'est jamais seule à porter l'état : la pastille ou la coche est toujours présente, et l'état est exposé aux lecteurs d'écran (`aria-selected` ou `aria-checked`).
 
