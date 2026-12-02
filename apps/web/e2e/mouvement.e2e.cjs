@@ -214,18 +214,20 @@ function act(target) {
       await wait(500);
       document.querySelector('.ed-tool__head button[aria-label="Fermer le panneau"]').click();
       await new Promise((r) => requestAnimationFrame(r));
-      const gh = document.querySelector('.ed-tool.is-leaving');
-      const cs = gh && getComputedStyle(gh);
+      // La copie vit dans une racine fantôme fermée : seul son hôte est visible, et son animation
+      const host = document.querySelector('.fd-exit-ghost');
+      const cs = host && getComputedStyle(host);
       const out = {
-        found: !!gh,
+        found: !!host && host.getAnimations().some((x) => x.animationName === 'ed-tool-out'),
         name: cs?.animationName,
         duration: cs?.animationDuration,
         easing: cs?.animationTimingFunction,
-        hidden: gh?.getAttribute('aria-hidden') === 'true' && gh.inert,
-        live: document.querySelectorAll('.ed-tool:not(.is-leaving)').length,
+        hidden: host?.getAttribute('aria-hidden') === 'true' && host.inert && host.shadowRoot === null,
+        // Ni panneau ni copie trouvables par un sélecteur pendant la sortie
+        live: document.querySelectorAll('.ed-tool, [data-tool-panel], #ed-tool-title').length,
       };
       await wait(500);
-      out.left = document.querySelectorAll('.ed-tool').length;
+      out.left = document.querySelectorAll('.ed-tool, .fd-exit-ghost').length;
       return out;
     });
     ok(

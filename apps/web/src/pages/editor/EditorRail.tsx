@@ -7,6 +7,7 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import '../../components/inspector/inspector.css';
 import { useTranslation } from 'react-i18next';
+import { exitGhost } from '../../lib/exitGhost';
 import {
   ChevronLeft,
   Flashlight,
@@ -206,30 +207,11 @@ export function ToolPanel({
     return () => {
       if (!el?.isConnected || !el.parentElement || matchMedia('(prefers-reduced-motion: reduce)').matches)
         return;
-      const r = el.getBoundingClientRect();
-      const ghost = el.cloneNode(true) as HTMLElement;
-      ghost.removeAttribute('id');
-      // La copie n'est plus « le panneau » : ni identifiant ni repère pour le code et les tests
-      ghost.removeAttribute('data-tool-panel');
-      ghost.removeAttribute('aria-labelledby');
-      ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-      ghost.classList.remove('is-entering');
-      ghost.classList.add('is-leaving');
-      ghost.setAttribute('aria-hidden', 'true');
-      ghost.inert = true;
-      Object.assign(ghost.style, {
-        position: 'fixed',
-        top: `${r.top}px`,
-        left: `${r.left}px`,
-        width: `${r.width}px`,
-        height: `${r.height}px`,
-        margin: '0',
-        zIndex: '5',
-        pointerEvents: 'none',
+      // Copie dans une racine fantôme fermée : invisible pour le code, les tests et l'accessibilité
+      exitGhost(el, {
+        animation: 'ed-tool-out var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit) both',
+        drop: ['is-entering'],
       });
-      el.parentElement.appendChild(ghost);
-      ghost.addEventListener('animationend', () => ghost.remove(), { once: true });
-      window.setTimeout(() => ghost.remove(), 400);
     };
   }, []);
   return (
