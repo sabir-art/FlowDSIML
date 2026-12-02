@@ -229,8 +229,11 @@ export function PlayerOrb(p: PlayerOrbProps) {
       // hors de la carte d'une étape texte : l'orbe ne recouvre jamais le contenu ni le bouton de l'étape
       const stage = document.querySelector('.p-stage-wrap')?.getBoundingClientRect();
       if (corner !== 'auto' && stage) {
-        const x = corner.endsWith('left') ? stage.left + 16 : stage.right - 16 - size;
-        const y = corner.startsWith('top') ? stage.top + 16 : stage.bottom - 16 - size;
+        // Les 16 px se comptent depuis l'élément le plus à l'extérieur : le badge d'état déborde du globe
+        // de 4 px (5 px en petit) à droite et en bas (.p-orb-badge)
+        const over = small ? 5 : 4;
+        const x = corner.endsWith('left') ? stage.left + 16 : stage.right - 16 - over - size;
+        const y = corner.startsWith('top') ? stage.top + 16 : stage.bottom - 16 - over - size;
         return setHome({
           x: Math.round(Math.min(Math.max(0, x), W - size)),
           y: Math.round(Math.min(Math.max(0, y), H - size - halo)),
