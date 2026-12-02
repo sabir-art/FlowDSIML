@@ -120,7 +120,7 @@ import { supabase } from '../../lib/supabase';
 import { DatasetDialog } from './data/DatasetDialog';
 import { BackButton, Select } from '@flowdsiml/ui';
 import { ImagePanel } from './images/ImagePanel';
-import { asLayers, layerName } from './images/layers';
+import { asLayers, layerName } from '../../lib/layers';
 import { ShareDialog, useShareWindow } from '../share/ShareDialog';
 import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';

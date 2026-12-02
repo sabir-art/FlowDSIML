@@ -6,7 +6,7 @@ import { MEDIA_MAX_BYTES, useMedia, type MediaFile } from '../../../components/m
 import { mediaUrl } from '../../../components/media/MediaLibrary';
 import type { DemoEditor } from '../useDemoEditor';
 import type { Selection, StepRow } from '../types';
-import { asLayers, isFull, moveRect, placeNew, type ImageLayer } from './layers';
+import { asLayers, isFull, moveRect, placeNew, type ImageLayer } from '../../../lib/layers';
 import { toRaster } from './raster';
 
 export const LAYER_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];

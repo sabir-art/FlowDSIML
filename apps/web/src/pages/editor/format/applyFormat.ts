@@ -1,7 +1,7 @@
 import type { Json } from '@flowdsiml/supabase-types';
 import { supabase } from '../../../lib/supabase';
 import type { DemoEditor } from '../useDemoEditor';
-import { asLayers } from '../images/layers';
+import { asLayers } from '../../../lib/layers';
 import { asStepOptions, type HotspotRow, type StepRow } from '../types';
 import {
   clipRect,

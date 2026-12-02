@@ -8,7 +8,7 @@ import {
   type Mask,
 } from '@flowdsiml/manifest';
 import type { Json } from '@flowdsiml/supabase-types';
-import { LAYER_RADIUS, LAYER_SHADOW } from '../pages/editor/images/layers';
+import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { supabase } from './supabase';
 
 interface PublishResult {

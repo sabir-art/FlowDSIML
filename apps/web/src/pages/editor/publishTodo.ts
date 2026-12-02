@@ -1,4 +1,4 @@
-import { asLayers, needsAlt } from './images/layers';
+import { asLayers, needsAlt } from '../../lib/layers';
 /**
  * L38-5 (revue formation n° 5) : contenu à compléter avant publication, signalé dans la modale Publier sans
  * la bloquer : titre par défaut, étapes à capture sans titre, sans bulle ou à la bulle vide, quiz ouvert
