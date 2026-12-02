@@ -175,9 +175,9 @@ const delivery = (hook, type, status, code, min, extra = {}) => ({
   await page.waitForSelector('.l23 table tbody tr:nth-child(3)');
   ok((await page.locator('.l23 tbody tr').count()) === 3, 'L23-01 : 3 webhooks');
   ok(
-    /En pause/.test(await page.locator('.l23 tbody tr').nth(1).textContent()) &&
+    /Suspendu/.test(await page.locator('.l23 tbody tr').nth(1).textContent()) &&
       /6 échecs/.test(await page.locator('.l23 tbody tr').nth(1).textContent()),
-    'L23-01 : « En pause » et « 6 échecs »',
+    'L23-01 : « Suspendu » et « 6 échecs » (recette BADGE-01)',
   );
   ok(
     (await page.getByRole('button', { name: 'Actions pour hooks.acme.example' }).count()) === 1,
@@ -231,7 +231,7 @@ const delivery = (hook, type, status, code, min, extra = {}) => ({
   await alert.waitFor();
   ok(
     /Le test a échoué : HTTP 404 en 210\sms\.\s*L’adresse ne répond pas/.test(
-      (await alert.textContent()).replace(/ /g, ' '),
+      (await alert.textContent()).replace(/[  ]/g, ' '),
     ),
     'L23-06 : bandeau avec code et conseil',
   );

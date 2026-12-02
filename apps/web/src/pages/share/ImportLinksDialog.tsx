@@ -8,8 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Download, FileUp, Upload, X } from 'lucide-react';
 import { downloadText } from '../../lib/download';
 import { COHORT_MAX, previewImport, TEMPLATE, type ImportPreview, type ImportRow } from './linksCsv';
-import { Status } from '@flowdsiml/ui';
+import { StatusBadge } from '@flowdsiml/ui';
 import { FileDropzone, isCsvFile } from '../../components/FileDropzone';
+import './import-links.css';
 
 export function ImportLinksDialog({
   existing,
@@ -182,17 +183,21 @@ export function ImportLinksDialog({
                         <caption className="sr-only">{t('share.import.caption')}</caption>
                         <thead>
                           <tr>
-                            <th scope="col">{t('share.import.line')}</th>
+                            <th scope="col" className="sh-import-line">
+                              {t('share.import.line')}
+                            </th>
                             <th scope="col">{t('share.import.col.name')}</th>
                             <th scope="col">{t('share.import.col.email')}</th>
                             <th scope="col">{t('share.cohort')}</th>
-                            <th scope="col">{t('share.import.check')}</th>
+                            <th scope="col" className="sh-import-ctl">
+                              {t('share.import.check')}
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           {preview.rows.map((r) => (
                             <tr key={r.line} className={r.errors.length ? 'sh-import-ko' : undefined}>
-                              <td>{r.line}</td>
+                              <td className="sh-import-line">{r.line}</td>
                               <td className="sh-import-name">
                                 {[r.firstName, r.lastName].filter(Boolean).join(' ') || '—'}
                               </td>
@@ -200,15 +205,19 @@ export function ImportLinksDialog({
                                 {r.email || '—'}
                               </td>
                               <td className="sh-import-cohort">{r.cohort || '—'}</td>
-                              <td>
+                              <td className="sh-import-ctl">
                                 {r.errors.length ? (
-                                  <Status size="sm" tone="danger" className="sh-import-err">
-                                    {r.errors.map((e) => t(`share.import.err.${e}`)).join(' · ')}
-                                  </Status>
+                                  <span className="sh-import-err sh-import-errs">
+                                    {r.errors.map((e, i) => (
+                                      <StatusBadge key={e} tone="danger">
+                                        {/* Séparateur lu par les lecteurs d'écran, invisible à l'œil */}
+                                        {i > 0 && <span className="sr-only"> · </span>}
+                                        {t(`share.import.err.${e}`)}
+                                      </StatusBadge>
+                                    ))}
+                                  </span>
                                 ) : (
-                                  <Status size="sm" tone="success">
-                                    {t('share.import.ok')}
-                                  </Status>
+                                  <StatusBadge tone="success">{t('share.import.ok')}</StatusBadge>
                                 )}
                               </td>
                             </tr>

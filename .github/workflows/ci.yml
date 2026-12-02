@@ -384,6 +384,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/invitation-message.e2e.cjs | tee /tmp/e2e-invitation-message.log
           ! grep -q '^NOT OK' /tmp/e2e-invitation-message.log
+      - name: 'Pastilles de statut BADGE-01 : famille, rayon et contraste par zone, clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/badge-statuts.e2e.cjs | tee /tmp/e2e-badge.log
+          ! grep -q '^NOT OK' /tmp/e2e-badge.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |

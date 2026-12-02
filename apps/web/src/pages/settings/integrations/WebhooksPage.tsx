@@ -32,7 +32,7 @@ import {
   type Webhook,
 } from './webhooks';
 import './integrations.css';
-import { Button, Modal, EmptyState } from '@flowdsiml/ui';
+import { Button, Modal, EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { WebhooksPreview } from '../../../components/EmptyPreviews';
 
 export function WebhooksPage() {
@@ -258,19 +258,19 @@ export function EventBadges({ events, max = 2 }: { events: string[]; max?: numbe
   );
 }
 
-/** L48-F §2 (T4) : état en texte avec un point (Actif, En pause, Désactivé), sans badge.
+/** BADGE-01 : état en pastille (Actif en vert, En pause après échecs en orange, Désactivé en ardoise).
  * `inline` : sans le nombre d'échecs (en-tête du détail, où le bandeau le donne déjà). */
 export function StateBadge({ h, inline = false }: { h: Webhook; inline?: boolean }) {
   const { t } = useTranslation();
-  if (h.state === 'active') return <span className="wh-state wh-state--ok">{t('integrations.active')}</span>;
+  if (h.state === 'active') return <StatusBadge tone="success">{t('integrations.active')}</StatusBadge>;
   if (h.state === 'paused_auto')
     return (
       <>
-        <span className="wh-state wh-state--warn">{t('integrations.pausedAuto')}</span>
+        <StatusBadge tone="attention">{t('integrations.pausedAuto')}</StatusBadge>
         {!inline && <div className="wh-fail">{t('integrations.failures', { count: h.failures })}</div>}
       </>
     );
-  return <span className="wh-state">{t('integrations.disabled')}</span>;
+  return <StatusBadge tone="neutral">{t('integrations.disabled')}</StatusBadge>;
 }
 
 /** L23-03 : créer ou modifier (même modale, sans le secret en modification). */

@@ -6,7 +6,7 @@ import { supabase } from '../../../lib/supabase';
 import { formatDate, formatNumber } from '../../../lib/format';
 import { Loading } from '../../../components/guards';
 import { abOutcome, type AbCounts } from '../../editor/ab/abResult';
-import { Empty, Status, Select } from '@flowdsiml/ui';
+import { Empty, Select, StatusBadge } from '@flowdsiml/ui';
 import { ListChecks } from 'lucide-react';
 
 export interface SurveyQuestion {
@@ -253,11 +253,9 @@ function AbCard({ ab, step, demo }: { ab: AbRow; step: number; demo: string }) {
       <div className="row between">
         <h2 className="t-h3">{t('analytics.adv.tests.abTitle', { n: step })}</h2>
         {ab.status === 'running' ? (
-          <Status size="sm" tone="success">
-            {t('editor.ab.running', { n: day })}
-          </Status>
+          <StatusBadge tone="info">{t('editor.ab.running', { n: day })}</StatusBadge>
         ) : (
-          <Status size="sm">{t('analytics.adv.tests.abEnded')}</Status>
+          <StatusBadge tone="neutral">{t('analytics.adv.tests.abEnded')}</StatusBadge>
         )}
       </div>
       <p className="t-caption muted l19-q">

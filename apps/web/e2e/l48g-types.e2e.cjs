@@ -105,25 +105,53 @@ function data() {
     '4 types, « Démo vidéo » en dernier (EXT-02 §4.1)',
   );
   ok(
-    (await nd.locator('.nd-type .nd-type__tile[aria-hidden="true"] svg').count()) === 4,
+    (await nd.locator('.nd-type .nd-type__tile[aria-hidden="true"] > svg').count()) === 4,
     'tuiles d’icône aria-hidden (lot 2 : un choix par ligne, MODAL-01)',
   );
   ok((await nd.locator('.nd-type li').count()) === 0, 'écart 1 : aucun point fort');
   {
-    // Lot 2 (MODAL-01) : choix sélectionné en trait prune de 2 px (bordure et trait intérieur), fond teinté
-    const sel = await nd.locator('.nd-type.is-selected').evaluate((el) => {
-      const c = getComputedStyle(el);
-      const probe = document.createElement('i');
-      probe.style.color = 'var(--fd-color-primary)';
-      el.append(probe);
-      const primary = getComputedStyle(probe).color;
-      probe.remove();
-      return { bc: c.borderTopColor, bs: c.boxShadow, primary, ow: c.outlineStyle };
+    // CHOIX-01 (T5) : type choisi en fond teinté prune (8 %), sans contour de couleur principale, avec une pastille
+    // cochée de 16 px sur la tuile ; aucune colonne réservée : les tuiles s'alignent, choisies ou non
+    const sel = await nd.locator('.nd-types__grid').evaluate((grid) => {
+      const probe = (css) => {
+        const i = document.createElement('i');
+        i.style.background = css;
+        grid.append(i);
+        const c = getComputedStyle(i).backgroundColor;
+        i.remove();
+        return c;
+      };
+      const cards = [...grid.querySelectorAll('.nd-type')];
+      const on = grid.querySelector('.nd-type.is-selected');
+      const c = getComputedStyle(on);
+      const check = on.querySelector('.nd-type__tile .nd-type__check');
+      const tile = on.querySelector('.nd-type__tile').getBoundingClientRect();
+      const cr = check?.getBoundingClientRect();
+      return {
+        bg: c.backgroundColor,
+        tint: probe('color-mix(in srgb, var(--fd-prune-500) 8%, var(--fd-color-surface))'),
+        primary: probe('var(--fd-color-primary)'),
+        bc: c.borderTopColor,
+        bs: c.boxShadow,
+        checks: grid.querySelectorAll('.nd-type__check').length,
+        size: cr ? [Math.round(cr.width), Math.round(cr.height)] : null,
+        // −3 px : la pastille déborde de 3 px en bas à droite de la tuile
+        offset: cr ? [Math.round(cr.right - tile.right), Math.round(cr.bottom - tile.bottom)] : null,
+        lefts: [...new Set(cards.map((x) => Math.round(x.firstElementChild.getBoundingClientRect().left)))],
+        checked: on.querySelector('input').checked,
+        radioVisible: getComputedStyle(on.querySelector('input')).opacity !== '0',
+      };
     });
     ok(
-      sel.bc === sel.primary && sel.bs.includes('inset') && sel.bs.includes(sel.primary) && sel.ow === 'none',
-      `écart 1 : sélection en trait prune de 2 px, sans contour (${sel.bc} ; ${sel.bs})`,
+      sel.bg === sel.tint && sel.bc !== sel.primary && !sel.bs.includes(sel.primary),
+      `CHOIX-01 : fond teinté prune 8 %, sans contour principal (${sel.bg} ; ${sel.bc} ; ${sel.bs})`,
     );
+    ok(
+      sel.checks === 1 && sel.size?.join() === '16,16' && sel.offset?.join() === '3,3',
+      `CHOIX-01 : une pastille de 16 px en bas à droite de la tuile (${sel.size} ; ${sel.offset})`,
+    );
+    ok(sel.lefts.length === 1, `CHOIX-01 : tuiles alignées, choisies ou non (${sel.lefts.join(', ')})`);
+    ok(sel.checked && !sel.radioVisible, 'CHOIX-01 : état porté par le bouton radio, sans colonne visible');
   }
   ok(await radios.first().isChecked(), 'par défaut : Démo par captures');
   await axe(p, 'nouvelle démo · étape 1');

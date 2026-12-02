@@ -4,7 +4,7 @@
     "apps/player/src/player.css": 3675,
     "apps/web/src/app.css": 2904,
     "apps/web/src/components/inspector/inspector.css": 1675,
-    "apps/web/src/pages/demos/demos.css": 2331,
+    "apps/web/src/pages/demos/demos.css": 2337,
     "apps/web/src/styles/maquette-ajouts.css": 3112
   },
   "propriete": {
@@ -227,8 +227,6 @@
     "tx": 3,
     "url": 2,
     "us-blocked": 2,
-    "us-state": 2,
-    "us-state--full": 2,
     "us-val": 2,
     "var-chip": 2,
     "var-pill": 2,

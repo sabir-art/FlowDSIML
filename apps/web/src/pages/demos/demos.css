@@ -465,9 +465,10 @@
   gap: 12px;
 }
 .nd-type {
+  --nd-row-bg: var(--fd-color-surface);
   position: relative;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: 14px;
   align-items: center;
   padding: 14px 16px;
@@ -478,12 +479,13 @@
 .nd-type:hover {
   border-color: var(--fd-color-border-field-hover);
 }
+/* CHOIX-01 (T5) : le type choisi garde le fond teinté prune, sans contour de couleur principale */
 .nd-type.is-selected {
-  border-color: var(--fd-color-primary);
-  background: var(--fd-color-tint);
-  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+  --nd-row-bg: color-mix(in srgb, var(--fd-prune-500) 8%, var(--fd-color-surface));
+  background: var(--nd-row-bg);
 }
 .nd-type__tile {
+  position: relative;
   display: grid;
   place-items: center;
   width: 40px;
@@ -495,28 +497,39 @@
   width: 18px;
   height: 18px;
 }
-/* Bouton radio maison (COMP-01) : anneau de 18 px, point de 8 px */
-.nd-type input {
-  appearance: none;
+/* Pastille cochée de 16 px en bas à droite de la tuile (−3 px du bord extérieur : la tuile a 1 px de bordure),
+   contour de 2 px de la couleur de la carte */
+.nd-type__check {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  border: 1.5px solid var(--fd-color-border-field);
-  border-radius: 50%;
-  background: none;
-  cursor: inherit;
-}
-.nd-type input:checked {
-  border-color: var(--fd-color-primary);
-}
-.nd-type input:checked::after {
-  content: '';
-  width: 8px;
-  height: 8px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  box-shadow: 0 0 0 2px var(--nd-row-bg);
+}
+.nd-type__check > svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+/* CHOIX-01 : le bouton radio reste pour le clavier et la lecture, sans colonne visible ; toute la carte le porte */
+.nd-type input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  opacity: 0;
+  cursor: inherit;
 }
 .nd-type input:focus-visible {
   outline: none;
@@ -1780,6 +1793,12 @@ button.nd-src:focus-visible {
 .demo-table .ct-badge svg {
   width: 16px;
   height: 16px;
+}
+/* BADGE-01 : statut et « Accès à régler » côte à côte, avec l'écart de la carte (4 px / 8 px) */
+.dt-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--fd-space-1) var(--fd-space-2);
 }
 .demo-table .fd-status {
   gap: 6px;

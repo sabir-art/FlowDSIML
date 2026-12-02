@@ -6,7 +6,8 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
-const { sfx, themedContext } = require('./_theme.cjs');
+const { THEME, sfx, themedContext } = require('./_theme.cjs');
+const { measureBadges, checkBadges, measureTags } = require('./badge-check.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const WIDTH = Number(process.env.WIDTH || 1440);
@@ -221,6 +222,22 @@ const MOBILE = WIDTH < 768;
     ok(!!stored.revoked_at, 'clé révoquée');
     if (!MOBILE)
       ok((await row.first().locator('.ak-pill').textContent()) === 'Révoquée', 'pastille « Révoquée »');
+    // BADGE-01 : « Révoquée » en framboise, rayon 6 px, contraste ≥ 4,5
+    if (!MOBILE)
+      checkBadges(
+        ok,
+        await page.evaluate(measureBadges, { root: '.ak-table', dark: THEME === 'dark' }),
+        { Révoquée: 'framboise', Expirée: 'framboise' },
+        'Clés :',
+      );
+    if (!MOBILE) {
+      const tags = await page.evaluate(measureTags, { selector: '.ak-table .ak-chip' });
+      ok(
+        tags.length > 0 && tags.every((x) => x.neutral),
+        `Clés : accès en étiquettes neutres à contour (${tags.map((x) => x.label).join(', ')})`,
+      );
+    }
+    await shot(page, 'cles-revoquee');
     await page.getByRole('button', { name: 'Actions pour la clé Intranet RH 2' }).click();
     ok(
       (await page.getByRole('menuitem', { name: 'Révoquer' }).count()) === 0 &&

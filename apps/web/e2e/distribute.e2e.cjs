@@ -9,7 +9,8 @@ const { chromium } = require('playwright');
 const { unzipSync, strFromU8 } = require('fflate');
 const { install, seed } = require('./fake-supabase.cjs');
 const { seedExport } = require('./export-data.cjs');
-const { sfx, themedContext } = require('./_theme.cjs');
+const { THEME, sfx, themedContext } = require('./_theme.cjs');
+const { measureBadges, checkBadges } = require('./badge-check.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const { PUBLIC_PLAYER } = require('./fake-supabase.cjs');
 const { pick } = require('./_select.cjs');
@@ -641,10 +642,17 @@ function seedDistribute(s, { published = true } = {}) {
   );
   const lmsRow = dlg.locator('.dif-list li', { hasText: 'LMS · SCORM 1.2' });
   ok(
-    (await lmsRow.locator('.fd-status').textContent()) === 'Version ancienne',
+    (await lmsRow.locator('.fd-status-badge').textContent()) === 'Version ancienne',
     'Où : paquet « Version ancienne »',
   );
   ok(!/vue/.test(await lmsRow.textContent()), 'Où : aucune vue inventée pour un paquet SCORM');
+  // BADGE-01 : pastilles des lieux de diffusion (famille, rayon, contraste)
+  checkBadges(
+    ok,
+    await page.evaluate(measureBadges, { root: 'dialog.dif-dialog[open] .dif-list', dark: THEME === 'dark' }),
+    { Actif: 'vert', Désactivé: 'ardoise', 'Version ancienne': 'orange', 'À jour': 'ardoise' },
+    'Où :',
+  );
   ok(
     String(
       await tab(/Où elle est diffusée/)

@@ -2422,7 +2422,10 @@
     "draft": "Brouillon",
     "published": "Publiée",
     "archived": "Archivée",
-    "modified": "Modifiée"
+    "modified": "Modifiée",
+    "modifiedHint": "Modifications non publiées",
+    "scheduled": "Planifiée",
+    "expired": "Lien expiré"
   },
   "publish": {
     "goStep": "Aller à l’étape {{n}}",
@@ -4969,7 +4972,7 @@
     "testOk": "Test envoyé · HTTP {{status}} en {{ms}} ms",
     "testKo": "Le test a échoué · HTTP {{status}} en {{ms}} ms",
     "active": "Actif",
-    "pausedAuto": "En pause",
+    "pausedAuto": "Suspendu",
     "failures_one": "{{count}} échec",
     "failures_other": "{{count}} échecs",
     "disabled": "Désactivé",

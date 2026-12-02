@@ -213,28 +213,6 @@
   }
 }
 
-/* L48-F (T4) : état d'un webhook en texte avec un point, sans badge */
-.wh-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.wh-state::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--fd-color-text-muted);
-}
-.wh-state--ok::before {
-  background: var(--fd-color-success);
-}
-.wh-state--warn::before {
-  background: var(--fd-color-warning);
-}
-
 /* L48-F §1, lot 1 de la refonte (maquette lot1-parametres/integrations) : filtre segmenté, une section
    par catégorie, une carte à filet par intégration (tuile de 40 px, nom et phrase, état à droite). */
 .st-wrap--plain .segmented.stg-seg.int-seg {
@@ -321,12 +299,6 @@ a.int-row--link:focus-visible {
   color: var(--fd-color-text-muted);
   white-space: nowrap;
 }
-.int-on > i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--fd-color-success);
-}
 .int-on svg {
   width: 16px;
   height: 16px;
@@ -344,10 +316,6 @@ a.int-row--link:focus-visible {
 }
 .int-slack p {
   margin: 0;
-}
-.int-slack__on {
-  background: var(--fd-color-success-soft);
-  color: var(--fd-color-success);
 }
 .int-slack__t {
   margin: 0 0 var(--fd-space-2, 8px);

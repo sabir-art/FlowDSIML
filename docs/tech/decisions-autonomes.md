@@ -780,3 +780,36 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Essais** : sous forte charge artificielle (6 écrans à la fois, 3 processeurs saturés), 6 écrans différaient au
   premier passage et sont tous identiques à la première réouverture au calme. Passage complet : 0 différence sur
   416 états, 2 réouvertures, 7 min 20.
+
+## 2026-12-02 · BADGE-01 (INVITE-01 lot D2) : Démos
+
+- **Libellé « Modifiée » gardé** : la spec liste « Modifications non publiées » en orange. La liste des démos affiche
+  depuis DSH-10 le libellé court « Modifiée » ; changer le texte sort du lot (microcopie). Seule la pastille change.
+- **« Planifiée » et « Lien expiré »** : ces statuts n'existent pas dans la liste des démos aujourd'hui. Rien à convertir.
+- **« Accès à régler »** en orange (arbitrage UX transmis par le chef), à côté du statut. Dans le tableau, les deux
+  pastilles sont dans `.dt-status`, avec l'écart de la carte (4 px / 8 px).
+- **Test** : `e2e/badge-statuts.e2e.cjs` regroupe toutes les zones de D2 (une étape CI, part 5) ; la mesure est dans
+  `e2e/badge-check.cjs`. La famille est vérifiée par la couleur du texte, comparée au jeton 800 (clair) ou 200 (sombre).
+- **Apprenants « En cours »** passe de neutre à bleu (inventaire). « À relancer » (orange) et « Quiz non validé »
+  (framboise) passent aussi en pastille : règle « jamais de point et de pastille pour le même genre de statut sur un
+  écran ». Le composant local `StatusBadge` de la page devient `LearnerBadge` (le nom est pris par `packages/ui`).
+- **Leads** : « Qualifié » et « Nouveau » n'existent pas dans l'app. Seule la progression « Terminée » (vert) change.
+- **Tests A/B** : « En cours · jour n » en bleu (au lieu de vert), « Terminé » en ardoise. Le contrôle d'ab-editor
+  « état en texte (L50 X4) » devient « état en pastille (BADGE-01) », même mesure de taille.
+- **Import de liens** : une pastille framboise par erreur (une ligne peut en cumuler), séparateur « · » lu seulement par
+  les lecteurs d'écran. Petite feuille `share/import-links.css` pour l'écart entre pastilles.
+- **Diffuser** : « À jour » reste en ardoise (ton neutre d'avant), « Version ancienne » en orange.
+- **Paramètres** : Webhooks « En pause » (pause automatique après des échecs) en orange, selon la règle « warning
+  devient attention » ; « Connecté » (Slack) et « n actifs » (webhooks) en vert dans Intégrations ; Clés « Révoquée »
+  et « Expirée » en framboise, sans pastille « Active » ajoutée ; Utilisation « Bientôt atteinte » en orange et
+  « Limite atteinte » en framboise, sans l'icône. Le code HTTP de la colonne « Dernier envoi » des webhooks n'est pas un
+  statut d'objet : inchangé.
+- **Absents de l'app** : Exports « En préparation / Échec », Membres « Désactivé », Webhooks « Lent ».
+
+## 2026-12-02 · CHOIX-01, delta T5 : « Nouvelle démo »
+
+- **Coche de la pastille** : couleur principale et texte sur couleur principale, comme le sélecteur de voix déjà validé
+  (en sombre, la coche est foncée ; la spec écrit « coche blanche »). Question posée au chef.
+- **Bouton radio** gardé pour le clavier et la lecture, invisible et étendu à toute la carte : sa colonne de 18 px
+  disparaît (aucune colonne réservée).
+- **Contrôle l48g-types** : « sélection en trait prune de 2 px » (MODAL-01 lot 2) remplacé par la règle CHOIX-01.
