@@ -1,6 +1,7 @@
 /* Paramètres › Clés d'accès (maquettes lot1-parametres/cles-*) */
 
-/* Accès d'une clé : pastilles neutres de 24 px */
+/* Accès d'une clé : étiquettes neutres de 24 px, contour ardoise sur fond surface (recette BADGE-01 : un accès
+   n'est pas un statut) */
 .ak-chips {
   display: flex;
   flex-wrap: wrap;
@@ -10,9 +11,10 @@
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--fd-color-surface-sunken);
+  padding: 0 var(--fd-space-2);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface);
   font: 500 12px var(--fd-font-sans);
   color: var(--fd-color-text);
   white-space: nowrap;

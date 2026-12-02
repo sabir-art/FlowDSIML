@@ -183,17 +183,21 @@ export function ImportLinksDialog({
                         <caption className="sr-only">{t('share.import.caption')}</caption>
                         <thead>
                           <tr>
-                            <th scope="col">{t('share.import.line')}</th>
+                            <th scope="col" className="sh-import-line">
+                              {t('share.import.line')}
+                            </th>
                             <th scope="col">{t('share.import.col.name')}</th>
                             <th scope="col">{t('share.import.col.email')}</th>
                             <th scope="col">{t('share.cohort')}</th>
-                            <th scope="col">{t('share.import.check')}</th>
+                            <th scope="col" className="sh-import-ctl">
+                              {t('share.import.check')}
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           {preview.rows.map((r) => (
                             <tr key={r.line} className={r.errors.length ? 'sh-import-ko' : undefined}>
-                              <td>{r.line}</td>
+                              <td className="sh-import-line">{r.line}</td>
                               <td className="sh-import-name">
                                 {[r.firstName, r.lastName].filter(Boolean).join(' ') || '—'}
                               </td>
@@ -201,7 +205,7 @@ export function ImportLinksDialog({
                                 {r.email || '—'}
                               </td>
                               <td className="sh-import-cohort">{r.cohort || '—'}</td>
-                              <td>
+                              <td className="sh-import-ctl">
                                 {r.errors.length ? (
                                   <span className="sh-import-err sh-import-errs">
                                     {r.errors.map((e, i) => (

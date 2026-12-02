@@ -4972,7 +4972,7 @@
     "testOk": "Test envoyé · HTTP {{status}} en {{ms}} ms",
     "testKo": "Le test a échoué · HTTP {{status}} en {{ms}} ms",
     "active": "Actif",
-    "pausedAuto": "En pause",
+    "pausedAuto": "Suspendu",
     "failures_one": "{{count}} échec",
     "failures_other": "{{count}} échecs",
     "disabled": "Désactivé",

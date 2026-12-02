@@ -64,4 +64,33 @@ function checkBadges(ok, rows, expected, tag) {
   }
 }
 
-module.exports = { measureBadges, checkBadges };
+/**
+ * Recette BADGE-01 : une étiquette (formation, accès) n'est pas un statut. Elle est neutre : contour ardoise
+ * (--fd-color-border), fond surface, rayon des étiquettes, sans pastille de statut.
+ */
+function measureTags({ selector }) {
+  const probe = (prop, css) => {
+    const i = document.createElement('i');
+    i.style[prop] = css;
+    document.body.append(i);
+    const c = getComputedStyle(i)[prop];
+    i.remove();
+    return c;
+  };
+  const border = probe('color', 'var(--fd-color-border)');
+  const surface = probe('backgroundColor', 'var(--fd-color-surface)');
+  return [...document.querySelectorAll(selector)].map((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      label: el.textContent.trim(),
+      neutral:
+        cs.borderTopWidth === '1px' &&
+        cs.borderTopColor === border &&
+        cs.backgroundColor === surface &&
+        cs.borderTopLeftRadius === '6px' &&
+        !el.classList.contains('fd-status-badge'),
+    };
+  });
+}
+
+module.exports = { measureBadges, checkBadges, measureTags };

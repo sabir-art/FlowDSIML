@@ -56,20 +56,20 @@
   /* §18.6 : 8 px au moins entre frères */
   gap: 8px;
 }
+/* Recette BADGE-01 : une formation n'est pas un statut. Étiquette neutre, contour ardoise sur fond surface */
 .fm {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--fd-color-primary-soft);
-  color: var(--fd-color-primary-soft-text);
-  font-size: 12px;
-  font-weight: 600;
+  padding: 0 var(--fd-space-2);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: 500 12px / 1 var(--fd-font-sans);
   white-space: nowrap;
 }
 .fm--more {
-  background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
 }
 .l13-table td {
