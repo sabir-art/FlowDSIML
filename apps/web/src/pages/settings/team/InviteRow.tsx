@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Role } from '@flowdsiml/core';
 import type { Tables, WorkspaceRole } from '@flowdsiml/supabase-types';
 import { formatDate } from '../../../lib/format';
+import { StatusBadge } from '@flowdsiml/ui';
 import { Menu, type MenuItem } from '../../../components/Menu';
 import { inviteAdminState, isTomorrow, resendWait, STATE_TONE } from './inviteState';
 
@@ -121,9 +122,9 @@ export function InviteRow({
       </td>
       <td className="stg-table__m-hide">{t(`roles.${i.role}`)}</td>
       <td>
-        <span className="stg-pill" data-tone={STATE_TONE[state]} title={long} aria-description={long}>
+        <StatusBadge tone={STATE_TONE[state]} title={long} aria-description={long}>
           {t(`members.inv.state.${state}`)}
-        </span>
+        </StatusBadge>
       </td>
       <td className="stg-table__act">
         <span className="st-inv-acts">

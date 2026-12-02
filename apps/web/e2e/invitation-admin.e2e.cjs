@@ -80,7 +80,7 @@ const rows = (p) =>
   p.evaluate(() =>
     [...document.querySelectorAll('tr[data-invite]')].map((tr) => {
       const vis = (el) => !!el && getComputedStyle(el).display !== 'none';
-      const pill = tr.querySelector('.stg-pill');
+      const pill = tr.querySelector('.fd-status-badge');
       const mail = tr.querySelector('.st-inv-mail');
       const pending = tr.querySelector('.st-inv-pending');
       const btn = [...tr.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Renvoyer');
@@ -105,6 +105,27 @@ const rows = (p) =>
           tr.querySelector('.stg-table__act button[aria-haspopup]').getBoundingClientRect().right,
         ),
         pillTitle: pill.getAttribute('title'),
+        // BADGE-01 §8 : rayon de 6 px, 22 px de haut, contraste du texte sur son fond
+        pillRadius: getComputedStyle(pill).borderTopLeftRadius,
+        pillHeight: pill.offsetHeight,
+        pillContrast: (() => {
+          // rgb(…) en 0-255, color(srgb …) (sortie de color-mix) en 0-1
+          const rgb = (c) => {
+            const n = c
+              .match(/[\d.]+/g)
+              .slice(0, 3)
+              .map(Number);
+            return c.startsWith('color(') ? n.map((v) => v * 255) : n;
+          };
+          const lum = ([r, g, b]) => {
+            const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+          };
+          const cs = getComputedStyle(pill);
+          const a = lum(rgb(cs.color));
+          const b = lum(rgb(cs.backgroundColor));
+          return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+        })(),
         pillDesc: pill.getAttribute('aria-description'),
         state: pill.textContent,
         tone: pill.dataset.tone,
@@ -137,6 +158,10 @@ const rows = (p) =>
       for (const x of r) {
         const e = EXPECT[x.email];
         ok(x.state === e.state && x.tone === e.tone, `${tag} ${x.email} : « ${x.state} » (${x.tone})`);
+        ok(
+          x.pillRadius === '6px' && x.pillHeight === 22 && x.pillContrast >= 4.5,
+          `${tag} ${x.email} : pastille BADGE-01 (rayon ${x.pillRadius}, ${x.pillHeight} px, contraste ${x.pillContrast})`,
+        );
         if (width === 1440 || x.email !== 'sofia@acme.example')
           ok(e.detail.test(norm(x.detail)), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
         ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne`);
@@ -243,7 +268,7 @@ const rows = (p) =>
       () =>
         [...document.querySelectorAll('tr[data-invite]')]
           .find((tr) => tr.textContent.includes('marc@acme.example'))
-          ?.querySelector('.stg-pill')?.textContent === 'Envoyée',
+          ?.querySelector('.fd-status-badge')?.textContent === 'Envoyée',
     );
     ok(true, 'renvoi : la ligne passe en « Envoyée », la demande est close');
     const inv = state.tables.invitations.find((i) => i.email === 'marc@acme.example');
@@ -267,7 +292,7 @@ const rows = (p) =>
       () =>
         [...document.querySelectorAll('tr[data-invite]')]
           .find((tr) => tr.textContent.includes('lea@acme.example'))
-          ?.querySelector('.stg-pill')?.textContent === 'Pas envoyée',
+          ?.querySelector('.fd-status-badge')?.textContent === 'Pas envoyée',
     );
     ok(true, 'échec : la ligne passe en « Pas envoyée »');
     await ctx.close();

@@ -997,12 +997,9 @@ fieldset.stg-row {
     width: 100%;
     max-width: 0;
   }
-  /* Place rendue au nom : cellules de 4 px, pastilles à 8 px de retrait (forme BADGE-01) */
+  /* Place rendue au nom : cellules de 4 px (les pastilles BADGE-01 ont déjà 8 px de retrait) */
   .st-team .stg-table td {
     padding: 0 var(--fd-space-1);
-  }
-  .st-team .stg-pill {
-    padding: 0 var(--fd-space-2);
   }
   /* « Pas envoyée » : la raison seule, la date est dans l'infobulle */
   .st-inv-date {
