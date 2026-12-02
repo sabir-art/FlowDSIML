@@ -6,7 +6,8 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
-const { sfx, themedContext } = require('./_theme.cjs');
+const { THEME, sfx, themedContext } = require('./_theme.cjs');
+const { measureBadges, checkBadges } = require('./badge-check.cjs');
 const { pick } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -103,10 +104,20 @@ const N = ' ';
   // cohérente avec 206 visiteurs de chaque côté
   ok(
     (await panel
-      .locator('.ab-sec .fd-status')
+      .locator('.ab-sec .fd-status-badge')
       .first()
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))) >= 12,
-    'état « En cours » en texte (L50 X4), à la taille standard',
+    'état « En cours » en pastille (BADGE-01), à la taille standard',
+  );
+  // BADGE-01 : « En cours · jour n » en bleu, rayon 6 px, contraste ≥ 4,5
+  checkBadges(
+    ok,
+    (await page.evaluate(measureBadges, { root: '.ab-sec .sec-title', dark: THEME === 'dark' })).map((r) => ({
+      ...r,
+      label: r.label.replace(/\s·\sjour\s\d+$/, ''),
+    })),
+    { 'En cours': 'bleu' },
+    'A/B éditeur :',
   );
   await panel
     .locator('.ab-sec .sec-title')
