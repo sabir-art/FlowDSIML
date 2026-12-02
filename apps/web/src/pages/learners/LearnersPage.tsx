@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { toCsv } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
-import { Alert, Button, EmptyState, Status, Select } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState, Select, StatusBadge, type StatusTone } from '@flowdsiml/ui';
 import { CenterPreview, LearnersPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { supabase } from '../../lib/supabase';
@@ -77,11 +77,11 @@ const STATUS_ICON: Record<LearnerStatus, ReactNode> = {
   stale: <BellRing {...ICON} />,
   quiz: <CircleX {...ICON} />,
 };
-// Audit L50 A2/X4 : statut en texte de 14 px avec un point de 8 px (orange « À relancer », rouge « Quiz non validé »)
-const STATUS_TONE: Record<LearnerStatus, 'success' | 'neutral' | 'warning' | 'danger'> = {
+// BADGE-01 : pastille de statut (Terminé vert, En cours bleu, À relancer orange, Quiz non validé framboise)
+const STATUS_TONE: Record<LearnerStatus, StatusTone> = {
   done: 'success',
-  active: 'neutral',
-  stale: 'warning',
+  active: 'info',
+  stale: 'attention',
   quiz: 'danger',
 };
 const STATUS_CLASS: Record<LearnerStatus, string> = {
@@ -91,12 +91,12 @@ const STATUS_CLASS: Record<LearnerStatus, string> = {
   quiz: 'quiz',
 };
 
-export function StatusBadge({ status, children }: { status: LearnerStatus; children?: ReactNode }) {
+export function LearnerBadge({ status, children }: { status: LearnerStatus; children?: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <Status tone={STATUS_TONE[status]} className={`st-badge ${STATUS_CLASS[status]}`}>
+    <StatusBadge tone={STATUS_TONE[status]} className={`st-badge ${STATUS_CLASS[status]}`}>
       {children ?? t(`learners.status.${status}`)}
-    </Status>
+    </StatusBadge>
   );
 }
 
@@ -955,7 +955,7 @@ function ListView(props: {
                         </span>
                       </td>
                       <td>
-                        <StatusBadge status={scope ? scope.status : r.status} />
+                        <LearnerBadge status={scope ? scope.status : r.status} />
                         {/* L38-12 : tentatives restantes, ou « Accorder une tentative » si épuisées */}
                         {(scope ? scope.quiz : r.quiz) && (
                           <QuizLeft issue={(scope ? scope.quiz : r.quiz)!} onGrant={() => props.onGrant(r)} />
@@ -1387,11 +1387,11 @@ function LearnerDrawer({
                 .filter(Boolean)
                 .join(' · ')}
             </p>
-            <StatusBadge status={row.status}>
+            <LearnerBadge status={row.status}>
               {row.status === 'stale'
                 ? t('learners.fiche.inactive', { count: row.inactiveDays })
                 : t(`learners.status.${row.status}`)}
-            </StatusBadge>
+            </LearnerBadge>
           </div>
           <Button
             size="sm"
@@ -1455,7 +1455,7 @@ function LearnerDrawer({
                       </small>
                     </span>
                     <ProgressBar value={s.pct} />
-                    <StatusBadge status={s.status} />
+                    <LearnerBadge status={s.status} />
                   </li>
                 ))}
               </ul>
