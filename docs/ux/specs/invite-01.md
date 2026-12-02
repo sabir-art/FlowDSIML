@@ -101,7 +101,7 @@ Chaque invitation en attente est une ligne du tableau, avec une pastille de stat
 | Expire bientôt | « Expire bientôt » (orange) | « Expire {demain / le date} » | moins de 48 h avant l'expiration |
 | Demande reçue | « Demande reçue » (orange) | « Renvoi demandé {aujourd'hui / le date} à {heure} » | une demande INVITE-01 §3 en attente ; prioritaire sur les autres états |
 | Expirée | « Expirée » (framboise) | « Depuis le {date} » | plus de 14 jours |
-| Pas envoyée | « Pas envoyée » (framboise) | « {raison courte} · {date} » : « Adresse refusée », « Service d'e-mail indisponible » | l'envoi a échoué ou n'a pas eu lieu |
+| Pas envoyée | « Pas envoyée » (framboise) | « {raison courte} · {date} », sur une ligne : « Service indisponible », « Envoi impossible » (cause inconnue), « Adresse refusée » quand l'envoi sait le dire. Phrase complète dans le `title` et l'`aria-description` de la pastille | l'envoi a échoué ou n'a pas eu lieu |
 
 ### 7.2 Colonne Nom, sans répéter l'adresse
 
@@ -109,14 +109,14 @@ Chaque invitation en attente est une ligne du tableau, avec une pastille de stat
   - la colonne Nom affiche « En attente » (texte 14 px, `--fd-color-text-muted`) avec le détail dessous ;
   - l'avatar porte l'initiale de l'adresse sur fond neutre ;
   - l'adresse n'apparaît que dans la colonne E-mail.
-- **Sous 600 px**, la colonne E-mail est masquée. La colonne Nom affiche alors l'adresse avec le détail dessous, sans « En attente » : c'est la pastille qui porte l'état.
+- **Sous 768 px (seuil de la table, décision du 02/12)**, la colonne E-mail est masquée. La colonne Nom affiche alors l'adresse avec le détail dessous, sans « En attente » : c'est la pastille qui porte l'état.
 
 ### 7.3 Renvoyer l'invitation
 
 - **Accès** : « Renvoyer l'invitation » est toujours disponible dans le menu ⋯ (fini le `disabled: !!i.sent_at` dans `Members.tsx`), et elle reste possible quel que soit l'état.
 - **État Demande reçue** :
   - un bouton « Renvoyer » (secondaire, petit) apparaît sur la ligne, à gauche du ⋯ ;
-  - sous 600 px, il devient le premier élément du menu ⋯ ;
+  - sous 768 px, il devient le premier élément du menu ⋯ ;
   - la notification de la cloche porte le même bouton.
 - **Effet du renvoi** :
   - un **nouveau lien** est créé ; l'ancien devient invalide et mène à l'état e′ (« Ce lien a été remplacé ») ;
