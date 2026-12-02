@@ -340,15 +340,14 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
                         {sending ? t('dropzone.sendingShort') : t('dropzone.import')}
                       </button>
                       {/* L18-03 : un logo déjà dans la médiathèque */}
+                      {/* Retours 24/11 §3.1 : « Choisir dans la médiathèque », le même libellé partout */}
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        // Panneau de 320 px : libellé court « Médiathèque », nom complet pour les lecteurs d'écran
-                        aria-label={t('media.choose')}
                         onClick={() => setLibrary('logo')}
                       >
                         <Images aria-hidden="true" />
-                        {t('media.open')}
+                        {t('media.choose')}
                       </button>
                     </>
                   )}
