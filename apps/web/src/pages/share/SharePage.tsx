@@ -55,6 +55,7 @@ import {
   personalPageErrors,
   type PersonalPageDraft,
 } from './PersonalPageFields';
+import { LinkVarFields } from './LinkVarFields';
 import { AddressField } from './AddressField';
 import { TargetGuide, TargetPicker, useEmbedTarget } from './EmbedGuide';
 import { addressOnly, popupAllowed } from './snippets';
@@ -1396,34 +1397,7 @@ function NewLinkDialog({
               ))}
             </datalist>
           </div>
-          {variables.length > 0 && (
-            <div className="grid sh-vars">
-              {variables.map((v) => (
-                <div key={v.id} className="field">
-                  <label htmlFor={`sh-v-${v.key}`}>
-                    <span className="t-mono">{`{{${v.key}}}`}</span>{' '}
-                    <span className="opt">{t('plans.optional')}</span>
-                  </label>
-                  <input
-                    id={`sh-v-${v.key}`}
-                    className="input"
-                    maxLength={200}
-                    placeholder={v.default_value}
-                    value={values[v.key] ?? ''}
-                    onChange={(e) => setValues({ ...values, [v.key]: e.target.value })}
-                    aria-invalid={err[v.key] ? true : undefined}
-                  />
-                  {err[v.key] && (
-                    <span className="error-msg">
-                      <CircleAlert aria-hidden="true" />
-                      {err[v.key]}
-                    </span>
-                  )}
-                  {v.key === 'email' && <span className="help">{t('share.pp.emailHelp')}</span>}
-                </div>
-              ))}
-            </div>
-          )}
+          <LinkVarFields variables={variables} values={values} errors={err} onChange={setValues} />
           <PersonalPageFields
             draft={pp}
             onChange={setPp}
