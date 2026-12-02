@@ -226,6 +226,7 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
   await qd.locator('input[type=file]').setInputFiles(logo);
   const full = qp.getByRole('dialog', { name: /Limite atteinte/ });
   await full.waitFor();
+  if (SHOTS) await qp.waitForTimeout(300).then(() => qp.screenshot({ path: `${SHOTS}/quota-dialog.png` }));
   ok(
     /Ajout de fichiers bloqué/.test(await full.innerText()) &&
       /Stockage\s?: .* sur\s500/.test(await full.innerText()) &&
