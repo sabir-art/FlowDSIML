@@ -4307,7 +4307,9 @@
       "hide": "Masquer le guide",
       "done": "Fait",
       "now": "À faire maintenant",
-      "later": "Plus tard"
+      "later": "Plus tard",
+      "label": "Mise en route du centre de formation",
+      "allDone": "<b>Les 3 étapes sont faites.</b> Votre centre est publié ; la progression des apprenants est dans Apprenants."
     }
   },
   "export": {
