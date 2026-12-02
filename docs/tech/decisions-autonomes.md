@@ -741,3 +741,16 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Limite de la preuve** : ces fonctions ne tournent pas dans les e2e (le faux Supabase répond à leur place). La
   preuve est le typage, les tests unitaires et la relecture du déplacement. Après le premier déploiement : ouvrir une
   démo publique et une démo à mot de passe.
+
+## 02/12 : rangement, chantier A2 (garde de dérive de `database.ts`)
+
+- **Comparaison de noms, pas régénération** : la dette proposait de régénérer les types en CI avec la CLI Supabase et
+  de comparer le fichier. La CLI a besoin de Docker et d'une image en plus, et `database.ts` a été retouché à la main
+  après génération (`NonNullable<Json>`, arguments nullables) : la comparaison de fichiers échouerait. Le garde compare
+  donc les noms : tables et leurs colonnes, vues, fonctions. C'est la dérive qui s'était produite (33 tables et
+  116 fonctions manquantes). Il ne voit pas un changement de type d'une colonne.
+- **Ignorés des deux côtés** : les partitions datées (`events_2026_12`…), les fonctions de déclencheur, les fonctions
+  d'extension.
+- **Essais** : passe sur `main` et sur `claude/dev-mvp` (88 tables, 288 fonctions) ; échoue sur une table, une colonne
+  et une fonction ajoutées exprès dans une base locale.
+- **Fichier ajouté dans `supabase/tests/local/`** : `schema_names.sql`, une requête de lecture. Aucune migration.

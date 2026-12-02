@@ -8,7 +8,7 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 |---|---|---|
 | Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, tests Deno | environ 2 min 30 |
 | Secrets | gitleaks sur tout l'historique | 30 s |
-| Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests | 1 min 30 |
+| Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests, puis `database.ts` comparé au schéma obtenu (`scripts/check-db-types.mjs`) | 1 min 30 |
 | Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 14 min 30 à 19 min 50 par part |
 | E2E publication | éditeur vers lecteur | 2 à 4 min |
 | Instantané des styles | branches `claude/chantier*` et `claude/rangement*` seulement : styles calculés du build de la branche comparés à ceux de son point de départ sur `main` (`e2e/styles-instantane.cjs`) | 12 min 30 (mesuré le 2 décembre) |

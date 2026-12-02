@@ -95,6 +95,12 @@ jobs:
         run: |
           mkdir -p /tmp/fdrepo && cp -r supabase /tmp/fdrepo/ && chmod -R a+rX /tmp/fdrepo
           sudo -u postgres env PGHOST=/var/run/postgresql PGUSER=postgres bash /tmp/fdrepo/supabase/tests/local/run.sh
+      - name: Types de la base à jour (database.ts comparé au schéma des migrations rejouées)
+        # run.sh laisse la base flowdsiml_test en place ; chaque test pgTAP annule ses écritures (rollback)
+        run: |
+          set -o pipefail
+          sudo -u postgres env PGHOST=/var/run/postgresql PGUSER=postgres psql -v ON_ERROR_STOP=1 -d flowdsiml_test -XtA -F "$(printf '\t')" -f /tmp/fdrepo/supabase/tests/local/schema_names.sql > /tmp/schema.tsv
+          node scripts/check-db-types.mjs /tmp/schema.tsv
 
   a11y:
     name: Accessibilité et e2e de l'app (part ${{ matrix.shard }} sur 8)
