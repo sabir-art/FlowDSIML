@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, BookOpen, CircleHelp, Keyboard, Play, Search, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, CircleHelp, Keyboard, Play, School, Search, Sparkles, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { ShortcutsDialog } from '../components/ShortcutsDialog';
@@ -60,6 +60,12 @@ export function HelpDrawer({
     window.dispatchEvent(new Event('fd:onboarding'));
     onClose();
     navigate('/');
+  };
+  // Centre de formation, guide v2 : le guide masqué se rouvre d'ici (événement écouté par la page du centre)
+  const centerGuide = pathname === '/center' && can('members.manage');
+  const reopenCenterGuide = () => {
+    window.dispatchEvent(new Event('fd:center-guide'));
+    onClose();
   };
   const page = pageFor(pathname, editorTab);
   const [q, setQ] = useState('');
@@ -232,6 +238,15 @@ export function HelpDrawer({
                     <span>
                       {t('onb.resume')}
                       <small>{t('onb.resumeHint')}</small>
+                    </span>
+                  </button>
+                )}
+                {centerGuide && (
+                  <button type="button" className="help-link" onClick={reopenCenterGuide}>
+                    <School aria-hidden="true" />
+                    <span>
+                      {t('center.guide.reopen')}
+                      <small>{t('center.guide.reopenHint')}</small>
                     </span>
                   </button>
                 )}
