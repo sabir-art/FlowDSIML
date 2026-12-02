@@ -1,0 +1,54 @@
+/* L62 : l'orbe dans l'aperçu de l'éditeur (outil Voix off ouvert, lecteur Orbe), à 16 px des bords du cadre */
+.vo-orbspot {
+  position: absolute;
+  z-index: 6;
+  width: var(--fd-space-12);
+  height: var(--fd-space-12);
+  border-radius: 50%;
+  outline: 2px dashed var(--fd-color-primary);
+  outline-offset: var(--fd-space-1);
+  cursor: grab;
+  touch-action: none;
+}
+.vo-orbspot.is-dragging {
+  cursor: grabbing;
+}
+.vo-orbspot:focus-visible {
+  box-shadow: 0 0 0 var(--fd-space-2) var(--fd-color-focus);
+}
+.vo-orbspot--top-left {
+  top: var(--fd-space-4);
+  left: var(--fd-space-4);
+}
+.vo-orbspot--top-right {
+  top: var(--fd-space-4);
+  right: var(--fd-space-4);
+}
+.vo-orbspot--bottom-left {
+  bottom: var(--fd-space-4);
+  left: var(--fd-space-4);
+}
+.vo-orbspot--bottom-right {
+  right: var(--fd-space-4);
+  bottom: var(--fd-space-4);
+}
+/* Mention « Lecteur audio · glissez pour le placer », côté intérieur du cadre */
+.vo-orbspot__tag {
+  position: absolute;
+  top: 50%;
+  padding: var(--fd-space-1) var(--fd-space-2);
+  border-radius: var(--fd-radius-sm);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  box-shadow: var(--fd-shadow-sm);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.vo-orbspot:is(.vo-orbspot--top-right, .vo-orbspot--bottom-right) .vo-orbspot__tag {
+  right: calc(100% + var(--fd-space-3));
+}
+.vo-orbspot:is(.vo-orbspot--top-left, .vo-orbspot--bottom-left) .vo-orbspot__tag {
+  left: calc(100% + var(--fd-space-3));
+}

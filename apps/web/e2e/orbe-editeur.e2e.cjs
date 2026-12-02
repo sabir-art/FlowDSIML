@@ -115,6 +115,87 @@ const ok = (c, l) => {
   ok((await fond.count()) === 0, 'Barre du lecteur : « Sur fond clair » disparaît');
   await style('orb');
   ok(/Nacre/.test(await fond.innerText()), 'retour à Orbe : Nacre retrouvée');
+
+  // ===== L62 (arbitrage UX du 02/12) : position du lecteur Orbe, pour toute la démo =====
+  const placeSeg = forDemo.getByRole('radiogroup', { name: 'Position' });
+  const names = await placeSeg
+    .getByRole('radio')
+    .evaluateAll((rs) => rs.map((r) => r.getAttribute('aria-label')));
+  const rows2 = await forDemo
+    .locator('.vo-row')
+    .evaluateAll((rs) => rs.map((r) => r.querySelector('.vo-row__k')?.textContent.trim()));
+  ok(
+    names.join('|') === 'Automatique|En haut à gauche|En haut à droite|En bas à gauche|En bas à droite' &&
+      (await placeSeg.getByRole('radio', { name: 'Automatique' }).getAttribute('aria-checked')) === 'true' &&
+      rows2.indexOf('Position') > rows2.indexOf('Style'),
+    `Orbe : ligne Position (5 icônes de coin), Automatique par défaut, sous Style (${rows2.join(', ')})`,
+  );
+  const spot = page.locator('.canvas-frame .vo-orbspot');
+  // Sauvegarde automatique différée : on attend la valeur enregistrée (3 s au plus)
+  const saved = async (v) => {
+    for (let n = 0; n < 30 && demo().settings?.voice?.orbPlace !== v; n++) await page.waitForTimeout(100);
+    return demo().settings?.voice?.orbPlace === v;
+  };
+  const frameBox = async () => page.locator('.canvas-frame').boundingBox();
+  const at = async () => {
+    const f = await frameBox();
+    const o = await spot.boundingBox();
+    return {
+      l: Math.round(o.x - f.x),
+      t: Math.round(o.y - f.y),
+      r: Math.round(f.x + f.width - o.x - o.width),
+      b: Math.round(f.y + f.height - o.y - o.height),
+    };
+  };
+  await spot.waitFor();
+  let a = await at();
+  ok(
+    a.r === 16 &&
+      a.b === 16 &&
+      (await spot.getAttribute('data-place')) === 'auto' &&
+      /glissez pour le placer/.test(await spot.innerText()),
+    `éditeur : l'orbe est montré dans l'aperçu, en bas à droite à 16 px du cadre (${JSON.stringify(a)})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/orbe-editeur-position.png` });
+  await placeSeg.getByRole('radio', { name: 'En haut à gauche' }).click();
+  const tl = await saved('top-left');
+  a = await at();
+  ok(a.l === 16 && a.t === 16 && tl, `« En haut à gauche » : enregistré, l'orbe suit (${JSON.stringify(a)})`);
+  // Glisser l'orbe près du coin en bas à droite : le dépôt fixe le réglage
+  const f = await frameBox();
+  const o = await spot.boundingBox();
+  await page.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(f.x + f.width * 0.6, f.y + f.height * 0.6, { steps: 6 });
+  await page.mouse.move(f.x + f.width - 60, f.y + f.height - 60, { steps: 6 });
+  ok((await spot.getAttribute('class')).includes('is-dragging'), "glisser : l'orbe suit le pointeur");
+  await page.mouse.up();
+  const br = await saved('bottom-right');
+  a = await at();
+  ok(
+    br &&
+      a.r === 16 &&
+      a.b === 16 &&
+      (await placeSeg.getByRole('radio', { name: 'En bas à droite' }).getAttribute('aria-checked')) ===
+        'true',
+    `glisser puis déposer près d'un coin : le coin devient le réglage (${JSON.stringify(a)})`,
+  );
+  // Au clavier : focus sur l'orbe, flèches
+  await spot.focus();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
+  const kb = await saved('top-left');
+  ok(
+    kb && /En haut à gauche/.test(await spot.getAttribute('aria-label')),
+    'clavier : les flèches passent d’un coin à l’autre',
+  );
+  // Bulle : ni ligne Position, ni orbe dans l'aperçu
+  await style('bubble');
+  ok(
+    (await placeSeg.count()) === 0 && (await spot.count()) === 0,
+    'Bulle : ni ligne Position, ni orbe dans l’aperçu',
+  );
+  await style('orb');
   ok(errors.length === 0, `aucune erreur (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {
