@@ -13,7 +13,7 @@ import {
 import type { ContentType } from '@flowdsiml/core';
 import { CONTENT_TYPES } from '@flowdsiml/core';
 import { aiBlock, useAiStatus } from '../../lib/ai';
-import { useBlockText } from '../../components/ai/AiWrite';
+import { useBlockText } from '../../assistant/AiWrite';
 import { Link } from 'react-router-dom';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { IMAGE_ACCEPT, orderImages } from './importImages';

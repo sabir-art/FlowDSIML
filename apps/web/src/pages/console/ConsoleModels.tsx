@@ -25,7 +25,7 @@ import { supabase } from '../../lib/supabase';
 import { formatDate } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { WriteButton, useConsoleRole } from './shared';
-import '../../components/ai/ai.css';
+import '../../assistant/ai.css';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 
 type Provider = 'anthropic' | 'openai' | 'elevenlabs';

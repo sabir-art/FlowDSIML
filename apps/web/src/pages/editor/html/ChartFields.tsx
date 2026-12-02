@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Database, Plus, Trash2, WandSparkles } from 'lucide-react';
-import { AiChart } from '../../../components/ai/AiChart';
+import { AiChart } from '../../../assistant/AiChart';
 import { useDataset } from '../data/datasetStore';
 import { asSettings } from '../types';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';

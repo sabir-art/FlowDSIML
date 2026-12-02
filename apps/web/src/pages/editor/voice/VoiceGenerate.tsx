@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { AiRequestError, audioLeft, callAi, useAiStatus } from '../../../lib/ai';
-import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../../../components/ai/AiAudio';
+import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../../../assistant/AiAudio';
 import { AudioLine } from './AudioLine';
 import { VoicePicker } from './VoicePicker';
 import { Help, Region } from '../../../components/inspector/Inspector';
@@ -13,7 +13,7 @@ import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
 import { VoicePreview } from './VoicePreview';
-import { useAiQuotaGate } from '../../../components/ai/AiQuotaDialog';
+import { useAiQuotaGate } from '../../../assistant/AiQuotaDialog';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 
 /**

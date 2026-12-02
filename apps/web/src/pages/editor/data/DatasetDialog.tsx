@@ -8,7 +8,7 @@ import type { DemoEditor } from '../useDemoEditor';
 import { asOps, htmlSelection, shortTrail } from '../html/htmlModel';
 import { DATASET_OPEN } from '../html/ChartFields';
 import { removeDataset, saveDataset, useDataset } from './datasetStore';
-import { AiDataset } from '../../../components/ai/AiDataset';
+import { AiDataset } from '../../../assistant/AiDataset';
 import { asSettings } from '../types';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { FileUp } from 'lucide-react';

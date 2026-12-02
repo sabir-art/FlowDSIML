@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Pause, Play, Search, X } from 'lucide-react';
 import { AiRequestError, callAi } from '../../../lib/ai';
-import { useAudioText } from '../../../components/ai/AiAudio';
+import { useAudioText } from '../../../assistant/AiAudio';
 
 /** L62 §8 : une voix du compte, telle que la fonction ai la renvoie (aucun nom de fournisseur). */
 export interface VoiceInfo {

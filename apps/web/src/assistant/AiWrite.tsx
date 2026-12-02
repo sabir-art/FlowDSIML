@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Briefcase, Equal, Heart, Sparkles, TriangleAlert, WandSparkles } from 'lucide-react';
-import { Menu, type MenuItem, type MenuRadioGroup } from '../Menu';
-import { useToast } from '../Toast';
+import { Menu, type MenuItem, type MenuRadioGroup } from '../components/Menu';
+import { useToast } from '../components/Toast';
 import {
   AiRequestError,
   aiBlock,
@@ -13,10 +13,10 @@ import {
   type AiBlock,
   type AiFeature,
   type AiStatus,
-} from '../../lib/ai';
-import { VarText } from '../VarChip';
+} from '../lib/ai';
+import { VarText } from '../components/VarChip';
 import { useAiQuotaGate } from './AiQuotaDialog';
-import { labelFromKey, useVarCatalog } from '../../lib/varCatalog';
+import { labelFromKey, useVarCatalog } from '../lib/varCatalog';
 import './ai.css';
 
 export type WriteAction = 'simplify' | 'shorten' | 'spelling' | 'from_title' | 'tone';

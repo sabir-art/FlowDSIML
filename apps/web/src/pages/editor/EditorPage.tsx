@@ -41,9 +41,9 @@ import {
 import { HotspotsTool } from './panels/HotspotsTool';
 import { BlurModal } from './BlurModal';
 import { SpotlightPanel } from './panels/SpotlightPanel';
-import { AssistantPanel } from '../../components/ai/AssistantPanel';
-import { SuggestionsPanel } from '../../components/ai/SuggestionsPanel';
-import { TranslateDialog } from '../../components/ai/TranslateDialog';
+import { AssistantPanel } from '../../assistant/AssistantPanel';
+import { SuggestionsPanel } from '../../assistant/SuggestionsPanel';
+import { TranslateDialog } from '../../assistant/TranslateDialog';
 import {
   lazy,
   Suspense,

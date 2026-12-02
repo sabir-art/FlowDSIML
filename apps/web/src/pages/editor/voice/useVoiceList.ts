@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { callAi } from '../../../lib/ai';
-import { VOICE_CHOICES } from '../../../components/ai/AiAudio';
+import { VOICE_CHOICES } from '../../../assistant/AiAudio';
 import type { VoiceInfo } from './VoicePicker';
 
 type List = { voices: VoiceInfo[]; aliases: Record<string, string> };

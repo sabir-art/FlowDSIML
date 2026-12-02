@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AiCaptions, TranscriptPreview } from '../../../components/ai/AiAudio';
+import { AiCaptions, TranscriptPreview } from '../../../assistant/AiAudio';
 import { Help, Warning } from '../../../components/inspector/Inspector';
 import { useToast } from '../../../components/Toast';
 import type { DemoEditor } from '../useDemoEditor';

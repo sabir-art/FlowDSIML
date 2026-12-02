@@ -112,7 +112,7 @@ const FolderAccessDialog = lazy(() =>
   import('./FolderAccessDialog').then((m) => ({ default: m.FolderAccessDialog })),
 );
 const GenerateDialog = lazy(() =>
-  import('../../components/ai/GenerateDialog').then((m) => ({ default: m.GenerateDialog })),
+  import('../../assistant/GenerateDialog').then((m) => ({ default: m.GenerateDialog })),
 );
 
 /** Vrai dès la première ouverture : la boîte reste ensuite montée (fermeture et retour du focus inchangés). */
