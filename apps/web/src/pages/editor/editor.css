@@ -4747,6 +4747,16 @@
     opacity: 0;
   }
 }
+/* MOTION-01 §2.3 : sortie, l'inverse de l'entrée, en 240 ms (ease-exit), sur la copie posée par ToolPanel */
+.mk .ed-tool.is-leaving {
+  animation: ed-tool-out var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit) both;
+}
+@keyframes ed-tool-out {
+  to {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
 
 /* Retours client du 24/11 §2 : « Afficher « Précédent » » : 16 px au-dessus de la ligne, aide sous le
    libellé, interrupteur gris à l'étape 1 (désactivé, jamais masqué), lien « sur toutes les étapes » */

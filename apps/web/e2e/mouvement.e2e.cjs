@@ -206,6 +206,39 @@ function act(target) {
       near(f.before.spot.y * f.after.shot.height, f.after.spot.y * f.after.shot.height),
     'fermeture : le hotspot garde sa position relative à la scène (1 px)',
   );
+  // MOTION-01 §2.3 : le panneau sort en 240 ms (ease-exit) au lieu de disparaître d'un coup
+  {
+    const g = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      document.querySelector('.ed-rail button[data-tool="step"]').click();
+      await wait(500);
+      document.querySelector('.ed-tool__head button[aria-label="Fermer le panneau"]').click();
+      await new Promise((r) => requestAnimationFrame(r));
+      const gh = document.querySelector('.ed-tool.is-leaving');
+      const cs = gh && getComputedStyle(gh);
+      const out = {
+        found: !!gh,
+        name: cs?.animationName,
+        duration: cs?.animationDuration,
+        easing: cs?.animationTimingFunction,
+        hidden: gh?.getAttribute('aria-hidden') === 'true' && gh.inert,
+        live: document.querySelectorAll('.ed-tool:not(.is-leaving)').length,
+      };
+      await wait(500);
+      out.left = document.querySelectorAll('.ed-tool').length;
+      return out;
+    });
+    ok(
+      g.found &&
+        g.name === 'ed-tool-out' &&
+        g.duration === '0.24s' &&
+        g.easing === 'cubic-bezier(0.4, 0, 1, 1)' &&
+        g.hidden &&
+        g.live === 0 &&
+        g.left === 0,
+      `fermeture : le panneau sort en ${g.duration}, ${g.easing}, copie inerte retirée ensuite (${JSON.stringify(g)})`,
+    );
+  }
 
   // ===== Interruption : rouvrir pendant le mouvement, sans saut =====
   {
@@ -332,9 +365,10 @@ function act(target) {
     await dialog.waitFor();
     const d = await dialog.evaluate(anim);
     if (reduced) {
+      // MOTION-01 §5 : fondu court toléré pour les fenêtres, opacité seule, jeton fade-reduced (120 ms)
       ok(
-        d.name === 'none' || d.duration === '0s',
-        `${tag} : fenêtre sans animation (${d.name}, ${d.duration})`,
+        d.name === 'fd-modal-veil' && d.duration === '0.12s' && d.props.every((n) => n === 'opacity'),
+        `${tag} : fenêtre en fondu court, opacité seule (${d.name}, ${d.duration}, ${[...new Set(d.props)].join(', ')})`,
       );
     } else {
       ok(

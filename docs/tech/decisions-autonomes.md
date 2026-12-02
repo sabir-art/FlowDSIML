@@ -507,3 +507,14 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Hors CI, non corrigé** : `apps/extension/e2e/capture.e2e.cjs` échouait déjà (liste des espaces du popup, envoi
   pendant la capture) ; signalé au chef.
 
+## 02/12 : inventaire UX, MOTION-01 (mineurs)
+
+- **Sortie du panneau d'outil** : 240 ms `ease-exit`, l'inverse de l'entrée (translateX 16 px, opacité). React retire
+  le panneau d'un coup : `ToolPanel` pose à sa place une copie inerte (`aria-hidden`, `inert`, sans id ni
+  `data-tool-panel`) qui joue la sortie puis disparaît. Rien en mouvement réduit.
+- **Jeton `--fd-motion-duration-fade-reduced` (120 ms)** : ajouté dans `tokens.ts` (tokens.css régénéré), il ne tombe
+  pas à 0 en mouvement réduit. Les fenêtres y font un fondu d'opacité seule, sans déplacement ni échelle
+  (MOTION-01 §5) : seule exception au garde-fou global de base.css (L24, RGAA 13.8), la spec la plus récente primant.
+  L'e2e mouvement vérifie ce fondu (0,12 s, opacité seule) au lieu de « aucune animation ». Les toasts n'ont pas
+  d'animation : rien à changer.
+
