@@ -248,7 +248,20 @@ function measure() {
           videoMuted: document.querySelector('.vd-stage video').muted,
           laneMuted: document.querySelector('.vd-wave').classList.contains('is-muted'),
           opacity: svg ? getComputedStyle(svg).opacity : null,
-          label: document.querySelector('.vd-muted')?.textContent ?? null,
+          label: document.querySelector('.vd-lbl--sound .vd-lbl__muted')?.textContent ?? null,
+          labelCss: (() => {
+            const e = document.querySelector('.vd-lbl--sound .vd-lbl__muted');
+            const svg = e?.querySelector('svg');
+            return e
+              ? [
+                  getComputedStyle(e).fontSize,
+                  svg && [...svg.classList].includes('lucide-volume-x')
+                    ? svg.getBoundingClientRect().width
+                    : 0,
+                ]
+              : null;
+          })(),
+          inWave: !!document.querySelector('.vd-wave .vd-muted, .vd-wave .vd-lbl__muted'),
           icon: [...document.querySelector('.vd-sound svg').classList].find((c) => /^lucide-volume/.test(c)),
           tip: document.querySelector('.vd-sound').getAttribute('data-tip'),
           after: document.querySelector('.vd-sound').previousElementSibling?.textContent.trim(),
@@ -270,8 +283,13 @@ function measure() {
       'Couper le son : aria-pressed faux, vidéo muette, icône volume-x',
     );
     ok(
-      s0.laneMuted && s0.opacity === '0.4' && s0.label === 'Muet',
-      `ligne Son : onde à 40 % et « Muet » (${s0.opacity}, ${s0.label})`,
+      s0.laneMuted &&
+        s0.opacity === '0.4' &&
+        !s0.inWave &&
+        s0.label === 'Muet' &&
+        s0.labelCss?.[0] === '11px' &&
+        Math.round(s0.labelCss?.[1]) === 12,
+      `onde entière à 40 %, « Muet » sous « Son » en 11 px avec volume-x de 12 px (${s0.opacity}, ${JSON.stringify(s0.labelCss)})`,
     );
     if (SHOTS) await p.locator('.vd-tl').screenshot({ path: path.join(SHOTS, `frise-muet-1280${sfx}.png`) });
     await p.reload();

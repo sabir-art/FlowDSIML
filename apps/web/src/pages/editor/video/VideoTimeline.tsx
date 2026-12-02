@@ -160,7 +160,16 @@ export function VideoTimeline({
           </span>
           <span className="vd-lbl vd-lbl--sound">
             <AudioLines />
-            {t('editor.video.lanes.sound')}
+            <span className="vd-lbl__txt">
+              {t('editor.video.lanes.sound')}
+              {/* §2 (retouche UX) : « Muet » sous « Son », dans la colonne d'étiquettes ; l'onde reste entière */}
+              {!soundOn && (
+                <span className="vd-lbl__muted">
+                  <VolumeX />
+                  {t('editor.video.muted')}
+                </span>
+              )}
+            </span>
           </span>
           <span className="vd-lbl vd-lbl--captions">
             <Captions />
