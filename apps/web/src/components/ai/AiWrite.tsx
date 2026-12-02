@@ -15,7 +15,7 @@ import {
   type AiStatus,
 } from '../../lib/ai';
 import { VarText } from '../VarChip';
-import { AiQuotaDialog } from './AiQuotaDialog';
+import { useAiQuotaGate } from './AiQuotaDialog';
 import { labelFromKey, useVarCatalog } from '../../lib/varCatalog';
 import './ai.css';
 
@@ -175,7 +175,7 @@ export function AiWrite({
   const [last, setLast] = useState<{ action: WriteAction; tone?: Tone; variant: number } | null>(null);
   const [announce, setAnnounce] = useState('');
   // L48-B §5 : quota du mois épuisé, « Limite atteinte » avec les chiffres et la date de remise à zéro
-  const [quotaFor, setQuotaFor] = useState<AiStatus | null>(null);
+  const quota = useAiQuotaGate(status);
   const ctrl = useRef<AbortController | null>(null);
   const before = useRef(text);
   // Coupée par TutoClick pendant une demande : l'entrée désactivée reprendra le focus
@@ -212,7 +212,7 @@ export function AiWrite({
   const run = async (action: WriteAction, tone?: Tone, variant = 0) => {
     setLast({ action, tone, variant });
     const blocked = aiBlock(status, 'write');
-    if (blocked === 'quota' && status) return setQuotaFor(status);
+    if (quota.gate('write')) return;
     if (blocked) return setView({ kind: 'blocked', message: blockText(blocked, status) });
     ctrl.current?.abort();
     const c = new AbortController();
@@ -232,9 +232,9 @@ export function AiWrite({
       setAnnounce(t('ai.ready'));
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setView({ kind: 'idle' });
-      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE' && status) {
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
         setView({ kind: 'idle' });
-        return setQuotaFor({ ...status, renewsOn: e.renewsOn ?? status.renewsOn });
+        return quota.show('write', e.renewsOn);
       }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER')
         return setView({ kind: 'blocked', message: blockText('userQuota', status) });
@@ -296,7 +296,7 @@ export function AiWrite({
           items={items}
         />
       </span>
-      {quotaFor && <AiQuotaDialog status={quotaFor} feature="write" onClose={() => setQuotaFor(null)} />}
+      {quota.dialog}
       {live}
       {view.kind !== 'idle' && (
         <div

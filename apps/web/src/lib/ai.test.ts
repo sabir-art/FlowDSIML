@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiBlock, formatSeconds, lostVariables, type AiStatus } from './ai';
+import { aiBlock, formatSeconds, lostVariables, quotaRenewal, type AiStatus } from './ai';
 
 const base: AiStatus = {
   enabled: true,
@@ -55,5 +55,20 @@ describe('formatSeconds', () => {
     expect(formatSeconds(120)).toBe('120\u00a0s');
     expect(formatSeconds(250)).toBe('4\u00a0min 10\u00a0s');
     expect(formatSeconds(300)).toBe('5\u00a0min');
+  });
+});
+
+describe('quotaRenewal : remise à zéro le 1er du mois suivant (L48-B §5)', () => {
+  const ymd = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate()];
+  it('date de l’état encore à venir : gardée, lue sans décalage de fuseau', () => {
+    expect(ymd(quotaRenewal('2027-01-01', new Date(2026, 11, 2, 10)))).toEqual([2027, 1, 1]);
+  });
+  it('date passée ou absente : le 1er du mois suivant', () => {
+    expect(ymd(quotaRenewal('2026-11-01', new Date(2026, 10, 15)))).toEqual([2026, 12, 1]);
+    expect(ymd(quotaRenewal(null, new Date(2026, 4, 31, 23, 59)))).toEqual([2026, 6, 1]);
+  });
+  it('en décembre : le 1er janvier de l’année suivante', () => {
+    expect(ymd(quotaRenewal('2026-12-01', new Date(2026, 11, 2)))).toEqual([2027, 1, 1]);
+    expect(ymd(quotaRenewal(undefined, new Date(2026, 11, 31, 23, 59)))).toEqual([2027, 1, 1]);
   });
 });

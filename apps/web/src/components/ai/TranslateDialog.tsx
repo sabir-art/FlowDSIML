@@ -11,6 +11,7 @@ import { AiRequestError, aiBlock, callAi, useAiStatus } from '../../lib/ai';
 import { useBlockText } from './AiWrite';
 import './ai.css';
 import { Select } from '@flowdsiml/ui';
+import { useAiQuotaGate } from './AiQuotaDialog';
 
 /** Langues proposées (spec L30 §4). */
 export const TRANSLATE_LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'] as const;
@@ -43,6 +44,8 @@ export function TranslateDialog({
   const navigate = useNavigate();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
+  const quotaGate = useAiQuotaGate(status);
   const demo = editor.demo!;
   const from = asSettings(demo.settings).locale ?? 'fr';
   const targets = TRANSLATE_LANGS.filter((l) => l !== from);
@@ -89,6 +92,7 @@ export function TranslateDialog({
   }, [demo.title, editor.steps, editor.hotspots, t]);
 
   const prepare = async () => {
+    if (quotaGate.gate('translate')) return;
     const b = aiBlock(status, 'translate');
     if (b) {
       setMessage(blockText(b, status));
@@ -120,9 +124,13 @@ export function TranslateDialog({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('choose');
-      if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')) {
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        quotaGate.show('translate', e.renewsOn);
+        return setPhase('choose');
+      }
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
         setMessage(
-          blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', {
+          blockText('userQuota', {
             ...status!,
             renewsOn: e.renewsOn ?? status?.renewsOn ?? null,
           }),
@@ -189,6 +197,7 @@ export function TranslateDialog({
 
   return createPortal(
     <div className="mk">
+      {quotaGate.dialog}
       <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
         <div
           className="modal modal-lg ai-translate"

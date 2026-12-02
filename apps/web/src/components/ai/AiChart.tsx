@@ -6,6 +6,7 @@ import { AiRequestError, aiBlock, callAi, useAiStatus } from '../../lib/ai';
 import { parseValue } from '../../pages/editor/html/ChartFields';
 import { useBlockText } from './AiWrite';
 import './ai.css';
+import { useAiQuotaGate } from './AiQuotaDialog';
 
 export interface ChartPlan {
   type: ChartType;
@@ -70,6 +71,8 @@ export function AiChart({
   const { t, i18n } = useTranslation();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
+  const quotaGate = useAiQuotaGate(status);
   const [desc, setDesc] = useState('');
   const [phase, setPhase] = useState<'input' | 'busy' | 'ready' | 'error' | 'blocked'>('input');
   const [message, setMessage] = useState('');
@@ -94,6 +97,7 @@ export function AiChart({
     );
 
   const run = async () => {
+    if (quotaGate.gate('chart')) return;
     const b = aiBlock(status, 'chart');
     if (b) {
       setMessage(blockText(b, status));
@@ -118,8 +122,12 @@ export function AiChart({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');
-      if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')) {
-        setMessage(blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status));
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        quotaGate.show('chart', e.renewsOn);
+        return setPhase('input');
+      }
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
+        setMessage(blockText('userQuota', status));
         return setPhase('blocked');
       }
       setPhase('error');
@@ -129,6 +137,7 @@ export function AiChart({
   const max = chart ? Math.max(...chart.rows.map((r) => Math.abs(r.value)), 1) : 1;
   return (
     <div className="ai-preview ai-chart" aria-busy={phase === 'busy'}>
+      {quotaGate.dialog}
       <span className="sr-only" role="status">
         {phase === 'ready' ? t('ai.ready') : ''}
       </span>

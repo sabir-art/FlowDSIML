@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
-import { AiRequestError, aiBlock, audioLeft, callAi, useAiStatus } from '../../../lib/ai';
+import { AiRequestError, audioLeft, callAi, useAiStatus } from '../../../lib/ai';
 import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../../../components/ai/AiAudio';
 import { AudioLine } from './AudioLine';
 import { VoicePicker } from './VoicePicker';
@@ -13,6 +13,7 @@ import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
 import { VoicePreview } from './VoicePreview';
+import { useAiQuotaGate } from '../../../components/ai/AiQuotaDialog';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 
 /**
@@ -22,6 +23,9 @@ import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
  */
 /** Langues de la synthèse proposées (celles des copies traduites de la démo). */
 const TTS_LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'];
+
+/** Refus du serveur pour quota du mois (requêtes ou voix de synthèse). */
+const isQuotaError = (e: AiRequestError) => e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_AUDIO';
 
 export function VoiceGenerate({
   ws,
@@ -68,6 +72,9 @@ export function VoiceGenerate({
   const { t, i18n } = useTranslation();
   const at = useAudioText();
   const { status } = useAiStatus(ws);
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Générer » et l'aperçu restent actifs et
+  // ouvrent « Limite atteinte »
+  const quotaGate = useAiQuotaGate(status);
   // L62 §1 : catalogue des variables du texte lu (pastilles)
   const catalog = useVarCatalog(variables);
   const [text, setText] = useState(initialText);
@@ -113,8 +120,6 @@ export function VoiceGenerate({
   const left = audioLeft(status, 'voice');
   const tooMuch = left != null && left > 0 && est > left;
   const firstVar = variables.find((v) => txt.includes(`{{${v.key}`));
-  // Quota atteint : message et date de remise à zéro dès l'ouverture, sans envoi
-  const quota = aiBlock(status, 'voice') === 'quota' ? at.block('voice', status) : '';
   const busy = phase === 'busy';
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
   const langName = (code: string) => {
@@ -126,6 +131,7 @@ export function VoiceGenerate({
     const raw = req?.text ?? txt;
     const said = withDefaults(raw, variables);
     const who = req?.voice ?? voice;
+    if (quotaGate.gate('voice')) return;
     const blocked = at.block('voice', status);
     if (blocked) {
       setMessage(blocked);
@@ -160,6 +166,10 @@ export function VoiceGenerate({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('idle');
+      if (e instanceof AiRequestError && isQuotaError(e)) {
+        setPhase('idle');
+        return quotaGate.show('voice', e.renewsOn, e.code === 'AI_QUOTA_AUDIO');
+      }
       setMessage(at.error(e, 'voice', status));
       setPhase('error');
     }
@@ -167,6 +177,7 @@ export function VoiceGenerate({
   /** L62 §1.4 : aperçu au clic ; un nouvel appel seulement si le texte, la langue ou la voix ont changé. */
   const preview = async (): Promise<string | null> => {
     if (pvNow) return pvNow.url;
+    if (quotaGate.gate('voice')) return null;
     const blocked = at.block('voice', status);
     if (blocked) {
       setMessage(blocked);
@@ -188,6 +199,10 @@ export function VoiceGenerate({
       setPv({ key, path: r.path, url, durationMs: r.durationMs });
       return url || null;
     } catch (e) {
+      if (e instanceof AiRequestError && isQuotaError(e)) {
+        quotaGate.show('voice', e.renewsOn, e.code === 'AI_QUOTA_AUDIO');
+        return null;
+      }
       setMessage(at.error(e, 'voice', status));
       setPhase('error');
       return null;
@@ -223,6 +238,7 @@ export function VoiceGenerate({
 
   return (
     <>
+      {quotaGate.dialog}
       <span className="sr-only" role="status">
         {phase === 'ready' ? t('ai.ready') : ''}
       </span>
@@ -317,7 +333,7 @@ export function VoiceGenerate({
           src={pvNow?.url ?? null}
           durationMs={pvNow?.durationMs ?? est * 1000}
           busy={pvBusy}
-          disabled={busy || !spoken.trim() || tooMuch || !!quota}
+          disabled={busy || !spoken.trim() || tooMuch}
           onRequest={preview}
         />
       </Region>
@@ -362,14 +378,14 @@ export function VoiceGenerate({
           <div className="vo-indet" aria-hidden="true" />
         </div>
       )}
-      {tooMuch && !quota && (
+      {tooMuch && (
         <p className="vo-alert" role="alert">
           {at.over(left!, est)}
         </p>
       )}
-      {(quota || phase === 'error') && (
+      {phase === 'error' && (
         <p className="vo-alert" role="alert">
-          {quota || message}
+          {message}
         </p>
       )}
       {hasVoice && !bound && phase !== 'ready' && <p className="vo-help">{t('editor.voice.keepsVoice')}</p>}
@@ -400,7 +416,7 @@ export function VoiceGenerate({
         <button
           type="button"
           className="btn btn-secondary vo-wide insp-act"
-          disabled={!spoken.trim() || tooMuch || !!quota}
+          disabled={!spoken.trim() || tooMuch}
           data-tip={t('editor.voice.regenVoiceHelp')}
           onClick={() => void run()}
         >
@@ -411,7 +427,7 @@ export function VoiceGenerate({
         <button
           type="button"
           className="btn btn-primary btn-sm vo-wide insp-act"
-          disabled={!spoken.trim() || tooMuch || !!quota}
+          disabled={!spoken.trim() || tooMuch}
           onClick={() => void run()}
         >
           {phase === 'error' ? t('ai.retry') : t('ai.voice.go')}

@@ -773,30 +773,54 @@ function prepare(over = {}) {
   );
   await shot('l30-13-reste-quota');
 
-  state = prepare({ ttsUsed: 300, sttUsed: 300 });
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, les entrées restent actives et ouvrent
+  // « Limite atteinte » (chiffres lus dans l'état, remise à zéro le 1er du mois suivant)
+  const next = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
+  const nextIso = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`;
+  const nextMonth = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(next);
+  state = prepare({ ttsUsed: 300, sttUsed: 300, renewsOn: nextIso });
   await open(state);
   await toGenerate();
-  const alert = panel.getByRole('alert');
-  await alert.waitFor();
+  const limit = page.getByRole('dialog', { name: 'Limite atteinte' });
+  const limitText = async () => (await limit.innerText()).replace(/\s+/g, ' ');
+  const gen = panel.getByRole('button', { name: 'Générer la voix' });
   ok(
-    /^Quota de voix de synthèse atteint pour ce mois \(300\ss\)\. Il se renouvelle le 1\sdécembre\s2026\.$/.test(
-      await alert.textContent(),
-    ),
-    'Quota de voix atteint : message et date de remise à zéro, dans le panneau',
+    !(await gen.isDisabled()) && (await panel.locator('.vo-alert').count()) === 0,
+    'Quota de voix atteint : « Générer la voix » reste actif, sans message dans le panneau',
   );
+  await gen.click();
+  await limit.waitFor();
+  const vText = await limitText();
   ok(
-    await panel.getByRole('button', { name: 'Générer la voix' }).isDisabled(),
-    'Quota atteint : bouton désactivé',
+    /Voix de synthèse bloquée jusqu’à la remise à zéro\./.test(vText) &&
+      /Voix de synthèse : 5 sur 5 min/.test(vText) &&
+      new RegExp(`Disponible à nouveau le 1er ${nextMonth}\\.`).test(vText),
+    `Quota de voix : « Limite atteinte », chiffres et 1er ${nextMonth} (${vText})`,
   );
-  ok(!(state.aiCalls || []).some((c) => c.task === 'voice'), 'Quota atteint : rien n’est envoyé');
   await shot('l30-13-quota-voix');
-  await sec.getByRole('button', { name: 'Transcrire la voix' }).click();
+  await limit.getByRole('button', { name: 'Fermer' }).click();
+  await limit.waitFor({ state: 'detached' });
+  await panel
+    .getByRole('group', { name: 'Synthèse' })
+    .getByRole('button', { name: /^Écouter un aperçu/ })
+    .click();
+  await limit.waitFor();
   ok(
-    /^Quota de sous-titres automatiques atteint pour ce mois \(300\ss\)\./.test(
-      await sec.locator('.ai-captions [role="alert"]').textContent(),
-    ),
-    'Quota de sous-titres atteint',
+    /Voix de synthèse : 5 sur 5 min/.test(await limitText()),
+    'Quota de voix : l’aperçu ouvre aussi « Limite atteinte »',
   );
+  await limit.getByRole('button', { name: 'Fermer' }).click();
+  await limit.waitFor({ state: 'detached' });
+  ok(!(state.aiCalls || []).some((c) => c.task === 'voice'), 'Quota atteint : rien n’est envoyé');
+  await sec.getByRole('button', { name: 'Transcrire la voix' }).click();
+  await limit.waitFor();
+  ok(
+    /Sous-titres automatiques bloqués jusqu’à la remise à zéro\./.test(await limitText()) &&
+      /Sous-titres : 5 sur 5 min/.test(await limitText()),
+    'Quota de sous-titres : « Limite atteinte » avec ses chiffres',
+  );
+  await limit.getByRole('button', { name: 'Fermer' }).click();
+  await limit.waitFor({ state: 'detached' });
 
   state = prepare({ features: { ...FEATURES, voice: false, captions: false } });
   await open(state);
