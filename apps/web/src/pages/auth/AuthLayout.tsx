@@ -5,9 +5,6 @@ import { CircleAlert, Globe } from 'lucide-react';
 import { APP_NAME } from '@flowdsiml/core';
 import { BrandMark } from '../../components/BrandMark';
 import { setLocale } from '../../i18n';
-import '../../styles/maquette.css';
-import '../../styles/maquette-ajouts.css';
-import '../../styles/maquette-peau.css';
 import type { FieldErrors } from '../../lib/validation';
 import { DemoAside } from './AuthIllustration';
 

@@ -2,9 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { CircleCheck, TriangleAlert, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motionMs, useFlip } from '../lib/flip';
-import '../styles/maquette.css';
-import '../styles/maquette-ajouts.css';
-import '../styles/maquette-peau.css';
 
 /** L16 : action facultative (ex. « Télécharger ») ; un toast avec action reste jusqu'à sa fermeture. */
 export type ToastAction = {

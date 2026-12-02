@@ -25,9 +25,6 @@ import type { Action } from '@flowdsiml/core';
 import { PageHeader, type Crumb } from '@flowdsiml/ui';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { NotificationBell } from '../../components/notifications/NotificationBell';
-import '../../styles/maquette.css';
-import '../../styles/maquette-ajouts.css';
-import '../../styles/maquette-peau.css';
 import '../../styles/parametres.css';
 import './settings.css';
 
