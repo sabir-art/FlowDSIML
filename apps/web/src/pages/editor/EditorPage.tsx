@@ -24,9 +24,6 @@ import {
   Users,
   Play,
   EyeOff,
-  LoaderCircle,
-  CloudCheck,
-  CloudOff,
 } from 'lucide-react';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import {
@@ -65,6 +62,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../lib/errors';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useDemoEditor } from './useDemoEditor';
+import { EditorTitleState } from './EditorTitleState';
 import { Canvas, type Tool } from './Canvas';
 import { PreviewSwitch } from './vars/varPreview';
 import { SandboxPlan } from './html/SandboxPlan';
@@ -699,13 +697,6 @@ export function EditorPage() {
     (publishedAt !== null && Date.parse(editor.demo.updated_at) > Date.parse(publishedAt) + 2000);
   /** Auteur de la démo (ligne sous le titre), quand son nom est connu. */
   const author = editor.demo.created_by ? (names[editor.demo.created_by] ?? null) : null;
-  const saveSt = editor.saveState === 'idle' ? 'saved' : editor.saveState;
-  const SaveIcon = saveSt === 'saving' ? LoaderCircle : saveSt === 'error' ? CloudOff : CloudCheck;
-  const pubLabel = unpublished
-    ? editor.demo.status === 'published'
-      ? t('editor.unpublishedChanges')
-      : t('editor.notPublished')
-    : t(`status.${editor.demo.status}`);
   // L48-E §2 : outils sans objet pour l'étape : visibles, désactivés, avec la raison
   const capOnly = t('editor.rail.why.capture');
   const noStep = step ? undefined : t('editor.rail.why.noStep');
@@ -944,59 +935,16 @@ export function EditorPage() {
             as={CrumbLink}
           />
           <span className="ed-vsep" aria-hidden="true" />
-          {/* §18.6 : titre et ligne d'état forment un bloc (19 + 15 px, maquette du lot 3) */}
-          <div className="ed-tt" data-gap-exempt="">
-            <label className="ed-tt__h">
-              <input
-                className="ed-title"
-                aria-label={t('editor.demoTitle')}
-                maxLength={160}
-                disabled={readOnly}
-                value={editor.demo.title}
-                /* Titre tronqué par « … » quand la place manque : l'infobulle le donne en entier */
-                title={editor.demo.title}
-                /* Le champ suit la longueur du titre : le crayon reste collé au texte */
-                size={Math.max(4, Math.min(48, editor.demo.title.length + 1))}
-                onChange={(e) => editor.updateDemo({ title: e.target.value })}
-              />
-              {!readOnly && <Pencil className="ed-tt__pen" size={16} aria-hidden="true" />}
-            </label>
-            {/* L48-E §6 : état en texte : auteur · statut · « Enregistré » */}
-            <span className="ed-state" data-gap-exempt="">
-              {author && (
-                <>
-                  <span className="ed-state__author">{author}</span>
-                  <span aria-hidden="true">·</span>
-                </>
-              )}
-              <span
-                className={`ed-state__st${editor.demo.status === 'published' && !unpublished ? ' is-pub' : ''}`}
-                data-tip={narrowBar ? pubLabel : undefined}
-              >
-                <i aria-hidden="true" />
-                <span className="ed-state__st-txt">{pubLabel}</span>
-              </span>
-              <span aria-hidden="true">·</span>
-              {/* SAVE-01 : l'état d'enregistrement n'est jamais coupé ni masqué ; icône d'état ; en échec, texte
-                  court à l'écran, texte entier annoncé (sr-only) et en infobulle */}
-              <span
-                className={`ed-save ed-save--${saveSt}`}
-                data-tip={saveSt === 'error' ? t('editor.save_error') : undefined}
-              >
-                <SaveIcon className="ed-save__ic" size={14} aria-hidden="true" />
-                <span role="status" aria-live="polite">
-                  {saveSt === 'error' ? (
-                    <>
-                      <span aria-hidden="true">{t('editor.save_errorShort')}</span>
-                      <span className="sr-only">{t('editor.save_error')}</span>
-                    </>
-                  ) : (
-                    t(`editor.save_${saveSt}`)
-                  )}
-                </span>
-              </span>
-            </span>
-          </div>
+          <EditorTitleState
+            title={editor.demo.title}
+            status={editor.demo.status}
+            unpublished={unpublished}
+            author={author}
+            saveState={editor.saveState}
+            readOnly={readOnly}
+            narrowBar={narrowBar}
+            onTitle={(title) => editor.updateDemo({ title })}
+          />
         </div>
         {/* Lot 3 : onglets segmentés au centre. Édition et Aperçu basculent sur place ; Analytics et Leads
             ouvrent les pages de la démo */}
