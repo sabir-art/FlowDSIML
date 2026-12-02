@@ -1,7 +1,9 @@
 /**
  * VIDEO-ZOOM-01 §5 : zoom du canevas de l'éditeur. Ajuster sans plafond (plus de 980 px à 1 920 px), 100 % =
  * taille réelle de la capture, 7 niveaux, raccourcis Ctrl + / − / 0 / 1, Ctrl + molette centrée sur le pointeur,
- * défilement quand la capture dépasse, nom et annonce accessibles. Faux Supabase, données fictives.
+ * défilement quand la capture dépasse, nom et annonce accessibles. Tout le contenu de la capture suit le zoom
+ * (image, cible du hotspot, page HTML) : rapport 2 ± 0,02 entre 200 % et 100 %, aucune bande vide en Ajuster ;
+ * la bulle garde sa taille. Faux Supabase, données fictives.
  * Usage : [SHOTS_DIR=…] node e2e/zoom-canevas.e2e.cjs
  */
 const path = require('path');
@@ -28,13 +30,55 @@ function measure() {
     natural: img ? img.naturalWidth : 0,
     overflowX: stage.scrollWidth > stage.clientWidth,
     stageW: stage.clientWidth,
+    // Contenu de la capture : image affichée, cible du hotspot, bulle
+    img: img ? img.getBoundingClientRect().width : 0,
+    target: frame.querySelector('.canvas-hotspot')?.getBoundingClientRect().width ?? 0,
+    tip: frame.querySelector('.canvas-tip')?.getBoundingClientRect().width ?? 0,
   };
+}
+
+/** Étape HTML : largeur de la page affichée (iframe mise à l'échelle) et de la zone qui la contient. */
+function measureHtml() {
+  const shot = document.querySelector('.stage-inner > .frame .shot');
+  const stage = shot.querySelector('.html-stage');
+  return {
+    shot: shot.getBoundingClientRect().width,
+    stage: stage.getBoundingClientRect().width,
+    page: stage.querySelector('iframe').getBoundingClientRect().width,
+  };
+}
+const near2 = (a, b) => b > 0 && Math.abs(a / b - 2) <= 0.02;
+
+const HTML_STEP = '0b5c1f0e-0000-4000-8000-0000000000e1';
+/** Ajoute une étape HTML fictive (fenêtre capturée de 1 280 px) en tête de la démo. */
+function withHtmlStep(state) {
+  const base = state.tables.steps.find((s) => s.demo_id === DEMO);
+  const ws = state.tables.workspaces[0].id;
+  const path = `${ws}/${DEMO}/${HTML_STEP}.html`;
+  state.htmlPages = {
+    [path]:
+      '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;font:16px system-ui}' +
+      'h1{margin:24px;width:400px}</style></head><body><h1 id="t">Tableau de bord</h1></body></html>',
+  };
+  state.tables.steps.unshift({
+    ...base,
+    id: HTML_STEP,
+    position: -1,
+    kind: 'html',
+    title: 'Tableau de bord',
+    image_path: null,
+    html_path: path,
+    html_ops: [],
+    html_meta: { title: 'Tableau de bord', url: 'https://app.acme.example/', viewport: { w: 1280, h: 720 } },
+  });
+  state.tables.steps.sort((a, b) => a.position - b.position);
+  return state;
 }
 
 (async () => {
   const b = await chromium.launch();
   const errors = [];
-  const open = async (width, height = 1000) => {
+  const open = async (width, height = 1000, state = seed(), html = false) => {
     const ctx = await b.newContext({ viewport: { width, height }, locale: 'fr-FR' });
     // Sans animation pour mesurer tout de suite après un changement de niveau
     await ctx.addInitScript(() => {
@@ -44,10 +88,13 @@ function measure() {
     });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(e.message));
-    await install(p, seed());
+    await install(p, state);
     await p.goto(`${APP}/#/demos/${DEMO}/edit`);
-    await p.waitForSelector('.canvas-frame img');
-    await p.waitForFunction(() => document.querySelector('.shot img')?.naturalWidth > 0);
+    if (html) await p.frameLocator('.html-stage iframe').locator('h1').waitFor();
+    else {
+      await p.waitForSelector('.canvas-frame img');
+      await p.waitForFunction(() => document.querySelector('.shot img')?.naturalWidth > 0);
+    }
     await p.waitForTimeout(300);
     return { p, ctx };
   };
@@ -58,6 +105,10 @@ function measure() {
     const { p, ctx } = await open(1920, 1200);
     const m = await p.evaluate(measure);
     ok(m.frame > 980, `Ajuster à 1 920 px : cadre de ${m.frame} px (plus de 980)`);
+    ok(
+      Math.abs(m.img - m.shot) <= 1,
+      `Ajuster : la capture remplit le cadre, aucune bande vide (image ${Math.round(m.img)} / ${m.shot} px)`,
+    );
     const name =
       norm(
         await menuButton(p)
@@ -94,6 +145,22 @@ function measure() {
     await p.waitForTimeout(200);
     const m100 = await p.evaluate(measure);
     ok(Math.abs(m100.shot - m100.natural) <= 1, `100 % = taille réelle (${m100.shot} / ${m100.natural} px)`);
+    // Tout le contenu suit le zoom : 200 % = 2 × 100 % (image et cible du hotspot) ; la bulle garde sa taille
+    await menuButton(p).click();
+    await p.getByRole('menuitemradio', { name: '200\u00a0%' }).click();
+    await p.waitForTimeout(250);
+    const m200 = await p.evaluate(measure);
+    ok(
+      near2(m200.img, m100.img) && near2(m200.target, m100.target),
+      `200 % / 100 % : image ${(m200.img / m100.img).toFixed(3)}, cible du hotspot ${(m200.target / m100.target).toFixed(3)} (2 ± 0,02)`,
+    );
+    ok(
+      Math.abs(m200.tip - m100.tip) <= 1,
+      `la bulle garde sa taille (${Math.round(m100.tip)} → ${Math.round(m200.tip)} px)`,
+    );
+    await menuButton(p).click();
+    await p.getByRole('menuitemradio', { name: '100\u00a0%' }).click();
+    await p.waitForTimeout(250);
     await p.waitForTimeout(400);
     ok(
       (await p.locator('.cz [role="status"]').innerText()).replace(/\s+/g, ' ').includes('Zoom 100'),
@@ -208,6 +275,36 @@ function measure() {
     await ctx.close();
   }
 
-  ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
+  // ===== Étape HTML, 1 920 px : la page suit le zoom =====
+  {
+    const { p, ctx } = await open(1920, 1200, withHtmlStep(seed()), true);
+    const fit = await p.evaluate(measureHtml);
+    ok(
+      Math.abs(fit.page - fit.stage) <= 1 && Math.abs(fit.stage - fit.shot) <= 1,
+      `HTML, Ajuster : la page remplit le cadre, aucune bande vide (page ${Math.round(fit.page)} / ${Math.round(fit.stage)} px)`,
+    );
+    const h1 = () => p.frameLocator('.html-stage iframe').locator('h1').boundingBox();
+    await p.keyboard.press('Control+1');
+    await p.waitForTimeout(300);
+    const at100 = await p.evaluate(measureHtml);
+    const t100 = await h1();
+    ok(
+      Math.abs(at100.page - 1280) <= 1,
+      `HTML, 100 % = fenêtre capturée (${Math.round(at100.page)} / 1280 px)`,
+    );
+    await menuButton(p).click();
+    await p.getByRole('menuitemradio', { name: '200\u00a0%' }).click();
+    await p.waitForTimeout(300);
+    const t200 = await h1();
+    ok(
+      !!t100 && !!t200 && near2(t200.width, t100.width) && near2(t200.height, t100.height),
+      `HTML, 200 % / 100 % : titre de la page ${t100 && t200 ? (t200.width / t100.width).toFixed(3) : '?'} (2 ± 0,02)`,
+    );
+    await ctx.close();
+  }
+
+  // Script du harnais injecté dans la page HTML isolée (sandbox) : sans objet
+  const real = errors.filter((e) => !/allow-same-origin/.test(e));
+  ok(!real.length, `aucune erreur de page (${real.join(' | ')})`);
   await b.close();
 })();
