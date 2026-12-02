@@ -207,9 +207,10 @@ const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
         }),
     )
     .catch(() => null);
+  // VIDEO-ZOOM-01 §4 : la vidéo a la taille de l'onglet (fenêtre de 1 280 × 800), sans bande
   ok(
-    !!played && played.w === 1280 && played.h === 720,
-    `la revue affiche la vidéo (${JSON.stringify(played)})`,
+    !!played && played.w === 1280 && played.h === 800,
+    `la revue affiche la vidéo, à la taille de l’onglet (${JSON.stringify(played)})`,
   );
   if (process.env.SHOTS_DIR)
     await review.screenshot({ path: `${process.env.SHOTS_DIR}/banc-video-revue.png` });

@@ -4,6 +4,7 @@ import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } f
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
 import { asPermState, type MediaStates } from '@/lib/mediaAccess';
 import { mixAudio, type AudioMix } from '@/lib/audioMix';
+import type { Size } from '@/lib/captureSize';
 
 /**
  * F7 : document hors écran (MV3) qui enregistre l'onglet. Flux de l'onglet (tabCapture), micro et
@@ -17,6 +18,8 @@ type Start = {
   mic: boolean;
   /** VIDEO-ZOOM-01 §2 : son de l'onglet. */
   tabAudio?: boolean;
+  /** VIDEO-ZOOM-01 §4 : taille de la vidéo (celle de l'onglet, plafonnée à 1 080 px de haut). */
+  size?: Size | null;
   webcam: boolean;
   meta: Omit<
     PendingVideo,
@@ -93,10 +96,10 @@ async function frame(): Promise<Blob> {
  * et l'envoi soient testés de bout en bout. Absent du build de la boutique (branche retirée au build).
  */
 const FAKE_STREAM = 'fd-e2e-faux-flux';
-function fakeTabStream(audio: boolean): MediaStream {
+function fakeTabStream(audio: boolean, size?: Size | null): MediaStream {
   const c = document.createElement('canvas');
-  c.width = 1280;
-  c.height = 720;
+  c.width = size?.w ?? 1280;
+  c.height = size?.h ?? 720;
   const g = c.getContext('2d')!;
   let n = 0;
   const draw = () => {
@@ -137,7 +140,7 @@ async function start(m: Start) {
   camDenied = false;
   const tab =
     import.meta.env.WXT_E2E === '1' && m.streamId === FAKE_STREAM
-      ? fakeTabStream(!!m.tabAudio)
+      ? fakeTabStream(!!m.tabAudio, m.size)
       : await navigator.mediaDevices.getUserMedia({
           // §2 : son de l'onglet, du même flux tabCapture (aucune autorisation de plus)
           audio: m.tabAudio
@@ -146,7 +149,14 @@ async function start(m: Start) {
               } as unknown as MediaTrackConstraints)
             : false,
           video: {
-            mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: m.streamId },
+            // §4 : à la taille de l'onglet (même rapport : Chrome n'ajoute pas de bande)
+            mandatory: {
+              chromeMediaSource: 'tab',
+              chromeMediaSourceId: m.streamId,
+              ...(m.size
+                ? { minWidth: m.size.w, maxWidth: m.size.w, minHeight: m.size.h, maxHeight: m.size.h }
+                : {}),
+            },
           } as unknown as MediaTrackConstraints,
         });
   tracks = [...tab.getTracks()];
