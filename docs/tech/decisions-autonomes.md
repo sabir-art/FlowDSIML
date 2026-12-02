@@ -461,3 +461,12 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 - **Nom de l'étape** : le bouton d'insertion en icône seule montre « { } », le « + Variable » reste pour les
   boutons avec texte.
 
+## 02/12 : inventaire UX, L48-B
+
+- **QuotaDialog** : passé sur `Modal` (MODAL-01), comme toutes les modales. Le bouton « Fermer » du pied disparaît
+  (la croix de l'en-tête et Échap ferment) ; pied : « Voir l'utilisation », puis « Demander plus à la DSI » en
+  action principale quand l'espace a un lien de support.
+- **Titres Parcours et Leads** : non changés. L'inventaire les compare à L48-B (20/11), mais EMPTY-01 (25/11, plus
+  récente) fixe « Aucun lead pour l'instant » et « Aucune formation pour l'instant », déjà affichés. Question posée
+  au chef ; à reprendre si l'UX tranche pour L48-B.
+

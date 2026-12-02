@@ -15,6 +15,7 @@ clair, sur le faux Supabase et des données fictives.
 | Recette lot 1 : Rechercher et remplacer | `07-l46-rechercher-remplacer.png` | recherche « entreprise » : la variable trouvée en pastille surlignée en entier, portée « Tout le texte », « Tout remplacer (0) », aide avec « Prénom du visiteur » |
 | L12 : raccourci Z | `08-l12-raccourcis-z.png` | fenêtre des raccourcis : « Outil zoom » Z dans Canevas, note « (H, B, Z, ?) inactifs pendant la saisie » |
 | L12 : outil « Flou ou masque » | `09-l12-z-zoom-rail-flou-ou-masque.png` | Z a ouvert le panneau Zoom (bouton du rail enfoncé) ; infobulle « Flou ou masque » avec la touche B ; titre « Zoom » sans anneau |
+| L48-B : QuotaDialog sur l'ancien gabarit | `10-l48b-limite-atteinte.png` | avant (`.dialog`), après sur `Modal` (MODAL-01 : tuile d'icône, titre, Fermer, pied teinté), en clair et en sombre ; « Demander plus à la DSI » n'apparaît qu'avec un lien de support (absent des données fictives) |
 
 Captures 01 et 02 refaites le 02/12 : pastille « { } » et « + Variable » ; aide du bandeau sans point final.
 Captures 04 et 07 refaites le 02/12 (contre-recette) : libellé du catalogue, pastille surlignée, portée non tronquée.
