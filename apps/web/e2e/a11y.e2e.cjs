@@ -12,7 +12,7 @@ const { install } = require('./fake-supabase.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const { seedPathTables, learnersFixture } = require('./learners-data.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
@@ -310,11 +310,7 @@ const APP_PAGES = [
     route: '/#/',
     seed: (d) => seedExport(d),
     open: async (p) => {
-      await p
-        .getByRole('button', { name: /Actions.*Créer une fiche usager/ })
-        .first()
-        .click();
-      await p.getByRole('menuitem', { name: 'Exporter (PDF, GIF)' }).click();
+      await openExportFromShare(p);
       await p.waitForFunction(() =>
         /\d+ pages/.test(document.querySelector('.x15-foot .fd-help')?.textContent || ''),
       );
@@ -360,6 +356,8 @@ const APP_PAGES = [
     },
     open: async (p) => {
       await p.locator('.canvas-hotspot').first().click();
+      // Recette INSPECTOR-01 v1.1 du 01/12 : « Assistance IA » est dans le panneau Assistant
+      await p.locator('.ed-rail [data-tool="assistant"]').click();
       await p.getByRole('button', { name: 'Assistance IA' }).click();
       await p.getByRole('menuitem', { name: 'Raccourcir' }).click();
       await p.getByRole('button', { name: 'Appliquer', exact: true }).waitFor();
@@ -1215,7 +1213,7 @@ async function appPage(b, s, theme, check) {
   await install(p, { ...data, signedOut: Boolean(s.signedOut) });
   await p.goto(`${APP}${s.route}`);
   await p.waitForTimeout(1500);
-  // L34 : une page connectée renvoyée vers la connexion (faux Supabase mal configuré) n'est pas auditée en silence
+  // L34 : une page connectée renvoyée vers la connexion (faux Supabase mal configuré) n’est pas auditée en silence
   if (!s.signedOut && /#\/login/.test(p.url()))
     throw new Error(
       `session fictive non reconnue (VITE_SUPABASE_URL ≠ ${'https://api.tutoclick.example'} ?)`,

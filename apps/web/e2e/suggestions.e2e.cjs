@@ -91,8 +91,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   {
     const txt = await panel.innerText();
     ok(
-      txt.includes('Titre de la bulle : «\u202fGenerate speechText to S…\u202f»') &&
-        txt.includes('Titre de l’étape : «\u202fdiv:has(> #search-input)…\u202f»'),
+      txt.includes('Titre de la bulle\u00a0: «\u202fGenerate speechText to S…\u202f»') &&
+        txt.includes('Titre de l’étape\u00a0: «\u202fdiv:has(> #search-input)…\u202f»'),
       'Titres techniques : chaque signalement cite son champ et le début du texte',
     );
   }
@@ -180,7 +180,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     const txt = (await limit.count()) ? await limit.innerText() : '';
     ok(
       JSON.stringify(sent).split('"id":').length - 1 === 100 &&
-        /^Analyse limitée aux 100 premiers textes sur 12\d : .* à partir de l’étape 2/.test(txt),
+        /^Analyse limitée aux 100 premiers textes sur\s12\d\s: .* à partir de l’étape 2/.test(txt),
       `Limite de 100 textes : dite dans le panneau (« ${txt} »)`,
     );
     if (SHOTS) await p2.screenshot({ path: `${SHOTS}/l30-04-limite${sfx}.png` });

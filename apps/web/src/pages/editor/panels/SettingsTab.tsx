@@ -1,3 +1,5 @@
+import { VarChip } from '../../../components/VarChip';
+import { Flag } from '../../../components/inspector/Flag';
 import { FormatSection } from '../format/FormatSection';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { CircleAlert, Plus, Trash2, X } from 'lucide-react';
@@ -18,7 +20,8 @@ import {
   Presentation,
   Users,
 } from 'lucide-react';
-import { Fold, Help, SectionTitle } from '../../../components/inspector/Inspector';
+import { Fold, SectionTitle } from '../../../components/inspector/Inspector';
+import { ReadingModePanel } from './GuidedDemoPanels';
 import { DATASET_OPEN } from '../html/ChartFields';
 import { publishedColumns, useDataset } from '../data/datasetStore';
 import { DEMO_TAG_LIMIT, TAG_COLORS, TAG_LIMIT, useWorkspaceTags } from '../../../components/Tags';
@@ -106,40 +109,45 @@ export function SettingsTab({
         <SectionTitle>{t('editor.settings.langTags')}</SectionTitle>
         <div className="field">
           <label htmlFor="th-locale">{t('editor.settings.languageShort')}</label>
-          <Select
-            id="th-locale"
-            size="sm"
-            aria-label={t('editor.settings.language')}
-            disabled={readOnly}
-            value={settings.locale ?? 'fr'}
-            onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
-          >
-            {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
-            <option value="fr">Français</option>
-            <option value="en" lang="en">
-              English
-            </option>
-            <option value="es" lang="es">
-              Español
-            </option>
-            <option value="de" lang="de">
-              Deutsch
-            </option>
-            <option value="it" lang="it">
-              Italiano
-            </option>
-            <option value="pt" lang="pt">
-              Português
-            </option>
-            <option value="ar" lang="ar" dir="rtl">
-              {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
-            </option>
-          </Select>
+          {/* Planche v1.1 : drapeau devant le nom de la langue */}
+          <span className="insp-flagsel">
+            <Flag lang={settings.locale ?? 'fr'} />
+            <Select
+              id="th-locale"
+              size="sm"
+              aria-label={t('editor.settings.language')}
+              disabled={readOnly}
+              value={settings.locale ?? 'fr'}
+              onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
+            >
+              {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
+              <option value="fr">Français</option>
+              <option value="en" lang="en">
+                English
+              </option>
+              <option value="es" lang="es">
+                Español
+              </option>
+              <option value="de" lang="de">
+                Deutsch
+              </option>
+              <option value="it" lang="it">
+                Italiano
+              </option>
+              <option value="pt" lang="pt">
+                Português
+              </option>
+              <option value="ar" lang="ar" dir="rtl">
+                {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
+              </option>
+            </Select>
+          </span>
         </div>
         <div className="field">
           <span className="label" id="tg-label">
             {t('tags.title')}
-            <Help text={t('tags.fieldHelp', { ws: TAG_LIMIT, demo: DEMO_TAG_LIMIT })} />
+            {/* Recette du lot 6 : pas de « ? » ; les limites restent lues par le lecteur d'écran */}
+            <span className="sr-only"> {t('tags.fieldHelp', { ws: TAG_LIMIT, demo: DEMO_TAG_LIMIT })}</span>
           </span>
           <TagsField demoId={editor.demo!.id} wsId={editor.demo!.workspace_id} readOnly={readOnly} />
         </div>
@@ -156,8 +164,12 @@ export function SettingsTab({
           wsGlossary && settings.glossary !== false ? t('editor.settings.glossary').toLowerCase() : null,
         ]
           .filter(Boolean)
+          // Recette du lot 6 : 2 éléments au plus, jamais coupé par « … »
+          .slice(0, 2)
           .join(' · ')}
       >
+        {/* Recette du lot 6 : le mode lecture vient de Design */}
+        <ReadingModePanel editor={editor} readOnly={readOnly} />
         {/* L45 (E6) : une ligne par réglage, aide collée à son interrupteur, sans filet */}
         <div className="fd-stack">
           <SettingSwitch
@@ -228,14 +240,15 @@ export function SettingsTab({
         title={t('editor.settings.variablesShort')}
         summary={
           editor.variables.length
-            ? editor.variables.map((v) => `{{${v.key}}}`).join(', ')
+            ? t('editor.settings.varsCount', { count: editor.variables.length })
             : t('editor.settings.sumNone_f')
         }
       >
         {editor.variables.length === 0 && <p className="help">{t('editor.variablesHint')}</p>}
         {editor.variables.map((v) => (
           <div key={v.id} className="field-row var-row">
-            <span className="chip-var">{`{{${v.key}}}`}</span>
+            {/* L46 : la pastille (nom seul, jamais la clé) ; le résumé dit le nombre de variables */}
+            <VarChip label={v.label || v.key} />
             <label className="sr-only" htmlFor={`v-d-${v.id}`}>
               {t('editor.variableDefault')}
             </label>

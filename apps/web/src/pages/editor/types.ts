@@ -7,6 +7,7 @@ import {
   type StepOptions,
   type Theme,
   type Zoom,
+  type OrbPlace,
   type MaskShape,
   type MaskTint,
   maskPreviewStyle,
@@ -37,6 +38,8 @@ export type DemoSettings = {
     captions?: boolean;
     player?: 'bubble' | 'bar' | 'orb';
     orbLook?: 'medallion' | 'aura' | 'pearl';
+    /** L62 : coin du cadre où se pose l'orbe (`auto` : place automatique). */
+    orbPlace?: OrbPlace;
   };
   /** EXT-02 §6.3 : projecteur libre, réglage de toute la démo. */
   spotlight?: { enabled?: boolean; size?: number; dim?: number; fixedOnReducedMotion?: boolean };

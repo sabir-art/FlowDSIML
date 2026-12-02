@@ -726,6 +726,11 @@
   flex-direction: column;
   gap: var(--fd-space-6, 24px);
 }
+/* L65 §3 : en tête d'Intégrer, de Liens personnalisés et de Page de la démo, le bandeau d'accès est suivi du
+   contenu à 24 px, comme les sections de Lien */
+.mk .shd-panel section > .shl-access:first-child {
+  margin-bottom: var(--fd-space-6, 24px);
+}
 .mk .shl-secs .shd-folds {
   margin-top: 0;
 }

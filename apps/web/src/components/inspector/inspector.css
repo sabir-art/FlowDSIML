@@ -929,3 +929,1343 @@
 :root .mk .blurm-side .sec:first-child {
   box-shadow: none;
 }
+
+/* ===== Voix off à l'identique de la planche v1.1 (inspector.css de l'UX : .card, .play, .wave, .time) ===== */
+:root .mk .ed-tool .vo-card {
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .vo-card__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-card__icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .vo-card__icon svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .vo-card__txt {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .vo-card__txt b {
+  font-weight: 600;
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .vo-card__txt .muted {
+  color: var(--fd-insp-meta);
+}
+/* Ligne de lecture dans la carte : 28 px, sans fond propre */
+:root .mk .ed-tool .vo-card .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini, .vo-pv-row) .vo-play {
+  width: 28px;
+  height: 28px;
+}
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini, .vo-pv-row) .vo-play svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .vo-wave i {
+  flex: 0 0 2px;
+  background: var(--fd-insp-meta);
+  opacity: 0.55;
+}
+:root .mk .ed-tool .vo-wave i.p {
+  background: var(--fd-color-primary);
+  opacity: 1;
+}
+:root .mk .ed-tool .vo-time {
+  font: 500 12px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-insp-meta);
+}
+/* Texte lu : titre de section (12 px, 650, aide « ? ») puis la zone pleine largeur, 13 px (planche v1.1) */
+:root .mk .ed-tool .var-field--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8px;
+}
+:root .mk .ed-tool .var-field--stacked > label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .var-field--stacked .var-rte__area {
+  min-height: 76px !important;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root .mk .ed-tool .vo-count {
+  display: block;
+  margin: 4px 0 0;
+  text-align: right;
+}
+/* Voix off : sections de la planche (Source | Voix en place | Texte lu et Synthèse | Lecteur | pied), filets
+   pleine largeur dessinés en ombre (une bordure ferait d'un ancêtre le porteur du focus, FIELD-01) */
+:root .mk .ed-tool .voice-sec > :is(.vo-card-sec, .vo-panel, .vo-demo) {
+  margin: 12px -16px 0;
+  padding: 12px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0 0 8px;
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label + .vo-tabs {
+  margin-top: 0;
+}
+/* Interrupteur : libellé et aide « ? » sur une ligne */
+:root .mk .ed-tool .fd-switch__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Pied « Retirer la voix » : 12 px, couleur danger, sans fond, sous un filet pleine largeur */
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin: 12px -16px 0;
+  padding: 10px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+:root .mk .ed-tool .vo-foot .sp-delete {
+  min-height: 28px;
+  padding: 0;
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-color-danger);
+}
+:root .mk .ed-tool .vo-foot .sp-delete svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .field.var-field--stacked > label.label {
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* Voix off : les écarts viennent des blocs eux-mêmes (titre → segmenté 8 px, sections 12 + filet + 12) */
+:root .mk .ed-tool .voice-sec {
+  gap: 0;
+}
+/* Liste de langue : le drapeau posé dans le champ, à gauche du nom (planche v1.1) */
+:root .mk .ed-tool .insp-flagsel {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+:root .mk .ed-tool .insp-flagsel > .insp-flag {
+  position: absolute;
+  top: 9.5px;
+  left: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+:root .mk .ed-tool .insp-flagsel select,
+:root .mk .ed-tool .insp-flagsel .fd-sel {
+  padding-left: 36px;
+}
+/* Voix : liste compacte, avatar de 20 px et prénom, chevron ; le détail est dans la liste ouverte */
+:root .mk .ed-tool .vp-trigger {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+  box-shadow: none;
+}
+:root .mk .ed-tool .vp-trigger:hover {
+  background: var(--fd-insp-fill-hover);
+}
+:root .mk .ed-tool .vp-trigger:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--fd-color-primary),
+    inset 0 0 0 2px var(--fd-color-primary);
+}
+:root .mk .ed-tool .vp-trigger .vp-av {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+:root .mk .ed-tool .vp-trigger .vp-meta {
+  display: none;
+}
+:root .mk .ed-tool .vp-trigger .vp-name {
+  font: 500 13px var(--fd-font-sans);
+}
+:root .mk .ed-tool .vp-trigger .vp-chev {
+  width: 14px;
+  height: 14px;
+  color: var(--fd-insp-meta);
+}
+/* Actions du panneau : 32 px, 13 px demi-gras (inspector.css de l'UX, .btn) */
+:root .mk .ed-tool .voice-sec :is(.btn, .fd-btn):not(.btn-icon, .fd-btn--icon, .sp-delete, .vo-play) {
+  min-height: 32px;
+  height: 32px;
+  font: 600 13px var(--fd-font-sans);
+}
+/* Carte « Nouvelle voix » (planche v1.1, .card.fresh) : fond du panneau, contour de marque de 1 px,
+   en-tête de 24 px, lecture de 28 px, actions de 28 px à parts égales */
+:root .mk .ed-tool .vo-fresh {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-bg);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border-selected);
+}
+:root .mk .ed-tool .vo-fresh__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-fresh__head .vo-card__txt {
+  display: block;
+}
+:root .mk .ed-tool .vo-fresh__tag {
+  align-self: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--fd-radius-tag);
+  font: 650 11px / 20px var(--fd-font-sans);
+}
+:root .mk .ed-tool .vo-fresh .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool .vo-fresh__main {
+  display: flex;
+  gap: 6px;
+}
+:root .mk .ed-tool .voice-sec .vo-fresh__main > .btn {
+  flex: 1;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 8px;
+  font: 600 12px var(--fd-font-sans);
+}
+/* Planche v1.1 : le pied « Retirer la voix » est collé en bas du panneau quand le contenu est court */
+:root .mk .ed-tool .ed-tool__body:has(> .sp-panel > .voice-sec) {
+  display: flex;
+  flex-direction: column;
+}
+:root .mk .ed-tool .ed-tool__body > .sp-panel:has(> .voice-sec) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+:root .mk .ed-tool .sp-panel > .voice-sec {
+  flex: 1 0 auto;
+}
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin-top: auto;
+}
+
+/* ===== Panneau Étape (planche v1.1 « Contenu de l'étape ») ===== */
+/* Bulle : aperçu sur la couleur du canevas, carte blanche modifiable sur place */
+:root .mk .ed-tool .st-bubble {
+  padding: 14px;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-canvas-editor);
+}
+:root .mk .ed-tool .st-bubble__card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff;
+  color: #1c2430;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 6px 16px rgba(15, 23, 42, 0.1);
+}
+/* Titre et texte : champs sans fond ni libellé visible (nom lu par le lecteur d'écran) */
+:root .mk .ed-tool .st-bubble .var-field {
+  display: block;
+}
+:root .mk .ed-tool .st-bubble .var-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root .mk .ed-tool .st-bubble .var-rte {
+  min-height: 0;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+:root .mk .ed-tool .st-bubble .var-rte :is(.var-rte__bar, .var-rte__add) {
+  display: none;
+}
+:root .mk .ed-tool .st-bubble .var-rte .ProseMirror {
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+}
+:root .mk .ed-tool .st-bubble #st-bubble-title,
+:root .mk .ed-tool .st-bubble .var-rte--single .ProseMirror {
+  font: 650 14px / 1.4 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble .var-rte:not(.var-rte--single) .ProseMirror {
+  font: 400 13px / 1.45 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font: 500 11px / 1 var(--fd-font-sans);
+  color: #5b6573;
+}
+:root .mk .ed-tool .st-bubble__btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary, #fff);
+  font: 650 12px / 1 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .st-bubble__meta .link-button {
+  min-height: 24px;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  text-decoration: none;
+}
+:root .mk .ed-tool .st-bubble__meta .link-button:hover {
+  color: var(--fd-color-text);
+  text-decoration: underline;
+}
+/* Titres de section : l'aide « ? » suit le titre */
+:root .mk .ed-tool:is([data-tool-panel='step'], [data-tool-panel='hotspots']) .sec-title {
+  justify-content: flex-start;
+}
+:root .mk .ed-tool:is([data-tool-panel='step'], [data-tool-panel='hotspots']) .sec-title > .insp-scope {
+  margin-left: auto;
+}
+/* Nom : la variable en icône seule « { } » (la ligne est courte) */
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
+  font-size: 0;
+  gap: 0;
+}
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add svg {
+  font-size: initial;
+}
+/* Page : l'adresse et son lien ↗ sur la ligne */
+:root .mk .ed-tool .st-page {
+  grid-template-columns: var(--fd-insp-label-w) minmax(0, 1fr) auto;
+  min-height: 32px;
+}
+:root .mk .ed-tool .st-page__url {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Texte alt. : champ d'une ligne */
+:root .mk .ed-tool #st-alt {
+  min-height: 0;
+  height: 32px;
+  field-sizing: fixed;
+}
+/* Test A/B : le libellé et son action sur une ligne */
+:root .mk .ed-tool .ab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+:root .mk .ed-tool .ab-row > .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-insp-label);
+}
+:root .mk .ed-tool .ab-row > .btn {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  font: 600 12px var(--fd-font-sans);
+}
+/* Notes de l'étape : titre à la casse normale, « Privées » à droite */
+:root .mk .ed-tool .notes-sec .sec-title {
+  letter-spacing: 0;
+}
+:root .mk .ed-tool .notes-sec .textarea {
+  min-height: 64px;
+}
+:root .mk .ed-tool .st-bubble .var-field + .var-field {
+  margin-top: 2px;
+}
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool[data-tool-panel='step'] .field > .var-rte--single {
+  min-height: 32px;
+  height: 32px;
+  padding-block: 0;
+}
+/* La bulle garde les couleurs du lecteur (thème clair de la démo) quel que soit le thème de l'éditeur */
+:root .mk .ed-tool .st-bubble__card {
+  --fd-color-primary: #a3195b;
+  --fd-color-on-primary: #ffffff;
+  --fd-color-primary-soft: #fbf0f5;
+  --fd-color-primary-soft-text: #85164b;
+  --fd-color-text: #080808;
+  color-scheme: light;
+}
+/* Fitts : 28 px au moins pour « Modifier dans l'aperçu » et l'icône « { } » */
+:root .mk .ed-tool .st-bubble__meta .link-button {
+  min-height: 28px;
+}
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
+  min-width: 28px;
+  justify-content: center;
+}
+:root .mk .ed-tool .st-bubble .var-field > label {
+  color: #3c4552;
+}
+/* Ligne Animation (enveloppe des réglages de saisie) : même écart que deux lignes voisines (§18.6) */
+:root .mk .ed-tool .sec > .cap-anim--row,
+:root .mk .ed-tool .sec > .cap-anim--row + .field {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .cap-anim--row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Position et taille (planche v1.1) : « 24,3 % », unité collée au nombre grâce à un reflet invisible */
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f--pct .input {
+  padding-right: 10px;
+  font-size: 13px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__f--pct > span.insp-xywh__val[aria-hidden] {
+  /* bordure de 1 px + retrait de 26 px du champ */
+  left: 27px;
+  right: auto;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text);
+  white-space: pre;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-xywh__mirror {
+  visibility: hidden;
+}
+/* Hotspot : le pied « Supprimer le hotspot » collé en bas du panneau (planche v1.1) */
+:root .mk .ed-tool .ed-tool__body:has(> .hs-panel) {
+  display: flex;
+  flex-direction: column;
+}
+:root .mk .ed-tool .ed-tool__body > .hs-panel {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+:root .mk .ed-tool .hs-panel > .sp-foot {
+  margin-top: auto;
+}
+/* Libellé d'un interrupteur : 12 px, couleur des libellés de ligne (C5). L'état d'un lien externe (R2 de L49,
+   .xlinks-switch) garde ses 13 px en text-muted */
+:root .mk .ed-tool .fd-switch:not(.xlinks-switch) .fd-switch__text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fd-insp-label);
+}
+/* Menu ⋯ de l'objet, avant la croix de l'en-tête */
+:root .mk .ed-tool__menu {
+  display: inline-flex;
+  margin-left: auto;
+}
+:root .mk .ed-tool__menu:empty {
+  display: none;
+}
+/* Modification sur place : la barre de mise en forme et « { } » n'apparaissent que pendant la saisie */
+:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__bar {
+  display: flex;
+  margin: 0 -4px 4px;
+}
+:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__add {
+  display: inline-flex;
+}
+:root .mk .ed-tool .st-bubble .var-rte__bar .var-rte__add {
+  color: var(--fd-color-primary-soft-text);
+}
+:root .mk .ed-tool .st-bubble__ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ===== Points d'intérêt (planche v1.1) : 8 px du titre à la liste, 12 px de la liste à « Ajouter » ===== */
+:root .mk .ed-tool .sec.sec--list {
+  gap: 0;
+}
+:root .mk .ed-tool .sec.sec--list > .sec-title {
+  margin-bottom: 8px;
+}
+:root .mk .ed-tool .sec.sec--list > .insp-list + .btn {
+  margin-top: 12px;
+}
+/* La pastille reprend la couleur du point du canevas ; le chevron, celle du texte */
+:root .mk .ed-tool .insp-li__num {
+  /* couleur du point du canevas (planche v1.1, mêmes valeurs en clair et en sombre : 5:1 avec le blanc) */
+  background: #d60b52;
+  color: #fff;
+}
+:root .mk .ed-tool .insp-li__chev {
+  color: var(--fd-color-text);
+}
+
+/* ===== Bouton d'action (planche v1.1) : l'aperçu clôt la première section, « Bouton » ouvre la suivante ===== */
+:root .mk .ed-tool .cta-fields > .insp-cta-preview {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .cta-fields > .insp-cta-preview + .sec-title {
+  margin: 12px -16px 8px;
+  padding: 12px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+/* Variable d'un champ d'une ligne : « { } » en icône seule, champ de 32 px (C4) */
+:root .mk .ed-tool .field > .var-rte--single {
+  min-height: 32px;
+  height: 32px;
+  padding-block: 0;
+}
+:root .mk .ed-tool .field > .var-rte--single .var-rte__add {
+  min-width: 28px;
+  justify-content: center;
+  gap: 0;
+  font-size: 0;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .field > .var-rte--single .var-rte__add svg {
+  font-size: initial;
+}
+:root .mk .ed-tool .cta-fields > .setting {
+  min-height: 32px;
+  padding-block: 0;
+}
+:root .mk .ed-tool .cta-fields > .insp-cta-preview {
+  margin-top: 4px;
+  padding: 16px;
+}
+:root .mk .ed-tool .cta-fields > .insp-cta-preview {
+  background: var(--fd-color-canvas-editor);
+}
+
+/* ===== Suite du parcours (planche v1.1, .rule) : surface du panneau encadrée, rayon 12, padding 8 ===== */
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-rule {
+  padding: 8px;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-bg);
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-head {
+  min-height: 24px;
+  font-weight: 650;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-head .fd-btn {
+  width: 28px;
+  height: 28px;
+  margin: -2px -4px -2px 0;
+  color: var(--fd-insp-meta);
+}
+/* « Si » posé dans le champ de la source, l'opérateur à côté, à sa largeur */
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-if {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre {
+  position: relative;
+  min-width: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre > .br-k {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre .fd-select__trigger,
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre > :is(button, select) {
+  padding-left: 30px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-if .nr-op {
+  min-width: 78px;
+  max-width: 140px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .nr-cond:empty {
+  display: none;
+}
+/* Erreur : icône et phrase courte en rouge ; le champ garde son fond, seul son trait passe au rouge */
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-err {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-color-danger);
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-err svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-then .is-invalid {
+  background: var(--fd-insp-fill);
+  color: var(--fd-insp-meta);
+  box-shadow: inset 0 0 0 1px var(--fd-color-danger);
+}
+
+/* Planche v1.1 : l'aide « ? » suit toujours le titre de section ; portée et compte à droite */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
+  justify-content: flex-start;
+}
+:root .mk :is(.ed-tool, .blurm-side) .sec-title > .insp-scope {
+  margin-left: auto;
+}
+/* Curseurs : valeur en 600, 12 px, 44 px à droite (planche v1.1 ; la poignée garde ses 20 px, COMP-01 §6) */
+:root .mk :is(.ed-tool, .blurm-side) .insp-slide__v {
+  min-width: 44px;
+  font-weight: 600;
+}
+
+/* Aperçu (Zoom, Projecteur, Recadrage) : vignette posée sur la surface du canevas, 14 px autour (planche v1.1) */
+:root .mk .ed-tool .insp-preview {
+  padding: 14px;
+}
+.insp-preview__img {
+  position: relative;
+}
+.insp-preview__img > img {
+  display: block;
+  border-radius: 4px;
+  width: 100%;
+  height: auto;
+}
+.insp-preview__h {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #7b8594;
+  border-radius: 1px;
+  background: #fff;
+}
+.insp-preview__h--tl {
+  top: -4px;
+  left: -4px;
+}
+.insp-preview__h--tr {
+  top: -4px;
+  right: -4px;
+}
+.insp-preview__h--bl {
+  bottom: -4px;
+  left: -4px;
+}
+.insp-preview__h--br {
+  right: -4px;
+  bottom: -4px;
+}
+/* Segmentés à texte : libellé centré dans son option (planche v1.1) */
+:root .mk :is(.ed-tool, .blurm-side) .segmented > button {
+  justify-content: center;
+  text-align: center;
+}
+
+/* ===== Flou (fenêtre, planche v1.1) ===== */
+:root .mk .blurm-side .blurm-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  box-shadow: inset 0 -1px 0 var(--fd-insp-sep);
+}
+:root .mk .blurm-side .blurm-side__title {
+  margin: 0;
+  font: 650 14px / 1.3 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .blurm-side .blurm-zones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .mk .blurm-side .blurm-zones > li.insp-li {
+  padding: 0 4px 0 0;
+}
+:root .mk .blurm-side .blurm-zones .blurm-zone {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--fd-color-text);
+  font: 500 13px var(--fd-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+:root .mk .blurm-side .blurm-zones .blurm-zone > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--fd-insp-label);
+}
+:root .mk .blurm-side .blurm-zones .insp-li__meta {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+:root .mk .blurm-side .blurm-zones .blurm-del {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .blurm-side .blurm-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .blurm-side .blurm-tip > svg {
+  width: 12px;
+  height: 12px;
+}
+:root .mk .blurm-side .blur-panel .field + .insp-slide {
+  margin-top: 8px;
+}
+:root .mk .blurm-side .blurm-side__head {
+  margin-top: -12px;
+}
+:root .mk .blurm-side .blur-panel > .sec:first-child {
+  margin-top: 0;
+  padding-top: 12px;
+}
+/* §18.6 : 8 px entre l'en-tête de la fenêtre et la liste (le retrait de la section complète les 16 px) */
+:root .mk .blurm-side .blurm-list-sec {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+/* ===== Design (planche v1.1) : tuiles de style compactes sur 2 colonnes ===== */
+:root .mk .ed-tool .sty-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+:root .mk .ed-tool .sty-card {
+  position: relative;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+  box-shadow: none;
+}
+:root .mk .ed-tool .sty-card.is-active {
+  background: var(--fd-color-surface-selected);
+  box-shadow: inset 0 0 0 1.5px var(--fd-color-border-selected);
+}
+:root .mk .ed-tool .sty-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+:root .mk .ed-tool .sty-view {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--st-bg);
+}
+/* Mini-bulle : un trait de texte et le bouton à la couleur principale */
+:root .mk .ed-tool .sty-bubble {
+  position: relative;
+  width: 46px;
+  height: 22px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--st-tip);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  font-size: 0;
+  color: transparent;
+}
+:root .mk .ed-tool .sty-bubble::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 30px;
+  height: 3px;
+  border-radius: 2px;
+  background: #cbd2db;
+}
+:root .mk .ed-tool .sty-cta {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  width: 18px;
+  height: 5px;
+  padding: 0;
+  border-radius: 3px;
+  background: var(--st-primary);
+  font-size: 0;
+}
+:root .mk .ed-tool :is(.sty-dot, .sty-swatches, .sty-by) {
+  display: none;
+}
+:root .mk .ed-tool .sty-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 4px 2px 0;
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* « Par défaut » reste lu par le lecteur d'écran ; la planche ne l'affiche pas */
+:root .mk .ed-tool .sty-name .fd-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root .mk .ed-tool .sty-check {
+  width: 13px;
+  height: 13px;
+  margin-left: auto;
+  color: var(--fd-color-primary);
+}
+/* Coins : segmenté à sa largeur, à droite de la ligne (planche v1.1) */
+:root .mk .ed-tool #th-corners + .insp-seg {
+  justify-self: end;
+  width: auto;
+}
+:root .mk .ed-tool .sty-sec > .sec-title {
+  min-height: 24px;
+}
+
+/* ===== Assistant (planche v1.1) ===== */
+:root .mk .ed-tool .ai-as-context {
+  margin: 0 0 8px;
+}
+:root .mk .ed-tool .ai-as-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--fd-insp-fill);
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-insp-label);
+}
+:root .mk .ed-tool .ai-as-ctx > svg {
+  width: 13px;
+  height: 13px;
+}
+:root .mk .ed-tool .ai-as-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:root .mk .ed-tool .ai-as-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:root .mk .ed-tool .ai-as-msg > .ai-as-text {
+  max-width: 86%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root .mk .ed-tool .ai-as-msg.is-user > .ai-as-text {
+  align-self: flex-end;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+:root .mk .ed-tool .ai-as-msg.is-assistant > .ai-as-text {
+  align-self: flex-start;
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview {
+  margin: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview h4 {
+  margin: 0 0 4px;
+  font: 650 12px var(--fd-font-sans);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview h4 .muted {
+  font-weight: 400;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview :is(.ai-before, .ai-after) {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+:root .mk .ed-tool .ai-as-msg .ai-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+:root .mk .ed-tool .ai-as-msg .ai-actions > .btn {
+  height: 28px;
+  min-height: 28px;
+}
+:root .mk .ed-tool .ai-as-msg .ai-mention {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+/* Saisie sur une ligne : champ rempli, « Auto ▾ » et Envoyer dans la même ligne ; mention d'effacement dessous */
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 0 0 10px;
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__input {
+  flex: 1;
+  min-height: 32px;
+  height: 32px;
+  padding: 7px 0;
+  resize: none;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__bar {
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__send {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+:root .mk .ed-tool .ai-as-cleared {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .ai-as-cleared > svg {
+  width: 12px;
+  height: 12px;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  flex-direction: row;
+}
+:root .mk .ed-tool .ai-as-log > .ai-as-msg {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  height: 32px;
+  overflow: hidden;
+}
+:root .mk .ed-tool .ai-as-form :is(.fd-composer__bar, .fd-composer__end) {
+  min-height: 0;
+  height: 32px;
+  gap: 4px;
+}
+
+/* ===== Recette : aperçu de la bulle aux mesures de .bub (source UX c5ce2924) ===== */
+:root .mk .ed-tool .st-bubble {
+  padding: 14px;
+}
+:root .mk .ed-tool .st-bubble__card {
+  gap: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: #080808;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.12);
+}
+:root .mk .ed-tool .st-bubble .field > .var-rte--single,
+:root .mk .ed-tool .st-bubble .var-rte {
+  height: auto;
+  min-height: 0;
+}
+:root .mk .ed-tool .st-bubble .var-rte--single .ProseMirror {
+  font: 700 13px / 1.45 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble .var-field + .var-field {
+  margin-top: 2px;
+}
+:root .mk .ed-tool .st-bubble .var-rte:not(.var-rte--single) .ProseMirror {
+  font: 400 12.5px / 1.45 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble__foot {
+  margin-top: 8px;
+  font: 400 11px / 1 var(--fd-font-sans);
+  color: #5f6b78;
+}
+:root .mk .ed-tool .st-bubble__btn {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #a3195b;
+  color: #fff;
+  font: 600 11px / 1.45 var(--fd-font-sans);
+}
+/* « ? » à 4 px du libellé, partout (titres de section, lignes, interrupteurs) */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
+  gap: 4px;
+}
+/* Le bouton « ? » a 4 px de marge intérieure autour de son icône : 0 px d'écart en plus après le libellé */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title > .insp-help {
+  margin-left: -4px;
+}
+:root
+  .mk
+  :is(.ed-tool, .blurm-side)
+  :is(label, .label, .fd-switch__text, .insp-slide__k, .t-label)
+  > .insp-help,
+:root .mk :is(.ed-tool, .blurm-side) :is(.hs-showprev__text, .ab-row > .label) > .insp-help {
+  margin-left: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-switch__text, .hs-showprev__text, .ab-row > .label) {
+  gap: 0;
+}
+:root .mk .ed-tool .field.var-field--stacked > label.label {
+  gap: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch__help {
+  margin-left: 0;
+}
+
+/* ===== Recette Voix off ===== */
+/* Onde : les barres se répartissent jusqu'à 12 px de la durée */
+:root .mk .ed-tool .vo-wave {
+  justify-content: space-between;
+  margin-right: 4px;
+}
+/* 8 px du compteur à la région « Synthèse », 12 px de la région à « Régénérer la voix » */
+:root .mk .ed-tool .vo-panel .vo-count {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .vo-panel .vo-count + .insp-region,
+:root .mk .ed-tool .vo-panel .field + .insp-region {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel .insp-region + * {
+  margin-top: 12px;
+}
+/* Lecteur : lignes de 32 px au pas de 40 (8 px entre les lignes, §18.6), segmenté Style centré */
+:root .mk .ed-tool .vo-demo .vo-row {
+  min-height: 32px;
+  height: 32px;
+  padding-block: 0;
+  align-items: center;
+}
+:root .mk .ed-tool .vo-demo .vo-row + .vo-row {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel:has(> .insp-region) {
+  row-gap: 0;
+}
+:root .mk .ed-tool .vo-panel > .insp-region {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel > .insp-region + * {
+  margin-top: 12px;
+}
+/* L62 (02/12) : ligne Aperçu, la dernière de la région Synthèse (source v1-1.css, `.region .pv`) */
+:root .mk .ed-tool .insp-region .pv {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root .mk .ed-tool .insp-region .pv .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .insp-region .pv .vo-time {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+/* Préparation de l'aperçu : l'onde bat en opacité (MOTION-01), seul signe de chargement, gardé en mouvement réduit */
+:root .mk .ed-tool .insp-region .pv > span:has(> .vo-wave) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+:root .mk .ed-tool .insp-region .pv .vo-pv-wait {
+  animation: fd-wait var(--fd-motion-duration-pulse) ease-in-out infinite;
+}
+/* Liste sans valeur (« Aucun ») : texte gris, comme un texte indicatif (planche v1.1) */
+:root .mk .ed-tool .fd-sel.is-empty {
+  /* gris des libellés : 4,5:1 sur le fond du champ, aussi au survol et liste ouverte (COMP-01) */
+  color: var(--fd-insp-label);
+}
+/* Points d'intérêt : « Ajouter un hotspot » à 32 px (recette du lot 4) */
+:root .mk .ed-tool .sec--list > .btn.line {
+  min-height: 32px;
+  height: 32px;
+}
+/* « Généré par IA, à vérifier » et « Modifier dans l'aperçu » sur une ligne (planche v1.1) */
+:root .mk .ed-tool .st-bubble__meta {
+  flex-wrap: nowrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention {
+  gap: 4px;
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention svg {
+  width: 12px;
+  height: 12px;
+}
+:root .mk .ed-tool .st-bubble__meta .link-button {
+  padding: 0;
+}
+
+/* Recette du lot 5 : interrupteur éteint et désactivé, piste gris clair (clair et sombre) ; l'interrupteur
+   allumé et désactivé garde sa piste grise (L41 étape 5) */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch input:not(:checked) + .fd-switch__track,
+:root .mk :is(.ed-tool, .blurm-side) .switch input:not(:checked) + span {
+  opacity: 1;
+  background: var(--fd-insp-fill-hover);
+}
+/* Bouton de l'interrupteur éteint : blanc, avec un léger trait pour rester visible sur le gris clair */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch input:not(:checked) + .fd-switch__track::after,
+:root .mk :is(.ed-tool, .blurm-side) .switch input:not(:checked) + span::after {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.24);
+}
+/* Flou : un seul filet sous l'en-tête « Zones floutées » */
+:root .mk .blurm-side .blurm-list-sec {
+  border-top: 0;
+  box-shadow: none;
+}
+/* Réglages : « Appliquer à toutes les étapes » à 12 px sous le dernier élément visible (recette du lot 6) */
+:root .mk .ed-tool .fmt-sec > .fmt-actions {
+  margin-top: 12px;
+}
+/* Assistant : le texte indicatif de la saisie finit par « … » quand il est coupé (recette du lot 6) */
+:root .mk .ed-tool .ai-as-form .fd-composer__input::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Design : « + » de Style centré sur le titre de section */
+:root .mk .ed-tool .sty-sec > .sec-title {
+  align-items: center;
+  height: 24px;
+}
+:root .mk .ed-tool .sty-sec > .sec-title .sty-save {
+  margin-block: -2px;
+}
+/* Design, Cadre du navigateur : segmenté Style sur toute la largeur, sous son libellé (sans débordement) */
+:root .mk .ed-tool .fr-fields > .field:has(.frame-seg) {
+  grid-template-columns: 1fr;
+  row-gap: 4px;
+}
+:root .mk .ed-tool .frame-seg > button {
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: 12px;
+}
+/* Bouton d'action d'un hotspot : ligne « Sur : Hotspot N » sous l'interrupteur */
+:root .mk .ed-tool .insp-cta-target {
+  display: grid;
+  grid-template-columns: var(--fd-insp-label-w) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  min-height: 32px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+:root .mk .ed-tool .insp-cta-target > .label {
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-insp-label);
+}
+/* Orbe de 24 px de l'en-tête de l'Assistant : coupé à son cercle (aucun trait hors du disque) */
+:root .mk .ed-tool__lead .ai-as-orb-sm {
+  overflow: hidden;
+  border-radius: 50%;
+  clip-path: circle(50%);
+}
+:root .mk .ed-tool__lead .ai-as-orb-sm canvas {
+  clip-path: circle(50%);
+}
+:root .mk .ed-tool .insp-fold__sum {
+  text-overflow: clip;
+}
+/* Actions à contour (.btn.line) : le contour est l'ombre intérieure ; sans bordure transparente, il fait toute la
+   hauteur du bouton (32 px visibles, et non 30) */
+:root .mk :is(.ed-tool, .blurm-side) .btn.line {
+  border-width: 0;
+}
+/* Carte « Nouvelle voix » : les deux actions sans bordure, à parts égales */
+:root .mk .ed-tool .voice-sec .vo-fresh__main > .btn {
+  border-width: 0;
+}
+/* Aperçu de la bulle : le titre ou le texte en cours de saisie porte l'indicateur de focus des champs (2.4.7) */
+:root .mk .ed-tool .st-bubble .var-rte:focus-within {
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* Retours 24/11 §3.1 : « Importer… » et « Choisir dans la médiathèque » sous le logo, au format .btn.sm de la
+   planche (12 px, 10 px de marge intérieure) : le libellé complet tient dans la colonne */
+:root .mk .ed-tool .logo-block__acts--stack > .btn {
+  padding-inline: 10px;
+  font-size: 12px;
+}
+/* L46 (maquette 2c1577f5) : Suite du parcours, « Si » suivi de la variable en pastille (icône « { } », nom seul) */
+:root .mk .ed-tool .nr-src.is-var .fd-sel__icon {
+  display: none;
+}
+:root .mk .ed-tool .nr-src.is-var .fd-sel__value {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  min-width: 0;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+/* La pastille porte l'icône « { } » en plus de la maquette : « est » se resserre pour que « Nom de l'entreprise »
+   tienne entier dans la colonne de 320 px */
+:root .mk .ed-tool .rules-sec .br-if:has(.nr-src.is-var) .nr-op {
+  min-width: 64px;
+}
+:root .mk .ed-tool .rules-sec .nr-src.is-var {
+  padding-right: 8px;
+}
+:root .mk .ed-tool .nr-src.is-var .fd-sel__value::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1'/%3E%3Cpath d='M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1'/%3E%3Cpath d='M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+/* L12 (recette 02/12) : « Afficher « Précédent » » suivi de son « ? » sur la même ligne */
+:root .mk .ed-tool .hs-showprev__text {
+  display: block;
+}
+:root .mk .ed-tool .hs-showprev__text > .t-label {
+  display: inline;
+}
+:root .mk .ed-tool .hs-showprev .hs-showprev__text > .insp-help {
+  display: inline-flex;
+  margin-left: var(--fd-space-1);
+  vertical-align: middle;
+}
+/* Icône seule (Nom de l'étape, champs d'une ligne) : « { } » et non « + » (recette L12 du 02/12) */
+:root
+  .mk
+  .ed-tool
+  :is([data-tool-panel='step'] .var-rte--single, .field > .var-rte--single)
+  .var-rte__add
+  > .var-rte__add-plus {
+  display: none;
+}
+:root
+  .mk
+  .ed-tool
+  :is([data-tool-panel='step'] .var-rte--single, .field > .var-rte--single)
+  .var-rte__add
+  > .var-rte__add-braces {
+  display: block;
+}

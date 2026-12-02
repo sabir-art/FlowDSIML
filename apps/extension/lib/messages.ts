@@ -69,7 +69,10 @@ export type PopupRequest =
       autoDraft?: boolean;
     }
   | { type: 'fd:stop' }
-  | { type: 'fd:pause' }
+  | {
+      type: 'fd:pause';
+      /** Geste clavier (Alt + Maj + P) : dédoublonné avec le raccourci de Chrome. */ key?: boolean;
+    }
   | { type: 'fd:cancel' }
   | { type: 'fd:status' };
 

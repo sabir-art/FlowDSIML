@@ -250,13 +250,14 @@ const MB = 1024 * 1024;
         hov.color === textColor &&
         hov.w === '500' &&
         hov.sh === 'none',
-      `Paramètres : survol nav-hover, text, 500, distinct de l'actif (${JSON.stringify(hov)})`,
+      `Paramètres\u00a0: survol nav-hover, text, 500, distinct de l'actif (${JSON.stringify(hov)})`,
     );
     await page.mouse.move(0, 0);
     const storage = page.locator('.us-row', { hasText: 'Stockage' });
     ok(
       (await storage.getByRole('meter').getAttribute('aria-valuenow')) === '100' &&
-        (await storage.getByRole('meter').getAttribute('aria-label')) === 'Stockage : 100\u00a0% utilisés',
+        (await storage.getByRole('meter').getAttribute('aria-label')) ===
+          'Stockage\u00a0: 100\u00a0% utilisés',
       'stockage : jauge à 100 %, nom «\u202fStockage : 100 % utilisés\u202f»',
     );
     ok(
@@ -324,7 +325,7 @@ const MB = 1024 * 1024;
     );
     ok(
       (await page.getByRole('link', { name: 'Demander plus à la DSI' }).getAttribute('href')) ===
-        `mailto:dsi@acme.example?subject=${encodeURIComponent('Demande de quota : Acme Analytics')}`,
+        `mailto:dsi@acme.example?subject=${encodeURIComponent('Demande de quota\u00a0: Acme Analytics')}`,
       '«\u202fDemander plus à la DSI\u202f» : lien du support, objet prérempli',
     );
     await page.goto(`${APP}/#/settings/soon`);

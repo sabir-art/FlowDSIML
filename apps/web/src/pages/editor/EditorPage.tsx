@@ -6,7 +6,6 @@ import {
   Clock,
   Copy,
   LayoutTemplate,
-  Download,
   ListChecks,
   Upload,
   Keyboard,
@@ -90,7 +89,6 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
-import { useShareRules } from '../../lib/shareRules';
 import { PreviewDialog } from './PreviewDialog';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 
@@ -132,7 +130,6 @@ import { usePublicPageList } from '../share/usePublicPageList';
 import { unit } from '../../lib/format';
 
 // L32 : boîtes de dialogue chargées à l'ouverture (hors du chargement initial de la page)
-const ExportDialog = lazy(() => import('../export/ExportDialog').then((m) => ({ default: m.ExportDialog })));
 const DistributeDialog = lazy(() =>
   import('../share/DistributeDialog').then((m) => ({ default: m.DistributeDialog })),
 );
@@ -143,6 +140,9 @@ const CrumbLink = (p: { to: string; className?: string; title?: string; children
   <Link {...p} />
 );
 
+/** Focus donné par le code, sans anneau (option des navigateurs récents, absente des types DOM) */
+const NO_RING: FocusOptions & { focusVisible?: boolean } = { focusVisible: false };
+
 export function EditorPage() {
   // SAVE-01 : sous 1 280 px, le statut de publication ne garde que sa pastille (texte en sr-only + infobulle),
   // et « Démos » que sa flèche
@@ -150,7 +150,6 @@ export function EditorPage() {
   const { t } = useTranslation();
   const { demoId = '' } = useParams();
   const { can, current: ws } = useWorkspace();
-  const rules = useShareRules(ws?.id);
   const rawEditor = useDemoEditor(demoId);
   const { user } = useAuth();
   const toast = useToast();
@@ -230,22 +229,15 @@ export function EditorPage() {
     window.addEventListener('fd:pick-field', on);
     return () => window.removeEventListener('fd:pick-field', on);
   }, []);
-  // L38-10 : « Étape suivante » de la voix off : étape suivante, sur sa première bulle s'il y en a une ;
-  // sans bulle, l'outil « Voix off » de l'étape, pour enchaîner les enregistrements
+  // L38-10 : « Étape suivante » de la voix off : l'outil « Voix off » de l'étape suivante, pour enchaîner
+  // les enregistrements (refonte INSPECTOR : la voix off ne vit plus dans la vue Hotspot)
   useEffect(() => {
     const on = () => {
       const i = Math.min(index + 1, editor.steps.length - 1);
-      const next = editor.steps[i];
-      if (!next || i === index) return;
+      if (!editor.steps[i] || i === index) return;
       setIndex(i);
-      const first = editor.hotspots
-        .filter((h) => h.step_id === next.id)
-        .sort((a, b) => a.position - b.position)[0];
-      if (first) setSelection({ kind: 'hotspot', id: first.id });
-      else {
-        setSelection({ kind: 'step' });
-        setPanel('voice');
-      }
+      setSelection({ kind: 'step' });
+      setPanel('voice');
     };
     window.addEventListener('fd:next-step', on);
     return () => window.removeEventListener('fd:next-step', on);
@@ -326,13 +318,13 @@ export function EditorPage() {
       } catch {
         /* préférence non gardée */
       }
-    // Le titre du panneau prend le focus à l'ouverture ; l'Assistant donne le focus à son champ (L30-08)
+    // Le titre du panneau prend le focus à l'ouverture, sans anneau (L12 : même ouvert au clavier, par Z) ;
+    // l'Assistant donne le focus à son champ (L30-08)
     if (p)
       requestAnimationFrame(() =>
-        (p === 'assistant'
-          ? document.querySelector<HTMLElement>('[data-tool-panel="assistant"] textarea')
-          : document.getElementById('ed-tool-title')
-        )?.focus(),
+        p === 'assistant'
+          ? document.querySelector<HTMLElement>('[data-tool-panel="assistant"] textarea')?.focus()
+          : document.getElementById('ed-tool-title')?.focus(NO_RING),
       );
   };
   const panelRef = useRef(panel);
@@ -368,7 +360,6 @@ export function EditorPage() {
   const sandbox = editor.demo?.kind === 'sandbox';
   const [planView, setPlanView] = useState(false);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
   // L26-05 : enregistrer comme modèle
   const [savingTpl, setSavingTpl] = useState(false);
   // L16 : « Diffuser » (menu « … », aussi ouvert par #/demos/:id/distribute → ?distribute=1)
@@ -502,6 +493,7 @@ export function EditorPage() {
   // MOTION-01 §2 : la scène suit l'ouverture et la fermeture des panneaux (après l'ajustement au dock)
   const panelOpen = !!(selectedForm || (panel && panel !== 'blur'));
   /** INSPECTOR-01 v1.1 : hotspot choisi sur une capture, sous-objet du panneau Points d'intérêt (retour ‹). */
+  const [ctaHotspotId, setCtaHotspotId] = useState<string | null>(null);
   const subHotspot = (() => {
     if (selectedForm || panel !== 'hotspots' || selection.kind !== 'hotspot' || step?.kind !== 'image')
       return null;
@@ -568,9 +560,12 @@ export function EditorPage() {
         editor.redo();
         return;
       }
-      // L48-E §2 : Alt + 1 à 9 ouvre les outils du rail (jamais pendant la saisie, vérifié plus haut)
-      if (e.altKey && !mod && /^Digit[1-9]$/.test(e.code)) {
-        const id = railOrder.filter((x) => SHORTCUT_ORDER.includes(x))[Number(e.code.slice(5)) - 1];
+      // L48-E §2 : Alt + 1 à 9 ouvre les outils du rail ; L12-06 : Z ouvre le Zoom (jamais pendant la saisie)
+      const altDigit = e.altKey && !mod && /^Digit[1-9]$/.test(e.code);
+      if (altDigit || (key === 'z' && !mod && !e.altKey && !readOnly)) {
+        const id = !altDigit
+          ? 'zoom'
+          : railOrder.filter((x) => SHORTCUT_ORDER.includes(x))[Number(e.code.slice(5)) - 1];
         if (id) {
           e.preventDefault();
           document.querySelector<HTMLButtonElement>(`.ed-rail button[data-tool="${id}"]`)?.click();
@@ -765,6 +760,8 @@ export function EditorPage() {
   }
   function toggleTool(id: ToolId) {
     setPanelMoves(true);
+    // Recette du 01/12 : Bouton d'action ouvert depuis un hotspot sélectionné : il règle le bouton de ce hotspot
+    setCtaHotspotId(id === 'cta' && selection.kind === 'hotspot' ? selection.id : null);
     // Retour client P1 du 21/11 : l'Assistant s'ouvre dans l'emplacement des panneaux, comme les autres
     if (id === 'assistant') setSuggesting(false);
     if (id === 'blur') return setBlurOpen({});
@@ -864,8 +861,21 @@ export function EditorPage() {
           <StepPanel editor={editor} step={step} index={index} readOnly={readOnly} ab={ab} section="image" />
         </ImagePanel>
       );
+    // Recette du 01/12 : Bouton d'action d'un hotspot sélectionné (« Sur : Hotspot N »)
+    const ctaHotspot =
+      section === 'cta' && ctaHotspotId
+        ? editor.hotspots.find((h) => h.id === ctaHotspotId && h.step_id === step.id)
+        : undefined;
     return (
-      <StepPanel editor={editor} step={step} index={index} readOnly={readOnly} ab={ab} section={section} />
+      <StepPanel
+        editor={editor}
+        step={step}
+        index={index}
+        readOnly={readOnly}
+        ab={ab}
+        section={section}
+        ctaHotspot={ctaHotspot}
+      />
     );
   }
 
@@ -874,9 +884,7 @@ export function EditorPage() {
       <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.editorDone')} />
       {/* L25-09 : modale « Jeu de données » (Réglages ou graphique) */}
       <DatasetDialog editor={editor} readOnly={readOnly} />
-      <Suspense fallback={null}>
-        {exporting && demoId && <ExportDialog demoId={demoId} onClose={() => setExporting(false)} />}
-      </Suspense>
+      <Suspense fallback={null}></Suspense>
       {savingTpl && demoId && (
         <SaveTemplateDialog
           demoId={demoId}
@@ -1080,14 +1088,6 @@ export function EditorPage() {
               ...(can('demo.edit')
                 ? [{ label: t('distribute.menu'), icon: <Send />, onSelect: () => setDistributing(true) }]
                 : []),
-              {
-                label: t('export.menu'),
-                icon: <Download />,
-                // L27 : exports hors de l'app interdits par les règles de l'espace
-                disabled: !rules.exports_allowed,
-                hint: rules.exports_allowed ? undefined : t('rules.errExports'),
-                onSelect: () => setExporting(true),
-              },
               // L30-03 : copie traduite (Assistance IA)
               ...(can('demo.edit')
                 ? [
@@ -1250,6 +1250,7 @@ export function EditorPage() {
         >
           <StepList
             collapsed={stepsCollapsed}
+            headerMenu={panelOpen && panel === 'step' && !selectedForm && !subHotspot}
             capture={readOnly ? undefined : capture}
             arrived={readOnly ? [] : arrival.fresh}
             editor={editor}
@@ -1512,7 +1513,10 @@ export function EditorPage() {
                 ? t('editor.hs.titleN', { n: subHotspot.n })
                 : selectedForm
                   ? t('editor.leadForm')
-                  : t(`editor.rail.${panel}`)
+                  : // INSPECTOR-01 v1.1 : le panneau Étape porte le numéro de l'étape (« Étape 1 »)
+                    panel === 'step' && step && step.kind !== 'text'
+                    ? t('editor.stepN', { n: editor.steps.indexOf(step) + 1 })
+                    : t(`editor.rail.${panel}`)
             }
             back={
               subHotspot

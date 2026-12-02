@@ -12,7 +12,7 @@ const { openFolds } = require('./editor-rail.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const { learnersFixture, resumeFixture, seedPathTables } = require('./learners-data.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 const { execFileSync } = require('child_process');
 const os = require('os');
 
@@ -391,7 +391,7 @@ const SCREENS = {
       await p.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.4, { steps: 5 });
       await p.mouse.up();
       await p.waitForSelector('.blur-panel');
-      await p.getByRole('radio', { name: 'Aplat' }).click();
+      await p.getByRole('radio', { name: 'Masque' }).click();
       await p.waitForTimeout(400);
     },
   },
@@ -1025,11 +1025,7 @@ async function shotPlayer(b, s, theme) {
 
 /** L15 : ouvre la modale d'export de la première démo, puis va à la page `page` de l'aperçu. */
 async function openExport(p, page) {
-  await p
-    .getByRole('button', { name: /Actions.*Créer une fiche usager/ })
-    .first()
-    .click();
-  await p.getByRole('menuitem', { name: 'Exporter (PDF, GIF)' }).click();
+  await openExportFromShare(p);
   await p.waitForFunction(() =>
     /\d+ pages/.test(document.querySelector('.x15-foot .fd-help')?.textContent || ''),
   );

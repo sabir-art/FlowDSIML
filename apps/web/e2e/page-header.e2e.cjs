@@ -79,7 +79,7 @@ function measure() {
   for (const width of [1440, 390])
     for (const [name, route] of SHELL) {
       const p = await open(route, width, false);
-      // Sous 768 px, l'accueil des Paramètres n'est pas concerné ; les pages gardent leur barre
+      // Sous 768 px, l'accueil des Paramètres n’est pas concerné ; les pages gardent leur barre
       await p
         .locator('.fd-page-header')
         .first()

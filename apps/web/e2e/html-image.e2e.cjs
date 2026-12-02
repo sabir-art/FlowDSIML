@@ -84,7 +84,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Accueil</t
 
   const bar = () => p.getByRole('toolbar', { name: 'Actions sur l’élément sélectionné' });
 
-  // Élément qui n'est pas une image : pas d'action d'image, pas de section «\u202fImage\u202f»
+  // Élément qui n’est pas une image : pas d'action d'image, pas de section «\u202fImage\u202f»
   await frame.locator('h1').click();
   await bar().waitFor();
   ok(

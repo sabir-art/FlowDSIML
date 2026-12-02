@@ -9,6 +9,7 @@
  * Faux Supabase, données fictives. Usage : node e2e/bulle-precedent.e2e.cjs
  */
 const { chromium } = require('playwright');
+const { openHsFolds } = require('./editor-rail.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -45,6 +46,7 @@ const N = ' ';
   const openStep = async (i) => {
     await page.locator(`[data-step-index="${i}"]`).click();
     await page.locator('.canvas-hotspot').first().click();
+    await openHsFolds(page);
     await page.waitForSelector('#hs-next');
     await page
       .locator(`.rail-list [data-step-index="${i}"][aria-current], [data-step-index="${i}"]`)
@@ -88,14 +90,12 @@ const N = ' ';
         'Bouton à gauche de « Suivant », dans la bulle de cette étape.',
     'étape 2 : interrupteur actif, aide « Bouton à gauche de « Suivant »… »',
   );
+  // INSPECTOR-01 v1.1 : ligne d'au moins 28 px, raison derrière « ? » (et lue par le lecteur d'écran)
   const geo = await page.locator('.hs-showprev').evaluate((el) => ({
-    pad: getComputedStyle(el).paddingTop,
-    help: getComputedStyle(el.querySelector('.help')).fontSize,
+    h: Math.round(el.getBoundingClientRect().height),
+    help: el.querySelectorAll('.insp-help').length,
   }));
-  ok(
-    geo.pad === '16px' && geo.help === '12px',
-    `étape 2 : 16 px au-dessus de la ligne, aide en 12 px (${geo.pad}, ${geo.help})`,
-  );
+  ok(geo.h >= 28 && geo.help === 1, `étape 2 : ligne de ${geo.h} px, aide « ? » (${JSON.stringify(geo)})`);
   ok(
     (await page.locator('.canvas-tip .p-actions .p-btn-ghost').count()) === 0,
     'étape 2 : pas de bouton avant d’activer',

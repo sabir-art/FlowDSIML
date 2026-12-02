@@ -72,15 +72,16 @@ const QID = (n) => `0b5c1f0e-0000-4000-8000-0000000000b${n}`;
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
 
-  // A2-01 : modes de lecture (onglet Design), puis panneau défilé jusqu'au cadre
-  await openTool(page, 'design');
+  // A2-01 : modes de lecture (Réglages, section Lecture depuis la recette du lot 6), puis le cadre (Design)
+  await openTool(page, 'settings');
   const spot = page.getByRole('button', { name: /Spotlight/ });
   await spot.scrollIntoViewIfNeeded();
   await spot.click();
   await page.waitForTimeout(600);
   ok((await page.locator('.canvas-spotlight').count()) >= 1, 'A2-01 : mode Spotlight appliqué au canevas');
   await shot('a2-01-modes');
-  // L25-03 : la section « Cadre du navigateur » remplace la bascule d'A2-01
+  // L25-03 : la section « Cadre du navigateur » remplace la bascule d'A2-01 (Design, section repliée)
+  await openTool(page, 'design');
   const frame = page.getByRole('radiogroup', { name: 'Style' });
   await frame.scrollIntoViewIfNeeded();
   ok(

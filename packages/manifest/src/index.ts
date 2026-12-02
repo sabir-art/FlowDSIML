@@ -608,12 +608,16 @@ export type Voice = z.infer<typeof voiceSchema>;
 /**
  * EXT-02 §6.4 : réglages de la voix off pour toute la démo. `captions` : sous-titres affichés par défaut
  * (le visiteur garde son bouton et la touche C) ; `player` : lecteur dans la bulle, boutons de la barre, ou
- * orbe (Orbe v4) ; `orbLook` : affichage de l'orbe quand le lecteur est clair (Médaillon, Aura, Nacre).
+ * orbe (Orbe v4) ; `orbLook` : affichage de l'orbe quand le lecteur est clair (Médaillon, Aura, Nacre) ;
+ * `orbPlace` (L62) : coin du cadre où se pose l'orbe, sinon sa place automatique ; le visiteur peut le déplacer.
  */
+export const ORB_PLACES = ['auto', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
+export type OrbPlace = (typeof ORB_PLACES)[number];
 export const voiceSettingsSchema = z.object({
   captions: z.boolean().default(true).catch(true),
   player: z.enum(['bubble', 'bar', 'orb']).default('bubble').catch('bubble'),
   orbLook: z.enum(['medallion', 'aura', 'pearl']).default('aura').catch('aura'),
+  orbPlace: z.enum(ORB_PLACES).default('auto').catch('auto'),
 });
 export type VoiceSettings = z.infer<typeof voiceSettingsSchema>;
 
@@ -811,8 +815,8 @@ export const manifestSchema = z.object({
   kind: z.enum(['guided', 'sandbox']).default('guided').catch('guided'),
   sandbox: sandboxSchema.nullable().default(null).catch(null),
   voice: voiceSettingsSchema
-    .default({ captions: true, player: 'bubble', orbLook: 'aura' })
-    .catch({ captions: true, player: 'bubble', orbLook: 'aura' }),
+    .default({ captions: true, player: 'bubble', orbLook: 'aura', orbPlace: 'auto' })
+    .catch({ captions: true, player: 'bubble', orbLook: 'aura', orbPlace: 'auto' }),
   spotlight: freeSpotlightSchema.nullable().default(null).catch(null),
   title: z.string(),
   locale: z.string().default('fr'),

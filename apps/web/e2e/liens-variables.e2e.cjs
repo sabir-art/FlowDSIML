@@ -146,7 +146,7 @@ const manifest = {
     ok(dialogs.length === 0, `« ${value.slice(0, 12)}… » : aucun script exécuté`);
     await ctx.close();
   }
-  // Bouton d'action : la valeur est encodée, l'adresse ouverte reste sur l'hôte prévu
+  // Bouton d’action : la valeur est encodée, l'adresse ouverte reste sur l'hôte prévu
   {
     const { ctx, p } = await open(q({ first_name: 'a&b=c #d', lien: 'https://exemple.test/suite' }));
     // Adresse fictive servie par le test (rien ne sort vers le réseau)

@@ -1,5 +1,5 @@
 /**
- * L61 : connexion avec un compte dont l'adresse n'est pas encore confirmée. La page ne dit plus « mot de
+ * L61 : connexion avec un compte dont l'adresse n’est pas encore confirmée. La page ne dit plus « mot de
  * passe incorrect » : elle explique, mentionne les courriers indésirables et propose de renvoyer l'e-mail
  * de confirmation (resend de type signup). Inscription : le message d'envoi mentionne aussi les courriers
  * indésirables. Faux Supabase, aucun envoi réel, données fictives (.example).

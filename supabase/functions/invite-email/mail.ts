@@ -37,13 +37,13 @@ export function renderInvite(a: { to: string; workspace: string; inviter: string
   const ws = oneLine(a.workspace);
   const inviter = oneLine(a.inviter);
   const subject = 'Rejoignez votre espace TutoClick';
-  const where = ws ? `l’espace « ${ws} »` : 'un espace';
+  const where = ws ? `l’espace « ${ws} »` : 'un espace';
   const lead = `${inviter ? `${inviter} vous invite à rejoindre` : 'Une invitation vous attend pour rejoindre'} ${where} sur TutoClick.`;
   const how = `Acceptez l’invitation, puis connectez-vous ou créez votre compte avec l’adresse ${a.to}.`;
   const cta = 'Accepter l’invitation';
-  const copy = 'Si le bouton ne fonctionne pas, copiez ce lien dans la barre d’adresse de votre navigateur :';
+  const copy = 'Si le bouton ne fonctionne pas, copiez ce lien dans la barre d’adresse de votre navigateur :';
   const ignore =
-    'Cette invitation ne vous concerne pas ? Ignorez cet e-mail : rien ne change sans votre accord.';
+    'Cette invitation ne vous concerne pas ? Ignorez cet e-mail : rien ne change sans votre accord.';
   const foot = `Vous recevez cet e-mail parce qu’un administrateur d’un espace TutoClick a invité l’adresse ${a.to}.`;
   const p = (cls: string, size: number, line: number, color: string, margin: string, body: string) =>
     `<p class="${cls}" style="margin:${margin};${FONT}font-size:${size}px;line-height:${line}px;color:${color};">${body}</p>`;
@@ -95,7 +95,7 @@ export function renderInvite(a: { to: string; workspace: string; inviter: string
 </table>
 </td></tr></table>
 </body></html>`;
-  const text = [subject, '', 'Bonjour,', '', lead, how, '', `${cta} : ${a.url}`, '', ignore, '', foot].join(
+  const text = [subject, '', 'Bonjour,', '', lead, how, '', `${cta} : ${a.url}`, '', ignore, '', foot].join(
     '\n',
   );
   return { to: a.to, subject, html, text };

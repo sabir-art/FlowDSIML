@@ -180,13 +180,13 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     'en-tête trié en gras',
   );
   await head('Complétion').getByRole('button').click();
-  ok((await head('Complétion').getAttribute('aria-sort')) === 'ascending', 'second clic : croissant');
+  ok((await head('Complétion').getAttribute('aria-sort')) === 'ascending', 'second clic\u00a0: croissant');
   ok((await p.locator('.an-demos__t tbody tr').count()) === 12, '12 démos');
   ok(
     (await p
       .locator('.an-demos__t tbody tr', { hasText: 'Planifier' })
       .locator('.an-demos__guide')
-      .innerText()) === 'Guide : 60\u00a0% terminé · 25\u00a0% ignoré',
+      .innerText()) === 'Guide\u00a0: 60\u00a0% terminé · 25\u00a0% ignoré',
     'recette 10 : ligne du guide sous le Sandbox',
   );
   ok((await p.locator('.an-demos__guide').count()) === 1, 'ligne du guide : Sandbox seulement');

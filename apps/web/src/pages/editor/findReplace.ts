@@ -13,7 +13,8 @@ export type FieldRef = {
   kind: 'bubble' | 'title' | 'button';
 };
 export type TextField = FieldRef & { stepIndex: number; text: string };
-export type Match = TextField & { start: number; end: number };
+/** `isVar` : l'occurrence est une variable entière, trouvée par son nom ou sa clé (L46) ; jamais remplacée. */
+export type Match = TextField & { start: number; end: number; isVar?: boolean };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const VAR = /\{\{[^}]*\}\}/g;
@@ -46,10 +47,37 @@ export function findIn(text: string, query: string, o: FindOptions): Array<[numb
   return out;
 }
 
-export function findAll(fields: TextField[], query: string, o: FindOptions): Match[] {
+/** L46 : variables entières dont la clé est dans `keys`. */
+export function findVars(text: string, keys: string[]): Array<[number, number]> {
+  if (!keys.length) return [];
+  return [...text.matchAll(/\{\{\s*([a-z][a-z0-9_]{0,39})\s*(?:\|[^}]*)?\}\}/g)]
+    .filter((m) => keys.includes(m[1]!))
+    .map((m) => [m.index!, m.index! + m[0].length]);
+}
+
+/**
+ * L46 (recette du 02/12) : variables visées par une recherche : la clé saisie (« first_name » ou
+ * « {{first_name}} », acceptée mais jamais affichée), ou un nom de variable qui contient la recherche.
+ */
+export function varKeysFor(query: string, catalog: Array<{ key: string; label: string }>): string[] {
+  const q = query
+    .trim()
+    .replace(/^\{\{\s*/, '')
+    .replace(/\s*(\|[^}]*)?\}\}$/, '')
+    .toLowerCase();
+  if (q.length < 2) return [];
+  return catalog.filter((c) => c.key === q || c.label.toLowerCase().includes(q)).map((c) => c.key);
+}
+
+export function findAll(fields: TextField[], query: string, o: FindOptions, varKeys: string[] = []): Match[] {
   return fields
     .filter((f) => inScope(f.kind, o.scope))
-    .flatMap((f) => findIn(f.text, query, o).map(([start, end]) => ({ ...f, start, end })));
+    .flatMap((f) =>
+      [
+        ...findIn(f.text, query, o).map(([start, end]) => ({ ...f, start, end })),
+        ...findVars(f.text, varKeys).map(([start, end]) => ({ ...f, start, end, isVar: true })),
+      ].sort((a, b) => a.start - b.start),
+    );
 }
 
 /** Remplace toutes les occurrences (hors variables) d'un texte. */
@@ -68,8 +96,14 @@ export function replaceAt(text: string, start: number, end: number, by: string):
 /** Extrait autour d'une occurrence, pour la liste des résultats. */
 export function snippet(text: string, start: number, end: number, around = 32) {
   const plain = (s: string) => s.replace(/\*\*|\*/g, '');
-  const a = Math.max(0, start - around);
-  const b = Math.min(text.length, end + around);
+  let a = Math.max(0, start - around);
+  let b = Math.min(text.length, end + around);
+  // L46 : l'extrait ne coupe jamais une variable (elle s'affiche en pastille, jamais en « {{… »)
+  for (const m of text.matchAll(VAR)) {
+    const [s0, e0] = [m.index!, m.index! + m[0].length];
+    if (a > s0 && a < e0) a = s0;
+    if (b > s0 && b < e0) b = e0;
+  }
   return {
     before: (a > 0 ? '…' : '') + plain(text.slice(a, start)),
     hit: plain(text.slice(start, end)),

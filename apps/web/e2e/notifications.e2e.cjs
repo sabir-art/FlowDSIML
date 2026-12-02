@@ -220,7 +220,7 @@ function withNotifications() {
   ok((await p2.getAttribute('.nb-empty', 'role')) === 'status', 'L22-06 : role=status');
   if (SHOTS) await p2.screenshot({ path: `${SHOTS}/l22-06-vide${sfx}.png` });
 
-  // Clic sur la cloche pendant le chargement (réponses lentes) : il n'est pas perdu, le panneau s'ouvre
+  // Clic sur la cloche pendant le chargement (réponses lentes) : il n’est pas perdu, le panneau s'ouvre
   // et reste ouvert quand la page passe de son squelette à son contenu (la cloche est remontée)
   const p3 = await (await themedContext(b, { viewport: { width: 1440, height: 900 } })).newPage();
   p3.on('pageerror', (e) => errors.push(e.message));

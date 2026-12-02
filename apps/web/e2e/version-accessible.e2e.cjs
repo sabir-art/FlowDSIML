@@ -8,7 +8,7 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -40,11 +40,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await install(p, s);
   await p.goto(`${APP}/#/`);
   await p.waitForTimeout(900);
-  await p
-    .getByRole('button', { name: /Actions.*Créer une fiche usager/ })
-    .first()
-    .click();
-  await p.getByRole('menuitem', { name: /^Exporter/ }).click();
+  // Retours 24/11 (2e série) : l'export s'ouvre par Partager › Exporter
+  await openExportFromShare(p);
   const d = p.locator('dialog.x15-dialog[open]');
   await d.waitFor();
   const radios = await d

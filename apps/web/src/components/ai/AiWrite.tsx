@@ -14,6 +14,9 @@ import {
   type AiFeature,
   type AiStatus,
 } from '../../lib/ai';
+import { VarText } from '../VarChip';
+import { useAiQuotaGate } from './AiQuotaDialog';
+import { labelFromKey, useVarCatalog } from '../../lib/varCatalog';
 import './ai.css';
 
 export type WriteAction = 'simplify' | 'shorten' | 'spelling' | 'from_title' | 'tone';
@@ -171,6 +174,8 @@ export function AiWrite({
   const [view, setView] = useState<View>({ kind: 'idle' });
   const [last, setLast] = useState<{ action: WriteAction; tone?: Tone; variant: number } | null>(null);
   const [announce, setAnnounce] = useState('');
+  // L48-B §5 : quota du mois épuisé, « Limite atteinte » avec les chiffres et la date de remise à zéro
+  const quota = useAiQuotaGate(status);
   const ctrl = useRef<AbortController | null>(null);
   const before = useRef(text);
   // Coupée par TutoClick pendant une demande : l'entrée désactivée reprendra le focus
@@ -182,6 +187,9 @@ export function AiWrite({
     setView({ kind: 'idle' });
   }, [fieldKey]);
 
+  // L46 : nom des variables (catalogue prédéfini, sinon nom déduit de la clé)
+  const catalog = useVarCatalog([]);
+  const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label ?? labelFromKey(key);
   const b = aiBlock(status, 'write');
   // Zone d'annonce gardée dans les deux affichages : « Indisponible » n'est annoncé que par elle
   const live = (
@@ -204,6 +212,7 @@ export function AiWrite({
   const run = async (action: WriteAction, tone?: Tone, variant = 0) => {
     setLast({ action, tone, variant });
     const blocked = aiBlock(status, 'write');
+    if (quota.gate('write')) return;
     if (blocked) return setView({ kind: 'blocked', message: blockText(blocked, status) });
     ctrl.current?.abort();
     const c = new AbortController();
@@ -223,11 +232,10 @@ export function AiWrite({
       setAnnounce(t('ai.ready'));
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setView({ kind: 'idle' });
-      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE')
-        return setView({
-          kind: 'blocked',
-          message: blockText('quota', { ...status!, renewsOn: e.renewsOn ?? status?.renewsOn ?? null }),
-        });
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        setView({ kind: 'idle' });
+        return quota.show('write', e.renewsOn);
+      }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER')
         return setView({ kind: 'blocked', message: blockText('userQuota', status) });
       if (e instanceof AiRequestError && e.code === 'AI_DISABLED')
@@ -288,6 +296,7 @@ export function AiWrite({
           items={items}
         />
       </span>
+      {quota.dialog}
       {live}
       {view.kind !== 'idle' && (
         <div
@@ -356,17 +365,18 @@ export function AiWrite({
               {before.current.trim() && (
                 <p className="ai-before">
                   <span className="sr-only">{t('ai.beforeSr')} </span>
-                  {before.current}
+                  {/* L46 (recette du 02/12) : variables en pastilles, jamais la clé */}
+                  <VarText text={before.current} labelOf={labelOf} />
                 </p>
               )}
               <p className="ai-after">
                 <span className="sr-only">{t('ai.afterSr')} </span>
-                {view.text}
+                <VarText text={view.text} labelOf={labelOf} />
               </p>
               {lost.map((v) => (
                 <p key={v} className="alert alert-warning ai-lost" role="alert">
                   <TriangleAlert aria-hidden="true" />
-                  {t('ai.lostVar', { name: `{{${v}}}` })}
+                  {t('ai.lostVar', { name: labelOf(v) })}
                 </p>
               ))}
               <p className="ai-mention">

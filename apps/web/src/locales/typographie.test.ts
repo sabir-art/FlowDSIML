@@ -2,20 +2,54 @@ import { describe, expect, it } from 'vitest';
 import fr from './fr.json';
 
 /**
- * Guillemets français : espace fine insécable (U+202F) après « et avant ». Sans elle, un texte étroit
- * (toast, carte, 390 px) coupe la ligne entre le guillemet et le nom cité.
+ * Espaces de la typographie française (règle du chef du 02/12, `docs/ux/microcopy.md`) :
+ * - guillemets « … » et avant ; ! ? : espace fine insécable U+202F ;
+ * - avant « : » et entre un nombre et son unité : espace insécable U+00A0 ;
+ * - séparateur de milliers : U+00A0, comme `formatNumber` (U+202F s'affiche mal dans la police de l'app, L26-06) ;
+ * - exception : U+00A0 partout dans les e-mails (`email.*`, `distribute.mail.*`).
+ * Sans ces espaces, un texte étroit (toast, carte, 390 px) coupe la ligne au mauvais endroit.
  */
-describe('typographie des textes français', () => {
-  it('aucun guillemet « » séparé de son contenu par une espace ordinaire', () => {
-    const bad: string[] = [];
-    const walk = (node: unknown, path: string) => {
-      if (typeof node === 'string') {
-        if (/« | »/.test(node)) bad.push(path);
-      } else if (node && typeof node === 'object') {
-        for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
-      }
-    };
-    walk(fr, '');
-    expect(bad).toEqual([]);
+const NB = ' ';
+const NN = ' ';
+const MAIL = ['email.', 'distribute.mail.'];
+/** Caractère qui termine un mot ou une citation, avant la ponctuation haute. */
+const END = String.raw`[\p{L}\p{N}}»)\]…’'"*]`;
+const UNITS = String.raw`(?:ms|s|min|h|Mo|Ko|Go|o|MB|KB|GB|%|px|€)(?![\p{L}\p{N}])`;
+
+const strings = (node: unknown, path = ''): Array<[string, string]> =>
+  typeof node === 'string'
+    ? [[path, node]]
+    : node && typeof node === 'object'
+      ? Object.entries(node).flatMap(([k, v]) => strings(v, path ? `${path}.${k}` : k))
+      : [];
+
+const all = strings(fr);
+const isMail = (path: string) => MAIL.some((m) => path.startsWith(m));
+/** Chemins des textes où le motif apparaît, avec l'extrait fautif. */
+const bad = (re: RegExp, keep: (path: string) => boolean = () => true) =>
+  all.filter(([p, v]) => keep(p) && re.test(v)).map(([p, v]) => `${p} : ${JSON.stringify(v.match(re)?.[0])}`);
+
+describe('typographie des textes français (fr.json)', () => {
+  it('guillemets « » : U+202F (U+00A0 dans les e-mails), jamais une espace ordinaire', () => {
+    expect(bad(/« | »/u)).toEqual([]);
+    expect(bad(new RegExp(`«${NB}|${NB}»`, 'u'), (p) => !isMail(p))).toEqual([]);
+    expect(bad(new RegExp(`«${NN}|${NN}»`, 'u'), isMail)).toEqual([]);
+  });
+
+  it('avant ; ! ? : U+202F (U+00A0 dans les e-mails)', () => {
+    expect(bad(new RegExp(`(?<=${END})[ ${NB}][;!?]`, 'u'), (p) => !isMail(p))).toEqual([]);
+    expect(bad(new RegExp(`(?<=${END})[ ${NN}][;!?]`, 'u'), isMail)).toEqual([]);
+  });
+
+  it('avant « : » : U+00A0', () => {
+    expect(bad(new RegExp(`(?:(?<=${END.slice(0, -1)}.])|^)[ ${NN}]:`, 'u'))).toEqual([]);
+  });
+
+  it('entre un nombre (ou {{x}}) et son unité : U+00A0', () => {
+    expect(bad(new RegExp(`(?:\\d|\\}\\})[ ${NN}]${UNITS}`, 'u'))).toEqual([]);
+  });
+
+  it('milliers : U+00A0', () => {
+    expect(bad(new RegExp(`\\d[ ${NN}]\\d{3}(?!\\d)`, 'u'))).toEqual([]);
   });
 });

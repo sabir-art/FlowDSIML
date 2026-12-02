@@ -186,7 +186,7 @@ function withMailer(ok = true) {
 }
 
 Deno.test(
-  'service d’e-mail configuré : nouveau visiteur, lien d’invitation et e-mail de l’espace',
+  'service d’e-mail configuré : nouveau visiteur, lien d’invitation et e-mail de l’espace',
   async () => {
     const { deps, calls, sent } = withMailer();
     const r = await handle({ action: 'request', demoId: DEMO, email: 'lea@nord.example' }, '', null, deps);
@@ -196,7 +196,7 @@ Deno.test(
     assertEquals(sent.length, 1);
     assertEquals(sent[0]!.to, 'lea@nord.example');
     assertEquals(sent[0]!.senderName, 'Acme via TutoClick');
-    assertEquals(sent[0]!.subject, 'Votre lien d’accès à « Créer une fiche »');
+    assertEquals(sent[0]!.subject, 'Votre lien d’accès à « Créer une fiche »');
     assertStringIncludes(sent[0]!.html, `?acces=${DEMO}#lien-invite-lea@nord.example`);
   },
 );
@@ -209,7 +209,7 @@ Deno.test('service d’e-mail configuré : compte existant, lien magique sans cr
 });
 
 Deno.test(
-  'service d’e-mail en échec : la demande ne dit rien de plus au visiteur, rien n’est envoyé par Auth',
+  'service d’e-mail en échec : la demande ne dit rien de plus au visiteur, rien n’est envoyé par Auth',
   async () => {
     const { deps, calls } = withMailer(false);
     const r = await handle({ action: 'request', demoId: DEMO, email: 'lea@nord.example' }, '', null, deps);
@@ -227,11 +227,11 @@ Deno.test('e-mail d’accès : textes de la maquette, durée réelle, aucune ima
     ttlSeconds: 3600,
   });
   for (const s of [
-    'Vous avez demandé à ouvrir la démo « Démo CRM » partagée par Acme. Ce lien vous est personnel : ne le transférez pas.',
+    'Vous avez demandé à ouvrir la démo « Démo CRM » partagée par Acme. Ce lien vous est personnel : ne le transférez pas.',
     'Ouvrir la démo',
     'Le lien est valable 1 heure et ne sert qu’une fois.',
-    'Vous n’avez rien demandé ? Ignorez cet e-mail : personne n’aura accès à la démo avec votre adresse.',
-    'Envoyé par TutoClick pour Acme. Cet e-mail suit votre demande sur la page de la démo ; vous ne recevrez rien d’autre.',
+    'Vous n’avez rien demandé ? Ignorez cet e-mail : personne n’aura accès à la démo avec votre adresse.',
+    'Envoyé par TutoClick pour Acme. Cet e-mail suit votre demande sur la page de la démo ; vous ne recevrez rien d’autre.',
   ]) {
     assertStringIncludes(m.text, s);
     assertStringIncludes(m.html, s);

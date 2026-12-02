@@ -211,7 +211,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     buffer: Buffer.from('x'),
   });
   ok(
-    (await zone.getByRole('alert').textContent()) === 'Format non accepté : PNG, JPEG ou WebP.',
+    (await zone.getByRole('alert').textContent()) === 'Format non accepté\u00a0: PNG, JPEG ou WebP.',
     'fichier refusé : erreur dans la zone',
   );
   await nd.locator('#newdemodialog-file').setInputFiles(files);
@@ -307,14 +307,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   ok(
     (await page.getByRole('button', { name: 'Capturer avec l’extension à la place' }).count()) === 1,
-    'onboarding : lien de retour vers l’extension',
+    'onboarding\u00a0: lien de retour vers l’extension',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/onboarding-import-zone${sfx}.png` });
   await page
     .locator('#onboarding-file')
     .setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
   ok(
-    (await oz.getByRole('alert').textContent()) === 'Format non accepté : PNG, JPEG ou WebP.',
+    (await oz.getByRole('alert').textContent()) === 'Format non accepté\u00a0: PNG, JPEG ou WebP.',
     'onboarding : fichier refusé, erreur dans la zone',
   );
   await page.locator('#onboarding-file').setInputFiles(files.slice(1));
@@ -326,8 +326,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForSelector('.canvas-frame img');
   // L48-E : outil « Image » du rail
   await page.locator('.ed-rail [data-tool="image"][aria-pressed="false"]').click();
-  // Retours du 24/11 §1 : « Remplacer… » ouvre un menu (Importer…, médiathèque, Recadrer)
-  const rep = page.getByRole('button', { name: 'Remplacer…', exact: true });
+  // INSPECTOR-01 v1.1 (planche Image) : « Remplacer la capture » ouvre un menu (Importer…, médiathèque, Recadrer)
+  const rep = page.getByRole('button', { name: 'Remplacer la capture', exact: true });
   ok((await rep.getAttribute('aria-disabled')) === null && (await rep.isEnabled()), 'outil image actif');
   const sel = t.steps
     .filter((s) => s.demo_id === DEMO && s.kind === 'image')

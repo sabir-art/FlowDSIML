@@ -10,6 +10,7 @@
  * Usage : node e2e/variables.e2e.cjs (THEME=dark et SHOTS_DIR pour les captures)
  */
 const { chromium } = require('playwright');
+const { openTool } = require('./editor-rail.cjs');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
@@ -44,15 +45,15 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
   // Champ riche
   const txt = await body.innerText();
-  ok(!/\{\{|\}\}|\*\*/.test(txt), `champ : ni {{ }} ni ** visibles (« ${txt.trim()} »)`);
+  ok(!/\{\{|\}\}|\*\*/.test(txt), `champ\u00a0: ni {{ }} ni ** visibles (« ${txt.trim()} »)`);
   const chip = body.locator('.var-chip').first();
   ok(
     (await chip.innerText()).trim() === 'Prénom du visiteur',
-    'pastille : le nom seul, sans accolades ni repli (L46-01)',
+    'pastille\u00a0: le nom seul, sans accolades ni repli (L46-01)',
   );
-  ok((await chip.getAttribute('data-tip')) === 'Si inconnu : vous', 'repli dans l’infobulle');
+  ok((await chip.getAttribute('data-tip')) === 'Si inconnu\u00a0: vous', 'repli dans l’infobulle');
   ok(
-    (await chip.getAttribute('aria-label')) === 'Variable : Prénom du visiteur, si inconnu : vous',
+    (await chip.getAttribute('aria-label')) === 'Variable\u00a0: Prénom du visiteur, si inconnu\u00a0: vous',
     'pastille lue « Variable : Prénom du visiteur, si inconnu : vous »',
   );
   ok((await body.locator('strong').innerText()) === 'Pipeline', 'gras mis en forme');
@@ -129,9 +130,9 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await set.getByLabel('Si inconnu, afficher').fill('à vous');
   await set.getByRole('button', { name: 'Appliquer' }).click();
   await p.waitForTimeout(1200);
-  ok(/\{\{first_name\|à vous\}\}/.test(h1.body), 'repli réglé sur la pastille : {{first_name|à vous}}');
+  ok(/\{\{first_name\|à vous\}\}/.test(h1.body), 'repli réglé sur la pastille\u00a0: {{first_name|à vous}}');
   ok(
-    (await body.locator('.var-chip').first().getAttribute('data-tip')) === 'Si inconnu : à vous',
+    (await body.locator('.var-chip').first().getAttribute('data-tip')) === 'Si inconnu\u00a0: à vous',
     'repli dans l’infobulle de la pastille',
   );
   ok(
@@ -140,6 +141,13 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   );
 
   // L46-bis : adresse du bouton d'action : Visiteur et Entreprise seulement, valeurs encodées
+  // Recette INSPECTOR-01 v1.1 du 01/12 : le bouton d'action du hotspot sélectionné se règle dans le panneau
+  // Bouton d'action (« Sur : Hotspot 1 »)
+  await openTool(p, 'cta');
+  ok(
+    /Sur\s:\s*Hotspot 1/.test(await p.locator('.insp-cta-target').innerText()),
+    'Bouton d’action : « Sur : Hotspot 1 » sous l’interrupteur',
+  );
   await p.locator('#hs-cta-on').check();
   const url = p.locator('.var-rte').filter({ has: p.locator('#hs-cta-u') });
   await url.getByRole('button', { name: 'Insérer une variable' }).click();
@@ -183,6 +191,17 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     'axe : Paramètres > Variables',
   );
 
+  // L46 (inventaire du 01/12) : Réglages › Variables nomme chaque variable par son libellé, jamais par sa clé
+  await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+  await p.waitForSelector('.ed-rail');
+  const reg = await openTool(p, 'settings');
+  const rows = reg.locator('.var-row');
+  await rows.first().waitFor();
+  ok(
+    (await rows.first().locator('.var-chip').innerText()).trim() === 'Entreprise' &&
+      !/\{\{/.test(await rows.allInnerTexts().then((x) => x.join(' '))),
+    'Réglages › Variables : pastille « Entreprise », jamais « {{company}} »',
+  );
   ok(errors.length === 0, `aucune erreur JavaScript (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {

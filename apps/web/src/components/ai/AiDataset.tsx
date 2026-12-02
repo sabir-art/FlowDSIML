@@ -6,6 +6,7 @@ import { AiRequestError, aiBlock, callAi, useAiStatus } from '../../lib/ai';
 import { useBlockText } from './AiWrite';
 import './ai.css';
 import { Select } from '@flowdsiml/ui';
+import { useAiQuotaGate } from './AiQuotaDialog';
 
 export const DATASET_ROWS = [10, 20, 50] as const;
 
@@ -43,6 +44,8 @@ export function AiDataset({
   const { t } = useTranslation();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
+  const quotaGate = useAiQuotaGate(status);
   const [desc, setDesc] = useState('');
   const [rows, setRows] = useState<(typeof DATASET_ROWS)[number]>(10);
   const [phase, setPhase] = useState<'input' | 'busy' | 'ready' | 'error' | 'blocked'>('input');
@@ -57,6 +60,7 @@ export function AiDataset({
       setMessage(t('ai.dataset.personal'));
       return setPhase('blocked');
     }
+    if (quotaGate.gate('dataset')) return;
     const b = aiBlock(status, 'dataset');
     if (b) {
       setMessage(blockText(b, status));
@@ -90,8 +94,12 @@ export function AiDataset({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');
-      if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')) {
-        setMessage(blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status));
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        quotaGate.show('dataset', e.renewsOn);
+        return setPhase('input');
+      }
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
+        setMessage(blockText('userQuota', status));
         return setPhase('blocked');
       }
       setPhase('error');
@@ -100,6 +108,7 @@ export function AiDataset({
 
   return (
     <section className="ai-preview ai-dataset" aria-labelledby="ai-ds-t" aria-busy={phase === 'busy'}>
+      {quotaGate.dialog}
       <h3 id="ai-ds-t">{t('ai.dataset.title')}</h3>
       <span className="sr-only" role="status">
         {phase === 'ready' ? t('ai.ready') : ''}

@@ -59,7 +59,7 @@ const htmlPage = `<!doctype html><html><head><meta charset="utf-8"><title>Rappor
     titles.join(' | ') === 'Écran 1 | Rapports | Écran 2 | Merci !',
     `éditeur : captures et étape HTML dans la même démo (${titles.join(' | ')})`,
   );
-  // L'étape HTML s'ouvre dans l'éditeur (page en iframe sandbox), les captures gardent leur canevas
+  // L’étape HTML s'ouvre dans l'éditeur (page en iframe sandbox), les captures gardent leur canevas
   await app.locator('.rail-list .step').nth(1).click();
   await app.frameLocator('.html-stage iframe').locator('h1').waitFor();
   ok(

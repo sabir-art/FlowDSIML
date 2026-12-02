@@ -113,7 +113,7 @@ export function wireBar(
   o: {
     name: string;
     mover: HTMLElement;
-    onPause: () => Promise<boolean>;
+    onPause: (key?: boolean) => Promise<boolean>;
     onStop: () => void;
     shortcut?: boolean;
   },
@@ -143,23 +143,23 @@ export function wireBar(
   }
   setPaused(false);
   let busy = false;
-  const toggle = () => {
+  const toggle = (key = false) => {
     if (busy) return;
     busy = true;
     void o
-      .onPause()
+      .onPause(key)
       .then(setPaused)
       .catch(() => undefined)
       .finally(() => (busy = false));
   };
-  pauseBtn.addEventListener('click', toggle);
+  pauseBtn.addEventListener('click', () => toggle());
   fin.addEventListener('click', () => o.onStop());
   if (o.shortcut) {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey && e.shiftKey && e.code === 'KeyP') {
         e.preventDefault();
         e.stopPropagation();
-        toggle();
+        toggle(true);
       }
     };
     document.addEventListener('keydown', onKey, true);
@@ -215,8 +215,8 @@ export function wireBar(
 }
 
 /** Pause des captures (clics, HTML) : bascule dans le service worker, nouvel état relu. */
-export async function togglePause(): Promise<boolean> {
-  await browser.runtime.sendMessage({ type: 'fd:pause' });
+export async function togglePause(key = false): Promise<boolean> {
+  await browser.runtime.sendMessage({ type: 'fd:pause', key });
   const st = (await browser.runtime.sendMessage({ type: 'fd:status' })) as { paused?: boolean } | null;
   return !!st?.paused;
 }

@@ -197,10 +197,14 @@ const DEMO2 = '0b5c1f0e-0000-4000-8000-000000000002';
   await page.locator('dialog[open]').getByRole('button', { name: 'Supprimer' }).click();
   await page.waitForTimeout(500);
   ok(state.tables.leads.length === 0, 'suppression d’un lead (RGPD)');
-  // EMPTY-01 : état vide commun avec l'aperçu ; « Ajouter un formulaire » en action secondaire
+  // EMPTY-01 : état vide commun avec l'aperçu, titre d'EMPTY-01 et phrase de L48-B (la spec la plus récente prime) ;
+  // « Ajouter un formulaire » en action secondaire
   await page.waitForSelector('#an-panel-leads .fd-es');
   ok(
-    /prospects/.test(await page.textContent('#an-panel-leads .fd-es')) &&
+    /Aucun lead pour l’instant/.test(await page.textContent('#an-panel-leads .fd-es')) &&
+      /Ajoutez un formulaire à une démo, ou partagez des liens personnalisés pour identifier vos visiteurs\./.test(
+        await page.textContent('#an-panel-leads .fd-es'),
+      ) &&
       (await page.locator('#an-panel-leads .fd-es__base[aria-hidden="true"]').count()) === 1 &&
       (await page
         .locator('#an-panel-leads .fd-es a.fd-btn:not(.fd-btn--primary)', {

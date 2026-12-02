@@ -1,7 +1,7 @@
 /**
  * Recette L48-E (spec docs/ux/specs/l48e-editeur.md §8). Données fictives, faux Supabase.
  *  - rail d'outils (groupes, flèches, Alt + 3, Échap), un seul panneau, fermeture par l'outil actif ;
- *  - point d'intérêt du canevas → « Points d'intérêt » ; flou en modale (Annuler confirmé, Appliquer) ;
+ *  - point d'intérêt du canevas → « Points d’intérêt » ; flou en modale (Annuler confirmé, Appliquer) ;
  *  - commentaires sous le canevas (21/11 §1, largeur du canevas gardée) ; en-tête (un seul primaire, menu Plus) ;
  *  - étape HTML : Zoom et Recadrage désactivés avec la raison ; outil gardé (fd.editor.tool) ; axe.
  * Usage : node e2e/l48e-editeur.e2e.cjs
@@ -50,7 +50,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
   const rail = p
     .getByRole('toolbar', { name: 'Outils de l’étape' })
-    .or(p.getByRole('toolbar', { name: "Outils de l'étape" }));
+    .or(p.getByRole('toolbar', { name: 'Outils de l’étape' }));
   await rail.waitFor();
 
   // ===== Rail =====
@@ -67,7 +67,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   // Retours client 21/11 §1 : Commentaires sortis du rail (panneau sous le canevas)
   ok((await rail.locator('button[data-tool]').count()) === 13, '13 outils (dont « Projecteur »)');
   ok((await p.locator('.ed-tool').count()) === 1, 'un panneau ouvert (Étape par défaut)');
-  ok((await p.locator('#ed-tool-title').innerText()) === 'Étape', 'panneau « Étape »');
+  // INSPECTOR-01 v1.1 : le panneau Étape porte le numéro de l'étape
+  ok((await p.locator('#ed-tool-title').innerText()) === 'Étape 1', 'panneau « Étape 1 »');
   ok((await p.locator('.stage-head + * .floatbar, .floatbar').count()) === 0, 'plus de barre flottante');
   // Fermer par l'outil actif : le canevas s'élargit
   const w0 = (await p.locator('.stage').boundingBox()).width;
@@ -155,7 +156,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       const form = el.querySelector('.ai-as-form .fd-composer').getBoundingClientRect();
       const chips = [...el.querySelectorAll('.ai-as-starters button')].map((x) => x.getBoundingClientRect());
       return {
-        bottom: Math.round(panel.bottom - form.bottom),
+        // Planche v1.1 : la mention « La conversation est effacée à la fermeture » est sous la saisie
+        bottom: Math.round(panel.bottom - el.querySelector('.ai-as-cleared').getBoundingClientRect().bottom),
         // depuis l'intérieur du filet de gauche du panneau
         left: Math.round(form.left - panel.left - el.clientLeft),
         right: Math.round(panel.right - form.right),
@@ -233,8 +235,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       return { tt: c.textTransform, fs: c.fontSize, fw: c.fontWeight };
     });
     ok(
-      (await h.innerText()) === 'Aucune zone' && st.tt === 'none' && st.fs === '12px' && st.fw === '650',
-      `INSPECTOR-01 v1.1 : « Aucune zone » en casse normale, 12 px 650 (${st.tt} ${st.fs} ${st.fw})`,
+      // Planche v1.1 : titre de la fenêtre comme un en-tête de panneau (14 px 650)
+      (await h.innerText()) === 'Aucune zone' && st.tt === 'none' && st.fs === '14px' && st.fw === '650',
+      `INSPECTOR-01 v1.1 : « Aucune zone » en casse normale, 14 px 650 (${st.tt} ${st.fs} ${st.fw})`,
     );
   }
   const draw = async (x, y) => {
@@ -298,8 +301,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await p.getByRole('button', { name: 'Plus d’options' }).click();
   const items = await p.getByRole('menuitem').allInnerTexts();
   ok(
-    ['Présenter', 'Exporter', 'Traduire'].every((x) => items.some((i) => i.includes(x))),
-    'Plus : Présenter, Exporter, Traduire',
+    // Retours 24/11 (2e série) §0 et §1 : Exporter est un mode de Partager, plus une entrée du menu ⋯
+    ['Présenter', 'Traduire'].every((x) => items.some((i) => i.includes(x))) &&
+      !items.some((i) => /^Exporter/.test(i.trim())),
+    'Plus : Présenter, Traduire ; Exporter est dans Partager',
   );
   await p.keyboard.press('Escape');
   ok(/Enregistré/.test(await p.locator('.ed-state').innerText()), 'état en texte « Enregistré »');

@@ -322,7 +322,21 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
     for (const m of ['Intégrer', 'Liens personnalisés', 'Page de la démo', 'Exporter']) {
       await mode(page, m);
-      ok((await d.locator('.shd-access').count()) === 1, `${m} : pastille d’accès présente`);
+      // L65 §3 : plus de pastille dans l'en-tête ; le bandeau d'accès est la 1re ligne d'Intégrer, Liens
+      // personnalisés et Page de la démo (pas d'Exporter)
+      const band = m !== 'Exporter';
+      ok(
+        (await d.locator('.shd-access').count()) === 0 &&
+          (await d.locator('.shd-panel .shl-access').count()) === (band ? 1 : 0) &&
+          // Recette L65 : la ligne d'aide du bandeau n'a pas de point final
+          (!band || !/\.$/.test((await d.locator('.shd-panel .shl-access small').innerText()).trim())) &&
+          (!band ||
+            (await d
+              .locator('.shd-panel section')
+              .first()
+              .evaluate((sec) => sec.firstElementChild?.classList.contains('shl-access')))),
+        `${m} : ${band ? 'bandeau d’accès en tête du contenu' : 'pas de bandeau d’accès'}, aucune pastille dans l’en-tête`,
+      );
       ok(await noScroll(page), `${m} : pas de défilement horizontal`);
       await axe(page, m);
       if (m === 'Page de la démo') {
@@ -600,10 +614,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await mode(page, 'Intégrer');
 
     // Accès : pas de pastille ; un mot de passe enregistré met la pastille à jour partout
-    await d.locator('.shd-access').getByRole('button', { name: 'Modifier' }).click();
+    await d.locator('.shl-access').getByRole('button', { name: 'Changer l’accès' }).last().click();
     await page.waitForFunction(() => document.querySelector('#shd-mode')?.textContent === 'Accès');
-    ok(/share=acces$/.test(page.url()), '« Modifier » ouvre le mode Accès');
-    ok((await d.locator('.shd-access').count()) === 0, 'Accès : pas de pastille d’accès');
+    ok(/share=acces$/.test(page.url()), '« Changer l’accès » ouvre le mode Accès');
+    ok((await d.locator('.shd-access, .shl-access').count()) === 0, 'Accès : ni pastille ni bandeau d’accès');
     ok(
       (await d.locator('.shd-scope').textContent()) ===
         'Vaut pour le lien, l’intégration, les liens personnalisés et la page de la démo.',
@@ -625,8 +639,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(true, 'bandeau d’accès mis à jour : « Avec un mot de passe »');
     await mode(page, 'Intégrer');
     ok(
-      (await d.locator('.shd-access__txt').textContent()) === 'Avec un mot de passe',
-      'la même pastille dans chaque mode',
+      (await d.locator('.shl-access b').textContent()) === 'Avec un mot de passe',
+      'le même bandeau dans chaque mode',
     );
     if (MOBILE) {
       await d.locator('.shd-back').click();
@@ -729,7 +743,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(
       (await off.getAttribute('aria-disabled')) === 'true' &&
         (await off.getAttribute('title')) ===
-          'Accès restreint : la démo ne peut pas être sur la page publique',
+          'Accès restreint\u00a0: la démo ne peut pas être sur la page publique',
       'accès restreint : entrée désactivée, « Accès restreint : la démo ne peut pas être sur la page publique »',
     );
     await page.keyboard.press('Escape');

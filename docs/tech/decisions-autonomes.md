@@ -118,3 +118,392 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
     pris pour le porteur du focus ;
   - pied collé du panneau : `scroll-padding-bottom` sur le corps, le contrôle focalisé n'est jamais dessous.
 - **Raison** : demande du chef ; les contrôles CI sont la référence de mise en ligne.
+
+## 01/12 · INSPECTOR-01 v1.1 : Voix off fidèle à la planche
+
+- **Contexte** : le client exige la reprise à l'identique des planches v1.1 ; premier panneau du plan de recette.
+- **Choix** : structure, ordre, libellés et composants de `v1-1-planche-voix-off.png` repris tels quels (carte
+  « Voix en place · Antoine » sans orbe, durée seule au repos, Texte lu rempli avec « 53 car. · ≈ 5 s », région
+  « Synthèse » avec la liste Langue à drapeau et la voix compacte, carte « Nouvelle voix » à contour de marque avec
+  Régénérer en bouton icône de 28 px et « Garder l'actuelle » à contour, « Lecture auto », « Sous-titres », pied
+  « Retirer la voix » collé en bas). La mention de la synthèse vocale passe dans l'aide « ? » de Texte lu, la
+  planche n'en ayant pas sur Voix.
+- **Écarts restants** :
+  - 8 px entre Langue et Voix (au lieu de 4) : règle §18.6 de la CI, voir l'entrée des correctifs a11y ;
+  - pastille de variable « Nom de l'entreprise » en couleur de marque (catalogue des variables L46) au lieu de
+    « Entreprise » en bleu sur la planche : le libellé vient de la donnée, le style est celui du catalogue partagé ;
+  - voix par défaut « Camille » au lieu d'« Antoine » : donnée fictive du seed, pas un écart d'interface ;
+  - boutons de la région à 32 px (au lieu de 40 px auparavant) : taille des contrôles de la planche (C4).
+- **Contrôle** : `voix-off`, `voix-sous-titres-ia`, `interrupteur-lecture`, `inspecteur` (PANELS=voice),
+  `champs-focus`, `espacements` et `defilement-horizontal` filtrés sur l'éditeur ; captures dans
+  `docs/tech/recette-inspector/`.
+
+## 01/12 · INSPECTOR-01 v1.1 : Étape fidèle à la planche
+
+- **Contexte** : deuxième panneau du plan de recette (planche « Contenu de l'étape », colonne Après).
+- **Choix** :
+  - en-tête « Étape 1 » (numéro de l'étape) ;
+  - section « Bulle » en tête : aperçu de la bulle sur la couleur du canevas, titre et texte modifiables sur place
+    (variables en pastille, Ctrl + B et Ctrl + I gardés), « 1 / 5 » et le bouton ; dessous « Généré par IA, à
+    vérifier » et « Modifier dans l'aperçu » (place le curseur dans le titre) ; Position en 5 icônes
+    (Automatique, Au-dessus, En dessous, À gauche, À droite) ; Bouton (Suivant, Aller à une étape, Ouvrir un lien,
+    Aucun), avec sa ligne Vers ou Lien ;
+  - section « Étape » : Nom (« { } » en icône), Animation (Aucune, Saisie, Défil. ; nom complet lu par le lecteur
+    d'écran), Chapitre, Lead « ? », Page avec ↗ ;
+  - Accessibilité : Texte alt. sur une ligne (le compteur disparaît, 250 caractères au plus) ;
+  - Test A/B : libellé « ? » et « Créer une variante B » à contour sur une ligne ;
+  - « Notes de l'étape » avec « Privées », l'aide reste lue par le lecteur d'écran ;
+  - la bulle garde les couleurs du lecteur en thème sombre.
+- **Écarts restants** :
+  - menu ⋯ de l'en-tête : branché avec le lot Hotspot (mêmes actions que le menu de l'étape de la liste) ;
+  - 8 px entre deux lignes (au lieu de 4) : §18.6 ;
+  - pastille de variable au style du catalogue L46 ;
+  - titre et texte de la bulle serrés à 2 px : `data-gap-exempt` sur la carte, comme dans le lecteur.
+- **Contrôle** : `inspecteur` (PANELS=step), `texte-alternatif`, `capture-animations`, `ab-editor`, `present`,
+  `presentateur-complet` (corrigé : « Notes de la démo » est repliée), `champs-focus`, `espacements`,
+  `defilement-horizontal` filtrés sur l'éditeur ; capture `docs/tech/recette-inspector/02-etape.png`.
+
+## 01/12 · INSPECTOR-01 v1.1 : Hotspot fidèle à la planche
+
+- **Contexte** : troisième panneau du plan de recette (planche « Contenu de l'étape », Hotspot sélectionné, Après).
+- **Choix** :
+  - en tête, ce que montre la planche : retour ‹ « Hotspot 1 », « Bulle » (aperçu modifiable sur place, partagé
+    avec Étape), « Guidage ? » (Hotspot, Zone, Libre · Bientôt, icônes de la planche) et Pulsation en interrupteur,
+    « Position et taille ? » en 2 × 2 écrit à la française (« 24,3 % », virgule ou point acceptés, flèches ± 1,
+    Maj ± 0,1) ; pied « Supprimer le hotspot » collé en bas ;
+  - la spec (§ « La règle vaut pour tous les panneaux ») interdit de retirer une fonction validée : les réglages
+    absents de la planche sont repliés sous ces trois sections, avec leur résumé, comme les Réglages de la démo
+    (Pareto) : « Position et boutons » (Position en 5 icônes, Bouton, libellés Précédent et Suivant, Afficher
+    « Précédent », appliquer à toutes les étapes, copier ce style), « Bouton d'appel à l'action », « Rédaction
+    assistée » (Assistance IA), « Voix off » (L38-10) ;
+  - pendant la saisie dans l'aperçu, la barre B, I, lien et « { } » apparaît : la mise en forme et l'insertion
+    de variables restent possibles sur place ; le repère « IA » (L30-02) est sous l'aperçu ;
+  - Étape : menu ⋯ dans l'en-tête, « Menu de l'étape », mêmes actions et raccourcis que la liste des étapes.
+- **Écarts restants** : sections repliées en plus de la planche (ci-dessus) ; pastille de variable au style du
+  catalogue L46.
+- **Contrôle** : `inspecteur` (PANELS=step,hotspots), `editor`, `variables`, `assistance-ia`, `arrivee-capture`,
+  `bulle-precedent`, `l12`, `l48e-editeur`, `vague-b`, `etapes-menu`, `capture-etapes` ; `champs-focus`,
+  `espacements`, `defilement-horizontal` filtrés (éditeur, Assistance IA) ; la route a11y « Assistance IA
+  (proposition) » et `a11y-clavier` (valeurs à la française) mises à jour pour la CI.
+
+## 01/12 · INSPECTOR-01 v1.1 : Points d'intérêt, Bouton d'action, Suite du parcours fidèles à la planche
+
+- **Points d'intérêt** : 8 px du titre à la liste, 12 px de la liste à « Ajouter un hotspot » ; pastille à la couleur
+  du point du canevas (#d60b52, 5:1 avec le blanc dans les deux thèmes) ; chevron à la couleur du texte.
+- **Bouton d'action** : ligne de l'interrupteur à 32 px ; aperçu sur la couleur du canevas, 16 px de marge ; filet
+  entre l'aperçu et la section « Bouton » ; champs Libellé et Lien à 32 px avec « { } » en icône seule (règle
+  étendue à tous les champs d'une ligne de l'inspecteur).
+- **Suite du parcours** : règle sur la surface du panneau encadrée (rayon 12, 8 px) ; « Si {{company}} ▾ » et
+  « est ▾ » sur une ligne, Valeur dessous ; la source s'écrit « {{company}} » (sans « Variable ») ; erreur courte
+  avec icône (« Choisissez une destination »), le champ garde son fond gris et prend un trait rouge.
+- **Écarts restants** : 8 px entre deux lignes (§18.6).
+- **Contrôle** : `inspecteur` (PANELS=hotspots,cta,next), `editeur-donnees`, `branch`, `mouvement-regles`,
+  `parcours`, `regles-partage`, `l48e-editeur`, `editor` ; `champs-focus`, `espacements`, `defilement-horizontal`
+  filtrés sur l'éditeur.
+
+## 01/12 · INSPECTOR-01 v1.1 : planche Écran (Flou, Zoom, Projecteur, Recadrage, Image)
+
+- **Communs** : l'aide « ? » suit toujours le titre de section (portée et compte à droite) ; options des segmentés
+  à texte centrées ; aperçus (Zoom, Projecteur, Recadrage, Image) posés sur la surface du canevas avec 14 px
+  autour, poignées aux coins du cadre du Recadrage.
+- **Flou (fenêtre)** : en-tête « Zones floutées » de 48 px ; « Sur cette capture » en lignes de 36 px (icône, « Zone
+  N », taille en pixels, corbeille de 28 px), « Tracez un rectangle sur la capture » sous la liste (déplacé de sous
+  le canevas) ; la zone choisie : Effet (Flou, Pixels, Masque) et Intensité en lignes, l'information sur
+  l'incrustation derrière « ? » ; Forme, Teinte, Position et taille et « Appliquer à toutes les étapes » repliés
+  dans « Forme, teinte et position » (aucune fonction retirée). « Flou N » devient « Zone N », « Aplat » devient
+  « Masque » (libellés de la planche).
+- **Zoom** : H et V écrits « 50 % » (même champ que Position et taille) ; icône de « Centrer sur le hotspot ».
+- **Projecteur** : « Fixe si moins d'animations » dans sa propre section ; valeurs des curseurs en 600.
+- **Image** : icônes « Remplacer la capture » et « Ajouter une image » de la planche.
+- **Écarts restants** : poignée des curseurs à 20 px (COMP-01 §6, que la spec INSPECTOR ne change pas) au lieu de
+  14 px ; Intensité affichée en pixels (« 12 px ») au lieu d'un mot (« Forte ») : la valeur exacte reste lisible ;
+  section repliée du Flou en plus de la planche ; proportions des vignettes : celles de la capture fictive.
+- **Contrôle** : `inspecteur` (PANELS=zoom,spotlight,crop,image,blur), `flou-style`, `l12`, `l48e-editeur`,
+  `capture-recadrage`, `image-calques`, `projecteur` ; `champs-focus`, `espacements`, `defilement-horizontal`
+  filtrés sur l'éditeur ; `conformite` (Masque) mis à jour pour la CI.
+
+## 01/12 · INSPECTOR-01 v1.1 : planche Apparence et démo (Design, Assistant, Réglages)
+
+- **Design** : tuiles de style compactes sur 2 colonnes (vignette avec mini-bulle, nom, coche ; « Par défaut »
+  lu par le lecteur d'écran) ; codes de couleur sans « # » (acceptés avec ou sans) ; Forme : Coins (Droits,
+  Arrondis, Ronds), Cadre (Adresse, Aucun), Police, en lignes.
+- **Assistant** : contexte en pastille « Étape n » (la démo reste lue par le lecteur d'écran) ; messages en bulles,
+  auteur lu par le lecteur d'écran ; proposition « Étape n · texte de la bulle » ; saisie d'une ligne
+  « Demandez une modification… » avec « Auto » et Envoyer ; « La conversation est effacée à la fermeture » sous la
+  saisie, sans point.
+- **Réglages** : drapeau devant la langue.
+- **Écarts imposés par la CI** : bordure visible au repos sur la saisie de l'Assistant (FIELD-01, champ à bordure) ;
+  8 px entre Ignorer et Appliquer (§18.6).
+- **Écarts à trancher par l'UX** (fonctions validées absentes de la planche, gardées sous ce qu'elle montre) :
+  Design : détails du cadre du navigateur, fond et dégradé, mode lecture, marque (logo, mention), bouton de la page ;
+  Assistant : orbe de l'en-tête (Orbe v4) et modèle dans la mention (« Généré par IA (Auto) », L41) ; Réglages :
+  aperçu Avant / Après du format, sections repliées Formulaire de lead, Chapitres et Checklist, aide « ? » des
+  Étiquettes.
+- **Contrôle** : `inspecteur` (PANELS=design,assistant,settings), `assistant`, `editor`, `composeur`, `theme`,
+  `styles`, `marque`, `captures-a2`, `l49-reglage`, `capture-cadre`, `sandbox-vivant-reglages` ; `champs-focus`,
+  `espacements`, `defilement-horizontal` filtrés.
+
+## 01/12 · INSPECTOR-01 v1.1 : passage de correction unique (recettes des lots 1 à 5)
+
+- **Contexte** : recettes UX des lots 1 à 4 (messages du chef de 20 h 20 à 22 h 27) et source HTML/CSS de l'UX
+  (origin/claude/ux-design-system, c5ce2924, `docs/ux/propositions/inspector-01/source/`).
+- **Communs** :
+  - aperçu de la bulle aux mesures de `.bub` (titre 13 px, texte 12,5 px, interligne 1,45, 10 × 12 px, rayon 12),
+    pastille de variable bleue dans l'aperçu (`.bub .var`), couleurs du lecteur ; « Généré par IA, à vérifier »
+    (icône) et « Modifier dans l'aperçu » sur une ligne ;
+  - « ? » à 4 px du libellé partout (le bouton garde sa cible : son retrait intérieur fait l'écart) ;
+  - apostrophe typographique ’ dans tous les textes de l'éditeur et de l'Assistant (`editor.*`, `ai.*`) ;
+  - texte indicatif des champs à variables : il ne s'affichait nulle part (`attr()` lu sur le paragraphe au lieu
+    de la zone) ; corrigé.
+- **Voix off** : 8 px du compteur à « Synthèse », 12 px de « Synthèse » à « Régénérer la voix » (deux états) ;
+  Lecteur : lignes de 32 px au pas de 40 ; onde jusqu'à 12 px de la durée.
+- **Étape** : « Aucun » gris dans Chapitre et Lead (et « Aucun » au lieu de « Aucun formulaire ») ; texte alt.
+  indicatif sans point ; section repliée « Boutons de la bulle » entre Bulle et Étape, fermée, résumé
+  « Précédent · Suivant » (libellés, Afficher « Précédent », appliquer à toutes, copier ce style).
+- **Hotspot** : les 4 sections repliées sont retirées ; le panneau s'arrête à Position et taille. Position et
+  Bouton : Bulle d'Étape ; bouton d'appel à l'action : panneau Bouton d'action ; voix : Voix off ; rédaction
+  assistée (Rédiger, Raccourcir, Corriger, L30-02) : panneau Assistant, sous les suggestions de l'état vide.
+- **Points d'intérêt** : « Ajouter un hotspot » à 32 px ; le dernier point ouvert reste surligné au retour à la
+  liste (capture : 2 points, le n° 1 sélectionné).
+- **Bouton d'action** : Lien vide avec « https:// » en texte indicatif gris ; pas de contour au repos sur Libellé
+  (le contour de la capture précédente était le focus laissé par la saisie du script de capture).
+- **e2e de la CI** : `bulle-precedent` (section « Boutons de la bulle »), `presentateur-complet` (section repliée
+  des Réglages, déjà corrigé), `onboarding-import` (« Remplacer la capture », libellé de la planche) ; `l12`
+  vérifie l'outil hotspot par le mode du canevas.
+- **Écarts restants** :
+  - 8 px entre deux lignes et du titre au contenu (§18.6) : du titre du Lecteur à la ligne Style, 32 px au lieu de
+    26 ;
+  - état « écoute » de la voix : non capturé (l'audio fictif ne se lit pas dans le navigateur de capture) ; le
+    code (icône pause, onde lue en couleur de marque, « 0:02 / 0:04 ») est couvert par `voix-off` ;
+  - un hotspot autre que le premier n'a plus de Position ni de Bouton dans l'inspecteur (Bulle d'Étape = premier
+    hotspot) ; un bouton d'appel à l'action posé sur un hotspot ne se règle plus que par Bouton d'action (étape) :
+    à confirmer par l'UX.
+
+## 01/12 · INSPECTOR-01 v1.1 : recettes des lots 5 et 6
+
+- **Flou** : un seul filet sous « Zones floutées » ; un seul « ? », sur « Zone N » (l'aide de l'effet y est
+  ajoutée) ; section repliée « Forme et position ».
+- **Interrupteurs** : éteints, piste gris clair (`--fd-insp-fill-hover`) et bouton blanc, en clair et en sombre,
+  dans tout l'inspecteur ; allumés et désactivés : piste grise inchangée (L41 étape 5).
+- **Design** : « + » de Style centré sur le titre ; sections repliées fermées, dans l'ordre « Cadre du navigateur »
+  (résumé « Clair · barre d'adresse », masquée si Cadre = Aucun ; en démo mobile : « Cadre du téléphone »), « Fond »
+  (Uni ou Dégradé), « Logo et mention », « Bouton d'action de la page » ; segmenté Style du cadre sous son
+  libellé, sans débordement. Le mode lecture part dans Réglages (section Lecture, ajouté à son résumé).
+- **Assistant** : orbe de 24 px avant le titre ; « Généré par IA · Auto, à vérifier » ou « · <modèle choisi> »
+  (jamais le modèle résolu en Auto) ; texte indicatif de la saisie coupé par « … ».
+- **Réglages** : pas de « ? » sur Étiquettes (les limites restent lues par le lecteur d'écran) ; aperçu Avant /
+  Après seulement si le format ou la sortie diffère de l'origine ; « Appliquer à toutes les étapes » 12 px sous le
+  dernier élément visible.
+- **Contrôle** : `inspecteur` (tous les panneaux), `captures-a2`, `editor`, `capture-cadre`, `theme`, `styles`,
+  `marque`, `assistant`, `assistant-modele`, `flou-style`, `l48e-editeur`, `interrupteur-lecture`, `parcours` ;
+  `champs-focus`, `espacements`, `defilement-horizontal` filtrés (Éditeur, Assistant, zone de flou).
+
+## 01/12 · INSPECTOR-01 v1.1 : 4 derniers points avant la mise en ligne
+
+- **Points d'intérêt** : « Ajouter un hotspot » mesure 32 px (mesuré sur le bouton) ; la capture précédente datait
+  d'avant le correctif.
+- **Bouton d'action, Libellé** : aucun contour au repos ; le contour vu sur la capture était le focus laissé par la
+  saisie du script de capture. Le bouton est désormais posé dans les données fictives, sans saisie.
+- **Hotspot** : Position (5 icônes) et Bouton sous l'aperçu de la bulle, pour chaque hotspot (mêmes lignes
+  qu'Étape).
+- **Bouton d'action d'un hotspot** : ouvert depuis un hotspot sélectionné, le panneau règle le bouton de ce hotspot
+  et l'indique par la ligne « Sur : Hotspot N » sous l'interrupteur ; ouvert autrement, il règle celui de l'étape.
+- **Contrôle** : `variables` (« Sur : Hotspot 1 »), `editor`, `l48e-editeur`, `l12`, `bulle-precedent`,
+  `assistance-ia`, `vague-b`, `arrivee-capture`, `inspecteur` ; `champs-focus`, `espacements`,
+  `defilement-horizontal` filtrés sur l'éditeur.
+- **Contre-recette des lots 5 et 6** : orbe de 24 px de l'en-tête de l'Assistant coupé à son cercle (plus de
+  trait hors du disque) ; résumé de Lecture limité à 2 éléments (« auto désactivée · glossaire »), jamais coupé.
+  `orbe-assistant-voix` aligné : 24 px dans l'en-tête, icône de la source (pas d'orbe) dans la carte « Voix en
+  place » (planche v1.1).
+- **« Ajouter un hotspot » à 32 px** : la boîte mesurait 32 px, mais une bordure transparente de 1 px faisait
+  tracer le contour (ombre intérieure) 1 px en retrait : 30 px visibles. Les actions à contour de l'inspecteur
+  n'ont plus de bordure ; mesuré sur la capture : contour de la ligne 184 à 215, 32 px.
+
+## 02/12 · main rouge après la refonte INSPECTOR (7 étapes)
+
+- **« Étape suivante » de la voix off (L38-10)** : le bouton n'était affiché que depuis la vue Hotspot, d'où la
+  voix off a été retirée (décision UX). Il est rendu au panneau Voix off. Il ouvre maintenant toujours le panneau
+  Voix off de l'étape suivante, même si cette étape a une bulle, pour enchaîner les enregistrements.
+- **formation-outils n° 10** : le test vérifie l'absence de la voix off dans la vue Hotspot, puis la carte de voix
+  du panneau Voix off (L62 §6). La durée est lue dans le lecteur de la carte (`.vo-time`).
+- **Zone de flou** : le nom accessible commence par l'étiquette visible (« Flou » ou « Masque »), pour l'axe
+  label-content-name-mismatch.
+- **Aperçu de la bulle** : anneau de focus de 2 px sur le titre et le texte (`:focus-within`, 2.4.7).
+- **COMP-01** : la liste vide « Aucun » du chapitre prend la couleur des libellés (contraste).
+- **L45** : E7 vérifie la ligne Libellé et bouton de la bulle ; E10 et E12 déplient d'abord leur section repliée.
+- **L49** : le libellé de 12 px des interrupteurs de l'inspecteur ne touche plus l'interrupteur des liens externes.
+- **MOTION-01** : la croix de fermeture est le dernier bouton de l'en-tête (le menu ⋯ la précède).
+
+## 02/12 · L62 : Aperçu et Position du lecteur (arbitrage UX, source a5ff3e93)
+
+- **Aperçu, fichier temporaire** : l'aperçu passe par la même synthèse que « Générer » ; son fichier reste dans le
+  bucket des voix tant qu'il sert, puis il est retiré (texte, langue ou voix changés, panneau fermé). Rien n'est
+  appliqué à l'étape.
+- **« Générer » reprend l'aperçu** : si le texte, la langue et la voix n'ont pas changé depuis l'aperçu écouté,
+  « Générer la voix » le reprend sans nouvel appel. Le quota n'est donc pas compté deux fois.
+- **Ordre des lignes du Lecteur** : Style, « Sur fond clair », Position. L'Orbe v4 garde « Sur fond clair » juste
+  sous Style (son e2e le vérifie) ; Position reste sous Style, comme le veut l'arbitrage.
+- **Orbe dans l'éditeur** : il est monté par le panneau Voix off, dans le cadre du canevas (portail), sans
+  allonger `EditorPage.tsx` ni `Canvas.tsx`, qui dépassent déjà 600 lignes. Automatique y est montré en bas à
+  droite. Au dépôt, le coin le plus proche (quart du cadre) devient le réglage. Au clavier : les flèches passent
+  d'un coin à l'autre. L'affichage de l'orbe suit le profil de la personne, comme ailleurs dans l'éditeur.
+- **Visiteur** : le coin choisi se mesure sur la zone du lecteur (`.p-stage-wrap`), à 16 px de ses bords (recette UX
+  du 02/12 : la 1re version le mesurait sur la carte d'une étape texte, d'où un orbe posé sur le contenu, corrigé). Si la zone de l'étape passe dessous, l'orbe glisse du côté opposé (à gauche par défaut, à droite
+  s'il était déjà à gauche). Le visiteur peut toujours le glisser.
+- **Publication** : `manifest.voice.orbPlace` n'est écrit qu'avec le lecteur Orbe et un coin choisi
+  (migration 20261202100000). Sinon la clé est absente, et le lecteur garde la place automatique.
+
+## 02/12 · Fin de L62 (liste Langue, muet du visiteur, « Générer la voix », Texte lu)
+
+- **Liste Langue** : déjà livrée par INSPECTOR v1.1 (région Synthèse, drapeau dessiné, nom de la langue). INSPECTOR
+  prime sur L62 §1.2 : la liste garde la hauteur compacte de la planche, pas 40 px.
+- **« Générer la voix » à 40 px (L62 §1.5, §4)** : INSPECTOR v1.1 fixe les actions du panneau à 32 px (`.btn`,
+  « Régénérer la voix » compris). INSPECTOR prime : le bouton reste à 32 px.
+- **Muet du visiteur (L62 §3)** : déjà en place pour la Bulle et la Barre (bouton « Couper le son » avec
+  `aria-pressed`, touche M, choix gardé pour la visite ; e2e voix-off). Avec l'Orbe, la spec Orbe v4 (plus
+  récente que L62 §7) limite la pastille au temps et aux sous-titres : pas de bouton muet, la touche M coupe et
+  rétablit le son (e2e orbe-lecteur).
+- **Variables dans Texte lu** : le « Texte lu » d'une voix générée, vu depuis l'onglet Micro ou Fichier, était un
+  champ simple qui affichait `{{company}}`. C'est maintenant le champ à variables de l'onglet IA (pastilles). La
+  « Transcription » d'une voix enregistrée ou importée reste un champ texte, comme avant.
+- **Découpage** : la transcription est sortie dans `VoiceTranscript.tsx` (commit de déplacement seul), pour que
+  `VoiceFields.tsx` reste sous 600 lignes.
+- **Pastille de variable (recette UX du 02/12)** : un seul style, celui du catalogue L46. La règle qui teintait en
+  bleu la pastille de l'aperçu de bulle est retirée.
+- **Bouton muet dans la barre (recette UX du 02/12)** : après le filet, en premier du groupe des outils (muet, globe, plein écran), dès que la démo a une voix, avec la
+  Bulle, l'Orbe ou la Barre. Son nom accessible reste « Couper le son » avec `aria-pressed` (un nom qui change
+  avec l'état contredirait `aria-pressed`). L'infobulle dit l'action : « Couper le son » ou « Activer le son ».
+  Avec la Bulle, la ligne de la bulle garde aussi son bouton ; les deux suivent le même état et la touche M. Les
+  boutons de voix de la barre sont sortis dans `VoiceBar.tsx` (commit de déplacement seul), car `Player.tsx`
+  dépasse 600 lignes.
+- **Coin de l'orbe et badge d'état (recette UX du 02/12)** : les 16 px se comptent depuis l'élément le plus à
+  l'extérieur. Le badge ▷ déborde du globe de 4 px (5 px en petite taille), à droite et en bas : les coins de
+  droite et du bas en tiennent compte. L'e2e mesure le globe et le badge ensemble.
+
+## 02/12 · Inventaire UX : L46 et L65 (variables par leur nom)
+
+- **Titre de la page personnalisée (L46 §3)** : champ à variables sur une ligne (« Variable », pastilles), comme le
+  sujet d'une relance. La pastille insérée porte son repli (`{{company|votre structure}}`, syntaxe L46).
+- **Repli dans le titre** : `personalTitle` (packages/core) ignorait la syntaxe de repli et affichait
+  `{{company|…}}` tel quel. Il la lit maintenant : la valeur, sinon le repli, sinon la variable est retirée avec
+  ses mots de liaison, comme avant (test unitaire ajouté). Le lecteur public s'en sert aussi.
+- **Nouveau lien personnalisé (L65 §4)** : chaque valeur de variable porte le libellé de la variable, jamais sa clé.
+- **Réglages › Variables** : chaque ligne nomme la variable par sa pastille (libellé). Le **résumé** de la section
+  garde `{{company}}`, comme la maquette INSPECTOR v1.1 (`#reglages`, « {{company}}, {{first_name}} ») :
+  contradiction avec L46 (« jamais la clé »), soumise à l'UX.
+- **Recherche et remplacement de l'éditeur** : non modifiée. L46 exclut les champs de recherche des pastilles, et
+  la recherche porte sur le texte stocké (`{{first_name}}` est un exemple de recherche) : point soumis à l'UX.
+- `SharePage.tsx` dépasse 600 lignes : les champs de variables d'un lien sont sortis dans `LinkVarFields.tsx`
+  (commit de déplacement seul) avant d'y toucher.
+- **L65 §3, bandeau d'accès** : la pastille « accès · Modifier » quitte l'en-tête de tous les modes. Le bandeau de
+  Lien (sorti dans `AccessBand.tsx`) est la première ligne d'Intégrer, de Liens personnalisés et de Page de la
+  démo, suivi du contenu à 24 px. Exporter n'a ni pastille ni bandeau (la spec ne le liste pas).
+
+## 02/12 · Inventaire UX : retours du 24/11
+
+- **Exporter** : l'entrée « Exporter (PDF, GIF) » quitte le menu ⋯ de l'éditeur et celui des cartes de la
+  bibliothèque. L'export est un mode de Partager, et une action n'apparaît qu'une fois (retours 24/11, 2e série,
+  §0 et §1). La règle d'espace « exports autorisés » reste appliquée dans Partager › Exporter. Les e2e passent par
+  Partager › Exporter (`openExportFromShare`, e2e/export-data.cjs) ; captures de conformité L15 refaites.
+- **Focus après l'export** : fermer la fenêtre d'export (Échap ou croix) laissait le focus sur la page. Il revient
+  au bouton « Partager » (SHARE-02 §1.1), comme à la fermeture de Partager.
+- **Logo de Design** : « Choisir dans la médiathèque » en entier (§3.1). Pour tenir dans la colonne de 203 px à
+  côté du logo, les deux boutons prennent le format `.btn.sm` de la planche (12 px), dans `inspector.css`.
+
+## 02/12 · Recette des lots 1 et 2 de l'inventaire (L46 partout, bandeau d'accès)
+
+- **Pastille** : icône « { } » (12 px) devant le nom, dans le champ riche et hors champ (`components/VarChip.tsx`,
+  sans import de `pages/`). Un seul style, celui du catalogue, aussi pour les variables de l'espace (plus de bleu).
+- **« + Variable »** : icône plus à la place de « { } ».
+- **Réglages › Variables** : le résumé dit « n variable(s) » (maquette 2c1577f5), les lignes montrent la pastille.
+- **Suite du parcours** : « Si » suivi de la variable en pastille. Le Select de `packages/ui` n'accepte qu'un libellé
+  en texte : options en données (nom et icône « { } »), et le déclencheur prend l'aspect de la pastille par du CSS de
+  zone (`inspector.css`), sans toucher à `packages/ui`.
+- **Assistant et Assistance IA d'un champ** : texte barré, proposition et avertissement « La variable … a disparu »
+  nomment la variable (pastille compacte de 18 px dans les aperçus). Hors de l'éditeur, l'Assistance IA d'un champ lit
+  le catalogue prédéfini, sinon un nom déduit de la clé.
+- **Rechercher et remplacer** : une variable se cherche par son nom, ou par sa clé saisie (« company », « {{company}} »),
+  jamais affichée. Elle est trouvée entière et montrée en pastille ; elle n'est jamais remplacée (« Remplacer » et
+  « Tout remplacer » ne comptent que le texte). Les extraits ne coupent jamais une variable. L'aide cite « Prénom du
+  visiteur ». L'e2e L12-04 « une variable n'est jamais un résultat » est remplacé par cette règle.
+- **Bandeau d'accès (L65)** : ligne d'aide sans point final (`access.bandHelp`, les cartes d'Accès gardent le leur).
+- **Lot 3, oubli corrigé** : quatre e2e ouvraient encore l'export par le menu ⋯ (l48e-editeur, export-mp4,
+  version-accessible, regles-partage) ; ils passent par Partager › Exporter.
+
+## 02/12 : inventaire UX, lot 4 (L12)
+
+- **Raccourci Z** : ouvre l'outil Zoom du rail, exactement comme son bouton (même chemin que Alt + chiffre) : inactif
+  pendant la saisie, avec un modificateur, en lecture seule, et hors capture (bouton désactivé avec sa raison). Ajouté
+  à la fenêtre des raccourcis (Canevas) et à sa note « (H, B, Z, ?) ».
+- **« Flou ou masque »** : nom de l'outil du rail (et du titre de son panneau). Le texte de la modale reste « Flouter
+  des zones ».
+- **« Appliquer à » (L12-01)** : non ajouté. La maquette INSPECTOR v1.1 du panneau Flou, plus récente que L12, n'a pas
+  ce choix ; elle prime. La copie sur toutes les étapes reste le bouton existant (testé par l'e2e L12-01).
+
+## 02/12 : contre-recette des lots 1 et 2 de l'inventaire
+
+- **Suite du parcours** : la variable prend le libellé du catalogue (« Nom de l’entreprise »), comme partout. Pour
+  qu'il tienne entier avec l'icône « { } », la colonne « est » se resserre (64 px au lieu de 78) et la pastille passe
+  en 12 px. L'e2e editeur-donnees choisit la variable par ce libellé.
+- **Rechercher et remplacer** : une variable trouvée surligne la pastille entière (fond et contour orange), sans le
+  surlignage du texte autour.
+- **Portée** : « Tout le texte » plutôt que « Bulles et titres » proposé, qui oubliait les boutons ; « Titres
+  seulement » pour le dernier choix.
+
+## 02/12 : recette UX du lot 4 (L12)
+
+- **Infobulles du rail** : un outil qui a un raccourci d'une lettre l'affiche (Flou ou masque : B ; Zoom : Z) à la
+  place de Alt + chiffre, qui reste dans `aria-keyshortcuts` (« Z Alt+7 », e2e projecteur mis à jour).
+- **Titre du panneau** : le focus donné à l'ouverture ne montre plus d'anneau, même ouvert au clavier (option
+  `focusVisible: false` des navigateurs récents ; ailleurs, l'anneau reste comme avant).
+- **Afficher « Précédent »** : espaces insécables U+00A0 dans les guillemets (microcopy), « ? » sur la même ligne.
+  Les autres textes avec « » gardent leur espace fine (U+202F) : pas de reprise d'ensemble sans demande.
+- **Nom de l'étape** : le bouton d'insertion en icône seule montre « { } », le « + Variable » reste pour les
+  boutons avec texte.
+
+## 02/12 : inventaire UX, L48-B
+
+- **QuotaDialog** : passé sur `Modal` (MODAL-01), comme toutes les modales. Le bouton « Fermer » du pied disparaît
+  (la croix de l'en-tête et Échap ferment) ; pied : « Voir l'utilisation », puis « Demander plus à la DSI » en
+  action principale quand l'espace a un lien de support.
+- **Titres Parcours et Leads** : non changés. L'inventaire les compare à L48-B (20/11), mais EMPTY-01 (25/11, plus
+  récente) fixe « Aucun lead pour l'instant » et « Aucune formation pour l'instant », déjà affichés. Question posée
+  au chef ; à reprendre si l'UX tranche pour L48-B.
+
+## 02/12 : règle des espaces typographiques (décision du chef)
+
+- **Règle** : « … » et avant ; ! ? en U+202F ; avant « : », entre un nombre et son unité, et dans les milliers en
+  U+00A0 ; U+00A0 partout dans les e-mails. Milliers : U+00A0 comme `formatNumber` (L26-06 : U+202F s'affiche mal
+  dans la police de l'app), décision du chef du 02/12. Unités contrôlées : ms, s, min, h, o, Ko, Mo, Go, KB, MB, GB,
+  %, px, € (celles de NUM-01) ; « 7 jours », « 1 heure » ne sont pas traités comme des unités.
+- **fr.json** : normalisé, et `typographie.test.ts` vérifie les cinq règles. Les e-mails de `fr.json` sont
+  `email.*` et `distribute.mail.*`. Les listes de symboles (« par ex. ! ? # @ ») ne sont pas touchées.
+- **Code** : unités et « : » écrits en dur passés en U+00A0 (éditeur, export, A/B, sondages, médiathèque, Académie,
+  textes du lecteur).
+- **E-mails** (fonctions `notify-email`, `access-email`, `invite-email`) : U+00A0 partout. La copie des textes de
+  `notify-email` reste celle de l'app, U+202F remplacée par U+00A0 ; le test de l'app le vérifie.
+
+## 02/12 : deux specs qui se contredisent (règle du chef)
+
+- **La plus récente prime.** Leads et Formations gardent les titres d'EMPTY-01 (25/11) : « Aucun lead pour
+  l'instant », « Aucune formation pour l'instant ». La phrase des Leads prend celle de L48-B : « Ajoutez un formulaire
+  à une démo, ou partagez des liens personnalisés pour identifier vos visiteurs. » Les deux écarts « titres
+  manquants » de l'inventaire sont clos.
+- **Quota IA du mois épuisé (L48-B §5, décision UX du 02/12)** : toutes les entrées de l'IA ouvrent « Limite
+  atteinte » et restent actives (Assistance IA du champ, Assistant, vérification des textes, suggestions, traduction,
+  génération, jeu de données, graphique, voix off avec son aperçu, sous-titres). Le message L30-09 de l'aperçu
+  disparaît dans ce cas ; l'alerte à 80 % reste un message discret. Hook commun `useAiQuotaGate`.
+- **Chiffres et date** : lus dans l'état de l'IA (« 500 sur 500 requêtes », minutes de voix ou de sous-titres quand
+  c'est ce quota-là qui est épuisé). Remise à zéro : `quotaRenewal`, le 1er du mois suivant (date de l'état si elle est
+  à venir, lue sans décalage de fuseau ; sinon calculée, en décembre le 1er janvier), avec ses tests unitaires.
+
+## 02/12 : CI, tests rouges masqués
+
+- **pipefail** : les étapes « node … | tee » de `ci.yml` échouent si node échoue (accord du chef pour ce changement
+  de `ci.yml`, et lui seul).
+- **Deux rouges masqués corrigés** : `console-modeles` (entrée IA cherchée dans l'Assistant depuis INSPECTOR v1.1) et
+  `ajout` (extension) : la bascule de pause ignorait un second clic pendant 400 ms ; l'anti-doublon ne vaut plus que
+  pour le raccourci clavier.
+- **Hors CI, non corrigé** : `apps/extension/e2e/capture.e2e.cjs` échouait déjà (liste des espaces du popup, envoi
+  pendant la capture) ; signalé au chef.
+

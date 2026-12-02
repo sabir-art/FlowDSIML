@@ -20,10 +20,13 @@ export function AnimationFields({
   editor,
   step,
   readOnly,
+  row = false,
 }: {
   editor: DemoEditor;
   step: StepRow;
   readOnly: boolean;
+  /** INSPECTOR-01 v1.1 : ligne « Animation » de la section Étape (libellés courts, aides en infobulle). */
+  row?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const opts = asStepOptions(step.options);
@@ -41,32 +44,57 @@ export function AnimationFields({
   const pii = anim?.type === 'typing' ? typedPii(anim.text) : [];
   const nf = (n: number) => n.toLocaleString(i18n.language);
 
+  const seg = (
+    <div
+      className="segmented"
+      role="radiogroup"
+      aria-label={row ? t('editor.stepSec.animation') : t('editor.capture.anim')}
+    >
+      {(['none', 'typing', 'scroll'] as const).map((k) => {
+        const off = k === 'scroll' && !fp;
+        return (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={type === k}
+            disabled={readOnly || off}
+            aria-describedby={off ? 'cap-anim-recap' : undefined}
+            data-tip={row && off ? t('editor.capture.scrollRecapture') : undefined}
+            // Libellé court « Défil. » à l'écran, nom complet pour le lecteur d'écran
+            aria-label={row && k === 'scroll' ? t('editor.capture.anim_scroll') : undefined}
+            onClick={() => write(k === 'none' ? undefined : defaultAnimation(k, step.element_meta, fp))}
+          >
+            {row && k === 'scroll' ? t('editor.stepSec.anim_scrollShort') : t(`editor.capture.anim_${k}`)}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="sec cap-anim">
-      <div className="sec-title">{t('editor.capture.anim')}</div>
-      <div className="segmented" role="radiogroup" aria-label={t('editor.capture.anim')}>
-        {(['none', 'typing', 'scroll'] as const).map((k) => {
-          const off = k === 'scroll' && !fp;
-          return (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={type === k}
-              disabled={readOnly || off}
-              aria-describedby={off ? 'cap-anim-recap' : undefined}
-              onClick={() => write(k === 'none' ? undefined : defaultAnimation(k, step.element_meta, fp))}
-            >
-              {t(`editor.capture.anim_${k}`)}
-            </button>
-          );
-        })}
-      </div>
-      <p className="help">{t('editor.capture.animHelp')}</p>
-      {!fp && (
-        <p className="help" id="cap-anim-recap">
-          {t('editor.capture.scrollRecapture')}
-        </p>
+    <div className={row ? 'cap-anim cap-anim--row' : 'sec cap-anim'}>
+      {row ? (
+        <div className="field">
+          <span className="label">{t('editor.stepSec.animation')}</span>
+          {seg}
+          {!fp && (
+            <span className="sr-only" id="cap-anim-recap">
+              {t('editor.capture.scrollRecapture')}
+            </span>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="sec-title">{t('editor.capture.anim')}</div>
+          {seg}
+          <p className="help">{t('editor.capture.animHelp')}</p>
+          {!fp && (
+            <p className="help" id="cap-anim-recap">
+              {t('editor.capture.scrollRecapture')}
+            </p>
+          )}
+        </>
       )}
 
       {anim?.type === 'typing' && (
@@ -194,7 +222,7 @@ export function AnimationFields({
                 disabled={readOnly}
                 onClick={() => patch({ duration: v })}
               >
-                {`${nf(v)}\u202fs`}
+                {`${nf(v)}\u00a0s`}
               </button>
             ))}
           </div>

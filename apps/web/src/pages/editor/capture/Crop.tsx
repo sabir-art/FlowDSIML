@@ -242,6 +242,7 @@ export function CropPanel({
             alt={t('editor.crop.dims', { w: nf(pw), h: nf(ph) })}
             frame={draft.rect}
             dim={0.45}
+            handles
           />
         </div>
       )}

@@ -82,7 +82,10 @@ export function AudioLine({
       </button>
       {middle ?? <Wave levels={levels} played={Math.min(1, at / total)} />}
       <span className="vo-time">
-        {middle ? formatClock(durationMs) : `${formatClock(at)} / ${formatClock(durationMs)}`}
+        {/* INSPECTOR-01 v1.1 : la durée seule au repos (« 0:04 »), le temps écoulé pendant l'écoute */}
+        {middle || (!playing && at === 0)
+          ? formatClock(durationMs)
+          : `${formatClock(at)} / ${formatClock(durationMs)}`}
       </span>
       {end}
       {src && (

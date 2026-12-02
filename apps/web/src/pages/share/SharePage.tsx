@@ -1,5 +1,4 @@
 import {
-  AtSign,
   Blocks,
   Braces,
   Check,
@@ -16,7 +15,6 @@ import {
   GraduationCap,
   ImagePlay,
   Info,
-  KeyRound,
   Link2,
   Lock,
   Mail,
@@ -55,6 +53,8 @@ import {
   personalPageErrors,
   type PersonalPageDraft,
 } from './PersonalPageFields';
+import { LinkVarFields } from './LinkVarFields';
+import { AccessBand } from './AccessBand';
 import { AddressField } from './AddressField';
 import { TargetGuide, TargetPicker, useEmbedTarget } from './EmbedGuide';
 import { addressOnly, popupAllowed } from './snippets';
@@ -341,14 +341,6 @@ export function SharePanel({
     }
     await copyMsg(text);
   };
-  const AccessIcon =
-    access.access.mode === 'password'
-      ? KeyRound
-      : access.access.mode === 'invite'
-        ? Mail
-        : access.access.mode === 'domain'
-          ? AtSign
-          : Globe;
   // « Page de la démo » : la page propre à la démo (à ne pas confondre avec le catalogue public de
   // l'espace) ; « Fichiers » : l'export produit un fichier, hors de l'accès
   const groups: Array<{ label?: string; modes: ShareMode[] }> = [
@@ -434,18 +426,6 @@ export function SharePanel({
           <h3 id="shd-mode" tabIndex={-1}>
             {t(`share.modeName.${mode}`)}
           </h3>
-          {/* L'accès vaut pour tous les moyens de partage : il est rappelé en tête de chaque mode */}
-          {mode !== 'acces' && mode !== 'lien' && (
-            <span className="shd-access">
-              <AccessIcon aria-hidden="true" />
-              <span className="shd-access__txt">{t(`access.mode.${access.access.mode}`)}</span>
-              {editable && (
-                <button type="button" className="fd-btn fd-btn--sm" onClick={() => onView('acces')}>
-                  {t('share.editAccess')}
-                </button>
-              )}
-            </span>
-          )}
           <button
             type="button"
             className="fd-btn fd-btn--ghost fd-btn--icon shd-close"
@@ -499,33 +479,11 @@ export function SharePanel({
                   24 px entre les sections.
                 */}
                 <div className="shl-secs">
-                  <div className="shl-access">
-                    <span className="shl-access__tile">
-                      <AccessIcon aria-hidden="true" />
-                    </span>
-                    <span className="shl-access__tx">
-                      <b>{t(`access.mode.${access.access.mode}`)}</b>
-                      <small>{t(`access.modeHelp.${access.access.mode}`)}</small>
-                      {editable && (
-                        <button
-                          type="button"
-                          className="link-button shl-access__link"
-                          onClick={() => onView('acces')}
-                        >
-                          {t('share.changeAccess')}
-                        </button>
-                      )}
-                    </span>
-                    {editable && (
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--sm shl-access__btn"
-                        onClick={() => onView('acces')}
-                      >
-                        {t('share.changeAccess')}
-                      </button>
-                    )}
-                  </div>
+                  <AccessBand
+                    mode={access.access.mode}
+                    editable={editable}
+                    onChange={() => onView('acces')}
+                  />
                   <div className="shl-sec">
                     <span className="shl-label" aria-hidden="true">
                       {t('share.demoLink')}
@@ -649,6 +607,8 @@ export function SharePanel({
 
             {tab === 'embed' && (
               <section id="sh-panel-embed" aria-labelledby="shd-mode">
+                {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
+                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
                 <EmbedPanel
                   url={publicUrl}
                   demoId={demo.id}
@@ -679,6 +639,8 @@ export function SharePanel({
 
             {tab === 'perso' && (
               <section id="sh-panel-perso" aria-labelledby="shd-mode">
+                {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
+                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
                 {/* §1.3 : mode sobre. Recherche, liste (destinataire, date, vues) ; « Créer un lien » et
                     « Importer (CSV) » sous la liste. */}
                 {links.length > 0 && (
@@ -911,6 +873,8 @@ export function SharePanel({
             )}
             {tab === 'page' && (
               <section id="sh-panel-page" aria-labelledby="shd-mode">
+                {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
+                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
                 <PublicPagePanel
                   demoId={demo.id}
                   demoTitle={demo.title}
@@ -1396,34 +1360,7 @@ function NewLinkDialog({
               ))}
             </datalist>
           </div>
-          {variables.length > 0 && (
-            <div className="grid sh-vars">
-              {variables.map((v) => (
-                <div key={v.id} className="field">
-                  <label htmlFor={`sh-v-${v.key}`}>
-                    <span className="t-mono">{`{{${v.key}}}`}</span>{' '}
-                    <span className="opt">{t('plans.optional')}</span>
-                  </label>
-                  <input
-                    id={`sh-v-${v.key}`}
-                    className="input"
-                    maxLength={200}
-                    placeholder={v.default_value}
-                    value={values[v.key] ?? ''}
-                    onChange={(e) => setValues({ ...values, [v.key]: e.target.value })}
-                    aria-invalid={err[v.key] ? true : undefined}
-                  />
-                  {err[v.key] && (
-                    <span className="error-msg">
-                      <CircleAlert aria-hidden="true" />
-                      {err[v.key]}
-                    </span>
-                  )}
-                  {v.key === 'email' && <span className="help">{t('share.pp.emailHelp')}</span>}
-                </div>
-              ))}
-            </div>
-          )}
+          <LinkVarFields variables={variables} values={values} errors={err} onChange={setValues} />
           <PersonalPageFields
             draft={pp}
             onChange={setPp}
@@ -1431,6 +1368,7 @@ function NewLinkDialog({
             members={members}
             datasetRows={datasetRows}
             values={values}
+            variables={variables}
             demoTitle={demoTitle}
             onEnablePublicPage={onEnablePublicPage}
             errors={ppErr}

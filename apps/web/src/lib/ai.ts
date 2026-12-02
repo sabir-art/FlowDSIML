@@ -44,6 +44,19 @@ export interface AiStatus {
   unavailable?: AiFeature[];
 }
 
+/**
+ * L48-B §5 : date de remise à zéro des quotas du mois, le 1er du mois suivant. On prend celle de l'état
+ * (`renewsOn`, « AAAA-MM-JJ », lue comme une date locale, sans décalage de fuseau) si elle est encore à
+ * venir ; sinon on la calcule depuis aujourd'hui (le 1er janvier de l'année suivante en décembre).
+ */
+export function quotaRenewal(renewsOn: string | null | undefined, now: Date = new Date()): Date {
+  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(renewsOn ?? '');
+  if (!m) return next;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d > now ? d : next;
+}
+
 /** Secondes restantes ce mois-ci pour la voix ou les sous-titres (null : quota non défini). */
 export function audioLeft(s: AiStatus | null, feature: AiFeature): number | null {
   if (!s) return null;

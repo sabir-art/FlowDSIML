@@ -657,14 +657,18 @@ async function stopVideo(): Promise<RecordingStatus> {
 
 /**
  * L60 §2 : pause des captures (clics, HTML), depuis la barre, le popup ou Alt + Maj + P. Les barres des
- * onglets suivis sont prévenues. Un même geste peut arriver deux fois (raccourci de Chrome et de la page) :
- * une seule bascule par 400 ms.
+ * onglets suivis sont prévenues. Le raccourci peut arriver deux fois (raccourci de Chrome et de la page) :
+ * une seule bascule clavier par 400 ms. Un clic (barre, popup) bascule toujours : Pause puis Reprendre en
+ * moins de 400 ms ne doit pas laisser la capture en pause (e2e ajout, masqué jusqu'au pipefail de la CI).
  */
-let lastPauseToggle = 0;
-async function togglePaused() {
+let lastKeyToggle = 0;
+async function togglePaused(key = false) {
   const s = await getState();
-  if (!s.recording || Date.now() - lastPauseToggle < 400) return s;
-  lastPauseToggle = Date.now();
+  if (!s.recording) return s;
+  if (key) {
+    if (Date.now() - lastKeyToggle < 400) return s;
+    lastKeyToggle = Date.now();
+  }
   const next = await setState({ paused: !s.paused });
   const ids = new Set([s.tabId, ...(s.tabs ?? []).map((t) => t.id)]);
   for (const id of ids)
@@ -1206,11 +1210,11 @@ export default defineBackground(() => {
         if (cmd === 'rec-mark' && s.tabId !== null)
           void browser.tabs.sendMessage(s.tabId, { type: 'fd:html-capture' }).catch(() => undefined);
         if (cmd === 'rec-stop') void stop();
-        if (cmd === 'rec-pause') void togglePaused();
+        if (cmd === 'rec-pause') void togglePaused(true);
         return;
       }
       if (cmd === 'rec-pause')
-        void (s.mode === 'video' ? onVideoBar({ type: 'fd:video-pause' }) : togglePaused());
+        void (s.mode === 'video' ? onVideoBar({ type: 'fd:video-pause' }) : togglePaused(true));
       if (cmd === 'rec-mark') void onVideoBar({ type: 'fd:video-mark', label: '', manual: true });
       if (cmd === 'rec-stop') void onVideoBar({ type: 'fd:video-stop' });
     });
@@ -1284,7 +1288,9 @@ export default defineBackground(() => {
     if (m.type === 'fd:stop') return stop();
     if (m.type === 'fd:pause')
       return getState().then((s) =>
-        s.mode === 'video' ? onVideoBar({ type: 'fd:video-pause' }) : togglePaused(),
+        s.mode === 'video'
+          ? onVideoBar({ type: 'fd:video-pause' })
+          : togglePaused(!!(m as { key?: boolean }).key),
       );
     if (m.type === 'fd:cancel') return cancel();
     return undefined;

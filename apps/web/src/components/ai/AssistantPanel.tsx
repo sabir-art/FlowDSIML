@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { OrbState } from '@flowdsiml/orb';
 import { Orb } from '../Orb';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
+import { FileText, History, Sparkles } from 'lucide-react';
 import { Composer } from '@flowdsiml/ui';
 import type { DemoEditor } from '../../pages/editor/useDemoEditor';
 import { asSettings } from '../../pages/editor/types';
@@ -18,7 +18,12 @@ import {
 } from '../../lib/ai';
 import { ModelPicker } from './ModelPicker';
 import { mentionModelLabel } from './modelMention';
-import { markAiApplied, useBlockText } from './AiWrite';
+import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
+import { AiSpellAll } from './AiSpellAll';
+import { useAiQuotaGate } from './AiQuotaDialog';
+import type { StepRow } from '../../pages/editor/types';
+import { VarText } from '../VarChip';
+import { useVarCatalog } from '../../lib/varCatalog';
 import './ai.css';
 
 type Change = { id: string; text: string; before: string; n: number; state?: 'applied' | 'ignored' };
@@ -60,13 +65,23 @@ export function AssistantPanel({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  // L46 : nom des variables (catalogue : prédéfinies et variables de l'espace) pour les pastilles
+  const catalog = useVarCatalog(editor.variables);
+  const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
   const toast = useToast();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
+  const quotaGate = useAiQuotaGate(status);
   const lang = asSettings(editor.demo!.settings).locale ?? 'fr';
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
+  const [spellAll, setSpellAll] = useState(false);
+  // Recette INSPECTOR-01 v1.1 du 01/12 : la rédaction assistée du texte de la bulle (L30-02) vit dans l'Assistant
+  const curStep = editor.steps[stepIndex];
+  const bubbleHs = curStep
+    ? editor.hotspots.filter((h) => h.step_id === curStep.id).sort((a, b) => a.position - b.position)[0]
+    : undefined;
   // Planche 3 : modèle demandé (« Auto » par défaut), gardé tant que le panneau est ouvert
   const [chosen, setModel] = useState<AiModelChoice>('auto');
   // L41 étape 4 : menu lu sur le serveur ; un modèle retiré du menu revient à Auto
@@ -114,6 +129,8 @@ export function AssistantPanel({
   const send = async (text: string) => {
     const q = text.trim();
     if (!q || busy) return;
+    // L48-B §5 : quota du mois épuisé, « Limite atteinte » ; la demande reste dans le champ
+    if (quotaGate.gate('assistant')) return;
     const b = aiBlock(status, 'assistant');
     const history = [...msgs, { role: 'user', text: q } as Msg];
     setMsgs(history);
@@ -164,10 +181,14 @@ export function AssistantPanel({
       ]);
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return orbTo('stopped');
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        orbTo('stopped');
+        return quotaGate.show('assistant', e.renewsOn);
+      }
       orbTo('error');
       const msg =
-        e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')
-          ? blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status)
+        e instanceof AiRequestError && e.code === 'AI_QUOTA_USER'
+          ? blockText('userQuota', status)
           : e instanceof AiRequestError && e.code === 'UNAVAILABLE'
             ? blockText('unavailable', status)
             : t('ai.error');
@@ -186,12 +207,17 @@ export function AssistantPanel({
   const lead = msgs.length ? document.getElementById('ed-tool-lead') : null;
   return (
     <div className="ai-assistant">
-      {lead && createPortal(<Orb state={orb} size={28} className="ai-as-orb-sm" />, lead)}
-      <p className="t-caption muted ai-as-context">
-        {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
-      </p>
-      <p className="fd-composer__context ai-as-cleared" id="ai-as-cleared">
-        {t('ai.assistant.cleared')}
+      {quotaGate.dialog}
+      {lead && createPortal(<Orb state={orb} size={24} className="ai-as-orb-sm" />, lead)}
+      {/* Planche v1.1 : le contexte en pastille « Étape n » ; la démo reste lue par le lecteur d'écran */}
+      <p className="ai-as-context">
+        <span className="ai-as-ctx">
+          <FileText aria-hidden="true" />
+          {t('editor.stepN', { n: stepIndex + 1 })}
+        </span>
+        <span className="sr-only">
+          {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
+        </span>
       </p>
       {cut && (
         <p className="ai-as-unavailable" role="status">
@@ -201,7 +227,7 @@ export function AssistantPanel({
       <div className="ai-suggest-body ai-as-log" ref={log} role="log" aria-live="polite" aria-busy={busy}>
         {msgs.map((m, mi) => (
           <div key={mi} className={`ai-as-msg is-${m.role}`}>
-            <p className="ai-as-author">
+            <p className="ai-as-author sr-only">
               {m.role === 'user' ? t('ai.assistant.you') : t('ai.assistant.name')}
             </p>
             <p
@@ -213,16 +239,22 @@ export function AssistantPanel({
             {m.role === 'assistant' &&
               m.changes.map((c, ci) => (
                 <div key={ci} className="ai-preview" role="group" aria-label={t('ai.write.step', { n: c.n })}>
-                  <h4>{t('ai.write.step', { n: c.n })}</h4>
+                  <h4>
+                    {t('ai.write.step', { n: c.n })}
+                    {/^h:.*:body$/.test(c.id) && (
+                      <span className="muted"> · {t('ai.assistant.bubbleText')}</span>
+                    )}
+                  </h4>
                   {c.before && (
                     <p className="ai-before">
                       <span className="sr-only">{t('ai.beforeSr')} </span>
-                      {c.before}
+                      {/* L46 (maquette 2c1577f5) : les variables en pastilles, jamais la clé */}
+                      <VarText text={c.before} labelOf={labelOf} />
                     </p>
                   )}
                   <p className="ai-after">
                     <span className="sr-only">{t('ai.afterSr')} </span>
-                    {c.text}
+                    <VarText text={c.text} labelOf={labelOf} />
                   </p>
                   {c.state ? (
                     <p className="t-caption muted">
@@ -269,7 +301,7 @@ export function AssistantPanel({
         ))}
         {busy && (
           <div className="ai-as-msg is-assistant">
-            <p className="ai-as-author">{t('ai.assistant.name')}</p>
+            <p className="ai-as-author sr-only">{t('ai.assistant.name')}</p>
             <p className="ai-after">{t('ai.assistant.busy')}</p>
             <div className="ai-progress" aria-hidden="true" />
           </div>
@@ -279,6 +311,38 @@ export function AssistantPanel({
         <div className="ai-as-empty">
           <Orb state={orb} size={96} className="ai-as-orb" />
           <p className="ai-as-empty-t">{t('ai.assistant.emptyTitle')}</p>
+        </div>
+      )}
+      {msgs.length === 0 && bubbleHs && curStep && (
+        <div className="ai-as-write">
+          <AiWrite
+            ws={ws}
+            lang={lang}
+            fieldKey={`hs:${bubbleHs.id}:body`}
+            text={bubbleHs.body}
+            title={bubbleHs.title || curStep.title || ''}
+            onApply={(next, _before, undo) =>
+              editor.batch(() => {
+                editor.updateHotspot(bubbleHs.id, { body: next });
+                editor.updateStep(curStep.id, {
+                  options: {
+                    ...(curStep.options as Record<string, unknown>),
+                    aiText: undo ? undefined : true,
+                  } as unknown as StepRow['options'],
+                });
+              })
+            }
+            onAll={() => !quotaGate.gate('write') && setSpellAll(true)}
+          />
+          {spellAll && (
+            <AiSpellAll
+              editor={editor}
+              ws={ws}
+              lang={lang}
+              onClose={() => setSpellAll(false)}
+              onQuota={(r) => quotaGate.show('write', r)}
+            />
+          )}
         </div>
       )}
       {msgs.length === 0 && (
@@ -327,6 +391,10 @@ export function AssistantPanel({
           />
         )}
       />
+      <p className="fd-composer__context ai-as-cleared" id="ai-as-cleared">
+        <History aria-hidden="true" />
+        {t('ai.assistant.cleared')}
+      </p>
     </div>
   );
 }

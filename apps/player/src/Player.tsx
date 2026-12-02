@@ -50,9 +50,6 @@ import {
   RotateCw,
   ImageOff,
   ZoomIn,
-  Captions,
-  Volume2,
-  VolumeX,
 } from 'lucide-preact';
 import {
   abVariant,
@@ -81,6 +78,7 @@ import { GuideBubble, GuidePill, ring } from './SandboxGuide';
 import { advance, GUIDE_START, guideKey, guidePath, guideView, readGuide, type GuideState } from './guide';
 import { InfoDialog } from './InfoDialog';
 import { VoiceLine, VoiceLineContext, type VoiceLineState } from './VoiceLine';
+import { VoiceBarLead, VoiceBarMute, VoiceBarTail, type VoiceBarProps } from './VoiceBar';
 import type { PlayerOrb as PlayerOrbType } from './PlayerOrb';
 import { GlossaryDrawer, GlossaryTip } from './Glossary';
 import { Quiz, ringVars } from './Quiz';
@@ -776,7 +774,21 @@ export function Player({
     if (!a) return;
     if (a.paused) void a.play().catch(() => undefined);
     else a.pause();
-  }
+  } // Boutons de la voix off dans la barre du lecteur (VoiceBar.tsx)
+  const voiceBar: VoiceBarProps = {
+    voice: !!voice,
+    inBar: !!voice && !voiceHosted && !orbMode,
+    soundOn,
+    playing: voicePlaying,
+    muted: voiceMuted,
+    cc: voiceCc,
+    onSound: enableSound,
+    onToggle: toggleVoice,
+    onMute: toggleMute,
+    onCc: () => setVoiceCc(!voiceCc),
+    t: t.voice,
+  };
+
   // L62 §3 : le choix « Couper le son » s'applique à la piste de chaque étape
   useEffect(() => {
     if (voiceRef.current) voiceRef.current.muted = voiceMuted;
@@ -1672,23 +1684,7 @@ export function Player({
           >
             <ArrowRight {...ICON} />
           </button>
-          {voice && !voiceHosted && !orbMode && !soundOn && (
-            <button class="p-sound-btn" onClick={enableSound}>
-              <Volume2 {...ICON} />
-              {t.voice.enableSound}
-            </button>
-          )}
-          {voice && !voiceHosted && !orbMode && soundOn && (
-            <button
-              class="p-icon-btn p-icon-btn--ghost p-voice-toggle"
-              onClick={toggleVoice}
-              aria-label={voicePlaying ? t.voice.pause : t.voice.listen}
-              aria-keyshortcuts="K"
-              aria-description={t.voice.keys}
-            >
-              {voicePlaying ? <Pause {...ICON} /> : <Volume2 {...ICON} />}
-            </button>
-          )}
+          <VoiceBarLead {...voiceBar} />
           {m.spotlight && (
             // EXT-02 §6.3 : le visiteur peut couper le projecteur (choix gardé pour la session de lecture)
             <button
@@ -1700,29 +1696,9 @@ export function Player({
               <Flashlight {...ICON} />
             </button>
           )}
-          {voice && !voiceHosted && !orbMode && soundOn && (
-            <button
-              class="p-icon-btn p-icon-btn--ghost p-mute"
-              onClick={toggleMute}
-              aria-pressed={voiceMuted}
-              aria-label={t.voice.mute}
-              aria-keyshortcuts="M"
-            >
-              {voiceMuted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
-            </button>
-          )}
-          {voice && !voiceHosted && !orbMode && (
-            <button
-              class="p-icon-btn p-icon-btn--ghost p-cc"
-              onClick={() => setVoiceCc(!voiceCc)}
-              aria-pressed={voiceCc}
-              aria-label={t.voice.captions}
-              aria-keyshortcuts="C"
-            >
-              <Captions {...ICON} />
-            </button>
-          )}
+          <VoiceBarTail {...voiceBar} />
           <span class="p-sep" aria-hidden="true" />
+          <VoiceBarMute {...voiceBar} />
           <button
             class="p-icon-btn p-icon-btn--ghost p-lang"
             onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
@@ -1759,6 +1735,7 @@ export function Player({
             onCc={() => setVoiceCc((c) => !c)}
             dark={dark}
             look={m.voice.orbLook}
+            place={m.voice.orbPlace}
             labels={{
               play: t.voice.orbPlay,
               pause: t.voice.orbPause,

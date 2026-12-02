@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
-import { AiRequestError, aiBlock, audioLeft, callAi, useAiStatus } from '../../../lib/ai';
+import { AiRequestError, audioLeft, callAi, useAiStatus } from '../../../lib/ai';
 import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../../../components/ai/AiAudio';
 import { AudioLine } from './AudioLine';
 import { VoicePicker } from './VoicePicker';
 import { Help, Region } from '../../../components/inspector/Inspector';
+import { Flag } from '../../../components/inspector/Flag';
+import { Select } from '@flowdsiml/ui';
 import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
+import { VoicePreview } from './VoicePreview';
+import { useAiQuotaGate } from '../../../components/ai/AiQuotaDialog';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 
 /**
@@ -17,6 +21,12 @@ import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
  * transcription, variables lues avec leur valeur par défaut), voix (la langue est celle de la démo),
  * aperçu, puis « Régénérer » ou « Utiliser ». Rien n'est appliqué à l'étape avant « Utiliser ».
  */
+/** Langues de la synthèse proposées (celles des copies traduites de la démo). */
+const TTS_LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'];
+
+/** Refus du serveur pour quota du mois (requêtes ou voix de synthèse). */
+const isQuotaError = (e: AiRequestError) => e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_AUDIO';
+
 export function VoiceGenerate({
   ws,
   lang,
@@ -62,6 +72,9 @@ export function VoiceGenerate({
   const { t, i18n } = useTranslation();
   const at = useAudioText();
   const { status } = useAiStatus(ws);
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Générer » et l'aperçu restent actifs et
+  // ouvrent « Limite atteinte »
+  const quotaGate = useAiQuotaGate(status);
   // L62 §1 : catalogue des variables du texte lu (pastilles)
   const catalog = useVarCatalog(variables);
   const [text, setText] = useState(initialText);
@@ -72,17 +85,29 @@ export function VoiceGenerate({
   const [message, setMessage] = useState('');
   // raw : texte avec ses variables ({{company}}), gardé tel quel comme transcription (sous-titres du visiteur)
   const [res, setRes] = useState<{ path: string; durationMs: number; url: string; raw: string } | null>(null);
-  const { voices, aliases, ready } = useVoiceList(ws, lang);
+  // L62 §1 / INSPECTOR-01 : langue de la synthèse, celle de la démo par défaut
+  const [ttsLang, setTtsLang] = useState(lang);
+  useEffect(() => setTtsLang(lang), [lang]);
+  const { voices, aliases, ready } = useVoiceList(ws, ttsLang);
   useEffect(() => {
     if (ready) setVoice((cur) => pickVoice(voices, aliases, cur)?.id ?? cur);
   }, [ready, voices, aliases]);
   const ctrl = useRef<AbortController | null>(null);
   // Aperçu non utilisé : le fichier est retiré en quittant « Générer »
   const pending = useRef<string | null>(null);
+  /**
+   * L62 §1.4 : aperçu écouté avant de générer, gardé pour le texte, la langue et la voix qui l'ont produit
+   * (`key`). Son fichier est retiré quand il ne sert plus ; « Générer » le reprend s'il vaut toujours.
+   */
+  const [pv, setPv] = useState<{ key: string; path: string; url: string; durationMs: number } | null>(null);
+  const [pvBusy, setPvBusy] = useState(false);
+  const pvPath = useRef<string | null>(null);
+  pvPath.current = pv?.path ?? null;
   useEffect(
     () => () => {
       ctrl.current?.abort();
       if (pending.current) void supabase.storage.from('voices').remove([pending.current]);
+      if (pvPath.current) void supabase.storage.from('voices').remove([pvPath.current]);
     },
     [],
   );
@@ -90,19 +115,23 @@ export function VoiceGenerate({
   const txt = bound ? bound.text : text;
   const spoken = withDefaults(txt, variables);
   const est = estimateSeconds(spoken);
+  const pvKey = JSON.stringify([spoken, ttsLang, voice]);
+  const pvNow = pv && pv.key === pvKey ? pv : null;
   const left = audioLeft(status, 'voice');
   const tooMuch = left != null && left > 0 && est > left;
   const firstVar = variables.find((v) => txt.includes(`{{${v.key}`));
-  // Quota atteint : message et date de remise à zéro dès l'ouverture, sans envoi
-  const quota = aiBlock(status, 'voice') === 'quota' ? at.block('voice', status) : '';
   const busy = phase === 'busy';
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
-  const langName = langLabel(lang, i18n.language);
+  const langName = (code: string) => {
+    const n = langLabel(code, i18n.language);
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  };
 
   const run = async (req?: { text: string; voice: string }) => {
     const raw = req?.text ?? txt;
     const said = withDefaults(raw, variables);
     const who = req?.voice ?? voice;
+    if (quotaGate.gate('voice')) return;
     const blocked = at.block('voice', status);
     if (blocked) {
       setMessage(blocked);
@@ -112,6 +141,13 @@ export function VoiceGenerate({
     pending.current = null;
     setRes(null);
     onRememberVoice(who);
+    // L62 §1.4 : l'aperçu écouté vaut pour ce texte, cette langue et cette voix : il devient la voix générée
+    if (pv && pv.key === JSON.stringify([said, ttsLang, who])) {
+      pending.current = pv.path;
+      setRes({ path: pv.path, durationMs: pv.durationMs, url: pv.url, raw });
+      setPv(null);
+      return setPhase('ready');
+    }
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
@@ -120,7 +156,7 @@ export function VoiceGenerate({
       const r = await callAi<{ path: string; durationMs: number }>(
         ws,
         'voice',
-        lang,
+        ttsLang,
         { stepId, text: said, voice: who, speed: 'normal' },
         c.signal,
       );
@@ -130,8 +166,48 @@ export function VoiceGenerate({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('idle');
+      if (e instanceof AiRequestError && isQuotaError(e)) {
+        setPhase('idle');
+        return quotaGate.show('voice', e.renewsOn, e.code === 'AI_QUOTA_AUDIO');
+      }
       setMessage(at.error(e, 'voice', status));
       setPhase('error');
+    }
+  };
+  /** L62 §1.4 : aperçu au clic ; un nouvel appel seulement si le texte, la langue ou la voix ont changé. */
+  const preview = async (): Promise<string | null> => {
+    if (pvNow) return pvNow.url;
+    if (quotaGate.gate('voice')) return null;
+    const blocked = at.block('voice', status);
+    if (blocked) {
+      setMessage(blocked);
+      setPhase('error');
+      return null;
+    }
+    const key = pvKey;
+    setPvBusy(true);
+    try {
+      const r = await callAi<{ path: string; durationMs: number }>(ws, 'voice', ttsLang, {
+        stepId,
+        text: spoken,
+        voice,
+        speed: 'normal',
+      });
+      const { data } = await supabase.storage.from('voices').createSignedUrl(r.path, 3600);
+      if (pvPath.current) void supabase.storage.from('voices').remove([pvPath.current]);
+      const url = data?.signedUrl ?? '';
+      setPv({ key, path: r.path, url, durationMs: r.durationMs });
+      return url || null;
+    } catch (e) {
+      if (e instanceof AiRequestError && isQuotaError(e)) {
+        quotaGate.show('voice', e.renewsOn, e.code === 'AI_QUOTA_AUDIO');
+        return null;
+      }
+      setMessage(at.error(e, 'voice', status));
+      setPhase('error');
+      return null;
+    } finally {
+      setPvBusy(false);
     }
   };
   // Demande venue de la transcription : texte et voix repris, génération lancée tout de suite
@@ -162,6 +238,7 @@ export function VoiceGenerate({
 
   return (
     <>
+      {quotaGate.dialog}
       <span className="sr-only" role="status">
         {phase === 'ready' ? t('ai.ready') : ''}
       </span>
@@ -170,6 +247,8 @@ export function VoiceGenerate({
         <VarTextField
           id={`vo-gt-${stepId}`}
           plain
+          stacked
+          addable={false}
           hideCount
           rows={3}
           label={t('editor.voice.readText')}
@@ -187,6 +266,8 @@ export function VoiceGenerate({
                         value: firstVar.default_value || t('ai.voice.varsExample'),
                       })
                     : '',
+                  // INSPECTOR-01 §3.4 : la mention de confidentialité est dans l'aide, sans nom de fournisseur
+                  t('ai.voice.notice'),
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -213,22 +294,33 @@ export function VoiceGenerate({
       </div>
       {/* Région commune « Synthèse » : la langue et la voix forment un tout ; l'action est posée 12 px dessous */}
       <Region title={t('editor.voice.synthesis')}>
+        {/* Planche v1.1 : liste compacte, drapeau (SVG) et nom de la langue */}
         <div className="field">
-          <span className="t-label" id={`vo-gl-${stepId}`}>
-            {t('editor.voice.language')}
-          </span>
-          <span className="insp-value" aria-labelledby={`vo-gl-${stepId}`} role="note">
-            {langName.charAt(0).toUpperCase() + langName.slice(1)}
+          <label htmlFor={`vo-gl-${stepId}`}>{t('editor.voice.language')}</label>
+          <span className="insp-flagsel">
+            <Flag lang={ttsLang} />
+            <Select
+              id={`vo-gl-${stepId}`}
+              size="sm"
+              disabled={busy}
+              value={ttsLang}
+              onChange={(e) => setTtsLang(e.target.value)}
+            >
+              {Array.from(new Set([lang, ...TTS_LANGS])).map((c) => (
+                <option key={c} value={c}>
+                  {langName(c)}
+                </option>
+              ))}
+            </Select>
           </span>
         </div>
         <div className="field">
           <span className="t-label" id={`vo-gv-${stepId}`}>
             {t('ai.voice.voice')}
-            <Help text={t('ai.voice.notice')} />
           </span>
           <VoicePicker
             ws={ws}
-            lang={lang}
+            lang={ttsLang}
             voices={voices}
             value={voice}
             disabled={busy}
@@ -236,6 +328,14 @@ export function VoiceGenerate({
             onChange={setVoice}
           />
         </div>
+        <VoicePreview
+          id={`vo-pv-${stepId}`}
+          src={pvNow?.url ?? null}
+          durationMs={pvNow?.durationMs ?? est * 1000}
+          busy={pvBusy}
+          disabled={busy || !spoken.trim() || tooMuch}
+          onRequest={preview}
+        />
       </Region>
       {phase === 'ready' && res && hasVoice && (
         // L62 §6 : une voix est en place ; la voix générée attend le choix (carte commune aux 3 sources)
@@ -278,14 +378,14 @@ export function VoiceGenerate({
           <div className="vo-indet" aria-hidden="true" />
         </div>
       )}
-      {tooMuch && !quota && (
+      {tooMuch && (
         <p className="vo-alert" role="alert">
           {at.over(left!, est)}
         </p>
       )}
-      {(quota || phase === 'error') && (
+      {phase === 'error' && (
         <p className="vo-alert" role="alert">
-          {quota || message}
+          {message}
         </p>
       )}
       {hasVoice && !bound && phase !== 'ready' && <p className="vo-help">{t('editor.voice.keepsVoice')}</p>}
@@ -316,7 +416,7 @@ export function VoiceGenerate({
         <button
           type="button"
           className="btn btn-secondary vo-wide insp-act"
-          disabled={!spoken.trim() || tooMuch || !!quota}
+          disabled={!spoken.trim() || tooMuch}
           data-tip={t('editor.voice.regenVoiceHelp')}
           onClick={() => void run()}
         >
@@ -327,7 +427,7 @@ export function VoiceGenerate({
         <button
           type="button"
           className="btn btn-primary btn-sm vo-wide insp-act"
-          disabled={!spoken.trim() || tooMuch || !!quota}
+          disabled={!spoken.trim() || tooMuch}
           onClick={() => void run()}
         >
           {phase === 'error' ? t('ai.retry') : t('ai.voice.go')}

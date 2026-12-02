@@ -1,4 +1,4 @@
-import { DEFAULT_FRAME } from '@flowdsiml/manifest';
+import { DEFAULT_FRAME, ORB_PLACES } from '@flowdsiml/manifest';
 import { asOps } from './html/htmlModel';
 import type { StepRow } from './types';
 import { MANIFEST_SCHEMA_VERSION, manifestSchema, type Manifest } from '@flowdsiml/manifest';
@@ -58,6 +58,13 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
         settings.voice?.orbLook === 'medallion' || settings.voice?.orbLook === 'pearl'
           ? settings.voice.orbLook
           : 'aura',
+      // L62 : coin choisi pour l'orbe (comme à la publication : seulement avec le lecteur Orbe)
+      orbPlace:
+        settings.voice?.player === 'orb' &&
+        ORB_PLACES.includes(settings.voice.orbPlace ?? 'auto') &&
+        settings.voice.orbPlace
+          ? settings.voice.orbPlace
+          : 'auto',
     },
     publishedAt: new Date().toISOString(),
     // L25-03 : cadre par défaut tant qu'il n'a pas été réglé (comme à la publication)

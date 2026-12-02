@@ -1,7 +1,7 @@
 /** L12 : gains rapides de l'éditeur (libellés, style, rechercher-remplacer, annulation, raccourcis). */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
-const { openTool } = require('./editor-rail.cjs');
+const { openTool, openHsFolds } = require('./editor-rail.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -32,6 +32,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.goto(`${BASE}/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit`);
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
+  await openHsFolds(page);
   await page.waitForSelector('#hs-next');
 
   // L12-05 : libellés des boutons, montrés tout de suite dans la bulle du canevas
@@ -51,6 +52,8 @@ const SHOTS = process.env.SHOTS_DIR;
 
   // L12-03 : appliquer le style à toutes les étapes, puis Ctrl Z (une seule annulation)
   await page.locator('[data-canvas-item]').first().click();
+  // Recette INSPECTOR-01 v1.1 du 01/12 : dans « Boutons de la bulle » du panneau Étape
+  await openHsFolds(page);
   await page.getByRole('button', { name: 'Appliquer à toutes les étapes…' }).click();
   await page.waitForSelector('.modal');
   ok(
@@ -94,10 +97,25 @@ const SHOTS = process.env.SHOTS_DIR;
     hs('h2').title === 'Ouvrir le tableau' && hs('h2').body === 'Le tableau mensuel de {{company}}',
     'L12-04 : tout remplacer, variables intactes',
   );
+  // L46 (recette du 02/12) : la clé est acceptée en saisie et la variable trouvée entière, mais elle
+  // s'affiche en pastille (jamais « {{…}} ») et n'est jamais remplacée
   await page.fill('#find-q', 'company');
+  const res = page.locator('.find ul');
   ok(
-    (await page.locator('.find .count').textContent()).includes('0 sur\u00a00'),
-    'L12-04 : une variable n’est jamais un résultat',
+    /^1 sur\s\d/.test(await page.locator('.find .count').textContent()) &&
+      (await res.locator('mark .var-chip').count()) === (await res.locator('li').count()) &&
+      !/\{\{/.test(await res.innerText()) &&
+      (await page.getByRole('button', { name: 'Remplacer', exact: true }).isDisabled()) &&
+      (await page.getByRole('button', { name: /Tout remplacer/ }).isDisabled()),
+    'L12-04 et L46 : une variable se trouve par sa clé, en pastille, sans jamais être remplacée',
+  );
+  await page.fill('#find-q', 'entreprise');
+  ok(
+    /^1 sur\s\d/.test(await page.locator('.find .count').textContent()) &&
+      /Les variables comme .*Prénom du visiteur.* ne sont jamais modifiées/.test(
+        await page.locator('.find-help').innerText(),
+      ),
+    'L46 : recherche par le nom de la variable ; aide avec « Prénom du visiteur »',
   );
   await page.keyboard.press('Escape');
   await page.waitForSelector('.find', { state: 'detached' });
@@ -110,16 +128,40 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.keyboard.press('?');
   await page.waitForSelector('.kb-modal');
   ok((await page.locator('.kb-grid section').count()) === 4, 'L12-06 : quatre groupes de raccourcis');
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/l12-keys.png` });
+  ok(
+    (await page.locator('.kb-modal').innerText()).includes('Outil zoom'),
+    'L12-06 : Z listé dans les raccourcis',
+  );
+  if (SHOTS) await page.waitForTimeout(500).then(() => page.screenshot({ path: `${SHOTS}/l12-keys.png` }));
   await page.keyboard.press('Escape');
   await page.waitForSelector('.kb-modal', { state: 'detached' });
+  await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('h');
   ok(
-    (await page.getByRole('button', { name: /hotspot/i, pressed: true }).count()) >= 1,
+    // Outil actif : le canevas passe en mode « placer un hotspot » (ou un bouton d'outil enfoncé)
+    (await page.locator('.canvas-frame.tool-hotspot').count()) === 1 ||
+      (await page.getByRole('button', { name: /hotspot/i, pressed: true }).count()) >= 1,
     'L12-06 : H active l’outil hotspot',
   );
 
   await page.keyboard.press('Escape');
+  // L12-06 : Z ouvre l'outil Zoom du rail, mais pas pendant la saisie
+  const zoomBtn = page.locator('.ed-rail button[data-tool="zoom"]');
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('z');
+  ok((await zoomBtn.getAttribute('aria-pressed')) === 'true', 'L12-06 : Z ouvre l’outil Zoom');
+  if (SHOTS) {
+    await page.locator('.ed-rail button[data-tool="blur"]').hover();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${SHOTS}/l12-zoom-z.png` });
+  }
+  await zoomBtn.click();
+  await page.keyboard.press('Control+f');
+  await page.locator('.find input').first().focus();
+  await page.keyboard.press('z');
+  ok((await zoomBtn.getAttribute('aria-pressed')) !== 'true', 'L12-06 : Z inactif pendant la saisie');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => document.activeElement?.blur?.());
 
   // L12-01 : masque opaque (outil B, Aplat, couleur, texte), puis toutes les étapes
   // L48-E §4 : B ouvre la fenêtre « Flou », avec son propre canevas
@@ -132,7 +174,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.2, { steps: 5 });
   await page.mouse.up();
   await page.waitForSelector('.blur-panel');
-  await page.getByRole('radio', { name: 'Aplat' }).click();
+  await page.getByRole('radio', { name: 'Masque' }).click();
   await page.getByRole('button', { name: 'Blanc' }).click();
   await page.fill('#mk-t', 'Donnée masquée');
   await page.waitForTimeout(900);
@@ -146,6 +188,8 @@ const SHOTS = process.env.SHOTS_DIR;
     'L12-01 : étiquette « Masque » sur le canevas',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/l12-mask.png` });
+  // INSPECTOR-01 v1.1 : la portée est dans « Forme, teinte et position » (repliée)
+  await page.locator('.blur-panel .insp-fold').click();
   await page.getByRole('switch', { name: 'Appliquer à toutes les étapes' }).check();
   await page.waitForTimeout(900);
   ok(

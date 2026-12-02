@@ -510,14 +510,17 @@ jobs:
           cat /tmp/web.log /tmp/player.log; exit 1
       - name: Publication puis lecture (publish-player)
         run: |
+          set -o pipefail
           cd apps/web && node e2e/publish-player.e2e.cjs | tee /tmp/e2e.log
           ! grep -q '^NOT OK' /tmp/e2e.log
       - name: Robustesse du lecteur (réseau coupé ou lent, démo supprimée, vidéo absente, 200 étapes)
         run: |
+          set -o pipefail
           cd apps/web && node e2e/player-robustesse.e2e.cjs | tee /tmp/e2e-robustesse.log
           ! grep -q '^NOT OK' /tmp/e2e-robustesse.log
       - name: Accès sur invitation et par domaine e-mail (L39, aucun envoi réel)
         run: |
+          set -o pipefail
           cd apps/web && node e2e/acces-email.e2e.cjs | tee /tmp/e2e-acces.log
           ! grep -q '^NOT OK' /tmp/e2e-acces.log
       # L41 : Console « Modèles IA », menu de l'assistant, modèles gardés par l'espace (fausses clés,
@@ -525,21 +528,25 @@ jobs:
       - name: Console Modèles IA L41 (clés, modèle par fonction, liste de l'assistant, règles d'Auto)
         if: always()
         run: |
+          set -o pipefail
           cd apps/web && node e2e/console-modeles.e2e.cjs | tee /tmp/e2e-console-modeles.log
           ! grep -q '^NOT OK' /tmp/e2e-console-modeles.log
       - name: Menu de l'assistant L41 (pilule Auto, Recommandé, Autres modèles, modèle demandé)
         if: always()
         run: |
+          set -o pipefail
           cd apps/web && node e2e/assistant-modele.e2e.cjs | tee /tmp/e2e-assistant-modele.log
           ! grep -q '^NOT OK' /tmp/e2e-assistant-modele.log
       - name: Modèles gardés par l'espace L41 (Paramètres › Assistance IA, retrait seulement)
         if: always()
         run: |
+          set -o pipefail
           cd apps/web && node e2e/assistance-ia-modeles.e2e.cjs | tee /tmp/e2e-assistance-ia-modeles.log
           ! grep -q '^NOT OK' /tmp/e2e-assistance-ia-modeles.log
       - name: Interrupteur activé et désactivé en gris dans l'éditeur d'un lecteur (Voix off, pour toute la démo)
         if: always()
         run: |
+          set -o pipefail
           cd apps/web && node e2e/interrupteur-lecture.e2e.cjs | tee /tmp/e2e-interrupteur.log
           ! grep -q '^NOT OK' /tmp/e2e-interrupteur.log
 
@@ -565,6 +572,7 @@ jobs:
           # Valeur factice : seule la forme du manifeste est contrôlée
           WXT_SUPABASE_ANON_KEY: anon
         run: |
+          set -o pipefail
           cd apps/extension && pnpm build && node e2e/manifeste.cjs | tee /tmp/manifeste.log
           ! grep -q '^NOT OK' /tmp/manifeste.log
       - name: Extension construite pour les tests et faux Supabase
@@ -587,6 +595,7 @@ jobs:
           # Playwright est une dépendance de l'app web
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/html-spa.e2e.cjs | tee /tmp/e2e-ext.log
           ! grep -q '^NOT OK' /tmp/e2e-ext.log
       - name: 'L60 : banc de la capture HTML (6 sites fictifs : tous les états retrouvés, aucun flou à tort, données personnelles masquées, noms lisibles)'
@@ -594,6 +603,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension
           node e2e/banc/serveur.cjs > /tmp/banc.log 2>&1 &
           for i in $(seq 1 30); do
@@ -621,6 +631,7 @@ jobs:
           VITE_APP_ORIGIN: http://localhost:5173
           VITE_EXTENSION_ID: abcdefghijklmnopabcdefghijklmnop
         run: |
+          set -o pipefail
           (cd apps/web && nohup pnpm exec vite --port 5173 --strictPort > /tmp/web.log 2>&1 &)
           (cd apps/player && nohup pnpm exec vite --port 5174 --strictPort > /tmp/player.log 2>&1 &)
           for i in $(seq 1 60); do
@@ -635,6 +646,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/banc/serie.cjs | tee /tmp/banc-serie.log
           ! grep -q '^NOT OK' /tmp/banc-serie.log
           grep -q '^ok - couverture à 100' /tmp/banc-serie.log
@@ -643,6 +655,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/banc/autres-pages.cjs | tee /tmp/banc-autres-pages.log
           ! grep -q '^NOT OK' /tmp/banc-autres-pages.log
           grep -q '^ok - 11. axe' /tmp/banc-autres-pages.log
@@ -651,6 +664,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/burn-audio.e2e.cjs | tee /tmp/e2e-ext-burn-audio.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-burn-audio.log
           grep -q '^ok - vidéo gravée : son audible' /tmp/e2e-ext-burn-audio.log
@@ -659,6 +673,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/popup.e2e.cjs | tee /tmp/e2e-ext-popup.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-popup.log
       - name: Cadre des captures (EXT-02 §5) (barre Page, Élément, Zone ; tracé au clavier ; cadre modifiable à la vérification ; recadrage non destructif)
@@ -666,6 +681,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/cadre.e2e.cjs | tee /tmp/e2e-ext-cadre.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-cadre.log
       - name: Vérifier avant l'envoi (titre, type, pages, six groupes, « Garder » une donnée ou un lien, lien refusé)
@@ -673,6 +689,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/html-verification.e2e.cjs | tee /tmp/e2e-ext-verif.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-verif.log
       - name: Vidéo, masquage en direct (suit le défilement, passe sous un panneau, « Assistant IA » non masqué)
@@ -680,6 +697,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/video-masque.e2e.cjs | tee /tmp/e2e-ext-masque.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-masque.log
       - name: Vérifier la vidéo (zones repérées, Démasquer / Masquer, masque ajouté, préparation puis envoi)
@@ -687,6 +705,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/video-revue.e2e.cjs | tee /tmp/e2e-ext-revue.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-revue.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
@@ -699,6 +718,7 @@ jobs:
           # L'« app » de ce test est l'origine du faux serveur ; construction sans debugger, comme la boutique
           WXT_APP_URL: http://localhost:54400
         run: |
+          set -o pipefail
           cd apps/extension && pnpm build
           node e2e/external.e2e.cjs | tee /tmp/e2e-ext-canal.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-canal.log
@@ -707,5 +727,6 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
+          set -o pipefail
           cd apps/extension && node e2e/ajout.e2e.cjs | tee /tmp/e2e-ext-ajout.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-ajout.log

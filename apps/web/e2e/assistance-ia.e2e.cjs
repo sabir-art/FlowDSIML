@@ -5,6 +5,9 @@
  * Données fictives (faux Supabase, aucun appel au fournisseur). Usage : SHOTS_DIR=… [THEME=dark] node e2e/assistance-ia.e2e.cjs
  */
 const { chromium } = require('playwright');
+const { openTool } = require('./editor-rail.cjs');
+// Recette INSPECTOR-01 v1.1 du 01/12 : la rédaction assistée du texte de la bulle est dans l'Assistant
+const openWrite = (page) => openTool(page, 'assistant');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -47,6 +50,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
   await page.waitForSelector('#hs-body');
+  await openWrite(page);
   // L38-10 : la voix off (sous la bulle) a aussi son entrée IA ; « Rédiger » vient en premier
   const entry = page.locator('.ai-entry').first();
   await entry.waitFor();
@@ -150,6 +154,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
   await page.waitForSelector('#hs-body');
+  await openWrite(page);
   const before = hs('h1').body;
   state.aiDelay = 600;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
@@ -177,7 +182,13 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       .catch(() => false),
     'Annonce « Proposition prête. » (role="status")',
   );
-  ok((await page.locator('.ai-before').textContent()).includes(before), 'Aperçu : avant barré');
+  // L46 (recette du 02/12) : le texte barré montre la variable en pastille, jamais sa clé
+  ok(
+    (await page.locator('.ai-before').textContent()).includes(
+      before.replace(/\{\{company[^}]*\}\}/, 'Nom de l’entreprise'),
+    ) && (await page.locator('.ai-before .var-chip').count()) === (/\{\{/.test(before) ? 1 : 0),
+    'Aperçu : avant barré, variable en pastille',
+  );
   ok(
     (await page.getByText('Généré par IA, à vérifier').count()) === 1,
     'Mention « Généré par IA, à vérifier »',
@@ -189,7 +200,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.getByText('Texte appliqué.').waitFor();
   await page.waitForTimeout(900);
   ok(hs('h1').body === `${before} (proposition)`, 'Appliquer : texte écrit');
-  ok((await page.locator('.ai-badge').count()) === 1, 'Repère « IA » sur le champ');
+  // Repère « IA » de l'étape (affiché sous l'aperçu de la bulle, panneaux Étape et Hotspot)
+  ok(
+    state.tables.steps.find((st) => st.id === hs('h1').step_id)?.options?.aiText === true,
+    'Repère « IA » posé sur l’étape',
+  );
   ok(
     state.tables.steps.find((x) => x.id === 's1').options?.aiText === true,
     'Repère IA enregistré sur l’étape (bilan RGPD)',
@@ -206,7 +221,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.getByRole('menuitem', { name: 'Reformuler plus simplement' }).click();
   await page.getByRole('button', { name: 'Appliquer', exact: true }).waitFor();
   ok(
-    (await page.getByText('La variable {{company}} a disparu de la proposition.').count()) === 1,
+    (await page.getByText('La variable Nom de l’entreprise a disparu de la proposition.').count()) === 1,
     'Avertissement : variable disparue',
   );
   await shot('l30-02-variable');
@@ -240,22 +255,58 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(hs('h2').body === 'Le raport de {{company}} est pret.', 'Appliquer tout : bulle corrigée');
   await page.keyboard.press('Escape');
 
-  // ---- L30-09 quota atteint : l'aperçu affiche le message, sans appel
+  // ---- L30-09 quota atteint, L48-B §5 : « Limite atteinte » avec les chiffres et la remise à zéro, sans appel
+  // Jeu fictif cohérent : quota épuisé (500 sur 500), remise à zéro le 1er du mois suivant
+  const next = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
+  const nextMonth = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(next);
   state.ai.workspaceQuotaReached = true;
+  state.ai.used = state.ai.quota;
+  state.ai.renewsOn = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`;
   await page.goto(`${APP}/#/settings/ai`);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
   await page.locator('.canvas-hotspot').first().click();
+  await openWrite(page);
   const n = state.aiCalls.length;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
   await page.getByRole('menuitem', { name: 'Raccourcir' }).click();
-  await page.getByRole('alert').filter({ hasText: 'Quota d’Assistance IA atteint pour ce mois.' }).waitFor();
+  const full = page.getByRole('dialog', { name: 'Limite atteinte' });
+  await full.waitFor();
+  const fullText = (await full.innerText()).replace(/\s+/g, ' ');
   ok(
-    /Il se renouvelle le 1 décembre 2026\./.test(await page.locator('.ai-preview').textContent()),
-    'Quota : date',
+    /Les demandes à l’assistance IA sont bloquées jusqu’à la remise à zéro\./.test(fullText) &&
+      /Assistance IA : 500 sur 500 requêtes/.test(fullText) &&
+      new RegExp(`Disponible à nouveau le 1er ${nextMonth}\\.`).test(fullText),
+    `Quota : « Limite atteinte », 500 sur 500 et « Disponible à nouveau le 1er ${nextMonth} » (${fullText})`,
   );
   ok(state.aiCalls.length === n, 'Quota atteint : aucune donnée envoyée');
   await shot('l30-09-quota');
+  await full.getByRole('button', { name: 'Fermer' }).click();
+  await full.waitFor({ state: 'detached' });
+  ok(
+    (await page.getByRole('alert').filter({ hasText: 'Quota d’Assistance IA atteint' }).count()) === 0,
+    'Quota : plus de message L30-09 dans l’aperçu',
+  );
+
+  // Panneau Assistant (agent) : l'envoi ouvre « Limite atteinte », la demande reste dans le champ
+  // L'Assistance IA du champ vit déjà dans le panneau Assistant (INSPECTOR v1.1) : on l'ouvre s'il est fermé
+  if (!(await page.locator('.ai-assistant').count()))
+    await page.getByRole('button', { name: 'Assistant' }).click();
+  await page.locator('.ai-assistant').waitFor();
+  const ask = page.locator('.ai-assistant textarea');
+  ok(!(await ask.isDisabled()), 'Assistant : champ actif malgré le quota épuisé');
+  await ask.fill('Raccourcis les bulles');
+  await ask.press('Enter');
+  await full.waitFor();
+  ok(
+    /Assistance IA : 500 sur 500 requêtes/.test((await full.innerText()).replace(/\s+/g, ' ')) &&
+      (await ask.inputValue()) === 'Raccourcis les bulles' &&
+      state.aiCalls.length === n,
+    'Assistant : « Limite atteinte », demande gardée dans le champ, aucune donnée envoyée',
+  );
+  await shot('l48b-quota-assistant');
+  await full.getByRole('button', { name: 'Fermer' }).click();
+  await full.waitFor({ state: 'detached' });
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();

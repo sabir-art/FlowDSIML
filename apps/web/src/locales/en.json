@@ -563,7 +563,7 @@
     "hotspots": "Hotspots",
     "noHotspot": "No hotspot. Use the “Hotspot” tool.",
     "blurs": "Blurred areas",
-    "blurN": "Blur {{n}}",
+    "blurN": "Zone {{n}}",
     "capturedOn": "Captured on",
     "confirmDeleteStep": "Delete this step?",
     "deleteStep": "Delete step",
@@ -995,7 +995,7 @@
       "useColor": "Use {{color}}",
       "shape": "Shape",
       "shape_square": "Square",
-      "shape_soft": "Soft",
+      "shape_soft": "Rounded",
       "shape_round": "Round",
       "frame": "Frame",
       "browserBar": "Browser bar",
@@ -1017,7 +1017,13 @@
       "cHotspot": "Hotspot",
       "cSurface": "Bubble",
       "cText": "Text",
-      "corners": "Corners"
+      "corners": "Corners",
+      "frameAddress": "Address",
+      "frameNone": "None",
+      "addressBarSum": "address bar",
+      "bgGradient": "Gradient",
+      "bgPlain": "Plain",
+      "logoMention": "Logo and mention"
     },
     "settings": {
       "reading": "Playback",
@@ -1050,7 +1056,9 @@
       "sumCursorsOff": "cursors hidden",
       "sumChars_one": "{{count}} character",
       "sumChars_other": "{{count}} characters",
-      "sumEmpty": "empty"
+      "sumEmpty": "empty",
+      "varsCount_one": "{{count}} variable",
+      "varsCount_other": "{{count}} variables"
     },
     "form": {
       "addField": "Add a field",
@@ -1164,7 +1172,7 @@
       "hotspots": "Hotspots",
       "voice": "Voice-over",
       "next": "What comes next",
-      "blur": "Blur",
+      "blur": "Blur or mask",
       "zoom": "Zoom",
       "crop": "Crop",
       "image": "Image",
@@ -1194,7 +1202,7 @@
       "style": "Masking style",
       "blur": "Blur",
       "pixels": "Pixels",
-      "solid": "Solid",
+      "solid": "Mask",
       "intensity": "Intensity",
       "intensityValue": "Intensity, value",
       "applyTo": "Apply to",
@@ -1230,7 +1238,8 @@
       "tint_plum": "Plum",
       "tint_blue": "Blue",
       "tint_white": "White",
-      "tintHelp": "Tint at 30% over the blur. The masked text is never readable, whatever the tint."
+      "tintHelp": "Tint at 30% over the blur. The masked text is never readable, whatever the tint.",
+      "moreFold": "Shape and position"
     },
     "blurTag": "Blur",
     "applyStyle": {
@@ -1264,9 +1273,9 @@
       "word": "Whole word",
       "scope": "Where to search",
       "scopes": {
-        "all": "Bubbles, titles and buttons",
+        "all": "All text",
         "bubbles": "Bubbles only",
-        "titles": "Step titles only"
+        "titles": "Titles only"
       },
       "replace": "Replace",
       "replaceAll": "Replace all ({{n}})",
@@ -1293,6 +1302,7 @@
       "canvas": "Canvas",
       "hotspot": "Hotspot tool",
       "blur": "Blur or mask tool",
+      "zoom": "Zoom tool",
       "moveItem": "Move the selected item",
       "moveFast": "Move faster",
       "deleteItem": "Delete the selected item",
@@ -1306,7 +1316,7 @@
       "space": "Space",
       "del": "Del",
       "esc": "Esc",
-      "help": "Single-letter shortcuts (H, B, ?) are disabled while typing.",
+      "help": "Single-letter shortcuts (H, B, Z, ?) are disabled while typing.",
       "comments": "Open or close comments",
       "moveStepAlt": "Move the step up or down",
       "copyStep": "Copy the step",
@@ -1897,7 +1907,7 @@
       "remove": "Delete rule {{n}}",
       "add": "Add a rule",
       "help": "Read in order: the first match applies. A missing variable counts as empty. Up to 8 rules.",
-      "src_var": "Variable {{key}}",
+      "src_var": "{{key}}",
       "src_answer": "Answer to step {{n}}",
       "src_score": "Quiz score (%)",
       "src_ab": "A/B variant",
@@ -1915,7 +1925,8 @@
       "railUrl": "link",
       "titleShort": "Rules",
       "elseShort": "Otherwise",
-      "goTo": "Go to"
+      "goTo": "Go to",
+      "missingShort": "Choose a destination"
     },
     "dataset": {
       "title": "Dataset",
@@ -2075,11 +2086,13 @@
       "more": "More actions on the voice",
       "download": "Download",
       "listen": "Listen",
-      "genCount_one": "{{count}} character",
-      "genCount_other": "{{count}} characters",
-      "genAbout": "about {{n}} s",
+      "genCount_one": "{{count}} char.",
+      "genCount_other": "{{count}} chars",
+      "genAbout": "≈ {{n}} s",
       "genLang": "Demo language: {{lang}}.",
       "preview": "Preview",
+      "previewListen": "Play a preview (counts toward the voice quota)",
+      "previewBusy": "Preparing the preview…",
       "regenerate": "Regenerate",
       "use": "Use",
       "listenFirst": "Listen before keeping",
@@ -2094,11 +2107,19 @@
       "readTextNote": "(also used as the transcript)",
       "forDemo": "For the whole demo",
       "autoplayDemo": "Autoplay",
-      "captionsDemo": "Captions shown",
+      "captionsDemo": "Captions",
       "playerDemo": "Audio player",
       "playerBubble": "Bubble",
       "playerBar": "Player bar",
       "playerOrb": "Orb",
+      "orbPlace": "Position",
+      "orbPlace_auto": "Automatic",
+      "orbPlace_top-left": "Top left",
+      "orbPlace_top-right": "Top right",
+      "orbPlace_bottom-left": "Bottom left",
+      "orbPlace_bottom-right": "Bottom right",
+      "orbSpotTag": "Audio player · drag to place it",
+      "orbSpotLabel": "Position: {{place}}. The arrow keys move it to another corner.",
       "orbLight": "On light backgrounds",
       "soundNote": "Browsers block sound before the visitor’s first click: the voice starts on their first click, captions show on arrival.",
       "genFromText": "Generate the voice from this text",
@@ -2130,7 +2151,7 @@
     "alt": {
       "section": "Accessibility",
       "label": "Screenshot alternative text",
-      "default": "Screenshot: {{title}}.",
+      "default": "Screenshot: {{title}}",
       "help": "Describe what the screen shows, in one sentence. If left empty, the text is “Screenshot: {{title}}.”",
       "count": "{{n}} / 250",
       "short": "Alt text"
@@ -2195,7 +2216,9 @@
       "discard": "Discard",
       "zones": "Zones · {{count}}",
       "noZone": "No zone",
-      "zonesTitle": "Blurred areas"
+      "zonesTitle": "Blurred areas",
+      "onCapture": "On this capture",
+      "drawHint": "Draw a rectangle on the capture"
     },
     "notPublished": "Not published",
     "stepMove": {
@@ -2220,7 +2243,8 @@
       "duplicated": "Step duplicated at position {{n}}",
       "deleted": "Step {{n}} deleted",
       "deletedToast": "Step deleted",
-      "replace": "Replace the capture…"
+      "replace": "Replace the capture…",
+      "headerActions": "Step menu"
     },
     "collapseSteps": "Collapse steps",
     "expandSteps": "Expand steps",
@@ -2326,7 +2350,45 @@
     "zoom_yShort": "V",
     "zoomCenterTitle": "Centre",
     "zoomKeepShort": "Keep on the next step",
-    "zoomPreview": "Zoom preview at {{n}}%"
+    "zoomPreview": "Zoom preview at {{n}}%",
+    "bubble": {
+      "title": "Bubble",
+      "editInPreview": "Edit in preview",
+      "titleLabel": "Bubble title",
+      "textLabel": "Bubble text",
+      "position": "Position",
+      "button": "Button",
+      "btn_next": "Next",
+      "btn_goto": "Go to a step",
+      "btn_url": "Open a link",
+      "btn_none": "None",
+      "target": "To",
+      "link": "Link",
+      "count": "{{n}} / {{total}}",
+      "auto": "Automatic",
+      "buttonsFold": "Bubble buttons"
+    },
+    "stepSec": {
+      "title": "Step",
+      "name": "Name",
+      "animation": "Animation",
+      "anim_scrollShort": "Scroll",
+      "page": "Page",
+      "openPage": "Open the page in a new tab"
+    },
+    "notesStep": {
+      "title": "Step notes",
+      "placeholder": "What you will say at this step…"
+    },
+    "hsFold": {
+      "buttons": "Position and buttons",
+      "shown": "Shown",
+      "none": "None",
+      "ai": "Assisted writing",
+      "voiceOn": "Voice in place"
+    },
+    "ctaOn": "On:",
+    "ctaOnHotspot": "Hotspot {{n}}"
   },
   "status": {
     "draft": "Draft",
@@ -2677,7 +2739,7 @@
       "off": "The demo's public page is turned off.",
       "enablePublic": "Enable the demo page",
       "pageTitle": "Title",
-      "titlePlaceholder": "Your demo, {{company}}",
+      "titlePlaceholder": "Your personalised demo",
       "preview": "Preview: {{title}}",
       "message": "Message",
       "count": "{{n}} / 400 characters",
@@ -3242,7 +3304,7 @@
     "deleteTitle_other": "Permanently delete these {{count}} leads?",
     "deleteBody": "Right to erasure (GDPR): the data is deleted and cannot be recovered.",
     "emptyTitle": "No leads yet",
-    "emptyBody": "Add a form to a demo to collect emails, or share personalised links to identify your prospects.",
+    "emptyBody": "Add a form to a demo, or share personalised links to identify your visitors.",
     "emptyHintDemo": "Add a form to this demo to collect leads."
   },
   "demos": {
@@ -3578,6 +3640,13 @@
       "invite": "Only invited addresses receive a personal access link.",
       "domain": "Any address from an allowed domain, confirmed by an emailed link.",
       "token": "For an intranet or a portal: your site signs the access."
+    },
+    "bandHelp": {
+      "link": "Open access, no identification",
+      "password": "Visitors enter a password you give them",
+      "invite": "Only invited addresses receive a personal access link",
+      "domain": "Any address from an allowed domain, confirmed by an emailed link",
+      "token": "For an intranet or a portal: your site signs the access"
     },
     "password": "Password",
     "pwHelp": "At least 8 characters. Share it separately from the link.",
@@ -5545,18 +5614,19 @@
       "name": "Assistant",
       "you": "You",
       "context": "Demo: {{title}} · Step {{n}}",
-      "placeholder": "Ask a question about this demo…",
+      "placeholder": "Ask for a change…",
       "send": "Send",
       "busy": "Answering…",
       "s1": "Make the step clearer",
       "s2": "Suggest a chapter title",
       "s3": "Check text consistency",
       "ignored": "Proposal dismissed.",
-      "cleared": "The conversation is cleared when the panel closes.",
+      "cleared": "The conversation is cleared when the panel closes",
       "label": "Message to the assistant",
       "stop": "Stop the answer",
       "enterKey": "Enter",
-      "emptyTitle": "What would you like to improve in this demo?"
+      "emptyTitle": "What would you like to improve in this demo?",
+      "bubbleText": "bubble text"
     },
     "voice": {
       "picker": {
@@ -5697,7 +5767,7 @@
         "claude-haiku-5-5": "Fastest, for short texts"
       }
     },
-    "mentionModel": "AI-generated ({{model}}), please review",
+    "mentionModel": "AI-generated · {{model}}, please review",
     "models": {
       "title": "Models offered in the assistant",
       "help": "The list is set by TutoClick. You can remove models for your workspace, not add any.",
@@ -6405,7 +6475,9 @@
     "seeUsage": "See usage",
     "renews": "Available again on {{date}}.",
     "near": "Almost reached: {{used}} of {{total}}.",
-    "storage": "Storage: {{used}} of {{total}}"
+    "storage": "Storage: {{used}} of {{total}}",
+    "figure": "{{name}}: {{value}}",
+    "firstOf": "{{month}} 1"
   },
   "ctype": {
     "filter": "Type",
@@ -6694,10 +6766,10 @@
     "expires": "Expiry",
     "expiresHelp": "Never, 30 days, 90 days or 1 year.",
     "expiresIn": {
-      "never": "Never",
       "30": "30 days",
       "90": "90 days",
-      "365": "1 year"
+      "365": "1 year",
+      "never": "Never"
     },
     "scopesLegend": "What the key can read",
     "scopesNone": "Choose at least one access.",

@@ -160,7 +160,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await count(n0 + 1);
   const after = await titles();
   ok(after[2] === before[0], `collée en position 3 (${after.join(', ')})`);
-  // L'étape collée est la seule dont l'identifiant est nouveau
+  // L’étape collée est la seule dont l'identifiant est nouveau
   const pasted = steps().find((s) => !ids0.has(s.id));
   ok(
     !!pasted && t.hotspots.filter((h) => h.step_id === pasted.id).length === spots0,
@@ -245,12 +245,12 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     (await show.getAttribute('aria-expanded')) === 'false' &&
       (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) ===
         'Déplier les étapes',
-    'bascule : aria-expanded à jour, focus gardé',
+    'bascule\u00a0: aria-expanded à jour, focus gardé',
   );
   await page.locator('.rail-pill').nth(1).click();
   ok(
     (await page.locator('.rail-pill[aria-current="step"]').innerText()).trim() === '2' &&
-      /^Étape 2 : /.test(await page.locator('.rail-pill').nth(1).getAttribute('aria-label')),
+      /^Étape 2\u00a0: /.test(await page.locator('.rail-pill').nth(1).getAttribute('aria-label')),
     'pastille : choisit l’étape, nom accessible avec le titre',
   );
   ok(

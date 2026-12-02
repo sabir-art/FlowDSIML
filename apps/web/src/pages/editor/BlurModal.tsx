@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EyeOff, Minus, Plus, Trash2 } from 'lucide-react';
+import { Minus, MousePointer2, Plus, SquareDashed, Trash2 } from 'lucide-react';
 import { useConfirm } from '../../components/ConfirmDialog';
+import { SectionTitle } from '../../components/inspector/Inspector';
 import { Canvas, type Tool } from './Canvas';
 import { BlurPanel } from './panels/BlurPanel';
 import { asMasks, type Selection, type StepRow } from './types';
@@ -146,7 +147,6 @@ export function BlurModal({
               </div>
             </div>
           </div>
-          {!readOnly && <p className="muted blurm-hint">{t('editor.hint_blur')}</p>}
         </div>
         <aside className="blurm-side fd-dense" aria-labelledby="blurm-list">
           <div className="blurm-side__scroll">
@@ -158,36 +158,56 @@ export function BlurModal({
               {masks.length > 0 && <span className="insp-scope">{masks.length}</span>}
             </div>
             {masks.length === 0 && <p className="help">{t('editor.blurModal.none')}</p>}
-            <ul className="blurm-zones">
-              {masks.map((_, i) => (
-                <li key={i} className={i === sel ? 'is-selected' : undefined}>
-                  <button
-                    type="button"
-                    className="field-row sp-item"
-                    aria-pressed={i === sel}
-                    onClick={() => setSelection({ kind: 'blur', index: i })}
-                  >
-                    <EyeOff aria-hidden="true" />
-                    <span className="grow">{t('editor.blurN', { n: i + 1 })}</span>
-                  </button>
-                  {!readOnly && (
-                    <button
-                      type="button"
-                      className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm blurm-del"
-                      aria-label={t('editor.blurModal.removeN', { n: i + 1 })}
-                      onClick={() => {
-                        editor.updateStep(live.id, {
-                          blurs: masks.filter((_, k) => k !== i) as unknown as StepRow['blurs'],
-                        });
-                        setSelection({ kind: 'step' });
-                      }}
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {/* Planche v1.1 : « Sur cette capture », lignes de 36 px (icône, nom, taille en pixels, corbeille) */}
+            {masks.length > 0 && (
+              <section className="sec blurm-list-sec" aria-labelledby="blurm-on">
+                <SectionTitle id="blurm-on">{t('editor.blurModal.onCapture')}</SectionTitle>
+                <ul className="blurm-zones insp-list">
+                  {masks.map((mk, i) => (
+                    <li key={i} className={`insp-li${i === sel ? ' is-selected' : ''}`}>
+                      <button
+                        type="button"
+                        className="sp-item blurm-zone"
+                        aria-pressed={i === sel}
+                        onClick={() => setSelection({ kind: 'blur', index: i })}
+                      >
+                        <SquareDashed aria-hidden="true" />
+                        <span className="insp-li__grow">{t('editor.blurN', { n: i + 1 })}</span>
+                        {live.image_width && live.image_height ? (
+                          <span className="insp-li__meta">
+                            {Math.round(mk.w * live.image_width)}
+                            {'\u00a0×\u00a0'}
+                            {Math.round(mk.h * live.image_height)}
+                          </span>
+                        ) : null}
+                      </button>
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm blurm-del"
+                          aria-label={t('editor.blurModal.removeN', { n: i + 1 })}
+                          data-tip={t('editor.blurModal.removeN', { n: i + 1 })}
+                          onClick={() => {
+                            editor.updateStep(live.id, {
+                              blurs: masks.filter((_, k) => k !== i) as unknown as StepRow['blurs'],
+                            });
+                            setSelection({ kind: 'step' });
+                          }}
+                        >
+                          <Trash2 aria-hidden="true" />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {!readOnly && (
+                  <p className="blurm-tip">
+                    <MousePointer2 aria-hidden="true" />
+                    {t('editor.blurModal.drawHint')}
+                  </p>
+                )}
+              </section>
+            )}
             {sel >= 0 && masks[sel] && (
               <BlurPanel editor={editor} step={live} index={sel} readOnly={readOnly} />
             )}

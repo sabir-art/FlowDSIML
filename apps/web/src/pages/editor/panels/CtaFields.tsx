@@ -14,7 +14,10 @@ export function CtaFields({
   label,
   catalog,
   preview = false,
+  target,
 }: {
+  /** Recette du 01/12 : objet réglé, sous l'interrupteur (« Sur : Hotspot 2 »). */
+  target?: string;
   idPrefix: string;
   value: Cta | null;
   onChange: (v: Cta | null) => void;
@@ -44,13 +47,17 @@ export function CtaFields({
             type="checkbox"
             checked={!!value}
             disabled={disabled}
-            onChange={(e) =>
-              onChange(e.target.checked ? { label: t('editor.ctaDefault'), url: 'https://' } : null)
-            }
+            onChange={(e) => onChange(e.target.checked ? { label: t('editor.ctaDefault'), url: '' } : null)}
           />
           <span />
         </span>
       </div>
+      {target && (
+        <p className="insp-cta-target">
+          <span className="label">{t('editor.ctaOn')}</span>
+          <span>{target}</span>
+        </p>
+      )}
       {value && preview && (
         <figure className="insp-cta-preview" aria-label={t('editor.ctaPreview')}>
           <span className="insp-cta-preview__btn">
@@ -83,7 +90,9 @@ export function CtaFields({
             chipHint={t('variables.urlHint')}
             canManage={!disabled}
             disabled={disabled}
-            value={value.url}
+            // Planche v1.1 : « https:// » en texte indicatif gris, le champ reste vide tant que rien n'est saisi
+            placeholder="https://"
+            value={value.url === 'https://' ? '' : value.url}
             onChange={(v) => onChange({ ...value, url: v })}
             extra={<span className="help">{t('editor.ctaNewTabHelp')}</span>}
           />

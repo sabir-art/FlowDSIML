@@ -26,7 +26,6 @@ import {
   BarChart3,
   Check,
   Copy,
-  Download,
   FolderInput,
   FolderOpen,
   Lock,
@@ -75,7 +74,6 @@ import {
   useOnboardingOpen,
 } from './OnboardingCard';
 import { loadHome, type Stats } from './home';
-import { useShareRules } from '../../lib/shareRules';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { FilterMenu, ListToolbar } from '../../components/toolbar/ListToolbar';
 import { CardTags, TagFilter, TagsDialog, useWorkspaceTags } from '../../components/Tags';
@@ -126,9 +124,6 @@ function useMountedOnce(open: boolean) {
   return open || mounted;
 }
 
-const ExportDialog = lazy(() =>
-  withRestLocale(() => import('../export/ExportDialog')).then((m) => ({ default: m.ExportDialog })),
-);
 const DistributeDialog = lazy(() =>
   withRestLocale(() => import('../share/DistributeDialog')).then((m) => ({ default: m.DistributeDialog })),
 );
@@ -159,7 +154,6 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const onb = useOnboarding({ deferred: true });
   // L32 : erreur de la requête de démarrage (carte d'erreur, « Réessayer »)
   const [loadError, setLoadError] = useState(false);
-  const rules = useShareRules(ws.id);
   // L27-07 : démos bloquées par les règles (mot de passe exigé, aucun défini) : « Accès à régler »
   const [lockedIds, setLockedIds] = useState<Set<string>>(new Set());
   const [folders, setFolders] = useState<FolderRow[]>([]);
@@ -278,7 +272,6 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const [newFolder, setNewFolder] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [toDelete, setToDelete] = useState<Demo | null>(null);
-  const [exporting, setExporting] = useState<string | null>(null);
   const [distributing, setDistributing] = useState<string | null>(null);
   const [folderToDelete, setFolderToDelete] = useState<FolderRow | null>(null);
   // L27-09 : accès par dossier (administrateurs ; ouvert à tous les espaces depuis L48-A)
@@ -787,14 +780,6 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
       : []),
     { label: t('nav.analytics'), icon: <BarChart3 />, onSelect: () => navigate(`/demos/${d.id}/analytics`) },
     {
-      label: t('export.menu'),
-      icon: <Download />,
-      // L27 : exports hors de l'app interdits par les règles de l'espace
-      disabled: !rules.exports_allowed,
-      hint: rules.exports_allowed ? undefined : t('rules.errExports'),
-      onSelect: () => setExporting(d.id),
-    },
-    {
       label: t('demos.copyLink'),
       icon: <Link2 />,
       disabled: d.status !== 'published',
@@ -1016,7 +1001,6 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
         <div className="demos-row">
           <div className={`stack page-wide demos-wrap${scopeName ? ' demos-wrap--scoped' : ''}`}>
             <Suspense fallback={null}>
-              {exporting && <ExportDialog demoId={exporting} onClose={() => setExporting(null)} />}
               {distributing && (
                 <DistributeDialog demoId={distributing} onClose={() => setDistributing(null)} />
               )}

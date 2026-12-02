@@ -5,23 +5,24 @@ import {
   Images,
   Replace,
   Square,
-  SquareRoundCorner,
+  PanelTop,
+  SquareDashed,
+  Squircle,
   Trash2,
   TriangleAlert,
   Upload,
 } from 'lucide-react';
-import { SectionTitle, SegmentedIcons } from '../../../components/inspector/Inspector';
+import { Fold, SectionTitle, SegmentedIcons } from '../../../components/inspector/Inspector';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FrameFields } from '../capture/FrameFields';
-import { themeSchema, type Theme } from '@flowdsiml/manifest';
+import { FrameFields, demoFrame } from '../capture/FrameFields';
+import { themeSchema, type Frame, type Theme } from '@flowdsiml/manifest';
 import { Select, ColorSwatch } from '@flowdsiml/ui';
 import { supabase } from '../../../lib/supabase';
 import { SUPABASE_URL } from '../../../lib/env';
 import { contrastRatio, darkenToContrast } from '../../../lib/contrast';
 import type { DemoEditor } from '../useDemoEditor';
 import { CtaFields } from './CtaFields';
-import { ReadingModePanel } from './GuidedDemoPanels';
 import { asSettings } from '../types';
 import { StylesSection } from '../styles/StylesSection';
 import { FONTS, SHAPES } from '../styles/presets';
@@ -102,12 +103,13 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
           className="input input-sm t-mono"
           maxLength={7}
           disabled={readOnly}
-          defaultValue={theme[key].toUpperCase()}
+          // Planche v1.1 : le code s'écrit sans « # » (« A3195B ») ; il est accepté avec ou sans
+          defaultValue={theme[key].toUpperCase().replace(/^#/, '')}
           key={theme[key]}
           onBlur={(e) => {
-            const v = e.target.value.trim().toUpperCase();
+            const v = `#${e.target.value.trim().toUpperCase().replace(/^#/, '')}`;
             if (/^#[0-9A-F]{6}$/.test(v) && v !== theme[key]) set({ [key]: v });
-            else e.target.value = theme[key].toUpperCase();
+            else e.target.value = theme[key].toUpperCase().replace(/^#/, '');
           }}
         />
         <span className="insp-color__a" aria-hidden="true">
@@ -119,6 +121,13 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
   );
 
   // Texte des boutons sur la couleur principale (AA : 4,5:1) ; correction proposée pour un texte blanc
+  const frame = demoFrame(editor);
+  const setFrame = (patch: Partial<Frame>) => {
+    const st = asSettings(editor.demo?.settings);
+    editor.updateDemo({
+      settings: { ...st, theme: { ...(st.theme ?? {}), frame: { ...frame, ...patch } } } as never,
+    });
+  };
   const ratio = contrastRatio(theme.primary, theme.onPrimary);
   const fix =
     ratio < 4.5 && theme.onPrimary.toUpperCase() === '#FFFFFF' ? darkenToContrast(theme.primary) : null;
@@ -161,7 +170,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
 
       <div className="sec">
         <SectionTitle>{t('editor.design.shape')}</SectionTitle>
-        {/* Coins en icônes (nom en aria-label et en infobulle), sur une ligne « libellé | contrôle » */}
+        {/* Planche v1.1 : Coins (3 icônes), Cadre (Adresse, Aucun), Police, en lignes « libellé | contrôle » */}
         <div className="field">
           <span className="label" id="th-corners">
             {t('editor.design.corners')}
@@ -174,66 +183,89 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
             options={SHAPES.map((x) => ({
               value: x.key,
               label: t(`editor.design.shape_${x.key}`),
-              icon: x.key === 'square' ? <Square /> : x.key === 'soft' ? <SquareRoundCorner /> : <Circle />,
+              icon: x.key === 'square' ? <Square /> : x.key === 'soft' ? <Squircle /> : <Circle />,
             }))}
           />
         </div>
-      </div>
-
-      <div className="sec">
-        {/* L25-03 : cadre du navigateur (toute la démo), remplace la bascule d'A2-01 */}
-        <div className="sec-title">{t('editor.frame.title')}</div>
-        <div className="fd-stack fd-stack--group">
-          <FrameFields editor={editor} readOnly={readOnly} />
-          {color('background', t('editor.frame.background'))}
-          <div className="setting">
-            <span className="t-label" id="th-grad-l">
-              {t('editor.design.gradient')}
+        {editor.demo?.device !== 'mobile' && (
+          <div className="field">
+            <span className="label" id="th-frame">
+              {t('editor.design.frame')}
             </span>
-            <span className="switch">
-              <input
-                id="th-grad"
-                type="checkbox"
-                aria-labelledby="th-grad-l"
-                checked={theme.backgroundGradient}
-                disabled={readOnly}
-                onChange={(e) => set({ backgroundGradient: e.target.checked })}
-              />
-              <span />
-            </span>
+            <SegmentedIcons
+              labelledBy="th-frame"
+              disabled={readOnly}
+              value={frame.style === 'none' ? 'none' : 'address'}
+              onChange={(k) =>
+                setFrame({ style: k === 'none' ? 'none' : frame.style === 'none' ? 'light' : frame.style })
+              }
+              options={[
+                { value: 'address', label: t('editor.design.frameAddress'), icon: <PanelTop />, text: true },
+                { value: 'none', label: t('editor.design.frameNone'), icon: <SquareDashed />, text: true },
+              ]}
+            />
           </div>
+        )}
+        <div className="field">
+          <label htmlFor="th-font">{t('editor.font')}</label>
+          <Select
+            id="th-font"
+            disabled={readOnly}
+            value={theme.fontUrl ? 'media' : theme.fontFamily}
+            onChange={(e) =>
+              e.target.value === 'media'
+                ? setLibrary('font')
+                : set({ fontFamily: e.target.value, fontUrl: null })
+            }
+          >
+            {FONTS.map((f) => (
+              <option key={f} value={f}>
+                {f.split(',')[0]!.replace(/'/g, '')}
+              </option>
+            ))}
+            <option value="media">{theme.fontUrl ? t('editor.design.fontMedia') : t('media.choose')}</option>
+          </Select>
         </div>
       </div>
 
-      <div className="sec">
-        <ReadingModePanel editor={editor} readOnly={readOnly} />
-      </div>
-
-      <div className="sec">
-        <div className="sec-title">{t('editor.design.typography')}</div>
-        <Select
-          id="th-font"
-          size="sm"
-          aria-label={t('editor.font')}
-          disabled={readOnly}
-          value={theme.fontUrl ? 'media' : theme.fontFamily}
-          onChange={(e) =>
-            e.target.value === 'media'
-              ? setLibrary('font')
-              : set({ fontFamily: e.target.value, fontUrl: null })
+      {/* Recette du lot 6 : fonctions hors planche en sections repliées (composant des Réglages), fermées */}
+      {(editor.demo?.device === 'mobile' || frame.style !== 'none') && (
+        <Fold
+          title={editor.demo?.device === 'mobile' ? t('editor.frame.phone') : t('editor.frame.title')}
+          summary={
+            editor.demo?.device === 'mobile'
+              ? t(frame.phone ? 'editor.frame.show' : 'editor.frame.hide')
+              : `${t(`editor.frame.style_${frame.style}`)}${frame.addressBar ? ` · ${t('editor.design.addressBarSum')}` : ''}`
           }
         >
-          {FONTS.map((f) => (
-            <option key={f} value={f}>
-              {f.split(',')[0]!.replace(/'/g, '')}
-            </option>
-          ))}
-          <option value="media">{theme.fontUrl ? t('editor.design.fontMedia') : t('media.choose')}</option>
-        </Select>
-      </div>
+          {/* L25-03 : cadre du navigateur (toute la démo), remplace la bascule d'A2-01 */}
+          <FrameFields editor={editor} readOnly={readOnly} />
+        </Fold>
+      )}
+      <Fold
+        title={t('editor.design.background')}
+        summary={theme.backgroundGradient ? t('editor.design.bgGradient') : t('editor.design.bgPlain')}
+      >
+        {color('background', t('editor.frame.background'))}
+        <div className="setting">
+          <span className="t-label" id="th-grad-l">
+            {t('editor.design.gradient')}
+          </span>
+          <span className="switch">
+            <input
+              id="th-grad"
+              type="checkbox"
+              aria-labelledby="th-grad-l"
+              checked={theme.backgroundGradient}
+              disabled={readOnly}
+              onChange={(e) => set({ backgroundGradient: e.target.checked })}
+            />
+            <span />
+          </span>
+        </div>
+      </Fold>
 
-      <div className="sec">
-        <div className="sec-title">{t('editor.design.brand')}</div>
+      <Fold title={t('editor.design.logoMention')}>
         {/* L45 (E12) : médiathèque → « Afficher Créé avec TutoClick » à 16 px */}
         <div className="fd-stack">
           {/* MEDIA-01 §18.3 : forme étroite (vignette de 72 px, « Importer… », dépôt sur tout le bloc, ⋯) */}
@@ -308,15 +340,14 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
                         {sending ? t('dropzone.sendingShort') : t('dropzone.import')}
                       </button>
                       {/* L18-03 : un logo déjà dans la médiathèque */}
+                      {/* Retours 24/11 §3.1 : « Choisir dans la médiathèque », le même libellé partout */}
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        // Panneau de 320 px : libellé court « Médiathèque », nom complet pour les lecteurs d'écran
-                        aria-label={t('media.choose')}
                         onClick={() => setLibrary('logo')}
                       >
                         <Images aria-hidden="true" />
-                        {t('media.open')}
+                        {t('media.choose')}
                       </button>
                     </>
                   )}
@@ -346,7 +377,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
             </label>
           </div>
         </div>
-      </div>
+      </Fold>
 
       {library && (
         <MediaLibrary
@@ -362,8 +393,8 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
         />
       )}
 
-      <div className="sec">
-        <SectionTitle help={t('editor.pageCtaHint')}>{t('editor.pageCta')}</SectionTitle>
+      <Fold title={t('editor.pageCta')}>
+        <p className="help">{t('editor.pageCtaHint')}</p>
         <CtaFields
           idPrefix="page"
           catalog={catalog}
@@ -371,7 +402,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
           disabled={readOnly}
           onChange={(v) => editor.updateDemo({ settings: { ...settings, cta: v } })}
         />
-      </div>
+      </Fold>
     </div>
   );
 }

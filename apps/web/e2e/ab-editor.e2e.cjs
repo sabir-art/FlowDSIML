@@ -129,7 +129,7 @@ const N = ' ';
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(400);
   ok(
-    test.split_b === 60 && (await split.getAttribute('aria-valuetext')) === `A 40${N}%, B 60${N}%`,
+    test.split_b === 60 && (await split.getAttribute('aria-valuetext')) === `A 40\u00a0%, B 60\u00a0%`,
     'répartition par pas de 10',
   );
 

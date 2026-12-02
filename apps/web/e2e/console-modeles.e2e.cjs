@@ -399,7 +399,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     await p3.getByRole('heading', { name: 'Modèle par fonction' }).waitFor();
     await p3.locator('.console-ai-attention').waitFor();
     ok(
-      (await fnRow('Traduction').innerText()).includes('Clé Anthropic manquante : coupée') &&
+      (await fnRow('Traduction').innerText()).includes('Clé Anthropic manquante\u00a0: coupée') &&
         (await fnRow('Voix').innerText()).includes('Actif') &&
         /4 fonctions coupées faute de clé Anthropic : Assistant IA de l’éditeur, Rédaction automatique, Vérification de cohérence et Traduction\./.test(
           (await p3.locator('.console-ai-attention').innerText()).replace(/\s+/g, ' '),
@@ -411,9 +411,10 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     if (SHOTS) await p3.screenshot({ path: `${SHOTS}/console-modeles-coupee${sfx}.png`, fullPage: true });
     await p3.goto(`${APP}/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit`);
     await p3.waitForSelector('.canvas-frame img');
-    await p3.locator('.canvas-hotspot').first().click();
-    await p3.waitForSelector('#hs-body');
-    await p3.locator('.ai-entry').first().waitFor();
+    // INSPECTOR v1.1 : l'entrée « Assistance IA » n'est plus dans le panneau du hotspot, mais dans l'Assistant
+    await p3.getByRole('button', { name: 'Assistant' }).click();
+    await p3.locator('.ai-assistant').waitFor();
+    await p3.locator('.ai-assistant .ai-entry').first().waitFor();
     // Entrée amenée en bas de la fenêtre (900 px) : l'infobulle doit rester visible, ouverte au-dessus
     const last = p3.locator('.ai-disabled-wrap').last();
     await last.evaluate((e) => e.scrollIntoView({ block: 'end' }));
@@ -439,9 +440,6 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         (await p3.getByRole('link', { name: 'Ouvrir le réglage' }).count()) === 0,
       `espace : entrée IA désactivée, « ${tip.trim()} », sans lien vers le réglage`,
     );
-    await p3.keyboard.press('Escape');
-    await p3.getByRole('button', { name: 'Assistant' }).click();
-    await p3.locator('.ai-assistant').waitFor();
     const starters = p3.locator('.ai-as-starters button');
     ok(
       (await p3.locator('.ai-as-unavailable').innerText()).includes('Indisponible pour le moment') &&
@@ -552,7 +550,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     });
     ok(
       rw.border === rw.warnColor &&
-        rw.text.trim() === 'Non proposé : Auto utilise Claude Opus' &&
+        rw.text.trim() === 'Non proposé\u00a0: Auto utilise Claude Opus' &&
         rw.described === 'ai-rule-short-w' &&
         !rw.clipped &&
         rw.others.length === 0,
@@ -722,9 +720,10 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     const { ctx: c4, p: p4 } = await open(s4);
     await p4.goto(`${APP}/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit`);
     await p4.waitForSelector('.canvas-frame img');
-    await p4.locator('.canvas-hotspot').first().click();
-    await p4.waitForSelector('#hs-body');
-    const menu = p4.getByRole('button', { name: 'Assistance IA' }).first();
+    // INSPECTOR v1.1 : « Assistance IA » est dans l'Assistant, plus dans le panneau du hotspot
+    await p4.getByRole('button', { name: 'Assistant' }).click();
+    await p4.locator('.ai-assistant').waitFor();
+    const menu = p4.locator('.ai-assistant').getByRole('button', { name: 'Assistance IA' }).first();
     await menu.waitFor();
     // TutoClick coupe la rédaction après l'ouverture de l'éditeur
     s4.aiCut = ['write'];

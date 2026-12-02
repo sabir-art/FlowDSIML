@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, X, Check } from 'lucide-react';
 import type { Theme } from '@flowdsiml/manifest';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { supabase } from '../../../lib/supabase';
@@ -84,6 +84,7 @@ export function StyleCard({
               {b.text}
             </Status>
           ))}
+          {active && <Check className="sty-check" aria-hidden="true" />}
         </span>
       )}
       {byline && <span className="sty-by t-caption muted">{byline}</span>}

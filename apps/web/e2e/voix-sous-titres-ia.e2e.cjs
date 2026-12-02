@@ -94,13 +94,15 @@ function prepare(over = {}) {
     console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
     if (!c) process.exitCode = 1;
   };
+  // Attend le résultat de f, synchrone ou non : une promesse n'est jamais prise pour « vrai », et aucun appel
+  // ne reste en cours quand on passe à la suite (sinon il échoue à la fermeture de la page)
   const until = async (f, ms = 4000) => {
     const end = Date.now() + ms;
     while (Date.now() < end) {
-      if (f()) return true;
+      if (await f()) return true;
       await page.waitForTimeout(100);
     }
-    return f();
+    return !!(await f());
   };
   const shot = async (name, keepToast = false) => {
     if (!keepToast)
@@ -110,7 +112,7 @@ function prepare(over = {}) {
   };
   let fresh = true;
   const open = async (state) => {
-    // Une page neuve par scénario (même URL : sinon l'application n'est pas rechargée)
+    // Une page neuve par scénario (même URL : sinon l'application n’est pas rechargée)
     if (!fresh) {
       await page.close();
       page = await ctx.newPage();
@@ -160,8 +162,10 @@ function prepare(over = {}) {
   const txt = panel.getByLabel(/^Texte lu/);
   ok(
     // L62 §1 : champ à variables, {{company}} en pastille
-    /^Bienvenue chez .+\. Ouvrez la fiche du jeune\.$/.test((await txt.innerText()).trim()) &&
-      (await txt.locator('.var-chip:not(.var-chip--gone)').count()) === 1,
+    // L46 : l'icône « { } » de la pastille fait lire un saut de ligne par innerText : espaces normalisés
+    /^Bienvenue chez .+\. Ouvrez la fiche du jeune\.$/.test(
+      (await txt.innerText()).replace(/\s+/g, ' ').trim(),
+    ) && (await txt.locator('.var-chip:not(.var-chip--gone)').count()) === 1,
     'Texte lu prérempli avec la transcription, variable en pastille',
   );
   ok(
@@ -177,23 +181,84 @@ function prepare(over = {}) {
     ),
     'Aide « ? » : variables lues avec leur valeur par défaut',
   );
-  ok(/53\scaractères · environ\s\d+\ss/.test(await panel.textContent()), 'Compteur et durée estimée');
   ok(
-    (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-value').innerText()).trim() ===
-      'Français',
-    'Région « Synthèse » : ligne Langue « Français », puis la voix',
+    /53\scar\. · ≈\s\d+\ss/.test(await panel.textContent()),
+    'Compteur et durée estimée (« 53 car. · ≈ 5 s », planche v1.1)',
+  );
+  ok(
+    (await panel
+      .getByRole('group', { name: 'Synthèse' })
+      .getByRole('combobox', { name: 'Langue' })
+      .evaluate((el) => (el.selectedOptions?.[0] ?? el).textContent.trim())) === 'Français',
+    'Région « Synthèse » : liste Langue « Français » (drapeau), puis la voix',
   );
   ok((await panel.getByRole('radio').count()) === 0, 'Ni liste de voix à cocher, ni vitesse');
   ok(
-    (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-help').getAttribute('data-tip')) ===
-      'Le texte est envoyé à notre service de synthèse vocale pour créer la voix.' &&
+    /Le texte est envoyé à notre service de synthèse vocale pour créer la voix\./.test(
+      (await panel.locator('label[for^="vo-gt-"] .insp-help').getAttribute('data-tip')) ?? '',
+    ) &&
+      (await panel.getByRole('group', { name: 'Synthèse' }).locator('.insp-help').count()) === 0 &&
       !/ElevenLabs/.test(await panel.textContent()),
-    'Mention de la synthèse dans l’aide « ? » de la voix, sans nom de fournisseur',
+    'Mention de la synthèse dans l’aide « ? » de Texte lu (planche v1.1 : pas de « ? » sur Voix), sans nom de fournisseur',
   );
   ok(
     (state.aiCalls || []).every((c) => c.task === 'voice_list'),
     'Rien n’est envoyé à l’ouverture (liste des voix seulement)',
   );
+  // ===== L62 §1.4 (arbitrage UX du 02/12) : Aperçu, dernière ligne de la région Synthèse =====
+  const synth = panel.getByRole('group', { name: 'Synthèse' });
+  const pvBtn = synth.getByRole('button', { name: /^Écouter un aperçu/ });
+  const pvBox = await pvBtn.boundingBox();
+  ok(
+    (await synth.locator('.field').last().locator('.t-label').innerText()) === 'Aperçu' &&
+      (await pvBtn.getAttribute('data-tip')) === 'Écouter un aperçu (compte dans le quota de voix)' &&
+      Math.round(pvBox.width) === 28 &&
+      Math.round(pvBox.height) === 28 &&
+      (await pvBtn.evaluate((e) => getComputedStyle(e).borderRadius)) === '50%' &&
+      (await synth.locator('.pv .vo-wave').count()) === 1 &&
+      /^\d+:\d{2}$/.test(await synth.locator('.pv .vo-time').innerText()),
+    'Aperçu : dernière ligne de Synthèse, bouton rond de 28 px, onde et durée, infobulle du quota',
+  );
+  const tts = () => (state.aiCalls || []).filter((c) => c.task === 'voice').length;
+  const t0 = tts();
+  state.aiDelay = 600;
+  await pvBtn.click();
+  ok(
+    (await synth.locator('.pv[aria-busy="true"]').count()) === 1,
+    'Aperçu : état « préparation » dès le clic (aria-busy, Doherty)',
+  );
+  await until(() => tts() === t0 + 1);
+  await synth.locator('.pv:not([aria-busy])').waitFor();
+  state.aiDelay = 0;
+  const pvCall = state.aiCalls.filter((c) => c.task === 'voice').at(-1);
+  ok(
+    pvCall.input.text === 'Bienvenue chez votre entreprise. Ouvrez la fiche du jeune.' &&
+      (await synth.locator('.pv .vo-time').innerText()) === '0:04',
+    'Aperçu : lit le texte saisi avec la voix choisie (une demande), durée de l’aperçu',
+  );
+  await synth.locator('.vo-play').click();
+  await synth.locator('.vo-play').click();
+  await page.waitForTimeout(300);
+  ok(tts() === t0 + 1, 'Aperçu : rien n’a changé, l’aperçu déjà produit est réécouté sans nouvelle demande');
+  await txt.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Merci.', { delay: 30 });
+  await page.waitForTimeout(400);
+  ok(tts() === t0 + 1, 'Aperçu : aucune demande pendant la frappe');
+  await pvBtn.click();
+  await until(() => tts() === t0 + 2);
+  ok(
+    state.aiCalls
+      .filter((c) => c.task === 'voice')
+      .at(-1)
+      .input.text.endsWith('Merci.'),
+    'Aperçu : texte modifié, une nouvelle demande au clic',
+  );
+  await synth.locator('.pv:not([aria-busy])').waitFor();
+  await txt.click();
+  await page.keyboard.press('End');
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Backspace');
+  await page.waitForTimeout(200);
   const v0 = await voices();
   const pop = page.locator('.vp-pop');
   // Recette UX : la fenêtre n'est coupée ni par le panneau ni par le bas de l'écran (portail, position
@@ -381,9 +446,15 @@ function prepare(over = {}) {
         .evaluate((b) => getComputedStyle(b).borderRadius)) === '50%',
     'Carte « À écouter », bouton Écouter rond (RADIUS-01)',
   );
-  ok(/0:00 \/ 0:04/.test(await panel.locator('.vo-time').textContent()), 'Durée réelle');
+  ok(
+    /^0:04$/.test((await panel.locator('.vo-fresh .vo-time').textContent()).trim()),
+    'Durée réelle, seule au repos (planche v1.1)',
+  );
   ok((await panel.locator('audio[controls]').count()) === 0, 'Pas de lecteur natif');
-  const two = await panel.locator('.vo-fresh .vo-fresh__acts button').allTextContents();
+  const two = [
+    await panel.locator('.vo-fresh .vo-fresh__redo').getAttribute('aria-label'),
+    ...(await panel.locator('.vo-fresh .vo-fresh__main button').allTextContents()),
+  ];
   ok(
     two.join('|') === 'Régénérer|Garder l’actuelle|Utiliser cette voix',
     'Carte «\u202fNouvelle voix\u202f» : «\u202fRégénérer\u202f», «\u202fGarder l’actuelle\u202f» et «\u202fUtiliser cette voix\u202f» dans la carte',
@@ -431,6 +502,15 @@ function prepare(over = {}) {
     // Recette l62-source-3 : la transcription garde les variables (sous-titres du visiteur)
     'Transcription = texte lu, avec ses variables, repère IA',
   );
+  // L62 §1 : hors de l'onglet IA, le « Texte lu » de la voix générée garde ses variables en pastille
+  await sec.getByRole('tab', { name: /^Micro/ }).click();
+  const readText = sec.getByLabel(/^Texte lu/);
+  ok(
+    (await readText.locator('.var-chip:not(.var-chip--gone)').count()) === 1 &&
+      !/\{\{/.test(await readText.innerText()),
+    'Texte lu (onglet Micro) : variable en pastille, jamais « {{…}} » brut',
+  );
+  await sec.getByRole('tab', { name: /^IA/ }).click();
   const demo = () => state.tables.demos.find((d) => d.id === DEMO);
   ok(await until(() => demo().settings?.aiVoice === 'voixFrM0000001'), 'Voix mémorisée pour la démo');
   await page.locator('.toast', { hasText: 'Voix remplacée par la voix générée' }).waitFor();
@@ -454,8 +534,8 @@ function prepare(over = {}) {
   ok(
     ftHelp ===
       'Avec Antoine (français). Votre enregistrement reste en place jusqu’à ce que vous choisissiez la nouvelle voix.' &&
-      (await fromText.evaluate((b) => b.getBoundingClientRect().height)) === 40,
-    `Sous la transcription : « Générer la voix depuis ce texte » (40 px), aide « ${ftHelp} »`,
+      (await fromText.evaluate((b) => b.getBoundingClientRect().height)) === 32,
+    `Sous la transcription : « Générer la voix depuis ce texte » (32 px, actions du panneau en v1.1), aide « ${ftHelp} »`,
   );
   // Ailleurs que dans « Générée » : un clic suffit
   await sec.getByRole('tab', { name: /^Micro/ }).click();
@@ -472,7 +552,7 @@ function prepare(over = {}) {
   ok(
     (await sec.getByRole('tab', { name: /^IA/ }).getAttribute('aria-selected')) === 'true' &&
       /Nouvelle voix/.test(await panel.locator('.vo-fresh').innerText()) &&
-      (await panel.locator('.vo-fresh .vo-card__txt .muted').innerText()).trim() === 'Générée · Antoine' &&
+      (await panel.locator('.vo-fresh .vo-card__txt .muted').innerText()).trim() === '· Antoine' &&
       /b1\.webm$/.test(s1().voice_path),
     'Résultat dans la carte « Nouvelle voix » (onglet Générée), enregistrement toujours en place',
   );
@@ -546,7 +626,8 @@ function prepare(over = {}) {
       /a1\.mp3$/.test(s1().voice_path || ''),
     'Régénérer : texte lu avec les valeurs par défaut, résultat dans la carte « Nouvelle voix », voix en place intacte',
   );
-  // Gêne l62-source-3 : lien au-dessus à gauche, « Garder l’actuelle » et « Utiliser cette voix » côte à côte
+  // Planche v1.1 : Régénérer en bouton icône de 28 px dans l'en-tête, à droite ; « Garder l’actuelle » et
+  // « Utiliser cette voix » côte à côte, à parts égales
   const lay = await card.evaluate((c) => {
     const r = (el) => el.getBoundingClientRect();
     const box = r(c);
@@ -554,16 +635,20 @@ function prepare(over = {}) {
     const [keep, use] = [...c.querySelectorAll('.vo-fresh__main .btn')].map(r);
     const line = c.querySelector('.vo-fresh__head .muted');
     return {
-      redoAbove: redo.bottom <= keep.top && redo.left - box.left < 20,
-      sameRow: Math.abs(keep.top - use.top) < 1 && keep.right <= use.left,
+      redoAbove:
+        redo.bottom <= keep.top && redo.left - box.left > box.width / 2 && Math.round(redo.width) === 28,
+      sameRow:
+        Math.abs(keep.top - use.top) < 1 && keep.right <= use.left && Math.abs(keep.width - use.width) < 1,
       right: Math.round(box.right - use.right),
-      oneLine: line.getClientRects().length === 1 && r(line).height < 24,
+      // une seule ligne : tous les fragments du texte sur la même ligne (« · » et le nom en font deux)
+      oneLine:
+        new Set([...line.getClientRects()].map((q) => Math.round(q.top))).size === 1 && r(line).height < 24,
       width: Math.round(box.width),
     };
   });
   ok(
-    lay.redoAbove && lay.sameRow && lay.right >= 12 && lay.oneLine,
-    `Carte « Nouvelle voix » : lien au-dessus à gauche, « Garder l’actuelle » et « Utiliser cette voix » sur une ligne à droite, ligne « Générée · … » sur une ligne (${JSON.stringify(lay)})`,
+    lay.redoAbove && lay.sameRow && lay.right >= 8 && lay.oneLine,
+    `Carte « Nouvelle voix » : Régénérer (28 px) dans l’en-tête, « Garder l’actuelle » et « Utiliser cette voix » à parts égales, « Nouvelle voix · … » sur une ligne (${JSON.stringify(lay)})`,
   );
   await shot('l62-source-3-regenerer');
   await card.getByRole('button', { name: 'Garder l’actuelle' }).click();
@@ -690,40 +775,77 @@ function prepare(over = {}) {
   );
   await shot('l30-13-reste-quota');
 
-  state = prepare({ ttsUsed: 300, sttUsed: 300 });
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, les entrées restent actives et ouvrent
+  // « Limite atteinte » (chiffres lus dans l'état, remise à zéro le 1er du mois suivant)
+  const next = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
+  const nextIso = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`;
+  const nextMonth = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(next);
+  state = prepare({ ttsUsed: 300, sttUsed: 300, renewsOn: nextIso });
   await open(state);
   await toGenerate();
-  const alert = panel.getByRole('alert');
-  await alert.waitFor();
+  const limit = page.getByRole('dialog', { name: 'Limite atteinte' });
+  const limitText = async () => (await limit.innerText()).replace(/\s+/g, ' ');
+  const gen = panel.getByRole('button', { name: 'Générer la voix' });
   ok(
-    /^Quota de voix de synthèse atteint pour ce mois \(300\ss\)\. Il se renouvelle le 1\sdécembre\s2026\.$/.test(
-      await alert.textContent(),
-    ),
-    'Quota de voix atteint : message et date de remise à zéro, dans le panneau',
+    !(await gen.isDisabled()) && (await panel.locator('.vo-alert').count()) === 0,
+    'Quota de voix atteint : « Générer la voix » reste actif, sans message dans le panneau',
   );
+  await gen.click();
+  await limit.waitFor();
+  const vText = await limitText();
   ok(
-    await panel.getByRole('button', { name: 'Générer la voix' }).isDisabled(),
-    'Quota atteint : bouton désactivé',
+    /Voix de synthèse bloquée jusqu’à la remise à zéro\./.test(vText) &&
+      /Voix de synthèse : 5 sur 5 min/.test(vText) &&
+      new RegExp(`Disponible à nouveau le 1er ${nextMonth}\\.`).test(vText),
+    `Quota de voix : « Limite atteinte », chiffres et 1er ${nextMonth} (${vText})`,
   );
-  ok(!(state.aiCalls || []).some((c) => c.task === 'voice'), 'Quota atteint : rien n’est envoyé');
+  {
+    // MODAL-01 : une seule taille de bouton dans le pied, 40 px, même ouverte depuis un panneau
+    const hs = await limit
+      // offsetHeight : hauteur de mise en page, sans le léger zoom de l'animation d'ouverture
+      .locator('a.fd-btn, button.fd-btn')
+      .evaluateAll((els) =>
+        els.filter((e) => e.closest('footer, .fd-modal__foot')).map((e) => e.offsetHeight),
+      );
+    ok(
+      hs.length >= 1 && hs.every((h) => h === 40),
+      `Quota de voix : boutons du pied de 40 px (${hs.join(', ')})`,
+    );
+  }
   await shot('l30-13-quota-voix');
-  await sec.getByRole('button', { name: 'Transcrire la voix' }).click();
+  await limit.getByRole('button', { name: 'Fermer' }).click();
+  await limit.waitFor({ state: 'detached' });
+  await panel
+    .getByRole('group', { name: 'Synthèse' })
+    .getByRole('button', { name: /^Écouter un aperçu/ })
+    .click();
+  await limit.waitFor();
   ok(
-    /^Quota de sous-titres automatiques atteint pour ce mois \(300\ss\)\./.test(
-      await sec.locator('.ai-captions [role="alert"]').textContent(),
-    ),
-    'Quota de sous-titres atteint',
+    /Voix de synthèse : 5 sur 5 min/.test(await limitText()),
+    'Quota de voix : l’aperçu ouvre aussi « Limite atteinte »',
   );
+  await limit.getByRole('button', { name: 'Fermer' }).click();
+  await limit.waitFor({ state: 'detached' });
+  ok(!(state.aiCalls || []).some((c) => c.task === 'voice'), 'Quota atteint : rien n’est envoyé');
+  await sec.getByRole('button', { name: 'Transcrire la voix' }).click();
+  await limit.waitFor();
+  ok(
+    /Sous-titres automatiques bloqués jusqu’à la remise à zéro\./.test(await limitText()) &&
+      /Sous-titres : 5 sur 5 min/.test(await limitText()),
+    'Quota de sous-titres : « Limite atteinte » avec ses chiffres',
+  );
+  await limit.getByRole('button', { name: 'Fermer' }).click();
+  await limit.waitFor({ state: 'detached' });
 
   state = prepare({ features: { ...FEATURES, voice: false, captions: false } });
   await open(state);
   const entry = sec.getByRole('tab', { name: /^IA/ });
   ok(
     (await entry.getAttribute('aria-disabled')) === 'true',
-    'Voix désactivée : onglet «\u202fGénérer\u202f» grisé',
+    'Voix désactivée\u00a0: onglet «\u202fGénérer\u202f» grisé',
   );
   ok(
-    (await sec.locator('#vo-gen-off').textContent()) === 'Générer : désactivé par l’espace.',
+    (await sec.locator('#vo-gen-off').textContent()) === 'Générer\u00a0: désactivé par l’espace.',
     'Raison affichée sous les onglets',
   );
   await shot('l30-13-desactive');

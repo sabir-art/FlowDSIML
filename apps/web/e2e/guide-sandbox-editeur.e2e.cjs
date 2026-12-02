@@ -207,7 +207,7 @@ const U = 'https://logiciel.acme.example';
   );
   ok(
     (await p.locator('.sbnode', { hasText: 'Tableau de bord' }).locator('.sb-guide-on').innerText()) ===
-      'Guide : 1, 2',
+      'Guide\u00a0: 1, 2',
     'recette 8 : «\u202fGuide : 1, 2\u202f» sur la carte',
   );
   ok(
@@ -263,12 +263,12 @@ const U = 'https://logiciel.acme.example';
   const orphan = list.locator('.sb-guide__row.is-orphan');
   await orphan.waitFor();
   ok(
-    (await orphan.innerText()).includes('Bulle introuvable : retirez-la ou replacez-la.'),
-    'recette 7 : bulle supprimée, étape orpheline avec le message',
+    (await orphan.innerText()).includes('Bulle introuvable\u00a0: retirez-la ou replacez-la.'),
+    'recette 7\u00a0: bulle supprimée, étape orpheline avec le message',
   );
   ok(
     (await p.locator('.sbnode', { hasText: 'Tableau de bord' }).locator('.sb-guide-on').innerText()) ===
-      'Guide : 1',
+      'Guide\u00a0: 1',
     'repère de la carte sans l’étape orpheline',
   );
   await list.getByRole('button', { name: 'Plus d’actions pour l’étape 2' }).click();

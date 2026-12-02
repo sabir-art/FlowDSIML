@@ -49,12 +49,12 @@ export function renderAccess(a: {
 }): AccessMail {
   const ws = oneLine(a.workspace, 60) || 'TutoClick';
   const demo = oneLine(a.demoTitle) || 'Démo';
-  const subject = `Votre lien d’accès à « ${demo} »`;
-  const lead = `Vous avez demandé à ouvrir la démo « ${demo} » partagée par ${ws}. Ce lien vous est personnel : ne le transférez pas.`;
+  const subject = `Votre lien d’accès à « ${demo} »`;
+  const lead = `Vous avez demandé à ouvrir la démo « ${demo} » partagée par ${ws}. Ce lien vous est personnel : ne le transférez pas.`;
   const valid = `Le lien est valable ${ttlText(a.ttlSeconds)} et ne sert qu’une fois.`;
   const ignore =
-    'Vous n’avez rien demandé ? Ignorez cet e-mail : personne n’aura accès à la démo avec votre adresse.';
-  const foot = `Envoyé par TutoClick pour ${ws}. Cet e-mail suit votre demande sur la page de la démo ; vous ne recevrez rien d’autre.`;
+    'Vous n’avez rien demandé ? Ignorez cet e-mail : personne n’aura accès à la démo avec votre adresse.';
+  const foot = `Envoyé par TutoClick pour ${ws}. Cet e-mail suit votre demande sur la page de la démo ; vous ne recevrez rien d’autre.`;
   const cta = 'Ouvrir la démo';
   const initial = esc([...ws][0]!.toUpperCase());
   const html = `<!DOCTYPE html>
@@ -100,7 +100,7 @@ export function renderAccess(a: {
 </table>
 </td></tr></table>
 </body></html>`;
-  const text = [subject, '', lead, '', `${cta} : ${a.url}`, '', valid, ignore, '', foot].join('\n');
+  const text = [subject, '', lead, '', `${cta} : ${a.url}`, '', valid, ignore, '', foot].join('\n');
   return { to: a.to, senderName: `${ws} via TutoClick`, subject, html, text };
 }
 

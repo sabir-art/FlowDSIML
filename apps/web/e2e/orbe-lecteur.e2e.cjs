@@ -25,7 +25,7 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 
-/** WAV PCM 16 bits mono, 8 kHz : une tonalité de `sec` secondes (le niveau de la voix n'est pas nul). */
+/** WAV PCM 16 bits mono, 8 kHz : une tonalité de `sec` secondes (le niveau de la voix n’est pas nul). */
 function wav(sec) {
   const n = 8000 * sec;
   const b = Buffer.alloc(44 + n * 2);
@@ -564,6 +564,119 @@ const waitGl = (p, v) =>
       `orbe à gauche : pastille à sa droite, entière (${JSON.stringify(pl)})`,
     );
     if (SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-ecart.png` });
+    await x.ctx.close();
+  }
+
+  // ===== L62 (recette UX du 02/12) : coin choisi, à 16 px des bords de la zone du lecteur, hors de la carte ;
+  // Automatique et les coins ne recouvrent jamais le contenu ni le bouton de l'étape =====
+  for (const place of ['auto', 'top-left', 'bottom-right']) {
+    const x = await open(b, manifest({ captions: true, player: 'orb', orbPlace: place }));
+    await x.p.locator('.p-orb-btn').waitFor();
+    await x.p.waitForTimeout(500);
+    const r = await x.p.evaluate(() => {
+      // Les 16 px se comptent depuis l'élément le plus à l'extérieur (globe et badge d'état)
+      const g = document.querySelector('.p-orb-btn').getBoundingClientRect();
+      const bd = document.querySelector('.p-orb-badge').getBoundingClientRect();
+      const o = {
+        left: Math.min(g.left, bd.left),
+        top: Math.min(g.top, bd.top),
+        right: Math.max(g.right, bd.right),
+        bottom: Math.max(g.bottom, bd.bottom),
+      };
+      const z = document.querySelector('.p-stage-wrap').getBoundingClientRect();
+      const hit = (e) => {
+        const c = e.getBoundingClientRect();
+        return o.left < c.right && o.right > c.left && o.top < c.bottom && o.bottom > c.top;
+      };
+      return {
+        l: Math.round(o.left - z.left),
+        t: Math.round(o.top - z.top),
+        r: Math.round(z.right - o.right),
+        b: Math.round(z.bottom - o.bottom),
+        surContenu: [...document.querySelectorAll('.p-text-step, .p-text-step button, .p-controls')].some(
+          hit,
+        ),
+      };
+    });
+    const near =
+      place === 'auto' ? true : place === 'top-left' ? r.l === 16 && r.t === 16 : r.r === 16 && r.b === 16;
+    ok(
+      near && !r.surContenu,
+      `orbe « ${place} » : ${place === 'auto' ? 'place automatique' : 'au coin de la zone du lecteur, à 16 px'}, ni sur la carte, ni sur son bouton, ni sur la barre (${JSON.stringify(r)})`,
+    );
+    if (place === 'bottom-right' && SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-coin.png` });
+    if (place === 'top-left') {
+      // Le visiteur garde la main : il peut toujours glisser l'orbe
+      const o = await x.p.locator('.p-orb-btn').boundingBox();
+      await x.p.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+      await x.p.mouse.down();
+      await x.p.mouse.move(o.x + o.width / 2 + 200, o.y + o.height / 2 + 160, { steps: 8 });
+      await x.p.mouse.up();
+      await x.p.waitForTimeout(400);
+      const o2 = await x.p.locator('.p-orb-btn').boundingBox();
+      ok(
+        Math.abs(o2.x - o.x - 200) <= 2 && Math.abs(o2.y - o.y - 160) <= 2,
+        `coin choisi : le visiteur peut toujours glisser l'orbe (${Math.round(o2.x - o.x)}, ${Math.round(o2.y - o.y)})`,
+      );
+      // L62 §3 : sans bouton muet dans la pastille (Orbe v4), la touche M coupe et rétablit le son
+      await x.p.locator('body').click({ position: { x: 5, y: 5 } });
+      await x.p.keyboard.press('m');
+      const mu1 = await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted));
+      await x.p.keyboard.press('m');
+      const mu2 = await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted));
+      ok(mu1 && !mu2, `orbe : la touche M coupe puis rétablit le son (${mu1}, ${mu2})`);
+    }
+    await x.ctx.close();
+  }
+
+  // ===== L62 §3 (recette UX du 02/12) : bouton muet après le filet, puis globe et plein écran, quel que soit le lecteur,
+  // synchronisé avec la touche M =====
+  for (const player of ['orb', 'bubble', 'bar']) {
+    const x = await open(b, manifest({ captions: true, player }), { sound: true });
+    const bar = x.p.locator('.p-controls');
+    const mute = bar.getByRole('button', { name: 'Couper le son' });
+    await mute.waitFor();
+    // Après le filet, en premier dans le groupe des outils : muet, globe, plein écran
+    const left = await x.p.evaluate(() => {
+      const kids = [...document.querySelector('.p-controls').children];
+      const i = (sel) => kids.findIndex((e) => e.matches(sel));
+      const fs = i('.p-fs');
+      return (
+        i('.p-sep') + 1 === i('.p-mute') &&
+        i('.p-mute') + 1 === i('.p-lang') &&
+        (fs < 0 || i('.p-lang') + 1 === fs)
+      );
+    });
+    const st = async () => ({
+      pressed: await mute.getAttribute('aria-pressed'),
+      // Infobulle du lecteur : le title est repris dans data-tip-title
+      tip: (await mute.getAttribute('data-tip-title')) ?? (await mute.getAttribute('title')),
+      muted: await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted)),
+    });
+    const s0 = await st();
+    await mute.click();
+    const s1 = await st();
+    await x.p.locator('body').click({ position: { x: 5, y: 5 } });
+    await x.p.keyboard.press('m');
+    const s2 = await st();
+    ok(
+      left &&
+        s0.pressed === 'false' &&
+        s0.tip === 'Couper le son' &&
+        !s0.muted &&
+        s1.pressed === 'true' &&
+        s1.tip === 'Activer le son' &&
+        s1.muted &&
+        s2.pressed === 'false' &&
+        !s2.muted,
+      `lecteur « ${player} » : bouton muet après le filet, puis globe et plein écran, aria-pressed et touche M synchronisés (${JSON.stringify([s0, s1, s2])})`,
+    );
+    if (player === 'orb' && SHOTS) {
+      await mute.click();
+      await mute.hover();
+      await x.p.waitForTimeout(400);
+      await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-muet.png` });
+    }
     await x.ctx.close();
   }
 

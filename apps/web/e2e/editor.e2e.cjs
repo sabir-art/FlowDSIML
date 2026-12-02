@@ -2,14 +2,14 @@
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
 const { pick, picked } = require('./_select.cjs');
-const { openFolds } = require('./editor-rail.cjs');
+const { openFolds, openHsFolds } = require('./editor-rail.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
 (async () => {
   const b = await chromium.launch();
   const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
-  // L48-E : outils du rail (bouton bascule : n'ouvrir que s'il n'est pas déjà ouvert)
+  // L48-E : outils du rail (bouton bascule : n'ouvrir que s'il n’est pas déjà ouvert)
   const tool = async (name) => {
     const btn = page.locator(`.ed-rail button[aria-label="${name}"]`);
     if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
@@ -42,7 +42,9 @@ const SHOTS = process.env.SHOTS_DIR;
   );
   // Panneau « Hotspot et bulle » (maquette EDT-01) : type de guidage et position en grille
   await page.getByRole('radio', { name: 'Zone' }).click();
-  await page.getByRole('button', { name: 'Au-dessus' }).click();
+  // Recette INSPECTOR-01 v1.1 du 01/12 : Position en 5 icônes, dans la Bulle du panneau Étape
+  await openHsFolds(page);
+  await page.locator('[data-tool-panel="step"]').getByRole('radio', { name: 'Au-dessus' }).click();
   await page.waitForTimeout(900);
   ok(
     state.calls.some(
@@ -54,12 +56,18 @@ const SHOTS = process.env.SHOTS_DIR;
     state.calls.some(
       (c) => c.method === 'PATCH' && c.path.endsWith('/hotspots') && c.body?.placement === 'top',
     ),
-    'position « Au-dessus » enregistrée depuis la grille',
+    'position « Au-dessus » enregistrée',
   );
   ok(
-    (await page.getByRole('button', { name: /En haut à gauche/ }).isDisabled()) === true,
-    'coins de la grille inactifs (Bientôt)',
+    (await page
+      .locator('[data-tool-panel="step"]')
+      .getByRole('radiogroup', { name: 'Position' })
+      .getByRole('radio')
+      .count()) === 5,
+    'Position en 5 icônes : Automatique, Au-dessus, En dessous, À gauche, À droite (planche v1.1)',
   );
+  // Retour au hotspot sélectionné (Guidage)
+  await page.locator('.canvas-hotspot').first().click();
   await page.getByRole('radio', { name: 'Hotspot' }).click();
 
   // Déplacement du hotspot
@@ -90,9 +98,9 @@ const SHOTS = process.env.SHOTS_DIR;
     'annonce aria-live du déplacement',
   );
 
-  // L48-E : ajout d'un hotspot depuis l'outil « Points d'intérêt » du rail
+  // L48-E : ajout d'un hotspot depuis l'outil « Points d’intérêt » du rail
   await page.keyboard.press('Escape');
-  await tool("Points d'intérêt");
+  await tool('Points d’intérêt');
   await page.getByRole('button', { name: 'Ajouter un hotspot' }).click();
   const frame = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.click(frame.x + frame.width * 0.8, frame.y + frame.height * 0.2);
@@ -100,7 +108,7 @@ const SHOTS = process.env.SHOTS_DIR;
   ok((await page.locator('.stage .canvas-hotspot').count()) === 2, 'nouveau hotspot ajouté');
 
   // L48-E : flou dans sa fenêtre (outil « Flou » du rail), puis « Appliquer le flou »
-  await tool('Flou');
+  await tool('Flou ou masque');
   const bm = page.locator('dialog[open], [role="dialog"]').filter({ has: page.locator('#blurm-title') });
   await bm.waitFor();
   const bf = await bm.locator('.canvas-frame').boundingBox();
@@ -136,7 +144,9 @@ const SHOTS = process.env.SHOTS_DIR;
 
   // Onglets thème, formulaire, variables
   await tool('Design');
-  await page.getByRole('radio', { name: 'Doux' }).click();
+  await page.getByRole('radio', { name: 'Arrondis' }).click();
+  // Recette du lot 6 : « Fond » est une section repliée de Design
+  await page.locator('[data-tool-panel="design"] .insp-fold', { hasText: 'Fond' }).click();
   // EDT-10 : fond dégradé (nouvelle option du thème) et alerte de contraste
   await page.getByLabel('Fond dégradé').check();
   await page.locator('#th-primary-hex').fill('#9AD1C8');
@@ -219,7 +229,12 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.locator('#f-gate').waitFor();
   await tool('Réglages de la démo');
   await openFolds(page);
-  ok((await page.locator('text={{company}}').count()) > 0, 'variables du workspace listées');
+  // L46 : les variables de l'espace sont listées par leur pastille (nom), jamais par leur clé
+  ok(
+    (await page.locator('.var-row .var-chip').count()) > 0 &&
+      (await page.locator('text={{company}}').count()) === 0,
+    'variables du workspace listées, par leur nom',
+  );
   await tool('Étape');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/editor-after.png` });
   await page.waitForTimeout(900);
@@ -238,8 +253,9 @@ const SHOTS = process.env.SHOTS_DIR;
     ),
     'EDT-10 : fond dégradé enregistré',
   );
-  // F1 : mode de lecture Spotlight (onglet Design)
-  await tool('Design');
+  // F1 : mode de lecture Spotlight (Réglages, section Lecture depuis la recette du lot 6)
+  await tool('Réglages de la démo');
+  await page.locator('[data-tool-panel="settings"] .insp-fold', { hasText: 'Lecture' }).click();
   await page.getByRole('button', { name: /Spotlight/ }).click();
   await page.waitForTimeout(900);
   ok(
@@ -296,7 +312,7 @@ const SHOTS = process.env.SHOTS_DIR;
     const st = await install(pe);
     await pe.goto(page.url());
     await pe.locator('.rail-list .step').last().click();
-    await pe.locator(`.ed-rail button[aria-label="Bouton d'action"]`).click();
+    await pe.locator(`.ed-rail button[aria-label="Bouton d’action"]`).click();
     const sec = pe.locator('.sec', { hasText: 'Bouton secondaire' });
     await sec.waitFor();
     const on = sec.locator('#st-sec-on');

@@ -107,6 +107,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.getByRole('button', { name: 'Publier' }).click();
   const dlg = page.locator('dialog.gdpr-dialog[open]');
   await dlg.waitFor();
+  // Fin de l'animation d'entrée : axe mesure les couleurs finales, pas celles du fondu
+  await dlg.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   const todo = dlg.locator('.publish-todo');
   const items = await todo.locator('li > span').allTextContents();
   ok(

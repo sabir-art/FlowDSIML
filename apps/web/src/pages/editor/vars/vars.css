@@ -103,7 +103,8 @@
   scrollbar-width: none;
   min-height: 22px;
 }
-.var-rte__area[data-placeholder] > p:first-child::before {
+/* Texte indicatif : attr() lit l'attribut de l'élément qui porte le pseudo-élément, donc la zone elle-même */
+.var-rte__area[data-placeholder]::before {
   content: attr(data-placeholder);
   float: left;
   height: 0;
@@ -116,7 +117,7 @@
 .var-rte__area a {
   color: var(--fd-color-primary);
 }
-/* Pastille : 24 px, nom seul (jamais la clé ni le repli, qui est dans l'infobulle) */
+/* Pastille : 24 px, icône et nom seul (jamais la clé ni le repli, qui est dans l'infobulle) */
 .var-chip {
   display: inline-flex;
   align-items: center;
@@ -135,9 +136,15 @@
   cursor: grab;
   user-select: none;
 }
-.var-chip--ws {
-  background: var(--fd-color-info-soft, #edf6fc);
-  color: var(--fd-color-info, #1e6a95);
+/* L46 (recette du 02/12) : icône « { } » devant le nom ; un seul style, celui du catalogue, aussi pour les
+   variables de l'espace */
+.var-chip__ic {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.var-chip--static {
+  cursor: default;
 }
 .var-chip--gone {
   background: var(--fd-color-surface-sunken);
@@ -317,4 +324,22 @@
   flex-basis: 100%;
   font-size: 12px;
   color: var(--fd-color-text-muted);
+}
+
+/* Rechercher et remplacer : une variable trouvée est surlignée en entier, comme le texte trouvé */
+mark.var-hit {
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+.var-chip--hit {
+  background: var(--fd-orange-100);
+  box-shadow: 0 0 0 1px var(--fd-orange-300);
+}
+.var-chip--hit.is-cur {
+  background: var(--fd-orange-300);
+}
+/* Bouton d'insertion : « + Variable » ; l'icône « { } » ne sert qu'en icône seule (voir inspector.css) */
+.var-rte__add > .var-rte__add-braces {
+  display: none;
 }

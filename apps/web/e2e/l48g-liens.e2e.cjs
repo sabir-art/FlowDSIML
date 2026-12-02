@@ -110,10 +110,10 @@ const pages = [
   const panel = p.locator('.sb-deadpanel');
   const items = panel.locator('.sb-deadlist:not(.sb-deadlist--left) > li');
   // Lot B (recette UX §3.2) : une ligne par destination ; « Factures » est sur deux pages
-  ok((await items.count()) === 2, 'panneau : 2 destinations');
+  ok((await items.count()) === 2, 'panneau\u00a0: 2 destinations');
   ok(
     (await items.filter({ hasText: 'Factures' }).innerText()).includes(
-      'Sur 2 pages : Tableau de bord, Liste des usagers',
+      'Sur 2 pages\u00a0: Tableau de bord, Liste des usagers',
     ),
     'panneau : « Sur 2 pages : Tableau de bord, Liste des usagers »',
   );

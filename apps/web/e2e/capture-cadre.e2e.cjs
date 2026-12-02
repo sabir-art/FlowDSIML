@@ -86,7 +86,16 @@ const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
   await sec.getByRole('radio', { name: 'Aucun' }).click();
   await page.waitForTimeout(400);
   ok((await page.locator('.browser').count()) === 0, 'aucun cadre');
-  ok(await sec.getByLabel('Adresse affichée').isDisabled(), 'aucun cadre : réglages inactifs');
+  // Recette du lot 6 : sans cadre, la section repliée « Cadre du navigateur » est masquée ; Cadre = Aucun
+  ok(
+    (await page.locator('.fr-fields').count()) === 0 &&
+      (await page
+        .locator('[data-tool-panel="design"]')
+        .getByRole('radio', { name: 'Aucun', exact: true })
+        .first()
+        .getAttribute('aria-checked')) === 'true',
+    'aucun cadre : section « Cadre du navigateur » masquée, Cadre « Aucun »',
+  );
 
   // Démo mobile : « Cadre du téléphone »
   demo.device = 'mobile';

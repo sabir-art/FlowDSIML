@@ -276,16 +276,16 @@ const manifest = {
   });
   ok(
     vis.top >= 0 && vis.bottom <= (vis.ctrlTop ?? vis.h) && vis.bottom <= vis.h,
-    `M7 : « Réessayer le quiz » visible sans défiler, au-dessus de la barre du lecteur (${W} px, ${JSON.stringify(vis)})`,
+    `M7\u00a0: « Réessayer le quiz » visible sans défiler, au-dessus de la barre du lecteur (${W} px, ${JSON.stringify(vis)})`,
   );
   // L42 : anneau redessiné (encoche du seuil dans la piste, seuil en texte, plus de trait noir)
-  ok((await page.locator('.p-ring__threshold').count()) === 0, 'L42 : plus de trait du seuil');
+  ok((await page.locator('.p-ring__threshold').count()) === 0, 'L42\u00a0: plus de trait du seuil');
   ok(
-    (await page.locator('.p-ring__threshold-text').textContent()) === 'Seuil de validation : 70\u202f%',
-    'L42 : seuil écrit sous l’anneau',
+    (await page.locator('.p-ring__threshold-text').textContent()) === 'Seuil de validation\u00a0: 70\u00a0%',
+    'L42\u00a0: seuil écrit sous l’anneau',
   );
   ok(
-    /Votre score :\s*33\s*%/.test(await page.locator('.p-ring__score').textContent()),
+    /Votre score\u00a0:\s*33\s*%/.test(await page.locator('.p-ring__score').textContent()),
     'L42 : « Votre score : 33 % » au centre',
   );
   ok(

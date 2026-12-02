@@ -196,7 +196,7 @@ const LONG = manifest(
     });
     await p.locator('.p-img').waitFor();
     deleted = true;
-    // L'étape 2 a été préchargée avant la suppression : elle s'affiche ; l'étape 3 ne l'a pas été
+    // L’étape 2 a été préchargée avant la suppression : elle s'affiche ; l'étape 3 ne l'a pas été
     await p.keyboard.press('ArrowRight');
     await p.waitForTimeout(400);
     ok((await p.locator('.p-img').count()) === 1, 'Démo supprimée : capture déjà préchargée affichée');

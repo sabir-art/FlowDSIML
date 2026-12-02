@@ -44,7 +44,8 @@ import {
 } from 'lucide-react';
 import { Menu, type MenuItem } from '../../components/Menu';
 import { asSettings, asStepOptions, type StepRow } from './types';
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/Toast';
@@ -74,7 +75,10 @@ export function StepList({
   collapsed = false,
   capture,
   arrived = [],
+  headerMenu = false,
 }: {
+  /** INSPECTOR-01 v1.1 : menu ⋯ de l'étape courante dans l'en-tête du panneau Étape (mêmes actions). */
+  headerMenu?: boolean;
   /** L60 §3 : étapes arrivées de l'extension, « Nouvelle » jusqu'à leur première modification. */
   arrived?: string[];
   /** EXT-02 §8 : capturer de nouvelles étapes avec l'extension (fenêtre, repère, pastille « Nouveau »). */
@@ -420,8 +424,22 @@ export function StepList({
     if (target.gate_form_id !== formId) editor.updateStep(target.id, { gate_form_id: formId });
   }
 
+  // Emplacement du menu ⋯ dans l'en-tête du panneau Étape (rendu par ToolPanel après la liste)
+  const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    setMenuSlot(headerMenu ? document.getElementById('ed-tool-menu') : null);
+  }, [headerMenu]);
+  const cur = editor.steps[current];
+
   return (
     <>
+      {menuSlot &&
+        cur &&
+        !readOnly &&
+        createPortal(
+          <Menu wide label={t('editor.stepMenu.headerActions')} items={stepMenu(cur, current)} />,
+          menuSlot,
+        )}
       {confirmDialog}
       {/* Lot 3 : en-tête (nom et nombre), puis « Ajouter une étape » en bouton pleine largeur */}
       <div className="rail-head">
@@ -791,7 +809,7 @@ export function StepList({
                 ? t('editor.railQuiz', { count: editor.questions.length })
                 : t('editor.railQuizThreshold', {
                     count: editor.questions.length,
-                    pct: `${asSettings(editor.demo.settings).quiz?.threshold ?? 70}\u202f%`,
+                    pct: `${asSettings(editor.demo.settings).quiz?.threshold ?? 70}\u00a0%`,
                   })}
           </span>
         </Link>

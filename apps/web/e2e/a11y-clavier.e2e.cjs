@@ -10,7 +10,7 @@ const { install } = require('./fake-supabase.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const { seedPathTables, learnersFixture } = require('./learners-data.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
-const { seedExport } = require('./export-data.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
@@ -315,24 +315,23 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       await p.evaluate(() => document.activeElement?.textContent?.includes('Nouvelle démo')),
       'Modale « Nouvelle démo » : Échap rend le focus au bouton d’ouverture',
     );
-    // Export ouvert depuis le menu « … » : le focus revient au bouton du menu
-    const trigger = p.getByRole('button', { name: /Actions.*Créer une fiche usager/ }).first();
-    await trigger.focus();
-    await p.keyboard.press('Enter');
-    await p.waitForSelector('[role=menu]');
-    const item = p.getByRole('menuitem', { name: 'Exporter (PDF, GIF)' });
-    await item.focus();
-    await p.keyboard.press('Enter');
-    await p.waitForSelector('dialog.x15-dialog[open]');
+    // Export ouvert depuis Partager › Exporter (plus d'entrée dans le menu ⋯) : le focus entre dans la modale,
+    // puis Échap le rend au bouton « Exporter » de Partager
+    await openExportFromShare(p);
     ok(
       await p.evaluate(() => !!document.activeElement?.closest('dialog.x15-dialog')),
       'Modale d’export : le focus entre dans la modale',
     );
     await p.keyboard.press('Escape');
     await p.waitForTimeout(300);
+    // La fenêtre d'export remplace Partager : Échap rend la main à la démo, le focus revient sur « Partager »
+    const focused = await p.evaluate(
+      () =>
+        `${document.activeElement?.tagName} ${(document.activeElement?.textContent || '').trim().slice(0, 30)}`,
+    );
     ok(
-      await p.evaluate(() => /Actions/.test(document.activeElement?.getAttribute('aria-label') || '')),
-      'Modale d’export : Échap rend le focus au bouton « … » de la carte',
+      /^BUTTON Partager/.test(focused) && (await p.locator('dialog.x15-dialog[open], .shd').count()) === 0,
+      `Modale d’export : Échap rend la main à la démo, focus sur « Partager » (${focused})`,
     );
     await ctx.close();
   }
@@ -498,7 +497,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       (await p.locator('[data-step-index="1"][aria-current="step"]').count()) === 1,
       'Éditeur au clavier : l’étape 2 est sélectionnée',
     );
-    // Titre de l'étape sans son numéro (qui change avec la position)
+    // Titre de l’étape sans son numéro (qui change avec la position)
     const title = async (i) =>
       ((await p.locator(`[data-step-index="${i}"]`).textContent()) || '').replace(/^\s*\d+/, '').trim();
     const before = await title(1);
@@ -523,21 +522,23 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     );
     await p.keyboard.press('Enter');
     await p.locator('#hs-rect-x').waitFor();
-    const x0 = Number(await p.locator('#hs-rect-x').inputValue());
+    // Planche v1.1 : valeur écrite à la française (« 24,3 »)
+    const rx = async () => Number((await p.locator('#hs-rect-x').inputValue()).replace(',', '.'));
+    const x0 = await rx();
     await p.keyboard.press('ArrowRight');
     await p.waitForTimeout(150);
-    const x1 = Number(await p.locator('#hs-rect-x').inputValue());
+    const x1 = await rx();
     ok(Math.abs(x1 - x0 - 1) < 0.2, `Éditeur au clavier : → déplace la zone de 1 % (${x0} → ${x1})`);
     // Champs du panneau et onglets
     await p.locator('#hs-rect-x').focus();
     await p.keyboard.press('ArrowUp');
     await p.waitForTimeout(100);
     ok(
-      Number(await p.locator('#hs-rect-x').inputValue()) === Math.round(x1 + 1),
+      Math.abs((await rx()) - (x1 + 1)) < 0.2,
       'Éditeur au clavier : la position se règle aussi dans le panneau (sans glisser)',
     );
     // L48-E : rail d'outils, flèches haut et bas entre les outils, Entrée ouvre le panneau
-    const rail = p.getByRole('toolbar', { name: "Outils de l'étape" });
+    const rail = p.getByRole('toolbar', { name: 'Outils de l’étape' });
     await rail.locator('button[data-tool="hotspots"]').focus();
     await p.keyboard.press('ArrowDown');
     await p.waitForTimeout(150);

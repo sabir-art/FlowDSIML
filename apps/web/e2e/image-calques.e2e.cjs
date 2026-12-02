@@ -131,15 +131,15 @@ const ARROW =
   ok(
     (await layer().getAttribute('aria-pressed')) === 'true' &&
       (await layer().locator('.canvas-layer__h').count()) === 8,
-    'image choisie sur le canevas : 8 poignées',
+    'image choisie sur le canevas\u00a0: 8 poignées',
   );
   ok(
     (await added.locator('.imgp-row.is-on').count()) === 1 &&
       (await added.locator('.imgp-count').textContent()).trim() === '1',
-    'liste : rangée choisie, compte 1 à droite du titre',
+    'liste\u00a0: rangée choisie, compte 1 à droite du titre',
   );
   ok(
-    (await page.locator('.canvas-hint').textContent()).trim() === 'Image sélectionnée : fleche.svg.',
+    (await page.locator('.canvas-hint').textContent()).trim() === 'Image sélectionnée\u00a0: fleche.svg.',
     'sous le canevas : « Image sélectionnée : fleche.svg. »',
   );
   ok(
@@ -208,7 +208,8 @@ const ARROW =
   // ===== Réglages =====
   const set = panel.locator('.imgp-set');
   ok(
-    (await set.getByRole('spinbutton').count()) === 4 &&
+    // Planche v1.1 : champs décimaux écrits à la française (« 24,3 % »)
+    (await set.locator('.insp-xywh__f--pct input[inputmode="decimal"]').count()) === 4 &&
       (await set.getByRole('group', { name: 'Position et taille' }).count()) === 1,
     'Position et taille : Gauche, Haut, Largeur, Hauteur en %',
   );
