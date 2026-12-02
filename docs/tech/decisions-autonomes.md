@@ -1022,3 +1022,15 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Deux vérifications rouges en local, avant comme après** : `presenter-l66` (« 2 cartes radio ») et `media-page`
   (« navigation : Médiathèque »).
 
+## 2026-12-03 · Rangement D1 : accès aux données du Centre de formation
+
+- **`pages/center/api.ts`** regroupe les 22 appels de `CenterSettings.tsx` et `PublicPageNotice.tsx` (lecture de la
+  page, brouillon, publication, accès, logo). Même méthode : la requête est rendue telle quelle.
+- **`uploadLogoFile`** : la fonction du module porte ce nom parce que le composant a déjà une fonction `uploadLogo`.
+- **Preuve** : requêtes de la zone identiques avant et après pendant `centre-guide` (174) et `demo-center` (19).
+  Pendant `center`, l'appel « adresse disponible ? » part 3 ou 4 fois selon le passage, avant comme après : il est
+  temporisé (300 ms après la frappe), son nombre dépend de la vitesse du test.
+- **Leçon de méthode** : ne plus mettre le travail en cours de côté (`git stash`) pour mesurer la version
+  d'avant ; valider d'abord, puis mesurer sur un `git checkout` du commit précédent. Un redémarrage du processus
+  pendant la mesure avait laissé le travail dans la réserve.
+

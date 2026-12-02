@@ -90,7 +90,7 @@ Supabase pendant les e2e de la zone est la même avant et après.
 
 | N° | Zones | Durée |
 |---|---|---|
-| D1 | `learners`, `present`, `center`, `media`, `export` (peu de fichiers : mise au point de la méthode). **Fait le 2 décembre** : `learners` (`api.ts`, 30 appels), `present` (`api.ts`, 13 appels), `media` (`api.ts`, 1 appel) ; `export` était déjà regroupé dans `exportData.ts` ; `center` reste à faire | 1 |
+| D1 | `learners`, `present`, `center`, `media`, `export` (peu de fichiers : mise au point de la méthode). **Fait le 2 décembre** : `learners` (`api.ts`, 30 appels), `present` (`api.ts`, 13 appels), `media` (`api.ts`, 1 appel) ; `center` (`api.ts`, 22 appels) ; `export` était déjà regroupé dans `exportData.ts` | 1 |
 | D2 | `settings` (20 fichiers) | 1,5 |
 | D3 | `share`, `analytics`, `console` | 2 |
 | D4 | `editor`, `demos`, `components` (après les lots du dev) | 2 |
