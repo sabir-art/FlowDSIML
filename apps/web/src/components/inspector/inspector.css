@@ -1416,8 +1416,9 @@
 :root .mk .ed-tool .hs-panel > .sp-foot {
   margin-top: auto;
 }
-/* Libellé d'un interrupteur : 12 px, couleur des libellés de ligne (C5) */
-:root .mk .ed-tool .fd-switch__text {
+/* Libellé d'un interrupteur : 12 px, couleur des libellés de ligne (C5). L'état d'un lien externe (R2 de L49,
+   .xlinks-switch) garde ses 13 px en text-muted */
+:root .mk .ed-tool .fd-switch:not(.xlinks-switch) .fd-switch__text {
   font-size: 12px;
   font-weight: 500;
   color: var(--fd-insp-label);
@@ -2063,7 +2064,8 @@
 }
 /* Liste sans valeur (« Aucun ») : texte gris, comme un texte indicatif (planche v1.1) */
 :root .mk .ed-tool .fd-sel.is-empty {
-  color: var(--fd-insp-meta);
+  /* gris des libellés : 4,5:1 sur le fond du champ, aussi au survol et liste ouverte (COMP-01) */
+  color: var(--fd-insp-label);
 }
 /* Points d'intérêt : « Ajouter un hotspot » à 32 px (recette du lot 4) */
 :root .mk .ed-tool .sec--list > .btn.line {
@@ -2167,4 +2169,11 @@
 /* Carte « Nouvelle voix » : les deux actions sans bordure, à parts égales */
 :root .mk .ed-tool .voice-sec .vo-fresh__main > .btn {
   border-width: 0;
+}
+/* Aperçu de la bulle : le titre ou le texte en cours de saisie porte l'indicateur de focus des champs (2.4.7) */
+:root .mk .ed-tool .st-bubble .var-rte:focus-within {
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
