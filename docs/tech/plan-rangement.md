@@ -91,7 +91,7 @@ Supabase pendant les e2e de la zone est la même avant et après.
 | N° | Zones | Durée |
 |---|---|---|
 | D1 | `learners`, `present`, `center`, `media`, `export` (peu de fichiers : mise au point de la méthode). **Fait le 2 décembre** : `learners` (`api.ts`, 30 appels), `present` (`api.ts`, 13 appels), `media` (`api.ts`, 1 appel) ; `center` (`api.ts`, 22 appels) ; `export` était déjà regroupé dans `exportData.ts` | 1 |
-| D2 | `settings` (20 fichiers) | 1,5 |
+| D2 | `settings` (20 fichiers). **Fait le 3 décembre** : un `api.ts` par sous-dossier et un à la racine, 113 appels ; `integrations/webhooks.ts` et `team/invites.ts` étaient déjà des modules de données | 1,5 |
 | D3 | `share`, `analytics`, `console` | 2 |
 | D4 | `editor`, `demos`, `components` (après les lots du dev) | 2 |
 

@@ -1034,3 +1034,22 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   d'avant ; valider d'abord, puis mesurer sur un `git checkout` du commit précédent. Un redémarrage du processus
   pendant la mesure avait laissé le travail dans la réserve.
 
+## 2026-12-03 · Rangement D2 : accès aux données des Paramètres
+
+- **Un `api.ts` par sous-dossier** (`brand`, `integrations`, `keys`, `security`, `tags`, `team`) **et un à la racine**
+  de `settings/` : 113 appels déplacés, un commit par sous-dossier. Plus aucun composant des Paramètres n'importe
+  `lib/supabase` ; seuls les modules de données le font (`api.ts`, et `integrations/webhooks.ts`,
+  `team/invites.ts`, qui l'étaient déjà).
+- **Arguments des RPC recopiés mot pour mot** : pour les appels à objet d'arguments, la fonction du module prend
+  l'objet entier, typé par la base (`Database['public']['Functions'][nom]['Args']`), et le composant passe le même
+  littéral qu'avant. Le remplacement a été fait par un outil qui lit l'arbre du code et vérifie chaque appel avant
+  de le remplacer.
+- **Mises à jour** (`workspaces`, `themes`, `profiles`, `glossary_terms`, `variables`, `notification_settings`) :
+  une fonction `update…(id, modification)` par table, la modification étant l'objet d'origine.
+- **Noms** : `slackIsConnected` (le composant a déjà une fonction `slackConnected`).
+- **Preuve** : requêtes reçues par le faux Supabase pendant 15 e2e des Paramètres, avant et après : identiques
+  pour 9 d'entre eux ; pour les 6 autres, les écarts sont du bruit vérifié (bornes aléatoires des envois de
+  fichiers, identifiant aléatoire d'un envoi rejoué, cloche de notifications plus ou moins rapide, ordre de trois
+  webhooks fictifs créés à la même milliseconde par le test). `glossary` et `members` ont chacun une vérification
+  rouge en local, avant comme après.
+
