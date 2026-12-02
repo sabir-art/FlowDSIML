@@ -88,8 +88,11 @@ async function invite(page, emails) {
     await page.getByRole('button', { name: 'Actions pour marie@acme.example' }).click();
     ok(
       (await page.getByRole('menuitem', { name: 'Copier le lien' }).count()) === 1 &&
-        (await page.getByRole('menuitem', { name: 'Renvoyer l’invitation' }).isDisabled()),
-      'en attente : «\u202fCopier le lien\u202f» ; déjà envoyée : pas de second envoi',
+        // INVITE-01 §7.3 : « Renvoyer l'invitation » toujours disponible (nouveau lien), même déjà envoyée
+        (await page
+          .getByRole('menuitem', { name: 'Renvoyer l’invitation' })
+          .getAttribute('aria-disabled')) !== 'true',
+      'en attente : «\u202fCopier le lien\u202f» ; déjà envoyée : renvoi toujours possible',
     );
     await page.close();
   }
