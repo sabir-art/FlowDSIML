@@ -1,7 +1,7 @@
 /**
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
- * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants. Faux Supabase, aucun envoi réel.
+ * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête), Alertes, Apprenants, Leads. Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -231,6 +231,20 @@ const LEARNERS = {
     );
     if (SHOTS)
       await p.locator('.l13-table').screenshot({ path: path.join(SHOTS, `apprenants-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== Leads : progression « Terminée » =====
+  for (const theme of ['light', 'dark']) {
+    const { p, ctx } = await page(theme, seed(), 'grid');
+    await p.goto(`${APP}/#/analytics?tab=leads`);
+    const root = '#an-panel-leads table';
+    await p.locator(`${root} .fd-status-badge`).first().waitFor();
+    const rows = await p.evaluate(measureBadges, { root, dark: theme === 'dark' });
+    ok(rows.length === 1 && rows[0].label === 'Terminée', `Leads ${theme} : « Terminée »`);
+    checkBadges(ok, rows, { Terminée: 'vert' }, `Leads ${theme}`);
+    ok((await p.locator(`${root} .fd-status`).count()) === 0, `Leads ${theme} : plus de point d’état`);
+    if (SHOTS) await p.locator(root).screenshot({ path: path.join(SHOTS, `leads-${theme}.png`) });
     await ctx.close();
   }
 
