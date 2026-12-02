@@ -197,7 +197,9 @@
 /* Mesures de la maquette (titre centré à 28 px, statut à 50 px) avec 8 px entre titre et statut (§18.6) */
 .demo-body {
   display: grid;
-  gap: 6px;
+  /* §18.6 : 8 px entre le titre, la ligne de statut et les étiquettes (la pastille BADGE-01 de 22 px remplit
+     la ligne de statut : l'écart est porté par le conteneur, sans marge isolée) */
+  gap: var(--fd-space-2);
   padding: 14px 16px;
 }
 .demo-head {
@@ -205,9 +207,6 @@
   align-items: center;
   gap: 8px;
   min-height: 28px;
-}
-.demo-head + .demo-meta {
-  margin-top: 2px;
 }
 .demo-head h3 {
   flex: 1;

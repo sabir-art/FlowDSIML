@@ -1,0 +1,234 @@
+/**
+ * Centre de formation, guide v2 (docs/ux/propositions/centre-formation-clarte §2.4 et §2.4 bis) : carte en 3 étapes
+ * au-dessus des deux colonnes de la page du centre. Faux Supabase, données fictives.
+ *  - vide : étape 1 « À faire maintenant », « Créer une formation » ouvre la fenêtre sur le champ de la nouvelle
+ *    formation, pas d'avertissement en double ;
+ *  - formations sans centre publié : étape 1 faite, étape 3 à faire ;
+ *  - tout fait : une ligne, « Masquer le guide » gardé après rechargement ;
+ *  - 1 024, 1 280 et 1 440 px : titre sur une ligne, aide sur 2 lignes au plus, bouton dans son étape, liste sous
+ *    880 px de carte ; 390 px ; sombre ; anglais.
+ * Usage : [SHOTS_DIR=…] node e2e/centre-guide.e2e.cjs
+ */
+const path = require('path');
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { seedCenterTables } = require('./center-data.cjs');
+
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const norm = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Mesures de la carte : disposition, lignes des titres et des aides, boutons dans leur étape. */
+function measure() {
+  const card = document.querySelector('.cfg-guide');
+  const steps = [...card.querySelectorAll('.cfg-guide__step')];
+  const lines = (el) => {
+    const lh = parseFloat(getComputedStyle(el).lineHeight);
+    return Math.round(el.getBoundingClientRect().height / lh);
+  };
+  const tops = new Set(steps.map((s) => Math.round(s.getBoundingClientRect().top)));
+  return {
+    // Largeur intérieure de la carte : celle que lit la requête de conteneur (seuil 880 px)
+    width: Math.round(
+      card.clientWidth -
+        parseFloat(getComputedStyle(card).paddingLeft) -
+        parseFloat(getComputedStyle(card).paddingRight),
+    ),
+    columns: tops.size === 1 && steps.length === 3,
+    titles: steps.map((s) => lines(s.querySelector('.cfg-guide__title'))),
+    helps: steps.map((s) => lines(s.querySelector('.cfg-guide__help'))),
+    buttonsIn: steps.every((s) => {
+      const b = s.querySelector('button');
+      if (!b) return true;
+      const r = b.getBoundingClientRect();
+      const o = s.getBoundingClientRect();
+      return r.left >= o.left && r.right <= o.right && r.top >= o.top && r.bottom <= o.bottom;
+    }),
+    states: steps.map((s) => s.className.match(/is-(done|now|later)/)[1]),
+    labels: steps.map((s) => s.querySelector('.cfg-guide__state')?.textContent ?? ''),
+    sr: steps.map((s) => s.querySelector('.sr-only')?.textContent ?? ''),
+    above:
+      card.getBoundingClientRect().bottom <= document.querySelector('.cfg14').getBoundingClientRect().top,
+    // Recette UX : même écart qu'entre deux sections de la colonne (20 px)
+    gapBelow: Math.round(
+      document.querySelector('.cfg14').getBoundingClientRect().top - card.getBoundingClientRect().bottom,
+    ),
+    gapSections: (() => {
+      const kids = [...document.querySelectorAll('.cfg14 .col > *')].map((x) => x.getBoundingClientRect());
+      return Math.round(kids[1].top - kids[0].bottom);
+    })(),
+    wide:
+      Math.abs(
+        card.getBoundingClientRect().width - document.querySelector('.cfg14').getBoundingClientRect().width,
+      ) < 2,
+  };
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const open = async (mode, { width = 1440, theme = 'light', lang = 'fr', keep } = {}) => {
+    const ctx = keep || (await b.newContext({ viewport: { width, height: 900 }, locale: 'fr-FR' }));
+    if (!keep)
+      await ctx.addInitScript(
+        ([t, l]) => {
+          localStorage.setItem('fd.theme', t);
+          if (l === 'en') localStorage.setItem('fd.locale', 'en');
+        },
+        [theme, lang],
+      );
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    const s = seed();
+    seedCenterTables(s, { empty: mode === 'empty', published: mode === 'done' });
+    // La langue suit le profil de la personne
+    if (lang === 'en') s.tables.profiles[0].locale = 'en';
+    await install(p, s);
+    await p.goto(`${APP}/#/center`);
+    await p.locator('.cfg-guide').waitFor();
+    await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'));
+    return { p, ctx, s };
+  };
+
+  // ===== Vide : étape 1 à faire, « Créer une formation » ouvre la fenêtre en création =====
+  for (const width of [1024, 1280, 1440]) {
+    const { p, ctx } = await open('empty', { width });
+    const m = await p.evaluate(measure);
+    ok(m.states.join() === 'now,later,later', `${width} vide : étapes ${m.states.join(', ')}`);
+    ok(norm(m.labels[0]) === 'À faire maintenant', `${width} vide : « À faire maintenant » écrit`);
+    ok(
+      m.sr.slice(1).every((x) => x === 'Plus tard'),
+      `${width} vide : « Plus tard » lu`,
+    );
+    ok(m.above && m.wide, `${width} : carte au-dessus des deux colonnes, sur toute la largeur`);
+    ok(
+      m.gapBelow === m.gapSections,
+      `${width} : écart guide / colonnes = écart entre sections (${m.gapBelow} / ${m.gapSections} px)`,
+    );
+    ok(
+      m.columns === m.width >= 880,
+      `${width} : ${m.columns ? '3 colonnes' : 'liste'} pour ${m.width} px intérieurs (seuil 880)`,
+    );
+    ok(
+      m.titles.every((x) => x === 1),
+      `${width} : titres sur une ligne (${m.titles.join(', ')})`,
+    );
+    ok(
+      m.helps.every((x) => x <= (m.columns ? 2 : 1)),
+      `${width} : aide sur ${m.columns ? '2 lignes' : '1 ligne'} au plus (${m.helps.join(', ')})`,
+    );
+    ok(m.buttonsIn, `${width} : bouton entièrement dans son étape`);
+    ok((await p.locator('.warn14').count()) === 0, `${width} vide : pas d'avertissement en double`);
+    ok(
+      (await p.getByRole('button', { name: 'Publier le centre' }).getAttribute('aria-describedby')) ===
+        'cfg-why' && (await p.locator('#cfg-why.cfg-guide__step.is-now').count()) === 1,
+      `${width} vide : « Publier le centre » inactif décrit par l'étape à faire`,
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `guide-vide-${width}.png`) });
+    if (width === 1440) {
+      const axe = await new AxeBuilder({ page: p }).include('.cfg-guide').analyze();
+      ok(axe.violations.length === 0, `axe : guide (${axe.violations.map((v) => v.id).join(', ')})`);
+      const create = p.getByRole('button', { name: 'Créer une formation' });
+      ok(
+        (await create.getAttribute('class')).includes('primary'),
+        'vide : « Créer une formation » en bouton principal',
+      );
+      await create.click();
+      const field = p.getByRole('textbox', { name: 'Nom de la nouvelle formation' });
+      await field.waitFor();
+      ok(
+        await field.evaluate((el) => el === document.activeElement),
+        'la fenêtre s’ouvre sur le champ du nom',
+      );
+    }
+    await ctx.close();
+  }
+
+  // ===== Formations, centre pas encore publié : étape 1 faite, étape 3 à faire =====
+  {
+    const { p, ctx } = await open('draft');
+    const m = await p.evaluate(measure);
+    ok(m.states.join() === 'done,done,now', `brouillon : étapes ${m.states.join(', ')}`);
+    ok(
+      norm(m.labels[0]) === 'Fait' && norm(m.labels[2]) === 'À faire maintenant',
+      'brouillon : « Fait » écrit',
+    );
+    ok(
+      (await p
+        .locator('.cfg-guide__step')
+        .first()
+        .getByRole('button', { name: 'Gérer les formations' })
+        .count()) === 1,
+      'étape 1 faite : « Gérer les formations » en secondaire',
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'guide-brouillon-1440.png') });
+    await ctx.close();
+  }
+
+  // ===== Tout fait : une ligne, « Masquer le guide » gardé =====
+  {
+    const { p, ctx } = await open('done');
+    const g = p.locator('.cfg-guide--done');
+    ok(
+      norm(await g.innerText()).startsWith(
+        'Les 3 étapes sont faites. Votre centre est publié ; la progression des apprenants est dans Apprenants.',
+      ),
+      'tout fait : la carte se replie en une ligne',
+    );
+    ok((await p.locator('.cfg-guide__step').count()) === 0, 'tout fait : plus d’étapes');
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'guide-fait-1440.png') });
+    await g.getByRole('button', { name: 'Masquer le guide' }).click();
+    ok((await p.locator('.cfg-guide').count()) === 0, 'Masquer le guide : la carte disparaît');
+    await p.reload();
+    await p.locator('.cfg14').waitFor();
+    await p.waitForTimeout(400);
+    ok((await p.locator('.cfg-guide').count()) === 0, 'Masquer le guide : choix gardé après rechargement');
+    await ctx.close();
+  }
+
+  // ===== Sombre, 390 px, anglais =====
+  {
+    const { p, ctx } = await open('empty', { width: 1280, theme: 'dark' });
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'guide-vide-sombre-1280.png') });
+    const now = await p
+      .locator('.cfg-guide__step.is-now')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    ok(now !== 'rgba(0, 0, 0, 0)', `sombre : étape à faire sur fond de marque (${now})`);
+    await ctx.close();
+  }
+  {
+    const { p, ctx } = await open('empty', { width: 390 });
+    const m = await p.evaluate(measure);
+    ok(!m.columns && m.buttonsIn, '390 : étapes l’une sous l’autre, bouton dans son étape');
+    ok(
+      await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      '390 : pas de défilement horizontal',
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'guide-vide-390.png') });
+    await ctx.close();
+  }
+  {
+    const { p, ctx } = await open('empty', { lang: 'en' });
+    const text = norm(await p.locator('.cfg-guide').innerText());
+    ok(
+      text.includes(
+        'Your training centre is the public page where your learners find your courses and track their progress.',
+      ) &&
+        text.includes('Create a course') &&
+        text.includes('Make it visible here') &&
+        text.includes('Publish the centre') &&
+        text.includes('To do now'),
+      'anglais : phrase et étapes',
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'guide-vide-en-1440.png') });
+    await ctx.close();
+  }
+
+  ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
+  await b.close();
+})();

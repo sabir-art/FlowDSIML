@@ -1,31 +1,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowDown,
-  ArrowUp,
   CircleCheck,
-  FileText,
   CircleAlert,
   Copy,
   ExternalLink,
   Globe,
-  GraduationCap,
-  GripVertical,
   Images,
   LayoutTemplate,
   Palette,
-  Settings2,
   ShieldCheck,
   TriangleAlert,
 } from 'lucide-react';
 import type { Json } from '@flowdsiml/supabase-types';
-import { Alert, Button, Select, ColorSwatch, EmptyState } from '@flowdsiml/ui';
-import { CenterPreview } from '../../components/EmptyPreviews';
+import { Alert, Button, ColorSwatch } from '@flowdsiml/ui';
 import { supabase } from '../../lib/supabase';
 import { check, useAction } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
 import { PLAYER_URL } from '../../lib/env';
 import { DemoCenterCard } from './DemoCenterCard';
+import { CenterGuide, guideSteps, useGuideHidden } from './CenterGuide';
+import { useAuth } from '../../auth/AuthProvider';
+import { VisibleCoursesCard } from './VisibleCoursesCard';
+import { CenterPreviewPane } from './CenterPreviewPane';
+import { CenterFooterCard } from './CenterFooterCard';
 import { initials } from '../../lib/initials';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
@@ -70,6 +68,7 @@ const ratio = (n: number) => n.toFixed(1).replace('.', ',');
 export function CenterSettings() {
   const { t } = useTranslation();
   const { current, can } = useWorkspace();
+  const { user } = useAuth();
   const toast = useToast();
   const { error, run, busy } = useAction();
   const ws = current?.id ?? '';
@@ -88,6 +87,8 @@ export function CenterSettings() {
   const [brandInput, setBrandInput] = useState('');
   const [password, setPassword] = useState('');
   const [managing, setManaging] = useState(false);
+  /** Guide : « Créer une formation » ouvre la même fenêtre, sur le champ de la nouvelle formation. */
+  const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const saveTimer = useRef<number | undefined>(undefined);
   const allowed = can('members.manage');
@@ -218,6 +219,10 @@ export function CenterSettings() {
   );
   const canPublish = publishable(draft, paths);
   const pending = row?.published ? pendingChanges(row.draft, row.published) : null;
+  // Guide v2 : 3 étapes calculées (formations, formations visibles, publication) ; masqué pour un catalogue
+  const steps = guideSteps({ courses: paths.length, publishable: canPublish, published: !!row?.published });
+  const guide = useGuideHidden(user?.id, ws);
+  const showGuide = loaded && draft.kind !== 'demo' && !(guide.hidden && steps.every((x) => x === 'done'));
   const url = centerUrl(PLAYER_URL, row?.slug ?? slug);
 
   // Couleur principale du centre (la couleur d'accent a été retirée : la clé stockée est ignorée)
@@ -286,15 +291,6 @@ export function CenterSettings() {
       toast(t('center.logoSaved'));
     });
   }
-
-  function move(i: number, d: -1 | 1) {
-    const list = [...(draft.paths ?? [])];
-    const j = i + d;
-    if (j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j]!, list[i]!];
-    update({ paths: list });
-  }
-  const dragFrom = useRef<number | null>(null);
 
   if (!allowed)
     return (
@@ -376,9 +372,22 @@ export function CenterSettings() {
         />
       )}
 
+      {showGuide && (
+        <CenterGuide
+          steps={steps}
+          onManage={() => setManaging(true)}
+          onCreate={() => {
+            setCreating(true);
+            setManaging(true);
+          }}
+          onHide={guide.hide}
+        />
+      )}
+
       <div className="cfg14">
         <div className="col">
-          {!canPublish && loaded && (
+          {/* Le guide dit déjà ce qu'il manque : pas d'avertissement en double */}
+          {!canPublish && loaded && !showGuide && (
             <div className="warn14" id="cfg-why">
               <TriangleAlert aria-hidden="true" />
               <span>{t('center.noVisible')}</span>
@@ -601,194 +610,16 @@ export function CenterSettings() {
           </section>
 
           {draft.kind !== 'demo' && (
-            <section className="fd-card" aria-labelledby="c-vis">
-              <div className="fd-card__head">
-                <span className="fd-icon-chip">
-                  <GraduationCap {...ICON} />
-                </span>
-                <h2 className="fd-card__title" id="c-vis">
-                  {t('center.visible')}
-                </h2>
-                {/* EMPTY-01 : l'action reste dans la barre de la section, même vide */}
-                <Button size="sm" icon={<Settings2 />} onClick={() => setManaging(true)}>
-                  {t('learners.paths.manage')}
-                </Button>
-              </div>
-              {visible.length === 0 ? (
-                <EmptyState
-                  level={3}
-                  preview={<CenterPreview />}
-                  title={t('center.visibleEmpty')}
-                  body={t('center.visibleEmptyHelp')}
-                />
-              ) : (
-                <>
-                  <ul className="vis" aria-label={t('center.visibleOrder')}>
-                    {visible.map((x, i) => {
-                      const p = x.info!;
-                      const parts = [
-                        t('learners.fo.modules', { count: p.published }),
-                        p.ordered ? t('center.ordered') : null,
-                        p.protectedCount ? t('center.protected', { count: p.protectedCount }) : null,
-                        p.expiredCount ? t('center.expired', { count: p.expiredCount }) : null,
-                        p.published === 0 ? t('center.noPublished') : null,
-                        !x.visible ? t('center.hidden') : null,
-                        p.tags.length ? p.tags.join(', ') : null,
-                      ].filter(Boolean);
-                      return (
-                        <li
-                          key={x.id}
-                          className={x.visible ? undefined : 'off'}
-                          draggable
-                          onDragStart={() => (dragFrom.current = i)}
-                          onDragOver={(e) => e.preventDefault()}
-                          onDrop={() => {
-                            const from = dragFrom.current;
-                            dragFrom.current = null;
-                            if (from === null || from === i) return;
-                            const list = [...(draft.paths ?? [])];
-                            const [it] = list.splice(from, 1);
-                            list.splice(i, 0, it!);
-                            update({ paths: list });
-                          }}
-                        >
-                          <span className="grip" title={t('center.dragHint')} aria-hidden="true">
-                            <GripVertical />
-                          </span>
-                          <input
-                            type="checkbox"
-                            checked={x.visible}
-                            aria-label={t('center.show', { title: p.title })}
-                            aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                            onChange={(e) =>
-                              update({
-                                paths: (draft.paths ?? []).map((y) =>
-                                  y.id === x.id ? { ...y, visible: e.target.checked } : y,
-                                ),
-                              })
-                            }
-                            onKeyDown={(e) => {
-                              if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-                                e.preventDefault();
-                                move(i, e.key === 'ArrowUp' ? -1 : 1);
-                                const el = e.currentTarget;
-                                requestAnimationFrame(() => el.focus());
-                              }
-                            }}
-                          />
-                          <span>
-                            <b>{p.title || t('learners.untitled')}</b>
-                            <small>{parts.join(' · ')}</small>
-                          </span>
-                          <span className="fd-help">
-                            {t('learners.count', { count: counts.paths[p.id] ?? 0 })}
-                          </span>
-                          {/* L34 (WCAG 2.5.7) : réordonner sans glisser, d'un clic */}
-                          <span className="vis-move">
-                            <button
-                              type="button"
-                              className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
-                              aria-label={t('center.moveUp', { title: p.title || t('learners.untitled') })}
-                              disabled={i === 0}
-                              onClick={() => move(i, -1)}
-                            >
-                              <ArrowUp aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
-                              aria-label={t('center.moveDown', { title: p.title || t('learners.untitled') })}
-                              disabled={i === (draft.paths ?? []).length - 1}
-                              onClick={() => move(i, 1)}
-                            >
-                              <ArrowDown aria-hidden="true" />
-                            </button>
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <p className="fd-help cfg-help">{t('center.visibleHelp')}</p>
-                </>
-              )}
-            </section>
+            <VisibleCoursesCard
+              draft={draft}
+              visible={visible}
+              counts={counts}
+              update={update}
+              onManage={() => setManaging(true)}
+            />
           )}
 
-          <section className="fd-card" aria-labelledby="c-foot">
-            <div className="fd-card__head">
-              <span className="fd-icon-chip">
-                <FileText {...ICON} />
-              </span>
-              <h2 className="fd-card__title" id="c-foot">
-                {t('center.footer')}
-              </h2>
-            </div>
-            <div className="two">
-              <div className="fd-field">
-                <label className="fd-label" htmlFor="c-a11y">
-                  {t('center.a11y')}
-                </label>
-                <Select
-                  id="c-a11y"
-                  aria-describedby="c-a11y-h"
-                  value={draft.a11y ?? 'non_evalue'}
-                  onChange={(e) => update({ a11y: e.target.value as CenterDraft['a11y'] })}
-                >
-                  {(['non_evalue', 'partiel', 'total'] as const).map((a) => (
-                    <option key={a} value={a}>
-                      {t(`center.a11y_${a}`)}
-                    </option>
-                  ))}
-                </Select>
-                <span className="fd-help" id="c-a11y-h">
-                  {t('center.a11yHelp')}
-                </span>
-              </div>
-              <UrlField
-                id="c-a11y-url"
-                label={t('center.a11yUrl')}
-                optional={t('center.optional')}
-                placeholder="https://"
-                value={draft.a11yUrl ?? ''}
-                onSave={(v) => update({ a11yUrl: v })}
-                invalid={t('center.urlInvalid')}
-              />
-            </div>
-            <div className="two">
-              <div className="fd-field">
-                <label className="fd-label" htmlFor="c-help">
-                  {t('center.help')}
-                </label>
-                <input
-                  id="c-help"
-                  className="fd-input"
-                  maxLength={200}
-                  placeholder={t('center.helpPlaceholder')}
-                  defaultValue={draft.help ?? ''}
-                  key={`help-${loaded}`}
-                  aria-describedby="c-help-h"
-                  onBlur={(e) => {
-                    const v = e.target.value.trim();
-                    if (v === '' || /^https:\/\/\S+$/.test(v) || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))
-                      update({ help: v });
-                    else toast(t('center.helpInvalid'));
-                  }}
-                />
-                <span className="fd-help" id="c-help-h">
-                  {t('center.helpHint')}
-                </span>
-              </div>
-              <UrlField
-                id="c-privacy"
-                label={t('center.privacyUrl')}
-                optional={t('center.optional')}
-                placeholder="https://"
-                value={draft.privacyUrl ?? ''}
-                onSave={(v) => update({ privacyUrl: v })}
-                invalid={t('center.urlInvalid')}
-              />
-            </div>
-          </section>
+          <CenterFooterCard draft={draft} loaded={loaded} update={update} />
 
           <section className="fd-card" aria-labelledby="c-acc">
             <div className="fd-card__head">
@@ -896,71 +727,23 @@ export function CenterSettings() {
           </section>
         </div>
 
-        <aside className="pvw" aria-hidden="true">
-          <div className="cap">
-            <span>{t('center.preview')}</span>
-            <span>{t('center.previewLive')}</span>
-          </div>
-          <div className={`frame frame--${draft.style ?? 'workspace'}`}>
-            <div className="m-top">
-              {logoUrl ? (
-                <img className="ctr-logo" src={logoUrl} alt="" />
-              ) : (
-                <span
-                  className="ctr-logo"
-                  style={{
-                    background: draft.style === 'sober' || draft.style === 'contrast' ? '#12161B' : brand,
-                  }}
-                >
-                  {initials(current?.name ?? '')}
-                </span>
-              )}
-              <b>{current?.name}</b>
-            </div>
-            <div className="m-in">
-              <div className="m-h">{draft.title || current?.name}</div>
-              {draft.intro && <div className="m-p">{draft.intro}</div>}
-              {canPublish ? (
-                <>
-                  <div className="m-s" />
-                  <div className="m-g">
-                    {visible
-                      .filter((x) => x.visible && x.info!.published > 0)
-                      .slice(0, 4)
-                      .map((x) => (
-                        <div
-                          className="m-c"
-                          key={x.id}
-                          /* §18.6 : vignette illustrative (traits de texte simulés) */ data-gap-exempt=""
-                        >
-                          <div className="cv" />
-                          <div className="tt">{x.info!.title}</div>
-                          <div className="ln" />
-                          <div className="ln" />
-                          <div
-                            className="bt"
-                            style={{
-                              background:
-                                draft.style === 'sober' || draft.style === 'contrast' ? '#12161B' : brand,
-                            }}
-                          />
-                        </div>
-                      ))}
-                  </div>
-                </>
-              ) : (
-                <div className="m-empty">{t('center.emptyPreview')}</div>
-              )}
-            </div>
-          </div>
-        </aside>
+        <CenterPreviewPane
+          draft={draft}
+          visible={visible}
+          canPublish={canPublish}
+          logoUrl={logoUrl}
+          brand={brand}
+          wsName={current?.name}
+        />
       </div>
       {managing && (
         <PathsDialog
           wsId={ws}
           counts={counts}
+          create={creating}
           onClose={() => {
             setManaging(false);
+            setCreating(false);
             void load();
           }}
         />
@@ -975,46 +758,5 @@ export function CenterSettings() {
         />
       )}
     </AppPage>
-  );
-}
-
-/** Lien https facultatif, enregistré en quittant le champ (vide accepté). */
-function UrlField(props: {
-  id: string;
-  label: string;
-  optional: string;
-  placeholder: string;
-  value: string;
-  invalid: string;
-  onSave: (v: string) => void;
-}) {
-  const [err, setErr] = useState(false);
-  return (
-    <div className="fd-field">
-      <label className="fd-label" htmlFor={props.id}>
-        {props.label} <span className="fd-help">{props.optional}</span>
-      </label>
-      <input
-        id={props.id}
-        className="fd-input"
-        type="url"
-        maxLength={300}
-        placeholder={props.placeholder}
-        defaultValue={props.value}
-        aria-invalid={err || undefined}
-        aria-describedby={err ? `${props.id}-e` : undefined}
-        onBlur={(e) => {
-          const v = e.target.value.trim();
-          const ok = v === '' || /^https:\/\/\S+$/.test(v);
-          setErr(!ok);
-          if (ok && v !== props.value) props.onSave(v);
-        }}
-      />
-      {err && (
-        <span className="err-line" id={`${props.id}-e`} role="alert">
-          {props.invalid}
-        </span>
-      )}
-    </div>
   );
 }

@@ -4307,7 +4307,9 @@
       "hide": "Hide the guide",
       "done": "Done",
       "now": "To do now",
-      "later": "Later"
+      "later": "Later",
+      "label": "Getting the training centre started",
+      "allDone": "<b>All 3 steps are done.</b> Your centre is published; learner progress is in Learners."
     }
   },
   "export": {
@@ -5109,8 +5111,8 @@
     "connect": "Connect",
     "activeCount_one": "{{count}} active",
     "activeCount_other": "{{count}} active",
-    "pausedCount_one": "{{count}} paused after failures",
-    "pausedCount_other": "{{count}} paused after failures",
+    "pausedCount_one": "{{count}} suspended after failures",
+    "pausedCount_other": "{{count}} suspended after failures",
     "noneConnected": "No active connection",
     "noneConnectedBody": "Tools connected to your workspace appear here.",
     "seeAll": "See integrations",

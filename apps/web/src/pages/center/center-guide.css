@@ -1,0 +1,176 @@
+/* Centre de formation, guide v2 (centre-formation-clarte §2.4 bis, planche-guide-v2) : carte au-dessus des deux
+   colonnes. Les 3 étapes sont côte à côte quand la carte fait au moins 880 px (3 × 280 + écarts et marges),
+   sinon l'une sous l'autre : requête de conteneur sur la carte, pas sur l'écran. */
+.cfg-guide {
+  container: cfg-guide / inline-size;
+  display: grid;
+  gap: var(--fd-space-4);
+  /* L'écart avec les colonnes est le gap de la page (20 px), comme entre deux sections */
+  padding: var(--fd-space-6);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface);
+}
+.cfg-guide__intro {
+  max-width: 70ch;
+  margin: 0;
+  font: 400 15px / 22px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+.cfg-guide__steps {
+  display: grid;
+  gap: var(--fd-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Liste : une ligne par étape (pastille, titre et aide, bouton à droite) */
+.cfg-guide__step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--fd-space-3) var(--fd-space-4);
+  align-items: center;
+  padding: var(--fd-space-4);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+}
+/* « À faire maintenant » : fond de marque léger sur toute l'étape, bouton compris, sans filet */
+.cfg-guide__step.is-now {
+  border-color: transparent;
+  background: var(--fd-color-tint);
+}
+.cfg-guide__num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+  font: 600 13px / 1 var(--fd-font-sans);
+}
+.cfg-guide__step.is-now .cfg-guide__num {
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+}
+.cfg-guide__step.is-done .cfg-guide__num {
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+.cfg-guide__num svg,
+.cfg-guide__ok svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+.cfg-guide__txt {
+  display: grid;
+  justify-items: start;
+  gap: var(--fd-space-1);
+  min-width: 0;
+}
+/* Titre : toujours sur une ligne aux largeurs prévues */
+.cfg-guide__title {
+  font: 600 15px / 20px var(--fd-font-sans);
+  color: var(--fd-color-text);
+  white-space: nowrap;
+}
+.cfg-guide__state {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--fd-space-2);
+  border-radius: var(--fd-radius-tag);
+  font: 600 12px / 1 var(--fd-font-sans);
+}
+.cfg-guide__state.is-now {
+  background: var(--fd-color-surface);
+  color: var(--fd-color-primary-soft-text);
+}
+.cfg-guide__state.is-done {
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+.cfg-guide__help {
+  font: 400 13.5px / 20px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.cfg-guide__help b {
+  font-weight: 600;
+  color: var(--fd-color-text);
+}
+.cfg-guide__act {
+  display: flex;
+  min-width: 0;
+}
+
+/* Carte d'au moins 880 px : 3 colonnes ; le bouton passe sous l'aide, jamais plus large que l'étape */
+@container cfg-guide (min-width: 880px) {
+  .cfg-guide__steps {
+    grid-template-columns: repeat(3, minmax(280px, 1fr));
+    gap: var(--fd-space-3);
+  }
+  .cfg-guide__step {
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+  }
+  .cfg-guide__act {
+    grid-column: 2;
+  }
+  /* Aide sur 2 lignes au plus */
+  .cfg-guide__help {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Les 3 étapes faites : une ligne (coche, phrase, « Gérer les formations », « Masquer le guide ») */
+.cfg-guide--done {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  padding: var(--fd-space-4) var(--fd-space-6);
+}
+.cfg-guide__ok {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+.cfg-guide__all {
+  margin: 0;
+  font: 400 15px / 22px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+.cfg-guide__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fd-space-2);
+}
+
+/* 390 px : la ligne repliée passe sur deux rangées, le bouton de l'étape sous l'aide */
+@media (max-width: 600px) {
+  .cfg-guide {
+    padding: var(--fd-space-4);
+  }
+  .cfg-guide__step {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .cfg-guide__act {
+    grid-column: 2;
+  }
+  .cfg-guide__title {
+    white-space: normal;
+  }
+  .cfg-guide--done {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .cfg-guide--done .cfg-guide__acts {
+    grid-column: 1 / -1;
+  }
+}

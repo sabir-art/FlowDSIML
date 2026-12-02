@@ -397,6 +397,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/badge-statuts.e2e.cjs | tee /tmp/e2e-badge.log
           ! grep -q '^NOT OK' /tmp/e2e-badge.log
+      - name: 'Centre de formation : guide en 3 étapes (vide, brouillon, fait, 1024 à 1440, 390, sombre, EN)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/centre-guide.e2e.cjs | tee /tmp/e2e-centre-guide.log
+          ! grep -q '^NOT OK' /tmp/e2e-centre-guide.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |

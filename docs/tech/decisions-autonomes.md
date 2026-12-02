@@ -863,3 +863,17 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Cache de Turbo non branché** : l'audit (8.3) recommande de ne rien faire, la tâche dure deux minutes.
 - **`deploy.yml`, `e2e-complet.yml` et `extension.yml` non touchés** : l'audit demande d'épingler d'abord
   `deploy.yml`, qui manipule les secrets de production. Ce fichier est réservé au chef d'orchestre : signalé.
+
+## 2026-12-02 · Centre de formation, guide v2
+
+- **Étape 2 « faite »** quand le centre est publiable (au moins une formation visible avec un module publié), la règle
+  qui active « Publier le centre ». **Étape 3** : centre publié.
+- **Avertissement jaune** retiré dès que le guide est affiché (pas seulement à l'état vide) : le guide dit déjà ce
+  qu'il manque, et l'étape « à faire maintenant » porte l'identifiant `cfg-why` qui décrit le bouton inactif.
+- **Catalogue de démos** : pas de guide, il ne parle que de formations.
+- **« Masquer le guide »** : préférence du navigateur, par personne et par espace (`fd.center.guide.hidden.*`).
+- **Découpages avant ajout** : `CenterSettings.tsx` (1 020 → 739 lignes, 4 composants) et `PathsDialog.tsx`
+  (651 → 624, `PathNewForm`), dans des commits sans changement. Style du guide dans `center-guide.css`
+  (`center.css` dépasse 600 lignes).
+- **Seuil de 880 px** mesuré sur la largeur intérieure de la carte (celle de la requête de conteneur) : à 1 024 px, la
+  carte fait 846 px intérieurs, d'où la liste, comme sur la planche.

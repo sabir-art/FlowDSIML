@@ -12,6 +12,7 @@ import { check, useAction } from '../../lib/useAction';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { cleanDomain } from './progress';
+import { PathNewForm } from './PathNewForm';
 
 const NNBSP = String.fromCharCode(0x202f);
 
@@ -28,9 +29,12 @@ type DemoInfo = { steps: number; quiz: boolean; threshold: number };
 export function PathsDialog({
   wsId,
   counts,
+  create = false,
   onClose,
 }: {
   wsId: string;
+  /** Guide du Centre de formation : ouverte sur le champ de la nouvelle formation. */
+  create?: boolean;
   /** Apprenants par formation et par structure (calculés par la page). */
   counts: { paths: Record<string, number>; structures: Record<string, number> };
   onClose: () => void;
@@ -47,7 +51,6 @@ export function PathsDialog({
   const [types, setTypes] = useState<Record<string, ContentType>>({});
   const [structures, setStructures] = useState<Structure[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
-  const [newTitle, setNewTitle] = useState('');
   const [newStructure, setNewStructure] = useState('');
   const [pick, setPick] = useState('');
   const { error, run, setError } = useAction();
@@ -254,41 +257,15 @@ export function PathsDialog({
                     <small>{pathMeta(p)}</small>
                   </button>
                 ))}
-                <form
-                  className="gm-new"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!newTitle.trim()) return;
-                    void run(async () => {
-                      const p = check(
-                        await supabase
-                          .from('paths')
-                          .insert({ workspace_id: wsId, title: newTitle.trim() })
-                          .select()
-                          .single(),
-                      );
-                      setNewTitle('');
-                      await load();
-                      setCurrent(p.id);
-                      toast(t('learners.paths.created', { title: p.title }));
-                    });
+                <PathNewForm
+                  wsId={wsId}
+                  autoFocus={create}
+                  run={run}
+                  onCreated={async (p) => {
+                    await load();
+                    setCurrent(p.id);
                   }}
-                >
-                  <input
-                    className="fd-input"
-                    placeholder={t('learners.paths.newTitle')}
-                    aria-label={t('learners.paths.newTitle')}
-                    maxLength={160}
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                  />
-                  <Button
-                    type="submit"
-                    icon={<Plus />}
-                    aria-label={t('learners.paths.create')}
-                    disabled={!newTitle.trim()}
-                  />
-                </form>
+                />
               </div>
               {path ? (
                 <div className="gm-edit" key={path.id}>
