@@ -7,7 +7,7 @@ import { check, useAction } from '../../lib/useAction';
 import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { YesNo } from '../../components/YesNo';
-import { EmptyState, Status } from '@flowdsiml/ui';
+import { EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { LeadsPreview } from '../../components/EmptyPreviews';
 
 interface LeadRow {
@@ -187,9 +187,7 @@ export function LeadsMkTable({
                   <td>{l.demo_id ? title(l.demo_id) : '—'}</td>
                   <td className="r">
                     {l.completed ? (
-                      <Status size="sm" tone="success">
-                        {t('analytics.completed')}
-                      </Status>
+                      <StatusBadge tone="success">{t('analytics.completed')}</StatusBadge>
                     ) : (
                       <span className="num">
                         {(l.max_step ?? -1) + 1} / {l.steps_total}
