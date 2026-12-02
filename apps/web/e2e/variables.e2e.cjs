@@ -191,6 +191,17 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     'axe : Paramètres > Variables',
   );
 
+  // L46 (inventaire du 01/12) : Réglages › Variables nomme chaque variable par son libellé, jamais par sa clé
+  await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+  await p.waitForSelector('.ed-rail');
+  const reg = await openTool(p, 'settings');
+  const rows = reg.locator('.var-row');
+  await rows.first().waitFor();
+  ok(
+    (await rows.first().locator('.var-chip').innerText()).trim() === 'Entreprise' &&
+      !/\{\{/.test(await rows.allInnerTexts().then((x) => x.join(' '))),
+    'Réglages › Variables : pastille « Entreprise », jamais « {{company}} »',
+  );
   ok(errors.length === 0, `aucune erreur JavaScript (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {

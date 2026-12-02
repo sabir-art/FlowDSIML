@@ -246,7 +246,8 @@ export function SettingsTab({
         {editor.variables.length === 0 && <p className="help">{t('editor.variablesHint')}</p>}
         {editor.variables.map((v) => (
           <div key={v.id} className="field-row var-row">
-            <span className="chip-var">{`{{${v.key}}}`}</span>
+            {/* L46 : la variable par son nom seul (pastille), jamais sa clé */}
+            <span className="var-chip">{v.label || v.key}</span>
             <label className="sr-only" htmlFor={`v-d-${v.id}`}>
               {t('editor.variableDefault')}
             </label>
