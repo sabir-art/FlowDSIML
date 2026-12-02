@@ -614,3 +614,22 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
   dans plusieurs feuilles de l'éditeur, et 3 classes passent de 1 à 2 fichiers (`lock`, `pr-av`, `voice-actions`).
   La liste passe de 295 à 298 classes. C'est le travail d'E3 de la faire redescendre.
 - **`editor.css` reste gelé, à 14 lignes** : c'est un sommaire d'`@import`, aucune règle n'y revient.
+
+## 2026-12-02 · INVITE-01 lot C (côté admin)
+
+- **E-mail aux admins** : la demande passe par le résumé horaire existant (notify-email, budget commun, une
+  ligne « {adresse masquée} demande une nouvelle invitation à {Espace} »), pas par un e-mail dédié avec
+  l'objet « Demande d'invitation à {Espace} ». Le résumé respecte déjà « au plus un e-mail par heure » et le
+  réglage par événement ; un gabarit dédié demanderait une nouvelle Edge Function. À trancher par l'UX.
+- **Pastilles** : le texte porte l'état (`stg-pill`) et la famille est posée en `data-tone`. Les couleurs
+  BADGE-01 arrivent avec le lot D (StatusBadge), après le signal du chef.
+- **Seuil mobile** : l'adresse remplace « En attente » sous 768 px, le seuil où la table masque déjà la
+  colonne E-mail (la spec dit 600 px ; un seul seuil évite une adresse absente entre 600 et 767 px).
+- **Renvoi d'un lien retiré** (depuis la cloche) : l'invitation est recréée au rôle gardé dans la trace ; les
+  traces antérieures à ce lot n'ont pas de rôle et donnent Lecteur.
+- **« Pas envoyée »** : la raison gardée est « Service d'e-mail indisponible » (échec de l'envoi) ; « Adresse
+  refusée » est prévue en base mais l'Edge Function ne distingue pas encore ce cas.
+- **Tests alignés sur la spec** (comportement remplacé, pas assoupli) : `members.e2e` (« Invité » devient
+  l'état réel, « Expirée » pour l'invitation de la maquette échue le 22/11), `invitations-email.e2e`
+  (« Renvoyer l'invitation » n'est plus désactivé une fois envoyée, §7.3), `parametres-notifications.e2e`
+  (6 événements pour un propriétaire), `notifications.test.ts` (clé `invite_request`).
