@@ -829,3 +829,14 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Popup et écrans de vérification non découpés davantage** : leur état est partagé par des variables de
   module modifiées partout dans le fichier. Les découper demanderait de réécrire ce partage : ce n'est plus un
   déplacement, c'est un chantier à part, avec ses propres tests.
+
+## 2026-12-02 · Rangement A3 : garde des migrations destructrices
+
+- **Ce que le garde relève** : `drop table`, `drop schema`, `drop column`, `truncate`, `delete from` sans `where`,
+  y compris dans le corps des fonctions. Pas `drop function`, `drop policy`, `drop index` ni `drop trigger` : ils
+  n'effacent aucune donnée et les migrations idempotentes en contiennent des centaines.
+- **Mention d'accord** : `-- destructif : accepté (raison)`, sur la ligne ou juste au-dessus (formule de
+  l'audit 6.5). La mention ne remplace pas l'accord du propriétaire : elle le rend visible à la relecture.
+- **Deux instructions d'origine** restent admises par `scripts/migrations-destructives.json` (la table
+  `help_tours`, la colonne `ai_usage.audio_seconds`) : une migration existante ne se modifie pas.
+- **Tables temporaires** ignorées (`pg_temp`, `create temp table` du même fichier).

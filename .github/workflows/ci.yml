@@ -39,6 +39,8 @@ jobs:
         run: node packages/ui/src/tokens.build.mjs --check
       - name: Appels RPC des Edge Functions conformes aux signatures des migrations
         run: pnpm check:rpc
+      - name: Migrations, aucune instruction destructrice sans accord (drop table, drop column, truncate, delete sans condition)
+        run: pnpm check:migrations
       - name: Aucune barre de couleur à gauche des blocs
         run: node scripts/check-left-bars.mjs
       - name: Feuilles de style, aucun nouvel écart (une classe par fichier, fd-* dans packages/ui, taille)
