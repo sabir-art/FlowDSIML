@@ -178,6 +178,8 @@ La famille orange en 700 ne passe pas AA sur son fond 100 (3,9). D'où le 800 po
 
 **Composant** : `<StatusBadge tone="success|info|attention|danger|neutral">` dans `packages/ui`. Les classes actuelles (`.stg-pill`, `.fd-status--*`) passent par lui.
 
+**Périmètre** (arbitrage du 02/12) : seuls les statuts d'objet de l'inventaire ci-dessous passent à `StatusBadge`, sur tous les écrans où ils apparaissent (Démos et Distribuer, Alertes, Apprenants, Leads, Test A/B, import de liens…). Le composant `Status` (point de 8 px) reste pour ce qui n'est pas un statut d'objet : étiquettes de marque, visiteur récurrent, libellés de styles. Sur un même écran, jamais de point et de badge pour le même genre de statut. Correspondance des tons : `warning` → `attention` ; `brand` n'existe pas dans `StatusBadge`.
+
 **Inventaire** (voir la planche admin) :
 
 | Famille | Statuts |
