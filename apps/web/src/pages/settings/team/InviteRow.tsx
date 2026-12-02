@@ -18,6 +18,7 @@ export function InviteRow({
   i,
   requestedAt,
   highlight = false,
+  faded = false,
   roles,
   canEditRole,
   onResend,
@@ -29,6 +30,8 @@ export function InviteRow({
   requestedAt: string | null;
   /** Ouverte depuis le lien « Renvoyer l'invitation » du résumé par e-mail. */
   highlight?: boolean;
+  /** La surbrillance s'efface au bout de 2 s. */
+  faded?: boolean;
   roles: Role[];
   canEditRole: boolean;
   onResend: () => void;
@@ -85,7 +88,7 @@ export function InviteRow({
     { label: t('members.removeInvite'), icon: <Trash2 />, danger: true, onSelect: onRemove },
   ];
   return (
-    <tr data-invite={i.id} className={highlight ? 'st-inv-highlight' : undefined}>
+    <tr data-invite={i.id} className={highlight ? `st-inv-highlight${faded ? ' is-faded' : ''}` : undefined}>
       <td>
         <span className="stg-who">
           <span className="avatar st-pending-av" aria-hidden="true">
@@ -93,8 +96,12 @@ export function InviteRow({
           </span>
           <span className="st-invite-who">
             <span className="stg-who__name stg-muted st-inv-pending">{t('members.inv.pending')}</span>
-            <span className="stg-who__name st-inv-mail">{i.email}</span>
-            <span className="stg-table__sub">{detail}</span>
+            <span className="stg-who__name st-inv-mail" title={i.email}>
+              {i.email}
+            </span>
+            <span className="stg-table__sub" title={detail}>
+              {detail}
+            </span>
           </span>
         </span>
       </td>

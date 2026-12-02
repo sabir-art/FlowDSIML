@@ -673,3 +673,10 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
   même si un autre admin le renvoie (« Renvoyer » renvoie le même message, sous le même nom).
 - **Réinviter une adresse déjà invitée** avec un nouveau message remplace son message.
 - **Sans service d'envoi** : la modale n'envoie pas de message (le champ est inactif) ; rien n'est stocké.
+- **Contre-recette du lot C, 390 px** : la colonne Nom cède la place pour garder la gouttière de 16 px. Avec
+  cellules à 4 px et pastilles à 8 px de retrait (forme BADGE-01) sous 768 px, il reste 148 px au nom : les
+  adresses les plus longues et « Service indisponible · 30 nov. » (164 px) se coupent par « … » et restent
+  complètes en infobulle (`title`). À 1440, tout reste entier (vérifié). Une forme courte à 390 est à décider
+  par l'UX si la coupure gêne.
+- **Surbrillance** : `surface-selected`, effacée au bout de 2 s en `calc(base × 3)` (600 ms, aucun jeton de
+  600 ms), 0 ms en mouvement réduit.

@@ -45,11 +45,16 @@ export function Members() {
   const [highlighted] = useState(
     () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('invite') ?? null,
   );
+  const [faded, setFaded] = useState(false);
+  const shownOnce = useRef(false);
   useEffect(() => {
-    if (!highlighted) return;
-    document
-      .querySelector(`tr[data-invite="${CSS.escape(highlighted)}"]`)
-      ?.scrollIntoView({ block: 'center' });
+    if (!highlighted || shownOnce.current) return;
+    const row = document.querySelector(`tr[data-invite="${CSS.escape(highlighted)}"]`);
+    if (!row) return;
+    shownOnce.current = true;
+    row.scrollIntoView({ block: 'center' });
+    // La surbrillance s'efface au bout de 2 s (L65 §4)
+    window.setTimeout(() => setFaded(true), 2000);
   }, [highlighted, invites]);
   const [usage, setUsage] = useState<{ limits: { members: number | null } } | null>(null);
   const [q, setQ] = useState('');
@@ -312,6 +317,7 @@ export function Members() {
                 i={i}
                 requestedAt={requests[i.email] ?? null}
                 highlight={i.id === highlighted}
+                faded={faded}
                 roles={roles}
                 // Une invitation Propriétaire ne se modifie que par un propriétaire
                 canEditRole={i.role !== 'owner' || myRole === 'owner'}
