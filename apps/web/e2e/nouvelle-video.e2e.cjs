@@ -70,7 +70,7 @@ const SHOTS = process.env.SHOTS_DIR;
     ok(/Étape 2 sur\s2 · Source/.test(await win.textContent()), `${tag} « Étape 2 sur 2 · Source »`);
     const ext = win.getByRole('button', { name: /^Enregistrer avec l’extension/ });
     ok(
-      /Lancez l’enregistrement depuis l’extension : la vidéo s’ouvre ensuite pour vérification, puis dans l’éditeur\./.test(
+      /Lancez l’enregistrement depuis l’extension\u00a0: la vidéo s’ouvre ensuite pour vérification, puis dans l’éditeur\./.test(
         await ext.textContent(),
       ),
       `${tag} carte « Enregistrer avec l’extension »`,
