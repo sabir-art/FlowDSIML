@@ -92,8 +92,18 @@ const rows = (p) =>
         // Retouche UX : le détail tient sur une ligne
         oneLine: (() => {
           const sub = tr.querySelector('.stg-table__sub');
-          return sub.getClientRects().length === 1 && sub.scrollWidth <= sub.clientWidth + 1;
+          return sub.getClientRects().length === 1 && sub.getBoundingClientRect().height < 20;
         })(),
+        whole: (() => {
+          const sub = tr.querySelector('.stg-table__sub');
+          return sub.scrollWidth <= sub.clientWidth + 1;
+        })(),
+        subTitle: tr.querySelector('.stg-table__sub').getAttribute('title'),
+        // Contre-recette : gouttière de 16 px à droite (ligne et bouton ⋯)
+        right: Math.round(tr.getBoundingClientRect().right),
+        menuRight: Math.round(
+          tr.querySelector('.stg-table__act button[aria-haspopup]').getBoundingClientRect().right,
+        ),
         pillTitle: pill.getAttribute('title'),
         pillDesc: pill.getAttribute('aria-description'),
         state: pill.textContent,
@@ -128,7 +138,16 @@ const rows = (p) =>
         const e = EXPECT[x.email];
         ok(x.state === e.state && x.tone === e.tone, `${tag} ${x.email} : « ${x.state} » (${x.tone})`);
         ok(e.detail.test(norm(x.detail)), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
-        ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne, entier`);
+        ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne`);
+        // Entier à 1440 ; à 390, un détail trop long se coupe par « … » et reste complet en infobulle
+        if (width === 1440) ok(x.whole, `${tag} ${x.email} : détail entier`);
+        else
+          ok(x.whole || x.subTitle === x.detail, `${tag} ${x.email} : détail entier ou complet en infobulle`);
+        const vw = width;
+        ok(
+          x.right <= vw - 16 && x.menuRight <= vw - 16,
+          `${tag} ${x.email} : gouttière de 16 px à droite (ligne ${x.right}, ⋯ ${x.menuRight}, écran ${vw})`,
+        );
         if (x.email === 'sofia@acme.example')
           ok(
             norm(x.pillTitle || '') ===
@@ -262,11 +281,53 @@ const rows = (p) =>
         tr.querySelectorAll('td')[1].textContent.trim(),
       ),
     );
+    const bg = () =>
+      p.evaluate(() => getComputedStyle(document.querySelector('tr.st-inv-highlight > td')).backgroundColor);
+    const selected = await p.evaluate(() => {
+      const s = document.createElement('span');
+      s.style.color = 'var(--fd-color-surface-selected)';
+      document.body.append(s);
+      const c = getComputedStyle(s).color;
+      s.remove();
+      return c;
+    });
+    ok((await bg()) === selected, `résumé : fond sélectionné (${await bg()})`);
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'equipe-surbrillance.png') });
+    await p.waitForTimeout(3000);
+    ok(
+      (await p.locator('tr.st-inv-highlight.is-faded').count()) === 1 && (await bg()) === 'rgba(0, 0, 0, 0)',
+      `résumé : la surbrillance s’efface au bout de 2 s (${await bg()})`,
+    );
+    ok(
+      (await p.evaluate(
+        () => getComputedStyle(document.querySelector('tr.st-inv-highlight > td')).transitionDuration,
+      )) === '0.6s',
+      'résumé : effacement en 600 ms',
+    );
     ok(
       JSON.stringify(hl) === JSON.stringify(['marc@acme.example']),
       `résumé : ligne en surbrillance (${hl.join()})`,
     );
-    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'equipe-surbrillance.png') });
+    await ctx.close();
+  }
+
+  // ===== Mouvement réduit : la surbrillance s'efface sans transition =====
+  {
+    const state = admin();
+    const marc = state.tables.invitations.find((i) => i.email === 'marc@acme.example');
+    const ctx = await b.newContext({
+      viewport: { width: 1440, height: 900 },
+      locale: 'fr-FR',
+      reducedMotion: 'reduce',
+    });
+    const p = await ctx.newPage();
+    await install(p, state);
+    await p.goto(`${APP}/#/settings/members?invite=${marc.id}`);
+    await p.locator('tr.st-inv-highlight').waitFor();
+    const d = await p.evaluate(
+      () => getComputedStyle(document.querySelector('tr.st-inv-highlight > td')).transitionDuration,
+    );
+    ok(parseFloat(d) <= 0.001, `mouvement réduit : aucune transition (${d})`);
     await ctx.close();
   }
 
