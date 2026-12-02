@@ -970,6 +970,14 @@
     "shortcuts": "Keyboard shortcuts",
     "canvas": "Canvas",
     "zoomFit": "Fit",
+    "zoomCtl": {
+      "label": "Zoom: {{value}}",
+      "fitValue": "Fit · {{pct}}",
+      "fitSaid": "Fit, {{pct}}",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "said": "Zoom {{value}}"
+    },
     "toolReplace": "Replace the image",
     "hs": {
       "guideType": "Guidance type",
