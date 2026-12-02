@@ -1,0 +1,137 @@
+import { browser } from 'wxt/browser';
+import { toDataUrl } from '@/lib/assetFetch';
+import { enqueue } from '@/lib/captureQueue';
+import { asFrameMode, frameFor } from '@/lib/frame';
+import { fullHeight } from '@/lib/fullpage';
+import { capturedViewport, toRelRect } from '@/lib/geometry';
+import type { ClickPayload } from '@/lib/messages';
+import { pending } from '@/lib/pending';
+import { getState, setState } from '@/lib/recordingState';
+import { supabase } from '@/lib/supabase';
+import { shoot, tracked } from '@/lib/trackedTabs';
+
+/** L60 §2 : miniature de la carte « Étape n capturée » (144 × 90, 2× la taille affichée). */
+async function thumbOf(bitmap: ImageBitmap): Promise<string> {
+  const c = new OffscreenCanvas(144, 90);
+  const g = c.getContext('2d')!;
+  const k = Math.max(144 / bitmap.width, 90 / bitmap.height);
+  g.drawImage(bitmap, 0, 0, bitmap.width * k, bitmap.height * k);
+  return toDataUrl(await c.convertToBlob({ type: 'image/jpeg', quality: 0.7 }));
+}
+
+/**
+ * L64 §3 : titre et texte proposés pour une étape. Seuls le libellé du clic et le titre de la page sont
+ * envoyés (jamais la capture, jamais une donnée floutée). Échec ou délai dépassé : rien n'est proposé,
+ * l'étape garde le libellé du clic.
+ */
+async function draftStep(id: string, n: number, tabId: number, msg: ClickPayload, ws: string) {
+  const tell = (text: string | null) =>
+    browser.tabs.sendMessage(tabId, { type: 'fd:draft', n, text }).catch(() => undefined);
+  try {
+    const lang = (navigator.language || 'fr').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'fr';
+    const call = supabase.functions.invoke('ai', {
+      body: {
+        ws,
+        task: 'step_draft',
+        lang,
+        input: { label: msg.label.slice(0, 200), page: msg.title.slice(0, 200) },
+      },
+    });
+    // Le serveur abandonne au-delà de 4 s (TIMEOUT, aucun crédit décompté) ; 5 s ici, réseau compris
+    const late = new Promise<never>((_, no) => setTimeout(() => no(new Error('late')), 5000));
+    const r = (await Promise.race([call, late])) as { data?: { result?: { title?: string; text?: string } } };
+    const out = r.data?.result;
+    if (!out?.title || !out.text) throw new Error('empty');
+    const c = (await pending.all()).find((x) => x.id === id);
+    if (!c) return void tell(null);
+    await pending.put({ ...c, ai: { title: out.title.slice(0, 80), text: out.text.slice(0, 280) } });
+    await tell(out.text);
+  } catch {
+    await tell(null);
+  }
+}
+
+export async function handleClick(
+  msg: ClickPayload,
+  windowId: number,
+  tabId: number | undefined,
+): Promise<{ n: number; id: string; thumb: string; drafting: boolean } | undefined> {
+  const state = await getState();
+  if (!state.recording || state.paused || !state.workspaceId) return;
+  // L25-01 : seuls l'onglet de départ et les onglets qu'il a ouverts sont capturés
+  const tab = tracked(state, tabId) ?? (tabId === state.tabId ? { id: tabId!, n: 1, title: '' } : null);
+  if (!tab) return;
+  try {
+    const shot = await enqueue(() => shoot(tab.id, windowId, state, msg));
+    const image = await (await fetch(shot.view)).blob();
+    const bitmap = await createImageBitmap(image);
+    const { width, height } = bitmap;
+    const thumb = await thumbOf(bitmap).catch(() => '');
+    bitmap.close();
+    // Fenêtre réellement capturée : une barre a pu s'ouvrir entre le clic et la capture
+    const viewport = capturedViewport(msg.viewport, msg.dpr, { width, height });
+    let full: Awaited<ReturnType<typeof fullCapture>> = undefined;
+    if (shot.full && msg.page) full = await fullCapture(shot.full, msg);
+    const order = (await getState()).steps;
+    const id = crypto.randomUUID();
+    await pending.put({
+      id,
+      order,
+      image,
+      width,
+      height,
+      viewport,
+      dpr: msg.dpr,
+      url: msg.url.slice(0, 2000),
+      title: msg.title.slice(0, 300),
+      label: msg.label,
+      selector: msg.selector,
+      tag: msg.tag,
+      element: msg.element,
+      click: msg.click,
+      zones: msg.detections.flatMap((d) => {
+        const rect = toRelRect(d.rect, viewport);
+        return rect ? [{ id: crypto.randomUUID(), type: d.type, rect, excerpt: d.excerpt, blur: true }] : [];
+      }),
+      // L25-06 : onglet de la capture quand le suivi des onglets est activé
+      tab: state.followTabs ? { n: tab.n, title: msg.title.slice(0, 120) } : undefined,
+      full,
+      // EXT-02 §5 : cadre demandé dans la barre ; l'image reste entière
+      frame: frameFor(asFrameMode(msg.frame?.mode), {
+        element: msg.element,
+        click: msg.click,
+        viewport,
+        zone: msg.frame?.zone ?? null,
+      }),
+      zone: msg.frame?.zone ?? null,
+    });
+    await setState({ steps: order + 1, lastError: null });
+    // L64 §3 : rédaction automatique, après la capture (la carte de la page affiche « Rédaction… »)
+    if (state.autoDraft) void draftStep(id, order + 1, tab.id, msg, state.workspaceId);
+    return { n: order + 1, id, thumb, drafting: !!state.autoDraft };
+  } catch (e) {
+    await setState({
+      lastError: e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e),
+    });
+  }
+}
+
+/** L25-01 : capture pleine page et ses zones (relatives à la page entière). */
+async function fullCapture(dataUrl: string, msg: ClickPayload) {
+  if (!msg.page) return undefined;
+  const image = await (await fetch(dataUrl)).blob();
+  const bmp = await createImageBitmap(image);
+  const { width, height } = bmp;
+  bmp.close();
+  const box = { width: msg.page.width, height: fullHeight(msg.page) };
+  return {
+    image,
+    width,
+    height,
+    page: msg.page,
+    zones: (msg.pageDetections ?? []).flatMap((d) => {
+      const rect = toRelRect(d.rect, box);
+      return rect ? [{ type: d.type, rect }] : [];
+    }),
+  };
+}
