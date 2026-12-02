@@ -34,6 +34,7 @@
 | G2 | Apprenants : `LearnersPage.tsx` découpé | Fait, intégré |
 | G3 | Analytics et Console : `AnalyticsPage.tsx`, `ConsoleModels.tsx`, `ConsoleBacklog.tsx` découpés | Fait, intégré |
 | D1 | Accès aux données regroupé par zone : Apprenants, Présentateur, Médiathèque, Centre de formation (un fichier `api.ts` chacun) | Fait, envoyé au chef d'orchestre |
+| D2 | Accès aux données des Paramètres : un `api.ts` par sous-dossier et un à la racine | Fait, envoyé au chef d'orchestre |
 
 ## 3. Mesures avant et après
 
@@ -48,7 +49,7 @@
 | `apps/extension/entrypoints/background.ts` | 1 340 lignes | 886 lignes |
 | `apps/extension/lib/i18n.ts` | 1 051 lignes | 47 lignes (deux fichiers de textes à côté) |
 | Appels directs à Supabase dans le popup de l'extension | 14 | 0 |
-| Appels directs à Supabase dans les composants d'Apprenants, Présentateur, Médiathèque, Centre | 66 | 0 |
+| Appels directs à Supabase dans les composants d'Apprenants, Présentateur, Médiathèque, Centre, Paramètres | 179 | 0 |
 | `SharePage.tsx` / `DistributeDialog.tsx` / `ExportDialog.tsx` | 1 412 / 1 507 / 1 507 lignes | 1 016 / 394 / 917 |
 | `LearnersPage.tsx` | 1 896 lignes | 432 |
 | `AnalyticsPage.tsx` / `ConsoleModels.tsx` / `ConsoleBacklog.tsx` | 825 / 812 / 677 lignes | 516 / 170 / 287 |
@@ -77,7 +78,7 @@ Aucun test n'a été désactivé ni assoupli.
 | C5, G6 Démos et Centre | Nouvelle démo et Centre de formation en cours |
 | C7, G4 Lecteur | Vidéo, zoom et Centre en cours |
 | G5 Éditeur (gros fichiers) | Vidéo et zoom en cours |
-| D2 à D4 Accès aux données des autres zones | D2 (Paramètres) et D3 (Partage, Analytics, Console) sont libres et viennent ensuite ; D4 (éditeur, démos) attend les lots du dev |
+| D3 et D4 Accès aux données des autres zones | D3 (Partage, Analytics, Console) est libre et vient ensuite ; D4 (éditeur, démos) attend les lots du dev |
 
 ### Abandonné ou réduit, avec la raison
 
