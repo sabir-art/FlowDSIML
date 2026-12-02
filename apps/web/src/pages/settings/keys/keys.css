@@ -17,18 +17,6 @@
   color: var(--fd-color-text);
   white-space: nowrap;
 }
-/* « Révoquée », « Expirée » : pastille neutre à filet, 22 px */
-.ak-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border: 1px solid var(--fd-color-border);
-  border-radius: 11px;
-  background: var(--fd-color-surface-sunken);
-  font-size: 12px;
-  color: var(--fd-color-text-muted);
-}
 /* Chasse fixe réservée au code : clé masquée, adresses, exemple */
 .ak-code {
   font: 12px/1.5 var(--fd-font-mono);
