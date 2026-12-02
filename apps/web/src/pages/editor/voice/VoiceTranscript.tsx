@@ -7,6 +7,8 @@ import { useToast } from '../../../components/Toast';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { langLabel } from './useVoiceList';
+import { VarTextField } from '../vars/VarTextField';
+import { useVarCatalog } from '../../../lib/varCatalog';
 
 /**
  * Transcription de la voix en place (« Texte lu » pour une voix générée), obligatoire pour publier. Dessous :
@@ -41,25 +43,58 @@ export function VoiceTranscript({
   // Les « Annuler » des toasts agissent après d'autres rendus : toujours l'éditeur courant
   const live = useRef(editor);
   live.current = editor;
+  // L62 §1 : catalogue des variables de la démo, pour les pastilles du texte lu
+  const catalog = useVarCatalog(
+    editor.variables.map((v) => ({ key: v.key, label: v.label, default_value: v.default_value ?? '' })),
+  );
   const [heard, setHeard] = useState<{ text: string; language: string } | null>(null);
   return (
-    <div className="field">
-      <label htmlFor={`voice-tr-${step.id}`}>
-        {generated ? t('editor.voice.readText') : t('editor.voice.transcript')}
-        <Help text={generated ? t('editor.voice.readTextHelp') : t('editor.voice.transcriptHelpFull')} />
-      </label>
-      <textarea
-        id={`voice-tr-${step.id}`}
-        className="textarea"
-        rows={3}
-        maxLength={4000}
-        readOnly={readOnly}
-        value={step.voice_transcript ?? ''}
-        aria-describedby={`voice-tr-h-${step.id}`}
-        aria-invalid={missing || undefined}
-        onChange={(e) => editor.updateStep(step.id, { voice_transcript: e.target.value })}
-      />
-      <span className="insp-count" id={`voice-tr-h-${step.id}`}>
+    // Texte lu (voix générée) : même structure que l’onglet IA (bloc simple), sinon une ligne de champ
+    <div className={generated ? 'vo-readtext' : 'field'}>
+      {generated ? (
+        // L62 §1 : « Texte lu » d'une voix générée, variables en pastille (champ à variables commun)
+        <VarTextField
+          id={`voice-tr-${step.id}`}
+          plain
+          stacked
+          addable={false}
+          hideCount
+          rows={3}
+          label={t('editor.voice.readText')}
+          labelContent={
+            <>
+              {t('editor.voice.readText')}
+              <Help text={t('editor.voice.readTextHelp')} />
+            </>
+          }
+          catalog={catalog}
+          maxLength={4000}
+          value={step.voice_transcript ?? ''}
+          disabled={readOnly}
+          describedBy={`voice-tr-h-${step.id}`}
+          invalid={missing}
+          onChange={(v) => editor.updateStep(step.id, { voice_transcript: v })}
+        />
+      ) : (
+        <>
+          <label htmlFor={`voice-tr-${step.id}`}>
+            {t('editor.voice.transcript')}
+            <Help text={t('editor.voice.transcriptHelpFull')} />
+          </label>
+          <textarea
+            id={`voice-tr-${step.id}`}
+            className="textarea"
+            rows={3}
+            maxLength={4000}
+            readOnly={readOnly}
+            value={step.voice_transcript ?? ''}
+            aria-describedby={`voice-tr-h-${step.id}`}
+            aria-invalid={missing || undefined}
+            onChange={(e) => editor.updateStep(step.id, { voice_transcript: e.target.value })}
+          />
+        </>
+      )}
+      <span className={generated ? 'insp-count vo-count' : 'insp-count'} id={`voice-tr-h-${step.id}`}>
         {t('editor.voice.count', {
           n: (step.voice_transcript ?? '').length,
           s: Math.max(1, Math.round((step.voice_transcript ?? '').length / 15)),
