@@ -14,7 +14,7 @@ import { Markdown } from './Markdown';
 import { TourDialog } from './TourDialog';
 import { PAGE_TOUR, loadTours } from './tours';
 import { Academy } from './Academy';
-import { usePlatformRole } from '../pages/console/platform';
+import { usePlatformRole } from '../lib/platform';
 import { supportContact, supportHref } from '../lib/support';
 import {
   PAGE_ARTICLES,

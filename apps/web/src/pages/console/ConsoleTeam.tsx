@@ -13,7 +13,7 @@ import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { WriteButton, actionLabel, exportCsv, rpcError, useConsoleRole } from './shared';
 import { assistantListChanges } from './auditChange';
-import type { PlatformRole } from './platform';
+import type { PlatformRole } from '../../lib/platform';
 import { Select } from '@flowdsiml/ui';
 
 interface Owner {

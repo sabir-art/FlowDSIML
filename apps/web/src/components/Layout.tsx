@@ -34,7 +34,7 @@ import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { setLocale } from '../i18n';
 import { supabase } from '../lib/supabase';
 import { Menu } from './Menu';
-import { useNewsUnseen, usePlatformRole } from '../pages/console/platform';
+import { useNewsUnseen, usePlatformRole } from '../lib/platform';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { THEME_OPTIONS, chooseTheme } from './ThemeSwitcher';
 import { useTheme, type ThemePref } from '../lib/theme';

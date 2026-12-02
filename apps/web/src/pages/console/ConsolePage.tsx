@@ -11,7 +11,7 @@ import { BackButton } from '@flowdsiml/ui';
 import { HelpButton } from '../../help/HelpButton';
 import { supabase } from '../../lib/supabase';
 import { Loading } from '../../components/guards';
-import { usePlatformRole } from './platform';
+import { usePlatformRole } from '../../lib/platform';
 import { RoleCtx, useConsoleRole } from './shared';
 import { Overview } from './ConsoleOverview';
 import { Feedback } from './ConsoleFeedback';
