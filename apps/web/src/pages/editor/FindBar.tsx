@@ -8,6 +8,7 @@ import {
   replaceAt,
   replaceIn,
   snippet,
+  varKeysFor,
   type FindOptions,
   type FindScope,
   type Match,
@@ -15,6 +16,8 @@ import {
 } from './findReplace';
 import { useToast } from '../../components/Toast';
 import { Select } from '@flowdsiml/ui';
+import { VarChip, VarText } from '../../components/VarChip';
+import { useVarCatalog } from '../../lib/varCatalog';
 
 /** Tous les textes modifiables de la démo, étape par étape. */
 export function collectFields(editor: DemoEditor): TextField[] {
@@ -95,7 +98,13 @@ export function FindBar({
   const input = useRef<HTMLInputElement>(null);
 
   const fields = useMemo(() => collectFields(editor), [editor]);
-  const matches = useMemo(() => findAll(fields, q, opts), [fields, q, opts]);
+  // L46 (recette du 02/12) : une variable se cherche par son nom (ou sa clé, jamais affichée) ; elle est trouvée
+  // entière et s'affiche en pastille ; elle n'est jamais remplacée
+  const catalog = useVarCatalog(editor.variables);
+  const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
+  const varKeys = useMemo(() => varKeysFor(q, catalog), [q, catalog]);
+  const matches = useMemo(() => findAll(fields, q, opts, varKeys), [fields, q, opts, varKeys]);
+  const textHits = matches.filter((m) => !m.isVar).length;
   const current: Match | undefined = matches[Math.min(cur, matches.length - 1)];
 
   useEffect(() => input.current?.focus(), []);
@@ -115,14 +124,14 @@ export function FindBar({
   };
 
   const replaceOne = () => {
-    if (!current || readOnly) return;
+    if (!current || current.isVar || readOnly) return;
     writeField(editor, current, replaceAt(current.text, current.start, current.end, by));
   };
   const replaceAll = () => {
-    if (!matches.length || readOnly) return;
-    const n = matches.length;
+    if (!textHits || readOnly) return;
+    const n = textHits;
     const touched = new Map<string, TextField>();
-    for (const m of matches) touched.set(`${m.table}:${m.id}:${m.field}`, m);
+    for (const m of matches.filter((x) => !x.isVar)) touched.set(`${m.table}:${m.id}:${m.field}`, m);
     editor.batch(() => {
       // Libellés d'une même étape regroupés : une seule écriture de ses options
       const stepOpts = new Map<string, Record<string, string>>();
@@ -252,7 +261,7 @@ export function FindBar({
         <button
           type="button"
           className="btn btn-secondary btn-sm"
-          disabled={!current || readOnly}
+          disabled={!current || !!current.isVar || readOnly}
           onClick={replaceOne}
         >
           {t('editor.find.replace')}
@@ -260,10 +269,10 @@ export function FindBar({
         <button
           type="button"
           className="btn btn-primary btn-sm"
-          disabled={!matches.length || readOnly}
+          disabled={!textHits || readOnly}
           onClick={replaceAll}
         >
-          {t('editor.find.replaceAll', { n: matches.length })}
+          {t('editor.find.replaceAll', { n: textHits })}
         </button>
       </div>
       {matches.length > 0 && (
@@ -277,9 +286,15 @@ export function FindBar({
                   <span className="where">{where(m)}</span>
                   <span>
                     {m.field === 'title' && m.table === 'steps' && `${t('editor.find.titlePrefix')} `}
-                    {sn.before}
-                    <mark className={`hit${isCur ? ' cur' : ''}`}>{sn.hit}</mark>
-                    {sn.after}
+                    <VarText text={sn.before} labelOf={labelOf} />
+                    <mark className={`hit${isCur ? ' cur' : ''}`}>
+                      {m.isVar ? (
+                        <VarChip label={labelOf(varKeysFor(sn.hit, catalog)[0] ?? '') ?? sn.hit} />
+                      ) : (
+                        <VarText text={sn.hit} labelOf={labelOf} />
+                      )}
+                    </mark>
+                    <VarText text={sn.after} labelOf={labelOf} />
                   </span>
                 </button>
               </li>
@@ -287,7 +302,9 @@ export function FindBar({
           })}
         </ul>
       )}
-      <p className="help find-help">{t('editor.find.help', { example: '{{first_name}}' })}</p>
+      <p className="help find-help">
+        {t('editor.find.help', { example: labelOf('first_name') ?? 'first_name' })}
+      </p>
     </div>
   );
 }

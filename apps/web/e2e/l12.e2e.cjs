@@ -97,10 +97,25 @@ const SHOTS = process.env.SHOTS_DIR;
     hs('h2').title === 'Ouvrir le tableau' && hs('h2').body === 'Le tableau mensuel de {{company}}',
     'L12-04 : tout remplacer, variables intactes',
   );
+  // L46 (recette du 02/12) : la clé est acceptée en saisie et la variable trouvée entière, mais elle
+  // s'affiche en pastille (jamais « {{…}} ») et n'est jamais remplacée
   await page.fill('#find-q', 'company');
+  const res = page.locator('.find ul');
   ok(
-    (await page.locator('.find .count').textContent()).includes('0 sur\u00a00'),
-    'L12-04 : une variable n’est jamais un résultat',
+    /^1 sur\s\d/.test(await page.locator('.find .count').textContent()) &&
+      (await res.locator('mark .var-chip').count()) === (await res.locator('li').count()) &&
+      !/\{\{/.test(await res.innerText()) &&
+      (await page.getByRole('button', { name: 'Remplacer', exact: true }).isDisabled()) &&
+      (await page.getByRole('button', { name: /Tout remplacer/ }).isDisabled()),
+    'L12-04 et L46 : une variable se trouve par sa clé, en pastille, sans jamais être remplacée',
+  );
+  await page.fill('#find-q', 'entreprise');
+  ok(
+    /^1 sur\s\d/.test(await page.locator('.find .count').textContent()) &&
+      /Les variables comme .*Prénom du visiteur.* ne sont jamais modifiées/.test(
+        await page.locator('.find-help').innerText(),
+      ),
+    'L46 : recherche par le nom de la variable ; aide avec « Prénom du visiteur »',
   );
   await page.keyboard.press('Escape');
   await page.waitForSelector('.find', { state: 'detached' });
