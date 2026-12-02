@@ -308,7 +308,7 @@ const GROUP = 'Session du 12 novembre';
     .reduce((a, x) => a + Number(x), 0);
   ok(kpiSum <= 2, `Lead UX : indicateurs limités au groupe (${kpiSum} apprenants comptés)`);
   ok(
-    (await page.locator('.l13-scope').textContent()) === `Groupe\u202f: ${GROUP}`,
+    (await page.locator('.l13-scope').textContent()) === `Groupe\u00a0: ${GROUP}`,
     'Lead UX : groupe nommé sous le titre',
   );
   ok(page.url().includes('groupe='), 'n° 3 : filtre gardé dans l’adresse');
