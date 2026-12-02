@@ -1994,12 +1994,6 @@
   color: #fff;
   font: 600 11px / 1.45 var(--fd-font-sans);
 }
-/* Variable dans la bulle : pastille bleue de l'aperçu (.bub .var) */
-:root .mk .ed-tool .st-bubble .var-chip {
-  padding: 0 4px;
-  background: #edf6fc;
-  color: #1e6a95;
-}
 /* « ? » à 4 px du libellé, partout (titres de section, lignes, interrupteurs) */
 :root .mk :is(.ed-tool, .blurm-side) .sec-title {
   gap: 4px;
