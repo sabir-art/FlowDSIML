@@ -567,23 +567,36 @@ const waitGl = (p, v) =>
     await x.ctx.close();
   }
 
-  // ===== L62 (arbitrage UX du 02/12) : coin choisi dans l'éditeur, à 16 px des bords du cadre =====
-  for (const place of ['top-left', 'bottom-right']) {
+  // ===== L62 (recette UX du 02/12) : coin choisi, à 16 px des bords de la zone du lecteur, hors de la carte ;
+  // Automatique et les coins ne recouvrent jamais le contenu ni le bouton de l'étape =====
+  for (const place of ['auto', 'top-left', 'bottom-right']) {
     const x = await open(b, manifest({ captions: true, player: 'orb', orbPlace: place }));
     await x.p.locator('.p-orb-btn').waitFor();
     await x.p.waitForTimeout(500);
     const r = await x.p.evaluate(() => {
       const o = document.querySelector('.p-orb-btn').getBoundingClientRect();
-      const s = document.querySelector('.p-stage, .p-text-step').getBoundingClientRect();
+      const z = document.querySelector('.p-stage-wrap').getBoundingClientRect();
+      const hit = (e) => {
+        const c = e.getBoundingClientRect();
+        return o.left < c.right && o.right > c.left && o.top < c.bottom && o.bottom > c.top;
+      };
       return {
-        l: Math.round(o.left - s.left),
-        t: Math.round(o.top - s.top),
-        r: Math.round(s.right - o.right),
-        b: Math.round(s.bottom - o.bottom),
+        l: Math.round(o.left - z.left),
+        t: Math.round(o.top - z.top),
+        r: Math.round(z.right - o.right),
+        b: Math.round(z.bottom - o.bottom),
+        surContenu: [...document.querySelectorAll('.p-text-step, .p-text-step button, .p-controls')].some(
+          hit,
+        ),
       };
     });
-    const near = place === 'top-left' ? r.l === 16 && r.t === 16 : r.r === 16 && r.b === 16;
-    ok(near, `orbe « ${place} » : posé au coin du cadre, à 16 px de ses bords (${JSON.stringify(r)})`);
+    const near =
+      place === 'auto' ? true : place === 'top-left' ? r.l === 16 && r.t === 16 : r.r === 16 && r.b === 16;
+    ok(
+      near && !r.surContenu,
+      `orbe « ${place} » : ${place === 'auto' ? 'place automatique' : 'au coin de la zone du lecteur, à 16 px'}, ni sur la carte, ni sur son bouton, ni sur la barre (${JSON.stringify(r)})`,
+    );
+    if (place === 'bottom-right' && SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-coin.png` });
     if (place === 'top-left') {
       // Le visiteur garde la main : il peut toujours glisser l'orbe
       const o = await x.p.locator('.p-orb-btn').boundingBox();
@@ -604,7 +617,6 @@ const waitGl = (p, v) =>
       await x.p.keyboard.press('m');
       const mu2 = await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted));
       ok(mu1 && !mu2, `orbe : la touche M coupe puis rétablit le son (${mu1}, ${mu2})`);
-      if (SHOTS) await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-coin.png` });
     }
     await x.ctx.close();
   }

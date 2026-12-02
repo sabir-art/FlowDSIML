@@ -225,8 +225,9 @@ export function PlayerOrb(p: PlayerOrbProps) {
           : H - 24 - size / 2;
       // Le halo déborde du globe de (scène - globe) / 2 : il reste entier au-dessus du bas de la fenêtre
       const halo = Math.ceil((stageSize(size) - size) / 2);
-      // L62 : coin choisi dans l'éditeur, à 16 px des bords du cadre de l'étape (capture ou étape texte)
-      const stage = document.querySelector('.p-stage, .p-text-step')?.getBoundingClientRect();
+      // L62 (recette UX du 02/12) : coin choisi dans l'éditeur, à 16 px des bords de la zone du lecteur,
+      // hors de la carte d'une étape texte : l'orbe ne recouvre jamais le contenu ni le bouton de l'étape
+      const stage = document.querySelector('.p-stage-wrap')?.getBoundingClientRect();
       if (corner !== 'auto' && stage) {
         const x = corner.endsWith('left') ? stage.left + 16 : stage.right - 16 - size;
         const y = corner.startsWith('top') ? stage.top + 16 : stage.bottom - 16 - size;
@@ -242,7 +243,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
     const ro = new ResizeObserver(place);
     const ctl = document.querySelector('.p-controls');
     if (ctl) ro.observe(ctl);
-    const stageEl = document.querySelector('.p-stage, .p-text-step');
+    const stageEl = document.querySelector('.p-stage-wrap');
     if (stageEl) ro.observe(stageEl);
     return () => {
       removeEventListener('resize', place);
