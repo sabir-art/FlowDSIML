@@ -9,6 +9,7 @@ import { useBlockText } from './AiWrite';
 import { preparePage, type PageElement } from '../../lib/htmlText';
 import './ai.css';
 import { Select } from '@flowdsiml/ui';
+import { useAiQuotaGate } from './AiQuotaDialog';
 
 export interface GenStep {
   title: string;
@@ -163,6 +164,8 @@ export function GenerateDialog({
   const navigate = useNavigate();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
+  const quotaGate = useAiQuotaGate(status);
   const ref = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState('');
   const [source, setSource] = useState<'text' | 'html'>('text');
@@ -211,6 +214,7 @@ export function GenerateDialog({
   }, [source, pages, ws, t]);
 
   const generate = async () => {
+    if (quotaGate.gate('generate')) return;
     const b = aiBlock(status, 'generate');
     if (b) {
       setMessage(blockText(b, status));
@@ -244,8 +248,12 @@ export function GenerateDialog({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');
-      if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')) {
-        setMessage(blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status));
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        quotaGate.show('generate', e.renewsOn);
+        return setPhase('input');
+      }
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
+        setMessage(blockText('userQuota', status));
         return setPhase('blocked');
       }
       setPhase('error');
@@ -308,6 +316,7 @@ export function GenerateDialog({
   const editing = phase === 'ready' || phase === 'saving';
   return (
     <dialog ref={ref} className="dialog ai-generate" onClose={onClose} aria-labelledby="ai-gen-t">
+      {quotaGate.dialog}
       <div className="nd-head">
         <h2 id="ai-gen-t">{t('ai.generate.title')}</h2>
         <button

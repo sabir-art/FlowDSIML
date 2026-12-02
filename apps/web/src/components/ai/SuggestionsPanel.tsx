@@ -10,6 +10,7 @@ import { looksTechnical } from '@flowdsiml/core';
 import { asVideo } from '../../pages/editor/video/videoModel';
 import { markAiApplied, useBlockText } from './AiWrite';
 import './ai.css';
+import { useAiQuotaGate } from './AiQuotaDialog';
 
 export type SuggestionType = 'clarity' | 'length' | 'accessibility' | 'consistency';
 /** Champ visé : `s:<étape>:title`, `h:<bulle>:title`, `h:<bulle>:body`. */
@@ -143,6 +144,8 @@ export function SuggestionsPanel({
   const toast = useToast();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
+  // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
+  const quotaGate = useAiQuotaGate(status);
   const lang = asSettings(editor.demo!.settings).locale ?? 'fr';
   const [local] = useState(() => localChecks(editor, (k, o) => String(t(k, o as never))));
   const [list, setList] = useState<Suggestion[] | null>(null);
@@ -167,6 +170,7 @@ export function SuggestionsPanel({
   const fields = () => demoTexts(editor);
 
   const analyse = async () => {
+    if (quotaGate.gate('suggest')) return;
     const b = aiBlock(status, 'suggest');
     if (b) {
       setMessage(blockText(b, status));
@@ -195,8 +199,12 @@ export function SuggestionsPanel({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('idle');
-      if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')) {
-        setMessage(blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status));
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        quotaGate.show('suggest', e.renewsOn);
+        return setPhase('idle');
+      }
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
+        setMessage(blockText('userQuota', status));
         return setPhase('blocked');
       }
       setPhase('error');
@@ -241,6 +249,7 @@ export function SuggestionsPanel({
 
   return createPortal(
     <div className="mk">
+      {quotaGate.dialog}
       <aside className="ai-suggest" role="dialog" aria-modal="false" aria-labelledby="ai-sg-t">
         <div className="ai-suggest-head">
           <h2 id="ai-sg-t" tabIndex={-1} ref={head}>

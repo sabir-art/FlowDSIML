@@ -13,6 +13,7 @@ import {
 } from '../../lib/ai';
 import { DisabledEntry, useBlockText } from './AiWrite';
 import './ai.css';
+import { useAiQuotaGate } from './AiQuotaDialog';
 
 type AudioFeature = 'voice' | 'captions';
 
@@ -216,6 +217,7 @@ export function AiCaptions({
   const { t } = useTranslation();
   const at = useAudioText();
   const { status } = useAiStatus(ws);
+  const quotaGate = useAiQuotaGate(status);
   const [asking, setAsking] = useState(false);
   const [noAsk, setNoAsk] = useState(false);
   const [phase, setPhase] = useState<'idle' | 'busy' | 'error'>('idle');
@@ -244,6 +246,10 @@ export function AiCaptions({
       onResult(r);
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('idle');
+      if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_AUDIO')) {
+        setPhase('idle');
+        return quotaGate.show('captions', e.renewsOn, e.code === 'AI_QUOTA_AUDIO');
+      }
       setMessage(at.error(e, 'captions', status));
       setPhase('error');
     }
@@ -255,6 +261,8 @@ export function AiCaptions({
   const start = () => {
     if (seconds > STT_MAX_S)
       return fail(t(source === 'video' ? 'ai.captions.videoTooLong' : 'ai.captions.tooLong'));
+    // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
+    if (quotaGate.gate('captions')) return;
     const blocked = at.block('captions', status);
     if (blocked) return fail(blocked);
     const left = audioLeft(status, 'captions');
@@ -266,6 +274,7 @@ export function AiCaptions({
 
   return (
     <div className="ai-captions" aria-busy={phase === 'busy'}>
+      {quotaGate.dialog}
       <button type="button" className="btn btn-secondary btn-sm" disabled={phase === 'busy'} onClick={start}>
         <WandSparkles aria-hidden="true" />
         {label}

@@ -256,7 +256,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.keyboard.press('Escape');
 
   // ---- L30-09 quota atteint, L48-B §5 : « Limite atteinte » avec les chiffres et la remise à zéro, sans appel
+  // Jeu fictif cohérent : quota épuisé (500 sur 500), remise à zéro le 1er du mois suivant
+  const next = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
+  const nextMonth = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(next);
   state.ai.workspaceQuotaReached = true;
+  state.ai.used = state.ai.quota;
+  state.ai.renewsOn = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`;
   await page.goto(`${APP}/#/settings/ai`);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
@@ -270,12 +275,36 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const fullText = (await full.innerText()).replace(/\s+/g, ' ');
   ok(
     /Les demandes à l’assistance IA sont bloquées jusqu’à la remise à zéro\./.test(fullText) &&
-      /Assistance IA : \d+ sur \d+ requêtes/.test(fullText) &&
-      /Disponible à nouveau le 1er décembre\./.test(fullText),
-    `Quota : « Limite atteinte », chiffres et « Disponible à nouveau le 1er décembre » (${fullText})`,
+      /Assistance IA : 500 sur 500 requêtes/.test(fullText) &&
+      new RegExp(`Disponible à nouveau le 1er ${nextMonth}\\.`).test(fullText),
+    `Quota : « Limite atteinte », 500 sur 500 et « Disponible à nouveau le 1er ${nextMonth} » (${fullText})`,
   );
   ok(state.aiCalls.length === n, 'Quota atteint : aucune donnée envoyée');
   await shot('l30-09-quota');
+  await full.getByRole('button', { name: 'Fermer' }).click();
+  await full.waitFor({ state: 'detached' });
+  ok(
+    (await page.getByRole('alert').filter({ hasText: 'Quota d’Assistance IA atteint' }).count()) === 0,
+    'Quota : plus de message L30-09 dans l’aperçu',
+  );
+
+  // Panneau Assistant (agent) : l'envoi ouvre « Limite atteinte », la demande reste dans le champ
+  // L'Assistance IA du champ vit déjà dans le panneau Assistant (INSPECTOR v1.1) : on l'ouvre s'il est fermé
+  if (!(await page.locator('.ai-assistant').count()))
+    await page.getByRole('button', { name: 'Assistant' }).click();
+  await page.locator('.ai-assistant').waitFor();
+  const ask = page.locator('.ai-assistant textarea');
+  ok(!(await ask.isDisabled()), 'Assistant : champ actif malgré le quota épuisé');
+  await ask.fill('Raccourcis les bulles');
+  await ask.press('Enter');
+  await full.waitFor();
+  ok(
+    /Assistance IA : 500 sur 500 requêtes/.test((await full.innerText()).replace(/\s+/g, ' ')) &&
+      (await ask.inputValue()) === 'Raccourcis les bulles' &&
+      state.aiCalls.length === n,
+    'Assistant : « Limite atteinte », demande gardée dans le champ, aucune donnée envoyée',
+  );
+  await shot('l48b-quota-assistant');
   await full.getByRole('button', { name: 'Fermer' }).click();
   await full.waitFor({ state: 'detached' });
 

@@ -489,6 +489,21 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   l'instant », « Aucune formation pour l'instant ». La phrase des Leads prend celle de L48-B : « Ajoutez un formulaire
   à une démo, ou partagez des liens personnalisés pour identifier vos visiteurs. » Les deux écarts « titres
   manquants » de l'inventaire sont clos.
-- **Quota IA du mois épuisé (L48-B §5)** : l'Assistance IA d'un champ ouvre « Limite atteinte » (chiffres, « Disponible
-  à nouveau le 1er {mois} ») au lieu du message dans l'aperçu (L30-09, plus ancienne). Les autres entrées de l'IA
-  (Assistant, Traduire, Générer…) gardent leur message pour l'instant : à aligner dans un lot à part si l'UX le veut.
+- **Quota IA du mois épuisé (L48-B §5, décision UX du 02/12)** : toutes les entrées de l'IA ouvrent « Limite
+  atteinte » et restent actives (Assistance IA du champ, Assistant, vérification des textes, suggestions, traduction,
+  génération, jeu de données, graphique, voix off avec son aperçu, sous-titres). Le message L30-09 de l'aperçu
+  disparaît dans ce cas ; l'alerte à 80 % reste un message discret. Hook commun `useAiQuotaGate`.
+- **Chiffres et date** : lus dans l'état de l'IA (« 500 sur 500 requêtes », minutes de voix ou de sous-titres quand
+  c'est ce quota-là qui est épuisé). Remise à zéro : `quotaRenewal`, le 1er du mois suivant (date de l'état si elle est
+  à venir, lue sans décalage de fuseau ; sinon calculée, en décembre le 1er janvier), avec ses tests unitaires.
+
+## 02/12 : CI, tests rouges masqués
+
+- **pipefail** : les étapes « node … | tee » de `ci.yml` échouent si node échoue (accord du chef pour ce changement
+  de `ci.yml`, et lui seul).
+- **Deux rouges masqués corrigés** : `console-modeles` (entrée IA cherchée dans l'Assistant depuis INSPECTOR v1.1) et
+  `ajout` (extension) : la bascule de pause ignorait un second clic pendant 400 ms ; l'anti-doublon ne vaut plus que
+  pour le raccourci clavier.
+- **Hors CI, non corrigé** : `apps/extension/e2e/capture.e2e.cjs` échouait déjà (liste des espaces du popup, envoi
+  pendant la capture) ; signalé au chef.
+

@@ -20,6 +20,7 @@ import { ModelPicker } from './ModelPicker';
 import { mentionModelLabel } from './modelMention';
 import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
 import { AiSpellAll } from './AiSpellAll';
+import { useAiQuotaGate } from './AiQuotaDialog';
 import type { StepRow } from '../../pages/editor/types';
 import { VarText } from '../VarChip';
 import { useVarCatalog } from '../../lib/varCatalog';
@@ -70,6 +71,7 @@ export function AssistantPanel({
   const toast = useToast();
   const blockText = useBlockText();
   const { status } = useAiStatus(ws);
+  const quotaGate = useAiQuotaGate(status);
   const lang = asSettings(editor.demo!.settings).locale ?? 'fr';
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState('');
@@ -127,6 +129,8 @@ export function AssistantPanel({
   const send = async (text: string) => {
     const q = text.trim();
     if (!q || busy) return;
+    // L48-B §5 : quota du mois épuisé, « Limite atteinte » ; la demande reste dans le champ
+    if (quotaGate.gate('assistant')) return;
     const b = aiBlock(status, 'assistant');
     const history = [...msgs, { role: 'user', text: q } as Msg];
     setMsgs(history);
@@ -177,10 +181,14 @@ export function AssistantPanel({
       ]);
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return orbTo('stopped');
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
+        orbTo('stopped');
+        return quotaGate.show('assistant', e.renewsOn);
+      }
       orbTo('error');
       const msg =
-        e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')
-          ? blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status)
+        e instanceof AiRequestError && e.code === 'AI_QUOTA_USER'
+          ? blockText('userQuota', status)
           : e instanceof AiRequestError && e.code === 'UNAVAILABLE'
             ? blockText('unavailable', status)
             : t('ai.error');
@@ -199,6 +207,7 @@ export function AssistantPanel({
   const lead = msgs.length ? document.getElementById('ed-tool-lead') : null;
   return (
     <div className="ai-assistant">
+      {quotaGate.dialog}
       {lead && createPortal(<Orb state={orb} size={24} className="ai-as-orb-sm" />, lead)}
       {/* Planche v1.1 : le contexte en pastille « Étape n » ; la démo reste lue par le lecteur d'écran */}
       <p className="ai-as-context">
@@ -323,9 +332,17 @@ export function AssistantPanel({
                 });
               })
             }
-            onAll={() => setSpellAll(true)}
+            onAll={() => !quotaGate.gate('write') && setSpellAll(true)}
           />
-          {spellAll && <AiSpellAll editor={editor} ws={ws} lang={lang} onClose={() => setSpellAll(false)} />}
+          {spellAll && (
+            <AiSpellAll
+              editor={editor}
+              ws={ws}
+              lang={lang}
+              onClose={() => setSpellAll(false)}
+              onQuota={(r) => quotaGate.show('write', r)}
+            />
+          )}
         </div>
       )}
       {msgs.length === 0 && (

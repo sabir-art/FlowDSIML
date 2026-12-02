@@ -16,11 +16,14 @@ export function AiSpellAll({
   ws,
   lang,
   onClose,
+  onQuota,
 }: {
   editor: DemoEditor;
   ws: string;
   lang: string;
   onClose: () => void;
+  /** Quota du mois épuisé (refus du serveur) : l'appelant ouvre « Limite atteinte ». */
+  onQuota?: (renewsOn: string | null) => void;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -66,6 +69,11 @@ export function AiSpellAll({
       setState('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return onClose();
+      // L48-B §5 : quota du mois épuisé, « Limite atteinte » ouverte par l'Assistant
+      if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE' && onQuota) {
+        onQuota(e.renewsOn);
+        return onClose();
+      }
       if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')) {
         setMessage(blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status));
         return setState('blocked');
