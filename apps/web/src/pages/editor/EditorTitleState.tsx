@@ -45,18 +45,24 @@ export function EditorTitleState({
   );
   const field = (
     <label className="ed-tt__h">
-      <input
-        className="ed-title"
-        aria-label={t('editor.demoTitle')}
-        maxLength={160}
-        disabled={readOnly}
-        value={title}
-        /* Titre tronqué par « … » quand la place manque : l'infobulle le donne en entier */
-        title={title}
-        /* Le champ suit la longueur du titre : le crayon reste collé au texte */
-        size={Math.max(4, Math.min(48, title.length + 1))}
-        onChange={(e) => onTitle(e.target.value)}
-      />
+      {/* Le champ prend la largeur de son texte (copie invisible dans la même case de grille) : le crayon reste à
+          4 px du titre dans tous les navigateurs (field-sizing ne donne pas la même largeur partout) */}
+      <span className="ed-tt__field">
+        <span className="ed-tt__mirror" aria-hidden="true">
+          {title || ' '}
+        </span>
+        <input
+          className="ed-title"
+          aria-label={t('editor.demoTitle')}
+          maxLength={160}
+          disabled={readOnly}
+          value={title}
+          /* Titre tronqué par « … » quand la place manque : l'infobulle le donne en entier */
+          title={title}
+          size={1}
+          onChange={(e) => onTitle(e.target.value)}
+        />
+      </span>
       {!readOnly && <Pencil className="ed-tt__pen" size={16} aria-hidden="true" />}
     </label>
   );
@@ -77,7 +83,8 @@ export function EditorTitleState({
             <span aria-hidden="true">·</span>
           </>
         )}
-        <span className="ed-state__pub">
+        {/* Même ligne d'état que .ed-state (display: contents) : mêmes écarts de 4 px, même exemption */}
+        <span className="ed-state__pub" data-gap-exempt="">
           {badge}
           <span aria-hidden="true">·</span>
         </span>
