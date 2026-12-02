@@ -98,7 +98,7 @@ function InviteOutcome({ token, s }: { token: string; s: InviteStatus }) {
           <>
             <button
               type="button"
-              className="btn btn-primary btn-lg btn-block"
+              className="btn btn-primary btn-lg btn-block inv-btn"
               aria-busy={busy || undefined}
               disabled={busy}
               onClick={() => void ask()}
@@ -112,7 +112,7 @@ function InviteOutcome({ token, s }: { token: string; s: InviteStatus }) {
         {!sent && s.state === 'accepted' && (
           <button
             type="button"
-            className="btn btn-primary btn-lg btn-block"
+            className="btn btn-primary btn-lg btn-block inv-btn"
             onClick={async () => {
               // Bascule sur l'espace et ouvre Démos
               await reload();
@@ -127,7 +127,7 @@ function InviteOutcome({ token, s }: { token: string; s: InviteStatus }) {
           <>
             <button
               type="button"
-              className="btn btn-primary btn-lg btn-block"
+              className="btn btn-primary btn-lg btn-block inv-btn"
               onClick={async () => {
                 // Déconnecte puis ouvre la connexion, l'invitation en attente
                 await signOut();
@@ -138,7 +138,7 @@ function InviteOutcome({ token, s }: { token: string; s: InviteStatus }) {
             </button>
             <button
               type="button"
-              className="btn btn-secondary btn-lg btn-block"
+              className="btn btn-secondary btn-lg btn-block inv-btn"
               onClick={async () => {
                 await signOut();
                 navigate('/login', { replace: true });
@@ -180,13 +180,13 @@ function PendingInvite({ token, s }: { token: string; s: InviteStatus }) {
           <>
             <p className="fd-muted">{t('invite.loginFirst', { email: s.email })}</p>
             <Link
-              className="btn btn-primary btn-lg btn-block"
+              className="btn btn-primary btn-lg btn-block inv-btn"
               to={`/login?redirect=${encodeURIComponent(here)}`}
             >
               {t('auth.signIn')}
             </Link>
             <Link
-              className="btn btn-secondary btn-lg btn-block"
+              className="btn btn-secondary btn-lg btn-block inv-btn"
               to={`/signup?redirect=${encodeURIComponent(here)}`}
             >
               {t('auth.signUp')}
