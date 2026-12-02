@@ -472,16 +472,23 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
 
 ## 02/12 : règle des espaces typographiques (décision du chef)
 
-- **Règle** : « … » et avant ; ! ? en U+202F ; avant « : » et entre un nombre et son unité en U+00A0 ; milliers en
-  U+202F ; U+00A0 partout dans les e-mails. Unités contrôlées : ms, s, min, h, o, Ko, Mo, Go, KB, MB, GB, %, px, €
-  (celles de NUM-01). « 7 jours », « 1 heure » ne sont pas traités comme des unités.
-- **fr.json** : normalisé (489 textes), et `typographie.test.ts` vérifie les cinq règles. Les e-mails de `fr.json`
-  sont `email.*` et `distribute.mail.*`. Les listes de symboles (« par ex. ! ? # @ ») ne sont pas touchées.
+- **Règle** : « … » et avant ; ! ? en U+202F ; avant « : », entre un nombre et son unité, et dans les milliers en
+  U+00A0 ; U+00A0 partout dans les e-mails. Milliers : U+00A0 comme `formatNumber` (L26-06 : U+202F s'affiche mal
+  dans la police de l'app), décision du chef du 02/12. Unités contrôlées : ms, s, min, h, o, Ko, Mo, Go, KB, MB, GB,
+  %, px, € (celles de NUM-01) ; « 7 jours », « 1 heure » ne sont pas traités comme des unités.
+- **fr.json** : normalisé, et `typographie.test.ts` vérifie les cinq règles. Les e-mails de `fr.json` sont
+  `email.*` et `distribute.mail.*`. Les listes de symboles (« par ex. ! ? # @ ») ne sont pas touchées.
 - **Code** : unités et « : » écrits en dur passés en U+00A0 (éditeur, export, A/B, sondages, médiathèque, Académie,
   textes du lecteur).
 - **E-mails** (fonctions `notify-email`, `access-email`, `invite-email`) : U+00A0 partout. La copie des textes de
   `notify-email` reste celle de l'app, U+202F remplacée par U+00A0 ; le test de l'app le vérifie.
-- **Non changé, à arbitrer** : `formatNumber` (lib/format.ts) remplace l'espace fine des milliers par U+00A0, selon
-  le retour UX L26-06 (U+202F presque invisible dans la police de l'app). La nouvelle règle dit U+202F : question
-  posée au chef.
 
+## 02/12 : deux specs qui se contredisent (règle du chef)
+
+- **La plus récente prime.** Leads et Formations gardent les titres d'EMPTY-01 (25/11) : « Aucun lead pour
+  l'instant », « Aucune formation pour l'instant ». La phrase des Leads prend celle de L48-B : « Ajoutez un formulaire
+  à une démo, ou partagez des liens personnalisés pour identifier vos visiteurs. » Les deux écarts « titres
+  manquants » de l'inventaire sont clos.
+- **Quota IA du mois épuisé (L48-B §5)** : l'Assistance IA d'un champ ouvre « Limite atteinte » (chiffres, « Disponible
+  à nouveau le 1er {mois} ») au lieu du message dans l'aperçu (L30-09, plus ancienne). Les autres entrées de l'IA
+  (Assistant, Traduire, Générer…) gardent leur message pour l'instant : à aligner dans un lot à part si l'UX le veut.

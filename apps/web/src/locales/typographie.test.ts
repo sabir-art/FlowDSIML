@@ -5,7 +5,7 @@ import fr from './fr.json';
  * Espaces de la typographie française (règle du chef du 02/12, `docs/ux/microcopy.md`) :
  * - guillemets « … » et avant ; ! ? : espace fine insécable U+202F ;
  * - avant « : » et entre un nombre et son unité : espace insécable U+00A0 ;
- * - séparateur de milliers : U+202F (comme `Intl.NumberFormat('fr-FR')`) ;
+ * - séparateur de milliers : U+00A0, comme `formatNumber` (U+202F s'affiche mal dans la police de l'app, L26-06) ;
  * - exception : U+00A0 partout dans les e-mails (`email.*`, `distribute.mail.*`).
  * Sans ces espaces, un texte étroit (toast, carte, 390 px) coupe la ligne au mauvais endroit.
  */
@@ -49,7 +49,7 @@ describe('typographie des textes français (fr.json)', () => {
     expect(bad(new RegExp(`(?:\\d|\\}\\})[ ${NN}]${UNITS}`, 'u'))).toEqual([]);
   });
 
-  it('milliers : U+202F (U+00A0 dans les e-mails)', () => {
-    expect(bad(new RegExp(`\\d[ ${NB}]\\d{3}(?!\\d)`, 'u'), (p) => !isMail(p))).toEqual([]);
+  it('milliers : U+00A0', () => {
+    expect(bad(new RegExp(`\\d[ ${NN}]\\d{3}(?!\\d)`, 'u'))).toEqual([]);
   });
 });

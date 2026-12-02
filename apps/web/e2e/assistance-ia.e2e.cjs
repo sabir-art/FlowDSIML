@@ -255,7 +255,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(hs('h2').body === 'Le raport de {{company}} est pret.', 'Appliquer tout : bulle corrigée');
   await page.keyboard.press('Escape');
 
-  // ---- L30-09 quota atteint : l'aperçu affiche le message, sans appel
+  // ---- L30-09 quota atteint, L48-B §5 : « Limite atteinte » avec les chiffres et la remise à zéro, sans appel
   state.ai.workspaceQuotaReached = true;
   await page.goto(`${APP}/#/settings/ai`);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
@@ -265,13 +265,19 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const n = state.aiCalls.length;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
   await page.getByRole('menuitem', { name: 'Raccourcir' }).click();
-  await page.getByRole('alert').filter({ hasText: 'Quota d’Assistance IA atteint pour ce mois.' }).waitFor();
+  const full = page.getByRole('dialog', { name: 'Limite atteinte' });
+  await full.waitFor();
+  const fullText = (await full.innerText()).replace(/\s+/g, ' ');
   ok(
-    /Il se renouvelle le 1 décembre 2026\./.test(await page.locator('.ai-preview').textContent()),
-    'Quota : date',
+    /Les demandes à l’assistance IA sont bloquées jusqu’à la remise à zéro\./.test(fullText) &&
+      /Assistance IA : \d+ sur \d+ requêtes/.test(fullText) &&
+      /Disponible à nouveau le 1er décembre\./.test(fullText),
+    `Quota : « Limite atteinte », chiffres et « Disponible à nouveau le 1er décembre » (${fullText})`,
   );
   ok(state.aiCalls.length === n, 'Quota atteint : aucune donnée envoyée');
   await shot('l30-09-quota');
+  await full.getByRole('button', { name: 'Fermer' }).click();
+  await full.waitFor({ state: 'detached' });
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
