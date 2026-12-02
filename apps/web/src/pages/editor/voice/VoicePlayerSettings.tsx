@@ -1,9 +1,21 @@
-import { CircleDot, Layers, MessageCircle, PanelBottom, Sun } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowDownRight,
+  ArrowUpLeft,
+  ArrowUpRight,
+  CircleDot,
+  Layers,
+  MessageCircle,
+  PanelBottom,
+  Scan,
+  Sun,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Select, Switch } from '@flowdsiml/ui';
 import { ORB_VIGNETTES } from '@flowdsiml/orb/vignettes';
 import { Help, SegmentedIcons, SectionTitle } from '../../../components/inspector/Inspector';
 import type { DemoSettings } from '../types';
+import { OrbPlacer } from './OrbPlacer';
 
 type DemoVoice = NonNullable<DemoSettings['voice']>;
 
@@ -87,6 +99,51 @@ export function VoicePlayerSettings({
                 }))}
               />
             </span>
+          </div>
+        )}
+        {/* L62 (arbitrage UX du 02/12, data-l62="position-lecteur") : coin de l'orbe, pour toute la démo.
+            Sous Style et « Sur fond clair » (Orbe v4 : cette ligne reste juste sous Style) */}
+        {demoVoice.player === 'orb' && (
+          <OrbPlacer
+            place={demoVoice.orbPlace ?? 'auto'}
+            readOnly={readOnly}
+            onPlace={(v) => onChange({ orbPlace: v })}
+          />
+        )}
+        {demoVoice.player === 'orb' && (
+          <div className="vo-row">
+            <span className="vo-row__k" id="vo-place-l">
+              {t('editor.voice.orbPlace')}
+            </span>
+            <SegmentedIcons
+              labelledBy="vo-place-l"
+              value={demoVoice.orbPlace ?? 'auto'}
+              disabled={readOnly}
+              onChange={(v) => onChange({ orbPlace: v })}
+              options={[
+                { value: 'auto', label: t('editor.voice.orbPlace_auto'), icon: <Scan aria-hidden="true" /> },
+                {
+                  value: 'top-left',
+                  label: t('editor.voice.orbPlace_top-left'),
+                  icon: <ArrowUpLeft aria-hidden="true" />,
+                },
+                {
+                  value: 'top-right',
+                  label: t('editor.voice.orbPlace_top-right'),
+                  icon: <ArrowUpRight aria-hidden="true" />,
+                },
+                {
+                  value: 'bottom-left',
+                  label: t('editor.voice.orbPlace_bottom-left'),
+                  icon: <ArrowDownLeft aria-hidden="true" />,
+                },
+                {
+                  value: 'bottom-right',
+                  label: t('editor.voice.orbPlace_bottom-right'),
+                  icon: <ArrowDownRight aria-hidden="true" />,
+                },
+              ]}
+            />
           </div>
         )}
         <Switch
