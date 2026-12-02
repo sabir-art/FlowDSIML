@@ -1,0 +1,304 @@
+#!/usr/bin/env node
+/**
+ * Garde des feuilles de style (docs/tech/plan-css.md, §4.1). Les feuilles sont globales : ce script
+ * empêche que le chevauchement entre fichiers augmente. Il refuse, par rapport à la liste des écarts
+ * connus (scripts/css-ecarts.json) :
+ *   - propriété : une classe définie dans plus de fichiers qu'avant. Un fichier « définit » une classe
+ *     quand elle est la cible finale d'un de ses sélecteurs (« .a .b » définit b ; « .b.is-on » définit b,
+ *     la première classe de la cible) ;
+ *   - socle : une classe fd-* stylée seule hors de packages/ui (« .fd-btn » ; « .cm-bar .fd-btn » est permis) ;
+ *   - éléments nus : un sélecteur sans classe, identifiant ni attribut (« button », « h2 ») hors de packages/ui ;
+ *   - taille : un nouveau fichier de plus de 1 500 lignes, ou un fichier gelé (en cours de découpage) qui grossit.
+ * La liste ne peut que diminuer : un écart résolu doit en sortir (--update), un écart nouveau est refusé.
+ * Usage : node scripts/check-css-scope.mjs            contrôle
+ *         node scripts/check-css-scope.mjs --update   retire de la liste les écarts résolus (n'ajoute rien)
+ *         node scripts/check-css-scope.mjs --init     réécrit toute la liste (retour arrière seulement : à relire)
+ */
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const LIST = join(ROOT, 'scripts/css-ecarts.json');
+export const MAX_LINES = 1500;
+const SOCLE = 'packages/ui/src/';
+/** Feuilles chargées ensemble : une classe n'entre en conflit qu'à l'intérieur d'une même application. */
+export const BUNDLES = {
+  web: ['apps/web/src', 'packages/ui/src', 'packages/orb/src', 'packages/player-core/src'],
+  player: ['apps/player/src', 'packages/ui/src', 'packages/orb/src', 'packages/player-core/src'],
+  extension: ['apps/extension/entrypoints', 'apps/extension/lib', 'packages/ui/src'],
+};
+const SKIP = new Set(['node_modules', 'dist', '.output', '.wxt', '.turbo', 'coverage']);
+/** Blocs dont le contenu est une liste de règles. Les autres (@keyframes, @font-face…) ne sont pas lus. */
+const GROUPING = /^@(media|supports|container|layer|scope|document)\b/;
+
+/** Remplace commentaires et chaînes par des espaces, sans changer les positions ni les lignes. */
+function blank(css) {
+  return css.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) =>
+    m.replace(/[^\n]/g, ' '),
+  );
+}
+
+/** Découpe une liste de sélecteurs sur les virgules hors parenthèses et crochets. */
+export function splitSelectors(prelude) {
+  const out = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of prelude) {
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth--;
+    if (ch === ',' && depth === 0) {
+      out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out.map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+
+/** Sélecteurs d'une feuille, avec leur ligne. Les règles des blocs @media, @supports… sont incluses. */
+export function parseSelectors(css) {
+  const text = blank(css);
+  const out = [];
+  const walk = (start, end) => {
+    let i = start;
+    while (i < end) {
+      let j = i;
+      while (j < end && text[j] !== '{' && text[j] !== ';' && text[j] !== '}') j++;
+      if (j >= end || text[j] !== '{') {
+        i = j + 1;
+        continue;
+      }
+      let depth = 1;
+      let k = j + 1;
+      while (k < end && depth > 0) {
+        if (text[k] === '{') depth++;
+        else if (text[k] === '}') depth--;
+        k++;
+      }
+      const prelude = text.slice(i, j).trim();
+      if (GROUPING.test(prelude)) walk(j + 1, k - 1);
+      else if (!prelude.startsWith('@')) {
+        if (text.slice(j + 1, k - 1).includes('{'))
+          throw new Error(`règles imbriquées non prises en charge par le garde : « ${prelude} »`);
+        const line = text.slice(0, i + text.slice(i, j).search(/\S/)).split('\n').length;
+        for (const selector of splitSelectors(prelude)) out.push({ selector, line });
+      }
+      i = k;
+    }
+  };
+  walk(0, text.length);
+  return out;
+}
+
+const CLASS = /\.(-?[_a-zA-Z][\w-]*)/g;
+const classes = (s) => [...s.matchAll(CLASS)].map((m) => m[1]);
+
+/** Retire le contenu des parenthèses et des crochets (« :not(.x) », « [data-a="b"] »). */
+function flat(selector) {
+  let out = '';
+  let depth = 0;
+  for (const ch of selector) {
+    if (ch === '(' || ch === '[') depth++;
+    if (depth === 0) out += ch;
+    if (ch === ')' || ch === ']') depth--;
+  }
+  return out;
+}
+
+/**
+ * Lecture d'un sélecteur : sa cible (première classe du dernier maillon), s'il style une classe fd-*
+ * seule, s'il ne vise que des éléments nus.
+ */
+export function analyse(selector) {
+  const all = classes(selector);
+  const last = flat(selector)
+    .trim()
+    .split(/\s*[>+~]\s*|\s+/)
+    .pop();
+  const target = classes(last);
+  return {
+    defines: target[0] ?? null,
+    fdAlone: target.some((c) => c.startsWith('fd-')) && all.every((c) => c.startsWith('fd-')),
+    bare: all.length === 0 && !/[#[]/.test(selector),
+  };
+}
+
+function* cssFiles(dir) {
+  let names;
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return;
+  }
+  for (const name of names.sort()) {
+    if (SKIP.has(name)) continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) yield* cssFiles(p);
+    else if (name.endsWith('.css')) yield p;
+  }
+}
+
+/** Fichiers CSS du dépôt, regroupés par application : { chemin: { css, bundles } }. */
+function readRepo() {
+  const files = {};
+  for (const [bundle, roots] of Object.entries(BUNDLES))
+    for (const r of roots)
+      for (const f of cssFiles(join(ROOT, r))) {
+        const rel = relative(ROOT, f).replaceAll('\\', '/');
+        files[rel] ??= { css: readFileSync(f, 'utf8'), bundles: [] };
+        files[rel].bundles.push(bundle);
+      }
+  return files;
+}
+
+/**
+ * État mesuré d'un ensemble de fichiers ({ chemin: { css, bundles } }) :
+ *   propriete { classe: nombre de fichiers qui la définissent } (seulement si > 1, au pire d'une application)
+ *   socle     [ « fichier | sélecteur » ]      nus [ « fichier | sélecteur » ]
+ *   taille    { fichier: lignes } (seulement au-dessus de MAX_LINES)
+ */
+export function measure(files) {
+  const owners = {};
+  const socle = new Set();
+  const nus = new Set();
+  const taille = {};
+  const lignes = {};
+  for (const [file, { css, bundles }] of Object.entries(files)) {
+    const n = css.split('\n').length - (css.endsWith('\n') ? 1 : 0);
+    lignes[file] = n;
+    if (n > MAX_LINES) taille[file] = n;
+    const inSocle = file.startsWith(SOCLE);
+    for (const { selector } of parseSelectors(css)) {
+      const a = analyse(selector);
+      if (!inSocle && a.fdAlone) socle.add(`${file} | ${selector}`);
+      if (!inSocle && a.bare) nus.add(`${file} | ${selector}`);
+      // Une classe fd-* n'a de propriétaire que dans le socle ; ailleurs c'est une adaptation (contrôle « socle »)
+      if (!a.defines || (a.defines.startsWith('fd-') && !inSocle)) continue;
+      for (const b of bundles) ((owners[a.defines] ??= {})[b] ??= new Set()).add(file);
+    }
+  }
+  const propriete = {};
+  const fichiers = {};
+  for (const [cls, per] of Object.entries(owners)) {
+    const worst = Math.max(...Object.values(per).map((s) => s.size));
+    if (worst > 1) {
+      propriete[cls] = worst;
+      fichiers[cls] = [...new Set(Object.values(per).flatMap((s) => [...s]))].sort();
+    }
+  }
+  return { propriete, socle: [...socle].sort(), nus: [...nus].sort(), taille, lignes, fichiers };
+}
+
+/** Compare l'état mesuré à la liste connue : écarts nouveaux (refusés) et écarts résolus (à retirer). */
+export function compare(now, known) {
+  const nouveaux = [];
+  const resolus = [];
+  for (const [cls, n] of Object.entries(now.propriete)) {
+    const before = known.propriete?.[cls] ?? 1;
+    if (n > before)
+      nouveaux.push(
+        `propriété : .${cls} est définie dans ${n} fichiers (${before} admis) : ${(now.fichiers?.[cls] ?? []).join(', ')}`,
+      );
+    else if (n < before) resolus.push(`propriété : .${cls} (${before} → ${n} fichiers)`);
+  }
+  for (const cls of Object.keys(known.propriete ?? {}))
+    if (!(cls in now.propriete)) resolus.push(`propriété : .${cls} n'a plus qu'un fichier`);
+  for (const [key, label] of [
+    ['socle', 'socle : classe fd-* stylée seule hors de packages/ui'],
+    ['nus', 'élément nu stylé hors de packages/ui'],
+  ]) {
+    const before = new Set(known[key] ?? []);
+    const after = new Set(now[key]);
+    for (const x of after) if (!before.has(x)) nouveaux.push(`${label} : ${x}`);
+    for (const x of before) if (!after.has(x)) resolus.push(`${key} : ${x}`);
+  }
+  for (const [file, n] of Object.entries(now.taille))
+    if (!(file in (known.taille ?? {})) && !(file in (known.gel ?? {})))
+      nouveaux.push(`taille : ${file} fait ${n} lignes (${MAX_LINES} au plus) : découpez-le`);
+  for (const file of Object.keys(known.taille ?? {}))
+    if (!(file in now.taille)) resolus.push(`taille : ${file} est repassé sous ${MAX_LINES} lignes`);
+  for (const [file, max] of Object.entries(known.gel ?? {})) {
+    const n = now.lignes[file] ?? 0;
+    if (n > max)
+      nouveaux.push(
+        `gel : ${file} est en cours de découpage et ne doit plus grossir (${n} lignes, ${max} au plus). ` +
+          'Écrivez la règle dans la feuille de la sous-fonction.',
+      );
+    else if (n < max) resolus.push(`gel : ${file} (${max} → ${n} lignes)`);
+  }
+  return { nouveaux, resolus };
+}
+
+/** Liste à écrire. « shrink » : ne garde que ce qui était déjà connu, abaissé à l'état mesuré. */
+export function nextList(now, known, shrink) {
+  const keep = (key) => (shrink ? now[key].filter((x) => (known[key] ?? []).includes(x)) : now[key]);
+  const propriete = {};
+  for (const cls of Object.keys(now.propriete).sort()) {
+    const n = shrink ? Math.min(now.propriete[cls], known.propriete?.[cls] ?? 1) : now.propriete[cls];
+    if (n > 1) propriete[cls] = n;
+  }
+  const taille = {};
+  for (const f of Object.keys(now.taille).sort())
+    if (!shrink || f in (known.taille ?? {})) taille[f] = now.taille[f];
+  const gel = {};
+  for (const [f, max] of Object.entries(known.gel ?? {})) {
+    const n = now.lignes[f] ?? 0;
+    // Un fichier gelé sort de la liste quand il est repassé sous la limite (découpage terminé)
+    if (n > MAX_LINES || (!shrink && n > 0)) gel[f] = shrink ? Math.min(max, n) : n;
+    if (gel[f] !== undefined) delete taille[f];
+  }
+  return { gel, taille, propriete, socle: keep('socle'), nus: keep('nus') };
+}
+
+function stringify(list) {
+  const obj = (o) =>
+    Object.keys(o).length
+      ? `{\n${Object.entries(o)
+          .map(([k, v]) => `    ${JSON.stringify(k)}: ${v}`)
+          .join(',\n')}\n  }`
+      : '{}';
+  const arr = (a) => (a.length ? `[\n${a.map((x) => `    ${JSON.stringify(x)}`).join(',\n')}\n  ]` : '[]');
+  return `{\n  "gel": ${obj(list.gel)},\n  "taille": ${obj(list.taille)},\n  "propriete": ${obj(list.propriete)},\n  "socle": ${arr(list.socle)},\n  "nus": ${arr(list.nus)}\n}\n`;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const mode = process.argv[2];
+  let known = {};
+  try {
+    known = JSON.parse(readFileSync(LIST, 'utf8'));
+  } catch {
+    if (mode !== '--init') {
+      console.error('scripts/css-ecarts.json illisible ou absent.');
+      process.exit(1);
+    }
+  }
+  const now = measure(readRepo());
+  const total = (l) =>
+    `${Object.keys(l.propriete).length} classes définies dans plusieurs fichiers, ${l.socle.length} classes fd-* stylées seules, ` +
+    `${l.nus.length} éléments nus, ${new Set([...Object.keys(l.taille), ...Object.keys(l.gel ?? {})]).size} fichiers de plus de ${MAX_LINES} lignes`;
+  if (mode === '--init' || mode === '--update') {
+    const list = nextList(now, known, mode === '--update');
+    writeFileSync(LIST, stringify(list));
+    console.log(`scripts/css-ecarts.json écrit : ${total(list)}.`);
+    if (mode === '--init')
+      console.log('--init réécrit toute la liste : relisez le diff, elle ne doit pas grandir.');
+  }
+  const { nouveaux, resolus } = compare(now, mode ? JSON.parse(readFileSync(LIST, 'utf8')) : known);
+  for (const x of nouveaux) console.error(`NOUVEL ÉCART  ${x}`);
+  for (const x of resolus) console.error(`RÉSOLU        ${x}`);
+  if (nouveaux.length) {
+    console.error(
+      `\n${nouveaux.length} nouvel(s) écart(s). Une classe appartient à un seul fichier ; pour adapter une classe ` +
+        'commune, combinez-la avec une classe de la zone (« :where(.ma-zone) .fd-btn »). Voir docs/tech/plan-css.md.',
+    );
+    process.exit(1);
+  }
+  if (resolus.length) {
+    console.error(
+      `\n${resolus.length} écart(s) résolu(s) encore dans la liste : lancez « node scripts/check-css-scope.mjs --update » et joignez scripts/css-ecarts.json au commit.`,
+    );
+    process.exit(1);
+  }
+  console.log(`Feuilles de style : aucun nouvel écart (${total({ ...now, gel: known.gel })}).`);
+}

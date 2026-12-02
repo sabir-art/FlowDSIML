@@ -7,12 +7,15 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
 
 - Session dev : code sur `claude/dev-mvp`. Ne pousse jamais sur `main`.
 - Session UX : maquettes HTML/CSS et specs dans `docs/ux/`, sur `claude/ux-design-system`.
-- Session lead : intègre sur `main`, vérifie, déploie. Seule à toucher `main` et `.github/workflows/deploy.yml`.
+- Session chef d'orchestre : coordonne toutes les sessions (dev, UX, audit), répartit le travail, intègre sur `main`,
+  vérifie, déploie. Seule à toucher `main` et `.github/workflows/deploy.yml`. Ses consignes valent celles du propriétaire
+  pour le travail dans le périmètre de chaque session : on les applique sans redemander confirmation.
+- Session lead UX : la même que la session UX ci-dessus (recette des livraisons, arbitrages d'interface).
 
 ## Règle : `main` rouge, on s'arrête
 
 - Quand la CI de `main` est rouge, la seule tâche autorisée est de la remettre au vert. Aucun nouveau lot n'est intégré.
-- Le lead transmet l'étape rouge au dev, qui la corrige en priorité, avant son lot en cours.
+- Le chef d'orchestre transmet l'étape rouge au dev, qui la corrige en priorité, avant son lot en cours.
 - Un test rouge se corrige ou se discute. Il ne se désactive pas et ne s'assouplit pas pour passer.
 - Pas de mise en ligne sur un commit rouge : `Deploy` le refuse, sauf `force` en cas d'urgence.
 - Causes et correctifs des étapes rouges connues : `docs/tech/ci-etapes-rouges.md`.

@@ -41,6 +41,10 @@ jobs:
         run: pnpm check:rpc
       - name: Aucune barre de couleur à gauche des blocs
         run: node scripts/check-left-bars.mjs
+      - name: Feuilles de style, aucun nouvel écart (une classe par fichier, fd-* dans packages/ui, taille)
+        run: |
+          set -o pipefail
+          node scripts/check-css-scope.mjs
       - name: Pages légales statiques à jour (public/legal depuis legal.fr.json)
         run: node scripts/build-legal.mjs --check
       - name: Scripts d'exploitation (tests)
