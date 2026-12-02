@@ -1,0 +1,138 @@
+# Bilan du rangement du code
+
+> État au 2 décembre 2026 (soir). Plan : `docs/tech/plan-rangement.md`. Branche : `claude/chantier-css`.
+> Ce bilan est provisoire : les chantiers marqués « en attente » dépendent des lots en cours du dev.
+> Bilan détaillé de l'éditeur (première étape) : `docs/tech/bilan-css-editeur.md`.
+
+## 1. En bref
+
+- Le rangement n'a changé ni l'écran ni le comportement. Chaque étape a sa preuve (section 4).
+- Fait : les feuilles de style de l'éditeur, les dépendances entre dossiers, la revue de sécurité des fonctions
+  serveur, l'envoi unique des e-mails, le découpage de l'extension, et cinq gardes automatiques dans la CI
+  (l'instantané des styles ne tourne que sur les branches de rangement).
+- Pas fait : les écrans sur lesquels le dev travaille (Partage, Apprenants, Paramètres, Démos, Centre, lecteur,
+  vidéo et zoom de l'éditeur). Ils attendent la fin de ses lots.
+- Limite constatée sur le CSS : hors de l'éditeur, presque rien ne peut bouger sans risque (section 5).
+
+## 2. Ce qui est fait
+
+| Chantier | Contenu | État |
+|---|---|---|
+| Étape 0, E1, E2, E3 | Feuille de l'éditeur (5 300 lignes) découpée en 11 feuilles ; garde CSS ; instantané des styles | Fait, en ligne |
+| C0 | Instantané des styles dans la CI des branches de rangement ; règle d'adaptation locale acceptée par le propriétaire | Fait |
+| C1 | Les trois feuilles « maquette » importées une seule fois | Fait |
+| C2 lot A | 15 blocs de `maquette-ajouts.css` rangés dans la feuille de leur classe | Fait |
+| A1 | Deux boucles d'import cassées ; ESLint refuse que `components/`, `lib/`, `help/` importent `pages/` | Fait |
+| A2 | Garde de dérive de `database.ts` par rapport aux migrations | Fait |
+| A3 | Garde des migrations destructrices ; garde de parité des règles de sécurité copiées dans les fonctions serveur | Fait |
+| S1 | Revue de sécurité des 7 fonctions serveur sans jeton (`docs/tech/securite-fonctions-edge.md`) : aucune faille trouvée | Fait |
+| S2 | Logique de `track` et `open-demo` sortie dans un fichier testable ; 17 tests ajoutés | Fait |
+| S3 | Un seul envoi d'e-mail dans `_shared/email.ts` (trois copies avant) | Fait |
+| A7 | Actions de `ci.yml` épinglées par empreinte, durée maximale sur chaque tâche | Fait (`deploy.yml` laissé au chef d'orchestre) |
+| G7 | Extension : `background.ts` découpé, textes séparés par langue, données du popup regroupées | Fait pour ce qui est un déplacement |
+
+## 3. Mesures avant et après
+
+| Mesure | Avant | Après |
+|---|---:|---:|
+| `pages/editor/editor.css` | 5 300 lignes | 14 lignes (sommaire de 11 feuilles) |
+| Classes CSS définies dans plusieurs fichiers (garde) | 295 | 239 |
+| Fichiers CSS de plus de 1 500 lignes | 6 | 5 |
+| Boucles d'import entre dossiers de l'app | 2 | 0 |
+| Copies du code d'envoi d'e-mail | 3 | 1 |
+| Tests de `track` et `open-demo` (fonctions serveur sans jeton) | 0 | 17 |
+| `apps/extension/entrypoints/background.ts` | 1 340 lignes | 886 lignes |
+| `apps/extension/lib/i18n.ts` | 1 051 lignes | 47 lignes (deux fichiers de textes à côté) |
+| Appels directs à Supabase dans le popup de l'extension | 14 | 0 |
+| Gardes automatiques ajoutés | | 5 (CSS, instantané des styles, types de la base, migrations destructrices, parité des règles) |
+
+## 4. Les preuves
+
+| Type de changement | Preuve utilisée |
+|---|---|
+| Déplacement de règles CSS | Instantané : tous les styles calculés de tous les éléments, sur tous les écrans, clair et sombre, 1 440 et 390 px (416 états), comparés avant et après. Plus une vérification de l'ordre des règles pour les états que l'instantané ne voit pas (survols) |
+| Découpage de fichiers CSS | Build de production identique à l'octet |
+| Déplacement de code de l'app | Typage, tests unitaires, build identique à l'octet quand c'est possible |
+| Déplacement de code de l'extension | Typage, 108 tests unitaires, e2e de l'extension lancés en local (16 parcours, 535 vérifications) |
+| Fonctions serveur | Tests Deno, dont les nouveaux tests de refus |
+| Gardes | Chaque garde a ses tests et a été vu rouge sur un cas d'essai avant d'être branché |
+
+Aucun test n'a été désactivé ni assoupli.
+
+## 5. Ce qui n'est pas fait, et pourquoi
+
+### En attente des lots du dev
+
+| Chantier | Ce qui bloque |
+|---|---|
+| G1 Partage et export | Lot du dev sur `DistributeDialog` |
+| G2 Apprenants | Lot D2 du dev |
+| C6 et G3 Paramètres | Lot D du dev |
+| C5, G6 Démos et Centre | Nouvelle démo et Centre de formation en cours |
+| C7, G4 Lecteur | Vidéo, zoom et Centre en cours |
+| G5 Éditeur (gros fichiers) | Vidéo et zoom en cours |
+| D1 à D4 Accès aux données par zone | Suivent les découpages ci-dessus : on ne gèle chaque dossier qu'une fois |
+
+### Abandonné ou réduit, avec la raison
+
+- **C3 (découper `inspector.css`)** : le build est identique, mais le garde compte 23 écarts de plus et rien n'est
+  mieux isolé. Abandonné.
+- **C2 et C4 (`maquette-ajouts.css`, `app.css`)** : 15 blocs sur 608 pouvaient bouger sans risque (fait), 3 sur 470
+  pour `app.css` (non fait). Ces deux fichiers sont chargés partout, les feuilles des écrans à la demande : une
+  règle déplacée peut manquer sur un écran. Aller plus loin demande de réécrire des sélecteurs, donc un risque
+  visuel : c'est un travail à faire avec l'UX, écran par écran.
+- **63 règles `fd-*` nues dans `app.css`** : leur place est `packages/ui`. Décision de l'UX.
+- **Popup et écrans de vérification de l'extension** : leur état est partagé par des variables de module. Les
+  découper plus loin n'est plus un déplacement.
+
+### Pas commencé
+
+A4 (traductions par zone), A5 (ESLint sur les e2e : prévu en fin de journée, le dev modifie des e2e à chaque lot),
+A6 (mises à jour mineures), A8 (5 classes CSS mortes de l'éditeur), G8 (paquets partagés : attend le lot vidéo et
+zoom, qui touche `packages/manifest`). Épingler les actions de `deploy.yml` : au chef d'orchestre.
+
+## 6. Décisions qui attendent le propriétaire
+
+| Sujet | Recommandation |
+|---|---|
+| Lecteur sur une adresse séparée | À faire quand le nom de domaine est choisi, avec redirection des anciens liens |
+| CSP stricte sur l'app | Commencer en mode « rapport seulement » |
+| Réécrire l'historique git pour alléger le dépôt | Ne pas le faire |
+| Sortir les captures de recette de `docs/` | À décider avec l'UX |
+| `@layer` | Attendre ; peut-être inutile |
+| Mises à jour majeures de dépendances | Une par une |
+| CORS des fonctions serveur sans jeton | Ne restreindre qu'après accord |
+| `maquette.css` qui n'est plus la sortie de son générateur | Voir `docs/tech/dettes.md` |
+
+## 7. À faire lors de la migration d'infrastructure
+
+Le propriétaire prévoit un vrai nom de domaine, une base PostgreSQL directe à la place de Supabase, et Azure à la
+place de Brevo pour les e-mails. Reportés à ce moment-là :
+
+- lecteur sur une origine séparée, CSP liée aux domaines, CORS restreint à des origines fixes ;
+- secret dédié pour les liens d'accès ;
+- remplacement de Supabase : les modules d'accès aux données par zone (D1 à D4) sont faits pour que ce
+  remplacement ne touche qu'eux. Aujourd'hui seul le popup de l'extension est dans ce cas ;
+- changement de fournisseur d'e-mail : un seul fichier à modifier, `supabase/functions/_shared/email.ts`.
+
+## 8. Pour plus tard
+
+- Deux remarques sur `open-demo`, sans gravité, notées dans `docs/tech/dettes.md` (corps JSON `null`, taille
+  maximale du jeton).
+- `docs/ux/composants.md` cite encore l'ancien chemin de l'assistant (`components/ai/`) : document de l'UX, non
+  touché.
+- L'e2e vidéo de l'extension a une vérification (« focus visible sur #send ») qui échoue parfois en local et
+  passe en CI.
+- GitHub a lancé certaines CI avec 15 minutes de retard le 2 décembre : attendre avant de conclure qu'un envoi
+  n'a pas déclenché de passage.
+
+## 9. Risques restants
+
+| Risque | Niveau | Quoi faire s'il se produit |
+|---|---|---|
+| Un état d'écran que ni l'instantané ni la relecture ne couvrent | Faible | `git revert` du commit concerné, puis ajouter l'état à l'instantané |
+| Faux rouge de l'instantané en CI (écran lent) | Faible | L'outil rouvre déjà l'écran au calme ; relire le journal avant de conclure |
+| Le garde des migrations ne voit pas une forme rare d'instruction destructrice | Faible | Il complète la relecture, il ne la remplace pas |
+
+Retour arrière : chaque chantier est une suite de commits qui ne changent aucun comportement. Un `git revert`
+suffit ; pour le CSS, relancer ensuite `node scripts/check-css-scope.mjs --init`.
