@@ -1,12 +1,13 @@
 /**
  * BADGE-01 (INVITE-01 §8) : pastilles de statut sur les écrans de l'inventaire, en clair et en sombre.
  * Chaque pastille : famille attendue pour son libellé, rayon de 6 px, 22 px de haut, contraste ≥ 4,5.
- * Zones : Démos (grille et liste, Archivées). Faux Supabase, aucun envoi réel.
+ * Zones : Démos (grille et liste, Archivées), Diffuser (en-tête). Faux Supabase, aucun envoi réel.
  * Usage : [SHOTS_DIR=…] node e2e/badge-statuts.e2e.cjs
  */
 const { chromium } = require('playwright');
 const path = require('path');
 const { install, seed } = require('./fake-supabase.cjs');
+const { seedExport } = require('./export-data.cjs');
 const { measureBadges, checkBadges } = require('./badge-check.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -62,6 +63,22 @@ function demosState() {
   return s;
 }
 
+const DIFFUSE = { Publiée: 'vert', Modifiée: 'orange', Brouillon: 'ardoise' };
+const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
+
+/** Démo publiée (à jour ou modifiée depuis) ou brouillon, pour l'en-tête de « Diffuser ». */
+function diffuseState(kind) {
+  const s = seed();
+  seedExport(s, { steps: 3, published: kind !== 'draft' });
+  if (kind === 'draft') return s;
+  const d = s.tables.demos[0];
+  const v = s.tables.demo_versions.find((x) => x.id === d.current_version_id);
+  d.updated_at = kind === 'modified' ? new Date().toISOString() : v.published_at;
+  const body = { data: Buffer.from(JSON.stringify(v.manifest)), type: 'application/json' };
+  s.storage[`published/${DEMO}/latest.json`] = body;
+  return s;
+}
+
 (async () => {
   const b = await chromium.launch();
   const errors = [];
@@ -106,6 +123,27 @@ function demosState() {
       const arch = await p.evaluate(measureBadges, { root, dark });
       ok(arch.length === 1 && arch[0].label === 'Archivée', `Démos ${view} ${theme} : Archivées`);
       checkBadges(ok, arch, DEMOS, `Démos ${view} ${theme}`);
+      await ctx.close();
+    }
+  }
+
+  // ===== Diffuser : pastille de l'en-tête =====
+  for (const theme of ['light', 'dark']) {
+    const dark = theme === 'dark';
+    for (const [kind, label] of [
+      ['published', 'Publiée'],
+      ['modified', 'Modifiée'],
+      ['draft', 'Brouillon'],
+    ]) {
+      const { p, ctx } = await page(theme, diffuseState(kind), 'grid');
+      await p.goto(`${APP}/#/demos/${DEMO}/distribute`);
+      const sub = p.locator('dialog.dif-dialog[open] .dif-sub');
+      await sub.locator('.fd-status-badge').waitFor();
+      const rows = await p.evaluate(measureBadges, { root: 'dialog.dif-dialog[open] .dif-sub', dark });
+      ok(rows.length === 1 && rows[0].label === label, `Diffuser ${theme} : en-tête « ${label} »`);
+      checkBadges(ok, rows, DIFFUSE, `Diffuser ${theme}`);
+      ok((await sub.locator('.fd-status').count()) === 0, `Diffuser ${theme} ${kind} : plus de point d’état`);
+      if (SHOTS) await sub.screenshot({ path: path.join(SHOTS, `diffuser-${kind}-${theme}.png`) });
       await ctx.close();
     }
   }

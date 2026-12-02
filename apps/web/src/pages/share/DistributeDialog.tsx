@@ -71,7 +71,7 @@ import { clearScormJob, getScormJob, startScormJob, useScormJob } from './scormJ
 import { OfflinePanel } from './OfflinePanel';
 import type { PassCriterion, ScormOptions, ScormVersion } from './scormPackage';
 import './distribute.css';
-import { Status, Select } from '@flowdsiml/ui';
+import { Select, StatusBadge } from '@flowdsiml/ui';
 import { TrainingSection } from './TrainingCard';
 
 interface Info {
@@ -406,9 +406,9 @@ export function DistributeDialog({
             <p className="dif-sub">
               {published ? (
                 <>
-                  <Status size="sm" tone={modified ? 'warning' : 'success'}>
+                  <StatusBadge tone={modified ? 'attention' : 'success'}>
                     {t(modified ? 'distribute.modified' : 'distribute.published_badge')}
-                  </Status>
+                  </StatusBadge>
                   {info.version?.published_at
                     ? t('distribute.versionOn', {
                         n: info.version.number,
@@ -418,7 +418,7 @@ export function DistributeDialog({
                 </>
               ) : (
                 <>
-                  <Status size="sm">{t('distribute.draft')}</Status>
+                  <StatusBadge tone="neutral">{t('distribute.draft')}</StatusBadge>
                   {t('distribute.neverPublished')}
                 </>
               )}
@@ -1390,10 +1390,9 @@ function WherePanel({
 }) {
   const { t } = useTranslation();
   if (rows === null) return <p className="muted">{t('common.loading')}</p>;
-  const badge = (text: string, tone: 'success' | 'warning' | 'neutral') => (
-    <Status size="sm" tone={tone}>
-      {text}
-    </Status>
+  // BADGE-01 : pastille de statut de chaque lieu de diffusion
+  const badge = (text: string, tone: 'success' | 'attention' | 'neutral') => (
+    <StatusBadge tone={tone}>{text}</StatusBadge>
   );
   const line = (
     r: WhereRow,
@@ -1452,7 +1451,7 @@ function WherePanel({
             <>
               {badge(
                 t(r.old ? 'distribute.where.old' : 'distribute.where.upToDate'),
-                r.old ? 'warning' : 'neutral',
+                r.old ? 'attention' : 'neutral',
               )}
               {r.regenerate && (
                 <button
