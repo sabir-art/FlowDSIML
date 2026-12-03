@@ -144,8 +144,10 @@ function measure() {
     ok(m.aligned, 'chaque étiquette en face de sa ligne');
     ok(m.heights.join('/') === '32/40/28', `hauteurs des lignes 32/40/28 px (${m.heights.join('/')})`);
     ok(
-      m.scaleAbove && m.ticks.join(' ') === '00:00 00:03 00:06 00:09 00:12',
-      `règle des temps en haut (${m.ticks.join(' ')})`,
+      m.scaleAbove &&
+        m.ticks.join(' ') === '00:00 00:03 00:06 00:09 00:12' &&
+        new Set(m.ticks).size === m.ticks.length,
+      `règle des temps en haut, libellés uniques (${m.ticks.join(' ')})`,
     );
     ok(m.headSpans, 'la tête de lecture traverse toutes les lignes');
     ok(m.webcam === 0, 'pas de ligne Webcam sans webcam');

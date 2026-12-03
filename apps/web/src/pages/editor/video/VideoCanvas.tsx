@@ -65,6 +65,9 @@ export function VideoCanvas({
   const caption = captionAt(ed.t, v.captions);
   // VIDEO-ZOOM-01 §3 : forme d'onde de la ligne Son (fichier repéré par son chemin, stable)
   const wave = useWaveform(step.video_path, url);
+  // VIDEO-ZOOM-01 §4 : le cadre prend le rapport réel de la vidéo (16:9 seulement en attendant ses dimensions)
+  const [ratio, setRatio] = useState<string | null>(null);
+  useEffect(() => setRatio(null), [url]);
   // §2 : son activé par défaut (la lecture part d'un clic), choix gardé par personne
   const { user } = useAuth();
   const [soundOn, toggleSound] = useVideoSound(user?.id);
@@ -184,7 +187,10 @@ export function VideoCanvas({
   );
   return (
     <div className="vd">
-      <div className="vd-stage">
+      <div
+        className={`vd-stage${ratio ? ' is-sized' : ''}`}
+        style={ratio ? { aspectRatio: ratio } : undefined}
+      >
         {url ? (
           <video
             ref={ref}
@@ -200,6 +206,10 @@ export function VideoCanvas({
             onTimeUpdate={(e) => setVideoEdit({ t: e.currentTarget.currentTime * 1000 })}
             onPlay={() => setVideoEdit({ playing: true })}
             onPause={() => setVideoEdit({ playing: false })}
+            onLoadedMetadata={(e) => {
+              const { videoWidth: w, videoHeight: h } = e.currentTarget;
+              if (w && h) setRatio(`${w} / ${h}`);
+            }}
           />
         ) : (
           <p className="vd-missing">{t('editor.video.missing')}</p>

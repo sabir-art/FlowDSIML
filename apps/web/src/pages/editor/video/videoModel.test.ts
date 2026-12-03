@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asVideo, mmss } from './videoModel';
+import { asVideo, mmss, scaleTicks } from './videoModel';
 
 describe('étape vidéo (F7) : réglages', () => {
   it('lecture prudente, valeurs invalides écartées, pauses triées', () => {
@@ -31,5 +31,14 @@ describe('étape vidéo (F7) : réglages', () => {
     expect(asVideo({ hasVoice: true }).hasSound).toBe(true);
     expect(asVideo({}).hasSound).toBe(false);
     expect(asVideo({ hasSound: 'oui' }).hasSound).toBe(false);
+  });
+
+  it('règle des temps : une graduation par seconde sous 10 s, aux quarts au-delà, libellés uniques', () => {
+    expect(scaleTicks(3000).map((x) => x.label)).toEqual(['00:00', '00:01', '00:02', '00:03']);
+    expect(scaleTicks(12000).map((x) => x.label)).toEqual(['00:00', '00:03', '00:06', '00:09', '00:12']);
+    for (const d of [500, 2999, 9999, 10000, 10001, 13000, 61000, 600000]) {
+      const labels = scaleTicks(d).map((x) => x.label);
+      expect(new Set(labels).size).toBe(labels.length);
+    }
   });
 });

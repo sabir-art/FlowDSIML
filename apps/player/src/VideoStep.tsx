@@ -20,6 +20,9 @@ const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
  * pauses-étapes, sous-titres, plein écran), coupes sautées, arrêt et bulle à chaque pause, départ
  * sans son avec « Activer le son », sous-titres activés par défaut s'il y a une voix.
  */
+/** VIDEO-ZOOM-01 §4 : largeur de la vidéo à sa hauteur limite (--p-video-h, voir player.css). */
+const videoW = (ratio: number) => `calc(var(--p-video-h) * ${ratio})`;
+
 export function VideoStep({
   step,
   t,
@@ -58,6 +61,8 @@ export function VideoStep({
   const [ended, setEnded] = useState(false);
   // L36 : vidéo absente (supprimée, réseau coupé) : message, nouvel essai, et l'étape suivante reste accessible
   const [failed, setFailed] = useState(false);
+  // VIDEO-ZOOM-01 §4 : le cadre prend le rapport réel de la vidéo, sans bande (largeur réduite si la hauteur manque)
+  const [ratio, setRatio] = useState<number | null>(null);
   const shown = useRef(new Set<string>());
   const reload = () => {
     setFailed(false);
@@ -138,8 +143,17 @@ export function VideoStep({
   const caption = cc ? captionAt(now, v.captions) : null;
   const p = paused !== null ? pauses[paused] : null;
   return (
-    <div class="p-video" ref={box} onKeyDown={onKey}>
-      <div class="p-video__stage">
+    <div
+      class={`p-video${sound ? '' : ' is-nosound'}`}
+      ref={box}
+      onKeyDown={onKey}
+      // §4 (retouche UX) : la barre prend la largeur de la vidéo, 480 px au moins
+      style={ratio ? { width: `min(1100px, 100%, max(480px, ${videoW(ratio)}))` } : undefined}
+    >
+      <div
+        class={`p-video__stage${ratio ? ' is-sized' : ''}`}
+        style={ratio ? { aspectRatio: String(ratio), width: `min(100%, ${videoW(ratio)})` } : undefined}
+      >
         <video
           ref={ref}
           src={v.url}
@@ -152,6 +166,10 @@ export function VideoStep({
           onTimeUpdate={onTime}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onLoadedMetadata={(e) => {
+            const { videoWidth: w, videoHeight: h } = e.currentTarget;
+            if (w && h) setRatio(w / h);
+          }}
           onError={() => {
             setPlaying(false);
             setFailed(true);
@@ -274,7 +292,12 @@ export function VideoStep({
           <Maximize {...ICON} />
         </button>
       </div>
-      {!sound && <p class="p-video__nosound">{vt.noSound}</p>}
+      {!sound && (
+        // Aligné sur le bord gauche de la vidéo (même largeur, centrée)
+        <p class="p-video__nosound" style={ratio ? { width: `min(100%, ${videoW(ratio)})` } : undefined}>
+          {vt.noSound}
+        </p>
+      )}
     </div>
   );
 }

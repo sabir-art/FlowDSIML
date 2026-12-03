@@ -1,4 +1,5 @@
 import { siteSummary } from '@/lib/linkedPages';
+import { tabCaptureSize } from '@/lib/captureSize';
 import {
   currentPage,
   nextPass,
@@ -203,6 +204,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       mic: !!req.mic,
       tabAudio: !!req.tabAudio,
       webcam: !!req.webcam,
+      // VIDEO-ZOOM-01 §4 : taille réelle de l'onglet, plafonnée à 1 080 px de haut
+      size: await tabCaptureSize(req.tabId),
       meta: {
         workspaceId: req.workspaceId,
         title: req.title,
