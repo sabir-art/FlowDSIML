@@ -1053,14 +1053,6 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   webhooks fictifs créés à la même milliseconde par le test). `glossary` et `members` ont chacun une vérification
   rouge en local, avant comme après.
 
-- **Déplacements seuls** : `LearnersPage.tsx` garde la page ; en sortent `ListView.tsx`, `ScopeFilters.tsx`,
-  `FormationView.tsx`, `LearnerDrawer.tsx`, `EraseDialog.tsx`, `LearnersExportDialog.tsx`, et les éléments
-  partagés (`learnersParts.tsx`, `useOverlayFocus.ts`, `QuizLeft.tsx`), sortis en premier pour éviter toute
-  boucle d'import.
-- **`GroupField`** (groupe de l'apprenant) suit la fiche dans `LearnerDrawer.tsx`, son seul utilisateur ; il était
-  rangé sous le titre « suppression RGPD » dans le fichier d'origine.
-- **`PathsDialog.tsx` (628 lignes) non découpé** : un seul composant, dont le dev vient de sortir `PathNewForm`.
-
 ## 2026-12-02 · VIDEO-ZOOM-01 §2 : son
 
 - **Drapeau `hasSound`** dans le contrat (manifeste, `video_options_ok`, `publish_demo`) plutôt que de réutiliser
