@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Copy, Info, X } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { liveAddress, updateDemo } from './api';
 import { check } from '../../lib/useAction';
 import { addressUrl, publicDemoUrl } from '../../lib/embed';
 import { TargetGuide, TargetPicker, useEmbedTarget } from './EmbedGuide';
@@ -44,13 +44,7 @@ export function IntranetPanel({
   const format = popupOff ? 'iframe' : chosen;
   const [address, setAddress] = useState<string | null>(null);
   useEffect(() => {
-    void supabase
-      .from('demo_addresses')
-      .select('address')
-      .eq('demo_id', info.demo.id)
-      .is('retired_at', null)
-      .maybeSingle()
-      .then((r) => setAddress(r.data?.address ?? null));
+    void liveAddress(info.demo.id).then((r) => setAddress(r.data?.address ?? null));
   }, [info.demo.id]);
   const [domain, setDomain] = useState('');
   const [clickToStart, setClickToStart] = useState(true);
@@ -297,15 +291,12 @@ export function IntranetPanel({
                 onClick={async () => {
                   try {
                     check(
-                      await supabase
-                        .from('demos')
-                        .update({
-                          settings: {
-                            ...asSettings(info.demo.settings),
-                            allowedEmbedOrigins: [...info.allowed, host!].slice(0, 20),
-                          },
-                        })
-                        .eq('id', info.demo.id),
+                      await updateDemo(info.demo.id, {
+                        settings: {
+                          ...asSettings(info.demo.settings),
+                          allowedEmbedOrigins: [...info.allowed, host!].slice(0, 20),
+                        },
+                      }),
                     );
                     toast(t('distribute.intranet.added', { host }));
                     onAllowed();

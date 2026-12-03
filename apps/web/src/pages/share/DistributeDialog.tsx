@@ -8,7 +8,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Globe, GraduationCap, Info, Mail, Package, Pencil, Send, Share2, WifiOff, X } from 'lucide-react';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
-import { supabase } from '../../lib/supabase';
+import { demoById, versionForDistribute } from './api';
 import { publicDemoUrl } from '../../lib/embed';
 import { formatDate } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -96,16 +96,12 @@ export function DistributeDialog({
   };
 
   const load = useCallback(async () => {
-    const d = await supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
+    const d = await demoById(demoId);
     if (!d.data) return setInfo(null);
     let version: Info['version'] = null;
     let manifest: Manifest | null = null;
     if (d.data.status === 'published' && d.data.current_version_id) {
-      const v = await supabase
-        .from('demo_versions')
-        .select('id, number, published_at, manifest')
-        .eq('id', d.data.current_version_id)
-        .maybeSingle();
+      const v = await versionForDistribute(d.data.current_version_id);
       if (v.data) {
         version = { id: v.data.id, number: v.data.number ?? 1, published_at: v.data.published_at };
         try {

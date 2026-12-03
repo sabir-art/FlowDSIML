@@ -9,7 +9,14 @@ import { useCallback, useEffect, useId, useState, type FormEvent, type KeyboardE
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Copy, Info, Mail, Plus, Send, Trash2, X } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import {
+  accessLinkFor,
+  addDemoInvites,
+  invitesOf,
+  removeDemoInvite,
+  sendAccessInvites,
+  setDemoDomains,
+} from './api';
 import { check } from '../../lib/useAction';
 import { formatRelativeShort } from '../../lib/format';
 import { useToast } from '../../components/Toast';
@@ -51,11 +58,7 @@ export function parseEmails(raw: string): { list: string[]; invalid: string[] } 
 }
 
 async function sendInvites(demoId: string, emails: string[]) {
-  const { data, error } = await supabase.functions.invoke<{
-    sent: string[];
-    limited: string[];
-    failed: string[];
-  }>('access-email', { body: { action: 'invite', demoId, emails } });
+  const { data, error } = await sendAccessInvites(demoId, emails);
   if (error || !data) throw new Error(error?.message ?? 'access-email');
   return data;
 }
@@ -88,11 +91,7 @@ export function InviteConfig({
     };
   }, []);
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from('demo_access_invites')
-      .select('email, invited_at, last_sent_at, opened_at')
-      .eq('demo_id', demoId)
-      .order('invited_at', { ascending: false });
+    const { data } = await invitesOf(demoId);
     setInvites(data ?? []);
     return data ?? [];
   }, [demoId]);
@@ -115,9 +114,7 @@ export function InviteConfig({
     }
   };
   const copyLink = async (email: string) => {
-    const { data, error } = await supabase.functions.invoke<{ url: string }>('access-email', {
-      body: { action: 'link', demoId, email },
-    });
+    const { data, error } = await accessLinkFor(demoId, email);
     if (error || !data?.url) return toast(t('access.inv.linkError'));
     await navigator.clipboard?.writeText(data.url);
     toast(t('access.inv.linkCopied', { email }));
@@ -133,7 +130,7 @@ export function InviteConfig({
     )
       return;
     try {
-      check(await supabase.rpc('remove_demo_invite', { p_demo: demoId, p_email: email }));
+      check(await removeDemoInvite({ p_demo: demoId, p_email: email }));
       await load();
       toast(t('access.inv.removed', { email }));
     } catch (e) {
@@ -234,8 +231,7 @@ export function InviteConfig({
           onSubmit={async (emails, send, message) => {
             const added =
               check(
-                await supabase.rpc(
-                  'add_demo_invites',
+                await addDemoInvites(
                   message
                     ? { p_demo: demoId, p_emails: emails, p_message: message }
                     : { p_demo: demoId, p_emails: emails },
@@ -433,7 +429,7 @@ export function DomainConfig({
   const [err, setErr] = useState<string | null>(null);
   const save = async (next: string[]) => {
     try {
-      const v = check(await supabase.rpc('set_demo_domains', { p_demo: demoId, p_domains: next })) ?? [];
+      const v = check(await setDemoDomains({ p_demo: demoId, p_domains: next })) ?? [];
       setErr(null);
       onSaved(v);
       return true;

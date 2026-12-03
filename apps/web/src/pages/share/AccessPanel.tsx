@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Building2, Clock, Eye, Globe, Key, KeyRound, Mail } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import { countInvites, demoAccess, setDemoAccess, setDemoPassword } from './api';
 import { check } from '../../lib/useAction';
 import { formatRelativeShort } from '../../lib/format';
 import { useToast } from '../../components/Toast';
@@ -82,11 +82,7 @@ export function useDemoAccess(demoId: string) {
   const [access, setAccess] = useState<Access>(DEFAULT);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from('demo_access')
-      .select('mode, ask_email, expires_at, password_changed_at, updated_at, domains')
-      .eq('demo_id', demoId)
-      .maybeSingle();
+    const { data } = await demoAccess(demoId);
     setAccess(data ? { ...data, domains: data.domains ?? [] } : DEFAULT);
   }, [demoId]);
   useEffect(() => {
@@ -112,7 +108,7 @@ export function useDemoAccess(demoId: string) {
     const next = { ...access, ...patch };
     try {
       check(
-        await supabase.rpc('set_demo_access', {
+        await setDemoAccess({
           p_demo: demoId,
           p_mode: next.mode,
           p_ask_email: next.ask_email,
@@ -130,7 +126,7 @@ export function useDemoAccess(demoId: string) {
   const setPassword = async (password: string, done: string) => {
     setError(null);
     try {
-      check(await supabase.rpc('set_demo_password', { p_demo: demoId, p_password: password }));
+      check(await setDemoPassword({ p_demo: demoId, p_password: password }));
       await load();
       toast(done);
       return true;
@@ -170,11 +166,7 @@ export function AccessPanel({
   // L39 : nombre d'invités (le mode « Sur invitation » en exige au moins un)
   const [invites, setInvites] = useState(0);
   useEffect(() => {
-    void supabase
-      .from('demo_access_invites')
-      .select('email', { count: 'exact', head: true })
-      .eq('demo_id', demoId)
-      .then(({ count }) => setInvites(count ?? 0));
+    void countInvites(demoId).then(({ count }) => setInvites(count ?? 0));
   }, [demoId]);
   const [pw, setPw] = useState('');
   const exp = access.expires_at ? isoToParis(access.expires_at) : null;

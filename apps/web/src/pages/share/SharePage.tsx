@@ -32,7 +32,29 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { extractVariableKeys } from '@flowdsiml/core';
-import { supabase } from '../../lib/supabase';
+import {
+  centerSlug,
+  cohortsOf,
+  countLinkViews,
+  deleteShareLink,
+  demoById,
+  demoDataset,
+  demoPageSummary,
+  hotspotTexts,
+  insertShareLink,
+  insertShareLinks,
+  lastLinkView,
+  listMembers,
+  liveAddress,
+  pathModulesOf,
+  pathTitles,
+  shareLinksOf,
+  stepTexts,
+  updateDemo,
+  updateShareLink,
+  variablesOf,
+  versionPublication,
+} from './api';
 import { check, useAction } from '../../lib/useAction';
 import { addressUrl, personalPageUrl, publicDemoUrl, shareLinkUrl } from '../../lib/embed';
 import { formatDate, formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
@@ -181,39 +203,24 @@ export function SharePanel({
     );
 
   const load = useCallback(async () => {
-    const d = await supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
+    const d = await demoById(demoId);
     setDemo(d.data);
     if (!d.data) return;
     setOrigins((asSettings(d.data.settings).allowedEmbedOrigins ?? []).join('\n'));
     const [l, v, vars] = await Promise.all([
-      supabase
-        .from('share_links')
-        .select('*')
-        .eq('demo_id', demoId)
-        .order('created_at', { ascending: false }),
+      shareLinksOf(demoId),
       d.data.current_version_id
-        ? supabase
-            .from('demo_versions')
-            .select('published_at, public_ack')
-            .eq('id', d.data.current_version_id)
-            .maybeSingle()
+        ? versionPublication(d.data.current_version_id)
         : Promise.resolve({ data: null }),
-      supabase.from('variables').select('*').eq('workspace_id', d.data.workspace_id).order('key'),
+      variablesOf(d.data.workspace_id),
     ]);
     const list = l.data ?? [];
     setLinks(list);
     const [center, paths, mods, groups] = await Promise.all([
-      supabase
-        .from('training_centers')
-        .select('slug, published')
-        .eq('workspace_id', d.data.workspace_id)
-        .maybeSingle(),
-      supabase.from('paths').select('id, title').eq('workspace_id', d.data.workspace_id),
-      supabase
-        .from('path_modules')
-        .select('path_id, demo_id, position')
-        .eq('workspace_id', d.data.workspace_id),
-      supabase.from('share_links').select('cohort').eq('workspace_id', d.data.workspace_id).neq('cohort', ''),
+      centerSlug(d.data.workspace_id),
+      pathTitles(d.data.workspace_id),
+      pathModulesOf(d.data.workspace_id),
+      cohortsOf(d.data.workspace_id),
     ]);
     setCenterModule(centerModuleOf(center.data, paths.data ?? [], mods.data ?? [], demoId));
     setCohortList(cohorts((groups.data ?? []).map((g) => g.cohort)));
@@ -221,28 +228,20 @@ export function SharePanel({
     setPublishedAt(ver?.published_at ?? null);
     const pa = ver?.public_ack;
     if (pa?.by && pa.at) {
-      const m = await supabase.rpc('list_members', { p_workspace: d.data.workspace_id });
+      const m = await listMembers({ p_workspace: d.data.workspace_id });
       const who = (m.data ?? []).find((x) => x.user_id === pa.by);
       setAck({ name: who?.full_name || who?.email || t('share.ackUnknown'), at: pa.at });
     } else setAck(null);
     setVariables(vars.data ?? []);
-    const [st, hs] = await Promise.all([
-      supabase.from('steps').select('title, body, position').eq('demo_id', demoId).order('position'),
-      supabase.from('hotspots').select('title, body').eq('demo_id', demoId),
-    ]);
+    const [st, hs] = await Promise.all([stepTexts(demoId), hotspotTexts(demoId)]);
     const texts = [...(st.data ?? []), ...(hs.data ?? [])].flatMap((x) => [x.title ?? '', x.body ?? '']);
     setUsedKeys([...new Set(texts.flatMap((x) => extractVariableKeys(x)))]);
-    const ad = await supabase
-      .from('demo_addresses')
-      .select('address')
-      .eq('demo_id', demoId)
-      .is('retired_at', null)
-      .maybeSingle();
+    const ad = await liveAddress(demoId);
     setAddress(ad.data?.address ?? null);
     const [pg, mem, ds] = await Promise.all([
-      supabase.from('demo_pages').select('enabled, cta_label, cta_url').eq('demo_id', demoId).maybeSingle(),
-      supabase.rpc('list_members', { p_workspace: d.data.workspace_id }),
-      supabase.from('demo_datasets').select('columns, rows, link_column').eq('demo_id', demoId).maybeSingle(),
+      demoPageSummary(demoId),
+      listMembers({ p_workspace: d.data.workspace_id }),
+      demoDataset(demoId),
     ]);
     setPubPage({
       enabled: !!pg.data?.enabled,
@@ -263,22 +262,7 @@ export function SharePanel({
     const stats: LinkStats = {};
     await Promise.all(
       list.map(async (x) => {
-        const [c, last] = await Promise.all([
-          supabase
-            .from('events')
-            .select('id', { count: 'exact', head: true })
-            .eq('demo_id', demoId)
-            .eq('link_id', x.id)
-            .eq('type', 'demo_view'),
-          supabase
-            .from('events')
-            .select('occurred_at')
-            .eq('demo_id', demoId)
-            .eq('link_id', x.id)
-            .eq('type', 'demo_view')
-            .order('occurred_at', { ascending: false })
-            .limit(1),
-        ]);
+        const [c, last] = await Promise.all([countLinkViews(demoId, x.id), lastLinkView(demoId, x.id)]);
         stats[x.id] = { views: c.count ?? 0, last: last.data?.[0]?.occurred_at ?? null };
       }),
     );
@@ -609,10 +593,9 @@ export function SharePanel({
                         .filter(Boolean)
                         .slice(0, 20);
                       check(
-                        await supabase
-                          .from('demos')
-                          .update({ settings: { ...asSettings(demo.settings), allowedEmbedOrigins: list } })
-                          .eq('id', demoId),
+                        await updateDemo(demoId, {
+                          settings: { ...asSettings(demo.settings), allowedEmbedOrigins: list },
+                        }),
                       );
                       await load();
                     }, t('share.originsSaved'))
@@ -784,10 +767,9 @@ export function SharePanel({
                                                 onSelect: () =>
                                                   void run(async () => {
                                                     check(
-                                                      await supabase
-                                                        .from('share_links')
-                                                        .update({ is_active: !l.is_active })
-                                                        .eq('id', l.id),
+                                                      await updateShareLink(l.id, {
+                                                        is_active: !l.is_active,
+                                                      }),
                                                     );
                                                     await load();
                                                   }),
@@ -799,12 +781,7 @@ export function SharePanel({
                                                 danger: true,
                                                 onSelect: () =>
                                                   void run(async () => {
-                                                    check(
-                                                      await supabase
-                                                        .from('share_links')
-                                                        .delete()
-                                                        .eq('id', l.id),
-                                                    );
+                                                    check(await deleteShareLink(l.id));
                                                     await load();
                                                   }),
                                               },
@@ -933,30 +910,26 @@ export function SharePanel({
             await run(
               async () => {
                 const created = check(
-                  await supabase
-                    .from('share_links')
-                    .insert({
-                      demo_id: demoId,
-                      workspace_id: demo.workspace_id,
-                      name,
-                      variables: vars,
-                      cohort,
-                      expires_at: days ? new Date(Date.now() + days * 86400_000).toISOString() : null,
-                      // L25-13 : page personnalisée (le code est tiré par la base)
-                      ...(pp.enabled && pubPage.enabled
-                        ? {
-                            page_enabled: true,
-                            page_title: pp.title.trim().slice(0, 90),
-                            page_message: pp.message.trim().slice(0, 400),
-                            signed_by: pp.signedBy || null,
-                            dataset_row: pp.datasetRow === '' ? null : Number(pp.datasetRow),
-                            cta_label: pp.ctaLabel.trim() || null,
-                            cta_url: pp.ctaUrl.trim() || null,
-                          }
-                        : {}),
-                    })
-                    .select('token, page_code')
-                    .single(),
+                  await insertShareLink({
+                    demo_id: demoId,
+                    workspace_id: demo.workspace_id,
+                    name,
+                    variables: vars,
+                    cohort,
+                    expires_at: days ? new Date(Date.now() + days * 86400_000).toISOString() : null,
+                    // L25-13 : page personnalisée (le code est tiré par la base)
+                    ...(pp.enabled && pubPage.enabled
+                      ? {
+                          page_enabled: true,
+                          page_title: pp.title.trim().slice(0, 90),
+                          page_message: pp.message.trim().slice(0, 400),
+                          signed_by: pp.signedBy || null,
+                          dataset_row: pp.datasetRow === '' ? null : Number(pp.datasetRow),
+                          cta_label: pp.ctaLabel.trim() || null,
+                          cta_url: pp.ctaUrl.trim() || null,
+                        }
+                      : {}),
+                  }),
                 );
                 // P10 : le lien créé est copié automatiquement : L38-1 celui du centre pour un module de
                 // formation, sinon l'adresse de la page s'il y en a une, sinon le lien de la démo
@@ -993,16 +966,13 @@ export function SharePanel({
             let tokens: string[] = [];
             await run(async () => {
               const made = check(
-                await supabase
-                  .from('share_links')
-                  .insert(
-                    rows.map((r) => ({
-                      demo_id: demoId,
-                      workspace_id: demo.workspace_id,
-                      ...linkFromRow(r),
-                    })),
-                  )
-                  .select('token'),
+                await insertShareLinks(
+                  rows.map((r) => ({
+                    demo_id: demoId,
+                    workspace_id: demo.workspace_id,
+                    ...linkFromRow(r),
+                  })),
+                ),
               );
               tokens = made.map((m) => m.token);
               await load();
