@@ -73,6 +73,22 @@ export function mmss(ms: number): string {
 }
 
 /**
+ * VIDEO-ZOOM-01 §3 : graduations de la règle des temps. Sous 10 s, une par seconde ; au-delà, aux quarts de la durée.
+ * Jamais deux graduations au même libellé.
+ */
+export function scaleTicks(dur: number): Array<{ t: number; label: string }> {
+  const d = Math.max(0, dur);
+  const times =
+    d < 10000
+      ? Array.from({ length: Math.floor(d / 1000) + 1 }, (_, i) => i * 1000)
+      : Array.from({ length: 5 }, (_, i) => (d * i) / 4);
+  const seen = new Set<string>();
+  return times
+    .map((t) => ({ t, label: mmss(t) }))
+    .filter((x) => (seen.has(x.label) ? false : (seen.add(x.label), true)));
+}
+
+/**
  * État partagé du montage (canevas, pistes et panneau sont des composants séparés) : temps courant,
  * pause sélectionnée, début de coupe en attente. Un seul montage ouvert à la fois.
  */

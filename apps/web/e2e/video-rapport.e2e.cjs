@@ -68,12 +68,13 @@ function measure(stageSel) {
  */
 async function blackEdges(page, sel) {
   const box = await page.locator(sel).boundingBox();
+  // Strictement à l'intérieur du cadre (1 px en retrait) : le fond de la page, sombre en thème sombre, n'y entre pas
   const png = await page.screenshot({
     clip: {
-      x: Math.floor(box.x) - 1,
-      y: Math.floor(box.y) - 1,
-      width: Math.ceil(box.width) + 2,
-      height: Math.ceil(box.height) + 2,
+      x: Math.ceil(box.x) + 1,
+      y: Math.ceil(box.y) + 1,
+      width: Math.floor(box.width) - 2,
+      height: Math.floor(box.height) - 2,
     },
   });
   return page.evaluate(async (b64) => {
@@ -91,12 +92,12 @@ async function blackEdges(page, sel) {
       return d[i] < 30 && d[i + 1] < 30 && d[i + 2] < 30;
     };
     let n = 0;
-    // Bords intérieurs (2e et avant-dernière lignes et colonnes), hors coins arrondis
+    // Deux premières et deux dernières lignes et colonnes, hors coins arrondis
     const m = 16;
     for (let y = m; y < c.height - m; y++)
-      n += black(1, y) + black(2, y) + black(c.width - 2, y) + black(c.width - 3, y);
+      n += black(0, y) + black(1, y) + black(c.width - 1, y) + black(c.width - 2, y);
     for (let x = m; x < c.width - m; x++)
-      n += black(x, 1) + black(x, 2) + black(x, c.height - 2) + black(x, c.height - 3);
+      n += black(x, 0) + black(x, 1) + black(x, c.height - 1) + black(x, c.height - 2);
     return n;
   }, png.toString('base64'));
 }
@@ -149,6 +150,12 @@ const check = (m, tag) => {
     });
     await p.waitForTimeout(400);
     check(await p.evaluate(measure, '.vd-stage'), `éditeur ${w} px`);
+    // Règle des temps d'une vidéo de 3 s : une graduation par seconde, aucun libellé en double
+    const ticks = await p.locator('.vd-scale span').allTextContents();
+    ok(
+      ticks.join(' ') === '00:00 00:01 00:02 00:03' && new Set(ticks).size === ticks.length,
+      `éditeur ${w} px : règle des temps de 3 s, libellés uniques (${ticks.join(' ')})`,
+    );
     const be = await blackEdges(p, '.vd-stage');
     ok(be === 0, `éditeur ${w} px : aucun pixel noir sur les bords du cadre (${be})`);
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `editeur-rapport-${w}${sfx}.png`) });
@@ -177,6 +184,8 @@ const check = (m, tag) => {
   for (const [w, h] of [
     [1280, 900],
     [1440, 640],
+    // Vidéo de moins de 480 px de large : la barre garde 480 px, centrée
+    [1440, 380],
   ]) {
     const ctx = await themedContext(b, { viewport: { width: w, height: h }, locale: 'fr-FR' });
     const p = await ctx.newPage();
@@ -204,6 +213,27 @@ const check = (m, tag) => {
         m.h <= Math.round(0.72 * h) + 1,
         `lecteur ${w}×${h} : hauteur limitée à 72 % de l’écran (${m.h} px)`,
       );
+    // Retouche UX : la barre prend la largeur de la vidéo (480 px au moins, centrée) ; « Pas de son » au bord gauche
+    const bar = await p.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const st = r('.p-video__stage');
+      const b = r('.p-video__bar');
+      const ns = r('.p-video__nosound');
+      return {
+        vw: st.width,
+        vl: st.left,
+        bw: b.width,
+        bc: b.left + b.width / 2,
+        vc: st.left + st.width / 2,
+        nl: ns.left,
+      };
+    });
+    const want = Math.max(480, bar.vw);
+    ok(
+      Math.abs(bar.bw - want) <= 1 && Math.abs(bar.bc - bar.vc) <= 1,
+      `lecteur ${w}×${h} : barre de ${Math.round(bar.bw)} px pour une vidéo de ${Math.round(bar.vw)} px (${Math.round(want)} attendus), centrée`,
+    );
+    ok(Math.abs(bar.nl - bar.vl) <= 1, `lecteur ${w}×${h} : « Pas de son » au bord gauche de la vidéo`);
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `lecteur-rapport-${w}x${h}${sfx}.png`) });
     await ctx.close();
   }
