@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Save } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import { deleteSegment, insertSegment, segmentCount, updateSegment } from '../api';
 import { formatNumber } from '../../../lib/format';
 import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
@@ -15,7 +15,7 @@ type Demos = Array<{ id: string; title: string }>;
 
 /** Nombre de visiteurs du segment sur la période (segment_count, viewer). */
 export async function countSegment(wsId: string, seg: unknown, days: number): Promise<number | null> {
-  const { data, error } = await supabase.rpc('segment_count', {
+  const { data, error } = await segmentCount({
     p_workspace: wsId,
     p_segment: seg as never,
     p_from: new Date(Date.now() - days * 86400_000).toISOString(),
@@ -97,9 +97,12 @@ export function SegmentsTab({
     const n = name.trim();
     if (!n) return setErr(t('analytics.adv.seg.nameRequired'));
     if (!defValid(def)) return setErr(t('analytics.adv.seg.invalid'));
-    const { error } = await supabase
-      .from('segments')
-      .insert({ workspace_id: wsId, name: n, match: def.match, conditions: def.conditions as never });
+    const { error } = await insertSegment({
+      workspace_id: wsId,
+      name: n,
+      match: def.match,
+      conditions: def.conditions as never,
+    });
     if (error)
       return setErr(error.code === '23505' ? t('analytics.adv.seg.nameTaken') : t('analytics.adv.seg.error'));
     toast(t('analytics.adv.seg.saved', { name: n }));
@@ -110,9 +113,12 @@ export function SegmentsTab({
 
   async function duplicate(s: Segment) {
     const base = `${s.name} (${t('analytics.adv.seg.copy')})`.slice(0, NAME_MAX);
-    const { error } = await supabase
-      .from('segments')
-      .insert({ workspace_id: wsId, name: base, match: s.match, conditions: s.conditions });
+    const { error } = await insertSegment({
+      workspace_id: wsId,
+      name: base,
+      match: s.match,
+      conditions: s.conditions,
+    });
     if (error) return toast(t('analytics.adv.seg.error'));
     await reload();
   }
@@ -125,7 +131,7 @@ export function SegmentsTab({
       danger: true,
     });
     if (!yes) return;
-    await supabase.from('segments').delete().eq('id', s.id);
+    await deleteSegment(s.id);
     await reload();
   }
 
@@ -291,17 +297,13 @@ function RenameDialog({
           e.preventDefault();
           const n = name.trim();
           if (!n) return setErr(t('analytics.adv.seg.nameRequired'));
-          void supabase
-            .from('segments')
-            .update({ name: n })
-            .eq('id', seg.id)
-            .then(({ error }) =>
-              error
-                ? setErr(
-                    error.code === '23505' ? t('analytics.adv.seg.nameTaken') : t('analytics.adv.seg.error'),
-                  )
-                : void onDone(),
-            );
+          void updateSegment(seg.id, { name: n }).then(({ error }) =>
+            error
+              ? setErr(
+                  error.code === '23505' ? t('analytics.adv.seg.nameTaken') : t('analytics.adv.seg.error'),
+                )
+              : void onDone(),
+          );
         }}
       >
         <div className="modal-head">

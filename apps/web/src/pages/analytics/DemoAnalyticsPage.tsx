@@ -6,7 +6,7 @@ import { completionRate, computeFunnel, countTrend, rateTrend, toCsv } from '@fl
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, Card, EmptyState } from '@flowdsiml/ui';
 import { AnalyticsPreview } from '../../components/EmptyPreviews';
-import { supabase } from '../../lib/supabase';
+import { analyticsSeries, demoAnalytics, demoById, stepTitles, versionManifest } from './api';
 import { errorMessage } from '../../lib/errors';
 import { downloadText } from '../../lib/download';
 import { Funnel } from '../../components/charts';
@@ -61,19 +61,15 @@ export function DemoAnalyticsPage() {
 
   useEffect(() => {
     void (async () => {
-      const d = await supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
+      const d = await demoById(demoId);
       setDemo(d.data);
       // Les libellés de l'entonnoir suivent la version en ligne (ordre publié), sinon le brouillon.
       if (d.data?.current_version_id) {
-        const v = await supabase
-          .from('demo_versions')
-          .select('manifest')
-          .eq('id', d.data.current_version_id)
-          .maybeSingle();
+        const v = await versionManifest(d.data.current_version_id);
         const m = v.data?.manifest as { steps?: Array<{ id: string; title: string }> } | undefined;
         if (m?.steps) return setSteps(m.steps.map((s) => ({ id: s.id, title: s.title })));
       }
-      const s = await supabase.from('steps').select('id, title').eq('demo_id', demoId).order('position');
+      const s = await stepTitles(demoId);
       setSteps(s.data ?? []);
     })();
   }, [demoId]);
@@ -86,8 +82,8 @@ export function DemoAnalyticsPage() {
     const iso = (d: number) => new Date(now - d * 86400_000).toISOString();
     const args = { p_workspace: demo.workspace_id, p_demo: demoId };
     void Promise.all([
-      supabase.rpc('analytics_series', { ...args, p_from: iso(days), p_to: new Date(now).toISOString() }),
-      supabase.rpc('analytics_series', { ...args, p_from: iso(2 * days), p_to: iso(days) }),
+      analyticsSeries({ ...args, p_from: iso(days), p_to: new Date(now).toISOString() }),
+      analyticsSeries({ ...args, p_from: iso(2 * days), p_to: iso(days) }),
     ]).then(([c, p]) =>
       setSeries({
         cur: c.error ? null : ((c.data as unknown as Series) ?? null),
@@ -103,15 +99,15 @@ export function DemoAnalyticsPage() {
     const from = new Date(Date.now() - days * 86400_000).toISOString();
     // A1 : même durée, période précédente, pour les variations
     const prevFrom = new Date(Date.now() - 2 * days * 86400_000).toISOString();
-    void supabase
-      .rpc('demo_analytics', { p_demo: demoId, p_from: prevFrom, p_to: from })
-      .then(({ data: r }) => setPrev((r as unknown as Analytics) ?? null));
-    void supabase
-      .rpc('demo_analytics', { p_demo: demoId, p_from: from, p_to: new Date().toISOString() })
-      .then(({ data: r, error: e }) => {
+    void demoAnalytics({ p_demo: demoId, p_from: prevFrom, p_to: from }).then(({ data: r }) =>
+      setPrev((r as unknown as Analytics) ?? null),
+    );
+    void demoAnalytics({ p_demo: demoId, p_from: from, p_to: new Date().toISOString() }).then(
+      ({ data: r, error: e }) => {
         if (e) setError(errorMessage(t, e));
         else setData(r as unknown as Analytics);
-      });
+      },
+    );
   }, [demoId, days, t]);
 
   if (!demo) return <Loading />;

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Download, Flag, Mail, Pause, Play, Radio } from 'lucide-react';
 import type { ContentType } from '@flowdsiml/core';
 import { Empty } from '@flowdsiml/ui';
-import { supabase } from '../../../lib/supabase';
+import { liveSpace, liveVisits } from '../api';
 import { formatNumber, formatRelativeShort } from '../../../lib/format';
 import { initials } from '../../../lib/initials';
 import { Loading } from '../../../components/guards';
@@ -49,7 +49,7 @@ export function LiveTab({
     if (paused) return;
     let off = false;
     const load = () =>
-      supabase.rpc('live_space', { p_workspace: wsId, p_demo: demo || undefined }).then(({ data: d }) => {
+      liveSpace({ p_workspace: wsId, p_demo: demo || undefined }).then(({ data: d }) => {
         if (off || !d) return;
         const live = d as unknown as LiveSpace;
         setData(live);
@@ -59,13 +59,11 @@ export function LiveTab({
           live.demos
             .slice(0, 6)
             .map((x) =>
-              supabase
-                .rpc('live_visits', { p_demo: x.demoId })
-                .then(({ data: lv }) =>
-                  Object.entries((lv as Record<string, number> | null) ?? {}).map(
-                    ([key, no]) => [`${x.demoId}:${key}`, no] as const,
-                  ),
+              liveVisits({ p_demo: x.demoId }).then(({ data: lv }) =>
+                Object.entries((lv as Record<string, number> | null) ?? {}).map(
+                  ([key, no]) => [`${x.demoId}:${key}`, no] as const,
                 ),
+              ),
             ),
         ).then((all) => !off && setVisits(Object.fromEntries(all.flat())));
         setNow(Date.now());

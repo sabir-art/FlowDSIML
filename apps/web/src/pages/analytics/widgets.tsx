@@ -6,7 +6,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Footprints, MonitorSmartphone, Share2, UsersRound } from 'lucide-react';
 import { computeFunnel, toCsv } from '@flowdsiml/core';
-import { supabase } from '../../lib/supabase';
+import { demoAnalytics, stepTitlesByPosition } from './api';
 import { downloadText } from '../../lib/download';
 import { formatNumber } from '../../lib/format';
 import { Menu } from '../../components/Menu';
@@ -149,8 +149,8 @@ export function StepsWidget({
     let alive = true;
     const from = new Date(Date.now() - c.days * 86400_000).toISOString();
     void Promise.all([
-      supabase.rpc('demo_analytics', { p_demo: demo, p_from: from, p_to: new Date().toISOString() }),
-      supabase.from('steps').select('title, position').eq('demo_id', demo).order('position'),
+      demoAnalytics({ p_demo: demo, p_from: from, p_to: new Date().toISOString() }),
+      stepTitlesByPosition(demo),
     ]).then(([a, s]) => {
       if (!alive) return;
       const r = a.data as unknown as {

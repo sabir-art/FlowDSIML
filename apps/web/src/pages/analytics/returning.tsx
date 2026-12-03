@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, ShieldCheck, X } from 'lucide-react';
 import { Status } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { updateWorkspace } from './api';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
 
@@ -55,10 +55,7 @@ export function MeasureDialog({ onClose, onSaved }: { onClose: () => void; onSav
   }, [onClose]);
   const save = async () => {
     setBusy(true);
-    const { error } = await supabase
-      .from('workspaces')
-      .update({ visit_measure: on, visit_gap_minutes: gap })
-      .eq('id', ws.id);
+    const { error } = await updateWorkspace(ws.id, { visit_measure: on, visit_gap_minutes: gap });
     setBusy(false);
     if (error) return setErr(true);
     await reload();

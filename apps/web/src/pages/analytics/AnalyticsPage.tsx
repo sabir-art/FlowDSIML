@@ -5,7 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { toCsv, type ContentType } from '@flowdsiml/core';
 import { MeasureDialog, type Returning } from './returning';
 import { KPI_KEYS, kpiFromParam, type Series } from '../../components/kpi/KpiTabs';
-import { supabase } from '../../lib/supabase';
+import {
+  analyticsSeries,
+  foldersOf,
+  liveDemosOf,
+  segmentsOf,
+  workspaceAnalytics,
+  workspaceLeads,
+  workspaceReturning,
+} from './api';
 import { loadDemoTypes } from '../../lib/demoTypes';
 import { TypeBadge } from '../../components/TypeBadge';
 import { downloadText } from '../../lib/download';
@@ -84,7 +92,7 @@ export function AnalyticsPage() {
   const segId = params.get('seg');
   const [segments, setSegments] = useState<Segment[]>([]);
   const reloadSegments = useCallback(async () => {
-    const { data: s } = await supabase.from('segments').select('*').eq('workspace_id', ws.id).order('name');
+    const { data: s } = await segmentsOf(ws.id);
     setSegments((s ?? []) as Segment[]);
   }, [ws.id]);
   useEffect(() => {
@@ -113,15 +121,7 @@ export function AnalyticsPage() {
   const [measureTick, setMeasureTick] = useState(0);
 
   useEffect(() => {
-    void Promise.all([
-      supabase
-        .from('demos')
-        .select('id, title, folder_id, kind')
-        .eq('workspace_id', ws.id)
-        .is('deleted_at', null)
-        .order('title'),
-      supabase.from('folders').select('id, name').eq('workspace_id', ws.id),
-    ]).then(([d, f]) => {
+    void Promise.all([liveDemosOf(ws.id), foldersOf(ws.id)]).then(([d, f]) => {
       const names = new Map((f.data ?? []).map((x) => [x.id, x.name]));
       void loadDemoTypes(ws.id, d.data ?? []).then(setTypes);
       setDemos(
@@ -147,14 +147,14 @@ export function AnalyticsPage() {
     };
     setRet(null);
     setSeries(null);
-    void supabase
-      .rpc('workspace_returning', { ...args, p_from: iso(days), p_to: new Date(now).toISOString() })
-      .then(({ data: r }) => setRet((r as unknown as Returning) ?? null));
+    void workspaceReturning({ ...args, p_from: iso(days), p_to: new Date(now).toISOString() }).then(
+      ({ data: r }) => setRet((r as unknown as Returning) ?? null),
+    );
     void Promise.all([
-      supabase.rpc('workspace_analytics', { ...args, p_from: iso(days), p_to: new Date(now).toISOString() }),
-      supabase.rpc('workspace_analytics', { ...args, p_from: iso(2 * days), p_to: iso(days) }),
-      supabase.rpc('analytics_series', { ...args, p_from: iso(days), p_to: new Date(now).toISOString() }),
-      supabase.rpc('analytics_series', { ...args, p_from: iso(2 * days), p_to: iso(days) }),
+      workspaceAnalytics({ ...args, p_from: iso(days), p_to: new Date(now).toISOString() }),
+      workspaceAnalytics({ ...args, p_from: iso(2 * days), p_to: iso(days) }),
+      analyticsSeries({ ...args, p_from: iso(days), p_to: new Date(now).toISOString() }),
+      analyticsSeries({ ...args, p_from: iso(2 * days), p_to: iso(days) }),
     ]).then(([c, p, sc, sp]) => {
       setSeries({
         cur: sc.error ? null : ((sc.data as unknown as Series) ?? null),
@@ -175,7 +175,7 @@ export function AnalyticsPage() {
   const exportCsv = async () => {
     // Onglet Leads : export des leads de la période (rôle editor et plus)
     if (tab === 'leads' && canLeads) {
-      const { data: r } = await supabase.rpc('workspace_leads', {
+      const { data: r } = await workspaceLeads({
         p_workspace: ws.id,
         p_from: new Date(Date.now() - days * 86400_000).toISOString(),
         p_to: new Date().toISOString(),
