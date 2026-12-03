@@ -10,6 +10,9 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
 | `lecteur-br-s`, `lecteur-br-l` | Lecteur : tailles Petite (16 %) et Grande (30 %), en bas à droite |
 | `lecteur-plancher-390` | Lecteur à 390 px, taille Petite : plancher de 56 px |
 | `canevas-tl-m` … `canevas-br-m`, `canevas-br-s`, `canevas-br-l` | Canevas de l'éditeur à 1 920 px : mêmes coins et tailles |
+| `barre-webcam-light`, `barre-webcam-dark` | §1b, barre de capture : vignette de 32 px (image de la fausse caméra de Chromium) et chevron, après « Son de l’onglet » |
+| `barre-webcam-menu-light`, `barre-webcam-menu-dark` | §1b : menu Webcam ouvert, au-dessus de la barre, centré sur le bouton |
+| `barre-webcam-indisponible` | §1b : pas de caméra, vignette grise, le menu dit pourquoi |
 
 ## Comportement
 
@@ -24,6 +27,11 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
   de capture.
 
 ## Vérifications
+
+- Banc `e2e/banc/webcam-barre.cjs` (CI, étape du banc), 25 contrôles en clair et en sombre : place et taille du
+  bouton, vignette réelle, menu de 264 px centré au-dessus de la barre, groupes radio au clavier (flèches, Tab), effet
+  immédiat et gardé, nom du bouton à jour, Échap et clic à l'extérieur, webcam absente. `video.e2e` : webcam envoyée
+  à part, coin et taille choisis dans la barre dans l'étape.
 
 - `e2e/video-webcam.e2e.cjs` (CI, part 8), 47 contrôles, clair et sombre : diamètre ± 1 px et marge ± 1 px pour les
   4 coins et les 3 tailles, dans le lecteur et sur le canevas ; plancher de 56 px à 390 px ; cercle, contour et ombre ;

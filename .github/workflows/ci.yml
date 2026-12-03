@@ -758,6 +758,9 @@ jobs:
           # VIDEO-ZOOM-01 §2 : son de l'onglet mixé, bouton de la barre, vidéo marquée avec ou sans son
           node e2e/banc/son-onglet.cjs | tee /tmp/banc-son.log
           ! grep -q '^NOT OK' /tmp/banc-son.log
+          # VIDEO-ZOOM-01 §1b : vignette et menu Webcam de la barre (position, taille, clavier, webcam absente)
+          node e2e/banc/webcam-barre.cjs | tee /tmp/banc-webcam.log
+          ! grep -q '^NOT OK' /tmp/banc-webcam.log
           # P0 : micro et webcam, autorisation non encore donnée, accordée, refusée (faux périphériques)
           node e2e/banc/micro-autorisation.cjs | tee /tmp/banc-micro.log
           ! grep -q '^NOT OK' /tmp/banc-micro.log
