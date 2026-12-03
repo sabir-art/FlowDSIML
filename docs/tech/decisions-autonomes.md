@@ -940,26 +940,6 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Extraction préalable** : le bloc passe dans `pages/editor/EditorTitleState.tsx` (commit séparé, sans changement
   de comportement), car `EditorPage.tsx` dépasse 600 lignes.
 
-## 2026-12-02 · Rangement G1 : Partage et export
-
-- **Déplacements seuls**, par sous-composant : `NewLinkDialog.tsx` et `EmbedPanel.tsx` sortent de `SharePage.tsx` ;
-  les quatre panneaux de « Diffuser » (`DistributeScorm`, `DistributeIntranet`, `DistributeMail`,
-  `DistributeWhere`) sortent de `DistributeDialog.tsx` ; `ExportOptions.tsx`, `GifPreview.tsx` et `exportMedia.ts`
-  sortent de `ExportDialog.tsx`.
-- **Un seul renommage** : le type `Info` de « Diffuser » s'appelle `DemoInfo` dans `distributeTypes.ts`, parce qu'une
-  icône importée porte déjà le nom `Info`. Chaque fichier garde l'alias `type Info = DemoInfo`, le code déplacé est
-  inchangé.
-- **Les quatre panneaux de « Diffuser » sont dans un seul commit** : ils se suivaient dans le fichier et dépendent
-  des mêmes types.
-- **Le build n'est pas identique à l'octet** après un découpage en modules (les noms de fichiers produits changent
-  en cascade) ; les feuilles de style produites, elles, sont identiques. Preuve retenue : typage, 365 tests
-  unitaires, e2e de la zone.
-- **`SharePanel` (900 lignes) et `ExportDialog` (917 lignes) restent gros** : ce sont chacun un seul composant, dont
-  l'état est partagé par tout le rendu. Les couper demande d'en extraire des hooks : ce n'est plus un déplacement.
-- **`partager-lien.e2e.cjs`** a deux vérifications rouges en local (« Sur invitation : envoi grisé »), avant comme
-  après le chantier.
-
-
 ## 2026-12-02 · D3 (retouche) : en-tête de l'éditeur sous 1 280 px
 
 - **Disposition de 1 280 px dès 1 024 px** : avec les onglets en icônes, la colonne de gauche fait 430 px à 1 024 px ;
@@ -1089,3 +1069,26 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Rouges en local, identiques avant et après** : `partager-lien`, `l48g-liens`, `formation-contenu`,
   `version-accessible` (mêmes vérifications en échec, mêmes requêtes). Ils ne sont pas dans la CI de chaque
   envoi ; signalés au chef d'orchestre.
+
+## 2026-12-03 · Rangement A5 : ESLint sur les e2e, garde du faux Supabase
+
+- **ESLint sur `apps/web/e2e` et `apps/extension/e2e`** (244 scripts), par `pnpm lint`. Règles de base du dépôt,
+  avec quatre réglages propres aux e2e, écrits dans `eslint.config.js` : `require` permis (scripts CommonJS),
+  `catch {}` vide permis, espaces insécables permises dans les expressions régulières (les tests les cherchent
+  exprès), variable inutile permise quand elle sert à retirer un champ d'un objet (`({ image, ...reste })`).
+- **19 remarques corrigées à la main, sans changer ce que les tests vérifient** : 13 variables jamais lues
+  retirées (constantes, sélecteurs, deux `require` de modules sans effet au chargement) ; dans
+  `console-modeles`, la lecture du tableau est gardée (même attente), seule la variable disparaît ; dans le faux
+  Supabase, deux expressions à virgule réécrites en blocs `if / else` et un argument jamais lu retiré.
+- **`distribute.e2e.cjs`** : `calls` et `data` sont des variables de la page du faux LMS, lues depuis cette page.
+  Elles sont déclarées à ESLint par un commentaire `global`, à l'endroit où elles servent.
+- **Garde `scripts/check-faux-supabase.mjs`** : chaque fonction RPC, table et fonction Edge servie par le faux
+  doit exister dans la vraie base (`database.ts`, `supabase/functions`). Aujourd'hui 123 fonctions, 46 tables
+  et 9 fonctions Edge, sans écart. Il vérifie les noms, pas les arguments ni les colonnes. Branché dans
+  `pnpm lint` et dans la CI ; 6 tests ; vu rouge sur un nom faussé exprès.
+- **Non fait** : découper `fake-supabase.cjs` par domaine. C'est un déplacement à part, à faire quand le dev ne
+  le modifie pas.
+- **Vérifié** : les 10 e2e de l'app retouchés relancés en local, mêmes résultats qu'avant (`version-accessible`
+  garde sa vérification rouge d'origine). `guided` (extension) demande un build spécial : vérifié par la CI.
+- **Doublon retiré** : la section « Rangement G1 : Partage et export » figurait deux fois dans ce journal
+  (reste de fusion, textes identiques).

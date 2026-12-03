@@ -25,6 +25,7 @@
 | A1 | Deux boucles d'import cassées ; ESLint refuse que `components/`, `lib/`, `help/` importent `pages/` | Fait |
 | A2 | Garde de dérive de `database.ts` par rapport aux migrations | Fait |
 | A3 | Garde des migrations destructrices ; garde de parité des règles de sécurité copiées dans les fonctions serveur | Fait |
+| A5 | ESLint sur les 244 scripts e2e ; garde du faux Supabase des tests (chaque fonction et table servie existe dans la vraie base) | Fait, envoyé au chef d'orchestre |
 | S1 | Revue de sécurité des 7 fonctions serveur sans jeton (`docs/tech/securite-fonctions-edge.md`) : aucune faille trouvée | Fait |
 | S2 | Logique de `track` et `open-demo` sortie dans un fichier testable ; 17 tests ajoutés | Fait |
 | S3 | Un seul envoi d'e-mail dans `_shared/email.ts` (trois copies avant) | Fait |
@@ -54,7 +55,8 @@
 | `SharePage.tsx` / `DistributeDialog.tsx` / `ExportDialog.tsx` | 1 412 / 1 507 / 1 507 lignes | 1 016 / 394 / 917 |
 | `LearnersPage.tsx` | 1 896 lignes | 432 |
 | `AnalyticsPage.tsx` / `ConsoleModels.tsx` / `ConsoleBacklog.tsx` | 825 / 812 / 677 lignes | 516 / 170 / 287 |
-| Gardes automatiques ajoutés | | 5 (CSS, instantané des styles, types de la base, migrations destructrices, parité des règles) |
+| Scripts e2e analysés par ESLint | 0 sur 244 | 244 sur 244 |
+| Gardes automatiques ajoutés | | 6 (CSS, instantané des styles, types de la base, migrations destructrices, parité des règles, faux Supabase) |
 
 ## 4. Les preuves
 
@@ -101,7 +103,7 @@ Aucun test n'a été désactivé ni assoupli.
 
 ### Pas commencé
 
-A4 (traductions par zone), A5 (ESLint sur les e2e : prévu en fin de journée, le dev modifie des e2e à chaque lot),
+A4 (traductions par zone), le découpage du faux Supabase des tests (3 800 lignes, suite de A5),
 A6 (mises à jour mineures), A8 (5 classes CSS mortes de l'éditeur), G8 (paquets partagés : attend le lot vidéo et
 zoom, qui touche `packages/manifest`). Épingler les actions de `deploy.yml` : au chef d'orchestre.
 
