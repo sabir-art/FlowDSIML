@@ -343,9 +343,8 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   ok(await until(async () => (await status()).recording === true), 'webcam accordée : la capture démarre');
   const s4 = await status();
   ok(s4.micOn === true && !s4.camDenied, `capture avec micro et webcam (camDenied ${s4.camDenied})`);
-  // Contre-recette de l'UX : le fichier enregistré avec la webcam n'est pas vide, et le rond de la webcam
-  // (en bas à droite, centre à 84 px des bords) a une image. Le montage hors écran tournait sur
-  // requestAnimationFrame, qui ne tourne pas hors écran : fichier de 0 octet.
+  // Contre-recette de l'UX : le fichier enregistré avec la webcam n'est pas vide. VIDEO-ZOOM-01 §1 : la webcam
+  // est un second fichier (image de la caméra, même durée), plus incrustée dans la vidéo de l'onglet.
   // 2,5 s d'enregistrement réel : après le compte à rebours de 3 s (enregistrement en pause jusque-là)
   await until(async () => !(await status()).countdown && !(await status()).pausedAt, 8000);
   await popup.waitForTimeout(2500);
@@ -359,35 +358,53 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   const f4 = await revue.evaluate(
     () =>
       new Promise((res) => {
+        /** Durée (lue jusqu'au bout : un WebM enregistré n'annonce pas sa durée) et luminosité d'une zone. */
+        const read = async (blob, zone) => {
+          const v = document.createElement('video');
+          v.muted = true;
+          v.src = URL.createObjectURL(blob);
+          await new Promise((ok) => (v.onloadedmetadata = ok));
+          v.currentTime = 1e9;
+          await new Promise((ok) => (v.onseeked = ok));
+          const dur = v.duration;
+          v.currentTime = 1.2;
+          await new Promise((ok) => (v.onseeked = ok));
+          const c = document.createElement('canvas');
+          c.width = v.videoWidth;
+          c.height = v.videoHeight;
+          const x = c.getContext('2d');
+          x.drawImage(v, 0, 0);
+          const [zx, zy] = zone(c.width, c.height);
+          const d = x.getImageData(zx, zy, 40, 40).data;
+          let sum = 0;
+          for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+          return { w: c.width, h: c.height, dur, lum: Math.round(sum / (d.length / 4) / 3) };
+        };
         const r = indexedDB.open('fd-video', 1);
         r.onsuccess = () => {
           const g = r.result.transaction('video').objectStore('video').get('current');
           g.onsuccess = async () => {
-            const blob = g.result?.blob;
-            if (!blob?.size) return res({ octets: 0 });
-            const v = document.createElement('video');
-            v.muted = true;
-            v.src = URL.createObjectURL(blob);
-            await v.play().catch(() => {});
-            await new Promise((ok) => setTimeout(ok, 1200));
-            v.pause();
-            const c = document.createElement('canvas');
-            c.width = v.videoWidth;
-            c.height = v.videoHeight;
-            const x = c.getContext('2d');
-            x.drawImage(v, 0, 0);
-            // Moyenne d'un carré de 40 px au centre du rond de la webcam
-            const d = x.getImageData(c.width - 84 - 20, c.height - 84 - 20, 40, 40).data;
-            let sum = 0;
-            for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
-            res({ octets: blob.size, w: c.width, h: c.height, rond: Math.round(sum / (d.length / 4) / 3) });
+            const x = g.result;
+            if (!x?.blob?.size) return res({ octets: 0 });
+            // Vidéo de l'onglet : à la place de l'ancien rond (centre à 84 px des bords), l'image de l'onglet
+            const tab = await read(x.blob, (w, h) => [w - 84 - 20, h - 84 - 20]);
+            const cam = x.webcam?.size ? await read(x.webcam, (w, h) => [w / 2 - 20, h / 2 - 20]) : null;
+            res({ octets: x.blob.size, camOctets: x.webcam?.size ?? 0, tab, cam });
           };
         };
       }),
   );
   ok(
-    f4.octets > 5000 && f4.w > 0 && f4.rond > 16,
-    `micro et webcam : fichier de ${f4.octets} octets, rond de la webcam non noir (luminosité ${f4.rond}, ${f4.w}×${f4.h})`,
+    f4.octets > 5000 && f4.tab.w > 0 && f4.camOctets > 1000 && !!f4.cam && f4.cam.w > 0 && f4.cam.lum > 16,
+    `micro et webcam : vidéo de ${f4.octets} octets et webcam à part de ${f4.camOctets} octets, image de la caméra non noire (luminosité ${f4.cam?.lum}, ${f4.cam?.w}×${f4.cam?.h})`,
+  );
+  ok(
+    f4.tab.lum > 200,
+    `webcam non incrustée : l'onglet reste visible en bas à droite de la vidéo (luminosité ${f4.tab.lum})`,
+  );
+  ok(
+    !!f4.cam && Math.abs(f4.cam.dur - f4.tab.dur) <= 0.5,
+    `webcam et vidéo de même durée (${f4.cam?.dur?.toFixed(2)} s et ${f4.tab.dur.toFixed(2)} s)`,
   );
   if (SHOTS) await revue.screenshot({ path: `${SHOTS}/autorisation-video-webcam.png` });
   await revue.close();
