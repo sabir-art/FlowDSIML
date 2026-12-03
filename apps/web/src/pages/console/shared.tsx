@@ -6,7 +6,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toCsv } from '@flowdsiml/core';
 import { downloadText } from '../../lib/download';
-import { supabase } from '../../lib/supabase';
+import { consoleLogEvent } from './api';
 import { articleBySlug } from '../../help/articles';
 import type { PlatformRole } from '../../lib/platform';
 
@@ -59,9 +59,7 @@ export const ticketNumber = (url: string | null | undefined) =>
 /** Export CSV (« ; », UTF-8 avec BOM, dates ISO), journalisé ; jamais l'identité d'un répondant. */
 export function exportCsv(name: string, action: string, headers: string[], rows: unknown[][]) {
   downloadText(`${name}-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(headers, rows, ';'));
-  void supabase
-    .rpc('console_log_event', { p_action: action, p_label: `${rows.length}` })
-    .then(() => undefined);
+  void consoleLogEvent({ p_action: action, p_label: `${rows.length}` }).then(() => undefined);
 }
 
 /**

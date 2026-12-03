@@ -8,7 +8,15 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Archive, Building2, Check, CircleDot, Download, Link2, Plus, Trash2 } from 'lucide-react';
 import { FilterMenu } from '../../components/toolbar/ListToolbar';
-import { supabase } from '../../lib/supabase';
+import {
+  consoleArticles,
+  consoleComments,
+  consoleDeleteComment,
+  consoleItems,
+  consoleLinkComments,
+  consoleSetComments,
+  consoleWorkspaces,
+} from './api';
 import { formatDate, formatNumber } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -46,7 +54,7 @@ export function Feedback() {
   const [ws, setWs] = useState('');
   const [workspaces, setWorkspaces] = useState<Array<{ id: string; name: string }>>([]);
   useEffect(() => {
-    void supabase.rpc('console_workspaces').then(({ data }) => setWorkspaces((data as never) ?? []));
+    void consoleWorkspaces().then(({ data }) => setWorkspaces((data as never) ?? []));
   }, []);
   const set = (k: string, v: string | null) => {
     const next = new URLSearchParams(params);
@@ -108,9 +116,9 @@ function Articles({ days, ws, onOpen }: { days: number; ws: string; onOpen: (a: 
   const [rows, setRows] = useState<ArticleRow[] | null>(null);
   useEffect(() => {
     setRows(null);
-    void supabase
-      .rpc('console_articles', { p_days: days, p_workspace: ws || null })
-      .then(({ data }) => setRows((data as unknown as ArticleRow[]) ?? []));
+    void consoleArticles({ p_days: days, p_workspace: ws || null }).then(({ data }) =>
+      setRows((data as unknown as ArticleRow[]) ?? []),
+    );
   }, [days, ws]);
   // Moins bien notés d'abord ; moins de 5 réponses : après, avec « Peu de réponses »
   const sorted = useMemo(
@@ -226,10 +234,10 @@ function Comments({ days, ws, article }: { days: number; ws: string; article: st
   const [linking, setLinking] = useState<string[] | null>(null);
   const [dialog, ask] = useConfirm();
   const load = useCallback(() => {
-    void supabase
-      .rpc('console_comments', { p_days: days, p_workspace: ws || null, p_article: article })
-      .then(({ data }) => setList((data as unknown as Comment[]) ?? []));
-    void supabase.rpc('console_items').then(({ data }) => setItems((data as unknown as Item[]) ?? []));
+    void consoleComments({ p_days: days, p_workspace: ws || null, p_article: article }).then(({ data }) =>
+      setList((data as unknown as Comment[]) ?? []),
+    );
+    void consoleItems().then(({ data }) => setItems((data as unknown as Item[]) ?? []));
   }, [days, ws, article]);
   useEffect(load, [load]);
   const after = () => {
@@ -238,7 +246,7 @@ function Comments({ days, ws, article }: { days: number; ws: string; article: st
     consoleChanged();
   };
   const setStatus = async (ids: string[], status: 'new' | 'archived', undo = true) => {
-    const { error } = await supabase.rpc('console_set_comments', { p_comments: ids, p_status: status });
+    const { error } = await consoleSetComments({ p_comments: ids, p_status: status });
     if (error) return toast(rpcError(t, error.message));
     after();
     if (status === 'archived' && undo)
@@ -249,7 +257,7 @@ function Comments({ days, ws, article }: { days: number; ws: string; article: st
       });
   };
   const link = async (ids: string[], item: Item) => {
-    const { data, error } = await supabase.rpc('console_link_comments', { p_item: item.id, p_comments: ids });
+    const { data, error } = await consoleLinkComments({ p_item: item.id, p_comments: ids });
     if (error) return toast(rpcError(t, error.message));
     setLinking(null);
     after();
@@ -267,7 +275,7 @@ function Comments({ days, ws, article }: { days: number; ws: string; article: st
       danger: true,
     });
     if (!ok) return;
-    const { error } = await supabase.rpc('console_delete_comment', { p_comment: c.id });
+    const { error } = await consoleDeleteComment({ p_comment: c.id });
     if (error) return toast(rpcError(t, error.message));
     after();
   };
