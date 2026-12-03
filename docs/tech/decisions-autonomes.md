@@ -1112,3 +1112,18 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ouvert, focus sur « Afficher » deux images plus tard). La barre garde `tabIndex=-1` comme les autres éléments de
   la frise (la frise se pilote au clavier par son groupe).
 - **Barre sur toute la durée** : la bulle est visible du début à la fin ; les coupes ne la découpent pas.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1d : bulle incrustée dans les exports
+
+- **Même calcul que le lecteur** (`webcamBubble`) sur l'image de la vidéo, à sa taille réelle ; contour et ombre
+  proportionnés à la bulle (3 px pour 150 px, jamais moins de 3 px), puisqu'un export n'a pas de taille d'écran.
+  Dessin partagé dans `player-core` (`drawWebcamBubble`).
+- **Calage** : pour chaque image du MP4, la webcam est placée au même instant que la vidéo (même lecture image par
+  image) ; webcam illisible : export sans bulle, plutôt qu'un échec.
+- **GIF** : il n'avait aucune image pour une étape vidéo (carte de titre seule). Il montre maintenant la première
+  image de la vidéo, contenue sans déformation, avec la bulle incrustée ; vidéo illisible : la carte de titre, comme
+  avant. À valider par l'UX.
+- **Version accessible (HTML)** : son image d'une étape vidéo reste sans bulle (hors demande).
+- **`ExportDialog.tsx` (917 lignes) n'a pas grandi** : `loadVideo` et `seekVideo` composent l'image eux-mêmes
+  (`exportMedia.ts`), trois lignes remplacées dans le dialogue.
+- **ffmpeg dans la CI** pour extraire une image des fichiers produits (installé par l'étape s'il manque).
