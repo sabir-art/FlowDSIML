@@ -20,8 +20,8 @@ const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
  * pauses-étapes, sous-titres, plein écran), coupes sautées, arrêt et bulle à chaque pause, départ
  * sans son avec « Activer le son », sous-titres activés par défaut s'il y a une voix.
  */
-/** VIDEO-ZOOM-01 §4 : largeur de la vidéo quand sa hauteur est limitée à 72 % de l'écran. */
-const videoW = (ratio: number) => `calc(72vh * ${ratio})`;
+/** VIDEO-ZOOM-01 §4 : largeur de la vidéo à sa hauteur limite (--p-video-h, voir player.css). */
+const videoW = (ratio: number) => `calc(var(--p-video-h) * ${ratio})`;
 
 export function VideoStep({
   step,
@@ -144,7 +144,7 @@ export function VideoStep({
   const p = paused !== null ? pauses[paused] : null;
   return (
     <div
-      class="p-video"
+      class={`p-video${sound ? '' : ' is-nosound'}`}
       ref={box}
       onKeyDown={onKey}
       // §4 (retouche UX) : la barre prend la largeur de la vidéo, 480 px au moins
