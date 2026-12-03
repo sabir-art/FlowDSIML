@@ -10,6 +10,18 @@ export const VIDEO_BPS = 560_000;
 /** VIDEO-ZOOM-01 §2 : 64 kb/s, le son de l'onglet n'est pas que de la voix. */
 export const AUDIO_BPS = 64_000;
 
+/**
+ * VIDEO-ZOOM-01 §1 : webcam enregistrée à part (fichier de la bulle, 320 × 320 au plus, image seule). 120 kb/s :
+ * la bulle est petite à l'écran (30 % du petit côté au plus).
+ */
+export const WEBCAM_BPS = 120_000;
+
+/** VIDEO-ZOOM-01 §1 : format WebM de la webcam (image seule, VP9 de préférence). */
+export function pickCamMime(supported: (t: string) => boolean): string {
+  for (const t of ['video/webm;codecs=vp9', 'video/webm;codecs=vp8']) if (supported(t)) return t;
+  return 'video/webm';
+}
+
 /** Premier format WebM accepté par le navigateur (VP9 + Opus de préférence). */
 export function pickMime(supported: (t: string) => boolean): string {
   for (const t of [

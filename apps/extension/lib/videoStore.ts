@@ -27,6 +27,11 @@ export interface PendingVideo {
    * avant la version 0.3.
    */
   masks?: VideoMask[];
+  /**
+   * VIDEO-ZOOM-01 §1 : webcam enregistrée à part (image seule, même durée que la vidéo). Null sans webcam ; absent
+   * des enregistrements faits avant la version 0.3.7 (webcam incrustée dans la vidéo).
+   */
+  webcam?: Blob | null;
   workspaceId: string;
   title: string;
   device: 'desktop' | 'mobile';
