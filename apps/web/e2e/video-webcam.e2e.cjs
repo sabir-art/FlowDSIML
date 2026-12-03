@@ -249,6 +249,165 @@ const manifest = (webcam) => ({
     await ctx.close();
   }
 
+  // ===== Panneau (section Webcam) et frise (ligne Webcam) =====
+  const editor = async (webcam) => {
+    const ctx = await themedContext(b, { viewport: { width: 1920, height: 1200 }, locale: 'fr-FR' });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    const state = seed();
+    const base = state.tables.steps.find((x) => x.demo_id === DEMO);
+    const ws = state.tables.workspaces[0].id;
+    state.tables.steps.unshift({
+      ...base,
+      id: 'vid-1',
+      position: 0,
+      kind: 'video',
+      title: 'Saisie de la fiche',
+      image_path: null,
+      video_path: `${ws}/${DEMO}/0b5c1f0e-0000-4000-8000-0000000000c1.webm`,
+      webcam_path: webcam ? `${ws}/${DEMO}/${CAM_ID}.webm` : null,
+      video_duration_ms: 3000,
+      video: { pauses: [], captions: [], hasVoice: false, frames: {}, ...(webcam ? { webcam } : {}) },
+    });
+    state.tables.steps
+      .filter((x) => x.id !== 'vid-1' && x.demo_id === DEMO)
+      .forEach((x) => (x.position += 1));
+    await install(p, state);
+    await p.route(/\/storage\/v1\/object\/sign\/videos\//, serve);
+    await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await p.waitForFunction(() => document.querySelector('.vd-stage > video')?.readyState >= 2, null, {
+      timeout: 15000,
+    });
+    await p.waitForTimeout(400);
+    return { ctx, p, state };
+  };
+  const panel = (p) =>
+    p.evaluate(() => {
+      const sec = document.querySelector('.vd-cam');
+      const titles = [...document.querySelectorAll('.ed-tool .sec > .sec-title')].map((x) =>
+        x.textContent.trim(),
+      );
+      const rows = sec ? [...sec.querySelectorAll('.vd-cam__row')] : [];
+      const lane = document.querySelector('.vd-camlane');
+      const bar = document.querySelector('.vd-cambar');
+      const lbl = document.querySelector('.vd-lbl--webcam');
+      return {
+        titles,
+        has: !!sec,
+        sw: sec?.querySelector('input[role=switch]')?.checked ?? null,
+        swName: sec?.querySelector('input[role=switch]')?.getAttribute('aria-label') ?? null,
+        pos: sec
+          ? [...sec.querySelectorAll('[role=radiogroup]')[0].querySelectorAll('[role=radio]')].map(
+              (x) => `${x.getAttribute('aria-label')}${x.getAttribute('aria-checked') === 'true' ? '*' : ''}`,
+            )
+          : [],
+        size: sec
+          ? [...sec.querySelectorAll('[role=radiogroup]')[1].querySelectorAll('[role=radio]')].map(
+              (x) => `${x.textContent}${x.getAttribute('aria-checked') === 'true' ? '*' : ''}`,
+            )
+          : [],
+        dis: rows.map((r) => `${r.getAttribute('aria-disabled')}:${getComputedStyle(r).opacity}`),
+        note: sec?.querySelector('.vd-cam__note')?.textContent ?? null,
+        lane: lane ? Math.round(lane.getBoundingClientRect().height) : null,
+        bar: bar ? { text: bar.textContent, off: bar.classList.contains('is-off') } : null,
+        lbl: lbl?.textContent ?? null,
+        bubble: !!document.querySelector('.vd-stage .p-cam'),
+        focus: document.activeElement?.getAttribute('aria-label') ?? null,
+      };
+    });
+  {
+    const { ctx, p, state } = await editor({ show: true, pos: 'br', size: 'm' });
+    let m = await panel(p);
+    const order = m.titles.map((x) => x.replace(/\s*\(\d+\)$/, ''));
+    const iC = order.findIndex((x) => /^Sous-titres/.test(x));
+    const iW = order.indexOf('Webcam');
+    const iL = order.indexOf('Lecture');
+    ok(
+      m.has && iC >= 0 && iW === iC + 1 && iL === iW + 1,
+      `panneau : section Webcam après Sous-titres, avant Lecture (${order.join(' | ')})`,
+    );
+    ok(
+      m.sw === true &&
+        m.swName === 'Afficher la webcam' &&
+        m.pos.join('|') === 'En haut à gauche|En haut à droite|En bas à gauche|En bas à droite*' &&
+        m.size.join('|') === 'Petite|Moyenne*|Grande',
+      `panneau : Afficher, Position (4 coins), Taille ; valeurs de départ (${m.pos.join(', ')} ; ${m.size.join(', ')})`,
+    );
+    ok(
+      m.lane === 20 &&
+        m.bar &&
+        !m.bar.off &&
+        m.bar.text === 'Webcam · en bas à droite, moyenne' &&
+        m.lbl === 'Webcam',
+      `frise : ligne Webcam de 20 px, « ${m.bar?.text} »`,
+    );
+    if (SHOTS) {
+      await p.locator('.vd-cam').screenshot({ path: path.join(SHOTS, `panneau-webcam${sfx}.png`) });
+      await p.locator('.vd-tracks').screenshot({ path: path.join(SHOTS, `frise-webcam${sfx}.png`) });
+    }
+    // Position et taille : effet immédiat sur le canevas, enregistré dans l'étape
+    await p.locator('.vd-cam [role=radio][aria-label="En haut à gauche"]').click();
+    await p.locator('.vd-cam [role=radio]', { hasText: 'Grande' }).click();
+    await p.waitForTimeout(300);
+    check(await p.evaluate(measure, '.vd-stage'), 'tl', 'l', 'panneau → canevas, en haut à gauche, Grande');
+    await p.waitForTimeout(1000);
+    const saved = state.tables.steps.find((x) => x.id === 'vid-1').video.webcam;
+    ok(
+      JSON.stringify(saved) === JSON.stringify({ show: true, pos: 'tl', size: 'l' }),
+      `panneau : réglages enregistrés dans l'étape (${JSON.stringify(saved)})`,
+    );
+    m = await panel(p);
+    ok(m.bar?.text === 'Webcam · en haut à gauche, grande', `frise : texte à jour (« ${m.bar?.text} »)`);
+    // Flèches du clavier dans le groupe Position
+    await p.locator('.vd-cam [role=radio][aria-label="En haut à gauche"]').focus();
+    await p.keyboard.press('ArrowRight');
+    m = await panel(p);
+    ok(m.pos[1] === 'En haut à droite*', `panneau : flèche à droite, en haut à droite (${m.pos.join(', ')})`);
+    // Masquer : plus de bulle, Position et Taille inactives, note ; frise hachurée, « Masquée »
+    await p.locator('.vd-cam input[role=switch]').click();
+    await p.waitForTimeout(300);
+    m = await panel(p);
+    ok(
+      !m.bubble &&
+        m.sw === false &&
+        m.dis.every((x) => x === 'true:0.45') &&
+        m.note ===
+          'Masquée dans la vidéo. L’enregistrement est gardé : réactivez « Afficher » pour la retrouver.',
+      `masquée : plus de bulle, Position et Taille inactives à 45 %, note (${m.dis.join(', ')})`,
+    );
+    ok(
+      m.bar?.off && m.bar.text === 'Webcam masquée' && m.lbl === 'WebcamMasquée',
+      `frise masquée : barre hachurée « ${m.bar?.text} », « Masquée » sous l’étiquette`,
+    );
+    if (SHOTS) {
+      await p.locator('.vd-cam').screenshot({ path: path.join(SHOTS, `panneau-webcam-masquee${sfx}.png`) });
+      await p.locator('.vd-tracks').screenshot({ path: path.join(SHOTS, `frise-webcam-masquee${sfx}.png`) });
+    }
+    // Un clic sur la barre de la frise : focus sur « Afficher » dans le panneau
+    await p
+      .locator('input[role=switch]')
+      .first()
+      .evaluate((x) => x.blur());
+    await p.locator('.vd-cambar').click();
+    await p.waitForTimeout(300);
+    m = await panel(p);
+    ok(
+      m.focus === 'Afficher la webcam',
+      `frise : un clic sur la barre Webcam donne le focus à « Afficher » (${m.focus})`,
+    );
+    await ctx.close();
+  }
+  // Sans webcam à part : ni section, ni ligne
+  {
+    const { ctx, p } = await editor(null);
+    const m = await panel(p);
+    ok(
+      !m.has && m.lane === null && m.lbl === null,
+      'sans webcam à part : ni section Webcam, ni ligne de frise',
+    );
+    await ctx.close();
+  }
+
   ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })();

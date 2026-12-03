@@ -13,6 +13,8 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
 | `barre-webcam-light`, `barre-webcam-dark` | §1b, barre de capture : vignette de 32 px (image de la fausse caméra de Chromium) et chevron, après « Son de l’onglet » |
 | `barre-webcam-menu-light`, `barre-webcam-menu-dark` | §1b : menu Webcam ouvert, au-dessus de la barre, centré sur le bouton |
 | `barre-webcam-indisponible` | §1b : pas de caméra, vignette grise, le menu dit pourquoi |
+| `panneau-webcam`, `panneau-webcam-masquee` | Éditeur, section Webcam du panneau (maquette D et E) : Afficher, Position, Taille ; masquée : lignes inactives et note |
+| `frise-webcam`, `frise-webcam-masquee` | Frise, ligne Webcam de 20 px (maquette F et G) ; masquée : barre hachurée, « Masquée » sous l'étiquette |
 
 ## Comportement
 
@@ -23,8 +25,6 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
 - Calée sur la vidéo : lecture, pause, déplacement et vitesse ; recalage au-delà de 0,15 s d'écart.
 - Masquée quand `show` est faux ; absente sans fichier webcam (anciennes vidéos, webcam incrustée).
 - Aperçu de l'éditeur : même bulle (manifeste brouillon).
-- En attente de maquette : section Webcam du panneau, ligne Webcam de la frise, menu Position / Taille de la barre
-  de capture.
 
 ## Vérifications
 
@@ -33,10 +33,13 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
   immédiat et gardé, nom du bouton à jour, Échap et clic à l'extérieur, webcam absente. `video.e2e` : webcam envoyée
   à part, coin et taille choisis dans la barre dans l'étape.
 
-- `e2e/video-webcam.e2e.cjs` (CI, part 8), 47 contrôles, clair et sombre : diamètre ± 1 px et marge ± 1 px pour les
+- `e2e/video-webcam.e2e.cjs` (CI, part 8), 60 contrôles, clair et sombre : diamètre ± 1 px et marge ± 1 px pour les
   4 coins et les 3 tailles, dans le lecteur et sur le canevas ; plancher de 56 px à 390 px ; cercle, contour et ombre ;
   la webcam joue avec la vidéo (écart < 0,3 s), suit la pause et le déplacement ; aucune bulle masquée ou sans
-  fichier. Contre-épreuve : Moyenne faussée à 20 %, 8 contrôles en échec.
+  fichier ; panneau : section après Sous-titres et avant Lecture, valeurs de départ, coin et taille appliqués tout
+  de suite au canevas et enregistrés dans l'étape, flèches du clavier, masquage (lignes inactives à 45 %, note,
+  plus de bulle) ; frise : ligne de 20 px, texte à jour, barre hachurée, clic qui donne le focus à « Afficher » ; ni
+  section ni ligne sans webcam. Contre-épreuve : Moyenne faussée à 20 %, 8 contrôles en échec.
 - Tests unitaires : `webcam.test.ts` (calcul, exemple de la spec : 1 920 × 1 080, Moyenne, 238 px, marge 32 px ;
   158 px affichée à 1 280 px), `videoModel.test.ts` (réglages gardés à l'enregistrement de l'étape),
   `logic.test.ts` (adresse du fichier webcam résolue).
