@@ -22,6 +22,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 
 **Où se règle-t-elle ?**
 1. **Avant et pendant la capture**, dans la barre de capture vidéo : le bouton Webcam ouvre un petit menu **Position** (grille de 4 coins, icônes) et **Taille** (Petite, Moyenne, Grande). La barre montre une vignette ronde de 32 px de la webcam, pour se voir.
+   Maquette : `docs/ux/maquettes/refonte/video-zoom-01/webcam-barre.html` (états A fermé, B menu ouvert, C webcam indisponible, en clair et en sombre ; PNG à côté). La vignette de 32 px **est** le bouton Webcam, suivie d'un chevron ; il se place après « Son de l’onglet », avant le filet. Le menu (264 px, rayon 16) s'ouvre au-dessus de la barre : Position en grille de 2 × 2 (flèches de coin Lucide, groupe radio), Taille en segmenté (groupe radio), effet sans bouton Valider.
 2. **Dans l'éditeur**, section **Webcam** du panneau de l'étape vidéo (grammaire INSPECTOR-01) :
    - Afficher (interrupteur) ;
    - Position (segmenté de 4 icônes de coin, avec infobulle « En bas à droite »…) ;
