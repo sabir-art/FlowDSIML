@@ -256,10 +256,16 @@ function measure() {
   }
   // ===== D3 (retouche) : onglets en icônes sous 1 280 px, titre long, crayon à 4 px =====
   const LONG = 'Démo CRM du service commercial Europe';
+  // Titre court en plus : le titre tient en entier (cas des polices plus étroites de la CI), même écart attendu
+  const CASES = [
+    [1024, LONG],
+    [1440, LONG],
+    [1440, 'Démo CRM'],
+  ];
   for (const lang of ['fr', 'en']) {
-    for (const width of [1024, 1440]) {
+    for (const [width, title] of CASES) {
       const state = seed();
-      state.tables.demos.find((d) => d.id === DEMO).title = LONG;
+      state.tables.demos.find((d) => d.id === DEMO).title = title;
       for (const rows of Object.values(state.tables))
         if (Array.isArray(rows)) for (const row of rows) if (row && 'locale' in row) row.locale = lang;
       const ctx = await b.newContext({
@@ -277,7 +283,7 @@ function measure() {
       await p.goto(`${APP}/#/demos/${DEMO}/edit`);
       await p.waitForSelector('.ed-state [role="status"]');
       await p.waitForTimeout(400);
-      const tag = `${lang.toUpperCase()} ${width} px`;
+      const tag = `${lang.toUpperCase()} ${width} px${title === LONG ? '' : ', titre court'}`;
       const m = await p.evaluate(() => {
         const i = document.querySelector('.ed-title');
         const cs = getComputedStyle(i);
@@ -289,7 +295,13 @@ function measure() {
           span.textContent = t;
           return span.getBoundingClientRect().width;
         };
-        const inner = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        // Largeur du texte dans le champ, sans arrondi (clientWidth est entier : un titre entier passait pour coupé)
+        const inner =
+          i.getBoundingClientRect().width -
+          parseFloat(cs.borderLeftWidth) -
+          parseFloat(cs.borderRightWidth) -
+          parseFloat(cs.paddingLeft) -
+          parseFloat(cs.paddingRight);
         const full = w(i.value);
         const cut = full > inner + 0.5;
         let visible = i.value.length;
@@ -301,9 +313,10 @@ function measure() {
         span.remove();
         const r = i.getBoundingClientRect();
         const pen = document.querySelector('.ed-tt__pen').getBoundingClientRect();
+        // Bord du texte : bordure comprise (transparente au repos, elle compte dans l'écart réel)
         const textEnd = cut
-          ? r.right - parseFloat(cs.paddingRight)
-          : r.left + parseFloat(cs.paddingLeft) + full;
+          ? r.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth)
+          : r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) + full;
         const tabs = [...document.querySelectorAll('.ed-tabs :is(button, a)')].map((e) => ({
           w: Math.round(e.getBoundingClientRect().width),
           icon: e.classList.contains('is-icon'),
@@ -327,6 +340,8 @@ function measure() {
           `${tag} : l'onglet actif garde son libellé (« ${active?.text} »)`,
         );
         ok(m.visible >= 12, `${tag} : titre long, ${m.visible} caractères avant « … » (12 au moins)`);
+      } else if (title !== LONG) {
+        ok(!m.cut, `${tag} : titre entier, sans « … »`);
       } else {
         ok(
           m.tabs.every((x) => !x.icon && x.text),
@@ -335,7 +350,9 @@ function measure() {
       }
       ok(Math.abs(m.penGap - 4) <= 0.5, `${tag} : crayon à ${m.penGap} px du titre (4)`);
       if (SHOTS)
-        await p.locator('.ed-bar').screenshot({ path: `${SHOTS}/entete-titre-long-${lang}-${width}.png` });
+        await p.locator('.ed-bar').screenshot({
+          path: `${SHOTS}/entete-titre-${title === LONG ? 'long' : 'court'}-${lang}-${width}.png`,
+        });
       await ctx.close();
     }
   }

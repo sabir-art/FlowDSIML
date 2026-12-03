@@ -729,12 +729,12 @@
 .mk .ed-tt__field > * {
   grid-area: 1 / 1;
 }
-/* Copie invisible du titre : donne au champ la largeur exacte de son texte */
+/* Copie invisible du titre : largeur exacte du texte. Crayon à 4 px : 3 px de marge droite + 1 px de bordure */
 .mk .ed-tt__mirror,
 .mk .ed-tt .ed-title {
   box-sizing: border-box;
   height: 21px;
-  padding: 0 4px;
+  padding: 0 3px 0 4px;
   border: 1px solid transparent;
   font: 600 15px / 19px var(--fd-font-sans);
 }
