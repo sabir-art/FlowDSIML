@@ -994,3 +994,18 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   sont passés sous 600 lignes avec les lots du dev. Rien à faire.
 - **`PresenterPage.tsx` (757 lignes) non découpé** : un seul composant de 675 lignes.
 
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1a : bulle webcam, contrat et base
+
+- **Anciennes vidéos inchangées** (accord du chef) : une vidéo enregistrée avant §1 garde sa webcam incrustée dans
+  l'image, sans section Webcam ni bulle. Le manifeste publie alors `video.webcam = null`.
+- **Webcam dans le bucket `videos`**, même dossier que la vidéo (`<espace>/<démo>/<uuid>.webm`) : elle compte dans le
+  quota de 500 Mo (accord du chef), la règle de stockage existante la couvre, et la purge des vidéos orphelines
+  l'épargne tant qu'une étape la cite.
+- **Colonne `steps.webcam_path`** plutôt qu'une clé de `video` : le chemin est contrôlé comme `video_path`
+  (dossier de l'espace, fichier présent, quota) ; `video.webcam` ne garde que les réglages (afficher, coin, taille).
+- **Réglages par défaut à la publication** : affichée, en bas à droite, taille moyenne.
+- **Schéma vidéo du manifeste sorti dans `video.ts`** (commit de déplacement seul) : `index.ts` dépasse 600 lignes.
+- **Duplication d'une étape vidéo** (`useDemoEditor.ts`, 948 lignes) : la copie du fichier webcam arrive en §1c,
+  après découpage du fichier ; d'ici là, rien n'écrit `webcam_path`. Duplication de démo et modèles : ne copient pas
+  la vidéo aujourd'hui, la webcam suit le même comportement.

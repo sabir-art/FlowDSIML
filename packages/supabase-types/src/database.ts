@@ -3840,6 +3840,7 @@ export type Database = {
           voice_duration_ms: number | null;
           voice_path: string | null;
           voice_transcript: string | null;
+          webcam_path: string | null;
           workspace_id: string;
           zoom: Json | null;
         };
@@ -3886,6 +3887,7 @@ export type Database = {
           voice_duration_ms?: number | null;
           voice_path?: string | null;
           voice_transcript?: string | null;
+          webcam_path?: string | null;
           workspace_id: string;
           zoom?: Json | null;
         };
@@ -3931,6 +3933,7 @@ export type Database = {
           voice_duration_ms?: number | null;
           voice_path?: string | null;
           voice_transcript?: string | null;
+          webcam_path?: string | null;
           workspace_id?: string;
           zoom?: Json | null;
         };
@@ -4905,6 +4908,7 @@ export type Database = {
           voice_duration_ms: number | null;
           voice_path: string | null;
           voice_transcript: string | null;
+          webcam_path: string | null;
           workspace_id: string;
           zoom: Json | null;
         }[];
