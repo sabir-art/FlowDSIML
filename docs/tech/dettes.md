@@ -51,4 +51,7 @@ Le client n'a pas encore publié la 0.3.6 : la version n'est pas montée. Correc
   et micro mixés en une piste à 64 kb/s, l'onglet reste audible pendant la capture, `hasSound` envoyé avec la vidéo.
 - Bouton Micro de la barre vidéo : il coupe de nouveau le micro (état écrit avant de prévenir le document hors écran,
   qui répondait « plus tard » sans jamais répondre). Contrôlé dans le banc `micro-autorisation`.
+- VIDEO-ZOOM-01 §1b : webcam enregistrée à part (second fichier, 120 kb/s), plus incrustée ; bouton Webcam de la
+  barre (vignette de 32 px, menu Position et Taille, état « Webcam indisponible ») ; coin et taille envoyés avec la
+  vidéo. Aucune permission ajoutée. Contrôlé dans les bancs `webcam-barre` et `micro-autorisation`, et `video.e2e`.
 

@@ -1123,3 +1123,15 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   fichiers), a été retiré pour tenir sur une ligne.
 - **Canevas vérifié à 1 920 px** : à 1 280 px, le canevas est réduit (Ajuster · 28 %) et Petite comme Moyenne tombent
   au plancher de 56 px.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1b : menu Webcam de la barre de capture
+
+- **Vignette sans autorisation de plus** : la page enregistrée ne peut pas ouvrir la webcam sans demander l'accès au
+  site. La barre demande donc 4 fois par seconde une image de 64 px au document hors écran, qui a déjà la webcam
+  (message `fd:rec-cam-thumb`, ignoré par le service de fond). `background.ts` (903 lignes) n'est pas touché.
+- **Avant la première image**, la vignette montre l'icône `user` sur le fond `--fdb-thumb` (la maquette dessine un
+  visage fictif à cette place).
+- **Coin et taille gardés pour la personne** (`fd.webcamLook`, stockage de l'extension), comme les autres réglages de
+  capture ; lus au moment de l'envoi, juste après la capture.
+- **« Webcam indisponible »** suit l'état P0 existant (`camDenied`), et le menu reprend son message.
+- **Variable `--fdb-ring`** ajoutée aux variables de la barre (valeurs de la maquette) pour le contour de la vignette.
