@@ -31,6 +31,16 @@ export const videoSchema = z.object({
   /** VIDEO-ZOOM-01 §2 : la vidéo a une piste son (son de l'onglet ou micro). Absent des anciennes vidéos : seul
    * hasVoice le dit alors. */
   hasSound: z.boolean().default(false),
+  /** VIDEO-ZOOM-01 §1 : webcam enregistrée à part, posée en bulle par-dessus la vidéo (éditeur, lecteur ; incrustée
+   * dans les exports). Absente des anciennes vidéos (webcam incrustée dans l'image). */
+  webcam: z
+    .object({
+      url: z.string(),
+      show: z.boolean().default(true),
+      pos: z.enum(['tl', 'tr', 'bl', 'br']).default('br'),
+      size: z.enum(['s', 'm', 'l']).default('m'),
+    })
+    .nullish(),
   /** Image de chaque pause (PDF, conversion en captures). */
   frames: z.record(z.string(), z.string()).default({}),
 });

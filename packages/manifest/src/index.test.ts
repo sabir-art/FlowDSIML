@@ -177,3 +177,23 @@ describe('vidéo : piste son (VIDEO-ZOOM-01 §2)', () => {
     expect(videoSchema.parse({ ...v, hasSound: true, hasVoice: false }).hasSound).toBe(true);
   });
 });
+
+describe('vidéo : bulle webcam (VIDEO-ZOOM-01 §1)', () => {
+  const v = { url: 'v.webm', durationMs: 12000 };
+  it('absente (ancienne vidéo, webcam incrustée) : pas de bulle', () => {
+    expect(videoSchema.parse(v).webcam).toBeUndefined();
+    expect(videoSchema.parse({ ...v, webcam: null }).webcam).toBeNull();
+  });
+  it('réglages par défaut : affichée, en bas à droite, taille moyenne', () => {
+    expect(videoSchema.parse({ ...v, webcam: { url: 'w.webm' } }).webcam).toEqual({
+      url: 'w.webm',
+      show: true,
+      pos: 'br',
+      size: 'm',
+    });
+  });
+  it('coin et taille hors liste refusés', () => {
+    expect(videoSchema.safeParse({ ...v, webcam: { url: 'w.webm', pos: 'mid' } }).success).toBe(false);
+    expect(videoSchema.safeParse({ ...v, webcam: { url: 'w.webm', size: 'xl' } }).success).toBe(false);
+  });
+});
