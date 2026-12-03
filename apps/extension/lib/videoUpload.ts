@@ -92,6 +92,8 @@ export async function sendVideo(
       frames,
       captions: [],
       hasVoice: v.hasVoice,
+      // VIDEO-ZOOM-01 §2 : piste son (micro, ou son de l'onglet qui a sonné) ; enregistrement d'avant : la voix
+      hasSound: v.hasSound ?? v.hasVoice,
       captionsDefault: false,
       autoplayMuted: true,
     } as unknown as NonNullable<Json>,

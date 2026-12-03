@@ -173,6 +173,26 @@
 .vd-wave rect.is-played {
   fill: var(--fd-color-primary);
 }
+/* §2 : son coupé dans l'éditeur : onde à 40 % et mention « Muet » */
+.vd-wave.is-muted svg {
+  opacity: 0.4;
+}
+.vd-lbl__txt {
+  display: grid;
+  gap: 1px;
+}
+/* « Muet » sous « Son », dans la colonne d'étiquettes : 11 px atténué, icône volume-x de 12 px */
+.vd-lbl__muted {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 500 11px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.vd-lbl .vd-lbl__muted svg {
+  width: 12px;
+  height: 12px;
+}
 .vd-keys-btn {
   color: var(--fd-color-text-muted);
 }

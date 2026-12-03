@@ -25,4 +25,11 @@ describe('étape vidéo (F7) : réglages', () => {
     expect(asVideo(null).autoplayMuted).toBe(true);
     expect(mmss(62000)).toBe('01:02');
   });
+
+  it('piste son (VIDEO-ZOOM-01 §2) : hasSound, ou une voix pour les vidéos d’avant', () => {
+    expect(asVideo({ hasSound: true }).hasSound).toBe(true);
+    expect(asVideo({ hasVoice: true }).hasSound).toBe(true);
+    expect(asVideo({}).hasSound).toBe(false);
+    expect(asVideo({ hasSound: 'oui' }).hasSound).toBe(false);
+  });
 });

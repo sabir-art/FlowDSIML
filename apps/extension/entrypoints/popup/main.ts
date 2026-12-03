@@ -302,6 +302,10 @@ const follow = createSwitch($<HTMLButtonElement>('follow'), {
 const mic = createSwitch($<HTMLButtonElement>('mic'), {
   onChange: (on) => void browser.storage.local.set({ 'fd.mic': on }),
 });
+// VIDEO-ZOOM-01 §2 : « Son de l'onglet », activé par défaut
+const tabAudio = createSwitch($<HTMLButtonElement>('tab-audio'), {
+  onChange: (on) => void browser.storage.local.set({ 'fd.tabAudio': on }),
+});
 const webcam = createSwitch($<HTMLButtonElement>('webcam'), {
   onChange: (on) => void browser.storage.local.set({ 'fd.webcam': on }),
 });
@@ -417,7 +421,7 @@ followAppearance((a) => {
   paintLook();
 });
 void browser.storage.local
-  .get(['fd.lastMode', 'fd.tabSize', 'fd.follow', 'fd.mic', 'fd.webcam', 'fd.liveMask'])
+  .get(['fd.lastMode', 'fd.tabSize', 'fd.follow', 'fd.mic', 'fd.tabAudio', 'fd.webcam', 'fd.liveMask'])
   .then((r) => {
     const saved = r['fd.lastMode'];
     // Ancien « Format mobile » : captures d'écran en taille Mobile
@@ -426,6 +430,7 @@ void browser.storage.local
     if (t === 'current' || t === '1440x900' || (t === 'mobile' && DEBUGGER)) size = t;
     follow.checked = r['fd.follow'] === true;
     mic.checked = r['fd.mic'] === true;
+    tabAudio.checked = r['fd.tabAudio'] !== false;
     webcam.checked = r['fd.webcam'] === true;
     liveMask.checked = r['fd.liveMask'] === true;
     paintSize();
@@ -1184,6 +1189,7 @@ async function startCapture(hasDebugger: boolean) {
       mode: m,
       streamId,
       mic: m === 'video' && mic.checked,
+      tabAudio: m === 'video' && tabAudio.checked,
       webcam: m === 'video' && webcam.checked,
       liveMask: m === 'video' && liveMask.checked,
       viewport: m === 'mobile' ? viewport() : undefined,

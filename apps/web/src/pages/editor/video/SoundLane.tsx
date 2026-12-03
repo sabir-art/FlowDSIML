@@ -15,11 +15,14 @@ export function SoundLane({
   wave,
   dur,
   now,
+  muted,
   onSeek,
 }: {
   wave: Waveform;
   dur: number;
   now: number;
+  /** §2 : son coupé dans l'éditeur : onde à 40 % d'opacité et mention « Muet ». */
+  muted: boolean;
   onSeek: (ms: number) => void;
 }) {
   const { t } = useTranslation();
@@ -50,9 +53,11 @@ export function SoundLane({
   return (
     <div
       ref={box}
-      className="vd-lane vd-wave"
+      className={`vd-lane vd-wave${muted ? ' is-muted' : ''}`}
       role="img"
-      aria-label={t('editor.video.soundSummary', { total: mmss(dur) })}
+      aria-label={t(muted ? 'editor.video.soundSummaryMuted' : 'editor.video.soundSummary', {
+        total: mmss(dur),
+      })}
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         onSeek(((e.clientX - r.left) / r.width) * dur);

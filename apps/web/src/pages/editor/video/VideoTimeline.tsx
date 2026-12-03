@@ -10,6 +10,8 @@ import {
   Scissors,
   Sparkles,
   Target,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   MAX_PAUSES,
@@ -39,6 +41,8 @@ export function VideoTimeline({
   readOnly,
   notice,
   onPlay,
+  soundOn,
+  onToggleSound,
   onCut,
   onAddPause,
   onSeek,
@@ -54,6 +58,9 @@ export function VideoTimeline({
   readOnly: boolean;
   notice: string;
   onPlay: () => void;
+  /** VIDEO-ZOOM-01 §2 : son de la vidéo dans l'éditeur (activé par défaut, choix gardé par personne). */
+  soundOn: boolean;
+  onToggleSound: () => void;
   onCut: () => void;
   onAddPause: () => void;
   onSeek: (ms: number) => void;
@@ -79,6 +86,18 @@ export function VideoTimeline({
         <button type="button" className="btn btn-secondary btn-sm" onClick={onPlay} disabled={!hasVideo}>
           {ed.playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           {ed.playing ? t('editor.video.pause') : t('editor.video.play')}
+        </button>
+        {/* §2 : bouton Son juste après Lire ; enfoncé = son activé, l'infobulle dit l'action */}
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm vd-sound"
+          aria-pressed={soundOn}
+          data-tip={soundOn ? t('editor.video.soundMute') : t('editor.video.soundUnmute')}
+          onClick={onToggleSound}
+          disabled={!hasVideo}
+        >
+          {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          {t('editor.video.sound')}
         </button>
         <span className="vd-time">
           {t('editor.video.time', { now: mmss(ed.t), total: mmss(dur), after: mmss(after) })}
@@ -141,7 +160,16 @@ export function VideoTimeline({
           </span>
           <span className="vd-lbl vd-lbl--sound">
             <AudioLines />
-            {t('editor.video.lanes.sound')}
+            <span className="vd-lbl__txt">
+              {t('editor.video.lanes.sound')}
+              {/* §2 (retouche UX) : « Muet » sous « Son », dans la colonne d'étiquettes ; l'onde reste entière */}
+              {!soundOn && (
+                <span className="vd-lbl__muted">
+                  <VolumeX />
+                  {t('editor.video.muted')}
+                </span>
+              )}
+            </span>
           </span>
           <span className="vd-lbl vd-lbl--captions">
             <Captions />
@@ -216,7 +244,7 @@ export function VideoTimeline({
               </span>
             )}
           </div>
-          <SoundLane wave={wave} dur={dur} now={ed.t} onSeek={onSeek} />
+          <SoundLane wave={wave} dur={dur} now={ed.t} muted={!soundOn} onSeek={onSeek} />
           {v.captions.length ? (
             <div
               className="vd-lane vd-subtrack"

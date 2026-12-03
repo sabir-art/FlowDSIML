@@ -9,6 +9,7 @@ import {
   parseManifest,
   safeExternalUrl,
   trackBatchSchema,
+  videoSchema,
 } from './index';
 
 const base = {
@@ -164,5 +165,15 @@ describe('masque stylé (EXT-02 §6.2)', () => {
       backdropFilter: 'none',
       background: '#2A2F3A',
     });
+  });
+});
+
+describe('vidéo : piste son (VIDEO-ZOOM-01 §2)', () => {
+  const v = { url: 'v.webm', durationMs: 12000 };
+  it('hasSound absent (ancienne vidéo) : faux', () => {
+    expect(videoSchema.parse(v).hasSound).toBe(false);
+  });
+  it('hasSound accepté', () => {
+    expect(videoSchema.parse({ ...v, hasSound: true, hasVoice: false }).hasSound).toBe(true);
   });
 });

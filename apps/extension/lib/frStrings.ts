@@ -430,6 +430,9 @@ export const fr = {
   followHelp: 'Captures et HTML.',
   micLabel: 'Micro',
   micHelp: 'Vidéo. Se coupe aussi dans la barre.',
+  // VIDEO-ZOOM-01 §2
+  tabAudioLabel: 'Son de l’onglet',
+  tabAudioHelp: 'Vidéo. Le son de la page, mixé avec le micro. Se coupe aussi dans la barre.',
   blurLabel: 'Flouter en direct',
   blurHelp: 'Vidéo. Les données détectées sont floutées pendant l’enregistrement.',
   webcamHelp: 'Vidéo.',

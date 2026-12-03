@@ -3,16 +3,20 @@ import { AUDIO_BPS, VIDEO_BPS, pickMime, type Mark, type Zone } from '@/lib/vide
 import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } from '@/lib/videoMasks';
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
 import { asPermState, type MediaStates } from '@/lib/mediaAccess';
+import { mixAudio, type AudioMix } from '@/lib/audioMix';
 
 /**
  * F7 : document hors écran (MV3) qui enregistre l'onglet. Flux de l'onglet (tabCapture), micro et
  * webcam facultatifs ; la webcam est incrustée en pastille ronde de 120 px en bas à droite (canvas).
+ * VIDEO-ZOOM-01 §2 : son de l'onglet (activé par défaut) et micro mixés en une seule piste Son.
  * Seul l'onglet est filmé, jamais l'écran entier. Débit plafonné (600 kb/s au total).
  */
 type Start = {
   type: 'fd:rec-start';
   streamId: string;
   mic: boolean;
+  /** VIDEO-ZOOM-01 §2 : son de l'onglet. */
+  tabAudio?: boolean;
   webcam: boolean;
   meta: Omit<
     PendingVideo,
@@ -23,6 +27,7 @@ type Start = {
     | 'marks'
     | 'frames'
     | 'hasVoice'
+    | 'hasSound'
     | 'micDenied'
     | 'blurredZones'
     | 'masks'
@@ -43,6 +48,8 @@ type Msg =
   | { type: 'fd:rec-cancel' }
   /** L60 §2 : bouton Micro de la barre (piste coupée, l'enregistrement continue). */
   | { type: 'fd:rec-mic'; on: boolean }
+  /** VIDEO-ZOOM-01 §2 : bouton « Son de l'onglet » de la barre (l'onglet reste audible). */
+  | { type: 'fd:rec-tab-audio'; on: boolean }
   /** P0 : état des autorisations micro et caméra de l'extension (même origine que ce document). */
   | { type: 'fd:media-state' };
 
@@ -55,6 +62,8 @@ let marks: Mark[] = [];
 let masks = new Map<string, VideoMask>();
 let frames: Blob[] = [];
 let hasVoice = false;
+/** Son de l'onglet et micro mixés (VIDEO-ZOOM-01 §2). */
+let mix: AudioMix | null = null;
 let micDenied = false;
 let camDenied = false;
 /** Pistes du micro de l'enregistrement en cours (coupées par la barre). */
@@ -84,7 +93,7 @@ async function frame(): Promise<Blob> {
  * et l'envoi soient testés de bout en bout. Absent du build de la boutique (branche retirée au build).
  */
 const FAKE_STREAM = 'fd-e2e-faux-flux';
-function fakeTabStream(): MediaStream {
+function fakeTabStream(audio: boolean): MediaStream {
   const c = document.createElement('canvas');
   c.width = 1280;
   c.height = 720;
@@ -101,7 +110,20 @@ function fakeTabStream(): MediaStream {
   };
   draw();
   setInterval(draw, 100);
-  return c.captureStream(10);
+  const s = c.captureStream(10);
+  // Son de l'onglet du banc : une note qui sonne par moments
+  if (audio) {
+    const a = new AudioContext();
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.frequency.value = 330;
+    g.gain.value = 0.3;
+    const d = a.createMediaStreamDestination();
+    o.connect(g).connect(d);
+    o.start();
+    s.addTrack(d.stream.getAudioTracks()[0]!);
+  }
+  return s;
 }
 
 async function start(m: Start) {
@@ -115,9 +137,14 @@ async function start(m: Start) {
   camDenied = false;
   const tab =
     import.meta.env.WXT_E2E === '1' && m.streamId === FAKE_STREAM
-      ? fakeTabStream()
+      ? fakeTabStream(!!m.tabAudio)
       : await navigator.mediaDevices.getUserMedia({
-          audio: false,
+          // §2 : son de l'onglet, du même flux tabCapture (aucune autorisation de plus)
+          audio: m.tabAudio
+            ? ({
+                mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: m.streamId },
+              } as unknown as MediaTrackConstraints)
+            : false,
           video: {
             mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: m.streamId },
           } as unknown as MediaTrackConstraints,
@@ -186,7 +213,10 @@ async function start(m: Start) {
     }
   }
   micTracks = mic?.getAudioTracks() ?? [];
-  const out = new MediaStream([...video.getVideoTracks(), ...micTracks]);
+  // §2 : une seule piste Son (son de l'onglet + micro) ; le bouton Micro coupe toujours la piste du micro
+  mix?.close();
+  mix = mixAudio(m.tabAudio ? tab : null, mic);
+  const out = new MediaStream([...video.getVideoTracks(), ...(mix.track ? [mix.track] : [])]);
   mime = pickMime((t) => MediaRecorder.isTypeSupported(t));
   recorder = new MediaRecorder(out, {
     mimeType: mime,
@@ -219,6 +249,9 @@ async function stop(durationMs: number, blurredZones: number) {
   recorder = null;
   stopCompose();
   tracks.forEach((t) => t.stop());
+  const heard = !!mix?.tabHeard();
+  mix?.close();
+  mix = null;
   const blob = new Blob(chunks, { type: mime.split(';')[0] });
   await videoStore.put({
     id: 'current',
@@ -228,6 +261,8 @@ async function stop(durationMs: number, blurredZones: number) {
     marks,
     frames,
     hasVoice,
+    // §2 : un onglet qui n'a jamais sonné n'apporte pas de son
+    hasSound: hasVoice || heard,
     micDenied,
     blurredZones,
     // Une donnée jamais vue à l'écran n'a pas de ligne à la revue
@@ -244,7 +279,12 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
   if (m.type === 'fd:rec-pause') return void recorder?.pause();
   if (m.type === 'fd:rec-mic') {
     for (const t of micTracks) t.enabled = m.on;
-    return true;
+    // Réponse tout de suite (`true` seul annonce une réponse plus tard, jamais envoyée)
+    return Promise.resolve(true);
+  }
+  if (m.type === 'fd:rec-tab-audio') {
+    mix?.setTab(m.on);
+    return Promise.resolve(true);
   }
   if (m.type === 'fd:rec-resume') return void recorder?.resume();
   if (m.type === 'fd:rec-mark')
@@ -280,6 +320,8 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
     recorder = null;
     stopCompose();
     tracks.forEach((t) => t.stop());
+    mix?.close();
+    mix = null;
     return Promise.resolve(true);
   }
   return undefined;

@@ -9,7 +9,7 @@ import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
 import { BAR_CSS, barIcon, barMarkup, wireBar } from '@/lib/captureBar';
-import { Mic, MicOff } from 'lucide';
+import { Mic, MicOff, Volume2, VolumeX } from 'lucide';
 
 /**
  * F7 (L21-02) : barre d'enregistrement vidéo dans l'onglet (shadow DOM, toujours au-dessus,
@@ -218,7 +218,7 @@ export default defineContentScript({
         ${BAR_CSS}
         .bar:not(.is-paused) .dot{animation:p 1.4s ease-in-out infinite}
         @keyframes p{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){.bar .dot{animation:none}}
-        .bar .mic[aria-pressed=false]{color:#f5a524}
+        .bar :is(.mic,.tab-audio)[aria-pressed=false]{color:#f5a524}
         .toast,.alert{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
           border-radius:10px;background:#16181d;color:#fff;font:500 13px system-ui,sans-serif}
         .alert{background:#7a1f12}
@@ -232,7 +232,8 @@ export default defineContentScript({
         label: s.recBar,
         name: s.barVideo,
         middle: `<span class="note clk"></span>
-          <button type="button" class="mic" aria-pressed="true" hidden></button>`,
+          <button type="button" class="mic" aria-pressed="true" hidden></button>
+          <button type="button" class="tab-audio" aria-pressed="true" hidden></button>`,
       })}`;
     document.documentElement.appendChild(host);
     // L64 §4 : apparence de la barre (Système, Clair, Sombre)
@@ -263,6 +264,14 @@ export default defineContentScript({
     };
     paintMic(true);
     micBtn.onclick = () => void send({ type: 'fd:video-mic' }).then(tick);
+    // VIDEO-ZOOM-01 §2 : « Son de l'onglet », juste après Micro (l'onglet reste audible, coupé dans la vidéo)
+    const tabBtn = $<HTMLButtonElement>('.tab-audio');
+    const paintTab = (on: boolean) => {
+      tabBtn.setAttribute('aria-pressed', String(on));
+      tabBtn.replaceChildren(barIcon(on ? Volume2 : VolumeX), s.tabAudioLabel);
+    };
+    paintTab(true);
+    tabBtn.onclick = () => void send({ type: 'fd:video-tab-audio' }).then(tick);
     const toast = $<HTMLDivElement>('.toast');
     const alertEl = $<HTMLDivElement>('.alert');
     let warned = false;
@@ -302,6 +311,8 @@ export default defineContentScript({
       clk.textContent = barCount('clicks', st.steps);
       micBtn.hidden = !st.micOn;
       if (st.micOn) paintMic(!st.micMuted);
+      tabBtn.hidden = !st.tabAudioOn;
+      if (st.tabAudioOn) paintTab(!st.tabAudioMuted);
       // P0 : micro ou webcam refusé ou absent au démarrage, dit clairement (un seul message à la fois)
       // Le message reste, avec le lien « Autoriser » qui ouvre la page d'autorisation (recette UX)
       const lost = `${st.micDenied ? 'm' : ''}${st.camDenied ? 'c' : ''}`;

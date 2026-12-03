@@ -14,6 +14,11 @@ export interface PendingVideo {
   /** Image de chaque repère (index dans marks → WebP), prise dans le flux enregistré. */
   frames: Blob[];
   hasVoice: boolean;
+  /**
+   * VIDEO-ZOOM-01 §2 : la vidéo a du son (micro, ou son de l'onglet qui a réellement sonné). Absent des
+   * enregistrements faits avant la version 0.3.7 : hasVoice le dit alors.
+   */
+  hasSound?: boolean;
   micDenied: boolean;
   /** Zones floutées pendant l'enregistrement (nombre maximal à l'écran). */
   blurredZones: number;

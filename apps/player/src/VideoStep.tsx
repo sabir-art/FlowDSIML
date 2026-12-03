@@ -52,6 +52,8 @@ export function VideoStep({
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(v.autoplayMuted);
   const [cc, setCc] = useState(v.captionsDefault || v.hasVoice);
+  // VIDEO-ZOOM-01 §2 : la vidéo a une piste son (son de l'onglet ou micro), pas seulement une voix
+  const sound = v.hasSound || v.hasVoice;
   const [paused, setPaused] = useState<number | null>(null);
   const [ended, setEnded] = useState(false);
   // L36 : vidéo absente (supprimée, réseau coupé) : message, nouvel essai, et l'étape suivante reste accessible
@@ -159,7 +161,7 @@ export function VideoStep({
             setEnded(true);
           }}
         />
-        {muted && v.hasVoice && (
+        {muted && sound && (
           <button type="button" class="p-video__sound" onClick={() => setMuted(false)}>
             <Volume2 {...ICON} />
             {vt.unmute}
@@ -264,7 +266,7 @@ export function VideoStep({
           class="p-video__btn"
           aria-label={muted ? vt.unmute : vt.mute}
           onClick={() => setMuted((m) => !m)}
-          disabled={!v.hasVoice}
+          disabled={!sound}
         >
           {muted ? <VolumeX {...ICON} /> : <Volume2 {...ICON} />}
         </button>
@@ -272,7 +274,7 @@ export function VideoStep({
           <Maximize {...ICON} />
         </button>
       </div>
-      {!v.hasVoice && <p class="p-video__nosound">{vt.noSound}</p>}
+      {!sound && <p class="p-video__nosound">{vt.noSound}</p>}
     </div>
   );
 }

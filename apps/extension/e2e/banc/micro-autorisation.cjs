@@ -196,6 +196,31 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
     'déjà accordée : capture directe avec le micro, sans page',
   );
   ctx.off('page', guet);
+  // Bouton Micro de la barre : coupe puis rétablit le micro (vrai clic ; après le compte à rebours)
+  await until(async () => !(await status()).countdown, 6000);
+  await page.bringToFront();
+  const micBtn = page.locator('.bar .mic');
+  await micBtn.waitFor();
+  await micBtn.click();
+  ok(
+    await until(
+      async () =>
+        (await status()).micMuted === true && (await micBtn.getAttribute('aria-pressed')) === 'false',
+      4000,
+    ),
+    'barre : Micro coupé (aria-pressed faux)',
+  );
+  await micBtn.click();
+  ok(
+    await until(
+      async () =>
+        (await status()).micMuted === false && (await micBtn.getAttribute('aria-pressed')) === 'true',
+      4000,
+    ),
+    'barre : Micro rétabli',
+  );
+  // Le popup reprend le premier plan, comme avant ce contrôle (minuteries des sections suivantes)
+  await popup.bringToFront();
 
   // ===== 6. Accès perdu pendant l'enregistrement =====
   await page.bringToFront();
@@ -321,6 +346,8 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   // Contre-recette de l'UX : le fichier enregistré avec la webcam n'est pas vide, et le rond de la webcam
   // (en bas à droite, centre à 84 px des bords) a une image. Le montage hors écran tournait sur
   // requestAnimationFrame, qui ne tourne pas hors écran : fichier de 0 octet.
+  // 2,5 s d'enregistrement réel : après le compte à rebours de 3 s (enregistrement en pause jusque-là)
+  await until(async () => !(await status()).countdown && !(await status()).pausedAt, 8000);
   await popup.waitForTimeout(2500);
   const revueP = ctx.waitForEvent('page', {
     predicate: (p) => p.url().includes('/video-review.html'),

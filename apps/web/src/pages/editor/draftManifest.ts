@@ -136,6 +136,7 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
                 captionsDefault: v.captionsDefault || v.hasVoice,
                 autoplayMuted: v.autoplayMuted,
                 hasVoice: v.hasVoice,
+                hasSound: v.hasSound,
                 frames: Object.fromEntries(
                   Object.entries(v.frames).map(([k, path]) => [k, ed.imageUrls[path] ?? '']),
                 ),

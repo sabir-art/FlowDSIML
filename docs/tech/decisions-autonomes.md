@@ -1053,6 +1053,31 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   webhooks fictifs créés à la même milliseconde par le test). `glossary` et `members` ont chacun une vérification
   rouge en local, avant comme après.
 
+- **Déplacements seuls** : `LearnersPage.tsx` garde la page ; en sortent `ListView.tsx`, `ScopeFilters.tsx`,
+  `FormationView.tsx`, `LearnerDrawer.tsx`, `EraseDialog.tsx`, `LearnersExportDialog.tsx`, et les éléments
+  partagés (`learnersParts.tsx`, `useOverlayFocus.ts`, `QuizLeft.tsx`), sortis en premier pour éviter toute
+  boucle d'import.
+- **`GroupField`** (groupe de l'apprenant) suit la fiche dans `LearnerDrawer.tsx`, son seul utilisateur ; il était
+  rangé sous le titre « suppression RGPD » dans le fichier d'origine.
+- **`PathsDialog.tsx` (628 lignes) non découpé** : un seul composant, dont le dev vient de sortir `PathNewForm`.
+
+## 2026-12-02 · VIDEO-ZOOM-01 §2 : son
+
+- **Drapeau `hasSound`** dans le contrat (manifeste, `video_options_ok`, `publish_demo`) plutôt que de réutiliser
+  `hasVoice` : `hasVoice` active aussi les sous-titres par défaut, ce qui n'a pas de sens pour le son d'une page. Les
+  vidéos d'avant gardent leur comportement (repli sur `hasVoice` partout).
+- **« Son de l'onglet » dans les Réglages de capture**, juste après Micro : la vue du mode Vidéo (spec 0.3.3 §2)
+  n'existe pas encore. À déplacer avec elle.
+- **Onglet muet** : la piste est enregistrée (impossible de la retirer après coup sans remonter le fichier) mais la
+  vidéo est marquée sans son ; le lecteur et l'éditeur se fient au drapeau. Seuil d'un son audible : amplitude 0,01.
+- **Couper le son de l'onglet dans la barre** le retire de la vidéo, pas des oreilles : l'onglet reste audible.
+- **Version de l'extension non montée** : la 0.3.6 n'est pas publiée (règle de `dettes.md`) ; le §2 est ajouté à la
+  liste de la 0.3.7.
+- **Gros fichiers de l'extension** (`background.ts` 886 → 898, `popup/main.ts` 1 236 → 1 242) : la logique nouvelle
+  est dans `lib/audioMix.ts` ; seules les lignes de branchement sont dans ces fichiers, dont le découpage est le
+  chantier G7 (plan de rangement).
+- **Son de l'éditeur gardé par personne** dans le navigateur (`fd.video.sound.<personne>`), pas en base.
+
 ## 2026-12-03 · Rangement D3 : accès aux données de la Console, d'Analytics et de Partage
 
 - **Un `api.ts` par zone** : `pages/console` (28 appels), `pages/analytics` (49, les onglets de `advanced/`

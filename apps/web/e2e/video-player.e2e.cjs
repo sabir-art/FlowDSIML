@@ -46,7 +46,23 @@ const base = (id, extra) => ({
 });
 const VID = '0b5c1f0e-0000-4000-8000-0000000000b1';
 const MOB = '0b5c1f0e-0000-4000-8000-0000000000b2';
+/** VIDEO-ZOOM-01 §2 : son de l'onglet sans voix, et vidéo sans son. */
+const SON = '0b5c1f0e-0000-4000-8000-0000000000b3';
+const MUET = '0b5c1f0e-0000-4000-8000-0000000000b4';
+const soundOnly = (id, hasSound) =>
+  base(id, {
+    steps: [
+      {
+        id: 's1',
+        kind: 'video',
+        title: 'Lecture du tableau',
+        video: { url: 'assets/v.webm', durationMs: 12000, hasVoice: false, hasSound, autoplayMuted: true },
+      },
+    ],
+  });
 const manifests = {
+  [SON]: soundOnly(SON, true),
+  [MUET]: soundOnly(MUET, false),
   [VID]: base(VID, {
     steps: [
       {
@@ -192,6 +208,29 @@ const manifests = {
   );
   await p.getByRole('button', { name: 'Activer le son' }).first().click();
   ok((await p.locator('video').evaluate((v) => v.muted)) === false, 'son activé');
+
+  // ===== §2 : « Activer le son » dès qu'il y a une piste son (son de l'onglet sans voix) =====
+  {
+    const s = await open(SON, { width: 1280, height: 860 });
+    await s.waitForSelector('.p-video video');
+    ok(
+      (await s.getByRole('button', { name: 'Activer le son' }).count()) >= 1 &&
+        (await s.locator('.p-video__nosound').count()) === 0,
+      'son de l’onglet sans voix : « Activer le son » proposé',
+    );
+    if (SHOTS) await s.screenshot({ path: `${SHOTS}/video-son-onglet${sfx}.png` });
+    await s.getByRole('button', { name: 'Activer le son' }).first().click();
+    ok((await s.locator('video').evaluate((v) => v.muted)) === false, 'son de l’onglet : son activé');
+    await s.context().close();
+    const z = await open(MUET, { width: 1280, height: 860 });
+    await z.waitForSelector('.p-video video');
+    ok(
+      (await z.locator('.p-video__sound').count()) === 0 &&
+        (await z.locator('.p-video__nosound').count()) === 1,
+      'vidéo sans son : pas de « Activer le son », mention « sans son »',
+    );
+    await z.context().close();
+  }
 
   // ===== Mobile : cadre (grand écran) =====
   const m = await open(MOB, { width: 1440, height: 900 });
