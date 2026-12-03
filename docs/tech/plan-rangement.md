@@ -109,7 +109,7 @@ reste dans un composant. Un module par zone suffit, sans couche générique en p
 | A2 | Garde de dérive de `database.ts` par rapport aux migrations (dette du 2 décembre). **Fait le 2 décembre** | 0,5 |
 | A3 | Garde des migrations destructrices ; test de parité des règles copiées dans les fonctions Edge (audit 6.5, 2.4). **Fait le 2 décembre** : `scripts/check-migrations-destructives.mjs` et `scripts/check-parite-regles.mjs` | 1 |
 | A4 | Traductions : découper `fr.json` et `en.json` par zone (audit 3.3) | 1 |
-| A5 | Tests : ESLint sur `e2e/`, garde du faux Supabase (audit 4.2, 6.3) | 1 |
+| A5 | Tests : ESLint sur `e2e/`, garde du faux Supabase (audit 4.2, 6.3). **Fait le 3 décembre** : `pnpm lint` analyse les 244 scripts e2e ; `scripts/check-faux-supabase.mjs` dans `pnpm lint` et dans la CI. Le découpage du faux (3 800 lignes) reste à faire | 1 |
 | A6 | Dépendances : mises à jour mineures et correctifs seulement (audit 4.1) | 0,5 |
 | A7 | CI : cache Turbo, actions épinglées (audit 8.3, 4.3). **Fait le 2 décembre** pour `ci.yml` (empreintes, durées maximales) ; cache Turbo écarté, `deploy.yml` laissé au chef d'orchestre | 0,5 |
 | S1 | Sécurité : revue des 7 fonctions Edge sans jeton, tests de refus manquants (audit 7.3). **Placé en tête, à la demande du chef d'orchestre.** Résultat : `docs/tech/securite-fonctions-edge.md` | 0,5 |
