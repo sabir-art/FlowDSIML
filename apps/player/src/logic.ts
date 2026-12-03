@@ -64,6 +64,8 @@ export function resolveAssets(m: Manifest, base: string): Manifest {
             ...s.video,
             url: abs(s.video.url),
             frames: Object.fromEntries(Object.entries(s.video.frames).map(([k, u]) => [k, abs(u)])),
+            // VIDEO-ZOOM-01 §1 : fichier de la bulle webcam
+            webcam: s.video.webcam ? { ...s.video.webcam, url: abs(s.video.webcam.url) } : s.video.webcam,
           }
         : s.video,
     })),

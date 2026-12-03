@@ -3,6 +3,7 @@ import type { Step } from '@flowdsiml/manifest';
 import { Captions, Maximize, Pause, Play, RotateCw, Volume2, VolumeX, VideoOff } from 'lucide-preact';
 import { fmt, type Dict } from './i18n';
 import { Slider } from './Slider';
+import { VideoWebcam } from './VideoWebcam';
 import {
   captionAt,
   clock,
@@ -179,6 +180,10 @@ export function VideoStep({
             setEnded(true);
           }}
         />
+        {/* VIDEO-ZOOM-01 §1 : bulle webcam (fichier à part), masquable dans l'éditeur */}
+        {v.webcam && v.webcam.show && (
+          <VideoWebcam video={ref} url={v.webcam.url} pos={v.webcam.pos} size={v.webcam.size} />
+        )}
         {muted && sound && (
           <button type="button" class="p-video__sound" onClick={() => setMuted(false)}>
             <Volume2 {...ICON} />
