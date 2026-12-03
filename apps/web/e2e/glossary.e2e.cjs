@@ -124,8 +124,8 @@ const SHOTS = process.env.SHOTS_DIR;
     'Import : aperçu (3 ajouts, 1 mise à jour, 2 ignorées)',
   );
   ok(
-    txt.includes('Ligne 6\u202f: nouveau terme vide') &&
-      txt.includes('Ligne 7\u202f: définition de plus de 140 caractères'),
+    txt.includes('Ligne 6\u00a0: nouveau terme vide') &&
+      txt.includes('Ligne 7\u00a0: définition de plus de 140 caractères'),
     `Import : motif de chaque ligne ignorée (${txt})`,
   );
   await shot('l17-import-apercu');
