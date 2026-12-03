@@ -186,6 +186,8 @@ const check = (m, tag) => {
     [1440, 640],
     // Vidéo de moins de 480 px de large : la barre garde 480 px, centrée
     [1440, 380],
+    // Sous le plancher de 120 px de vidéo : la vidéo garde 120 px et la page défile
+    [1440, 320],
   ]) {
     const ctx = await themedContext(b, { viewport: { width: w, height: h }, locale: 'fr-FR' });
     const p = await ctx.newPage();
@@ -234,19 +236,43 @@ const check = (m, tag) => {
       `lecteur ${w}×${h} : barre de ${Math.round(bar.bw)} px pour une vidéo de ${Math.round(bar.vw)} px (${Math.round(want)} attendus), centrée`,
     );
     ok(Math.abs(bar.nl - bar.vl) <= 1, `lecteur ${w}×${h} : « Pas de son » au bord gauche de la vidéo`);
-    // Retouche UX (écran bas) : vidéo, barre et « Pas de son » tiennent dans la scène, sans passer sous la navigation
+    // Retouche UX (écran bas) : de haut en bas, titre, vidéo, barre, « Pas de son », navigation et pied ne se
+    // touchent jamais ; vidéo de 120 px au moins (la page défile en dessous)
     const fit = await p.evaluate(() => {
       const r = (s) => document.querySelector(s).getBoundingClientRect();
-      const wrap = r('.p-stage-wrap');
-      const v = r('.p-video');
-      const nav = r('.p-controls');
-      return { top: v.top - wrap.top, bottom: wrap.bottom - v.bottom, nav: nav.top - v.bottom };
+      const order = [
+        '.p-top',
+        '.p-video__stage',
+        '.p-video__bar',
+        '.p-video__nosound',
+        '.p-controls',
+        '.p-branding',
+      ];
+      const boxes = order.map(r);
+      const gaps = boxes.slice(1).map((b, i) => Math.round((b.top - boxes[i].bottom) * 10) / 10);
+      const root = document.querySelector('.p-root');
+      return {
+        gaps,
+        video: Math.round(r('.p-video__stage').height),
+        scroll: root.scrollHeight > root.clientHeight,
+      };
     });
     ok(
-      fit.top >= 0 && fit.bottom >= 0 && fit.nav >= 0,
-      `lecteur ${w}×${h} : vidéo et barre dans la scène, aucun chevauchement avec la navigation (${JSON.stringify(fit)})`,
+      fit.gaps.every((g) => g >= 0),
+      `lecteur ${w}×${h} : titre, vidéo, barre, « Pas de son », navigation et pied sans chevauchement (écarts ${fit.gaps.join(', ')} px)`,
     );
+    ok(fit.video >= 120, `lecteur ${w}×${h} : vidéo de ${fit.video} px de haut (120 au moins)`);
+    if (h === 320)
+      ok(
+        fit.scroll && fit.video === 120,
+        `lecteur ${w}×${h} : sous le plancher, vidéo de 120 px et page qui défile`,
+      );
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `lecteur-rapport-${w}x${h}${sfx}.png`) });
+    // Écran sous le plancher : la même page défilée jusqu'en bas (navigation et pied)
+    if (SHOTS && h === 320) {
+      await p.evaluate(() => document.querySelector('.p-root').scrollTo(0, 1e6));
+      await p.screenshot({ path: path.join(SHOTS, `lecteur-rapport-${w}x${h}-bas${sfx}.png`) });
+    }
     await ctx.close();
   }
 
