@@ -233,7 +233,17 @@ const SHOTS = process.env.SHOTS_DIR;
         pad: cs('.fd-modal__body').padding,
         gap: cs('.st-invite__form').rowGap,
         foot: cs('.fd-modal__foot').backgroundColor,
-        footAlign: cs('.fd-modal__foot').justifyContent,
+        // Pied à droite, mesuré sur la page : Chromium 158 écrit « flex-end » calculé « flow-end »
+        footAlign: (() => {
+          const f = d.querySelector('.fd-modal__foot');
+          const fr = f.getBoundingClientRect();
+          const kids = [...f.children].map((k) => k.getBoundingClientRect()).filter((k) => k.width);
+          const pr = parseFloat(getComputedStyle(f).paddingRight);
+          const pl = parseFloat(getComputedStyle(f).paddingLeft);
+          const right = Math.round((fr.right - pr - Math.max(...kids.map((k) => k.right))) * 10) / 10;
+          const left = Math.round((Math.min(...kids.map((k) => k.left)) - fr.left - pl) * 10) / 10;
+          return { right, left };
+        })(),
         labelled: d.getAttribute('aria-labelledby') === d.querySelector('.fd-modal__head h2').id,
         focus: document.activeElement.id,
       };
@@ -247,7 +257,8 @@ const SHOTS = process.env.SHOTS_DIR;
         m.pad === '24px' &&
         m.gap === '24px' &&
         m.foot === 'rgb(247, 247, 248)' &&
-        m.footAlign === 'flex-end' &&
+        Math.abs(m.footAlign.right) <= 0.5 &&
+        m.footAlign.left > 0.5 &&
         m.labelled,
       `MODAL-01 : 400 px, tuile de 40 px, corps et gap de 24 px, pied teinté à droite (${JSON.stringify(m)})`,
     );
