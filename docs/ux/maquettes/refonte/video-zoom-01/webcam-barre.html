@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu Webcam de la barre</title><style>
+:root{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+body{margin:0;background:#e9ecf1;color:#1d2433;padding:24px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{margin:0 0 20px;color:#5b6475;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,760px);gap:24px}
+.scene{margin:0}
+.scene figcaption{font:600 13px/1.3 system-ui,sans-serif;margin:0 0 8px;color:#1d2433}
+.page{position:relative;width:760px;height:420px;border-radius:12px;overflow:hidden;background:#f5f1ec;
+  box-shadow:0 0 0 1px rgba(16,24,40,.08)}
+.app{height:48px;display:flex;align-items:center;gap:16px;padding:0 20px;background:#18324e;color:#fff;
+  font:14px Georgia,serif}
+.app i{width:22px;height:22px;border-radius:50%;background:#f5b86b}
+.content{padding:20px}
+.content h2{margin:0 0 12px;font:700 26px Georgia,serif;color:#8f1d4f}
+.content .card{background:#fff;border:1px solid #ddd5cb;border-radius:10px;padding:14px;font:14px Georgia,serif;width:420px}
+.dock{position:absolute;left:0;right:0;bottom:20px;display:grid;justify-items:center;gap:8px}
+
+/* Barre : variables de captureBar.ts (BAR_VARS) */
+[data-theme=dark] .dock{--fdb-bg:#16181d;--fdb-fg:#fff;--fdb-muted:#b8bcc6;--fdb-line:rgba(255,255,255,.18);
+  --fdb-pill:rgba(255,255,255,.14);--fdb-ctl:rgba(255,255,255,.08);--fdb-ctl-hover:rgba(255,255,255,.16);
+  --fdb-seg-on-bg:#fff;--fdb-seg-on-fg:#16181d;--fdb-fin-bg:#fff;--fdb-fin-fg:#16181d;--fdb-thumb:#2b2f38;
+  --fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);--fdb-ring:rgba(255,255,255,.9)}
+[data-theme=light] .dock{--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
+  --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
+  --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-thumb:#eef0f4;
+  --fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);
+  --fdb-ring:#fff}
+.bar{box-sizing:border-box;height:48px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;
+  border-radius:999px;background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.2 system-ui,sans-serif;
+  box-shadow:var(--fdb-shadow);white-space:nowrap}
+.bar .dot{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none}
+.bar .nm{font-weight:600}
+.bar .pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--fdb-pill);
+  font-variant-numeric:tabular-nums}
+.bar .note{color:var(--fdb-muted)}
+.bar .sep{width:1px;height:24px;background:var(--fdb-line)}
+.bar button{box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 12px;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit}
+.bar button.ico{width:36px;padding:0}
+.bar .fin{background:var(--fdb-fin-bg);color:var(--fdb-fin-fg)}
+/* Bouton Webcam : la vignette de 32 px est le bouton (2 px de marge dans les 36 px), puis le chevron */
+.bar button.cam{padding:0 8px 0 2px;gap:4px}
+.bar button.cam.on{background:var(--fdb-ctl-hover);box-shadow:inset 0 0 0 1.5px var(--fdb-fg)}
+.vig{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,#c9b8a6 0 30%,transparent 31%),
+             radial-gradient(ellipse at 50% 100%,#8a7461 0 45%,transparent 46%),#d9e2ec;
+  color:transparent;box-shadow:0 0 0 2px var(--fdb-ring)}
+.vig svg{display:none}
+.vig.off{background:var(--fdb-thumb);color:var(--fdb-muted);box-shadow:none}
+.vig.off svg{display:block}
+
+/* Menu Webcam : même surface que la carte de la barre (.snd : rayon 16, ombre de la barre) */
+.menu{box-sizing:border-box;width:264px;justify-self:center;transform:translateX(152px);display:grid;gap:12px;
+  padding:14px 16px;border-radius:16px;background:var(--fdb-bg);color:var(--fdb-fg);
+  font:500 13px/1.35 system-ui,sans-serif;box-shadow:var(--fdb-shadow)}
+.menu .mh{display:flex;align-items:center;gap:10px}
+.menu .mh .vig{width:40px;height:40px}
+.menu .mh b{display:block;font-weight:600}
+.menu .mh small{font-size:12px;color:var(--fdb-muted)}
+.menu .grp{display:grid;gap:6px}
+.menu .lab{font-size:12px;color:var(--fdb-muted)}
+.menu button{box-sizing:border-box;height:32px;border:0;border-radius:8px;background:var(--fdb-ctl);color:var(--fdb-fg);
+  font:inherit;display:inline-flex;align-items:center;justify-content:center}
+.menu button.on{background:var(--fdb-seg-on-bg);color:var(--fdb-seg-on-fg)}
+.corners{display:grid;grid-template-columns:repeat(2,52px);gap:4px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.menu .foot{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:12px;color:var(--fdb-muted)}
+.menu .foot svg{flex:none;margin-top:1px}
+.notes{margin-top:24px;max-width:1544px;font-size:13px;line-height:1.5;color:#1d2433}
+.notes h2{font-size:15px;margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+</style></head>
+<body>
+<h1>VIDEO-ZOOM-01 §1b · Menu Webcam dans la barre de capture vidéo</h1>
+<p class="sub">Grammaire de la barre existante (captureBar.ts : capsule de 48 px, boutons de 36 px, variables BAR_VARS). Icônes Lucide. Données fictives.</p>
+<div class="grid">
+  <figure class="scene" data-theme="light">
+    <figcaption>A · Clair · barre pendant la capture, vignette de 32 px</figcaption>
+    <div class="page">
+      <div class="app"><i></i><b>ExempleCRM</b><span>Accueil</span><span>Clients</span></div>
+      <div class="content"><h2>Clients</h2><div class="card">acme.example · 12 fiches</div></div>
+      <div class="dock">
+    <div class="bar" role="toolbar" aria-label="Capture vidéo">
+      <span class="dot"></span><span class="nm">Vidéo</span><span class="pill">00:42</span>
+      <span class="note">3 clics repérés</span>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Micro</button>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Son de l’onglet</button>
+      <button type="button" class="cam" aria-haspopup="dialog" aria-expanded="false" aria-label="Webcam : en bas à droite, moyenne"><span class="vig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" class="ico" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+      <button type="button" class="fin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Terminer</button>
+    </div></div>
+    </div>
+  </figure>
+  <figure class="scene" data-theme="dark">
+    <figcaption>A · Sombre · barre pendant la capture, vignette de 32 px</figcaption>
+    <div class="page">
+      <div class="app"><i></i><b>ExempleCRM</b><span>Accueil</span><span>Clients</span></div>
+      <div class="content"><h2>Clients</h2><div class="card">acme.example · 12 fiches</div></div>
+      <div class="dock">
+    <div class="bar" role="toolbar" aria-label="Capture vidéo">
+      <span class="dot"></span><span class="nm">Vidéo</span><span class="pill">00:42</span>
+      <span class="note">3 clics repérés</span>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Micro</button>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Son de l’onglet</button>
+      <button type="button" class="cam" aria-haspopup="dialog" aria-expanded="false" aria-label="Webcam : en bas à droite, moyenne"><span class="vig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" class="ico" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+      <button type="button" class="fin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Terminer</button>
+    </div></div>
+    </div>
+  </figure>
+  <figure class="scene" data-theme="light">
+    <figcaption>B · Clair · menu Webcam ouvert (Position, Taille)</figcaption>
+    <div class="page">
+      <div class="app"><i></i><b>ExempleCRM</b><span>Accueil</span><span>Clients</span></div>
+      <div class="content"><h2>Clients</h2><div class="card">acme.example · 12 fiches</div></div>
+      <div class="dock">
+    <div class="menu" role="dialog" aria-label="Webcam">
+      <div class="mh"><span class="vig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><div><b>Webcam</b><small>Visible dans la vidéo</small></div></div>
+      <div class="grp">
+        <span class="lab" id="pos">Position</span>
+        <div class="corners" role="radiogroup" aria-labelledby="pos"><button type="button" role="radio" aria-checked="false" aria-label="En haut à gauche" title="En haut à gauche" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17V7h10"/><path d="M17 17 7 7"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="En haut à droite" title="En haut à droite" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="En bas à gauche" title="En bas à gauche" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg></button><button type="button" role="radio" aria-checked="true" aria-label="En bas à droite" title="En bas à droite" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg></button></div>
+      </div>
+      <div class="grp">
+        <span class="lab" id="tai">Taille</span>
+        <div class="seg" role="radiogroup" aria-labelledby="tai"><button type="button" role="radio" aria-checked="false" class="">Petite</button><button type="button" role="radio" aria-checked="true" class="on">Moyenne</button><button type="button" role="radio" aria-checked="false" class="">Grande</button></div>
+      </div>
+      <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Modifiable aussi dans l’éditeur, après la capture.</p>
+    </div>
+    <div class="bar" role="toolbar" aria-label="Capture vidéo">
+      <span class="dot"></span><span class="nm">Vidéo</span><span class="pill">00:42</span>
+      <span class="note">3 clics repérés</span>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Micro</button>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Son de l’onglet</button>
+      <button type="button" class="cam on" aria-haspopup="dialog" aria-expanded="true" aria-label="Webcam : en bas à droite, moyenne"><span class="vig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" class="ico" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+      <button type="button" class="fin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Terminer</button>
+    </div></div>
+    </div>
+  </figure>
+  <figure class="scene" data-theme="dark">
+    <figcaption>B · Sombre · menu Webcam ouvert (Position, Taille)</figcaption>
+    <div class="page">
+      <div class="app"><i></i><b>ExempleCRM</b><span>Accueil</span><span>Clients</span></div>
+      <div class="content"><h2>Clients</h2><div class="card">acme.example · 12 fiches</div></div>
+      <div class="dock">
+    <div class="menu" role="dialog" aria-label="Webcam">
+      <div class="mh"><span class="vig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><div><b>Webcam</b><small>Visible dans la vidéo</small></div></div>
+      <div class="grp">
+        <span class="lab" id="pos">Position</span>
+        <div class="corners" role="radiogroup" aria-labelledby="pos"><button type="button" role="radio" aria-checked="false" aria-label="En haut à gauche" title="En haut à gauche" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17V7h10"/><path d="M17 17 7 7"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="En haut à droite" title="En haut à droite" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="En bas à gauche" title="En bas à gauche" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg></button><button type="button" role="radio" aria-checked="true" aria-label="En bas à droite" title="En bas à droite" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg></button></div>
+      </div>
+      <div class="grp">
+        <span class="lab" id="tai">Taille</span>
+        <div class="seg" role="radiogroup" aria-labelledby="tai"><button type="button" role="radio" aria-checked="false" class="">Petite</button><button type="button" role="radio" aria-checked="true" class="on">Moyenne</button><button type="button" role="radio" aria-checked="false" class="">Grande</button></div>
+      </div>
+      <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Modifiable aussi dans l’éditeur, après la capture.</p>
+    </div>
+    <div class="bar" role="toolbar" aria-label="Capture vidéo">
+      <span class="dot"></span><span class="nm">Vidéo</span><span class="pill">00:42</span>
+      <span class="note">3 clics repérés</span>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Micro</button>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Son de l’onglet</button>
+      <button type="button" class="cam on" aria-haspopup="dialog" aria-expanded="true" aria-label="Webcam : en bas à droite, moyenne"><span class="vig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" class="ico" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+      <button type="button" class="fin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Terminer</button>
+    </div></div>
+    </div>
+  </figure>
+  <figure class="scene" data-theme="light">
+    <figcaption>C · Clair · webcam refusée ou absente</figcaption>
+    <div class="page">
+      <div class="app"><i></i><b>ExempleCRM</b><span>Accueil</span><span>Clients</span></div>
+      <div class="content"><h2>Clients</h2><div class="card">acme.example · 12 fiches</div></div>
+      <div class="dock">
+    <div class="bar" role="toolbar" aria-label="Capture vidéo">
+      <span class="dot"></span><span class="nm">Vidéo</span><span class="pill">00:42</span>
+      <span class="note">3 clics repérés</span>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Micro</button>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Son de l’onglet</button>
+      <button type="button" class="cam" aria-haspopup="dialog" aria-expanded="false" aria-label="Webcam indisponible"><span class="vig off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/></svg></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" class="ico" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+      <button type="button" class="fin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Terminer</button>
+    </div></div>
+    </div>
+  </figure>
+  <figure class="scene" data-theme="dark">
+    <figcaption>C · Sombre · webcam refusée ou absente</figcaption>
+    <div class="page">
+      <div class="app"><i></i><b>ExempleCRM</b><span>Accueil</span><span>Clients</span></div>
+      <div class="content"><h2>Clients</h2><div class="card">acme.example · 12 fiches</div></div>
+      <div class="dock">
+    <div class="bar" role="toolbar" aria-label="Capture vidéo">
+      <span class="dot"></span><span class="nm">Vidéo</span><span class="pill">00:42</span>
+      <span class="note">3 clics repérés</span>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Micro</button>
+      <button type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Son de l’onglet</button>
+      <button type="button" class="cam" aria-haspopup="dialog" aria-expanded="false" aria-label="Webcam indisponible"><span class="vig off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/></svg></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" class="ico" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+      <button type="button" class="fin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Terminer</button>
+    </div></div>
+    </div>
+  </figure></div>
+<div class="notes">
+<h2>Règles</h2>
+<ul>
+<li><b>Place</b> : le bouton Webcam suit « Son de l’onglet », avant le filet. Il n'existe que si la webcam est activée dans les réglages (« Webcam dans un coin »).</li>
+<li><b>Bouton</b> : la vignette ronde de 32 px est le bouton (2 px de marge dans les 36 px), suivie d'un chevron de 14 px. Contour de 2 px (blanc sur fond sombre, blanc sur fond clair avec l'ombre). <code>aria-haspopup="dialog"</code>, <code>aria-expanded</code>, nom : « Webcam : en bas à droite, moyenne ».</li>
+<li><b>Menu</b> : s'ouvre au-dessus de la barre, aligné sur le bouton, largeur 264 px, rayon 16 px, ombre de la barre. En-tête : vignette de 40 px, « Webcam », « Visible dans la vidéo ».</li>
+<li><b>Position</b> : grille de 2 × 2 boutons de 52 × 32 px, flèches <code>arrow-up-left</code>, <code>arrow-up-right</code>, <code>arrow-down-left</code>, <code>arrow-down-right</code>. Groupe radio : flèches du clavier, infobulle et nom « En bas à droite »… Par défaut : en bas à droite.</li>
+<li><b>Taille</b> : segmenté Petite · Moyenne · Grande (32 px de haut), groupe radio. Par défaut : Moyenne. Choix actif : <code>--fdb-seg-on-bg</code> / <code>--fdb-seg-on-fg</code>, comme les segments existants de la barre.</li>
+<li><b>Effet</b> : pris en compte tout de suite, sans bouton Valider. Le choix fixe la position et la taille de la bulle dans la vidéo ; on peut le changer ensuite dans l’éditeur (§1, point 2). Le menu est centré sur le bouton, sans sortir de l'écran. Échap ou un clic hors du menu le ferme ; le focus revient au bouton. Tab parcourt Position puis Taille.</li>
+<li><b>Webcam refusée ou absente</b> : vignette grise avec <code>video-off</code>, nom « Webcam indisponible » ; le menu dit pourquoi (message P0 existant) au lieu des réglages.</li>
+<li><b>Pied</b> : « Modifiable aussi dans l’éditeur, après la capture. » (12 px, atténué, icône <code>info</code>).</li>
+</ul>
+</div>
+</body></html>
