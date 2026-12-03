@@ -44,6 +44,8 @@ jobs:
         run: pnpm check:migrations
       - name: Règles de sécurité copiées dans les fonctions Edge identiques à leur original (données personnelles, nettoyage du HTML)
         run: pnpm check:parite
+      - name: Faux Supabase des e2e, chaque RPC, table et fonction Edge servie existe dans la vraie base
+        run: pnpm check:faux
       - name: Aucune barre de couleur à gauche des blocs
         run: node scripts/check-left-bars.mjs
       - name: Feuilles de style, aucun nouvel écart (une classe par fichier, fd-* dans packages/ui, taille)
