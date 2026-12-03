@@ -15,7 +15,7 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
 | `barre-webcam-indisponible` | §1b : pas de caméra, vignette grise, le menu dit pourquoi |
 | `panneau-webcam`, `panneau-webcam-masquee` | Éditeur, section Webcam du panneau (maquette D et E) : Afficher, Position, Taille ; masquée : lignes inactives et note |
 | `frise-webcam`, `frise-webcam-masquee` | Frise, ligne Webcam de 20 px (maquette F et G) ; masquée : barre hachurée, « Masquée » sous l'étiquette |
-| `exports/mp4-tl-m` … `exports/mp4-br-m` | §1d : image extraite du MP4 (1 280 × 720), bulle incrustée aux 4 coins, taille Moyenne |
+| `exports/mp4-tl-m` … `exports/mp4-br-m` | §1d : image extraite du MP4 en « Taille d’origine · 720p » (640 × 400, rapport de la vidéo, sans bande), bulle incrustée aux 4 coins, taille Moyenne |
 | `exports/gif-tl-m` … `exports/gif-br-m` | §1d : image extraite du GIF (640 px), étape vidéo : première image avec la bulle |
 | `exports/mp4-masquee` | §1d : webcam masquée, aucune bulle dans le MP4 |
 
@@ -31,7 +31,8 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
 
 ## Vérifications
 
-- `e2e/export-webcam.e2e.cjs` (CI, part 4 ; ffmpeg), 34 contrôles : pour chaque coin, une image extraite du MP4 et
+- `e2e/export-webcam.e2e.cjs` (CI, part 4 ; ffmpeg), 36 contrôles : MP4 en taille d'origine au rapport de la source
+  (± 0,01) et sans colonne ni ligne de bord unie ; pour chaque coin, une image extraite du MP4 et
   une du GIF ; disque de la webcam d'essai (violet uni) au coin choisi, diamètre de 22 % du petit côté (± 4 px),
   marge de 3 %, contour blanc, rien aux trois autres coins ; webcam masquée : aucune bulle. Contre-épreuve : bulle
   non dessinée, 8 contrôles en échec.

@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Accessibility,
@@ -18,7 +18,8 @@ import {
   MP4_FORMATS,
   canEncodeVideo,
   mp4Duration,
-  mp4Format,
+  mp4HasBars,
+  mp4Size,
   type Mp4Format,
   type Mp4Options,
   type Subtitles,
@@ -66,6 +67,13 @@ export function Options(p: {
     { key: 'mp4', icon: <Film aria-hidden="true" />, off: !videoOk },
   ];
   const { mp4x, setMp4x } = p;
+  // Taille réelle de la vidéo : rapport de la première étape exportée (milliers séparés par U+00A0 en français) ;
+  // une étape vidéo n'a pas ses dimensions dans le manifeste : lues dans le fichier (métadonnées seulement)
+  const first = demo?.steps[p.mp4Opts?.from ?? 0];
+  const videoDims = useVideoDims(first?.video?.url);
+  const vsize = mp4Size(mp4x.format, first?.video ? videoDims : first);
+  const num = (x: number) => x.toLocaleString(i18n.language).replace(/\u202f/g, '\u00a0');
+  const sizeText = `${num(vsize.w)} × ${num(vsize.h)}`;
   const sw = (
     label: string,
     help: string | null,
@@ -251,6 +259,7 @@ export function Options(p: {
                   </label>
                   <Select
                     id={`${p.id}-vfmt`}
+                    aria-describedby={`${p.id}-vfmt-h`}
                     value={mp4x.format}
                     onChange={(e) => setMp4x({ ...mp4x, format: e.target.value as Mp4Format })}
                   >
@@ -260,6 +269,11 @@ export function Options(p: {
                       </option>
                     ))}
                   </Select>
+                  {/* VIDEO-ZOOM-01 §4 (choix A) : vraie taille de la vidéo ; bandes seulement en Carré et Vertical */}
+                  <p className="fd-help" id={`${p.id}-vfmt-h`}>
+                    {t('export.vfmtHelp', { size: sizeText })}
+                    {mp4HasBars(mp4x.format) && ` ${t('export.vfmtBars')}`}
+                  </p>
                 </div>
               ) : (
                 <div className="fd-field">
@@ -458,13 +472,30 @@ export function Options(p: {
                 }
               : undefined
           }
-          caption={
-            p.fmt === 'mp4'
-              ? `${mp4Format(mp4x.format).w.toLocaleString(i18n.language)} × ${mp4Format(mp4x.format).h.toLocaleString(i18n.language)}`
-              : undefined
-          }
+          caption={p.fmt === 'mp4' ? sizeText : undefined}
         />
       )}
     </>
   );
+}
+
+/** Dimensions d'une vidéo (métadonnées seulement) ; null tant qu'elles ne sont pas lues. */
+function useVideoDims(url: string | undefined): { width: number; height: number } | null {
+  const [dims, setDims] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    setDims(null);
+    if (!url) return;
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.crossOrigin = 'anonymous';
+    v.muted = true;
+    v.onloadedmetadata = () => setDims({ width: v.videoWidth, height: v.videoHeight });
+    v.src = url;
+    return () => {
+      v.onloadedmetadata = null;
+      v.removeAttribute('src');
+      v.load();
+    };
+  }, [url]);
+  return dims;
 }

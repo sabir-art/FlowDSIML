@@ -1162,3 +1162,13 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **`ExportDialog.tsx` (917 lignes) n'a pas grandi** : `loadVideo` et `seekVideo` composent l'image eux-mêmes
   (`exportMedia.ts`), trois lignes remplacées dans le dialogue.
 - **ffmpeg dans la CI** pour extraire une image des fichiers produits (installé par l'étape s'il manque).
+
+## 2026-12-03 · VIDEO-ZOOM-01 §4 : MP4 en taille d'origine (choix A de l'UX)
+
+- **Source** : la première étape exportée. Une étape vidéo n'a pas ses dimensions dans le manifeste : l'aide du
+  menu les lit dans le fichier (métadonnées seulement), l'export dans la vidéo chargée ; les deux donnent la même
+  taille.
+- **Largeur plafonnée à 3 840 px** (limite des encodeurs H.264 courants), rapport gardé.
+- **Fond uni** autour d'une étape d'un autre rapport : valeur claire de `--fd-color-canvas-editor` (#E6EBF1), un
+  test vérifie qu'elle suit le jeton. Le fond s'applique à tous les formats (Carré et Vertical compris).
+- **Format choisi non gardé** d'une ouverture à l'autre (comme avant) : pas d'ancienne valeur à convertir.
