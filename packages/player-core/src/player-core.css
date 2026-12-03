@@ -275,3 +275,21 @@
     transition: none;
   }
 }
+/* VIDEO-ZOOM-01 §1 : bulle webcam par-dessus la vidéo (lecteur et canevas de l'éditeur) ; taille et place calculées
+   par webcamBubble(). Cercle, contour de 3 px blanc à 90 %, ombre de la spec. */
+.p-cam {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  background: #000;
+  pointer-events: none;
+}
+.p-cam video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
