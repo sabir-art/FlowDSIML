@@ -20,7 +20,6 @@
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
-const path = require('path');
 const { CAS, capturer } = require('./etat-html.cjs');
 const BANC = 'http://localhost:54410';
 const SHOTS = process.env.SHOTS_DIR;

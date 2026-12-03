@@ -12,7 +12,6 @@ const { seedExport, openExportFromShare } = require('./export-data.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
-const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
 (async () => {
   const b = await chromium.launch({

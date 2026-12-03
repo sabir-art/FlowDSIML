@@ -319,6 +319,7 @@ function seedDistribute(s, { published = true } = {}) {
     await lms.evaluate(() => {
       document.getElementById('sco').src = 'about:blank';
     });
+    /* global calls, data -- variables de la page du faux LMS, lues depuis cette page */
     await lms.waitForFunction(() => calls.includes('LMSFinish') || calls.includes('Terminate'));
     return { lms, calls: await lms.evaluate(() => calls), data: await lms.evaluate(() => data), outside };
   }

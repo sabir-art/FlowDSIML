@@ -9,7 +9,6 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
-const N = ' ';
 const W = 1100;
 const VH = 750;
 const TOP = 600;
@@ -68,7 +67,7 @@ ${Array.from({ length: 9 }, (_, i) => `<div class="row">Rapport ${i + 1} · Équ
   };
 
   const state = seed();
-  const [s1, s2] = state.tables.steps;
+  const [s1] = state.tables.steps;
   const ws = s1.workspace_id;
   Object.assign(s1, {
     title: 'Nommer le rapport',
