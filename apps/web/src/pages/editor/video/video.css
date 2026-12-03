@@ -242,9 +242,14 @@
 .vd-wave svg {
   position: relative;
 }
-/* La barre Webcam fait office de fond de sa ligne : la bande du passage coupé se voit par-dessus (12 %, lisible) */
+/* La barre Webcam fait office de fond de sa ligne : la bande du passage coupé se voit par-dessus (12 %, lisible).
+   Son fond reste sous la bande, son icône et son texte passent au-dessus (la barre ne crée pas son propre plan). */
 .vd-camlane > .vd-cambar {
-  z-index: 0;
+  z-index: auto;
+}
+.vd-camlane > .vd-cambar > * {
+  position: relative;
+  z-index: 2;
 }
 /* La tête de lecture reste au-dessus de la bande et des contenus */
 .vd-lanes > .vd-head {
@@ -449,7 +454,7 @@ dialog.vd-dialog .modal-body {
   right: 0;
   left: 0;
   height: 20px;
-  transform: translateY(-50%);
+  margin-top: -10px;
   display: flex;
   align-items: center;
   gap: 6px;
