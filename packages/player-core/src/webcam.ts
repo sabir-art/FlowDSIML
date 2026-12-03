@@ -74,3 +74,54 @@ export function syncWebcam(main: HTMLVideoElement, cam: HTMLVideoElement): () =>
     for (const [e, f] of on) main.removeEventListener(e, f);
   };
 }
+
+type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+/**
+ * VIDEO-ZOOM-01 §1d : bulle incrustée dans une image d'export (w × h, pixels de la vidéo). Même calcul que la bulle
+ * composée (webcamBubble) ; contour blanc à 90 % et ombre de la spec, proportionnés à la bulle (3 px et 4/16 px
+ * pour une bulle de 150 px, jamais moins de 3 px de contour). Image de la webcam recadrée au centre (cover).
+ */
+export function drawWebcamBubble(
+  ctx: Ctx2D,
+  cam: CanvasImageSource,
+  camW: number,
+  camH: number,
+  w: number,
+  h: number,
+  size: WebcamSize = 'm',
+  pos: WebcamPos = 'br',
+): WebcamBox {
+  const b = webcamBubble(w, h, size, pos);
+  const r = b.d / 2;
+  const cx = b.left + r;
+  const cy = b.top + r;
+  const k = b.d / 150;
+  const line = Math.max(3, Math.round(3 * k));
+  ctx.save();
+  // Ombre : 0 4px 16px rgb(0 0 0 / 0.25)
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+  ctx.shadowBlur = 16 * k;
+  ctx.shadowOffsetY = 4 * k;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#000';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  const side = Math.min(camW, camH);
+  if (side > 0) ctx.drawImage(cam, (camW - side) / 2, (camH - side) / 2, side, side, b.left, b.top, b.d, b.d);
+  ctx.restore();
+  // Contour à l'intérieur du cercle (comme la bordure de .p-cam)
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - line / 2, 0, Math.PI * 2);
+  ctx.lineWidth = line;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.stroke();
+  ctx.restore();
+  return b;
+}

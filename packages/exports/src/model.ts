@@ -23,8 +23,16 @@ export interface ExportStep {
     | { type: 'typing'; text: string; field: { x: number; y: number; w: number; h: number } | null }
     | { type: 'scroll'; direction: 'down' | 'up'; distance: number; duration: number }
     | null;
-  /** L25-11 : étape vidéo (L21) : fichier, durée, passages coupés au montage (ms). */
-  video?: { url: string; durationMs: number; cuts: Array<{ from: number; to: number }> } | null;
+  /**
+   * L25-11 : étape vidéo (L21) : fichier, durée, passages coupés au montage (ms). VIDEO-ZOOM-01 §1d : bulle webcam
+   * incrustée dans les exports, seulement si elle est affichée.
+   */
+  video?: {
+    url: string;
+    durationMs: number;
+    cuts: Array<{ from: number; to: number }>;
+    webcam?: { url: string; pos: 'tl' | 'tr' | 'bl' | 'br'; size: 's' | 'm' | 'l' } | null;
+  } | null;
   /** L25-05 : capture pleine page (URL lisible), position de départ et hauteur de la fenêtre (px). */
   fullPage?: { url: string; width: number; height: number; top: number; viewportHeight: number } | null;
   /** L29-04 : type d'étape, chapitre et transcription (voix off, sinon sous-titres de la vidéo). */
@@ -94,7 +102,14 @@ export function stepsFromManifest(m: Manifest): ExportStep[] {
       transcript: applyVariables(transcript, {}, defaults).trim(),
       video:
         s.kind === 'video' && s.video
-          ? { url: s.video.url, durationMs: s.video.durationMs, cuts: s.video.cuts }
+          ? {
+              url: s.video.url,
+              durationMs: s.video.durationMs,
+              cuts: s.video.cuts,
+              webcam: s.video.webcam?.show
+                ? { url: s.video.webcam.url, pos: s.video.webcam.pos, size: s.video.webcam.size }
+                : null,
+            }
           : null,
       zoom: s.zoom ? { x: s.zoom.x, y: s.zoom.y, scale: s.zoom.scale } : null,
       animation:
