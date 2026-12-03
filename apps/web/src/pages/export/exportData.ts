@@ -30,7 +30,12 @@ export async function loadExportSource(demoId: string): Promise<ExportSource> {
   const rel = [
     ...new Set(
       steps
-        .flatMap((s) => [s.imageUrl, s.fullPage?.url ?? null, s.video?.url ?? null])
+        .flatMap((s) => [
+          s.imageUrl,
+          s.fullPage?.url ?? null,
+          s.video?.url ?? null,
+          s.video?.webcam?.url ?? null,
+        ])
         .filter((u): u is string => !!u && !/^(https?:|data:|blob:)/.test(u)),
     ),
   ];
@@ -69,7 +74,18 @@ export async function loadExportSource(demoId: string): Promise<ExportSource> {
           ...s,
           imageUrl: s.imageUrl ? sign(s.imageUrl) : null,
           fullPage: s.fullPage && full ? { ...s.fullPage, url: full } : null,
-          video: s.video && sign(s.video.url) ? { ...s.video, url: sign(s.video.url)! } : null,
+          video:
+            s.video && sign(s.video.url)
+              ? {
+                  ...s.video,
+                  url: sign(s.video.url)!,
+                  // VIDEO-ZOOM-01 §1d : fichier de la bulle webcam, signé comme la vidéo (illisible : pas de bulle)
+                  webcam:
+                    s.video.webcam && sign(s.video.webcam.url)
+                      ? { ...s.video.webcam, url: sign(s.video.webcam.url)! }
+                      : null,
+                }
+              : null,
         };
       }),
     },
