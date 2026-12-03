@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { BellRing, Download, RefreshCw, Trash2, X } from 'lucide-react';
 import { Button, Select } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { learnerDetail, setLearnerStructure, setShareLinkCohort } from './api';
 import { formatDate, formatDateTime } from '../../lib/format';
 import { initials } from '../../lib/initials';
 import { canRemind, type LearnerRow, type ProgressData, type RawLearner } from './progress';
@@ -58,9 +58,7 @@ export function LearnerDrawer({
   const l = row.raw;
   useEffect(() => {
     let alive = true;
-    void supabase
-      .rpc('learner_detail', { p_learner: l.id })
-      .then(({ data: d }) => alive && setDetail(d as unknown as Detail));
+    void learnerDetail(l.id).then(({ data: d }) => alive && setDetail(d as unknown as Detail));
     return () => {
       alive = false;
     };
@@ -141,10 +139,7 @@ export function LearnerDrawer({
               size="sm"
               value={l.structureId ?? ''}
               onChange={async (e) => {
-                await supabase
-                  .from('learners')
-                  .update({ structure_id: e.target.value || null })
-                  .eq('id', l.id);
+                await setLearnerStructure(l.id, e.target.value || null);
                 await onChanged();
               }}
             >
@@ -327,7 +322,7 @@ function GroupField({
   const save = async () => {
     const v = value.trim().replace(/\s+/g, ' ').slice(0, COHORT_MAX);
     if (v === (learner.group ?? '')) return;
-    const { error } = await supabase.from('share_links').update({ cohort: v }).eq('id', learner.linkId!);
+    const { error } = await setShareLinkCohort(learner.linkId!, v);
     if (!error) {
       setSaved(true);
       await onChanged();

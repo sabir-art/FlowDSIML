@@ -8,7 +8,15 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BarChart3, CircleAlert, ExternalLink, Lock, MessageSquare, Send, UserPlus } from 'lucide-react';
 import { Button, Modal, StatusBadge } from '@flowdsiml/ui';
-import { supabase } from '../../../lib/supabase';
+import {
+  slackAlerts,
+  slackIsConnected,
+  slackInfo,
+  slackQueueTest,
+  slackRemove,
+  slackSendTest,
+  slackSet,
+} from './api';
 import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
 
@@ -20,7 +28,7 @@ export const slackUrlOk = (u: string) =>
 const SLACK_HELP = 'https://api.slack.com/messaging/webhooks';
 
 export async function slackConnected(ws: string): Promise<boolean> {
-  const { data, error } = await supabase.rpc('slack_webhook_connected', { p_ws: ws });
+  const { data, error } = await slackIsConnected(ws);
   return !error && data === true;
 }
 
@@ -28,14 +36,12 @@ type Info = { connected: boolean; masked?: string; alerts?: boolean };
 
 /** Envoie le message de test de l'adresse enregistrée. Rend la clé du message d'erreur, ou null. */
 async function sendTest(ws: string): Promise<string | null> {
-  const queued = await supabase.rpc('slack_webhook_test', { p_ws: ws });
+  const queued = await slackQueueTest(ws);
   if (queued.error || typeof queued.data !== 'number')
     return queued.error?.message.includes('SLACK_RATE')
       ? 'integrations.slack.testRate'
       : 'integrations.slack.testKo';
-  const sent = await supabase.functions.invoke<{ ok: boolean }>('webhooks-dispatch', {
-    body: { slack_test: queued.data },
-  });
+  const sent = await slackSendTest(queued.data);
   return !sent.error && sent.data?.ok ? null : 'integrations.slack.testKo';
 }
 
@@ -66,7 +72,7 @@ export function SlackDialog({
   const field = useRef<HTMLInputElement>(null);
 
   const load = async () => {
-    const { data, error } = await supabase.rpc('slack_webhook_info', { p_ws: ws });
+    const { data, error } = await slackInfo(ws);
     if (error || !data) return;
     const i = data as Info;
     setInfo(i);
@@ -97,15 +103,15 @@ export function SlackDialog({
       field.current?.focus();
       return;
     }
-    const { error } = await supabase.rpc('slack_webhook_set', { p_ws: ws, p_url: v });
+    const { error } = await slackSet(ws, v);
     if (error) {
       setErr('integrations.slack.urlError');
       return;
     }
-    if (!alerts) await supabase.rpc('slack_webhook_alerts', { p_ws: ws, p_on: false });
+    if (!alerts) await slackAlerts(ws, false);
     const ko = await sendTest(ws);
     if (ko) {
-      await supabase.rpc('slack_webhook_remove', { p_ws: ws });
+      await slackRemove(ws);
       setErr(ko === 'integrations.slack.testRate' ? ko : 'integrations.slack.connectKo');
       field.current?.focus();
       return;
@@ -162,7 +168,7 @@ export function SlackDialog({
                     danger: true,
                   });
                   if (!yes) return;
-                  await supabase.rpc('slack_webhook_remove', { p_ws: ws });
+                  await slackRemove(ws);
                   await onChanged();
                   setInfo({ connected: false });
                   setAlerts(true);
@@ -186,7 +192,7 @@ export function SlackDialog({
                   variant="primary"
                   disabled={!dirty || busy}
                   onClick={run(async () => {
-                    await supabase.rpc('slack_webhook_alerts', { p_ws: ws, p_on: alerts });
+                    await slackAlerts(ws, alerts);
                     await load();
                     toast(t('common.saved'));
                   })}

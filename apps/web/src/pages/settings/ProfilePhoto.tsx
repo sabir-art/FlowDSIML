@@ -11,7 +11,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEve
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Crop } from 'lucide-react';
 import { Button, Modal, Slider } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { removeFiles, updateProfile, uploadAvatar } from './api';
 import { check } from '../../lib/useAction';
 import { useAuth } from '../../auth/AuthProvider';
 import { initials } from '../../lib/initials';
@@ -47,11 +47,9 @@ export function ProfilePhoto() {
   async function save(blob: Blob) {
     if (!user) return;
     const next = `${user.id}/${crypto.randomUUID()}.webp`;
-    check(
-      await supabase.storage.from('avatars').upload(next, blob, { contentType: 'image/webp', upsert: false }),
-    );
-    check(await supabase.from('profiles').update({ avatar_path: next }).eq('id', user.id));
-    if (path) await supabase.storage.from('avatars').remove([path]);
+    check(await uploadAvatar(next, blob));
+    check(await updateProfile(user.id, { avatar_path: next }));
+    if (path) await removeFiles('avatars', [path]);
     setAvatarPath(user.id, next);
     await refreshProfile();
     toast(t('profile.photo.saved'));
@@ -61,8 +59,8 @@ export function ProfilePhoto() {
     if (!user || !path) return;
     setBusy(true);
     try {
-      check(await supabase.from('profiles').update({ avatar_path: null }).eq('id', user.id));
-      await supabase.storage.from('avatars').remove([path]);
+      check(await updateProfile(user.id, { avatar_path: null }));
+      await removeFiles('avatars', [path]);
       setAvatarPath(user.id, null);
       await refreshProfile();
       toast(t('profile.photo.removed'));

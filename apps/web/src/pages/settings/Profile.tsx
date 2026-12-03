@@ -1,7 +1,7 @@
 import { SettingsShell } from './SettingsShell';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../lib/supabase';
+import { accountDeletionCheck, signInWithPassword, updateProfile, updateUser } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
 import { PasswordError, PasswordMatch, PasswordMeter, PasswordRules } from '../../components/PasswordField';
@@ -57,7 +57,7 @@ export function Profile() {
   };
   useEffect(() => {
     let alive = true;
-    void supabase.rpc('account_deletion_check').then(({ data, error }) => {
+    void accountDeletionCheck().then(({ data, error }) => {
       if (!alive) return;
       const known = !error && typeof (data as { hasPassword?: unknown } | null)?.hasPassword === 'boolean';
       // Sans réponse : le champ est demandé (le serveur reste juge)
@@ -83,7 +83,7 @@ export function Profile() {
   async function saveProfile(e: FormEvent) {
     e.preventDefault();
     await info.run(async () => {
-      check(await supabase.from('profiles').update({ full_name: fullName, locale }).eq('id', user!.id));
+      check(await updateProfile(user!.id, { full_name: fullName, locale }));
       void setLocale(locale);
       await refreshProfile();
       toast(t('workspace.saved'));
@@ -113,15 +113,10 @@ export function Profile() {
       if (hasPassword) {
         // Le mot de passe actuel est vérifié par une connexion, puis transmis avec la demande : le serveur
         // le revérifie quand « exiger le mot de passe actuel » est activé
-        const check2 = await supabase.auth.signInWithPassword({
-          email: user?.email ?? '',
-          password: current,
-        });
+        const check2 = await signInWithPassword(user?.email ?? '', current);
         if (check2.error) return refuseCurrent(t('profile.passwordCurrentWrong'));
       }
-      const res = await supabase.auth.updateUser(
-        hasPassword ? { password, current_password: current } : { password },
-      );
+      const res = await updateUser(hasPassword ? { password, current_password: current } : { password });
       if (res.error && /current password/i.test(res.error.message))
         return refuseCurrent(t('profile.passwordCurrentWrong'));
       // Refus du serveur (trop court, caractères manquants, identique à l'actuel…) : sous le champ

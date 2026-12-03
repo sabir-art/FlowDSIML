@@ -6,7 +6,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { assignableRoles, type Role } from '@flowdsiml/core';
 import type { Tables, WorkspaceRole } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import {
+  countDemosBy,
+  deleteInvitation,
+  membersOf,
+  pendingInvitationRequests,
+  pendingInvitations,
+  removeMember,
+  setInvitationRole,
+  setMemberRole,
+  workspaceUsage,
+} from './api';
 import { check, useAction } from '../../lib/useAction';
 import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -72,20 +82,11 @@ export function Members() {
   const load = useCallback(async () => {
     // Tout est chargé avant l'affichage : membres et invitations arrivent ensemble (pas de saut)
     const [m, u, i, r] = await Promise.all([
-      supabase.rpc('list_members', { p_workspace: ws.id }),
-      supabase.rpc('workspace_usage', { p_workspace: ws.id }),
-      canManage
-        ? supabase
-            .from('invitations')
-            .select('*')
-            .eq('workspace_id', ws.id)
-            .is('accepted_at', null)
-            .order('created_at', { ascending: false })
-        : Promise.resolve({ data: [] as Tables<'invitations'>[] }),
+      membersOf(ws.id),
+      workspaceUsage(ws.id),
+      canManage ? pendingInvitations(ws.id) : Promise.resolve({ data: [] as Tables<'invitations'>[] }),
       // INVITE-01 §7.1 : demandes de renvoi en attente (« Demande reçue »)
-      canManage
-        ? supabase.rpc('invitation_requests_pending', { p_workspace: ws.id })
-        : Promise.resolve({ data: [] }),
+      canManage ? pendingInvitationRequests(ws.id) : Promise.resolve({ data: [] }),
     ]);
     const us = u.data as unknown as { limits: { members: number | null } } | null;
     setMembers((m.data ?? []) as MemberRow[]);
@@ -121,16 +122,7 @@ export function Members() {
     const self = m.user_id === user?.id;
     const label = m.full_name || m.email;
     // PRM-05 : nombre de démos créées par ce membre (elles restent dans le workspace)
-    const demos = self
-      ? null
-      : (
-          await supabase
-            .from('demos')
-            .select('id', { count: 'exact', head: true })
-            .eq('workspace_id', ws.id)
-            .eq('created_by', m.user_id)
-            .is('deleted_at', null)
-        ).count;
+    const demos = self ? null : (await countDemosBy(ws.id, m.user_id)).count;
     const first = (m.full_name || '').trim().split(/\s+/)[0] || m.email;
     if (
       !(await ask({
@@ -146,7 +138,7 @@ export function Members() {
     )
       return;
     void run(async () => {
-      check(await supabase.from('members').delete().eq('workspace_id', ws.id).eq('user_id', m.user_id));
+      check(await removeMember(ws.id, m.user_id));
       if (self) await reloadWs();
       else await load();
     });
@@ -157,9 +149,7 @@ export function Members() {
   // Décision UX du 22/11 : le rôle change tout de suite, un toast le confirme (« Rôle de Bob Martin : Admin. »)
   const setRoleOf = (m: MemberRow, role: WorkspaceRole) =>
     void run(async () => {
-      check(
-        await supabase.from('members').update({ role }).eq('workspace_id', ws.id).eq('user_id', m.user_id),
-      );
+      check(await setMemberRole(ws.id, m.user_id, { role }));
       toast(t('members.roleChanged', { name: m.full_name || m.email, role: t(`roles.${role}`) }));
       await load();
     });
@@ -173,7 +163,7 @@ export function Members() {
   /** Rôle d'une invitation en attente : même geste que pour un membre, même toast. */
   const setInviteRole = (i: Tables<'invitations'>, role: WorkspaceRole) =>
     void run(async () => {
-      check(await supabase.rpc('set_invitation_role', { p_invitation: i.id, p_role: role }));
+      check(await setInvitationRole({ p_invitation: i.id, p_role: role }));
       toast(t('members.roleChanged', { name: i.email, role: t(`roles.${role}`) }));
       await load();
     });
@@ -338,7 +328,7 @@ export function Members() {
                     });
                     if (!yes) return;
                     await run(async () => {
-                      check(await supabase.from('invitations').delete().eq('id', i.id));
+                      check(await deleteInvitation(i.id));
                       await load();
                     }, t('members.inviteRemoved'));
                   })()

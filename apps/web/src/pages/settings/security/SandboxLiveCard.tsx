@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert } from 'lucide-react';
-import { supabase } from '../../../lib/supabase';
+import { sandboxLiveAllowed, setSandboxLive } from './api';
 import { check } from '../../../lib/useAction';
 import { errorMessage } from '../../../lib/errors';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
@@ -28,7 +28,7 @@ export function SandboxLiveCard() {
 
   useEffect(() => {
     let alive = true;
-    void supabase.rpc('sandbox_live_allowed', { p_ws: ws.id }).then(({ data, error: e }) => {
+    void sandboxLiveAllowed(ws.id).then(({ data, error: e }) => {
       if (!alive || e) return;
       setSaved(data !== false);
       setDraft(data !== false);
@@ -42,7 +42,7 @@ export function SandboxLiveCard() {
     setBusy(true);
     setError(null);
     try {
-      check(await supabase.rpc('set_sandbox_live', { p_ws: ws.id, p_on: draft }));
+      check(await setSandboxLive(ws.id, draft));
       setSaved(draft);
       toast(t('sandboxLive.saved'));
     } catch (e) {

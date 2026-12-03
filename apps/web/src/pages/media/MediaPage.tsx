@@ -26,7 +26,7 @@ import { Menu, endCheck } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { QuotaDialog } from '../../components/QuotaDialog';
-import { supabase } from '../../lib/supabase';
+import { mediaFileDemos } from './api';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { mediaUrl, sizeLabel } from '../../components/media/MediaLibrary';
 import {
@@ -112,7 +112,7 @@ export function MediaPage() {
     if (yes && !(await m.remove(f.id))) toast(t('media.error'), undefined, { tone: 'warning' });
   };
   const showDemos = async (f: MediaFile) => {
-    const { data } = await supabase.rpc('media_file_demos', { p_id: f.id });
+    const { data } = await mediaFileDemos(f.id);
     setUsedBy({ file: f, demos: (data ?? []) as Array<{ id: string; title: string }> });
   };
   const download = (f: MediaFile) => {

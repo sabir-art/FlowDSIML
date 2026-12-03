@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, EyeOff, WifiOff } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { remotePair, remoteState } from './api';
 import { clock, noteLines } from './present';
 import { openRemote, type RemoteLink, type RemoteMessage } from './remote';
 import './present.css';
@@ -55,7 +55,7 @@ export function RemotePhone() {
     pairing.current = true;
     setPhase('pairing');
     setErr(null);
-    const { data: r } = await supabase.rpc('present_remote_pair', { p_id: id, p_code: c });
+    const { data: r } = await remotePair(id, c);
     const res = r as ({ status: string; token: string; channel: string } & Payload) | null;
     pairing.current = false;
     if (!res || res.status !== 'ok') {
@@ -81,7 +81,7 @@ export function RemotePhone() {
       tok = null;
     }
     if (tok) {
-      void supabase.rpc('present_remote_state', { p_token: tok }).then(({ data: r }) => {
+      void remoteState(tok).then(({ data: r }) => {
         const res = r as ({ status: string; channel: string } & Payload) | null;
         if (res?.status === 'ok') {
           setData({ title: res.title, notes: res.notes, steps: res.steps });

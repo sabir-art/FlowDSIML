@@ -6,7 +6,7 @@
  * identifiant : un message reçu deux fois n'est traité qu'une fois.
  */
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { supabase } from '../../lib/supabase';
+import { closeRemoteChannel, openRemoteChannel } from './api';
 import { REMOTE_ORIGIN } from '../../lib/env';
 
 export type RemoteCmd = 'next' | 'prev' | 'black' | 'end' | 'hello';
@@ -57,7 +57,7 @@ export function openRemote(
   }
   let ch: RealtimeChannel | null = null;
   try {
-    ch = supabase.channel(topic, { config: { broadcast: { self: false } } });
+    ch = openRemoteChannel(topic);
     ch.on('broadcast', { event: 'm' }, ({ payload }) => take(payload as Envelope));
     ch.subscribe((status) => {
       online = status === 'SUBSCRIBED';
@@ -75,7 +75,7 @@ export function openRemote(
     },
     close() {
       bc?.close();
-      if (ch) void supabase.removeChannel(ch);
+      if (ch) void closeRemoteChannel(ch);
     },
     online: () => online || !!bc,
   };

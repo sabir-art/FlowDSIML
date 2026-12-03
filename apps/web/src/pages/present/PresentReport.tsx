@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flag, History } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { reportsOf } from './api';
 import { clock, minSec, verdictOf } from './present';
 
 export interface PresentReportRow {
@@ -24,12 +24,7 @@ export interface PresentReportRow {
 export function usePresentHistory(demoId: string) {
   const [reports, setReports] = useState<PresentReportRow[]>([]);
   const reload = useCallback(async () => {
-    const { data } = await supabase
-      .from('present_reports')
-      .select('id, started_at, duration_s, target_min, mode, notes_changed, steps')
-      .eq('demo_id', demoId)
-      .order('started_at', { ascending: false })
-      .limit(20);
+    const { data } = await reportsOf(demoId);
     setReports((data ?? []) as unknown as PresentReportRow[]);
   }, [demoId]);
   useEffect(() => {

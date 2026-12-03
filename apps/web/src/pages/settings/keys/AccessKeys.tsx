@@ -14,7 +14,7 @@ import { Check, CircleAlert, Copy, KeyRound, Plus } from 'lucide-react';
 import { Alert, Button, Modal, Select, EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { KeysPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
-import { supabase } from '../../../lib/supabase';
+import { apiKeysOf, createApiKey, profileNames, renameApiKey, revokeApiKey } from './api';
 import { SUPABASE_URL } from '../../../lib/env';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { useToast } from '../../../components/Toast';
@@ -68,16 +68,12 @@ export function AccessKeys() {
 
   const load = useCallback(async () => {
     if (!ws) return;
-    const { data } = await supabase
-      .from('api_keys')
-      .select('id, name, scopes, last4, created_by, created_at, expires_at, revoked_at, last_used_at')
-      .eq('workspace_id', ws)
-      .order('created_at', { ascending: false });
+    const { data } = await apiKeysOf(ws);
     const list = (data ?? []) as KeyRow[];
     setKeys(list);
     const ids = [...new Set(list.map((k) => k.created_by).filter((v): v is string => !!v))];
     if (!ids.length) return;
-    const { data: people } = await supabase.from('profiles').select('id, full_name').in('id', ids);
+    const { data: people } = await profileNames(ids);
     setAuthors(Object.fromEntries((people ?? []).map((p) => [p.id, p.full_name ?? ''])));
   }, [ws]);
   useEffect(() => {
@@ -110,7 +106,7 @@ export function AccessKeys() {
       alert: true,
     });
     if (!yes) return;
-    const { error } = await supabase.rpc('revoke_api_key', { p_id: k.id });
+    const { error } = await revokeApiKey(k.id);
     if (error) toast(errorMessage(t, error));
     else toast(t('accessKeys.revoked', { name: k.name }));
     void load();
@@ -393,7 +389,7 @@ function CreateKey({
     if (!clean || none || busy) return;
     setBusy(true);
     setError(null);
-    const { data, error: err } = await supabase.rpc('create_api_key', {
+    const { data, error: err } = await createApiKey({
       p_workspace: ws,
       p_name: clean,
       p_scopes: scopes,
@@ -574,7 +570,7 @@ function RenameKey({ row, onClose, onSaved }: { row: KeyRow; onClose: () => void
     e.preventDefault();
     if (!clean || busy) return;
     setBusy(true);
-    const { error } = await supabase.rpc('rename_api_key', { p_id: row.id, p_name: clean });
+    const { error } = await renameApiKey(row.id, clean);
     setBusy(false);
     if (error) return toast(errorMessage(t, error));
     onSaved();

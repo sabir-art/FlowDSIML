@@ -14,7 +14,25 @@ import {
 } from 'lucide-react';
 import type { Json } from '@flowdsiml/supabase-types';
 import { Alert, Button, ColorSwatch } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import {
+  centerOf,
+  demoAccessOf,
+  demoTagsOf,
+  demosOf,
+  learnersProgress,
+  logoFromMedia,
+  logoPublicUrl,
+  pathModulesOf,
+  pathsOf,
+  publishCenter,
+  removeLogo,
+  saveCenterDraft,
+  setCenterAccess,
+  setCenterPassword,
+  slugAvailable,
+  tagsOf,
+  uploadLogoFile,
+} from './api';
 import { check, useAction } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
 import { PLAYER_URL } from '../../lib/env';
@@ -96,14 +114,14 @@ export function CenterSettings() {
   const load = useCallback(async () => {
     if (!ws) return;
     const [tc, p, m, d, dt, tg, acc, prog] = await Promise.all([
-      supabase.from('training_centers').select('*').eq('workspace_id', ws).maybeSingle(),
-      supabase.from('paths').select('*').eq('workspace_id', ws).order('created_at'),
-      supabase.from('path_modules').select('*').eq('workspace_id', ws).order('position'),
-      supabase.from('demos').select('id, title, status, deleted_at').eq('workspace_id', ws),
-      supabase.from('demo_tags').select('*').eq('workspace_id', ws),
-      supabase.from('tags').select('*').eq('workspace_id', ws),
-      supabase.from('demo_access').select('demo_id, mode, expires_at').eq('workspace_id', ws),
-      supabase.rpc('learners_progress', { p_workspace: ws }),
+      centerOf(ws),
+      pathsOf(ws),
+      pathModulesOf(ws),
+      demosOf(ws),
+      demoTagsOf(ws),
+      tagsOf(ws),
+      demoAccessOf(ws),
+      learnersProgress(ws),
     ]);
     const demos = new Map((d.data ?? []).map((x) => [x.id, x]));
     const tagName = new Map((tg.data ?? []).map((x) => [x.id, x.name]));
@@ -177,7 +195,7 @@ export function CenterSettings() {
     if (!/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/.test(slug)) return setSlugState('invalid');
     setSlugState('checking');
     const id = setTimeout(async () => {
-      const { data } = await supabase.rpc('center_slug_available', { p_slug: slug, p_ws: ws });
+      const { data } = await slugAvailable(slug, ws);
       setSlugState(data ? 'ok' : 'taken');
     }, 300);
     return () => clearTimeout(id);
@@ -189,11 +207,7 @@ export function CenterSettings() {
       clearTimeout(saveTimer.current);
       saveTimer.current = window.setTimeout(async () => {
         if (!/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/.test(nextSlug)) return;
-        const { error: e } = await supabase.rpc('save_center_draft', {
-          p_ws: ws,
-          p_slug: nextSlug,
-          p_draft: next as unknown as Json,
-        });
+        const { error: e } = await saveCenterDraft(ws, nextSlug, next as unknown as Json);
         if (e) {
           if (/SLUG_TAKEN/.test(e.message)) setSlugState('taken');
           return;
@@ -251,13 +265,11 @@ export function CenterSettings() {
   /** §3.1 : logo pris dans la médiathèque. Le serveur le copie ; le chemin rejoint le brouillon du centre. */
   async function pickMediaLogo(file: MediaFile) {
     await run(async () => {
-      const { data, error: e } = await supabase.functions.invoke<{ path: string }>('media', {
-        body: { action: 'logo', id: file.id, target: 'center' },
-      });
+      const { data, error: e } = await logoFromMedia(file.id);
       if (e || !data?.path) throw new Error(t('center.logoFromMediaError'));
       const old = draft.logoPath;
       update({ logoPath: data.path });
-      if (old && old !== data.path) await supabase.storage.from('branding').remove([old]);
+      if (old && old !== data.path) await removeLogo(old);
       toast(t('center.logoSaved'));
     });
   }
@@ -280,14 +292,10 @@ export function CenterSettings() {
         body = new Blob([clean], { type: 'image/svg+xml' });
       }
       const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${ext}`;
-      check(
-        await supabase.storage
-          .from('branding')
-          .upload(path, body, { contentType: body.type || file.type, upsert: true }),
-      );
+      check(await uploadLogoFile(path, body, body.type || file.type));
       const old = draft.logoPath;
       update({ logoPath: path });
-      if (old && old !== path) await supabase.storage.from('branding').remove([old]);
+      if (old && old !== path) await removeLogo(old);
       toast(t('center.logoSaved'));
     });
   }
@@ -300,9 +308,7 @@ export function CenterSettings() {
       </div>
     );
 
-  const logoUrl = draft.logoPath
-    ? supabase.storage.from('branding').getPublicUrl(draft.logoPath).data.publicUrl
-    : null;
+  const logoUrl = draft.logoPath ? logoPublicUrl(draft.logoPath) : null;
   const brand = colorErr ? (draft.brand ?? '#A3195B') : brandInput;
 
   return (
@@ -343,14 +349,8 @@ export function CenterSettings() {
             onClick={() =>
               void run(async () => {
                 clearTimeout(saveTimer.current);
-                check(
-                  await supabase.rpc('save_center_draft', {
-                    p_ws: ws,
-                    p_slug: slug,
-                    p_draft: draft as unknown as Json,
-                  }),
-                );
-                check(await supabase.rpc('publish_center', { p_ws: ws }));
+                check(await saveCenterDraft(ws, slug, draft as unknown as Json));
+                check(await publishCenter(ws));
                 await load();
                 toast(t('center.published'));
               })
@@ -639,7 +639,7 @@ export function CenterSettings() {
                   disabled={!row}
                   onChange={() =>
                     void run(async () => {
-                      check(await supabase.rpc('set_center_access', { p_ws: ws, p_mode: 'link' }));
+                      check(await setCenterAccess(ws, 'link'));
                       await load();
                       toast(t('center.accessSaved'));
                     })
@@ -658,7 +658,7 @@ export function CenterSettings() {
                   disabled={!row || !row.password_changed_at}
                   onChange={() =>
                     void run(async () => {
-                      check(await supabase.rpc('set_center_access', { p_ws: ws, p_mode: 'password' }));
+                      check(await setCenterAccess(ws, 'password'));
                       await load();
                       toast(t('center.accessSaved'));
                     })
@@ -691,14 +691,8 @@ export function CenterSettings() {
                 if (password.length < 8) return;
                 void run(async () => {
                   clearTimeout(saveTimer.current);
-                  check(
-                    await supabase.rpc('save_center_draft', {
-                      p_ws: ws,
-                      p_slug: slug,
-                      p_draft: draft as unknown as Json,
-                    }),
-                  );
-                  check(await supabase.rpc('set_center_password', { p_ws: ws, p_password: password }));
+                  check(await saveCenterDraft(ws, slug, draft as unknown as Json));
+                  check(await setCenterPassword(ws, password));
                   setPassword('');
                   await load();
                   toast(t('center.passwordSaved'));

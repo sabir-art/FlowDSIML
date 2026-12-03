@@ -5,7 +5,20 @@ import type { Tables } from '@flowdsiml/supabase-types';
 import { Button, ColorSwatch } from '@flowdsiml/ui';
 import { SettingsShell } from '../SettingsShell';
 import { MediaLibrary, type MediaFile } from '../../../components/media/MediaLibrary';
-import { supabase } from '../../../lib/supabase';
+import {
+  brandingUrl,
+  defaultStyleImpact,
+  deleteTheme,
+  insertTheme,
+  logoFromMedia,
+  membersOf,
+  removeBranding,
+  setDefaultStyle,
+  themesOf,
+  updateTheme,
+  updateWorkspace,
+  uploadBranding,
+} from './api';
 import { check } from '../../../lib/useAction';
 import { contrastRatio, darkenToContrast, ratioText } from '../../../lib/contrast';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
@@ -49,12 +62,7 @@ export function BrandSettings() {
   async function save() {
     setBusy(true);
     try {
-      check(
-        await supabase
-          .from('workspaces')
-          .update({ brand_primary: vals.primary, brand_accent: vals.accent })
-          .eq('id', ws.id),
-      );
+      check(await updateWorkspace(ws.id, { brand_primary: vals.primary, brand_accent: vals.accent }));
       await reload();
       toast(t('brand.colorsSaved'));
     } finally {
@@ -102,16 +110,12 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
   async function pickMediaFile(file: MediaFile) {
     setErr(null);
     setBusy(true);
-    const { error } = await supabase.functions.invoke('media', {
-      body: { action: 'logo', id: file.id, target: 'workspace' },
-    });
+    const { error } = await logoFromMedia(file.id);
     setBusy(false);
     if (error) return setErr(t('brand.logoFromMediaError'));
     await reload();
   }
-  const url = ws.logo_path
-    ? supabase.storage.from('branding').getPublicUrl(ws.logo_path).data.publicUrl
-    : null;
+  const url = ws.logo_path ? brandingUrl(ws.logo_path) : null;
 
   async function upload(file: File) {
     const e = logoError(file);
@@ -121,10 +125,10 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
     try {
       const ext = file.type === 'image/svg+xml' ? 'svg' : file.type.split('/')[1]!.replace('jpeg', 'jpg');
       const path = `${ws.id}/logo-${crypto.randomUUID()}.${ext}`;
-      check(await supabase.storage.from('branding').upload(path, file, { contentType: file.type }));
+      check(await uploadBranding(path, file, file.type));
       const old = ws.logo_path;
-      check(await supabase.from('workspaces').update({ logo_path: path }).eq('id', ws.id));
-      if (old) void supabase.storage.from('branding').remove([old]);
+      check(await updateWorkspace(ws.id, { logo_path: path }));
+      if (old) void removeBranding(old);
       await reload();
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : String(e2));
@@ -134,8 +138,8 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
   }
   async function remove() {
     const old = ws.logo_path;
-    check(await supabase.from('workspaces').update({ logo_path: null }).eq('id', ws.id));
-    if (old) void supabase.storage.from('branding').remove([old]);
+    check(await updateWorkspace(ws.id, { logo_path: null }));
+    if (old) void removeBranding(old);
     await reload();
   }
   return (
@@ -366,12 +370,12 @@ function StylesSection({ wsId, isAdmin, canCreate }: { wsId: string; isAdmin: bo
   const [deleting, setDeleting] = useState<WsStyle | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('themes').select('*').eq('workspace_id', wsId).order('created_at');
+    const { data } = await themesOf(wsId);
     setRows(data ?? []);
   }, [wsId]);
   useEffect(() => {
     void load();
-    void supabase.rpc('list_members', { p_workspace: wsId }).then(({ data }) => {
+    void membersOf(wsId).then(({ data }) => {
       setNames(Object.fromEntries((data ?? []).map((m) => [m.user_id, m.full_name || m.email])));
     });
   }, [load, wsId]);
@@ -392,7 +396,7 @@ function StylesSection({ wsId, isAdmin, canCreate }: { wsId: string; isAdmin: bo
     });
   const askDefault = (name: string, target: { key?: string; id?: string }) => {
     setMakeDefault({ name, ...target, n: null });
-    void supabase.rpc('default_style_impact', { p_ws: wsId }).then(({ data, error }) => {
+    void defaultStyleImpact(wsId).then(({ data, error }) => {
       if (!error && typeof data === 'number') setMakeDefault((m) => (m ? { ...m, n: data } : m));
     });
   };
@@ -407,7 +411,7 @@ function StylesSection({ wsId, isAdmin, canCreate }: { wsId: string; isAdmin: bo
       )
     )
       return setRenaming({ id, value, err: t('editor.styles.nameTaken') });
-    check(await supabase.from('themes').update({ name: n }).eq('id', id));
+    check(await updateTheme(id, { name: n }));
     setRenaming(null);
     toast(t('editor.styles.renamed', { name: n }));
     void load();
@@ -569,8 +573,8 @@ function StylesSection({ wsId, isAdmin, canCreate }: { wsId: string; isAdmin: bo
           onSave={async (name, tokens) => {
             const json = tokens as unknown as Tables<'themes'>['tokens'];
             if (editing.mode === 'edit' && editing.id)
-              check(await supabase.from('themes').update({ name, tokens: json }).eq('id', editing.id));
-            else check(await supabase.from('themes').insert({ workspace_id: wsId, name, tokens: json }));
+              check(await updateTheme(editing.id, { name, tokens: json }));
+            else check(await insertTheme({ workspace_id: wsId, name, tokens: json }));
             setEditing(null);
             toast(t('brand.styleSaved', { name }));
             void load();
@@ -592,7 +596,7 @@ function StylesSection({ wsId, isAdmin, canCreate }: { wsId: string; isAdmin: bo
         onConfirm={async () => {
           const m = makeDefault!;
           check(
-            await supabase.rpc('set_default_style', {
+            await setDefaultStyle({
               p_ws: wsId,
               p_builtin: m.key ?? null,
               p_theme: m.id ?? null,
@@ -612,23 +616,20 @@ function StylesSection({ wsId, isAdmin, canCreate }: { wsId: string; isAdmin: bo
         onClose={() => setDeleting(null)}
         onConfirm={async () => {
           const d = deleting!;
-          check(await supabase.from('themes').delete().eq('id', d.id));
+          check(await deleteTheme(d.id));
           setDeleting(null);
           void load();
           toast(t('brand.deleted'), {
             label: t('editor.styles.undo'),
             durationMs: 8000,
             onClick: () =>
-              void supabase
-                .from('themes')
-                .insert({
-                  id: d.id,
-                  workspace_id: d.workspace_id,
-                  name: d.name,
-                  tokens: d.tokens,
-                  created_by: d.created_by,
-                })
-                .then(() => load()),
+              void insertTheme({
+                id: d.id,
+                workspace_id: d.workspace_id,
+                name: d.name,
+                tokens: d.tokens,
+                created_by: d.created_by,
+              }).then(() => load()),
           });
         }}
       />

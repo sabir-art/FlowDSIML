@@ -994,8 +994,71 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   sont passés sous 600 lignes avec les lots du dev. Rien à faire.
 - **`PresenterPage.tsx` (757 lignes) non découpé** : un seul composant de 675 lignes.
 
+## 2026-12-02 · Rangement D1 : accès aux données de la zone Apprenants
 
-## 2026-12-03 · VIDEO-ZOOM-01 §1a : bulle webcam, contrat et base
+- **`pages/learners/api.ts`** regroupe les 30 appels à Supabase de la zone. Plus aucun composant de la zone
+  n'importe `lib/supabase`.
+- **Chaque fonction rend la requête telle quelle**, sans `async` ni traitement : une requête Supabase ne part qu'au
+  moment où on l'attend, et les composants l'attendent au même endroit qu'avant. Ni l'ordre ni le moment des
+  requêtes ne changent.
+- **Trois mises à jour d'une formation** (titre, description, ordre imposé) passent par une seule fonction
+  `updatePath(id, modification)` ; de même `updatePathModule` pour la position et le caractère obligatoire.
+- **Preuve** : requêtes reçues par le faux Supabase pendant les e2e `learners`, `learners-manage`,
+  `formation-groupes` et `parcours`, comparées avant et après, bruit retiré (identifiants et dates aléatoires) :
+  131 requêtes de la zone, identiques. Outils rangés dans `docs/tech/chantier-css/donnees/`.
+
+## 2026-12-02 · Rangement D1 : accès aux données de Présentateur et Médiathèque
+
+- **`pages/present/api.ts`** (13 appels : télécommande, canal temps réel, bilans) et **`pages/media/api.ts`**
+  (1 appel). Même méthode que pour Apprenants : la requête est rendue telle quelle.
+- **`pages/export`** : rien à faire, ses cinq appels sont déjà dans `exportData.ts`, qui joue ce rôle.
+- **Jumelage du téléphone** : `remotePair` accepte un identifiant vide et l'envoie tel quel, comme le faisait
+  l'appel d'origine.
+- **Preuve** : requêtes de la zone identiques avant et après pendant `present`, `presenter-l66`, `projecteur` et
+  `media-page`. Pendant `presentateur-complet`, deux écarts qui tiennent au temps d'exécution (durée de la
+  présentation en secondes, une interrogation périodique de plus), pas au code.
+- **Deux vérifications rouges en local, avant comme après** : `presenter-l66` (« 2 cartes radio ») et `media-page`
+  (« navigation : Médiathèque »).
+
+## 2026-12-03 · Rangement D1 : accès aux données du Centre de formation
+
+- **`pages/center/api.ts`** regroupe les 22 appels de `CenterSettings.tsx` et `PublicPageNotice.tsx` (lecture de la
+  page, brouillon, publication, accès, logo). Même méthode : la requête est rendue telle quelle.
+- **`uploadLogoFile`** : la fonction du module porte ce nom parce que le composant a déjà une fonction `uploadLogo`.
+- **Preuve** : requêtes de la zone identiques avant et après pendant `centre-guide` (174) et `demo-center` (19).
+  Pendant `center`, l'appel « adresse disponible ? » part 3 ou 4 fois selon le passage, avant comme après : il est
+  temporisé (300 ms après la frappe), son nombre dépend de la vitesse du test.
+- **Leçon de méthode** : ne plus mettre le travail en cours de côté (`git stash`) pour mesurer la version
+  d'avant ; valider d'abord, puis mesurer sur un `git checkout` du commit précédent. Un redémarrage du processus
+  pendant la mesure avait laissé le travail dans la réserve.
+
+## 2026-12-03 · Rangement D2 : accès aux données des Paramètres
+
+- **Un `api.ts` par sous-dossier** (`brand`, `integrations`, `keys`, `security`, `tags`, `team`) **et un à la racine**
+  de `settings/` : 113 appels déplacés, un commit par sous-dossier. Plus aucun composant des Paramètres n'importe
+  `lib/supabase` ; seuls les modules de données le font (`api.ts`, et `integrations/webhooks.ts`,
+  `team/invites.ts`, qui l'étaient déjà).
+- **Arguments des RPC recopiés mot pour mot** : pour les appels à objet d'arguments, la fonction du module prend
+  l'objet entier, typé par la base (`Database['public']['Functions'][nom]['Args']`), et le composant passe le même
+  littéral qu'avant. Le remplacement a été fait par un outil qui lit l'arbre du code et vérifie chaque appel avant
+  de le remplacer.
+- **Mises à jour** (`workspaces`, `themes`, `profiles`, `glossary_terms`, `variables`, `notification_settings`) :
+  une fonction `update…(id, modification)` par table, la modification étant l'objet d'origine.
+- **Noms** : `slackIsConnected` (le composant a déjà une fonction `slackConnected`).
+- **Preuve** : requêtes reçues par le faux Supabase pendant 15 e2e des Paramètres, avant et après : identiques
+  pour 9 d'entre eux ; pour les 6 autres, les écarts sont du bruit vérifié (bornes aléatoires des envois de
+  fichiers, identifiant aléatoire d'un envoi rejoué, cloche de notifications plus ou moins rapide, ordre de trois
+  webhooks fictifs créés à la même milliseconde par le test). `glossary` et `members` ont chacun une vérification
+  rouge en local, avant comme après.
+
+- **Déplacements seuls** : `LearnersPage.tsx` garde la page ; en sortent `ListView.tsx`, `ScopeFilters.tsx`,
+  `FormationView.tsx`, `LearnerDrawer.tsx`, `EraseDialog.tsx`, `LearnersExportDialog.tsx`, et les éléments
+  partagés (`learnersParts.tsx`, `useOverlayFocus.ts`, `QuizLeft.tsx`), sortis en premier pour éviter toute
+  boucle d'import.
+- **`GroupField`** (groupe de l'apprenant) suit la fiche dans `LearnerDrawer.tsx`, son seul utilisateur ; il était
+  rangé sous le titre « suppression RGPD » dans le fichier d'origine.
+- **`PathsDialog.tsx` (628 lignes) non découpé** : un seul composant, dont le dev vient de sortir `PathNewForm`.
+
 
 - **Anciennes vidéos inchangées** (accord du chef) : une vidéo enregistrée avant §1 garde sa webcam incrustée dans
   l'image, sans section Webcam ni bulle. Le manifeste publie alors `video.webcam = null`.

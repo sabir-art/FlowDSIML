@@ -5,7 +5,15 @@ import { Braces, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { extractVariableKeys } from '@flowdsiml/core';
 import { SettingsShell } from './SettingsShell';
-import { supabase } from '../../lib/supabase';
+import {
+  deleteVariable,
+  hotspotTexts,
+  insertVariable,
+  liveDemoIds,
+  stepTexts,
+  updateVariable,
+  variablesOf,
+} from './api';
 import { check, useAction } from '../../lib/useAction';
 import { formatNumber } from '../../lib/format';
 import { keyFromLabel, labelFromKey } from '../../lib/varCatalog';
@@ -38,10 +46,10 @@ export function VariablesSettings() {
 
   const load = useCallback(async () => {
     const [v, d, s, h] = await Promise.all([
-      supabase.from('variables').select('*').eq('workspace_id', ws.id).order('label'),
-      supabase.from('demos').select('id').eq('workspace_id', ws.id).is('deleted_at', null),
-      supabase.from('steps').select('demo_id, title, body').eq('workspace_id', ws.id),
-      supabase.from('hotspots').select('demo_id, title, body').eq('workspace_id', ws.id),
+      variablesOf(ws.id),
+      liveDemoIds(ws.id),
+      stepTexts(ws.id),
+      hotspotTexts(ws.id),
     ]);
     setVars(v.data ?? []);
     const alive = new Set((d.data ?? []).map((x) => x.id));
@@ -68,7 +76,7 @@ export function VariablesSettings() {
       danger: true,
     });
     if (!ok) return;
-    const { error } = await supabase.from('variables').delete().eq('id', v.id);
+    const { error } = await deleteVariable(v.id);
     if (error) return toast(error.message);
     toast(t('vars.deleted', { name: v.label || labelFromKey(v.key) }));
     void load();
@@ -220,13 +228,13 @@ function VariableDrawer({
         default_value: fallback.trim(),
       };
       if (row) {
-        check(await supabase.from('variables').update(fields).eq('id', row.id));
+        check(await updateVariable(row.id, fields));
       } else {
         // Clé créée à partir du libellé, unique dans l'espace (jamais montrée ailleurs que pour le CSV)
         const base = keyFromLabel(label);
         let key = base;
         for (let i = 2; taken.includes(key); i++) key = `${base.slice(0, 36)}_${i}`;
-        check(await supabase.from('variables').insert({ workspace_id: wsId, key, ...fields }));
+        check(await insertVariable({ workspace_id: wsId, key, ...fields }));
       }
       toast(t(row ? 'vars.saved' : 'vars.created', { name: label.trim() }));
       onSaved();

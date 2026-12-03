@@ -13,7 +13,7 @@ import { useDemoEditor } from '../editor/useDemoEditor';
 import { buildDraftManifest } from '../editor/draftManifest';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
-import { supabase } from '../../lib/supabase';
+import { remoteEnd, remoteNewCode, remoteStart, remoteStatus, saveReport } from './api';
 import { PlayerFrame } from './PlayerFrame';
 import { channelName, clock, fromSearch, noteLines, screenUrl, spoken, type PresentMessage } from './present';
 import { openRemote, remoteUrl, type RemoteLink, type RemoteMessage } from './remote';
@@ -182,7 +182,7 @@ export function PresenterPage() {
       known = null;
     }
     if (known) {
-      const { data: st } = await supabase.rpc('present_remote_status', { p_id: known });
+      const { data: st } = await remoteStatus(known);
       const s0 = st as { paired: boolean; channel: string; active: boolean } | null;
       if (s0?.active) {
         if (s0.paired) {
@@ -199,7 +199,7 @@ export function PresenterPage() {
           });
           return;
         }
-        const { data: nc } = await supabase.rpc('present_remote_new_code', { p_id: known });
+        const { data: nc } = await remoteNewCode(known);
         const c = nc as { code: string; codeExpiresAt: string } | null;
         if (c) {
           setRemote({
@@ -213,7 +213,7 @@ export function PresenterPage() {
         }
       }
     }
-    const { data, error } = await supabase.rpc('present_remote_start', { p_demo: demoId });
+    const { data, error } = await remoteStart(demoId);
     const r = data as { id: string; code: string; channel: string; codeExpiresAt: string } | null;
     if (error || !r) return setRemoteError(true);
     try {
@@ -234,7 +234,7 @@ export function PresenterPage() {
   }, [demoId, remoteKey]);
   const newCode = async () => {
     if (!remote) return;
-    const { data } = await supabase.rpc('present_remote_new_code', { p_id: remote.id });
+    const { data } = await remoteNewCode(remote.id);
     const r = data as { code: string; codeExpiresAt: string } | null;
     if (!r) return;
     setRemote({ ...remote, code: r.code, codeExpiresAt: Date.parse(r.codeExpiresAt) });
@@ -253,7 +253,7 @@ export function PresenterPage() {
     if (!remoteId) return;
     let off = false;
     const tick = () =>
-      void supabase.rpc('present_remote_status', { p_id: remoteId }).then(({ data }) => {
+      void remoteStatus(remoteId).then(({ data }) => {
         const s = data as { paired: boolean; channel: string; active: boolean; failures: number } | null;
         if (off || !s) return;
         setRemote((r) =>
@@ -305,7 +305,7 @@ export function PresenterPage() {
     channel.current?.postMessage({ type: 'end' } satisfies PresentMessage);
     link.current?.send({ type: 'end' });
     // Requêtes Supabase paresseuses : .then() les déclenche
-    if (remote) void supabase.rpc('present_remote_end', { p_id: remote.id }).then(() => undefined);
+    if (remote) void remoteEnd(remote.id).then(() => undefined);
     try {
       sessionStorage.removeItem(remoteKey);
     } catch {
@@ -340,18 +340,16 @@ export function PresenterPage() {
     setEditing(false);
     // L66 : bilan gardé 90 jours pour la seule personne qui a présenté (rien dans Analytics)
     if (editor.demo)
-      void supabase
-        .from('present_reports')
-        .insert({
-          workspace_id: editor.demo.workspace_id,
-          demo_id: demoId,
-          started_at: row.started_at,
-          duration_s: row.duration_s,
-          target_min: row.target_min,
-          mode: row.mode,
-          steps: row.steps,
-          notes_changed: row.notes_changed,
-        })
+      void saveReport({
+        workspace_id: editor.demo.workspace_id,
+        demo_id: demoId,
+        started_at: row.started_at,
+        duration_s: row.duration_s,
+        target_min: row.target_min,
+        mode: row.mode,
+        steps: row.steps,
+        notes_changed: row.notes_changed,
+      })
         .select('id')
         .single()
         .then(async ({ data }) => {

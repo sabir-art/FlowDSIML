@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Role } from '@flowdsiml/core';
 import type { WorkspaceRole } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import { createInvitations, inviteQuota } from './api';
 import { check, useAction } from '../../../lib/useAction';
 import { useAuth } from '../../../auth/AuthProvider';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
@@ -43,9 +43,9 @@ export function InviteDialog({
   const [quota, setQuota] = useState<{ left: number; next_at: string | null } | null>(null);
   const { busy, error, run } = useAction();
   useEffect(() => {
-    void supabase
-      .rpc('invite_quota', { p_workspace: current!.id })
-      .then(({ data }) => setQuota(data as { left: number; next_at: string | null } | null));
+    void inviteQuota(current!.id).then(({ data }) =>
+      setQuota(data as { left: number; next_at: string | null } | null),
+    );
   }, [current]);
   const limited = !!quota && quota.left <= 0;
   const nextAt = quota?.next_at
@@ -66,12 +66,9 @@ export function InviteDialog({
     setErr(null);
     const rows = await run(async () =>
       check(
-        await supabase
-          .from('invitations')
-          .insert(
-            list.map((addr) => ({ workspace_id: current!.id, email: addr, role, invited_by: user!.id })),
-          )
-          .select(),
+        await createInvitations(
+          list.map((addr) => ({ workspace_id: current!.id, email: addr, role, invited_by: user!.id })),
+        ),
       ),
     );
     if (!rows) return;

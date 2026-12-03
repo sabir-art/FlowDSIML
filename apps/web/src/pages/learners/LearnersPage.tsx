@@ -5,7 +5,14 @@ import { BellRing, Download, Eye, GraduationCap, Link2Off, Mail, RefreshCw, Sett
 import type { Json } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState } from '@flowdsiml/ui';
 import { CenterPreview } from '../../components/EmptyPreviews';
-import { supabase } from '../../lib/supabase';
+import {
+  deactivateShareLink,
+  grantQuizAttempt,
+  learnerShareLink,
+  learnersProgress,
+  recordReminders,
+  saveWorkspaceSettings,
+} from './api';
 import { check, useAction } from '../../lib/useAction';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
@@ -54,7 +61,7 @@ export function LearnersPage() {
 
   const load = useCallback(async () => {
     if (!current) return;
-    const { data: d, error: e } = await supabase.rpc('learners_progress', { p_workspace: current.id });
+    const { data: d, error: e } = await learnersProgress(current.id);
     if (e) return setLoadError(t('learners.loadError'));
     setLoadError(null);
     setData(d as unknown as ProgressData);
@@ -106,11 +113,10 @@ export function LearnersPage() {
           ...((current!.settings as Record<string, unknown> | null) ?? {}),
           reminder: { subject: keep.subject, body: keep.body },
         } as NonNullable<Json>;
-        check(await supabase.from('workspaces').update({ settings }).eq('id', current!.id));
+        check(await saveWorkspaceSettings(current!.id, settings));
         await refresh();
       }
-      const kept =
-        check(await supabase.rpc('record_reminders', { p_learners: list.map((r) => r.raw.id) })) ?? [];
+      const kept = check(await recordReminders(list.map((r) => r.raw.id))) ?? [];
       const emails = list.filter((r) => kept.includes(r.raw.id)).map((r) => r.raw.email!);
       if (emails.length) {
         const subject = encodeURIComponent(text.subject);
@@ -133,7 +139,7 @@ export function LearnersPage() {
       r.raw.modules.find((x) => x.hasQuiz && x.status !== 'not_started' && x.status !== 'validated');
     if (!m) return toast(t('learners.grant.none'));
     await run(async () => {
-      check(await supabase.rpc('grant_quiz_attempt', { p_learner: r.raw.id, p_demo: m.demoId }));
+      check(await grantQuizAttempt(r.raw.id, m.demoId));
       toast(t('learners.grant.done', { name: r.label }));
       await load();
     });
@@ -142,13 +148,9 @@ export function LearnersPage() {
   async function revoke(r: LearnerRow) {
     if (!r.raw.id) return;
     await run(async () => {
-      const { data: l } = await supabase
-        .from('learners')
-        .select('share_link_id')
-        .eq('id', r.raw.id)
-        .maybeSingle();
+      const { data: l } = await learnerShareLink(r.raw.id);
       if (!l?.share_link_id) return;
-      check(await supabase.from('share_links').update({ is_active: false }).eq('id', l.share_link_id));
+      check(await deactivateShareLink(l.share_link_id));
       toast(t('learners.revoke.done', { name: r.label }));
     });
   }

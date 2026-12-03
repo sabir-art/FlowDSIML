@@ -60,7 +60,7 @@ ces chiffres sont donc des plafonds.
 | C3 | Z1 : découper `components/inspector/inspector.css` par composant | `inspector.css` | 0,5 | Build identique à l'octet |
 | C4 | Z4 : `app.css`, séparer la coque des morceaux d'écrans | `app.css` | 1 | Instantané et ordre des règles |
 | C5 | Z2 : `pages/demos/demos.css` | `demos.css`. **Zone en cours du dev (Nouvelle démo)** : à faire quand son lot est intégré | 1 | Idem |
-| C6 | Z5 : `settings.css`, `integrations.css`, `share-dialog.css`, `present.css`, `console.css`, `learners.css` | Un fichier par lot | 2 | Idem |
+| C6 | Z5 : `settings.css`, `integrations.css`, `share-dialog.css`, `present.css`, `console.css`, `learners.css`. **Écarté le 2 décembre** : voir 6 bis | Un fichier par lot | 2 | Idem |
 | C7 | Z6 : lecteur, `player.css` et `center.css` | Les deux fichiers. **Le Centre de formation est en cours chez le dev** | 1,5 | Instantané étendu au lecteur |
 | C8 | Z7 : `@layer` | Tous les CSS d'une application | 1 | Voir section 6 : je ne le recommande pas maintenant |
 
@@ -90,8 +90,8 @@ Supabase pendant les e2e de la zone est la même avant et après.
 
 | N° | Zones | Durée |
 |---|---|---|
-| D1 | `learners`, `present`, `center`, `media`, `export` (peu de fichiers : mise au point de la méthode) | 1 |
-| D2 | `settings` (20 fichiers) | 1,5 |
+| D1 | `learners`, `present`, `center`, `media`, `export` (peu de fichiers : mise au point de la méthode). **Fait le 2 décembre** : `learners` (`api.ts`, 30 appels), `present` (`api.ts`, 13 appels), `media` (`api.ts`, 1 appel) ; `center` (`api.ts`, 22 appels) ; `export` était déjà regroupé dans `exportData.ts` | 1 |
+| D2 | `settings` (20 fichiers). **Fait le 3 décembre** : un `api.ts` par sous-dossier et un à la racine, 113 appels ; `integrations/webhooks.ts` et `team/invites.ts` étaient déjà des modules de données | 1,5 |
 | D3 | `share`, `analytics`, `console` | 2 |
 | D4 | `editor`, `demos`, `components` (après les lots du dev) | 2 |
 
@@ -158,6 +158,9 @@ D1 à D4 (accès aux données) et S3 (envoi des e-mails) préparent cette migrat
 - **C2 et C4 rapportent peu** : sur 608 blocs de `maquette-ajouts.css`, 15 pouvaient rejoindre sans risque la feuille
   de leur classe (fait) ; pour `app.css`, 3 sur 470 (non fait). Les feuilles des écrans sont chargées à la demande,
   ces deux fichiers partout : déplacer une règle peut la faire manquer sur un écran.
+- **C6 écarté** : ces cinq feuilles portent 38 des 239 classes en écart (settings 16, share-dialog 11, learners 7,
+  present 4, console 0), presque toutes partagées avec `maquette-ajouts.css` et `app.css`. Même blocage que C2 et
+  C4 : à reprendre avec l'UX, écran par écran.
 - **G1 attend** le lot du dev sur `DistributeDialog` ; **C6 et G3 attendent** son lot sur les Paramètres.
 
 ## 7. Fin du rangement
