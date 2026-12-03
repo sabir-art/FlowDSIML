@@ -377,6 +377,35 @@ const manifest = (webcam) => ({
             plain: cs.backgroundImage === 'none' && band[3] > 0.05 && band[3] < 0.2,
             lines: (cs.boxShadow.match(/inset/g) || []).length,
             over: er.left < r.right && er.right > r.left,
+            // Recette UX : aucun filet au-dessus d'un texte. Chaque texte, pastille ou onde que croise un bord de la
+            // bande est au-dessus d'elle : z-index plus grand, dans le même plan (la ligne ne crée pas son propre plan)
+            linesUnder: (() => {
+              const zc = Number(cs.zIndex);
+              // La barre Webcam est un fond (dessous) ; son icône et son texte comptent comme des textes
+              const els = [...document.querySelectorAll('.vd-lane > :not(.vd-cambar), .vd-cambar > *')];
+              const hits = els.filter((e) => {
+                const b = e.getBoundingClientRect();
+                return [r.left, r.right].some((x) => b.left < x && b.right > x) && b.width > 0;
+              });
+              // Aucun parent jusqu'aux lignes ne crée de plan : le z-index se compare bien à celui de la bande
+              const flat = (e) => {
+                for (let l = e.parentElement; l && !l.classList.contains('vd-lanes'); l = l.parentElement) {
+                  const k = getComputedStyle(l);
+                  if (
+                    k.zIndex !== 'auto' ||
+                    k.opacity !== '1' ||
+                    k.transform !== 'none' ||
+                    k.isolation !== 'auto'
+                  )
+                    return false;
+                }
+                return true;
+              };
+              const bad = hits
+                .filter((e) => !(Number(getComputedStyle(e).zIndex) > zc && flat(e)))
+                .map((e) => `${e.className?.baseVal ?? e.className}:${getComputedStyle(e).zIndex}`);
+              return { n: hits.length, bad };
+            })(),
             // La bande se voit aussi sur la ligne Webcam (la barre est dessous)
             onCam: (() => {
               const b = document.querySelector('.vd-cambar');
@@ -437,6 +466,10 @@ const manifest = (webcam) => ({
         m.cuts.lines === 2 &&
         m.cuts.onCam,
       `frise : passage coupé, une seule bande pleine de Pauses à Webcam, à sa place, filets de 1 px (${JSON.stringify(m.cuts)})`,
+    );
+    ok(
+      m.cuts.linesUnder.n > 0 && m.cuts.linesUnder.bad.length === 0,
+      `frise : aucun filet au-dessus d’un texte (${m.cuts.linesUnder.n} éléments croisés, au-dessous : ${m.cuts.linesUnder.bad.join(', ') || 'aucun'})`,
     );
     ok(
       m.cuts.over && m.cuts.contrast >= 4.5,
