@@ -388,6 +388,12 @@ dialog.vd-dialog .modal-body {
   /* §18.6 : 8 px entre deux lignes empilées (la ligne est enveloppée pour son état inactif) */
   margin-top: 8px;
 }
+/* Recette UX : le segmenté Position s'arrête après ses 4 icônes, aligné à droite (seg icons) */
+.vd-cam .vd-cam__row--pos [role='radiogroup'] {
+  flex: 0 0 auto;
+  justify-self: end;
+  width: auto;
+}
 .vd-cam .vd-cam__row.is-dis {
   opacity: 0.45;
   pointer-events: none;
@@ -409,12 +415,20 @@ dialog.vd-dialog .modal-body {
 .vd-tracks.has-cam :is(.vd-labels, .vd-lanes) {
   grid-template-rows: var(--vd-scale-h) 32px 40px 28px 20px;
 }
+/* Recette UX : webcam masquée, ligne de 28 px (« Webcam » et « Masquée » tiennent), barre de 20 px centrée */
+.vd-tracks.has-cam.cam-off :is(.vd-labels, .vd-lanes) {
+  grid-template-rows: var(--vd-scale-h) 32px 40px 28px 28px;
+}
 .vd-camlane {
   background: transparent;
 }
 .vd-cambar {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 20px;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -432,6 +446,10 @@ dialog.vd-dialog .modal-body {
   flex: none;
   width: 12px;
   height: 12px;
+}
+/* Grisé des passages coupés, par-dessus la barre (sans gêner le clic) */
+.vd-camlane .vd-cut {
+  pointer-events: none;
 }
 /* Masquée : barre hachurée, texte atténué */
 .vd-cambar.is-off {

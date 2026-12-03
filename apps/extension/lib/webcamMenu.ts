@@ -78,7 +78,13 @@ export interface CamControl {
   stop(): void;
 }
 
-export function wireCam(root: ShadowRoot, host: HTMLElement, s: Strings): CamControl {
+export function wireCam(
+  root: ShadowRoot,
+  host: HTMLElement,
+  s: Strings,
+  /** Recette UX : un seul message à la fois (le message rouge de la barre se cache pendant que le menu est ouvert). */
+  onMenu: (open: boolean) => void = () => {},
+): CamControl {
   const btn = root.querySelector('.cam') as HTMLButtonElement;
   const posName: Record<CamPos, string> = { tl: s.camPosTl, tr: s.camPosTr, bl: s.camPosBl, br: s.camPosBr };
   const sizeName: Record<CamSize, string> = { s: s.camSizeS, m: s.camSizeM, l: s.camSizeL };
@@ -247,11 +253,14 @@ export function wireCam(root: ShadowRoot, host: HTMLElement, s: Strings): CamCon
     renderMenu();
     place();
     paintButton();
+    onMenu(true);
     (menu.querySelector('[aria-checked=true]') as HTMLElement | null)?.focus();
   }
   function close(focus: boolean) {
-    menu?.remove();
+    if (!menu) return;
+    menu.remove();
     menu = null;
+    onMenu(false);
     paintButton();
     if (focus) btn.focus();
   }

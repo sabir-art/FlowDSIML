@@ -275,10 +275,16 @@ export default defineContentScript({
     };
     paintTab(true);
     tabBtn.onclick = () => void send({ type: 'fd:video-tab-audio' }).then(tick);
-    // VIDEO-ZOOM-01 §1b : vignette et menu Webcam (position, taille), après « Son de l'onglet »
-    const cam = wireCam(root, host, s);
     const toast = $<HTMLDivElement>('.toast');
     const alertEl = $<HTMLDivElement>('.alert');
+    // VIDEO-ZOOM-01 §1b : vignette et menu Webcam (position, taille), après « Son de l'onglet »
+    // Recette UX : le message rouge (P0) se cache tant que le menu Webcam est ouvert, et revient à sa fermeture
+    let camMenuOpen = false;
+    let alertWanted = false;
+    const cam = wireCam(root, host, s, (open) => {
+      camMenuOpen = open;
+      alertEl.hidden = open || !alertWanted;
+    });
     let warned = false;
     let stopped = false;
     let micShown = '';
@@ -333,7 +339,8 @@ export default defineContentScript({
         const allow = alertEl.querySelector<HTMLButtonElement>('.alert-allow')!;
         allow.textContent = s.barAllow;
         allow.hidden = false;
-        alertEl.hidden = false;
+        alertWanted = true;
+        alertEl.hidden = camMenuOpen;
       }
       if (!warned && ms >= WARN_MS) {
         warned = true;

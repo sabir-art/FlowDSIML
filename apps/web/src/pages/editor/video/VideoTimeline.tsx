@@ -153,7 +153,7 @@ export function VideoTimeline({
         </p>
       )}
       <div
-        className={`vd-tracks${cam ? ' has-cam' : ''}`}
+        className={`vd-tracks${cam ? ' has-cam' : ''}${cam && !cam.show ? ' cam-off' : ''}`}
         tabIndex={0}
         role="group"
         aria-label={t('editor.video.tracksLabel')}
@@ -341,6 +341,14 @@ export function VideoTimeline({
                     : t('editor.video.webcam.barHidden')}
                 </span>
               </button>
+              {/* Recette UX : passages coupés grisés comme sur la ligne Pauses, aux mêmes endroits */}
+              {cuts.map((c, i) => (
+                <span
+                  key={`wc${i}`}
+                  className="vd-cut"
+                  style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
+                />
+              ))}
             </div>
           )}
           {/* La tête de lecture traverse toutes les lignes */}
