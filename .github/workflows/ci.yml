@@ -423,6 +423,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/video-rapport.e2e.cjs | tee /tmp/e2e-video-rapport.log
           ! grep -q '^NOT OK' /tmp/e2e-video-rapport.log
+      - name: 'Vidéo : bulle webcam dans le lecteur et sur le canevas (VIDEO-ZOOM-01 §1c)'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/video-webcam.e2e.cjs | tee /tmp/e2e-video-webcam.log
+          ! grep -q '^NOT OK' /tmp/e2e-video-webcam.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |
