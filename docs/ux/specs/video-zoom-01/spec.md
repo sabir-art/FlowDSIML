@@ -22,11 +22,13 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 
 **Où se règle-t-elle ?**
 1. **Avant et pendant la capture**, dans la barre de capture vidéo : le bouton Webcam ouvre un petit menu **Position** (grille de 4 coins, icônes) et **Taille** (Petite, Moyenne, Grande). La barre montre une vignette ronde de 32 px de la webcam, pour se voir.
+   Maquette : `docs/ux/maquettes/refonte/video-zoom-01/webcam-barre.html` (états A fermé, B menu ouvert, C webcam indisponible, en clair et en sombre ; PNG à côté). La vignette de 32 px **est** le bouton Webcam, suivie d'un chevron ; il se place après « Son de l’onglet », avant le filet. Le menu (264 px, rayon 16) s'ouvre au-dessus de la barre : Position en grille de 2 × 2 (flèches de coin Lucide, groupe radio), Taille en segmenté (groupe radio), effet sans bouton Valider.
 2. **Dans l'éditeur**, section **Webcam** du panneau de l'étape vidéo (grammaire INSPECTOR-01) :
    - Afficher (interrupteur) ;
    - Position (segmenté de 4 icônes de coin, avec infobulle « En bas à droite »…) ;
    - Taille (segmenté Petite · Moyenne · Grande).
    Le changement se voit tout de suite sur le canevas.
+   Maquette : `docs/ux/maquettes/refonte/video-zoom-01/webcam-editeur.html` (D section affichée, E webcam masquée, F frise, G frise masquée ; clair et sombre). Section après Sous-titres, avant Lecture, seulement si l'étape a une piste webcam. Masquée : Position et Taille restent visibles mais inactives, avec la note « Masquée dans la vidéo. L’enregistrement est gardé : réactivez « Afficher » pour la retrouver. »
 
 **Conséquence technique (décision de la grille)** : pour qu'elle se règle dans l'éditeur, la webcam est **enregistrée à part** (deuxième fichier, `webcam_path`) et **composée à la lecture** dans l'éditeur et le lecteur (cercle par-dessus la vidéo, synchronisé sur `currentTime`). Elle n'est incrustée que dans les exports (MP4, GIF). Effet de bord utile : la vidéo de l'onglet n'est plus recomposée à 15 images par seconde.
 
@@ -52,9 +54,9 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 | Ligne | Hauteur | Contenu | Vide |
 | --- | --- | --- | --- |
 | **Pauses** | 32 px | Les pauses-étapes : pastille numérotée et titre (comme aujourd'hui) | « Aucune pause · P pour en ajouter » |
-| **Son** | 40 px | **Forme d'onde** : barres de 2 px, écart de 1 px, `--fd-color-text-subtle` ; partie jouée en `--fd-color-primary`. Son coupé dans l'éditeur : onde à 40 % d'opacité et mention « Muet » | « Aucun son enregistré » |
+| **Son** | 40 px | **Forme d'onde** : barres de 2 px, écart de 1 px, `--fd-color-text-subtle` ; partie jouée en `--fd-color-primary`. Son coupé dans l'éditeur : onde à 40 % d'opacité, et mention « Muet » dans la colonne d'étiquettes, sous « Son » (11 px atténué, icône `volume-x` de 12 px), jamais posée sur l'onde | « Aucun son enregistré » |
 | **Sous-titres** | 28 px | Chaque sous-titre en pastille, sur sa durée ; clic = édition | « **Aucun sous-titre** · **Générer** » (Générer ouvre la transcription automatique) |
-| **Webcam** | 20 px | Une barre sur la durée où la bulle est visible | Ligne absente s'il n'y a pas de webcam |
+| **Webcam** | 20 px | Une barre arrondie sur la durée où la bulle est visible (`--fd-color-info-soft`, filet `--fd-color-info`, texte 11 px « Webcam · en bas à droite, moyenne ») ; masquée : barre hachurée « Webcam masquée » et « Masquée » sous l'étiquette ; un clic sélectionne la section Webcam du panneau | Ligne absente s'il n'y a pas de webcam |
 
 - Les raccourcis (Flèches, C, P, Suppr, Espace) passent derrière un bouton « ? Raccourcis » (Prägnanz), au lieu de la ligne de texte sous la frise.
 - Étiquettes en 12 px graisse 500 `--fd-insp-label`, avec l'icône Lucide de 14 px : `milestone` Pauses, `audio-lines` Son, `captions` Sous-titres, `webcam` Webcam.
@@ -65,6 +67,8 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 
 - **Capture** au viewport réel de l'onglet, **plafonnée à 1 080 px de haut** (au-delà, réduction proportionnelle), sans bande.
 - **Rapport réel** de la vidéo dans l'éditeur et le lecteur : le cadre (fenêtre avec l'adresse) prend le rapport de la vidéo, jamais un 16:9 imposé.
+- **Lecteur, hauteur** : hauteur de la vidéo = le plus petit de 72 % de l'écran et de la scène moins la barre de contrôle (52 px), l'écart (8 px) et « Pas de son » (24 px). Plancher : 120 px ; en dessous, la page défile. La barre prend la largeur de la vidéo (480 px au moins, centrée) ; « Pas de son » s'aligne sur le bord gauche de la vidéo. Jamais de chevauchement entre le titre, la vidéo, la barre, la mention, la navigation et le pied (e2e à 1280×900, 1440×640, 1440×380 et 1440×320).
+- **Règle des temps** : une graduation par seconde sous 10 s, aux quarts au-delà ; jamais deux libellés identiques.
 - **Débit vidéo** : 1,5 Mb/s en 1 080 p, 1 Mb/s en 720 p (au lieu de 0,56 Mb/s). 10 min en 1 080 p font environ 115 Mo ; le dev confirme la limite d'envoi.
 
 ## 5. Zoom du canevas (toutes les étapes)
@@ -73,7 +77,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 
 | Élément | Décision |
 | --- | --- |
-| **Par défaut** | **Ajuster** : la capture entière dans la zone du canevas (`contain`), **sans plafond**, avec 32 px de marge de chaque côté |
+| **Par défaut** | **Ajuster** : la capture entière dans la zone du canevas (`contain`), **sans plafond**, avec 40 px de marge de chaque côté (celle de la zone du canevas) |
 | **100 %** | La **taille réelle** de la capture en pixels CSS (largeur de la capture ÷ sa densité d'écran) |
 | **Niveaux** | Ajuster, **50, 75, 100, 125, 150, 200 %** (7 entrées : Miller) |
 | **Sélecteur** | `[−] [Ajuster · 74 % ▾] [+]` à droite du fil d'Ariane du canevas. Le bouton dit toujours le **pourcentage réel**, même en Ajuster (« Ajuster · 74 % »). − et + sont des boutons de 28 px, avec infobulle et raccourci |
@@ -81,7 +85,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 | **Molette** | `Ctrl` (ou `Cmd`) + molette, ou pincement au pavé tactile : ± 10 %, de 25 à 400 %, **centré sur le pointeur** |
 | **Déplacement** | Dès que la capture dépasse la zone : barres de défilement, `Espace` + glisser (curseur main), bouton du milieu, défilement à deux doigts |
 | **Mémoire** | Chaque étape s'ouvre en Ajuster. Le niveau choisi reste quand on change d'étape, jusqu'au retour à Ajuster |
-| **Mouvement** | Passage d'un niveau à l'autre en 150 ms, 0 ms avec mouvement réduit (MOTION-01) |
+| **Mouvement** | Passage d'un niveau à l'autre en 120 ms (jeton rapide), 0 ms avec mouvement réduit (MOTION-01). Tout le contenu de la capture suit le zoom (image et cibles) ; la bulle d'étape garde sa taille |
 | **Accessibilité** | Le sélecteur est un bouton de menu nommé « Zoom : Ajuster, 74 % » ; une annonce polie à chaque changement (« Zoom 150 % ») |
 
 ## 6. Grille de décision (AGENT-01 §0)
