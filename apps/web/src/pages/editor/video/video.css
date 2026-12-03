@@ -222,12 +222,33 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.vd-cut {
+/* Passage coupé : une bande pleine sur toute la hauteur des lignes (sous la règle), filet de 1 px de chaque côté ;
+   sous les contenus des lignes (textes, pastilles, onde, barres), qui restent lisibles par-dessus */
+.vd-cutcol {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 6px;
-  background: repeating-linear-gradient(135deg, var(--fd-color-border-strong) 0 6px, transparent 6px 12px);
+  z-index: 1;
+  top: calc(var(--vd-scale-h) + var(--vd-row-gap));
+  bottom: 0;
+  background: color-mix(in srgb, var(--fd-color-text) 12%, transparent);
+  box-shadow:
+    inset 1px 0 0 var(--fd-color-border-strong),
+    inset -1px 0 0 var(--fd-color-border-strong);
+  pointer-events: none;
+}
+/* Contenus des lignes au-dessus de la bande (la ligne elle-même ne crée pas de contexte d'empilement) */
+.vd-lane > * {
+  z-index: 2;
+}
+.vd-wave svg {
+  position: relative;
+}
+/* La barre Webcam fait office de fond de sa ligne : la bande du passage coupé se voit par-dessus (12 %, lisible) */
+.vd-camlane > .vd-cambar {
+  z-index: 0;
+}
+/* La tête de lecture reste au-dessus de la bande et des contenus */
+.vd-lanes > .vd-head {
+  z-index: 3;
 }
 .vd-cutmark {
   position: absolute;
@@ -446,10 +467,6 @@ dialog.vd-dialog .modal-body {
   flex: none;
   width: 12px;
   height: 12px;
-}
-/* Grisé des passages coupés, par-dessus la barre (sans gêner le clic) */
-.vd-camlane .vd-cut {
-  pointer-events: none;
 }
 /* Masquée : barre hachurée, texte atténué */
 .vd-cambar.is-off {
