@@ -58,6 +58,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 | **Sous-titres** | 28 px | Chaque sous-titre en pastille, sur sa durée ; clic = édition | « **Aucun sous-titre** · **Générer** » (Générer ouvre la transcription automatique) |
 | **Webcam** | 20 px | Une barre arrondie sur la durée où la bulle est visible (`--fd-color-info-soft`, filet `--fd-color-info`, texte 11 px « Webcam · en bas à droite, moyenne ») ; masquée : barre hachurée « Webcam masquée » et « Masquée » sous l'étiquette ; un clic sélectionne la section Webcam du panneau | Ligne absente s'il n'y a pas de webcam |
 
+- **Coupes** : une seule bande pleine sur toute la hauteur des lignes, à la même position (`color-mix(in srgb, var(--fd-color-text) 12 %, transparent)`, filet vertical de 1 px `--fd-color-border-strong` de chaque côté), sous les contenus : textes et pastilles restent lisibles par-dessus. Jamais de hachures pour une coupe : elles sont réservées à l'état « masquée ».
 - Les raccourcis (Flèches, C, P, Suppr, Espace) passent derrière un bouton « ? Raccourcis » (Prägnanz), au lieu de la ligne de texte sous la frise.
 - Étiquettes en 12 px graisse 500 `--fd-insp-label`, avec l'icône Lucide de 14 px : `milestone` Pauses, `audio-lines` Son, `captions` Sous-titres, `webcam` Webcam.
 
