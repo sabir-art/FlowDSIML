@@ -17,6 +17,7 @@ import {
   MAX_PAUSES,
   mmss,
   requestCaptions,
+  scaleTicks,
   setVideoEdit,
   type VideoConfig,
   type useVideoEdit,
@@ -78,7 +79,7 @@ export function VideoTimeline({
     at = c.to;
   }
   if (at < dur) segs.push({ from: at, to: dur });
-  const ticks = Array.from({ length: 5 }, (_, i) => (dur * i) / 4);
+  const ticks = scaleTicks(dur);
 
   return (
     <div className="vd-tl card" aria-label={t('editor.video.montage')}>
@@ -178,9 +179,16 @@ export function VideoTimeline({
         </div>
         <div className="vd-lanes">
           <div className="vd-scale" aria-hidden="true">
-            {ticks.map((x, i) => (
-              <span key={i}>{mmss(x)}</span>
-            ))}
+            {ticks.map((x) => {
+              const at = dur > 0 ? x.t / dur : 0;
+              // À sa place exacte ; la première calée à gauche, une graduation près de la fin calée à droite
+              const shift = at === 0 ? '0' : at > 0.95 ? '-100%' : '-50%';
+              return (
+                <span key={x.label} style={{ left: pct(x.t), transform: `translateX(${shift})` }}>
+                  {x.label}
+                </span>
+              );
+            })}
           </div>
           <div
             className="vd-lane vd-track"

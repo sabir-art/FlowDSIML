@@ -2513,6 +2513,7 @@ h1.p-title {
   pointer-events: none;
 }
 .p-video__nosound {
+  align-self: center;
   margin: 0;
   font-size: 13px;
 }

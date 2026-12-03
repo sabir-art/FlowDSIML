@@ -20,6 +20,9 @@ const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
  * pauses-étapes, sous-titres, plein écran), coupes sautées, arrêt et bulle à chaque pause, départ
  * sans son avec « Activer le son », sous-titres activés par défaut s'il y a une voix.
  */
+/** VIDEO-ZOOM-01 §4 : largeur de la vidéo quand sa hauteur est limitée à 72 % de l'écran. */
+const videoW = (ratio: number) => `calc(72vh * ${ratio})`;
+
 export function VideoStep({
   step,
   t,
@@ -140,10 +143,16 @@ export function VideoStep({
   const caption = cc ? captionAt(now, v.captions) : null;
   const p = paused !== null ? pauses[paused] : null;
   return (
-    <div class="p-video" ref={box} onKeyDown={onKey}>
+    <div
+      class="p-video"
+      ref={box}
+      onKeyDown={onKey}
+      // §4 (retouche UX) : la barre prend la largeur de la vidéo, 480 px au moins
+      style={ratio ? { width: `min(1100px, 100%, max(480px, ${videoW(ratio)}))` } : undefined}
+    >
       <div
         class={`p-video__stage${ratio ? ' is-sized' : ''}`}
-        style={ratio ? { aspectRatio: String(ratio), width: `min(100%, calc(72vh * ${ratio}))` } : undefined}
+        style={ratio ? { aspectRatio: String(ratio), width: `min(100%, ${videoW(ratio)})` } : undefined}
       >
         <video
           ref={ref}
@@ -283,7 +292,12 @@ export function VideoStep({
           <Maximize {...ICON} />
         </button>
       </div>
-      {!sound && <p class="p-video__nosound">{vt.noSound}</p>}
+      {!sound && (
+        // Aligné sur le bord gauche de la vidéo (même largeur, centrée)
+        <p class="p-video__nosound" style={ratio ? { width: `min(100%, ${videoW(ratio)})` } : undefined}>
+          {vt.noSound}
+        </p>
+      )}
     </div>
   );
 }

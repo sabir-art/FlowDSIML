@@ -293,11 +293,15 @@
   text-overflow: ellipsis;
 }
 .vd-scale {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: relative;
   font: 11px var(--fd-font-mono, monospace);
   color: var(--fd-color-text-subtle);
+}
+.vd-scale > span {
+  position: absolute;
+  top: 0;
+  line-height: var(--vd-scale-h);
+  white-space: nowrap;
 }
 .vd-tl .help {
   margin: 0;

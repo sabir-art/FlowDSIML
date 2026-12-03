@@ -7,7 +7,8 @@ jusqu'aux bords. Faux Supabase, données fictives.
 |---|---|
 | `editeur-rapport-1280.png`, `editeur-rapport-1920.png` | Éditeur : le cadre prend le rapport 16:10 de la vidéo, plus de 16:9 imposé, sans bande |
 | `lecteur-rapport-1280x900.png` | Lecteur : cadre au rapport de la vidéo, pleine largeur |
-| `lecteur-rapport-1440x640.png` | Lecteur, écran bas : cadre rétréci à 72 % de la hauteur, centré, sans bande |
+| `lecteur-rapport-1440x640.png` | Lecteur, écran bas : cadre rétréci à 72 % de la hauteur, centré, sans bande ; la barre prend la largeur de la vidéo, « Pas de son » à son bord gauche |
+| `lecteur-rapport-1440x380.png` | Vidéo de moins de 480 px de large : la barre garde 480 px, centrée |
 
 ## Comportement
 
@@ -19,7 +20,9 @@ jusqu'aux bords. Faux Supabase, données fictives.
 
 ## Vérifications
 
-- `e2e/video-rapport.e2e.cjs` (CI, part 8), 14 contrôles : rapport ± 0,01, aucune bande (écart entre la boîte de la
+- `e2e/video-rapport.e2e.cjs` (CI, part 8), 26 contrôles : rapport ± 0,01, barre à la largeur de la vidéo (480 px au
+  moins), « Pas de son » au bord gauche, règle des temps d'une vidéo de 3 s (une graduation par seconde, libellés
+  uniques), aucune bande (écart entre la boîte de la
   vidéo et l'image dessinée), aucun pixel noir sur les bords du cadre (capture décodée dans la page). Avant le
   correctif : 44 px de bande à 1 280 px, 105 px à 1 920 px dans l'éditeur.
 - Extension : `captureSize.test.ts` (4) ; banc `etat-video` : vidéo de 1 280 × 800 pour une fenêtre de 1 280 × 800.
