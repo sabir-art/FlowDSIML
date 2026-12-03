@@ -77,10 +77,6 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Accueil</t
   await frame.locator('h1').waitFor();
   await p.waitForTimeout(400);
   const ops = () => t.steps.find((s) => s.id === SID).html_ops;
-  const more = () =>
-    p
-      .getByRole('toolbar', { name: 'Actions sur l’élément sélectionné' })
-      .getByRole('button', { name: /Plus/ });
 
   const bar = () => p.getByRole('toolbar', { name: 'Actions sur l’élément sélectionné' });
 

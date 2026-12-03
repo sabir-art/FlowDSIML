@@ -27,6 +27,20 @@ export default tseslint.config(
     },
   },
   {
+    // Audit 4.2 : les scripts e2e (CommonJS, lancés par node) sont analysés avec les règles de base : variable
+    // non définie, variable inutile, expression sans effet. Ce qui y est voulu est permis ici, pas ailleurs.
+    files: ['apps/*/e2e/**/*.cjs'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off', // CommonJS : « require » est la façon d'importer
+      'no-empty': ['error', { allowEmptyCatch: true }], // « catch {} » : une attente qui peut échouer sans gravité
+      'no-irregular-whitespace': ['error', { skipRegExps: true }], // espaces insécables cherchées exprès dans les textes
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true, caughtErrors: 'none' },
+      ],
+    },
+  },
+  {
     // Audit 2.3 : le code partagé de l'app ne dépend pas des écrans. Ce qui sert à plusieurs écrans vit dans
     // components/, lib/ ou help/ ; ce qui dépend d'un écran vit avec lui (pages/, assistant/).
     files: ['apps/web/src/components/**', 'apps/web/src/lib/**', 'apps/web/src/help/**'],

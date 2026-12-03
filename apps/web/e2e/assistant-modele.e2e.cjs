@@ -67,7 +67,6 @@ const ok = (c, l) => {
 
   ok((await panel.getByText(/^Modèle$/).count()) === 0, 'plus de sélecteur « Modèle » en haut du panneau');
   const pill = panel.getByRole('button', { name: 'Modèle : Auto' });
-  const send = panel.locator('.fd-composer__send');
   // Le panneau s'ouvre avec une animation : mesure une fois les animations finies, en un seul relevé
   const measure = () =>
     panel.evaluate((p) =>
