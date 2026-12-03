@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VisitBadge } from './returning';
-import { supabase } from '../../lib/supabase';
+import { sessionVisits, workspaceSessions } from './api';
 import { formatNumber, formatRelativeShort } from '../../lib/format';
 import { Loading } from '../../components/guards';
 import { initials } from '../../lib/initials';
@@ -37,27 +37,23 @@ export function Sessions({
   useEffect(() => setPage(0), [days, demo, source, segKey]);
   useEffect(() => {
     setRes(null);
-    void supabase
-      .rpc('workspace_sessions', {
-        p_workspace: wsId,
-        p_from: new Date(Date.now() - days * 86400_000).toISOString(),
-        p_to: new Date().toISOString(),
-        p_demo: demo || null,
-        p_source: source || null,
-        p_limit: PAGE,
-        p_offset: page * PAGE,
-        p_segment: segment as never,
-      })
-      .then(async ({ data }) => {
-        const r = (data as unknown as { total: number; rows: Session[] }) ?? { total: 0, rows: [] };
-        // L26-07 : numéro de visite des sessions affichées (vide si la mesure est désactivée)
-        const ids = r.rows.map((x) => x.session_id);
-        const v = ids.length
-          ? await supabase.rpc('session_visits', { p_workspace: wsId, p_sessions: ids })
-          : { data: {} };
-        setVisits((v.data as Record<string, number> | null) ?? {});
-        setRes(r);
-      });
+    void workspaceSessions({
+      p_workspace: wsId,
+      p_from: new Date(Date.now() - days * 86400_000).toISOString(),
+      p_to: new Date().toISOString(),
+      p_demo: demo || null,
+      p_source: source || null,
+      p_limit: PAGE,
+      p_offset: page * PAGE,
+      p_segment: segment as never,
+    }).then(async ({ data }) => {
+      const r = (data as unknown as { total: number; rows: Session[] }) ?? { total: 0, rows: [] };
+      // L26-07 : numéro de visite des sessions affichées (vide si la mesure est désactivée)
+      const ids = r.rows.map((x) => x.session_id);
+      const v = ids.length ? await sessionVisits({ p_workspace: wsId, p_sessions: ids }) : { data: {} };
+      setVisits((v.data as Record<string, number> | null) ?? {});
+      setRes(r);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wsId, days, demo, source, page, segKey]);
   if (!res) return <Loading />;
