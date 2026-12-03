@@ -7,7 +7,13 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Download, Trash2, UserPlus } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import {
+  consoleAddOwner,
+  consoleAuditList,
+  consoleRemoveOwner,
+  consoleSetOwnerRole,
+  consoleTeam,
+} from './api';
 import { formatDateTime } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -57,10 +63,8 @@ export function Team() {
   };
   const [dialog, ask] = useConfirm();
   const load = useCallback(() => {
-    void supabase.rpc('console_team').then(({ data }) => setTeam((data as unknown as Owner[]) ?? []));
-    void supabase
-      .rpc('console_audit_list', { p_limit: 500 })
-      .then(({ data }) => setLog((data as unknown as Entry[]) ?? []));
+    void consoleTeam().then(({ data }) => setTeam((data as unknown as Owner[]) ?? []));
+    void consoleAuditList({ p_limit: 500 }).then(({ data }) => setLog((data as unknown as Entry[]) ?? []));
   }, []);
   useEffect(load, [load]);
   const actions = useMemo(() => [...new Set(log.map((e) => e.action))].sort(), [log]);
@@ -69,7 +73,7 @@ export function Team() {
   );
 
   const setRole = async (o: Owner, role: PlatformRole) => {
-    const { error } = await supabase.rpc('console_set_owner_role', { p_user: o.userId, p_role: role });
+    const { error } = await consoleSetOwnerRole({ p_user: o.userId, p_role: role });
     if (error) toast(rpcError(t, error.message));
     load();
   };
@@ -81,7 +85,7 @@ export function Team() {
       danger: true,
     });
     if (!ok) return;
-    const { error } = await supabase.rpc('console_remove_owner', { p_user: o.userId });
+    const { error } = await consoleRemoveOwner({ p_user: o.userId });
     if (error) toast(rpcError(t, error.message));
     load();
   };
@@ -290,7 +294,7 @@ function AddOwner({ onClose, onAdded }: { onClose: () => void; onAdded: () => vo
   }, [onClose]);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const { data, error } = await supabase.rpc('console_add_owner', { p_email: email.trim(), p_role: role });
+    const { data, error } = await consoleAddOwner({ p_email: email.trim(), p_role: role });
     if (error) return setMsg(rpcError(t, error.message));
     if (data === 'introuvable') return setMsg(t('console.tm.notFound'));
     if (data === 'deja') return setMsg(t('console.tm.already'));

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Megaphone, X } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { consoleItem, consoleUpdateItem } from './api';
 import { formatDate, formatDateTime } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { ARTICLES } from '../../help/articles';
@@ -47,7 +47,7 @@ export function ItemDrawer({
   const [ghErr, setGhErr] = useState(false);
   const timer = useRef<number>(undefined);
   const load = useCallback(() => {
-    void supabase.rpc('console_item', { p_id: id }).then(({ data }) => {
+    void consoleItem({ p_id: id }).then(({ data }) => {
       const r = data as unknown as
         | (Item & {
             feedback: ItemDetail['feedbackList'];
@@ -76,7 +76,7 @@ export function ItemDrawer({
     setSaved(false);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(async () => {
-      const { error } = await supabase.rpc('console_update_item', { p_id: id, p_patch: p as never });
+      const { error } = await consoleUpdateItem({ p_id: id, p_patch: p as never });
       if (error) return toast(rpcError(t, error.message));
       setSaved(true);
       onChanged();

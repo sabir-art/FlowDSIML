@@ -92,7 +92,7 @@ Supabase pendant les e2e de la zone est la même avant et après.
 |---|---|---|
 | D1 | `learners`, `present`, `center`, `media`, `export` (peu de fichiers : mise au point de la méthode). **Fait le 2 décembre** : `learners` (`api.ts`, 30 appels), `present` (`api.ts`, 13 appels), `media` (`api.ts`, 1 appel) ; `center` (`api.ts`, 22 appels) ; `export` était déjà regroupé dans `exportData.ts` | 1 |
 | D2 | `settings` (20 fichiers). **Fait le 3 décembre** : un `api.ts` par sous-dossier et un à la racine, 113 appels ; `integrations/webhooks.ts` et `team/invites.ts` étaient déjà des modules de données | 1,5 |
-| D3 | `share`, `analytics`, `console` | 2 |
+| D3 | `share`, `analytics`, `console`. **Fait le 3 décembre** : un `api.ts` par zone (`console` 28 appels, `analytics` 49, `share` 63), un commit par zone | 2 |
 | D4 | `editor`, `demos`, `components` (après les lots du dev) | 2 |
 
 Ces chantiers suivent les découpages de la famille 2 sur la même zone : on ne gèle chaque dossier qu'une fois.
@@ -109,7 +109,7 @@ reste dans un composant. Un module par zone suffit, sans couche générique en p
 | A2 | Garde de dérive de `database.ts` par rapport aux migrations (dette du 2 décembre). **Fait le 2 décembre** | 0,5 |
 | A3 | Garde des migrations destructrices ; test de parité des règles copiées dans les fonctions Edge (audit 6.5, 2.4). **Fait le 2 décembre** : `scripts/check-migrations-destructives.mjs` et `scripts/check-parite-regles.mjs` | 1 |
 | A4 | Traductions : découper `fr.json` et `en.json` par zone (audit 3.3) | 1 |
-| A5 | Tests : ESLint sur `e2e/`, garde du faux Supabase (audit 4.2, 6.3) | 1 |
+| A5 | Tests : ESLint sur `e2e/`, garde du faux Supabase (audit 4.2, 6.3). **Fait le 3 décembre** : `pnpm lint` analyse les 244 scripts e2e ; `scripts/check-faux-supabase.mjs` dans `pnpm lint` et dans la CI. Le découpage du faux (3 800 lignes) reste à faire | 1 |
 | A6 | Dépendances : mises à jour mineures et correctifs seulement (audit 4.1) | 0,5 |
 | A7 | CI : cache Turbo, actions épinglées (audit 8.3, 4.3). **Fait le 2 décembre** pour `ci.yml` (empreintes, durées maximales) ; cache Turbo écarté, `deploy.yml` laissé au chef d'orchestre | 0,5 |
 | S1 | Sécurité : revue des 7 fonctions Edge sans jeton, tests de refus manquants (audit 7.3). **Placé en tête, à la demande du chef d'orchestre.** Résultat : `docs/tech/securite-fonctions-edge.md` | 0,5 |

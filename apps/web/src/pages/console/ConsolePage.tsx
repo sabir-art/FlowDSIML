@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { BackButton } from '@flowdsiml/ui';
 import { HelpButton } from '../../help/HelpButton';
-import { supabase } from '../../lib/supabase';
+import { consoleLogEvent, consoleOverview } from './api';
 import { Loading } from '../../components/guards';
 import { usePlatformRole } from '../../lib/platform';
 import { RoleCtx, useConsoleRole } from './shared';
@@ -42,7 +42,7 @@ export function ConsolePage() {
 export function useCounts() {
   const [counts, setCounts] = useState<{ newComments: number; triage: number } | null>(null);
   const reload = useCallback(() => {
-    void supabase.rpc('console_overview', { p_days: 90 }).then(({ data }) => {
+    void consoleOverview({ p_days: 90 }).then(({ data }) => {
       const d = data as { newComments: number; triage: number } | null;
       if (d) setCounts({ newComments: d.newComments, triage: d.triage });
     });
@@ -64,7 +64,7 @@ function ConsoleFrame() {
   useEffect(() => {
     if (opened) return;
     opened = true;
-    void supabase.rpc('console_log_event', { p_action: 'console.open', p_label: '' }).then(() => undefined);
+    void consoleLogEvent({ p_action: 'console.open', p_label: '' }).then(() => undefined);
   }, []);
   const tabs = [
     { to: '/console', end: true, label: t('console.tabs.overview') },

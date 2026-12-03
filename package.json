@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "lint": "pnpm check:workflows && node scripts/build-legal.mjs --check && node scripts/build-help-kb.mjs --check && node scripts/check-live-steps.mjs && node scripts/check-css-scope.mjs && node scripts/check-migrations-destructives.mjs && node scripts/check-parite-regles.mjs && turbo run lint",
+    "lint": "pnpm check:workflows && node scripts/build-legal.mjs --check && node scripts/build-help-kb.mjs --check && node scripts/check-live-steps.mjs && node scripts/check-css-scope.mjs && node scripts/check-migrations-destructives.mjs && node scripts/check-parite-regles.mjs && node scripts/check-faux-supabase.mjs && turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
@@ -18,6 +18,7 @@
     "check:rpc": "node scripts/check-rpc-signatures.mjs",
     "check:migrations": "node scripts/check-migrations-destructives.mjs",
     "check:parite": "node scripts/check-parite-regles.mjs",
+    "check:faux": "node scripts/check-faux-supabase.mjs",
     "db:types": "supabase gen types typescript --project-id \"${SUPABASE_PROJECT_REF:?variable SUPABASE_PROJECT_REF manquante}\" --schema public > packages/supabase-types/src/database.ts",
     "db:types:local": "supabase gen types typescript --local --schema public > packages/supabase-types/src/database.ts",
     "check:workflows": "node scripts/check-workflows.mjs",

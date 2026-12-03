@@ -14,7 +14,17 @@ import {
   X,
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import {
+  alertEmailCleared,
+  alertsOf,
+  deleteAlert,
+  insertAlert,
+  pathTitles,
+  slackWebhookConnected,
+  updateAlert,
+  updateNotificationSettings,
+  webhookTargets,
+} from '../api';
 import { useToast } from '../../../components/Toast';
 import { useAuth } from '../../../auth/AuthProvider';
 import { emailDigestAvailable } from '../../../components/notifications/useNotifications';
@@ -77,21 +87,12 @@ export function AlertsTab({
   useEffect(() => {
     if (!user) return;
     let live = true;
-    void supabase
-      .from('notification_settings')
-      .select('alert_email_cleared_at')
-      .eq('user_id', user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!live || !data?.alert_email_cleared_at) return;
-        toast(t('analytics.adv.al.emailCleared'));
-        // La requête ne part qu'une fois attendue (then)
-        void supabase
-          .from('notification_settings')
-          .update({ alert_email_cleared_at: null })
-          .eq('user_id', user.id)
-          .then(() => undefined);
-      });
+    void alertEmailCleared(user.id).then(({ data }) => {
+      if (!live || !data?.alert_email_cleared_at) return;
+      toast(t('analytics.adv.al.emailCleared'));
+      // La requête ne part qu'une fois attendue (then)
+      void updateNotificationSettings(user.id, { alert_email_cleared_at: null }).then(() => undefined);
+    });
     return () => {
       live = false;
     };
@@ -99,22 +100,14 @@ export function AlertsTab({
   }, [user?.id]);
 
   const load = async () => {
-    const { data } = await supabase
-      .from('alerts')
-      .select('*')
-      .eq('workspace_id', wsId)
-      .order('created_at', { ascending: true });
+    const { data } = await alertsOf(wsId);
     const list = (data ?? []) as Alert[];
     setAlerts(list);
     onCount?.(list.filter((a) => a.active).length);
   };
   useEffect(() => {
     void load();
-    void supabase
-      .from('paths')
-      .select('id, title')
-      .eq('workspace_id', wsId)
-      .then(({ data }) => setPaths((data ?? []) as Array<{ id: string; title: string }>));
+    void pathTitles(wsId).then(({ data }) => setPaths((data ?? []) as Array<{ id: string; title: string }>));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wsId]);
 
@@ -123,7 +116,7 @@ export function AlertsTab({
 
   async function toggle(a: Alert, on: boolean) {
     setAlerts((l) => l!.map((x) => (x.id === a.id ? { ...x, active: on } : x)));
-    const { error } = await supabase.from('alerts').update({ active: on }).eq('id', a.id);
+    const { error } = await updateAlert(a.id, { active: on });
     await (error ? load() : load());
   }
 
@@ -271,9 +264,9 @@ function AlertDialog({
   const [slackOn, setSlackOn] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
-    void supabase
-      .rpc('slack_webhook_connected', { p_ws: wsId })
-      .then(({ data, error }) => live && setSlackOn(!error && data === true));
+    void slackWebhookConnected({ p_ws: wsId }).then(
+      ({ data, error }) => live && setSlackOn(!error && data === true),
+    );
     return () => {
       live = false;
     };
@@ -285,16 +278,12 @@ function AlertDialog({
     const d = ref.current;
     if (d && !d.open) d.showModal();
     if (!isAdmin) return;
-    void supabase
-      .from('webhooks')
-      .select('url, events, state')
-      .eq('workspace_id', wsId)
-      .then(({ data }) => {
-        const w = ((data ?? []) as Array<{ url: string; events: string[]; state: string }>).find(
-          (x) => x.events.includes('alert.triggered') && x.state === 'active',
-        );
-        setHook(w ? new URL(w.url).host : null);
-      });
+    void webhookTargets(wsId).then(({ data }) => {
+      const w = ((data ?? []) as Array<{ url: string; events: string[]; state: string }>).find(
+        (x) => x.events.includes('alert.triggered') && x.state === 'active',
+      );
+      setHook(w ? new URL(w.url).host : null);
+    });
   }, [wsId, isAdmin]);
 
   const pct = trigger === 'completion_below';
@@ -329,8 +318,8 @@ function AlertDialog({
       frequency,
     };
     const { error } = alert
-      ? await supabase.from('alerts').update(row).eq('id', alert.id)
-      : await supabase.from('alerts').insert({ ...row, workspace_id: wsId });
+      ? await updateAlert(alert.id, row)
+      : await insertAlert({ ...row, workspace_id: wsId });
     if (error) return setErr(t('analytics.adv.al.error'));
     toast(alert ? t('analytics.adv.al.updated') : t('analytics.adv.al.created'));
     await onSaved();
@@ -346,7 +335,7 @@ function AlertDialog({
       danger: true,
     });
     if (!yes) return;
-    await supabase.from('alerts').delete().eq('id', alert.id);
+    await deleteAlert(alert.id);
     await onSaved();
     ref.current?.close();
   }

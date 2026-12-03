@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { consoleArticles, consoleOverview } from './api';
 import { formatDateTime, formatNumber } from '../../lib/format';
 import { initials } from '../../lib/initials';
 import { actionLabel, articleSection, articleTitle } from './shared';
@@ -41,10 +41,7 @@ export function Overview() {
   const [failed, setFailed] = useState(false);
   const load = () => {
     setFailed(false);
-    void Promise.all([
-      supabase.rpc('console_overview', { p_days: 90 }),
-      supabase.rpc('console_articles', { p_days: 90 }),
-    ]).then(([a, b]) => {
+    void Promise.all([consoleOverview({ p_days: 90 }), consoleArticles({ p_days: 90 })]).then(([a, b]) => {
       if (a.error || b.error) return setFailed(true);
       setO(a.data as unknown as Overview);
       setRows((b.data as unknown as ArticleRow[]) ?? []);

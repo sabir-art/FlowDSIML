@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../lib/supabase';
+import { consoleCreateItem } from './api';
 import { useToast } from '../../components/Toast';
 import { ARTICLES } from '../../help/articles';
 import { GITHUB_RE, PRIORITIES, rpcError, type Comment, type Priority } from './shared';
@@ -34,7 +34,7 @@ export function ItemDialog({
     e.preventDefault();
     if (!title.trim() || ghBad) return;
     setBusy(true);
-    const { data, error } = await supabase.rpc('console_create_item', {
+    const { data, error } = await consoleCreateItem({
       p_title: title.trim(),
       p_priority: priority,
       p_article: article || null,

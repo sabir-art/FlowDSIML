@@ -10,7 +10,6 @@ const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
-const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const sp = (s) => (s || '').replace(/[  ]/g, ' ');
 
 (async () => {

@@ -152,7 +152,6 @@ async function settled(p) {
   );
   return p.locator('.p-orb-btn').boundingBox();
 }
-const gl = (p) => p.locator('.fd-orb').getAttribute('data-gl');
 const waitGl = (p, v) =>
   p.waitForFunction((x) => document.querySelector('.fd-orb')?.dataset.gl === x, v, { timeout: 15000 });
 

@@ -565,9 +565,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     await axe(p5, 'liste de l’assistant');
     await p5.getByRole('link', { name: 'Historique des changements' }).click();
     await p5.getByText('Filtré sur Modèles IA').waitFor();
-    const jr = (await p5.locator('table').nth(1).locator('tbody tr').allInnerTexts())
-      .join(' | ')
-      .replace(/\s+/g, ' ');
+    await p5.locator('table').nth(1).locator('tbody tr').allInnerTexts();
     // Recette UX de l'étape 6 : la liste de l'assistant ne montre que ce qui change, une ligne par
     // changement (objet | avant | après) ; l'objet n'a plus le préfixe « Liste de l'assistant · »
     const jc5 = await p5

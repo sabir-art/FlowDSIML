@@ -11,7 +11,7 @@ import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState } from '@flowdsiml/ui';
 import { LeadsPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
-import { supabase } from '../../lib/supabase';
+import { deleteLead, leadsOf } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { downloadText } from '../../lib/download';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -28,12 +28,7 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
   const { error, run } = useAction();
 
   const load = useCallback(async () => {
-    let query = supabase
-      .from('leads')
-      .select('*, demos(title)')
-      .eq('workspace_id', current!.id)
-      .order('created_at', { ascending: false })
-      .limit(1000);
+    let query = leadsOf(current!.id);
     if (demoId) query = query.eq('demo_id', demoId);
     if (q.trim()) query = query.ilike('email', `%${q.trim()}%`);
     const { data } = await query;
@@ -155,7 +150,7 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
                             (yes) =>
                               yes &&
                               void run(async () => {
-                                check(await supabase.from('leads').delete().eq('id', l.id));
+                                check(await deleteLead(l.id));
                                 await load();
                               }),
                           )

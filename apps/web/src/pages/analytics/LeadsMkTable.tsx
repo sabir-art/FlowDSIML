@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../lib/supabase';
+import { countLeads, deleteLeads, workspaceLeads } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -56,7 +56,7 @@ export function LeadsMkTable({
   const { error, run } = useAction();
 
   const load = useCallback(async () => {
-    const { data } = await supabase.rpc('workspace_leads', {
+    const { data } = await workspaceLeads({
       p_workspace: wsId,
       p_from: new Date(Date.now() - days * 86400_000).toISOString(),
       p_to: new Date().toISOString(),
@@ -86,12 +86,9 @@ export function LeadsMkTable({
     )
       return;
     await run(async () => {
-      check(await supabase.from('leads').delete().in('id', ids));
+      check(await deleteLeads(ids));
       await load();
-      const { count } = await supabase
-        .from('leads')
-        .select('id', { count: 'exact', head: true })
-        .eq('workspace_id', wsId);
+      const { count } = await countLeads(wsId);
       onChange?.(count ?? 0);
     });
   }

@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { consoleNews, consoleSaveNews, consoleWithdrawNews } from './api';
 import { formatDate } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -33,7 +33,7 @@ export function NewsTab() {
   const [preview, setPreview] = useState(false);
   const [dialog, ask] = useConfirm();
   const load = useCallback(() => {
-    void supabase.rpc('console_news').then(({ data }) => setList((data as unknown as News[]) ?? []));
+    void consoleNews().then(({ data }) => setList((data as unknown as News[]) ?? []));
   }, []);
   useEffect(load, [load]);
   if (!list)
@@ -52,7 +52,7 @@ export function NewsTab() {
       danger: true,
     });
     if (!ok) return;
-    const { error } = await supabase.rpc('console_withdraw_news', { p_id: n.id });
+    const { error } = await consoleWithdrawNews({ p_id: n.id });
     if (error) return toast(rpcError(t, error.message));
     load();
   };
@@ -194,7 +194,7 @@ export function NewsEditor({
   const save = async (publish: boolean) => {
     if (!title.trim() || !body.trim()) return;
     setBusy(true);
-    const { error } = await supabase.rpc('console_save_news', {
+    const { error } = await consoleSaveNews({
       p_id: news?.id ?? null,
       p_title: title.trim(),
       p_body: body.trim(),

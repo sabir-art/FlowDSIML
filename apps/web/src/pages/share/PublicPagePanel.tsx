@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Switch } from '@flowdsiml/ui';
 import type { Tables, TablesUpdate } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import { demoPage, insertDemoPage, updateDemoPage } from './api';
 import { publicPageUrl } from '../../lib/embed';
 import { useToast } from '../../components/Toast';
 import { CopyField } from '../../components/CopyField';
@@ -75,15 +75,10 @@ export function PublicPagePanel({
   const url = publicPageUrl(demoId);
 
   useEffect(() => {
-    void supabase
-      .from('demo_pages')
-      .select('*')
-      .eq('demo_id', demoId)
-      .maybeSingle()
-      .then(({ data }) => {
-        setRow((data as Page | null) ?? null);
-        setForm(fromRow((data as Page | null) ?? null));
-      });
+    void demoPage(demoId).then(({ data }) => {
+      setRow((data as Page | null) ?? null);
+      setForm(fromRow((data as Page | null) ?? null));
+    });
   }, [demoId]);
 
   if (row === undefined) return null;
@@ -93,9 +88,7 @@ export function PublicPagePanel({
 
   async function write(patch: TablesUpdate<'demo_pages'>) {
     const body = { demo_id: demoId, ...patch };
-    const { data, error } = row
-      ? await supabase.from('demo_pages').update(patch).eq('demo_id', demoId).select().single()
-      : await supabase.from('demo_pages').insert(body).select().single();
+    const { data, error } = row ? await updateDemoPage(demoId, patch) : await insertDemoPage(body);
     if (error) {
       toast(t('share.page.error'));
       return false;

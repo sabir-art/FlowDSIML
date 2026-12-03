@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import { supabase } from '../../../lib/supabase';
+import { abResults, abTestsOf, choiceResults, stepPositions, surveyResults, surveyTexts } from '../api';
 import { formatDate, formatNumber } from '../../../lib/format';
 import { Loading } from '../../../components/guards';
 import { abOutcome, type AbCounts } from '../../editor/ab/abResult';
@@ -68,20 +68,13 @@ export function SurveysTab({
     const from = new Date(Date.now() - days * 86400_000).toISOString();
     const range = { p_demo: target, p_from: from, p_to: new Date().toISOString() };
     void Promise.all([
-      supabase.rpc('survey_results', range),
-      supabase.rpc('choice_results', range),
-      supabase
-        .from('ab_tests')
-        .select('id, step_id, status, goal, label_b, started_at, ended_at')
-        .eq('demo_id', target)
-        .or(`status.eq.running,ended_at.gte.${from}`)
-        .order('started_at', { ascending: false }),
-      supabase.from('steps').select('id, position, title').eq('demo_id', target),
+      surveyResults(range),
+      choiceResults(range),
+      abTestsOf(target, from),
+      stepPositions(target),
     ]).then(async ([q, c, a, s]) => {
       const ab = ((a.data ?? []) as Omit<AbRow, 'counts'>[]).slice(0, 6);
-      const counts = await Promise.all(
-        ab.map((x) => supabase.rpc('ab_results', { p_test: x.id, p_goal: x.goal })),
-      );
+      const counts = await Promise.all(ab.map((x) => abResults({ p_test: x.id, p_goal: x.goal })));
       setRes({
         questions: (q.data ?? []) as unknown as SurveyQuestion[],
         choices: (c.data ?? []) as unknown as ChoiceStep[],
@@ -304,11 +297,9 @@ function TextsDrawer({ demo, q, onClose }: { demo: string; q: SurveyQuestion; on
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
-    void supabase
-      .rpc('survey_texts', { p_demo: demo, p_question: q.id })
-      .then(({ data }) =>
-        setRows((data ?? []) as unknown as Array<{ at: string; text: string; learner: string | null }>),
-      );
+    void surveyTexts({ p_demo: demo, p_question: q.id }).then(({ data }) =>
+      setRows((data ?? []) as unknown as Array<{ at: string; text: string; learner: string | null }>),
+    );
   }, [demo, q.id]);
   return (
     <dialog ref={ref} className="mk l19-drawer" aria-labelledby="l19-tx" onClose={onClose}>

@@ -6,7 +6,6 @@
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
-const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
 (async () => {
   const b = await chromium.launch();

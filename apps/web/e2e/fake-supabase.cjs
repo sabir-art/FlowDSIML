@@ -1539,8 +1539,13 @@ async function install(page, state = seed()) {
                 t.demo_access.push(
                   (acc = { demo_id: d.id, workspace_id: a.p_ws, mode: 'link', ask_email: false }),
                 );
-              if (a.p_modes.includes('password') && acc.password) ((acc.mode = 'password'), fixed++);
-              else ((acc.locked_by_rules = true), lockedN++);
+              if (a.p_modes.includes('password') && acc.password) {
+                acc.mode = 'password';
+                fixed++;
+              } else {
+                acc.locked_by_rules = true;
+                lockedN++;
+              }
             }
           t.share_rules = t.share_rules.filter((r) => r.workspace_id !== a.p_ws);
           t.share_rules.push({
@@ -2887,7 +2892,7 @@ async function install(page, state = seed()) {
           id: r.id ?? crypto.randomUUID(),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
-          ...defaults(table, r),
+          ...defaults(table),
           ...r,
         }));
         // L25-13 : code de page tiré par la base (jamais celui du client)
@@ -3183,7 +3188,7 @@ function parseUpload(buf, contentType) {
   return { data: buf, type: contentType };
 }
 
-function defaults(table, r) {
+function defaults(table) {
   if (table === 'invitations') return { token: crypto.randomUUID(), sent_at: null, accepted_at: null };
   if (table === 'themes')
     return { is_default: false, builtin_key: null, created_by: currentUserId, tokens: {} };

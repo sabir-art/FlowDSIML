@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, CircleCheck } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { setDemoAddress } from './api';
 import { check } from '../../lib/useAction';
 import { errorMessage } from '../../lib/errors';
 import { addressPrefix } from '../../lib/embed';
@@ -44,7 +44,7 @@ export function AddressField({
     setBusy(true);
     setErr(null);
     try {
-      const a = check(await supabase.rpc('set_demo_address', { p_demo: demoId, p_label: label })) as string;
+      const a = check(await setDemoAddress({ p_demo: demoId, p_label: label })) as string;
       onSaved(a);
       setState(null);
       toast(t('share.address.saved'));

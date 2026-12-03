@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase';
+import { invokeAi } from './api';
 
 export type Provider = 'anthropic' | 'openai' | 'elevenlabs';
 export interface ProviderState {
@@ -35,7 +35,7 @@ export const PROVIDER_LABEL: Record<Provider, string> = {
 
 /** Appel d'une action de la Console sur l'Edge Function `ai` ; erreur : code et cause seulement. */
 export async function consoleAi<T>(action: string, extra: Record<string, unknown> = {}) {
-  const { data, error } = await supabase.functions.invoke('ai', { body: { action, ...extra } });
+  const { data, error } = await invokeAi({ action, ...extra });
   if (!error) return { ok: true as const, result: (data as { result: T }).result };
   let body: { error?: string; cause?: string; status?: number } = {};
   const ctx = (error as { context?: Response }).context;

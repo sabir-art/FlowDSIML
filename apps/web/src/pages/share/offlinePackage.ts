@@ -9,7 +9,7 @@
 import { zipSync, strToU8, type Zippable } from 'fflate';
 import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
-import { supabase } from '../../lib/supabase';
+import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
 
 /** Plafond d'une archive (spec §8). */
 export const MAX_OFFLINE_BYTES = 300 * 1024 * 1024;
@@ -129,17 +129,13 @@ interface Published {
 
 /** Manifeste de la version en ligne (tel que publié). */
 async function loadPublished(demoId: string, signal?: AbortSignal): Promise<Published> {
-  const { data: d, error } = await supabase
-    .from('demos')
-    .select('id, title, status, current_version_id')
-    .eq('id', demoId)
-    .single();
+  const { data: d, error } = await demoForPackage(demoId);
   if (error || !d) throw new OfflineBuildError('SERVER');
   if (d.status !== 'published' || !d.current_version_id) throw new OfflineBuildError('UNPUBLISHED');
-  const v = await supabase.from('demo_versions').select('number').eq('id', d.current_version_id).single();
+  const v = await versionNumber(d.current_version_id);
   if (v.error || !v.data) throw new OfflineBuildError('SERVER');
   const number = v.data.number ?? 1;
-  const sig = await supabase.storage.from('published').createSignedUrls([`${demoId}/v${number}.json`], 600);
+  const sig = await signedPublishedUrls([`${demoId}/v${number}.json`]);
   const url = sig.data?.[0]?.signedUrl;
   if (!url) throw new OfflineBuildError('SERVER');
   const res = await fetch(url, { signal }).catch(() => null);
@@ -151,10 +147,7 @@ async function loadPublished(demoId: string, signal?: AbortSignal): Promise<Publ
 /** Adresses signées des ressources (10 min), par chemin relatif. */
 async function signedUrls(demoId: string, paths: string[]): Promise<Map<string, string>> {
   if (!paths.length) return new Map();
-  const { data } = await supabase.storage.from('published').createSignedUrls(
-    paths.map((p) => `${demoId}/${p}`),
-    600,
-  );
+  const { data } = await signedPublishedUrls(paths.map((p) => `${demoId}/${p}`));
   return new Map(
     (data ?? []).flatMap((s) =>
       s.path && s.signedUrl ? [[s.path.slice(demoId.length + 1), s.signedUrl]] : [],

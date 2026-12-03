@@ -4,7 +4,7 @@ import { Globe } from 'lucide-react';
 import { endCheck, type MenuItem } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
 import { errorMessage } from '../../lib/errors';
-import { supabase } from '../../lib/supabase';
+import { accessModesOf, centerPublicPage, setPublicPageDemo } from './api';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 
 type Page = { enabled: boolean; demos: 'all' | string[] };
@@ -26,14 +26,7 @@ export function usePublicPageList(wsId: string | undefined) {
 
   const load = useCallback(async () => {
     if (!wsId || !allowed) return;
-    const [c, a] = await Promise.all([
-      supabase
-        .from('training_centers')
-        .select('public_page, public_page_enabled')
-        .eq('workspace_id', wsId)
-        .maybeSingle(),
-      supabase.from('demo_access').select('demo_id, mode').eq('workspace_id', wsId),
-    ]);
+    const [c, a] = await Promise.all([centerPublicPage(wsId), accessModesOf(wsId)]);
     const demos = (c.data?.public_page as { demos?: unknown } | null)?.demos;
     setPage({
       enabled: !!c.data?.public_page_enabled,
@@ -68,14 +61,11 @@ export function usePublicPageList(wsId: string | undefined) {
         disabled: !!reason,
         hint: reason ? t(`share.publicPageWhy.${reason}`) : undefined,
         onSelect: () =>
-          void supabase
-            .rpc('set_public_page_demo', { p_demo: demo.id, p_shown: !shown })
-            .then(({ error }) => {
-              if (error) toast(errorMessage(t, error), undefined, { tone: 'warning' });
-              else
-                toast(t(shown ? 'share.publicPageHidden' : 'share.publicPageShown', { title: demo.title }));
-              void load();
-            }),
+          void setPublicPageDemo({ p_demo: demo.id, p_shown: !shown }).then(({ error }) => {
+            if (error) toast(errorMessage(t, error), undefined, { tone: 'warning' });
+            else toast(t(shown ? 'share.publicPageHidden' : 'share.publicPageShown', { title: demo.title }));
+            void load();
+          }),
       },
     ];
   };

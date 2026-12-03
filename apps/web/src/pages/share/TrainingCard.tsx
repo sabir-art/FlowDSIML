@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { CircleAlert, GraduationCap, PackageOpen } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Select } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { insertPathModule, pathModulesOf, pathTitles, updatePathModule } from './api';
 import { check, useAction } from '../../lib/useAction';
 
 type Mod = Pick<Tables<'path_modules'>, 'path_id' | 'demo_id' | 'position'>;
@@ -52,17 +52,14 @@ export function TrainingCard({
       async () => {
         // Les modules suivants descendent d'un cran, puis le module prend la place choisie
         for (const m of ordered(chosen).filter((m) => m.position >= at))
-          check(
-            await supabase
-              .from('path_modules')
-              .update({ position: m.position + 1 })
-              .eq('path_id', chosen)
-              .eq('demo_id', m.demo_id),
-          );
+          check(await updatePathModule(chosen, m.demo_id, { position: m.position + 1 }));
         check(
-          await supabase
-            .from('path_modules')
-            .insert({ path_id: chosen, demo_id: demoId, workspace_id: workspaceId, position: at }),
+          await insertPathModule({
+            path_id: chosen,
+            demo_id: demoId,
+            workspace_id: workspaceId,
+            position: at,
+          }),
         );
         setPos(null);
         await onChanged();
@@ -153,10 +150,7 @@ export function TrainingSection({
     null,
   );
   const load = useCallback(async () => {
-    const [paths, mods] = await Promise.all([
-      supabase.from('paths').select('id, title').eq('workspace_id', workspaceId),
-      supabase.from('path_modules').select('path_id, demo_id, position').eq('workspace_id', workspaceId),
-    ]);
+    const [paths, mods] = await Promise.all([pathTitles(workspaceId), pathModulesOf(workspaceId)]);
     setData({ paths: paths.data ?? [], modules: mods.data ?? [] });
   }, [workspaceId]);
   useEffect(() => {
