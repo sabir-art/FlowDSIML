@@ -132,6 +132,7 @@ const read = (page) =>
       corners: menu
         ? [...menu.querySelectorAll('.corners [role=radio]')].map((x) => x.getAttribute('aria-label'))
         : [],
+      alert: !r.querySelector('.alert').hidden,
       focus: r.activeElement
         ? (r.activeElement.getAttribute('aria-label') ?? r.activeElement.textContent)
         : null,
@@ -217,8 +218,8 @@ const read = (page) =>
     await until(async () => (await read(page)).shown && (await read(page)).off, 8000);
     let m = await read(page);
     ok(
-      m.shown && m.off && m.label === 'Webcam indisponible',
-      `webcam absente : vignette grise, « Webcam indisponible » (« ${m.label} »)`,
+      m.shown && m.off && m.label === 'Webcam indisponible' && m.alert,
+      `webcam absente : vignette grise, « Webcam indisponible » (« ${m.label} »), message rouge visible`,
     );
     await page.locator('.cam').click();
     await until(async () => !!(await read(page)).menu, 3000);
@@ -227,9 +228,19 @@ const read = (page) =>
       m.head === 'Webcam indisponible' && /Webcam bloquée par Chrome/.test(m.why ?? '') && m.pos === -1,
       `webcam absente : le menu dit pourquoi, sans réglages (« ${m.why} »)`,
     );
+    // Recette UX : un seul message à la fois ; le message rouge revient à la fermeture du menu
+    ok(!m.alert, 'webcam absente : menu ouvert, message rouge caché');
     if (SHOTS)
       await page.screenshot({
         path: `${SHOTS}/barre-webcam-indisponible.png`,
+        clip: { x: 0, y: 400, width: 1280, height: 400 },
+      });
+    await page.keyboard.press('Escape');
+    m = await read(page);
+    ok(!m.menu && m.alert, 'webcam absente : menu fermé, le message rouge revient');
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}/barre-webcam-indisponible-message.png`,
         clip: { x: 0, y: 400, width: 1280, height: 400 },
       });
     await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }).catch(() => undefined));

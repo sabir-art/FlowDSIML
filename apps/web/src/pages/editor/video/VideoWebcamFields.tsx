@@ -103,7 +103,7 @@ export function VideoWebcamFields({
           <span />
         </span>
       </div>
-      <div className={`vd-cam__row${off ? ' is-dis' : ''}`} aria-disabled={off || undefined}>
+      <div className={`vd-cam__row vd-cam__row--pos${off ? ' is-dis' : ''}`} aria-disabled={off || undefined}>
         <Row label={t('editor.video.webcam.position')}>
           <SegmentedIcons
             value={cam.pos}

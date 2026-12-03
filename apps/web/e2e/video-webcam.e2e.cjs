@@ -267,7 +267,15 @@ const manifest = (webcam) => ({
       video_path: `${ws}/${DEMO}/0b5c1f0e-0000-4000-8000-0000000000c1.webm`,
       webcam_path: webcam ? `${ws}/${DEMO}/${CAM_ID}.webm` : null,
       video_duration_ms: 3000,
-      video: { pauses: [], captions: [], hasVoice: false, frames: {}, ...(webcam ? { webcam } : {}) },
+      // Une coupe : grisée sur la ligne Pauses et sur la barre Webcam, aux mêmes endroits
+      video: {
+        pauses: [],
+        captions: [],
+        cuts: [{ from: 1000, to: 1500 }],
+        hasVoice: false,
+        frames: {},
+        ...(webcam ? { webcam } : {}),
+      },
     });
     state.tables.steps
       .filter((x) => x.id !== 'vid-1' && x.demo_id === DEMO)
@@ -312,6 +320,38 @@ const manifest = (webcam) => ({
         bar: bar ? { text: bar.textContent, off: bar.classList.contains('is-off') } : null,
         lbl: lbl?.textContent ?? null,
         bubble: !!document.querySelector('.vd-stage .p-cam'),
+        // Recette UX : segmenté Position (4 icônes, aligné à droite), barre centrée, coupes grisées
+        seg: (() => {
+          const g = sec?.querySelector('.vd-cam__row--pos [role=radiogroup]');
+          const f = g?.closest('.field');
+          if (!g || !f) return null;
+          const a = g.getBoundingClientRect();
+          const b = f.getBoundingClientRect();
+          const btns = [...g.querySelectorAll('[role=radio]')].map((x) =>
+            Math.round(x.getBoundingClientRect().width),
+          );
+          return { w: Math.round(a.width), right: Math.round(b.right - a.right), btns };
+        })(),
+        barBox: (() => {
+          if (!bar || !lane) return null;
+          const a = bar.getBoundingClientRect();
+          const l = lane.getBoundingClientRect();
+          return { h: Math.round(a.height), mid: Math.round(a.top + a.height / 2 - (l.top + l.height / 2)) };
+        })(),
+        cuts: (() => {
+          const rect = (e) => {
+            const x = e.getBoundingClientRect();
+            return `${Math.round(x.left)}:${Math.round(x.width)}`;
+          };
+          return {
+            cam: [...document.querySelectorAll('.vd-camlane .vd-cut')].map(rect),
+            track: [...document.querySelectorAll('.vd-track .vd-cut')].map(rect),
+            bg: getComputedStyle(document.querySelector('.vd-camlane .vd-cut') ?? document.body)
+              .backgroundImage,
+            bgTrack: getComputedStyle(document.querySelector('.vd-track .vd-cut') ?? document.body)
+              .backgroundImage,
+          };
+        })(),
         focus: document.activeElement?.getAttribute('aria-label') ?? null,
       };
     });
@@ -340,6 +380,18 @@ const manifest = (webcam) => ({
         m.bar.text === 'Webcam · en bas à droite, moyenne' &&
         m.lbl === 'Webcam',
       `frise : ligne Webcam de 20 px, « ${m.bar?.text} »`,
+    );
+    ok(
+      !!m.seg &&
+        m.seg.btns.length === 4 &&
+        m.seg.btns.every((w) => w === 32) &&
+        m.seg.w <= 4 * 32 + 3 * 2 + 4 &&
+        m.seg.right === 0,
+      `panneau : segmenté Position de ${m.seg?.w} px (4 × 32 px), aligné à droite (${JSON.stringify(m.seg)})`,
+    );
+    ok(
+      m.cuts.cam.length === 1 && m.cuts.cam.join() === m.cuts.track.join() && m.cuts.bg === m.cuts.bgTrack,
+      `frise : passage coupé grisé sur la barre Webcam, au même endroit et du même grisé que la ligne Pauses (${m.cuts.cam.join()} | ${m.cuts.track.join()})`,
     );
     if (SHOTS) {
       await p.locator('.vd-cam').screenshot({ path: path.join(SHOTS, `panneau-webcam${sfx}.png`) });
@@ -378,6 +430,15 @@ const manifest = (webcam) => ({
     ok(
       m.bar?.off && m.bar.text === 'Webcam masquée' && m.lbl === 'WebcamMasquée',
       `frise masquée : barre hachurée « ${m.bar?.text} », « Masquée » sous l’étiquette`,
+    );
+    const lblFit = await p.evaluate(() => {
+      const l = document.querySelector('.vd-lbl--webcam').getBoundingClientRect();
+      const t = document.querySelector('.vd-lbl--webcam .vd-lbl__muted').getBoundingClientRect();
+      return Math.round(l.bottom - t.bottom);
+    });
+    ok(
+      m.lane === 28 && m.barBox?.h === 20 && Math.abs(m.barBox.mid) <= 1 && lblFit >= 0,
+      `frise masquée : ligne de 28 px, barre de 20 px centrée, « Masquée » dans la ligne (${m.lane} px, ${JSON.stringify(m.barBox)}, ${lblFit} px de marge)`,
     );
     if (SHOTS) {
       await p.locator('.vd-cam').screenshot({ path: path.join(SHOTS, `panneau-webcam-masquee${sfx}.png`) });
