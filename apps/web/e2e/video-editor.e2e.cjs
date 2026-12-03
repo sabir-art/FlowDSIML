@@ -85,7 +85,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       Math.abs(v().cuts[0].to - 12000) < 400,
     'C deux fois : coupe 00:10 → 00:12',
   );
-  ok((await page.locator('.vd-cut').count()) === 1, 'coupe en hachures sur la piste');
+  // Recette UX (VIDEO-ZOOM-01) : un passage coupé = une seule bande pleine sur toute la hauteur des lignes
+  ok((await page.locator('.vd-cutcol').count()) === 1, 'coupe : une bande sur toute la hauteur des lignes');
   ok((await page.getByText(/après coupe 00:10/).count()) === 1, 'durée après coupe mise à jour');
 
   // MEDIA-01 §18.2 : « Importer… », dépôt sur tout le bloc, fichier refusé en alerte sous le bouton

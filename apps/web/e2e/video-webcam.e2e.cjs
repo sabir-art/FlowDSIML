@@ -338,18 +338,56 @@ const manifest = (webcam) => ({
           const l = lane.getBoundingClientRect();
           return { h: Math.round(a.height), mid: Math.round(a.top + a.height / 2 - (l.top + l.height / 2)) };
         })(),
+        // Recette UX : passage coupé = une bande pleine sur toute la hauteur des lignes, sous les contenus
         cuts: (() => {
-          const rect = (e) => {
-            const x = e.getBoundingClientRect();
-            return `${Math.round(x.left)}:${Math.round(x.width)}`;
+          const cols = [...document.querySelectorAll('.vd-cutcol')];
+          const c = cols[0];
+          if (!c) return { n: 0 };
+          const r = c.getBoundingClientRect();
+          const lanes = document.querySelector('.vd-lanes').getBoundingClientRect();
+          const first = document.querySelector('.vd-track').getBoundingClientRect();
+          const last = (
+            document.querySelector('.vd-camlane') ?? document.querySelector('.vd-subtrack')
+          ).getBoundingClientRect();
+          const cs = getComputedStyle(c);
+          // Couleur d'un fond calculé (rgb, rgba ou color(srgb …)) en [r, g, b, a] de 0 à 1
+          const rgba = (v) => {
+            const n = (v.match(/[\d.]+/g) || []).map(Number);
+            return v.startsWith('color(')
+              ? [n[0], n[1], n[2], n[3] ?? 1]
+              : [n[0] / 255, n[1] / 255, n[2] / 255, n[3] ?? 1];
           };
+          const empty = document.querySelector('.vd-track .vd-empty');
+          const lane = rgba(getComputedStyle(document.querySelector('.vd-track')).backgroundColor);
+          const band = rgba(cs.backgroundColor);
+          const under = lane.slice(0, 3).map((x, k) => band[k] * band[3] + x * (1 - band[3]));
+          const text = rgba(getComputedStyle(empty).color);
+          const lum = (c3) =>
+            c3
+              .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+              .reduce((a, x, k) => a + x * [0.2126, 0.7152, 0.0722][k], 0);
+          const [L1, L2] = [lum(text.slice(0, 3)), lum(under)].sort((a, b) => b - a);
+          const er = empty.getBoundingClientRect();
           return {
-            cam: [...document.querySelectorAll('.vd-camlane .vd-cut')].map(rect),
-            track: [...document.querySelectorAll('.vd-track .vd-cut')].map(rect),
-            bg: getComputedStyle(document.querySelector('.vd-camlane .vd-cut') ?? document.body)
-              .backgroundImage,
-            bgTrack: getComputedStyle(document.querySelector('.vd-track .vd-cut') ?? document.body)
-              .backgroundImage,
+            n: cols.length,
+            top: Math.round(r.top - first.top),
+            bottom: Math.round(r.bottom - last.bottom),
+            left: Math.round(r.left - lanes.left - lanes.width / 3),
+            width: Math.round(r.width - lanes.width / 6),
+            plain: cs.backgroundImage === 'none' && band[3] > 0.05 && band[3] < 0.2,
+            lines: (cs.boxShadow.match(/inset/g) || []).length,
+            over: er.left < r.right && er.right > r.left,
+            // La bande se voit aussi sur la ligne Webcam (la barre est dessous)
+            onCam: (() => {
+              const b = document.querySelector('.vd-cambar');
+              if (!b) return true;
+              const x = r.left + r.width / 2;
+              const y = b.getBoundingClientRect().top + b.getBoundingClientRect().height / 2;
+              return (
+                document.elementsFromPoint(x, y).indexOf(c) < document.elementsFromPoint(x, y).indexOf(b)
+              );
+            })(),
+            contrast: Math.round(((L1 + 0.05) / (L2 + 0.05)) * 100) / 100,
           };
         })(),
         focus: document.activeElement?.getAttribute('aria-label') ?? null,
@@ -390,8 +428,19 @@ const manifest = (webcam) => ({
       `panneau : segmenté Position de ${m.seg?.w} px (4 × 32 px), aligné à droite (${JSON.stringify(m.seg)})`,
     );
     ok(
-      m.cuts.cam.length === 1 && m.cuts.cam.join() === m.cuts.track.join() && m.cuts.bg === m.cuts.bgTrack,
-      `frise : passage coupé grisé sur la barre Webcam, au même endroit et du même grisé que la ligne Pauses (${m.cuts.cam.join()} | ${m.cuts.track.join()})`,
+      m.cuts.n === 1 &&
+        Math.abs(m.cuts.top) <= 1 &&
+        Math.abs(m.cuts.bottom) <= 1 &&
+        Math.abs(m.cuts.left) <= 1 &&
+        Math.abs(m.cuts.width) <= 1 &&
+        m.cuts.plain &&
+        m.cuts.lines === 2 &&
+        m.cuts.onCam,
+      `frise : passage coupé, une seule bande pleine de Pauses à Webcam, à sa place, filets de 1 px (${JSON.stringify(m.cuts)})`,
+    );
+    ok(
+      m.cuts.over && m.cuts.contrast >= 4.5,
+      `frise : « Aucune pause · P pour en ajouter » lisible sur la bande (contraste ${m.cuts.contrast})`,
     );
     if (SHOTS) {
       await p.locator('.vd-cam').screenshot({ path: path.join(SHOTS, `panneau-webcam${sfx}.png`) });

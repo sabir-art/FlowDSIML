@@ -243,13 +243,6 @@ export function VideoTimeline({
                   </span>
                 );
               })}
-            {cuts.map((c, i) => (
-              <span
-                key={`c${i}`}
-                className="vd-cut"
-                style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
-              />
-            ))}
             {ed.cutStart !== null && <span className="vd-cutmark" style={{ left: pct(ed.cutStart) }} />}
             {v.pauses.map((p, i) => (
               <button
@@ -341,16 +334,17 @@ export function VideoTimeline({
                     : t('editor.video.webcam.barHidden')}
                 </span>
               </button>
-              {/* Recette UX : passages coupés grisés comme sur la ligne Pauses, aux mêmes endroits */}
-              {cuts.map((c, i) => (
-                <span
-                  key={`wc${i}`}
-                  className="vd-cut"
-                  style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
-                />
-              ))}
             </div>
           )}
+          {/* Recette UX : un passage coupé = une seule bande sur toute la hauteur des lignes, sous leurs contenus */}
+          {cuts.map((c, i) => (
+            <span
+              key={`c${i}`}
+              className="vd-cutcol"
+              aria-hidden="true"
+              style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
+            />
+          ))}
           {/* La tête de lecture traverse toutes les lignes */}
           <span className="vd-head" style={{ left: pct(ed.t) }} aria-hidden="true" />
         </div>
