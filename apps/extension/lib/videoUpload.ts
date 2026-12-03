@@ -1,9 +1,11 @@
 import { Upload } from 'tus-js-client';
+import { browser } from 'wxt/browser';
 import type { Json } from '@flowdsiml/supabase-types';
 import { supabase } from './supabase';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
 import { MAX_BYTES, proposePauses } from './video';
 import type { PendingVideo } from './videoStore';
+import { CAM_LOOK_KEY, asCamLook } from './webcamLook';
 
 /** Envoi par reprise (TUS) vers le stockage, par morceaux de 6 Mo (exigence de Supabase). */
 function tusUpload(
@@ -64,6 +66,8 @@ export async function sendVideo(
   const cam = v.webcam?.size ? v.webcam : null;
   const camPath = cam ? `${v.workspaceId}/${demoId}/${crypto.randomUUID()}.webm` : null;
   const total = v.blob.size + (cam?.size ?? 0);
+  // §1b : position et taille choisies dans la barre pendant la capture (en bas à droite, Moyenne sinon)
+  const look = cam ? asCamLook((await browser.storage.local.get(CAM_LOOK_KEY))[CAM_LOOK_KEY]) : null;
   await tusUpload(v.blob, 'videos', videoPath, s.session.access_token, (a) => onProgress((0.9 * a) / total));
   if (cam && camPath)
     await tusUpload(cam, 'videos', camPath, s.session.access_token, (a) =>
@@ -105,8 +109,8 @@ export async function sendVideo(
       hasSound: v.hasSound ?? v.hasVoice,
       captionsDefault: false,
       autoplayMuted: true,
-      // §1 : bulle affichée en bas à droite, taille moyenne (réglable dans l'éditeur)
-      ...(camPath ? { webcam: { show: true, pos: 'br', size: 'm' } } : {}),
+      // §1 : bulle affichée, au coin et à la taille choisis dans la barre (réglables dans l'éditeur)
+      ...(camPath && look ? { webcam: { show: true, ...look } } : {}),
     } as unknown as NonNullable<Json>,
   });
   if (ins.error) {
