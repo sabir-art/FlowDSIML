@@ -287,3 +287,28 @@ describe('GIF', () => {
     expect(make(false)).not.toContain('NETSCAPE2.0');
   });
 });
+
+describe('VIDEO-ZOOM-01 §1d : bulle webcam des exports', () => {
+  const m = (webcam: unknown) =>
+    parseManifest({
+      schemaVersion: 1,
+      demoId: 'd',
+      versionId: 'v',
+      workspaceId: 'w',
+      publishedAt: 'x',
+      theme: {},
+      title: 'Démo',
+      steps: [{ id: 'v', kind: 'video', video: { url: 'v.webm', durationMs: 3000, webcam } }],
+    });
+  it('webcam affichée : fichier, coin et taille', () => {
+    expect(stepsFromManifest(m({ url: 'w.webm', pos: 'tl', size: 'l' }))[0]?.video?.webcam).toEqual({
+      url: 'w.webm',
+      pos: 'tl',
+      size: 'l',
+    });
+  });
+  it('webcam masquée ou absente : rien à incruster', () => {
+    expect(stepsFromManifest(m({ url: 'w.webm', show: false }))[0]?.video?.webcam).toBeNull();
+    expect(stepsFromManifest(m(null))[0]?.video?.webcam).toBeNull();
+  });
+});
