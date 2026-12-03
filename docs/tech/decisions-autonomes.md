@@ -1070,3 +1070,22 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   chantier G7 (plan de rangement).
 - **Son de l'éditeur gardé par personne** dans le navigateur (`fd.video.sound.<personne>`), pas en base.
 
+## 2026-12-03 · Rangement D3 : accès aux données de la Console, d'Analytics et de Partage
+
+- **Un `api.ts` par zone** : `pages/console` (28 appels), `pages/analytics` (49, les onglets de `advanced/`
+  compris), `pages/share` (63). Un commit par zone. Plus aucun fichier de ces trois dossiers n'importe
+  `lib/supabase`, sauf leur `api.ts`.
+- **Partage** : `distribute.ts`, `scormPackage.ts` et `offlinePackage.ts` regroupaient déjà leurs requêtes ; ils
+  passent maintenant eux aussi par `api.ts`, pour que le remplacement de Supabase ne touche qu'un fichier par
+  zone. Leur logique (historique de diffusion, fabrication des paquets) n'a pas bougé.
+- **Requêtes en double entre zones** (`demoById`, `pathTitles`…) : chaque zone garde sa propre fonction. Les
+  mettre en commun créerait une dépendance entre zones pour une ligne de code.
+- **Noms** : `saveDiffusion` (le fichier `distribute.ts` exporte déjà `recordDiffusion`).
+- **Preuve** : requêtes reçues par le faux Supabase pendant 28 e2e, avant et après. 16 parcours identiques.
+  Pour les 12 autres, aucune requête des trois zones n'existe dans une seule des deux versions ; seul leur
+  nombre varie, et il varie autant entre deux passages de la même version (mesuré sur 8 parcours relancés) :
+  c'est la vitesse de chargement des écrans. Le reste est du bruit hors zone (cloche de notifications, mesure
+  d'audience du lecteur, enregistrement différé de l'éditeur).
+- **Rouges en local, identiques avant et après** : `partager-lien`, `l48g-liens`, `formation-contenu`,
+  `version-accessible` (mêmes vérifications en échec, mêmes requêtes). Ils ne sont pas dans la CI de chaque
+  envoi ; signalés au chef d'orchestre.
