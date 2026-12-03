@@ -56,6 +56,27 @@ describe('player logic', () => {
     expect(r.steps[0]?.image?.url).toBe('https://s/published/d/assets/a.webp');
     expect(r.steps[2]?.image?.url).toBe('https://cdn/x.webp');
   });
+  it('VIDEO-ZOOM-01 §1 : adresse du fichier de la bulle webcam résolue comme la vidéo', () => {
+    const mv = parseManifest({
+      ...m,
+      steps: [
+        {
+          id: 'v',
+          kind: 'video',
+          video: { url: 'assets/v.webm', durationMs: 3000, webcam: { url: 'assets/w.webm', pos: 'tl' } },
+        },
+        { id: 'o', kind: 'video', video: { url: 'assets/o.webm', durationMs: 3000, webcam: null } },
+      ],
+    });
+    const r = resolveAssets(mv, 'https://s/published/d/');
+    expect(r.steps[0]?.video?.webcam).toEqual({
+      url: 'https://s/published/d/assets/w.webm',
+      show: true,
+      pos: 'tl',
+      size: 'm',
+    });
+    expect(r.steps[1]?.video?.webcam).toBeNull();
+  });
   it('calcule l’étape suivante', () => {
     expect(nextIndex(m, 0, { type: 'next' })).toBe(1);
     expect(nextIndex(m, 2, { type: 'next' })).toBeNull();
