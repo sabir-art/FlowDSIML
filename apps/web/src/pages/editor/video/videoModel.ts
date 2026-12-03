@@ -177,3 +177,25 @@ export function takeCaptionsRequest() {
   captionsReq = null;
   reqSubs.forEach((f) => f());
 }
+
+/**
+ * VIDEO-ZOOM-01 §1 : un clic sur la barre Webcam de la frise ouvre le panneau Étape sur la section Webcam (focus sur
+ * « Afficher »). Même principe que les sous-titres.
+ */
+let webcamReq = 0;
+const camSubs = new Set<() => void>();
+export function requestWebcam() {
+  webcamReq += 1;
+  camSubs.forEach((f) => f());
+  window.dispatchEvent(new Event('fd:open-step-panel'));
+}
+/** Numéro de la dernière demande (0 : aucune). */
+export function useWebcamRequest(): number {
+  return useSyncExternalStore(
+    (f) => {
+      camSubs.add(f);
+      return () => camSubs.delete(f);
+    },
+    () => webcamReq,
+  );
+}
