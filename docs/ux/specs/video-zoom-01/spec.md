@@ -65,6 +65,8 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 
 - **Capture** au viewport réel de l'onglet, **plafonnée à 1 080 px de haut** (au-delà, réduction proportionnelle), sans bande.
 - **Rapport réel** de la vidéo dans l'éditeur et le lecteur : le cadre (fenêtre avec l'adresse) prend le rapport de la vidéo, jamais un 16:9 imposé.
+- **Lecteur, hauteur** : hauteur de la vidéo = le plus petit de 72 % de l'écran et de la scène moins la barre de contrôle (52 px), l'écart (8 px) et « Pas de son » (24 px). Plancher : 120 px ; en dessous, la page défile. La barre prend la largeur de la vidéo (480 px au moins, centrée) ; « Pas de son » s'aligne sur le bord gauche de la vidéo. Jamais de chevauchement entre le titre, la vidéo, la barre, la mention, la navigation et le pied (e2e à 1280×900, 1440×640, 1440×380 et 1440×320).
+- **Règle des temps** : une graduation par seconde sous 10 s, aux quarts au-delà ; jamais deux libellés identiques.
 - **Débit vidéo** : 1,5 Mb/s en 1 080 p, 1 Mb/s en 720 p (au lieu de 0,56 Mb/s). 10 min en 1 080 p font environ 115 Mo ; le dev confirme la limite d'envoi.
 
 ## 5. Zoom du canevas (toutes les étapes)
