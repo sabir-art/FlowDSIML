@@ -1,4 +1,5 @@
 import { DropBlock } from '../../../components/DropBlock';
+import { VideoWebcamFields } from './VideoWebcamFields';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Layers, Pencil, Plus, Sparkles, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
@@ -306,6 +307,7 @@ export function VideoFields({
           </span>
         </div>
       </DropBlock>
+      <VideoWebcamFields editor={editor} step={step} readOnly={readOnly} />
       <div className="sec">
         <div className="sec-title">{t('editor.video.playback')}</div>
         <div className="setting">

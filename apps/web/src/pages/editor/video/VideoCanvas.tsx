@@ -187,6 +187,7 @@ export function VideoCanvas({
       onAddPause={() => void addPause()}
       onSeek={seek}
       onKey={onKey}
+      cam={step.webcam_path ? cam : null}
     />
   );
   return (
