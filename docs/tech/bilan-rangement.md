@@ -35,6 +35,7 @@
 | G3 | Analytics et Console : `AnalyticsPage.tsx`, `ConsoleModels.tsx`, `ConsoleBacklog.tsx` découpés | Fait, intégré |
 | D1 | Accès aux données regroupé par zone : Apprenants, Présentateur, Médiathèque, Centre de formation (un fichier `api.ts` chacun) | Fait, envoyé au chef d'orchestre |
 | D2 | Accès aux données des Paramètres : un `api.ts` par sous-dossier et un à la racine | Fait, envoyé au chef d'orchestre |
+| D3 | Accès aux données de la Console, d'Analytics et de Partage : un `api.ts` par zone | Fait, envoyé au chef d'orchestre |
 
 ## 3. Mesures avant et après
 
@@ -49,7 +50,7 @@
 | `apps/extension/entrypoints/background.ts` | 1 340 lignes | 886 lignes |
 | `apps/extension/lib/i18n.ts` | 1 051 lignes | 47 lignes (deux fichiers de textes à côté) |
 | Appels directs à Supabase dans le popup de l'extension | 14 | 0 |
-| Appels directs à Supabase dans les composants d'Apprenants, Présentateur, Médiathèque, Centre, Paramètres | 179 | 0 |
+| Appels directs à Supabase dans les composants d'Apprenants, Présentateur, Médiathèque, Centre, Paramètres, Console, Analytics, Partage | 319 | 0 |
 | `SharePage.tsx` / `DistributeDialog.tsx` / `ExportDialog.tsx` | 1 412 / 1 507 / 1 507 lignes | 1 016 / 394 / 917 |
 | `LearnersPage.tsx` | 1 896 lignes | 432 |
 | `AnalyticsPage.tsx` / `ConsoleModels.tsx` / `ConsoleBacklog.tsx` | 825 / 812 / 677 lignes | 516 / 170 / 287 |
@@ -78,7 +79,7 @@ Aucun test n'a été désactivé ni assoupli.
 | C5, G6 Démos et Centre | Nouvelle démo et Centre de formation en cours |
 | C7, G4 Lecteur | Vidéo, zoom et Centre en cours |
 | G5 Éditeur (gros fichiers) | Vidéo et zoom en cours |
-| D3 et D4 Accès aux données des autres zones | D3 (Partage, Analytics, Console) est libre et vient ensuite ; D4 (éditeur, démos) attend les lots du dev |
+| D4 Accès aux données de l'éditeur et des démos | Attend les lots du dev |
 
 ### Abandonné ou réduit, avec la raison
 
@@ -125,7 +126,8 @@ place de Brevo pour les e-mails. Reportés à ce moment-là :
 - lecteur sur une origine séparée, CSP liée aux domaines, CORS restreint à des origines fixes ;
 - secret dédié pour les liens d'accès ;
 - remplacement de Supabase : les modules d'accès aux données par zone (D1 à D4) sont faits pour que ce
-  remplacement ne touche qu'eux. Aujourd'hui seul le popup de l'extension est dans ce cas ;
+  remplacement ne touche qu'eux. Aujourd'hui c'est le cas du popup de l'extension
+  et de huit zones de l'app (D1 à D3) ; restent l'éditeur et les démos (D4) ;
 - changement de fournisseur d'e-mail : un seul fichier à modifier, `supabase/functions/_shared/email.ts`.
 
 ## 8. Pour plus tard
