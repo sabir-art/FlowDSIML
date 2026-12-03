@@ -65,3 +65,4 @@ branche UX reparte régulièrement de `main` (voir `docs/tech/audit-architecture
 | Date | Fichiers | Lot | Rôle |
 |---|---|---|---|
 | 03/12/2026 | `maquettes/refonte/video-zoom-01/webcam-barre.html` et ses 7 PNG | VIDEO-ZOOM-01 §1b (règle D13) | Menu Webcam de la barre de capture vidéo : vignette de 32 px, Position (4 coins), Taille (Petite, Moyenne, Grande), webcam indisponible ; clair et sombre. Fait foi avec `specs/video-zoom-01/spec.md` §1, point 1 |
+| 03/12/2026 | `maquettes/refonte/video-zoom-01/webcam-editeur.html` et ses 5 PNG | VIDEO-ZOOM-01 §1b | Section Webcam du panneau de l’étape vidéo (Afficher, Position, Taille ; affichée et masquée) et ligne Webcam de la frise ; clair et sombre. CSS de `propositions/inspector-01/source/` |

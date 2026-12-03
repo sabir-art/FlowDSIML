@@ -28,6 +28,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
    - Position (segmenté de 4 icônes de coin, avec infobulle « En bas à droite »…) ;
    - Taille (segmenté Petite · Moyenne · Grande).
    Le changement se voit tout de suite sur le canevas.
+   Maquette : `docs/ux/maquettes/refonte/video-zoom-01/webcam-editeur.html` (D section affichée, E webcam masquée, F frise, G frise masquée ; clair et sombre). Section après Sous-titres, avant Lecture, seulement si l'étape a une piste webcam. Masquée : Position et Taille restent visibles mais inactives, avec la note « Masquée dans la vidéo. L’enregistrement est gardé : réactivez « Afficher » pour la retrouver. »
 
 **Conséquence technique (décision de la grille)** : pour qu'elle se règle dans l'éditeur, la webcam est **enregistrée à part** (deuxième fichier, `webcam_path`) et **composée à la lecture** dans l'éditeur et le lecteur (cercle par-dessus la vidéo, synchronisé sur `currentTime`). Elle n'est incrustée que dans les exports (MP4, GIF). Effet de bord utile : la vidéo de l'onglet n'est plus recomposée à 15 images par seconde.
 
@@ -55,7 +56,7 @@ Exemple : vidéo 1 920 × 1 080, taille Moyenne : diamètre 238 px, marge 32 px.
 | **Pauses** | 32 px | Les pauses-étapes : pastille numérotée et titre (comme aujourd'hui) | « Aucune pause · P pour en ajouter » |
 | **Son** | 40 px | **Forme d'onde** : barres de 2 px, écart de 1 px, `--fd-color-text-subtle` ; partie jouée en `--fd-color-primary`. Son coupé dans l'éditeur : onde à 40 % d'opacité, et mention « Muet » dans la colonne d'étiquettes, sous « Son » (11 px atténué, icône `volume-x` de 12 px), jamais posée sur l'onde | « Aucun son enregistré » |
 | **Sous-titres** | 28 px | Chaque sous-titre en pastille, sur sa durée ; clic = édition | « **Aucun sous-titre** · **Générer** » (Générer ouvre la transcription automatique) |
-| **Webcam** | 20 px | Une barre sur la durée où la bulle est visible | Ligne absente s'il n'y a pas de webcam |
+| **Webcam** | 20 px | Une barre arrondie sur la durée où la bulle est visible (`--fd-color-info-soft`, filet `--fd-color-info`, texte 11 px « Webcam · en bas à droite, moyenne ») ; masquée : barre hachurée « Webcam masquée » et « Masquée » sous l'étiquette ; un clic sélectionne la section Webcam du panneau | Ligne absente s'il n'y a pas de webcam |
 
 - Les raccourcis (Flèches, C, P, Suppr, Espace) passent derrière un bouton « ? Raccourcis » (Prägnanz), au lieu de la ligne de texte sous la frise.
 - Étiquettes en 12 px graisse 500 `--fd-insp-label`, avec l'icône Lucide de 14 px : `milestone` Pauses, `audio-lines` Son, `captions` Sous-titres, `webcam` Webcam.
