@@ -6,7 +6,7 @@
 import { zipSync, strToU8, type Zippable } from 'fflate';
 import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
-import { supabase } from '../../lib/supabase';
+import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
 import { SUPABASE_URL } from '../../lib/env';
 
 export type ScormVersion = '1.2' | '2004';
@@ -153,21 +153,17 @@ export async function buildScormPackage(
   const stop = () => {
     if (signal?.aborted) throw new DOMException('Annulé', 'AbortError');
   };
-  const { data: d, error } = await supabase
-    .from('demos')
-    .select('id, title, status, current_version_id')
-    .eq('id', demoId)
-    .single();
+  const { data: d, error } = await demoForPackage(demoId);
   if (error || !d) throw new ScormBuildError('SERVER');
   if (d.status !== 'published' || !d.current_version_id) throw new ScormBuildError('UNPUBLISHED');
-  const v = await supabase.from('demo_versions').select('number').eq('id', d.current_version_id).single();
+  const v = await versionNumber(d.current_version_id);
   if (v.error || !v.data) throw new ScormBuildError('SERVER');
   const number = v.data.number ?? 1;
   stop();
 
   // Manifeste tel que publié (flous déjà incrustés dans les captures, variables par défaut)
   const jsonPath = `${demoId}/v${number}.json`;
-  const sig = await supabase.storage.from('published').createSignedUrls([jsonPath], 600);
+  const sig = await signedPublishedUrls([jsonPath]);
   const jsonUrl = sig.data?.[0]?.signedUrl;
   if (!jsonUrl) throw new ScormBuildError('SERVER');
   const res = await fetch(jsonUrl, { signal }).catch((e: unknown) => {
@@ -189,10 +185,7 @@ export async function buildScormPackage(
   let total = 0;
   onProgress?.(0, images.length);
   if (images.length) {
-    const { data } = await supabase.storage.from('published').createSignedUrls(
-      images.map((p) => `${demoId}/${p}`),
-      600,
-    );
+    const { data } = await signedPublishedUrls(images.map((p) => `${demoId}/${p}`));
     const urls = new Map((data ?? []).map((s) => [s.path?.slice(demoId.length + 1), s.signedUrl]));
     let done = 0;
     for (const p of images) {
@@ -229,10 +222,7 @@ export async function buildScormPackage(
     ),
   ];
   if (voices.length) {
-    const { data } = await supabase.storage.from('published').createSignedUrls(
-      voices.map((p) => `${demoId}/${p}`),
-      600,
-    );
+    const { data } = await signedPublishedUrls(voices.map((p) => `${demoId}/${p}`));
     const urls = new Map((data ?? []).map((s) => [s.path?.slice(demoId.length + 1), s.signedUrl]));
     for (const p of voices) {
       stop();

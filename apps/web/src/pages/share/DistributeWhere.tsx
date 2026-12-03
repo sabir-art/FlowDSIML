@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Globe, Info, Layers, Link2, Package } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { centerPublishedAt, countDirectViews, pathsOfDemo, profileNames } from './api';
 import { publicDemoUrl } from '../../lib/embed';
 import { formatDate, formatNumber, formatRelativeShort } from '../../lib/format';
 import { embedViews, listDiffusions } from './distribute';
@@ -38,23 +38,14 @@ export async function whereRows(
   const [diff, views, paths, center, direct] = await Promise.all([
     listDiffusions(demo.id),
     embedViews(demo.id),
-    supabase.from('path_modules').select('path_id, paths(title)').eq('demo_id', demo.id).limit(20),
-    supabase
-      .from('training_centers')
-      .select('published_at')
-      .eq('workspace_id', demo.workspace_id)
-      .maybeSingle(),
-    supabase
-      .from('events')
-      .select('id', { count: 'exact', head: true })
-      .eq('demo_id', demo.id)
-      .eq('type', 'demo_view')
-      .is('embed_origin', null),
+    pathsOfDemo(demo.id),
+    centerPublishedAt(demo.workspace_id),
+    countDirectViews(demo.id),
   ]);
   const authors = new Map<string, string>();
   const ids = [...new Set(diff.map((d) => d.created_by).filter((x): x is string => !!x))];
   if (ids.length) {
-    const { data } = await supabase.from('profiles').select('id, full_name').in('id', ids);
+    const { data } = await profileNames(ids);
     for (const p of data ?? []) if (p.full_name) authors.set(p.id, p.full_name);
   }
   const out: WhereRow[] = [];

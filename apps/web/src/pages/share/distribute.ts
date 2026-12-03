@@ -4,7 +4,7 @@
  * par site intégrant.
  */
 import type { Json } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import { demoEmbedViews, diffusionsOf, saveDiffusion } from './api';
 
 export type Tab = 'training' | 'scorm' | 'intranet' | 'offline' | 'mail' | 'where';
 export type DiffusionKind = 'scorm' | 'intranet' | 'widget' | 'iframe' | 'email';
@@ -111,12 +111,7 @@ export interface Diffusion {
 }
 
 export async function listDiffusions(demoId: string): Promise<Diffusion[]> {
-  const { data } = await supabase
-    .from('diffusions')
-    .select('id, kind, label, settings, version_id, created_by, first_at, last_at, uses')
-    .eq('demo_id', demoId)
-    .order('last_at', { ascending: false })
-    .limit(50);
+  const { data } = await diffusionsOf(demoId);
   return (data ?? []) as Diffusion[];
 }
 
@@ -127,23 +122,21 @@ export async function recordDiffusion(
   label: string,
   settings: Record<string, unknown> = {},
 ) {
-  await supabase
-    .rpc('record_diffusion', {
-      p_demo: demoId,
-      p_kind: kind,
-      p_label: label.slice(0, 120),
-      p_settings: settings as Json,
-    })
-    .then(
-      () => undefined,
-      () => undefined,
-    );
+  await saveDiffusion({
+    p_demo: demoId,
+    p_kind: kind,
+    p_label: label.slice(0, 120),
+    p_settings: settings as Json,
+  }).then(
+    () => undefined,
+    () => undefined,
+  );
 }
 
 /** Vues par site intégrant (90 derniers jours, 20 sites au plus). */
 export async function embedViews(
   demoId: string,
 ): Promise<Array<{ origin: string; views: number; last_at: string }>> {
-  const { data } = await supabase.rpc('demo_embed_views', { p_demo: demoId });
+  const { data } = await demoEmbedViews({ p_demo: demoId });
   return Array.isArray(data) ? (data as Array<{ origin: string; views: number; last_at: string }>) : [];
 }
