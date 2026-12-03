@@ -234,6 +234,18 @@ const check = (m, tag) => {
       `lecteur ${w}×${h} : barre de ${Math.round(bar.bw)} px pour une vidéo de ${Math.round(bar.vw)} px (${Math.round(want)} attendus), centrée`,
     );
     ok(Math.abs(bar.nl - bar.vl) <= 1, `lecteur ${w}×${h} : « Pas de son » au bord gauche de la vidéo`);
+    // Retouche UX (écran bas) : vidéo, barre et « Pas de son » tiennent dans la scène, sans passer sous la navigation
+    const fit = await p.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const wrap = r('.p-stage-wrap');
+      const v = r('.p-video');
+      const nav = r('.p-controls');
+      return { top: v.top - wrap.top, bottom: wrap.bottom - v.bottom, nav: nav.top - v.bottom };
+    });
+    ok(
+      fit.top >= 0 && fit.bottom >= 0 && fit.nav >= 0,
+      `lecteur ${w}×${h} : vidéo et barre dans la scène, aucun chevauchement avec la navigation (${JSON.stringify(fit)})`,
+    );
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `lecteur-rapport-${w}x${h}${sfx}.png`) });
     await ctx.close();
   }

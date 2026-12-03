@@ -2337,6 +2337,10 @@ h1.p-title {
 
 /* F7 (L21-04) : étape vidéo */
 .p-video {
+  /* §4 : hauteur limite de la vidéo, 72 % de l'écran, et jamais plus que la scène moins la barre (52 px) et son
+     écart (8 px) : sur un écran bas, la barre ne passe plus sous la navigation (cqh : .p-stage-wrap) */
+  --p-video-chrome: 60px;
+  --p-video-h: min(72vh, 100cqh - var(--p-video-chrome));
   width: min(1100px, 100%);
   display: flex;
   flex-direction: column;
@@ -2361,7 +2365,7 @@ h1.p-title {
   display: block;
   width: 100%;
   height: 100%;
-  max-height: 72vh;
+  max-height: var(--p-video-h);
   /* §4 : cadre au rapport de la vidéo ; « cover » évite le pixel noir des arrondis de largeur */
   object-fit: cover;
   background: #000;
@@ -2511,6 +2515,10 @@ h1.p-title {
   background: #95c11f;
   box-shadow: 0 0 0 1px #2f3d0a;
   pointer-events: none;
+}
+/* « Pas de son » sous la barre : 8 px d'écart et 16 px de ligne en plus */
+.p-video.is-nosound {
+  --p-video-chrome: 84px;
 }
 .p-video__nosound {
   align-self: center;
