@@ -1072,3 +1072,19 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Duplication d'une étape vidéo** (`useDemoEditor.ts`, 948 lignes) : la copie du fichier webcam arrive en §1c,
   après découpage du fichier ; d'ici là, rien n'écrit `webcam_path`. Duplication de démo et modèles : ne copient pas
   la vidéo aujourd'hui, la webcam suit le même comportement.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1c : bulle webcam dans le lecteur et sur le canevas
+
+- **Construite d'après la spec seule** (option b, accord du chef) : tout y est chiffré. Section Webcam du panneau,
+  ligne Webcam de la frise et menu de la barre de capture attendent leurs maquettes.
+- **Tailles mesurées à l'écran** : diamètre et marge en % du petit côté de la vidéo affichée ; le plancher de 56 px et
+  la marge de 16 px au moins sont des pixels d'écran.
+- **Un seul calcul et un seul style** dans `packages/player-core` (`webcamBubble`, `syncWebcam`, `.p-cam`), utilisés
+  par le lecteur (Preact) et le canevas (React) ; chaque application a son petit composant.
+- **Réglages de la bulle gardés par l'éditeur** : `asVideo` lit `video.webcam`, sinon le premier enregistrement de
+  l'étape (pause, coupe) les aurait effacés.
+- **Adresses signées de l'éditeur** : la webcam est signée avec les vidéos, en remplaçant la ligne existante de
+  `useDemoEditor.ts` (946 lignes, inchangé en nombre) ; le dédoublonnage des chemins, sans effet (chaque étape a ses
+  fichiers), a été retiré pour tenir sur une ligne.
+- **Canevas vérifié à 1 920 px** : à 1 280 px, le canevas est réduit (Ajuster · 28 %) et Petite comme Moyenne tombent
+  au plancher de 56 px.
