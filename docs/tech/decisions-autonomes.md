@@ -1135,3 +1135,15 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   capture ; lus au moment de l'envoi, juste après la capture.
 - **« Webcam indisponible »** suit l'état P0 existant (`camDenied`), et le menu reprend son message.
 - **Variable `--fdb-ring`** ajoutée aux variables de la barre (valeurs de la maquette) pour le contour de la vignette.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1 : section Webcam du panneau et ligne de la frise
+
+- **Grammaire INSPECTOR v1.1 de l'app** : la maquette écrit `row`, `sw2`, `seg icons` ; l'app les a déjà en
+  `.setting` / `.switch`, `Row` et `SegmentedIcons` (composants partagés), réutilisés tels quels.
+- **Section dans son propre fichier** (`VideoWebcamFields.tsx`) : `VideoFields.tsx` approche les 600 lignes.
+- **Lignes inactives enveloppées** (`.vd-cam__row`) pour porter `aria-disabled` et l'opacité de 45 % ; l'écart de
+  8 px entre lignes est donc redonné dans `video.css`.
+- **Clic sur la barre de la frise** : même mécanisme que « Générer » des sous-titres (demande en attente, panneau
+  ouvert, focus sur « Afficher » deux images plus tard). La barre garde `tabIndex=-1` comme les autres éléments de
+  la frise (la frise se pilote au clavier par son groupe).
+- **Barre sur toute la durée** : la bulle est visible du début à la fin ; les coupes ne la découpent pas.
