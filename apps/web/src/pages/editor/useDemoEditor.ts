@@ -153,8 +153,8 @@ export function useDemoEditor(demoId: string) {
           .filter((p): p is string => !!p),
       ),
     ];
-    // F7 : vidéos (bucket videos), signées dans la même table d'adresses
-    const videos = [...new Set(rows.map((s) => s.video_path).filter((p): p is string => !!p))];
+    // F7 : vidéos et webcams à part (VIDEO-ZOOM-01 §1), bucket videos, signées dans la même table d'adresses
+    const videos = rows.flatMap((s) => [s.video_path, s.webcam_path]).filter((p): p is string => !!p);
     // A8 : pages HTML (bucket html)
     const pages = [...new Set(rows.map((s) => s.html_path).filter((p): p is string => !!p))];
     // Sandbox v2 : enregistrements vivants (bucket html_live), pour l'aperçu

@@ -140,6 +140,14 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
                 frames: Object.fromEntries(
                   Object.entries(v.frames).map(([k, path]) => [k, ed.imageUrls[path] ?? '']),
                 ),
+                // VIDEO-ZOOM-01 §1 : bulle webcam, comme à la publication (sans fichier, pas de bulle)
+                webcam:
+                  s.webcam_path && ed.imageUrls[s.webcam_path]
+                    ? {
+                        url: ed.imageUrls[s.webcam_path],
+                        ...(v.webcam ?? { show: true, pos: 'br', size: 'm' }),
+                      }
+                    : null,
               };
             })()
           : null,

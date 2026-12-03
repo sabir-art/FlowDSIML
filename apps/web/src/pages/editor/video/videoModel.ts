@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Json } from '@flowdsiml/supabase-types';
+import type { WebcamPos, WebcamSize } from '@flowdsiml/player-core';
 
 /** F7 : réglages d'une étape vidéo (colonne steps.video), lus prudemment. Temps en ms (origine). */
 export interface VideoPause {
@@ -23,6 +24,31 @@ export interface VideoConfig {
   /** VIDEO-ZOOM-01 §2 : piste son (son de l'onglet ou micro). */
   hasSound: boolean;
   frames: Record<string, string>;
+  /**
+   * VIDEO-ZOOM-01 §1 : réglages de la bulle webcam (le fichier est dans steps.webcam_path). Gardés tels quels à
+   * chaque enregistrement de l'étape ; null s'ils n'ont jamais été posés.
+   */
+  webcam: VideoWebcam | null;
+}
+
+export interface VideoWebcam {
+  show: boolean;
+  pos: WebcamPos;
+  size: WebcamSize;
+}
+
+const POS: readonly WebcamPos[] = ['tl', 'tr', 'bl', 'br'];
+const SIZES: readonly WebcamSize[] = ['s', 'm', 'l'];
+
+/** Réglages de la bulle, valeurs par défaut de la spec (affichée, en bas à droite, taille moyenne). */
+export function asWebcam(raw: unknown): VideoWebcam | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  return {
+    show: o.show !== false,
+    pos: POS.find((p) => p === o.pos) ?? 'br',
+    size: SIZES.find((x) => x === o.size) ?? 'm',
+  };
 }
 
 const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
@@ -56,6 +82,7 @@ export function asVideo(raw: Json | null | undefined): VideoConfig {
             ),
           )
         : {},
+    webcam: asWebcam(o.webcam),
   };
 }
 

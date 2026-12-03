@@ -42,3 +42,22 @@ describe('étape vidéo (F7) : réglages', () => {
     }
   });
 });
+
+describe('bulle webcam (VIDEO-ZOOM-01 §1)', () => {
+  it('ancienne vidéo : pas de réglage', () => {
+    expect(asVideo({}).webcam).toBeNull();
+  });
+  it('réglages gardés, valeurs par défaut de la spec, valeurs inconnues écartées', () => {
+    expect(asVideo({ webcam: { show: false, pos: 'tl', size: 'l' } }).webcam).toEqual({
+      show: false,
+      pos: 'tl',
+      size: 'l',
+    });
+    expect(asVideo({ webcam: {} }).webcam).toEqual({ show: true, pos: 'br', size: 'm' });
+    expect(asVideo({ webcam: { pos: 'centre', size: 'xl' } }).webcam).toEqual({
+      show: true,
+      pos: 'br',
+      size: 'm',
+    });
+  });
+});
