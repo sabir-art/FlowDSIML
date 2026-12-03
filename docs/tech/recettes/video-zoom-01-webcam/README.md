@@ -15,6 +15,9 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
 | `barre-webcam-indisponible` | §1b : pas de caméra, vignette grise, le menu dit pourquoi |
 | `panneau-webcam`, `panneau-webcam-masquee` | Éditeur, section Webcam du panneau (maquette D et E) : Afficher, Position, Taille ; masquée : lignes inactives et note |
 | `frise-webcam`, `frise-webcam-masquee` | Frise, ligne Webcam de 20 px (maquette F et G) ; masquée : barre hachurée, « Masquée » sous l'étiquette |
+| `exports/mp4-tl-m` … `exports/mp4-br-m` | §1d : image extraite du MP4 (1 280 × 720), bulle incrustée aux 4 coins, taille Moyenne |
+| `exports/gif-tl-m` … `exports/gif-br-m` | §1d : image extraite du GIF (640 px), étape vidéo : première image avec la bulle |
+| `exports/mp4-masquee` | §1d : webcam masquée, aucune bulle dans le MP4 |
 
 ## Comportement
 
@@ -27,6 +30,11 @@ fictives. Chaque capture existe en clair et en sombre (`-sombre`).
 - Aperçu de l'éditeur : même bulle (manifeste brouillon).
 
 ## Vérifications
+
+- `e2e/export-webcam.e2e.cjs` (CI, part 4 ; ffmpeg), 34 contrôles : pour chaque coin, une image extraite du MP4 et
+  une du GIF ; disque de la webcam d'essai (violet uni) au coin choisi, diamètre de 22 % du petit côté (± 4 px),
+  marge de 3 %, contour blanc, rien aux trois autres coins ; webcam masquée : aucune bulle. Contre-épreuve : bulle
+  non dessinée, 8 contrôles en échec.
 
 - Banc `e2e/banc/webcam-barre.cjs` (CI, étape du banc), 25 contrôles en clair et en sombre : place et taille du
   bouton, vignette réelle, menu de 264 px centré au-dessus de la barre, groupes radio au clavier (flèches, Tab), effet

@@ -457,6 +457,14 @@ jobs:
       - name: 'Exports : PDF, GIF et version accessible'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/exports.e2e.cjs
+      - name: 'Exports : bulle webcam incrustée dans le MP4 et le GIF (VIDEO-ZOOM-01 §1d)'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: |
+          set -o pipefail
+          # Images extraites des fichiers produits : ffmpeg (installé s'il manque)
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          cd apps/web && node e2e/export-webcam.e2e.cjs | tee /tmp/e2e-export-webcam.log
+          ! grep -q '^NOT OK' /tmp/e2e-export-webcam.log
       - name: 'Centre de formation : accueil, filtres, cartes, page d’une formation'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/center.e2e.cjs
