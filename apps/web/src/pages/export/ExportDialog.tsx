@@ -42,7 +42,7 @@ import {
   drawVideoFrame,
   encodeMp4,
   mp4Duration,
-  mp4Format,
+  mp4Size,
   planVideo,
   type Mp4Format,
   type Mp4Options,
@@ -497,7 +497,7 @@ export function ExportDialog({
           ? await fetchBitmap(src.logoUrl, ac.signal).catch(() => null)
           : null;
       await document.fonts?.load(`700 15px "Plus Jakarta Sans"`).catch(() => undefined);
-      const fmtx = mp4Format(o.format);
+      const fmtx = mp4Size(o.format, steps[o.from]);
       const canvas = document.createElement('canvas');
       canvas.width = fmtx.w;
       canvas.height = fmtx.h;

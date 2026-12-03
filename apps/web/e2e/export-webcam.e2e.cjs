@@ -127,6 +127,21 @@ function bubble({ w, h, rgb }, zone = { x: 0, y: 0, w, h }) {
  * par pixel de la vidéo. Diamètre de la bulle 22 % du petit côté de la vidéo, marge 3 % (16 px au moins), contour de
  * 3 px de vidéo (la partie violette est le diamètre moins deux contours).
  */
+/** Bande : une colonne ou une ligne de bord d'une seule couleur (la mire d'essai est variée jusqu'aux bords). */
+function noBand({ w, h, rgb }) {
+  const px = (x, y) => {
+    const i = (y * w + x) * 3;
+    return [rgb[i], rgb[i + 1], rgb[i + 2]];
+  };
+  const uniform = (pts) => {
+    const [r0, g0, b0] = pts[0];
+    return pts.every(([r, g, b]) => Math.abs(r - r0) + Math.abs(g - g0) + Math.abs(b - b0) < 24);
+  };
+  const col = (x) => Array.from({ length: h }, (_, y) => px(x, y));
+  const row = (y) => Array.from({ length: w }, (_, x) => px(x, y));
+  return ![col(0), col(w - 1), row(0), row(h - 1)].some(uniform);
+}
+
 /** Zone d'un coin de la vidéo : 40 % de sa largeur et de sa hauteur. */
 function zoneOf(pos, area) {
   const zw = Math.round(area.w * 0.4);
@@ -201,7 +216,15 @@ function check(frame, pos, area, k, tag) {
       .getByRole('radio', { name: /Vidéo MP4/ })
       .click();
     await p.getByRole('switch', { name: 'Écran de titre' }).click();
-    await pick(dlg(p).getByLabel("Format de l'image"), '1280x720');
+    // L'étape vidéo seule (valeurs à partir de 0), taille d'origine 720p : la vidéo de 640 × 400 garde sa taille
+    await pick(dlg(p).getByLabel('Étapes', { exact: true }), 'range');
+    await pick(dlg(p).getByLabel(/^De l.étape/), '1');
+    await pick(dlg(p).getByLabel(/^À l.étape/), '1');
+    await pick(dlg(p).getByLabel("Format de l'image"), 'orig720');
+    // L'aide dit la vraie taille, lue dans la vidéo
+    await p.waitForFunction(() =>
+      /640 × 400/.test(document.querySelector('[id$="-vfmt-h"]')?.textContent ?? ''),
+    );
     const [d] = await Promise.all([
       p.waitForEvent('download', { timeout: 120000 }),
       dlg(p).getByRole('button', { name: 'Exporter en MP4' }).click(),
@@ -209,8 +232,8 @@ function check(frame, pos, area, k, tag) {
     await p.waitForSelector('text=Vidéo prête', { timeout: 120000 });
     const file = path.join(tmp, `${name}.mp4`);
     fs.copyFileSync(await d.path(), file);
-    // Étape capture (2,5 s), puis la vidéo : image prise 1,5 s après son début
-    return frameAt(file, 4, name);
+    // La vidéo seule : image prise à 1,5 s
+    return frameAt(file, 1.5, name);
   }
   async function gif(p, name) {
     await dlg(p).getByRole('button', { name: 'Exporter dans un autre format' }).click();
@@ -234,9 +257,16 @@ function check(frame, pos, area, k, tag) {
 
   for (const pos of ['tl', 'tr', 'bl', 'br']) {
     const p = await open({ url: 'assets/st-cam.webm', show: true, pos, size: 'm' });
-    // MP4 1 280 × 720 : vidéo de 640 × 400 contenue (1 152 × 720, à 64 px du bord gauche), 1,8 px par pixel
+    // MP4 en taille d'origine : 640 × 400 (rapport de la source, sans bande), 1 px par pixel de la vidéo
     const f = await mp4(p, `mp4-${pos}-m`);
-    check(f, pos, { x: 64, y: 0, w: 1152, h: 720 }, 1.8, `MP4, ${POS_FR[pos]}`);
+    if (pos === 'tl') {
+      ok(
+        Math.abs(f.w / f.h - 1.6) <= 0.01 && f.w === 640 && f.h === 400,
+        `MP4, taille d’origine : ${f.w} × ${f.h}, rapport de la source (1,6 ± 0,01)`,
+      );
+      ok(noBand(f), 'MP4, taille d’origine : aucune colonne ni ligne de bord unie (pas de bande)');
+    }
+    check(f, pos, { x: 0, y: 0, w: 640, h: 400 }, 1, `MP4, ${POS_FR[pos]}`);
     // GIF de 640 px : première image de la vidéo, 1 px par pixel de la vidéo
     const g = await gif(p, `gif-${pos}-m`);
     check(g, pos, { x: 0, y: 0, w: 640, h: 400 }, 1, `GIF, ${POS_FR[pos]}`);
@@ -246,7 +276,7 @@ function check(frame, pos, area, k, tag) {
   {
     const p = await open({ url: 'assets/st-cam.webm', show: false, pos: 'br', size: 'm' });
     const f = await mp4(p, 'mp4-masquee');
-    const area = { x: 64, y: 0, w: 1152, h: 720 };
+    const area = { x: 0, y: 0, w: 640, h: 400 };
     ok(
       ['tl', 'tr', 'bl', 'br'].every((x) => !bubble(f, zoneOf(x, area))),
       'MP4, webcam masquée : aucune bulle',

@@ -68,12 +68,28 @@ const SHOTS = process.env.SHOTS_DIR;
         .getByLabel('Format de l’image')
         .or(p.locator('dialog.x15-dialog').getByLabel("Format de l'image")),
     ).then((a) => a.map(sp));
+    // VIDEO-ZOOM-01 §4 (choix A de l'UX) : taille d'origine aux proportions des captures ; Carré et Vertical imposés
     ok(
-      formats.length === 4 &&
-        formats[0].includes('1 920 × 1 080 (recommandé)') &&
-        formats[3].startsWith('9:16'),
+      formats.join(' | ') ===
+        'Taille d’origine · 1080p (recommandé) | Taille d’origine · 720p | Carré · 1:1 (1 080 × 1 080) | Vertical · 9:16 (1 080 × 1 920)',
       `formats proposés (${formats.join(' | ')})`,
     );
+    const vhelp = async () => sp(await p.locator('[id$="-vfmt-h"]').textContent());
+    ok(
+      (await vhelp()) === 'Vidéo de 1 100 × 750, aux proportions de vos captures.',
+      `aide : taille réelle aux proportions des captures (${await vhelp()})`,
+    );
+    ok(
+      (await p.locator('[id$="-vfmt-h"]').textContent()).includes('1\u00a0100 × 750'),
+      'aide : milliers séparés par une espace insécable (U+00A0)',
+    );
+    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1080x1920');
+    ok(
+      (await vhelp()) ===
+        'Vidéo de 1 080 × 1 920, aux proportions de vos captures. Des bandes complètent l’image.',
+      `aide : Vertical, bandes annoncées (${await vhelp()})`,
+    );
+    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig1080');
     ok(
       /^20,5 secondes \(écran de titre compris\) · son des étapes vidéo seulement\.$/.test(await help(p)),
       `durée calculée : 7 × 2,5 + 3 (${await help(p)})`,
@@ -93,7 +109,7 @@ const SHOTS = process.env.SHOTS_DIR;
     );
     await pick(p.locator('dialog.x15-dialog').getByLabel('Étapes', { exact: true }), 'range');
     await pick(p.locator('dialog.x15-dialog').getByLabel(/^À l.étape/), '2');
-    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1280x720');
+    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig720');
     await shot(p, 'l25-11-mp4');
 
     // ===== L25-12 : en cours puis prêt =====
@@ -125,7 +141,7 @@ const SHOTS = process.env.SHOTS_DIR;
     ok(files.length === 2, 'deux fichiers : .mp4 et .fr.vtt');
     ok(
       /creer-une-fiche-usager\.mp4/.test(files[0]) &&
-        /10,5\ss · 1 280 × 720 · [\d,]+\s(Ko|Mo)/.test(files[0]),
+        /10,5\ss · 1 056 × 720 · [\d,]+\s(Ko|Mo)/.test(files[0]),
       `vidéo : durée, taille, poids réel (${files[0]})`,
     );
     ok(
@@ -163,7 +179,7 @@ const SHOTS = process.env.SHOTS_DIR;
     await p.getByRole('switch', { name: 'Écran de titre' }).click();
     // 1 étape × 2,5 s + vidéo gardée (12,008 − 8 s)
     ok(/^6,5 secondes/.test(await help(p)), `durée : étape vidéo coupée (${await help(p)})`);
-    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1280x720');
+    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig720');
     const [d] = await Promise.all([
       p.waitForEvent('download', { timeout: 120000 }),
       p.locator('dialog.x15-dialog').getByRole('button', { name: 'Exporter en MP4' }).click(),
