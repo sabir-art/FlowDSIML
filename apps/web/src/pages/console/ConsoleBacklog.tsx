@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Download, Plus } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { consoleItems, consoleUpdateItem } from './api';
 import { useToast } from '../../components/Toast';
 import { Menu } from '../../components/Menu';
 import { consoleChanged } from './ConsolePage';
@@ -41,13 +41,13 @@ export function Backlog() {
   const [writing, setWriting] = useState<Item | null>(null);
   const [rejecting, setRejecting] = useState<Item | null>(null);
   const load = useCallback(() => {
-    void supabase.rpc('console_items').then(({ data }) => setItems((data as unknown as Item[]) ?? []));
+    void consoleItems().then(({ data }) => setItems((data as unknown as Item[]) ?? []));
   }, []);
   useEffect(load, [load]);
 
   const move = async (it: Item, status: ItemStatus, rejectReason?: string) => {
     if (status === 'rejected' && !rejectReason) return setRejecting(it);
-    const { error } = await supabase.rpc('console_update_item', {
+    const { error } = await consoleUpdateItem({
       p_id: it.id,
       p_patch: { status, ...(rejectReason ? { rejectReason } : {}) },
     });

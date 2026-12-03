@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Megaphone } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { listProductNews, newsMarkSeen } from './api';
 import { formatDate } from '../../lib/format';
 import { useHelp } from '../../help/HelpProvider';
 import { articleBySlug } from '../../help/articles';
@@ -29,9 +29,9 @@ export function NewsPage() {
   const help = useHelp();
   const [list, setList] = useState<News[] | null>(null);
   useEffect(() => {
-    void supabase.rpc('list_product_news').then(({ data }) => {
+    void listProductNews().then(({ data }) => {
       setList((data as unknown as News[]) ?? []);
-      void supabase.rpc('news_mark_seen').then(() => notifyNewsSeen());
+      void newsMarkSeen().then(() => notifyNewsSeen());
     });
   }, []);
   return (
