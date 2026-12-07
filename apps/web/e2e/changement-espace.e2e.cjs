@@ -1,8 +1,8 @@
 /**
  * Correctif client : changer d'espace dans le sélecteur ramène toujours sur Démos (#/) du nouvel espace,
  * avec un toast discret ; la page de l'ancien espace est abandonnée (données et requêtes). Données fictives.
- * CHOIX-01 (ligne avec avatar) : l'espace actif est un choix unique coché, fond teinté et pastille de 16 px sur sa
- * tuile, sans coche de fin ; tuiles alignées.
+ * CHOIX-01 : l'espace actif est un choix unique coché, fond teinté ; tuile de 20 px (moins de 28 px), donc pas de
+ * pastille mais une coche de fin de 16 px (règle « texte seul », verdict UX du 07/12) ; initiale entière, tuiles alignées.
  * Usage : [SHOTS_DIR=…] [THEME=dark] node e2e/changement-espace.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -90,23 +90,27 @@ const SHOTS = process.env.SHOTS_DIR;
       probe.remove();
       const rows = [...document.querySelectorAll('[role="menuitemradio"]')].map((r) => {
         const logo = r.querySelector('.ws-logo').getBoundingClientRect();
-        const dot = r.querySelector('.ws-logo__check');
-        const d = dot?.getBoundingClientRect();
+        const end = r.querySelector('.menu-item__end svg');
+        const e = end?.getBoundingClientRect();
+        const label = [...r.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+        const range = document.createRange();
+        if (label) range.selectNodeContents(label);
         return {
           name: r.textContent.trim(),
           checked: r.getAttribute('aria-checked'),
           bg: getComputedStyle(r).backgroundColor,
           left: Math.round(logo.left - r.getBoundingClientRect().left),
-          dot: d
+          // Plus de pastille : la tuile ne contient que son initiale
+          dot: !!r.querySelector('.ws-logo *'),
+          initial: r.querySelector('.ws-logo').textContent,
+          end: e
             ? {
-                w: Math.round(d.width),
-                h: Math.round(d.height),
-                dx: Math.round(d.right - logo.right),
-                dy: Math.round(d.bottom - logo.bottom),
-                bg: getComputedStyle(dot).backgroundColor,
+                w: Math.round(e.width),
+                h: Math.round(e.height),
+                right: label ? e.left >= range.getBoundingClientRect().right : false,
+                color: getComputedStyle(end).color,
               }
             : null,
-          endCheck: !!r.querySelector('.menu-item__end svg, .ws-check'),
         };
       });
       return { rows, want, primary };
@@ -118,14 +122,13 @@ const SHOTS = process.env.SHOTS_DIR;
         on[0].name.includes(active) &&
         off.length === m.rows.length - 1 &&
         on[0].bg === m.want &&
-        off.every((r) => r.bg !== m.want && r.dot === null) &&
-        on[0].dot?.w === 16 &&
-        on[0].dot?.h === 16 &&
-        on[0].dot.dx === 3 &&
-        on[0].dot.dy === 3 &&
-        on[0].dot.bg === m.primary &&
-        m.rows.every((r) => !r.endCheck && r.left === m.rows[0].left),
-      `${w} px · CHOIX-01 : espace actif coché (aria-checked), fond teinté, pastille de 16 px à −3 px sur la tuile, sans coche de fin, tuiles alignées (${JSON.stringify(m)})`,
+        off.every((r) => r.bg !== m.want && r.end === null) &&
+        on[0].end?.w === 16 &&
+        on[0].end?.h === 16 &&
+        on[0].end.right &&
+        on[0].end.color === m.primary &&
+        m.rows.every((r) => !r.dot && r.initial.length === 1 && r.left === m.rows[0].left),
+      `${w} px · CHOIX-01 : espace actif coché (aria-checked), fond teinté, coche de fin de 16 px à droite, aucune pastille, initiale entière, tuiles alignées (${JSON.stringify(m)})`,
     );
     if (SHOTS) {
       const list = p.locator('.menu-list').last();
