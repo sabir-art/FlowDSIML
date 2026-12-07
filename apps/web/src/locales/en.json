@@ -74,7 +74,8 @@
     "homeLogo": "Demos, TutoClick home",
     "collapseSidebar": "Collapse the sidebar",
     "expandSidebar": "Expand the sidebar",
-    "media": "Media library"
+    "media": "Media library",
+    "moreActions": "More actions"
   },
   "roles": {
     "owner": "Owner",

@@ -74,7 +74,8 @@
     "homeLogo": "Démos, accueil de TutoClick",
     "collapseSidebar": "Replier la barre latérale",
     "expandSidebar": "Déplier la barre latérale",
-    "media": "Médiathèque"
+    "media": "Médiathèque",
+    "moreActions": "Plus d’actions"
   },
   "roles": {
     "owner": "Propriétaire",
