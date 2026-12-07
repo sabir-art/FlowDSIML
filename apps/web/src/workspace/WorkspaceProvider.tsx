@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Tables, WorkspaceRole } from '@flowdsiml/supabase-types';
 import { can as canDo, type Action } from '@flowdsiml/core';
-import { supabase } from '../lib/supabase';
+import { membershipsOf } from './api';
 import { useAuth } from '../auth/AuthProvider';
 
 export type WorkspaceWithRole = Tables<'workspaces'> & { role: WorkspaceRole };
@@ -46,11 +46,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    const { data, error: readError } = await supabase
-      .from('members')
-      .select('role, workspaces(*)')
-      .eq('user_id', uid)
-      .order('created_at');
+    const { data, error: readError } = await membershipsOf(uid);
     // Panne de lecture : on garde la liste connue et on le signale (jamais « aucun espace » → onboarding)
     if (readError) {
       setError(true);
