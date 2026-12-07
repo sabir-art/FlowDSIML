@@ -257,7 +257,9 @@
   flex-wrap: nowrap;
   min-width: 0;
   margin-left: 0;
-  overflow: hidden;
+  /* Coupe le débordement, mais laisse 2 px aux cibles étendues de 44 px (anneau de la prise en main) */
+  overflow: clip;
+  overflow-clip-margin: 2px;
 }
 .fd-page-header--narrow .fd-page-header__actions [data-ph-primary] {
   order: 2;
