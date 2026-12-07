@@ -171,6 +171,9 @@ const RULE_LABEL: Record<AutoRule, string> = {
   short: 'demandes courtes',
   whole_demo: 'analyse de toute la démo',
   fallback: 'modèle indisponible',
+  fast: 'agent, Rapide',
+  balanced: 'agent, Équilibré',
+  deep: 'agent, Approfondi',
 };
 const ruleModel = (m: string) => (m === 'next' ? 'le suivant de la liste' : labelOf(m) || m);
 

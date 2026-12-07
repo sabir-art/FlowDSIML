@@ -1172,3 +1172,14 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Fond uni** autour d'une étape d'un autre rapport : valeur claire de `--fd-color-canvas-editor` (#E6EBF1), un
   test vérifie qu'elle suit le jeton. Le fond s'applique à tous les formats (Carré et Vertical compris).
 - **Format choisi non gardé** d'une ouverture à l'autre (comme avant) : pas d'ancienne valeur à convertir.
+
+## 07/12 · Agent A0 : « Auto » par niveau, le morceau manquant
+
+- **Contexte** : la spec (`assistant-agent.md` §2.1, garde 8) demande des règles d'Auto par niveau (Rapide → Haiku,
+  Équilibré → Sonnet, Approfondi → Opus), réglables dans la Console. Elles manquaient à A0.
+- **Choix** : trois règles `fast`, `balanced`, `deep` dans `ai_auto_rules` (migration nouvelle, valeurs par défaut sans
+  écraser un réglage) et dans `DEFAULT_RULES` ; `autoPickLevel` prend la règle du niveau, sinon le remplaçant de L41,
+  puis `fallbackOf` sur un échec. « Le suivant de la liste » (`next`) reste réservé au repli, refusé pour un niveau,
+  côté serveur et côté base.
+- **Raison** : même mécanisme que les règles existantes, aucun modèle écrit en dur dans le code. L'écran de la Console
+  n'affiche pas encore ces trois règles : il attend la maquette de l'UX (aucune UI de l'agent en A0).
