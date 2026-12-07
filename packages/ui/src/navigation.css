@@ -167,14 +167,46 @@
     display: none;
   }
 }
-/* Informations secondaires du statut : sur la ligne du titre en largeur normale (même rendu qu'avant) */
+/* COMP-01 §12.1, ordre de rétrécissement (toutes largeurs) : d'abord le lien public (« … », puis masqué : son
+   adresse reste dans l'infobulle), puis les autres informations, le titre en dernier. Les facteurs de flex-shrink
+   donnent l'ordre ; le titre et sa pastille ne se coupent pas tant qu'une information est visible. */
+.fd-page-header > :is(.fd-crumb, .fd-page-header__title) {
+  flex-shrink: 1;
+}
+.fd-page-header__after {
+  flex: 0 1000 auto;
+  min-width: 0;
+}
+.fd-page-header__after > :not(.fd-page-header__info) {
+  flex: none;
+}
 .fd-page-header__info {
-  display: contents;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.fd-page-header__info > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fd-page-header__info > a {
+  flex-shrink: 1000;
+}
+.fd-page-header__info > [data-ph-off] {
+  display: none;
 }
 
 /* COMP-01 §12.1 (règle du 07/12) : barre de moins de 600 px de large (mesurée sur la barre, classe posée par
    PageHeader). Deux lignes, sans hauteur fixe ; padding de 12 × 16 px ; filet et barre collante gardés. */
 .fd-page-header--narrow {
+  /* Pas collante sur deux lignes (décision du 07/12) : elle défile avec la page ; la barre mobile reste collante */
+  position: static;
   flex-wrap: wrap;
   align-items: center;
   row-gap: 8px;
@@ -206,6 +238,7 @@
 }
 .fd-page-header--narrow .fd-page-header__info {
   display: block;
+  gap: 0;
   flex: 1 1 100%;
   min-width: 0;
   overflow: hidden;
@@ -249,13 +282,42 @@
   > :not([data-ph-primary], .fd-page-header__more, .fd-page-header__sep, .fd-page-header__tools) {
   display: none;
 }
-.fd-page-header__menu {
-  gap: 4px;
-  min-width: 200px;
+/* « Plus d'actions » : le Menu commun de COMP-01 (lignes de 36 px, icône de 16 px, sans contour par ligne) */
+.fd-page-header__menu.fd-page-header__menu {
+  min-width: 180px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--fd-space-1);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-raised, var(--fd-color-surface));
 }
 .fd-page-header__menu > :is(.fd-btn, a, button) {
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
+  gap: 8px;
   width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--fd-radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--fd-color-text);
+  font-size: var(--fd-font-sm);
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+}
+.fd-page-header__menu > :is(.fd-btn, a, button):is(:hover, :focus-visible) {
+  background: var(--fd-color-surface-hover);
+  outline: none;
+}
+.fd-page-header__menu svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
 }
 @media (prefers-reduced-motion: reduce) {
   .fd-crumb__link,
