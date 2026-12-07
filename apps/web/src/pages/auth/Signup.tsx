@@ -2,7 +2,8 @@ import { CircleAlert, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { authRedirect, supabase } from '../../lib/supabase';
+import { authRedirect } from '../../lib/supabase';
+import { resendConfirmation, signInWithOAuth, signUp } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { fieldA11y, focusFirstError, validateForm, type FieldErrors } from '../../lib/validation';
 import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
@@ -41,7 +42,7 @@ export function Signup() {
     setPwFailed(!!errs.password);
     if (focusFirstError(form, errs)) return;
     const r = await run(async () => {
-      const res = await supabase.auth.signUp({
+      const res = await signUp({
         email,
         password,
         options: {
@@ -79,7 +80,7 @@ export function Signup() {
                 void resend.run(
                   async () =>
                     check(
-                      await supabase.auth.resend({
+                      await resendConfirmation({
                         type: 'signup',
                         email: sentTo,
                         options: { emailRedirectTo: authRedirect(redirect) },
@@ -109,7 +110,7 @@ export function Signup() {
               onClick={() =>
                 void run(async () =>
                   check(
-                    await supabase.auth.signInWithOAuth({
+                    await signInWithOAuth({
                       provider: 'google',
                       options: { redirectTo: authRedirect(redirect) },
                     }),

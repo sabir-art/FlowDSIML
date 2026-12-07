@@ -2,7 +2,7 @@ import '@flowdsiml/orb/orb.css';
 import { useTranslation } from 'react-i18next';
 import type { OrbLookName } from '@flowdsiml/orb';
 import { ORB_VIGNETTES } from '@flowdsiml/orb/vignettes';
-import { supabase } from '../lib/supabase';
+import { currentSession, updateUserData } from './api';
 import { setOrbLook, useOrbLook } from '../lib/orbLook';
 
 const LOOKS: OrbLookName[] = ['medallion', 'aura', 'pearl'];
@@ -10,9 +10,9 @@ const LOOKS: OrbLookName[] = ['medallion', 'aura', 'pearl'];
 /** Applique l'affichage tout de suite et le mémorise sur le compte si une session existe (comme le thème). */
 export async function chooseOrbLook(v: OrbLookName) {
   setOrbLook(v);
-  const { data } = await supabase.auth.getSession();
+  const { data } = await currentSession();
   if (data.session && data.session.user.user_metadata?.orbLook !== v) {
-    await supabase.auth.updateUser({ data: { orbLook: v } });
+    await updateUserData({ orbLook: v });
   }
 }
 

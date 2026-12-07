@@ -32,7 +32,7 @@ import { PanneauIcon } from './PanneauIcon';
 import { LazyNotificationBell } from './notifications/LazyNotificationBell';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { setLocale } from '../i18n';
-import { supabase } from '../lib/supabase';
+import { updateProfile } from './api';
 import { Menu } from './Menu';
 import { useNewsUnseen, usePlatformRole } from '../lib/platform';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
@@ -135,12 +135,7 @@ export function Layout() {
     const lng = i18n.language === 'en' ? 'fr' : 'en';
     void setLocale(lng);
     // Requête paresseuse : .then() la déclenche (sans lui, la langue n'était jamais enregistrée)
-    if (user)
-      void supabase
-        .from('profiles')
-        .update({ locale: lng })
-        .eq('id', user.id)
-        .then(() => undefined);
+    if (user) void updateProfile(user.id, { locale: lng }).then(() => undefined);
   };
 
   // L48-A §1 : Contenus (Démos, Parcours de formation, Analytics), puis Formation › Apprenants

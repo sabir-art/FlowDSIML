@@ -2,7 +2,8 @@ import { CircleAlert, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { authRedirect, supabase } from '../../lib/supabase';
+import { authRedirect } from '../../lib/supabase';
+import { resendConfirmation, signInWithOAuth, signInWithOtp, signInWithPassword } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { fieldA11y, focusFirstError, validateForm, type FieldErrors } from '../../lib/validation';
 import { useAuth } from '../../auth/AuthProvider';
@@ -49,7 +50,7 @@ export function Login() {
     if (mode === 'password') {
       let notConfirmed = false;
       const r = await run(async () => {
-        const res = await supabase.auth.signInWithPassword({ email, password });
+        const res = await signInWithPassword({ email, password });
         notConfirmed =
           res.error?.code === 'email_not_confirmed' || /email not confirmed/i.test(res.error?.message ?? '');
         return check(res);
@@ -70,7 +71,7 @@ export function Login() {
       await run(
         async () =>
           check(
-            await supabase.auth.signInWithOtp({
+            await signInWithOtp({
               email,
               options: { emailRedirectTo: authRedirect(redirect), shouldCreateUser: false },
             }),
@@ -99,7 +100,7 @@ export function Login() {
           onClick={() =>
             void run(async () =>
               check(
-                await supabase.auth.signInWithOAuth({
+                await signInWithOAuth({
                   provider: 'google',
                   options: { redirectTo: authRedirect(redirect) },
                 }),
@@ -133,7 +134,7 @@ export function Login() {
                 void resend.run(
                   async () =>
                     check(
-                      await supabase.auth.resend({
+                      await resendConfirmation({
                         type: 'signup',
                         email: unconfirmed,
                         options: { emailRedirectTo: authRedirect(redirect) },

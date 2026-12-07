@@ -3,7 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Field } from '@flowdsiml/ui';
-import { authRedirect, supabase } from '../../lib/supabase';
+import { authRedirect } from '../../lib/supabase';
+import { resetPasswordForEmail } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { AuthLayout } from './AuthLayout';
 
@@ -15,10 +16,7 @@ export function ForgotPassword() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     await run(
-      async () =>
-        check(
-          await supabase.auth.resetPasswordForEmail(email, { redirectTo: authRedirect('/reset-password') }),
-        ),
+      async () => check(await resetPasswordForEmail(email, { redirectTo: authRedirect('/reset-password') })),
       t('auth.resetSent'),
     );
   }

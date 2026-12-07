@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleCheck, Circle, GraduationCap } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { learnProgress, markModuleDone } from './api';
 import { TourDialog } from './TourDialog';
 import { MODULE_TOUR, loadTours, type TourEntry } from './tours';
 
@@ -22,7 +22,7 @@ export function Academy() {
   const [playing, setPlaying] = useState<Module | null>(null);
 
   useEffect(() => {
-    void Promise.all([supabase.from('learn_progress').select('module'), loadTours()]).then(([p, list]) => {
+    void Promise.all([learnProgress(), loadTours()]).then(([p, list]) => {
       setDone(new Set((p.data ?? []).map((r) => r.module)));
       setTours(
         Object.fromEntries(
@@ -38,10 +38,7 @@ export function Academy() {
   const finish = (m: Module) => {
     if (done.has(m)) return;
     setDone((d) => new Set(d).add(m));
-    void supabase
-      .from('learn_progress')
-      .upsert({ module: m }, { onConflict: 'user_id,module', ignoreDuplicates: true })
-      .then(() => undefined);
+    void markModuleDone(m).then(() => undefined);
   };
 
   // La progression ne compte que les modules disponibles (« 0 sur 2 » s'il n'y en a que 2)

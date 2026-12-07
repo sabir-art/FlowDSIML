@@ -13,7 +13,7 @@ import {
   Pin,
   Users,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { createWorkspaceRow, extensionSeenAt, updateUserData } from './api';
 import { check, useAction } from '../lib/useAction';
 import { EXTENSION_URL } from '../lib/env';
 import { initials } from '../lib/initials';
@@ -120,14 +120,9 @@ export function Onboarding() {
   useEffect(() => {
     if (step !== 'ext' || extSeen || !user) return;
     const id = window.setInterval(() => {
-      void supabase
-        .from('profiles')
-        .select('extension_seen_at')
-        .eq('id', user.id)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (data?.extension_seen_at) setExtSeen(true);
-        });
+      void extensionSeenAt(user.id).then(({ data }) => {
+        if (data?.extension_seen_at) setExtSeen(true);
+      });
     }, 2000);
     return () => window.clearInterval(id);
   }, [step, extSeen, user]);
@@ -142,7 +137,7 @@ export function Onboarding() {
   };
 
   async function createWorkspace(wsName: string) {
-    const ws = await run(async () => check(await supabase.rpc('create_workspace', { p_name: wsName })));
+    const ws = await run(async () => check(await createWorkspaceRow({ p_name: wsName })));
     if (!ws) return null;
     await reload();
     select(ws.id);
@@ -153,7 +148,7 @@ export function Onboarding() {
   async function next(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (step === 'profile') {
-      void supabase.auth.updateUser({ data: { first_name: firstName.trim(), job: job || null } });
+      void updateUserData({ first_name: firstName.trim(), job: job || null });
     }
     if (step === 'space' && !wsId) {
       if (!name.trim()) {
@@ -164,7 +159,7 @@ export function Onboarding() {
       if (!(await createWorkspace(name.trim()))) return;
       if (newSpace) return done();
     }
-    if (step === 'use') void supabase.auth.updateUser({ data: { use_cases: uses } });
+    if (step === 'use') void updateUserData({ use_cases: uses });
     if (step === 'capture') return done();
     setIndex(index + 1);
   }
