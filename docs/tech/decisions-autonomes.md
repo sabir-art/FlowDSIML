@@ -1236,3 +1236,15 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   passage « 6 fonctions, toutes Actif, pas de bandeau » part avec Haiku proposé ; le départ réel (Haiku non proposé,
   « Rapide » en attention) est vérifié à part.
 - **Raison** : la Console montre l'état réel ; changer la configuration par défaut est une décision du propriétaire.
+
+## 07/12 · PageHeader étroit (COMP-01 §12.1) : largeur mesurée, libellé « Plus d'actions »
+
+- **Contexte** : la règle demande une requête de conteneur sur le PageHeader (moins de 600 px de large) et un bouton
+  « Plus d'actions » quand les actions ne tiennent pas.
+- **Choix** : la largeur de la barre est mesurée (ResizeObserver, avant l'affichage) et pose la classe
+  `fd-page-header--narrow` ; le critère est le même. « Plus d'actions » reçoit son nom par `labels.moreActions`
+  (texte `nav.moreActions` en FR et EN, passé par `AppPage`) ; sans ce libellé, rien n'est regroupé. Le menu reprend
+  les actions de la page, sans le primaire.
+- **Raison** : une requête de conteneur demande un élément enveloppant le contenu de la barre, qui casserait les
+  sélecteurs des pages (`.demos-main > .fd-page-header > …`, fichier gelé). Aucun texte n'est écrit en dur dans
+  `packages/ui`.
