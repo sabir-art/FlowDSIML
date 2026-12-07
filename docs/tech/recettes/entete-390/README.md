@@ -31,7 +31,7 @@ de 56 px, collante :
 | --- | --- | --- |
 | Apprenants | titre invisible, actions hors de l'écran | titre, compte ; « Plus d'actions » (Gérer les formations, Exporter CSV) puis « Inviter des apprenants » (125 px) |
 | Centre de formation | titre invisible, statut et lien hors de l'écran | titre et « Publié » collé ; lien coupé par « … » ; « Ouvrir » puis « Publier les modifications » (125 px) |
-| Démos | titre et actions sur une ligne | titre, puis Rechercher (40 px), l'anneau « Prise en main » (44 px) et « Nouvelle », à droite (97 px) ; tout tient, rien n'est regroupé |
+| Démos | titre et actions sur une ligne | titre, puis Rechercher (40 px), l'anneau « Prise en main » (40 px visibles, cible de 44 px) et « Nouvelle », à droite (97 px) ; tout tient, rien n'est regroupé |
 | Équipe, Page publique | 56 px | 56 px, une ligne, sans action : inchangé |
 
 À 1 440 px, une ligne de 56 px, collante, comme avant.
@@ -50,8 +50,10 @@ s'affiche donc en entier (`centre-1440-apres.png`) ; c'est le lien qui est racco
   gelé pour D4).
 - **Démos** : la page passe son propre `PageHeader` ; le libellé « Plus d'actions » y est branché depuis la levée du
   gel. Ses actions tiennent à 390 px, rien n'est regroupé.
-- **Hauteur des boutons** : 40 px au moins (`min-height`). L'anneau « Prise en main » de Démos garde sa cible de
-  44 × 44 px (spec de la prise en main, e2e `prise-en-main`), ce que la règle permet (« cible de 44 px »).
+- **Hauteur des boutons** : 40 px au moins (`min-height`). L'anneau « Prise en main » de Démos est dessiné à 40 px
+  comme les autres boutons de la ligne ; sa cible reste de 44 × 44 px, par une zone de clic invisible
+  (pseudo-élément `::after`). La ligne d'actions coupe son débordement avec `overflow: clip` et 2 px de marge, pour
+  ne pas rogner cette zone. L'e2e `prise-en-main` mesure la cible (44 px) et le dessin (40 px).
 
 ## Vérifications
 
