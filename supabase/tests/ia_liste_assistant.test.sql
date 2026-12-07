@@ -22,7 +22,8 @@ select is((select array_agg(model || ':' || proposed || ':' || tag order by posi
   '{claude-sonnet-5-5:true:recommended,claude-opus-5-5:true:recommended,claude-haiku-5-5:false:none}',
   'départ : Sonnet et Opus proposés et recommandés, Haiku non proposé');
 select is((select array_agg(rule || '=' || model order by rule)::text from public.ai_auto_rules),
-  '{fallback=next,short=claude-sonnet-5-5,whole_demo=claude-sonnet-5-5}', 'départ : Auto sur Sonnet, repli « le suivant »');
+  '{balanced=claude-sonnet-5-5,deep=claude-opus-5-5,fallback=next,fast=claude-haiku-5-5,short=claude-sonnet-5-5,whole_demo=claude-sonnet-5-5}',
+  'départ : Auto sur Sonnet, repli « le suivant » ; par niveau Haiku, Sonnet, Opus (agent A0)');
 
 -- Liste remplacée
 select public.ai_assistant_set('[
