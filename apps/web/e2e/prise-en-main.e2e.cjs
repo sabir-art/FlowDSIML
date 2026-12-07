@@ -398,12 +398,30 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     await m.goto(`${BASE}/#/`);
     const ring = m.locator('#onb-toggle');
     await ring.waitFor();
+    // Barre de page sur deux lignes (COMP-01 §12.1, retouche du 07/12) : dessin de 40 px comme les autres boutons
+    // de la ligne, cible de 44 × 44 px gardée par une zone de clic invisible (pseudo-élément)
     const rb = await ring.boundingBox();
+    const hit = await ring.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const a = getComputedStyle(el, '::after');
+      const t = (v) => parseFloat(v) || 0;
+      return {
+        w: Math.round(r.width - t(a.left) - t(a.right)),
+        h: Math.round(r.height - t(a.top) - t(a.bottom)),
+        abs: a.position === 'absolute' && a.content !== 'none',
+        // Un point de la zone étendue, juste hors du dessin (coin à -1 px), répond au clic sur le bouton
+        corner: document.elementFromPoint(r.left - 1, r.top - 1)?.closest('#onb-toggle') === el,
+      };
+    });
     ok(
-      Math.round(rb.width) === 44 &&
-        Math.round(rb.height) === 44 &&
+      Math.round(rb.width) === 40 &&
+        Math.round(rb.height) === 40 &&
+        hit.abs &&
+        hit.w === 44 &&
+        hit.h === 44 &&
+        hit.corner &&
         /^Prise en main\s*\d\/\d/.test(await ring.textContent()),
-      `390 px : bouton réduit à l’anneau de 44 px, nom accessible gardé (${Math.round(rb.width)} × ${Math.round(rb.height)})`,
+      `390 px : anneau de 40 px visibles, cible de 44 × 44 px (zone invisible), nom accessible gardé (dessin ${Math.round(rb.width)} × ${Math.round(rb.height)}, cible ${JSON.stringify(hit)})`,
     );
     await ring.click();
     const dlg = m.getByRole('dialog', { name: 'Prise en main' });

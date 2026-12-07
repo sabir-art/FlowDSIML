@@ -1278,3 +1278,26 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   comme après (4 mesures de chaque côté).
 - **`dashboard`** a eu 3 vérifications rouges au premier passage, pendant que le serveur de développement
   recompilait ; relancé trois fois sur la version rangée, il passe en entier (31 sur 31).
+## 07/12 · PageHeader étroit (COMP-01 §12.1) : largeur mesurée, libellé « Plus d'actions »
+
+- **Contexte** : la règle demande une requête de conteneur sur le PageHeader (moins de 600 px de large) et un bouton
+  « Plus d'actions » quand les actions ne tiennent pas.
+- **Choix** : la largeur de la barre est mesurée (ResizeObserver, avant l'affichage) et pose la classe
+  `fd-page-header--narrow` ; le critère est le même. « Plus d'actions » reçoit son nom par `labels.moreActions`
+  (texte `nav.moreActions` en FR et EN, passé par `AppPage`) ; sans ce libellé, rien n'est regroupé. Le menu reprend
+  les actions de la page, sans le primaire.
+- **Raison** : une requête de conteneur demande un élément enveloppant le contenu de la barre, qui casserait les
+  sélecteurs des pages (`.demos-main > .fd-page-header > …`, fichier gelé). Aucun texte n'est écrit en dur dans
+  `packages/ui`.
+
+## 07/12 · PageHeader : retouches UX (13649830), mise en œuvre
+
+- **Contexte** : la retouche demande le Menu commun pour « Plus d'actions », une barre non collante sur deux lignes
+  et un ordre de rétrécissement (lien, puis informations, puis titre).
+- **Choix** : le menu garde le composant `fd-pop` du PageHeader, restylé dans `navigation.css` comme `.menu-item`
+  (36 px, icône de 16 px, sans contour), avec `role="menu"` et les flèches ; l'ordre de rétrécissement passe par des
+  facteurs `flex-shrink` (lien 1 000, informations 1 000, titre 1), le lien étant masqué (`data-ph-off`) quand il ne
+  peut plus montrer que « … » ; une barre sans action ni information ne passe pas en mode étroit et reste à 56 px,
+  collante. L'e2e `page-header` attend désormais `static` sur deux lignes, `sticky` sur une ligne.
+- **Raison** : `.menu-list` vit dans `apps/web` ; `packages/ui` ne peut pas en dépendre. Le test `page-header` suivait
+  l'ancienne règle « toujours collante », que la décision du 07/12 remplace pour la barre sur deux lignes.

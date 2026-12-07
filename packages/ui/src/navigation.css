@@ -159,10 +159,167 @@
     padding: 0;
     font-weight: 600;
   }
-  /* Maquettes à 390 px : l'action principale seule dans la barre (Annuler disparaît) */
-  .fd-page-header__actions:has(> .fd-btn--primary) > .fd-btn:not(.fd-btn--primary) {
+  /* Maquettes à 390 px : l'action principale seule dans la barre (Annuler disparaît). Barre de moins de 600 px :
+     les autres actions passent dans « Plus d'actions » (COMP-01 §12.1), elles ne sont pas masquées */
+  .fd-page-header:not(.fd-page-header--narrow)
+    .fd-page-header__actions:has(> .fd-btn--primary)
+    > .fd-btn:not(.fd-btn--primary) {
     display: none;
   }
+}
+/* COMP-01 §12.1, ordre de rétrécissement (toutes largeurs) : d'abord le lien public (« … », puis masqué : son
+   adresse reste dans l'infobulle), puis les autres informations, le titre en dernier. Les facteurs de flex-shrink
+   donnent l'ordre ; le titre et sa pastille ne se coupent pas tant qu'une information est visible. */
+.fd-page-header > :is(.fd-crumb, .fd-page-header__title) {
+  flex-shrink: 1;
+}
+.fd-page-header__after {
+  flex: 0 1000 auto;
+  min-width: 0;
+}
+.fd-page-header__after > :not(.fd-page-header__info) {
+  flex: none;
+}
+.fd-page-header__info {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.fd-page-header__info > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fd-page-header__info > a {
+  flex-shrink: 1000;
+}
+.fd-page-header__info > [data-ph-off] {
+  display: none;
+}
+
+/* COMP-01 §12.1 (règle du 07/12) : barre de moins de 600 px de large (mesurée sur la barre, classe posée par
+   PageHeader). Deux lignes, sans hauteur fixe ; padding de 12 × 16 px ; filet et barre collante gardés. */
+.fd-page-header--narrow {
+  /* Pas collante sur deux lignes (décision du 07/12) : elle défile avec la page ; la barre mobile reste collante */
+  position: static;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+  height: auto;
+  min-height: 56px;
+  padding: 12px 16px;
+}
+/* Ligne 1 : le titre prend toute la largeur, deux lignes au plus puis « … » (titre entier en infobulle) ; il
+   n'est jamais coupé pour laisser de la place à une action */
+.fd-page-header--narrow > :is(.fd-crumb, .fd-page-header__title) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Le statut suit le titre (collé) ; la ligne 1 se termine après lui */
+.fd-page-header--narrow .fd-page-header__after > :not(.fd-page-header__info) {
+  flex: none;
+}
+.fd-page-header--narrow :is(.fd-page-header__title, .fd-crumb__current) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Statut collé au titre ; informations secondaires sur une ligne de 13 px atténuée, coupée par « … » */
+.fd-page-header--narrow .fd-page-header__after {
+  display: contents;
+}
+.fd-page-header--narrow .fd-page-header__info {
+  display: block;
+  gap: 0;
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 400 13px / 1.5 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.fd-page-header--narrow .fd-page-header__info > * + * {
+  margin-left: 8px;
+}
+/* Ligne 2 : les actions à droite, le primaire en dernier, boutons de 40 px au contenu, une seule ligne */
+.fd-page-header--narrow .fd-page-header__actions:has(> :not(.fd-page-header__sep, .fd-page-header__tools)) {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-width: 0;
+  margin-left: 0;
+  /* Coupe le débordement, mais laisse 2 px aux cibles étendues de 44 px (anneau de la prise en main) */
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.fd-page-header--narrow .fd-page-header__actions [data-ph-primary] {
+  order: 2;
+}
+.fd-page-header--narrow .fd-page-header__actions .fd-page-header__more {
+  order: 1;
+}
+/* Boutons de 40 px au moins (cible de 44 px) : un bouton plus bas monte à 40 px ; un contrôle de 44 px (anneau de
+   la prise en main) garde sa cible */
+.fd-page-header--narrow .fd-page-header__actions :is(.fd-btn, .fd-page-header__more) {
+  flex: none;
+  min-height: 40px;
+}
+.fd-page-header--narrow .fd-page-header__more {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+/* Ce qui ne tient pas passe dans « Plus d'actions », juste avant le primaire */
+.fd-page-header.is-folded
+  .fd-page-header__actions
+  > :not([data-ph-primary], .fd-page-header__more, .fd-page-header__sep, .fd-page-header__tools) {
+  display: none;
+}
+/* « Plus d'actions » : le Menu commun de COMP-01 (lignes de 36 px, icône de 16 px, sans contour par ligne) */
+.fd-page-header__menu.fd-page-header__menu {
+  min-width: 180px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--fd-space-1);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-raised, var(--fd-color-surface));
+}
+.fd-page-header__menu > :is(.fd-btn, a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--fd-radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--fd-color-text);
+  font-size: var(--fd-font-sm);
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+}
+.fd-page-header__menu > :is(.fd-btn, a, button):is(:hover, :focus-visible) {
+  background: var(--fd-color-surface-hover);
+  outline: none;
+}
+.fd-page-header__menu svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
 }
 @media (prefers-reduced-motion: reduce) {
   .fd-crumb__link,
