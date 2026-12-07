@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Field } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { updateUser } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
 import { PasswordError, PasswordMatch, PasswordMeter, PasswordRules } from '../../components/PasswordField';
@@ -49,7 +49,7 @@ export function ResetPassword() {
       return;
     }
     const ok = await run(async () => {
-      const res = await supabase.auth.updateUser({ password });
+      const res = await updateUser({ password });
       const refused = res.error && passwordErrorMessage(t, res.error, password);
       if (refused) {
         refuse(refused);
