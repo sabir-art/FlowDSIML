@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, BookOpen, CircleHelp, Keyboard, Play, School, Search, Sparkles, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { helpComment, helpVote, myHelpVote, resetOnboardingPrefs } from './api';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { ShortcutsDialog } from '../components/ShortcutsDialog';
 import { Markdown } from './Markdown';
@@ -56,7 +56,7 @@ export function HelpDrawer({
   // quand le bouton du PageHeader a disparu (toutes les étapes faites)
   const resume = can('demo.edit');
   const reopenOnboarding = async () => {
-    await supabase.from('onboarding_prefs').delete().eq('workspace_id', ws.id);
+    await resetOnboardingPrefs(ws.id);
     window.dispatchEvent(new Event('fd:onboarding'));
     onClose();
     navigate('/');
@@ -313,7 +313,7 @@ function Feedback({ slug, page, wsId }: { slug: string; page: string; wsId: stri
   useEffect(() => {
     if (!wsId) return setSt({ k: 'ask' });
     let alive = true;
-    void supabase.rpc('my_help_vote', { p_article: slug, p_workspace: wsId }).then(({ data }) => {
+    void myHelpVote({ p_article: slug, p_workspace: wsId }).then(({ data }) => {
       if (!alive) return;
       const r = data as { helpful: boolean } | null;
       setSt(r ? { k: 'answered', helpful: r.helpful } : { k: 'ask' });
@@ -329,7 +329,7 @@ function Feedback({ slug, page, wsId }: { slug: string; page: string; wsId: stri
   const answer = async (helpful: boolean) => {
     if (!wsId) return;
     // Le vote est enregistré tout de suite ; le commentaire reste facultatif
-    const { data, error } = await supabase.rpc('help_vote', {
+    const { data, error } = await helpVote({
       p_article: slug,
       p_helpful: helpful,
       p_page: page,
@@ -342,7 +342,7 @@ function Feedback({ slug, page, wsId }: { slug: string; page: string; wsId: stri
   const send = async (id: string) => {
     if (hasPersonalData(text)) return setErr('pii');
     setBusy(true);
-    const { error } = await supabase.rpc('help_comment', { p_entry: id, p_text: text.trim() });
+    const { error } = await helpComment({ p_entry: id, p_text: text.trim() });
     setBusy(false);
     if (error) return setErr(/PERSONAL_DATA/.test(error.message) ? 'pii' : 'send');
     setErr(null);
