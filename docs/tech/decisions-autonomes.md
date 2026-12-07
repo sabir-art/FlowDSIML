@@ -1282,3 +1282,14 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   collante. L'e2e `page-header` attend désormais `static` sur deux lignes, `sticky` sur une ligne.
 - **Raison** : `.menu-list` vit dans `apps/web` ; `packages/ui` ne peut pas en dépendre. Le test `page-header` suivait
   l'ancienne règle « toujours collante », que la décision du 07/12 remplace pour la barre sur deux lignes.
+
+## 07/12 · Vidéo importée : détection de la piste son
+
+- **Contexte** : une vidéo importée depuis un fichier était créée sans `hasSound` ; le lecteur ne proposait pas
+  « Activer le son ». Le chef préfère un module partagé à un import de l'éditeur depuis `pages/demos`.
+- **Choix** : nouveau module `apps/web/src/lib/soundTrack.ts` (`detectSound`), même décodage que la forme d'onde
+  (8 kHz, une voie), lancé dès le début de l'envoi et attendu avant la création de l'étape. Audible = au moins un
+  échantillon au-dessus de 1e-4. Sans piste, piste muette, fichier illisible ou décodage de plus de 15 s : sans son,
+  jamais d'erreur. `editor/video/useWaveform.ts` garde son propre décodage, inchangé.
+- **Raison** : extraire le décodage de l'éditeur aurait mêlé un déplacement à la fonctionnalité ; le module tient en
+  quelques lignes. Le délai de 15 s évite de bloquer la création de la démo sur un gros fichier.
