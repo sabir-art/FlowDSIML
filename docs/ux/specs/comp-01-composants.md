@@ -279,7 +279,11 @@ Tous ces composants vivent dans `packages/ui`.
   - **Informations secondaires** du titre (lien public, « 1 modification non publiée »…) : une ligne de 13 px `text-muted` sous le titre, coupée par « … ».
   - **Ligne 2** : les actions, à 8 px sous la ligne 1, **alignées à droite**, le bouton primaire en dernier, à droite. Boutons de 40 px de haut (cible de 44 px), largeur au contenu : **jamais pleine largeur** (c'est un en-tête, pas un formulaire). Gap de 8 px.
   - Si les actions ne tiennent pas sur une ligne : le bouton primaire reste, les autres passent dans un bouton « Plus d'actions » (`ellipsis`, 40 px) placé juste avant lui. Jamais de troisième ligne.
-  - Padding : 12 px en haut et en bas, 16 px sur les côtés. Le filet du bas reste. La barre reste collée en haut (sticky) avec ses deux lignes.
+  - Padding : 12 px en haut et en bas, 16 px sur les côtés, seulement sur deux lignes ; une page sans action garde une ligne de 56 px. Le filet du bas reste.
+  - **Pas collante sur deux lignes** (décision du 07/12) : sous 600 px, la barre défile avec la page ; la barre mobile du haut (56 px) reste collante. On ne fige pas 125 px sur un écran de téléphone.
+  - « Plus d'actions » ouvre le Menu commun (lignes de 36 px, icône de 16 px, sans contour par ligne), pas une pile de boutons.
+  - La largeur peut être mesurée par `ResizeObserver` sur la barre (même seuil), avant la première peinture (pas de saut au chargement).
+- **À toutes les largeurs, ordre de rétrécissement** (décision du 07/12, Centre de formation à 1 440 px) : d'abord le lien public (coupé par « … », puis masqué, l'adresse restant dans l'infobulle et dans « Ouvrir »), puis les informations secondaires (« 1 modification non publiée »), puis seulement le titre. Le titre et sa pastille de statut ne se coupent jamais tant qu'une information secondaire est visible.
   - Aide et Notifications sont déjà dans la barre mobile du haut sous 768 px : ils ne reviennent pas dans la ligne 2.
   - e2e à 390 et 1 440 px : titre entier ou « … » sans recouvrement, actions dans la ligne 2 et alignées à droite, primaire à droite, aucune action pleine largeur, aucun défilement horizontal.
 
