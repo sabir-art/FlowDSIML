@@ -1301,3 +1301,30 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   collante. L'e2e `page-header` attend désormais `static` sur deux lignes, `sticky` sur une ligne.
 - **Raison** : `.menu-list` vit dans `apps/web` ; `packages/ui` ne peut pas en dépendre. Le test `page-header` suivait
   l'ancienne règle « toujours collante », que la décision du 07/12 remplace pour la barre sur deux lignes.
+
+## 07/12 · Vidéo importée : détection de la piste son
+
+- **Contexte** : une vidéo importée depuis un fichier était créée sans `hasSound` ; le lecteur ne proposait pas
+  « Activer le son ». Le chef préfère un module partagé à un import de l'éditeur depuis `pages/demos`.
+- **Choix** : nouveau module `apps/web/src/lib/soundTrack.ts` (`detectSound`), même décodage que la forme d'onde
+  (8 kHz, une voie), lancé dès le début de l'envoi et attendu avant la création de l'étape. Audible = au moins un
+  échantillon au-dessus de 1e-4. Sans piste, piste muette, fichier illisible ou décodage de plus de 15 s : sans son,
+  jamais d'erreur. `editor/video/useWaveform.ts` garde son propre décodage, inchangé.
+- **Raison** : extraire le décodage de l'éditeur aurait mêlé un déplacement à la fonctionnalité ; le module tient en
+  quelques lignes. Le délai de 15 s évite de bloquer la création de la démo sur un gros fichier.
+
+## 07/12 · Champ de mot de passe : instabilité de la part 8 (mot-de-passe, mot-de-passe-partout)
+
+- **Contexte** : `main` rouge deux fois le 07/12 en part 8 : délai dépassé dans `mot-de-passe.e2e` (champ non
+  vidé par Ctrl+A puis Retour arrière), puis « valeur remplie automatiquement, masquée et sans œil » dans
+  `mot-de-passe-partout.e2e` (cas 4, 12 et 13). Relances vertes.
+- **Cause** (défaut du composant, pas du test) : dans `packages/ui/src/password.ts`, (1) la remise du curseur
+  après un changement de type était rejouée à l'image suivante sans condition ; une image en retard (CI chargée)
+  écrasait la sélection faite entre-temps, Suppr ou Retour arrière n'effaçaient plus tout ; (2) un `beforeinput`
+  sans `input` (Suppr en fin de champ, qui n'efface rien) laissait le drapeau « frappe » levé, et la valeur remplie
+  ensuite était prise pour une frappe : l'œil apparaissait sur une valeur non saisie (contraire à EXT-02 §7.1).
+- **Choix** : la remise différée est annulée par une touche, un clic dans le champ ou sa sortie ; le drapeau
+  « frappe » ne vaut que pour la tâche en cours. Les tests ne sont ni assouplis ni modifiés : trois contrôles
+  ajoutés à `mot-de-passe.e2e` reproduisent les deux mécanismes sans dépendre du rythme (images retenues puis
+  rendues, `beforeinput` seul) ; ils échouent avec l'ancien code et passent avec le nouveau.
+- **Raison** : la cause touche la sécurité du champ (une valeur non saisie ne doit jamais être révélable).
