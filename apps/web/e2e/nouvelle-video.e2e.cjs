@@ -2,6 +2,9 @@
  * EXT-02 §4.1 bis : « Nouvelle démo », type Vidéo, étape 2. Enregistrer avec l'extension ou importer une
  * vidéo (MP4 ou WebM, 50 Mo et 10 min au plus) : envoi avec reprise et pourcentage, erreurs dans la zone,
  * confirmation avant de quitter pendant l'envoi, démo créée et éditeur ouvert. Données fictives.
+ * Piste son (dette « vidéo importée : piste son non détectée ») : un fichier sans piste son donne `hasSound` faux ;
+ * une vraie vidéo avec son, enregistrée dans le navigateur par le test (rien n'est versionné), donne `hasSound`
+ * vrai, d'où « Activer le son » dans le lecteur (vérifié par `video-player`).
  * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/nouvelle-video.e2e.cjs
  */
 const fs = require('fs');
@@ -290,6 +293,7 @@ const SHOTS = process.env.SHOTS_DIR;
         step.element_meta?.imported === true,
       `${tag} une étape vidéo, rangée dans l’espace, marquée importée`,
     );
+    ok(step?.video?.hasSound === false, `${tag} fichier sans piste son lisible : hasSound faux`);
     ok(
       state.tus.meta.bucketName === 'videos' &&
         state.tus.meta.contentType === 'video/webm' &&
@@ -339,6 +343,64 @@ const SHOTS = process.env.SHOTS_DIR;
       .waitFor();
     ok(true, `${tag} « Arrêter » depuis « Retour » : retour à l’étape 1`);
     state.tusGate = null;
+
+    // Piste son : vraie vidéo WebM de 1 s (image unie et son de 440 Hz), enregistrée ici par le navigateur
+    const recorded = await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d');
+      const draw = setInterval(() => {
+        g.fillStyle = `hsl(${Date.now() % 360} 60% 50%)`;
+        g.fillRect(0, 0, 64, 64);
+      }, 40);
+      const ac = new AudioContext();
+      await ac.resume();
+      const osc = ac.createOscillator();
+      const dest = ac.createMediaStreamDestination();
+      osc.frequency.value = 440;
+      osc.connect(dest);
+      osc.start();
+      const stream = new MediaStream([
+        ...c.captureStream(25).getVideoTracks(),
+        ...dest.stream.getAudioTracks(),
+      ]);
+      const rec = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus' });
+      const parts = [];
+      rec.ondataavailable = (e) => parts.push(e.data);
+      const stopped = new Promise((r) => (rec.onstop = r));
+      rec.start();
+      await new Promise((r) => setTimeout(r, 1000));
+      rec.stop();
+      await stopped;
+      clearInterval(draw);
+      osc.stop();
+      await ac.close();
+      const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+      let bin = '';
+      for (const x of bytes) bin += String.fromCharCode(x);
+      return btoa(bin);
+    });
+    // La fenêtre est restée ouverte à l'étape 1 après « Arrêter »
+    const win3 = page.locator('dialog.new-demo-dialog[open]');
+    await win3.waitFor();
+    if (await win3.getByRole('radio', { name: /^Démo vidéo/ }).count()) {
+      await win3.getByRole('radio', { name: /^Démo vidéo/ }).check();
+      await win3.getByRole('button', { name: 'Continuer' }).click();
+    }
+    await win3.getByRole('heading', { name: 'Nouvelle démo vidéo' }).waitFor();
+    await win3.locator('.nd-vz input[type=file]').setInputFiles({
+      name: 'accueil-son.webm',
+      mimeType: 'video/webm',
+      buffer: Buffer.from(recorded, 'base64'),
+    });
+    await page.waitForURL(/#\/demos\/[0-9a-f-]{36}\/edit/, { timeout: 20000 });
+    const sounded = state.tables.demos.at(-1);
+    const sStep = state.tables.steps.find((x) => x.demo_id === sounded.id);
+    ok(
+      sounded.title === 'accueil son' && sStep?.video?.hasSound === true && sStep.video.hasVoice === false,
+      `${tag} vidéo avec son : hasSound vrai, sans voix off (${JSON.stringify(sStep?.video)})`,
+    );
     await ctx.close();
   }
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
