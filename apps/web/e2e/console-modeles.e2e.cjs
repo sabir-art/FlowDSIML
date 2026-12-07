@@ -467,6 +467,8 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     const s5 = seed();
     s5.platformRole = 'admin';
     s5.aiKeys = { anthropic: 'sk-fictive-bonne-000555' };
+    // Toutes les fonctions actives : le bandeau ne parle que des règles d'Auto (recette UX du départ réel)
+    s5.aiEnvKeys = ['elevenlabs'];
     s5.ai = { enabled: true };
     const { ctx: c5, p: p5 } = await open(s5);
     await p5.goto(`${APP}/#/console/modeles`);
@@ -535,9 +537,11 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     ok(
       d0.warn.join() === 'fast' &&
         d0.text === 'Non proposé\u00a0: Auto utilise Claude Sonnet' &&
-        d0.banner.includes('1 règle d’Auto vise un modèle qui n’est plus proposé : Rapide.'),
+        d0.banner.trim() === '1 règle d’Auto vise un modèle qui n’est plus proposé : Rapide.',
       `départ réel (Haiku non proposé) : « Rapide » en attention, « ${d0.text} », bandeau (${d0.banner.trim()})`,
     );
+    // Recette UX : bandeau et ligne Rapide en orange, visibles ensemble (page entière, clair et sombre)
+    if (SHOTS) await p5.screenshot({ path: `${SHOTS}/auto-par-niveau-depart${sfx}.png`, fullPage: true });
     // « Le suivant de la liste » : seulement pour le repli ; repli séparé par un filet
     await p5.locator('#ai-rule-deep').click();
     const deepOpts = await p5.getByRole('option').allInnerTexts();
@@ -563,9 +567,20 @@ const GOOD2 = 'sk-fictive-bonne-000333';
       `Haiku proposé : « Modèle léger » apparaît dans l’aperçu (${await preview()})`,
     );
     ok(
-      (await p5.locator('.console-ai-rule__warn').count()) === 0,
-      'état A : les trois modèles proposés, aucune règle en attention',
+      (await p5.locator('.console-ai-rule__warn').count()) === 0 &&
+        (await p5.locator('.console-ai-attention').count()) === 0,
+      'état A : Haiku coché, plus de bandeau, Rapide sans orange',
     );
+    if (SHOTS) {
+      await p5
+        .locator('.toast')
+        .waitFor({ state: 'detached', timeout: 10000 })
+        .catch(() => {});
+      // En haut de la page : la barre de la Console, collante, ne se dessine pas au milieu de la capture
+      await p5.evaluate(() => scrollTo(0, 0));
+      await p5.waitForTimeout(200);
+      await p5.screenshot({ path: `${SHOTS}/auto-par-niveau-depart-haiku${sfx}.png`, fullPage: true });
+    }
     // Capture sans toast par-dessus la carte
     if (SHOTS)
       await p5

@@ -9,6 +9,13 @@ Spec : `docs/ux/specs/l41-console-modeles-ia.md` §4. Captures produites par `e2
 | `auto-par-niveau-a.png` / `-sombre.png` | État A : Sonnet, Opus et Haiku proposés ; Rapide → Haiku, Équilibré → Sonnet, Approfondi → Opus, repli « Le suivant de la liste » après un filet ; aperçu Modèle (Auto, Modèle standard, avancé, léger) et Effort (Équilibré coché) |
 | `auto-par-niveau-b.png` / `-sombre.png` | État B : Opus n'est plus proposé ; Approfondi garde « Claude Opus (non proposé) », bordure orange, « Non proposé : Auto utilise Claude Sonnet » ; l'aperçu n'a plus « Modèle avancé » |
 
+Départ réel, page entière, en clair (recette UX) :
+
+| Capture | Ce qu'elle montre |
+| --- | --- |
+| `auto-par-niveau-depart.png` | Haiku non proposé par défaut : le bandeau « 1 règle d'Auto vise un modèle qui n'est plus proposé : Rapide. » et la ligne Rapide en orange (« Claude Haiku (non proposé) », « Non proposé : Auto utilise Claude Sonnet »), visibles ensemble |
+| `auto-par-niveau-depart-haiku.png` | même page juste après avoir coché Claude Haiku : plus de bandeau, Rapide sans orange, « Modèle léger » dans l'aperçu |
+
 ## Comportement
 
 - Une règle par niveau (Rapide, Équilibré, Approfondi), puis le repli « Modèle indisponible ou quota atteint · Pour
