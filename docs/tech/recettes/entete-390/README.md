@@ -27,7 +27,7 @@ collante gardés) :
 | --- | --- | --- |
 | Apprenants | titre invisible, actions hors de l'écran | titre, compte ; « Plus d'actions » (Gérer les formations, Exporter CSV) puis « Inviter des apprenants » (125 px) |
 | Centre de formation | titre invisible, statut et lien hors de l'écran | titre et « Publié » collé ; lien coupé par « … » ; « Ouvrir » puis « Publier les modifications » (125 px) |
-| Démos | titre et actions sur une ligne | titre, puis les actions à droite (97 px) ; pas de regroupement (voir plus bas) |
+| Démos | titre et actions sur une ligne | titre, puis Rechercher (40 px), l'anneau « Prise en main » (44 px) et « Nouvelle », à droite (97 px) ; tout tient, rien n'est regroupé |
 | Équipe, Page publique | 56 px | 57 px, sans action (padding de la règle) |
 
 À 1 440 px, rien ne change (une ligne de 56 px).
@@ -38,8 +38,10 @@ collante gardés) :
   (ResizeObserver, avant l'affichage, sans clignotement). Une vraie requête de conteneur demande un élément enveloppant
   le contenu de la barre ; il casserait les sélecteurs des pages, dont `.demos-main > .fd-page-header > …` (Démos,
   gelé pour D4).
-- **Démos** : la page passe son propre `PageHeader` sans le libellé « Plus d'actions » (fichier gelé) ; ses actions
-  tiennent à 390 px, donc rien n'est regroupé. À brancher après D4 (`labels.moreActions`).
+- **Démos** : la page passe son propre `PageHeader` ; le libellé « Plus d'actions » y est branché depuis la levée du
+  gel. Ses actions tiennent à 390 px, rien n'est regroupé.
+- **Hauteur des boutons** : 40 px au moins (`min-height`). L'anneau « Prise en main » de Démos garde sa cible de
+  44 × 44 px (spec de la prise en main, e2e `prise-en-main`), ce que la règle permet (« cible de 44 px »).
 - **Hors règle, inchangé** : à 1 440 px, le titre du Centre reste raccourci (« Centre de form… ») par le statut, le
   lien et les deux boutons.
 
