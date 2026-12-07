@@ -118,9 +118,11 @@ const measure = (p) =>
               m.rightAligned &&
               m.primaryLast &&
               !m.fullWidth &&
-              m.actions.every((a) => a.h === 40) &&
-              new Set(m.actions.map((a) => Math.round(a.top))).size === 1,
-            `${tag} : actions en ligne 2, alignées à droite, primaire à droite, 40 px, jamais pleine largeur, une seule ligne (${JSON.stringify(m.actions)})`,
+              // 40 px, ou la cible de 44 px d'un contrôle qui l'a déjà (anneau de la prise en main, Démos)
+              m.actions.every((a) => a.h >= 40 && a.h <= 44) &&
+              // Une seule ligne : toutes les actions se chevauchent verticalement (centrées, hauteurs 40 à 44 px)
+              Math.max(...m.actions.map((a) => a.top)) < Math.min(...m.actions.map((a) => a.top + a.h)),
+            `${tag} : actions en ligne 2, alignées à droite, primaire à droite, 40 px (44 au plus), jamais pleine largeur, une seule ligne (${JSON.stringify(m.actions)})`,
           );
         if (m.info)
           ok(
