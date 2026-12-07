@@ -163,7 +163,7 @@ const manifests = {
     (srcdoc.match(/<script>/g) ?? []).length === 1 && !srcdoc.includes('<script>parent'),
     'script de la page retiré, le nôtre seul',
   );
-  ok(/Page de la démo : Accueil/.test((await iframe.getAttribute('title')) ?? ''), 'iframe nommée');
+  ok(/Page de la démo\u00a0: Accueil/.test((await iframe.getAttribute('title')) ?? ''), 'iframe nommée');
   await p.frameLocator('.p-html-frame iframe').locator('h1').waitFor();
   await p.waitForTimeout(600);
   const t1 = await frameText(p);
@@ -191,7 +191,7 @@ const manifests = {
     'la page ne lit pas le lecteur (origine opaque)',
   );
   ok(
-    /Pages clés vues\u202f: 1 sur\s2/.test(await p.locator('.p-html-key').innerText()),
+    /Pages clés vues\u00a0: 1 sur\u00a02/.test(await p.locator('.p-html-key').innerText()),
     'pages clés : 1 sur 2',
   );
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/l20-04-sandbox${sfx}.png` });
@@ -266,7 +266,7 @@ const manifests = {
   ok(/Mardi/.test(await frameText(p)), 'lien automatique vers la page Agenda (clavier)');
   await p.waitForTimeout(300);
   ok(
-    /Pages clés vues\u202f: 2 sur\s2/.test(await p.locator('.p-html-key').innerText()),
+    /Pages clés vues\u00a0: 2 sur\u00a02/.test(await p.locator('.p-html-key').innerText()),
     'pages clés : 2 sur 2',
   );
   await p.waitForTimeout(2600); // envoi des événements par lots (2 s)
