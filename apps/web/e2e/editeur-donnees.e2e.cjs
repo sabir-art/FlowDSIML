@@ -117,7 +117,7 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     );
     await p.getByLabel('Couleur du texte', { exact: true }).fill('#0B6B62');
     ok(
-      /Contraste sur le fond : \d+,\d:1/.test(await p.locator('.st-contrast').textContent()),
+      /Contraste sur le fond\u00a0: \d+,\d:1/.test(await p.locator('.st-contrast').textContent()),
       `contraste affiché (${await p.locator('.st-contrast').textContent()})`,
     );
     await pick(p.getByLabel('Taille'), '24');
@@ -237,7 +237,7 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     await zone.getByRole('alert').waitFor();
     ok(
       (await zone.getByRole('alert').textContent()) ===
-        'La colonne «\u202fcontact\u202f» contient des données personnelles : retirez-la du fichier.' &&
+        'La colonne «\u202fcontact\u202f» contient des données personnelles\u00a0: retirez-la du fichier.' &&
         (await zone.evaluate((e) => e.classList.contains('is-error'))),
       'colonne personnelle refusée à l’import, dans la zone en erreur',
     );
@@ -328,7 +328,7 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     const gd = p.locator('.gdpr-dialog');
     await gd.waitFor();
     ok(
-      (await gd.textContent()).includes('Jeu de données publié : 4 lignes, 2 colonnes reliées'),
+      (await gd.textContent()).includes('Jeu de données publié\u00a0: 4 lignes, 2 colonnes reliées'),
       'bilan RGPD : jeu de données compté',
     );
     await gd.getByRole('button', { name: 'Annuler' }).click();

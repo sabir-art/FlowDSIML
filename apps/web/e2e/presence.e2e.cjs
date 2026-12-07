@@ -72,7 +72,7 @@ const SACHA = '0b5c1f0e-0000-4000-8000-0000000000b2';
   await stackBtn.waitFor();
   ok(
     (await stackBtn.getAttribute('aria-label')) ===
-      '2 autres personnes sur cette démo : Marie Durand, Sacha Durand',
+      '2 autres personnes sur cette démo\u00a0: Marie Durand, Sacha Durand',
     'L22-08 : bouton « 2 autres personnes sur cette démo : … »',
   );
   ok(
