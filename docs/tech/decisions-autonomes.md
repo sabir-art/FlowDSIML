@@ -1235,3 +1235,26 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ils varient autant entre deux passages de la même version (enregistrement différé, vitesse de chargement).
 - **Rouges en local, identiques avant et après** (mêmes vérifications, mêmes requêtes) : `presence`,
   `editeur-donnees`, `capture-etapes`, `texte-alternatif`. Signalés au chef d'orchestre.
+## 07/12 · Console « Auto par niveau » (L41 §4) : l'assistant actuel passe par Équilibré
+
+- **Contexte** : la maquette l41-auto-par-niveau remplace les règles « Demandes courtes » et « Analyse de toute la
+  démo » par une règle par niveau d'effort. L'assistant actuel (avant l'agent) n'envoie aucun effort.
+- **Choix** : sans effort, Auto applique toujours la règle Équilibré (`autoPickLevel(…, 'balanced')`). `kindOf` et
+  `autoPick`, qui triaient les demandes par mots-clés, sont retirés avec leurs tests (accord du chef). Les anciennes
+  règles `short` et `whole_demo` restent en base et dans `DEFAULT_RULES`, sans effet ni affichage. Journal de la
+  Console : « Auto · Rapide / Équilibré / Approfondi » (plus « agent, … » : la règle Équilibré sert aussi à
+  l'assistant actuel). Aperçu : libellés génériques par modèle (Sonnet → « Modèle standard », Opus → « Modèle
+  avancé », Haiku → « Modèle léger », autre → « Autre modèle »), comme l'état B de la maquette.
+- **Raison** : spec L41 §4 et AGENT-01 (question 4 en attente) ; un seul comportement pour Auto, réglé dans la
+  Console, sans règle cachée.
+
+## 07/12 · Console « Auto par niveau » : avertissement « Rapide » au départ (décision du chef, option a)
+
+- **Contexte** : Haiku est « non proposé » par défaut (20261201390000), et la règle Rapide vise Haiku par défaut
+  (a0f11caa). Dès l'arrivée sur la Console, le bandeau dit « 1 règle d'Auto vise un modèle qui n'est plus proposé :
+  Rapide », en production aussi.
+- **Choix** (chef, option a) : garder l'avertissement, qui est vrai ; l'administrateur règle la situation depuis la
+  Console (proposer Haiku ou changer la règle). Aucune migration de configuration. Dans l'e2e `console-modeles`, le
+  passage « 6 fonctions, toutes Actif, pas de bandeau » part avec Haiku proposé ; le départ réel (Haiku non proposé,
+  « Rapide » en attention) est vérifié à part.
+- **Raison** : la Console montre l'état réel ; changer la configuration par défaut est une décision du propriétaire.
