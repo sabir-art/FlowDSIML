@@ -1258,3 +1258,23 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   passage « 6 fonctions, toutes Actif, pas de bandeau » part avec Haiku proposé ; le départ réel (Haiku non proposé,
   « Rapide » en attention) est vérifié à part.
 - **Raison** : la Console montre l'état réel ; changer la configuration par défaut est une décision du propriétaire.
+
+## 2026-12-07 · Rangement D4, suite : accès aux données des composants partagés
+
+- **Trois modules** dans `components/` : `notifications/api.ts` (19 appels : cloche, réglages, sourdine),
+  `media/api.ts` (8 : médiathèque), `api.ts` à la racine (18 : étiquettes, profil, préférences du compte,
+  invitations en attente, quota, photos de profil). Un commit par module. Plus aucun composant n'importe
+  `lib/supabase`.
+- **Colonnes des notifications** : la liste des colonnes lues passe de `useNotifications.ts` à
+  `notifications/api.ts`, en constante. La requête envoyée est la même, et le typage des lignes est gardé.
+- **Noms** : `tagsOfWorkspace` (le composant `Tags.tsx` a déjà une fonction `tagsOf`).
+- **Non touché** : `packages/ui` (le dev y travaille). Appellent encore Supabase directement : `App.tsx`,
+  `auth/`, `workspace/`, `assistant/`, `help/`, `pages/auth`, `pages/invite`, `pages/extension`,
+  `pages/Onboarding.tsx`, `pages/Unsubscribe.tsx`. C'est le socle de connexion et des écrans isolés : à décider
+  s'ils méritent un module chacun.
+- **Preuve** : requêtes du faux Supabase sur 20 e2e, avant et après. 13 identiques ; 7 avec des écarts de nombre
+  seulement, aucune requête propre à une version. Relancés, ils varient autant d'un passage à l'autre de la même
+  version. Cas vérifié de près : `changement-espace` lit les notifications 72 ou 76 fois selon le passage, avant
+  comme après (4 mesures de chaque côté).
+- **`dashboard`** a eu 3 vérifications rouges au premier passage, pendant que le serveur de développement
+  recompilait ; relancé trois fois sur la version rangée, il passe en entier (31 sur 31).
