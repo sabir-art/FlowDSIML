@@ -164,6 +164,36 @@
     display: none;
   }
 }
+/* Dette du 02/12 (en-tête à 390 px) : sous 600 px, le titre garde sa ligne entière ; le statut ou le compte
+   (after) et les actions de la page passent dessous, sur toute la largeur, au lieu de couper le titre */
+@media (max-width: 599px) {
+  .fd-page-header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    height: auto;
+    min-height: 56px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .fd-page-header > :is(.fd-crumb, .fd-page-header__title) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .fd-page-header__after {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-left: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Seulement s'il y a de vraies actions (les outils sont dans la barre mobile sous 1 024 px) */
+  .fd-page-header__actions:has(> :not(.fd-page-header__sep, .fd-page-header__tools)) {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .fd-crumb__link,
   .fd-back {
