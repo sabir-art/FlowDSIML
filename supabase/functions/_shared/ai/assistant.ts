@@ -12,13 +12,20 @@ export interface AssistantRow {
   /** L41 étape 5 : date du passage à « proposé » (tenue par la base). */
   proposed_at?: string | null;
 }
-export type AutoRule = 'short' | 'whole_demo' | 'fallback';
+/** Niveaux d'effort de l'agent (docs/tech/assistant-agent.md §2.1), copie de packages/core/src/agent/effort.ts. */
+export const AGENT_LEVELS = ['fast', 'balanced', 'deep'] as const;
+export type AgentLevel = (typeof AGENT_LEVELS)[number];
+export type AutoRule = 'short' | 'whole_demo' | 'fallback' | AgentLevel;
 export type AutoRules = Record<AutoRule, string>;
 
+/** Agent A0 (arbitrage du chef) : Auto par niveau, Rapide → Haiku, Équilibré → Sonnet, Approfondi → Opus. */
 export const DEFAULT_RULES: AutoRules = {
   short: 'claude-sonnet-5-5',
   whole_demo: 'claude-sonnet-5-5',
   fallback: 'next',
+  fast: 'claude-haiku-5-5',
+  balanced: 'claude-sonnet-5-5',
+  deep: 'claude-opus-5-5',
 };
 
 /** Modèle de texte du catalogue, non retiré, dont le fournisseur a une clé. */
@@ -64,6 +71,20 @@ export function autoPick(
   message: string,
 ): string | null {
   const want = rules[kindOf(message)];
+  if (menu.some((m) => m.id === want)) return want;
+  return replacementOf(menu);
+}
+
+/**
+ * Agent : modèle choisi par Auto pour un niveau d'effort. La règle du niveau si son modèle est dans le menu de
+ * l'espace ; sinon le repli prévu, le remplaçant (comme L41). Un échec du fournisseur passe ensuite par fallbackOf.
+ */
+export function autoPickLevel(
+  rules: AutoRules,
+  menu: Array<{ id: string; tag?: Tag }>,
+  level: AgentLevel,
+): string | null {
+  const want = rules[level];
   if (menu.some((m) => m.id === want)) return want;
   return replacementOf(menu);
 }
