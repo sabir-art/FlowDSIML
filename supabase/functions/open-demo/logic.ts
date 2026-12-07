@@ -64,6 +64,9 @@ export async function openDemo(text: string, deps: Deps): Promise<Reply> {
   } catch {
     return { status: 400, body: { error: 'bad_json' } };
   }
+  // Corps valide mais pas un objet (null, nombre, texte, liste) : refusé comme un JSON invalide (dette du 02/12)
+  if (!body || typeof body !== 'object' || Array.isArray(body))
+    return { status: 400, body: { error: 'bad_json' } };
   const demoId = typeof body.demoId === 'string' && UUID.test(body.demoId) ? body.demoId : null;
   if (!demoId) {
     await deps.pause();
