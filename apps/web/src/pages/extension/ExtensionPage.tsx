@@ -14,7 +14,7 @@ import {
 import { AppPage } from '../../components/AppPage';
 import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
-import { supabase } from '../../lib/supabase';
+import { demoTitle } from './api';
 import { EXTENSION_LATEST, EXTENSION_URL } from '../../lib/env';
 import { formatRelativeShort } from '../../lib/format';
 import { versionState } from './extension';
@@ -37,12 +37,7 @@ export function ExtensionPage() {
   useEffect(() => {
     if (!lastDemoId) return setLastTitle(null);
     let live = true;
-    void supabase
-      .from('demos')
-      .select('title')
-      .eq('id', lastDemoId)
-      .maybeSingle()
-      .then(({ data }) => live && setLastTitle(data?.title ?? null));
+    void demoTitle(lastDemoId).then(({ data }) => live && setLastTitle(data?.title ?? null));
     return () => {
       live = false;
     };
