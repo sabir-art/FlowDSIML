@@ -3,14 +3,12 @@ import { assert, assertEquals } from 'jsr:@std/assert@1';
 import {
   AGENT_LEVELS,
   DEFAULT_RULES,
-  autoPick,
   autoPickLevel,
   fallbackOf,
   replacementOf,
   workspaceMenu,
   defaultChosen,
   autoMenuOf,
-  kindOf,
   menuOf,
   requested,
   type AssistantRow,
@@ -37,17 +35,20 @@ Deno.test('menu : proposés, utilisables, dans l’ordre, avec leur étiquette',
   );
 });
 
-Deno.test('Auto : demande courte ou analyse de toute la démo ; repli', () => {
-  assertEquals(kindOf('Rends ce titre plus court'), 'short');
-  assertEquals(kindOf('Vérifie la cohérence de toute la démo'), 'whole_demo');
-  assertEquals(kindOf('x'.repeat(401)), 'whole_demo');
+Deno.test('Auto sans effort (assistant actuel) : règle Équilibré ; repli', () => {
   const menu = menuOf(ROWS, ALL);
-  const rules = { ...DEFAULT_RULES, whole_demo: 'claude-opus-5-5' };
-  assertEquals(autoPick(rules, menu, 'Raccourcis cette bulle'), 'claude-sonnet-5-5');
-  assertEquals(autoPick(rules, menu, 'Analyse toutes les étapes'), 'claude-opus-5-5');
+  // L41 §4 (07/12) : plus de règle par situation, la règle Équilibré, quelle que soit la demande
+  assertEquals(autoPickLevel(DEFAULT_RULES, menu, 'balanced'), 'claude-sonnet-5-5');
+  assertEquals(
+    autoPickLevel({ ...DEFAULT_RULES, balanced: 'claude-opus-5-5' }, menu, 'balanced'),
+    'claude-opus-5-5',
+  );
   // Règle hors du menu : le premier Recommandé (ici Sonnet) ; menu vide : aucun
-  assertEquals(autoPick({ ...rules, short: 'claude-haiku-5-5' }, menu, 'court'), 'claude-sonnet-5-5');
-  assertEquals(autoPick(rules, [], 'court'), null);
+  assertEquals(
+    autoPickLevel({ ...DEFAULT_RULES, balanced: 'claude-haiku-5-5' }, menu, 'balanced'),
+    'claude-sonnet-5-5',
+  );
+  assertEquals(autoPickLevel(DEFAULT_RULES, [], 'balanced'), null);
   assertEquals(fallbackOf(DEFAULT_RULES, menu, 'claude-sonnet-5-5'), 'claude-opus-5-5');
   assertEquals(fallbackOf(DEFAULT_RULES, menu, 'claude-opus-5-5'), 'claude-sonnet-5-5');
   assertEquals(fallbackOf({ ...DEFAULT_RULES, fallback: 'claude-opus-5-5' }, menu, 'claude-opus-5-5'), null);
@@ -66,11 +67,10 @@ Deno.test(
       ALL,
     );
     assertEquals(replacementOf(menu), 'claude-opus-5-5');
-    assertEquals(autoPick(DEFAULT_RULES, menu, 'Raccourcis cette bulle'), 'claude-opus-5-5');
-    assertEquals(autoPick(DEFAULT_RULES, menu, 'Analyse toute la démo'), 'claude-opus-5-5');
+    assertEquals(autoPickLevel(DEFAULT_RULES, menu, 'balanced'), 'claude-opus-5-5');
     // Aucun Recommandé : le premier du menu
     const plain = menu.map((m) => ({ ...m, tag: 'none' as const }));
-    assertEquals(autoPick(DEFAULT_RULES, plain, 'court'), 'claude-haiku-5-5');
+    assertEquals(autoPickLevel(DEFAULT_RULES, plain, 'balanced'), 'claude-haiku-5-5');
     // Repli sur un modèle non proposé : le remplaçant, autre que le modèle qui vient d'échouer
     const fb = { ...DEFAULT_RULES, fallback: 'claude-sonnet-5-5' };
     assertEquals(fallbackOf(fb, menu, 'claude-haiku-5-5'), 'claude-opus-5-5');
@@ -256,7 +256,7 @@ Deno.test(
       x.d,
     );
     assertEquals([r.status, (r.body.result as Record<string, unknown>).old], [200, 'claude-haiku-5-5']);
-    assertEquals(x.labels.at(-1), 'Auto · agent, Rapide | Claude Haiku | Claude Sonnet');
+    assertEquals(x.labels.at(-1), 'Auto · Rapide | Claude Haiku | Claude Sonnet');
     assertEquals(
       (await consoleAction({ action: 'console_auto_rule_set', rule: 'deep', model: 'next' }, x.d)).body.error,
       'BAD_MODEL',
@@ -287,10 +287,10 @@ Deno.test('L41 étape 5 : modèles gardés par l’espace, retrait seulement ; A
   const none = workspaceMenu(menu, ['claude-haiku-5-5']);
   assertEquals(none, []);
   assertEquals(requested('claude-sonnet-5-5', none), null);
-  assertEquals(autoPick(DEFAULT_RULES, autoMenuOf(none, menu), 'court'), 'claude-sonnet-5-5');
+  assertEquals(autoPickLevel(DEFAULT_RULES, autoMenuOf(none, menu), 'balanced'), 'claude-sonnet-5-5');
   // Espace avec Opus seul : Auto reste dans son menu (règle Sonnet → remplaçant Opus)
   const opus = workspaceMenu(menu, ['claude-opus-5-5']);
-  assertEquals(autoPick(DEFAULT_RULES, autoMenuOf(opus, menu), 'court'), 'claude-opus-5-5');
+  assertEquals(autoPickLevel(DEFAULT_RULES, autoMenuOf(opus, menu), 'balanced'), 'claude-opus-5-5');
 });
 
 Deno.test('L41 étape 5 : espace jamais réglé, un modèle proposé après sa création arrive décoché', () => {

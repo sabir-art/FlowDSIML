@@ -46,16 +46,6 @@ export function menuOf(rows: AssistantRow[], keys: ReadonlySet<Provider>, today?
 }
 
 /**
- * Demande « courte » (une étape, un texte) ou « analyse de toute la démo » : la demande porte sur
- * l'ensemble (mots-clés) ou elle est longue.
- */
-const WHOLE =
-  /(toute la d[ée]mo|toutes les [ée]tapes|ensemble de la d[ée]mo|coh[ée]rence|relis|analys|r[ée]sum|tradui|traduction|whole demo|entire demo|all (the )?steps|consisten|review|analy[sz]|summar|translat)/i;
-export function kindOf(message: string): 'short' | 'whole_demo' {
-  return message.length > 400 || WHOLE.test(message) ? 'whole_demo' : 'short';
-}
-
-/**
  * Remplaçant d'un modèle de règle qui n'est plus proposé (décision du chef, recette UX L41 étape 4) : le
  * premier modèle Recommandé du menu, sinon le premier du menu ; jamais un Bêta si un Recommandé existe.
  */
@@ -64,20 +54,10 @@ export function replacementOf(menu: Array<{ id: string; tag?: Tag }>, except?: s
   return (xs.find((m) => m.tag === 'recommended') ?? xs[0])?.id ?? null;
 }
 
-/** Modèle choisi par Auto : la règle de la situation, sinon le remplaçant. */
-export function autoPick(
-  rules: AutoRules,
-  menu: Array<{ id: string; tag?: Tag }>,
-  message: string,
-): string | null {
-  const want = rules[kindOf(message)];
-  if (menu.some((m) => m.id === want)) return want;
-  return replacementOf(menu);
-}
-
 /**
- * Agent : modèle choisi par Auto pour un niveau d'effort. La règle du niveau si son modèle est dans le menu de
- * l'espace ; sinon le repli prévu, le remplaçant (comme L41). Un échec du fournisseur passe ensuite par fallbackOf.
+ * Modèle choisi par Auto pour un niveau d'effort. La règle du niveau si son modèle est dans le menu de l'espace ;
+ * sinon le repli prévu, le remplaçant (comme L41). Un échec du fournisseur passe ensuite par fallbackOf. Sans effort
+ * choisi (assistant actuel, avant l'agent), le niveau est Équilibré (L41 §4, 07/12).
  */
 export function autoPickLevel(
   rules: AutoRules,
