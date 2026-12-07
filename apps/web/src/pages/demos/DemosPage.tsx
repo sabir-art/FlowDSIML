@@ -576,7 +576,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             ? { to: sandbox ? '/sandbox' : '/', ariaLabel: t('folders.backTo', { page: root }) }
             : undefined
         }
-        labels={{ breadcrumb: t('folders.breadcrumb') }}
+        labels={{ breadcrumb: t('folders.breadcrumb'), moreActions: t('nav.moreActions') }}
         as={CrumbLink}
         tools={<LazyNotificationBell />}
         actions={
