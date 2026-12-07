@@ -86,6 +86,16 @@ export function enhancePassword(input: HTMLInputElement, opts: PasswordOptions =
   let o = { ...opts };
   let s: EyeState = EYE_START;
   let gesture = false;
+  // Le geste ne vaut que pour l'événement input de la même tâche : un beforeinput sans modification
+  // (Suppr en fin de champ, frappe refusée) ne doit pas faire passer une valeur posée ensuite pour une frappe
+  let gestureEnd: ReturnType<typeof setTimeout> | undefined;
+  // Remise du curseur différée (changement de type) : annulée dès que la personne agit ou quitte le champ,
+  // sinon elle écraserait une sélection faite entre-temps (Ctrl+A, ou sortie puis retour dans le champ)
+  let caretFrame = 0;
+  const dropCaret = () => {
+    if (caretFrame) cancelAnimationFrame(caretFrame);
+    caretFrame = 0;
+  };
   let seen = input.value;
   const doc = input.ownerDocument;
 
@@ -133,10 +143,14 @@ export function enhancePassword(input: HTMLInputElement, opts: PasswordOptions =
       const start = doc.activeElement === input ? input.selectionStart : null;
       const end = input.selectionEnd ?? start;
       input.type = want;
+      dropCaret();
       if (start !== null) {
         const put = () => doc.activeElement === input && input.setSelectionRange(start, end);
         put();
-        requestAnimationFrame(put);
+        caretFrame = requestAnimationFrame(() => {
+          caretFrame = 0;
+          put();
+        });
       }
     }
     btn.hidden = !visible;
@@ -167,10 +181,16 @@ export function enhancePassword(input: HTMLInputElement, opts: PasswordOptions =
   const onBefore = (e: Event) => {
     const type = (e as InputEvent).inputType ?? '';
     gesture = /^(insert(Text|CompositionText|FromPaste|FromDrop|FromYank)|delete)/.test(type);
+    clearTimeout(gestureEnd);
+    if (gesture)
+      gestureEnd = setTimeout(() => {
+        gesture = false;
+      }, 0);
   };
   const onInput = () => {
     const typed = gesture;
     gesture = false;
+    clearTimeout(gestureEnd);
     settle(input.value, typed);
   };
   const onDown = (e: Event) => e.preventDefault(); // le clic garde le focus et le curseur dans le champ
@@ -189,6 +209,9 @@ export function enhancePassword(input: HTMLInputElement, opts: PasswordOptions =
   input.addEventListener('input', onInput, true);
   input.addEventListener('focus', arm);
   input.addEventListener('pointerdown', arm);
+  input.addEventListener('keydown', dropCaret, true);
+  input.addEventListener('pointerdown', dropCaret, true);
+  input.addEventListener('blur', dropCaret);
   btn.addEventListener('mousedown', onDown);
   btn.addEventListener('click', onClick);
   box.addEventListener('focusout', onOut);
@@ -202,6 +225,7 @@ export function enhancePassword(input: HTMLInputElement, opts: PasswordOptions =
       // Rendu déclenché pendant une frappe, avant notre écouteur : c'est la frappe
       const typed = gesture;
       gesture = false;
+      clearTimeout(gestureEnd);
       settle(input.value, typed);
     },
     allow(value) {
@@ -219,6 +243,11 @@ export function enhancePassword(input: HTMLInputElement, opts: PasswordOptions =
       input.removeEventListener('input', onInput, true);
       input.removeEventListener('focus', arm);
       input.removeEventListener('pointerdown', arm);
+      input.removeEventListener('keydown', dropCaret, true);
+      input.removeEventListener('pointerdown', dropCaret, true);
+      input.removeEventListener('blur', dropCaret);
+      dropCaret();
+      clearTimeout(gestureEnd);
       btn.removeEventListener('mousedown', onDown);
       btn.removeEventListener('click', onClick);
       box!.removeEventListener('focusout', onOut);
