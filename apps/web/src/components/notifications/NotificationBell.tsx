@@ -24,7 +24,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { answerInvitation } from './api';
 import { errorMessage } from '../../lib/errors';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { initials } from '../../lib/initials';
@@ -462,7 +462,7 @@ function InviteRow({
   async function answer(accept: boolean) {
     if (!d.invitation) return;
     setBusy(true);
-    const { data, error } = await supabase.rpc('answer_invitation', {
+    const { data, error } = await answerInvitation({
       p_invitation: d.invitation,
       p_accept: accept,
     });

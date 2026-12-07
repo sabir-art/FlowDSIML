@@ -4,7 +4,24 @@
  * sous RLS. Un membre qui a perdu l'accès ne voit plus rien (RLS de notifications et step_comments).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import {
+  closeChannel,
+  commentBodies,
+  deleteMute,
+  demoTitles,
+  insertMute,
+  insertNotificationSettings,
+  inviteNotifications,
+  listMembers,
+  markNotificationsRead,
+  mutesOf,
+  notificationSettingsOf,
+  notificationsOfWorkspace,
+  notifyEmailStatus,
+  openChannel,
+  stepPositions,
+  updateNotificationSettings,
+} from './api';
 import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import {
@@ -38,8 +55,7 @@ const DAYS = 30;
  */
 let emailStatus: Promise<boolean> | null = null;
 export const emailDigestAvailable = () =>
-  (emailStatus ??= supabase.functions
-    .invoke<{ available: boolean }>('notify-email', { body: { action: 'status' } })
+  (emailStatus ??= notifyEmailStatus()
     .then(({ data, error }) => !error && data?.available === true)
     .catch(() => false));
 
@@ -72,23 +88,10 @@ export function useNotifications() {
     if (!ws || !me) return;
     const mine = ++seq.current;
     const since = new Date(Date.now() - DAYS * 86400_000).toISOString();
-    const cols = 'id, kind, demo_id, step_id, comment_id, alert_id, data, actor_id, created_at, read_at';
     // E-mails P1 : une invitation vient d'un autre espace (la personne n'en est pas encore membre)
     const [inWs, invites] = await Promise.all([
-      supabase
-        .from('notifications')
-        .select(cols)
-        .eq('workspace_id', ws)
-        .gte('created_at', since)
-        .order('created_at', { ascending: false })
-        .limit(100),
-      supabase
-        .from('notifications')
-        .select(cols)
-        .eq('kind', 'invite')
-        .gte('created_at', since)
-        .order('created_at', { ascending: false })
-        .limit(20),
+      notificationsOfWorkspace(ws, since),
+      inviteNotifications(since),
     ]);
     const seen = new Set<string>();
     const rows = ([...(inWs.data ?? []), ...(invites.data ?? [])] as NotificationRow[])
@@ -99,10 +102,10 @@ export function useNotifications() {
     ];
     const [comments, demos, steps, members] = rows.length
       ? await Promise.all([
-          supabase.from('step_comments').select('id, body').in('id', uniq('comment_id')),
-          supabase.from('demos').select('id, title').in('id', uniq('demo_id')),
-          supabase.from('steps').select('id, position').in('id', uniq('step_id')),
-          supabase.rpc('list_members', { p_workspace: ws }),
+          commentBodies(uniq('comment_id')),
+          demoTitles(uniq('demo_id')),
+          stepPositions(uniq('step_id')),
+          listMembers({ p_workspace: ws }),
         ])
       : [null, null, null, null];
     if (mine !== seq.current) return;
@@ -141,8 +144,7 @@ export function useNotifications() {
     else setLoading(true);
     void reload();
     // La pastille se met à jour sans recharger ; rien n'est annoncé (seul le nombre change)
-    const channel = supabase
-      .channel(changesChannel(`notifications:${me}`))
+    const channel = openChannel(changesChannel(`notifications:${me}`))
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${me}` },
@@ -150,7 +152,7 @@ export function useNotifications() {
       )
       .subscribe();
     return () => {
-      void supabase.removeChannel(channel);
+      void closeChannel(channel);
     };
   }, [ws, me, reload]);
 
@@ -170,8 +172,8 @@ export function useNotifications() {
       if (!me) return false;
       setEmailState(on);
       const { error } = hasRow.current
-        ? await supabase.from('notification_settings').update({ email: on }).eq('user_id', me)
-        : await supabase.from('notification_settings').insert({ user_id: me, email: on });
+        ? await updateNotificationSettings(me, { email: on })
+        : await insertNotificationSettings({ user_id: me, email: on });
       if (!error) hasRow.current = true;
       else setEmailState(!on);
       return !error;
@@ -180,16 +182,11 @@ export function useNotifications() {
   );
   useEffect(() => {
     if (!me) return;
-    void supabase
-      .from('notification_settings')
-      .select('prefs, email')
-      .eq('user_id', me)
-      .maybeSingle()
-      .then(({ data }) => {
-        hasRow.current = !!data;
-        setPrefsState(readPrefs(data?.prefs));
-        setEmailState(!!data?.email);
-      });
+    void notificationSettingsOf(me).then(({ data }) => {
+      hasRow.current = !!data;
+      setPrefsState(readPrefs(data?.prefs));
+      setEmailState(!!data?.email);
+    });
   }, [me]);
 
   const markRead = useCallback(
@@ -198,7 +195,7 @@ export function useNotifications() {
       setItems((list) =>
         list.map((n) => (!ids || ids.includes(n.id) ? { ...n, read_at: n.read_at ?? at } : n)),
       );
-      await supabase.rpc('mark_notifications_read', ids ? { p_ids: ids } : {});
+      await markNotificationsRead(ids ? { p_ids: ids } : {});
     },
     [setItems],
   );
@@ -209,8 +206,8 @@ export function useNotifications() {
       const next = { ...prefs, [kind]: on };
       setPrefsState(next);
       const { error } = hasRow.current
-        ? await supabase.from('notification_settings').update({ prefs: next }).eq('user_id', me)
-        : await supabase.from('notification_settings').insert({ user_id: me, prefs: next });
+        ? await updateNotificationSettings(me, { prefs: next })
+        : await insertNotificationSettings({ user_id: me, prefs: next });
       if (!error) hasRow.current = true;
       if (error) setPrefsState(prefs);
       return !error;
@@ -222,10 +219,7 @@ export function useNotifications() {
   const [muted, setMuted] = useState<MutedDemo[]>([]);
   const loadMuted = useCallback(async () => {
     if (!ws || !me) return;
-    const { data } = await supabase
-      .from('notification_mutes')
-      .select('demo_id, demos(title)')
-      .eq('workspace_id', ws);
+    const { data } = await mutesOf(ws);
     setMuted(
       ((data ?? []) as unknown as Array<{ demo_id: string; demos: { title: string } | null }>).map((m) => ({
         demoId: m.demo_id,
@@ -237,9 +231,7 @@ export function useNotifications() {
   const mute = useCallback(
     async (demoId: string) => {
       if (!ws) return false;
-      const { error } = await supabase
-        .from('notification_mutes')
-        .insert({ demo_id: demoId, workspace_id: ws });
+      const { error } = await insertMute({ demo_id: demoId, workspace_id: ws });
       await loadMuted();
       return !error;
     },
@@ -247,7 +239,7 @@ export function useNotifications() {
   );
   const unmute = useCallback(
     async (demoId: string) => {
-      const { error } = await supabase.from('notification_mutes').delete().eq('demo_id', demoId);
+      const { error } = await deleteMute(demoId);
       await loadMuted();
       return !error;
     },
