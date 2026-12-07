@@ -24,7 +24,9 @@ export function WsLogo({ name, small }: { name: string; small?: boolean }) {
 
 /**
  * CAD-02 : sélecteur de workspace de la maquette (bloc en haut de la barre latérale, toujours visible) :
- * pastille, nom, « Plan … · n membres », menu avec coche sur le workspace actif et « Nouveau workspace ».
+ * pastille, nom, « Plan … · n membres », menu avec « Nouveau workspace ». CHOIX-01 : l'espace actif est un
+ * choix unique (menuitemradio coché), fond teinté ; sa tuile fait 20 px (moins de 28 px : pas de pastille, verdict
+ * UX du 07/12), donc règle « texte seul », coche de 16 px en fin de ligne.
  */
 export function WorkspaceSwitcher() {
   const { t } = useTranslation();
@@ -71,7 +73,10 @@ export function WorkspaceSwitcher() {
             icon: <WsLogo name={w.name} small />,
             current: w.id === current.id,
             end:
-              w.id === current.id ? <Check size={16} aria-hidden="true" className="ws-check" /> : undefined,
+              w.id === current.id ? (
+                <Check size={16} aria-hidden="true" className="ws-row-check" />
+              ) : undefined,
+            radio: true,
             onSelect: () => {
               if (w.id === current.id) return;
               // Correctif client : un changement d'espace ramène toujours sur Démos du nouvel espace

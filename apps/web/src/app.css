@@ -1307,7 +1307,16 @@
   display: inline-flex;
   align-items: center;
 }
-.ws-check {
+/* CHOIX-01 : l'espace choisi garde le fond teinté de sa ligne. Tuile de 20 px (moins de 28 px) : pas de pastille,
+   règle « texte seul », coche de 16 px en couleur principale à droite (verdict UX du 07/12) */
+.menu-item:has(.ws-row-check) {
+  background: color-mix(
+    in srgb,
+    var(--fd-prune-500) 8%,
+    var(--fd-color-surface-raised, var(--fd-color-surface))
+  );
+}
+.ws-row-check {
   color: var(--fd-color-primary);
 }
 :root[data-theme='dark'] .ws-logo--a {

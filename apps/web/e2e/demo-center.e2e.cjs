@@ -173,6 +173,85 @@ const fixture = (center = {}) => ({
   await a.goto(`${APP}/#/center`);
   const kinds = a.getByRole('radiogroup', { name: 'Type de centre' });
   await kinds.waitFor();
+  // CHOIX-01 (règle « texte seul ») : carte choisie en fond teinté, coche de fin de 16 px, sans contour principal
+  const choix = () =>
+    a.evaluate(() => {
+      const probe = document.createElement('span');
+      document.body.append(probe);
+      const rgb = (v) => {
+        probe.style.color = v;
+        return getComputedStyle(probe).color;
+      };
+      const out = [...document.querySelectorAll('.kind14')].map((c) => {
+        const cs = getComputedStyle(c);
+        const input = c.querySelector('input');
+        const check = c.querySelector('.kind14__check');
+        const cb = check?.getBoundingClientRect();
+        const tb = c.querySelector('b').getBoundingClientRect();
+        return {
+          on: input.checked,
+          bg: cs.backgroundColor,
+          primaryLine: cs.boxShadow.includes(rgb('var(--fd-color-primary)')),
+          check: cb
+            ? { w: Math.round(cb.width), h: Math.round(cb.height), right: cb.left >= tb.right }
+            : null,
+          checkColor: check ? getComputedStyle(check).color : null,
+          left: Math.round(tb.left - c.getBoundingClientRect().left),
+          radio:
+            getComputedStyle(input).opacity === '0' &&
+            input.getBoundingClientRect().width >= c.getBoundingClientRect().width - 1,
+        };
+      });
+      const want = rgb('color-mix(in srgb, var(--fd-prune-500) 8%, var(--fd-color-surface))');
+      const primary = rgb('var(--fd-color-primary)');
+      probe.remove();
+      return { cards: out, want, primary };
+    });
+  const choixOk = (m, i) =>
+    m.cards.length === 2 &&
+    m.cards.every((c, k) => c.on === (k === i) && c.radio && !c.primaryLine) &&
+    m.cards[i].bg === m.want &&
+    m.cards[1 - i].bg !== m.want &&
+    m.cards[i].check?.w === 16 &&
+    m.cards[i].check?.h === 16 &&
+    m.cards[i].check.right &&
+    m.cards[i].checkColor === m.primary &&
+    m.cards[1 - i].check === null &&
+    m.cards[0].left === m.cards[1].left;
+  let m0 = await choix();
+  ok(
+    choixOk(m0, 0),
+    `CHOIX-01 : « Centre de formation » choisi, fond teinté, coche de fin de 16 px, sans contour principal, titres alignés (${JSON.stringify(m0)})`,
+  );
+  // Clavier : le bouton radio garde les flèches
+  await kinds.getByRole('radio', { name: /Centre de formation/ }).focus();
+  await a.keyboard.press('ArrowRight');
+  await a.waitForTimeout(300);
+  // Focus au clavier : anneau de 2 px sur la carte (c'est le focus, pas un contour de sélection)
+  const ring = await a.evaluate(() => {
+    const c = document.activeElement?.closest('.kind14');
+    return !!c && /inset/.test(getComputedStyle(c).boxShadow) && c.querySelector('input').checked;
+  });
+  ok(ring, 'CHOIX-01 : focus au clavier visible sur la carte choisie (anneau de 2 px)');
+  await a.evaluate(() => document.activeElement?.blur());
+  m0 = await choix();
+  ok(
+    choixOk(m0, 1),
+    `CHOIX-01 : flèche droite, « Catalogue de démos » choisi, coche et fond suivent (${JSON.stringify(m0)})`,
+  );
+  if (SHOTS) {
+    await a
+      .locator('section[aria-labelledby="c-kind"]')
+      .screenshot({ path: `${SHOTS}/centre-type${sfx}.png` });
+    await a.setViewportSize({ width: 390, height: 900 });
+    await a.waitForTimeout(300);
+    await a
+      .locator('section[aria-labelledby="c-kind"]')
+      .screenshot({ path: `${SHOTS}/centre-type-390${sfx}.png` });
+    await a.setViewportSize({ width: 1440, height: 900 });
+  }
+  await kinds.getByRole('radio', { name: /Centre de formation/ }).check();
+  await a.waitForTimeout(1300);
   ok(
     (await a.getByRole('heading', { name: /Formations visibles|Formations/ }).count()) >= 1,
     'centre de formation : formations visibles',
