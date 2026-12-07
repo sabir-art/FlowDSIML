@@ -5,6 +5,7 @@
  * continuer à lire les versions antérieures.
  */
 import { z } from 'zod';
+import { videoSchema } from './video';
 
 export const MANIFEST_SCHEMA_VERSION = 1 as const;
 
@@ -472,41 +473,7 @@ export const glossaryTermSchema = z.object({
 });
 export type GlossaryTerm = z.infer<typeof glossaryTermSchema>;
 
-/** F7 : vidéo de l'onglet (temps en millisecondes, dans la vidéo d'origine). */
-export const videoSchema = z.object({
-  url: z.string(),
-  durationMs: z.number().int().min(1).max(600000),
-  /** Passages retirés au montage. */
-  cuts: z
-    .array(z.object({ from: z.number(), to: z.number() }))
-    .max(50)
-    .default([]),
-  /** Pauses-étapes : la vidéo s'arrête et affiche une bulle. */
-  pauses: z
-    .array(
-      z.object({
-        id: z.string().max(40),
-        t: z.number().min(0),
-        title: z.string().max(200).default(''),
-        body: z.string().max(2000).default(''),
-      }),
-    )
-    .max(50)
-    .default([]),
-  captions: z
-    .array(z.object({ from: z.number(), to: z.number(), text: z.string().max(200) }))
-    .max(500)
-    .default([]),
-  captionsDefault: z.boolean().default(false),
-  autoplayMuted: z.boolean().default(true),
-  hasVoice: z.boolean().default(false),
-  /** VIDEO-ZOOM-01 §2 : la vidéo a une piste son (son de l'onglet ou micro). Absent des anciennes vidéos : seul
-   * hasVoice le dit alors. */
-  hasSound: z.boolean().default(false),
-  /** Image de chaque pause (PDF, conversion en captures). */
-  frames: z.record(z.string(), z.string()).default({}),
-});
-export type VideoStep = z.infer<typeof videoSchema>;
+export { videoSchema, type VideoStep } from './video';
 
 /** A8 : page HTML capturée (servie en iframe srcdoc sandbox) et ses opérations. */
 /** L25-07 : style en liste blanche stricte (aucune chaîne CSS libre). */

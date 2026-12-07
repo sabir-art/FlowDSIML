@@ -9,13 +9,21 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { drawGifFrame, type GifFrame } from './gif';
 import type { ExportDemo, ExportStep } from './model';
 
+/**
+ * VIDEO-ZOOM-01 §4 (choix A de l'UX) : « Taille d'origine » garde le rapport des captures (hauteur de 1 080 ou 720,
+ * jamais au-dessus de la source, sans bande) ; Carré et Vertical sont des formats imposés, complétés de bandes.
+ */
 export const MP4_FORMATS = [
-  { key: '1920x1080', w: 1920, h: 1080, ratio: '16:9' },
-  { key: '1280x720', w: 1280, h: 720, ratio: '16:9' },
-  { key: '1080x1080', w: 1080, h: 1080, ratio: '1:1' },
-  { key: '1080x1920', w: 1080, h: 1920, ratio: '9:16' },
+  { key: 'orig1080', h: 1080, original: true },
+  { key: 'orig720', h: 720, original: true },
+  { key: '1080x1080', w: 1080, h: 1080, original: false },
+  { key: '1080x1920', w: 1080, h: 1920, original: false },
 ] as const;
 export type Mp4Format = (typeof MP4_FORMATS)[number]['key'];
+/** Fond uni autour d'une étape d'un autre rapport : --fd-color-canvas-editor (thème clair), contrôlé par un test. */
+export const MP4_BACKGROUND = '#E6EBF1';
+/** Largeur maximale d'une vidéo en taille d'origine (limite des encodeurs H.264 courants). */
+const MAX_WIDTH = 3840;
 export type Subtitles = 'vtt' | 'burn' | 'none';
 
 export interface Mp4Options {
@@ -40,7 +48,7 @@ const FRAME_MS = 1000 / FPS;
 
 export const defaultMp4 = (device?: 'desktop' | 'mobile'): Omit<Mp4Options, 'from' | 'to'> => ({
   seconds: 2.5,
-  format: device === 'mobile' ? '1080x1920' : '1920x1080',
+  format: device === 'mobile' ? '1080x1920' : 'orig1080',
   bubble: true,
   cursor: true,
   zoom: true,
@@ -48,7 +56,32 @@ export const defaultMp4 = (device?: 'desktop' | 'mobile'): Omit<Mp4Options, 'fro
   subtitles: 'vtt',
 });
 
-export const mp4Format = (f: Mp4Format) => MP4_FORMATS.find((x) => x.key === f)!;
+const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
+
+/**
+ * Taille de la vidéo. Formats imposés : leur taille. Taille d'origine : rapport de la source (la première étape
+ * exportée), hauteur de 1 080 ou 720 sans dépasser celle de la source, dimensions paires ; 16:9 sans source connue.
+ */
+export function mp4Size(
+  f: Mp4Format,
+  src?: { width: number; height: number } | null,
+): { w: number; h: number } {
+  const fmt = MP4_FORMATS.find((x) => x.key === f) ?? MP4_FORMATS[0];
+  if (!fmt.original) return { w: fmt.w, h: fmt.h };
+  const sw = src && src.width > 0 ? src.width : 16;
+  const sh = src && src.height > 0 ? src.height : 9;
+  let h = src && src.height > 0 ? Math.min(fmt.h, src.height) : fmt.h;
+  let w = (h * sw) / sh;
+  if (w > MAX_WIDTH) {
+    h = (h * MAX_WIDTH) / w;
+    w = MAX_WIDTH;
+  }
+  return { w: even(w), h: even(h) };
+}
+
+/** Un format imposé (Carré, Vertical) complète l'image de bandes ; la taille d'origine jamais. */
+export const mp4HasBars = (f: Mp4Format) =>
+  !(MP4_FORMATS.find((x) => x.key === f) ?? MP4_FORMATS[0]).original;
 
 /** L21 : passages gardés d'une vidéo (coupes retirées), dans l'ordre (ms). */
 export function keptSegments(durationMs: number, cuts: Array<{ from: number; to: number }>) {
@@ -188,7 +221,8 @@ export function drawVideoFrame(
   stage?: { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Ctx },
 ) {
   const font = 'Plus Jakarta Sans, system-ui, sans-serif';
-  ctx.fillStyle = '#F1F3F6';
+  // Fond uni autour d'une étape d'un autre rapport (jamais un gris au hasard ni un flou)
+  ctx.fillStyle = MP4_BACKGROUND;
   ctx.fillRect(0, 0, W, H);
   if (f.kind === 'title') {
     ctx.fillStyle = demo.brand;

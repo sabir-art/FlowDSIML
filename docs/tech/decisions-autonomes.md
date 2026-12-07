@@ -1093,6 +1093,86 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Doublon retiré** : la section « Rangement G1 : Partage et export » figurait deux fois dans ce journal
   (reste de fusion, textes identiques).
 
+## 2026-12-03 · VIDEO-ZOOM-01 §1a : bulle webcam, contrat et base
+
+- **Anciennes vidéos inchangées** (accord du chef) : une vidéo enregistrée avant §1 garde sa webcam incrustée dans
+  l'image, sans section Webcam ni bulle. Le manifeste publie alors `video.webcam = null`.
+- **Webcam dans le bucket `videos`**, même dossier que la vidéo (`<espace>/<démo>/<uuid>.webm`) : elle compte dans le
+  quota de 500 Mo (accord du chef), la règle de stockage existante la couvre, et la purge des vidéos orphelines
+  l'épargne tant qu'une étape la cite.
+- **Colonne `steps.webcam_path`** plutôt qu'une clé de `video` : le chemin est contrôlé comme `video_path`
+  (dossier de l'espace, fichier présent, quota) ; `video.webcam` ne garde que les réglages (afficher, coin, taille).
+- **Réglages par défaut à la publication** : affichée, en bas à droite, taille moyenne.
+- **Schéma vidéo du manifeste sorti dans `video.ts`** (commit de déplacement seul) : `index.ts` dépasse 600 lignes.
+- **Duplication d'une étape vidéo** (`useDemoEditor.ts`, 948 lignes) : la copie du fichier webcam arrive en §1c,
+  après découpage du fichier ; d'ici là, rien n'écrit `webcam_path`. Duplication de démo et modèles : ne copient pas
+  la vidéo aujourd'hui, la webcam suit le même comportement.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1c : bulle webcam dans le lecteur et sur le canevas
+
+- **Construite d'après la spec seule** (option b, accord du chef) : tout y est chiffré. Section Webcam du panneau,
+  ligne Webcam de la frise et menu de la barre de capture attendent leurs maquettes.
+- **Tailles mesurées à l'écran** : diamètre et marge en % du petit côté de la vidéo affichée ; le plancher de 56 px et
+  la marge de 16 px au moins sont des pixels d'écran.
+- **Un seul calcul et un seul style** dans `packages/player-core` (`webcamBubble`, `syncWebcam`, `.p-cam`), utilisés
+  par le lecteur (Preact) et le canevas (React) ; chaque application a son petit composant.
+- **Réglages de la bulle gardés par l'éditeur** : `asVideo` lit `video.webcam`, sinon le premier enregistrement de
+  l'étape (pause, coupe) les aurait effacés.
+- **Adresses signées de l'éditeur** : la webcam est signée avec les vidéos, en remplaçant la ligne existante de
+  `useDemoEditor.ts` (946 lignes, inchangé en nombre) ; le dédoublonnage des chemins, sans effet (chaque étape a ses
+  fichiers), a été retiré pour tenir sur une ligne.
+- **Canevas vérifié à 1 920 px** : à 1 280 px, le canevas est réduit (Ajuster · 28 %) et Petite comme Moyenne tombent
+  au plancher de 56 px.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1b : menu Webcam de la barre de capture
+
+- **Vignette sans autorisation de plus** : la page enregistrée ne peut pas ouvrir la webcam sans demander l'accès au
+  site. La barre demande donc 4 fois par seconde une image de 64 px au document hors écran, qui a déjà la webcam
+  (message `fd:rec-cam-thumb`, ignoré par le service de fond). `background.ts` (903 lignes) n'est pas touché.
+- **Avant la première image**, la vignette montre l'icône `user` sur le fond `--fdb-thumb` (la maquette dessine un
+  visage fictif à cette place).
+- **Coin et taille gardés pour la personne** (`fd.webcamLook`, stockage de l'extension), comme les autres réglages de
+  capture ; lus au moment de l'envoi, juste après la capture.
+- **« Webcam indisponible »** suit l'état P0 existant (`camDenied`), et le menu reprend son message.
+- **Variable `--fdb-ring`** ajoutée aux variables de la barre (valeurs de la maquette) pour le contour de la vignette.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1 : section Webcam du panneau et ligne de la frise
+
+- **Grammaire INSPECTOR v1.1 de l'app** : la maquette écrit `row`, `sw2`, `seg icons` ; l'app les a déjà en
+  `.setting` / `.switch`, `Row` et `SegmentedIcons` (composants partagés), réutilisés tels quels.
+- **Section dans son propre fichier** (`VideoWebcamFields.tsx`) : `VideoFields.tsx` approche les 600 lignes.
+- **Lignes inactives enveloppées** (`.vd-cam__row`) pour porter `aria-disabled` et l'opacité de 45 % ; l'écart de
+  8 px entre lignes est donc redonné dans `video.css`.
+- **Clic sur la barre de la frise** : même mécanisme que « Générer » des sous-titres (demande en attente, panneau
+  ouvert, focus sur « Afficher » deux images plus tard). La barre garde `tabIndex=-1` comme les autres éléments de
+  la frise (la frise se pilote au clavier par son groupe).
+- **Barre sur toute la durée** : la bulle est visible du début à la fin ; les coupes ne la découpent pas.
+
+## 2026-12-03 · VIDEO-ZOOM-01 §1d : bulle incrustée dans les exports
+
+- **Même calcul que le lecteur** (`webcamBubble`) sur l'image de la vidéo, à sa taille réelle ; contour et ombre
+  proportionnés à la bulle (3 px pour 150 px, jamais moins de 3 px), puisqu'un export n'a pas de taille d'écran.
+  Dessin partagé dans `player-core` (`drawWebcamBubble`).
+- **Calage** : pour chaque image du MP4, la webcam est placée au même instant que la vidéo (même lecture image par
+  image) ; webcam illisible : export sans bulle, plutôt qu'un échec.
+- **GIF** : il n'avait aucune image pour une étape vidéo (carte de titre seule). Il montre maintenant la première
+  image de la vidéo, contenue sans déformation, avec la bulle incrustée ; vidéo illisible : la carte de titre, comme
+  avant. À valider par l'UX.
+- **Version accessible (HTML)** : son image d'une étape vidéo reste sans bulle (hors demande).
+- **`ExportDialog.tsx` (917 lignes) n'a pas grandi** : `loadVideo` et `seekVideo` composent l'image eux-mêmes
+  (`exportMedia.ts`), trois lignes remplacées dans le dialogue.
+- **ffmpeg dans la CI** pour extraire une image des fichiers produits (installé par l'étape s'il manque).
+
+## 2026-12-03 · VIDEO-ZOOM-01 §4 : MP4 en taille d'origine (choix A de l'UX)
+
+- **Source** : la première étape exportée. Une étape vidéo n'a pas ses dimensions dans le manifeste : l'aide du
+  menu les lit dans le fichier (métadonnées seulement), l'export dans la vidéo chargée ; les deux donnent la même
+  taille.
+- **Largeur plafonnée à 3 840 px** (limite des encodeurs H.264 courants), rapport gardé.
+- **Fond uni** autour d'une étape d'un autre rapport : valeur claire de `--fd-color-canvas-editor` (#E6EBF1), un
+  test vérifie qu'elle suit le jeton. Le fond s'applique à tous les formats (Carré et Vertical compris).
+- **Format choisi non gardé** d'une ouverture à l'autre (comme avant) : pas d'ancienne valeur à convertir.
+
 ## 2026-12-03 · Rangement A6 : mises à jour mineures des dépendances
 
 - **Mises à jour faites** (correctifs et mineures, aucune majeure) : `react-router-dom` 7.18.5 → 7.18.7,

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { checkRecording, elapsed, MAX_BYTES, pickMime, proposePauses, timer, viewportFor } from './video';
+import {
+  checkRecording,
+  elapsed,
+  MAX_BYTES,
+  pickCamMime,
+  pickMime,
+  proposePauses,
+  timer,
+  viewportFor,
+} from './video';
 
 describe('enregistrement vidéo (F7)', () => {
   it('format WebM préféré, chronomètre, temps hors pauses', () => {
@@ -34,5 +43,13 @@ describe('enregistrement vidéo (F7)', () => {
     expect(viewportFor('phone', false)).toEqual({ w: 390, h: 844 });
     expect(viewportFor('tablet', true)).toEqual({ w: 1180, h: 820 });
     expect(viewportFor('custom', false, { w: 50, h: 5000 })).toEqual({ w: 200, h: 2000 });
+  });
+});
+
+describe('webcam à part (VIDEO-ZOOM-01 §1)', () => {
+  it('image seule : VP9, sinon VP8, sinon WebM', () => {
+    expect(pickCamMime(() => true)).toBe('video/webm;codecs=vp9');
+    expect(pickCamMime((t) => t === 'video/webm;codecs=vp8')).toBe('video/webm;codecs=vp8');
+    expect(pickCamMime(() => false)).toBe('video/webm');
   });
 });

@@ -167,3 +167,4 @@ export * from './htmlFrame';
 export * from './liveFrame';
 export * from './animation';
 export * from './crop';
+export * from './webcam';

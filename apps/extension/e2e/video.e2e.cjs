@@ -228,6 +228,8 @@ const WS = '11111111-1111-1111-1111-111111111111';
           hasVoice: false,
           // VIDEO-ZOOM-01 §2 : son de l'onglet sans voix
           hasSound: true,
+          // VIDEO-ZOOM-01 §1b : webcam enregistrée à part (même fichier d'essai)
+          webcam: a.big ? null : new Blob([bytes], { type: 'video/webm' }),
           micDenied: true,
           blurredZones: 7,
           workspaceId: a.WS,
@@ -279,6 +281,8 @@ const WS = '11111111-1111-1111-1111-111111111111';
   );
   await vr.waitForFunction(() => document.querySelector('video').readyState >= 1);
   await shot(vr, 'l21-03-verification', true);
+  // §1b : position et taille choisies dans la barre pendant la capture
+  await popup.evaluate(() => chrome.storage.local.set({ 'fd.webcamLook': { pos: 'tr', size: 'l' } }));
   await vr.click('#send');
   await vr.waitForURL(/22222222-2222-2222-2222-222222222222(\/|%2F)edit/, { timeout: 15000 }).catch(() => {});
   ok(/22222222/.test(vr.url()), 'après envoi : ouverture de l’éditeur');
@@ -311,6 +315,21 @@ const WS = '11111111-1111-1111-1111-111111111111';
   ok(Object.keys(step?.video.frames ?? {}).length === 3, 'images des pauses téléversées');
   ok(step?.video.autoplayMuted === true && step.video.hasVoice === false, 'lecture muette, sans voix');
   ok(step?.video.hasSound === true, 'son de l’onglet : l’étape a une piste son (hasSound)');
+  // VIDEO-ZOOM-01 §1b : webcam envoyée à part (second envoi TUS, même dossier) ; réglages de la barre
+  const camMeta = tus.map((x) => x.tus.meta).find((m) => m.objectName && m.objectName !== tmeta.objectName);
+  ok(
+    !!camMeta &&
+      camMeta.bucketName === 'videos' &&
+      step?.webcam_path === camMeta.objectName &&
+      new RegExp(`^${WS}/22222222-2222-2222-2222-222222222222/[0-9a-f-]{36}\\.webm$`).test(
+        camMeta.objectName,
+      ),
+    `webcam envoyée à part dans le bucket videos, même dossier (${camMeta?.objectName})`,
+  );
+  ok(
+    JSON.stringify(step?.video.webcam) === JSON.stringify({ show: true, pos: 'tr', size: 'l' }),
+    `bulle : coin et taille choisis dans la barre (${JSON.stringify(step?.video.webcam)})`,
+  );
   const after = await popup.evaluate(
     () =>
       new Promise((res) => {

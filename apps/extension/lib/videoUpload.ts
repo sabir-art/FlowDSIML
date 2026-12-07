@@ -1,9 +1,11 @@
 import { Upload } from 'tus-js-client';
+import { browser } from 'wxt/browser';
 import type { Json } from '@flowdsiml/supabase-types';
 import { supabase } from './supabase';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
 import { MAX_BYTES, proposePauses } from './video';
 import type { PendingVideo } from './videoStore';
+import { CAM_LOOK_KEY, asCamLook } from './webcamLook';
 
 /** Envoi par reprise (TUS) vers le stockage, par morceaux de 6 Mo (exigence de Supabase). */
 function tusUpload(
@@ -41,7 +43,7 @@ export async function sendVideo(
   /** L21-01 : durée réelle lue dans la vidéo ; images clés avec les zones floutées incrustées. */
   opts: { durationMs?: number; keptFrames?: Array<Blob | null> } = {},
 ): Promise<string> {
-  if (v.blob.size > MAX_BYTES) throw new Error('TOO_BIG');
+  if (v.blob.size > MAX_BYTES || (v.webcam?.size ?? 0) > MAX_BYTES) throw new Error('TOO_BIG');
   const { data: s } = await supabase.auth.getSession();
   const user = s.session?.user;
   if (!user || !s.session) throw new Error('Non connecté');
@@ -60,7 +62,17 @@ export async function sendVideo(
   const demoId = demo.data.id;
   const stepId = crypto.randomUUID();
   const videoPath = `${v.workspaceId}/${demoId}/${crypto.randomUUID()}.webm`;
-  await tusUpload(v.blob, 'videos', videoPath, s.session.access_token, (a, b) => onProgress((0.9 * a) / b));
+  // VIDEO-ZOOM-01 §1 : la webcam à part suit la vidéo (même dossier, même bucket) ; progression au prorata
+  const cam = v.webcam?.size ? v.webcam : null;
+  const camPath = cam ? `${v.workspaceId}/${demoId}/${crypto.randomUUID()}.webm` : null;
+  const total = v.blob.size + (cam?.size ?? 0);
+  // §1b : position et taille choisies dans la barre pendant la capture (en bas à droite, Moyenne sinon)
+  const look = cam ? asCamLook((await browser.storage.local.get(CAM_LOOK_KEY))[CAM_LOOK_KEY]) : null;
+  await tusUpload(v.blob, 'videos', videoPath, s.session.access_token, (a) => onProgress((0.9 * a) / total));
+  if (cam && camPath)
+    await tusUpload(cam, 'videos', camPath, s.session.access_token, (a) =>
+      onProgress((0.9 * (v.blob.size + a)) / total),
+    );
 
   // Repères retenus (fusion à moins de 1,5 s) et leurs images
   const kept = proposePauses(v.marks, opts.durationMs ?? v.durationMs);
@@ -86,6 +98,7 @@ export async function sendVideo(
     title: (v.title || 'Vidéo').slice(0, 200),
     page_url: v.url.slice(0, 2000),
     video_path: videoPath,
+    webcam_path: camPath,
     video_duration_ms: Math.max(1, Math.min(600000, Math.round(opts.durationMs ?? v.durationMs))),
     video: {
       pauses,
@@ -96,11 +109,13 @@ export async function sendVideo(
       hasSound: v.hasSound ?? v.hasVoice,
       captionsDefault: false,
       autoplayMuted: true,
+      // §1 : bulle affichée, au coin et à la taille choisis dans la barre (réglables dans l'éditeur)
+      ...(camPath && look ? { webcam: { show: true, ...look } } : {}),
     } as unknown as NonNullable<Json>,
   });
   if (ins.error) {
     // Étape refusée (quota, fichier absent) : la vidéo déposée est retirée
-    await supabase.storage.from('videos').remove([videoPath]);
+    await supabase.storage.from('videos').remove(camPath ? [videoPath, camPath] : [videoPath]);
     throw ins.error;
   }
   onProgress(1);

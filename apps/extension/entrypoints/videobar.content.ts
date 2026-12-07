@@ -9,6 +9,7 @@ import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
 import { BAR_CSS, barIcon, barMarkup, wireBar } from '@/lib/captureBar';
+import { CAM_BUTTON, CAM_CSS, wireCam } from '@/lib/webcamMenu';
 import { Mic, MicOff, Volume2, VolumeX } from 'lucide';
 
 /**
@@ -216,6 +217,7 @@ export default defineContentScript({
     root.innerHTML = `
       <style>
         ${BAR_CSS}
+        ${CAM_CSS}
         .bar:not(.is-paused) .dot{animation:p 1.4s ease-in-out infinite}
         @keyframes p{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){.bar .dot{animation:none}}
         .bar :is(.mic,.tab-audio)[aria-pressed=false]{color:#f5a524}
@@ -233,7 +235,8 @@ export default defineContentScript({
         name: s.barVideo,
         middle: `<span class="note clk"></span>
           <button type="button" class="mic" aria-pressed="true" hidden></button>
-          <button type="button" class="tab-audio" aria-pressed="true" hidden></button>`,
+          <button type="button" class="tab-audio" aria-pressed="true" hidden></button>
+          ${CAM_BUTTON}`,
       })}`;
     document.documentElement.appendChild(host);
     // L64 §4 : apparence de la barre (Système, Clair, Sombre)
@@ -274,6 +277,14 @@ export default defineContentScript({
     tabBtn.onclick = () => void send({ type: 'fd:video-tab-audio' }).then(tick);
     const toast = $<HTMLDivElement>('.toast');
     const alertEl = $<HTMLDivElement>('.alert');
+    // VIDEO-ZOOM-01 §1b : vignette et menu Webcam (position, taille), après « Son de l'onglet »
+    // Recette UX : le message rouge (P0) se cache tant que le menu Webcam est ouvert, et revient à sa fermeture
+    let camMenuOpen = false;
+    let alertWanted = false;
+    const cam = wireCam(root, host, s, (open) => {
+      camMenuOpen = open;
+      alertEl.hidden = open || !alertWanted;
+    });
     let warned = false;
     let stopped = false;
     let micShown = '';
@@ -313,6 +324,7 @@ export default defineContentScript({
       if (st.micOn) paintMic(!st.micMuted);
       tabBtn.hidden = !st.tabAudioOn;
       if (st.tabAudioOn) paintTab(!st.tabAudioMuted);
+      cam.setDenied(!!st.camDenied);
       // P0 : micro ou webcam refusé ou absent au démarrage, dit clairement (un seul message à la fois)
       // Le message reste, avec le lien « Autoriser » qui ouvre la page d'autorisation (recette UX)
       const lost = `${st.micDenied ? 'm' : ''}${st.camDenied ? 'c' : ''}`;
@@ -327,7 +339,8 @@ export default defineContentScript({
         const allow = alertEl.querySelector<HTMLButtonElement>('.alert-allow')!;
         allow.textContent = s.barAllow;
         allow.hidden = false;
-        alertEl.hidden = false;
+        alertWanted = true;
+        alertEl.hidden = camMenuOpen;
       }
       if (!warned && ms >= WARN_MS) {
         warned = true;
@@ -424,6 +437,7 @@ export default defineContentScript({
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as { type?: string })?.type === 'fd:recorder-stop') {
         clearInterval(tickTimer);
+        cam.stop();
         document.querySelector('[data-fd-countdown]')?.remove();
         clearInterval(scanTimer);
         clearInterval(flushTimer);

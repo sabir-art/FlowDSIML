@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { AUDIO_BPS, VIDEO_BPS, pickMime, type Mark, type Zone } from '@/lib/video';
+import { AUDIO_BPS, VIDEO_BPS, WEBCAM_BPS, pickCamMime, pickMime, type Mark, type Zone } from '@/lib/video';
 import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } from '@/lib/videoMasks';
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
 import { asPermState, type MediaStates } from '@/lib/mediaAccess';
@@ -8,7 +8,8 @@ import type { Size } from '@/lib/captureSize';
 
 /**
  * F7 : document hors écran (MV3) qui enregistre l'onglet. Flux de l'onglet (tabCapture), micro et
- * webcam facultatifs ; la webcam est incrustée en pastille ronde de 120 px en bas à droite (canvas).
+ * webcam facultatifs. VIDEO-ZOOM-01 §1 : la webcam est enregistrée à part (second fichier, mêmes départ,
+ * pauses et fin que la vidéo), jamais incrustée : la bulle est composée à la lecture.
  * VIDEO-ZOOM-01 §2 : son de l'onglet (activé par défaut) et micro mixés en une seule piste Son.
  * Seul l'onglet est filmé, jamais l'écran entier. Débit plafonné (600 kb/s au total).
  */
@@ -34,6 +35,7 @@ type Start = {
     | 'micDenied'
     | 'blurredZones'
     | 'masks'
+    | 'webcam'
   >;
 };
 type Msg =
@@ -54,7 +56,9 @@ type Msg =
   /** VIDEO-ZOOM-01 §2 : bouton « Son de l'onglet » de la barre (l'onglet reste audible). */
   | { type: 'fd:rec-tab-audio'; on: boolean }
   /** P0 : état des autorisations micro et caméra de l'extension (même origine que ce document). */
-  | { type: 'fd:media-state' };
+  | { type: 'fd:media-state' }
+  /** VIDEO-ZOOM-01 §1b : vignette de 32 px de la barre (image de la webcam déjà ouverte, aucune autorisation). */
+  | { type: 'fd:rec-cam-thumb' };
 
 let recorder: MediaRecorder | null = null;
 let chunks: Blob[] = [];
@@ -71,13 +75,37 @@ let micDenied = false;
 let camDenied = false;
 /** Pistes du micro de l'enregistrement en cours (coupées par la barre). */
 let micTracks: MediaStreamTrack[] = [];
-/** P0 : minuterie du montage onglet + webcam (requestAnimationFrame ne tourne pas hors écran). */
-let camTimer: ReturnType<typeof setInterval> | null = null;
-/** Montage arrêté : à la fin, à l'annulation, ou avant un nouvel enregistrement. */
-const stopCompose = () => {
-  if (camTimer !== null) clearInterval(camTimer);
-  camTimer = null;
-};
+/** VIDEO-ZOOM-01 §1 : enregistrement de la webcam, à part (image seule). */
+let camRecorder: MediaRecorder | null = null;
+let camChunks: Blob[] = [];
+let camMime = 'video/webm';
+/** Webcam demandée pour cet enregistrement, et son image (vignette de la barre). */
+let camAsked = false;
+let camView: HTMLVideoElement | null = null;
+
+/** Vignette carrée de 64 px (JPEG), prise au centre de l'image de la webcam ; null sans image. */
+function camThumb(): { on: boolean; img: string | null } {
+  const v = camView;
+  if (!camAsked || !recorder) return { on: false, img: null };
+  if (!v || !v.videoWidth || v.srcObject === null) return { on: true, img: null };
+  const live = (v.srcObject as MediaStream).getVideoTracks().some((t) => t.readyState === 'live');
+  if (!live) return { on: true, img: null };
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const side = Math.min(v.videoWidth, v.videoHeight);
+  c.getContext('2d')!.drawImage(
+    v,
+    (v.videoWidth - side) / 2,
+    (v.videoHeight - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    64,
+    64,
+  );
+  return { on: true, img: c.toDataURL('image/jpeg', 0.7) };
+}
 let mime = 'video/webm';
 let meta: Start['meta'] | null = null;
 
@@ -134,6 +162,10 @@ async function start(m: Start) {
   marks = [];
   masks = new Map();
   frames = [];
+  camChunks = [];
+  camRecorder = null;
+  camAsked = !!m.webcam;
+  camView = null;
   meta = m.meta;
   // Remis à zéro à chaque enregistrement (un refus passé ne vaut pas pour le suivant)
   micDenied = false;
@@ -181,7 +213,6 @@ async function start(m: Start) {
   preview.muted = true;
   preview.srcObject = tab;
   await preview.play();
-  let video: MediaStream = tab;
   if (m.webcam) {
     try {
       const cam = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 320 } });
@@ -191,32 +222,17 @@ async function start(m: Start) {
           if (recorder)
             void browser.runtime.sendMessage({ type: 'fd:media-lost', kind: 'camera' }).catch(() => {});
         });
-      const camEl = document.createElement('video');
-      camEl.muted = true;
-      camEl.srcObject = cam;
-      await camEl.play();
-      const c = document.createElement('canvas');
-      c.width = preview.videoWidth || 1280;
-      c.height = preview.videoHeight || 720;
-      const g = c.getContext('2d')!;
-      const draw = () => {
-        g.drawImage(preview!, 0, 0, c.width, c.height);
-        const r = 60;
-        const cx = c.width - r - 24;
-        const cy = c.height - r - 24;
-        g.save();
-        g.beginPath();
-        g.arc(cx, cy, r, 0, Math.PI * 2);
-        g.clip();
-        g.drawImage(camEl, cx - r, cy - r, r * 2, r * 2);
-        g.restore();
-      };
-      // Un document hors écran n'est jamais affiché : requestAnimationFrame n'y tourne pas, la vidéo
-      // restait vide. Minuterie à 15 images par seconde, et une première image avant le démarrage
-      stopCompose();
-      video = c.captureStream(15);
-      draw();
-      camTimer = setInterval(draw, 1000 / 15);
+      // Image de la webcam pour la vignette de la barre (le flux est déjà ouvert)
+      camView = document.createElement('video');
+      camView.muted = true;
+      camView.srcObject = cam;
+      await camView.play().catch(() => {});
+      camMime = pickCamMime((t) => MediaRecorder.isTypeSupported(t));
+      camRecorder = new MediaRecorder(new MediaStream(cam.getVideoTracks()), {
+        mimeType: camMime,
+        videoBitsPerSecond: WEBCAM_BPS,
+      });
+      camRecorder.ondataavailable = (e) => e.data.size && camChunks.push(e.data);
     } catch {
       // Webcam refusée ou absente : vidéo de l'onglet seule, et alerte dans la barre
       camDenied = true;
@@ -226,7 +242,7 @@ async function start(m: Start) {
   // §2 : une seule piste Son (son de l'onglet + micro) ; le bouton Micro coupe toujours la piste du micro
   mix?.close();
   mix = mixAudio(m.tabAudio ? tab : null, mic);
-  const out = new MediaStream([...video.getVideoTracks(), ...(mix.track ? [mix.track] : [])]);
+  const out = new MediaStream([...tab.getVideoTracks(), ...(mix.track ? [mix.track] : [])]);
   mime = pickMime((t) => MediaRecorder.isTypeSupported(t));
   recorder = new MediaRecorder(out, {
     mimeType: mime,
@@ -234,7 +250,9 @@ async function start(m: Start) {
     audioBitsPerSecond: AUDIO_BPS,
   });
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  // Même départ pour la vidéo et la webcam : la bulle suit la vidéo à la lecture
   recorder.start(1000);
+  camRecorder?.start(1000);
   return { micDenied, camDenied };
 }
 
@@ -253,16 +271,21 @@ async function mediaStates(): Promise<MediaStates> {
 async function stop(durationMs: number, blurredZones: number) {
   const r = recorder;
   if (!r || !meta) return { ok: false };
+  const cr = camRecorder;
   const done = new Promise<void>((res) => (r.onstop = () => res()));
+  const camDone = cr ? new Promise<void>((res) => (cr.onstop = () => res())) : Promise.resolve();
   r.stop();
-  await done;
+  if (cr && cr.state !== 'inactive') cr.stop();
+  await Promise.all([done, camDone]);
   recorder = null;
-  stopCompose();
+  camRecorder = null;
+  camView = null;
   tracks.forEach((t) => t.stop());
   const heard = !!mix?.tabHeard();
   mix?.close();
   mix = null;
   const blob = new Blob(chunks, { type: mime.split(';')[0] });
+  const webcam = camChunks.length ? new Blob(camChunks, { type: camMime.split(';')[0] }) : null;
   await videoStore.put({
     id: 'current',
     blob,
@@ -277,16 +300,22 @@ async function stop(durationMs: number, blurredZones: number) {
     blurredZones,
     // Une donnée jamais vue à l'écran n'a pas de ligne à la revue
     masks: [...masks.values()].filter((x) => x.frames.length),
+    webcam,
     ...meta,
   });
-  return { ok: true, bytes: blob.size };
+  return { ok: true, bytes: blob.size + (webcam?.size ?? 0) };
 }
 
 browser.runtime.onMessage.addListener((msg: unknown) => {
   const m = msg as Msg;
   if (m.type === 'fd:rec-start') return start(m).catch((e: Error) => ({ error: e.message }));
   if (m.type === 'fd:media-state') return mediaStates();
-  if (m.type === 'fd:rec-pause') return void recorder?.pause();
+  if (m.type === 'fd:rec-cam-thumb') return Promise.resolve(camThumb());
+  if (m.type === 'fd:rec-pause') {
+    recorder?.pause();
+    if (camRecorder?.state === 'recording') camRecorder.pause();
+    return undefined;
+  }
   if (m.type === 'fd:rec-mic') {
     for (const t of micTracks) t.enabled = m.on;
     // Réponse tout de suite (`true` seul annonce une réponse plus tard, jamais envoyée)
@@ -296,7 +325,11 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
     mix?.setTab(m.on);
     return Promise.resolve(true);
   }
-  if (m.type === 'fd:rec-resume') return void recorder?.resume();
+  if (m.type === 'fd:rec-resume') {
+    recorder?.resume();
+    if (camRecorder?.state === 'paused') camRecorder.resume();
+    return undefined;
+  }
   if (m.type === 'fd:rec-mark')
     return frame().then((b) => {
       marks.push({ t: m.t, label: m.label, manual: m.manual, zones: m.zones ?? [] });
@@ -328,7 +361,9 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
   if (m.type === 'fd:rec-cancel') {
     recorder?.stop();
     recorder = null;
-    stopCompose();
+    if (camRecorder && camRecorder.state !== 'inactive') camRecorder.stop();
+    camRecorder = null;
+    camView = null;
     tracks.forEach((t) => t.stop());
     mix?.close();
     mix = null;

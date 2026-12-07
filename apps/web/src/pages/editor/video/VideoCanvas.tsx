@@ -17,6 +17,7 @@ import {
   type VideoConfig,
 } from './videoModel';
 import { VideoTimeline } from './VideoTimeline';
+import { VideoWebcam } from './VideoWebcam';
 import { useWaveform } from './useWaveform';
 import { useVideoSound } from './videoSound';
 import { useAuth } from '../../../auth/AuthProvider';
@@ -56,6 +57,9 @@ export function VideoCanvas({
   const ref = useRef<HTMLVideoElement>(null);
   const [notice, setNotice] = useState('');
   const url = step.video_path ? editor.imageUrls[step.video_path] : undefined;
+  // VIDEO-ZOOM-01 §1 : webcam à part, bulle composée sur le canevas (réglages par défaut de la spec)
+  const camUrl = step.webcam_path ? editor.imageUrls[step.webcam_path] : undefined;
+  const cam = v.webcam ?? { show: true, pos: 'br' as const, size: 'm' as const };
   const cuts = useMemo(() => normalizeCuts(v.cuts, dur || 1), [v.cuts, dur]);
   const [tlSlot, setTlSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setTlSlot(document.getElementById('video-tl-slot')), [step.id]);
@@ -183,6 +187,7 @@ export function VideoCanvas({
       onAddPause={() => void addPause()}
       onSeek={seek}
       onKey={onKey}
+      cam={step.webcam_path ? cam : null}
     />
   );
   return (
@@ -214,6 +219,7 @@ export function VideoCanvas({
         ) : (
           <p className="vd-missing">{t('editor.video.missing')}</p>
         )}
+        {url && camUrl && cam.show && <VideoWebcam video={ref} url={camUrl} pos={cam.pos} size={cam.size} />}
         {pause && (
           <>
             <span className="vd-pause">

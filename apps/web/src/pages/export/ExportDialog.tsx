@@ -42,7 +42,7 @@ import {
   drawVideoFrame,
   encodeMp4,
   mp4Duration,
-  mp4Format,
+  mp4Size,
   planVideo,
   type Mp4Format,
   type Mp4Options,
@@ -60,7 +60,7 @@ import {
 } from './exportData';
 import './export.css';
 import { unit } from '../../lib/format';
-import { loadVideo, seekVideo, decodeSound } from './exportMedia';
+import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
 import { type Fmt } from './exportTypes';
 import { Options } from './ExportOptions';
 
@@ -381,9 +381,9 @@ export function ExportDialog({
     try {
       const bmps = new Map<number, ImageBitmap | null>();
       for (let i = o.from; i <= o.to; i++) {
-        const url = demo.steps[i]!.imageUrl;
+        // VIDEO-ZOOM-01 §1d : étape vidéo, première image avec la bulle webcam incrustée
         try {
-          bmps.set(i, url ? await fetchBitmap(url, ac.signal, demo.steps[i]!.crop) : null);
+          bmps.set(i, await stepStill(demo.steps[i]!, ac.signal));
         } catch (e) {
           if (isAbort(e)) throw e;
           throw new StepImageError(i);
@@ -463,13 +463,13 @@ export function ExportDialog({
       const images = new Map<number, StepImages>();
       // L25-11 : étapes vidéo (L21) : lecture image par image et son décodé (48 kHz)
       const steps = demo.steps.slice();
-      const videos = new Map<number, HTMLVideoElement>();
+      const videos = new Map<number, ExportVideo>();
       const sound = new Map<number, Float32Array[]>();
       for (let i = o.from; i <= o.to; i++) {
         const st = steps[i]!;
         if (!st.video) continue;
         try {
-          const v = await loadVideo(st.video.url, ac.signal);
+          const v = await loadVideo(st.video, ac.signal);
           videos.set(i, v);
           steps[i] = { ...st, width: v.videoWidth || 1280, height: v.videoHeight || 720 };
           sound.set(i, await decodeSound(st.video.url, ac.signal));
@@ -497,7 +497,7 @@ export function ExportDialog({
           ? await fetchBitmap(src.logoUrl, ac.signal).catch(() => null)
           : null;
       await document.fonts?.load(`700 15px "Plus Jakarta Sans"`).catch(() => undefined);
-      const fmtx = mp4Format(o.format);
+      const fmtx = mp4Size(o.format, steps[o.from]);
       const canvas = document.createElement('canvas');
       canvas.width = fmtx.w;
       canvas.height = fmtx.h;
@@ -516,7 +516,7 @@ export function ExportDialog({
           const v = f.src !== undefined ? videos.get(f.step) : undefined;
           if (v) {
             await seekVideo(v, f.src! / 1000);
-            images.set(f.step, { img: v });
+            images.set(f.step, { img: v.frame });
           }
           drawVideoFrame(ctx, vdemo, images, f, fmtx.w, fmtx.h, o, logo, stage);
         },

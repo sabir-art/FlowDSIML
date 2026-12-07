@@ -4,6 +4,7 @@ import {
   AudioLines,
   Captions,
   CircleHelp,
+  EyeOff,
   Milestone,
   Pause,
   Play,
@@ -12,14 +13,17 @@ import {
   Target,
   Volume2,
   VolumeX,
+  Webcam,
 } from 'lucide-react';
 import {
   MAX_PAUSES,
   mmss,
   requestCaptions,
+  requestWebcam,
   scaleTicks,
   setVideoEdit,
   type VideoConfig,
+  type VideoWebcam,
   type useVideoEdit,
 } from './videoModel';
 import { SoundLane } from './SoundLane';
@@ -29,7 +33,8 @@ import type { Waveform } from './useWaveform';
  * F7 (L21-03) : carte Montage de l'étape vidéo, sous le canevas. Lire, temps, « Couper ici » C,
  * « Ajouter une pause-étape » P. VIDEO-ZOOM-01 §3 : frise étiquetée (colonne de 112 px), règle des temps en haut,
  * tête de lecture sur toutes les lignes ; lignes Pauses, Son (forme d'onde) et Sous-titres ; raccourcis derrière
- * le bouton « Raccourcis ». La ligne Webcam viendra avec la webcam enregistrée à part (§1).
+ * le bouton « Raccourcis ». §1 : ligne Webcam (20 px) quand l'étape a une webcam à part ; un clic sur sa barre ouvre
+ * la section Webcam du panneau.
  */
 export function VideoTimeline({
   v,
@@ -48,6 +53,7 @@ export function VideoTimeline({
   onAddPause,
   onSeek,
   onKey,
+  cam,
 }: {
   v: VideoConfig;
   dur: number;
@@ -66,6 +72,8 @@ export function VideoTimeline({
   onAddPause: () => void;
   onSeek: (ms: number) => void;
   onKey: (e: KeyboardEvent) => void;
+  /** §1 : réglages de la bulle ; null sans webcam à part (pas de ligne). */
+  cam: VideoWebcam | null;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -145,7 +153,7 @@ export function VideoTimeline({
         </p>
       )}
       <div
-        className="vd-tracks"
+        className={`vd-tracks${cam ? ' has-cam' : ''}${cam && !cam.show ? ' cam-off' : ''}`}
         tabIndex={0}
         role="group"
         aria-label={t('editor.video.tracksLabel')}
@@ -176,6 +184,21 @@ export function VideoTimeline({
             <Captions />
             {t('editor.video.lanes.captions')}
           </span>
+          {cam && (
+            <span className="vd-lbl vd-lbl--webcam">
+              <Webcam />
+              <span className="vd-lbl__txt">
+                {t('editor.video.lanes.webcam')}
+                {/* Masquée : comme « Muet » sous « Son » */}
+                {!cam.show && (
+                  <span className="vd-lbl__muted">
+                    <EyeOff />
+                    {t('editor.video.webcam.hidden')}
+                  </span>
+                )}
+              </span>
+            </span>
+          )}
         </div>
         <div className="vd-lanes">
           <div className="vd-scale" aria-hidden="true">
@@ -220,13 +243,6 @@ export function VideoTimeline({
                   </span>
                 );
               })}
-            {cuts.map((c, i) => (
-              <span
-                key={`c${i}`}
-                className="vd-cut"
-                style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
-              />
-            ))}
             {ed.cutStart !== null && <span className="vd-cutmark" style={{ left: pct(ed.cutStart) }} />}
             {v.pauses.map((p, i) => (
               <button
@@ -296,6 +312,39 @@ export function VideoTimeline({
               </span>
             </div>
           )}
+          {cam && (
+            // §1 : la bulle est visible sur toute la durée ; un clic ouvre la section Webcam du panneau
+            <div className="vd-lane vd-camlane">
+              <button
+                type="button"
+                tabIndex={-1}
+                className={`vd-cambar${cam.show ? '' : ' is-off'}`}
+                title={t('editor.video.webcam.barAction')}
+                onClick={() => requestWebcam()}
+              >
+                <Webcam aria-hidden="true" />
+                <span>
+                  {cam.show
+                    ? t('editor.video.webcam.bar', {
+                        pos: t(
+                          `editor.video.webcam.pos${cam.pos[0]!.toUpperCase()}${cam.pos[1]}`,
+                        ).toLocaleLowerCase(),
+                        size: t(`editor.video.webcam.size${cam.size.toUpperCase()}`).toLocaleLowerCase(),
+                      })
+                    : t('editor.video.webcam.barHidden')}
+                </span>
+              </button>
+            </div>
+          )}
+          {/* Recette UX : un passage coupé = une seule bande sur toute la hauteur des lignes, sous leurs contenus */}
+          {cuts.map((c, i) => (
+            <span
+              key={`c${i}`}
+              className="vd-cutcol"
+              aria-hidden="true"
+              style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
+            />
+          ))}
           {/* La tête de lecture traverse toutes les lignes */}
           <span className="vd-head" style={{ left: pct(ed.t) }} aria-hidden="true" />
         </div>

@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   AUDIO_RATE,
+  MP4_BACKGROUND,
   MP4_MAX_SECONDS,
+  mp4HasBars,
+  mp4Size,
   audioTimeline,
   buildVtt,
   keptSegments,
@@ -23,7 +27,7 @@ const step = (x: Partial<ExportStep> = {}): ExportStep => ({
 });
 const o = (x: Partial<Mp4Options> = {}): Mp4Options => ({
   seconds: 2.5,
-  format: '1920x1080',
+  format: 'orig1080',
   from: 0,
   to: 2,
   bubble: true,
@@ -90,5 +94,30 @@ describe('L25-11 : vidéo MP4', () => {
     expect(a[0]![Math.round(5.4 * AUDIO_RATE)]).toBe(0);
     expect(a[1]![Math.round(5.6 * AUDIO_RATE)]).toBe(0.5);
     expect(audioTimeline(steps, oo, new Map())).toBeNull();
+  });
+});
+
+describe('taille de la vidéo (VIDEO-ZOOM-01 §4, choix A)', () => {
+  it('taille d’origine : rapport de la source, hauteur 1 080 ou 720, paire, jamais au-dessus de la source', () => {
+    expect(mp4Size('orig1080', { width: 1440, height: 900 })).toEqual({ w: 1440, h: 900 });
+    expect(mp4Size('orig1080', { width: 2880, height: 1800 })).toEqual({ w: 1728, h: 1080 });
+    expect(mp4Size('orig720', { width: 2880, height: 1800 })).toEqual({ w: 1152, h: 720 });
+    expect(mp4Size('orig1080', { width: 1001, height: 601 })).toEqual({ w: 1002, h: 602 });
+    expect(mp4Size('orig1080', null)).toEqual({ w: 1920, h: 1080 });
+  });
+  it('très large : 3 840 px au plus, rapport gardé', () => {
+    const s = mp4Size('orig1080', { width: 8000, height: 1000 });
+    expect(s.w).toBe(3840);
+    expect(s.w / s.h).toBeCloseTo(8, 1);
+  });
+  it('carré et vertical : tailles imposées, complétées de bandes', () => {
+    expect(mp4Size('1080x1080', { width: 1440, height: 900 })).toEqual({ w: 1080, h: 1080 });
+    expect(mp4Size('1080x1920', { width: 1440, height: 900 })).toEqual({ w: 1080, h: 1920 });
+    expect(mp4HasBars('1080x1920') && !mp4HasBars('orig720')).toBe(true);
+  });
+  it('fond uni = --fd-color-canvas-editor du thème clair', () => {
+    const css = readFileSync(new URL('../../ui/src/tokens.css', import.meta.url), 'utf8');
+    const m = /--fd-color-canvas-editor:\s*(#[0-9a-fA-F]{6})/.exec(css);
+    expect(m?.[1]?.toUpperCase()).toBe(MP4_BACKGROUND);
   });
 });

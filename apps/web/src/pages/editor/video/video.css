@@ -222,12 +222,36 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.vd-cut {
+/* Passage coupé : une bande pleine sur toute la hauteur des lignes (sous la règle), filet de 1 px de chaque côté ;
+   sous les contenus des lignes (textes, pastilles, onde, barres), qui restent lisibles par-dessus */
+.vd-cutcol {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 6px;
-  background: repeating-linear-gradient(135deg, var(--fd-color-border-strong) 0 6px, transparent 6px 12px);
+  z-index: 1;
+  top: calc(var(--vd-scale-h) + var(--vd-row-gap));
+  bottom: 0;
+  /* Recette UX : fond plein à 12 %, sans filet ; le fond suffit à marquer les bords */
+  background: color-mix(in srgb, var(--fd-color-text) 12%, transparent);
+  pointer-events: none;
+}
+/* Contenus des lignes au-dessus de la bande (la ligne elle-même ne crée pas de contexte d'empilement) */
+.vd-lane > * {
+  z-index: 2;
+}
+.vd-wave svg {
+  position: relative;
+}
+/* La barre Webcam fait office de fond de sa ligne : la bande du passage coupé se voit par-dessus (12 %, lisible).
+   Son fond reste sous la bande, son icône et son texte passent au-dessus (la barre ne crée pas son propre plan). */
+.vd-camlane > .vd-cambar {
+  z-index: auto;
+}
+.vd-camlane > .vd-cambar > * {
+  position: relative;
+  z-index: 2;
+}
+/* La tête de lecture reste au-dessus de la bande et des contenus */
+.vd-lanes > .vd-head {
+  z-index: 3;
 }
 .vd-cutmark {
   position: absolute;
@@ -378,4 +402,82 @@ dialog.vd-dialog .modal-body {
   width: 100%;
   max-width: 1100px;
   margin: 12px auto 0;
+}
+/* VIDEO-ZOOM-01 §1 : section Webcam du panneau (maquette webcam-editeur.html, D et E) */
+.vd-cam .vd-cam__ic {
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+.vd-cam .vd-cam__row {
+  /* §18.6 : 8 px entre deux lignes empilées (la ligne est enveloppée pour son état inactif) */
+  margin-top: 8px;
+}
+/* Recette UX : le segmenté Position s'arrête après ses 4 icônes, aligné à droite (seg icons) */
+.vd-cam .vd-cam__row--pos [role='radiogroup'] {
+  flex: 0 0 auto;
+  justify-self: end;
+  width: auto;
+}
+.vd-cam .vd-cam__row.is-dis {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.vd-cam .vd-cam__note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fd-color-text-muted);
+}
+.vd-cam .vd-cam__note svg {
+  flex: none;
+  margin-top: 2px;
+}
+/* VIDEO-ZOOM-01 §1 : ligne Webcam de la frise (20 px), barre arrondie sur la durée où la bulle est visible */
+.vd-tracks.has-cam :is(.vd-labels, .vd-lanes) {
+  grid-template-rows: var(--vd-scale-h) 32px 40px 28px 20px;
+}
+/* Recette UX : webcam masquée, ligne de 28 px (« Webcam » et « Masquée » tiennent), barre de 20 px centrée */
+.vd-tracks.has-cam.cam-off :is(.vd-labels, .vd-lanes) {
+  grid-template-rows: var(--vd-scale-h) 32px 40px 28px 28px;
+}
+.vd-camlane {
+  background: transparent;
+}
+.vd-cambar {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 20px;
+  margin-top: -10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fd-color-info-soft);
+  color: var(--fd-color-text);
+  box-shadow: inset 0 0 0 1px var(--fd-color-info);
+  font: 500 11px var(--fd-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.vd-cambar svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+/* Masquée : barre hachurée, texte atténué */
+.vd-cambar.is-off {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fd-color-text-subtle) 22%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+  box-shadow: inset 0 0 0 1px var(--fd-color-border-strong);
+  color: var(--fd-color-text-muted);
 }
