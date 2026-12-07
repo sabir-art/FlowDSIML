@@ -14,23 +14,33 @@ le statut, le lien publié et les actions sortent de l'écran.
 
 ## Après (règle COMP-01 §12.1)
 
-Quand la barre fait moins de 600 px de large, elle passe sur deux lignes (padding de 12 × 16 px, filet et barre
-collante gardés) :
+Quand la barre fait moins de 600 px de large et qu'elle a des actions ou des informations secondaires, elle passe
+sur deux lignes (padding de 12 × 16 px, filet gardé). Sur deux lignes, elle n'est plus collante : elle défile avec la
+page, la barre mobile du haut reste collante (retouche UX 13649830). Sans action ni information, elle garde sa ligne
+de 56 px, collante :
 
 - **ligne 1** : retour, titre (deux lignes au plus, puis « … », titre entier en infobulle), statut collé au titre ;
   puis les informations secondaires (lien public, « 1 modification non publiée », compte) sur une ligne de 13 px
   atténuée, coupée par « … » ;
 - **ligne 2** : les actions, à 8 px, alignées à droite, primaire à droite ; boutons de 40 px au contenu ; ce qui ne
   tient pas passe dans « Plus d'actions » (40 px, `ellipsis`), juste avant le primaire. Jamais de troisième ligne.
+  « Plus d'actions » ouvre le Menu commun : `role="menu"`, lignes de 36 px, icône de 16 px, sans contour par ligne,
+  flèches haut et bas, Début et Fin.
 
 | Page à 390 px | Avant | Après |
 | --- | --- | --- |
 | Apprenants | titre invisible, actions hors de l'écran | titre, compte ; « Plus d'actions » (Gérer les formations, Exporter CSV) puis « Inviter des apprenants » (125 px) |
 | Centre de formation | titre invisible, statut et lien hors de l'écran | titre et « Publié » collé ; lien coupé par « … » ; « Ouvrir » puis « Publier les modifications » (125 px) |
 | Démos | titre et actions sur une ligne | titre, puis Rechercher (40 px), l'anneau « Prise en main » (44 px) et « Nouvelle », à droite (97 px) ; tout tient, rien n'est regroupé |
-| Équipe, Page publique | 56 px | 57 px, sans action (padding de la règle) |
+| Équipe, Page publique | 56 px | 56 px, une ligne, sans action : inchangé |
 
-À 1 440 px, rien ne change (une ligne de 56 px).
+À 1 440 px, une ligne de 56 px, collante, comme avant.
+
+## Ordre de rétrécissement (toutes largeurs)
+
+Quand la place manque sur la ligne du titre : d'abord le lien public (coupé par « … », puis masqué ; son adresse reste
+en infobulle), puis les autres informations secondaires, le titre en dernier. À 1 440 px, « Centre de formation »
+s'affiche donc en entier (`centre-1440-apres.png`) ; c'est le lien qui est raccourci.
 
 ## Écarts et points à signaler
 
@@ -42,16 +52,16 @@ collante gardés) :
   gel. Ses actions tiennent à 390 px, rien n'est regroupé.
 - **Hauteur des boutons** : 40 px au moins (`min-height`). L'anneau « Prise en main » de Démos garde sa cible de
   44 × 44 px (spec de la prise en main, e2e `prise-en-main`), ce que la règle permet (« cible de 44 px »).
-- **Hors règle, inchangé** : à 1 440 px, le titre du Centre reste raccourci (« Centre de form… ») par le statut, le
-  lien et les deux boutons.
 
 ## Vérifications
 
-`e2e/pageheader-390.e2e.cjs` (série de nuit) : 26/26 en clair et en sombre, à 390 et 1 440 px. Il vérifie que rien ne
+`e2e/pageheader-390.e2e.cjs` (série de nuit) : 32/32 en clair et en sombre, à 390 et 1 440 px. Il vérifie que rien ne
 recouvre le titre (deux lignes au plus, infobulle), les actions en ligne 2, alignées à droite, primaire à droite, à
 40 px, jamais pleine largeur, sur une seule ligne, la ligne d'informations de 13 px coupée par « … », le statut collé
 au titre (Centre), « Plus d'actions » juste avant le primaire (menu sans le primaire, focus dedans, Échap le ferme et
-rend le focus), et aucun défilement horizontal. Aussi verts : `navigation` 270/270, `page-header` 46/46,
+rend le focus), le Menu commun (role menu, lignes de 36 px sans contour, flèche bas), 56 px sans action, non
+collante sous 600 px et collante à 1 440 px, le titre entier à 1 440 px, et aucun défilement horizontal. Aussi verts : `navigation` 270/270, `page-header` 46/46 (mis à jour : la barre est collante sur une ligne, en
+`static` sur deux lignes),
 `barre-laterale-rail` 37/37, `center` 67/67, `demo-center` 28/28, `members` 60/60, `dashboard` 31/31, `learners`
 38/38, `page-publique` 46/46, `console` 56/56, `parametres-entete` 15/15, `l40-barres` 36/36, `l48g-types` 56/56,
-`etats-vides` 5/5.
+`etats-vides` 5/5, `prise-en-main` 55/55, `l50-transverses` 10/10, `modeles` 31/31, `changement-espace` 20/20.
