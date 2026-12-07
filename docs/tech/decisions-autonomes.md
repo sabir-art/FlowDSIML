@@ -1278,3 +1278,14 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   comme après (4 mesures de chaque côté).
 - **`dashboard`** a eu 3 vérifications rouges au premier passage, pendant que le serveur de développement
   recompilait ; relancé trois fois sur la version rangée, il passe en entier (31 sur 31).
+## 07/12 · PageHeader étroit (COMP-01 §12.1) : largeur mesurée, libellé « Plus d'actions »
+
+- **Contexte** : la règle demande une requête de conteneur sur le PageHeader (moins de 600 px de large) et un bouton
+  « Plus d'actions » quand les actions ne tiennent pas.
+- **Choix** : la largeur de la barre est mesurée (ResizeObserver, avant l'affichage) et pose la classe
+  `fd-page-header--narrow` ; le critère est le même. « Plus d'actions » reçoit son nom par `labels.moreActions`
+  (texte `nav.moreActions` en FR et EN, passé par `AppPage`) ; sans ce libellé, rien n'est regroupé. Le menu reprend
+  les actions de la page, sans le primaire.
+- **Raison** : une requête de conteneur demande un élément enveloppant le contenu de la barre, qui casserait les
+  sélecteurs des pages (`.demos-main > .fd-page-header > …`, fichier gelé). Aucun texte n'est écrit en dur dans
+  `packages/ui`.

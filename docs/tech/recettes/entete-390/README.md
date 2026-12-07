@@ -1,39 +1,55 @@
-# Recette : en-tête de page à 390 px (dette du 02/12)
+# Recette : en-tête de page à 390 px (COMP-01 §12.1, règle UX du 07/12)
 
-Dette : « En-tête de page à 390 px : titre coupé par l'action principale ». Composant commun `PageHeader`
-(`packages/ui/src/navigation.css`), accord du chef. Captures du haut de chaque page, en clair, données fictives :
-`{page}-{390|1440}-{avant|apres}.png`, pour `learners` (Apprenants), `parametres` (Équipe), `page-publique`,
-`centre` (Centre de formation) et `demos` (Démos, captures seulement : aucun fichier des démos touché).
+Dette : « En-tête de page à 390 px : titre coupé par l'action principale ». Règle : `docs/ux/specs/comp-01-composants.md`
+§12.1 (6b3a4407). Composant commun `PageHeader` (`packages/ui/src/navigation.tsx` et `navigation.css`), accord du chef.
+Captures du haut de chaque page, en clair, données fictives : `{page}-{390|1440}-{avant|apres}.png` pour `learners`
+(Apprenants), `parametres` (Équipe), `page-publique`, `centre` (Centre de formation, cas témoin) et `demos` (Démos :
+captures seulement, aucun fichier des démos touché). `entete-plus-actions(-sombre).png` : menu « Plus d'actions »
+ouvert sur Apprenants à 390 px.
 
 ## Avant
 
-À 390 px, le titre et ses actions sont sur une seule ligne de 56 px. Sur Apprenants et Centre de formation, le titre
-est réduit à 0 px (invisible) ; le compte, le statut, le lien publié et les actions sortent de l'écran.
+À 390 px, une seule ligne de 56 px. Sur Apprenants et le Centre, le titre est réduit à 0 px (invisible) ; le compte,
+le statut, le lien publié et les actions sortent de l'écran.
 
-## Après
+## Après (règle COMP-01 §12.1)
 
-Sous 600 px, l'en-tête passe sur plusieurs lignes : le titre garde la première ligne, entier ; le statut ou le compte
-(`after`) puis les actions viennent dessous, sur toute la largeur, et passent à la ligne si besoin. Une page sans
-action (Équipe, Page publique) garde son en-tête de 56 px. À 1 440 px, rien ne change.
+Quand la barre fait moins de 600 px de large, elle passe sur deux lignes (padding de 12 × 16 px, filet et barre
+collante gardés) :
 
-| Page | 390 px avant | 390 px après |
+- **ligne 1** : retour, titre (deux lignes au plus, puis « … », titre entier en infobulle), statut collé au titre ;
+  puis les informations secondaires (lien public, « 1 modification non publiée », compte) sur une ligne de 13 px
+  atténuée, coupée par « … » ;
+- **ligne 2** : les actions, à 8 px, alignées à droite, primaire à droite ; boutons de 40 px au contenu ; ce qui ne
+  tient pas passe dans « Plus d'actions » (40 px, `ellipsis`), juste avant le primaire. Jamais de troisième ligne.
+
+| Page à 390 px | Avant | Après |
 | --- | --- | --- |
-| Apprenants | titre invisible, actions hors de l'écran | titre, compte, puis les trois actions sur deux lignes (161 px) |
-| Centre de formation | titre invisible, statut et lien hors de l'écran | titre, « Publié », lien, « 1 modification non publiée », puis « Publier les modifications » (176 px) |
-| Démos | titre et « Nouvelle » sur une ligne | titre, puis la ligne des actions (97 px) |
-| Équipe, Page publique | inchangé | inchangé (56 px) |
+| Apprenants | titre invisible, actions hors de l'écran | titre, compte ; « Plus d'actions » (Gérer les formations, Exporter CSV) puis « Inviter des apprenants » (125 px) |
+| Centre de formation | titre invisible, statut et lien hors de l'écran | titre et « Publié » collé ; lien coupé par « … » ; « Ouvrir » puis « Publier les modifications » (125 px) |
+| Démos | titre et actions sur une ligne | titre, puis les actions à droite (97 px) ; pas de regroupement (voir plus bas) |
+| Équipe, Page publique | 56 px | 57 px, sans action (padding de la règle) |
 
-## Points à trancher par l'UX
+À 1 440 px, rien ne change (une ligne de 56 px).
 
-1. L'en-tête reste collant en haut de l'écran : à 390 px, il peut prendre jusqu'à 176 px (Centre) pendant le
-   défilement. Faut-il qu'il cesse d'être collant quand il passe sur plusieurs lignes ?
-2. Démos : « Nouvelle » tenait à côté du titre ; la règle « actions sous le titre sous 600 px » le passe dessous.
-   Faut-il garder les actions sur la ligne du titre quand elles tiennent ?
-3. À 1 440 px, le titre du Centre reste raccourci (« Centre de form… ») par le statut, le lien et les deux boutons
-   (inchangé, hors de cette dette).
+## Écarts et points à signaler
+
+- **Mesure de la barre plutôt que requête de conteneur** : la largeur mesurée est bien celle du PageHeader
+  (ResizeObserver, avant l'affichage, sans clignotement). Une vraie requête de conteneur demande un élément enveloppant
+  le contenu de la barre ; il casserait les sélecteurs des pages, dont `.demos-main > .fd-page-header > …` (Démos,
+  gelé pour D4).
+- **Démos** : la page passe son propre `PageHeader` sans le libellé « Plus d'actions » (fichier gelé) ; ses actions
+  tiennent à 390 px, donc rien n'est regroupé. À brancher après D4 (`labels.moreActions`).
+- **Hors règle, inchangé** : à 1 440 px, le titre du Centre reste raccourci (« Centre de form… ») par le statut, le
+  lien et les deux boutons.
 
 ## Vérifications
 
-`e2e/pageheader-390.e2e.cjs` (nouveau, série de nuit) : 13/13 en clair et en sombre ; il échoue sur l'ancienne feuille
-(Apprenants, Centre, Démos). Aussi verts : `barre-laterale-rail` 37/37, `demo-center` 28/28, `members` 60/60,
-`dashboard` 31/31, `learners` 38/38.
+`e2e/pageheader-390.e2e.cjs` (série de nuit) : 26/26 en clair et en sombre, à 390 et 1 440 px. Il vérifie que rien ne
+recouvre le titre (deux lignes au plus, infobulle), les actions en ligne 2, alignées à droite, primaire à droite, à
+40 px, jamais pleine largeur, sur une seule ligne, la ligne d'informations de 13 px coupée par « … », le statut collé
+au titre (Centre), « Plus d'actions » juste avant le primaire (menu sans le primaire, focus dedans, Échap le ferme et
+rend le focus), et aucun défilement horizontal. Aussi verts : `navigation` 270/270, `page-header` 46/46,
+`barre-laterale-rail` 37/37, `center` 67/67, `demo-center` 28/28, `members` 60/60, `dashboard` 31/31, `learners`
+38/38, `page-publique` 46/46, `console` 56/56, `parametres-entete` 15/15, `l40-barres` 36/36, `l48g-types` 56/56,
+`etats-vides` 5/5.
