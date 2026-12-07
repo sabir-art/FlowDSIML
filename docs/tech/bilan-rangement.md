@@ -26,6 +26,7 @@
 | A2 | Garde de dérive de `database.ts` par rapport aux migrations | Fait |
 | A3 | Garde des migrations destructrices ; garde de parité des règles de sécurité copiées dans les fonctions serveur | Fait |
 | D4 | Accès aux données de l'éditeur, de la liste des démos, des vues d'une démo et des composants partagés : un `api.ts` par zone | Fait, envoyé au chef d'orchestre |
+| D5 | Accès aux données du socle (session, espaces, aide, assistant) et des écrans isolés (connexion, inscription, premiers pas, désabonnement) | Fait, envoyé au chef d'orchestre |
 | A6 | Mises à jour mineures de 8 dépendances | Fait, envoyé au chef d'orchestre |
 | A5 | ESLint sur les 244 scripts e2e ; garde du faux Supabase des tests (chaque fonction et table servie existe dans la vraie base) | Fait, envoyé au chef d'orchestre |
 | S1 | Revue de sécurité des 7 fonctions serveur sans jeton (`docs/tech/securite-fonctions-edge.md`) : aucune faille trouvée | Fait |
@@ -53,7 +54,7 @@
 | `apps/extension/entrypoints/background.ts` | 1 340 lignes | 886 lignes |
 | `apps/extension/lib/i18n.ts` | 1 051 lignes | 47 lignes (deux fichiers de textes à côté) |
 | Appels directs à Supabase dans le popup de l'extension | 14 | 0 |
-| Appels directs à Supabase dans les écrans d'Apprenants, Présentateur, Médiathèque, Centre, Paramètres, Console, Analytics, Partage, Démos, Éditeur, et dans les composants partagés | 514 | 0 |
+| Appels directs à Supabase dans les écrans et les composants de l'app | 555 | 0 |
 | `SharePage.tsx` / `DistributeDialog.tsx` / `ExportDialog.tsx` | 1 412 / 1 507 / 1 507 lignes | 1 016 / 394 / 917 |
 | `LearnersPage.tsx` | 1 896 lignes | 432 |
 | `AnalyticsPage.tsx` / `ConsoleModels.tsx` / `ConsoleBacklog.tsx` | 825 / 812 / 677 lignes | 516 / 170 / 287 |
@@ -128,10 +129,11 @@ place de Brevo pour les e-mails. Reportés à ce moment-là :
 
 - lecteur sur une origine séparée, CSP liée aux domaines, CORS restreint à des origines fixes ;
 - secret dédié pour les liens d'accès ;
-- remplacement de Supabase : les modules d'accès aux données par zone (D1 à D4) sont faits pour que ce
-  remplacement ne touche qu'eux. Aujourd'hui c'est le cas du popup de l'extension
-  et de onze zones de l'app (D1 à D4) ; restent quelques écrans isolés (connexion, invitation,
-  désabonnement) et le socle (`App.tsx`, `auth`, `workspace`, `assistant`, `help`) ;
+- remplacement de Supabase : les modules d'accès aux données (D1 à D5) sont faits pour que ce remplacement ne
+  touche qu'eux. C'est maintenant le cas de toute l'app et du popup de l'extension : plus aucun écran ni
+  composant n'appelle Supabase directement. Les appels se trouvent dans les `api.ts` de chaque zone et dans
+  une douzaine de modules de données plus anciens (`lib/publish.ts`, `lib/ai.ts`, `lib/platform.ts`,
+  `pages/export/exportData.ts`, `pages/invite/inviteApi.ts`…) ;
 - changement de fournisseur d'e-mail : un seul fichier à modifier, `supabase/functions/_shared/email.ts`.
 
 ## 8. Pour plus tard
