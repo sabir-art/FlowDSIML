@@ -1,6 +1,6 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../lib/supabase';
+import { currentSession, updateUserData } from './api';
 import { setTheme, useTheme, type ThemePref } from '../lib/theme';
 
 export const THEME_OPTIONS: Array<{ value: ThemePref; icon: typeof Sun }> = [
@@ -13,9 +13,9 @@ export const THEME_OPTIONS: Array<{ value: ThemePref; icon: typeof Sun }> = [
 /** Applique le thème et le mémorise sur le compte si une session existe (sans bloquer l'interface). */
 export async function chooseTheme(pref: ThemePref) {
   setTheme(pref);
-  const { data } = await supabase.auth.getSession();
+  const { data } = await currentSession();
   if (data.session && data.session.user.user_metadata?.theme !== pref) {
-    await supabase.auth.updateUser({ data: { theme: pref } });
+    await updateUserData({ theme: pref });
   }
 }
 

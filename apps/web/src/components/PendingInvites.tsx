@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, UserPlus } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { answerInvitation, myInvitations } from './api';
 import { errorMessage } from '../lib/errors';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 
@@ -25,13 +25,13 @@ export function PendingInvites() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    void supabase.rpc('my_invitations').then(({ data }) => setList((data ?? []) as Pending[]));
+    void myInvitations().then(({ data }) => setList((data ?? []) as Pending[]));
   }, []);
   if (!list.length) return null;
   async function answer(p: Pending, accept: boolean) {
     setBusy(true);
     setError(null);
-    const { data, error: e } = await supabase.rpc('answer_invitation', {
+    const { data, error: e } = await answerInvitation({
       p_invitation: p.id,
       p_accept: accept,
     });

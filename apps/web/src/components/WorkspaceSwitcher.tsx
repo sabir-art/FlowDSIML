@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronsUpDown, Plus } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { workspaceUsage } from './api';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { useToast } from './Toast';
 import { Menu } from './Menu';
@@ -38,9 +38,9 @@ export function WorkspaceSwitcher() {
   useEffect(() => {
     if (!current) return;
     setMembers(null);
-    void supabase
-      .rpc('workspace_usage', { p_workspace: current.id })
-      .then(({ data }) => setMembers((data as { members?: number } | null)?.members ?? null));
+    void workspaceUsage({ p_workspace: current.id }).then(({ data }) =>
+      setMembers((data as { members?: number } | null)?.members ?? null),
+    );
   }, [current]);
 
   if (!current) return null;

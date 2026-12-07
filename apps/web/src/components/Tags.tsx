@@ -5,7 +5,16 @@ import { Link } from 'react-router-dom';
 import { FilterContent } from './toolbar/ListToolbar';
 import { Check, Plus, Search, Settings, Tag as TagIcon, X } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../lib/supabase';
+import {
+  deleteDemoTag,
+  deleteTag,
+  demoTagsOf,
+  insertDemoTag,
+  insertTag,
+  mergeTags,
+  tagsOfWorkspace,
+  updateTag,
+} from './api';
 import { check } from '../lib/useAction';
 import { useToast } from './Toast';
 
@@ -49,10 +58,7 @@ export function useWorkspaceTags(wsId: string | undefined) {
 
   const load = useCallback(async () => {
     if (!wsId) return;
-    const [a, b] = await Promise.all([
-      supabase.from('tags').select('*').eq('workspace_id', wsId).order('name'),
-      supabase.from('demo_tags').select('*').eq('workspace_id', wsId),
-    ]);
+    const [a, b] = await Promise.all([tagsOfWorkspace(wsId), demoTagsOf(wsId)]);
     setTags(a.data ?? []);
     setLinks(b.data ?? []);
   }, [wsId]);
@@ -103,40 +109,31 @@ export function useWorkspaceTags(wsId: string | undefined) {
     async create(name: string, color: TagColor) {
       let created: TagRow | null = null;
       const ok = await guard(async () => {
-        created = check(
-          await supabase
-            .from('tags')
-            .insert({ workspace_id: wsId!, name: name.trim(), color })
-            .select()
-            .single(),
-        );
+        created = check(await insertTag({ workspace_id: wsId!, name: name.trim(), color }));
       });
       return ok ? created : null;
     },
     toggle: (demoId: string, tagId: string, on: boolean) =>
       guard(async () => {
-        if (on)
-          check(
-            await supabase.from('demo_tags').insert({ demo_id: demoId, tag_id: tagId, workspace_id: wsId! }),
-          );
-        else check(await supabase.from('demo_tags').delete().eq('demo_id', demoId).eq('tag_id', tagId));
+        if (on) check(await insertDemoTag({ demo_id: demoId, tag_id: tagId, workspace_id: wsId! }));
+        else check(await deleteDemoTag(demoId, tagId));
       }),
     update: (id: string, patch: { name?: string; color?: TagColor }) =>
       guard(async () => {
-        check(await supabase.from('tags').update(patch).eq('id', id));
+        check(await updateTag(id, patch));
       }),
     /** L52 §2.4 : fusion (RPC merge_tags, transactionnelle) ; renvoie le nombre de démos de `from`. */
     async merge(from: TagRow, to: TagRow) {
       let count = 0;
       const ok = await guard(async () => {
-        count = check(await supabase.rpc('merge_tags', { p_from: from.id, p_to: to.id })) ?? 0;
+        count = check(await mergeTags({ p_from: from.id, p_to: to.id })) ?? 0;
       });
       if (ok) toast(t('tags.merged', { from: from.name, to: to.name, count }));
       return ok;
     },
     remove: (id: string) =>
       guard(async () => {
-        check(await supabase.from('tags').delete().eq('id', id));
+        check(await deleteTag(id));
         toast(t('tags.deleted'));
       }),
   };

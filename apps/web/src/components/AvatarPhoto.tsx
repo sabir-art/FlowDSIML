@@ -6,7 +6,7 @@
  * d'une heure, chemins et URL mis en cache et demandés par lots (une requête pour toute une liste).
  */
 import { useState, useSyncExternalStore } from 'react';
-import { supabase } from '../lib/supabase';
+import { avatarPaths, signedUrls } from './api';
 
 const BUCKET = 'avatars';
 const TTL = 3600;
@@ -32,7 +32,7 @@ async function flush() {
   const ids = [...queue];
   queue = new Set();
   if (!ids.length) return;
-  const { data } = await supabase.from('profiles').select('id, avatar_path').in('id', ids);
+  const { data } = await avatarPaths(ids);
   const found = new Map((data ?? []).map((r) => [r.id, r.avatar_path]));
   for (const id of ids) store.set(id, { path: found.get(id) ?? null });
   await sign(ids);
@@ -41,7 +41,7 @@ async function sign(ids: string[]) {
   const withPath = ids.filter((id) => store.get(id)?.path);
   if (withPath.length) {
     const paths = withPath.map((id) => store.get(id)!.path!);
-    const { data } = await supabase.storage.from(BUCKET).createSignedUrls(paths, TTL);
+    const { data } = await signedUrls(BUCKET, paths, TTL);
     const byPath = new Map((data ?? []).map((d) => [d.path, d.signedUrl]));
     const exp = Date.now() + (TTL - 60) * 1000;
     for (const id of withPath) {
