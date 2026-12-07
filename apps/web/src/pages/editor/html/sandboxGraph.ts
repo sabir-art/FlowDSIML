@@ -99,11 +99,16 @@ export function ignoredOf(sandbox: unknown): Array<{ url: string; from: string }
  * L48-G §5 : liens sans page. Un lien de html_meta.links compte s'il vise le même site que sa page
  * (http ou https), une autre adresse que la page elle-même, aucune page capturée (même normalisation que
  * resolveLinks), et s'il n'est pas relié à la main (op « link »). Les liens externes et les ancres sont
- * ignorés. `ignored` : ceux que la personne a laissés volontairement.
+ * ignorés, comme les liens signalés par Safe Browsing (déjà dans « Liens externes », jamais à capturer).
+ * `ignored` : ceux que la personne a laissés volontairement.
  */
 export function deadLinks(steps: StepRow[], sandbox: unknown): { dead: DeadLink[]; ignored: DeadLink[] } {
   const pages = steps.filter((s) => s.kind === 'html');
-  type Meta = { url?: string; links?: Array<{ sel: string; href: string; label?: string }> };
+  type Meta = {
+    url?: string;
+    links?: Array<{ sel: string; href: string; label?: string }>;
+    security?: { blocked?: unknown };
+  };
   const known = new Set(pages.map((p) => normUrl((p.html_meta as Meta | null)?.url ?? '')).filter(Boolean));
   const skip = new Set(ignoredOf(sandbox).map((x) => `${x.from} ${normUrl(x.url)}`));
   const dead: DeadLink[] = [];
@@ -118,8 +123,10 @@ export function deadLinks(steps: StepRow[], sandbox: unknown): { dead: DeadLink[
       continue;
     }
     const linked = new Set(asOps(p.html_ops).flatMap((o) => (o.op === 'link' ? [o.sel] : [])));
+    // Recette UX du 30/11 : un lien signalé est listé dans « Liens externes », pas une seconde fois ici
+    const blocked = new Set(Array.isArray(meta.security?.blocked) ? meta.security.blocked : []);
     for (const l of (meta.links ?? []).slice(0, 300)) {
-      if (!l.href || l.href.startsWith('#') || linked.has(l.sel)) continue;
+      if (!l.href || l.href.startsWith('#') || linked.has(l.sel) || blocked.has(l.href)) continue;
       let u: URL;
       try {
         u = new URL(l.href, base);
