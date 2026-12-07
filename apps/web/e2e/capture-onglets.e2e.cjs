@@ -12,7 +12,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
-const N = ' ';
+// Lot typographique : espace insécable U+00A0 avant « : »
+const N = '\u00a0';
 
 // Captures fictives générées (1100 × 750) : la liste des rapports, puis l'aide ouverte dans un 2e onglet
 const css = `*{box-sizing:border-box}body{margin:0;width:1100px;height:750px;font:14px/1.4 system-ui,sans-serif;color:#1c1917;background:#f5f5f4}
