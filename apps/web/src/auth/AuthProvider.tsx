@@ -2,7 +2,7 @@ import { getOrbLook, isOrbLook, setOrbLook } from '../lib/orbLook';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../lib/supabase';
+import { currentSession, onAuthChange, profileOf, signOutSession } from './api';
 import { setLocale } from '../i18n';
 import { getTheme, isThemePref, setTheme } from '../lib/theme';
 
@@ -35,21 +35,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function loadProfile(userId: string | undefined) {
     if (!userId) return setProfile(null);
-    const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+    const { data } = await profileOf(userId);
     setProfile(data);
     if (data?.locale === 'en' || data?.locale === 'fr') setLocale(data.locale);
   }
 
   useEffect(() => {
     let active = true;
-    void supabase.auth.getSession().then(async ({ data }) => {
+    void currentSession().then(async ({ data }) => {
       if (!active) return;
       setSession(data.session);
       syncTheme(data.session);
       await loadProfile(data.session?.user.id);
       setLoading(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+    const { data: sub } = onAuthChange((event, s) => {
       setSession(s);
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (event === 'SIGNED_IN') syncTheme(s);
@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     recovery,
     refreshProfile: () => loadProfile(session?.user.id),
     signOut: async () => {
-      await supabase.auth.signOut();
+      await signOutSession();
       setRecovery(false);
     },
   };
