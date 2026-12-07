@@ -518,6 +518,89 @@ const VALIDE = 'Acmedemo2026!';
     ok((await pw.getAttribute('type')) === 'password', `${where} : quitter le champ remasque`);
     await page.close();
   }
+
+  // ===== Instabilités de CI du 07/12 (part 8), reproduites sans dépendre du rythme =====
+  {
+    const page = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+    const s = seed();
+    s.signedOut = true;
+    await install(page, s);
+    await page.goto(`${APP}/#/login`);
+    const pw = page.locator('#password');
+    await pw.waitFor();
+    const eye = pw.locator('xpath=..').locator('.fd-pw__eye');
+    const autofill = (v) =>
+      pw.evaluate((el, x) => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        set.call(el, x);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }, v);
+    // 1. Un geste annoncé (beforeinput) sans modification du champ, puis une valeur posée sans frappe :
+    //    la valeur n'est pas prise pour une frappe (cas de Suppr en fin de champ, qui n'efface rien)
+    await pw.focus();
+    await pw.evaluate((el) =>
+      el.dispatchEvent(
+        new InputEvent('beforeinput', { inputType: 'deleteContentForward', bubbles: true, cancelable: true }),
+      ),
+    );
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 20)));
+    await autofill('Rempli-par-le-navigateur');
+    ok(
+      !(await eye.isVisible()) && (await pw.getAttribute('type')) === 'password',
+      'geste annoncé sans modification, puis valeur remplie : masquée et sans œil',
+    );
+    // 2. Remise du curseur différée (changement de type) : une image d'écran qui arrive en retard ne doit pas
+    //    écraser une sélection faite entre-temps. Les images sont retenues, puis rendues après la sélection.
+    await pw.fill('');
+    await page.evaluate(() => {
+      const held = new Map();
+      let id = 0;
+      window.requestAnimationFrame = (cb) => {
+        held.set(++id, cb);
+        return id;
+      };
+      window.cancelAnimationFrame = (i) => held.delete(i);
+      window.__flushFrames = () => {
+        const cbs = [...held.values()];
+        held.clear();
+        for (const cb of cbs) cb(performance.now());
+      };
+    });
+    await pw.click();
+    await page.keyboard.type('Tape-2026!');
+    await page.keyboard.press('Home');
+    await eye.click();
+    ok((await pw.getAttribute('type')) === 'text', 'affiché par l’œil (curseur au début, image retenue)');
+    // a. Sortir puis revenir, comme Playwright fill('') : tout sélectionner, puis Suppr
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await pw.evaluate((el) => {
+      el.select();
+      el.focus();
+    });
+    await page.evaluate(() => window.__flushFrames());
+    await page.keyboard.press('Delete');
+    ok(
+      (await pw.inputValue()) === '',
+      'sortie puis retour : la sélection n’est pas écrasée, Suppr vide le champ',
+    );
+    await autofill('Rempli-par-le-navigateur');
+    ok(!(await eye.isVisible()), 'puis valeur remplie : sans œil');
+    // b. Sans sortir : valeur remplie par-dessus une frappe affichée, puis Ctrl+A et Retour arrière
+    await pw.fill('');
+    await page.keyboard.type('Tape-2026!');
+    await page.keyboard.press('Home');
+    await eye.click();
+    await autofill('Enregistre-2024!');
+    await page.keyboard.press('Control+a');
+    await page.evaluate(() => window.__flushFrames());
+    await page.keyboard.press('Backspace');
+    ok(
+      (await pw.inputValue()) === '',
+      'remasqué pendant la frappe : Ctrl+A puis Retour arrière vident le champ malgré une image en retard',
+    );
+    await page.close();
+  }
   await b.close();
 })().catch((e) => {
   console.error(e);
