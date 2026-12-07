@@ -180,7 +180,7 @@ export function PageHeader({
   const [fold, setFold] = useState(false);
   const [open, setOpen] = useState(false);
   // Change à chaque mesure : les informations secondaires sont remesurées même si narrow et fold ne changent pas
-  const [, setTick] = useState(0);
+  const [tick, setTick] = useState(0);
   // Deux lignes seulement s'il y a des actions ou des informations : une page sans rien garde sa ligne de 56 px
   const two = narrow && (!!actions || info.length > 0);
   // Largeur de la barre, mesurée avant la première peinture (pas de saut au chargement) : deux lignes sous 600 px ;
@@ -224,7 +224,9 @@ export function PageHeader({
       l.removeAttribute('data-ph-off');
       if (!two && l.clientWidth < 48 && l.scrollWidth > l.clientWidth + 1) l.setAttribute('data-ph-off', '');
     }
-  });
+    // Remesure à chaque mesure de la barre (tick) et quand les actions ou les informations changent ; setFold(true)
+    // n'agit qu'une fois (fold faux), sans boucle
+  }, [two, fold, tick, labels.moreActions, actions, after]);
   const close = useCallback((focus: boolean) => {
     setOpen(false);
     if (focus) moreBtn.current?.focus();
