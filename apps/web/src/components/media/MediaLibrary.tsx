@@ -6,7 +6,7 @@ import { Button, Modal } from '@flowdsiml/ui';
 import { foldText } from '@flowdsiml/core';
 import { FileDropzone } from '../FileDropzone';
 import { QuotaDialog } from '../QuotaDialog';
-import { supabase } from '../../lib/supabase';
+import { mediaPublicUrl } from './api';
 import { MEDIA_QUOTA, useMedia, type MediaFile, type MediaFilter } from './useMedia';
 import type { MediaKind } from './mediaKind';
 import './media.css';
@@ -14,7 +14,7 @@ import './media.css';
 export { MEDIA_QUOTA, type MediaFile } from './useMedia';
 
 /** URL publique d'un fichier de la médiathèque (logo, image, police). */
-export const mediaUrl = (path: string) => supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
+export const mediaUrl = (path: string) => mediaPublicUrl(path);
 
 /** L18-03 : taille réelle lisible, en Ko sous 1 Mo, sinon en Mo à une décimale. */
 export const sizeLabel = (n: number, locale: string) => {

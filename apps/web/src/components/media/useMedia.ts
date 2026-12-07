@@ -5,7 +5,15 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import {
+  deleteMedia,
+  mediaFilesOf,
+  mediaUsage,
+  renameMediaFile,
+  setMediaKind,
+  uploadMedia,
+  workspaceUsage,
+} from './api';
 import { deduceKind, inspectFile, type KindReason, type MediaKind } from './mediaKind';
 
 export type MediaFile = Tables<'media_files'>;
@@ -39,14 +47,10 @@ export function useMedia(wsId: string | undefined) {
   const load = useCallback(async () => {
     if (!wsId) return;
     const [f, u, s] = await Promise.all([
-      supabase
-        .from('media_files')
-        .select('*')
-        .eq('workspace_id', wsId)
-        .order('created_at', { ascending: false }),
-      supabase.rpc('media_usage', { p_ws: wsId }),
+      mediaFilesOf(wsId),
+      mediaUsage({ p_ws: wsId }),
       // Stockage de l'espace (médiathèque, vidéos, voix off), comme le quota côté serveur
-      supabase.rpc('workspace_usage', { p_workspace: wsId }),
+      workspaceUsage({ p_workspace: wsId }),
     ]);
     setFiles(f.data ?? []);
     const list = Array.isArray(u.data) ? (u.data as Array<{ id: string; demos: number }>) : [];
@@ -71,7 +75,7 @@ export function useMedia(wsId: string | undefined) {
       fd.append('kind', kind);
       fd.append('name', file.name.slice(0, 120));
       setBusy(true);
-      const { data, error } = await supabase.functions.invoke('media', { body: fd });
+      const { data, error } = await uploadMedia(fd);
       setBusy(false);
       if (error || !data?.id) {
         const code = await errorCode(error);
@@ -97,7 +101,7 @@ export function useMedia(wsId: string | undefined) {
 
   const rename = useCallback(
     async (id: string, name: string) => {
-      const { error } = await supabase.rpc('rename_media_file', { p_id: id, p_name: name });
+      const { error } = await renameMediaFile({ p_id: id, p_name: name });
       await load();
       return !error;
     },
@@ -105,7 +109,7 @@ export function useMedia(wsId: string | undefined) {
   );
   const setKind = useCallback(
     async (id: string, kind: 'logo' | 'image') => {
-      const { error } = await supabase.rpc('set_media_kind', { p_id: id, p_kind: kind });
+      const { error } = await setMediaKind({ p_id: id, p_kind: kind });
       await load();
       return !error;
     },
@@ -113,7 +117,7 @@ export function useMedia(wsId: string | undefined) {
   );
   const remove = useCallback(
     async (id: string) => {
-      const { error } = await supabase.functions.invoke('media', { method: 'DELETE', body: { id } });
+      const { error } = await deleteMedia(id);
       await load();
       return !error;
     },
