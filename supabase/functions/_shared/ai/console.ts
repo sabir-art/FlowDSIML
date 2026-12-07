@@ -171,9 +171,10 @@ const RULE_LABEL: Record<AutoRule, string> = {
   short: 'demandes courtes',
   whole_demo: 'analyse de toute la démo',
   fallback: 'modèle indisponible',
-  fast: 'agent, Rapide',
-  balanced: 'agent, Équilibré',
-  deep: 'agent, Approfondi',
+  // Niveaux d'effort : la règle Équilibré sert aussi à l'assistant actuel (L41 §4, 07/12)
+  fast: 'Rapide',
+  balanced: 'Équilibré',
+  deep: 'Approfondi',
 };
 const ruleModel = (m: string) => (m === 'next' ? 'le suivant de la liste' : labelOf(m) || m);
 
