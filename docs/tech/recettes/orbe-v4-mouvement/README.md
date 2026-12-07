@@ -13,19 +13,21 @@ Lecteur publié, lecteur audio « Orbe », données fictives. Captures produites
 ## b) Journal des états vers une étape à voix automatique
 
 `orbe-lecteur-journal-voix.txt` / `-sombre.txt` : états de l'orbe (`data-state`) et lecture réelle de la voix
-(`audio:playing`), en ms depuis l'appui sur la flèche. Exemple (clair) :
+(`audio:playing`), en ms depuis l'appui sur la flèche.
+
+Règle UX du 07/12 (3073e0f4) : Mouvement ne s'affiche qu'après 150 ms sans voix ; si la voix démarre avant, l'orbe passe
+directement en Parole ; une fois affiché, Mouvement dure 0,6 s au moins, sauf si la voix démarre. Journal après cette
+règle (clair) :
 
 ```
-    -6 ms  stopped
+    -9 ms  stopped
      0 ms  flèche droite
-    10 ms  moving
-    31 ms  audio:playing
+    32 ms  audio:playing
     35 ms  speaking
 ```
 
-Mouvement s'arrête dès que la voix joue ; Parole prend le relais, sans retour à Mouvement (vérifié par l'e2e).
-À noter pour l'UX : quand la voix démarre tout de suite, Mouvement ne dure que quelques dizaines de ms, il ne se
-voit presque pas. C'est le comportement voulu par 605b2908 (« Mouvement cède à la Parole »).
+Avant la règle (605b2908 seul), Mouvement s'affichait de 10 à 31 ms, soit quelques dizaines de ms, presque invisible.
+Sans voix, l'e2e mesure Mouvement après 168 ms, pendant 901 ms, puis l'état d'avant (et de même en mouvement réduit).
 
 `orbe-lecteur-voix-parole.png` / `-sombre.png` : le lecteur juste après, en Parole.
 

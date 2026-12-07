@@ -1205,3 +1205,10 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Vérifié** : vérification complète (31 tâches), gardes, 49 tests de scripts ; e2e relancés en local :
   `dashboard`, `partager`, `distribute`, `presentateur-complet`, `html-image`, `a11y`. `html-player` a trois
   vérifications rouges, identiques avec les anciennes versions (mesuré).
+
+## 07/12 · Orbe v4 : seuil de 150 ms seulement au changement d'écran
+
+- **Contexte** : règle UX 3073e0f4, « Mouvement ne s'affiche qu'après 150 ms sans voix ».
+- **Choix** : le seuil vaut pour le changement d'écran, seul déclencheur qui précède une voix d'étape. Le glissement de
+  l'orbe et l'écart d'une zone cliquable restent immédiats ; les 0,6 s au moins valent pour tous.
+- **Raison** : un geste de la personne (glisser) doit répondre tout de suite ; l'écart n'est jamais suivi d'une voix.
