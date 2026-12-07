@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid } from 'lucide-react';
+import { Check, LayoutGrid } from 'lucide-react';
 import { ctaValid, type CenterDraft } from './centerDraft';
 
 const ICON = { size: 18, 'aria-hidden': true } as const;
@@ -41,22 +41,30 @@ export function DemoCenterCard({
           {t('center.demo.kind')}
         </h2>
       </div>
+      {/* CHOIX-01 (règle « texte seul ») : carte choisie en fond teinté, coche de fin à droite du titre. Le bouton
+          radio reste pour le clavier et la lecture, invisible, sur toute la carte */}
       <div className="seg14" role="radiogroup" aria-labelledby="c-kind">
-        {(['training', 'demo'] as const).map((k) => (
-          <label key={k} className="kind14">
-            <input
-              type="radio"
-              name="center-kind"
-              value={k}
-              checked={(draft.kind ?? 'training') === k}
-              onChange={() => update({ kind: k })}
-            />
-            <span>
-              <b>{t(`center.demo.kind_${k}`)}</b>
-              <small>{t(`center.demo.kindHelp_${k}`)}</small>
-            </span>
-          </label>
-        ))}
+        {(['training', 'demo'] as const).map((k) => {
+          const on = (draft.kind ?? 'training') === k;
+          return (
+            <label key={k} className="kind14">
+              <input
+                type="radio"
+                name="center-kind"
+                value={k}
+                checked={on}
+                onChange={() => update({ kind: k })}
+              />
+              <span className="kind14__txt">
+                <span className="kind14__head">
+                  <b>{t(`center.demo.kind_${k}`)}</b>
+                  {on && <Check className="kind14__check" size={16} aria-hidden="true" />}
+                </span>
+                <small>{t(`center.demo.kindHelp_${k}`)}</small>
+              </span>
+            </label>
+          );
+        })}
       </div>
       {demo && (
         <>
