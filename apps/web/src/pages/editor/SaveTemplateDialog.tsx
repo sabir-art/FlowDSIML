@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Alert, Select } from '@flowdsiml/ui';
-import { supabase } from '../../lib/supabase';
+import { saveDemoAsTemplate } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { CATEGORIES, copyImagesIntoTemplate, type TemplateCategory } from '../demos/templates';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -44,7 +44,7 @@ export function SaveTemplateDialog({
     if (!name.trim()) return;
     const id = await run(async () => {
       const tplId = check(
-        await supabase.rpc('save_demo_as_template', {
+        await saveDemoAsTemplate({
           p_demo: demoId,
           p_name: name.trim(),
           p_description: description.trim(),

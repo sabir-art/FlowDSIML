@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { FrameFields, demoFrame } from '../capture/FrameFields';
 import { themeSchema, type Frame, type Theme } from '@flowdsiml/manifest';
 import { Select, ColorSwatch } from '@flowdsiml/ui';
-import { supabase } from '../../../lib/supabase';
+import { uploadFile } from '../api';
 import { SUPABASE_URL } from '../../../lib/env';
 import { contrastRatio, darkenToContrast } from '../../../lib/contrast';
 import type { DemoEditor } from '../useDemoEditor';
@@ -66,7 +66,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
   }
   async function sendLogo(file: File) {
     const path = `${demo.workspace_id}/logo-${crypto.randomUUID()}.${file.name.split('.').pop() ?? 'png'}`;
-    const { error } = await supabase.storage.from('branding').upload(path, file, { contentType: file.type });
+    const { error } = await uploadFile('branding', path, file, file.type);
     if (error) return setUploadError(t('editor.design.logoError'));
     setLogoName(file.name);
     set({ logoUrl: `${SUPABASE_URL}/storage/v1/object/public/branding/${path}` });

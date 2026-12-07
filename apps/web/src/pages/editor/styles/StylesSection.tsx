@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Pencil, Plus, Trash2, X, Check } from 'lucide-react';
 import type { Theme } from '@flowdsiml/manifest';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import { deleteThemeRow, insertThemeRow, themesOf, updateThemeRow } from '../api';
 import { check } from '../../../lib/useAction';
 import { Menu } from '../../../components/Menu';
 import { useToast } from '../../../components/Toast';
@@ -155,7 +155,7 @@ export function StylesSection({
   const current = pickTokens(theme);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('themes').select('*').eq('workspace_id', wsId).order('created_at');
+    const { data } = await themesOf(wsId);
     setAll(data ?? []);
   }, [wsId]);
   useEffect(() => {
@@ -263,13 +263,13 @@ export function StylesSection({
           onSave={async (name) => {
             if (naming === 'new')
               check(
-                await supabase.from('themes').insert({
+                await insertThemeRow({
                   workspace_id: wsId,
                   name,
                   tokens: current as unknown as Tables<'themes'>['tokens'],
                 }),
               );
-            else check(await supabase.from('themes').update({ name }).eq('id', naming.id));
+            else check(await updateThemeRow(naming.id, { name }));
             toast(t(naming === 'new' ? 'editor.styles.saved' : 'editor.styles.renamed', { name }));
             setNaming(null);
             void load();
@@ -284,7 +284,7 @@ export function StylesSection({
         confirmLabel={t('editor.styles.delete')}
         onClose={() => setDeleting(null)}
         onConfirm={async () => {
-          check(await supabase.from('themes').delete().eq('id', deleting!.id));
+          check(await deleteThemeRow(deleting!.id));
           setDeleting(null);
           void load();
         }}

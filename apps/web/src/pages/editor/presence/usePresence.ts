@@ -3,7 +3,7 @@
  * curseur des autres ne re-rendent que le calque des curseurs, pas tout l'éditeur.
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { closeChannel, openChannel } from '../api';
 import { othersFrom, topic, type PresencePayload } from './presence';
 
 export interface PresenceTransport {
@@ -17,7 +17,7 @@ export interface PresenceTransport {
 /** Supabase Realtime, canal privé : les policies de realtime.messages s'appliquent. */
 const supabaseTransport: PresenceTransport = {
   join(name, me, onSync) {
-    const ch = supabase.channel(name, { config: { private: true, presence: { key: me } } });
+    const ch = openChannel(name, { config: { private: true, presence: { key: me } } });
     let ready = false;
     let pending: PresencePayload | null = null;
     ch.on('presence', { event: 'sync' }, () =>
@@ -33,7 +33,7 @@ const supabaseTransport: PresenceTransport = {
         if (ready) void ch.track(p);
       },
       leave() {
-        void supabase.removeChannel(ch);
+        void closeChannel(ch);
       },
     };
   },
