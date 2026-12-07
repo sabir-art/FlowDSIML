@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase';
+import { deleteDemo, insertDemoId, insertStep, removeVideos } from './api';
 import { resumableUpload, type ResumableUpload } from '../../lib/tusUpload';
 
 /** EXT-02 §4.1 : formats acceptés à l'import d'une vidéo, et limites des vidéos enregistrées. */
@@ -95,21 +95,17 @@ export async function createDemoFromVideo(opts: {
   const ext = videoExt(opts.file);
   if (!ext) throw new Error('BAD_TYPE');
   const title = titleFromFile(opts.file.name);
-  const { data: demo, error } = await supabase
-    .from('demos')
-    .insert({
-      workspace_id: opts.workspaceId,
-      title: title || 'Vidéo',
-      created_by: opts.userId,
-      folder_id: opts.folderId,
-    })
-    .select('id')
-    .single();
+  const { data: demo, error } = await insertDemoId({
+    workspace_id: opts.workspaceId,
+    title: title || 'Vidéo',
+    created_by: opts.userId,
+    folder_id: opts.folderId,
+  });
   if (error) throw error;
   const path = `${opts.workspaceId}/${demo.id}/${crypto.randomUUID()}.${ext}`;
   const drop = async () => {
-    await supabase.storage.from('videos').remove([path]);
-    await supabase.from('demos').delete().eq('id', demo.id);
+    await removeVideos([path]);
+    await deleteDemo(demo.id);
   };
   let up: ResumableUpload;
   try {
@@ -128,7 +124,7 @@ export async function createDemoFromVideo(opts: {
   const done = (async () => {
     try {
       await up.done;
-      const ins = await supabase.from('steps').insert({
+      const ins = await insertStep({
         id: crypto.randomUUID(),
         demo_id: demo.id,
         workspace_id: opts.workspaceId,

@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase';
+import { insertDemo, insertStep, uploadCapture } from './api';
 
 /** Formats acceptés à l'import (mêmes formats que le rail des étapes). */
 export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp';
@@ -25,25 +25,21 @@ export async function createDemoFromImages(opts: {
   title: string;
   files: File[];
 }): Promise<string> {
-  const { data: demo, error } = await supabase
-    .from('demos')
-    .insert({
-      workspace_id: opts.workspaceId,
-      title: opts.title,
-      created_by: opts.userId,
-      folder_id: opts.folderId,
-    })
-    .select()
-    .single();
+  const { data: demo, error } = await insertDemo({
+    workspace_id: opts.workspaceId,
+    title: opts.title,
+    created_by: opts.userId,
+    folder_id: opts.folderId,
+  });
   if (error) throw error;
   let position = 0;
   for (const file of orderImages(opts.files)) {
     const bmp = await createImageBitmap(file);
     const id = crypto.randomUUID();
     const path = `${opts.workspaceId}/${demo.id}/${id}.${extOf(file)}`;
-    const up = await supabase.storage.from('captures').upload(path, file, { contentType: file.type });
+    const up = await uploadCapture(path, file);
     if (up.error) throw up.error;
-    const ins = await supabase.from('steps').insert({
+    const ins = await insertStep({
       id,
       demo_id: demo.id,
       workspace_id: opts.workspaceId,

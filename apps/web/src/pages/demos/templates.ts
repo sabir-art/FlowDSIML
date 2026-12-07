@@ -3,7 +3,7 @@
  * 20261121090000_modeles.sql) décrit chapitres, étapes, bulles, quiz et réglages.
  */
 import type { Json, Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import { copyCapture, stepsWithTemplateImage, templateSetImages, templateStructure, updateStep } from './api';
 
 export type Template = Tables<'demo_templates'>;
 export type TemplateCategory = 'logiciel' | 'procedure' | 'reglementaire' | 'accueil';
@@ -90,29 +90,22 @@ const ext = (p: string) => (/\.(png|jpe?g|webp)$/i.exec(p)?.[1] ?? 'webp').toLow
  * « À capturer ».
  */
 export async function copyTemplateImages(workspaceId: string, demoId: string) {
-  const { data } = await supabase
-    .from('steps')
-    .select('id, options')
-    .eq('demo_id', demoId)
-    .not('options->templateImage', 'is', null);
+  const { data } = await stepsWithTemplateImage(demoId);
   for (const st of data ?? []) {
     const opts = { ...((st.options ?? {}) as Record<string, unknown>) };
     const from = typeof opts.templateImage === 'string' ? opts.templateImage : null;
     if (!from || !from.startsWith(`${workspaceId}/`)) continue;
     const to = `${workspaceId}/${demoId}/${st.id}-${crypto.randomUUID().slice(0, 8)}.${ext(from)}`;
-    const cp = await supabase.storage.from('captures').copy(from, to);
+    const cp = await copyCapture(from, to);
     if (cp.error) continue;
     delete opts.templateImage;
-    await supabase
-      .from('steps')
-      .update({ image_path: to, options: opts as NonNullable<Json> })
-      .eq('id', st.id);
+    await updateStep(st.id, { image_path: to, options: opts as NonNullable<Json> });
   }
 }
 
 /** L26-05 : un modèle « avec captures » range ses images dans son propre dossier (<espace>/templates/<id>/). */
 export async function copyImagesIntoTemplate(workspaceId: string, templateId: string) {
-  const { data } = await supabase.from('demo_templates').select('structure').eq('id', templateId).single();
+  const { data } = await templateStructure(templateId);
   const paths = new Set<string>();
   const st = (data?.structure ?? {}) as {
     chapters?: Array<{ steps?: Array<{ image?: { path?: string } }> }>;
@@ -124,9 +117,8 @@ export async function copyImagesIntoTemplate(workspaceId: string, templateId: st
   for (const from of paths) {
     if (!from.startsWith(`${workspaceId}/`)) continue;
     const to = `${workspaceId}/templates/${templateId}/${++i}.${ext(from)}`;
-    const cp = await supabase.storage.from('captures').copy(from, to);
+    const cp = await copyCapture(from, to);
     if (!cp.error) map[from] = to;
   }
-  if (Object.keys(map).length)
-    await supabase.rpc('template_set_images', { p_template: templateId, p_map: map });
+  if (Object.keys(map).length) await templateSetImages({ p_template: templateId, p_map: map });
 }
