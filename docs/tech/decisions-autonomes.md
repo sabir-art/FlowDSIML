@@ -1270,3 +1270,15 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Raison** : une requête de conteneur demande un élément enveloppant le contenu de la barre, qui casserait les
   sélecteurs des pages (`.demos-main > .fd-page-header > …`, fichier gelé). Aucun texte n'est écrit en dur dans
   `packages/ui`.
+
+## 07/12 · PageHeader : retouches UX (13649830), mise en œuvre
+
+- **Contexte** : la retouche demande le Menu commun pour « Plus d'actions », une barre non collante sur deux lignes
+  et un ordre de rétrécissement (lien, puis informations, puis titre).
+- **Choix** : le menu garde le composant `fd-pop` du PageHeader, restylé dans `navigation.css` comme `.menu-item`
+  (36 px, icône de 16 px, sans contour), avec `role="menu"` et les flèches ; l'ordre de rétrécissement passe par des
+  facteurs `flex-shrink` (lien 1 000, informations 1 000, titre 1), le lien étant masqué (`data-ph-off`) quand il ne
+  peut plus montrer que « … » ; une barre sans action ni information ne passe pas en mode étroit et reste à 56 px,
+  collante. L'e2e `page-header` attend désormais `static` sur deux lignes, `sticky` sur une ligne.
+- **Raison** : `.menu-list` vit dans `apps/web` ; `packages/ui` ne peut pas en dépendre. Le test `page-header` suivait
+  l'ancienne règle « toujours collante », que la décision du 07/12 remplace pour la barre sur deux lignes.
