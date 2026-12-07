@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@flowdsiml/ui';
-import { supabase } from '../lib/supabase';
+import { unsubscribeEmail } from './api';
 import { AuthLayout } from './auth/AuthLayout';
 import { Loading } from '../components/guards';
 
@@ -15,8 +15,7 @@ export function Unsubscribe() {
   const { token = '' } = useParams();
   const [ok, setOk] = useState<boolean | null>(null);
   useEffect(() => {
-    void supabase.functions
-      .invoke<{ ok: boolean }>('notify-email', { body: { action: 'unsubscribe', token } })
+    void unsubscribeEmail(token)
       .then(({ data, error }) => setOk(!error && data?.ok === true))
       .catch(() => setOk(false));
   }, [token]);
