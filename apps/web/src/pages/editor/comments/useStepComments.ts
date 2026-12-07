@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import {
+  closeChannel,
+  commentsOf,
+  deleteStepCommentRow,
+  insertStepCommentRow,
+  listMembers,
+  openChannel,
+  setCommentResolved,
+  updateStepCommentRow,
+} from '../api';
 import { check } from '../../../lib/useAction';
 import { changesChannel } from '../../../lib/channelName';
 
@@ -32,11 +41,7 @@ export function useStepComments(demoId: string, workspaceId: string | undefined,
   const mine = useRef(new Set<string>());
 
   const reload = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('step_comments')
-      .select('*')
-      .eq('demo_id', demoId)
-      .order('created_at', { ascending: true });
+    const { data, error } = await commentsOf(demoId);
     if (!error) setComments(data ?? []);
     setLoading(false);
   }, [demoId]);
@@ -45,8 +50,7 @@ export function useStepComments(demoId: string, workspaceId: string | undefined,
     setLoading(true);
     void reload();
     // Temps réel (best effort) : un collègue commente, résout ou supprime → rafraîchissement + annonce.
-    const channel = supabase
-      .channel(changesChannel(`step_comments:${demoId}`))
+    const channel = openChannel(changesChannel(`step_comments:${demoId}`))
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'step_comments', filter: `demo_id=eq.${demoId}` },
@@ -70,7 +74,7 @@ export function useStepComments(demoId: string, workspaceId: string | undefined,
       )
       .subscribe();
     return () => {
-      void supabase.removeChannel(channel);
+      void closeChannel(channel);
     };
   }, [demoId, reload, myId]);
 
@@ -90,7 +94,7 @@ export function useStepComments(demoId: string, workspaceId: string | undefined,
 
   useEffect(() => {
     if (!workspaceId) return;
-    void supabase.rpc('list_members', { p_workspace: workspaceId }).then(({ data }) => {
+    void listMembers({ p_workspace: workspaceId }).then(({ data }) => {
       const rows = (data ?? []) as CommentAuthor[];
       setAuthors(Object.fromEntries(rows.map((r) => [r.user_id, r])));
     });
@@ -115,28 +119,26 @@ export function useStepComments(demoId: string, workspaceId: string | undefined,
   const add = useCallback(
     async (stepId: string, body: string) => {
       await whenOnline();
-      const row = check(
-        await supabase.from('step_comments').insert({ step_id: stepId, body }).select().single(),
-      );
+      const row = check(await insertStepCommentRow({ step_id: stepId, body }));
       mine.current.add(row.id);
       setComments((list) => (list.some((c) => c.id === row.id) ? list : [...list, row]));
     },
     [whenOnline],
   );
   const update = useCallback(async (id: string, body: string) => {
-    check(await supabase.from('step_comments').update({ body }).eq('id', id));
+    check(await updateStepCommentRow(id, { body }));
     setComments((list) =>
       list.map((c) => (c.id === id ? { ...c, body, updated_at: new Date().toISOString() } : c)),
     );
   }, []);
   const remove = useCallback(async (id: string) => {
     mine.current.add(id);
-    check(await supabase.from('step_comments').delete().eq('id', id));
+    check(await deleteStepCommentRow(id));
     setComments((list) => list.filter((c) => c.id !== id));
   }, []);
   const setResolved = useCallback(
     async (id: string, resolved: boolean) => {
-      check(await supabase.rpc('set_comment_resolved', { p_comment: id, p_resolved: resolved }));
+      check(await setCommentResolved({ p_comment: id, p_resolved: resolved }));
       await reload();
     },
     [reload],

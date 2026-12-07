@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { sandboxLiveAllowed } from '../api';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -121,7 +121,7 @@ export function SandboxPlan({
   useEffect(() => {
     if (!hasLive) return;
     let alive = true;
-    void supabase.rpc('sandbox_live_allowed', { p_ws: demo.workspace_id }).then(({ data, error }) => {
+    void sandboxLiveAllowed({ p_ws: demo.workspace_id }).then(({ data, error }) => {
       if (alive) setLiveAllowed(error ? null : data === true);
     });
     return () => {

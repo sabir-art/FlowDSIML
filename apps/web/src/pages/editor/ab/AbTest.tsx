@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GitBranch } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import { abEnd, abResults, abStart, abUpdate, runningAbTest } from '../api';
 import { formatNumber } from '../../../lib/format';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { useToast } from '../../../components/Toast';
@@ -23,12 +23,7 @@ export function useAbTest(demoId: string) {
   const [counts, setCounts] = useState<AbCounts | null>(null);
   const [view, setView] = useState<'A' | 'B'>('A');
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from('ab_tests')
-      .select('*')
-      .eq('demo_id', demoId)
-      .eq('status', 'running')
-      .maybeSingle();
+    const { data } = await runningAbTest(demoId);
     setTest(data ?? null);
     if (!data) {
       setCounts(null);
@@ -39,7 +34,7 @@ export function useAbTest(demoId: string) {
     void load();
   }, [load]);
   const loadCounts = useCallback(async (t: AbTest, goal?: AbGoal) => {
-    const { data } = await supabase.rpc('ab_results', { p_test: t.id, p_goal: goal ?? t.goal });
+    const { data } = await abResults({ p_test: t.id, p_goal: goal ?? t.goal });
     setCounts((data as unknown as AbCounts) ?? null);
   }, []);
   useEffect(() => {
@@ -120,9 +115,7 @@ export function AbSection({
       const patch = pending.current;
       pending.current = {};
       // Le constructeur de requête ne part qu'une fois attendu
-      void supabase
-        .rpc('ab_update', { p_test: test.id, p_b: patch as AbTest['variant_b'] })
-        .then(() => editor.markDirty());
+      void abUpdate({ p_test: test.id, p_b: patch as AbTest['variant_b'] }).then(() => editor.markDirty());
     }, 700);
   }
 
@@ -131,7 +124,7 @@ export function AbSection({
   async function start() {
     setBusy(true);
     setErr(null);
-    const { error } = await supabase.rpc('ab_start', {
+    const { error } = await abStart({
       p_hotspot: hotspot!.id,
       p_label: t('editor.ab.defaultLabel'),
     });
@@ -153,7 +146,7 @@ export function AbSection({
       goal: p.p_goal ?? test.goal,
       label_b: p.p_label ?? test.label_b,
     });
-    await supabase.rpc('ab_update', { p_test: test.id, ...p });
+    await abUpdate({ p_test: test.id, ...p });
     if (p.p_goal) await ab.loadCounts(test, p.p_goal);
     if (p.p_split) editor.markDirty();
   }
@@ -169,7 +162,7 @@ export function AbSection({
       });
       if (!yes) return;
     }
-    const { error } = await supabase.rpc('ab_end', { p_test: test.id, ...(keep ? { p_keep: keep } : {}) });
+    const { error } = await abEnd({ p_test: test.id, ...(keep ? { p_keep: keep } : {}) });
     if (error) return setErr(error.message);
     if (keep === 'B') await editor.reload();
     editor.markDirty();

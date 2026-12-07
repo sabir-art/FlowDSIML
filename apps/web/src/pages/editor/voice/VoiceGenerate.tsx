@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, Sparkles } from 'lucide-react';
-import { supabase } from '../../../lib/supabase';
+import { removeFiles, signedUrl } from '../api';
 import { AiRequestError, audioLeft, callAi, useAiStatus } from '../../../lib/ai';
 import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../../../assistant/AiAudio';
 import { AudioLine } from './AudioLine';
@@ -106,8 +106,8 @@ export function VoiceGenerate({
   useEffect(
     () => () => {
       ctrl.current?.abort();
-      if (pending.current) void supabase.storage.from('voices').remove([pending.current]);
-      if (pvPath.current) void supabase.storage.from('voices').remove([pvPath.current]);
+      if (pending.current) void removeFiles('voices', [pending.current]);
+      if (pvPath.current) void removeFiles('voices', [pvPath.current]);
     },
     [],
   );
@@ -137,7 +137,7 @@ export function VoiceGenerate({
       setMessage(blocked);
       return setPhase('error');
     }
-    if (res) void supabase.storage.from('voices').remove([res.path]);
+    if (res) void removeFiles('voices', [res.path]);
     pending.current = null;
     setRes(null);
     onRememberVoice(who);
@@ -161,7 +161,7 @@ export function VoiceGenerate({
         c.signal,
       );
       pending.current = r.path;
-      const { data } = await supabase.storage.from('voices').createSignedUrl(r.path, 3600);
+      const { data } = await signedUrl('voices', r.path, 3600);
       setRes({ ...r, url: data?.signedUrl ?? '', raw });
       setPhase('ready');
     } catch (e) {
@@ -193,8 +193,8 @@ export function VoiceGenerate({
         voice,
         speed: 'normal',
       });
-      const { data } = await supabase.storage.from('voices').createSignedUrl(r.path, 3600);
-      if (pvPath.current) void supabase.storage.from('voices').remove([pvPath.current]);
+      const { data } = await signedUrl('voices', r.path, 3600);
+      if (pvPath.current) void removeFiles('voices', [pvPath.current]);
       const url = data?.signedUrl ?? '';
       setPv({ key, path: r.path, url, durationMs: r.durationMs });
       return url || null;
@@ -351,7 +351,7 @@ export function VoiceGenerate({
           }}
           onKeep={() => {
             // Garder l'actuelle : la voix générée est retirée, la voix en place ne bouge pas
-            void supabase.storage.from('voices').remove([res.path]);
+            void removeFiles('voices', [res.path]);
             pending.current = null;
             setRes(null);
             setPhase('idle');

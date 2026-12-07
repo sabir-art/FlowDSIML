@@ -16,7 +16,7 @@ import { pickVoice, useVoiceList } from './useVoiceList';
 import { useToast } from '../../../components/Toast';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { asSettings } from '../types';
-import { supabase } from '../../../lib/supabase';
+import { removeFiles, signedUrl, uploadFile } from '../api';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
@@ -78,7 +78,7 @@ export function VoiceFields({
     setFresh((f) => {
       if (f) {
         URL.revokeObjectURL(f.url);
-        void supabase.storage.from('voices').remove([f.path]);
+        void removeFiles('voices', [f.path]);
       }
       return null;
     });
@@ -90,10 +90,9 @@ export function VoiceFields({
     let live = true;
     setUrl(null);
     if (step.voice_path)
-      void supabase.storage
-        .from('voices')
-        .createSignedUrl(step.voice_path, 3600)
-        .then(({ data }) => live && setUrl(data?.signedUrl ?? null));
+      void signedUrl('voices', step.voice_path, 3600).then(
+        ({ data }) => live && setUrl(data?.signedUrl ?? null),
+      );
     return () => {
       live = false;
     };
@@ -143,12 +142,12 @@ export function VoiceFields({
       onClick: () => {
         undone = true;
         live.current.updateStep(step.id, before);
-        void supabase.storage.from('voices').remove([v.path]);
+        void removeFiles('voices', [v.path]);
       },
     });
     const old = before.voice_path;
     window.setTimeout(() => {
-      if (!undone) void supabase.storage.from('voices').remove([old]);
+      if (!undone) void removeFiles('voices', [old]);
     }, 9000);
   }
 
@@ -165,7 +164,7 @@ export function VoiceFields({
     setErr(null);
     try {
       const path = `${step.workspace_id}/${step.demo_id}/${crypto.randomUUID()}.${ext}`;
-      const up = await supabase.storage.from('voices').upload(path, blob, { contentType: blob.type });
+      const up = await uploadFile('voices', path, blob, blob.type);
       if (up.error) throw up.error;
       if (now || from === 'record') applyVoice({ path, durationMs, from });
       else setFresh({ path, durationMs, from: 'import', url: URL.createObjectURL(blob) });
@@ -183,7 +182,7 @@ export function VoiceFields({
   };
   const keepCurrent = () => {
     if (!fresh) return;
-    void supabase.storage.from('voices').remove([fresh.path]);
+    void removeFiles('voices', [fresh.path]);
     URL.revokeObjectURL(fresh.url);
     setFresh(null);
   };
@@ -219,7 +218,7 @@ export function VoiceFields({
       voice_duration_ms: null,
       options: { ...((step.options ?? {}) as Record<string, unknown>), aiVoice: undefined },
     });
-    void supabase.storage.from('voices').remove([old]);
+    void removeFiles('voices', [old]);
   }
 
   const settings = asSettings(editor.demo!.settings);

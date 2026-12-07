@@ -1,5 +1,5 @@
 import type { Json } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import { downloadFile, uploadFile } from '../api';
 import type { DemoEditor } from '../useDemoEditor';
 import { asLayers } from '../../../lib/layers';
 import { asStepOptions, type HotspotRow, type StepRow } from '../types';
@@ -108,7 +108,7 @@ export function planStep(step: StepRow, hotspots: HotspotRow[], c: FormatChoice)
 
 /** Rendu de l'image dans le nouveau cadre (bandes de la couleur de fond de la démo en Adapter). */
 export async function renderPlan(p: StepPlan, background: string, maxWidth?: number): Promise<Blob> {
-  const dl = await supabase.storage.from('captures').download(p.base.image_path);
+  const dl = await downloadFile('captures', p.base.image_path);
   if (dl.error) throw dl.error;
   const bmp = await createImageBitmap(dl.data);
   const k = maxWidth ? Math.min(1, maxWidth / p.l.tw) : 1;
@@ -141,7 +141,7 @@ export async function applyFormat(
   for (const p of plans) {
     const blob = await renderPlan(p, background);
     const path = `${p.step.workspace_id}/${p.step.demo_id}/${crypto.randomUUID()}.webp`;
-    const up = await supabase.storage.from('captures').upload(path, blob, { contentType: 'image/webp' });
+    const up = await uploadFile('captures', path, blob, 'image/webp');
     if (up.error) throw up.error;
     ready.push({ p, path });
     onProgress?.(++done, plans.length);
