@@ -14,17 +14,24 @@ function tint(name: string) {
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return TINTS[h % TINTS.length]!;
 }
-export function WsLogo({ name, small }: { name: string; small?: boolean }) {
+export function WsLogo({ name, small, checked }: { name: string; small?: boolean; checked?: boolean }) {
   return (
     <span className={`ws-logo ${tint(name)}${small ? ' ws-logo--sm' : ''}`} aria-hidden="true">
       {(name.trim()[0] ?? '?').toUpperCase()}
+      {/* CHOIX-01 (ligne avec avatar) : pastille cochée de 16 px sur la tuile de l'espace choisi */}
+      {checked && (
+        <span className="ws-logo__check">
+          <Check />
+        </span>
+      )}
     </span>
   );
 }
 
 /**
  * CAD-02 : sélecteur de workspace de la maquette (bloc en haut de la barre latérale, toujours visible) :
- * pastille, nom, « Plan … · n membres », menu avec coche sur le workspace actif et « Nouveau workspace ».
+ * pastille, nom, « Plan … · n membres », menu avec « Nouveau workspace ». CHOIX-01 : l'espace actif est un
+ * choix unique (menuitemradio coché), fond teinté et pastille cochée sur sa tuile, sans coche de fin.
  */
 export function WorkspaceSwitcher() {
   const { t } = useTranslation();
@@ -68,10 +75,9 @@ export function WorkspaceSwitcher() {
         items={[
           ...workspaces.map((w) => ({
             label: w.name,
-            icon: <WsLogo name={w.name} small />,
+            icon: <WsLogo name={w.name} small checked={w.id === current.id} />,
             current: w.id === current.id,
-            end:
-              w.id === current.id ? <Check size={16} aria-hidden="true" className="ws-check" /> : undefined,
+            radio: true,
             onSelect: () => {
               if (w.id === current.id) return;
               // Correctif client : un changement d'espace ramène toujours sur Démos du nouvel espace
