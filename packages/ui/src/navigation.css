@@ -159,40 +159,100 @@
     padding: 0;
     font-weight: 600;
   }
-  /* Maquettes à 390 px : l'action principale seule dans la barre (Annuler disparaît) */
-  .fd-page-header__actions:has(> .fd-btn--primary) > .fd-btn:not(.fd-btn--primary) {
+  /* Maquettes à 390 px : l'action principale seule dans la barre (Annuler disparaît). Barre de moins de 600 px :
+     les autres actions passent dans « Plus d'actions » (COMP-01 §12.1), elles ne sont pas masquées */
+  .fd-page-header:not(.fd-page-header--narrow)
+    .fd-page-header__actions:has(> .fd-btn--primary)
+    > .fd-btn:not(.fd-btn--primary) {
     display: none;
   }
 }
-/* Dette du 02/12 (en-tête à 390 px) : sous 600 px, le titre garde sa ligne entière ; le statut ou le compte
-   (after) et les actions de la page passent dessous, sur toute la largeur, au lieu de couper le titre */
-@media (max-width: 599px) {
-  .fd-page-header {
-    flex-wrap: wrap;
-    row-gap: 8px;
-    height: auto;
-    min-height: 56px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-  .fd-page-header > :is(.fd-crumb, .fd-page-header__title) {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .fd-page-header__after {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    min-width: 0;
-    margin-left: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  /* Seulement s'il y a de vraies actions (les outils sont dans la barre mobile sous 1 024 px) */
-  .fd-page-header__actions:has(> :not(.fd-page-header__sep, .fd-page-header__tools)) {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    margin-left: 0;
-  }
+/* Informations secondaires du statut : sur la ligne du titre en largeur normale (même rendu qu'avant) */
+.fd-page-header__info {
+  display: contents;
+}
+
+/* COMP-01 §12.1 (règle du 07/12) : barre de moins de 600 px de large (mesurée sur la barre, classe posée par
+   PageHeader). Deux lignes, sans hauteur fixe ; padding de 12 × 16 px ; filet et barre collante gardés. */
+.fd-page-header--narrow {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+  height: auto;
+  min-height: 56px;
+  padding: 12px 16px;
+}
+/* Ligne 1 : le titre prend toute la largeur, deux lignes au plus puis « … » (titre entier en infobulle) ; il
+   n'est jamais coupé pour laisser de la place à une action */
+.fd-page-header--narrow > :is(.fd-crumb, .fd-page-header__title) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Le statut suit le titre (collé) ; la ligne 1 se termine après lui */
+.fd-page-header--narrow .fd-page-header__after > :not(.fd-page-header__info) {
+  flex: none;
+}
+.fd-page-header--narrow :is(.fd-page-header__title, .fd-crumb__current) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Statut collé au titre ; informations secondaires sur une ligne de 13 px atténuée, coupée par « … » */
+.fd-page-header--narrow .fd-page-header__after {
+  display: contents;
+}
+.fd-page-header--narrow .fd-page-header__info {
+  display: block;
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 400 13px / 1.5 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.fd-page-header--narrow .fd-page-header__info > * + * {
+  margin-left: 8px;
+}
+/* Ligne 2 : les actions à droite, le primaire en dernier, boutons de 40 px au contenu, une seule ligne */
+.fd-page-header--narrow .fd-page-header__actions:has(> :not(.fd-page-header__sep, .fd-page-header__tools)) {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+}
+.fd-page-header--narrow .fd-page-header__actions [data-ph-primary] {
+  order: 2;
+}
+.fd-page-header--narrow .fd-page-header__actions .fd-page-header__more {
+  order: 1;
+}
+.fd-page-header--narrow .fd-page-header__actions :is(.fd-btn, .fd-page-header__more) {
+  flex: none;
+  height: 40px;
+}
+.fd-page-header--narrow .fd-page-header__more {
+  width: 40px;
+  padding: 0;
+}
+/* Ce qui ne tient pas passe dans « Plus d'actions », juste avant le primaire */
+.fd-page-header.is-folded
+  .fd-page-header__actions
+  > :not([data-ph-primary], .fd-page-header__more, .fd-page-header__sep, .fd-page-header__tools) {
+  display: none;
+}
+.fd-page-header__menu {
+  gap: 4px;
+  min-width: 200px;
+}
+.fd-page-header__menu > :is(.fd-btn, a, button) {
+  justify-content: flex-start;
+  width: 100%;
 }
 @media (prefers-reduced-motion: reduce) {
   .fd-crumb__link,
