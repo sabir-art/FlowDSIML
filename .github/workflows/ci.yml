@@ -884,3 +884,11 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/ajout.e2e.cjs | tee /tmp/e2e-ext-ajout.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-ajout.log
+      - name: Capture d'écran de bout en bout (rien n'est envoyé avant « Flouter et envoyer », données personnelles repérées et masquées, métadonnées sans texte, annulation sans envoi)
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/capture.e2e.cjs | tee /tmp/e2e-ext-capture.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-capture.log

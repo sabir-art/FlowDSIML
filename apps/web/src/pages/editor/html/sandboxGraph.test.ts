@@ -9,6 +9,7 @@ import {
   deadLinks,
   sandboxGraph,
 } from './sandboxGraph';
+import { externalLinks } from './ExternalLinks';
 
 const page = (id: string, url: string, links: Array<[string, string]>, ops: unknown[] = []) =>
   ({
@@ -102,6 +103,18 @@ describe('deadLinks (L48-G)', () => {
       ]),
     ];
     expect(deadLinks(ext, null).dead).toEqual([]);
+  });
+  it('un lien du même site signalé par Safe Browsing reste dans « Liens externes », pas en double ici', () => {
+    const flagged = {
+      ...pg(A, 'https://app.acme.example/', [
+        ['a.piege', 'https://app.acme.example/promo', 'Promo'],
+        ['a.ok', 'https://app.acme.example/aide', 'Aide'],
+      ]),
+    } as StepRow;
+    (flagged.html_meta as Record<string, unknown>).security = { blocked: ['https://app.acme.example/promo'] };
+    expect(deadLinks([flagged], null).dead.map((d) => d.label)).toEqual(['Aide']);
+    // Même étape, panneau « Liens externes » : le lien signalé y est, une seule fois
+    expect(externalLinks(flagged).map((l) => l.sel)).toEqual(['a.piege']);
   });
   it('liens laissés volontairement : hors de la liste, dans « ignored »', () => {
     const r = deadLinks(steps, { ignoredLinks: [{ url: 'https://app.acme.example/factures', from: A }] });

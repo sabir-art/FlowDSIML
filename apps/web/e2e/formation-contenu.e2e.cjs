@@ -113,8 +113,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   const items = await todo.locator('li > span').allTextContents();
   ok(
     items.some((x) => x.startsWith('Le titre de la démo est celui par défaut')) &&
-      items.includes('Étape 2 : sans titre, aucune bulle.') &&
-      items.includes('Étape 3 : sans titre, aucune bulle.') &&
+      items.includes('Étape 2\u00a0: sans titre, aucune bulle.') &&
+      items.includes('Étape 3\u00a0: sans titre, aucune bulle.') &&
       items.length === 3 &&
       !items.some((x) => x.startsWith('Étape 1')),
     `n° 5 : « À compléter » liste titre, étapes sans titre et sans bulle (${items.join(' | ')})`,

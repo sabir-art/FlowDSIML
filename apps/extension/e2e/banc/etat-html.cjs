@@ -220,6 +220,8 @@ async function capturer(cas, apres, opts = {}) {
     await cas.gestes(page, x);
   } catch (e) {
     erreur = String(e.message).split('\n')[0];
+    // DEBUG=1 : la pile complète, pour savoir quel geste a échoué
+    if (process.env.DEBUG) console.log(`# ${cas.id} : ${e.stack}`);
   }
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));

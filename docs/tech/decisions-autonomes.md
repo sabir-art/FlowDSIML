@@ -1173,6 +1173,16 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   test vérifie qu'elle suit le jeton. Le fond s'applique à tous les formats (Carré et Vertical compris).
 - **Format choisi non gardé** d'une ouverture à l'autre (comme avant) : pas d'ancienne valeur à convertir.
 
+## 07/12 · Agent A0 : « Auto » par niveau, le morceau manquant
+
+- **Contexte** : la spec (`assistant-agent.md` §2.1, garde 8) demande des règles d'Auto par niveau (Rapide → Haiku,
+  Équilibré → Sonnet, Approfondi → Opus), réglables dans la Console. Elles manquaient à A0.
+- **Choix** : trois règles `fast`, `balanced`, `deep` dans `ai_auto_rules` (migration nouvelle, valeurs par défaut sans
+  écraser un réglage) et dans `DEFAULT_RULES` ; `autoPickLevel` prend la règle du niveau, sinon le remplaçant de L41,
+  puis `fallbackOf` sur un échec. « Le suivant de la liste » (`next`) reste réservé au repli, refusé pour un niveau,
+  côté serveur et côté base.
+- **Raison** : même mécanisme que les règles existantes, aucun modèle écrit en dur dans le code. L'écran de la Console
+  n'affiche pas encore ces trois règles : il attend la maquette de l'UX (aucune UI de l'agent en A0).
 ## 2026-12-03 · Rangement A6 : mises à jour mineures des dépendances
 
 - **Mises à jour faites** (correctifs et mineures, aucune majeure) : `react-router-dom` 7.18.5 → 7.18.7,
@@ -1195,3 +1205,10 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Vérifié** : vérification complète (31 tâches), gardes, 49 tests de scripts ; e2e relancés en local :
   `dashboard`, `partager`, `distribute`, `presentateur-complet`, `html-image`, `a11y`. `html-player` a trois
   vérifications rouges, identiques avec les anciennes versions (mesuré).
+
+## 07/12 · Orbe v4 : seuil de 150 ms seulement au changement d'écran
+
+- **Contexte** : règle UX 3073e0f4, « Mouvement ne s'affiche qu'après 150 ms sans voix ».
+- **Choix** : le seuil vaut pour le changement d'écran, seul déclencheur qui précède une voix d'étape. Le glissement de
+  l'orbe et l'écart d'une zone cliquable restent immédiats ; les 0,6 s au moins valent pour tous.
+- **Raison** : un geste de la personne (glisser) doit répondre tout de suite ; l'écart n'est jamais suivi d'une voix.

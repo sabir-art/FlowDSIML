@@ -68,6 +68,17 @@ Deno.test('corps trop gros ou JSON invalide : refusés avant tout appel', async 
 });
 
 Deno.test(
+  'corps JSON qui n’est pas un objet (null, nombre, texte, liste) : 400, sans aucun appel',
+  async () => {
+    for (const text of ['null', '42', '"démo"', '[]', 'true']) {
+      const { d, log } = deps();
+      assertEquals(await openDemo(text, d), { status: 400, body: { error: 'bad_json' } }, text);
+      assertEquals(log.gate.length, 0, text);
+    }
+  },
+);
+
+Deno.test(
   'identifiant de démo absent ou mal formé : « not_found » après le délai, sans interroger la base',
   async () => {
     for (const body of ['{}', '{"demoId":"../latest"}', '{"demoId":42}']) {

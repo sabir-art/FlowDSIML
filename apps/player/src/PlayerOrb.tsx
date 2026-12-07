@@ -1,7 +1,16 @@
 import '@flowdsiml/orb/orb.css';
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Captions, LoaderCircle, Move, Pause, Play, TriangleAlert, Volume2 } from 'lucide-preact';
+import {
+  ArrowRightLeft,
+  Captions,
+  LoaderCircle,
+  Move,
+  Pause,
+  Play,
+  TriangleAlert,
+  Volume2,
+} from 'lucide-preact';
 import { mountOrb, stageSize, type OrbHandle, type OrbLookName, type OrbState } from '@flowdsiml/orb';
 import type { OrbPlace } from '@flowdsiml/manifest';
 
@@ -30,6 +39,14 @@ export interface PlayerOrbProps {
 }
 
 const POS_KEY = 'fd.orb.pos';
+/** Durée de Mouvement à un changement d'écran (transition du lecteur, dans la borne 0,6–4 s). */
+const SCREEN_CHANGE_MS = 900;
+/**
+ * Règle UX du 07/12 (proposition orbe-v4-integration/mouvement, 3073e0f4) : la Parole passe avant. Au changement
+ * d'écran, Mouvement ne s'affiche qu'après 150 ms sans voix ; si la voix démarre avant, l'orbe passe directement en
+ * Parole. Jamais de Mouvement de quelques millisecondes.
+ */
+const SCREEN_CHANGE_DELAY_MS = 150;
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -101,17 +118,47 @@ export function PlayerOrb(p: PlayerOrbProps) {
   const [avoid, setAvoid] = useState(false);
   const [moving, setMoving] = useState(false);
   /**
-   * État Mouvement : SEUL point de branchement. Déclencheur provisoire (le client choisira un vrai moment
-   * du produit : changement d'étape, changements appliqués par l'assistant…) : le glissement de l'orbe
-   * et l'écart automatique d'une zone cliquable. `hold` : le temps de la glissade, puis l'état d'avant.
+   * État Mouvement : SEUL point de branchement (proposition de l'UX validée par le client,
+   * orbe-v4-integration/mouvement) : changement d'écran (étape suivante ou précédente, page du Sandbox),
+   * le temps de la transition ; glissement de l'orbe ; écart automatique d'une zone cliquable. `hold` :
+   * durée de l'événement, de 0,6 à 4 s, puis l'état d'avant. En mouvement réduit, le moteur ne déplace
+   * pas l'orbe : seul l'éclairage change.
    */
   const moveTimer = useRef(0);
-  const cueMoving = (on: boolean, hold?: number) => {
+  /** Mouvement d'un changement d'écran en attente (150 ms sans voix). */
+  const screenTimer = useRef(0);
+  /** Ce qui a déclenché Mouvement : l'icône `move` est réservée au glissement (arbitrage du chef). */
+  const [moveBy, setMoveBy] = useState<'drag' | 'screen' | 'avoid'>('screen');
+  const moveByRef = useRef(moveBy);
+  const cueMoving = (on: boolean, hold?: number, by: 'drag' | 'screen' | 'avoid' = 'screen') => {
     clearTimeout(moveTimer.current);
+    clearTimeout(screenTimer.current);
     setMoving(on);
-    if (on && hold) moveTimer.current = window.setTimeout(() => setMoving(false), hold);
+    if (on) {
+      moveByRef.current = by;
+      setMoveBy(by);
+    }
+    if (on && hold)
+      moveTimer.current = window.setTimeout(() => setMoving(false), Math.min(4000, Math.max(600, hold)));
   };
-  useEffect(() => () => clearTimeout(moveTimer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(moveTimer.current);
+      clearTimeout(screenTimer.current);
+    },
+    [],
+  );
+  // Changement d'écran : Mouvement pendant la transition du lecteur (pas au premier affichage)
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    // La voix de l'étape qui démarre dans les 150 ms annule l'attente (événement `playing`)
+    clearTimeout(screenTimer.current);
+    screenTimer.current = window.setTimeout(() => cueMoving(true, SCREEN_CHANGE_MS), SCREEN_CHANGE_DELAY_MS);
+  }, [p.stepId]);
   const host = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const orb = useRef<OrbHandle | null>(null);
@@ -148,6 +195,9 @@ export function PlayerOrb(p: PlayerOrbProps) {
     const on: Record<string, () => void> = {
       playing: () => {
         clear();
+        // La voix joue vraiment : Parole prend le relais d'un Mouvement de changement d'écran, affiché ou en attente
+        clearTimeout(screenTimer.current);
+        if (moveByRef.current !== 'drag') cueMoving(false);
         userPaused.current = false;
         voice.current = voice.current ?? levelOf(a);
         orb.current?.update({ voice: voice.current });
@@ -276,7 +326,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
       );
       const hit = zones.some((z) => overlaps(r, z));
       setAvoid((was) => {
-        if (was !== hit) cueMoving(true, 900);
+        if (was !== hit) cueMoving(true, 900, 'avoid');
         return hit;
       });
     };
@@ -306,7 +356,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
     const d = drag.current;
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
-    if (!d.moved) cueMoving(true);
+    if (!d.moved) cueMoving(true, undefined, 'drag');
     d.moved = true;
     setDragAt({
       x: Math.min(Math.max(0, e.clientX - d.dx), innerWidth - size),
@@ -340,7 +390,9 @@ export function PlayerOrb(p: PlayerOrbProps) {
     shown === 'error'
       ? TriangleAlert
       : shown === 'moving'
-        ? Move
+        ? moveBy === 'drag'
+          ? Move
+          : ArrowRightLeft
         : shown === 'paused'
           ? Pause
           : shown === 'connecting'

@@ -196,7 +196,7 @@ const r = (b) => ({
     ok(
       off.every((x) => x === 'true') &&
         (await page.locator('.fd-tooltip').innerText()) ===
-          'Accès sur invitation : invitez les personnes depuis Accès.' &&
+          'Accès sur invitation\u00a0: invitez les personnes depuis Accès.' &&
         (await tipSeen(page)),
       `${tag} · « Sur invitation » : envoi grisé (aria-disabled), raison visible dans l’infobulle`,
     );

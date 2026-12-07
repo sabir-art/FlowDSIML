@@ -1,8 +1,10 @@
 // L41 étape 4 : menu de l'assistant, Auto, repli, contrôle du modèle demandé ; actions de la Console.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import {
+  AGENT_LEVELS,
   DEFAULT_RULES,
   autoPick,
+  autoPickLevel,
   fallbackOf,
   replacementOf,
   workspaceMenu,
@@ -210,6 +212,60 @@ Deno.test(
     );
     assertEquals(fb.status, 200);
     assertEquals(x.labels.at(-1), 'Auto · modèle indisponible | le suivant de la liste | Claude Haiku');
+  },
+);
+
+Deno.test('agent A0 : Auto par niveau, règles présentes, même liste que packages/core', async () => {
+  const core = await import('../../../../packages/core/src/agent/effort.ts');
+  assertEquals([...AGENT_LEVELS], [...core.AGENT_LEVELS]);
+  // Garde 8 : une règle par niveau, un modèle de texte du catalogue
+  assertEquals(
+    AGENT_LEVELS.map((l) => DEFAULT_RULES[l]),
+    ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
+  );
+  const all = menuOf(
+    [
+      { model: 'claude-sonnet-5-5', position: 1, proposed: true, tag: 'recommended' },
+      { model: 'claude-opus-5-5', position: 2, proposed: true, tag: 'recommended' },
+      { model: 'claude-haiku-5-5', position: 3, proposed: true, tag: 'none' },
+    ],
+    ALL,
+  );
+  assertEquals(
+    AGENT_LEVELS.map((l) => autoPickLevel(DEFAULT_RULES, all, l)),
+    ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
+  );
+  // Modèle du niveau absent du menu de l'espace : le remplaçant (premier Recommandé), puis le repli sur échec
+  const noHaiku = all.filter((m) => m.id !== 'claude-haiku-5-5');
+  assertEquals(autoPickLevel(DEFAULT_RULES, noHaiku, 'fast'), 'claude-sonnet-5-5');
+  assertEquals(fallbackOf(DEFAULT_RULES, noHaiku, 'claude-sonnet-5-5'), 'claude-opus-5-5');
+  assertEquals(autoPickLevel(DEFAULT_RULES, [], 'deep'), null);
+  // Règle réglée dans la Console
+  assertEquals(
+    autoPickLevel({ ...DEFAULT_RULES, deep: 'claude-sonnet-5-5' }, all, 'deep'),
+    'claude-sonnet-5-5',
+  );
+});
+
+Deno.test(
+  'agent A0 : console_auto_rule_set accepte les règles par niveau, « le suivant » refusé',
+  async () => {
+    const x = deps();
+    const r = await consoleAction(
+      { action: 'console_auto_rule_set', rule: 'fast', model: 'claude-sonnet-5-5' },
+      x.d,
+    );
+    assertEquals([r.status, (r.body.result as Record<string, unknown>).old], [200, 'claude-haiku-5-5']);
+    assertEquals(x.labels.at(-1), 'Auto · agent, Rapide | Claude Haiku | Claude Sonnet');
+    assertEquals(
+      (await consoleAction({ action: 'console_auto_rule_set', rule: 'deep', model: 'next' }, x.d)).body.error,
+      'BAD_MODEL',
+    );
+    assertEquals(
+      (await consoleAction({ action: 'console_auto_rule_set', rule: 'ultra', model: 'claude-opus-5-5' }, x.d))
+        .body.error,
+      'BAD_RULE',
+    );
   },
 );
 

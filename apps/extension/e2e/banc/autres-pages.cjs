@@ -284,18 +284,25 @@ async function finDeSerie(page, x, n, ms = 90000) {
           );
         await panel.getByRole('button', { name: 'Choisir les pages' }).click();
         await panel.getByRole('checkbox', { name: 'Questions fréquentes' }).uncheck();
+        // Banc ralenti pendant cette passe : la série dure assez pour qu'« Arrêter » soit cliquable
+        await fetch(`${BANC}/__lent?ms=1500`);
         await panel.getByRole('button', { name: /^Capturer 3 pages/ }).click();
         // Arrêter dès que la série a commencé (avant qu'elle ne finisse seule)
         const stop = page.getByRole('button', { name: 'Arrêter' });
         await stop.waitFor({ timeout: 10000 });
         await stop.click();
+        await fetch(`${BANC}/__lent?ms=0`);
         await panel.waitFor();
         const st = sp(await panel.innerText());
-        const k = Number(st.match(/Arrêté : (\d+) pages ajoutées/)?.[1] ?? -1);
-        const r = Number(st.match(/(\d+) restent à capturer/)?.[1] ?? -1);
+        const k = Number(st.match(/Arrêté : (\d+) pages? ajoutées?/)?.[1] ?? -1);
+        const r = Number(st.match(/(\d+) (?:reste|restent) à capturer/)?.[1] ?? -1);
+        // Pluriels (§20) : 0 et 1 au singulier en français, jamais « 0 pages » ni « 1 restent »
+        const accord =
+          new RegExp(`Arrêté : ${k} ${k > 1 ? 'pages ajoutées' : 'page ajoutée'}`).test(st) &&
+          new RegExp(`${r} ${r > 1 ? 'restent' : 'reste'} à capturer`).test(st);
         ok(
-          k >= 0 && r >= 1 && k + r === 3 && (await x.pages(3 + k)) && (await badge()) === r,
-          `5. Arrêter : « Arrêté : ${k} pages ajoutées », ${r} restent ; pages gardées, badge ${r}`,
+          k >= 0 && r >= 1 && k + r === 3 && accord && (await x.pages(3 + k)) && (await badge()) === r,
+          `5. Arrêter : « ${st.match(/Arrêté : [^.]*?(?= \d+ (?:reste|restent))/)?.[0] ?? st.slice(0, 60)} », ${r} à capturer, accordés ; pages gardées, badge ${r}`,
         );
         // 10. 390 px
         await page.setViewportSize({ width: 390, height: 844 });
@@ -472,8 +479,11 @@ async function finDeSerie(page, x, n, ms = 90000) {
     ok(
       /Pages du site pas encore dans la démo/.test(a.list) &&
         /Questions fréquentes Décochée lors de la capture/.test(a.list) &&
-        /liens ignorés par sécurité \(.+\)\. Les visiteurs y verront « Page non disponible »\./.test(a.list),
-      `9. « Voir la page manquante » : liste et raisons (${a.list.slice(0, 160)})`,
+        /4 liens ignorés par sécurité \(.+\)\. Les visiteurs y verront « Page non disponible »\./.test(
+          a.list,
+        ) &&
+        !/Notre partenaire|autre site/.test(a.list),
+      `9. « Voir la page manquante » : liste et raisons, 4 liens ignorés, jamais un autre site (${a.list.slice(0, 160)})`,
     );
     const c = await plan({ ...envoi.demo.sandbox, skipped: [] }, 'complet');
     ok(
@@ -594,6 +604,9 @@ async function finDeSerie(page, x, n, ms = 90000) {
       const r = await g
         .evaluate((sec) => ({
           titre: sec.querySelector('h2')?.textContent,
+          // Icône shield de Lucide, reconnue à son tracé
+          icone: /M20 13c0 5-3\.5/.test(sec.querySelector('.gi svg')?.innerHTML ?? '') ? 'shield' : 'autre',
+          lignes: [...sec.querySelectorAll('.na-row')].map((l) => l.innerText.replace(/\s+/g, ' ')),
           cnt: sec.querySelector('.cnt')?.textContent,
           texte: sec.innerText.replace(/\s+/g, ' '),
         }))
@@ -602,10 +615,12 @@ async function finDeSerie(page, x, n, ms = 90000) {
         r &&
           r.titre === 'Liens ignorés par sécurité' &&
           r.cnt === '1' &&
-          /Se déconnecter \(déconnexion\)/.test(r.texte) &&
+          r.lignes.join('|') === 'Se déconnecter déconnexion' &&
+          !/lien ignoré par sécurité/.test(r.lignes.join(' ')) &&
+          r.icone === 'shield' &&
           !/partenaire/i.test(r.texte) &&
           (await review.getByRole('region', { name: 'Pages du site non ajoutées' }).count()) === 0,
-        `Vérifier : une déconnexion seule donne « Liens ignorés par sécurité (1) », sans page ni autre site (${JSON.stringify(r)})`,
+        `Vérifier : une déconnexion seule donne « Liens ignorés par sécurité (1) », icône shield, les liens seulement (sans sous-titre répété), sans page ni autre site (${JSON.stringify(r)})`,
       );
       if (SHOTS) await review.screenshot({ path: `${SHOTS}/autres-pages-liens-seuls.png`, fullPage: true });
     },

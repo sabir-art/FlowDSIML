@@ -312,19 +312,21 @@ export function wireLinked(
             'div',
             {},
             el('p', {}, bold(tr('lkDone', { k: sr.passAdded }, sr.passAdded))),
-            el('p', { class: 'help' }, tr('lkDoneHelp', { t: info.pages })),
+            el('p', { class: 'help' }, tr('lkDoneHelp', { t: info.pages }, info.pages)),
           ),
         ),
       );
       (body.querySelector('.st svg') as SVGElement).classList.add('ok');
       if (sr.rest.length)
-        foot.append(secondary(tr('lkNext', { r: sr.rest.length }), () => void act('fd:linked-next')));
+        foot.append(
+          secondary(tr('lkNext', { r: sr.rest.length }, sr.rest.length), () => void act('fd:linked-next')),
+        );
       foot.append(primary(s.lkReview, o.onReview, Send));
     } else if (sr?.status === 'stopped') {
       const r = sr.queue.length - sr.i;
       body.append(
-        el('p', {}, bold(tr('lkStopped', { k: sr.passAdded }))),
-        el('p', { class: 'help' }, tr('lkStoppedHelp', { r })),
+        el('p', {}, bold(tr('lkStopped', { k: sr.passAdded }, sr.passAdded))),
+        el('p', { class: 'help' }, tr('lkStoppedHelp', { r }, r)),
       );
       foot.append(
         el(
@@ -348,7 +350,7 @@ export function wireLinked(
         'div',
         { class: 'st' },
         icon(CircleAlert, 18),
-        el('p', {}, bold(tr('lkErrorAdded', { k: sr.passAdded })), ' ', msg),
+        el('p', {}, bold(tr('lkErrorAdded', { k: sr.passAdded }, sr.passAdded)), ' ', msg),
       );
       (st.firstChild as SVGElement).classList.add('ko');
       body.append(st);

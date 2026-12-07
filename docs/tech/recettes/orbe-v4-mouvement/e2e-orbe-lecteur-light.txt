@@ -1,0 +1,42 @@
+ok - lecteur Bulle : pas d’orbe, three.js jamais chargé
+ok - orbe affichée, Aura en clair, three.js chargé à la demande (1 requête)
+ok - les boutons de voix de la barre et la ligne de la bulle laissent la place à l’orbe
+ok - 72 px, à 24 px du bord droit, sur la barre, halo entier au-dessus du bas ({"w":72,"right":24,"dy":-8,"halo":1})
+ok - Sous-titres : bouton rond de 28 px, concentrique à la gélule ({"rayon":"999px","w":28,"bout":4,"haut":4})
+ok - orbe à droite : pastille à sa gauche, entière ({"pill":true,"cc":true,"side":"gauche","x":[1062,1176]})
+ok - focus : pastille du temps à gauche (0:00 / 0:03)
+ok - Entrée : la voix parle, « La voix off parle — mettre en pause », aria-pressed
+ok - Parole : niveau de la voix lu par l’analyseur (0.735)
+ok - Espace : pause, « Voix off en pause — reprendre la lecture », icône Pause
+ok - touche C : sous-titres masqués
+ok - un seul canvas WebGL vivant
+ok - boucle arrêtée onglet caché, reprise au retour ({"vis":true,"hid":false,"back":true})
+ok - aucune erreur ()
+ok - Nacre en clair ; orbe d’origine en sombre
+ok - sans WebGL : globe CSS, le bouton marche, aucune erreur ()
+ok - three.js bloqué : globe CSS, le bouton marche, aucune erreur ()
+ok - mouvement réduit : déplacement et écrasement nuls (x 0.0000, y 0.0000, sx-sy 0.0000)
+ok - 390 px : 48 px à 16 px du bord, sur la ligne des sous-titres, sans chevauchement ({"w":48,"right":16,"controls":false,"cc":false,"center":0.25,"over":0})
+ok - 390 px : pastille et Sous-titres entiers dans la fenêtre ({"pill":true,"cc":true,"side":"gauche","x":[196,318]})
+ok - 390 px, orbe glissé à gauche : pastille à sa droite, entière ({"pill":true,"cc":true,"side":"droite","x":[66,188]})
+ok - clair : au plus 3 flashs par seconde ({"globe":{"perSecond":0,"maxStep":0.024},"block":{"perSecond":1,"maxStep":0.181},"frames":1200})
+ok - sombre : au plus 3 flashs par seconde ({"globe":{"perSecond":0,"maxStep":0.024},"block":{"perSecond":1,"maxStep":0.182},"frames":1200})
+ok - changement d’écran : icône neutre arrow-right-left dans la pastille (lucide lucide-arrow-right-left)
+ok - étape suivante sans voix : Mouvement après 164 ms (de 150 à 250), pendant 901 ms (0,6 s au moins), puis l’état d’avant (stopped > flèche droite > moving > stopped)
+ok - pause, reprise, sous-titres, survol : aucun Mouvement (speaking > paused)
+ok - 5 changements d’étape en 2 s : un seul Mouvement, un seul canvas (stopped > moving > stopped)
+ok - mouvement réduit · étape suivante sans voix : Mouvement après 165 ms (de 150 à 250), pendant 900 ms (0,6 s au moins), puis l’état d’avant (stopped > flèche droite > moving > stopped)
+ok - mouvement réduit : l’orbe ne se déplace pas, seul l’éclairage change (0.000, 0.000, 0.000, 0.000, 0.000)
+ok - étape à voix automatique (voix à 29 ms) : aucun Mouvement, directement la Parole (stopped > flèche droite > audio:playing > speaking)
+ok - glisser l’orbe : état Mouvement
+ok - glissement : icône move (lucide lucide-move)
+ok - zone cliquable sous l’orbe : il glisse seul en bas à gauche ({"left":24,"bottom":true,"hit":false})
+ok - orbe à gauche : pastille à sa droite, entière ({"pill":true,"cc":true,"side":"droite","x":[104,218]})
+ok - orbe « auto » : place automatique, ni sur la carte, ni sur son bouton, ni sur la barre ({"l":1184,"t":643,"r":20,"b":-106,"surContenu":false})
+ok - orbe « top-left » : au coin de la zone du lecteur, à 16 px, ni sur la carte, ni sur son bouton, ni sur la barre ({"l":16,"t":16,"r":1188,"b":521,"surContenu":false})
+ok - coin choisi : le visiteur peut toujours glisser l'orbe (200, 160)
+ok - orbe : la touche M coupe puis rétablit le son (true, false)
+ok - orbe « bottom-right » : au coin de la zone du lecteur, à 16 px, ni sur la carte, ni sur son bouton, ni sur la barre ({"l":1188,"t":521,"r":16,"b":16,"surContenu":false})
+ok - lecteur « orb » : bouton muet après le filet, puis globe et plein écran, aria-pressed et touche M synchronisés ([{"pressed":"false","tip":"Couper le son","muted":false},{"pressed":"true","tip":"Activer le son","muted":true},{"pressed":"false","tip":"Couper le son","muted":false}])
+ok - lecteur « bubble » : bouton muet après le filet, puis globe et plein écran, aria-pressed et touche M synchronisés ([{"pressed":"false","tip":"Couper le son","muted":false},{"pressed":"true","tip":"Activer le son","muted":true},{"pressed":"false","tip":"Couper le son","muted":false}])
+ok - lecteur « bar » : bouton muet après le filet, puis globe et plein écran, aria-pressed et touche M synchronisés ([{"pressed":"false","tip":"Couper le son","muted":false},{"pressed":"true","tip":"Activer le son","muted":true},{"pressed":"false","tip":"Couper le son","muted":false}])

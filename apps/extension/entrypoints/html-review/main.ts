@@ -17,6 +17,7 @@ import {
   ExternalLink,
   EyeOff,
   FileX,
+  Shield,
   Files,
   Info,
   PanelTop,
@@ -762,7 +763,14 @@ function notAddedSection(): HTMLElement | null {
       ),
     ),
   );
-  if (ignored.length)
+  // Liens seuls : le titre du groupe les annonce déjà, on liste seulement les liens et leur raison
+  if (onlyLinks)
+    rows.push(
+      ...ignored.map((i) =>
+        h('li', { class: 'na-row' }, h('b', {}, i.title), h('span', { class: 'mu' }, names[i.reason])),
+      ),
+    );
+  else if (ignored.length)
     rows.push(
       h(
         'li',
@@ -781,7 +789,7 @@ function notAddedSection(): HTMLElement | null {
     h(
       'div',
       { class: 'gh2 gr' },
-      h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(FileX, 20)),
+      h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(onlyLinks ? Shield : FileX, 20)),
       h(
         'div',
         { class: 'tx' },
