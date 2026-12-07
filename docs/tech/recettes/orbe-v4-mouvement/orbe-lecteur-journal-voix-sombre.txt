@@ -1,4 +1,4 @@
-    -7 ms  stopped
+    -1 ms  stopped
      0 ms  flèche droite
-    39 ms  audio:playing
-    43 ms  speaking
+    30 ms  audio:playing
+    34 ms  speaking

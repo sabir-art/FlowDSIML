@@ -27,7 +27,8 @@ règle (clair) :
 ```
 
 Avant la règle (605b2908 seul), Mouvement s'affichait de 10 à 31 ms, soit quelques dizaines de ms, presque invisible.
-Sans voix, l'e2e mesure Mouvement après 168 ms, pendant 901 ms, puis l'état d'avant (et de même en mouvement réduit).
+Sans voix, l'e2e mesure Mouvement après 164 ms, pendant 901 ms, puis l'état d'avant ; en mouvement réduit, après
+165 ms, pendant 900 ms (seuil vérifié entre 150 et 250 ms dans les deux modes, globe chargé).
 
 `orbe-lecteur-voix-parole.png` / `-sombre.png` : le lecteur juste après, en Parole.
 

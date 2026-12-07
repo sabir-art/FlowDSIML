@@ -503,7 +503,8 @@ const waitGl = (p, v) =>
       },
     );
     await x.p.locator('.p-orb-btn').waitFor();
-    if (!reduced) await waitGl(x.p, 'on');
+    // Globe prêt dans les deux modes : la mesure du seuil ne compte pas le chargement de three.js
+    await waitGl(x.p, 'on');
     // Journal des états de l'orbe, horodatés dans la page
     await x.p.evaluate(() => {
       const o = document.querySelector('.p-orb');
@@ -553,8 +554,13 @@ const waitGl = (p, v) =>
     // Règle UX 3073e0f4 : sans voix, Mouvement après 150 ms, puis 0,6 s au moins
     const delay = Math.round(log[i].t - log.find((e) => e.s === 'flèche droite').t);
     ok(
-      delay >= 150 && ms >= 600 && ms <= 4000 && log[j].s === 'stopped' && log[0].s === 'stopped',
-      `${reduced ? 'mouvement réduit · ' : ''}étape suivante sans voix : Mouvement après ${delay} ms (150 au moins), pendant ${ms} ms (0,6 s au moins), puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
+      delay >= 150 &&
+        delay < 250 &&
+        ms >= 600 &&
+        ms <= 4000 &&
+        log[j].s === 'stopped' &&
+        log[0].s === 'stopped',
+      `${reduced ? 'mouvement réduit · ' : ''}étape suivante sans voix : Mouvement après ${delay} ms (de 150 à 250), pendant ${ms} ms (0,6 s au moins), puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
     );
     if (!reduced) {
       // Plan de recette, point 4 : pause, reprise, sous-titres (C), survol : aucun Mouvement
