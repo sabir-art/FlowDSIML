@@ -6,7 +6,7 @@ ok - Sous-titres : bouton rond de 28 px, concentrique à la gélule ({"rayon":"9
 ok - orbe à droite : pastille à sa gauche, entière ({"pill":true,"cc":true,"side":"gauche","x":[1062,1176]})
 ok - focus : pastille du temps à gauche (0:00 / 0:03)
 ok - Entrée : la voix parle, « La voix off parle — mettre en pause », aria-pressed
-ok - Parole : niveau de la voix lu par l’analyseur (0.745)
+ok - Parole : niveau de la voix lu par l’analyseur (0.744)
 ok - Espace : pause, « Voix off en pause — reprendre la lecture », icône Pause
 ok - touche C : sous-titres masqués
 ok - un seul canvas WebGL vivant
@@ -22,12 +22,12 @@ ok - 390 px, orbe glissé à gauche : pastille à sa droite, entière ({"pill":t
 ok - clair : au plus 3 flashs par seconde ({"globe":{"perSecond":0,"maxStep":0.024},"block":{"perSecond":1,"maxStep":0.181},"frames":1200})
 ok - sombre : au plus 3 flashs par seconde ({"globe":{"perSecond":0,"maxStep":0.024},"block":{"perSecond":1,"maxStep":0.181},"frames":1200})
 ok - changement d’écran : icône neutre arrow-right-left dans la pastille (lucide lucide-arrow-right-left)
-ok - étape suivante sans voix : Mouvement après 173 ms (150 au moins), pendant 901 ms (0,6 s au moins), puis l’état d’avant (stopped > flèche droite > moving > stopped)
+ok - étape suivante sans voix : Mouvement après 168 ms (de 150 à 250), pendant 901 ms (0,6 s au moins), puis l’état d’avant (stopped > flèche droite > moving > stopped)
 ok - pause, reprise, sous-titres, survol : aucun Mouvement (speaking > paused)
 ok - 5 changements d’étape en 2 s : un seul Mouvement, un seul canvas (stopped > moving > stopped)
-ok - mouvement réduit · étape suivante sans voix : Mouvement après 411 ms (150 au moins), pendant 900 ms (0,6 s au moins), puis l’état d’avant (stopped > flèche droite > moving > stopped)
+ok - mouvement réduit · étape suivante sans voix : Mouvement après 170 ms (de 150 à 250), pendant 901 ms (0,6 s au moins), puis l’état d’avant (stopped > flèche droite > moving > stopped)
 ok - mouvement réduit : l’orbe ne se déplace pas, seul l’éclairage change (0.000, 0.000, 0.000, 0.000, 0.000)
-ok - étape à voix automatique (voix à 39 ms) : aucun Mouvement, directement la Parole (stopped > flèche droite > audio:playing > speaking)
+ok - étape à voix automatique (voix à 30 ms) : aucun Mouvement, directement la Parole (stopped > flèche droite > audio:playing > speaking)
 ok - glisser l’orbe : état Mouvement
 ok - glissement : icône move (lucide lucide-move)
 ok - zone cliquable sous l’orbe : il glisse seul en bas à gauche ({"left":24,"bottom":true,"hit":false})
