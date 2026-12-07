@@ -1183,3 +1183,25 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   côté serveur et côté base.
 - **Raison** : même mécanisme que les règles existantes, aucun modèle écrit en dur dans le code. L'écran de la Console
   n'affiche pas encore ces trois règles : il attend la maquette de l'UX (aucune UI de l'agent en A0).
+## 2026-12-03 · Rangement A6 : mises à jour mineures des dépendances
+
+- **Mises à jour faites** (correctifs et mineures, aucune majeure) : `react-router-dom` 7.18.5 → 7.18.7,
+  `uqr` 0.1.2 → 0.1.3, `tldts` 7.4.19 → 7.6.4 (liste des suffixes de domaines), `@types/react` 19.3.0 → 19.3.3,
+  `@axe-core/playwright` 4.14.0 → 4.14.1, `prettier` 3.10.1 → 3.10.2 (ne reformate aucun fichier),
+  `turbo` 2.11.11 → 2.11.13, `typescript-eslint` 8.73 → 8.74.
+- **Laissées de côté, avec la raison** :
+  - toutes les majeures (Tiptap 3, Vite 8, Vitest 5, TypeScript 7, ESLint 10, i18next 27, lucide 1, jsdom 31…) :
+    une par une, décision du propriétaire (bilan, section 6) ;
+  - `playwright` 1.63 → 1.65 : change la version de Chromium, donc l'instantané des styles et les navigateurs de
+    la CI ; à faire seul, avec une nouvelle référence de l'instantané ;
+  - `@supabase/supabase-js` 2.119 → 2.120 : partagé avec l'extension, que le dev modifie (webcam) ;
+  - `three`, `pdfkit`, `wxt` : versions 0.x, où une « mineure » peut casser ; `pdfkit` et `wxt` sont en plus dans
+    les zones de la webcam.
+- **Alerte de sécurité connue, non corrigée ici** : `pnpm audit` signale `i18next` (gravité moyenne, corrigée en
+  26.3.4). Le correctif demande une version majeure (25 → 26), donc une décision. L'app ne passe à i18next que
+  ses propres fichiers de traduction, pas de données d'utilisateurs.
+- **`packages/ui/package.json`** : `pnpm update` avait aussi réordonné des lignes ; remis dans l'ordre d'origine,
+  une seule ligne change.
+- **Vérifié** : vérification complète (31 tâches), gardes, 49 tests de scripts ; e2e relancés en local :
+  `dashboard`, `partager`, `distribute`, `presentateur-complet`, `html-image`, `a11y`. `html-player` a trois
+  vérifications rouges, identiques avec les anciennes versions (mesuré).
