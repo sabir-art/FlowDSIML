@@ -232,12 +232,15 @@
 .fd-page-header--narrow .fd-page-header__actions .fd-page-header__more {
   order: 1;
 }
+/* Boutons de 40 px au moins (cible de 44 px) : un bouton plus bas monte à 40 px ; un contrôle de 44 px (anneau de
+   la prise en main) garde sa cible */
 .fd-page-header--narrow .fd-page-header__actions :is(.fd-btn, .fd-page-header__more) {
   flex: none;
-  height: 40px;
+  min-height: 40px;
 }
 .fd-page-header--narrow .fd-page-header__more {
   width: 40px;
+  height: 40px;
   padding: 0;
 }
 /* Ce qui ne tient pas passe dans « Plus d'actions », juste avant le primaire */
