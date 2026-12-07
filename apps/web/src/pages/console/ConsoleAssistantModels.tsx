@@ -5,6 +5,7 @@ import { Select } from '@flowdsiml/ui';
 import { useToast } from '../../components/Toast';
 import { useConsoleRole } from './shared';
 import { type Provider, PROVIDER_LABEL, consoleAi } from './consoleAi';
+import './console-ai-assistant.css';
 
 type Tag = 'none' | 'recommended' | 'beta';
 interface AsstRow {
