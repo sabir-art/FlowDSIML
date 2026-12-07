@@ -243,8 +243,8 @@ importers:
   packages/core:
     dependencies:
       tldts:
-        specifier: 7.4.19
-        version: 7.4.19
+        specifier: 7.6.4
+        version: 7.6.4
     devDependencies:
       jsdom:
         specifier: ^26.1.0
@@ -3431,8 +3431,8 @@ packages:
     resolution: {integrity: sha512-WMi/OQ2axVTf/ykqCQgXiIct+mSQDFdH2fkwhPwgEwvJ1kSzZRiinb0zF2Xb8u4+OqPChmyI6MEu4EezNJz+FQ==}
     hasBin: true
 
-  tldts@7.4.19:
-    resolution: {integrity: sha512-48dH6aSpQnpbzDUc4vIQZ1VjB8tkK+e8c1yx05/SZK+rkssgjEOlxDd/yU8/a4vGYQ9vRgJr9dwMq9TJ0b3X2Q==}
+  tldts@7.6.4:
+    resolution: {integrity: sha512-wp+ZdvQyov404xynNcjbXoJyeGM28W/aCwMmry/rJ+Y0SsObukJYkWwuxWGbNpIjeqMaEbNUtXPNtPPfI5cTFA==}
     hasBin: true
 
   tmp@0.2.5:
@@ -6802,7 +6802,7 @@ snapshots:
     dependencies:
       tldts-core: 7.4.19
 
-  tldts@7.4.19:
+  tldts@7.6.4:
     dependencies:
       tldts-core: 7.4.19
 
