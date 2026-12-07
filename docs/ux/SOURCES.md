@@ -59,3 +59,9 @@ réduction possible est de ne garder que les pages `-clair-1440` des dossiers `r
 
 Avant chaque lot visuel, le lead recopie ici les specs et maquettes du lot. L'idéal est que la
 branche UX reparte régulièrement de `main` (voir `docs/tech/audit-architecture.md`, problème 5.2).
+
+## Ajouts de la branche UX depuis la copie (à reprendre sur `main` avec le lot concerné)
+
+| Date | Fichiers | Lot | Rôle |
+|---|---|---|---|
+| 07/12/2026 | `maquettes/refonte/l41-auto-par-niveau/auto-par-niveau.html` et ses 5 PNG | L41 §4 (Auto par niveau) | Bloc « Ce que fait « Auto » » de la Console : une règle par effort (Rapide, Équilibré, Approfondi), repli, modèle non proposé ; aperçu du menu Modèle et effort ; clair et sombre |
