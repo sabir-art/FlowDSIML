@@ -9,13 +9,14 @@
  *  5. un seul canvas WebGL par page ; aucune boucle onglet caché ;
  *  6. 390 px : l'orbe ne chevauche ni la barre ni les sous-titres ;
  *  7. la zone cliquable de l'étape passe sous l'orbe : il glisse seul en bas à gauche (Mouvement).
- * Données fictives. Usage : node e2e/orbe-lecteur.e2e.cjs [SHOTS_DIR=…]
+ * Données fictives. Usage : [SHOTS_DIR=…] [THEME=dark] node e2e/orbe-lecteur.e2e.cjs
  */
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const SHOTS = process.env.SHOTS_DIR;
+const { THEME, sfx } = require('./_theme.cjs');
 const PID = '0b5c1f0e-0000-4000-8000-0000000000e1';
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
@@ -77,7 +78,8 @@ async function open(b, m, o = {}) {
   const ctx = await b.newContext({
     viewport: o.viewport ?? { width: 1280, height: 800 },
     locale: 'fr-FR',
-    colorScheme: o.dark ? 'dark' : 'light',
+    // Thème des captures (THEME=dark) sauf quand le test fixe lui-même le thème
+    colorScheme: (o.dark ?? THEME === 'dark') ? 'dark' : 'light',
     reducedMotion: o.reduced ? 'reduce' : 'no-preference',
   });
   if (o.sound) await ctx.addInitScript(() => sessionStorage.setItem('fd.voice.sound', '1'));
@@ -173,7 +175,9 @@ const waitGl = (p, v) =>
   }
 
   // ===== 1. Orbe, Aura par défaut en clair =====
-  const { ctx, p, errors, three } = await open(b, manifest({ captions: true, player: 'orb' }));
+  const { ctx, p, errors, three } = await open(b, manifest({ captions: true, player: 'orb' }), {
+    dark: false,
+  });
   const btn = p.getByRole('button', { name: 'Écouter la voix off' });
   await btn.waitFor({ timeout: 10000 });
   await waitGl(p, 'on');
@@ -282,7 +286,7 @@ const waitGl = (p, v) =>
 
   // ===== 1 bis. Affichages : Nacre en clair, orbe d'origine en sombre =====
   {
-    const x = await open(b, manifest({ captions: true, player: 'orb', orbLook: 'pearl' }));
+    const x = await open(b, manifest({ captions: true, player: 'orb', orbLook: 'pearl' }), { dark: false });
     await x.p.locator('.p-orb-btn').waitFor();
     const y = await open(b, manifest({ captions: true, player: 'orb', orbLook: 'pearl' }), { dark: true });
     await y.p.locator('.p-orb-btn').waitFor();
@@ -517,7 +521,8 @@ const waitGl = (p, v) =>
     if (!reduced) {
       // Arbitrage du chef : `move` réservé au glissement ; changement d'écran = icône neutre
       const ic = await x.p.locator('.p-orb-badge svg').getAttribute('class');
-      if (SHOTS) await x.p.locator('.p-orb').screenshot({ path: `${SHOTS}/orbe-lecteur-ecran-icone.png` });
+      if (SHOTS)
+        await x.p.locator('.p-orb').screenshot({ path: `${SHOTS}/orbe-lecteur-ecran-icone${sfx}.png` });
       ok(
         /lucide-arrow-right-left/.test(ic) && !/lucide-move\b/.test(ic),
         `changement d’écran : icône neutre arrow-right-left dans la pastille (${ic})`,
@@ -617,6 +622,7 @@ const waitGl = (p, v) =>
         window.__orbLog.push({ s: 'audio:playing', t: performance.now() }),
       );
     });
+    await x.p.evaluate(() => window.__orbLog.push({ s: 'flèche droite', t: performance.now() }));
     await x.p.locator('body').press('ArrowRight');
     await x.p.waitForFunction(() => window.__orbLog.some((e) => e.s === 'audio:playing'), null, {
       timeout: 5000,
@@ -626,6 +632,15 @@ const waitGl = (p, v) =>
     const ip = log.findIndex((e) => e.s === 'audio:playing');
     const after = log.slice(ip + 1).map((e) => e.s);
     const st = await x.p.locator('.p-orb').getAttribute('data-state');
+    if (SHOTS) {
+      // Recette UX de 605b2908 : journal des états, en ms depuis l'appui sur la flèche (négatif : état de départ)
+      const t0 = log.find((e) => e.s === 'flèche droite').t;
+      fs.writeFileSync(
+        `${SHOTS}/orbe-lecteur-journal-voix${sfx}.txt`,
+        log.map((e) => `${String(Math.round(e.t - t0)).padStart(6)} ms  ${e.s}`).join('\n') + '\n',
+      );
+      await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-voix-parole${sfx}.png` });
+    }
     ok(
       log.some((e) => e.s === 'moving') && st === 'speaking' && !after.includes('moving'),
       `étape à voix automatique : Mouvement s’arrête quand la voix joue, Parole prend le relais (${log
@@ -678,6 +693,8 @@ const waitGl = (p, v) =>
         () => false,
       );
     const icDrag = await x.p.locator('.p-orb-badge svg').getAttribute('class');
+    if (SHOTS)
+      await x.p.locator('.p-orb').screenshot({ path: `${SHOTS}/orbe-lecteur-glisse-icone${sfx}.png` });
     await x.p.mouse.up();
     ok(enMouvement, 'glisser l’orbe : état Mouvement');
     ok(/lucide-move\b/.test(icDrag), `glissement : icône move (${icDrag})`);
