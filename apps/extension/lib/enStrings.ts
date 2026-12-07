@@ -505,7 +505,7 @@ export const en: typeof fr = {
   lkResume: 'Resume',
   lkReview: 'Review and send',
   lkLimit: '{{r}} more pages in the next pass',
-  lkNext_one: 'Capture the next {{r}} page',
+  lkNext_one: 'Capture the next page',
   lkNext_other: 'Capture the next {{r}} pages',
   lkClose: 'Close',
   rvCopiedFrom: 'including {{k}} added from “Other pages”',
