@@ -1,0 +1,48 @@
+import type { Database, TablesInsert, TablesUpdate } from '@flowdsiml/supabase-types';
+import { supabase } from '../lib/supabase';
+
+type Args<F extends keyof Database['public']['Functions']> = Database['public']['Functions'][F]['Args'];
+
+/**
+ * Accès aux données des dialogues « Générer » et « Traduire » de l'assistant (création et copie d'une démo). Les
+ * composants n'appellent pas Supabase : ils passent par ces fonctions, qui rendent la requête telle quelle.
+ */
+
+// ----- Fonctions de la base (une par RPC, objet d'arguments de la base) -----
+export const duplicateDemo = (args: Args<'duplicate_demo'>) => supabase.rpc('duplicate_demo', args);
+
+// ----- Lectures -----
+export const glossaryTermsOf = (wsId: string) =>
+  supabase.from('glossary_terms').select('term').eq('workspace_id', wsId);
+export const liveDemoTitlesOf = (wsId: string) =>
+  supabase.from('demos').select('id, title').eq('workspace_id', wsId).is('deleted_at', null);
+export const stepPositionsOf = (demoId: string) =>
+  supabase.from('steps').select('id, position').eq('demo_id', demoId);
+export const hotspotPositionsOf = (demoId: string) =>
+  supabase.from('hotspots').select('id, step_id, position').eq('demo_id', demoId);
+/** Étapes HTML de l'espace qui ont une page capturée (200 au plus), pour servir de source à une génération. */
+export const htmlStepsOf = (wsId: string) =>
+  supabase
+    .from('steps')
+    .select('id, title, demo_id, html_path, html_ops, html_meta')
+    .eq('workspace_id', wsId)
+    .eq('kind', 'html')
+    .not('html_path', 'is', null)
+    .order('position')
+    .limit(200);
+export const downloadHtml = (path: string) => supabase.storage.from('html').download(path);
+
+// ----- Écritures -----
+export const insertDemo = (row: TablesInsert<'demos'>) =>
+  supabase.from('demos').insert(row).select().single();
+export const updateDemo = (id: string, patch: TablesUpdate<'demos'>) =>
+  supabase.from('demos').update(patch).eq('id', id);
+export const insertChapters = (rows: TablesInsert<'chapters'>[]) => supabase.from('chapters').insert(rows);
+export const insertSteps = (rows: TablesInsert<'steps'>[]) => supabase.from('steps').insert(rows);
+export const updateStep = (id: string, patch: TablesUpdate<'steps'>) =>
+  supabase.from('steps').update(patch).eq('id', id);
+export const insertHotspots = (rows: TablesInsert<'hotspots'>[]) => supabase.from('hotspots').insert(rows);
+export const updateHotspot = (id: string, patch: TablesUpdate<'hotspots'>) =>
+  supabase.from('hotspots').update(patch).eq('id', id);
+export const insertQuizQuestions = (rows: TablesInsert<'quiz_questions'>[]) =>
+  supabase.from('quiz_questions').insert(rows);
