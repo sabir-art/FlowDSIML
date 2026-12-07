@@ -28,6 +28,9 @@ require('./build-app-url.cjs')();
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
+  // Le journal du faux serveur s'accumule d'un test à l'autre (CI) : seules les requêtes de ce test comptent
+  const logStart = (await (await fetch('http://localhost:54400/__log')).json()).length;
+  const getLog = async () => (await (await fetch('http://localhost:54400/__log')).json()).slice(logStart);
   const page = await ctx.newPage();
   await page.goto('http://localhost:54400/page');
   const popup = await ctx.newPage();
@@ -58,7 +61,7 @@ require('./build-app-url.cjs')();
   await page.click('#go');
   await page.waitForTimeout(2500);
   const status = await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
-  const logDuring = await (await fetch('http://localhost:54400/__log')).json();
+  const logDuring = await getLog();
   // Pause : un clic pendant la pause ne crée pas d'étape
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:pause' }));
   await page.bringToFront();
@@ -91,7 +94,7 @@ require('./build-app-url.cjs')();
   const warn = await review.textContent('#warning');
   if (process.env.SHOTS_DIR)
     await review.screenshot({ path: `${process.env.SHOTS_DIR}/f1-verification-decoche.png` });
-  const logBeforeSend = await (await fetch('http://localhost:54400/__log')).json();
+  const logBeforeSend = await getLog();
   await review.click('#send');
   await review.waitForURL(/22222222-2222-2222-2222-222222222222/, { timeout: 15000 }).catch(() => {});
   const finalUrl = review.url();
@@ -113,12 +116,12 @@ require('./build-app-url.cjs')();
   await page.waitForTimeout(800);
   await page.click('#go');
   await page.waitForTimeout(2000);
-  const nUploadsBefore = (await (await fetch('http://localhost:54400/__log')).json()).filter((l) =>
+  const nUploadsBefore = (await getLog()).filter((l) =>
     l.u.startsWith('/storage/v1/object/captures/'),
   ).length;
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }));
   const cancelled = await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
-  const log = await (await fetch('http://localhost:54400/__log')).json();
+  const log = await getLog();
   await ctx.close();
   const ok = (cond, label) => {
     console.log(`${cond ? 'ok' : 'NOT OK'} - ${label}`);
