@@ -94,6 +94,7 @@ Supabase pendant les e2e de la zone est la même avant et après.
 | D2 | `settings` (20 fichiers). **Fait le 3 décembre** : un `api.ts` par sous-dossier et un à la racine, 113 appels ; `integrations/webhooks.ts` et `team/invites.ts` étaient déjà des modules de données | 1,5 |
 | D3 | `share`, `analytics`, `console`. **Fait le 3 décembre** : un `api.ts` par zone (`console` 28 appels, `analytics` 49, `share` 63), un commit par zone | 2 |
 | D4 | `editor`, `demos`, `components` (après les lots du dev). **Fait le 7 décembre pour `editor` (100 appels), `demos` (48) et `demo` (2)** : un `api.ts` par zone. **`components/` fait le 7 décembre** : `components/api.ts` (18 appels), `media/api.ts` (8), `notifications/api.ts` (19) | 2 |
+| D5 | Socle et écrans isolés : `auth`, `workspace`, `assistant`, `help`, `pages/auth`, premiers pas, désabonnement, écran de l'extension. **Fait le 7 décembre** : 7 modules, 41 appels | 1 |
 
 Ces chantiers suivent les découpages de la famille 2 sur la même zone : on ne gèle chaque dossier qu'une fois.
 
@@ -149,7 +150,7 @@ n'envoie le suivant qu'après une CI verte de `main`.
 Le propriétaire prévoit un vrai nom de domaine, une base PostgreSQL directe à la place de Supabase, et Azure pour les
 e-mails à la place de Brevo. Tout ce qui en dépend est reporté à ce moment-là : lecteur sur une origine séparée, CSP
 stricte liée aux domaines, CORS restreint à des origines fixes, secret dédié pour les liens d'accès. Les chantiers
-D1 à D4 (accès aux données) et S3 (envoi des e-mails) préparent cette migration.
+D1 à D5 (accès aux données) et S3 (envoi des e-mails) préparent cette migration.
 
 ## 6 bis. Constats faits en cours de route (2 décembre)
 

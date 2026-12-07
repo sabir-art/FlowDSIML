@@ -1328,3 +1328,26 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ajoutés à `mot-de-passe.e2e` reproduisent les deux mécanismes sans dépendre du rythme (images retenues puis
   rendues, `beforeinput` seul) ; ils échouent avec l'ancien code et passent avec le nouveau.
 - **Raison** : la cause touche la sécurité du champ (une valeur non saisie ne doit jamais être révélable).
+## 2026-12-07 · Rangement D5 : accès aux données du socle et des écrans isolés
+
+- **Sept modules, un commit chacun, 41 appels** : `auth/api.ts` (4 : session, écoute de la session, déconnexion,
+  profil), `workspace/api.ts` (1), `assistant/api.ts` (15 : dialogues « Générer » et « Traduire »),
+  `help/api.ts` (6), `pages/auth/api.ts` (9 : connexion, inscription, mot de passe), `pages/api.ts` (5 :
+  premiers pas, désabonnement), `pages/extension/api.ts` (1).
+- **Session et connexion** : fonctions fines qui passent les arguments tels quels à Supabase (mêmes options,
+  même réponse). L'adresse de retour (`authRedirect`) reste calculée par l'écran ; c'est le seul import de
+  `lib/supabase` qui reste dans `pages/auth`.
+- **Noms** : `signOutSession` (le fournisseur de session expose déjà `signOut`), `createWorkspaceRow` (l'écran
+  des premiers pas a déjà une fonction `createWorkspace` : sans ce nom, elle se serait appelée elle-même ; le
+  typage l'a refusé avant tout essai).
+- **Non touché, parce que ce sont déjà des modules de données** : `lib/publish.ts`, `lib/ai.ts`,
+  `lib/platform.ts`, `lib/invitations.ts`, `lib/shareRules.ts`, `lib/demoTypes.ts`, `lib/htmlCapture.ts`,
+  `lib/tusUpload.ts`, `pages/export/exportData.ts`, `pages/invite/inviteApi.ts`,
+  `pages/settings/team/invites.ts`, `pages/settings/integrations/webhooks.ts`. `App.tsx` ne fait aucun appel.
+- **Preuve** : requêtes du faux Supabase sur 23 e2e, avant et après, authentification comprise (35 requêtes
+  `/auth/v1` : connexion, inscription, renvoi de confirmation, déconnexion, mise à jour du compte). Résultats
+  identiques ; 18 parcours identiques ; 5 avec des écarts de nombre ou un code tiré au hasard, aucune requête
+  propre à une version.
+- **Vérifié de près, parce que c'est la session** : `mot-de-passe` lisait le profil une fois de moins après
+  qu'avant au premier passage. Dix mesures de chaque côté : 11 à 14 lectures avant, 12 à 14 après ; `theme`
+  donne 7 des deux côtés. Le nombre dépend du moment où le test change de page, pas du code.
