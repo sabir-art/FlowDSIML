@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Sparkles, Trash2, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import {
+  downloadHtml,
+  htmlStepsOf,
+  insertChapters,
+  insertDemo,
+  insertHotspots,
+  insertQuizQuestions,
+  insertSteps,
+  liveDemoTitlesOf,
+} from './api';
 import { useToast } from '../components/Toast';
 import { AiRequestError, aiBlock, callAi, useAiStatus } from '../lib/ai';
 import { useBlockText } from './AiWrite';
@@ -57,17 +66,13 @@ export async function createGeneratedDemo(opts: {
   html?: { source: HtmlSource; elements: PageElement[] };
 }): Promise<string> {
   const { ws, plan } = opts;
-  const { data: demo, error } = await supabase
-    .from('demos')
-    .insert({
-      workspace_id: ws,
-      title: plan.title.slice(0, 160),
-      created_by: opts.userId,
-      folder_id: opts.folderId,
-      settings: { locale: opts.lang } as never,
-    })
-    .select()
-    .single();
+  const { data: demo, error } = await insertDemo({
+    workspace_id: ws,
+    title: plan.title.slice(0, 160),
+    created_by: opts.userId,
+    folder_id: opts.folderId,
+    settings: { locale: opts.lang } as never,
+  });
   if (error || !demo) throw error ?? new Error('demo');
   const named = plan.chapters.filter((c) => c.title.trim());
   const chapters = named.map((c, i) => ({
@@ -78,7 +83,7 @@ export async function createGeneratedDemo(opts: {
     position: i,
   }));
   if (chapters.length) {
-    const r = await supabase.from('chapters').insert(chapters);
+    const r = await insertChapters(chapters);
     if (r.error) throw r.error;
   }
   const steps: Array<Record<string, unknown>> = [];
@@ -123,12 +128,12 @@ export async function createGeneratedDemo(opts: {
       });
     }
   }
-  const rs = await supabase.from('steps').insert(steps as never);
+  const rs = await insertSteps(steps as never);
   if (rs.error) throw rs.error;
-  const rh = await supabase.from('hotspots').insert(hotspots as never);
+  const rh = await insertHotspots(hotspots as never);
   if (rh.error) throw rh.error;
   if (plan.quiz.length) {
-    const rq = await supabase.from('quiz_questions').insert(
+    const rq = await insertQuizQuestions(
       plan.quiz.map((q, i) => ({
         demo_id: demo.id,
         workspace_id: ws,
@@ -187,17 +192,7 @@ export function GenerateDialog({
   useEffect(() => {
     if (source !== 'html' || pages) return;
     void (async () => {
-      const [st, dm] = await Promise.all([
-        supabase
-          .from('steps')
-          .select('id, title, demo_id, html_path, html_ops, html_meta')
-          .eq('workspace_id', ws)
-          .eq('kind', 'html')
-          .not('html_path', 'is', null)
-          .order('position')
-          .limit(200),
-        supabase.from('demos').select('id, title').eq('workspace_id', ws).is('deleted_at', null),
-      ]);
+      const [st, dm] = await Promise.all([htmlStepsOf(ws), liveDemoTitlesOf(ws)]);
       const titles = new Map((dm.data ?? []).map((d) => [d.id, d.title]));
       const list = (st.data ?? [])
         .filter((x) => titles.has(x.demo_id) && x.html_path)
@@ -230,7 +225,7 @@ export function GenerateDialog({
         // La page est lue ici : seuls le texte après floutage et les libellés numérotés sont envoyés
         const src = pages?.find((x) => x.stepId === pageId);
         if (!src) return setPhase('input');
-        const file = await supabase.storage.from('html').download(src.path);
+        const file = await downloadHtml(src.path);
         if (file.error || !file.data) throw file.error ?? new Error('html');
         const page = preparePage(await file.data.text(), Array.isArray(src.ops) ? src.ops : []);
         setPrepared({ source: src, elements: page.elements });

@@ -5,7 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { Sparkles, TriangleAlert, X } from 'lucide-react';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
-import { supabase } from '../lib/supabase';
+import {
+  duplicateDemo,
+  glossaryTermsOf,
+  hotspotPositionsOf,
+  stepPositionsOf,
+  updateDemo,
+  updateHotspot,
+  updateStep,
+} from './api';
 import { useToast } from '../components/Toast';
 import { AiRequestError, aiBlock, callAi, useAiStatus } from '../lib/ai';
 import { useBlockText } from './AiWrite';
@@ -57,11 +65,7 @@ export function TranslateDialog({
   const ctrl = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    void supabase
-      .from('glossary_terms')
-      .select('term')
-      .eq('workspace_id', ws)
-      .then(({ data }) => setTerms((data ?? []).map((g) => g.term)));
+    void glossaryTermsOf(ws).then(({ data }) => setTerms((data ?? []).map((g) => g.term)));
   }, [ws]);
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => {
@@ -145,24 +149,21 @@ export function TranslateDialog({
   const create = async () => {
     setPhase('saving');
     try {
-      const { data: newId, error } = await supabase.rpc('duplicate_demo', { p_demo: demo.id });
+      const { data: newId, error } = await duplicateDemo({ p_demo: demo.id });
       if (error || !newId) throw error ?? new Error('duplicate');
       const id = newId as string;
       const [{ data: nSteps }, { data: nHs }] = await Promise.all([
-        supabase.from('steps').select('id, position').eq('demo_id', id),
-        supabase.from('hotspots').select('id, step_id, position').eq('demo_id', id),
+        stepPositionsOf(id),
+        hotspotPositionsOf(id),
       ]);
       const stepAt = new Map((nSteps ?? []).map((s) => [s.position, s.id]));
       const out = new Map(rows.map((r) => [r.key, r.out]));
       const langName = t(`ai.lang.${target}`);
       const ops: Array<PromiseLike<{ error: unknown }>> = [
-        supabase
-          .from('demos')
-          .update({
-            title: `${out.get('demo:title') ?? demo.title} (${langName})`.slice(0, 160),
-            settings: { ...asSettings(demo.settings), locale: target } as never,
-          })
-          .eq('id', id),
+        updateDemo(id, {
+          title: `${out.get('demo:title') ?? demo.title} (${langName})`.slice(0, 160),
+          settings: { ...asSettings(demo.settings), locale: target } as never,
+        }),
       ];
       for (const s of editor.steps) {
         const ns = stepAt.get(s.position);
@@ -170,14 +171,14 @@ export function TranslateDialog({
         const patch: { title?: string; body?: string } = {};
         if (out.has(`s:${s.id}:title`)) patch.title = out.get(`s:${s.id}:title`)!;
         if (out.has(`s:${s.id}:body`)) patch.body = out.get(`s:${s.id}:body`)!;
-        if (Object.keys(patch).length) ops.push(supabase.from('steps').update(patch).eq('id', ns));
+        if (Object.keys(patch).length) ops.push(updateStep(ns, patch));
         for (const h of editor.hotspots.filter((x) => x.step_id === s.id)) {
           const nh = (nHs ?? []).find((x) => x.step_id === ns && x.position === h.position);
           if (!nh) continue;
           const hp: { title?: string; body?: string } = {};
           if (out.has(`h:${h.id}:title`)) hp.title = out.get(`h:${h.id}:title`)!;
           if (out.has(`h:${h.id}:body`)) hp.body = out.get(`h:${h.id}:body`)!;
-          if (Object.keys(hp).length) ops.push(supabase.from('hotspots').update(hp).eq('id', nh.id));
+          if (Object.keys(hp).length) ops.push(updateHotspot(nh.id, hp));
         }
       }
       const res = await Promise.all(ops);
