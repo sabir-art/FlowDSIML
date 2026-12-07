@@ -15,6 +15,8 @@ Image : `orbe-mouvement-etats.png`, en haute définition (×3), en clair. Elle c
 
 **Règles communes** :
 - Mouvement dure le temps de l'événement : 0,6 s au moins, 4 s au plus.
+- **La Parole passe avant** (décision du 07/12, 605b2908) : Mouvement ne s'affiche qu'après 150 ms sans voix. Si la voix de l'étape démarre avant, l'orbe passe directement en Parole, sans Mouvement : jamais de Mouvement de quelques millisecondes. Une fois affiché, Mouvement garde ses 0,6 s au moins, sauf si la voix démarre : il cède alors aussitôt à la Parole.
+- **Pastille d'icône** : `arrow-right-left` pendant un changement d'écran, `move` seulement pendant un glissement.
 - Ensuite, l'orbe reprend l'état d'avant, ou l'état suivant de l'événement.
 - En mouvement réduit, l'orbe ne se déplace pas : seul l'éclairage change, et le texte existant dit ce qui se passe.
 
