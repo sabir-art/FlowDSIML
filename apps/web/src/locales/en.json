@@ -4474,7 +4474,7 @@
     "vfmt_1080x1080": "Square · 1:1 (1,080 × 1,080)",
     "vfmt_1080x1920": "Vertical · 9:16 (1,080 × 1,920)",
     "vfmtHelp": "{{size}} video, in the proportions of your captures.",
-    "vfmtBars": "Bars fill the rest of the frame.",
+    "vfmtHelpBars": "{{size}} video. Bars fill the rest of the frame.",
     "zooms": "Editor zooms",
     "titleScreen": "Title screen",
     "titleScreenHelp": "Title and logo, 3 s at the start.",
