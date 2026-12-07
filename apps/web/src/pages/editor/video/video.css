@@ -229,10 +229,8 @@
   z-index: 1;
   top: calc(var(--vd-scale-h) + var(--vd-row-gap));
   bottom: 0;
+  /* Recette UX : fond plein à 12 %, sans filet ; le fond suffit à marquer les bords */
   background: color-mix(in srgb, var(--fd-color-text) 12%, transparent);
-  box-shadow:
-    inset 1px 0 0 var(--fd-color-border-strong),
-    inset -1px 0 0 var(--fd-color-border-strong);
   pointer-events: none;
 }
 /* Contenus des lignes au-dessus de la bande (la ligne elle-même ne crée pas de contexte d'empilement) */

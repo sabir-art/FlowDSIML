@@ -375,10 +375,14 @@ const manifest = (webcam) => ({
             left: Math.round(r.left - lanes.left - lanes.width / 3),
             width: Math.round(r.width - lanes.width / 6),
             plain: cs.backgroundImage === 'none' && band[3] > 0.05 && band[3] < 0.2,
-            lines: (cs.boxShadow.match(/inset/g) || []).length,
+            // Recette UX : ni filet ni bordure, le fond plein marque les bords
+            noBorder:
+              cs.boxShadow === 'none' &&
+              ['Top', 'Right', 'Bottom', 'Left'].every((k) => cs[`border${k}Width`] === '0px') &&
+              cs.outlineStyle === 'none',
             over: er.left < r.right && er.right > r.left,
-            // Recette UX : aucun filet au-dessus d'un texte. Chaque texte, pastille ou onde que croise un bord de la
-            // bande est au-dessus d'elle : z-index plus grand, dans le même plan (la ligne ne crée pas son propre plan)
+            // Recette UX : chaque texte, pastille ou onde que croise un bord de la bande est au-dessus d'elle :
+            // z-index plus grand, dans le même plan (la ligne ne crée pas son propre plan)
             linesUnder: (() => {
               const zc = Number(cs.zIndex);
               // La barre Webcam est un fond (dessous) ; son icône et son texte comptent comme des textes
@@ -463,13 +467,13 @@ const manifest = (webcam) => ({
         Math.abs(m.cuts.left) <= 1 &&
         Math.abs(m.cuts.width) <= 1 &&
         m.cuts.plain &&
-        m.cuts.lines === 2 &&
         m.cuts.onCam,
-      `frise : passage coupé, une seule bande pleine de Pauses à Webcam, à sa place, filets de 1 px (${JSON.stringify(m.cuts)})`,
+      `frise : passage coupé, une seule bande pleine de Pauses à Webcam, à sa place (${JSON.stringify(m.cuts)})`,
     );
+    ok(m.cuts.noBorder, 'frise : la bande n’a pas de bordure');
     ok(
       m.cuts.linesUnder.n > 0 && m.cuts.linesUnder.bad.length === 0,
-      `frise : aucun filet au-dessus d’un texte (${m.cuts.linesUnder.n} éléments croisés, au-dessous : ${m.cuts.linesUnder.bad.join(', ') || 'aucun'})`,
+      `frise : textes, pastilles et onde au-dessus de la bande (${m.cuts.linesUnder.n} éléments croisés, au-dessous : ${m.cuts.linesUnder.bad.join(', ') || 'aucun'})`,
     );
     ok(
       m.cuts.over && m.cuts.contrast >= 4.5,
