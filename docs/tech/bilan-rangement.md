@@ -25,6 +25,7 @@
 | A1 | Deux boucles d'import cassées ; ESLint refuse que `components/`, `lib/`, `help/` importent `pages/` | Fait |
 | A2 | Garde de dérive de `database.ts` par rapport aux migrations | Fait |
 | A3 | Garde des migrations destructrices ; garde de parité des règles de sécurité copiées dans les fonctions serveur | Fait |
+| A6 | Mises à jour mineures de 8 dépendances | Fait, envoyé au chef d'orchestre |
 | A5 | ESLint sur les 244 scripts e2e ; garde du faux Supabase des tests (chaque fonction et table servie existe dans la vraie base) | Fait, envoyé au chef d'orchestre |
 | S1 | Revue de sécurité des 7 fonctions serveur sans jeton (`docs/tech/securite-fonctions-edge.md`) : aucune faille trouvée | Fait |
 | S2 | Logique de `track` et `open-demo` sortie dans un fichier testable ; 17 tests ajoutés | Fait |
@@ -104,7 +105,7 @@ Aucun test n'a été désactivé ni assoupli.
 ### Pas commencé
 
 A4 (traductions par zone), le découpage du faux Supabase des tests (3 800 lignes, suite de A5),
-A6 (mises à jour mineures), A8 (5 classes CSS mortes de l'éditeur), G8 (paquets partagés : attend le lot vidéo et
+A8 (5 classes CSS mortes de l'éditeur), G8 (paquets partagés : attend le lot vidéo et
 zoom, qui touche `packages/manifest`). Épingler les actions de `deploy.yml` : au chef d'orchestre.
 
 ## 6. Décisions qui attendent le propriétaire
