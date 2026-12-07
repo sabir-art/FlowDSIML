@@ -86,8 +86,8 @@ async function openEditor(b, state) {
       cardInfo.length === 2 &&
       cardInfo.every((c) => c.svg && c.art === 112) &&
       cardInfo[0].phrase ===
-        'Vos notes et le minuteur sur votre écran ; la démo seule sur le vidéoprojecteur.' &&
-      cardInfo[1].phrase === 'La démo en plein écran ; la touche N affiche ou masque vos notes.',
+        'Vos notes et le minuteur sur votre écran\u202f; la démo seule sur le vidéoprojecteur.' &&
+      cardInfo[1].phrase === 'La démo en plein écran\u202f; la touche N affiche ou masque vos notes.',
     `2 cartes radio : schéma de 112 px (aria-hidden) et une phrase (${JSON.stringify(cardInfo)})`,
   );
   const proj = dlg.getByText('Une seconde fenêtre s’ouvre : glissez-la sur le vidéoprojecteur, puis F11.');

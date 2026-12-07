@@ -166,11 +166,11 @@ const manifest = {
   await page.locator('.p-ba-card').getByRole('button', { name: 'Suivant' }).click();
   const range = page.getByRole('slider', { name: 'Curseur de comparaison Avant / Maintenant' });
   await range.waitFor();
-  ok((await range.getAttribute('aria-valuetext')) === '50\u202f% Avant visible', 'L17-04 : valeur annoncée');
+  ok((await range.getAttribute('aria-valuetext')) === '50\u00a0% Avant visible', 'L17-04 : valeur annoncée');
   await range.focus();
   await page.keyboard.press('ArrowRight');
   ok(
-    (await range.getAttribute('aria-valuetext')) === '55\u202f% Avant visible',
+    (await range.getAttribute('aria-valuetext')) === '55\u00a0% Avant visible',
     'L17-04 : pas de 5 % au clavier',
   );
   ok(
@@ -192,7 +192,7 @@ const manifest = {
   const tip = page.getByRole('tooltip');
   await tip.waitFor();
   ok(
-    (await tip.textContent()).includes('Ancien terme : synthèse mensuelle'),
+    (await tip.textContent()).includes('Ancien terme\u00a0: synthèse mensuelle'),
     'L17-09 : info-bulle avec ancien terme',
   );
   ok((await terms.first().getAttribute('aria-describedby')) === 'p-gloss-tip', 'L17-09 : aria-describedby');

@@ -3438,10 +3438,14 @@ function aiConsole(state, body, route, json) {
   };
   if (body.action === 'console_functions') return json(route, 200, { result: functions() });
   // L41 étape 4 : liste de l'assistant et règles d'Auto
+  // Comme DEFAULT_RULES du serveur : règles par niveau (agent A0, L41 §4) à côté des anciennes
   const rules = (state.aiAutoRules ??= {
     short: 'claude-sonnet-5-5',
     whole_demo: 'claude-sonnet-5-5',
     fallback: 'next',
+    fast: 'claude-haiku-5-5',
+    balanced: 'claude-sonnet-5-5',
+    deep: 'claude-opus-5-5',
   });
   const asstState = () => {
     const keyed = new Set(Object.keys(labels).filter((id) => keys[id] || env.includes(id)));
@@ -3460,6 +3464,9 @@ function aiConsole(state, body, route, json) {
     short: 'demandes courtes',
     whole_demo: 'analyse de toute la démo',
     fallback: 'modèle indisponible',
+    fast: 'Rapide',
+    balanced: 'Équilibré',
+    deep: 'Approfondi',
   };
   const nameOf = (m) => (m === 'next' ? 'le suivant de la liste' : (ASSISTANT_CATALOGUE[m]?.label ?? m));
   if (body.action === 'console_assistant_set') {
@@ -3516,6 +3523,8 @@ function aiConsole(state, body, route, json) {
   if (body.action === 'console_auto_rule_set') {
     if (role !== 'admin') return json(route, 403, { error: 'READ_ONLY' });
     if (!RULE[body.rule]) return json(route, 400, { error: 'BAD_RULE' });
+    // « Le suivant de la liste » : seulement pour le repli (comme console_auto_rule_set)
+    if (body.model === 'next' && body.rule !== 'fallback') return json(route, 400, { error: 'BAD_MODEL' });
     const old = rules[body.rule];
     rules[body.rule] = body.model;
     log('ai.auto_rule', `Auto · ${RULE[body.rule]}`, nameOf(old), nameOf(body.model));

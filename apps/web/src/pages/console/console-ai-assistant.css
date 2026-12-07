@@ -1,0 +1,208 @@
+/* Console › Modèles IA : carte « Assistant IA : modèles proposés » (L41 §4), sortie de console.css */
+/* L41 · Assistant IA : modèles proposés (spec UX §4) : liste et règles d'Auto, aperçu de 300 px */
+.console-ai-as {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  margin-top: 16px;
+}
+.console-ai-aslist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+}
+.console-ai-asrow {
+  display: grid;
+  grid-template-columns: 20px 20px minmax(0, 1fr) 160px auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+}
+.console-ai-asrow + .console-ai-asrow {
+  border-top: 1px solid var(--fd-color-border);
+}
+.console-ai-asrow.is-drag {
+  background: var(--fd-color-surface-sunken);
+}
+.console-ai-handle {
+  display: grid;
+  place-items: center;
+  color: var(--fd-color-text-muted);
+  cursor: grab;
+}
+.console-ai-handle svg {
+  width: 16px;
+  height: 16px;
+}
+.console-ai-asrow input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--fd-color-primary);
+}
+.console-ai-moves {
+  display: inline-flex;
+  gap: 2px;
+}
+.console-ai-auto {
+  margin-top: 28px;
+}
+.console-ai-auto h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.console-ai-auto h4 svg {
+  width: 16px;
+  height: 16px;
+}
+.console-ai-auto__lead {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--fd-color-text-muted);
+}
+/* Maquette l41-auto-par-niveau : libellé et aide, flèche, liste de 260 px */
+.console-ai-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px 260px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+.console-ai-rule label {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.console-ai-rule label small {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+/* Repli : séparé des trois niveaux par un filet */
+.console-ai-rule--sep {
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.console-ai-arrow {
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+}
+.console-ai-rule__pick {
+  display: grid;
+  gap: 4px;
+}
+.console-ai-rule .fd-sel {
+  width: 100%;
+}
+/* Règle dont le modèle n'est plus proposé : phrase sous la liste, sans troncature (motif existant). Sélecteur
+   qualifié : il passe devant .console-ai-warn (13 px, couleur du texte) de console.css */
+.console-ai-rule .console-ai-rule__warn {
+  font-size: 12px;
+  color: var(--fd-orange-800);
+  overflow-wrap: anywhere;
+}
+:root[data-theme='dark'] .console-ai-rule .console-ai-rule__warn {
+  color: var(--fd-orange-200);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .console-ai-rule .console-ai-rule__warn {
+    color: var(--fd-orange-200);
+  }
+}
+.console-ai-auto__help {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.console-ai-preview__t {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Aperçu : menu « Modèle et effort » de l'assistant, sections Modèle et Effort */
+.console-ai-pv {
+  padding: 6px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-surface-raised, var(--fd-color-surface));
+  box-shadow: var(--fd-shadow-md);
+}
+.console-ai-pv__h {
+  margin: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fd-color-text-muted);
+}
+.console-ai-pv__i {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.console-ai-pv__i.is-on {
+  background: color-mix(in srgb, var(--fd-prune-500) 8%, transparent);
+}
+.console-ai-pv__tx {
+  flex: 1;
+  display: grid;
+}
+.console-ai-pv__tx small {
+  font-size: 11px;
+  color: var(--fd-color-text-muted);
+}
+.console-ai-pv__tile {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary);
+}
+.console-ai-pv__tile svg,
+.console-ai-pv__check {
+  width: 16px;
+  height: 16px;
+}
+.console-ai-pv__check {
+  flex: none;
+  color: var(--fd-color-primary);
+}
+.console-ai-pv__note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+@media (max-width: 900px) {
+  .console-ai-as {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .console-ai-asrow {
+    grid-template-columns: 20px 20px minmax(0, 1fr);
+  }
+  .console-ai-asrow .fd-sel,
+  .console-ai-moves {
+    grid-column: 3;
+  }
+  .console-ai-rule {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  /* Recette UX : 8 px entre deux règles empilées */
+  .console-ai-rule + .console-ai-rule {
+    margin-top: 8px;
+  }
+  .console-ai-arrow {
+    display: none;
+  }
+}

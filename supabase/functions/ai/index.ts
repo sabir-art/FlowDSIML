@@ -15,7 +15,7 @@ import { FN_OF_TASK, FUNCTIONS, cutFeatures, resolve, type Fn } from '../_shared
 import {
   DEFAULT_RULES,
   autoMenuOf,
-  autoPick,
+  autoPickLevel,
   fallbackOf,
   menuOf,
   requested,
@@ -552,9 +552,9 @@ Deno.serve(async (req) => {
     asst = await assistantMenu(ws);
     const want = requested(String(parsed.model), asst.menu);
     if (!want) return json(403, { error: 'MODEL' });
-    const msgs = (parsed.payload.messages ?? []) as Array<{ text: string }>;
+    // L41 §4 (07/12) : sans effort choisi (assistant actuel, avant l'agent), Auto applique la règle Équilibré
     assistantModel = want.auto
-      ? autoPick(asst.rules, autoMenuOf(asst.menu, asst.all), msgs.at(-1)?.text ?? '')
+      ? autoPickLevel(asst.rules, autoMenuOf(asst.menu, asst.all), 'balanced')
       : want.model;
     if (!assistantModel) return json(503, { error: 'UNAVAILABLE' });
   }

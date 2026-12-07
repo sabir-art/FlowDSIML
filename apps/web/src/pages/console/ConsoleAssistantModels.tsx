@@ -5,6 +5,7 @@ import { Select } from '@flowdsiml/ui';
 import { useToast } from '../../components/Toast';
 import { useConsoleRole } from './shared';
 import { type Provider, PROVIDER_LABEL, consoleAi } from './consoleAi';
+import './console-ai-assistant.css';
 
 type Tag = 'none' | 'recommended' | 'beta';
 interface AsstRow {
@@ -16,14 +17,31 @@ interface AsstRow {
   provider: Provider;
   available: boolean;
 }
+/** L41 §4 (07/12) : une règle d'Auto par niveau d'effort, puis le repli pour les trois niveaux. */
+const RULES = ['fast', 'balanced', 'deep', 'fallback'] as const;
+type Rule = (typeof RULES)[number];
+const LEVELS = ['fast', 'balanced', 'deep'] as const;
 interface AsstState {
   models: AsstRow[];
-  rules: { short: string; whole_demo: string; fallback: string };
+  rules: Record<Rule, string>;
 }
+/**
+ * Aperçu : libellés génériques tant que le client n'a pas répondu (AGENT-01, question 4). Un libellé par modèle
+ * (maquette, état B : « Modèle standard » et « Modèle léger » restent quand Opus n'est plus proposé).
+ */
+const genericOf = (model: string) =>
+  /sonnet/.test(model)
+    ? 'standard'
+    : /opus/.test(model)
+      ? 'advanced'
+      : /haiku/.test(model)
+        ? 'light'
+        : 'other';
 
 /**
- * Spec UX §4 : modèles proposés dans l'assistant (ordre, case Proposer, étiquette), règles d'« Auto »
- * et aperçu du menu tel que les utilisateurs le voient, mis à jour en direct. Au moins un modèle coché.
+ * Spec UX §4 : modèles proposés dans l'assistant (ordre, case Proposer, étiquette), règles d'« Auto » par niveau
+ * d'effort (maquette l41-auto-par-niveau) et aperçu du menu « Modèle et effort » tel que les utilisateurs le voient,
+ * mis à jour en direct. Au moins un modèle coché.
  */
 export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[]) => void; version: number }) {
   const { t } = useTranslation();
@@ -38,13 +56,11 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
   // Bandeau d'attention de la page : règles d'Auto dont le modèle n'est plus proposé. Clé manquante :
   // cette cause passe avant (le modèle n'est pas « non proposé », son fournisseur n'a pas de clé)
   const staleKey = st
-    ? (['short', 'whole_demo', 'fallback'] as const)
-        .filter((r) => {
-          if (st.rules[r] === 'next') return false;
-          const m = st.models.find((x) => x.model === st.rules[r]);
-          return m ? m.available && !m.proposed : true;
-        })
-        .join(',')
+    ? RULES.filter((r) => {
+        if (st.rules[r] === 'next') return false;
+        const m = st.models.find((x) => x.model === st.rules[r]);
+        return m ? m.available && !m.proposed : true;
+      }).join(',')
     : '';
   useEffect(() => onWarn(staleKey ? staleKey.split(',') : []), [staleKey, onWarn]);
   if (!st) return null;
@@ -73,7 +89,7 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
     next.splice(to, 0, x!);
     void save(next, `ai-as-${to < i ? 'up' : 'down'}-${x!.model}`);
   };
-  const setRule = async (rule: 'short' | 'whole_demo' | 'fallback', model: string) => {
+  const setRule = async (rule: Rule, model: string) => {
     if (ro) return;
     const r = await consoleAi<AsstState & { old: string }>('console_auto_rule_set', { rule, model });
     if (!r.ok) return toast(t('console.ai.modelError'), undefined, { tone: 'warning' });
@@ -82,11 +98,8 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
     requestAnimationFrame(() => document.getElementById(`ai-rule-${rule}`)?.focus());
   };
   const checked = st.models.filter((m) => m.proposed && m.available);
-  const rec = checked.filter((m) => m.tag === 'recommended');
-  const others = checked.filter((m) => m.tag !== 'recommended');
   // Même remplaçant que le serveur (replacementOf) : premier Recommandé du menu, sinon le premier
-  const replacement = (rec[0] ?? checked[0])?.label ?? '';
-  const RULES = ['short', 'whole_demo', 'fallback'] as const;
+  const replacement = (checked.find((m) => m.tag === 'recommended') ?? checked[0])?.label ?? '';
   const stale = staleKey.split(',');
   const ruleOptions = (withNext: boolean) => (
     <>
@@ -204,14 +217,21 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
               <Sparkles aria-hidden="true" />
               {t('console.ai.autoTitle')}
             </h4>
+            <p className="console-ai-auto__lead">{t('console.ai.autoLead')}</p>
             {RULES.map((rule) => {
               const warn = stale.includes(rule);
               return (
-                <div key={rule} className="console-ai-rule">
-                  <label htmlFor={`ai-rule-${rule}`}>{t(`console.ai.rule.${rule}`)}</label>
+                <div
+                  key={rule}
+                  className={`console-ai-rule${rule === 'fallback' ? ' console-ai-rule--sep' : ''}`}
+                >
+                  <label htmlFor={`ai-rule-${rule}`}>
+                    <b>{t(`console.ai.rule.${rule}`)}</b>
+                    <small>{t(`console.ai.ruleHelp.${rule}`)}</small>
+                  </label>
                   <ChevronRight aria-hidden="true" className="console-ai-arrow" />
                   {/* Recette UX : même motif que « Modèle retiré » (bordure orange, phrase dessous) */}
-                  <div className={`console-ai-pick${warn ? ' is-retired' : ''}`}>
+                  <div className={`console-ai-pick console-ai-rule__pick${warn ? ' is-retired' : ''}`}>
                     <Select
                       id={`ai-rule-${rule}`}
                       size="md"
@@ -222,65 +242,61 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
                     >
                       {ruleOptions(rule === 'fallback')}
                     </Select>
+                    {warn && (
+                      <span className="console-ai-warn console-ai-rule__warn" id={`ai-rule-${rule}-w`}>
+                        <TriangleAlert aria-hidden="true" />
+                        {t('console.ai.ruleNotProposed', { model: replacement })}
+                      </span>
+                    )}
                   </div>
-                  {warn && (
-                    <span className="console-ai-warn console-ai-rule__warn" id={`ai-rule-${rule}-w`}>
-                      <TriangleAlert aria-hidden="true" />
-                      {t('console.ai.ruleNotProposed', { model: replacement })}
-                    </span>
-                  )}
                 </div>
               );
             })}
-            <p className="fd-muted console-ai-help">{t('console.ai.autoHelp')}</p>
+            <p className="fd-muted console-ai-auto__help">
+              {t('console.ai.autoNoEffort')}
+              <br />
+              {t('console.ai.autoHelp')}
+            </p>
           </div>
         </div>
         <div className="console-ai-preview">
           <p className="console-ai-preview__t" id="ai-prev-t">
             {t('console.ai.preview')}
           </p>
-          <div className="aim-menu console-ai-preview__menu" role="group" aria-labelledby="ai-prev-t">
-            <div className="aim-item">
-              <span className="aim-tile" aria-hidden="true">
+          {/* Menu « Modèle et effort » de l'assistant : section Modèle (Auto, puis les modèles proposés, en libellés
+              génériques), section Effort (Équilibré par défaut) */}
+          <div className="console-ai-pv" role="group" aria-labelledby="ai-prev-t">
+            <p className="console-ai-pv__h">{t('console.ai.previewModel')}</p>
+            <div className="console-ai-pv__i is-on">
+              <span className="console-ai-pv__tile" aria-hidden="true">
                 <Sparkles />
               </span>
-              <span className="aim-tx">
+              <span className="console-ai-pv__tx">
                 <b>{t('ai.model.auto')}</b>
-                <small>{t('ai.model.autoHelp')}</small>
+                <small>{t('console.ai.previewAuto')}</small>
               </span>
-              <Check className="aim-check" aria-hidden="true" />
+              <Check className="console-ai-pv__check" aria-hidden="true" />
             </div>
-            {rec.length > 0 && (
-              <>
-                <div className="aim-sep" />
-                <div className="aim-head">{t('ai.model.recommended')}</div>
-                {rec.map((m) => (
-                  <div key={m.model} className="aim-item">
-                    <span className="aim-tile" aria-hidden="true">
-                      <span className="aim-mono">{m.label[0]}</span>
-                    </span>
-                    <span className="aim-tx">
-                      <b>{m.label}</b>
-                    </span>
-                  </div>
-                ))}
-              </>
-            )}
-            {/* Comme dans l'éditeur : pas d'« Autres modèles » quand le sous-menu serait vide */}
-            {others.length > 0 && (
-              <>
-                <div className="aim-sep" />
-                <div className="aim-item aim-more">
-                  <span className="aim-tile" aria-hidden="true" />
-                  <span className="aim-tx">
-                    <b>{t('ai.model.others')}</b>
-                  </span>
-                  <ChevronRight className="aim-check" aria-hidden="true" />
-                </div>
-              </>
-            )}
+            {checked.map((m) => (
+              <div key={m.model} className="console-ai-pv__i">
+                <span className="console-ai-pv__tx">
+                  <b>{t(`console.ai.generic.${genericOf(m.model)}`)}</b>
+                  <small>{t('console.ai.genericSub')}</small>
+                </span>
+              </div>
+            ))}
+            <p className="console-ai-pv__h">{t('console.ai.previewEffort')}</p>
+            {LEVELS.map((l) => (
+              <div key={l} className={`console-ai-pv__i${l === 'balanced' ? ' is-on' : ''}`}>
+                <span className="console-ai-pv__tx">
+                  <b>{t(`console.ai.rule.${l}`)}</b>
+                  <small>{t(`console.ai.ruleHelp.${l}`)}</small>
+                </span>
+                {l === 'balanced' && <Check className="console-ai-pv__check" aria-hidden="true" />}
+              </div>
+            ))}
           </div>
-          <p className="fd-muted console-ai-help">{t('console.ai.previewHelp')}</p>
+          <p className="console-ai-pv__note">{t('console.ai.previewHelp')}</p>
         </div>
       </div>
     </section>

@@ -6400,7 +6400,7 @@
       "attentionRetired_one": "1 feature falling back, its model is retired: {{list}}.",
       "attentionRetired_other": "{{count}} features falling back, their model is retired: {{list}}.",
       "assistant": "AI assistant: proposed models",
-      "assistantHelp": "The list of the assistant’s “Auto” menu, in this order. A workspace admin can only remove models, never add them.",
+      "assistantHelp": "The list of the assistant’s “Model and effort” menu, in this order. A workspace admin can only remove models.",
       "keepOne": "Keep at least one model.",
       "listSaved": "Assistant list saved",
       "ruleSaved": "Auto rule saved",
@@ -6415,23 +6415,43 @@
       "moveDown": "Move down: {{name}}",
       "autoTitle": "What “Auto” does",
       "rule": {
-        "short": "Short requests (one step, one text)",
-        "whole_demo": "Whole-demo analysis, translation",
+        "fast": "Fast",
+        "balanced": "Balanced",
+        "deep": "Thorough",
         "fallback": "Model unavailable or quota reached"
       },
       "nextInList": "Next in the list",
       "autoHelp": "Each answer shows the chosen setting (“Auto” or the model name), never the model used behind the scenes.",
       "preview": "Menu preview in the editor",
-      "previewHelp": "Unchecked models do not appear. A provider without a key does not appear either.",
+      "previewHelp": "Generic names until the client answers (AGENT-01, question 4).",
       "notProposed": "{{name}} (not proposed)",
       "ruleNotProposed": "Not offered: Auto uses {{model}}",
       "attentionRules_one": "1 Auto rule points to a model that is no longer offered: {{list}}.",
       "attentionRules_other": "{{count}} Auto rules point to a model that is no longer offered: {{list}}.",
       "ruleShort": {
-        "short": "short requests",
-        "whole_demo": "whole-demo analysis",
+        "fast": "Fast",
+        "balanced": "Balanced",
+        "deep": "Thorough",
         "fallback": "model unavailable"
-      }
+      },
+      "autoLead": "Auto picks the model based on the effort chosen in the assistant.",
+      "ruleHelp": {
+        "fast": "Short answer, right away",
+        "balanced": "Recommended · most requests",
+        "deep": "Reads the whole demo, slower",
+        "fallback": "For all three levels"
+      },
+      "autoNoEffort": "With no effort chosen (current assistant, before the agent), Auto applies the Balanced rule.",
+      "previewModel": "Model",
+      "previewEffort": "Effort",
+      "previewAuto": "Picks the model based on effort",
+      "generic": {
+        "standard": "Standard model",
+        "advanced": "Advanced model",
+        "light": "Light model",
+        "other": "Other model"
+      },
+      "genericSub": "Name set in the Console"
     }
   },
   "news": {

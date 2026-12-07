@@ -65,12 +65,16 @@ C'est une carte en deux colonnes : la liste et les règles d'« Auto » à gauch
   - une liste « Étiquette » : Sans étiquette, Recommandé ou Bêta ;
   - les boutons Monter et Descendre.
   - L'ordre de la liste est celui du menu. Les modèles d'un fournisseur sans clé sont grisés, avec « Ajoutez la clé {fournisseur} ».
-- **Ce que fait « Auto »** : 3 règles, chacune sur une ligne « situation → liste de 40 px » :
-  - « Demandes courtes (une étape, un texte) » → un modèle coché ;
-  - « Analyse de toute la démo, traduction » → un modèle coché ;
-  - « Modèle indisponible ou quota atteint » → « Le suivant de la liste » ou un modèle donné.
-  - Aide : « Le modèle réellement utilisé s'affiche sur chaque réponse (« Auto · Claude Sonnet »). »
-- **Aperçu** : le menu tel que les utilisateurs le voient (planche 3 des retours du 25/11) : Auto, puis « Recommandé » avec les modèles cochés et étiquetés, puis « Autres modèles ». Il se met à jour en direct.
+- **Ce que fait « Auto »** (mise à jour du 07/12, base a0f11caa ; maquette `docs/ux/maquettes/refonte/l41-auto-par-niveau/auto-par-niveau.html`) : Auto choisit le modèle **selon l'effort** choisi dans l'assistant. Une ligne par niveau, « libellé et aide → liste de 260 px », avec les libellés et aides du menu « Modèle et effort » (AGENT-01 §4.3) :
+  - « Rapide · Réponse courte, tout de suite » → par défaut Claude Haiku ;
+  - « Équilibré · Recommandé · la plupart des demandes » → par défaut Claude Sonnet ;
+  - « Approfondi · Relit toute la démo, plus lent » → par défaut Claude Opus ;
+  - après un filet : « Modèle indisponible ou quota atteint · Pour les trois niveaux » → « Le suivant de la liste » (seule ligne qui le propose) ou un modèle donné.
+  - Phrase d'introduction : « Auto choisit le modèle selon l'effort choisi dans l'assistant. »
+  - Aide : « Sans effort choisi (assistant actuel, avant l'agent), Auto applique la règle Équilibré. » puis la phrase existante : « Chaque réponse indique le réglage choisi (« Auto » ou le nom du modèle), jamais le modèle utilisé en coulisse. »
+  - Un modèle de règle qui n'est plus proposé garde sa valeur, avec la bordure orange et « Non proposé : Auto utilise {{model}} » (motif existant), compté dans le bandeau d'attention.
+  - Les anciennes règles « Demandes courtes » et « Analyse de toute la démo, traduction » ne sont plus affichées.
+- **Aperçu** : le menu « Modèle et effort » tel que les utilisateurs le voient : section Modèle (Auto, « Choisit le modèle selon l'effort », puis les modèles proposés), section Effort (Rapide, Équilibré coché par défaut, Approfondi). Il se met à jour en direct. Noms des modèles génériques tant que la question 4 d'AGENT-01 est en attente.
 - Il faut au moins un modèle coché. Décocher le dernier est refusé, avec l'aide « Gardez au moins un modèle. »
 
 ## 5. Côté espace client : Paramètres › Assistance IA

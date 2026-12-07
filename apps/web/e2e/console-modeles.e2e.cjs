@@ -244,7 +244,8 @@ const GOOD2 = 'sk-fictive-bonne-000333';
       return rs.slice(1).map((r, i) => Math.round(r.top - rs[i].bottom));
     });
     ok(
-      rg.length === 2 && rg.every((g) => g === 8),
+      // L41 §4 (07/12) : quatre règles (Rapide, Équilibré, Approfondi, repli)
+      rg.length === 3 && rg.every((g) => g === 8),
       `390 px : 8 px entre deux règles d’Auto (${rg.join(', ')})`,
     );
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/console-modeles-390${sfx}.png`, fullPage: true });
@@ -281,6 +282,14 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     s3.aiEnvKeys = ['elevenlabs'];
     s3.aiKeys = { anthropic: 'sk-fictive-bonne-000444' };
     s3.ai = { ...(s3.ai ?? {}), enabled: true };
+    // Décision du chef (07/12, option a) : Haiku proposé ici, pour que ce passage ne vérifie que les fonctions.
+    // Par défaut, Haiku n'est pas proposé et la règle Rapide le vise : le bandeau le signale, à raison (testé à
+    // l'étape 4, « départ réel »)
+    s3.aiAssistant = [
+      { model: 'claude-sonnet-5-5', position: 1, proposed: true, tag: 'recommended' },
+      { model: 'claude-opus-5-5', position: 2, proposed: true, tag: 'recommended' },
+      { model: 'claude-haiku-5-5', position: 3, proposed: true, tag: 'none' },
+    ];
     const { ctx: c3, p: p3 } = await open(s3);
     await p3.goto(`${APP}/#/console/modeles`);
     await p3.getByRole('heading', { name: 'Modèle par fonction' }).waitFor();
@@ -458,28 +467,164 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     const s5 = seed();
     s5.platformRole = 'admin';
     s5.aiKeys = { anthropic: 'sk-fictive-bonne-000555' };
+    // Toutes les fonctions actives : le bandeau ne parle que des règles d'Auto (recette UX du départ réel)
+    s5.aiEnvKeys = ['elevenlabs'];
     s5.ai = { enabled: true };
     const { ctx: c5, p: p5 } = await open(s5);
     await p5.goto(`${APP}/#/console/modeles`);
     await p5.getByRole('heading', { name: 'Assistant IA : modèles proposés' }).waitFor();
-    // Texte de l'aperçu, sans les tuiles (initiales du fournisseur)
+    // L41 §4 (07/12) : aperçu du menu « Modèle et effort », libellés génériques (AGENT-01, question 4)
     const preview = async () =>
-      (await p5.locator('.console-ai-preview__menu').locator('.aim-head, .aim-tx').allInnerTexts())
+      // textContent : les titres de section sont en capitales par le CSS seulement
+      (
+        await p5
+          .locator('.console-ai-pv')
+          .locator('.console-ai-pv__h, .console-ai-pv__tx > *')
+          .allTextContents()
+      )
         .join(' ')
         .replace(/\s+/g, ' ')
         .trim();
+    const EFFORT =
+      'Effort Rapide Réponse courte, tout de suite Équilibré Recommandé · la plupart des demandes Approfondi Relit toute la démo, plus lent';
+    const G = (x) => `${x} Nom donné dans la Console`;
     ok(
       (await preview()) ===
-        'Auto Équilibre la vitesse, l’effort et le coût Recommandé Claude Sonnet Claude Opus',
-      `départ : Sonnet et Opus recommandés ; pas d’« Autres modèles » vide dans l’aperçu (${await preview()})`,
+        `Modèle Auto Choisit le modèle selon l’effort ${G('Modèle standard')} ${G('Modèle avancé')} ${EFFORT}`,
+      `départ : aperçu en deux sections, Modèle (Auto, Sonnet et Opus en libellés génériques) et Effort (${await preview()})`,
     );
-    // Haiku proposé, étiquette « Recommandé », monté en tête : l'aperçu suit
+    const pv = await p5.evaluate(() => {
+      const on = [...document.querySelectorAll('.console-ai-pv__i.is-on')].map((e) => e.textContent.trim());
+      return {
+        on,
+        checks: document.querySelectorAll('.console-ai-pv__i.is-on .console-ai-pv__check').length,
+        real: /Claude|Anthropic/.test(document.querySelector('.console-ai-pv').textContent),
+        rules: [...document.querySelectorAll('.console-ai-rule select, .console-ai-rule [id^="ai-rule-"]')]
+          .map((e) => e.id)
+          .filter(Boolean),
+      };
+    });
+    ok(
+      pv.on.length === 2 &&
+        pv.on[0].startsWith('Auto') &&
+        pv.on[1].startsWith('Équilibré') &&
+        pv.checks === 2 &&
+        !pv.real,
+      `aperçu : Auto et Équilibré cochés, aucun nom réel de modèle (${JSON.stringify(pv)})`,
+    );
+    // Une règle par niveau, puis le repli ; plus de « Demandes courtes » ni « Analyse de toute la démo »
+    const ruleText = (await p5.locator('.console-ai-auto').innerText()).replace(/\s+/g, ' ');
+    ok(
+      (await p5.locator('#ai-rule-fast').count()) === 1 &&
+        (await p5.locator('#ai-rule-balanced').count()) === 1 &&
+        (await p5.locator('#ai-rule-deep').count()) === 1 &&
+        (await p5.locator('#ai-rule-fallback').count()) === 1 &&
+        (await p5.locator('#ai-rule-short, #ai-rule-whole_demo').count()) === 0 &&
+        ruleText.includes('Auto choisit le modèle selon l’effort choisi dans l’assistant.') &&
+        ruleText.includes(
+          'Sans effort choisi (assistant actuel, avant l’agent), Auto applique la règle Équilibré.',
+        ) &&
+        /Rapide Réponse courte, tout de suite/.test(ruleText) &&
+        /Modèle indisponible ou quota atteint Pour les trois niveaux/.test(ruleText),
+      `Auto : Rapide, Équilibré, Approfondi, puis le repli ; introduction et aide (${ruleText})`,
+    );
+    // Départ réel : Haiku non proposé, la règle Rapide le vise. Avertissement sur Rapide seul, compté dans le bandeau
+    const d0 = await p5.evaluate(() => ({
+      warn: ['fast', 'balanced', 'deep', 'fallback'].filter((r) => document.getElementById(`ai-rule-${r}-w`)),
+      text: document.getElementById('ai-rule-fast-w')?.textContent.trim() ?? '',
+      banner: document.querySelector('.console-ai-attention')?.textContent.replace(/\s+/g, ' ') ?? '',
+    }));
+    ok(
+      d0.warn.join() === 'fast' &&
+        d0.text === 'Non proposé\u00a0: Auto utilise Claude Sonnet' &&
+        d0.banner.trim() === '1 règle d’Auto vise un modèle qui n’est plus proposé : Rapide.',
+      `départ réel (Haiku non proposé) : « Rapide » en attention, « ${d0.text} », bandeau (${d0.banner.trim()})`,
+    );
+    // Recette UX : bandeau et ligne Rapide en orange, visibles ensemble (page entière, clair et sombre)
+    if (SHOTS) await p5.screenshot({ path: `${SHOTS}/auto-par-niveau-depart${sfx}.png`, fullPage: true });
+    // « Le suivant de la liste » : seulement pour le repli ; repli séparé par un filet
+    await p5.locator('#ai-rule-deep').click();
+    const deepOpts = await p5.getByRole('option').allInnerTexts();
+    await p5.keyboard.press('Escape');
+    await p5.locator('#ai-rule-fallback').click();
+    const fbOpts = await p5.getByRole('option').allInnerTexts();
+    await p5.keyboard.press('Escape');
+    const sep = await p5.evaluate(() => {
+      const rows = [...document.querySelectorAll('.console-ai-rule')];
+      return rows.map((r) => getComputedStyle(r).borderTopWidth);
+    });
+    ok(
+      !deepOpts.some((o) => /suivant de la liste/.test(o)) &&
+        fbOpts.some((o) => /suivant de la liste/.test(o)) &&
+        sep.join() === '0px,0px,0px,1px',
+      `« Le suivant de la liste » seulement pour le repli, filet avant le repli (${deepOpts.join(' | ')} ; ${sep.join()})`,
+    );
+    // Haiku proposé : « Modèle léger » apparaît dans l'aperçu (état A : les trois modèles proposés)
     await p5.locator('#ai-as-p-claude-haiku-5-5').check();
     await p5.getByText('Liste de l’assistant enregistrée').first().waitFor();
     ok(
-      (await preview()).endsWith('Autres modèles'),
-      'Haiku proposé sans étiquette : « Autres modèles » apparaît dans l’aperçu',
+      (await preview()).includes(`${G('Modèle standard')} ${G('Modèle avancé')} ${G('Modèle léger')} Effort`),
+      `Haiku proposé : « Modèle léger » apparaît dans l’aperçu (${await preview()})`,
     );
+    ok(
+      (await p5.locator('.console-ai-rule__warn').count()) === 0 &&
+        (await p5.locator('.console-ai-attention').count()) === 0,
+      'état A : Haiku coché, plus de bandeau, Rapide sans orange',
+    );
+    if (SHOTS) {
+      await p5
+        .locator('.toast')
+        .waitFor({ state: 'detached', timeout: 10000 })
+        .catch(() => {});
+      // En haut de la page : la barre de la Console, collante, ne se dessine pas au milieu de la capture
+      await p5.evaluate(() => scrollTo(0, 0));
+      await p5.waitForTimeout(200);
+      await p5.screenshot({ path: `${SHOTS}/auto-par-niveau-depart-haiku${sfx}.png`, fullPage: true });
+    }
+    // Capture sans toast par-dessus la carte
+    if (SHOTS)
+      await p5
+        .locator('.toast')
+        .waitFor({ state: 'detached', timeout: 10000 })
+        .catch(() => {});
+    if (SHOTS)
+      await p5
+        .locator('section[aria-labelledby="ai-as-t"]')
+        .screenshot({ path: `${SHOTS}/auto-par-niveau-a${sfx}.png` });
+    // État B : Opus n'est plus proposé, la règle Approfondi garde sa valeur, bordure orange et phrase
+    await p5.locator('#ai-as-p-claude-opus-5-5').uncheck();
+    await p5.waitForTimeout(400);
+    const b = await p5.evaluate(() => {
+      const w = document.getElementById('ai-rule-deep-w');
+      return {
+        text: w?.textContent.trim() ?? '',
+        others: ['fast', 'balanced', 'fallback'].filter((r) => document.getElementById(`ai-rule-${r}-w`)),
+        value: document.querySelector('#ai-rule-deep')?.textContent ?? '',
+        pv: document.querySelector('.console-ai-pv').textContent,
+      };
+    });
+    const bannerB = (await p5.locator('.console-ai-attention').innerText()).replace(/\s+/g, ' ');
+    ok(
+      b.text === 'Non proposé\u00a0: Auto utilise Claude Sonnet' &&
+        b.others.length === 0 &&
+        b.value.includes('Claude Opus (non proposé)') &&
+        !b.pv.includes('Modèle avancé') &&
+        bannerB.includes('1 règle d’Auto vise un modèle qui n’est plus proposé : Approfondi.'),
+      `état B : Approfondi garde Opus « (non proposé) », « ${b.text} », bandeau « ${bannerB.trim()} », aperçu sans « Modèle avancé »`,
+    );
+    // Capture sans toast par-dessus la carte
+    if (SHOTS)
+      await p5
+        .locator('.toast')
+        .waitFor({ state: 'detached', timeout: 10000 })
+        .catch(() => {});
+    if (SHOTS)
+      await p5
+        .locator('section[aria-labelledby="ai-as-t"]')
+        .screenshot({ path: `${SHOTS}/auto-par-niveau-b${sfx}.png` });
+    await p5.locator('#ai-as-p-claude-opus-5-5').check();
+    await p5.waitForTimeout(400);
+    // Haiku : étiquette « Recommandé », monté en tête
     await p5.locator('#ai-as-tag-claude-haiku-5-5').click();
     await p5.getByRole('option', { name: 'Recommandé' }).click();
     await p5.waitForTimeout(300);
@@ -494,7 +639,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         .count()})`,
     );
     ok(
-      (await preview()).includes('Recommandé Claude Haiku Claude Sonnet Claude Opus') &&
+      (await preview()).includes(`${G('Modèle léger')} ${G('Modèle standard')} ${G('Modèle avancé')}`) &&
         s5.aiAssistant.map((r) => r.model).join(',') ===
           'claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5' &&
         (await p5.evaluate(() => document.activeElement?.id)) === 'ai-as-up-claude-haiku-5-5',
@@ -516,25 +661,25 @@ const GOOD2 = 'sk-fictive-bonne-000333';
           .join(',') === 'claude-opus-5-5',
       'décocher le dernier modèle : refusé, « Gardez au moins un modèle. »',
     );
-    // Règle d'Auto, journalisée lisiblement
-    await p5.locator('#ai-rule-whole_demo').click();
+    // Règle d'Auto, journalisée lisiblement (Opus seul proposé : Rapide et Équilibré visent des modèles retirés)
+    await p5.locator('#ai-rule-balanced').click();
     await p5.getByRole('option', { name: 'Claude Opus' }).click();
     await p5.getByText('Règle d’Auto enregistrée').first().waitFor();
-    ok(s5.aiAutoRules.whole_demo === 'claude-opus-5-5', 'règle « Analyse de toute la démo » → Claude Opus');
+    ok(s5.aiAutoRules.balanced === 'claude-opus-5-5', 'règle « Équilibré » → Claude Opus');
     ok(
-      (await p5.locator('#ai-rule-short').innerText()).includes('Claude Sonnet (non proposé)'),
+      (await p5.locator('#ai-rule-fast').innerText()).includes('Claude Haiku (non proposé)'),
       'règle dont le modèle n’est plus proposé : la valeur reste visible, « (non proposé) »',
     );
     // Même motif que « Modèle retiré » : bordure orange, phrase sous la règle, ligne dans le bandeau
     const rw = await p5.evaluate(() => {
-      const sel = document.querySelector('#ai-rule-short');
+      const sel = document.querySelector('#ai-rule-fast');
       const box = sel?.closest('.fd-sel') ?? sel;
       const probe = document.createElement('span');
       probe.style.color = 'var(--fd-color-warning)';
       document.body.append(probe);
       const warnColor = getComputedStyle(probe).color;
       probe.remove();
-      const w = document.getElementById('ai-rule-short-w');
+      const w = document.getElementById('ai-rule-fast-w');
       return {
         border: getComputedStyle(box).borderTopColor,
         warnColor,
@@ -545,20 +690,20 @@ const GOOD2 = 'sk-fictive-bonne-000333';
           [...document.querySelectorAll('.console-ai-rule .fd-sel__value')].some(
             (v) => v.scrollWidth > v.clientWidth + 1,
           ),
-        others: ['whole_demo', 'fallback'].filter((r) => document.getElementById(`ai-rule-${r}-w`)),
+        others: ['balanced', 'deep', 'fallback'].filter((r) => document.getElementById(`ai-rule-${r}-w`)),
       };
     });
     ok(
       rw.border === rw.warnColor &&
         rw.text.trim() === 'Non proposé\u00a0: Auto utilise Claude Opus' &&
-        rw.described === 'ai-rule-short-w' &&
+        rw.described === 'ai-rule-fast-w' &&
         !rw.clipped &&
         rw.others.length === 0,
-      `règle « Demandes courtes » : bordure orange, « ${rw.text.trim()} » sans troncature (phrase et valeur des listes), rattachée à la liste`,
+      `règle « Rapide » : bordure orange, « ${rw.text.trim()} » sans troncature (phrase et valeur des listes), rattachée à la liste`,
     );
     const banner = (await p5.locator('.console-ai-attention').innerText()).replace(/\s+/g, ' ');
     ok(
-      banner.includes('1 règle d’Auto vise un modèle qui n’est plus proposé : demandes courtes.'),
+      banner.includes('1 règle d’Auto vise un modèle qui n’est plus proposé : Rapide.'),
       `bandeau d’attention : « ${banner.trim()} »`,
     );
     if (SHOTS) await p5.screenshot({ path: `${SHOTS}/console-modeles-assistant${sfx}.png`, fullPage: true });
@@ -588,7 +733,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     const lst = jc5.filter((r) => r.action === 'Liste de l’assistant modifiée').flatMap((r) => r.lines);
     if (SHOTS) await p5.screenshot({ path: `${SHOTS}/console-journal-ia${sfx}.png`, fullPage: true });
     ok(
-      jc5.some((r) => r.lines[0] === 'Auto · analyse de toute la démo | Claude Sonnet | Claude Opus'),
+      jc5.some((r) => r.lines[0] === 'Auto · Équilibré | Claude Sonnet | Claude Opus'),
       'journal : règle d’Auto, modèle avant et après',
     );
     const attendu = [
