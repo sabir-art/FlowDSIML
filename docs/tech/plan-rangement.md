@@ -93,7 +93,7 @@ Supabase pendant les e2e de la zone est la même avant et après.
 | D1 | `learners`, `present`, `center`, `media`, `export` (peu de fichiers : mise au point de la méthode). **Fait le 2 décembre** : `learners` (`api.ts`, 30 appels), `present` (`api.ts`, 13 appels), `media` (`api.ts`, 1 appel) ; `center` (`api.ts`, 22 appels) ; `export` était déjà regroupé dans `exportData.ts` | 1 |
 | D2 | `settings` (20 fichiers). **Fait le 3 décembre** : un `api.ts` par sous-dossier et un à la racine, 113 appels ; `integrations/webhooks.ts` et `team/invites.ts` étaient déjà des modules de données | 1,5 |
 | D3 | `share`, `analytics`, `console`. **Fait le 3 décembre** : un `api.ts` par zone (`console` 28 appels, `analytics` 49, `share` 63), un commit par zone | 2 |
-| D4 | `editor`, `demos`, `components` (après les lots du dev) | 2 |
+| D4 | `editor`, `demos`, `components` (après les lots du dev). **Fait le 7 décembre pour `editor` (100 appels), `demos` (48) et `demo` (2)** : un `api.ts` par zone. Restent les 11 fichiers de `components/`, hors périmètre pour l'instant (le dev y travaille) | 2 |
 
 Ces chantiers suivent les découpages de la famille 2 sur la même zone : on ne gèle chaque dossier qu'une fois.
 
