@@ -5,6 +5,9 @@
  *  - ligne 2 : actions alignées à droite, primaire à droite, boutons de 40 px au contenu (jamais pleine largeur),
  *    une seule ligne ; ce qui ne tient pas passe dans « Plus d'actions » (40 px), juste avant le primaire ;
  *  - aucun défilement horizontal ; à 1 440 px, une ligne de 56 px comme avant.
+ * Retouches UX (13649830) : « Plus d'actions » ouvre le Menu commun (role menu, lignes de 36 px, sans contour) ;
+ * une page sans action ni information garde sa barre de 56 px ; sous 600 px la barre n'est plus collante (elle
+ * l'est à 1 440 px) ; ordre de rétrécissement : le titre en dernier (« Centre de formation » entier à 1 440 px).
  * Pages : Apprenants (regroupement), Centre de formation (cas témoin), Démos, Équipe (sans action).
  * Données fictives. Usage : [SHOTS_DIR=…] [THEME=dark] node e2e/pageheader-390.e2e.cjs
  */
@@ -66,6 +69,9 @@ const measure = (p) =>
     const right = items.length ? Math.max(...boxes.map((b) => b.right)) : 0;
     return {
       narrow: h.classList.contains('fd-page-header--narrow'),
+      position: getComputedStyle(h).position,
+      // Titre entier : aucune coupure par « … » (largeur de contenu contenue dans la boîte)
+      whole: t.scrollWidth <= t.clientWidth + 1 && t.scrollHeight <= t.clientHeight + 1,
       h: Math.round(hr.height),
       text: t.textContent,
       tip: t.getAttribute('title'),
@@ -110,8 +116,16 @@ const measure = (p) =>
         m.text === title && m.tip === title && m.covering.length === 0 && m.lines <= 2 && !m.scroll,
         `${tag} : titre jamais recouvert, deux lignes au plus, infobulle, aucun défilement horizontal (${JSON.stringify(m)})`,
       );
-      if (w === 390) {
-        ok(m.narrow, `${tag} : barre de moins de 600 px, deux lignes`);
+      if (w === 390 && !m.actions.length && !m.info) {
+        ok(
+          !m.narrow && m.h === 56 && m.position === 'sticky',
+          `${tag} : sans action ni information, une seule ligne de 56 px (${m.h}, ${m.position})`,
+        );
+      } else if (w === 390) {
+        ok(
+          m.narrow && m.position === 'static',
+          `${tag} : barre de moins de 600 px, deux lignes, non collante (${m.position})`,
+        );
         if (m.actions.length)
           ok(
             m.line2 &&
@@ -130,7 +144,11 @@ const measure = (p) =>
             `${tag} : informations secondaires sur une ligne de 13 px sous le titre, coupée par « … » (${JSON.stringify(m.info)})`,
           );
       } else {
-        ok(!m.narrow && m.h === 56, `${tag} : une ligne de 56 px, comme avant (${m.h})`);
+        ok(
+          !m.narrow && m.h === 56 && m.position === 'sticky',
+          `${tag} : une ligne de 56 px, collante, comme avant (${m.h}, ${m.position})`,
+        );
+        ok(m.whole, `${tag} : titre entier, jamais coupé par « … » (le titre rétrécit en dernier)`);
       }
       // Cas témoin : statut collé au titre
       if (w === 390 && title === 'Centre de formation') {
@@ -159,6 +177,36 @@ const measure = (p) =>
             .filter((c) => c.getClientRects().length)
             .map((c) => c.textContent.trim()),
         );
+        // Menu commun : role menu, lignes de 36 px, icône de 16 px, sans contour par ligne
+        const look = await menu.evaluate((m) => {
+          const rows = [...m.children].filter((c) => c.getClientRects().length);
+          return {
+            role: m.getAttribute('role'),
+            rows: rows.map((r) => {
+              const cs = getComputedStyle(r);
+              const svg = r.querySelector('svg')?.getBoundingClientRect();
+              return {
+                role: r.getAttribute('role'),
+                h: Math.round(r.getBoundingClientRect().height),
+                border: cs.borderTopWidth,
+                shadow: cs.boxShadow,
+                icon: svg ? Math.round(svg.width) : 16,
+              };
+            }),
+          };
+        });
+        ok(
+          look.role === 'menu' &&
+            look.rows.every(
+              (r) =>
+                r.role === 'menuitem' &&
+                r.h === 36 &&
+                r.border === '0px' &&
+                r.shadow === 'none' &&
+                r.icon === 16,
+            ),
+          `${tag} : Menu commun (role menu, lignes de 36 px, icône de 16 px, sans contour) (${JSON.stringify(look)})`,
+        );
         const focusIn = await p.evaluate(() => !!document.activeElement?.closest('.fd-page-header__menu'));
         ok(
           listed.join('|') === 'Gérer les formations|Exporter CSV' &&
@@ -166,6 +214,9 @@ const measure = (p) =>
             (await more.getAttribute('aria-expanded')) === 'true',
           `${tag} : « Plus d’actions » ouvre les actions regroupées, sans le primaire, focus dedans (${listed.join(' | ')})`,
         );
+        await p.keyboard.press('ArrowDown');
+        const second = await p.evaluate(() => document.activeElement?.textContent.trim());
+        ok(second === 'Exporter CSV', `${tag} : flèche bas passe à la ligne suivante (${second})`);
         if (SHOTS)
           await p.screenshot({
             path: `${SHOTS}/entete-plus-actions${sfx}.png`,

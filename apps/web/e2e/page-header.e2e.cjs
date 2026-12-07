@@ -3,7 +3,8 @@
  * `.fd-page-header` ; aucun h1 hors de cette barre. Démo du jeu fictif, à 1440 et 390 px.
  *  - exactement une `.fd-page-header` visible, haut à 0 (ou sous la barre mobile de 56 px) ;
  *  - aucun `h1` (visible ou `sr-only`) hors de la barre, et un seul dedans ;
- *  - barre en `position: sticky`, avec un filet en bas.
+ *  - barre en `position: sticky`, avec un filet en bas ; sauf sur deux lignes, sous 600 px de large
+ *    (`fd-page-header--narrow`, COMP-01 §12.1, décision du 07/12) : elle défile avec la page, en `static`.
  * Routes hors coque (connexion, pages légales, onboarding) : aucune `.fd-page-header`, un seul h1.
  * Usage : app web (:5173) lancée, puis `node e2e/page-header.e2e.cjs`.
  */
@@ -49,6 +50,7 @@ function measure() {
     bars: bars.length,
     top: bar ? Math.round(bar.getBoundingClientRect().top) : null,
     sticky: cs?.position ?? null,
+    narrow: !!bar?.classList.contains('fd-page-header--narrow'),
     rule: cs ? parseFloat(cs.borderBottomWidth) : 0,
     h1In: bar ? bar.querySelectorAll('h1').length : 0,
     h1Out: [...document.querySelectorAll('h1')]
@@ -88,8 +90,8 @@ function measure() {
       const m = await p.evaluate(measure);
       const top = width === 390 ? 56 : 0;
       ok(
-        m.bars === 1 && m.top === top && m.sticky === 'sticky' && m.rule >= 1,
-        `${name} (${width} px) : une barre en haut, collante, avec son filet (${m.bars} barre, haut ${m.top}, ${m.sticky}, filet ${m.rule})`,
+        m.bars === 1 && m.top === top && m.sticky === (m.narrow ? 'static' : 'sticky') && m.rule >= 1,
+        `${name} (${width} px) : une barre en haut, collante (sur une ligne) ou qui défile (sur deux lignes), avec son filet (${m.bars} barre, haut ${m.top}, ${m.sticky}, ${m.narrow ? 'deux lignes' : 'une ligne'}, filet ${m.rule})`,
       );
       // §6 (exception à PAGE-01) : dans les Paramètres, le h1 est dans l'en-tête de page, sous la barre
       if (route.startsWith('/settings'))
