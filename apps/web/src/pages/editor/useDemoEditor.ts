@@ -146,7 +146,9 @@ export function useDemoEditor(demoId: string) {
   const saveStateRef = useRef(saveState);
   saveStateRef.current = saveState;
   useEffect(() => {
-    saves.current.resume();
+    // La file est créée une fois et jamais remplacée : la même est libérée au nettoyage
+    const queue = saves.current;
+    queue.resume();
     const handler = () => void flush();
     const onLeave = (e: BeforeUnloadEvent) => {
       const unsaved = saveStateRef.current === 'error' && saves.current.pending().length > 0;
@@ -162,7 +164,7 @@ export function useDemoEditor(demoId: string) {
       window.removeEventListener('online', handler);
       void flush();
       // Page quittée : plus de nouvel essai à minuterie
-      saves.current.dispose();
+      queue.dispose();
     };
   }, [flush]);
 
