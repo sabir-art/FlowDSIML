@@ -18,7 +18,7 @@ import { useBlockText } from '../../assistant/AiWrite';
 import { Link } from 'react-router-dom';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { IMAGE_ACCEPT, orderImages } from './importImages';
-import { supabase } from '../../lib/supabase';
+import { updateUserData } from './api';
 import { useAuth } from '../../auth/AuthProvider';
 import { TYPE_ICON } from '../../components/TypeBadge';
 import { EXTENSION_URL } from '../../lib/env';
@@ -159,7 +159,7 @@ export function NewDemoDialog({
   /** Garde le type choisi (défaut suivant, préremplissage de l'extension) ; échec sans conséquence. */
   const next = () => {
     setStep(2);
-    if (type !== last) void supabase.auth.updateUser({ data: { content_type: type } }).catch(() => undefined);
+    if (type !== last) void updateUserData({ content_type: type }).catch(() => undefined);
   };
   const onCardKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
