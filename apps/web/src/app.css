@@ -1307,36 +1307,17 @@
   display: inline-flex;
   align-items: center;
 }
-/* CHOIX-01 (ligne avec avatar) : l'espace choisi garde le fond teinté de sa ligne et une pastille cochée de 16 px
-   en bas à droite de sa tuile (−3 px), couleur principale, coche de 10 px, contour de 2 px du fond de la ligne */
-.menu-item:has(.ws-logo__check) {
-  --ws-row-bg: color-mix(
+/* CHOIX-01 : l'espace choisi garde le fond teinté de sa ligne. Tuile de 20 px (moins de 28 px) : pas de pastille,
+   règle « texte seul », coche de 16 px en couleur principale à droite (verdict UX du 07/12) */
+.menu-item:has(.ws-row-check) {
+  background: color-mix(
     in srgb,
     var(--fd-prune-500) 8%,
     var(--fd-color-surface-raised, var(--fd-color-surface))
   );
-  background: var(--ws-row-bg);
 }
-.ws-logo:has(.ws-logo__check) {
-  position: relative;
-}
-.ws-logo__check {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--fd-color-primary);
-  color: var(--fd-color-on-primary);
-  box-shadow: 0 0 0 2px var(--ws-row-bg, var(--fd-color-surface));
-}
-.ws-logo__check > svg {
-  width: 10px;
-  height: 10px;
-  stroke-width: 3;
+.ws-row-check {
+  color: var(--fd-color-primary);
 }
 :root[data-theme='dark'] .ws-logo--a {
   background: color-mix(in srgb, var(--fd-orange-500) 22%, transparent);

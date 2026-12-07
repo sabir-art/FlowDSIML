@@ -15,18 +15,16 @@ Captures produites par les e2e (`SHOTS_DIR=… [THEME=dark]`), données fictives
 - e2e `demo-center` : 28/28 en clair et en sombre (fond attendu, aucune ligne de couleur principale hors focus,
   coche de 16 px seulement sur la carte choisie, titres alignés, radio couvrant la carte, flèche droite).
 
-## 2. Sélecteur d'espace (règle « ligne avec avatar »)
+## 2. Sélecteur d'espace (tuile de 20 px : règle « texte seul »)
+
+Verdict UX du 07/12 sur 95214257 : sous 28 px de tuile, pas de pastille. L'espace actif suit la règle « texte seul ».
 
 | Capture (clair / sombre) | Ce qu'elle montre |
 | --- | --- |
-| `espace-menu.png` / `-sombre.png` | menu ouvert à 1 440 px : « Acme » choisi, fond teinté, pastille cochée de 16 px à −3 px sur sa tuile, plus de coche de fin |
+| `espace-menu.png` / `-sombre.png` | menu ouvert à 1 440 px : « Acme » choisi, fond teinté, coche de 16 px en couleur principale à droite, initiale entière |
 | `espace-menu-390.png` / `-sombre.png` | même menu à 390 px, tiroir de navigation ouvert |
 
 - L'espace actif est un choix unique : `menuitemradio` avec `aria-checked` (avant : `menuitem` avec `aria-current`).
-- e2e `changement-espace` : 20/20 en clair et en sombre (une seule ligne cochée, fond attendu, pastille 16 px
-  décalée de 3 px, aucune coche de fin, tuiles alignées, à 1 440 et à 390 px).
-
-**Point pour l'UX** : dans ce menu, la tuile de l'espace fait 20 px (`ws-logo--sm`). La pastille de 16 px de la règle
-en couvre la plus grande part et cache presque l'initiale (voir les captures). Sur le sélecteur de voix et dans
-« Nouvelle démo », la tuile fait 32 à 40 px. Faut-il une tuile plus grande dans ce menu, ou une pastille plus petite
-pour les tuiles de 20 px ?
+- Aucune colonne réservée : l'ancienne coche `ws-check` est retirée, la coche de fin n'apparaît que sur la ligne choisie.
+- e2e `changement-espace` : 20/20 en clair et en sombre (une seule ligne cochée, fond attendu, coche de fin de 16 px
+  à droite du nom en couleur principale, aucune pastille, initiale entière, tuiles alignées, à 1 440 et à 390 px).
