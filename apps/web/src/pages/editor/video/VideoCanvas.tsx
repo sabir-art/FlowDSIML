@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { captionAt, editedDuration, normalizeCuts } from '@flowdsiml/core';
-import { supabase } from '../../../lib/supabase';
+import { uploadFile } from '../api';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import {
@@ -106,7 +106,7 @@ export function VideoCanvas({
       const blob = await grabFrame(el);
       if (blob) {
         const path = `${editor.demo.workspace_id}/${editor.demo.id}/${crypto.randomUUID()}.webp`;
-        const up = await supabase.storage.from('captures').upload(path, blob, { contentType: 'image/webp' });
+        const up = await uploadFile('captures', path, blob, 'image/webp');
         if (!up.error) frames = { ...frames, [id]: path };
       }
     }

@@ -4,7 +4,7 @@ import { Modal } from '@flowdsiml/ui';
 import { AvatarPhoto } from '../../components/AvatarPhoto';
 import { Info, Lock, Search } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import { folderMemberIds, listMembers, setFolderAccess } from './api';
 import { check } from '../../lib/useAction';
 import { errorMessage } from '../../lib/errors';
 
@@ -39,13 +39,12 @@ export function FolderAccessDialog({
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    void Promise.all([
-      supabase.rpc('list_members', { p_workspace: folder.workspace_id }),
-      supabase.from('folder_members').select('user_id').eq('folder_id', folder.id),
-    ]).then(([m, fm]) => {
-      setMembers((m.data ?? []) as Member[]);
-      setChosen(new Set((fm.data ?? []).map((x) => x.user_id)));
-    });
+    void Promise.all([listMembers({ p_workspace: folder.workspace_id }), folderMemberIds(folder.id)]).then(
+      ([m, fm]) => {
+        setMembers((m.data ?? []) as Member[]);
+        setChosen(new Set((fm.data ?? []).map((x) => x.user_id)));
+      },
+    );
   }, [folder.id, folder.workspace_id]);
 
   const shown = useMemo(() => {
@@ -58,7 +57,7 @@ export function FolderAccessDialog({
     setErr(null);
     try {
       check(
-        await supabase.rpc('set_folder_access', {
+        await setFolderAccess({
           p_folder: folder.id,
           p_restricted: restricted,
           p_users: restricted ? [...chosen] : [],

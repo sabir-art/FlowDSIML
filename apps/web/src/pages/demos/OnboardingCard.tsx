@@ -27,7 +27,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { saveOnboardingPrefs, workspaceOnboarding } from './api';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useHelp } from '../../help/HelpProvider';
 import { TourDialog } from '../../help/TourDialog';
@@ -66,8 +66,7 @@ export function useOnboarding({ deferred = false }: { deferred?: boolean } = {})
   const [ready, setReady] = useState(!editor);
   const load = useCallback(() => {
     if (!editor || !wsId) return setReady(true);
-    void supabase
-      .rpc('workspace_onboarding', { p_ws: wsId })
+    void workspaceOnboarding({ p_ws: wsId })
       .then(({ data }) => setState(data as State | null))
       .then(() => setReady(true));
   }, [wsId, editor]);
@@ -246,9 +245,7 @@ export function OnboardingPanel({
   // « Masquer la prise en main » : préférence de la personne pour cet espace ; la pastille disparaît
   const hide = async () => {
     const hiddenAt = new Date().toISOString();
-    await supabase
-      .from('onboarding_prefs')
-      .upsert({ workspace_id: ws.id, hidden_at: hiddenAt }, { onConflict: 'user_id,workspace_id' });
+    await saveOnboardingPrefs({ workspace_id: ws.id, hidden_at: hiddenAt });
     onb.setState((cur) => (cur ? { ...cur, hiddenAt } : cur));
     onClose();
   };

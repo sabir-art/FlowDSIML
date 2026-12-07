@@ -1,0 +1,132 @@
+import type { RealtimeChannelOptions } from '@supabase/supabase-js';
+import type { Database, TablesInsert, TablesUpdate } from '@flowdsiml/supabase-types';
+import { supabase } from '../../lib/supabase';
+
+type Args<F extends keyof Database['public']['Functions']> = Database['public']['Functions'][F]['Args'];
+
+/**
+ * Accès aux données de l'éditeur (démo, étapes, zones cliquables, chapitres, formulaires, variables, quiz,
+ * commentaires, thèmes, jeu de données, fichiers, temps réel). Les composants n'appellent pas Supabase : ils
+ * passent par ces fonctions, qui rendent la requête telle quelle. Remplacer Supabase ne touchera que ce fichier.
+ */
+
+// ----- Fonctions de la base (une par RPC, objet d'arguments de la base) -----
+export const abEnd = (args: Args<'ab_end'>) => supabase.rpc('ab_end', args);
+export const abResults = (args: Args<'ab_results'>) => supabase.rpc('ab_results', args);
+export const abStart = (args: Args<'ab_start'>) => supabase.rpc('ab_start', args);
+export const abUpdate = (args: Args<'ab_update'>) => supabase.rpc('ab_update', args);
+export const duplicateDemo = (args: Args<'duplicate_demo'>) => supabase.rpc('duplicate_demo', args);
+export const editorLoad = (args: Args<'editor_load'>) => supabase.rpc('editor_load', args);
+export const listMembers = (args: Args<'list_members'>) => supabase.rpc('list_members', args);
+export const quizStats = (args: Args<'quiz_stats'>) => supabase.rpc('quiz_stats', args);
+export const restoreOriginalSizes = (args: Args<'restore_original_sizes'>) =>
+  supabase.rpc('restore_original_sizes', args);
+export const sandboxLiveAllowed = (args: Args<'sandbox_live_allowed'>) =>
+  supabase.rpc('sandbox_live_allowed', args);
+export const saveDemoAsTemplate = (args: Args<'save_demo_as_template'>) =>
+  supabase.rpc('save_demo_as_template', args);
+export const setCommentResolved = (args: Args<'set_comment_resolved'>) =>
+  supabase.rpc('set_comment_resolved', args);
+
+// ----- Chargement de la démo -----
+export const demoById = (demoId: string) => supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
+export const versionPublishedAt = (versionId: string) =>
+  supabase.from('demo_versions').select('published_at').eq('id', versionId).maybeSingle();
+export const stepsOf = (demoId: string) =>
+  supabase.from('steps').select('*').eq('demo_id', demoId).order('position').order('created_at');
+export const stepsByIds = (demoId: string, ids: string[]) =>
+  supabase.from('steps').select('*').eq('demo_id', demoId).in('id', ids).order('position');
+export const hotspotsOf = (demoId: string) =>
+  supabase.from('hotspots').select('*').eq('demo_id', demoId).order('position').order('created_at');
+export const hotspotsOfSteps = (demoId: string, stepIds: string[]) =>
+  supabase.from('hotspots').select('*').eq('demo_id', demoId).in('step_id', stepIds);
+export const chaptersOf = (demoId: string) =>
+  supabase.from('chapters').select('*').eq('demo_id', demoId).order('position');
+export const formsOf = (demoId: string) =>
+  supabase.from('forms').select('*').eq('demo_id', demoId).order('created_at');
+export const variablesOf = (wsId: string) =>
+  supabase.from('variables').select('*').eq('workspace_id', wsId).order('key');
+export const quizQuestionsOf = (demoId: string) =>
+  supabase.from('quiz_questions').select('*').eq('demo_id', demoId).order('position').order('created_at');
+export const commentsOf = (demoId: string) =>
+  supabase.from('step_comments').select('*').eq('demo_id', demoId).order('created_at', { ascending: true });
+export const themesOf = (wsId: string) =>
+  supabase.from('themes').select('*').eq('workspace_id', wsId).order('created_at');
+export const datasetOf = (demoId: string) =>
+  supabase.from('demo_datasets').select('*').eq('demo_id', demoId).maybeSingle();
+export const runningAbTest = (demoId: string) =>
+  supabase.from('ab_tests').select('*').eq('demo_id', demoId).eq('status', 'running').maybeSingle();
+
+// ----- Écritures génériques (file d'enregistrement, modifications d'un collègue) -----
+export type EditableTable =
+  'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
+export const updateRow = (table: EditableTable, id: string, patch: TablesUpdate<EditableTable>) =>
+  supabase
+    .from(table)
+    .update(patch as TablesUpdate<typeof table>)
+    .eq('id', id);
+export const rowById = (table: 'steps' | 'hotspots', id: string) =>
+  supabase.from(table).select('*').eq('id', id).maybeSingle();
+
+// ----- Écritures par table (insertion : la ligne créée est rendue) -----
+export const deleteChapterRow = (id: string) => supabase.from('chapters').delete().eq('id', id);
+export const insertChapterRow = (row: TablesInsert<'chapters'>) =>
+  supabase.from('chapters').insert(row).select().single();
+export const deleteDatasetRow = (id: string) => supabase.from('demo_datasets').delete().eq('id', id);
+export const insertDatasetRow = (row: TablesInsert<'demo_datasets'>) =>
+  supabase.from('demo_datasets').insert(row).select().single();
+export const deleteFormRow = (id: string) => supabase.from('forms').delete().eq('id', id);
+export const insertFormRow = (row: TablesInsert<'forms'>) =>
+  supabase.from('forms').insert(row).select().single();
+export const deleteHotspotRow = (id: string) => supabase.from('hotspots').delete().eq('id', id);
+export const insertHotspotRow = (row: TablesInsert<'hotspots'>) =>
+  supabase.from('hotspots').insert(row).select().single();
+export const deleteQuizQuestionRow = (id: string) => supabase.from('quiz_questions').delete().eq('id', id);
+export const insertQuizQuestionRow = (row: TablesInsert<'quiz_questions'>) =>
+  supabase.from('quiz_questions').insert(row).select().single();
+export const updateQuizQuestionRow = (id: string, patch: TablesUpdate<'quiz_questions'>) =>
+  supabase.from('quiz_questions').update(patch).eq('id', id);
+export const deleteStepCommentRow = (id: string) => supabase.from('step_comments').delete().eq('id', id);
+export const insertStepCommentRow = (row: TablesInsert<'step_comments'>) =>
+  supabase.from('step_comments').insert(row).select().single();
+export const updateStepCommentRow = (id: string, patch: TablesUpdate<'step_comments'>) =>
+  supabase.from('step_comments').update(patch).eq('id', id);
+export const deleteStepRow = (id: string) => supabase.from('steps').delete().eq('id', id);
+export const insertStepRow = (row: TablesInsert<'steps'>) =>
+  supabase.from('steps').insert(row).select().single();
+export const updateStepRow = (id: string, patch: TablesUpdate<'steps'>) =>
+  supabase.from('steps').update(patch).eq('id', id);
+export const deleteThemeRow = (id: string) => supabase.from('themes').delete().eq('id', id);
+export const updateThemeRow = (id: string, patch: TablesUpdate<'themes'>) =>
+  supabase.from('themes').update(patch).eq('id', id);
+export const deleteVariableRow = (id: string) => supabase.from('variables').delete().eq('id', id);
+export const insertVariableRow = (row: TablesInsert<'variables'>) =>
+  supabase.from('variables').insert(row).select().single();
+export const updateStepReturning = (id: string, patch: TablesUpdate<'steps'>) =>
+  supabase.from('steps').update(patch).eq('id', id).select().single();
+export const deleteSteps = (demoId: string, ids: string[]) =>
+  supabase.from('steps').delete().eq('demo_id', demoId).in('id', ids);
+export const insertThemeRow = (row: TablesInsert<'themes'>) => supabase.from('themes').insert(row);
+export const updateDatasetReturning = (id: string, patch: TablesUpdate<'demo_datasets'>) =>
+  supabase.from('demo_datasets').update(patch).eq('id', id).select('*').single();
+
+// ----- Fichiers (captures, vidéos, pages HTML, voix, marque) -----
+export const uploadFile = (bucket: string, path: string, body: Blob, contentType: string) =>
+  supabase.storage.from(bucket).upload(path, body, { contentType });
+export const removeFiles = (bucket: string, paths: string[]) => supabase.storage.from(bucket).remove(paths);
+export const copyFile = (bucket: string, from: string, to: string) =>
+  supabase.storage.from(bucket).copy(from, to);
+export const downloadFile = (bucket: string, path: string) => supabase.storage.from(bucket).download(path);
+export const signedUrl = (bucket: string, path: string, seconds: number) =>
+  supabase.storage.from(bucket).createSignedUrl(path, seconds);
+export const signedUrls = (bucket: string, paths: string[], seconds: number) =>
+  supabase.storage.from(bucket).createSignedUrls(paths, seconds);
+
+// ----- Fonctions Edge -----
+/** Revérifie les pages HTML de la démo avant publication. */
+export const recheckHtml = <T>(demoId: string) =>
+  supabase.functions.invoke<T>('html-recheck', { body: { demoId } });
+
+// ----- Temps réel -----
+export const openChannel = (name: string, opts?: RealtimeChannelOptions) => supabase.channel(name, opts);
+export const closeChannel = (channel: ReturnType<typeof openChannel>) => supabase.removeChannel(channel);

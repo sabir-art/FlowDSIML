@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Layers, TriangleAlert } from 'lucide-react';
 import { SectionTitle } from '../../../components/inspector/Inspector';
 import { themeSchema } from '@flowdsiml/manifest';
-import { supabase } from '../../../lib/supabase';
+import { restoreOriginalSizes, signedUrl } from '../api';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { useToast } from '../../../components/Toast';
 import { errorMessage } from '../../../lib/errors';
@@ -86,7 +86,7 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
     const urls: string[] = [];
     void (async () => {
       try {
-        const sig = await supabase.storage.from('captures').createSignedUrl(current.base.image_path, 600);
+        const sig = await signedUrl('captures', current.base.image_path, 600);
         const after = await renderPlan(current, background, 480);
         const a = URL.createObjectURL(after);
         urls.push(a);
@@ -139,7 +139,7 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
   async function restore() {
     setBusy(t('editor.format.restoring'));
     try {
-      const { data, error } = await supabase.rpc('restore_original_sizes', { p_demo: editor.demo!.id });
+      const { data, error } = await restoreOriginalSizes({ p_demo: editor.demo!.id });
       if (error) throw error;
       const hadImages = editor.steps.some(layersUntracked);
       await editor.reload();

@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { ChartColumn, ChevronLeft, EyeOff, Mail, Pencil, Play, Rocket, Share2, Users } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { demoById, versionPublishedAt } from './api';
 import { Loading } from '../../components/guards';
 import { Menu } from '../../components/Menu';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -53,15 +53,11 @@ export function DemoViewShell() {
   useEffect(() => {
     let alive = true;
     void (async () => {
-      const d = await supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
+      const d = await demoById(demoId);
       if (!alive) return;
       setDemo(d.data ?? null);
       if (d.data?.current_version_id) {
-        const v = await supabase
-          .from('demo_versions')
-          .select('published_at')
-          .eq('id', d.data.current_version_id)
-          .maybeSingle();
+        const v = await versionPublishedAt(d.data.current_version_id);
         if (alive) setPublishedAt(v.data?.published_at ?? null);
       } else setPublishedAt(null);
     })();

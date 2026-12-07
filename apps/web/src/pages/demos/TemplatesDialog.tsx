@@ -17,7 +17,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { allTemplates, createDemoFromTemplate, deleteTemplate, updateTemplate } from './api';
 import { useAuth } from '../../auth/AuthProvider';
 import { check, useAction } from '../../lib/useAction';
 import { Alert, Modal } from '@flowdsiml/ui';
@@ -78,17 +78,13 @@ export function TemplatesDialog({
 
   useEffect(() => {
     if (!open) return;
-    void supabase
-      .from('demo_templates')
-      .select('*')
-      .order('created_at', { ascending: true })
-      .then(({ data }) => {
-        // Modèles livrés d'abord (ordre de la migration), puis ceux de l'espace
-        const rows = (data ?? []).filter((r) => r.workspace_id === null || r.workspace_id === workspaceId);
-        rows.sort((a, b) => Number(a.workspace_id !== null) - Number(b.workspace_id !== null));
-        setList(rows);
-        setSel((s) => s ?? rows[0]?.id ?? null);
-      });
+    void allTemplates().then(({ data }) => {
+      // Modèles livrés d'abord (ordre de la migration), puis ceux de l'espace
+      const rows = (data ?? []).filter((r) => r.workspace_id === null || r.workspace_id === workspaceId);
+      rows.sort((a, b) => Number(a.workspace_id !== null) - Number(b.workspace_id !== null));
+      setList(rows);
+      setSel((s) => s ?? rows[0]?.id ?? null);
+    });
   }, [open, workspaceId]);
 
   const inCat = (tp: Template, c: Cat) =>
@@ -101,7 +97,7 @@ export function TemplatesDialog({
     if (!tp) return;
     const id = await run(async () => {
       const demoId = check(
-        await supabase.rpc('create_demo_from_template', {
+        await createDemoFromTemplate({
           p_template: tp.id,
           p_ws: workspaceId,
           p_folder: folderId,
@@ -155,7 +151,7 @@ export function TemplatesDialog({
     const name = String(new FormData(e.currentTarget).get('name') ?? '').trim();
     if (!name) return;
     const ok = await run(async () => {
-      check(await supabase.from('demo_templates').update({ name }).eq('id', current.id));
+      check(await updateTemplate(current.id, { name }));
       return true;
     });
     if (ok) {
@@ -166,7 +162,7 @@ export function TemplatesDialog({
   const remove = async () => {
     if (!current) return;
     const ok = await run(async () => {
-      check(await supabase.from('demo_templates').delete().eq('id', current.id));
+      check(await deleteTemplate(current.id));
       return true;
     });
     if (ok) {

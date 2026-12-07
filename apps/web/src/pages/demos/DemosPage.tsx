@@ -54,7 +54,19 @@ import { NoMatch } from '../../components/empty/NoMatch';
 import { completionRate, contentType, countTrend, rateTrend, type ContentType } from '@flowdsiml/core';
 import { TypeBadge } from '../../components/TypeBadge';
 import { TrendBadge } from '../../components/kpi/KpiTabs';
-import { supabase } from '../../lib/supabase';
+import {
+  deleteFolder,
+  duplicateDemo,
+  htmlStepsOf,
+  insertDemo,
+  insertFolder,
+  listMembers,
+  removePublished,
+  signedCaptureUrls,
+  unpublishDemo,
+  updateDemo,
+  updateFolder,
+} from './api';
 import type { StepRow } from '../editor/types';
 import { check, useAction } from '../../lib/useAction';
 import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
@@ -202,11 +214,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const [author, setAuthor] = useState<'all' | 'me' | string>('all');
   const [people, setPeople] = useState<Array<{ user_id: string; full_name: string; email: string }>>([]);
   useEffect(() => {
-    void supabase
-      .rpc('list_members', { p_workspace: ws.id })
-      .then(({ data }) =>
-        setPeople((data ?? []) as Array<{ user_id: string; full_name: string; email: string }>),
-      );
+    void listMembers({ p_workspace: ws.id }).then(({ data }) =>
+      setPeople((data ?? []) as Array<{ user_id: string; full_name: string; email: string }>),
+    );
   }, [ws.id]);
   const byAuthor = (d: Demo) => author === 'all' || d.created_by === (author === 'me' ? user?.id : author);
   // §10 : nombre de démos par membre, dans la vue en cours (dossier ou toutes les démos)
@@ -328,24 +338,16 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     const list = h.demos.filter((d) => (d.kind === 'sandbox') === sandbox);
     setDemos(list);
     if (sandbox && list.length)
-      void supabase
-        .from('steps')
-        .select('id, demo_id, kind, html_meta, html_ops')
-        .in(
-          'demo_id',
-          list.map((d) => d.id),
-        )
-        .eq('kind', 'html')
-        .then(async ({ data }) => {
-          // Calcul du plan chargé à la demande (page Sandbox seulement)
-          const { deadLinks } = await import('../editor/html/sandboxGraph');
-          const by = new Map<string, StepRow[]>();
-          for (const r of (data ?? []) as unknown as StepRow[])
-            by.set(r.demo_id, [...(by.get(r.demo_id) ?? []), r]);
-          setDeadCounts(
-            Object.fromEntries(list.map((d) => [d.id, deadLinks(by.get(d.id) ?? [], d.sandbox).dead.length])),
-          );
-        });
+      void htmlStepsOf(list.map((d) => d.id)).then(async ({ data }) => {
+        // Calcul du plan chargé à la demande (page Sandbox seulement)
+        const { deadLinks } = await import('../editor/html/sandboxGraph');
+        const by = new Map<string, StepRow[]>();
+        for (const r of (data ?? []) as unknown as StepRow[])
+          by.set(r.demo_id, [...(by.get(r.demo_id) ?? []), r]);
+        setDeadCounts(
+          Object.fromEntries(list.map((d) => [d.id, deadLinks(by.get(d.id) ?? [], d.sandbox).dead.length])),
+        );
+      });
     if (h.kpis.cur) setKpis({ cur: h.kpis.cur, prev: h.kpis.prev });
     else {
       // Repli sur la somme de workspace_overview si workspace_kpis manque
@@ -363,10 +365,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     // Couvertures : URL signées après l'affichage de la liste
     const first = Object.entries(h.covers);
     if (first.length) {
-      const signed = await supabase.storage.from('captures').createSignedUrls(
-        first.map(([, path]) => path),
-        3600,
-      );
+      const signed = await signedCaptureUrls(first.map(([, path]) => path));
       const byPath = new Map((signed.data ?? []).map((x) => [x.path, x.signedUrl]));
       setCovers(Object.fromEntries(first.map(([demoId, path]) => [demoId, byPath.get(path) ?? ''])));
     }
@@ -479,12 +478,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   async function moveDemo(demoId: string, target: string, undo = true) {
     const before = demos?.find((d) => d.id === demoId)?.folder_id ?? '';
     await run(async () => {
-      check(
-        await supabase
-          .from('demos')
-          .update({ folder_id: target || null })
-          .eq('id', demoId),
-      );
+      check(await updateDemo(demoId, { folder_id: target || null }));
       await load();
       // L48-A §2 : « Annuler » remet la démo dans son dossier d'origine
       toast(
@@ -526,16 +520,12 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   async function createDemo(folderId: string | null = folder !== 'all' && folder !== 'none' ? folder : null) {
     const d = await run(async () =>
       check(
-        await supabase
-          .from('demos')
-          .insert({
-            workspace_id: ws.id,
-            title: t('demos.untitled'),
-            created_by: user!.id,
-            folder_id: folderId,
-          })
-          .select()
-          .single(),
+        await insertDemo({
+          workspace_id: ws.id,
+          title: t('demos.untitled'),
+          created_by: user!.id,
+          folder_id: folderId,
+        }),
       ),
     );
     if (d) navigate(`/demos/${d.id}/edit`);
@@ -546,11 +536,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     const name = (renaming ? renaming.name : (newFolder ?? '')).trim().slice(0, 80);
     if (!name) return;
     await run(async () => {
-      if (renaming) check(await supabase.from('folders').update({ name }).eq('id', renaming.id));
-      else
-        check(
-          await supabase.from('folders').insert({ workspace_id: ws.id, name, parent_id: newFolderParent }),
-        );
+      if (renaming) check(await updateFolder(renaming.id, { name }));
+      else check(await insertFolder({ workspace_id: ws.id, name, parent_id: newFolderParent }));
       toast(renaming ? t('toast.folderRenamed') : t('toast.folderCreated', { name }));
       setRenaming(null);
       setNewFolder(null);
@@ -755,7 +742,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   }
   const duplicate = (d: Demo) =>
     void run(async () => {
-      check(await supabase.rpc('duplicate_demo', { p_demo: d.id }));
+      check(await duplicateDemo({ p_demo: d.id }));
       await load();
       toast(t('toast.duplicated'));
     });
@@ -1561,14 +1548,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               onConfirm={() =>
                 run(async () => {
                   const d = toDelete!;
-                  if (d.status === 'published') check(await supabase.rpc('unpublish_demo', { p_demo: d.id }));
-                  check(
-                    await supabase
-                      .from('demos')
-                      .update({ deleted_at: new Date().toISOString() })
-                      .eq('id', d.id),
-                  );
-                  await supabase.storage.from('published').remove([`${d.id}/latest.json`]);
+                  if (d.status === 'published') check(await unpublishDemo({ p_demo: d.id }));
+                  check(await updateDemo(d.id, { deleted_at: new Date().toISOString() }));
+                  await removePublished([`${d.id}/latest.json`]);
                   await load();
                   toast(t('toast.demoDeleted'));
                 }).then(() => undefined)
@@ -1585,7 +1567,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               onClose={() => setFolderToDelete(null)}
               onConfirm={() =>
                 run(async () => {
-                  check(await supabase.from('folders').delete().eq('id', folderToDelete!.id));
+                  check(await deleteFolder(folderToDelete!.id));
                   if (folder === folderToDelete!.id) setFolder('all');
                   await load();
                   toast(t('toast.folderDeleted'));

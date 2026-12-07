@@ -1,7 +1,7 @@
 import { ChartColumn } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../../lib/supabase';
+import { quizStats } from '../api';
 import { formatPercent } from '../../../lib/format';
 import type { QuestionRow } from '../types';
 
@@ -23,9 +23,7 @@ export function QuizStats({ demoId, questions }: { demoId: string; questions: Qu
   const { t } = useTranslation();
   const [stats, setStats] = useState<Stats | null>(null);
   useEffect(() => {
-    void supabase
-      .rpc('quiz_stats', { p_demo: demoId })
-      .then(({ data }) => setStats((data as unknown as Stats) ?? null));
+    void quizStats({ p_demo: demoId }).then(({ data }) => setStats((data as unknown as Stats) ?? null));
   }, [demoId]);
   if (!stats) return null;
   return (

@@ -110,7 +110,7 @@ import { EditorNarrowView } from './EditorNarrow';
 import { GuideBar } from './GuideBar';
 import { useNarrow } from '../../lib/useNarrow';
 import { useHelp } from '../../help/HelpProvider';
-import { supabase } from '../../lib/supabase';
+import { duplicateDemo, rowById, versionPublishedAt } from './api';
 import { DatasetDialog } from './data/DatasetDialog';
 import { BackButton } from '@flowdsiml/ui';
 import { ImagePanel } from './images/ImagePanel';
@@ -194,14 +194,9 @@ export function EditorPage() {
       const keep = [...myEdits.current]
         .filter(([k, at]) => k.startsWith(`${e.tb}:${e.id}:`) && Date.now() - at < 3000)
         .map(([k]) => k.split(':')[2]!);
-      void supabase
-        .from(e.tb)
-        .select('*')
-        .eq('id', e.id)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (data) rawEditor.mergeRemote(e.tb, data as Record<string, unknown> & { id: string }, keep);
-        });
+      void rowById(e.tb, e.id).then(({ data }) => {
+        if (data) rawEditor.mergeRemote(e.tb, data as Record<string, unknown> & { id: string }, keep);
+      });
       if (mine && e.at > mine && Date.now() - mine < 10 * 60_000) {
         myEdits.current.delete(key);
         toast(t('presence.conflict', { name: names[p.u] || t('presence.someone') }));
@@ -385,12 +380,7 @@ export function EditorPage() {
   const versionId = editor.demo?.current_version_id;
   useEffect(() => {
     if (!versionId) return setPublishedAt(null);
-    void supabase
-      .from('demo_versions')
-      .select('published_at')
-      .eq('id', versionId)
-      .maybeSingle()
-      .then(({ data }) => setPublishedAt(data?.published_at ?? null));
+    void versionPublishedAt(versionId).then(({ data }) => setPublishedAt(data?.published_at ?? null));
   }, [versionId]);
 
   const step = editor.steps[Math.min(index, editor.steps.length - 1)];
@@ -1095,7 +1085,7 @@ export function EditorPage() {
                       label: t('editor.duplicateDemo'),
                       icon: <Copy />,
                       onSelect: () =>
-                        void supabase.rpc('duplicate_demo', { p_demo: demoId }).then(({ data }) => {
+                        void duplicateDemo({ p_demo: demoId }).then(({ data }) => {
                           const id =
                             typeof data === 'string' ? data : (data as unknown as { id?: string } | null)?.id;
                           navigate(id ? `/demos/${id}/edit` : '/');

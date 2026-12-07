@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { Button } from '@flowdsiml/ui';
 import { publishDemo } from '../../lib/publish';
-import { supabase } from '../../lib/supabase';
+import { recheckHtml } from './api';
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
 import { GdprDialog, type GdprAck } from './GdprDialog';
@@ -184,14 +184,10 @@ export function PublishButton({
       // dangereux est bloqué par le serveur : l'auteur le voit avant de publier à nouveau. Vérification
       // indisponible : la publication continue (les liens restent désactivés par défaut).
       if (editor.steps.some((s) => s.kind === 'html' && s.html_path)) {
-        const { data } = await supabase.functions
-          .invoke<{
-            blocked?: Array<{ stepId: string; text: string }>;
-            steps?: Array<Pick<StepRow, 'id' | 'html_meta' | 'html_ops'>>;
-          }>('html-recheck', {
-            body: { demoId: demo.id },
-          })
-          .catch(() => ({ data: null }));
+        const { data } = await recheckHtml<{
+          blocked?: Array<{ stepId: string; text: string }>;
+          steps?: Array<Pick<StepRow, 'id' | 'html_meta' | 'html_ops'>>;
+        }>(demo.id).catch(() => ({ data: null }));
         const blocked = data?.blocked ?? [];
         if (blocked.length) {
           const msg = {

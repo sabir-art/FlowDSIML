@@ -2,7 +2,39 @@ import i18n from '../../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { moveItem } from '@flowdsiml/core';
 import type { Json, TablesUpdate } from '@flowdsiml/supabase-types';
-import { supabase } from '../../lib/supabase';
+import {
+  chaptersOf,
+  copyFile,
+  deleteChapterRow,
+  deleteFormRow,
+  deleteHotspotRow,
+  deleteQuizQuestionRow,
+  deleteStepRow,
+  deleteSteps,
+  deleteVariableRow,
+  demoById,
+  editorLoad,
+  formsOf,
+  hotspotsOf,
+  hotspotsOfSteps,
+  insertChapterRow,
+  insertFormRow,
+  insertHotspotRow,
+  insertQuizQuestionRow,
+  insertStepRow,
+  insertVariableRow,
+  quizQuestionsOf,
+  signedUrl,
+  signedUrls,
+  stepsByIds,
+  stepsOf,
+  updateQuizQuestionRow,
+  updateRow,
+  updateStepRow,
+  updateStepReturning,
+  uploadFile,
+  variablesOf,
+} from './api';
 import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, VariableRow } from './types';
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
@@ -36,15 +68,15 @@ interface EditorData {
 
 /** Repli : lectures séparées, si la RPC editor_load n'est pas encore déployée. */
 async function loadSeparately(demoId: string): Promise<EditorData | null> {
-  const d = await supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
+  const d = await demoById(demoId);
   if (!d.data) return null;
   const [s, h, c, f, v, q] = await Promise.all([
-    supabase.from('steps').select('*').eq('demo_id', demoId).order('position').order('created_at'),
-    supabase.from('hotspots').select('*').eq('demo_id', demoId).order('position').order('created_at'),
-    supabase.from('chapters').select('*').eq('demo_id', demoId).order('position'),
-    supabase.from('forms').select('*').eq('demo_id', demoId).order('created_at'),
-    supabase.from('variables').select('*').eq('workspace_id', d.data.workspace_id).order('key'),
-    supabase.from('quiz_questions').select('*').eq('demo_id', demoId).order('position').order('created_at'),
+    stepsOf(demoId),
+    hotspotsOf(demoId),
+    chaptersOf(demoId),
+    formsOf(demoId),
+    variablesOf(d.data.workspace_id),
+    quizQuestionsOf(demoId),
   ]);
   return {
     demo: d.data,
@@ -83,10 +115,7 @@ export function useDemoEditor(demoId: string) {
   const saves = useRef(
     createSaveQueue<Table>({
       write: async ({ table, id, patch }) => {
-        const { error } = await supabase
-          .from(table)
-          .update(patch as TablesUpdate<typeof table>)
-          .eq('id', id);
+        const { error } = await updateRow(table, id, patch as TablesUpdate<typeof table>);
         if (error) throw error;
       },
       onState: setSaveState,
@@ -161,10 +190,10 @@ export function useDemoEditor(demoId: string) {
     const lives = [...new Set(rows.map((s) => s.html_live_path).filter((p): p is string => !!p))];
     if (!paths.length && !videos.length && !pages.length && !lives.length) return;
     const [img, vid, htm, liv] = await Promise.all([
-      paths.length ? supabase.storage.from('captures').createSignedUrls(paths, 3600) : { data: [] },
-      videos.length ? supabase.storage.from('videos').createSignedUrls(videos, 3600) : { data: [] },
-      pages.length ? supabase.storage.from('html').createSignedUrls(pages, 3600) : { data: [] },
-      lives.length ? supabase.storage.from('html_live').createSignedUrls(lives, 3600) : { data: [] },
+      paths.length ? signedUrls('captures', paths, 3600) : { data: [] },
+      videos.length ? signedUrls('videos', videos, 3600) : { data: [] },
+      pages.length ? signedUrls('html', pages, 3600) : { data: [] },
+      lives.length ? signedUrls('html_live', lives, 3600) : { data: [] },
     ]);
     setImageUrls((prev) => {
       const next = { ...prev };
@@ -179,7 +208,7 @@ export function useDemoEditor(demoId: string) {
     setLoadError(false);
     setNotFound(false);
     // L32 : une seule lecture (editor_load), sinon les lectures séparées (migration pas encore appliquée)
-    const one = await supabase.rpc('editor_load', { p_demo: demoId });
+    const one = await editorLoad({ p_demo: demoId });
     let data: EditorData | null;
     if (!one.error) data = (one.data as unknown as EditorData | null) ?? null;
     else if (isMissingFunction(one.error)) data = await loadSeparately(demoId);
@@ -317,18 +346,14 @@ export function useDemoEditor(demoId: string) {
         run(async () => {
           await flush();
           const position = afterIndex + 1;
-          const { data, error } = await supabase
-            .from('steps')
-            .insert({
-              demo_id: demoId,
-              workspace_id: demo!.workspace_id,
-              kind: 'text',
-              title,
-              position,
-              ...(options ? { options } : {}),
-            })
-            .select()
-            .single();
+          const { data, error } = await insertStepRow({
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            kind: 'text',
+            title,
+            position,
+            ...(options ? { options } : {}),
+          });
           if (error) throw error;
           const next = [...steps];
           next.splice(position, 0, data);
@@ -354,22 +379,18 @@ export function useDemoEditor(demoId: string) {
             let image: string | null = null;
             if (frame) {
               image = `${demo!.workspace_id}/${demoId}/${crypto.randomUUID()}.webp`;
-              const cp = await supabase.storage.from('captures').copy(frame, image);
+              const cp = await copyFile('captures', frame, image);
               if (cp.error) image = null;
             }
-            const { data, error } = await supabase
-              .from('steps')
-              .insert({
-                demo_id: demoId,
-                workspace_id: demo!.workspace_id,
-                kind: image ? 'image' : 'text',
-                title: pz.title,
-                body: pz.body,
-                position: at + 1 + i,
-                image_path: image,
-              })
-              .select()
-              .single();
+            const { data, error } = await insertStepRow({
+              demo_id: demoId,
+              workspace_id: demo!.workspace_id,
+              kind: image ? 'image' : 'text',
+              title: pz.title,
+              body: pz.body,
+              position: at + 1 + i,
+              image_path: image,
+            });
             if (error) throw error;
             created.push(data);
           }
@@ -385,26 +406,22 @@ export function useDemoEditor(demoId: string) {
         run(async () => {
           await flush();
           const position = afterIndex + 1;
-          const { data, error } = await supabase
-            .from('steps')
-            .insert({
-              demo_id: demoId,
-              workspace_id: demo!.workspace_id,
-              kind: 'before_after',
-              title,
-              position,
-              options: {
-                beforeAfter: {
-                  layout: 'side',
-                  // L17-02 : libellés préremplis (modifiables)
-                  labels: { before: i18n.t('editor.ba.before'), after: i18n.t('editor.ba.after') },
-                  notes: { before: '', after: '' },
-                  sources: {},
-                },
+          const { data, error } = await insertStepRow({
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            kind: 'before_after',
+            title,
+            position,
+            options: {
+              beforeAfter: {
+                layout: 'side',
+                // L17-02 : libellés préremplis (modifiables)
+                labels: { before: i18n.t('editor.ba.before'), after: i18n.t('editor.ba.after') },
+                notes: { before: '', after: '' },
+                sources: {},
               },
-            })
-            .select()
-            .single();
+            },
+          });
           if (error) throw error;
           const next = [...steps];
           next.splice(position, 0, data);
@@ -434,7 +451,7 @@ export function useDemoEditor(demoId: string) {
             if (!src?.image_path) throw new Error('NO_IMAGE');
             const ext = src.image_path.split('.').pop() || 'webp';
             path = `${demo!.workspace_id}/${demoId}/${stepId}-${side}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-            const cp = await supabase.storage.from('captures').copy(src.image_path, path);
+            const cp = await copyFile('captures', src.image_path, path);
             if (cp.error) throw cp.error;
             width = src.image_width ?? 1280;
             height = src.image_height ?? 800;
@@ -445,7 +462,7 @@ export function useDemoEditor(demoId: string) {
             const bmp = await createImageBitmap(file);
             const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
             path = `${demo!.workspace_id}/${demoId}/${stepId}-${side}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-            const up = await supabase.storage.from('captures').upload(path, file, { contentType: file.type });
+            const up = await uploadFile('captures', path, file, file.type);
             if (up.error) throw up.error;
             width = bmp.width;
             height = bmp.height;
@@ -466,12 +483,7 @@ export function useDemoEditor(demoId: string) {
             ...opts,
             beforeAfter: { ...ba, sources: { ...((ba.sources as object) ?? {}), [side]: source } },
           } as NonNullable<Json>;
-          const { data, error } = await supabase
-            .from('steps')
-            .update({ ...patch, options })
-            .eq('id', stepId)
-            .select()
-            .single();
+          const { data, error } = await updateStepReturning(stepId, { ...patch, options });
           if (error) throw error;
           await signImages([data]);
           setSteps((list) => list.map((s) => (s.id === stepId ? data : s)));
@@ -485,12 +497,12 @@ export function useDemoEditor(demoId: string) {
           const bmp = await createImageBitmap(file);
           const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
           const path = `${demo!.workspace_id}/${demoId}/${stepId}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-          const up = await supabase.storage.from('captures').upload(path, file, { contentType: file.type });
+          const up = await uploadFile('captures', path, file, file.type);
           if (up.error) throw up.error;
-          const { data, error } = await supabase
-            .from('steps')
+          const { data, error } = await updateStepReturning(
             // REV-07 : image importée (aucune détection automatique des données personnelles), comptée au bilan RGPD
-            .update({
+            stepId,
+            {
               image_path: path,
               image_width: bmp.width,
               image_height: bmp.height,
@@ -500,10 +512,8 @@ export function useDemoEditor(demoId: string) {
                 imported: true,
                 fileName: file.name.slice(0, 120),
               },
-            })
-            .eq('id', stepId)
-            .select()
-            .single();
+            },
+          );
           if (error) throw error;
           await signImages([data]);
           setSteps((list) => list.map((s) => (s.id === stepId ? data : s)));
@@ -515,9 +525,9 @@ export function useDemoEditor(demoId: string) {
         run(async () => {
           const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
           const path = `${demo!.workspace_id}/${demoId}/img-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-          const up = await supabase.storage.from('captures').upload(path, file, { contentType: file.type });
+          const up = await uploadFile('captures', path, file, file.type);
           if (up.error) throw up.error;
-          const signed = await supabase.storage.from('captures').createSignedUrl(path, 3600);
+          const signed = await signedUrl('captures', path, 3600);
           if (signed.error) throw signed.error;
           setImageUrls((prev) => ({ ...prev, [path]: signed.data.signedUrl }));
           return path;
@@ -530,23 +540,19 @@ export function useDemoEditor(demoId: string) {
           const id = crypto.randomUUID();
           const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
           const path = `${demo!.workspace_id}/${demoId}/${id}.${ext}`;
-          const up = await supabase.storage.from('captures').upload(path, file, { contentType: file.type });
+          const up = await uploadFile('captures', path, file, file.type);
           if (up.error) throw up.error;
-          const { data, error } = await supabase
-            .from('steps')
-            .insert({
-              id,
-              demo_id: demoId,
-              workspace_id: demo!.workspace_id,
-              kind: 'image',
-              image_path: path,
-              image_width: bmp.width,
-              image_height: bmp.height,
-              position: afterIndex + 1,
-              element_meta: { imported: true },
-            })
-            .select()
-            .single();
+          const { data, error } = await insertStepRow({
+            id,
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            kind: 'image',
+            image_path: path,
+            image_width: bmp.width,
+            image_height: bmp.height,
+            position: afterIndex + 1,
+            element_meta: { imported: true },
+          });
           if (error) throw error;
           const next = [...steps];
           next.splice(afterIndex + 1, 0, data);
@@ -565,10 +571,7 @@ export function useDemoEditor(demoId: string) {
           await flush();
           const wanted = ids.filter((id) => !steps.some((s) => s.id === id));
           if (!wanted.length) return [] as StepRow[];
-          const [st, hs] = await Promise.all([
-            supabase.from('steps').select('*').eq('demo_id', demoId).in('id', wanted).order('position'),
-            supabase.from('hotspots').select('*').eq('demo_id', demoId).in('step_id', wanted),
-          ]);
+          const [st, hs] = await Promise.all([stepsByIds(demoId, wanted), hotspotsOfSteps(demoId, wanted)]);
           if (st.error) throw st.error;
           if (hs.error) throw hs.error;
           const added = (st.data ?? []) as StepRow[];
@@ -585,14 +588,14 @@ export function useDemoEditor(demoId: string) {
       /** « Annuler » du toast d'ajout : retire les étapes insérées. */
       dropSteps: (ids: string[]) =>
         run(async () => {
-          const { error } = await supabase.from('steps').delete().eq('demo_id', demoId).in('id', ids);
+          const { error } = await deleteSteps(demoId, ids);
           if (error) throw error;
           setHotspots((l) => l.filter((h) => !ids.includes(h.step_id)));
           await persistOrder(steps.filter((s) => !ids.includes(s.id)));
         }),
       deleteStep: (id: string) =>
         run(async () => {
-          const { error } = await supabase.from('steps').delete().eq('id', id);
+          const { error } = await deleteStepRow(id);
           if (error) throw error;
           setHotspots((l) => l.filter((h) => h.step_id !== id));
           await persistOrder(steps.filter((s) => s.id !== id));
@@ -613,7 +616,7 @@ export function useDemoEditor(demoId: string) {
             if (!path) return null;
             const ext = path.includes('.') ? path.slice(path.lastIndexOf('.')) : '';
             const to = `${dir}/${crypto.randomUUID()}${ext}`;
-            const cp = await supabase.storage.from(bucket).copy(path, to);
+            const cp = await copyFile(bucket, path, to);
             if (cp.error) throw cp.error;
             return to;
           };
@@ -629,26 +632,22 @@ export function useDemoEditor(demoId: string) {
           void _u;
           void _p;
           const position = afterIndex + 1;
-          const { data, error } = await supabase
-            .from('steps')
-            .insert({
-              ...rest,
-              demo_id: demoId,
-              workspace_id: demo!.workspace_id,
-              position,
-              chapter_id: sameDemo ? rest.chapter_id : null,
-              gate_form_id: null,
-              image_path: await copy('captures', rest.image_path),
-              before_image_path: await copy('captures', rest.before_image_path),
-              snapshot_path: await copy('captures', rest.snapshot_path),
-              voice_path: await copy('voices', rest.voice_path),
-              video_path: await copy('videos', rest.video_path),
-              html_path: await copy('html', rest.html_path),
-              // Sandbox v2 : la copie d'une page reste inerte (l'enregistrement vivant n'est pas dupliqué)
-              html_live_path: null,
-            } as never)
-            .select()
-            .single();
+          const { data, error } = await insertStepRow({
+            ...rest,
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            position,
+            chapter_id: sameDemo ? rest.chapter_id : null,
+            gate_form_id: null,
+            image_path: await copy('captures', rest.image_path),
+            before_image_path: await copy('captures', rest.before_image_path),
+            snapshot_path: await copy('captures', rest.snapshot_path),
+            voice_path: await copy('voices', rest.voice_path),
+            video_path: await copy('videos', rest.video_path),
+            html_path: await copy('html', rest.html_path),
+            // Sandbox v2 : la copie d'une page reste inerte (l'enregistrement vivant n'est pas dupliqué)
+            html_live_path: null,
+          } as never);
           if (error) throw error;
           const step = data as StepRow;
           const spots: HotspotRow[] = [];
@@ -664,17 +663,13 @@ export function useDemoEditor(demoId: string) {
             void _hu;
             const act = hrest.action as { type?: string } | null;
             const linked = !sameDemo && !!act && (act.type === 'goto' || act.type === 'chapter');
-            const ins = await supabase
-              .from('hotspots')
-              .insert({
-                ...hrest,
-                step_id: step.id,
-                demo_id: demoId,
-                workspace_id: demo!.workspace_id,
-                ...(linked ? { action: null } : {}),
-              } as never)
-              .select()
-              .single();
+            const ins = await insertHotspotRow({
+              ...hrest,
+              step_id: step.id,
+              demo_id: demoId,
+              workspace_id: demo!.workspace_id,
+              ...(linked ? { action: null } : {}),
+            } as never);
             if (ins.error) throw ins.error;
             spots.push(ins.data as HotspotRow);
           }
@@ -690,21 +685,17 @@ export function useDemoEditor(demoId: string) {
 
       addHotspot: (stepId: string, x: number, y: number, title: string) =>
         run(async () => {
-          const { data, error } = await supabase
-            .from('hotspots')
-            .insert({
-              step_id: stepId,
-              demo_id: demoId,
-              workspace_id: demo!.workspace_id,
-              x: Math.max(0, Math.min(0.96, x - 0.02)),
-              y: Math.max(0, Math.min(0.96, y - 0.02)),
-              w: 0.04,
-              h: 0.04,
-              title,
-              position: hotspots.filter((h) => h.step_id === stepId).length,
-            })
-            .select()
-            .single();
+          const { data, error } = await insertHotspotRow({
+            step_id: stepId,
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            x: Math.max(0, Math.min(0.96, x - 0.02)),
+            y: Math.max(0, Math.min(0.96, y - 0.02)),
+            w: 0.04,
+            h: 0.04,
+            title,
+            position: hotspots.filter((h) => h.step_id === stepId).length,
+          });
           if (error) throw error;
           setHotspots((l) => [...l, data]);
           return data;
@@ -716,19 +707,15 @@ export function useDemoEditor(demoId: string) {
        */
       addGuideBubble: (stepId: string, sel: string, rect: { x: number; y: number; w: number; h: number }) =>
         run(async () => {
-          const { data, error } = await supabase
-            .from('hotspots')
-            .insert({
-              step_id: stepId,
-              demo_id: demoId,
-              workspace_id: demo!.workspace_id,
-              ...rect,
-              sel,
-              title: '',
-              position: hotspots.filter((h) => h.step_id === stepId).length,
-            })
-            .select()
-            .single();
+          const { data, error } = await insertHotspotRow({
+            step_id: stepId,
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            ...rect,
+            sel,
+            title: '',
+            position: hotspots.filter((h) => h.step_id === stepId).length,
+          });
           if (error) throw error;
           setHotspots((l) => [...l, data]);
           return data;
@@ -736,18 +723,19 @@ export function useDemoEditor(demoId: string) {
 
       deleteHotspot: (id: string) =>
         run(async () => {
-          const { error } = await supabase.from('hotspots').delete().eq('id', id);
+          const { error } = await deleteHotspotRow(id);
           if (error) throw error;
           setHotspots((l) => l.filter((h) => h.id !== id));
         }),
 
       addChapter: (title: string) =>
         run(async () => {
-          const { data, error } = await supabase
-            .from('chapters')
-            .insert({ demo_id: demoId, workspace_id: demo!.workspace_id, title, position: chapters.length })
-            .select()
-            .single();
+          const { data, error } = await insertChapterRow({
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            title,
+            position: chapters.length,
+          });
           if (error) throw error;
           setChapters((l) => [...l, data]);
           return data;
@@ -755,7 +743,7 @@ export function useDemoEditor(demoId: string) {
 
       deleteChapter: (id: string) =>
         run(async () => {
-          const { error } = await supabase.from('chapters').delete().eq('id', id);
+          const { error } = await deleteChapterRow(id);
           if (error) throw error;
           setChapters((l) => l.filter((c) => c.id !== id));
           setSteps((l) => l.map((s) => (s.chapter_id === id ? { ...s, chapter_id: null } : s)));
@@ -764,19 +752,13 @@ export function useDemoEditor(demoId: string) {
       /** PLY-03 : valeurs par défaut lisibles telles quelles dans le lecteur (libellé, description, consentement). */
       createForm: (workspaceName = '') =>
         run(async () => {
-          const { data, error } = await supabase
-            .from('forms')
-            .insert({
-              workspace_id: demo!.workspace_id,
-              demo_id: demoId,
-              description: i18n.t('editor.form.defaultDescription'),
-              fields: [
-                { key: 'email', label: i18n.t('editor.form.emailPro'), type: 'email', required: true },
-              ],
-              consent_text: workspaceName ? i18n.t('editor.form.defaultConsent', { ws: workspaceName }) : '',
-            })
-            .select()
-            .single();
+          const { data, error } = await insertFormRow({
+            workspace_id: demo!.workspace_id,
+            demo_id: demoId,
+            description: i18n.t('editor.form.defaultDescription'),
+            fields: [{ key: 'email', label: i18n.t('editor.form.emailPro'), type: 'email', required: true }],
+            consent_text: workspaceName ? i18n.t('editor.form.defaultConsent', { ws: workspaceName }) : '',
+          });
           if (error) throw error;
           setForms((l) => [...l, data]);
           return data;
@@ -784,7 +766,7 @@ export function useDemoEditor(demoId: string) {
 
       deleteForm: (id: string) =>
         run(async () => {
-          const { error } = await supabase.from('forms').delete().eq('id', id);
+          const { error } = await deleteFormRow(id);
           if (error) throw error;
           setForms((l) => l.filter((f) => f.id !== id));
           setSteps((l) => l.map((s) => (s.gate_form_id === id ? { ...s, gate_form_id: null } : s)));
@@ -796,25 +778,22 @@ export function useDemoEditor(demoId: string) {
        */
       restoreForm: (form: FormRow, stepId: string | null) =>
         run(async () => {
-          const { data, error } = await supabase.from('forms').insert(form).select().single();
+          const { data, error } = await insertFormRow(form);
           if (error) throw error;
           setForms((l) => (l.some((f) => f.id === data.id) ? l : [...l, data]));
           if (!stepId) return;
-          const { error: e2 } = await supabase
-            .from('steps')
-            .update({ gate_form_id: data.id })
-            .eq('id', stepId);
+          const { error: e2 } = await updateStepRow(stepId, { gate_form_id: data.id });
           if (e2) throw e2;
           setSteps((l) => l.map((s) => (s.id === stepId ? { ...s, gate_form_id: data.id } : s)));
         }),
 
       addVariable: (key: string) =>
         run(async () => {
-          const { data, error } = await supabase
-            .from('variables')
-            .insert({ workspace_id: demo!.workspace_id, key, label: key })
-            .select()
-            .single();
+          const { data, error } = await insertVariableRow({
+            workspace_id: demo!.workspace_id,
+            key,
+            label: key,
+          });
           if (error) throw error;
           setVariables((l) => [...l, data].sort((a, b) => a.key.localeCompare(b.key)));
           return data;
@@ -822,7 +801,7 @@ export function useDemoEditor(demoId: string) {
 
       deleteVariable: (id: string) =>
         run(async () => {
-          const { error } = await supabase.from('variables').delete().eq('id', id);
+          const { error } = await deleteVariableRow(id);
           if (error) throw error;
           setVariables((l) => l.filter((v) => v.id !== id));
         }),
@@ -831,20 +810,16 @@ export function useDemoEditor(demoId: string) {
       addQuestion: (row: Pick<QuestionRow, 'type' | 'answers'>) =>
         run(async () => {
           await flush();
-          const { data, error } = await supabase
-            .from('quiz_questions')
-            .insert({
-              demo_id: demoId,
-              workspace_id: demo!.workspace_id,
-              position: questions.length,
-              prompt: '',
-              explanation: '',
-              points: 1,
-              step_id: null,
-              ...row,
-            })
-            .select()
-            .single();
+          const { data, error } = await insertQuizQuestionRow({
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            position: questions.length,
+            prompt: '',
+            explanation: '',
+            points: 1,
+            step_id: null,
+            ...row,
+          });
           if (error) throw error;
           setQuestions((l) => [...l, data]);
           return data;
@@ -852,7 +827,7 @@ export function useDemoEditor(demoId: string) {
 
       deleteQuestion: (id: string) =>
         run(async () => {
-          const { error } = await supabase.from('quiz_questions').delete().eq('id', id);
+          const { error } = await deleteQuizQuestionRow(id);
           if (error) throw error;
           setQuestions((l) => l.filter((q) => q.id !== id).map((q, i) => ({ ...q, position: i })));
         }),
@@ -864,10 +839,7 @@ export function useDemoEditor(demoId: string) {
           setQuestions(next);
           for (const q of next) {
             if (questions.find((o) => o.id === q.id)?.position === q.position) continue;
-            const { error } = await supabase
-              .from('quiz_questions')
-              .update({ position: q.position })
-              .eq('id', q.id);
+            const { error } = await updateQuizQuestionRow(q.id, { position: q.position });
             if (error) throw error;
           }
         }),
@@ -893,7 +865,7 @@ export function useDemoEditor(demoId: string) {
     setSteps(ordered);
     const changed = ordered.filter((s, i) => steps.find((o) => o.id === s.id)?.position !== i);
     for (const s of changed) {
-      const { error } = await supabase.from('steps').update({ position: s.position }).eq('id', s.id);
+      const { error } = await updateStepRow(s.id, { position: s.position });
       if (error) throw error;
     }
   }
@@ -907,17 +879,14 @@ export function useDemoEditor(demoId: string) {
   useEffect(() => {
     if (!voiceKey) return;
     let live = true;
-    void supabase.storage
-      .from('voices')
-      .createSignedUrls(voiceKey.split('|'), 3600)
-      .then(({ data }) => {
-        if (!live || !data) return;
-        setImageUrls((prev) => {
-          const next = { ...prev };
-          for (const d of data) if (d.path && d.signedUrl) next[d.path] = d.signedUrl;
-          return next;
-        });
+    void signedUrls('voices', voiceKey.split('|'), 3600).then(({ data }) => {
+      if (!live || !data) return;
+      setImageUrls((prev) => {
+        const next = { ...prev };
+        for (const d of data) if (d.path && d.signedUrl) next[d.path] = d.signedUrl;
+        return next;
       });
+    });
     return () => {
       live = false;
     };

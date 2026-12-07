@@ -1213,6 +1213,28 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   l'orbe et l'écart d'une zone cliquable restent immédiats ; les 0,6 s au moins valent pour tous.
 - **Raison** : un geste de la personne (glisser) doit répondre tout de suite ; l'écart n'est jamais suivi d'une voix.
 
+## 2026-12-07 · Rangement D4 : accès aux données de l'éditeur et des démos
+
+- **Un `api.ts` par zone** : `pages/editor` (100 appels dans 17 fichiers, dont 49 dans `useDemoEditor.ts`),
+  `pages/demos` (48), `pages/demo` (2). Un commit par zone. Plus aucun fichier de ces dossiers n'importe
+  `lib/supabase`, sauf leur `api.ts`.
+- **Éditeur, un seul module** pour tous ses sous-dossiers (voix, commentaires, test A/B, styles, données…) :
+  132 lignes. Le couper par sous-dossier aurait multiplié les fichiers sans rien isoler de plus.
+- **Formes répétées de l'éditeur** : une fonction par table et par geste (`insertStepRow`, `updateStepRow`,
+  `deleteStepRow`…). Le suffixe `Row` évite la confusion avec les actions de l'éditeur du même nom
+  (`editor.deleteStep` appelle `deleteStepRow`).
+- **Fichiers** : six fonctions pour tous les dépôts (`uploadFile`, `removeFiles`, `copyFile`, `downloadFile`,
+  `signedUrl`, `signedUrls`), le dépôt en premier argument. **Temps réel** : `openChannel` et `closeChannel`.
+- **Deux écritures génériques** gardent leur forme d'origine : `updateRow(table, id, modification)` pour la file
+  d'enregistrement, `rowById(table, id)` pour relire la modification d'un collègue.
+- **Hors périmètre** : les 11 fichiers de `components/` qui appellent Supabase (le dev y travaille), et les
+  écrans isolés (`pages/auth`, `invite`, `Onboarding`, `Unsubscribe`, `extension`).
+- **Preuve** : requêtes reçues par le faux Supabase pendant 50 e2e de l'éditeur et des démos, avant et après.
+  Une fois neutralisé ce qui est tiré au hasard (identifiants, coordonnées d'un tracé à la souris), 43 parcours
+  sont identiques. Les 7 autres n'ont que des écarts de nombre, sans requête propre à une version ; relancés,
+  ils varient autant entre deux passages de la même version (enregistrement différé, vitesse de chargement).
+- **Rouges en local, identiques avant et après** (mêmes vérifications, mêmes requêtes) : `presence`,
+  `editeur-donnees`, `capture-etapes`, `texte-alternatif`. Signalés au chef d'orchestre.
 ## 07/12 · Console « Auto par niveau » (L41 §4) : l'assistant actuel passe par Équilibré
 
 - **Contexte** : la maquette l41-auto-par-niveau remplace les règles « Demandes courtes » et « Analyse de toute la

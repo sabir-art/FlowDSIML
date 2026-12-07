@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { DatasetBinding } from '@flowdsiml/manifest';
 import type { Json } from '@flowdsiml/supabase-types';
-import { supabase } from '../../../lib/supabase';
+import { datasetOf, deleteDatasetRow, insertDatasetRow, updateDatasetReturning } from '../api';
 
 /** L25-09 : jeu de données de la démo (une ligne demo_datasets au plus). */
 export interface DemoDataset {
@@ -48,15 +48,10 @@ export function useDataset(demoId: string | undefined): State {
   useEffect(() => {
     if (!demoId || state.demoId === demoId) return;
     set({ demoId, loaded: false, dataset: null });
-    void supabase
-      .from('demo_datasets')
-      .select('*')
-      .eq('demo_id', demoId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (state.demoId === demoId)
-          set({ loaded: true, dataset: data ? asDataset(data as unknown as Record<string, unknown>) : null });
-      });
+    void datasetOf(demoId).then(({ data }) => {
+      if (state.demoId === demoId)
+        set({ loaded: true, dataset: data ? asDataset(data as unknown as Record<string, unknown>) : null });
+    });
   }, [demoId]);
   return s.demoId === demoId ? s : { demoId: demoId ?? null, loaded: false, dataset: null };
 }
@@ -77,12 +72,8 @@ export async function saveDataset(
   };
   const existing = state.demoId === demoId ? state.dataset : null;
   const res = existing
-    ? await supabase.from('demo_datasets').update(values).eq('id', existing.id).select('*').single()
-    : await supabase
-        .from('demo_datasets')
-        .insert({ ...values, demo_id: demoId, workspace_id: workspaceId })
-        .select('*')
-        .single();
+    ? await updateDatasetReturning(existing.id, values)
+    : await insertDatasetRow({ ...values, demo_id: demoId, workspace_id: workspaceId });
   if (res.error) throw res.error;
   const saved = asDataset(res.data as unknown as Record<string, unknown>);
   set({ demoId, loaded: true, dataset: saved });
@@ -92,7 +83,7 @@ export async function saveDataset(
 export async function removeDataset(demoId: string): Promise<void> {
   const existing = state.demoId === demoId ? state.dataset : null;
   if (!existing) return;
-  const { error } = await supabase.from('demo_datasets').delete().eq('id', existing.id);
+  const { error } = await deleteDatasetRow(existing.id);
   if (error) throw error;
   set({ dataset: null });
 }

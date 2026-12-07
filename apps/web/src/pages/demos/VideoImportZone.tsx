@@ -2,7 +2,7 @@ import { useEffect, useId, useImperativeHandle, useRef, useState, type DragEvent
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CircleAlert, FileVideo, Upload } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { workspaceUsage } from './api';
 import { MEDIA_QUOTA, sizeLabel } from '../../components/media/MediaLibrary';
 import {
   VIDEO_ACCEPT,
@@ -112,7 +112,7 @@ export function VideoImportZone({
       action: 'usage',
     });
     // Place dans l'espace (médiathèque, vidéos, voix off) : même calcul que le serveur
-    const usage = await supabase.rpc('workspace_usage', { p_workspace: ws });
+    const usage = await workspaceUsage({ p_workspace: ws });
     if (mine !== run.current) return;
     const st = (usage.data as { storage?: { media: number; videos: number; voices: number } } | null)
       ?.storage;
