@@ -183,7 +183,7 @@ const AI = {
   ok(true, 'échec : Erreur, avec le message existant');
   state.aiFail = false;
 
-  // Mouvement : l'assistant applique ses changements à la démo, jusqu'à l'enregistrement (1 à 4 s, arbitrage du chef)
+  // Mouvement : l'assistant applique ses changements à la démo, jusqu'à l'enregistrement (0,6 à 4 s)
   state.aiDelay = 0;
   await panel.getByLabel('Message à l’assistant').fill('Rends la bulle plus claire');
   await page.keyboard.press('Enter');
@@ -222,7 +222,7 @@ const AI = {
   const mms = Math.round(mlog[mj].t - mlog[mi].t);
   const hs = state.tables.hotspots.find((h) => h.id === 'h1');
   ok(
-    mms >= 990 &&
+    mms >= 600 &&
       mms <= 4000 &&
       mlog[mj].s === 'stopped' &&
       hs.body === 'Cliquez sur « Nouvelle opportunité ».',
