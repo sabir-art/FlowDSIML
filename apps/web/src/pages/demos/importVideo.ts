@@ -1,4 +1,5 @@
 import { deleteDemo, insertDemoId, insertStep, removeVideos } from './api';
+import { detectSound } from '../../lib/soundTrack';
 import { resumableUpload, type ResumableUpload } from '../../lib/tusUpload';
 
 /** EXT-02 §4.1 : formats acceptés à l'import d'une vidéo, et limites des vidéos enregistrées. */
@@ -79,7 +80,8 @@ export interface VideoImport {
 }
 
 /**
- * Crée une démo d'une seule étape vidéo à partir d'un fichier, envoyé avec reprise. L'étape est marquée
+ * Crée une démo d'une seule étape vidéo à partir d'un fichier, envoyé avec reprise. La piste son du fichier
+ * est détectée dans le navigateur (`hasSound`). L'étape est marquée
  * « importée » : aucune détection automatique n'a eu lieu, elle compte au bilan RGPD. Si l'envoi est
  * arrêté ou l'étape refusée (quota, fichier absent), la vidéo déposée et la démo sont retirées.
  */
@@ -94,6 +96,8 @@ export async function createDemoFromVideo(opts: {
 }): Promise<VideoImport> {
   const ext = videoExt(opts.file);
   if (!ext) throw new Error('BAD_TYPE');
+  // Piste son lue pendant l'envoi : sans elle, le lecteur ne propose pas « Activer le son »
+  const sound = detectSound(opts.file);
   const title = titleFromFile(opts.file.name);
   const { data: demo, error } = await insertDemoId({
     workspace_id: opts.workspaceId,
@@ -138,6 +142,7 @@ export async function createDemoFromVideo(opts: {
           frames: {},
           captions: [],
           hasVoice: false,
+          hasSound: await sound,
           captionsDefault: false,
           autoplayMuted: true,
         },
