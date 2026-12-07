@@ -33,7 +33,7 @@ export function AppPageHeader({ title, crumbs, after, actions, mobileBack }: Hea
       actions={actions}
       mobileBack={mobileBack}
       tools={<LazyNotificationBell />}
-      labels={{ breadcrumb: t('folders.breadcrumb') }}
+      labels={{ breadcrumb: t('folders.breadcrumb'), moreActions: t('nav.moreActions') }}
       as={CrumbLink}
     />
   );
