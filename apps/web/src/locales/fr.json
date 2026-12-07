@@ -6400,7 +6400,7 @@
       "attentionRetired_one": "1 fonction en repli, son modèle est retiré : {{list}}.",
       "attentionRetired_other": "{{count}} fonctions en repli, leur modèle est retiré : {{list}}.",
       "assistant": "Assistant IA : modèles proposés",
-      "assistantHelp": "La liste du menu « Auto » de l’assistant, dans cet ordre. L’admin d’un espace peut seulement en retirer, jamais en ajouter.",
+      "assistantHelp": "La liste du menu « Modèle et effort » de l’assistant, dans cet ordre. L’admin d’un espace peut seulement en retirer.",
       "keepOne": "Gardez au moins un modèle.",
       "listSaved": "Liste de l’assistant enregistrée",
       "ruleSaved": "Règle d’Auto enregistrée",
@@ -6415,23 +6415,43 @@
       "moveDown": "Descendre : {{name}}",
       "autoTitle": "Ce que fait « Auto »",
       "rule": {
-        "short": "Demandes courtes (une étape, un texte)",
-        "whole_demo": "Analyse de toute la démo, traduction",
+        "fast": "Rapide",
+        "balanced": "Équilibré",
+        "deep": "Approfondi",
         "fallback": "Modèle indisponible ou quota atteint"
       },
       "nextInList": "Le suivant de la liste",
       "autoHelp": "Chaque réponse indique le réglage choisi (« Auto » ou le nom du modèle), jamais le modèle utilisé en coulisse.",
       "preview": "Aperçu du menu dans l’éditeur",
-      "previewHelp": "Les modèles non cochés n’apparaissent pas. Un fournisseur sans clé n’apparaît pas non plus.",
+      "previewHelp": "Noms génériques tant que le client n’a pas répondu (AGENT-01, question 4).",
       "notProposed": "{{name}} (non proposé)",
       "ruleNotProposed": "Non proposé : Auto utilise {{model}}",
       "attentionRules_one": "1 règle d’Auto vise un modèle qui n’est plus proposé : {{list}}.",
       "attentionRules_other": "{{count}} règles d’Auto visent un modèle qui n’est plus proposé : {{list}}.",
       "ruleShort": {
-        "short": "demandes courtes",
-        "whole_demo": "analyse de toute la démo",
+        "fast": "Rapide",
+        "balanced": "Équilibré",
+        "deep": "Approfondi",
         "fallback": "modèle indisponible"
-      }
+      },
+      "autoLead": "Auto choisit le modèle selon l’effort choisi dans l’assistant.",
+      "ruleHelp": {
+        "fast": "Réponse courte, tout de suite",
+        "balanced": "Recommandé · la plupart des demandes",
+        "deep": "Relit toute la démo, plus lent",
+        "fallback": "Pour les trois niveaux"
+      },
+      "autoNoEffort": "Sans effort choisi (assistant actuel, avant l’agent), Auto applique la règle Équilibré.",
+      "previewModel": "Modèle",
+      "previewEffort": "Effort",
+      "previewAuto": "Choisit le modèle selon l’effort",
+      "generic": {
+        "standard": "Modèle standard",
+        "advanced": "Modèle avancé",
+        "light": "Modèle léger",
+        "other": "Autre modèle"
+      },
+      "genericSub": "Nom donné dans la Console"
     }
   },
   "news": {
