@@ -93,7 +93,7 @@ const SHOTS = process.env.SHOTS_DIR;
     `texte alternatif saisi prioritaire (${alts[1]})`,
   );
   ok(
-    alts.length > 0 && alts.filter((_, k) => k !== 1).every((a) => /^Capture d’écran : .+\./.test(a || '')),
+    alts.length > 0 && alts.filter((_, k) => k !== 1).every((a) => /^Capture d’écran\u00a0: .+\./.test(a || '')),
     'sinon textes alternatifs construits',
   );
   const loaded = await v.locator('img').evaluateAll((l) => l.every((i) => i.complete && i.naturalWidth > 0));
