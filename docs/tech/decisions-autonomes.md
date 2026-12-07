@@ -1183,3 +1183,10 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   côté serveur et côté base.
 - **Raison** : même mécanisme que les règles existantes, aucun modèle écrit en dur dans le code. L'écran de la Console
   n'affiche pas encore ces trois règles : il attend la maquette de l'UX (aucune UI de l'agent en A0).
+
+## 07/12 · Orbe v4 : seuil de 150 ms seulement au changement d'écran
+
+- **Contexte** : règle UX 3073e0f4, « Mouvement ne s'affiche qu'après 150 ms sans voix ».
+- **Choix** : le seuil vaut pour le changement d'écran, seul déclencheur qui précède une voix d'étape. Le glissement de
+  l'orbe et l'écart d'une zone cliquable restent immédiats ; les 0,6 s au moins valent pour tous.
+- **Raison** : un geste de la personne (glisser) doit répondre tout de suite ; l'écart n'est jamais suivi d'une voix.

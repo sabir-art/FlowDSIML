@@ -516,6 +516,7 @@ const waitGl = (p, v) =>
         },
       );
     });
+    await x.p.evaluate(() => window.__orbLog.push({ s: 'flèche droite', t: performance.now() }));
     await x.p.locator('body').press('ArrowRight');
     await x.p.waitForFunction(() => window.__orbLog.some((e) => e.s === 'moving'), null, { timeout: 3000 });
     if (!reduced) {
@@ -549,9 +550,11 @@ const waitGl = (p, v) =>
     const i = log.findIndex((e) => e.s === 'moving');
     const j = log.findIndex((e, k) => k > i && e.s !== 'moving');
     const ms = Math.round(log[j].t - log[i].t);
+    // Règle UX 3073e0f4 : sans voix, Mouvement après 150 ms, puis 0,6 s au moins
+    const delay = Math.round(log[i].t - log.find((e) => e.s === 'flèche droite').t);
     ok(
-      ms >= 600 && ms <= 4000 && log[j].s === 'stopped' && log[0].s === 'stopped',
-      `${reduced ? 'mouvement réduit · ' : ''}étape suivante : Mouvement ${ms} ms, puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
+      delay >= 150 && ms >= 600 && ms <= 4000 && log[j].s === 'stopped' && log[0].s === 'stopped',
+      `${reduced ? 'mouvement réduit · ' : ''}étape suivante sans voix : Mouvement après ${delay} ms (150 au moins), pendant ${ms} ms (0,6 s au moins), puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
     );
     if (!reduced) {
       // Plan de recette, point 4 : pause, reprise, sous-titres (C), survol : aucun Mouvement
@@ -594,7 +597,7 @@ const waitGl = (p, v) =>
     await x.ctx.close();
   }
 
-  // ===== 9 bis. Étape à voix automatique : Mouvement s'arrête dès que la voix joue, Parole prend le relais =====
+  // ===== 9 bis. Étape à voix automatique : la voix démarre avant 150 ms, Parole sans Mouvement (UX 3073e0f4) =====
   {
     const v = (id, t, auto) => ({
       id,
@@ -630,7 +633,6 @@ const waitGl = (p, v) =>
     await x.p.waitForTimeout(600);
     const log = await x.p.evaluate(() => window.__orbLog);
     const ip = log.findIndex((e) => e.s === 'audio:playing');
-    const after = log.slice(ip + 1).map((e) => e.s);
     const st = await x.p.locator('.p-orb').getAttribute('data-state');
     if (SHOTS) {
       // Recette UX de 605b2908 : journal des états, en ms depuis l'appui sur la flèche (négatif : état de départ)
@@ -641,9 +643,11 @@ const waitGl = (p, v) =>
       );
       await x.p.screenshot({ path: `${SHOTS}/orbe-lecteur-voix-parole${sfx}.png` });
     }
+    // Règle UX 3073e0f4 : la voix démarre avant 150 ms, l'orbe passe directement en Parole, sans Mouvement
+    const voiceMs = Math.round(log[ip].t - log.find((e) => e.s === 'flèche droite').t);
     ok(
-      log.some((e) => e.s === 'moving') && st === 'speaking' && !after.includes('moving'),
-      `étape à voix automatique : Mouvement s’arrête quand la voix joue, Parole prend le relais (${log
+      voiceMs < 150 && !log.some((e) => e.s === 'moving') && st === 'speaking',
+      `étape à voix automatique (voix à ${voiceMs} ms) : aucun Mouvement, directement la Parole (${log
         .map((e) => e.s)
         .join(' > ')})`,
     );
