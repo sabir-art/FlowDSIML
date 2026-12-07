@@ -271,8 +271,9 @@ export function Options(p: {
                   </Select>
                   {/* VIDEO-ZOOM-01 §4 (choix A) : vraie taille de la vidéo ; bandes seulement en Carré et Vertical */}
                   <p className="fd-help" id={`${p.id}-vfmt-h`}>
-                    {t('export.vfmtHelp', { size: sizeText })}
-                    {mp4HasBars(mp4x.format) && ` ${t('export.vfmtBars')}`}
+                    {t(mp4HasBars(mp4x.format) ? 'export.vfmtHelpBars' : 'export.vfmtHelp', {
+                      size: sizeText,
+                    })}
                   </p>
                 </div>
               ) : (

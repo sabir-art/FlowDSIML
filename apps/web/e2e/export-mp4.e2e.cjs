@@ -83,10 +83,14 @@ const SHOTS = process.env.SHOTS_DIR;
       (await p.locator('[id$="-vfmt-h"]').textContent()).includes('1\u00a0100 × 750'),
       'aide : milliers séparés par une espace insécable (U+00A0)',
     );
+    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1080x1080');
+    ok(
+      (await vhelp()) === 'Vidéo de 1 080 × 1 080. Des bandes complètent l’image.',
+      `aide : Carré, bandes annoncées (${await vhelp()})`,
+    );
     await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1080x1920');
     ok(
-      (await vhelp()) ===
-        'Vidéo de 1 080 × 1 920, aux proportions de vos captures. Des bandes complètent l’image.',
+      (await vhelp()) === 'Vidéo de 1 080 × 1 920. Des bandes complètent l’image.',
       `aide : Vertical, bandes annoncées (${await vhelp()})`,
     );
     await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig1080');
