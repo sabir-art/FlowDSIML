@@ -15,3 +15,8 @@ settings|apps/web/src/pages/settings/settings.css|Paramètres|settings-||1
 inspector|apps/web/src/components/inspector/inspector.css|Inspecteur (langage commun des panneaux)|||1
 app|apps/web/src/app.css|Styles communs de l'application||styles/app|1
 ajouts|apps/web/src/styles/maquette-ajouts.css|Compléments aux maquettes||maquette-ajouts|1
+ext-html-review|apps/extension/entrypoints/html-review/style.css|Extension : vérification d'une capture HTML|||1
+ext-review|apps/extension/entrypoints/review/style.css|Extension : vérification d'une capture|||1
+ext-popup|apps/extension/entrypoints/popup/style.css|Extension : popup|||1
+player-center|apps/player/src/center.css|Lecteur : centre de formation|center-||1
+player|apps/player/src/player.css|Lecteur|player-||1

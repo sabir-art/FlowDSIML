@@ -8,7 +8,10 @@ let removed = 0, trimmed = 0;
 const rule = (it) => { // texte gardé d'une règle (ou '' si retirée)
   const sels = splitTop(blank(it.prelude), ','); const keep = sels.filter((s) => !isDead(s));
   if (keep.length === sels.length) return it.raw; if (!keep.length) { removed++; return ''; }
-  throw new Error('liste mixte à traiter à la main : ' + it.prelude.replace(/\s+/g, ' '));
+  // liste mixte : on garde les sélecteurs vivants, tels qu'ils sont écrits
+  trimmed++; const raw = splitTop(it.prelude, ','); const keptRaw = raw.filter((_, i) => !isDead(sels[i]));
+  const at = it.raw.indexOf(it.prelude); if (at < 0 || raw.length !== sels.length) throw new Error('liste mixte illisible : ' + it.prelude.replace(/\s+/g, ' '));
+  return it.raw.slice(0, at) + keptRaw.map((x) => x.trim()).join(',\n') + ' ' + it.raw.slice(at + it.prelude.length).replace(/^\s*/, '');
 };
 let out = '';
 for (const it of items(css)) {
@@ -17,5 +20,5 @@ for (const it of items(css)) {
   else out += it.raw;
 }
 out += items(css).at(-1)?.trail ?? '';
-console.log(`${F.split('/').pop()} : ${removed} règle(s) ou bloc(s) retiré(s), ${css.split('\n').length - out.split('\n').length} lignes en moins`);
+console.log(`${F.split('/').pop()} : ${removed} règle(s) ou bloc(s) retiré(s), ${trimmed} liste(s) raccourcie(s), ${css.split('\n').length - out.split('\n').length} lignes en moins`);
 if (WRITE) writeFileSync(F, out.replace(/^\s+/, '').replace(/\n{3,}/g, '\n\n'));

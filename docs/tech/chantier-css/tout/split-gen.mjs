@@ -8,6 +8,8 @@ const css = readFileSync(IN, 'utf8'); const files = JSON.parse(readFileSync(MAP,
 const desc = DESC ? JSON.parse(readFileSync(DESC, 'utf8')) : {};
 const { family, fileOf } = makeFamily(files, defsOf(css));
 for (const f of Object.keys(files)) { const m = /^(.*)-suite(-\d+)?\.css$/.exec(f); if (m && !desc[f]) desc[f] = `suite de ${m[1]}.css, placée ici parce que l'ordre des règles l'exige`; }
+// sans description écrite : les préfixes de classes de la feuille
+for (const [f, ps] of Object.entries(files)) if (!desc[f]) { const p = [...new Set(ps.filter((k) => k !== '*').map((k) => k.split(/[-_]/)[0]))]; desc[f] = `classes ${p.slice(0, 12).join(', ')}${p.length > 12 ? '…' : ''}${ps.includes('*') ? ' et le reste' : ''}`; }
 const PRE = process.env.PREFIX ?? ''; const SUB = process.env.SUB ? process.env.SUB + '/' : '';
 const order = []; const text = {};
 for (const it of items(css)) {

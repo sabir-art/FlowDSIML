@@ -50,3 +50,19 @@ pour chaque feuille, son chemin, son titre, le préfixe ou le sous-dossier de se
 | `familles.mjs` | Écrit `scripts/css-familles.json` à partir des cartes |
 | `coupes.mjs`, `fams.mjs` | Mesures (coupes possibles sans classe à cheval, lignes par famille) |
 | `retire-mortes.mjs` | Retire les règles d'une liste de classes mortes |
+
+## Suite du 8 décembre : socle, lecteur, extension, classes mortes
+
+- **`packages/ui/src/base.css`** : `tranches.mjs` coupe la feuille en tranches consécutives, là où aucune classe n'est
+  à cheval (`coupes.mjs` donne ces endroits). Aucune règle ne bouge : le CSS construit est identique à l'octet.
+- **Lecteur** (`apps/player`) : il n'a pas d'instantané des styles. Deux précautions le remplacent :
+  - un relevé du code plus prudent (`PX=player node oracle.mjs`) : une classe citée hors d'une expression de
+    classes (variable, `classList`, HTML écrit à la main) peut rencontrer toutes celles de son fichier ; et, avec
+    `LIN_PRUDENT=1`, deux maillons peuvent toujours être sur une même lignée ;
+  - `styles-e2e.cjs` et `styles-run.sh` : pendant les 51 e2e qui ouvrent le lecteur, on relève les styles calculés
+    de chaque élément de ses pages (signature de l'élément et propriétés décidées par la cascade), avant et après
+    la découpe, puis on compare les deux ensembles.
+- **Extension** : cartes prêtes (`cartes/ext-*.json`, relevé `PX=ext` : toutes les classes citées dans un même
+  fichier comptées ensemble), découpe non posée (voir `docs/tech/decisions-autonomes.md`).
+- **Classes mortes** : `verif-mortes.mjs` cherche chaque classe dans tout le dépôt ; `retire-mortes.mjs` retire les
+  règles des classes sûres ; `mortes-en-doute.md` donne la raison de celles qui restent.

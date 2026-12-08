@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { flatRules, conflict, makeMay } from './css.mjs';
 const J = (n) => JSON.parse(readFileSync(new URL(n, import.meta.url), 'utf8'));
-const may = process.env.ORACLE ? makeMay(J('./oracle-static.json'), J('./oracle-dom.json'), J('./reviewed.json')) : () => true;
+const may = process.env.ORACLE ? makeMay(J(process.env.ORACLE_STAT ?? './oracle-static.json'), J('./oracle-dom.json'), J('./reviewed.json')) : () => true;
 const norm = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
 const load = (f) => flatRules(readFileSync(f, 'utf8')).map((r) => ({ ...r, key: `${r.ctx.join('|')} § ${norm(r.it.prelude)} § ${norm(r.it.body)}` }));
 const A = load(process.argv[2]), B = load(process.argv[3]);

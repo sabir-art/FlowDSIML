@@ -12,5 +12,5 @@ for (const key of ['socle', 'nus']) for (const e of fresh[key]) { const sel = e.
 for (const key of ['socle', 'nus']) known[key].sort();
 const obj = (o) => (Object.keys(o).length ? `{\n${Object.entries(o).map(([k, v]) => `    ${JSON.stringify(k)}: ${v}`).join(',\n')}\n  }` : '{}');
 const arr = (a) => (a.length ? `[\n${a.map((x) => `    ${JSON.stringify(x)}`).join(',\n')}\n  ]` : '[]');
-writeFileSync(P, `{\n  "gel": ${obj(known.gel)},\n  "taille": ${obj(known.taille)},\n  "propriete": ${obj(known.propriete)},\n  "socle": ${arr(known.socle)},\n  "nus": ${arr(known.nus)}\n}\n`);
+writeFileSync(P, `{\n  "gel": ${obj(known.gel)},\n  "taille": ${obj(known.taille)},\n  "propriete": ${obj(known.propriete)},\n  "socle": ${arr(known.socle)},\n  "nus": ${arr(known.nus)}${known.mortes ? `,\n  "mortes": ${arr(known.mortes)}` : ''}\n}\n`);
 console.log(`${moved} écart(s) connu(s) suivent la découpe`);

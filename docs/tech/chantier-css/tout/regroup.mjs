@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { items, splitTop, blank, decls, conflict, makeMay } from './css.mjs';
 import { makeFamily, defsOf } from './fam.mjs';
 const J = (n) => JSON.parse(readFileSync(new URL(n, import.meta.url), 'utf8'));
-const may = process.env.ORACLE ? makeMay(J('./oracle-static.json'), J('./oracle-dom.json'), J('./reviewed.json')) : () => true;
+const may = process.env.ORACLE ? makeMay(J(process.env.ORACLE_STAT ?? './oracle-static.json'), J('./oracle-dom.json'), J('./reviewed.json')) : () => true;
 const [, , IN, OUT, MAP] = process.argv;
 const css = readFileSync(IN, 'utf8');
 const files = JSON.parse(readFileSync(MAP, 'utf8'));

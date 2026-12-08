@@ -13,7 +13,8 @@
 - Pas fait : les écrans sur lesquels le dev travaille (Partage, Apprenants, Paramètres, Démos, Centre, lecteur,
   vidéo et zoom de l'éditeur). Ils attendent la fin de ses lots.
 - CSS, 8 décembre : les 18 feuilles d'`apps/web` de plus de 600 lignes sont découpées en familles, et le garde
-  empêche qu'une feuille repasse cette limite. Restent le lecteur, l'extension et `base.css`, gelés.
+  empêche qu'une feuille repasse cette limite. Le lecteur et `base.css` sont découpés aussi. Restent trois feuilles
+  de l'extension, gelées : leur découpe est prête, mais la session n'a pas eu le droit d'écrire dans l'extension.
 
 ## 2. Ce qui est fait
 
@@ -49,10 +50,10 @@
 |---|---:|---:|
 | `pages/editor/editor.css` | 5 300 lignes | 14 lignes (sommaire de 11 feuilles) |
 | Classes CSS définies dans plusieurs fichiers (garde) | 295 | 238 |
-| Fichiers CSS de plus de 1 500 lignes | 6 | 1 (`player.css`) |
+| Fichiers CSS de plus de 1 500 lignes | 6 | 0 |
 | Feuilles d'`apps/web` de plus de 600 lignes (hors feuilles générées) | 19 | 0 (la plus longue : 565) |
-| Feuilles découpées en familles, contrôlées par la carte du garde | 0 | 19 |
-| Classes stylées que le code ne pose plus | 201 relevées | 187 (liste qui ne peut que diminuer) |
+| Feuilles découpées en familles, contrôlées par la carte du garde | 0 | 22 |
+| Classes stylées que le code ne pose plus | 201 relevées | 20 (en doute, raison notée ; liste qui ne peut que diminuer) |
 | Boucles d'import entre dossiers de l'app | 2 | 0 |
 | Copies du code d'envoi d'e-mail | 3 | 1 |
 | Tests de `track` et `open-demo` (fonctions serveur sans jeton) | 0 | 17 |

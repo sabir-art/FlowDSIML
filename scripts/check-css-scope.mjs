@@ -233,7 +233,7 @@ export function measure(files) {
 /**
  * Familles : chaque règle d'une feuille découpée est dans la feuille de sa famille.
  * cartes = { "chemin/du/sommaire.css": { "feuille.css": ["préfixe", …, "*"] } } ; les feuilles sont données
- * par rapport au dossier du sommaire, « * » désigne la feuille du reste. Le plus long préfixe l'emporte
+ * par rapport au dossier du sommaire, « * » désigne la feuille du reste (plusieurs feuilles peuvent l'être). Le plus long préfixe l'emporte
  * (« insp-fold » avant « insp »). Une règle est à sa place si :
  *   - sa cible (première classe du dernier maillon, fd-* mises à part) appartient à un préfixe de cette feuille ;
  *   - ou elle adapte une classe commune (maquettes, socle, fd-*) et commence par une classe définie dans
@@ -266,10 +266,10 @@ export function familyErrors(files, cartes) {
   for (const [summary, carte] of Object.entries(cartes)) {
     const dir = summary.slice(0, summary.lastIndexOf('/') + 1);
     const keys = [];
-    let rest = null;
+    const rests = [];
     for (const [f, prefixes] of Object.entries(carte))
       for (const p of prefixes) {
-        if (p === '*') rest = dir + f;
+        if (p === '*') rests.push(dir + f);
         else keys.push([p, dir + f]);
       }
     keys.sort((a, b) => b[0].length - a[0].length);
@@ -295,7 +295,7 @@ export function familyErrors(files, cartes) {
         const a = analyse(selector);
         const target = a.defines;
         // une classe fd-* n'a de propriétaire que dans le socle : ailleurs, la règle suit les autres classes
-        const home = target && !target.startsWith('fd-') ? owner(target) : null;
+        const home = target && (!target.startsWith('fd-') || file.startsWith(SOCLE)) ? owner(target) : null;
         if (home === file || adapts(file, a)) continue;
         if (home) {
           out.push(`famille : ${file}:${line} « ${selector} » : la classe .${target} va dans ${home}`);
@@ -304,10 +304,10 @@ export function familyErrors(files, cartes) {
         const cs = classes(selector).filter((c) => c !== 'mk');
         const owners = new Set(cs.map(owner).filter(Boolean));
         // la feuille du reste reçoit les règles dont la première classe n'a pas de famille
-        const restOk = file === rest && (cs.length === 0 || !owner(cs[0]));
-        if (owners.has(file) || restOk || (!rest && owners.size === 0)) continue;
+        const restOk = rests.includes(file) && (cs.length === 0 || !owner(cs[0]));
+        if (owners.has(file) || restOk || (!rests.length && owners.size === 0)) continue;
         out.push(
-          `famille : ${file}:${line} « ${selector} » va dans ${[...owners].join(' ou ') || rest} (carte de ${summary})`,
+          `famille : ${file}:${line} « ${selector} » va dans ${[...owners].join(' ou ') || rests.join(' ou ')} (carte de ${summary})`,
         );
       }
     }

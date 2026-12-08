@@ -133,7 +133,8 @@ export function makeMay(stat, dom, reviewed = []) {
   const linSet = new Set(dom.lin);
   for (const p of coSet) { const [a, b] = p.split(' '); linSet.add(key(pref(a), pref(b))); }
   const co = (a, b) => a === b || coSet.has(key(a, b));
-  const lin = (a, b) => pref(a) === pref(b) || linSet.has(key(pref(a), pref(b)));
+  // LIN_PRUDENT : sans relevé d'écrans fiable (lecteur, extension), deux maillons peuvent toujours être sur une même lignée
+  const lin = process.env.LIN_PRUDENT ? () => true : (a, b) => pref(a) === pref(b) || linSet.has(key(pref(a), pref(b)));
   // balises possibles de la cible : « img » → [img] ; « :is(button, a) » → [button, a] ; sinon null (toutes)
   const tags = (sel) => {
     const u = subjectFull(sel);

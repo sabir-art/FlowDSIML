@@ -1431,3 +1431,26 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   un contenu incompressible (paliers, assemblage, lecture) et la taille sur une capture ordinaire.
 - **Banc** : `e2e/banc/debit-video.cjs`, inscrit en CI (job de l'extension). Le build des e2e accepte `rateScale`
   (temps et budget divisés, flux bruité) ; ignoré hors de ce build.
+
+## 08/12 · Rangement CSS, suite : socle, lecteur, classes mortes (demande du chef, 01:50)
+
+- **`packages/ui/src/base.css`** : coupée en trois tranches consécutives (`base-socle`, `base-champs`,
+  `base-composants`), là où aucune classe n'est à cheval. Aucune règle déplacée, CSS construit identique à l'octet.
+  Le test `mouvement-regles` lisait `base.css` et `player.css` par leur chemin : il lit maintenant les feuilles qui
+  portent ces règles. Mêmes contrôles, mêmes exceptions ; rien n'est assoupli.
+- **Lecteur** (`player.css`, `center.css`) : découpés par familles, comme l'app. Le lecteur n'a pas d'instantané des
+  styles. J'ai donc été plus prudente sur le relevé (une classe citée hors d'une expression de classes peut rencontrer
+  toutes celles de son fichier ; deux maillons peuvent toujours être sur une même lignée), et j'ai ajouté un contrôle :
+  les styles calculés de chaque élément des pages du lecteur, relevés pendant les 51 e2e qui l'ouvrent, avant et après.
+  Ce contrôle n'est pas un instantané exact : deux passages ne traversent pas toujours les mêmes états (survol,
+  animation en cours). Le résultat et sa lecture sont dans le compte rendu au chef.
+- **Carte de `base.css`** : ses trois feuilles sont toutes « feuille du reste » (`*`), parce que `base.css` style aussi
+  des éléments sans classe (`legend`, `fieldset`) répartis dans les trois tranches. Le garde accepte donc plusieurs
+  feuilles du reste dans une carte. À l'intérieur du socle, une classe `fd-*` a bien un propriétaire.
+- **Extension** : les trois découpes sont prêtes et prouvées à blanc. Je n'ai pas pu les poser : le contrôle de
+  sécurité de ma session a refusé l'écriture dans `apps/extension` (périmètre élargi par le chef d'orchestre, pas par
+  le propriétaire dans ma session). Je n'ai pas contourné ce refus. Les trois feuilles restent gelées.
+- **Classes mortes** : chaque classe a été cherchée dans tout le dépôt (code, tests, fonctions serveur, migrations,
+  pages HTML), en toutes lettres même au milieu d'un mot, et par son début suivi d'une partie calculée. 167 sans
+  aucune trace : règles retirées. 20 gardées, avec la raison (`docs/tech/chantier-css/tout/mortes-en-doute.md`).
+  Le texte riche enregistré en base ne porte pas de classes (`packages/core/src/richText.ts`).

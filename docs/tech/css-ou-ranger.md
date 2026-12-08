@@ -34,7 +34,7 @@ pour `.nd-source` va dans `nouvelle-demo.css`, parce que la carte range le préf
 | Refus | Message | Que faire |
 |---|---|---|
 | Feuille de plus de 600 lignes | `taille : … fait 612 lignes` | Découper par famille (voir plus bas). |
-| Feuille déjà trop longue qui grossit | `gel : …` | Découper la feuille d'abord. Six feuilles hors d'`apps/web` sont dans ce cas (lecteur, extension, `base.css`). |
+| Feuille déjà trop longue qui grossit | `gel : …` | Découper la feuille d'abord. Trois feuilles de l'extension sont dans ce cas. |
 | Règle hors de la feuille de sa famille | `HORS FAMILLE …` | Déplacer la règle dans la feuille indiquée. |
 | Règle dans un sommaire | `… est un sommaire` | Même chose. |
 | Classe définie dans deux feuilles | `propriété : …` | Garder une seule feuille pour la classe. |

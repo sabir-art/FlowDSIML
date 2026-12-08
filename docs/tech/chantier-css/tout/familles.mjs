@@ -5,6 +5,7 @@ const out = {};
 out['apps/web/src/pages/editor/editor.css'] = J(R + 'docs/tech/chantier-css/carte-fichiers.json');
 out['apps/web/src/pages/editor/editor.css']['panels/panels.css'].unshift('hs-ai-mention'); // repère « IA » du panneau Hotspot, posé par panels
 out['apps/web/src/pages/demos/demos.css'] = J(R + 'docs/tech/chantier-css/demos/carte-fichiers.json');
+out['packages/ui/src/base.css'] = J(new URL('./cartes/base.json', import.meta.url)); // tranches consécutives, sans préfixe de fichier
 for (const line of readFileSync(new URL('./sheets.txt', import.meta.url), 'utf8').trim().split('\n')) {
   const [n, path, , pre, sub] = line.split('|');
   if (!existsSync(R + path) || !/@import/.test(readFileSync(R + path, 'utf8'))) continue; // pas encore découpée

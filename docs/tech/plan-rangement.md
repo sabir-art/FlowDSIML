@@ -175,7 +175,8 @@ sommaire d'`@import` qui garde l'ordre prouvé.
 - Le garde refuse désormais une feuille de plus de 600 lignes, une règle hors de la feuille de sa famille, et une
   classe stylée que le code ne pose pas.
 - Mode d'emploi : `docs/tech/css-ou-ranger.md`. Outils et preuves : `docs/tech/chantier-css/tout/README.md`.
-- Reste (C7) : le lecteur, l'extension et `packages/ui/src/base.css`, gelés par le garde en attendant.
+- C7 fait le même jour : `player.css`, `center.css` du lecteur et `packages/ui/src/base.css`. Restent trois feuilles
+  de l'extension, gelées par le garde : découpes prêtes, à poser par une session autorisée à écrire dans l'extension.
 
 ## 7. Fin du rangement
 
