@@ -2,7 +2,7 @@
 
 Planches :
 - `planche-retours-1-3-4.png` (points 1, 3, 4) : à brancher sans attendre ;
-- `planche-2-vue-du-mode.png` (point 2) : **à valider par le client**, via le chef.
+- `planche-2-vue-du-mode.png` (point 2) : **validée par le client le 08/12**, à brancher.
 
 Toutes les captures viennent du vrai popup (extension construite, 360 px), en clair et en sombre.
 
@@ -35,7 +35,7 @@ Cause : `.sel-list` est en `position: absolute`, avec `left` et `right` à 16 px
    - vérifier que la liste est entièrement dans la fenêtre.
 2. Le test échoue sur l'état actuel : il mesure 346 px.
 
-## 2. Un clic ouvre la vue du mode, puis « Démarrer » (à valider par le client)
+## 2. Un clic ouvre la vue du mode, puis « Démarrer » (validé par le client le 08/12)
 
 Le client revient sur « un clic démarre ».
 - Cliquer un mode (ou Entrée sur ce mode) ouvre **la vue du mode** :
@@ -65,7 +65,7 @@ Le client revient sur « un clic démarre ».
 **Constat** (reproduit) : après un clic sur une démo, on reste sur Destination avec une coche.
 
 Règle :
-- Un clic, ou Entrée, sur une démo (« Ajouter à une démo ») ou sur un dossier (« Nouvelle démo ») **choisit et revient** tout seul à la vue d'où l'on venait : liste des modes aujourd'hui, vue du mode si le point 2 est validé.
+- Un clic, ou Entrée, sur une démo (« Ajouter à une démo ») ou sur un dossier (« Nouvelle démo ») **choisit et revient** tout seul à la vue d'où l'on venait : la vue du mode (point 2, validé le 08/12).
 - La ligne destination est à jour, par exemple « Dans Acme · Prise en main » (« Dans {espace} · {démo ou dossier} »). Elle est surlignée 1,2 s (fond `--fd-color-primary-soft`, bord `--fd-color-primary`), et le focus va sur « Changer ».
 - Changer d'onglet (Nouvelle démo / Ajouter à une démo) ou chercher ne ramène pas en arrière : seul un choix le fait.
 - e2e : clic sur une démo, puis on vérifie que `#setup` est visible, que `#dest-text` contient le titre de la démo et que le focus est sur `#dest-change` ; même contrôle pour un dossier.
