@@ -62,7 +62,7 @@ pour chaque feuille, son chemin, son titre, le préfixe ou le sous-dossier de se
   - `styles-e2e.cjs` et `styles-run.sh` : pendant les 51 e2e qui ouvrent le lecteur, on relève les styles calculés
     de chaque élément de ses pages (signature de l'élément et propriétés décidées par la cascade), avant et après
     la découpe, puis on compare les deux ensembles.
-- **Extension** : cartes prêtes (`cartes/ext-*.json`, relevé `PX=ext` : toutes les classes citées dans un même
-  fichier comptées ensemble), découpe non posée (voir `docs/tech/decisions-autonomes.md`).
+- **Extension** : découpes posées (`cartes/ext-*.json`, relevé `PX=ext` : toutes les classes citées dans un même
+  fichier comptées ensemble) ; preuve visuelle par `ext-styles.cjs` (styles calculés des pages construites).
 - **Classes mortes** : `verif-mortes.mjs` cherche chaque classe dans tout le dépôt ; `retire-mortes.mjs` retire les
   règles des classes sûres ; `mortes-en-doute.md` donne la raison de celles qui restent.

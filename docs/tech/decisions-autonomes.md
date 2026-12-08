@@ -1454,3 +1454,10 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   pages HTML), en toutes lettres même au milieu d'un mot, et par son début suivi d'une partie calculée. 167 sans
   aucune trace : règles retirées. 20 gardées, avec la raison (`docs/tech/chantier-css/tout/mortes-en-doute.md`).
   Le texte riche enregistré en base ne porte pas de classes (`packages/core/src/richText.ts`).
+- **Extension, suite** : le propriétaire a donné son accord dans la session (« oui go »). Les trois découpes
+  préparées sont posées (popup 7 feuilles, review 3, html-review 4), sans autre changement dans `apps/extension`.
+  Preuves : ordre des règles prouvé avec un relevé prudent (toutes les classes citées dans un même fichier comptées
+  ensemble) ; build de l'extension ; styles calculés de tous les éléments des trois pages construites, avant et après,
+  en clair et en sombre, à 380 et 1 280 px, blocs masqués compris : 5 488 styles comparés, toutes propriétés et
+  variables comprises, 0 valeur différente (`docs/tech/chantier-css/tout/ext-styles.cjs`). Les e2e `popup` et
+  `html-verification` ne tournent pas dans mon conteneur (même erreur avant et après la découpe) : la CI les lance.
