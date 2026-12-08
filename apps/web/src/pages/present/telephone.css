@@ -1,0 +1,240 @@
+/* ===== L26-10 : appairage ===== */
+.rm .rm-body {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.rm .rm-qr {
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--fd-color-border);
+}
+.rm .rm-text p {
+  margin: 0 0 10px;
+}
+.rm .rm-code {
+  font: 800 34px/1.1 var(--fd-font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  color: var(--fd-color-text);
+}
+.rm .rm-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+}
+.rm .rm-status.is-on {
+  color: var(--fd-color-success);
+}
+.rm .rm-status svg {
+  width: 18px;
+  height: 18px;
+}
+.rm .rm-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: rm-pulse var(--fd-motion-duration-pulse) ease-in-out infinite;
+}
+@keyframes rm-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm .rm-dot {
+    animation: none;
+  }
+}
+@media (max-width: 560px) {
+  .rm .rm-body {
+    flex-direction: column;
+  }
+}
+
+/* QR code : taille propre (les icônes de la modale sont à 18 px) */
+.rm svg.rm-qr {
+  width: 168px;
+  height: 168px;
+}
+.rmp {
+  /* Toujours sombre : jetons de champ et de focus du thème sombre (FIELD-01) */
+  --fd-color-primary: #cf86a9;
+  --fd-color-focus: #cf86a9;
+  --fd-color-border-field: #5e6978;
+  --fd-color-border-field-hover: #7a8494;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  background: #0b0d10;
+  color: #f3f5f8;
+  font-family: var(--fd-font-sans);
+}
+.rmp-center {
+  justify-content: center;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.rmp h1 {
+  margin: 0;
+  font-size: 18px;
+}
+.rmp-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  color: #b7c0ca;
+}
+.rmp-head h1 {
+  color: #f3f5f8;
+}
+.rmp-timer {
+  margin: 0;
+  font: 700 40px/1 var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.rmp-timer small {
+  font-size: 18px;
+  color: #b7c0ca;
+}
+.rmp-notes {
+  flex: 1;
+  padding: 16px;
+  border-radius: 16px;
+  background: #15191f;
+}
+.rmp-notes h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b7c0ca;
+}
+.rmp-notes ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.rmp-muted,
+.rmp-nextis {
+  color: #b7c0ca;
+}
+.rmp-nextis {
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+.rmp-ctl {
+  display: grid;
+  gap: 10px;
+}
+.rmp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rmp button,
+.rmp input {
+  min-height: 48px;
+  border-radius: 14px;
+  font: 700 16px var(--fd-font-sans);
+}
+.rmp button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #3a434f;
+  background: #15191f;
+  color: #f3f5f8;
+  cursor: pointer;
+}
+.rmp button svg {
+  width: 20px;
+  height: 20px;
+}
+.rmp button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* FIELD-01 (§11.1, §11.4) : télécommande toujours sombre, prune du thème sombre (#CF86A9, 6,4:1) ;
+   trait intérieur, rien à l'extérieur */
+.rmp button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.rmp input:hover {
+  border-color: var(--fd-color-border-field-hover);
+}
+.rmp input:focus {
+  outline: none;
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.rmp .rmp-prev,
+.rmp .rmp-next {
+  min-height: 64px;
+}
+/* « Suivante » : vert DSI #C5E86C, texte #12210A (12,1:1) */
+.rmp .rmp-next {
+  background: #c5e86c;
+  border-color: #c5e86c;
+  color: #12210a;
+}
+.rmp button[aria-pressed='true'] {
+  background: #f3f5f8;
+  color: #0b0d10;
+}
+.rmp .rmp-danger {
+  background: #b42318;
+  border-color: #b42318;
+}
+.rmp-confirm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.rmp-lost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #2a1e0c;
+  color: #f8bb61;
+  font-weight: 600;
+}
+.rmp-lost svg {
+  width: 18px;
+  height: 18px;
+}
+.rmp-form {
+  display: grid;
+  gap: 10px;
+}
+.rmp-form label {
+  font-weight: 700;
+}
+.rmp-help {
+  margin: 0;
+  color: #b7c0ca;
+}
+.rmp input {
+  padding: 0 14px;
+  border: 1px solid var(--fd-color-border-field);
+  background: #15191f;
+  color: #f3f5f8;
+  font-size: 26px;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+.rmp-err {
+  margin: 0;
+  color: #ff9b8f;
+}

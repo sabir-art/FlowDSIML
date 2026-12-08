@@ -1,0 +1,87 @@
+/* ===== L66 §2 : minuteur de la barre (anneau, temps, pastilles) ===== */
+.pr-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pr-timer__main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pr-timer__tx {
+  display: grid;
+  line-height: 1.1;
+}
+.pr-timer__tx b {
+  font: 600 22px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.pr-timer__tx small {
+  font: 500 12px var(--fd-font-sans);
+  color: #b7c0ca;
+  font-variant-numeric: tabular-nums;
+}
+.pr-timer.is-late .pr-timer__tx b {
+  color: #f8bb61;
+}
+.pr-timer.is-over .pr-timer__tx b {
+  color: #ff6b6b;
+}
+.pr-ring__bg {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.16);
+  stroke-width: 4;
+}
+.pr-ring__fg {
+  fill: none;
+  stroke: #f5a3c7;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pr-timer.is-late .pr-ring__fg {
+  stroke: #f8bb61;
+}
+.pr-timer.is-over .pr-ring__fg {
+  stroke: #ff6b6b;
+}
+.presenter .bar .pr-ring {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.pr-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(248 187 97 / 0.18);
+  color: #f8bb61;
+  font: 600 12px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pr-pill.is-over {
+  background: rgb(255 107 107 / 0.18);
+  color: #ff6b6b;
+}
+.pr-sep {
+  width: 1px;
+  height: 24px;
+  background: rgb(255 255 255 / 0.16);
+}
+.pr-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.pr-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.28);
+}
+.pr-dots i.is-done {
+  background: #f5a3c7;
+}
+.pr-dots i.is-cur {
+  background: #fff;
+}
