@@ -41,7 +41,7 @@ import { htmlStore, type PendingHtmlPage } from '@/lib/htmlStore';
 import { restorePii } from '@/lib/htmlKeep';
 import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
-import { pairsOf, readableText, redactLive } from '@/lib/liveCapture';
+import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
 import { fmt, plural, vs } from '@/lib/verifyStrings';
@@ -65,8 +65,8 @@ const PAGE_SIZE = 20;
  * la tuile. Dans les données, ils restent du groupe pageScripts (raison widgetThirdParty).
  */
 type ReviewGroup = HtmlReviewGroup | 'widgets';
-/** Sandbox v2 : groupe « Sandbox vivant » (scripts rejoués, Garder / Bloquer ; réponses du site). */
-type GroupKey = 'pages' | 'live' | 'responses' | ReviewGroup;
+/** Page vivante : réponses du site (D16 : plus de groupe Scripts). */
+type GroupKey = 'pages' | 'responses' | ReviewGroup;
 const REVIEW_GROUPS: ReviewGroup[] = [
   'pageScripts',
   'widgets',
@@ -126,7 +126,6 @@ interface Row {
 
 const GROUP_ICON: Record<GroupKey, IconNode> = {
   pages: Files,
-  live: Code,
   responses: Server,
   pageScripts: Code,
   widgets: PanelTop,
@@ -174,7 +173,6 @@ function itemRow(p: PendingHtmlPage, it: HtmlRemovedItem): Row {
   // Un lien externe montre son hôte complet (« legal.example.com »), les autres leur site d'origine
   const from = (it.group === 'externalLinks' && hostOf(it.href ?? '')) || it.source;
   const source = from ? (many ? `${from} · ${origin}` : from) : many ? origin : s.inPage;
-  if (it.reason === 'widgetThirdParty' && liveOn() && p.live) return liveWidgetRow(p, it, many, origin);
   const live = liveOn() && !!p.live;
   const canKeep =
     it.group === 'pii'
@@ -266,32 +264,11 @@ function pageRow(p: PendingHtmlPage): Row {
   };
 }
 
-// ---------- Sandbox vivant ----------
-/** Choix de l'auteur par script (« live:<page>:<script> ») ; sinon le choix de la capture. */
-const liveKeep = new Map<string, boolean>();
-const liveKey = (p: PendingHtmlPage, id: string) => `live:${p.order}:${id}`;
+// ---------- Page vivante (D16 : toute capture HTML) ----------
 const livePages = () => active().filter((p) => !p.tooBig && p.live);
-const liveOn = () => kind === 'sandbox' && livePages().length > 0;
-const keepOf = (p: PendingHtmlPage, sc: { id: string; keep: boolean }) =>
-  liveKeep.get(liveKey(p, sc.id)) ?? sc.keep;
+/** D16 : démo guidée comme Sandbox ; tous les scripts sont rejoués, sans choix. */
+const liveOn = () => livePages().length > 0;
 const liveScriptsCount = () => livePages().reduce((n, p) => n + p.live!.scripts.length, 0);
-
-const scriptName = (sc: { source: string }) =>
-  sc.source === 'page' ? s.fallback.scriptInline : sc.source.replace(/^https?:\/\//, '').slice(0, 80);
-/**
- * Scripts d'un autre site d'une page live qui ont pu ajouter l'élément : ceux de son site, et parmi eux
- * ceux dont le code contient son texte (« Discuter avec nous ») s'il y en a ; sinon tous ceux du site.
- */
-function widgetScripts(p: PendingHtmlPage, it: HtmlRemovedItem) {
-  const site = (p.live?.scripts ?? []).filter(
-    (sc) => sc.category !== 'page' && (!it.source || hostOf(sc.source) === it.source),
-  );
-  const named = it.name && !it.name.endsWith('…') ? site.filter((sc) => sc.code.includes(it.name!)) : [];
-  return named.length ? named : site;
-}
-/** Un élément ajouté par un script est affiché dans le Sandbox si l'un de ses scripts est gardé. */
-const widgetOn = (p: PendingHtmlPage, it: HtmlRemovedItem) =>
-  widgetScripts(p, it).some((sc) => keepOf(p, sc));
 /** Une donnée personnelle de la copie figure-t-elle dans les réponses lues par la page ? */
 const inResponses = (p: PendingHtmlPage, it: HtmlRemovedItem) => {
   const o = p.piiOriginals?.[it.id];
@@ -313,61 +290,12 @@ function responsesReplaced(p: PendingHtmlPage): number {
     .filter((it) => it.group === 'pii' && kept.has(keyOf(p, it)))
     .map((it) => it.id);
   const raw = { ...p.live!, html: '', scripts: [] };
-  return redactLive(raw, pairsOf(p.piiOriginals, new Set(keptPii)), readableAll()).piiReplaced;
-}
-
-function liveWidgetRow(p: PendingHtmlPage, it: HtmlRemovedItem, many: boolean, origin: string): Row {
-  const on = widgetOn(p, it);
-  // Un seul script possible : il est nommé ; sinon, le site (on ne devine pas lequel)
-  const cands = widgetScripts(p, it);
-  const by = cands.length === 1 ? scriptName(cands[0]!) : fmt(s.live.siteScript, { site: it.source || '?' });
-  const added = fmt(s.live.addedBy, { source: by });
-  return {
-    key: keyOf(p, it),
-    icon: PanelTop,
-    name: it.name || s.fallback.widget,
-    mono: false,
-    source: many ? `${added} · ${origin}` : added,
-    status: on ? s.live.shown : s.live.absent,
-    tone: on ? 'kept' : 'plain',
-    why: fmt(s.live.whyWidget, { source: by }),
-  };
-}
-
-function liveRows(): Row[] {
-  const many = pages.length > 1;
-  const rows: Row[] = [];
-  for (const p of livePages()) {
-    const origin = fmt(s.pageN, { n: pageNo(p), title: pageTitle(p) });
-    for (const sc of p.live!.scripts) {
-      const key = liveKey(p, sc.id);
-      const on = keepOf(p, sc);
-      const name = scriptName(sc);
-      rows.push({
-        key,
-        icon: sc.category === 'tracking' ? ChartNoAxesColumn : Code,
-        name,
-        mono: sc.source !== 'page',
-        source: many ? `${s.live.category[sc.category]} · ${origin}` : s.live.category[sc.category],
-        // Orange réservé au choix de l'auteur : un script bloqué par défaut qu'il a gardé
-        status: on ? (sc.keep ? s.live.played : s.status.kept) : s.live.blocked,
-        tone: on ? (sc.keep ? 'done' : 'kept') : 'plain',
-        why: s.live.why[sc.category],
-        action: {
-          label: on ? s.live.block : s.keep,
-          aria: fmt(on ? s.live.blockOf : s.keepOf, { name }),
-          run: () => {
-            liveKeep.set(key, !on);
-            // Le script entraîne ses éléments ajoutés : leur groupe et le bilan suivent
-            const w = views.get('widgets');
-            if (w) renderGroup(w);
-            refresh('live', key);
-          },
-        },
-      });
-    }
-  }
-  return rows;
+  return redactLive(
+    raw,
+    pairsOf(p.piiOriginals, new Set(keptPii)),
+    readableAll(),
+    keptValues(p.piiOriginals, new Set(keptPii)),
+  ).piiReplaced;
 }
 
 /** Réponses du site : une ligne par page qui en a lu, sans action. */
@@ -391,22 +319,19 @@ function responseRows(): Row[] {
 }
 
 /**
- * Sandbox vivant : les scripts retirés de la copie inerte (groupes « Scripts de la page » et « Scripts
- * de suivi ») ne sont pas montrés pour une page rejouée ; ses scripts ont leur propre groupe.
+ * D16 : page vivante, ses scripts sont rejoués. Ni « Scripts de la page », ni « Scripts de suivi », ni
+ * « Éléments ajoutés par un script » (ils réapparaissent d'eux-mêmes à la lecture).
  */
 const shows = (p: PendingHtmlPage, it: HtmlRemovedItem) =>
   !(
     liveOn() &&
-    p.live &&
-    it.reason !== 'widgetThirdParty' &&
-    (it.group === 'pageScripts' || it.group === 'trackingScripts')
+    (it.reason === 'widgetThirdParty' || it.group === 'pageScripts' || it.group === 'trackingScripts')
   );
 const itemsOf = (p: PendingHtmlPage, g: ReviewGroup) =>
   (p.removed ?? []).filter((it) => groupOf(it) === g && shows(p, it));
 
 function rowsOf(g: GroupKey): Row[] {
   if (g === 'pages') return active().map(pageRow);
-  if (g === 'live') return liveRows();
   if (g === 'responses') return responseRows();
   return active().flatMap((p) => itemsOf(p, g).map((it) => itemRow(p, it)));
 }
@@ -417,16 +342,12 @@ const keptIn = (g: ReviewGroup) =>
 const sizeOf = (g: GroupKey) =>
   g === 'pages'
     ? active().length
-    : g === 'live'
-      ? liveScriptsCount()
-      : g === 'responses'
-        ? livePages().filter((p) => p.live!.responses.length > 0).length
-        : countOf(g);
-const titleOf = (g: GroupKey) =>
-  g === 'responses' ? s.live.responses : g === 'live' && liveOn() ? s.live.scripts : s.group[g];
+    : g === 'responses'
+      ? livePages().filter((p) => p.live!.responses.length > 0).length
+      : countOf(g);
+const titleOf = (g: GroupKey) => (g === 'responses' ? s.live.responses : s.group[g]);
 function groupWhyOf(g: GroupKey): string {
   if (g === 'responses') return s.live.responsesWhy;
-  if (liveOn() && g === 'widgets') return s.live.whyWidgets;
   if (liveOn() && g === 'forms') return s.live.whyForms;
   if (liveOn() && g === 'pii') return s.live.whyPii;
   return s.groupWhy[g as Exclude<GroupKey, 'pages' | 'responses'>];
@@ -434,15 +355,10 @@ function groupWhyOf(g: GroupKey): string {
 
 function stateOf(g: GroupKey): string {
   if (g === 'responses') return s.live.responsesState;
-  if (liveOn() && g === 'widgets') return s.live.widgetsState;
   if (liveOn() && g === 'forms') return s.live.formsState;
   if (liveOn() && g === 'pii') {
     const k = keptIn(g);
     return k ? `${s.live.piiState} · ${plural(s.keptCount_one, s.keptCount_other, k)}` : s.live.piiState;
-  }
-  if (g === 'live') {
-    const all = livePages().flatMap((p) => p.live!.scripts.map((sc) => keepOf(p, sc)));
-    return fmt(s.live.state, { played: all.filter(Boolean).length, blocked: all.filter((x) => !x).length });
   }
   if (g === 'pages') {
     const heavy = active().filter((p) => p.tooBig).length;
@@ -686,34 +602,17 @@ function renderSummary() {
   );
 }
 
-/** Sandbox vivant : pages, scripts rejoués et bloqués, choix de l'auteur ; note sur les scripts bloqués. */
+/** D16 : pages copiées, scripts rejoués, données remplacées (copies et réponses du site). Pas de note. */
 function renderLiveSummary() {
-  const all = livePages().flatMap((p) => p.live!.scripts.map((sc) => ({ sc, on: keepOf(p, sc) })));
-  const played = all.filter((x) => x.on).length;
-  // Choix de l'auteur : un script bloqué par défaut qu'il a gardé, une donnée ou un lien gardés
-  const keptN = all.filter((x) => x.on && !x.sc.keep).length + keptIn('pii') + keptIn('externalLinks');
+  const replaced = countOf('pii') - keptIn('pii') + livePages().reduce((n, p) => n + responsesReplaced(p), 0);
   const cell = (label: string, n: number) =>
     h('div', {}, h('dt', { class: 'mu' }, label), h('dd', {}, String(n)));
   $('sumbar').replaceChildren(
     cell(s.sumPages, active().length),
-    cell(s.live.sumPlayed, played),
-    cell(s.live.sumBlocked, all.length - played),
-    cell(s.sumKept, keptN),
+    cell(s.live.sumPlayed, liveScriptsCount()),
+    cell(s.live.sumReplaced, replaced),
   );
-  const blocked = all.filter((x) => !x.on && x.sc.category !== 'page');
-  const kinds = [...new Set(blocked.map((x) => s.live.kinds[x.sc.category]))].join(', ');
-  const note = $('note');
-  note.hidden = false;
-  note.replaceChildren(
-    icon(Info),
-    h(
-      'p',
-      {},
-      blocked.length
-        ? plural(s.live.note_one, s.live.note_other, blocked.length, { kinds })
-        : s.live.noteNone,
-    ),
-  );
+  $('note').hidden = true;
 }
 
 // ---------- Pages liées, variante B : pages du site non ajoutées ----------
@@ -809,23 +708,10 @@ function notAddedSection(): HTMLElement | null {
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
 function renderAll() {
   renderSummary();
-  // Sandbox v2 : « Sandbox vivant » juste après les pages, seulement pour un Sandbox
-  // Planche UX : en Sandbox vivant, Pages → Scripts → Réponses → Éléments ajoutés → Données → Formulaires
-  // → Liens ; les cadres retirés suivent les formulaires, et les scripts de la copie inerte n'apparaissent
-  // que pour une page sans enregistrement
+  // D16 (spec sandbox-vivant-verification) : Pages copiées → Réponses du site → Données → Formulaires
+  // → (cadres retirés) → Liens externes ; plus de groupe Scripts ni d'éléments ajoutés par un script
   const order: GroupKey[] = liveOn()
-    ? [
-        'pages',
-        'live',
-        'responses',
-        'widgets',
-        'pii',
-        'forms',
-        'frames',
-        'externalLinks',
-        'pageScripts',
-        'trackingScripts',
-      ]
+    ? ['pages', 'responses', 'pii', 'forms', 'frames', 'externalLinks']
     : ['pages', ...REVIEW_GROUPS];
   const kids: HTMLElement[] = [];
   for (const g of order) {
@@ -993,12 +879,11 @@ function toSend(): SendPage[] {
     .map((p) => {
       const mine = (p.removed ?? []).filter((it) => kept.has(keyOf(p, it)));
       const pii = mine.filter((it) => it.group === 'pii').map((it) => it.id);
-      // Sandbox vivant : un élément ajouté par un script suit ce script (affiché s'il est gardé)
-      const widgets = (
-        kind === 'sandbox' && p.live
-          ? (p.removed ?? []).filter((it) => it.reason === 'widgetThirdParty' && widgetOn(p, it))
-          : mine.filter((it) => it.reason === 'widgetThirdParty')
-      ).map((it) => it.id);
+      // Éléments ajoutés par un script, gardés dans la copie fixe ; D16 : sur une page vivante, ils
+      // réapparaissent d'eux-mêmes à la lecture et sont retirés de la copie fixe
+      const widgets = (p.live ? [] : mine.filter((it) => it.reason === 'widgetThirdParty')).map(
+        (it) => it.id,
+      );
       const restoredPii = restorePii(p.html, p.piiOriginals, pii);
       const restored = restoredPii.restored;
       // Lot B : ajouts de scripts tiers retirés, sauf ceux gardés
@@ -1008,7 +893,12 @@ function toSend(): SendPage[] {
       // les données gardées ; tous les scripts gardés (le lecteur les exécute tous)
       const liveSend = raw
         ? (() => {
-            const r = redactLive(raw, pairsOf(p.piiOriginals, new Set(pii)), readable);
+            const r = redactLive(
+              raw,
+              pairsOf(p.piiOriginals, new Set(pii)),
+              readable,
+              keptValues(p.piiOriginals, new Set(pii)),
+            );
             return {
               url: r.url,
               html: r.html,
