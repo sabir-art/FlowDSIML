@@ -665,7 +665,13 @@ async function install(page, state = seed()) {
     // L41 étape 5 : menu filtré par l'espace (state.aiWsModels, null = tous les modèles proposés)
     if (p.startsWith('/functions/v1/ai') && body.action === 'assistant_models')
       return json(route, 200, {
-        result: { models: wsMenu(state), all: assistantMenu(state), chosen: wsChosen(state) },
+        result: {
+          models: wsMenu(state),
+          all: assistantMenu(state),
+          chosen: wsChosen(state),
+          // AGENT-01 §4.3 : plafond d'effort et son motif (state.aiEffort, par défaut aucun plafond)
+          effort: state.aiEffort ?? { cap: 'deep', by: null },
+        },
       });
     if (p.startsWith('/functions/v1/ai')) {
       (state.aiCalls ||= []).push(body);
@@ -729,6 +735,14 @@ async function install(page, state = seed()) {
       const askedId = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' }[asked] ?? asked;
       if (asked !== 'auto' && !menu.some((m) => m.id === askedId))
         return json(route, 403, { error: 'MODEL' });
+      // AGENT-01 §4.3 : niveau au-dessus du plafond (403 EFFORT), modèle qui ne prend pas le niveau (400)
+      if (body.task === 'assistant') {
+        const level = body.effort ?? 'balanced';
+        const cap = (state.aiEffort ?? { cap: 'deep' }).cap;
+        if (LEVELS_ALL.indexOf(level) > LEVELS_ALL.indexOf(cap)) return json(route, 403, { error: 'EFFORT' });
+        if (asked !== 'auto' && !levelsOfModel(askedId).includes(level))
+          return json(route, 400, { error: 'EFFORT_MODEL' });
+      }
       const model =
         body.task === 'assistant'
           ? asked === 'auto'
@@ -3284,8 +3298,11 @@ function defaults(table) {
 const ASSISTANT_CATALOGUE = {
   'claude-sonnet-5-5': { label: 'Claude Sonnet', speed: 2, cost: 2 },
   'claude-opus-5-5': { label: 'Claude Opus', speed: 3, cost: 3 },
-  'claude-haiku-5-5': { label: 'Claude Haiku', speed: 1, cost: 1 },
+  'claude-haiku-5-5': { label: 'Claude Haiku', speed: 1, cost: 1, levels: ['fast'] },
 };
+// AGENT-01 §4.3 : niveaux pris par un modèle (Haiku : Rapide seulement, comme le catalogue du serveur)
+const LEVELS_ALL = ['fast', 'balanced', 'deep'];
+const levelsOfModel = (id) => ASSISTANT_CATALOGUE[id]?.levels ?? LEVELS_ALL;
 function assistantRows(state) {
   return (state.aiAssistant ??= [
     { model: 'claude-sonnet-5-5', position: 1, proposed: true, tag: 'recommended' },
@@ -3313,7 +3330,12 @@ function assistantMenu(state) {
   return [...assistantRows(state)]
     .sort((a, b) => a.position - b.position)
     .filter((r) => r.proposed && ASSISTANT_CATALOGUE[r.model])
-    .map((r) => ({ id: r.model, tag: r.tag, ...ASSISTANT_CATALOGUE[r.model] }));
+    .map((r) => ({
+      id: r.model,
+      tag: r.tag,
+      ...ASSISTANT_CATALOGUE[r.model],
+      levels: levelsOfModel(r.model),
+    }));
 }
 
 /**

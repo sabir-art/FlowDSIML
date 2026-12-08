@@ -131,9 +131,9 @@ const aiOn = () => ({
   await p.waitForSelector('.canvas-frame img');
   await p.getByRole('button', { name: 'Assistant' }).click();
   await p.locator('.aim-pill').click();
-  const items = (await p.locator('.aim-menu [role=menuitemradio] .aim-tx b').allInnerTexts()).map((x) =>
-    x.trim(),
-  );
+  const items = (
+    await p.locator('.aim-menu [role=group]:first-child [role=menuitemradio] .aim-tx b').allInnerTexts()
+  ).map((x) => x.trim());
   ok(items.join(',') === 'Auto,Claude Sonnet', `éditeur : menu Auto, Claude Sonnet (${items.join(', ')})`);
   await p.keyboard.press('Escape');
   // Même appel que l'assistant, avec un modèle que l'espace a retiré : refusé (403 MODEL)
@@ -175,9 +175,9 @@ const aiOn = () => ({
   await p.waitForSelector('.canvas-frame img');
   await p.getByRole('button', { name: 'Assistant' }).click();
   await p.locator('.aim-pill').click();
-  const only = (await p.locator('.aim-menu [role=menuitemradio] .aim-tx b').allInnerTexts()).map((x) =>
-    x.trim(),
-  );
+  const only = (
+    await p.locator('.aim-menu [role=group]:first-child [role=menuitemradio] .aim-tx b').allInnerTexts()
+  ).map((x) => x.trim());
   ok(
     only.join(',') === 'Auto' && (await p.locator('.aim-menu [data-more]').count()) === 0,
     `plus aucun modèle de l’espace : Auto seul (${only.join(', ')})`,
@@ -218,9 +218,9 @@ const aiOn = () => ({
   await pn.waitForSelector('.canvas-frame img');
   await pn.getByRole('button', { name: 'Assistant' }).click();
   await pn.locator('.aim-pill').click();
-  const nItems = (await pn.locator('.aim-menu [role^=menuitem] .aim-tx b').allInnerTexts()).map((x) =>
-    x.trim(),
-  );
+  const nItems = (
+    await pn.locator('.aim-menu [role=group]:first-child [role=menuitemradio] .aim-tx b').allInnerTexts()
+  ).map((x) => x.trim());
   ok(
     nItems.join(',') === 'Auto,Claude Sonnet,Claude Opus',
     `éditeur d’un espace jamais réglé : pas de Haiku (${nItems.join(', ')})`,

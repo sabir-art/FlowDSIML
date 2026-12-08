@@ -5855,16 +5855,18 @@
       "auto": "Auto",
       "autoHelp": "Équilibre la vitesse, l’effort et le coût",
       "recommended": "Recommandé",
-      "others": "Autres modèles",
-      "ownerNote": "Le propriétaire choisit les modèles dans Paramètres › Assistance IA.",
-      "pick": "Modèle : {{model}}",
-      "menu": "Modèle de l’assistant",
+      "pick": "Modèle et effort : {{model}}, {{effort}}",
+      "menu": "Modèle et effort",
       "beta": "Bêta",
       "help": {
         "claude-sonnet-5-5": "Rapide, pour la plupart des textes",
         "claude-opus-5-5": "Plus précis, plus lent",
         "claude-haiku-5-5": "Le plus rapide, pour les textes courts"
-      }
+      },
+      "summary": "{{model}} · {{effort}}",
+      "groupModel": "Modèle",
+      "groupEffort": "Effort",
+      "autoLevel": "Choisit le modèle selon l’effort"
     },
     "mentionModel": "Généré par IA · {{model}}, à vérifier",
     "models": {
@@ -5875,6 +5877,22 @@
       "ownersOnly": "Réservé aux propriétaires",
       "keepOne": "Gardez au moins un modèle coché.",
       "saved": "Modèles de l’assistant enregistrés"
+    },
+    "effort": {
+      "fast": "Rapide",
+      "balanced": "Équilibré",
+      "deep": "Approfondi",
+      "help": {
+        "fast": "Réponse courte, tout de suite",
+        "balanced": "Recommandé · la plupart des demandes",
+        "deep": "Relit toute la démo, plus lent"
+      },
+      "off": {
+        "plan": "Disponible avec un plan supérieur",
+        "workspace": "Limité par votre espace",
+        "model": "Non disponible avec ce modèle"
+      },
+      "refused": "Ce niveau d’effort n’est pas disponible pour le moment. Choisissez-en un autre dans « Modèle et effort », puis renvoyez votre demande."
     }
   },
   "loading": {
