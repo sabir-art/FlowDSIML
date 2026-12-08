@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
-import { OVERLAY_BELOW, WIDTH, clampWidth, keyWidth, maxWidth, snapWidth } from './panelWidth';
+import { OVERLAY_BELOW, WIDTH, canWiden, clampWidth, keyWidth, maxWidth, snapWidth } from './panelWidth';
 
 /**
  * AGENT-01 §6 : largeur du panneau de l'assistant, réglée par une poignée sur son bord gauche.
@@ -33,9 +33,9 @@ export function useAssistantWidth(panel: RefObject<HTMLElement | null>, on: bool
     const body = aside?.parentElement;
     if (!aside || !body) return;
     const overlay = window.innerWidth < OVERLAY_BELOW;
-    const rail = body.querySelector<HTMLElement>(':scope > .ed-rail')?.offsetWidth ?? 0;
     const stage = body.querySelector<HTMLElement>(':scope > .stage')?.offsetWidth ?? 0;
-    const room = overlay ? body.clientWidth - rail : stage + aside.offsetWidth;
+    // Superposé, le panneau couvre le canevas : la place est celle du canevas seul (colonne des étapes exclue)
+    const room = overlay ? stage : stage + aside.offsetWidth;
     setMax(maxWidth(room, overlay));
   }, [panel]);
   // Fenêtre, colonne des étapes repliée ou glissée : le maximum suit la place réelle
@@ -132,6 +132,8 @@ export function PanelGrip({ w, controls }: { w: Width; controls: string }) {
 export function PanelWidthButton({ w }: { w: Width }) {
   const { t } = useTranslation();
   const wide = w.width > WIDTH.default;
+  // Sans place pour élargir (1 024 px, colonne des étapes ouverte), le bouton est masqué
+  if (!canWiden(w.max) && !wide) return null;
   return (
     <button
       type="button"
