@@ -32,6 +32,11 @@ export interface PendingVideo {
    * des enregistrements faits avant la version 0.3.7 (webcam incrustée dans la vidéo).
    */
   webcam?: Blob | null;
+  /**
+   * VIDEO-ZOOM-01 §4 : débits image visés, un par morceau (paliers du débit adaptatif), pour le diagnostic.
+   * Absent des enregistrements antérieurs.
+   */
+  rates?: number[];
   workspaceId: string;
   title: string;
   device: 'desktop' | 'mobile';

@@ -206,6 +206,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       webcam: !!req.webcam,
       // VIDEO-ZOOM-01 §4 : taille réelle de l'onglet, plafonnée à 1 080 px de haut
       size: await tabCaptureSize(req.tabId),
+      // Banc seulement : débit adaptatif en accéléré (ignoré hors du build des e2e)
+      ...(import.meta.env.WXT_E2E === '1' && req.rateScale ? { rateScale: req.rateScale } : {}),
       meta: {
         workspaceId: req.workspaceId,
         title: req.title,

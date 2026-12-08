@@ -1,5 +1,7 @@
 import { browser } from 'wxt/browser';
-import { AUDIO_BPS, VIDEO_BPS, WEBCAM_BPS, pickCamMime, pickMime, type Mark, type Zone } from '@/lib/video';
+import { AUDIO_BPS, WEBCAM_BPS, pickCamMime, pickMime, type Mark, type Zone } from '@/lib/video';
+import { RATE_CHECK_MS, nextTier, ratePlan, type RatePlan } from '@/lib/videoRate';
+import { joinWebm } from '@/lib/webmJoin';
 import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } from '@/lib/videoMasks';
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
 import { asPermState, type MediaStates } from '@/lib/mediaAccess';
@@ -11,7 +13,11 @@ import type { Size } from '@/lib/captureSize';
  * webcam facultatifs. VIDEO-ZOOM-01 §1 : la webcam est enregistrée à part (second fichier, mêmes départ,
  * pauses et fin que la vidéo), jamais incrustée : la bulle est composée à la lecture.
  * VIDEO-ZOOM-01 §2 : son de l'onglet (activé par défaut) et micro mixés en une seule piste Son.
- * Seul l'onglet est filmé, jamais l'écran entier. Débit plafonné (600 kb/s au total).
+ * Seul l'onglet est filmé, jamais l'écran entier. VIDEO-ZOOM-01 §4 (option B) : débit adaptatif. La vidéo part
+ * à la base (1,5 Mb/s en 1 080 p, 1 Mb/s sinon) ; toutes les 10 s, `nextTier` choisit le palier, d'après les
+ * octets déjà produits, pour que 10 min tiennent sous 50 Mo. Un MediaRecorder ne change pas de débit : chaque
+ * palier est un nouvel enregistreur sur le même flux (un morceau), et les morceaux sont assemblés à l'arrêt
+ * (`joinWebm`). La webcam, fichier à part, garde son débit.
  */
 type Start = {
   type: 'fd:rec-start';
@@ -22,6 +28,8 @@ type Start = {
   /** VIDEO-ZOOM-01 §4 : taille de la vidéo (celle de l'onglet, plafonnée à 1 080 px de haut). */
   size?: Size | null;
   webcam: boolean;
+  /** Banc seulement (build WXT_E2E=1) : temps et budget du débit adaptatif divisés d'autant. */
+  rateScale?: number;
   meta: Omit<
     PendingVideo,
     | 'id'
@@ -36,6 +44,7 @@ type Start = {
     | 'blurredZones'
     | 'masks'
     | 'webcam'
+    | 'rates'
   >;
 };
 type Msg =
@@ -61,7 +70,18 @@ type Msg =
   | { type: 'fd:rec-cam-thumb' };
 
 let recorder: MediaRecorder | null = null;
-let chunks: Blob[] = [];
+/** Morceaux de l'enregistrement (un par palier de débit) : données et départ en temps enregistré. */
+let segments: Array<{ chunks: Blob[]; startMs: number; bps: number }> = [];
+let outStream: MediaStream | null = null;
+let plan: RatePlan | null = null;
+let bps = 0;
+let rateTimer: ReturnType<typeof setInterval> | undefined;
+/** Changement de palier en cours (l'ancien enregistreur s'arrête). */
+let switching: Promise<void> | null = null;
+/** Temps enregistré, pauses exclues (même base que les horodatages de MediaRecorder). */
+let clockAcc = 0;
+let clockSince: number | null = null;
+const recClock = () => clockAcc + (clockSince === null ? 0 : performance.now() - clockSince);
 let tracks: MediaStreamTrack[] = [];
 let preview: HTMLVideoElement | null = null;
 let marks: Mark[] = [];
@@ -124,7 +144,7 @@ async function frame(): Promise<Blob> {
  * et l'envoi soient testés de bout en bout. Absent du build de la boutique (branche retirée au build).
  */
 const FAKE_STREAM = 'fd-e2e-faux-flux';
-function fakeTabStream(audio: boolean, size?: Size | null): MediaStream {
+function fakeTabStream(audio: boolean, size?: Size | null, noisy = false): MediaStream {
   const c = document.createElement('canvas');
   c.width = size?.w ?? 1280;
   c.height = size?.h ?? 720;
@@ -138,6 +158,13 @@ function fakeTabStream(audio: boolean, size?: Size | null): MediaStream {
     g.fillStyle = '#17324d';
     g.font = '32px sans-serif';
     g.fillText(`Faux flux d'onglet · image ${n++}`, 40, 80);
+    // Banc du débit : une image bruitée que l'encodeur ne sait pas comprimer (il produit le débit visé)
+    if (noisy) {
+      const img = g.createImageData(c.width, 240);
+      const px = new Uint32Array(img.data.buffer);
+      for (let i = 0; i < px.length; i++) px[i] = (Math.random() * 0xffffffff) | 0xff000000;
+      g.putImageData(img, 0, 120);
+    }
   };
   draw();
   setInterval(draw, 100);
@@ -157,8 +184,41 @@ function fakeTabStream(audio: boolean, size?: Size | null): MediaStream {
   return s;
 }
 
+/** Nouveau morceau : un enregistreur au débit `rate` sur le flux de sortie. */
+function startSegment(rate: number) {
+  const list: Blob[] = [];
+  const r = new MediaRecorder(outStream!, {
+    mimeType: mime,
+    videoBitsPerSecond: rate,
+    audioBitsPerSecond: AUDIO_BPS,
+  });
+  r.ondataavailable = (e) => e.data.size && list.push(e.data);
+  segments.push({ chunks: list, startMs: recClock(), bps: rate });
+  r.start(1000);
+  recorder = r;
+  bps = rate;
+}
+
+/** Palier suivant si les octets produits l'imposent : le nouvel enregistreur part avant l'arrêt de l'ancien. */
+function checkRate() {
+  const r = recorder;
+  if (!r || r.state !== 'recording' || !plan || switching) return;
+  const used = segments.reduce((n, s) => n + s.chunks.reduce((k, c) => k + c.size, 0), 0);
+  const next = nextTier(plan, bps, used, recClock());
+  if (next >= bps) return;
+  startSegment(next);
+  switching = new Promise<void>((res) => {
+    r.onstop = () => res();
+    r.stop();
+  }).then(() => {
+    switching = null;
+  });
+}
+
 async function start(m: Start) {
-  chunks = [];
+  segments = [];
+  switching = null;
+  clearInterval(rateTimer);
   marks = [];
   masks = new Map();
   frames = [];
@@ -172,7 +232,7 @@ async function start(m: Start) {
   camDenied = false;
   const tab =
     import.meta.env.WXT_E2E === '1' && m.streamId === FAKE_STREAM
-      ? fakeTabStream(!!m.tabAudio, m.size)
+      ? fakeTabStream(!!m.tabAudio, m.size, !!m.rateScale)
       : await navigator.mediaDevices.getUserMedia({
           // §2 : son de l'onglet, du même flux tabCapture (aucune autorisation de plus)
           audio: m.tabAudio
@@ -242,17 +302,17 @@ async function start(m: Start) {
   // §2 : une seule piste Son (son de l'onglet + micro) ; le bouton Micro coupe toujours la piste du micro
   mix?.close();
   mix = mixAudio(m.tabAudio ? tab : null, mic);
-  const out = new MediaStream([...tab.getVideoTracks(), ...(mix.track ? [mix.track] : [])]);
+  outStream = new MediaStream([...tab.getVideoTracks(), ...(mix.track ? [mix.track] : [])]);
   mime = pickMime((t) => MediaRecorder.isTypeSupported(t));
-  recorder = new MediaRecorder(out, {
-    mimeType: mime,
-    videoBitsPerSecond: VIDEO_BPS,
-    audioBitsPerSecond: AUDIO_BPS,
-  });
-  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  // §4 : base selon la hauteur réelle de l'image de l'onglet
+  const scale = import.meta.env.WXT_E2E === '1' ? (m.rateScale ?? 1) : 1;
+  plan = ratePlan(tab.getVideoTracks()[0]?.getSettings().height ?? m.size?.h ?? null, scale);
+  clockAcc = 0;
+  clockSince = performance.now();
   // Même départ pour la vidéo et la webcam : la bulle suit la vidéo à la lecture
-  recorder.start(1000);
+  startSegment(plan.tiers[0]!);
   camRecorder?.start(1000);
+  rateTimer = setInterval(checkRate, RATE_CHECK_MS / scale);
   return { micDenied, camDenied };
 }
 
@@ -268,7 +328,23 @@ async function mediaStates(): Promise<MediaStates> {
   return { mic: await q('microphone'), camera: await q('camera') };
 }
 
+/** Vidéo finale : le morceau seul, ou les morceaux assemblés (départs en temps enregistré). */
+async function finalVideo(): Promise<Blob> {
+  const type = mime.split(';')[0];
+  if (segments.length === 1) return new Blob(segments[0]!.chunks, { type });
+  const parts = await Promise.all(
+    segments.map(async (s) => new Uint8Array(await new Blob(s.chunks).arrayBuffer())),
+  );
+  const joined = joinWebm(
+    parts,
+    segments.map((s) => Math.round(s.startMs - segments[0]!.startMs)),
+  );
+  return new Blob([joined], { type });
+}
+
 async function stop(durationMs: number, blurredZones: number) {
+  clearInterval(rateTimer);
+  await switching;
   const r = recorder;
   if (!r || !meta) return { ok: false };
   const cr = camRecorder;
@@ -284,7 +360,17 @@ async function stop(durationMs: number, blurredZones: number) {
   const heard = !!mix?.tabHeard();
   mix?.close();
   mix = null;
-  const blob = new Blob(chunks, { type: mime.split(';')[0] });
+  let blob: Blob;
+  try {
+    blob = await finalVideo();
+  } catch {
+    // Morceaux impossibles à assembler (ne devrait pas arriver : même flux, mêmes pistes) : aucune vidéo
+    // tronquée en silence ; la revue montre son état « pas de vidéo »
+    return { ok: false };
+  }
+  const segs = segments.length;
+  const rates = segments.map((s) => s.bps);
+  segments = [];
   const webcam = camChunks.length ? new Blob(camChunks, { type: camMime.split(';')[0] }) : null;
   await videoStore.put({
     id: 'current',
@@ -301,9 +387,10 @@ async function stop(durationMs: number, blurredZones: number) {
     // Une donnée jamais vue à l'écran n'a pas de ligne à la revue
     masks: [...masks.values()].filter((x) => x.frames.length),
     webcam,
+    rates,
     ...meta,
   });
-  return { ok: true, bytes: blob.size + (webcam?.size ?? 0) };
+  return { ok: true, bytes: blob.size + (webcam?.size ?? 0), segments: segs };
 }
 
 browser.runtime.onMessage.addListener((msg: unknown) => {
@@ -312,6 +399,8 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
   if (m.type === 'fd:media-state') return mediaStates();
   if (m.type === 'fd:rec-cam-thumb') return Promise.resolve(camThumb());
   if (m.type === 'fd:rec-pause') {
+    if (clockSince !== null) clockAcc += performance.now() - clockSince;
+    clockSince = null;
     recorder?.pause();
     if (camRecorder?.state === 'recording') camRecorder.pause();
     return undefined;
@@ -326,6 +415,7 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
     return Promise.resolve(true);
   }
   if (m.type === 'fd:rec-resume') {
+    if (clockSince === null) clockSince = performance.now();
     recorder?.resume();
     if (camRecorder?.state === 'paused') camRecorder.resume();
     return undefined;
@@ -359,6 +449,8 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
   }
   if (m.type === 'fd:rec-stop') return stop(m.durationMs, m.blurredZones);
   if (m.type === 'fd:rec-cancel') {
+    clearInterval(rateTimer);
+    segments = [];
     recorder?.stop();
     recorder = null;
     if (camRecorder && camRecorder.state !== 'inactive') camRecorder.stop();
