@@ -1,0 +1,113 @@
+.l13-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-5);
+}
+
+/* Statut et tentatives du quiz : 8 px entre la pastille et la ligne dessous, portés par le conteneur (§18.6) */
+.l13-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fd-space-2);
+}
+.l13-quizleft {
+  display: block;
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+}
+.lp {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--fd-text-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+.lp .fd-bar {
+  height: 8px;
+}
+
+/* Tableau */
+.fm-list {
+  display: flex;
+  flex-wrap: wrap;
+  /* §18.6 : 8 px au moins entre frères */
+  gap: 8px;
+}
+/* Recette BADGE-01 : une formation n'est pas un statut. Étiquette neutre, contour ardoise sur fond surface */
+.fm {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--fd-space-2);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: 500 12px / 1 var(--fd-font-sans);
+  white-space: nowrap;
+}
+.fm--more {
+  color: var(--fd-color-text-muted);
+}
+.l13-table td {
+  vertical-align: middle;
+}
+.l13-table td:nth-child(2) {
+  min-width: 250px;
+  white-space: nowrap;
+}
+.l13-table td.num {
+  font-variant-numeric: tabular-nums;
+}
+.l13-table th button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.l13-table th button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  border-radius: 4px;
+}
+.l13-table th button svg {
+  width: 12px;
+  height: 12px;
+}
+.l13-table input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.l13-table tr[aria-selected='true'] td {
+  background: var(--fd-color-primary-soft);
+}
+.l13-name {
+  all: unset;
+  cursor: pointer;
+  color: var(--fd-color-text);
+}
+.l13-name:hover b {
+  text-decoration: underline;
+}
+.l13-name:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  border-radius: 4px;
+}
+.l13-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--fd-color-text-muted);
+  font-size: var(--fd-text-caption-size);
+}
+.l13-pager .row {
+  display: flex;
+  gap: 8px;
+}
