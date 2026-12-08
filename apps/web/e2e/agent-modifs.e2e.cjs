@@ -189,10 +189,11 @@ const stateOf = () => {
         h1(state).body === BODY &&
         (await card.locator('.ai-ag-st').innerText()) === 'En attente' &&
         (await card.locator('.ai-ag-act__lab').innerText()).startsWith('Étape 1 · Bulle 1') &&
-        detail.includes(BODY) &&
+        !detail.includes('{{') &&
+        (await card.locator('.ai-ag-act__detail s .var-chip').innerText()) === 'Nom de l’entreprise' &&
         detail.includes(SHORT) &&
-        (await card.locator('.ai-ag-act__detail s').innerText()) === BODY,
-      'aperçu avant / après (« Étape 1 · Bulle 1 », avant barré), rien d’écrit avant « Appliquer »',
+        (await card.locator('.ai-ag-act__detail s').innerText()).startsWith('Bienvenue chez'),
+      'aperçu avant / après (« Étape 1 · Bulle 1 », avant barré), variable en pastille sans {{…}}, rien d’écrit avant « Appliquer »',
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-modif-apercu${sfx}.png` });
     await card.getByRole('button', { name: 'Appliquer', exact: true }).click();
@@ -301,8 +302,18 @@ const stateOf = () => {
     await card.locator('.ai-ag-act__save.is-retry').waitFor();
     ok(
       (await card.locator('.ai-ag-act__save').innerText()) === 'Non enregistré · nouvel essai automatique' &&
+        (await card.locator('.ai-ag-act__save svg.lucide-refresh-cw').count()) === 1 &&
+        (await card.locator('.ai-ag-act__save').evaluate((el) => {
+          // Couleur d'attention du thème (jeton warning), jamais le rouge de l'échec
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--fd-color-warning)';
+          el.append(probe);
+          const want = getComputedStyle(probe).color;
+          probe.remove();
+          return getComputedStyle(el).color === want;
+        })) &&
         (await card.getByRole('button', { name: 'Appliquer', exact: true }).count()) === 0,
-      'mode « Appliquer » : appliqué sans clic ; écriture refusée → « Non enregistré · nouvel essai automatique »',
+      'mode « Appliquer » : appliqué sans clic ; écriture refusée → « Non enregistré · nouvel essai automatique », orange, icône refresh-cw',
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-non-enregistre${sfx}.png` });
     await card.locator('.ai-ag-act__save.is-saved').waitFor({ timeout: 12000 });

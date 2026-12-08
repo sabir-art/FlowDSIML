@@ -315,8 +315,9 @@
 .ai-ag-act p.ai-ag-act__save.is-saved {
   color: var(--fd-color-success);
 }
+/* Nouvel essai automatique : état d'attention (orange), le rouge reste pour l'échec définitif (recette UX A3a) */
 .ai-ag-act p.ai-ag-act__save.is-retry {
-  color: var(--fd-color-danger);
+  color: var(--fd-color-warning);
 }
 .ai-ag-act__save svg {
   width: 13px;

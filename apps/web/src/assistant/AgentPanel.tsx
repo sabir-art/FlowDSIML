@@ -21,6 +21,7 @@ import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRu
 import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard } from './AgentActions';
 import { logAgentAction } from './api';
+import { useVarCatalog } from '../lib/varCatalog';
 import { json } from '../pages/editor/useDemoEditor';
 import type { DemoSnapshot } from './agentTools';
 import { useBlockText } from './AiWrite';
@@ -138,8 +139,12 @@ export function AgentPanel({
     setView((v) => ({ ...v, announce: { key: 'agent.announce.undone', n: (v.announce?.n ?? 0) + 1 } }));
     input.current?.focus();
   };
+  // Variables en pastilles dans l'aperçu (catalogue : prédéfinies et variables de l'espace)
+  const catalog = useVarCatalog(editor.variables);
+  const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
   const lastAsk = [...view.items].reverse().find((it) => it.kind === 'user');
   const actions = {
+    labelOf,
     decide,
     undo: (rows: ActRow[]) => void undo(rows),
     toggleLine: (cardId: string, line: number) =>
@@ -359,6 +364,7 @@ function AgentItem({
   /** « Autre… » : la personne écrit sa réponse dans le champ (la question reste affichée). */
   onOther: () => void;
   actions: {
+    labelOf: (key: string) => string | undefined;
     decide: (cardId: string, d: Decision) => void;
     undo: (rows: ActRow[]) => void;
     toggleLine: (cardId: string, line: number) => void;
@@ -442,7 +448,9 @@ function AgentItem({
         />
       );
     case 'act':
-      return <ActCard item={item} onDecide={actions.decide} onUndo={actions.undo} />;
+      return (
+        <ActCard item={item} labelOf={actions.labelOf} onDecide={actions.decide} onUndo={actions.undo} />
+      );
     case 'stopped':
       return <p className="ai-ag-note">{t('agent.stopped')}</p>;
     case 'error':
