@@ -84,7 +84,7 @@ test('la liste accepte les écarts connus, refuse les nouveaux, réclame le retr
   });
   const known = { ...nextList(before, {}, false), gel: { 'apps/web/src/big.css': 1501 } };
   delete known.taille['apps/web/src/big.css'];
-  assert.deepEqual(compare(before, known), { nouveaux: [], resolus: [] });
+  assert.deepEqual(compare(before, known), { nouveaux: [], resolus: [], avertissements: [] });
 
   const worse = measure({
     'apps/web/src/a.css': web('.x { } .fd-btn { } .fd-input { } .w { }'),
@@ -94,12 +94,15 @@ test('la liste accepte les écarts connus, refuse les nouveaux, réclame le retr
     'apps/web/src/new-big.css': web(big.replaceAll('.z', '.q')),
   });
   const bad = compare(worse, known).nouveaux;
-  assert.equal(bad.length, 5);
+  assert.equal(bad.length, 3);
   assert.match(bad.join('\n'), /\.x est définie dans 3 fichiers \(2 admis\)/);
   assert.match(bad.join('\n'), /\.w est définie dans 2 fichiers \(1 admis\)/);
   assert.match(bad.join('\n'), /socle .*\.fd-input/);
-  assert.match(bad.join('\n'), /gel : apps\/web\/src\/big\.css/);
-  assert.match(bad.join('\n'), /taille : apps\/web\/src\/new-big\.css/);
+  // D18 : taille et fichier gelé qui grossit avertissent, sans refuser
+  const avert = compare(worse, known).avertissements;
+  assert.equal(avert.length, 2);
+  assert.match(avert.join('\n'), /gel : apps\/web\/src\/big\.css/);
+  assert.match(avert.join('\n'), /taille : apps\/web\/src\/new-big\.css/);
 
   const better = measure({
     'apps/web/src/a.css': web('.x { }'),
@@ -141,7 +144,7 @@ test('une classe de zone stylée depuis une autre zone reste un écart, même pr
   assert.deepEqual(m.propriete, { 'zb-item': 2 });
 });
 
-test('taille : 600 lignes au plus, feuilles générées mises à part', () => {
+test('taille : au-delà de 600 lignes, un avertissement (D18), feuilles générées mises à part', () => {
   const long = '.z { }\n'.repeat(601);
   const m = measure({
     'apps/web/src/long.css': web(long),
@@ -149,8 +152,9 @@ test('taille : 600 lignes au plus, feuilles générées mises à part', () => {
     'apps/web/src/styles/maquette.css': web(long.replaceAll('.z', '.g')),
   });
   assert.deepEqual(m.taille, { 'apps/web/src/long.css': 601 });
+  assert.deepEqual(compare(m, {}).nouveaux, []);
   assert.match(
-    compare(m, {}).nouveaux.join('\n'),
+    compare(m, {}).avertissements.join('\n'),
     /taille : apps\/web\/src\/long\.css fait 601 lignes \(600 au plus\)/,
   );
 });

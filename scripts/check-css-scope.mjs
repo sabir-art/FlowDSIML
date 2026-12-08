@@ -11,10 +11,11 @@
  *     celles de packages/ui et des feuilles générées depuis les maquettes (COMMON) ;
  *   - socle : une classe fd-* stylée seule hors de packages/ui (« .fd-btn » ; « .cm-bar .fd-btn » est permis) ;
  *   - éléments nus : un sélecteur sans classe, identifiant ni attribut (« button », « h2 ») hors de packages/ui ;
- *   - taille : un fichier de plus de 600 lignes (les feuilles générées mises à part), ou un fichier gelé
- *     (déjà trop long, ou en cours de découpage) qui grossit ;
  *   - mortes : une classe stylée qu'aucun code ne pose (ni en toutes lettres, ni par un début « tg-${…} »).
  * La liste ne peut que diminuer : un écart résolu doit en sortir (--update), un écart nouveau est refusé.
+ * Il AVERTIT sans refuser (règle D18 : un fichier = un sujet ; 600 lignes n'est qu'un signal) :
+ *   - taille : un fichier de plus de 600 lignes (les feuilles générées mises à part), ou un fichier gelé
+ *     (déjà trop long, ou en cours de découpage) qui grossit.
  * Il refuse aussi, sans liste d'exceptions :
  *   - famille : une règle écrite hors de la feuille de sa famille. La carte des familles
  *     (scripts/css-familles.json) dit, pour chaque feuille découpée, quel préfixe de classe va dans quelle
@@ -406,21 +407,23 @@ export function compare(now, known) {
         );
     for (const c of before) if (!after.has(c)) resolus.push(`morte : .${c}`);
   }
+  // D18 : la taille est un signal, pas un refus
+  const avertissements = [];
   for (const [file, n] of Object.entries(now.taille))
     if (!(file in (known.taille ?? {})) && !(file in (known.gel ?? {})))
-      nouveaux.push(`taille : ${file} fait ${n} lignes (${MAX_LINES} au plus) : découpez-le`);
+      avertissements.push(`taille : ${file} fait ${n} lignes (${MAX_LINES} au plus) : découpez-le`);
   for (const file of Object.keys(known.taille ?? {}))
     if (!(file in now.taille)) resolus.push(`taille : ${file} est repassé sous ${MAX_LINES} lignes`);
   for (const [file, max] of Object.entries(known.gel ?? {})) {
     const n = now.lignes[file] ?? 0;
     if (n > max)
-      nouveaux.push(
+      avertissements.push(
         `gel : ${file} est en cours de découpage et ne doit plus grossir (${n} lignes, ${max} au plus). ` +
           'Écrivez la règle dans la feuille de la sous-fonction.',
       );
     else if (n < max) resolus.push(`gel : ${file} (${max} → ${n} lignes)`);
   }
-  return { nouveaux, resolus };
+  return { nouveaux, resolus, avertissements };
 }
 
 /** Liste à écrire. « shrink » : ne garde que ce qui était déjà connu, abaissé à l'état mesuré. */
@@ -488,7 +491,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     if (mode === '--init')
       console.log('--init réécrit toute la liste : relisez le diff, elle ne doit pas grandir.');
   }
-  const { nouveaux, resolus } = compare(now, mode ? JSON.parse(readFileSync(LIST, 'utf8')) : known);
+  const { nouveaux, resolus, avertissements } = compare(
+    now,
+    mode ? JSON.parse(readFileSync(LIST, 'utf8')) : known,
+  );
   for (const x of hors) console.error(`HORS FAMILLE  ${x}`);
   if (hors.length) {
     console.error(
@@ -496,6 +502,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     );
     process.exit(1);
   }
+  for (const x of avertissements) console.warn(`AVERTISSEMENT ${x}`);
+  if (avertissements.length)
+    console.warn(
+      `\n${avertissements.length} avertissement(s) de taille, sans refus (D18 : un fichier = un sujet ; découpez par sujet, pas par nombre de lignes).`,
+    );
   for (const x of nouveaux) console.error(`NOUVEL ÉCART  ${x}`);
   for (const x of resolus) console.error(`RÉSOLU        ${x}`);
   if (nouveaux.length) {
