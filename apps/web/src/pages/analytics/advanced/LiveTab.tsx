@@ -124,36 +124,41 @@ export function LiveTab({
 
   return (
     <div className="lv">
+      {/* Règle des barres (UX, 08/12) : à gauche ce qui filtre, à la ligne dans son groupe ; à droite, sur la
+          première ligne, l'état et les actions (indicateur en direct, pause, export) */}
       <div className="lv-bar">
-        <LiveDemoFilter value={demo} options={options} totalLive={totalLive} onChange={onDemo} />
-        <span className={`lv-state${paused ? ' is-paused' : ''}`}>
-          <i aria-hidden="true" />
-          {paused
-            ? t('analytics.adv.live.paused')
-            : now - at < 5000
-              ? t('analytics.adv.live.liveNow')
-              : t('analytics.adv.live.liveSince', { n: Math.round((now - at) / 1000) })}
-        </span>
-        <button
-          type="button"
-          className="fd-btn fd-btn--icon fd-btn--sm lv-pause"
-          aria-pressed={paused}
-          aria-label={t('analytics.adv.live.pauseLabel')}
-          title={paused ? t('analytics.adv.live.resume') : t('analytics.adv.live.pauseLabel')}
-          onClick={() => setPaused((p) => !p)}
-        >
-          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-        </button>
-        <span className="lv-bar__grow" />
-        <button
-          type="button"
-          className="fd-btn fd-btn--icon lv-export"
-          aria-label={t('analytics.adv.live.export')}
-          title={t('analytics.adv.live.export')}
-          onClick={exportCsv}
-        >
-          <Download aria-hidden="true" />
-        </button>
+        <div className="lv-bar__filters">
+          <LiveDemoFilter value={demo} options={options} totalLive={totalLive} onChange={onDemo} />
+        </div>
+        <div className="lv-bar__end">
+          <span className={`lv-state${paused ? ' is-paused' : ''}`}>
+            <i aria-hidden="true" />
+            {paused
+              ? t('analytics.adv.live.paused')
+              : now - at < 5000
+                ? t('analytics.adv.live.liveNow')
+                : t('analytics.adv.live.liveSince', { n: Math.round((now - at) / 1000) })}
+          </span>
+          <button
+            type="button"
+            className="fd-btn fd-btn--icon fd-btn--sm lv-pause"
+            aria-pressed={paused}
+            aria-label={t('analytics.adv.live.pauseLabel')}
+            title={paused ? t('analytics.adv.live.resume') : t('analytics.adv.live.pauseLabel')}
+            onClick={() => setPaused((p) => !p)}
+          >
+            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="fd-btn fd-btn--icon lv-export"
+            aria-label={t('analytics.adv.live.export')}
+            title={t('analytics.adv.live.export')}
+            onClick={exportCsv}
+          >
+            <Download aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <span className="sr-only" role="status" aria-live="polite">
         {announce}
