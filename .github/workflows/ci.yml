@@ -441,6 +441,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/enregistrement-reprise.e2e.cjs | tee /tmp/e2e-reprise.log
           ! grep -q '^NOT OK' /tmp/e2e-reprise.log
+      - name: 'Éditeur : bandeau d’erreur à l’échec définitif seulement, Réessayer (horloge simulée)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/enregistrement-echec.e2e.cjs | tee /tmp/e2e-echec.log
+          ! grep -q '^NOT OK' /tmp/e2e-echec.log
       - name: 'Éditeur : état d’enregistrement dans l’en-tête (FR, EN, 3 largeurs)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |

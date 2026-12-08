@@ -1148,6 +1148,19 @@ export function EditorPage() {
         <div className="ed-error">
           <div className="alert alert-danger" role="alert">
             {errorMessage(t, editor.lastError)}
+            {/* Enregistrement refusé de façon définitive (essais automatiques épuisés) : nouvel essai à la demande */}
+            {editor.saveGaveUp && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => void editor.retrySave()}
+                >
+                  {t('editor.saveRetry')}
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

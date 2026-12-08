@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createSaveQueue, requeue, type Pending, type SaveState } from './saveQueue';
+import { GIVE_UP_AFTER, createSaveQueue, requeue, type Pending, type SaveState } from './saveQueue';
 
 /** Base fictive : chaque ligne écrite, et un réseau qu'on peut couper. */
 function bench() {
@@ -169,6 +169,38 @@ describe('file d’écriture de l’éditeur', () => {
       q.dispose();
       await vi.advanceTimersByTimeAsync(60000);
       expect(at).toHaveLength(6);
+    });
+
+    it('échec définitif après 3 nouveaux essais ratés (50 s) ; le compte repart à zéro après un succès', async () => {
+      vi.useFakeTimers();
+      let fail = true;
+      const seen: Array<[number, number]> = [];
+      const q = createSaveQueue({
+        write: async () => {
+          if (fail) throw new Error('500');
+        },
+        onError: (_e, n) => seen.push([n, Date.now()]),
+      });
+      const t0 = Date.now();
+      q.add('steps', 's', { title: 'v' });
+      await q.flush();
+      await vi.advanceTimersByTimeAsync(5000 + 15000 + 30000);
+      // L'écriture, puis les nouveaux essais à 5, 20 et 50 s : le 4e échec est définitif
+      expect(seen.map(([n, t]) => [n, t - t0])).toEqual([
+        [1, 0],
+        [2, 5000],
+        [3, 20000],
+        [4, 50000],
+      ]);
+      expect(seen.filter(([n]) => n >= GIVE_UP_AFTER).map(([, t]) => t - t0)).toEqual([50000]);
+      // Un essai réussit ensuite : un nouvel échec repart de 1
+      fail = false;
+      await vi.advanceTimersByTimeAsync(30000);
+      fail = true;
+      q.add('steps', 's', { title: 'w' });
+      await q.flush();
+      expect(seen.at(-1)![0]).toBe(1);
+      q.dispose();
     });
 
     it('une frappe qui réussit annule la minuterie et remet les délais à zéro', async () => {

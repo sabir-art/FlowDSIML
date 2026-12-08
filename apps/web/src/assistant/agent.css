@@ -319,6 +319,10 @@
 .ai-ag-act p.ai-ag-act__save.is-retry {
   color: var(--fd-color-warning);
 }
+.ai-ag-act p.ai-ag-act__save.is-failed {
+  color: var(--fd-color-danger);
+  justify-content: space-between;
+}
 .ai-ag-act__save svg {
   width: 13px;
   height: 13px;

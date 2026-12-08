@@ -39,7 +39,7 @@ import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, Va
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
 import { asLayers } from '../../lib/layers';
-import { createSaveQueue, type SaveState } from './saveQueue';
+import { GIVE_UP_AFTER, createSaveQueue, type SaveState } from './saveQueue';
 
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
 type Patch = Record<string, unknown>;
@@ -107,6 +107,9 @@ export function useDemoEditor(demoId: string) {
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [lastError, setLastError] = useState<unknown>(null);
+  // Écriture refusée devenue définitive (GIVE_UP_AFTER échecs de suite) : bandeau et « Réessayer ». Avant, l'état
+  // « nouvel essai automatique » suffit ; effacée dès qu'un essai passe (décision du chef, 08/12)
+  const [saveError, setSaveError] = useState<unknown>(null);
   // L12 : historique d'annulation (Ctrl Z / Ctrl Maj Z) des modifications de démo, étapes et hotspots
   const undoStack = useRef<HistoryEntry[]>([]);
   const redoStack = useRef<HistoryEntry[]>([]);
@@ -123,8 +126,13 @@ export function useDemoEditor(demoId: string) {
         const { error } = await updateRow(table, id, patch as TablesUpdate<typeof table>);
         if (error) throw error;
       },
-      onState: setSaveState,
-      onError: setLastError,
+      onState: (st) => {
+        setSaveState(st);
+        if (st === 'saved') setSaveError(null);
+      },
+      onError: (e, failures) => {
+        if (failures >= GIVE_UP_AFTER) setSaveError(e);
+      },
     }),
   );
   const timer = useRef<number | undefined>(undefined);
@@ -951,7 +959,11 @@ export function useDemoEditor(demoId: string) {
     questions,
     imageUrls,
     saveState,
-    lastError,
+    /** Erreur à montrer en bandeau : action refusée, ou enregistrement refusé de façon définitive. */
+    lastError: lastError ?? saveError,
+    /** Enregistrement refusé de façon définitive : le bandeau propose « Réessayer » (`retrySave`). */
+    saveGaveUp: saveError != null,
+    retrySave: flush,
     ...api,
   };
 }

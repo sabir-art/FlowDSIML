@@ -134,11 +134,16 @@ function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
 export function ActCard({
   item,
   labelOf,
+  gaveUp,
+  onRetry,
   onDecide,
   onUndo,
 }: {
   item: Act;
   labelOf: LabelOf;
+  /** Essais automatiques épuisés (éditeur) : « Non enregistré » en rouge, avec « Réessayer ». */
+  gaveUp: boolean;
+  onRetry: () => void;
   onDecide: (cardId: string, d: Decision) => void;
   onUndo: (rows: ActRow[]) => void;
 }) {
@@ -207,13 +212,21 @@ export function ActCard({
           </li>
         ))}
       </ul>
-      {item.save && (
-        <p className={`ai-ag-act__save is-${item.save}`}>
-          {item.save === 'saved' && <Check aria-hidden="true" />}
-          {item.save === 'retry' && <RefreshCw aria-hidden="true" />}
-          {t(`agent.act.save.${item.save}`)}
-        </p>
-      )}
+      {item.save &&
+        (item.save === 'retry' && gaveUp ? (
+          <p className="ai-ag-act__save is-failed">
+            {t('agent.act.save.failed')}
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
+              {t('agent.act.retry')}
+            </button>
+          </p>
+        ) : (
+          <p className={`ai-ag-act__save is-${item.save}`}>
+            {item.save === 'saved' && <Check aria-hidden="true" />}
+            {item.save === 'retry' && <RefreshCw aria-hidden="true" />}
+            {t(`agent.act.save.${item.save}`)}
+          </p>
+        ))}
       {(pending.length > 0 || done > 0) && (
         <div className="ai-ag-act__foot">
           {pending.length > 0 && (
