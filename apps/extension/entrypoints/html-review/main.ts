@@ -183,7 +183,9 @@ function itemRow(p: PendingHtmlPage, it: HtmlRemovedItem): Row {
     : it.group === 'pii'
       ? s.status.replaced
       : it.group === 'frames'
-        ? s.status.removed
+        ? live
+          ? s.live.frameStatus
+          : s.status.removed
         : it.group === 'forms' && live
           ? s.live.simulated
           : it.group === 'externalLinks' || it.group === 'forms'
@@ -202,7 +204,9 @@ function itemRow(p: PendingHtmlPage, it: HtmlRemovedItem): Row {
             : s.reasonWhy.linkLocked
         : it.group === 'forms' && live
           ? s.live.whyForms
-          : s.reasonWhy[it.reason as keyof typeof s.reasonWhy];
+          : it.group === 'frames' && live
+            ? s.live.whyFrames
+            : s.reasonWhy[it.reason as keyof typeof s.reasonWhy];
   const row: Row = {
     key,
     // Suivi UX du lot B : un élément ajouté par un script n'est pas un script, il a l'icône d'un panneau
@@ -349,6 +353,7 @@ const titleOf = (g: GroupKey) => (g === 'responses' ? s.live.responses : s.group
 function groupWhyOf(g: GroupKey): string {
   if (g === 'responses') return s.live.responsesWhy;
   if (liveOn() && g === 'forms') return s.live.whyForms;
+  if (liveOn() && g === 'frames') return s.live.whyFrames;
   if (liveOn() && g === 'pii') return s.live.whyPii;
   return s.groupWhy[g as Exclude<GroupKey, 'pages' | 'responses'>];
 }
@@ -367,6 +372,8 @@ function stateOf(g: GroupKey): string {
     const ready = k ? `${s.pagesReady} · ${tr('rvCopiedFrom', { k })}` : s.pagesReady;
     return heavy ? plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy) : ready;
   }
+  // D16 : page vivante, le cadre est neutralisé (recette UX du lot B)
+  if (g === 'frames' && liveOn()) return plural(s.live.framesState_one, s.live.framesState_other, countOf(g));
   if (g === 'frames') return plural(s.framesRemoved_one, s.framesRemoved_other, countOf(g));
   const k = keptIn(g);
   return k ? `${s.state[g]} · ${plural(s.keptCount_one, s.keptCount_other, k)}` : s.state[g];
@@ -577,6 +584,7 @@ function renderSummary() {
   const keptN = REVIEW_GROUPS.reduce((n, g) => n + keptIn(g), 0);
   const cell = (label: string, n: number) =>
     h('div', {}, h('dt', { class: 'mu' }, label), h('dd', {}, String(n)));
+  $('sumbar').classList.remove('sumbar--3');
   $('sumbar').replaceChildren(
     cell(s.sumPages, active().length),
     cell(s.sumScripts, scripts),
@@ -607,6 +615,8 @@ function renderLiveSummary() {
   const replaced = countOf('pii') - keptIn('pii') + livePages().reduce((n, p) => n + responsesReplaced(p), 0);
   const cell = (label: string, n: number) =>
     h('div', {}, h('dt', { class: 'mu' }, label), h('dd', {}, String(n)));
+  // Trois compteurs : trois colonnes égales à partir de 768 px (recette UX du lot B)
+  $('sumbar').classList.add('sumbar--3');
   $('sumbar').replaceChildren(
     cell(s.sumPages, active().length),
     cell(s.live.sumPlayed, liveScriptsCount()),

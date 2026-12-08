@@ -42,6 +42,10 @@
 .sumbar > div:last-child {
   border: 0;
 }
+/* D16 : trois compteurs (Pages copiées, Scripts rejoués, Données remplacées), trois colonnes égales */
+.sumbar.sumbar--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
 .sumbar dd {
   margin: 0;
   font-size: 24px;
@@ -388,7 +392,8 @@
   }
 }
 @media (max-width: 767px) {
-  .sumbar {
+  .sumbar,
+  .sumbar.sumbar--3 {
     grid-template-columns: 1fr 1fr;
   }
   .sumbar > div:nth-child(2) {

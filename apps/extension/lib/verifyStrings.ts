@@ -52,6 +52,11 @@ const fr = {
       'Les formulaires réagissent comme sur le site, mais rien ne part : la page reçoit un succès fictif, et aucune donnée saisie dans la démo n’est envoyée au site d’origine.',
     whyPii:
       'TutoClick a repéré ces données dans les pages et dans les réponses que la page a lues, et les a remplacées par des valeurs fictives. « Garder » rétablit le texte d’origine dans la démo.',
+    framesState_one: '1 neutralisé',
+    framesState_other: '{{n}} neutralisés',
+    frameStatus: 'Neutralisé',
+    whyFrames:
+      'Un cadre intégré charge une autre page à l’intérieur de la vôtre. Il est neutralisé dans la démo : il chargerait une page extérieure, hors de ce que vous avez capturé.',
     inResponses: 'Réponses du site',
   },
   group: {
@@ -241,6 +246,11 @@ const en: typeof fr = {
       'Forms respond as on the site, but nothing leaves: the page receives a fictional success, and no data typed in the demo is sent to the original site.',
     whyPii:
       'TutoClick found this data in the pages and in the responses the page read, and replaced it with fictional values. “Keep” restores the original text in the demo.',
+    framesState_one: '1 neutralised',
+    framesState_other: '{{n}} neutralised',
+    frameStatus: 'Neutralised',
+    whyFrames:
+      'An embedded frame loads another page inside yours. It is neutralised in the demo: it would load an outside page, beyond what you captured.',
     inResponses: 'Site responses',
   },
   group: {
