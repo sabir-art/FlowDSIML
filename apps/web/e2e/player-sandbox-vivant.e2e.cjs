@@ -306,6 +306,133 @@ const ok = (c, l) => {
   );
   await ctx2.close();
 
+  // ===== D16 : démo guidée vivante. Page rendue par son script, deux fois (comme une application qui
+  // redessine) ; bulle ancrée sur l'élément rendu ; élément masqué par l'auteur qui reste masqué ; clic sur
+  // l'élément visé : étape suivante =====
+  const G1 = '0b5c1f0e-0000-4000-8000-0000000003e1';
+  const G2 = '0b5c1f0e-0000-4000-8000-0000000003e2';
+  const GDEMO = '0b5c1f0e-0000-4000-8000-0000000003e9';
+  const guideRecord = {
+    url: `${SITE}/tableau`,
+    html: shell(
+      'Tableau',
+      '<main id="racine"><p>Chargement…</p></main><script data-fd-script="s1"></script>',
+    ),
+    scripts: [
+      {
+        id: 's1',
+        category: 'page',
+        source: 'page',
+        code: `const r = document.getElementById('racine');
+          const rendre = (n) => { r.innerHTML = '<h1>Tableau ' + n + '</h1><p id="perso" class="carte">Camille Durand</p><button id="exporter">Exporter</button>'; };
+          setTimeout(() => rendre(1), 300);
+          setTimeout(() => rendre(2), 1200);`,
+      },
+    ],
+    responses: [],
+  };
+  const gm = {
+    ...manifest,
+    demoId: GDEMO,
+    kind: 'guided',
+    sandbox: undefined,
+    title: 'Guide vivant',
+    steps: [
+      {
+        ...step(G1, 'Tableau', 'g1.html', { url: 'assets/guide.json' }),
+        html: {
+          ...step(G1, 'Tableau', 'g1.html', { url: 'assets/guide.json' }).html,
+          ops: [{ id: 'o1', sel: '#perso', op: 'hide' }],
+        },
+        hotspots: [
+          {
+            id: 'h1',
+            x: 0.1,
+            y: 0.3,
+            w: 0.1,
+            h: 0.06,
+            title: 'Exportez le tableau',
+            body: 'Cliquez sur Exporter.',
+            placement: 'auto',
+            action: { type: 'next' },
+            cta: null,
+            pulse: true,
+            style: 'beacon',
+            sel: '#exporter',
+          },
+        ],
+      },
+      step(G2, 'Agenda', 'g2.html', null),
+    ],
+  };
+  delete gm.sandbox;
+  const ctx3 = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+  const p3 = await ctx3.newPage();
+  p3.on('pageerror', (e) => errors.push(e.message));
+  await p3.route('**/functions/v1/open-demo', (r) =>
+    r.fulfill({
+      contentType: 'application/json',
+      headers: cors,
+      body: JSON.stringify({ status: 'ok', manifest: gm }),
+    }),
+  );
+  await p3.route('**/functions/v1/track', (r) => r.fulfill({ status: 200, headers: cors, body: '{}' }));
+  await p3.route('**/assets/*', (r) => {
+    const name = r.request().url().split('/').pop();
+    if (name === 'guide.json')
+      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify(guideRecord) });
+    if (name === 'g1.html')
+      return r.fulfill({
+        contentType: 'text/html',
+        headers: cors,
+        body: '<!doctype html><html><body><h1>Copie fixe</h1></body></html>',
+      });
+    if (name === 'g2.html')
+      return r.fulfill({
+        contentType: 'text/html',
+        headers: cors,
+        body: '<!doctype html><html><body><h1>Agenda</h1></body></html>',
+      });
+    return r.fulfill({ status: 404, headers: cors, body: '' });
+  });
+  await p3.goto(`${PLAYER}/#/d/${GDEMO}`);
+  const g = p3.frameLocator('.p-html-frame iframe');
+  await g
+    .getByRole('heading', { name: 'Tableau 2' })
+    .waitFor({ timeout: 8000 })
+    .catch(() => null);
+  ok(
+    (await g.getByRole('heading', { name: 'Tableau 2' }).count()) === 1,
+    'démo guidée : page vivante, rendue par son script',
+  );
+  await p3.waitForTimeout(400);
+  ok(
+    (await g.locator('#perso').count()) === 1 && !(await g.locator('#perso').isVisible()),
+    'démo guidée vivante : élément masqué par l’auteur, toujours masqué après un nouveau rendu de la page',
+  );
+  const tip = p3.locator('.p-stage > .p-tip[role="dialog"]');
+  await tip.waitFor();
+  await p3.locator('.p-gd-ring').waitFor();
+  {
+    const ring = await p3.locator('.p-gd-ring').boundingBox();
+    const btn = await g.locator('#exporter').boundingBox();
+    ok(
+      ring && btn && Math.abs(ring.x - btn.x) < 3 && Math.abs(ring.y - btn.y) < 3,
+      `démo guidée vivante : bulle ancrée sur l’élément rendu par le script (${JSON.stringify(ring)} / ${JSON.stringify(btn)})`,
+    );
+  }
+  if (SHOTS) await p3.screenshot({ path: `${SHOTS}/guide-vivant${sfx}.png` });
+  await g.locator('#exporter').click();
+  await g
+    .getByRole('heading', { name: 'Agenda' })
+    .waitFor({ timeout: 6000 })
+    .catch(() => null);
+  ok(
+    (await g.getByRole('heading', { name: 'Agenda' }).count()) === 1,
+    'démo guidée vivante : clic sur l’élément visé, étape suivante',
+  );
+  await ctx3.close();
+
   const ecritures = sorties.filter((r) => r.method() !== 'GET').map((r) => `${r.method()} ${r.url()}`);
   ok(ecritures.length === 0, `aucune écriture ne sort vers le site du client (${ecritures.join(', ')})`);
   const autres = sorties.map((r) => r.url()).filter((u) => u !== `${SITE}/api/compteur`);
