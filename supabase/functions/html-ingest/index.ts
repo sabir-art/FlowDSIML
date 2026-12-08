@@ -10,9 +10,9 @@
 //    html_page_security ; un déclencheur le recopie dans steps.html_meta.security. Renvoie { path, security }.
 //  * L49 P4 : liens et images vérifiés par Google Safe Browsing (safebrowsing.ts) ; un lien signalé est
 //    bloqué (data-tc-ext="blocked") et compté. Ni la clé ni les adresses ne sont journalisées.
-//  * Sandbox v2 (étape 3) : seconde requête { workspaceId, demoId, path, live } pour une page déjà déposée
+//  * Enregistrement vivant (Sandbox v2, D16) : seconde requête { workspaceId, demoId, path, live } pour une page déjà déposée
 //    (path rendu par la première) : enregistrement rejouable contrôlé par live.ts, déposé dans html_live sous
-//    le même nom (.json) ; 403 SANDBOX_LIVE_DISABLED si l'espace l'interdit. Renvoie { livePath, live }.
+//    le même nom (.json) ; D16 : pour toute capture HTML, sans réglage d'espace. Renvoie { livePath, live }.
 // JWT vérifié par la plateforme (config.toml : verify_jwt = true), puis ici l'utilisateur et son rôle.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
