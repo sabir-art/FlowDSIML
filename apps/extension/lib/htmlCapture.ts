@@ -326,12 +326,22 @@ function menuOf(): HtmlCapture['menu'] {
   };
 }
 
+/**
+ * D16 : adresse du document tel qu'il a été chargé. Dans une application à page unique, la route courante
+ * (location.href) n'est souvent pas servie par le site (404, ou une autre page) : la source à rejouer est celle
+ * du document chargé, la route restant l'adresse de la page à la lecture.
+ */
+export function documentUrl(): string {
+  const nav = performance.getEntriesByType('navigation')[0];
+  return nav && /^https?:/.test(nav.name) ? nav.name : location.href;
+}
+
 /** Source de la page telle que le serveur l'a envoyée (cache du navigateur d'abord), 2 s au plus. */
-export async function pageSource(): Promise<string | null> {
+export async function pageSource(url: string = location.href): Promise<string | null> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 2000);
   try {
-    const r = await fetch(location.href, {
+    const r = await fetch(url, {
       cache: 'force-cache',
       credentials: 'include',
       signal: ctl.signal,

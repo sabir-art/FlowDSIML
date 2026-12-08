@@ -70,8 +70,8 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
         args: [live],
       });
     }
-    if (mode === 'html' && (await browser.storage.local.get('fd.htmlKind'))['fd.htmlKind'] === 'sandbox') {
-      // Sandbox v2 (étape 3) : l'enregistreur des réponses GET va dans le monde de la page, la barre l'écoute
+    if (mode === 'html') {
+      // D16 : toute capture HTML est vivante (guidée comprise). L'enregistreur des réponses GET va dans le monde de la page, la barre l'écoute
       // sous un nom d'évènement tiré au hasard (la page ne peut pas le deviner pour s'y faire passer)
       const eventName = `fd-live-${crypto.randomUUID()}`;
       await browser.scripting.executeScript({
