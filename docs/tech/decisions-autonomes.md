@@ -1561,9 +1561,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 ## 08/12 · AGENT-01 A1a, menu « Modèle et effort » du composeur
 
-- **Aides des niveaux** : celles de l'aperçu de la Console validé par l'UX (« Réponse courte, tout de suite »,
-  « Recommandé · la plupart des demandes », « Relit toute la démo, plus lent »), pas celles du tableau du §4.3 :
-  l'aperçu dit montrer le menu « tel que les membres le voient ».
+- **Aides des niveaux** : d'abord celles de l'aperçu de la Console ; remplacées le même jour, sur arbitrage de l'UX,
+  par celles du §4.3 dans les deux écrans (et l'aide de Sonnet sans « Rapide »).
+- **Composeur** : la saisie sur une ligne (planche INSPECTOR) coupait l'invite ; il reprend le Composer L43 (§4).
 - **Haiku : Rapide seulement**. Le serveur l'appelle toujours en effort faible ; le catalogue le dit
   (`levels: ['fast']`). Choisir Haiku fait descendre l'effort à Rapide ; Équilibré et Approfondi restent visibles,
   désactivés, « Non disponible avec ce modèle ». Le serveur refuse le cas contraire (400 EFFORT_MODEL).
