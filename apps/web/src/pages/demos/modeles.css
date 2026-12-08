@@ -184,13 +184,6 @@
   justify-content: flex-end;
   gap: 8px;
 }
-.tpl-foot {
-  align-items: center;
-}
-.tpl-hint {
-  flex: 1;
-  font-size: var(--fd-text-caption-size);
-}
 @media (max-width: 1000px) {
   .tpl-wrap {
     grid-template-columns: 1fr;

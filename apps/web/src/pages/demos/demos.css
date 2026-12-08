@@ -3,7 +3,7 @@
    (docs/tech/plan-css.md, docs/tech/chantier-css/demos). Une règle nouvelle va dans la feuille de sa famille :
    - indicateurs.css : indicateurs de l'espace (reprises des classes kpi-* pour la page Démos)
    - nouvelle-demo.css : modale « Nouvelle démo » : type, sources, import d'images et de vidéo
-   - prise-en-main.css : bouton et panneau « Prise en main » ; restes de l'ancienne carte et du bandeau « Premiers pas »
+   - prise-en-main.css : bouton et panneau « Prise en main »
    - modeles.css : modale « Partir d'un modèle »
    - acces-dossier.css : modale d'accès au dossier
    - dossiers.css : colonne Dossiers et son tiroir
