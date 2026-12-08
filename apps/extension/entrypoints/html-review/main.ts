@@ -1016,6 +1016,8 @@ function toSend(): SendPage[] {
                 url: r.url,
                 html: r.html,
                 scripts: r.scripts.map((sc) => ({ ...sc, keep: keepOf(p, sc) })),
+                // D16 : modules importés, servis depuis la capture à la lecture
+                modules: r.modules,
                 responses: r.responses,
               };
             })()

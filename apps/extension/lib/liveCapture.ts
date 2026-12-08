@@ -18,8 +18,15 @@ export interface LiveScript {
   code: string;
   keep: boolean;
   module?: boolean;
+  /** Script différé (defer ou async, avec src) : la lecture l'exécute après le document. */
+  defer?: boolean;
   source: string;
   category: 'page' | 'third' | 'tracking';
+}
+/** Module importé par un module de la page (morceau d'une application), servi depuis la capture à la lecture. */
+export interface LiveModule {
+  url: string;
+  code: string;
 }
 export interface LiveResponse {
   method: 'GET';
@@ -33,9 +40,24 @@ export interface LiveRaw {
   url: string;
   html: string;
   scripts: LiveScript[];
+  /** Modules importés par les modules de la page (statiquement ou à la demande). Absent avant D16. */
+  modules?: LiveModule[];
   responses: LiveResponse[];
   /** Scripts de la page que l'extension n'a pas pu lire (adresse refusée, trop lourds). */
   missing: number;
+}
+
+/** Imports d'un module (statiques, à la demande, effets de bord) dont l'adresse est relative ou depuis la racine. */
+const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'])((?:\.{1,2})?\/[^"'\n]+)\1/g;
+
+/** Adresses absolues des modules qu'un module importe. */
+export function moduleImports(code: string, base: string): string[] {
+  const out = new Set<string>();
+  for (const m of code.matchAll(IMPORT_SPEC)) {
+    const u = absUrl(m[2]!, base);
+    if (/^https?:/.test(u)) out.add(u);
+  }
+  return [...out];
 }
 
 export const LIVE_LIMITS = {
@@ -164,18 +186,47 @@ export async function collectLive(opts: {
     total += code.length;
     const category = categoryOf(el, opts.pageUrl, full);
     const id = `s${scripts.length + 1}`;
+    const module = /^module$/i.test(type);
     scripts.push({
       id,
       code,
-      // §3.3 : scripts de la page gardés ; tiers et mesure d'audience bloqués, rétablissables
-      keep: category === 'page',
-      module: /^module$/i.test(type) || undefined,
+      // D16 : aucun script bloqué (le champ reste pour les enregistrements déjà envoyés)
+      keep: true,
+      module: module || undefined,
+      defer: (!module && !!src && (el.hasAttribute('defer') || el.hasAttribute('async'))) || undefined,
       source: src ? full : 'page',
       category,
     });
     const mark = doc.createElement('script');
     mark.setAttribute('data-fd-script', id);
     el.replaceWith(mark);
+  }
+
+  // D16 : modules importés par les modules de la page (morceaux chargés à la demande), lus et gardés. À la
+  // lecture, une origine opaque ne peut pas les charger du site (CORS) : ils sont servis depuis la capture
+  const modules: LiveModule[] = [];
+  const seenMod = new Set<string>();
+  const todo: Array<[string, string]> = scripts
+    .filter((x) => x.module)
+    .map((x) => [/^https?:/.test(x.source) ? x.source : base, x.code]);
+  while (todo.length) {
+    const [from, code] = todo.shift()!;
+    for (const u of moduleImports(code, from)) {
+      if (seenMod.has(u)) continue;
+      seenMod.add(u);
+      if (scripts.length + modules.length >= LIVE_LIMITS.scripts) {
+        missing++;
+        continue;
+      }
+      const c = await opts.get(u, 'js');
+      if (c === null || total + c.length > LIVE_LIMITS.scriptsTotal) {
+        missing++;
+        continue;
+      }
+      total += c.length;
+      modules.push({ url: u, code: c });
+      todo.push([u, c]);
+    }
   }
 
   // Feuilles de style intégrées ; les autres liens (préchargement, icônes) retirés
@@ -231,6 +282,7 @@ export async function collectLive(opts: {
     url: opts.pageUrl,
     html: `<!doctype html>\n${doc.documentElement.outerHTML}`,
     scripts,
+    modules,
     responses,
     missing,
   };
