@@ -361,3 +361,62 @@
     display: none;
   }
 }
+
+/* ---- AGENT-01 §6.2 : poignée de largeur du panneau de l'assistant (bord gauche) ---- */
+/* Panneau posé dans la colonne (1 280 px et plus) : repère de la poignée ; superposé, il l'est déjà */
+@media (min-width: 1280px) {
+  .mk .ed-tool:has(> .ed-tool__grip) {
+    position: relative;
+  }
+}
+/* Zone active de 12 px centrée sur la bordure ; trait de 2 px au survol, pendant le glisser et au focus */
+.mk .ed-tool__grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -6px;
+  z-index: 2;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.mk .ed-tool__grip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: transparent;
+}
+.mk .ed-tool__grip:hover::after,
+.mk .ed-tool__grip.is-drag::after {
+  background: var(--fd-color-primary);
+}
+.mk .ed-tool__grip:focus-visible {
+  outline: none;
+}
+.mk .ed-tool__grip:focus-visible::after {
+  background: var(--fd-color-focus);
+}
+/* Retour à la largeur par défaut ou au maximum : court, coupé en mouvement réduit (MOTION-01) */
+.mk .ed-tool.is-width-anim {
+  transition:
+    width var(--fd-motion-duration-fast) var(--fd-motion-ease-standard),
+    flex-basis var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk .ed-tool.is-width-anim {
+    transition: none;
+  }
+}
+/* Bouton « Élargir le panneau » : 32 px, zone de clic de 40 px, collé au bouton Fermer */
+.mk .ed-tool__widen {
+  position: relative;
+  margin-left: auto;
+}
+.mk .ed-tool__widen::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}

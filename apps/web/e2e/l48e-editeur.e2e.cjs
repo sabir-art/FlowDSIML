@@ -131,9 +131,13 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     }
     const ref = rects.step;
     const same = (r) => r.x === ref.x && r.y === ref.y && r.w === ref.w && r.h === ref.h;
+    // AGENT-01 §6.1 (A1b) : l'assistant a sa propre largeur (360 px par défaut, réglable) ; même hauteur, même bord
+    // droit que les autres panneaux, qui gardent 320 px
+    const a = rects.assistant;
+    const sameSlot = a.y === ref.y && a.h === ref.h && a.x + a.w === ref.x + ref.w && a.w === 360;
     ok(
-      same(rects.assistant) && same(rects.design) && same(rects.settings) && same(rects.hotspots),
-      `Assistant au même rectangle que les autres panneaux (${JSON.stringify(rects.assistant)} / ${JSON.stringify(ref)})`,
+      sameSlot && same(rects.design) && same(rects.settings) && same(rects.hotspots),
+      `Assistant à la place des autres panneaux, 360 px par défaut (${JSON.stringify(rects.assistant)} / ${JSON.stringify(ref)})`,
     );
     ok(
       rects.assistant.title === 'Assistant' &&

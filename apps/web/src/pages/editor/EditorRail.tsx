@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'rea
 import '../../components/inspector/inspector.css';
 import { useTranslation } from 'react-i18next';
 import { exitGhost } from '../../lib/exitGhost';
+import { PanelGrip, PanelWidthButton, useAssistantWidth } from './PanelGrip';
 import {
   ChevronLeft,
   Flashlight,
@@ -187,9 +188,12 @@ export function ToolPanel({
   onClose,
   enter = false,
   back,
+  resizable = false,
   children,
 }: {
   id: ToolId | 'form';
+  /** AGENT-01 §6 : poignée de largeur sur le bord gauche (panneau de l'assistant seulement dans ce lot). */
+  resizable?: boolean;
   title: string;
   /** INSPECTOR-01 v1.1 (Jakob) : retour ‹ vers l'objet parent, pour un sous-objet (hotspot choisi). */
   back?: { label: string; onClick: () => void };
@@ -200,6 +204,7 @@ export function ToolPanel({
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLElement>(null);
+  const w = useAssistantWidth(ref, resizable);
   // MOTION-01 §2.3 : sortie en 240 ms (exit). React retire le panneau d'un coup : une copie inerte, posée à sa
   // place, joue la sortie pendant que la scène s'agrandit, puis disparaît. Rien en mouvement réduit.
   useLayoutEffect(() => {
@@ -217,10 +222,13 @@ export function ToolPanel({
   return (
     <aside
       ref={ref}
-      className={`ed-tool fd-dense${enter ? ' is-entering' : ''}`}
+      id="ed-tool-panel"
+      className={`ed-tool fd-dense${enter ? ' is-entering' : ''}${resizable && w.anim ? ' is-width-anim' : ''}`}
       aria-labelledby="ed-tool-title"
       data-tool-panel={id}
+      style={resizable ? { width: w.width, flexBasis: w.width } : undefined}
     >
+      {resizable && <PanelGrip w={w} controls="ed-tool-panel" />}
       <header className="ed-tool__head">
         <div className="ed-tool__title">
           {/* Orbe v4 : place d'un orbe de 28 px avant le titre (l'assistant y rend le sien) */}
@@ -241,6 +249,7 @@ export function ToolPanel({
         </div>
         {/* INSPECTOR-01 v1.1 : place du menu ⋯ de l'objet (Étape : rendu par la liste des étapes) */}
         <span className="ed-tool__menu" id="ed-tool-menu" />
+        {resizable && <PanelWidthButton w={w} />}
         <button
           type="button"
           className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
