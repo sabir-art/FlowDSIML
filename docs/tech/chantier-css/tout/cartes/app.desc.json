@@ -1,0 +1,12 @@
+{ "coque.css": "coque de l'application : barre latérale, marque, barre du haut, menu du compte, voile du tiroir",
+  "utilitaires.css": "classes utilitaires et petits composants communs : liens, onglets, grilles, lignes, libellés",
+  "menus.css": "menus, fenêtres de dialogue, étapes d'un parcours, invitations et membres",
+  "pages.css": "en-tête de page, entonnoir, partage, contrôle segmenté, tableaux et blocs de code",
+  "pages-suite.css": "suite des pages (en-tête de page), placée ici parce que l'ordre des règles l'exige",
+  "espace.css": "sélecteur d'espace de travail (ws-*)",
+  "etiquettes.css": "étiquettes et pastilles de couleur (tg-*, sw-*)",
+  "etiquettes-suite.css": "suite des étiquettes, placée ici parce que l'ordre des règles l'exige",
+  "medias.css": "médias : zone de dépôt, vignette, recadrage de la photo (fd-dz, fd-mt, fd-drop, fd-cgrip, pf-*)",
+  "medias-suite.css": "suite des médias, placée ici parce que l'ordre des règles l'exige",
+  "champs.css": "champs et boutons du socle adaptés à l'application (fd-*), connexion, jauge du mot de passe",
+  "champs-suite.css": "suite des champs, placée ici parce que l'ordre des règles l'exige" }

@@ -1,0 +1,1 @@
+{ "scene.css": ["canvas", "*"], "cadre-navigateur.css": ["frame", "browser", "url"], "recadrage.css": ["crop"], "flou.css": ["blurm"], "zones.css": ["hs"] }

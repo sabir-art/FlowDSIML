@@ -1,0 +1,8 @@
+{ "connexion.css": ["auth", "oauth", "brand"],
+  "acces.css": ["l11", "pwf", "email", "unsub"],
+  "analytics.css": ["an", "kpis", "funnel"],
+  "partage.css": ["sh", "share", "snip", "code", "mini", "preview", "dif"],
+  "parametres.css": ["st", "us", "inv", "logo", "form", "tc", "ws", "role", "two"],
+  "editeur.css": ["ed", "rail", "step", "th", "stage", "canvas", "frame", "browser", "url", "shot", "zoom", "insert", "var", "save", "grip", "n", "meta", "icons"],
+  "editeur-panneaux.css": ["hs", "sec", "field", "fr", "pos", "opt", "swatch", "swatches", "color", "cfp", "sw", "blur", "sp", "as", "hit", "find", "kb", "rte", "segmented", "yesno", "input", "chip"],
+  "divers.css": ["*"] }

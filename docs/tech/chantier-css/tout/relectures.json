@@ -1,0 +1,255 @@
+[
+ {
+  "a": "blurm-head",
+  "b": "canvas-popup",
+  "why": "BlurModal.tsx : l'en-tête .blurm-head (l. 93-95) est fermé avant le <Canvas> (l. 136) ; Canvas ne rend pas BlurModal"
+ },
+ {
+  "a": "blurm-head",
+  "b": "canvas-window__body",
+  "why": "idem : .blurm-head ne contient pas le canevas"
+ },
+ {
+  "a": "blurm-zones",
+  "b": "canvas-choices",
+  "why": "BlurModal.tsx : la liste .blurm-zones (l. 165-202) vient après le <Canvas> et ne le contient pas"
+ },
+ {
+  "dead": "editor-right",
+  "why": "classe absente de tout le code (grep sur apps/web/src et packages) : règle morte"
+ },
+ {
+  "a": "ed-rail__btn",
+  "b": "cm-dock__toggle",
+  "why": "EditorRail.tsx l. 130-150 : le bouton du rail ne contient que son icône et un texte sr-only"
+ },
+ {
+  "a": "ed-rail__btn",
+  "b": "cm-dock__private",
+  "why": "idem"
+ },
+ {
+  "a": "frame-seg",
+  "b": "ed-tabs",
+  "why": "EditorPage.tsx l. 1004-1040 : .ed-tabs ne contient que ses boutons de mode et des liens ; .frame-seg est dans FrameFields (panneau)"
+ },
+ {
+  "a": "sp-item",
+  "b": "ed-tabs",
+  "why": "idem : .sp-item n'existe que dans HotspotsTool et BlurModal"
+ },
+ {
+  "a": "browser--dark",
+  "b": "ed-state__st",
+  "why": "EditorPage.tsx l. 973-979 : .ed-state__st (barre de l'éditeur) ne contient qu'un <i> et un texte ; la barre de navigateur (.browser) est dans le canevas"
+ },
+ {
+  "a": "browser--dark",
+  "b": "ed-state__unpub",
+  "why": "idem, élément de la barre de l'éditeur"
+ },
+ {
+  "a": "sp-item",
+  "b": "ed-state__st",
+  "why": "idem : le <i> de .ed-state__st ne porte pas .sp-item"
+ },
+ {
+  "a": "fmt-sec",
+  "b": "ed-tool__why",
+  "why": "EditorPage.tsx l. 818 : <p class='help ed-tool__why'> est rendu seul à la place du panneau ; .fmt-sec (FormatSection.tsx l. 157) n'est rendu que par SettingsTab"
+ },
+ {
+  "a": "fmt-sec",
+  "b": "ed-state__st-txt",
+  "why": "EditorPage.tsx l. 978 : enfant direct de .ed-state__st, dans la barre de l'éditeur"
+ },
+ {
+  "a": "crop-panel",
+  "b": "fmt-sec",
+  "why": "Crop.tsx l. 236 : CropPanel ne rend pas FormatSection (seul SettingsTab le rend)"
+ },
+ {
+  "a": "publish-todo",
+  "b": "ed-tool__why",
+  "why": "EditorPage.tsx l. 818 : .ed-tool__why est rendu seul à la place d'un panneau d'outil, jamais dans la liste .publish-todo (fenêtre de publication)"
+ },
+ {
+  "x": "rail",
+  "y": "rail-act",
+  "why": "EditorPage.tsx l. 1248 et EditorSkeleton.tsx l. 139 : .rail est le conteneur <nav> des étapes ; .rail-act est un bouton de StepList (l. 768), dans .rail-acts"
+ },
+ {
+  "x": "rail",
+  "y": "menu-trigger",
+  "why": "idem : .rail est un <nav>, .menu-trigger un bouton de menu"
+ },
+ {
+  "dead": "voice-actions",
+  "why": "classe absente de tout le code (grep sur apps et packages) : règle morte"
+ },
+ {
+  "a": "gdpr-dialog",
+  "b": "ed-tabs",
+  "why": "EditorPage.tsx l. 1004-1040 : .ed-tabs ne contient que ses boutons et liens ; .gdpr-dialog est un <dialog> à part (GdprDialog.tsx l. 146)"
+ },
+ {
+  "a": "rail-tab",
+  "b": "th-tocapture",
+  "why": "StepList.tsx l. 709 et 736 : deux <span> frères (vignette, puis méta), chacun avec une icône et un texte"
+ },
+ {
+  "dead": "vo-voice",
+  "why": "classe absente de tout le code (grep sur apps et packages) : règle morte"
+ },
+ {
+  "dead": "sp-url",
+  "why": "classe absente de tout le code (grep sur apps et packages) : règle morte"
+ },
+ {
+  "a": "ba-two",
+  "b": "fmt-sec",
+  "why": "BeforeAfterEditor.tsx l. 331-345 : .ba-two ne contient que deux .field (libellé + champ) ; .fmt-sec est dans FormatSection (Réglages)"
+ },
+ {
+  "a": "ba-two",
+  "b": "fmt-custom",
+  "why": "idem"
+ },
+ {
+  "a": "guide-bar",
+  "b": "blurm-head",
+  "why": "GuideBar.tsx l. 47-74 : icône, texte, boutons ; .blurm-head est l'en-tête de la fenêtre de flou"
+ },
+ {
+  "a": "ba-two",
+  "b": "cap-anim",
+  "why": "BeforeAfterEditor.tsx l. 331-345 : .ba-two ne contient que deux .field ; .cap-anim est dans AnimationFields (capture)"
+ },
+ {
+  "a": "cap-anim",
+  "b": "hs-showprev__text",
+  "why": "BubbleButtonsFold.tsx l. 72 : <span> de texte d'une case à cocher ; AnimationFields.tsx l. 76 : .cap-anim est une section à part"
+ },
+ {
+  "a": "switch",
+  "b": "blurm-zones",
+  "why": "BlurModal.tsx l. 165-170 : .blurm-zones est une liste <ul> de zones ; un .switch ne contient que son curseur"
+ },
+ {
+  "a": "fmt-sec",
+  "b": "publish-todo",
+  "why": "FormatSection (.fmt-sec) n'est rendu que par SettingsTab ; .publish-todo est une section de GdprDialog.tsx (l. 175)"
+ },
+ {
+  "dead": "choice-block__dest",
+  "why": "classe absente de tout le code (grep sur apps et packages) : règle morte"
+ },
+ {
+  "a": "demo-head",
+  "b": "list-toolbar",
+  "why": "DemosPage.tsx : la barre de liste (ListToolbar, l. 1012) est rendue avant la grille ; l'en-tête d'une carte (demo-head, l. 1396) n'en contient pas et n'y est pas contenu"
+ },
+ {
+  "a": "demo-table",
+  "b": "list-toolbar",
+  "why": "DemosPage.tsx : le tableau (l. 1274) et la barre de liste (l. 1012) sont deux blocs frères, aucun ne contient l'autre"
+ },
+ {
+  "a": "fd-filter",
+  "b": "onb-next",
+  "why": "idem"
+ },
+ {
+  "a": "ph-search-btn",
+  "b": "onb-next",
+  "why": "ph-search-btn n'est posé que dans l'en-tête de DemosPage.tsx (l. 587), hors de OnboardingCard.tsx"
+ },
+ {
+  "a": "fcol__switch",
+  "b": "onb-panel__head",
+  "why": "fcol__switch n'est posé que par FolderColumn.tsx ; OnboardingCard.tsx ne rend pas FolderColumn"
+ },
+ {
+  "a": "fcol__switch",
+  "b": "onb-next",
+  "why": "idem"
+ },
+ {
+  "dead": "gs-banner",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "gs-bar",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "gs-text",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-card",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-foot",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-grow",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-head",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-list",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-titles",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onboarding-steps",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "tpl-foot",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "tpl-hint",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "a": "demo-head",
+  "b": "onb-next",
+  "why": "onb-next n'est posé que par OnboardingPanel (OnboardingCard.tsx, l. 387), rendu dans DemosPage.tsx l. 1635 après la liste, en frère de demos-wrap ; il ne contient ni carte ni tableau de démos, et n'est contenu dans aucun"
+ },
+ {
+  "a": "demo-table",
+  "b": "onb-next",
+  "why": "onb-next n'est posé que par OnboardingPanel (OnboardingCard.tsx, l. 387), rendu dans DemosPage.tsx l. 1635 après la liste, en frère de demos-wrap ; il ne contient ni carte ni tableau de démos, et n'est contenu dans aucun"
+ },
+ {
+  "a": "shp-search",
+  "b": "she-size__f",
+  "why": "share : shp-search est la recherche des liens personnalisés (SharePage.tsx, l. 615) ; she-size__f est un libellé de taille du volet Intégrer (EmbedPanel.tsx, l. 118). Deux volets distincts, aucun ne contient l'autre"
+ },
+ {
+  "a": "canvas-frame",
+  "b": "ba-shot",
+  "why": "éditeur : Canvas.tsx (l. 319) rend BeforeAfterCanvas à la place du cadre (.canvas-frame, l. 508), jamais dedans ; .ba-shot n'est posée que dans BeforeAfterEditor.tsx (l. 111)"
+ },
+ {
+  "a": "canvas-frame",
+  "b": "ba-thumb",
+  "why": "éditeur : .ba-thumb n'est posée que dans le panneau Avant / Après (BeforeAfterEditor.tsx, l. 245 et 427), hors du cadre du canevas"
+ },
+ {
+  "a": "ba-pick-list",
+  "b": "ed-tabs",
+  "why": "éditeur : .ba-pick-list est la liste « Choisir une étape » du panneau Avant / Après (BeforeAfterEditor.tsx, l. 423) ; .ed-tabs est la rangée des modes de l'en-tête (EditorTabs.tsx, l. 44). Aucune ne contient l'autre"
+ }
+]

@@ -1,0 +1,7 @@
+{ "langage.css": "langage commun des panneaux : fond, sections, lignes, titres",
+  "langage-suite.css": "suite du langage commun : boutons, champs du socle, contrôle segmenté",
+  "langage-suite-2.css": "fin du langage commun : champs, variables",
+  "composants.css": "composants de l'inspecteur (insp-*), fenêtre du flou",
+  "composants-suite.css": "suite des composants de l'inspecteur, placée ici parce que l'ordre des règles l'exige",
+  "panneaux.css": "panneaux particuliers : assistant, design, voix off",
+  "panneaux-suite.css": "suite des panneaux particuliers, placée ici parce que l'ordre des règles l'exige" }

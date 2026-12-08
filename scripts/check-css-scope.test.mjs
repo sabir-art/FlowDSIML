@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, compare, measure, nextList, parseSelectors, splitSelectors } from './check-css-scope.mjs';
+import {
+  analyse,
+  compare,
+  deadClasses,
+  familyErrors,
+  measure,
+  nextList,
+  parseSelectors,
+  splitSelectors,
+} from './check-css-scope.mjs';
 
 const web = (css) => ({ css, bundles: ['web'] });
 const sels = (css) => parseSelectors(css).map((s) => s.selector);
@@ -130,4 +139,79 @@ test('une classe de zone stylée depuis une autre zone reste un écart, même pr
     'apps/web/src/zone/b.css': web('.zb-item { }'),
   });
   assert.deepEqual(m.propriete, { 'zb-item': 2 });
+});
+
+test('taille : 600 lignes au plus, feuilles générées mises à part', () => {
+  const long = '.z { }\n'.repeat(601);
+  const m = measure({
+    'apps/web/src/long.css': web(long),
+    'apps/web/src/ok.css': web('.y { }\n'.repeat(600)),
+    'apps/web/src/styles/maquette.css': web(long.replaceAll('.z', '.g')),
+  });
+  assert.deepEqual(m.taille, { 'apps/web/src/long.css': 601 });
+  assert.match(
+    compare(m, {}).nouveaux.join('\n'),
+    /taille : apps\/web\/src\/long\.css fait 601 lignes \(600 au plus\)/,
+  );
+});
+
+test('famille : une règle va dans la feuille de sa famille, le sommaire ne contient que des @import', () => {
+  const cartes = { 'apps/web/src/z/z.css': { 'a.css': ['za', '*'], 'b.css': ['zb', 'za-fold'] } };
+  const sum = web("@import './a.css';\n@import './b.css';\n");
+  const ok = {
+    'apps/web/src/z/z.css': sum,
+    // cible za ; cible sans famille dans la feuille du reste ; classe commune adaptée ; règle sans classe
+    'apps/web/src/z/a.css': web('.za-x { } .autre { } .za-x .btn { } .mk .autre svg { } :root { }'),
+    // cible zb ; le plus long préfixe l'emporte (za-fold) ; cible sans famille, dans la feuille d'une de ses classes
+    'apps/web/src/z/b.css': web(
+      '.zb-y { } .za-fold__head { } .zb-y > svg { } .za-x .zb-y { } .autre .zb-y .btn { }',
+    ),
+  };
+  assert.deepEqual(familyErrors(ok, cartes), []);
+
+  const bad = familyErrors(
+    {
+      'apps/web/src/z/z.css': web(`${sum.css}.za-x { }\n`),
+      'apps/web/src/z/a.css': web('.zb-y { }\n.za-fold { }\n.zb-y svg { }'),
+      'apps/web/src/z/b.css': web('.za-x { }\n.autre { }'),
+    },
+    cartes,
+  );
+  assert.equal(bad.length, 6);
+  assert.match(bad[0], /z\.css est un sommaire/);
+  assert.match(bad[1], /a\.css:1 « \.zb-y » : la classe \.zb-y va dans apps\/web\/src\/z\/b\.css/);
+  assert.match(bad[2], /a\.css:2 « \.za-fold » : la classe \.za-fold va dans apps\/web\/src\/z\/b\.css/);
+  assert.match(bad[3], /a\.css:3 « \.zb-y svg » va dans apps\/web\/src\/z\/b\.css/);
+  assert.match(bad[4], /b\.css:1 « \.za-x » : la classe \.za-x va dans apps\/web\/src\/z\/a\.css/);
+  assert.match(bad[5], /b\.css:2 « \.autre » va dans apps\/web\/src\/z\/a\.css/);
+
+  // feuille de la carte absente, ou non importée par le sommaire
+  const missing = familyErrors(
+    { 'apps/web/src/z/z.css': web("@import './a.css';\n"), 'apps/web/src/z/a.css': web('') },
+    cartes,
+  );
+  assert.match(missing.join('\n'), /b\.css est dans la carte .* mais n'existe pas/);
+  const unlinked = familyErrors({ ...ok, 'apps/web/src/z/z.css': web("@import './a.css';\n") }, cartes);
+  assert.match(unlinked.join('\n'), /z\.css n'importe pas b\.css/);
+});
+
+test('mortes : une classe stylée que le code ne pose pas est refusée, sauf début calculé', () => {
+  const files = {
+    'apps/web/src/a.css': web(
+      '.aa-b { } .tg--blue { } .sw--red { } .zz-dead { } .aa-b .zz-inner { } .zz-ancetre .aa-b { }',
+    ),
+    'apps/web/src/styles/maquette.css': web('.jamais-posee { }'),
+    'packages/ui/src/base.css': web('.fd-inconnue { }'),
+  };
+  const code = 'const a = <i className="aa-b" />; const b = `tg--${couleur}`; const c = \'sw--\' + nom;';
+  assert.deepEqual(deadClasses(files, code), ['zz-dead', 'zz-inner']);
+  const now = { ...measure(files), mortes: deadClasses(files, code) };
+  const known = { ...nextList(now, {}, false), mortes: ['zz-dead', 'zz-vieille'] };
+  const r = compare(now, known);
+  assert.match(r.nouveaux.join('\n'), /morte : \.zz-inner est stylée mais aucun code ne la pose/);
+  assert.deepEqual(
+    r.resolus.filter((x) => x.startsWith('morte')),
+    ['morte : .zz-vieille'],
+  );
+  assert.deepEqual(nextList(now, known, true).mortes, ['zz-dead']);
 });

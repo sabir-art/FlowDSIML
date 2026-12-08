@@ -1,0 +1,1 @@
+{ "page.css": "gabarit commun des pages Intégrations et Webhooks (l23-*) et reprises de classes communes", "connecteurs.css": "liste des connecteurs et fenêtre Slack (int-*)", "webhooks.css": "webhooks : liste, détail, journal, secret (wh-*, ev-*)" }

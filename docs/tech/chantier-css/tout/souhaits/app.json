@@ -1,0 +1,8 @@
+{ "coque.css": ["shell", "sidebar", "brand", "topbar", "nav", "main", "user", "scrim", "version", "avatar", "av", "skip"],
+  "utilitaires.css": ["*"],
+  "menus.css": ["menu", "dialog", "stepper", "yesno", "invite", "member"],
+  "pages.css": ["page", "funnel", "share", "segmented", "code", "table", "copy", "news", "url", "search", "pg", "p", "an", "dif", "snip", "hc", "stg", "nd", "ai"],
+  "espace.css": ["ws"],
+  "etiquettes.css": ["tg", "sw"],
+  "medias.css": ["pf", "fd-mt", "fd-dz", "fd-drop", "fd-cgrip", "lucide", "logo"],
+  "champs.css": ["fd", "gauge", "strength", "auth"] }
