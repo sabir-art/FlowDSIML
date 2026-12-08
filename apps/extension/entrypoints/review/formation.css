@@ -1,0 +1,81 @@
+@media (max-width: 1099px) {
+  .rv-panel {
+    grid-column: 1 / -1;
+  }
+}
+.rv-panel {
+  background: var(--fd-color-surface);
+  border-radius: 20px;
+  padding: 16px;
+}
+.rv-panel h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.rv-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.rv-panel__head h2 {
+  margin: 0;
+}
+.rv-panel__chip {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--fd-color-primary-soft, #fbe8f0);
+  color: var(--fd-color-primary-soft-text, #8a1450);
+}
+.rv-panel__chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- F1-01 : écarts FL-1 à FL-6 (refonte/f1-formation.html, vue Flous) ---- */
+.rv-logo {
+  width: 32px;
+  height: 32px;
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.rv-caps {
+  /* Dans le contenu, sous la grille capture et détections, sur ses bords ; le pied reste en dernier */
+  margin: 16px 0 0;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-surface);
+}
+.rv-caps__head {
+  padding: 16px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.rv-caps__tile {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.rv-caps__head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.rv-caps__head p {
+  margin: 2px 0 0;
+}
+.rv-caps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

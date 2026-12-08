@@ -1,7 +1,6 @@
 {
   "gel": {
-    "apps/extension/entrypoints/popup/style.css": 1175,
-    "apps/extension/entrypoints/review/style.css": 692
+    "apps/extension/entrypoints/popup/style.css": 1175
   },
   "taille": {},
   "propriete": {
@@ -326,10 +325,10 @@
     "apps/extension/entrypoints/popup/style.css | h2",
     "apps/extension/entrypoints/popup/style.css | input",
     "apps/extension/entrypoints/popup/style.css | p",
-    "apps/extension/entrypoints/review/style.css | body",
-    "apps/extension/entrypoints/review/style.css | button:focus-visible",
-    "apps/extension/entrypoints/review/style.css | dialog",
-    "apps/extension/entrypoints/review/style.css | dialog::backdrop",
+    "apps/extension/entrypoints/review/cadre.css | body",
+    "apps/extension/entrypoints/review/cadre.css | button:focus-visible",
+    "apps/extension/entrypoints/review/cadre.css | dialog",
+    "apps/extension/entrypoints/review/cadre.css | dialog::backdrop",
     "apps/player/src/player-socle.css | *",
     "apps/player/src/player-socle.css | *::after",
     "apps/player/src/player-socle.css | *::before",
