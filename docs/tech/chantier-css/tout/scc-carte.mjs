@@ -3,13 +3,13 @@
 // rangées dans l'ordre imposé, par section d'origine, en feuilles de MAX lignes au plus.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-const [, , F, D, Z, C, M] = process.argv; const MAX = +(M ?? 540); const T = process.env.TMP ?? '/tmp/claude-0/-home-user-FlowDSIML/ff964778-14ba-5b12-af5d-bece39197f54/scratchpad/css/work/';
+const [, , F, D, Z, C, M] = process.argv; const MAX = +(M ?? 540); const T = process.env.SCC_TMP ?? '/tmp/claude-0/-home-user-FlowDSIML/ff964778-14ba-5b12-af5d-bece39197f54/scratchpad/css/work/';
 const env = { ...process.env };
 execFileSync('node', ['autocarte.mjs', F, D, Z, C], { env: { ...env, FAMS: T + 'fams.json' }, stdio: ['ignore', 'ignore', 'inherit'] });
 const { groups, votes, sections } = JSON.parse(readFileSync(T + 'fams.json', 'utf8'));
 const roots = Object.keys(groups); const fine = { 'f0.css': ['*'] }; roots.forEach((r, n) => { fine[`f${n + 1}.css`] = groups[r]; });
 writeFileSync(T + 'fine.json', JSON.stringify(fine));
-execFileSync('node', ['regroup.mjs', F, T + 'x.css', T + 'fine.json'], { env: { ...env, CIBLE: '1', ORACLE: '1', GRAPH: T + 'graph.json' }, stdio: ['ignore', 'ignore', 'inherit'] });
+execFileSync('node', ['regroup.mjs', F, T + 'x.css', T + 'fine.json'], { env: { ...env, CIBLE: '1', ORACLE: process.env.PRUDENT ? '' : '1', GRAPH: T + 'graph.json' }, stdio: ['ignore', 'ignore', 'inherit'] });
 const { N, E } = JSON.parse(readFileSync(T + 'graph.json', 'utf8'));
 const nodes = Object.keys(N); const out = Object.fromEntries(nodes.map((n) => [n, new Set()]));
 for (const k of Object.keys(E)) { const [a, b] = k.split('|'); out[a].add(b); }
