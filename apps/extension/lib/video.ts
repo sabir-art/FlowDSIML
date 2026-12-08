@@ -1,12 +1,11 @@
 /**
  * F7 : règles de l'enregistrement vidéo de l'onglet (arbitrages du chef d'équipe) : 10 minutes au
- * plus, débit plafonné à 600 kb/s (≈ 45 Mo pour 10 min), fichier de 50 Mo au plus (plan gratuit),
- * WebM VP9 + Opus. Fonctions pures, testées.
+ * plus, fichier de 50 Mo au plus (plan gratuit), WebM VP9 + Opus. Débit de l'image : adaptatif
+ * (VIDEO-ZOOM-01 §4, option B), voir videoRate.ts. Fonctions pures, testées.
  */
 export const MAX_MS = 10 * 60 * 1000;
 export const WARN_MS = 9 * 60 * 1000;
 export const MAX_BYTES = 50 * 1024 * 1024;
-export const VIDEO_BPS = 560_000;
 /** VIDEO-ZOOM-01 §2 : 64 kb/s, le son de l'onglet n'est pas que de la voix. */
 export const AUDIO_BPS = 64_000;
 

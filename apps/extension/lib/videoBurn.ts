@@ -1,9 +1,11 @@
-import { AUDIO_BPS, VIDEO_BPS, pickMime } from './video';
+import { AUDIO_BPS, pickMime } from './video';
+import { knownDurationBps } from './videoRate';
 import { maskBox, rectsAt, type MaskRect, type VideoMask } from './videoMasks';
 
 /**
  * EXT-02 §4 : incrustation des masques dans la vidéo, à l'envoi. La vidéo brute est rejouée dans un
- * canvas, chaque image reçoit ses masques, et le tout est réenregistré (WebM, même débit). Cela prend à
+ * canvas, chaque image reçoit ses masques, et le tout est réenregistré (WebM ; VIDEO-ZOOM-01 §4 : débit de la
+ * règle à durée connue, la base tant qu'elle tient sous 50 Mo, sinon budget / durée − son). Cela prend à
  * peu près la durée de la vidéo, onglet visible (cachée, la préparation attend). Rien ne part avant la
  * fin : la vidéo envoyée porte ses masques.
  */
@@ -96,7 +98,7 @@ export async function burnVideo(
     const mime = pickMime((t) => MediaRecorder.isTypeSupported(t));
     const recorder = new MediaRecorder(new MediaStream(tracks), {
       mimeType: mime,
-      videoBitsPerSecond: VIDEO_BPS,
+      videoBitsPerSecond: knownDurationBps(durationMs, height),
       audioBitsPerSecond: AUDIO_BPS,
     });
     const chunks: Blob[] = [];
