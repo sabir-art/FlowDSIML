@@ -8,9 +8,10 @@ import { Composer } from '@flowdsiml/ui';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
 import { useToast } from '../components/Toast';
+import { useAuth } from '../auth/AuthProvider';
 import { AiRequestError, aiBlock, callAiWith, useAiStatus, useAssistantMenu } from '../lib/ai';
 import { ModelEffortMenu } from './ModelEffortMenu';
-import { fitChoice, loadChoice, saveChoice, type AssistantChoice } from './effortChoice';
+import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
 import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
 import { AiSpellAll } from './AiSpellAll';
@@ -76,12 +77,9 @@ export function AssistantPanel({
   const bubbleHs = curStep
     ? editor.hotspots.filter((h) => h.step_id === curStep.id).sort((a, b) => a.position - b.position)[0]
     : undefined;
-  // AGENT-01 §4.3 : modèle et effort (« Auto · Équilibré » par défaut), gardés par personne
-  const [chosen, setChosen] = useState<AssistantChoice>(loadChoice);
-  const choose = (c: AssistantChoice) => {
-    setChosen(c);
-    saveChoice(c);
-  };
+  // AGENT-01 §4.3 : modèle et effort (« Auto · Équilibré » par défaut), gardés par personne dans le profil
+  const { prefs, savePrefs } = useAuth();
+  const chosen = prefs.assistantChoice ?? DEFAULT_CHOICE;
   // L41 étape 4 : menu lu sur le serveur. Le choix est ramené à ce qui est permis : un modèle retiré revient à
   // Auto, un niveau au-dessus du plafond (ou que le modèle ne prend pas) descend au plus haut permis
   const asstMenu = useAssistantMenu(ws);
@@ -396,7 +394,7 @@ export function AssistantPanel({
         trailing={
           <ModelEffortMenu
             value={{ model, effort }}
-            onChange={(c) => choose(fitChoice(c, cap, models))}
+            onChange={(c) => savePrefs({ assistantChoice: fitChoice(c, cap, models) })}
             models={models}
             cap={cap}
           />

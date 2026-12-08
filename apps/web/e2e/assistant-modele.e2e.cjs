@@ -9,7 +9,7 @@
  *  - la demande porte le modèle et l'effort ; la mention dit le réglage choisi (« Auto · Approfondi »), jamais le
  *    modèle résolu en coulisse ;
  *  - un niveau que le modèle ne prend pas (Haiku) ou au-dessus du plafond (plan, espace) reste visible mais
- *    désactivé, avec son motif ; le choix est gardé par personne et ramené à ce qui est permis.
+ *    désactivé, avec son motif ; le choix est gardé dans le profil et ramené à ce qui est permis.
  * Faux Supabase, aucun appel au fournisseur. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/assistant-modele.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -277,13 +277,17 @@ const stateOf = (effort) => {
     state.aiCalls.at(-1).model === 'claude-haiku-5-5' && state.aiCalls.at(-1).effort === 'fast',
     'Haiku : demande avec effort fast',
   );
-  // Gardé par personne : rouvrir l'éditeur garde le choix
+  // Gardé par personne dans le profil (AGENT-01 §6.4) : enregistré, puis relu à la réouverture
   await page.close();
   const again = await openEditor(ctx, state);
+  await again.panel.getByRole('button', { name: /^Modèle et effort/ }).waitFor();
+  const saved = state.tables.profiles[0].prefs?.assistantChoice;
   ok(
-    (await again.panel.getByRole('button', { name: 'Modèle et effort : Claude Haiku, Rapide' }).count()) ===
-      1,
-    'choix gardé à la réouverture : « Claude Haiku · Rapide »',
+    saved?.model === 'claude-haiku-5-5' &&
+      saved?.effort === 'fast' &&
+      (await again.panel.getByRole('button', { name: 'Modèle et effort : Claude Haiku, Rapide' }).count()) ===
+        1,
+    `choix enregistré dans le profil et gardé à la réouverture : « Claude Haiku · Rapide » (${JSON.stringify(saved)})`,
   );
   await again.page.close();
   await ctx.close();
@@ -296,9 +300,7 @@ const stateOf = (effort) => {
     const c = await themedContext(b, { viewport: { width: 1440, height: 900 } });
     const s = stateOf({ cap: 'balanced', by });
     // Choix gardé au-dessus du plafond : ramené au plafond
-    await c.addInitScript(() =>
-      localStorage.setItem('fd.assistant.choice', JSON.stringify({ model: 'auto', effort: 'deep' })),
-    );
+    s.tables.profiles[0].prefs = { assistantChoice: { model: 'auto', effort: 'deep' } };
     const { page: p, panel: pn } = await openEditor(c, s);
     const capped = pn.getByRole('button', { name: 'Modèle et effort : Auto, Équilibré' });
     await capped.waitFor();

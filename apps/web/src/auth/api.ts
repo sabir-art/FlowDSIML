@@ -1,4 +1,5 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import type { Json } from '@flowdsiml/supabase-types';
 import { supabase } from '../lib/supabase';
 
 /**
@@ -13,3 +14,6 @@ export const onAuthChange = (listener: (event: AuthChangeEvent, session: Session
 export const signOutSession = () => supabase.auth.signOut();
 export const profileOf = (userId: string) =>
   supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+/** AGENT-01 §6.4 : préférences d'affichage de la personne (sa propre ligne seulement, politique profiles_update). */
+export const updateProfilePrefs = (userId: string, prefs: { [key: string]: Json | undefined }) =>
+  supabase.from('profiles').update({ prefs }).eq('id', userId);
