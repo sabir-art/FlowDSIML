@@ -313,7 +313,7 @@
     "apps/web/src/app.css | button.fd-nav__item",
     "apps/web/src/app.css | button.fd-nav__item:hover",
     "apps/web/src/components/toolbar/toolbar.css | .fd-filter__icon",
-    "apps/web/src/pages/editor/divers.css | .fd-btn--block",
+    "apps/web/src/pages/editor/divers-autres.css | .fd-btn--block",
     "packages/orb/src/orb.css | .fd-orb",
     "packages/orb/src/orb.css | .fd-orb-host",
     "packages/orb/src/orb.css | .fd-orb__fallback",

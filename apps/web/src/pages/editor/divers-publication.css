@@ -1,0 +1,176 @@
+.editor-bar .save-state {
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
+.save-error {
+  color: var(--fd-color-danger);
+}
+.save-saved {
+  color: var(--fd-color-success);
+}
+
+.save-state {
+  font-size: var(--fd-font-xs);
+  color: var(--fd-color-text-muted);
+  min-width: 0;
+}
+/* REV-09 : message bloquant en infobulle sous le bouton Publier (jamais collé ni tronqué) */
+.publish-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.publish-error {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  width: max-content;
+  max-width: 300px;
+  padding: 10px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-md, 0 8px 24px rgb(0 0 0 / 0.12));
+  font-size: var(--fd-font-xs);
+  color: var(--fd-color-text);
+  white-space: normal;
+}
+.publish-error > svg {
+  color: var(--fd-color-danger);
+  margin-top: 1px;
+}
+.publish-error__go {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* ---------- F1 : avertissement RGPD avant publication publique (spec f1-formation §2) ---------- */
+.gdpr-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+.gdpr-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.gdpr-head h2 {
+  margin: 0;
+}
+.gdpr-chip {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-text);
+}
+.gdpr-chip svg {
+  width: 20px;
+  height: 20px;
+}
+.gdpr-summary {
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--fd-color-surface-sunken);
+  display: grid;
+  gap: 8px;
+}
+.gdpr-summary li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.gdpr-summary svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--fd-color-text-muted);
+}
+.gdpr-summary li.is-warning svg {
+  color: var(--fd-color-warning, #b45309);
+}
+.gdpr-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.gdpr-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--fd-color-primary);
+}
+/* RP-1 : résumé en lignes simples, sans fond ; RP-2 / RP-3 */
+.gdpr-summary {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.gdpr-restrict {
+  margin: 0;
+  font-size: var(--fd-text-body-size, 14px);
+}
+.gdpr-dialog .gdpr-why {
+  /* F1-02 : les actions mangent la marge basse de la boîte (marge négative) : on la rend */
+  margin: 20px 0 0;
+  text-align: right;
+}
+/* F1-02 : bloc gris des deux confirmations ; bouton inactif pâle */
+.gdpr-checks {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fd-color-surface-sunken);
+}
+.gdpr-dialog .dialog-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* L38-5 : contenu à compléter avant publication (avertissement, non bloquant) */
+.publish-todo {
+  padding: 12px 14px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 10px;
+  background: var(--fd-color-surface-sunken);
+}
+.publish-todo h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.publish-todo h3 svg {
+  width: 16px;
+  height: 16px;
+}
+.publish-todo ul {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.publish-todo li {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.publish-todo .help {
+  margin: 0;
+}
