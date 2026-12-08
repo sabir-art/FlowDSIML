@@ -98,7 +98,7 @@ const stateOf = () => {
   for (const [vw, expMax] of [
     [1440, 560],
     [1280, null],
-    [1024, 560],
+    [1024, null],
   ]) {
     const ctx = await themedContext(b, { viewport: { width: vw, height: 900 } });
     const state = stateOf();
@@ -112,7 +112,16 @@ const stateOf = () => {
         document.querySelector('.ed-body > .stage').getBoundingClientRect().width
       );
     });
-    const max = expMax ?? Math.min(560, Math.floor(room - 560));
+    // 1 280 : la place du panneau et du canevas, moins 560 de canevas. 1 024 (superposé) : le canevas seul, colonne
+    // des étapes exclue, moins 400 ; jamais sous 360 (recette UX du 08/12)
+    const stageW = await page.evaluate(() =>
+      Math.round(document.querySelector('.ed-body > .stage').getBoundingClientRect().width),
+    );
+    const max =
+      expMax ??
+      (vw < 1280
+        ? Math.max(360, Math.min(560, Math.floor(stageW - 400)))
+        : Math.max(360, Math.min(560, Math.floor(room - 560))));
     ok(
       (await widthOf(panel)) === 360 &&
         a.min === '320' &&
@@ -137,11 +146,44 @@ const stateOf = () => {
       `${vw} : glisser à gauche, bloqué à ${max} px`,
     );
     ok(await noHScroll(page), `${vw} : pas de défilement horizontal de la page au maximum`);
-    if (vw === 1024) {
-      const left = await panel.evaluate((e) => Math.round(e.getBoundingClientRect().left));
-      ok(left >= 400, `1024 : superposé, ${left} px de canevas encore visibles à gauche (≥ 400)`);
-    }
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/panneau-largeur-${vw}-max${sfx}.png` });
+    if (vw === 1024) {
+      // Colonne des étapes ouverte : pas la place, maximum 360, « Élargir le panneau » masqué
+      ok(
+        max === 360 && (await panel.getByRole('button', { name: 'Élargir le panneau' }).count()) === 0,
+        `1024, colonne des étapes ouverte : maximum ${max} px (canevas seul ${stageW} px − 400, au moins 360), « Élargir le panneau » masqué`,
+      );
+      // Colonne repliée : la place revient, le maximum se recalcule
+      await page.getByRole('button', { name: 'Replier les étapes' }).click();
+      await page.waitForTimeout(500);
+      const visible = async () =>
+        page.evaluate(() => {
+          const st = document.querySelector('.ed-body > .stage').getBoundingClientRect();
+          const pa = document.querySelector('[data-tool-panel="assistant"]').getBoundingClientRect();
+          return { canvas: Math.round(pa.left - st.left), stage: Math.round(st.width) };
+        });
+      const v0 = await visible();
+      const max2 = Math.max(360, Math.min(560, Math.floor(v0.stage - 400)));
+      await drag(page, grip, -600);
+      const v1 = await visible();
+      ok(
+        max2 > 360 &&
+          (await aria(grip)).max === max2 &&
+          (await widthOf(panel)) === max2 &&
+          v1.canvas >= 400 &&
+          (await panel.getByRole('button', { name: 'Largeur par défaut' }).count()) === 1,
+        `1024, colonne repliée : maximum recalculé (${max2} px), ${v1.canvas} px de canevas seul visibles (≥ 400)`,
+      );
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/panneau-largeur-${vw}-max-replie${sfx}.png` });
+      await page.getByRole('button', { name: 'Déplier les étapes' }).click();
+      await page.waitForTimeout(500);
+      ok(
+        (await widthOf(panel)) === 360 &&
+          (await aria(grip)).max === 360 &&
+          state.tables.profiles[0].prefs?.assistantWidth === max2,
+        '1024, colonne rouverte : le panneau revient au maximum du moment (360 px), sans écraser la valeur gardée',
+      );
+    }
     // En deçà du minimum : bloqué
     await drag(page, grip, 600);
     ok((await widthOf(panel)) === 320, `${vw} : glisser à droite, bloqué à 320 px`);
