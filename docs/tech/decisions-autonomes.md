@@ -1575,3 +1575,22 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   noms génériques, devenue fausse. Les textes `console.ai.generic` et `genericSub` sont retirés.
 - **Maquette l41-auto-par-niveau** : elle montre encore des noms génériques ; l'écran suit la spec (vrais noms).
   Écart signalé à l'UX.
+
+## 08/12 · AGENT-01 A1a, menu « Modèle et effort » du composeur
+
+- **Aides des niveaux** : celles de l'aperçu de la Console validé par l'UX (« Réponse courte, tout de suite »,
+  « Recommandé · la plupart des demandes », « Relit toute la démo, plus lent »), pas celles du tableau du §4.3 :
+  l'aperçu dit montrer le menu « tel que les membres le voient ».
+- **Haiku : Rapide seulement**. Le serveur l'appelle toujours en effort faible ; le catalogue le dit
+  (`levels: ['fast']`). Choisir Haiku fait descendre l'effort à Rapide ; Équilibré et Approfondi restent visibles,
+  désactivés, « Non disponible avec ce modèle ». Le serveur refuse le cas contraire (400 EFFORT_MODEL).
+- **Choix ramené à ce qui est permis** : un niveau gardé au-dessus du plafond (plan ou espace baissé) devient le
+  plus haut niveau permis en dessous ; un modèle retiré du menu revient à Auto (comme avant).
+- **Mémoire par personne** dans ce navigateur (`localStorage`, clé `fd.assistant.choice`), comme la largeur des
+  colonnes : pas de migration pour une préférence d'affichage. A1b (largeur du panneau) fera le même choix,
+  sauf avis contraire.
+- **Plus de sous-menu « Autres modèles »** : la spec veut une seule liste (Auto, puis les vrais noms). La note
+  « Le propriétaire choisit les modèles… » disparaît avec lui (l'aperçu de la Console ne l'a pas).
+- **Menu au dessin de l'aperçu de la Console** (rayon 12, retrait de 6 px, titres alignés) plutôt que celui de la
+  planche 3 (rayon 16) : c'est le dernier dessin validé du même menu. Largeur de 288 px gardée.
+- **Plafond illisible** (réponse du serveur sans plafond) : Équilibré au plus, le serveur gardant la main.
