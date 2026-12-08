@@ -66,7 +66,16 @@ Deno.test(
       const orig = console.error;
       console.error = (...a: unknown[]) => void errors.push(a.join(' '));
       try {
-        const res = await agentRoute(req(), body, ctx('editor', calls, env));
+        // Fournisseur espion : il ne doit jamais être appelé
+        let called = 0;
+        const res = await agentRoute(req(), body, {
+          ...ctx('editor', calls, env),
+          provider: async function* () {
+            called++;
+            yield* [];
+          },
+        });
+        assertEquals(called, 0);
         assertEquals(res.status, 503);
         assertEquals(await res.json(), { error: 'UNAVAILABLE' });
       } finally {
