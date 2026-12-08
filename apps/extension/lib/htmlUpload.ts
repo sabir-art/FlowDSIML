@@ -5,6 +5,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
 import type { PendingHtmlPage } from './htmlStore';
 import { defaultHotspotTitle } from './geometry';
 import { distinctNames } from './stepNames';
+import { normUrl } from './linkedPages';
 
 /**
  * A8 : envoi des pages HTML. Chaque page passe par la fonction html-ingest, qui l'assainit une
@@ -184,9 +185,11 @@ export async function sendHtml(
       : null;
     const ops: HtmlOp[] = [];
     const next = stepIds[i + 1];
-    // Page vivante : la page réagit elle-même à ses clics et ses vrais liens mènent aux pages capturées ;
-    // le clic capturé ne devient pas un lien (il prendrait le pas sur le comportement de la page)
-    if (p.clickSel && next && target.kind === 'sandbox' && !live)
+    // Page vivante : ses vrais liens mènent aux pages capturées (par leur adresse), le clic capturé ne devient
+    // pas un lien. Sauf si la page suivante a la même adresse (onglet ou menu ouvert sans navigation) : le
+    // lecteur ne la trouverait pas par son adresse, le clic capturé reste le seul chemin vers elle (D16)
+    const sameAddress = !!ordered[i + 1] && normUrl(ordered[i + 1]!.url) === normUrl(p.url);
+    if (p.clickSel && next && target.kind === 'sandbox' && (!live || sameAddress))
       ops.push({ id: `l${i + 1}`, sel: p.clickSel, op: 'link', value: next, scope: 'step' });
     // Liens externes gardés : réactivés par une opération « extlink » (le lecteur affiche d'abord
     // « Vous quittez la démo »). Une adresse que le serveur a signalée reste désactivée.

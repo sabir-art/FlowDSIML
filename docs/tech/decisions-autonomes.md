@@ -1544,3 +1544,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Encart d'autorisation** : il masque aussi le bouton « Démarrer » de la vue (le choix se fait dans l'encart).
 - **Découpage de `popup/main.ts` reporté** (règle D18) : la vue est dans `popup/vueMode.ts` ; le découpage du reste
   demande un module d'état commun, noté en dette avec son plan. Proposé au chef avant de commencer.
+- **Correctif de main rouge (08/12)** : avec D16, toutes les pages sont vivantes et ne recevaient plus le clic
+  capturé comme lien. Une page capturée à la **même adresse** que la précédente (onglet chargé en différé, menu
+  ouvert, écran changé sans navigation) devenait inatteignable : le lecteur trouve une page vivante par son adresse,
+  et deux pages de même adresse ne se distinguent pas. Le plan l'annonçait « reliée à aucune page », à raison. Ce
+  clic reste donc un lien quand la page suivante a la même adresse (`htmlUpload.ts`). Les attentes d'`html-spa` et
+  du banc `bout-en-bout` (cas « tiers », guidé donc vivant : plus de groupe d'éléments ajoutés) suivent la règle
+  D16 ; aucun contrôle n'est assoupli, chacun vérifie ce qui remplace l'ancien comportement.

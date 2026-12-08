@@ -219,12 +219,20 @@ const WS = '11111111-1111-1111-1111-111111111111';
     .map((l) => JSON.parse(l.body));
   ok(sent.length === 4 && sent.every((s) => s.kind === 'html'), 'Sandbox : 4 pages créées');
   // D16 : chaque route est une page vivante (source du document chargé, adresse de la route) ; à la lecture,
-  // son propre routeur mène à la page capturée de même adresse : le clic capturé ne devient pas un lien
+  // son propre routeur mène à la page capturée de même adresse : le clic capturé ne devient pas un lien.
+  // Sauf vers une page de même adresse (écran changé sans navigation) : le lecteur ne la trouverait pas par son
+  // adresse, le clic capturé reste le lien
   const link = (i) => sent[i]?.html_ops?.find((o) => o.op === 'link');
+  const norm = (u) => String(u ?? '').replace(/\/$/, '');
+  const attendu = sent.map((x, i) => !!sent[i + 1] && norm(x.page_url) === norm(sent[i + 1].page_url));
   ok(
-    sent.every((x, i) => !!x.html_live_path && !link(i)),
-    `Sandbox (D16) : les 4 routes sont des pages vivantes, sans lien proposé (${sent.map((x) => (x.html_live_path ? 'vivante' : 'fixe')).join(', ')})`,
+    sent.every(
+      (x, i) =>
+        !!x.html_live_path && !!link(i) === attendu[i] && (!link(i) || link(i).value === sent[i + 1].id),
+    ),
+    `Sandbox (D16) : 4 pages vivantes ; lien proposé seulement vers une page de même adresse (${sent.map((x, i) => `${x.html_live_path ? 'vivante' : 'fixe'}${link(i) ? '+lien' : ''}`).join(', ')})`,
   );
+
   await ctx.close();
   for (const [c, l] of results) console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (results.some(([c]) => !c)) process.exitCode = 1;
