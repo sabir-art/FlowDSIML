@@ -29,6 +29,28 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 
+/*
+ * Délais (CI de main e30db866, 08/12 : le test est resté 18 min sans rien écrire et la part 4 a été annulée).
+ * Chaque attente a sa limite et échoue en disant laquelle ; un délai global coupe le test au pire des cas.
+ */
+const GLOBAL_MS = 10 * 60_000;
+const STEP_MS = 120_000;
+const FFMPEG = { timeout: 60_000 };
+setTimeout(() => {
+  console.log(`NOT OK - délai global de ${GLOBAL_MS / 60_000} min dépassé : test arrêté`);
+  process.exit(1);
+}, GLOBAL_MS).unref();
+/** Attente limitée : échoue avec son nom au lieu de pendre. */
+function within(promise, label, ms = STEP_MS) {
+  let t;
+  return Promise.race([
+    promise,
+    new Promise((_, no) => {
+      t = setTimeout(() => no(new Error(`délai dépassé (${ms / 1000} s) : ${label}`)), ms);
+    }),
+  ]).finally(() => clearTimeout(t));
+}
+
 /** Sert la webcam d'essai comme le stockage (requêtes partielles). */
 const serveCam = (route) => {
   const m = /bytes=(\d+)-(\d*)/.exec(route.request().headers()['range'] || '');
@@ -47,24 +69,23 @@ const serveCam = (route) => {
 /** Image extraite (ffmpeg) puis lue en pixels RVB. */
 function frameAt(file, seconds, name) {
   const png = path.join(tmp, `${name}.png`);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(seconds), '-i', file, '-frames:v', '1', png]);
+  execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-y', '-ss', String(seconds), '-i', file, '-frames:v', '1', png],
+    FFMPEG,
+  );
   if (SHOTS) fs.copyFileSync(png, path.join(SHOTS, `${name}.png`));
-  const [w, h] = execFileSync('ffprobe', [
-    '-v',
-    'error',
-    '-select_streams',
-    'v:0',
-    '-show_entries',
-    'stream=width,height',
-    '-of',
-    'csv=p=0',
-    png,
-  ])
+  const [w, h] = execFileSync(
+    'ffprobe',
+    ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', png],
+    FFMPEG,
+  )
     .toString()
     .trim()
     .split(',')
     .map(Number);
   const rgb = execFileSync('ffmpeg', ['-v', 'error', '-i', png, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], {
+    ...FFMPEG,
     maxBuffer: 64 * 1024 * 1024,
   });
   return { w, h, rgb };
@@ -185,7 +206,7 @@ function check(frame, pos, area, k, tag) {
 }
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await within(chromium.launch(), 'lancement du navigateur');
   const errors = [];
   async function open(webcam) {
     const ctx = await b.newContext({
@@ -231,7 +252,7 @@ function check(frame, pos, area, k, tag) {
     ]);
     await p.waitForSelector('text=Vidéo prête', { timeout: 120000 });
     const file = path.join(tmp, `${name}.mp4`);
-    fs.copyFileSync(await d.path(), file);
+    fs.copyFileSync(await within(d.path(), `${name} : fin du téléchargement MP4`), file);
     // La vidéo seule : image prise à 1,5 s
     return frameAt(file, 1.5, name);
   }
@@ -251,7 +272,7 @@ function check(frame, pos, area, k, tag) {
       dlg(p).getByRole('button', { name: 'Exporter en GIF' }).click(),
     ]);
     const file = path.join(tmp, `${name}.gif`);
-    fs.copyFileSync(await g.path(), file);
+    fs.copyFileSync(await within(g.path(), `${name} : fin du téléchargement GIF`), file);
     return frameAt(file, 0, name);
   }
 
@@ -270,7 +291,7 @@ function check(frame, pos, area, k, tag) {
     // GIF de 640 px : première image de la vidéo, 1 px par pixel de la vidéo
     const g = await gif(p, `gif-${pos}-m`);
     check(g, pos, { x: 0, y: 0, w: 640, h: 400 }, 1, `GIF, ${POS_FR[pos]}`);
-    await p.context().close();
+    await within(p.context().close(), 'fermeture de la page');
   }
   // Webcam masquée : aucune bulle dans le MP4
   {
@@ -281,13 +302,14 @@ function check(frame, pos, area, k, tag) {
       ['tl', 'tr', 'bl', 'br'].every((x) => !bubble(f, zoneOf(x, area))),
       'MP4, webcam masquée : aucune bulle',
     );
-    await p.context().close();
+    await within(p.context().close(), 'fermeture de la page');
   }
 
   ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
-  await b.close();
+  await within(b.close(), 'fermeture du navigateur');
   fs.rmSync(tmp, { recursive: true, force: true });
 })().catch((e) => {
+  console.log(`NOT OK - ${e.message}`);
   console.error(e);
   process.exit(1);
 });
