@@ -1527,3 +1527,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     « Cadre intégré » et « Autre élément » passent aussi au participe « neutralisé » ;
   - `html-review/main.ts` (1 228 lignes) n'est pas découpé : il ne porte qu'un sujet, l'écran « Vérifier avant
     l'envoi » (règle D18), et le retrait le ramène à environ 1 100 lignes.
+- **Correctif de main rouge (08/12)** : avec D16, toutes les pages sont vivantes et ne recevaient plus le clic
+  capturé comme lien. Une page capturée à la **même adresse** que la précédente (onglet chargé en différé, menu
+  ouvert, écran changé sans navigation) devenait inatteignable : le lecteur trouve une page vivante par son adresse,
+  et deux pages de même adresse ne se distinguent pas. Le plan l'annonçait « reliée à aucune page », à raison. Ce
+  clic reste donc un lien quand la page suivante a la même adresse (`htmlUpload.ts`). Les attentes d'`html-spa` et
+  du banc `bout-en-bout` (cas « tiers », guidé donc vivant : plus de groupe d'éléments ajoutés) suivent la règle
+  D16 ; aucun contrôle n'est assoupli, chacun vérifie ce qui remplace l'ancien comportement.
