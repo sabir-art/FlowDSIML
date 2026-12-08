@@ -506,6 +506,7 @@ followAppearance((a) => {
   look = a;
   paintLook();
 });
+// ===== Réglages mémorisés : relus à l'ouverture du popup =====
 void browser.storage.local
   .get(['fd.lastMode', 'fd.tabSize', 'fd.follow', 'fd.mic', 'fd.tabAudio', 'fd.webcam', 'fd.liveMask'])
   .then((r) => {
@@ -1082,6 +1083,7 @@ $('dest-back').addEventListener('click', () => {
   $('dest-change').focus();
 });
 
+// ===== Connexion et déconnexion (confirmation pendant une capture) =====
 $<HTMLAnchorElement>('signup-link').href = `${APP_URL.replace(/\/$/, '')}/#/signup`;
 
 $('login').addEventListener('submit', async (e) => {
@@ -1302,6 +1304,7 @@ async function startCapture(hasDebugger: boolean) {
   }
 }
 
+// ===== Capture en cours : Pause / Reprendre, Annuler la capture, Terminer =====
 $('pause').addEventListener('click', async () => {
   await send({ type: 'fd:pause' });
   await render();
@@ -1327,6 +1330,7 @@ $('stop').addEventListener('click', async () => {
   window.close();
 });
 
+// ===== Démarrage du popup : premier rendu, puis mise à jour régulière de l'état =====
 void render();
 setInterval(() => {
   if (!$('recording').hidden) void render();
