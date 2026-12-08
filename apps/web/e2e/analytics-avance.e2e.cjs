@@ -252,6 +252,39 @@ const live = (n) => ({
     (await liveP.locator('[role=status][aria-live=polite]').count()) === 1,
     'changements annoncés par un résumé poli, pas ligne par ligne',
   );
+  // Règle des barres (UX, 08/12) : filtre à gauche ; état, pause et export à droite, sur la première ligne,
+  // sans se réduire ; 8 px entre les éléments. À 1 440 et 1 280 px.
+  for (const w of [1440, 1280]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.waitForTimeout(200);
+    const g = await liveP.locator('.lv-bar').evaluate((bar) => {
+      const r = (el) => el.getBoundingClientRect();
+      const f = bar.querySelector('.lv-bar__filters');
+      const e = bar.querySelector('.lv-bar__end');
+      const kids = [...e.children].map(r);
+      return {
+        filtreAGauche: Math.round(r(f).left) === Math.round(r(bar).left),
+        finADroite: Math.abs(r(e).right - r(bar).right) < 1,
+        memeLigne: Math.abs(r(e).top - r(f).top) < 1,
+        endFlex: getComputedStyle(e).flex,
+        ecarts: kids.slice(1).map((k, i) => Math.round(k.left - kids[i].right)),
+        ecartGroupes: Math.round(r(e).left - r(f).right) >= 8,
+        gapFiltres: getComputedStyle(f).gap,
+      };
+    });
+    ok(
+      g.filtreAGauche &&
+        g.finADroite &&
+        g.memeLigne &&
+        g.endFlex === '0 0 auto' &&
+        g.ecarts.every((x) => x === 8) &&
+        g.ecartGroupes &&
+        g.gapFiltres === '8px',
+      `Temps réel à ${w} px : filtre à gauche, état et actions à droite sur la 1re ligne (flex: none), 8 px (${JSON.stringify(g)})`,
+    );
+    await shot(`temps-reel-barre-${w}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   // Pause : bouton icône de 32 px à bascule ; l'indicateur passe de « En direct » à « En pause »
   const pause = liveP.getByRole('button', { name: 'Mettre en pause l’actualisation' });
   const pb = await pause.boundingBox();
