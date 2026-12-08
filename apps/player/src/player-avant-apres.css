@@ -1,0 +1,238 @@
+/* ===== L17 : étape Avant / Après ===== */
+.p-ba {
+  width: 100cqw;
+  height: 100cqh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.p-ba-side {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.p-ba-side figure,
+.p-ba-toggle {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.p-ba-toggle,
+.p-ba-slider {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-ba-pill {
+  align-self: flex-start;
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.p-ba-pill--before {
+  background: #e7e5e4;
+  color: #292524;
+}
+.p-ba-pill--after {
+  background: #c5e86c;
+  color: #12210a;
+}
+.p-ba-tags .p-ba-pill {
+  align-self: auto;
+}
+.p-ba-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.p-ba-side .p-ba-frame {
+  align-items: flex-start;
+}
+.p-ba-col {
+  /* L17-04 : colonne comparaison + curseur, à la largeur de la capture (36 px réservés au curseur) */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100cqw, (100cqh - 36px) * var(--ratio, 1.6));
+}
+.p-ba-cmp {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio, 1.6);
+  border-radius: 10px;
+  /* Les étiquettes débordent au-dessus : la découpe arrondie est portée par les calques */
+  overflow: visible;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.p-ba-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.p-ba-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.p-ba-knob {
+  position: absolute;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  background: #fff;
+  color: #292524;
+  box-shadow: var(--p-shadow);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.p-ba-tags {
+  /* L17-04 : au-dessus de la capture, alignées sur ses bords */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.p-ba-slider {
+  padding-top: 30px;
+}
+/* COMP-01 §6 : curseur maison du lecteur. Piste de 4 px, remplie à la couleur du thème ; poignée de 20 px */
+.p-slider {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.p-slider__track {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--p-text) 22%, transparent);
+}
+/* L17-04 : en sombre, piste claire et poignée sur le chrome du lecteur */
+.is-dark .p-ba-range .p-slider__track {
+  background: color-mix(in srgb, var(--p-chrome-text) 28%, transparent);
+}
+.p-slider__fill {
+  display: block;
+  width: calc(10px + (100% - 20px) * var(--p-slider-n, 0));
+  height: 100%;
+  background: var(--p-primary);
+}
+.is-dark .p-ba-range .p-slider__fill {
+  background: var(--p-chrome-primary, var(--p-primary));
+}
+.p-slider__thumb {
+  position: absolute;
+  top: 2px;
+  left: calc((100% - 20px) * var(--p-slider-n, 0));
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--p-primary);
+  border-radius: 50%;
+  background: var(--p-surface);
+  box-shadow: 0 1px 2px rgb(8 10 14 / 0.16);
+}
+/* Focus clavier (COMP-01 §6) : anneau extérieur, séparé de la poignée par un trait de la surface */
+.p-slider__thumb:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--p-surface),
+    0 0 0 4px var(--p-focus);
+}
+.is-dark .p-ba-range .p-slider__thumb {
+  border-color: var(--p-chrome-primary, var(--p-primary));
+  background: var(--p-chrome);
+}
+.p-ba-seg {
+  align-self: flex-start;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--p-text) 10%, transparent);
+}
+.p-ba-seg button {
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 14px;
+  min-height: 32px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--p-text);
+  cursor: pointer;
+}
+.p-ba-seg button[aria-pressed='true'] {
+  /* L17-05 : lisible en clair et en sombre (texte blanc sur la couleur principale) */
+  background: var(--p-primary);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+/* L17-05 : bascule Avant / Maintenant lisible en sombre */
+.is-dark .p-ba-seg {
+  background: rgb(255 255 255 / 0.08);
+}
+.is-dark .p-ba-seg button:not([aria-pressed='true']) {
+  color: var(--p-chrome-text);
+}
+.p-ba-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  box-shadow: var(--p-shadow);
+  font-size: 14px;
+}
+@media (max-width: 639px) {
+  .p-ba-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+.p-ba-notes {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  line-height: 1.45;
+}

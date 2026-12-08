@@ -1,0 +1,364 @@
+.p-root {
+  /* FIELD-01 (comp-01-composants.md §11.4) : focus clavier en prune (7,4:1 en clair, 6,4:1 en sombre),
+     trait intérieur de 2 px, sans outline ni ombre extérieure */
+  --p-focus: #a3195b;
+  --p-shadow: 0 4px 8px rgb(31 29 26 / 6%), 0 18px 40px rgb(31 29 26 / 16%);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--p-bg);
+  background-image: var(--p-bg-image, none);
+  color: var(--p-text);
+  position: relative;
+  overflow: hidden;
+}
+.p-root :focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--p-focus);
+}
+
+/* PLY-01 : thème sombre (prefers-color-scheme, couleurs par défaut de la démo) */
+.p-root.is-dark {
+  color-scheme: dark;
+  --p-focus: #cf86a9;
+}
+/* Plancher : la scène garde la place de 120 px de vidéo, de sa barre et de ses marges (20 px), et la page défile */
+.p-root:has(> .p-stage-wrap > .p-video) {
+  overflow-y: auto;
+}
+
+/* F7 (L21-05 / 06) : démo mobile */
+.p-root.is-mobile {
+  position: relative;
+}
+.p-root.is-framed {
+  width: auto;
+  height: min(92vh, 900px);
+  aspect-ratio: 9 / 19.5;
+  margin: 4vh auto;
+  border-radius: 44px;
+  overflow: hidden;
+  border: 10px solid #141311;
+  box-shadow: 0 24px 60px rgb(12 10 9 / 0.35);
+}
+.p-root.is-framed::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 20;
+  width: 96px;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #141311;
+  pointer-events: none;
+}
+.p-stage.is-step-change > .p-tip {
+  animation: p-tip-in var(--p-motion-duration-base) var(--p-motion-ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-pulse .p-beacon-dot {
+    animation: none;
+  }
+}
+/* L21-05 / 06 : hotspot tactile visible de 44 px, anneau #D60B52 de 3 px */
+/* Retour Lead UX : anneau #D60B52 opaque de 3 px en permanence (liseré blanc autour),
+   intérieur transparent (le libellé dessous reste lisible). La pulsation n'anime qu'un halo à part. */
+.is-mobile .p-beacon .p-beacon-dot {
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 3px solid #d60b52;
+  box-shadow: 0 0 0 2px #fff;
+  animation: none;
+}
+.is-mobile .p-beacon.is-wide .p-beacon-dot {
+  width: var(--ring-w);
+  height: var(--ring-h);
+  border-radius: 12px;
+}
+
+/* Feuille ancrée en bas (< 640 px) : ne masque jamais l'image */
+.p-sheet {
+  margin: 0 12px 8px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--p-shadow);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.is-mobile .p-sheet {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 76px;
+  z-index: 8;
+  margin: 0;
+}
+.p-text-step .p-step-h {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 4vw, 32px);
+  line-height: 1.2;
+}
+.p-dwin .p-step-h {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+/* A11Y-03 : titres qui reçoivent le focus après un changement d'étape (pas d'anneau, le texte est lu) */
+.p-root .p-tip-title:focus,
+.p-root .p-step-h:focus,
+.p-root #p-main:focus {
+  outline: none;
+  box-shadow: none;
+}
+.p-root.is-present-nohs .p-beacon,
+.p-root.is-present-nohs .p-spotlight,
+.p-root.is-present-nohs .p-veil,
+.p-root.is-present-nohs .p-tip,
+.p-root.is-present-nohs .p-sheet {
+  display: none !important;
+}
+.is-mobile .p-beacon {
+  min-width: 44px;
+  min-height: 44px;
+}
+.is-mobile .p-beacon.p-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: p-halo var(--p-motion-duration-pulse) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-mobile .p-beacon.p-pulse::after {
+    animation: none;
+  }
+}
+/* L21-06 : cible plus large que 44 px : l'anneau entoure toute la cible en rectangle arrondi
+   (rayon de la zone + 4 px), liseré blanc, halo à l'extérieur ; le libellé reste entier dessous */
+.is-mobile .p-beacon.is-wide {
+  width: var(--ring-w);
+  height: var(--ring-h);
+  margin: calc(var(--ring-h) / -2) 0 0 calc(var(--ring-w) / -2);
+}
+.is-mobile .p-beacon.is-wide.p-pulse::after {
+  border-radius: 14px;
+}
+
+/* ===== L17 : glossaire ===== */
+.p-term {
+  border-bottom: 1.5px dotted currentColor;
+  cursor: help;
+}
+.p-term:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--p-focus);
+  border-radius: 2px;
+}
+.p-gloss-tip {
+  position: fixed;
+  z-index: 60;
+  width: 260px;
+  background: #1c1917;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.p-gloss-tip b {
+  display: block;
+  margin-bottom: 2px;
+}
+.p-gloss-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.p-quiz-text {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--p-text) 18%, transparent);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+  background: var(--p-surface);
+  color: inherit;
+  box-sizing: border-box;
+}
+.p-quiz-count-chars {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+  text-align: right;
+}
+
+/* F7 (L21-04) : étape vidéo */
+.p-video {
+  /* §4 : hauteur limite de la vidéo, 72 % de l'écran, et jamais plus que la scène moins la barre (52 px) et son
+     écart (8 px) : sur un écran bas, la barre ne passe plus sous la navigation (cqh : .p-stage-wrap).
+     Plancher de 120 px (arbitrage UX) : en dessous, la page défile, rien ne se superpose */
+  --p-video-chrome: 60px;
+  --p-video-h: max(120px, min(72vh, 100cqh - var(--p-video-chrome)));
+  width: min(1100px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* « Pas de son » sous la barre : 8 px d'écart et 16 px de ligne en plus */
+.p-video.is-nosound {
+  --p-video-chrome: 84px;
+}
+.p-video__stage {
+  position: relative;
+  /* VIDEO-ZOOM-01 §4 : centré quand sa largeur suit le rapport de la vidéo */
+  align-self: center;
+  width: 100%;
+  border-radius: var(--p-radius);
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--p-shadow);
+}
+.p-video__stage.is-sized,
+.p-video__stage.is-sized video {
+  /* §4 : cadre au rapport de la vidéo, sans fond noir (le pixel des arrondis ne se voit plus) */
+  background: transparent;
+}
+.p-video__stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: var(--p-video-h);
+  /* §4 : cadre au rapport de la vidéo ; « cover » évite le pixel noir des arrondis de largeur */
+  object-fit: cover;
+  background: #000;
+}
+.p-video__sound {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.p-video__cc {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: 86%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.82);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.p-video__count {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.p-video__end {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.45);
+}
+.p-video__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  box-shadow: var(--p-shadow);
+}
+.p-video__btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.p-video__btn[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--p-primary) 16%, transparent);
+  color: var(--p-primary);
+}
+.p-video__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.p-video__btn:focus-visible,
+.p-video__sound:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--p-focus);
+}
+.p-video__time {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.p-video__track {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.p-video__mark {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 14px;
+  margin-left: -2px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: #95c11f;
+  box-shadow: 0 0 0 1px #2f3d0a;
+  pointer-events: none;
+}
+.is-mobile .p-sheet--top {
+  top: 64px;
+  bottom: auto;
+}
+/* L21-06 : feuille du haut sous l'en-tête du lecteur (le sous-titre reste visible) */
+.p-root.is-framed .p-sheet--top {
+  top: 88px;
+}
+@keyframes p-halo {
+  0% {
+    box-shadow: 0 0 0 0 rgb(214 11 82 / 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgb(214 11 82 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(214 11 82 / 0);
+  }
+}

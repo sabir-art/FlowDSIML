@@ -1,0 +1,229 @@
+/* L28-03 : voix off. Sous-titres sous le canevas, au-dessus de la barre ; « Activer le son » dans la barre */
+.p-voice-cc {
+  align-self: center;
+  max-width: min(720px, calc(100% - 32px));
+  margin: 6px auto 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgb(8 8 8 / 0.82);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
+}
+.p-voice-cc-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: color-mix(in srgb, var(--p-text) 70%, transparent);
+  cursor: pointer;
+}
+.p-voice-cc-btn[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--p-text) 9%, transparent);
+  color: var(--p-primary);
+}
+:is(.p-voice-play, .p-voice-cc-btn):focus-visible {
+  outline: 2px solid var(--p-primary);
+  outline-offset: 2px;
+}
+.is-compact :is(.p-voice-play, .p-voice-cc-btn) {
+  width: 36px;
+  height: 36px;
+}
+/* Bouton Sous-titres de la pastille : rond de 28 px, concentrique à la gélule (marge de 4 px, rayon 14) */
+.p-orb-pill .p-voice-cc-btn {
+  border-radius: 999px;
+}
+/* Espacements §18.6 : 8 px entre les sous-titres et la barre quand l'orbe est là */
+.p-root.has-orb .p-voice-cc {
+  margin-bottom: 4px;
+}
+/* Sous 600 px : la ligne des sous-titres laisse la place de l'orbe à sa droite */
+@media (max-width: 599px) {
+  .p-root.has-orb .p-voice-cc {
+    margin: 6px 76px 4px 16px;
+    align-self: stretch;
+    max-width: none;
+  }
+}
+
+/* ---- EXT-02 §6.4 : lecteur de la voix off dans la bulle (36 px, sous le texte) ---- */
+.p-voice-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--p-text) 7%, transparent);
+}
+/* Cibles tactiles : 44 px sur mobile, sans changer la hauteur de la ligne */
+.is-compact .p-voice-line {
+  height: 44px;
+}
+/* Carte de texte, plus large qu'une bulle : la ligne garde la largeur d'une bulle, centrée */
+.p-text-step .p-voice-line {
+  width: 100%;
+  max-width: 320px;
+  margin-inline: auto;
+}
+.p-dwin .p-voice-line {
+  margin-top: 0;
+}
+.p-voice-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--p-primary);
+  color: var(--p-on-primary, #fff);
+  cursor: pointer;
+}
+.p-voice-wave {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  height: 20px;
+}
+.p-voice-wave i {
+  flex: 1;
+  max-width: 4px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--p-text) 30%, transparent);
+}
+.p-voice-wave i.p {
+  background: var(--p-primary);
+}
+.p-voice-time {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--p-text) 70%, transparent);
+}
+.p-dwin-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+.p-dwin {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  width: min(100%, 680px);
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  box-shadow: 0 24px 48px rgb(8 8 8 / 0.28);
+  text-align: left;
+}
+/* Sous 640 px : image en haut (160 px), texte dessous ; la pilule garde son icône seule */
+.is-compact .p-dwin {
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+}
+.p-dwin--text {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 480px);
+}
+.p-dwin__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 28px;
+  overflow: auto;
+}
+.is-compact .p-dwin__body {
+  padding: 20px;
+  overflow: visible;
+}
+.p-dwin__count,
+.p-dwin__hint {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--p-text) 70%, transparent);
+}
+.p-dwin .p-rich {
+  margin: 0;
+  color: color-mix(in srgb, var(--p-text) 75%, transparent);
+}
+.p-dwin__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.p-dwin__hint {
+  margin-right: auto;
+}
+/* Colonne étroite : l'aide passe sous les boutons, en 12 px */
+.p-dwin__foot.is-stacked .p-dwin__hint {
+  order: 2;
+  flex-basis: 100%;
+  margin-right: 0;
+  font-size: 12px;
+}
+/* Écran tactile : pas d'aide clavier ; « Précédent » et « Suivant » à largeur égale sur toute la ligne */
+.is-compact .p-dwin__hint {
+  display: none;
+}
+/* Boutons toujours sur une ligne, calés à droite, « Suivant » en dernier */
+.p-dwin__btns {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  max-width: 100%;
+}
+.is-compact .p-dwin__btns {
+  flex: 1;
+}
+
+/* EXT-02 §6.3 : projecteur libre (le halo est dans player-core.css, partagé avec l'éditeur). */
+/* Bouton de la barre : même taille que ses voisins ; enfoncé = projecteur allumé */
+.p-freespot-btn[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--p-text) 9%, transparent);
+  color: var(--p-primary);
+}
+
+/* Démo hors ligne : « Disponible en ligne seulement » quand un lien externe est activé */
+.p-online-only {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #12161b;
+  color: #fff;
+  font:
+    500 14px / 1.3 system-ui,
+    sans-serif;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+.p-online-only[hidden] {
+  display: none;
+}

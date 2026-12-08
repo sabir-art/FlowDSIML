@@ -1,0 +1,237 @@
+/* ---------- F2 : quiz de validation (spec f2-quiz §3–5) ---------- */
+.p-quiz-wrap {
+  position: absolute;
+  inset: 4px 16px 12px;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  z-index: 7;
+}
+.p-quiz-wrap[hidden] {
+  display: none;
+}
+/* MOB-01 M6 / M7 : en mobile, la carte commence 12 px sous l'en-tête (pas centrée) ; la zone du quiz défile */
+.is-compact .p-quiz-wrap {
+  place-items: start center;
+}
+.p-quiz {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 8px 0;
+}
+.is-compact .p-quiz {
+  padding: 12px 0 0;
+}
+.p-quiz-card {
+  width: min(640px, 100%);
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-radius: 24px;
+  box-shadow: var(--p-shadow);
+  padding: clamp(20px, 4vw, 32px);
+}
+/* F2-4 : en mobile, ombre courte (la grande ombre formait un aplat sous la carte) */
+.is-compact .p-quiz-card {
+  box-shadow: 0 1px 3px rgb(8 8 8 / 0.12);
+}
+.p-quiz-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--p-text) 72%, transparent);
+}
+.p-quiz-hint {
+  margin: 6px 0 16px;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--p-text) 72%, transparent);
+}
+.p-quiz-options {
+  display: grid;
+  gap: 10px;
+}
+.p-quiz-options.is-tf {
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 479px) {
+  .p-quiz-options.is-tf {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 479px) {
+  .p-quiz-actions .p-btn-primary {
+    flex: 1;
+  }
+}
+.p-form .p-actions .p-btn-primary {
+  min-width: 120px;
+}
+.p-quiz-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.is-good .p-quiz-mark {
+  color: #2f6a06;
+}
+.is-bad .p-quiz-mark {
+  color: #b0083f;
+}
+.p-quiz-alert {
+  margin: 12px 0 0;
+  font-weight: 600;
+  color: #b0083f;
+}
+.p-quiz-actions {
+  margin-top: 20px;
+  justify-content: flex-end;
+}
+.p-quiz-line {
+  margin: 0 auto;
+  max-width: 52ch;
+}
+.p-quiz-note {
+  margin: 12px auto 0;
+  max-width: 52ch;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--p-text) 72%, transparent);
+}
+/* L42 : anneau de score (piste et arc de même épaisseur, encoche du seuil dans la piste, seuil en texte) */
+.p-ring {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: 0 auto;
+}
+.p-ring svg {
+  display: block;
+  width: 168px;
+  height: 168px;
+  transform: rotate(-90deg);
+}
+.p-ring circle {
+  fill: none;
+  stroke-width: 12;
+}
+@media (max-width: 479.98px) {
+  .p-ring svg {
+    width: 144px;
+    height: 144px;
+  }
+}
+.p-ring__track {
+  stroke: color-mix(in srgb, var(--p-text) 10%, transparent);
+  stroke-linecap: butt;
+}
+.p-ring__arc {
+  /* Non validé : ardoise (4,5:1 sur la piste claire) ; validé : couleur principale, contrôlée (--p-ring-pass) */
+  stroke: var(--p-ring-fail, #5b6675);
+  stroke-linecap: round;
+  animation: p-ring-draw var(--p-motion-duration-zoom) var(--p-motion-ease-zoom);
+}
+.p-ring.is-pass .p-ring__arc {
+  stroke: var(--p-ring-pass, var(--p-primary));
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-ring__arc {
+    animation: none;
+  }
+}
+@keyframes p-ring-draw {
+  from {
+    stroke-dasharray: 0 466;
+  }
+}
+.p-ring__score {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-text);
+  white-space: nowrap;
+}
+@media (max-width: 479.98px) {
+  .p-ring__score {
+    top: 72px;
+    font-size: 38px;
+  }
+}
+.p-ring__pct {
+  font-size: 0.5em;
+}
+.p-ring__threshold-text {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--p-text) 72%, transparent);
+}
+/* MOB-01 M8 : « Module validé » en texte 14 px 600 `success`, icône award de 16 px (plus de pastille) */
+.p-quiz-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2f6a06;
+}
+.p-quiz-recap {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+}
+.p-quiz-recap li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--p-text) 4%, transparent);
+}
+.p-quiz-recap__text {
+  flex: 1;
+  min-width: 0;
+}
+.p-quiz-recap li.is-ok svg {
+  color: #2f6a06;
+}
+.p-quiz-recap li.is-ko svg {
+  color: #b0083f;
+}
+/* MOB-01 M7 : actions dans une barre collée en bas de la carte, toujours visible pendant le défilement */
+.p-quiz-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 20px calc(-1 * clamp(20px, 4vw, 32px)) calc(-1 * clamp(20px, 4vw, 32px));
+  padding: 12px clamp(20px, 4vw, 32px) clamp(16px, 3vw, 24px);
+  background: var(--p-surface);
+  border-top: 1px solid color-mix(in srgb, var(--p-text) 12%, transparent);
+  border-radius: 0 0 24px 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+/* L38-14 : « Repasser le quiz » sous « Terminer », en lien */
+.p-quiz-result .p-actions--pass {
+  flex-direction: column;
+  align-items: center;
+}
+.p-review-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 8;
+}

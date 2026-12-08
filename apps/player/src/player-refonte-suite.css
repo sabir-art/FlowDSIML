@@ -1,0 +1,95 @@
+.p-end-text {
+  width: min(420px, calc(100% - 32px));
+  border-radius: 16px;
+  padding: 24px;
+}
+.p-end-text h1 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+@media (max-width: 720px) {
+  .p-end-text {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    max-height: 80vh;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 24px;
+    z-index: 41;
+  }
+}
+
+/* PLY-06 : écrans système (lien expiré, démo introuvable, intégration refusée) dans le cadre du lecteur */
+.p-sys {
+  --p-bg: #eef2f6;
+  --p-surface: #ffffff;
+  --p-text: #080808;
+  /* Hors démo (pas de thème chargé) : couleur principale de la charte */
+  --p-primary: #a3195b;
+}
+@media (prefers-color-scheme: dark) {
+  .p-sys {
+    --p-bg: #0b0d10;
+    color: #f3f5f8;
+  }
+}
+.p-sys-card {
+  align-items: center;
+  text-align: center;
+}
+.p-sys-card h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* L13 : reprise « Bon retour » (maquette refonte/f3-suivi.html, état Reprise) */
+.p-sys-card.p-resume {
+  align-items: stretch;
+  text-align: left;
+  gap: 16px;
+  width: min(520px, 100%);
+}
+/* L12-01 : aperçu des masques (dans la démo publiée, ils sont incrustés dans l'image) */
+.p-blur--pixels {
+  backdrop-filter: blur(6px) contrast(1.2);
+  -webkit-backdrop-filter: blur(6px) contrast(1.2);
+}
+.p-blur--solid {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.p-blur--solid span {
+  font:
+    600 12px/1.2 system-ui,
+    sans-serif;
+  color: #fff;
+  mix-blend-mode: difference;
+  text-align: center;
+  padding: 0 4px;
+}
+.p-resume-mods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.p-resume-mods li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f3f5f8;
+  font-size: 15px;
+}

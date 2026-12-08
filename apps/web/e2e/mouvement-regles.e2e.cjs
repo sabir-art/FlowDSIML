@@ -30,7 +30,7 @@ const ALLOWED = [
     why: 'mouvement réduit : remise à zéro globale des durées',
   },
   {
-    file: 'apps/player/src/player.css',
+    file: 'apps/player/src/player-socle.css',
     has: '0.01ms !important',
     why: 'mouvement réduit : remise à zéro globale des durées du lecteur',
   },
