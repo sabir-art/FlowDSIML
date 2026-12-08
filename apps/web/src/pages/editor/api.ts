@@ -21,8 +21,6 @@ export const listMembers = (args: Args<'list_members'>) => supabase.rpc('list_me
 export const quizStats = (args: Args<'quiz_stats'>) => supabase.rpc('quiz_stats', args);
 export const restoreOriginalSizes = (args: Args<'restore_original_sizes'>) =>
   supabase.rpc('restore_original_sizes', args);
-export const sandboxLiveAllowed = (args: Args<'sandbox_live_allowed'>) =>
-  supabase.rpc('sandbox_live_allowed', args);
 export const saveDemoAsTemplate = (args: Args<'save_demo_as_template'>) =>
   supabase.rpc('save_demo_as_template', args);
 export const setCommentResolved = (args: Args<'set_comment_resolved'>) =>
