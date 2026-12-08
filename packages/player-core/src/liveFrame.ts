@@ -1,30 +1,34 @@
 /**
- * Sandbox v2, étape 2 (docs/tech/sandbox-v2.md §3.4 et §3.5) : lecture « vivante » d'une page capturée.
- * Les scripts gardés de la page s'exécutent, mais dans une boîte sans aucune sortie :
- *  - réseau : fetch / XHR en GET rejouent les réponses enregistrées (clé : méthode + adresse normalisée,
- *    paramètres triés) ; un GET non enregistré reçoit 404 vide (« non rejoué ») ; toute écriture
- *    (POST, PUT, PATCH, DELETE) reçoit un succès fictif et rien n'est transmis ; WebSocket, EventSource
- *    et sendBeacon sont inertes ;
- *  - stockage : localStorage, sessionStorage et document.cookie en mémoire, propres à la visite de la
- *    page ; indexedDB absent ;
+ * Lecture « vivante » d'une page capturée (D16, 08/12 : aucun script bloqué). Tous les scripts de la page
+ * s'exécutent, sans CSP, dans l'iframe à origine opaque (sandbox="allow-scripts", jamais allow-same-origin) :
+ * c'est la seule isolation, elle sépare la page du compte TutoClick de la personne qui regarde.
+ * Une origine opaque interdit à la page son stockage, son historique et beaucoup de requêtes : la couche de
+ * COMPATIBILITÉ ci-dessous la fait tourner quand même. Elle ne bloque aucun script.
+ *  - réseau : une lecture (GET) enregistrée à la capture est rejouée (clé : méthode + adresse normalisée,
+ *    paramètres triés) ; une lecture non enregistrée part vers le vrai site et, si elle échoue (CORS,
+ *    réseau), la page reçoit un 404 vide et fait avec ; une ÉCRITURE (POST, PUT, PATCH, DELETE, sendBeacon,
+ *    WebSocket) reçoit un succès fictif et n'est jamais transmise au site du client (décision du 08/12) ;
+ *    les détours (Worker, fetch d'un cadre enfant vierge) passent aussi par la couche ou restent inertes ;
+ *  - stockage : localStorage, sessionStorage et document.cookie en mémoire, propres à la visite ;
+ *    indexedDB absent ;
  *  - navigation : history et location sont virtuels (adresse d'origine de la page) ; un lien, une
  *    affectation de location ou un envoi de formulaire est transmis au lecteur ({ t: 'nav', url }), qui
- *    affiche la page capturée correspondante.
- * La CSP n'autorise que des scripts écrits dans le document et désignés par leur empreinte (le nôtre, celui
- * du cadre, ceux que l'auteur a gardés) : aucune adresse, aucun eval, connect-src 'none', images, polices
- * et styles en data: ou dans la page seulement. L'iframe garde sandbox="allow-scripts" (origine opaque).
- * Le mode inerte (htmlFrame.buildSrcdoc) reste le défaut et n'est pas modifié par ce module.
+ *    affiche la page capturée correspondante ;
+ *  - adresses : <base> vers l'adresse d'origine, pour les ressources et les morceaux chargés à la demande.
+ * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
-import { FRAME_RUNTIME, runtimeHash } from './htmlFrame';
+import { FRAME_RUNTIME } from './htmlFrame';
 
 /** Script de la page. Dans le HTML, sa place est marquée par <script data-fd-script="id"></script>. */
 export interface LiveScript {
   id: string;
   /** Code du script (écrit dans la page, ou téléchargé à la capture). */
   code: string;
-  /** Gardé par l'auteur : exécuté. Bloqué : retiré du document, mais toujours rétablissable. */
-  keep: boolean;
+  /** Ancien choix de l'auteur (avant D16). Ignoré à la lecture : tous les scripts s'exécutent. */
+  keep?: boolean;
   module?: boolean;
+  /** Script différé de la page (defer, ou async) : exécuté après la lecture du document, dans l'ordre. */
+  defer?: boolean;
   /** Origine affichée (« page », adresse d'un tiers), catégorie (§3.3). */
   source?: string;
   category?: 'page' | 'third' | 'tracking';
@@ -39,9 +43,18 @@ export interface LiveResponse {
   body: string;
 }
 
+/** Module chargé par un autre (import statique ou à la demande), servi depuis la capture (pas de CORS). */
+export interface LiveModule {
+  /** Adresse d'origine du module. */
+  url: string;
+  code: string;
+}
+
 export interface LivePage {
   /** Adresse d'origine de la page (location virtuelle). */
   url: string;
+  /** Modules importés par les scripts de la page (morceaux d'une application, chargés à la demande). */
+  modules?: LiveModule[];
   /** Document, scripts remplacés par leurs marques. */
   html: string;
   scripts: LiveScript[];
@@ -64,6 +77,14 @@ export const LIVE_SHIM = `(function () {
   var W = window, P = W.parent, D;
   try { D = JSON.parse(document.getElementById('fd-replay').textContent); } catch (e) { D = { url: 'https://page.invalid/', responses: [] }; }
   W.__fdLive = true;
+  var realFetch = W.fetch.bind(W);
+  // Modules capturés : servis par des adresses blob: (une origine opaque ne peut pas les charger du site,
+  // CORS). La carte d'imports, écrite avant tout module de la page, envoie chaque adresse d'origine vers son blob.
+  if (D.modules && D.modules.length) {
+    var map = {};
+    D.modules.forEach(function (m) { map[m.url] = URL.createObjectURL(new Blob([m.code], { type: 'text/javascript' })); });
+    document.write('<script type="importmap">' + JSON.stringify({ imports: map }) + '<\\/script>');
+  }
   var stats = { replayed: 0, unreplayed: 0, writes: 0 }, statsTimer = 0;
   function post(m) { m.fd = 1; P.postMessage(m, '*'); }
   function report() { clearTimeout(statsTimer); statsTimer = setTimeout(function () { post({ t: 'live', replayed: stats.replayed, unreplayed: stats.unreplayed, writes: stats.writes }); }, 50); }
@@ -82,17 +103,26 @@ export const LIVE_SHIM = `(function () {
   }
   var table = {};
   (D.responses || []).forEach(function (r) { table[key(r.method || 'GET', r.url)] = r; });
-  /** Réponse de la boîte : enregistrée, 404 vide, ou succès fictif d'une écriture. */
+  /** Réponse de la couche : enregistrée, succès fictif d'une écriture, ou null (lecture à tenter sur le vrai site). */
   function answer(method, u) {
     var m = String(method || 'GET').toUpperCase();
     if (m === 'GET' || m === 'HEAD') {
       var r = table[key('GET', u)];
       if (r) { stats.replayed++; report(); return { status: r.status, type: r.type, body: m === 'HEAD' ? '' : r.body }; }
       stats.unreplayed++; report();
-      return { status: 404, type: 'text/plain', body: '' };
+      return null;
     }
     stats.writes++; report();
     return m === 'DELETE' ? { status: 204, type: 'text/plain', body: '' } : { status: 200, type: 'application/json', body: '{}' };
+  }
+  var MISSING = { status: 404, type: 'text/plain', body: '' };
+  /** Lecture non enregistrée : le vrai site ; en cas d'échec, un 404 vide (la page fait avec). */
+  function live(u, m) {
+    var x = abs(u);
+    if (!x) return Promise.resolve(MISSING);
+    return realFetch(x.href, { method: m, credentials: 'omit' }).then(function (res) {
+      return res.text().then(function (t) { return { status: res.status, type: res.headers.get('content-type') || '', body: t }; });
+    }).catch(function () { return MISSING; });
   }
 
   // ----- Réseau -----
@@ -100,20 +130,22 @@ export const LIVE_SHIM = `(function () {
     var u = typeof input === 'string' || input instanceof URL ? String(input) : input && input.url;
     var m = (init && init.method) || (input && typeof input === 'object' && input.method) || 'GET';
     var a = answer(m, u);
-    var empty = a.status === 204 || a.status === 304 || String(m).toUpperCase() === 'HEAD';
-    return new Promise(function (res) {
-      setTimeout(function () { res(new Response(empty ? null : a.body, { status: a.status, headers: { 'content-type': a.type } })); }, 0);
+    var ready = a ? new Promise(function (res) { setTimeout(function () { res(a); }, 0); }) : live(u, String(m).toUpperCase());
+    return ready.then(function (r) {
+      var empty = r.status === 204 || r.status === 304 || String(m).toUpperCase() === 'HEAD';
+      return new Response(empty ? null : r.body, { status: r.status, headers: { 'content-type': r.type } });
     });
   };
-  function FakeXHR() {
-    EventTarget.call(this);
-    this.readyState = 0; this.status = 0; this.statusText = ''; this.responseText = ''; this.response = '';
-    this.responseType = ''; this.responseURL = ''; this.timeout = 0; this.withCredentials = false;
-    this._h = {}; this._m = 'GET'; this._u = '';
-    this.upload = new EventTarget();
+  // Classes : EventTarget ne s'appelle pas comme une fonction (EventTarget.call casse la page)
+  class FakeXHR extends EventTarget {
+    constructor() {
+      super();
+      this.readyState = 0; this.status = 0; this.statusText = ''; this.responseText = ''; this.response = '';
+      this.responseType = ''; this.responseURL = ''; this.timeout = 0; this.withCredentials = false;
+      this._h = {}; this._m = 'GET'; this._u = '';
+      this.upload = new EventTarget();
+    }
   }
-  FakeXHR.prototype = Object.create(EventTarget.prototype);
-  FakeXHR.prototype.constructor = FakeXHR;
   FakeXHR.UNSENT = 0; FakeXHR.OPENED = 1; FakeXHR.HEADERS_RECEIVED = 2; FakeXHR.LOADING = 3; FakeXHR.DONE = 4;
   FakeXHR.prototype._fire = function (type) {
     var ev = new Event(type);
@@ -128,8 +160,9 @@ export const LIVE_SHIM = `(function () {
   FakeXHR.prototype.getAllResponseHeaders = function () { return this._h.type ? 'content-type: ' + this._h.type + '\\r\\n' : ''; };
   FakeXHR.prototype.abort = function () { this._aborted = true; };
   FakeXHR.prototype.send = function () {
-    var x = this, a = answer(x._m, x._u);
-    setTimeout(function () {
+    var x = this, a0 = answer(x._m, x._u);
+    var ready = a0 ? new Promise(function (res) { setTimeout(function () { res(a0); }, 0); }) : live(x._u, String(x._m).toUpperCase());
+    ready.then(function (a) {
       if (x._aborted) return;
       x.status = a.status; x.statusText = a.status === 404 ? 'Not Found' : 'OK'; x._h.type = a.type;
       x.responseURL = (abs(x._u) || here).href;
@@ -138,21 +171,47 @@ export const LIVE_SHIM = `(function () {
       else x.response = a.body;
       x.readyState = 4;
       x._fire('readystatechange'); x._fire('load'); x._fire('loadend');
-    }, 0);
+    });
   };
   W.XMLHttpRequest = FakeXHR;
-  function Inert(u) {
-    EventTarget.call(this);
-    var s = this;
-    s.url = String(u); s.readyState = 0;
-    setTimeout(function () { s.readyState = 1; var ev = new Event('open'); if (typeof s.onopen === 'function') s.onopen(ev); s.dispatchEvent(ev); }, 0);
+  // WebSocket : un canal qui écrit vers le site, donc inerte (ses envois sont des écritures fictives)
+  class Inert extends EventTarget {
+    constructor(u) {
+      super();
+      var s = this;
+      s.url = String(u); s.readyState = 0;
+      setTimeout(function () { s.readyState = 1; var ev = new Event('open'); if (typeof s.onopen === 'function') s.onopen(ev); s.dispatchEvent(ev); }, 0);
+    }
   }
-  Inert.prototype = Object.create(EventTarget.prototype);
   Inert.prototype.send = function () { stats.writes++; report(); };
   Inert.prototype.close = function () { this.readyState = 3; var ev = new Event('close'); if (typeof this.onclose === 'function') this.onclose(ev); this.dispatchEvent(ev); };
   W.WebSocket = Inert;
-  W.EventSource = Inert;
-  try { Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: function () { stats.writes++; report(); return true; } }); } catch (e) {}
+  function beacon() { stats.writes++; report(); return true; }
+  try { Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: beacon }); } catch (e) {}
+  // Worker : son réseau est hors de la couche (une écriture y passerait) ; inerte, il ne répond jamais
+  class InertWorker extends EventTarget {}
+  InertWorker.prototype.postMessage = function () {};
+  InertWorker.prototype.terminate = function () {};
+  W.Worker = InertWorker; W.SharedWorker = InertWorker;
+  // Cadre enfant (about:blank) : son fetch d'origine serait un détour (certaines bibliothèques y prennent un
+  // fetch « propre »). Chrome en refuse déjà l'accès depuis une origine opaque ; si un navigateur l'ouvre, la
+  // couche réseau y est recopiée dès que la page touche le cadre
+  function arm(cw) {
+    try {
+      if (!cw || cw === W || cw.__fdArmed) return cw;
+      cw.__fdArmed = true;
+      cw.fetch = W.fetch; cw.XMLHttpRequest = FakeXHR; cw.WebSocket = Inert;
+      cw.Worker = InertWorker; cw.SharedWorker = InertWorker;
+      Object.defineProperty(cw.Navigator.prototype, 'sendBeacon', { configurable: true, value: beacon });
+    } catch (e) {}
+    return cw;
+  }
+  try {
+    var ifWin = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'contentWindow');
+    var ifDoc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'contentDocument');
+    Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', { configurable: true, get: function () { return arm(ifWin.get.call(this)); } });
+    Object.defineProperty(HTMLIFrameElement.prototype, 'contentDocument', { configurable: true, get: function () { var d = ifDoc.get.call(this); if (d) arm(d.defaultView); return d; } });
+  } catch (e) {}
 
   // ----- Stockage en mémoire, propre à la visite -----
   function Mem() { this._d = {}; }
@@ -209,7 +268,17 @@ export const LIVE_SHIM = `(function () {
       enumerable: true,
       get: function () { return here[k]; },
       set: function (v) {
-        if (k === 'hash') { here.hash = v; W.dispatchEvent(new HashChangeEvent('hashchange')); return; }
+        if (k === 'hash') {
+          // Comme un lien d'ancre dans le navigateur : nouvelle entrée d'historique, popstate puis hashchange
+          var old = here.href;
+          here.hash = v;
+          if (here.href === old) return;
+          entries = entries.slice(0, at + 1); entries.push({ url: here.href, state: null }); at++;
+          W.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+          W.dispatchEvent(new HashChangeEvent('hashchange', { oldURL: old, newURL: here.href }));
+          post({ t: 'route', url: here.href });
+          return;
+        }
         var x = new URL(here.href);
         if (k === 'href') { go(v); return; }
         x[k] = v; go(x.href);
@@ -217,9 +286,33 @@ export const LIVE_SHIM = `(function () {
     });
   });
   W.__fdLocation = loc;
+  // Fenêtre vue par les scripts de la page : la vraie, sauf location (virtuelle) ; ses méthodes natives restent
+  // liées à la vraie fenêtre (sinon « Illegal invocation »). Les routeurs lisent window.location : sans elle,
+  // ils voient about:srcdoc et n'affichent rien.
+  var bound = new Map();
+  var WP = new Proxy(W, {
+    get: function (t, k) {
+      if (k === 'location') return loc;
+      if (k === 'window' || k === 'self' || k === 'globalThis' || k === 'frames') return WP;
+      var v = Reflect.get(t, k);
+      // window[0], frames[0] : cadre enfant, armé comme par contentWindow
+      if (typeof k === 'string' && /^[0-9]+$/.test(k)) return arm(v);
+      if (typeof v === 'function' && !v.prototype && /\\[native code\\]/.test(Function.prototype.toString.call(v))) {
+        var b = bound.get(v);
+        if (!b) { b = v.bind(t); bound.set(v, b); }
+        return b;
+      }
+      return v;
+    },
+    set: function (t, k, v) { if (k === 'location') { go(v); return true; } t[k] = v; return true; },
+    has: function (t, k) { return k in t; }
+  });
+  W.__fdWindow = WP;
+  define(document, 'defaultView', { configurable: true, get: function () { return WP; } });
+  var SCOPED = { location: 1, window: 1, self: 1, globalThis: 1, frames: 1 };
   W.__fdScope = new Proxy({}, {
-    has: function (t, k) { return k === 'location'; },
-    get: function (t, k) { return k === 'location' ? loc : undefined; },
+    has: function (t, k) { return SCOPED[k] === 1; },
+    get: function (t, k) { return k === 'location' ? loc : SCOPED[k] === 1 ? WP : undefined; },
     set: function (t, k, v) { if (k === 'location') { go(v); return true; } return false; }
   });
   W.open = function () { return null; };
@@ -230,7 +323,8 @@ export const LIVE_SHIM = `(function () {
     if (!a) return;
     var href = a.getAttribute('href');
     e.preventDefault();
-    if (!href || href.charAt(0) === '#') { if (href && href.length > 1) { here.hash = href; var t = document.getElementById(href.slice(1)); if (t) t.scrollIntoView(); } return; }
+    // Ancre : le fragment change (hashchange pour les routeurs par fragment), puis défilement vers la cible
+    if (!href || href.charAt(0) === '#') { if (href && href.length > 1) { loc.hash = href; var t = document.getElementById(href.slice(1)); if (t) t.scrollIntoView(); } return; }
     if (/^(javascript|mailto|tel):/i.test(href)) return;
     go(href);
   });
@@ -293,71 +387,89 @@ export function pageKey(url: string): string {
   }
 }
 
-/** Empreinte sha256 d'un texte, au format CSP. */
-async function sha(text: string): Promise<string> {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  let bin = '';
-  for (const b of new Uint8Array(buf)) bin += String.fromCharCode(b);
-  return `'sha256-${btoa(bin)}'`;
-}
-
-/** CSP d'une page vivante : seuls les scripts désignés, aucune sortie. */
-export function liveCsp(hashes: string[]): string {
-  return [
-    "default-src 'none'",
-    'img-src data:',
-    "style-src 'unsafe-inline'",
-    'font-src data:',
-    `script-src ${hashes.join(' ')}`,
-    "connect-src 'none'",
-    "form-action 'none'",
-    "base-uri 'none'",
-    "frame-src 'none'",
-    "worker-src 'none'",
-    "media-src 'none'",
-    "object-src 'none'",
-  ].join('; ');
-}
-
-/** Corps d'un script gardé : location virtuelle (portée « with » ; constante en tête d'un module). */
+/**
+ * Corps d'un script : fenêtre et location virtuelles. Script classique : portée « with » (ses var restent
+ * globales). Module : constantes en tête (un module est strict, « with » y est interdit).
+ */
 export function wrapScript(s: LiveScript): string {
   // Un </script> écrit dans le code fermerait la balise : on le coupe (sans changer le sens en JS)
   const code = s.code.replace(/<\/(script)/gi, '<\\/$1');
-  return s.module
-    ? `const location = window.__fdLocation;\n${code}`
-    : `with (window.__fdScope) {\n${code}\n}`;
+  return s.module ? modulePrelude(code) + code : `with (window.__fdScope) {\n${code}\n}`;
+}
+
+/**
+ * En-tête d'un module : fenêtre et location virtuelles en constantes de module (un module est strict, « with »
+ * y est interdit). Un nom que le module déclare lui-même n'est pas redéclaré (erreur de syntaxe sinon).
+ */
+export function modulePrelude(code: string): string {
+  const own = (n: string) => new RegExp(`\\b(?:var|let|const|function|class)\\s+${n}\\b`).test(code);
+  const parts = [
+    own('window') ? '' : 'window = globalThis.__fdWindow',
+    own('self') ? '' : 'self = globalThis.__fdWindow',
+    own('location') ? '' : 'location = globalThis.__fdLocation',
+  ].filter(Boolean);
+  return parts.length ? `const ${parts.join(', ')};\n` : '';
+}
+
+/**
+ * Adresses des imports d'un module rendues absolues (base : l'adresse d'origine du module). Un module servi par
+ * une adresse blob: ne sait pas résoudre « ./morceau.js » ; une fois absolue, la carte d'imports la trouve.
+ */
+export function absoluteImports(code: string, base: string): string {
+  const abs = (spec: string) => {
+    try {
+      return new URL(spec, base).href;
+    } catch {
+      return spec;
+    }
+  };
+  return code.replace(
+    /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'])((?:\.{1,2})?\/[^"'\n]+)\2/g,
+    (_m, pre: string, q: string, spec: string) => `${pre}${q}${abs(spec)}${q}`,
+  );
 }
 
 const jsonInScript = (v: unknown) =>
   JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
+const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
 /**
- * Document srcdoc d'une page vivante : CSP et données de rejeu en tête, environnement factice avant tout,
- * scripts gardés à leur place, script du cadre en fin de corps. Un script bloqué est retiré (il reste
- * dans LivePage.scripts, donc rétablissable sans recapture).
+ * Document srcdoc d'une page vivante : adresse de base et données de rejeu en tête, couche de compatibilité
+ * avant tout, chaque script de la page à sa place, script du cadre en fin de corps. Aucune CSP : aucun script
+ * n'est bloqué (D16). Seules les balises <script> sans marque (jamais attendues après la capture) sont retirées.
  */
 export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
-  const kept = new Map(page.scripts.filter((s) => s.keep).map((s) => [s.id, s]));
-  const bodies = new Map<string, string>();
-  for (const [id, s] of kept) bodies.set(id, wrapScript(s));
-  const hashes = [await sha(LIVE_SHIM), await runtimeHash()];
-  for (const b of bodies.values()) hashes.push(await sha(b));
-  const data = jsonInScript({ url: page.url, responses: page.responses });
+  const byId = new Map(page.scripts.map((s) => [s.id, s]));
+  const modules = (page.modules ?? []).map((m) => ({
+    url: m.url,
+    code: modulePrelude(m.code) + absoluteImports(m.code, m.url),
+  }));
   const head =
-    `<meta http-equiv="Content-Security-Policy" content="${liveCsp(hashes)}">` +
+    `<base href="${attr(page.url)}">` +
     '<meta name="referrer" content="no-referrer">' +
-    `<script type="application/json" id="fd-replay">${data}</script>` +
+    `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules })}</script>` +
     `<script>${LIVE_SHIM}</script>`;
-  // Les scripts non marqués (jamais attendus après la capture) sont retirés, comme en mode inerte
-  let doc = page.html.replace(/<meta[^>]+http-equiv[^>]*>/gi, '');
+  // Les <base> et meta http-equiv de la page sont retirés : la nôtre donne l'adresse d'origine
+  let doc = page.html.replace(/<meta[^>]+http-equiv[^>]*>/gi, '').replace(/<base\b[^>]*>/gi, '');
+  // Scripts différés (defer, async) : en fin de corps, dans leur ordre, comme le navigateur les exécute
+  const later: string[] = [];
   doc = doc.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string) => {
     const id = /\bdata-fd-script="([^"]+)"/.exec(attrs)?.[1];
-    const body = id ? bodies.get(id) : undefined;
-    if (body === undefined) return '';
-    return kept.get(id!)!.module ? `<script type="module">${body}</script>` : `<script>${body}</script>`;
+    const s = id ? byId.get(id) : undefined;
+    if (!s) return '';
+    const body = wrapScript(
+      s.module && /^https?:/.test(s.source ?? '') ? { ...s, code: absoluteImports(s.code, s.source!) } : s,
+    );
+    const tag = s.module ? `<script type="module">${body}</script>` : `<script>${body}</script>`;
+    if (s.defer && !s.module) {
+      later.push(tag);
+      return '';
+    }
+    return tag;
   });
   doc = /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc;
-  const runtime = `<script>${FRAME_RUNTIME}</script>`;
+  const runtime = later.join('') + `<script>${FRAME_RUNTIME}</script>`;
   return /<\/body\s*>/i.test(doc)
     ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => runtime + m)
     : doc + runtime;

@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { buildSrcdoc } from './htmlFrame';
-import { LIVE_SHIM, buildLiveSrcdoc, liveCsp, wrapScript, type LivePage } from './liveFrame';
+import {
+  LIVE_SHIM,
+  absoluteImports,
+  buildLiveSrcdoc,
+  modulePrelude,
+  wrapScript,
+  type LivePage,
+} from './liveFrame';
 
 const page = (over: Partial<LivePage> = {}): LivePage => ({
   url: 'https://site.example/app/clients?b=2&a=1',
   html:
-    '<!doctype html><html><head><title>T</title></head><body><h1>Page</h1>' +
+    '<!doctype html><html><head><title>T</title><base href="https://ailleurs.example/">' +
+    '<meta http-equiv="refresh" content="0;url=https://ailleurs.example/"></head><body><h1>Page</h1>' +
     '<script data-fd-script="s1"></script><script data-fd-script="s2"></script>' +
     '<script>alert("non marqué")</script></body></html>',
   scripts: [
@@ -16,48 +24,124 @@ const page = (over: Partial<LivePage> = {}): LivePage => ({
   ...over,
 });
 
-const cspOf = (doc: string) => /Content-Security-Policy" content="([^"]+)"/.exec(doc)![1]!;
-
-describe('Sandbox v2 : lecture vivante (liveFrame)', () => {
-  it('l’environnement factice est du JavaScript valide', () => {
+describe('Lecture vivante (liveFrame), D16 : aucun script bloqué', () => {
+  it('la couche de compatibilité est du JavaScript valide', () => {
     expect(() => new Function(LIVE_SHIM)).not.toThrow();
+    // Jamais « </script> » dans son texte : il fermerait la balise qui la contient
+    expect(LIVE_SHIM).not.toMatch(/<\/script/i);
   });
 
-  it('CSP : aucune sortie, aucun eval, aucune adresse de script', () => {
-    const c = liveCsp(["'sha256-abc'"]);
-    expect(c).toContain("default-src 'none'");
-    expect(c).toContain("connect-src 'none'");
-    expect(c).toContain("form-action 'none'");
-    expect(c).toContain("frame-src 'none'");
-    expect(c).toContain("worker-src 'none'");
-    expect(c).toContain('img-src data:;');
-    const script = /script-src ([^;]+)/.exec(c)![1]!;
-    expect(script).toBe("'sha256-abc'");
-    expect(c).not.toMatch(/unsafe-eval|https:|http:/);
+  it('la couche s’exécute : faux XMLHttpRequest et WebSocket construits (EventTarget en classe)', () => {
+    // Environnement minimal : la couche remplace le réseau, le stockage et l’historique de cette fenêtre
+    const listeners: Array<() => void> = [];
+    const win: Record<string, unknown> = {
+      parent: { postMessage: () => undefined },
+      fetch: () => Promise.resolve(new Response('')),
+      addEventListener: () => listeners.push(() => undefined),
+      dispatchEvent: () => true,
+      history: {},
+    };
+    const doc = {
+      getElementById: () => ({
+        textContent: JSON.stringify({ url: 'https://site.example/', responses: [] }),
+      }),
+      addEventListener: () => undefined,
+      write: () => undefined,
+    };
+    const run = new Function(
+      'window',
+      'document',
+      'EventTarget',
+      'Event',
+      'Navigator',
+      `${LIVE_SHIM.replace(/^\(function \(\) \{/, '').replace(/\}\)\(\);$/, '')}; return window;`,
+    );
+    const w = run(win, doc, EventTarget, Event, function Navigator() {}) as Record<
+      string,
+      new (u?: string) => EventTarget
+    >;
+    expect(() => new w.XMLHttpRequest!()).not.toThrow();
+    expect(new w.XMLHttpRequest!()).toBeInstanceOf(EventTarget);
+    expect(() => new w.WebSocket!('wss://site.example/')).not.toThrow();
   });
 
-  it('scripts : le gardé s’exécute à sa place, le bloqué et le non marqué sont retirés', async () => {
+  it('aucune CSP ; adresse de base vers la page d’origine ; tous les scripts marqués s’exécutent', async () => {
     const doc = await buildLiveSrcdoc(page());
+    expect(doc).not.toContain('Content-Security-Policy');
+    expect(doc).toContain('<base href="https://site.example/app/clients?b=2&amp;a=1">');
+    // La <base> et la meta http-equiv de la page sont retirées (la nôtre donne l’adresse d’origine)
+    expect(doc).not.toContain('ailleurs.example');
     expect(doc).toContain('with (window.__fdScope) {\ndocument.title = location.pathname;\n}');
-    expect(doc).not.toContain('console.log("tiers")');
+    // Le script que l’auteur avait « bloqué » avant D16 s’exécute aussi
+    expect(doc).toContain('console.log("tiers")');
+    // Une balise sans marque n’a jamais été capturée comme script de la page : retirée
     expect(doc).not.toContain('non marqué');
-    // Ordre : CSP, données, environnement, puis le reste du document ; script du cadre en fin de corps
-    expect(doc.indexOf('Content-Security-Policy')).toBeLessThan(doc.indexOf('id="fd-replay"'));
+    // Ordre : base, données, couche, puis la page ; script du cadre en fin de corps
+    expect(doc.indexOf('<base')).toBeLessThan(doc.indexOf('id="fd-replay"'));
     expect(doc.indexOf('id="fd-replay"')).toBeLessThan(doc.indexOf('W.__fdLive = true'));
     expect(doc.lastIndexOf('</body>')).toBeGreaterThan(doc.indexOf('<h1>Page</h1>'));
   });
 
-  it('CSP : une empreinte par script exécuté (environnement, cadre, gardé), rien d’autre', async () => {
-    const doc = await buildLiveSrcdoc(page());
-    const hashes = /script-src ([^;]+)/.exec(cspOf(doc))![1]!.split(' ');
-    expect(hashes).toHaveLength(3);
-    expect(hashes.every((h) => /^'sha256-[A-Za-z0-9+/=]+'$/.test(h))).toBe(true);
-    // Rétablir le script bloqué ajoute son empreinte, sans recapture
-    const s2 = page();
-    s2.scripts[1]!.keep = true;
-    const doc2 = await buildLiveSrcdoc(s2);
-    expect(/script-src ([^;]+)/.exec(cspOf(doc2))![1]!.split(' ')).toHaveLength(4);
-    expect(doc2).toContain('console.log("tiers")');
+  it('script différé (defer) : en fin de corps, après la page, avant le script du cadre', async () => {
+    const doc = await buildLiveSrcdoc(
+      page({
+        html: '<html><head><script data-fd-script="s1"></script></head><body><div id="root"></div></body></html>',
+        scripts: [{ id: 's1', code: 'monter(root)', defer: true }],
+      }),
+    );
+    expect(doc.indexOf('monter(root)')).toBeGreaterThan(doc.indexOf('<div id="root">'));
+    expect(doc.indexOf('monter(root)')).toBeLessThan(doc.lastIndexOf('</body>'));
+  });
+
+  it('modules : servis depuis la capture (carte d’imports), imports rendus absolus, fenêtre virtuelle en tête', async () => {
+    const doc = await buildLiveSrcdoc(
+      page({
+        html: '<html><head><script data-fd-script="s1"></script></head><body></body></html>',
+        scripts: [
+          {
+            id: 's1',
+            code: 'import{a}from"./chunk-a.js";import("./b.js")',
+            module: true,
+            source: 'https://site.example/assets/main.js',
+          },
+        ],
+        modules: [
+          { url: 'https://site.example/assets/chunk-a.js', code: 'export const a=window.location.pathname;' },
+        ],
+      }),
+    );
+    expect(doc).toContain('<script type="module">');
+    expect(doc).toContain('from"https://site.example/assets/chunk-a.js"');
+    expect(doc).toContain('import("https://site.example/assets/b.js")');
+    const data = JSON.parse(/id="fd-replay">([\s\S]*?)<\/script>/.exec(doc)![1]!);
+    expect(data.modules).toEqual([
+      {
+        url: 'https://site.example/assets/chunk-a.js',
+        code:
+          'const window = globalThis.__fdWindow, self = globalThis.__fdWindow, location = globalThis.__fdLocation;\n' +
+          'export const a=window.location.pathname;',
+      },
+    ]);
+  });
+
+  it('imports absolus : relatifs et depuis la racine ; adresses complètes et noms de paquets inchangés', () => {
+    const base = 'https://site.example/assets/main.js';
+    expect(absoluteImports('import"./x.js";export*from"../y.js";import("/z.js")', base)).toBe(
+      'import"https://site.example/assets/x.js";export*from"https://site.example/y.js";import("https://site.example/z.js")',
+    );
+    expect(absoluteImports('import"https://cdn.example/a.js";import"react"', base)).toBe(
+      'import"https://cdn.example/a.js";import"react"',
+    );
+  });
+
+  it('en-tête de module : un nom que le module déclare lui-même n’est pas redéclaré', () => {
+    expect(modulePrelude('x()')).toBe(
+      'const window = globalThis.__fdWindow, self = globalThis.__fdWindow, location = globalThis.__fdLocation;\n',
+    );
+    expect(modulePrelude('const self = this; let location = 1;')).toBe(
+      'const window = globalThis.__fdWindow;\n',
+    );
+    expect(wrapScript({ id: 'c', code: 'a = "</script>"' })).not.toContain('</script>');
   });
 
   it('données de rejeu : « </script> » d’une réponse ne ferme pas la balise', async () => {
@@ -73,14 +157,7 @@ describe('Sandbox v2 : lecture vivante (liveFrame)', () => {
     expect(JSON.parse(data).responses[0].body).toBe('</script><b>x</b>');
   });
 
-  it('module : location virtuelle en constante ; « </script> » du code coupé', () => {
-    expect(wrapScript({ id: 'm', code: 'x()', keep: true, module: true })).toBe(
-      'const location = window.__fdLocation;\nx()',
-    );
-    expect(wrapScript({ id: 'c', code: 'a = "</script>"', keep: true })).not.toContain('</script>');
-  });
-
-  it('le mode inerte n’est pas touché', async () => {
+  it('la copie fixe (canevas d’édition) reste sans scripts', async () => {
     const inert = await buildSrcdoc(
       '<html><head></head><body><script>scriptDeLaPageInerte()</script></body></html>',
     );
