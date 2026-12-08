@@ -7159,7 +7159,14 @@
       "start": "L’assistant répond…",
       "done": "Réponse terminée",
       "stopped": "Réponse arrêtée",
-      "tooLong": "Réponse trop longue : elle a été coupée."
+      "tooLong": "Réponse trop longue : elle a été coupée.",
+      "plan_one": "Plan proposé : {{count}} action. Rien n’est modifié avant « Lancer le plan ».",
+      "plan_other": "Plan proposé : {{count}} actions. Rien n’est modifié avant « Lancer le plan ».",
+      "summary_one": "{{count}} action faite.",
+      "summary_other": "{{count}} actions faites.",
+      "summaryIgnored_one": "Actions faites : {{done}} · ignorée : {{count}}.",
+      "summaryIgnored_other": "Actions faites : {{done}} · ignorées : {{count}}.",
+      "undone": "Modifications annulées."
     },
     "searching": "Recherche dans l’aide…",
     "source": "D’après l’aide : {{titles}}",
@@ -7207,6 +7214,106 @@
       "PROVIDER": "L’assistant n’a pas pu répondre. Réessayez."
     },
     "log": "Conversation avec l’assistant",
-    "other": "Autre…"
+    "other": "Autre…",
+    "plan": {
+      "title_one": "Plan · {{count}} action",
+      "title_other": "Plan · {{count}} actions",
+      "confirm": "Confirmation",
+      "launch": "Lancer le plan",
+      "edit": "Modifier la demande",
+      "launched": "Plan lancé.",
+      "declined": "Plan abandonné. Rien n’a été modifié."
+    },
+    "act": {
+      "title_one": "{{count}} modification",
+      "title_other": "{{count}} modifications",
+      "details": "Détails",
+      "hide": "Masquer",
+      "where": {
+        "texts_one": "{{count}} texte",
+        "texts_other": "{{count}} textes",
+        "bubble": "Bulle {{n}}",
+        "cta": "Bouton d’action"
+      },
+      "on": "Activée",
+      "off": "Désactivée",
+      "empty": "(vide)",
+      "placement": {
+        "auto": "Auto",
+        "top": "Haut",
+        "bottom": "Bas",
+        "left": "Gauche",
+        "right": "Droite"
+      },
+      "field": {
+        "title": "Titre",
+        "body": "Texte",
+        "buttonLabel": "Bouton principal",
+        "placement": "Placement",
+        "pulse": "Pulsation",
+        "ctaLabel": "Libellé du bouton",
+        "ctaDestination": "Adresse du bouton",
+        "pauseTitle": "Titre de la pause",
+        "pauseBody": "Texte de la pause"
+      },
+      "before": "Avant :",
+      "after": "Après :",
+      "state": {
+        "pending": "En attente",
+        "running": "En cours",
+        "done": "Faite",
+        "failed": "Échouée",
+        "cancelled": "Annulée",
+        "declined": "Ignorée"
+      },
+      "sum": {
+        "done_one": "{{count}} faite",
+        "done_other": "{{count}} faites",
+        "running_one": "{{count}} en cours",
+        "running_other": "{{count}} en cours",
+        "failed_one": "{{count}} échouée",
+        "failed_other": "{{count}} échouées",
+        "pending_one": "{{count}} en attente",
+        "pending_other": "{{count}} en attente",
+        "cancelled_one": "{{count}} annulée",
+        "cancelled_other": "{{count}} annulées",
+        "declined_one": "{{count}} ignorée",
+        "declined_other": "{{count}} ignorées"
+      },
+      "tool": {
+        "set_texts": "Textes réécrits",
+        "set_step": "Étape modifiée",
+        "set_hotspot": "Bulle modifiée",
+        "set_cta": "Bouton d’action modifié",
+        "default": "Modification"
+      },
+      "apply": "Appliquer",
+      "applyAll": "Tout appliquer",
+      "ignore": "Ignorer",
+      "undoAll": "Tout annuler",
+      "error": {
+        "OUT_OF_PLAN": "Hors du plan lancé : elle n’a pas été faite.",
+        "UNKNOWN_TARGET": "Cet élément n’existe plus dans la démo.",
+        "BAD_INPUT": "La modification proposée n’est pas valide.",
+        "BAD_URL": "Adresse refusée : seules les adresses https sont acceptées.",
+        "NO_CHANGE": "Rien à changer : c’est déjà le cas.",
+        "NOT_YET": "Je ne sais pas encore faire cette modification.",
+        "generic": "La modification n’a pas pu être faite."
+      },
+      "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
+      "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
+      "save": {
+        "saving": "Enregistrement…",
+        "saved": "Enregistré",
+        "retry": "Non enregistré · nouvel essai automatique"
+      },
+      "fieldOf": "{{field}} :"
+    },
+    "history": {
+      "set_texts": "Textes réécrits",
+      "set_step": "Étape modifiée",
+      "set_hotspot": "Bulle modifiée",
+      "set_cta": "Bouton d’action modifié"
+    }
   }
 }

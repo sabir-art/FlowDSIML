@@ -1,5 +1,6 @@
 import type { agent } from '@flowdsiml/core';
 import { runReadTool, type DemoSnapshot } from './agentTools';
+import { EDIT_TOOLS, type Edit } from './agentEdits';
 
 /**
  * AGENT-01 A2b : état affiché d'une conversation avec l'agent (AGENT-01 §5, docs/tech/assistant-agent.md §5.1 bis,
@@ -16,17 +17,51 @@ export type Item =
   /** Carte d'un outil de lecture (« Prépare : … ») ; `state` suit l'exécution. */
   | { kind: 'card'; cardId: string; tool: string; state: 'running' | 'done' | 'failed' }
   | { kind: 'question'; text: string; choices: string[]; answered: boolean }
+  /** Plan d'une tâche en plusieurs actions (A3a) : rien n'est modifié avant « Lancer le plan ». */
+  | {
+      kind: 'plan';
+      cardId: string;
+      lines: PlanLine[];
+      checked: boolean[];
+      state: 'waiting' | 'launched' | 'declined';
+    }
+  /** Carte d'actions d'une demande (planche HD : `act`) : une ligne par modification, enregistrement en pied. */
+  | { kind: 'act'; req: number; rows: ActRow[]; save: SaveMark }
   | { kind: 'stopped' }
   | { kind: 'error'; code: string; retryable: boolean };
+
+export interface PlanLine {
+  tool: string;
+  target: string;
+  label: string;
+  /** Ligne qui demandera une confirmation (classe C) : icône bouclier et « Confirmation ». */
+  confirm: boolean;
+}
+/** État d'une modification : en attente de « Appliquer », en cours, faite, échouée, annulée, ignorée. */
+export type RowState = 'pending' | 'running' | 'done' | 'failed' | 'cancelled' | 'declined';
+export interface ActRow {
+  cardId: string;
+  tool: string;
+  state: RowState;
+  edit?: Edit;
+  /** Raison d'un échec (clé `agent.act.error.*`). */
+  error?: string;
+  /** Champs modifiés depuis par la personne, gardés à l'annulation. */
+  kept?: number;
+}
+/** Enregistrement de la carte : en cours, confirmé, ou refusé avec nouvel essai automatique. */
+export type SaveMark = 'saving' | 'saved' | 'retry' | null;
 
 export interface AgentView {
   items: Item[];
   busy: boolean;
+  /** Numéro de la demande en cours (une carte d'actions par demande). */
+  req: number;
   /** Dernière annonce de la région polie (§5.4) : clé i18n et valeurs, jamais un morceau de texte. */
-  announce: { key: string; n: number } | null;
+  announce: { key: string; n: number; params?: Record<string, number | string> } | null;
 }
 
-export const EMPTY_VIEW: AgentView = { items: [], busy: false, announce: null };
+export const EMPTY_VIEW: AgentView = { items: [], busy: false, req: 0, announce: null };
 
 const lastReply = (items: Item[]) => {
   for (let i = items.length - 1; i >= 0; i--) {
@@ -37,7 +72,11 @@ const lastReply = (items: Item[]) => {
   return -1;
 };
 /** Annonce : `n` change à chaque fois pour qu'une même phrase soit relue. */
-const say = (v: AgentView, key: string): AgentView['announce'] => ({ key, n: (v.announce?.n ?? 0) + 1 });
+const say = (v: AgentView, key: string, params?: Record<string, number | string>): AgentView['announce'] => ({
+  key,
+  n: (v.announce?.n ?? 0) + 1,
+  ...(params ? { params } : {}),
+});
 
 export function reduce(v: AgentView, e: Event): AgentView {
   const items = [...v.items];
@@ -69,6 +108,10 @@ export function reduce(v: AgentView, e: Event): AgentView {
       return { ...v, items };
     }
     case 'card':
+      // Modification : une ligne de la carte d'actions de la demande ; plan : affiché à l'arrivée de son entrée
+      if (EDIT_TOOLS.has(e.tool))
+        return withRow({ ...v, items }, { cardId: e.cardId, tool: e.tool, state: 'running' });
+      if (e.tool === 'propose_plan') return { ...v, items };
       items.push({ kind: 'card', cardId: e.cardId, tool: e.tool, state: 'running' });
       return { ...v, items };
     case 'question':
@@ -79,12 +122,20 @@ export function reduce(v: AgentView, e: Event): AgentView {
       if (r >= 0)
         items[r] = { ...(items[r] as Extract<Item, { kind: 'reply' }>), done: e.stopReason !== 'tool_use' };
       const finished = e.stopReason !== 'tool_use';
+      // Bilan de la demande (§5) : « 4 actions faites · 1 ignorée », sinon la fin de la réponse
+      const act = actOf(items, v.req);
+      const done = act ? act.rows.filter((x) => x.state === 'done').length : 0;
+      const declined = act ? act.rows.filter((x) => x.state === 'declined').length : 0;
       return {
         ...v,
         items,
         busy: !finished,
         announce: finished
-          ? say(v, e.stopReason === 'max_tokens' ? 'agent.announce.tooLong' : 'agent.announce.done')
+          ? act && (done || declined)
+            ? declined
+              ? say(v, 'agent.announce.summaryIgnored', { count: declined, done })
+              : say(v, 'agent.announce.summary', { count: done })
+            : say(v, e.stopReason === 'max_tokens' ? 'agent.announce.tooLong' : 'agent.announce.done')
           : v.announce,
       };
     }
@@ -107,7 +158,85 @@ export function sending(v: AgentView, text: string): AgentView {
     ...v,
     items: [...v.items, { kind: 'user', text }],
     busy: true,
+    req: v.req + 1,
     announce: say(v, 'agent.announce.start'),
+  };
+}
+
+// ===== Carte d'actions et plan (A3a, AGENT-01 §2.2 et §5, planche HD `act`) =====
+const actOf = (items: Item[], req: number) =>
+  items.find((it): it is Extract<Item, { kind: 'act' }> => it.kind === 'act' && it.req === req);
+
+/** Ajoute (ou remplace) une ligne dans la carte d'actions de la demande en cours ; la carte naît à la 1re ligne. */
+export function withRow(v: AgentView, row: ActRow): AgentView {
+  const items = [...v.items];
+  const i = items.findIndex((it) => it.kind === 'act' && it.req === v.req);
+  if (i < 0) items.push({ kind: 'act', req: v.req, rows: [row], save: null });
+  else {
+    const act = items[i] as Extract<Item, { kind: 'act' }>;
+    const at = act.rows.findIndex((r) => r.cardId === row.cardId);
+    items[i] = { ...act, rows: at < 0 ? [...act.rows, row] : act.rows.map((r, k) => (k === at ? row : r)) };
+  }
+  return { ...v, items };
+}
+
+/** Met à jour une ligne, où qu'elle soit (Annuler d'une demande précédente, Ctrl + Z). */
+export function patchRow(v: AgentView, cardId: string, patch: Partial<ActRow>): AgentView {
+  return {
+    ...v,
+    items: v.items.map((it) =>
+      it.kind === 'act' && it.rows.some((r) => r.cardId === cardId)
+        ? { ...it, rows: it.rows.map((r) => (r.cardId === cardId ? { ...r, ...patch } : r)) }
+        : it,
+    ),
+  };
+}
+
+/** Enregistrement de la carte qui contient cette ligne. */
+export function markSave(v: AgentView, cardId: string, save: SaveMark): AgentView {
+  return {
+    ...v,
+    items: v.items.map((it) =>
+      it.kind === 'act' && it.rows.some((r) => r.cardId === cardId) ? { ...it, save } : it,
+    ),
+  };
+}
+
+/** Cartes en « nouvel essai automatique » : enregistrées dès que la file de l'éditeur est vide. */
+export function savedAll(v: AgentView): AgentView {
+  return v.items.some((it) => it.kind === 'act' && it.save === 'retry')
+    ? {
+        ...v,
+        items: v.items.map((it) =>
+          it.kind === 'act' && it.save === 'retry' ? { ...it, save: 'saved' } : it,
+        ),
+      }
+    : v;
+}
+
+/** Lignes d'un plan proposé par le modèle, bornées ; `confirm` d'après la classe de l'outil. */
+export function planLines(input: Record<string, unknown>, isConfirm: (tool: string) => boolean): PlanLine[] {
+  const steps = Array.isArray(input.steps) ? input.steps.slice(0, 25) : [];
+  return steps.map((x) => {
+    const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    const tool = String(o.tool ?? '').slice(0, 64);
+    return {
+      tool,
+      target: String(o.target ?? '').slice(0, 120),
+      label: String(o.label ?? '').slice(0, 300),
+      confirm: isConfirm(tool),
+    };
+  });
+}
+
+export function patchPlan(
+  v: AgentView,
+  cardId: string,
+  patch: Partial<Extract<Item, { kind: 'plan' }>>,
+): AgentView {
+  return {
+    ...v,
+    items: v.items.map((it) => (it.kind === 'plan' && it.cardId === cardId ? { ...it, ...patch } : it)),
   };
 }
 

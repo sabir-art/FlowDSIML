@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, FileText, History, Search, Sparkles, TriangleAlert } from 'lucide-react';
 import type { OrbState } from '@flowdsiml/orb';
-import type { agent } from '@flowdsiml/core';
+import { agent as core, type agent } from '@flowdsiml/core';
 import { Composer } from '@flowdsiml/ui';
 import { Orb } from '../components/Orb';
 import { useAuth } from '../auth/AuthProvider';
@@ -16,8 +16,12 @@ import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
 import { parseReply, type Inline } from './agentReply';
-import { useAgentRun } from './useAgentRun';
-import type { Item } from './agentRun';
+import { useAgentRun, type Decision } from './useAgentRun';
+import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
+import { planEdit, undoPatches, type Edit } from './agentEdits';
+import { ActCard, PlanCard } from './AgentActions';
+import { logAgentAction } from './api';
+import { json } from '../pages/editor/useDemoEditor';
 import type { DemoSnapshot } from './agentTools';
 import { useBlockText } from './AiWrite';
 import './agent.css';
@@ -77,10 +81,78 @@ export function AgentPanel({
     }),
     [editor],
   );
-  const { view, send, stop } = useAgentRun(
-    { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot },
+  // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
+  const editorRef = useRef(editor);
+  editorRef.current = editor;
+  const { user } = useAuth();
+  const exec = useMemo(
+    () => ({
+      plan: (tool: string, input: Record<string, unknown>) => planEdit(tool, input, editorRef.current),
+      apply: async (edit: Edit, cardId: string, runId: string | null) => {
+        const ed = editorRef.current;
+        const saved = await ed.agentApply(edit.changes, cardId);
+        // Journal de la démo (§2.6) : l'action, sa cible et l'avant / après ; un échec n'empêche pas la modification
+        if (user && ed.demo)
+          void logAgentAction({
+            demo_id: ed.demo.id,
+            workspace_id: ed.demo.workspace_id,
+            user_id: user.id,
+            run_id: runId,
+            tool: edit.tool,
+            summary_key: `agent.history.${edit.tool}`,
+            summary_params: { step: edit.step, bubble: edit.bubble ?? null, count: edit.count },
+            before: json(edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.before }))),
+            after: json(edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.after }))),
+          }).then(() => undefined);
+        return saved;
+      },
+      isConfirm: (tool: string) => core.AGENT_TOOLS.find((x) => x.name === tool)?.base === 'C',
+    }),
+    [user],
+  );
+  const { view, setView, send, stop, decide } = useAgentRun(
+    { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot, exec },
     onEvent,
   );
+  // Ctrl + Z / Ctrl + Maj + Z d'une modification de l'assistant : sa ligne passe à « Annulée » ou revient à « Faite »
+  useEffect(() => {
+    const ed = editorRef.current;
+    ed.onAgentHistory((tag, undone) =>
+      setView((v) => patchRow(v, tag, { state: undone ? 'cancelled' : 'done' })),
+    );
+    return () => ed.onAgentHistory(null);
+  }, [setView]);
+  // « Non enregistré · nouvel essai automatique » : la carte passe à « Enregistré » dès que la file de l'éditeur est vide
+  useEffect(() => {
+    if (editor.saveState === 'saved') setView(savedAll);
+  }, [editor.saveState, setView]);
+  /** « Tout annuler » d'une carte : ses modifications faites, de la dernière à la première ; conflits sautés (§1.6). */
+  const undo = async (rows: ActRow[]) => {
+    for (const r of [...rows].reverse()) {
+      if (r.state !== 'done' || !r.edit) continue;
+      const ed = editorRef.current;
+      const { patches, skipped } = undoPatches(r.edit.changes, (table, id) => ed.agentRow(table, id));
+      setView((v) => patchRow(v, r.cardId, { state: 'cancelled', kept: skipped }));
+      await ed.agentRevert(patches, r.cardId);
+    }
+    setView((v) => ({ ...v, announce: { key: 'agent.announce.undone', n: (v.announce?.n ?? 0) + 1 } }));
+    input.current?.focus();
+  };
+  const lastAsk = [...view.items].reverse().find((it) => it.kind === 'user');
+  const actions = {
+    decide,
+    undo: (rows: ActRow[]) => void undo(rows),
+    toggleLine: (cardId: string, line: number) =>
+      setView((v) => {
+        const plan = v.items.find((it) => it.kind === 'plan' && it.cardId === cardId);
+        if (!plan || plan.kind !== 'plan') return v;
+        return patchPlan(v, cardId, { checked: plan.checked.map((c, i) => (i === line ? !c : c)) });
+      }),
+    editRequest: () => {
+      if (lastAsk?.kind === 'user') setDraft(lastAsk.text);
+      input.current?.focus();
+    },
+  };
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [view.items]);
@@ -104,7 +176,7 @@ export function AgentPanel({
   const announce = view.announce
     ? view.announce.key.startsWith('q:')
       ? view.announce.key.slice(2)
-      : t(view.announce.key, { defaultValue: t('agent.error.generic') })
+      : t(view.announce.key, { ...view.announce.params, defaultValue: t('agent.error.generic') })
     : '';
 
   return (
@@ -142,6 +214,7 @@ export function AgentPanel({
             mention={mention}
             onChoice={(c) => submit(c)}
             onOther={() => input.current?.focus()}
+            actions={actions}
             busy={view.busy}
           />
         ))}
@@ -277,6 +350,7 @@ function AgentItem({
   mention,
   onChoice,
   onOther,
+  actions,
   busy,
 }: {
   item: Item;
@@ -284,6 +358,12 @@ function AgentItem({
   onChoice: (c: string) => void;
   /** « Autre… » : la personne écrit sa réponse dans le champ (la question reste affichée). */
   onOther: () => void;
+  actions: {
+    decide: (cardId: string, d: Decision) => void;
+    undo: (rows: ActRow[]) => void;
+    toggleLine: (cardId: string, line: number) => void;
+    editRequest: () => void;
+  };
   busy: boolean;
 }) {
   const { t } = useTranslation();
@@ -352,6 +432,17 @@ function AgentItem({
           )}
         </div>
       );
+    case 'plan':
+      return (
+        <PlanCard
+          item={item}
+          onDecide={(d) => actions.decide(item.cardId, d)}
+          onToggle={(line) => actions.toggleLine(item.cardId, line)}
+          onEditRequest={actions.editRequest}
+        />
+      );
+    case 'act':
+      return <ActCard item={item} onDecide={actions.decide} onUndo={actions.undo} />;
     case 'stopped':
       return <p className="ai-ag-note">{t('agent.stopped')}</p>;
     case 'error':

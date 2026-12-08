@@ -1,8 +1,20 @@
 import { useCallback, useRef, useState } from 'react';
 import type { agent } from '@flowdsiml/core';
 import { agentTurn, type AgentMessage } from './agentClient';
-import { EMPTY_VIEW, answerBlocks, cardDone, reduce, sending, toolResults, type AgentView } from './agentRun';
-import type { DemoSnapshot } from './agentTools';
+import {
+  EMPTY_VIEW,
+  answerBlocks,
+  cardDone,
+  markSave,
+  patchPlan,
+  patchRow,
+  planLines,
+  reduce,
+  sending,
+  type AgentView,
+} from './agentRun';
+import { runReadTool, type DemoSnapshot } from './agentTools';
+import { EDIT_TOOLS, type Edit, type EditResult } from './agentEdits';
 import type { AiModelChoice, EffortLevel } from '../lib/ai';
 
 /**
@@ -19,7 +31,26 @@ export interface AgentRunConfig {
   effort: EffortLevel;
   mode: agent.AgentMode;
   snapshot: () => DemoSnapshot;
+  /** Modifications (A3a) : calcul contre la démo ouverte, application par l'éditeur (rend l'enregistrement). */
+  exec: {
+    plan: (tool: string, input: Record<string, unknown>) => EditResult;
+    apply: (edit: Edit, cardId: string, runId: string | null) => Promise<boolean>;
+    isConfirm: (tool: string) => boolean;
+  };
 }
+
+/** Réponse de la personne à une carte : plan lancé (lignes cochées) ou non, modification appliquée ou ignorée. */
+export type Decision =
+  | { kind: 'apply' }
+  | { kind: 'ignore' }
+  /** « Tout appliquer » / « Ignorer » du pied de carte : vaut aussi pour les modifications suivantes de la demande. */
+  | { kind: 'applyAll' }
+  | { kind: 'ignoreAll' }
+  | { kind: 'launch'; lines: number[] }
+  | { kind: 'decline' }
+  | { kind: 'stop' };
+type Block = agent.ContentBlock;
+type Use = Block & { id: string; name: string; input: Record<string, unknown> };
 
 /** Tours au plus par demande côté navigateur (le serveur plafonne aussi, RUN_LIMIT). */
 const MAX_TURNS = 24;
@@ -30,6 +61,16 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   /** Question en attente : contenu du tour qui l'a posée et jeton de la demande. */
   const pending = useRef<{ content: agent.ContentBlock[]; run?: string } | null>(null);
   const ctrl = useRef<AbortController | null>(null);
+  /** Cartes qui attendent la personne (plan, « Appliquer » / « Ignorer »). */
+  const waiters = useRef(new Map<string, (d: Decision) => void>());
+  /** Outils des lignes du plan lancé, consommés une à une (miroir du contrôle du serveur, §3.1). */
+  const budget = useRef<string[] | null>(null);
+  /** Identifiant de la demande (événement start), pour le journal de la démo. */
+  const runId = useRef<string | null>(null);
+  /** Résultats d'outils en cours de préparation : Arrêter les laisse à la boucle. */
+  const executing = useRef(false);
+  /** Choix « Tout appliquer » ou « Ignorer » de la demande en cours. */
+  const forAll = useRef<'apply' | 'ignore' | null>(null);
   const cfgRef = useRef(cfg);
   cfgRef.current = cfg;
 
@@ -41,6 +82,89 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
     [onEvent],
   );
 
+  const wait = (cardId: string) => new Promise<Decision>((res) => waiters.current.set(cardId, res));
+  const decide = useCallback((cardId: string, d: Decision) => {
+    const w = waiters.current.get(cardId);
+    waiters.current.delete(cardId);
+    w?.(d);
+  }, []);
+
+  /** Un appel d'outil du tour : lecture, plan ou modification ; rend son résultat pour le modèle. */
+  const execute = useCallback(
+    async (u: Use, relayed: ReadonlySet<string>, refused: ReadonlySet<string>, signal: AbortSignal) => {
+      const res = (content: unknown, isError = false): Block => ({
+        type: 'tool_result',
+        tool_use_id: u.id,
+        content: typeof content === 'string' ? content : JSON.stringify(content),
+        ...(isError ? { is_error: true } : {}),
+      });
+      const k = cfgRef.current;
+      // Outil non déclaré par le serveur : jamais exécuté (§1.4)
+      if (!relayed.has(u.id)) return res({ error: 'UNKNOWN_TOOL' }, true);
+      if (signal.aborted) return res({ skipped: 'stopped' }, true);
+      if (u.name === 'propose_plan') {
+        const lines = planLines(u.input ?? {}, k.exec.isConfirm);
+        setView((v) => ({
+          ...v,
+          items: [
+            ...v.items,
+            { kind: 'plan', cardId: u.id, lines, checked: lines.map(() => true), state: 'waiting' },
+          ],
+          announce: {
+            key: 'agent.announce.plan',
+            n: (v.announce?.n ?? 0) + 1,
+            params: { count: lines.length },
+          },
+        }));
+        const d = await wait(u.id);
+        if (d.kind === 'launch') {
+          budget.current = d.lines.map((i) => lines[i]?.tool ?? '').filter(Boolean);
+          setView((v) => patchPlan(v, u.id, { state: 'launched' }));
+          return res({ launched: true, lines: d.lines });
+        }
+        setView((v) => patchPlan(v, u.id, { state: 'declined' }));
+        return d.kind === 'stop' ? res({ skipped: 'stopped' }, true) : res({ launched: false });
+      }
+      if (EDIT_TOOLS.has(u.name)) {
+        // Hors du plan lancé (refus du serveur) : jamais exécutée
+        if (refused.has(u.id)) {
+          setView((v) => patchRow(v, u.id, { state: 'failed', error: 'OUT_OF_PLAN' }));
+          return res({ error: 'OUT_OF_PLAN' }, true);
+        }
+        const p = k.exec.plan(u.name, u.input ?? {});
+        if (!p.ok) {
+          setView((v) => patchRow(v, u.id, { state: 'failed', error: p.code }));
+          return res({ error: p.code }, true);
+        }
+        // Mode lu au moment de l'action : un changement de mode vaut pour l'action suivante (§1.5)
+        const inPlan = budget.current ? budget.current.indexOf(u.name) : -1;
+        if (inPlan >= 0) budget.current!.splice(inPlan, 1);
+        const auto = k.mode === 'apply' || inPlan >= 0 || forAll.current === 'apply';
+        if (forAll.current === 'ignore' && !auto) {
+          setView((v) => patchRow(v, u.id, { edit: p.edit, state: 'declined' }));
+          return res({ ignored: true });
+        }
+        setView((v) => patchRow(v, u.id, { edit: p.edit, state: auto ? 'running' : 'pending' }));
+        const d: Decision = auto ? { kind: 'apply' } : await wait(u.id);
+        if (d.kind === 'stop') return res({ skipped: 'stopped' }, true);
+        if (d.kind === 'applyAll') forAll.current = 'apply';
+        if (d.kind === 'ignoreAll') forAll.current = 'ignore';
+        if (d.kind !== 'apply' && d.kind !== 'applyAll') {
+          setView((v) => patchRow(v, u.id, { state: 'declined' }));
+          return res({ ignored: true });
+        }
+        setView((v) => markSave(patchRow(v, u.id, { state: 'running' }), u.id, 'saving'));
+        const saved = await k.exec.apply(p.edit, u.id, runId.current);
+        setView((v) => markSave(patchRow(v, u.id, { state: 'done' }), u.id, saved ? 'saved' : 'retry'));
+        return res({ applied: true, saved });
+      }
+      const r = runReadTool(u.name, u.input ?? {}, k.snapshot());
+      setView((v) => cardDone(v, u.id, !r.isError));
+      return res(r.content, r.isError === true);
+    },
+    [],
+  );
+
   const loop = useCallback(
     async (first: AgentMessage, run?: string) => {
       const c = new AbortController();
@@ -50,6 +174,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
       let token = run;
       for (let turn = 0; turn < MAX_TURNS && !c.signal.aborted; turn++) {
         const relayed = new Set<string>();
+        const refused = new Set<string>();
         let done: Extract<agent.AgentEvent, { type: 'done' }> | null = null;
         let failed = false;
         const k = cfgRef.current;
@@ -66,6 +191,8 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           },
           (e) => {
             if (e.type === 'card') relayed.add(e.cardId);
+            if (e.type === 'start') runId.current = e.runId;
+            if (e.type === 'tool_input' && e.refused) refused.add(e.cardId);
             if (e.type === 'done') done = e;
             if (e.type === 'error') failed = true;
             apply(e);
@@ -77,19 +204,22 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         history.current = [...history.current, ...(d.prior ?? []), { role: 'assistant', content: d.content }];
         if (d.stopReason !== 'tool_use' || !d.run) return;
         token = d.run;
-        const r = toolResults(d.content, relayed, k.snapshot());
+        const uses = d.content.filter((b) => b.type === 'tool_use') as Use[];
         // Question de précision : la suite attend la réponse de la personne
-        if (!r) {
+        if (uses.some((u) => u.name === 'ask_user')) {
           pending.current = { content: d.content, run: token };
           setView((v) => ({ ...v, busy: false }));
           return;
         }
-        for (const [cardId, ok] of r.ok) if (relayed.has(cardId)) setView((v) => cardDone(v, cardId, ok));
+        executing.current = true;
+        const results: Block[] = [];
+        for (const u of uses) results.push(await execute(u, relayed, refused, c.signal));
+        executing.current = false;
         // Résultats du tour en un seul message ; le tour suivant renvoie l'historique entier
-        history.current = [...history.current, { role: 'user', content: r.results }];
+        history.current = [...history.current, { role: 'user', content: results }];
       }
     },
-    [apply],
+    [apply, execute],
   );
 
   const send = useCallback(
@@ -106,7 +236,12 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           items: v.items.map((it) => (it.kind === 'question' ? { ...it, answered: true } : it)),
         }));
         void loop({ role: 'user', content: [...answerBlocks(p.content, q)] }, p.run);
-      } else void loop({ role: 'user', content: [{ type: 'text', text: q }] });
+      } else {
+        // Nouvelle demande : plus de plan lancé (le serveur repart aussi du dernier message de la personne)
+        budget.current = null;
+        forAll.current = null;
+        void loop({ role: 'user', content: [{ type: 'text', text: q }] });
+      }
     },
     [loop],
   );
@@ -114,6 +249,14 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   const stop = useCallback(() => {
     if (!ctrl.current || ctrl.current.signal.aborted) return;
     ctrl.current.abort();
+    // Cartes en attente de la personne : rien n'est appliqué ; la boucle rend leurs résultats « arrêté »
+    for (const w of [...waiters.current.values()]) w({ kind: 'stop' });
+    waiters.current.clear();
+    if (executing.current) {
+      pending.current = null;
+      apply({ type: 'stopped', after: 0, total: 0 });
+      return;
+    }
     // Appels d'outils restés sans résultat : clos par « arrêté », pour que la demande suivante reste valide (§5.3)
     const last = history.current[history.current.length - 1];
     const open = last?.role === 'assistant' ? last.content.filter((b) => b.type === 'tool_use') : [];
@@ -134,5 +277,5 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
     apply({ type: 'stopped', after: 0, total: 0 });
   }, [apply]);
 
-  return { view, send, stop, asking: () => pending.current !== null };
+  return { view, setView, send, stop, decide, asking: () => pending.current !== null };
 }

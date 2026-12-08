@@ -1,0 +1,231 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Check, Shield } from 'lucide-react';
+import type { ActRow, Item } from './agentRun';
+import type { Decision } from './useAgentRun';
+import type { PreviewLine } from './agentEdits';
+
+/**
+ * AGENT-01 A3a : plan proposé et carte d'actions d'une demande (AGENT-01 §2.2, §5 ; planche HD : `ai-plan`, `act`).
+ * Balisage de la planche, classes au préfixe de la zone (`ai-ag-`). Rien ici ne change d'écran ni de sélection : les
+ * boutons répondent à la carte, l'éditeur applique sur place.
+ */
+type Plan = Extract<Item, { kind: 'plan' }>;
+type Act = Extract<Item, { kind: 'act' }>;
+
+export function PlanCard({
+  item,
+  onDecide,
+  onToggle,
+  onEditRequest,
+}: {
+  item: Plan;
+  onDecide: (d: Decision) => void;
+  onToggle: (line: number) => void;
+  /** « Modifier la demande » : la demande revient dans le champ. */
+  onEditRequest: () => void;
+}) {
+  const { t } = useTranslation();
+  const n = item.lines.length;
+  const checked = item.checked.filter(Boolean).length;
+  const waiting = item.state === 'waiting';
+  return (
+    <div className="ai-as-msg is-assistant">
+      <div className="ai-ag-plan" role="group" aria-label={t('agent.plan.title', { count: n })}>
+        <p className="ai-ag-plan__head">{t('agent.plan.title', { count: n })}</p>
+        <ol className="ai-ag-plan__list">
+          {item.lines.map((l, i) => (
+            <li key={i}>
+              <label>
+                {waiting && <input type="checkbox" checked={item.checked[i]} onChange={() => onToggle(i)} />}
+                <span>
+                  {l.target && <span className="ai-ag-muted">{l.target} · </span>}
+                  {l.label}
+                </span>
+                {l.confirm && (
+                  <span className="ai-ag-plan__confirm">
+                    <Shield aria-hidden="true" />
+                    {t('agent.plan.confirm')}
+                  </span>
+                )}
+              </label>
+            </li>
+          ))}
+        </ol>
+        {waiting ? (
+          <div className="ai-actions">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              aria-disabled={checked === 0 || undefined}
+              onClick={() =>
+                checked > 0 &&
+                onDecide({ kind: 'launch', lines: item.checked.flatMap((c, i) => (c ? [i] : [])) })
+              }
+            >
+              {t('agent.plan.launch')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                onDecide({ kind: 'decline' });
+                onEditRequest();
+              }}
+            >
+              {t('agent.plan.edit')}
+            </button>
+          </div>
+        ) : (
+          <p className="ai-ag-note">
+            {t(item.state === 'launched' ? 'agent.plan.launched' : 'agent.plan.declined')}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Où, dans la démo : « Étape 3 · Bulle 2 », « Étape 3 · Bouton d’action », « 3 textes ». */
+function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
+  const e = row.edit;
+  if (!e) return '';
+  if (e.part === 'texts' && e.count > 1) return t('agent.act.where.texts', { count: e.count });
+  const step = t('editor.stepN', { n: e.step });
+  if (e.part === 'bubble') return `${step} · ${t('agent.act.where.bubble', { n: e.bubble })}`;
+  if (e.part === 'cta') return `${step} · ${t('agent.act.where.cta')}`;
+  return step;
+}
+
+function Detail({ line }: { line: PreviewLine }) {
+  const { t } = useTranslation();
+  const value = (v: string) =>
+    line.field === 'pulse'
+      ? t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
+      : line.field === 'placement'
+        ? t(`agent.act.placement.${v}`, { defaultValue: v })
+        : v || t('agent.act.empty');
+  return (
+    <>
+      <span className="ai-ag-muted">
+        {t('agent.act.fieldOf', { field: t(`agent.act.field.${line.field}`) })}{' '}
+      </span>
+      <span className="sr-only">{t('agent.act.before')} </span>
+      <s className="ai-ag-muted">{value(line.before)}</s>
+      <br />
+      <span className="sr-only">{t('agent.act.after')} </span>
+      <span>{value(line.after)}</span>
+    </>
+  );
+}
+
+export function ActCard({
+  item,
+  onDecide,
+  onUndo,
+}: {
+  item: Act;
+  onDecide: (cardId: string, d: Decision) => void;
+  onUndo: (rows: ActRow[]) => void;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const rows = item.rows;
+  const count = (s: ActRow['state']) => rows.filter((r) => r.state === s).length;
+  const done = count('done');
+  const pending = rows.filter((r) => r.state === 'pending');
+  const sum = (['done', 'running', 'failed', 'pending', 'cancelled', 'declined'] as const)
+    .map((s) => (count(s) ? t(`agent.act.sum.${s}`, { count: count(s) }) : ''))
+    .filter(Boolean)
+    .join(' · ');
+  const progress = rows.length ? (done + count('failed')) / rows.length : 0;
+  const title = t('agent.act.title', { count: rows.length });
+  return (
+    <div className="ai-ag-act" role="group" aria-label={title}>
+      <div className="ai-ag-act__head">
+        <b>{title}</b>
+        <span className="ai-ag-act__sum">{sum}</span>
+        <button
+          type="button"
+          className="ai-ag-act__toggle"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {t(open ? 'agent.act.hide' : 'agent.act.details')}
+        </button>
+      </div>
+      <div className="ai-ag-act__bar">
+        <i style={{ transform: `scaleX(${progress})` }} />
+      </div>
+      <ul className="ai-ag-act__list">
+        {rows.map((r) => (
+          <li key={r.cardId}>
+            <div className="ai-ag-act__row">
+              <span className={`ai-ag-st is-${r.state}`}>{t(`agent.act.state.${r.state}`)}</span>
+              <span className="ai-ag-act__lab">
+                {r.edit && <span className="ai-ag-muted">{where(t, r)} · </span>}
+                {t(`agent.act.tool.${r.tool}`, { defaultValue: t('agent.act.tool.default') })}
+              </span>
+              {r.state === 'pending' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => onDecide(r.cardId, { kind: 'apply' })}
+                >
+                  {t('agent.act.apply')}
+                </button>
+              )}
+            </div>
+            {r.state === 'failed' && r.error && (
+              <p className="ai-ag-act__error">
+                {t(`agent.act.error.${r.error}`, { defaultValue: t('agent.act.error.generic') })}
+              </p>
+            )}
+            {r.state === 'cancelled' && !!r.kept && (
+              <p className="ai-ag-act__wait">{t('agent.act.kept', { count: r.kept })}</p>
+            )}
+            {open &&
+              r.edit?.preview.map((l, i) => (
+                <p key={i} className="ai-ag-act__detail">
+                  <Detail line={l} />
+                </p>
+              ))}
+          </li>
+        ))}
+      </ul>
+      {item.save && (
+        <p className={`ai-ag-act__save is-${item.save}`}>
+          {item.save === 'saved' && <Check aria-hidden="true" />}
+          {t(`agent.act.save.${item.save}`)}
+        </p>
+      )}
+      {(pending.length > 0 || done > 0) && (
+        <div className="ai-ag-act__foot">
+          {pending.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => pending.forEach((r) => onDecide(r.cardId, { kind: 'applyAll' }))}
+              >
+                {t('agent.act.applyAll')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => pending.forEach((r) => onDecide(r.cardId, { kind: 'ignoreAll' }))}
+              >
+                {t('agent.act.ignore')}
+              </button>
+            </>
+          )}
+          {done > 0 && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onUndo(rows)}>
+              {t('agent.act.undoAll')}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
