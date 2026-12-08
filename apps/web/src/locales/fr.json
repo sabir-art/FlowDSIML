@@ -7206,6 +7206,7 @@
       "NETWORK": "Connexion perdue. Vérifiez votre réseau, puis réessayez.",
       "PROVIDER": "L’assistant n’a pas pu répondre. Réessayez."
     },
-    "log": "Conversation avec l’assistant"
+    "log": "Conversation avec l’assistant",
+    "other": "Autre…"
   }
 }

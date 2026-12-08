@@ -136,7 +136,14 @@ export function AgentPanel({
         tabIndex={0}
       >
         {view.items.map((it, i) => (
-          <AgentItem key={i} item={it} mention={mention} onChoice={(c) => submit(c)} busy={view.busy} />
+          <AgentItem
+            key={i}
+            item={it}
+            mention={mention}
+            onChoice={(c) => submit(c)}
+            onOther={() => input.current?.focus()}
+            busy={view.busy}
+          />
         ))}
       </div>
       <p className="sr-only" role="status" aria-live="polite" data-announce={view.announce?.n ?? 0}>
@@ -233,12 +240,14 @@ function Parts({ parts }: { parts: Inline[] }) {
   );
 }
 
+/** Toute la réponse dans une seule bulle (recette UX A2b) : paragraphes et listes ; source et mention dessous. */
 function Reply({ text }: { text: string }) {
+  if (!text) return null;
   return (
-    <>
+    <div className="ai-as-text ai-ag-reply">
       {parseReply(text).map((b, i): ReactNode =>
         b.kind === 'p' ? (
-          <p key={i} className="ai-as-text">
+          <p key={i}>
             <Parts parts={b.parts} />
           </p>
         ) : b.kind === 'ol' ? (
@@ -259,7 +268,7 @@ function Reply({ text }: { text: string }) {
           </ul>
         ),
       )}
-    </>
+    </div>
   );
 }
 
@@ -267,11 +276,14 @@ function AgentItem({
   item,
   mention,
   onChoice,
+  onOther,
   busy,
 }: {
   item: Item;
   mention: string;
   onChoice: (c: string) => void;
+  /** « Autre… » : la personne écrit sa réponse dans le champ (la question reste affichée). */
+  onOther: () => void;
   busy: boolean;
 }) {
   const { t } = useTranslation();
@@ -333,6 +345,9 @@ function AgentItem({
                   {c}
                 </button>
               ))}
+              <button type="button" className="btn btn-secondary btn-sm" onClick={onOther}>
+                {t('agent.other')}
+              </button>
             </div>
           )}
         </div>
