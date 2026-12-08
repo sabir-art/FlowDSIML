@@ -453,7 +453,7 @@ Selon la fenêtre : à **1 440 px**, la plage est 320 à 560 px ; à **1 280 px*
 - **Zone active** : 12 px de large sur toute la hauteur du panneau, centrée sur la bordure gauche. Le curseur devient `col-resize`.
 - **Visuel** : au repos, la bordure de 1 px habituelle ; au survol et pendant le glisser, un trait de 2 px en `--fd-color-primary` ; au focus clavier, le trait de focus FIELD-01 (`--fd-color-focus`).
 - **Infobulle** (composant commun `data-tip`) : « Glisser pour élargir · double-clic : largeur par défaut » (EN « Drag to resize · double-click: default width »).
-- **Double-clic** (ou `Entrée` au clavier) : retour à **360 px**, sans animation si le mouvement est réduit (sinon 120 ms, jeton `--fd-motion-duration-fast`, MOTION-01). Pendant le glisser, le canevas suit la largeur en direct.
+- **Double-clic** (ou `Entrée` au clavier) : retour à **360 px**, **sans animation**, comme le glisser : MOTION-01 interdit d'animer une propriété de mise en page (largeur), et un effet par `transform` n'apporterait rien ici (08/12). Pendant le glisser, le canevas suit la largeur en direct.
 - Pendant le glisser : pas de sélection de texte, `pointer capture`, le canevas se réajuste à la fin du glisser (pas à chaque pixel, pour rester fluide).
 
 ### 6.3 Clavier et lecteur d'écran
