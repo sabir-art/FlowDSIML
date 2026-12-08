@@ -77,14 +77,25 @@
           </p>
         </form>
 
-        <!-- L60 §1 : « Que voulez-vous capturer ? ». Un clic sur un mode démarre la capture -->
+        <!-- L60 §1 : « Que voulez-vous capturer ? ». Retours 0.3.3 §2 : un clic sur un mode ouvre sa vue -->
         <section id="setup" aria-labelledby="modes-t" hidden>
           <p id="attach-note" class="note" hidden></p>
           <div class="qh">
             <h1 id="modes-t" data-i18n="whatCapture"></h1>
             <p id="page-line" class="pl" hidden><i data-lucide="globe"></i><span></span></p>
           </div>
-          <!-- Liste de boutons : nom « Démarrer : {mode}, {phrase} », flèches haut et bas -->
+          <!-- Retours 0.3.3 §2 : vue du mode (← et nom, phrase et page ; destination et réglages plus bas) -->
+          <div id="mv-head" class="mv-head" hidden>
+            <div class="sub-head">
+              <button type="button" id="mv-back" class="ib"><i data-lucide="arrow-left"></i></button>
+              <h2 id="mv-t"></h2>
+            </div>
+            <p class="mv-line">
+              <span id="mv-icon" class="mv-ico" aria-hidden="true"></span
+              ><span class="mv-tx"><span id="mv-desc"></span><small id="mv-page"></small></span>
+            </p>
+          </div>
+          <!-- Liste de boutons : nom « {mode}, {phrase} », flèches haut et bas -->
           <ul id="modes" class="modes" aria-labelledby="modes-t"></ul>
           <!-- Avertissement HTML (L49) : une seule fois, au premier choix de HTML ou de Sandbox -->
           <section id="notice" class="notice" aria-labelledby="notice-t" hidden>
@@ -98,6 +109,11 @@
             <i data-lucide="folder"></i>
             <span id="dest-text" class="dest-t"></span>
             <button type="button" id="dest-change" class="link-button" data-i18n="destChange"></button>
+          </div>
+          <!-- Vue du mode : réglages utiles au mode, déplacés depuis les Réglages le temps de la vue -->
+          <div id="mv-rows" class="mv-rows" hidden>
+            <div id="mv-ai"></div>
+            <div id="mv-prefs" class="rs prefs"></div>
           </div>
           <p id="modes-help" class="muted small"></p>
           <!-- EXT-STORE §6.3 : autorisation refusée (texte sous les modes, lien pour la redemander) -->
@@ -278,6 +294,13 @@
         <!-- Version de l'extension, en texte discret (la ligne Version des Réglages est retirée) -->
         <span class="ver" id="version"></span>
         <span class="ok"><i data-lucide="shield-check"></i><span data-i18n="verified"></span></span>
+      </footer>
+      <!-- Vue du mode : un seul bouton principal pleine largeur, avec l'indication « Entrée » -->
+      <footer class="ppf mv-foot" id="foot-mode" hidden>
+        <button type="button" id="mv-start" class="btn btn-primary mv-start">
+          <i data-lucide="play" class="mv-play"></i><span class="mv-dot" aria-hidden="true"></span
+          ><span id="mv-start-l"></span><kbd aria-hidden="true" data-i18n="enterKey"></kbd>
+        </button>
       </footer>
       <footer class="ppf" id="foot-login" hidden>
         <button type="submit" form="login" class="btn btn-primary">

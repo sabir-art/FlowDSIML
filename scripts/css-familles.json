@@ -1178,6 +1178,17 @@
       "dest-ws",
       "ai-box",
       "todo"
+    ],
+    "vue-mode.css": [
+      "mv-head",
+      "mv-line",
+      "mv-ico",
+      "mv-tx",
+      "mv-rows",
+      "mv-foot",
+      "mv-start",
+      "mv-dot",
+      "mv-play"
     ]
   },
   "apps/player/src/center.css": {
