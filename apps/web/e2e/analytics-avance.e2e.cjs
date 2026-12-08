@@ -285,12 +285,22 @@ const live = (n) => ({
     await shot(`temps-reel-barre-${w}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  // Pause : bouton icône de 32 px à bascule ; l'indicateur passe de « En direct » à « En pause »
-  const pause = liveP.getByRole('button', { name: 'Mettre en pause l’actualisation' });
+  // Retouche lv-bar (chef, 08/12) : Pause et Exporter à 40 px, la hauteur du filtre Démo ; pause en icône nommée
+  // selon l'action (« Mettre en pause » / « Reprendre »), avec infobulle ; l'indicateur passe à « En pause »
+  const pause = liveP.getByRole('button', { name: 'Mettre en pause', exact: true });
   const pb = await pause.boundingBox();
+  const fh = (await liveP.locator('.lv-filter__btn').boundingBox()).height;
+  // Infobulle commune de l'app (.fd-tooltip) au survol, reprise du nom accessible
+  const tipOf = async (btn) => {
+    await page.mouse.move(0, 0);
+    await btn.hover();
+    await page.waitForFunction(() => !!document.querySelector('.fd-tooltip')?.textContent?.trim());
+    return (await page.locator('.fd-tooltip').textContent()).trim();
+  };
+  const tipPause = await tipOf(pause);
   ok(
-    pb.width === 32 && pb.height === 32 && (await pause.getAttribute('aria-pressed')) === 'false',
-    'pause : bouton icône de 32 px (aria-pressed)',
+    pb.width === 40 && pb.height === 40 && fh === 40 && tipPause === 'Mettre en pause',
+    `pause : bouton icône de 40 × 40, comme le filtre (${pb.width} × ${pb.height}, filtre ${fh}), infobulle « ${tipPause} »`,
   );
   ok(
     /^En direct · actualisé (à l’instant|il y a ([5-9]|\d{2,}) s)$/.test(
@@ -299,12 +309,16 @@ const live = (n) => ({
     `indicateur « En direct · actualisé à l’instant » sous 5 s, puis « il y a n s » (${await liveP.locator('.lv-state').innerText()})`,
   );
   await pause.click();
+  const resume = liveP.getByRole('button', { name: 'Reprendre', exact: true });
+  const tipResume = await tipOf(resume);
   ok(
-    (await pause.getAttribute('aria-pressed')) === 'true' &&
+    (await resume.count()) === 1 &&
+      tipResume === 'Reprendre' &&
       (await liveP.locator('.lv-state').innerText()).trim() === 'En pause',
-    'pause à bascule : « En pause »',
+    'pause : « En pause », le bouton devient « Reprendre » (nom et infobulle)',
   );
-  await pause.click();
+  await resume.click();
+  ok((await pause.count()) === 1, 'reprise : le bouton redevient « Mettre en pause »');
   ok(
     state.calls.some((c) => c.path.endsWith('/live_space') && c.body.p_workspace),
     'live_space interrogée',
@@ -343,9 +357,14 @@ const live = (n) => ({
       (await page.evaluate(() => document.activeElement?.classList.contains('lv-filter__btn'))),
     'filtre : Échap ferme la liste, le focus revient au bouton',
   );
+  const exp = liveP.getByRole('button', { name: 'Exporter', exact: true });
+  const eb = await exp.boundingBox();
   ok(
-    (await liveP.getByRole('button', { name: 'Exporter en CSV' }).count()) === 1,
-    'export : bouton icône nommé',
+    (await exp.count()) === 1 &&
+      (await exp.innerText()).trim() === 'Exporter' &&
+      eb.height === 40 &&
+      (await exp.evaluate((e) => e.classList.contains('btn-secondary'))),
+    `export : bouton « Exporter » avec son libellé, 40 px de haut, comme sur les autres onglets (${eb.height})`,
   );
 
   // ===== temps réel vide =====
