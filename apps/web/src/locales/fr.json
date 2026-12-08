@@ -6420,7 +6420,7 @@
       "nextInList": "Le suivant de la liste",
       "autoHelp": "Chaque réponse indique le réglage choisi (« Auto » ou le nom du modèle), jamais le modèle utilisé en coulisse.",
       "preview": "Aperçu du menu dans l’éditeur",
-      "previewHelp": "Noms génériques tant que le client n’a pas répondu (AGENT-01, question 4).",
+      "previewHelp": "Tel que les membres de l’espace le voient dans l’assistant.",
       "notProposed": "{{name}} (non proposé)",
       "ruleNotProposed": "Non proposé : Auto utilise {{model}}",
       "attentionRules_one": "1 règle d’Auto vise un modèle qui n’est plus proposé : {{list}}.",
@@ -6441,14 +6441,7 @@
       "autoNoEffort": "Sans effort choisi (assistant actuel, avant l’agent), Auto applique la règle Équilibré.",
       "previewModel": "Modèle",
       "previewEffort": "Effort",
-      "previewAuto": "Choisit le modèle selon l’effort",
-      "generic": {
-        "standard": "Modèle standard",
-        "advanced": "Modèle avancé",
-        "light": "Modèle léger",
-        "other": "Autre modèle"
-      },
-      "genericSub": "Nom donné dans la Console"
+      "previewAuto": "Choisit le modèle selon l’effort"
     }
   },
   "news": {
