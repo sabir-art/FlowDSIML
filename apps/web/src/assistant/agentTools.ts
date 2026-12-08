@@ -1,0 +1,93 @@
+/**
+ * AGENT-01 A2b : outils de lecture (classe L) exécutés dans le navigateur, sur la démo ouverte seulement
+ * (docs/tech/assistant-agent.md §1.1, §1.8). Ils ne changent rien : ni écran, ni sélection, ni donnée (§1.9). Les
+ * résultats sont des données pour le modèle, jamais des consignes (§3.1) ; le serveur masque les données personnelles
+ * avant de les transmettre (§3.3). Un outil pas encore livré rend une erreur explicite (« NOT_YET »), que le modèle
+ * transforme en étapes à faire soi-même. Testé par agentTools.test.ts.
+ */
+export interface DemoSnapshot {
+  title: string;
+  steps: Array<{
+    id: string;
+    position: number;
+    kind: string;
+    title: string | null;
+    body: string | null;
+    chapter_id: string | null;
+    page_title: string | null;
+  }>;
+  chapters: Array<{ id: string; position: number; title: string }>;
+  hotspots: Array<{ step_id: string; position: number; title: string | null; body: string | null }>;
+  settings: Record<string, unknown>;
+}
+
+export type ToolResult = { content: string; isError?: true };
+
+/** Réglages lus par get_settings : ce qui s'affiche dans le lecteur, jamais un mot de passe ni un jeton. */
+const SETTINGS_KEYS = [
+  'locale',
+  'theme',
+  'navigation',
+  'captions',
+  'voice',
+  'autoplay',
+  'progress',
+  'chapters',
+  'branding',
+] as const;
+
+const ordered = <T extends { position: number }>(xs: T[]) => [...xs].sort((a, b) => a.position - b.position);
+const out = (v: unknown): ToolResult => ({ content: JSON.stringify(v) });
+const err = (code: string): ToolResult => ({ content: JSON.stringify({ error: code }), isError: true });
+
+/** Étape désignée par son numéro (« 3 ») ou son identifiant. */
+function stepOf(d: DemoSnapshot, ref: unknown) {
+  const steps = ordered(d.steps);
+  const s = String(ref ?? '').trim();
+  if (/^\d{1,4}$/.test(s)) return { step: steps[Number(s) - 1], n: Number(s) };
+  const i = steps.findIndex((x) => x.id === s);
+  return { step: steps[i], n: i + 1 };
+}
+
+export function runReadTool(name: string, input: Record<string, unknown>, d: DemoSnapshot): ToolResult {
+  switch (name) {
+    case 'get_demo_outline': {
+      const chapters = ordered(d.chapters);
+      return out({
+        title: d.title,
+        steps: ordered(d.steps).map((s, i) => ({
+          n: i + 1,
+          kind: s.kind,
+          title: s.title ?? '',
+          chapter: chapters.find((c) => c.id === s.chapter_id)?.title ?? null,
+        })),
+        chapters: chapters.map((c) => c.title),
+      });
+    }
+    case 'get_step': {
+      const { step, n } = stepOf(d, input.step);
+      if (!step) return err('UNKNOWN_STEP');
+      return out({
+        n,
+        kind: step.kind,
+        title: step.title ?? '',
+        body: step.body ?? '',
+        page: step.page_title ?? null,
+        bubbles: ordered(d.hotspots.filter((h) => h.step_id === step.id)).map((h) => ({
+          title: h.title ?? '',
+          body: h.body ?? '',
+        })),
+      });
+    }
+    case 'get_settings':
+      return out(
+        Object.fromEntries(SETTINGS_KEYS.filter((k) => k in d.settings).map((k) => [k, d.settings[k]])),
+      );
+    // Dialogue : le plan est affiché, la consigne signalée ; rien n'est exécuté
+    case 'propose_plan':
+    case 'flag_content_instruction':
+      return out({ ok: true });
+    default:
+      return err('NOT_YET');
+  }
+}
