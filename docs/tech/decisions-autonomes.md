@@ -1515,3 +1515,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   vivante) vérifient maintenant la règle D16 inverse, avec la mention « D16 » dans le libellé.
 - **Écran « Vérifier avant l'envoi » de l'extension** : inchangé dans ce lot, en attente de la maquette UX
   (Garder / Bloquer devient sans effet). Tout est envoyé « gardé ».
+- **Suite du lot B (spec UX sandbox-vivant-verification, section D16)** :
+  - une donnée que l'auteur garde (« Garder ») n'était rétablie que dans la copie fixe. La détection
+    automatique (e-mails, téléphones) la remplaçait encore dans l'enregistrement vivant, et la démo publiée
+    aurait montré « Xxxxxx ». Elle respecte maintenant le choix de l'auteur, pour ces valeurs seulement
+    (`redactLive`, paramètre `kept`). Un test unitaire et l'e2e `html-verification` le vérifient ; aucune autre
+    valeur n'est épargnée ;
+  - rapport « Sécurité de la page » de l'app : le statut ne compte plus les scripts ni les actions au clic
+    (rejoués). La même règle s'applique à la ligne de la fenêtre Publier, dont le texte devient « avec éléments
+    neutralisés » ; la spec ne la citait pas, j'ai suivi sa règle « neutralisé à la place de retiré ».
+    « Cadre intégré » et « Autre élément » passent aussi au participe « neutralisé » ;
+  - `html-review/main.ts` (1 228 lignes) n'est pas découpé : il ne porte qu'un sujet, l'écran « Vérifier avant
+    l'envoi » (règle D18), et le retrait le ramène à environ 1 100 lignes.
