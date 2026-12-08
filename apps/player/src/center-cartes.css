@@ -1,0 +1,107 @@
+.fc .cov .fc-shot {
+  position: absolute;
+  inset: 14px 20px 0 20px;
+  border-radius: 10px 10px 0 0;
+  background: var(--c-surface);
+  box-shadow: 0 0 0 1px var(--c-border);
+  overflow: hidden;
+}
+.fc .cov .fc-shot::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 22%;
+  background: #1f2933;
+}
+.fc .cov .fc-shot::after {
+  content: '';
+  position: absolute;
+  left: 28%;
+  right: 8%;
+  top: 18px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--c-sunken);
+  box-shadow:
+    0 22px 0 var(--c-sunken),
+    0 44px 0 var(--c-sunken);
+}
+/* MOB-01 M4 : carte de formation réduite (titre et chevron, état en texte, une ligne, barre de 6 px) */
+.fc .fc-hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fc .fc-chev {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--c-muted);
+}
+.fc .fc-st {
+  font-size: 13px;
+  font-weight: 600;
+}
+.fc .fc-st.ok {
+  color: var(--c-ok-text);
+}
+.fc .fc-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-sunken);
+  overflow: hidden;
+}
+.fc .fc-bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+}
+.cta--sec {
+  background: transparent;
+  color: var(--c-text);
+  box-shadow: inset 0 0 0 1px var(--c-strong);
+}
+.hb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: 0 0 0 1px var(--c-border);
+  white-space: nowrap;
+}
+.hb svg {
+  width: 13px;
+  height: 13px;
+}
+.hb.key {
+  background: #fdf0e0;
+  color: #6b3a00;
+  box-shadow: inset 0 0 0 1px #f2c58a;
+}
+.ctr[data-theme='dark'] .hb.key {
+  background: #33220c;
+  color: #f6c27f;
+  box-shadow: inset 0 0 0 1px #6b4a1a;
+}
+/* Mise à jour de la maquette (3f8cd20) : module expiré */
+.hb.exp {
+  background: var(--c-sunken);
+  color: var(--c-muted);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+.cta--soon {
+  border: 0;
+  font-family: inherit;
+  background: #080808;
+  color: #ffffff;
+  opacity: 0.7;
+  cursor: not-allowed;
+}

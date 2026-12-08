@@ -1,0 +1,462 @@
+.ctr-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 32px;
+  background: var(--c-surface);
+  box-shadow: 0 1px 0 var(--c-border);
+}
+@media (max-width: 900px) {
+  .ctr-top {
+    padding: 12px 16px;
+  }
+}
+.ctr-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--brand);
+  color: var(--brand-on);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+.ctr-logo--img {
+  object-fit: contain;
+  background: var(--c-surface);
+}
+.ctr-top .nm b {
+  display: block;
+  font-size: 16px;
+}
+.ctr-top .nm small {
+  display: block;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+.ctr-top .nm {
+  text-decoration: none;
+  color: inherit;
+}
+.ctr-top .sp {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--c-muted);
+}
+.ctr-top .sp a {
+  color: var(--c-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ctr-av {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2897d5;
+  color: #080808;
+  font-weight: 700;
+  font-size: 13px;
+}
+.ctr-in {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.ctr-search .clr {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--c-sunken);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.ctr-me .lbl {
+  font-size: 14px;
+  font-weight: 700;
+}
+.ctr-me b.big {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ctr-me .track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-sunken);
+  overflow: hidden;
+}
+.ctr-me .track span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  border-radius: 3px;
+}
+/* Filtres par étiquettes (L12-07) */
+/* MOB-01 M3 : une seule ligne qui défile horizontalement (sans barre visible), sans compteurs */
+.ctr-tags {
+  margin-top: -4px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Laisse l'anneau de focus visible malgré le défilement */
+  padding: 4px;
+  margin-inline: -4px;
+}
+.ctr-tags::-webkit-scrollbar {
+  display: none;
+}
+.ctr-tags button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--c-strong);
+  background: var(--c-surface);
+  font: 600 14px var(--fd-font-sans);
+  color: var(--c-text);
+  cursor: pointer;
+  flex: none;
+  white-space: nowrap;
+}
+.ctr-tags button[aria-pressed='true'] {
+  background: var(--c-text);
+  border-color: var(--c-text);
+  color: var(--c-bg);
+}
+.ctr-search {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 20px;
+  border-radius: 999px;
+  background: var(--c-surface);
+  /* A11Y-12 : contour du champ de recherche à 3:1 au moins sur le fond */
+  border: 1px solid var(--c-field, #768294);
+  font-size: 16px;
+  color: var(--c-muted);
+}
+.ctr-search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ctr-anon .ic svg {
+  width: 20px;
+  height: 20px;
+}
+.ctr .cta {
+  text-decoration: none;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  /* <button class="cta"> : pas de bordure ni de police natives */
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-on);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.cta svg {
+  width: 16px;
+  height: 16px;
+}
+.ctr-empty .ic svg {
+  width: 26px;
+  height: 26px;
+}
+.ctr-empty button.cta {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.fp-done .ic svg {
+  width: 24px;
+  height: 24px;
+}
+.fp-done .cta {
+  background: var(--brand);
+  color: var(--brand-on);
+  height: 44px;
+}
+.fp-list .n {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: var(--c-sunken);
+}
+.fp-list li.ok .n {
+  background: #95c11f;
+  color: #080808;
+}
+.fp-list li.cur .n {
+  background: var(--brand);
+  color: var(--brand-on);
+}
+.ctr-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--c-focus);
+}
+.fp-list .n svg {
+  width: 22px;
+  height: 22px;
+}
+.fp-list .cta svg {
+  width: 16px;
+  height: 16px;
+}
+.ctr-anon .ic svg,
+.ctr-empty .ic svg,
+.ctr-search > svg {
+  flex: none;
+}
+.ctr a.cta:focus-visible,
+.ctr button:focus-visible,
+.ctr-top .nm:focus-visible,
+.ctr-foot a:focus-visible,
+.crumb a:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--c-focus);
+}
+/* Styles prédéfinis */
+.ctr--sober .cta:not(.cta--sec) {
+  background: #12161b;
+  color: #ffffff;
+}
+.ctr--contrast .ctr-search,
+.ctr--contrast .ctr-tags button {
+  border-width: 2px;
+} /* L14 : centre de formation public, d'après docs/ux/maquettes/refonte/l14-centre.html. */
+/* ===== Page publique : jetons propres, pilotés par la couleur du workspace (--brand) ===== */
+.ctr {
+  --brand: #a3195b;
+  --brand-on: #ffffff;
+  --brand-soft: #fbeff4;
+  --c-bg: #f6f7f9;
+  --c-surface: #ffffff;
+  --c-sunken: #eef1f5;
+  --c-text: #12161b;
+  --c-muted: #4a5562;
+  --c-border: #dce2e8;
+  --c-strong: #c9d1da;
+  --c-ok-text: #2f6a06;
+  /* FIELD-01 : focus en prune, trait intérieur de 2 px */
+  --c-focus: #a3195b;
+  min-height: 100vh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--fd-font-sans);
+}
+.ctr.ctr[data-theme='dark'] {
+  --brand: #e07baa;
+  --brand-on: #12161b;
+  --brand-soft: #3a1a2a;
+  --c-bg: #0f1217;
+  --c-surface: #181c23;
+  --c-sunken: #222731;
+  --c-text: #f2f4f7;
+  --c-muted: #a9b3bf;
+  --c-border: #2c323c;
+  --c-strong: #3a414d;
+  --c-field: #6b7787;
+  --c-ok-text: #b5db4c;
+}
+.ctr a {
+  color: inherit;
+}
+.ctr mark {
+  background: #fde3c2;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.ctr[data-theme='dark'] mark {
+  background: #5a3a10;
+}
+.ctr .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ctr-me {
+  /* Audit L50 X3 : carte en surface (pas d'aplat), barre et bouton aux couleurs du thème */
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--c-surface);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+  color: var(--c-text);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ctr-me a {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-on);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 14px;
+}
+.ctr-me a svg {
+  width: 16px;
+  height: 16px;
+}
+.ctr-me a svg {
+  width: 16px;
+  height: 16px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.dot--b {
+  background: #2897d5;
+}
+.dot--v {
+  background: #6e9a0f;
+}
+.dot--o {
+  background: #e8840c;
+}
+.dot--f {
+  background: #d6336c;
+}
+.dot--p {
+  background: #a3195b;
+}
+.tg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tg--b {
+  background: #e6f2fa;
+  color: #0e5a85;
+}
+.ctr[data-theme='dark'] .tg--b {
+  background: #10293a;
+  color: #9dd2f2;
+}
+.tg--v {
+  background: #eef6dc;
+  color: #3d5a06;
+}
+.ctr[data-theme='dark'] .tg--v {
+  background: #1e2a0b;
+  color: #c2e07a;
+}
+.tg--o {
+  background: #fdf0e0;
+  color: #8a4b00;
+}
+.ctr[data-theme='dark'] .tg--o {
+  background: #33220c;
+  color: #f6c27f;
+}
+.tg--p {
+  background: #fbeff4;
+  color: #8a1450;
+}
+.ctr[data-theme='dark'] .tg--p {
+  background: #3a1a2a;
+  color: #f3a9cb;
+}
+.ctr-h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+.ctr-h2 small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-muted);
+}
+.ctr-res {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  color: var(--c-muted);
+}
+.ctr-res b {
+  color: var(--c-text);
+}
+.ctr-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 600 14px var(--fd-font-sans);
+  color: var(--brand);
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Page d'une formation */
+.crumb {
+  font-size: 14px;
+  color: var(--c-muted);
+}
+.crumb a {
+  color: var(--brand);
+}
+.ctr-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: center;
+  padding: 20px 24px 32px;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+.ctr-foot a {
+  color: var(--c-muted);
+}
