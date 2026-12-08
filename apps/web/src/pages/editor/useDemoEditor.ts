@@ -45,7 +45,10 @@ type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables'
 type Patch = Record<string, unknown>;
 /** L12 : modification annulable (valeurs avant / après des seuls champs modifiés). */
 type Change = { table: 'demos' | 'steps' | 'hotspots'; id: string; before: Patch; after: Patch };
-type HistoryEntry = { changes: Change[]; key: string | null; at: number };
+/** `tag` : carte de l'assistant qui a fait la modification (AGENT-01 A3a), pour que Ctrl + Z mette sa carte à jour. */
+type HistoryEntry = { changes: Change[]; key: string | null; at: number; tag?: string };
+/** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
+export type AgentChange = { table: 'steps' | 'hotspots'; id: string; before: Patch; after: Patch };
 /** Saisies successives d'un même champ fusionnées en une seule étape d'annulation. */
 const COALESCE_MS = 1500;
 
@@ -110,6 +113,8 @@ export function useDemoEditor(demoId: string) {
   const batchRef = useRef<Change[] | null>(null);
   const [history, setHistory] = useState({ undo: 0, redo: 0 });
   const syncHistory = () => setHistory({ undo: undoStack.current.length, redo: redoStack.current.length });
+  // Ctrl + Z ou Ctrl + Maj + Z d'une modification de l'assistant : la carte du panneau suit
+  const agentListener = useRef<((tag: string, undone: boolean) => void) | null>(null);
 
   // File d'écriture (saveQueue.ts) : une écriture refusée est remise dans la file, jamais perdue
   const saves = useRef(
@@ -124,9 +129,10 @@ export function useDemoEditor(demoId: string) {
   );
   const timer = useRef<number | undefined>(undefined);
 
-  const flush = useCallback(async () => {
+  /** Écrit la file ; rend `true` si tout est enregistré. */
+  const flush = useCallback(async (): Promise<boolean> => {
     window.clearTimeout(timer.current);
-    await saves.current.flush();
+    return saves.current.flush();
   }, []);
 
   const queue = useCallback(
@@ -310,6 +316,7 @@ export function useDemoEditor(demoId: string) {
         for (const c of [...e.changes].reverse()) apply(c.table, c.id, c.before);
         redoStack.current.push(e);
         syncHistory();
+        if (e.tag) agentListener.current?.(e.tag, true);
         return true;
       },
       redo() {
@@ -319,7 +326,45 @@ export function useDemoEditor(demoId: string) {
         e.key = null;
         undoStack.current.push(e);
         syncHistory();
+        if (e.tag) agentListener.current?.(e.tag, false);
         return true;
+      },
+      // ===== Assistant (AGENT-01 A3a, docs/tech/assistant-agent.md §1.5, §1.6) =====
+      // Écritures sans sélection, sans outil ouvert ni défilement : rien ne bouge dans l'éditeur.
+      /**
+       * Applique une modification de l'assistant : une entrée d'annulation (Ctrl + Z) marquée de sa carte, puis
+       * l'écriture tout de suite. Rend `true` quand la sauvegarde est confirmée, `false` si elle a échoué (les
+       * écritures restent dans la file, « Réessayer » relance `agentRetry`).
+       */
+      agentApply(changes: AgentChange[], tag: string): Promise<boolean> {
+        for (const c of changes) apply(c.table, c.id, c.after);
+        undoStack.current.push({ changes: changes.map((c) => ({ ...c })), key: null, at: Date.now(), tag });
+        if (undoStack.current.length > 100) undoStack.current.shift();
+        redoStack.current = [];
+        syncHistory();
+        return flush();
+      },
+      /**
+       * Annule une modification de l'assistant (carte, demande, « Tout annuler ») : `patches` porte déjà les valeurs à
+       * remettre, champs modifiés depuis par la personne exclus (agentEdits.undoPatches). Son entrée Ctrl + Z est retirée.
+       */
+      agentRevert(patches: AgentChange[], tag: string): Promise<boolean> {
+        for (const c of patches) apply(c.table, c.id, c.after);
+        undoStack.current = undoStack.current.filter((e) => e.tag !== tag);
+        redoStack.current = redoStack.current.filter((e) => e.tag !== tag);
+        syncHistory();
+        return flush();
+      },
+      /** Valeurs actuelles d'une ligne (conflits de l'annulation). */
+      agentRow(table: AgentChange['table'], id: string): Patch | undefined {
+        return (table === 'steps' ? steps.find((s) => s.id === id) : hotspots.find((h) => h.id === id)) as
+          Patch | undefined;
+      },
+      /** « Réessayer » d'une carte « Non enregistré » : renvoie les écritures restées dans la file. */
+      agentRetry: () => flush(),
+      /** Le panneau de l'assistant suit Ctrl + Z / Ctrl + Maj + Z de ses modifications (null : plus de suivi). */
+      onAgentHistory(fn: ((tag: string, undone: boolean) => void) | null) {
+        agentListener.current = fn;
       },
       canUndo: history.undo > 0,
       canRedo: history.redo > 0,
