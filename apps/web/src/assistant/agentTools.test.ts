@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { runReadTool, type DemoSnapshot } from './agentTools';
+
+const demo: DemoSnapshot = {
+  title: 'Démo CRM',
+  steps: [
+    {
+      id: 's2',
+      position: 1,
+      kind: 'image',
+      title: 'Écran 2',
+      body: null,
+      chapter_id: 'c1',
+      page_title: 'Opportunités',
+    },
+    {
+      id: 's1',
+      position: 0,
+      kind: 'image',
+      title: 'Écran 1',
+      body: 'Bienvenue',
+      chapter_id: null,
+      page_title: null,
+    },
+  ],
+  chapters: [{ id: 'c1', position: 0, title: 'Vente' }],
+  hotspots: [
+    { step_id: 's2', position: 1, title: 'Deux', body: 'b' },
+    { step_id: 's2', position: 0, title: 'Un', body: 'a' },
+  ],
+  settings: { locale: 'fr', captions: true, password: 'secret-fictif', accessToken: 'x' },
+};
+const parse = (r: { content: string }) => JSON.parse(r.content);
+
+describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
+  it('plan de la démo, dans l’ordre, avec les chapitres', () => {
+    expect(parse(runReadTool('get_demo_outline', {}, demo))).toEqual({
+      title: 'Démo CRM',
+      steps: [
+        { n: 1, kind: 'image', title: 'Écran 1', chapter: null },
+        { n: 2, kind: 'image', title: 'Écran 2', chapter: 'Vente' },
+      ],
+      chapters: ['Vente'],
+    });
+  });
+
+  it('étape par numéro ou par identifiant, bulles dans l’ordre ; étape inconnue : erreur', () => {
+    const r = parse(runReadTool('get_step', { step: '2' }, demo));
+    expect(r).toMatchObject({ n: 2, title: 'Écran 2', page: 'Opportunités' });
+    expect(r.bubbles.map((b: { title: string }) => b.title)).toEqual(['Un', 'Deux']);
+    expect(parse(runReadTool('get_step', { step: 's1' }, demo)).n).toBe(1);
+    expect(runReadTool('get_step', { step: '9' }, demo)).toEqual({
+      content: '{"error":"UNKNOWN_STEP"}',
+      isError: true,
+    });
+  });
+
+  it('réglages : jamais de mot de passe ni de jeton', () => {
+    expect(parse(runReadTool('get_settings', {}, demo))).toEqual({ locale: 'fr', captions: true });
+  });
+
+  it('outil pas encore livré : NOT_YET ; dialogue sans effet', () => {
+    expect(runReadTool('check_demo', {}, demo).isError).toBe(true);
+    expect(parse(runReadTool('propose_plan', { steps: ['a'] }, demo))).toEqual({ ok: true });
+  });
+});
