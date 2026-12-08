@@ -36,7 +36,7 @@ Chaque proposition est une carte : surface, bordure, rayon 12 px (RADIUS-01), re
 
 - **Ligne sous l'en-tête de l'assistant** : « Modèle » (13 px gris), puis un sélecteur de 32 px (RADIUS-01 petit contrôle) qui affiche le modèle courant, par exemple « Claude Sonnet ».
 - **Menu du sélecteur** : la liste des modèles autorisés par le propriétaire.
-  - Chaque modèle a son nom et une ligne d'aide : « Rapide, pour la plupart des textes » pour Sonnet, « Plus précis, plus lent » pour Opus.
+  - Chaque modèle a son nom et une ligne d'aide : « Pour la plupart des textes » pour Sonnet (sans « Rapide », réservé au niveau d’effort, AGENT-01 §4.3), « Plus précis, plus lent » pour Opus.
   - Le modèle courant est coché.
   - Une dernière ligne, grise, indique « Autres fournisseurs · Bientôt » et « Modèles choisis par le propriétaire dans Paramètres › Assistance IA ».
 - **Un seul modèle autorisé** : son nom s'affiche en texte simple, sans sélecteur.
@@ -46,7 +46,7 @@ Chaque proposition est une carte : surface, bordure, rayon 12 px (RADIUS-01), re
 ## 4. Paramètres › Assistance IA › Modèles (propriétaires)
 
 Une nouvelle section « Modèles », sous « Fonctions », avec des lignes de réglage (libellé et aide à gauche, contrôle à droite) :
-- **Claude Sonnet** : interrupteur, aide « Rapide, pour la plupart des textes. »
+- **Claude Sonnet** : interrupteur, aide « Pour la plupart des textes. »
 - **Claude Opus** : interrupteur, aide « Plus précis, plus lent ; consomme davantage du quota de l'espace. »
 - **Modèle par défaut** : liste limitée aux modèles cochés.
 - **Autres fournisseurs** : « Bientôt » gris, interrupteur désactivé, visible.
