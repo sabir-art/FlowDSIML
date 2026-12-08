@@ -283,9 +283,6 @@
   border-radius: 20px;
   box-shadow: var(--fd-shadow-lg);
 }
-.l13-modal--wide {
-  width: min(640px, calc(100% - 32px));
-}
 .l13-modal > header,
 .l13-modal header {
   display: flex;

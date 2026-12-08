@@ -28,11 +28,6 @@
 .mk .an-danger {
   color: var(--fd-color-danger);
 }
-.mk .an-empty-ic {
-  width: 32px;
-  height: 32px;
-  color: var(--fd-color-text-subtle);
-}
 
 /* L26-06 à 08 : visiteurs récurrents */
 /* L26-06 : six indicateurs sur une ligne en grand écran */

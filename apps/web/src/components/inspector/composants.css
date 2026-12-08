@@ -87,11 +87,6 @@
 :root .mk :is(.ed-tool, .blurm-side) .sec-title > .insp-scope {
   margin-left: auto;
 }
-.insp-card {
-  border-radius: var(--fd-radius-surface);
-  background: var(--fd-insp-fill);
-  padding: 8px 10px;
-}
 .insp-li {
   display: flex;
   align-items: center;
@@ -199,18 +194,6 @@
   font-size: 12px;
   color: var(--fd-insp-meta);
   font-variant-numeric: tabular-nums;
-}
-/* Valeur affichée dans une ligne, sans contrôle (ex. langue de la démo) */
-.insp-value {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: var(--fd-radius-control-sm);
-  background: var(--fd-insp-fill);
-  font-size: 13px;
-  font-weight: 500;
 }
 .insp-list {
   display: flex;

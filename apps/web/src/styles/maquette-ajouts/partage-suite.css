@@ -43,11 +43,6 @@
   margin-bottom: 12px;
   gap: 12px;
 }
-.mk .sh-perso-acts {
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
 .mk .sh-perso-head {
   flex-wrap: nowrap;
 }
@@ -59,23 +54,10 @@
 .mk .sh-perso-head .btn {
   flex: none;
 }
-/* Les trois actions (Exporter, Importer, Nouveau lien) sur une ligne, à droite du texte d'aide */
-.mk .sh-perso-head .sh-perso-acts {
-  flex: none;
-  flex-wrap: nowrap;
-}
 @media (max-width: 760px) {
   .mk .sh-perso-head {
     flex-wrap: wrap;
   }
-  .mk .sh-perso-head .sh-perso-acts {
-    flex-wrap: wrap;
-  }
-}
-.mk .sh-pp-cell {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
 }
 .mk .sh-pp-url {
   display: inline-flex;

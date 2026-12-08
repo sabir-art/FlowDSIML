@@ -1,23 +1,3 @@
-/* Retours client 21/11 §4.1 et §4.2 : ligne « Photo » du profil et recadrage */
-.pf-photo__row {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-4);
-}
-.pf-photo__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-4);
-}
-.pf-photo__remove {
-  color: var(--fd-color-danger);
-}
-.pf-photo__error {
-  margin: var(--fd-space-1) 0 0;
-  color: var(--fd-color-danger);
-  font-size: 13px;
-}
-
 /* ICON-01 : trait rendu constant. 2,25 jusqu'à 16 px (1,5 px rendu), 2,1 en 20 px (1,75 px rendu).
    Spécificité nulle : les composants qui fixent leur trait (boutons, navigation, indicateurs) priment. */
 :where(.lucide) {

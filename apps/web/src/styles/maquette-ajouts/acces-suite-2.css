@@ -93,19 +93,6 @@
   padding: 0 6px;
   box-shadow: none;
 }
-.mk .l11-pw {
-  display: flex;
-  gap: 8px;
-}
-.mk .l11-pw .input {
-  flex: 1;
-  min-width: 0;
-}
-@media (max-width: 640px) {
-  .mk .l11-pw {
-    flex-wrap: wrap;
-  }
-}
 /* PRM-07 : pastille à gauche du champ hexadécimal, sur la même ligne */
 .mk .st-color-row {
   display: flex;

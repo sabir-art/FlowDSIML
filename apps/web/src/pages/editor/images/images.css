@@ -15,16 +15,6 @@
   align-items: center;
   gap: 10px;
 }
-.mk .imgp-cap__thumb {
-  flex: none;
-  width: 56px;
-  height: 36px;
-  overflow: hidden;
-  border: 1px solid var(--fd-color-border);
-  border-radius: 6px;
-  background: var(--fd-color-surface-sunken);
-}
-.mk .imgp-cap__thumb img,
 .mk .imgp-row__thumb img {
   display: block;
   width: 100%;
@@ -33,22 +23,6 @@
 }
 .mk .imgp-row__thumb img {
   object-fit: contain;
-}
-.mk .imgp-cap__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  font-size: 13px;
-}
-.mk .imgp-cap__text b {
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mk .imgp-cap__text .muted {
-  font-size: 12px;
 }
 /* État vide : encart sunken, icône, texte, bouton */
 .mk .imgp-empty .help {

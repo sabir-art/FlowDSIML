@@ -19,12 +19,6 @@
   font-size: 12px;
   color: var(--fd-color-text-muted);
 }
-.mk .hs-showprev__all {
-  display: block;
-  margin-top: 8px;
-  margin-bottom: 12px;
-  font-size: 13px;
-}
 :root .mk .ed-tool .ed-tool__body > .hs-panel {
   display: flex;
   flex: 1 0 auto;

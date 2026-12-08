@@ -248,16 +248,6 @@
   margin: 0;
   font-size: var(--fd-font-md);
 }
-.panel-fieldset {
-  border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
-  padding: var(--fd-space-3);
-  margin: 0;
-}
-.panel-fieldset:not(:has(> :not(legend))) {
-  border-color: transparent;
-  padding: 0;
-}
 .panel-sections > * + * {
   border-top: 1px solid var(--fd-color-border);
   padding-top: var(--fd-space-4);
@@ -266,31 +256,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--fd-space-3);
-}
-.panel-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fd-space-3);
-  padding: var(--fd-space-3);
-  border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
-}
-.panel-card-head {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-2);
-  color: var(--fd-color-text-muted);
-}
-.panel-head {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-3);
-  min-width: 0;
-}
-.panel-head .panel-title {
-  margin: 0;
-  font-size: var(--fd-text-h3-size);
-  font-weight: 700;
 }
 
 .steplist ol {

@@ -28,11 +28,6 @@
   flex-direction: column;
   gap: 2px;
 }
-.cm-sub {
-  margin: 0;
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
 .cm-head__line {
   display: flex;
   align-items: center;
@@ -352,10 +347,6 @@
 /* Ouverture sur le premier non lu : pilule « n plus anciens ↑ » en haut de la liste */
 .cm-list {
   position: relative;
-}
-.cm-pending--top {
-  top: var(--fd-space-2);
-  bottom: auto;
 }
 /* F1-6 : l'état vide des commentaires défile au lieu de passer sous le champ de saisie */
 .cm-scroll {

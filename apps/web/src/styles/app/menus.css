@@ -147,44 +147,6 @@
   border-color: var(--fd-color-success);
   color: var(--fd-color-success);
 }
-.invite-links {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fd-space-2);
-}
-.invite-links li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--fd-space-3);
-}
-
-/* W15 : ligne membre (avatar à initiales, email en titre si pas de nom) */
-.member-cell {
-  display: flex;
-  align-items: center;
-  gap: var(--fd-space-3);
-  min-width: 0;
-}
-.member-cell__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.member-cell__name {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.member-cell__email {
-  font-size: var(--fd-font-xs);
-  color: var(--fd-color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* Sélecteur de thème dans le menu du compte */
 .menu-radios {

@@ -27,11 +27,6 @@
   font-size: 13px;
   color: var(--fd-color-danger-text, var(--fd-color-danger));
 }
-.vo-notice {
-  margin: 0;
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
 .vo-voice {
   display: flex;
   align-items: center;
@@ -74,10 +69,6 @@
     animation: none;
     opacity: 0.5;
   }
-}
-.vo-opt {
-  font-weight: 500;
-  color: var(--fd-color-text-muted);
 }
 /* Lecteur dessiné : bouton rond, onde, temps */
 .vo-aud {
@@ -203,13 +194,6 @@
 .vo-card__txt b {
   font-weight: 600;
 }
-/* Réglages pour toute la démo : lignes à filets, contrôle calé à droite (ALIGN-01) */
-.vo-demo__t {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fd-color-text-muted);
-}
 .vo-rows {
   border: 1px solid var(--fd-color-border);
   border-radius: 12px;
@@ -246,20 +230,6 @@
 .vo-row__v {
   flex: none;
   width: 120px;
-}
-.vo-info {
-  display: flex;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--fd-color-info-soft);
-}
-.vo-info > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  color: var(--fd-color-info);
 }
 
 /* ---- L62 §6 : source de la voix toujours visible ---- */
@@ -339,15 +309,6 @@
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary-soft-text);
   font: 600 12px / 22px var(--fd-font-sans);
-}
-/* Actions dans la carte : le lien pour refaire à gauche, Garder l'actuelle et Utiliser à droite */
-/* Recette l62-source-3 : lien pour refaire au-dessus, à gauche ; « Garder l'actuelle » et « Utiliser cette
-   voix » côte à côte, à droite, sur une ligne */
-.vo-fresh__acts {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
 }
 .vo-fresh > * {
   min-width: 0;

@@ -7,16 +7,6 @@
   background: var(--fd-color-surface);
   border-bottom: 1px solid var(--fd-color-border);
 }
-.console-head__t {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-.console-head__t span {
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
 .console-head .badge svg {
   width: 14px;
   height: 14px;

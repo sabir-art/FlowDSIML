@@ -10,10 +10,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.l23 .wh-url--title {
-  font-size: 18px;
-  margin: 0;
-}
 .l23 .wh-table .wh-url {
   display: block;
   /* Sous 768 px, l'adresse cède la place à l'état et au menu : le tableau ne déborde jamais (§18.7) */
@@ -56,15 +52,7 @@
 .wh-events .ev-list {
   gap: 8px 16px;
 }
-.wh-detail {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  margin-top: 16px;
-  gap: 16px;
-  align-items: start;
-}
 @media (max-width: 1100px) {
-  .wh-detail,
   .ev-list {
     grid-template-columns: 1fr;
   }

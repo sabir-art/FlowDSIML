@@ -1,42 +1,9 @@
-.rt-toolbar {
-  margin-bottom: 4px;
-  gap: 4px;
-}
 .rt-preview {
   font-size: 12px;
   padding: 6px 8px;
   border-radius: var(--fd-radius-sm);
   background: var(--fd-color-surface-muted);
   margin-top: 4px;
-}
-.rt-toolbar {
-  gap: 2px;
-  align-items: center;
-}
-.rt-toolbar .rt-var {
-  height: var(--fd-layout-control-height-sm, 32px);
-  font-size: var(--fd-font-xs);
-}
-.rt-meta {
-  display: flex;
-  justify-content: flex-end;
-  font-size: var(--fd-font-xs);
-  margin-top: 2px;
-}
-.var-pill {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: var(--fd-radius-full, 999px);
-  background: var(--fd-color-accent-soft);
-  color: var(--fd-color-accent-soft-text);
-  font-size: 0.92em;
-  font-weight: 600;
-}
-.var-preview {
-  margin: 4px 0 0;
-}
-.var-preview__label {
-  font-weight: 600;
 }
 
 /* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */

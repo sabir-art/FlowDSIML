@@ -8,38 +8,6 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* L48-A §6 : Utilisation, une ligne par quota (nom, barre fine, chiffre), état à partir de 80 % */
-.mk .us-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-@media (max-width: 720px) {
-  .mk .us-head {
-    flex-direction: column;
-  }
-}
-.mk .us-hint {
-  margin: 0 0 16px;
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
-.mk .us-card {
-  margin: 0;
-  padding: 8px 28px;
-  list-style: none;
-  background: var(--fd-color-surface);
-  border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-lg);
-}
-@media (max-width: 720px) {
-  .mk .us-card {
-    padding: 4px 20px;
-  }
-}
 .mk .us-row {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr) 180px;
@@ -72,34 +40,6 @@
     display: none;
   }
 }
-.mk .us-bar {
-  display: block;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--fd-color-surface-sunken);
-  overflow: hidden;
-}
-.mk .us-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--fd-color-text);
-}
-.mk .us-row--warn .us-bar i {
-  background: var(--fd-color-warning);
-}
-.mk .us-row--full .us-bar i {
-  background: var(--fd-color-danger);
-}
-@media (max-width: 720px) {
-  .mk .us-bar {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .mk .us-bar-none {
-    display: none;
-  }
-}
 .mk .us-val {
   text-align: right;
   font-size: 15px;
@@ -110,33 +50,6 @@
   margin: 0;
   font-size: 13px;
   color: var(--fd-color-text-muted);
-}
-.mk .form-sec {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 24px;
-  padding: 24px;
-}
-.mk .form-sec + .form-sec {
-  border-top: 1px solid var(--fd-color-border);
-}
-@media (max-width: 900px) {
-  .mk .form-sec {
-    grid-template-columns: 1fr;
-  }
-}
-.mk .form-sec.st-gen-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 16px 24px;
-}
-.mk .form-sec.st-danger {
-  border-top: 1px solid var(--fd-color-border);
-}
-.mk .role-select {
-  height: 32px;
-  width: auto;
 }
 .mk .st-head {
   margin-bottom: 16px;
@@ -313,12 +226,6 @@
   margin: 16px 0 0;
   font-size: 14px;
   color: var(--fd-color-text-muted);
-}
-/* Confirmation : adresse, puis son état (envoyée ou non) sous elle */
-.mk .inv-results__who {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 .mk .inv-results__status svg {
   width: 14px;

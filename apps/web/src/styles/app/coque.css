@@ -71,7 +71,6 @@
 :root .menu-list,
 :root .tg-list,
 :root .list-sheet,
-:root .md-body,
 :root .nb-body,
 :root .help-body,
 :root .editor-right,
@@ -310,25 +309,6 @@
 /* Menu « … » d'une démo : 240 px (maquette du lot 2) ; la feuille mobile garde sa largeur */
 .menu-list--wide:not(.menu-list--sheet) {
   width: 240px;
-}
-.version-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.version-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--fd-space-3);
-  padding: var(--fd-space-2) 0;
-  border-bottom: 1px solid var(--fd-color-border);
-  font-variant-numeric: tabular-nums;
-}
-.version-list li:last-child {
-  border-bottom: 0;
 }
 
 /* Logo : symbole DSI + nom du produit */

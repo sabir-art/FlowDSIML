@@ -199,24 +199,6 @@
 .nb-empty {
   margin: 12px;
 }
-.nb-prefs-help {
-  margin: 0;
-}
-.nb-prefs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-.nb-prefs .fd-switch {
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 0;
-}
-.nb-prefs .is-soon {
-  color: var(--fd-color-text-muted);
-}
 @media (max-width: 600px) {
   .nb-pop {
     position: fixed;
@@ -239,28 +221,6 @@
   position: relative;
   z-index: 2;
   align-self: center;
-}
-.nb-pref-help {
-  display: block;
-  margin-top: 2px;
-}
-.nb-muted {
-  list-style: none;
-  margin: 0;
-  padding: 0 16px 12px;
-  display: grid;
-  gap: 4px;
-}
-.nb-muted li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fd-font-sm);
-}
-.nb-muted svg {
-  width: 16px;
-  height: 16px;
-  color: var(--fd-color-text-muted);
 }
 /* E-mails P1 : Accepter (bouton) puis Refuser (lien discret), sous le texte */
 .nb-actions {

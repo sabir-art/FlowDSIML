@@ -79,24 +79,6 @@
 .fd-btn--round.btn-surface:hover {
   background: var(--fd-color-surface-hover);
 }
-/* Refonte §7 : URL publique en champ pilule readonly, « Copier » pilule accolé */
-.copy-field--pill {
-  gap: 0;
-  flex-wrap: nowrap;
-}
-.copy-field--pill .fd-input {
-  height: 44px;
-  border-radius: var(--fd-radius-full) 0 0 var(--fd-radius-full);
-  border-right: 0;
-  padding-left: var(--fd-space-5);
-  background: var(--fd-color-surface-sunken);
-  min-width: 0;
-}
-.copy-field--pill .fd-btn {
-  height: 44px;
-  border-radius: 0 var(--fd-radius-full) var(--fd-radius-full) 0;
-  flex: none;
-}
 @media (max-width: 640px) {
   .fd-card__head > :is(button, a, .fd-btn, .fd-segmented):last-child:not(:first-child):not(.fd-btn--round) {
     margin-left: 0;
@@ -277,22 +259,6 @@
 .gauge small {
   font-size: var(--fd-font-xs);
   color: var(--fd-color-text-muted);
-}
-.gauge-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--fd-color-surface-sunken, var(--fd-color-border));
-  overflow: hidden;
-}
-.gauge-track > div {
-  height: 100%;
-  background: var(--fd-color-primary);
-}
-.gauge-warning .gauge-track > div {
-  background: var(--fd-color-warning);
-}
-.gauge-danger .gauge-track > div {
-  background: var(--fd-color-danger);
 }
 .gauge-danger small {
   color: var(--fd-color-danger);

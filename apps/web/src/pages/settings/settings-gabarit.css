@@ -408,13 +408,6 @@ fieldset.stg-row {
     align-self: flex-end;
   }
 }
-@media (min-width: 768px) {
-  /* Groupes d'actions sous un aperçu (logo de la marque) et valeur suivie de son bouton (secret d'un
-     webhook) : le dernier bouton finit sur le filet, même quand la ligne se replie */
-  .stg-ctl > .br-actions {
-    justify-content: flex-end;
-  }
-}
 /* « Gardez au moins un modèle coché. » : icône à 8 px du texte (recette UX de l'étape 5) */
 .ai-models .field-error {
   display: flex;

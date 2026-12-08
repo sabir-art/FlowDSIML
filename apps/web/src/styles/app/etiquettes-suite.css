@@ -10,9 +10,6 @@
   flex: none;
   color: var(--fd-color-warning);
 }
-.card-head-badge {
-  margin-left: auto;
-}
 /* L12-07 : étiquettes des démos (palette DSI, une couleur par catégorie ; le nom est toujours écrit) */
 .tg-row {
   display: flex;

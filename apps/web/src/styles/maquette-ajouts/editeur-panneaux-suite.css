@@ -22,14 +22,6 @@
 .mk .sec > .check {
   margin-top: 12px;
 }
-.mk .hs-btns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.mk .hs-btns .field + .field {
-  margin-top: 0;
-}
 .mk .hs-panel .sec > select {
   width: 100%;
 }

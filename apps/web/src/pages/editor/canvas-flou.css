@@ -66,11 +66,6 @@
 .blurm-frame {
   width: min(100%, 1100px);
 }
-.blurm-hint {
-  margin: 0;
-  padding: 8px 16px 12px;
-  text-align: center;
-}
 .mk .blurm-side .blurm-side__title {
   margin: 0 0 8px;
   font-size: 13px;

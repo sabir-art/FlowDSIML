@@ -127,11 +127,6 @@
   font: 600 12px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
 }
-.aim-soon {
-  flex: none;
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
 .aim-note {
   margin: 6px 8px 4px;
   font-size: 12px;

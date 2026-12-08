@@ -301,10 +301,6 @@
     white-space: normal;
   }
 }
-
-.card-title {
-  margin: 0 0 var(--fd-space-3);
-}
 .demo-cover-empty .fake {
   position: absolute;
   inset: 14% 10% 0;

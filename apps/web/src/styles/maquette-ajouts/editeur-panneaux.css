@@ -78,9 +78,6 @@
   text-align: center;
   color: var(--fd-color-text-muted);
 }
-.mk .hs-head__sp {
-  width: 28px;
-}
 .mk .rte {
   border: 1px solid var(--fd-color-border-strong);
   border-radius: var(--fd-radius-md);
@@ -90,42 +87,6 @@
   /* FIELD-01 §11.3 : le groupe porte la bordure et le focus */
   border-color: var(--fd-color-primary);
   box-shadow: inset 0 0 0 1px var(--fd-color-primary);
-}
-.mk .rte-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px;
-  border-bottom: 1px solid var(--fd-color-border);
-}
-.mk .rte-tools > button {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  background: none;
-  border-radius: 6px;
-  color: var(--fd-color-text-muted);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-.mk .rte-tools > button svg {
-  width: 15px;
-  height: 15px;
-}
-.mk .rte-tools > button:hover {
-  background: var(--fd-color-surface-hover);
-}
-.mk .hs-ai {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--fd-color-text-muted);
-  text-decoration: underline dotted;
-}
-.mk .hs-ai svg {
-  width: 13px;
-  height: 13px;
 }
 .mk .pos-grid {
   display: grid;
@@ -149,13 +110,6 @@
 .mk .pos-grid .c {
   visibility: hidden;
 }
-.mk .hs-auto {
-  gap: 6px;
-}
-.mk .hs-auto .check {
-  font-size: var(--fd-text-caption-size);
-  color: var(--fd-color-text);
-}
 .mk .hs-panel .input:disabled {
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-subtle);
@@ -164,55 +118,6 @@
 .mk .blur-panel .color-row .input {
   flex: 1;
   min-width: 0;
-}
-/* Variables en pastilles (maquette EDT-01) : champ Texte et bulle du canevas */
-.mk .rte-area {
-  position: relative;
-}
-.mk .rte-hl,
-.mk .rte-area .rte-text {
-  padding: 10px 12px;
-  font: 400 var(--fd-text-body-size) / 1.5 var(--fd-font-sans);
-  letter-spacing: normal;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  word-break: normal;
-}
-.mk .rte-hl {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  color: var(--fd-color-text);
-  pointer-events: none;
-}
-.mk .rte-text {
-  display: block;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--fd-color-text);
-  padding: 10px 12px;
-  min-height: 76px;
-  line-height: 1.5;
-  font: inherit;
-  resize: vertical;
-  outline: none;
-}
-.mk .rte-area .rte-text {
-  position: relative;
-  color: transparent;
-  caret-color: var(--fd-color-text);
-  overflow: auto;
-}
-.mk .rte-area .rte-text::selection {
-  color: transparent;
-  background: color-mix(in srgb, var(--fd-color-primary) 25%, transparent);
-}
-.mk .rte-var {
-  background: var(--fd-color-accent-soft);
-  color: var(--fd-color-accent-soft-text);
-  border-radius: 3px;
-  box-shadow: 0 0 0 2px var(--fd-color-accent-soft);
 }
 .mk .color-row {
   display: flex;
@@ -270,24 +175,6 @@
   color: var(--fd-color-text);
   font: inherit;
   text-align: left;
-}
-.mk .sp-panel .sp-url {
-  margin-top: 8px;
-  word-break: break-all;
-}
-/* Calque du champ Texte : gras simulé (même chasse), italique synthétisé, marqueurs atténués */
-.mk .rte-b {
-  text-shadow:
-    0.35px 0 0 currentColor,
-    -0.35px 0 0 currentColor;
-}
-.mk .rte-i {
-  font-style: italic;
-  font-synthesis: style;
-}
-.mk .rte-mk {
-  color: var(--fd-color-text-subtle);
-  text-shadow: none;
 }
 .mk .field-row .fr-grip {
   display: inline-grid;
@@ -353,16 +240,6 @@
   justify-content: flex-end;
   gap: 8px;
 }
-.mk .blur-intensity {
-  margin-top: 16px;
-}
-.mk .blur-intensity .num {
-  width: 56px;
-}
-.mk .blur-info {
-  margin-top: 12px;
-  padding: 8px 10px;
-}
 .mk .opt-card.l11-opt {
   display: flex;
   align-items: center;
@@ -380,9 +257,6 @@
 }
 .mk .as-info {
   margin-top: 16px;
-}
-.mk .hs-style-help {
-  margin: 0 0 10px;
 }
 .mk .find .opt-btn {
   width: 34px;
@@ -477,9 +351,6 @@
 .mk .blur-styles button {
   flex: 1;
 }
-.mk .blur-help {
-  margin: 8px 0 0;
-}
 .mk .blur-field {
   margin-top: 12px;
 }
@@ -512,10 +383,6 @@
 }
 .mk .blur-seg > button {
   flex: 1;
-}
-.mk .blur-val {
-  font-weight: 500;
-  color: var(--fd-color-text-muted);
 }
 .mk .sec-sub {
   font: 600 12px var(--fd-font-sans);
