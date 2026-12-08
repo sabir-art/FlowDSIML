@@ -12,9 +12,9 @@ import {
 import { useEffect, useId, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@flowdsiml/ui';
-import { type HtmlSecurityStatus, htmlSecurityStatus } from '@flowdsiml/core';
+import type { HtmlSecurityStatus } from '@flowdsiml/core';
 import type { TFunction } from 'i18next';
-import { stepSecurity } from './html/HtmlSecurity';
+import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
 import { asBeforeAfter, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
 
@@ -128,7 +128,8 @@ export function GdprDialog({
   // L49 §3 : pages HTML analysées (information, ne bloque pas la publication)
   const scanned = steps.flatMap((s) => {
     const r = s.kind === 'html' && s.html_meta ? stepSecurity({ html_meta: s.html_meta }) : null;
-    return r ? [htmlSecurityStatus(r)] : [];
+    // D16 : scripts et actions au clic rejoués, ils ne comptent plus comme retirés
+    return r ? [pageSecurityStatus(r)] : [];
   });
   const ready = reviewed && fictional;
 

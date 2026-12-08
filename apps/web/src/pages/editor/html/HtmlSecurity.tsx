@@ -11,6 +11,25 @@ export function stepSecurity(step: Pick<StepRow, 'html_meta'>): HtmlSecurityRepo
 }
 
 /**
+ * D16 : les scripts et les actions au clic de la page sont rejoués (page vivante) : ils ne comptent plus parmi les
+ * éléments retirés. Le rapport du serveur les compte encore (copie fixe du canevas) ; ils sont mis de côté ici.
+ */
+const REPLAYED = new Set(['scripts', 'handlers']);
+const TREATED_KEYS = HTML_SECURITY_KEYS.filter((k) => !REPLAYED.has(k));
+
+/** Statut de la page, D16 : sans les scripts ni les actions au clic (rejoués, plus retirés). */
+export function pageSecurityStatus(r: HtmlSecurityReport) {
+  return htmlSecurityStatus({ ...r, scripts: 0, handlers: 0 });
+}
+
+/** Scripts rejoués par l'enregistrement vivant de l'étape (steps.html_meta.live.scripts), ou null. */
+function replayedScripts(step: Pick<StepRow, 'html_meta' | 'html_live_path'>): number | null {
+  if (!step.html_live_path) return null;
+  const list = (step.html_meta as { live?: { scripts?: unknown[] } } | null)?.live?.scripts;
+  return Array.isArray(list) ? list.length : 0;
+}
+
+/**
  * L49 §3 : section « Sécurité de la page » de l'outil Étape (page HTML). Statut écrit (point de 8 px,
  * jamais la couleur seule), une phrase, puis « Détail » qui déplie les compteurs du serveur.
  */
@@ -19,7 +38,8 @@ export function HtmlSecurity({ step }: { step: StepRow }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const r = stepSecurity(step);
-  const status = r && htmlSecurityStatus(r);
+  const status = r && pageSecurityStatus(r);
+  const replayed = replayedScripts(step);
   return (
     <div className="sec hsec" role="group" aria-labelledby={`${id}-t`}>
       <div className="sec-title" id={`${id}-t`}>
@@ -46,7 +66,13 @@ export function HtmlSecurity({ step }: { step: StepRow }) {
             {t(status === 'removed' ? 'htmlSecurity.removedBody' : 'htmlSecurity.safeBody')}
           </p>
           <ul id={`${id}-d`} className="hsec-list" aria-label={t('htmlSecurity.group')} hidden={!open}>
-            {HTML_SECURITY_KEYS.filter((k) => k !== 'other' || (r.other ?? 0) > 0).map((k) => (
+            {/* D16 : ligne neutre, sans nombre en regard ni alerte */}
+            {replayed !== null && (
+              <li className="hsec-neutral">
+                <span>{t('htmlSecurity.replayed', { count: replayed })}</span>
+              </li>
+            )}
+            {TREATED_KEYS.filter((k) => k !== 'other' || (r.other ?? 0) > 0).map((k) => (
               <li key={k}>
                 <span>{t(`htmlSecurity.c.${k}`, { count: r[k] ?? 0 })}</span>
                 <span className="hsec-n">{r[k] ?? 0}</span>
