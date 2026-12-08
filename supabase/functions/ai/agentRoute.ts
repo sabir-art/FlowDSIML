@@ -40,6 +40,8 @@ export interface AgentRouteCtx {
   }>;
   /** Fournisseur réel ; null tant qu'aucune clé n'est posée (lot A2 : faux fournisseur seulement). */
   provider?: AgentProvider | null;
+  /** Variables de la fonction (Deno.env par défaut ; remplacé dans les tests). */
+  env?: (name: string) => string | undefined;
 }
 
 export async function agentRoute(req: Request, body: Record<string, unknown>, ctx: AgentRouteCtx) {
@@ -59,9 +61,16 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
     .maybeSingle();
   if (!m) return json(403, { error: 'FORBIDDEN' });
 
-  const secret = Deno.env.get('AGENT_RUN_SECRET') ?? '';
-  const provider = Deno.env.get('AGENT_FAKE_PROVIDER') === '1' ? fakeAgentProvider : (ctx.provider ?? null);
-  if (!secret || !provider) return json(503, { error: 'UNAVAILABLE' });
+  // Secret du jeton de demande : obligatoire, sans valeur par défaut ; sans lui, la tâche refuse (jamais de jeton
+  // non signé). Le message reste générique côté navigateur, la cause est écrite dans les journaux du serveur.
+  const env = ctx.env ?? ((k: string) => Deno.env.get(k));
+  const secret = env('AGENT_RUN_SECRET') ?? '';
+  if (secret.length < 16) {
+    console.error('agent: AGENT_RUN_SECRET manquant ou trop court (coffre de la fonction ai)');
+    return json(503, { error: 'UNAVAILABLE' });
+  }
+  const provider = env('AGENT_FAKE_PROVIDER') === '1' ? fakeAgentProvider : (ctx.provider ?? null);
+  if (!provider) return json(503, { error: 'UNAVAILABLE' });
 
   const level = body.effort === undefined ? 'balanced' : body.effort;
   const mode = body.mode === undefined ? 'ask' : body.mode;
