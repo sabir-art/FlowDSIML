@@ -1,0 +1,59 @@
+.console-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1023px) {
+  .console-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+}
+@media (max-width: 767px) {
+  /* PAGE-01 §16.2 (maquette console-390) : les 4 indicateurs restent en 2 × 2 */
+  .console-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Page « Nouveautés » (client) : largeur de lecture 760 px */
+.news-page {
+  max-width: 760px;
+}
+.news-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.news-card__meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.news-card__t {
+  margin: 0;
+  font-size: 18px;
+}
+.news-card__b {
+  margin: 0;
+}
+.news-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px;
+  color: var(--fd-color-text-muted);
+}
+.news-empty svg {
+  width: 36px;
+  height: 36px;
+}
+.news-intro {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fd-color-text-muted);
+}
