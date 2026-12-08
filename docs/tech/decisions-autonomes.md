@@ -1594,3 +1594,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Menu au dessin de l'aperçu de la Console** (rayon 12, retrait de 6 px, titres alignés) plutôt que celui de la
   planche 3 (rayon 16) : c'est le dernier dessin validé du même menu. Largeur de 288 px gardée.
 - **Plafond illisible** (réponse du serveur sans plafond) : Équilibré au plus, le serveur gardant la main.
+
+## 08/12 · AGENT-01 A1b, largeur du panneau de l'assistant
+
+- **Préférences dans le profil** : nouvelle colonne `profiles.prefs` (jsonb, bornée par `profile_prefs_ok`),
+  écrite par la personne sur sa ligne. Elle porte la largeur (§6.4) et le choix « Modèle et effort » d'A1a.
+- **Maximum mesuré** : place réelle du panneau et du canevas, moins 560 px (400 px en superposition, sous 1 280 px).
+  À 1 280 px avec la colonne des étapes ouverte : 408 px (la spec dit « environ 420 »). Recalculé quand la fenêtre
+  ou la colonne des étapes change.
+- **Durée du retour à la largeur par défaut** : 120 ms (`--fd-motion-duration-fast`) au lieu des 150 ms de la spec,
+  faute de jeton à 150 ms ; aucune durée en dur. Coupée en mouvement réduit.
+- **Canevas pendant le glisser** : il suit la largeur en continu. Le zoom « Ajuster » est un `min(100 %, …)` en CSS,
+  sans calcul coûteux ; le geste reste fluide. Seul l'enregistrement attend la fin du geste.
+- **Bouton « Élargir le panneau »** : collé au bouton Fermer, à droite de l'en-tête.
+- **Deux e2e mis à jour** pour la nouvelle largeur (spec §6.1) : `l48e-editeur` (« Assistant au même rectangle ») et
+  `inspecteur` (« panneau 320 px ») attendent maintenant 360 px pour l'assistant, même hauteur et même bord droit ;
+  les autres panneaux restent à 320 px.
