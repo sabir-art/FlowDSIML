@@ -4,8 +4,9 @@
 //    <script>, et toute balise <meta http-equiv> (rafraîchissement vers une autre adresse), est retiré.
 //  * Scripts acceptés seulement s'ils sont déclarés et marqués dans le document ; tailles et types bornés.
 //  * Réponses : GET seulement, adresse http(s), 1 Mo par réponse, 300 au plus et 10 Mo en tout.
+//  * Modules importés par les modules de la page (D16) : adresse http(s), comptés dans les bornes des scripts.
 //  * Une adresse signalée par Safe Browsing bloque le script (keep = false) ou retire la réponse.
-// La lecture applique en plus sa CSP (aucune sortie) : ce contrôle borne ce qui est stocké.
+// Ce contrôle borne ce qui est stocké ; il ne bloque aucun script (D16 : aucune CSP à la lecture).
 
 export const LIVE_MAX = {
   html: 10 * 1024 * 1024,
@@ -24,8 +25,15 @@ export interface LiveScriptIn {
   code: string;
   keep: boolean;
   module?: boolean;
+  /** Script différé (defer, async) : exécuté après le document à la lecture. */
+  defer?: boolean;
   source?: string;
   category: Category;
+}
+/** Module importé par un module de la page (D16), servi depuis la capture à la lecture. */
+export interface LiveModuleIn {
+  url: string;
+  code: string;
 }
 export interface LiveResponseIn {
   method?: string;
@@ -38,6 +46,7 @@ export interface LiveRecord {
   url: string;
   html: string;
   scripts: LiveScriptIn[];
+  modules: LiveModuleIn[];
   responses: LiveResponseIn[];
 }
 /** Fiche d'un script dans steps.html_meta.live (jamais son code). */
@@ -84,9 +93,23 @@ export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveErr
       code: s.code,
       keep: s.keep,
       module: s.module === true,
+      defer: s.defer === true || undefined,
       source: typeof s.source === 'string' ? s.source.slice(0, 200) : 'page',
       category: s.category as Category,
     });
+  }
+  // Modules : comptés avec les scripts (nombre et octets)
+  const modules: LiveModuleIn[] = [];
+  const rawModules = o.modules === undefined ? [] : o.modules;
+  if (!Array.isArray(rawModules)) return { error: 'BAD_REQUEST' };
+  if (scripts.length + rawModules.length > LIVE_MAX.scripts) return { error: 'TOO_BIG' };
+  for (const m of rawModules as Array<Record<string, unknown>>) {
+    if (!m || typeof m !== 'object' || !httpUrl(m.url) || typeof m.code !== 'string')
+      return { error: 'BAD_REQUEST' };
+    const bytes = size(m.code);
+    if (bytes > LIVE_MAX.script) return { error: 'TOO_BIG' };
+    total += bytes;
+    modules.push({ url: m.url, code: m.code });
   }
   if (total > LIVE_MAX.scriptsTotal) return { error: 'TOO_BIG' };
 
@@ -128,6 +151,7 @@ export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveErr
     html,
     // Un script déclaré mais absent du document n'a pas de place : il n'est pas gardé
     scripts: scripts.filter((s) => marked.has(s.id)),
+    modules,
     responses,
   };
   if (size(JSON.stringify(record)) > LIVE_MAX.record) return { error: 'TOO_BIG' };

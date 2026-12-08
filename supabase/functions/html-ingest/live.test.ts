@@ -114,3 +114,40 @@ Deno.test('live : Safe Browsing bloque le script et retire la réponse signalés
   assertEquals(m.scripts[0], { id: 's1', source: 'page', category: 'page', keep: true, bytes: 8 });
   assert(!JSON.stringify(m).includes('rendre()'), 'aucun code dans les fiches');
 });
+
+Deno.test(
+  'live (D16) : script différé et modules importés gardés ; formes et tailles des modules contrôlées',
+  () => {
+    const v = {
+      ...base(),
+      modules: [{ url: 'https://app.example.com/assets/a.js', code: 'export const a = 1;' }],
+    };
+    (v.scripts[0] as Record<string, unknown>).defer = true;
+    const r = parseLive(v);
+    assert('record' in r);
+    assertEquals(r.record.scripts[0]!.defer, true);
+    assertEquals(r.record.scripts[1]!.defer, undefined);
+    assertEquals(r.record.modules, [
+      { url: 'https://app.example.com/assets/a.js', code: 'export const a = 1;' },
+    ]);
+    assertEquals(parseLive({ ...base(), modules: 'x' }), { error: 'BAD_REQUEST' });
+    assertEquals(parseLive({ ...base(), modules: [{ url: 'javascript:x', code: '' }] }), {
+      error: 'BAD_REQUEST',
+    });
+    assertEquals(parseLive({ ...base(), modules: [{ url: 'https://app.example.com/b.js', code: 1 }] }), {
+      error: 'BAD_REQUEST',
+    });
+    assertEquals(
+      parseLive({
+        ...base(),
+        modules: [{ url: 'https://app.example.com/b.js', code: 'x'.repeat(LIVE_MAX.script + 1) }],
+      }),
+      { error: 'TOO_BIG' },
+    );
+    const many = Array.from({ length: LIVE_MAX.scripts }, (_, i) => ({
+      url: `https://app.example.com/${i}.js`,
+      code: '',
+    }));
+    assertEquals(parseLive({ ...base(), modules: many }), { error: 'TOO_BIG' });
+  },
+);
