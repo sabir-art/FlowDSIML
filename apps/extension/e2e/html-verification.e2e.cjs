@@ -152,6 +152,19 @@ const MOCK = 'http://localhost:54400';
       (await v.locator('#intro').innerText()).includes('Ce que la page envoie au site ne part pas'),
     'D16 : pas d’encart ; intro commune (succès fictif)',
   );
+  {
+    const w = await v.$$eval('#sumbar > div', (ds) =>
+      ds.map((d) => Math.round(d.getBoundingClientRect().width)),
+    );
+    ok(
+      w.length === 3 && Math.max(...w) - Math.min(...w) <= 1,
+      `D16 : trois compteurs, trois colonnes égales à 1 440 px (${w.join(', ')})`,
+    );
+  }
+  ok(
+    (await group('Cadres intégrés').locator('.gh2 .mu').first().innerText()) === '1 neutralisé',
+    `D16 : « Cadres intégrés » : « 1 neutralisé » (${await group('Cadres intégrés').locator('.gh2 .mu').first().innerText()})`,
+  );
   const names = await v.locator('section.grp h2').allInnerTexts();
   ok(
     names.join('|') ===
@@ -313,9 +326,9 @@ const MOCK = 'http://localhost:54400';
     'cadres et formulaires : pas de « Garder »',
   );
   ok(
-    (await group('Cadres intégrés').locator('li.el2 .st2').innerText()) === 'Retiré' &&
+    (await group('Cadres intégrés').locator('li.el2 .st2').innerText()) === 'Neutralisé' &&
       (await group('Cadres intégrés').locator('li.el2 .tx b').innerText()) === 'Cadre fictif',
-    'cadre « Retiré » nommé par son titre',
+    'cadre « Neutralisé » (D16) nommé par son titre',
   );
   ok(
     (await group('Formulaires').locator('li.el2 .st2').innerText()) === 'Simulé',
@@ -406,7 +419,14 @@ const MOCK = 'http://localhost:54400';
       !(await getLog()).some((l) => l.u.startsWith('/functions/v1/html-ingest')),
     'titre vide : message sous le champ, focus rendu, rien n’est envoyé',
   );
+  // Recette UX : capture en « Démo guidée » (même écran vivant que le Sandbox), puis retour au Sandbox
+  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Démo guidée' }).click();
+  ok(
+    (await v.getByRole('radio', { name: 'Démo guidée' }).getAttribute('aria-checked')) === 'true',
+    'démo guidée sélectionnée pour la capture',
+  );
   await shot(v, 'verification-titre');
+  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Sandbox' }).click();
   await title.fill('Fiche client fictive');
   ok(
     (await v.locator('#vt-err').isHidden()) && (await title.getAttribute('aria-invalid')) === null,
