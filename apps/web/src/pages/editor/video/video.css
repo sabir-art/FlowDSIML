@@ -201,6 +201,19 @@
 .vd-keys-btn {
   color: var(--fd-color-text-muted);
 }
+/* §3 : popover des raccourcis, aspect du menu « Plus d'actions » du PageHeader (fd-pop, rayon md, surface relevée) */
+.fd-pop.vd-keys {
+  max-width: min(360px, calc(100vw - 16px));
+  padding: var(--fd-space-3);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-raised, var(--fd-color-surface));
+}
+.vd-keys > p {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+  font-size: var(--fd-font-sm);
+  line-height: 1.5;
+}
 .vd-tracks:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);

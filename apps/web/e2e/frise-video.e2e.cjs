@@ -104,7 +104,7 @@ function measure() {
       return c;
     })(),
     webcam: tracks.querySelectorAll('.vd-lbl--webcam').length,
-    keysShown: !!document.querySelector('.vd-tl .vd-keys'),
+    keysShown: !!document.querySelector('.vd-keys'),
   };
 }
 
@@ -191,15 +191,59 @@ function measure() {
     );
     ok(/Flèches/.test(desc || ''), 'les raccourcis restent annoncés avec les pistes (aria-describedby)');
     if (SHOTS) await p.locator('.vd-tl').screenshot({ path: path.join(SHOTS, `frise-1280${sfx}.png`) });
+    // Dette VIDEO-ZOOM-01 §3 : la liste s'ouvre dans un popover (portail), la frise ne bouge pas
+    const tracksTop = async () => Math.round((await tracks.boundingBox()).y);
+    const before = await tracksTop();
     await keysBtn.click();
+    const pop = p.locator('.vd-keys');
+    await pop.waitFor();
+    await p.waitForTimeout(250);
+    const look = await pop.evaluate((el) => ({
+      portal: !el.closest('.vd-tl'),
+      role: el.getAttribute('role'),
+      pop: el.classList.contains('fd-pop'),
+      id: el.id,
+    }));
     ok(
       (await keysBtn.getAttribute('aria-expanded')) === 'true' &&
-        /Flèches : ±1 s/.test(norm(await p.locator('.vd-keys').innerText())),
-      'Raccourcis : la liste s’affiche',
+        /Flèches : ±1 s/.test(norm(await pop.innerText())) &&
+        look.portal &&
+        look.pop &&
+        look.role === 'dialog' &&
+        look.id === (await keysBtn.getAttribute('aria-controls')),
+      `Raccourcis : la liste s’affiche dans un popover relié au bouton (${JSON.stringify(look)})`,
     );
-    if (SHOTS)
-      await p.locator('.vd-tl').screenshot({ path: path.join(SHOTS, `frise-raccourcis-1280${sfx}.png`) });
+    const after = await tracksTop();
+    const pb = await pop.boundingBox();
+    const bb = await keysBtn.boundingBox();
+    ok(
+      after === before && pb.y >= bb.y + bb.height && pb.x + pb.width <= bb.x + bb.width + 1,
+      `Raccourcis : la frise ne bouge pas (${before} → ${after}), popover sous le bouton, calé à sa droite`,
+    );
+    if (SHOTS) {
+      const tl = await p.locator('.vd-tl').boundingBox();
+      await p.screenshot({
+        path: path.join(SHOTS, `frise-raccourcis-1280${sfx}.png`),
+        clip: {
+          x: tl.x,
+          y: tl.y,
+          width: tl.width,
+          height: Math.max(tl.height, pb.y + pb.height + 16 - tl.y),
+        },
+      });
+    }
+    await p.keyboard.press('Escape');
+    await pop.waitFor({ state: 'detached' });
+    ok(
+      (await keysBtn.getAttribute('aria-expanded')) === 'false' &&
+        (await p.evaluate(() => document.activeElement?.classList.contains('vd-keys-btn'))),
+      'Raccourcis : Échap ferme, le focus revient au bouton',
+    );
     await keysBtn.click();
+    await pop.waitFor();
+    await p.mouse.click(5, 5);
+    await pop.waitFor({ state: 'detached' });
+    ok((await keysBtn.getAttribute('aria-expanded')) === 'false', 'Raccourcis : un clic dehors ferme');
 
     // « Générer » ouvre le panneau Étape sur la transcription automatique
     await p.getByRole('button', { name: 'Générer', exact: true }).click();
