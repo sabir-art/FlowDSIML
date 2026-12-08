@@ -7153,5 +7153,59 @@
       "alreadyToday": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}}.",
       "alreadyTomorrow": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}} demain."
     }
+  },
+  "agent": {
+    "announce": {
+      "start": "L’assistant répond…",
+      "done": "Réponse terminée",
+      "stopped": "Réponse arrêtée",
+      "tooLong": "Réponse trop longue : elle a été coupée."
+    },
+    "searching": "Recherche dans l’aide…",
+    "source": "D’après l’aide : {{titles}}",
+    "stopped": "Réponse arrêtée.",
+    "card": {
+      "running": "Lecture…",
+      "done": "Lu",
+      "failed": "Non disponible"
+    },
+    "tool": {
+      "default": "Lecture de la démo",
+      "get_demo_outline": "Plan de la démo",
+      "get_step": "Lecture d’une étape",
+      "get_settings": "Réglages de la démo"
+    },
+    "mode": {
+      "pick": "Mode : {{mode}}",
+      "menu": "Mode d’autorisation",
+      "head": "Ce que l’assistant peut faire",
+      "ask": "Me demander avant chaque modification",
+      "apply": "Appliquer et me laisser annuler",
+      "read": "Lecture seule",
+      "help": {
+        "ask": "Rien ne change sans votre accord",
+        "apply": "Les actions sensibles restent à confirmer",
+        "read": "Des conseils, aucune modification"
+      },
+      "viewerOff": "Votre rôle (Lecteur) ne permet pas de modifier cette démo",
+      "pill": "Mode : {{mode}}"
+    },
+    "error": {
+      "generic": "L’assistant n’a pas pu répondre. Réessayez.",
+      "RUN_ACTIVE": "Une autre demande est déjà en cours. Attendez sa fin ou arrêtez-la.",
+      "RUN_LIMIT": "Cette demande a atteint sa limite. Posez une nouvelle question.",
+      "RUN_EXPIRED": "Cette demande a expiré. Posez de nouveau votre question.",
+      "RUN_TOKEN": "Cette demande n’est plus valable. Posez de nouveau votre question.",
+      "RATE_LIMIT": "Trop de demandes en peu de temps. Réessayez dans une minute.",
+      "AI_QUOTA_WORKSPACE": "Le quota de l’assistant de l’espace est atteint pour ce mois.",
+      "AI_QUOTA_USER": "Vous avez atteint votre limite du jour.",
+      "AI_DISABLED": "L’assistant est désactivé pour cet espace.",
+      "UNAVAILABLE": "L’assistant est indisponible pour le moment.",
+      "EFFORT": "Ce niveau d’effort n’est pas disponible. Choisissez-en un autre dans « Modèle et effort ».",
+      "OUT_OF_SCOPE": "L’assistant ne travaille que sur la démo ouverte.",
+      "NETWORK": "Connexion perdue. Vérifiez votre réseau, puis réessayez.",
+      "PROVIDER": "L’assistant n’a pas pu répondre. Réessayez."
+    },
+    "log": "Conversation avec l’assistant"
   }
 }
