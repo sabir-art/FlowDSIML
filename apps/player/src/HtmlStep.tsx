@@ -114,7 +114,8 @@ export function HtmlStep({
   const [reload, setReload] = useState(0);
   /** Page rejouée avec ses scripts (pas de « zone cliquable » à ajouter : la page réagit elle-même). */
   const [isLive, setIsLive] = useState(false);
-  const live = sandbox ? h.live : null;
+  // D16 : toute page qui a son enregistrement est vivante, démo guidée comprise
+  const live = h.live ?? null;
   const liveKey = livePages.map((p) => `${p.id}:${p.url}`).join('|');
   const [toast, setToast] = useState<string | null>(null);
   /** EXT-02 §3 : nombre de zones cliquables de la page (null : pas encore compté), bascule, message. */
@@ -289,6 +290,8 @@ export function HtmlStep({
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);
       else if (m.t === 'nav') {
+        // Démo guidée : le parcours fait avancer, pas les liens de la page
+        if (!sandbox) return;
         // Sandbox v2 : page capturée de même adresse ; elle-même : rechargée (stockage neuf)
         const id = navMap.current.get(pageKey(m.url));
         if (id === step.id) setReload((n) => n + 1);

@@ -489,10 +489,10 @@ export function Player({
 
   // ===== A8 : Sandbox (navigation libre entre pages HTML reliées) =====
   const sandbox = m.kind === 'sandbox' ? m.sandbox : null;
-  // Sandbox v2 : pages vivantes de la démo (étape et enregistrement publié)
+  // Pages vivantes de la démo (étape et enregistrement publié) ; D16 : démos guidées comprises
   const livePages = useMemo(
-    () => (sandbox ? m.steps.flatMap((x) => (x.html?.live ? [{ id: x.id, url: x.html.live.url }] : [])) : []),
-    [m.steps, sandbox],
+    () => m.steps.flatMap((x) => (x.html?.live ? [{ id: x.id, url: x.html.live.url }] : [])),
+    [m.steps],
   );
   /** Pages clés : choisies dans l'éditeur, sinon toutes les pages reliées. */
   const keyPages = useMemo(
