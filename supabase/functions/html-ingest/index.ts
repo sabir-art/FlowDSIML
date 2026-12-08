@@ -96,7 +96,7 @@ async function demoOk(ws: string, demo: string, uid: string): Promise<boolean> {
   return visible === true;
 }
 
-/** Sandbox v2 : enregistrement rejouable d'une page déjà déposée par la première requête. */
+/** Enregistrement rejouable d'une page déjà déposée par la première requête (D16 : toute capture HTML). */
 async function ingestLive(req: Request, ws: string, demo: string, path: unknown, live: unknown) {
   if (!UUID.test(ws) || !UUID.test(demo) || typeof path !== 'string')
     return json(400, { error: 'BAD_REQUEST' });
@@ -105,8 +105,6 @@ async function ingestLive(req: Request, ws: string, demo: string, path: unknown,
   const uid = await editorOf(req, ws);
   if (!uid) return json(403, { error: 'FORBIDDEN' });
   if (!(await demoOk(ws, demo, uid))) return json(404, { error: 'DEMO_NOT_FOUND' });
-  const allowed = await admin.rpc('sandbox_live_allowed', { p_ws: ws });
-  if (allowed.error || allowed.data !== true) return json(403, { error: 'SANDBOX_LIVE_DISABLED' });
   // La copie inerte doit venir de html-ingest (son rapport de sécurité existe)
   const { data: sec } = await admin
     .from('html_page_security')
