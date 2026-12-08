@@ -223,7 +223,7 @@ export function ToolPanel({
     <aside
       ref={ref}
       id="ed-tool-panel"
-      className={`ed-tool fd-dense${enter ? ' is-entering' : ''}${resizable && w.anim ? ' is-width-anim' : ''}`}
+      className={`ed-tool fd-dense${enter ? ' is-entering' : ''}`}
       aria-labelledby="ed-tool-title"
       data-tool-panel={id}
       style={resizable ? { width: w.width, flexBasis: w.width } : undefined}

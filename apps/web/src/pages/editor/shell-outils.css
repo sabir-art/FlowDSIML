@@ -399,17 +399,7 @@
 .mk .ed-tool__grip:focus-visible::after {
   background: var(--fd-color-focus);
 }
-/* Retour à la largeur par défaut ou au maximum : court, coupé en mouvement réduit (MOTION-01) */
-.mk .ed-tool.is-width-anim {
-  transition:
-    width var(--fd-motion-duration-fast) var(--fd-motion-ease-standard),
-    flex-basis var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
-}
-@media (prefers-reduced-motion: reduce) {
-  .mk .ed-tool.is-width-anim {
-    transition: none;
-  }
-}
+/* Changement de largeur sans transition : MOTION-01 n'anime jamais une propriété de mise en page (width) */
 /* Bouton « Élargir le panneau » : 32 px, zone de clic de 40 px, collé au bouton Fermer */
 .mk .ed-tool__widen {
   position: relative;

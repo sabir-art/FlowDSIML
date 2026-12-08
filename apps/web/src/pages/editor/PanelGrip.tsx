@@ -25,8 +25,6 @@ export function useAssistantWidth(panel: RefObject<HTMLElement | null>, on: bool
   const [max, setMax] = useState<number>(WIDTH.max);
   /** Largeur pendant un glisser (non enregistrée avant la fin). */
   const [live, setLive] = useState<number | null>(null);
-  /** Retour animé à la largeur par défaut (double-clic, Entrée, bouton), sauf mouvement réduit. */
-  const [anim, setAnim] = useState(false);
 
   const measure = useCallback(() => {
     const aside = panel.current;
@@ -54,16 +52,13 @@ export function useAssistantWidth(panel: RefObject<HTMLElement | null>, on: bool
   return {
     width,
     max,
-    anim,
     /** Pendant le glisser : affichage seulement. */
     preview: (w: number) => {
-      setAnim(false);
       setLive(clampWidth(snapWidth(w), max));
     },
     /** Fin du geste, touche ou bouton : enregistré dans le profil. */
-    commit: (w: number, animate = false) => {
+    commit: (w: number) => {
       setLive(null);
-      setAnim(animate);
       savePrefs({ assistantWidth: clampWidth(w, max) });
     },
     endDrag: () => {
@@ -92,7 +87,7 @@ export function PanelGrip({ w, controls }: { w: Width; controls: string }) {
     // Ces touches règlent le panneau : elles ne déclenchent pas les raccourcis de l'éditeur
     e.preventDefault();
     e.stopPropagation();
-    w.commit(next, e.key === 'Enter');
+    w.commit(next);
   };
   return (
     <div
@@ -122,7 +117,7 @@ export function PanelGrip({ w, controls }: { w: Width; controls: string }) {
       }}
       onPointerUp={stop}
       onPointerCancel={stop}
-      onDoubleClick={() => w.commit(WIDTH.default, true)}
+      onDoubleClick={() => w.commit(WIDTH.default)}
       onKeyDown={onKey}
     />
   );
@@ -139,7 +134,7 @@ export function PanelWidthButton({ w }: { w: Width }) {
       type="button"
       className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm ed-tool__widen"
       aria-label={wide ? t('editor.panelGrip.reset') : t('editor.panelGrip.widen')}
-      onClick={() => w.commit(wide ? WIDTH.default : w.max, true)}
+      onClick={() => w.commit(wide ? WIDTH.default : w.max)}
     >
       {wide ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
     </button>

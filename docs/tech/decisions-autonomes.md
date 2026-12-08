@@ -1603,8 +1603,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   seul moins 400 px, colonne des étapes exclue, et jamais moins de 360 px (recette UX : « Élargir » masqué sans la place).
   À 1 280 px avec la colonne des étapes ouverte : 408 px (la spec dit « environ 420 »). Recalculé quand la fenêtre
   ou la colonne des étapes change.
-- **Durée du retour à la largeur par défaut** : 120 ms (`--fd-motion-duration-fast`) au lieu des 150 ms de la spec,
-  faute de jeton à 150 ms ; aucune durée en dur. Coupée en mouvement réduit.
+- **Retour à la largeur par défaut sans animation** : la transition de 120 ms sur `width` et `flex-basis` a été
+  retirée (main rouge, `mouvement-regles` : MOTION-01 n'anime jamais une propriété de mise en page). Double-clic,
+  Entrée et bouton changent la largeur d'un coup, comme le glisser.
 - **Canevas pendant le glisser** : il suit la largeur en continu. Le zoom « Ajuster » est un `min(100 %, …)` en CSS,
   sans calcul coûteux ; le geste reste fluide. Seul l'enregistrement attend la fin du geste.
 - **Bouton « Élargir le panneau »** : collé au bouton Fermer, à droite de l'en-tête.
