@@ -41,38 +41,17 @@ async function envoyer(cas) {
   let tiers = null;
   const r = await capturer(cas, async (review) => {
     if (sandbox) await review.click('#kind [data-kind="sandbox"]');
-    // Gêne lot B : le bouton ajouté par le script de discussion d'un autre site est listé dans les
-    // scripts de la page, avec « Garder » ; on le garde sur la première page seulement
+    // D16 (spec sandbox-vivant-verification) : page vivante, démo guidée comprise. Ni groupe « Scripts de la
+    // page », ni « Éléments ajoutés par un script » : le script de discussion tourne, son bouton réapparaît
+    // de lui-même à la lecture ; les compteurs sont Pages copiées · Scripts rejoués · Données remplacées
     if (cas.id === 'tiers') {
-      // Suivi UX du lot B : la tuile compte les scripts seuls, la note nomme les éléments à part
-      const bilan = async () => ({
-        tuile: (await review.locator('#sumbar > div').nth(1).innerText()).replace(/\s+/g, ' ').trim(),
-        note: (await review.locator('#note').innerText()).trim(),
-      });
-      const avant = await bilan();
-      // Décision du chef : groupe à part sous « Scripts de la page », chiffres concordant avec la tuile
-      const ordre = await review.$$eval('section.grp h2', (l) => l.map((x) => x.textContent.trim()));
-      const scriptsN = (
-        await review
-          .getByRole('region', { name: 'Scripts de la page', exact: true })
-          .locator('.cnt')
-          .innerText()
-      ).trim();
-      const grp = review.getByRole('region', { name: 'Éléments ajoutés par un script', exact: true });
-      await grp.getByRole('button', { name: 'Voir : Éléments ajoutés par un script' }).click();
-      const rows = grp.locator('li.el2').filter({ hasText: 'Discuter avec nous' });
-      tiers = { lignes: await rows.count(), statut: (await rows.first().locator('.st2').innerText()).trim() };
-      // Icône d'un panneau (PanelTop : un cadre et sa barre du haut), pas celle d'un script
-      tiers.panneau = await rows
-        .first()
-        .locator('.gi svg')
-        .evaluate((svg) => !!svg.querySelector('rect') && !!svg.querySelector('path[d="M3 9h18"]'));
-      await rows.first().getByRole('button', { name: 'Garder : Discuter avec nous' }).click();
-      tiers.garde = (await rows.first().locator('.st2').innerText()).trim();
-      tiers.avant = avant;
-      tiers.apres = await bilan();
-      tiers.ordre = ordre;
-      tiers.scriptsN = scriptsN;
+      tiers = {
+        ordre: await review.$$eval('section.grp h2', (l) => l.map((x) => x.textContent.trim())),
+        bilan: await review.$$eval('#sumbar > div', (ds) =>
+          ds.map((d) => [d.querySelector('dt').textContent.trim(), d.querySelector('dd').textContent.trim()]),
+        ),
+        note: await review.locator('#note').isHidden(),
+      };
     }
     await review.click('#send');
     // L'écran rend la main à l'app : l'adresse de l'éditeur de la démo créée
@@ -88,7 +67,9 @@ async function envoyer(cas) {
   const hotspots = log
     .filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/hotspots') && l.body)
     .map((l) => JSON.parse(l.body));
-  return { capture: r, demo: demo ? JSON.parse(demo.body) : null, pages, steps, hotspots, tiers };
+  // D16 : enregistrements vivants de cet envoi
+  const vivants = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live);
+  return { capture: r, demo: demo ? JSON.parse(demo.body) : null, pages, steps, hotspots, tiers, vivants };
 }
 
 /** Ouvre l'envoi dans l'app et juge l'éditeur, le plan et l'aperçu. */
@@ -104,29 +85,23 @@ async function juger(b, cas, envoi) {
   ok(steps.length === pages.length, `${nom} : une étape par page envoyée (${pages.length})`);
   if (cas.id === 'tiers') {
     const t = envoi.tiers;
+    const scripts = Number((t?.bilan ?? []).find(([k]) => k === 'Scripts rejoués')?.[1] ?? 0);
     ok(
-      t?.lignes === pages.length && t.statut === 'Non copié' && t.garde === 'Gardé',
-      `${nom} : « Discuter avec nous » listé dans « Éléments ajoutés par un script », avec « Garder » (${JSON.stringify(t)})`,
+      !!t &&
+        !t.ordre.includes('Scripts de la page') &&
+        !t.ordre.includes('Éléments ajoutés par un script') &&
+        t.bilan.map(([k]) => k).join(' · ') === 'Pages copiées · Scripts rejoués · Données remplacées' &&
+        scripts > 0 &&
+        t.note,
+      `${nom} : D16, page vivante : ni groupe Scripts ni éléments ajoutés, compteurs Pages · Scripts rejoués · Données (${JSON.stringify(t)})`,
     );
-    const elems = new RegExp(
-      `^\\d+ scripts? et ${pages.length} éléments ajoutés par un script ne sont pas copiés`,
-    );
+    // Le bouton du script tiers n'est pas dans la copie fixe (sans marque de travail) ; il est rejoué par le
+    // script de discussion, envoyé dans l'enregistrement vivant de chaque page
+    const chat = envoi.vivants.filter((l) => (l.live.scripts ?? []).some((x) => x.category !== 'page'));
     ok(
-      t?.panneau === true &&
-        t.scriptsN === t.avant.tuile.split(' ').pop() &&
-        t.ordre.indexOf('Scripts de la page') + 1 === t.ordre.indexOf('Éléments ajoutés par un script') &&
-        /^Scripts non copiés \d+$/.test(t.avant.tuile) &&
-        t.avant.tuile === t.apres.tuile &&
-        elems.test(t.avant.note) &&
-        / et 1 élément ajouté par un script ne sont pas copiés/.test(t.apres.note),
-      `${nom} : tuile « Scripts non copiés » sans les éléments, note « n scripts et m éléments ajoutés par un script », icône de panneau (${JSON.stringify({ avant: t?.avant, apres: t?.apres })})`,
-    );
-    const avec = pages.map((x) => /id="chat-tiers"/.test(x.html));
-    ok(
-      avec[0] &&
-        !avec.slice(1).some(Boolean) &&
-        !pages.some((x) => /data-fd-widget|display:none!important/.test(x.html)),
-      `${nom} : bouton du script tiers gardé sur la page 1, retiré des autres, sans marque (${avec.join(', ')})`,
+      !pages.some((x) => /id="chat-tiers"|data-fd-widget|display:none!important/.test(x.html)) &&
+        chat.length === pages.length,
+      `${nom} : D16, bouton du script tiers absent de la copie fixe, son script envoyé avec chaque page vivante (${chat.length}/${pages.length})`,
     );
   }
   // Lot B (recette UX §3.1) : deux étapes ne portent jamais le même nom
