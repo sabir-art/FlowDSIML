@@ -46,7 +46,7 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
   Adapter une classe commune des maquettes (`help`, `field`…) est permis dans la feuille de la zone, si le
   sélecteur commence par une classe de cette zone (`.cap-anim .help`). Le garde `scripts/check-css-scope.mjs`
   le vérifie ; une règle de l'éditeur va dans la feuille de sa sous-fonction, jamais dans `editor.css`.
-  Où mettre une nouvelle règle (feuilles découpées en familles, 600 lignes au plus) : `docs/tech/css-ou-ranger.md`.
+  Où mettre une nouvelle règle (une feuille par famille) : `docs/tech/css-ou-ranger.md`.
 - Ne touche pas à `packages/ui`, `apps/web/src/styles/` ni `apps/web/src/app.css` sans que le lot le prévoie.
 - `components/`, `lib/` et `help/` n'importent pas `pages/` : ESLint le refuse. Ce qui dépend d'un écran vit avec lui
   (`pages/`, ou `assistant/` pour l'assistant de l'éditeur).
@@ -55,7 +55,11 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
 - Fichiers générés, à ne jamais éditer à la main : `packages/ui/src/tokens.css`,
   `apps/web/src/styles/maquette.css` et `maquette-peau.css`, `packages/supabase-types/src/database.ts`,
   `apps/web/public/legal/*`, `supabase/functions/_shared/ai/help-kb.*.json`.
-- Pas de `any`, pas de `@ts-ignore`. Un fichier qui dépasse 600 lignes se découpe avant de s'allonger.
+- Pas de `any`, pas de `@ts-ignore`.
+- Rangement (décision D18) : un fichier = un sujet. On ne mélange pas plusieurs fonctionnalités ou chantiers dans
+  un même fichier. Un fichier peut être long s'il ne traite qu'un sujet et qu'il est découpé en sections
+  commentées (un titre court par section) : on doit trouver la bonne section en lisant les commentaires.
+  Au-delà de 600 lignes, vérifie s'il mélange plusieurs sujets ; si oui, sépare-les avant d'ajouter.
 
 ## Base de données
 
