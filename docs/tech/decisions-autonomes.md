@@ -1616,3 +1616,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   obligatoire) et `AGENT_FAKE_PROVIDER=1` (développement et recette seulement). À poser par le propriétaire ; je n'ai
   pas modifié `deploiement.md` (hors de mon périmètre).
 - **Outil non déclaré** appelé par le modèle : jamais relayé (ni carte ni entrée) ; le navigateur le rendra en erreur.
+
+## 08/12 · AGENT-01 A2b, panneau de l'agent
+
+- **Drapeau `VITE_AGENT`** (accord du chef) : un seul point de lecture, `lib/env.ts` (`AGENT_ENABLED`). En
+  développement seulement, `localStorage['fd.agent'] = '1'` l'allume : la CI n'a qu'un serveur Vite pour tous les e2e,
+  l'e2e `agent-panneau` l'allume pour lui seul, les e2e de l'assistant actuel tournent sans. Un build de production
+  l'ignore. Dette « retirer VITE_AGENT en A3 ».
+- **Annonce du début à l'envoi** : « L'assistant répond… » part dès l'envoi, dans un rendu à part. Annoncé sur
+  l'événement `start`, il disparaissait quand une réponse rapide arrive d'un bloc (React regroupe les rendus).
+- **Journal focalisable** (`tabIndex=0`, nommé « Conversation avec l'assistant ») : il défile, et axe
+  (scrollable-region-focusable) demande qu'on puisse l'atteindre au clavier pour le lire.
+- **Mode du bouclier gardé le temps du panneau**, pas dans le profil : la spec dit « par personne et par espace » ;
+  à poser en A3 avec une clé de `profiles.prefs` par espace, quand les modes changeront vraiment quelque chose.
+- **Outils de lecture livrés** : `get_demo_outline`, `get_step`, `get_settings` ; les autres L (`check_demo`, analytics,
+  visiteurs, leads, commentaires, différences de publication) rendent `NOT_YET`, et l'agent donne les étapes en texte.
+- **Arrêter avant le flux** seulement en e2e : le faux serveur rend son flux d'un bloc ; l'arrêt à mi-flux est couvert
+  par le test Deno du serveur.
