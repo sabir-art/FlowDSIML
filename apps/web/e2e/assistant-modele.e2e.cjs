@@ -112,6 +112,36 @@ const stateOf = (effort) => {
       '13px 500',
     'bouton fantôme 13 px / 500',
   );
+  // AGENT-01 §4 (recette UX du 08/12) : Composer L43, champ en pleine largeur, barre d'actions de 46 px dessous ;
+  // l'invite n'est plus coupée par le bouton « Auto · Équilibré »
+  const lay = await panel.evaluate((p) => {
+    const r = (s) => p.querySelector(s).getBoundingClientRect();
+    const form = r('.fd-composer');
+    const input = p.querySelector('.fd-composer__input');
+    const ti = input.getBoundingClientRect();
+    const bar = r('.fd-composer__bar');
+    const send = r('.fd-composer__send');
+    const pill = r('.aim-pill');
+    // Largeur de l'invite sur une ligne, comparée à la place du champ
+    const c = document.createElement('canvas').getContext('2d');
+    const cs = getComputedStyle(input);
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const room = ti.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return {
+      fullWidth: Math.abs(ti.width - (form.width - 2)) <= 2,
+      barBelow: bar.top >= ti.bottom - 1,
+      barH: Math.round(bar.height),
+      pillInBar: pill.top >= bar.top && pill.bottom <= bar.bottom && Math.round(send.left - pill.right) === 4,
+      fits: c.measureText(input.placeholder).width <= room,
+      placeholder: input.placeholder,
+    };
+  });
+  ok(
+    lay.fullWidth && lay.barBelow && lay.barH === 46 && lay.pillInBar && lay.fits,
+    `composeur L43 : champ en pleine largeur, barre de 46 px dessous avec « Modèle et effort » avant Envoyer, invite entière (${JSON.stringify(lay)})`,
+  );
+
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/assistant-composeur${sfx}.png` });
 
   // ===== Menu =====
   await pill.click();
@@ -142,13 +172,13 @@ const stateOf = (effort) => {
   const efforts = await groupText('Effort');
   ok(
     models.join(' | ') ===
-      'AutoChoisit le modèle selon l’effort | Claude SonnetRapide, pour la plupart des textes | Claude OpusPlus précis, plus lent | Claude HaikuBêtaLe plus rapide, pour les textes courts' &&
+      'AutoChoisit le modèle selon l’effort | Claude SonnetPour la plupart des textes | Claude OpusPlus précis, plus lent | Claude HaikuBêtaLe plus rapide, pour les textes courts' &&
       !/Anthropic|OpenAI/.test(await menu.innerText()),
     `groupe Modèle : Auto, puis les vrais noms, aucun fournisseur (${models.join(' | ')})`,
   );
   ok(
     efforts.join(' | ') ===
-      'RapideRéponse courte, tout de suite | ÉquilibréRecommandé · la plupart des demandes | ApprofondiRelit toute la démo, plus lent',
+      'RapideRéponses courtes, petites modifications | ÉquilibréLe bon réglage pour la plupart des tâches | ApprofondiPlans longs, toute la démo, vérifications',
     `groupe Effort : Rapide, Équilibré, Approfondi (${efforts.join(' | ')})`,
   );
   const checked = await menu

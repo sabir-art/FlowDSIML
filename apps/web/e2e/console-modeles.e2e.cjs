@@ -486,11 +486,11 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         .replace(/\s+/g, ' ')
         .trim();
     const EFFORT =
-      'Effort Rapide Réponse courte, tout de suite Équilibré Recommandé · la plupart des demandes Approfondi Relit toute la démo, plus lent';
+      'Effort Rapide Réponses courtes, petites modifications Équilibré Le bon réglage pour la plupart des tâches Approfondi Plans longs, toute la démo, vérifications';
     // AGENT-01 §4.3 (réponse du client du 08/12) : vrais noms des modèles, avec l'aide du menu de l'assistant
     const G = (x) =>
       ({
-        Sonnet: 'Claude Sonnet Rapide, pour la plupart des textes',
+        Sonnet: 'Claude Sonnet Pour la plupart des textes',
         Opus: 'Claude Opus Plus précis, plus lent',
         Haiku: 'Claude Haiku Le plus rapide, pour les textes courts',
       })[x];
@@ -553,7 +553,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         ruleText.includes(
           'Sans effort choisi (assistant actuel, avant l’agent), Auto applique la règle Équilibré.',
         ) &&
-        /Rapide Réponse courte, tout de suite/.test(ruleText) &&
+        /Rapide Réponses courtes, petites modifications/.test(ruleText) &&
         /Modèle indisponible ou quota atteint Pour les trois niveaux/.test(ruleText),
       `Auto : Rapide, Équilibré, Approfondi, puis le repli ; introduction et aide (${ruleText})`,
     );

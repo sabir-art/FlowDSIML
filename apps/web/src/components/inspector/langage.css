@@ -136,57 +136,9 @@
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary-soft-text);
 }
-/* Saisie sur une ligne : champ rempli, « Auto ▾ » et Envoyer dans la même ligne ; mention d'effacement dessous */
-:root .mk .ed-tool .ai-as-form .fd-composer {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 0 0 0 10px;
-  border-radius: var(--fd-radius-control);
-  background: var(--fd-insp-fill);
-}
-:root .mk .ed-tool .ai-as-form .fd-composer__input {
-  flex: 1;
-  min-height: 32px;
-  height: 32px;
-  padding: 7px 0;
-  resize: none;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:root .mk .ed-tool .ai-as-form .fd-composer__bar {
-  flex: none;
-  padding: 0;
-  border: 0;
-}
-:root .mk .ed-tool .ai-as-form .fd-composer__send {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--fd-color-primary-soft);
-  color: var(--fd-color-primary-soft-text);
-}
-:root .mk .ed-tool .ai-as-form .fd-composer {
-  flex-direction: row;
-}
-:root .mk .ed-tool .ai-as-form .fd-composer {
-  height: 32px;
-  overflow: hidden;
-}
-:root .mk .ed-tool .ai-as-form :is(.fd-composer__bar, .fd-composer__end) {
-  min-height: 0;
-  height: 32px;
-  gap: 4px;
-}
-/* Assistant : le texte indicatif de la saisie finit par « … » quand il est coupé (recette du lot 6) */
-:root .mk .ed-tool .ai-as-form .fd-composer__input::placeholder {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+/* AGENT-01 §4 (recette UX du 08/12) : composeur de l'assistant au dessin du Composer commun (L43) : champ en pleine
+   largeur, barre d'actions de 46 px dessous (« Modèle et effort » juste avant Envoyer). Plus de saisie sur une
+   ligne : l'invite y était coupée. */
 :root .mk .ed-tool .vo-wave i.p {
   background: var(--fd-color-primary);
   opacity: 1;

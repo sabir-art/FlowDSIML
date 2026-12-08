@@ -87,7 +87,7 @@ const aiOn = () => ({
       text.includes(
         'Gardez au moins un modèle coché. Les nouveaux modèles ajoutés par TutoClick arrivent décochés.',
       ) &&
-      text.includes('Rapide, pour la plupart des textes') &&
+      text.includes('Pour la plupart des textes') &&
       !text.includes('Haiku'),
     `départ : Auto toujours proposé (désactivé), puis Sonnet et Opus cochés ; Haiku, non proposé, absent (${(await rows(p)).join(', ')})`,
   );

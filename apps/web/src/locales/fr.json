@@ -5859,7 +5859,7 @@
       "menu": "Modèle et effort",
       "beta": "Bêta",
       "help": {
-        "claude-sonnet-5-5": "Rapide, pour la plupart des textes",
+        "claude-sonnet-5-5": "Pour la plupart des textes",
         "claude-opus-5-5": "Plus précis, plus lent",
         "claude-haiku-5-5": "Le plus rapide, pour les textes courts"
       },
@@ -5883,9 +5883,9 @@
       "balanced": "Équilibré",
       "deep": "Approfondi",
       "help": {
-        "fast": "Réponse courte, tout de suite",
-        "balanced": "Recommandé · la plupart des demandes",
-        "deep": "Relit toute la démo, plus lent"
+        "fast": "Réponses courtes, petites modifications",
+        "balanced": "Le bon réglage pour la plupart des tâches",
+        "deep": "Plans longs, toute la démo, vérifications"
       },
       "off": {
         "plan": "Disponible avec un plan supérieur",
@@ -6450,9 +6450,9 @@
       },
       "autoLead": "Auto choisit le modèle selon l’effort choisi dans l’assistant.",
       "ruleHelp": {
-        "fast": "Réponse courte, tout de suite",
-        "balanced": "Recommandé · la plupart des demandes",
-        "deep": "Relit toute la démo, plus lent",
+        "fast": "Réponses courtes, petites modifications",
+        "balanced": "Le bon réglage pour la plupart des tâches",
+        "deep": "Plans longs, toute la démo, vérifications",
         "fallback": "Pour les trois niveaux"
       },
       "autoNoEffort": "Sans effort choisi (assistant actuel, avant l’agent), Auto applique la règle Équilibré.",

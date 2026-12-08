@@ -5859,7 +5859,7 @@
       "menu": "Model and effort",
       "beta": "Beta",
       "help": {
-        "claude-sonnet-5-5": "Fast, for most texts",
+        "claude-sonnet-5-5": "For most texts",
         "claude-opus-5-5": "More precise, slower",
         "claude-haiku-5-5": "Fastest, for short texts"
       },
@@ -5883,9 +5883,9 @@
       "balanced": "Balanced",
       "deep": "Thorough",
       "help": {
-        "fast": "Short answer, right away",
-        "balanced": "Recommended · most requests",
-        "deep": "Reads the whole demo, slower"
+        "fast": "Short answers, small edits",
+        "balanced": "The right setting for most tasks",
+        "deep": "Long plans, the whole demo, checks"
       },
       "off": {
         "plan": "Available on a higher plan",
@@ -6450,9 +6450,9 @@
       },
       "autoLead": "Auto picks the model based on the effort chosen in the assistant.",
       "ruleHelp": {
-        "fast": "Short answer, right away",
-        "balanced": "Recommended · most requests",
-        "deep": "Reads the whole demo, slower",
+        "fast": "Short answers, small edits",
+        "balanced": "The right setting for most tasks",
+        "deep": "Long plans, the whole demo, checks",
         "fallback": "For all three levels"
       },
       "autoNoEffort": "With no effort chosen (current assistant, before the agent), Auto applies the Balanced rule.",
