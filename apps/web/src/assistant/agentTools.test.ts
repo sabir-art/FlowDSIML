@@ -25,8 +25,8 @@ const demo: DemoSnapshot = {
   ],
   chapters: [{ id: 'c1', position: 0, title: 'Vente' }],
   hotspots: [
-    { step_id: 's2', position: 1, title: 'Deux', body: 'b' },
-    { step_id: 's2', position: 0, title: 'Un', body: 'a' },
+    { id: 'h2', step_id: 's2', position: 1, title: 'Deux', body: 'b' },
+    { id: 'h1', step_id: 's2', position: 0, title: 'Un', body: 'a' },
   ],
   settings: { locale: 'fr', captions: true, password: 'secret-fictif', accessToken: 'x' },
 };
@@ -48,6 +48,9 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
     const r = parse(runReadTool('get_step', { step: '2' }, demo));
     expect(r).toMatchObject({ n: 2, title: 'Écran 2', page: 'Opportunités' });
     expect(r.bubbles.map((b: { title: string }) => b.title)).toEqual(['Un', 'Deux']);
+    // A3a : identifiants pour les modifications (étape, bulles, textes non vides)
+    expect([r.id, r.bubbles[0].id]).toEqual(['s2', 'h1']);
+    expect(r.texts.map((x: { id: string }) => x.id)).toContain('h:h1:body');
     expect(parse(runReadTool('get_step', { step: 's1' }, demo)).n).toBe(1);
     expect(runReadTool('get_step', { step: '9' }, demo)).toEqual({
       content: '{"error":"UNKNOWN_STEP"}',

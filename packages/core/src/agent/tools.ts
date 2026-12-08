@@ -285,13 +285,13 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.content',
     base: 'M',
     status: 'ready',
-    description: 'Modifie une étape : titre, type, durée, masquée.',
+    description: 'Modifie une étape : titre, texte, libellé du bouton principal.',
     schema: obj(
       {
         step: stepId,
         title: text('Titre', 200),
-        durationMs: { type: 'integer', minimum: 0, maximum: 600000 },
-        hidden: { type: 'boolean' },
+        body: text('Texte'),
+        buttonLabel: text('Libellé du bouton principal (vide : « Suivant »)', 40),
       },
       ['step'],
     ),
@@ -371,13 +371,13 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.content',
     base: 'M',
     status: 'ready',
-    description: 'Modifie une bulle : texte, style, placement, action.',
+    description: 'Modifie une bulle : titre, texte, placement, pulsation.',
     schema: obj(
       {
         hotspot: id('bulle'),
         title: text('Titre', 200),
         body: text('Texte'),
-        placement: { type: 'string', enum: ['auto', 'top', 'right', 'bottom', 'left'] },
+        placement: { type: 'string', enum: ['auto', 'top', 'bottom', 'left', 'right'] },
         pulse: { type: 'boolean' },
       },
       ['hotspot'],
@@ -397,15 +397,14 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.content',
     base: 'M',
     status: 'ready',
-    description: 'Bouton d’action : libellé, destination (affichée en clair), style.',
+    description: 'Bouton d’action d’une étape : libellé et adresse https (affichée en clair dans l’aperçu).',
     schema: obj(
       {
         step: stepId,
         label: text('Libellé', 80),
-        destination: text('Adresse http(s) ou étape', 2000),
-        style: { type: 'string', enum: ['primary', 'secondary', 'link'] },
+        destination: text('Adresse https du bouton (jamais ouverte par l’agent)', 2000),
       },
-      ['step'],
+      ['step', 'label', 'destination'],
     ),
   }),
   tool({

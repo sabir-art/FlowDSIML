@@ -1,0 +1,346 @@
+import { safeExternalUrl } from '@flowdsiml/manifest';
+import type { HotspotRow, StepRow } from '../pages/editor/types';
+import { asVideo } from '../pages/editor/video/videoModel';
+
+/**
+ * AGENT-01 A3a : modifications (classe M) calculées avant d'être appliquées (docs/tech/assistant-agent.md §1.5, §1.6).
+ * Fonctions pures : l'entrée du modèle est validée contre la démo ouverte, puis traduite en changements de lignes
+ * (valeurs avant / après des seuls champs touchés) et en aperçu. Rien n'est écrit ici : l'éditeur applique les
+ * changements (useDemoEditor, agentApply) et les annule (agentUndo). Testé par agentEdits.test.ts.
+ *
+ * Outils de ce lot : set_texts, set_step, set_hotspot, set_cta.
+ */
+type Patch = Record<string, unknown>;
+export interface Change {
+  table: 'steps' | 'hotspots';
+  id: string;
+  before: Patch;
+  after: Patch;
+}
+/** Champ montré dans l'aperçu : texte (différence mot à mot) ou réglage (« Placement : Auto → Haut »). */
+export type PreviewField =
+  | 'title'
+  | 'body'
+  | 'buttonLabel'
+  | 'placement'
+  | 'pulse'
+  | 'ctaLabel'
+  | 'ctaDestination'
+  | 'pauseTitle'
+  | 'pauseBody';
+export interface PreviewLine {
+  field: PreviewField;
+  kind: 'text' | 'setting';
+  before: string;
+  after: string;
+  /** Où, dans la démo : numéro de l'étape, et de la bulle s'il y a lieu. */
+  step: number;
+  bubble?: number;
+}
+export interface Edit {
+  tool: string;
+  /** Cible de la carte (« Étape 3 · Bulle 2 ») : étape de la première ligne ; `count` lignes en tout. */
+  step: number;
+  part: 'step' | 'bubble' | 'cta' | 'texts';
+  bubble?: number;
+  count: number;
+  changes: Change[];
+  preview: PreviewLine[];
+}
+export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET';
+export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
+
+export interface EditSnapshot {
+  steps: Array<Pick<StepRow, 'id' | 'title' | 'body' | 'options' | 'cta' | 'video' | 'kind'>>;
+  hotspots: Array<Pick<HotspotRow, 'id' | 'step_id' | 'position' | 'title' | 'body' | 'placement' | 'pulse'>>;
+}
+
+/** Outils de modification exécutés par ce module (les autres M arrivent avec A3b à A3d). */
+export const EDIT_TOOLS: ReadonlySet<string> = new Set(['set_texts', 'set_step', 'set_hotspot', 'set_cta']);
+
+const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
+const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'] as const;
+
+// ===== Lecture de l'entrée =====
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Texte optionnel : absent (undefined), ou chaîne dans la limite ; sinon entrée refusée. */
+function optText(v: unknown, max: number): string | undefined | false {
+  if (v === undefined) return undefined;
+  return typeof v === 'string' && v.length <= max ? v : false;
+}
+const objOf = (v: unknown): Patch => (isObj(v) ? v : {});
+
+// ===== Repères dans la démo =====
+function stepRef(snap: EditSnapshot, ref: unknown) {
+  const s = String(ref ?? '').trim();
+  const i = /^\d{1,4}$/.test(s) ? Number(s) - 1 : snap.steps.findIndex((x) => x.id === s);
+  const step = snap.steps[i];
+  return step ? { step, n: i + 1 } : null;
+}
+function hotspotRef(snap: EditSnapshot, id: unknown) {
+  const h = snap.hotspots.find((x) => x.id === id);
+  if (!h) return null;
+  const n = snap.steps.findIndex((s) => s.id === h.step_id) + 1;
+  if (n < 1) return null;
+  const bubble =
+    snap.hotspots
+      .filter((x) => x.step_id === h.step_id)
+      .sort((a, b) => a.position - b.position)
+      .indexOf(h) + 1;
+  return { h, n, bubble };
+}
+
+/** Changements regroupés par ligne : plusieurs champs d'une même ligne n'en font qu'un. */
+class Rows {
+  private map = new Map<string, Change>();
+  set(table: Change['table'], id: string, row: Patch, field: string, value: unknown) {
+    const key = `${table}:${id}`;
+    const c = this.map.get(key) ?? { table, id, before: {}, after: {} };
+    if (!(field in c.before)) c.before[field] = row[field] ?? null;
+    c.after[field] = value;
+    this.map.set(key, c);
+  }
+  list = () => [...this.map.values()];
+}
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+// ===== Outils =====
+function setTexts(input: Patch, snap: EditSnapshot): EditResult {
+  const items = input.items;
+  if (!Array.isArray(items) || !items.length || items.length > 100) return { ok: false, code: 'BAD_INPUT' };
+  const rows = new Rows();
+  const preview: PreviewLine[] = [];
+  // Montage vidéo modifié au fil des pauses d'une même étape
+  const videos = new Map<string, Patch>();
+  for (const it of items) {
+    if (!isObj(it) || typeof it.id !== 'string' || typeof it.text !== 'string')
+      return { ok: false, code: 'BAD_INPUT' };
+    const [kind, id, field, ...rest] = it.id.split(':');
+    if ((field !== 'title' && field !== 'body') || !id) return { ok: false, code: 'UNKNOWN_TARGET' };
+    if (kind === 's') {
+      const r = stepRef(snap, id);
+      if (!r || r.step.id !== id) return { ok: false, code: 'UNKNOWN_TARGET' };
+      if (it.text.length > (field === 'title' ? LIMITS.title : LIMITS.stepBody))
+        return { ok: false, code: 'BAD_INPUT' };
+      rows.set('steps', id, r.step as Patch, field, it.text);
+      preview.push({ field, kind: 'text', before: r.step[field] ?? '', after: it.text, step: r.n });
+    } else if (kind === 'h') {
+      const r = hotspotRef(snap, id);
+      if (!r) return { ok: false, code: 'UNKNOWN_TARGET' };
+      if (it.text.length > (field === 'title' ? LIMITS.title : LIMITS.bubbleBody))
+        return { ok: false, code: 'BAD_INPUT' };
+      rows.set('hotspots', id, r.h as Patch, field, it.text);
+      preview.push({
+        field,
+        kind: 'text',
+        before: r.h[field] ?? '',
+        after: it.text,
+        step: r.n,
+        bubble: r.bubble,
+      });
+    } else if (kind === 'p') {
+      const r = stepRef(snap, id);
+      const pauseId = rest.join(':');
+      const pause = r && r.step.id === id ? asVideo(r.step.video).pauses.find((p) => p.id === pauseId) : null;
+      if (!r || !pause) return { ok: false, code: 'UNKNOWN_TARGET' };
+      if (it.text.length > (field === 'title' ? LIMITS.title : LIMITS.stepBody))
+        return { ok: false, code: 'BAD_INPUT' };
+      const raw = videos.get(id) ?? objOf(r.step.video);
+      const pauses = Array.isArray(raw.pauses) ? raw.pauses : [];
+      const next = {
+        ...raw,
+        pauses: pauses.map((p) => (isObj(p) && p.id === pauseId ? { ...p, [field]: it.text } : p)),
+      };
+      videos.set(id, next);
+      rows.set('steps', id, r.step as Patch, 'video', next);
+      preview.push({
+        field: field === 'title' ? 'pauseTitle' : 'pauseBody',
+        kind: 'text',
+        before: pause[field] ?? '',
+        after: it.text,
+        step: r.n,
+      });
+    } else return { ok: false, code: 'UNKNOWN_TARGET' };
+  }
+  return done('set_texts', 'texts', rows, preview);
+}
+
+function setStep(input: Patch, snap: EditSnapshot): EditResult {
+  const r = stepRef(snap, input.step);
+  if (!r) return { ok: false, code: 'UNKNOWN_TARGET' };
+  const title = optText(input.title, LIMITS.title);
+  const body = optText(input.body, LIMITS.stepBody);
+  const label = optText(input.buttonLabel, LIMITS.buttonLabel);
+  if (title === false || body === false || label === false) return { ok: false, code: 'BAD_INPUT' };
+  const rows = new Rows();
+  const preview: PreviewLine[] = [];
+  const row = r.step as Patch;
+  if (title !== undefined) {
+    rows.set('steps', r.step.id, row, 'title', title);
+    preview.push({ field: 'title', kind: 'text', before: r.step.title ?? '', after: title, step: r.n });
+  }
+  if (body !== undefined) {
+    rows.set('steps', r.step.id, row, 'body', body);
+    preview.push({ field: 'body', kind: 'text', before: r.step.body ?? '', after: body, step: r.n });
+  }
+  if (label !== undefined) {
+    const options = objOf(r.step.options);
+    rows.set('steps', r.step.id, row, 'options', { ...options, buttonLabel: label });
+    const was = typeof options.buttonLabel === 'string' ? options.buttonLabel : '';
+    preview.push({ field: 'buttonLabel', kind: 'text', before: was, after: label, step: r.n });
+  }
+  return done('set_step', 'step', rows, preview);
+}
+
+function setHotspot(input: Patch, snap: EditSnapshot): EditResult {
+  const r = hotspotRef(snap, input.hotspot);
+  if (!r) return { ok: false, code: 'UNKNOWN_TARGET' };
+  const title = optText(input.title, LIMITS.title);
+  const body = optText(input.body, LIMITS.bubbleBody);
+  if (title === false || body === false) return { ok: false, code: 'BAD_INPUT' };
+  const placement = input.placement;
+  if (placement !== undefined && !PLACEMENTS.includes(placement as (typeof PLACEMENTS)[number]))
+    return { ok: false, code: 'BAD_INPUT' };
+  if (input.pulse !== undefined && typeof input.pulse !== 'boolean') return { ok: false, code: 'BAD_INPUT' };
+  const rows = new Rows();
+  const preview: PreviewLine[] = [];
+  const at = { step: r.n, bubble: r.bubble };
+  const row = r.h as Patch;
+  if (title !== undefined) {
+    rows.set('hotspots', r.h.id, row, 'title', title);
+    preview.push({ field: 'title', kind: 'text', before: r.h.title ?? '', after: title, ...at });
+  }
+  if (body !== undefined) {
+    rows.set('hotspots', r.h.id, row, 'body', body);
+    preview.push({ field: 'body', kind: 'text', before: r.h.body ?? '', after: body, ...at });
+  }
+  if (typeof placement === 'string') {
+    rows.set('hotspots', r.h.id, row, 'placement', placement);
+    preview.push({ field: 'placement', kind: 'setting', before: r.h.placement, after: placement, ...at });
+  }
+  if (typeof input.pulse === 'boolean') {
+    rows.set('hotspots', r.h.id, row, 'pulse', input.pulse);
+    preview.push({
+      field: 'pulse',
+      kind: 'setting',
+      before: String(r.h.pulse),
+      after: String(input.pulse),
+      ...at,
+    });
+  }
+  const res = done('set_hotspot', 'bubble', rows, preview);
+  return res.ok ? { ok: true, edit: { ...res.edit, bubble: r.bubble } } : res;
+}
+
+function setCta(input: Patch, snap: EditSnapshot): EditResult {
+  const r = stepRef(snap, input.step);
+  if (!r) return { ok: false, code: 'UNKNOWN_TARGET' };
+  const label = optText(input.label, LIMITS.ctaLabel);
+  if (typeof label !== 'string' || !label.trim()) return { ok: false, code: 'BAD_INPUT' };
+  // Adresse https seulement, montrée en clair dans l'aperçu ; jamais ouverte par l'agent (§2.4)
+  const url = safeExternalUrl(input.destination);
+  if (!url) return { ok: false, code: 'BAD_URL' };
+  const was = objOf(r.step.cta);
+  const rows = new Rows();
+  rows.set('steps', r.step.id, r.step as Patch, 'cta', { label: label.trim(), url });
+  const preview: PreviewLine[] = [
+    { field: 'ctaLabel', kind: 'text', before: String(was.label ?? ''), after: label.trim(), step: r.n },
+    { field: 'ctaDestination', kind: 'setting', before: String(was.url ?? ''), after: url, step: r.n },
+  ];
+  return done('set_cta', 'cta', rows, preview);
+}
+
+/** Fin commune : rien qui change réellement → NO_CHANGE ; sinon la carte et ses lignes. */
+function done(tool: string, part: Edit['part'], rows: Rows, preview: PreviewLine[]): EditResult {
+  const changes = rows.list().filter((c) => !same(c.before, c.after));
+  const lines = preview.filter((l) => l.before !== l.after);
+  if (!changes.length || !lines.length) return { ok: false, code: 'NO_CHANGE' };
+  return {
+    ok: true,
+    edit: { tool, step: lines[0]!.step, part, count: lines.length, changes, preview: lines },
+  };
+}
+
+export function planEdit(tool: string, input: Record<string, unknown>, snap: EditSnapshot): EditResult {
+  switch (tool) {
+    case 'set_texts':
+      return setTexts(input, snap);
+    case 'set_step':
+      return setStep(input, snap);
+    case 'set_hotspot':
+      return setHotspot(input, snap);
+    case 'set_cta':
+      return setCta(input, snap);
+    default:
+      return { ok: false, code: 'NOT_YET' };
+  }
+}
+
+// ===== Annulation (§1.6) =====
+/**
+ * Valeurs à remettre pour annuler, champ par champ. Un champ modifié depuis par la personne (valeur actuelle ≠ `after`)
+ * est sauté et compté : ses modifications ne sont jamais annulées.
+ */
+export function undoPatches(
+  changes: Change[],
+  current: (table: Change['table'], id: string) => Patch | undefined,
+): { patches: Change[]; skipped: number } {
+  const patches: Change[] = [];
+  let skipped = 0;
+  for (const c of changes) {
+    const row = current(c.table, c.id);
+    if (!row) {
+      skipped += Object.keys(c.after).length;
+      continue;
+    }
+    const before: Patch = {};
+    const after: Patch = {};
+    for (const k of Object.keys(c.after)) {
+      if (same(row[k], c.after[k])) {
+        before[k] = row[k] ?? null;
+        after[k] = c.before[k];
+      } else skipped++;
+    }
+    if (Object.keys(after).length) patches.push({ table: c.table, id: c.id, before, after });
+  }
+  return { patches, skipped };
+}
+
+// ===== Aperçu texte : différence mot à mot =====
+export type DiffPart = { kind: 'same' | 'removed' | 'added'; text: string };
+/** Différence mot à mot (plus longue sous-suite commune), espaces gardés avec leur mot. */
+export function wordDiff(before: string, after: string): DiffPart[] {
+  const a = before.match(/\s*\S+\s*/g) ?? [];
+  const b = after.match(/\s*\S+\s*/g) ?? [];
+  if (a.length * b.length > 250_000)
+    return [
+      ...(before ? [{ kind: 'removed' as const, text: before }] : []),
+      ...(after ? [{ kind: 'added' as const, text: after }] : []),
+    ];
+  const key = (w: string) => w.trim();
+  const lcs = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      lcs[i]![j] =
+        key(a[i]!) === key(b[j]!) ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+  const out: DiffPart[] = [];
+  const push = (kind: DiffPart['kind'], text: string) => {
+    const last = out[out.length - 1];
+    if (last && last.kind === kind) last.text += text;
+    else out.push({ kind, text });
+  };
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (key(a[i]!) === key(b[j]!)) {
+      push('same', b[j]!);
+      i++;
+      j++;
+    } else if (lcs[i + 1]![j]! >= lcs[i]![j + 1]!) push('removed', a[i++]!);
+    else push('added', b[j++]!);
+  }
+  while (i < a.length) push('removed', a[i++]!);
+  while (j < b.length) push('added', b[j++]!);
+  return out;
+}

@@ -430,7 +430,7 @@
       "zone": "editor.content",
       "base": "M",
       "status": "ready",
-      "description": "Modifie une étape : titre, type, durée, masquée.",
+      "description": "Modifie une étape : titre, texte, libellé du bouton principal.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -444,13 +444,15 @@
             "maxLength": 200,
             "description": "Titre"
           },
-          "durationMs": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 600000
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texte"
           },
-          "hidden": {
-            "type": "boolean"
+          "buttonLabel": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Libellé du bouton principal (vide : « Suivant »)"
           }
         },
         "required": [
@@ -696,7 +698,7 @@
       "zone": "editor.content",
       "base": "M",
       "status": "ready",
-      "description": "Modifie une bulle : texte, style, placement, action.",
+      "description": "Modifie une bulle : titre, texte, placement, pulsation.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -720,9 +722,9 @@
             "enum": [
               "auto",
               "top",
-              "right",
               "bottom",
-              "left"
+              "left",
+              "right"
             ]
           },
           "pulse": {
@@ -768,7 +770,7 @@
       "zone": "editor.content",
       "base": "M",
       "status": "ready",
-      "description": "Bouton d’action : libellé, destination (affichée en clair), style.",
+      "description": "Bouton d’action d’une étape : libellé et adresse https (affichée en clair dans l’aperçu).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -785,19 +787,13 @@
           "destination": {
             "type": "string",
             "maxLength": 2000,
-            "description": "Adresse http(s) ou étape"
-          },
-          "style": {
-            "type": "string",
-            "enum": [
-              "primary",
-              "secondary",
-              "link"
-            ]
+            "description": "Adresse https du bouton (jamais ouverte par l’agent)"
           }
         },
         "required": [
-          "step"
+          "step",
+          "label",
+          "destination"
         ],
         "additionalProperties": false
       }
