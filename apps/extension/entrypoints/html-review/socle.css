@@ -1,0 +1,77 @@
+/* EXT-02 §2 : « Vérifier avant l'envoi » (maquettes ext02/verification-*). Page pleine, hors shell. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--fd-color-bg);
+  color: var(--fd-color-text);
+  font: 400 14px/1.45 var(--fd-font-sans);
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+svg {
+  flex: none;
+}
+p {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.mu {
+  color: var(--fd-color-text-muted);
+}
+.ft2 .mu {
+  margin-right: auto;
+}
+.top .t {
+  margin: 0 auto;
+  font-weight: 700;
+}
+.vw {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 32px 24px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.vw:focus {
+  outline: none;
+}
+.vw h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  .vw {
+    gap: 16px;
+    padding: 16px 16px 120px;
+  }
+  .vw h1 {
+    font-size: 20px;
+  }
+}
+.intro {
+  margin-top: 8px;
+}
+.alert {
+  padding: 12px 16px;
+  border: 1px solid var(--fd-color-danger);
+  border-radius: 12px;
+  background: var(--fd-color-danger-soft);
+  font-weight: 600;
+}

@@ -1,6 +1,5 @@
 {
   "gel": {
-    "apps/extension/entrypoints/html-review/style.css": 637,
     "apps/extension/entrypoints/popup/style.css": 1175,
     "apps/extension/entrypoints/review/style.css": 692
   },
@@ -238,7 +237,7 @@
     "yesno": 2
   },
   "socle": [
-    "apps/extension/entrypoints/html-review/style.css | .fd-segmented",
+    "apps/extension/entrypoints/html-review/bilan.css | .fd-segmented",
     "apps/web/src/components/toolbar/toolbar.css | .fd-filter__icon",
     "apps/web/src/pages/editor/divers-autres.css | .fd-btn--block",
     "apps/web/src/styles/app/champs-suite.css | .fd-copy",
@@ -311,13 +310,13 @@
     "packages/orb/src/orb.css | img.fd-orb-vignette.fd-orb-vignette"
   ],
   "nus": [
-    "apps/extension/entrypoints/html-review/style.css | *",
-    "apps/extension/entrypoints/html-review/style.css | body",
-    "apps/extension/entrypoints/html-review/style.css | button",
-    "apps/extension/entrypoints/html-review/style.css | button:disabled",
-    "apps/extension/entrypoints/html-review/style.css | input",
-    "apps/extension/entrypoints/html-review/style.css | p",
-    "apps/extension/entrypoints/html-review/style.css | svg",
+    "apps/extension/entrypoints/html-review/socle.css | *",
+    "apps/extension/entrypoints/html-review/socle.css | body",
+    "apps/extension/entrypoints/html-review/socle.css | button",
+    "apps/extension/entrypoints/html-review/socle.css | button:disabled",
+    "apps/extension/entrypoints/html-review/socle.css | input",
+    "apps/extension/entrypoints/html-review/socle.css | p",
+    "apps/extension/entrypoints/html-review/socle.css | svg",
     "apps/extension/entrypoints/popup/style.css | *",
     "apps/extension/entrypoints/popup/style.css | *::after",
     "apps/extension/entrypoints/popup/style.css | *::before",

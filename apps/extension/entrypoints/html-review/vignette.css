@@ -1,0 +1,78 @@
+.top {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: var(--fd-color-surface);
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.top img {
+  display: block;
+  height: 28px;
+}
+
+/* Barre fixe */
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 12px 24px;
+  border-top: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+}
+.bar > div {
+  width: 100%;
+  max-width: 792px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .top {
+    padding: 0 16px;
+  }
+}
+@media (max-width: 767px) {
+  .bar {
+    padding: 12px 16px;
+  }
+  .bar > div {
+    flex-wrap: wrap;
+  }
+}
+.bar .sp {
+  margin-right: auto;
+}
+@media (max-width: 767px) {
+  .bar .sp {
+    display: none;
+  }
+}
+.dlg .ac {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Pages liées B : « Pages du site non ajoutées », une ligne par raison, sans action */
+.na-list {
+  margin: 0;
+  padding: 0 16px 14px 64px;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.na-row {
+  display: grid;
+  gap: 2px;
+}
+.na-row b {
+  font-weight: 600;
+}
