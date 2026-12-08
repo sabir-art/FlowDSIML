@@ -1,7 +1,9 @@
 /**
  * EXT-02 §2 : écran « Vérifier avant l'envoi » de la capture HTML (faux Supabase, mock-supabase.cjs, pages
  * fictives /verif et /verif2). Titre obligatoire prérempli, type en segmenté, bilan, pages copiées
- * (« Retirer », annulable), six groupes à colonnes fixes, « Pourquoi ? » sur chaque ligne, filtre,
+ * (« Retirer », annulable), groupes à colonnes fixes, « Pourquoi ? » sur chaque ligne, filtre,
+ * D16 (spec sandbox-vivant-verification) : capture vivante, démo guidée comprise. Compteurs Pages copiées ·
+ * Scripts rejoués · Données remplacées ; ni groupe Scripts, ni éléments ajoutés par un script, ni encart ;
  * « Garder » une donnée (texte d'origine rétabli à l'envoi) ou un lien externe (fenêtre, opération
  * extlink), lien gardé refusé par le serveur (bandeau de fin d'envoi). Aucune valeur réelle à l'écran.
  * Usage : comme html.e2e.cjs. SHOTS_DIR pour les captures, THEME=dark pour le sombre.
@@ -14,6 +16,8 @@ const { AxeBuilder } = require(
   require.resolve('@axe-core/playwright', { paths: [path.resolve(__dirname, '../../web')] }),
 );
 const WS = '11111111-1111-1111-1111-111111111111';
+/** Scripts rejoués des deux pages fictives (D16 : tous gardés ; les 4 que la copie fixe ne garde pas). */
+const SCRIPTS = '4';
 const MOCK = 'http://localhost:54400';
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
@@ -137,24 +141,25 @@ const MOCK = 'http://localhost:54400';
   // ----- Bilan et groupes -----
   const s0 = await sum();
   ok(
-    s0['Pages copiées'] === '2' &&
-      s0['Scripts non copiés'] === '4' &&
-      s0['Protégés'] === '8' &&
-      s0['Gardés par vous'] === '0',
-    `bilan (${JSON.stringify(s0)})`,
+    Object.keys(s0).join('|') === 'Pages copiées|Scripts rejoués|Données remplacées' &&
+      s0['Pages copiées'] === '2' &&
+      s0['Scripts rejoués'] === SCRIPTS &&
+      s0['Données remplacées'] === '3',
+    `bilan D16 : Pages copiées · Scripts rejoués · Données remplacées (${JSON.stringify(s0)})`,
   );
   ok(
-    /^4 scripts ne sont pas copiés \(3 de la page, 1 de suivi\)/.test(await v.locator('#note').innerText()),
-    'encart : scripts de la page et de suivi',
+    (await v.locator('#note').isHidden()) &&
+      (await v.locator('#intro').innerText()).includes('Ce que la page envoie au site ne part pas'),
+    'D16 : pas d’encart ; intro commune (succès fictif)',
   );
   const names = await v.locator('section.grp h2').allInnerTexts();
   ok(
     names.join('|') ===
-      'Pages copiées|Scripts de la page|Scripts de suivi|Cadres intégrés|Formulaires|Données personnelles remplacées|Liens externes',
-    `groupes dans l’ordre (${names.join(', ')})`,
+      'Pages copiées|Données personnelles remplacées|Formulaires|Cadres intégrés|Liens externes',
+    `D16 : groupes dans l’ordre, sans Scripts ni éléments ajoutés (${names.join(', ')})`,
   );
   ok(
-    (await v.locator('section.grp .cnt').allInnerTexts()).join('|') === '2|3|1|1|1|3|3',
+    (await v.locator('section.grp .cnt').allInnerTexts()).join('|') === '2|3|1|1|3',
     `compteurs sur toutes les pages (${(await v.locator('section.grp .cnt').allInnerTexts()).join(', ')})`,
   );
   ok(
@@ -162,11 +167,11 @@ const MOCK = 'http://localhost:54400';
     'groupes repliés par défaut (aucune page trop lourde)',
   );
   ok(
-    (await v.getByRole('button', { name: /^Pourquoi \?/ }).count()) === 6 &&
+    (await v.getByRole('button', { name: /^Pourquoi \?/ }).count()) === 4 &&
       (await group('Pages copiées')
         .getByRole('button', { name: /^Pourquoi/ })
         .count()) === 0,
-    '« Pourquoi ? » sur chacun des six groupes',
+    '« Pourquoi ? » sur chacun des quatre groupes',
   );
   // Colonnes fixes : compteur, « Pourquoi ? » et bouton au même endroit dans chaque en-tête
   const xs = await v.$$eval('section.grp .gh2', (hs) =>
@@ -181,15 +186,15 @@ const MOCK = 'http://localhost:54400';
   await shot(v, 'verification-resume');
 
   // ----- « Pourquoi ? » d'un groupe -----
-  const scripts = group('Scripts de la page');
-  const gwhy = scripts.getByRole('button', { name: 'Pourquoi ? Scripts de la page' });
+  const formsG = group('Formulaires');
+  const gwhy = formsG.getByRole('button', { name: 'Pourquoi ? Formulaires' });
   await gwhy.click();
   ok(
     (await gwhy.getAttribute('aria-expanded')) === 'true' &&
-      /copie fixe de la page/.test(await scripts.locator('.why').innerText()) &&
+      /rien ne part/.test(await formsG.locator('.why').innerText()) &&
       (await v.evaluate(() => document.activeElement?.getAttribute('aria-label'))) ===
-        'Pourquoi ? Scripts de la page',
-    '« Pourquoi ? » déplie l’explication du groupe, focus gardé',
+        'Pourquoi ? Formulaires',
+    '« Pourquoi ? » déplie l’explication du groupe (D16 : succès fictif), focus gardé',
   );
   await gwhy.click();
 
@@ -221,8 +226,8 @@ const MOCK = 'http://localhost:54400';
     (await mail.locator('.st2').innerText()).trim() === 'Gardé' &&
       (await mail.getByRole('button', { name: /^Retirer : E-mail/ }).count()) === 1 &&
       (await v.evaluate(() => document.activeElement?.textContent)) === 'Retirer' &&
-      (await sum())['Gardés par vous'] === '1',
-    '« Garder » une donnée : statut « Gardé », bouton « Retirer », bilan à 1, focus gardé',
+      (await sum())['Données remplacées'] === '2',
+    '« Garder » une donnée : statut « Gardé », bouton « Retirer », données remplacées 3 → 2, focus gardé',
   );
   // « Pourquoi ? » d'une ligne
   const rowWhy = mail.getByRole('button', { name: /^Pourquoi \?/ });
@@ -281,9 +286,8 @@ const MOCK = 'http://localhost:54400';
     await dlg.getByRole('button', { name: 'Garder le lien' }).click();
   }
   ok(
-    (await row('Aide en ligne').locator('.st2').innerText()).trim() === 'Gardé' &&
-      (await sum())['Gardés par vous'] === '3',
-    'liens gardés : statut « Gardé », bilan à 3',
+    (await row('Aide en ligne').locator('.st2').innerText()).trim() === 'Gardé',
+    'liens gardés : statut « Gardé »',
   );
   await links.getByRole('searchbox', { name: 'Filtrer : Liens externes' }).fill('legal');
   ok(
@@ -295,8 +299,8 @@ const MOCK = 'http://localhost:54400';
   ok((await links.locator('.none').innerText()) === 'Aucun élément ne correspond.', 'filtre sans résultat');
   await links.getByRole('searchbox').fill('');
 
-  // ----- Cadres, formulaires, scripts : jamais de « Garder » -----
-  for (const name of ['Scripts de la page', 'Scripts de suivi', 'Cadres intégrés', 'Formulaires'])
+  // ----- Cadres et formulaires : jamais de « Garder » -----
+  for (const name of ['Cadres intégrés', 'Formulaires'])
     await group(name)
       .getByRole('button', { name: `Voir : ${name}` })
       .click();
@@ -306,17 +310,16 @@ const MOCK = 'http://localhost:54400';
       .filter({ hasNotText: /Données|Liens|Pages/ })
       .getByRole('button', { name: /^Garder/ })
       .count()) === 0,
-    'scripts, cadres et formulaires : pas de « Garder »',
+    'cadres et formulaires : pas de « Garder »',
   );
   ok(
     (await group('Cadres intégrés').locator('li.el2 .st2').innerText()) === 'Retiré' &&
-      (await group('Cadres intégrés').locator('li.el2 .tx b').innerText()) === 'Cadre fictif' &&
-      (await group('Scripts de la page').locator('li.el2 code').allInnerTexts()).includes('spa-suivi.js'),
+      (await group('Cadres intégrés').locator('li.el2 .tx b').innerText()) === 'Cadre fictif',
     'cadre « Retiré » nommé par son titre',
   );
   ok(
-    (await group('Scripts de suivi').locator('li.el2 .st2').innerText()) === 'Non copié',
-    'script de suivi « Non copié »',
+    (await group('Formulaires').locator('li.el2 .st2').innerText()) === 'Simulé',
+    'D16 : formulaire « Simulé » (succès fictif)',
   );
 
   // ----- Pages copiées : « Retirer », annulable -----
@@ -431,8 +434,17 @@ const MOCK = 'http://localhost:54400';
   );
   await shot(v, 'verification-envoye');
   const log = await getLog();
-  const ing = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest'));
+  // D16 : chaque page part deux fois, sa copie fixe puis son enregistrement vivant
+  const ing = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && !l.live);
+  const vivants = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live);
   ok(ing.length === 2, 'deux pages envoyées');
+  const vtxt = JSON.stringify(vivants.map((l) => l.live));
+  ok(
+    vivants.length === 2 &&
+      !/Camille MARTIN|06 12 34/.test(vtxt) &&
+      /camille\.martin@exemple\.example/.test(vtxt),
+    `D16 : enregistrements vivants envoyés, mêmes données remplacées que la copie, donnée gardée rétablie (${vivants.length})`,
+  );
   const h1 = ing[0]?.html ?? '';
   ok(
     /Contact : camille\.martin@exemple\.example/.test(h1) &&

@@ -2,25 +2,35 @@
  * Recette L49 P2 (docs/ux/specs/l49-securite-html.md §3). Données fictives (example).
  *  - éditeur, outil Étape d'une page HTML : section « Sécurité de la page » (groupe nommé), statut écrit
  *    avec un point de 8 px (pas de badge), phrase, « Détail » qui déplie les compteurs (chiffres à droite) ;
- *  - « Page sûre », « Éléments retirés », page plus ancienne sans rapport ;
+ *  - « Page sûre », « Éléments neutralisés », page plus ancienne sans rapport ;
+ *  - D16 : scripts et actions au clic rejoués, plus comptés comme retirés ; page vivante : ligne neutre
+ *    « n scripts rejoués » ;
  *  - modale Publier : ligne « n pages analysées : x sûres, y avec éléments retirés » ; axe.
- * Usage : node e2e/l49-rapport.e2e.cjs
+ * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/l49-rapport.e2e.cjs
  */
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const S = [1, 2, 3, 4].map((i) => `0b5c1f0e-0000-4000-8000-0000000004${i}0`);
 const SAFE = { scripts: 0, handlers: 0, frames: 0, forms: 0, externalLinks: 2, piiReplaced: 1, other: 0 };
 const REMOVED = { scripts: 2, handlers: 3, frames: 1, forms: 1, externalLinks: 0, piiReplaced: 0, other: 4 };
-const SECURITY = [SAFE, REMOVED, { ...SAFE, externalLinks: 0 }, null];
+// Page 3 : page vivante, scripts et actions au clic comptés par le serveur sur la copie fixe (D16 : rejoués)
+const SECURITY = [SAFE, REMOVED, { ...SAFE, externalLinks: 0, scripts: 5, handlers: 2 }, null];
 const page = (h1) =>
   `<!doctype html><html><head><meta charset="utf-8"><title>${h1}</title></head><body><main><h1>${h1}</h1><p>Acme</p></main></body></html>`;
 
 (async () => {
   const b = await chromium.launch();
-  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' })).newPage();
+  const dark = process.env.THEME === 'dark';
+  const p = await (
+    await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' })
+  ).newPage();
+  const shot = (name) =>
+    process.env.SHOTS_DIR &&
+    p.screenshot({ path: `${process.env.SHOTS_DIR}/${name}-${dark ? 'sombre' : 'clair'}.png` });
   const errors = [];
   p.on('pageerror', (e) => {
     if (!/lacks the 'allow-same-origin' flag/.test(e.message)) errors.push(e.message);
@@ -39,6 +49,8 @@ const page = (h1) =>
     state.htmlPages[path] = page(titles[i]);
     const meta = { title: titles[i], url: `https://app.acme.example/${i}`, viewport: { w: 1280, h: 720 } };
     if (SECURITY[i]) meta.security = { ...SECURITY[i], analyzedAt: '2026-11-21T02:00:00Z' };
+    if (i === 2)
+      meta.live = { scripts: [1, 2, 3].map((n) => ({ id: `s${n}`, category: 'page', keep: true })) };
     state.tables.steps.unshift({
       ...base,
       id,
@@ -47,6 +59,7 @@ const page = (h1) =>
       title: titles[i],
       image_path: null,
       html_path: path,
+      html_live_path: i === 2 ? `${ws}/${DEMO}/${id}.json` : null,
       html_ops: [],
       html_meta: meta,
     });
@@ -75,8 +88,8 @@ const page = (h1) =>
   ok(dot.join() === '8px,8px,true', `statut : point de 8 px masqué aux lecteurs d’écran (${dot.join()})`);
   ok((await sec.locator('.badge, .fd-badge').count()) === 0, 'statut : ni badge ni fond');
   ok(
-    (await sec.locator('.help').innerText()) === 'Rien d’actif à retirer sur cette page.',
-    'phrase : « Rien d’actif à retirer sur cette page. »',
+    (await sec.locator('.help').innerText()) === 'Rien à neutraliser sur cette page.',
+    'phrase : « Rien à neutraliser sur cette page. »',
   );
   const detail = sec.getByRole('button', { name: 'Détail' });
   ok((await detail.getAttribute('aria-expanded')) === 'false', '« Détail » replié');
@@ -86,12 +99,16 @@ const page = (h1) =>
   const rows = await sec
     .locator('.hsec-list li')
     .evaluateAll((li) => li.map((x) => [x.children[0].textContent, x.children[1].textContent]));
-  ok(rows.length === 6, `6 compteurs (« autres » masqué à 0) : ${rows.length}`);
+  ok(
+    rows.length === 4,
+    `4 compteurs (« autres » masqué à 0 ; D16 : ni scripts ni actions au clic) : ${rows.length}`,
+  );
   ok(
     rows.some(([l, n]) => l === 'Liens externes désactivés' && n === '2') &&
       rows.some(([l, n]) => l === 'Donnée personnelle remplacée' && n === '1') &&
-      rows.some(([l, n]) => l === 'Script retiré' && n === '0'),
-    'libellés accordés au nombre, chiffre à part',
+      rows.some(([l, n]) => l === 'Formulaire neutralisé' && n === '0') &&
+      !rows.some(([l]) => /Script|Action au clic/.test(l)),
+    'libellés accordés au nombre, chiffre à part ; plus de « Script retiré » (D16)',
   );
   const num = await sec
     .locator('.hsec-n')
@@ -99,22 +116,23 @@ const page = (h1) =>
     .evaluate((el) => [getComputedStyle(el).fontVariantNumeric, el.getBoundingClientRect().right]);
   const listRight = await sec.locator('.hsec-list').evaluate((el) => el.getBoundingClientRect().right);
   ok(num[0].includes('tabular-nums') && Math.abs(num[1] - listRight) < 1, 'chiffres à droite, tabular-nums');
+  await shot('rapport-sure');
   const axe = await new AxeBuilder({ page: p })
     .include('.hsec')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();
   ok(axe.violations.length === 0, `axe section : ${axe.violations.map((v) => v.id).join(', ') || '0'}`);
 
-  // ===== Éléments retirés =====
+  // ===== Éléments neutralisés =====
   await goStep(1);
   ok(
-    (await sec.locator('.hsec-status strong').innerText()) === 'Éléments retirés',
-    'page 2 : « Éléments retirés »',
+    (await sec.locator('.hsec-status strong').innerText()) === 'Éléments neutralisés',
+    'page 2 : « Éléments neutralisés »',
   );
   ok(
     (await sec.locator('.help').innerText()) ===
-      'Tout ce qui pouvait s’exécuter ou envoyer des données a été retiré. La page est publiable.',
-    'phrase : publiable',
+      'Ce que la page envoie au site ne part pas\u00a0: elle reçoit un succès fictif. La page est publiable.',
+    'phrase : succès fictif, publiable',
   );
   ok((await sec.locator('.hsec-dot.is-removed').count()) === 1, 'point « warning »');
   ok(
@@ -123,11 +141,36 @@ const page = (h1) =>
   );
   await sec.getByRole('button', { name: 'Détail' }).click();
   ok(
-    (await sec.locator('.hsec-list li').count()) === 7 &&
+    (await sec.locator('.hsec-list li').count()) === 5 &&
       (await sec.locator('.hsec-list li').last().innerText()).replace(/\s+/g, ' ') ===
-        'Autres éléments retirés 4',
-    '« autres éléments retirés » affiché quand il est différent de 0',
+        'Autres éléments neutralisés 4',
+    '« autres éléments neutralisés » affiché quand il est différent de 0',
   );
+  await shot('rapport-neutralises');
+
+  // ===== D16 : page vivante, scripts rejoués =====
+  await goStep(2);
+  ok(
+    (await sec.locator('.hsec-status strong').innerText()) === 'Page sûre' &&
+      (await sec.locator('.help').innerText()) === 'Rien à neutraliser sur cette page.',
+    'page vivante : scripts et actions au clic du rapport ne la rendent pas « neutralisée »',
+  );
+  await sec.getByRole('button', { name: 'Détail' }).click();
+  const first = sec.locator('.hsec-list li').first();
+  ok(
+    (await first.innerText()) === '3 scripts rejoués' &&
+      (await first.locator('.hsec-n').count()) === 0 &&
+      (await first.getAttribute('class')) === 'hsec-neutral',
+    'page vivante : ligne neutre « 3 scripts rejoués », sans chiffre en regard ni alerte',
+  );
+  // Inspecteur (aide de l'étape HTML, D16) et rapport d'une page vivante
+  ok(
+    (await p.locator('main, body').first().innerText()).includes(
+      'Fixe dans l’éditeur\u202f; dans l’aperçu et la démo publiée, elle garde ses scripts',
+    ),
+    'inspecteur : aide D16 (fixe dans l’éditeur, vivante dans l’aperçu et la démo publiée)',
+  );
+  await shot('rapport-vivante');
 
   // ===== Page plus ancienne : pas de rapport =====
   await goStep(3);
@@ -142,7 +185,7 @@ const page = (h1) =>
   await dlg.waitFor();
   const line = (await dlg.locator('.gdpr-summary li').allInnerTexts()).find((x) => /pages analysées/.test(x));
   ok(
-    line === '3 pages analysées : 2 sûres, 1 avec éléments retirés',
+    line === '3 pages analysées : 2 sûres, 1 avec éléments neutralisés',
     `liste avant publication : ${line ?? 'absente'}`,
   );
   ok(
