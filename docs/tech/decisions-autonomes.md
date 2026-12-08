@@ -1463,3 +1463,31 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   en clair et en sombre, à 380 et 1 280 px, blocs masqués compris : 5 488 styles comparés, toutes propriétés et
   variables comprises, 0 valeur différente (`docs/tech/chantier-css/tout/ext-styles.cjs`). Les e2e `popup` et
   `html-verification` ne tournent pas dans mon conteneur (même erreur avant et après la découpe) : la CI les lance.
+
+## 08/12 · D16 bis : capture HTML vivante, lot A (lecture)
+
+Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées ici comme demandé.
+
+- **Couche de compatibilité gardée.** Une page rejouée dans une iframe à origine opaque n'a ni stockage, ni historique,
+  ni droit de charger ses modules depuis son site. Sans couche, 2 gestes sur 15 réussissaient sur les 5 sites publics
+  de démonstration. La couche (`packages/player-core/src/liveFrame.ts`) ne bloque aucun script : elle sert les scripts
+  et les modules depuis la capture, simule historique et adresse, garde stockage et cookies en mémoire, rejoue les
+  réponses enregistrées et transmet les liens au lecteur. Plus de CSP sur la page vivante.
+- **Réseau du visiteur.** Une lecture (GET, HEAD) enregistrée est rejouée ; non enregistrée, elle part vers le vrai
+  site, sans cookies (`credentials: 'omit'`) ; si elle échoue, la page reçoit un 404 vide et continue. Une ÉCRITURE
+  (POST, PUT, PATCH, DELETE, sendBeacon, WebSocket, envoi de formulaire) reçoit un FAUX SUCCÈS et n'atteint jamais le
+  site du client. Les détours connus sont fermés : un Worker est inerte, la couche réseau est recopiée dans un cadre
+  enfant si un navigateur en donne l'accès (Chrome le refuse déjà depuis une origine opaque). Le banc
+  `lecture-v2` le vérifie avec un serveur témoin : aucune écriture reçue sur 14 tentatives, détours compris.
+- **Canevas fixe.** Le canevas d'édition reste une copie fixe sans scripts (`htmlFrame.buildSrcdoc`, CSP stricte
+  inchangée). L'aperçu et le lecteur sont vivants.
+- **Capture, ajouts nécessaires pour la lecture** (`apps/extension/lib/liveCapture.ts`) : les scripts `defer` et
+  `async` sont marqués comme différés (exécutés après le document, comme sur le site) ; les modules importés par les
+  modules de la page sont lus à la capture, dans les bornes existantes (nombre de scripts, octets), et servis à la
+  lecture par une carte d'imports. Le serveur (`html-ingest/live.ts`) les accepte et les compte dans ces bornes.
+- **Champ `keep`** : il reste dans les enregistrements déjà envoyés, et le lecteur l'ignore. L'écran de choix
+  Garder / Bloquer et le réglage d'espace disparaissent au lot B.
+- **Limite connue.** Un script qui lit `document.location` (et non `window.location`) voit encore `about:srcdoc`.
+  Exemple : un traceur d'Optimizely sur the-internet construit alors des adresses `about://…`, qui échouent sans gêner
+  la page. Le remplacer demanderait de passer `document` par un intermédiaire, ce qui casse des appels du DOM : je ne
+  l'ai pas fait.
