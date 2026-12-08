@@ -1,0 +1,75 @@
+/* Retours client 0.3.3 §2 (planche-2-vue-du-mode) : vue d'un mode, avant « Démarrer » */
+.mv-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Icône du mode, sa phrase et la page visée */
+.mv-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+}
+.mv-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--fd-color-text);
+}
+.mv-ico svg {
+  width: 20px;
+  height: 20px;
+}
+.mv-tx {
+  min-width: 0;
+  display: grid;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mv-tx small {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mv-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mv-rows > div:empty {
+  display: none;
+}
+/* Pied : un seul bouton principal pleine largeur, avec l'indication « Entrée » */
+.mv-foot .mv-start {
+  flex: 1;
+  justify-content: center;
+}
+.mv-start kbd {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: 500 11px/16px var(--fd-font-sans, system-ui, sans-serif);
+  opacity: 0.8;
+}
+.mv-start .mv-dot {
+  display: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* Vidéo : point d'enregistrement à la place du triangle de lecture */
+.mv-start.is-video .mv-dot {
+  display: inline-block;
+}
+.mv-start.is-video .mv-play {
+  display: none;
+}
+.mv-start[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -72,6 +72,7 @@ import {
   type PermissionNeed,
 } from '@/lib/permissions';
 import { createSelect, createSwitch, icon, type Option } from './ui';
+import { createModeView } from './vueMode';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 
 /**
@@ -220,9 +221,10 @@ function renderModes() {
       b.type = 'button';
       b.className = m.key === top ? 'mode is-last' : 'mode';
       b.dataset.mode = m.key;
+      // Retours 0.3.3 §2 : « {mode}, {phrase} » (un clic ouvre la vue du mode, il ne démarre plus)
       b.setAttribute(
         'aria-label',
-        strings.startMode.replace('{{mode}}', strings[m.name]).replace('{{desc}}', desc),
+        strings.modeLabel.replace('{{mode}}', strings[m.name]).replace('{{desc}}', desc),
       );
       if (blocked || off) b.setAttribute('aria-disabled', 'true');
       const tile = document.createElement('span');
@@ -246,6 +248,7 @@ function renderModes() {
     }),
   );
   $('modes-help').textContent = top ? strings.modesHelp : strings.modesHelpFirst;
+  syncModeStart();
   const again = had ? ul.querySelector<HTMLElement>(`[data-mode="${had}"]`) : null;
   if (again) again.focus();
   else if (focusModeOnce && !$('setup').hidden) {
@@ -256,7 +259,77 @@ function renderModes() {
 $('modes').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('.mode');
   if (!b || b.getAttribute('aria-disabled') === 'true') return;
-  void startMode(b.dataset.mode as TypeKey);
+  openMode(b.dataset.mode as TypeKey);
+});
+
+// ===== Retours 0.3.3 §2 (validé le 08/12) : vue du mode, puis « Démarrer » =====
+const modeView = createModeView({ onSizeContext: () => paintSize() });
+/** « Sur Page test · localhost:54400 », repris dans la vue du mode. */
+let pageText = '';
+function setModeState(on: boolean) {
+  show('mv-head', on);
+  show('mv-rows', on);
+  show('modes', !on);
+  show('modes-help', !on);
+  $('setup').querySelector<HTMLElement>('.qh')!.hidden = on;
+  $('setup').setAttribute('aria-labelledby', on ? 'mv-t' : 'modes-t');
+  syncFeet();
+}
+/** Pied : « Démarrer » dans la vue du mode, sinon le pied commun (Réglages, « Données vérifiées »). */
+function syncFeet() {
+  const setup = !$('setup').hidden;
+  const inMode = setup && !!modeView.current();
+  show('foot-mode', inMode);
+  show('foot-setup', !inMode && (setup || !$('dest').hidden || !$('settings').hidden));
+  show('settings-btn', !inMode && (setup || !$('dest').hidden || !$('settings').hidden));
+}
+/** Démarrer : désactivé avec le mode (règle de l'espace, vidéo dans une démo existante, page impossible). */
+function syncModeStart() {
+  const k = modeView.current();
+  if (!k) return;
+  const off = modeOff(k);
+  const m = MODES.find((x) => x.key === k)!;
+  $('mv-desc').textContent = off ?? strings[m.desc];
+  if (blocked || off) $('mv-start').setAttribute('aria-disabled', 'true');
+  else $('mv-start').removeAttribute('aria-disabled');
+}
+function openMode(k: TypeKey) {
+  const m = MODES.find((x) => x.key === k);
+  if (!m) return;
+  chosen = k;
+  modeView.open({
+    key: k,
+    name: strings[m.name],
+    desc: strings[m.desc],
+    icon: icon(m.icon, 20),
+    page: pageText,
+  });
+  setModeState(true);
+  syncModeStart();
+  // Entrée ouvre la vue, un second Entrée démarre
+  $('mv-start').focus();
+}
+function closeMode(focus = true) {
+  const k = modeView.current();
+  if (!k) return;
+  modeView.close();
+  show('notice', false);
+  pendingNotice = null;
+  setModeState(false);
+  if (focus) $('modes').querySelector<HTMLElement>(`[data-mode="${k}"]`)?.focus();
+}
+$('mv-back').setAttribute('aria-label', strings.back);
+$('mv-back').addEventListener('click', () => closeMode());
+$('mv-start').addEventListener('click', () => {
+  const k = modeView.current();
+  if (!k || $('mv-start').getAttribute('aria-disabled') === 'true') return;
+  void startMode(k);
+});
+// Échap revient à la liste des modes (sauf menu ou fenêtre de confirmation ouverts)
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !modeView.current() || $('setup').hidden || !menu.hidden) return;
+  e.preventDefault();
+  closeMode();
 });
 // Flèches haut et bas : d'un mode à l'autre
 $('modes').addEventListener('keydown', (e) => {
@@ -289,9 +362,10 @@ void browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
   }
   if (!host) return;
   const title = (tab?.title ?? '').trim();
-  $('page-line').querySelector('span')!.textContent = title
+  pageText = title
     ? strings.onPage.replace('{{title}}', title).replace('{{host}}', host)
     : strings.onPage.replace('{{title}} · ', '').replace('{{host}}', host);
+  $('page-line').querySelector('span')!.textContent = pageText;
   show('page-line', true);
 });
 
@@ -319,14 +393,26 @@ $('size-h').textContent = DEBUGGER
   : `${strings.sizeHelp} ${strings.tabSizeHelpWindow}`;
 const sizeButtons = () => [...$('size').querySelectorAll<HTMLButtonElement>('button')];
 function paintSize() {
+  // Vue d'un mode autre que Captures d'écran : Mobile grisé (« captures d'écran seulement »), la taille
+  // effective (Actuelle) est cochée ; le choix mémorisé reste intact
+  const k = modeView.current();
+  const noMobile = !!k && k !== 'clicks';
+  const eff = noMobile && size === 'mobile' ? 'current' : size;
   for (const b of sizeButtons()) {
-    const on = b.dataset.value === size;
+    const on = b.dataset.value === eff;
     b.setAttribute('aria-checked', String(on));
     b.tabIndex = on ? 0 : -1;
+    if (b.dataset.value !== 'mobile') continue;
     // EXT-STORE, option B : sans l'outil de débogage, Mobile reste visible en « Bientôt »
-    if (b.dataset.value === 'mobile' && !DEBUGGER) {
+    if (!DEBUGGER) {
       b.setAttribute('aria-disabled', 'true');
       b.title = strings.soon;
+    } else if (noMobile) {
+      b.setAttribute('aria-disabled', 'true');
+      b.title = strings.sizeHelpMobile;
+    } else {
+      b.removeAttribute('aria-disabled');
+      b.removeAttribute('title');
     }
   }
 }
@@ -856,6 +942,8 @@ async function syncHtmlRule() {
 // ===== Vues : connexion, réglage de la capture, réglages de l'extension, capture en cours =====
 type View = 'login' | 'setup' | 'dest' | 'settings' | 'recording';
 function view(v: View) {
+  // Vue du mode : les réglages déplacés reviennent aux Réglages avant toute autre vue que la destination
+  if (v !== 'setup' && v !== 'dest') closeMode(false);
   for (const id of ['login', 'setup', 'dest', 'settings', 'recording']) show(id, id === v);
   show('foot-login', v === 'login');
   // Pied commun aux vues de la capture : Réglages, « Données vérifiées »
@@ -863,6 +951,7 @@ function view(v: View) {
   // Engrenage : connecté, sur l'accueil, le choix de démo et les Réglages (pressé tant qu'ils sont ouverts)
   show('settings-btn', v === 'setup' || v === 'dest' || v === 'settings');
   $('settings-btn').setAttribute('aria-pressed', String(v === 'settings'));
+  syncFeet();
   show('foot-recording', v === 'recording');
   // Hors session : ni réglages ni déconnexion dans le menu
   show('open-settings', v !== 'login');
@@ -1065,12 +1154,14 @@ function showPanel(n: PermissionNeed) {
     ...lines.map((l) => Object.assign(document.createElement('li'), { textContent: l })),
   );
   show('perm', true);
+  // Le choix se fait dans l'encart : ni pied commun ni « Démarrer » de la vue du mode
   show('foot-setup', false);
+  show('foot-mode', false);
   $<HTMLButtonElement>('perm-allow').focus();
 }
 function hidePanel() {
   show('perm', false);
-  show('foot-setup', true);
+  syncFeet();
 }
 /** Après la réponse (fenêtre de Chrome ou « Pas maintenant ») : démarre, ou explique pourquoi pas. */
 async function afterAnswer(n: PermissionNeed) {
