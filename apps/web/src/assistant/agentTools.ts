@@ -17,7 +17,13 @@ export interface DemoSnapshot {
     page_title: string | null;
   }>;
   chapters: Array<{ id: string; position: number; title: string }>;
-  hotspots: Array<{ step_id: string; position: number; title: string | null; body: string | null }>;
+  hotspots: Array<{
+    id: string;
+    step_id: string;
+    position: number;
+    title: string | null;
+    body: string | null;
+  }>;
   settings: Record<string, unknown>;
 }
 
@@ -67,16 +73,24 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
     case 'get_step': {
       const { step, n } = stepOf(d, input.step);
       if (!step) return err('UNKNOWN_STEP');
+      // Identifiants donnés pour les modifications (A3a) : `id` de l'étape et de chaque bulle, `texts` pour set_texts
+      const bubbles = ordered(d.hotspots.filter((h) => h.step_id === step.id));
       return out({
         n,
+        id: step.id,
         kind: step.kind,
         title: step.title ?? '',
         body: step.body ?? '',
         page: step.page_title ?? null,
-        bubbles: ordered(d.hotspots.filter((h) => h.step_id === step.id)).map((h) => ({
-          title: h.title ?? '',
-          body: h.body ?? '',
-        })),
+        bubbles: bubbles.map((h) => ({ id: h.id, title: h.title ?? '', body: h.body ?? '' })),
+        texts: [
+          { id: `s:${step.id}:title`, text: step.title ?? '' },
+          { id: `s:${step.id}:body`, text: step.body ?? '' },
+          ...bubbles.flatMap((h) => [
+            { id: `h:${h.id}:title`, text: h.title ?? '' },
+            { id: `h:${h.id}:body`, text: h.body ?? '' },
+          ]),
+        ].filter((x) => x.text.trim()),
       });
     }
     case 'get_settings':
