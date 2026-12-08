@@ -33,14 +33,21 @@ pour `.nd-source` va dans `nouvelle-demo.css`, parce que la carte range le préf
 
 | Refus | Message | Que faire |
 |---|---|---|
-| Feuille de plus de 600 lignes | `taille : … fait 612 lignes` | Découper par famille (voir plus bas). |
-| Feuille en cours de découpage qui grossit | `gel : …` | Découper la feuille d'abord. Aucune feuille n'est dans ce cas aujourd'hui. |
 | Règle hors de la feuille de sa famille | `HORS FAMILLE …` | Déplacer la règle dans la feuille indiquée. |
 | Règle dans un sommaire | `… est un sommaire` | Même chose. |
 | Classe définie dans deux feuilles | `propriété : …` | Garder une seule feuille pour la classe. |
 | Classe `fd-*` stylée seule hors de `packages/ui` | `socle : …` | La combiner avec une classe de la zone, ou la modifier dans `packages/ui`. |
 | Élément nu (`button`, `h2`) | `élément nu …` | Ajouter une classe. |
 | Classe stylée que le code ne pose pas | `morte : …` | Retirer la règle, ou poser la classe. |
+
+## Ce que le garde signale sans refuser (règle D18)
+
+Un fichier = un sujet ; 600 lignes n'est qu'un signal. Le garde affiche `AVERTISSEMENT` et ne bloque pas.
+
+| Signal | Message | Que faire |
+|---|---|---|
+| Feuille de plus de 600 lignes | `AVERTISSEMENT taille : … fait 612 lignes` | Vérifier si elle mélange plusieurs sujets ; si oui, découper par famille (voir plus bas). |
+| Feuille en cours de découpage qui grossit | `AVERTISSEMENT gel : …` | Écrire plutôt la règle dans la feuille de la sous-fonction. |
 
 Les feuilles générées (`tokens.css`, `maquette.css`, `maquette-peau.css`) ne sont pas contrôlées en taille.
 
