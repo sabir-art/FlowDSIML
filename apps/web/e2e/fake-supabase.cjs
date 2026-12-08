@@ -2562,7 +2562,8 @@ async function install(page, state = seed()) {
           const seg = a.p_segment || {};
           const def = seg.id ? (t.segments || []).find((x) => x.id === seg.id) : seg;
           const nLeads = (t.leads || []).length;
-          const pop = Array.from({ length: 1000 }, (_, i) => ({
+          // L19 : filtres « Démo » et « Source » du haut de la page (la population fictive n'a pas de démo)
+          const all = Array.from({ length: 1000 }, (_, i) => ({
             source: ['direct', 'embed', 'link'][i % 3],
             device: i % 10 < 6 ? 'desktop' : i % 10 < 9 ? 'mobile' : 'tablet',
             browser: ['chrome', 'edge', 'firefox', 'safari'][i % 4],
@@ -2576,6 +2577,7 @@ async function install(page, state = seed()) {
             referrer: i % 2 ? 'intranet.acme.example' : '',
             demo: null,
           }));
+          const pop = a.p_source ? all.filter((v) => v.source === a.p_source) : all;
           const test = (v, c) => {
             const x = v[c.field];
             if (c.op === 'is') return x === c.value;
@@ -2594,7 +2596,7 @@ async function install(page, state = seed()) {
                 ? conds.some((c) => test(v, c))
                 : conds.every((c) => test(v, c)),
           ).length;
-          return json(route, 200, { visitors, total: 1000 });
+          return json(route, 200, { visitors, total: pop.length });
         }
         case 'ab_results': {
           const r = state.abResults || { A: { visitors: 0, reached: 0 }, B: { visitors: 0, reached: 0 } };

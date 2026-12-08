@@ -3316,8 +3316,7 @@
         "chWebhookLabel": "Webhook",
         "emptyTitle": "Créez votre première alerte",
         "emptyBody": "Soyez prévenu d’un nouveau lead ou d’une baisse de complétion, par e-mail ou dans l’app."
-      },
-      "filtersNotApplied": "Les filtres ne s’appliquent pas encore à cet onglet."
+      }
     },
     "ret": {
       "off": "Mesure désactivée",

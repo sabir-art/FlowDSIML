@@ -1,4 +1,4 @@
-import { Calendar, Check, ChevronDown, Download, Info, Link2, Monitor, ShieldCheck } from 'lucide-react';
+import { Calendar, Check, ChevronDown, Download, Link2, Monitor, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -168,7 +168,10 @@ export function AnalyticsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ws.id, days, demo, source, segKey, measureTick]);
 
-  if (!data) return <Loading />;
+  // Sondages et Segments lisent leurs propres données : ils restent montés pendant que la page se relit après un
+  // changement de filtre (démo choisie, segment en cours de construction gardés)
+  const ownData = tab === 'tests' || tab === 'segments';
+  if (!data && !ownData) return <Loading />;
   const title = (id: string) => demos.find((d) => d.id === id)?.title ?? '—';
   const byDemo = series?.cur?.byDemo ?? [];
 
@@ -226,7 +229,7 @@ export function AnalyticsPage() {
       `analytics-${days}j.csv`,
       toCsv(
         ['day', 'views', 'completions'],
-        data.daily.map((d) => [d.day, d.views, d.completions]),
+        (data?.daily ?? []).map((d) => [d.day, d.views, d.completions]),
       ),
     );
   };
@@ -411,19 +414,12 @@ export function AnalyticsPage() {
         />
       )}
 
-      {FILTERED.includes(tab) && data.segmentVisitors != null && data.segmentVisitors < 5 && (
+      {FILTERED.includes(tab) && data?.segmentVisitors != null && data.segmentVisitors < 5 && (
         <p className="help l19-small" role="status">
           {t('analytics.adv.seg.tooSmall')}
         </p>
       )}
-      {/* L19-03 / L19-04 : ces onglets n'appliquent pas encore les filtres du haut : on le dit */}
-      {(tab === 'tests' || tab === 'segments') && (
-        <p className="help an-filter-note" role="note">
-          <Info size={14} aria-hidden="true" />
-          {t('analytics.adv.filtersNotApplied')}
-        </p>
-      )}
-      {tab === 'overview' && (
+      {tab === 'overview' && data && (
         <section role="tabpanel" id="an-panel-overview" aria-labelledby="an-tab-overview">
           <Overview
             data={data}
@@ -484,7 +480,7 @@ export function AnalyticsPage() {
       )}
       {tab === 'tests' && (
         <section role="tabpanel" id="an-panel-tests" aria-label={t('analytics.tab.tests')}>
-          <SurveysTab demo={demo} demos={demos} days={days} canEdit={canEdit} />
+          <SurveysTab demo={demo} demos={demos} days={days} source={source} canEdit={canEdit} />
         </section>
       )}
       {tab === 'segments' && (
@@ -492,6 +488,8 @@ export function AnalyticsPage() {
           <SegmentsTab
             wsId={ws.id}
             days={days}
+            demo={demo}
+            source={source}
             demos={demos}
             canEdit={canEdit}
             initial={segInitial}
