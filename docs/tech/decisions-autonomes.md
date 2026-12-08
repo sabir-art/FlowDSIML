@@ -1674,3 +1674,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   attend sa maquette : il n'existe pas encore d'écran Historique.
 - **Mode « Appliquer »** : toutes les M s'appliquent sans clic ; en mode « Me demander », une M d'un plan lancé aussi
   (lancer le plan vaut « Tout appliquer »).
+
+## 08/12 · Orbe sur fond sombre (retour du propriétaire)
+
+- **Cause** : en thème sombre l'orbe prend le rendu `LOOK 0` (et non le Médaillon) ; son corps presque noir était
+  prolongé au-delà du verre par un long fondu en transparence (jusqu'à 1,62 rayon), ce qui posait un anneau plus foncé
+  que tout fond sombre moins noir que lui (20/255 sur le fond de l'app, 38/255 sur un gris foncé).
+- **Correctif** : le corps s'arrête au bord du verre (bord adouci d'un pixel) ; seule la lueur colorée déborde, en
+  lumière ajoutée, avec le même long fondu. Couleurs de l'app et de l'orbe inchangées. Repli CSS sans WebGL, en sombre
+  seulement : plus d'anneau sombre après le liseré. Les rendus clairs (Médaillon, Aura, Nacre) ne sont pas touchés.
+- **Mesure** (e2e `orbe-fond-sombre`) : au-delà de 1,1 × le bord du liseré, aucun pixel plus sombre que le fond
+  (tolérance 3/255), sur le fond de l'app, #000 et #2a2b31 ; vérifiée en échec sur l'ancien code.

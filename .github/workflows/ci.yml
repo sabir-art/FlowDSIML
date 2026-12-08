@@ -339,6 +339,9 @@ jobs:
       - name: 'Orbe v4 : assistant (96 puis 28 px) et voix off (36 px), états branchés, un seul orbe'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/orbe-assistant-voix.e2e.cjs && THEME=dark node e2e/orbe-assistant-voix.e2e.cjs
+      - name: 'Orbe : fond sombre sans halo plus foncé que la page (fond de l’app, #000, gris foncé)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/orbe-fond-sombre.e2e.cjs
       - name: 'Orbe v4 : Profil › Préférences, « Orbe sur fond clair » appliqué sans recharger'
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/orbe-profil.e2e.cjs && THEME=dark node e2e/orbe-profil.e2e.cjs

@@ -230,10 +230,14 @@ const makeBackdrop = (look) => keep(new THREE.ShaderMaterial({
 
       #if LOOK == 0
       {
-        // Thème sombre : long fondu, nul avant le bord du canvas
+        // Thème sombre : le corps sombre s'arrête au bord du verre (bord adouci d'un pixel) ; seule la lueur colorée
+        // déborde, en lumière ajoutée (alpha nul) avec un long fondu. Aucune encre sombre posée sur la page : l'orbe se
+        // fond dans n'importe quel fond sombre (retour du propriétaire, 08/12).
+        float disc = 1.0 - smoothstep(1.0 - px, 1.0 + 2.0 * px, d);
         float s = 1.0 - smoothstep(0.99, uOuter, d);
-        float a = clamp(s * s * (3.0 - 2.0 * s) + dither, 0.0, 1.0);
-        o = vec4(body * a, a);
+        float fade = clamp(s * s * (3.0 - 2.0 * s) + dither, 0.0, 1.0);
+        vec3 glow = tint * ring * uGlow * fade * (1.0 - disc);
+        o = vec4(body * disc + glow, disc);
       }
       #endif
       #if LOOK == 1
