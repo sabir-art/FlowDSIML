@@ -7159,7 +7159,14 @@
       "start": "The assistant is replying…",
       "done": "Reply finished",
       "stopped": "Reply stopped",
-      "tooLong": "Reply too long: it was cut off."
+      "tooLong": "Reply too long: it was cut off.",
+      "plan_one": "Plan proposed: {{count}} action. Nothing changes before “Run the plan”.",
+      "plan_other": "Plan proposed: {{count}} actions. Nothing changes before “Run the plan”.",
+      "summary_one": "{{count}} action done.",
+      "summary_other": "{{count}} actions done.",
+      "summaryIgnored_one": "Actions done: {{done}} · ignored: {{count}}.",
+      "summaryIgnored_other": "Actions done: {{done}} · ignored: {{count}}.",
+      "undone": "Changes undone."
     },
     "searching": "Searching the help…",
     "source": "From the help: {{titles}}",
@@ -7207,6 +7214,106 @@
       "PROVIDER": "The assistant couldn’t reply. Try again."
     },
     "log": "Conversation with the assistant",
-    "other": "Other…"
+    "other": "Other…",
+    "plan": {
+      "title_one": "Plan · {{count}} action",
+      "title_other": "Plan · {{count}} actions",
+      "confirm": "Confirmation",
+      "launch": "Run the plan",
+      "edit": "Edit the request",
+      "launched": "Plan started.",
+      "declined": "Plan dropped. Nothing was changed."
+    },
+    "act": {
+      "title_one": "{{count}} change",
+      "title_other": "{{count}} changes",
+      "details": "Details",
+      "hide": "Hide",
+      "where": {
+        "texts_one": "{{count}} text",
+        "texts_other": "{{count}} texts",
+        "bubble": "Bubble {{n}}",
+        "cta": "Action button"
+      },
+      "on": "On",
+      "off": "Off",
+      "empty": "(empty)",
+      "placement": {
+        "auto": "Auto",
+        "top": "Top",
+        "bottom": "Bottom",
+        "left": "Left",
+        "right": "Right"
+      },
+      "field": {
+        "title": "Title",
+        "body": "Text",
+        "buttonLabel": "Main button",
+        "placement": "Placement",
+        "pulse": "Pulse",
+        "ctaLabel": "Button label",
+        "ctaDestination": "Button address",
+        "pauseTitle": "Pause title",
+        "pauseBody": "Pause text"
+      },
+      "before": "Before:",
+      "after": "After:",
+      "state": {
+        "pending": "Waiting",
+        "running": "In progress",
+        "done": "Done",
+        "failed": "Failed",
+        "cancelled": "Undone",
+        "declined": "Ignored"
+      },
+      "sum": {
+        "done_one": "{{count}} done",
+        "done_other": "{{count}} done",
+        "running_one": "{{count}} in progress",
+        "running_other": "{{count}} in progress",
+        "failed_one": "{{count}} failed",
+        "failed_other": "{{count}} failed",
+        "pending_one": "{{count}} waiting",
+        "pending_other": "{{count}} waiting",
+        "cancelled_one": "{{count}} undone",
+        "cancelled_other": "{{count}} undone",
+        "declined_one": "{{count}} ignored",
+        "declined_other": "{{count}} ignored"
+      },
+      "tool": {
+        "set_texts": "Texts rewritten",
+        "set_step": "Step changed",
+        "set_hotspot": "Bubble changed",
+        "set_cta": "Action button changed",
+        "default": "Change"
+      },
+      "apply": "Apply",
+      "applyAll": "Apply all",
+      "ignore": "Ignore",
+      "undoAll": "Undo all",
+      "error": {
+        "OUT_OF_PLAN": "Outside the running plan: it was not done.",
+        "UNKNOWN_TARGET": "This item no longer exists in the demo.",
+        "BAD_INPUT": "The proposed change is not valid.",
+        "BAD_URL": "Address refused: only https addresses are accepted.",
+        "NO_CHANGE": "Nothing to change: it is already the case.",
+        "NOT_YET": "I can’t make this change yet.",
+        "generic": "The change could not be made."
+      },
+      "kept_one": "{{count}} field you changed since was kept.",
+      "kept_other": "{{count}} fields you changed since were kept.",
+      "save": {
+        "saving": "Saving…",
+        "saved": "Saved",
+        "retry": "Not saved · retrying automatically"
+      },
+      "fieldOf": "{{field}}:"
+    },
+    "history": {
+      "set_texts": "Texts rewritten",
+      "set_step": "Step changed",
+      "set_hotspot": "Bubble changed",
+      "set_cta": "Action button changed"
+    }
   }
 }

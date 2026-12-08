@@ -131,3 +131,201 @@
   font-size: 12px;
   color: var(--fd-color-text-muted);
 }
+
+/* ---- Plan proposé (planche HD `ai-plan`, AGENT-01 §5) : rien n'est modifié avant « Lancer le plan » ---- */
+.ai-ag-plan {
+  display: grid;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px dashed var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+}
+.ai-as-msg .ai-ag-plan p.ai-ag-plan__head {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.ai-ag-plan__list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.ai-ag-plan__list label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.ai-ag-plan__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-plan__confirm svg {
+  width: 12px;
+  height: 12px;
+}
+.ai-ag-muted {
+  color: var(--fd-color-text-muted);
+}
+
+/* ---- Carte d'actions d'une demande (planche HD `act`, AGENT-01 §2.2 et §5) ---- */
+.ai-ag-act {
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  overflow: hidden;
+}
+.ai-ag-act__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.ai-ag-act__head b {
+  flex: 1;
+  font-size: 13px;
+}
+.ai-ag-act__sum {
+  font-size: 11.5px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-act__toggle {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--fd-radius-xs);
+  border: 1px solid var(--fd-color-border);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+}
+/* Jauge : transform (MOTION-01 interdit d'animer la largeur) */
+.ai-ag-act__bar {
+  height: 2px;
+  background: var(--fd-color-border);
+}
+.ai-ag-act__bar i {
+  display: block;
+  height: 100%;
+  background: var(--fd-color-primary);
+  transform-origin: left;
+  transition: transform var(--fd-motion-duration-base) ease;
+}
+.ai-ag-act__list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 10px 4px;
+}
+.ai-ag-act__list li {
+  padding: 6px 0;
+  border-top: 1px solid var(--fd-color-border);
+  font-size: 13px;
+}
+.ai-ag-act__list li:first-child {
+  border-top: 0;
+}
+.ai-ag-act__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-ag-act__lab {
+  flex: 1;
+  min-width: 0;
+}
+.ai-ag-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--fd-color-text-muted);
+}
+/* Chaque état a son repère et son texte : la couleur n'est jamais seule (§5) */
+.ai-ag-st::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.ai-ag-st.is-running {
+  color: var(--fd-color-primary);
+}
+.ai-ag-st.is-running::before {
+  border-top-color: transparent;
+  animation: ai-ag-spin var(--fd-motion-duration-spin) linear infinite;
+}
+.ai-ag-st.is-done {
+  color: var(--fd-color-success);
+}
+.ai-ag-st.is-done::before {
+  background: currentColor;
+}
+.ai-ag-st.is-failed {
+  color: var(--fd-color-danger);
+}
+.ai-ag-st.is-failed::before {
+  background: currentColor;
+  border-radius: 2px;
+}
+.ai-ag-st.is-cancelled,
+.ai-ag-st.is-declined {
+  text-decoration: line-through;
+}
+@keyframes ai-ag-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ai-as-msg .ai-ag-act p.ai-ag-act__detail {
+  margin: 5px 0 0;
+  padding: 6px 8px;
+  border-radius: var(--fd-radius-sm);
+  background: var(--fd-color-surface-sunken);
+  font-size: 12.5px;
+}
+.ai-as-msg .ai-ag-act p.ai-ag-act__error,
+.ai-as-msg .ai-ag-act p.ai-ag-act__wait,
+.ai-ag-act p.ai-ag-act__error,
+.ai-ag-act p.ai-ag-act__wait {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-act p.ai-ag-act__error {
+  color: var(--fd-color-danger);
+}
+.ai-ag-act p.ai-ag-act__save {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--fd-color-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-act p.ai-ag-act__save.is-saved {
+  color: var(--fd-color-success);
+}
+.ai-ag-act p.ai-ag-act__save.is-retry {
+  color: var(--fd-color-danger);
+}
+.ai-ag-act__save svg {
+  width: 13px;
+  height: 13px;
+}
+.ai-ag-act__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--fd-color-border);
+}

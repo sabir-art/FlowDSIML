@@ -46,3 +46,8 @@ export const updateHotspot = (id: string, patch: TablesUpdate<'hotspots'>) =>
   supabase.from('hotspots').update(patch).eq('id', id);
 export const insertQuizQuestions = (rows: TablesInsert<'quiz_questions'>[]) =>
   supabase.from('quiz_questions').insert(rows);
+
+// ----- Journal des actions de l'agent (AGENT-01 §2.6) -----
+/** Une ligne par modification appliquée : outil, résumé (clé i18n et cible), avant / après ; jamais la conversation. */
+export const logAgentAction = (row: TablesInsert<'demo_agent_log'>) =>
+  supabase.from('demo_agent_log').insert(row);
