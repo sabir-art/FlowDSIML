@@ -1373,3 +1373,24 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Correctif lié** : changer un filtre vidait les données de la page et remplaçait tout par le chargement ; les
   onglets Sondages et Segments étaient remontés et perdaient la démo choisie et le segment en construction. Ces deux
   onglets, qui lisent leurs propres données, restent maintenant montés pendant la relecture.
+
+## 08/12 · Débit vidéo adaptatif (VIDEO-ZOOM-01 §4, option B) : paliers et morceaux assemblés
+
+- **Règle** (accordée par le chef) : `apps/extension/lib/videoRate.ts`. Base 1,5 Mb/s à partir de 1 000 px de haut,
+  sinon 1 Mb/s ; plancher 300 kb/s ; budget 95 % de 50 Mio pour le fichier principal (la webcam est un fichier à
+  part). Durée connue (gravure des masques, `videoBurn`) : min(base, budget / durée − son). En direct : paliers de
+  −20 %, choisis toutes les 10 s d'après les octets réellement produits (« ce palier 60 s, puis le plancher jusqu'à
+  10 min » doit tenir), sans remontée.
+- **Technique choisie : morceaux assemblés**, après comparaison demandée par le chef avec un réencodage à l'arrêt par
+  le chemin de `videoBurn`. Mesuré au banc : ce réencodage dure autant que la vidéo (30,1 s pour 30 s, rapport 1,0),
+  soit environ 10 min pour 10 min, au-delà des 2 à 3 min acceptables. Un MediaRecorder ne change pas de débit : chaque
+  palier démarre un nouvel enregistreur sur le même flux (avant l'arrêt de l'ancien), et `lib/webmJoin.ts` assemble
+  les morceaux à l'arrêt (un en-tête, clusters décalés du départ de leur morceau en temps enregistré, images de
+  chevauchement retirées). Aucune dépendance ni permission nouvelle. Échec d'assemblage : aucune vidéo plutôt
+  qu'une vidéo tronquée en silence.
+- **Diagnostic** : la vidéo locale garde les débits visés de ses morceaux (`rates`), lus par le banc.
+- **Constat** : l'encodeur VP9 de Chrome ne descend pas sous un seuil propre au contenu (voir la dette du 08/12) ; la
+  garantie de 50 Mo ne vaut que pour un contenu que l'encodeur sait comprimer. Le banc vérifie donc la mécanique sur
+  un contenu incompressible (paliers, assemblage, lecture) et la taille sur une capture ordinaire.
+- **Banc** : `e2e/banc/debit-video.cjs`, inscrit en CI (job de l'extension). Le build des e2e accepte `rateScale`
+  (temps et budget divisés, flux bruité) ; ignoré hors de ce build.
