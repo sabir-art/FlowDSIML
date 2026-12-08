@@ -65,6 +65,8 @@ Aucun n'est nécessaire au MVP. Ils seront à ajouter plus tard via `supabase se
 |---|---|
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | intégration du paiement |
 | `AI_API_KEY` | V2 : génération de textes, traductions |
+| `AGENT_RUN_SECRET` | assistant agent (AGENT-01, fonction `ai`) : **obligatoire** avant de l'activer. Valeur aléatoire d'au moins 16 caractères (32 conseillés). Sans elle, la tâche `agent` répond 503 et rien ne part vers un modèle. |
+| `AGENT_FAKE_PROVIDER` | `1` seulement pour une recette sans clé de modèle ; **jamais en production** |
 | `SMTP_*` | si une fonction envoie des emails elle-même (sinon, SMTP configuré dans Supabase Auth) |
 
 ## 3. Première mise en production (checklist)
