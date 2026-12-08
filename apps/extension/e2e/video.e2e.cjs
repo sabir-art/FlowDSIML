@@ -355,9 +355,16 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await vr.click('#confirm-no');
   ok(await vr.evaluate(() => document.activeElement?.id === 'delete'), 'annuler : focus rendu au bouton');
   // L21-01 : focus visible sur « Envoyer » et « Supprimer » (navigation au clavier)
+  // Atteint au clavier (Tab), pas par vr.focus() : après un clic de souris, un focus posé par script n'a pas
+  // l'anneau dans Chromium (heuristique de :focus-visible), d'où un échec intermittent en local.
   for (const id of ['send', 'delete']) {
-    await vr.focus(`#${id}`);
-    await vr.keyboard.press('Shift');
+    await vr.evaluate(() =>
+      document.activeElement instanceof HTMLElement ? document.activeElement.blur() : null,
+    );
+    for (let i = 0; i < 30; i++) {
+      await vr.keyboard.press('Tab');
+      if (await vr.evaluate((t) => document.activeElement?.id === t, id)) break;
+    }
     ok(
       await vr.$eval(
         `#${id}`,
