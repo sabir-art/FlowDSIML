@@ -1,13 +1,25 @@
 /* Temps réel de l'espace (retours du 24/11, 2e série §5) */
+/* Barre : deux groupes (règle UX des barres du 08/12). À gauche, les filtres, qui vont à la ligne dans leur
+   groupe ; à droite, sur la première ligne, l'état et les actions, sans se réduire. 8 px partout. */
 .mk .lv-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.mk .lv-bar__filters {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 16px;
+  gap: 8px;
 }
-.mk .lv-bar__grow {
-  flex: 1;
+.mk .lv-bar__end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .mk .lv-state {
   display: inline-flex;
@@ -385,5 +397,14 @@
   .mk .lv-table tbody :is(th, td),
   .mk .lv-table thead th {
     padding-right: 8px;
+  }
+}
+/* Sous 768 px : la barre va à la ligne (filtre en entier, puis l'état et les actions) */
+@media (max-width: 767px) {
+  .mk .lv-bar {
+    flex-wrap: wrap;
+  }
+  .mk .lv-bar__filters {
+    flex-basis: 100%;
   }
 }
