@@ -1,5 +1,6 @@
 -- Tests pgTAP : Sandbox v2, étape 3c (publication des pages vivantes : manifeste step.html.live, copies,
--- réglage de la démo et garde-fou d'espace).
+-- réglage de la démo et garde-fou d'espace). D16 (08/12) : réglages et liste « gardés » ne comptent plus ; toute
+-- page qui a son enregistrement est publiée vivante (assertions mises à jour, voir html_vivant_d16.test.sql).
 begin;
 set search_path = public, extensions;
 select plan(9);
@@ -36,27 +37,29 @@ select pg_temp.login('00000000-0000-0000-0000-0000000036a1');
 create temp table pub as select public.publish_demo('00000000-0000-0000-0000-0000000036d1', '{"reviewed": true, "fictional": true}') as r;
 select ok((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'live' ->> 'url' like 'assets/%-l-%.json' from pub),
   'page vivante : enregistrement publié');
-select is((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'live' -> 'keep' from pub), '["s1", "s3"]'::jsonb,
-  'scripts gardés par l''auteur seulement');
+select ok((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'live' -> 'keep' is null from pub),
+  'D16 : plus de liste de scripts gardés, tous s''exécutent');
 select ok((select r -> 'manifest' -> 'steps' -> 1 -> 'html' -> 'live' = 'null'::jsonb from pub), 'page sans enregistrement : inerte');
 select is((select count(*)::int from pub, jsonb_array_elements(r -> 'copies') c where c ->> 'bucket' = 'html_live'), 1,
   'copie de l''enregistrement depuis html_live');
 select ok((select r::text not like '%app.acme.example%' from pub), 'aucune adresse du site d''origine dans la publication');
 
--- Réglage de la démo coupé : pages inertes
+-- D16 : réglage de la démo coupé (ancienne donnée) : la page reste vivante
 update public.demos set sandbox = sandbox || '{"live": false}' where id = '00000000-0000-0000-0000-0000000036d1';
 create temp table pub2 as select public.publish_demo('00000000-0000-0000-0000-0000000036d1', '{"reviewed": true, "fictional": true}') as r;
-select ok((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'live' = 'null'::jsonb from pub2), 'démo non vivante : page inerte');
-select is((select count(*)::int from pub2, jsonb_array_elements(r -> 'copies') c where c ->> 'bucket' = 'html_live'), 0,
-  'démo non vivante : aucun enregistrement copié');
+select ok((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'live' ->> 'url' like 'assets/%-l-%.json' from pub2),
+  'D16 : ancien réglage « live: false » ignoré, page vivante');
+select is((select count(*)::int from pub2, jsonb_array_elements(r -> 'copies') c where c ->> 'bucket' = 'html_live'), 1,
+  'D16 : ancien réglage ignoré, enregistrement copié');
 
--- Garde-fou d'espace fermé : pages inertes, même si la démo est vivante
+-- D16 : ancien garde-fou d'espace fermé : ignoré
 update public.demos set sandbox = sandbox || '{"live": true}' where id = '00000000-0000-0000-0000-0000000036d1';
 select public.set_sandbox_live((select ws from ctx), false);
 create temp table pub3 as select public.publish_demo('00000000-0000-0000-0000-0000000036d1', '{"reviewed": true, "fictional": true}') as r;
-select ok((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'live' = 'null'::jsonb from pub3), 'espace qui l''interdit : page inerte');
-select is((select count(*)::int from pub3, jsonb_array_elements(r -> 'copies') c where c ->> 'bucket' = 'html_live'), 0,
-  'espace qui l''interdit : aucun enregistrement copié');
+select ok((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'live' ->> 'url' like 'assets/%-l-%.json' from pub3),
+  'D16 : ancien garde-fou d''espace ignoré, page vivante');
+select is((select count(*)::int from pub3, jsonb_array_elements(r -> 'copies') c where c ->> 'bucket' = 'html_live'), 1,
+  'D16 : ancien garde-fou d''espace ignoré, enregistrement copié');
 
 select * from finish();
 rollback;

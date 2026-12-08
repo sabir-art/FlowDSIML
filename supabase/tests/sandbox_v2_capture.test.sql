@@ -83,12 +83,14 @@ reset role;
 select is((select meta from public.audit_log where workspace_id = (select ws from ctx) and action = 'settings.sandbox_live'),
   '{"new": false, "old": true}'::jsonb, 'garde-fou journalisé (ancienne et nouvelle valeur)');
 
--- Interdit : aucun nouvel enregistrement vivant ; les pages existantes restent modifiables
-insert into storage.objects (bucket_id, name) values ('html_live', (select base from p) || '-2.json');
+-- D16 (08/12) : l'ancien garde-fou d'espace ne refuse plus rien ; les pages restent modifiables et un nouvel
+-- enregistrement vivant est accepté (voir html_vivant_d16.test.sql)
+insert into storage.objects (bucket_id, name) values
+  ('html_live', (select ws from ctx) || '/00000000-0000-0000-0000-0000000350d1/00000000-0000-0000-0000-0000000350f9.json');
 select lives_ok($$ update public.steps set html_ops = '[]' where id = '00000000-0000-0000-0000-0000000350e1' $$,
   'interdit : la page existante reste modifiable');
-select throws_ok($$ update public.steps set html_live_path = (select ws from ctx) || '/00000000-0000-0000-0000-0000000350d1/00000000-0000-0000-0000-0000000350f1-2.json'
-  where id = '00000000-0000-0000-0000-0000000350e1' $$, '42501', 'SANDBOX_LIVE_DISABLED', 'interdit : aucun nouvel enregistrement vivant');
+select lives_ok($$ update public.steps set html_live_path = (select ws from ctx) || '/00000000-0000-0000-0000-0000000350d1/00000000-0000-0000-0000-0000000350f9.json'
+  where id = '00000000-0000-0000-0000-0000000350e1' $$, 'D16 : ancien garde-fou fermé, nouvel enregistrement vivant accepté');
 
 select * from finish();
 rollback;
