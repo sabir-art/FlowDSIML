@@ -1633,3 +1633,38 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   visiteurs, leads, commentaires, différences de publication) rendent `NOT_YET`, et l'agent donne les étapes en texte.
 - **Arrêter avant le flux** seulement en e2e : le faux serveur rend son flux d'un bloc ; l'arrêt à mi-flux est couvert
   par le test Deno du serveur.
+
+## 08/12 · AGENT-01 A3a, modifications de texte (socle M)
+
+- **Découpage d'A3 par familles** (annoncé au chef) : A3a socle et textes (`set_texts`, `set_step`, `set_hotspot`,
+  `set_cta`), A3b structure, A3c médias et liens, A3d quiz, voix et design, puis retrait de `VITE_AGENT`. Le registre
+  garde la liste des M livrées (`SHIPPED_M`) ; le serveur ne déclare que celles-là.
+- **Schémas alignés sur la base** : `set_step` modifie titre, texte et libellé du bouton principal (la base n'a ni
+  durée ni « masquée ») ; `set_cta` prend un libellé et une adresse `destination` en https seulement (le bouton d'action
+  n'a ni style ni destination « étape ») ; le champ ne s'appelle pas `url` (garde 4 : aucun champ d'URL à lire).
+- **Plan structuré et contrôle du serveur** : `propose_plan` porte des lignes (outil, cible, action). Sans plan lancé,
+  une seule modification par demande ; avec un plan lancé, une action par ligne cochée, du même outil. Le reste est
+  relayé refusé (`OUT_OF_PLAN`) et jamais exécuté. La réponse au plan est `{ launched, lines }`.
+- **Carte d'actions par demande, comme la planche HD** (`act`) : lignes avec état, « Détails » (avant barré, après),
+  « Tout appliquer », « Ignorer », « Tout annuler » de la carte ; pas encore de « Tout annuler » de toute la
+  conversation dans l'en-tête du panneau (spec §2.2) ni d'« Annuler » par ligne : question posée à l'UX.
+- **« Non enregistré · nouvel essai automatique »** (planche) plutôt qu'un bouton « Réessayer » (doc technique) : la
+  file de l'éditeur réessaie déjà seule ; la carte passe à « Enregistré » quand la file est vide.
+- **Enregistrement confirmé** : `agentApply` rend le résultat du `flush()` de toute la file (pas clé par clé) : une
+  autre écriture en échec au même moment montre aussi « Non enregistré » sur la carte, ce qui est vrai pour la démo.
+- **Historique de la démo** : chaque modification appliquée écrit sa ligne dans `demo_agent_log` (outil, clé de
+  résumé `agent.history.*`, cible, avant / après, jamais la conversation). L'affichage dans un Historique de l'éditeur
+  attend sa maquette : il n'existe pas encore d'écran Historique.
+- **Mode « Appliquer »** : toutes les M s'appliquent sans clic ; en mode « Me demander », une M d'un plan lancé aussi
+  (lancer le plan vaut « Tout appliquer »).
+
+## 08/12 · Orbe sur fond sombre (retour du propriétaire)
+
+- **Cause** : en thème sombre l'orbe prend le rendu `LOOK 0` (et non le Médaillon) ; son corps presque noir était
+  prolongé au-delà du verre par un long fondu en transparence (jusqu'à 1,62 rayon), ce qui posait un anneau plus foncé
+  que tout fond sombre moins noir que lui (20/255 sur le fond de l'app, 38/255 sur un gris foncé).
+- **Correctif** : le corps s'arrête au bord du verre (bord adouci d'un pixel) ; seule la lueur colorée déborde, en
+  lumière ajoutée, avec le même long fondu. Couleurs de l'app et de l'orbe inchangées. Repli CSS sans WebGL, en sombre
+  seulement : plus d'anneau sombre après le liseré. Les rendus clairs (Médaillon, Aura, Nacre) ne sont pas touchés.
+- **Mesure** (e2e `orbe-fond-sombre`) : au-delà de 1,1 × le bord du liseré, aucun pixel plus sombre que le fond
+  (tolérance 3/255), sur le fond de l'app, #000 et #2a2b31 ; vérifiée en échec sur l'ancien code.
