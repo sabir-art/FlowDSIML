@@ -1599,7 +1599,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - **Préférences dans le profil** : nouvelle colonne `profiles.prefs` (jsonb, bornée par `profile_prefs_ok`),
   écrite par la personne sur sa ligne. Elle porte la largeur (§6.4) et le choix « Modèle et effort » d'A1a.
-- **Maximum mesuré** : place réelle du panneau et du canevas, moins 560 px (400 px en superposition, sous 1 280 px).
+- **Maximum mesuré** : place réelle du panneau et du canevas, moins 560 px ; en superposition (sous 1 280 px), canevas
+  seul moins 400 px, colonne des étapes exclue, et jamais moins de 360 px (recette UX : « Élargir » masqué sans la place).
   À 1 280 px avec la colonne des étapes ouverte : 408 px (la spec dit « environ 420 »). Recalculé quand la fenêtre
   ou la colonne des étapes change.
 - **Durée du retour à la largeur par défaut** : 120 ms (`--fd-motion-duration-fast`) au lieu des 150 ms de la spec,
