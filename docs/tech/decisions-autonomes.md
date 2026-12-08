@@ -1353,3 +1353,25 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Vérifié de près, parce que c'est la session** : `mot-de-passe` lisait le profil une fois de moins après
   qu'avant au premier passage. Dix mesures de chaque côté : 11 à 14 lectures avant, 12 à 14 après ; `theme`
   donne 7 des deux côtés. Le nombre dépend du moment où le test change de page, pas du code.
+
+## 08/12 · L19 : filtres « Source » et « Démo » des onglets Sondages et Segments
+
+- **Surcharges sans ambiguïté** (option A, choisie par le chef) : `survey_results(p_demo, p_source, p_from?, p_to?)`,
+  `choice_results(p_demo, p_source, p_from?, p_to?)` et `segment_count(p_workspace, p_segment, p_demo, p_source,
+  p_from, p_to?)`. Le nouveau paramètre est obligatoire et placé avant ceux qui ont une valeur par défaut : un appel
+  sans lui n'atteint que l'ancienne fonction, un appel avec lui (null = tout) que la nouvelle. Aucun drop, pas de
+  noms en double. Prouvé par pgTAP en appels nommés, comme PostgREST.
+- **Limite** : un appel positionnel avec un littéral non typé en deuxième position (`survey_results(demo, '2026-…')`)
+  peut hésiter entre `text` et `timestamptz`. Personne n'appelle ainsi : l'app passe par PostgREST, en appels nommés.
+- **Source** : même règle que `workspace_analytics` (20261125150000) : « page » (canal de la page publique), puis lien
+  personnalisé, intégration, sinon lien public ; « page » est accepté. Pour un sondage, source du premier événement du
+  visiteur sur la démo dans la période (règle du chef, 02/12). Segments : seuls les événements de la démo et de la
+  source comptent ; `private.segment_visitors` reçoit une surcharge à 6 paramètres, l'ancienne est inchangée.
+- **Types** : `database.ts` reprend les trois unions sorties par `supabase gen types` (CLI 3.5.0) sur la base de
+  `run.sh`, comme les lots précédents (le fichier entier régénéré différerait sur des milliers de lignes).
+- **Interface** : aucun écran nouveau ; la spec l19-analytics-avance.md (« les filtres du haut s'appliquent à tous les
+  onglets ») est désormais tenue. La mention « Les filtres ne s'appliquent pas encore à cet onglet. » est retirée
+  (textes FR et EN, règle `.an-filter-note`) : elle était devenue fausse.
+- **Correctif lié** : changer un filtre vidait les données de la page et remplaçait tout par le chargement ; les
+  onglets Sondages et Segments étaient remontés et perdaient la démo choisie et le segment en construction. Ces deux
+  onglets, qui lisent leurs propres données, restent maintenant montés pendant la relecture.
