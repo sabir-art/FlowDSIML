@@ -2469,7 +2469,14 @@
       "voiceOn": "Voice in place"
     },
     "ctaOn": "On:",
-    "ctaOnHotspot": "Hotspot {{n}}"
+    "ctaOnHotspot": "Hotspot {{n}}",
+    "panelGrip": {
+      "label": "Assistant panel width",
+      "value": "{{n}} pixels",
+      "tip": "Drag to resize · double-click: default width",
+      "widen": "Widen the panel",
+      "reset": "Default width"
+    }
   },
   "status": {
     "draft": "Draft",

@@ -1411,6 +1411,7 @@ export function EditorPage() {
           <ToolPanel
             enter={panelMoves}
             id={selectedForm ? 'form' : panel!}
+            resizable={!selectedForm && panel === 'assistant'}
             title={
               subHotspot
                 ? t('editor.hs.titleN', { n: subHotspot.n })

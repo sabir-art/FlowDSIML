@@ -2469,7 +2469,14 @@
       "voiceOn": "Voix en place"
     },
     "ctaOn": "Sur :",
-    "ctaOnHotspot": "Hotspot {{n}}"
+    "ctaOnHotspot": "Hotspot {{n}}",
+    "panelGrip": {
+      "label": "Largeur du panneau de l’assistant",
+      "value": "{{n}} pixels",
+      "tip": "Glisser pour élargir · double-clic : largeur par défaut",
+      "widen": "Élargir le panneau",
+      "reset": "Largeur par défaut"
+    }
   },
   "status": {
     "draft": "Brouillon",

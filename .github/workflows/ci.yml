@@ -678,12 +678,18 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/console-modeles.e2e.cjs | tee /tmp/e2e-console-modeles.log
           ! grep -q '^NOT OK' /tmp/e2e-console-modeles.log
-      - name: Menu de l'assistant L41 (pilule Auto, Recommandé, Autres modèles, modèle demandé)
+      - name: Menu « Modèle et effort » de l'assistant AGENT-01 A1a (modèle, effort, plafond, profil)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/assistant-modele.e2e.cjs | tee /tmp/e2e-assistant-modele.log
           ! grep -q '^NOT OK' /tmp/e2e-assistant-modele.log
+      - name: Largeur du panneau de l'assistant AGENT-01 A1b (poignée, clavier, 1 440, 1 280 et 1 024 px)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/panneau-largeur.e2e.cjs | tee /tmp/e2e-panneau-largeur.log
+          ! grep -q '^NOT OK' /tmp/e2e-panneau-largeur.log
       - name: Modèles gardés par l'espace L41 (Paramètres › Assistance IA, retrait seulement)
         if: always()
         run: |

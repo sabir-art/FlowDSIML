@@ -280,7 +280,12 @@ function audit(modal) {
       await p.waitForTimeout(350);
       const a = await p.evaluate(audit);
       const tag = `${theme} ${tool}`;
-      ok(a.width === 320 && a.head === 48, `${tag} : panneau 320 px, en-tête 48 px (${a.width}, ${a.head})`);
+      // AGENT-01 §6.1 (A1b) : l'assistant fait 360 px par défaut (réglable) ; les autres panneaux gardent 320 px
+      const wantW = tool === 'assistant' ? 360 : 320;
+      ok(
+        a.width === wantW && a.head === 48,
+        `${tag} : panneau ${wantW} px, en-tête 48 px (${a.width}, ${a.head})`,
+      );
       ok(a.badControls.length === 0, `${tag} : contrôles de 32 px (${a.badControls.join(' | ')})`);
       ok(a.bordered.length === 0, `${tag} : champs remplis sans contour (${a.bordered.join(' | ')})`);
       ok(
