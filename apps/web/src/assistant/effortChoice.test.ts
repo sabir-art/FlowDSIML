@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EffortLevel } from '../lib/ai';
-import { DEFAULT_CHOICE, fitChoice, levelState, readChoice } from './effortChoice';
+import { DEFAULT_CHOICE, fitChoice, levelState } from './effortChoice';
 
 const MODELS: Array<{ id: string; levels?: EffortLevel[] }> = [
   { id: 'claude-sonnet-5-5' },
@@ -44,17 +44,5 @@ describe('AGENT-01 §4.3 : choix ramené à ce qui est permis', () => {
   });
   it('un modèle retiré du menu revient à Auto', () => {
     expect(fitChoice({ model: 'claude-ancien-4', effort: 'balanced' }, FREE, MODELS)).toEqual(DEFAULT_CHOICE);
-  });
-});
-
-describe('AGENT-01 §4.3 : mémoire', () => {
-  it('lit un choix gardé, ou rend le défaut (Auto, Équilibré)', () => {
-    expect(readChoice('{"model":"claude-opus-5-5","effort":"deep"}')).toEqual({
-      model: 'claude-opus-5-5',
-      effort: 'deep',
-    });
-    expect(readChoice(null)).toEqual(DEFAULT_CHOICE);
-    expect(readChoice('pas du json')).toEqual(DEFAULT_CHOICE);
-    expect(readChoice('{"model":"","effort":"max"}')).toEqual(DEFAULT_CHOICE);
   });
 });

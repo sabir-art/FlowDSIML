@@ -1569,9 +1569,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   désactivés, « Non disponible avec ce modèle ». Le serveur refuse le cas contraire (400 EFFORT_MODEL).
 - **Choix ramené à ce qui est permis** : un niveau gardé au-dessus du plafond (plan ou espace baissé) devient le
   plus haut niveau permis en dessous ; un modèle retiré du menu revient à Auto (comme avant).
-- **Mémoire par personne** dans ce navigateur (`localStorage`, clé `fd.assistant.choice`), comme la largeur des
-  colonnes : pas de migration pour une préférence d'affichage. A1b (largeur du panneau) fera le même choix,
-  sauf avis contraire.
+- **Mémoire par personne dans le profil** (`profiles.prefs.assistantChoice`), avec la largeur du panneau d'A1b :
+  le §6.4 demande le profil (« pas seulement dans le navigateur »), et un seul endroit vaut mieux pour les deux.
+  Première version (dans ce navigateur) remplacée le même jour.
 - **Plus de sous-menu « Autres modèles »** : la spec veut une seule liste (Auto, puis les vrais noms). La note
   « Le propriétaire choisit les modèles… » disparaît avec lui (l'aperçu de la Console ne l'a pas).
 - **Menu au dessin de l'aperçu de la Console** (rayon 12, retrait de 6 px, titres alignés) plutôt que celui de la

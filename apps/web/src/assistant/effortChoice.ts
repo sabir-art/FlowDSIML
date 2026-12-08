@@ -5,17 +5,15 @@ import {
   type EffortCap,
   type EffortLevel,
 } from '../lib/ai';
+import type { AssistantChoice } from '../lib/profilePrefs';
 
 /**
  * AGENT-01 §4.3 : choix « Modèle et effort » de l'assistant. Logique pure (testée par effortChoice.test.ts) :
- * état d'un niveau dans le menu, choix ramené à ce qui est permis, mémoire par personne.
+ * état d'un niveau dans le menu, choix ramené à ce qui est permis. La mémoire est dans le profil (lib/profilePrefs).
  */
 
-/** Choix de la personne : modèle (« auto » par défaut) et niveau d'effort (Équilibré par défaut). */
-export interface AssistantChoice {
-  model: AiModelChoice;
-  effort: EffortLevel;
-}
+/** Choix de la personne : modèle (« auto » par défaut) et niveau d'effort (Équilibré par défaut), gardé dans le profil. */
+export type { AssistantChoice };
 
 export const DEFAULT_CHOICE: AssistantChoice = { model: 'auto', effort: 'balanced' };
 
@@ -56,37 +54,4 @@ export function fitChoice(
     .find((l) => levelState(l, cap, model, models) === 'ok');
   const any = EFFORT_LEVELS.find((l) => levelState(l, cap, model, models) === 'ok');
   return { model, effort: below ?? any ?? 'fast' };
-}
-
-/** Mémoire par personne (ce navigateur), comme la largeur des colonnes. */
-const KEY = 'fd.assistant.choice';
-
-export function readChoice(raw: string | null): AssistantChoice {
-  try {
-    const v = JSON.parse(raw ?? 'null') as Partial<AssistantChoice> | null;
-    return {
-      model: typeof v?.model === 'string' && v.model ? v.model : DEFAULT_CHOICE.model,
-      effort: EFFORT_LEVELS.includes(v?.effort as EffortLevel)
-        ? (v!.effort as EffortLevel)
-        : DEFAULT_CHOICE.effort,
-    };
-  } catch {
-    return DEFAULT_CHOICE;
-  }
-}
-
-export function loadChoice(): AssistantChoice {
-  try {
-    return readChoice(localStorage.getItem(KEY));
-  } catch {
-    return DEFAULT_CHOICE;
-  }
-}
-
-export function saveChoice(c: AssistantChoice) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(c));
-  } catch {
-    /* stockage indisponible : le choix vaut pour cette session */
-  }
 }
