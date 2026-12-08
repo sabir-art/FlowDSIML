@@ -1,7 +1,15 @@
 /* AGENT-01 A2b : réponses de l'agent dans le panneau de l'assistant (étapes, sources, cartes de lecture, question,
    arrêt, erreur) et bouclier du composeur. Les messages et la mention reprennent les classes ai-as-* du panneau. */
 
-/* ---- Réponse en étapes (§3.2) : liste numérotée courte, libellés en gras ---- */
+/* ---- Réponse en étapes (§3.2) : une seule bulle (paragraphes et listes), libellés en gras ---- */
+.ai-ag-reply {
+  display: grid;
+  gap: 6px;
+  white-space: normal;
+}
+.ai-as-msg .ai-ag-reply p {
+  margin: 0;
+}
 .ai-ag-steps,
 .ai-ag-list {
   margin: 0;

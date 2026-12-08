@@ -7206,6 +7206,7 @@
       "NETWORK": "Connection lost. Check your network, then try again.",
       "PROVIDER": "The assistant couldn’t reply. Try again."
     },
-    "log": "Conversation with the assistant"
+    "log": "Conversation with the assistant",
+    "other": "Other…"
   }
 }

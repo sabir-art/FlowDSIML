@@ -101,6 +101,18 @@ const stateOf = () => {
       (await log.locator('a').count()) === 0,
     'réponse en étapes : 3 étapes numérotées, libellés en gras, source de l’aide en texte, aucun lien',
   );
+  // Recette UX A2b : toute la réponse (intro et liste) dans une seule bulle ; source et mention dessous
+  const bubble = panel.locator('.ai-as-msg.is-assistant').last();
+  ok(
+    (await bubble.locator(':scope > .ai-as-text').count()) === 1 &&
+      (await bubble.locator(':scope > .ai-as-text ol.ai-ag-steps').count()) === 1 &&
+      (await bubble.locator(':scope > .ai-as-text p').first().innerText()).startsWith('Pour publier') &&
+      (await bubble.locator('.ai-as-text .ai-ag-source, .ai-as-text .ai-mention').count()) === 0 &&
+      (await bubble
+        .locator(':scope > .ai-as-text')
+        .evaluate((el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)')),
+    'une seule bulle (fond) pour l’intro et la liste ; « D’après l’aide » et la mention hors de la bulle',
+  );
   ok(
     page.url() === url &&
       (await panel.isVisible()) &&
@@ -169,6 +181,24 @@ const stateOf = () => {
   const q = panel.getByRole('group', { name: 'Quelle étape voulez-vous ?' });
   await q.waitFor();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-question${sfx}.png` });
+  // « Autre… » : n'envoie rien, remet le focus dans le champ, la question reste affichée
+  const nOther = state.agentCalls.length;
+  const lastBtn = q.getByRole('button').last();
+  await lastBtn.click();
+  await page.waitForTimeout(300);
+  const otherDbg = JSON.stringify({
+    label: await lastBtn.innerText(),
+    sent: state.agentCalls.length - nOther,
+    focus: await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+  });
+  ok(
+    (await lastBtn.innerText()) === 'Autre…' &&
+      state.agentCalls.length === nOther &&
+      (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) ===
+        'Message à l’assistant' &&
+      (await q.isVisible()),
+    `« Autre… » en dernier : rien n’est envoyé, focus dans le champ, la question reste affichée (${otherDbg})`,
+  );
   const nq = state.agentCalls.length;
   await q.getByRole('button', { name: 'Étape 2' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 3);
