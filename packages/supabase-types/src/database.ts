@@ -4652,7 +4652,9 @@ export type Database = {
           path_id: string;
         }[];
       };
-      choice_results: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
+      choice_results:
+        | { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json }
+        | { Args: { p_demo: string; p_from?: string; p_source: string; p_to?: string }; Returns: Json };
       console_add_owner: { Args: { p_email: string; p_role: string }; Returns: string };
       console_agent_zones: { Args: Record<PropertyKey, never>; Returns: Json };
       console_articles: { Args: { p_days?: number; p_workspace?: string }; Returns: Json };
@@ -5021,10 +5023,19 @@ export type Database = {
         Returns: undefined;
       };
       segment_conditions_ok: { Args: { p: Json }; Returns: boolean };
-      segment_count: {
-        Args: { p_from: string; p_segment: Json; p_to?: string; p_workspace: string };
-        Returns: Json;
-      };
+      segment_count:
+        | {
+            Args: {
+              p_demo: string;
+              p_from: string;
+              p_segment: Json;
+              p_source: string;
+              p_to?: string;
+              p_workspace: string;
+            };
+            Returns: Json;
+          }
+        | { Args: { p_from: string; p_segment: Json; p_to?: string; p_workspace: string }; Returns: Json };
       session_visits: { Args: { p_sessions: string[]; p_workspace: string }; Returns: Json };
       set_ai_models: { Args: { p_models: string[]; p_ws: string }; Returns: Json };
       set_ai_settings: {
@@ -5139,7 +5150,9 @@ export type Database = {
         Returns: string;
       };
       submit_quiz_attempt: { Args: { p_batch: Json }; Returns: Json };
-      survey_results: { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json };
+      survey_results:
+        | { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json }
+        | { Args: { p_demo: string; p_from?: string; p_source: string; p_to?: string }; Returns: Json };
       survey_texts: { Args: { p_demo: string; p_limit?: number; p_question?: string }; Returns: Json };
       template_set_images: { Args: { p_map: Json; p_template: string }; Returns: undefined };
       track_events: { Args: { p_batch: Json }; Returns: number };
