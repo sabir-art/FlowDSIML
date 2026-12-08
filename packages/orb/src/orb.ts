@@ -59,6 +59,8 @@ export function mountOrb(host: HTMLElement, opts: OrbOptions): OrbHandle {
     root.style.setProperty('--orb-size', `${o.size}px`);
     root.dataset.state = o.state;
     root.dataset.look = o.dark ? 'dark' : lookOf(o.look);
+    // Repli sans WebGL : en sombre, pas d'anneau sombre après le liseré (il se fond dans tout fond sombre)
+    root.style.setProperty('--orb-fallback-halo', o.dark ? 'transparent' : 'rgba(5, 6, 11, 0.9)');
   };
   mark();
 

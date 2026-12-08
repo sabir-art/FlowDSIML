@@ -45,16 +45,10 @@
       #070812 0 58%,
       #3b1c8a 66%,
       #19e3ff 70%,
-      rgba(5, 6, 11, 0.9) 71%,
+      var(--orb-fallback-halo, rgba(5, 6, 11, 0.9)) 71%,
       rgba(5, 6, 11, 0) 100%
     );
   transition: opacity 0.3s ease;
-}
-/* Thème sombre, sans WebGL : pas d'anneau sombre posé autour du globe (il se fond dans tout fond sombre) */
-.fd-orb[data-look='dark'] .fd-orb__fallback {
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5) 0 3%, transparent 16%),
-    radial-gradient(circle at 50% 50%, #070812 0 58%, #3b1c8a 66%, #19e3ff 70%, transparent 71%);
 }
 .fd-orb__stage.gl-ok .fd-orb__fallback {
   opacity: 0;
