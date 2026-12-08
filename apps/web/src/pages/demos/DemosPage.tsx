@@ -568,6 +568,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
         : t('folders.visibleAll');
     return (
       <PageHeader
+        // Même clé au chargement et une fois le contenu là : l'en-tête et « Nouvelle démo » ne sont pas remontés, et
+        // une fenêtre ouverte pendant le chargement rend bien le focus à son bouton (dettes.md, 08/12)
+        key="demos-head"
         title={scopeName ?? root}
         /* NAV-03 : fil d'Ariane « Démos › {entrée} » ; le lien sans paramètre revient à toutes les démos */
         crumbs={scopeName ? [{ label: root, to: sandbox ? '/sandbox' : '/' }] : []}
@@ -695,7 +698,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   /** Cadre de la page : PageHeader sur toute la largeur, contenu sur 1 200 px au plus. */
   const frame = (body: ReactNode) => (
     <div className="demos-layout" data-gap-exempt="">
-      <div className="demos-main">
+      {/* Même clé que la zone principale chargée : React la garde d'un rendu à l'autre */}
+      <div key="demos-main" className="demos-main">
         {pageHead(true)}
         <div className="stack page-wide demos-wrap">{body}</div>
       </div>
@@ -948,6 +952,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
         </div>
       )}
       <div
+        key="demos-main"
         ref={demosMain}
         className={`demos-main${onbShown ? ' demos-main--onb' : ''}${fileOver ? ' is-file-over' : ''}`}
         // MEDIA-01 §18.3 : pas de zone visible ; des images glissées sur la page affichent un voile
