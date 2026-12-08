@@ -1,0 +1,90 @@
+[
+ {
+  "a": "demo-head",
+  "b": "list-toolbar",
+  "why": "DemosPage.tsx : la barre de liste (ListToolbar, l. 1012) est rendue avant la grille ; l'en-tête d'une carte (demo-head, l. 1396) n'en contient pas et n'y est pas contenu"
+ },
+ {
+  "a": "demo-table",
+  "b": "list-toolbar",
+  "why": "DemosPage.tsx : le tableau (l. 1274) et la barre de liste (l. 1012) sont deux blocs frères, aucun ne contient l'autre"
+ },
+ {
+  "a": "fd-filter",
+  "b": "onb-next",
+  "why": "idem"
+ },
+ {
+  "a": "ph-search-btn",
+  "b": "onb-next",
+  "why": "ph-search-btn n'est posé que dans l'en-tête de DemosPage.tsx (l. 587), hors de OnboardingCard.tsx"
+ },
+ {
+  "a": "fcol__switch",
+  "b": "onb-panel__head",
+  "why": "fcol__switch n'est posé que par FolderColumn.tsx ; OnboardingCard.tsx ne rend pas FolderColumn"
+ },
+ {
+  "a": "fcol__switch",
+  "b": "onb-next",
+  "why": "idem"
+ },
+ {
+  "dead": "gs-banner",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "gs-bar",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "gs-text",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-card",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-foot",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-grow",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-head",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-list",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onb-titles",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "onboarding-steps",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "tpl-foot",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "dead": "tpl-hint",
+  "why": "absente de tout le code de l'app et des paquets, jamais vue sur un écran (195 écrans, 38 e2e) ; prise-en-main.e2e vérifie même l'absence de .onb-card et .gs-banner"
+ },
+ {
+  "a": "demo-head",
+  "b": "onb-next",
+  "why": "onb-next n'est posé que par OnboardingPanel (OnboardingCard.tsx, l. 387), rendu dans DemosPage.tsx l. 1635 après la liste, en frère de demos-wrap ; il ne contient ni carte ni tableau de démos, et n'est contenu dans aucun"
+ },
+ {
+  "a": "demo-table",
+  "b": "onb-next",
+  "why": "onb-next n'est posé que par OnboardingPanel (OnboardingCard.tsx, l. 387), rendu dans DemosPage.tsx l. 1635 après la liste, en frère de demos-wrap ; il ne contient ni carte ni tableau de démos, et n'est contenu dans aucun"
+ }
+]
