@@ -139,24 +139,19 @@ export function LiveTab({
                 ? t('analytics.adv.live.liveNow')
                 : t('analytics.adv.live.liveSince', { n: Math.round((now - at) / 1000) })}
           </span>
+          {/* Retouche lv-bar (chef, 08/12) : pause en icône de 40 px, nommée selon l'action (« Mettre en pause » /
+              « Reprendre »), infobulle reprise du nom ; export avec son libellé « Exporter », comme sur les autres onglets */}
           <button
             type="button"
-            className="fd-btn fd-btn--icon fd-btn--sm lv-pause"
-            aria-pressed={paused}
-            aria-label={t('analytics.adv.live.pauseLabel')}
-            title={paused ? t('analytics.adv.live.resume') : t('analytics.adv.live.pauseLabel')}
+            className="fd-btn fd-btn--icon lv-pause"
+            aria-label={paused ? t('analytics.adv.live.resume') : t('analytics.adv.live.pauseLabel')}
             onClick={() => setPaused((p) => !p)}
           >
             {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
           </button>
-          <button
-            type="button"
-            className="fd-btn fd-btn--icon lv-export"
-            aria-label={t('analytics.adv.live.export')}
-            title={t('analytics.adv.live.export')}
-            onClick={exportCsv}
-          >
+          <button type="button" className="btn btn-secondary lv-export" onClick={exportCsv}>
             <Download aria-hidden="true" />
+            {t('analytics.export')}
           </button>
         </div>
       </div>

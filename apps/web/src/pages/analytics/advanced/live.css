@@ -45,13 +45,13 @@
     opacity: 0.35;
   }
 }
+/* Pause et Exporter à la hauteur du filtre et des contrôles d'Analytics (40 px) */
 .mk .lv-pause {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
 }
 .mk .lv-export {
-  width: 36px;
-  height: 36px;
+  height: 40px;
 }
 
 /* Filtre Démo : bouton, zone de recherche, liste groupée */
