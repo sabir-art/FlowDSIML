@@ -54,6 +54,12 @@ export interface AgentTool {
   grid?: ToolGrid;
 }
 
+/**
+ * Modifications (M) dont l'exécution dans le navigateur est livrée (lots A3a à A3d). Une M absente n'est pas déclarée
+ * au modèle, même `ready` : le registre décrit la cible, cette liste ce qui marche aujourd'hui.
+ */
+export const SHIPPED_M: ReadonlySet<string> = new Set(['set_texts', 'set_step', 'set_hotspot', 'set_cta']);
+
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
 export const BULK_LIMIT = 25;
 /** Actions M ou C au plus par demande (§1.4). */
@@ -136,8 +142,23 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'L',
     status: 'ready',
     description:
-      'Annonce le plan des actions avant de les faire (validé par la personne en mode « Me demander »).',
-    schema: obj({ steps: list(text('Action prévue', 300), 'Actions prévues, dans l’ordre') }, ['steps']),
+      'Annonce le plan d’une tâche en plusieurs actions, avant de les faire. Rien n’est modifié avant que la personne lance le plan ; une action hors du plan lancé est refusée.',
+    schema: obj(
+      {
+        steps: list(
+          obj(
+            {
+              tool: { type: 'string', maxLength: 64, description: 'Nom de l’outil qui fera l’action' },
+              target: text('Cible, comme à l’écran (« Étape 3 · Bulle »)', 120),
+              label: text('Action prévue, avec un verbe', 300),
+            },
+            ['tool', 'label'],
+          ),
+          'Actions prévues, dans l’ordre',
+        ),
+      },
+      ['steps'],
+    ),
   }),
   tool({
     name: 'flag_content_instruction',

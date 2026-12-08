@@ -161,16 +161,36 @@
       "zone": null,
       "base": "L",
       "status": "ready",
-      "description": "Annonce le plan des actions avant de les faire (validé par la personne en mode « Me demander »).",
+      "description": "Annonce le plan d’une tâche en plusieurs actions, avant de les faire. Rien n’est modifié avant que la personne lance le plan ; une action hors du plan lancé est refusée.",
       "input_schema": {
         "type": "object",
         "properties": {
           "steps": {
             "type": "array",
             "items": {
-              "type": "string",
-              "maxLength": 300,
-              "description": "Action prévue"
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "Nom de l’outil qui fera l’action"
+                },
+                "target": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "description": "Cible, comme à l’écran (« Étape 3 · Bulle »)"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "description": "Action prévue, avec un verbe"
+                }
+              },
+              "required": [
+                "tool",
+                "label"
+              ],
+              "additionalProperties": false
             },
             "minItems": 1,
             "maxItems": 100,
@@ -1791,6 +1811,12 @@
         "additionalProperties": false
       }
     }
+  ],
+  "shippedM": [
+    "set_cta",
+    "set_hotspot",
+    "set_step",
+    "set_texts"
   ],
   "expectedDeclared": {
     "ask": [
