@@ -61,6 +61,28 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+/* Retour à la ligne (règle UX du 08/12, tous les onglets à barre de filtres) : deux groupes. À gauche, les filtres
+   (Démo, Source, puces, « Ajouter un filtre », « Enregistrer comme segment », Réinitialiser) vont à la ligne dans
+   leur groupe ; à droite, la période et « Exporter » restent sur la première ligne. 8 px dans chaque groupe et
+   entre les lignes. Sous 768 px, la barre mobile garde ses règles (filtres dans la feuille « Filtres »). */
+@media (min-width: 768px) {
+  .mk .an-toolbar {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .mk .an-toolbar > .fd-toolbar__group:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mk .an-toolbar > .fd-toolbar__group--end {
+    flex: none;
+  }
+  .mk .an-toolbar__end {
+    flex-wrap: nowrap;
+  }
+}
 
 /* §3.2 : grille de widgets, 2 par ligne au-dessus de 1100 px */
 .mk .an-grid {

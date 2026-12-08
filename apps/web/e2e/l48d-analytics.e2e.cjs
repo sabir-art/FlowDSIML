@@ -2,14 +2,17 @@
  * Recette L48-D (spec docs/ux/specs/l48d-analytics.md §7). Données fictives.
  *  - 4 onglets et « Plus » (qui prend le nom de l'onglet ouvert), 4 indicateurs (3 pour un lecteur) ;
  *  - menu Démo avec recherche au-delà de 10 démos ; widgets et leurs états vides ; onglet Démos trié ;
- *  - 390 px sans défilement horizontal ; axe sur la vue d'ensemble et l'onglet Démos.
- * Usage : node e2e/l48d-analytics.e2e.cjs
+ *  - 390 px sans défilement horizontal ; axe sur la vue d'ensemble et l'onglet Démos ;
+ *  - retour à la ligne de la barre de filtres (règle UX du 08/12) : les filtres vont à la ligne dans leur groupe, la
+ *    période et « Exporter » restent sur la première ligne ; 8 px dans chaque groupe et entre les lignes.
+ * Usage : [SHOTS_DIR=…] node e2e/l48d-analytics.e2e.cjs
  */
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const fs = require('fs');
 const { install, seed } = require('./fake-supabase.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
 
 (async () => {
   const b = await chromium.launch();
@@ -258,6 +261,94 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     '390 px : colonnes non triées masquées',
   );
   await pm.context().close();
+
+  // ===== Barre de filtres : retour à la ligne (règle UX du 08/12), deux puces et la source actives =====
+  const two = encodeURIComponent(
+    JSON.stringify({
+      c: [
+        ['device', 'is', 'mobile'],
+        ['country', 'is', 'FR'],
+      ],
+    }),
+  );
+  const barLayout = (page) =>
+    page.evaluate(() => {
+      const bar = document.querySelector('.an-toolbar');
+      const [left, end] = [
+        bar.querySelector(':scope > .fd-toolbar__group:first-child'),
+        bar.querySelector(':scope > .fd-toolbar__group--end'),
+      ];
+      const items = [...left.querySelectorAll('.fd-btn')].filter(
+        // Contrôles de premier niveau seulement (pas le bouton de retrait dans une puce)
+        (e) => e.getClientRects().length && !e.parentElement.closest('.fd-btn'),
+      );
+      const boxes = items.map((e) => e.getBoundingClientRect());
+      const tops = [...new Set(boxes.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+      const lr = left.getBoundingClientRect();
+      const er = end.getBoundingClientRect();
+      const ls = getComputedStyle(left);
+      const es = getComputedStyle(end.firstElementChild);
+      return {
+        lines: tops.length,
+        lineGap:
+          tops.length > 1
+            ? Math.round(
+                tops[1] -
+                  Math.max(...boxes.filter((r) => Math.round(r.top) === tops[0]).map((r) => r.bottom)),
+              )
+            : null,
+        leftGap: [ls.columnGap, ls.rowGap],
+        endGap: es.columnGap,
+        endTop: Math.round(er.top) === Math.round(lr.top),
+        endOneLine: [...end.querySelectorAll('.fd-btn, .fd-segmented')].every(
+          (e) => Math.abs(e.getBoundingClientRect().top - er.top) < 2,
+        ),
+        apart: Math.max(...boxes.map((r) => r.right)) <= er.left,
+        scroll: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+  for (const w of [1440, 1280]) {
+    const pb = await open(seed(), `/analytics?tab=segments&f=${two}`, w);
+    await pb.locator('.an-toolbar').waitFor();
+    await pb.getByRole('button', { name: /^Source/ }).click();
+    await pb.getByRole('menuitem', { name: 'Intégration' }).click();
+    await pb.getByRole('heading', { name: 'Nouveau segment' }).waitFor();
+    await pb.waitForTimeout(400);
+    const m = await barLayout(pb);
+    ok(
+      m.endTop &&
+        m.endOneLine &&
+        m.apart &&
+        !m.scroll &&
+        m.leftGap.join() === '8px,8px' &&
+        m.endGap === '8px' &&
+        (m.lines === 1 || m.lineGap === 8),
+      `${w} px · Segments, deux puces : période et « Exporter » sur la première ligne, filtres à la ligne dans leur groupe, 8 px (${JSON.stringify(m)})`,
+    );
+    if (SHOTS) {
+      await pb.evaluate(() => window.scrollTo(0, 0));
+      const bar = await pb.locator('.an-toolbar').boundingBox();
+      await pb.screenshot({
+        path: `${SHOTS}/barre-filtres-segments-${w}.png`,
+        clip: { x: 0, y: 0, width: w, height: Math.ceil(bar.y + bar.height + 120) },
+      });
+    }
+    // Même règle sur un autre onglet
+    await pb.goto(`${APP}/#/analytics?tab=overview&f=${two}`);
+    await pb.locator('.an-toolbar').waitFor();
+    await pb.waitForTimeout(800);
+    const o = await barLayout(pb);
+    ok(
+      o.endTop &&
+        o.endOneLine &&
+        o.apart &&
+        !o.scroll &&
+        o.leftGap.join() === '8px,8px' &&
+        (o.lines === 1 || o.lineGap === 8),
+      `${w} px · Vue d’ensemble, deux puces : même règle (${JSON.stringify(o)})`,
+    );
+    await pb.context().close();
+  }
 
   ok(errors.length === 0, `aucune erreur de page${errors.length ? ` : ${errors.join(' / ')}` : ''}`);
   await b.close();
