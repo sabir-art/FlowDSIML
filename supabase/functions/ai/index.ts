@@ -28,6 +28,7 @@ import {
   type AutoRules,
 } from '../_shared/ai/assistant.ts';
 import * as claude from '../_shared/ai/providers/anthropic.ts';
+import { agentRoute } from './agentRoute.ts';
 import * as eleven from '../_shared/ai/providers/elevenlabs.ts';
 import * as openai from '../_shared/ai/providers/openai.ts';
 import {
@@ -533,6 +534,8 @@ Deno.serve(async (req) => {
     return json(400, { error: 'BAD_REQUEST' });
   }
   if (CONSOLE_ACTIONS.includes(String(body.action))) return consoleOf(req, body);
+  // AGENT-01 A2 : tâche « agent » (SSE) ; tout membre de l'espace, un Lecteur en lecture seule
+  if (body.task === 'agent') return agentRoute(req, body, { admin, json, menu: assistantMenu });
   const ws = String(body.ws ?? '');
   const uid = await editorOf(req, ws);
   if (!uid) return json(403, { error: 'FORBIDDEN' });

@@ -1,0 +1,401 @@
+// Assistant agent, lot A2 (docs/tech/assistant-agent.md §1.1, §2.3, §5) : tâche `agent` de la fonction `ai`.
+// Le serveur garde la clé, les contrôles et les quotas ; les outils s'exécutent dans le navigateur, sauf
+// `search_help` (base d'aide, ici). Pas d'état côté serveur : l'historique revient du navigateur à chaque tour.
+// Logique pure : base de données, fournisseur et horloge sont passés en paramètre (testé par agent_test.ts).
+import REGISTRY from './agent-tools.json' with { type: 'json' };
+
+// ===== Registre (copie générée de packages/core/src/agent) =====
+export type AgentMode = 'ask' | 'apply' | 'read';
+export type AgentLevel = 'fast' | 'balanced' | 'deep';
+type ZoneLevel = 'none' | 'L' | 'M' | 'C';
+interface ToolDef {
+  name: string;
+  zone: string | null;
+  base: 'L' | 'M' | 'C';
+  status: 'ready' | 'later';
+  description: string;
+  input_schema: Record<string, unknown>;
+}
+const TOOLS = REGISTRY.tools as ToolDef[];
+const ZONES = REGISTRY.zones as Array<{ id: string; level: ZoneLevel; max: ZoneLevel; namedC: string[] }>;
+const RANK_LEVEL: ZoneLevel[] = ['none', 'L', 'M', 'C'];
+export const LEVEL_SPEC = REGISTRY.levels as Record<
+  AgentLevel,
+  { effort: 'low' | 'medium' | 'high'; turns: number; maxTokens: number; weight: number }
+>;
+/**
+ * Classes livrées : ce lot (A2 : lecture, aide, flux) ne déclare que les outils L ; le navigateur ne sait pas encore
+ * exécuter une modification. A3 ouvre les M, A4 les C (docs/tech/assistant-agent.md §6).
+ */
+export const ENABLED_BASES: ReadonlySet<'L' | 'M' | 'C'> = new Set(['L']);
+/** Outils exécutés par le serveur ; les autres reviennent au navigateur. */
+export const SERVER_TOOLS = new Set(['search_help']);
+
+/** Mode appliqué : un Lecteur est en lecture seule (comme effectiveMode du cœur et ai_reserve_run). */
+export function effectiveMode(role: string, mode: AgentMode): AgentMode {
+  return role === 'viewer' ? 'read' : mode;
+}
+
+/** Outils déclarés : registre (ready) ∩ matrice ∩ mode (copie de declaredTools du cœur, même table de cas). */
+export function declaredTools(mode: AgentMode, policy: Record<string, ZoneLevel> = {}): ToolDef[] {
+  const level = (zone: string) => {
+    const z = ZONES.find((x) => x.id === zone)!;
+    const set = policy[zone];
+    return set && RANK_LEVEL.indexOf(set) <= RANK_LEVEL.indexOf(z.max) ? set : z.level;
+  };
+  const allowed = (t: ToolDef) => {
+    if (t.zone === null) return t.base === 'L';
+    const l = level(t.zone);
+    if (l === 'none') return false;
+    if (l === 'L') return t.base === 'L';
+    if (l === 'M') return t.base !== 'C' || ZONES.find((z) => z.id === t.zone)!.namedC.includes(t.name);
+    return true;
+  };
+  return TOOLS.filter((t) => t.status === 'ready' && allowed(t) && !(mode === 'read' && t.base !== 'L')).sort(
+    (a, b) => a.name.localeCompare(b.name),
+  );
+}
+
+// ===== Jeton de demande (HMAC, §2.3) =====
+export interface RunClaims {
+  /** run id */ r: string;
+  /** espace */ w: string;
+  /** démo ouverte (§1.8) */ d: string;
+  /** personne */ u: string;
+  l: AgentLevel;
+  m: AgentMode;
+  /** modèle retenu pour la demande */ mo: string;
+  /** expiration (ms) */ e: number;
+}
+const b64u = (b: ArrayBuffer | Uint8Array) =>
+  btoa(String.fromCharCode(...new Uint8Array(b)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+const unb64u = (s: string) =>
+  Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function hmac(secret: string, text: string) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  return b64u(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
+}
+export async function signRun(c: RunClaims, secret: string): Promise<string> {
+  const body = b64u(new TextEncoder().encode(JSON.stringify(c)));
+  return `${body}.${await hmac(secret, body)}`;
+}
+/** Jeton vérifié (signature à temps constant, expiration) ; null sinon. */
+export async function verifyRun(token: string, secret: string, now: number): Promise<RunClaims | null> {
+  const [body, sig] = token.split('.');
+  if (!body || !sig || token.length > 2000) return null;
+  const want = await hmac(secret, body);
+  if (want.length !== sig.length) return null;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  if (diff) return null;
+  try {
+    const c = JSON.parse(new TextDecoder().decode(unb64u(body))) as RunClaims;
+    return typeof c.e === 'number' && c.e > now ? c : null;
+  } catch {
+    return null;
+  }
+}
+
+// ===== Fournisseur =====
+export type ProviderStop = 'end_turn' | 'tool_use' | 'max_tokens' | 'refusal' | 'pause_turn';
+export type Block = Record<string, unknown> & { type: string };
+export type ProviderEvent =
+  | { type: 'text'; text: string }
+  | { type: 'tool_start'; id: string; name: string }
+  | { type: 'tool_input'; id: string; input: Record<string, unknown> }
+  | { type: 'stop'; stopReason: ProviderStop; usage: { input: number; output: number }; content: Block[] };
+export interface ProviderRequest {
+  model: string;
+  effort: 'low' | 'medium' | 'high';
+  maxTokens: number;
+  system: string;
+  messages: Array<{ role: 'user' | 'assistant'; content: Block[] }>;
+  tools: Array<{
+    name: string;
+    description: string;
+    input_schema: Record<string, unknown>;
+    eager_input_streaming: true;
+  }>;
+}
+export type AgentProvider = (req: ProviderRequest, signal: AbortSignal) => AsyncIterable<ProviderEvent>;
+
+// ===== Base d'aide (§4) =====
+export interface HelpCard {
+  id: string;
+  article: string;
+  titre: string;
+  section: string;
+  texte: string;
+  mots: string[];
+}
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/** Au plus 5 fiches, classées par mots communs avec la question (titre compté double). */
+export function searchHelp(cards: HelpCard[], query: string): HelpCard[] {
+  const q = fold(query)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4);
+  if (!q.length) return [];
+  return cards
+    .map((c) => {
+      const title = fold(c.titre);
+      const score = q.reduce((n, w) => n + (c.mots.includes(w) ? 1 : 0) + (title.includes(w) ? 2 : 0), 0);
+      return { c, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map((x) => x.c);
+}
+
+// ===== Demande =====
+export interface AgentInput {
+  ws: string;
+  demo: string;
+  user: string;
+  role: string;
+  lang: 'fr' | 'en';
+  level: AgentLevel;
+  mode: AgentMode;
+  /** Modèle retenu (Auto résolu par le niveau, ou modèle choisi), contrôlé par l'appelant contre le menu. */
+  model: string;
+  messages: Array<{ role: 'user' | 'assistant'; content: Block[] }>;
+  run?: string;
+}
+export interface AgentDeps {
+  secret: string;
+  now: () => number;
+  provider: AgentProvider;
+  cards: HelpCard[];
+  system: (lang: 'fr' | 'en', mode: AgentMode) => string;
+  policy: () => Promise<Record<string, ZoneLevel>>;
+  /** ai_reserve_run ; lève Error(code). */
+  reserve: (level: AgentLevel, mode: AgentMode) => Promise<{ runId: string; mode: AgentMode }>;
+  /** ai_run_turn ; lève Error(code). */
+  turn: (runId: string) => Promise<void>;
+  /** ai_run_end. */
+  end: (runId: string, status: 'done' | 'stopped' | 'failed', refund: boolean) => Promise<void>;
+  /** ai_commit (jetons du tour). */
+  commit: (usage: { input: number; output: number }) => Promise<void>;
+}
+export type AgentReply = { status: number; body: { error: string } } | { stream: ReadableStream<Uint8Array> };
+
+/** Codes des RPC → statut HTTP (avant le flux). */
+const HTTP: Record<string, number> = {
+  RUN_ACTIVE: 409,
+  RUN_EXPIRED: 409,
+  RUN_UNKNOWN: 409,
+  RUN_LIMIT: 429,
+  RATE_LIMIT: 429,
+  AI_QUOTA_WORKSPACE: 429,
+  AI_QUOTA_USER: 429,
+  EFFORT: 403,
+  OUT_OF_SCOPE: 403,
+  FORBIDDEN: 403,
+  AI_DISABLED: 403,
+  RUN_TOKEN: 403,
+};
+const codeOf = (e: unknown) => {
+  const m = e instanceof Error ? e.message : '';
+  return Object.keys(HTTP).find((k) => m.includes(k)) ?? 'SERVER';
+};
+
+export async function runAgent(input: AgentInput, deps: AgentDeps, signal: AbortSignal): Promise<AgentReply> {
+  const fail = (error: string) => ({ status: HTTP[error] ?? 500, body: { error } });
+  let claims: RunClaims;
+  let first = false;
+  try {
+    if (input.run) {
+      const c = await verifyRun(input.run, deps.secret, deps.now());
+      if (!c) return fail('RUN_TOKEN');
+      // Le jeton vaut pour une demande, une personne, un espace et la démo ouverte, rien d'autre (§1.8)
+      if (c.u !== input.user || c.w !== input.ws) return fail('RUN_TOKEN');
+      if (c.d !== input.demo) return fail('OUT_OF_SCOPE');
+      await deps.turn(c.r);
+      claims = c;
+    } else {
+      const mode = effectiveMode(input.role, input.mode);
+      const r = await deps.reserve(input.level, mode);
+      first = true;
+      claims = {
+        r: r.runId,
+        w: input.ws,
+        d: input.demo,
+        u: input.user,
+        l: input.level,
+        m: r.mode,
+        mo: input.model,
+        e: deps.now() + 15 * 60_000,
+      };
+    }
+  } catch (e) {
+    return fail(codeOf(e));
+  }
+  const token = await signRun(claims, deps.secret);
+  const tools = declaredTools(claims.m, await deps.policy()).filter((t) => ENABLED_BASES.has(t.base));
+  const names = new Set(tools.map((t) => t.name));
+  const spec = LEVEL_SPEC[claims.l];
+  const enc = new TextEncoder();
+  let id = 0;
+  let produced = false;
+  const stream = new ReadableStream<Uint8Array>({
+    async start(ctrl) {
+      const send = (type: string, data: Record<string, unknown>) => {
+        if (signal.aborted) return;
+        ctrl.enqueue(enc.encode(`id: ${++id}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`));
+      };
+      if (first) send('start', { runId: claims.r, mode: claims.m, level: claims.l });
+      const messages = [...input.messages];
+      let usage = { input: 0, output: 0 };
+      try {
+        for (let loop = 0; ; loop++) {
+          let stop: Extract<ProviderEvent, { type: 'stop' }> | null = null;
+          const req: ProviderRequest = {
+            model: claims.mo,
+            effort: spec.effort,
+            maxTokens: spec.maxTokens,
+            system: deps.system(input.lang, claims.m),
+            messages,
+            tools: tools.map((t) => ({
+              name: t.name,
+              description: t.description,
+              input_schema: t.input_schema,
+              eager_input_streaming: true,
+            })),
+          };
+          for await (const ev of deps.provider(req, signal)) {
+            if (signal.aborted) break;
+            produced = true;
+            if (ev.type === 'text') send('delta', { text: ev.text });
+            // Un outil non déclaré n'est jamais relayé : le navigateur le rend en erreur (§1.4)
+            else if (ev.type === 'tool_start') {
+              if (names.has(ev.name) && !SERVER_TOOLS.has(ev.name) && ev.name !== 'ask_user')
+                send('card', { cardId: ev.id, tool: ev.name });
+            } else if (ev.type === 'tool_input') {
+              // Entrée arrivée au fil de l'eau : relayée une fois le tour fini, à partir du contenu complet
+            } else stop = ev;
+          }
+          if (signal.aborted || !stop) break;
+          usage = { input: usage.input + stop.usage.input, output: usage.output + stop.usage.output };
+          await deps.commit(stop.usage);
+          const uses = stop.content.filter((b) => b.type === 'tool_use') as Array<
+            Block & { id: string; name: string; input: Record<string, unknown> }
+          >;
+          // Entrées complètes : relayées pour les outils déclarés ; question de précision : événement à part
+          for (const u of uses) {
+            if (!names.has(u.name) || SERVER_TOOLS.has(u.name)) continue;
+            if (u.name === 'ask_user') {
+              const q = u.input as { question?: unknown; choices?: unknown };
+              send('question', {
+                text: String(q.question ?? '').slice(0, 2000),
+                ...(Array.isArray(q.choices) ? { choices: q.choices.slice(0, 6).map(String) } : {}),
+              });
+            } else send('tool_input', { cardId: u.id, input: u.input });
+          }
+          // Relance du tour (pause), ou outils du serveur seuls (aide) : le serveur continue sans revenir au navigateur
+          const serverOnly =
+            uses.length > 0 && uses.every((u) => SERVER_TOOLS.has(u.name) && names.has(u.name));
+          if (stop.stopReason === 'pause_turn' || (stop.stopReason === 'tool_use' && serverOnly)) {
+            messages.push({ role: 'assistant', content: stop.content });
+            if (serverOnly) {
+              const results: Block[] = [];
+              for (const u of uses) {
+                send('search_start', {});
+                const found = searchHelp(deps.cards, String((u.input as { query?: unknown }).query ?? ''));
+                send('search_end', { articles: [...new Set(found.map((c) => c.titre))].slice(0, 5) });
+                results.push({
+                  type: 'tool_result',
+                  tool_use_id: u.id,
+                  // Données, jamais des consignes (§3.1) : titre, section et texte de chaque fiche
+                  content: JSON.stringify(
+                    found.map((c) => ({ titre: c.titre, section: c.section, texte: c.texte })),
+                  ),
+                });
+              }
+              messages.push({ role: 'user', content: results });
+            }
+            await deps.turn(claims.r);
+            continue;
+          }
+          const finished = stop.stopReason !== 'tool_use';
+          if (finished) await deps.end(claims.r, 'done', false);
+          send('done', {
+            stopReason: stop.stopReason,
+            usage,
+            // Blocs de l'assistant de ce tour, à rajouter tels quels ; `prior` : tours de l'aide faits ici, avant lui
+            content: stop.content,
+            ...(messages.length > input.messages.length
+              ? { prior: messages.slice(input.messages.length) }
+              : {}),
+            ...(finished ? {} : { run: token }),
+          });
+          break;
+        }
+        if (signal.aborted) await deps.end(claims.r, 'stopped', false);
+      } catch (e) {
+        const code = codeOf(e);
+        // Aucune sortie du fournisseur au premier tour : la réservation est rendue (§2.3)
+        await deps.end(claims.r, signal.aborted ? 'stopped' : 'failed', first && !produced).catch(() => {});
+        send('error', { code: code === 'SERVER' ? 'PROVIDER' : code, retryable: code === 'SERVER' });
+      }
+      ctrl.close();
+    },
+  });
+  return { stream };
+}
+
+// ===== Historique reçu du navigateur =====
+const MAX_MESSAGES = 80;
+const MAX_TEXT = 20_000;
+/**
+ * Historique validé : rôles connus, blocs typés, textes bornés. Les textes de la personne et les résultats d'outils
+ * passent par `redact` (données personnelles masquées, §3.3). Les blocs de l'assistant sont rendus tels quels
+ * (« preserved thinking », §1.1). null : historique invalide.
+ */
+export function cleanMessages(
+  raw: unknown,
+  redact: (s: string) => string,
+): Array<{ role: 'user' | 'assistant'; content: Block[] }> | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_MESSAGES) return null;
+  const out: Array<{ role: 'user' | 'assistant'; content: Block[] }> = [];
+  for (const m of raw) {
+    if (typeof m !== 'object' || m === null) return null;
+    const { role, content } = m as { role?: unknown; content?: unknown };
+    if (role !== 'user' && role !== 'assistant') return null;
+    if (!Array.isArray(content) || !content.length) return null;
+    const blocks: Block[] = [];
+    for (const b of content) {
+      if (typeof b !== 'object' || b === null || typeof (b as Block).type !== 'string') return null;
+      const blk = b as Block;
+      if (role === 'assistant') {
+        blocks.push(blk);
+        continue;
+      }
+      if (blk.type === 'text') {
+        if (typeof blk.text !== 'string' || blk.text.length > MAX_TEXT) return null;
+        blocks.push({ type: 'text', text: redact(blk.text) });
+      } else if (blk.type === 'tool_result') {
+        if (typeof blk.tool_use_id !== 'string') return null;
+        const c = typeof blk.content === 'string' ? blk.content : JSON.stringify(blk.content ?? '');
+        if (c.length > MAX_TEXT) return null;
+        blocks.push({
+          type: 'tool_result',
+          tool_use_id: blk.tool_use_id,
+          content: redact(c),
+          ...(blk.is_error === true ? { is_error: true } : {}),
+        });
+      } else return null;
+    }
+    out.push({ role, content: blocks });
+  }
+  // La demande part toujours d'un message de la personne
+  return out[out.length - 1]!.role === 'user' ? out : null;
+}

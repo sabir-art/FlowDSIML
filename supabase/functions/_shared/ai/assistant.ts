@@ -58,6 +58,8 @@ export function effortCap(
   return { cap, by: cap === 'deep' ? null : ws ? 'workspace' : 'plan' };
 }
 
+export type EffortCapResult = ReturnType<typeof effortCap>;
+
 /**
  * Contrôle du niveau demandé à l'assistant : au-dessus du plafond, refusé (403 EFFORT) ; un modèle choisi qui ne
  * prend pas ce niveau, refusé (400 EFFORT_MODEL). Avec Auto, le modèle retenu suit le niveau (autoPickLevel).
