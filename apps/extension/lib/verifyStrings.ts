@@ -28,56 +28,26 @@ const fr = {
   noteElements_other: '{{n}} éléments ajoutés par un script',
   // Sandbox v2 (étape 3) : la page est rejouée avec ses scripts, dans une boîte sans aucune sortie
   live: {
-    state: '{{played}} rejoués · {{blocked}} bloqués',
-    played: 'Rejoué',
-    blocked: 'Bloqué',
-    block: 'Bloquer',
-    blockOf: 'Bloquer : {{name}}',
     replayed: 'Rejouées',
     responses: 'Réponses du site',
     responsesN_one: '1 réponse lue par la page, données personnelles remplacées',
     responsesN_other: '{{n}} réponses lues par la page, données personnelles remplacées',
     responsesWhy:
       'Les données que la page a lues pendant la capture sont rejouées dans la démo, avec les mêmes valeurs fictives que la copie. Rien n’est envoyé au site d’origine : une écriture reçoit un succès fictif.',
-    category: { page: 'Script de la page', third: 'Script d’un autre site', tracking: 'Mesure d’audience' },
-    why: {
-      page: 'Script du site : il fait vivre la page (menus, onglets, formulaires). Dans la démo, il s’exécute dans une boîte sans accès au réseau.',
-      third:
-        'Script chargé depuis un autre site (discussion, aide). Bloqué par défaut ; « Garder » le rejoue, toujours sans accès au réseau.',
-      tracking:
-        'Mesure d’audience : bloquée par défaut. Même gardée, elle ne pourrait rien envoyer depuis la démo.',
-    },
-    // Planche UX « Vérifier avant l'envoi » d'un Sandbox vivant : aucun texte de la copie inerte
+    // D16 (spec sandbox-vivant-verification, introLive) : démo guidée et Sandbox
     intro:
-      'Votre Sandbox rejoue les pages avec leurs scripts et les données qu’elles ont lues : menus, onglets et formulaires réagissent comme sur le site. Tout se passe dans une boîte fermée, sans aucune sortie réseau. Voici ce que TutoClick a bloqué ou protégé. Vous n’avez rien à faire, sauf si vous voulez changer un choix.',
+      'Votre démo rejoue les pages avec leurs scripts et les données qu’elles ont lues : menus, onglets et formulaires réagissent comme sur le site. Ce que la page envoie au site ne part pas : elle reçoit un succès fictif. Voici ce que TutoClick a protégé. Vous n’avez rien à faire, sauf si vous voulez garder une donnée.',
     sumPlayed: 'Scripts rejoués',
-    sumBlocked: 'Scripts bloqués',
-    note_one:
-      '1 script d’un autre site est bloqué : « Garder » le rejoue, toujours sans accès au réseau. Si la page envoie quelque chose au site, elle reçoit un succès fictif.',
-    note_other:
-      '{{n}} scripts d’autres sites sont bloqués ({{kinds}}) : « Garder » en rejoue un, toujours sans accès au réseau. Si la page envoie quelque chose au site, elle reçoit un succès fictif.',
-    noteNone:
-      'Aucun script n’est bloqué. Si la page envoie quelque chose au site, elle reçoit un succès fictif.',
-    kinds: { page: 'script de la page', third: 'discussion, aide', tracking: 'mesure d’audience' },
-    scripts: 'Scripts',
+    sumReplaced: 'Données remplacées',
     responsesState: 'Rejouées dans la démo, avec des valeurs fictives',
     responsesRead_one: '1 réponse lue par la page',
     responsesRead_other: '{{n}} réponses lues par la page',
     dataReplaced_one: '1 donnée remplacée',
     dataReplaced_other: '{{n}} données remplacées',
     noData: 'aucune donnée personnelle',
-    widgetsState: 'Ils suivent leur script : absents tant qu’il est bloqué',
     piiState: 'Dans les pages et les réponses du site',
     formsState: 'Envoi simulé : succès fictif, rien ne part vers le site',
-    absent: 'Absent',
-    shown: 'Affiché',
     simulated: 'Simulé',
-    addedBy: 'Ajouté par {{source}}',
-    siteScript: 'un script de {{site}}',
-    whyWidget:
-      'Ajouté à la page par {{source}}. Dans le Sandbox, il apparaît seulement si ce script est gardé ; il réagit alors comme sur le site, sans accès au réseau.',
-    whyWidgets:
-      'Un script d’un autre site a ajouté ces éléments à la page. Dans le Sandbox, ils apparaissent seulement si leur script est gardé ; ils réagissent alors comme sur le site, sans accès au réseau.',
     whyForms:
       'Les formulaires réagissent comme sur le site, mais rien ne part : la page reçoit un succès fictif, et aucune donnée saisie dans la démo n’est envoyée au site d’origine.',
     whyPii:
@@ -86,7 +56,6 @@ const fr = {
   },
   group: {
     pages: 'Pages copiées',
-    live: 'Sandbox vivant',
     pageScripts: 'Scripts de la page',
     widgets: 'Éléments ajoutés par un script',
     trackingScripts: 'Scripts de suivi',
@@ -248,55 +217,26 @@ const en: typeof fr = {
   noteElements_one: '1 element added by a script',
   noteElements_other: '{{n}} elements added by a script',
   live: {
-    state: '{{played}} replayed · {{blocked}} blocked',
-    played: 'Replayed',
-    blocked: 'Blocked',
-    block: 'Block',
-    blockOf: 'Block: {{name}}',
     replayed: 'Replayed',
     responses: 'Site responses',
     responsesN_one: '1 response read by the page, personal data replaced',
     responsesN_other: '{{n}} responses read by the page, personal data replaced',
     responsesWhy:
       'The data the page read during the capture is replayed in the demo, with the same fictional values as the copy. Nothing is sent to the original site: a write receives a fictional success.',
-    category: { page: 'Page script', third: 'Script from another site', tracking: 'Audience tracking' },
-    why: {
-      page: 'Script from the site: it brings the page to life (menus, tabs, forms). In the demo it runs in a box with no network access.',
-      third:
-        'Script loaded from another site (chat, help). Blocked by default; “Keep” replays it, still with no network access.',
-      tracking:
-        'Audience tracking: blocked by default. Even if kept, it could not send anything from the demo.',
-    },
+    // D16 (spec sandbox-vivant-verification, introLive) : démo guidée et Sandbox
     intro:
-      'Your Sandbox replays the pages with their scripts and the data they read: menus, tabs and forms respond as on the site. Everything happens in a closed box, with no network access. Here is what TutoClick blocked or protected. You have nothing to do, unless you want to change a choice.',
+      'Your demo replays the pages with their scripts and the data they read: menus, tabs and forms respond as they do on the site. Anything the page sends to the site stays here and gets a simulated success. Here is what TutoClick protected. There is nothing to do unless you want to keep a value.',
     sumPlayed: 'Scripts replayed',
-    sumBlocked: 'Scripts blocked',
-    note_one:
-      '1 script from another site is blocked: “Keep” replays it, still with no network access. If the page sends something to the site, it receives a fictional success.',
-    note_other:
-      '{{n}} scripts from other sites are blocked ({{kinds}}): “Keep” replays one, still with no network access. If the page sends something to the site, it receives a fictional success.',
-    noteNone:
-      'No script is blocked. If the page sends something to the site, it receives a fictional success.',
-    kinds: { page: 'page script', third: 'chat, help', tracking: 'audience tracking' },
-    scripts: 'Scripts',
+    sumReplaced: 'Data replaced',
     responsesState: 'Replayed in the demo, with fictional values',
     responsesRead_one: '1 response read by the page',
     responsesRead_other: '{{n}} responses read by the page',
     dataReplaced_one: '1 data item replaced',
     dataReplaced_other: '{{n}} data items replaced',
     noData: 'no personal data',
-    widgetsState: 'They follow their script: absent while it is blocked',
     piiState: 'In the pages and the site responses',
     formsState: 'Simulated sending: fictional success, nothing goes to the site',
-    absent: 'Absent',
-    shown: 'Shown',
     simulated: 'Simulated',
-    addedBy: 'Added by {{source}}',
-    siteScript: 'a script from {{site}}',
-    whyWidget:
-      'Added to the page by {{source}}. In the Sandbox, it appears only if this script is kept; it then responds as on the site, with no network access.',
-    whyWidgets:
-      'A script from another site added these elements to the page. In the Sandbox, they appear only if their script is kept; they then respond as on the site, with no network access.',
     whyForms:
       'Forms respond as on the site, but nothing leaves: the page receives a fictional success, and no data typed in the demo is sent to the original site.',
     whyPii:
@@ -305,7 +245,6 @@ const en: typeof fr = {
   },
   group: {
     pages: 'Pages copied',
-    live: 'Live Sandbox',
     pageScripts: 'Page scripts',
     widgets: 'Elements added by a script',
     trackingScripts: 'Tracking scripts',
