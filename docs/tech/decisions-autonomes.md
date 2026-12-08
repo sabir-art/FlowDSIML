@@ -1551,3 +1551,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   clic reste donc un lien quand la page suivante a la même adresse (`htmlUpload.ts`). Les attentes d'`html-spa` et
   du banc `bout-en-bout` (cas « tiers », guidé donc vivant : plus de groupe d'éléments ajoutés) suivent la règle
   D16 ; aucun contrôle n'est assoupli, chacun vérifie ce qui remplace l'ancien comportement.
+
+## 08/12 · Extension, vue du mode (retours client 0.3.3 §2, D15)
+
+- **Mêmes réglages, déplacés** : la vue d'un mode ne recopie pas les réglages. Les lignes des Réglages (rédaction
+  automatique, taille, nouveaux onglets, cadre, micro, webcam, flou) y sont déplacées le temps de la vue, puis remises
+  à leur place : un seul interrupteur par réglage, même mémorisation, rien à synchroniser.
+- **Taille dans une vue autre que Captures d'écran** : Mobile grisé (« Mobile : captures d'écran seulement. ») ;
+  « Actuelle » est cochée si le choix mémorisé est Mobile, sans changer ce choix (les captures d'écran le gardent).
+- **Aide sous la liste sans dernier mode** : la spec donne « Choisissez un mode pour voir ses réglages. Entrée ouvre
+  votre dernier choix. ». Sans dernier mode, seule la première phrase s'affiche (la seconde serait fausse).
+- **Démarrer désactivé** avec le mode : mêmes raisons que la ligne de la liste (règle de l'espace pour HTML, vidéo
+  vers une démo existante, page impossible). La raison remplace la phrase du mode dans la vue.
+- **Encart d'autorisation** : il masque aussi le bouton « Démarrer » de la vue (le choix se fait dans l'encart).
+- **Découpage de `popup/main.ts` reporté** (règle D18) : la vue est dans `popup/vueMode.ts` ; le découpage du reste
+  demande un module d'état commun, noté en dette avec son plan. Proposé au chef avant de commencer.
