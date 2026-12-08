@@ -1373,3 +1373,40 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Correctif lié** : changer un filtre vidait les données de la page et remplaçait tout par le chargement ; les
   onglets Sondages et Segments étaient remontés et perdaient la démo choisie et le segment en construction. Ces deux
   onglets, qui lisent leurs propres données, restent maintenant montés pendant la relecture.
+
+## 08/12 · Rangement CSS : toutes les feuilles de plus de 600 lignes, d'un coup (décision D17)
+
+- **Périmètre** : les 18 feuilles d'`apps/web` de plus de 600 lignes (`demos.css`, `app.css`, `maquette-ajouts.css`,
+  `inspector.css`, `shell.css`, `settings.css`, `present.css`, `voice.css`, `canvas.css`, `integrations.css`,
+  `share-dialog.css`, `divers.css`, `learners.css`, `console.css`, `ai.css`, `center.css`, `comments.css`, `html.css`).
+  Chacune devient un sommaire d'`@import` et une feuille par famille de classes ; un commit par feuille. Pas touché :
+  `maquette.css` (générée), le lecteur, l'extension et `packages/ui` (hors lot ; le garde les gèle).
+- **Noms et emplacements** : les nouvelles feuilles portent le nom de la feuille d'origine en préfixe quand le dossier
+  contient d'autres feuilles (`shell-entete.css`, `settings-options.css`, `center-apercu.css`, comme
+  `html-panneaux.css` et `console-ai-assistant.css` avant elles). Celles d'`app.css` vont dans `styles/app/`, celles
+  de `maquette-ajouts.css` dans `styles/maquette-ajouts/`. Dans leur dossier propre, elles gardent un nom court.
+- **Familles qui se croisent** : dans six feuilles (`app.css`, `maquette-ajouts.css`, `inspector.css`,
+  `integrations.css`, `settings.css`, `center.css`), l'ordre des règles interdit de réunir une famille en un seul bloc.
+  La famille est alors en deux feuilles, la seconde nommée `…-suite.css`, importée plus loin. J'ai préféré cela à un
+  déplacement que je ne pouvais pas prouver.
+- **Adaptation d'une classe commune** : une règle comme `.wh-table .badge` reste dans la feuille qui définit sa
+  première classe (`wh-table`), et non dans celle de `.badge`. C'est la règle que le garde appliquait déjà pour
+  compter les propriétaires d'une classe ; le contrôle des familles la reprend.
+- **Relevé statique corrigé** (mon outil, hors dépôt jusqu'ici) : une classe écrite `ed${…}` était lue comme « toutes
+  les classes qui commencent par ed », et les classes des parties calculées (`' is-on'`) étaient ignorées. 346 paires
+  manquaient, 2 876 étaient fausses. Les regroupements déjà intégrés (`editor.css`, `demos.css`) ont été revérifiés
+  avec le relevé corrigé et le relevé complet des e2e : 0 paire à risque, après relecture dans le code de trois
+  paires signalées à tort (l'étape Avant / Après n'est jamais dans le cadre du canevas ; raisons dans
+  `docs/tech/chantier-css/tout/relectures.json`).
+- **Garde** : limite à 600 lignes (au lieu de 1 500), carte des familles, classes mortes. Les huit tests existants
+  sont inchangés ; trois sont ajoutés. La liste des écarts a été réécrite une fois (`--init`) pour recevoir les deux
+  nouvelles catégories ; j'ai vérifié que les anciennes (`propriete`, `socle`, `nus`) sont identiques avant et après.
+- **Six feuilles gelées hors d'`apps/web`** (lecteur, extension, `base.css`) : elles dépassent 600 lignes et ne
+  peuvent plus grossir. C'est la règle de CLAUDE.md (« un fichier qui dépasse 600 lignes se découpe avant de
+  s'allonger »), mais elle peut gêner un lot en cours du dev sur l'extension : signalé au chef d'orchestre, qui peut
+  les repasser dans la clé `taille` (connues, libres de grossir) s'il le juge utile.
+- **Classes mortes** : les 12 des Démos et `us-state` sont retirées, comme demandé. Les 187 autres relevées par le
+  garde restent, notées dans `docs/tech/dettes.md` : chacune demande une vérification dans le code, zone par zone.
+- **Preuves** : pour chaque feuille, mêmes règles et aucune paire à risque inversée (deux fois : après regroupement,
+  après mise en forme) ; garde sans nouvel écart ; instantané complet en local, 0 état différent sur 416
+  (189 364 styles comparés), avant et après le retrait des règles mortes.

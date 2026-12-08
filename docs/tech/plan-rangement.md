@@ -164,6 +164,19 @@ D1 à D5 (accès aux données) et S3 (envoi des e-mails) préparent cette migrat
   C4 : à reprendre avec l'UX, écran par écran.
 - **G1 attend** le lot du dev sur `DistributeDialog` ; **C6 et G3 attendent** son lot sur les Paramètres.
 
+## 6 ter. 8 décembre : tout le CSS d'`apps/web` rangé d'un coup (décision D17)
+
+Le propriétaire a mis l'équipe en pause pour ranger d'un coup toutes les feuilles de plus de 600 lignes. C2, C3, C4,
+C5 et C6 sont donc faits, autrement que prévu : on ne déplace plus les règles vers les feuilles des écrans (ce qui
+butait sur les feuilles chargées à la demande), on découpe chaque feuille sur place, en familles, derrière un
+sommaire d'`@import` qui garde l'ordre prouvé.
+
+- 18 feuilles découpées, un commit chacune ; la plus longue feuille d'`apps/web` fait 565 lignes.
+- Le garde refuse désormais une feuille de plus de 600 lignes, une règle hors de la feuille de sa famille, et une
+  classe stylée que le code ne pose pas.
+- Mode d'emploi : `docs/tech/css-ou-ranger.md`. Outils et preuves : `docs/tech/chantier-css/tout/README.md`.
+- Reste (C7) : le lecteur, l'extension et `packages/ui/src/base.css`, gelés par le garde en attendant.
+
 ## 7. Fin du rangement
 
 Un bilan global, `docs/tech/bilan-rangement.md` : ce qui est fait, les mesures avant et après, ce qui reste et

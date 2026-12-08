@@ -12,7 +12,8 @@
   (l'instantané des styles ne tourne que sur les branches de rangement).
 - Pas fait : les écrans sur lesquels le dev travaille (Partage, Apprenants, Paramètres, Démos, Centre, lecteur,
   vidéo et zoom de l'éditeur). Ils attendent la fin de ses lots.
-- Limite constatée sur le CSS : hors de l'éditeur, presque rien ne peut bouger sans risque (section 5).
+- CSS, 8 décembre : les 18 feuilles d'`apps/web` de plus de 600 lignes sont découpées en familles, et le garde
+  empêche qu'une feuille repasse cette limite. Restent le lecteur, l'extension et `base.css`, gelés.
 
 ## 2. Ce qui est fait
 
@@ -22,6 +23,7 @@
 | C0 | Instantané des styles dans la CI des branches de rangement ; règle d'adaptation locale acceptée par le propriétaire | Fait |
 | C1 | Les trois feuilles « maquette » importées une seule fois | Fait |
 | C2 lot A | 15 blocs de `maquette-ajouts.css` rangés dans la feuille de leur classe | Fait |
+| C2 à C6, autrement | Les 18 feuilles d'`apps/web` de plus de 600 lignes découpées en familles (sommaire d'`@import` + une feuille par famille) ; garde durci : 600 lignes, carte des familles, classes mortes ; 13 classes mortes retirées | Fait, envoyé au chef d'orchestre |
 | A1 | Deux boucles d'import cassées ; ESLint refuse que `components/`, `lib/`, `help/` importent `pages/` | Fait |
 | A2 | Garde de dérive de `database.ts` par rapport aux migrations | Fait |
 | A3 | Garde des migrations destructrices ; garde de parité des règles de sécurité copiées dans les fonctions serveur | Fait |
@@ -46,8 +48,11 @@
 | Mesure | Avant | Après |
 |---|---:|---:|
 | `pages/editor/editor.css` | 5 300 lignes | 14 lignes (sommaire de 11 feuilles) |
-| Classes CSS définies dans plusieurs fichiers (garde) | 295 | 239 |
-| Fichiers CSS de plus de 1 500 lignes | 6 | 5 |
+| Classes CSS définies dans plusieurs fichiers (garde) | 295 | 238 |
+| Fichiers CSS de plus de 1 500 lignes | 6 | 1 (`player.css`) |
+| Feuilles d'`apps/web` de plus de 600 lignes (hors feuilles générées) | 19 | 0 (la plus longue : 565) |
+| Feuilles découpées en familles, contrôlées par la carte du garde | 0 | 19 |
+| Classes stylées que le code ne pose plus | 201 relevées | 187 (liste qui ne peut que diminuer) |
 | Boucles d'import entre dossiers de l'app | 2 | 0 |
 | Copies du code d'envoi d'e-mail | 3 | 1 |
 | Tests de `track` et `open-demo` (fonctions serveur sans jeton) | 0 | 17 |
@@ -87,15 +92,13 @@ Aucun test n'a été désactivé ni assoupli.
 
 ### Abandonné ou réduit, avec la raison
 
-- **C3 (découper `inspector.css`)** : le build est identique, mais le garde compte 23 écarts de plus et rien n'est
-  mieux isolé. Abandonné.
-- **C2 et C4 (`maquette-ajouts.css`, `app.css`)** : 15 blocs sur 608 pouvaient bouger sans risque (fait), 3 sur 470
-  pour `app.css` (non fait). Ces deux fichiers sont chargés partout, les feuilles des écrans à la demande : une
-  règle déplacée peut manquer sur un écran. Aller plus loin demande de réécrire des sélecteurs, donc un risque
-  visuel : c'est un travail à faire avec l'UX, écran par écran.
-- **C6 (feuilles des Paramètres, du partage, du présentateur, de la console, des apprenants)** : mesuré, écarté.
-  Ces cinq feuilles portent 38 des 239 classes en écart, presque toutes partagées avec les deux fichiers communs
-  ci-dessus. Même blocage.
+- **C2, C3, C4 et C6 (`maquette-ajouts.css`, `inspector.css`, `app.css`, feuilles des Paramètres, du partage, du
+  présentateur, de la console, des apprenants)** : abandonnés le 2 décembre sous leur première forme (déplacer les
+  règles vers les feuilles des écrans : une règle déplacée pouvait manquer sur un écran, et le garde comptait des
+  écarts de plus). **Repris le 8 décembre autrement** : chaque feuille est découpée sur place, en familles, derrière
+  un sommaire qui garde l'ordre. Rien ne change de moment de chargement, le garde ne compte aucun écart de plus.
+  Ce qui reste vrai : isoler vraiment ces classes (une classe, un écran) demande de réécrire des sélecteurs, donc
+  un travail avec l'UX, écran par écran.
 - **Gros composants restants** : le panneau de partage (900 lignes), `ExportDialog` (917), `PresenterPage` (757),
   `PathsDialog` (628). Chacun est un seul composant : le couper demande d'en extraire des morceaux de logique, ce
   n'est plus un déplacement.
