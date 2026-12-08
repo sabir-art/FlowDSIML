@@ -1,0 +1,363 @@
+/* ===== L48-E : rail d'outils, panneau de l'outil, en-tête allégé, flou en modale ===== */
+.mk .ed-rail {
+  flex: 0 0 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 8px 0;
+  background: var(--fd-color-surface);
+  border-left: 1px solid var(--fd-color-border);
+  min-height: 0;
+}
+.mk .ed-rail__grp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Filet de 24 px entre les groupes */
+.mk .ed-rail__grp + .ed-rail__grp::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  margin: 8px auto;
+  background: var(--fd-color-border-strong, var(--fd-color-border));
+}
+.mk .ed-rail .grow {
+  flex: 1;
+}
+.mk .ed-rail__btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.mk .ed-rail__btn svg {
+  width: 20px;
+  height: 20px;
+}
+.mk .ed-rail__btn:hover {
+  background: var(--fd-color-surface-hover);
+  color: var(--fd-color-text);
+}
+.mk .ed-rail__btn.is-active {
+  /* E1 : fond et icône seulement ; le contour n'apparaît qu'au focus clavier */
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+}
+.mk .ed-rail__btn[aria-disabled='true'] {
+  color: var(--fd-color-text-subtle, var(--fd-color-text-muted));
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mk .ed-rail__btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.mk .ed-rail__grp + .ed-rail__grp::before {
+  width: 20px;
+  /* 8 px de chaque côté du filet, l'écart du groupe compris */
+  margin: 8px auto 4px;
+  background: var(--fd-color-border);
+}
+.mk .ed-rail__btn:hover {
+  background: var(--fd-color-nav-hover);
+}
+/* Outil actif : nav-active et filet intérieur de 1 px */
+.mk .ed-rail__btn.is-active {
+  background: var(--fd-color-nav-active);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border);
+}
+.mk .ed-rail__btn.is-active:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+
+/* ---- Lot 3 : rail d'outils de 48 px et panneau de 320 px (fond du contenu, filets) ---- */
+.mk .ed-rail {
+  flex-basis: 48px;
+  background: var(--fd-color-content-bg);
+}
+.mk .ed-rail__btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.mk .ed-tool {
+  flex: 0 0 360px;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--fd-color-surface);
+  border-left: 1px solid var(--fd-color-border);
+}
+.mk .ed-tool__head {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.mk .ed-tool__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mk .ed-tool__lead:empty {
+  display: none;
+}
+.mk .ed-tool__lead {
+  display: inline-flex;
+}
+.mk .ed-tool__head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.mk .ed-tool__head h2:focus {
+  outline: none;
+}
+.mk .ed-tool__head h2:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.mk .ed-tool__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+/* Titres de section en 13 px 600, casse normale */
+.mk .ed-tool .sec-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* De 1024 à 1279 px : le panneau passe au-dessus du canevas */
+@media (max-width: 1279px) {
+  .mk .ed-body > .ed-tool {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 56px;
+    z-index: 5;
+    box-shadow: 0 16px 48px rgb(8 10 14 / 0.16);
+  }
+}
+/* Sections d'un bord à l'autre, séparées par un filet ; titres de 12 px en majuscules */
+.mk .ed-tool .sec {
+  margin: 0 -16px;
+  padding: 16px;
+  border-top: 0;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.mk .ed-tool .sec:first-child {
+  margin-top: -16px;
+  padding-top: 16px;
+}
+/* Après l'en-tête d'un hotspot : 8 px, puis la section */
+.mk .ed-tool .hs-head + .sec {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .ed-tool .sec-title {
+  font: 600 12px var(--fd-font-sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@media (max-width: 1279px) {
+  .mk .ed-body > .ed-tool {
+    right: 48px;
+  }
+}
+.mk .ed-tool .sp-panel > .sec,
+.mk .ed-tool .sp-panel > :first-child:not(.sec) + .sec {
+  padding-top: 16px;
+}
+.mk .ed-tool .sp-foot .fd-btn {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+}
+.mk .ed-tool .voice-sec .voice-actions .btn-sm:not(.btn-icon) {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: 6px;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 13px;
+}
+/* Panneau de 320 px : l'entrée IA indisponible et son lien passent à la ligne plutôt que de déborder */
+.mk .ed-tool .ai-disabled-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+/* Titre de section des notes : il tient sur une ligne avec sa mention « Privées » (L45 E5) */
+.mk .ed-tool .notes-sec .sec-title {
+  letter-spacing: 0.03em;
+}
+.mk .ed-tool .notes-sec .lock {
+  letter-spacing: 0;
+}
+
+/* ---- Recette UX du lot 3 (13c1904), P2 à P6 ---- */
+/* P2 : texte alternatif sans poignée native, il grandit avec son contenu */
+.mk .ed-tool #st-alt {
+  min-height: 72px;
+  resize: none;
+  field-sizing: content;
+}
+/* P3 : aides des champs en 13 px */
+.mk .ed-tool .help {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .ed-tool__why {
+  margin: 0;
+}
+.mk .ed-tool {
+  flex-basis: 320px;
+  width: 320px;
+  background: var(--fd-color-content-bg);
+}
+.mk .ed-tool__head {
+  height: 52px;
+}
+.mk .ed-tool__head h2 {
+  font: 600 15px var(--fd-font-sans);
+}
+/* P4 : segmenté Animation sur toute la largeur du panneau, segments égaux (ALIGN-01) */
+.mk .ed-tool .cap-anim > .segmented {
+  display: flex;
+  width: 100%;
+}
+.mk .ed-tool .cap-anim > .segmented > button {
+  flex: 1;
+  justify-content: center;
+}
+
+/* MOTION-01 §2.3 : entrée du panneau d'outil (transform et opacity seulement), en même temps que la
+   scène ; au changement de panneau, seul le contenu passe en fondu. Durées par les jetons : 0 ms en
+   mouvement réduit. */
+.mk .ed-tool.is-entering {
+  animation: ed-tool-in var(--fd-motion-duration-slow) var(--fd-motion-ease-standard) both;
+}
+.mk .ed-tool.is-entering > .ed-tool__body {
+  animation: ed-tool-fade var(--fd-motion-duration-fast) var(--fd-motion-ease-standard) both;
+}
+@keyframes ed-tool-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+@keyframes ed-tool-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* MOTION-01 §2.3 : sortie, l'inverse de l'entrée, en 240 ms (ease-exit), sur la copie posée par ToolPanel */
+.mk .ed-tool.is-leaving {
+  animation: ed-tool-out var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit) both;
+}
+@keyframes ed-tool-out {
+  to {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+
+/* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */
+:root .mk .ed-tool__head {
+  height: 48px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--fd-insp-sep);
+}
+:root .mk .ed-tool__head:has(.ed-tool__back) {
+  padding-left: 12px;
+}
+
+/* WCAG 2.4.11 : un pied collé en bas du panneau (Supprimer l'étape, Recadrer) ne masque jamais le contrôle
+   focalisé ; le défilement au focus garde la hauteur du pied libre */
+:root .mk .ed-tool__body {
+  scroll-padding-bottom: 72px;
+}
+/* Planche v1.1 : le pied « Retirer la voix » est collé en bas du panneau quand le contenu est court */
+:root .mk .ed-tool .ed-tool__body:has(> .sp-panel > .voice-sec) {
+  display: flex;
+  flex-direction: column;
+}
+/* Hotspot : le pied « Supprimer le hotspot » collé en bas du panneau (planche v1.1) */
+:root .mk .ed-tool .ed-tool__body:has(> .hs-panel) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* En-tête : état en texte */
+.mk .ed-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
+.mk .ed-state__unpub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fd-color-warning-text, var(--fd-color-warning));
+}
+.mk .ed-state__unpub::before {
+  content: '·';
+  color: var(--fd-color-text-muted);
+}
+.mk .ed-tt .ed-state {
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+}
+/* SAVE-01 : l'auteur et le statut cèdent la place ; l'état d'enregistrement jamais */
+.mk .ed-state__author {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk .ed-state__st {
+  /* D3 (BADGE-01) : pastille de statut, jamais coupée */
+  flex: none;
+}
+.mk .ed-state__unpub > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fd-color-warning);
+}
+.mk .ed-state__pub {
+  display: contents;
+}
+@container ed-left (max-width: 269px) {
+  .mk .ed-state__pub,
+  .mk .ed-state__author,
+  .mk .ed-state__author + span[aria-hidden] {
+    display: none;
+  }
+}
