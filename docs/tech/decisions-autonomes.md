@@ -1595,3 +1595,24 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Deux e2e mis à jour** pour la nouvelle largeur (spec §6.1) : `l48e-editeur` (« Assistant au même rectangle ») et
   `inspecteur` (« panneau 320 px ») attendent maintenant 360 px pour l'assistant, même hauteur et même bord droit ;
   les autres panneaux restent à 320 px.
+
+## 08/12 · AGENT-01 A2a, tâche « agent » côté serveur
+
+- **Dans la fonction `ai`** (tâche `agent`), comme le §1.1, et non une fonction à part ; la route vit dans
+  `ai/agentRoute.ts` (index.ts dépasse déjà 600 lignes), la logique dans `_shared/ai/agent.ts`.
+- **Registre copié pour Deno** : `_shared/ai/agent-tools.json`, généré par `packages/core` (serverExport.test.ts, qui
+  échoue s'il n'est plus à jour) ; il porte aussi la liste attendue des outils déclarés par mode (parité testée côté
+  Deno). Ajouté à `.prettierignore`, comme la base d'aide.
+- **Ce lot ne déclare que les outils L** (`ENABLED_BASES`) : le navigateur ne sait pas encore exécuter une
+  modification. A3 ouvre les M, A4 les C.
+- **`search_help` s'exécute sur le serveur** (base d'aide embarquée) : il émet `search_start` et `search_end`, et
+  le tour continue sans revenir au navigateur ; ces tours reviennent dans `done.prior`. Un tour qui mêle l'aide et
+  un autre outil revient au navigateur, qui rendra l'aide en erreur (cas rare, à revoir en A3).
+- **Tours comptés** : la réservation vaut le premier tour ; chaque tour suivant passe par `ai_run_turn`. Ainsi un échec
+  du fournisseur au premier tour rend la réservation (§2.3).
+- **Fournisseur** : le faux seulement (décision du chef). Sans `AGENT_FAKE_PROVIDER=1` et sans fournisseur réel,
+  la tâche répond 503 UNAVAILABLE : rien ne part vers un vrai modèle.
+- **Secrets de la fonction `ai`** (coffre, jamais dans le dépôt) : `AGENT_RUN_SECRET` (signature du jeton de demande,
+  obligatoire) et `AGENT_FAKE_PROVIDER=1` (développement et recette seulement). À poser par le propriétaire ; je n'ai
+  pas modifié `deploiement.md` (hors de mon périmètre).
+- **Outil non déclaré** appelé par le modèle : jamais relayé (ni carte ni entrée) ; le navigateur le rendra en erreur.

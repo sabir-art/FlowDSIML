@@ -1,0 +1,432 @@
+// Assistant agent, lot A2 (docs/tech/assistant-agent.md §6, lot « A1. Lecture, aide, flux ») : SSE contre un faux
+// fournisseur scripté, abandon, comptage, RUN_LIMIT, RUN_ACTIVE, jeton falsifié, autre démo, Lecteur en lecture seule.
+// Aucun appel réseau, aucune vraie clé.
+import { assert, assertEquals } from 'jsr:@std/assert@1';
+import {
+  declaredTools,
+  effectiveMode,
+  runAgent,
+  searchHelp,
+  signRun,
+  verifyRun,
+  type AgentDeps,
+  type AgentInput,
+  type HelpCard,
+  type ProviderEvent,
+  type ProviderRequest,
+} from './agent.ts';
+
+const SECRET = 'secret-fictif-de-test';
+const WS = '00000000-0000-4000-8000-0000000000a1';
+const DEMO = '00000000-0000-4000-8000-0000000000d1';
+const USER = '00000000-0000-4000-8000-0000000000u1';
+const NOW = 1_800_000_000_000;
+const CARDS: HelpCard[] = [
+  {
+    id: 'partager#0',
+    article: 'partager',
+    titre: 'Partager une démo',
+    section: 'Lien',
+    texte: 'Ouvrez Partager, puis copiez le lien.',
+    mots: ['copiez', 'lien', 'partager'],
+  },
+  {
+    id: 'flou#0',
+    article: 'flou',
+    titre: 'Flouter une zone',
+    section: 'Flou',
+    texte: 'Dans le rail, choisissez Flou.',
+    mots: ['flou', 'flouter', 'zone'],
+  },
+];
+
+type Script = ProviderEvent[][];
+/** Faux fournisseur : un tour scripté par appel ; garde les demandes reçues. */
+function fake(script: Script, seen: ProviderRequest[] = []) {
+  let i = 0;
+  return async function* (req: ProviderRequest, signal: AbortSignal) {
+    seen.push(structuredClone(req));
+    for (const ev of script[i++] ?? []) {
+      if (signal.aborted) return;
+      await new Promise((r) => setTimeout(r, 1));
+      yield ev;
+    }
+  };
+}
+const text = (t: string): ProviderEvent => ({ type: 'text', text: t });
+const stop = (
+  stopReason: 'end_turn' | 'tool_use' | 'max_tokens' | 'pause_turn',
+  content: Array<Record<string, unknown> & { type: string }>,
+): ProviderEvent => ({ type: 'stop', stopReason, usage: { input: 10, output: 5 }, content });
+
+function deps(script: Script, over: Partial<AgentDeps> = {}) {
+  const log: string[] = [];
+  const seen: ProviderRequest[] = [];
+  const d: AgentDeps = {
+    secret: SECRET,
+    now: () => NOW,
+    provider: fake(script, seen),
+    cards: CARDS,
+    system: (lang, mode) => `système ${lang} ${mode}`,
+    policy: async () => ({}),
+    reserve: async (level, mode) => {
+      log.push(`reserve ${level} ${mode}`);
+      return { runId: 'run-1', mode };
+    },
+    turn: async (r) => void log.push(`turn ${r}`),
+    end: async (r, status, refund) => void log.push(`end ${r} ${status} ${refund}`),
+    commit: async (u) => void log.push(`commit ${u.input}/${u.output}`),
+    ...over,
+  };
+  return { d, log, seen };
+}
+const input = (over: Partial<AgentInput> = {}): AgentInput => ({
+  ws: WS,
+  demo: DEMO,
+  user: USER,
+  role: 'editor',
+  lang: 'fr',
+  level: 'balanced',
+  mode: 'ask',
+  model: 'claude-sonnet-5-5',
+  messages: [{ role: 'user', content: [{ type: 'text', text: 'Comment partager ?' }] }],
+  ...over,
+});
+async function events(reply: Awaited<ReturnType<typeof runAgent>>) {
+  assert('stream' in reply, `réponse sans flux : ${JSON.stringify(reply)}`);
+  const raw = await new Response(reply.stream).text();
+  return raw
+    .split('\n\n')
+    .filter(Boolean)
+    .map((f) => {
+      const type = /event: (\w+)/.exec(f)![1]!;
+      const data = JSON.parse(/data: (.*)/.exec(f)![1]!);
+      return { type, ...data } as Record<string, unknown> & { type: string };
+    });
+}
+
+Deno.test('agent : jeton de demande signé, refusé s’il est falsifié ou expiré', async () => {
+  const c = {
+    r: 'run-1',
+    w: WS,
+    d: DEMO,
+    u: USER,
+    l: 'fast' as const,
+    m: 'ask' as const,
+    mo: 'm',
+    e: NOW + 1000,
+  };
+  const t = await signRun(c, SECRET);
+  assertEquals(await verifyRun(t, SECRET, NOW), c);
+  assertEquals(await verifyRun(t, 'autre-secret', NOW), null);
+  assertEquals(await verifyRun(t, SECRET, NOW + 2000), null);
+  // Corps modifié (autre démo) avec l'ancienne signature
+  const [, sig] = t.split('.');
+  const forged = `${btoa(JSON.stringify({ ...c, d: 'autre' })).replace(/=+$/, '')}.${sig}`;
+  assertEquals(await verifyRun(forged, SECRET, NOW), null);
+  assertEquals(await verifyRun('n.importe.quoi', SECRET, NOW), null);
+});
+
+Deno.test(
+  'agent : Lecteur en lecture seule, aucun outil M ou C déclaré ; ce lot ne déclare que des L',
+  async () => {
+    assertEquals(effectiveMode('viewer', 'apply'), 'read');
+    assertEquals(effectiveMode('editor', 'apply'), 'apply');
+    assert(declaredTools('read').every((t) => t.base === 'L'));
+    assert(declaredTools('apply').some((t) => t.base === 'M'));
+    const { d, log, seen } = deps([[text('Voici.'), stop('end_turn', [{ type: 'text', text: 'Voici.' }])]]);
+    const ev = await events(
+      await runAgent(input({ role: 'viewer', mode: 'apply' }), d, new AbortController().signal),
+    );
+    assertEquals(log[0], 'reserve balanced read');
+    assertEquals(ev[0], { type: 'start', runId: 'run-1', mode: 'read', level: 'balanced' });
+    const names = seen[0]!.tools.map((t) => t.name);
+    assert(names.includes('search_help') && names.includes('get_step') && names.includes('ask_user'));
+    assert(!names.includes('set_texts') && !names.includes('publish_demo'), names.join(','));
+    // Éditeur en mode « Appliquer » : toujours les L seuls dans ce lot (A3 ouvre les M)
+    const e2 = deps([[stop('end_turn', [])]]);
+    await events(await runAgent(input({ mode: 'apply' }), e2.d, new AbortController().signal));
+    assert(e2.seen[0]!.tools.every((t) => !['set_texts', 'add_step', 'delete_steps'].includes(t.name)));
+    assert(e2.seen[0]!.tools.every((t) => t.eager_input_streaming === true));
+  },
+);
+
+Deno.test('agent : flux SSE (début, texte, carte, entrée, fin avec jeton), effort du niveau', async () => {
+  const { d, log, seen } = deps([
+    [
+      text('Je regarde '),
+      text('l’étape 2.'),
+      { type: 'tool_start', id: 'tu_1', name: 'get_step' },
+      {
+        type: 'stop',
+        stopReason: 'tool_use',
+        usage: { input: 30, output: 12 },
+        content: [
+          { type: 'text', text: 'Je regarde l’étape 2.' },
+          { type: 'tool_use', id: 'tu_1', name: 'get_step', input: { step: 2 } },
+        ],
+      },
+    ],
+  ]);
+  const ev = await events(await runAgent(input({ level: 'deep' }), d, new AbortController().signal));
+  assertEquals(
+    ev.map((e) => e.type),
+    ['start', 'delta', 'delta', 'card', 'tool_input', 'done'],
+  );
+  assertEquals(ev[3], { type: 'card', cardId: 'tu_1', tool: 'get_step' });
+  assertEquals(ev[4], { type: 'tool_input', cardId: 'tu_1', input: { step: 2 } });
+  const done = ev[5]!;
+  assertEquals(done.stopReason, 'tool_use');
+  assertEquals(done.usage, { input: 30, output: 12 });
+  assert(typeof done.run === 'string');
+  // Le jeton désigne la demande, la démo et le modèle retenu
+  const c = await verifyRun(String(done.run), SECRET, NOW);
+  assertEquals([c?.r, c?.d, c?.mo, c?.l], ['run-1', DEMO, 'claude-sonnet-5-5', 'deep']);
+  assertEquals([seen[0]!.effort, seen[0]!.maxTokens], ['high', 16000]);
+  assertEquals(log, ['reserve deep ask', 'commit 30/12']);
+  // Jamais le modèle dans les événements (§2.1)
+  assert(!JSON.stringify(ev).includes('claude-sonnet'));
+});
+
+Deno.test(
+  'agent : tour suivant avec le jeton ; jeton falsifié, autre démo, autre personne refusés',
+  async () => {
+    const c = {
+      r: 'run-9',
+      w: WS,
+      d: DEMO,
+      u: USER,
+      l: 'fast' as const,
+      m: 'ask' as const,
+      mo: 'mx',
+      e: NOW + 60_000,
+    };
+    const run = await signRun(c, SECRET);
+    const ok = deps([[text('Fini.'), stop('end_turn', [{ type: 'text', text: 'Fini.' }])]]);
+    const ev = await events(await runAgent(input({ run }), ok.d, new AbortController().signal));
+    // Pas de nouvelle réservation ; un tour compté ; fin de la demande ; pas de « start » ni de jeton
+    assertEquals(ok.log, ['turn run-9', 'commit 10/5', 'end run-9 done false']);
+    assertEquals(
+      ev.map((e) => e.type),
+      ['delta', 'done'],
+    );
+    assertEquals(ev[1]!.run, undefined);
+    assertEquals(ok.seen[0]!.model, 'mx');
+    const bad = deps([]);
+    assertEquals(
+      await runAgent(input({ run: run.replace(/.$/, 'x') }), bad.d, new AbortController().signal),
+      {
+        status: 403,
+        body: { error: 'RUN_TOKEN' },
+      },
+    );
+    assertEquals(
+      await runAgent(
+        input({ run, demo: '00000000-0000-4000-8000-0000000000d2' }),
+        bad.d,
+        new AbortController().signal,
+      ),
+      { status: 403, body: { error: 'OUT_OF_SCOPE' } },
+    );
+    assertEquals(
+      await runAgent(
+        input({ run, user: '00000000-0000-4000-8000-0000000000u2' }),
+        bad.d,
+        new AbortController().signal,
+      ),
+      { status: 403, body: { error: 'RUN_TOKEN' } },
+    );
+    assertEquals(bad.log, []);
+  },
+);
+
+Deno.test('agent : RUN_ACTIVE, RUN_LIMIT, quota et démo hors de l’espace avant tout flux', async () => {
+  const reserve = (code: string) => async () => {
+    throw new Error(code);
+  };
+  for (const [code, status] of [
+    ['RUN_ACTIVE', 409],
+    ['AI_QUOTA_WORKSPACE', 429],
+    ['OUT_OF_SCOPE', 403],
+    ['EFFORT', 403],
+  ] as const) {
+    const { d } = deps([], { reserve: reserve(code) });
+    assertEquals(await runAgent(input(), d, new AbortController().signal), { status, body: { error: code } });
+  }
+  const run = await signRun(
+    { r: 'run-2', w: WS, d: DEMO, u: USER, l: 'fast', m: 'ask', mo: 'm', e: NOW + 60_000 },
+    SECRET,
+  );
+  const { d } = deps([], {
+    turn: async () => {
+      throw new Error('RUN_LIMIT');
+    },
+  });
+  assertEquals(await runAgent(input({ run }), d, new AbortController().signal), {
+    status: 429,
+    body: { error: 'RUN_LIMIT' },
+  });
+});
+
+Deno.test('agent : recherche dans l’aide faite par le serveur, puis suite du tour', async () => {
+  const { d, log, seen } = deps([
+    [
+      { type: 'tool_start', id: 'tu_h', name: 'search_help' },
+      stop('tool_use', [
+        { type: 'tool_use', id: 'tu_h', name: 'search_help', input: { query: 'partager le lien' } },
+      ]),
+    ],
+    [text('Ouvrez **Partager**.'), stop('end_turn', [{ type: 'text', text: 'Ouvrez **Partager**.' }])],
+  ]);
+  const ev = await events(await runAgent(input(), d, new AbortController().signal));
+  assertEquals(
+    ev.map((e) => e.type),
+    ['start', 'search_start', 'search_end', 'delta', 'done'],
+  );
+  assertEquals(ev[2]!.articles, ['Partager une démo']);
+  // Le 2e appel reçoit le résultat de la recherche comme donnée
+  const last = seen[1]!.messages.at(-1)!;
+  assertEquals(last.role, 'user');
+  assert(String(last.content[0]!.content).includes('Ouvrez Partager'));
+  // Les tours faits ici reviennent au navigateur (`prior`), à rajouter avant le contenu final
+  assertEquals((ev[4]!.prior as unknown[]).length, 2);
+  assertEquals(log, [
+    'reserve balanced ask',
+    'commit 10/5',
+    'turn run-1',
+    'commit 10/5',
+    'end run-1 done false',
+  ]);
+  assertEquals(
+    searchHelp(CARDS, 'flou').map((c) => c.id),
+    ['flou#0'],
+  );
+  assertEquals(searchHelp(CARDS, 'a b'), []);
+});
+
+Deno.test('agent : question de précision, outil non déclaré jamais relayé', async () => {
+  const { d } = deps([
+    [
+      { type: 'tool_start', id: 'tu_x', name: 'publish_demo' },
+      { type: 'tool_start', id: 'tu_q', name: 'ask_user' },
+      stop('tool_use', [
+        { type: 'tool_use', id: 'tu_x', name: 'publish_demo', input: {} },
+        {
+          type: 'tool_use',
+          id: 'tu_q',
+          name: 'ask_user',
+          input: { question: 'Quelle étape ?', choices: ['1', '2'] },
+        },
+      ]),
+    ],
+  ]);
+  const ev = await events(await runAgent(input(), d, new AbortController().signal));
+  assertEquals(
+    ev.map((e) => e.type),
+    ['start', 'question', 'done'],
+  );
+  assertEquals(ev[1], { type: 'question', text: 'Quelle étape ?', choices: ['1', '2'] });
+  assert(!ev.some((e) => e.type === 'card'));
+});
+
+Deno.test('agent : Arrêter coupe le flux du fournisseur et termine la demande', async () => {
+  const ctrl = new AbortController();
+  const many = Array.from({ length: 50 }, (_, i) => text(`mot${i} `));
+  const { d, log } = deps([[...many, stop('end_turn', [])]], {
+    provider: async function* (_req, signal) {
+      for (const ev of many) {
+        if (signal.aborted) return;
+        await new Promise((r) => setTimeout(r, 2));
+        yield ev;
+      }
+    },
+  });
+  const reply = await runAgent(input(), d, ctrl.signal);
+  assert('stream' in reply);
+  const reader = reply.stream.getReader();
+  let n = 0;
+  while (n < 5) {
+    const r = await reader.read();
+    if (r.done) break;
+    n++;
+  }
+  ctrl.abort();
+  while (!(await reader.read()).done);
+  assert(log.includes('end run-1 stopped false'), log.join(' | '));
+  assert(!log.some((l) => l.startsWith('end run-1 done')));
+});
+
+Deno.test(
+  'agent : échec du fournisseur sans sortie au premier tour, réservation rendue ; erreur sans texte brut',
+  async () => {
+    const { d, log } = deps([], {
+      provider: async function* () {
+        await Promise.resolve();
+        throw new Error('overloaded_error: détail interne du fournisseur');
+      },
+    });
+    const ev = await events(await runAgent(input(), d, new AbortController().signal));
+    assertEquals(ev.at(-1), { type: 'error', code: 'PROVIDER', retryable: true });
+    assert(!JSON.stringify(ev).includes('détail interne'));
+    assert(log.includes('end run-1 failed true'), log.join(' | '));
+  },
+);
+
+Deno.test('agent : même liste d’outils déclarés que le cœur, pour chaque mode (parité)', async () => {
+  const reg = (await import('./agent-tools.json', { with: { type: 'json' } })).default as {
+    expectedDeclared: Record<'ask' | 'apply' | 'read', string[]>;
+  };
+  for (const mode of ['ask', 'apply', 'read'] as const)
+    assertEquals(
+      declaredTools(mode).map((t) => t.name),
+      reg.expectedDeclared[mode],
+    );
+});
+
+Deno.test(
+  'agent : historique validé, textes de la personne et résultats masqués, blocs de l’assistant intacts',
+  async () => {
+    const { cleanMessages } = await import('./agent.ts');
+    const red = (s: string) => s.replace(/\d{4}/g, '####');
+    const think = { type: 'thinking', thinking: '', signature: 'sig-1234' };
+    const got = cleanMessages(
+      [
+        { role: 'user', content: [{ type: 'text', text: 'Carte 1234' }] },
+        {
+          role: 'assistant',
+          content: [think, { type: 'tool_use', id: 't1', name: 'get_step', input: { step: 1 } }],
+        },
+        {
+          role: 'user',
+          content: [{ type: 'tool_result', tool_use_id: 't1', content: { titre: 'Code 5678' } }],
+        },
+      ],
+      red,
+    );
+    assertEquals(got?.[0]?.content[0], { type: 'text', text: 'Carte ####' });
+    assertEquals(got?.[1]?.content[0], think);
+    assertEquals(got?.[2]?.content[0], {
+      type: 'tool_result',
+      tool_use_id: 't1',
+      content: '{"titre":"Code ####"}',
+    });
+    assertEquals(cleanMessages([], red), null);
+    assertEquals(cleanMessages([{ role: 'system', content: [{ type: 'text', text: 'x' }] }], red), null);
+    assertEquals(cleanMessages([{ role: 'user', content: [{ type: 'image', source: {} }] }], red), null);
+    assertEquals(cleanMessages([{ role: 'assistant', content: [{ type: 'text', text: 'x' }] }], red), null);
+  },
+);
+
+Deno.test('agent : faux fournisseur (développement, sans clé), question puis réponse en étapes', async () => {
+  const { fakeAgentProvider } = await import('./providers/agentFake.ts');
+  const { d } = deps([], { provider: fakeAgentProvider });
+  const ev = await events(await runAgent(input(), d, new AbortController().signal));
+  const types = ev.map((e) => e.type);
+  assertEquals(types.slice(0, 3), ['start', 'search_start', 'search_end']);
+  assertEquals(types.at(-1), 'done');
+  const said = ev
+    .filter((e) => e.type === 'delta')
+    .map((e) => e.text)
+    .join('');
+  assert(said.includes('**Partager**') && said.includes('1. '), said);
+});
