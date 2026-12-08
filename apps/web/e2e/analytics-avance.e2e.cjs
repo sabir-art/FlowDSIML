@@ -74,6 +74,17 @@ const live = (n) => ({
     await page.waitForTimeout(250);
     await page.screenshot({ path: `${SHOTS}/${name}${sfx}.png` });
   };
+  // L19 : écart entre la barre de filtres et le contenu de l'onglet, et ce qui les sépare
+  const filterGap = () =>
+    page.evaluate(() => {
+      const bar = document.querySelector('.an-toolbar');
+      const panel = document.querySelector('[role=tabpanel]');
+      return {
+        gap: Math.round(panel.getBoundingClientRect().top - bar.getBoundingClientRect().bottom),
+        rule: parseFloat(getComputedStyle(bar).marginBottom),
+        between: panel.previousElementSibling === bar ? 0 : 1,
+      };
+    });
   const state = seed();
   state.live = live(1);
   state.surveys = {
@@ -345,6 +356,18 @@ const live = (n) => ({
     rpcBody('survey_results')?.p_source === 'embed' && rpcBody('choice_results')?.p_source === 'embed',
     'source « Intégration » : sondages et choix relus avec p_source = embed',
   );
+  {
+    await page.getByRole('heading', { name: 'Test A/B · étape 3' }).waitFor();
+    const g = await filterGap();
+    ok(
+      g.between === 0 && g.gap === g.rule,
+      `sondages, source active : rien entre la barre de filtres et le contenu, écart de la règle commune .an-toolbar (${JSON.stringify(g)})`,
+    );
+    if (SHOTS) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await shot('l19-source-sondages');
+    }
+  }
   await page.getByRole('button', { name: /^Source/ }).click();
   await page.getByRole('menuitem', { name: 'Toutes les sources' }).click();
   // L'onglet se relit : on attend son contenu avant la suite
@@ -412,6 +435,17 @@ const live = (n) => ({
     segBody?.p_source === 'embed' && segBody?.p_demo === null,
     `segments : compteur filtré par la source (${JSON.stringify(segBody)})`,
   );
+  {
+    const g = await filterGap();
+    ok(
+      g.between === 0 && g.gap === g.rule,
+      `segments, source active : rien entre la barre de filtres et le contenu, écart de la règle commune .an-toolbar (${JSON.stringify(g)})`,
+    );
+    if (SHOTS) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await shot('l19-source-segments');
+    }
+  }
   await page.getByRole('button', { name: /^Source/ }).click();
   await page.getByRole('menuitem', { name: 'Toutes les sources' }).click();
   await page.getByText('766 visiteurs correspondent').waitFor({ timeout: 3000 });

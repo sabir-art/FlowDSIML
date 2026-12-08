@@ -6,6 +6,7 @@ export { StatusBadge, type StatusTone } from './statusbadge';
 export { Select } from './select';
 export type { SelectProps, SelectOption, SelectChangeEvent } from './select';
 export { computePosition, getPortal, VIEWPORT_MARGIN } from './floating';
+export { usePopover } from './usePopover';
 export type { Placement, Rect } from './floating';
 export { Composer } from './composer';
 export type { ComposerProps, ComposerInputProps } from './composer';

@@ -1,4 +1,6 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { getPortal, usePopover } from '@flowdsiml/ui';
 import { useTranslation } from 'react-i18next';
 import {
   AudioLines,
@@ -78,6 +80,14 @@ export function VideoTimeline({
   const { t } = useTranslation();
   const id = useId();
   const [keysOpen, setKeysOpen] = useState(false);
+  // §3 : les raccourcis s'ouvrent dans un popover (portail), la frise ne bouge pas
+  const keysBtn = useRef<HTMLButtonElement>(null);
+  const keysPop = useRef<HTMLDivElement>(null);
+  const closeKeys = useCallback((focus: boolean) => {
+    setKeysOpen(false);
+    if (focus) keysBtn.current?.focus();
+  }, []);
+  const keysPlace = usePopover(keysOpen, keysBtn, keysPop, closeKeys, 'bottom-end');
   const pct = (ms: number) => `${(Math.max(0, Math.min(dur, ms)) / Math.max(1, dur)) * 100}%`;
   // Segments conservés (entre les coupes), titrés par la pause qui y tombe
   const segs: Array<{ from: number; to: number }> = [];
@@ -137,6 +147,7 @@ export function VideoTimeline({
         )}
         {/* §3 : les raccourcis passent derrière un bouton (au lieu d'une ligne de texte sous la frise) */}
         <button
+          ref={keysBtn}
           type="button"
           className="btn btn-ghost btn-sm vd-keys-btn"
           aria-expanded={keysOpen}
@@ -147,11 +158,21 @@ export function VideoTimeline({
           {t('editor.video.shortcuts')}
         </button>
       </div>
-      {keysOpen && (
-        <p className="help vd-keys" id={`${id}-keys`}>
-          {t('editor.video.keys')}
-        </p>
-      )}
+      {keysOpen &&
+        createPortal(
+          <div
+            ref={keysPop}
+            id={`${id}-keys`}
+            className="fd-pop vd-keys"
+            role="dialog"
+            aria-label={t('editor.video.shortcuts')}
+            style={keysPlace.style}
+            data-ready={keysPlace.ready || undefined}
+          >
+            <p>{t('editor.video.keys')}</p>
+          </div>,
+          getPortal(keysBtn.current),
+        )}
       <div
         className={`vd-tracks${cam ? ' has-cam' : ''}${cam && !cam.show ? ' cam-off' : ''}`}
         tabIndex={0}
