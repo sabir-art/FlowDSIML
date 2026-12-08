@@ -531,8 +531,8 @@ export const htmlStepSchema = z.object({
     .default([])
     .catch([]),
   /**
-   * Sandbox v2 : enregistrement rejouable (document, scripts, réponses) et identifiants des scripts gardés
-   * par l'auteur. Absent : page inerte (défaut).
+   * Enregistrement rejouable (document, scripts, réponses), démos guidées comprises (D16). `keep` : ancien
+   * choix de l'auteur, ignoré à la lecture (tous les scripts s'exécutent). Absent : page inerte (défaut).
    */
   live: z
     .object({ url: z.string(), keep: z.array(z.string().max(8)).max(200).default([]) })
