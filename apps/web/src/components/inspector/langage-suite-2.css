@@ -1,0 +1,195 @@
+/* ===== Actions : jamais remplies comme un champ ; secondaire = contour 1 px (.btn.line) ===== */
+:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line),
+:root .btn.line {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fd-color-text);
+  box-shadow: inset 0 0 0 1px var(--fd-insp-action-line);
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line):not(:disabled):hover,
+:root .btn.line:not(:disabled):hover {
+  background: var(--fd-insp-fill);
+}
+/* Sur une carte remplie, contour plus soutenu (WCAG 1.4.11, 3:1) */
+:root .mk :is(.ed-tool, .blurm-side) :is(.insp-card, .insp-li, .card, .li) :is(.btn-secondary, .btn.line) {
+  box-shadow: inset 0 0 0 1px var(--fd-insp-action-line-on-fill);
+}
+:root
+  .mk
+  :is(.ed-tool, .blurm-side)
+  :is(.insp-card, .insp-li, .card, .li)
+  :is(.btn-secondary, .btn.line):not(:disabled):hover {
+  background: var(--fd-insp-fill-hover);
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.btn-secondary, .btn.line):focus-visible,
+:root .btn.line:focus-visible {
+  /* FIELD-01 : bordure prune et trait intérieur, aucune ombre extérieure */
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-primary);
+}
+
+/* ===== Champs remplis, sans contour (Similarité) ; FIELD-01 au focus ; trait rouge en erreur ===== */
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel):not(.btn) {
+  border-color: transparent;
+  background: var(--fd-insp-fill);
+  font-weight: 500;
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .fd-input, .fd-sel):not(.btn, textarea) {
+  height: var(--fd-insp-row);
+  min-height: var(--fd-insp-row);
+  border-radius: var(--fd-radius-control-sm);
+  font-size: 13px;
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel):not(.btn, :disabled):hover {
+  background: var(--fd-insp-fill-hover);
+}
+/* « Ajouter une règle » : 12 px sous la dernière règle (8 de l'écart + 4) */
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec > .btn.line {
+  margin-top: 4px;
+}
+:root .mk .ed-tool .ai-preview .ai-actions > .btn {
+  flex: 1;
+  justify-content: center;
+}
+:root .mk .ed-tool .voice-sec .vo-fresh__main > .btn {
+  flex: 1;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 8px;
+  font: 600 12px var(--fd-font-sans);
+}
+:root .mk .ed-tool .ab-row > .btn {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  font: 600 12px var(--fd-font-sans);
+}
+:root .mk .ed-tool .sec.sec--list > .insp-list + .btn {
+  margin-top: 12px;
+}
+:root .mk .ed-tool .ai-as-msg .ai-actions > .btn {
+  height: 28px;
+  min-height: 28px;
+}
+/* Points d'intérêt : « Ajouter un hotspot » à 32 px (recette du lot 4) */
+:root .mk .ed-tool .sec--list > .btn.line {
+  min-height: 32px;
+  height: 32px;
+}
+/* Actions à contour (.btn.line) : le contour est l'ombre intérieure ; sans bordure transparente, il fait toute la
+   hauteur du bouton (32 px visibles, et non 30) */
+:root .mk :is(.ed-tool, .blurm-side) .btn.line {
+  border-width: 0;
+}
+/* Carte « Nouvelle voix » : les deux actions sans bordure, à parts égales */
+:root .mk .ed-tool .voice-sec .vo-fresh__main > .btn {
+  border-width: 0;
+}
+/* Retours 24/11 §3.1 : « Importer… » et « Choisir dans la médiathèque » sous le logo, au format .btn.sm de la
+   planche (12 px, 10 px de marge intérieure) : le libellé complet tient dans la colonne */
+:root .mk .ed-tool .logo-block__acts--stack > .btn {
+  padding-inline: 10px;
+  font-size: 12px;
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input):focus {
+  /* FIELD-01 : un seul indicateur, bordure prune et trait intérieur de 1 px ; le fond ne change pas */
+  outline: none;
+  border-color: var(--fd-color-primary);
+  background: var(--fd-insp-fill);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+/* Interrupteur sous un segmenté : 8 px d'écart */
+:root .mk :is(.ed-tool, .blurm-side) .segmented + .fd-switch {
+  margin-top: 8px;
+}
+/* Interrupteur (Fitts) : ligne entière de 32 px, libellé de 13 px comme les autres lignes */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch {
+  min-height: 32px;
+  font-size: 13px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .field + .fd-switch {
+  margin-top: 4px;
+}
+/* Interrupteur : libellé et aide « ? » sur une ligne */
+:root .mk .ed-tool .fd-switch__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Libellé d'un interrupteur : 12 px, couleur des libellés de ligne (C5). L'état d'un lien externe (R2 de L49,
+   .xlinks-switch) garde ses 13 px en text-muted */
+:root .mk .ed-tool .fd-switch:not(.xlinks-switch) .fd-switch__text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fd-insp-label);
+}
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch__help {
+  margin-left: 0;
+}
+
+/* Recette du lot 5 : interrupteur éteint et désactivé, piste gris clair (clair et sombre) ; l'interrupteur
+   allumé et désactivé garde sa piste grise (L41 étape 5) */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch input:not(:checked) + .fd-switch__track,
+:root .mk :is(.ed-tool, .blurm-side) .switch input:not(:checked) + span {
+  opacity: 1;
+  background: var(--fd-insp-fill-hover);
+}
+/* Bouton de l'interrupteur éteint : blanc, avec un léger trait pour rester visible sur le gris clair */
+:root .mk :is(.ed-tool, .blurm-side) .fd-switch input:not(:checked) + .fd-switch__track::after,
+:root .mk :is(.ed-tool, .blurm-side) .switch input:not(:checked) + span::after {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.24);
+}
+/* Liste de langue : le drapeau posé dans le champ, à gauche du nom (planche v1.1) */
+:root .mk .ed-tool .insp-flagsel {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+:root .mk .ed-tool .insp-flagsel select,
+:root .mk .ed-tool .insp-flagsel .fd-sel {
+  padding-left: 36px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-then .is-invalid {
+  background: var(--fd-insp-fill);
+  color: var(--fd-insp-meta);
+  box-shadow: inset 0 0 0 1px var(--fd-color-danger);
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.input, .textarea, .fd-input, .fd-sel)[aria-invalid='true'] {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--fd-color-danger);
+}
+/* Liste sans valeur (« Aucun ») : texte gris, comme un texte indicatif (planche v1.1) */
+:root .mk .ed-tool .fd-sel.is-empty {
+  /* gris des libellés : 4,5:1 sur le fond du champ, aussi au survol et liste ouverte (COMP-01) */
+  color: var(--fd-insp-label);
+}
+/* L46 (maquette 2c1577f5) : Suite du parcours, « Si » suivi de la variable en pastille (icône « { } », nom seul) */
+:root .mk .ed-tool .nr-src.is-var .fd-sel__icon {
+  display: none;
+}
+:root .mk .ed-tool .nr-src.is-var .fd-sel__value {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  min-width: 0;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+:root .mk .ed-tool .nr-src.is-var .fd-sel__value::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1'/%3E%3Cpath d='M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1'/%3E%3Cpath d='M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}

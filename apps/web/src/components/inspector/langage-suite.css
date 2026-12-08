@@ -1,0 +1,58 @@
+:root .mk :is(.ed-tool__body, .blurm-side) .fd-btn--icon,
+:root .mk .ed-tool__head .btn-icon,
+:root .mk :is(.ed-tool, .blurm-side) .btn-icon {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-head .fd-btn {
+  width: 28px;
+  height: 28px;
+  margin: -2px -4px -2px 0;
+  color: var(--fd-insp-meta);
+}
+:root .mk :is(.ed-tool, .blurm-side) .segmented {
+  background: var(--fd-insp-fill);
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button {
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--fd-insp-label);
+}
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button[aria-checked='true'],
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button[aria-pressed='true'],
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button[aria-selected='true'],
+:root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button.is-active {
+  background: var(--fd-insp-fill-on);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .crop-panel .segmented {
+  display: flex;
+  width: 100%;
+}
+:root .mk .ed-tool .crop-panel .segmented > button {
+  flex: 1;
+}
+/* Segmentés à texte : libellé centré dans son option (planche v1.1) */
+:root .mk :is(.ed-tool, .blurm-side) .segmented > button {
+  justify-content: center;
+  text-align: center;
+}
+/* Segmenté : conteneur de 32 px rempli, retrait de 2 px, options de 28 px ; option choisie en fill-on */
+:root .mk :is(.ed-tool, .blurm-side) .fd-segmented,
+:root .mk :is(.ed-tool, .blurm-side) .segmented {
+  min-height: 32px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .frame-seg > button {
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: 12px;
+}

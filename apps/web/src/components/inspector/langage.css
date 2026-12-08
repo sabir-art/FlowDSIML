@@ -1,0 +1,259 @@
+/*
+ * INSPECTOR-01 v1.1 (docs/ux/specs/inspector-01.md, décision du client du 26/11) : langage commun des panneaux de
+ * droite de l'éditeur. Une seule feuille, appliquée à TOUS les panneaux du rail (.ed-tool) : jetons, en-tête,
+ * sections, lignes « libellé | contrôle », champs remplis sans contour, actions à contour (.btn.line), cibles de 28 px.
+ * Les structures propres à un panneau (aperçus, région « Synthèse », sections repliées…) sont des composants de
+ * components/inspector/. Règles d'écart (Proximité) : 4 px entre deux lignes d'un groupe, 8 px du titre de section à
+ * son contenu, 12 px d'un groupe à son action, 25 px entre deux sections (12 + filet + 12).
+ */
+
+/* ===== Jetons (alias des couleurs générées dans packages/ui/src/tokens.ts) ===== */
+:root {
+  --fd-insp-bg: var(--fd-color-insp-bg);
+  --fd-insp-fill: var(--fd-color-insp-fill);
+  --fd-insp-fill-hover: var(--fd-color-insp-fill-hover);
+  --fd-insp-fill-on: var(--fd-color-insp-fill-on);
+  --fd-insp-sep: var(--fd-color-insp-sep);
+  --fd-insp-label: var(--fd-color-insp-label);
+  --fd-insp-meta: var(--fd-color-insp-meta);
+  --fd-insp-action-line: var(--fd-color-insp-action-line);
+  --fd-insp-action-line-on-fill: var(--fd-color-insp-action-line-on-fill);
+  --fd-insp-label-w: 92px;
+  --fd-insp-row: 32px;
+}
+:root .mk .ed-tool__head h2 {
+  font: 650 14px var(--fd-font-sans);
+}
+/* Retour ‹ d'un sous-objet (Jakob) : 28 px, collé au titre, l'en-tête garde son retrait de 16 px à l'œil */
+:root .mk .ed-tool__back {
+  width: 28px;
+  height: 28px;
+  margin-left: -8px;
+  margin-right: -6px;
+}
+/* Texte alt. : champ d'une ligne */
+:root .mk .ed-tool #st-alt {
+  min-height: 0;
+  height: 32px;
+  field-sizing: fixed;
+}
+/* Menu ⋯ de l'objet, avant la croix de l'en-tête */
+:root .mk .ed-tool__menu {
+  display: inline-flex;
+  margin-left: auto;
+}
+:root .mk .ed-tool__menu:empty {
+  display: none;
+}
+/* Titre de section : 24 px, 12 px demi-gras, couleur du texte, sans capitales ; 8 px jusqu'au contenu */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin: 0 0 8px;
+  font: 650 12px / 1.3 var(--fd-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fd-color-text);
+}
+/* Voix off : dans son propre panneau, le titre « Voix off » est déjà celui de l'en-tête (Jakob) ; il reste dans le
+   panneau d'un hotspot, où la voix est une section parmi d'autres */
+:root .mk .ed-tool[data-tool-panel='voice'] .voice-sec > .sec-title {
+  display: none;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec > .sec-title {
+  margin: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-else > .sec-title {
+  margin-bottom: 8px;
+}
+:root .mk .ed-tool .fmt-sec > .sec-title {
+  margin-bottom: 0;
+}
+/* Titres de section : l'aide « ? » suit le titre */
+:root .mk .ed-tool:is([data-tool-panel='step'], [data-tool-panel='hotspots']) .sec-title {
+  justify-content: flex-start;
+}
+/* Notes de l'étape : titre à la casse normale, « Privées » à droite */
+:root .mk .ed-tool .notes-sec .sec-title {
+  letter-spacing: 0;
+}
+:root .mk .ed-tool .sec.sec--list > .sec-title {
+  margin-bottom: 8px;
+}
+:root .mk .ed-tool .cta-fields > .insp-cta-preview + .sec-title {
+  margin: 12px -16px 8px;
+  padding: 12px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+
+/* Planche v1.1 : l'aide « ? » suit toujours le titre de section ; portée et compte à droite */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
+  justify-content: flex-start;
+}
+:root .mk .ed-tool .sty-sec > .sec-title {
+  min-height: 24px;
+}
+/* « ? » à 4 px du libellé, partout (titres de section, lignes, interrupteurs) */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title {
+  gap: 4px;
+}
+/* Design : « + » de Style centré sur le titre de section */
+:root .mk .ed-tool .sty-sec > .sec-title {
+  align-items: center;
+  height: 24px;
+}
+
+/* Fitts : un lien d'action du panneau (« Afficher sur toutes les étapes »…) a une cible de 28 px */
+:root .mk :is(.ed-tool, .blurm-side) .link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+:root .mk .ed-tool .st-bubble__meta .link-button {
+  min-height: 24px;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  text-decoration: none;
+}
+:root .mk .ed-tool .st-bubble__meta .link-button:hover {
+  color: var(--fd-color-text);
+  text-decoration: underline;
+}
+/* Fitts : 28 px au moins pour « Modifier dans l'aperçu » et l'icône « { } » */
+:root .mk .ed-tool .st-bubble__meta .link-button {
+  min-height: 28px;
+}
+:root .mk .ed-tool .st-bubble__meta .link-button {
+  padding: 0;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-act > .menu > .menu-trigger {
+  width: 100%;
+  justify-content: center;
+}
+:root .mk .ed-tool[data-tool-panel='assistant'] .fd-composer__send:not(.is-stop):not(:disabled) {
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+/* Saisie sur une ligne : champ rempli, « Auto ▾ » et Envoyer dans la même ligne ; mention d'effacement dessous */
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 0 0 10px;
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__input {
+  flex: 1;
+  min-height: 32px;
+  height: 32px;
+  padding: 7px 0;
+  resize: none;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__bar {
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer__send {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  flex-direction: row;
+}
+:root .mk .ed-tool .ai-as-form .fd-composer {
+  height: 32px;
+  overflow: hidden;
+}
+:root .mk .ed-tool .ai-as-form :is(.fd-composer__bar, .fd-composer__end) {
+  min-height: 0;
+  height: 32px;
+  gap: 4px;
+}
+/* Assistant : le texte indicatif de la saisie finit par « … » quand il est coupé (recette du lot 6) */
+:root .mk .ed-tool .ai-as-form .fd-composer__input::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+:root .mk .ed-tool .vo-wave i.p {
+  background: var(--fd-color-primary);
+  opacity: 1;
+}
+:root .mk .ed-tool .st-bubble .var-rte :is(.var-rte__bar, .var-rte__add) {
+  display: none;
+}
+:root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add svg {
+  font-size: initial;
+}
+:root .mk .ed-tool .field > .var-rte--single .var-rte__add svg {
+  font-size: initial;
+}
+:root .mk .ed-tool .vo-card__txt .muted {
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .ai-as-msg .ai-preview h4 .muted {
+  font-weight: 400;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .st-bubble #st-bubble-title,
+:root .mk .ed-tool .st-bubble .var-rte--single .ProseMirror {
+  font: 650 14px / 1.4 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble .var-rte .ProseMirror {
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+}
+:root .mk .ed-tool .st-bubble .var-rte:not(.var-rte--single) .ProseMirror {
+  font: 400 13px / 1.45 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble .var-rte--single .ProseMirror {
+  font: 700 13px / 1.45 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble .var-rte:not(.var-rte--single) .ProseMirror {
+  font: 400 12.5px / 1.45 var(--fd-font-sans);
+}
+/* Test A/B : le libellé et son action sur une ligne */
+:root .mk .ed-tool .ab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+:root .mk .ed-tool .notes-sec .textarea {
+  min-height: 64px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre .fd-select__trigger,
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-pre > :is(button, select) {
+  padding-left: 30px;
+}
+/* « Par défaut » reste lu par le lecteur d'écran ; la planche ne l'affiche pas */
+:root .mk .ed-tool .sty-name .fd-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* L62 (02/12) : ligne Aperçu, la dernière de la région Synthèse (source v1-1.css, `.region .pv`) */
+:root .mk .ed-tool .insp-region .pv {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
