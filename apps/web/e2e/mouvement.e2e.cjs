@@ -451,6 +451,9 @@ function act(target) {
     page.on('pageerror', (e) => errors.push(e.message));
     await install(page, seed());
     await page.goto(`${APP}/#/demos`);
+    // Page chargée avant d'ouvrir : pendant le chargement, l'en-tête provisoire est remplacé et le bouton qui
+    // ouvre la fenêtre avec lui ; le focus ne pourrait plus y revenir (dette notée, docs/tech/dettes.md)
+    await page.getByText('Démo CRM', { exact: true }).first().waitFor();
     await page
       .getByRole('button', { name: /Nouvelle démo/ })
       .first()
