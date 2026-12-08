@@ -3,8 +3,8 @@
  * construite et chargée, envoyé depuis « Vérifier avant l'envoi », puis rouvert dans la VRAIE app avec
  * exactement ce que l'extension a envoyé (copies inertes, enregistrements vivants, étapes, réglages) :
  * éditeur (réglage « Sandbox vivant » activé), puis aperçu du lecteur, où le parcours du visiteur est joué
- * comme sur le site. Mesure la fidélité d'interaction dans le vrai lecteur et vérifie qu'aucune requête
- * de la page ne sort.
+ * comme sur le site. Mesure la fidélité d'interaction dans le vrai lecteur et vérifie qu'aucune écriture
+ * de la page ne sort (D16 : une lecture non enregistrée peut partir vers le vrai site).
  * Prérequis : app et lecteur (APP_URL, PLAYER_URL), faux Supabase de l'extension, banc, build WXT_E2E=1.
  * Usage : node e2e/banc/bout-en-bout-v2.cjs [RAPPORT=…] [SHOTS_DIR=…]
  */
@@ -71,15 +71,13 @@ async function juger(b, s, e) {
     if (/lacks the 'allow-same-origin' flag/.test(x.message)) return;
     (/about:srcdoc/.test(x.stack ?? '') ? dePage : erreurs).push(x.message);
   });
-  // Sorties : requêtes de la PAGE rejouée (cadre du lecteur), hors celles que la CSP bloque
+  // Sorties : requêtes de la PAGE rejouée (cadre du lecteur). D16 : les lectures sont permises, pas les écritures
   const vues = new Set();
-  const csp = new Set();
   ctx.on('request', (r) => {
     if (/^(data|about|blob):/.test(r.url())) return;
     const f = r.frame();
     if (f && f.parentFrame() && f.parentFrame().parentFrame()) vues.add(r);
   });
-  ctx.on('requestfailed', (r) => /csp/i.test(r.failure()?.errorText ?? '') && csp.add(r));
   await install(p, state);
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
   await p.frameLocator('.html-stage iframe').locator('body').waitFor({ timeout: 15000 });
@@ -111,8 +109,10 @@ async function juger(b, s, e) {
     res.push(r);
   }
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/v2-${s.id}-apercu.png` });
-  const sorties = [...vues].filter((r) => !csp.has(r)).map((r) => r.url());
-  ok(sorties.length === 0, `${s.nom} : aucune requête de la page vers l'extérieur (${sorties.join(', ')})`);
+  const sorties = [...vues]
+    .filter((r) => !/^(GET|HEAD)$/.test(r.method()))
+    .map((r) => `${r.method()} ${r.url()}`);
+  ok(sorties.length === 0, `${s.nom} : aucune écriture de la page vers l'extérieur (${sorties.join(', ')})`);
   ok(erreurs.length === 0, `${s.nom} : aucune erreur de l'app (${erreurs.join(' | ').slice(0, 300)})`);
   await ctx.close();
   return res;

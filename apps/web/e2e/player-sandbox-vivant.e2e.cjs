@@ -1,15 +1,15 @@
 /**
  * Sandbox v2, étape 3c : lecteur publié en mode vivant. Manifeste avec step.html.live (enregistrement
- * publié, scripts gardés) ; le lecteur rejoue les scripts dans la boîte sans sortie (buildLiveSrcdoc).
+ * publié) ; le lecteur rejoue la page et ses scripts avec la couche de compatibilité (buildLiveSrcdoc, D16).
  * Contrôles :
- *  - CSP de la page vivante (connect-src 'none', script-src par empreintes) ;
+ *  - page vivante sans CSP, adresse de base = adresse d'origine ; tous les scripts s'exécutent (D16) ;
  *  - application à page unique : liste chargée par fetch (réponse relevée sur l'AUTRE page de la démo :
  *    réponses de toute la démo), fiche par route interne ;
- *  - script bloqué par l'auteur : non exécuté ;
+ *  - lecture non enregistrée : tentée sur le vrai site (D16) ;
  *  - lien vers une page capturée : le lecteur change d'étape ; formulaire : validation, envoi (succès
  *    fictif), retour : formulaire vide (page rechargée, stockage neuf) ;
  *  - enregistrement illisible : page inerte (repli) ;
- *  - aucune requête du lecteur vers l'extérieur pendant la visite.
+ *  - aucune écriture (POST…) ne sort vers le site du client ; seule la lecture non enregistrée sort.
  * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/player-sandbox-vivant.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -47,7 +47,11 @@ const records = {
         code: `const vue = document.getElementById('vue');
           async function rendre() {
             const p = location.pathname;
-            if (p === '/app') vue.innerHTML = '<h1>Accueil</h1>';
+            if (p === '/app') {
+              vue.innerHTML = '<h1>Accueil</h1>';
+              // Lecture jamais enregistrée : tentée sur le vrai site ; en cas d'échec, la page continue
+              fetch('/api/compteur').then(r => r.json()).then(c => { vue.insertAdjacentHTML('beforeend', '<p>Clients actifs : ' + c.n + '</p>'); }).catch(() => {});
+            }
             else if (p === '/app/clients') {
               const l = await (await fetch('/api/clients')).json();
               vue.innerHTML = '<h1>Clients</h1>' + l.map(c => '<p class="carte"><a href="/app/clients/' + c.id + '" data-route>' + c.nom + '</a></p>').join('');
@@ -144,13 +148,17 @@ const ok = (c, l) => {
   p.on('pageerror', (e) => errors.push(e.message));
   // Toute requête hors du lecteur et de ses routes simulées est une sortie
   const sorties = [];
-  const csp = new Set();
   // Seules comptent les requêtes de la PAGE rejouée (le cadre), pas celles du lecteur (polices, suivi)
   ctx.on('request', (r) => {
     if (/^(data|about|blob):/.test(r.url())) return;
     if (r.frame() !== r.frame().page().mainFrame()) sorties.push(r);
   });
-  ctx.on('requestfailed', (r) => /csp/i.test(r.failure()?.errorText ?? '') && csp.add(r));
+  // Le vrai site (fictif) : seule la lecture non enregistrée y est attendue
+  await ctx.route(`${SITE}/**`, (r) =>
+    r.request().url() === `${SITE}/api/compteur` && r.request().method() === 'GET'
+      ? r.fulfill({ contentType: 'application/json', headers: cors, body: '{"n":3}' })
+      : r.abort(),
+  );
   await p.route('**/functions/v1/open-demo', (r) =>
     r.fulfill({
       contentType: 'application/json',
@@ -174,12 +182,26 @@ const ok = (c, l) => {
   const srcdoc = (await iframe.getAttribute('srcdoc')) ?? '';
   ok(
     (await iframe.getAttribute('sandbox')) === 'allow-scripts' &&
-      /connect-src 'none'/.test(srcdoc) &&
-      /script-src 'sha256-[^;]+;/.test(srcdoc) &&
-      !/unsafe-eval|script-src[^;]*https?:/.test(srcdoc),
-    'page vivante : iframe allow-scripts, CSP sans sortie, scripts par empreintes',
+      !/Content-Security-Policy/i.test(srcdoc) &&
+      srcdoc.includes(`<base href="${SITE}/app">`),
+    'page vivante : iframe allow-scripts, sans CSP, adresse de base d’origine (D16)',
   );
-  ok((await f.getByText('Discuter avec nous').count()) === 0, 'script bloqué par l’auteur : non exécuté');
+  await f
+    .getByText('Discuter avec nous')
+    .waitFor({ timeout: 3000 })
+    .catch(() => null);
+  ok(
+    (await f.getByText('Discuter avec nous').count()) === 1,
+    'tous les scripts s’exécutent, tiers compris (D16)',
+  );
+  await f
+    .getByText('Clients actifs : 3')
+    .waitFor({ timeout: 4000 })
+    .catch(() => null);
+  ok(
+    (await f.getByText('Clients actifs : 3').count()) === 1,
+    'lecture non enregistrée : tentée sur le vrai site',
+  );
   // Recette UX de l'étape 3 : « Zones cliquables 0 » masqué sur une page vivante (elle réagit elle-même)
   ok((await p.locator('.p-html-zones').count()) === 0, 'page vivante : pas de bouton « Zones cliquables »');
 
@@ -284,8 +306,10 @@ const ok = (c, l) => {
   );
   await ctx2.close();
 
-  const vraies = sorties.filter((r) => !csp.has(r)).map((r) => r.url());
-  ok(vraies.length === 0, `aucune requête vers l’extérieur pendant la visite (${vraies.join(', ')})`);
+  const ecritures = sorties.filter((r) => r.method() !== 'GET').map((r) => `${r.method()} ${r.url()}`);
+  ok(ecritures.length === 0, `aucune écriture ne sort vers le site du client (${ecritures.join(', ')})`);
+  const autres = sorties.map((r) => r.url()).filter((u) => u !== `${SITE}/api/compteur`);
+  ok(autres.length === 0, `seule la lecture non enregistrée sort (${autres.join(', ')})`);
   ok(errors.length === 0, `aucune erreur du lecteur (${errors.join(' | ')})`);
   await b.close();
 })();
