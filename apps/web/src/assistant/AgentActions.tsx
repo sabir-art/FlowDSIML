@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Shield } from 'lucide-react';
+import { Check, RefreshCw, Shield } from 'lucide-react';
+import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
 import type { Decision } from './useAgentRun';
 import type { PreviewLine } from './agentEdits';
@@ -97,14 +98,25 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   return step;
 }
 
-function Detail({ line }: { line: PreviewLine }) {
+/** Nom d'une variable du catalogue (pastille) ; jamais la syntaxe {{…}} montrée à l'auteur (recette UX A3a). */
+export type LabelOf = (key: string) => string | undefined;
+
+function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
   const { t } = useTranslation();
   const value = (v: string) =>
-    line.field === 'pulse'
-      ? t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
-      : line.field === 'placement'
-        ? t(`agent.act.placement.${v}`, { defaultValue: v })
-        : v || t('agent.act.empty');
+    line.field === 'pulse' ? (
+      t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
+    ) : line.field === 'placement' ? (
+      t(`agent.act.placement.${v}`, { defaultValue: v })
+    ) : v ? (
+      line.kind === 'text' ? (
+        <VarText text={v} labelOf={labelOf} />
+      ) : (
+        v
+      )
+    ) : (
+      t('agent.act.empty')
+    );
   return (
     <>
       <span className="ai-ag-muted">
@@ -121,10 +133,12 @@ function Detail({ line }: { line: PreviewLine }) {
 
 export function ActCard({
   item,
+  labelOf,
   onDecide,
   onUndo,
 }: {
   item: Act;
+  labelOf: LabelOf;
   onDecide: (cardId: string, d: Decision) => void;
   onUndo: (rows: ActRow[]) => void;
 }) {
@@ -187,7 +201,7 @@ export function ActCard({
             {open &&
               r.edit?.preview.map((l, i) => (
                 <p key={i} className="ai-ag-act__detail">
-                  <Detail line={l} />
+                  <Detail line={l} labelOf={labelOf} />
                 </p>
               ))}
           </li>
@@ -196,6 +210,7 @@ export function ActCard({
       {item.save && (
         <p className={`ai-ag-act__save is-${item.save}`}>
           {item.save === 'saved' && <Check aria-hidden="true" />}
+          {item.save === 'retry' && <RefreshCw aria-hidden="true" />}
           {t(`agent.act.save.${item.save}`)}
         </p>
       )}
