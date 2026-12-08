@@ -6,7 +6,7 @@
  * serverExport.test.ts échoue si le fichier n'est plus à jour ; `UPDATE_AGENT_TOOLS=1 pnpm vitest run serverExport`
  * le régénère.
  */
-import { AGENT_TOOLS } from './tools';
+import { AGENT_TOOLS, SHIPPED_M } from './tools';
 import { ZONES } from './zones';
 import { LEVELS } from './effort';
 import { AGENT_MODES, declaredNames } from './declare';
@@ -27,6 +27,8 @@ export function agentToolsJson() {
       description: t.description,
       input_schema: t.schema,
     })),
+    /** Modifications livrées dans le navigateur : seules celles-ci sont déclarées parmi les M (lots A3). */
+    shippedM: [...SHIPPED_M].sort(),
     /** Parité : outils déclarés pour un Éditeur, matrice par défaut, par mode (le serveur doit rendre la même liste). */
     expectedDeclared: Object.fromEntries(
       AGENT_MODES.map((m) => [m, declaredNames({ role: 'editor', mode: m })]),

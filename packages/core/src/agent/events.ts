@@ -35,7 +35,13 @@ export type AgentEvent =
   | { type: 'search_end'; articles: string[] }
   | { type: 'card'; cardId: string; tool: string; where?: string }
   /** Entrée complète d'un appel d'outil, contrôlée par le serveur (nom déclaré) ; le client valide son schéma. */
-  | { type: 'tool_input'; cardId: string; input: Record<string, unknown> }
+  | {
+      type: 'tool_input';
+      cardId: string;
+      input: Record<string, unknown>;
+      /** Refus du serveur (action hors du plan lancé, §3.1) : le client ne l'exécute pas et rend l'erreur. */
+      refused?: 'OUT_OF_PLAN';
+    }
   | { type: 'card_state'; cardId: string; state: CardState }
   | { type: 'progress'; done: number; total: number; label: string }
   | { type: 'confirm'; cardId: string; summary: string; count?: number; credits?: number }
@@ -96,7 +102,9 @@ export function parseEvent(type: string, data: unknown): AgentEvent | null {
       case 'card':
         return str(d.cardId, 64) && str(d.tool, 64) && (d.where === undefined || str(d.where, 200));
       case 'tool_input':
-        return str(d.cardId, 64) && isObj(d.input);
+        return (
+          str(d.cardId, 64) && isObj(d.input) && (d.refused === undefined || d.refused === 'OUT_OF_PLAN')
+        );
       case 'card_state':
         return str(d.cardId, 64) && CARD_STATES.includes(d.state as CardState);
       case 'progress':

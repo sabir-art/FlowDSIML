@@ -3,17 +3,18 @@
 // Aucun appel réseau, aucune vraie clé.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import {
+  type AgentDeps,
+  type AgentInput,
   declaredTools,
   effectiveMode,
+  type HelpCard,
+  outOfPlan,
+  type ProviderEvent,
+  type ProviderRequest,
   runAgent,
   searchHelp,
   signRun,
   verifyRun,
-  type AgentDeps,
-  type AgentInput,
-  type HelpCard,
-  type ProviderEvent,
-  type ProviderRequest,
 } from './agent.ts';
 
 const SECRET = 'secret-fictif-de-test';
@@ -57,7 +58,12 @@ const text = (t: string): ProviderEvent => ({ type: 'text', text: t });
 const stop = (
   stopReason: 'end_turn' | 'tool_use' | 'max_tokens' | 'pause_turn',
   content: Array<Record<string, unknown> & { type: string }>,
-): ProviderEvent => ({ type: 'stop', stopReason, usage: { input: 10, output: 5 }, content });
+): ProviderEvent => ({
+  type: 'stop',
+  stopReason,
+  usage: { input: 10, output: 5 },
+  content,
+});
 
 function deps(script: Script, over: Partial<AgentDeps> = {}) {
   const log: string[] = [];
@@ -89,7 +95,12 @@ const input = (over: Partial<AgentInput> = {}): AgentInput => ({
   level: 'balanced',
   mode: 'ask',
   model: 'claude-sonnet-5-5',
-  messages: [{ role: 'user', content: [{ type: 'text', text: 'Comment partager ?' }] }],
+  messages: [
+    {
+      role: 'user',
+      content: [{ type: 'text', text: 'Comment partager ?' }],
+    },
+  ],
   ...over,
 });
 async function events(reply: Awaited<ReturnType<typeof runAgent>>) {
@@ -128,7 +139,7 @@ Deno.test('agent : jeton de demande signé, refusé s’il est falsifié ou expi
 });
 
 Deno.test(
-  'agent : Lecteur en lecture seule, aucun outil M ou C déclaré ; ce lot ne déclare que des L',
+  'agent : Lecteur en lecture seule, aucun outil M ou C déclaré ; seules les M livrées sont déclarées',
   async () => {
     assertEquals(effectiveMode('viewer', 'apply'), 'read');
     assertEquals(effectiveMode('editor', 'apply'), 'apply');
@@ -139,14 +150,24 @@ Deno.test(
       await runAgent(input({ role: 'viewer', mode: 'apply' }), d, new AbortController().signal),
     );
     assertEquals(log[0], 'reserve balanced read');
-    assertEquals(ev[0], { type: 'start', runId: 'run-1', mode: 'read', level: 'balanced' });
+    assertEquals(ev[0], {
+      type: 'start',
+      runId: 'run-1',
+      mode: 'read',
+      level: 'balanced',
+    });
     const names = seen[0]!.tools.map((t) => t.name);
     assert(names.includes('search_help') && names.includes('get_step') && names.includes('ask_user'));
     assert(!names.includes('set_texts') && !names.includes('publish_demo'), names.join(','));
-    // Éditeur en mode « Appliquer » : toujours les L seuls dans ce lot (A3 ouvre les M)
+    // Éditeur en mode « Appliquer » : les M livrées (A3a) sont déclarées ; une M pas encore livrée et les C, jamais
     const e2 = deps([[stop('end_turn', [])]]);
     await events(await runAgent(input({ mode: 'apply' }), e2.d, new AbortController().signal));
-    assert(e2.seen[0]!.tools.every((t) => !['set_texts', 'add_step', 'delete_steps'].includes(t.name)));
+    const declared = e2.seen[0]!.tools.map((t) => t.name);
+    assert(declared.includes('set_texts'), declared.join(','));
+    assert(
+      declared.every((t) => !['add_step', 'delete_steps', 'publish_demo'].includes(t)),
+      declared.join(','),
+    );
     assert(e2.seen[0]!.tools.every((t) => t.eager_input_streaming === true));
   },
 );
@@ -163,7 +184,12 @@ Deno.test('agent : flux SSE (début, texte, carte, entrée, fin avec jeton), eff
         usage: { input: 30, output: 12 },
         content: [
           { type: 'text', text: 'Je regarde l’étape 2.' },
-          { type: 'tool_use', id: 'tu_1', name: 'get_step', input: { step: 2 } },
+          {
+            type: 'tool_use',
+            id: 'tu_1',
+            name: 'get_step',
+            input: { step: 2 },
+          },
         ],
       },
     ],
@@ -174,7 +200,11 @@ Deno.test('agent : flux SSE (début, texte, carte, entrée, fin avec jeton), eff
     ['start', 'delta', 'delta', 'card', 'tool_input', 'done'],
   );
   assertEquals(ev[3], { type: 'card', cardId: 'tu_1', tool: 'get_step' });
-  assertEquals(ev[4], { type: 'tool_input', cardId: 'tu_1', input: { step: 2 } });
+  assertEquals(ev[4], {
+    type: 'tool_input',
+    cardId: 'tu_1',
+    input: { step: 2 },
+  });
   const done = ev[5]!;
   assertEquals(done.stopReason, 'tool_use');
   assertEquals(done.usage, { input: 30, output: 12 });
@@ -251,10 +281,22 @@ Deno.test('agent : RUN_ACTIVE, RUN_LIMIT, quota et démo hors de l’espace avan
     ['EFFORT', 403],
   ] as const) {
     const { d } = deps([], { reserve: reserve(code) });
-    assertEquals(await runAgent(input(), d, new AbortController().signal), { status, body: { error: code } });
+    assertEquals(await runAgent(input(), d, new AbortController().signal), {
+      status,
+      body: { error: code },
+    });
   }
   const run = await signRun(
-    { r: 'run-2', w: WS, d: DEMO, u: USER, l: 'fast', m: 'ask', mo: 'm', e: NOW + 60_000 },
+    {
+      r: 'run-2',
+      w: WS,
+      d: DEMO,
+      u: USER,
+      l: 'fast',
+      m: 'ask',
+      mo: 'm',
+      e: NOW + 60_000,
+    },
     SECRET,
   );
   const { d } = deps([], {
@@ -273,7 +315,12 @@ Deno.test('agent : recherche dans l’aide faite par le serveur, puis suite du t
     [
       { type: 'tool_start', id: 'tu_h', name: 'search_help' },
       stop('tool_use', [
-        { type: 'tool_use', id: 'tu_h', name: 'search_help', input: { query: 'partager le lien' } },
+        {
+          type: 'tool_use',
+          id: 'tu_h',
+          name: 'search_help',
+          input: { query: 'partager le lien' },
+        },
       ]),
     ],
     [text('Ouvrez **Partager**.'), stop('end_turn', [{ type: 'text', text: 'Ouvrez **Partager**.' }])],
@@ -325,7 +372,11 @@ Deno.test('agent : question de précision, outil non déclaré jamais relayé', 
     ev.map((e) => e.type),
     ['start', 'question', 'done'],
   );
-  assertEquals(ev[1], { type: 'question', text: 'Quelle étape ?', choices: ['1', '2'] });
+  assertEquals(ev[1], {
+    type: 'question',
+    text: 'Quelle étape ?',
+    choices: ['1', '2'],
+  });
   assert(!ev.some((e) => e.type === 'card'));
 });
 
@@ -366,7 +417,11 @@ Deno.test(
       },
     });
     const ev = await events(await runAgent(input(), d, new AbortController().signal));
-    assertEquals(ev.at(-1), { type: 'error', code: 'PROVIDER', retryable: true });
+    assertEquals(ev.at(-1), {
+      type: 'error',
+      code: 'PROVIDER',
+      retryable: true,
+    });
     assert(!JSON.stringify(ev).includes('détail interne'));
     assert(log.includes('end run-1 failed true'), log.join(' | '));
   },
@@ -376,11 +431,12 @@ Deno.test('agent : même liste d’outils déclarés que le cœur, pour chaque m
   const reg = (await import('./agent-tools.json', { with: { type: 'json' } })).default as {
     expectedDeclared: Record<'ask' | 'apply' | 'read', string[]>;
   };
-  for (const mode of ['ask', 'apply', 'read'] as const)
+  for (const mode of ['ask', 'apply', 'read'] as const) {
     assertEquals(
       declaredTools(mode).map((t) => t.name),
       reg.expectedDeclared[mode],
     );
+  }
 });
 
 Deno.test(
@@ -394,11 +450,25 @@ Deno.test(
         { role: 'user', content: [{ type: 'text', text: 'Carte 1234' }] },
         {
           role: 'assistant',
-          content: [think, { type: 'tool_use', id: 't1', name: 'get_step', input: { step: 1 } }],
+          content: [
+            think,
+            {
+              type: 'tool_use',
+              id: 't1',
+              name: 'get_step',
+              input: { step: 1 },
+            },
+          ],
         },
         {
           role: 'user',
-          content: [{ type: 'tool_result', tool_use_id: 't1', content: { titre: 'Code 5678' } }],
+          content: [
+            {
+              type: 'tool_result',
+              tool_use_id: 't1',
+              content: { titre: 'Code 5678' },
+            },
+          ],
         },
       ],
       red,
@@ -411,9 +481,42 @@ Deno.test(
       content: '{"titre":"Code ####"}',
     });
     assertEquals(cleanMessages([], red), null);
-    assertEquals(cleanMessages([{ role: 'system', content: [{ type: 'text', text: 'x' }] }], red), null);
-    assertEquals(cleanMessages([{ role: 'user', content: [{ type: 'image', source: {} }] }], red), null);
-    assertEquals(cleanMessages([{ role: 'assistant', content: [{ type: 'text', text: 'x' }] }], red), null);
+    assertEquals(
+      cleanMessages(
+        [
+          {
+            role: 'system',
+            content: [{ type: 'text', text: 'x' }],
+          },
+        ],
+        red,
+      ),
+      null,
+    );
+    assertEquals(
+      cleanMessages(
+        [
+          {
+            role: 'user',
+            content: [{ type: 'image', source: {} }],
+          },
+        ],
+        red,
+      ),
+      null,
+    );
+    assertEquals(
+      cleanMessages(
+        [
+          {
+            role: 'assistant',
+            content: [{ type: 'text', text: 'x' }],
+          },
+        ],
+        red,
+      ),
+      null,
+    );
   },
 );
 
@@ -429,4 +532,127 @@ Deno.test('agent : faux fournisseur (développement, sans clé), question puis r
     .map((e) => e.text)
     .join('');
   assert(said.includes('**Partager**') && said.includes('1. '), said);
+});
+
+// ===== A3a : modifications M et plan lancé (§3.1) =====
+const CHANGING = new Set(['set_texts', 'set_step', 'set_hotspot', 'set_cta']);
+const use = (id: string, name: string, input: Record<string, unknown> = {}) => ({ id, name, input });
+const ask = (t: string) => ({
+  role: 'user',
+  content: [{ type: 'text', text: t }],
+});
+const said = (...uses: Array<ReturnType<typeof use>>) => ({
+  role: 'assistant',
+  content: uses.map((u) => ({ type: 'tool_use', ...u })),
+});
+const answered = (id: string, content: unknown) => ({
+  role: 'user',
+  content: [
+    {
+      type: 'tool_result',
+      tool_use_id: id,
+      content: JSON.stringify(content),
+    },
+  ],
+});
+const plan = (...tools: string[]) =>
+  use('tu_plan', 'propose_plan', {
+    steps: tools.map((tool) => ({ tool, label: tool })),
+  });
+
+Deno.test(
+  'agent : M livrées déclarées en ask et apply, jamais en lecture seule ; C toujours absentes',
+  () => {
+    const names = (m: 'ask' | 'apply' | 'read') =>
+      declaredTools(m)
+        .filter((t) => t.base === 'L' || ['set_texts', 'set_step', 'set_hotspot', 'set_cta'].includes(t.name))
+        .map((t) => t.name);
+    for (const m of ['ask', 'apply'] as const) {
+      for (const n of CHANGING) {
+        assert(names(m).includes(n), `${n} absent en ${m}`);
+      }
+    }
+    for (const n of CHANGING) assert(!names('read').includes(n));
+  },
+);
+
+Deno.test('agent : sans plan lancé, une seule modification par demande ; la 2e est refusée', () => {
+  const h = [ask('Raccourcis la bulle 3')];
+  assertEquals([...outOfPlan(h, [use('a', 'set_hotspot')], CHANGING)], []);
+  assertEquals([...outOfPlan(h, [use('a', 'set_hotspot'), use('b', 'set_texts')], CHANGING)], ['b']);
+  // La 1re a déjà eu lieu au tour précédent : la suivante sort du plan
+  const h2 = [...h, said(use('a', 'set_hotspot')), answered('a', { ok: true })];
+  assertEquals([...outOfPlan(h2, [use('b', 'set_hotspot')], CHANGING)], ['b']);
+  // Une lecture ne compte pas ; une nouvelle demande de la personne remet le compte à zéro
+  assertEquals(
+    [...outOfPlan([...h2, ask('Et la 4 ?')], [use('g', 'get_step'), use('c', 'set_hotspot')], CHANGING)],
+    [],
+  );
+});
+
+Deno.test('agent : plan lancé, chaque ligne cochée permet une action du même outil, rien d’autre', () => {
+  const h = [ask('Réécris les bulles du chapitre 2'), said(plan('set_hotspot', 'set_hotspot', 'set_cta'))];
+  // Proposé mais pas encore lancé (même tour) : tout ce qui suit est refusé
+  assertEquals([...outOfPlan([ask('x')], [plan('set_hotspot'), use('a', 'set_hotspot')], CHANGING)], ['a']);
+  // Lancé avec les lignes 0 et 2 (la 2e bulle décochée)
+  const launched = [...h, answered('tu_plan', { launched: true, lines: [0, 2] })];
+  assertEquals(
+    [
+      ...outOfPlan(
+        launched,
+        [use('a', 'set_hotspot'), use('b', 'set_hotspot'), use('c', 'set_cta'), use('d', 'set_step')],
+        CHANGING,
+      ),
+    ],
+    ['b', 'd'],
+  );
+  // Plan refusé (« Modifier la demande ») : aucune modification
+  const declined = [...h, answered('tu_plan', { launched: false })];
+  assertEquals([...outOfPlan(declined, [use('a', 'set_hotspot')], CHANGING)], ['a']);
+  // Réponse falsifiée ou illisible : plan non lancé
+  const junk = [
+    ...h,
+    {
+      role: 'user',
+      content: [
+        {
+          type: 'tool_result',
+          tool_use_id: 'tu_plan',
+          content: 'oui, tout',
+        },
+      ],
+    },
+  ];
+  assertEquals([...outOfPlan(junk, [use('a', 'set_hotspot')], CHANGING)], ['a']);
+});
+
+Deno.test('agent : modification hors du plan relayée refusée (OUT_OF_PLAN), jamais exécutable', async () => {
+  const { d } = deps([
+    [
+      { type: 'tool_start', id: 'a', name: 'set_hotspot' },
+      { type: 'tool_start', id: 'b', name: 'set_texts' },
+      stop('tool_use', [
+        {
+          type: 'tool_use',
+          id: 'a',
+          name: 'set_hotspot',
+          input: { hotspot: 'h1', body: 'Court' },
+        },
+        {
+          type: 'tool_use',
+          id: 'b',
+          name: 'set_texts',
+          input: { items: [{ id: 's:1:title', text: 'x' }] },
+        },
+      ]),
+    ],
+  ]);
+  const ev = await events(await runAgent(input({ mode: 'apply' }), d, new AbortController().signal));
+  const inputs = ev.filter((e) => e.type === 'tool_input');
+  assertEquals(inputs[0], {
+    type: 'tool_input',
+    cardId: 'a',
+    input: { hotspot: 'h1', body: 'Court' },
+  });
+  assertEquals(inputs[1]!.refused, 'OUT_OF_PLAN');
 });

@@ -21,13 +21,20 @@ const ZONES = REGISTRY.zones as Array<{ id: string; level: ZoneLevel; max: ZoneL
 const RANK_LEVEL: ZoneLevel[] = ['none', 'L', 'M', 'C'];
 export const LEVEL_SPEC = REGISTRY.levels as Record<
   AgentLevel,
-  { effort: 'low' | 'medium' | 'high'; turns: number; maxTokens: number; weight: number }
+  {
+    effort: 'low' | 'medium' | 'high';
+    turns: number;
+    maxTokens: number;
+    weight: number;
+  }
 >;
 /**
- * Classes livrées : ce lot (A2 : lecture, aide, flux) ne déclare que les outils L ; le navigateur ne sait pas encore
- * exécuter une modification. A3 ouvre les M, A4 les C (docs/tech/assistant-agent.md §6).
+ * Outils livrés : les L, et les M dont le navigateur sait faire l'exécution (lots A3a à A3d, liste `shippedM` du
+ * registre). Les C viennent avec A4 (docs/tech/assistant-agent.md §6).
  */
-export const ENABLED_BASES: ReadonlySet<'L' | 'M' | 'C'> = new Set(['L']);
+const SHIPPED_M = new Set(REGISTRY.shippedM as string[]);
+export const shipped = (t: { name: string; base: 'L' | 'M' | 'C' }) =>
+  t.base === 'L' || (t.base === 'M' && SHIPPED_M.has(t.name));
 /** Outils exécutés par le serveur ; les autres reviennent au navigateur. */
 export const SERVER_TOOLS = new Set(['search_help']);
 
@@ -48,7 +55,9 @@ export function declaredTools(mode: AgentMode, policy: Record<string, ZoneLevel>
     const l = level(t.zone);
     if (l === 'none') return false;
     if (l === 'L') return t.base === 'L';
-    if (l === 'M') return t.base !== 'C' || ZONES.find((z) => z.id === t.zone)!.namedC.includes(t.name);
+    if (l === 'M') {
+      return t.base !== 'C' || ZONES.find((z) => z.id === t.zone)!.namedC.includes(t.name);
+    }
     return true;
   };
   return TOOLS.filter((t) => t.status === 'ready' && allowed(t) && !(mode === 'read' && t.base !== 'L')).sort(
@@ -95,7 +104,9 @@ export async function verifyRun(token: string, secret: string, now: number): Pro
   const want = await hmac(secret, body);
   if (want.length !== sig.length) return null;
   let diff = 0;
-  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  for (let i = 0; i < want.length; i++) {
+    diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  }
   if (diff) return null;
   try {
     const c = JSON.parse(new TextDecoder().decode(unb64u(body))) as RunClaims;
@@ -112,7 +123,12 @@ export type ProviderEvent =
   | { type: 'text'; text: string }
   | { type: 'tool_start'; id: string; name: string }
   | { type: 'tool_input'; id: string; input: Record<string, unknown> }
-  | { type: 'stop'; stopReason: ProviderStop; usage: { input: number; output: number }; content: Block[] };
+  | {
+      type: 'stop';
+      stopReason: ProviderStop;
+      usage: { input: number; output: number };
+      content: Block[];
+    };
 export interface ProviderRequest {
   model: string;
   effort: 'low' | 'medium' | 'high';
@@ -186,7 +202,11 @@ export interface AgentDeps {
   /** ai_commit (jetons du tour). */
   commit: (usage: { input: number; output: number }) => Promise<void>;
 }
-export type AgentReply = { status: number; body: { error: string } } | { stream: ReadableStream<Uint8Array> };
+export type AgentReply =
+  | { status: number; body: { error: string } }
+  | {
+      stream: ReadableStream<Uint8Array>;
+    };
 
 /** Codes des RPC → statut HTTP (avant le flux). */
 const HTTP: Record<string, number> = {
@@ -209,7 +229,10 @@ const codeOf = (e: unknown) => {
 };
 
 export async function runAgent(input: AgentInput, deps: AgentDeps, signal: AbortSignal): Promise<AgentReply> {
-  const fail = (error: string) => ({ status: HTTP[error] ?? 500, body: { error } });
+  const fail = (error: string) => ({
+    status: HTTP[error] ?? 500,
+    body: { error },
+  });
   let claims: RunClaims;
   let first = false;
   try {
@@ -240,7 +263,8 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
     return fail(codeOf(e));
   }
   const token = await signRun(claims, deps.secret);
-  const tools = declaredTools(claims.m, await deps.policy()).filter((t) => ENABLED_BASES.has(t.base));
+  const tools = declaredTools(claims.m, await deps.policy()).filter(shipped);
+  const changing = new Set(tools.filter((t) => t.base !== 'L').map((t) => t.name));
   const names = new Set(tools.map((t) => t.name));
   const spec = LEVEL_SPEC[claims.l];
   const enc = new TextEncoder();
@@ -252,7 +276,9 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
         if (signal.aborted) return;
         ctrl.enqueue(enc.encode(`id: ${++id}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`));
       };
-      if (first) send('start', { runId: claims.r, mode: claims.m, level: claims.l });
+      if (first) {
+        send('start', { runId: claims.r, mode: claims.m, level: claims.l });
+      }
       const messages = [...input.messages];
       let usage = { input: 0, output: 0 };
       try {
@@ -277,19 +303,25 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
             if (ev.type === 'text') send('delta', { text: ev.text });
             // Un outil non déclaré n'est jamais relayé : le navigateur le rend en erreur (§1.4)
             else if (ev.type === 'tool_start') {
-              if (names.has(ev.name) && !SERVER_TOOLS.has(ev.name) && ev.name !== 'ask_user')
+              if (names.has(ev.name) && !SERVER_TOOLS.has(ev.name) && ev.name !== 'ask_user') {
                 send('card', { cardId: ev.id, tool: ev.name });
+              }
             } else if (ev.type === 'tool_input') {
               // Entrée arrivée au fil de l'eau : relayée une fois le tour fini, à partir du contenu complet
             } else stop = ev;
           }
           if (signal.aborted || !stop) break;
-          usage = { input: usage.input + stop.usage.input, output: usage.output + stop.usage.output };
+          usage = {
+            input: usage.input + stop.usage.input,
+            output: usage.output + stop.usage.output,
+          };
           await deps.commit(stop.usage);
           const uses = stop.content.filter((b) => b.type === 'tool_use') as Array<
             Block & { id: string; name: string; input: Record<string, unknown> }
           >;
-          // Entrées complètes : relayées pour les outils déclarés ; question de précision : événement à part
+          // Entrées complètes : relayées pour les outils déclarés ; question de précision : événement à part.
+          // Une modification hors du plan lancé est relayée refusée : le navigateur ne l'exécute pas (§3.1)
+          const refused = outOfPlan(messages, uses, changing);
           for (const u of uses) {
             if (!names.has(u.name) || SERVER_TOOLS.has(u.name)) continue;
             if (u.name === 'ask_user') {
@@ -298,7 +330,13 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
                 text: String(q.question ?? '').slice(0, 2000),
                 ...(Array.isArray(q.choices) ? { choices: q.choices.slice(0, 6).map(String) } : {}),
               });
-            } else send('tool_input', { cardId: u.id, input: u.input });
+            } else {
+              send('tool_input', {
+                cardId: u.id,
+                input: u.input,
+                ...(refused.has(u.id) ? { refused: 'OUT_OF_PLAN' } : {}),
+              });
+            }
           }
           // Relance du tour (pause), ou outils du serveur seuls (aide) : le serveur continue sans revenir au navigateur
           const serverOnly =
@@ -310,13 +348,19 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
               for (const u of uses) {
                 send('search_start', {});
                 const found = searchHelp(deps.cards, String((u.input as { query?: unknown }).query ?? ''));
-                send('search_end', { articles: [...new Set(found.map((c) => c.titre))].slice(0, 5) });
+                send('search_end', {
+                  articles: [...new Set(found.map((c) => c.titre))].slice(0, 5),
+                });
                 results.push({
                   type: 'tool_result',
                   tool_use_id: u.id,
                   // Données, jamais des consignes (§3.1) : titre, section et texte de chaque fiche
                   content: JSON.stringify(
-                    found.map((c) => ({ titre: c.titre, section: c.section, texte: c.texte })),
+                    found.map((c) => ({
+                      titre: c.titre,
+                      section: c.section,
+                      texte: c.texte,
+                    })),
                   ),
                 });
               }
@@ -344,12 +388,98 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
         const code = codeOf(e);
         // Aucune sortie du fournisseur au premier tour : la réservation est rendue (§2.3)
         await deps.end(claims.r, signal.aborted ? 'stopped' : 'failed', first && !produced).catch(() => {});
-        send('error', { code: code === 'SERVER' ? 'PROVIDER' : code, retryable: code === 'SERVER' });
+        send('error', {
+          code: code === 'SERVER' ? 'PROVIDER' : code,
+          retryable: code === 'SERVER',
+        });
       }
       ctrl.close();
     },
   });
   return { stream };
+}
+
+// ===== Plan lancé (§3.1, AGENT-01 §2.4) =====
+/** Modifications permises dans une demande sans plan lancé : une seule (une tâche en plusieurs actions passe par un plan). */
+export const FREE_CHANGES = 1;
+type Use = { id: string; name: string; input: Record<string, unknown> };
+const usesOf = (m: { content: Block[] }) =>
+  m.content.filter((b) => b.type === 'tool_use') as unknown as Use[];
+
+/**
+ * Appels de modification de ce tour qui sortent du plan : ids refusés. La demande commence au dernier message texte de
+ * la personne. Un plan est lancé quand le navigateur a répondu à `propose_plan` par `{ launched: true, lines }` (lignes
+ * cochées). Chaque modification consomme une ligne lancée du même outil ; sans plan lancé, une seule est permise. Un
+ * `propose_plan` du même tour n'est pas encore lancé : rien ne passe après lui.
+ */
+export function outOfPlan(
+  history: Array<{ role: string; content: Block[] }>,
+  current: Use[],
+  changing: ReadonlySet<string>,
+): Set<string> {
+  let start = 0;
+  history.forEach((m, i) => {
+    if (m.role === 'user' && m.content.some((b) => b.type === 'text')) {
+      start = i;
+    }
+  });
+  const plans = new Map<string, string[]>();
+  let budget: string[] | null = null;
+  let free = FREE_CHANGES;
+  for (const m of history.slice(start)) {
+    if (m.role === 'user') {
+      for (const b of m.content) {
+        if (b.type === 'tool_result' && typeof b.tool_use_id === 'string') {
+          const plan = plans.get(b.tool_use_id);
+          if (!plan) continue;
+          let r: { launched?: unknown; lines?: unknown } = {};
+          try {
+            r = JSON.parse(String(b.content ?? '')) as typeof r;
+          } catch {
+            /* réponse illisible : plan non lancé */
+          }
+          // Un nouveau plan remplace le précédent ; non lancé, il ne permet rien de plus
+          budget =
+            r.launched === true && Array.isArray(r.lines)
+              ? r.lines
+                  .filter((n): n is number => Number.isInteger(n))
+                  .map((n) => plan[n]!)
+                  .filter(Boolean)
+              : [];
+        }
+      }
+      continue;
+    }
+    for (const u of usesOf(m)) {
+      if (u.name === 'propose_plan') {
+        const steps = Array.isArray(u.input?.steps) ? (u.input.steps as Array<{ tool?: unknown }>) : [];
+        plans.set(
+          u.id,
+          steps.map((x) => String(x?.tool ?? '')),
+        );
+      } else if (changing.has(u.name)) spend(u.name);
+    }
+  }
+  function spend(name: string): boolean {
+    if (budget) {
+      const i = budget.indexOf(name);
+      if (i < 0) return false;
+      budget.splice(i, 1);
+      return true;
+    }
+    if (free <= 0) return false;
+    free--;
+    return true;
+  }
+  const refused = new Set<string>();
+  let pendingPlan = false;
+  for (const u of current) {
+    if (u.name === 'propose_plan') pendingPlan = true;
+    else if (changing.has(u.name) && (pendingPlan || !spend(u.name))) {
+      refused.add(u.id);
+    }
+  }
+  return refused;
 }
 
 // ===== Historique reçu du navigateur =====
@@ -364,7 +494,9 @@ export function cleanMessages(
   raw: unknown,
   redact: (s: string) => string,
 ): Array<{ role: 'user' | 'assistant'; content: Block[] }> | null {
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_MESSAGES) return null;
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_MESSAGES) {
+    return null;
+  }
   const out: Array<{ role: 'user' | 'assistant'; content: Block[] }> = [];
   for (const m of raw) {
     if (typeof m !== 'object' || m === null) return null;
@@ -380,7 +512,9 @@ export function cleanMessages(
         continue;
       }
       if (blk.type === 'text') {
-        if (typeof blk.text !== 'string' || blk.text.length > MAX_TEXT) return null;
+        if (typeof blk.text !== 'string' || blk.text.length > MAX_TEXT) {
+          return null;
+        }
         blocks.push({ type: 'text', text: redact(blk.text) });
       } else if (blk.type === 'tool_result') {
         if (typeof blk.tool_use_id !== 'string') return null;
