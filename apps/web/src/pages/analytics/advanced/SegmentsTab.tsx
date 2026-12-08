@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Save } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { deleteSegment, insertSegment, segmentCount, updateSegment } from '../api';
+import type { Source } from '../analyticsShared';
 import { formatNumber } from '../../../lib/format';
 import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
@@ -13,11 +14,25 @@ import { MAX_CONDITIONS, NAME_MAX, defValid, defaultCondition, type SegmentDef }
 export type Segment = Tables<'segments'>;
 type Demos = Array<{ id: string; title: string }>;
 
-/** Nombre de visiteurs du segment sur la période (segment_count, viewer). */
-export async function countSegment(wsId: string, seg: unknown, days: number): Promise<number | null> {
+/** Filtres du haut de la page : démo et source (vides : toutes). */
+export interface SegmentScope {
+  demo: string;
+  source: Source | '';
+}
+
+/** Nombre de visiteurs du segment sur la période, la démo et la source (segment_count, viewer). */
+export async function countSegment(
+  wsId: string,
+  seg: unknown,
+  days: number,
+  scope: SegmentScope,
+): Promise<number | null> {
   const { data, error } = await segmentCount({
     p_workspace: wsId,
     p_segment: seg as never,
+    // p_demo et p_source toujours passés (null : tout) : ils désignent la signature filtrée de la base
+    p_demo: scope.demo || null,
+    p_source: scope.source || null,
     p_from: new Date(Date.now() - days * 86400_000).toISOString(),
     p_to: new Date().toISOString(),
   });
@@ -31,6 +46,8 @@ export async function countSegment(wsId: string, seg: unknown, days: number): Pr
 export function SegmentsTab({
   wsId,
   days,
+  demo,
+  source,
   demos,
   canEdit,
   initial,
@@ -40,6 +57,9 @@ export function SegmentsTab({
 }: {
   wsId: string;
   days: number;
+  /** Filtres « Démo » et « Source » du haut de la page (vides : tout). */
+  demo: string;
+  source: Source | '';
   demos: Demos;
   canEdit: boolean;
   /** Préremplissage depuis « Enregistrer comme segment ». */
@@ -70,20 +90,20 @@ export function SegmentsTab({
     if (!defValid(def)) return setCount(null);
     setCount(undefined);
     const timer = window.setTimeout(() => {
-      void countSegment(wsId, def, days).then(setCount);
+      void countSegment(wsId, def, days, { demo, source }).then(setCount);
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [wsId, def, days]);
+  }, [wsId, def, days, demo, source]);
 
   useEffect(() => {
     let off = false;
-    void Promise.all(segments.map((s) => countSegment(wsId, { id: s.id }, days))).then(
+    void Promise.all(segments.map((s) => countSegment(wsId, { id: s.id }, days, { demo, source }))).then(
       (n) => !off && setCounts(Object.fromEntries(segments.map((s, i) => [s.id, n[i] ?? null]))),
     );
     return () => {
       off = true;
     };
-  }, [wsId, segments, days]);
+  }, [wsId, segments, days, demo, source]);
 
   const conn = (i: number) =>
     i === 0

@@ -469,12 +469,6 @@ dialog.l19-drawer {
   background: var(--fd-color-surface-selected);
   color: var(--fd-color-text);
 }
-.mk .an-filter-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 12px;
-}
 /* L19-04 : modale « Ajouter un filtre » assez large pour les libellés entiers */
 .mk dialog.l19-filter {
   width: min(820px, calc(100vw - 32px));

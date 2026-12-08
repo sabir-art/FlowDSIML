@@ -325,6 +325,31 @@ const live = (n) => ({
   await pick(page.getByLabel('Démo analysée'), DEMO);
   await page.getByRole('heading', { name: 'Test A/B · étape 3' }).waitFor();
   ok(new URL(page.url().replace('#/', '')).searchParams.get('tab') === 'tests', 'onglet gardé dans l’URL');
+  // L19 : la signature filtrée est toujours appelée (p_source null : toutes les sources)
+  const rpcBody = (name) => state.calls.filter((c) => c.path === `/rest/v1/rpc/${name}`).at(-1)?.body;
+  ok(
+    ['survey_results', 'choice_results'].every(
+      (n) => rpcBody(n)?.p_demo === DEMO && rpcBody(n)?.p_source === null,
+    ),
+    `sondages et choix : toutes les sources (${JSON.stringify(rpcBody('survey_results'))})`,
+  );
+  ok(
+    (await page.getByText('Les filtres ne s’appliquent pas encore à cet onglet.').count()) === 0,
+    'plus de mention « filtres non appliqués » : la démo, la source et la période s’appliquent',
+  );
+  await page.getByRole('button', { name: /^Source/ }).click();
+  await page.getByRole('menuitem', { name: 'Intégration' }).click();
+  for (let k = 0; k < 40 && rpcBody('choice_results')?.p_source !== 'embed'; k++)
+    await page.waitForTimeout(50);
+  ok(
+    rpcBody('survey_results')?.p_source === 'embed' && rpcBody('choice_results')?.p_source === 'embed',
+    'source « Intégration » : sondages et choix relus avec p_source = embed',
+  );
+  await page.getByRole('button', { name: /^Source/ }).click();
+  await page.getByRole('menuitem', { name: 'Toutes les sources' }).click();
+  // L'onglet se relit : on attend son contenu avant la suite
+  for (let k = 0; k < 40 && rpcBody('choice_results')?.p_source !== null; k++) await page.waitForTimeout(50);
+  await page.getByRole('heading', { name: 'Test A/B · étape 3' }).waitFor();
   ok((await page.getByText('B mène de 11 points sur 412 visiteurs.').count()) === 1, 'A/B : phrase prudente');
   ok((await page.locator('.vc.best').count()) === 1, 'A/B : meilleure variante bordée');
   ok((await page.getByText('+42').count()) === 1, 'recommandation : score');
@@ -378,6 +403,19 @@ const live = (n) => ({
   await page.getByRole('radio', { name: 'Au moins une (OU)' }).click();
   await page.getByText('766 visiteurs correspondent').waitFor({ timeout: 3000 });
   ok((await page.locator('.cond .cn').nth(1).textContent()) === 'ou', 'connecteur « ou »');
+  // L19 : la source du haut s'applique au compteur (population fictive : un tiers par source)
+  await page.getByRole('button', { name: /^Source/ }).click();
+  await page.getByRole('menuitem', { name: 'Intégration' }).click();
+  await page.getByText('333 visiteurs correspondent').waitFor({ timeout: 3000 });
+  const segBody = state.calls.filter((c) => c.path === '/rest/v1/rpc/segment_count').at(-1)?.body;
+  ok(
+    segBody?.p_source === 'embed' && segBody?.p_demo === null,
+    `segments : compteur filtré par la source (${JSON.stringify(segBody)})`,
+  );
+  await page.getByRole('button', { name: /^Source/ }).click();
+  await page.getByRole('menuitem', { name: 'Toutes les sources' }).click();
+  await page.getByText('766 visiteurs correspondent').waitFor({ timeout: 3000 });
+  ok(true, 'segments : toutes les sources, compteur d’origine');
   await page.getByRole('button', { name: 'Enregistrer le segment' }).click();
   await page.getByRole('button', { name: 'Conseillers sur mobile' }).first().waitFor();
   ok(state.tables.segments.length === 1 && state.tables.segments[0].match === 'any', 'segment enregistré');
@@ -652,8 +690,8 @@ const live = (n) => ({
     await pick(page.getByLabel('Démo analysée'), DEMO);
     await page.getByRole('heading', { name: 'Test A/B · étape 3' }).waitFor();
     ok(
-      (await page.getByText('Les filtres ne s’appliquent pas encore à cet onglet.').count()) === 1,
-      'L19-03 : mention des filtres',
+      (await page.getByText('Les filtres ne s’appliquent pas encore à cet onglet.').count()) === 0,
+      'L19-03 : plus de mention des filtres (ils s’appliquent)',
     );
     await shot('l19-03-sondages-tests');
     await page.locator('.an-more').click();

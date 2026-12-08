@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { abResults, abTestsOf, choiceResults, stepPositions, surveyResults, surveyTexts } from '../api';
+import type { Source } from '../analyticsShared';
 import { formatDate, formatNumber } from '../../../lib/format';
 import { Loading } from '../../../components/guards';
 import { abOutcome, type AbCounts } from '../../editor/ab/abResult';
@@ -44,11 +45,14 @@ export function SurveysTab({
   demo,
   demos,
   days,
+  source,
   canEdit,
 }: {
   demo: string;
   demos: Array<{ id: string; title: string }>;
   days: number;
+  /** Filtre « Source » du haut de la page (vide : toutes les sources). */
+  source: Source | '';
   canEdit: boolean;
 }) {
   const { t } = useTranslation();
@@ -66,7 +70,8 @@ export function SurveysTab({
     if (!target) return;
     setRes(null);
     const from = new Date(Date.now() - days * 86400_000).toISOString();
-    const range = { p_demo: target, p_from: from, p_to: new Date().toISOString() };
+    // p_source toujours passé (null : toutes les sources) : il désigne la signature filtrée de la base
+    const range = { p_demo: target, p_source: source || null, p_from: from, p_to: new Date().toISOString() };
     void Promise.all([
       surveyResults(range),
       choiceResults(range),
@@ -84,7 +89,7 @@ export function SurveysTab({
         ),
       });
     });
-  }, [target, days]);
+  }, [target, days, source]);
 
   if (!target) return <div className="card empty">{t('analytics.adv.tests.empty')}</div>;
   const picker = !demo && (
