@@ -321,6 +321,21 @@ Deno.test('planche 3 : modèle de l’assistant (auto, Sonnet, Opus), autorisé 
   assertEquals(applyModel(buildPrompt(opus), opus).model, OPUS);
   assertEquals(MODEL_LABEL[OPUS], 'Claude Opus');
   assertThrows(() => parseRequest({ ...base, model: 'gpt' }), AiError, 'BAD_MODEL');
+  // AGENT-01 §4.3 : niveau d'effort de l'assistant (absent : Équilibré côté serveur), valeurs connues seulement
+  assertEquals(auto.effort, undefined);
+  assertEquals(parseRequest({ ...base, effort: 'deep' }).effort, 'deep');
+  assertThrows(() => parseRequest({ ...base, effort: 'high' }), AiError, 'BAD_EFFORT');
+  assertThrows(() => parseRequest({ ...base, effort: 'max' }), AiError, 'BAD_EFFORT');
+  // Les autres tâches ignorent l'effort
+  assertEquals(
+    parseRequest({
+      task: 'write_all',
+      lang: 'fr',
+      input: { items: [{ id: 'a', text: 'x' }] },
+      effort: 'deep',
+    }).effort,
+    undefined,
+  );
   assertThrows(() => applyModel(buildPrompt(opus), opus, ['sonnet']), AiError, 'MODEL_NOT_ALLOWED');
   // Les autres tâches gardent leur modèle, quoi qu'on demande
   const w = parseRequest({

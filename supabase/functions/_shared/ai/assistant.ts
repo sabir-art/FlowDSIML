@@ -28,6 +28,50 @@ export const DEFAULT_RULES: AutoRules = {
   deep: 'claude-opus-5-5',
 };
 
+/** AGENT-01 §4.3 : niveaux d'effort pris par un modèle (tous par défaut). */
+export function levelsOf(id: string): AgentLevel[] {
+  return modelById(id)?.levels ?? [...AGENT_LEVELS];
+}
+
+/** Valeur `effort` envoyée au modèle pour un niveau (copie de LEVELS dans packages/core/src/agent/effort.ts). */
+export const EFFORT_OF: Record<AgentLevel, 'low' | 'medium' | 'high'> = {
+  fast: 'low',
+  balanced: 'medium',
+  deep: 'high',
+};
+
+export const isAgentLevel = (v: unknown): v is AgentLevel =>
+  typeof v === 'string' && (AGENT_LEVELS as readonly string[]).includes(v);
+
+/**
+ * Plafond d'effort d'un espace (comme ai_reserve_run) : celui du plan, que l'espace ne peut que baisser. `by` dit
+ * qui limite, pour le motif du niveau désactivé : « plan » (« Disponible avec un plan supérieur ») ou « workspace »
+ * (« Limité par votre espace ») ; null quand rien ne limite (Approfondi permis).
+ */
+export function effortCap(
+  planMax: unknown,
+  wsMax: unknown,
+): { cap: AgentLevel; by: 'plan' | 'workspace' | null } {
+  const plan: AgentLevel = isAgentLevel(planMax) ? planMax : 'fast';
+  const ws = isAgentLevel(wsMax) && AGENT_LEVELS.indexOf(wsMax) < AGENT_LEVELS.indexOf(plan) ? wsMax : null;
+  const cap = ws ?? plan;
+  return { cap, by: cap === 'deep' ? null : ws ? 'workspace' : 'plan' };
+}
+
+/**
+ * Contrôle du niveau demandé à l'assistant : au-dessus du plafond, refusé (403 EFFORT) ; un modèle choisi qui ne
+ * prend pas ce niveau, refusé (400 EFFORT_MODEL). Avec Auto, le modèle retenu suit le niveau (autoPickLevel).
+ */
+export function effortError(
+  level: AgentLevel,
+  cap: AgentLevel,
+  model: string | null,
+): 'EFFORT' | 'EFFORT_MODEL' | null {
+  if (AGENT_LEVELS.indexOf(level) > AGENT_LEVELS.indexOf(cap)) return 'EFFORT';
+  if (model && !levelsOf(model).includes(level)) return 'EFFORT_MODEL';
+  return null;
+}
+
 /** Modèle de texte du catalogue, non retiré, dont le fournisseur a une clé. */
 export function usable(id: string, keys: ReadonlySet<Provider>, today?: string): boolean {
   const m = modelById(id);
@@ -41,7 +85,14 @@ export function menuOf(rows: AssistantRow[], keys: ReadonlySet<Provider>, today?
     .filter((r) => r.proposed && usable(r.model, keys, today))
     .map((r) => {
       const m = modelById(r.model)!;
-      return { id: r.model, label: m.label, tag: r.tag, speed: m.speed, cost: m.cost };
+      return {
+        id: r.model,
+        label: m.label,
+        tag: r.tag,
+        speed: m.speed,
+        cost: m.cost,
+        levels: levelsOf(r.model),
+      };
     });
 }
 

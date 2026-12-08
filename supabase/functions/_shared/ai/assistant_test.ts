@@ -3,6 +3,10 @@ import { assert, assertEquals } from 'jsr:@std/assert@1';
 import {
   AGENT_LEVELS,
   DEFAULT_RULES,
+  EFFORT_OF,
+  effortCap,
+  effortError,
+  levelsOf,
   autoPickLevel,
   fallbackOf,
   replacementOf,
@@ -24,8 +28,22 @@ const ALL = new Set(['anthropic', 'openai', 'elevenlabs'] as const);
 
 Deno.test('menu : proposés, utilisables, dans l’ordre, avec leur étiquette', () => {
   assertEquals(menuOf(ROWS, ALL), [
-    { id: 'claude-sonnet-5-5', label: 'Claude Sonnet', tag: 'recommended', speed: 2, cost: 2 },
-    { id: 'claude-opus-5-5', label: 'Claude Opus', tag: 'recommended', speed: 3, cost: 3 },
+    {
+      id: 'claude-sonnet-5-5',
+      label: 'Claude Sonnet',
+      tag: 'recommended',
+      speed: 2,
+      cost: 2,
+      levels: ['fast', 'balanced', 'deep'],
+    },
+    {
+      id: 'claude-opus-5-5',
+      label: 'Claude Opus',
+      tag: 'recommended',
+      speed: 3,
+      cost: 3,
+      levels: ['fast', 'balanced', 'deep'],
+    },
   ]);
   // Fournisseur sans clé : rien ; modèle inconnu du catalogue : ignoré
   assertEquals(menuOf(ROWS, new Set(['elevenlabs'] as const)), []);
@@ -341,4 +359,25 @@ Deno.test('L41 étape 5 : espace jamais réglé, un modèle proposé après sa c
     ),
     [],
   );
+});
+
+Deno.test('AGENT-01 §4.3 : niveaux d’un modèle, plafond plan ∧ espace, contrôle du niveau demandé', () => {
+  // Haiku est toujours appelé en effort faible : Rapide seulement ; Sonnet et Opus prennent les trois niveaux
+  assertEquals(levelsOf('claude-haiku-5-5'), ['fast']);
+  assertEquals(levelsOf('claude-opus-5-5'), ['fast', 'balanced', 'deep']);
+  assertEquals(EFFORT_OF, { fast: 'low', balanced: 'medium', deep: 'high' });
+  // Plafond : celui du plan, que l'espace ne peut que baisser ; motif du niveau désactivé
+  assertEquals(effortCap('deep', null), { cap: 'deep', by: null });
+  assertEquals(effortCap('balanced', undefined), { cap: 'balanced', by: 'plan' });
+  assertEquals(effortCap('deep', 'balanced'), { cap: 'balanced', by: 'workspace' });
+  assertEquals(effortCap('balanced', 'deep'), { cap: 'balanced', by: 'plan' });
+  assertEquals(effortCap('fast', 'fast'), { cap: 'fast', by: 'plan' });
+  // Valeur inconnue : le plus prudent (comme ai_reserve_run, plan sans clé → « fast »)
+  assertEquals(effortCap(undefined, 'n/a'), { cap: 'fast', by: 'plan' });
+  // Contrôle : au-dessus du plafond (403), modèle choisi qui ne prend pas le niveau (400), Auto libre
+  assertEquals(effortError('deep', 'balanced', null), 'EFFORT');
+  assertEquals(effortError('balanced', 'balanced', 'claude-haiku-5-5'), 'EFFORT_MODEL');
+  assertEquals(effortError('fast', 'balanced', 'claude-haiku-5-5'), null);
+  assertEquals(effortError('deep', 'deep', 'claude-opus-5-5'), null);
+  assertEquals(effortError('deep', 'deep', null), null);
 });
