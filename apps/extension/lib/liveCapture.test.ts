@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { collectLive, pairsOf, readableText, redactLive, type LiveFetch, type LiveRaw } from './liveCapture';
+import {
+  collectLive,
+  keptValues,
+  pairsOf,
+  readableText,
+  redactLive,
+  type LiveFetch,
+  type LiveRaw,
+} from './liveCapture';
 
 const PAGE = 'https://app.exemple.test/clients';
 const SOURCE = `<!doctype html><html><head><base href="https://app.exemple.test/">
@@ -180,5 +188,34 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
       pairs,
     );
     expect(out.html).toBe('<p>Camille Durand</p>');
+  });
+
+  it('valeur gardée : la détection automatique (e-mail, téléphone) ne la remplace pas non plus', () => {
+    const originals = {
+      p1: { original: 'camille.durand@exemple.example', masked: 'xxxxxxx.xxxxxx@xxxx.xxxxxxx' },
+      p2: { original: '06 12 34 56 78', masked: '00 00 00 00 00' },
+    };
+    const kept = new Set(['p1']);
+    const raw = {
+      url: PAGE,
+      html: '<p>camille.durand@exemple.example</p><p>06 12 34 56 78</p><p>autre@exemple.example</p>',
+      scripts: [],
+      responses: [
+        {
+          method: 'GET' as const,
+          url: `${PAGE}/api`,
+          status: 200,
+          type: 'application/json',
+          body: '{"email":"camille.durand@exemple.example"}',
+        },
+      ],
+      missing: 0,
+    };
+    const out = redactLive(raw, pairsOf(originals, kept), '', keptValues(originals, kept));
+    expect(out.html).toContain('camille.durand@exemple.example');
+    expect(out.html).not.toContain('06 12 34 56 78');
+    // Une autre adresse, jamais gardée, reste remplacée par la détection
+    expect(out.html).not.toContain('autre@exemple.example');
+    expect(JSON.parse(out.responses[0]!.body).email).toBe('camille.durand@exemple.example');
   });
 });
