@@ -1,0 +1,120 @@
+// Assistant agent, lot A2 : route de la tâche `agent` (demande du chef, 08/12). Sans AGENT_RUN_SECRET, la tâche refuse
+// proprement (503, aucune réservation, aucun jeton) ; avec un secret fictif et le faux fournisseur, elle répond en SSE.
+// Client Supabase factice, aucune variable réelle, aucun appel réseau.
+import { assert, assertEquals } from 'jsr:@std/assert@1';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { agentRoute, type AgentRouteCtx } from './agentRoute.ts';
+import { DEFAULT_RULES } from '../_shared/ai/assistant.ts';
+
+const WS = '00000000-0000-4000-8000-0000000000a1';
+const DEMO = '00000000-0000-4000-8000-0000000000d1';
+
+function admin(role: string, calls: string[]) {
+  const q = {
+    select: () => q,
+    eq: () => q,
+    maybeSingle: async () => ({ data: { role }, error: null }),
+  };
+  return {
+    auth: { getUser: async () => ({ data: { user: { id: 'u-1' } } }) },
+    from: () => q,
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      calls.push(name);
+      if (name === 'ai_reserve_run') return { data: { runId: 'run-1', mode: args.p_mode }, error: null };
+      if (name === 'agent_zone_levels') return { data: {}, error: null };
+      return { data: null, error: null };
+    },
+  } as unknown as SupabaseClient;
+}
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const ctx = (role: string, calls: string[], env: Record<string, string>): AgentRouteCtx => ({
+  admin: admin(role, calls),
+  json,
+  menu: async () => ({
+    menu: [{ id: 'claude-sonnet-5-5' }],
+    all: [{ id: 'claude-sonnet-5-5' }],
+    rules: DEFAULT_RULES,
+    effort: { cap: 'deep', by: null },
+  }),
+  env: (k) => env[k],
+});
+const req = () =>
+  new Request('http://local/functions/v1/ai', {
+    method: 'POST',
+    headers: { authorization: 'Bearer jeton-fictif' },
+  });
+const body = {
+  task: 'agent',
+  ws: WS,
+  demo: DEMO,
+  lang: 'fr',
+  effort: 'balanced',
+  mode: 'apply',
+  messages: [{ role: 'user', content: [{ type: 'text', text: 'Bonjour' }] }],
+};
+
+Deno.test(
+  'agent : sans AGENT_RUN_SECRET (ou trop court), refus propre, aucune réservation ni jeton',
+  async () => {
+    for (const env of <Record<string, string>[]>[
+      { AGENT_FAKE_PROVIDER: '1' },
+      { AGENT_FAKE_PROVIDER: '1', AGENT_RUN_SECRET: 'court' },
+    ]) {
+      const calls: string[] = [];
+      const errors: unknown[] = [];
+      const orig = console.error;
+      console.error = (...a: unknown[]) => void errors.push(a.join(' '));
+      try {
+        const res = await agentRoute(req(), body, ctx('editor', calls, env));
+        assertEquals(res.status, 503);
+        assertEquals(await res.json(), { error: 'UNAVAILABLE' });
+      } finally {
+        console.error = orig;
+      }
+      assertEquals(calls, []);
+      assert(String(errors[0]).includes('AGENT_RUN_SECRET'));
+    }
+  },
+);
+
+Deno.test('agent : sans fournisseur (ni réel ni faux), 503 sans réservation', async () => {
+  const calls: string[] = [];
+  const res = await agentRoute(
+    req(),
+    body,
+    ctx('editor', calls, { AGENT_RUN_SECRET: 'secret-fictif-de-test-0001' }),
+  );
+  assertEquals(res.status, 503);
+  assertEquals(calls, []);
+});
+
+Deno.test(
+  'agent : secret fictif et faux fournisseur, réponse en SSE ; Lecteur en lecture seule',
+  async () => {
+    const calls: string[] = [];
+    const res = await agentRoute(
+      req(),
+      body,
+      ctx('viewer', calls, { AGENT_RUN_SECRET: 'secret-fictif-de-test-0001', AGENT_FAKE_PROVIDER: '1' }),
+    );
+    assertEquals(res.status, 200);
+    assertEquals(res.headers.get('content-type'), 'text/event-stream; charset=utf-8');
+    const raw = await res.text();
+    assert(
+      raw.startsWith('id: 1\nevent: start\ndata: {"runId":"run-1","mode":"read","level":"balanced"}'),
+      raw,
+    );
+    assert(raw.includes('event: done'));
+    assert(calls.includes('ai_reserve_run') && calls.includes('ai_run_end'), calls.join(','));
+  },
+);
+
+Deno.test('agent : démo ou espace invalides, historique invalide', async () => {
+  const env = { AGENT_RUN_SECRET: 'secret-fictif-de-test-0001', AGENT_FAKE_PROVIDER: '1' };
+  assertEquals((await agentRoute(req(), { ...body, demo: 'x' }, ctx('editor', [], env))).status, 400);
+  const bad = await agentRoute(req(), { ...body, messages: [] }, ctx('editor', [], env));
+  assertEquals([bad.status, await bad.json()], [400, { error: 'BAD_MESSAGES' }]);
+  const eff = await agentRoute(req(), { ...body, effort: 'max' }, ctx('editor', [], env));
+  assertEquals(eff.status, 400);
+});
