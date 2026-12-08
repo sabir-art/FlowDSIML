@@ -218,10 +218,12 @@ const WS = '11111111-1111-1111-1111-111111111111';
     .filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/steps'))
     .map((l) => JSON.parse(l.body));
   ok(sent.length === 4 && sent.every((s) => s.kind === 'html'), 'Sandbox : 4 pages créées');
+  // D16 : chaque route est une page vivante (source du document chargé, adresse de la route) ; à la lecture,
+  // son propre routeur mène à la page capturée de même adresse : le clic capturé ne devient pas un lien
   const link = (i) => sent[i]?.html_ops?.find((o) => o.op === 'link');
   ok(
-    link(0)?.value === sent[1]?.id && link(1)?.value === sent[2]?.id && link(2)?.value === sent[3]?.id,
-    'Sandbox : pages reliées dans l’ordre du parcours (1 → 2 → 3 → 4)',
+    sent.every((x, i) => !!x.html_live_path && !link(i)),
+    `Sandbox (D16) : les 4 routes sont des pages vivantes, sans lien proposé (${sent.map((x) => (x.html_live_path ? 'vivante' : 'fixe')).join(', ')})`,
   );
   await ctx.close();
   for (const [c, l] of results) console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);

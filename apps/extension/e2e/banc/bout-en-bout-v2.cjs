@@ -2,7 +2,7 @@
  * Sandbox v2, étape 3d : de bout en bout. Chaque site du banc est capturé en Sandbox avec l'extension
  * construite et chargée, envoyé depuis « Vérifier avant l'envoi », puis rouvert dans la VRAIE app avec
  * exactement ce que l'extension a envoyé (copies inertes, enregistrements vivants, étapes, réglages) :
- * éditeur (réglage « Sandbox vivant » activé), puis aperçu du lecteur, où le parcours du visiteur est joué
+ * éditeur (pages vivantes reconnues, D16), puis aperçu du lecteur, où le parcours du visiteur est joué
  * comme sur le site. Mesure la fidélité d'interaction dans le vrai lecteur et vérifie qu'aucune écriture
  * de la page ne sort (D16 : une lecture non enregistrée peut partir vers le vrai site).
  * Prérequis : app et lecteur (APP_URL, PLAYER_URL), faux Supabase de l'extension, banc, build WXT_E2E=1.
@@ -85,12 +85,13 @@ async function juger(b, s, e) {
     .getByRole('radiogroup', { name: 'Affichage du canevas' })
     .getByRole('radio', { name: 'Plan' })
     .click();
-  const reglage = p.getByLabel('Sandbox vivant', { exact: true });
-  const reglageOk = await reglage
+  // D16 : plus d'interrupteur ; l'éditeur reconnaît les pages vivantes (« Clic sur un élément non relié » grisé)
+  const nonRelie = p.locator('#sb-unlinked');
+  const vivantOk = await nonRelie
     .waitFor({ timeout: 8000 })
-    .then(() => reglage.isChecked())
+    .then(async () => (await nonRelie.isDisabled()) && (await p.locator('#sb-live').count()) === 0)
     .catch(() => false);
-  ok(reglageOk, `${s.nom} : éditeur, « Sandbox vivant » activé pour la démo envoyée`);
+  ok(vivantOk, `${s.nom} : éditeur, pages vivantes reconnues sans réglage (D16)`);
 
   await p.getByRole('radio', { name: 'Aperçu' }).click();
   const c = p.frameLocator('iframe.preview-frame').frameLocator('.p-html-frame iframe');

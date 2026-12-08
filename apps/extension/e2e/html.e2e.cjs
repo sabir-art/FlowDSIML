@@ -283,11 +283,14 @@ const WS = '11111111-1111-1111-1111-111111111111';
     'après envoi : ouverture de l’éditeur',
   );
   const log = await getLog();
-  const ing = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest'));
+  // D16 : chaque page part deux fois, sa copie fixe puis son enregistrement vivant
+  const ing = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && !l.live);
+  const vivants = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live);
   ok(
     ing.length === 3 && ing.every((l) => JSON.parse(l.body).workspaceId === WS),
     'pages envoyées à html-ingest',
   );
+  ok(vivants.length === 3, `D16 : enregistrement vivant envoyé pour chaque page (${vivants.length})`);
   // L49 §3 : compteurs de la page d'origine envoyés avec chaque page (le serveur recompte de son côté)
   const KEYS = ['scripts', 'handlers', 'frames', 'forms', 'externalLinks', 'piiReplaced', 'other'];
   ok(
@@ -309,9 +312,10 @@ const WS = '11111111-1111-1111-1111-111111111111';
     steps.length === 3 && steps.every((s) => s.kind === 'html' && /\.html$/.test(s.html_path)),
     'étapes HTML créées',
   );
+  // Page vivante (D16 : toutes) : elle réagit elle-même, le clic capturé ne devient pas un lien
   ok(
-    steps[0]?.html_ops[0]?.op === 'link' && steps[0].html_ops[0].value === steps[1]?.id,
-    'lien proposé vers l’étape suivante',
+    steps.every((x) => !x.html_ops.some((o) => o.op === 'link')) && steps.every((x) => !!x.html_live_path),
+    'D16 : pages vivantes, pas de lien proposé (la page réagit elle-même)',
   );
   ok(demo.sandbox?.start === steps[0]?.id, 'page de départ');
   ok(!log.some((l) => /secret|Camille|06 12 34/.test(l.html ?? '')), 'aucune donnée réelle envoyée');

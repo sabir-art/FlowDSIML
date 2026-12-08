@@ -2,8 +2,6 @@
 const http = require('http');
 const log = [];
 let htmlCapture = { mode: 'allowed', domains: [] };
-// Sandbox v2 : garde-fou d'espace (autorisé par défaut), modifiable par le test
-let sandboxLive = true;
 // L64 §1 : espaces de la personne (menu ⋯), modifiables par le test ; null : le seul espace Acme
 let members = null;
 // L64 §3 : assistance IA de l'espace (réglage) et échec simulé du fournisseur, modifiables par le test
@@ -52,10 +50,8 @@ http
         htmlCapture = JSON.parse(buf.toString() || '{}');
         return send(200, htmlCapture);
       }
-      if (req.url === '/__sandbox-live') {
-        sandboxLive = JSON.parse(buf.toString() || 'true') !== false;
-        return send(200, { sandboxLive });
-      }
+      // D16 : ancien garde-fou d'espace, retiré ; l'appel des bancs reste accepté, sans effet
+      if (req.url === '/__sandbox-live') return send(200, { sandboxLive: true });
       if (req.url === '/__ai') {
         ai = { enabled: true, fail: false, ...JSON.parse(buf.toString() || '{}') };
         return send(200, ai);
@@ -386,7 +382,6 @@ http
             path: b.path,
           });
           log[log.length - 1].live = b.live;
-          if (!sandboxLive) return send(403, { error: 'SANDBOX_LIVE_DISABLED' });
           return send(200, {
             livePath: String(b.path).replace(/\.html$/, '.json'),
             live: {
