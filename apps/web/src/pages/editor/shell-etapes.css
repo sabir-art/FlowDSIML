@@ -1,0 +1,447 @@
+/* ===== Compléments à la maquette (venus de styles/maquette-ajouts.css), à garder en tête de feuille ===== */
+.mk .step .icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--fd-color-text-subtle);
+  align-items: center;
+}
+.mk .step--form .meta .icons {
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+}
+/* Plus de pointillés entre les étapes : les cartes se suivent à 6 px */
+.mk .rail-li + .rail-li .step::before {
+  content: none;
+}
+
+/* MEDIA-01 : remplacer la capture par dépôt. Pas de zone visible : la carte de l'étape ou le canevas
+   prennent le pointillé primary et le fond à 7 % pendant le survol avec un fichier */
+.mk .rail-li.is-file-over .step {
+  outline: 2px dashed var(--fd-color-primary);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
+}
+.mk .step {
+  grid-template-columns: 16px 72px minmax(0, 1fr);
+  align-items: center;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+.mk .step:hover {
+  background: var(--fd-color-nav-hover);
+}
+/* Étape choisie : fond du contenu, trait prune de 2 px (bordure et trait intérieur) */
+.mk .step[aria-current='step'] {
+  background: var(--fd-color-content-bg);
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.mk .step .n {
+  padding-top: 0;
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.mk .step .th {
+  width: 72px;
+  height: 46px;
+  aspect-ratio: auto;
+}
+.mk .step .meta {
+  display: grid;
+  gap: 2px;
+}
+.mk .step .meta b {
+  font-size: 13px;
+  line-height: 16px;
+}
+.mk .step .icons {
+  margin-top: 0;
+  color: var(--fd-color-text-muted);
+}
+.mk .step .icons svg {
+  width: 16px;
+  height: 16px;
+}
+/* Au survol et au focus clavier, la poignée (GripVertical, 16 px) remplace le numéro, à sa place */
+.mk .step .grip {
+  left: 9px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  color: var(--fd-color-text-muted);
+}
+.mk .step .grip svg {
+  width: 16px;
+  height: 16px;
+}
+/* Lot B (recette UX §3.3) : vignette d'une étape HTML, rendu réduit de la page copiée */
+.mk .step .th-html {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #fff;
+}
+.mk .step .th-html iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* Le type « HTML » en pastille dans le coin de la vignette */
+.mk .step .th-kind {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: var(--fd-radius-xs);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-muted);
+  box-shadow: 0 0 0 1px var(--fd-color-border);
+}
+.mk .step .meta b {
+  overflow-wrap: break-word;
+}
+.mk .ed-tabs :is(button, a):hover {
+  color: var(--fd-color-text);
+}
+.mk .ed-tabs button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+/* Onglets segmentés : 36 px, boutons de 30 px en 13 px */
+.mk .ed-tabs {
+  display: inline-flex;
+  gap: 2px;
+  justify-self: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+}
+.mk .ed-tabs__modes {
+  display: contents;
+}
+.mk .ed-tabs :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fd-color-text-muted);
+  font: 500 13px var(--fd-font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mk .ed-tabs button[aria-checked='true'] {
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  box-shadow: 0 1px 2px rgb(8 10 14 / 0.08);
+}
+.mk .ed-tabs :is(button, a):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+
+/* §9 : onglets de la barre de démo avec leur icône (Édition, Aperçu, Analytics, Leads, Visiteurs) */
+.mk .ed-tabs :is(button, a) {
+  gap: 6px;
+}
+.mk .ed-tabs :is(button, a) > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* D3 : sous 1 280 px, onglets inactifs en icônes de 32 px (libellé en infobulle) ; le titre reprend la place */
+.mk .ed-tabs .is-icon {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+/* Poignée : à cheval sur le filet de la colonne ; repliée, demi-pastille contre le bord droit du rail */
+.mk .ed-body > .fd-cgrip {
+  inset-inline-end: auto;
+  left: calc(var(--rail-w, 264px) - 6px);
+}
+.mk .ed-body > .fd-cgrip.is-closed {
+  left: 48px;
+}
+.mk .ed-body > .rail {
+  padding: 12px 0 0;
+  /* COL-01 : rien n'est teinté dans l'éditeur, la colonne est séparée par son filet */
+  background: var(--fd-color-content-bg);
+}
+
+/* ---- Lot 3 : bascule de la colonne Étapes et rail de 48 px (pastilles numérotées de 32 px) ---- */
+/* COL-02 (COMP-01 §19) : la colonne Étapes prend la largeur choisie à la poignée de son bord */
+.mk .ed-body > .rail {
+  flex: 0 0 var(--rail-w, 264px);
+  width: var(--rail-w, 264px);
+  /* MOTION-01 §6 : pas de transition de largeur ; la colonne bascule d'un coup, la scène suit par FLIP */
+}
+.mk .ed-body > .rail.rail--collapsed {
+  flex-basis: 48px;
+  width: 48px;
+}
+.rail-who {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  z-index: 2;
+  display: inline-flex;
+}
+/* Puce « Onglet 2 » sous le titre de l'étape (liste des étapes) */
+.rail-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--fd-color-info-soft, #e8f3fa);
+  color: var(--fd-color-info, #155e8a);
+  font-size: 11px;
+  font-weight: 600;
+}
+.rail-warn {
+  color: var(--fd-color-warning);
+}
+.rail-tab svg {
+  width: 12px;
+  height: 12px;
+}
+.mk .rail-head {
+  height: 32px;
+  flex: none;
+  margin-bottom: 8px;
+  padding: 0 12px;
+}
+.mk .rail-head .t-label {
+  font: 600 14px var(--fd-font-sans);
+}
+.mk .rail-head .subtle {
+  margin-left: 2px;
+  font-weight: 400;
+  color: var(--fd-color-text-muted);
+}
+.mk .rail-foot {
+  flex: none;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border-top: 0;
+}
+.mk .rail-foot .menu-trigger {
+  height: 36px;
+  border-radius: 999px;
+}
+.mk .rail-list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 4px 12px 12px;
+}
+/* « Ajouter un quiz » : bouton ghost pleine largeur de 36 px, séparé par un filet, en bas */
+.mk .rail-quiz {
+  flex: none;
+  justify-content: center;
+  height: 36px;
+  margin: 12px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 600 14px var(--fd-font-sans);
+  position: relative;
+}
+.mk .rail-quiz::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  right: -12px;
+  left: -12px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .rail-quiz:hover {
+  background: var(--fd-color-nav-hover);
+}
+
+/* ---- P1-1 : actions d'une carte d'étape (« Lire depuis ici » et « … », 28 px) : au survol, au
+   focus clavier et sur l'étape choisie ---- */
+.mk .rail-acts {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  opacity: 0;
+}
+.mk .rail-li:hover .rail-acts,
+.mk .rail-li:has(:focus-visible) .rail-acts,
+.mk .rail-li:has(.step[aria-current='step']) .rail-acts,
+.mk .rail-li:has(.menu-trigger[aria-expanded='true']) .rail-acts {
+  opacity: 1;
+}
+.mk .rail-acts :is(.rail-act, .menu-trigger) {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.mk .rail-acts :is(.rail-act, .menu-trigger):hover,
+.mk .rail-acts .menu-trigger[aria-expanded='true'] {
+  background: var(--fd-color-nav-active);
+  color: var(--fd-color-text);
+}
+.mk .rail-acts :is(.rail-act, .menu-trigger):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* Lot B : les deux actions se posent sur la ligne des icônes, en bas à droite ; le nom garde toute la
+   largeur (il n'avait que 55 px : « Catalogue » passait sur deux lignes, « menu Produits » était rogné) */
+.mk .rail-li .step .icons {
+  padding-right: 64px;
+}
+.mk .rail-li:hover .step .grip,
+.mk .step:focus-visible .grip {
+  opacity: 1;
+}
+.mk .rail-li:hover .step .n,
+.mk .step:focus-visible .n {
+  visibility: hidden;
+}
+/* Repliée : pas d'en-tête (le nom de la colonne est celui de sa poignée et de sa liste) */
+.mk .rail--collapsed .rail-head {
+  display: none;
+}
+/* Repliée : « Ajouter un quiz » (ou le quiz) est une icône de 32 px en bas du rail */
+.mk .rail--collapsed .rail-quiz {
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  margin: 8px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--fd-color-text-muted);
+}
+.mk .rail--collapsed .rail-quiz::before {
+  display: none;
+}
+.mk .rail--collapsed .rail-quiz > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.mk .rail--collapsed .rail-foot {
+  padding: 0;
+}
+.mk .rail-pills {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+.mk .rail-pill {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-muted);
+  font: 500 13px var(--fd-font-sans);
+  cursor: pointer;
+}
+.mk .rail-pill:hover {
+  background: var(--fd-color-nav-hover);
+  color: var(--fd-color-text);
+}
+/* Étape choisie : primary-soft, bord primary */
+.mk .rail-pill[aria-current='step'] {
+  border-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-weight: 600;
+}
+.mk .rail-pill:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* « Ajouter une étape » en haut du rail, puis un filet de 24 px */
+.mk .rail-pills__add {
+  position: relative;
+  display: grid;
+  flex: none;
+  align-items: center;
+  justify-items: start;
+  margin-top: -4px;
+  padding: 0 8px 17px;
+}
+.mk .rail-pills__add::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  width: 24px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .rail-pills__add .menu-trigger {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--fd-color-text-muted);
+}
+.mk .rail-quiz svg {
+  color: inherit;
+}
+.mk .rail-acts svg {
+  width: 16px;
+  height: 16px;
+}
+/* Le champ fichier de « Ajouter une étape » reste dans la page (masqué) ; son bouton est dans le rail */
+.mk .rail--collapsed .rail-list,
+.mk .rail--collapsed .rail-foot > :not(input) {
+  display: none;
+}
+/* Nom de l'étape : deux lignes au plus, jamais coupé net ; « Écran · Partie » sur deux lignes */
+.mk .step .rail-name {
+  display: grid;
+  min-width: 0;
+}
+.mk .step .rail-screen {
+  overflow: hidden;
+  font: 400 12px / 16px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mk .step .meta b.rail-part {
+  font-size: 14px;
+  line-height: 18px;
+  -webkit-line-clamp: 1;
+}

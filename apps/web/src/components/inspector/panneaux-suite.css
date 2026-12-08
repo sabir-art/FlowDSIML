@@ -1,0 +1,109 @@
+:root .mk :is(.ed-tool, .blurm-side) .vo-src-label {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 0 0 8px;
+  font: 650 12px / 1.3 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* Curseur en ligne : libellé de 92 px | curseur | valeur */
+:root .mk :is(.ed-tool, .blurm-side) .insp-slide {
+  display: grid;
+  grid-template-columns: var(--fd-insp-label-w) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-slide + .insp-slide {
+  margin-top: 4px;
+}
+.insp-slide__k {
+  font-size: 12px;
+  color: var(--fd-insp-label);
+}
+.insp-slide__v {
+  min-width: 48px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-slide + .fd-switch {
+  margin-top: 4px;
+}
+/* Curseurs : valeur en 600, 12 px, 44 px à droite (planche v1.1 ; la poignée garde ses 20 px, COMP-01 §6) */
+:root .mk :is(.ed-tool, .blurm-side) .insp-slide__v {
+  min-width: 44px;
+  font-weight: 600;
+}
+:root .mk .blurm-side .blur-panel .field + .insp-slide {
+  margin-top: 8px;
+}
+.notes-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.notes-lock > svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ===== Voix off à l'identique de la planche v1.1 (inspector.css de l'UX : .card, .play, .wave, .time) ===== */
+:root .mk .ed-tool .vo-card {
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-fill);
+}
+:root .mk .ed-tool .vo-card__icon svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .vo-card__txt b {
+  font-weight: 600;
+  color: var(--fd-color-text);
+}
+/* Carte « Nouvelle voix » (planche v1.1, .card.fresh) : fond du panneau, contour de marque de 1 px,
+   en-tête de 24 px, lecture de 28 px, actions de 28 px à parts égales */
+:root .mk .ed-tool .vo-fresh {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-bg);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border-selected);
+}
+:root .mk .ed-tool .vo-fresh__tag {
+  align-self: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--fd-radius-tag);
+  font: 650 11px / 20px var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .ai-as-msg .ai-mention {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention {
+  gap: 4px;
+}
+:root .mk .ed-tool .st-bubble__meta .ai-mention svg {
+  width: 12px;
+  height: 12px;
+}
+:root .mk .ed-tool .sty-sec > .sec-title .sty-save {
+  margin-block: -2px;
+}
+:root .mk .ed-tool .rules-sec .nr-src.is-var {
+  padding-right: 8px;
+}

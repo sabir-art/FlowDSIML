@@ -1,0 +1,1 @@
+{ "cadre.css": "cadre de l'éditeur : colonnes, panneaux, liste d'étapes d'origine (editor-*, panel-*, steplist-*)", "entete.css": "en-tête de l'éditeur : barre, titre, onglets (ed-bar, ed-tt, ed-save…)", "outils.css": "rail d'outils, panneau de l'outil, état de la démo (ed-rail, ed-tool, ed-state)", "etapes.css": "colonne Étapes et son rail (step-*, rail-*, ed-tabs, ed-body)" }

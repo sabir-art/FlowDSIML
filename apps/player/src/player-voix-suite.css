@@ -1,0 +1,76 @@
+.p-btn {
+  border-radius: var(--p-btn-radius, 999px);
+}
+/* Lien présenté en bouton (« Module suivant », « Retour au centre ») : jamais souligné */
+a.p-btn,
+a.p-btn:hover {
+  text-decoration: none;
+}
+/* Action secondaire discrète (« Recommencer » après un module du centre) : lien texte atténué */
+.p-link.p-link--muted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--p-text) 72%, transparent);
+  text-decoration: none;
+}
+.p-link.p-link--muted:hover {
+  color: var(--p-text);
+  text-decoration: underline;
+}
+.p-link {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--p-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.p-quiz-recap .p-link {
+  margin: 0;
+}
+.p-gate > .p-link--muted {
+  margin-top: 4px;
+}
+@media (max-width: 480px) {
+  .p-resume-acts .p-btn {
+    flex: 1 1 100%;
+  }
+}
+.p-ba-card .p-btn {
+  margin-left: auto;
+  flex: none;
+}
+@media (max-width: 639px) {
+  .p-ba-card .p-btn {
+    margin-left: 0;
+  }
+}
+.p-video__bubble .p-btn {
+  justify-self: end;
+}
+.is-mobile .p-sheet .p-btn {
+  min-height: 44px;
+}
+.p-html-nozone-acts .p-btn > svg {
+  width: 16px;
+  height: 16px;
+}
+/* Boutons du pied : 36 px, pour tenir sur une ligne à côté de « Échap pour fermer » */
+.p-dwin__foot .p-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.is-compact .p-dwin__btns .p-btn {
+  flex: 1;
+  justify-content: center;
+}

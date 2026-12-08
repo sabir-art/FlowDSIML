@@ -1,0 +1,257 @@
+.mk .preview-box {
+  border-radius: var(--fd-radius-xl);
+  overflow: hidden;
+  /* L19b : le cadre suit le thème de l'app ; seul le lecteur garde le thème de la démo */
+  background: var(--fd-color-surface-sunken);
+  border: 1px solid var(--fd-color-border);
+  padding: 28px;
+}
+.mk .mini-player {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--fd-shadow-lg);
+  background: #fff;
+}
+.mk .code {
+  background: var(--fd-color-surface-sunken);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  padding: 12px 14px;
+  font: 12.5px/1.6 var(--fd-font-mono);
+  /* §18.7 : aucun défilement horizontal ; les URL et les longues lignes reviennent à la ligne */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--fd-color-text);
+  position: relative;
+  margin: 0;
+}
+/* L17-01 : auteur et date de la confirmation RGPD de la version en ligne */
+.mk .sh-ack {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.mk .sh-sub {
+  margin-top: 4px;
+}
+.mk .sh-alert {
+  margin-bottom: 16px;
+}
+.mk .sh-note {
+  margin-top: 12px;
+}
+.mk .sh-field {
+  margin-top: 16px;
+}
+.mk .sh-prefix {
+  width: auto;
+  border-radius: var(--fd-radius-md) 0 0 var(--fd-radius-md);
+  display: flex;
+  align-items: center;
+  background: var(--fd-color-surface-sunken);
+  border-right: 0;
+  white-space: nowrap;
+}
+.mk .sh-slug {
+  border-radius: 0 var(--fd-radius-md) var(--fd-radius-md) 0;
+}
+/* L28-01 : adresse personnalisée (préfixe, partie lisible, suffixe tiré par le serveur) */
+.mk .sh-addr .sh-slug {
+  border-radius: 0;
+  min-width: 0;
+}
+.mk .sh-suffix {
+  width: auto;
+  display: flex;
+  align-items: center;
+  border-left: 0;
+  border-radius: 0 var(--fd-radius-md) var(--fd-radius-md) 0;
+  background: var(--fd-color-surface-sunken);
+  white-space: nowrap;
+}
+.mk .sh-addr-actions {
+  /* L45 (E15) : aide → « Enregistrer l'adresse » à 12 px (le champ porte déjà 6 px d'écart) */
+  margin-top: calc(var(--fd-gap-action) - var(--fd-gap-label));
+}
+.mk .sh-addr-ro {
+  margin: 4px 0 0;
+  word-break: break-all;
+}
+.mk .sh-help {
+  margin-top: 8px;
+}
+.mk .sh-code {
+  margin-top: 16px;
+}
+.mk .sh-embed-actions {
+  margin-top: 12px;
+}
+.mk .sh-embed-actions {
+  align-items: center;
+  gap: 12px;
+}
+.mk .sh-save {
+  margin-top: 8px;
+}
+.mk .sh-empty {
+  margin: 8px 0;
+}
+.mk .sh-import-preview {
+  margin-top: 12px;
+}
+.mk .sh-import-preview .table-wrap {
+  max-height: 320px;
+  overflow: auto;
+}
+.mk .sh-import-preview .sh-import-name {
+  min-width: 140px;
+}
+.mk .sh-import-preview .sh-import-cohort {
+  white-space: nowrap;
+}
+.mk .sh-import-preview .sh-import-email {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk .sh-import-err {
+  white-space: normal;
+}
+.mk .sh-import-ko td {
+  background: var(--fd-color-surface-sunken);
+}
+.mk .sh-row-h {
+  text-align: left;
+  font-weight: 600;
+}
+.mk .sh-state {
+  margin-left: 6px;
+}
+.mk .sh-var {
+  margin-right: 4px;
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+/* L25-13 : colonne « Page » (badge et adresse de la page) */
+.mk .sh-links thead th {
+  white-space: normal;
+}
+.mk .sh-off td,
+.mk .sh-off th {
+  opacity: 0.55;
+}
+.mk .sh-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.mk .sh-vars {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+}
+.mk .sh-vars .field + .field {
+  margin-top: 0;
+}
+.mk .sh-exp {
+  margin-top: 12px;
+}
+.mk .sh-cohort-cell {
+  white-space: nowrap;
+}
+
+/* L29-01 / L29-02 : snippets d'intégration (« Où intégrer ? », consignes, limite) */
+.snip-where {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-gap-label);
+}
+.snip-where .segmented {
+  flex-wrap: wrap;
+}
+.snip-where + .dif-two {
+  margin-top: var(--fd-gap-group);
+}
+.snip-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.snip-steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.snip-limit {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 4px 0 0;
+}
+.snip-limit svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+/* Diffuser › Hors ligne (§8) : taille estimée, avertissement d'accès, limites, téléchargement */
+.mk .dif-off,
+.dif-dialog .dif-off {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dif-off__lead {
+  margin: 0;
+}
+.dif-off__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.dif-off__facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+}
+.dif-off__facts dt {
+  color: var(--fd-color-text-muted);
+  font: 400 12px var(--fd-font-sans);
+}
+.dif-off__facts dd {
+  margin: 0;
+  font: 600 14px var(--fd-font-sans);
+}
+.dif-off__warn {
+  margin: 0;
+}
+.dif-off__limits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--fd-color-text-muted);
+  font: 400 13px var(--fd-font-sans);
+}
+.dif-off__acts {
+  justify-content: flex-end;
+}
+@media (max-width: 639px) {
+  .dif-off__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

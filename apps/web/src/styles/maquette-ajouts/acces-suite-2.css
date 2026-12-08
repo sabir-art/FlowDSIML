@@ -1,0 +1,124 @@
+.mk .logo-block__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.mk .logo-block__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* Sans logo : « Importer… » et « Médiathèque » l'un sous l'autre, chacun sur toute la largeur de la colonne */
+.mk .logo-block__acts--stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.mk .logo-block__acts--stack > .btn {
+  justify-content: center;
+  /* Boutons secondaires en pilule, comme ailleurs */
+  border-radius: 999px;
+  width: 100%;
+}
+.mk .logo-block__err {
+  font-size: 13px;
+  color: var(--fd-color-danger);
+}
+.mk .l11-opt input {
+  accent-color: var(--fd-color-primary);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+}
+.mk .l11-opt .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mk .l11-opt.is-soon {
+  cursor: default;
+  opacity: 0.75;
+}
+.mk .l11-opt:has(input:checked) {
+  border-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+}
+/* L27-08 : mode désactivé par les règles de l'espace (visible et expliqué) */
+.mk .l11-opt.is-ruled {
+  cursor: not-allowed;
+  background: var(--fd-color-surface-muted, var(--fd-color-surface));
+}
+.mk .l11-opt:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.mk .l11-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+  font-size: var(--fd-text-label-size);
+}
+.mk .l11-chip button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.mk .l11-chip button:hover {
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+}
+.mk .l11-chip svg {
+  width: 14px;
+  height: 14px;
+}
+.mk .l11-chips .l11-chip-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  padding: 0 6px;
+  box-shadow: none;
+}
+/* PRM-07 : pastille à gauche du champ hexadécimal, sur la même ligne */
+.mk .st-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mk .st-color-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.mk .pwf-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.mk .pwf-opt:hover,
+.mk .pwf-opt[aria-selected='true'] {
+  background: var(--fd-color-surface-hover);
+}
+.mk .pwf-opt > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+}

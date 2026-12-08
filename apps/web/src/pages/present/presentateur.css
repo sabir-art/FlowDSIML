@@ -1,0 +1,345 @@
+/* L22 : mode présentateur (modale de lancement, vue présentateur, écran public). Maquette l22-collab.html. */
+
+/* Lancement (L22-02) */
+.lx {
+  width: min(600px, calc(100vw - 32px));
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lx[open] {
+  display: flex;
+}
+.lx header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lx h2 {
+  margin: 0;
+  font-size: var(--fd-text-h2-size);
+}
+.lx header .fd-btn {
+  margin-left: auto;
+}
+.lx-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lx footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .lx-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* Commencer à et Minuteur : deux listes de 40 px de même largeur */
+.lxm .lx-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+/* Vue présentateur (L22-03) */
+.presenter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 20px;
+  min-height: 100vh;
+  padding: 20px;
+  background: #0b0d10;
+  color: #ffffff;
+  font-family: var(--fd-font-sans);
+}
+.presenter--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.presenter .main-s {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.presenter .live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.presenter .stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.presenter .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 28px;
+  background: #15191f;
+  font: 600 14px var(--fd-font-sans);
+}
+/* Les modales (télécommande, bilan) gardent les boutons du système de design. */
+.presenter button:not(dialog button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: #262c35;
+  color: #ffffff;
+  font: 700 13px var(--fd-font-sans);
+  cursor: pointer;
+}
+.presenter button:not(dialog button):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.presenter button:not(dialog button).pri {
+  background: #e86a9b;
+  color: #080808;
+}
+.presenter button:not(dialog button)[aria-pressed='true'] {
+  background: #ffffff;
+  color: #080808;
+}
+.presenter button:not(dialog button):focus-visible {
+  /* FIELD-01 : vue présentateur toujours sombre, prune du thème sombre, trait intérieur */
+  outline: none;
+  box-shadow: inset 0 0 0 2px #cf86a9;
+}
+.presenter svg {
+  width: 16px;
+  height: 16px;
+}
+.presenter aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.presenter .pcard {
+  padding: 16px;
+  border-radius: 16px;
+  background: #15191f;
+}
+.presenter .pcard h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #b7c0ca;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.presenter .notes {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.presenter .notes li {
+  margin-bottom: 6px;
+}
+.presenter .next {
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+.presenter .next img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.presenter .next-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: #080808;
+  font-weight: 700;
+  text-align: center;
+}
+.presenter .kbd {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: 13px;
+  color: #b7c0ca;
+}
+.presenter kbd {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #262c35;
+  color: #ffffff;
+  font: 600 12px var(--fd-font-mono);
+}
+
+@media (max-width: 1100px) {
+  .presenter {
+    grid-template-columns: 1fr;
+  }
+}
+.presenter .live--phone svg {
+  width: 14px;
+  height: 14px;
+}
+.presenter .pr-phone-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.presenter .pcard h2 {
+  flex-wrap: wrap;
+}
+
+/* ---- PAGE-01 §16.2 : barre du présentateur (variante éditeur de la barre commune, toujours sombre) ---- */
+/* La barre occupe la première rangée ; la scène et la colonne suivent à 20 px */
+.presenter {
+  grid-template-rows: auto 1fr;
+  align-items: start;
+}
+.presenter .pr-top__tt h1 {
+  margin: 0;
+  padding: 0;
+  font: 600 14px var(--fd-font-sans);
+  white-space: nowrap;
+}
+.presenter .pr-top .fd-btn {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fd-color-text);
+  font: 600 14px var(--fd-font-sans);
+}
+.presenter .pr-top .fd-btn:hover {
+  background: var(--fd-color-surface-hover);
+}
+.presenter .pr-top .pr-phone-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.pr-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
+.presenter .live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1c2409;
+  color: #aed054;
+  font: 700 12px var(--fd-font-sans);
+}
+.presenter .live--off {
+  background: #2a1e0c;
+  color: #f8bb61;
+}
+/* Puce « Téléphone connecté » : #8CC8EC sur #10202C (9,2:1) */
+.presenter .live--phone {
+  background: #10202c;
+  color: #8cc8ec;
+}
+/* Pastille de l'écran public : 32 px, son action en puce de 24 px */
+.presenter .pr-top .live {
+  height: 32px;
+  padding: 0 4px 0 12px;
+  gap: 8px;
+  font: 600 13px var(--fd-font-sans);
+}
+.presenter .pr-top .live--phone {
+  padding: 0 12px;
+}
+.pr-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pr-count {
+  color: #b7c0ca;
+}
+.pr-actions {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pr-muted {
+  margin: 0;
+  color: #b7c0ca;
+  font-size: 14px;
+}
+.pr-next-title {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Écran public (L22-04) */
+.pub {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+  padding: 24px;
+  gap: 12px;
+  background: #0b0d10;
+  font-family: var(--fd-font-sans);
+}
+.pub .stage {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(1280px, 100%);
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.pub .foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8a95a3;
+  font: 600 13px var(--fd-font-sans);
+}
+.pub-wait {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: #0b0d10;
+  color: #b7c0ca;
+  font: 600 15px var(--fd-font-sans);
+  text-align: center;
+  padding: 24px;
+}
+
+/* ===== L26-11 : téléphone (#0B0D10) ===== */
+html[data-remote] body {
+  background: #0b0d10;
+}

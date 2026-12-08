@@ -45,10 +45,6 @@
 .mk .sp-delete {
   color: var(--fd-color-danger);
 }
-/* Lot B : « Adresse affichée » sous « Capturé sur … » */
-.mk .sp-url + .field {
-  margin-top: 16px;
-}
 .crop-actions .sp {
   flex: 1;
 }
@@ -85,28 +81,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.choice-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--fd-color-surface-sunken, var(--fd-color-bg));
-}
-.choice-block__dest {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.choice-block__dest > svg {
-  flex: none;
-  color: var(--fd-color-text-muted);
-}
-.choice-block__dest .fd-select,
-.choice-block__dest select {
-  flex: 1;
-  min-width: 0;
 }
 .mode-cards {
   display: grid;
@@ -300,8 +274,7 @@
 }
 
 /* L64 §3 : « Généré par IA, à vérifier » sous le titre de l'étape ou le texte de la bulle */
-.st-ai-mention,
-.hs-ai-mention {
+.st-ai-mention {
   margin-top: 6px;
 }
 

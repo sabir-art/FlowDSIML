@@ -1,0 +1,100 @@
+/* ---- Éditeur : panneau « Hotspot et bulle » (sections de la maquette) ---- */
+.mk .sec {
+  padding: 16px 0;
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .hs-head + .sec,
+.mk .sec:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.mk .sec > .field + .field,
+.mk .sec > .field + .help {
+  margin-top: 12px;
+}
+.mk .sec .help {
+  display: block;
+  margin-top: 8px;
+}
+.mk .sec .field .help {
+  margin-top: 0;
+}
+.mk .sec > .check {
+  margin-top: 12px;
+}
+.mk .hs-panel .sec > select {
+  width: 100%;
+}
+/* ---- Éditeur : onglets Design et Réglages, formulaire de lead (EDT-08, EDT-10, EDT-11) ---- */
+.mk .sec > .field + .field,
+.mk .sec > .setting + .field,
+.mk .sec > .field + .setting {
+  margin-top: 12px;
+}
+.mk .sp-panel > :first-child:not(.sec) + .sec {
+  border-top: 0;
+  padding-top: 4px;
+}
+/* Retours client 21/11 §8 (§18.6) : section de liste de l'éditeur. 12 px entre la liste et son action,
+   4 px entre les lignes de 36 px (qui ont leur propre padding), posés par le gap des conteneurs */
+.mk .sec.sec--list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mk .sec.sec--list > .btn {
+  align-self: flex-start;
+}
+.mk .sec .sec-help {
+  margin: -4px 0 12px;
+}
+/* L12-03 : modale « Appliquer le style à toutes les étapes » */
+.mk .as-copy {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mk .as-copy legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+.mk .blur-tints {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+/* Couleurs de la capture : identiques en thème sombre (pas de jetons de thème) */
+.mk .blur-tints > button {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--fd-color-border-strong);
+  border-radius: 8px;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  cursor: pointer;
+}
+.mk .blur-tints > button > svg {
+  width: 16px;
+  height: 16px;
+}
+/* Sélection en box-shadow inset (un liseré de surface la détache de la teinte) ; le focus clavier passe
+   par l'anneau commun, sans outline en plus (FIELD-01 : un seul indicateur) */
+.mk .blur-tints > button[aria-checked='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--fd-color-primary),
+    inset 0 0 0 3px var(--fd-color-surface);
+}
+.mk .blur-tints > button:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--fd-color-focus),
+    inset 0 0 0 3px var(--fd-color-surface);
+}
+.mk .blur-tints + .help {
+  margin: 6px 0 0;
+}

@@ -1,0 +1,46 @@
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fd-space-3);
+  margin-bottom: var(--fd-space-5);
+  flex-wrap: wrap;
+}
+.page-head h1 {
+  margin: 0;
+}
+.dialog-body {
+  /* §18.2 : colonne, 16 px entre les blocs, enfants sans marge ; 24 px avant le pied (dialog-actions) */
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-4);
+  color: var(--fd-color-text-muted);
+  margin-bottom: 0;
+}
+.dialog-body > * {
+  margin: 0;
+}
+/* §15.4 bis : 20 px d'un champ au suivant ; une aide reste à 6 px du bloc qu'elle explique */
+.dialog-body > .field + .field {
+  margin-top: 4px;
+}
+.dialog-body > * + .help {
+  margin-top: -10px;
+}
+.dialog-confirm .dialog-body {
+  font-size: 14px;
+}
+
+/* En-tête commun des dialogues pas encore passés à MODAL-01 (Générer, visite guidée, modèle de l'éditeur) */
+.nd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* §18.6 : titre et bouton Fermer à 8 px au moins (390 px) */
+  gap: var(--fd-space-2);
+  margin-bottom: var(--fd-space-4);
+}
+.nd-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}

@@ -1,0 +1,406 @@
+/* Surfaces */
+.fd-card {
+  background: var(--fd-color-surface);
+  /* NAV-02 : sur le contenu blanc, la carte garde un filet de 1 px et n'a plus d'ombre au repos */
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  padding: var(--fd-space-6);
+}
+.fd-alert {
+  padding: var(--fd-space-3) var(--fd-space-4);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-info-soft);
+  color: var(--fd-color-text);
+  margin-bottom: var(--fd-space-4);
+  /* Bordure fine et uniforme : pas de barre d'accent latérale (motif proscrit, cf. composants.md). */
+  border: 1px solid color-mix(in srgb, var(--fd-color-info) 30%, transparent);
+}
+.fd-alert:has(> svg) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fd-space-3);
+}
+/* L'état est porté par une icône Lucide (Info, CircleAlert, CircleCheck, TriangleAlert), pas par une barre. */
+.fd-alert > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  stroke-width: 1.75;
+  color: var(--fd-color-info);
+}
+.fd-alert--error > svg {
+  color: var(--fd-color-danger);
+}
+.fd-alert--success > svg {
+  color: var(--fd-color-success);
+}
+.fd-alert--warning > svg {
+  color: var(--fd-color-warning);
+}
+.fd-alert--error {
+  background: var(--fd-color-danger-soft);
+  border-color: color-mix(in srgb, var(--fd-color-danger) 30%, transparent);
+}
+.fd-alert--success {
+  background: var(--fd-color-success-soft);
+  border-color: color-mix(in srgb, var(--fd-color-success) 30%, transparent);
+}
+.fd-alert--warning {
+  background: var(--fd-color-warning-soft);
+  border-color: color-mix(in srgb, var(--fd-color-warning) 30%, transparent);
+}
+.fd-muted {
+  color: var(--fd-color-text-muted);
+}
+.fd-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--fd-space-2);
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+  font: 600 var(--fd-text-caption-size) / 1 var(--fd-font-sans);
+}
+/* Audit L50 X4 : état en texte avec un point de 8 px (pas de pastille, pas de fond coloré) */
+.fd-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 14px / 1.3 var(--fd-font-sans);
+  color: var(--fd-color-text);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.fd-status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--fd-radius-round);
+  background: var(--fd-status-dot, var(--fd-color-text-muted));
+}
+.fd-status--sm {
+  font-size: 13px;
+}
+.fd-status--neutral {
+  color: var(--fd-color-text-muted);
+}
+.fd-status--success {
+  --fd-status-dot: var(--fd-color-success);
+}
+.fd-status--warning {
+  --fd-status-dot: var(--fd-color-warning);
+}
+.fd-status--danger {
+  --fd-status-dot: var(--fd-color-danger);
+}
+.fd-status--info {
+  --fd-status-dot: var(--fd-color-info);
+}
+.fd-status--brand {
+  --fd-status-dot: var(--fd-color-primary);
+}
+/* Badge de statut à côté d'un titre (PAGE-01 §16.1) : pastille de 24 px, texte de 12 px */
+.fd-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--fd-radius-control-sm);
+  background: #eef0f3;
+  color: var(--fd-color-text-muted);
+  font: 500 12px var(--fd-font-sans);
+  white-space: nowrap;
+}
+[data-theme='dark'] .fd-pill {
+  background: #252b33;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .fd-pill {
+    background: #252b33;
+  }
+}
+.fd-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.fd-table th,
+.fd-table td {
+  text-align: left;
+  padding: 0 var(--fd-space-4);
+  height: 48px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.fd-table th {
+  height: 40px;
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+  font-weight: 600;
+}
+.fd-table tbody tr:hover {
+  background: var(--fd-color-surface-hover);
+}
+
+/* ------------------------------------------------------------------ */
+/* Refonte DSI : navigation en pilules, cartes KPI, puces d'icônes,    */
+/* badges de tendance, barres de graphique (spec : docs/ux/refonte.md) */
+/* ------------------------------------------------------------------ */
+
+/* NAV-02 (retours client 21/11 §11.7.2) : éléments de 40 px, rayon de 8 px, gris au repos ;
+   actif = fond nav-active, texte text en 600, ni ombre ni bordure (plus de pilule noire) */
+.fd-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fd-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--fd-radius-control-sm);
+  color: var(--fd-color-text-muted);
+  font: 500 14px / 1 var(--fd-font-sans);
+  text-decoration: none;
+  transition: background var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+.fd-nav__item > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke-width: 2.1;
+}
+.fd-nav__item:hover {
+  background: var(--fd-color-nav-hover);
+  color: var(--fd-color-text);
+}
+.fd-nav__item[aria-current='page'],
+.fd-nav__item.is-active {
+  background: var(--fd-color-nav-active);
+  color: var(--fd-color-text);
+  font-weight: 600;
+}
+.fd-nav__section {
+  /* Titre de groupe (11 px 600 capitales, text-muted) : 24 px au-dessus et 6 px en dessous,
+     écart de 2 px de .fd-nav compris */
+  margin: 22px 0 4px;
+  padding: 0 12px;
+  font: 600 11px var(--fd-font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fd-color-text-muted);
+  cursor: default;
+}
+
+/* Puce d'icône : rond gris clair devant les titres de cartes */
+.fd-icon-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--fd-radius-round);
+  background: var(--fd-color-icon-chip);
+  color: var(--fd-color-text);
+}
+.fd-icon-chip > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+.fd-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-3);
+  margin-bottom: var(--fd-space-4);
+}
+.fd-card__title {
+  margin: 0;
+  font: var(--fd-text-h3-weight) var(--fd-text-h3-size) / var(--fd-text-h3-line) var(--fd-font-sans);
+}
+/* Action en bout d'en-tête (bouton, lien, segmenté) poussée à droite ; jamais le libellé. */
+.fd-card__head > :is(button, a, .fd-btn, .fd-segmented):last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+/* Cartes KPI : gros chiffre très gras ; variante héro remplie de vert DSI (texte noir) */
+.fd-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+}
+.fd-kpi__label {
+  font: 600 var(--fd-text-body-size) / 1.3 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.fd-kpi__value {
+  font: var(--fd-text-kpi-weight) var(--fd-text-kpi-size) / var(--fd-text-kpi-line) var(--fd-font-display);
+  letter-spacing: var(--fd-text-kpi-tracking);
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text);
+}
+.fd-kpi__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+}
+
+/* Badge de variation en pilule : vert si hausse, framboise si baisse (icône TrendingUp / TrendingDown) */
+.fd-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 var(--fd-space-2);
+  border-radius: var(--fd-radius-tag);
+  font: 700 var(--fd-text-caption-size) / 1 var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.fd-trend > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+.fd-trend--up {
+  background: var(--fd-color-trend-up-soft);
+  color: var(--fd-color-trend-up);
+}
+.fd-trend--down {
+  background: var(--fd-color-trend-down-soft);
+  color: var(--fd-color-trend-down);
+}
+
+/* Barres de progression arrondies sur fond de barre pâle. La valeur est toujours écrite en texte. */
+.fd-bar {
+  position: relative;
+  border-radius: var(--fd-radius-round);
+  background: var(--fd-color-chart-track);
+  overflow: hidden;
+}
+.fd-bar__fill {
+  /* Audit L50 X1 : une seule couleur de progression dans l'app, celle du texte */
+  position: absolute;
+  inset: auto 0 0 0;
+  border-radius: var(--fd-radius-round);
+  background: var(--fd-color-text);
+}
+.fd-bar--h .fd-bar__fill {
+  inset: 0 auto 0 0;
+}
+
+/* L24 · RGAA 13.8 : les visiteurs qui réduisent les animations n'en voient plus (boucles, fondus,
+   transitions). Les changements d'état restent visibles, seule leur animation disparaît. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* MOTION-01 §6 : un indicateur de chargement ne reste jamais figé ; sa rotation devient un battement
+     d'opacité, lent */
+  .spin,
+  .spinner,
+  .fd-dz__bar > span,
+  .ai-progress::after,
+  .vo-indet::after,
+  .st-mydata-bar {
+    animation: fd-wait var(--fd-motion-duration-pulse) ease-in-out infinite !important;
+  }
+  /* Barres indéterminées : pleines, sans déplacement ; seul le battement dit que ça charge */
+  .fd-dz__bar > span,
+  .ai-progress::after,
+  .vo-indet::after {
+    width: 100%;
+    transform: none;
+  }
+  /* MOTION-01 §4 : seule exception à la remise à zéro, et seulement pour les modales et les toasts. Un
+     fondu (opacité seule, jamais de déplacement ni d'échelle), une fois, 120 ms au plus par le jeton. Le
+     nom de l'animation est imposé : une règle de composant ne peut pas y glisser un transform. */
+  .fd-modal[open],
+  .fd-modal[open]::backdrop,
+  dialog[open],
+  dialog[open]::backdrop {
+    animation-name: fd-modal-veil !important;
+    animation-duration: var(--fd-motion-duration-fade-reduced) !important;
+    animation-timing-function: linear !important;
+  }
+  .mk .toast {
+    animation-name: fd-fade-reduced !important;
+    animation-duration: var(--fd-motion-duration-fade-reduced) !important;
+    animation-timing-function: linear !important;
+  }
+  .mk .toast.toast--leaving {
+    animation-name: fd-fade-reduced-out !important;
+  }
+}
+@keyframes fd-fade-reduced {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fd-fade-reduced-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fd-wait {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* L45 (E3, E17) : une légende est alignée sur les champs qu'elle titre (pas de retrait du navigateur) */
+legend {
+  padding: 0;
+}
+/* Filet de sécurité (comme pour les boutons) : aucun cadre natif en relief autour d'un groupe de champs */
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* L45 (composants §15.4 bis) : pile verticale dont l'écart dit la relation entre ses blocs ;
+   les enfants n'ont pas de marge propre, l'écart est porté par la pile seule. */
+.fd-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--fd-gap-field);
+  min-width: 0;
+}
+.fd-stack > * {
+  margin-block: 0 !important;
+}
+.fd-stack--label {
+  gap: var(--fd-gap-label);
+}
+.fd-stack--help {
+  gap: var(--fd-gap-help);
+}
+.fd-stack--option {
+  gap: var(--fd-gap-option);
+}
+.fd-stack--action {
+  gap: var(--fd-gap-action);
+}
+.fd-stack--group {
+  gap: var(--fd-gap-group);
+}
+/* Bouton ou lien d'action : sa largeur, pas celle de la pile */
+.fd-stack > :is(button, a, .fd-btn, .btn) {
+  align-self: flex-start;
+}

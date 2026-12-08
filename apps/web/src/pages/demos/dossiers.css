@@ -1,0 +1,254 @@
+/* Emplacement de la colonne : collant, du haut au bas de la fenêtre, comme la barre latérale. Sa largeur
+   ne change pas quand le tiroir s'ouvre (le contenu ne bouge pas). */
+.fcol-slot {
+  position: sticky;
+  top: 0;
+  flex: none;
+  align-self: flex-start;
+  height: 100dvh;
+  /* sticky crée un contexte d'empilement : le z-index du tiroir n'a d'effet qu'ici, au-dessus du contenu */
+  z-index: var(--fd-z-sticky);
+}
+/* COL-02 (COMP-01 §19) : largeur choisie à la poignée ; repliée, la colonne disparaît (largeur 0) */
+.fcol-slot {
+  width: var(--fcol-w, 232px);
+}
+.fcol-slot.is-closed {
+  width: 0;
+}
+.fcol-clip {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+.fcol-slot.is-closed .fcol-clip {
+  /* Hors de l'ordre de tabulation et de l'arbre d'accessibilité une fois repliée */
+  visibility: hidden;
+}
+/* MOTION-01 §3 : la largeur change d'un seul coup (le contenu suit par FLIP, lib/shiftFlip.ts) ; à
+   l'ouverture par le bouton, la colonne entre de 16 px par la gauche, en fondu */
+@media (prefers-reduced-motion: no-preference) {
+  .fcol-slot.is-opening .fcol {
+    animation: fcol-in var(--fd-motion-duration-base) var(--fd-motion-ease-standard) backwards;
+  }
+}
+@keyframes fcol-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+.fcol {
+  display: flex;
+  flex-direction: column;
+  width: var(--fcol-w, 232px);
+  height: 100%;
+  /* COL-01 (COMP-01 §15) : colonne sur le blanc de la page, séparée par un filet ; 12 px de marge, 24 en bas */
+  padding: 12px 12px 24px;
+  background: var(--fd-color-surface);
+  border-right: 1px solid var(--fd-color-border);
+}
+.fcol .fcol__switch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+/* ICON-01 : icône « panneau » de 20 px, trait 2,1 */
+.fcol .fcol__switch > svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.1;
+}
+/* Sous 1 024 px : tiroir par-dessus le contenu (voir .fcol-sheet) */
+.fcol--drawer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  box-shadow: var(--fd-shadow-lg);
+}
+.fcol__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+}
+.fcol__foot {
+  flex: none;
+  padding-top: var(--fd-space-2);
+}
+.fcol__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* 44 px, bascule au même endroit repliée et dépliée ; 10 px avant la première entrée */
+  height: 44px;
+  flex: none;
+  margin-bottom: 10px;
+}
+.fcol__title {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fcol__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fcol__list .fcol__list {
+  margin-top: 2px;
+}
+.fcol__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--fd-radius-md);
+  outline: 2px solid transparent;
+}
+.fcol__row.is-over {
+  outline-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+}
+.fcol__item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--fd-color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.fcol__item:hover {
+  background: var(--fd-color-nav-hover);
+}
+.fcol__item svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+/* NAV-02 : entrée active sur nav-active, texte en 600 (pas de fond prune) */
+.fcol__item.is-active {
+  background: var(--fd-color-nav-active);
+  color: var(--fd-color-text);
+  font-weight: 600;
+}
+.fcol__item.is-active svg {
+  color: inherit;
+}
+.fcol__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fcol__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+}
+.fcol .fcol__toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.fcol__toggle svg {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--fd-motion-duration-fast);
+}
+.fcol__toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+/* « … » visible au survol et au focus */
+.fcol__more {
+  position: absolute;
+  right: 2px;
+  opacity: 0;
+}
+/* Après un clic, la ligne active garde son compteur : le « … » ne vient qu'au survol et au focus clavier */
+.fcol__row:hover .fcol__more,
+.fcol__row:has(:focus-visible) .fcol__more,
+.fcol__row:has([aria-expanded='true']) .fcol__more {
+  opacity: 1;
+}
+.fcol__row:hover .fcol__count,
+.fcol__row:has(:focus-visible) .fcol__count,
+.fcol__row:has([aria-expanded='true']) .fcol__count {
+  visibility: hidden;
+}
+.fcol__section {
+  /* §18.3 : titre de groupe commun, 24 px au-dessus et 6 px au-dessous */
+  margin: 24px 12px 6px;
+  padding: 0;
+  /* Interligne de 13 px : les 24 et 6 px sont mesurés au texte (recette UX D1) */
+  font: 600 11px / 13px var(--fd-font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fd-color-text-muted);
+  cursor: default;
+}
+.fcol__new {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  margin-top: 6px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--fd-color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.fcol__new:hover {
+  background: var(--fd-color-nav-hover);
+  color: var(--fd-color-text);
+}
+.fcol__new:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.fcol__new svg {
+  width: 16px;
+  height: 16px;
+}
+/* Lot 2 : sous 1 024 px, tiroir des dossiers ouvert depuis la barre mobile (voile, 300 px au plus) */
+.fcol-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fd-z-modal);
+  background: rgb(8 10 14 / 0.45);
+  /* MOTION-01 §3 : voile en fondu, tiroir glissé depuis son bord, 320 ms */
+  animation: fd-veil-in var(--fd-motion-duration-slow) var(--fd-motion-ease-standard);
+}
+.fcol-sheet > .fcol--drawer {
+  animation: fd-drawer-in-right var(--fd-motion-duration-slow) var(--fd-motion-ease-standard);
+  right: 0;
+  left: auto;
+  width: min(300px, 86vw);
+  height: 100dvh;
+  border-right: 0;
+  border-left: 1px solid var(--fd-color-border);
+}

@@ -11,8 +11,14 @@
  *     celles de packages/ui et des feuilles générées depuis les maquettes (COMMON) ;
  *   - socle : une classe fd-* stylée seule hors de packages/ui (« .fd-btn » ; « .cm-bar .fd-btn » est permis) ;
  *   - éléments nus : un sélecteur sans classe, identifiant ni attribut (« button », « h2 ») hors de packages/ui ;
- *   - taille : un nouveau fichier de plus de 1 500 lignes, ou un fichier gelé (en cours de découpage) qui grossit.
+ *   - taille : un fichier de plus de 600 lignes (les feuilles générées mises à part), ou un fichier gelé
+ *     (déjà trop long, ou en cours de découpage) qui grossit ;
+ *   - mortes : une classe stylée qu'aucun code ne pose (ni en toutes lettres, ni par un début « tg-${…} »).
  * La liste ne peut que diminuer : un écart résolu doit en sortir (--update), un écart nouveau est refusé.
+ * Il refuse aussi, sans liste d'exceptions :
+ *   - famille : une règle écrite hors de la feuille de sa famille. La carte des familles
+ *     (scripts/css-familles.json) dit, pour chaque feuille découpée, quel préfixe de classe va dans quelle
+ *     feuille. Mode d'emploi : docs/tech/css-ou-ranger.md.
  * Usage : node scripts/check-css-scope.mjs            contrôle
  *         node scripts/check-css-scope.mjs --update   retire de la liste les écarts résolus (n'ajoute rien)
  *         node scripts/check-css-scope.mjs --init     réécrit toute la liste (retour arrière seulement : à relire)
@@ -23,7 +29,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LIST = join(ROOT, 'scripts/css-ecarts.json');
-export const MAX_LINES = 1500;
+const CARTES = join(ROOT, 'scripts/css-familles.json');
+export const MAX_LINES = 600;
+/** Feuilles générées : jamais éditées à la main, donc hors du contrôle de taille et des règles mortes. */
+export const GENERATED = [
+  'packages/ui/src/tokens.css',
+  'apps/web/src/styles/maquette.css',
+  'apps/web/src/styles/maquette-peau.css',
+];
 const SOCLE = 'packages/ui/src/';
 /** Feuilles des classes communes : le socle et les feuilles générées depuis les maquettes de l'UX. */
 export const COMMON = [SOCLE, 'apps/web/src/styles/maquette.css', 'apps/web/src/styles/maquette-peau.css'];
@@ -193,7 +206,7 @@ export function measure(files) {
   for (const [file, { css, bundles }] of Object.entries(files)) {
     const n = css.split('\n').length - (css.endsWith('\n') ? 1 : 0);
     lignes[file] = n;
-    if (n > MAX_LINES) taille[file] = n;
+    if (n > MAX_LINES && !GENERATED.includes(file)) taille[file] = n;
     const inSocle = file.startsWith(SOCLE);
     for (const a of read[file]) {
       const { selector } = a;
@@ -215,6 +228,149 @@ export function measure(files) {
     }
   }
   return { propriete, socle: [...socle].sort(), nus: [...nus].sort(), taille, lignes, fichiers };
+}
+
+/**
+ * Familles : chaque règle d'une feuille découpée est dans la feuille de sa famille.
+ * cartes = { "chemin/du/sommaire.css": { "feuille.css": ["préfixe", …, "*"] } } ; les feuilles sont données
+ * par rapport au dossier du sommaire, « * » désigne la feuille du reste (plusieurs feuilles peuvent l'être). Le plus long préfixe l'emporte
+ * (« insp-fold » avant « insp »). Une règle est à sa place si :
+ *   - sa cible (première classe du dernier maillon, fd-* mises à part) appartient à un préfixe de cette feuille ;
+ *   - ou elle adapte une classe commune (maquettes, socle, fd-*) et commence par une classe définie dans
+ *     cette feuille (« .wh-table .badge » dans la feuille de wh-table) : l'adaptation suit sa zone ;
+ *   - ou sa cible n'appartient à aucun préfixe de la carte, et la règle est dans la feuille d'une des
+ *     classes de son sélecteur, ou dans la feuille du reste si sa première classe n'a pas de famille.
+ * Le sommaire ne contient que des @import, et importe chaque feuille de sa carte.
+ */
+export function familyErrors(files, cartes) {
+  const out = [];
+  // classes communes (socle et maquettes) et classes définies par chaque feuille, comme dans measure()
+  const common = new Set();
+  const defs = {};
+  for (const [file, { css }] of Object.entries(files)) {
+    defs[file] = new Set(
+      parseSelectors(css)
+        .map(({ selector }) => analyse(selector).defines)
+        .filter(Boolean),
+    );
+    if (isCommon(file)) for (const c of defs[file]) common.add(c);
+  }
+  const adapts = (file, a) =>
+    a.defines !== null &&
+    (common.has(a.defines) || a.defines.startsWith('fd-')) &&
+    a.first !== null &&
+    a.first !== a.defines &&
+    !a.first.startsWith('fd-') &&
+    !common.has(a.first) &&
+    defs[file].has(a.first);
+  for (const [summary, carte] of Object.entries(cartes)) {
+    const dir = summary.slice(0, summary.lastIndexOf('/') + 1);
+    const keys = [];
+    const rests = [];
+    for (const [f, prefixes] of Object.entries(carte))
+      for (const p of prefixes) {
+        if (p === '*') rests.push(dir + f);
+        else keys.push([p, dir + f]);
+      }
+    keys.sort((a, b) => b[0].length - a[0].length);
+    const owner = (c) =>
+      keys.find(([k]) => c === k || c.startsWith(`${k}-`) || c.startsWith(`${k}_`))?.[1] ?? null;
+    const sum = files[summary];
+    if (!sum) {
+      out.push(`famille : le sommaire ${summary} de la carte n'existe pas`);
+      continue;
+    }
+    if (parseSelectors(sum.css).length)
+      out.push(
+        `famille : ${summary} est un sommaire, il ne contient que des @import. Écrivez la règle dans la feuille de sa famille.`,
+      );
+    for (const f of Object.keys(carte)) {
+      const file = dir + f;
+      if (!files[file]) {
+        out.push(`famille : ${file} est dans la carte de ${summary} mais n'existe pas`);
+        continue;
+      }
+      if (!sum.css.includes(`@import './${f}';`)) out.push(`famille : ${summary} n'importe pas ${f}`);
+      for (const { selector, line } of parseSelectors(files[file].css)) {
+        const a = analyse(selector);
+        const target = a.defines;
+        // une classe fd-* n'a de propriétaire que dans le socle : ailleurs, la règle suit les autres classes
+        const home = target && (!target.startsWith('fd-') || file.startsWith(SOCLE)) ? owner(target) : null;
+        if (home === file || adapts(file, a)) continue;
+        if (home) {
+          out.push(`famille : ${file}:${line} « ${selector} » : la classe .${target} va dans ${home}`);
+          continue;
+        }
+        const cs = classes(selector).filter((c) => c !== 'mk');
+        const owners = new Set(cs.map(owner).filter(Boolean));
+        // la feuille du reste reçoit les règles dont la première classe n'a pas de famille
+        const restOk = rests.includes(file) && (cs.length === 0 || !owner(cs[0]));
+        if (owners.has(file) || restOk || (!rests.length && owners.size === 0)) continue;
+        out.push(
+          `famille : ${file}:${line} « ${selector} » va dans ${[...owners].join(' ou ') || rests.join(' ou ')} (carte de ${summary})`,
+        );
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Classes mortes : stylées (cible d'un sélecteur) dans une feuille écrite à la main, mais posées par aucun
+ * code. « Posée » : le mot figure dans une source, ou une source écrit un début suivi d'une partie
+ * calculée (« tg--${couleur} », « 'sw--' + nom ») dont la classe est une suite.
+ * sources : texte de tous les fichiers de code (ts, tsx, html) des applications.
+ */
+export function deadClasses(files, sources) {
+  const words = new Set(sources.match(/[A-Za-z_][\w-]*/g) ?? []);
+  const starts = new Set();
+  for (const m of sources.matchAll(/([A-Za-z_][\w-]*)(?:\$\{|['"`]\s*\+)/g))
+    if (m[1].length >= 2) starts.add(m[1]);
+  const alive = (c) => {
+    if (words.has(c)) return true;
+    for (let i = c.length - 1; i >= 2; i--) if (starts.has(c.slice(0, i))) return true;
+    return false;
+  };
+  const dead = new Set();
+  for (const [file, { css }] of Object.entries(files)) {
+    if (isCommon(file) || GENERATED.includes(file)) continue;
+    for (const { selector } of parseSelectors(css)) {
+      const c = analyse(selector).defines;
+      if (c && !alive(c)) dead.add(c);
+    }
+  }
+  return [...dead].sort();
+}
+
+/** Texte de toutes les sources de code des applications (pour les classes mortes). */
+function readSources() {
+  const seen = new Set();
+  let text = '';
+  const walk = (dir) => {
+    let names;
+    try {
+      names = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const name of names) {
+      if (SKIP.has(name)) continue;
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(tsx?|html)$/.test(name) && !/\.test\.tsx?$/.test(name) && !seen.has(p)) {
+        seen.add(p);
+        text += `${readFileSync(p, 'utf8')}\n`;
+      }
+    }
+  };
+  for (const roots of Object.values(BUNDLES)) for (const r of roots) walk(join(ROOT, r));
+  for (const app of ['web', 'player'])
+    try {
+      text += readFileSync(join(ROOT, 'apps', app, 'index.html'), 'utf8');
+    } catch {
+      // pas de page d'entrée : rien à lire
+    }
+  return text;
 }
 
 /** Compare l'état mesuré à la liste connue : écarts nouveaux (refusés) et écarts résolus (à retirer). */
@@ -239,6 +395,16 @@ export function compare(now, known) {
     const after = new Set(now[key]);
     for (const x of after) if (!before.has(x)) nouveaux.push(`${label} : ${x}`);
     for (const x of before) if (!after.has(x)) resolus.push(`${key} : ${x}`);
+  }
+  if (now.mortes) {
+    const before = new Set(known.mortes ?? []);
+    const after = new Set(now.mortes);
+    for (const c of after)
+      if (!before.has(c))
+        nouveaux.push(
+          `morte : .${c} est stylée mais aucun code ne la pose. Retirez la règle, ou posez la classe.`,
+        );
+    for (const c of before) if (!after.has(c)) resolus.push(`morte : .${c}`);
   }
   for (const [file, n] of Object.entries(now.taille))
     if (!(file in (known.taille ?? {})) && !(file in (known.gel ?? {})))
@@ -275,7 +441,9 @@ export function nextList(now, known, shrink) {
     if (n > MAX_LINES || (!shrink && n > 0)) gel[f] = shrink ? Math.min(max, n) : n;
     if (gel[f] !== undefined) delete taille[f];
   }
-  return { gel, taille, propriete, socle: keep('socle'), nus: keep('nus') };
+  const list = { gel, taille, propriete, socle: keep('socle'), nus: keep('nus') };
+  if (now.mortes) list.mortes = keep('mortes');
+  return list;
 }
 
 function stringify(list) {
@@ -286,7 +454,7 @@ function stringify(list) {
           .join(',\n')}\n  }`
       : '{}';
   const arr = (a) => (a.length ? `[\n${a.map((x) => `    ${JSON.stringify(x)}`).join(',\n')}\n  ]` : '[]');
-  return `{\n  "gel": ${obj(list.gel)},\n  "taille": ${obj(list.taille)},\n  "propriete": ${obj(list.propriete)},\n  "socle": ${arr(list.socle)},\n  "nus": ${arr(list.nus)}\n}\n`;
+  return `{\n  "gel": ${obj(list.gel)},\n  "taille": ${obj(list.taille)},\n  "propriete": ${obj(list.propriete)},\n  "socle": ${arr(list.socle)},\n  "nus": ${arr(list.nus)}${list.mortes ? `,\n  "mortes": ${arr(list.mortes)}` : ''}\n}\n`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -300,10 +468,19 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       process.exit(1);
     }
   }
-  const now = measure(readRepo());
+  const repo = readRepo();
+  const now = { ...measure(repo), mortes: deadClasses(repo, readSources()) };
+  let cartes = {};
+  try {
+    cartes = JSON.parse(readFileSync(CARTES, 'utf8'));
+  } catch {
+    console.error('scripts/css-familles.json illisible ou absent.');
+    process.exit(1);
+  }
+  const hors = familyErrors(repo, cartes);
   const total = (l) =>
     `${Object.keys(l.propriete).length} classes définies dans plusieurs fichiers, ${l.socle.length} classes fd-* stylées seules, ` +
-    `${l.nus.length} éléments nus, ${new Set([...Object.keys(l.taille), ...Object.keys(l.gel ?? {}).filter((f) => l.gel[f] > MAX_LINES)]).size} fichiers de plus de ${MAX_LINES} lignes`;
+    `${l.nus.length} éléments nus, ${(l.mortes ?? []).length} classes mortes, ${new Set([...Object.keys(l.taille), ...Object.keys(l.gel ?? {}).filter((f) => l.gel[f] > MAX_LINES)]).size} fichiers de plus de ${MAX_LINES} lignes`;
   if (mode === '--init' || mode === '--update') {
     const list = nextList(now, known, mode === '--update');
     writeFileSync(LIST, stringify(list));
@@ -312,6 +489,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       console.log('--init réécrit toute la liste : relisez le diff, elle ne doit pas grandir.');
   }
   const { nouveaux, resolus } = compare(now, mode ? JSON.parse(readFileSync(LIST, 'utf8')) : known);
+  for (const x of hors) console.error(`HORS FAMILLE  ${x}`);
+  if (hors.length) {
+    console.error(
+      `\n${hors.length} règle(s) hors de la feuille de leur famille. Voir docs/tech/css-ou-ranger.md et scripts/css-familles.json.`,
+    );
+    process.exit(1);
+  }
   for (const x of nouveaux) console.error(`NOUVEL ÉCART  ${x}`);
   for (const x of resolus) console.error(`RÉSOLU        ${x}`);
   if (nouveaux.length) {

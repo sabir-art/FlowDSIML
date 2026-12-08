@@ -1,0 +1,104 @@
+.p-type {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 0.6em;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #2897d5;
+  color: #1c1917;
+  font-size: clamp(10px, 1.4cqw, 16px);
+  white-space: pre;
+}
+.p-type:not(.is-typing) {
+  box-shadow: inset 0 0 0 1px #a8a29e;
+}
+.p-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: currentColor;
+  animation: p-caret var(--p-motion-duration-loop) steps(1) infinite;
+}
+@keyframes p-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.p-info-saved:empty {
+  display: none;
+}
+.p-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--p-primary);
+  color: var(--p-on-primary, #fff);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.p-sound-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--p-focus);
+}
+/* L28-03 : sous-titres actifs signalés sans la couleur de marque (contraste sûr en clair comme en
+   sombre) : fond teinté et barre sous l'icône, dans la couleur du texte des contrôles. */
+.p-controls .p-cc[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.is-dark .p-controls .p-cc[aria-pressed='true'] {
+  color: var(--p-chrome-text);
+  background: rgb(255 255 255 / 0.16);
+}
+.p-leave-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* A8 : guide optionnel du Sandbox (bulle non modale, anneau de la zone, pastille et menu) */
+.p-gd {
+  z-index: 12;
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-gd {
+    transition: none;
+    animation: none;
+  }
+}
+.p-gd-ring {
+  position: absolute;
+  z-index: 11;
+  pointer-events: none;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 2px var(--p-primary),
+    0 0 0 6px color-mix(in srgb, var(--p-primary) 22%, transparent);
+}
+.p-gd-body {
+  margin: 0 0 4px;
+}
+.p-gd .p-btn-link {
+  background: none;
+  border-color: transparent;
+  color: var(--p-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding-inline: 4px;
+}
+.p-gd-pill {
+  white-space: nowrap;
+}

@@ -20,17 +20,17 @@ const TOKENS = ['packages/ui/src/tokens.css'];
 /** Exceptions : fichier, extrait de la déclaration, raison. */
 const ALLOWED = [
   {
-    file: 'packages/ui/src/base.css',
+    file: 'packages/ui/src/base-champs.css',
     has: 'background-color 600000s',
     why: 'remplissage automatique : la couleur du navigateur est retardée, rien ne bouge à l’écran',
   },
   {
-    file: 'packages/ui/src/base.css',
+    file: 'packages/ui/src/base-composants.css',
     has: '0.01ms !important',
     why: 'mouvement réduit : remise à zéro globale des durées',
   },
   {
-    file: 'apps/player/src/player.css',
+    file: 'apps/player/src/player-socle.css',
     has: '0.01ms !important',
     why: 'mouvement réduit : remise à zéro globale des durées du lecteur',
   },
@@ -151,8 +151,10 @@ ok(
 // Mouvement réduit : un indicateur de chargement (rotation, barre indéterminée) n'est jamais figé ; il bat
 // en opacité seule, sans déplacement
 {
-  const base = fs
-    .readFileSync(path.join(ROOT, 'packages/ui/src/base.css'), 'utf8')
+  // base.css est un sommaire : ses règles sont dans base-socle, base-champs et base-composants, lues dans l'ordre
+  const base = ['base-socle.css', 'base-champs.css', 'base-composants.css']
+    .map((f) => fs.readFileSync(path.join(ROOT, 'packages/ui/src', f), 'utf8'))
+    .join('\n')
     .replace(/\/\*[\s\S]*?\*\//g, '');
   const reduced = base.slice(base.indexOf('@media (prefers-reduced-motion: reduce)'));
   const rule = reduced.match(

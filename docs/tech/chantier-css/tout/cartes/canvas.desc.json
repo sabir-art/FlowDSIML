@@ -1,0 +1,1 @@
+{ "scene.css": "canevas de l'étape : cadre, hotspot, bulle, fenêtres (canvas-*)", "cadre-navigateur.css": "cadre de navigateur autour de la capture (frame-*, browser-*, url)", "recadrage.css": "recadrage de la capture (crop-*)", "flou.css": "fenêtre des zones de flou (blurm-*)", "zones.css": "zone cliquable libre et aperçu des zones (hs-*)" }

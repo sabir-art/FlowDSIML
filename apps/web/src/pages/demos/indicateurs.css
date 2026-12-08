@@ -1,0 +1,64 @@
+.demos-section > .kpi-short {
+  margin-bottom: 24px;
+}
+/* Lot 2 : indicateurs en bandeau sans ombre (rayon de 16 px, filets pleine hauteur) */
+.demos-wrap .kpi-short {
+  overflow: hidden;
+  border-radius: 16px;
+  background: none;
+}
+.demos-wrap .kpi-sc {
+  gap: 4px;
+  padding: 16px 20px;
+  border-radius: 0;
+}
+.demos-wrap .kpi-sc + .kpi-sc {
+  border-left: 1px solid var(--fd-color-border);
+}
+.demos-wrap .kpi-sc + .kpi-sc::before {
+  content: none;
+}
+.demos-wrap .kpi-sc .kpi-tab__l {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.demos-wrap .kpi-sc .kpi-tab__v {
+  font-size: 26px;
+  line-height: 33px;
+  letter-spacing: -0.01em;
+}
+.demos-wrap .kpi-sc .kpi-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.demos-wrap .kpi-sc .kpi-trend__v {
+  font-weight: 400;
+}
+.demos-wrap .kpi-sc__go {
+  top: 16px;
+  right: 16px;
+}
+@media (max-width: 767px) {
+  .demos-wrap .kpi-short {
+    grid-template-columns: 1fr 1fr;
+  }
+  .demos-wrap .kpi-sc:nth-child(3) {
+    border-left: 0;
+  }
+  .demos-wrap .kpi-sc:nth-child(n + 3) {
+    border-top: 1px solid var(--fd-color-border);
+  }
+}
+/* Panneau ouvert : indicateurs en 2 × 2 dans la largeur restante */
+.demos-main--onb .demos-wrap .kpi-short {
+  grid-template-columns: 1fr 1fr;
+}
+.demos-main--onb .demos-wrap .kpi-sc:nth-child(3) {
+  border-left: 0;
+}
+.demos-main--onb .demos-wrap .kpi-sc:nth-child(n + 3) {
+  border-top: 1px solid var(--fd-color-border);
+}

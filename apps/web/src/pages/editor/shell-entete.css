@@ -1,0 +1,173 @@
+/* ---- Lot 3 : en-tête de l'éditeur (56 px). Retour et titre à gauche, onglets segmentés au centre,
+   actions à droite ; sous 1 180 px, les onglets se rangent à gauche des actions ---- */
+.mk.ed {
+  --fd-layout-editor-toolbar-height: 56px;
+}
+.mk.ed > .ed-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 12px 0 8px;
+  background: var(--fd-color-content-bg);
+}
+.mk .ed-bar__l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mk .ed-vsep {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  background: var(--fd-color-border);
+}
+.mk .ed-tt {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.mk .ed-tt__h {
+  display: flex;
+  align-items: center;
+  /* D3 : crayon à 4 px du titre (la marge intérieure droite du champ, sans écart en plus) */
+  gap: 0;
+  min-width: 0;
+}
+/* Titre modifiable sur place : le champ a l'air d'un titre, le crayon dit qu'il se modifie */
+.mk .ed-tt__field {
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
+  min-width: 0;
+  max-width: 100%;
+  /* Bordure et marge intérieure du champ rattrapées : le texte reste à sa place (19 px de haut) */
+  margin: -1px 0 -1px -5px;
+}
+.mk .ed-tt__field > * {
+  grid-area: 1 / 1;
+}
+/* Copie invisible du titre : largeur exacte du texte. Crayon à 4 px : 3 px de marge droite + 1 px de bordure */
+.mk .ed-tt__mirror,
+.mk .ed-tt .ed-title {
+  box-sizing: border-box;
+  height: 21px;
+  padding: 0 3px 0 4px;
+  border: 1px solid transparent;
+  font: 600 15px / 19px var(--fd-font-sans);
+}
+.mk .ed-tt__mirror {
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+.mk .ed-tt .ed-title {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border-radius: 4px;
+  text-overflow: ellipsis;
+}
+.mk .ed-tt .ed-title:hover {
+  border-color: var(--fd-color-border-field-hover);
+}
+/* FIELD-01 : même focus que tous les champs (bordure et trait intérieur de 1 px), sans fond */
+.mk .ed-tt .ed-title:focus {
+  outline: none;
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+/* D3 : ligne du titre ; la pastille n'y monte qu'en repli (colonne trop étroite, voir plus bas) */
+.mk .ed-tt__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 19px;
+}
+.mk .ed-tt__line > .ed-tt__h {
+  flex: 0 1 auto;
+}
+.mk .ed-tt__pen {
+  flex: none;
+  color: var(--fd-color-text-subtle);
+}
+.mk .ed-save {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.mk .ed-save__ic {
+  flex: none;
+}
+.mk .ed-save--saving .ed-save__ic {
+  animation: ed-save-spin var(--fd-motion-duration-spin) linear infinite;
+}
+.mk .ed-save--error {
+  color: var(--fd-color-warning);
+  font-weight: 500;
+}
+@keyframes ed-save-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk .ed-save--saving .ed-save__ic {
+    animation: none;
+  }
+}
+@media (max-width: 1180px) {
+  .mk.ed > .ed-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+}
+/* Actions de droite : boutons de 36 px en 13 px ; icônes de 32 px */
+.mk .ed-bar__r :is(.btn, .fd-btn):not(.btn-icon, .fd-btn--icon, .menu-trigger) {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.mk .ed-bar .fd-back {
+  color: var(--fd-color-text-muted);
+}
+.mk .ed-bar .fd-back:hover {
+  color: var(--fd-color-text);
+}
+
+/* ---- Lot 3 : colonne Étapes (264 px, fond du contenu avec un filet, COL-01 §15). En-tête de 32 px, « Ajouter une étape »
+   en bouton pleine largeur, cartes d'étape, « Ajouter un quiz » en pied ---- */
+.mk.ed {
+  --fd-layout-editor-rail-width: 264px;
+}
+/* Sous 1 280 px : le bloc de gauche resserre ses écarts */
+@media (max-width: 1279px) {
+  .mk .ed-bar__l {
+    gap: 4px;
+  }
+}
+/* D3 : la ligne d'état « auteur · pastille · Enregistrement… » demande environ 260 px de colonne (l'auteur cède sa
+   place, « … ») ; c'est le cas dès 1 024 px depuis que les onglets passent en icônes. En dessous (repli), la pastille
+   monte sur la ligne du titre et l'auteur disparaît. Une seule pastille est affichée. */
+.mk .ed-bar__l {
+  container: ed-left / inline-size;
+}
+.mk .ed-tt__badge {
+  display: none;
+  flex: none;
+}
+@container ed-left (max-width: 269px) {
+  .mk .ed-tt__badge {
+    display: inline-flex;
+  }
+}
+.mk .ed-bar__r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+  min-width: 0;
+}

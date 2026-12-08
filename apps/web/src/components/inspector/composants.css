@@ -1,0 +1,240 @@
+/* ===== Panneau : 320 px, en-tête de 48 px, retrait de 16 px ===== */
+:root .mk :is(.ed-tool, .blurm-side) {
+  background: var(--fd-insp-bg);
+}
+
+/* ===== Flou (fenêtre) : panneau des zones avec Annuler et Appliquer au pied ===== */
+:root .mk .blurm-side {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: var(--fd-insp-bg);
+}
+:root .mk :is(.ed-tool, .blurm-side) .field > :is(.help, .field-error, .fd-help, .insp-warn) {
+  grid-column: 1 / -1;
+}
+.insp-warn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-warning);
+}
+.insp-warn > svg {
+  flex: none;
+}
+/* Action qui dépend d'un groupe : 12 px sous le groupe */
+:root .mk :is(.ed-tool, .blurm-side) .insp-act {
+  margin-top: 12px;
+}
+
+/* Menu déroulant posé comme action pleine largeur (« Remplacer la capture », « Ajouter une image ») : à contour */
+:root .mk :is(.ed-tool, .blurm-side) .insp-act > .menu {
+  display: block;
+}
+
+/* ===== Composants (components/inspector) ===== */
+.insp-help {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fd-insp-meta);
+  cursor: help;
+}
+.insp-help:hover {
+  color: var(--fd-color-text);
+}
+.insp-help:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+/* Le bouton « ? » a 4 px de marge intérieure autour de son icône : 0 px d'écart en plus après le libellé */
+:root .mk :is(.ed-tool, .blurm-side) .sec-title > .insp-help {
+  margin-left: -4px;
+}
+:root
+  .mk
+  :is(.ed-tool, .blurm-side)
+  :is(label, .label, .fd-switch__text, .insp-slide__k, .t-label)
+  > .insp-help,
+:root .mk :is(.ed-tool, .blurm-side) :is(.hs-showprev__text, .ab-row > .label) > .insp-help {
+  margin-left: 0;
+}
+:root .mk .ed-tool .hs-showprev .hs-showprev__text > .insp-help {
+  display: inline-flex;
+  margin-left: var(--fd-space-1);
+  vertical-align: middle;
+}
+.insp-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool:is([data-tool-panel='step'], [data-tool-panel='hotspots']) .sec-title > .insp-scope {
+  margin-left: auto;
+}
+:root .mk :is(.ed-tool, .blurm-side) .sec-title > .insp-scope {
+  margin-left: auto;
+}
+.insp-li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+  font-size: 13px;
+}
+.insp-li + .insp-li {
+  margin-top: 4px;
+}
+.insp-li.is-selected {
+  background: var(--fd-color-surface-selected);
+  box-shadow: inset 0 0 0 1.5px var(--fd-color-border-selected);
+}
+.insp-li__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+.insp-li__grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.insp-li__meta {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+
+/* Ligne de liste cliquable : toute la ligne est le bouton, chevron à droite */
+.insp-li--btn {
+  width: 100%;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.insp-li--btn:hover {
+  background: var(--fd-insp-fill-hover);
+}
+.insp-li--btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+.insp-li__chev {
+  flex: none;
+  color: var(--fd-insp-meta);
+}
+/* La pastille reprend la couleur du point du canevas ; le chevron, celle du texte */
+:root .mk .ed-tool .insp-li__num {
+  /* couleur du point du canevas (planche v1.1, mêmes valeurs en clair et en sombre : 5:1 avec le blanc) */
+  background: #d60b52;
+  color: #fff;
+}
+:root .mk .ed-tool .insp-li__chev {
+  color: var(--fd-color-text);
+}
+:root .mk .blurm-side .blurm-zones > li.insp-li {
+  padding: 0 4px 0 0;
+}
+:root .mk .blurm-side .blurm-zones .insp-li__meta {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+/* Segmenté à icônes : option à icône seule de 32 px de large, icône de 16 px */
+:root .mk :is(.ed-tool, .blurm-side) .insp-seg {
+  display: inline-flex;
+  gap: 2px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-seg > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-seg > button > svg {
+  width: 16px;
+  height: 16px;
+}
+/* Coins : segmenté à sa largeur, à droite de la ligne (planche v1.1) */
+:root .mk .ed-tool #th-corners + .insp-seg {
+  justify-self: end;
+  width: auto;
+}
+/* Compteur sous un texte (« 53 car. · ≈ 5 s »), à droite */
+.insp-count {
+  grid-column: 1 / -1;
+  justify-self: end;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+.insp-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Suite du parcours : chaque règle sur sa surface, flèche vers la destination, « Sinon » sous un filet ===== */
+:root .mk :is(.ed-tool, .blurm-side) .insp-h {
+  margin: 0;
+  font: inherit;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-k svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .blurm-del svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .vo-foot .sp-delete svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .insp-flagsel > .insp-flag {
+  position: absolute;
+  top: 9.5px;
+  left: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+:root .mk .ed-tool .hs-panel > .sp-foot {
+  margin-top: auto;
+}
+:root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-err svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+:root .mk .blurm-side .blurm-zones .blurm-zone > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--fd-insp-label);
+}

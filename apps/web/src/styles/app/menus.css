@@ -1,0 +1,203 @@
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+/* Bouton ⋯ de 28 px, en bas à droite de l'image */
+.fd-mt .menu {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+}
+.fd-mt--square .menu {
+  right: -6px;
+  bottom: -6px;
+}
+.menu-item {
+  /* COMP-01 (menus) : éléments de 36 px, 12 px de marge, icône de 16 px, 8 px d'écart */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--fd-radius-sm);
+  background: none;
+  color: var(--fd-color-text);
+  font: inherit;
+  font-size: var(--fd-font-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--fd-color-surface-hover);
+  outline: none;
+}
+.menu-item:disabled,
+.menu-item[aria-disabled='true'] {
+  color: var(--fd-color-text-disabled);
+  cursor: default;
+}
+.menu-item--danger {
+  color: var(--fd-color-danger);
+}
+.menu-item__icon {
+  display: inline-flex;
+  color: var(--fd-color-text-muted);
+}
+.menu-item--danger .menu-item__icon {
+  color: inherit;
+}
+.menu-item__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.menu-item {
+  white-space: normal;
+  text-align: left;
+}
+.menu-item__end {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+/* CHOIX-01 : l'espace choisi garde le fond teinté de sa ligne. Tuile de 20 px (moins de 28 px) : pas de pastille,
+   règle « texte seul », coche de 16 px en couleur principale à droite (verdict UX du 07/12) */
+.menu-item:has(.ws-row-check) {
+  background: color-mix(
+    in srgb,
+    var(--fd-prune-500) 8%,
+    var(--fd-color-surface-raised, var(--fd-color-surface))
+  );
+}
+.menu-sep {
+  flex: none;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--fd-color-border);
+}
+/* Intitulé de groupe : 12 px majuscules, gris, aligné sur l'icône des éléments (12 px), 8 px au-dessus,
+   4 px au-dessous */
+.menu-group__label {
+  padding: 8px 12px 4px;
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dialog {
+  border: 0;
+  border-radius: var(--fd-radius-lg);
+  padding: var(--fd-space-5);
+  width: min(440px, calc(100vw - 32px));
+  box-shadow: var(--fd-shadow-lg);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+}
+.dialog::backdrop {
+  background: var(--fd-color-overlay, rgb(20 19 17 / 55%));
+}
+.dialog h2 {
+  margin: 0 0 var(--fd-space-2);
+  font-size: var(--fd-font-lg);
+}
+.yesno {
+  display: inline-flex;
+  align-items: center;
+}
+.yesno.yes {
+  color: var(--fd-color-success);
+}
+.yesno.no {
+  color: var(--fd-color-text-subtle);
+}
+.stepper {
+  list-style: none;
+  display: flex;
+  gap: var(--fd-space-4);
+  margin: 0 0 var(--fd-space-5);
+  padding: 0;
+  font-size: var(--fd-font-xs);
+  color: var(--fd-color-text-muted);
+}
+.stepper li {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
+.stepper-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--fd-color-border-strong);
+  font-weight: 600;
+}
+.stepper .current .stepper-dot {
+  background: var(--fd-color-primary);
+  border-color: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+}
+.stepper .done .stepper-dot {
+  background: var(--fd-color-success-soft);
+  border-color: var(--fd-color-success);
+  color: var(--fd-color-success);
+}
+
+/* Sélecteur de thème dans le menu du compte */
+.menu-radios {
+  /* Thème : libellé à gauche (aligné sur le texte des éléments), contrôle segmenté à droite */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fd-space-3);
+  min-height: 36px;
+  padding: 0 4px 0 12px;
+  font-size: var(--fd-font-sm);
+}
+/* Un seul contour léger autour du contrôle ; l'option choisie n'a qu'un fond prune doux et une icône
+   prune, sans bordure */
+.menu-radios .segmented {
+  border: 1px solid var(--fd-color-border);
+}
+.menu-radios__label {
+  color: var(--fd-color-text);
+}
+/* DSH-05 : raccourci et badge « Bientôt » alignés à droite dans les menus */
+.menu-kbd {
+  font: 500 11px var(--fd-font-mono, ui-monospace, monospace);
+  color: var(--fd-color-text-subtle);
+  padding: 1px 5px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 4px;
+}
+/* Confirmation au format MODAL-01 (ConfirmDialog) : le texte, puis le champ de saisie exigé */
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dialog-confirm .dialog-require b {
+  color: var(--fd-color-text);
+}
+
+/* L48-D : recherche en haut d'un menu (longues listes) */
+.menu-search {
+  width: calc(100% - 8px);
+  height: 36px;
+  margin: 4px 4px 6px;
+}
+.menu-empty {
+  margin: 4px 12px 8px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+/* CHOIX-01 : coche de l'élément choisi, à droite de la ligne, en couleur principale */
+.menu-check {
+  flex: none;
+  color: var(--fd-color-primary);
+}

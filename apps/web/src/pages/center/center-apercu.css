@@ -1,0 +1,266 @@
+.cfg14 .ctr-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #a3195b;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+  flex: none;
+  object-fit: contain;
+}
+.logo-f .ctr-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #a3195b;
+  color: #ffffff;
+  font-size: 18px;
+}
+.pvw .m-top .ctr-logo {
+  background: #a3195b;
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  font-size: 9px;
+}
+.logo-f img.ctr-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--fd-color-surface);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border);
+}
+.pvw .m-top img.ctr-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+.pvw .m-top .ctr-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  font-size: 9px;
+}
+
+/* Retours du 24/11 (2e série) §2 : un logo n'est jamais rogné dans son aperçu */
+img.ctr-logo {
+  object-fit: contain;
+}
+.pv {
+  height: 64px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.pv i {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 46%;
+  height: 8px;
+  border-radius: 4px;
+}
+.pv b {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 40%;
+  height: 18px;
+  border-radius: 9px;
+}
+.pv u {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 28%;
+  height: 44px;
+  border-radius: 8px;
+}
+.pv--workspace {
+  background: #f6f7f9;
+  box-shadow: inset 0 0 0 1px #dce2e8;
+}
+.pv--workspace i {
+  background: #12161b;
+}
+.pv--workspace b {
+  background: #a3195b;
+}
+.pv--workspace u {
+  background: #95c11f;
+}
+.pv--sober {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #dce2e8;
+}
+.pv--sober i {
+  background: #12161b;
+}
+.pv--sober b {
+  background: #12161b;
+}
+.pv--sober u {
+  background: #eef1f5;
+}
+.pv--dark {
+  background: #0f1217;
+}
+.pv--dark i {
+  background: #f2f4f7;
+}
+.pv--dark b {
+  background: #e07baa;
+}
+.pv--dark u {
+  background: #222731;
+}
+.pv--contrast {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #080808;
+}
+.pv--contrast i {
+  background: #080808;
+}
+.pv--contrast b {
+  background: #080808;
+}
+.pv--contrast u {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #080808;
+}
+/* Aperçu réduit, collant */
+.pvw {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 1180px) {
+  .pvw {
+    position: static;
+  }
+}
+.pvw .cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.pvw .frame {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--fd-shadow-md);
+  background: #f6f7f9;
+  color: #12161b;
+}
+.pvw .m-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #ffffff;
+  box-shadow: 0 1px 0 #e3e8ee;
+  font-size: 11px;
+}
+.pvw .frame--dark .m-top,
+.pvw .frame--dark .m-c,
+.pvw .frame--dark .m-s,
+.pvw .frame--dark .m-empty {
+  background: #181c23;
+  color: #f2f4f7;
+  box-shadow: none;
+}
+.pvw .m-in {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pvw .m-h {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pvw .m-p {
+  font-size: 10px;
+  color: #4a5562;
+}
+.pvw .frame--dark .m-p {
+  color: #a9b3bf;
+}
+.pvw .m-s {
+  height: 22px;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #c9d1da;
+}
+.pvw .m-chips {
+  display: flex;
+  gap: 4px;
+}
+.pvw .m-chips span {
+  height: 14px;
+  width: 42px;
+  border-radius: 7px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #c9d1da;
+}
+.pvw .m-chips span:first-child {
+  background: #12161b;
+  box-shadow: none;
+  width: 28px;
+}
+.pvw .m-g {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pvw .m-c {
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  overflow: hidden;
+}
+.pvw .m-c .cv {
+  height: 34px;
+  background: #eef1f5;
+}
+.pvw .m-c .tt {
+  padding: 6px 8px 2px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.pvw .m-c .ln {
+  margin: 4px 8px;
+  height: 6px;
+  border-radius: 3px;
+  background: #eef1f5;
+}
+.pvw .m-c .bt {
+  margin: 6px 8px 8px;
+  width: 46px;
+  height: 12px;
+  border-radius: 6px;
+  background: #a3195b;
+}
+.pvw .m-empty {
+  padding: 26px 10px;
+  text-align: center;
+  font-size: 10px;
+  color: #4a5562;
+  border-radius: 10px;
+  background: #ffffff;
+}
+.pvw .frame--dark {
+  background: #0f1217;
+  color: #f2f4f7;
+}
+.pvw .frame--contrast {
+  box-shadow: inset 0 0 0 2px #080808;
+}

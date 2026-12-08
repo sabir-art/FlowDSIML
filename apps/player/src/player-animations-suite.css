@@ -1,0 +1,216 @@
+.p-ba-shot {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio, 1.6));
+  aspect-ratio: var(--ratio, 1.6);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.p-ba-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.p-ba-frame.is-old .p-ba-shot,
+.p-ba-layer.is-old .p-ba-shot {
+  filter: grayscale(1);
+}
+.p-ba-frame.is-old .p-ba-shot {
+  opacity: 0.85;
+}
+.p-ba-cmp .p-ba-shot {
+  border-radius: 0;
+  box-shadow: none;
+}
+/* EXT-02 §3.3 : encart « Aucune zone cliquable » (aperçu de l'éditeur seulement) */
+.p-html-nozone {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  left: 0;
+  display: flex;
+  gap: 12px;
+  width: min(92%, 480px);
+  margin: auto;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  background: #fff;
+  color: #141311;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.p-html-nozone > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: #1f6fb5;
+}
+.p-html-nozone-tx {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+.p-html-nozone-tx > p {
+  margin: 4px 0 8px;
+  color: #57534e;
+}
+.p-html-nozone-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ===== L25-04/05 : animations de l'étape ===== */
+.p-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  z-index: 1;
+}
+.p-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* L26-08 : informations du lecteur (mesure des visites) */
+.p-info-sec {
+  padding: 4px 20px 20px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.p-info-sec h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+}
+.p-info-sec p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* L49 §4 : « Vous quittez la démo » (lien externe autorisé) */
+.p-leave {
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid color-mix(in srgb, var(--p-text, #080808) 14%, transparent);
+  border-radius: 12px;
+  background: var(--p-surface, #fff);
+  color: var(--p-text, #080808);
+}
+.p-leave::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.p-leave h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+.p-leave p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.p-gd--center,
+.p-gd--sheet {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(340px, calc(100% - 24px));
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--p-shadow);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.p-gd--sheet {
+  position: fixed;
+  z-index: 40;
+  bottom: 8px;
+  width: calc(100% - 16px);
+  max-height: 45vh;
+  overflow: auto;
+}
+.p-gd--sheet.p-gd--top {
+  bottom: auto;
+  top: 8px;
+}
+.p-gd-count {
+  font-size: 13px;
+  color: var(--p-muted, color-mix(in srgb, currentColor 65%, transparent));
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+.p-gd-pillwrap {
+  position: relative;
+}
+.p-gd-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-radius: 12px;
+  box-shadow: var(--p-shadow);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+}
+.p-dwin__img {
+  position: relative;
+  min-height: 240px;
+  background: color-mix(in srgb, var(--p-primary) 8%, var(--p-surface));
+}
+.p-dwin__img > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.is-compact .p-dwin__img {
+  min-height: 160px;
+  height: 160px;
+}
+/* « Rouvrir la fenêtre » : pilule de 36 px dans la barre, à gauche de « Suivant » */
+.p-dwin-reopen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--p-text) 25%, transparent);
+  border-radius: 999px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.p-dwin-reopen:focus-visible {
+  outline: 2px solid var(--p-focus, var(--p-primary));
+  outline-offset: 2px;
+}
+.is-compact .p-dwin-reopen > span {
+  display: none;
+}
+.is-compact .p-dwin-reopen {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}

@@ -1,0 +1,76 @@
+.p-quiz-progress {
+  height: 6px;
+  margin: 10px 0 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p-text) 10%, transparent);
+  overflow: hidden;
+}
+.p-quiz-progress > div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--p-primary);
+  transition: transform var(--p-motion-duration-slow) var(--p-motion-ease-standard);
+}
+.p-quiz-option {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--p-text) 18%, transparent);
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.p-quiz-option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--p-primary);
+}
+.p-quiz-option__label {
+  flex: 1;
+  min-width: 0;
+}
+.p-quiz-option.is-selected {
+  border: 2px solid var(--p-primary);
+  padding: 9px 13px;
+  background: color-mix(in srgb, var(--p-primary) 8%, var(--p-surface));
+}
+/* MOB-01 M6 : un seul indicateur. L'anneau de focus (clavier seulement) est porté par l'option,
+   pas par le bouton radio ; après un clic, l'option choisie garde son seul contour de 2 px. */
+.p-quiz-option:has(:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--p-focus);
+}
+.p-root .p-quiz-option input:focus-visible {
+  box-shadow: none;
+}
+.p-quiz-option[aria-disabled='true'] {
+  cursor: default;
+}
+.p-quiz-option.is-good {
+  border: 2px solid #2f6a06;
+  padding: 9px 13px;
+  background: #eef7e2;
+}
+.p-quiz-option.is-bad {
+  border: 2px solid #b0083f;
+  padding: 9px 13px;
+  background: #fdecf2;
+}
+.p-quiz-review {
+  font-weight: 600;
+}
+.p-quiz-retake {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* F1-3 : checklist dans l'en-tête quand la capture occupe toute la largeur */
+.p-checklist--docked {
+  position: relative;
+  bottom: auto;
+  z-index: 30;
+}

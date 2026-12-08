@@ -1,0 +1,238 @@
+.p-preview {
+  /* EDT-12 : bandeau d'aperçu sur le bleu DSI (jetons --fd-bleu-100 / --fd-bleu-800) */
+  background: var(--p-info-bg, #d3eaf7);
+  color: var(--p-info-text, #195475);
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+  padding: 4px;
+}
+.p-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  min-height: 48px;
+}
+
+/* PL2 : pastilles et bulle suivent le zoom de l'image (coordonnées écran) sans être agrandies */
+/* MOTION-01 §6 : pastilles et bulle suivent le zoom par translate (Player.tsx), jamais par left/top */
+
+/* PL4 : sous 480 px, titre sur 2 lignes au plus, CTA de l'en-tête compact et sans icône */
+@media (max-width: 479px) {
+  .p-top {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+}
+
+/* ---------- PLY-01 : refonte du lecteur (maquette refonte/player.html, PY-1 à PY-7) ---------- */
+.p-top {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px 4px;
+}
+
+/* Mobile (PY-7) : bulle, formulaire et fin en feuille du bas ; méta, chapitres, langue et plein écran masqués */
+@media (max-width: 720px) {
+  .p-top {
+    padding: 12px 12px 4px;
+    align-items: flex-start;
+  }
+}
+.is-dark .p-top,
+.is-dark .p-branding,
+.is-dark .p-video__nosound,
+.is-dark .p-autozoom {
+  color: var(--p-chrome-text);
+}
+.p-sys .p-top {
+  min-height: 56px;
+}
+/* L11 : écrans d'accès (mot de passe, trop d'essais) et lien expiré complet */
+.p-sys .p-top {
+  display: flex;
+  align-items: center;
+}
+
+/* L22 : mode présentation (vue présentateur et écran public) — scène seule, pilotée par l'app */
+.p-root.is-present .p-top,
+.p-root.is-present .p-controls,
+.p-root.is-present .p-checklist,
+.p-root.is-present .p-menu,
+.p-root.is-present .p-branding,
+.p-root.is-present .p-preview {
+  display: none !important;
+}
+/* Cadre de téléphone : place pour l'encoche, barre de navigation contenue dans la largeur */
+.p-root.is-framed .p-top {
+  padding-top: 38px;
+}
+.p-menu {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  z-index: 30;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-radius: 12px;
+  box-shadow: var(--p-shadow);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+}
+/* L38-11 / MOB-01 M5 : bascule du cadrage automatique (petit écran), en lien de 14 px sous la capture */
+.p-autozoom {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  /* Couleur du texte : lisible quel que soit le thème (la couleur de marque peut manquer de contraste) */
+  color: var(--p-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.p-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 10px;
+}
+/* PL6 : navigation inactive (et atténuée) tant que le formulaire est ouvert */
+.p-controls[inert],
+.p-top[inert] > :not(.p-title):not(.p-logo) {
+  opacity: 0.4;
+}
+
+/* Barre de navigation : une pilule centrée (PY-3) ; la progression suit la couleur principale */
+.p-controls {
+  align-self: center;
+  gap: 8px;
+  padding: 6px;
+  margin: 4px 0 8px;
+  border-radius: 999px;
+  background: var(--p-surface);
+  box-shadow: 0 1px 3px rgb(8 8 8 / 0.08);
+}
+.p-controls[inert] {
+  opacity: 0.5;
+}
+.is-dark .p-controls {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+.p-root.is-framed .p-controls {
+  max-width: calc(100% - 16px);
+  gap: 4px;
+}
+.p-logo {
+  max-height: 28px;
+  max-width: 140px;
+}
+/* Le formulaire ne voile plus l'en-tête : il reste lisible (PY-5) */
+.p-top[inert] > :not(.p-title):not(.p-logo) {
+  opacity: 1;
+}
+
+/* Checklist (spec a2 §3) */
+.p-checklist {
+  position: absolute;
+  bottom: 84px;
+  z-index: 20;
+}
+.is-compact .p-checklist {
+  position: static;
+  margin: 0 12px 8px;
+}
+.p-checklist ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p-ws {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--p-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-text) 14%, transparent);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--p-primary);
+  overflow: hidden;
+}
+.p-ws img {
+  max-width: 28px;
+  max-height: 28px;
+  object-fit: contain;
+}
+.is-dark .p-ws,
+.is-dark .p-controls {
+  background: var(--p-chrome);
+  color: var(--p-chrome-text);
+}
+.is-dark .p-ws {
+  box-shadow: inset 0 0 0 1px #272e37;
+}
+.p-meta {
+  display: block;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--p-text) 68%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  .p-meta,
+  .p-chapters-btn,
+  .p-sep,
+  .p-lang,
+  .p-fs {
+    display: none;
+  }
+}
+.is-dark .p-meta {
+  color: #a9b3bf;
+}
+.p-branding {
+  align-self: center;
+  /* §18.6 : 8 px au moins sous les contrôles (plus de marge négative) */
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--p-text) 75%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .p-sys .p-branding,
+  .p-sys .p-meta {
+    color: #a9b3bf;
+  }
+}
+.p-chapters-btn {
+  border-color: transparent;
+}
+.p-chapters-btn:hover {
+  background: color-mix(in srgb, var(--p-text) 7%, transparent);
+}
+.is-dark .p-chapters-btn {
+  color: var(--p-chrome-text);
+}
+.p-sep {
+  width: 1px;
+  height: 24px;
+  background: color-mix(in srgb, var(--p-text) 14%, transparent);
+}
+.p-video__nosound {
+  align-self: center;
+  margin: 0;
+  font-size: 13px;
+}

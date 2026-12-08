@@ -1,0 +1,514 @@
+.mk .ed-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--fd-color-surface);
+  border-bottom: 1px solid var(--fd-color-border);
+  min-width: 0;
+}
+.mk.ed > .ed-bar {
+  height: var(--fd-layout-editor-toolbar-height);
+  flex: none;
+}
+.mk .ed-title {
+  font: 600 var(--fd-text-body-size) var(--fd-font-sans);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--fd-color-text);
+  padding: 4px 8px;
+  border-radius: var(--fd-radius-sm);
+  width: 260px;
+  min-width: 120px;
+}
+.mk .ed-title:hover {
+  border-color: var(--fd-color-border-field-hover);
+}
+/* FIELD-01 : titre modifiable en place (sans bordure au repos), même focus que tous les champs */
+.mk .ed-title:focus {
+  outline: none;
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.mk .save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fd-color-text-subtle);
+  font-size: var(--fd-text-caption-size);
+  white-space: nowrap;
+}
+.mk .save-state svg {
+  width: 14px;
+  height: 14px;
+}
+.mk .ed-error {
+  padding: 8px 12px 0;
+}
+.mk .ed-body {
+  /* L48-E §1 : étapes, canevas, panneau de l'outil, rail d'outils */
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+.mk.ed > .ed-body {
+  flex: 1;
+}
+.mk .ed-body > .rail {
+  flex: 0 0 var(--fd-layout-editor-rail-width);
+}
+.mk .rail {
+  background: var(--fd-color-surface);
+  border-right: 1px solid var(--fd-color-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.mk .ed-body > .stage {
+  flex: 1;
+  min-width: 0;
+}
+.mk .stage {
+  background: var(--fd-color-canvas-editor);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* L12-04 : rechercher et remplacer (barre flottante du canevas, surlignage orange, pastilles du rail) */
+.mk .stage {
+  position: relative;
+}
+.mk .rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 8px 16px;
+}
+.mk .rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 8px 12px;
+  overflow: auto;
+  flex: 1;
+}
+.mk .rail-li {
+  position: relative;
+}
+.mk .rail-li + .rail-li .step::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: -8px;
+  height: 12px;
+  border-left: 1px dotted var(--fd-color-border-strong);
+}
+.mk .step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px 96px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 8px;
+  border-radius: var(--fd-radius-md);
+  border: 2px solid transparent;
+  cursor: pointer;
+  width: 100%;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.mk .step:hover {
+  background: var(--fd-color-surface-hover);
+}
+.mk .step[aria-current='step'] {
+  background: var(--fd-color-surface-selected);
+  border-color: var(--fd-color-border-selected);
+}
+.mk .step.is-grabbed {
+  border-color: var(--fd-color-primary);
+  border-style: dashed;
+  background: var(--fd-color-surface-selected);
+}
+.mk .step .n {
+  font: 600 11px var(--fd-font-sans);
+  color: var(--fd-color-text-subtle);
+  text-align: center;
+  padding-top: 4px;
+}
+.mk .step .th {
+  position: relative;
+  aspect-ratio: 16/10;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface-sunken);
+  display: grid;
+  place-items: center;
+}
+.mk .step .th img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+.mk .rail .th {
+  position: relative;
+}
+.mk .step .th-card {
+  font-size: 9px;
+  padding: 4px;
+  text-align: center;
+  overflow: hidden;
+  /* Aperçu du player toujours en clair : fond clair, texte lisible dans les deux thèmes */
+  align-self: stretch;
+  justify-self: stretch;
+  display: grid;
+  place-items: center;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-muted);
+}
+.mk .step .th-missing {
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-subtle);
+}
+.mk .step .meta {
+  min-width: 0;
+}
+.mk .step .meta b {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 600;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.mk .step .icons svg {
+  width: 13px;
+  height: 13px;
+}
+.mk .step .grip {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0;
+  color: var(--fd-color-text-subtle);
+}
+.mk .step:hover .grip {
+  opacity: 1;
+}
+.mk .step .grip svg {
+  width: 14px;
+  height: 14px;
+}
+.mk .rail-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fd-color-primary);
+}
+/* Audit L50 X5 : titre de section en casse normale */
+.mk .rail-chapter {
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-color-text-subtle);
+  padding: 10px 8px 4px;
+}
+.mk .insert {
+  height: 2px;
+  background: var(--fd-color-primary);
+  border-radius: 2px;
+  margin: 2px 8px;
+  position: relative;
+}
+.mk .insert::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fd-color-primary);
+}
+.mk .rail-foot {
+  border-top: 1px solid var(--fd-color-border);
+  padding: 12px;
+}
+.mk .rail-foot div.menu:not([role='menu']) {
+  display: block;
+  width: 100%;
+}
+.mk .stage-head {
+  padding: 10px 16px 0;
+  gap: 8px;
+}
+.mk .stage-zoom {
+  width: auto;
+}
+.mk .stage-inner {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 32px 40px 96px;
+  min-height: 0;
+  overflow: auto;
+}
+.mk .stage-inner {
+  place-items: start center;
+}
+/* L20-01 / L21-03 : fil HTML au-dessus et carte Montage sous le cadre ; rangées à la hauteur de
+   leur contenu (le cadre, en overflow hidden, ne doit pas être compressé sous la carte) */
+.mk .stage-inner:has(> .html-crumbs-slot, > .video-tl-slot) {
+  grid-auto-rows: max-content;
+  align-content: safe center;
+}
+.mk .frame {
+  width: min(100%, 980px);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--fd-shadow-lg);
+  background: #fff;
+}
+.mk .stage-inner > .frame {
+  margin: auto 0;
+}
+.mk .stage-inner:has(> .html-crumbs-slot, > .video-tl-slot) > .frame {
+  margin: 0;
+}
+.mk .frame--50 {
+  width: min(100%, 490px);
+}
+.mk .frame--100 {
+  width: 980px;
+  max-width: none;
+}
+.mk .browser {
+  height: 34px;
+  background: var(--fd-stone-100);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--fd-stone-200);
+}
+.mk .browser i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fd-stone-300);
+  display: block;
+}
+.mk .browser .url {
+  margin-left: 16px;
+  flex: 1;
+  max-width: 360px;
+  height: 22px;
+  border-radius: 6px;
+  background: #fff;
+  font: 11px var(--fd-font-sans);
+  color: var(--fd-stone-500);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mk .shot {
+  position: relative;
+}
+.mk .shot {
+  position: relative;
+}
+.mk .shot > .canvas-frame {
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mk .canvas-hint {
+  margin: 8px 0 0;
+  text-align: center;
+}
+.mk .stage-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mk .canvas-tip-count {
+  display: block;
+  margin-bottom: 6px;
+}
+.mk .th-warn {
+  margin-top: 8px;
+  padding: 8px 10px;
+}
+.mk .th-panel .th-help-top {
+  margin: -4px 0 8px;
+}
+.mk .var-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.mk .var-row .var-default .input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 28px;
+}
+.mk .var-add {
+  margin-top: 8px;
+}
+.mk .canvas-form-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(8 8 8 / 0.48);
+  border-radius: inherit;
+}
+/* ---- EDT-04 : point de hotspot sur les vignettes, flèches sans masquer le titre, étape saisie ---- */
+.mk .step .th-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: var(--fd-color-hotspot, #d60b52);
+  box-shadow: 0 0 0 2px #fff;
+}
+.mk .canvas-blur {
+  background: rgb(225 229 238 / 0.55);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgb(30 36 51 / 0.08);
+  border-radius: 4px;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.mk .canvas-blur.selected {
+  border: 0;
+  /* Sélection (pas un focus) : trait prune de 2 px collé au bord, sans outline */
+  box-shadow: inset 0 0 0 2px var(--fd-color-primary);
+}
+.mk .canvas-blur-tag {
+  position: absolute;
+  top: -24px;
+  left: -2px;
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  font: 600 11px var(--fd-font-sans);
+  padding: 3px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.mk .canvas-blur-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 1.5px solid var(--fd-color-primary);
+  border-radius: 2px;
+}
+.mk .canvas-blur-handle.h00 {
+  left: -5px;
+  top: -5px;
+  cursor: nwse-resize;
+}
+.mk .canvas-blur-handle.h10 {
+  right: -5px;
+  top: -5px;
+  cursor: nesw-resize;
+}
+.mk .canvas-blur-handle.h01 {
+  left: -5px;
+  bottom: -5px;
+  cursor: nesw-resize;
+}
+.mk .canvas-blur-handle.h11 {
+  right: -5px;
+  bottom: -5px;
+  cursor: nwse-resize;
+}
+.mk .rail-hits {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  z-index: 1;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--fd-orange-500, #f97316);
+  color: #fff;
+  font: 700 10px/18px var(--fd-font-sans);
+  text-align: center;
+}
+.mk .canvas-mask-text {
+  font: 600 12px/1.2 var(--fd-font-sans);
+  text-align: center;
+  padding: 0 4px;
+  pointer-events: none;
+}
+/* L12-02 : cadre de zoom déplaçable (extérieur assombri, étiquette, pastille de déplacement, coins) */
+.mk .canvas-zoom {
+  border: 2px solid var(--fd-color-primary);
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgb(8 8 8 / 0.38);
+  z-index: 2;
+}
+.mk .canvas-zoom:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.mk .canvas-zoom-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary, #fff);
+  font: 600 11px var(--fd-font-sans);
+  padding: 3px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.mk .canvas-zoom-move {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--fd-color-primary);
+  box-shadow: var(--fd-shadow-md);
+  pointer-events: none;
+}
+/* L12-02 : panneau du zoom */
+.mk .zoom-levels {
+  width: 100%;
+}
+.mk .zoom-levels button {
+  flex: 1;
+}
+.mk .zoom-help {
+  margin: 8px 0 0;
+}
+.mk .zoom-center {
+  margin-top: 10px;
+}

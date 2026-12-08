@@ -10,9 +10,6 @@
   background: color-mix(in srgb, var(--fd-color-border-strong) 30%, var(--fd-color-surface));
   animation: sk-beat var(--fd-motion-duration-pulse) ease-in-out infinite;
 }
-.sk--round {
-  border-radius: 999px;
-}
 @keyframes sk-beat {
   0%,
   100% {
@@ -38,18 +35,9 @@
   min-height: 32px;
   align-items: center;
 }
-.sk-fixed-24 {
-  min-height: 24px;
-  height: auto;
-}
 .sk-fixed-22 {
   min-height: 22px;
   height: auto;
-}
-.sk-reserve {
-  padding: 0;
-  /* même marge que .onb-card (demos.css) */
-  margin-bottom: var(--fd-space-6);
 }
 .sk-slow {
   margin: var(--fd-space-3, 12px) 0 0;
@@ -102,12 +90,6 @@
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
-}
-/* Contenu après le squelette : fondu (jeton base) permis sans réduction des animations */
-@media (prefers-reduced-motion: no-preference) {
-  .sk-reveal {
-    animation: sk-fade var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
-  }
 }
 @keyframes sk-fade {
   from {

@@ -1,0 +1,285 @@
+/* ===== Sections : 12 px en haut et en bas, filet entre deux sections ===== */
+:root .mk :is(.ed-tool, .blurm-side) .sec {
+  margin: 0 -16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--fd-insp-sep);
+}
+:root .mk :is(.ed-tool, .blurm-side) .sec:first-child {
+  margin-top: -16px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .sec:last-child {
+  border-bottom: 0;
+}
+/* Section repliée : bouton pleine ligne, titre + résumé + chevron */
+.insp-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fd-color-text);
+  font: 500 12px var(--fd-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.insp-fold > b {
+  font-weight: 650;
+}
+.insp-fold__sum {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fd-insp-meta);
+}
+.insp-fold > svg {
+  flex: none;
+  color: var(--fd-insp-meta);
+  transition: transform var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+.insp-fold[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.insp-fold:focus-visible {
+  outline: none;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+@media (prefers-reduced-motion: reduce) {
+  .insp-fold > svg {
+    transition: none;
+  }
+}
+:root .mk :is(.ed-tool, .blurm-side) .vo-rows > * {
+  min-height: 32px;
+  border: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* ===== Réglages de la démo : sections repliées en liste serrée (titre + résumé + chevron) ===== */
+:root .mk .ed-tool .insp-fold-sec {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+:root .mk .ed-tool .sec:not(.insp-fold-sec) + .insp-fold-sec {
+  padding-top: 10px;
+}
+:root .mk .ed-tool .insp-fold-sec:has(> .insp-fold[aria-expanded='true']) {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fd-insp-sep);
+}
+:root .mk .ed-tool .insp-fold__body {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+:root .mk .ed-tool .insp-fold__body[hidden] {
+  display: none;
+}
+.insp-fold__icon {
+  display: inline-flex;
+  color: var(--fd-insp-label);
+}
+.insp-fold__icon > svg {
+  width: 14px;
+  height: 14px;
+}
+.insp-fold__acts {
+  display: flex;
+  justify-content: flex-end;
+}
+:root .mk .ed-tool .sec.fmt-sec {
+  gap: 8px;
+}
+/* Fenêtre du Flou : filet entre sections dessiné en ombre ; une bordure de section serait prise pour celle de
+   ses champs remplis (FIELD-01 : le champ porte seul son indicateur) */
+:root .mk .blurm-side .sec {
+  border-top: 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+:root .mk .blurm-side .sec:first-child {
+  box-shadow: none;
+}
+
+/* ===== Points d'intérêt (planche v1.1) : 8 px du titre à la liste, 12 px de la liste à « Ajouter » ===== */
+:root .mk .ed-tool .sec.sec--list {
+  gap: 0;
+}
+:root .mk .blurm-side .blur-panel > .sec:first-child {
+  margin-top: 0;
+  padding-top: 12px;
+}
+:root .mk .ed-tool .insp-fold__sum {
+  text-overflow: clip;
+}
+/* Aperçu en tête (Étape, Hotspot, Recadrage, Zoom, Projecteur) */
+.insp-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-canvas-editor);
+}
+.insp-preview > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.insp-preview__frame {
+  position: absolute;
+  border: 1.5px solid #fff;
+  border-radius: 3px;
+  box-shadow: 0 0 0 999px rgba(8, 8, 8, 0.38);
+}
+.insp-preview__halo {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px rgba(8, 8, 8, 0.5);
+}
+
+/* Vignette en tête : pleine largeur, 8 px sous la ligne qui l'allume */
+.insp-preview {
+  margin: 8px 0 0;
+}
+
+/* Halo de la vignette : rond, centré verticalement sur son point */
+.insp-preview__halo {
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+/* Aperçu seul dans sa section : la vignette sans marge haute */
+:root .mk :is(.ed-tool, .blurm-side) .sec > .insp-preview:first-child {
+  margin-top: 0;
+}
+
+/* Aperçu (Zoom, Projecteur, Recadrage) : vignette posée sur la surface du canevas, 14 px autour (planche v1.1) */
+:root .mk .ed-tool .insp-preview {
+  padding: 14px;
+}
+.insp-preview__img {
+  position: relative;
+}
+.insp-preview__img > img {
+  display: block;
+  border-radius: 4px;
+  width: 100%;
+  height: auto;
+}
+.insp-preview__h {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #7b8594;
+  border-radius: 1px;
+  background: #fff;
+}
+.insp-preview__h--tl {
+  top: -4px;
+  left: -4px;
+}
+.insp-preview__h--tr {
+  top: -4px;
+  right: -4px;
+}
+.insp-preview__h--bl {
+  bottom: -4px;
+  left: -4px;
+}
+.insp-preview__h--br {
+  right: -4px;
+  bottom: -4px;
+}
+
+/* Bouton d'action : aperçu du bouton sur une surface remplie, sous l'interrupteur */
+.insp-cta-preview {
+  display: grid;
+  place-items: center;
+  margin: 8px 0 12px;
+  padding: 20px 12px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-insp-fill);
+}
+.insp-cta-preview__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ===== Bouton d'action (planche v1.1) : l'aperçu clôt la première section, « Bouton » ouvre la suivante ===== */
+:root .mk .ed-tool .cta-fields > .insp-cta-preview {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .cta-fields > .insp-cta-preview {
+  margin-top: 4px;
+  padding: 16px;
+}
+:root .mk .ed-tool .cta-fields > .insp-cta-preview {
+  background: var(--fd-color-canvas-editor);
+}
+/* Bouton d'action d'un hotspot : ligne « Sur : Hotspot N » sous l'interrupteur */
+:root .mk .ed-tool .insp-cta-target {
+  display: grid;
+  grid-template-columns: var(--fd-insp-label-w) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  min-height: 32px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* Pied du panneau (Recadrage) : collé en bas, filet au-dessus, ce qui conclut à droite */
+:root .mk :is(.ed-tool, .blurm-side) .insp-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--fd-insp-sep);
+  background: var(--fd-insp-bg);
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-foot svg {
+  width: 14px;
+  height: 14px;
+}
+:root .mk .ed-tool .crop-panel > .insp-foot {
+  margin-top: auto;
+  margin-bottom: -16px;
+}
+:root .mk :is(.ed-tool, .blurm-side) .insp-foot .btn {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+:root .mk .blurm-side .blurm-tip > svg {
+  width: 12px;
+  height: 12px;
+}
+/* §18.6 : 8 px entre l'en-tête de la fenêtre et la liste (le retrait de la section complète les 16 px) */
+:root .mk .blurm-side .blurm-list-sec {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+/* Flou : un seul filet sous l'en-tête « Zones floutées » */
+:root .mk .blurm-side .blurm-list-sec {
+  border-top: 0;
+  box-shadow: none;
+}

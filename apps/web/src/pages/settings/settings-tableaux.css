@@ -1,0 +1,348 @@
+.mk .inv-results__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk .inv-results__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.mk .inv-results__status.is-sent {
+  color: var(--fd-color-success);
+}
+.mk .inv-results__status.is-failed {
+  color: var(--fd-color-warning);
+}
+/* Retours client du 24/11 §4 : une rangée par adresse (adresse, état), puis le lien à copier */
+.inv-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inv-results > li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.inv-results__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.inv-results__email {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inv-results__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.inv-results__status > svg {
+  width: 16px;
+  height: 16px;
+}
+.inv-results__status.is-sent {
+  color: var(--fd-color-success);
+}
+.inv-results__status.is-failed {
+  color: var(--fd-color-danger);
+}
+
+/* ---- Tableaux du gabarit (§11.4, §11.8) : sans carte, posés sur le fond de contenu ---- */
+.stg-table {
+  /* La légende masquée (« sr-only », en position absolue) se place dans le tableau */
+  position: relative;
+  width: 100%;
+  border-collapse: collapse;
+}
+.stg-table th {
+  padding: 12px;
+  border-bottom: 1px solid var(--fd-color-border);
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+.stg-table td {
+  height: 56px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.stg-table .stg-table__act {
+  width: 48px;
+  text-align: right;
+}
+.stg-table__empty {
+  color: var(--fd-color-text-muted);
+  text-align: center;
+}
+/* Bouton d'information de 20 px (à côté de « Rôle ») et son popover de 360 px */
+.stg-info-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fd-color-text-muted);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.stg-info-btn:hover {
+  color: var(--fd-color-text);
+}
+.stg-info-pop {
+  width: 360px;
+  padding: 14px 16px;
+}
+.stg-info-pop table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.stg-info-pop :is(th, td) {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--fd-color-border);
+  font: 400 12px / 1.4 var(--fd-font-sans);
+  text-align: left;
+}
+.stg-info-pop thead th {
+  font-weight: 500;
+  color: var(--fd-color-text-muted);
+}
+.stg-info-pop tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.stg-info-pop td {
+  text-align: center;
+}
+.stg-info-pop td svg {
+  color: var(--fd-color-text);
+}
+@media (max-width: 767px) {
+  .stg-table thead {
+    display: none;
+  }
+  .stg-table .stg-table__m-hide {
+    display: none;
+  }
+  .stg-table td {
+    padding: 0 6px;
+  }
+}
+
+/* Deuxième ligne d'une cellule (description d'une variable) */
+.stg-table__sub {
+  display: block;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.stg-table td > b {
+  font-weight: 600;
+}
+.st-invite-who .stg-table__sub {
+  font-weight: 400;
+}
+/* Le détail d'une invitation tient sur une ligne, à 1440 comme à 390 (retouche UX du lot C) */
+.st-invite-who .stg-table__sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Contre-recette du lot C : sous 768 px, la colonne Nom cède la place, les lignes gardent la gouttière de
+   16 px à droite ; l'adresse et le détail se coupent alors par « … » (texte complet en infobulle) */
+@media (max-width: 767px) {
+  .st-team .stg-table td:first-child {
+    width: 100%;
+    max-width: 0;
+  }
+  /* Place rendue au nom : cellules de 4 px (les pastilles BADGE-01 ont déjà 8 px de retrait) */
+  .st-team .stg-table td {
+    padding: 0 var(--fd-space-1);
+  }
+}
+.stg-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-weight: 600;
+}
+.stg-who__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stg-muted {
+  color: var(--fd-color-text-muted);
+  font-weight: 400;
+}
+/* Pastille d'état grise de 24 px */
+.stg-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #eef0f3;
+  color: var(--fd-color-text-muted);
+  font: 500 12px var(--fd-font-sans);
+  white-space: nowrap;
+}
+[data-theme='dark'] .stg-pill {
+  background: #252b33;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .stg-pill {
+    background: #252b33;
+  }
+}
+/* Recherche d'en-tête de section : 260 px, 36 px, indice de raccourci à droite */
+.stg-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: 10px;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-subtle);
+  transition:
+    border-color var(--fd-motion-duration-fast) var(--fd-motion-ease-standard),
+    box-shadow var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+.stg-search:hover {
+  border-color: var(--fd-color-border-field-hover);
+}
+.stg-search:focus-within {
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.stg-search > svg {
+  flex: none;
+}
+.stg-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: var(--fd-color-text);
+  font: 400 14px var(--fd-font-sans);
+}
+.stg-search input::placeholder {
+  color: var(--fd-color-text-subtle);
+  opacity: 1;
+}
+.stg-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.stg-search kbd {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 4px;
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+
+@media (max-width: 767px) {
+  .stg-search {
+    width: 100%;
+  }
+}
+.stg-page__acts .stg-search {
+  /* 260 px : « Rechercher un membre » tient en entier avec la loupe et le raccourci */
+  width: 260px;
+  height: 40px;
+}
+@media (max-width: 599px) {
+  .stg-page__acts .stg-search {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* Modale d'invitation (MODAL-01) */
+.st-invite__form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Équipe : invitation en attente, adresse puis date d'envoi sur deux lignes */
+.st-invite-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Utilisation : jauge de 8 px, valeur dessous en 13 px ; états à partir de 80 % */
+.stg-meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #eef0f3;
+}
+[data-theme='dark'] .stg-meter {
+  background: #252b33;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .stg-meter {
+    background: #252b33;
+  }
+}
+.stg-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--fd-color-primary);
+}
+.us-row--full .stg-meter > span {
+  background: var(--fd-color-danger);
+}
+.ai-settings .stg-meter > span,
+.ai-audio .stg-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fd-color-primary);
+}
+.us-val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .stg-ctl > :is(.pv-value, .us-val) {
+    text-align: right;
+  }
+}
+.us-blocked {
+  margin: 0;
+}
+.us-ask {
+  color: var(--fd-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}

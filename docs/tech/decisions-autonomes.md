@@ -1376,6 +1376,43 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   onglets Sondages et Segments étaient remontés et perdaient la démo choisie et le segment en construction. Ces deux
   onglets, qui lisent leurs propres données, restent maintenant montés pendant la relecture.
 
+## 08/12 · Rangement CSS : toutes les feuilles de plus de 600 lignes, d'un coup (décision D17)
+
+- **Périmètre** : les 18 feuilles d'`apps/web` de plus de 600 lignes (`demos.css`, `app.css`, `maquette-ajouts.css`,
+  `inspector.css`, `shell.css`, `settings.css`, `present.css`, `voice.css`, `canvas.css`, `integrations.css`,
+  `share-dialog.css`, `divers.css`, `learners.css`, `console.css`, `ai.css`, `center.css`, `comments.css`, `html.css`).
+  Chacune devient un sommaire d'`@import` et une feuille par famille de classes ; un commit par feuille. Pas touché :
+  `maquette.css` (générée), le lecteur, l'extension et `packages/ui` (hors lot ; le garde les gèle).
+- **Noms et emplacements** : les nouvelles feuilles portent le nom de la feuille d'origine en préfixe quand le dossier
+  contient d'autres feuilles (`shell-entete.css`, `settings-options.css`, `center-apercu.css`, comme
+  `html-panneaux.css` et `console-ai-assistant.css` avant elles). Celles d'`app.css` vont dans `styles/app/`, celles
+  de `maquette-ajouts.css` dans `styles/maquette-ajouts/`. Dans leur dossier propre, elles gardent un nom court.
+- **Familles qui se croisent** : dans six feuilles (`app.css`, `maquette-ajouts.css`, `inspector.css`,
+  `integrations.css`, `settings.css`, `center.css`), l'ordre des règles interdit de réunir une famille en un seul bloc.
+  La famille est alors en deux feuilles, la seconde nommée `…-suite.css`, importée plus loin. J'ai préféré cela à un
+  déplacement que je ne pouvais pas prouver.
+- **Adaptation d'une classe commune** : une règle comme `.wh-table .badge` reste dans la feuille qui définit sa
+  première classe (`wh-table`), et non dans celle de `.badge`. C'est la règle que le garde appliquait déjà pour
+  compter les propriétaires d'une classe ; le contrôle des familles la reprend.
+- **Relevé statique corrigé** (mon outil, hors dépôt jusqu'ici) : une classe écrite `ed${…}` était lue comme « toutes
+  les classes qui commencent par ed », et les classes des parties calculées (`' is-on'`) étaient ignorées. 346 paires
+  manquaient, 2 876 étaient fausses. Les regroupements déjà intégrés (`editor.css`, `demos.css`) ont été revérifiés
+  avec le relevé corrigé et le relevé complet des e2e : 0 paire à risque, après relecture dans le code de trois
+  paires signalées à tort (l'étape Avant / Après n'est jamais dans le cadre du canevas ; raisons dans
+  `docs/tech/chantier-css/tout/relectures.json`).
+- **Garde** : limite à 600 lignes (au lieu de 1 500), carte des familles, classes mortes. Les huit tests existants
+  sont inchangés ; trois sont ajoutés. La liste des écarts a été réécrite une fois (`--init`) pour recevoir les deux
+  nouvelles catégories ; j'ai vérifié que les anciennes (`propriete`, `socle`, `nus`) sont identiques avant et après.
+- **Six feuilles gelées hors d'`apps/web`** (lecteur, extension, `base.css`) : elles dépassent 600 lignes et ne
+  peuvent plus grossir. C'est la règle de CLAUDE.md (« un fichier qui dépasse 600 lignes se découpe avant de
+  s'allonger »), mais elle peut gêner un lot en cours du dev sur l'extension : signalé au chef d'orchestre, qui peut
+  les repasser dans la clé `taille` (connues, libres de grossir) s'il le juge utile.
+- **Classes mortes** : les 12 des Démos et `us-state` sont retirées, comme demandé. Les 187 autres relevées par le
+  garde restent, notées dans `docs/tech/dettes.md` : chacune demande une vérification dans le code, zone par zone.
+- **Preuves** : pour chaque feuille, mêmes règles et aucune paire à risque inversée (deux fois : après regroupement,
+  après mise en forme) ; garde sans nouvel écart ; instantané complet en local, 0 état différent sur 416
+  (189 364 styles comparés), avant et après le retrait des règles mortes.
+
 ## 08/12 · Débit vidéo adaptatif (VIDEO-ZOOM-01 §4, option B) : paliers et morceaux assemblés
 
 - **Règle** (accordée par le chef) : `apps/extension/lib/videoRate.ts`. Base 1,5 Mb/s à partir de 1 000 px de haut,
@@ -1396,3 +1433,33 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   un contenu incompressible (paliers, assemblage, lecture) et la taille sur une capture ordinaire.
 - **Banc** : `e2e/banc/debit-video.cjs`, inscrit en CI (job de l'extension). Le build des e2e accepte `rateScale`
   (temps et budget divisés, flux bruité) ; ignoré hors de ce build.
+
+## 08/12 · Rangement CSS, suite : socle, lecteur, classes mortes (demande du chef, 01:50)
+
+- **`packages/ui/src/base.css`** : coupée en trois tranches consécutives (`base-socle`, `base-champs`,
+  `base-composants`), là où aucune classe n'est à cheval. Aucune règle déplacée, CSS construit identique à l'octet.
+  Le test `mouvement-regles` lisait `base.css` et `player.css` par leur chemin : il lit maintenant les feuilles qui
+  portent ces règles. Mêmes contrôles, mêmes exceptions ; rien n'est assoupli.
+- **Lecteur** (`player.css`, `center.css`) : découpés par familles, comme l'app. Le lecteur n'a pas d'instantané des
+  styles. J'ai donc été plus prudente sur le relevé (une classe citée hors d'une expression de classes peut rencontrer
+  toutes celles de son fichier ; deux maillons peuvent toujours être sur une même lignée), et j'ai ajouté un contrôle :
+  les styles calculés de chaque élément des pages du lecteur, relevés pendant les 51 e2e qui l'ouvrent, avant et après.
+  Ce contrôle n'est pas un instantané exact : deux passages ne traversent pas toujours les mêmes états (survol,
+  animation en cours). Le résultat et sa lecture sont dans le compte rendu au chef.
+- **Carte de `base.css`** : ses trois feuilles sont toutes « feuille du reste » (`*`), parce que `base.css` style aussi
+  des éléments sans classe (`legend`, `fieldset`) répartis dans les trois tranches. Le garde accepte donc plusieurs
+  feuilles du reste dans une carte. À l'intérieur du socle, une classe `fd-*` a bien un propriétaire.
+- **Extension** : les trois découpes sont prêtes et prouvées à blanc. Je n'ai pas pu les poser : le contrôle de
+  sécurité de ma session a refusé l'écriture dans `apps/extension` (périmètre élargi par le chef d'orchestre, pas par
+  le propriétaire dans ma session). Je n'ai pas contourné ce refus. Les trois feuilles restent gelées.
+- **Classes mortes** : chaque classe a été cherchée dans tout le dépôt (code, tests, fonctions serveur, migrations,
+  pages HTML), en toutes lettres même au milieu d'un mot, et par son début suivi d'une partie calculée. 167 sans
+  aucune trace : règles retirées. 20 gardées, avec la raison (`docs/tech/chantier-css/tout/mortes-en-doute.md`).
+  Le texte riche enregistré en base ne porte pas de classes (`packages/core/src/richText.ts`).
+- **Extension, suite** : le propriétaire a donné son accord dans la session (« oui go »). Les trois découpes
+  préparées sont posées (popup 7 feuilles, review 3, html-review 4), sans autre changement dans `apps/extension`.
+  Preuves : ordre des règles prouvé avec un relevé prudent (toutes les classes citées dans un même fichier comptées
+  ensemble) ; build de l'extension ; styles calculés de tous les éléments des trois pages construites, avant et après,
+  en clair et en sombre, à 380 et 1 280 px, blocs masqués compris : 5 488 styles comparés, toutes propriétés et
+  variables comprises, 0 valeur différente (`docs/tech/chantier-css/tout/ext-styles.cjs`). Les e2e `popup` et
+  `html-verification` ne tournent pas dans mon conteneur (même erreur avant et après la découpe) : la CI les lance.

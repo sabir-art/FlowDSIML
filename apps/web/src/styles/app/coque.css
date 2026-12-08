@@ -1,0 +1,425 @@
+/* Coquille de l'app : barre latérale (≥ 1024 px) ou menu repliable (< 1024 px) */
+.shell {
+  display: grid;
+  grid-template-columns: var(--fd-layout-sidebar-width, 248px) minmax(0, 1fr);
+  min-height: 100vh;
+  /* Sous la barre latérale collante (100vh) : même fond qu'elle ; le contenu a son fond blanc */
+  background: var(--fd-color-nav-bg);
+}
+@media (max-width: 1023px) {
+  .shell {
+    grid-template-columns: 1fr;
+    /* La barre mobile garde sa hauteur ; le contenu prend le reste (sinon une page courte laisse un vide
+       entre la barre et le contenu) */
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+.topbar {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--fd-z-sticky);
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-2);
+    height: 56px;
+    padding: 0 var(--fd-space-4);
+    background: var(--fd-color-nav-bg);
+    border-bottom: 1px solid var(--fd-color-border);
+  }
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  /* NAV-02 : fond nav-bg, filet de 1 px vers le contenu ; espacements de la maquette du lot 1
+     (8 px entre blocs, complétés par les marges ci-dessous : 12 px sous l'épingle, 16 sous le logo,
+     12 sous l'espace, 8 avant le compte) */
+  gap: 8px;
+  padding: 16px;
+  background: var(--fd-color-nav-bg);
+  border-right: 1px solid var(--fd-color-border);
+}
+@media (max-width: 1023px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--fd-z-modal);
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    /* MOTION-01 §3 : le tiroir sort en 240 ms (courbe de sortie), entre en 320 ms (courbe standard) */
+    transition: transform var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit);
+  }
+  .nav-open .sidebar {
+    transform: none;
+    box-shadow: var(--fd-shadow-lg);
+    transition: transform var(--fd-motion-duration-slow) var(--fd-motion-ease-standard);
+  }
+}
+
+/* Bug client du 21/11 : un panneau ne défile jamais horizontalement (balayage du trackpad). Garde-fou
+   sur les panneaux latéraux, tiroirs, modales et listes défilantes ; la cause d'un débordement se corrige
+   à la source (e2e defilement-horizontal). Ni le canevas de l'éditeur ni les tableaux, qui défilent en
+   largeur par conception, ne sont concernés. */
+:root .sidebar,
+:root .menu-list,
+:root .tg-list,
+:root .list-sheet,
+:root .nb-body,
+:root .help-body,
+:root .editor-right,
+:root .cm-list,
+:root .cm-scroll > .cm-state,
+:root .ba-pick-list,
+:root .blurm-side,
+:root .fa-list,
+:root .fcol,
+:root .mk .rail-list,
+:root .mk .find ul,
+:root .mk .modal-body,
+:root .mk .ed-tool__body {
+  overflow-x: clip;
+  overscroll-behavior-x: contain;
+}
+.brand {
+  padding: 0 var(--fd-space-2);
+}
+.sidebar__head > .brand {
+  display: flex;
+  padding: 0;
+}
+/* LOGO-01 : le logo complet inclut sa zone de protection (§16.3), pas de marge en plus ; 224 px */
+.brand:has(> .brand-mark--full) {
+  padding: 0;
+}
+/* MOTION-01 §3 : après un dépli par le bouton, les libellés apparaissent en fondu (la largeur, elle,
+   change d'un seul coup ; le contenu suit par FLIP, lib/shiftFlip.ts) */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .shell--unfold .sidebar :is(.fd-nav__label, .fd-nav__section, .ws-text, .user-text, .brand) {
+    animation: fd-fade var(--fd-motion-duration-fast) var(--fd-motion-ease-standard) backwards;
+  }
+}
+/* NAV-04 (COMP-01 §14) : logo de 184 px à gauche, bouton de repli à droite, filet dessous ; le sélecteur
+   d'espace suit à 111 px du haut (16 + 60 + 16 + filet + 8 de gap + 10) */
+.sidebar__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 77px;
+  margin-bottom: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+/* Sous 1 024 px (tiroir) : inchangé, le logo de 224 px sans filet */
+@media (max-width: 1023px) {
+  .sidebar__head {
+    min-height: 0;
+    margin-bottom: 7px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+@media (min-width: 1024px) {
+  /* Rail : le bouton seul en tête, à 16 px du bord (le rail ne se déplie plus au survol) */
+  .shell--rail .sidebar__head {
+    width: 44px;
+  }
+}
+.user-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-top: 1px solid var(--fd-color-border);
+}
+
+/* L41 : point de nouveauté (avatar du pied de la barre latérale et entrée « Nouveautés ») */
+.user-block .avatar {
+  position: relative;
+}
+@media (min-width: 1024px) {
+  /* Compte : l'avatar seul ; le bouton du menu le recouvre (cliquable, atteignable au clavier) */
+  .shell--rail .sidebar[data-expanded='false'] .user-block {
+    position: relative;
+    width: 44px;
+    justify-content: center;
+    padding: 6px;
+    background: none;
+    box-shadow: none;
+  }
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-weight: 700;
+}
+.pf-photo .avatar.pf-photo__avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+}
+.user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  font-size: var(--fd-font-xs);
+}
+.user-text strong {
+  font-size: var(--fd-font-sm);
+}
+.user-text span,
+.user-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-text span {
+  color: var(--fd-color-text-muted);
+}
+.user-text strong {
+  font-size: var(--fd-text-label-size);
+}
+@media (min-width: 1024px) {
+  /* Replié : libellés masqués visuellement (noms accessibles gardés) */
+  .shell--rail .sidebar[data-expanded='false'] :is(.fd-nav__label, .ws-text, .user-text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+.scrim {
+  display: none;
+}
+@media (max-width: 1023px) {
+  /* Le voile est toujours là, en opacité : il ne reçoit les clics qu'ouvert */
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--fd-z-overlay);
+    background: var(--fd-color-overlay, rgb(20 19 17 / 55%));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fd-motion-duration-exit-slow) var(--fd-motion-ease-exit);
+  }
+  .nav-open .scrim {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity var(--fd-motion-duration-slow) var(--fd-motion-ease-standard);
+  }
+}
+.main {
+  padding: var(--fd-space-6) var(--fd-space-8) var(--fd-space-12);
+  /* NAV-02 : contenu sur fond blanc (content-bg) dans toute l'app */
+  background: var(--fd-color-content-bg);
+  /* clip et non hidden : hidden ferait de main un conteneur de défilement, et la colonne Dossiers,
+     collante, suivrait main au lieu de la fenêtre (retours client 21/11 §2) */
+  overflow-x: clip;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .main {
+    padding: var(--fd-space-4);
+  }
+}
+
+/* ---- PAGE-01 (COMP-01 §16.1) : cadre commun des pages de la coque ---- */
+/* La barre va d'un bord à l'autre ; le contenu porte ses marges, première ligne à 32 px sous la barre */
+.main:has(> .pg) {
+  padding: 0;
+}
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: var(--fd-z-toast);
+  padding: 8px 12px;
+  background: var(--fd-color-surface);
+  border-radius: var(--fd-radius-md);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* Menus : rendus dans #fd-portal, positionnés en fixed par lib/floating.ts (composants.md §15.7) */
+.menu-list {
+  position: fixed;
+  /* Un menu ouvert passe devant les toasts (CAD-08), sous les infobulles */
+  z-index: calc(var(--fd-z-toast) + 50);
+  min-width: 180px;
+  max-width: min(320px, calc(100vw - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--fd-space-1);
+  background: var(--fd-color-surface-raised, var(--fd-color-surface));
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  box-shadow: var(--fd-shadow-md);
+  display: flex;
+  flex-direction: column;
+}
+/* MOTION-01 §3 : le menu s'ouvre en fondu, de 96 % à 100 % depuis son déclencheur, 200 ms (transform et
+   opacité seulement ; la feuille mobile garde son entrée propre) */
+.menu-list:not(.menu-list--sheet) {
+  animation: fd-pop-in var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
+  transform-origin: top left;
+}
+.menu-list[data-placement='bottom-end'] {
+  transform-origin: top right;
+}
+.menu-list[data-placement='top-start'] {
+  transform-origin: bottom left;
+}
+.menu-list[data-placement='top-end'] {
+  transform-origin: bottom right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-list:not(.menu-list--sheet) {
+    animation: none;
+  }
+}
+/* Mobile : feuille du bas pour les menus longs */
+.menu-list--sheet {
+  inset: auto 0 0 0;
+  max-width: none;
+  max-height: 80vh;
+  border-radius: var(--fd-radius-lg) var(--fd-radius-lg) 0 0;
+  padding-bottom: calc(var(--fd-space-2) + env(safe-area-inset-bottom));
+}
+
+/* Menu « … » d'une démo : 240 px (maquette du lot 2) ; la feuille mobile garde sa largeur */
+.menu-list--wide:not(.menu-list--sheet) {
+  width: 240px;
+}
+
+/* Logo : symbole DSI + nom du produit */
+.brand-mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  color: var(--fd-color-text);
+}
+/* Logo clair par défaut, sombre selon le thème choisi (ou le système si « auto ») */
+.brand-mark__logo {
+  display: block;
+  height: auto;
+}
+.brand-mark__logo--dark {
+  display: none;
+}
+:root[data-theme='dark'] .brand-mark__logo--light {
+  display: none;
+}
+:root[data-theme='dark'] .brand-mark__logo--dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .brand-mark__logo--light {
+    display: none;
+  }
+  :root:not([data-theme='light']) .brand-mark__logo--dark {
+    display: block;
+  }
+}
+
+/* Refonte §1 : avatar prune à initiales, sélecteur de workspace en pilule */
+.avatar--brand {
+  width: 36px;
+  height: 36px;
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  font-size: var(--fd-text-caption-size);
+}
+.tg-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow: auto;
+}
+.brand__symbol {
+  display: block;
+}
+@media (min-width: 1024px) {
+  .shell--rail {
+    grid-template-columns: var(--fd-layout-sidebar-width-collapsed, 64px) minmax(0, 1fr);
+  }
+  /* Le rail garde sa colonne de 64 px ; déplié, il passe par-dessus le contenu sans le pousser */
+  .shell--rail .sidebar {
+    z-index: calc(var(--fd-z-sticky) + 1);
+    width: var(--fd-layout-sidebar-width-collapsed, 64px);
+    /* Même marge haute qu'épinglée : le bouton d'épinglage ne bouge pas */
+    padding: 16px 10px;
+    overflow-x: hidden;
+  }
+  .shell--rail .fd-nav__item {
+    flex: none;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .shell--rail .sidebar[data-expanded='false'] .fd-nav__item {
+    width: 44px;
+    height: 44px;
+  }
+  .shell--rail .sidebar[data-expanded='false'] .fd-nav__section {
+    height: 1px;
+    margin: 11px 12px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+    background: var(--fd-color-border);
+  }
+  /* Espace : la pastille seule (32 px) */
+  .shell--rail .sidebar[data-expanded='false'] .ws-switch {
+    width: 44px;
+    justify-content: center;
+    padding: 6px;
+  }
+  .shell--rail .sidebar[data-expanded='false'] .user-block .menu,
+  .shell--rail .sidebar[data-expanded='false'] .user-block .menu-trigger {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .shell--rail .sidebar[data-expanded='false'] .user-block .menu-trigger {
+    border-radius: var(--fd-radius-full);
+  }
+  .shell--rail .sidebar[data-expanded='false'] .user-block .menu-trigger > * {
+    opacity: 0;
+  }
+}
+
+/* Retours client 21/11 §4.4 : photo de profil par-dessus l'initiale (qui reste dessous en secours) */
+:is(.avatar, .cm-avatar, .nb-avatar, .obx-avatar):has(> .av-photo) {
+  position: relative;
+}
+.av-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}

@@ -1,0 +1,92 @@
+.rw .v {
+  width: 120px;
+  flex: none;
+}
+.pr .v {
+  width: 120px;
+  flex: none;
+}
+.pr--col .v {
+  width: 100%;
+}
+.dest {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  font-size: 13px;
+}
+/* Retours client 0.3.3 : destination choisie, ligne surlignée 1,2 s au retour */
+.dest.is-flash {
+  background: var(--fd-color-primary-soft);
+  border-color: var(--fd-color-primary);
+}
+.dest > svg {
+  flex: none;
+  color: var(--fd-color-text-muted);
+}
+.dest-t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dest-t b {
+  font-weight: 600;
+}
+.notice {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+  font-size: 13px;
+}
+.notice h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.btn-ghost {
+  height: 32px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-weight: 500;
+}
+/* Réglages de capture */
+.pr {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.rs.prefs > :last-child {
+  border-bottom: 0;
+}
+.pr-k {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.pr-k b {
+  font-weight: 500;
+}
+.pr-k small {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+/* Recette l60-lot-c : segmenté et liste sous leur libellé, en pleine largeur */
+.pr--col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}

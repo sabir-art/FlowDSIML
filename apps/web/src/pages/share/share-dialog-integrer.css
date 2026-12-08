@@ -1,0 +1,98 @@
+/* Mode Intégrer : schémas des formats, code qui passe à la ligne, aperçu */
+.mk .she-art {
+  display: block;
+  border-radius: 4px;
+  background: var(--fd-color-border);
+}
+.mk .she-art--frame {
+  width: 78%;
+  height: 52px;
+}
+.mk .she-art--button {
+  width: 78px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--fd-color-primary);
+}
+.mk .she-art--full {
+  width: calc(100% - 8px);
+  height: 64px;
+}
+.mk .she-code {
+  margin: 16px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
+}
+.mk .she-prev {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-content-bg);
+}
+.mk .she-prev__page {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--fd-color-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.mk .she-prev__demo {
+  display: block;
+  width: 56%;
+  height: 70%;
+  border-radius: 6px;
+  background: var(--fd-color-border);
+}
+.mk .she-prev--popup .she-prev__demo {
+  width: 96px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--fd-color-primary);
+}
+.mk .she-prev--full .she-prev__demo {
+  width: 100%;
+  height: 100%;
+}
+/* Intégrer › Encadré : taille automatique ou fixe, et le réglage à venir en gris */
+.mk .she-size {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.mk .she-size__row,
+.mk .she-size__px {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.mk .she-size__f {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px var(--fd-font-sans);
+}
+.mk .she-size__f .input {
+  width: 76px;
+}
+.mk .she-size__px .help {
+  margin: 0;
+}
+.mk .she-soon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--fd-color-text-muted);
+  font: 400 14px var(--fd-font-sans);
+}

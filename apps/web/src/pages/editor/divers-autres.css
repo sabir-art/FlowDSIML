@@ -1,0 +1,134 @@
+.fd-btn--block {
+  width: 100%;
+  justify-content: center;
+}
+
+/* L45 : lignes d'interrupteur dans une pile : l'écart vient de la pile, sans filet ni marge */
+.mk .fd-stack .setting {
+  padding-block: 0;
+  border-top: 0;
+}
+.mk .fd-stack .field + .field {
+  margin-top: 0;
+}
+
+/* L60 §3 : étape arrivée de l'extension, « Nouvelle » en vert jusqu'à sa première modification */
+.fd-badge.rail-arrived {
+  justify-self: start;
+  align-self: flex-start;
+  width: fit-content;
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+
+/* L18-01 : une section sans contenu ne laisse pas de double séparateur */
+.mk .sec:empty {
+  display: none;
+}
+
+/* L28-04 : format des écrans (onglet Réglages) ; L45 : un groupe par réglage (E1 à E3) */
+.mk .sec.fmt-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-gap-group);
+}
+
+/* A2-01 : champ « Bientôt » estompé */
+.input.is-soon {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.th-tocapture {
+  align-self: stretch;
+  justify-self: stretch;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 1.5px dashed var(--fd-color-border-strong, var(--fd-color-border));
+  border-radius: inherit;
+  background: var(--fd-color-surface);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+}
+.th-tocapture svg {
+  width: 14px;
+  height: 14px;
+}
+/* L26-05 : « Enregistrer comme modèle » */
+.svt-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+.svt-body {
+  display: grid;
+  gap: var(--fd-space-3);
+  /* §18.6 : corps de modale à 16 px de l'en-tête */
+  padding-top: var(--fd-space-4);
+}
+.svt-caps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.svt-radio {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.svt-radio input {
+  margin-top: 3px;
+}
+.svt-radio .fd-help {
+  display: block;
+}
+.svt-ack {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--fd-text-caption-size);
+}
+.svt-ack input {
+  margin-top: 2px;
+}
+/* L38-8 : aide après un import d'images, au-dessus du canevas */
+.guide-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 10px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 10px;
+  background: var(--fd-color-surface);
+}
+.guide-bar > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.guide-bar .grow {
+  flex: 1;
+}
+.menu-soon-text {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .stage > .stage-drop {
+  inset: 8px;
+  z-index: 6;
+}
+.mk .switch.is-off {
+  cursor: not-allowed;
+}
+.mk .switch.is-off span {
+  background: var(--fd-color-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border);
+}
+.mk .switch.is-off span::after {
+  background: var(--fd-color-text-subtle);
+}

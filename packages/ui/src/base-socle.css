@@ -1,0 +1,209 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  font-family: var(--fd-font-sans);
+  font-size: var(--fd-text-body-size);
+  line-height: var(--fd-text-body-line);
+  color: var(--fd-color-text);
+  background: var(--fd-color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2 {
+  font-family: var(--fd-font-display);
+  letter-spacing: -0.015em;
+}
+/* Titre de page : grand et très gras (refonte DSI) */
+h1 {
+  font-size: var(--fd-text-h1-size);
+  font-weight: var(--fd-text-h1-weight);
+  line-height: var(--fd-text-h1-line);
+  letter-spacing: var(--fd-text-h1-tracking);
+}
+a {
+  color: var(--fd-color-primary);
+}
+/* §18.1 : base de secours, spécificité nulle. Un bouton oublié n'a jamais l'allure native (gris en relief,
+   Arial) ; il garde sa classe du design system, et le contrôle e2e boutons-natifs vérifie toujours. */
+:where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+/* FIELD-01 (comp-01-composants.md §11.4) : jamais d'outline, de décalage ni d'ombre extérieure.
+   Par défaut (navigation, options, cartes, onglets) : un trait prune intérieur de 2 px, au clavier. */
+:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+/* Lien de texte au clavier : soulignement prune de 2 px sur fond teinté, sans cadre. Les liens habillés
+   (navigation, cartes, boutons) gardent le trait intérieur de 2 px. */
+a:focus-visible:is(:not([class]), [class^='t-'], .link, .mk-link) {
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: var(--fd-color-focus);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  background: var(--fd-color-tint);
+  border-radius: var(--fd-radius-detail);
+  padding: 0 2px;
+  margin: 0 -2px;
+}
+
+/* Boutons */
+.fd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fd-space-2);
+  height: var(--fd-layout-control-height-md);
+  padding: 0 var(--fd-space-5);
+  /* Refonte DSI : tous les boutons sont des pilules. */
+  border-radius: var(--fd-radius-control);
+  /* Bouton secondaire, règle de toute l'app (décision UX du 22/11) : contour border-field, 14 px en
+     600, sans ombre */
+  border: 1px solid var(--fd-color-border-field);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: 600 14px / 1 var(--fd-font-sans);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background var(--fd-motion-duration-fast) var(--fd-motion-ease-standard),
+    border-color var(--fd-motion-duration-fast);
+}
+.fd-btn:hover {
+  background: var(--fd-color-surface-hover);
+}
+.fd-btn:disabled,
+.fd-btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fd-btn--primary {
+  background: var(--fd-color-primary);
+  border-color: transparent;
+  color: var(--fd-color-on-primary);
+  box-shadow: none;
+}
+.fd-btn--primary:hover {
+  background: var(--fd-color-primary-hover);
+}
+.fd-btn--accent {
+  background: var(--fd-color-accent);
+  border-color: transparent;
+  color: var(--fd-color-on-accent);
+  box-shadow: none;
+}
+.fd-btn--accent:hover {
+  background: var(--fd-color-accent-hover);
+}
+.fd-btn--danger {
+  background: var(--fd-color-danger);
+  border-color: transparent;
+  color: var(--fd-color-on-danger);
+  box-shadow: none;
+}
+.fd-btn--danger:hover {
+  background: var(--fd-color-danger-hover);
+}
+.fd-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fd-color-text-muted);
+  box-shadow: none;
+}
+.fd-btn--ghost:hover {
+  background: var(--fd-color-surface-hover);
+  color: var(--fd-color-text);
+}
+/* FIELD-01 §11.4, au clavier seulement. Secondaire et fantôme : leur bordure passe en prune sur 2 px.
+   Primaire et destructif : fond assombri, bordure couleur de surface sur 2 px (rien à l'extérieur). */
+.fd-btn:focus-visible {
+  border-color: var(--fd-color-focus);
+  box-shadow: inset 0 0 0 1px var(--fd-color-focus);
+}
+.fd-btn--primary:focus-visible,
+.fd-btn--accent:focus-visible {
+  background: var(--fd-color-primary-focus);
+  border-color: var(--fd-color-surface);
+  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+}
+.fd-btn--danger:focus-visible {
+  background: var(--fd-color-danger-focus);
+  border-color: var(--fd-color-surface);
+  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+}
+.fd-btn--sm {
+  height: var(--fd-layout-control-height-sm);
+  padding: 0 var(--fd-space-4);
+  /* RADIUS-01 : petit contrôle */
+  border-radius: var(--fd-radius-control-sm);
+}
+.fd-btn--lg {
+  height: var(--fd-layout-control-height-lg);
+  padding: 0 var(--fd-space-6);
+  font-size: var(--fd-text-body-lg-size);
+}
+.fd-btn--block {
+  width: 100%;
+}
+
+/* ICON-01 : icônes des boutons en 16 px, trait 2,25 (1,5 px rendu) ; 20 px, trait 2,1 en grand.
+   Couvre l'icône directe et celle du composant Button (`.fd-btn__icon`). */
+.fd-btn > svg,
+.fd-btn .fd-btn__icon > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-width: 2.25;
+}
+.fd-btn--sm > svg,
+.fd-btn.fd-btn--sm .fd-btn__icon > svg {
+  width: 16px;
+  height: 16px;
+}
+.fd-btn--lg > svg,
+.fd-btn.fd-btn--lg .fd-btn__icon > svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.1;
+}
+.fd-btn--icon {
+  width: var(--fd-layout-control-height-md);
+  padding: 0;
+}
+/* Action principale ronde pleine (ex. « + » d'ajout, flèche d'une carte) */
+.fd-btn--round {
+  width: var(--fd-layout-control-height-md);
+  padding: 0;
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-primary);
+  border-color: transparent;
+  color: var(--fd-color-on-primary);
+  box-shadow: none;
+}
+.fd-btn--round:hover {
+  background: var(--fd-color-primary-hover);
+}
+.fd-btn--round.fd-btn--inverse {
+  background: var(--fd-color-surface-inverse);
+  color: var(--fd-color-text-inverse);
+}
+.fd-btn--sm.fd-btn--icon {
+  width: var(--fd-layout-control-height-sm);
+}

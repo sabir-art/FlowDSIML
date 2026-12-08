@@ -1,0 +1,22 @@
+voice|apps/web/src/pages/editor/voice/voice.css|Voix off de l'éditeur|voice-||
+canvas|apps/web/src/pages/editor/canvas.css|Canevas de l'éditeur|canvas-||
+divers|apps/web/src/pages/editor/divers.css|Règles diverses de l'éditeur|divers-||
+shell|apps/web/src/pages/editor/shell.css|Cadre de l'éditeur|shell-||
+html|apps/web/src/pages/editor/html/html.css|Étape HTML de l'éditeur|html-||
+comments|apps/web/src/pages/editor/comments/comments.css|Commentaires de l'éditeur|||
+integrations|apps/web/src/pages/settings/integrations/integrations.css|Intégrations et webhooks|||1
+share-dialog|apps/web/src/pages/share/share-dialog.css|Fenêtre Partager|share-dialog-||
+center|apps/web/src/pages/center/center.css|Réglages du centre de formation|center-||1
+console|apps/web/src/pages/console/console.css|Console et page Nouveautés|console-||
+ai|apps/web/src/assistant/ai.css|Assistance IA|||
+learners|apps/web/src/pages/learners/learners.css|Suivi des apprenants|||
+present|apps/web/src/pages/present/present.css|Mode Présentateur|||
+settings|apps/web/src/pages/settings/settings.css|Paramètres|settings-||1
+inspector|apps/web/src/components/inspector/inspector.css|Inspecteur (langage commun des panneaux)|||1
+app|apps/web/src/app.css|Styles communs de l'application||styles/app|1
+ajouts|apps/web/src/styles/maquette-ajouts.css|Compléments aux maquettes||maquette-ajouts|1
+ext-html-review|apps/extension/entrypoints/html-review/style.css|Extension : vérification d'une capture HTML|||1
+ext-review|apps/extension/entrypoints/review/style.css|Extension : vérification d'une capture|||1
+ext-popup|apps/extension/entrypoints/popup/style.css|Extension : popup|||1
+player-center|apps/player/src/center.css|Lecteur : centre de formation|center-||1
+player|apps/player/src/player.css|Lecteur|player-||1

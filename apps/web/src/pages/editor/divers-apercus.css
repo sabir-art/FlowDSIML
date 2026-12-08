@@ -1,0 +1,144 @@
+.preview-dialog {
+  width: min(1200px, 96vw);
+  height: min(820px, 92vh);
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-lg);
+  box-shadow: var(--fd-shadow-lg);
+  overflow: hidden;
+  background: var(--fd-color-surface);
+}
+.preview-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.preview-dialog::backdrop {
+  background: var(--fd-color-overlay, rgb(20 19 17 / 55%));
+}
+.preview-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-3);
+  padding: var(--fd-space-2) var(--fd-space-3) var(--fd-space-2) var(--fd-space-4);
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.preview-bar strong {
+  flex: 1;
+}
+.preview-body {
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--fd-color-canvas-editor);
+  padding: var(--fd-space-4);
+  min-height: 0;
+}
+.preview-frame {
+  border: 0;
+  border-radius: var(--fd-radius-md);
+  background: #fff;
+  box-shadow: var(--fd-shadow-md);
+}
+.preview-desktop {
+  width: 100%;
+  height: 100%;
+}
+.preview-mobile {
+  width: 390px;
+  height: min(760px, 100%);
+}
+.preview-error {
+  position: absolute;
+  inset: var(--fd-space-4);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fd-space-3);
+  text-align: center;
+  background: var(--fd-color-surface);
+  border-radius: var(--fd-radius-md);
+  color: var(--fd-color-text);
+}
+.preview-error svg {
+  color: var(--fd-color-warning);
+}
+
+/* A2-03 : aperçu de la checklist sur le canevas (carte de 260 px) */
+.ck-prev {
+  position: absolute;
+  bottom: 16px;
+  z-index: 4;
+  width: 260px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--fd-player-surface, #fff);
+  color: var(--fd-player-text, #080808);
+  box-shadow: 0 10px 30px rgba(8, 8, 8, 0.18);
+  font-size: 13px;
+  text-align: left;
+}
+.ck-prev--right {
+  right: 16px;
+}
+.ck-prev--left {
+  left: 16px;
+}
+.ck-prev:has(.ck-pill) {
+  width: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.ck-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fd-player-surface, #fff);
+  box-shadow: 0 6px 18px rgba(8, 8, 8, 0.18);
+  font-weight: 600;
+}
+.ck-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.ck-progress {
+  margin: 2px 0 8px;
+  opacity: 0.75;
+}
+.ck-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(8, 8, 8, 0.1);
+  overflow: hidden;
+}
+.ck-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--fd-player-primary, #a3195b);
+}
+.ck-prev ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ck-prev li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ck-prev li.cur {
+  font-weight: 700;
+}
+.ck-prev .ok {
+  color: var(--fd-player-primary, #a3195b);
+}

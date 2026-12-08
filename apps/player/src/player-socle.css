@@ -1,0 +1,346 @@
+/* Player public — valeurs par défaut issues des tokens --fd-player-* (surchargées par le thème de la démo). */
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: transparent;
+  font-family:
+    'Plus Jakarta Sans',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+/* L24 · RGAA 13.8 : animations réduites pour tout le lecteur et le centre de formation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.p-center {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: #4f5966;
+  background: var(--fd-player-backdrop, #eef2f6);
+}
+.p-center h1 {
+  margin: 12px 0 6px;
+  font-size: 20px;
+  color: #080808;
+}
+.p-center p {
+  margin: 0;
+  max-width: 420px;
+}
+.p-center svg {
+  color: #8793a3;
+}
+.p-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--p-text) 18%, transparent);
+  background: var(--p-surface);
+  color: var(--p-text);
+  cursor: pointer;
+  flex: none;
+}
+/* RADIUS-01, famille Rond (décision du client du 26/11) : lecture/pause de la voix off dans la barre */
+.p-icon-btn.p-voice-toggle {
+  border-radius: 50%;
+}
+.p-icon-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--p-text) 35%, transparent);
+}
+.p-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.is-compact .p-icon-btn {
+  width: 44px;
+  height: 44px;
+}
+
+/* Refonte DSI §7 : contrôles ronds de 44 px, boutons en pilules, progression orange sur piste pâle
+   (le compteur « n/N » écrit à côté porte l'information : l'orange seul ne suffit pas). */
+.p-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
+}
+.p-icon-btn--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.p-controls .p-icon-btn {
+  width: 40px;
+  height: 40px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--p-text) 5%, transparent);
+}
+.p-controls .p-icon-btn--ghost {
+  background: transparent;
+}
+/* L24 : la règle « box-shadow: none » des contrôles ne doit pas effacer l'indicateur de focus */
+.p-controls .p-icon-btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--p-focus);
+}
+.p-controls .p-icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--p-text) 10%, transparent);
+}
+.is-dark .p-controls .p-icon-btn {
+  color: var(--p-chrome-text);
+  background: rgb(255 255 255 / 0.06);
+}
+.is-dark .p-controls .p-icon-btn--ghost {
+  background: transparent;
+}
+/* PLY-07 : boutons ← et → de 44 px ; la dernière étape texte en feuille du bas */
+@media (max-width: 720px) {
+  .p-controls .p-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+.p-gloss-drawer .p-icon-btn {
+  background: #fff;
+  color: #1c1917;
+  border-color: #d6d3d1;
+}
+.is-dark .p-gloss-drawer .p-icon-btn {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--p-chrome-text);
+  border-color: #3a4350;
+}
+.p-menu-item {
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.p-menu-item[aria-current='true'] {
+  font-weight: 700;
+  color: var(--p-primary);
+}
+.p-menu-item:hover {
+  background: color-mix(in srgb, var(--p-text) 6%, transparent);
+}
+
+.p-stage-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* §18.6 : la scène à 8 px de la barre du haut */
+  padding: 8px 16px 12px;
+  position: relative;
+  container-type: size;
+}
+/* MOB-01 M5 : sur petit écran, la capture commence 12 px sous l'en-tête (plus de centrage vertical) */
+.p-root.is-compact .p-stage-wrap {
+  align-items: flex-start;
+  padding-top: 12px;
+}
+.p-root.is-compact .p-stage-wrap:has(> .p-autozoom) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.p-root.is-present .p-stage-wrap {
+  pointer-events: none;
+}
+.p-stage-wrap:has(> .p-video) {
+  flex-shrink: 0;
+  min-height: 200px;
+}
+.p-stage-wrap:has(> .p-video.is-nosound) {
+  min-height: 224px;
+}
+/* L21-05 : la capture mobile remplit l'écran du téléphone (sans marges latérales ni coins) */
+.p-root.is-mobile .p-stage-wrap {
+  padding: 0;
+}
+.p-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+}
+/* MOTION-01 §3, changement d'étape : la capture quittée reste au-dessus de la nouvelle et s'efface en
+   200 ms (opacité seule) ; la bulle entre en fondu, 4 px plus bas. Le zoom d'étape garde sa durée. */
+.p-img-out {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.p-img-out.is-go {
+  animation: p-img-out var(--p-motion-duration-base) var(--p-motion-ease-standard) forwards;
+}
+@keyframes p-img-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes p-tip-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+.p-img-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* En haut : la bulle du point chaud, souvent au centre, ne masque pas Réessayer */
+  place-content: start center;
+  padding-top: 24px;
+  justify-items: center;
+  gap: 10px;
+  padding-inline: 16px;
+  text-align: center;
+  /* Le plateau reste blanc dans les deux thèmes */
+  color: #4f5966;
+  background: #f3f5f8;
+}
+.p-img-missing p {
+  margin: 0;
+  max-width: 36ch;
+}
+.p-layer {
+  position: absolute;
+  display: block;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+.p-blur {
+  position: absolute;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.p-floating-cta {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+}
+.p-text-step {
+  width: min(720px, 100%);
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-radius: var(--p-radius);
+  padding: clamp(24px, 6vw, 56px);
+  text-align: center;
+  box-shadow: var(--p-shadow);
+}
+/* Surfaces de la démo restées claires : contrôles natifs (cases, boutons radio) en clair */
+.is-dark :is(.p-quiz-card, .p-form, .p-checklist-card, .p-text-step) {
+  color-scheme: light;
+}
+.p-progress {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--p-text) 12%, transparent);
+  overflow: hidden;
+}
+.p-progress > div {
+  /* MOTION-01 §6 : remplissage pleine largeur, déplacé dans la piste (overflow: hidden) */
+  height: 100%;
+  background: var(--p-primary);
+  border-radius: 3px;
+  transition: transform var(--p-motion-duration-slow) var(--p-motion-ease-standard);
+}
+/* Audit L50 X1 : progression à la couleur du thème (base .p-progress), hauteur 8 px */
+.p-progress {
+  height: 8px;
+  border-radius: 999px;
+}
+.p-progress > div {
+  border-radius: 999px;
+}
+.p-controls .p-progress {
+  flex: none;
+  width: 240px;
+  height: 6px;
+  background: color-mix(in srgb, var(--p-text) 10%, transparent);
+}
+.p-controls .p-progress > div {
+  background: var(--p-primary);
+}
+@media (max-width: 720px) {
+  .p-controls .p-progress {
+    width: 96px;
+  }
+}
+.is-dark .p-controls .p-progress {
+  background: rgb(255 255 255 / 0.12);
+}
+.is-dark .p-controls .p-progress > div {
+  background: var(--p-chrome-primary, var(--p-primary));
+}
+.p-root.is-framed .p-controls .p-progress {
+  display: none;
+}
+
+/* Barre masquée par la démo : plus de trait à l'écran, l'avancement reste annoncé (role progressbar) */
+.p-root .p-controls .p-progress.p-progress--hidden {
+  position: absolute;
+  flex: none;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.p-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--p-text) 70%, transparent);
+  min-width: 36px;
+  text-align: center;
+}
+.p-controls .p-count {
+  min-width: 44px;
+  font-size: 13px;
+}
+.is-dark .p-controls .p-count {
+  color: #a9b3bf;
+}
+.p-error {
+  /* FIELD-01 §11.5 : rouge d'erreur (5,7:1) */
+  color: #c42b1c;
+  font-size: 13px;
+}

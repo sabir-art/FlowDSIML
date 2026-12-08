@@ -1,0 +1,152 @@
+/* ===== L66 §3 : bilan et historique (MODAL-01, lg) ===== */
+.rp .rp-body {
+  display: grid;
+  gap: var(--fd-space-6, 24px);
+}
+.rp .rp-body p {
+  margin: 0;
+}
+.rp .rp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.rp .rp-card {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+}
+.rp .rp-k {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.rp .rp-v {
+  font: 600 20px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.rp .rp-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.rp .rp-verdict {
+  height: 20px;
+}
+.rp .rp-verdict.is-ok {
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+.rp .rp-verdict.is-over {
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+}
+.rp .rp-sec {
+  display: grid;
+  gap: var(--fd-space-2, 8px);
+}
+.rp .rp-sec h3 {
+  margin: 0;
+  font: 600 14px var(--fd-font-sans);
+}
+.rp .rp-steps,
+.rp .rp-hist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rp .rp-steps tbody tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45%;
+  gap: 16px;
+  align-items: center;
+}
+.rp .rp-steps th[scope='row'] {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  font-weight: 400;
+  text-align: left;
+}
+.rp .rp-steps td {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rp .rp-n {
+  min-width: 20px;
+  color: var(--fd-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rp .rp-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--fd-color-surface-sunken);
+  overflow: hidden;
+}
+.rp .rp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--fd-color-primary);
+}
+/* Étape la plus longue : orange (#B85B00, 4,6:1 sur blanc) */
+.rp .is-long .rp-bar i,
+.rp .rp-dot.is-long {
+  background: #b85b00;
+}
+.rp .rp-time {
+  min-width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rp .rp-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.rp .rp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--fd-color-primary);
+}
+.rp .rp-dot + * {
+  margin-right: 8px;
+}
+.rp .rp-hist {
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+.rp .rp-hist th,
+.rp .rp-hist td {
+  padding: 8px 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.rp .rp-hist th {
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  background: var(--fd-color-surface-sunken);
+}
+.rp .rp-hist td:last-child,
+.rp .rp-hist th:last-child {
+  text-align: right;
+}
+.rp .rp-hist tbody tr + tr td {
+  border-top: 1px solid var(--fd-color-border);
+}
+.rp .rp-hist tr.is-current td {
+  background: var(--fd-color-primary-soft);
+  font-weight: 600;
+}

@@ -1,0 +1,139 @@
+.ctr-search .q {
+  flex: 1;
+  color: var(--c-text);
+}
+
+/* Ajouts de l'app : champ de recherche réel, images signées, styles prédéfinis, attestation « Bientôt » */
+.ctr-search .q {
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  min-width: 0;
+  height: 100%;
+}
+.ctr-search .q::-webkit-search-cancel-button {
+  display: none;
+}
+.ctr-search .q::placeholder {
+  color: var(--c-muted);
+}
+.fc .cov .fc-img {
+  position: absolute;
+  inset: 14px 20px 0 20px;
+  width: calc(100% - 40px);
+  height: calc(100% - 14px);
+  object-fit: cover;
+  object-position: top left;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 0 0 1px var(--c-border);
+}
+.fp-meta {
+  margin-top: 4px !important;
+  font-size: 14px !important;
+}
+.fp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.fp-progress {
+  font-size: 13px;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+/* MOB-01 M9 : module suivant en texte, au-dessus de « Reprendre » */
+.ctr-me .nx {
+  font-size: 14px;
+  color: var(--c-muted);
+}
+.cta--soon .soon {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #080808;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ctr--contrast {
+  --c-border: #080808;
+  --c-strong: #080808;
+  --c-field: #080808;
+  --c-muted: #12161b;
+  --c-bg: #ffffff;
+}
+.tg--f {
+  background: #fce4ec;
+  color: #8a1c47;
+}
+.ctr[data-theme='dark'] .tg--f {
+  background: #3a1424;
+  color: #f4a6c1;
+}
+.fp-list .mini--none {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+.fp-list .mini--none::before {
+  display: none;
+}
+/* L15-07 : bouton d'attestation actif et son statut */
+.fp-cert {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.fp-cert-s {
+  margin: 0;
+  font-size: 13px;
+  max-width: 340px;
+}
+.fp-cert-s:empty {
+  /* Zone d'état vide : invisible mais présente pour les lecteurs d'écran (annonces fiables) */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fp-cert-s:focus {
+  outline: none;
+}
+.fp-cert-s.err {
+  color: var(--ctr-danger, #b3261e);
+}
+.fp-cert {
+  position: relative;
+}
+
+/* A8 (L20-03) : Demo Center */
+.ctr-top a.ctr-contact,
+.ctr-contact {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #080808;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ctr-contact:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--c-focus);
+}
+[data-theme='dark'] .ctr-top a.ctr-contact,
+[data-theme='dark'] .ctr-contact {
+  background: #fff;
+  color: #080808;
+}
+.ctr-dsec + .ctr-dsec {
+  margin-top: 28px;
+}

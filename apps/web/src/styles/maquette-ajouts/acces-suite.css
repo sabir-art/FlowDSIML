@@ -1,0 +1,186 @@
+.mk .field-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+  min-height: 46px;
+}
+.mk .field-row + .field-row {
+  margin-top: 6px;
+}
+.mk .field-row svg {
+  width: 14px;
+  height: 14px;
+}
+.mk .field-row.is-dragging {
+  opacity: 0.5;
+}
+.mk .var-row .var-default {
+  order: 3;
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* ---- EDT-08 : formulaire de lead dans le rail, lignes de champ, aperçu sur le canevas ---- */
+.mk .step--form .th--form {
+  aspect-ratio: auto;
+  height: 40px;
+  color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+  border-color: transparent;
+}
+.mk .step--form .th--form svg {
+  width: 18px;
+  height: 18px;
+}
+.mk .l11-opt.is-ruled b,
+.mk .l11-opt.is-ruled .l11-ic {
+  opacity: 0.7;
+}
+.mk .l11-ic {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.mk .l11-opt:has(input:checked) .l11-ic {
+  background: var(--fd-color-surface);
+  color: var(--fd-color-primary);
+}
+.mk .l11-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.mk .l11-sum .l11-ic {
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary);
+}
+.mk .l11-cfg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.mk .l11-item.is-open > .l11-cfg {
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .l11-cfg .setting {
+  padding: 0;
+  border: 0;
+}
+/* L39 : invités et domaines autorisés */
+.mk .l11-inv-head {
+  align-items: center;
+  gap: 12px;
+}
+.mk .l11-inv-head p {
+  margin: 0;
+}
+.mk .l11-inv-table th[scope='row'] {
+  font-weight: 500;
+}
+.mk .l11-inv-email {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk .l11-exp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 12px;
+}
+.mk .l11-exp-grid {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 12px;
+}
+.mk .l11-exp-grid .field {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .mk .l11-exp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.mk .blur-all {
+  padding: 10px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+}
+.mk .blur-all .fd-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.mk .blur-all svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -3px;
+}
+.mk .zoom-pos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+.mk .zoom-pos .field {
+  margin: 0;
+}
+
+/* L19b : onglet « Page publique » de Partager */
+.mk .sh-page-form {
+  gap: 0;
+}
+.mk .sh-page-fs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.mk .sh-page-fs .field {
+  margin: 0;
+}
+.mk .sh-page-2col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+}
+.mk .sh-page-actions {
+  margin-top: 16px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mk .sh-page-actions .btn-primary {
+  margin-left: auto;
+}
+@media (max-width: 640px) {
+  .mk .sh-page-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* §18.2 : corps de modale en colonne, 16 px entre les blocs, enfants sans marge */
+.mk .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-4);
+}
+.mk .modal-body > * {
+  margin: 0;
+}

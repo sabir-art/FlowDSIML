@@ -1,0 +1,30 @@
+.hs-free-note {
+  font-size: 13px;
+}
+
+/* Retours client du 24/11 §2 : « Afficher « Précédent » » : 16 px au-dessus de la ligne, aide sous le
+   libellé, interrupteur gris à l'étape 1 (désactivé, jamais masqué), lien « sur toutes les étapes » */
+.mk .hs-showprev {
+  align-items: flex-start;
+  padding-top: 16px;
+  padding-bottom: 0;
+}
+.mk .hs-showprev__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mk .hs-showprev__text .help {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+:root .mk .ed-tool .ed-tool__body > .hs-panel {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+/* L12 (recette 02/12) : « Afficher « Précédent » » suivi de son « ? » sur la même ligne */
+:root .mk .ed-tool .hs-showprev__text {
+  display: block;
+}

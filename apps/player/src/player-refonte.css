@@ -1,0 +1,372 @@
+.p-zoom {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--p-motion-duration-zoom) var(--p-motion-ease-zoom);
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-zoom {
+    transition: none;
+  }
+}
+/* Fond « Capture floutée » d'une pop-up (spec a2 §2) */
+.p-stage.is-backdrop .p-zoom {
+  filter: blur(6px);
+  transform: scale(1.03);
+}
+/* Écran de fin (dernière étape de texte) : carte centrée sur la capture précédente assombrie */
+.p-stage-wrap:has(.p-end-text) .p-stage.is-backdrop .p-zoom {
+  filter: none;
+  transform: none;
+}
+/* L12-02 : transition « Directe » du zoom */
+.p-zoom.is-instant {
+  transition: none;
+}
+
+/* EXT-02 §6.1 : étape « Fenêtre » (image + texte) sur la capture précédente voilée */
+.p-stage-wrap.is-win-open .p-stage.is-backdrop .p-zoom,
+.p-stage-wrap.is-win-closed .p-stage.is-backdrop .p-zoom {
+  filter: none;
+  transform: none;
+}
+
+.p-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgb(20 19 17 / 55%);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+/* Voile sur la capture seulement (formulaire et fin) */
+.p-overlay,
+.p-scrim {
+  inset: 4px 16px 12px;
+  border-radius: var(--p-radius);
+  background: rgb(8 8 8 / 0.48);
+}
+@media (max-width: 720px) {
+  .p-overlay {
+    position: fixed;
+    inset: 0;
+    border-radius: 0;
+    place-items: end stretch;
+    padding: 0;
+  }
+}
+/* Le voile assombrit la capture elle-même, pas toute la zone (PY-5) */
+.p-overlay,
+.p-scrim {
+  background: transparent;
+}
+@media (max-width: 720px) {
+  .p-overlay,
+  .p-scrim {
+    background: rgb(8 8 8 / 0.48);
+  }
+}
+
+.p-top-cta {
+  flex: none;
+}
+.is-compact .p-top-cta {
+  min-height: 36px;
+}
+@media (max-width: 479px) {
+  .p-top-cta {
+    max-width: 45%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+    padding-inline: 10px;
+  }
+  .p-top-cta-icon {
+    display: none;
+  }
+}
+
+/* Mobile : CTA de l'en-tête sur une ligne, le titre se replie (maquette) */
+@media (max-width: 720px) {
+  .p-top-cta {
+    max-width: 72%;
+    white-space: normal;
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .p-top-cta .p-top-cta-icon {
+    display: inline-flex;
+  }
+}
+
+/* Cadre sombre : prune clair et texte foncé pour l'appel de l'en-tête et la progression (refonte) */
+.is-dark .p-top-cta {
+  background: var(--p-chrome-primary, var(--p-primary));
+}
+.is-dark[style*='--p-chrome-primary'] .p-top-cta {
+  color: #080808;
+}
+@media (max-width: 720px) {
+  .p-top-cta {
+    max-width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+    flex-wrap: nowrap;
+  }
+  .p-top-cta-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+}
+@media (max-width: 479px) {
+  .p-top-cta {
+    min-width: 40px;
+    padding-inline: 10px;
+  }
+  .p-top-cta-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .p-top-cta .p-top-cta-icon {
+    display: inline-flex;
+  }
+}
+.p-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .p-id {
+    flex: 1;
+  }
+}
+.p-id-text {
+  min-width: 0;
+}
+.p-top-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+/* CTA de l'en-tête toujours sur une ligne sur mobile (retour Lead UX) : libellé tronqué avec « … »,
+   libellé complet en infobulle ; l'icône reste visible (PY-7) */
+@media (max-width: 720px) {
+  .p-top-acts {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 52%;
+  }
+}
+
+/* L38-15 : sous 480 px, le bouton d'action de l'en-tête se réduit à son icône ; le libellé reste lu
+   (texte masqué visuellement) et s'affiche en infobulle. */
+@media (max-width: 479px) {
+  .p-top-acts {
+    max-width: none;
+    flex: none;
+  }
+}
+.p-scrim {
+  position: absolute;
+  z-index: 39;
+}
+@media (max-width: 720px) {
+  .p-scrim {
+    position: fixed;
+    inset: 0;
+    border-radius: 0;
+  }
+}
+.p-card .p-sub {
+  margin: -8px 0 0;
+  color: color-mix(in srgb, var(--p-text) 72%, transparent);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.p-end {
+  align-items: center;
+  text-align: center;
+}
+.p-end-chip {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e8f5ec;
+  color: #1e7b34;
+}
+.p-card-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.p-card-acts--col {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+/* Fin : bouton principal à sa largeur naturelle, centré (maquette) */
+.p-card-acts--col {
+  align-items: center;
+}
+.p-card-acts--col .p-btn-ghost {
+  border-color: transparent;
+}
+.p-end-text .p-actions .p-btn-ghost {
+  border-color: transparent;
+}
+.p-sys-shot {
+  width: min(100%, 1120px);
+  aspect-ratio: 16 / 10;
+  max-height: 100%;
+  border-radius: 16px;
+  /* L11 : capture vide voilée, comme les écrans d'accès de la maquette */
+  background: color-mix(in srgb, var(--p-text) 45%, var(--p-bg));
+}
+@media (prefers-color-scheme: dark) {
+  .p-sys-shot {
+    background: #8c9097;
+  }
+}
+.p-sys-chip {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fbe8f0;
+  color: #a3195b;
+}
+.p-sys-chip--warn {
+  background: #fff4e5;
+  color: #9a4d00;
+}
+.p-sys-chip--ok {
+  background: #e7f6ec;
+  color: #1d6b38;
+}
+@media (prefers-color-scheme: dark) {
+  .p-sys-chip--ok {
+    background: rgb(46 160 90 / 0.18);
+    color: #8fd6a8;
+  }
+}
+.p-sys-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.p-gate .p-gate-field {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.p-gate label {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Champ de mot de passe commun (@flowdsiml/ui/password.css), aux couleurs du lecteur */
+.p-gate .fd-pw {
+  --fd-pw-height: 44px;
+  --fd-pw-radius: 12px;
+  --fd-color-surface: var(--p-surface);
+  --fd-color-text: var(--p-text);
+  --fd-color-border-field: #8793a3;
+  --fd-color-primary: var(--p-primary);
+  --fd-color-focus: var(--p-focus);
+  font-weight: 400;
+}
+.p-gate-err {
+  color: #b3093f;
+  font-size: 13px;
+}
+.p-gate-submit {
+  width: 100%;
+  justify-content: center;
+}
+.p-gate-foot {
+  margin: 0;
+  font-size: 12px;
+  color: #67727f;
+}
+.p-gate .p-field input:not(.fd-pw__input) {
+  height: 44px;
+  border-radius: 12px;
+}
+.p-resume-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e6f2fa;
+  color: #12161b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.p-resume-steps {
+  display: flex;
+  gap: 4px;
+}
+.p-resume-steps span {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #e3e8ee;
+}
+.p-resume-steps span.on {
+  background: var(--p-primary);
+}
+.p-resume-mods li.cur {
+  background: #fbeff4;
+  font-weight: 700;
+}
+.p-resume-ic {
+  display: inline-flex;
+  color: #6b7682;
+}
+.p-resume-ic.ok,
+.p-resume-st.ok {
+  color: #2f6a06;
+}
+.p-resume-ic.cur {
+  color: var(--p-primary);
+}
+.p-resume-st {
+  font-size: 13px;
+  color: #4a5562;
+}
+.p-resume-st.ok {
+  font-weight: 700;
+}
+.p-resume-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.p-black {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #000000;
+  color: #6b7787;
+  font: 600 14px var(--fd-font-sans, system-ui, sans-serif);
+}

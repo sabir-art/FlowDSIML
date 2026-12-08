@@ -1,0 +1,247 @@
+/* L11 : onglet Accès (cartes radio, configuration en retrait, expiration) et carte « Accès à la démo » */
+.mk .l11-modes {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mk .l11-legend {
+  margin-bottom: 12px;
+  padding: 0;
+}
+.mk .l11-rule {
+  color: var(--fd-color-text);
+  font-weight: 600;
+}
+.mk .l11-rule-link {
+  display: inline-block;
+  margin: 4px 0 0 62px;
+}
+/* Retours client : l'option ouverte est une seule carte (en-tête puis réglages, séparés par un filet),
+   aucun retrait : les réglages occupent toute la largeur de la carte */
+.mk .l11-item.is-open {
+  border: 1px solid var(--fd-color-primary);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-primary-soft);
+  overflow: hidden;
+}
+.mk .l11-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+}
+.mk .l11-send {
+  gap: 16px;
+}
+.mk .l11-send > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.mk .l11-field {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Retours client, planche 1 : champ mot de passe façon gestionnaire (clé, œil et Copier dans le champ) */
+.mk .l11-field {
+  gap: var(--fd-space-2);
+}
+.mk .l11-err {
+  margin-top: 8px;
+}
+.mk .l11-hr {
+  margin: 20px 0 4px;
+}
+.mk .l11-short {
+  gap: 8px;
+}
+.mk .l11-help {
+  margin: 0;
+}
+.mk .l11-info {
+  margin-top: 12px;
+}
+.mk .l11-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.mk .l11-sum__line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.mk .l11-sum__line > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+/* E-mails P2 : page de désinscription, 8 px sous le titre, 24 px avant le bouton. Le formulaire
+   d'authentification espace déjà ses blocs de 12 px (gap) : les marges complètent cet écart. */
+.mk .unsub-msg {
+  margin: -4px 0 12px;
+}
+.mk .unsub-msg p {
+  margin: 0;
+}
+
+/* Inviter des membres (retour client 21/11) : adresses en puces dans un seul champ de 40 px qui grandit.
+   Même cadre et même focus que les autres champs (FIELD-01 les fera évoluer ensemble). */
+.email-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: var(--fd-layout-control-height-md);
+  padding: 4px var(--fd-space-2);
+  border: 1px solid var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+  cursor: text;
+}
+.email-chips:focus-within {
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.email-chips.is-invalid {
+  border-color: var(--fd-color-danger);
+}
+.email-chips.is-invalid:focus-within {
+  border-color: var(--fd-color-danger);
+  box-shadow: inset 0 0 0 1px var(--fd-color-danger);
+}
+.email-chips__input {
+  flex: 1 1 160px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--fd-color-text);
+  font: inherit;
+  outline: none;
+}
+/* Un seul indicateur : celui du cadre (le halo global de .mk :focus-visible doublait le contour) */
+.email-chips__input:focus-visible {
+  box-shadow: none;
+}
+.email-chips__input::placeholder {
+  color: var(--fd-color-text-subtle);
+}
+.email-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 2px 0 8px;
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+  font-size: 13px;
+}
+.email-chip.is-invalid {
+  background: var(--fd-color-danger-soft);
+  color: var(--fd-color-danger);
+  text-decoration: underline wavy;
+}
+.email-chip__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.email-chip__remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.email-chip__remove:hover {
+  background: var(--fd-color-border);
+  color: var(--fd-color-text);
+}
+.email-chip__remove svg {
+  width: 14px;
+  height: 14px;
+}
+.mk .pwf {
+  position: relative;
+}
+.mk .pwf .fd-pw {
+  --fd-pw-pad: 36px;
+}
+.mk .pwf .fd-pw__acts .btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+}
+.mk .pwf .fd-pw__acts .btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mk .pwf-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.mk .pwf-key {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+  pointer-events: none;
+}
+.mk .pwf-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--fd-color-surface);
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  box-shadow: var(--fd-shadow-menu, 0 8px 24px rgb(16 24 40 / 0.12));
+}
+.mk .pwf-tx {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.mk .pwf-tx b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mk .pwf-tx small {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.mk .pwf-sug {
+  flex: none;
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+.mk .pwf-save {
+  display: flex;
+  justify-content: flex-end;
+}

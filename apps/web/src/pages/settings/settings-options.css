@@ -1,0 +1,344 @@
+.stg-row--inline .stg-ctl {
+  align-items: flex-end;
+}
+.stg-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---- ALIGN-01 (COMP-01 §13, retour client du 22/11) : un seul bord droit par ligne, celui du filet ---- */
+/* Segmentés : toute la colonne, segments de largeur égale */
+.stg-ctl > .segmented,
+.stg-ctl > .segmented.theme-switch {
+  display: flex;
+  width: 100%;
+  max-width: none;
+}
+@media (min-width: 768px) {
+  .stg-ctl > .wh-secret-row > .fd-btn {
+    margin-left: auto;
+  }
+}
+
+/* ---- Groupes d'options (radios, cases) d'une rangée : COMP-01 §7, maquette Sécurité ---- */
+.stg-fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.stg-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stg-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.stg-opt > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.stg-opt b {
+  font-weight: 600;
+}
+/* Radio de 18 px : rond, bordure de 1,5 px ; choisi : bordure primary et point de 8 px */
+.stg-opt input[type='radio'] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--fd-color-border-field);
+  border-radius: 50%;
+  background: var(--fd-color-surface);
+  cursor: pointer;
+}
+.stg-opt input[type='radio']::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: transparent;
+}
+.stg-opt input[type='radio']:checked {
+  border-color: var(--fd-color-primary);
+}
+.stg-opt input[type='radio']:checked::after {
+  background: var(--fd-color-primary);
+}
+/* Case de 18 px, rayon de 5 px, bordure de 1,5 px */
+.stg-opt input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  border-width: 1.5px;
+  border-radius: 5px;
+}
+.stg-opt :is(input[type='radio'], input[type='checkbox']):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.stg-opt :is(input[type='radio'], input[type='checkbox'])[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.stg-opt.is-soon {
+  cursor: default;
+  color: var(--fd-color-text-muted);
+}
+/* Captures HTML : domaines autorisés */
+.hc-domains {
+  display: grid;
+  gap: 8px;
+  max-width: 460px;
+  margin: 4px 0 8px 28px;
+}
+@media (max-width: 767px) {
+  /* Sous 768 px : sans retrait, le champ puis le bouton sur toute la largeur */
+  .hc-domains {
+    margin-left: 0;
+  }
+}
+.hc-modes .hc-notice {
+  margin-top: 8px;
+}
+.hc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  /* SPLIT-01 §20.3 : 8 px entre deux pastilles */
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 2px 0 10px;
+  border-radius: 999px;
+  background: #eef0f3;
+  font: 500 13px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* Pastille en lecture seule : 12 px de chaque côté */
+.hc-chip:not(:has(.hc-chip__remove)) {
+  padding: 0 12px;
+}
+[data-theme='dark'] .hc-chip {
+  background: #252b33;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .hc-chip {
+    background: #252b33;
+  }
+}
+.hc-chip__remove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.hc-add {
+  display: flex;
+  gap: 8px;
+}
+.hc-add .fd-input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 10px;
+}
+@media (max-width: 767px) {
+  .hc-add {
+    flex-direction: column;
+  }
+  .hc-add .fd-input {
+    flex: none;
+  }
+}
+.sr-role {
+  margin: 12px 0 0;
+}
+.sr-c-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sr-c-warn {
+  color: var(--fd-color-warning);
+}
+/* Modale des liens non conformes : la liste puis « et n autres » à 8 px */
+.sr-c-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Bandeau d'information en tête de page (réglages « Bientôt ») */
+.stg-banner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+  font-size: 13px;
+}
+.stg-banner > svg {
+  flex: none;
+}
+
+/* État vide d'une section : tuile de 48 px, titre de 15 px, texte de 13 px, action */
+.stg-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+}
+.stg-empty__tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.stg-empty h3 {
+  margin: 4px 0 0;
+  font: 600 15px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+.stg-empty p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.stg-empty__acts {
+  margin-top: 8px;
+}
+
+/* Assistance IA : réglage de l'espace */
+.ai-error {
+  margin: 16px 0 0;
+}
+.ai-renews {
+  padding-top: 4px;
+}
+.ai-consent {
+  display: grid;
+  gap: 16px;
+}
+.ai-consent p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fd-color-text-muted);
+} /* ===== Compléments à la maquette (venus de styles/maquette-ajouts.css), à garder en tête de feuille ===== */
+.mk .st-mydata-list {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+}
+
+/* Profil › Mes données : modale de suppression du compte (MODAL-01) */
+.st-mydata-body {
+  display: grid;
+  gap: 16px;
+}
+.st-mydata-body > p {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+}
+.st-mydata-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-mydata-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-mydata-body > .st-mydata-warn,
+.st-mydata-reauth .st-mydata-warn {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text);
+}
+.st-mydata-warn > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fd-color-warning);
+}
+.st-mydata-reauth {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+/* Valeur non modifiable d'une rangée : texte de 14 px en 600, à droite */
+.pv-value {
+  font: 600 14px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* INVITE-01 §7.2 : « En attente » sous le nom à 1440 ; l'adresse le remplace quand la colonne E-mail est masquée */
+.st-inv-mail {
+  display: none;
+}
+@media (max-width: 767px) {
+  .st-inv-pending {
+    display: none;
+  }
+  .st-inv-mail {
+    display: block;
+  }
+}
+/* Ligne ouverte depuis le lien « Renvoyer l'invitation » du résumé par e-mail : fond sélectionné, qui
+   s'efface en 600 ms au bout de 2 s (comme L65 §4). Les jetons tombent à 0 ms en mouvement réduit. */
+.st-inv-highlight > td {
+  background: var(--fd-color-surface-selected);
+  transition: background-color calc(var(--fd-motion-duration-base) * 3) var(--fd-motion-ease-standard);
+}
+@media (max-width: 767px) {
+  /* « Pas envoyée » : la raison seule, la date est dans l'infobulle */
+  .st-inv-date {
+    display: none;
+  }
+}
+/* « Renvoyer » à gauche du menu ⋯ (état Demande reçue) */
+.st-inv-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}

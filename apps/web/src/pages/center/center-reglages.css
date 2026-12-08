@@ -1,0 +1,428 @@
+/* L14-08 / L14-09 : réglages du centre de formation, d'après docs/ux/maquettes/refonte/l14-centre.html */
+.cfg14-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-5);
+}
+.cfg14-page .page-head {
+  margin-bottom: 0;
+}
+.cfg14 .fd-card__head {
+  margin: 0;
+}
+.cfg14 .fd-card__head .fd-card__title {
+  flex: 1;
+}
+.cfg14 .fd-field {
+  margin: 0;
+}
+.cfg14 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: var(--fd-space-5);
+  align-items: start;
+}
+.cfg14 .col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-5);
+}
+.cfg14 .fd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (max-width: 1180px) {
+  .cfg14 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cfg14 .two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.url-f {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--fd-color-surface);
+}
+.url-f span {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+  font-family: var(--fd-font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.url-f input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 10px 12px;
+  background: none;
+  color: var(--fd-color-text);
+  font-family: var(--fd-font-mono, ui-monospace, monospace);
+  font-size: 13px;
+}
+.url-row .url-f {
+  flex: 1;
+}
+/* FIELD-01 §11.3 : le groupe porte la bordure et le focus ; l'input intérieur n'a ni bordure ni ombre */
+:is(.url-f, .col-f):hover {
+  border-color: var(--fd-color-border-field-hover);
+}
+:is(.url-f, .col-f):focus-within {
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+:is(.url-f, .col-f) input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.col-f {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: 12px;
+  padding: 6px 10px 6px 6px;
+  background: var(--fd-color-surface);
+}
+.col-f input {
+  border: 0;
+  background: none;
+  color: var(--fd-color-text);
+  font-family: var(--fd-font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  width: 100%;
+}
+.url-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ok-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fd-color-success);
+}
+.ok-line svg {
+  width: 15px;
+  height: 15px;
+}
+.logo-f {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px dashed var(--fd-color-border-strong);
+  border-radius: 14px;
+}
+.logo-f label.fd-btn {
+  cursor: pointer;
+}
+.logo-f label.fd-btn:focus-within {
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.logo-f .tx {
+  flex: 1;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.logo-f .tx b {
+  display: block;
+  color: var(--fd-color-text);
+  font-size: 14px;
+}
+.col-f .sw {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  flex: none;
+}
+.col-f input[type='color'].sw {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: none;
+}
+.col-f input[type='color'].sw::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.col-f input[type='color'].sw::-webkit-color-swatch {
+  border: 0;
+  border-radius: 8px;
+}
+.cfg14 .presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.presets label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--fd-color-border);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.presets label:has(input:checked) {
+  border: 2px solid var(--fd-color-primary);
+  padding: 7px;
+}
+.presets input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.presets label:has(input:focus-visible) {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+@media (max-width: 1180px) {
+  .presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.vis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.vis li {
+  display: grid;
+  grid-template-columns: 24px 20px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+  font-size: 14px;
+}
+/* §18.7 : le titre ne déborde jamais sur la colonne voisine (min-width implicite d'un enfant de grille) */
+.vis li > span:not([class]) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Sous 480 px, cinq colonnes ne tiennent pas : le nombre d'apprenants passe sous le titre */
+@media (max-width: 479px) {
+  .vis li {
+    grid-template-columns: 24px 20px minmax(0, 1fr) auto;
+    row-gap: 8px;
+  }
+  .vis li > .fd-help {
+    grid-column: 3;
+    grid-row: 2;
+  }
+}
+.vis li small {
+  display: block;
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+}
+.vis input {
+  accent-color: var(--fd-color-primary);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.vis li {
+  cursor: grab;
+}
+@media (max-width: 479px) {
+  .vis li > .vis-move {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+}
+.vis-move {
+  display: inline-flex;
+  gap: 2px;
+}
+.vis li .grip {
+  color: var(--fd-color-text-muted);
+  display: inline-flex;
+}
+.vis li .grip svg {
+  width: 16px;
+  height: 16px;
+}
+.vis li.off {
+  opacity: 0.75;
+}
+.acc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.acc label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.acc label:has(input:checked) {
+  border-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+}
+.acc input {
+  /* COMP-01 §7 : case et radio dessinés de 18 px */
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+}
+.acc small {
+  display: block;
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+}
+.acc label[aria-disabled='true'] {
+  opacity: 0.7;
+}
+.soon {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.warn14 {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--fd-color-warning-soft);
+  font-size: 14px;
+  color: var(--fd-color-text);
+}
+.warn14 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--fd-orange-600, #b5650a);
+  flex: none;
+  margin-top: 1px;
+}
+/* Ajouts de l'app */
+.cfg-help {
+  display: block;
+  margin: 0;
+}
+.err-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fd-color-danger);
+}
+.err-line svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.pw-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.pw-row .fd-field {
+  flex: 1;
+  min-width: 220px;
+}
+.fd-btn.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* A8 (L20-03) : type de centre */
+.seg14 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.kind14 {
+  position: relative;
+  display: block;
+  padding: 12px 14px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--fd-color-border-strong);
+  cursor: pointer;
+}
+/* CHOIX-01 : la carte choisie garde le fond teinté prune, sans contour de couleur principale */
+.kind14:has(input:checked) {
+  background: color-mix(in srgb, var(--fd-prune-500) 8%, var(--fd-color-surface));
+}
+.kind14:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.kind14 input:focus-visible {
+  outline: none;
+}
+/* Le bouton radio reste pour le clavier et la lecture, sans colonne visible : toute la carte le porte */
+.kind14 input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  opacity: 0;
+  cursor: inherit;
+}
+.kind14 b,
+.kind14 small {
+  display: block;
+}
+.kind14 small {
+  color: var(--fd-color-text-muted);
+}
+.kind14__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* Coche de fin de 16 px, en couleur principale (règle « texte seul ») */
+.kind14__check {
+  flex: none;
+  color: var(--fd-color-primary);
+}
+.cta14 {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.row14 {
+  display: grid;
+  gap: 4px;
+}

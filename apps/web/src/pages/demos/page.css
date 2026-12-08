@@ -1,0 +1,510 @@
+/* Tableau de bord des démos — refonte DSI (refonte.md §4, maquette dashboard.html) */
+
+/* Recherche en pilule de 44 px, sans bordure, ombre xs */
+.search-pill {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+}
+.search-pill > svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 18px;
+  height: 18px;
+  color: var(--fd-color-text-subtle);
+  pointer-events: none;
+}
+.search-pill .fd-input {
+  height: 44px;
+  padding-left: 44px;
+  border-radius: var(--fd-radius-full);
+  /* FIELD-01 : même grille d'états que tous les champs (border-field, 3,07:1 ; sans ombre) */
+}
+
+@media (max-width: 640px) {
+  .search-pill {
+    width: 100%;
+  }
+}
+
+/* ---- L48-A §2 : colonne Dossiers (232 px, entre la barre latérale et le contenu) ---- */
+.main:has(> .demos-layout) {
+  /* NAV-03 : le PageHeader va d'un bord à l'autre ; le contenu porte ses marges */
+  padding: 0;
+}
+/* Recherche du PageHeader : 280 px, 36 px de haut, raccourci affiché (FIELD-01) */
+.ph-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: 10px;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-subtle);
+  transition:
+    border-color var(--fd-motion-duration-fast) var(--fd-motion-ease-standard),
+    box-shadow var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+.ph-search:hover {
+  border-color: var(--fd-color-border-field-hover);
+}
+.ph-search:focus-within {
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.ph-search > svg {
+  flex: none;
+}
+.ph-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: var(--fd-color-text);
+  font: 400 14px var(--fd-font-sans);
+}
+.ph-search input::placeholder {
+  color: var(--fd-color-text-subtle);
+  opacity: 1;
+}
+.ph-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.ph-search kbd {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 4px;
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.ph-narrow,
+.fd-btn.ph-search-btn {
+  display: none;
+}
+@media (max-width: 767px) {
+  .ph-wide {
+    display: none;
+  }
+  .ph-narrow {
+    display: inline;
+  }
+  .ph-search:not(.is-open) {
+    display: none;
+  }
+  .ph-search.is-open {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .ph-search kbd {
+    display: none;
+  }
+}
+
+/* Lot 2 : titre de section (16 px en 600) et compteur, 12 px, barre de liste, 20 px, liste */
+.demos-section {
+  display: flex;
+  flex-direction: column;
+}
+/* Barre de liste du lot 2 : contrôles de 36 px, filtres à coins de 10 px (COMP-01) */
+.demos-section .list-toolbar .fd-btn {
+  height: 36px;
+}
+.demos-section .fd-toolbar .fd-segmented {
+  padding: 3px;
+  border: 0;
+}
+.demos-section .fd-toolbar .fd-segmented > button {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  font: 500 13px var(--fd-font-sans);
+}
+.demos-section .fd-toolbar .fd-segmented > button:is([aria-pressed='true'], [aria-checked='true']) {
+  box-shadow: 0 1px 2px rgb(8 10 14 / 0.08);
+}
+.demos-section .fd-toolbar .fd-segmented--icons > button {
+  width: 32px;
+  padding: 0;
+}
+.demos-section .fd-toolbar .fd-segmented--icons svg {
+  width: 16px;
+  height: 16px;
+}
+.demos-section .fd-filter {
+  gap: 6px;
+  /* Chevron à 12 px du bord (bordure de 1 px comprise), règle des listes */
+  padding: 0 11px 0 10px;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: 10px;
+  background: var(--fd-color-surface);
+  font: 500 13px var(--fd-font-sans);
+}
+/* Focus clavier (FIELD-01 §11.4) : trait intérieur de 2 px */
+.demos-section .fd-filter:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.demos-section .fd-filter:hover {
+  border-color: var(--fd-color-border-field-hover);
+}
+/* Filtre au repos : son nom seul ; actif : la valeur choisie, en 600 */
+.demos-section .fd-filter:not(.fd-filter--sort) .fd-filter__icon {
+  display: none;
+}
+/* Masqués à l'œil seulement : le nom accessible reste « Créé par : Tous » */
+.demos-section .fd-filter .fd-filter__colon,
+.demos-section .fd-filter:not(.fd-filter--active, .fd-filter--sort, .list-toolbar__more) .fd-filter__value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.demos-section .list-toolbar .fd-filter--compact:not(.fd-filter--active) {
+  width: auto;
+  padding: 0 11px 0 10px;
+}
+.demos-section .list-toolbar .fd-filter--compact:not(.fd-filter--active) .fd-filter__label {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
+}
+.demos-section .list-toolbar .fd-filter--compact:not(.fd-filter--active) .fd-filter__chev {
+  display: inline;
+}
+.demos-section .fd-filter--active {
+  background: var(--fd-color-surface);
+  border-color: var(--fd-color-border-field);
+}
+.demos-section .fd-filter--active .fd-filter__value {
+  color: var(--fd-color-text);
+}
+/* Tri : icône seule, carré de 36 px */
+.demos-section .list-toolbar .fd-filter--sort {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.demos-section .list-toolbar .fd-filter--sort :is(.fd-filter__label, .fd-filter__value) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.demos-section .list-toolbar .fd-filter--sort .fd-filter__chev {
+  display: none;
+}
+.demos-section .fd-toolbar__reset {
+  width: 36px;
+  border-radius: 10px;
+}
+.demos-wrap .kpi-sc .kpi-trend__v svg {
+  width: 16px;
+  height: 16px;
+}
+/* Écarts de la page : 24 px entre les blocs */
+.demos-wrap.stack {
+  gap: 24px;
+}
+.demos-layout {
+  display: flex;
+  align-items: flex-start;
+  /* Retours client 21/11 §2.1 : la mise en page couvre toute la hauteur de la fenêtre */
+  min-height: 100dvh;
+}
+.demos-main {
+  flex: 1;
+  min-width: 0;
+}
+/* Contenu : 1 200 px au plus, marges de 32 px (20 et 16 px sous 768 px), maquettes du lot 2 */
+.demos-wrap {
+  margin: 0 auto;
+  padding: 32px 32px 64px;
+}
+@media (max-width: 767px) {
+  .demos-wrap {
+    padding: 20px 16px 48px;
+  }
+}
+/* Titre de la page d'accueil d'une rubrique : 16 px en 600 */
+.demos-main > .fd-page-header > .fd-page-header__title {
+  padding: 0;
+  font-size: 16px;
+}
+/* Lot 2 : états vides de la page Démos (tuile de 48 px, titre de 15 px, texte de 13 px, sans cadre) */
+.demos-section .fd-empty--page {
+  gap: 8px;
+  padding: 96px 24px;
+  border: 0;
+  background: none;
+}
+.demos-section .fd-empty--page .fd-empty__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+}
+.demos-section .fd-empty--page .fd-empty__icon svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.75;
+}
+.demos-section .fd-empty--page .fd-empty__text {
+  gap: 8px;
+  margin-top: 4px;
+}
+.demos-section .fd-empty--page .fd-empty__title {
+  font: 600 15px / 19px var(--fd-font-sans);
+}
+.demos-section .fd-empty--page .fd-empty__body {
+  max-width: 46ch;
+  margin: 0 auto;
+  font-size: 13px;
+  line-height: 19.5px;
+}
+.demos-section .fd-empty--page .fd-empty__actions {
+  gap: 12px;
+  margin-top: 8px;
+}
+/* Le contenu et le panneau se partagent la largeur, sous le PageHeader */
+.demos-row {
+  display: flex;
+  align-items: flex-start;
+}
+.demos-row > .demos-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Panneau ouvert et place comptée (moins de 640 px pour la liste) : la barre de filtres passe au format
+   compact de la barre mobile (statut sur la 1re ligne, « Filtres » puis tri et affichage sur la 2e).
+   Mêmes règles que sous 768 px (toolbar.css), déclenchées par la largeur de la section. */
+.demos-main--onb .demos-section {
+  container: dsec / inline-size;
+}
+
+/* MEDIA-01 §18.3 : images glissées sur la liste des Démos, voile plein contenu */
+.demos-main {
+  position: relative;
+}
+.demos-drop {
+  position: absolute;
+  inset: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed var(--fd-color-primary);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
+  color: var(--fd-color-text);
+  font-weight: 600;
+  pointer-events: none;
+}
+.demos-drop > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--fd-color-primary);
+}
+
+/* §10 : « Installer l'extension » (secondaire, à gauche de « Nouvelle démo ») et filtre « Créé par » */
+.demos-ext svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.demos-author__av {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  font-size: 10px;
+}
+.demos-author__av .av-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.demos-author__end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.demos-author__n {
+  min-width: 20px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text-muted);
+}
+.demos-author__end svg {
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-primary);
+}
+/* PAGE-01 (COMP-01 §16) : la barre de filtres est la première ligne du contenu, à 32 px du PageHeader ;
+   16 px jusqu'aux indicateurs ou à la liste, 24 px entre les indicateurs et la liste */
+.demos-section > .list-toolbar {
+  gap: 8px;
+  margin-bottom: 16px;
+}
+@container dsec (max-width: 639px) {
+  /* Maquette onb-b : 12 px entre la ligne du statut et celle des filtres */
+  .demos-section > .list-toolbar {
+    row-gap: 12px;
+  }
+  /* Le groupe « Filtres » laisse ses contrôles se placer dans la barre : filtre principal sur la
+     ligne 1, « Filtres · n » à gauche de la ligne 2, tri et affichage à droite */
+  .list-toolbar > .fd-toolbar__group:first-child {
+    display: contents;
+  }
+  .list-toolbar {
+    column-gap: var(--fd-space-2);
+  }
+  .list-toolbar__lead {
+    display: flex;
+    flex: 1 1 100%;
+  }
+  .list-toolbar__lead > .fd-segmented {
+    display: flex;
+    width: 100%;
+  }
+  .list-toolbar__lead > .fd-segmented > button {
+    flex: 1;
+  }
+  .list-toolbar__lead > .fd-toolbar__search {
+    width: 100%;
+  }
+  .list-toolbar__filters {
+    display: none;
+  }
+  .list-toolbar__more {
+    display: inline-flex;
+  }
+  .list-toolbar .fd-filter--sort {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .list-toolbar .fd-filter--compact:not(.fd-filter--active) .fd-filter__label,
+  .list-toolbar .fd-filter--compact:not(.fd-filter--active) .fd-filter__value,
+  .list-toolbar .fd-filter--sort .fd-filter__label,
+  .list-toolbar .fd-filter--sort .fd-filter__value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .list-toolbar .fd-filter--compact:not(.fd-filter--active) .fd-filter__chev,
+  .list-toolbar .fd-filter--sort .fd-filter__chev {
+    display: none;
+  }
+  .list-sheet-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .list-sheet {
+    width: 100%;
+    border-radius: var(--fd-radius-lg) var(--fd-radius-lg) 0 0;
+  }
+}
+
+/* L26-04 : « Partir d'un modèle » (1 040 px, trois colonnes ; une seule sous 1 000 px) */
+/* MODAL-01, taille xl élargie à 1 040 px (trois colonnes) */
+.fd-modal.tpl-dialog {
+  width: min(1040px, calc(100vw - 32px));
+}
+@media (max-width: 767px) {
+  /* Recherche repliée en bouton d'icône de 36 px ; ouverte, le champ prend la place du titre */
+  .fd-btn.ph-search-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--fd-color-text);
+  }
+  .fd-btn.ph-search-btn > svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.1;
+  }
+  .fd-page-header:has(.ph-search.is-open) :is(.fd-page-header__title, .ph-search-btn) {
+    display: none;
+  }
+  .fd-page-header:has(.ph-search.is-open) .fd-page-header__actions {
+    flex: 1;
+    min-width: 0;
+  }
+}
+/* « Nouvelle démo » sous 768 px : feuille du bas (D5), pas en plein écran */
+@media (max-width: 767px) {
+  .fd-modal.new-demo-dialog {
+    top: auto;
+    bottom: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: auto;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    border: 1px solid var(--fd-color-border);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+/* ---- ONB-01 (COMP-01 §17, variante B) : prise en main hors du flux, dans un panneau à droite ---- */
+/* Bouton d'entrée du PageHeader : anneau de 18 px, « Prise en main », puis le compte */
+.fd-btn.onb-btn {
+  gap: 8px;
+}
+.fd-btn.onb-btn.is-open {
+  border-color: color-mix(in srgb, var(--fd-color-primary) 40%, var(--fd-color-border));
+  background: var(--fd-color-tint);
+}
+@media (max-width: 1023px) {
+  /* Sous 768 px la barre ne garde que l'action principale : l'anneau de la prise en main reste aussi */
+  .fd-page-header__actions:has(> .fd-btn--primary) > .fd-btn.onb-btn {
+    display: inline-flex;
+  }
+  .fd-btn.onb-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  /* Barre de page sur deux lignes (à 390 px) : 40 px visibles comme les autres boutons de la ligne ; la cible
+     reste de 44 × 44 px, étendue sans changer le dessin */
+  .fd-page-header--narrow .fd-btn.onb-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .fd-page-header--narrow .fd-btn.onb-btn::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+  }
+}

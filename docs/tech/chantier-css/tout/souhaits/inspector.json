@@ -1,0 +1,3 @@
+{ "langage.css": ["*"],
+  "composants.css": ["insp", "blurm", "blur", "br", "sp"],
+  "panneaux.css": ["vo", "voice", "sty", "fmt", "cap", "tg", "ai", "nr", "notes"] }
