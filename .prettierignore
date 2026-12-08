@@ -13,3 +13,5 @@ apps/web/public/legal/
 packages/orb/src/engine.js
 # Base d'aide de l'assistant agent : générée par scripts/build-help-kb.mjs (contrôlée par --check)
 supabase/functions/_shared/ai/help-kb.*.json
+# Registre de l'assistant agent pour l'Edge Function : généré par packages/core (serverExport.test.ts)
+supabase/functions/_shared/ai/agent-tools.json

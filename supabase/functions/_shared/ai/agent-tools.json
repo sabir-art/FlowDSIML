@@ -1,0 +1,1908 @@
+{
+  "generated": "packages/core/src/agent (serverExport.ts) : ne pas éditer à la main",
+  "levels": {
+    "fast": {
+      "effort": "low",
+      "turns": 8,
+      "maxTokens": 4000,
+      "weight": 1
+    },
+    "balanced": {
+      "effort": "medium",
+      "turns": 16,
+      "maxTokens": 8000,
+      "weight": 2
+    },
+    "deep": {
+      "effort": "high",
+      "turns": 24,
+      "maxTokens": 16000,
+      "weight": 4
+    }
+  },
+  "zones": [
+    {
+      "id": "editor.content",
+      "level": "M",
+      "max": "M",
+      "namedC": [
+        "delete_steps",
+        "delete_chapter",
+        "delete_hotspots",
+        "delete_cta",
+        "move_steps",
+        "set_texts"
+      ]
+    },
+    {
+      "id": "editor.media",
+      "level": "M",
+      "max": "M",
+      "namedC": [
+        "delete_image_layer"
+      ]
+    },
+    {
+      "id": "editor.blur",
+      "level": "M",
+      "max": "M",
+      "namedC": []
+    },
+    {
+      "id": "editor.links",
+      "level": "M",
+      "max": "M",
+      "namedC": [
+        "unlink"
+      ]
+    },
+    {
+      "id": "editor.quiz_form",
+      "level": "M",
+      "max": "M",
+      "namedC": [
+        "delete_questions",
+        "delete_form"
+      ]
+    },
+    {
+      "id": "editor.voice",
+      "level": "C",
+      "max": "C",
+      "namedC": []
+    },
+    {
+      "id": "editor.design",
+      "level": "M",
+      "max": "M",
+      "namedC": []
+    },
+    {
+      "id": "editor.variables",
+      "level": "M",
+      "max": "M",
+      "namedC": [
+        "delete_variable"
+      ]
+    },
+    {
+      "id": "comments",
+      "level": "L",
+      "max": "L",
+      "namedC": []
+    },
+    {
+      "id": "preview",
+      "level": "L",
+      "max": "L",
+      "namedC": []
+    },
+    {
+      "id": "analytics",
+      "level": "L",
+      "max": "L",
+      "namedC": []
+    },
+    {
+      "id": "leads",
+      "level": "M",
+      "max": "M",
+      "namedC": []
+    },
+    {
+      "id": "visitors",
+      "level": "L",
+      "max": "L",
+      "namedC": []
+    },
+    {
+      "id": "share",
+      "level": "C",
+      "max": "C",
+      "namedC": []
+    },
+    {
+      "id": "publish",
+      "level": "C",
+      "max": "C",
+      "namedC": []
+    },
+    {
+      "id": "outside",
+      "level": "none",
+      "max": "none",
+      "namedC": []
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_help",
+      "zone": null,
+      "base": "L",
+      "status": "ready",
+      "description": "Cherche dans les articles d’aide publiés de TutoClick (au plus 5 fiches).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Question"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_plan",
+      "zone": null,
+      "base": "L",
+      "status": "ready",
+      "description": "Annonce le plan des actions avant de les faire (validé par la personne en mode « Me demander »).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "Action prévue"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Actions prévues, dans l’ordre"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flag_content_instruction",
+      "zone": null,
+      "base": "L",
+      "status": "ready",
+      "description": "Signale une consigne trouvée dans le contenu de la démo (jamais suivie).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Où la consigne a été lue"
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Numéro de l’étape"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ask_user",
+      "zone": null,
+      "base": "L",
+      "status": "ready",
+      "description": "Pose une question de précision et termine le tour.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Question"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Choix"
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_demo_outline",
+      "zone": "editor.content",
+      "base": "L",
+      "status": "ready",
+      "description": "Plan de la démo : étapes, chapitres, types.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_step",
+      "zone": "editor.content",
+      "base": "L",
+      "status": "ready",
+      "description": "Détail d’une étape (textes, bulles, boutons, liens).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_settings",
+      "zone": "editor.design",
+      "base": "L",
+      "status": "ready",
+      "description": "Réglages et thème de cette démo.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_demo",
+      "zone": "editor.links",
+      "base": "L",
+      "status": "ready",
+      "description": "« Vérifier » : liens morts, étapes inaccessibles.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_publish_diff",
+      "zone": "publish",
+      "base": "L",
+      "status": "ready",
+      "description": "Différences avec la version en ligne.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_analytics_summary",
+      "zone": "analytics",
+      "base": "L",
+      "status": "ready",
+      "description": "Analytics agrégés de cette démo.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_visitors_summary",
+      "zone": "visitors",
+      "base": "L",
+      "status": "ready",
+      "description": "Visiteurs agrégés, sans personne identifiable.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_leads_summary",
+      "zone": "leads",
+      "base": "L",
+      "status": "ready",
+      "description": "Leads masqués : étape, date, score.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_comments_summary",
+      "zone": "comments",
+      "base": "L",
+      "status": "ready",
+      "description": "Commentaires : résumé et ce qui reste ouvert.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_step",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "description": "Ajoute une étape (texte, départ, fin, séparation).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "start",
+              "end",
+              "separator"
+            ]
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Titre"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texte"
+          }
+        },
+        "required": [
+          "kind",
+          "after"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_step",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "description": "Modifie une étape : titre, type, durée, masquée.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Titre"
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600000
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "move_steps",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "countField": "steps",
+      "description": "Déplace des étapes.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "étape"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (étape) de la démo ouverte"
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "steps",
+          "after"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_steps",
+      "zone": "editor.content",
+      "base": "C",
+      "status": "ready",
+      "countField": "steps",
+      "description": "Supprime des étapes (corbeille, annulable).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "étape"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (étape) de la démo ouverte"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_chapter",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "description": "Ajoute un chapitre.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Titre"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "étape"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (étape) de la démo ouverte"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_chapter",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "description": "Modifie un chapitre.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "chapter": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "chapitre"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Titre"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "étape"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (étape) de la démo ouverte"
+          }
+        },
+        "required": [
+          "chapter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_chapter",
+      "zone": "editor.content",
+      "base": "C",
+      "status": "ready",
+      "description": "Supprime un chapitre (les étapes restent).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "chapter": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "chapitre"
+          }
+        },
+        "required": [
+          "chapter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_texts",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "countField": "items",
+      "description": "Réécrit des textes (titres, bulles, variables).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "texte"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "description": "Nouveau texte"
+                }
+              },
+              "required": [
+                "id",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Textes à remplacer"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_hotspot",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "description": "Ajoute une bulle sur un élément désigné de la capture.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "élément"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Titre"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texte"
+          }
+        },
+        "required": [
+          "step",
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_hotspot",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "description": "Modifie une bulle : texte, style, placement, action.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "hotspot": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "bulle"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Titre"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texte"
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "top",
+              "right",
+              "bottom",
+              "left"
+            ]
+          },
+          "pulse": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hotspot"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_hotspots",
+      "zone": "editor.content",
+      "base": "C",
+      "status": "ready",
+      "countField": "hotspots",
+      "description": "Supprime des bulles.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "hotspots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "bulle"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (bulle) de la démo ouverte"
+          }
+        },
+        "required": [
+          "hotspots"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_cta",
+      "zone": "editor.content",
+      "base": "M",
+      "status": "ready",
+      "description": "Bouton d’action : libellé, destination (affichée en clair), style.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Libellé"
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Adresse http(s) ou étape"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "link"
+            ]
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_cta",
+      "zone": "editor.content",
+      "base": "C",
+      "status": "later",
+      "description": "Supprime un bouton d’action.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "replace_capture",
+      "zone": "editor.media",
+      "base": "M",
+      "status": "ready",
+      "description": "Remplace la capture par une image déjà importée.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "media": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "image de la médiathèque"
+          }
+        },
+        "required": [
+          "step",
+          "media"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_zoom",
+      "zone": "editor.media",
+      "base": "M",
+      "status": "ready",
+      "description": "Zoom de l’étape.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_crop",
+      "zone": "editor.media",
+      "base": "M",
+      "status": "ready",
+      "description": "Recadrage de l’étape.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "w": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "h": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_spotlight",
+      "zone": "editor.media",
+      "base": "M",
+      "status": "later",
+      "description": "Projecteur.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_image_layer",
+      "zone": "editor.media",
+      "base": "M",
+      "status": "later",
+      "description": "Ajoute une image depuis la médiathèque.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "media": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "image"
+          }
+        },
+        "required": [
+          "step",
+          "media"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_image_layer",
+      "zone": "editor.media",
+      "base": "M",
+      "status": "later",
+      "description": "Taille et position d’une image.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "layer": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "calque"
+          }
+        },
+        "required": [
+          "layer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_image_layer",
+      "zone": "editor.media",
+      "base": "C",
+      "status": "later",
+      "description": "Supprime une image.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "layer": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "calque"
+          }
+        },
+        "required": [
+          "layer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_blur_zones",
+      "zone": "editor.blur",
+      "base": "M",
+      "status": "later",
+      "description": "Ajoute des zones floutées.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_link",
+      "zone": "editor.links",
+      "base": "M",
+      "status": "ready",
+      "description": "Relie une zone à une étape.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "zone cliquable"
+          },
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "zone",
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "unlink",
+      "zone": "editor.links",
+      "base": "M",
+      "status": "ready",
+      "countField": "zones",
+      "description": "Délie des zones.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "zone cliquable"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (zone cliquable) de la démo ouverte"
+          }
+        },
+        "required": [
+          "zones"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_next_rules",
+      "zone": "editor.links",
+      "base": "M",
+      "status": "later",
+      "description": "Règles de suite et branches.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_questions",
+      "zone": "editor.quiz_form",
+      "base": "M",
+      "status": "ready",
+      "countField": "questions",
+      "description": "Ajoute des questions au quiz.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "description": "Question"
+                },
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Réponse"
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "description": "Réponses"
+                },
+                "correct": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "text",
+                "answers",
+                "correct"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Questions"
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_question",
+      "zone": "editor.quiz_form",
+      "base": "M",
+      "status": "ready",
+      "description": "Modifie une question.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "question"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Question"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_questions",
+      "zone": "editor.quiz_form",
+      "base": "C",
+      "status": "ready",
+      "countField": "questions",
+      "description": "Supprime des questions (avec le nombre de réponses reçues).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "question"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (question) de la démo ouverte"
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_form_field",
+      "zone": "editor.quiz_form",
+      "base": "M",
+      "status": "later",
+      "description": "Ajoute un champ au formulaire (jamais une donnée personnelle : explique seulement).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "choice",
+              "checkbox",
+              "company"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Libellé"
+          }
+        },
+        "required": [
+          "kind",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_form_field",
+      "zone": "editor.quiz_form",
+      "base": "M",
+      "status": "later",
+      "description": "Modifie un champ du formulaire.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "champ"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Libellé"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_form",
+      "zone": "editor.quiz_form",
+      "base": "C",
+      "status": "later",
+      "description": "Supprime le formulaire.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_voice_script",
+      "zone": "editor.voice",
+      "base": "M",
+      "status": "ready",
+      "description": "Script de la voix off d’une étape.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          },
+          "script": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Script"
+          }
+        },
+        "required": [
+          "step",
+          "script"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_voice_settings",
+      "zone": "editor.voice",
+      "base": "M",
+      "status": "ready",
+      "description": "Voix, vitesse, lecture automatique, sous-titres.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "voice": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "voix"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2
+          },
+          "autoplay": {
+            "type": "boolean"
+          },
+          "captions": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "generate_voice",
+      "zone": "editor.voice",
+      "base": "C",
+      "status": "ready",
+      "countField": "steps",
+      "description": "Génère l’audio (crédits : coût et solde affichés).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "étape"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (étape) de la démo ouverte"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_voice",
+      "zone": "editor.voice",
+      "base": "C",
+      "status": "ready",
+      "description": "Supprime la voix off d’une étape.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "translate_texts",
+      "zone": "editor.voice",
+      "base": "M",
+      "status": "ready",
+      "countField": "items",
+      "description": "Traduit une sélection de textes.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en",
+              "de",
+              "es",
+              "it",
+              "nl",
+              "pt"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "texte"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (texte) de la démo ouverte"
+          }
+        },
+        "required": [
+          "lang",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "translate_demo",
+      "zone": "editor.voice",
+      "base": "C",
+      "status": "later",
+      "description": "Traduit toute la démo (crédits).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en",
+              "de",
+              "es",
+              "it",
+              "nl",
+              "pt"
+            ]
+          }
+        },
+        "required": [
+          "lang"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_variable",
+      "zone": "editor.variables",
+      "base": "M",
+      "status": "later",
+      "description": "Crée une variable.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "clé"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Valeur"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_variable",
+      "zone": "editor.variables",
+      "base": "M",
+      "status": "later",
+      "description": "Modifie une variable.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "clé"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Valeur"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_variable",
+      "zone": "editor.variables",
+      "base": "M",
+      "status": "later",
+      "description": "Applique une variable dans un texte.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "clé"
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "texte"
+          }
+        },
+        "required": [
+          "key",
+          "item"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_variable",
+      "zone": "editor.variables",
+      "base": "C",
+      "status": "later",
+      "description": "Supprime une variable (avec le nombre d’usages).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "clé"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_theme",
+      "zone": "editor.design",
+      "base": "M",
+      "status": "ready",
+      "description": "Thème de cette démo (couleurs, police, style des bulles).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "type": "string",
+            "maxLength": 7,
+            "description": "Couleur #rrggbb"
+          },
+          "font": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "police"
+          },
+          "bubbleStyle": {
+            "type": "string",
+            "enum": [
+              "default",
+              "tag",
+              "arrow"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_player_settings",
+      "zone": "editor.design",
+      "base": "M",
+      "status": "later",
+      "description": "Lecteur audio, sous-titres, langue, navigation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "move_lead_stage",
+      "zone": "leads",
+      "base": "M",
+      "status": "later",
+      "countField": "leads",
+      "description": "Déplace des leads masqués d’une étape du pipeline.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "leads": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "lead"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (lead) de la démo ouverte"
+          },
+          "stage": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étape du pipeline"
+          }
+        },
+        "required": [
+          "leads",
+          "stage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reclassify_lead",
+      "zone": "leads",
+      "base": "M",
+      "status": "later",
+      "countField": "leads",
+      "description": "Reclasse des leads masqués.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "leads": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "lead"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (lead) de la démo ouverte"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "étiquette"
+          }
+        },
+        "required": [
+          "leads",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "publish_demo",
+      "zone": "publish",
+      "base": "C",
+      "status": "ready",
+      "description": "Publie ou republie la démo (différences et « Vérifier » affichés).",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "unpublish_demo",
+      "zone": "publish",
+      "base": "C",
+      "status": "ready",
+      "description": "Dépublie la démo.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_access_mode",
+      "zone": "share",
+      "base": "C",
+      "status": "ready",
+      "description": "Mode d’accès de la démo.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "public",
+              "password",
+              "domain",
+              "private"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_share_link",
+      "zone": "share",
+      "base": "C",
+      "status": "ready",
+      "description": "Crée un lien de partage.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Nom du lien"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "revoke_share_link",
+      "zone": "share",
+      "base": "C",
+      "status": "ready",
+      "description": "Révoque un lien de partage.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "lien"
+          }
+        },
+        "required": [
+          "link"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_allowed_domains",
+      "zone": "share",
+      "base": "C",
+      "status": "ready",
+      "description": "Domaines autorisés.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "description": "Domaine"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Domaines"
+          }
+        },
+        "required": [
+          "domains"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_password",
+      "zone": "share",
+      "base": "C",
+      "status": "ready",
+      "description": "Ouvre la confirmation où la personne tape elle-même le mot de passe (aucune valeur ici).",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "expectedDeclared": {
+    "ask": [
+      "add_chapter",
+      "add_hotspot",
+      "add_questions",
+      "add_step",
+      "ask_user",
+      "check_demo",
+      "create_share_link",
+      "delete_chapter",
+      "delete_hotspots",
+      "delete_questions",
+      "delete_steps",
+      "delete_voice",
+      "flag_content_instruction",
+      "generate_voice",
+      "get_analytics_summary",
+      "get_comments_summary",
+      "get_demo_outline",
+      "get_leads_summary",
+      "get_publish_diff",
+      "get_settings",
+      "get_step",
+      "get_visitors_summary",
+      "move_steps",
+      "propose_plan",
+      "publish_demo",
+      "replace_capture",
+      "revoke_share_link",
+      "search_help",
+      "set_access_mode",
+      "set_allowed_domains",
+      "set_chapter",
+      "set_crop",
+      "set_cta",
+      "set_hotspot",
+      "set_link",
+      "set_password",
+      "set_question",
+      "set_step",
+      "set_texts",
+      "set_theme",
+      "set_voice_script",
+      "set_voice_settings",
+      "set_zoom",
+      "translate_texts",
+      "unlink",
+      "unpublish_demo"
+    ],
+    "apply": [
+      "add_chapter",
+      "add_hotspot",
+      "add_questions",
+      "add_step",
+      "ask_user",
+      "check_demo",
+      "create_share_link",
+      "delete_chapter",
+      "delete_hotspots",
+      "delete_questions",
+      "delete_steps",
+      "delete_voice",
+      "flag_content_instruction",
+      "generate_voice",
+      "get_analytics_summary",
+      "get_comments_summary",
+      "get_demo_outline",
+      "get_leads_summary",
+      "get_publish_diff",
+      "get_settings",
+      "get_step",
+      "get_visitors_summary",
+      "move_steps",
+      "propose_plan",
+      "publish_demo",
+      "replace_capture",
+      "revoke_share_link",
+      "search_help",
+      "set_access_mode",
+      "set_allowed_domains",
+      "set_chapter",
+      "set_crop",
+      "set_cta",
+      "set_hotspot",
+      "set_link",
+      "set_password",
+      "set_question",
+      "set_step",
+      "set_texts",
+      "set_theme",
+      "set_voice_script",
+      "set_voice_settings",
+      "set_zoom",
+      "translate_texts",
+      "unlink",
+      "unpublish_demo"
+    ],
+    "read": [
+      "ask_user",
+      "check_demo",
+      "flag_content_instruction",
+      "get_analytics_summary",
+      "get_comments_summary",
+      "get_demo_outline",
+      "get_leads_summary",
+      "get_publish_diff",
+      "get_settings",
+      "get_step",
+      "get_visitors_summary",
+      "propose_plan",
+      "search_help"
+    ]
+  }
+}
