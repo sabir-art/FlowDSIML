@@ -1,0 +1,97 @@
+.sel__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.sel__text b {
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sel--desc .sel__text b {
+  font-weight: 600;
+}
+.sel__text small {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sel-list {
+  position: absolute;
+  z-index: 5;
+  left: 16px;
+  right: 16px;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  overflow: auto;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-md);
+}
+.sel-list:focus-visible {
+  box-shadow: var(--fd-shadow-md);
+}
+/* Dans une ligne d'options, la liste s'aligne sur la carte */
+.rs .sel-list {
+  left: 16px;
+  right: 16px;
+}
+.sel-opt {
+  min-height: 36px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sel-list--desc .sel-opt {
+  min-height: 52px;
+  grid-template-columns: 20px 1fr auto;
+}
+.sel-opt b {
+  font-weight: 400;
+}
+.sel-list--desc .sel-opt b {
+  font-weight: 600;
+}
+.sel-opt small {
+  grid-column: 1;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--fd-color-text-muted);
+}
+.sel-list--desc .sel-opt small {
+  grid-column: 2;
+}
+.sel-opt > svg:first-child {
+  grid-row: 1 / 3;
+  color: var(--fd-color-text-muted);
+}
+.sel-opt.is-active {
+  background: var(--fd-color-surface-hover);
+}
+.sel-list:focus-visible .sel-opt.is-active {
+  box-shadow: inset 0 0 0 2px var(--fd-color-primary);
+}
+.sel-opt[aria-selected='true'] {
+  background: var(--fd-color-primary-soft);
+}
+.sel-opt[aria-selected='true'] b,
+.sel-opt[aria-selected='true'] > svg:first-child {
+  color: var(--fd-color-primary-soft-text);
+}
+.sel-opt[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.sel-opt[aria-disabled='true'] b {
+  color: var(--fd-color-text-muted);
+}

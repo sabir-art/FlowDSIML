@@ -1,7 +1,5 @@
 {
-  "gel": {
-    "apps/extension/entrypoints/popup/style.css": 1175
-  },
+  "gel": {},
   "taille": {},
   "propriete": {
     "ProseMirror": 2,
@@ -316,15 +314,15 @@
     "apps/extension/entrypoints/html-review/socle.css | input",
     "apps/extension/entrypoints/html-review/socle.css | p",
     "apps/extension/entrypoints/html-review/socle.css | svg",
-    "apps/extension/entrypoints/popup/style.css | *",
-    "apps/extension/entrypoints/popup/style.css | *::after",
-    "apps/extension/entrypoints/popup/style.css | *::before",
-    "apps/extension/entrypoints/popup/style.css | a",
-    "apps/extension/entrypoints/popup/style.css | body",
-    "apps/extension/entrypoints/popup/style.css | button",
-    "apps/extension/entrypoints/popup/style.css | h2",
-    "apps/extension/entrypoints/popup/style.css | input",
-    "apps/extension/entrypoints/popup/style.css | p",
+    "apps/extension/entrypoints/popup/socle.css | *",
+    "apps/extension/entrypoints/popup/socle.css | *::after",
+    "apps/extension/entrypoints/popup/socle.css | *::before",
+    "apps/extension/entrypoints/popup/socle.css | a",
+    "apps/extension/entrypoints/popup/socle.css | body",
+    "apps/extension/entrypoints/popup/socle.css | button",
+    "apps/extension/entrypoints/popup/socle.css | h2",
+    "apps/extension/entrypoints/popup/socle.css | input",
+    "apps/extension/entrypoints/popup/socle.css | p",
     "apps/extension/entrypoints/review/cadre.css | body",
     "apps/extension/entrypoints/review/cadre.css | button:focus-visible",
     "apps/extension/entrypoints/review/cadre.css | dialog",
