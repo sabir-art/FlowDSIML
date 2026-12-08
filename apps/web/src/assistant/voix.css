@@ -1,0 +1,60 @@
+/* L30-10 : panneau Voix de synthèse */
+.mk .ai-voices,
+.mk .ai-speed {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.mk .ai-voices legend,
+.mk .ai-speed legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mk .ai-voice-row {
+  display: flex;
+  gap: var(--fd-space-2);
+  align-items: center;
+}
+.mk .ai-voice-row .check {
+  flex: 1;
+  min-width: 0;
+}
+.mk .ai-voice-row .btn {
+  flex: none;
+}
+.mk .ai-voice-row .check {
+  align-items: flex-start;
+}
+.mk .ai-voice-desc {
+  display: block;
+  font-weight: 400;
+}
+.mk .ai-speed-row {
+  display: flex;
+  gap: var(--fd-space-4);
+  flex-wrap: wrap;
+}
+.mk .ai-captions {
+  display: grid;
+  gap: var(--fd-space-2);
+  justify-items: start;
+  margin-top: var(--fd-space-2);
+}
+/* L30b §2 : sous-section Voix et sous-titres */
+.mk .ai-audio {
+  margin-top: var(--fd-space-5);
+  padding-top: var(--fd-space-4);
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .ai-audio-row {
+  display: grid;
+  gap: 2px;
+}
+.mk .ai-audio-row p {
+  margin: 0 0 0 24px;
+}

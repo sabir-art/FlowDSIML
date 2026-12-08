@@ -1,0 +1,235 @@
+.mk .ai-quota {
+  margin-top: var(--fd-space-5);
+  /* §18.6 : jauge et légende à 8 px */
+  display: grid;
+  gap: 8px;
+}
+.mk .ai-bar {
+  height: 6px;
+  margin: 8px 0 4px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken, var(--fd-color-border));
+  overflow: hidden;
+}
+.mk .ai-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fd-color-primary);
+}
+.mk .ai-audio-row .ai-bar {
+  margin: 4px 0 6px 24px;
+}
+.mk .ai-features {
+  display: grid;
+  gap: var(--fd-space-2);
+  margin: var(--fd-space-5) 0 0;
+  padding: 0;
+  border: 0;
+}
+.mk .ai-features legend {
+  margin-bottom: var(--fd-space-2);
+  font-weight: 600;
+}
+.mk .ai-features .is-soon {
+  color: var(--fd-color-text-subtle);
+  cursor: default;
+}
+.mk .ai-features .is-soon svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+/* Aperçu (règles communes §0) */
+.ai-preview {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-lg, 10px);
+  background: var(--fd-color-surface);
+}
+.ai-preview h4 {
+  margin: 0;
+  font-size: var(--fd-text-caption-size, 12px);
+  font-weight: 600;
+}
+.mk .ai-captions .ai-preview {
+  justify-self: stretch;
+}
+.ai-after {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.ai-mention {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--fd-color-text-subtle);
+  font-size: var(--fd-text-caption-size, 12px);
+}
+.ai-mention svg {
+  width: 14px;
+  height: 14px;
+}
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ai-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken, var(--fd-color-border));
+  overflow: hidden;
+}
+.ai-progress::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--fd-color-primary);
+  animation: ai-indet var(--fd-motion-duration-loop) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-progress::after {
+    width: 100%;
+    animation: none;
+    opacity: 0.5;
+  }
+}
+@keyframes ai-indet {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--fd-color-primary-subtle, var(--fd-color-surface-sunken));
+  color: var(--fd-color-primary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.ai-entry[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ai-disabled-wrap {
+  position: relative;
+  display: inline-flex;
+  /* L45 (E8) : « Ouvrir le réglage » suit le bouton, sur la même ligne */
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 8px;
+  align-items: center;
+}
+/* Infobulle de l'entrée indisponible (règle 4) : au survol et au focus */
+.ai-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--fd-color-text, #1b1b1f);
+  color: var(--fd-color-surface, #fff);
+  font-size: 12px;
+  line-height: 1.4;
+  /* Bug client (défilement horizontal du panneau) : le parent est en nowrap ; sans retour à la ligne,
+     l'infobulle cachée dépassait sa largeur maximale et élargissait la zone défilable du panneau */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--fd-motion-duration-fast);
+}
+.ai-tip--above {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.ai-disabled-wrap:hover .ai-tip,
+.ai-entry:focus-visible + .ai-tip {
+  visibility: visible;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-tip {
+    transition: none;
+  }
+}
+.ai-empty {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--fd-color-text-subtle);
+}
+.ai-empty svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+} /* L30 Assistance IA : réglage, aperçu des propositions, repère « IA ». */
+.mk .ai-notice {
+  display: flex;
+  gap: var(--fd-space-2);
+  align-items: flex-start;
+  margin: var(--fd-space-4) 0 0;
+}
+.mk .ai-notice > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.mk .ai-notice p {
+  margin: 0;
+}
+/* 065/066 : avertissement avant l'envoi au fournisseur */
+.ai-notice-line {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 13px;
+}
+.ai-notice-line svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.mk .ai-audio .ai-notice {
+  margin: 0 0 var(--fd-space-2);
+}
+/* L30-08 : Assistant, dans l'emplacement des panneaux de l'éditeur (retour client P1 du 21/11) :
+   seul l'historique défile, suggestions et champ de saisie restent collés en bas */
+.mk .ed-tool[data-tool-panel='assistant'] .ed-tool__body {
+  display: flex;
+  overflow: hidden;
+}
+/* Repère « IA » de la liste des étapes (voix de synthèse) */
+.mk .rail-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.mk .rail-ai > span {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fd-color-primary);
+}
