@@ -159,7 +159,7 @@ export function HtmlStep({
       fetch(h.url)
         .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
         .then(buildSrcdoc);
-    // Sandbox v2 : page rejouée avec ses scripts gardés et les réponses de toute la démo ; sinon inerte
+    // Page vivante : rejouée avec ses scripts et les réponses de toute la démo ; sinon copie fixe
     const vivante = async () => {
       const list = (
         await Promise.all(
@@ -173,9 +173,9 @@ export function HtmlStep({
       const own = list.find((x) => x.id === step.id);
       if (!live || !own) throw new Error('LIVE_MISSING');
       navMap.current = new Map(list.map((x) => [pageKey(x.page.url), x.id]));
+      // D16 : tous les scripts de la page s'exécutent (la liste « gardés » n'est plus lue)
       return buildLiveSrcdoc({
         ...own.page,
-        scripts: own.page.scripts.map((sc) => ({ ...sc, keep: live.keep.includes(sc.id) })),
         responses: mergeResponses(
           own.page,
           list.map((x) => x.page),
