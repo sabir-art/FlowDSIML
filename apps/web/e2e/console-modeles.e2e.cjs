@@ -487,18 +487,31 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         .trim();
     const EFFORT =
       'Effort Rapide Réponse courte, tout de suite Équilibré Recommandé · la plupart des demandes Approfondi Relit toute la démo, plus lent';
-    const G = (x) => `${x} Nom donné dans la Console`;
+    // AGENT-01 §4.3 (réponse du client du 08/12) : vrais noms des modèles, avec l'aide du menu de l'assistant
+    const G = (x) =>
+      ({
+        Sonnet: 'Claude Sonnet Rapide, pour la plupart des textes',
+        Opus: 'Claude Opus Plus précis, plus lent',
+        Haiku: 'Claude Haiku Le plus rapide, pour les textes courts',
+      })[x];
     ok(
       (await preview()) ===
-        `Modèle Auto Choisit le modèle selon l’effort ${G('Modèle standard')} ${G('Modèle avancé')} ${EFFORT}`,
-      `départ : aperçu en deux sections, Modèle (Auto, Sonnet et Opus en libellés génériques) et Effort (${await preview()})`,
+        `Modèle Auto Choisit le modèle selon l’effort ${G('Sonnet')} ${G('Opus')} ${EFFORT}`,
+      `départ : aperçu en deux sections, Modèle (Auto, Claude Sonnet et Claude Opus sous leur vrai nom) et Effort (${await preview()})`,
+    );
+    ok(
+      (await p5.locator('.console-ai-pv__note').innerText()) ===
+        'Tel que les membres de l’espace le voient dans l’assistant.',
+      'note de l’aperçu : tel que les membres le voient dans l’assistant',
     );
     const pv = await p5.evaluate(() => {
       const on = [...document.querySelectorAll('.console-ai-pv__i.is-on')].map((e) => e.textContent.trim());
       return {
         on,
         checks: document.querySelectorAll('.console-ai-pv__i.is-on .console-ai-pv__check').length,
-        real: /Claude|Anthropic/.test(document.querySelector('.console-ai-pv').textContent),
+        // AGENT-01 §4.3 (08/12) : le nom du modèle est permis, jamais celui du fournisseur
+        real: /Claude Sonnet/.test(document.querySelector('.console-ai-pv').textContent),
+        provider: /Anthropic|OpenAI/.test(document.querySelector('.console-ai-pv').textContent),
         rules: [...document.querySelectorAll('.console-ai-rule select, .console-ai-rule [id^="ai-rule-"]')]
           .map((e) => e.id)
           .filter(Boolean),
@@ -509,8 +522,9 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         pv.on[0].startsWith('Auto') &&
         pv.on[1].startsWith('Équilibré') &&
         pv.checks === 2 &&
-        !pv.real,
-      `aperçu : Auto et Équilibré cochés, aucun nom réel de modèle (${JSON.stringify(pv)})`,
+        pv.real &&
+        !pv.provider,
+      `aperçu : Auto et Équilibré cochés, vrai nom du modèle, jamais le fournisseur (${JSON.stringify(pv)})`,
     );
     // Une règle par niveau, puis le repli ; plus de « Demandes courtes » ni « Analyse de toute la démo »
     const ruleText = (await p5.locator('.console-ai-auto').innerText()).replace(/\s+/g, ' ');
@@ -559,12 +573,12 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         sep.join() === '0px,0px,0px,1px',
       `« Le suivant de la liste » seulement pour le repli, filet avant le repli (${deepOpts.join(' | ')} ; ${sep.join()})`,
     );
-    // Haiku proposé : « Modèle léger » apparaît dans l'aperçu (état A : les trois modèles proposés)
+    // Haiku proposé : « Claude Haiku » apparaît dans l'aperçu (état A : les trois modèles proposés)
     await p5.locator('#ai-as-p-claude-haiku-5-5').check();
     await p5.getByText('Liste de l’assistant enregistrée').first().waitFor();
     ok(
-      (await preview()).includes(`${G('Modèle standard')} ${G('Modèle avancé')} ${G('Modèle léger')} Effort`),
-      `Haiku proposé : « Modèle léger » apparaît dans l’aperçu (${await preview()})`,
+      (await preview()).includes(`${G('Sonnet')} ${G('Opus')} ${G('Haiku')} Effort`),
+      `Haiku proposé : « Claude Haiku » apparaît dans l’aperçu (${await preview()})`,
     );
     ok(
       (await p5.locator('.console-ai-rule__warn').count()) === 0 &&
@@ -608,9 +622,9 @@ const GOOD2 = 'sk-fictive-bonne-000333';
       b.text === 'Non proposé\u00a0: Auto utilise Claude Sonnet' &&
         b.others.length === 0 &&
         b.value.includes('Claude Opus (non proposé)') &&
-        !b.pv.includes('Modèle avancé') &&
+        !b.pv.includes('Claude Opus') &&
         bannerB.includes('1 règle d’Auto vise un modèle qui n’est plus proposé : Approfondi.'),
-      `état B : Approfondi garde Opus « (non proposé) », « ${b.text} », bandeau « ${bannerB.trim()} », aperçu sans « Modèle avancé »`,
+      `état B : Approfondi garde Opus « (non proposé) », « ${b.text} », bandeau « ${bannerB.trim()} », aperçu sans « Claude Opus »`,
     );
     // Capture sans toast par-dessus la carte
     if (SHOTS)
@@ -639,7 +653,7 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         .count()})`,
     );
     ok(
-      (await preview()).includes(`${G('Modèle léger')} ${G('Modèle standard')} ${G('Modèle avancé')}`) &&
+      (await preview()).includes(`${G('Haiku')} ${G('Sonnet')} ${G('Opus')}`) &&
         s5.aiAssistant.map((r) => r.model).join(',') ===
           'claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5' &&
         (await p5.evaluate(() => document.activeElement?.id)) === 'ai-as-up-claude-haiku-5-5',
