@@ -1,0 +1,103 @@
+/* Formulaires non inclus dans le plan */
+.help-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--fd-color-text);
+}
+.help-warning svg {
+  flex: none;
+  color: var(--fd-color-warning);
+}
+.card-head-badge {
+  margin-left: auto;
+}
+/* L12-07 : étiquettes des démos (palette DSI, une couleur par catégorie ; le nom est toujours écrit) */
+.tg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.tg-row--list {
+  margin: 4px 0 0 44px;
+}
+.tg-empty {
+  margin: 4px 6px;
+}
+.tg-colors {
+  display: inline-flex;
+  gap: 6px;
+}
+/* Sous « Créer « … » » : même retrait que le bouton (6 px) */
+.tg-create .tg-colors {
+  margin-left: 6px;
+}
+.tg-colors--lg {
+  display: grid;
+  grid-template-columns: repeat(4, 28px);
+  gap: 12px;
+  margin: 0;
+}
+.tg-help,
+.tg-err {
+  margin: 0;
+}
+/* L52 §2.6 : ligne d'étiquettes cliquable d'une carte (au-dessus du lien étendu de la carte) */
+.tg-card {
+  position: relative;
+  z-index: var(--fd-z-raised);
+  display: flex;
+}
+.tg-card.is-open {
+  z-index: 40;
+}
+/* Sans survol (écran tactile), « + Étiquette » reste visible (décision UX du 22/11) */
+@media (hover: hover) {
+  .demo-card:not(:hover, :focus-within) .tg-card--empty:not(.is-open),
+  tr:not(:hover, :focus-within) .tg-card--empty:not(.is-open) {
+    opacity: 0;
+  }
+}
+.tg-line {
+  all: unset;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tg-line:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* MOTION-01 §3 : pendant le glissement du soulignement (lib/tabGlide.ts), l'onglet actif laisse le
+   trait mobile tenir sa place */
+[data-tab-gliding] > [role='tab'][aria-selected='true'],
+[data-tab-gliding] > * > [role='tab'][aria-selected='true'] {
+  border-bottom-color: transparent !important;
+}
+/* MOTION-01 §3 : pendant le glissement de la pastille (lib/pillGlide.ts), les options laissent voir
+   la pastille mobile ; l'ombre de l'option choisie est portée par la pastille (sauf trait de focus) */
+[data-pill-gliding] > button {
+  background-color: transparent !important;
+}
+[data-pill-gliding] > [data-pill-to]:not(:focus-visible) {
+  box-shadow: none !important;
+}
+
+/* A11Y-02 : titre d'écran qui reçoit le focus au changement de route (lu, sans anneau) */
+[data-route-focus]:focus {
+  outline: none;
+  box-shadow: none;
+}
+/* « + Étiquette » : lien de 13 px, visible au survol et au focus de la carte ou de la ligne de liste */
+.tg-add {
+  font: 600 13px var(--fd-font-sans);
+  color: var(--fd-color-primary);
+  border-radius: var(--fd-radius-sm);
+}
+.tg-add:hover {
+  text-decoration: underline;
+}

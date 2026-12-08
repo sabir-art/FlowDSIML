@@ -1,0 +1,370 @@
+/* Groupe segmenté (outils, appareil, langue) */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-md);
+  overflow: hidden;
+}
+.segmented button {
+  border: 0;
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: inherit;
+  font-size: var(--fd-font-xs);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.segmented button + button {
+  border-left: 1px solid var(--fd-color-border);
+}
+.segmented button[aria-pressed='true'],
+.segmented button[aria-checked='true'] {
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-weight: 600;
+}
+.segmented button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  position: relative;
+}
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.menu-radios .segmented button + button {
+  border-left: 0;
+}
+.menu-radios .segmented button[aria-checked='true'] {
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary);
+  border: 0;
+}
+.menu-radios .segmented button,
+.theme-switch button {
+  padding: 6px 8px;
+}
+/* Segment actif distinct du survol, dans les deux thèmes */
+.segmented button:hover:not([aria-pressed='true']):not([aria-checked='true']) {
+  background: var(--fd-color-surface-hover);
+}
+/* Option choisie : fond prune doux et icône prune, sans bordure en plus (un seul contour, celui du
+   contrôle) ; au clavier, le trait intérieur de focus (FIELD-01) reste visible sur l'option choisie */
+.segmented button[aria-pressed='true'],
+.segmented button[aria-checked='true'] {
+  box-shadow: none;
+}
+.segmented button:is([aria-pressed='true'], [aria-checked='true']):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* Ancien contrôle segmenté (langue, thème) aligné sur les pilules de la refonte */
+.segmented {
+  border-radius: var(--fd-radius-full);
+  padding: 2px;
+  gap: 2px;
+  background: var(--fd-color-surface);
+}
+.segmented button {
+  border-radius: var(--fd-radius-full);
+}
+.segmented button + button {
+  border-left: 0;
+}
+
+/* État vide illustré (A8) */
+.funnel-step-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text-muted);
+}
+
+/* P11 : exemple de paramètres d'URL, partie variable mise en évidence */
+.url-params {
+  margin: var(--fd-space-3) 0;
+}
+.url-params p {
+  margin: 0 0 var(--fd-space-1);
+  font-size: var(--fd-font-xs);
+}
+.code-block {
+  display: block;
+  padding: var(--fd-space-2) var(--fd-space-3);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-sm);
+  background: var(--fd-color-surface-sunken);
+  font-family: var(--fd-font-mono);
+  font-size: var(--fd-font-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.code-block__base {
+  color: var(--fd-color-text-muted);
+}
+.code-block__var {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-weight: 500;
+}
+
+/* P12 : page de partage en deux colonnes, aperçu statique à droite */
+.share-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fd-space-6);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .share-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+.share-layout > .share-aside {
+  order: -1;
+}
+@media (min-width: 1100px) {
+  .share-layout > .share-aside {
+    order: 0;
+    position: sticky;
+    top: var(--fd-space-6);
+  }
+}
+.share-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-3);
+}
+.share-preview__frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-lg);
+  background: var(--fd-player-backdrop);
+  display: grid;
+  place-items: center;
+}
+.share-preview__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+.share-preview__text {
+  padding: var(--fd-space-3) var(--fd-space-4);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+  font-weight: 600;
+  text-align: center;
+}
+.share-preview__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fd-space-2);
+  aspect-ratio: 16 / 10;
+  border: 1px dashed var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-lg);
+  background: var(--fd-player-backdrop);
+  color: var(--fd-color-text-muted);
+  text-align: center;
+  padding: var(--fd-space-4);
+}
+.share-preview__empty p {
+  margin: 0;
+  font-size: var(--fd-font-sm);
+}
+.share-preview__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--fd-space-2);
+}
+.share-preview__meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.share-preview__frame .p-beacon {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* ---- Refonte DSI §3 : entonnoir ---- */
+.funnel {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 var(--fd-space-2);
+}
+@media (max-width: 640px) {
+  /* Entonnoir : titre de l'étape sur une ligne, barre + nombre + perte sur la suivante */
+  .funnel,
+  .funnel tbody {
+    display: block;
+  }
+}
+.funnel__row th,
+.funnel__row td {
+  padding: 0;
+  font-size: var(--fd-text-body-size);
+  vertical-align: middle;
+}
+@media (max-width: 640px) {
+  .funnel__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 4px var(--fd-space-3);
+    margin-bottom: var(--fd-space-3);
+  }
+}
+.funnel__label {
+  width: 30%;
+  padding-right: var(--fd-space-4) !important;
+  text-align: left;
+  font-weight: 500;
+}
+@media (max-width: 640px) {
+  .funnel__label {
+    width: 45%;
+  }
+  .funnel__label {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-right: 0 !important;
+  }
+}
+.funnel__bar {
+  display: block;
+  height: 12px;
+}
+.funnel__n,
+.funnel__loss {
+  width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.funnel__n {
+  font-weight: 700;
+}
+.funnel__loss {
+  font-weight: 600;
+  color: var(--fd-color-trend-down);
+}
+.funnel__loss.is-none {
+  color: var(--fd-color-text-subtle);
+}
+@media (max-width: 640px) {
+  .funnel__loss {
+    width: 52px;
+  }
+}
+@media (max-width: 640px) {
+  .funnel__n,
+  .funnel__loss {
+    width: auto;
+  }
+}
+
+/* ---- Refonte DSI : en-tête de page, grilles ---- */
+.page-wide {
+  max-width: 1200px;
+}
+.page-wide.stack {
+  gap: var(--fd-space-5);
+}
+@media (min-width: 1100px) {
+  .page-head--refonte .page-head__actions > :not(.search-pill) {
+    flex-shrink: 0;
+  }
+  .page-head--refonte .search-pill {
+    flex: 0 1 280px;
+    min-width: 160px;
+  }
+}
+/* RF5 : tableau qui défile horizontalement — ombre interne du côté où il reste du contenu (sans dégradé) */
+.table-scroll {
+  /* L24 : bloc conteneur des éléments positionnés du tableau (textes masqués des en-têtes), sinon
+     ils débordent la page au zoom 200 % */
+  position: relative;
+  overflow-x: auto;
+  transition: box-shadow var(--fd-motion-duration-fast, 120ms);
+}
+.table-scroll.has-more-end {
+  box-shadow: inset -14px 0 10px -12px rgb(8 8 8 / 0.28);
+}
+.table-scroll.has-more-start {
+  box-shadow: inset 14px 0 10px -12px rgb(8 8 8 / 0.28);
+}
+.table-scroll.has-more-start.has-more-end {
+  box-shadow:
+    inset 14px 0 10px -12px rgb(8 8 8 / 0.28),
+    inset -14px 0 10px -12px rgb(8 8 8 / 0.28);
+}
+.news-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fd-color-primary);
+  box-shadow: 0 0 0 2px var(--fd-color-surface);
+}
+.news-dot--inline {
+  position: static;
+  display: inline-block;
+  box-shadow: none;
+}
+
+/* L49 §6 : mention d'autorisation des captures HTML (réglage, Nouvelle démo, éditeur) */
+.hc-notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.hc-notice svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+/* ---- §18.6 (retours client 21/11) : écarts relevés par espacements.e2e ---- */
+/* Légendes : hors du flux flex/grid du fieldset, l'écart ne peut venir que d'elles */
+.mk .an-measure-gap > legend,
+.svt-caps > legend,
+.lx-fs > legend {
+  margin-bottom: var(--fd-space-2);
+}
+/* Bloc des sections de l'éditeur (sans gap, en flux) : le bouton IA à 8 px du champ */
+.mk .sec > .ai-disabled-wrap {
+  margin-top: var(--fd-space-2);
+}
+/* Guide d'intégration à 8 px de son aide */
+.help + .snip-guide {
+  margin-top: var(--fd-space-2);
+}
+.dif-two > div {
+  display: grid;
+  gap: var(--fd-space-2);
+  align-content: start;
+}
+.pg-body {
+  padding: var(--fd-space-8) var(--fd-space-8) var(--fd-space-12);
+}
+@media (max-width: 767px) {
+  .pg-body {
+    padding: 20px 16px 48px;
+  }
+}
+/* Dans une ligne de réglage : la zone passe sous le libellé, sur toute la ligne (ALIGN-01) */
+.stg-row:has(> .stg-ctl > .fd-dz) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}

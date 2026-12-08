@@ -1,0 +1,299 @@
+.tg {
+  /* L52 §3 : 24 px, texte 13 px 600 (contrastes calculés pour cette taille), 8 px de chaque côté */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 600 13px var(--fd-font-sans);
+  white-space: nowrap;
+}
+.tg::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tg--blue {
+  background: var(--fd-bleu-50);
+  color: var(--fd-bleu-700);
+}
+:root[data-theme='dark'] .tg--blue {
+  background: color-mix(in srgb, var(--fd-bleu-400) 18%, transparent);
+  color: var(--fd-bleu-200);
+}
+.tg--green {
+  background: var(--fd-vert-50);
+  color: var(--fd-vert-700);
+}
+:root[data-theme='dark'] .tg--green {
+  background: color-mix(in srgb, var(--fd-vert-400) 18%, transparent);
+  color: var(--fd-vert-200);
+}
+.tg--orange {
+  background: var(--fd-orange-50);
+  color: var(--fd-tag-orange-text);
+}
+:root[data-theme='dark'] .tg--orange {
+  background: color-mix(in srgb, var(--fd-orange-400) 18%, transparent);
+  color: var(--fd-orange-200);
+}
+.tg--raspberry {
+  background: var(--fd-framboise-50);
+  color: var(--fd-framboise-700);
+}
+:root[data-theme='dark'] .tg--raspberry {
+  background: color-mix(in srgb, var(--fd-framboise-400) 18%, transparent);
+  color: var(--fd-framboise-200);
+}
+.tg--plum {
+  background: var(--fd-prune-50);
+  color: var(--fd-prune-700);
+}
+:root[data-theme='dark'] .tg--plum {
+  background: color-mix(in srgb, var(--fd-prune-400) 22%, transparent);
+  color: var(--fd-prune-200);
+}
+.tg--slate {
+  background: var(--fd-ardoise-50);
+  color: var(--fd-ardoise-700);
+}
+:root[data-theme='dark'] .tg--slate {
+  background: color-mix(in srgb, var(--fd-ardoise-400) 18%, transparent);
+  color: var(--fd-ardoise-200);
+}
+.tg--teal {
+  background: var(--fd-sarcelle-50);
+  color: var(--fd-sarcelle-700);
+}
+:root[data-theme='dark'] .tg--teal {
+  background: color-mix(in srgb, var(--fd-sarcelle-400) 18%, transparent);
+  color: var(--fd-sarcelle-200);
+}
+.tg--violet {
+  background: var(--fd-violet-50);
+  color: var(--fd-violet-700);
+}
+:root[data-theme='dark'] .tg--violet {
+  background: color-mix(in srgb, var(--fd-violet-400) 18%, transparent);
+  color: var(--fd-violet-200);
+}
+.tg-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.tg-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  box-shadow: var(--fd-shadow-lg);
+}
+.tg-pop fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow: auto;
+}
+.tg-card .tg-pop {
+  top: calc(100% + 6px);
+}
+.tg-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tg-search svg {
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+}
+.tg-search input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding-left: 32px;
+}
+.tg-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 6px;
+  border-radius: var(--fd-radius-sm);
+  cursor: pointer;
+}
+.tg-opt:hover {
+  background: var(--fd-color-surface-hover);
+}
+.tg-opt input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--fd-color-primary);
+  margin: 0;
+}
+.tg-opt small {
+  margin-left: auto;
+  color: var(--fd-color-text-subtle);
+}
+.tg-mode {
+  display: flex;
+  gap: 14px;
+  padding: 6px;
+  border-top: 1px solid var(--fd-color-border);
+  font-size: 13px;
+}
+.tg-mode label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tg-mode input {
+  accent-color: var(--fd-color-primary);
+}
+.tg-foot {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--fd-color-border);
+  padding-top: 6px;
+}
+.tg-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tg-create {
+  /* L52 : action « Créer », puis la rangée de pastilles alignée à gauche, 8 px dessous */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border-top: 1px solid var(--fd-color-border);
+  padding-top: 6px;
+  flex-wrap: wrap;
+}
+.tg-create__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font: 600 13px var(--fd-font-sans);
+  color: var(--fd-color-primary);
+  cursor: pointer;
+}
+.tg-create__btn svg {
+  width: 16px;
+  height: 16px;
+}
+.sw--blue {
+  background: var(--fd-bleu-700);
+}
+:root[data-theme='dark'] .sw--blue {
+  background: var(--fd-bleu-400);
+}
+.sw--green {
+  background: var(--fd-vert-700);
+}
+:root[data-theme='dark'] .sw--green {
+  background: var(--fd-vert-400);
+}
+.sw--orange {
+  background: var(--fd-tag-orange-text);
+}
+:root[data-theme='dark'] .sw--orange {
+  background: var(--fd-orange-400);
+}
+.sw--raspberry {
+  background: var(--fd-framboise-700);
+}
+:root[data-theme='dark'] .sw--raspberry {
+  background: var(--fd-framboise-400);
+}
+.sw--slate {
+  background: var(--fd-ardoise-700);
+}
+.sw--teal {
+  background: var(--fd-sarcelle-700);
+}
+.sw--violet {
+  background: var(--fd-violet-700);
+}
+:root[data-theme='dark'] .sw--plum {
+  background: var(--fd-prune-400);
+}
+:root[data-theme='dark'] .sw--slate {
+  background: var(--fd-ardoise-400);
+}
+:root[data-theme='dark'] .sw--teal {
+  background: var(--fd-sarcelle-400);
+}
+:root[data-theme='dark'] .sw--violet {
+  background: var(--fd-violet-400);
+}
+.sw--plum {
+  background: var(--fd-prune-700);
+}
+.tg-manage-link {
+  align-self: flex-start;
+  padding: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fd-color-primary);
+  text-decoration: none;
+}
+.tg-manage-link:hover {
+  text-decoration: underline;
+}
+.tg-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+}
+.tg-field input {
+  flex: 1;
+  min-width: 100px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--fd-color-text);
+  outline: none;
+}
+.tg--removable {
+  padding-right: 2px;
+}
+.tg--removable button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.tg--removable button svg {
+  width: 12px;
+  height: 12px;
+}

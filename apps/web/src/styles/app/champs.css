@@ -1,0 +1,348 @@
+.auth-alt {
+  margin: var(--fd-space-3) 0 0;
+  text-align: center;
+  font-size: var(--fd-font-sm);
+}
+.auth-foot {
+  margin: var(--fd-space-6) 0 0;
+  padding-top: var(--fd-space-4);
+  border-top: 1px solid var(--fd-color-border);
+  text-align: center;
+  font-size: var(--fd-font-sm);
+  color: var(--fd-color-text-muted);
+}
+.auth-foot a {
+  font-weight: 600;
+}
+/* MOTION-01 §3, tiroirs : entrée du tiroir de côté et de son voile */
+@keyframes fd-drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes fd-veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 1023px) {
+  /* La barre mobile (56 px) reste au-dessus de la PageHeader fixe */
+  .main .fd-page-header {
+    top: 56px;
+  }
+}
+/* Titre de page de 16 px, aligné sur le contenu (comme Démos) */
+.pg > .fd-page-header > .fd-page-header__title {
+  padding: 0;
+  font-size: 16px;
+}
+.fd-input[aria-invalid='true'] {
+  border-color: var(--fd-color-danger);
+}
+@media (max-width: 1023px) {
+  /* Décision UX du 22/11 : Menu, Aide et Notifications en cibles de 44 px, icônes de 20 px */
+  .topbar > .fd-btn--icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .topbar > .fd-btn--icon svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 1023px) {
+  .topbar__tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .topbar__tools .fd-btn--icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 1023px) {
+  .topbar__tools .fd-btn--icon svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Bouton rond neutre (retour, actions d'icône) : blanc avec ombre xs, comme la maquette */
+.fd-btn--round.btn-surface {
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  box-shadow: var(--fd-shadow-xs);
+}
+.fd-btn--round.btn-surface:hover {
+  background: var(--fd-color-surface-hover);
+}
+/* Refonte §7 : URL publique en champ pilule readonly, « Copier » pilule accolé */
+.copy-field--pill {
+  gap: 0;
+  flex-wrap: nowrap;
+}
+.copy-field--pill .fd-input {
+  height: 44px;
+  border-radius: var(--fd-radius-full) 0 0 var(--fd-radius-full);
+  border-right: 0;
+  padding-left: var(--fd-space-5);
+  background: var(--fd-color-surface-sunken);
+  min-width: 0;
+}
+.copy-field--pill .fd-btn {
+  height: 44px;
+  border-radius: 0 var(--fd-radius-full) var(--fd-radius-full) 0;
+  flex: none;
+}
+@media (max-width: 640px) {
+  .fd-card__head > :is(button, a, .fd-btn, .fd-segmented):last-child:not(:first-child):not(.fd-btn--round) {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  /* CAD-07 : le bouton rond (↗ du KPI héros) reste un petit rond à droite du libellé */
+  .fd-card__head > .fd-btn--round:last-child {
+    margin-left: auto;
+  }
+}
+.tg-colors .sw {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--fd-color-surface);
+  box-shadow: 0 0 0 1px var(--fd-color-border-strong);
+  cursor: pointer;
+  padding: 0;
+}
+.tg-colors .sw {
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+}
+.tg-colors .sw svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+/* L52 §2.3 : pastilles dans la teinte du texte de l'étiquette (coche blanche lisible) ; choisie : anneau
+   de 2 px `text` et coche (jamais la couleur seule) */
+.tg-colors .sw[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--fd-color-surface),
+    0 0 0 4px var(--fd-color-text);
+}
+.tg-colors--lg .sw {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  box-shadow: none;
+}
+.tg-colors--lg .sw svg {
+  width: 16px;
+  height: 16px;
+}
+/* Sombre : teintes 400 (visibles sur la surface sombre), coche foncée */
+:root[data-theme='dark'] .tg-colors .sw {
+  color: #0b0d10;
+}
+
+/* ---- Retours client 21/11 §6 : barre latérale repliable en rail de 64 px (≥ 1 024 px) ---- */
+.sidebar__pin {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+/* ICON-01 : icône « panneau » de 20 px, trait 2,1 */
+/* NAV-04 §14 bis : en tête du rail, le symbole TutoClick (32 px) au repos ; au survol et au focus clavier du
+   bouton, le même bouton devient « Déplier » (carré prune du
+   symbole dans les deux thèmes, icône blanche). Fondu croisé court (jeton fast), sans mouvement. */
+.fd-btn.sidebar__pin--rail {
+  position: relative;
+  border-radius: 8px;
+  color: #fff;
+  transition: background-color var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+.sidebar__pin-symbol {
+  position: absolute;
+  inset: 0;
+  width: 32px;
+  height: 32px;
+  transition: opacity var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+.fd-btn.sidebar__pin--rail > svg {
+  opacity: 0;
+  transition: opacity var(--fd-motion-duration-fast) var(--fd-motion-ease-standard);
+}
+.fd-btn.sidebar__pin--rail:is(:hover, :focus-visible) {
+  background: #a3195b;
+  color: #fff;
+}
+.fd-btn.sidebar__pin--rail:hover {
+  background: #85164b;
+}
+.fd-btn.sidebar__pin--rail:is(:hover, :focus-visible) > .sidebar__pin-symbol {
+  opacity: 0;
+}
+.fd-btn.sidebar__pin--rail:is(:hover, :focus-visible) > svg {
+  opacity: 1;
+}
+.fd-btn.sidebar__pin--rail:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--fd-color-nav-bg),
+    0 0 0 4px var(--fd-color-focus);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-btn.sidebar__pin--rail,
+  .sidebar__pin-symbol,
+  .fd-btn.sidebar__pin--rail > svg {
+    transition: none;
+  }
+}
+.fd-btn.sidebar__pin > svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.1;
+}
+@media (min-width: 1024px) {
+  .shell--rail .sidebar__pin {
+    margin-left: 6px;
+  }
+}
+@media (max-width: 1023px) {
+  .topbar__slot .fd-btn--icon > svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.1;
+  }
+}
+.fd-dz .fd-dz__acts .fd-btn {
+  height: 36px;
+  min-height: 36px;
+}
+@media (max-width: 767px) {
+  .fd-dz__acts > .fd-btn:not(.fd-dz__rm) {
+    flex: 1;
+    justify-content: center;
+  }
+}
+.fd-copy .fd-btn.fd-copy__btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+.fd-copy .fd-btn.fd-copy__btn.is-ok {
+  color: var(--fd-color-success);
+}
+.strength {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  align-items: center;
+  font-size: var(--fd-font-xs);
+  color: var(--fd-color-text-muted);
+}
+.strength span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fd-color-border);
+}
+.strength[data-score='1'] span:nth-child(-n + 1) {
+  background: var(--fd-color-danger);
+}
+.strength[data-score='2'] span:nth-child(-n + 2) {
+  background: var(--fd-color-warning);
+}
+.strength[data-score='3'] span:nth-child(-n + 3) {
+  background: var(--fd-color-success);
+}
+.strength-text {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+}
+.gauge small {
+  font-size: var(--fd-font-xs);
+  color: var(--fd-color-text-muted);
+}
+.gauge-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fd-color-surface-sunken, var(--fd-color-border));
+  overflow: hidden;
+}
+.gauge-track > div {
+  height: 100%;
+  background: var(--fd-color-primary);
+}
+.gauge-warning .gauge-track > div {
+  background: var(--fd-color-warning);
+}
+.gauge-danger .gauge-track > div {
+  background: var(--fd-color-danger);
+}
+.gauge-danger small {
+  color: var(--fd-color-danger);
+}
+/* Refonte §5 : tableaux en carte — lignes de 52 px, première et dernière cellule alignées sur la carte */
+.fd-card .fd-table td {
+  height: 52px;
+}
+.fd-card .fd-table :is(th, td):first-child {
+  padding-left: var(--fd-space-6);
+}
+.fd-card .fd-table :is(th, td):last-child {
+  padding-right: var(--fd-space-6);
+}
+.fd-card > .fd-table {
+  width: calc(100% + 2 * var(--fd-space-6));
+  margin-inline: calc(-1 * var(--fd-space-6));
+}
+@media (max-width: 640px) {
+  .fd-card__head > .fd-segmented:last-child {
+    flex-basis: auto;
+  }
+}
+
+/* L24 · RGAA 10.6 : un lien placé dans du texte se distingue autrement que par la couleur */
+:where(p, li, small, .sh-sub, .fd-help) a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mk .auth-form {
+  gap: var(--fd-space-3);
+}
+
+/* LOGO-01 : logo complet de 400 px à la connexion (colonne élargie à 600 px pour le contenir),
+   logo compact sous 480 px */
+.mk .auth-form {
+  max-width: 600px;
+}
+.auth-mark--compact {
+  display: none;
+}
+.auth-mark--full img {
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 479px) {
+  .auth-mark--full {
+    display: none;
+  }
+  .auth-mark--compact {
+    display: inline-flex;
+  }
+}
