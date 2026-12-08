@@ -69,6 +69,8 @@ export type PopupRequest =
       appendDemo?: { id: string; title: string } | null;
       /** L64 §3 : rédaction automatique de chaque étape (captures d'écran). */
       autoDraft?: boolean;
+      /** Banc seulement (build WXT_E2E=1) : temps et budget du débit adaptatif divisés d'autant. */
+      rateScale?: number;
     }
   | { type: 'fd:stop' }
   | {
