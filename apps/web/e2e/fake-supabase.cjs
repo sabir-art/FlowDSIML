@@ -663,6 +663,26 @@ async function install(page, state = seed()) {
       return aiConsole(state, body, route, json);
     // L41 étape 4 : menu de l'assistant (state.aiAssistant : liste de la Console simulée)
     // L41 étape 5 : menu filtré par l'espace (state.aiWsModels, null = tous les modèles proposés)
+    // AGENT-01 A2b : tâche « agent » en SSE (fausses réponses scriptées, jamais de fournisseur). state.agentCalls garde
+    // les demandes reçues ; state.agentScript(body, n) remplace le script ; state.agentDelay retarde la réponse
+    // (pour Arrêter avant le flux) ; state.agentError rend une erreur avant le flux.
+    if (p.startsWith('/functions/v1/ai') && body.task === 'agent') {
+      (state.agentCalls ||= []).push(body);
+      if (state.agentError) return json(route, state.agentError.status, { error: state.agentError.code });
+      if (state.agentDelay) await new Promise((res) => setTimeout(res, state.agentDelay));
+      const events = (state.agentScript || agentScript)(body, state.agentCalls.length, state);
+      const frames = events.map(
+        ([type, data], i) => `id: ${i + 1}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`,
+      );
+      return route
+        .fulfill({
+          status: 200,
+          contentType: 'text/event-stream; charset=utf-8',
+          headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' },
+          body: frames.join(''),
+        })
+        .catch(() => {});
+    }
     if (p.startsWith('/functions/v1/ai') && body.action === 'assistant_models')
       return json(route, 200, {
         result: {
@@ -3320,6 +3340,93 @@ function wsChosen(state) {
     .filter((r) => r.proposed && (!r.proposedAt || r.proposedAt < created))
     .map((r) => r.model);
 }
+/**
+ * Script par défaut de la fausse tâche « agent » (AGENT-01 A2b). Premier tour : début, recherche dans l'aide, réponse
+ * en étapes ; « étape » : lecture d'une étape (carte, entrée, fin avec jeton), puis réponse au tour suivant ;
+ * « laquelle » : question de précision ; « long » : 20 morceaux de texte.
+ */
+function agentScript(body) {
+  const last = body.messages[body.messages.length - 1];
+  const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
+  const answered = last.content.some((b) => b.type === 'tool_result');
+  const usage = { input: 10, output: 5 };
+  const start = body.run
+    ? []
+    : [
+        [
+          'start',
+          {
+            runId: 'run-e2e',
+            mode: body.mode === 'read' ? 'read' : body.mode,
+            level: body.effort || 'balanced',
+          },
+        ],
+      ];
+  if (answered && last.content.some((b) => b.type === 'tool_result' && b.tool_use_id === 'tu_step'))
+    return [
+      ['delta', { text: 'L’étape 1 s’appelle **Écran 1**.' }],
+      [
+        'done',
+        {
+          stopReason: 'end_turn',
+          usage,
+          content: [{ type: 'text', text: 'L’étape 1 s’appelle **Écran 1**.' }],
+        },
+      ],
+    ];
+  if (/étape/i.test(text) && !answered)
+    return [
+      ...start,
+      ['card', { cardId: 'tu_step', tool: 'get_step' }],
+      ['tool_input', { cardId: 'tu_step', input: { step: '1' } }],
+      [
+        'done',
+        {
+          stopReason: 'tool_use',
+          usage,
+          content: [{ type: 'tool_use', id: 'tu_step', name: 'get_step', input: { step: '1' } }],
+          run: 'jeton-fictif-e2e',
+        },
+      ],
+    ];
+  if (/laquelle/i.test(text) && !answered)
+    return [
+      ...start,
+      ['question', { text: 'Quelle étape voulez-vous ?', choices: ['Étape 1', 'Étape 2'] }],
+      [
+        'done',
+        {
+          stopReason: 'tool_use',
+          usage,
+          content: [
+            {
+              type: 'tool_use',
+              id: 'tu_q',
+              name: 'ask_user',
+              input: { question: 'Quelle étape voulez-vous ?' },
+            },
+          ],
+          run: 'jeton-fictif-e2e',
+        },
+      ],
+    ];
+  if (/long/i.test(text))
+    return [
+      ...start,
+      ...Array.from({ length: 20 }, (_, i) => ['delta', { text: `mot${i} ` }]),
+      ['done', { stopReason: 'end_turn', usage, content: [{ type: 'text', text: 'long' }] }],
+    ];
+  const reply =
+    'Pour publier cette démo avec un mot de passe :\n1. En haut de l’éditeur, cliquez sur **Partager**.\n2. Dans l’onglet **Accès**, choisissez **Avec un mot de passe**.\n3. Tapez le mot de passe, puis cliquez sur **Enregistrer**.';
+  return [
+    ...start,
+    ['search_start', {}],
+    ['search_end', { articles: ['Partager une démo'] }],
+    ...reply.match(/\S+\s*/g).map((w) => ['delta', { text: w }]),
+    ['done', { stopReason: 'end_turn', usage, content: [{ type: 'text', text: reply }] }],
+  ];
+}
+
 function wsMenu(state) {
   const chosen = wsChosen(state);
   return assistantMenu(state).filter((m) => chosen.includes(m.id));

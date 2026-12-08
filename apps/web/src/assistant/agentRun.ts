@@ -48,8 +48,9 @@ export function reduce(v: AgentView, e: Event): AgentView {
     return items.length - 1;
   };
   switch (e.type) {
+    // « L'assistant répond… » est annoncé à l'envoi (sending), dans un rendu à part : un flux rapide arrive d'un bloc
     case 'start':
-      return { ...v, busy: true, announce: say(v, 'agent.announce.start') };
+      return { ...v, busy: true };
     case 'delta': {
       const i = reply();
       const it = items[i] as Extract<Item, { kind: 'reply' }>;
@@ -98,6 +99,16 @@ export function reduce(v: AgentView, e: Event): AgentView {
     default:
       return v;
   }
+}
+
+/** Envoi d'un message : il entre dans le journal, et la région polie dit « L'assistant répond… » (§5.4). */
+export function sending(v: AgentView, text: string): AgentView {
+  return {
+    ...v,
+    items: [...v.items, { kind: 'user', text }],
+    busy: true,
+    announce: say(v, 'agent.announce.start'),
+  };
 }
 
 /** Carte d'un outil : état après exécution. */

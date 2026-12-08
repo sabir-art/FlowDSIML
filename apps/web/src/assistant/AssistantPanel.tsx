@@ -11,6 +11,8 @@ import { useToast } from '../components/Toast';
 import { useAuth } from '../auth/AuthProvider';
 import { AiRequestError, aiBlock, callAiWith, useAiStatus, useAssistantMenu } from '../lib/ai';
 import { ModelEffortMenu } from './ModelEffortMenu';
+import { AgentPanel } from './AgentPanel';
+import { AGENT_ENABLED } from '../lib/env';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
 import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
@@ -48,7 +50,12 @@ export function demoFields(editor: Pick<DemoEditor, 'steps' | 'hotspots'>) {
  * Conversation gardée en mémoire tant que le panneau est ouvert, effacée à la fermeture ; aucune
  * modification sans « Appliquer ». Suggestions et champ de saisie restent collés en bas.
  */
-export function AssistantPanel({
+/** AGENT-01 A2b : l'agent quand le drapeau est allumé (lib/env.ts), sinon l'assistant actuel, jusqu'à A3. */
+export function AssistantPanel(props: Parameters<typeof ClassicAssistant>[0]) {
+  return AGENT_ENABLED ? <AgentPanel {...props} /> : <ClassicAssistant {...props} />;
+}
+
+function ClassicAssistant({
   editor,
   ws,
   stepIndex,

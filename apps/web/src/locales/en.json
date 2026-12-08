@@ -7153,5 +7153,59 @@
       "alreadyToday": "You already requested a new invitation on {{date}} at {{time}}. You can ask again from {{retry}}.",
       "alreadyTomorrow": "You already requested a new invitation on {{date}} at {{time}}. You can ask again from {{retry}} tomorrow."
     }
+  },
+  "agent": {
+    "announce": {
+      "start": "The assistant is replying…",
+      "done": "Reply finished",
+      "stopped": "Reply stopped",
+      "tooLong": "Reply too long: it was cut off."
+    },
+    "searching": "Searching the help…",
+    "source": "From the help: {{titles}}",
+    "stopped": "Reply stopped.",
+    "card": {
+      "running": "Reading…",
+      "done": "Read",
+      "failed": "Not available"
+    },
+    "tool": {
+      "default": "Reading the demo",
+      "get_demo_outline": "Demo outline",
+      "get_step": "Reading a step",
+      "get_settings": "Demo settings"
+    },
+    "mode": {
+      "pick": "Mode: {{mode}}",
+      "menu": "Permission mode",
+      "head": "What the assistant can do",
+      "ask": "Ask before each change",
+      "apply": "Apply and let me undo",
+      "read": "Read only",
+      "help": {
+        "ask": "Nothing changes without your approval",
+        "apply": "Sensitive actions still need confirming",
+        "read": "Advice only, no changes"
+      },
+      "viewerOff": "Your role (Viewer) can’t edit this demo",
+      "pill": "Mode: {{mode}}"
+    },
+    "error": {
+      "generic": "The assistant couldn’t reply. Try again.",
+      "RUN_ACTIVE": "Another request is already running. Wait for it to finish or stop it.",
+      "RUN_LIMIT": "This request reached its limit. Ask a new question.",
+      "RUN_EXPIRED": "This request expired. Ask your question again.",
+      "RUN_TOKEN": "This request is no longer valid. Ask your question again.",
+      "RATE_LIMIT": "Too many requests in a short time. Try again in a minute.",
+      "AI_QUOTA_WORKSPACE": "The workspace’s assistant quota is used up for this month.",
+      "AI_QUOTA_USER": "You’ve reached your daily limit.",
+      "AI_DISABLED": "The assistant is turned off for this workspace.",
+      "UNAVAILABLE": "The assistant is unavailable right now.",
+      "EFFORT": "This effort level isn’t available. Pick another one in “Model and effort”.",
+      "OUT_OF_SCOPE": "The assistant only works on the open demo.",
+      "NETWORK": "Connection lost. Check your network, then try again.",
+      "PROVIDER": "The assistant couldn’t reply. Try again."
+    },
+    "log": "Conversation with the assistant"
   }
 }

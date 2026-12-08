@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { agent } from '@flowdsiml/core';
-import { EMPTY_VIEW, answerBlocks, cardDone, reduce, toolResults, type AgentView } from './agentRun';
+import { EMPTY_VIEW, answerBlocks, cardDone, reduce, sending, toolResults, type AgentView } from './agentRun';
 import type { DemoSnapshot } from './agentTools';
 
 const run = (events: agent.AgentEvent[], v: AgentView = EMPTY_VIEW) => events.reduce(reduce, v);
@@ -18,7 +18,9 @@ describe('AGENT-01 A2b : conversation avec l’agent', () => {
   it('texte en flux cumulé, sources de l’aide, annonces au début et à la fin seulement (§5.4)', () => {
     const deltas = Array.from({ length: 20 }, (_, i) => ({ type: 'delta' as const, text: `m${i} ` }));
     const announces: string[] = [];
-    let v = EMPTY_VIEW;
+    let v = sending(EMPTY_VIEW, 'Comment partager ?');
+    announces.push(v.announce!.key);
+    v = { ...v, items: [] };
     const events: agent.AgentEvent[] = [
       { type: 'start', runId: 'r', mode: 'ask', level: 'balanced' },
       { type: 'search_start' },

@@ -23,3 +23,18 @@ export const EXTENSION_LATEST: string = (import.meta.env.VITE_EXTENSION_VERSION 
  * « Capturer cette page » du Sandbox explique comment installer l'extension.
  */
 export const EXTENSION_ID: string = (import.meta.env.VITE_EXTENSION_ID || '').trim();
+/**
+ * AGENT-01 A2b : l'assistant de l'éditeur parle à l'agent (seul endroit qui lit ce drapeau). Variable de build
+ * VITE_AGENT=1 ; en développement seulement (serveur Vite des e2e), `localStorage['fd.agent'] = '1'` l'allume aussi.
+ * Absent en production jusqu'à A3 (décision du chef, 08/12 ; dette « retirer VITE_AGENT en A3 »).
+ */
+export const AGENT_ENABLED: boolean =
+  import.meta.env.VITE_AGENT === '1' ||
+  (import.meta.env.DEV &&
+    (() => {
+      try {
+        return localStorage.getItem('fd.agent') === '1';
+      } catch {
+        return false;
+      }
+    })());

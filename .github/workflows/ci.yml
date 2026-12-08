@@ -687,6 +687,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/assistant-modele.e2e.cjs | tee /tmp/e2e-assistant-modele.log
           ! grep -q '^NOT OK' /tmp/e2e-assistant-modele.log
+      - name: Panneau de l'agent AGENT-01 A2b (drapeau de test, flux, étapes, journal, Arrêter, bouclier)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-panneau.e2e.cjs | tee /tmp/e2e-agent-panneau.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-panneau.log
       - name: Largeur du panneau de l'assistant AGENT-01 A1b (poignée, clavier, 1 440, 1 280 et 1 024 px)
         if: always()
         run: |
