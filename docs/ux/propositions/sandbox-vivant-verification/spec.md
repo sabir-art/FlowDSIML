@@ -59,3 +59,27 @@ L'anglais suit la même structure.
    - l'élément ajouté par ce script passe d'« Absent » à « Affiché ».
 4. Les réponses du site forment leur propre groupe, et aucune ligne de réponse n'apparaît dans les scripts.
 5. Axe : aucune violation grave, en clair et en sombre.
+
+## D16 (08/12) : toute capture HTML est vivante
+
+Plus aucun script n'est bloqué, et une démo guidée reçoit aussi l'enregistrement vivant. Ce qui précède change ainsi. Il n'y a pas d'écran nouveau, seulement des retraits et des textes.
+
+1. **Groupe « Scripts »** : retiré, avec ses lignes, « Pourquoi ? », Garder / Bloquer et l'état « n rejoués · n bloqués ». Il n'y a plus de choix, donc plus de groupe. Le nombre reste dans les compteurs.
+2. **Compteurs** : Pages copiées · Scripts rejoués · Données remplacées. « Scripts bloqués » et « Gardés par vous » sont retirés.
+3. **« Éléments ajoutés par un script » et « Scripts non copiés »** : retirés, tuile, comptage, groupe et `whyWidgetLive` compris. Ces éléments réapparaissent d'eux-mêmes à la lecture.
+4. **Notes** : `noteLive_one`, `noteLive_other` et `noteLiveNone` sont retirées. Le succès fictif est dit dans l'intro et dans le groupe Formulaires.
+5. **Démo guidée** : on n'ajoute pas de groupe Scripts. En revanche, ses textes de copie inerte deviennent faux et suivent ceux ci-dessous (même règle 1 qu'en Sandbox : ni « scripts retirés », ni « copie fixe », ni « non copiés »).
+6. **Analyse de sécurité** : une ligne `sec_*` n'apparaît que pour ce qui est encore réellement retiré ou neutralisé. `sec_scripts` (« Scripts retirés ») est supprimée. Il en va de même pour `sec_handlers` si les actions au clic ne sont plus retirées.
+7. Les groupes restants gardent leur ordre : Pages copiées, Réponses du site, Données personnelles remplacées, Formulaires, Liens externes.
+
+| Clé | FR | EN |
+| --- | --- | --- |
+| `htmlHelp` (popup) | Chaque page visitée après un clic est copiée avec ses scripts : champs vidés, données personnelles remplacées. Pour une application à page unique, utilisez « Capturer cette page ». | Each page you open after a click is copied with its scripts: fields emptied, personal data replaced. For a single-page application, use “Capture this page”. |
+| `hrHelp` | Pages protégées : champs vidés, données personnelles remplacées par « Xxxxxx » et floutées. Rien n’est envoyé avant « Envoyer ». | Protected pages: fields emptied, personal data replaced with “Xxxxxx” and blurred. Nothing is sent until you click “Send”. |
+| `introLive` (Sandbox et guidée) | Votre démo rejoue les pages avec leurs scripts et les données qu’elles ont lues : menus, onglets et formulaires réagissent comme sur le site. Ce que la page envoie au site ne part pas : elle reçoit un succès fictif. Voici ce que TutoClick a protégé. Vous n’avez rien à faire, sauf si vous voulez garder une donnée. | Your demo replays the pages with their scripts and the data they read: menus, tabs and forms respond as they do on the site. Anything the page sends to the site stays here and gets a simulated success. Here is what TutoClick protected. There is nothing to do unless you want to keep a value. |
+| `secSafeBody` / `secSafeBodyMany` | Rien à neutraliser sur cette page. / Rien à neutraliser sur ces pages. | Nothing to neutralise on this page. / Nothing to neutralise on these pages. |
+| `secRemovedBody` / `secRemovedBodyMany` | Ce qui pouvait envoyer des données au site est neutralisé. La page est publiable. / … Les pages sont publiables. | Anything that could send data to the site has been neutralised. The page can be published. / … The pages can be published. |
+| `secRemoved` | Éléments neutralisés | Items neutralised |
+| `secSummary_one` / `_other` | 1 page vérifiée : {{removed}} éléments neutralisés / {{pages}} pages vérifiées : {{removed}} éléments neutralisés | 1 page checked: {{removed}} items neutralised / {{pages}} pages checked: {{removed}} items neutralised |
+
+Le reste ne change pas (`group.responses`, `group.piiLive`, `group.formsLive`, Pages copiées).
