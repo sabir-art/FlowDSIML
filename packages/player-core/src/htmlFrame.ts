@@ -575,11 +575,16 @@ export const FRAME_RUNTIME = `(function () {
   function keepSize(el) { var r = el.getBoundingClientRect(); if (r.width && r.height) { el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; } }
   function safeImg(u) { return typeof u === 'string' && (/^https:\\/\\//.test(u) || /^data:image\\/(png|jpe?g|gif|webp|avif);/.test(u)); }
   function apply() {
-    if (original) {
+    // Page vivante : le corps porte les écouteurs de la page, il n'est jamais remplacé
+    if (original && !live) {
       document.body.replaceWith(original.cloneNode(true));
     } else {
       original = document.body.cloneNode(true);
     }
+    applyPlayerExtras(applyOps());
+    if (mode === 'player') watchLive();
+  }
+  function applyOps() {
     var notFound = [];
     for (var i = 0; i < ops.length; i++) {
       var o = ops[i];
@@ -611,6 +616,29 @@ export const FRAME_RUNTIME = `(function () {
         var a = q(autoLinks[j].sel);
         if (a && !a.hasAttribute('data-fd-link')) a.setAttribute('data-fd-link', autoLinks[j].step);
       }
+    }
+    return notFound;
+  }
+  // D16 : page vivante. Ses scripts redessinent la page (application à page unique) : les modifications de
+  // l'auteur (textes, flou, éléments masqués…) sont réappliquées à chaque changement, et la zone visée suit
+  // l'élément quand il apparaît. Jamais de remplacement du corps : il porterait les écouteurs de la page.
+  var watching = null, pending = 0;
+  function watchLive() {
+    if (!live || watching || !window.MutationObserver) return;
+    watching = new MutationObserver(function () {
+      if (pending) return;
+      pending = requestAnimationFrame(function () {
+        pending = 0;
+        watching.disconnect();
+        applyOps();
+        if (target) postTarget();
+        watching.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      });
+    });
+    watching.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  function applyPlayerExtras(notFound) {
+    if (mode === 'player') {
       if (unlinked === 'highlight') document.documentElement.setAttribute('data-fd-highlight', '');
       post({ t: 'zones', n: zoneEls().length });
       drawZones();
