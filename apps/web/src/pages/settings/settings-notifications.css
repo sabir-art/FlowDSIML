@@ -1,0 +1,273 @@
+/* Paramètres › Notifications (maquette lot1-parametres/notifs) : tableau par événement, deux colonnes
+   d'interrupteurs centrées ; lignes de 64 px ; à 390 px l'aide d'une ligne est masquée */
+.nt-table .nt-c {
+  width: 120px;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .nt-table th.nt-c {
+    padding: 12px 0;
+  }
+  .nt-table .nt-c {
+    width: 72px;
+  }
+}
+/* La colonne e-mail laisse la place à la pastille « Bientôt » quand l'envoi n'est pas configuré */
+.nt-table th.nt-c:has(.nt-soon) {
+  width: 152px;
+}
+@media (max-width: 767px) {
+  .nt-table th.nt-c:has(.nt-soon) {
+    width: 132px;
+  }
+}
+.nt-table td,
+.nt-table tbody th {
+  height: 64px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.nt-table tbody th {
+  font: inherit;
+  color: var(--fd-color-text);
+  text-align: left;
+  white-space: normal;
+}
+.nt-table .fd-switch {
+  display: inline-flex;
+  vertical-align: middle;
+}
+@media (max-width: 767px) {
+  /* Les en-têtes restent : sans eux, rien ne dit quelle colonne est l'e-mail */
+  .nt-table thead {
+    display: table-header-group;
+  }
+}
+.nt-ev b {
+  display: block;
+  font-weight: 600;
+}
+.nt-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fd-color-text-muted);
+}
+@media (max-width: 767px) {
+  .nt-sub {
+    display: none;
+  }
+}
+.nt-soon {
+  margin-left: 8px;
+}
+.nt-table thead .nt-soon {
+  margin-left: 0;
+}
+/* Mentions, « Dans l'app » : toujours notifiées, pas d'interrupteur (spec §6.3, précisions) */
+.nt-always {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
+.nt-help {
+  margin: 12px 0 0;
+}
+.nt-muted {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nt-muted li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.nt-none {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--fd-color-border);
+}
+/* « Bientôt » de l'en-tête e-mail : la pastille du système, à côté du libellé, sur une seule ligne */
+.nt-mailh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .nt-mailh {
+    gap: 4px;
+  }
+}
+
+/* Notifications (retours du 24/11, 2e série §4) : phrase sur les mentions au-dessus du tableau,
+   interrupteur de leur e-mail dessous */
+.nt-mentions {
+  margin: 16px 0 12px;
+}
+.nt-mention-mail {
+  margin-top: 16px;
+}
+
+/* §6 (retours du 24/11, 2e série) : en-tête de page des Paramètres. Seul changement de mise en page :
+   le titre de la page (h1, 24 px en 700) et sa description (14 px, atténuée) se détachent des sections
+   (16 px en 600), avec 24 px avant la première. */
+/* SETTINGS-HDR-01 : bande de l'en-tête. 20 px sous le bloc, filet d'un bord à l'autre de la colonne de
+   contenu (.st-main le coupe à ses bords), puis 24 px avant la première section */
+.stg-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* Variante C (choix du client, 25/11) : 40 px du filet à la première section */
+  margin: 0 0 40px;
+  padding-bottom: 20px;
+  /* Le fond de la bande reste derrière le texte et les actions, devant le fond de la page */
+  isolation: isolate;
+}
+/* Fond de la bande : du haut de la colonne de contenu jusqu'au filet, d'un bord à l'autre (coupé
+   aux bords de la colonne par .st-main) */
+.stg-page::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--st-pad-top, 32px));
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  background: var(--fd-color-surface-muted);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.stg-page::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  border-bottom: 1px solid var(--fd-color-border);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.stg-page__txt {
+  min-width: 0;
+}
+.stg-page__acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.stg-page h1 {
+  margin: 0;
+  font: 600 18px / 1.4 var(--fd-font-sans);
+  color: var(--fd-color-text);
+  overflow-wrap: anywhere;
+}
+.stg-page h1:focus {
+  outline: none;
+}
+.stg-page p {
+  max-width: 620px;
+  margin: 2px 0 0;
+  font: 400 13px / 1.5 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+/* Sous 600 px : le texte en haut, puis les actions sur une ligne pleine largeur, 12 px plus bas ; la
+   recherche prend la place restante, l'action principale garde sa taille à droite */
+@media (max-width: 599px) {
+  .stg-page {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+  }
+}
+/* SETTINGS-HDR-01 §3 : barre collée en bas (sous 600 px, modifications en attente, en-tête hors écran) */
+.stg-savebar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 0 16px env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+  animation: stg-savebar-in var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
+}
+/* Le texte à gauche (deux lignes au besoin), les boutons à droite, sans rétrécir */
+.stg-savebar__txt {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 400 13px / 1.3 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.stg-savebar .fd-btn {
+  flex: none;
+}
+@keyframes stg-savebar-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stg-savebar {
+    animation: none;
+  }
+}
+
+/* §4 : fréquence des e-mails (choix segmenté sous le tableau) */
+.nt-freq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+.nt-freq .segmented [aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* L41 étape 5 : modèles proposés dans l'assistant (Paramètres › Assistance IA) */
+.stg-readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
+.stg-readonly svg {
+  width: 14px;
+  height: 14px;
+}
+.ai-models__tx {
+  display: grid;
+  gap: 2px;
+}
+.ai-models__tx small {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.ai-models__always,
+.ai-models__tag {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
