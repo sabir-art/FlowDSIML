@@ -83,3 +83,14 @@ Plus aucun script n'est bloqué, et une démo guidée reçoit aussi l'enregistre
 | `secSummary_one` / `_other` | 1 page vérifiée : {{removed}} éléments neutralisés / {{pages}} pages vérifiées : {{removed}} éléments neutralisés | 1 page checked: {{removed}} items neutralised / {{pages}} pages checked: {{removed}} items neutralised |
 
 Le reste ne change pas (`group.responses`, `group.piiLive`, `group.formsLive`, Pages copiées).
+
+### D16, textes de l'app (08/12)
+
+Le canevas d'édition reste une copie fixe. L'aperçu et la démo publiée sont vivants. Les textes décrivent ce que voit le visiteur.
+
+| Où | FR | EN |
+| --- | --- | --- |
+| Inspecteur d'une étape HTML (aide) | Capture HTML : copie de la page servie depuis le domaine des contenus, champs vidés et données personnelles remplacées. Fixe dans l’éditeur ; dans l’aperçu et la démo publiée, elle garde ses scripts et réagit comme sur le site. Vos modifications ne touchent jamais le vrai site. | HTML capture: a copy of the page served from the content domain, with fields emptied and personal data replaced. Static in the editor; in the preview and the published demo it keeps its scripts and responds as it does on the site. Your edits never touch the real site. |
+| « Sécurité de la page », éléments traités | Ce que la page envoie au site ne part pas : elle reçoit un succès fictif. La page est publiable. | Anything the page sends to the site stays here and gets a simulated success. The page can be published. |
+| « Sécurité de la page », rien à traiter | Rien à neutraliser sur cette page. | Nothing to neutralise on this page. |
+| Compteurs du rapport | « Script(s) retiré(s) » et « Action(s) au clic retirée(s) » sont retirés. Une ligne neutre « {{n}} script(s) rejoué(s) » les remplace, sans pastille d’alerte. Les autres compteurs restent (formulaires neutralisés, liens externes désactivés, données remplacées), au participe « neutralisé ». | “Script(s) removed” and “Click action(s) removed” go. A neutral line “{{n}} script(s) replayed” replaces them, with no warning badge. The other counters stay. |
