@@ -3387,6 +3387,7 @@ export type Database = {
           full_name: string;
           id: string;
           locale: string;
+          prefs: NonNullable<Json>;
           updated_at: string;
         };
         ComputedFields: never;
@@ -3401,6 +3402,7 @@ export type Database = {
           full_name?: string;
           id: string;
           locale?: string;
+          prefs?: NonNullable<Json>;
           updated_at?: string;
         };
         Update: {
@@ -3414,6 +3416,7 @@ export type Database = {
           full_name?: string;
           id?: string;
           locale?: string;
+          prefs?: NonNullable<Json>;
           updated_at?: string;
         };
         Relationships: [
@@ -4969,6 +4972,7 @@ export type Database = {
       present_remote_state: { Args: { p_token: string }; Returns: Json };
       present_remote_status: { Args: { p_id: string }; Returns: Json };
       present_report_steps_ok: { Args: { p: Json }; Returns: boolean };
+      profile_prefs_ok: { Args: { v: Json }; Returns: boolean };
       public_page: { Args: { p_demo: string }; Returns: Json };
       public_page_demo: { Args: { p_demo: string }; Returns: Json };
       public_page_demos: { Args: { p_page: Json; p_ws: string }; Returns: Json };
