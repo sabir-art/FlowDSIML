@@ -3316,8 +3316,7 @@
         "chWebhookLabel": "Webhook",
         "emptyTitle": "Create your first alert",
         "emptyBody": "Get notified of a new lead or a drop in completion, by email or in the app."
-      },
-      "filtersNotApplied": "Filters do not apply to this tab yet."
+      }
     },
     "ret": {
       "off": "Measurement off",
