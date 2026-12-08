@@ -1,0 +1,362 @@
+/* A8 (L20-02) : plan du Sandbox */
+.sb-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  align-items: start;
+  text-align: left;
+}
+.sb-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.sb-title {
+  margin: 0;
+  font-size: 22px;
+}
+.sb-sub {
+  margin: 0;
+}
+.sb-scroll {
+  overflow: auto;
+  /* L20-02, L48-G écart 3 : marge intérieure, ni carte ni badge coupé au bord */
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-sm);
+}
+.sb-alert {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.sb-settings {
+  display: grid;
+  /* L20-02 : colonnes assez larges pour que les selects ne coupent pas leur texte */
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 12px 24px;
+  padding: 16px;
+  align-items: start;
+}
+.sb-settings > .sb-head {
+  grid-column: 1 / -1;
+}
+.sb-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sb-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.sb-keys {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.sb-keys legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 4px;
+}
+.sb-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+/* L20-02 : réglage « Bientôt » estompé (interrupteur inactif) */
+.sb-settings .setting.is-soon {
+  opacity: 0.6;
+}
+.sb-settings .setting.is-soon .switch {
+  cursor: not-allowed;
+}
+.sb-settings select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+/* L48-G §5 : liens sans page (nœuds fantômes, compteur, panneau à droite du plan) */
+.sb-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.sb-row > .sb-scroll {
+  flex: 1;
+  min-width: 0;
+}
+.sbnode .sb-dead {
+  color: var(--fd-color-danger);
+  font-weight: 600;
+}
+.sb-deadpanel {
+  flex: none;
+  width: 320px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+.sb-deadpanel h3 {
+  margin: 0;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sb-deadpanel__n {
+  font-weight: 400;
+  color: var(--fd-color-text-muted);
+}
+.sb-deadlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.sb-deadlist > li {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.sb-deadlist > li + li {
+  border-top: 1px solid var(--fd-color-border);
+  padding-top: 12px;
+}
+.sb-deadlist__path {
+  color: var(--fd-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.sb-deadlist__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+.sb-deadlist__actions .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (max-width: 1100px) {
+  .sb-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sb-deadpanel {
+    width: auto;
+  }
+}
+.sb-scroll:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.sb-deadlist__actions .grow {
+  flex: 1;
+}
+
+/* A8 : guide optionnel du Sandbox (liste des étapes, repère des cartes) */
+.sbnode .sb-guide-on {
+  color: var(--fd-color-text-muted);
+  font-size: 13px;
+}
+/* §18.6 : 12 px entre la liste et son action (« Ajouter une étape »), 4 px entre les lignes */
+.sb-guide {
+  display: grid;
+  gap: 12px;
+}
+.sb-guide__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.sb-guide__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-sm, 8px);
+  background: var(--fd-color-surface);
+}
+.sb-guide__row.is-drag {
+  opacity: 0.6;
+}
+.sb-guide__row.is-orphan {
+  border-color: var(--fd-color-warning);
+}
+.sb-guide__n {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.sb-guide__body {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.sb-guide__title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-guide__meta {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.sb-guide__warn {
+  flex: none;
+  color: var(--fd-color-warning);
+}
+
+/* Étape 4 : lien jamais ouvert par sécurité (déconnexion, suppression, fichier) à la place de « Capturer » */
+.sb-deadlist__safe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+
+/* Pages liées B (§4) : couverture du site sous le titre du plan, et pages manquantes */
+.sb-cov {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+.sb-cov__t {
+  font-weight: 600;
+}
+.sb-cov__g {
+  width: 120px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+  overflow: hidden;
+}
+.sb-cov__g i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fd-color-primary);
+}
+.sb-missing {
+  margin: 0 0 12px;
+  padding: 16px;
+}
+.sb-missing h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.sb-missing__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.sb-missing__list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 36px;
+}
+.sb-missing__list > li > b {
+  font-weight: 600;
+}
+.sb-missing__list > li > .fd-btn {
+  margin-left: auto;
+}
+.sb-missing__list > li.sb-missing__ign {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--fd-color-text-muted);
+}
+.sb-missing__ign svg {
+  flex: none;
+  margin-top: 2px;
+}
+.sbmap {
+  position: relative;
+}
+.sbmap svg.links {
+  position: absolute;
+  inset: 0;
+}
+.sbmap {
+  margin: 0 auto;
+}
+.sbnode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--fd-color-surface);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border-strong);
+  font-size: 13px;
+}
+.sbnode.start {
+  box-shadow: inset 0 0 0 2px var(--fd-color-success, #027a48);
+}
+.sbnode.warn {
+  box-shadow: inset 0 0 0 2px var(--fd-color-warning, #b54708);
+}
+.sbnode .badge {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  background: var(--fd-color-surface);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.sbnode .mini {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--fd-color-surface-hover);
+  color: var(--fd-color-text-muted);
+}
+.sbnode small {
+  color: var(--fd-color-text-muted);
+}
+.sbnode--ghost {
+  align-items: flex-start;
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed var(--fd-color-danger);
+  color: var(--fd-color-text-muted);
+}
+.sbnode--ghost b {
+  color: var(--fd-color-text);
+}
+.sbnode--ghost small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
