@@ -1549,3 +1549,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Encart d'autorisation** : il masque aussi le bouton « Démarrer » de la vue (le choix se fait dans l'encart).
 - **Découpage de `popup/main.ts` reporté** (règle D18) : la vue est dans `popup/vueMode.ts` ; le découpage du reste
   demande un module d'état commun, noté en dette avec son plan. Proposé au chef avant de commencer.
+
+## 08/12 · Console, aperçu du menu de l'assistant avec les vrais noms (AGENT-01)
+
+- **Sous-libellé d'un modèle** : l'aperçu reprend l'aide que l'assistant affiche pour ce modèle (« Rapide, pour la
+  plupart des textes »), pas le fournisseur : c'est ce que voient les membres. Sans aide connue, rien sous le nom.
+- **Note sous l'aperçu** : « Tel que les membres de l'espace le voient dans l'assistant. » remplace la note sur les
+  noms génériques, devenue fausse. Les textes `console.ai.generic` et `genericSub` sont retirés.
+- **Maquette l41-auto-par-niveau** : elle montre encore des noms génériques ; l'écran suit la spec (vrais noms).
+  Écart signalé à l'UX.
