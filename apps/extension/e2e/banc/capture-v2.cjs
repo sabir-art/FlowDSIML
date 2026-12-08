@@ -5,8 +5,9 @@
  * démo est envoyée (faux Supabase), puis chaque enregistrement vivant TEL QU'IL A ÉTÉ ENVOYÉ est relu par
  * buildLiveSrcdoc et le parcours du visiteur y est joué.
  *
- * Contrôles : groupe « Scripts » et Garder / Bloquer dans l'écran de vérification ; enregistrement
- * envoyé (marques de scripts, réponses, aucune donnée personnelle lisible) ; critères à 100 % b, c, d ;
+ * Contrôles : groupe « Scripts » dans l'écran de vérification ; enregistrement envoyé (marques de scripts,
+ * modules, réponses, aucune donnée personnelle lisible) ; critères à 100 % b, c, d (D16 : tous les scripts
+ * s'exécutent, aucune écriture ne sort) ;
  * fidélité d'interaction relevée (objectif 90 %).
  * Prérequis : node e2e/mock-supabase.cjs, node e2e/banc/serveur.cjs, build WXT_E2E=1.
  * Usage : node e2e/banc/capture-v2.cjs [RAPPORT=…] [SHOTS_DIR=…]
@@ -85,6 +86,7 @@ async function principal() {
       url: l.url,
       html: l.html,
       scripts: l.scripts,
+      modules: l.modules,
       responses: l.responses,
     }));
     // Comme le lecteur : réponses de la page, puis celles des autres pages de la démo
@@ -146,11 +148,13 @@ async function principal() {
     ],
     ['Scripts à leur place (marques) dans chaque enregistrement', rapport.every((x) => x.marques)],
     [
-      'b) Scripts d’un autre site bloqués par défaut (fiche envoyée, rétablissable), ceux de la page gardés',
-      tiers.scripts.filter((x) => x === 'third:bloqué').length >= 2 && tiers.scripts.includes('page:gardé'),
+      'b) D16 : tous les scripts envoyés et gardés, ceux d’un autre site compris',
+      tiers.scripts.filter((x) => x === 'third:gardé').length >= 2 &&
+        tiers.scripts.includes('page:gardé') &&
+        rapport.every((x) => x.scripts.every((y) => y.endsWith(':gardé'))),
     ],
     [
-      'c) Aucune sortie réseau depuis la lecture (témoin vérifié)',
+      'c) Aucune écriture ne sort depuis la lecture (témoin vérifié)',
       total.sorties === 0 && rapport.every((x) => x.temoin),
     ],
     [
@@ -166,7 +170,7 @@ async function principal() {
   console.error(`Fidélité d’interaction (capture v2 réelle) : ${total.interaction} % (objectif 90 %)`);
   if (RAPPORT) {
     const l = [
-      '| Site d’essai | Pages vivantes | Scripts | Réponses | Interaction | Écritures fictives | Sorties |',
+      '| Site d’essai | Pages vivantes | Scripts | Réponses | Interaction | Écritures fictives | Écritures sorties |',
       '|---|---|---|---|---|---|---|',
     ];
     for (const x of rapport)
