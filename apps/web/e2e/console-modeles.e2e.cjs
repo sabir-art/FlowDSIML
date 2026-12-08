@@ -504,6 +504,21 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         'Tel que les membres de l’espace le voient dans l’assistant.',
       'note de l’aperçu : tel que les membres le voient dans l’assistant',
     );
+    // Recette UX (08/12) : titres MODÈLE et EFFORT alignés sur le texte des lignes, retrait du Menu commun
+    const align = await p5.evaluate(() => {
+      const x = (e) => Math.round(e.getBoundingClientRect().left);
+      const menu = document.querySelector('.console-ai-pv');
+      const item = document.querySelector('.console-ai-pv__i');
+      return {
+        heads: [...menu.querySelectorAll('.console-ai-pv__h')].map(x),
+        text: x(item) + parseFloat(getComputedStyle(item).paddingLeft),
+        pad: getComputedStyle(menu).padding,
+      };
+    });
+    ok(
+      align.heads.length === 2 && align.heads.every((h) => h === align.text) && align.pad === '6px',
+      `aperçu : titres MODÈLE et EFFORT alignés sur le texte des lignes, retrait intérieur 6 px (${JSON.stringify(align)})`,
+    );
     const pv = await p5.evaluate(() => {
       const on = [...document.querySelectorAll('.console-ai-pv__i.is-on')].map((e) => e.textContent.trim());
       return {
