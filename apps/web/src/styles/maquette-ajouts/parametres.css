@@ -1,0 +1,341 @@
+.mk .two {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 1100px) {
+  .mk .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* L48-A §6 : Utilisation, une ligne par quota (nom, barre fine, chiffre), état à partir de 80 % */
+.mk .us-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+@media (max-width: 720px) {
+  .mk .us-head {
+    flex-direction: column;
+  }
+}
+.mk .us-hint {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .us-card {
+  margin: 0;
+  padding: 8px 28px;
+  list-style: none;
+  background: var(--fd-color-surface);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-lg);
+}
+@media (max-width: 720px) {
+  .mk .us-card {
+    padding: 4px 20px;
+  }
+}
+.mk .us-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 180px;
+  gap: 8px 32px;
+  align-items: center;
+  padding: 22px 0;
+}
+.mk .us-row + .us-row {
+  border-top: 1px solid var(--fd-color-border);
+}
+@media (max-width: 720px) {
+  .mk .us-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+  }
+}
+.mk .us-name b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.mk .us-name small,
+.mk .us-val small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+@media (max-width: 720px) {
+  .mk .us-name small {
+    display: none;
+  }
+}
+.mk .us-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+  overflow: hidden;
+}
+.mk .us-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fd-color-text);
+}
+.mk .us-row--warn .us-bar i {
+  background: var(--fd-color-warning);
+}
+.mk .us-row--full .us-bar i {
+  background: var(--fd-color-danger);
+}
+@media (max-width: 720px) {
+  .mk .us-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .mk .us-bar-none {
+    display: none;
+  }
+}
+.mk .us-val {
+  text-align: right;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.mk .us-val .us-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--fd-color-text);
+  background: color-mix(in srgb, var(--fd-color-warning) 14%, transparent);
+}
+.mk .us-val .us-state--full {
+  background: color-mix(in srgb, var(--fd-color-danger) 14%, transparent);
+}
+.mk .us-blocked {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .form-sec {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 24px;
+  padding: 24px;
+}
+.mk .form-sec + .form-sec {
+  border-top: 1px solid var(--fd-color-border);
+}
+@media (max-width: 900px) {
+  .mk .form-sec {
+    grid-template-columns: 1fr;
+  }
+}
+.mk .form-sec.st-gen-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+}
+.mk .form-sec.st-danger {
+  border-top: 1px solid var(--fd-color-border);
+}
+.mk .role-select {
+  height: 32px;
+  width: auto;
+}
+.mk .st-head {
+  margin-bottom: 16px;
+  gap: 12px;
+}
+.mk .st-sub {
+  margin-top: 4px;
+}
+.mk .st-alert {
+  margin-bottom: 16px;
+}
+.mk .st-toolbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+/* « Vous » n'est pas un état : simple mention grise, sans point (revue UX X4) */
+.mk .st-you {
+  margin-left: 6px;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .st-pending-av {
+  background: var(--fd-stone-100);
+  color: var(--fd-stone-600);
+}
+.mk .st-perms {
+  margin-top: 16px;
+}
+.mk .st-perms-table {
+  margin-top: 12px;
+}
+.mk .st-perms-help {
+  margin-top: 8px;
+}
+.mk .st-ok {
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-success);
+  vertical-align: -3px;
+}
+.mk .st-seats {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.mk .st-links {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+.mk .st-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mk .st-legacy {
+  max-width: none !important;
+}
+/* PRM-11 : Général en une carte à sections (logo, pied Annuler / Enregistrer, zone de danger) */
+.mk .st-gen .logo-up {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mk .st-gen .logo-up .ws-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  font-size: 26px;
+}
+.mk .st-logo-btn {
+  gap: 8px;
+}
+.mk .st-gen-first {
+  margin-top: 20px;
+}
+.mk .st-gen-alert {
+  margin: 16px 24px 0;
+}
+.mk .st-danger-row {
+  gap: 12px;
+}
+.mk .st-danger-row p {
+  margin-top: 4px;
+}
+/* PRM-09 : Mon profil */
+.mk .st-pf-fs {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.mk .st-pf-fs legend {
+  margin-bottom: 6px;
+}
+.mk .st-pf-notif {
+  margin-top: 12px;
+}
+.mk .st-pf-pwd {
+  margin-top: 16px;
+}
+.mk .st-pf-pwd-act {
+  margin-top: 16px;
+}
+/* PRM-07 / PRM-08 : Marque (aperçu désactivé) et Variables */
+.mk .st-brand-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.mk .st-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex: none;
+}
+.mk .st-pair {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+.mk .st-vars-empty {
+  padding: 20px 24px;
+  margin: 0;
+}
+
+/* L28-07 / L28-08 : carte « Mes données » (Mon profil) */
+.mk .st-mydata-act {
+  align-items: center;
+  gap: 12px;
+  /* L45 (E16) : texte → son bouton à 12 px */
+  margin-top: var(--fd-gap-action);
+}
+.mk .st-mydata-bar {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--fd-color-primary), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: st-mydata-bar var(--fd-motion-duration-loop) linear infinite;
+}
+@keyframes st-mydata-bar {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk .st-mydata-bar {
+    animation: none;
+    background: var(--fd-color-primary);
+    opacity: 0.4;
+  }
+}
+.mk .st-mydata-del {
+  color: var(--fd-color-danger);
+}
+.mk .st-mydata-dlg {
+  width: min(520px, calc(100vw - 32px));
+}
+.mk .st-mydata-solo {
+  margin: 8px 0;
+}
+
+/* E-mails P1 : « E-mails envoyés aujourd'hui : n sur 150 », 14 px, sans jauge */
+.mk .us-emails {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--fd-color-text-muted);
+}
+/* Confirmation : adresse, puis son état (envoyée ou non) sous elle */
+.mk .inv-results__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mk .inv-results__status svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}

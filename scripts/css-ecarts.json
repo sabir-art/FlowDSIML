@@ -1,8 +1,7 @@
 {
   "gel": {},
   "taille": {
-    "apps/player/src/player.css": 3707,
-    "apps/web/src/styles/maquette-ajouts.css": 3112
+    "apps/player/src/player.css": 3707
   },
   "propriete": {
     "ProseMirror": 2,
@@ -345,7 +344,7 @@
     "apps/player/src/player.css | body",
     "apps/player/src/player.css | html",
     "apps/web/src/components/inspector/langage.css | :root",
-    "apps/web/src/styles/maquette-ajouts.css | :root",
+    "apps/web/src/styles/maquette-ajouts/divers.css | :root",
     "apps/web/src/styles/maquette-peau.css | :root",
     "packages/player-core/src/player-core.css | :root"
   ]

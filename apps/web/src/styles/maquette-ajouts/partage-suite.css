@@ -1,0 +1,115 @@
+/* L38-1 : module d'une formation du centre, le lien du centre passe en premier */
+.mk .sh-center-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 10px;
+  background: var(--fd-color-surface-sunken);
+}
+.mk .sh-center-note svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.mk .sh-training h2 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.mk .sh-training h2 svg,
+.mk .sh-training-scorm svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.mk .sh-training p {
+  margin: 8px 0 0;
+}
+.mk .sh-training-add {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mk .sh-training-scorm {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.mk .sh-perso-head {
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.mk .sh-perso-acts {
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.mk .sh-perso-head {
+  flex-wrap: nowrap;
+}
+.mk .sh-perso-head p {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mk .sh-perso-head .btn {
+  flex: none;
+}
+/* Les trois actions (Exporter, Importer, Nouveau lien) sur une ligne, à droite du texte d'aide */
+.mk .sh-perso-head .sh-perso-acts {
+  flex: none;
+  flex-wrap: nowrap;
+}
+@media (max-width: 760px) {
+  .mk .sh-perso-head {
+    flex-wrap: wrap;
+  }
+  .mk .sh-perso-head .sh-perso-acts {
+    flex-wrap: wrap;
+  }
+}
+.mk .sh-pp-cell {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.mk .sh-pp-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+}
+.mk .sh-pp-url .btn-icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* L25-13 : section « Page personnalisée » de la modale de lien */
+.mk .sh-pp {
+  margin: 4px 0 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.mk .sh-pp .help {
+  margin: 0;
+}
+/* PAGE-01 : état de publication en tête du contenu de Partager */
+.mk.sh .sh-pub {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.mk.sh .sh-pub > p {
+  margin: 0;
+}

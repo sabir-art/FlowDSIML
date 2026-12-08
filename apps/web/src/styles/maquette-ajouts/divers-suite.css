@@ -1,0 +1,72 @@
+/* ---- Analytics du workspace (ANA-01) : styles de page et styles en ligne d'analytics.html ---- */
+.mk.an {
+  background: transparent;
+}
+
+/* ---- Partager une démo (PRT-01) : styles de page et styles en ligne de partage.html ---- */
+.mk.sh {
+  background: transparent;
+}
+
+/* ---- Éditeur (EDT-01) : styles de page de editeur.html ---- */
+.mk.ed {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: var(--fd-layout-editor-toolbar-height) auto 1fr;
+  overflow: hidden;
+}
+.mk.ed {
+  display: flex;
+  flex-direction: column;
+}
+/* ---- CAD-08 : toasts ---- */
+.mk.mk-toasts {
+  display: contents;
+}
+/* Retours client 21/11 §3 : un seul espacement de 24 px entre les blocs des Paramètres (description, cartes,
+   tableaux), posé par le conteneur de la page ou par son enveloppe unique ; aucun bloc n'a de marge propre */
+.mk.st-wrap,
+.mk.st-wrap > :is(section, div):not(.card):only-of-type {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.mk .hs-panel .setting {
+  padding-bottom: 0;
+}
+.mk .hs-panel .sec > select + .field {
+  margin-top: 12px;
+}
+.mk .cta-fields .field {
+  margin-top: 12px;
+}
+.mk .st-gen .field + .field,
+.mk .st-gen .field + .setting {
+  margin-top: 16px;
+}
+/* §15.4 bis : 20 px d'un champ au suivant ; une aide reste à 6 px du bloc qu'elle explique */
+.mk .modal-body > .field + .field {
+  margin-top: 4px;
+}
+.mk .th-panel .sec > .check,
+.mk .th-panel .sec > .help {
+  margin-top: 8px;
+}
+/* Boutons et liens directs : largeur naturelle (la colonne flex les étirerait) */
+.mk .modal-body > :where(button, a, .fd-btn, .btn, .link-button, label.check) {
+  align-self: flex-start;
+}
+.mk .st-panel .sec .help {
+  display: block;
+}
+.mk .cta-fields .help {
+  display: block;
+}
+.mk .modal-body > * + .help {
+  margin-top: -10px;
+}
+.mk.st-wrap > *,
+.mk.st-wrap > :is(section, div):not(.card):only-of-type > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}

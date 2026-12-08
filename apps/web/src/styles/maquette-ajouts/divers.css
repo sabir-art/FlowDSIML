@@ -1,0 +1,247 @@
+/* Compléments à la maquette (comportements qu'un écran statique ne montre pas). Garder minimal. */
+/* Tiroir de navigation < 1 024 px : voile derrière la barre latérale ouverte */
+.mk-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--fd-z-modal) - 1);
+  background: rgb(8 8 8 / 0.4);
+}
+/* Entrée de navigation à venir (V2) : visible, non cliquable */
+.mk .nav a[aria-disabled='true'] {
+  cursor: default;
+}
+.mk .nav a[aria-disabled='true']:hover {
+  background: none;
+  color: var(--fd-color-text-muted);
+}
+.mk main:focus {
+  outline: none;
+}
+
+/* ---- Peau DSI : effets des maquettes d'origine regroupés en jetons réutilisables ----
+   La palette finale sera appliquée d'un coup en ne modifiant que ces jetons. */
+:root {
+  /* Appel fort : retour Lead UX (AA), fond uni de l'accent (fd-btn--accent), jamais de dégradé
+     derrière du texte. #D60B52 et texte blanc en clair, #E35889 en sombre (jetons du thème). */
+  --tc-grad-cta: var(--fd-color-accent);
+  --tc-grad-cta-sm: var(--fd-color-accent);
+  --tc-grad-cta-block: var(--fd-color-accent);
+  --tc-grad-cta-halo: none;
+  --tc-grad-cta-hover: var(--fd-color-accent-hover);
+  --tc-on-grad: var(--fd-color-on-accent);
+}
+/* Neutralise des classes globales de l'app qui portent le même nom que celles de la maquette */
+.mk .row {
+  color: inherit;
+}
+.mk .oauth .fd-status {
+  margin-left: 4px;
+}
+
+.mk .btn[aria-disabled='true'] .fd-status {
+  opacity: 1;
+}
+.mk .st-gen label .fd-status,
+.mk .st-pf label .fd-status {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.mk .st-pf .setting .fd-status {
+  margin-left: 6px;
+}
+.mk form > .alert,
+.mk .auth-form > .alert {
+  margin-bottom: var(--fd-space-5);
+}
+/* Bouton qui se lit comme un lien de la maquette (changement de mode sans navigation) */
+.mk .mk-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--fd-color-primary);
+  cursor: pointer;
+}
+.mk .mk-link:hover {
+  text-decoration: underline;
+}
+.mk .th-warn .mk-link {
+  font-size: inherit;
+}
+
+.mk a.btn {
+  text-decoration: none;
+}
+.mk .btn.btn-block.tc-cta-grad {
+  background: var(--tc-grad-cta-block);
+}
+.mk .btn.st-danger-btn {
+  color: var(--fd-color-danger);
+}
+.mk .form-sec .intro p {
+  margin-top: 4px;
+}
+.mk .st-danger .intro h2 {
+  color: var(--fd-color-danger);
+}
+/* Le composant Menu de l'app (enveloppe .menu du bouton ⋯) n'est pas le panneau .menu de la maquette */
+.mk div.menu:not([role='menu']) {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  z-index: auto;
+}
+.mk .mini-player .bar {
+  height: 26px;
+  background: var(--fd-stone-100);
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 0 10px;
+}
+.mk .mini-player .bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fd-stone-300);
+}
+.mk .code .k {
+  color: var(--fd-color-primary);
+}
+.mk .code .s {
+  color: var(--fd-color-accent);
+}
+.mk.sh .ok-line,
+.mk.sh .err-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--fd-color-success);
+}
+.mk.sh .ok-line svg,
+.mk.sh .err-line svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.mk.sh .err-line {
+  color: var(--fd-color-danger);
+}
+.mk .sh-actions .btn-sm svg {
+  width: 14px;
+  height: 14px;
+}
+.mk .sh-views .t-caption {
+  display: block;
+  white-space: nowrap;
+}
+.mk .sh-publish .fd-btn {
+  height: var(--fd-layout-control-height-md);
+}
+/* Bouton d'appel fort (Publier, Passer à …, Démarrer la capture) */
+.tc-cta-grad .fd-btn--primary,
+.mk .btn.tc-cta-grad {
+  background: var(--tc-grad-cta);
+  box-shadow: var(--tc-grad-cta-halo);
+  border-color: transparent;
+  color: var(--tc-on-grad);
+}
+.tc-cta-grad .fd-btn--primary.fd-btn--sm,
+.mk .btn.btn-sm.tc-cta-grad {
+  background: var(--tc-grad-cta-sm);
+}
+.tc-cta-grad .fd-btn--primary:hover,
+.mk .btn.tc-cta-grad:hover {
+  background: var(--tc-grad-cta-hover);
+}
+.tc-cta-grad .fd-btn--primary:focus-visible,
+.mk .btn.tc-cta-grad:focus-visible {
+  background: var(--fd-color-primary-focus);
+  border-color: var(--fd-color-surface);
+  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+}
+.mk .ed-publish .fd-btn {
+  height: var(--fd-layout-control-height-sm);
+  padding: 0 12px;
+}
+.mk .rail-foot .menu-trigger {
+  width: 100%;
+  justify-content: center;
+}
+.mk .rte-tools .menu-trigger {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 12px;
+  color: var(--fd-color-primary);
+}
+.mk .sec-title .menu-trigger {
+  text-transform: none;
+  letter-spacing: 0;
+  height: 28px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fd-color-text);
+}
+.mk .field-row .menu-trigger {
+  width: 28px;
+  height: 28px;
+}
+.mk .pos-grid button.is-soon {
+  border-style: dashed;
+  background: var(--fd-color-surface-sunken);
+  cursor: not-allowed;
+}
+.mk .sec .f-delete {
+  margin-top: 12px;
+  color: var(--fd-color-danger);
+}
+.mk .toast-text {
+  font-weight: 600;
+}
+.mk .toast-close {
+  margin: -4px -8px 0 0;
+  border-radius: var(--fd-radius-control-sm);
+}
+.mk .st-gen .logo-up .col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mk .st-vars .card-head {
+  align-items: flex-start;
+}
+.mk .st-vars .card-head p {
+  margin-top: 4px;
+}
+.mk .find .where {
+  font: 600 11px var(--fd-font-sans);
+  color: var(--fd-color-text-subtle);
+  padding-top: 2px;
+}
+/* EXT-02 §6.2 : Forme, Effet, Intensité, Teinte, « Appliquer à toutes les étapes » */
+.mk .blur-panel .blur-field > .label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mk .an-measure-gap .radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mk .l19-who {
+  display: flex;
+  flex-direction: column;
+}

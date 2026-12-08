@@ -1,0 +1,529 @@
+/* Neutralise le .segmented global de l'app (bordure, séparateurs) dans les écrans refaits */
+.mk .segmented {
+  border: 0;
+  overflow: visible;
+}
+.mk .segmented button + button {
+  border-left: 0;
+}
+.mk .segmented button svg {
+  width: 16px;
+  height: 16px;
+}
+.mk .hs-panel .segmented {
+  display: flex;
+  width: 100%;
+}
+.mk .hs-panel .segmented button {
+  flex: 1;
+  justify-content: center;
+  padding: 0 6px;
+}
+.mk .hs-panel .segmented button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+.mk .th-panel .segmented,
+.mk .st-panel .segmented {
+  display: flex;
+  width: 100%;
+}
+.mk .th-panel .segmented button,
+.mk .st-panel .segmented button {
+  flex: 1;
+  justify-content: center;
+}
+/* ---- EDT-07 : panneau Zone de flou et zone sur le canevas ---- */
+.mk .blur-panel .segmented {
+  display: flex;
+  width: 100%;
+}
+.mk .blur-panel .segmented button {
+  flex: 1;
+  justify-content: center;
+  padding: 0 6px;
+}
+.mk .blur-panel .segmented button:disabled {
+  cursor: not-allowed;
+}
+.segmented [role='radio'][aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mk .yesno {
+  display: inline-flex;
+  color: var(--fd-color-text-muted);
+}
+.mk .yesno.yes {
+  color: var(--fd-color-success);
+}
+/* Audit L50 X5 : titre de section (L48-E §3 : 13 px 600) en casse normale */
+.mk .sec-title {
+  font: 600 13px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.mk .hs-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 8px;
+}
+.mk .hs-head .t-label {
+  flex: 1;
+  text-align: center;
+  color: var(--fd-color-text-muted);
+}
+.mk .hs-head__sp {
+  width: 28px;
+}
+.mk .rte {
+  border: 1px solid var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+}
+.mk .rte:focus-within {
+  /* FIELD-01 §11.3 : le groupe porte la bordure et le focus */
+  border-color: var(--fd-color-primary);
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
+.mk .rte-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.mk .rte-tools > button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.mk .rte-tools > button svg {
+  width: 15px;
+  height: 15px;
+}
+.mk .rte-tools > button:hover {
+  background: var(--fd-color-surface-hover);
+}
+.mk .hs-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fd-color-text-muted);
+  text-decoration: underline dotted;
+}
+.mk .hs-ai svg {
+  width: 13px;
+  height: 13px;
+}
+.mk .pos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 28px);
+  gap: 4px;
+  flex: none;
+}
+.mk .pos-grid button,
+.mk .pos-grid .c {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--fd-color-border-strong);
+  background: var(--fd-color-surface);
+  cursor: pointer;
+}
+.mk .pos-grid button[aria-pressed='true'] {
+  background: var(--fd-color-primary);
+  border-color: var(--fd-color-primary);
+}
+.mk .pos-grid .c {
+  visibility: hidden;
+}
+.mk .hs-auto {
+  gap: 6px;
+}
+.mk .hs-auto .check {
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text);
+}
+.mk .hs-panel .input:disabled {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-subtle);
+  cursor: not-allowed;
+}
+.mk .blur-panel .color-row .input {
+  flex: 1;
+  min-width: 0;
+}
+/* Variables en pastilles (maquette EDT-01) : champ Texte et bulle du canevas */
+.mk .rte-area {
+  position: relative;
+}
+.mk .rte-hl,
+.mk .rte-area .rte-text {
+  padding: 10px 12px;
+  font: 400 var(--fd-text-body-size) / 1.5 var(--fd-font-sans);
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.mk .rte-hl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--fd-color-text);
+  pointer-events: none;
+}
+.mk .rte-text {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--fd-color-text);
+  padding: 10px 12px;
+  min-height: 76px;
+  line-height: 1.5;
+  font: inherit;
+  resize: vertical;
+  outline: none;
+}
+.mk .rte-area .rte-text {
+  position: relative;
+  color: transparent;
+  caret-color: var(--fd-color-text);
+  overflow: auto;
+}
+.mk .rte-area .rte-text::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--fd-color-primary) 25%, transparent);
+}
+.mk .rte-var {
+  background: var(--fd-color-accent-soft);
+  color: var(--fd-color-accent-soft-text);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--fd-color-accent-soft);
+}
+.mk .color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mk .blur-panel .color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mk .color-row input[type='color'].swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--fd-color-border-strong);
+  border-radius: 6px;
+  background: none;
+  flex: none;
+  cursor: pointer;
+}
+.mk .color-row input[type='color'].swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.mk .color-row input[type='color'].swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+.mk .blur-panel .swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+  border: 1px solid var(--fd-color-border);
+}
+.mk .field-row .fr-spacer {
+  width: 28px;
+  flex: none;
+}
+.mk .chip-var {
+  font: 500 12px var(--fd-font-mono);
+  background: var(--fd-color-accent-soft);
+  color: var(--fd-color-accent-soft-text);
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.mk .sec .help .chip-var {
+  margin: 0 2px;
+}
+.mk .sp-panel .sp-item {
+  width: 100%;
+  cursor: pointer;
+  color: var(--fd-color-text);
+  font: inherit;
+  text-align: left;
+}
+.mk .sp-panel .sp-url {
+  margin-top: 8px;
+  word-break: break-all;
+}
+/* Calque du champ Texte : gras simulé (même chasse), italique synthétisé, marqueurs atténués */
+.mk .rte-b {
+  text-shadow:
+    0.35px 0 0 currentColor,
+    -0.35px 0 0 currentColor;
+}
+.mk .rte-i {
+  font-style: italic;
+  font-synthesis: style;
+}
+.mk .rte-mk {
+  color: var(--fd-color-text-subtle);
+  text-shadow: none;
+}
+.mk .field-row .fr-grip {
+  display: inline-grid;
+  color: var(--fd-color-text-subtle);
+  cursor: grab;
+}
+.mk .field-row .fr-grip.is-fixed {
+  visibility: hidden;
+}
+.mk .cfp-card {
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--p-surface, #fff);
+  color: var(--p-text, #080808);
+  box-shadow: 0 24px 48px rgb(8 8 8 / 0.28);
+  font-family: var(--fd-player-font);
+}
+.mk .cfp-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+.mk .cfp-sub {
+  margin: -6px 0 0;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--p-text, #080808) 70%, transparent);
+}
+.mk .cfp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mk .cfp-input {
+  height: 32px;
+  border: 1px solid #8793a3;
+  border-radius: 8px;
+  background: var(--p-surface, #fff);
+}
+.mk .cfp-consent {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+}
+.mk .cfp-box {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  border: 1.5px solid #8793a3;
+  border-radius: 4px;
+}
+.mk .cfp-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.mk .blur-intensity {
+  margin-top: 16px;
+}
+.mk .blur-intensity .num {
+  width: 56px;
+}
+.mk .blur-info {
+  margin-top: 12px;
+  padding: 8px 10px;
+}
+.mk .opt-card.l11-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface);
+  cursor: pointer;
+}
+.mk .l11-item.is-open > .opt-card.l11-opt {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.mk .as-info {
+  margin-top: 16px;
+}
+.mk .hs-style-help {
+  margin: 0 0 10px;
+}
+.mk .find .opt-btn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--fd-color-border-strong);
+  background: var(--fd-color-surface);
+  font: 600 12px var(--fd-font-mono);
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.mk .find .opt-btn[aria-pressed='true'] {
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text, var(--fd-color-primary));
+  border-color: var(--fd-color-primary);
+}
+.mk mark.hit {
+  background: var(--fd-orange-100, #ffedd5);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+  box-shadow: 0 0 0 1px var(--fd-orange-300, #fdba74);
+}
+.mk mark.hit.cur {
+  background: var(--fd-orange-300, #fdba74);
+}
+.mk .find-help {
+  margin: 0;
+}
+/* L12-06 : modale des raccourcis */
+.mk .kb-modal {
+  width: min(640px, calc(100% - 32px));
+}
+.mk .kb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 28px;
+}
+/* Audit L50 X5 : titre de section en casse normale */
+.mk .kb-grid h3 {
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-color-text-subtle);
+  margin: 0 0 8px;
+}
+.mk .kb-grid dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  margin: 0;
+  align-items: center;
+}
+.mk .kb-grid dt {
+  font-size: 13px;
+}
+.mk .kb-grid dd {
+  margin: 0;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.mk .kb-grid kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--fd-color-border-strong);
+  border-bottom-width: 2px;
+  background: var(--fd-color-surface);
+  font: 600 11px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+@media (max-width: 640px) {
+  .mk .kb-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.mk .kb-sep {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.mk .kb-help {
+  margin: 16px 0 0;
+}
+/* L12-01 : masquage (Flou / Pixels / Aplat) */
+.mk .blur-styles {
+  width: 100%;
+}
+.mk .blur-styles button {
+  flex: 1;
+}
+.mk .blur-help {
+  margin: 8px 0 0;
+}
+.mk .blur-field {
+  margin-top: 12px;
+}
+.mk .swatches {
+  display: flex;
+  gap: 8px;
+}
+.mk .swatches button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--fd-color-border-strong);
+  cursor: pointer;
+}
+.mk .swatches button[aria-pressed='true'] {
+  outline: 2px solid var(--fd-color-primary);
+  outline-offset: 2px;
+}
+.mk .swatches .sw-detected:disabled {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--fd-color-surface-sunken) 0 4px,
+    var(--fd-color-surface) 4px 8px
+  );
+  cursor: default;
+}
+.mk .blur-seg {
+  display: flex;
+  width: 100%;
+}
+.mk .blur-seg > button {
+  flex: 1;
+}
+.mk .blur-val {
+  font-weight: 500;
+  color: var(--fd-color-text-muted);
+}
+.mk .sec-sub {
+  font: 600 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  margin: 16px 0 8px;
+}
+.mk .sec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
