@@ -81,11 +81,14 @@ const ok = (c, m) => {
   await popup.evaluate(() => document.getElementById('error-retry').click());
   await popup.waitForSelector('#modes .mode[data-mode=html]:not([aria-disabled])');
   await popup.click('#modes [data-mode=html]');
+  // Retours 0.3.3 §2 : le clic ouvre la vue du mode ; « Démarrer la capture » lance
+  await popup.click('#mv-start');
   // Premier choix de HTML : la mention d'autorisation, puis l'autorisation de Chrome
   await popup.click('#notice-ok');
   await popup.locator('#perm').waitFor();
   ok(
     (await popup.locator('#foot-setup').isHidden()) &&
+      (await popup.locator('#foot-mode').isHidden()) &&
       (await popup.evaluate(() => document.activeElement?.id)) === 'perm-allow',
     'encart d’autorisation, focus sur « Autoriser »',
   );

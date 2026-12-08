@@ -2,8 +2,11 @@
  * Popup de l'extension, L60 §1 « Que voulez-vous capturer ? », contre un faux Supabase (mock-supabase.cjs).
  *  - 360 px, hauteur du contenu (600 px au plus) ; en-tête (logo, aide, menu ⋯) ; pied (Réglages à gauche,
  *    « Données vérifiées » à droite, 12 px au-dessus et 16 px en bas) ;
- *  - 4 modes en lignes de 64 px (Captures d'écran, HTML, Vidéo, Sandbox) : un clic démarre ;
- *  - dernier mode encadré, avec la touche Entrée, focus à l'ouverture : Entrée le relance ;
+ *  - 4 modes en lignes de 64 px (Captures d'écran, HTML, Vidéo, Sandbox) : retours 0.3.3 §2, un clic ouvre
+ *    la vue du mode (← et nom, phrase et page, destination, réglages du mode, « Démarrer » pleine largeur) ;
+ *    ← ou Échap revient à la liste, focus sur le mode quitté ;
+ *  - dernier mode encadré, avec la touche Entrée, focus à l'ouverture : Entrée ouvre sa vue, focus sur
+ *    « Démarrer », un second Entrée démarre ;
  *  - destination en une ligne (« Dans Acme · Nouvelle démo ») et « Changer » ;
  *  - Réglages : taille de l'onglet (Actuelle, 1440, Mobile), nouveaux onglets, micro, flouter, mémorisés ;
  *  - page impossible à capturer : les 4 lignes restent, désactivées ;
@@ -139,8 +142,8 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     ok(
       m.map((x) => x.label).join(' | ') ===
-        'Démarrer : Captures d’écran, Une image à chaque clic | Démarrer : HTML, La page rejouée, nette partout | Démarrer : Vidéo, L’onglet filmé, avec votre voix | Démarrer : Sandbox, Des pages libres à explorer',
-      `${tag} · nom accessible « Démarrer : {mode}, {phrase} »`,
+        'Captures d’écran, Une image à chaque clic | HTML, La page rejouée, nette partout | Vidéo, L’onglet filmé, avec votre voix | Sandbox, Des pages libres à explorer',
+      `${tag} · nom accessible « {mode}, {phrase} » (retours 0.3.3 §2 : sans « Démarrer : »)`,
     );
     const geo = await popup.evaluate(() => {
       const bs = [...document.querySelectorAll('#modes .mode')];
@@ -473,7 +476,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         m.every((x) => !x.disabled) &&
         m.every((x) => !x.last) &&
         (await popup.locator('#page-line').innerText()).trim() === 'Sur Page test · localhost:54400' &&
-        (await popup.locator('#modes-help').innerText()) === 'Un clic démarre la capture.',
+        (await popup.locator('#modes-help').innerText()) === 'Choisissez un mode pour voir ses réglages.',
       `${tag} · page capturable : 4 modes actifs, « Sur … · localhost:54400 », pas encore de dernier mode`,
     );
     ok(
@@ -490,6 +493,29 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     await shot(popup, 'modes');
 
+    // Retours 0.3.3 §2 : vue « Vidéo » (destination : nouvelle démo)
+    await popup.locator('#modes [data-mode=video]').click();
+    ok(
+      (await popup.locator('#mv-t').innerText()) === 'Vidéo' &&
+        (await popup.locator('#mv-ai .ai-box').count()) === 0 &&
+        (await popup.locator('#mv-prefs .pr .pr-k b').allInnerTexts()).join(' | ') ===
+          'Taille de l’onglet | Micro | Webcam dans un coin | Flouter en direct' &&
+        (await popup.locator('#mic-h').innerText()) === 'Se coupe aussi dans la barre.' &&
+        (await popup.locator('#webcam-h').isHidden()) &&
+        (await popup.locator('#mv-start').innerText()).replace(/\s+/g, ' ').trim() ===
+          'Démarrer l’enregistrement Entrée' &&
+        (await popup.locator('#mv-start .mv-dot').isVisible()) &&
+        (await popup.locator('#mv-start .mv-play').isHidden()),
+      `${tag} · vue « Vidéo » : taille, micro, webcam, flouter ; aides sans « Vidéo. » ; « Démarrer l’enregistrement » avec un point`,
+    );
+    await shot(popup, 'vue-video');
+    await popup.keyboard.press('Escape');
+    ok(
+      (await popup.locator('#mic-h').innerText()) === 'Vidéo. Se coupe aussi dans la barre.' &&
+        // Réglages fermés : on lit l'attribut, pas la visibilité
+        (await popup.locator('#webcam-h').evaluate((e) => !e.hidden && e.textContent === 'Vidéo.')),
+      `${tag} · retour à la liste : les aides des Réglages sont rendues`,
+    );
     // Destination
     ok(
       (await popup.locator('#dest-text').innerText()) === 'Dans Acme · Nouvelle démo' &&
@@ -613,14 +639,91 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       `${tag} · démo existante : Vidéo visible, grisée, « Vidéo : nouvelle démo seulement »`,
     );
 
-    // Un clic sur « Captures d'écran » démarre, sans autre décision ; la démo prend le titre de l'onglet
+    // Retours 0.3.3 §2 : un clic sur un mode ouvre sa vue, avec les réglages utiles au mode
+    const vue = async () => ({
+      title: await popup.locator('#mv-t').innerText(),
+      page: await popup.locator('#mv-page').innerText(),
+      ai: await popup.locator('#mv-ai .ai-box').count(),
+      rows: (await popup.locator('#mv-prefs .pr .pr-k b').allInnerTexts()).join(' | '),
+      start: (await popup.locator('#mv-start').innerText()).replace(/\s+/g, ' ').trim(),
+      focus: await popup.evaluate(() => document.activeElement?.id),
+      list: await popup.locator('#modes').isVisible(),
+      foot:
+        (await popup.locator('#foot-mode').isVisible()) && (await popup.locator('#foot-setup').isHidden()),
+    });
+    const ATTENDU = {
+      clicks: [
+        'Captures d’écran',
+        1,
+        'Taille de l’onglet | Suivre les nouveaux onglets | Cadre par défaut',
+        'Démarrer la capture Entrée',
+      ],
+      html: ['HTML', 1, 'Taille de l’onglet | Suivre les nouveaux onglets', 'Démarrer la capture Entrée'],
+      sandbox: [
+        'Sandbox',
+        0,
+        'Taille de l’onglet | Suivre les nouveaux onglets',
+        'Démarrer la capture Entrée',
+      ],
+    };
+    for (const k of ['sandbox', 'clicks']) {
+      await popup.locator(`#modes [data-mode=${k}]`).click();
+      const v = await vue();
+      const [t, ai, rows, start] = ATTENDU[k];
+      ok(
+        v.title === t &&
+          v.ai === ai &&
+          v.rows === rows &&
+          v.start === start &&
+          v.focus === 'mv-start' &&
+          !v.list &&
+          v.foot &&
+          v.page === 'Sur Page test · localhost:54400',
+        `${tag} · vue « ${t} » : ${rows}${ai ? ' (+ rédaction automatique)' : ''}, « ${start} », focus sur Démarrer (${JSON.stringify(v)})`,
+      );
+      if (k === 'sandbox') {
+        ok(
+          (await popup.locator('#size [data-value=mobile]').getAttribute('aria-disabled')) === 'true' &&
+            (await popup.locator('#size-h').innerText()) === 'Mobile\u202f: captures d’écran seulement.' &&
+            (await popup.locator('#follow-h').isHidden()),
+          `${tag} · vue Sandbox : Mobile grisé « captures d’écran seulement », aide « Captures et HTML. » retirée`,
+        );
+        await shot(popup, 'vue-sandbox');
+        await popup.keyboard.press('Escape');
+        ok(
+          (await popup.locator('#modes').isVisible()) &&
+            (await popup.evaluate(() => document.activeElement?.dataset.mode)) === 'sandbox' &&
+            (await popup.locator('#settings .prefs .pr').count()) === 8 &&
+            (await popup.locator('#settings .ai-box').count()) === 1,
+          `${tag} · Échap : retour à la liste, focus sur « Sandbox », réglages rendus aux Réglages`,
+        );
+      }
+    }
+    await shot(popup, 'vue-captures');
+    // Retours 0.3.3 §3 : la destination ouverte depuis la vue du mode y ramène
+    await popup.click('#dest-change');
+    await popup.waitForSelector('#dest:not([hidden])');
+    await popup.click('#dest-back');
+    ok(
+      (await popup.locator('#mv-head').isVisible()) &&
+        (await popup.locator('#mv-prefs .pr').count()) === 3 &&
+        (await popup.evaluate(() => document.activeElement?.id)) === 'dest-change',
+      `${tag} · destination ouverte depuis la vue du mode : retour à cette vue, focus sur « Changer »`,
+    );
+    await popup.click('#mv-back');
+    ok(
+      (await popup.evaluate(() => document.activeElement?.dataset.mode)) === 'clicks',
+      `${tag} · ← : retour à la liste, focus sur « Captures d’écran »`,
+    );
     await popup.locator('#modes [data-mode=clicks]').click();
+    // « Démarrer » démarre, sans autre décision ; la démo prend le titre de l'onglet
+    await popup.click('#mv-start');
     ok(
       await until(async () => {
         const s = await status();
         return s.recording && (s.mode ?? 'clicks') === 'clicks';
       }),
-      `${tag} · un clic sur « Captures d’écran » démarre la capture`,
+      `${tag} · « Démarrer la capture » démarre la capture`,
     );
     // La barre de capture est sur la page, sans autre décision
     await page.waitForSelector('[data-fd-ui]', { state: 'attached' });
@@ -649,7 +752,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         (await last.locator('kbd').innerText()) === 'Entrée' &&
         (await popup.evaluate(() => document.activeElement?.dataset.mode)) === 'clicks' &&
         (await popup.locator('#modes-help').innerText()) ===
-          'Un clic démarre la capture. Le mode encadré est votre dernier choix : Entrée le relance.',
+          'Choisissez un mode pour voir ses réglages. Entrée ouvre votre dernier choix.',
       `${tag} · dernier mode encadré, touche « Entrée », focus à l’ouverture`,
     );
     const ring = await last.evaluate((b) => [getComputedStyle(b).borderColor, getComputedStyle(b).boxShadow]);
@@ -659,7 +762,14 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     await shot(popup, 'dernier-mode');
     await popup.keyboard.press('Enter');
-    ok(await until(async () => (await status()).recording), `${tag} · Entrée relance le dernier mode`);
+    ok(
+      (await popup.locator('#mv-t').innerText()) === 'Captures d’écran' &&
+        (await popup.evaluate(() => document.activeElement?.id)) === 'mv-start' &&
+        !(await status()).recording,
+      `${tag} · Entrée ouvre la vue du dernier mode, focus sur « Démarrer », rien ne démarre encore`,
+    );
+    await popup.keyboard.press('Enter');
+    ok(await until(async () => (await status()).recording), `${tag} · un second Entrée démarre`);
     // L64 §1 : se déconnecter pendant une capture demande une confirmation
     await popup.reload();
     await popup.waitForSelector('#recording:not([hidden])');
@@ -682,6 +792,16 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     // HTML : avertissement une seule fois, dans le popup, avec « Compris »
     await reopen();
     await popup.locator('#modes [data-mode=html]').click();
+    {
+      const v = await vue();
+      const [t, ai, rows] = ATTENDU.html;
+      ok(
+        v.title === t && v.ai === ai && v.rows === rows,
+        `${tag} · vue « HTML » : ${rows} (+ rédaction automatique)`,
+      );
+    }
+    await shot(popup, 'vue-html');
+    await popup.click('#mv-start');
     await popup.waitForSelector('#notice:not([hidden])');
     ok(
       (await popup.locator('#notice-text').innerText()).startsWith(
@@ -710,6 +830,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     await cancel();
     await reopen();
     await popup.locator('#modes [data-mode=sandbox]').click();
+    await popup.click('#mv-start');
     ok(
       (await until(async () => (await status()).recording)) &&
         (await popup.locator('#notice').isHidden()) &&
