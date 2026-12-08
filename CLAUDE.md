@@ -77,6 +77,9 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
 - Aucun secret dans le dépôt, les journaux ou les réponses. La clé `service_role` ne quitte pas les fonctions Edge.
 - Le dépôt est public : aucune donnée personnelle, aucune adresse réelle. Données fictives en `.example`.
 - Tout HTML venant d'un utilisateur passe par les fonctions de nettoyage de `packages/core`.
+  Exception D16 : l'enregistrement vivant d'une capture HTML garde ses scripts. Il est isolé dans l'iframe à origine
+  opaque du lecteur (`sandbox="allow-scripts"`, jamais `allow-same-origin`) et ses écritures sont neutralisées
+  (`packages/player-core/src/liveFrame.ts`). La copie fixe du canevas, les textes riches et les bulles restent nettoyés.
 - N'ajoute aucune permission à l'extension sans décision du propriétaire.
 
 ## Avant de rendre un lot

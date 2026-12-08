@@ -1491,3 +1491,29 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   Exemple : un traceur d'Optimizely sur the-internet construit alors des adresses `about://…`, qui échouent sans gêner
   la page. Le remplacer demanderait de passer `document` par un intermédiaire, ce qui casse des appels du DOM : je ne
   l'ai pas fait.
+
+## 08/12 · D16 bis, lot B (capture, serveur, base) : décisions prises seule
+
+- **Copie fixe toujours nettoyée.** Ma liste du lot B prévoyait de retirer le nettoyage des scripts (`sanitizePage`,
+  refus 422 `NOT_INERT` de `html-ingest`). Je ne l'ai pas fait : ce nettoyage produit la copie fixe du canevas
+  d'édition, que la décision 3 garde sans scripts. Les scripts vivent dans l'enregistrement vivant, qui n'est pas
+  nettoyé de ses scripts (exception D16 notée dans CLAUDE.md).
+- **Démo guidée vivante.** Le lecteur rejoue toute page qui a son enregistrement. En démo guidée, la navigation
+  propre de la page (liens, routes) est ignorée : c'est le parcours guidé qui fait avancer. Les points chauds restent
+  ancrés sur les éléments.
+- **Modifications de l'auteur sur une page vivante** (`htmlFrame.ts`) : textes, flou, éléments masqués, images
+  sont réappliqués à chaque changement de la page (observateur, une fois par image), et la zone visée suit l'élément
+  quand il apparaît. Sans cela, une application qui redessine sa page faisait réapparaître une donnée masquée ou
+  floutée. Le corps de la page n'est jamais remplacé (il porte les écouteurs de la page). L'e2e
+  `player-sandbox-vivant` le vérifie, et échoue si l'on coupe cette réapplication.
+- **Routes d'une application à page unique** : la source rejouée est celle du document chargé
+  (`performance` › navigation), l'adresse de la route restant celle de la page à la lecture. Avant, la route
+  (`/inventory.html` sur Sauce Demo) renvoyait 404 et la page restait fixe.
+- **Réglages retirés** : carte « Sandbox vivant » (Paramètres › Sécurité), interrupteur de la démo, contrôle d'espace
+  dans `html-ingest`. En base, `set_sandbox_live` et `settings.sandboxLive` restent (aucune donnée supprimée, aucune
+  instruction destructrice) mais ne sont plus lus ; le déclencheur `steps_sandbox_live_guard` ne refuse plus rien.
+- **Tests existants mis à jour, pas assouplis** : les assertions pgTAP et e2e qui vérifiaient l'ancienne règle
+  (refus si l'espace l'interdit, publication seulement si `live`, scripts tiers bloqués, lien proposé sur une page
+  vivante) vérifient maintenant la règle D16 inverse, avec la mention « D16 » dans le libellé.
+- **Écran « Vérifier avant l'envoi » de l'extension** : inchangé dans ce lot, en attente de la maquette UX
+  (Garder / Bloquer devient sans effet). Tout est envoyé « gardé ».
