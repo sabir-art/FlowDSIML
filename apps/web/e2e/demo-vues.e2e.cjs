@@ -102,6 +102,15 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       '390 : « Partager » en bouton icône, avec son nom',
     );
   }
+  // Les données d'Analytics arrivent après le cadre : attendre les éléments avant de les compter (instable à 390 px)
+  await page
+    .getByRole('heading', { name: 'Par moyen de partage' })
+    .waitFor()
+    .catch(() => {});
+  await page
+    .getByRole('group', { name: 'Période' })
+    .waitFor()
+    .catch(() => {});
   ok(
     (await page.getByRole('group', { name: 'Période' }).count()) === 1 &&
       (await page.getByRole('button', { name: 'Exporter', exact: false }).count()) >= 1,
