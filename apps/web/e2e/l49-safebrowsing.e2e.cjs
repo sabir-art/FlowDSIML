@@ -118,8 +118,8 @@ const links = [
   ok((await row(0).getByRole('switch').count()) === 0, 'interrupteur retiré (pas grisé)');
   const sec = ed.getByRole('group', { name: 'Sécurité de la page' });
   ok(
-    (await sec.locator('.hsec-status strong').innerText()) === 'Éléments retirés',
-    'lien bloqué : « Éléments retirés »',
+    (await sec.locator('.hsec-status strong').innerText()) === 'Éléments neutralisés',
+    'lien bloqué : « Éléments neutralisés » (D16)',
   );
   await sec.getByRole('button', { name: 'Détail' }).click();
   ok(
