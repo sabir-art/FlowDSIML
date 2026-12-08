@@ -1,0 +1,90 @@
+/* Panneau de 320 px : Réenregistrer, Remplacer et Supprimer restent sur une ligne */
+.mk .ed-tool .voice-sec .voice-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+/* L28-02 : section « Voix off » de l'onglet Étape */
+.voice-sec .voice-actions {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+/* Réenregistrer, Remplacer et Supprimer tiennent sur une ligne dans le panneau de droite */
+.voice-sec .voice-actions .btn-sm:not(.btn-icon) {
+  padding-inline: 8px;
+}
+.voice-sec .voice-del {
+  color: var(--fd-color-danger);
+}
+.voice-rec {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.voice-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fd-color-danger);
+  animation: voice-blink var(--fd-motion-duration-loop) ease-in-out infinite;
+}
+.voice-dot.is-paused {
+  animation: none;
+  opacity: 0.5;
+}
+@keyframes voice-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-dot {
+    animation: none;
+  }
+}
+.voice-clock {
+  font-size: var(--fd-font-sm);
+}
+.voice-player {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-bottom: 8px;
+}
+.voice-player.is-loading {
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-sunken);
+}
+.voice-auto {
+  margin: 4px 0 10px;
+}
+
+/* ---- EXT-02 §6.4 : voix off dans le panneau de 320 px (maquettes ext02/popup-voix-*) ---- */
+.voice-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.voice-sec > .sec-title,
+.voice-sec > .field,
+.voice-sec > .help,
+.voice-sec > .field-error {
+  margin: 0;
+}
+.voice-sec .vo-tabs > button {
+  flex: 1;
+  padding: 0 6px;
+}
+.voice-sec .vo-tabs > button[aria-disabled='true'] {
+  color: var(--fd-color-text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* Voix off : les écarts viennent des blocs eux-mêmes (titre → segmenté 8 px, sections 12 + filet + 12) */
+:root .mk .ed-tool .voice-sec {
+  gap: 0;
+}
+:root .mk .ed-tool .sp-panel > .voice-sec {
+  flex: 1 0 auto;
+}

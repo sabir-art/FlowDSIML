@@ -1,0 +1,525 @@
+.voice-sec .vo-tabs {
+  display: flex;
+}
+.vo-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vo-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vo-help {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.vo-panel .textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+}
+.vo-alert {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-danger-text, var(--fd-color-danger));
+}
+.vo-notice {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.vo-voice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vo-voice > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.vo-voice .btn.vo-sample {
+  flex: none;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+.vo-busy .vo-help {
+  margin: 0 0 8px;
+}
+/* Génération en cours : barre indéterminée de 6 px */
+.vo-indet {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken, var(--fd-color-border));
+  overflow: hidden;
+}
+.vo-indet::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fd-color-primary);
+  animation: ai-indet var(--fd-motion-duration-loop) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vo-indet::after {
+    width: 100%;
+    animation: none;
+    opacity: 0.5;
+  }
+}
+.vo-opt {
+  font-weight: 500;
+  color: var(--fd-color-text-muted);
+}
+/* Lecteur dessiné : bouton rond, onde, temps */
+.vo-aud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 4px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+}
+.vo-aud--rec {
+  height: 64px;
+}
+.vo-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  cursor: pointer;
+}
+.vo-play.is-stop {
+  background: var(--fd-color-danger);
+  color: #fff;
+}
+.vo-play:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vo-play:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-surface);
+}
+.vo-play svg {
+  width: 16px;
+  height: 16px;
+}
+.vo-wave {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 24px;
+}
+.vo-wave i {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--fd-color-border-strong);
+}
+.vo-wave i.p {
+  background: var(--fd-color-primary);
+}
+.vo-time {
+  flex: none;
+  font: 600 13px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text-muted);
+}
+.vo-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.vo-two .btn,
+.vo-wide {
+  justify-content: center;
+  width: 100%;
+}
+.vo-import {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px dashed var(--fd-color-border-strong);
+  border-radius: 12px;
+}
+.vo-import .fd-drop__bar {
+  align-self: stretch;
+  margin: 0;
+}
+/* Voix en place */
+.vo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+}
+.vo-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vo-card__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.vo-card__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.vo-card__txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-right: auto;
+}
+.vo-card__txt b {
+  font-weight: 600;
+}
+/* Réglages pour toute la démo : lignes à filets, contrôle calé à droite (ALIGN-01) */
+.vo-demo__t {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+}
+.vo-rows {
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+}
+.vo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.vo-rows > .vo-row:last-child {
+  border-bottom: 0;
+}
+.vo-row__k {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.vo-row__k svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+}
+.vo-row__v {
+  flex: none;
+  width: 120px;
+}
+.vo-info {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--fd-color-info-soft);
+}
+.vo-info > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--fd-color-info);
+}
+
+/* ---- L62 §6 : source de la voix toujours visible ---- */
+/* Point vert sur l'onglet de la voix en place (famille Rond) */
+.vo-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--fd-color-success);
+  vertical-align: middle;
+}
+/* Voix en place dans un autre onglet : une ligne de 44 px (nom, lecture, durée) */
+.vo-mini {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px 0 4px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+}
+.vo-mini__txt {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 16px;
+}
+.vo-mini__txt b {
+  font: 600 13px / 16px var(--fd-font-sans);
+}
+.vo-mini__txt span {
+  overflow: hidden;
+  font: 400 12px / 16px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* « Source de la voix » au-dessus du segmenté, 13 px demi-gras */
+.vo-src-label {
+  font: 600 13px var(--fd-font-sans);
+}
+.vo-mini .vo-aud {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+/* L62 §6 : nouvelle voix « À écouter » (générée, réenregistrée, importée), à bordure de marque */
+.vo-fresh {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1.5px solid var(--fd-color-primary);
+  border-radius: 12px;
+}
+/* En-tête commun aux 3 sources : icône, « Nouvelle voix » et sa ligne, étiquette « À écouter » à droite */
+.vo-fresh__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.vo-fresh__head .vo-card__txt {
+  flex: 1;
+  min-width: 0;
+}
+.vo-fresh__tag {
+  flex: none;
+  align-self: flex-start;
+  padding: 0 8px;
+  border-radius: var(--fd-radius-xs);
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font: 600 12px / 22px var(--fd-font-sans);
+}
+/* Actions dans la carte : le lien pour refaire à gauche, Garder l'actuelle et Utiliser à droite */
+/* Recette l62-source-3 : lien pour refaire au-dessus, à gauche ; « Garder l'actuelle » et « Utiliser cette
+   voix » côte à côte, à droite, sur une ligne */
+.vo-fresh__acts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.vo-fresh > * {
+  min-width: 0;
+}
+.vo-fresh__main {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-self: stretch;
+  min-width: 0;
+}
+.vo-fresh__main .btn {
+  white-space: nowrap;
+}
+/* « Générée · Antoine · 0:04 » sur une ligne, avec « … » si besoin */
+.vo-fresh__head .vo-card__txt .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vo-fresh__main .btn {
+  min-width: 0;
+  padding-inline: 12px;
+}
+.vo-fresh .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vo-fresh .link-button svg {
+  width: 16px;
+  height: 16px;
+}
+/* Trois actions (Régénérer, Garder l'actuelle, Utiliser) : Régénérer sur sa propre ligne */
+.vo-two:has(> :nth-child(3)) > :first-child {
+  grid-column: 1 / -1;
+}
+
+/* L62 §6 (commit 3) : « Générer la voix depuis ce texte », sous la transcription */
+.vo-fromtext {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.vo-fromtext .vo-help {
+  margin: 0;
+}
+
+/* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */
+/* Cartes de la voix (lecture, enregistrement) : carte compacte remplie de 12 px de rayon */
+:root .mk :is(.ed-tool, .blurm-side) .vo-aud {
+  border: 0;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-insp-fill);
+}
+/* Groupe de lignes « Lecteur » : lignes simples, sans cadre */
+:root .mk :is(.ed-tool, .blurm-side) .vo-rows {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* Lignes du Lecteur : libellé de ligne (12 px, 500, couleur des libellés) */
+:root .mk :is(.ed-tool, .blurm-side) .vo-row__k {
+  font: 500 12px / 1.3 var(--fd-font-sans);
+  color: var(--fd-insp-label);
+}
+:root .mk .ed-tool .vo-card__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-card__icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .vo-card__txt {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+}
+/* Ligne de lecture dans la carte : 28 px, sans fond propre */
+:root .mk .ed-tool .vo-card .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool :is(.vo-card, .vo-fresh, .vo-mini, .vo-pv-row) .vo-play {
+  width: 28px;
+  height: 28px;
+}
+:root .mk .ed-tool .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .vo-time {
+  font: 500 12px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-insp-meta);
+}
+:root .mk .ed-tool .vo-count {
+  display: block;
+  margin: 4px 0 0;
+  text-align: right;
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0 0 8px;
+  font: 650 12px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .voice-sec > .vo-src-label + .vo-tabs {
+  margin-top: 0;
+}
+/* Pied « Retirer la voix » : 12 px, couleur danger, sans fond, sous un filet pleine largeur */
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin: 12px -16px 0;
+  padding: 10px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+:root .mk .ed-tool .vo-fresh__head {
+  gap: 6px;
+  height: 24px;
+}
+:root .mk .ed-tool .vo-fresh__head .vo-card__txt {
+  display: block;
+}
+:root .mk .ed-tool .vo-fresh .vo-aud {
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+}
+:root .mk .ed-tool .vo-fresh__main {
+  display: flex;
+  gap: 6px;
+}
+:root .mk .ed-tool .voice-sec > .vo-foot {
+  margin-top: auto;
+}
+
+/* ===== Recette Voix off ===== */
+/* Onde : les barres se répartissent jusqu'à 12 px de la durée */
+:root .mk .ed-tool .vo-wave {
+  justify-content: space-between;
+  margin-right: 4px;
+}
+/* 8 px du compteur à la région « Synthèse », 12 px de la région à « Régénérer la voix » */
+:root .mk .ed-tool .vo-panel .vo-count {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .vo-demo .vo-row + .vo-row {
+  margin-top: 8px;
+}
+:root .mk .ed-tool .vo-panel:has(> .insp-region) {
+  row-gap: 0;
+}
+:root .mk .ed-tool .insp-region .pv .vo-wave {
+  height: 20px;
+}
+:root .mk .ed-tool .insp-region .pv .vo-time {
+  font-size: 12px;
+  color: var(--fd-insp-meta);
+  font-variant-numeric: tabular-nums;
+}
+:root .mk .ed-tool .insp-region .pv .vo-pv-wait {
+  animation: fd-wait var(--fd-motion-duration-pulse) ease-in-out infinite;
+}
