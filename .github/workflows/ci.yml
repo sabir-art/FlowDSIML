@@ -774,6 +774,9 @@ jobs:
           # P0 : micro et webcam, autorisation non encore donnée, accordée, refusée (faux périphériques)
           node e2e/banc/micro-autorisation.cjs | tee /tmp/banc-micro.log
           ! grep -q '^NOT OK' /tmp/banc-micro.log
+          # VIDEO-ZOOM-01 §4 : débit adaptatif (base, paliers, morceaux assemblés en un seul WebM lisible), en accéléré
+          node e2e/banc/debit-video.cjs | tee /tmp/banc-debit.log
+          ! grep -q '^NOT OK' /tmp/banc-debit.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
         if: always()
         env:
