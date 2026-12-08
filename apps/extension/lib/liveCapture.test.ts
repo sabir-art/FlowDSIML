@@ -41,15 +41,48 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
     expect(raw.missing).toBe(1);
   });
 
-  it('scripts : page gardée, tiers et mesure d’audience bloqués (rétablissables)', async () => {
+  it('scripts (D16) : tous gardés, tiers et mesure d’audience compris ; la catégorie reste affichée', async () => {
     const raw = (await collectLive({ source: SOURCE, pageUrl: PAGE, recorded: [], get }))!;
     expect(raw.scripts.map((s) => [s.source, s.category, s.keep])).toEqual([
-      ['https://www.googletagmanager.com/gtm.js', 'tracking', false],
+      ['https://www.googletagmanager.com/gtm.js', 'tracking', true],
       ['page', 'page', true],
       ['https://app.exemple.test/app.js', 'page', true],
-      ['https://chat.tiers.test/w.js', 'third', false],
+      ['https://chat.tiers.test/w.js', 'third', true],
     ]);
     expect(raw.scripts[1]!.code).toBe('window.liste = [];');
+  });
+
+  it('scripts différés : defer et async relevés (scripts avec src, hors modules)', async () => {
+    const source = `<!doctype html><html><head>
+<script defer src="/a.js"></script><script async src="/b.js"></script><script src="/c.js"></script>
+<script defer>window.x = 1;</script><script type="module" src="/m.js"></script></head><body></body></html>`;
+    const raw = (await collectLive({ source, pageUrl: PAGE, recorded: [], get }))!;
+    expect(raw.scripts.map((s) => [s.source.replace('https://app.exemple.test', ''), !!s.defer])).toEqual([
+      ['/a.js', true],
+      ['/b.js', true],
+      ['/c.js', false],
+      ['page', false],
+      ['/m.js', false],
+    ]);
+  });
+
+  it('modules (D16) : morceaux importés suivis et lus (statiques, à la demande, depuis la racine), une fois chacun', async () => {
+    const codes: Record<string, string> = {
+      'https://app.exemple.test/assets/main.js':
+        'import{a}from"./chunk-a.js";const r=()=>import("./routes/b.js");',
+      'https://app.exemple.test/assets/chunk-a.js': 'import"../shared/c.js";export const a=1;',
+      'https://app.exemple.test/assets/routes/b.js': 'import{a}from"/assets/chunk-a.js";export default a;',
+      'https://app.exemple.test/shared/c.js': 'export {};',
+    };
+    const getM: LiveFetch = async (url, kind) => (kind === 'js' ? (codes[url] ?? null) : get(url, kind));
+    const source = `<!doctype html><html><head><script type="module" src="/assets/main.js"></script></head><body></body></html>`;
+    const raw = (await collectLive({ source, pageUrl: PAGE, recorded: [], get: getM }))!;
+    expect(raw.modules!.map((m) => m.url).sort()).toEqual([
+      'https://app.exemple.test/assets/chunk-a.js',
+      'https://app.exemple.test/assets/routes/b.js',
+      'https://app.exemple.test/shared/c.js',
+    ]);
+    expect(raw.modules!.find((m) => m.url.endsWith('c.js'))!.code).toBe('export {};');
   });
 
   it('réponses : relevées, puis lues avant l’enregistreur (sans doublon)', async () => {

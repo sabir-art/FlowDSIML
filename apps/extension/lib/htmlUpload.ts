@@ -24,9 +24,13 @@ export interface LiveSend {
     code: string;
     keep: boolean;
     module?: boolean;
+    /** Script différé (defer, async) : exécuté après le document à la lecture. */
+    defer?: boolean;
     source: string;
     category: string;
   }>;
+  /** D16 : modules importés par les modules de la page. */
+  modules?: Array<{ url: string; code: string }>;
   responses: Array<{ method: 'GET'; url: string; status: number; type: string; body: string }>;
 }
 /** Page à envoyer, avec les liens externes que la personne garde (EXT-02 §2.3). */
