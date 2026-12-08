@@ -1,10 +1,9 @@
 {
   "gel": {},
   "taille": {
-    "apps/player/src/player.css": 3675,
-    "apps/web/src/app.css": 2904,
+    "apps/player/src/player.css": 3707,
+    "apps/web/src/app.css": 2913,
     "apps/web/src/components/inspector/inspector.css": 1675,
-    "apps/web/src/pages/demos/demos.css": 2337,
     "apps/web/src/styles/maquette-ajouts.css": 3112
   },
   "propriete": {
