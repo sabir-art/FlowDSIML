@@ -446,14 +446,14 @@ Le panneau de l'assistant est un panneau d'outil du rail (`.ed-tool`, 320 px auj
 | **Pas au clavier** | 16 px ; 64 px avec `Maj` | 16 px = un cran visible ; 64 px pour aller vite |
 | **Aimant** | La largeur par défaut attire à ± 8 px pendant le glisser | Revenir à 360 px sans viser |
 
-Selon la fenêtre : à **1 440 px**, la plage est 320 à 560 px ; à **1 280 px**, le maximum tombe à 1 280 − 56 (rail) − 560 (canevas) − la colonne des étapes, soit environ **420 px** ; **sous 1 280 px**, le panneau passe déjà par-dessus le canevas : la plage reste 320 à 560 px, et le maximum laisse toujours **400 px** du canevas visibles à gauche.
+Selon la fenêtre : à **1 440 px**, la plage est 320 à 560 px ; à **1 280 px**, le maximum tombe à 1 280 − 56 (rail) − 560 (canevas) − la colonne des étapes, soit **408 px** colonne des étapes ouverte (mesuré le 08/12) ; **sous 1 280 px**, le panneau passe déjà par-dessus le canevas : le maximum laisse toujours **400 px de canevas** visibles à gauche du panneau, **sans compter la colonne des étapes** : maximum = fenêtre − rail − colonne des étapes − 400, et jamais moins de 360. Quand ce maximum vaut 360 (1 024 px, colonne des étapes ouverte), le bouton « Élargir le panneau » est masqué et la poignée ne va que de 320 à 360 ; replier la colonne des étapes rend la place.
 
 ### 6.2 Poignée
 
 - **Zone active** : 12 px de large sur toute la hauteur du panneau, centrée sur la bordure gauche. Le curseur devient `col-resize`.
 - **Visuel** : au repos, la bordure de 1 px habituelle ; au survol et pendant le glisser, un trait de 2 px en `--fd-color-primary` ; au focus clavier, le trait de focus FIELD-01 (`--fd-color-focus`).
 - **Infobulle** (composant commun `data-tip`) : « Glisser pour élargir · double-clic : largeur par défaut » (EN « Drag to resize · double-click: default width »).
-- **Double-clic** (ou `Entrée` au clavier) : retour à **360 px**, sans animation si le mouvement est réduit (sinon 150 ms, MOTION-01).
+- **Double-clic** (ou `Entrée` au clavier) : retour à **360 px**, sans animation si le mouvement est réduit (sinon 120 ms, jeton `--fd-motion-duration-fast`, MOTION-01). Pendant le glisser, le canevas suit la largeur en direct.
 - Pendant le glisser : pas de sélection de texte, `pointer capture`, le canevas se réajuste à la fin du glisser (pas à chaque pixel, pour rester fluide).
 
 ### 6.3 Clavier et lecteur d'écran
