@@ -5855,16 +5855,18 @@
       "auto": "Auto",
       "autoHelp": "Balances speed, effort and cost",
       "recommended": "Recommended",
-      "others": "Other models",
-      "ownerNote": "The owner chooses the models in Settings › AI assistance.",
-      "pick": "Model: {{model}}",
-      "menu": "Assistant model",
+      "pick": "Model and effort: {{model}}, {{effort}}",
+      "menu": "Model and effort",
       "beta": "Beta",
       "help": {
         "claude-sonnet-5-5": "Fast, for most texts",
         "claude-opus-5-5": "More precise, slower",
         "claude-haiku-5-5": "Fastest, for short texts"
-      }
+      },
+      "summary": "{{model}} · {{effort}}",
+      "groupModel": "Model",
+      "groupEffort": "Effort",
+      "autoLevel": "Picks the model based on effort"
     },
     "mentionModel": "AI-generated · {{model}}, please review",
     "models": {
@@ -5875,6 +5877,22 @@
       "ownersOnly": "Owners only",
       "keepOne": "Keep at least one model checked.",
       "saved": "Assistant models saved"
+    },
+    "effort": {
+      "fast": "Fast",
+      "balanced": "Balanced",
+      "deep": "Thorough",
+      "help": {
+        "fast": "Short answer, right away",
+        "balanced": "Recommended · most requests",
+        "deep": "Reads the whole demo, slower"
+      },
+      "off": {
+        "plan": "Available on a higher plan",
+        "workspace": "Limited by your workspace",
+        "model": "Not available with this model"
+      },
+      "refused": "This effort level isn’t available right now. Pick another one in “Model and effort”, then send your request again."
     }
   },
   "loading": {

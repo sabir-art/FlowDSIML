@@ -8,15 +8,9 @@ import { Composer } from '@flowdsiml/ui';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
 import { useToast } from '../components/Toast';
-import {
-  AiRequestError,
-  aiBlock,
-  callAiWith,
-  useAiStatus,
-  useAssistantModels,
-  type AiModelChoice,
-} from '../lib/ai';
-import { ModelPicker } from './ModelPicker';
+import { AiRequestError, aiBlock, callAiWith, useAiStatus, useAssistantMenu } from '../lib/ai';
+import { ModelEffortMenu } from './ModelEffortMenu';
+import { fitChoice, loadChoice, saveChoice, type AssistantChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
 import { AiWrite, markAiApplied, useBlockText } from './AiWrite';
 import { AiSpellAll } from './AiSpellAll';
@@ -82,11 +76,18 @@ export function AssistantPanel({
   const bubbleHs = curStep
     ? editor.hotspots.filter((h) => h.step_id === curStep.id).sort((a, b) => a.position - b.position)[0]
     : undefined;
-  // Planche 3 : modèle demandé (« Auto » par défaut), gardé tant que le panneau est ouvert
-  const [chosen, setModel] = useState<AiModelChoice>('auto');
-  // L41 étape 4 : menu lu sur le serveur ; un modèle retiré du menu revient à Auto
-  const models = useAssistantModels(ws) ?? [];
-  const model: AiModelChoice = chosen === 'auto' || models.some((m) => m.id === chosen) ? chosen : 'auto';
+  // AGENT-01 §4.3 : modèle et effort (« Auto · Équilibré » par défaut), gardés par personne
+  const [chosen, setChosen] = useState<AssistantChoice>(loadChoice);
+  const choose = (c: AssistantChoice) => {
+    setChosen(c);
+    saveChoice(c);
+  };
+  // L41 étape 4 : menu lu sur le serveur. Le choix est ramené à ce qui est permis : un modèle retiré revient à
+  // Auto, un niveau au-dessus du plafond (ou que le modèle ne prend pas) descend au plus haut permis
+  const asstMenu = useAssistantMenu(ws);
+  const models = asstMenu?.models ?? [];
+  const cap = asstMenu?.effort ?? { cap: 'balanced' as const, by: 'plan' as const };
+  const { model, effort } = asstMenu ? fitChoice(chosen, cap, models) : chosen;
   const ctrl = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -180,12 +181,14 @@ export function AssistantPanel({
             .slice(-20)
             .map((m) => ({ role: m.role, text: m.text })),
         },
-        { signal: c.signal, model },
+        { signal: c.signal, model, effort },
       );
       orbTo('speaking', { s: 'stopped', ms: 1200 });
       // Pied de la réponse : le réglage choisi (Auto ou le nom du modèle dans la Console), jamais le modèle
       // résolu en coulisse ni un nom de fournisseur (AGENT-01 61fbd25)
-      const shown = mentionModelLabel(model, models, t('ai.model.auto'));
+      const named = mentionModelLabel(model, models, t('ai.model.auto'));
+      // AGENT-01 §4.3 : la mention dit aussi l'effort choisi (« Généré par IA · Auto · Équilibré »)
+      const shown = named ? t('ai.model.summary', { model: named, effort: t(`ai.effort.${effort}`) }) : '';
       setMsgs((m) => [
         ...m,
         {
@@ -207,7 +210,9 @@ export function AssistantPanel({
           ? blockText('userQuota', status)
           : e instanceof AiRequestError && e.code === 'UNAVAILABLE'
             ? blockText('unavailable', status)
-            : t('ai.error');
+            : e instanceof AiRequestError && (e.code === 'EFFORT' || e.code === 'EFFORT_MODEL')
+              ? t('ai.effort.refused')
+              : t('ai.error');
       setMsgs((m) => [...m, { role: 'error', text: msg }]);
     } finally {
       setBusy(false);
@@ -388,7 +393,14 @@ export function AssistantPanel({
         submitKey={t('ai.assistant.enterKey')}
         describedBy="ai-as-cleared"
         disabled={cut}
-        trailing={<ModelPicker value={model} onChange={setModel} models={models} />}
+        trailing={
+          <ModelEffortMenu
+            value={{ model, effort }}
+            onChange={(c) => choose(fitChoice(c, cap, models))}
+            models={models}
+            cap={cap}
+          />
+        }
         stop={busy ? { label: t('ai.assistant.stop'), onStop: () => ctrl.current?.abort() } : undefined}
         onSubmit={() => void send(draft)}
         renderInput={(props) => (

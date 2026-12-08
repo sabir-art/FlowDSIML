@@ -807,9 +807,9 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     await p5.getByRole('button', { name: 'Assistant' }).click();
     await p5.locator('.ai-assistant').waitFor();
     await p5.locator('.aim-pill').click();
-    const items = (await p5.locator('.aim-menu [role=menuitemradio] .aim-tx b').allInnerTexts()).map((x) =>
-      x.trim(),
-    );
+    const items = (
+      await p5.locator('.aim-menu [role=group]:first-child [role=menuitemradio] .aim-tx b').allInnerTexts()
+    ).map((x) => x.trim());
     ok(
       items.join(',') === 'Auto,Claude Opus',
       `éditeur : menu Auto, Claude Opus seulement (${items.join(', ')})`,

@@ -96,11 +96,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     (await panel.locator('.ai-as-author').allTextContents()).join('|') === 'Vous|Assistant',
     'Auteurs « Vous » et « Assistant »',
   );
-  // AGENT-01 61fbd25 : la mention dit le réglage choisi (« Auto » par défaut), jamais le modèle résolu
+  // AGENT-01 61fbd25 : la mention dit le réglage choisi (« Auto » par défaut), jamais le modèle résolu ;
+  // AGENT-01 §4.3 (A1a) : avec l'effort choisi (« Équilibré » par défaut)
   ok(
-    (await panel.getByText('Généré par IA · Auto, à vérifier').count()) === 1 &&
+    (await panel.getByText('Généré par IA · Auto · Équilibré, à vérifier').count()) === 1 &&
       !(await panel.locator('.ai-mention').allTextContents()).some((x) => /Sonnet|Claude|Anthropic/.test(x)),
-    'Mention de la règle 2, avec le réglage choisi (Auto), sans le modèle résolu ni le fournisseur',
+    'Mention de la règle 2, avec le réglage choisi (Auto · Équilibré), sans le modèle résolu ni le fournisseur',
   );
   ok(hs('h1').body !== 'Cliquez sur « + Nouvelle opportunité ».', 'Rien n’est modifié sans « Appliquer »');
   await shot('l30-08-proposition');

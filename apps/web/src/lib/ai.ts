@@ -132,6 +132,10 @@ export async function callAi<T>(
 /** Planche 3 : modèle demandé à l'assistant (« auto » : le serveur choisit), sinon un modèle du menu. */
 export type AiModelChoice = 'auto' | (string & {});
 
+/** AGENT-01 §4.3 : niveau d'effort choisi dans l'assistant (Rapide, Équilibré, Approfondi). */
+export type EffortLevel = 'fast' | 'balanced' | 'deep';
+export const EFFORT_LEVELS: readonly EffortLevel[] = ['fast', 'balanced', 'deep'];
+
 /** L41 étape 4 : un modèle du menu de l'assistant (proposé par la Console, utilisable). */
 export interface AssistantModel {
   id: string;
@@ -139,11 +143,22 @@ export interface AssistantModel {
   tag: 'none' | 'recommended' | 'beta';
   speed: 1 | 2 | 3;
   cost: 1 | 2 | 3;
+  /** AGENT-01 §4.3 : niveaux d'effort que le modèle prend ; absent : tous. */
+  levels?: EffortLevel[];
 }
 
-/** Menu de l'assistant, lu sur le serveur (aucun quota) ; null pendant le chargement. */
-export function useAssistantModels(ws: string | undefined) {
-  const [models, setModels] = useState<AssistantModel[] | null>(null);
+/** AGENT-01 §4.3 : plafond d'effort de l'espace et ce qui le fixe (plan, espace ; null : aucun plafond). */
+export interface EffortCap {
+  cap: EffortLevel;
+  by: 'plan' | 'workspace' | null;
+}
+
+/**
+ * Menu de l'assistant, lu sur le serveur (aucun quota) : modèles et plafond d'effort ; null pendant le chargement.
+ * Sans réponse lisible : aucun modèle, Équilibré au plus (le serveur garde la main).
+ */
+export function useAssistantMenu(ws: string | undefined) {
+  const [menu, setMenu] = useState<{ models: AssistantModel[]; effort: EffortCap } | null>(null);
   useEffect(() => {
     if (!ws) return;
     let alive = true;
@@ -151,13 +166,17 @@ export function useAssistantModels(ws: string | undefined) {
       .invoke('ai', { body: { action: 'assistant_models', ws } })
       .then(({ data, error }) => {
         if (!alive) return;
-        setModels(error ? [] : ((data as { result?: { models?: AssistantModel[] } })?.result?.models ?? []));
+        const r = (data as { result?: { models?: AssistantModel[]; effort?: EffortCap } })?.result;
+        setMenu({
+          models: error ? [] : (r?.models ?? []),
+          effort: !error && r?.effort ? r.effort : { cap: 'balanced', by: 'plan' },
+        });
       });
     return () => {
       alive = false;
     };
   }, [ws]);
-  return models;
+  return menu;
 }
 
 /**
@@ -190,11 +209,18 @@ export async function callAiWith<T>(
   task: AiTask,
   lang: string,
   input: Record<string, unknown>,
-  opts: { signal?: AbortSignal; model?: AiModelChoice } = {},
+  opts: { signal?: AbortSignal; model?: AiModelChoice; effort?: EffortLevel } = {},
 ): Promise<{ result: T; model: string }> {
-  const { signal, model } = opts;
+  const { signal, model, effort } = opts;
   const { data, error } = await supabase.functions.invoke('ai', {
-    body: { ws, task, lang, input, ...(model && model !== 'auto' ? { model } : {}) },
+    body: {
+      ws,
+      task,
+      lang,
+      input,
+      ...(model && model !== 'auto' ? { model } : {}),
+      ...(effort ? { effort } : {}),
+    },
     signal,
   });
   if (signal?.aborted) throw new AiRequestError('ABORTED');
