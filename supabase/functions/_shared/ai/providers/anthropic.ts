@@ -11,6 +11,8 @@ export interface TextRequest {
   system: string;
   messages: Array<{ role: 'user' | 'assistant'; content: unknown }>;
   schema?: Record<string, unknown> | null;
+  /** AGENT-01 §4.3 : effort choisi dans l'assistant ; « medium » par défaut. Haiku reste en effort faible. */
+  effort?: 'low' | 'medium' | 'high';
 }
 
 export type TextResult =
@@ -49,7 +51,7 @@ export async function text(
   const anthropic = client(key, opts.fetch);
   const call = opts.deadline ? { timeout: opts.deadline, maxRetries: 0 } : undefined;
   const output_config = {
-    effort: req.model === HAIKU ? ('low' as const) : ('medium' as const),
+    effort: req.model === HAIKU ? ('low' as const) : (req.effort ?? ('medium' as const)),
     ...(req.schema ? { format: { type: 'json_schema' as const, schema: req.schema } } : {}),
   };
   const base = { model: req.model, max_tokens: req.maxTokens, system: req.system, messages: req.messages };

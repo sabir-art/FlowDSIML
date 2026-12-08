@@ -14,7 +14,10 @@ import { CONSOLE_ACTIONS, consoleAction, type ProviderRow } from '../_shared/ai/
 import { FN_OF_TASK, FUNCTIONS, cutFeatures, resolve, type Fn } from '../_shared/ai/functions.ts';
 import {
   DEFAULT_RULES,
+  EFFORT_OF,
   autoMenuOf,
+  effortCap,
+  effortError,
   autoPickLevel,
   fallbackOf,
   menuOf,
@@ -117,11 +120,26 @@ async function assistantConfig(fresh = false) {
 async function assistantMenu(ws: string) {
   const c = await assistantConfig();
   const all = menuOf(c.rows, await keySet());
-  const { data } = await admin.from('workspaces').select('settings, created_at').eq('id', ws).maybeSingle();
-  const raw = (data?.settings as { ai?: { models?: unknown } } | null)?.ai?.models;
+  const { data } = await admin
+    .from('workspaces')
+    .select('settings, created_at, plan_code')
+    .eq('id', ws)
+    .maybeSingle();
+  const ai = (data?.settings as { ai?: { models?: unknown; agentEffortMax?: unknown } } | null)?.ai;
+  const raw = ai?.models;
   // Jamais réglée : les modèles proposés avant la création de l'espace (un nouveau arrive décoché)
   const chosen = Array.isArray(raw) ? (raw as string[]) : defaultChosen(c.rows, data?.created_at as string);
-  return { menu: workspaceMenu(all, chosen), all, chosen, rules: c.rules };
+  // AGENT-01 §4.3 : plafond d'effort, celui du plan, que l'espace ne peut que baisser (comme ai_reserve_run)
+  const { data: plan } = await admin
+    .from('plans')
+    .select('limits')
+    .eq('code', String(data?.plan_code ?? ''))
+    .maybeSingle();
+  const effort = effortCap(
+    (plan?.limits as { ai_agent_effort_max?: unknown } | null)?.ai_agent_effort_max,
+    ai?.agentEffortMax,
+  );
+  return { menu: workspaceMenu(all, chosen), all, chosen, rules: c.rules, effort };
 }
 
 /** Fonctions coupées tenues à jour pour les espaces (ai_cut), au plus une écriture par changement. */
@@ -522,7 +540,7 @@ Deno.serve(async (req) => {
   // L41 étape 4 : menu de l'assistant (modèles proposés par la Console, utilisables), sans quota
   if (body.action === 'assistant_models') {
     const a = await assistantMenu(ws);
-    return json(200, { result: { models: a.menu, all: a.all, chosen: a.chosen } });
+    return json(200, { result: { models: a.menu, all: a.all, chosen: a.chosen, effort: a.effort } });
   }
 
   if (
@@ -547,16 +565,21 @@ Deno.serve(async (req) => {
 
   // L41 étape 4 : assistant. Modèle demandé contrôlé contre le menu (403 MODEL), Auto selon les règles
   let assistantModel: string | null = null;
+  let assistantEffort: 'low' | 'medium' | 'high' | undefined;
   let asst: Awaited<ReturnType<typeof assistantMenu>> | null = null;
   if (parsed.task === 'assistant') {
     asst = await assistantMenu(ws);
     const want = requested(String(parsed.model), asst.menu);
     if (!want) return json(403, { error: 'MODEL' });
-    // L41 §4 (07/12) : sans effort choisi (assistant actuel, avant l'agent), Auto applique la règle Équilibré
+    // AGENT-01 §4.3 : niveau choisi (Équilibré par défaut), contrôlé contre le plafond et contre le modèle choisi
+    const level = parsed.effort ?? 'balanced';
+    const bad = effortError(level, asst.effort.cap, want.auto ? null : want.model);
+    if (bad) return json(bad === 'EFFORT' ? 403 : 400, { error: bad });
     assistantModel = want.auto
-      ? autoPickLevel(asst.rules, autoMenuOf(asst.menu, asst.all), 'balanced')
+      ? autoPickLevel(asst.rules, autoMenuOf(asst.menu, asst.all), level)
       : want.model;
     if (!assistantModel) return json(503, { error: 'UNAVAILABLE' });
+    assistantEffort = EFFORT_OF[level];
   }
 
   const blocked = await reserveOr(ws, uid, FEATURE_OF[parsed.task]);
@@ -565,7 +588,7 @@ Deno.serve(async (req) => {
   let prompt;
   try {
     prompt = assistantModel
-      ? { ...buildPrompt(parsed), model: assistantModel }
+      ? { ...buildPrompt(parsed), model: assistantModel, effort: assistantEffort }
       : applyModel(buildPrompt(parsed), parsed);
     // Modèle choisi dans la Console (ou repli d'un modèle retiré), sauf choix explicite dans l'assistant
     const m = resolved?.model;

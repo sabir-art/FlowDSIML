@@ -110,6 +110,15 @@ Deno.test('Anthropic : texte, JSON, jetons, refus et sortie illisible', async ()
   assertEquals(j.out, { a: 1 });
   const sent2 = await seen[1]!.clone().json();
   assertEquals([sent2.output_config.effort, sent2.fallbacks], ['medium', 'default']);
+  // AGENT-01 §4.3 : effort choisi dans l'assistant (Approfondi → high) ; Haiku reste en effort faible
+  await claude.text(
+    KEY,
+    { ...req, model: 'claude-opus-5-5', effort: 'high' },
+    { fetch: fake(200, () => ok('x'), seen) },
+  );
+  assertEquals((await seen[2]!.clone().json()).output_config.effort, 'high');
+  await claude.text(KEY, { ...req, effort: 'high' }, { fetch: fake(200, () => ok('x'), seen) });
+  assertEquals((await seen[3]!.clone().json()).output_config.effort, 'low');
   const bad = await claude.text(
     KEY,
     { ...req, schema: { type: 'object' } },

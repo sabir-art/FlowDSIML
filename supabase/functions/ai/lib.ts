@@ -168,6 +168,8 @@ export interface Request {
   redacted: number;
   /** Planche 3 : modèle demandé (assistant seulement ; « auto » sinon). */
   model: ModelChoice;
+  /** AGENT-01 §4.3 : niveau d'effort choisi dans l'assistant ; absent : Équilibré. */
+  effort?: 'fast' | 'balanced' | 'deep';
 }
 
 /** Valide la demande et masque tous les textes libres. */
@@ -181,6 +183,10 @@ export function parseRequest(body: Record<string, unknown>): Request {
   // l'assistant (403 MODEL) ; les anciens choix « sonnet » et « opus » restent acceptés
   if (model !== 'auto' && !(model in MODEL_CHOICES) && !/^[a-z]+(-[a-z0-9.]+)+$/.test(model))
     throw new AiError('BAD_MODEL');
+  // AGENT-01 §4.3 : niveau d'effort (assistant seulement), contrôlé ensuite contre le plafond (403 EFFORT)
+  const effort = task === 'assistant' && body.effort !== undefined ? body.effort : undefined;
+  if (effort !== undefined && effort !== 'fast' && effort !== 'balanced' && effort !== 'deep')
+    throw new AiError('BAD_EFFORT');
   const input = (body.input ?? {}) as Record<string, unknown>;
   let redacted = 0;
   const r = (s: string) => {
@@ -299,7 +305,7 @@ export function parseRequest(body: Record<string, unknown>): Request {
       break;
     }
   }
-  return { task, lang: l, payload, redacted, model };
+  return { task, lang: l, payload, redacted, model, ...(effort ? { effort } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -336,6 +342,8 @@ const TONE_TEXT: Record<string, string> = {
 
 export interface Prompt {
   model: string;
+  /** AGENT-01 §4.3 : effort envoyé au modèle (assistant) ; « medium » par défaut. */
+  effort?: 'low' | 'medium' | 'high';
   system: string;
   messages: Array<{ role: 'user' | 'assistant'; content: string }>;
   schema: Record<string, unknown> | null;

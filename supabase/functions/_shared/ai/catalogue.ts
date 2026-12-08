@@ -17,6 +17,11 @@ export interface ModelEntry {
   cost: 1 | 2 | 3;
   /** Date de retrait annoncée (AAAA-MM-JJ) : le modèle n'est plus proposé. */
   retired?: string;
+  /**
+   * AGENT-01 §4.3 : niveaux d'effort que le modèle prend (« fast », « balanced », « deep ») ; absent : tous.
+   * Un niveau absent est « Non disponible avec ce modèle » dans le menu de l'assistant.
+   */
+  levels?: Array<'fast' | 'balanced' | 'deep'>;
 }
 
 export const PROVIDERS: Array<{ id: Provider; label: string }> = [
@@ -33,6 +38,8 @@ export const CATALOGUE: ModelEntry[] = [
     capabilities: ['text', 'vision'],
     speed: 1,
     cost: 1,
+    // Toujours appelé en effort faible (adaptateur Anthropic) : Rapide seulement
+    levels: ['fast'],
   },
   {
     id: 'claude-sonnet-5-5',
