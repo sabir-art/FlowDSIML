@@ -984,13 +984,10 @@ function titleError(show: boolean) {
 
 /** Pages à envoyer, avec ce qui est gardé : données rétablies dans la copie, liens à réactiver. */
 function toSend(): SendPage[] {
-  // Sandbox v2 : texte lisible de toutes les copies (ce que la détection a laissé visible)
-  const readable =
-    kind === 'sandbox'
-      ? active()
-          .map((x) => readableText(x.html))
-          .join(' ')
-      : '';
+  // Texte lisible de toutes les copies (ce que la détection a laissé visible) ; D16 : toute capture est vivante
+  const readable = active()
+    .map((x) => readableText(x.html))
+    .join(' ');
   return active()
     .filter((p) => !p.tooBig)
     .map((p) => {
@@ -1007,21 +1004,21 @@ function toSend(): SendPage[] {
       // Lot B : ajouts de scripts tiers retirés, sauf ceux gardés
       const html = applyWidgets(restoredPii.html, widgets);
       const { piiOriginals: _local, live: raw, ...page } = p;
-      // Sandbox v2 : mêmes valeurs neutres que la copie (sauf les données gardées), choix Garder / Bloquer
-      const liveSend =
-        kind === 'sandbox' && raw
-          ? (() => {
-              const r = redactLive(raw, pairsOf(p.piiOriginals, new Set(pii)), readable);
-              return {
-                url: r.url,
-                html: r.html,
-                scripts: r.scripts.map((sc) => ({ ...sc, keep: keepOf(p, sc) })),
-                // D16 : modules importés, servis depuis la capture à la lecture
-                modules: r.modules,
-                responses: r.responses,
-              };
-            })()
-          : undefined;
+      // Enregistrement vivant (D16 : toute capture, guidée comprise) : mêmes valeurs neutres que la copie, sauf
+      // les données gardées ; tous les scripts gardés (le lecteur les exécute tous)
+      const liveSend = raw
+        ? (() => {
+            const r = redactLive(raw, pairsOf(p.piiOriginals, new Set(pii)), readable);
+            return {
+              url: r.url,
+              html: r.html,
+              scripts: r.scripts.map((sc) => ({ ...sc, keep: true })),
+              // D16 : modules importés, servis depuis la capture à la lecture
+              modules: r.modules,
+              responses: r.responses,
+            };
+          })()
+        : undefined;
       return {
         ...page,
         liveSend,

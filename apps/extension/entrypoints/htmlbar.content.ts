@@ -4,7 +4,7 @@ import { themeHost } from '@/lib/appearance';
 import { stableSelector } from '@flowdsiml/core';
 import { defaultHotspotTitle, elementLabel, hotspotRect } from '@/lib/geometry';
 import { labelText } from '@/lib/labelText';
-import { captureHtml, pageSource } from '@/lib/htmlCapture';
+import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
 import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
 import type { HtmlBarRequest } from '@/lib/messages';
@@ -134,7 +134,7 @@ export default defineContentScript({
 
     // L49 §6 : mention d'autorisation au lancement (avant la première page), lisible 10 s
 
-    // Sandbox v2 : réponses relevées par l'enregistreur de la page (nom d'évènement posé par le service)
+    // Réponses relevées par l'enregistreur de la page (nom d'évènement posé par le service)
     const liveEvent = (window as unknown as { __fdLiveEvent?: string }).__fdLiveEvent;
     const live = liveEvent ? listenLive(liveEvent) : null;
 
@@ -148,10 +148,12 @@ export default defineContentScript({
       try {
         const c = await captureHtml(async (url, kind) => send<string>({ type: 'fd:fetch-asset', url, kind }));
         if (c.tooBig) return flash(s.htmlTooBig, true);
-        // Sandbox v2 : enregistrement vivant à côté de la copie (sans source lisible, la copie reste seule)
+        // Enregistrement vivant à côté de la copie, démos guidées comprises (D16) ; sans source lisible, la copie
+        // reste seule
         if (live) {
           const raw = await collectLive({
-            source: await pageSource(),
+            // Route d'une application à page unique : source du document chargé (D16)
+            source: await pageSource(documentUrl()),
             pageUrl: location.href,
             recorded: live.take(),
             earlier: earlierReads(),

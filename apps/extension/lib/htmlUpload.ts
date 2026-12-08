@@ -178,10 +178,10 @@ export async function sendHtml(
       p.url,
       p.security,
     );
-    const live =
-      target.kind === 'sandbox' && p.liveSend
-        ? await ingestLive(s.session.access_token, target.workspaceId, demoId, path, p.liveSend)
-        : null;
+    // D16 : enregistrement vivant pour toute capture HTML, démo guidée comprise
+    const live = p.liveSend
+      ? await ingestLive(s.session.access_token, target.workspaceId, demoId, path, p.liveSend)
+      : null;
     const ops: HtmlOp[] = [];
     const next = stepIds[i + 1];
     // Page vivante : la page réagit elle-même à ses clics et ses vrais liens mènent aux pages capturées ;
