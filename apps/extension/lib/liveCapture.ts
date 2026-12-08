@@ -307,7 +307,13 @@ export type Pair = readonly [string, string];
 const jsonEscaped = (s: string) => JSON.stringify(s).slice(1, -1);
 
 /** Remplace dans un texte les valeurs de la copie inerte, puis les motifs sûrs (e-mail, téléphone, IBAN, NIR). */
-function redactText(text: string, pairs: readonly Pair[], count: { n: number }): string {
+/** Compteur des remplacements, et valeurs que l'auteur a gardées (jamais remplacées, même détectées). */
+interface Redaction {
+  n: number;
+  keep: ReadonlySet<string>;
+}
+
+function redactText(text: string, pairs: readonly Pair[], count: Redaction): string {
   let out = text;
   for (const [orig, masked] of pairs) {
     if (orig.length < 3 || !out.includes(orig)) continue;
@@ -315,7 +321,11 @@ function redactText(text: string, pairs: readonly Pair[], count: { n: number }):
     out = out.split(orig).join(masked);
   }
   const hits = matchText(out).filter(
-    (m) => m.type !== 'name' && m.type !== 'address' && m.type !== 'birthdate',
+    (m) =>
+      m.type !== 'name' &&
+      m.type !== 'address' &&
+      m.type !== 'birthdate' &&
+      !count.keep.has(out.slice(m.start, m.end).trim()),
   );
   for (const m of [...hits].reverse()) {
     out = out.slice(0, m.start) + neutralText(out.slice(m.start, m.end)) + out.slice(m.end);
@@ -329,14 +339,14 @@ function redactJson(
   v: unknown,
   key: string,
   pairs: readonly Pair[],
-  count: { n: number },
+  count: Redaction,
   readable: string,
 ): unknown {
   if (typeof v === 'string') {
     const type = labelType(key);
     // Une valeur que la copie inerte affiche telle quelle (jugée non personnelle dans son contexte) reste
     // lisible : la démo rejouée montre ce que montre la copie
-    const shown = v.trim().length >= 3 && readable.includes(v.trim());
+    const shown = (v.trim().length >= 3 && readable.includes(v.trim())) || count.keep.has(v.trim());
     if (type && !shown && plausibleValue(type, v, { single: true })) {
       count.n++;
       return neutralText(v);
@@ -360,8 +370,10 @@ export function redactLive(
   pairs: readonly Pair[],
   /** Texte lisible des copies inertes de la capture (valeurs que la détection a laissées). */
   readable = '',
+  /** Valeurs que l'auteur a gardées (« Garder ») : la détection automatique ne les remplace pas non plus. */
+  kept: readonly string[] = [],
 ): LiveRaw & { piiReplaced: number } {
-  const count = { n: 0 };
+  const count: Redaction = { n: 0, keep: new Set(kept.map((x) => x.trim()).filter((x) => x.length >= 3)) };
   // Document : les paires sont cherchées telles quelles et sous leur forme échappée en HTML
   const htmlPairs: Pair[] = pairs.flatMap(([o, m]) => {
     const e = o.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -408,6 +420,16 @@ export function readableText(html: string): string {
 }
 
 /** Paires de la copie inerte (piiOriginals), hors valeurs gardées par l'auteur. */
+/** Valeurs d'origine des données que l'auteur a gardées (pour redactLive). */
+export function keptValues(
+  originals: Record<string, { original?: string; texts?: string[] }> | undefined,
+  kept: ReadonlySet<string>,
+): string[] {
+  return Object.entries(originals ?? {}).flatMap(([id, o]) =>
+    kept.has(id) ? [...(o.original ? [o.original] : []), ...(o.texts ?? [])] : [],
+  );
+}
+
 export function pairsOf(
   originals: Record<string, { original?: string; masked?: string; texts?: string[] }> | undefined,
   kept: ReadonlySet<string> = new Set(),
