@@ -26,19 +26,6 @@ interface AsstState {
   rules: Record<Rule, string>;
 }
 /**
- * Aperçu : libellés génériques tant que le client n'a pas répondu (AGENT-01, question 4). Un libellé par modèle
- * (maquette, état B : « Modèle standard » et « Modèle léger » restent quand Opus n'est plus proposé).
- */
-const genericOf = (model: string) =>
-  /sonnet/.test(model)
-    ? 'standard'
-    : /opus/.test(model)
-      ? 'advanced'
-      : /haiku/.test(model)
-        ? 'light'
-        : 'other';
-
-/**
  * Spec UX §4 : modèles proposés dans l'assistant (ordre, case Proposer, étiquette), règles d'« Auto » par niveau
  * d'effort (maquette l41-auto-par-niveau) et aperçu du menu « Modèle et effort » tel que les utilisateurs le voient,
  * mis à jour en direct. Au moins un modèle coché.
@@ -263,8 +250,9 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
           <p className="console-ai-preview__t" id="ai-prev-t">
             {t('console.ai.preview')}
           </p>
-          {/* Menu « Modèle et effort » de l'assistant : section Modèle (Auto, puis les modèles proposés, en libellés
-              génériques), section Effort (Équilibré par défaut) */}
+          {/* Menu « Modèle et effort » de l'assistant : section Modèle (Auto, puis les modèles proposés, sous leur vrai
+              nom et avec l'aide du menu de l'assistant : AGENT-01 §4.3, réponse du client du 08/12), section Effort
+              (Équilibré par défaut) */}
           <div className="console-ai-pv" role="group" aria-labelledby="ai-prev-t">
             <p className="console-ai-pv__h">{t('console.ai.previewModel')}</p>
             <div className="console-ai-pv__i is-on">
@@ -280,8 +268,10 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
             {checked.map((m) => (
               <div key={m.model} className="console-ai-pv__i">
                 <span className="console-ai-pv__tx">
-                  <b>{t(`console.ai.generic.${genericOf(m.model)}`)}</b>
-                  <small>{t('console.ai.genericSub')}</small>
+                  <b>{m.label}</b>
+                  {t(`ai.model.help.${m.model}`, { defaultValue: '' }) && (
+                    <small>{t(`ai.model.help.${m.model}`)}</small>
+                  )}
                 </span>
               </div>
             ))}

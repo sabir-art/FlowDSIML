@@ -6420,7 +6420,7 @@
       "nextInList": "Next in the list",
       "autoHelp": "Each answer shows the chosen setting (“Auto” or the model name), never the model used behind the scenes.",
       "preview": "Menu preview in the editor",
-      "previewHelp": "Generic names until the client answers (AGENT-01, question 4).",
+      "previewHelp": "As members of the workspace see it in the assistant.",
       "notProposed": "{{name}} (not proposed)",
       "ruleNotProposed": "Not offered: Auto uses {{model}}",
       "attentionRules_one": "1 Auto rule points to a model that is no longer offered: {{list}}.",
@@ -6441,14 +6441,7 @@
       "autoNoEffort": "With no effort chosen (current assistant, before the agent), Auto applies the Balanced rule.",
       "previewModel": "Model",
       "previewEffort": "Effort",
-      "previewAuto": "Picks the model based on effort",
-      "generic": {
-        "standard": "Standard model",
-        "advanced": "Advanced model",
-        "light": "Light model",
-        "other": "Other model"
-      },
-      "genericSub": "Name set in the Console"
+      "previewAuto": "Picks the model based on effort"
     }
   },
   "news": {
