@@ -37,6 +37,12 @@ export interface SaveQueue<T extends string = string> {
 
 /** Délais des nouveaux essais après un échec ; le dernier se répète. */
 export const RETRY_DELAYS_MS = [5000, 15000, 30000];
+/**
+ * Échecs de suite à partir desquels l'échec est définitif pour la personne (décision du chef, 08/12) : l'écriture
+ * puis 3 nouveaux essais automatiques ratés (à 5 s, 20 s et 50 s). Avant, l'état « nouvel essai automatique »
+ * suffit ; ensuite, bandeau et « Réessayer ». Les essais continuent toutes les 30 s.
+ */
+export const GIVE_UP_AFTER = 4;
 
 const keyOf = (table: string, id: string) => `${table}:${id}`;
 
@@ -52,7 +58,8 @@ export function requeue<T extends string>(file: Map<string, Pending<T>>, failed:
 export function createSaveQueue<T extends string>(opts: {
   write: (item: Pending<T>) => Promise<void>;
   onState?: (s: SaveState) => void;
-  onError?: (e: unknown) => void;
+  /** Écriture refusée ; `failures` : échecs de suite, celui-ci compris (définitif à partir de GIVE_UP_AFTER). */
+  onError?: (e: unknown, failures: number) => void;
   retryDelays?: number[];
 }): SaveQueue<T> {
   const file = new Map<string, Pending<T>>();
@@ -76,12 +83,12 @@ export function createSaveQueue<T extends string>(opts: {
         await opts.write(items[i]!);
       } catch (e) {
         requeue(file, items.slice(i));
-        opts.onError?.(e);
+        failures++;
+        opts.onError?.(e, failures);
         opts.onState?.('error');
         stopRetry();
         if (delays.length && !disposed) {
-          const wait = delays[Math.min(failures, delays.length - 1)]!;
-          failures++;
+          const wait = delays[Math.min(failures - 1, delays.length - 1)]!;
           retry = setTimeout(() => {
             retry = undefined;
             void queue.flush();

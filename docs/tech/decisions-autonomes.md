@@ -1668,3 +1668,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   seulement : plus d'anneau sombre après le liseré. Les rendus clairs (Médaillon, Aura, Nacre) ne sont pas touchés.
 - **Mesure** (e2e `orbe-fond-sombre`) : au-delà de 1,1 × le bord du liseré, aucun pixel plus sombre que le fond
   (tolérance 3/255), sur le fond de l'app, #000 et #2a2b31 ; vérifiée en échec sur l'ancien code.
+
+## 08/12 · Bandeau d'erreur de l'éditeur à l'échec définitif seulement (recette UX, décision du chef)
+
+- **Échec définitif** : après l'écriture et 3 nouveaux essais automatiques ratés (5 s, 20 s, 50 s), soit
+  `GIVE_UP_AFTER = 4` échecs de suite dans `saveQueue.ts`. Avant, l'en-tête « Non enregistré · nouvel essai
+  automatique » suffit : pas de bandeau rouge. Ensuite, bandeau et « Réessayer » ; les essais toutes les 30 s
+  continuent, et le premier qui passe efface le bandeau seul.
+- **Seulement les écritures de la file** : une action refusée sans nouvel essai automatique (structure, RPC) garde son
+  bandeau immédiat, comme avant.
+- **Carte de l'assistant** : orange pendant les essais automatiques, puis « Non enregistré » en rouge avec
+  « Réessayer » à l'échec définitif (même seuil).
+- **e2e à horloge simulée** (`page.clock`) : `enregistrement-echec`, sans attente réelle de 50 s.

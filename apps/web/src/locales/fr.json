@@ -2476,7 +2476,8 @@
       "tip": "Glisser pour élargir · double-clic : largeur par défaut",
       "widen": "Élargir le panneau",
       "reset": "Largeur par défaut"
-    }
+    },
+    "saveRetry": "Réessayer"
   },
   "status": {
     "draft": "Brouillon",
@@ -7305,9 +7306,11 @@
       "save": {
         "saving": "Enregistrement…",
         "saved": "Enregistré",
-        "retry": "Non enregistré · nouvel essai automatique"
+        "retry": "Non enregistré · nouvel essai automatique",
+        "failed": "Non enregistré"
       },
-      "fieldOf": "{{field}} :"
+      "fieldOf": "{{field}} :",
+      "retry": "Réessayer"
     },
     "history": {
       "set_texts": "Textes réécrits",

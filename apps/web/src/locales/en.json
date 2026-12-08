@@ -2476,7 +2476,8 @@
       "tip": "Drag to resize · double-click: default width",
       "widen": "Widen the panel",
       "reset": "Default width"
-    }
+    },
+    "saveRetry": "Try again"
   },
   "status": {
     "draft": "Draft",
@@ -7305,9 +7306,11 @@
       "save": {
         "saving": "Saving…",
         "saved": "Saved",
-        "retry": "Not saved · retrying automatically"
+        "retry": "Not saved · retrying automatically",
+        "failed": "Not saved"
       },
-      "fieldOf": "{{field}}:"
+      "fieldOf": "{{field}}:",
+      "retry": "Try again"
     },
     "history": {
       "set_texts": "Texts rewritten",

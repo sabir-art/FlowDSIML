@@ -110,7 +110,21 @@ export function QuizEditorPage() {
       </header>
       {editor.lastError != null && (
         <div style={{ padding: '0 16px' }}>
-          <Alert kind="error">{errorMessage(t, editor.lastError)}</Alert>
+          <Alert kind="error">
+            {errorMessage(t, editor.lastError)}
+            {editor.saveGaveUp && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => void editor.retrySave()}
+                >
+                  {t('editor.saveRetry')}
+                </button>
+              </>
+            )}
+          </Alert>
         </div>
       )}
       <div className="quiz-body">

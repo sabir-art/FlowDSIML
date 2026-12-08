@@ -145,6 +145,8 @@ export function AgentPanel({
   const lastAsk = [...view.items].reverse().find((it) => it.kind === 'user');
   const actions = {
     labelOf,
+    gaveUp: editor.saveGaveUp,
+    retry: () => void editorRef.current.retrySave(),
     decide,
     undo: (rows: ActRow[]) => void undo(rows),
     toggleLine: (cardId: string, line: number) =>
@@ -365,6 +367,8 @@ function AgentItem({
   onOther: () => void;
   actions: {
     labelOf: (key: string) => string | undefined;
+    gaveUp: boolean;
+    retry: () => void;
     decide: (cardId: string, d: Decision) => void;
     undo: (rows: ActRow[]) => void;
     toggleLine: (cardId: string, line: number) => void;
@@ -449,7 +453,14 @@ function AgentItem({
       );
     case 'act':
       return (
-        <ActCard item={item} labelOf={actions.labelOf} onDecide={actions.decide} onUndo={actions.undo} />
+        <ActCard
+          item={item}
+          labelOf={actions.labelOf}
+          gaveUp={actions.gaveUp}
+          onRetry={actions.retry}
+          onDecide={actions.decide}
+          onUndo={actions.undo}
+        />
       );
     case 'stopped':
       return <p className="ai-ag-note">{t('agent.stopped')}</p>;
