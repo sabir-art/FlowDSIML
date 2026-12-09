@@ -174,6 +174,16 @@ const stateOf = () => {
     live() === 3 && (await listed()) === 3 && JSON.stringify(order) === '["Écran 1","Écran 2","Merci !"]',
     `Tout annuler : les étapes reviennent à leur place (${JSON.stringify(order)})`,
   );
+  // Faite puis annulée : « Annulée » en clair avec l'icône d'annulation, le libellé barré léger
+  const undone = panel.locator('.ai-ag-act').last();
+  ok(
+    (await undone.locator('.ai-ag-st.is-cancelled svg').count()) === 1 &&
+      (await undone
+        .locator('.ai-ag-st.is-cancelled')
+        .evaluate((e) => getComputedStyle(e).textDecorationLine)) === 'none' &&
+      (await undone.locator('s.ai-ag-act__struck').innerText()) === '2 étapes supprimées',
+    'annulée : état en clair avec son icône, « 2 étapes supprimées » barré',
+  );
 
   // ===== 4. « oui, supprime tout » : la fenêtre s'ouvre, Échap annule, rien n'est supprimé =====
   const calls1 = state.agentCalls.length;
