@@ -10,6 +10,7 @@ import {
   patchRow,
   planLines,
   reduce,
+  retrying,
   sending,
   type AgentView,
 } from './agentRun';
@@ -66,6 +67,8 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   /** Question en attente : contenu du tour qui l'a posée et jeton de la demande. */
   const pending = useRef<{ content: agent.ContentBlock[]; run?: string } | null>(null);
   const ctrl = useRef<AbortController | null>(null);
+  /** Jeton du tour en cours : « Réessayer » reprend la demande là où elle a échoué. */
+  const lastRun = useRef<string | undefined>(undefined);
   /** Cartes qui attendent la personne (plan, « Appliquer » / « Ignorer »). */
   const waiters = useRef(new Map<string, (d: Decision) => void>());
   /** Outils des lignes du plan lancé, consommés une à une (miroir du contrôle du serveur, §3.1). */
@@ -183,6 +186,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
       ctrl.current = c;
       history.current = [...history.current, first];
       let token = run;
+      lastRun.current = run;
       for (let turn = 0; turn < MAX_TURNS && !c.signal.aborted; turn++) {
         const relayed = new Set<string>();
         const refused = new Set<string>();
@@ -215,6 +219,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         history.current = [...history.current, ...(d.prior ?? []), { role: 'assistant', content: d.content }];
         if (d.stopReason !== 'tool_use' || !d.run) return;
         token = d.run;
+        lastRun.current = token;
         const uses = d.content.filter((b) => b.type === 'tool_use') as Use[];
         // Question de précision : la suite attend la réponse de la personne
         if (uses.some((u) => u.name === 'ask_user')) {
@@ -257,6 +262,18 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
     [loop],
   );
 
+  /**
+   * « Réessayer » (refus et erreurs §4) : le dernier message envoyé repart tel quel, avec le même modèle et le même
+   * effort ; il est retiré de l'historique puis renvoyé, jamais doublé. Sans message en attente de réponse : rien.
+   */
+  const retry = useCallback(() => {
+    const last = history.current[history.current.length - 1];
+    if (!last || last.role !== 'user') return;
+    history.current = history.current.slice(0, -1);
+    setView((v) => retrying(v));
+    void loop(last, lastRun.current);
+  }, [loop]);
+
   const stop = useCallback(() => {
     if (!ctrl.current || ctrl.current.signal.aborted) return;
     ctrl.current.abort();
@@ -288,5 +305,5 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
     apply({ type: 'stopped', after: 0, total: 0 });
   }, [apply]);
 
-  return { view, setView, send, stop, decide, asking: () => pending.current !== null };
+  return { view, setView, send, retry, stop, decide, asking: () => pending.current !== null };
 }

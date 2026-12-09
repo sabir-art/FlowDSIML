@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, FileText, History, Search, Sparkles, TriangleAlert, Undo2 } from 'lucide-react';
+import { BookOpen, FileText, History, Search, Sparkles, Undo2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { OrbState } from '@flowdsiml/orb';
 import { agent as core, type agent } from '@flowdsiml/core';
@@ -13,6 +13,8 @@ import { aiBlock, useAiStatus, useAssistantMenu } from '../lib/ai';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
 import { ModelEffortMenu } from './ModelEffortMenu';
+import { AgentNote } from './AgentNote';
+import { noteOf } from './agentNotes';
 import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
@@ -138,7 +140,7 @@ export function AgentPanel({
     }),
     [user],
   );
-  const { view, setView, send, stop, decide } = useAgentRun(
+  const { view, setView, send, retry, stop, decide } = useAgentRun(
     { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot, exec },
     onEvent,
   );
@@ -182,6 +184,15 @@ export function AgentPanel({
     labelOf,
     gaveUp: editor.saveGaveUp,
     retry: () => void editorRef.current.retrySave(),
+    auto: model === 'auto',
+    resend: () => {
+      if (view.busy || cut) return;
+      setOrb('receiving');
+      retry();
+    },
+    // « Changer de modèle » ouvre « Modèle et effort » du composeur (aucune navigation)
+    pickModel: () =>
+      document.querySelector<HTMLButtonElement>('[data-tool-panel="assistant"] .aim-pill')?.click(),
     decide,
     undo: (rows: ActRow[]) => void undo(rows),
     toggleLine: (cardId: string, line: number) =>
@@ -284,6 +295,7 @@ export function AgentPanel({
             onOther={() => input.current?.focus()}
             actions={actions}
             busy={view.busy}
+            last={i === view.items.length - 1}
           />
         ))}
       </div>
@@ -425,6 +437,7 @@ function AgentItem({
   onOther,
   actions,
   busy,
+  last,
 }: {
   item: Item;
   mention: string;
@@ -439,10 +452,16 @@ function AgentItem({
     undo: (rows: ActRow[]) => void;
     toggleLine: (cardId: string, line: number) => void;
     editRequest: () => void;
+    /** Modèle choisi par Auto : la note d'un modèle indisponible n'offre pas « Changer de modèle ». */
+    auto: boolean;
+    resend: () => void;
+    pickModel: () => void;
   };
   busy: boolean;
+  /** Dernier élément du journal : seule la dernière note d'erreur peut relancer la demande. */
+  last: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   switch (item.kind) {
     case 'user':
       return (
@@ -532,10 +551,11 @@ function AgentItem({
       return <p className="ai-ag-note">{t('agent.stopped')}</p>;
     case 'error':
       return (
-        <p className="ai-ag-error">
-          <TriangleAlert aria-hidden="true" />
-          {t(`agent.error.${item.code}`, { defaultValue: t('agent.error.generic') })}
-        </p>
+        <AgentNote
+          note={noteOf(item.code, { auto: actions.auto, lang: i18n.language })}
+          onRetry={last ? actions.resend : undefined}
+          onModel={actions.pickModel}
+        />
       );
   }
 }

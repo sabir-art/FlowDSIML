@@ -7406,6 +7406,58 @@
       "set_question": "Question changed",
       "add_questions_one": "Question added",
       "add_questions_other": "Questions added"
+    },
+    "note": {
+      "NETWORK": {
+        "title": "Connection lost.",
+        "body": "Check your network, then try again. Nothing was changed."
+      },
+      "UNAVAILABLE": {
+        "title": "The chosen model is unavailable right now.",
+        "body": "Try again, or choose another model."
+      },
+      "autoFailed": {
+        "title": "The assistant couldn’t respond.",
+        "body": "Try again in a moment."
+      },
+      "RUN_EXPIRED": {
+        "title": "This request has expired.",
+        "body": "Ask your question again."
+      },
+      "AI_QUOTA_USER": {
+        "title": "You’ve reached your daily limit.",
+        "body": "It resets tomorrow at 00:00. Your conversations and changes are kept."
+      },
+      "AI_QUOTA_WORKSPACE": {
+        "title": "The workspace’s assistant quota is used up for this month.",
+        "body": "It resets on 1 {{month}}. The owner can increase it."
+      },
+      "RATE_LIMIT": {
+        "title": "Too many requests in a short time.",
+        "body": "Try again in a minute."
+      },
+      "RUN_ACTIVE": {
+        "title": "Another request is already running.",
+        "body": "Wait for it to finish or stop it."
+      },
+      "RUN_LIMIT": {
+        "title": "This request has reached its limit.",
+        "body": "What’s done is kept. Ask a new question to continue."
+      },
+      "AI_DISABLED": {
+        "title": "The assistant is turned off for this workspace.",
+        "body": "A workspace admin can turn it back on in Settings › AI assistance."
+      },
+      "OUT_OF_SCOPE": {
+        "title": "I only work on the open demo.",
+        "body": "Open the other demo, then reopen the assistant."
+      },
+      "EFFORT": {
+        "title": "This effort level isn’t available.",
+        "body": "Choose another one in “Model and effort”."
+      },
+      "retry": "Try again",
+      "model": "Change model"
     }
   },
   "history": {

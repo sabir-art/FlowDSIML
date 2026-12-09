@@ -38,8 +38,7 @@
 }
 .ai-ag-note svg,
 .ai-ag-source svg,
-.ai-ag-card svg,
-.ai-ag-error svg {
+.ai-ag-card svg {
   flex: none;
   width: 14px;
   height: 14px;
@@ -73,16 +72,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-/* ---- Erreur : phrase de l'i18n, jamais le texte du fournisseur ---- */
-.ai-ag-error {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--fd-color-danger);
 }
 
 /* ---- Bouclier (§4.4) : bouton icône de 32 px, zone de clic de 40 px ---- */
@@ -369,4 +358,65 @@
   padding: 2px 8px;
   border: 1px solid var(--fd-color-border-strong);
   font-size: 12px;
+}
+
+/* Note d'erreur du journal (maquette agent-01-refus) : tuile d'icône, phrase en gras, explication, boutons */
+.ai-ag-nt {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--fd-radius-md);
+  border: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+  font-size: 13px;
+}
+.ai-ag-ni {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ai-ag-ni svg {
+  width: 16px;
+  height: 16px;
+}
+.ai-ag-nt.neu .ai-ag-ni {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-nt.att .ai-ag-ni {
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+}
+.ai-ag-nt.dng .ai-ag-ni {
+  background: var(--fd-color-danger-soft);
+  color: var(--fd-color-danger);
+}
+.ai-ag-nx {
+  flex: 1;
+  min-width: 0;
+}
+.ai-ag-nx b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ai-ag-nx p {
+  margin: 3px 0 0;
+  color: var(--fd-color-text-muted);
+  line-height: 1.45;
+}
+.ai-ag-na {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+/* Boutons secondaires de 28 px (spec refus et erreurs §1) */
+.ai-ag-na .btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
 }
