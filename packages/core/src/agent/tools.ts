@@ -92,6 +92,9 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'delete_hotspots',
   'delete_chapter',
   'delete_questions',
+  // C2 : publication (parcours du bouton « Publier » de l'éditeur, avec son avertissement RGPD)
+  'publish_demo',
+  'unpublish_demo',
 ]);
 
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
@@ -253,7 +256,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'check_demo',
     zone: 'editor.links',
     base: 'L',
-    status: 'ready',
+    status: 'later',
+    path: 'editor.publish',
     description: '« Vérifier » : liens morts, étapes inaccessibles.',
     schema: none,
   }),
@@ -261,7 +265,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'get_publish_diff',
     zone: 'publish',
     base: 'L',
-    status: 'ready',
+    status: 'later',
+    path: 'editor.publish',
     description: 'Différences avec la version en ligne.',
     schema: none,
   }),

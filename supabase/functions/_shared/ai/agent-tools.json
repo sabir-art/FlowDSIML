@@ -310,7 +310,7 @@
       "name": "check_demo",
       "zone": "editor.links",
       "base": "L",
-      "status": "ready",
+      "status": "later",
       "description": "« Vérifier » : liens morts, étapes inaccessibles.",
       "input_schema": {
         "type": "object",
@@ -323,7 +323,7 @@
       "name": "get_publish_diff",
       "zone": "publish",
       "base": "L",
-      "status": "ready",
+      "status": "later",
       "description": "Différences avec la version en ligne.",
       "input_schema": {
         "type": "object",
@@ -1834,7 +1834,9 @@
     "delete_chapter",
     "delete_hotspots",
     "delete_questions",
-    "delete_steps"
+    "delete_steps",
+    "publish_demo",
+    "unpublish_demo"
   ],
   "expectedDeclared": {
     "ask": [
@@ -1842,7 +1844,6 @@
       "add_questions",
       "add_step",
       "ask_user",
-      "check_demo",
       "create_share_link",
       "delete_chapter",
       "delete_hotspots",
@@ -1855,7 +1856,6 @@
       "get_comments_summary",
       "get_demo_outline",
       "get_leads_summary",
-      "get_publish_diff",
       "get_settings",
       "get_step",
       "get_visitors_summary",
@@ -1887,7 +1887,6 @@
       "add_questions",
       "add_step",
       "ask_user",
-      "check_demo",
       "create_share_link",
       "delete_chapter",
       "delete_hotspots",
@@ -1900,7 +1899,6 @@
       "get_comments_summary",
       "get_demo_outline",
       "get_leads_summary",
-      "get_publish_diff",
       "get_settings",
       "get_step",
       "get_visitors_summary",
@@ -1929,13 +1927,11 @@
     ],
     "read": [
       "ask_user",
-      "check_demo",
       "flag_content_instruction",
       "get_analytics_summary",
       "get_comments_summary",
       "get_demo_outline",
       "get_leads_summary",
-      "get_publish_diff",
       "get_settings",
       "get_step",
       "get_visitors_summary",
