@@ -7275,7 +7275,8 @@
       "get_settings": "Réglages de la démo",
       "check_demo": "Vérification de la démo",
       "get_publish_diff": "Différences avec la version en ligne",
-      "list_media": "Médiathèque"
+      "list_media": "Médiathèque",
+      "list_share_links": "Lecture des liens de partage"
     },
     "mode": {
       "pick": "Mode : {{mode}}",

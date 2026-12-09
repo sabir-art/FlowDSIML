@@ -238,6 +238,8 @@ function script(body) {
   );
 
   const said = plain(await panel.locator('.ai-as-msg').last().innerText());
+  const reading = plain(await panel.locator('.ai-ag-card').last().innerText());
+  ok(reading.startsWith('Lecture des liens de partage'), `ligne de lecture (« ${reading} »)`);
   ok(
     said.includes(`« Équipe vente » (…${made.token.slice(-4)})`) &&
       said.includes('le lien du 3 déc. 2026 (…k3f9)'),
