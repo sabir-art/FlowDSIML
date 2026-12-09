@@ -102,3 +102,26 @@ Le ton s'adapte au moment :
 | Limite atteinte | Vous avez atteint la limite de 5 démos publiées | You've reached the limit of 5 published demos |
 
 Les textes de démo par défaut (bulle d'exemple, écran de fin) servent de **modèles**. L'éditeur les présente comme des placeholders modifiables, et non comme du contenu publié tel quel.
+
+## 6. Brouillons en attente de décision du propriétaire (09/12)
+
+Pas de nouveau texte : les deux options recommandées réutilisent des clés existantes. Détail dans `propositions/decisions-proprietaire-2026-12-09/`.
+
+**Popup de l'extension, option A** (`apps/extension/lib/frStrings.ts` et `enStrings.ts`)
+
+| Clé | FR | EN |
+|---|---|---|
+| `helpTab` | Aide (nouvel onglet) | Help (new tab) |
+| `prefsTitle` | Réglages de capture | Capture settings |
+| `more` | Plus d'options | More options |
+| `versionLine` | Version {{v}} | Version {{v}} |
+
+**Orbe, option A** : textes d'état déjà annoncés, dans `apps/web/src/locales`
+
+| Clé | FR | EN |
+|---|---|---|
+| `agent.act.running.translate_texts` | Traduction des textes… | Translating the texts… |
+| `agent.act.running.replace_capture` | Remplacement de la capture… | Replacing the capture… |
+| `agent.act.running.generate_voice` | Génération de la voix off… | Generating the voice-over… |
+| `agent.voice.progressLabel` | Génération de la voix off | Voice-over generation |
+| `agent.voice.progress` | {{n}} sur {{total}} · environ {{d}} | {{n}} of {{total}} · about {{d}} |
