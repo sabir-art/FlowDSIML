@@ -796,6 +796,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-lien.e2e.cjs | tee /tmp/e2e-agent-lien.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-lien.log
+      - name: Éditeur P1-2, étapes depuis une autre démo (720 px, lecture seule, copie tout ou rien, liens)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/depuis-demo.e2e.cjs | tee /tmp/e2e-depuis-demo.log
+          ! grep -q '^NOT OK' /tmp/e2e-depuis-demo.log
       - name: Résumé des différences avant publication (première publication, détail replié, aucune modification, erreur)
         if: always()
         run: |
