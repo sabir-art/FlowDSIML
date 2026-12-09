@@ -149,28 +149,39 @@ function ClassicAssistant({
     );
 
   const send = async (text: string) => {
-    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
-    const s = await ready();
     const q = text.trim();
-    if (!q || busy) return;
-    // L48-B §5 : quota du mois épuisé, « Limite atteinte » ; la demande reste dans le champ
-    if (quotaGate.gate('assistant', s)) return;
-    const b = aiBlock(s, 'assistant');
+    // Un seul envoi : un 2e Entrée pendant l'attente du statut ne relance rien (L30 §0 7 bis)
+    if (!q || busy || ctrl.current) return;
+    const before = msgs;
     const history = [...msgs, { role: 'user', text: q } as Msg];
     setMsgs(history);
     setDraft('');
     input.current?.focus();
-    if (b) {
-      orbTo('error');
-      return setMsgs((m) => [...m, { role: 'error', text: blockText(b, s) }]);
-    }
-    const fields = demoFields(editor);
-    const nOf = new Map(fields.map((f) => [f.id, f.n]));
-    ctrl.current?.abort();
+    // L30 §0 7 bis : état « en cours » dès l'envoi, puis attente du statut (null : erreur, le serveur décide)
     const c = new AbortController();
     ctrl.current = c;
     setBusy(true);
     orbTo('receiving', { s: 'thinking', ms: 400 });
+    const s = await ready();
+    const stop = (orb: OrbState) => {
+      if (ctrl.current === c) ctrl.current = null;
+      setBusy(false);
+      orbTo(orb);
+    };
+    if (c.signal.aborted) return stop('stopped');
+    // L48-B §5 : quota du mois épuisé, « Limite atteinte » ; la demande revient dans le champ
+    if (s && quotaGate.gate('assistant', s)) {
+      setMsgs(before);
+      setDraft(q);
+      return stop('stopped');
+    }
+    const b = s && aiBlock(s, 'assistant');
+    if (b) {
+      stop('error');
+      return setMsgs((m) => [...m, { role: 'error', text: blockText(b, s) }]);
+    }
+    const fields = demoFields(editor);
+    const nOf = new Map(fields.map((f) => [f.id, f.n]));
     try {
       const { result: r } = await callAiWith<{
         text: string;
@@ -217,11 +228,15 @@ function ClassicAssistant({
           ? blockText('userQuota', s)
           : e instanceof AiRequestError && e.code === 'UNAVAILABLE'
             ? blockText('unavailable', status)
-            : e instanceof AiRequestError && (e.code === 'EFFORT' || e.code === 'EFFORT_MODEL')
-              ? t('ai.effort.refused')
-              : t('ai.error');
+            : // 7 ter : statut inconnu au départ, le refus du serveur décide du message
+              e instanceof AiRequestError && e.code === 'AI_DISABLED'
+              ? blockText('disabled', s)
+              : e instanceof AiRequestError && (e.code === 'EFFORT' || e.code === 'EFFORT_MODEL')
+                ? t('ai.effort.refused')
+                : t('ai.error');
       setMsgs((m) => [...m, { role: 'error', text: msg }]);
     } finally {
+      if (ctrl.current === c) ctrl.current = null;
       setBusy(false);
       input.current?.focus();
     }

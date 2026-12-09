@@ -33,7 +33,6 @@ export function AiSpellAll({
   const [state, setState] = useState<'busy' | 'ready' | 'error' | 'blocked'>('busy');
   const [message, setMessage] = useState('');
   const ctrl = useRef<AbortController | null>(null);
-  const started = useRef(false);
 
   const sources = editor.steps.flatMap((st, i) =>
     editor.hotspots
@@ -43,17 +42,18 @@ export function AiSpellAll({
   );
 
   const run = async () => {
-    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
-    const s = await ready();
-    const b = aiBlock(s, 'write');
-    if (b) {
-      setMessage(blockText(b, s));
-      return setState('blocked');
-    }
+    // L30 §0 7 bis : déjà « en cours » à l'ouverture, puis attente du statut (null : erreur, le serveur décide)
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
     setState('busy');
+    const s = await ready();
+    if (c.signal.aborted) return;
+    const b = s && aiBlock(s, 'write');
+    if (b) {
+      setMessage(blockText(b, s));
+      return setState('blocked');
+    }
     try {
       const r = await callAi<{ items: Array<{ id: string; text: string }> }>(
         ws,
@@ -71,25 +71,30 @@ export function AiSpellAll({
       setState('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return onClose();
+      // 7 ter : statut inconnu au départ, le refus du serveur décide du message
+      if (e instanceof AiRequestError && e.code === 'AI_DISABLED') {
+        setMessage(blockText('disabled', s));
+        return setState('blocked');
+      }
       // L48-B §5 : quota du mois épuisé, « Limite atteinte » ouverte par l'Assistant
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE' && onQuota) {
         onQuota(e.renewsOn);
         return onClose();
       }
       if (e instanceof AiRequestError && (e.code === 'AI_QUOTA_WORKSPACE' || e.code === 'AI_QUOTA_USER')) {
-        setMessage(blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', status));
+        setMessage(blockText(e.code === 'AI_QUOTA_USER' ? 'userQuota' : 'quota', s ?? status));
         return setState('blocked');
       }
       setState('error');
     }
   };
 
+  // Lancée à l'ouverture : run() attend le statut, et part aussi s'il est en erreur (7 ter). Le nettoyage
+  // ci-dessous annule une demande en double (montage répété en développement) avant qu'elle ne parte.
   useEffect(() => {
-    if (!status || started.current) return;
-    started.current = true;
     void run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  }, []);
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();

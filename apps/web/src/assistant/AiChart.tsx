@@ -97,18 +97,19 @@ export function AiChart({
     );
 
   const run = async () => {
-    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
-    const s = await ready();
-    if (quotaGate.gate('chart', s)) return;
-    const b = aiBlock(s, 'chart');
-    if (b) {
-      setMessage(blockText(b, s));
-      return setPhase('blocked');
-    }
+    // L30 §0 7 bis : état « en cours » dès le clic, puis attente du statut (null : erreur, le serveur décide)
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
     setPhase('busy');
+    const s = await ready();
+    if (c.signal.aborted) return setPhase('input');
+    if (s && quotaGate.gate('chart', s)) return setPhase('input');
+    const b = s && aiBlock(s, 'chart');
+    if (b) {
+      setMessage(blockText(b, s));
+      return setPhase('blocked');
+    }
     try {
       const p = await callAi<ChartPlan>(
         ws,
@@ -124,6 +125,11 @@ export function AiChart({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');
+      // 7 ter : statut inconnu au départ, le refus du serveur décide du message
+      if (e instanceof AiRequestError && e.code === 'AI_DISABLED') {
+        setMessage(blockText('disabled', s));
+        return setPhase('blocked');
+      }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
         quotaGate.show('chart', e.renewsOn, undefined, s);
         return setPhase('input');

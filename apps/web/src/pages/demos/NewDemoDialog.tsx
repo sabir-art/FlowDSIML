@@ -131,7 +131,8 @@ export function NewDemoDialog({
   const { status: ai } = useAiStatus(open ? ws : undefined);
   const blockText = useBlockText();
   // Règle 4 : désactivée (espace, fonction, rôle) ; quota atteint : la carte reste active (message dans l'aperçu)
-  const aiOff = aiBlock(ai, 'generate');
+  // L30 §0 7 bis / 7 ter : rien de « désactivé » tant que le statut n'est pas arrivé, ni s'il est en erreur
+  const aiOff = ai && aiBlock(ai, 'generate');
   const aiDisabled = aiOff === 'disabled' || aiOff === 'role' || aiOff === 'unavailable';
   /** Assistance IA coupée et réglable par ce membre : « Ouvrir le réglage » à droite de la ligne. */
   const aiLink = aiDisabled && aiOff === 'disabled' && !!ai?.canManage;

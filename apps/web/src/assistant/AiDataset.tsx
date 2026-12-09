@@ -55,23 +55,24 @@ export function AiDataset({
   useEffect(() => () => ctrl.current?.abort(), []);
 
   const generate = async () => {
-    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
-    const s = await ready();
     const columns = parseColumns(desc);
     if (columns.some(personalHeader)) {
       setMessage(t('ai.dataset.personal'));
       return setPhase('blocked');
     }
-    if (quotaGate.gate('dataset', s)) return;
-    const b = aiBlock(s, 'dataset');
-    if (b) {
-      setMessage(blockText(b, s));
-      return setPhase('blocked');
-    }
+    // L30 §0 7 bis : état « en cours » dès le clic, puis attente du statut (null : erreur, le serveur décide)
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
     setPhase('busy');
+    const s = await ready();
+    if (c.signal.aborted) return setPhase('input');
+    if (s && quotaGate.gate('dataset', s)) return setPhase('input');
+    const b = s && aiBlock(s, 'dataset');
+    if (b) {
+      setMessage(blockText(b, s));
+      return setPhase('blocked');
+    }
     try {
       const r = await callAi<{ rows: string[][] }>(
         ws,
@@ -96,6 +97,11 @@ export function AiDataset({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');
+      // 7 ter : statut inconnu au départ, le refus du serveur décide du message
+      if (e instanceof AiRequestError && e.code === 'AI_DISABLED') {
+        setMessage(blockText('disabled', s));
+        return setPhase('blocked');
+      }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
         quotaGate.show('dataset', e.renewsOn, undefined, s);
         return setPhase('input');

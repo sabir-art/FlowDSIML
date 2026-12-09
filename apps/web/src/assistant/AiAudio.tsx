@@ -216,7 +216,7 @@ export function AiCaptions({
 }) {
   const { t } = useTranslation();
   const at = useAudioText();
-  const { status } = useAiStatus(ws);
+  const { status, ready } = useAiStatus(ws);
   const quotaGate = useAiQuotaGate(status);
   const [asking, setAsking] = useState(false);
   const [noAsk, setNoAsk] = useState(false);
@@ -226,8 +226,10 @@ export function AiCaptions({
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
 
-  const b = aiBlock(status, 'captions');
-  if (b === 'disabled' || b === 'role' || b === 'unavailable')
+  // L30 §0 7 bis : jamais « désactivée » avant l'arrivée du statut (ni s'il est en erreur, 7 ter) ; arrivé
+  // pendant une demande, son message reste affiché en role="alert"
+  const b = status && aiBlock(status, 'captions');
+  if ((b === 'disabled' || b === 'role' || b === 'unavailable') && phase === 'idle')
     return <DisabledEntry status={status} label={label} feature="captions" tip={at.disabled('captions')} />;
 
   const seconds = Math.max(1, Math.ceil(durationMs / 1000));
@@ -258,15 +260,29 @@ export function AiCaptions({
     setMessage(m);
     setPhase('error');
   };
-  const start = () => {
+  const start = async () => {
     if (seconds > STT_MAX_S)
       return fail(t(source === 'video' ? 'ai.captions.videoTooLong' : 'ai.captions.tooLong'));
-    // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
-    if (quotaGate.gate('captions')) return;
-    const blocked = at.block('captions', status);
-    if (blocked) return fail(blocked);
-    const left = audioLeft(status, 'captions');
-    if (left != null && seconds > left) return fail(at.over(left, seconds));
+    // L30 §0 7 bis : statut pas encore arrivé, l'état « en cours » couvre son attente (null : erreur, le
+    // serveur décidera, 7 ter)
+    let s = status;
+    if (!s) {
+      ctrl.current?.abort();
+      const c = new AbortController();
+      ctrl.current = c;
+      setPhase('busy');
+      s = await ready();
+      if (c.signal.aborted) return setPhase('idle');
+      setPhase('idle');
+    }
+    if (s) {
+      // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
+      if (quotaGate.gate('captions', s)) return;
+      const blocked = at.block('captions', s);
+      if (blocked) return fail(blocked);
+      const left = audioLeft(s, 'captions');
+      if (left != null && seconds > left) return fail(at.over(left, seconds));
+    }
     if (readSkip(demoId)) return void run();
     setNoAsk(false);
     setAsking(true);
@@ -275,7 +291,12 @@ export function AiCaptions({
   return (
     <div className="ai-captions" aria-busy={phase === 'busy'}>
       {quotaGate.dialog}
-      <button type="button" className="btn btn-secondary btn-sm" disabled={phase === 'busy'} onClick={start}>
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        disabled={phase === 'busy'}
+        onClick={() => void start()}
+      >
         <WandSparkles aria-hidden="true" />
         {label}
       </button>
