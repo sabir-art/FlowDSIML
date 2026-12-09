@@ -152,6 +152,8 @@ export function CropCanvas({
             key={h}
             type="button"
             className={`crop-h crop-h--${h}`}
+            // Élément du canevas : ses flèches le redimensionnent, au lieu de changer d'étape (EditorPage)
+            data-canvas-item=""
             aria-label={t(`editor.crop.handle_${h}`)}
             onPointerDown={down(h)}
             onKeyDown={key(h)}
