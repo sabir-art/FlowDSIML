@@ -1,0 +1,412 @@
+{
+  "exceptions": [
+    {
+      "fichier": "apps/web/src/assistant/agent-actions.css",
+      "selecteur": ".ai-ag-st.is-failed::before",
+      "valeur": "2px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/assistant/agent-notes.css",
+      "selecteur": ".ai-ag-ni",
+      "valeur": "7px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/assistant/agent-voix.css",
+      "selecteur": ".ai-vo-prog",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/components/inspector/composants-suite.css",
+      "selecteur": ".insp-preview__frame",
+      "valeur": "3px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/components/inspector/composants-suite.css",
+      "selecteur": ".insp-preview__h",
+      "valeur": "1px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/components/inspector/panneaux.css",
+      "selecteur": ":root .mk .ed-tool .sty-bubble",
+      "valeur": "5px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/components/inspector/panneaux.css",
+      "selecteur": ":root .mk .ed-tool .sty-bubble::before",
+      "valeur": "2px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/components/inspector/panneaux.css",
+      "selecteur": ":root .mk .ed-tool .sty-cta",
+      "valeur": "3px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/components/kpi/kpi.css",
+      "selecteur": ".kpi-tab[aria-selected='true']::after",
+      "valeur": "3px 3px 0 0",
+      "raison": "Soulignement d’onglet actif de 3 px de haut : coins du haut arrondis à la demi-hauteur."
+    },
+    {
+      "fichier": "apps/web/src/pages/analytics/advanced/advanced.css",
+      "selecteur": ".mk .steps-mini i",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/analytics/advanced/live.css",
+      "selecteur": ".mk .lv-prog__bar",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/analytics/advanced/live.css",
+      "selecteur": ".mk .lv-prog__bar > i",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/analytics/analytics.css",
+      "selecteur": ".mk .an-rows__bar",
+      "valeur": "3px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/analytics/analytics.css",
+      "selecteur": ".mk .an-rows__bar > i, .mk .an-nr__bar > i",
+      "valeur": "3px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/analytics/analytics.css",
+      "selecteur": ".mk .an-nr__bar",
+      "valeur": "3px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__logo span",
+      "valeur": "3px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__item",
+      "valeur": "5px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__item span",
+      "valeur": "3px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__new::after",
+      "valeur": "3px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__thumb::before",
+      "valeur": "3px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__thumb::after",
+      "valeur": "3px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__meta span",
+      "valeur": "3px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__rows span",
+      "valeur": "3px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/auth/auth-illustration.css",
+      "selecteur": ".mk .auth-ill__dots::before",
+      "valeur": "1px",
+      "raison": "Illustration de la page de connexion : rayons à l’échelle du dessin (exception UX, recette A)."
+    },
+    {
+      "fichier": "apps/web/src/pages/center/center-apercu.css",
+      "selecteur": ".pv b",
+      "valeur": "9px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/pages/center/center-apercu.css",
+      "selecteur": ".pvw .m-s",
+      "valeur": "11px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/pages/center/center-apercu.css",
+      "selecteur": ".pvw .m-chips span",
+      "valeur": "7px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/pages/center/center-apercu.css",
+      "selecteur": ".pvw .m-c .ln",
+      "valeur": "3px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/pages/console/console-barre.css",
+      "selecteur": ".console .console-tab.active::after",
+      "valeur": "3px 3px 0 0",
+      "raison": "Soulignement d’onglet actif de 3 px de haut : coins du haut arrondis à la demi-hauteur."
+    },
+    {
+      "fichier": "apps/web/src/pages/console/console-pages.css",
+      "selecteur": ".console-bar",
+      "valeur": "3px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/demos/nouvelle-demo.css",
+      "selecteur": ".nd-vz__bar",
+      "valeur": "3px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/demos/prise-en-main.css",
+      "selecteur": ".onb-bar",
+      "valeur": "3px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/canvas-cadre-navigateur.css",
+      "selecteur": ".mk .browser-fav",
+      "valeur": "3px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/canvas-recadrage.css",
+      "selecteur": ".crop-h",
+      "valeur": "3px",
+      "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/canvas-scene.css",
+      "selecteur": ".canvas-handle",
+      "valeur": "3px",
+      "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/canvas-scene.css",
+      "selecteur": ".canvas-popup",
+      "valeur": "20px",
+      "raison": "Aperçu de la fenêtre du lecteur : suit le thème de la marque (spec §2), hors familles de l’app."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/comments/panneau.css",
+      "selecteur": ".mk .cm-dock__handle::after",
+      "valeur": "2px",
+      "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/html/html-etape.css",
+      "selecteur": ".crumb-btn",
+      "valeur": "var(--fd-radius-detail)",
+      "raison": "Bouton texte du fil d’Ariane, sans fond ni bordure : famille Détail, comme un lien de texte."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/images/images.css",
+      "selecteur": ".mk .imgp-row__main",
+      "valeur": "7px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/images/images.css",
+      "selecteur": ".canvas-layer__h",
+      "valeur": "3px",
+      "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/styles/styles.css",
+      "selecteur": ".sty-btn",
+      "valeur": "var(--fd-radius-surface)",
+      "raison": "Tuile de choix de style (carte cliquable pleine largeur avec aperçu) : famille Surface."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/video/video.css",
+      "selecteur": ".vd-head::before",
+      "valeur": "2px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/video/video.css",
+      "selecteur": ".vd-subblock",
+      "valeur": "5px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/pages/editor/voice/voice-voix-off.css",
+      "selecteur": ".vo-wave i",
+      "valeur": "1px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/export/export.css",
+      "selecteur": ".gif-dots span",
+      "valeur": "2px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/pages/learners/formations.css",
+      "selecteur": ".fo-split",
+      "valeur": "5px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/learners/formations.css",
+      "selecteur": ".fo-legend i",
+      "valeur": "3px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/onboarding.css",
+      "selecteur": ".obx-progress__bars span",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/present/bilan.css",
+      "selecteur": ".rp .rp-dot",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/settings/settings-gabarit.css",
+      "selecteur": ".st-wrap--plain .st-mydata-bar",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/pages/settings/settings-options.css",
+      "selecteur": ".stg-opt input[type='checkbox']",
+      "valeur": "5px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/pages/share/distribute.css",
+      "selecteur": ".dif-prev .ln",
+      "valeur": "3px",
+      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
+    },
+    {
+      "fichier": "apps/web/src/styles/app/champs.css",
+      "selecteur": ".strength span",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette-ajouts/editeur-panneaux.css",
+      "selecteur": ".mk .color-row input[type='color'].swatch::-webkit-color-swatch",
+      "valeur": "5px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette-ajouts/editeur.css",
+      "selecteur": ".mk .insert",
+      "valeur": "2px",
+      "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette-ajouts/editeur.css",
+      "selecteur": ".mk .canvas-blur-handle",
+      "valeur": "2px",
+      "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette-ajouts/editeur.css",
+      "selecteur": ".mk .rail-hits",
+      "valeur": "9px",
+      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette-ajouts/parametres.css",
+      "selecteur": ".mk .st-mydata-bar",
+      "valeur": "2px",
+      "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-logo",
+      "valeur": "3px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-nav",
+      "valeur": "3px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-h",
+      "valeur": "3px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-btn",
+      "valeur": "4px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-card",
+      "valeur": "5px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-card i",
+      "valeur": "2px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-card b",
+      "valeur": "2px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-table",
+      "valeur": "5px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-line",
+      "valeur": "2px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    },
+    {
+      "fichier": "apps/web/src/styles/maquette.css",
+      "selecteur": ".mk .fake .f-modal",
+      "valeur": "8px",
+      "raison": "Miniature .fake de la maquette : rayons à l’échelle du dessin (exception écrite dans la source UX, 0e09ad51)."
+    }
+  ]
+}

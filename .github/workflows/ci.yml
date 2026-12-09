@@ -52,6 +52,8 @@ jobs:
         run: |
           set -o pipefail
           node scripts/check-css-scope.mjs
+      - name: Rayons par les jetons de famille (RADIUS-01 ; exceptions écrites dans scripts/rayons-exceptions.json)
+        run: node scripts/check-radius.mjs
       - name: CSS des maquettes à jour (régénérer depuis docs/ux/maquettes ne change rien, règle D13)
         run: |
           python3 scripts/maquette-css.py
