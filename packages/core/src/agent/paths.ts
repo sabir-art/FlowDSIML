@@ -71,6 +71,7 @@ export const UI_PATHS: Readonly<Record<string, readonly UiStep[]>> = {
   'workspace.settings': [{ where: 'sideNav', label: 'nav.workspaceSettings' }],
   // Capacités « plus tard » : où la personne le fait elle-même
   'editor.cta.delete': [{ where: 'editorRail', label: 'editor.rail.cta' }],
+  'editor.hotspot.add': [{ where: 'editorRail', label: 'editor.rail.hotspots' }],
   'editor.spotlight': [{ where: 'editorRail', label: 'editor.rail.spotlight' }],
   'editor.image': [{ where: 'editorRail', label: 'editor.rail.image' }],
   'editor.blur': [{ where: 'editorRail', label: 'editor.rail.blur' }],

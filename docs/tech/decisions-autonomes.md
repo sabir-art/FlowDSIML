@@ -1685,9 +1685,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - **`add_step` crée une étape de texte** (seul type d'étape créable sans fichier) : le schéma n'a plus de `kind`
   (« départ », « fin », « séparation » n'existent pas en base) ; `after` est un numéro d'étape, 0 pour le début.
-- **`add_hotspot` n'est pas livré** : il faut désigner un élément de la capture, et la base ne garde aucune liste
-  d'éléments désignables. Il reste déclaré « prêt » au registre mais absent de `SHIPPED_M` ; à reprendre avec la
-  désignation d'éléments (question au chef).
+- **`add_hotspot` reporté** (décision du chef, 09/12) : pas de position devinée ; registre en « plus tard » avec le
+  chemin `editor.hotspot.add` ; dette notée dans `dettes.md`.
 - **Exécution par l'éditeur** : `agentStruct` crée la ligne ou change l'ordre, `agentStructUndo` le défait sans
   toucher à ce que la personne a changé depuis (étape ajoutée puis modifiée gardée, ordre changé depuis non remis).
   Pas de Ctrl + Z pour la structure : la pile d'annulation ne porte que des champs ; « Tout annuler » couvre.
@@ -1698,3 +1697,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   récente à la plus ancienne. Le « Tout annuler » de chaque carte reste.
 - **Chapitres dans les modifications** : la façade de l'éditeur accepte la table `chapters` (titre) ; `set_chapter`
   remplace la liste des étapes d'un chapitre (entrées et sorties montrées dans l'aperçu).
+
+## 09/12 · Bandeau d'enregistrement, retouches UX
+
+- **Texte fixe** à l'échec définitif (« Vos dernières modifications ne sont pas enregistrées. Nouvel essai toutes les
+  30 secondes. ») ; le message du serveur va dans la console (`console.error`, une fois), jamais à l'écran.
+- **Disposition** : icône `circle-alert` en tête, « Réessayer » calé à droite. La variante sous 600 px demandée par
+  l'UX n'est pas faite : l'éditeur n'existe pas sous 1024 px (avis « L'éditeur s'utilise sur ordinateur »).
+- **En-tête** : « Non enregistré » passe en rouge (`ed-save--failed`) à l'échec définitif ; orange avant.

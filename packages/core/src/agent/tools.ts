@@ -385,7 +385,10 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'add_hotspot',
     zone: 'editor.content',
     base: 'M',
-    status: 'ready',
+    // Reporté (décision du chef, 09/12) : une bulle s'ancre sur un élément désigné de la capture, jamais à une
+    // position devinée ; en attendant, l'agent donne les étapes en texte
+    status: 'later',
+    path: 'editor.hotspot.add',
     description: 'Ajoute une bulle sur un élément désigné de la capture.',
     schema: obj({ step: stepId, target: id('élément'), title: text('Titre', 200), body: text('Texte') }, [
       'step',
