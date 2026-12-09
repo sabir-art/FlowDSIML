@@ -91,7 +91,8 @@ export function Members() {
       // INVITE-01 §7.1 : demandes de renvoi en attente (« Demande reçue »)
       canManage ? pendingInvitationRequests(ws.id) : Promise.resolve({ data: [] }),
     ]);
-    if (m.error) return setFailed(true);
+    // Invitations non lues : la liste serait incomplète (une invitation en cours manquerait)
+    if (m.error || ('error' in i && i.error)) return setFailed(true);
     setFailed(false);
     const us = u.data as unknown as { limits: { members: number | null } } | null;
     setMembers((m.data ?? []) as MemberRow[]);
