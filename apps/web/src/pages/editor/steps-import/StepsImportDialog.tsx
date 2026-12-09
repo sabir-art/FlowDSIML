@@ -1,13 +1,14 @@
 /**
  * P1-2 « Depuis une autre démo… » (spec editeur-densite-p1.md §2.4, maquette lot3-editeur/depuis-demo-*-1440, qui fait
  * foi : 720 px). À gauche, les démos de l'espace ouvert (recherche, 40 px par ligne) ; à droite, les étapes de la démo
- * choisie, en grille de 3, à cocher. Les démos archivées sont listées en « Lecture seule », non sélectionnables. La
- * copie est faite par l'éditeur, tout ou rien (copySteps.ts).
+ * choisie, en grille de 3, à cocher. Toutes les démos lisibles sont listées, sauf la démo ouverte (« Dupliquer » sert
+ * pour elle) : une démo archivée est sélectionnable, avec la pastille « Archivée » (spec 3b52e6c6) ; une démo sans
+ * étape est grisée, « Aucune étape ». La copie est faite par l'éditeur, tout ou rien (copySteps.ts).
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Layers, Search } from 'lucide-react';
-import { Button, Modal } from '@flowdsiml/ui';
+import { Button, Modal, StatusBadge } from '@flowdsiml/ui';
 import { contentType, foldText } from '@flowdsiml/core';
 import { importSource, importableDemos, importableStepKinds, signedUrls } from '../api';
 import type { HotspotRow, StepRow } from '../types';
@@ -58,7 +59,7 @@ export function StepsImportDialog({
       }
       setTypes(map);
       setDemos(list);
-      const first = list.find((x) => x.status !== 'archived');
+      const first = list.find((x) => (map.get(x.id)?.total ?? 0) > 0);
       if (first) setOpen(first.id);
     });
     return () => {
@@ -137,20 +138,26 @@ export function StepsImportDialog({
           </label>
           <ul aria-label={t('editor.import.demos')}>
             {shown.map((d) => {
-              const ro = d.status === 'archived';
               const c = types.get(d.id) ?? { total: 0, html: 0, video: 0 };
+              const ro = c.total === 0;
               return (
                 <li key={d.id}>
                   <button
                     type="button"
-                    className={`si-demo${open === d.id ? ' is-on' : ''}${ro ? ' is-ro' : ''}`}
+                    className={`si-demo${open === d.id ? ' is-on' : ''}${ro ? ' is-empty' : ''}`}
                     aria-pressed={open === d.id}
                     aria-disabled={ro || undefined}
                     onClick={() => !ro && setOpen(d.id)}
                   >
                     <b>{d.title}</b>
                     <span className="si-mu">
-                      {ro ? t('editor.import.readOnly') : t(`ctype.short.${contentType(d, c)}`)}
+                      {ro ? (
+                        t('editor.import.noSteps')
+                      ) : d.status === 'archived' ? (
+                        <StatusBadge>{t('editor.import.archived')}</StatusBadge>
+                      ) : (
+                        t(`ctype.short.${contentType(d, c)}`)
+                      )}
                     </span>
                   </button>
                 </li>

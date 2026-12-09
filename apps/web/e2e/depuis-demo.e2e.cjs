@@ -2,7 +2,8 @@
  * Éditeur P1-2 « Depuis une autre démo… » (docs/ux/specs/editeur-densite-p1.md §2.4, maquette
  * lot3-editeur/depuis-demo-*-1440, 720 px) :
  *  - menu « Ajouter une étape » › « Depuis une autre démo… » ; fenêtre de 720 px, démos de l'espace à gauche (sans la
- *    démo ouverte), démo archivée en « Lecture seule » non sélectionnable, étapes à cocher en grille de 3 ;
+ *    démo ouverte), démo archivée sélectionnable avec « Archivée », démo sans étape grisée (« Aucune étape »),
+ *    étapes à cocher en grille de 3 ;
  *  - copie : étapes insérées après l'étape courante, fichiers copiés dans la démo (jamais partagés), hotspots repris,
  *    liens vers une étape copiée suivis, vers une étape non copiée repassés à « Étape suivante » (toast) ;
  *  - échec d'une copie de fichier : rien n'est ajouté, les fichiers déjà copiés sont retirés, toast d'erreur.
@@ -17,6 +18,7 @@ const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const SRC = '0b5c1f0e-0000-4000-8000-0000000000d2';
 const OLD = '0b5c1f0e-0000-4000-8000-0000000000d3';
+const EMPTY = '0b5c1f0e-0000-4000-8000-0000000000d4';
 
 const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
@@ -38,6 +40,7 @@ function stateOf() {
   t.demos.push(
     { ...base, id: SRC, title: 'Facturation', status: 'draft', current_version_id: null },
     { ...base, id: OLD, title: 'Ancienne démo RH', status: 'archived', current_version_id: null },
+    { ...base, id: EMPTY, title: 'Démo vide', status: 'draft', current_version_id: null },
   );
   const stepBase = t.steps.find((s) => s.demo_id === DEMO && s.kind === 'image');
   ['a', 'b', 'c'].forEach((k, i) =>
@@ -54,6 +57,14 @@ function stateOf() {
       options: {},
     }),
   );
+  t.steps.push({
+    ...stepBase,
+    id: `${OLD.slice(0, -2)}s1`,
+    demo_id: OLD,
+    position: 0,
+    title: 'Congés',
+    options: {},
+  });
   const id = (k) => `${SRC.slice(0, -2)}s${k}`;
   const hsBase = t.hotspots.find((h) => h.demo_id === DEMO);
   t.hotspots.push(
@@ -102,15 +113,22 @@ async function openDialog(page) {
     const dlg = await openDialog(page);
     const box = await dlg.boundingBox();
     const items = (await dlg.locator('.si-demo').allInnerTexts()).map(plain);
-    const ro = dlg.locator('.si-demo.is-ro');
+    const empty = dlg.locator('.si-demo.is-empty').filter({ hasText: 'Démo vide' });
     ok(Math.round(box.width) === 720, `fenêtre de 720 px (${Math.round(box.width)})`);
     ok(
       items.some((x) => x.startsWith('Facturation')) &&
-        items.includes('Ancienne démo RH Lecture seule') &&
+        items.includes('Ancienne démo RH Archivée') &&
+        items.includes('Démo vide Aucune étape') &&
         !items.some((x) => x.startsWith('Démo CRM')),
-      `démos de l’espace, sans la démo ouverte, archivée en « Lecture seule » (${JSON.stringify(items)})`,
+      `démos de l’espace, sans la démo ouverte, archivée avec « Archivée », vide avec « Aucune étape » (${JSON.stringify(items)})`,
     );
-    ok((await ro.getAttribute('aria-disabled')) === 'true', 'démo en lecture seule : non sélectionnable');
+    ok((await empty.getAttribute('aria-disabled')) === 'true', 'démo sans étape : non sélectionnable');
+    await dlg.getByRole('button', { name: /Ancienne démo RH/ }).click();
+    await dlg.getByText('1. Congés').waitFor();
+    ok(
+      (await dlg.getByRole('button', { name: /Ancienne démo RH/ }).getAttribute('aria-pressed')) === 'true',
+      'démo archivée : sélectionnable, ses étapes s’affichent',
+    );
     await dlg.getByRole('button', { name: /Facturation/ }).click();
     await dlg.getByText('1. Facture 1').waitFor();
     const cols = await dlg
@@ -154,11 +172,9 @@ async function openDialog(page) {
     );
     const toasts = plain(await page.locator('.toasts').innerText());
     ok(
-      toasts.includes('2 étapes ajoutées.') &&
-        toasts.includes(
-          '1 lien de la suite du parcours est repassé à « Étape suivante » : il visait une étape non copiée.',
-        ),
-      `toasts : ajout et lien repassé (« ${toasts} »)`,
+      toasts === '2 étapes ajoutées. 1 lien de la suite du parcours va maintenant à l’étape suivante.' &&
+        (await page.locator('.toasts .toast--warning').count()) === 0,
+      `un seul toast, en succès (« ${toasts} »)`,
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/depuis-demo-fait${sfx}.png` });
     await ctx.close();

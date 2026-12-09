@@ -136,8 +136,9 @@ export function StepList({
       return;
     }
     onSelect(current + 1);
-    toast(t('editor.import.done', { count: r.count }));
-    if (r.relinked) toast(t('editor.import.relinked', { count: r.relinked }), undefined, { tone: 'warning' });
+    // Un seul toast, en succès (spec 3b52e6c6) : les liens remis sont ajoutés à la suite, sans alerte
+    const done = t('editor.import.done', { count: r.count });
+    toast(r.relinked ? `${done} ${t('editor.import.relinked', { count: r.relinked })}` : done);
   };
   /** Index après lequel insérer l'image choisie depuis « Capturer de nouvelles étapes ». */
   const importAfter = useRef<number | undefined>(undefined);

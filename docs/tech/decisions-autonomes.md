@@ -1969,8 +1969,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Copie tout ou rien** (accord du chef) : chaque fichier copié par le stockage dans le dossier de la démo cible, puis
   étapes et hotspots insérés en une fois chacun, avec des identifiants tirés côté client pour suivre les liens entre
   étapes copiées. Au moindre échec, étapes insérées et fichiers copiés sont retirés ; toast « Rien n’a été modifié ».
-- **Lecture seule** : aucun droit par démo n'existe (rôle de l'espace) ; les démos archivées sont listées en
-  « Lecture seule », non sélectionnables, en attendant l'arbitrage UX demandé le 09/12.
+- **Lecture seule** : abandonnée (arbitrage UX 3b52e6c6, ce droit n'existe pas). Toutes les démos lisibles sont
+  listées sauf la démo ouverte ; une archivée est sélectionnable avec « Archivée » ; une démo sans étape est grisée.
+  Tous les types d'étapes se copient (vidéo et page HTML comprises, sans l'enregistrement vivant).
+- **Toast unique**, en succès : « 2 étapes ajoutées. 1 lien de la suite du parcours va maintenant à l’étape suivante. »
 - **Chapitres et formulaire** des étapes copiées ne suivent pas (ils appartiennent à l'autre démo), comme pour « Coller ».
 
 ## 09/12 · Éditeur P1-1, « Télécharger la capture »
