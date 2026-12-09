@@ -1221,8 +1221,9 @@ async function appPage(b, s, theme, check) {
     );
   if (s.open) await s.open(p);
   // Route qui ouvre une modale : sous charge elle peut s'ouvrir après le délai ci-dessus ; on l'attend, sinon
-  // le contrôle viserait la page qu'elle recouvre
-  if (s.modal) await p.locator(s.modal).waitFor();
+  // le contrôle viserait la page qu'elle recouvre. Sur téléphone, l'éditeur montre à la place « L'éditeur
+  // s'utilise sur ordinateur » et la modale ne s'ouvre pas : on attend l'un ou l'autre
+  if (s.modal) await p.locator(s.modal).or(p.locator('.editor-narrow__notice')).first().waitFor();
   await p.waitForTimeout(300);
   // MOTION-01 : une fenêtre qui se ferme garde son contenu (inerte) le temps de sa sortie ; sous charge
   // elle peut durer plus que le délai ci-dessus : on attend qu'elle soit partie avant de mesurer
