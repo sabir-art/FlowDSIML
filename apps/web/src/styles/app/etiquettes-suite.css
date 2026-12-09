@@ -62,7 +62,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control-sm);
   cursor: pointer;
 }
 .tg-line:focus-visible {

@@ -53,7 +53,7 @@
 }
 .pr-pill {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-tag);
   background: rgb(248 187 97 / 0.18);
   color: #f8bb61;
   font: 600 12px var(--fd-font-sans);

@@ -42,14 +42,14 @@
   height: 64px;
   font-size: 22px;
 }
-/* Segmenté compact (Apparence) : pilule sunken, option choisie sur la surface */
+/* Segmenté compact (Apparence) : fond sunken (RADIUS-01 : coins de contrôle, jamais de pilule), option choisie sur la surface */
 .st-wrap--plain .segmented.stg-seg {
   display: inline-flex;
   flex-wrap: wrap;
   align-self: flex-start;
   gap: 2px;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
 }
 .st-wrap--plain .st-mydata-bar {
@@ -286,7 +286,7 @@ fieldset.stg-row {
   width: 56px;
   height: 56px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-prune-100, #f3d3e2);
   color: var(--fd-prune-700, #85164b);
   font: 700 20px / 1 var(--fd-font-sans);
@@ -368,7 +368,7 @@ fieldset.stg-row {
   height: 30px;
   padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-text-muted);
   font: 500 13px var(--fd-font-sans);
