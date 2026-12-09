@@ -242,15 +242,74 @@ const stateOf = () => {
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 4);
   ok(state.agentCalls.at(-1).mode === 'read', 'mode Lecture seule envoyé avec la demande');
 
-  // ===== Erreur avant le flux, en phrase de l'i18n =====
+  // ===== Erreur avant le flux : note de la spec (phrase en gras, explication), jamais le code =====
   state.agentError = { status: 409, code: 'RUN_ACTIVE' };
   await ask(field, 'Encore ?');
-  await panel.locator('.ai-ag-error').waitFor();
+  const note = panel.locator('.ai-ag-nt').last();
+  await note.waitFor();
   ok(
-    (await panel.locator('.ai-ag-error').innerText()) ===
-      'Une autre demande est déjà en cours. Attendez sa fin ou arrêtez-la.',
-    'erreur RUN_ACTIVE : phrase de l’i18n',
+    (await note.locator('b').innerText()) === 'Une autre demande est déjà en cours.' &&
+      (await note.locator('p').innerText()) === 'Attendez sa fin ou arrêtez-la.' &&
+      (await note.getByRole('button').count()) === 0 &&
+      !(await note.innerText()).includes('RUN_ACTIVE'),
+    'erreur RUN_ACTIVE : note (phrase et explication), aucun code, aucun bouton',
   );
+  // 503 (assistant sans fournisseur ni clé) avec Auto : « L’assistant n’a pas pu répondre. », « Réessayer » seul
+  state.agentError = { status: 503, code: 'UNAVAILABLE' };
+  await ask(field, 'Raccourcis le titre');
+  await page.waitForFunction(
+    () => document.querySelectorAll('[data-tool-panel="assistant"] .ai-ag-nt').length >= 2,
+  );
+  const down = panel.locator('.ai-ag-nt').last();
+  const downBtns = await down.getByRole('button').allInnerTexts();
+  ok(
+    (await down.locator('b').innerText()) === 'L’assistant n’a pas pu répondre.' &&
+      (await down.locator('p').innerText()) === 'Réessayez dans un instant.' &&
+      JSON.stringify(downBtns) === '["Réessayer"]',
+    `503 avec Auto : note claire, « Réessayer » seul (${JSON.stringify(downBtns)})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-indisponible${sfx}.png` });
+  // « Réessayer » : la même demande repart, sans doubler le message ; la note disparaît
+  delete state.agentError;
+  const users = await panel.locator('.ai-as-msg.is-user').count();
+  const calls0 = state.agentCalls.length;
+  await down.getByRole('button', { name: 'Réessayer' }).click();
+  await page.waitForFunction((n) => document.querySelectorAll('.ai-mention').length >= n, 5);
+  const again = state.agentCalls[calls0];
+  const asks = (again?.messages || []).filter(
+    (m) => m.role === 'user' && m.content.some((c) => c.type === 'text' && c.text === 'Raccourcis le titre'),
+  );
+  ok(
+    !!again &&
+      asks.length === 1 &&
+      (await panel.locator('.ai-as-msg.is-user').count()) === users &&
+      (await panel.locator('.ai-ag-nt').count()) === 1,
+    `« Réessayer » : même demande renvoyée une fois, pas de message en double, note retirée (${asks.length})`,
+  );
+  // Modèle choisi : « Réessayer » et « Changer de modèle », qui ouvre « Modèle et effort » (aucune navigation)
+  await panel.locator('.aim-pill').click();
+  await page.getByRole('menuitemradio', { name: /^Claude Sonnet/ }).click();
+  state.agentError = { status: 503, code: 'UNAVAILABLE' };
+  await ask(field, 'Raccourcis le titre');
+  await page.waitForFunction(
+    () => document.querySelectorAll('[data-tool-panel="assistant"] .ai-ag-nt').length >= 2,
+  );
+  const chosen = panel.locator('.ai-ag-nt').last();
+  const chosenBtns = await chosen.getByRole('button').allInnerTexts();
+  const url0 = page.url();
+  await chosen.getByRole('button', { name: 'Changer de modèle' }).click();
+  const modelMenu = page
+    .getByRole('menu')
+    .filter({ has: page.getByRole('menuitemradio', { name: /^Claude Opus/ }) });
+  await modelMenu.waitFor();
+  ok(
+    (await chosen.locator('b').innerText()) === 'Le modèle choisi est indisponible pour le moment.' &&
+      JSON.stringify(chosenBtns) === '["Réessayer","Changer de modèle"]' &&
+      page.url() === url0,
+    `modèle choisi indisponible : deux boutons, « Changer de modèle » ouvre le menu (${JSON.stringify(chosenBtns)})`,
+  );
+  await page.keyboard.press('Escape');
+  await modelMenu.waitFor({ state: 'detached' });
   delete state.agentError;
   const bad2 = (
     await new AxeBuilder({ page })

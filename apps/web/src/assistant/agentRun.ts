@@ -152,6 +152,12 @@ export function reduce(v: AgentView, e: Event): AgentView {
   }
 }
 
+/** « Réessayer » d'une note d'erreur : la note part, la même demande repart (sans nouveau message au journal). */
+export function retrying(v: AgentView): AgentView {
+  const items = v.items[v.items.length - 1]?.kind === 'error' ? v.items.slice(0, -1) : v.items;
+  return { ...v, items, busy: true, req: v.req + 1, announce: say(v, 'agent.announce.start') };
+}
+
 /** Envoi d'un message : il entre dans le journal, et la région polie dit « L'assistant répond… » (§5.4). */
 export function sending(v: AgentView, text: string): AgentView {
   return {

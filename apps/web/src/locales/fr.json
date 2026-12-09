@@ -7406,6 +7406,58 @@
       "set_question": "Question modifiée",
       "add_questions_one": "Question ajoutée",
       "add_questions_other": "Questions ajoutées"
+    },
+    "note": {
+      "NETWORK": {
+        "title": "Connexion perdue.",
+        "body": "Vérifiez votre réseau, puis réessayez. Rien n’a été modifié."
+      },
+      "UNAVAILABLE": {
+        "title": "Le modèle choisi est indisponible pour le moment.",
+        "body": "Réessayez, ou choisissez un autre modèle."
+      },
+      "autoFailed": {
+        "title": "L’assistant n’a pas pu répondre.",
+        "body": "Réessayez dans un instant."
+      },
+      "RUN_EXPIRED": {
+        "title": "Cette demande a expiré.",
+        "body": "Posez de nouveau votre question."
+      },
+      "AI_QUOTA_USER": {
+        "title": "Vous avez atteint votre limite du jour.",
+        "body": "Elle revient demain à 0 h. Vos conversations et vos modifications sont gardées."
+      },
+      "AI_QUOTA_WORKSPACE": {
+        "title": "Le quota de l’assistant de l’espace est atteint pour ce mois.",
+        "body": "Il revient le 1er {{month}}. Le propriétaire peut l’augmenter."
+      },
+      "RATE_LIMIT": {
+        "title": "Trop de demandes en peu de temps.",
+        "body": "Réessayez dans une minute."
+      },
+      "RUN_ACTIVE": {
+        "title": "Une autre demande est déjà en cours.",
+        "body": "Attendez sa fin ou arrêtez-la."
+      },
+      "RUN_LIMIT": {
+        "title": "Cette demande a atteint sa limite.",
+        "body": "Ce qui est fait est gardé. Posez une nouvelle question pour continuer."
+      },
+      "AI_DISABLED": {
+        "title": "L’assistant est désactivé pour cet espace.",
+        "body": "Un administrateur de l’espace peut le réactiver dans Paramètres › Assistance IA."
+      },
+      "OUT_OF_SCOPE": {
+        "title": "Je ne travaille que sur la démo ouverte.",
+        "body": "Ouvrez l’autre démo, puis rouvrez l’assistant."
+      },
+      "EFFORT": {
+        "title": "Ce niveau d’effort n’est pas disponible.",
+        "body": "Choisissez-en un autre dans « Modèle et effort »."
+      },
+      "retry": "Réessayer",
+      "model": "Changer de modèle"
     }
   },
   "history": {
