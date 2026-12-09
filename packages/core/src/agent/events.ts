@@ -41,6 +41,8 @@ export type AgentEvent =
       input: Record<string, unknown>;
       /** Refus du serveur (action hors du plan lancé, §3.1) : le client ne l'exécute pas et rend l'erreur. */
       refused?: 'OUT_OF_PLAN';
+      /** Action C : demande de confirmation du serveur, rendue après le clic dans la fenêtre (§3.2). */
+      confirm?: string;
     }
   | { type: 'card_state'; cardId: string; state: CardState }
   | { type: 'progress'; done: number; total: number; label: string }
@@ -103,7 +105,10 @@ export function parseEvent(type: string, data: unknown): AgentEvent | null {
         return str(d.cardId, 64) && str(d.tool, 64) && (d.where === undefined || str(d.where, 200));
       case 'tool_input':
         return (
-          str(d.cardId, 64) && isObj(d.input) && (d.refused === undefined || d.refused === 'OUT_OF_PLAN')
+          str(d.cardId, 64) &&
+          isObj(d.input) &&
+          (d.refused === undefined || d.refused === 'OUT_OF_PLAN') &&
+          (d.confirm === undefined || str(d.confirm, 200))
         );
       case 'card_state':
         return str(d.cardId, 64) && CARD_STATES.includes(d.state as CardState);

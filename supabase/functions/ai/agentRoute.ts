@@ -21,6 +21,7 @@ import {
   type HelpCard,
 } from '../_shared/ai/agent.ts';
 import { systemPrompt } from '../_shared/ai/agentPrompt.ts';
+import type { Confirmation } from '../_shared/ai/agent.ts';
 import { fakeAgentProvider } from '../_shared/ai/providers/agentFake.ts';
 import KB_FR from '../_shared/ai/help-kb.fr.json' with { type: 'json' };
 import KB_EN from '../_shared/ai/help-kb.en.json' with { type: 'json' };
@@ -90,6 +91,26 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
   const messages = cleanMessages(body.messages, (s) => redact(s).text);
   if (!messages) return json(400, { error: 'BAD_MESSAGES' });
   const run = typeof body.run === 'string' ? body.run : undefined;
+  // Confirmations des actions C (§3.2) : au plus 25 par tour, champs courts ; une forme inattendue est refusée
+  const confirms = body.confirms === undefined ? [] : body.confirms;
+  if (
+    !Array.isArray(confirms) ||
+    confirms.length > 25 ||
+    !confirms.every(
+      (c) =>
+        typeof c === 'object' &&
+        c !== null &&
+        typeof c.id === 'string' &&
+        c.id.length <= 64 &&
+        typeof c.value === 'string' &&
+        c.value.length <= 200 &&
+        typeof c.at === 'number' &&
+        typeof c.label === 'string' &&
+        c.label.length <= 200,
+    )
+  ) {
+    return json(400, { error: 'BAD_REQUEST' });
+  }
 
   // Premier tour : modèle et niveau contrôlés contre le menu de l'espace et le plafond (comme l'assistant, A1a) ;
   // tours suivants : ceux du jeton
@@ -120,6 +141,7 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
       model,
       messages,
       run,
+      confirms: confirms as Confirmation[],
     },
     {
       secret,

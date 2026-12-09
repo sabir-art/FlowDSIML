@@ -14,6 +14,8 @@ import {
   runAgent,
   searchHelp,
   signRun,
+  canonical,
+  confirmOf,
   verifyRun,
 } from './agent.ts';
 
@@ -159,13 +161,13 @@ Deno.test(
     const names = seen[0]!.tools.map((t) => t.name);
     assert(names.includes('search_help') && names.includes('get_step') && names.includes('ask_user'));
     assert(!names.includes('set_texts') && !names.includes('publish_demo'), names.join(','));
-    // Éditeur en mode « Appliquer » : les M livrées (A3a) sont déclarées ; une M pas encore livrée et les C, jamais
+    // Éditeur en mode « Appliquer » : les M et C livrées sont déclarées ; une M ou une C pas encore livrée, jamais
     const e2 = deps([[stop('end_turn', [])]]);
     await events(await runAgent(input({ mode: 'apply' }), e2.d, new AbortController().signal));
     const declared = e2.seen[0]!.tools.map((t) => t.name);
-    assert(declared.includes('set_texts'), declared.join(','));
+    assert(declared.includes('set_texts') && declared.includes('delete_steps'), declared.join(','));
     assert(
-      declared.every((t) => !['add_hotspot', 'delete_steps', 'publish_demo'].includes(t)),
+      declared.every((t) => !['add_hotspot', 'unpublish_demo', 'publish_demo'].includes(t)),
       declared.join(','),
     );
     assert(e2.seen[0]!.tools.every((t) => t.eager_input_streaming === true));
@@ -656,3 +658,92 @@ Deno.test('agent : modification hors du plan relayée refusée (OUT_OF_PLAN), ja
   });
   assertEquals(inputs[1]!.refused, 'OUT_OF_PLAN');
 });
+
+// ===== Actions C : confirmation vérifiée par le serveur (§3.2) =====
+Deno.test(
+  'agent : un appel C relayé porte sa demande de confirmation (run, appel, nom, entrée)',
+  async () => {
+    const use = { type: 'tool_use', id: 'tu_d', name: 'delete_steps', input: { steps: ['s1', 's2'] } };
+    const { d } = deps([[{ type: 'tool_start', id: 'tu_d', name: 'delete_steps' }, stop('tool_use', [use])]]);
+    const ev = await events(await runAgent(input({ mode: 'apply' }), d, new AbortController().signal));
+    const ti = ev.find((e) => e.type === 'tool_input');
+    assert(ti, JSON.stringify(ev.map((e) => e.type)));
+    assertEquals(
+      ti.confirm,
+      await confirmOf(SECRET, 'run-1', 'tu_d', 'delete_steps', { steps: ['s1', 's2'] }),
+    );
+    // Clés dans un autre ordre : même empreinte ; autre entrée : autre valeur
+    assertEquals(canonical({ b: 1, a: [2, { d: 3, c: 4 }] }), canonical({ a: [2, { c: 4, d: 3 }], b: 1 }));
+    assert(ti.confirm !== (await confirmOf(SECRET, 'run-1', 'tu_d', 'delete_steps', { steps: ['s1'] })));
+  },
+);
+
+Deno.test(
+  'agent : UNCONFIRMED sans confirmation, avec une fausse, ou pour une entrée modifiée ; refus et clic valides passent',
+  async () => {
+    const run = await signRun(
+      { r: 'run-c', w: WS, d: DEMO, u: USER, l: 'fast', m: 'apply', mo: 'm', e: NOW + 60_000 },
+      SECRET,
+    );
+    const entry = { steps: ['s1', 's2'] };
+    const history = (inp: Record<string, unknown>, result: string) => [
+      { role: 'user' as const, content: [{ type: 'text', text: 'Supprime les étapes 1 et 2' }] },
+      {
+        role: 'assistant' as const,
+        content: [{ type: 'tool_use', id: 'tu_d', name: 'delete_steps', input: inp }],
+      },
+      { role: 'user' as const, content: [{ type: 'tool_result', tool_use_id: 'tu_d', content: result }] },
+    ];
+    const done = JSON.stringify({ confirmed: true, deleted: 2 });
+    const value = await confirmOf(SECRET, 'run-c', 'tu_d', 'delete_steps', entry);
+    const click = { id: 'tu_d', value, at: NOW - 1000, label: 'Supprimer 2 étapes' };
+    const refused = { status: 400, body: { error: 'UNCONFIRMED' } };
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      for (const [label, inp, confirms] of [
+        ['sans confirmation', history(entry, done), []],
+        ['fausse valeur', history(entry, done), [{ ...click, value: value.replace(/.$/, 'x') }]],
+        ['entrée modifiée après le clic', history({ steps: ['s1', 's2', 's3'] }, done), [click]],
+        ['libellé vide', history(entry, done), [{ ...click, label: ' ' }]],
+        ['résultat illisible', history(entry, 'fait'), []],
+      ] as const) {
+        const bad = deps([]);
+        assertEquals(
+          await runAgent(
+            input({ run, messages: inp, confirms: [...confirms] }),
+            bad.d,
+            new AbortController().signal,
+          ),
+          refused,
+          label,
+        );
+        // Refusé avant tout tour compté, jamais relayé au modèle
+        assertEquals([bad.log, bad.seen.length], [[], 0], label);
+      }
+    } finally {
+      console.error = quiet;
+    }
+    const fin = () => [[text('Fait.'), stop('end_turn', [{ type: 'text', text: 'Fait.' }])]];
+    // Clic valide : la demande continue
+    const ok = deps(fin());
+    await events(
+      await runAgent(
+        input({ run, messages: history(entry, done), confirms: [click] }),
+        ok.d,
+        new AbortController().signal,
+      ),
+    );
+    assertEquals(ok.log[0], 'turn run-c');
+    // « Annuler » dans la fenêtre : { confirmed: false }, aucune confirmation demandée
+    const no = deps(fin());
+    await events(
+      await runAgent(
+        input({ run, messages: history(entry, JSON.stringify({ confirmed: false })) }),
+        no.d,
+        new AbortController().signal,
+      ),
+    );
+    assertEquals(no.log[0], 'turn run-c');
+  },
+);
