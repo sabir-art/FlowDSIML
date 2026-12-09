@@ -124,9 +124,10 @@
   outline: none;
   box-shadow: inset 0 0 0 2px #cf86a9;
 }
-/* Audit clavier n°s 6 et 7 (§11.4, amendement du 09/12) : « Suivante » (rose) et un bouton enfoncé (blanc) ont
-   déjà un fond marqué ; leur focus est un anneau extérieur de 2 px décalé de 2 px, fond inchangé */
-.presenter button:not(dialog button):is(.pri, [aria-pressed='true']):focus-visible {
+/* Audit clavier n°s 6 et 7 (§11.4, amendement du 09/12) : « Suivante » (rose), un bouton enfoncé (blanc) et
+   l'onglet choisi ont déjà un fond marqué ; leur focus est un anneau extérieur de 2 px décalé de 2 px, fond
+   inchangé, sans trait intérieur */
+.presenter button:not(dialog button):is(.pri, [aria-pressed='true'], [aria-selected='true']):focus-visible {
   outline: 2px solid #cf86a9;
   outline-offset: 2px;
   box-shadow: none;

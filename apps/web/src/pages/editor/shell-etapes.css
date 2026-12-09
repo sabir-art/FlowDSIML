@@ -39,6 +39,11 @@
   border-color: var(--fd-color-primary);
   box-shadow: inset 0 0 0 1px var(--fd-color-primary);
 }
+/* Au clavier, l'anneau extérieur (§11.4 amendé, base-composants.css) remplace le trait intérieur de focus :
+   la bordure de sélection reste */
+.mk .step[aria-current='step']:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
+}
 .mk .step .n {
   padding-top: 0;
   font: 500 12px var(--fd-font-sans);

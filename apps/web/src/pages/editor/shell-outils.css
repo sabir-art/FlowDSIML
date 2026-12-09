@@ -75,8 +75,9 @@
   background: var(--fd-color-nav-active);
   box-shadow: inset 0 0 0 1px var(--fd-color-border);
 }
+/* Au clavier, l'anneau extérieur (§11.4 amendé, base-composants.css) remplace le trait intérieur : le filet reste */
 .mk .ed-rail__btn.is-active:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  box-shadow: inset 0 0 0 1px var(--fd-color-border);
 }
 
 /* ---- Lot 3 : rail d'outils de 48 px et panneau de 320 px (fond du contenu, filets) ---- */

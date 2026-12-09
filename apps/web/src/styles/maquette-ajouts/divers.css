@@ -9,6 +9,20 @@
 .mk main:focus {
   outline: none;
 }
+/* FIELD-01 §11.4 amendé (suivi UX du 09/12) : là où l'anneau extérieur s'applique (élément sélectionné ou courant,
+   bouton rempli), il remplace le trait intérieur que la règle « .mk :focus-visible » des maquettes pose au focus */
+.mk
+  :is(
+    [aria-pressed='true'],
+    [aria-checked='true'],
+    [aria-selected='true'],
+    [aria-current]:not([aria-current='false']),
+    .fd-btn--primary,
+    .fd-btn--accent,
+    .fd-btn--danger
+  ):focus-visible {
+  box-shadow: none;
+}
 
 /* ---- Peau DSI : effets des maquettes d'origine regroupés en jetons réutilisables ----
    La palette finale sera appliquée d'un coup en ne modifiant que ces jetons. */
