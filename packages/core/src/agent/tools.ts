@@ -82,6 +82,18 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_theme',
 ]);
 
+/**
+ * Actions C (confirmation dans l'interface, §3.2) dont l'exécution dans le navigateur est livrée. Une C absente n'est pas
+ * déclarée au modèle, même `ready`.
+ */
+export const SHIPPED_C: ReadonlySet<string> = new Set([
+  // C1 : suppressions (corbeille pour les étapes)
+  'delete_steps',
+  'delete_hotspots',
+  'delete_chapter',
+  'delete_questions',
+]);
+
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
 export const BULK_LIMIT = 25;
 /** Actions M ou C au plus par demande (§1.4). */

@@ -29,12 +29,15 @@ export const LEVEL_SPEC = REGISTRY.levels as Record<
   }
 >;
 /**
- * Outils livrés : les L, et les M dont le navigateur sait faire l'exécution (lots A3a à A3d, liste `shippedM` du
- * registre). Les C viennent avec A4 (docs/tech/assistant-agent.md §6).
+ * Outils livrés : les L, et les M et C dont le navigateur sait faire l'exécution (listes `shippedM` et `shippedC` du
+ * registre ; docs/tech/assistant-agent.md §6).
  */
 const SHIPPED_M = new Set(REGISTRY.shippedM as string[]);
+const SHIPPED_C = new Set(REGISTRY.shippedC as string[]);
 export const shipped = (t: { name: string; base: 'L' | 'M' | 'C' }) =>
-  t.base === 'L' || (t.base === 'M' && SHIPPED_M.has(t.name));
+  t.base === 'L' || (t.base === 'M' && SHIPPED_M.has(t.name)) || (t.base === 'C' && SHIPPED_C.has(t.name));
+/** Outils de classe C du registre (livrés ou non) : leur exécution demande une confirmation vérifiée (§3.2). */
+const C_TOOLS = new Set(TOOLS.filter((t) => t.base === 'C').map((t) => t.name));
 /** Outils exécutés par le serveur ; les autres reviennent au navigateur. */
 export const SERVER_TOOLS = new Set(['search_help']);
 
@@ -185,6 +188,8 @@ export interface AgentInput {
   model: string;
   messages: Array<{ role: 'user' | 'assistant'; content: Block[] }>;
   run?: string;
+  /** Confirmations des actions C du tour précédent (clic dans la fenêtre de l'interface, §3.2). */
+  confirms?: Confirmation[];
 }
 export interface AgentDeps {
   secret: string;
@@ -210,6 +215,7 @@ export type AgentReply =
 
 /** Codes des RPC → statut HTTP (avant le flux). */
 const HTTP: Record<string, number> = {
+  UNCONFIRMED: 400,
   RUN_ACTIVE: 409,
   RUN_EXPIRED: 409,
   RUN_UNKNOWN: 409,
@@ -228,6 +234,69 @@ const codeOf = (e: unknown) => {
   return Object.keys(HTTP).find((k) => m.includes(k)) ?? 'SERVER';
 };
 
+// ===== Confirmation des actions C (§3.2) =====
+/** JSON canonique (clés triées) : une même entrée donne toujours la même empreinte. */
+export function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    return `{${Object.keys(o)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(v ?? null);
+}
+/** Demande de confirmation d'un appel C : HMAC(run, tool_use_id, nom, empreinte de l'entrée). */
+export async function confirmOf(secret: string, run: string, id: string, name: string, input: unknown) {
+  const digest = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(input))));
+  return hmac(secret, `confirm|${run}|${id}|${name}|${digest}`);
+}
+/** Confirmation renvoyée par le navigateur après le clic : la valeur relayée, l'heure du clic, le libellé du bouton. */
+export interface Confirmation {
+  id: string;
+  value: string;
+  at: number;
+  label: string;
+}
+const sameText = (a: string, b: string) => {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
+/**
+ * Tour qui rend les résultats d'appels C : chaque résultat qui annonce une exécution (ni refus `confirmed: false`, ni
+ * erreur) doit porter la confirmation de CET appel et de CETTE entrée. Sinon le tour est refusé (`UNCONFIRMED`).
+ */
+export async function confirmed(
+  messages: AgentInput['messages'],
+  confirms: Confirmation[],
+  secret: string,
+  run: string,
+): Promise<boolean> {
+  const last = messages[messages.length - 1];
+  const prev = messages[messages.length - 2];
+  if (!last || last.role !== 'user' || !prev || prev.role !== 'assistant') return true;
+  for (const u of prev.content) {
+    if (u.type !== 'tool_use' || !C_TOOLS.has(String(u.name))) continue;
+    const r = last.content.find((b) => b.type === 'tool_result' && b.tool_use_id === u.id);
+    if (!r || r.is_error === true) continue;
+    let declined = false;
+    try {
+      const v = JSON.parse(String(r.content));
+      declined = typeof v === 'object' && v !== null && (v as { confirmed?: unknown }).confirmed === false;
+    } catch {
+      // Un résultat illisible compte comme une exécution annoncée : il lui faut sa confirmation
+    }
+    if (declined) continue;
+    const c = confirms.find((x) => x.id === u.id);
+    if (!c || typeof c.at !== 'number' || !c.label.trim()) return false;
+    if (!sameText(c.value, await confirmOf(secret, run, String(u.id), String(u.name), u.input))) return false;
+  }
+  return true;
+}
+
 export async function runAgent(input: AgentInput, deps: AgentDeps, signal: AbortSignal): Promise<AgentReply> {
   const fail = (error: string) => ({
     status: HTTP[error] ?? 500,
@@ -242,6 +311,11 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
       // Le jeton vaut pour une demande, une personne, un espace et la démo ouverte, rien d'autre (§1.8)
       if (c.u !== input.user || c.w !== input.ws) return fail('RUN_TOKEN');
       if (c.d !== input.demo) return fail('OUT_OF_SCOPE');
+      // Action C annoncée faite sans le clic de la personne (ou pour une autre entrée) : tour refusé, jamais relayé
+      if (!(await confirmed(input.messages, input.confirms ?? [], deps.secret, c.r))) {
+        console.error('agent: UNCONFIRMED');
+        return fail('UNCONFIRMED');
+      }
       await deps.turn(c.r);
       claims = c;
     } else {
@@ -335,6 +409,10 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
                 cardId: u.id,
                 input: u.input,
                 ...(refused.has(u.id) ? { refused: 'OUT_OF_PLAN' } : {}),
+                // Action C : demande de confirmation liée à cet appel et à cette entrée (§3.2)
+                ...(C_TOOLS.has(u.name)
+                  ? { confirm: await confirmOf(deps.secret, claims.r, u.id, u.name, u.input) }
+                  : {}),
               });
             }
           }
