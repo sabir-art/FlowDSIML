@@ -41,6 +41,9 @@ Hors de ce périmètre, l'agent refuse avec `decline` (refus §2, « pas encore 
 - **Pas de coût affiché.** La traduction de textes passe par le quota de l'assistant, comme toute réécriture. Il n'y a pas de crédits dans le produit.
 - Le seuil des 25 s'applique (C5) : au-delà de 25 textes, la fenêtre « Modifier 26 textes ? » s'ouvre.
 - La traduction **de toute la démo**, qui crée une version dans une autre langue, reste dans la fenêtre **Traduire**. L'agent l'explique en étapes ; il ne la lance pas.
+- **Variable changée par la traduction** (traduite, ajoutée ou retirée) : toute la carte est bloquée, rien n'est modifié. Ligne « Échouée · 12 textes non traduits » (« Texte non traduit » pour un seul), puis : « Rien n'a été modifié : une variable avait changé dans la traduction. Les variables restent telles quelles. » (décision du 09/12).
+- **Historique** : la ligne garde la langue, comme la carte : « 12 textes traduits en anglais ».
+- Les boutons du lecteur (« Suivant »…) suivent la langue de la démo. Après une traduction de textes d'étapes, l'agent peut le rappeler : « Les boutons du lecteur suivent la langue de la démo : vous pouvez la changer dans Traduire. »
 
 ## 4. create_share_link et revoke_share_link (C)
 
