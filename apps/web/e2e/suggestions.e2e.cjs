@@ -187,8 +187,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await p2.close();
   }
 
-  // Statut de l'IA encore en chargement (réseau lent) : Analyser attend ce statut, au lieu de conclure
-  // « Assistance IA désactivée » (cause de l'échec intermittent de controles-natifs sur main, 09/12)
+  // Statut de l'IA encore en chargement (réseau lent) : l'analyse attend ce statut, au lieu de conclure
+  // « Assistance IA désactivée » (cause de l'échec intermittent de controles-natifs sur main, 09/12). Le bouton
+  // reste actif : l'action attend le statut (useAiStatus().ready), sans changement visible ; voir ia-statut-lent
   {
     const st3 = seed();
     st3.ai = state.ai;
@@ -207,7 +208,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await fromMore(p3, 'Suggestions');
     const panel3 = p3.getByRole('dialog', { name: 'Suggestions' });
     const analyse = panel3.getByRole('button', { name: 'Analyser la démo' });
-    ok(await analyse.isDisabled(), 'Statut de l’IA en chargement : « Analyser la démo » attend');
+    ok(await analyse.isEnabled(), 'Statut de l’IA en chargement : « Analyser la démo » reste actif');
     // Clic pendant le chargement, statut rendu ensuite : l'analyse doit avoir lieu
     const clicked = analyse.click();
     await p3.waitForTimeout(500);
