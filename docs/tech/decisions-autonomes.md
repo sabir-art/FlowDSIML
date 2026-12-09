@@ -2086,3 +2086,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **`@vitest/coverage-v8` à la version exacte de Vitest (3.2.7)** : le module de couverture doit suivre Vitest.
 - **Sans seuil ni étape de CI** (consigne du chef) : la commande se lance à la main ; le dossier `coverage/` est
   déjà ignoré par git. Taux du jour dans l'audit, section « Suivi » : player-core est le plus bas (71 % des lignes).
+
+## 09/12 · IA : une action lancée avant le statut l'attend (défaut réel, accord du chef)
+
+- **Défaut** : chaque fenêtre d'IA lit le statut (rpc `ai_status`) en asynchrone ; une action lancée avant son
+  arrivée concluait « Assistance IA désactivée » alors que l'IA est activée (`aiBlock(null)`). Il a fait rougir
+  main deux fois (Suggestions, puis Traduire) sous la charge de la CI.
+- **Correctif commun** : `useAiStatus` expose `ready()`, qui attend le premier chargement ; chaque action
+  (Suggestions, Traduire, Générer, Assistant, Rédiger, Correction, Jeu de données, Graphique, Voix) décide sur
+  ce statut-là, contrôle de quota compris (`useAiQuotaGate().gate(feature, statut)`). Un échec de chargement
+  donne toujours null, donc le même refus qu'avant.
+- **Aucun changement visible** : l'état inactif posé d'abord sur Suggestions et Traduire est retiré ; les boutons
+  restent actifs pendant le chargement, l'action attend.
+- **Hors du correctif** : les entrées grisées tant que le statut n'est pas connu (Rédiger, Sous-titres, Agent)
+  restent comme avant ; l'action n'y est pas atteignable avant le statut.
+- **e2e** : `ia-statut-lent` retient le statut, déclenche l'action pendant le chargement, puis le libère, pour
+  6 fenêtres (1 440 px ; Générer aussi à 390 px, l'éditeur ne s'ouvrant que sur ordinateur). Avant le
+  correctif : 6 NOT OK. Correction et Voix ont le même changement, sans parcours e2e dédié.
