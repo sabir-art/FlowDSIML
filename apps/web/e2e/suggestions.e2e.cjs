@@ -187,6 +187,45 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await p2.close();
   }
 
+  // Statut de l'IA encore en chargement (réseau lent) : Analyser attend ce statut, au lieu de conclure
+  // « Assistance IA désactivée » (cause de l'échec intermittent de controles-natifs sur main, 09/12)
+  {
+    const st3 = seed();
+    st3.ai = state.ai;
+    st3.aiReply = () => ({ suggestions: [] });
+    const p3 = await ctx.newPage();
+    p3.on('pageerror', (e) => errors.push(e.message));
+    await install(p3, st3);
+    let release;
+    const gate = new Promise((r) => (release = r));
+    await p3.route('**/rpc/ai_status*', async (r) => {
+      await gate;
+      await r.fallback();
+    });
+    await p3.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await p3.waitForSelector('.canvas-frame img');
+    await fromMore(p3, 'Suggestions');
+    const panel3 = p3.getByRole('dialog', { name: 'Suggestions' });
+    const analyse = panel3.getByRole('button', { name: 'Analyser la démo' });
+    ok(await analyse.isDisabled(), 'Statut de l’IA en chargement : « Analyser la démo » attend');
+    // Clic pendant le chargement, statut rendu ensuite : l'analyse doit avoir lieu
+    const clicked = analyse.click();
+    await p3.waitForTimeout(500);
+    release();
+    await clicked;
+    await panel3
+      .locator('.ai-after[role="alert"]')
+      .or(panel3.getByRole('button', { name: 'Analyser à nouveau' }))
+      .first()
+      .waitFor();
+    ok(
+      (await panel3.getByRole('button', { name: 'Analyser à nouveau' }).count()) === 1 &&
+        !(await panel3.innerText()).includes('désactivée'),
+      'Clic pendant le chargement : l’analyse a lieu, sans « Assistance IA désactivée »',
+    );
+    await p3.close();
+  }
+
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {
