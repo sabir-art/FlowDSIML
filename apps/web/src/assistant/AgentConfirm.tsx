@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AudioLines, CircleAlert, Layers, Lock, Rocket, Timer, Trash2 } from 'lucide-react';
+import { AudioLines, CircleAlert, Layers, Link, Lock, Rocket, Timer, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec } from './agentEdits';
 import { quizAttemptsCount } from './api';
@@ -66,12 +66,26 @@ export function AgentConfirm({
   const access = spec.kind === 'set_access_mode' || spec.kind === 'set_allowed_domains';
   // Seuil des 25 (C5) : modification en nombre, réversible ; « Modifier 26 textes » pour les textes
   const bulk = spec.kind === 'bulk';
+  // Lien de partage (outils reportés §4) : tuile lien, bouton principal « Créer le lien »
+  const link = spec.kind === 'create_share_link';
   return (
     <ConfirmDialog
       open
-      danger={!publishing && !access && !bulk && !voice}
+      danger={!publishing && !access && !bulk && !voice && !link}
       icon={
-        publishing ? <Rocket /> : access ? <Lock /> : bulk ? <Layers /> : voice ? <AudioLines /> : <Trash2 />
+        publishing ? (
+          <Rocket />
+        ) : access ? (
+          <Lock />
+        ) : bulk ? (
+          <Layers />
+        ) : voice ? (
+          <AudioLines />
+        ) : link ? (
+          <Link />
+        ) : (
+          <Trash2 />
+        )
       }
       title={title}
       confirmLabel={label}
@@ -108,6 +122,7 @@ export function AgentConfirm({
           <>
             {!publishing &&
               !bulk &&
+              !link &&
               spec.kind !== 'set_access_mode' &&
               spec.kind !== 'delete_chapter' &&
               (spec.kind !== 'delete_questions' || !one) && (

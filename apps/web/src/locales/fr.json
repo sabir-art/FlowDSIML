@@ -7337,6 +7337,7 @@
       },
       "where": {
         "stepRange": "Étapes {{a}} à {{b}}",
+        "share": "Partage",
         "texts_one": "{{count}} texte",
         "texts_other": "{{count}} textes",
         "bubble": "Bulle {{n}}",
@@ -7467,6 +7468,7 @@
         "generate_voice": "Voix off générée",
         "add_hotspot": "Bulle ajoutée",
         "replace_capture": "Capture remplacée",
+        "create_share_link": "Lien de partage créé",
         "translate_texts_one": "{{count}} texte traduit {{lang}}",
         "translate_texts_other": "{{count}} textes traduits {{lang}}"
       },
@@ -7536,6 +7538,7 @@
       "px": "{{n}} px",
       "refusedNote": "Rien n’a été modifié.",
       "refused": {
+        "create_share_link": "Aucun lien n’a été créé.",
         "publish_demo": "Rien n’a été publié.",
         "unpublish_demo": "La démo reste en ligne.",
         "set_access_mode": "L’accès n’a pas changé.",
@@ -7568,6 +7571,7 @@
         "generate_voice": "Générer la voix off",
         "add_hotspot": "Ajouter une bulle",
         "replace_capture": "Remplacer la capture",
+        "create_share_link": "Créer un lien de partage",
         "translate_texts_one": "Traduire {{count}} texte {{lang}}",
         "translate_texts_other": "Traduire {{count}} textes {{lang}}"
       },
@@ -7575,6 +7579,7 @@
         "generate_voice": "Voix off non générée",
         "add_hotspot": "Bulle non ajoutée",
         "replace_capture": "Capture non remplacée",
+        "create_share_link": "Lien non créé",
         "translate_texts_one": "Texte non traduit",
         "translate_texts_other": "{{count}} textes non traduits"
       },
@@ -7618,6 +7623,7 @@
       "generate_voice": "Voix off générée",
       "add_hotspot": "Bulle ajoutée",
       "replace_capture": "Capture remplacée",
+      "create_share_link": "Lien de partage créé",
       "translate_texts_one": "{{count}} texte traduit {{lang}}",
       "translate_texts_other": "{{count}} textes traduits {{lang}}"
     },
@@ -7787,6 +7793,11 @@
         "help": "8 caractères au moins.",
         "confirm": "Enregistrer le mot de passe"
       },
+      "create_share_link": {
+        "title": "Créer un lien de partage ?",
+        "confirm": "Créer le lien",
+        "body": "Toute personne qui a ce lien pourra voir la démo, selon l’accès actuel (« {{mode}} »). Vous pourrez le révoquer à tout moment."
+      },
       "bulk": {
         "texts": {
           "title_one": "Modifier {{count}} texte ?",
@@ -7848,7 +7859,8 @@
       "and": "et",
       "mismatch_one": "{{what}} ne correspond peut-être plus à la nouvelle image. Vérifiez l’étape {{n}}.",
       "mismatch_other": "{{what}} ne correspondent peut-être plus à la nouvelle image. Vérifiez l’étape {{n}}."
-    }
+    },
+    "link": { "label": "Lien de partage", "copy": "Copier", "copied": "Copié", "announce": "Lien copié." }
   },
   "history": {
     "title": "Historique",

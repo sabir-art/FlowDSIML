@@ -10,6 +10,7 @@ import { VOICE_TOOLS, planVoice } from './agentVoice';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
+import { planShare, SHARE_TOOLS } from './agentShare';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -87,6 +88,7 @@ export interface ConfirmSpec {
     | 'set_allowed_domains'
     | 'set_password'
     | 'generate_voice'
+    | 'create_share_link'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -126,7 +128,8 @@ export interface Edit {
     | 'delete'
     | 'publish'
     | 'access'
-    | 'voiceGen';
+    | 'voiceGen'
+    | 'share';
   bubble?: number;
   /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
   chapter?: string;
@@ -140,7 +143,9 @@ export interface Edit {
   /** Libellé exact du bouton cliqué dans la fenêtre (Historique : « Confirmé : « … » »). */
   confirmLabel?: string;
   /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
-  action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password';
+  action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password' | 'link_create';
+  /** Lien de partage (C, outils reportés §4) : nom demandé ; une fois créé, son adresse, montrée dans la carte seule. */
+  share?: { name: string; url?: string; id?: string };
   /**
    * Capture remplacée (replace_capture) : étape, ancienne image, image de la médiathèque, et ce qui peut ne plus
    * correspondre si les proportions changent.
@@ -248,6 +253,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...ADD_HOTSPOT_TOOLS,
   ...REPLACE_CAPTURE_TOOLS,
   ...TRANSLATE_TOOLS,
+  ...SHARE_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -475,6 +481,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (ADD_HOTSPOT_TOOLS.has(tool)) return planAddHotspot(input, snap);
       if (REPLACE_CAPTURE_TOOLS.has(tool)) return planReplaceCapture(input, snap);
       if (TRANSLATE_TOOLS.has(tool)) return planTranslate(input, snap, setTexts);
+      if (SHARE_TOOLS.has(tool)) return planShare(tool, input, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }

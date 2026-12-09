@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AgentVoiceNote } from './AgentVoiceNote';
 import { AgentSpotThumb } from './AgentSpotThumb';
 import { AgentCaptureNote, AgentCaptureSwap } from './AgentCaptureSwap';
+import { AgentShareLink } from './AgentShareLink';
 import { Check, CircleAlert, RefreshCw, Shield, Undo2 } from 'lucide-react';
 import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
@@ -111,6 +112,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
   if (e.part === 'publish') return t('agent.act.where.demo');
   if (e.part === 'access') return t('agent.act.where.access');
+  if (e.part === 'share') return t('agent.act.where.share');
   // Suppressions C1 : la cible commence par la zone (confirmations §3.1)
   if (e.part === 'delete') {
     if (e.tool === 'delete_chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
@@ -399,6 +401,8 @@ export function ActCard({
                 {t('agent.act.more', { count: (r.edit?.preview.length ?? 0) - MAX_SHOWN })}
               </p>
             )}
+            {/* Lien créé : visible dans la carte seule, toujours affiché (pas dans les détails) */}
+            {r.state === 'done' && r.edit?.share?.url && <AgentShareLink url={r.edit.share.url} />}
             {r.edit?.capture && r.state !== 'cancelled' && (
               <AgentCaptureNote capture={r.edit.capture} step={r.edit.step} />
             )}

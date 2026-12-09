@@ -55,6 +55,10 @@ export const insertQuizQuestions = (rows: TablesInsert<'quiz_questions'>[]) =>
 export const logAgentAction = (row: TablesInsert<'demo_agent_log'>) =>
   supabase.from('demo_agent_log').insert(row);
 
+// ----- Lien de partage créé par l'assistant (C, outils reportés §4) : identifiant et jeton, jamais rendus au modèle -----
+export const createShareLink = (row: { demo_id: string; workspace_id: string; name: string }) =>
+  supabase.from('share_links').insert(row).select('id, token').single();
+
 // ----- Voix off générée par l'assistant (C4) : écoute dans le panneau -----
 export const voiceUrl = (path: string) => supabase.storage.from('voices').createSignedUrl(path, 3600);
 
