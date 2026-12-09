@@ -99,6 +99,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   // C2 : publication (parcours du bouton « Publier » de l'éditeur, avec son avertissement RGPD)
   'publish_demo',
   'unpublish_demo',
+  // C4 : voix off, quota mensuel en secondes (durée estimée et temps restant dans la fenêtre)
+  'generate_voice',
 ]);
 
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
@@ -702,7 +704,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'C',
     status: 'ready',
     countField: 'steps',
-    description: 'Génère l’audio (crédits : coût et solde affichés).',
+    description:
+      'Génère l’audio de la voix off à partir du script de chaque étape (quota du mois en secondes : durée estimée et temps restant affichés).',
     schema: obj({ steps: ids('étape') }, ['steps']),
   }),
   tool({
