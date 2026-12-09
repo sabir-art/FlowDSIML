@@ -1977,3 +1977,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Blocs à 14 px** (vignettes, logos, bulles d'aperçu) : surface (12 px), la valeur de famille la plus proche ;
   feuilles et tiroirs des apprenants et du fil mobile : 16 px sur leurs seuls coins libres.
 - **Champ `.url-f`** : hauteur fixée à 40 px (il mesurait 39 px).
+
+## 09/12 · RADIUS-01 étape 2, partie B
+
+- **Remplacement par valeur** : 10 → control, 8 → control-sm, 6 → tag, 4 → detail, 12 → surface, 16 → overlay,
+  99 / 999 / 9999 → round ; les jetons génériques (xs, sm, md, lg, full) suivent la même table. La famille réelle
+  d'un élément peut différer de celle de sa valeur (une carte à 16 px reçoit « overlay ») : la valeur ne change pas,
+  la famille se corrige au cas par cas, comme la carte démo (16 → surface 12, cible UX).
+- **999 px → round (9999 px)** : la valeur calculée change, le rendu non (élément de moins de 2 000 px de haut).
+  C'est le seul écart attendu de l'instantané des styles.
+- **Jetons xl / 2xl sans alias** (pop-up des notifications, panneaux et lignes de l'éditeur, carte de commentaire,
+  fichier d'export, aperçu du partage) : ramenés à surface 12, fenêtres à overlay 16 ; à valider sur captures par l'UX.
+- **Garde** : 50 % et `calc()` dérivé d'un jeton sont permis partout (la spec réserve 50 % à la famille Rond, ce
+  qu'une analyse statique ne sait pas vérifier ; l'e2e dynamique exclut d'ailleurs le Rond) ; exceptions
+  rapprochées par fichier, sélecteur et valeur exacts, une exception devenue sans objet fait échouer.
+- **e2e dynamique** : un contrôle sans fond ni bordure n'a pas de forme visible et n'est pas comparé ; part 1 de
+  la CI (950 s, la plus courte de la dernière CI verte).
+- **« Partager » de l'en-tête de l'éditeur** : .btn-sm agrandi à 36 px, il prend le rayon de contrôle.
