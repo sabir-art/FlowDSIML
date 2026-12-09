@@ -1810,8 +1810,8 @@
       "name": "create_share_link",
       "zone": "share",
       "base": "C",
-      "status": "later",
-      "description": "Crée un lien de partage.",
+      "status": "ready",
+      "description": "Crée un lien de partage de la démo, après la confirmation de la personne (nom facultatif). Tu ne reçois jamais le lien : écris seulement « Le lien est dans la carte ci-dessus. », sans jamais inventer d’adresse.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1910,6 +1910,7 @@
     "unlink"
   ],
   "shippedC": [
+    "create_share_link",
     "delete_chapter",
     "delete_hotspots",
     "delete_questions",
@@ -1929,6 +1930,7 @@
       "add_step",
       "ask_user",
       "check_demo",
+      "create_share_link",
       "decline",
       "delete_chapter",
       "delete_hotspots",
@@ -1977,6 +1979,7 @@
       "add_step",
       "ask_user",
       "check_demo",
+      "create_share_link",
       "decline",
       "delete_chapter",
       "delete_hotspots",
