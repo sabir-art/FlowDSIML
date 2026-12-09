@@ -7262,7 +7262,10 @@
         "newStepBody": "New step text",
         "position": "Place",
         "chapterTitle": "Chapter title",
-        "chapterSteps": "Chapter steps"
+        "chapterSteps": "Chapter steps",
+        "zoom": "Zoom",
+        "crop": "Crop",
+        "action": "Bubble action"
       },
       "before": "Before:",
       "after": "After:",
@@ -7297,7 +7300,11 @@
         "add_step": "Step added",
         "move_steps": "Steps moved",
         "add_chapter": "Chapter added",
-        "set_chapter": "Chapter changed"
+        "set_chapter": "Chapter changed",
+        "set_zoom": "Zoom set",
+        "set_crop": "Capture cropped",
+        "set_link": "Bubble linked",
+        "unlink": "Bubble unlinked"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7325,7 +7332,17 @@
       "undoConversation": "Undo all",
       "undoTitle": "Undo everything in this conversation?",
       "undoBody_one": "{{count}} change made by the assistant will be undone. Your own changes are kept.",
-      "undoBody_other": "{{count}} changes made by the assistant will be undone. Your own changes are kept."
+      "undoBody_other": "{{count}} changes made by the assistant will be undone. Your own changes are kept.",
+      "action": {
+        "next": "Next step",
+        "goto": "Go to step {{n}}",
+        "url": "Open an address",
+        "none": "None"
+      },
+      "emptyOf": {
+        "zoom": "No zoom",
+        "crop": "Whole image"
+      }
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7335,7 +7352,11 @@
       "add_step": "Step added",
       "move_steps": "Steps moved",
       "add_chapter": "Chapter added",
-      "set_chapter": "Chapter changed"
+      "set_chapter": "Chapter changed",
+      "set_zoom": "Zoom set",
+      "set_crop": "Capture cropped",
+      "set_link": "Bubble linked",
+      "unlink": "Bubble unlinked"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { safeExternalUrl } from '@flowdsiml/manifest';
 import type { ChapterRow, HotspotRow, StepRow } from '../pages/editor/types';
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
+import { MEDIA_TOOLS, planMedia } from './agentMedia';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -34,7 +35,11 @@ export type PreviewField =
   | 'newStepBody'
   | 'position'
   | 'chapterTitle'
-  | 'chapterSteps';
+  | 'chapterSteps'
+  // Médias et liens (A3c)
+  | 'zoom'
+  | 'crop'
+  | 'action';
 export interface PreviewLine {
   field: PreviewField;
   kind: 'text' | 'setting';
@@ -48,7 +53,7 @@ export interface Edit {
   tool: string;
   /** Cible de la carte (« Étape 3 · Bulle 2 ») : étape de la première ligne ; `count` lignes en tout. */
   step: number;
-  part: 'step' | 'bubble' | 'cta' | 'texts' | 'newStep' | 'move' | 'chapter';
+  part: 'step' | 'bubble' | 'cta' | 'texts' | 'newStep' | 'move' | 'chapter' | 'zoom' | 'crop';
   bubble?: number;
   /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
   chapter?: string;
@@ -62,8 +67,39 @@ export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE'
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
 
 export interface EditSnapshot {
-  steps: Array<Pick<StepRow, 'id' | 'title' | 'body' | 'options' | 'cta' | 'video' | 'kind' | 'chapter_id'>>;
-  hotspots: Array<Pick<HotspotRow, 'id' | 'step_id' | 'position' | 'title' | 'body' | 'placement' | 'pulse'>>;
+  steps: Array<
+    Pick<
+      StepRow,
+      | 'id'
+      | 'title'
+      | 'body'
+      | 'options'
+      | 'cta'
+      | 'video'
+      | 'kind'
+      | 'chapter_id'
+      | 'zoom'
+      | 'blurs'
+      | 'image_path'
+    >
+  >;
+  hotspots: Array<
+    Pick<
+      HotspotRow,
+      | 'id'
+      | 'step_id'
+      | 'position'
+      | 'title'
+      | 'body'
+      | 'placement'
+      | 'pulse'
+      | 'x'
+      | 'y'
+      | 'w'
+      | 'h'
+      | 'action'
+    >
+  >;
   chapters?: Array<Pick<ChapterRow, 'id' | 'title' | 'position'>>;
 }
 
@@ -74,6 +110,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   'set_hotspot',
   'set_cta',
   ...STRUCTURE_TOOLS,
+  ...MEDIA_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -291,7 +328,9 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
     case 'set_cta':
       return setCta(input, snap);
     default:
-      return STRUCTURE_TOOLS.has(tool) ? planStructure(tool, input, snap) : { ok: false, code: 'NOT_YET' };
+      if (STRUCTURE_TOOLS.has(tool)) return planStructure(tool, input, snap);
+      if (MEDIA_TOOLS.has(tool)) return planMedia(tool, input, snap);
+      return { ok: false, code: 'NOT_YET' };
   }
 }
 

@@ -23,6 +23,7 @@ export interface DemoSnapshot {
     position: number;
     title: string | null;
     body: string | null;
+    action?: unknown;
   }>;
   settings: Record<string, unknown>;
 }
@@ -55,6 +56,14 @@ function stepOf(d: DemoSnapshot, ref: unknown) {
   return { step: steps[i], n: i + 1 };
 }
 
+/** Étape vers laquelle mène une bulle reliée (« Aller à l'étape n »), sinon null. */
+function linkOf(d: DemoSnapshot, action: unknown): number | null {
+  const a = action && typeof action === 'object' ? (action as { type?: unknown; stepId?: unknown }) : {};
+  if (a.type !== 'goto') return null;
+  const i = ordered(d.steps).findIndex((s) => s.id === a.stepId);
+  return i >= 0 ? i + 1 : null;
+}
+
 export function runReadTool(name: string, input: Record<string, unknown>, d: DemoSnapshot): ToolResult {
   switch (name) {
     case 'get_demo_outline': {
@@ -84,7 +93,13 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
         title: step.title ?? '',
         body: step.body ?? '',
         page: step.page_title ?? null,
-        bubbles: bubbles.map((h) => ({ id: h.id, title: h.title ?? '', body: h.body ?? '' })),
+        // A3c : où mène chaque bulle (numéro d'étape) quand elle est reliée
+        bubbles: bubbles.map((h) => ({
+          id: h.id,
+          title: h.title ?? '',
+          body: h.body ?? '',
+          ...(linkOf(d, h.action) ? { goesTo: linkOf(d, h.action) } : {}),
+        })),
         texts: [
           { id: `s:${step.id}:title`, text: step.title ?? '' },
           { id: `s:${step.id}:body`, text: step.body ?? '' },

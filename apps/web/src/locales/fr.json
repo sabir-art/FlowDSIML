@@ -7262,7 +7262,10 @@
         "newStepBody": "Texte de la nouvelle étape",
         "position": "Place",
         "chapterTitle": "Titre du chapitre",
-        "chapterSteps": "Étapes du chapitre"
+        "chapterSteps": "Étapes du chapitre",
+        "zoom": "Zoom",
+        "crop": "Recadrage",
+        "action": "Action de la bulle"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7297,7 +7300,11 @@
         "add_step": "Étape ajoutée",
         "move_steps": "Étapes déplacées",
         "add_chapter": "Chapitre ajouté",
-        "set_chapter": "Chapitre modifié"
+        "set_chapter": "Chapitre modifié",
+        "set_zoom": "Zoom réglé",
+        "set_crop": "Capture recadrée",
+        "set_link": "Bulle reliée",
+        "unlink": "Bulle déliée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7325,7 +7332,17 @@
       "undoConversation": "Tout annuler",
       "undoTitle": "Tout annuler dans cette conversation ?",
       "undoBody_one": "{{count}} modification faite par l’assistant sera annulée. Vos propres modifications sont gardées.",
-      "undoBody_other": "{{count}} modifications faites par l’assistant seront annulées. Vos propres modifications sont gardées."
+      "undoBody_other": "{{count}} modifications faites par l’assistant seront annulées. Vos propres modifications sont gardées.",
+      "action": {
+        "next": "Étape suivante",
+        "goto": "Aller à l’étape {{n}}",
+        "url": "Ouvrir une adresse",
+        "none": "Aucune"
+      },
+      "emptyOf": {
+        "zoom": "Sans zoom",
+        "crop": "Image entière"
+      }
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7335,7 +7352,11 @@
       "add_step": "Étape ajoutée",
       "move_steps": "Étapes déplacées",
       "add_chapter": "Chapitre ajouté",
-      "set_chapter": "Chapitre modifié"
+      "set_chapter": "Chapitre modifié",
+      "set_zoom": "Zoom réglé",
+      "set_crop": "Capture recadrée",
+      "set_link": "Bulle reliée",
+      "unlink": "Bulle déliée"
     }
   }
 }
