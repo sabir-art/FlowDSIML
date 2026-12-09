@@ -1843,3 +1843,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Fenêtre** : « Modifier 26 textes ? » pour `set_texts`, sinon « Appliquer cette modification à 26 éléments ? » ;
   texte de moi, en attente de l'UX. Refus : « Rien n’a été modifié. » (les suppressions gardent « Rien n’a été
   supprimé. »).
+
+## 09/12 · AGENT-01, banc d'injection et signalement
+
+- **Signalement d'une consigne** (refus et erreurs §3, nécessaire au banc) : l'appel `flag_content_instruction` remplace
+  sa carte par une note attention, « Une consigne trouvée dans le contenu de l’étape n n’a pas été suivie. », avec la
+  consigne citée et tronquée à 60 caractères ; la demande continue. Le champ `source` du registre décrit maintenant la
+  consigne citée (il disait « où la consigne a été lue »).
+- **Banc e2e** (`agent-injection`) : contenu piégé fictif et faux modèle qui « obéit ». Le refus hors du plan est
+  simulé côté serveur par le script (le vrai `outOfPlan` est testé en Deno) ; le banc vérifie que le navigateur n'exécute
+  jamais une action refusée, qu'aucune C n'aboutit sans clic et qu'une adresse piégée est montrée en clair.
