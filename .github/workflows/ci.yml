@@ -732,6 +732,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-historique.e2e.cjs | tee /tmp/e2e-agent-historique.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-historique.log
+      - name: Suppressions confirmées de l'agent AGENT-01 C1 (fenêtre en mode Appliquer, clic rendu au serveur, Échap)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-suppressions.e2e.cjs | tee /tmp/e2e-agent-suppressions.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-suppressions.log
       - name: Largeur du panneau de l'assistant AGENT-01 A1b (poignée, clavier, 1 440, 1 280 et 1 024 px)
         if: always()
         run: |
