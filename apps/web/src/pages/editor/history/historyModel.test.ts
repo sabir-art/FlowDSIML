@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayOf, groupLog, iconOf, stepIdOf, timeFr, valuesOf, type LogRow } from './historyModel';
+import { dayOf, groupLog, iconOf, linesOf, stepIdOf, timeFr, valuesOf, type LogRow } from './historyModel';
 
 const now = new Date(2026, 11, 9, 15, 0);
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).toISOString();
@@ -78,5 +78,12 @@ describe('Historique de la démo (AGENT-01)', () => {
       'delete',
       'step',
     ]);
+  });
+
+  it('lignes de réglage du journal (thème, voix off) ; entrées mal formées ignorées', () => {
+    const lines = [{ field: 'primary', before: '#A3195B', after: '#1F6FEB' }];
+    expect(linesOf({ step: 0, lines: [...lines, { field: 'radius', before: 20 }, 'x'] })).toEqual(lines);
+    expect(linesOf({ step: 0 })).toEqual([]);
+    expect(linesOf(null)).toEqual([]);
   });
 });

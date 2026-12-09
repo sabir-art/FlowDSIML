@@ -121,6 +121,10 @@ export function AgentPanel({
               bubble: edit.bubble ?? null,
               chapter: edit.chapter ?? null,
               count: edit.count,
+              // Réglages (thème, voix off) : les lignes de la carte, pour « Voir » de l'Historique
+              ...(edit.part === 'theme' || edit.part === 'voiceSettings'
+                ? { lines: edit.preview.map((l) => ({ field: l.field, before: l.before, after: l.after })) }
+                : {}),
             },
             before: json(edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.before }))),
             after: json([
