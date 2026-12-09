@@ -397,6 +397,9 @@
 }
 /* La bulle garde les couleurs du lecteur (thème clair de la démo) quel que soit le thème de l'éditeur */
 :root .mk .ed-tool .st-bubble__card {
+  /* Surface claire à aspect fixe (§11.4, passage canevas) : le focus suit la bulle, pas le thème de l'app ;
+     prune foncé sur la bulle blanche, 7,4:1 en clair comme en sombre */
+  --fd-color-focus: var(--fd-prune-600);
   --fd-color-primary: #a3195b;
   --fd-color-on-primary: #ffffff;
   --fd-color-primary-soft: #fbf0f5;

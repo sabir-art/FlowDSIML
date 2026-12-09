@@ -183,6 +183,9 @@
   justify-content: flex-end;
 }
 .x15-side {
+  /* Scène grise dans les deux thèmes (§11.4, passage canevas) : focus blanc sur les boutons de page, 4,1:1
+     contre leur fond et 5,9:1 contre la scène */
+  --fd-color-focus: #ffffff;
   padding: 20px;
   background: #5b6670;
   display: flex;

@@ -1,4 +1,10 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { asCrop, cropToRatio, type CropRect } from '@flowdsiml/player-core';
 import { useToast } from '../../../components/Toast';
@@ -143,7 +149,19 @@ export function CropCanvas({
       />
       <div
         className="crop-box"
-        style={{ left: pct(r.x), top: pct(r.y), width: pct(r.w), height: pct(r.h) }}
+        style={
+          {
+            left: pct(r.x),
+            top: pct(r.y),
+            width: pct(r.w),
+            height: pct(r.h),
+            // Distance aux bords : les poignées rentrent dans le cadre près d'un bord (canvas-recadrage.css)
+            '--crop-t': r.y,
+            '--crop-l': r.x,
+            '--crop-r': 1 - r.x - r.w,
+            '--crop-b': 1 - r.y - r.h,
+          } as CSSProperties
+        }
         onPointerDown={down('move')}
       >
         <span className="crop-dims">{label}</span>

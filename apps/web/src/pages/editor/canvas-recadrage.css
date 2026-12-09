@@ -1,6 +1,8 @@
 /* ===== L25-02 : recadrage ===== */
 .crop-frame {
   cursor: default;
+  /* Conteneur : les poignées mesurent leur distance aux bords du cadre (cqw, cqh) */
+  container-type: size;
 }
 .crop-veil {
   position: absolute;
@@ -50,9 +52,28 @@
   position: absolute;
   inset: -8px;
 }
-.crop-h:focus-visible {
+/* Passage canevas (§11.4) : pas de trait intérieur ; à l'extérieur de la bordure blanche, liseré surface puis
+   anneau focus (le cadre est en fd-player-scope : blanc puis #A3195B, 7,4:1, dans les deux thèmes). .mk en tête :
+   la règle commune .mk :focus-visible:not(…) (maquette.css) est plus précise que .crop-h seul */
+.mk .crop-h:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  box-shadow:
+    0 0 0 2px var(--fd-color-surface),
+    0 0 0 4px var(--fd-color-focus);
+}
+/* Près d'un bord, le cadre (overflow: hidden) couperait la poignée et son anneau : la poignée rentre juste assez
+   pour que poignée et anneau (4 px) restent entiers. --crop-t/l/r/b : distance aux bords, en fraction du cadre */
+.crop-h:is(.crop-h--nw, .crop-h--n, .crop-h--ne) {
+  margin-top: max(-6px, calc(4px - var(--crop-t, 1) * 100cqh));
+}
+.crop-h:is(.crop-h--sw, .crop-h--s, .crop-h--se) {
+  margin-top: min(-6px, calc(var(--crop-b, 1) * 100cqh - 16px));
+}
+.crop-h:is(.crop-h--nw, .crop-h--w, .crop-h--sw) {
+  margin-left: max(-6px, calc(4px - var(--crop-l, 1) * 100cqw));
+}
+.crop-h:is(.crop-h--ne, .crop-h--e, .crop-h--se) {
+  margin-left: min(-6px, calc(var(--crop-r, 1) * 100cqw - 16px));
 }
 .crop-h--nw {
   left: 0;

@@ -118,16 +118,15 @@
 .canvas-hint {
   font-size: 12px;
 }
-.canvas-blur:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
 /* Audit clavier n° 8 : sur la capture, le trait intérieur seul touchait la bordure teintée du hotspot (2,85:1).
    Liseré clair puis trait prune à l'extérieur, plus le trait intérieur : 3:1 au moins contre la capture comme
    contre le hotspot, et distinct de la sélection (qui n'a pas de trait intérieur). */
-/* .mk en tête : la règle commune .mk :focus-visible:not(…) (maquette.css) est plus précise que .canvas-hotspot seul */
+/* .mk en tête : la règle commune .mk :focus-visible:not(…) (maquette.css) est plus précise que .canvas-hotspot seul.
+   Passage canevas : la zone de flou, sélectionnée ou non, suit la même règle (objet sur capture) */
 .mk .canvas-hotspot:focus-visible,
-.mk .canvas-hotspot.selected:focus-visible {
+.mk .canvas-hotspot.selected:focus-visible,
+.mk .canvas-blur:focus-visible,
+.mk .canvas-blur.selected:focus-visible {
   outline: none;
   box-shadow:
     inset 0 0 0 2px var(--fd-color-focus),
