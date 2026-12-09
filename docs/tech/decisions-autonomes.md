@@ -1870,3 +1870,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Arrêt avant la première voix** : « Arrêtée avant la première étape. Rien n’a été décompté. ».
 - **Voix** : celle retenue pour la démo dans l'outil Voix off, sinon la voix recommandée de sa langue (même règle que
   « Générer la voix depuis ce texte »).
+
+## 09/12 · AGENT-01, refus et erreurs (§2, §5, §6)
+
+- **Outil `decline`** (classe L, sans effet sur la démo) : le modèle dit le type de refus (`outside`, `other_demo`,
+  `read_only`, `not_yet`), l'action à l'infinitif, une raison courte, les étapes à faire soi-même et, en Lecture seule,
+  le texte proposé. Le panneau en fait la note de la spec, puis une réponse à part pour la citation et les étapes. Le
+  prompt système demande `decline` au lieu d'un refus en texte libre.
+- **Lecteur** : un refus en Lecture seule ou « pas encore » devient la note du rôle, sans texte à copier ni étapes.
+- **Composeur désactivé** : d'après l'état de l'assistance (désactivé, quota de l'espace, limite du jour) ou la
+  dernière erreur reçue. `RUN_ACTIVE` vient d'une autre demande : « Arrêter » ne la concerne pas, le composeur reste
+  actif.
