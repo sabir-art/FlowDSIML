@@ -59,6 +59,18 @@ export const logAgentAction = (row: TablesInsert<'demo_agent_log'>) =>
 export const createShareLink = (row: { demo_id: string; workspace_id: string; name: string }) =>
   supabase.from('share_links').insert(row).select('id, token').single();
 
+/** Désactiver ou réactiver un lien (même action que Partager › Désactiver ; jamais une suppression). */
+export const setShareLinkActive = (id: string, active: boolean) =>
+  supabase.from('share_links').update({ is_active: active }).eq('id', id);
+/** Liens de la démo pour list_share_links : le jeton ne sert qu'à en tirer les 4 derniers caractères, ici. */
+export const demoShareLinks = (demoId: string) =>
+  supabase
+    .from('share_links')
+    .select('id, name, created_at, token, is_active, expires_at')
+    .eq('demo_id', demoId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+
 // ----- Voix off générée par l'assistant (C4) : écoute dans le panneau -----
 export const voiceUrl = (path: string) => supabase.storage.from('voices').createSignedUrl(path, 3600);
 

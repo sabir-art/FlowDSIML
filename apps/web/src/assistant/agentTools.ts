@@ -6,6 +6,7 @@
  * transforme en étapes à faire soi-même. Testé par agentTools.test.ts.
  */
 import { targetsOf } from './agentHotspotTarget';
+import { linkOut, type ShareLinkRow } from './agentShare';
 
 export interface DemoSnapshot {
   title: string;
@@ -35,6 +36,8 @@ export interface DemoSnapshot {
   questions?: Array<{ id: string; position: number; prompt: string }>;
   /** « Vérifier » (`check_demo`) : contrôles de la publication, calculés à la demande. */
   check?: () => unknown;
+  /** Liens de partage de la démo (`list_share_links`), sans adresse ni jeton ; null tant qu'ils ne sont pas lus. */
+  links?: () => ShareLinkRow[] | null;
   /** Images de la médiathèque de l'espace (`list_media`) ; null tant qu'elles ne sont pas lues. */
   media?: () => Array<{
     id: string;
@@ -140,6 +143,11 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
     // Publication (lecture seule) : les contrôles du bouton « Publier », et ce qui a changé depuis la version en ligne
     case 'check_demo':
       return d.check ? out(d.check()) : err('NOT_YET');
+    case 'list_share_links': {
+      // Désignés par leur nom ou leur date, et leurs 4 derniers caractères ; jamais l'adresse ni le jeton
+      const list = d.links?.();
+      return list ? out({ links: list.map(linkOut) }) : err('NOT_READY');
+    }
     case 'list_media': {
       const list = d.media?.();
       // Désignée par son nom et sa date d'import (« ecran-export.png, importée le 3 déc. 2026 »), jamais par un lien

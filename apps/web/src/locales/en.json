@@ -7469,6 +7469,7 @@
         "add_hotspot": "Hotspot added",
         "replace_capture": "Capture replaced",
         "create_share_link": "Share link created",
+        "revoke_share_link": "Link deactivated",
         "translate_texts_one": "{{count}} text translated {{lang}}",
         "translate_texts_other": "{{count}} texts translated {{lang}}"
       },
@@ -7539,6 +7540,7 @@
       "refusedNote": "Nothing was changed.",
       "refused": {
         "create_share_link": "No link was created.",
+        "revoke_share_link": "No link was deactivated.",
         "publish_demo": "Nothing was published.",
         "unpublish_demo": "The demo stays online.",
         "set_access_mode": "Access hasn’t changed.",
@@ -7572,6 +7574,7 @@
         "add_hotspot": "Add a hotspot",
         "replace_capture": "Replace the capture",
         "create_share_link": "Create a share link",
+        "revoke_share_link": "Deactivate link",
         "translate_texts_one": "Translate {{count}} text {{lang}}",
         "translate_texts_other": "Translate {{count}} texts {{lang}}"
       },
@@ -7580,6 +7583,7 @@
         "add_hotspot": "Hotspot not added",
         "replace_capture": "Capture not replaced",
         "create_share_link": "Link not created",
+        "revoke_share_link": "Link not deactivated",
         "translate_texts_one": "Text not translated",
         "translate_texts_other": "{{count}} texts not translated"
       },
@@ -7624,6 +7628,7 @@
       "add_hotspot": "Hotspot added",
       "replace_capture": "Capture replaced",
       "create_share_link": "Share link created",
+      "revoke_share_link": "Link deactivated",
       "translate_texts_one": "{{count}} text translated {{lang}}",
       "translate_texts_other": "{{count}} texts translated {{lang}}"
     },
@@ -7793,10 +7798,17 @@
         "help": "At least 8 characters.",
         "confirm": "Save password"
       },
+      "revoke_share_link": {
+        "title": "Deactivate this link?",
+        "confirm": "Deactivate link",
+        "body": "{{which}}. People using it will no longer be able to open the demo. Other links keep working. You can reactivate it in Share without losing its statistics.",
+        "which": "Link from {{date}} (…{{tail}})",
+        "whichNamed": "Link “{{name}}” (…{{tail}})"
+      },
       "create_share_link": {
         "title": "Create a share link?",
         "confirm": "Create link",
-        "body": "Anyone with this link will be able to view the demo, according to the current access (“{{mode}}”). You can revoke it at any time."
+        "body": "Anyone with this link will be able to view the demo, according to the current access (“{{mode}}”). You can deactivate it at any time in Share."
       },
       "bulk": {
         "texts": {

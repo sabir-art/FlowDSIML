@@ -26,9 +26,17 @@ import { mentionModelLabel } from './modelMention';
 import { parseReply, type Inline } from './agentReply';
 import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
-import { planEdit, undoPatches, type Edit } from './agentEdits';
+import { planEdit, undoPatches, type ConfirmSpec, type Edit } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
-import { createShareLink, liveVersion, logAgentAction, mediaImages, removeVoices } from './api';
+import {
+  createShareLink,
+  demoShareLinks,
+  setShareLinkActive,
+  liveVersion,
+  logAgentAction,
+  mediaImages,
+  removeVoices,
+} from './api';
 import { shareLinkUrl } from '../lib/embed';
 import { demoCheck } from './agentCheck';
 import { publishDiff } from '../pages/editor/publishDiff';
@@ -37,6 +45,7 @@ import { unpublishDemo } from '../lib/publish';
 import { generateVoices, voicesToRemove } from './agentVoiceRun';
 import { replaceCapture } from './agentReplaceCaptureRun';
 import type { MediaRow } from './agentReplaceCapture';
+import { reversible, type ShareLinkRow } from './agentShare';
 import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
 import { useVarCatalog } from '../lib/varCatalog';
 import { json } from '../pages/editor/useDemoEditor';
@@ -122,6 +131,35 @@ export function AgentPanel({
       on = false;
     };
   }, [ws]);
+  // list_share_links et revoke_share_link : liens de la démo, relus après chaque création ou désactivation
+  const [links, setLinks] = useState<ShareLinkRow[] | null>(null);
+  const demoId = editor.demo!.id;
+  const loadLinks = useCallback(
+    () =>
+      demoShareLinks(demoId).then(({ data }) =>
+        setLinks((data ?? []).map(({ token, ...l }) => ({ ...l, tail: token.slice(-4) }))),
+      ),
+    [demoId],
+  );
+  useEffect(() => {
+    void loadLinks();
+  }, [loadLinks]);
+  const linksRef = useRef(links);
+  linksRef.current = links;
+  // « Tout annuler » d'un lien créé : la fenêtre « Désactiver ce lien ? » d'abord
+  const [offAsk, setOffAsk] = useState<{ spec: ConfirmSpec; done: (ok: boolean) => void } | null>(null);
+  const askLinkOff = (s: NonNullable<Edit['share']>) =>
+    new Promise<boolean>((done) =>
+      setOffAsk({
+        spec: {
+          kind: 'revoke_share_link',
+          count: 1,
+          items: [],
+          link: { name: s.name, at: s.at ?? new Date().toISOString(), tail: s.tail ?? '' },
+        },
+        done,
+      }),
+    );
   const mediaRef = useRef(media);
   mediaRef.current = media;
   const snapshot = useCallback(
@@ -134,6 +172,7 @@ export function AgentPanel({
       questions: editor.questions,
       check: () => demoCheck(editor, t),
       media: () => media,
+      links: () => links,
       // Version en ligne pas encore lue (ou pas celle de la démo) : NOT_READY
       // Même résumé que le dialogue de publication (publication-differences.md)
       diff: () => {
@@ -146,7 +185,7 @@ export function AgentPanel({
         }
       },
     }),
-    [editor, t, live, versionId, current?.name, media],
+    [editor, t, live, versionId, current?.name, media, links],
   );
   // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
   const editorRef = useRef(editor);
@@ -176,6 +215,7 @@ export function AgentPanel({
           ...editorRef.current,
           access: accessRef.current.access,
           media: mediaRef.current ?? [],
+          links: linksRef.current ?? [],
         }),
       apply: async (edit: Edit, cardId: string, runId: string | null, hooks?: ApplyHooks) => {
         const ed = editorRef.current;
@@ -218,8 +258,21 @@ export function AgentPanel({
           if (error || !data) return null;
           done = {
             ...edit,
-            share: { name: edit.share?.name ?? '', id: data.id, url: shareLinkUrl(data.token) },
+            share: {
+              name: edit.share?.name ?? '',
+              id: data.id,
+              url: shareLinkUrl(data.token),
+              at: new Date().toISOString(),
+              tail: data.token.slice(-4),
+            },
           };
+          void loadLinks();
+          saved = true;
+        } else if (edit.action === 'link_off' && edit.share?.id) {
+          // Désactiver (§4) : même action que Partager › Désactiver, réversible ; jamais une suppression
+          const { error } = await setShareLinkActive(edit.share.id, false);
+          if (error) return null;
+          void loadLinks();
           saved = true;
         } else if (edit.action === 'unpublish' && ed.demo) {
           // C2 : dépublier après le clic dans la fenêtre de l'agent
@@ -291,7 +344,7 @@ export function AgentPanel({
       },
       isConfirm: (tool: string) => core.AGENT_TOOLS.find((x) => x.name === tool)?.base === 'C',
     }),
-    [user, t, ws, lang],
+    [user, t, ws, lang, loadLinks],
   );
   const { view, setView, send, retry, stop, decide } = useAgentRun(
     { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot, exec },
@@ -313,8 +366,19 @@ export function AgentPanel({
   const undo = async (rows: ActRow[]) => {
     for (const r of [...rows].reverse()) {
       // Publier, dépublier : jamais défaits par « Tout annuler » (C2)
-      if (r.state !== 'done' || !r.edit || r.edit.action) continue;
+      if (r.state !== 'done' || !r.edit || !reversible(r.edit)) continue;
       const ed = editorRef.current;
+      // Lien de partage (§4) : un lien désactivé est réactivé ; un lien créé est désactivé, après la même fenêtre
+      if (r.edit.action === 'link_off' || r.edit.action === 'link_create') {
+        const s = r.edit.share;
+        if (!s?.id) continue;
+        if (r.edit.action === 'link_create' && !(await askLinkOff(s))) continue;
+        const { error } = await setShareLinkActive(s.id, r.edit.action === 'link_off');
+        if (error) continue;
+        void loadLinks();
+        setView((v) => patchRow(v, r.cardId, { state: 'cancelled', kept: 0 }));
+        continue;
+      }
       const { patches, skipped } = undoPatches(r.edit.changes, (table, id) => ed.agentRow(table, id));
       await ed.agentRevert(patches, r.cardId);
       // C4 : la voix générée qui n'est plus utilisée quitte le stockage (l'ancien audio, lui, n'a jamais été retiré)
@@ -427,7 +491,7 @@ export function AgentPanel({
   const lead = view.items.length ? document.getElementById('ed-tool-lead') : null;
   // « Tout annuler » de toute la conversation (recette UX A3a) : dans l'en-tête, seulement s'il y a une action faite
   const doneRows = view.items.flatMap((it) =>
-    it.kind === 'act' ? it.rows.filter((r) => r.state === 'done' && !r.edit?.action) : [],
+    it.kind === 'act' ? it.rows.filter((r) => r.state === 'done' && reversible(r.edit)) : [],
   );
   const menu = doneRows.length ? document.getElementById('ed-tool-menu') : null;
   // Refus poli (§2) : la région d'annonce lit la phrase en gras de la note
@@ -498,6 +562,22 @@ export function AgentPanel({
             }}
           />
         )}
+      {offAsk && editor.demo && (
+        <AgentConfirm
+          spec={offAsk.spec}
+          demoId={editor.demo.id}
+          ws={ws}
+          onConfirm={() => {
+            offAsk.done(true);
+            setOffAsk(null);
+          }}
+          onCancel={() => {
+            offAsk.done(false);
+            setOffAsk(null);
+            requestAnimationFrame(() => input.current?.focus());
+          }}
+        />
+      )}
       <p className="ai-as-context">
         <span className="ai-as-ctx">
           <FileText aria-hidden="true" />
