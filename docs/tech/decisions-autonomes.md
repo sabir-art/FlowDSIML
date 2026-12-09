@@ -1776,3 +1776,21 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Pas encore fait** (sous-lot suivant des refus) : composeur désactivé pour les quotas (§5), état vide « Assistant
   désactivé » (§6), refus hors périmètre et consigne ignorée (§2, §3). L'annonce lit toujours la phrase de
   `agent.error.*`.
+
+## 09/12 · AGENT-01 C1, socle de la classe C et suppressions
+
+- **Confirmation à part du résultat** : le navigateur rend chaque clic dans un champ `confirms` de la demande (valeur
+  relayée, heure, libellé du bouton), pas dans le `tool_result` : celui-ci passe par `redact()`, qui pourrait prendre
+  l'heure pour un numéro de téléphone et casser la valeur. Le `tool_result` dit seulement `{ confirmed: true | false }`.
+- **Contrôle du serveur** (`confirmed()` dans `_shared/ai/agent.ts`) : tout résultat d'un appel C qui n'est ni un refus
+  ni une erreur doit porter `HMAC(run, tool_use_id, nom, empreinte de l'entrée)` ; un résultat illisible compte comme une
+  exécution annoncée. Sinon 400 `UNCONFIRMED`, avant tout tour compté, jamais relayé au modèle.
+- **Fenêtre ouverte d'office** quand l'action est atteinte, quel que soit le mode ; Annuler, Échap et la croix rendent
+  `{ confirmed: false }` et la ligne « Annulée par vous ». Pas de bouton « Confirmer… » sur la ligne en C1 : la fenêtre
+  est toujours ouverte pendant « À confirmer » (à revoir avec l'UX si une action doit attendre fenêtre fermée).
+- **Réponses au quiz** : le nombre dit dans la fenêtre est celui des tentatives reçues pour la démo
+  (`quiz_attempts`), toutes questions confondues.
+- **Bulles** : pas de texte de réversibilité dans la spec ; « Vous pourrez les remettre avec « Annuler ». » (annulation de
+  la carte, qui réinsère les bulles telles qu'elles étaient).
+- **Corbeille** : les étapes gardent leur position en base pendant la suppression ; « Annuler » les restaure
+  (`restore_step`) et les remet dans l'ordre d'avant.
