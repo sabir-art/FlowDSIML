@@ -34,7 +34,12 @@ export interface AgentRunConfig {
   /** Modifications (A3a) : calcul contre la démo ouverte, application par l'éditeur (rend l'enregistrement). */
   exec: {
     plan: (tool: string, input: Record<string, unknown>) => EditResult;
-    apply: (edit: Edit, cardId: string, runId: string | null) => Promise<boolean>;
+    /** Applique ; rend l'état de l'enregistrement et la modification complétée (identifiant d'une ligne créée). */
+    apply: (
+      edit: Edit,
+      cardId: string,
+      runId: string | null,
+    ) => Promise<{ saved: boolean; edit: Edit } | null>;
     isConfirm: (tool: string) => boolean;
   };
 }
@@ -154,9 +159,15 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           return res({ ignored: true });
         }
         setView((v) => markSave(patchRow(v, u.id, { state: 'running' }), u.id, 'saving'));
-        const saved = await k.exec.apply(p.edit, u.id, runId.current);
-        setView((v) => markSave(patchRow(v, u.id, { state: 'done' }), u.id, saved ? 'saved' : 'retry'));
-        return res({ applied: true, saved });
+        const r = await k.exec.apply(p.edit, u.id, runId.current);
+        if (!r) {
+          setView((v) => patchRow(v, u.id, { state: 'failed', error: 'generic' }));
+          return res({ error: 'FAILED' }, true);
+        }
+        setView((v) =>
+          markSave(patchRow(v, u.id, { state: 'done', edit: r.edit }), u.id, r.saved ? 'saved' : 'retry'),
+        );
+        return res({ applied: true, saved: r.saved });
       }
       const r = runReadTool(u.name, u.input ?? {}, k.snapshot());
       setView((v) => cardDone(v, u.id, !r.isError));

@@ -134,6 +134,7 @@
 
 /* ---- Plan proposé (planche HD `ai-plan`, AGENT-01 §5) : rien n'est modifié avant « Lancer le plan » ---- */
 .ai-ag-plan {
+  flex-shrink: 0;
   display: grid;
   gap: 6px;
   padding: 9px 11px;
@@ -175,6 +176,8 @@
 
 /* ---- Carte d'actions d'une demande (planche HD `act`, AGENT-01 §2.2 et §5) ---- */
 .ai-ag-act {
+  /* Journal en colonne : la carte garde sa hauteur, elle ne se tasse pas */
+  flex-shrink: 0;
   border: 1px solid var(--fd-color-border);
   border-radius: var(--fd-radius-md);
   overflow: hidden;

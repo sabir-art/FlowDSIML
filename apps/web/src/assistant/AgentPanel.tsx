@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, FileText, History, Search, Sparkles, TriangleAlert } from 'lucide-react';
+import { BookOpen, FileText, History, Search, Sparkles, TriangleAlert, Undo2 } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { OrbState } from '@flowdsiml/orb';
 import { agent as core, type agent } from '@flowdsiml/core';
 import { Composer } from '@flowdsiml/ui';
@@ -60,6 +61,7 @@ export function AgentPanel({
   const mode: agent.AgentMode = viewer ? 'read' : modeWanted;
   const lang = asSettings(editor.demo!.settings).locale === 'en' ? 'en' : 'fr';
   const [draft, setDraft] = useState('');
+  const [undoAsk, setUndoAsk] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
@@ -85,13 +87,25 @@ export function AgentPanel({
   // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
   const editorRef = useRef(editor);
   editorRef.current = editor;
+  const stepRef = useRef(stepIndex);
+  stepRef.current = stepIndex;
   const { user } = useAuth();
   const exec = useMemo(
     () => ({
       plan: (tool: string, input: Record<string, unknown>) => planEdit(tool, input, editorRef.current),
       apply: async (edit: Edit, cardId: string, runId: string | null) => {
         const ed = editorRef.current;
-        const saved = await ed.agentApply(edit.changes, cardId);
+        let done = edit;
+        let saved: boolean;
+        if (edit.struct) {
+          // Structure (A3b) : l'éditeur crée la ligne ou change l'ordre, puis les champs suivent
+          const keep = ed.steps[stepRef.current]?.id;
+          const r = await ed.agentStruct(edit.struct);
+          if (!r) return null;
+          keepStep(keep, r.order);
+          done = { ...edit, struct: r.op };
+          saved = r.saved && (!edit.changes.length || (await ed.agentApply(edit.changes, cardId)));
+        } else saved = await ed.agentApply(edit.changes, cardId);
         // Journal de la démo (§2.6) : l'action, sa cible et l'avant / après ; un échec n'empêche pas la modification
         if (user && ed.demo)
           void logAgentAction({
@@ -101,11 +115,19 @@ export function AgentPanel({
             run_id: runId,
             tool: edit.tool,
             summary_key: `agent.history.${edit.tool}`,
-            summary_params: { step: edit.step, bubble: edit.bubble ?? null, count: edit.count },
+            summary_params: {
+              step: edit.step,
+              bubble: edit.bubble ?? null,
+              chapter: edit.chapter ?? null,
+              count: edit.count,
+            },
             before: json(edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.before }))),
-            after: json(edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.after }))),
+            after: json([
+              ...edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.after })),
+              ...(done.struct ? [{ struct: done.struct }] : []),
+            ]),
           }).then(() => undefined);
-        return saved;
+        return { saved, edit: done };
       },
       isConfirm: (tool: string) => core.AGENT_TOOLS.find((x) => x.name === tool)?.base === 'C',
     }),
@@ -133,8 +155,16 @@ export function AgentPanel({
       if (r.state !== 'done' || !r.edit) continue;
       const ed = editorRef.current;
       const { patches, skipped } = undoPatches(r.edit.changes, (table, id) => ed.agentRow(table, id));
-      setView((v) => patchRow(v, r.cardId, { state: 'cancelled', kept: skipped }));
       await ed.agentRevert(patches, r.cardId);
+      // Structure : l'éditeur défait la création ou l'ordre, sauf ce que la personne a changé depuis
+      let kept = 0;
+      if (r.edit.struct) {
+        const keep = editorRef.current.steps[stepRef.current]?.id;
+        const u = await editorRef.current.agentStructUndo(r.edit.struct);
+        if (u) keepStep(keep, u.order);
+        kept = u?.kept ?? 0;
+      }
+      setView((v) => patchRow(v, r.cardId, { state: 'cancelled', kept: skipped + kept }));
     }
     setView((v) => ({ ...v, announce: { key: 'agent.announce.undone', n: (v.announce?.n ?? 0) + 1 } }));
     input.current?.focus();
@@ -180,6 +210,11 @@ export function AgentPanel({
     : t('ai.mention');
   const starters = [t('ai.assistant.s1'), t('ai.assistant.s2'), t('ai.assistant.s3')];
   const lead = view.items.length ? document.getElementById('ed-tool-lead') : null;
+  // « Tout annuler » de toute la conversation (recette UX A3a) : dans l'en-tête, seulement s'il y a une action faite
+  const doneRows = view.items.flatMap((it) =>
+    it.kind === 'act' ? it.rows.filter((r) => r.state === 'done') : [],
+  );
+  const menu = doneRows.length ? document.getElementById('ed-tool-menu') : null;
   const announce = view.announce
     ? view.announce.key.startsWith('q:')
       ? view.announce.key.slice(2)
@@ -189,6 +224,26 @@ export function AgentPanel({
   return (
     <div className="ai-assistant">
       {lead && createPortal(<Orb state={orb} size={24} className="ai-as-orb-sm" />, lead)}
+      {menu &&
+        createPortal(
+          <button type="button" className="fd-btn fd-btn--ghost fd-btn--sm" onClick={() => setUndoAsk(true)}>
+            <Undo2 aria-hidden="true" />
+            {t('agent.act.undoConversation')}
+          </button>,
+          menu,
+        )}
+      <ConfirmDialog
+        open={undoAsk}
+        title={t('agent.act.undoTitle')}
+        body={t('agent.act.undoBody', { count: doneRows.length })}
+        confirmLabel={t('agent.act.undoConversation')}
+        onConfirm={() => {
+          setUndoAsk(false);
+          // Toutes les actions faites, de la plus récente à la plus ancienne
+          void undo(view.items.flatMap((it) => (it.kind === 'act' ? it.rows : [])));
+        }}
+        onClose={() => setUndoAsk(false)}
+      />
       <p className="ai-as-context">
         <span className="ai-as-ctx">
           <FileText aria-hidden="true" />
@@ -302,6 +357,11 @@ export function AgentPanel({
       </p>
     </div>
   );
+}
+
+/** A3b : l'étape sélectionnée reste la même après un ajout ou un déplacement (l'éditeur la retrouve à sa place). */
+function keepStep(id: string | undefined, order: string[]) {
+  if (id) window.dispatchEvent(new CustomEvent('fd:keep-step', { detail: { id, order } }));
 }
 
 function Parts({ parts }: { parts: Inline[] }) {

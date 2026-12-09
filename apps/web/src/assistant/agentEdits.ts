@@ -1,5 +1,6 @@
 import { safeExternalUrl } from '@flowdsiml/manifest';
-import type { HotspotRow, StepRow } from '../pages/editor/types';
+import type { ChapterRow, HotspotRow, StepRow } from '../pages/editor/types';
+import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -12,7 +13,7 @@ import { asVideo } from '../pages/editor/video/videoModel';
  */
 type Patch = Record<string, unknown>;
 export interface Change {
-  table: 'steps' | 'hotspots';
+  table: 'steps' | 'hotspots' | 'chapters';
   id: string;
   before: Patch;
   after: Patch;
@@ -27,7 +28,13 @@ export type PreviewField =
   | 'ctaLabel'
   | 'ctaDestination'
   | 'pauseTitle'
-  | 'pauseBody';
+  | 'pauseBody'
+  // Structure (A3b)
+  | 'newStep'
+  | 'newStepBody'
+  | 'position'
+  | 'chapterTitle'
+  | 'chapterSteps';
 export interface PreviewLine {
   field: PreviewField;
   kind: 'text' | 'setting';
@@ -41,22 +48,33 @@ export interface Edit {
   tool: string;
   /** Cible de la carte (« Étape 3 · Bulle 2 ») : étape de la première ligne ; `count` lignes en tout. */
   step: number;
-  part: 'step' | 'bubble' | 'cta' | 'texts';
+  part: 'step' | 'bubble' | 'cta' | 'texts' | 'newStep' | 'move' | 'chapter';
   bubble?: number;
+  /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
+  chapter?: string;
   count: number;
   changes: Change[];
   preview: PreviewLine[];
+  /** Action de structure (création, ordre) faite par l'éditeur ; `changes` porte le reste. */
+  struct?: StructOp;
 }
 export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
 
 export interface EditSnapshot {
-  steps: Array<Pick<StepRow, 'id' | 'title' | 'body' | 'options' | 'cta' | 'video' | 'kind'>>;
+  steps: Array<Pick<StepRow, 'id' | 'title' | 'body' | 'options' | 'cta' | 'video' | 'kind' | 'chapter_id'>>;
   hotspots: Array<Pick<HotspotRow, 'id' | 'step_id' | 'position' | 'title' | 'body' | 'placement' | 'pulse'>>;
+  chapters?: Array<Pick<ChapterRow, 'id' | 'title' | 'position'>>;
 }
 
 /** Outils de modification exécutés par ce module (les autres M arrivent avec A3b à A3d). */
-export const EDIT_TOOLS: ReadonlySet<string> = new Set(['set_texts', 'set_step', 'set_hotspot', 'set_cta']);
+export const EDIT_TOOLS: ReadonlySet<string> = new Set([
+  'set_texts',
+  'set_step',
+  'set_hotspot',
+  'set_cta',
+  ...STRUCTURE_TOOLS,
+]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
 const PLACEMENTS = ['auto', 'top', 'bottom', 'left', 'right'] as const;
@@ -273,7 +291,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
     case 'set_cta':
       return setCta(input, snap);
     default:
-      return { ok: false, code: 'NOT_YET' };
+      return STRUCTURE_TOOLS.has(tool) ? planStructure(tool, input, snap) : { ok: false, code: 'NOT_YET' };
   }
 }
 

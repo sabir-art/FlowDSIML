@@ -37,10 +37,11 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
     expect(parse(runReadTool('get_demo_outline', {}, demo))).toEqual({
       title: 'Démo CRM',
       steps: [
-        { n: 1, kind: 'image', title: 'Écran 1', chapter: null },
-        { n: 2, kind: 'image', title: 'Écran 2', chapter: 'Vente' },
+        { n: 1, id: 's1', kind: 'image', title: 'Écran 1', chapter: null },
+        { n: 2, id: 's2', kind: 'image', title: 'Écran 2', chapter: 'Vente' },
       ],
-      chapters: ['Vente'],
+      // A3b : identifiants pour les modifications de structure
+      chapters: [{ id: 'c1', title: 'Vente' }],
     });
   });
 

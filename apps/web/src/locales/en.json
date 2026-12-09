@@ -7234,7 +7234,8 @@
         "texts_one": "{{count}} text",
         "texts_other": "{{count}} texts",
         "bubble": "Bubble {{n}}",
-        "cta": "Action button"
+        "cta": "Action button",
+        "chapter": "Chapter “{{title}}”"
       },
       "on": "On",
       "off": "Off",
@@ -7255,7 +7256,12 @@
         "ctaLabel": "Button label",
         "ctaDestination": "Button address",
         "pauseTitle": "Pause title",
-        "pauseBody": "Pause text"
+        "pauseBody": "Pause text",
+        "newStep": "New step",
+        "newStepBody": "New step text",
+        "position": "Place",
+        "chapterTitle": "Chapter title",
+        "chapterSteps": "Chapter steps"
       },
       "before": "Before:",
       "after": "After:",
@@ -7286,7 +7292,11 @@
         "set_step": "Step changed",
         "set_hotspot": "Bubble changed",
         "set_cta": "Action button changed",
-        "default": "Change"
+        "default": "Change",
+        "add_step": "Step added",
+        "move_steps": "Steps moved",
+        "add_chapter": "Chapter added",
+        "set_chapter": "Chapter changed"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7310,13 +7320,21 @@
         "failed": "Not saved"
       },
       "fieldOf": "{{field}}:",
-      "retry": "Try again"
+      "retry": "Try again",
+      "undoConversation": "Undo all",
+      "undoTitle": "Undo everything in this conversation?",
+      "undoBody_one": "{{count}} change made by the assistant will be undone. Your own changes are kept.",
+      "undoBody_other": "{{count}} changes made by the assistant will be undone. Your own changes are kept."
     },
     "history": {
       "set_texts": "Texts rewritten",
       "set_step": "Step changed",
       "set_hotspot": "Bubble changed",
-      "set_cta": "Action button changed"
+      "set_cta": "Action button changed",
+      "add_step": "Step added",
+      "move_steps": "Steps moved",
+      "add_chapter": "Chapter added",
+      "set_chapter": "Chapter changed"
     }
   }
 }

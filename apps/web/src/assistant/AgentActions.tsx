@@ -92,6 +92,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   const e = row.edit;
   if (!e) return '';
   if (e.part === 'texts' && e.count > 1) return t('agent.act.where.texts', { count: e.count });
+  if (e.part === 'chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
   const step = t('editor.stepN', { n: e.step });
   if (e.part === 'bubble') return `${step} · ${t('agent.act.where.bubble', { n: e.bubble })}`;
   if (e.part === 'cta') return `${step} · ${t('agent.act.where.cta')}`;

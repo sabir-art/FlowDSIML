@@ -63,11 +63,13 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
         title: d.title,
         steps: ordered(d.steps).map((s, i) => ({
           n: i + 1,
+          id: s.id,
           kind: s.kind,
           title: s.title ?? '',
           chapter: chapters.find((c) => c.id === s.chapter_id)?.title ?? null,
         })),
-        chapters: chapters.map((c) => c.title),
+        // Identifiants pour les modifications de structure (A3b)
+        chapters: chapters.map((c) => ({ id: c.id, title: c.title })),
       });
     }
     case 'get_step': {

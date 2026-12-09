@@ -708,6 +708,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-modifs.e2e.cjs | tee /tmp/e2e-agent-modifs.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-modifs.log
+      - name: Structure de l'agent AGENT-01 A3b (étape, chapitre, déplacement, Tout annuler d'en-tête, échec définitif)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-structure.e2e.cjs | tee /tmp/e2e-agent-structure.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-structure.log
       - name: Largeur du panneau de l'assistant AGENT-01 A1b (poignée, clavier, 1 440, 1 280 et 1 024 px)
         if: always()
         run: |
