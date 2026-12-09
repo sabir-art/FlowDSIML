@@ -756,6 +756,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-seuil.e2e.cjs | tee /tmp/e2e-agent-seuil.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-seuil.log
+      - name: Voix off de l'agent AGENT-01 C4 (fenêtre en secondes, avancement, écoute, quota insuffisant, échec sans décompte)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-voix.e2e.cjs | tee /tmp/e2e-agent-voix.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-voix.log
       - name: Banc d'injection de l'agent AGENT-01 (contenu piégé, faux modèle qui obéit, aucune C sans clic, signalement)
         if: always()
         run: |
