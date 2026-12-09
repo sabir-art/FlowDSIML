@@ -144,7 +144,9 @@ export function SuggestionsPanel({
   const { t } = useTranslation();
   const toast = useToast();
   const blockText = useBlockText();
-  const { status } = useAiStatus(ws);
+  const { status, error: statusError } = useAiStatus(ws);
+  // Statut de l'IA en cours de chargement : sans lui, l'analyse se croirait « désactivée » ; on attend
+  const statusLoading = !status && !statusError;
   // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
   const quotaGate = useAiQuotaGate(status);
   const lang = asSettings(editor.demo!.settings).locale ?? 'fr';
@@ -273,7 +275,7 @@ export function SuggestionsPanel({
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => void analyse()}
-            disabled={phase === 'busy'}
+            disabled={phase === 'busy' || statusLoading}
           >
             <RefreshCw aria-hidden="true" />
             {list ? t('ai.suggest.again') : t('ai.suggest.analyse')}
