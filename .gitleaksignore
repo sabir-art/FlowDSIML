@@ -3,3 +3,5 @@
 64815f14132007e4b1bd22b27089f890e44f47e5:apps/player/src/logic.test.ts:generic-api-key:50
 # Clé Brevo factice « xkeysib-faux-0123456789 » dans le test de notify-email.
 a54e23cdd083fd48c13e3d098aafb4e0131da66e:supabase/functions/notify-email/lib_test.ts:generic-api-key:14
+# Mot de passe factice « motdepasse-fictif-e2e » du test e2e des accès par l'agent.
+d6d22d7365d1519067b17ad3cfdf85f39e6678ed:apps/web/e2e/agent-acces.e2e.cjs:generic-api-key:16
