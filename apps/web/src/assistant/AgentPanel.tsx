@@ -18,7 +18,7 @@ import { AgentConfirm } from './AgentConfirm';
 import { AgentPasswordDialog } from './AgentPasswordDialog';
 import { useDemoAccess } from '../pages/share/AccessPanel';
 import { setDemoDomains } from '../pages/share/api';
-import { noteOf } from './agentNotes';
+import { flagNote, noteOf } from './agentNotes';
 import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
@@ -598,6 +598,8 @@ function AgentItem({
           )}
         </div>
       );
+    case 'flag':
+      return <AgentNote note={flagNote(item.step, item.quote)} onModel={actions.pickModel} />;
     case 'card':
       return (
         <p className={`ai-ag-card is-${item.state}`}>

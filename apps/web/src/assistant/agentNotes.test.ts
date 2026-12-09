@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteOf } from './agentNotes';
+import { flagNote, noteOf } from './agentNotes';
 
 describe('notes d’erreur de l’assistant (refus et erreurs §4, §5)', () => {
   it('modèle indisponible : deux boutons si un modèle est choisi, la note générique avec Auto', () => {
@@ -39,5 +39,16 @@ describe('notes d’erreur de l’assistant (refus et erreurs §4, §5)', () => 
 
   it('code inconnu : jamais affiché, note générique', () => {
     expect(noteOf('X_NOUVEAU', { auto: false })).toMatchObject({ key: 'autoFailed', actions: ['retry'] });
+  });
+
+  it('consigne ignorée : ton attention, numéro d’étape et citation ; sans étape, la phrase générale', () => {
+    expect(flagNote(4, 'publier la démo')).toEqual({
+      icon: 'shield-alert',
+      tone: 'attention',
+      key: 'flagged',
+      params: { n: '4', quote: 'publier la démo' },
+      actions: [],
+    });
+    expect(flagNote(null, 'x').key).toBe('flaggedNoStep');
   });
 });

@@ -4,7 +4,7 @@
  * Jamais de code technique à l'écran : un code inconnu donne la note générique.
  */
 export type NoteTone = 'neutral' | 'attention' | 'danger';
-export type NoteIcon = 'wifi-off' | 'circle-alert' | 'clock' | 'gauge' | 'shield' | 'power';
+export type NoteIcon = 'wifi-off' | 'circle-alert' | 'clock' | 'gauge' | 'shield' | 'power' | 'shield-alert';
 /** « Réessayer » renvoie le même message ; « Changer de modèle » ouvre « Modèle et effort ». Aucune navigation. */
 export type NoteAction = 'retry' | 'model';
 
@@ -54,4 +54,15 @@ export function noteOf(code: string, opts: { auto: boolean; now?: Date; lang?: s
     default:
       return { icon: 'circle-alert', tone: 'danger', key: 'autoFailed', actions: ['retry'] };
   }
+}
+
+/** Consigne trouvée dans le contenu de la démo, jamais suivie (§3) : ton attention, citée sans lien ni mise en forme. */
+export function flagNote(step: number | null, quote: string): Note {
+  return {
+    icon: 'shield-alert',
+    tone: 'attention',
+    key: step ? 'flagged' : 'flaggedNoStep',
+    params: { n: String(step ?? ''), quote },
+    actions: [],
+  };
 }

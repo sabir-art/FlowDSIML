@@ -16,6 +16,8 @@ export type Item =
   | { kind: 'reply'; text: string; articles: string[]; searching: boolean; done: boolean }
   /** Carte d'un outil de lecture (« Prépare : … ») ; `state` suit l'exécution. */
   | { kind: 'card'; cardId: string; tool: string; state: 'running' | 'done' | 'failed' }
+  /** Consigne trouvée dans le contenu de la démo, jamais suivie (refus et erreurs §3) : citée, tronquée à 60. */
+  | { kind: 'flag'; cardId: string; step: number | null; quote: string }
   | { kind: 'question'; text: string; choices: string[]; answered: boolean }
   /** Plan d'une tâche en plusieurs actions (A3a) : rien n'est modifié avant « Lancer le plan ». */
   | {
