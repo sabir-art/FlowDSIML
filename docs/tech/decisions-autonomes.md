@@ -2159,3 +2159,23 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **track** : pas de test HTTP en plus ; `logic_test.ts` couvre déjà la requête de bout en bout (méthode, plafond,
   IP, pays, refus de la base), et `index.ts` ne fait que brancher la base.
 - **access-email, corps `null`** : même défaut qu'open-center (exception, erreur 500). Signalé au chef, puis corrigé avec son accord (400 `bad_json`).
+
+## 10/12 · ERR-01 lot 1 : erreurs de chargement (spec UX f80de1f1)
+
+- **Lectures « avec état »** : `useShareRulesLoad` et `useHtmlCaptureLoad` (à côté des hooks existants, inchangés
+  pour les autres écrans) ; une lecture en échec n'est plus gardée en cache ni remplacée par la valeur par défaut.
+  `useWorkspaceTags` expose `loadState`, `useMedia` expose `failed`.
+- **Sécurité, par carte** : chaque carte (Captures HTML, Règles de partage) est une enveloppe qui charge
+  (`SectionLoad` : squelette, puis LoadError) et un formulaire rendu sur les seules valeurs lues ; seul le
+  formulaire s'inscrit auprès d'« Enregistrer » (`saveParts.ready`).
+- **Centre** : centre non lu, aucun formulaire (le brouillon par défaut aurait pu être enregistré à la
+  première modification) ; formations non lues, LoadError dans leur carte et brouillon gardé tel quel (la fusion
+  retirait toutes les formations du brouillon sur une liste vide). Défaut trouvé en codant, signalé ici.
+- **Leads d'une démo** (`LeadsTable`, hors liste de la spec) : même règle que les Leads d'Analytics.
+- **Glossaire** : « Importer un CSV » est traité comme un bouton de création (aria-disabled jusqu'au chargement).
+- **Focus après « Réessayer »** : réglé une fois dans `LoadError` ; s'il est perdu à son retrait, le focus va au
+  premier élément utilisable de la zone qu'il occupait, sinon de `main`. Analytics reste en place pendant une
+  nouvelle tentative (sinon toute la page repassait par l'écran de chargement et la zone disparaissait).
+- **Centre › Adresse** : nouvelle classe `info-line` (ligne neutre, couleur secondaire), déclarée dans la famille
+  CSS du Centre.
+- **Hors lot, relevé** : `console.err.generic` est en français dans `en.json` (corrigé par le lot 2, n° 6).
