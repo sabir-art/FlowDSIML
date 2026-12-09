@@ -144,8 +144,7 @@ export function AgentPanel({
           await ed.refreshDemo();
           saved = true;
         } else if (edit.action === 'publish') {
-          // C2 : même parcours que le bouton « Publier » (contrôles, avertissement RGPD et p_ack), terminé par la personne
-          document.querySelector<HTMLButtonElement>('.ed-publish button:not(dialog button)')?.click();
+          // C2 : déjà publiée par la personne dans le dialogue de publication de l'éditeur (sa confirmation C)
           saved = true;
         } else if (edit.struct) {
           // Structure (A3b) : l'éditeur crée la ligne ou change l'ordre, puis les champs suivent
@@ -232,6 +231,26 @@ export function AgentPanel({
   const confirming = view.items
     .flatMap((it) => (it.kind === 'act' ? it.rows : []))
     .find((r) => r.state === 'confirm');
+  // C2 : publier ouvre directement le dialogue de publication de l'éditeur (contrôles, « À compléter », RGPD), qui sert
+  // de confirmation ; la ligne reste « À confirmer » jusqu'à son issue réelle (publiée, ou non)
+  const publishAsk = useRef<string | null>(null);
+  useEffect(() => {
+    if (confirming?.edit?.confirm?.kind !== 'publish_demo' || publishAsk.current === confirming.cardId)
+      return;
+    const id = confirming.cardId;
+    publishAsk.current = id;
+    const on = (e: Event) => {
+      window.removeEventListener('fd:publish-result', on);
+      const d = (e as CustomEvent<{ published: boolean; label?: string }>).detail;
+      decide(
+        id,
+        d.published && d.label ? { kind: 'confirm', at: Date.now(), label: d.label } : { kind: 'cancel' },
+      );
+      if (!d.published) requestAnimationFrame(() => input.current?.focus());
+    };
+    window.addEventListener('fd:publish-result', on);
+    document.querySelector<HTMLButtonElement>('.ed-publish button:not(dialog button)')?.click();
+  }, [confirming, decide]);
   const actions = {
     labelOf,
     gaveUp: editor.saveGaveUp,
@@ -329,19 +348,22 @@ export function AgentPanel({
           }}
         />
       )}
-      {confirming?.edit?.confirm && confirming.edit.confirm.kind !== 'set_password' && editor.demo && (
-        <AgentConfirm
-          key={confirming.cardId}
-          spec={confirming.edit.confirm}
-          demoId={editor.demo.id}
-          onConfirm={(label) => decide(confirming.cardId, { kind: 'confirm', at: Date.now(), label })}
-          onCancel={() => {
-            decide(confirming.cardId, { kind: 'cancel' });
-            // La ligne devient « Annulée par vous » : le focus revient au champ du composeur
-            requestAnimationFrame(() => input.current?.focus());
-          }}
-        />
-      )}
+      {confirming?.edit?.confirm &&
+        confirming.edit.confirm.kind !== 'set_password' &&
+        confirming.edit.confirm.kind !== 'publish_demo' &&
+        editor.demo && (
+          <AgentConfirm
+            key={confirming.cardId}
+            spec={confirming.edit.confirm}
+            demoId={editor.demo.id}
+            onConfirm={(label) => decide(confirming.cardId, { kind: 'confirm', at: Date.now(), label })}
+            onCancel={() => {
+              decide(confirming.cardId, { kind: 'cancel' });
+              // La ligne devient « Annulée par vous » : le focus revient au champ du composeur
+              requestAnimationFrame(() => input.current?.focus());
+            }}
+          />
+        )}
       <p className="ai-as-context">
         <span className="ai-as-ctx">
           <FileText aria-hidden="true" />

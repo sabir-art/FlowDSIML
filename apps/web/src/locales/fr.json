@@ -7350,7 +7350,7 @@
         "delete_chapter": "Chapitre supprimé",
         "delete_questions_one": "Question supprimée",
         "delete_questions_other": "Questions supprimées",
-        "publish_demo": "Publication lancée",
+        "publish_demo": "Démo publiée",
         "unpublish_demo": "Démo dépubliée",
         "set_access_mode": "Accès modifié",
         "set_allowed_domains": "Domaines autorisés modifiés",
@@ -7449,7 +7449,7 @@
       "delete_chapter": "Chapitre supprimé",
       "delete_questions_one": "Question supprimée",
       "delete_questions_other": "Questions supprimées",
-      "publish_demo": "Publication lancée",
+      "publish_demo": "Démo publiée",
       "unpublish_demo": "Démo dépubliée",
       "set_access_mode": "Accès modifié",
       "set_allowed_domains": "Domaines autorisés modifiés",
@@ -7525,8 +7525,8 @@
         "confirm_other": "Supprimer {{count}} bulles",
         "item": "Étape {{n}} · Bulle {{b}} · {{text}}",
         "itemBare": "Étape {{n}} · Bulle {{b}}",
-        "body_one": "Vous pourrez la remettre avec « Annuler ».",
-        "body_other": "Vous pourrez les remettre avec « Annuler »."
+        "body_one": "Vous pourrez la rétablir avec « Annuler ».",
+        "body_other": "Vous pourrez les rétablir avec « Annuler »."
       },
       "delete_chapter": {
         "title": "Supprimer le chapitre « {{title}} » ?",
@@ -7542,13 +7542,9 @@
         "confirm_other": "Supprimer {{count}} questions",
         "item": "Question {{n}} · {{text}}",
         "itemBare": "Question {{n}}",
-        "body_one": "{{count}} réponse déjà reçue est gardée.",
-        "body_other": "{{count}} réponses déjà reçues sont gardées."
-      },
-      "publish_demo": {
-        "title": "Publier « {{title}} » ?",
-        "confirm": "Publier",
-        "body": "Les personnes qui ont le lien verront cette version tout de suite."
+        "body_zero": "Aucune participation au quiz pour l’instant.",
+        "body_one": "La participation au quiz déjà reçue est gardée.",
+        "body_other": "Les {{count}} participations au quiz déjà reçues sont gardées."
       },
       "unpublish_demo": {
         "title": "Dépublier « {{title}} » ?",
