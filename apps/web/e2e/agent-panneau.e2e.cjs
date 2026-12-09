@@ -288,7 +288,8 @@ const stateOf = () => {
   );
   // Modèle choisi : « Réessayer » et « Changer de modèle », qui ouvre « Modèle et effort » (aucune navigation)
   await panel.locator('.aim-pill').click();
-  await page.getByRole('menuitemradio', { name: /^Claude Sonnet/ }).click();
+  // Recette UX : Claude Opus · Équilibré
+  await page.getByRole('menuitemradio', { name: /^Claude Opus/ }).click();
   state.agentError = { status: 503, code: 'UNAVAILABLE' };
   await ask(field, 'Raccourcis le titre');
   await page.waitForFunction(
@@ -296,17 +297,22 @@ const stateOf = () => {
   );
   const chosen = panel.locator('.ai-ag-nt').last();
   const chosenBtns = await chosen.getByRole('button').allInnerTexts();
+  const pill = (await panel.locator('.aim-pill').innerText()).replace(/\s+/g, ' ');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-indisponible-modele${sfx}.png` });
   const url0 = page.url();
   await chosen.getByRole('button', { name: 'Changer de modèle' }).click();
   const modelMenu = page
     .getByRole('menu')
     .filter({ has: page.getByRole('menuitemradio', { name: /^Claude Opus/ }) });
   await modelMenu.waitFor();
+  await page.waitForTimeout(300);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-indisponible-menu${sfx}.png` });
   ok(
-    (await chosen.locator('b').innerText()) === 'Le modèle choisi est indisponible pour le moment.' &&
+    pill.startsWith('Claude Opus · Équilibré') &&
+      (await chosen.locator('b').innerText()) === 'Le modèle choisi est indisponible pour le moment.' &&
       JSON.stringify(chosenBtns) === '["Réessayer","Changer de modèle"]' &&
       page.url() === url0,
-    `modèle choisi indisponible : deux boutons, « Changer de modèle » ouvre le menu (${JSON.stringify(chosenBtns)})`,
+    `modèle choisi (${pill}) indisponible : deux boutons, « Changer de modèle » ouvre le menu (${JSON.stringify(chosenBtns)})`,
   );
   await page.keyboard.press('Escape');
   await modelMenu.waitFor({ state: 'detached' });
