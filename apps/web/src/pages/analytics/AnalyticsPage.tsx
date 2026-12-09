@@ -1,5 +1,5 @@
 import { Calendar, Check, ChevronDown, Download, Link2, Monitor, ShieldCheck } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toCsv, type ContentType } from '@flowdsiml/core';
@@ -114,6 +114,10 @@ export function AnalyticsPage() {
   const [data, setData] = useState<WsAnalytics | null>(null);
   // ERR-01 §1.6 : indicateurs non lus ; jamais « 0 » ni « Pas encore de données » (les filtres restent)
   const [failed, setFailed] = useState(false);
+  // Nouvelle tentative après un échec : la page reste en place (LoadError jusqu'à la réponse, puis le contenu
+  // au même endroit), sans repasser par l'écran de chargement
+  const failedRef = useRef(false);
+  failedRef.current = failed;
   const [prev, setPrev] = useState<WsAnalytics | null>(null);
   // L47 : séries quotidiennes et détail par démo de chaque indicateur (période et précédente)
   const [series, setSeries] = useState<{ cur: Series | null; prev: Series | null; end: number } | null>(null);
@@ -139,7 +143,7 @@ export function AnalyticsPage() {
   }, [ws.id]);
 
   useEffect(() => {
-    setData(null);
+    if (!failedRef.current) setData(null);
     const now = Date.now();
     const iso = (d: number) => new Date(now - d * 86400_000).toISOString();
     const args = {
@@ -164,7 +168,8 @@ export function AnalyticsPage() {
         prev: sp.error ? null : ((sp.data as unknown as Series) ?? null),
         end: now,
       });
-      setFailed(!!c.error);
+      // Indicateurs ou graphiques non lus : ni « 0 » ni graphique vide
+      setFailed(!!c.error || !!sc.error);
       setData((c.data as unknown as WsAnalytics) ?? emptyAnalytics());
       setPrev((p.data as unknown as WsAnalytics) ?? null);
       setLoadedAt(new Date().toISOString());
