@@ -21,7 +21,7 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 | Dépublier | `rocket` | « Dépublier « Démo CRM » ? » | « Le lien affichera « Démo indisponible » jusqu’à la prochaine publication. » | « Dépublier » |
 | Mot de passe | `lock` | « Protéger la démo par un mot de passe ? » | « L’accès passera à « Avec un mot de passe ». Tapez-le vous-même : l’assistant ne le voit pas et ne le garde pas. » Puis le champ (§2). | « Enregistrer le mot de passe » |
 | Mode d'accès, lien, domaines | `lock` | « Passer l’accès à « Équipe seulement » ? », « Révoquer ce lien ? »… | Ce qui change pour les personnes qui ont déjà le lien. | Le verbe : « Changer l’accès », « Révoquer le lien », « Autoriser 2 domaines » |
-| Voix off (crédits) | `audio-lines` | « Générer la voix off de 5 étapes ? » | La voix et la vitesse, puis « L’ancien audio de 2 étapes reste récupérable avec « Annuler ». » Ensuite l'encart du coût (`coins`) : « Environ 12 crédits », puis en atténué « Solde : 340 crédits ». | « Générer · 12 crédits » |
+| Voix off (crédits) | `audio-lines` | « Générer la voix off de 5 étapes ? » | « Les scripts actuels des 5 étapes seront lus. », puis « L’ancien audio de 2 étapes reste récupérable avec « Annuler ». » (pas de choix de voix ni de vitesse : ces réglages n'existent pas) Ensuite l'encart du coût (`coins`) : « Environ 12 crédits », puis en atténué « Solde : 340 crédits ». | « Générer · 12 crédits » |
 | Voix off, solde insuffisant | `audio-lines` | Le même titre | L'encart du coût passe en danger (`circle-alert`) : « 12 crédits nécessaires, 4 disponibles », puis « Le propriétaire de l’espace peut ajouter des crédits. » | « Générer · 12 crédits », désactivé |
 
 - **Annuler** ferme la fenêtre. La ligne de la carte devient « Annulée par vous », en gris. La note dit ce qui n'a pas eu lieu (« Rien n’a été publié. ») et la carte n'a pas de « Tout annuler ».
@@ -66,7 +66,8 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 
 - Couleur : pastille de 16 px et valeur hexadécimale, avant barré → après.
 - Police : le nom de la police écrit dans cette police, avant → après.
-- Style des bulles : un mini-aperçu de 20 px de haut (arrondi ou carré), avant → après.
+- Arrondi des bulles : la valeur en px, dans un mini-aperçu de bulle qui a cet arrondi, avant → après (« 20 px → 8 px »). Il n'y a pas d'autre style de bulle.
+- Voix off réglée (lecteur audio Bulle ou Orbe, sous-titres, affichage et place de l'orbe) : « Lecteur audio : Bulle → Orbe », en texte, avant barré → après.
 - Le thème de l'espace et les autres démos restent hors de portée (X, §1.0).
 
 ## 4. Textes EN (britannique)
