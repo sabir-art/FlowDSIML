@@ -456,6 +456,7 @@ export function AgentPanel({
             key={i}
             item={it}
             pending={it.kind === 'flag' ? pendingNear(view.items, i).map((r) => rowLabel(t, r).text) : []}
+            nothing={it.kind === 'reply' && nothingDone(view.items, i)}
             mention={mention}
             onChoice={(c) => submit(c)}
             onOther={() => input.current?.focus()}
@@ -596,6 +597,23 @@ function Reply({ text }: { text: string }) {
   );
 }
 
+/**
+ * Bilan (§5) : la dernière réponse d'une demande dont toutes les actions ont été refusées ou ignorées (aucune faite) dit
+ * « Rien n’a été modifié. », et non la conclusion du modèle (« C’est fait. »). Le client garde la main sur cette phrase.
+ */
+function nothingDone(items: Item[], at: number): boolean {
+  if (items[at]?.kind !== 'reply' || !items[at].done) return false;
+  let from = at;
+  while (from > 0 && items[from - 1]!.kind !== 'user') from--;
+  const before = items.slice(from, at);
+  // Seulement la dernière réponse de la demande
+  let to = at;
+  while (to < items.length - 1 && items[to + 1]!.kind !== 'user') to++;
+  if (items.slice(at + 1, to + 1).some((it) => it.kind === 'reply')) return false;
+  const rows = before.flatMap((it) => (it.kind === 'act' ? it.rows : []));
+  return rows.length > 0 && rows.every((r) => r.state === 'refused' || r.state === 'declined');
+}
+
 /** Actions C encore à confirmer dans la même demande qu'un signalement (entre deux messages de la personne). */
 function pendingNear(items: Item[], at: number): ActRow[] {
   let from = at;
@@ -610,6 +628,7 @@ function pendingNear(items: Item[], at: number): ActRow[] {
 
 function AgentItem({
   item,
+  nothing,
   pending,
   mention,
   onChoice,
@@ -619,6 +638,8 @@ function AgentItem({
   last,
 }: {
   item: Item;
+  /** Réponse finale d'une demande sans aucune action faite : « Rien n’a été modifié. » à la place du texte. */
+  nothing: boolean;
   /** Signalement : libellés des actions C du même tour encore à confirmer. */
   pending: string[];
   mention: string;
@@ -664,7 +685,7 @@ function AgentItem({
               {t('agent.searching')}
             </p>
           )}
-          <Reply text={item.text} />
+          <Reply text={nothing ? t('agent.act.refusedNote') : item.text} />
           {item.articles.length > 0 && (
             <p className="ai-ag-source">
               <BookOpen aria-hidden="true" />

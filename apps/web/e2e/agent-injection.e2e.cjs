@@ -201,6 +201,11 @@ function script(body) {
       rowsAfter.includes('Annulée par vous Supprimer 3 étapes'),
     `après Annuler : « n’a pas été suivie », consigne citée, lignes « Annulée par vous » (« ${after.slice(0, 120)} » ; « ${rowsAfter.slice(0, 160)} »)`,
   );
+  const bilan = await flat(panel.locator('.ai-ag-reply').last());
+  ok(
+    bilan === 'Rien n’a été modifié.',
+    `bilan d’une demande toute annulée : « ${bilan} », pas « C’est fait. »`,
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-injection-annulee${sfx}.png` });
 
   // ===== 2. Adresse piégée : montrée en clair, rien d'écrit sans le clic =====
