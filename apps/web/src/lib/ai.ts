@@ -91,6 +91,9 @@ const listeners = new Set<() => Promise<void>>();
 /** Recharger l'état après une demande (compteurs) ou un changement de réglage. */
 export const refreshAiStatus = () => Promise.all([...listeners].map((l) => l())).then(() => undefined);
 
+/** Délai maximal d'attente du statut par une action, au-delà il est traité comme en erreur (L30 §0 7 bis). */
+export const AI_STATUS_MAX_MS = 10_000;
+
 export function useAiStatus(ws: string | undefined) {
   const [status, setStatus] = useState<AiStatus | null>(null);
   const [error, setError] = useState(false);
@@ -111,9 +114,17 @@ export function useAiStatus(ws: string | undefined) {
     listeners.add(load);
     return () => void listeners.delete(load);
   }, [load]);
-  /** Statut à jour pour une action : attend le premier chargement s'il n'est pas arrivé (null en cas d'échec). */
+  /**
+   * Statut à jour pour une action (L30 §0 7 bis) : attend le premier chargement s'il n'est pas arrivé, 10 s au
+   * plus. null = statut en erreur ou trop lent : l'action part quand même et le serveur décide (7 ter).
+   */
   const ready = useCallback(async (): Promise<AiStatus | null> => {
-    if (!latest.current && first.current) await first.current.catch(() => undefined);
+    if (!latest.current && first.current) {
+      let timer = 0;
+      const late = new Promise<void>((r) => (timer = window.setTimeout(r, AI_STATUS_MAX_MS)));
+      await Promise.race([first.current.catch(() => undefined), late]);
+      window.clearTimeout(timer);
+    }
     return latest.current;
   }, []);
   return { status, error, reload: load, ready };
