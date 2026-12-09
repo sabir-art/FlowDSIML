@@ -1722,3 +1722,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Disposition** : icône `circle-alert` en tête, « Réessayer » calé à droite. La variante sous 600 px demandée par
   l'UX n'est pas faite : l'éditeur n'existe pas sous 1024 px (avis « L'éditeur s'utilise sur ordinateur »).
 - **En-tête** : « Non enregistré » passe en rouge (`ed-save--failed`) à l'échec définitif ; orange avant.
+
+## 09/12 · AGENT-01 A3c, médias et liens
+
+- **Livrés** : `set_zoom` (centre x, y en %, échelle 1 à 4 ; échelle 1 retire le zoom), `set_crop` (recadrage non
+  destructif d'une capture, zone en % ; même règle que l'éditeur, `capture/crop.ts` : bulles, flous, zoom, champ de
+  saisie et images ramenés dans le cadre, via `reframe` de player-core), `set_link` (action de la bulle « Aller à
+  l'étape n ») et `unlink` (« Étape suivante »). Tous en changements de champs : annulation et « Tout annuler » exacts.
+- **`replace_capture` reporté** (proposé au chef, sans réponse au moment de livrer) : en « plus tard » avec le chemin
+  `editor.capture.replace` ; dette dans `dettes.md`.
+- **`get_step` donne `goesTo`** pour une bulle reliée, pour que le modèle sache ce qu'il délie.
+- **Valeur absente dans l'aperçu** : « Sans zoom », « Image entière » au lieu de « (vide) ».

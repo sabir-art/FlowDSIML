@@ -96,6 +96,8 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   const step = t('editor.stepN', { n: e.step });
   if (e.part === 'bubble') return `${step} · ${t('agent.act.where.bubble', { n: e.bubble })}`;
   if (e.part === 'cta') return `${step} · ${t('agent.act.where.cta')}`;
+  if (e.part === 'zoom') return `${step} · ${t('editor.rail.zoom')}`;
+  if (e.part === 'crop') return `${step} · ${t('editor.rail.crop')}`;
   return step;
 }
 
@@ -105,7 +107,13 @@ export type LabelOf = (key: string) => string | undefined;
 function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
   const { t } = useTranslation();
   const value = (v: string) =>
-    line.field === 'pulse' ? (
+    line.field === 'action' ? (
+      v.startsWith('goto:') ? (
+        t('agent.act.action.goto', { n: v.slice(5) })
+      ) : (
+        t(`agent.act.action.${v}`, { defaultValue: v })
+      )
+    ) : line.field === 'pulse' ? (
       t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
     ) : line.field === 'placement' ? (
       t(`agent.act.placement.${v}`, { defaultValue: v })
@@ -116,7 +124,8 @@ function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
         v
       )
     ) : (
-      t('agent.act.empty')
+      // Valeur absente : « Sans zoom », « Image entière », sinon « (vide) »
+      t(`agent.act.emptyOf.${line.field}`, { defaultValue: t('agent.act.empty') })
     );
   return (
     <>
