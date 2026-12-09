@@ -116,6 +116,27 @@ export const insertVariableRow = (row: TablesInsert<'variables'>) =>
   supabase.from('variables').insert(row).select().single();
 export const updateStepReturning = (id: string, patch: TablesUpdate<'steps'>) =>
   supabase.from('steps').update(patch).eq('id', id).select().single();
+// P1-2 « Depuis une autre démo » : démos de l'espace ouvert (RLS : seulement celles que la personne voit), types
+// d'étapes pour le type de contenu, puis étapes et hotspots de la démo choisie
+export const importableDemos = (workspaceId: string) =>
+  supabase
+    .from('demos')
+    .select('id, title, kind, status, updated_at')
+    .eq('workspace_id', workspaceId)
+    .is('deleted_at', null)
+    .order('updated_at', { ascending: false })
+    .limit(500);
+export const importableStepKinds = (workspaceId: string) =>
+  supabase.from('steps').select('demo_id, kind').eq('workspace_id', workspaceId).limit(5000);
+export const importSource = (demoId: string) =>
+  Promise.all([
+    supabase.from('steps').select('*').eq('demo_id', demoId).order('position'),
+    supabase.from('hotspots').select('*').eq('demo_id', demoId),
+  ]);
+// P1-2 « Depuis une autre démo » : étapes et hotspots copiés en une insertion chacun (tout ou rien)
+export const insertStepRows = (rows: TablesInsert<'steps'>[]) => supabase.from('steps').insert(rows).select();
+export const insertHotspotRows = (rows: TablesInsert<'hotspots'>[]) =>
+  supabase.from('hotspots').insert(rows).select();
 export const deleteSteps = (demoId: string, ids: string[]) =>
   supabase.from('steps').delete().eq('demo_id', demoId).in('id', ids);
 export const insertThemeRow = (row: TablesInsert<'themes'>) => supabase.from('themes').insert(row);

@@ -22,6 +22,8 @@ import {
   insertHotspotRow,
   insertQuizQuestionRow,
   insertStepRow,
+  insertStepRows,
+  insertHotspotRows,
   insertVariableRow,
   quizQuestionsOf,
   restoreStep,
@@ -36,7 +38,9 @@ import {
   updateStepReturning,
   uploadFile,
   variablesOf,
+  removeFiles,
 } from './api';
+import { copySteps } from './steps-import/copySteps';
 import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, VariableRow } from './types';
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
@@ -1065,6 +1069,34 @@ export function useDemoEditor(demoId: string) {
           await signImages([step]);
           await persistOrder(next);
           return step;
+        }),
+
+      /**
+       * P1-2 « Depuis une autre démo » : insère après `afterIndex` les étapes choisies d'une autre démo de l'espace,
+       * tout ou rien (steps-import/copySteps.ts). Rend le nombre de liens repassés à « Étape suivante » ; null en cas
+       * d'échec (rien n'est ajouté).
+       */
+      importSteps: (src: { steps: StepRow[]; hotspots: HotspotRow[] }, afterIndex: number) =>
+        run(async () => {
+          await flush();
+          const r = await copySteps(
+            src,
+            { demoId, workspaceId: demo!.workspace_id, position: afterIndex + 1 },
+            {
+              copy: copyFile,
+              remove: removeFiles,
+              insertSteps: (rows) => insertStepRows(rows as never),
+              insertSpots: (rows) => insertHotspotRows(rows as never),
+              deleteSteps: (ids) => deleteSteps(demoId, ids),
+              uuid: () => crypto.randomUUID(),
+            },
+          );
+          setHotspots((l) => [...l, ...r.hotspots]);
+          const next = [...steps];
+          next.splice(afterIndex + 1, 0, ...r.steps);
+          await signImages(r.steps);
+          await persistOrder(next);
+          return { count: r.steps.length, relinked: r.relinked };
         }),
 
       moveStep: (from: number, to: number) => run(() => persistOrder(moveItem(steps, from, to))),
