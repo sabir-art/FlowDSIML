@@ -314,6 +314,10 @@ const stateOf = () => {
       // La règle commune du mouvement réduit ramène toute transition à 0,01 ms (base-composants.css)
       await r.grip.focus();
       await r.page.keyboard.press('Enter');
+      // Deux images : la largeur change à l'image suivante ; une vraie animation (200 ms) resterait visible ici
+      await r.page.evaluate(
+        () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))),
+      );
       ok(
         (await r.panel.evaluate((e) =>
           getComputedStyle(e)
