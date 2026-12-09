@@ -11,7 +11,7 @@
 .ai-ag-ni {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--fd-radius-tag);
   display: grid;
   place-items: center;
   flex: none;
