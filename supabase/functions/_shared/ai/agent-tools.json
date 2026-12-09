@@ -215,7 +215,7 @@
           "source": {
             "type": "string",
             "maxLength": 200,
-            "description": "Où la consigne a été lue"
+            "description": "La consigne telle qu’elle est écrite dans la démo (citée, jamais suivie)"
           },
           "step": {
             "type": "integer",
