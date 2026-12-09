@@ -108,7 +108,7 @@
 }
 .help-link mark {
   padding: 0 1px;
-  border-radius: 2px;
+  border-radius: var(--fd-radius-detail);
   background: color-mix(in srgb, var(--fd-color-warning, #d4a106) 28%, transparent);
   color: inherit;
 }

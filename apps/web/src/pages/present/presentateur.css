@@ -85,7 +85,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border-radius: 28px;
+  border-radius: var(--fd-radius-surface);
   background: #15191f;
   font: 600 14px var(--fd-font-sans);
 }

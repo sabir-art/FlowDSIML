@@ -24,7 +24,7 @@
   color: #ffffff;
   width: 22px;
   height: 22px;
-  border-radius: 7px;
+  border-radius: var(--fd-radius-tag);
   font-size: 9px;
 }
 .logo-f img.ctr-logo {
@@ -37,12 +37,12 @@
 .pvw .m-top img.ctr-logo {
   width: 22px;
   height: 22px;
-  border-radius: 7px;
+  border-radius: var(--fd-radius-tag);
 }
 .pvw .m-top .ctr-logo {
   width: 22px;
   height: 22px;
-  border-radius: 7px;
+  border-radius: var(--fd-radius-tag);
   font-size: 9px;
 }
 
@@ -153,7 +153,7 @@ img.ctr-logo {
   color: var(--fd-color-text-muted);
 }
 .pvw .frame {
-  border-radius: 18px;
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
   box-shadow: var(--fd-shadow-md);
   background: #f6f7f9;

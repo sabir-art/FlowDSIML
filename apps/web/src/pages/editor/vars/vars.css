@@ -300,7 +300,7 @@
 .var-val {
   background: color-mix(in srgb, var(--fd-color-primary) 10%, transparent);
   color: inherit;
-  border-radius: 3px;
+  border-radius: var(--fd-radius-detail);
 }
 
 /* L46-bis : variable indisponible ici (relance : valeur par personne), jamais masquée */

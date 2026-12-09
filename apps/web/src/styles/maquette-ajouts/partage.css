@@ -1,5 +1,5 @@
 .mk .preview-box {
-  border-radius: var(--fd-radius-xl);
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
   /* L19b : le cadre suit le thème de l'app ; seul le lecteur garde le thème de la démo */
   background: var(--fd-color-surface-sunken);
