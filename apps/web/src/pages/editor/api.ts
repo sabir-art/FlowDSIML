@@ -35,6 +35,9 @@ export const agentLogOf = (demoId: string, from: number, count: number) =>
     .eq('demo_id', demoId)
     .order('at', { ascending: false })
     .range(from, from + count - 1);
+/** AGENT-01 C1 : étapes mises à la corbeille (restaurables 30 jours) et restauration d'une étape. */
+export const softDeleteSteps = (ids: string[]) => supabase.rpc('soft_delete_steps', { p_steps: ids });
+export const restoreStep = (id: string) => supabase.rpc('restore_step', { p_step: id });
 export const demoById = (demoId: string) => supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
 export const versionPublishedAt = (versionId: string) =>
   supabase.from('demo_versions').select('published_at').eq('id', versionId).maybeSingle();
