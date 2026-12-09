@@ -94,3 +94,15 @@ export async function generateVoices(o: {
     },
   };
 }
+
+/**
+ * « Tout annuler » d'une voix générée (définitif : ni Ctrl + Z ni rétablir) : fichiers à retirer du stockage. Seulement
+ * ceux des étapes dont l'ancien audio est vraiment revenu ; une étape changée depuis par la personne garde le sien.
+ */
+export function voicesToRemove(edit: Edit, patches: Change[]): string[] {
+  if (!edit.voice) return [];
+  return edit.changes
+    .filter((c) => patches.some((p) => p.table === 'steps' && p.id === c.id && 'voice_path' in p.after))
+    .map((c) => c.after.voice_path)
+    .filter((x): x is string => typeof x === 'string' && x.length > 0);
+}
