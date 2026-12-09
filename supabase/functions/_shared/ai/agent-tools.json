@@ -1807,6 +1807,19 @@
       }
     },
     {
+      "name": "list_share_links",
+      "zone": "share",
+      "base": "L",
+      "status": "ready",
+      "description": "Liens de partage de la démo : identifiant, nom, date de création, 4 derniers caractères, actif ou non, expiration. Jamais l’adresse ni le jeton. Lecture seule.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "create_share_link",
       "zone": "share",
       "base": "C",
@@ -1829,8 +1842,8 @@
       "name": "revoke_share_link",
       "zone": "share",
       "base": "C",
-      "status": "later",
-      "description": "Révoque un lien de partage.",
+      "status": "ready",
+      "description": "Désactive un lien de partage (réversible dans Partager, jamais une suppression), après la confirmation de la personne. Identifiant lu dans list_share_links ; si plusieurs liens correspondent, demande lequel ; jamais un lien déjà désactivé. Désigne le lien par son nom ou sa date et ses 4 derniers caractères, jamais par son adresse.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1917,6 +1930,7 @@
     "delete_steps",
     "generate_voice",
     "publish_demo",
+    "revoke_share_link",
     "set_access_mode",
     "set_allowed_domains",
     "set_password",
@@ -1948,10 +1962,12 @@
       "get_step",
       "get_visitors_summary",
       "list_media",
+      "list_share_links",
       "move_steps",
       "propose_plan",
       "publish_demo",
       "replace_capture",
+      "revoke_share_link",
       "search_help",
       "set_access_mode",
       "set_allowed_domains",
@@ -1997,10 +2013,12 @@
       "get_step",
       "get_visitors_summary",
       "list_media",
+      "list_share_links",
       "move_steps",
       "propose_plan",
       "publish_demo",
       "replace_capture",
+      "revoke_share_link",
       "search_help",
       "set_access_mode",
       "set_allowed_domains",
@@ -2035,6 +2053,7 @@
       "get_step",
       "get_visitors_summary",
       "list_media",
+      "list_share_links",
       "propose_plan",
       "search_help"
     ]
