@@ -227,7 +227,7 @@ export function RemotePhone() {
               )}
             </p>
           )}
-          <button type="submit" className="rmp-next" disabled={phase === 'pairing'}>
+          <button type="submit" className="rmp-connect" disabled={phase === 'pairing'}>
             {phase === 'pairing' ? t('present.t.connecting') : t('present.t.connect')}
           </button>
         </form>
