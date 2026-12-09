@@ -90,8 +90,11 @@
   - à gauche, la liste des démos de l'espace (recherche, 40 px par ligne) ;
   - à droite, les vignettes de la démo choisie, en grille de 3, à cocher ;
   - pied : « {{n}} étapes sélectionnées », Annuler, puis « Ajouter les étapes ».
-- **Copie** : les étapes sont insérées après l'étape courante, avec leur capture, leurs hotspots, leur bulle et leurs flous. Les liens de « Suite du parcours » vers des étapes non copiées sont remis à « Étape suivante ». Un toast le signale si c'est le cas.
-- Démos en lecture seule pour l'utilisateur : listées, mais pas sélectionnables, avec la mention « Lecture seule ».
+- **Copie** : les étapes sont insérées après l'étape courante, avec leur capture, leurs hotspots, leur bulle et leurs flous. Les liens de « Suite du parcours » vers des étapes non copiées sont remis à « Étape suivante ». Le toast ci-dessous le signale si c'est le cas.
+- Liste (décision du 09/12, le droit « lecture seule » n'existe pas dans le produit) : toutes les démos que la personne peut lire, **sauf la démo en cours** (pour elle, il y a « Dupliquer » dans le menu d'étape).
+  - Démo archivée : listée et sélectionnable, avec la pastille « Archivée ».
+  - Démo sans étape : grisée, non sélectionnable, avec « Aucune étape ».
+- Toast unique après l'ajout : « {{n}} étapes ajoutées. » (« 1 étape ajoutée. »). Si des liens de la suite du parcours ont été remis, la même ligne ajoute : « {{m}} liens de la suite du parcours vont maintenant à l'étape suivante. » (« 1 lien … va … »). EN : « {{n}} steps added. » / « 1 step added. » + « {{m}} path links now go to the next step. » / « 1 path link now goes to the next step. »
 
 ## 3. P1-3 et P1-5 : modale « Partager »
 
