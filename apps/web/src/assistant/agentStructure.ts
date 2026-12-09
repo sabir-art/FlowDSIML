@@ -19,6 +19,12 @@ export type StructOp =
       steps: string[];
       previous: Record<string, string | null>;
       created?: string;
+    }
+  /** Questions à choix unique ajoutées au quiz (A3d) ; `created` : leurs identifiants. */
+  | {
+      op: 'add_questions';
+      rows: Array<{ prompt: string; answers: Array<{ label: string; correct: boolean }> }>;
+      created?: string[];
     };
 
 export const STRUCTURE_TOOLS: ReadonlySet<string> = new Set([

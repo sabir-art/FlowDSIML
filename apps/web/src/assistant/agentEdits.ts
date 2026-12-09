@@ -1,7 +1,8 @@
 import { safeExternalUrl } from '@flowdsiml/manifest';
-import type { ChapterRow, HotspotRow, StepRow } from '../pages/editor/types';
+import type { ChapterRow, HotspotRow, QuestionRow, StepRow } from '../pages/editor/types';
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
 import { MEDIA_TOOLS, planMedia } from './agentMedia';
+import { SETTINGS_TOOLS, planSettings } from './agentSettings';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -14,7 +15,7 @@ import { asVideo } from '../pages/editor/video/videoModel';
  */
 type Patch = Record<string, unknown>;
 export interface Change {
-  table: 'steps' | 'hotspots' | 'chapters';
+  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions';
   id: string;
   before: Patch;
   after: Patch;
@@ -39,7 +40,18 @@ export type PreviewField =
   // Médias et liens (A3c)
   | 'zoom'
   | 'crop'
-  | 'action';
+  | 'action'
+  // Quiz, voix et design (A3d)
+  | 'voiceScript'
+  | 'captions'
+  | 'player'
+  | 'orbLook'
+  | 'orbPlace'
+  | 'primary'
+  | 'hotspotColor'
+  | 'radius'
+  | 'question'
+  | 'newQuestion';
 export interface PreviewLine {
   field: PreviewField;
   kind: 'text' | 'setting';
@@ -53,7 +65,21 @@ export interface Edit {
   tool: string;
   /** Cible de la carte (« Étape 3 · Bulle 2 ») : étape de la première ligne ; `count` lignes en tout. */
   step: number;
-  part: 'step' | 'bubble' | 'cta' | 'texts' | 'newStep' | 'move' | 'chapter' | 'zoom' | 'crop';
+  part:
+    | 'step'
+    | 'bubble'
+    | 'cta'
+    | 'texts'
+    | 'newStep'
+    | 'move'
+    | 'chapter'
+    | 'zoom'
+    | 'crop'
+    | 'voice'
+    | 'voiceSettings'
+    | 'theme'
+    | 'question'
+    | 'quiz';
   bubble?: number;
   /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
   chapter?: string;
@@ -81,6 +107,7 @@ export interface EditSnapshot {
       | 'zoom'
       | 'blurs'
       | 'image_path'
+      | 'voice_transcript'
     >
   >;
   hotspots: Array<
@@ -101,6 +128,9 @@ export interface EditSnapshot {
     >
   >;
   chapters?: Array<Pick<ChapterRow, 'id' | 'title' | 'position'>>;
+  /** Démo ouverte (réglages de voix et de thème, A3d). */
+  demo?: { id: string; settings: unknown } | null;
+  questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
 }
 
 /** Outils de modification exécutés par ce module (les autres M arrivent avec A3b à A3d). */
@@ -111,6 +141,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   'set_cta',
   ...STRUCTURE_TOOLS,
   ...MEDIA_TOOLS,
+  ...SETTINGS_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -330,6 +361,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
     default:
       if (STRUCTURE_TOOLS.has(tool)) return planStructure(tool, input, snap);
       if (MEDIA_TOOLS.has(tool)) return planMedia(tool, input, snap);
+      if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }

@@ -26,6 +26,8 @@ export interface DemoSnapshot {
     action?: unknown;
   }>;
   settings: Record<string, unknown>;
+  /** Questions du quiz de la démo (A3d). */
+  questions?: Array<{ id: string; position: number; prompt: string }>;
 }
 
 export type ToolResult = { content: string; isError?: true };
@@ -79,6 +81,8 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
         })),
         // Identifiants pour les modifications de structure (A3b)
         chapters: chapters.map((c) => ({ id: c.id, title: c.title })),
+        // A3d : questions du quiz, dans l'ordre
+        quiz: ordered(d.questions ?? []).map((q, i) => ({ n: i + 1, id: q.id, prompt: q.prompt })),
       });
     }
     case 'get_step': {

@@ -81,6 +81,7 @@ export function AgentPanel({
       chapters: editor.chapters,
       hotspots: editor.hotspots,
       settings: asSettings(editor.demo!.settings) as Record<string, unknown>,
+      questions: editor.questions,
     }),
     [editor],
   );
