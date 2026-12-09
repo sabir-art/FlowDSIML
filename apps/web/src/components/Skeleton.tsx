@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CloudOff } from 'lucide-react';
+import { focusables } from '../lib/dialogFocus';
 import './skeleton.css';
 
 /** Bloc de squelette (spec L32 §1.2) : largeur et hauteur fixes, jamais aléatoires. */
@@ -201,9 +202,28 @@ export function LoadError({
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+    // ERR-01 : après « Réessayer », le contenu remplace LoadError ; le focus qu'il portait va au premier élément
+    // utilisable de la zone qu'il occupait (sinon de la zone principale), jamais sur la page
+    const zone = box.current?.parentElement ?? null;
+    return () => {
+      requestAnimationFrame(() => {
+        // Seulement si le focus est perdu (il était sur LoadError, retiré du document)
+        const a = document.activeElement;
+        if (a && a !== document.body && a.isConnected) return;
+        const main = document.querySelector('main');
+        for (const r of [zone, main]) {
+          if (!r || !r.isConnected) continue;
+          const first = focusables(r)[0];
+          if (first) return first.focus();
+        }
+      });
+    };
+  }, []);
   return (
-    <div className="fd-card load-error" role="alert">
+    <div ref={box} className="fd-card load-error" role="alert">
       <CloudOff className="load-error__icon" aria-hidden="true" />
       <h2 ref={ref} tabIndex={-1} className="load-error__title">
         {title}
