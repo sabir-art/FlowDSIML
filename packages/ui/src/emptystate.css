@@ -244,7 +244,7 @@
 }
 .fd-es-bars > span {
   width: 22px;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--fd-radius-detail) var(--fd-radius-detail) 0 0;
   background: var(--fd-color-primary-soft);
 }
 .fd-es-bars > span:nth-child(2) {
