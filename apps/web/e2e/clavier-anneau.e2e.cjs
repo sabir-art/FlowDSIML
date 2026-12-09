@@ -4,9 +4,11 @@
  * fond ne change pas. Familles : case et radio (cochées ou non), interrupteur, élément sélectionné ou courant
  * (aria-pressed, aria-checked, aria-selected, aria-current), bouton rempli (primaire, accent, destructif,
  * « Suivante » du Présentateur, « Se connecter » de la Télécommande).
- * Sur les 15 écrans de l'audit, en clair et en sombre : chaque contrôle de ces familles reçoit le focus clavier.
- * L'élément visible (l'input, sinon son habillage) doit porter l'anneau. Une carte dont l'input est transparent
- * garde son propre repère (trait sur la carte) : on vérifie alors que la carte change au focus.
+ * Sur les 15 écrans de l'audit et Partager, en clair et en sombre : chaque contrôle de ces familles reçoit le
+ * focus clavier. L'élément visible (l'input, sinon son habillage) doit porter l'anneau. Une carte dont l'input
+ * est transparent garde son propre repère (trait sur la carte) : on vérifie alors que la carte change au focus.
+ * Suivi UX 83b61596 : l'anneau remplace le trait intérieur de focus ; aucun box-shadow inset n'apparaît au focus,
+ * et la bordure de sélection (inset déjà là avant le focus) reste.
  * Usage : serveurs lancés (e2e/README.md), puis node e2e/clavier-anneau.e2e.cjs ; SHOTS_DIR=… pour les captures.
  */
 const { chromium } = require('playwright');
@@ -37,6 +39,8 @@ const SCREENS = process.env.ONLY
       'Diffuser · SCORM',
       'Analytics · nouvelle alerte',
       'Démos · accès au dossier',
+      // Suivi UX 83b61596 : menu de Partager (aria-current)
+      'Partager',
     ];
 
 /** Dans la page : contrôles des familles, marqués data-anneau=i ; renvoie leur nombre. */
@@ -114,6 +118,19 @@ function check(i) {
   if (!good) return `${name} : pas d'anneau extérieur (${after[0].o})`;
   if (after[0].bg !== before[0].bg && !e.matches('.presenter button'))
     return `${name} : le fond change au focus`;
+  // Suivi UX 83b61596 : l'anneau remplace le trait intérieur de focus (box-shadow inset) ; la bordure de
+  // sélection, déjà là avant le focus, reste
+  const insets = (bs) =>
+    bs === 'none'
+      ? []
+      : bs
+          .split(/,(?![^(]*\))/)
+          .map((x) => x.trim())
+          .filter((x) => /inset/.test(x));
+  const added = insets(after[0].bs).filter((x) => !insets(before[0].bs).includes(x));
+  const lost = insets(before[0].bs).filter((x) => !insets(after[0].bs).includes(x));
+  if (lost.length) return `${name} : la bordure de sélection disparaît au focus (${lost.join(', ')})`;
+  if (added.length) return `${name} : trait intérieur au focus en plus de l'anneau (${added.join(', ')})`;
   return null;
 }
 
