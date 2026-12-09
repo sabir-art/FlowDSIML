@@ -1874,3 +1874,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Note de la consigne** : tant qu'une action C du même tour attend, elle dit ce que la consigne demande (« …demande
   de publier la démo et de supprimer 3 étapes. ») et que rien ne sera fait sans confirmation ; ensuite elle revient à
   « …n’a pas été suivie. » avec la consigne citée.
+
+## 09/12 · AGENT-01, « Vérifier » et différences avec la version en ligne
+
+- **Contrôles partagés** : les contrôles bloquants du bouton « Publier » sont sortis dans `publishBlocker.ts`, utilisé
+  par le bouton et par `check_demo`, pour qu'ils ne divergent jamais. L'ordre et les messages sont inchangés.
+- **Différences** : comparaison du brouillon au manifeste de la version en ligne (`demo_versions`), par identifiant
+  d'étape et de bulle : étapes ajoutées, retirées, modifiées (titre, texte, bulles, voix off), ordre, titre de la démo.
+  Les réglages (thème, voix, accès) ne sont pas comparés : leur forme diffère entre le brouillon et le manifeste.
