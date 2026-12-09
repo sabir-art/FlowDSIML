@@ -1,6 +1,6 @@
 /**
  * AGENT-01 A3c (docs/tech/assistant-agent.md §1.5, §1.6) : zoom, recadrage et liens des bulles par l'agent.
- *  - mode « Me demander » : aperçu du zoom (« ×2 · 25 %, 40 % ») avant « Appliquer » ;
+ *  - mode « Me demander » : aperçu du zoom (« ×2 », sans coordonnées) avant « Appliquer » ;
  *  - mode « Appliquer » : recadrage non destructif (bulle ramenée dans le cadre), bulle reliée à l'étape 3
  *    (« Étape suivante → Aller à l'étape 3 »), puis déliée ;
  *  - « Tout annuler » de l'en-tête : zoom, cadre, bulle et action reviennent comme avant ; même étape sélectionnée.
@@ -125,7 +125,8 @@ const stateOf = () => {
   ok(
     (await card.locator('.ai-ag-act__lab').innerText()).startsWith('Étape 1 · Zoom') &&
       detail.includes('Sans zoom') &&
-      detail.includes('×2 · 25 %, 40 %') &&
+      detail.includes('×2') &&
+      !detail.includes('25') &&
       !s1().zoom,
     `aperçu du zoom (« ${detail} »), rien d’écrit avant « Appliquer »`,
   );

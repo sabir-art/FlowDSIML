@@ -58,11 +58,11 @@ function setZoom(input: Patch, snap: EditSnapshot): EditResult {
   const was = isObj(r.step.zoom) ? r.step.zoom : null;
   // Échelle 1 : plus de zoom
   const next = scale === 1 ? null : { ...(was ?? {}), x: x / 100, y: y / 100, scale };
-  const show = (z: Patch | null) =>
-    z && typeof z.scale === 'number' ? `×${z.scale} · ${pct(Number(z.x))}, ${pct(Number(z.y))}` : '';
-  const preview: PreviewLine[] = [
-    { field: 'zoom', kind: 'setting', before: show(was), after: show(next), step: r.n },
-  ];
+  // Recette UX A3d : l'échelle seule (« ×2 »), jamais les coordonnées ; même échelle, autre centre : « |moved »,
+  // rendu « ×2, zone déplacée » par la carte
+  const show = (z: Patch | null) => (z && typeof z.scale === 'number' ? `×${z.scale}` : '');
+  const after = show(next) && show(next) === show(was) ? `${show(next)}|moved` : show(next);
+  const preview: PreviewLine[] = [{ field: 'zoom', kind: 'setting', before: show(was), after, step: r.n }];
   return edit({
     tool: 'set_zoom',
     step: r.n,
