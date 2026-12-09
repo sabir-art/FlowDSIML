@@ -566,3 +566,11 @@
   width: 20px;
   height: 20px;
 }
+
+/* Composeur désactivé par une limite (refus et erreurs §5, §6) : bouclier, « Modèle et effort » et Envoyer inactifs */
+.ai-as-form.is-locked .fd-composer__tools,
+.ai-as-form.is-locked .fd-composer__trailing,
+.ai-as-form.is-locked .fd-composer__send {
+  opacity: 0.45;
+  pointer-events: none;
+}
