@@ -768,6 +768,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-refus.e2e.cjs | tee /tmp/e2e-agent-refus.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-refus.log
+      - name: Bulle ajoutée par l'agent AGENT-01 (élément désigné, vignette, Appliquer, Tout annuler, position devinée refusée)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-bulle.e2e.cjs | tee /tmp/e2e-agent-bulle.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-bulle.log
       - name: Résumé des différences avant publication (première publication, détail replié, aucune modification, erreur)
         if: always()
         run: |
