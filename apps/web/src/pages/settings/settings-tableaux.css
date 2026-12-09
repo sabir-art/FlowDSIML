@@ -194,7 +194,7 @@
   align-items: center;
   height: 24px;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-tag);
   background: #eef0f3;
   color: var(--fd-color-text-muted);
   font: 500 12px var(--fd-font-sans);

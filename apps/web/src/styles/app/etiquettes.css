@@ -5,7 +5,7 @@
   gap: 6px;
   height: 24px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-tag);
   font: 600 13px var(--fd-font-sans);
   white-space: nowrap;
 }

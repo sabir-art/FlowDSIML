@@ -128,7 +128,7 @@
   gap: 2px;
   height: 28px;
   padding: 0 2px 0 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-tag);
   background: #eef0f3;
   font: 500 13px var(--fd-font-sans);
   color: var(--fd-color-text);

@@ -2,7 +2,7 @@
 .segmented {
   display: inline-flex;
   border: 1px solid var(--fd-color-border-strong);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-control);
   overflow: hidden;
 }
 .segmented button {
@@ -58,15 +58,15 @@
 .segmented button:is([aria-pressed='true'], [aria-checked='true']):focus-visible {
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
-/* Ancien contrôle segmenté (langue, thème) aligné sur les pilules de la refonte */
+/* Ancien contrôle segmenté (langue, thème) aux rayons de contrôle (RADIUS-01) */
 .segmented {
-  border-radius: var(--fd-radius-full);
+  border-radius: var(--fd-radius-control);
   padding: 2px;
   gap: 2px;
   background: var(--fd-color-surface);
 }
 .segmented button {
-  border-radius: var(--fd-radius-full);
+  border-radius: var(--fd-radius-control-sm);
 }
 .segmented button + button {
   border-left: 0;
