@@ -575,6 +575,9 @@ jobs:
       - name: IA, statut lent (une action lancée avant le statut l'attend, 6 fenêtres ; 1 440 et 390 px)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/ia-statut-lent.e2e.cjs && WIDTH=390 node e2e/ia-statut-lent.e2e.cjs
+      - name: IA, statut en échec (l'action part, le serveur décide ; 1 440 et 390 px)
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && STATUS=echec node e2e/ia-statut-lent.e2e.cjs && WIDTH=390 STATUS=echec node e2e/ia-statut-lent.e2e.cjs
       - name: Changement d'espace (retour sur Démos, toast)
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/changement-espace.e2e.cjs
