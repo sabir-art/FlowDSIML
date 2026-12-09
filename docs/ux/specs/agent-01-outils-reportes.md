@@ -51,23 +51,24 @@ Hors de ce périmètre, l'agent refuse avec `decline` (refus §2, « pas encore 
 - Fenêtre MODAL-01 :
   - tuile `link` ;
   - titre « Créer un lien de partage ? » ;
-  - corps : « Toute personne qui a ce lien pourra voir la démo, selon l’accès actuel (« Toute personne avec le lien »). Vous pourrez le révoquer à tout moment. » ;
+  - corps : « Toute personne qui a ce lien pourra voir la démo, selon l’accès actuel (« Toute personne avec le lien »). Vous pourrez le désactiver à tout moment dans Partager. » ;
   - bouton « Créer le lien ».
 - Libellé : « Créer un lien de partage » (à confirmer), puis « Lien de partage créé ». Cible : « Partage ».
 - **Le lien n'apparaît que dans la carte**, dans un champ en lecture seule (police mono, 13 px) suivi d'un bouton « Copier ». Celui-ci devient « Copié » avec `check` pendant 2 s, et l'annonce polie dit « Lien copié. ».
 - Le client crée le lien. L'agent ne le reçoit pas, ne le lit pas et ne le répète jamais dans sa réponse. Il écrit seulement : « Le lien est dans la carte ci-dessus. »
-- « Annuler » sur la carte révoque ce lien, avec la même fenêtre que ci-dessous.
+- « Annuler » sur la carte désactive ce lien, avec la même fenêtre que ci-dessous.
 
-**Révoquer un lien**
-- L'agent désigne le lien par son **nom ou sa date de création**, et par ses 4 derniers caractères : « Lien du 3 déc. 2026 (…k3f9) ». Jamais l'adresse entière.
+**Désactiver un lien** (décision du 09/12 : on reprend l'action « Désactiver » de Partager, réversible ; l'agent ne supprime jamais un lien)
+- L'agent lit les liens avec l'outil de lecture `list_share_links` : identifiant, nom, date de création, 4 derniers caractères, actif ou non, expiration. Jamais l'adresse entière ni le jeton.
+- L'agent désigne le lien par son **nom ou sa date de création**, et par ses 4 derniers caractères : « Lien du 3 déc. 2026 (…k3f9) ». Jamais l'adresse entière. Si plusieurs liens correspondent, il demande lequel. Il ne propose pas de désactiver un lien déjà désactivé.
 - Fenêtre MODAL-01 :
-  - tuile `link-2-off`, danger ;
-  - titre « Révoquer ce lien ? » ;
-  - corps : « Lien du 3 déc. 2026 (…k3f9). Les personnes qui l’utilisent ne pourront plus ouvrir la démo. Les autres liens continuent de marcher. Un lien révoqué ne peut pas être réactivé. » ;
-  - bouton danger « Révoquer le lien ».
-- Libellé : « Révoquer le lien » (à confirmer), puis « Lien révoqué ». Cible : « Partage ».
-- **« Tout annuler » ne le remet pas** : c'est irréversible. La fenêtre « Tout annuler » le liste à part, avec « Créez un nouveau lien si besoin. ».
+  - tuile `link-2-off`, ton neutre (l'action est réversible) ;
+  - titre « Désactiver ce lien ? » ;
+  - corps : « Lien du 3 déc. 2026 (…k3f9). Les personnes qui l’utilisent ne pourront plus ouvrir la démo. Les autres liens continuent de marcher. Vous pourrez le réactiver dans Partager, sans perdre ses statistiques. » ;
+  - bouton principal « Désactiver le lien ».
+- Libellé : « Désactiver le lien » (à confirmer), puis « Lien désactivé ». Cible : « Partage ».
+- **« Tout annuler » le réactive**, avec ses statistiques, comme toute action réversible. La suppression d'un lien reste dans Partager, hors de l'agent.
 
 ## 5. Textes EN (britannique)
 
-« Add a hotspot » / « Hotspot added » · « On: button “Export” » · « On: the element clicked during capture » · « I can only place a hotspot on a known element of the page, not at a guessed position. » · « Replace the capture » / « Capture replaced » · « 2 hotspots and 1 blur area may no longer match the new image. Check step 3. » · « Translate 12 texts into English » / « 12 texts translated into English » · « Create a share link? » · « Anyone with this link will be able to view the demo, according to the current access (“Anyone with the link”). You can revoke it at any time. » · « Create link » · « Share link created » · « Copy » / « Copied » · « Link copied. » · « The link is in the card above. » · « Revoke this link? » · « People using it will no longer be able to open the demo. Other links keep working. A revoked link cannot be reactivated. » · « Revoke link » / « Link revoked » · « Create a new link if needed. »
+« Add a hotspot » / « Hotspot added » · « On: button “Export” » · « On: the element clicked during capture » · « I can only place a hotspot on a known element of the page, not at a guessed position. » · « Replace the capture » / « Capture replaced » · « 2 hotspots and 1 blur area may no longer match the new image. Check step 3. » · « Translate 12 texts into English » / « 12 texts translated into English » · « Create a share link? » · « Anyone with this link will be able to view the demo, according to the current access (“Anyone with the link”). You can deactivate it at any time in Share. » · « Create link » · « Share link created » · « Copy » / « Copied » · « Link copied. » · « The link is in the card above. » · « Deactivate this link? » · « People using it will no longer be able to open the demo. Other links keep working. You can reactivate it in Share without losing its statistics. » · « Deactivate link » / « Link deactivated »
