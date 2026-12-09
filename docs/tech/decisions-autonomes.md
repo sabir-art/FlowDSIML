@@ -2136,3 +2136,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   du résultat y prennent la place du bouton principal, le focus y reste déjà). Correction : Arrêter dès
   l'ouverture ; sans résultat ni Réessayer, Fermer. Sous-titres : pas de déplacement quand la demande d'accord
   s'ouvre (elle prend le focus). Assistant et Agent : le focus reste dans la zone de saisie, comme avant.
+
+## 09/12 · Fonctions Edge publiques : tests de la couche HTTP (open-center, open-demo)
+
+- **Banc sans réseau ni base** (`supabase/functions/_shared/serve_harness.ts`) : le vrai `index.ts` est importé
+  après avoir remplacé `Deno.serve` (le handler est récupéré), `Deno.env.get` (valeurs fictives) et `fetch`
+  (appels à Supabase notés, réponses simulées). Aucun appel en production, aucun secret réel.
+- **Contrôle des minuteries de Deno levé pour ces seuls tests** : le client Supabase lance à sa création une
+  minuterie de rafraîchissement de session (auth-js), hors du code testé, que Deno prenait pour une fuite.
+- **Couvert** : OPTIONS et CORS, 405, corps illisible, non objet ou trop long, délai minimal identique des
+  refus, plafond de 60 demandes par minute et par IP, choix de l'IP (cf-connecting-ip, x-real-ip, dernière
+  valeur de x-forwarded-for), empreinte HMAC transmise à la base (jamais l'IP), liens d'accès signés par la clé
+  serveur pour la démo visée. Contre-épreuve : 10 mutations du code, toutes détectées.
+- **Défaut corrigé** : open-center levait une exception (erreur 500) sur un corps JSON `null` ; il répond
+  maintenant 400 `bad_json`, comme open-demo depuis la dette du 02/12.
