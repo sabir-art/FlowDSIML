@@ -7184,7 +7184,9 @@
       "default": "Reading the demo",
       "get_demo_outline": "Demo outline",
       "get_step": "Reading a step",
-      "get_settings": "Demo settings"
+      "get_settings": "Demo settings",
+      "check_demo": "Demo check",
+      "get_publish_diff": "Changes since the live version"
     },
     "mode": {
       "pick": "Mode: {{mode}}",

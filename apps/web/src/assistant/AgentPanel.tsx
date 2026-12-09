@@ -28,7 +28,9 @@ import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
 import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
-import { logAgentAction } from './api';
+import { liveVersion, logAgentAction } from './api';
+import { demoCheck } from './agentCheck';
+import { publishDiff } from './agentPublishDiff';
 import { unpublishDemo } from '../lib/publish';
 import { generateVoices } from './agentVoiceRun';
 import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
@@ -84,6 +86,23 @@ export function AgentPanel({
     else if (e.type === 'stopped') setOrb('stopped');
     else if (e.type === 'error') setOrb('error');
   }, []);
+  // get_publish_diff : la version en ligne est lue une fois (puis après chaque publication) ; jamais publiée : null
+  const versionId = editor.demo?.current_version_id ?? null;
+  const [live, setLive] = useState<{
+    id: string | null;
+    v: { manifest: unknown; number: number } | null;
+  } | null>(null);
+  useEffect(() => {
+    let on = true;
+    if (!versionId) setLive({ id: null, v: null });
+    else
+      void liveVersion(versionId).then(({ data }) => {
+        if (on) setLive({ id: versionId, v: data ? { manifest: data.manifest, number: data.number } : null });
+      });
+    return () => {
+      on = false;
+    };
+  }, [versionId]);
   const snapshot = useCallback(
     (): DemoSnapshot => ({
       title: editor.demo!.title,
@@ -92,8 +111,14 @@ export function AgentPanel({
       hotspots: editor.hotspots,
       settings: asSettings(editor.demo!.settings) as Record<string, unknown>,
       questions: editor.questions,
+      check: () => demoCheck(editor, t),
+      // Version en ligne pas encore lue (ou pas celle de la démo) : NOT_READY
+      diff: () =>
+        live && live.id === versionId
+          ? publishDiff(live.v, { title: editor.demo!.title, steps: editor.steps, hotspots: editor.hotspots })
+          : null,
     }),
-    [editor],
+    [editor, t, live, versionId],
   );
   // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
   const editorRef = useRef(editor);

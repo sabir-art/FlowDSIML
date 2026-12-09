@@ -7184,7 +7184,9 @@
       "default": "Lecture de la démo",
       "get_demo_outline": "Plan de la démo",
       "get_step": "Lecture d’une étape",
-      "get_settings": "Réglages de la démo"
+      "get_settings": "Réglages de la démo",
+      "check_demo": "Vérification de la démo",
+      "get_publish_diff": "Différences avec la version en ligne"
     },
     "mode": {
       "pick": "Mode : {{mode}}",

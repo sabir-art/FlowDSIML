@@ -57,3 +57,7 @@ export const logAgentAction = (row: TablesInsert<'demo_agent_log'>) =>
 
 // ----- Voix off générée par l'assistant (C4) : écoute dans le panneau -----
 export const voiceUrl = (path: string) => supabase.storage.from('voices').createSignedUrl(path, 3600);
+
+// ----- Version en ligne de la démo (get_publish_diff) : manifeste et numéro, lecture seule -----
+export const liveVersion = (versionId: string) =>
+  supabase.from('demo_versions').select('manifest, number').eq('id', versionId).maybeSingle();
