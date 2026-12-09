@@ -108,6 +108,15 @@ export function PublishButton({
   const { current } = useWorkspace();
   const restricted = !canPublishWith(useShareRules(demo.workspace_id), current?.role);
   const [gdprOpen, setGdprOpen] = useState(false);
+  // AGENT-01 C2 : issue réelle du parcours, pour l'assistant qui l'a ouvert (publiée, ou non : contrôle bloquant,
+  // dialogue fermé, échec). Sans écouteur, l'événement est sans effet.
+  const publishing = useRef(false);
+  const report = (published: boolean) =>
+    window.dispatchEvent(
+      new CustomEvent('fd:publish-result', {
+        detail: published ? { published, label: t('editor.gdpr.publish') } : { published },
+      }),
+    );
   const { current: ws } = useWorkspace();
 
   const auto = useRef(autoOpen);
@@ -119,6 +128,11 @@ export function PublishButton({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function publish() {
+    // Contrôle bloquant : message sous le bouton, et rien n'est publié
+    const stop = (text: string, step?: number) => {
+      setError(text, step);
+      report(false);
+    };
     // F2 : publication bloquée tant qu'une question du quiz est incomplète
     const mode = asSettings(demo.settings).quiz?.mode === 'survey' ? 'survey' : 'quiz';
     const bad = firstInvalid(
@@ -126,19 +140,19 @@ export function PublishButton({
       mode,
     );
     if (bad) {
-      setError(t('errors.quizInvalid', { n: bad }));
+      stop(t('errors.quizInvalid', { n: bad }));
       return;
     }
     // L17 : une étape Avant / Après doit avoir ses deux captures
     const incomplete = editor.steps.findIndex((s) => !beforeAfterComplete(s));
     if (incomplete >= 0) {
-      setError(t('editor.ba.incomplete', { n: incomplete + 1 }), incomplete);
+      stop(t('editor.ba.incomplete', { n: incomplete + 1 }), incomplete);
       return;
     }
     // L26-04 : étapes « À capturer » d'un modèle
     const toCapture = editor.steps.filter((s) => s.to_capture && !s.image_path).length;
     if (toCapture > 0) {
-      setError(
+      stop(
         t('templates.toCaptureLeft', { count: toCapture }),
         editor.steps.findIndex((s) => s.to_capture && !s.image_path),
       );
@@ -147,7 +161,7 @@ export function PublishButton({
     // L28 035 : une voix off doit avoir sa transcription (sous-titres)
     const noTranscript = editor.steps.findIndex((s) => s.voice_path && !s.voice_transcript?.trim());
     if (noTranscript >= 0) {
-      setError(t('editor.voice.publishMissing', { n: noTranscript + 1 }), noTranscript);
+      stop(t('editor.voice.publishMissing', { n: noTranscript + 1 }), noTranscript);
       return;
     }
     // F7 : une étape vidéo doit avoir son fichier
@@ -155,19 +169,19 @@ export function PublishButton({
       (s) => s.kind === 'video' && (!s.video_path || !s.video_duration_ms),
     );
     if (noVideo >= 0) {
-      setError(t('errors.videoMissing', { n: noVideo + 1 }), noVideo);
+      stop(t('errors.videoMissing', { n: noVideo + 1 }), noVideo);
       return;
     }
     // A8 : une étape HTML doit avoir sa page
     const noHtml = editor.steps.findIndex((s) => s.kind === 'html' && !s.html_path);
     if (noHtml >= 0) {
-      setError(t('errors.htmlMissing', { n: noHtml + 1 }), noHtml);
+      stop(t('errors.htmlMissing', { n: noHtml + 1 }), noHtml);
       return;
     }
     // L25-10 : une règle de suite sans destination bloque la publication
     const noDest = firstMissingRule(editor.steps.map((s) => asStepOptions(s.options)));
     if (noDest >= 0) {
-      setError(t('editor.rules.publishMissing', { n: noDest + 1 }), noDest);
+      stop(t('editor.rules.publishMissing', { n: noDest + 1 }), noDest);
       return;
     }
     // F1 : avertissement RGPD à chaque publication publique (toute publication l'est jusqu'à F3)
@@ -175,6 +189,7 @@ export function PublishButton({
   }
 
   async function doPublish(ack: GdprAck) {
+    publishing.current = true;
     setGdprOpen(false);
     setProgress('…');
     setError(null);
@@ -201,19 +216,25 @@ export function PublishButton({
               editor.updateStep(s.id, { html_meta: s.html_meta, html_ops: s.html_ops });
           });
           setErrorState(msg);
+          report(false);
           return;
         }
       }
       const res = await publishDemo(demo.id, ack, (d, total) =>
         setProgress(`${Math.round((d / total) * 100)}\u00a0%`),
       );
-      await editor.reload();
+      // Seule la ligne de la démo change (statut, version en ligne) : pas de rechargement de l'éditeur, qui
+      // remonterait les panneaux (conversation de l'assistant comprise)
+      await editor.refreshDemo();
+      report(true);
       if (onPublished) onPublished(res.number);
       else navigate(`/demos/${demo.id}/edit?share=lien&published=1`);
     } catch (e) {
       setError(errorMessage(t, e));
+      report(false);
     } finally {
       setProgress(null);
+      publishing.current = false;
     }
   }
 
@@ -251,7 +272,11 @@ export function PublishButton({
         }}
         onSettings={() => navigate('/settings/workspace')}
         onRestrict={() => navigate(`/demos/${demo.id}/edit?share=acces`)}
-        onClose={() => setGdprOpen(false)}
+        onClose={() => {
+          setGdprOpen(false);
+          // Fermé sans publier (Annuler, Échap) ; la fermeture qui suit « Publier » ne compte pas
+          if (!publishing.current) report(false);
+        }}
       />
       {/* L27-08 : publication réservée aux administrateurs par les règles de l'espace */}
       {restricted && (
