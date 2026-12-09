@@ -67,10 +67,16 @@ edgeTest('Adresse du lecteur absente ou invalide : 500 avant toute lecture, sans
 
 edgeTest('Corps illisible ou trop long : 400 ou 413, sans appel', async () => {
   const m = calls.length;
-  assertEquals(await send('{'), { status: 400, body: { error: 'bad_demo' } });
+  assertEquals(await send({ demoId: 'pas-un-uuid' }), { status: 400, body: { error: 'bad_demo' } });
   const bad = await handler(post('{pas du json'));
   assertEquals(bad.status, 400);
   assertEquals(await bad.json(), { error: 'bad_json' });
+  // « null » faisait lever une exception (erreur 500) ; refusé comme open-demo et open-center
+  for (const text of ['null', '42', '"texte"', '[]']) {
+    const r = await handler(post(text));
+    assertEquals(r.status, 400);
+    assertEquals(await r.json(), { error: 'bad_json' });
+  }
   const big = await handler(post(JSON.stringify({ demoId: DEMO, pad: 'x'.repeat(9000) })));
   assertEquals(big.status, 413);
   await big.body?.cancel();

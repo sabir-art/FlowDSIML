@@ -136,6 +136,9 @@ Deno.serve(async (req) => {
   } catch {
     return json(400, { error: 'bad_json' });
   }
+  // Corps valide mais pas un objet (null, nombre, texte, liste) : refusé comme un JSON invalide, comme
+  // open-demo et open-center (« null » faisait lever une exception, donc une erreur 500)
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { error: 'bad_json' });
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   const demoId = typeof body.demoId === 'string' ? body.demoId : '';
   const client = body.action === 'request' ? await clientKey(clientIp(req), demoId) : null;
