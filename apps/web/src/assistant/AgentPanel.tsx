@@ -28,11 +28,11 @@ import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
 import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
-import { liveVersion, logAgentAction } from './api';
+import { liveVersion, logAgentAction, removeVoices } from './api';
 import { demoCheck } from './agentCheck';
 import { publishDiff } from './agentPublishDiff';
 import { unpublishDemo } from '../lib/publish';
-import { generateVoices } from './agentVoiceRun';
+import { generateVoices, voicesToRemove } from './agentVoiceRun';
 import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
 import { useVarCatalog } from '../lib/varCatalog';
 import { json } from '../pages/editor/useDemoEditor';
@@ -264,6 +264,9 @@ export function AgentPanel({
       const ed = editorRef.current;
       const { patches, skipped } = undoPatches(r.edit.changes, (table, id) => ed.agentRow(table, id));
       await ed.agentRevert(patches, r.cardId);
+      // C4 : la voix générée qui n'est plus utilisée quitte le stockage (l'ancien audio, lui, n'a jamais été retiré)
+      const gone = voicesToRemove(r.edit, patches);
+      if (gone.length) void removeVoices(gone);
       // Structure : l'éditeur défait la création ou l'ordre, sauf ce que la personne a changé depuis
       let kept = 0;
       if (r.edit.struct) {

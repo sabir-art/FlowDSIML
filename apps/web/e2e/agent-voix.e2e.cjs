@@ -58,6 +58,12 @@ function script(body) {
   await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
+  // Fichiers retirés du stockage des voix (Tout annuler)
+  const removed = [];
+  page.on('request', (r) => {
+    if (r.method() === 'DELETE' && r.url().includes('/storage/v1/object/voices'))
+      removed.push(r.postData() || '');
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const state = seed();
   state.ai = {
@@ -178,6 +184,13 @@ function script(body) {
       stepRow(1).voice_path === 'ws/ancien-audio.mp3' &&
       stepRow(1).voice_duration_ms === 7000,
     `Tout annuler : l’ancien audio de l’étape 2 revient (${stepRow(1).voice_path})`,
+  );
+  const gone = removed.join(' ');
+  ok(
+    gone.includes(`ws/${steps[0].id}/agent-1.mp3`) &&
+      gone.includes(`ws/${steps[1].id}/agent-2.mp3`) &&
+      !gone.includes('ancien-audio'),
+    `Tout annuler : les 2 voix générées quittent le stockage, l’ancien audio reste (${gone.slice(0, 160)})`,
   );
 
   // ===== 4. Quota insuffisant : encart en danger, bouton désactivé, Échap annule =====
