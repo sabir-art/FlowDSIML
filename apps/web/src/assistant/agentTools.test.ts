@@ -60,12 +60,23 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
     });
   });
 
+  it('publication : « Vérifier » et différences rendus tels quels ; version en ligne pas encore lue : NOT_READY', () => {
+    const check = { canPublish: true, blocking: null, toComplete: [], branching: {} };
+    expect(parse(runReadTool('check_demo', {}, { ...demo, check: () => check }))).toEqual(check);
+    expect(runReadTool('get_publish_diff', {}, { ...demo, diff: () => null }).isError).toBe(true);
+    expect(
+      parse(runReadTool('get_publish_diff', {}, { ...demo, diff: () => ({ published: false }) })),
+    ).toEqual({
+      published: false,
+    });
+  });
+
   it('réglages : jamais de mot de passe ni de jeton', () => {
     expect(parse(runReadTool('get_settings', {}, demo))).toEqual({ locale: 'fr', captions: true });
   });
 
   it('outil pas encore livré : NOT_YET ; dialogue sans effet', () => {
-    expect(runReadTool('check_demo', {}, demo).isError).toBe(true);
+    expect(runReadTool('get_analytics_summary', {}, demo).isError).toBe(true);
     expect(parse(runReadTool('propose_plan', { steps: ['a'] }, demo))).toEqual({ ok: true });
   });
 });
