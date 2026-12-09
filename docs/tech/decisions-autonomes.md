@@ -1747,3 +1747,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   complète reste dans la fenêtre Traduire (chemin `editor.translate`).
 - **Aperçu des réglages** : l'avant montre la valeur appliquée, défaut compris (« 20 px », « Bulle »), jamais une case
   vide.
+
+## 09/12 · AGENT-01 A3d, Historique
+
+- **Entrée « Historique »** du menu ⋯ de l'éditeur (remplace « Historique des versions », désactivée) : ouvre le
+  panneau d'outil `history`, qui lit `demo_agent_log` par pages de 50 (« Afficher plus »).
+- **Pas de mise à jour en direct** : un seul panneau d'outil est ouvert à la fois, l'Historique se recharge donc à chaque
+  ouverture (actions des autres membres comprises).
+- **Étape supprimée** : « Aller à l'étape » est remplacé par « Étape supprimée depuis » ; une ligne sans avant ni après
+  n'a pas de bouton « Voir ».
+- **Faux Supabase des e2e** : la lecture générique applique maintenant `limit` et `offset` (comme PostgREST), pour
+  tester les pages.
