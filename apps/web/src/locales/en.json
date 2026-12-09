@@ -7414,13 +7414,17 @@
         "bottom-right": "Bottom right"
       },
       "px": "{{n}} px",
-      "refusedNote": "Nothing was deleted.",
+      "refusedNote": "Nothing was changed.",
       "refused": {
         "publish_demo": "Nothing was published.",
         "unpublish_demo": "The demo stays online.",
         "set_access_mode": "Access hasn’t changed.",
         "set_allowed_domains": "The domains haven’t changed.",
-        "set_password": "No password was saved."
+        "set_password": "No password was saved.",
+        "delete_steps": "Nothing was deleted.",
+        "delete_hotspots": "Nothing was deleted.",
+        "delete_chapter": "Nothing was deleted.",
+        "delete_questions": "Nothing was deleted."
       }
     },
     "history": {
@@ -7577,6 +7581,22 @@
         "placeholder": "At least 8 characters",
         "help": "At least 8 characters.",
         "confirm": "Save password"
+      },
+      "bulk": {
+        "texts": {
+          "title_one": "Change {{count}} text?",
+          "title_other": "Change {{count}} texts?",
+          "confirm_one": "Change {{count}} text",
+          "confirm_other": "Change {{count}} texts",
+          "body": "More than 25 items change in this request. You can restore everything with “Undo”."
+        },
+        "items": {
+          "title_one": "Apply this change to {{count}} item?",
+          "title_other": "Apply this change to {{count}} items?",
+          "confirm_one": "Apply to {{count}} item",
+          "confirm_other": "Apply to {{count}} items",
+          "body": "More than 25 items change in this request. You can restore everything with “Undo”."
+        }
       }
     }
   },

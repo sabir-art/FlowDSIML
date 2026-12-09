@@ -79,7 +79,8 @@ export interface ConfirmSpec {
     | 'unpublish_demo'
     | 'set_access_mode'
     | 'set_allowed_domains'
-    | 'set_password';
+    | 'set_password'
+    | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
   items: Array<{ n: number; b?: number; text: string }>;
@@ -87,6 +88,8 @@ export interface ConfirmSpec {
   n?: number;
   /** Mode d'accès visé (C3). */
   mode?: string;
+  /** Outil d'une M passée en C par le seuil des 25 (C5). */
+  tool?: string;
   /** Titre du chapitre ou de la démo visés. */
   title?: string;
 }

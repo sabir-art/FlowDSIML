@@ -7414,13 +7414,17 @@
         "bottom-right": "En bas à droite"
       },
       "px": "{{n}} px",
-      "refusedNote": "Rien n’a été supprimé.",
+      "refusedNote": "Rien n’a été modifié.",
       "refused": {
         "publish_demo": "Rien n’a été publié.",
         "unpublish_demo": "La démo reste en ligne.",
         "set_access_mode": "L’accès n’a pas changé.",
         "set_allowed_domains": "Les domaines n’ont pas changé.",
-        "set_password": "Aucun mot de passe n’a été enregistré."
+        "set_password": "Aucun mot de passe n’a été enregistré.",
+        "delete_steps": "Rien n’a été supprimé.",
+        "delete_hotspots": "Rien n’a été supprimé.",
+        "delete_chapter": "Rien n’a été supprimé.",
+        "delete_questions": "Rien n’a été supprimé."
       }
     },
     "history": {
@@ -7577,6 +7581,22 @@
         "placeholder": "8 caractères au moins",
         "help": "8 caractères au moins.",
         "confirm": "Enregistrer le mot de passe"
+      },
+      "bulk": {
+        "texts": {
+          "title_one": "Modifier {{count}} texte ?",
+          "title_other": "Modifier {{count}} textes ?",
+          "confirm_one": "Modifier {{count}} texte",
+          "confirm_other": "Modifier {{count}} textes",
+          "body": "Plus de 25 éléments changent dans cette demande. Vous pourrez tout rétablir avec « Annuler »."
+        },
+        "items": {
+          "title_one": "Appliquer cette modification à {{count}} élément ?",
+          "title_other": "Appliquer cette modification à {{count}} éléments ?",
+          "confirm_one": "Appliquer à {{count}} élément",
+          "confirm_other": "Appliquer à {{count}} éléments",
+          "body": "Plus de 25 éléments changent dans cette demande. Vous pourrez tout rétablir avec « Annuler »."
+        }
       }
     }
   },

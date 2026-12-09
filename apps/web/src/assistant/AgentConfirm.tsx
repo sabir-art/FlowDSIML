@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Lock, Rocket, Trash2 } from 'lucide-react';
+import { Layers, Lock, Rocket, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec } from './agentEdits';
 import { quizAttemptsCount } from './api';
@@ -34,7 +34,10 @@ export function AgentConfirm({
     };
   }, [spec.kind, demoId]);
 
-  const k = `agent.confirm.${spec.kind}`;
+  const k =
+    spec.kind === 'bulk'
+      ? `agent.confirm.bulk.${spec.tool === 'set_texts' ? 'texts' : 'items'}`
+      : `agent.confirm.${spec.kind}`;
   const one = spec.count === 1;
   const params = {
     count: spec.count,
@@ -48,16 +51,19 @@ export function AgentConfirm({
   const publishing = spec.kind === 'publish_demo' || spec.kind === 'unpublish_demo';
   // Accès (C3) : tuile cadenas, bouton principal nommé par le verbe (« Changer l'accès », « Autoriser 2 domaines »)
   const access = spec.kind === 'set_access_mode' || spec.kind === 'set_allowed_domains';
+  // Seuil des 25 (C5) : modification en nombre, réversible ; « Modifier 26 textes » pour les textes
+  const bulk = spec.kind === 'bulk';
   return (
     <ConfirmDialog
       open
-      danger={!publishing && !access}
-      icon={publishing ? <Rocket /> : access ? <Lock /> : <Trash2 />}
+      danger={!publishing && !access && !bulk}
+      icon={publishing ? <Rocket /> : access ? <Lock /> : bulk ? <Layers /> : <Trash2 />}
       title={title}
       confirmLabel={label}
       body={
         <>
           {!publishing &&
+            !bulk &&
             spec.kind !== 'set_access_mode' &&
             spec.kind !== 'delete_chapter' &&
             (spec.kind !== 'delete_questions' || !one) && (

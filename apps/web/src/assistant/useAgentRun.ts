@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { agent } from '@flowdsiml/core';
+import { agent as core, type agent } from '@flowdsiml/core';
 import { agentTurn, type AgentMessage } from './agentClient';
 import {
   EMPTY_VIEW,
@@ -140,7 +140,25 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         return d.kind === 'stop' ? res({ skipped: 'stopped' }, true) : res({ launched: false });
       }
       if (EDIT_TOOLS.has(u.name)) {
-        const p0 = k.exec.plan(u.name, u.input ?? {});
+        const planned = k.exec.plan(u.name, u.input ?? {});
+        // Seuil des 25 (§1.2) : une M que le serveur a passée en C (demande de confirmation jointe) ouvre sa fenêtre,
+        // qui annonce le nombre d'éléments touchés
+        const tool = core.toolByName(u.name);
+        const p0: typeof planned =
+          planned.ok && !planned.edit.confirm && confirmTokens.current.has(u.id) && tool
+            ? {
+                ok: true,
+                edit: {
+                  ...planned.edit,
+                  confirm: {
+                    kind: 'bulk',
+                    count: core.countOf(tool, u.input ?? {}),
+                    items: [],
+                    tool: u.name,
+                  },
+                },
+              }
+            : planned;
         // ----- Action C : toujours sa fenêtre, quel que soit le mode ; jamais sans le clic de la personne -----
         if (p0.ok && p0.edit.confirm && !refused.has(u.id)) {
           const token = confirmTokens.current.get(u.id);
