@@ -212,7 +212,7 @@ function script(body) {
     `check_demo : contrôles du bouton « Publier » rendus au modèle (${JSON.stringify(chk).slice(0, 120)})`,
   );
   ok(
-    diff?.published === true && diff.unchanged === true && diff.version === 1 && demo().status === status1,
+    diff?.kind === 'same' && typeof diff.at === 'string' && demo().status === status1,
     `get_publish_diff : version en ligne lue, rien de changé depuis, rien d’écrit (${JSON.stringify(diff)})`,
   );
 
