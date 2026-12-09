@@ -2086,3 +2086,28 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **e2e** : `ia-statut-lent` retient le statut, déclenche l'action pendant le chargement, puis le libère, pour
   6 fenêtres (1 440 px ; Générer aussi à 390 px, l'éditeur ne s'ouvrant que sur ordinateur). Avant le
   correctif : 6 NOT OK. Correction et Voix ont le même changement, sans parcours e2e dédié.
+
+## 09/12 · IA : règles L30 §0 7 bis et 7 ter (amendement UX 867a5db1, version retenue par le chef)
+
+- **Forme** : le bouton reste actif ; au clic (ou à Entrée), la fenêtre passe AVANT l'attente du statut dans
+  l'état « en cours » de son action (texte, barre, `aria-busy`, Arrêter), puis attend `ready()`. Pas
+  d'`aria-disabled` ni de ligne « Chargement… » (version dc5142ae écartée par le chef).
+- **`ready()` borné à 10 s** (`AI_STATUS_MAX_MS`) ; null = statut en erreur ou trop lent : l'action part et le
+  serveur décide (7 ter). Les fenêtres ne lisent plus `aiBlock(null)` comme « désactivée » : le blocage local
+  n'est appliqué que sur un statut reçu.
+- **Statut arrivé désactivé ou quota** : l'état « en cours » prend fin ; le message existant s'affiche en
+  `role="alert"` (règle 4), ou « Limite atteinte » s'ouvre (règle 6). Rédiger et Sous-titres gardent ce message
+  dans leur aperçu au lieu de basculer aussitôt sur l'entrée grisée ; Fermer y ramène.
+- **Refus du serveur `AI_DISABLED`** (statut en erreur) : `ai.disabled` en `role="alert"` ajouté à Suggestions,
+  Traduire, Générer, Jeu de données, Graphique, Correction et Assistant (Rédiger, Audio et Voix le faisaient).
+- **Entrées** : Rédiger, Sous-titres, l'onglet IA de la Voix et la carte « Générer avec l'IA » ne sont plus
+  grisées tant que le statut n'est pas arrivé, ni s'il est en erreur (« jamais de conclusion sans statut »).
+- **Assistant** : la question part dans le journal dès l'envoi ; si le statut arrivé dit quota, elle revient dans
+  le champ (L48-B §5 : la demande reste dans le champ). Un 2e Entrée pendant l'attente ne relance rien.
+- **Correction** : lancée à l'ouverture sans attendre le statut dans le rendu ; elle part aussi s'il est en échec
+  (avant, elle restait « en cours » sans fin dans ce cas).
+- **Sous-titres** : la demande d'accord avant l'envoi s'ouvre une fois le statut arrivé ; l'attente est couverte
+  par l'état « en cours ».
+- **Agent** : inchangé ; il envoie sans attendre le statut, et le serveur refuse s'il le faut (déjà conforme).
+- **Focus** : inchangé ; là où le bouton était déjà `disabled` pendant l'état « en cours » (règle 5), il le reste.
+- **e2e** `ia-statut-lent` : 11 fenêtres, `STATUS=echec` pour le statut en échec, plus un refus serveur en alerte.
