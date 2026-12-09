@@ -871,15 +871,15 @@ table.table {
 }
 @media (max-width: 599px) {
   .toasts {
-    bottom: 16px;
+    /* Barre « Modifications non enregistrées » (64 px) affichée : 16 px au-dessus d'elle. La valeur est posée par
+       la page qui montre la barre (Paramètres) ; un sélecteur en body ne passe pas le générateur */
+    bottom: var(--fd-toast-bottom, 16px);
     left: 50%;
     width: calc(100vw - 32px);
   }
   .toast {
     width: 100%;
   }
-  /* Barre « Modifications non enregistrées » (64 px) affichée : 16 px au-dessus d'elle */
-  
 }
 .skeleton {
   background: var(--fd-color-skeleton);
