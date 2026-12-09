@@ -39,6 +39,7 @@ Le ton s'adapte au moment :
 - Contractions autorisées (« don't », « you'll »), ton naturel.
 - Orthographe **britannique** (colour, behaviour, analyse, organisation), règle du projet. Correction du 09/12 : le guide disait « américaine », alors que les textes de l'app sont en britannique.
 - Nombres et dates via `Intl` (`en-US`) : « 4,812 », « Nov 17, 2026 ».
+  - **Décision du chef du 09/12** : passage en `en-GB` (« 4,812 », « 17 Nov 2026 »), par cohérence avec l'anglais britannique. Ce sera un petit lot à part, **après ERR-01**. D'ici là, `en-US` reste en place.
 
 ### 2.3 Dans les deux langues
 - **Une idée par phrase.** Les phrases d'aide font au maximum 2 lignes.

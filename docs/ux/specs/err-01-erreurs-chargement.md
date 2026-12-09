@@ -23,12 +23,12 @@ Source : `../audit/audit-erreurs-etats-vides-2026-12-09.md` (98bb42b6). Le chef 
 |---|---|---|---|
 | `loading.errorBody` | Vérifiez votre connexion, puis réessayez. Vos modifications enregistrées ne sont pas perdues. | Check your connection, then try again. Your saved changes are not lost. | existe |
 | `loading.retry` | Réessayer | Retry | existe |
-| `loading.pageError` | Impossible de charger cette page | Couldn’t load this page | **nouveau, à valider** (titre de `LoadError` pour les pages sans titre dédié) |
+| `loading.pageError` | Impossible de charger cette page | Couldn’t load this page | **nouveau, validé** (titre de `LoadError` pour les pages sans titre dédié) |
 | `errors.generic` | L’action n’a pas pu aboutir. Réessayez dans un instant. | The action couldn’t be completed. Try again in a moment. | **valeur modifiée, validée** (n° 3) ; sans `{{message}}` |
 | `center.slugCheckError` | La disponibilité n’a pas pu être vérifiée. Réessayez. | Availability couldn’t be checked. Try again. | **nouveau, validé** (n° 2) |
 | `ai.settings.loadError` | Le réglage n’a pas pu être chargé. Rechargez la page. | The setting could not be loaded. Reload the page. | existe, pas encore affiché |
 
-`loading.pageError` est un 3e texte, que l'audit n'avait pas prévu. Sans lui, il faudrait un titre par page. Si le chef le refuse, le titre de `LoadError` reprend `loading.workspaceError` (« Impossible de charger votre espace »), moins précis.
+`loading.pageError` a été validé par le chef le 09/12.
 
 ---
 
@@ -38,15 +38,23 @@ Ordre : Général et Sécurité d'abord (risque d'écraser les réglages), puis 
 
 ### 1.1 Paramètres › Général (`WorkspaceSettings.tsx`) : priorité 1
 
-- Pendant le chargement : squelette. Le formulaire (nom, site web, adresse personnalisée, politique, support) et « Enregistrer » ou « Annuler » ne sont pas rendus.
-- En échec : `LoadError`, avec `loading.pageError`, `loading.errorBody` et `loading.retry`. Aucun champ n'est rendu.
-- Après « Réessayer » réussi : le formulaire s'affiche avec les vraies valeurs, et le focus va sur le premier champ.
+Constat du dev du 09/12 : les champs (nom, adresse, site, confidentialité, contact d'aide) viennent de l'espace déjà chargé. Si l'espace ne se charge pas, toute l'app affiche déjà « Impossible de charger votre espace », avec « Réessayer ». Il n'y a donc pas de formulaire par défaut.
+
+- Seul écart : la **zone de danger**. Si ses chiffres (démos publiées, leads) ne se chargent pas, on affiche à leur place le bouton « Réessayer » (`loading.retry`), qui ne relance que cette lecture. Le texte d'aide existant reste au-dessus.
+- « Supprimer l'espace » reste possible : la confirmation par saisie du nom protège déjà l'action. Si les chiffres manquent, la confirmation ne les cite pas, et elle n'affiche jamais « 0 ».
 
 ### 1.2 Paramètres › Sécurité (`SecuritySettings.tsx`) : priorité 1
 
-- Même règle que 1.1, pour chaque section qui a sa propre lecture : Captures HTML, Règles de partage, Domaines.
-- Une section en échec montre son `LoadError` à sa place. Les sections chargées restent utilisables.
-- « Enregistrer » n'enregistre que les sections chargées. Il n'est jamais rendu si aucune ne l'est.
+Constat du dev : `useShareRules` et `useHtmlCapture` affichent les valeurs **par défaut**, modifiables, pendant le chargement **et** en échec. Une modification est alors effacée à l'arrivée des vraies valeurs, ou enregistrée par-dessus elles.
+
+- **Par carte**, et non pour toute la page :
+  - pendant le chargement, chaque carte (Captures HTML, Règles de partage) montre le **squelette** existant, sans aucun contrôle ;
+  - en échec, la carte montre `LoadError` à sa place : titre `loading.pageError`, corps `loading.errorBody`, et « Réessayer », qui ne relance que cette carte.
+- **« Enregistrer » et « Annuler » (barre de page)** :
+  - ils ne prennent en compte que les cartes chargées ;
+  - ils sont absents tant qu'aucune carte n'est chargée ;
+  - une carte en échec ou en chargement n'entre jamais dans l'enregistrement.
+- Jamais de valeur par défaut affichée dans un contrôle modifiable.
 
 ### 1.3 Paramètres › Notifications (`NotificationSettings.tsx`)
 
