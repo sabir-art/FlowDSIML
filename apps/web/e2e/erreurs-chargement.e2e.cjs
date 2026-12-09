@@ -7,11 +7,13 @@
  *  - Général (§1.1) : chiffres de la zone de danger non lus : « Réessayer » à leur place, jamais « 0 ».
  *  - Notifications (§1.3) : LoadError à la place des interrupteurs et des démos coupées.
  *  - Assistance IA (§1.4) : statut non lu, message d'échec en alerte, jamais d'interrupteur « désactivé ».
+ *  - Centre (§1.5) : vérification de l'adresse impossible, information neutre, jamais « déjà prise ».
  *  - Jamais le texte brut du serveur à l'écran.
  * Usage : serveurs lancés (e2e/README.md), puis node e2e/erreurs-chargement.e2e.cjs ; WIDTH=390, THEME=dark.
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { seedCenterTables } = require('./center-data.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const WIDTH = Number(process.env.WIDTH || 1440);
@@ -30,20 +32,23 @@ const READS = {
   counts: /\/rest\/v1\/(demos|leads)\?select=id&/,
   notif: /\/rest\/v1\/notification_(settings|mutes)\?/,
   ai: /\/rest\/v1\/rpc\/ai_status/,
+  slug: /\/rest\/v1\/rpc\/center_slug_available/,
 };
 
 /**
  * Page neuve avec des lectures en échec (`fail`) ou retenues (`hold`) ; `ctl.fail` et `ctl.release()` les
  * changent en cours de test.
  */
-async function open(b, route, { fail = [], hold = [] } = {}) {
+async function open(b, route, { fail = [], hold = [], prepare } = {}) {
   const ctx = await b.newContext({
     viewport: { width: WIDTH, height: 900 },
     locale: 'fr-FR',
     colorScheme: THEME,
   });
   const p = await ctx.newPage();
-  await install(p, seed());
+  const s = seed();
+  prepare?.(s);
+  await install(p, s);
   const ctl = { fail: new Set(fail), hold: new Set(hold), release: () => {} };
   const gate = new Promise((r) => (ctl.release = r));
   for (const [key, re] of Object.entries(READS))
@@ -212,6 +217,26 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     ctl.release();
     await main.getByRole('switch', { name: 'Activer l’Assistance IA' }).waitFor();
     ok(true, 'Assistance IA : statut lu, interrupteur affiché');
+    await ctx.close();
+  }
+
+  // ===== Centre : vérification de l'adresse en échec =====
+  {
+    const { ctx, p } = await open(b, '/', { fail: ['slug'], prepare: seedCenterTables });
+    await p.getByRole('link', { name: 'Centre de formation', exact: true }).click();
+    await p.waitForSelector('.cfg14');
+    await p.getByLabel('Adresse de la page').fill('nouvelle-adresse');
+    const line = p.locator('#c-slug-h');
+    await line
+      .filter({ hasText: 'La disponibilité n’a pas pu être vérifiée. Réessayez.' })
+      .waitFor({ timeout: 5000 });
+    ok(
+      !(await line.textContent()).includes('déjà prise') &&
+        (await line.getAttribute('class')) === 'info-line' &&
+        (await line.getAttribute('role')) === 'status' &&
+        (await p.getByLabel('Adresse de la page').getAttribute('aria-invalid')) === null,
+      'Centre : vérification impossible, information neutre (role="status"), jamais « déjà prise », champ non invalide',
+    );
     await ctx.close();
   }
 
