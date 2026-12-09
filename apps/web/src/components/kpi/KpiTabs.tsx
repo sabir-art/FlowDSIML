@@ -139,11 +139,16 @@ export function KpiTabs({
   const { t } = useTranslation();
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
-  // Mobile : la carte active reste dans la vue (chargement et changement)
+  // Mobile : la carte active reste dans la vue (chargement et changement). Audit clavier n° 5 : on fait défiler
+  // la rangée seule, sans scrollIntoView, qui déplaçait aussi le point de départ du Tab au milieu de la page.
   useEffect(() => {
-    list.current
-      ?.querySelector<HTMLElement>('[aria-selected="true"]')
-      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const row = list.current;
+    const card = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!row || !card) return;
+    const left = card.offsetLeft - row.offsetLeft;
+    const right = left + card.offsetWidth;
+    if (left < row.scrollLeft) row.scrollLeft = left;
+    else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
   }, [active]);
   const move = (i: number) => {
     const k = items[(i + items.length) % items.length]!.key;
