@@ -219,6 +219,10 @@
 .stg-savebar .fd-btn {
   flex: none;
 }
+/* Barre affichée (sous 600 px) : les toasts passent 16 px au-dessus d'elle (variable lue par .toasts, maquette.css) */
+:root:has(.stg-savebar) {
+  --fd-toast-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 16px);
+}
 @keyframes stg-savebar-in {
   from {
     opacity: 0;

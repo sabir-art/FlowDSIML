@@ -3,9 +3,11 @@
 Règle D13 : l'app reprend le CSS des maquettes à l'identique. Chaque sélecteur est préfixé par
 `.mk` (racine des écrans reconstruits) pour ne pas toucher aux écrans pas encore refaits.
 Les règles html/body/:root et le bandeau des maquettes (.mock-nav) ne sont pas repris.
-Usage : python3 scripts/maquette-css.py
+Usage : python3 scripts/maquette-css.py (après pnpm install : la sortie est formatée par Prettier).
+Contrôle CI : régénérer ne doit laisser aucun diff ; toute correction se fait dans la source (docs/ux/maquettes).
 """
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,10 +80,11 @@ header = (
     '/* Généré par scripts/maquette-css.py depuis docs/ux/maquettes/assets/mockup.css (règle D13 :\n'
     '   CSS des maquettes repris à l\'identique, préfixé par .mk). Ne pas modifier à la main. */\n'
 )
-# Racine .mk : reprend la règle body de la maquette (police, couleurs, fond)
+# Racine .mk : reprend la règle body de la maquette (police, couleurs) ; fond transparent (NAV-02 : les écrans sont
+# posés sur le fond du contenu)
 root = (
     '.mk { font-family: var(--fd-font-sans); font-size: var(--fd-text-body-size); '
-    'line-height: var(--fd-text-body-line); color: var(--fd-color-text); background: var(--fd-color-bg); '
+    'line-height: var(--fd-text-body-line); color: var(--fd-color-text); background: transparent; '
     '-webkit-font-smoothing: antialiased; }\n'
 )
 (ROOT / 'apps/web/src/styles/maquette.css').write_text(header + root + css)
@@ -138,3 +141,11 @@ if ref_path.exists():
         '   (peau DSI : effets des maquettes d\'origine transposés). Ne pas modifier à la main. */\n' + peau
     )
     print(len(peau.splitlines()), 'lignes de peau')
+
+# ---- Sortie formatée (Prettier, configuration du dépôt) : une régénération ne laisse aucun diff (contrôle CI) ----
+subprocess.run(
+    [str(ROOT / 'node_modules/.bin/prettier'), '--write', '--log-level', 'warn',
+     'apps/web/src/styles/maquette.css', 'apps/web/src/styles/maquette-peau.css'],
+    cwd=ROOT,
+    check=True,
+)

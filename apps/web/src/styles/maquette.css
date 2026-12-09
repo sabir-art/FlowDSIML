@@ -5,7 +5,6 @@
   font-size: var(--fd-text-body-size);
   line-height: var(--fd-text-body-line);
   color: var(--fd-color-text);
-  /* NAV-02 : les écrans sont posés sur le fond du contenu (content-bg), sans aplat propre */
   background: transparent;
   -webkit-font-smoothing: antialiased;
 }
@@ -14,9 +13,6 @@
 .mk *::after {
   box-sizing: border-box;
 }
-/* Liens de texte seulement : un lien habillé en bouton (.fd-btn, .btn) garde la couleur de son
-   bouton. Sinon « .mk a » (0,1,1) l'emportait sur « .fd-btn--primary » (0,1,0) : texte prune sur
-   fond prune, invisible au repos (bug client de la page d'invitation). :where() garde la spécificité. */
 .mk a:where(:not(.fd-btn, .btn)) {
   color: var(--fd-color-primary);
   text-decoration: none;
@@ -25,12 +21,9 @@
   text-decoration: underline;
 }
 .mk :focus-visible:not(input, textarea, select) {
-  /* FIELD-01 §11.4 : trait prune intérieur de 2 px, sans outline ni ombre extérieure (les champs ont
-     leur propre grille d'états, §11.1) */
   outline: none;
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
-/* Lien de texte au clavier (§11.4) : soulignement prune de 2 px sur fond teinté, sans cadre */
 .mk a:focus-visible:is(:not([class]), [class^='t-'], .link, .mk-link) {
   box-shadow: none;
   text-decoration: underline;
@@ -216,7 +209,7 @@
 .mk .btn-secondary {
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
-  /* Même règle que .fd-btn (décision UX du 22/11) : contour border-field, 14 px en 600, sans ombre */
+
   border-color: var(--fd-color-border-field);
   font-size: 14px;
   font-weight: 600;
@@ -252,8 +245,6 @@
   background: var(--fd-color-surface-selected);
   color: var(--fd-color-primary-soft-text);
 }
-/* FIELD-01 (§11.4), au clavier seulement : la bordure du bouton passe en prune sur 2 px ; primaire et
-   destructif : fond assombri et bordure couleur de surface sur 2 px. Rien à l'extérieur. */
 .mk .btn:focus-visible {
   border-color: var(--fd-color-focus);
   box-shadow: inset 0 0 0 1px var(--fd-color-focus);
@@ -321,7 +312,6 @@
   color: var(--fd-color-text-subtle);
 }
 .mk .error-msg {
-  /* FIELD-01 §11.1 : message de 13 px en rouge, avec son icône */
   font-size: 13px;
   color: var(--fd-color-danger);
   display: flex;
@@ -330,7 +320,6 @@
   font-weight: 500;
 }
 .mk .error-msg svg {
-  /* FIELD-01 §11.1 : icône CircleAlert de 16 px */
   flex: none;
   width: 16px;
   height: 16px;
@@ -361,8 +350,6 @@
   resize: vertical;
   line-height: 1.45;
 }
-/* FIELD-01 (comp-01-composants.md §11.1) : survol border-field-hover ; focus souris et clavier : bordure
-   prune + trait intérieur de 1 px, sans outline ni ombre extérieure, fond inchangé ; invalide en rouge */
 .mk :is(.input, .select, .textarea, .fd-input, .fd-select, .fd-textarea):hover {
   border-color: var(--fd-color-border-field-hover);
 }
@@ -433,7 +420,6 @@
   cursor: pointer;
 }
 .mk .check input {
-  /* COMP-01 §7 : case et radio dessinés de 18 px */
   width: 18px;
   height: 18px;
   margin: 1px 0 0;
@@ -571,7 +557,6 @@
   color: var(--fd-color-text);
   font-size: var(--fd-text-body-size);
 }
-/* L'icône de l'alerte seulement : celle d'un bouton placé dans l'alerte reste en currentColor */
 .mk .alert > svg {
   width: 18px;
   height: 18px;
@@ -635,7 +620,7 @@
 }
 .mk .table-wrap {
   overflow-x: auto;
-  /* §18.7 : bloc conteneur des .sr-only (absolus) des cellules, sinon ils sortent du défilement et élargissent la page */
+
   position: relative;
 }
 .mk table.table {
@@ -739,7 +724,7 @@
   display: grid;
   place-items: center;
   padding: var(--fd-space-4);
-  /* MOTION-01 §3 : modales en 200 ms */
+
   animation: fd-fade var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
 }
 .mk .modal-backdrop[hidden] {
@@ -801,12 +786,10 @@
     opacity: 0;
   }
 }
-/* CAD-08 (révisé le 25/11) : en bas au milieu, 24 px du bas. La pile ne reçoit pas les clics : seuls
-   les toasts les reçoivent, le reste passe à la page */
 .mk .toasts {
   position: fixed;
   bottom: 24px;
-  /* Milieu de la zone de contenu principale (posé par Toast.tsx) ; à défaut, celui de la fenêtre */
+
   left: var(--fd-toast-x, 50%);
   display: flex;
   flex-direction: column;
@@ -815,7 +798,7 @@
   width: max-content;
   max-width: calc(100vw - 32px);
   transform: translateX(-50%);
-  /* Au-dessus des panneaux et des barres collées : l'action d'un toast (« Annuler ») reste cliquable */
+
   z-index: var(--fd-z-toast);
   pointer-events: none;
 }
@@ -832,10 +815,9 @@
   border: 1px solid var(--fd-color-border);
   border-radius: var(--fd-radius-surface);
   box-shadow: var(--fd-shadow-md);
-  /* MOTION-01 §3 : le toast entre en montant (16 px) en fondu, 200 ms */
+
   animation: fd-toast-in var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
 }
-/* Sortie : fondu de 160 ms, sans glissement */
 .mk .toast.toast--leaving {
   animation: fd-toast-out var(--fd-motion-duration-exit) var(--fd-motion-ease-exit) forwards;
   pointer-events: none;
@@ -870,16 +852,12 @@
 }
 @media (max-width: 599px) {
   .mk .toasts {
-    bottom: 16px;
+    bottom: var(--fd-toast-bottom, 16px);
     left: 50%;
     width: calc(100vw - 32px);
   }
   .mk .toast {
     width: 100%;
-  }
-  /* Barre « Modifications non enregistrées » (64 px) affichée : 16 px au-dessus d'elle */
-  body:has(.stg-savebar) .mk .toasts {
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 16px);
   }
 }
 .mk .skeleton {
@@ -922,7 +900,6 @@
   overflow: hidden;
 }
 .mk .progress > span {
-  /* Audit L50 X1 : progression en `text` */
   display: block;
   height: 100%;
   background: var(--fd-color-text);
@@ -1367,9 +1344,6 @@
     display: none;
   }
 }
-
-/* A2-02 : interrupteurs du composant partagé à la couleur principale, comme ceux de l'éditeur */
-/* Activé mais désactivé : la piste grise du composant partagé (lecture seule) n'est pas recouverte */
 .mk .fd-switch input:checked:not(:disabled):not([aria-disabled='true']) + .fd-switch__track {
   background: var(--fd-color-primary);
 }
