@@ -56,6 +56,9 @@
   background: #0b0d10;
   color: #ffffff;
   font-family: var(--fd-font-sans);
+  /* Vue toujours sombre : le focus prend le prune du thème sombre, même en thème clair (anneau commun de
+     base-composants.css compris ; recette UX du 09/12, 2,64:1 avec le prune clair sur ce fond) */
+  --fd-color-focus: #cf86a9;
 }
 .presenter--solo {
   grid-template-columns: minmax(0, 1fr);
