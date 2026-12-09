@@ -816,7 +816,7 @@
       "name": "replace_capture",
       "zone": "editor.media",
       "base": "M",
-      "status": "ready",
+      "status": "later",
       "description": "Remplace la capture par une image déjà importée.",
       "input_schema": {
         "type": "object",
@@ -844,7 +844,7 @@
       "zone": "editor.media",
       "base": "M",
       "status": "ready",
-      "description": "Zoom de l’étape.",
+      "description": "Zoom de l’étape : centre x, y en % de la capture, échelle 1 à 4 (1 : sans zoom).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -880,7 +880,7 @@
       "zone": "editor.media",
       "base": "M",
       "status": "ready",
-      "description": "Recadrage de l’étape.",
+      "description": "Recadrage non destructif d’une capture : zone gardée x, y, w, h en % (100 × 100 : sans recadrage).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1032,7 +1032,7 @@
       "zone": "editor.links",
       "base": "M",
       "status": "ready",
-      "description": "Relie une zone à une étape.",
+      "description": "Relie une bulle à une étape : son action devient « Aller à l’étape n ».",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1060,7 +1060,7 @@
       "base": "M",
       "status": "ready",
       "countField": "zones",
-      "description": "Délie des zones.",
+      "description": "Délie des bulles : leur action redevient « Étape suivante ».",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1806,10 +1806,14 @@
     "add_step",
     "move_steps",
     "set_chapter",
+    "set_crop",
     "set_cta",
     "set_hotspot",
+    "set_link",
     "set_step",
-    "set_texts"
+    "set_texts",
+    "set_zoom",
+    "unlink"
   ],
   "expectedDeclared": {
     "ask": [
@@ -1837,7 +1841,6 @@
       "move_steps",
       "propose_plan",
       "publish_demo",
-      "replace_capture",
       "revoke_share_link",
       "search_help",
       "set_access_mode",
@@ -1884,7 +1887,6 @@
       "move_steps",
       "propose_plan",
       "publish_demo",
-      "replace_capture",
       "revoke_share_link",
       "search_help",
       "set_access_mode",

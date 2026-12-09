@@ -72,6 +72,10 @@ export const UI_PATHS: Readonly<Record<string, readonly UiStep[]>> = {
   // Capacités « plus tard » : où la personne le fait elle-même
   'editor.cta.delete': [{ where: 'editorRail', label: 'editor.rail.cta' }],
   'editor.hotspot.add': [{ where: 'editorRail', label: 'editor.rail.hotspots' }],
+  'editor.capture.replace': [
+    { where: 'editorRail', label: 'editor.rail.step' },
+    { where: 'editorRail', label: 'editor.image.replaceCapture' },
+  ],
   'editor.spotlight': [{ where: 'editorRail', label: 'editor.rail.spotlight' }],
   'editor.image': [{ where: 'editorRail', label: 'editor.rail.image' }],
   'editor.blur': [{ where: 'editorRail', label: 'editor.rail.blur' }],

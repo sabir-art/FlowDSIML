@@ -69,6 +69,11 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'move_steps',
   'add_chapter',
   'set_chapter',
+  // A3c : médias et liens (replace_capture reporté)
+  'set_zoom',
+  'set_crop',
+  'set_link',
+  'unlink',
 ]);
 
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
@@ -450,7 +455,10 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'replace_capture',
     zone: 'editor.media',
     base: 'M',
-    status: 'ready',
+    // Reporté (A3c) : aucun outil ne lit la médiathèque, le fichier changerait de stockage, et les bulles, flous et zoom
+    // de l'ancienne capture ne correspondraient plus ; l'agent donne les étapes en texte
+    status: 'later',
+    path: 'editor.capture.replace',
     description: 'Remplace la capture par une image déjà importée.',
     schema: obj({ step: stepId, media: id('image de la médiathèque') }, ['step', 'media']),
   }),
@@ -459,7 +467,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.media',
     base: 'M',
     status: 'ready',
-    description: 'Zoom de l’étape.',
+    description: 'Zoom de l’étape : centre x, y en % de la capture, échelle 1 à 4 (1 : sans zoom).',
     schema: obj(
       {
         step: stepId,
@@ -475,7 +483,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.media',
     base: 'M',
     status: 'ready',
-    description: 'Recadrage de l’étape.',
+    description:
+      'Recadrage non destructif d’une capture : zone gardée x, y, w, h en % (100 × 100 : sans recadrage).',
     schema: obj(
       {
         step: stepId,
@@ -539,7 +548,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.links',
     base: 'M',
     status: 'ready',
-    description: 'Relie une zone à une étape.',
+    description: 'Relie une bulle à une étape : son action devient « Aller à l’étape n ».',
     schema: obj({ zone: id('zone cliquable'), step: stepId }, ['zone', 'step']),
   }),
   tool({
@@ -548,7 +557,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'M',
     status: 'ready',
     countField: 'zones',
-    description: 'Délie des zones.',
+    description: 'Délie des bulles : leur action redevient « Étape suivante ».',
     schema: obj({ zones: ids('zone cliquable') }, ['zones']),
   }),
   tool({
