@@ -9,6 +9,8 @@ export interface Call {
   url: string;
   method: string;
   body: string;
+  /** En-tête Authorization de l'appel (jeton vérifié par Auth, clé de service). */
+  auth: string | null;
 }
 
 export const FAKE_ENV: Record<string, string> = {
@@ -20,12 +22,23 @@ export const FAKE_ENV: Record<string, string> = {
 export async function loadFunction(
   load: () => Promise<unknown>,
   respond: (call: Call) => Response = () => new Response('{}', { status: 200 }),
-): Promise<{ handler: Handler; calls: Call[] }> {
+  /**
+   * Réglages en plus des valeurs fictives communes (secret partagé fictif, adresse du lecteur…). L'objet rendu
+   * (`env`) reste modifiable : une fonction qui relit un réglage à chaque demande voit le changement.
+   */
+  extra: Record<string, string> = {},
+): Promise<{ handler: Handler; calls: Call[]; env: Record<string, string> }> {
+  const env = { ...FAKE_ENV, ...extra };
   const calls: Call[] = [];
   let handler: Handler | null = null;
   globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const req = new Request(input, init);
-    const call = { url: req.url, method: req.method, body: await req.text() };
+    const call = {
+      url: req.url,
+      method: req.method,
+      body: await req.text(),
+      auth: req.headers.get('authorization'),
+    };
     calls.push(call);
     return respond(call);
   };
@@ -38,13 +51,13 @@ export async function loadFunction(
     writable: true,
   });
   Object.defineProperty(Deno.env, 'get', {
-    value: (k: string) => FAKE_ENV[k],
+    value: (k: string) => env[k],
     configurable: true,
     writable: true,
   });
   await load();
   if (!handler) throw new Error('Deno.serve non appelé');
-  return { handler, calls };
+  return { handler, calls, env };
 }
 
 /** Requête POST au format du lecteur, avec l'IP posée par la plateforme. */
