@@ -122,7 +122,7 @@
   gap: 2px;
   justify-self: center;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
 }
 .mk .ed-tabs__modes {
@@ -134,7 +134,7 @@
   height: 30px;
   padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-text-muted);
   font: 500 13px var(--fd-font-sans);
@@ -207,7 +207,7 @@
   width: max-content;
   margin-top: 2px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-color-info-soft, #e8f3fa);
   color: var(--fd-color-info, #155e8a);
   font-size: 11px;
@@ -242,7 +242,7 @@
 }
 .mk .rail-foot .menu-trigger {
   height: 36px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control);
 }
 .mk .rail-list {
   display: grid;
@@ -258,7 +258,7 @@
   margin: 12px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control);
   font: 600 14px var(--fd-font-sans);
   position: relative;
 }

@@ -282,7 +282,7 @@
   height: 40px;
   padding: 0;
   border: 1px solid var(--fd-color-border);
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface);
   color: var(--fd-color-text-muted);
   box-shadow: 0 1px 3px rgb(8 10 14 / 0.1);

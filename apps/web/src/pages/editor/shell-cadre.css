@@ -119,7 +119,7 @@
 .editor-bar .editor-title {
   height: 44px;
   max-width: 320px;
-  border-radius: var(--fd-radius-full);
+  border-radius: var(--fd-radius-control);
   border-color: transparent;
   box-shadow: var(--fd-shadow-xs);
   font-weight: 700;
@@ -212,7 +212,7 @@
   font-size: var(--fd-text-h3-size);
 }
 .editor-narrow__steps {
-  border-radius: var(--fd-radius-full);
+  border-radius: var(--fd-radius-control);
 }
 .editor-center {
   justify-content: safe center;
@@ -442,7 +442,7 @@
   right: var(--fd-space-3);
 }
 .steplist-move button {
-  border-radius: var(--fd-radius-full);
+  border-radius: var(--fd-radius-control-sm);
   padding: 0 6px;
 }
 .steplist-chapter {

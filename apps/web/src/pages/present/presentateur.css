@@ -96,7 +96,7 @@
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control);
   border: 0;
   background: #262c35;
   color: #ffffff;
@@ -227,7 +227,7 @@
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 999px;
+  border-radius: var(--fd-radius-control);
   background: transparent;
   color: var(--fd-color-text);
   font: 600 14px var(--fd-font-sans);
@@ -250,7 +250,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-tag);
   background: #1c2409;
   color: #aed054;
   font: 700 12px var(--fd-font-sans);
