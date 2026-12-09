@@ -25,6 +25,16 @@ export type StructOp =
       op: 'add_questions';
       rows: Array<{ prompt: string; answers: Array<{ label: string; correct: boolean }> }>;
       created?: string[];
+    }
+  /** Bulle posée sur un élément désigné (agentAddHotspot.ts) ; `created` : son identifiant. */
+  | {
+      op: 'add_hotspot';
+      stepId: string;
+      rect: { x: number; y: number; w: number; h: number };
+      sel: string | null;
+      title: string;
+      body: string;
+      created?: string;
     };
 
 export const STRUCTURE_TOOLS: ReadonlySet<string> = new Set([

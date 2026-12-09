@@ -5,6 +5,8 @@
  * avant de les transmettre (§3.3). Un outil pas encore livré rend une erreur explicite (« NOT_YET »), que le modèle
  * transforme en étapes à faire soi-même. Testé par agentTools.test.ts.
  */
+import { targetsOf } from './agentHotspotTarget';
+
 export interface DemoSnapshot {
   title: string;
   steps: Array<{
@@ -15,6 +17,9 @@ export interface DemoSnapshot {
     body: string | null;
     chapter_id: string | null;
     page_title: string | null;
+    /** Éléments désignables pour add_hotspot (élément cliqué d'une capture, éléments d'une page HTML). */
+    element_meta?: unknown;
+    html_meta?: unknown;
   }>;
   chapters: Array<{ id: string; position: number; title: string }>;
   hotspots: Array<{
@@ -103,6 +108,8 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
         title: step.title ?? '',
         body: step.body ?? '',
         page: step.page_title ?? null,
+        // add_hotspot : éléments désignables (jamais une position devinée)
+        targets: targetsOf(step),
         // A3c : où mène chaque bulle (numéro d'étape) quand elle est reliée
         bubbles: bubbles.map((h) => ({
           id: h.id,

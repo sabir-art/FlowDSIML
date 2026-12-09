@@ -575,3 +575,34 @@
   opacity: 0.45;
   pointer-events: none;
 }
+
+/* Bulle ajoutée par l'agent (outils reportés §1) : vignette de 240 px, élément entouré, bulle à sa place */
+.ai-spot {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+  margin: 6px 0 0;
+  border-radius: var(--fd-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--fd-color-border);
+}
+.ai-spot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ai-spot__el {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--fd-color-primary);
+  border-radius: 4px;
+}
+.ai-spot__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--fd-color-primary);
+  box-shadow: 0 0 0 3px var(--fd-color-surface);
+}

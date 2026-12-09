@@ -7384,7 +7384,9 @@
         "deletedStep": "Étape supprimée",
         "deletedBubble": "Bulle supprimée",
         "deletedChapter": "Chapitre supprimé",
-        "deletedQuestion": "Question supprimée"
+        "deletedQuestion": "Question supprimée",
+        "spotOn": "Sur",
+        "spotText": "Texte"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7450,7 +7452,8 @@
         "set_texts_other": "{{count}} textes réécrits",
         "set_allowed_domains_one": "{{count}} domaine autorisé",
         "set_allowed_domains_other": "{{count}} domaines autorisés",
-        "generate_voice": "Voix off générée"
+        "generate_voice": "Voix off générée",
+        "add_hotspot": "Bulle ajoutée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7467,7 +7470,8 @@
         "VOICE_QUOTA": "Quota du mois insuffisant : {{left}} restantes pour environ {{d}}. Rien n’a été décompté.",
         "VOICE_FAILED": "La voix off n’a pas pu être générée. Rien n’a été décompté.",
         "VOICE_STOPPED": "Arrêtée avant la première étape. Rien n’a été décompté.",
-        "NO_SCRIPT": "Une étape n’a pas de script de voix off."
+        "NO_SCRIPT": "Une étape n’a pas de script de voix off.",
+        "NO_ELEMENT": "Je ne peux poser une bulle que sur un élément connu de la page, pas à une position devinée."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
@@ -7545,10 +7549,12 @@
         "set_allowed_domains_one": "Autoriser {{count}} domaine",
         "set_allowed_domains_other": "Autoriser {{count}} domaines",
         "set_password": "Enregistrer le mot de passe",
-        "generate_voice": "Générer la voix off"
+        "generate_voice": "Générer la voix off",
+        "add_hotspot": "Ajouter une bulle"
       },
       "notDone": {
-        "generate_voice": "Voix off non générée"
+        "generate_voice": "Voix off non générée",
+        "add_hotspot": "Bulle non ajoutée"
       },
       "running": {
         "generate_voice": "Génération de la voix off…"
@@ -7585,7 +7591,8 @@
       "set_access_mode": "Accès modifié",
       "set_allowed_domains": "Domaines autorisés modifiés",
       "set_password": "Mot de passe enregistré",
-      "generate_voice": "Voix off générée"
+      "generate_voice": "Voix off générée",
+      "add_hotspot": "Bulle ajoutée"
     },
     "note": {
       "NETWORK": {
@@ -7796,6 +7803,11 @@
       "disabled": "Assistant désactivé",
       "quota": "Quota de l’espace atteint",
       "userQuota": "Limite du jour atteinte"
+    },
+    "spot": {
+      "clicked": "l’élément cliqué à la capture",
+      "element": "« {{label}} »",
+      "alt": "Étape {{n}} : aperçu de la bulle ajoutée"
     }
   },
   "history": {

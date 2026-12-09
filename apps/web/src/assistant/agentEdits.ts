@@ -7,6 +7,7 @@ import { DELETE_TOOLS, planDelete, type DeleteOp } from './agentDeletes';
 import { PUBLISH_TOOLS, planPublish } from './agentPublish';
 import { ACCESS_TOOLS, planAccess } from './agentAccess';
 import { VOICE_TOOLS, planVoice } from './agentVoice';
+import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -59,7 +60,9 @@ export type PreviewField =
   | 'deletedStep'
   | 'deletedBubble'
   | 'deletedChapter'
-  | 'deletedQuestion';
+  | 'deletedQuestion'
+  | 'spotOn'
+  | 'spotText';
 export interface PreviewLine {
   field: PreviewField;
   kind: 'text' | 'setting';
@@ -136,6 +139,8 @@ export interface Edit {
   confirmLabel?: string;
   /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
   action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password';
+  /** Bulle ajoutée (add_hotspot) : capture de l'étape et boîte de l'élément visé, pour la vignette de la carte. */
+  spot?: { image: string | null; rect: { x: number; y: number; w: number; h: number } | null };
   /** Accès visé (C3) : mode ou domaines ; jamais de mot de passe ici. */
   access?: { mode?: string; domains?: string[] };
   /**
@@ -148,7 +153,8 @@ export interface Edit {
     result?: { seconds: number; first: { n: number; path: string }; missed: number };
   };
 }
-export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET' | 'NO_SCRIPT';
+export type EditError =
+  'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET' | 'NO_SCRIPT' | 'NO_ELEMENT';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
 
 export interface EditSnapshot {
@@ -168,6 +174,8 @@ export interface EditSnapshot {
       | 'image_path'
       | 'voice_transcript'
       | 'voice_path'
+      | 'element_meta'
+      | 'html_meta'
     >
   >;
   hotspots: Array<
@@ -210,6 +218,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...PUBLISH_TOOLS,
   ...ACCESS_TOOLS,
   ...VOICE_TOOLS,
+  ...ADD_HOTSPOT_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -434,6 +443,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);
+      if (ADD_HOTSPOT_TOOLS.has(tool)) return planAddHotspot(input, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }

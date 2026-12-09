@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AgentVoiceNote } from './AgentVoiceNote';
+import { AgentSpotThumb } from './AgentSpotThumb';
 import { Check, CircleAlert, RefreshCw, Shield, Undo2 } from 'lucide-react';
 import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
@@ -143,6 +144,8 @@ function RowLabel({ row }: { row: ActRow }) {
 }
 
 /** Libellés qui portent le nombre (« 2 étapes supprimées ») : la cible ne le répète pas. */
+/** Outils dont la ligne « En attente » dit l'action à faire (« Ajouter une bulle »). */
+const PENDING_TODO = new Set(['add_hotspot', 'replace_capture', 'translate_texts']);
 const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete_questions']);
 
 /**
@@ -151,7 +154,11 @@ const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete
  */
 export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
   const count = row.edit?.count ?? row.count ?? 1;
-  const todo = row.state === 'confirm' || row.state === 'refused';
+  // Outils reportés (spec agent-01-outils-reportes.md) : l'infinitif aussi « En attente » de « Appliquer »
+  const todo =
+    row.state === 'confirm' ||
+    row.state === 'refused' ||
+    (row.state === 'pending' && PENDING_TODO.has(row.tool));
   const done = t(`agent.act.tool.${row.tool}`, { count, defaultValue: t('agent.act.tool.default') });
   const text = todo
     ? t(`agent.act.todo.${row.tool}`, { count, defaultValue: t('agent.act.todo.default', { count }) })
@@ -236,6 +243,22 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
       </>
     );
   }
+  // Bulle ajoutée (add_hotspot) : « Sur : « Exporter » », puis « Texte : … », sans « avant »
+  if (line.field === 'spotOn' || line.field === 'spotText')
+    return (
+      <>
+        <span className="ai-ag-muted">
+          {t('agent.act.fieldOf', { field: t(`agent.act.field.${line.field}`) })}{' '}
+        </span>
+        {line.field === 'spotText' ? (
+          <VarText text={line.after} labelOf={labelOf} />
+        ) : line.after === '|clicked' ? (
+          t('agent.spot.clicked')
+        ) : (
+          t('agent.spot.element', { label: line.after })
+        )}
+      </>
+    );
   // Création d'une question : pas d'« avant » ; l'énoncé, puis la bonne réponse (recette UX A3d)
   if (line.field === 'newQuestion') {
     const [prompt, correct] = line.after.split('\n');
@@ -272,9 +295,12 @@ export function ActCard({
   onRetry,
   onDecide,
   onUndo,
+  imageOf,
 }: {
   item: Act;
   labelOf: LabelOf;
+  /** Adresse signée d'une capture de la démo (vignette d'une bulle ajoutée). */
+  imageOf: (path: string) => string | undefined;
   /** Essais automatiques épuisés (éditeur) : « Non enregistré » en rouge, avec « Réessayer ». */
   gaveUp: boolean;
   onRetry: () => void;
@@ -354,6 +380,9 @@ export function ActCard({
                   <Detail line={l} labelOf={labelOf} />
                 </p>
               ))}
+            {open && r.edit?.spot?.image && (
+              <AgentSpotThumb url={imageOf(r.edit.spot.image)} rect={r.edit.spot.rect} step={r.edit.step} />
+            )}
           </li>
         ))}
       </ul>

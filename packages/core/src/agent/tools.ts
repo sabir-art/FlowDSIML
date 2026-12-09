@@ -69,6 +69,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'move_steps',
   'add_chapter',
   'set_chapter',
+  // Outils reportés, lot 1 : bulle sur un élément désigné (élément cliqué ou sélecteur d'une page HTML)
+  'add_hotspot',
   // A3c : médias et liens (replace_capture reporté)
   'set_zoom',
   'set_crop',
@@ -444,10 +446,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'add_hotspot',
     zone: 'editor.content',
     base: 'M',
-    // Reporté (décision du chef, 09/12) : une bulle s'ancre sur un élément désigné de la capture, jamais à une
-    // position devinée ; en attendant, l'agent donne les étapes en texte
-    status: 'later',
-    path: 'editor.hotspot.add',
+    status: 'ready',
     description:
       'Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image) ou le sélecteur d’un élément d’une page HTML, lus dans get_step.',
     schema: obj(

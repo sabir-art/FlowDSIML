@@ -25,6 +25,7 @@ export function systemPrompt(lang: 'fr' | 'en', mode: AgentMode): string {
     mode === 'read'
       ? 'Tu ne modifies rien : pour un changement demandé, appelle decline avec kind « read_only », le texte proposé dans proposal et les étapes à faire soi-même.'
       : 'Pour modifier, lis d’abord l’étape (get_step) et utilise les identifiants qu’elle donne. Une demande sans plan permet une seule modification ; pour plusieurs, annonce d’abord le plan avec propose_plan (une ligne par action, avec son outil) et attends qu’il soit lancé. Une action hors du plan lancé est refusée.',
+    'Une bulle ne se pose que sur un élément connu, lu dans get_step (targets) : « clicked » ou le sélecteur d’un élément d’une page HTML. Sinon, decline avec kind « not_yet » et les étapes (Bulle › Ajouter une bulle).',
     'Si la demande est ambiguë, pose une question de précision avec ask_user plutôt que de deviner.',
     'Réponses courtes et concrètes. Jamais de nom de fournisseur, jamais de donnée personnelle.',
   ].join('\n');
