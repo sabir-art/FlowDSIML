@@ -230,6 +230,55 @@
       }
     },
     {
+      "name": "decline",
+      "zone": null,
+      "base": "L",
+      "status": "ready",
+      "description": "Refuse poliment une demande impossible ici : hors de ce que fait l’assistant (invitations, membres, clés, thème de l’espace…), autre démo, mode Lecture seule ou capacité pas encore prête. Donne ensuite les étapes à faire soi-même ; en Lecture seule, le texte proposé à copier.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "outside",
+              "other_demo",
+              "read_only",
+              "not_yet"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Ce qui ne peut pas être fait, à l’infinitif, sans « Je ne peux pas » ni point final (« envoyer d’invitations »)"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Raison courte et sans jargon (« Inviter des personnes envoie un e-mail : c’est à vous de le faire. »)"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Une étape, avec le nom des boutons"
+            },
+            "maxItems": 6
+          },
+          "proposal": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Lecture seule : le texte proposé, à copier"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "ask_user",
       "zone": null,
       "base": "L",
@@ -1847,6 +1896,7 @@
       "add_questions",
       "add_step",
       "ask_user",
+      "decline",
       "delete_chapter",
       "delete_hotspots",
       "delete_questions",
@@ -1888,6 +1938,7 @@
       "add_questions",
       "add_step",
       "ask_user",
+      "decline",
       "delete_chapter",
       "delete_hotspots",
       "delete_questions",
@@ -1926,6 +1977,7 @@
     ],
     "read": [
       "ask_user",
+      "decline",
       "flag_content_instruction",
       "get_analytics_summary",
       "get_comments_summary",

@@ -218,6 +218,31 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     ),
   }),
   tool({
+    name: 'decline',
+    zone: null,
+    base: 'L',
+    status: 'ready',
+    // Refus poli (spec agent-01-refus-erreurs.md §2) : une note dans le journal, puis les étapes à faire soi-même
+    description:
+      'Refuse poliment une demande impossible ici : hors de ce que fait l’assistant (invitations, membres, clés, thème de l’espace…), autre démo, mode Lecture seule ou capacité pas encore prête. Donne ensuite les étapes à faire soi-même ; en Lecture seule, le texte proposé à copier.',
+    schema: obj(
+      {
+        kind: { type: 'string', enum: ['outside', 'other_demo', 'read_only', 'not_yet'] },
+        action: text(
+          'Ce qui ne peut pas être fait, à l’infinitif, sans « Je ne peux pas » ni point final (« envoyer d’invitations »)',
+          80,
+        ),
+        reason: text(
+          'Raison courte et sans jargon (« Inviter des personnes envoie un e-mail : c’est à vous de le faire. »)',
+          200,
+        ),
+        steps: { type: 'array', items: text('Une étape, avec le nom des boutons', 200), maxItems: 6 },
+        proposal: text('Lecture seule : le texte proposé, à copier', 2000),
+      },
+      ['kind'],
+    ),
+  }),
+  tool({
     name: 'ask_user',
     zone: null,
     base: 'L',
