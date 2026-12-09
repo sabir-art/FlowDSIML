@@ -499,7 +499,8 @@
   display: block;
   height: 100%;
   background: var(--fd-color-info);
-  transition: width var(--fd-motion-duration-base) ease;
+  transform-origin: left;
+  transition: transform var(--fd-motion-duration-base) ease;
 }
 .ai-ag-act p.ai-vo-note {
   display: flex;
