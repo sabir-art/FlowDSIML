@@ -569,6 +569,9 @@ jobs:
       - name: Clavier, audit du 09-12 partie 2 (anneau extérieur des contrôles prune ou rose, 15 écrans)
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/clavier-anneau.e2e.cjs
+      - name: Clavier, passage canevas (repère de focus à 3:1, couleur, entier ; 1 440 et 390 px)
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/focus-canevas.e2e.cjs
       - name: Changement d'espace (retour sur Démos, toast)
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/changement-espace.e2e.cjs
