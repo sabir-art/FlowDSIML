@@ -7362,6 +7362,7 @@
         "none": "Aucune"
       },
       "correctAnswer": "Bonne réponse :",
+      "zoomOn": "{{scale}}, centré sur la bulle « {{title}} »",
       "zoomMoved": "{{scale}}, zone déplacée",
       "emptyOf": {
         "zoom": "Sans zoom",
