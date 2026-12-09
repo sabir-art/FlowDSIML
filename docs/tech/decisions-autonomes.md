@@ -1777,3 +1777,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   la carte, qui réinsère les bulles telles qu'elles étaient).
 - **Corbeille** : les étapes gardent leur position en base pendant la suppression ; « Annuler » les restaure
   (`restore_step`) et les remet dans l'ordre d'avant.
+
+## 09/12 · AGENT-01 C2, publier et dépublier
+
+- **Publier** : après le clic dans la fenêtre de l'agent, le panneau lance le parcours du bouton « Publier » de l'éditeur
+  (contrôles bloquants, avertissement RGPD, `p_ack`). La personne termine dans ce dialogue ; le `tool_result` le dit
+  (`continuesIn: 'publish_dialog'`), sans prétendre que la démo est en ligne.
+- **Pas encore de résumé des différences ni d'encart « Vérifier »** dans la fenêtre : `get_publish_diff` et `check_demo`
+  n'avaient pas d'exécution dans le navigateur (ils rendaient « NOT_YET ») ; ils passent en « plus tard » (chemin
+  `editor.publish`), dette notée.
+- **Dépublier** : `unpublish_demo`, puis relecture de la seule ligne de la démo (`refreshDemo`) : `reload()` remontait
+  l'éditeur et vidait la conversation de l'assistant.
+- **Jamais défaits par « Tout annuler »** : ni le pied de carte ni l'en-tête ne les comptent.
+- **Bouton « Publier » visé par `.ed-publish button:not(dialog button)`** : l'ancien sélecteur attrapait d'abord un
+  bouton du dialogue RGPD fermé (même défaut sur « Publier » de la fenêtre Partager, corrigé dans EditorPage).
