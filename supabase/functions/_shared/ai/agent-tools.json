@@ -653,7 +653,7 @@
       "name": "add_hotspot",
       "zone": "editor.content",
       "base": "M",
-      "status": "ready",
+      "status": "later",
       "description": "Ajoute une bulle sur un élément désigné de la capture.",
       "input_schema": {
         "type": "object",
@@ -1814,7 +1814,6 @@
   "expectedDeclared": {
     "ask": [
       "add_chapter",
-      "add_hotspot",
       "add_questions",
       "add_step",
       "ask_user",
@@ -1862,7 +1861,6 @@
     ],
     "apply": [
       "add_chapter",
-      "add_hotspot",
       "add_questions",
       "add_step",
       "ask_user",
