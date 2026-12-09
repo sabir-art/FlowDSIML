@@ -101,6 +101,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
   // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
   if (e.part === 'publish') return t('agent.act.where.demo');
+  if (e.part === 'access') return t('agent.act.where.access');
   // Suppressions C1 : la cible commence par la zone (confirmations §3.1)
   if (e.part === 'delete') {
     if (e.tool === 'delete_chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });

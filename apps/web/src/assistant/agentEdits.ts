@@ -5,6 +5,7 @@ import { MEDIA_TOOLS, planMedia } from './agentMedia';
 import { SETTINGS_TOOLS, planSettings } from './agentSettings';
 import { DELETE_TOOLS, planDelete, type DeleteOp } from './agentDeletes';
 import { PUBLISH_TOOLS, planPublish } from './agentPublish';
+import { ACCESS_TOOLS, planAccess } from './agentAccess';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -75,12 +76,17 @@ export interface ConfirmSpec {
     | 'delete_chapter'
     | 'delete_questions'
     | 'publish_demo'
-    | 'unpublish_demo';
+    | 'unpublish_demo'
+    | 'set_access_mode'
+    | 'set_allowed_domains'
+    | 'set_password';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
   items: Array<{ n: number; b?: number; text: string }>;
   /** Question visée (« Supprimer la question 3 ? ») quand il n'y en a qu'une. */
   n?: number;
+  /** Mode d'accès visé (C3). */
+  mode?: string;
   /** Titre du chapitre ou de la démo visés. */
   title?: string;
 }
@@ -105,7 +111,8 @@ export interface Edit {
     | 'question'
     | 'quiz'
     | 'delete'
-    | 'publish';
+    | 'publish'
+    | 'access';
   bubble?: number;
   /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
   chapter?: string;
@@ -119,7 +126,9 @@ export interface Edit {
   /** Libellé exact du bouton cliqué dans la fenêtre (Historique : « Confirmé : « … » »). */
   confirmLabel?: string;
   /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
-  action?: 'publish' | 'unpublish';
+  action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password';
+  /** Accès visé (C3) : mode ou domaines ; jamais de mot de passe ici. */
+  access?: { mode?: string; domains?: string[] };
 }
 export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
@@ -162,6 +171,8 @@ export interface EditSnapshot {
   chapters?: Array<Pick<ChapterRow, 'id' | 'title' | 'position'>>;
   /** Démo ouverte (réglages de voix et de thème, A3d). */
   demo?: { id: string; settings: unknown; title?: string; status?: string } | null;
+  /** Règle d'accès actuelle de la démo (Partager › Accès), sans le mot de passe (C3). */
+  access?: { mode: string; domains: string[] } | null;
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
 }
 
@@ -176,6 +187,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...SETTINGS_TOOLS,
   ...DELETE_TOOLS,
   ...PUBLISH_TOOLS,
+  ...ACCESS_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -398,6 +410,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
+      if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }

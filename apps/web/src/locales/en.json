@@ -7247,7 +7247,8 @@
         "steps_other": "{{count}} steps",
         "bubbles_one": "{{count}} bubble",
         "bubbles_other": "{{count}} bubbles",
-        "demo": "Demo"
+        "demo": "Demo",
+        "access": "Access"
       },
       "on": "On",
       "off": "Off",
@@ -7350,7 +7351,10 @@
         "delete_questions_one": "Question deleted",
         "delete_questions_other": "Questions deleted",
         "publish_demo": "Publishing started",
-        "unpublish_demo": "Demo unpublished"
+        "unpublish_demo": "Demo unpublished",
+        "set_access_mode": "Access changed",
+        "set_allowed_domains": "Allowed domains changed",
+        "set_password": "Password saved"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7413,7 +7417,10 @@
       "refusedNote": "Nothing was deleted.",
       "refused": {
         "publish_demo": "Nothing was published.",
-        "unpublish_demo": "The demo stays online."
+        "unpublish_demo": "The demo stays online.",
+        "set_access_mode": "Access hasn’t changed.",
+        "set_allowed_domains": "The domains haven’t changed.",
+        "set_password": "No password was saved."
       }
     },
     "history": {
@@ -7443,7 +7450,10 @@
       "delete_questions_one": "Question deleted",
       "delete_questions_other": "Questions deleted",
       "publish_demo": "Publishing started",
-      "unpublish_demo": "Demo unpublished"
+      "unpublish_demo": "Demo unpublished",
+      "set_access_mode": "Access changed",
+      "set_allowed_domains": "Allowed domains changed",
+      "set_password": "Password saved"
     },
     "note": {
       "NETWORK": {
@@ -7544,6 +7554,33 @@
         "title": "Unpublish “{{title}}”?",
         "confirm": "Unpublish",
         "body": "The link will show “Demo unavailable” until the next publication."
+      },
+      "set_access_mode": {
+        "title": "Change access to “{{mode}}”?",
+        "confirm": "Change access",
+        "body": {
+          "link": "Anyone with the link will be able to view the demo, without signing in.",
+          "domain": "People with the link will have to confirm an address from an allowed domain."
+        }
+      },
+      "set_allowed_domains": {
+        "title_one": "Allow {{count}} domain?",
+        "title_other": "Allow {{count}} domains?",
+        "confirm_one": "Allow {{count}} domain",
+        "confirm_other": "Allow {{count}} domains",
+        "item": "{{text}}",
+        "itemBare": "{{text}}",
+        "body": "Addresses from these domains will be able to open the demo when access is “By email domain”."
+      },
+      "set_password": {
+        "title": "Protect the demo with a password?",
+        "titleChange": "Change the demo password?",
+        "body": "Access will change to “With a password”. Type it yourself: the assistant cannot see it and does not keep it.",
+        "changeNote": "The old password will no longer work.",
+        "field": "Password",
+        "placeholder": "At least 8 characters",
+        "help": "At least 8 characters.",
+        "confirm": "Save password"
       }
     }
   },
