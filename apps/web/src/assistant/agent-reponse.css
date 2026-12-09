@@ -1,0 +1,168 @@
+/* AGENT-01 A2b : réponses de l'agent dans le panneau de l'assistant (étapes, sources, cartes de lecture, question,
+   arrêt, erreur) et bouclier du composeur. Les messages et la mention reprennent les classes ai-as-* du panneau. */
+
+/* ---- Réponse en étapes (§3.2) : une seule bulle (paragraphes et listes), libellés en gras ---- */
+.ai-ag-reply {
+  display: grid;
+  gap: 6px;
+  white-space: normal;
+}
+.ai-as-msg .ai-ag-reply p {
+  margin: 0;
+}
+/* Refus en Lecture seule (refus et erreurs §2) : le texte proposé, en citation */
+.ai-ag-quote {
+  font-style: italic;
+}
+.ai-ag-steps,
+.ai-ag-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fd-color-text);
+}
+.ai-ag-steps strong,
+.ai-ag-list strong,
+.ai-as-msg .ai-as-text strong {
+  font-weight: 600;
+}
+
+/* ---- Recherche dans l'aide, source citée en texte seul (§3.1), arrêt ---- */
+.ai-ag-note,
+.ai-ag-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-note svg,
+.ai-ag-source svg,
+.ai-ag-card svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- Carte d'un outil de lecture : icône et texte de l'état (§5.4) ---- */
+.ai-ag-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-card__state {
+  margin-left: auto;
+  font-weight: 600;
+}
+.ai-ag-card.is-done .ai-ag-card__state {
+  color: var(--fd-color-success-text, var(--fd-color-text));
+}
+.ai-ag-card.is-failed .ai-ag-card__state {
+  color: var(--fd-color-danger);
+}
+
+/* ---- Question de précision : choix en boutons ---- */
+.ai-ag-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Bouclier (§4.4) : bouton icône de 32 px, zone de clic de 40 px ---- */
+.ai-ag-shield {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-sm, 8px);
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.ai-ag-shield::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.ai-ag-shield svg {
+  width: 16px;
+  height: 16px;
+}
+.ai-ag-shield:hover,
+.ai-ag-shield[aria-expanded='true'] {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+}
+.ai-ag-shield:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.ai-ag-shield.is-apply {
+  color: var(--fd-color-primary);
+}
+
+/* ---- Pastille du mode actif hors du défaut, au-dessus du champ ---- */
+.ai-ag-modepill {
+  justify-self: start;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface-sunken);
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+
+/* ---- Plan proposé (planche HD `ai-plan`, AGENT-01 §5) : rien n'est modifié avant « Lancer le plan » ---- */
+.ai-ag-plan {
+  flex-shrink: 0;
+  display: grid;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px dashed var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+}
+.ai-as-msg .ai-ag-plan p.ai-ag-plan__head {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.ai-ag-plan__list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.ai-ag-plan__list label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.ai-ag-plan__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-plan__confirm svg {
+  width: 12px;
+  height: 12px;
+}
+.ai-ag-muted {
+  color: var(--fd-color-text-muted);
+}
