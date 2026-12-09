@@ -19,7 +19,7 @@
 .search-pill .fd-input {
   height: 44px;
   padding-left: 44px;
-  border-radius: var(--fd-radius-full);
+  border-radius: var(--fd-radius-control);
   /* FIELD-01 : même grille d'états que tous les champs (border-field, 3,07:1 ; sans ombre) */
 }
 
