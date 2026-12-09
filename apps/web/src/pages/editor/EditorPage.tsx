@@ -375,6 +375,7 @@ export function EditorPage() {
   const [translating, setTranslating] = useState(false);
   const [suggesting, setSuggesting] = useState(false);
   const [distributing, setDistributing] = useState(() => params.get('distribute') === '1');
+  const pageTitle = useRef<HTMLHeadingElement>(null);
   // L22-02 : « Présenter » (aussi ouvert depuis le menu d'une démo par ?present=1)
   // L22-05 : lien d'une notification (?step=…&comment=…) → étape choisie une fois chargée
   const focusStep = params.get('step');
@@ -934,7 +935,19 @@ export function EditorPage() {
         {shareWindow}
         {unpublishDialog}
         {distributing && demoId && can('demo.edit') && (
-          <DistributeDialog demoId={demoId} onClose={() => setDistributing(false)} />
+          <DistributeDialog
+            demoId={demoId}
+            onClose={() => {
+              setDistributing(false);
+              // Audit clavier n° 4 : ouverte par l'adresse, la fenêtre n'a pas d'élément d'origine ; le focus va
+              // sur le titre de la page (h1 de la barre) au lieu de tomber sur la page
+              requestAnimationFrame(() => {
+                const active = document.activeElement;
+                if (active && active !== document.body && active.isConnected) return;
+                pageTitle.current?.focus();
+              });
+            }}
+          />
         )}
       </Suspense>
       {presenting && demoId && editor.steps.length > 0 && (
@@ -947,7 +960,7 @@ export function EditorPage() {
       )}
       {/* PAGE-01 §16.1 : variante éditeur de la barre commune ; le h1 de la page est dans la barre */}
       <header className="fd-page-header fd-page-header--editor ed-bar" data-tip-side="bottom">
-        <h1 className="sr-only">
+        <h1 ref={pageTitle} tabIndex={-1} className="sr-only">
           {t('editor.pageTitle', { title: editor.demo.title || t('demos.untitled') })}
         </h1>
         {/* Lot 3 : retour « Démos », filet, titre modifiable sur place (crayon), puis auteur, statut et

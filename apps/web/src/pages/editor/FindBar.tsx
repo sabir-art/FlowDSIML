@@ -18,6 +18,7 @@ import { useToast } from '../../components/Toast';
 import { Select } from '@flowdsiml/ui';
 import { VarChip, VarText } from '../../components/VarChip';
 import { useVarCatalog } from '../../lib/varCatalog';
+import { useRestoreFocus } from '../../lib/dialogFocus';
 
 /** Tous les textes modifiables de la démo, étape par étape. */
 export function collectFields(editor: DemoEditor): TextField[] {
@@ -107,6 +108,8 @@ export function FindBar({
   const textHits = matches.filter((m) => !m.isVar).length;
   const current: Match | undefined = matches[Math.min(cur, matches.length - 1)];
 
+  // Audit clavier n° 4 : Échap rend le focus à l'élément qui l'avait avant Ctrl F (retenu avant le focus du champ)
+  useRestoreFocus();
   useEffect(() => input.current?.focus(), []);
   useEffect(() => {
     const hits: Record<number, number> = {};

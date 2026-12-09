@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 /**
  * L24 · RGAA 7.1 / 12.8 : dans une fenêtre modale, la tabulation boucle sur les éléments de la fenêtre au
  * lieu d'en sortir. Pour un <dialog> ouvert avec showModal, Échap et le retour du focus restent natifs.
@@ -16,6 +18,39 @@ export function focusables(root: Element): HTMLElement[] {
       el.getClientRects().length > 0 &&
       getComputedStyle(el).visibility !== 'hidden',
   );
+}
+
+/**
+ * Audit clavier n° 4 : quand un résultat remplace le bouton qui avait le focus (« Proposer les étapes »,
+ * « Préparer la traduction »), le focus tombe sur la page. On le replace sur le premier élément utilisable de la
+ * fenêtre, seulement s'il est perdu.
+ */
+export function refocusIn(root: Element | null | undefined): void {
+  if (!root) return;
+  const active = document.activeElement;
+  if (active && active !== document.body && active.isConnected) return;
+  focusables(root)[0]?.focus();
+}
+
+/**
+ * Audit clavier n° 4 : retient l'élément qui avait le focus à l'ouverture et le lui rend à la fermeture, si le
+ * focus est perdu. Pour une fenêtre fermée sans `close()` natif (retirée par React, Échap intercepté) ou une
+ * barre non modale (Rechercher).
+ */
+export function useRestoreFocus(): void {
+  // Lu au premier rendu, avant qu'un autoFocus de la fenêtre ne déplace le focus
+  const [opener] = useState(() =>
+    document.activeElement instanceof HTMLElement ? document.activeElement : null,
+  );
+  useEffect(() => {
+    return () => {
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        const lost = !active || active === document.body || !active.isConnected;
+        if (lost && opener?.isConnected) opener.focus();
+      });
+    };
+  }, [opener]);
 }
 
 function ariaModals(doc: Document): HTMLElement[] {

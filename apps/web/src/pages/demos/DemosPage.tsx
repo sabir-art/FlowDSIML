@@ -458,7 +458,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     }, 2000);
     return () => window.clearTimeout(id);
   }, []);
-  const openNew = () => setNewOpen(true);
+  // Audit clavier n° 4 : élément qui a lancé « Nouvelle démo » ; « Générer avec l'IA » ferme cette fenêtre, Échap
+  // dans « Générer » rend donc le focus ici (le bouton « Générer avec l'IA » n'existe plus)
+  const flowOpener = useRef<HTMLElement | null>(null);
+  const openNew = () => {
+    flowOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setNewOpen(true);
+  };
   // NAV-03 : ⌘K (ou Ctrl K) place le focus dans la recherche du PageHeader
   const searchRef = useRef<HTMLInputElement>(null);
   /** Sous 768 px, la recherche est un bouton d'icône qui ouvre le champ à la place du titre. */
@@ -1460,7 +1466,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   userId={user!.id}
                   folderId={generating.folder}
                   lang={i18n.language.startsWith('en') ? 'en' : 'fr'}
-                  onClose={() => setGenerating(null)}
+                  onClose={() => {
+                    setGenerating(null);
+                    requestAnimationFrame(() => {
+                      const el = flowOpener.current;
+                      const lost = !document.activeElement || document.activeElement === document.body;
+                      if (lost && el?.isConnected) el.focus();
+                    });
+                  }}
                 />
               )}
               {newMounted && (
