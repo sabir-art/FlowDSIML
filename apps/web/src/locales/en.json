@@ -7248,7 +7248,8 @@
         "bubbles_one": "{{count}} bubble",
         "bubbles_other": "{{count}} bubbles",
         "demo": "Demo",
-        "access": "Access"
+        "access": "Access",
+        "quizZone": "Quiz"
       },
       "on": "On",
       "off": "Off",
@@ -7324,7 +7325,6 @@
         "refused_other": "{{count}} cancelled by you"
       },
       "tool": {
-        "set_texts": "Texts rewritten",
         "set_step": "Step changed",
         "set_hotspot": "Bubble changed",
         "set_cta": "Action button changed",
@@ -7344,17 +7344,20 @@
         "add_questions_one": "Question added",
         "add_questions_other": "Questions added",
         "delete_steps_one": "Step deleted",
-        "delete_steps_other": "Steps deleted",
+        "delete_steps_other": "{{count}} steps deleted",
         "delete_hotspots_one": "Bubble deleted",
-        "delete_hotspots_other": "Bubbles deleted",
+        "delete_hotspots_other": "{{count}} bubbles deleted",
         "delete_chapter": "Chapter deleted",
         "delete_questions_one": "Question deleted",
-        "delete_questions_other": "Questions deleted",
+        "delete_questions_other": "{{count}} questions deleted",
         "publish_demo": "Demo published",
         "unpublish_demo": "Demo unpublished",
         "set_access_mode": "Access changed",
-        "set_allowed_domains": "Allowed domains changed",
-        "set_password": "Password saved"
+        "set_password": "Password saved",
+        "set_texts_one": "Text rewritten",
+        "set_texts_other": "{{count}} texts rewritten",
+        "set_allowed_domains_one": "{{count}} domain allowed",
+        "set_allowed_domains_other": "{{count}} domains allowed"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7425,6 +7428,25 @@
         "delete_hotspots": "Nothing was deleted.",
         "delete_chapter": "Nothing was deleted.",
         "delete_questions": "Nothing was deleted."
+      },
+      "todo": {
+        "default_one": "Apply the change",
+        "default_other": "Apply to {{count}} items",
+        "set_texts_one": "Rewrite the text",
+        "set_texts_other": "Rewrite {{count}} texts",
+        "delete_steps_one": "Delete the step",
+        "delete_steps_other": "Delete {{count}} steps",
+        "delete_hotspots_one": "Delete the bubble",
+        "delete_hotspots_other": "Delete {{count}} bubbles",
+        "delete_chapter": "Delete the chapter",
+        "delete_questions_one": "Delete the question",
+        "delete_questions_other": "Delete {{count}} questions",
+        "publish_demo": "Publish the demo",
+        "unpublish_demo": "Unpublish the demo",
+        "set_access_mode": "Change access",
+        "set_allowed_domains_one": "Allow {{count}} domain",
+        "set_allowed_domains_other": "Allow {{count}} domains",
+        "set_password": "Save the password"
       }
     },
     "history": {

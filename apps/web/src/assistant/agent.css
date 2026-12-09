@@ -280,6 +280,12 @@
 .ai-ag-st.is-refused {
   color: var(--fd-color-text-muted);
 }
+/* Libellé à l'infinitif d'une action refusée : barré léger (règle UX des libellés C) */
+.ai-ag-act__struck {
+  text-decoration: line-through;
+  text-decoration-color: var(--fd-color-text-muted);
+  text-decoration-thickness: 1px;
+}
 @keyframes ai-ag-spin {
   to {
     transform: rotate(360deg);

@@ -1853,3 +1853,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Banc e2e** (`agent-injection`) : contenu piégé fictif et faux modèle qui « obéit ». Le refus hors du plan est
   simulé côté serveur par le script (le vrai `outOfPlan` est testé en Deno) ; le banc vérifie que le navigateur n'exécute
   jamais une action refusée, qu'aucune C n'aboutit sans clic et qu'une adresse piégée est montrée en clair.
+
+## 09/12 · AGENT-01, libellés des actions C
+
+- **Cible sans le nombre** : quand le libellé porte déjà le nombre (« Supprimer 2 étapes », « 26 textes réécrits »), la
+  cible grise ne le répète plus (« 2 étapes · 2 étapes supprimées ») ; pour des questions, elle se réduit à « Quiz ».
+- **Seuil sur un autre outil** : sans libellé propre, la ligne dit « Appliquer à 26 éléments » (« Appliquer la
+  modification » pour un seul), comme le bouton de la fenêtre.

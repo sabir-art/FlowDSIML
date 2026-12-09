@@ -7248,7 +7248,8 @@
         "bubbles_one": "{{count}} bulle",
         "bubbles_other": "{{count}} bulles",
         "demo": "Démo",
-        "access": "Accès"
+        "access": "Accès",
+        "quizZone": "Quiz"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7324,7 +7325,6 @@
         "refused_other": "{{count}} annulées par vous"
       },
       "tool": {
-        "set_texts": "Textes réécrits",
         "set_step": "Étape modifiée",
         "set_hotspot": "Bulle modifiée",
         "set_cta": "Bouton d’action modifié",
@@ -7344,17 +7344,20 @@
         "add_questions_one": "Question ajoutée",
         "add_questions_other": "Questions ajoutées",
         "delete_steps_one": "Étape supprimée",
-        "delete_steps_other": "Étapes supprimées",
+        "delete_steps_other": "{{count}} étapes supprimées",
         "delete_hotspots_one": "Bulle supprimée",
-        "delete_hotspots_other": "Bulles supprimées",
+        "delete_hotspots_other": "{{count}} bulles supprimées",
         "delete_chapter": "Chapitre supprimé",
         "delete_questions_one": "Question supprimée",
-        "delete_questions_other": "Questions supprimées",
+        "delete_questions_other": "{{count}} questions supprimées",
         "publish_demo": "Démo publiée",
         "unpublish_demo": "Démo dépubliée",
         "set_access_mode": "Accès modifié",
-        "set_allowed_domains": "Domaines autorisés modifiés",
-        "set_password": "Mot de passe enregistré"
+        "set_password": "Mot de passe enregistré",
+        "set_texts_one": "Texte réécrit",
+        "set_texts_other": "{{count}} textes réécrits",
+        "set_allowed_domains_one": "{{count}} domaine autorisé",
+        "set_allowed_domains_other": "{{count}} domaines autorisés"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7425,6 +7428,25 @@
         "delete_hotspots": "Rien n’a été supprimé.",
         "delete_chapter": "Rien n’a été supprimé.",
         "delete_questions": "Rien n’a été supprimé."
+      },
+      "todo": {
+        "default_one": "Appliquer la modification",
+        "default_other": "Appliquer à {{count}} éléments",
+        "set_texts_one": "Réécrire le texte",
+        "set_texts_other": "Réécrire {{count}} textes",
+        "delete_steps_one": "Supprimer l’étape",
+        "delete_steps_other": "Supprimer {{count}} étapes",
+        "delete_hotspots_one": "Supprimer la bulle",
+        "delete_hotspots_other": "Supprimer {{count}} bulles",
+        "delete_chapter": "Supprimer le chapitre",
+        "delete_questions_one": "Supprimer la question",
+        "delete_questions_other": "Supprimer {{count}} questions",
+        "publish_demo": "Publier la démo",
+        "unpublish_demo": "Dépublier la démo",
+        "set_access_mode": "Changer l’accès",
+        "set_allowed_domains_one": "Autoriser {{count}} domaine",
+        "set_allowed_domains_other": "Autoriser {{count}} domaines",
+        "set_password": "Enregistrer le mot de passe"
       }
     },
     "history": {

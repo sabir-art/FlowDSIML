@@ -140,6 +140,16 @@ function script(body) {
     `26 éléments : fenêtre, rien de changé avant le clic, focus sur « Annuler » (${focus})`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-seuil${sfx}.png` });
+  const body = (await dlg.locator('p').first().innerText()).replace(/[\u00a0\u202f]/g, ' ');
+  ok(
+    body ===
+      'Au-delà de 25 éléments modifiés en une fois, une confirmation est demandée. Vous pourrez tout rétablir avec « Annuler ».',
+    `fenêtre du seuil : la phrase dit pourquoi (${body})`,
+  );
+  const waiting = (
+    await panel.locator('.ai-ag-act').last().locator('.ai-ag-act__row').first().innerText()
+  ).replace(/\s+/g, ' ');
+  ok(waiting === 'À confirmer Réécrire 26 textes', `ligne à l’infinitif : « ${waiting} »`);
   const axe = await new AxeBuilder({ page }).include('dialog[open]').analyze();
   ok(axe.violations.length === 0, `axe, fenêtre du seuil (${axe.violations.map((v) => v.id).join(', ')})`);
   await dlg.getByRole('button', { name: /^Modifier 26/ }).click();
@@ -153,6 +163,10 @@ function script(body) {
       /^Modifier 26/.test(next.confirms[0].label),
     `26 éléments : appliqués après le clic, clic rendu au serveur (${JSON.stringify(next && next.confirms)})`,
   );
+  const doneRow = (
+    await panel.locator('.ai-ag-act').last().locator('.ai-ag-act__row').first().innerText()
+  ).replace(/\s+/g, ' ');
+  ok(doneRow === 'Faite 26 textes réécrits', `ligne au participe : « ${doneRow} »`);
   await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
   await sleep(800);
   ok(now() === before, '26 éléments : « Tout annuler » rétablit tout');

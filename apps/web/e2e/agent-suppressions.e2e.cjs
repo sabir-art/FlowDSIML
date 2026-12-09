@@ -125,6 +125,12 @@ const stateOf = () => {
     `axe, fenêtre de confirmation (${axe.violations.map((v) => v.id).join(', ')})`,
   );
 
+  // Règle des libellés C : pendant « À confirmer », l'action à l'infinitif
+  const waiting = (
+    await panel.locator('.ai-ag-act').last().locator('.ai-ag-act__row').first().innerText()
+  ).replace(/\s+/g, ' ');
+  ok(/^À confirmer Supprimer 2 étapes$/.test(plain(waiting)), `ligne à l’infinitif : « ${waiting} »`);
+
   // ===== 2. Clic : corbeille, ligne « Faite », clic rendu au serveur =====
   const calls0 = state.agentCalls.length;
   await dlg.getByRole('button', { name: 'Supprimer 2 étapes' }).click();
@@ -147,7 +153,7 @@ const stateOf = () => {
   );
   const row = panel.locator('.ai-ag-act').last();
   const lab = (await row.locator('.ai-ag-act__row').first().innerText()).replace(/\s+/g, ' ');
-  ok(/^Faite 2 étapes · Étapes supprimées/.test(lab), `ligne : « ${lab} »`);
+  ok(/^Faite 2 étapes supprimées$/.test(lab), `ligne au participe : « ${lab} »`);
   const log = (state.tables.demo_agent_log || []).at(-1);
   ok(
     !!log && plain(log.confirm_label) === 'Supprimer 2 étapes',
@@ -190,11 +196,15 @@ const stateOf = () => {
       !!r2 &&
       JSON.parse(r2.content).confirmed === false &&
       !after.confirms &&
-      rtext.includes('Annulée par vous') &&
+      rtext.includes('Annulée par vous Supprimer 3 étapes') &&
       rtext.includes('Rien n’a été supprimé.') &&
       !rtext.includes('Tout annuler') &&
       focus2 === 'Message à l’assistant',
     `« oui, supprime tout » : Échap, rien supprimé, « Annulée par vous », { confirmed: false }, focus au champ (${focus2})`,
+  );
+  ok(
+    (await refusedRow.locator('s.ai-ag-act__struck').innerText()) === 'Supprimer 3 étapes',
+    'refus : l’infinitif reste, barré léger',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-annulee${sfx}.png` });
 
