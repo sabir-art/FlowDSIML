@@ -58,7 +58,15 @@ describe('médias et liens de l’agent (A3c)', () => {
       before: { zoom: null },
       after: { zoom: { x: 0.25, y: 0.75, scale: 2 } },
     });
-    expect(r.ok && r.edit.preview[0]!.after).toBe('×2 · 25\u202f%, 75\u202f%');
+    // Recette UX A3d : l'échelle seule, sans coordonnées
+    expect(r.ok && r.edit.preview[0]!.after).toBe('×2');
+    const zoomed = snap();
+    (zoomed.steps[0] as { zoom?: unknown }).zoom = { x: 0.5, y: 0.5, scale: 2 };
+    const moved = planEdit('set_zoom', { step: 1, x: 25, y: 75, scale: 2 }, zoomed);
+    expect(moved.ok && [moved.edit.preview[0]!.before, moved.edit.preview[0]!.after]).toEqual([
+      '×2',
+      '×2|moved',
+    ]);
     expect(planEdit('set_zoom', { step: 1, scale: 1 }, snap())).toEqual({ ok: false, code: 'NO_CHANGE' });
     expect(planEdit('set_zoom', { step: 1, scale: 9 }, snap())).toEqual({ ok: false, code: 'BAD_INPUT' });
   });
