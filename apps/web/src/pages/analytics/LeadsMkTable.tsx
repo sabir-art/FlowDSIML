@@ -8,6 +8,7 @@ import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/for
 import { useConfirm } from '../../components/ConfirmDialog';
 import { YesNo } from '../../components/YesNo';
 import { EmptyState, StatusBadge } from '@flowdsiml/ui';
+import { LoadError } from '../../components/Skeleton';
 import { LeadsPreview } from '../../components/EmptyPreviews';
 
 interface LeadRow {
@@ -54,9 +55,11 @@ export function LeadsMkTable({
   const [res, setRes] = useState<{ total: number; rows: LeadRow[] } | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const { error, run } = useAction();
+  // ERR-01 §1.6 : une lecture en échec n'est pas « Aucun lead pour l'instant »
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await workspaceLeads({
+    const { data, error: e } = await workspaceLeads({
       p_workspace: wsId,
       p_from: new Date(Date.now() - days * 86400_000).toISOString(),
       p_to: new Date().toISOString(),
@@ -65,6 +68,8 @@ export function LeadsMkTable({
       p_offset: page * PAGE,
       p_segment: (segment ?? null) as never,
     });
+    if (e) return setFailed(true);
+    setFailed(false);
     setRes((data as unknown as { total: number; rows: LeadRow[] }) ?? { total: 0, rows: [] });
     setSelected(new Set());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -93,6 +98,17 @@ export function LeadsMkTable({
     });
   }
 
+  if (failed)
+    return (
+      <LoadError
+        title={t('loading.pageError')}
+        body={t('loading.errorBody')}
+        onRetry={() => {
+          setFailed(false);
+          void load();
+        }}
+      />
+    );
   if (!res) return null;
   if (res.total === 0)
     return (

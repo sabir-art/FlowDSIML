@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { toCsv } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState } from '@flowdsiml/ui';
+import { LoadError } from '../../components/Skeleton';
 import { LeadsPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { deleteLead, leadsOf } from './api';
@@ -24,6 +25,7 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
   const [dialog, ask] = useConfirm();
   const { current, can } = useWorkspace();
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
   const { error, run } = useAction();
 
@@ -31,7 +33,10 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
     let query = leadsOf(current!.id);
     if (demoId) query = query.eq('demo_id', demoId);
     if (q.trim()) query = query.ilike('email', `%${q.trim()}%`);
-    const { data } = await query;
+    const { data, error: e } = await query;
+    // ERR-01 §1.6 : une lecture en échec n'est pas « Aucun lead pour l'instant »
+    if (e) return setFailed(true);
+    setFailed(false);
     setLeads((data ?? []) as Lead[]);
   }, [current, demoId, q]);
 
@@ -65,6 +70,17 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
     downloadText(`leads-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(headers, rows));
   }
 
+  if (failed)
+    return (
+      <LoadError
+        title={t('loading.pageError')}
+        body={t('loading.errorBody')}
+        onRetry={() => {
+          setFailed(false);
+          void load();
+        }}
+      />
+    );
   return (
     <div className="stack" style={{ gap: 8 }}>
       {dialog}

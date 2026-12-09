@@ -20,6 +20,7 @@ import { downloadText } from '../../lib/download';
 import { formatRelativeShort } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
+import { LoadError } from '../../components/Skeleton';
 import { Menu } from '../../components/Menu';
 import { LeadsMkTable } from './LeadsMkTable';
 import { FilterMenu, ListToolbar } from '../../components/toolbar/ListToolbar';
@@ -111,6 +112,8 @@ export function AnalyticsPage() {
   /** L48-G : type de contenu de chaque démo, en badge dans le filtre Démo. */
   const [types, setTypes] = useState<Record<string, ContentType>>({});
   const [data, setData] = useState<WsAnalytics | null>(null);
+  // ERR-01 §1.6 : indicateurs non lus ; jamais « 0 » ni « Pas encore de données » (les filtres restent)
+  const [failed, setFailed] = useState(false);
   const [prev, setPrev] = useState<WsAnalytics | null>(null);
   // L47 : séries quotidiennes et détail par démo de chaque indicateur (période et précédente)
   const [series, setSeries] = useState<{ cur: Series | null; prev: Series | null; end: number } | null>(null);
@@ -161,6 +164,7 @@ export function AnalyticsPage() {
         prev: sp.error ? null : ((sp.data as unknown as Series) ?? null),
         end: now,
       });
+      setFailed(!!c.error);
       setData((c.data as unknown as WsAnalytics) ?? emptyAnalytics());
       setPrev((p.data as unknown as WsAnalytics) ?? null);
       setLoadedAt(new Date().toISOString());
@@ -419,7 +423,16 @@ export function AnalyticsPage() {
           {t('analytics.adv.seg.tooSmall')}
         </p>
       )}
-      {tab === 'overview' && data && (
+      {tab === 'overview' && data && failed && (
+        <section role="tabpanel" id="an-panel-overview" aria-labelledby="an-tab-overview">
+          <LoadError
+            title={t('loading.pageError')}
+            body={t('loading.errorBody')}
+            onRetry={() => setMeasureTick((n) => n + 1)}
+          />
+        </section>
+      )}
+      {tab === 'overview' && data && !failed && (
         <section role="tabpanel" id="an-panel-overview" aria-labelledby="an-tab-overview">
           <Overview
             data={data}
