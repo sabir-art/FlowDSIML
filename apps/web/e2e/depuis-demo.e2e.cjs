@@ -5,7 +5,8 @@
  *    démo ouverte), démo archivée sélectionnable avec « Archivée », démo sans étape grisée (« Aucune étape »),
  *    étapes à cocher en grille de 3 ;
  *  - copie : étapes insérées après l'étape courante, fichiers copiés dans la démo (jamais partagés), hotspots repris,
- *    liens vers une étape copiée suivis, vers une étape non copiée repassés à « Étape suivante » (toast) ;
+ *    liens vers une étape copiée suivis, vers une étape non copiée repassés à « Étape suivante », page vivante copiée
+ *    en image fixe ; un seul toast, en succès, qui dit les deux ;
  *  - échec d'une copie de fichier : rien n'est ajouté, les fichiers déjà copiés sont retirés, toast d'erreur.
  * Faux Supabase, données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/depuis-demo.e2e.cjs
  */
@@ -66,6 +67,8 @@ function stateOf() {
     options: {},
   });
   const id = (k) => `${SRC.slice(0, -2)}s${k}`;
+  // « Facture 2 » porte un enregistrement vivant (Sandbox v2) : copié en image fixe, et le toast le dit
+  t.steps.find((s) => s.id === id('b')).html_live_path = `${ws}/${SRC}/b-vivant.html`;
   const hsBase = t.hotspots.find((h) => h.demo_id === DEMO);
   t.hotspots.push(
     {
@@ -172,7 +175,9 @@ async function openDialog(page) {
     );
     const toasts = plain(await page.locator('.toasts').innerText());
     ok(
-      toasts === '2 étapes ajoutées. 1 lien de la suite du parcours va maintenant à l’étape suivante.' &&
+      toasts ===
+        '2 étapes ajoutées. 1 lien de la suite du parcours va maintenant à l’étape suivante. 1 page vivante est copiée en image fixe.' &&
+        added[1].html_live_path === null &&
         (await page.locator('.toasts .toast--warning').count()) === 0,
       `un seul toast, en succès (« ${toasts} »)`,
     );
