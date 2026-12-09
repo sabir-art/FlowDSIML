@@ -165,7 +165,7 @@ Deno.test(
     const declared = e2.seen[0]!.tools.map((t) => t.name);
     assert(declared.includes('set_texts'), declared.join(','));
     assert(
-      declared.every((t) => !['add_step', 'delete_steps', 'publish_demo'].includes(t)),
+      declared.every((t) => !['add_hotspot', 'delete_steps', 'publish_demo'].includes(t)),
       declared.join(','),
     );
     assert(e2.seen[0]!.tools.every((t) => t.eager_input_streaming === true));

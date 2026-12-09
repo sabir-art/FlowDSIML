@@ -389,23 +389,15 @@
       "zone": "editor.content",
       "base": "M",
       "status": "ready",
-      "description": "Ajoute une étape (texte, départ, fin, séparation).",
+      "description": "Ajoute une étape de texte après une étape (0 : au début), sans la sélectionner.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "text",
-              "start",
-              "end",
-              "separator"
-            ]
-          },
           "after": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "étape"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Numéro de l’étape d’avant (0 : au début)"
           },
           "title": {
             "type": "string",
@@ -419,8 +411,8 @@
           }
         },
         "required": [
-          "kind",
-          "after"
+          "after",
+          "title"
         ],
         "additionalProperties": false
       }
@@ -467,7 +459,7 @@
       "base": "M",
       "status": "ready",
       "countField": "steps",
-      "description": "Déplace des étapes.",
+      "description": "Déplace des étapes, dans leur ordre, après une étape (0 : au début).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -483,9 +475,10 @@
             "description": "Identifiants (étape) de la démo ouverte"
           },
           "after": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "étape"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Numéro de l’étape d’avant (0 : au début)"
           }
         },
         "required": [
@@ -528,7 +521,7 @@
       "zone": "editor.content",
       "base": "M",
       "status": "ready",
-      "description": "Ajoute un chapitre.",
+      "description": "Ajoute un chapitre ; `steps` : étapes à y ranger.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -560,7 +553,7 @@
       "zone": "editor.content",
       "base": "M",
       "status": "ready",
-      "description": "Modifie un chapitre.",
+      "description": "Modifie un chapitre : titre, et `steps` remplace la liste de ses étapes.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1809,6 +1802,10 @@
     }
   ],
   "shippedM": [
+    "add_chapter",
+    "add_step",
+    "move_steps",
+    "set_chapter",
     "set_cta",
     "set_hotspot",
     "set_step",
