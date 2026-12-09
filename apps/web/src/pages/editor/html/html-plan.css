@@ -24,7 +24,7 @@
   overflow: auto;
   /* L20-02, L48-G écart 3 : marge intérieure, ni carte ni badge coupé au bord */
   padding: 16px;
-  border-radius: 20px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-sm);
 }
@@ -315,7 +315,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   box-shadow: inset 0 0 0 1px var(--fd-color-border-strong);
   font-size: 13px;

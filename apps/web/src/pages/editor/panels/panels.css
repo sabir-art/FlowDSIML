@@ -93,7 +93,7 @@
   gap: 6px;
   padding: 10px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   font: inherit;

@@ -132,7 +132,7 @@
   flex-direction: column;
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-lg);
-  border-radius: 24px 0 0 24px;
+  border-radius: var(--fd-radius-overlay) 0 0 var(--fd-radius-overlay);
   overflow-y: auto;
 }
 .l13-drawer header {
@@ -280,7 +280,7 @@
   display: flex;
   flex-direction: column;
   background: var(--fd-color-surface);
-  border-radius: 20px;
+  border-radius: var(--fd-radius-overlay);
   box-shadow: var(--fd-shadow-lg);
 }
 .l13-modal > header,

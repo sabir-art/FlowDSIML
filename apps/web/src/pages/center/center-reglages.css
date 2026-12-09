@@ -46,7 +46,10 @@
   display: flex;
   align-items: stretch;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-control);
+  /* FIELD-01 : champ à préfixe de 40 px, bordure comprise */
+  box-sizing: border-box;
+  height: 40px;
   overflow: hidden;
   background: var(--fd-color-surface);
 }
@@ -90,7 +93,7 @@
   align-items: center;
   gap: 10px;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-control);
   padding: 6px 10px 6px 6px;
   background: var(--fd-color-surface);
 }
@@ -124,7 +127,7 @@
   gap: 14px;
   padding: 12px;
   border: 1px dashed var(--fd-color-border-strong);
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
 }
 .logo-f label.fd-btn {
   cursor: pointer;
@@ -172,7 +175,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   border: 1px solid var(--fd-color-border);
   cursor: pointer;
   font-size: 13px;

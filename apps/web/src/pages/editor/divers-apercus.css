@@ -73,7 +73,7 @@
   z-index: 4;
   width: 260px;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-player-surface, #fff);
   color: var(--fd-player-text, #080808);
   box-shadow: 0 10px 30px rgba(8, 8, 8, 0.18);

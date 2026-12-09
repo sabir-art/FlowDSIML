@@ -79,7 +79,7 @@
   list-style: none;
   margin: 0;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
   display: grid;
   gap: 8px;
