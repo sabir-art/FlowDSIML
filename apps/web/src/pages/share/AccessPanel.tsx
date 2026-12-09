@@ -5,6 +5,7 @@ import { Building2, Clock, Eye, Globe, Key, KeyRound, Mail } from 'lucide-react'
 import type { Tables } from '@flowdsiml/supabase-types';
 import { countInvites, demoAccess, setDemoAccess, setDemoPassword } from './api';
 import { check } from '../../lib/useAction';
+import { errorMessage } from '../../lib/errors';
 import { formatRelativeShort } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { PasswordField } from './PasswordField';
@@ -100,7 +101,7 @@ export function useDemoAccess(demoId: string) {
             ? t('access.inv.required')
             : /DOMAINS_REQUIRED/.test(msg)
               ? t('access.dom.required')
-              : t('errors.generic', { message: msg }),
+              : errorMessage(t, e),
     );
   };
   const setRule = async (patch: Partial<Pick<Access, 'mode' | 'expires_at'>>, done: string) => {

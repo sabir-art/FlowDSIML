@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import i18n, { setLocale } from '../i18n';
 import { errorMessage } from './errors';
 
@@ -9,6 +9,17 @@ describe('errorMessage', () => {
     expect(errorMessage(i18n.t, new Error('Invalid login credentials'))).toBe(
       'E-mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.',
     );
+  });
+  it('erreur inconnue (ERR-01 §1.7) : message de secours sans le texte brut, qui ne va qu’à la console', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const err = { message: 'internal server error' };
+    await i18n.changeLanguage('fr');
+    expect(errorMessage(i18n.t, err)).toBe('L’action n’a pas pu aboutir. Réessayez dans un instant.');
+    await setLocale('en');
+    expect(errorMessage(i18n.t, err)).toBe('The action couldn’t be completed. Try again in a moment.');
+    await setLocale('fr');
+    expect(log).toHaveBeenCalledWith(err);
+    log.mockRestore();
   });
   describe('mot de passe refusé par Supabase Auth', () => {
     const SETS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ, 0123456789';

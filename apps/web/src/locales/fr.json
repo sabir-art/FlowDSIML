@@ -498,7 +498,7 @@
     "logoOpen": "Ouvrir Thème et couleurs"
   },
   "errors": {
-    "generic": "Une erreur est survenue : {{message}}",
+    "generic": "L’action n’a pas pu aboutir. Réessayez dans un instant.",
     "network": "Connexion au serveur impossible. Vérifiez votre réseau.",
     "forbidden": "Vous n'avez pas les droits pour cette action.",
     "notConfigured": "Configuration manquante : VITE_SUPABASE_ANON_KEY n'est pas définie (voir README).",
