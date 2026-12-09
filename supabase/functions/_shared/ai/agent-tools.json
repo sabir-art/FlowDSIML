@@ -1717,10 +1717,9 @@
           "mode": {
             "type": "string",
             "enum": [
-              "public",
+              "link",
               "password",
-              "domain",
-              "private"
+              "domain"
             ]
           }
         },
@@ -1734,7 +1733,7 @@
       "name": "create_share_link",
       "zone": "share",
       "base": "C",
-      "status": "ready",
+      "status": "later",
       "description": "Crée un lien de partage.",
       "input_schema": {
         "type": "object",
@@ -1753,7 +1752,7 @@
       "name": "revoke_share_link",
       "zone": "share",
       "base": "C",
-      "status": "ready",
+      "status": "later",
       "description": "Révoque un lien de partage.",
       "input_schema": {
         "type": "object",
@@ -1836,6 +1835,9 @@
     "delete_questions",
     "delete_steps",
     "publish_demo",
+    "set_access_mode",
+    "set_allowed_domains",
+    "set_password",
     "unpublish_demo"
   ],
   "expectedDeclared": {
@@ -1844,7 +1846,6 @@
       "add_questions",
       "add_step",
       "ask_user",
-      "create_share_link",
       "delete_chapter",
       "delete_hotspots",
       "delete_questions",
@@ -1862,7 +1863,6 @@
       "move_steps",
       "propose_plan",
       "publish_demo",
-      "revoke_share_link",
       "search_help",
       "set_access_mode",
       "set_allowed_domains",
@@ -1887,7 +1887,6 @@
       "add_questions",
       "add_step",
       "ask_user",
-      "create_share_link",
       "delete_chapter",
       "delete_hotspots",
       "delete_questions",
@@ -1905,7 +1904,6 @@
       "move_steps",
       "propose_plan",
       "publish_demo",
-      "revoke_share_link",
       "search_help",
       "set_access_mode",
       "set_allowed_domains",
