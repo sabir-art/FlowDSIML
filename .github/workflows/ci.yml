@@ -762,6 +762,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-voix.e2e.cjs | tee /tmp/e2e-agent-voix.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-voix.log
+      - name: Refus et limites de l'agent AGENT-01 A5 (refus polis, Lecture seule, limite du jour, assistant désactivé)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-refus.e2e.cjs | tee /tmp/e2e-agent-refus.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-refus.log
       - name: Banc d'injection de l'agent AGENT-01 (contenu piégé, faux modèle qui obéit, aucune C sans clic, signalement)
         if: always()
         run: |
