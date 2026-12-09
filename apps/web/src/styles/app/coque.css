@@ -252,7 +252,9 @@
   top: 8px;
   z-index: var(--fd-z-toast);
   padding: 8px 12px;
-  background: var(--fd-color-surface);
+  /* Une vue à aspect fixe (Présentateur, toujours sombre) pose son fond et son texte */
+  background: var(--skip-link-bg, var(--fd-color-surface));
+  color: var(--skip-link-fg, inherit);
   border-radius: var(--fd-radius-surface);
   transform: translateY(-200%);
 }
