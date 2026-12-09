@@ -1,9 +1,8 @@
 /**
  * AGENT-01 C2 (spec agent-01-confirmations.md §1) : publier et dépublier par l'agent, toujours avec la fenêtre.
  *  - dépublier : fenêtre « Dépublier « Démo CRM » ? », clic → démo hors ligne ; pas de « Tout annuler » ;
- *  - publier : fenêtre « Publier « Démo CRM » ? », clic → le dialogue de publication de l'éditeur (avertissement RGPD)
- *    s'ouvre ; rien n'est publié tant que la personne ne l'a pas confirmé ;
- *  - Échap dans la fenêtre de l'agent : le dialogue de publication ne s'ouvre pas, « Rien n’a été publié. ».
+ *  - publier : le dialogue de publication de l'éditeur s'ouvre directement (pas de fenêtre de l'agent) ; Échap → rien
+ *    n'est publié, « Annulée par vous » ; « Publier en public » → « Démo publiée », clic rendu au serveur.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
 const { chromium } = require('playwright');
@@ -116,41 +115,53 @@ function script(body) {
     'dépublier : démo hors ligne après le clic, ligne « Démo dépubliée », pas de « Tout annuler »',
   );
 
-  // ===== 2. Publier : le clic ouvre le dialogue de publication de l'éditeur (RGPD) =====
+  // ===== 2. Publier puis fermer : le dialogue de l'éditeur s'ouvre directement ; Échap, rien n'est publié =====
   await field.fill('Publie la démo');
   await field.press('Enter');
-  const pub = page.getByRole('dialog', { name: /^Publier .*Démo CRM/ });
-  await pub.waitFor();
-  await sleep(200);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-publier${sfx}.png` });
-  await pub.getByRole('button', { name: 'Publier', exact: true }).click();
   const gdpr = page.getByRole('dialog', { name: /Publier en accès public/ });
   await gdpr.waitFor();
+  // Fondu d'ouverture terminé : le rendu réel du dialogue (fond opaque)
+  await sleep(500);
+  const pending = (await panel.locator('.ai-ag-act').last().innerText()).replace(/\s+/g, ' ');
   ok(
-    demo().status === 'draft',
-    'publier : le dialogue de publication de l’éditeur (RGPD) s’ouvre, rien de publié avant',
+    (await page.getByRole('dialog', { name: /^Publier .*Démo CRM/ }).count()) === 0 &&
+      pending.includes('À confirmer') &&
+      demo().status === 'draft',
+    `publier : une seule fenêtre, celle de l’éditeur ; ligne « À confirmer » (${pending.slice(0, 80)})`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-publier-rgpd${sfx}.png` });
+  const bg = await gdpr.evaluate((el) => getComputedStyle(el).backgroundColor);
+  ok(!/rgba\(.*, 0(\.\d+)?\)$/.test(bg) && bg !== 'transparent', `dialogue de publication opaque (${bg})`);
   await page.keyboard.press('Escape');
   await gdpr.waitFor({ state: 'detached' });
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 2);
-  ok(demo().status === 'draft', 'publier : dialogue RGPD fermé, la démo reste hors ligne');
-
-  // ===== 3. Échap dans la fenêtre de l'agent : le dialogue de publication ne s'ouvre pas =====
-  await field.fill('Publie la démo maintenant');
-  await field.press('Enter');
-  const pub2 = page.getByRole('dialog', { name: /^Publier .*Démo CRM/ });
-  await pub2.waitFor();
-  await sleep(200);
-  await page.keyboard.press('Escape');
-  await pub2.waitFor({ state: 'detached' });
-  await sleep(500);
+  await sleep(300);
   const rtext = (await panel.locator('.ai-ag-act').last().innerText()).replace(/\s+/g, ' ');
   ok(
-    (await page.getByRole('dialog', { name: /Publier en accès public/ }).count()) === 0 &&
-      rtext.includes('Annulée par vous') &&
-      rtext.includes('Rien n’a été publié.'),
-    `Échap : pas de dialogue de publication, « Rien n’a été publié. » (${rtext.slice(0, 100)})`,
+    demo().status === 'draft' && rtext.includes('Annulée par vous') && rtext.includes('Rien n’a été publié.'),
+    `Échap : rien de publié, « Annulée par vous · Rien n’a été publié. » (${rtext.slice(0, 90)})`,
+  );
+
+  // ===== 3. Publier jusqu'au bout : la ligne dit « Démo publiée », le clic est rendu au serveur =====
+  const calls0 = state.agentCalls.length;
+  await field.fill('Publie la démo pour de bon');
+  await field.press('Enter');
+  const gdpr2 = page.getByRole('dialog', { name: /Publier en accès public/ });
+  await gdpr2.waitFor();
+  for (const box of await gdpr2.getByRole('checkbox').all()) await box.check();
+  await gdpr2.getByRole('button', { name: 'Publier en public' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 3, null, {
+    timeout: 30000,
+  });
+  await sleep(300);
+  const next = state.agentCalls[calls0 + 1];
+  const done = (await panel.locator('.ai-ag-act').last().innerText()).replace(/\s+/g, ' ');
+  ok(
+    demo().status === 'published' &&
+      done.includes('Faite') &&
+      done.includes('Démo publiée') &&
+      next?.confirms?.[0]?.label === 'Publier en public',
+    `publier : démo publiée par le dialogue, ligne « Démo publiée », clic rendu au serveur (${JSON.stringify(next && next.confirms)})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
