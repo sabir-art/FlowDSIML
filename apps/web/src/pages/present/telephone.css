@@ -141,7 +141,7 @@
 .rmp button,
 .rmp input {
   min-height: 48px;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-control);
   font: 700 16px var(--fd-font-sans);
 }
 .rmp button {
@@ -179,6 +179,18 @@
 .rmp .rmp-prev,
 .rmp .rmp-next {
   min-height: 64px;
+}
+/* « Se connecter » : bouton principal, à la couleur de marque (Composants §17 ; le vert reste au seul
+   geste « diapo suivante », audit visuel du 09/12) */
+.rmp .rmp-connect {
+  min-height: 48px;
+  background: var(--fd-color-primary);
+  border-color: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+}
+.rmp .rmp-connect:hover:not(:disabled) {
+  background: var(--fd-color-primary-hover);
+  border-color: var(--fd-color-primary-hover);
 }
 /* « Suivante » : vert DSI #C5E86C, texte #12210A (12,1:1) */
 .rmp .rmp-next {
