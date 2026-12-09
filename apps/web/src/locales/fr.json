@@ -7578,7 +7578,7 @@
         "confirm_other": "Autoriser {{count}} domaines",
         "item": "{{text}}",
         "itemBare": "{{text}}",
-        "body": "Les adresses de ces domaines pourront ouvrir la démo quand l’accès est « Par domaine e-mail »."
+        "body": "Seules les personnes qui confirment une adresse e-mail de ces domaines pourront voir la démo."
       },
       "set_password": {
         "title": "Protéger la démo par un mot de passe ?",
@@ -7596,14 +7596,14 @@
           "title_other": "Modifier {{count}} textes ?",
           "confirm_one": "Modifier {{count}} texte",
           "confirm_other": "Modifier {{count}} textes",
-          "body": "Plus de 25 éléments changent dans cette demande. Vous pourrez tout rétablir avec « Annuler »."
+          "body": "Au-delà de 25 éléments modifiés en une fois, une confirmation est demandée. Vous pourrez tout rétablir avec « Annuler »."
         },
         "items": {
           "title_one": "Appliquer cette modification à {{count}} élément ?",
           "title_other": "Appliquer cette modification à {{count}} éléments ?",
           "confirm_one": "Appliquer à {{count}} élément",
           "confirm_other": "Appliquer à {{count}} éléments",
-          "body": "Plus de 25 éléments changent dans cette demande. Vous pourrez tout rétablir avec « Annuler »."
+          "body": "Au-delà de 25 éléments modifiés en une fois, une confirmation est demandée. Vous pourrez tout rétablir avec « Annuler »."
         }
       }
     }
