@@ -298,7 +298,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'L',
     status: 'ready',
     description:
-      'Différences avec la version en ligne : étapes ajoutées, retirées, modifiées, ordre, titre (published: false si jamais publiée).',
+      'Résumé des différences avec la version en ligne, comme dans le dialogue de publication : first (jamais publiée), same (rien de changé) ou changes (lignes : étapes ajoutées, supprimées, déplacées, bulles, titres, chapitres, zones floutées, quiz, formulaire, voix off, thème, lecteur).',
     schema: none,
   }),
   tool({

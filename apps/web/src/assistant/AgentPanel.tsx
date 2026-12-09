@@ -30,7 +30,8 @@ import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
 import { liveVersion, logAgentAction, removeVoices } from './api';
 import { demoCheck } from './agentCheck';
-import { publishDiff } from './agentPublishDiff';
+import { publishDiff } from '../pages/editor/publishDiff';
+import { buildDraftManifest } from '../pages/editor/draftManifest';
 import { unpublishDemo } from '../lib/publish';
 import { generateVoices, voicesToRemove } from './agentVoiceRun';
 import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
@@ -90,14 +91,20 @@ export function AgentPanel({
   const versionId = editor.demo?.current_version_id ?? null;
   const [live, setLive] = useState<{
     id: string | null;
-    v: { manifest: unknown; number: number } | null;
+    v: { manifest: unknown; publishedAt: string } | null;
+    failed?: boolean;
   } | null>(null);
   useEffect(() => {
     let on = true;
     if (!versionId) setLive({ id: null, v: null });
     else
       void liveVersion(versionId).then(({ data }) => {
-        if (on) setLive({ id: versionId, v: data ? { manifest: data.manifest, number: data.number } : null });
+        if (on)
+          setLive({
+            id: versionId,
+            v: data ? { manifest: data.manifest, publishedAt: data.published_at } : null,
+            failed: !data,
+          });
       });
     return () => {
       on = false;
@@ -113,12 +120,18 @@ export function AgentPanel({
       questions: editor.questions,
       check: () => demoCheck(editor, t),
       // Version en ligne pas encore lue (ou pas celle de la démo) : NOT_READY
-      diff: () =>
-        live && live.id === versionId
-          ? publishDiff(live.v, { title: editor.demo!.title, steps: editor.steps, hotspots: editor.hotspots })
-          : null,
+      // Même résumé que le dialogue de publication (publication-differences.md)
+      diff: () => {
+        if (!live || live.id !== versionId) return null;
+        if (live.failed) return { kind: 'error' };
+        try {
+          return publishDiff(live.v, buildDraftManifest(editor, current?.name ?? ''));
+        } catch {
+          return { kind: 'error' };
+        }
+      },
     }),
-    [editor, t, live, versionId],
+    [editor, t, live, versionId, current?.name],
   );
   // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
   const editorRef = useRef(editor);

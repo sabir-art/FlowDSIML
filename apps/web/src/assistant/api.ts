@@ -60,7 +60,7 @@ export const voiceUrl = (path: string) => supabase.storage.from('voices').create
 
 // ----- Version en ligne de la démo (get_publish_diff) : manifeste et numéro, lecture seule -----
 export const liveVersion = (versionId: string) =>
-  supabase.from('demo_versions').select('manifest, number').eq('id', versionId).maybeSingle();
+  supabase.from('demo_versions').select('manifest, number, published_at').eq('id', versionId).maybeSingle();
 
 // ----- Voix générées annulées par « Tout annuler » (C4) : retirées du stockage -----
 export const removeVoices = (paths: string[]) => supabase.storage.from('voices').remove(paths);
