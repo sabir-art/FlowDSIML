@@ -7453,7 +7453,8 @@
         "set_allowed_domains_one": "{{count}} domain allowed",
         "set_allowed_domains_other": "{{count}} domains allowed",
         "generate_voice": "Voice-over generated",
-        "add_hotspot": "Hotspot added"
+        "add_hotspot": "Hotspot added",
+        "replace_capture": "Capture replaced"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7550,14 +7551,17 @@
         "set_allowed_domains_other": "Allow {{count}} domains",
         "set_password": "Save password",
         "generate_voice": "Generate the voice-over",
-        "add_hotspot": "Add a hotspot"
+        "add_hotspot": "Add a hotspot",
+        "replace_capture": "Replace the capture"
       },
       "notDone": {
         "generate_voice": "Voice-over not generated",
-        "add_hotspot": "Hotspot not added"
+        "add_hotspot": "Hotspot not added",
+        "replace_capture": "Capture not replaced"
       },
       "running": {
-        "generate_voice": "Generating the voice-over…"
+        "generate_voice": "Generating the voice-over…",
+        "replace_capture": "Replacing the capture…"
       }
     },
     "history": {
@@ -7592,7 +7596,8 @@
       "set_allowed_domains": "Allowed domains changed",
       "set_password": "Password saved",
       "generate_voice": "Voice-over generated",
-      "add_hotspot": "Hotspot added"
+      "add_hotspot": "Hotspot added",
+      "replace_capture": "Capture replaced"
     },
     "note": {
       "NETWORK": {
@@ -7808,6 +7813,19 @@
       "clicked": "the element clicked during capture",
       "element": "“{{label}}”",
       "alt": "Step {{n}}: preview of the added hotspot"
+    },
+    "cap": {
+      "before": "Step {{n}}: current capture",
+      "after": "Step {{n}}: new capture",
+      "file": "{{name}}, imported on {{date}}",
+      "bubbles_one": "{{count}} hotspot",
+      "bubbles_other": "{{count}} hotspots",
+      "blurs_one": "{{count}} blur area",
+      "blurs_other": "{{count}} blur areas",
+      "zoom": "the zoom",
+      "and": "and",
+      "mismatch_one": "{{what}} may no longer match the new image. Check step {{n}}.",
+      "mismatch_other": "{{what}} may no longer match the new image. Check step {{n}}."
     }
   },
   "history": {
