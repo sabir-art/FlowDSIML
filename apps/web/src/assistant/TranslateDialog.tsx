@@ -52,7 +52,9 @@ export function TranslateDialog({
   const toast = useToast();
   const navigate = useNavigate();
   const blockText = useBlockText();
-  const { status } = useAiStatus(ws);
+  const { status, error: statusError } = useAiStatus(ws);
+  // Statut de l'IA en cours de chargement : sans lui, la traduction se croirait « désactivée » ; on attend
+  const statusLoading = !status && !statusError;
   // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
   const quotaGate = useAiQuotaGate(status);
   const demo = editor.demo!;
@@ -374,7 +376,7 @@ export function TranslateDialog({
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={phase === 'busy' || !fields.length}
+                disabled={phase === 'busy' || !fields.length || statusLoading}
                 onClick={() => void prepare()}
               >
                 {phase === 'error' ? t('ai.retry') : t('ai.translate.prepare')}

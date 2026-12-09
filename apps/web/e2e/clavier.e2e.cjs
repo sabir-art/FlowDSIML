@@ -212,7 +212,10 @@ CHECKS.push(async (b, theme) => {
       await p.keyboard.press('Enter');
       await p.getByRole('menuitem', { name: 'Traduire la démo…' }).focus();
       await p.keyboard.press('Enter');
-      await p.getByRole('button', { name: 'Préparer la traduction' }).focus();
+      // Le bouton attend le statut de l'IA (actif seulement une fois chargé), comme un utilisateur clavier
+      const prepare = p.getByRole('button', { name: 'Préparer la traduction', disabled: false });
+      await prepare.waitFor();
+      await prepare.focus();
       await p.keyboard.press('Enter');
       await p.getByRole('button', { name: 'Créer la copie' }).waitFor();
       await p.waitForTimeout(300);
