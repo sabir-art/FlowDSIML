@@ -13,6 +13,7 @@ interface ToolDef {
   zone: string | null;
   base: 'L' | 'M' | 'C';
   status: 'ready' | 'later';
+  countField?: string;
   description: string;
   input_schema: Record<string, unknown>;
 }
@@ -38,6 +39,34 @@ export const shipped = (t: { name: string; base: 'L' | 'M' | 'C' }) =>
   t.base === 'L' || (t.base === 'M' && SHIPPED_M.has(t.name)) || (t.base === 'C' && SHIPPED_C.has(t.name));
 /** Outils de classe C du registre (livrés ou non) : leur exécution demande une confirmation vérifiée (§3.2). */
 const C_TOOLS = new Set(TOOLS.filter((t) => t.base === 'C').map((t) => t.name));
+/** Au-delà de ce total d'éléments touchés dans une demande, une M devient C (§1.2, même seuil que le cœur). */
+export const BULK_LIMIT = 25;
+const BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
+/** Éléments touchés par un appel : la longueur de sa liste (`countField`), sinon 1 ; 0 pour une lecture. */
+export function countOf(name: string, input: unknown): number {
+  const t = BY_NAME.get(name);
+  if (!t || t.base === 'L') return 0;
+  if (!t.countField) return 1;
+  const v = (input as Record<string, unknown> | null)?.[t.countField];
+  return Array.isArray(v) ? v.length : 1;
+}
+/**
+ * Appels d'un tour qui demandent une confirmation : les C, et les M qui font dépasser le seuil des 25 au total de la
+ * demande (`before` : éléments touchés avant ce tour). Rend aussi le total après le tour.
+ */
+export function needsConfirm(uses: Array<{ id: unknown; name: unknown; input: unknown }>, before: number) {
+  let total = before;
+  const ids = new Set<string>();
+  for (const u of uses) {
+    const name = String(u.name);
+    const n = countOf(name, u.input);
+    if (!n) continue;
+    if (C_TOOLS.has(name) || (BY_NAME.get(name)?.base === 'M' && total + n > BULK_LIMIT))
+      ids.add(String(u.id));
+    total += n;
+  }
+  return { ids, total };
+}
 /** Outils exécutés par le serveur ; les autres reviennent au navigateur. */
 export const SERVER_TOOLS = new Set(['search_help']);
 
@@ -78,6 +107,7 @@ export interface RunClaims {
   m: AgentMode;
   /** modèle retenu pour la demande */ mo: string;
   /** expiration (ms) */ e: number;
+  /** éléments touchés par les appels M et C déjà relayés dans la demande (seuil des 25, §1.2) */ t?: number;
 }
 const b64u = (b: ArrayBuffer | Uint8Array) =>
   btoa(String.fromCharCode(...new Uint8Array(b)))
@@ -274,12 +304,20 @@ export async function confirmed(
   confirms: Confirmation[],
   secret: string,
   run: string,
+  /** Total d'éléments touchés après le tour précédent (jeton de demande) : sert à retrouver les M passées en C. */
+  touched = 0,
 ): Promise<boolean> {
   const last = messages[messages.length - 1];
   const prev = messages[messages.length - 2];
   if (!last || last.role !== 'user' || !prev || prev.role !== 'assistant') return true;
-  for (const u of prev.content) {
-    if (u.type !== 'tool_use' || !C_TOOLS.has(String(u.name))) continue;
+  const uses = prev.content.filter((b) => b.type === 'tool_use');
+  const turn = uses.reduce((n, u) => n + countOf(String(u.name), u.input), 0);
+  const { ids } = needsConfirm(
+    uses as unknown as Array<{ id: unknown; name: unknown; input: unknown }>,
+    Math.max(0, touched - turn),
+  );
+  for (const u of uses) {
+    if (!ids.has(String(u.id))) continue;
     const r = last.content.find((b) => b.type === 'tool_result' && b.tool_use_id === u.id);
     if (!r || r.is_error === true) continue;
     let declined = false;
@@ -312,7 +350,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
       if (c.u !== input.user || c.w !== input.ws) return fail('RUN_TOKEN');
       if (c.d !== input.demo) return fail('OUT_OF_SCOPE');
       // Action C annoncée faite sans le clic de la personne (ou pour une autre entrée) : tour refusé, jamais relayé
-      if (!(await confirmed(input.messages, input.confirms ?? [], deps.secret, c.r))) {
+      if (!(await confirmed(input.messages, input.confirms ?? [], deps.secret, c.r, c.t ?? 0))) {
         console.error('agent: UNCONFIRMED');
         return fail('UNCONFIRMED');
       }
@@ -336,7 +374,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
   } catch (e) {
     return fail(codeOf(e));
   }
-  const token = await signRun(claims, deps.secret);
+  let touched = claims.t ?? 0;
   const tools = declaredTools(claims.m, await deps.policy()).filter(shipped);
   const changing = new Set(tools.filter((t) => t.base !== 'L').map((t) => t.name));
   const names = new Set(tools.map((t) => t.name));
@@ -396,6 +434,9 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
           // Entrées complètes : relayées pour les outils déclarés ; question de précision : événement à part.
           // Une modification hors du plan lancé est relayée refusée : le navigateur ne l'exécute pas (§3.1)
           const refused = outOfPlan(messages, uses, changing);
+          // Seuil des 25 (§1.2) : total de la demande tenu dans le jeton ; les M qui le dépassent demandent un clic
+          const bulk = needsConfirm(uses, touched);
+          touched = bulk.total;
           for (const u of uses) {
             if (!names.has(u.name) || SERVER_TOOLS.has(u.name)) continue;
             if (u.name === 'ask_user') {
@@ -410,7 +451,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
                 input: u.input,
                 ...(refused.has(u.id) ? { refused: 'OUT_OF_PLAN' } : {}),
                 // Action C : demande de confirmation liée à cet appel et à cette entrée (§3.2)
-                ...(C_TOOLS.has(u.name)
+                ...(bulk.ids.has(u.id)
                   ? { confirm: await confirmOf(deps.secret, claims.r, u.id, u.name, u.input) }
                   : {}),
               });
@@ -457,7 +498,8 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
             ...(messages.length > input.messages.length
               ? { prior: messages.slice(input.messages.length) }
               : {}),
-            ...(finished ? {} : { run: token }),
+            // Jeton du tour suivant : il porte le total d'éléments touchés (seuil des 25)
+            ...(finished ? {} : { run: await signRun({ ...claims, t: touched }, deps.secret) }),
           });
           break;
         }
