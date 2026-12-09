@@ -41,6 +41,9 @@ export function WorkspaceSettings() {
   const [privacyUrl, setPrivacyUrl] = useState(savedPrivacy);
   const [urlError, setUrlError] = useState<{ id: string; text: string } | null>(null);
   const [counts, setCounts] = useState<{ demos: number; leads: number } | null>(null);
+  // ERR-01 §1.1 : chiffres de la zone de danger non lus ; jamais « 0 », « Réessayer » à leur place
+  const [countsFailed, setCountsFailed] = useState(false);
+  const [countsTry, setCountsTry] = useState(0);
   const { busy, error, run } = useAction();
   const editable = can('workspace.settings');
   const soon = <span className="stg-soon">{t('shell.soon')}</span>;
@@ -65,10 +68,17 @@ export function WorkspaceSettings() {
   // PRM-06 / PRM-11 : conséquences chiffrées de la suppression
   useEffect(() => {
     if (!can('workspace.delete')) return;
-    void Promise.all([countLiveDemos(ws.id), countLeads(ws.id)]).then(([d, l]) =>
-      setCounts({ demos: d.count ?? 0, leads: l.count ?? 0 }),
-    );
-  }, [ws.id, can]);
+    let alive = true;
+    void Promise.all([countLiveDemos(ws.id), countLeads(ws.id)]).then(([d, l]) => {
+      if (!alive) return;
+      const failed = !!d.error || !!l.error || d.count === null || l.count === null;
+      setCountsFailed(failed);
+      setCounts(failed ? null : { demos: d.count ?? 0, leads: l.count ?? 0 });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ws.id, can, countsTry]);
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -407,6 +417,17 @@ export function WorkspaceSettings() {
                   })
                 : t('workspace.deleteHint')}
             </p>
+            {countsFailed && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setCountsFailed(false);
+                  setCountsTry((n) => n + 1);
+                }}
+              >
+                {t('loading.retry')}
+              </Button>
+            )}
           </div>
           <Button className="stg-btn-danger" onClick={() => void remove()}>
             {t('workspace.delete')}
