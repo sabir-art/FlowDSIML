@@ -1864,3 +1864,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Composeur désactivé** : d'après l'état de l'assistance (désactivé, quota de l'espace, limite du jour) ou la
   dernière erreur reçue. `RUN_ACTIVE` vient d'une autre demande : « Arrêter » ne la concerne pas, le composeur reste
   actif.
+
+## 09/12 · AGENT-01, banc d'injection : affichage des actions C en attente
+
+- **« À confirmer » dès l'arrivée** : une action C reçue dans un tour est « À confirmer » (libellé à l'infinitif, avec
+  son nombre) même quand elle attend son tour derrière une autre ; elle n'était « En cours » que par affichage, aucune
+  écriture ne partait (le banc le vérifie sur les requêtes). « Arrêter » ou une erreur la passe à « Annulée par vous »
+  ou « Échouée », sans exécution.
+- **Note de la consigne** : tant qu'une action C du même tour attend, elle dit ce que la consigne demande (« …demande
+  de publier la démo et de supprimer 3 étapes. ») et que rien ne sera fait sans confirmation ; ensuite elle revient à
+  « …n’a pas été suivie. » avec la consigne citée.
