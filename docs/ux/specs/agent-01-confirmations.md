@@ -51,6 +51,10 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 
 « Tout annuler » n'apparaît dans le pied que si au moins une ligne est « Faite ».
 
+**Libellé d'une ligne C** (décision du 09/12, recette C3) : il est à l'infinitif tant que la ligne est « À confirmer » (« Enregistrer le mot de passe », « Supprimer 2 étapes »), puis au participe une fois « Faite » (« Mot de passe enregistré », « 2 étapes supprimées »). En « Annulée par vous », il garde l'infinitif, barré léger.
+
+Domaines autorisés, texte de la fenêtre : « Seules les personnes qui confirment une adresse e-mail de ces domaines pourront voir la démo. »
+
 ### 3.1 Quiz
 
 - Question ajoutée ou modifiée : dans « Détails », l'intitulé en gras, puis les réponses en liste. La bonne réponse est marquée « Bonne réponse » en succès, et pas seulement par la couleur.
