@@ -2063,3 +2063,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   source est reprise à sa place.
 - **e2e** : clavier-anneau vérifie en plus l'absence de trait intérieur ajouté au focus, et couvre l'écran
   Partager (cité par l'UX).
+
+## 09/12 · Clavier, passage canevas (cibles UX adb3e9ba, suivi 83b61596)
+
+- **Poignées coupées sur un bord** (méthode libre, demandée par l'UX) : le cadre de recadrage est un conteneur
+  (`container-type: size`) et la boîte de recadrage passe sa distance aux bords en variables (`--crop-t/l/r/b`).
+  Chaque poignée reste centrée sur son bord, et ne rentre dans le cadre que de ce qu'il faut pour que poignée et
+  anneau (4 px) restent entiers. Pas de sélecteur sur `style*='top: 0%'` : un cadrage à 0,5 % du bord est couvert.
+- **Flèches des poignées** (défaut trouvé en testant, hors des 32 cas) : une flèche sur une poignée faisait
+  changer d'étape et refermait le recadrage (raccourci de l'éditeur). Les poignées portent `data-canvas-item`,
+  comme les hotspots et les zones de flou : leurs flèches les redimensionnent.
+- **Cartes à input transparent et séparateur** : hors du lot, faux positifs du script de l'audit (UX, 9cf0371d).
+- **e2e** : focus-canevas.e2e.cjs (part 2, la plus courte de la CI verte du 09/12) plutôt qu'un ajout à
+  clavier-anneau : la mesure (contraste du repère contre sa couleur voisine, couleur attendue, débord non coupé)
+  diffère de celle de l'anneau, et clavier-anneau tourne en part 5.
