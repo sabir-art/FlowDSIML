@@ -1843,3 +1843,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   cible grise ne le répète plus (« 2 étapes · 2 étapes supprimées ») ; pour des questions, elle se réduit à « Quiz ».
 - **Seuil sur un autre outil** : sans libellé propre, la ligne dit « Appliquer à 26 éléments » (« Appliquer la
   modification » pour un seul), comme le bouton de la fenêtre.
+
+## 09/12 · AGENT-01 C4, voix off générée par l'assistant
+
+- **Script requis** : une étape sans script de voix off est refusée (`NO_SCRIPT`) ; le modèle l'écrit d'abord avec
+  `set_voice_script`. Au plus 25 étapes par appel.
+- **Échec en cours de route** : ce qui est déjà généré reste en place et la ligne est « Faite », avec « 2 étapes non
+  générées » dans la note ; sans aucune voix générée, la ligne est « Échouée » avec « Rien n’a été décompté. ».
+- **Arrêt avant la première voix** : « Arrêtée avant la première étape. Rien n’a été décompté. ».
+- **Voix** : celle retenue pour la démo dans l'outil Voix off, sinon la voix recommandée de sa langue (même règle que
+  « Générer la voix depuis ce texte »).
