@@ -46,9 +46,7 @@ export function renderInvite(a: { to: string; workspace: string; inviter: string
   const copy = 'Si le bouton ne fonctionne pas, copiez ce lien dans la barre d’adresse de votre navigateur :';
   const ignore =
     'Cette invitation ne vous concerne pas ? Ignorez cet e-mail : rien ne change sans votre accord.';
-  // Recette UX : « cet espace », celui nommé plus haut (« un espace TutoClick » si le nom manque)
-  const admin = ws ? 'de cet espace' : 'd’un espace TutoClick';
-  const foot = `Vous recevez cet e-mail parce qu’un administrateur ${admin} a invité l’adresse ${a.to}.`;
+  const foot = `Vous recevez cet e-mail parce qu’un administrateur d’un espace TutoClick a invité l’adresse ${a.to}.`;
   const p = (cls: string, size: number, line: number, color: string, margin: string, body: string) =>
     `<p class="${cls}" style="margin:${margin};${FONT}font-size:${size}px;line-height:${line}px;color:${color};">${body}</p>`;
   const html = `<!DOCTYPE html>
