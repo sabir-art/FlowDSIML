@@ -26,6 +26,7 @@ import { QuizStats } from './QuizStats';
 import { useToast } from '../../../components/Toast';
 import '../editor.css';
 import './quiz.css';
+import { SkipLink } from '../../../components/SkipLink';
 
 type QType = 'single' | 'multiple' | 'truefalse' | 'nps' | 'text';
 const TYPES: QType[] = ['single', 'multiple', 'truefalse'];
@@ -75,7 +76,9 @@ export function QuizEditorPage() {
   }
 
   return (
-    <main className="quiz-page">
+    <main className="quiz-page" id="main">
+      {/* Audit clavier n° 3 : lien d'évitement vers les questions, après la barre */}
+      <SkipLink target="qz-contenu" />
       {/* PAGE-01 §16.1 : variante éditeur de la barre commune (56 px, filet), le h1 est dans la barre */}
       <header className="fd-page-header fd-page-header--editor editor-bar" data-tip-side="bottom">
         <Link
@@ -127,7 +130,7 @@ export function QuizEditorPage() {
           </Alert>
         </div>
       )}
-      <div className="quiz-body">
+      <div className="quiz-body" id="qz-contenu" tabIndex={-1}>
         <QuestionList
           editor={editor}
           current={curIndex}

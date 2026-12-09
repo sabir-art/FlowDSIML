@@ -66,6 +66,10 @@
   gap: 12px;
   min-width: 0;
 }
+/* Cible du lien d'évitement (audit clavier n° 3) : zone de destination, pas un contrôle */
+.presenter .main-s:focus {
+  outline: none;
+}
 .presenter .live i {
   width: 8px;
   height: 8px;

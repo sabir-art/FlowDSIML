@@ -20,6 +20,7 @@ import { openRemote, remoteUrl, type RemoteLink, type RemoteMessage } from './re
 import { RemoteDialog } from './RemoteDialogs';
 import { ReportDialog, usePresentHistory, type PresentReportRow } from './PresentReport';
 import './present.css';
+import { SkipLink } from '../../components/SkipLink';
 
 interface RemoteState {
   id: string;
@@ -420,6 +421,8 @@ export function PresenterPage() {
 
   return (
     <main className={`presenter${opts.mode === 'one' && !notesOn ? ' presenter--solo' : ''}`} id="main">
+      {/* Audit clavier n° 3 : lien d'évitement vers la scène, après la barre */}
+      <SkipLink target="pr-contenu" />
       {/* PAGE-01 §16.2 : variante éditeur de la barre commune, toujours sombre. Retour, titre (h1) et étape à
           gauche ; état de l'écran public au centre ; téléphone et « Terminer » à droite. */}
       <header
@@ -501,7 +504,7 @@ export function PresenterPage() {
           </button>
         </div>
       </header>
-      <div className="main-s">
+      <div className="main-s" id="pr-contenu" tabIndex={-1}>
         <div className="stage pr-stage">
           <PlayerFrame
             manifest={manifest}
