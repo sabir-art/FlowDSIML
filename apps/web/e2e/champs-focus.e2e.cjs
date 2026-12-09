@@ -9,8 +9,10 @@
  *  3. invalide : bordure danger, message relié par aria-describedby avec l'icône CircleAlert ;
  *  4. remplissage automatique : la règle :-webkit-autofill (fond tint, bordure primary) est chargée ;
  *  5. boutons, liens et onglets au clavier : outline à none, aucune ombre extérieure ; secondaire : bordure
- *     prune + trait intérieur ; primaire : fond assombri et trait couleur de surface ; lien : soulignement de
- *     2 px sur fond teinté ; au clic souris, aucun indicateur ;
+ *     prune + trait intérieur ; lien : soulignement de 2 px sur fond teinté ; au clic souris, aucun
+ *     indicateur. Amendement du 09/12 (audit clavier n°s 1, 6 et 7) : primaire, accent, destructif, case,
+ *     radio, interrupteur et élément sélectionné ou courant prennent un anneau extérieur de 2 px décalé de
+ *     2 px, fond inchangé ;
  *  6. grep : plus de --fd-shadow-focus, #1f7fb6, #51abdd, ni de l'ancien rouge d'erreur (#f07ca2, et
  *     #d60b52 employé comme danger) dans packages/ui et apps/{web,player}/src.
  * Usage : `node e2e/champs-focus.e2e.cjs [filtre…]` (THEMES=light pour une relance réduite).
@@ -196,6 +198,14 @@ async function keyboard(p) {
       // Poignée du curseur (COMP-01 §6, recette UX du 22/11) : anneau extérieur voulu, la poignée étant
       // de la couleur du focus ; c'est la seule exception à « aucun contour ajouté »
       if (el.matches('.fd-slider__thumb, .p-slider__thumb')) return null;
+      // §11.4 amendé du 09/12 (audit clavier n°s 1, 6 et 7) : contrôle déjà prune ou rose, anneau extérieur
+      // voulu ; contrôlé par le cas « bouton primaire » ci-dessous, boutons-focus et clavier-anneau.e2e.cjs
+      if (
+        el.matches(
+          ".fd-btn--primary, .fd-btn--accent, .fd-btn--danger, .btn-primary, .btn-accent, .btn-danger, .presenter .pri, .rmp-connect, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current]:not([aria-current='false'])",
+        )
+      )
+        return null;
       const cs = getComputedStyle(el);
       let scope = document.body;
       const css = (n) => getComputedStyle(scope).getPropertyValue(n).trim();
@@ -288,6 +298,9 @@ async function keyboard(p) {
         shadow: cs.boxShadow,
         bg: cs.backgroundColor,
         outline: cs.outlineStyle,
+        outlineWidth: cs.outlineWidth,
+        outlineOffset: cs.outlineOffset,
+        outlineColor: cs.outlineColor,
         deco: cs.textDecorationThickness,
       };
     });
@@ -340,24 +353,27 @@ async function keyboard(p) {
           !/0px 0px 0px [1-9]px(?! inset)/.test(kl.shadow.replace(/inset/g, '')),
         `lien au clavier (${theme}) : soulignement de 2 px sur fond teinté, sans cadre (${JSON.stringify(kl)})`,
       );
-      // Bouton primaire au clavier : fond assombri, bordure et trait couleur de surface
+      // Bouton primaire au clavier (§11.4 amendé du 09/12, audit clavier n° 7) : anneau extérieur prune de 2 px
+      // décalé de 2 px ; fond inchangé, ni bordure ni ombre ajoutées
       const prim = p.locator('form button[type=submit]').first();
       await p.keyboard.press('Shift');
       await prim.focus();
       const kp = await style(prim);
       ok(
-        kp.outline === 'none' &&
-          kp.bg === T['primary-focus'] &&
-          kp.border === T.surface &&
-          kp.shadow === `${T.surface} 0px 0px 0px 1px inset`,
-        `bouton primaire au clavier (${theme}) : fond assombri, trait de surface (${JSON.stringify(kp)})`,
+        kp.outline === 'solid' &&
+          kp.outlineWidth === '2px' &&
+          kp.outlineOffset === '2px' &&
+          kp.outlineColor === T.focus &&
+          kp.bg === T.primary &&
+          kp.shadow === 'none',
+        `bouton primaire au clavier (${theme}) : anneau extérieur, fond inchangé (${JSON.stringify(kp)})`,
       );
       // Au clic souris : aucun indicateur
       await p.locator('body').click({ position: { x: 1, y: 1 } });
       await prim.focus();
       const mp = await style(prim);
       ok(
-        mp.bg !== T['primary-focus'] && !/inset/.test(mp.shadow),
+        mp.outline === 'none' && !/inset/.test(mp.shadow),
         `bouton primaire à la souris (${theme}) : aucun indicateur`,
       );
       await p.close();
@@ -381,6 +397,22 @@ async function keyboard(p) {
       ok(
         c.border === T.danger && c.appearance === 'none',
         `case à cocher invalide (${theme}) : bordure rouge, case dessinée (${JSON.stringify(c)})`,
+      );
+      // Case cochée au clavier (§11.4 amendé du 09/12, audit clavier n° 1) : anneau extérieur prune de 2 px
+      // décalé de 2 px ; son fond prune ne change pas
+      const box = p.locator('#consent');
+      await box.check();
+      const off = await style(box);
+      await p.keyboard.press('Shift');
+      await box.focus();
+      const kc = await style(box);
+      ok(
+        kc.outline === 'solid' &&
+          kc.outlineWidth === '2px' &&
+          kc.outlineOffset === '2px' &&
+          kc.outlineColor === T.focus &&
+          kc.bg === off.bg,
+        `case cochée au clavier (${theme}) : anneau extérieur, fond inchangé (${JSON.stringify(kc)})`,
       );
       await p.close();
     }

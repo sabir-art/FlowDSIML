@@ -6,6 +6,8 @@
  * clavier (Tab) et, pour chaque bouton atteint (button, liens habillés en bouton, role=button), on
  * compare son style au focus et sans focus. Il faut un indicateur visible (bordure, trait intérieur,
  * fond ou soulignement de 2 px), sans outline ni ombre extérieure.
+ * Amendement du 09/12 (audit clavier n°s 6 et 7) : bouton rempli (primaire, accent, destructif) et élément
+ * sélectionné ou courant : anneau extérieur de 2 px décalé de 2 px, fond inchangé.
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
@@ -52,8 +54,17 @@ const PAGES = [
               bg: cs.backgroundColor,
               deco: cs.textDecorationThickness,
               outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0,
+              ring:
+                cs.outlineStyle === 'solid' &&
+                parseFloat(cs.outlineWidth) >= 2 &&
+                parseFloat(cs.outlineOffset) >= 2,
             };
           };
+          // §11.4 amendé (audit clavier n°s 6 et 7) : bouton rempli ou élément sélectionné ou courant ; anneau
+          // extérieur de 2 px décalé de 2 px, fond inchangé
+          const ringed = el.matches(
+            ".fd-btn--primary, .fd-btn--accent, .fd-btn--danger, .btn-primary, .btn-accent, .btn-danger, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current]:not([aria-current='false'])",
+          );
           const on = look();
           el.blur();
           const off = look();
@@ -66,6 +77,14 @@ const PAGES = [
             (on.shadow !== off.shadow && /inset/.test(on.shadow)) ||
             on.bg !== off.bg ||
             (parseFloat(on.deco) >= 2 && on.deco !== off.deco);
+          if (ringed)
+            return {
+              key,
+              name: `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).slice(0, 3).join('.')} « ${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)} »`,
+              visible: on.ring && on.bg === off.bg,
+              outline: false,
+              outer,
+            };
           return {
             key,
             name: `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).slice(0, 3).join('.')} « ${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)} »`,
