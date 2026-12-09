@@ -1945,4 +1945,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Variables** : chaque `{{…}}` doit rester identique (ni traduite, ni ajoutée, ni retirée). Sinon rien n'est modifié
   et la ligne dit « Une variable a changé dans la traduction. » (code `VARS_CHANGED`, renvoyé au modèle).
 - **Cible** : les étapes touchées, « Étapes 1 à 5 » (ou « Étape 3 » pour une seule).
-- **Historique** : « Textes traduits », sans la langue (l'Historique ne garde que le nombre).
+- **Historique** : « 12 textes traduits en anglais », avec la langue (recette UX : on y cherche la langue appliquée) ;
+  la langue est gardée dans `summary_params.lang`.
+- **Variable changée** : toute la carte échoue, « 12 textes non traduits », « Rien n’a été modifié : … » (recette UX).

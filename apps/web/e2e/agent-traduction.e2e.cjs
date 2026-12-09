@@ -3,7 +3,8 @@
  *  - carte de « Textes réécrits » avec la langue : « Traduire 12 textes en anglais » puis « 12 textes traduits en
  *    anglais », cible « Étapes 1 à 5 » ;
  *  - détails : avant barré puis après pour les 3 premiers textes, puis « et 9 autres » ; aucun coût affiché ;
- *  - variables gardées en pastille ; une variable changée par la traduction : rien n'est modifié ;
+ *  - variables gardées en pastille ; une variable changée par la traduction : rien n'est modifié, toute la carte échoue ;
+ *  - Historique : « 12 textes traduits en anglais », avec la langue ;
  *  - seuil des 25 : au-delà, la fenêtre « Modifier 26 textes ? » s'ouvre ; « Tout annuler » rétablit tout.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
@@ -62,7 +63,13 @@ function script(body) {
     return toolTurn(body, {
       id: 'tu_v',
       name: 'translate_texts',
-      input: { lang: 'en', items: [{ id: `h:${spot.id}:body`, text: 'Welcome to {{entreprise}}' }] },
+      // Les 12 textes, dont un où la variable a été traduite : toute la carte est bloquée
+      input: {
+        lang: 'en',
+        items: twelve().map((x) =>
+          x.id.endsWith(':body') && x.id.startsWith('h:') ? { ...x, text: 'Welcome to {{entreprise}}' } : x,
+        ),
+      },
     });
   if (/toute/i.test(text))
     return toolTurn(
@@ -95,6 +102,8 @@ function script(body) {
     canManage: true,
   };
   state.agentScript = script;
+  // Journal de la démo (Historique) : rempli par les modifications de l'agent
+  state.tables.demo_agent_log = [];
   // 13 étapes (26 textes) ; les étapes de départ reçoivent un texte fictif
   const base = state.tables.steps.find((s) => s.demo_id === DEMO);
   const n0 = state.tables.steps.filter((s) => s.demo_id === DEMO).length;
@@ -180,7 +189,11 @@ function script(body) {
   await sleep(300);
   const vars = plain(await panel.locator('.ai-ag-act').last().innerText());
   ok(
-    snap() === before && vars.includes('Une variable a changé dans la traduction.'),
+    snap() === before &&
+      vars.includes('Échouée 12 textes non traduits') &&
+      vars.includes(
+        'Rien n’a été modifié : une variable avait changé dans la traduction. Les variables restent telles quelles.',
+      ),
     `variable changée : rien de modifié, la ligne le dit (« ${vars.slice(0, 140)} »)`,
   );
 
@@ -193,6 +206,20 @@ function script(body) {
   await dlg.getByRole('button', { name: 'Annuler' }).click();
   await sleep(500);
   ok(snap() === before, '26 textes : fenêtre annulée, rien de changé');
+
+  // ===== 5. Historique : la langue appliquée, comme sur la carte =====
+  // Date posée par la base en vrai (valeur par défaut), absente du faux backend
+  for (const x of state.tables.demo_agent_log) x.at ||= new Date().toISOString();
+  await page.getByRole('button', { name: 'Plus d’options' }).first().click();
+  await page.getByRole('menuitem', { name: 'Historique' }).click();
+  const hist = page.locator('[data-tool-panel="history"]');
+  await hist.waitFor();
+  await hist.locator('.hi-it').first().waitFor();
+  const its = (await hist.locator('.hi-it b').allInnerTexts()).map(plain);
+  ok(
+    its.includes('12 textes traduits en anglais'),
+    `Historique : « 12 textes traduits en anglais » (${JSON.stringify(its)})`,
+  );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

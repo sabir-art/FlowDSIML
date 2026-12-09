@@ -7487,7 +7487,7 @@
         "VOICE_STOPPED": "Stopped before the first step. Nothing was counted.",
         "NO_SCRIPT": "A step has no voice-over script.",
         "NO_ELEMENT": "I can only place a hotspot on a known element of the page, not at a guessed position.",
-        "VARS_CHANGED": "A variable changed in the translation. Variables stay as they are."
+        "VARS_CHANGED": "Nothing was changed: a variable had changed in the translation. Variables stay as they are."
       },
       "kept_one": "{{count}} field you changed since was kept.",
       "kept_other": "{{count}} fields you changed since were kept.",
@@ -7576,7 +7576,7 @@
         "add_hotspot": "Hotspot not added",
         "replace_capture": "Capture not replaced",
         "translate_texts_one": "Text not translated",
-        "translate_texts_other": "Texts not translated"
+        "translate_texts_other": "{{count}} texts not translated"
       },
       "running": {
         "generate_voice": "Generating the voice-over…",
@@ -7618,7 +7618,8 @@
       "generate_voice": "Voice-over generated",
       "add_hotspot": "Hotspot added",
       "replace_capture": "Capture replaced",
-      "translate_texts": "Texts translated"
+      "translate_texts_one": "{{count}} text translated {{lang}}",
+      "translate_texts_other": "{{count}} texts translated {{lang}}"
     },
     "note": {
       "NETWORK": {

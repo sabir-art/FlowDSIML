@@ -762,7 +762,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     status: 'ready',
     countField: 'items',
     description:
-      'Traduit des textes (titres, bulles) dans la langue « lang » : tu donnes chaque texte traduit, les variables {{…}} restent telles quelles. Pour traduire toute la démo dans une autre langue, explique la fenêtre Traduire.',
+      'Traduit des textes (titres, bulles) dans la langue « lang » : tu donnes chaque texte traduit, les variables {{…}} restent telles quelles. Pour traduire toute la démo dans une autre langue, explique la fenêtre Traduire. Après des textes d’étapes traduits, ajoute : les boutons du lecteur suivent la langue de la démo, qui se change dans Traduire.',
     schema: obj(
       {
         lang: { type: 'string', enum: ['fr', 'en', 'de', 'es', 'it', 'nl', 'pt'] },

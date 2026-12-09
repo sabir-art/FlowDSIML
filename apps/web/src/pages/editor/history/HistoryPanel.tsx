@@ -263,7 +263,13 @@ function Item({
           <Icon aria-hidden="true" />
         </span>
         <span className="hi-itx">
-          <b>{t(row.summary_key, { count: tg.count ?? 1, defaultValue: t('agent.act.tool.default') })}</b>
+          <b>
+            {t(row.summary_key, {
+              count: tg.count ?? 1,
+              lang: tg.lang ? t(`agent.act.langIn.${tg.lang}`) : '',
+              defaultValue: t('agent.act.tool.default'),
+            }).trim()}
+          </b>
           {target && <small>{target}</small>}
           {row.confirm_label && (
             <span className="hi-conf">
