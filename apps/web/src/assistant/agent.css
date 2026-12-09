@@ -436,3 +436,10 @@
   margin: 0 0 var(--fd-space-2);
   padding-left: 18px;
 }
+
+/* Fenêtre du mot de passe (C3) : aide sous le champ */
+.ai-pw-help {
+  margin: var(--fd-space-1) 0 0;
+  font-size: 12.5px;
+  color: var(--fd-color-text-muted);
+}

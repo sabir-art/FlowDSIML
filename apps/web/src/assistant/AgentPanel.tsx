@@ -15,6 +15,9 @@ import { asSettings } from '../pages/editor/types';
 import { ModelEffortMenu } from './ModelEffortMenu';
 import { AgentNote } from './AgentNote';
 import { AgentConfirm } from './AgentConfirm';
+import { AgentPasswordDialog } from './AgentPasswordDialog';
+import { useDemoAccess } from '../pages/share/AccessPanel';
+import { setDemoDomains } from '../pages/share/api';
 import { noteOf } from './agentNotes';
 import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
@@ -95,14 +98,47 @@ export function AgentPanel({
   const stepRef = useRef(stepIndex);
   stepRef.current = stepIndex;
   const { user } = useAuth();
+  // C3 : règle d'accès de la démo (Partager › Accès) et mot de passe tapé dans la fenêtre, gardé hors de l'assistant
+  const access = useDemoAccess(editor.demo!.id);
+  const accessRef = useRef(access);
+  accessRef.current = access;
+  const secretRef = useRef('');
   const exec = useMemo(
     () => ({
-      plan: (tool: string, input: Record<string, unknown>) => planEdit(tool, input, editorRef.current),
+      plan: (tool: string, input: Record<string, unknown>) =>
+        planEdit(tool, input, { ...editorRef.current, access: accessRef.current.access }),
       apply: async (edit: Edit, cardId: string, runId: string | null) => {
         const ed = editorRef.current;
         let done = edit;
         let saved: boolean;
-        if (edit.action === 'unpublish' && ed.demo) {
+        const acc = accessRef.current;
+        if (edit.action === 'access' && edit.access?.mode) {
+          // C3 : même fonction que Partager › Accès ; un refus (domaines manquants…) fait échouer la ligne
+          if (
+            !(await acc.setRule(
+              { mode: edit.access.mode },
+              t(`access.saved${edit.access.mode === 'link' ? 'Link' : 'Domain'}`),
+            ))
+          )
+            return null;
+          saved = true;
+        } else if (edit.action === 'domains' && edit.access?.domains && ed.demo) {
+          const { error } = await setDemoDomains({ p_demo: ed.demo.id, p_domains: edit.access.domains });
+          if (error) return null;
+          await acc.reload();
+          saved = true;
+        } else if (edit.action === 'password') {
+          // La valeur tapée part directement à la base, puis est oubliée ; le mode passe à « Avec un mot de passe »
+          const pw = secretRef.current;
+          secretRef.current = '';
+          if (pw.length < 8 || !(await acc.setPassword(pw, t('access.savedPassword')))) return null;
+          if (
+            acc.access.mode !== 'password' &&
+            !(await acc.setRule({ mode: 'password' }, t('access.savedPassword')))
+          )
+            return null;
+          saved = true;
+        } else if (edit.action === 'unpublish' && ed.demo) {
           // C2 : dépublier après le clic dans la fenêtre de l'agent
           await unpublishDemo(ed.demo.id);
           await ed.refreshDemo();
@@ -150,7 +186,7 @@ export function AgentPanel({
       },
       isConfirm: (tool: string) => core.AGENT_TOOLS.find((x) => x.name === tool)?.base === 'C',
     }),
-    [user],
+    [user, t],
   );
   const { view, setView, send, retry, stop, decide } = useAgentRun(
     { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot, exec },
@@ -278,7 +314,22 @@ export function AgentPanel({
         onClose={() => setUndoAsk(false)}
       />
       {/* Action C (C1) : sa fenêtre, ouverte dès que l'action est atteinte, quel que soit le mode (§3.2) */}
-      {confirming?.edit?.confirm && editor.demo && (
+      {confirming?.edit?.confirm?.kind === 'set_password' && (
+        <AgentPasswordDialog
+          key={confirming.cardId}
+          change={!!confirming.edit.confirm.n}
+          onSave={(label, pw) => {
+            secretRef.current = pw;
+            decide(confirming.cardId, { kind: 'confirm', at: Date.now(), label });
+          }}
+          onCancel={() => {
+            secretRef.current = '';
+            decide(confirming.cardId, { kind: 'cancel' });
+            requestAnimationFrame(() => input.current?.focus());
+          }}
+        />
+      )}
+      {confirming?.edit?.confirm && confirming.edit.confirm.kind !== 'set_password' && editor.demo && (
         <AgentConfirm
           key={confirming.cardId}
           spec={confirming.edit.confirm}

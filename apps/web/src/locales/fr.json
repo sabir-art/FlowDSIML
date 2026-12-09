@@ -7247,7 +7247,8 @@
         "steps_other": "{{count}} étapes",
         "bubbles_one": "{{count}} bulle",
         "bubbles_other": "{{count}} bulles",
-        "demo": "Démo"
+        "demo": "Démo",
+        "access": "Accès"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7350,7 +7351,10 @@
         "delete_questions_one": "Question supprimée",
         "delete_questions_other": "Questions supprimées",
         "publish_demo": "Publication lancée",
-        "unpublish_demo": "Démo dépubliée"
+        "unpublish_demo": "Démo dépubliée",
+        "set_access_mode": "Accès modifié",
+        "set_allowed_domains": "Domaines autorisés modifiés",
+        "set_password": "Mot de passe enregistré"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7413,7 +7417,10 @@
       "refusedNote": "Rien n’a été supprimé.",
       "refused": {
         "publish_demo": "Rien n’a été publié.",
-        "unpublish_demo": "La démo reste en ligne."
+        "unpublish_demo": "La démo reste en ligne.",
+        "set_access_mode": "L’accès n’a pas changé.",
+        "set_allowed_domains": "Les domaines n’ont pas changé.",
+        "set_password": "Aucun mot de passe n’a été enregistré."
       }
     },
     "history": {
@@ -7443,7 +7450,10 @@
       "delete_questions_one": "Question supprimée",
       "delete_questions_other": "Questions supprimées",
       "publish_demo": "Publication lancée",
-      "unpublish_demo": "Démo dépubliée"
+      "unpublish_demo": "Démo dépubliée",
+      "set_access_mode": "Accès modifié",
+      "set_allowed_domains": "Domaines autorisés modifiés",
+      "set_password": "Mot de passe enregistré"
     },
     "note": {
       "NETWORK": {
@@ -7544,6 +7554,33 @@
         "title": "Dépublier « {{title}} » ?",
         "confirm": "Dépublier",
         "body": "Le lien affichera « Démo indisponible » jusqu’à la prochaine publication."
+      },
+      "set_access_mode": {
+        "title": "Passer l’accès à « {{mode}} » ?",
+        "confirm": "Changer l’accès",
+        "body": {
+          "link": "Toute personne qui a le lien pourra voir la démo, sans s’identifier.",
+          "domain": "Les personnes qui ont le lien devront confirmer une adresse d’un domaine autorisé."
+        }
+      },
+      "set_allowed_domains": {
+        "title_one": "Autoriser {{count}} domaine ?",
+        "title_other": "Autoriser {{count}} domaines ?",
+        "confirm_one": "Autoriser {{count}} domaine",
+        "confirm_other": "Autoriser {{count}} domaines",
+        "item": "{{text}}",
+        "itemBare": "{{text}}",
+        "body": "Les adresses de ces domaines pourront ouvrir la démo quand l’accès est « Par domaine e-mail »."
+      },
+      "set_password": {
+        "title": "Protéger la démo par un mot de passe ?",
+        "titleChange": "Changer le mot de passe de la démo ?",
+        "body": "L’accès passera à « Avec un mot de passe ». Tapez-le vous-même : l’assistant ne le voit pas et ne le garde pas.",
+        "changeNote": "L’ancien mot de passe ne marchera plus.",
+        "field": "Mot de passe",
+        "placeholder": "8 caractères au moins",
+        "help": "8 caractères au moins.",
+        "confirm": "Enregistrer le mot de passe"
       }
     }
   },

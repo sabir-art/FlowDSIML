@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Rocket, Trash2 } from 'lucide-react';
+import { Lock, Rocket, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec } from './agentEdits';
 import { quizAttemptsCount } from './api';
@@ -36,35 +36,45 @@ export function AgentConfirm({
 
   const k = `agent.confirm.${spec.kind}`;
   const one = spec.count === 1;
-  const params = { count: spec.count, n: spec.n ?? 0, title: spec.title ?? '' };
+  const params = {
+    count: spec.count,
+    n: spec.n ?? 0,
+    title: spec.title ?? '',
+    mode: spec.mode ? t(`access.mode.${spec.mode}`) : '',
+  };
   const title = t(`${k}.${one && spec.kind === 'delete_questions' ? 'titleOne' : 'title'}`, params);
   const label = t(`${k}.${one && spec.kind === 'delete_questions' ? 'confirmOne' : 'confirm'}`, params);
   // Publier, dépublier (C2) : tuile fusée, bouton principal (pas danger), sans liste
   const publishing = spec.kind === 'publish_demo' || spec.kind === 'unpublish_demo';
+  // Accès (C3) : tuile cadenas, bouton principal nommé par le verbe (« Changer l'accès », « Autoriser 2 domaines »)
+  const access = spec.kind === 'set_access_mode' || spec.kind === 'set_allowed_domains';
   return (
     <ConfirmDialog
       open
-      danger={!publishing}
-      icon={publishing ? <Rocket /> : <Trash2 />}
+      danger={!publishing && !access}
+      icon={publishing ? <Rocket /> : access ? <Lock /> : <Trash2 />}
       title={title}
       confirmLabel={label}
       body={
         <>
-          {!publishing && spec.kind !== 'delete_chapter' && (spec.kind !== 'delete_questions' || !one) && (
-            <ul className="ai-cf-list">
-              {spec.items.map((x, i) => (
-                <li key={i}>
-                  {t(`${k}.item${x.text ? '' : 'Bare'}`, { n: x.n, b: x.b ?? 0, text: x.text })}
-                </li>
-              ))}
-            </ul>
-          )}
+          {!publishing &&
+            spec.kind !== 'set_access_mode' &&
+            spec.kind !== 'delete_chapter' &&
+            (spec.kind !== 'delete_questions' || !one) && (
+              <ul className="ai-cf-list">
+                {spec.items.map((x, i) => (
+                  <li key={i}>
+                    {t(`${k}.item${x.text ? '' : 'Bare'}`, { n: x.n, b: x.b ?? 0, text: x.text })}
+                  </li>
+                ))}
+              </ul>
+            )}
           {spec.kind === 'delete_questions' ? (
             answers === null ? null : (
               <p>{t(`${k}.body`, { count: answers })}</p>
             )
           ) : (
-            <p>{t(`${k}.body`, params)}</p>
+            <p>{t(spec.kind === 'set_access_mode' ? `${k}.body.${spec.mode}` : `${k}.body`, params)}</p>
           )}
         </>
       }
