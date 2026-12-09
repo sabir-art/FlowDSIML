@@ -86,7 +86,7 @@
 ### 2.4 Ajouter une étape depuis une autre démo
 
 - **Menu « Ajouter une étape »** : nouvelle entrée « Depuis une autre démo… » (`Layers`), après « Importer une image ».
-- **Modale « Ajouter des étapes depuis une démo »** (640 px) :
+- **Modale « Ajouter des étapes depuis une démo »** (720 px, comme la maquette `maquettes/refonte/lot3-editeur/depuis-demo-*-1440.html` du 23/11, qui fait foi) :
   - à gauche, la liste des démos de l'espace (recherche, 40 px par ligne) ;
   - à droite, les vignettes de la démo choisie, en grille de 3, à cocher ;
   - pied : « {{n}} étapes sélectionnées », Annuler, puis « Ajouter les étapes ».
