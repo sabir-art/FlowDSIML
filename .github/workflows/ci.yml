@@ -750,6 +750,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-acces.e2e.cjs | tee /tmp/e2e-agent-acces.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-acces.log
+      - name: Seuil des 25 de l'agent AGENT-01 C5 (25 appliqués directement, 26 avec la fenêtre, Tout annuler)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-seuil.e2e.cjs | tee /tmp/e2e-agent-seuil.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-seuil.log
       - name: Largeur du panneau de l'assistant AGENT-01 A1b (poignée, clavier, 1 440, 1 280 et 1 024 px)
         if: always()
         run: |
