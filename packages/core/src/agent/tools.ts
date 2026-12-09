@@ -105,6 +105,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'unpublish_demo',
   // C4 : voix off, quota mensuel en secondes (durée estimée et temps restant dans la fenêtre)
   'generate_voice',
+  // Outils reportés, lot 4 : lien de partage créé après le clic, montré dans la carte seule
+  'create_share_link',
 ]);
 
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
@@ -894,9 +896,9 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'create_share_link',
     zone: 'share',
     base: 'C',
-    status: 'later',
-    path: 'share.links',
-    description: 'Crée un lien de partage.',
+    status: 'ready',
+    description:
+      'Crée un lien de partage de la démo, après la confirmation de la personne (nom facultatif). Tu ne reçois jamais le lien : écris seulement « Le lien est dans la carte ci-dessus. », sans jamais inventer d’adresse.',
     schema: obj({ label: text('Nom du lien', 80) }),
   }),
   tool({
