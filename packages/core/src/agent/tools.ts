@@ -74,6 +74,12 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_crop',
   'set_link',
   'unlink',
+  // A3d : quiz, voix et design (translate_texts reporté : set_texts traduit déjà)
+  'add_questions',
+  'set_question',
+  'set_voice_script',
+  'set_voice_settings',
+  'set_theme',
 ]);
 
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
@@ -576,7 +582,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'M',
     status: 'ready',
     countField: 'questions',
-    description: 'Ajoute des questions au quiz.',
+    description:
+      'Ajoute des questions à choix unique au quiz de la démo (`correct` : numéro de la bonne réponse, 0 en premier).',
     schema: obj(
       {
         questions: list(
@@ -599,7 +606,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.quiz_form',
     base: 'M',
     status: 'ready',
-    description: 'Modifie une question.',
+    description: 'Modifie l’énoncé d’une question du quiz.',
     schema: obj({ question: id('question'), text: text('Question', 500) }, ['question']),
   }),
   tool({
@@ -650,7 +657,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.voice',
     base: 'M',
     status: 'ready',
-    description: 'Script de la voix off d’une étape.',
+    description:
+      'Script de la voix off d’une étape (texte lu à la prochaine génération ; la piste actuelle ne change pas).',
     schema: obj({ step: stepId, script: text('Script') }, ['step', 'script']),
   }),
   tool({
@@ -658,12 +666,13 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.voice',
     base: 'M',
     status: 'ready',
-    description: 'Voix, vitesse, lecture automatique, sous-titres.',
+    description:
+      'Voix off de toute la démo : sous-titres par défaut, lecteur (bulle, barre, orbe), affichage et place de l’orbe.',
     schema: obj({
-      voice: id('voix'),
-      speed: { type: 'number', minimum: 0.5, maximum: 2 },
-      autoplay: { type: 'boolean' },
       captions: { type: 'boolean' },
+      player: { type: 'string', enum: ['bubble', 'bar', 'orb'] },
+      orbLook: { type: 'string', enum: ['medallion', 'aura', 'pearl'] },
+      orbPlace: { type: 'string', enum: ['auto', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] },
     }),
   }),
   tool({
@@ -687,7 +696,10 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'translate_texts',
     zone: 'editor.voice',
     base: 'M',
-    status: 'ready',
+    // Reporté (A3d) : l'agent traduit déjà avec set_texts (aperçu, annulation) ; la traduction complète passe par
+    // la fenêtre Traduire, qui a son coût et sa langue
+    status: 'later',
+    path: 'editor.translate',
     countField: 'items',
     description: 'Traduit une sélection de textes.',
     schema: obj(
@@ -747,11 +759,12 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.design',
     base: 'M',
     status: 'ready',
-    description: 'Thème de cette démo (couleurs, police, style des bulles).',
+    description:
+      'Thème de cette démo : couleur principale, couleur des points d’intérêt (#rrggbb), arrondi des bulles (0 à 32 px).',
     schema: obj({
       primary: text('Couleur #rrggbb', 7),
-      font: id('police'),
-      bubbleStyle: { type: 'string', enum: ['default', 'tag', 'arrow'] },
+      hotspot: text('Couleur #rrggbb', 7),
+      radius: { type: 'integer', minimum: 0, maximum: 32 },
     }),
   }),
   tool({

@@ -1109,7 +1109,7 @@
       "base": "M",
       "status": "ready",
       "countField": "questions",
-      "description": "Ajoute des questions au quiz.",
+      "description": "Ajoute des questions à choix unique au quiz de la démo (`correct` : numéro de la bonne réponse, 0 en premier).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1162,7 +1162,7 @@
       "zone": "editor.quiz_form",
       "base": "M",
       "status": "ready",
-      "description": "Modifie une question.",
+      "description": "Modifie l’énoncé d’une question du quiz.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1286,7 +1286,7 @@
       "zone": "editor.voice",
       "base": "M",
       "status": "ready",
-      "description": "Script de la voix off d’une étape.",
+      "description": "Script de la voix off d’une étape (texte lu à la prochaine génération ; la piste actuelle ne change pas).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1313,25 +1313,38 @@
       "zone": "editor.voice",
       "base": "M",
       "status": "ready",
-      "description": "Voix, vitesse, lecture automatique, sous-titres.",
+      "description": "Voix off de toute la démo : sous-titres par défaut, lecteur (bulle, barre, orbe), affichage et place de l’orbe.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "voice": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "voix"
-          },
-          "speed": {
-            "type": "number",
-            "minimum": 0.5,
-            "maximum": 2
-          },
-          "autoplay": {
-            "type": "boolean"
-          },
           "captions": {
             "type": "boolean"
+          },
+          "player": {
+            "type": "string",
+            "enum": [
+              "bubble",
+              "bar",
+              "orb"
+            ]
+          },
+          "orbLook": {
+            "type": "string",
+            "enum": [
+              "medallion",
+              "aura",
+              "pearl"
+            ]
+          },
+          "orbPlace": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "top-left",
+              "top-right",
+              "bottom-left",
+              "bottom-right"
+            ]
           }
         },
         "required": [],
@@ -1391,7 +1404,7 @@
       "name": "translate_texts",
       "zone": "editor.voice",
       "base": "M",
-      "status": "ready",
+      "status": "later",
       "countField": "items",
       "description": "Traduit une sélection de textes.",
       "input_schema": {
@@ -1561,7 +1574,7 @@
       "zone": "editor.design",
       "base": "M",
       "status": "ready",
-      "description": "Thème de cette démo (couleurs, police, style des bulles).",
+      "description": "Thème de cette démo : couleur principale, couleur des points d’intérêt (#rrggbb), arrondi des bulles (0 à 32 px).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1570,18 +1583,15 @@
             "maxLength": 7,
             "description": "Couleur #rrggbb"
           },
-          "font": {
+          "hotspot": {
             "type": "string",
-            "maxLength": 64,
-            "description": "police"
+            "maxLength": 7,
+            "description": "Couleur #rrggbb"
           },
-          "bubbleStyle": {
-            "type": "string",
-            "enum": [
-              "default",
-              "tag",
-              "arrow"
-            ]
+          "radius": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
           }
         },
         "required": [],
@@ -1803,6 +1813,7 @@
   ],
   "shippedM": [
     "add_chapter",
+    "add_questions",
     "add_step",
     "move_steps",
     "set_chapter",
@@ -1810,8 +1821,12 @@
     "set_cta",
     "set_hotspot",
     "set_link",
+    "set_question",
     "set_step",
     "set_texts",
+    "set_theme",
+    "set_voice_script",
+    "set_voice_settings",
     "set_zoom",
     "unlink"
   ],
@@ -1858,7 +1873,6 @@
       "set_voice_script",
       "set_voice_settings",
       "set_zoom",
-      "translate_texts",
       "unlink",
       "unpublish_demo"
     ],
@@ -1904,7 +1918,6 @@
       "set_voice_script",
       "set_voice_settings",
       "set_zoom",
-      "translate_texts",
       "unlink",
       "unpublish_demo"
     ],
