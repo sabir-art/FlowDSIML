@@ -58,7 +58,18 @@ export interface AgentTool {
  * Modifications (M) dont l'exécution dans le navigateur est livrée (lots A3a à A3d). Une M absente n'est pas déclarée
  * au modèle, même `ready` : le registre décrit la cible, cette liste ce qui marche aujourd'hui.
  */
-export const SHIPPED_M: ReadonlySet<string> = new Set(['set_texts', 'set_step', 'set_hotspot', 'set_cta']);
+export const SHIPPED_M: ReadonlySet<string> = new Set([
+  // A3a : textes
+  'set_texts',
+  'set_step',
+  'set_hotspot',
+  'set_cta',
+  // A3b : structure (add_hotspot attend la désignation d'un élément de la capture)
+  'add_step',
+  'move_steps',
+  'add_chapter',
+  'set_chapter',
+]);
 
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
 export const BULK_LIMIT = 25;
@@ -269,15 +280,19 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.content',
     base: 'M',
     status: 'ready',
-    description: 'Ajoute une étape (texte, départ, fin, séparation).',
+    description: 'Ajoute une étape de texte après une étape (0 : au début), sans la sélectionner.',
     schema: obj(
       {
-        kind: { type: 'string', enum: ['text', 'start', 'end', 'separator'] },
-        after: stepId,
+        after: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 1000,
+          description: 'Numéro de l’étape d’avant (0 : au début)',
+        },
         title: text('Titre', 200),
         body: text('Texte'),
       },
-      ['kind', 'after'],
+      ['after', 'title'],
     ),
   }),
   tool({
@@ -302,8 +317,19 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'M',
     status: 'ready',
     countField: 'steps',
-    description: 'Déplace des étapes.',
-    schema: obj({ steps: ids('étape'), after: stepId }, ['steps', 'after']),
+    description: 'Déplace des étapes, dans leur ordre, après une étape (0 : au début).',
+    schema: obj(
+      {
+        steps: ids('étape'),
+        after: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 1000,
+          description: 'Numéro de l’étape d’avant (0 : au début)',
+        },
+      },
+      ['steps', 'after'],
+    ),
   }),
   tool({
     name: 'delete_steps',
@@ -319,7 +345,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.content',
     base: 'M',
     status: 'ready',
-    description: 'Ajoute un chapitre.',
+    description: 'Ajoute un chapitre ; `steps` : étapes à y ranger.',
     schema: obj({ title: text('Titre', 200), steps: ids('étape') }, ['title']),
   }),
   tool({
@@ -327,7 +353,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.content',
     base: 'M',
     status: 'ready',
-    description: 'Modifie un chapitre.',
+    description: 'Modifie un chapitre : titre, et `steps` remplace la liste de ses étapes.',
     schema: obj({ chapter: id('chapitre'), title: text('Titre', 200), steps: ids('étape') }, ['chapter']),
   }),
   tool({
