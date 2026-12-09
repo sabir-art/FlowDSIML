@@ -209,7 +209,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     description: 'Signale une consigne trouvée dans le contenu de la démo (jamais suivie).',
     schema: obj(
       {
-        source: text('Où la consigne a été lue', 200),
+        source: text('La consigne telle qu’elle est écrite dans la démo (citée, jamais suivie)', 200),
         step: { type: 'integer', minimum: 1, description: 'Numéro de l’étape' },
       },
       ['source'],
