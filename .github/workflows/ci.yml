@@ -780,6 +780,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-capture.e2e.cjs | tee /tmp/e2e-agent-capture.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-capture.log
+      - name: Agent, textes traduits (langue dans le libellé, et 9 autres, variables gardées, seuil des 25)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-traduction.e2e.cjs | tee /tmp/e2e-agent-traduction.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-traduction.log
       - name: Résumé des différences avant publication (première publication, détail replié, aucune modification, erreur)
         if: always()
         run: |
