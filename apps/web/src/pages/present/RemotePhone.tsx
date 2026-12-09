@@ -190,14 +190,14 @@ export function RemotePhone() {
 
   if (phase === 'ended')
     return (
-      <main className="rmp rmp-center" id="main">
+      <main className="rmp rmp-center" id="main" data-theme="dark">
         <h1>{t('present.t.title')}</h1>
         <p role="status">{t('present.t.ended')}</p>
       </main>
     );
   if (phase !== 'on' || !data)
     return (
-      <main className="rmp rmp-center" id="main">
+      <main className="rmp rmp-center" id="main" data-theme="dark">
         <h1>{t('present.t.title')}</h1>
         <form onSubmit={submit} className="rmp-form" noValidate>
           <label htmlFor="rmp-code">{t('present.t.code')}</label>
@@ -243,7 +243,7 @@ export function RemotePhone() {
   const disabled = !online || !live;
 
   return (
-    <main className="rmp" id="main">
+    <main className="rmp" id="main" data-theme="dark">
       {!online && (
         <p className="rmp-lost" role="alert">
           <WifiOff aria-hidden="true" />

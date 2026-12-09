@@ -84,6 +84,31 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   phone.on('pageerror', (e) => errors.push(`phone: ${e.message}`));
   await install(phone, state);
   await phone.setViewportSize({ width: 390, height: 844 });
+  // RADIUS-01 : la télécommande reste sombre dans les deux thèmes ; « Se connecter » (primaire) lisible, ≥ 4,5:1
+  for (const th of ['light', 'dark']) {
+    const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: th });
+    await c2.addInitScript((t) => localStorage.setItem('fd.theme', t), th);
+    const p2 = await c2.newPage();
+    await install(p2, state);
+    await p2.goto(`${BASE}/#/t`);
+    const ratio = await p2.getByRole('button', { name: 'Se connecter' }).evaluate((el) => {
+      const rgb = (s) =>
+        s
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number);
+      const lum = ([r, g, bl]) => {
+        const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl);
+      };
+      const cs = getComputedStyle(el);
+      const [l1, l2] = [lum(rgb(cs.color)), lum(rgb(cs.backgroundColor))].sort((x, y) => y - x);
+      return (l1 + 0.05) / (l2 + 0.05);
+    });
+    ok(ratio >= 4.5, `télécommande (${th}) : « Se connecter » contraste ${ratio.toFixed(2)} ≥ 4,5`);
+    if (SHOTS) await p2.screenshot({ path: `${SHOTS}/telecommande-connexion-${th}.png` });
+    await c2.close();
+  }
   // Code incorrect saisi à la main
   await phone.goto(`${BASE}/#/t`);
   await phone.getByLabel('Code à 8 chiffres').fill('11112222');
