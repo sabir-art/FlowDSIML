@@ -1923,3 +1923,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   - capture image : l'élément cliqué à la capture (`element_meta`), seul élément connu ;
   - page HTML : un élément repéré à la capture (`html_meta.links`), désigné par son sélecteur.
 - La liste des autres éléments visibles d'une capture image n'existe pas : option (b), en dette.
+- **Page HTML** : la bulle suit l'élément par son sélecteur ; sa boîte de secours est vide (0), jamais une position
+  devinée. Pas de vignette entourée pour une page HTML : sa boîte n'est pas connue avant l'affichage.
+- **Libellé « En attente »** : à l'infinitif pour les outils reportés (« Ajouter une bulle »), comme la spec le demande ;
+  les autres modifications gardent leur libellé.
