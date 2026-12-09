@@ -273,6 +273,17 @@
 .fd-cgrip.is-drag .fd-cgrip__sep::after {
   background: var(--fd-color-primary);
 }
+/* Audit clavier, séparateur (UX, suivi 0b42bc66) : au focus, une seule ligne de 4 px à la couleur du focus, centrée
+   sur la colonne de 12 px (2 px au survol et au glissement) ; plus de trait intérieur. .mk en tête : la règle
+   commune .mk :focus-visible:not(…) (maquette.css) est plus précise que la classe seule */
+.mk .fd-cgrip__sep:focus-visible {
+  box-shadow: none;
+}
+.fd-cgrip__sep:focus-visible::after {
+  left: 4px;
+  width: 4px;
+  background: var(--fd-color-focus);
+}
 .fd-cgrip__btn {
   position: relative;
   flex: none;
