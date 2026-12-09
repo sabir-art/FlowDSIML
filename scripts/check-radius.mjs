@@ -3,8 +3,9 @@
  * Contrôle CI RADIUS-01 §3 (docs/ux/specs/radius-01.md) : les rayons de l'application passent par les jetons
  * de famille (--fd-radius-control, -control-sm, -tag, -detail, -surface, -overlay, -round).
  * Échoue sur :
- *  1. un border-radius à valeur littérale (px, rem, %) dans apps/web/src, hors `0` et hors `50 %` (famille Rond :
- *     avatars, points, interrupteurs), sauf exception listée avec sa raison dans scripts/rayons-exceptions.json ;
+ *  1. un border-radius à valeur littérale (px, rem, %) dans apps/web/src et packages/ui/src (hors tokens.css),
+ *     hors `0` et hors `50 %` (famille Rond : avatars, points, interrupteurs), sauf exception listée avec sa raison
+ *     dans scripts/rayons-exceptions.json ;
  *  2. un sélecteur de contrôle (.fd-btn, .fd-input, .fd-sel, .btn, .input, .select, .textarea, .segmented, .fd-tabs,
  *     .stg-search, .stg-group, toute classe en « -btn ») dont le rayon n'est pas var(--fd-radius-control) ou
  *     var(--fd-radius-control-sm), sauf exception listée.
@@ -16,8 +17,9 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const ROOTS = ['apps/web/src'];
-const SKIP = new Set(['node_modules', 'dist']);
+export const ROOTS = ['apps/web/src', 'packages/ui/src'];
+// tokens.css définit les jetons : ses valeurs sont la source, pas un écart.
+const SKIP = new Set(['node_modules', 'dist', 'tokens.css']);
 
 // ---------- Analyse d'une feuille ----------
 
