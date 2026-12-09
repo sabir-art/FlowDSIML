@@ -9,6 +9,7 @@ const steps = [
     demo_id: 'src',
     image_path: 'ws/src/b.png',
     voice_path: 'ws/src/b.mp3',
+    html_live_path: 'ws/src/b-vivant.html',
     options: { rulesElse: { type: 'goto', stepId: 'z' } },
   },
 ] as unknown as StepRow[];
@@ -62,6 +63,9 @@ describe('P1-2 : copie des étapes, tout ou rien', () => {
       action: { type: 'goto', stepId: 'u2' },
     });
     expect(r.relinked).toBe(1);
+    // Page vivante : l'enregistrement ne suit pas (copie inerte), et c'est compté pour le toast
+    expect(r.inert).toBe(1);
+    expect(r.steps[1]).toMatchObject({ html_live_path: null });
   });
   it.each(['copy', 'steps', 'spots'] as const)(
     'échec (%s) : rien ne reste, ni étape ni fichier',

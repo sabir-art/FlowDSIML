@@ -1156,6 +1156,8 @@
       "done_other": "{{count}} étapes ajoutées.",
       "relinked_one": "{{count}} lien de la suite du parcours va maintenant à l’étape suivante.",
       "relinked_other": "{{count}} liens de la suite du parcours vont maintenant à l’étape suivante.",
+      "inert_one": "{{count}} page vivante est copiée en image fixe.",
+      "inert_other": "{{count}} pages vivantes sont copiées en images fixes.",
       "noSteps": "Aucune étape",
       "archived": "Archivée"
     },

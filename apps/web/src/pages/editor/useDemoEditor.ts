@@ -1096,7 +1096,7 @@ export function useDemoEditor(demoId: string) {
           next.splice(afterIndex + 1, 0, ...r.steps);
           await signImages(r.steps);
           await persistOrder(next);
-          return { count: r.steps.length, relinked: r.relinked };
+          return { count: r.steps.length, relinked: r.relinked, inert: r.inert };
         }),
 
       moveStep: (from: number, to: number) => run(() => persistOrder(moveItem(steps, from, to))),

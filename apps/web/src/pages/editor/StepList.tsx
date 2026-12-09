@@ -138,8 +138,13 @@ export function StepList({
     }
     onSelect(current + 1);
     // Un seul toast, en succès (spec 3b52e6c6) : les liens remis sont ajoutés à la suite, sans alerte
-    const done = t('editor.import.done', { count: r.count });
-    toast(r.relinked ? `${done} ${t('editor.import.relinked', { count: r.relinked })}` : done);
+    toast(
+      [
+        t('editor.import.done', { count: r.count }),
+        ...(r.relinked ? [t('editor.import.relinked', { count: r.relinked })] : []),
+        ...(r.inert ? [t('editor.import.inert', { count: r.inert })] : []),
+      ].join(' '),
+    );
   };
   /** Index après lequel insérer l'image choisie depuis « Capturer de nouvelles étapes ». */
   const importAfter = useRef<number | undefined>(undefined);
@@ -169,12 +174,15 @@ export function StepList({
     if (!made) return;
     onSelect(i + 1);
     setAnnounce(t('editor.stepMenu.pasted', { n: i + 2 }));
+    // Une page vivante (Sandbox v2) collée devient une image fixe : on le dit (recette UX P1-2)
+    if (c.step.html_live_path) toast(t('editor.import.inert', { count: 1 }));
   };
   const duplicateStep = async (s: StepRow, i: number) => {
     const made = await editor.pasteStep(snapshot(s), i);
     if (!made) return;
     onSelect(i + 1);
     setAnnounce(t('editor.stepMenu.duplicated', { n: i + 2 }));
+    if (s.html_live_path) toast(t('editor.import.inert', { count: 1 }));
   };
   /** Suppression sans confirmation : elle s'annule depuis le toast pendant 6 s. */
   const removeStep = async (s: StepRow, i: number) => {
