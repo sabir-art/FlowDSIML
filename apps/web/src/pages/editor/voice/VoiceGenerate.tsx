@@ -71,7 +71,7 @@ export function VoiceGenerate({
 }) {
   const { t, i18n } = useTranslation();
   const at = useAudioText();
-  const { status } = useAiStatus(ws);
+  const { status, ready: statusReady } = useAiStatus(ws);
   // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Générer » et l'aperçu restent actifs et
   // ouvrent « Limite atteinte »
   const quotaGate = useAiQuotaGate(status);
@@ -131,8 +131,10 @@ export function VoiceGenerate({
     const raw = req?.text ?? txt;
     const said = withDefaults(raw, variables);
     const who = req?.voice ?? voice;
-    if (quotaGate.gate('voice')) return;
-    const blocked = at.block('voice', status);
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await statusReady();
+    if (quotaGate.gate('voice', s)) return;
+    const blocked = at.block('voice', s);
     if (blocked) {
       setMessage(blocked);
       return setPhase('error');
@@ -177,8 +179,9 @@ export function VoiceGenerate({
   /** L62 §1.4 : aperçu au clic ; un nouvel appel seulement si le texte, la langue ou la voix ont changé. */
   const preview = async (): Promise<string | null> => {
     if (pvNow) return pvNow.url;
-    if (quotaGate.gate('voice')) return null;
-    const blocked = at.block('voice', status);
+    const s = await statusReady();
+    if (quotaGate.gate('voice', s)) return null;
+    const blocked = at.block('voice', s);
     if (blocked) {
       setMessage(blocked);
       setPhase('error');

@@ -169,7 +169,7 @@ export function GenerateDialog({
   const toast = useToast();
   const navigate = useNavigate();
   const blockText = useBlockText();
-  const { status } = useAiStatus(ws);
+  const { status, ready } = useAiStatus(ws);
   // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
   const quotaGate = useAiQuotaGate(status);
   const ref = useRef<HTMLDialogElement>(null);
@@ -220,10 +220,12 @@ export function GenerateDialog({
   }, [source, pages, ws, t]);
 
   const generate = async () => {
-    if (quotaGate.gate('generate')) return;
-    const b = aiBlock(status, 'generate');
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await ready();
+    if (quotaGate.gate('generate', s)) return;
+    const b = aiBlock(s, 'generate');
     if (b) {
-      setMessage(blockText(b, status));
+      setMessage(blockText(b, s));
       return setPhase('blocked');
     }
     ctrl.current?.abort();
@@ -255,11 +257,11 @@ export function GenerateDialog({
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
-        quotaGate.show('generate', e.renewsOn);
+        quotaGate.show('generate', e.renewsOn, undefined, s);
         return setPhase('input');
       }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
-        setMessage(blockText('userQuota', status));
+        setMessage(blockText('userQuota', s));
         return setPhase('blocked');
       }
       setPhase('error');

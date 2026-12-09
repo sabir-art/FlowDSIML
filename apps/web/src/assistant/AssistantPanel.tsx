@@ -72,7 +72,7 @@ function ClassicAssistant({
   const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
   const toast = useToast();
   const blockText = useBlockText();
-  const { status } = useAiStatus(ws);
+  const { status, ready } = useAiStatus(ws);
   const quotaGate = useAiQuotaGate(status);
   const lang = asSettings(editor.demo!.settings).locale ?? 'fr';
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -149,18 +149,20 @@ function ClassicAssistant({
     );
 
   const send = async (text: string) => {
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await ready();
     const q = text.trim();
     if (!q || busy) return;
     // L48-B §5 : quota du mois épuisé, « Limite atteinte » ; la demande reste dans le champ
-    if (quotaGate.gate('assistant')) return;
-    const b = aiBlock(status, 'assistant');
+    if (quotaGate.gate('assistant', s)) return;
+    const b = aiBlock(s, 'assistant');
     const history = [...msgs, { role: 'user', text: q } as Msg];
     setMsgs(history);
     setDraft('');
     input.current?.focus();
     if (b) {
       orbTo('error');
-      return setMsgs((m) => [...m, { role: 'error', text: blockText(b, status) }]);
+      return setMsgs((m) => [...m, { role: 'error', text: blockText(b, s) }]);
     }
     const fields = demoFields(editor);
     const nOf = new Map(fields.map((f) => [f.id, f.n]));
@@ -207,12 +209,12 @@ function ClassicAssistant({
       if (e instanceof AiRequestError && e.code === 'ABORTED') return orbTo('stopped');
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
         orbTo('stopped');
-        return quotaGate.show('assistant', e.renewsOn);
+        return quotaGate.show('assistant', e.renewsOn, undefined, s);
       }
       orbTo('error');
       const msg =
         e instanceof AiRequestError && e.code === 'AI_QUOTA_USER'
-          ? blockText('userQuota', status)
+          ? blockText('userQuota', s)
           : e instanceof AiRequestError && e.code === 'UNAVAILABLE'
             ? blockText('unavailable', status)
             : e instanceof AiRequestError && (e.code === 'EFFORT' || e.code === 'EFFORT_MODEL')

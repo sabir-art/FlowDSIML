@@ -43,7 +43,7 @@ export function AiDataset({
 }) {
   const { t } = useTranslation();
   const blockText = useBlockText();
-  const { status } = useAiStatus(ws);
+  const { status, ready } = useAiStatus(ws);
   // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
   const quotaGate = useAiQuotaGate(status);
   const [desc, setDesc] = useState('');
@@ -55,15 +55,17 @@ export function AiDataset({
   useEffect(() => () => ctrl.current?.abort(), []);
 
   const generate = async () => {
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await ready();
     const columns = parseColumns(desc);
     if (columns.some(personalHeader)) {
       setMessage(t('ai.dataset.personal'));
       return setPhase('blocked');
     }
-    if (quotaGate.gate('dataset')) return;
-    const b = aiBlock(status, 'dataset');
+    if (quotaGate.gate('dataset', s)) return;
+    const b = aiBlock(s, 'dataset');
     if (b) {
-      setMessage(blockText(b, status));
+      setMessage(blockText(b, s));
       return setPhase('blocked');
     }
     ctrl.current?.abort();
@@ -95,11 +97,11 @@ export function AiDataset({
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
-        quotaGate.show('dataset', e.renewsOn);
+        quotaGate.show('dataset', e.renewsOn, undefined, s);
         return setPhase('input');
       }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
-        setMessage(blockText('userQuota', status));
+        setMessage(blockText('userQuota', s));
         return setPhase('blocked');
       }
       setPhase('error');

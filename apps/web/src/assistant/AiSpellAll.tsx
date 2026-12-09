@@ -28,7 +28,7 @@ export function AiSpellAll({
   const { t } = useTranslation();
   const toast = useToast();
   const blockText = useBlockText();
-  const { status } = useAiStatus(ws);
+  const { status, ready } = useAiStatus(ws);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [state, setState] = useState<'busy' | 'ready' | 'error' | 'blocked'>('busy');
   const [message, setMessage] = useState('');
@@ -43,9 +43,11 @@ export function AiSpellAll({
   );
 
   const run = async () => {
-    const b = aiBlock(status, 'write');
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await ready();
+    const b = aiBlock(s, 'write');
     if (b) {
-      setMessage(blockText(b, status));
+      setMessage(blockText(b, s));
       return setState('blocked');
     }
     ctrl.current?.abort();

@@ -144,9 +144,7 @@ export function SuggestionsPanel({
   const { t } = useTranslation();
   const toast = useToast();
   const blockText = useBlockText();
-  const { status, error: statusError } = useAiStatus(ws);
-  // Statut de l'IA en cours de chargement : sans lui, l'analyse se croirait « désactivée » ; on attend
-  const statusLoading = !status && !statusError;
+  const { status, ready } = useAiStatus(ws);
   // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
   const quotaGate = useAiQuotaGate(status);
   const lang = asSettings(editor.demo!.settings).locale ?? 'fr';
@@ -176,10 +174,12 @@ export function SuggestionsPanel({
   const fields = () => demoTexts(editor);
 
   const analyse = async () => {
-    if (quotaGate.gate('suggest')) return;
-    const b = aiBlock(status, 'suggest');
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await ready();
+    if (quotaGate.gate('suggest', s)) return;
+    const b = aiBlock(s, 'suggest');
     if (b) {
-      setMessage(blockText(b, status));
+      setMessage(blockText(b, s));
       return setPhase('blocked');
     }
     const all = fields();
@@ -206,11 +206,11 @@ export function SuggestionsPanel({
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('idle');
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
-        quotaGate.show('suggest', e.renewsOn);
+        quotaGate.show('suggest', e.renewsOn, undefined, s);
         return setPhase('idle');
       }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
-        setMessage(blockText('userQuota', status));
+        setMessage(blockText('userQuota', s));
         return setPhase('blocked');
       }
       setPhase('error');
@@ -275,7 +275,7 @@ export function SuggestionsPanel({
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => void analyse()}
-            disabled={phase === 'busy' || statusLoading}
+            disabled={phase === 'busy'}
           >
             <RefreshCw aria-hidden="true" />
             {list ? t('ai.suggest.again') : t('ai.suggest.analyse')}

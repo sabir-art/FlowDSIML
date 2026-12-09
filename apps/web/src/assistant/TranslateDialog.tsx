@@ -52,9 +52,7 @@ export function TranslateDialog({
   const toast = useToast();
   const navigate = useNavigate();
   const blockText = useBlockText();
-  const { status, error: statusError } = useAiStatus(ws);
-  // Statut de l'IA en cours de chargement : sans lui, la traduction se croirait « désactivée » ; on attend
-  const statusLoading = !status && !statusError;
+  const { status, ready } = useAiStatus(ws);
   // Décision UX du 02/12 (L48-B §5) : quota du mois épuisé, « Limite atteinte »
   const quotaGate = useAiQuotaGate(status);
   const demo = editor.demo!;
@@ -110,10 +108,12 @@ export function TranslateDialog({
   }, [demo.title, editor.steps, editor.hotspots, t]);
 
   const prepare = async () => {
-    if (quotaGate.gate('translate')) return;
-    const b = aiBlock(status, 'translate');
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await ready();
+    if (quotaGate.gate('translate', s)) return;
+    const b = aiBlock(s, 'translate');
     if (b) {
-      setMessage(blockText(b, status));
+      setMessage(blockText(b, s));
       return setPhase('blocked');
     }
     ctrl.current?.abort();
@@ -143,7 +143,7 @@ export function TranslateDialog({
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('choose');
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
-        quotaGate.show('translate', e.renewsOn);
+        quotaGate.show('translate', e.renewsOn, undefined, s);
         return setPhase('choose');
       }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER') {
@@ -376,7 +376,7 @@ export function TranslateDialog({
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={phase === 'busy' || !fields.length || statusLoading}
+                disabled={phase === 'busy' || !fields.length}
                 onClick={() => void prepare()}
               >
                 {phase === 'error' ? t('ai.retry') : t('ai.translate.prepare')}
