@@ -289,7 +289,7 @@
   min-width: 180px;
   max-width: min(320px, calc(100vw - 16px));
   padding: var(--fd-space-1);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-raised, var(--fd-color-surface));
 }
 .fd-page-header__menu > :is(.fd-btn, a, button) {
@@ -302,7 +302,7 @@
   min-height: 36px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   box-shadow: none;
   color: var(--fd-color-text);
