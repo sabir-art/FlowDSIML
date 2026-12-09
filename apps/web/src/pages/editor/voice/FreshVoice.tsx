@@ -67,7 +67,13 @@ export function FreshVoice({
         <button type="button" className="btn btn-sm line" disabled={busy} onClick={onKeep}>
           {t('editor.voice.keepCurrent')}
         </button>
-        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={onUse}>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          data-focus="result"
+          disabled={busy}
+          onClick={onUse}
+        >
           {t('editor.voice.useThis')}
         </button>
       </div>

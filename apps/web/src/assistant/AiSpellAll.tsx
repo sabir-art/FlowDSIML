@@ -6,6 +6,7 @@ import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { useToast } from '../components/Toast';
 import { AiRequestError, aiBlock, callAi, lostVariables, useAiStatus } from '../lib/ai';
 import { markAiApplied, useBlockText } from './AiWrite';
+import { usePhaseFocus } from './usePhaseFocus';
 import './ai.css';
 
 type Row = { id: string; n: number; before: string; after: string; done?: boolean };
@@ -33,6 +34,9 @@ export function AiSpellAll({
   const [state, setState] = useState<'busy' | 'ready' | 'error' | 'blocked'>('busy');
   const [message, setMessage] = useState('');
   const ctrl = useRef<AbortController | null>(null);
+  // L30 §0 7 bis : Arrêter dès l'ouverture, puis le 1er « Appliquer », ou Réessayer / Fermer
+  const box = useRef<HTMLDivElement>(null);
+  usePhaseFocus(state, box, { busy: 'stop', ready: 'result', error: 'main', blocked: 'main' }, true);
 
   const sources = editor.steps.flatMap((st, i) =>
     editor.hotspots
@@ -122,13 +126,14 @@ export function AiSpellAll({
   return createPortal(
     <div className="mk">
       <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="ai-all-t">
+        <div ref={box} className="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="ai-all-t">
           <div className="modal-head">
             <h2 id="ai-all-t">{t('ai.write.allTitle')}</h2>
             <button
               type="button"
               className="btn btn-ghost btn-icon btn-sm"
               aria-label={t('common.close')}
+              data-focus={state === 'error' ? undefined : 'main'}
               onClick={onClose}
             >
               <X aria-hidden="true" />
@@ -146,6 +151,7 @@ export function AiSpellAll({
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
+                    data-focus="stop"
                     onClick={() => ctrl.current?.abort()}
                   >
                     {t('ai.stop')}
@@ -164,7 +170,12 @@ export function AiSpellAll({
                   {aiBlock(status, 'write') === 'unavailable' ? t('ai.unavailable') : t('ai.error')}
                 </p>
                 <div className="ai-actions">
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => void run()}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    data-focus="main"
+                    onClick={() => void run()}
+                  >
                     {t('ai.retry')}
                   </button>
                 </div>
@@ -197,6 +208,7 @@ export function AiSpellAll({
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
+                      data-focus="result"
                       disabled={r.done}
                       onClick={() => applyRows([r])}
                     >

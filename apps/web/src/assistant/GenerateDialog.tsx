@@ -20,6 +20,7 @@ import './ai.css';
 import { Select } from '@flowdsiml/ui';
 import { useAiQuotaGate } from './AiQuotaDialog';
 import { refocusIn } from '../lib/dialogFocus';
+import { usePhaseFocus } from './usePhaseFocus';
 
 export interface GenStep {
   title: string;
@@ -190,6 +191,8 @@ export function GenerateDialog({
   }, []);
   // Audit clavier n° 4 : « Proposer les étapes » disparaît quand le plan arrive ; le focus reste dans la fenêtre
   const firstPhase = useRef(true);
+  // L30 §0 7 bis : Arrêter pendant l'état « en cours », puis « Créer la démo » ou le bouton principal
+  usePhaseFocus(phase, ref, { busy: 'stop', ready: 'result', input: 'main', error: 'main', blocked: 'main' });
   useEffect(() => {
     // Pas à l'ouverture : la fenêtre place elle-même son focus ; seulement quand la phase change ensuite
     if (firstPhase.current) {
@@ -428,7 +431,12 @@ export function GenerateDialog({
             <p className="ai-after">{t('ai.generate.busy')}</p>
             <div className="ai-progress" aria-hidden="true" />
             <div className="ai-actions">
-              <button type="button" className="fd-btn fd-btn--sm" onClick={() => ctrl.current?.abort()}>
+              <button
+                type="button"
+                className="fd-btn fd-btn--sm"
+                data-focus="stop"
+                onClick={() => ctrl.current?.abort()}
+              >
                 {t('ai.stop')}
               </button>
             </div>
@@ -576,6 +584,7 @@ export function GenerateDialog({
           <button
             type="button"
             className="fd-btn fd-btn--primary"
+            data-focus="result"
             disabled={phase === 'saving' || !plan || !stepCount(plan) || !plan.title.trim()}
             onClick={() => void create()}
           >
@@ -585,6 +594,7 @@ export function GenerateDialog({
           <button
             type="button"
             className="fd-btn fd-btn--primary"
+            data-focus="main"
             disabled={phase === 'busy' || (source === 'text' ? !text.trim() : !pageId)}
             onClick={() => void generate()}
           >

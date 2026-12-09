@@ -14,6 +14,7 @@ import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
 import { VoicePreview } from './VoicePreview';
 import { useAiQuotaGate } from '../../../assistant/AiQuotaDialog';
+import { usePhaseFocus } from '../../../assistant/usePhaseFocus';
 import { langLabel, pickVoice, useVoiceList } from './useVoiceList';
 
 /**
@@ -122,6 +123,15 @@ export function VoiceGenerate({
   const firstVar = variables.find((v) => txt.includes(`{{${v.key}`));
   const busy = phase === 'busy';
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
+  // L30 §0 7 bis : Arrêter pendant l'état « en cours », puis « Utiliser cette voix », ou le bouton principal.
+  // Le composant n'a pas de racine : sa zone est le parent de sa région d'annonce.
+  const anchor = useRef<HTMLSpanElement>(null);
+  const scope = {
+    get current() {
+      return anchor.current?.parentElement ?? null;
+    },
+  };
+  usePhaseFocus(phase, scope, { busy: 'stop', ready: 'result', idle: 'main', error: 'main' });
   const langName = (code: string) => {
     const n = langLabel(code, i18n.language);
     return n.charAt(0).toUpperCase() + n.slice(1);
@@ -251,7 +261,7 @@ export function VoiceGenerate({
   return (
     <>
       {quotaGate.dialog}
-      <span className="sr-only" role="status">
+      <span ref={anchor} className="sr-only" role="status">
         {phase === 'ready' ? t('ai.ready') : ''}
       </span>
       <div>
@@ -412,7 +422,7 @@ export function VoiceGenerate({
             <RefreshCw aria-hidden="true" />
             {t('editor.voice.regenerate')}
           </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={apply}>
+          <button type="button" className="btn btn-primary btn-sm" data-focus="result" onClick={apply}>
             {t('editor.voice.use')}
           </button>
         </div>
@@ -420,6 +430,7 @@ export function VoiceGenerate({
         <button
           type="button"
           className="btn btn-secondary btn-sm vo-wide"
+          data-focus="stop"
           onClick={() => ctrl.current?.abort()}
         >
           {t('ai.stop')}
@@ -439,6 +450,7 @@ export function VoiceGenerate({
         <button
           type="button"
           className="btn btn-primary btn-sm vo-wide insp-act"
+          data-focus="main"
           disabled={!spoken.trim() || tooMuch}
           onClick={() => void run()}
         >
