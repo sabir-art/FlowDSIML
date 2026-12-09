@@ -133,7 +133,7 @@
 .editor-left,
 .editor-right {
   border: 1px solid transparent;
-  border-radius: var(--fd-radius-2xl);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-sm);
 }
@@ -144,7 +144,7 @@
   padding: var(--fd-space-5);
 }
 .editor-center {
-  border-radius: var(--fd-radius-2xl);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-canvas-editor);
   padding: var(--fd-space-8) var(--fd-space-6);
   justify-content: center;
@@ -387,7 +387,7 @@
 }
 .steplist li {
   border: 0;
-  border-radius: var(--fd-radius-xl);
+  border-radius: var(--fd-radius-surface);
 }
 .steplist-item {
   position: relative;
@@ -397,7 +397,7 @@
   gap: var(--fd-space-2);
   padding: var(--fd-space-2) var(--fd-space-2) var(--fd-space-3);
   border: 2px solid transparent;
-  border-radius: var(--fd-radius-xl);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
 }
 .steplist li.active .steplist-item,

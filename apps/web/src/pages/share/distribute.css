@@ -4,7 +4,7 @@
   padding: 0;
   width: min(920px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
-  border-radius: var(--fd-radius-2xl, 16px);
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   box-shadow: var(--fd-shadow-lg);

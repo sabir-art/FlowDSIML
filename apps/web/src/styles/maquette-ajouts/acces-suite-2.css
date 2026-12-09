@@ -19,8 +19,8 @@
 }
 .mk .logo-block__acts--stack > .btn {
   justify-content: center;
-  /* Boutons secondaires en pilule, comme ailleurs */
-  border-radius: var(--fd-radius-round);
+  /* Boutons secondaires au rayon de petit contrôle (RADIUS-01) */
+  border-radius: var(--fd-radius-control-sm);
   width: 100%;
 }
 .mk .logo-block__err {

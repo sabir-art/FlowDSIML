@@ -13,7 +13,7 @@
   gap: var(--fd-space-3);
   padding: var(--fd-space-4) var(--fd-space-5);
   border: 1px solid transparent;
-  border-radius: var(--fd-radius-2xl);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-sm);
 }

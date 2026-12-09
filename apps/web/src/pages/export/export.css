@@ -4,7 +4,7 @@
   padding: 0;
   max-height: calc(100vh - 48px);
   overflow: auto;
-  border-radius: var(--fd-radius-2xl);
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   box-shadow: var(--fd-shadow-lg);
@@ -352,7 +352,7 @@
   align-items: center;
   gap: var(--fd-space-3);
   padding: var(--fd-space-4);
-  border-radius: var(--fd-radius-xl);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
   flex-wrap: wrap;
 }

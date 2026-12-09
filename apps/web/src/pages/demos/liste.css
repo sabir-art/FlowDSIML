@@ -20,7 +20,7 @@
   flex-direction: column;
   padding: 0;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-overlay);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   box-shadow: none;
   transition: border-color var(--fd-motion-duration-fast, 120ms);
@@ -37,7 +37,7 @@
   place-items: center;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 15px 15px 0 0;
+  border-radius: calc(var(--fd-radius-surface) - 1px) calc(var(--fd-radius-surface) - 1px) 0 0;
   border-bottom: 1px solid var(--fd-color-border);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-subtle);

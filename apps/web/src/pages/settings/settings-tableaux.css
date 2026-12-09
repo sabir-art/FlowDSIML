@@ -93,7 +93,7 @@
   height: 20px;
   padding: 0;
   border: 0;
-  border-radius: var(--fd-radius-tag);
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-text-muted);
   vertical-align: middle;

@@ -32,7 +32,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border-radius: var(--fd-radius-2xl);
+  border-radius: var(--fd-radius-surface);
   border: 1px solid var(--fd-color-border);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);

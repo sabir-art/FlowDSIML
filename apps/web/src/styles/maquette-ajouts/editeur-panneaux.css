@@ -277,7 +277,7 @@
 .mk mark.hit {
   background: var(--fd-orange-100, #ffedd5);
   color: inherit;
-  border-radius: 3px;
+  border-radius: var(--fd-radius-detail);
   padding: 0 1px;
   box-shadow: 0 0 0 1px var(--fd-orange-300, #fdba74);
 }
