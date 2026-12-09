@@ -99,7 +99,7 @@
 .screen .ic {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary-soft-text);
   display: grid;
