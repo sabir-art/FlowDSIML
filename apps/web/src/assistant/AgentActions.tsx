@@ -124,6 +124,38 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   return step;
 }
 
+// ===== Libellé d'une ligne =====
+function RowLabel({ row }: { row: ActRow }) {
+  const { t } = useTranslation();
+  const { place, text } = labelOf(t, row);
+  return (
+    <span className="ai-ag-act__lab">
+      {place && <span className="ai-ag-muted">{place} · </span>}
+      {row.state === 'refused' ? <s className="ai-ag-act__struck">{text}</s> : text}
+    </span>
+  );
+}
+
+/** Libellés qui portent le nombre (« 2 étapes supprimées ») : la cible ne le répète pas. */
+const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete_questions']);
+
+/**
+ * Règle UX des confirmations : « À confirmer » et « Annulée par vous » disent l'action à l'infinitif
+ * (« Supprimer 2 étapes ») ; les autres états, le participe (« 2 étapes supprimées »).
+ */
+function labelOf(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
+  const count = row.edit?.count ?? 1;
+  const todo = row.state === 'confirm' || row.state === 'refused';
+  const text = todo
+    ? t(`agent.act.todo.${row.tool}`, { count, defaultValue: t('agent.act.todo.default', { count }) })
+    : t(`agent.act.tool.${row.tool}`, { count, defaultValue: t('agent.act.tool.default') });
+  if (!row.edit) return { place: '', text };
+  // La cible se réduit à la zone : rien pour des étapes, des textes ou des bulles ; « Quiz » pour des questions.
+  if (COUNTED.has(row.tool) && count > 1)
+    return { place: row.tool === 'delete_questions' ? t('agent.act.where.quizZone') : '', text };
+  return { place: where(t, row), text };
+}
+
 /** Nom d'une variable du catalogue (pastille) ; jamais la syntaxe {{…}} montrée à l'auteur (recette UX A3a). */
 export type LabelOf = (key: string) => string | undefined;
 
@@ -276,13 +308,7 @@ export function ActCard({
           <li key={r.cardId}>
             <div className="ai-ag-act__row">
               <span className={`ai-ag-st is-${r.state}`}>{t(`agent.act.state.${r.state}`)}</span>
-              <span className="ai-ag-act__lab">
-                {r.edit && <span className="ai-ag-muted">{where(t, r)} · </span>}
-                {t(`agent.act.tool.${r.tool}`, {
-                  count: r.edit?.count ?? 1,
-                  defaultValue: t('agent.act.tool.default'),
-                })}
-              </span>
+              <RowLabel row={r} />
               {r.state === 'pending' && (
                 <button
                   type="button"

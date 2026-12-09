@@ -153,6 +153,16 @@ function script(body) {
   const dom = page.getByRole('dialog', { name: /^Autoriser 2/ });
   await dom.waitFor();
   const items = await dom.locator('li').allInnerTexts();
+  const domBody = await dom.locator('p').first().innerText();
+  ok(
+    domBody ===
+      'Seules les personnes qui confirment une adresse e-mail de ces domaines pourront voir la démo.',
+    `domaines : la phrase de la fenêtre (${domBody})`,
+  );
+  const domWait = (
+    await panel.locator('.ai-ag-act').last().locator('.ai-ag-act__row').first().innerText()
+  ).replace(/\s+/g, ' ');
+  ok(domWait === 'À confirmer Accès · Autoriser 2 domaines', `ligne à l’infinitif : « ${domWait} »`);
   await dom.getByRole('button', { name: /^Autoriser 2/ }).click();
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 3);
   await sleep(400);
@@ -161,6 +171,10 @@ function script(body) {
       JSON.stringify(access().domains || []) === '["acme.example","globex.example"]',
     `domaines : liste dans la fenêtre, enregistrés après le clic (${JSON.stringify(access().domains)})`,
   );
+  const domDone = (
+    await panel.locator('.ai-ag-act').last().locator('.ai-ag-act__row').first().innerText()
+  ).replace(/\s+/g, ' ');
+  ok(domDone === 'Faite Accès · 2 domaines autorisés', `ligne au participe : « ${domDone} »`);
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
