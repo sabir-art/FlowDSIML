@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Link2 } from 'lucide-react';
 import { Button, Modal, Select } from '@flowdsiml/ui';
@@ -43,7 +43,12 @@ export function ShareRulesCard() {
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const modesEmpty = draft.modes.length === 0;
 
+  // Audit clavier (recette de la partie 1) : « Enregistrer » est désactivé pendant l'aperçu, le focus le quitte ;
+  // on le retient avant, pour le lui rendre quand on ferme la fenêtre des liens non conformes
+  const opener = useRef<HTMLElement | null>(null);
   async function save(fix: boolean | null) {
+    if (fix === null && document.activeElement instanceof HTMLElement)
+      opener.current = document.activeElement;
     setBusy(true);
     setError(null);
     try {
@@ -229,7 +234,14 @@ export function ShareRulesCard() {
         <ConflictsDialog
           preview={conflicts}
           busy={busy}
-          onClose={() => setConflicts(null)}
+          onClose={() => {
+            setConflicts(null);
+            requestAnimationFrame(() => {
+              const active = document.activeElement;
+              const lost = !active || active === document.body || !active.isConnected;
+              if (lost && opener.current?.isConnected) opener.current.focus();
+            });
+          }}
           onConfirm={(fix) => void save(fix)}
         />
       )}

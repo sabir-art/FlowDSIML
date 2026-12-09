@@ -259,6 +259,30 @@ CHECKS.push(async (b, theme) => {
   });
   ok(find.back, `n° 4 Ctrl F (${theme}) : Échap rend le focus à l’élément d’origine (${find.after})`);
 
+  // Sécurité, liens non conformes : « Enregistrer » est désactivé pendant l'aperçu ; Échap lui rend le focus
+  const secu = await appPage(
+    b,
+    { ...page('Sécurité · liens non conformes'), open: undefined },
+    theme,
+    async (p) => {
+      await p.getByRole('checkbox', { name: 'Toute personne avec le lien' }).uncheck();
+      const save = p.locator('.stg-page').getByRole('button', { name: 'Enregistrer' });
+      await save.focus();
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('dialog[open]');
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(500);
+      return {
+        back: await p.evaluate(() => document.activeElement?.textContent?.trim() === 'Enregistrer'),
+        after: await focused(p),
+      };
+    },
+  );
+  ok(
+    secu.back,
+    `n° 4 Sécurité, liens non conformes (${theme}) : Échap rend le focus à « Enregistrer » (${secu.after})`,
+  );
+
   // Diffuser ouvert par l'adresse : Échap met le focus sur le titre de la page
   const dist = await appPage(
     b,
