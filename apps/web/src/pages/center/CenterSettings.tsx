@@ -41,6 +41,7 @@ import { DemoCenterCard } from './DemoCenterCard';
 import { CenterGuide, guideSteps, useGuideHidden } from './CenterGuide';
 import { useAuth } from '../../auth/AuthProvider';
 import { VisibleCoursesCard } from './VisibleCoursesCard';
+import { LoadError } from '../../components/Skeleton';
 import { CenterPreviewPane } from './CenterPreviewPane';
 import { CenterFooterCard } from './CenterFooterCard';
 import { initials } from '../../lib/initials';
@@ -112,6 +113,10 @@ export function CenterSettings() {
   /** Guide : « Créer une formation » ouvre la même fenêtre, sur le champ de la nouvelle formation. */
   const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // ERR-01 §1.6 : centre non lu, aucun formulaire (jamais un brouillon par défaut à enregistrer) ;
+  // formations non lues, LoadError dans leur carte et brouillon gardé tel quel
+  const [centerFailed, setCenterFailed] = useState(false);
+  const [pathsFailed, setPathsFailed] = useState(false);
   const saveTimer = useRef<number | undefined>(undefined);
   const allowed = can('members.manage');
 
@@ -127,6 +132,10 @@ export function CenterSettings() {
       demoAccessOf(ws),
       learnersProgress(ws),
     ]);
+    if (tc.error) return setCenterFailed(true);
+    setCenterFailed(false);
+    const noPaths = !!(p.error || m.error);
+    setPathsFailed(noPaths);
     const demos = new Map((d.data ?? []).map((x) => [x.id, x]));
     const tagName = new Map((tg.data ?? []).map((x) => [x.id, x.name]));
     const access = new Map((acc.data ?? []).map((x) => [x.demo_id, x]));
@@ -175,10 +184,13 @@ export function CenterSettings() {
       // Formations créées depuis : ajoutées en fin de liste, masquées
       const merged = {
         ...base,
-        paths: [
-          ...(base.paths ?? []).filter((x) => list.some((y) => y.id === x.id)),
-          ...list.filter((x) => !known.has(x.id)).map((x) => ({ id: x.id, visible: false })),
-        ],
+        // Formations non lues : la liste du brouillon reste telle quelle (ne rien retirer sur un échec)
+        paths: noPaths
+          ? (base.paths ?? [])
+          : [
+              ...(base.paths ?? []).filter((x) => list.some((y) => y.id === x.id)),
+              ...list.filter((x) => !known.has(x.id)).map((x) => ({ id: x.id, visible: false })),
+            ],
       };
       return loaded ? { ...prev, paths: merged.paths } : merged;
     });
@@ -310,6 +322,20 @@ export function CenterSettings() {
         <h1>{t('center.title')}</h1>
         <Alert kind="warning">{t('center.forbidden')}</Alert>
       </div>
+    );
+
+  if (centerFailed)
+    return (
+      <AppPage className="mk cfg14-page" title={t('center.title')}>
+        <LoadError
+          title={t('loading.pageError')}
+          body={t('loading.errorBody')}
+          onRetry={() => {
+            setCenterFailed(false);
+            void load();
+          }}
+        />
+      </AppPage>
     );
 
   const logoUrl = draft.logoPath ? logoPublicUrl(draft.logoPath) : null;
@@ -628,6 +654,8 @@ export function CenterSettings() {
               counts={counts}
               update={update}
               onManage={() => setManaging(true)}
+              failed={pathsFailed}
+              onRetry={() => void load()}
             />
           )}
 
