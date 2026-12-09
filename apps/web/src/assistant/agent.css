@@ -340,3 +340,33 @@
   padding: 8px 10px;
   border-top: 1px solid var(--fd-color-border);
 }
+
+/* Détails du thème (agent-01-confirmations.md §3.3) : pastille de couleur et mini-aperçu de bulle */
+.ai-ag-sw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fd-space-2);
+  margin-top: 2px;
+}
+.ai-ag-sw s {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
+.ai-ag-chip {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--fd-space-1);
+  border-radius: 4px;
+  border: 1px solid var(--fd-color-border);
+  background: var(--c);
+  vertical-align: middle;
+}
+.ai-ag-bub {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--fd-color-border-strong);
+  font-size: 12px;
+}

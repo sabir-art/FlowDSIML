@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, CircleAlert, RefreshCw, Shield } from 'lucide-react';
 import { VarText } from '../components/VarChip';
@@ -113,7 +113,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
 /** Nom d'une variable du catalogue (pastille) ; jamais la syntaxe {{…}} montrée à l'auteur (recette UX A3a). */
 export type LabelOf = (key: string) => string | undefined;
 
-function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
+export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
   const { t } = useTranslation();
   const value = (v: string) =>
     line.field === 'action' ? (
@@ -122,6 +122,10 @@ function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
       ) : (
         t(`agent.act.action.${v}`, { defaultValue: v })
       )
+    ) : line.field === 'zoom' && v.includes('|on:') ? (
+      <>
+        {t('agent.act.zoomOn', { scale: v.split('|on:')[0], title: v.split('|on:').slice(1).join('|on:') })}
+      </>
     ) : line.field === 'zoom' && v.endsWith('|moved') ? (
       t('agent.act.zoomMoved', { scale: v.slice(0, -6) })
     ) : line.field === 'captions' ? (
@@ -144,6 +148,37 @@ function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
       // Valeur absente : « Sans zoom », « Image entière », sinon « (vide) »
       t(`agent.act.emptyOf.${line.field}`, { defaultValue: t('agent.act.empty') })
     );
+  // Thème (agent-01-confirmations.md §3.3) : pastille de 16 px pour une couleur, mini-bulle pour l'arrondi, sur une ligne
+  const color = line.field === 'primary' || line.field === 'hotspotColor';
+  if (color || line.field === 'radius') {
+    const shown = (v: string) =>
+      color ? (
+        <>
+          <span className="ai-ag-chip" style={{ '--c': v } as CSSProperties} aria-hidden="true" />
+          {v}
+        </>
+      ) : (
+        <span className="ai-ag-bub" style={{ borderRadius: `${Number(v) || 0}px` }}>
+          {t('agent.act.px', { n: v })}
+        </span>
+      );
+    return (
+      <>
+        <span className="ai-ag-muted">
+          {t('agent.act.fieldOf', { field: t(`agent.act.field.${line.field}`) })}
+        </span>
+        <span className="ai-ag-sw">
+          <span className="sr-only">{t('agent.act.before')} </span>
+          <s className="ai-ag-muted">{shown(line.before)}</s>
+          <span className="ai-ag-muted" aria-hidden="true">
+            →
+          </span>
+          <span className="sr-only">{t('agent.act.after')} </span>
+          <span>{shown(line.after)}</span>
+        </span>
+      </>
+    );
+  }
   // Création d'une question : pas d'« avant » ; l'énoncé, puis la bonne réponse (recette UX A3d)
   if (line.field === 'newQuestion') {
     const [prompt, correct] = line.after.split('\n');

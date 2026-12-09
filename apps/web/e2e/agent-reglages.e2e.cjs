@@ -136,8 +136,10 @@ const stateOf = () => {
     themeText.includes('#A3195B') &&
       themeText.includes('#1F6FEB') &&
       themeText.includes('20 px') &&
-      themeText.includes('8 px'),
-    `aperçu du thème en mots (« ${themeText} »)`,
+      themeText.includes('8 px') &&
+      (await panel.locator('.ai-ag-act').last().locator('.ai-ag-chip').count()) === 2 &&
+      (await panel.locator('.ai-ag-act').last().locator('.ai-ag-bub').count()) === 2,
+    `aperçu du thème : pastilles de couleur et mini-bulles d’arrondi (« ${themeText} »)`,
   );
 
   await ask('Passe le lecteur en orbe');
