@@ -22,8 +22,8 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 | Dépublier | `rocket` | « Dépublier « Démo CRM » ? » | « Le lien affichera « Démo indisponible » jusqu’à la prochaine publication. » | « Dépublier » |
 | Mot de passe | `lock` | « Protéger la démo par un mot de passe ? » | « L’accès passera à « Avec un mot de passe ». Tapez-le vous-même : l’assistant ne le voit pas et ne le garde pas. » Puis le champ (§2). | « Enregistrer le mot de passe » |
 | Mode d'accès, lien, domaines | `lock` | « Passer l’accès à « Équipe seulement » ? », « Révoquer ce lien ? »… | Ce qui change pour les personnes qui ont déjà le lien. | Le verbe : « Changer l’accès », « Révoquer le lien », « Autoriser 2 domaines » |
-| Voix off (crédits) | `audio-lines` | « Générer la voix off de 5 étapes ? » | « Les scripts actuels des 5 étapes seront lus. », puis « L’ancien audio de 2 étapes reste récupérable avec « Annuler ». » (pas de choix de voix ni de vitesse : ces réglages n'existent pas) Ensuite l'encart du coût (`coins`) : « Environ 12 crédits », puis en atténué « Solde : 340 crédits ». | « Générer · 12 crédits » |
-| Voix off, solde insuffisant | `audio-lines` | Le même titre | L'encart du coût passe en danger (`circle-alert`) : « 12 crédits nécessaires, 4 disponibles », puis « Le propriétaire de l’espace peut ajouter des crédits. » | « Générer · 12 crédits », désactivé |
+| Voix off (quota en secondes) | `audio-lines` | « Générer la voix off de 5 étapes ? » | « Les scripts actuels des 5 étapes seront lus. », puis « L’ancien audio de 2 étapes reste récupérable avec « Annuler ». » (pas de choix de voix ni de vitesse : ces réglages n'existent pas) Ensuite l'encart du coût : « Environ 40 s de voix de synthèse » (estimée à environ 15 caractères par seconde de script), puis en atténué « Restant ce mois-ci : 12 min 30 s ». Le produit compte un **quota mensuel en secondes** par espace, pas des crédits (décision du 09/12, C4). | « Générer · environ 40 s » |
+| Voix off, solde insuffisant | `audio-lines` | Le même titre | L'encart passe en danger (`circle-alert`) : « Environ 40 s nécessaires, 25 s restantes ce mois-ci. », puis « Le propriétaire de l’espace peut augmenter le quota. » | « Générer · environ 40 s », désactivé |
 
 - **Annuler** ferme la fenêtre. La ligne de la carte devient « Annulée par vous », en gris. La note dit ce qui n'a pas eu lieu (« Rien n’a été publié. ») et la carte n'a pas de « Tout annuler ».
 - **Échap** et la croix équivalent à Annuler. Le focus revient au champ du composeur.
@@ -45,9 +45,9 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 | État | Couleur du point | Texte | Ce que la ligne propose |
 | --- | --- | --- | --- |
 | À confirmer | attention | « À confirmer » | Pas de bouton : la fenêtre reste ouverte tant que la ligne est « À confirmer », et la fermer annule (décision du 09/12, recette C1). |
-| En cours | info | « En cours » | Jauge de 4 px, puis « 2 sur 5 · 12 crédits ». « Arrêter » du composeur interrompt la suite ; ce qui est déjà généré reste. |
+| En cours | info | « En cours » | Jauge de 4 px, puis « 2 sur 5 · environ 40 s ». « Arrêter » du composeur interrompt la suite ; ce qui est déjà généré reste. |
 | Annulée par vous | atténuée | « Annulée par vous » | Une note seulement. |
-| Échouée | danger | « Échouée » | La raison en clair, avec `circle-alert`, et « Aucun crédit n’a été utilisé. » quand c'est le cas. |
+| Échouée | danger | « Échouée » | La raison en clair, avec `circle-alert`, et « Rien n’a été décompté. » quand c'est le cas. |
 
 « Tout annuler » n'apparaît dans le pied que si au moins une ligne est « Faite ».
 
@@ -64,8 +64,8 @@ Domaines autorisés, texte de la fenêtre : « Seules les personnes qui confirme
 ### 3.2 Voix off
 
 - Script modifié (classe M) : l'avant barré, puis l'après.
-- Génération (classe C) : ligne « En cours » avec la jauge. Une fois finie : « Faite », avec un lien « Écouter l’étape 1 » (`play`) qui lit l'extrait **dans le panneau**, sans ouvrir l'outil Voix off. La note dit les crédits réellement utilisés.
-- Échec : « Voix off non générée », la raison, et « Aucun crédit n’a été utilisé. ».
+- Génération (classe C) : ligne « En cours » avec la jauge. Une fois finie : « Faite », avec un lien « Écouter l’étape 1 » (`play`) qui lit l'extrait **dans le panneau**, sans ouvrir l'outil Voix off. La note dit la durée réellement générée : « 38 s de voix générées ». La voix est celle retenue pour l'espace dans l'outil Voix off.
+- Échec : « Voix off non générée », la raison, et « Rien n’a été décompté. ».
 
 ### 3.3 Thème de la démo
 
@@ -77,4 +77,4 @@ Domaines autorisés, texte de la fenêtre : « Seules les personnes qui confirme
 
 ## 4. Textes EN (britannique)
 
-« Delete 3 steps? » · « You can restore them with “Undo” for 30 days. » · « Publish “Demo CRM”? » · « 2 items to check » · « People who have the link will see this version straight away. » · « Protect the demo with a password? » · « Access will change to “With a password”. Type it yourself: the assistant cannot see it and does not keep it. » · « Password » · « At least 8 characters. » · « Save password » · « Generate the voice-over for 5 steps? » · « About 12 credits » · « Balance: 340 credits » · « 12 credits needed, 4 available » · « The workspace owner can add credits. » · « Generate · 12 credits » · « To confirm » · « Confirm… » · « In progress » · « Cancelled by you » · « Nothing was published. » · « Failed » · « No credits were used. » · « Listen to step 1 » · « Correct answer »
+« Delete 3 steps? » · « You can restore them with “Undo” for 30 days. » · « Publish “Demo CRM”? » · « 2 items to check » · « People who have the link will see this version straight away. » · « Protect the demo with a password? » · « Access will change to “With a password”. Type it yourself: the assistant cannot see it and does not keep it. » · « Password » · « At least 8 characters. » · « Save password » · « Generate the voice-over for 5 steps? » · « About 40 s of synthetic voice » · « Left this month: 12 min 30 s » · « About 40 s needed, 25 s left this month. » · « The workspace owner can raise the quota. » · « Generate · about 40 s » · « 38 s of voice generated » · « To confirm » · « Confirm… » · « In progress » · « Cancelled by you » · « Nothing was published. » · « Failed » · « Nothing was counted. » · « Listen to step 1 » · « Correct answer »
