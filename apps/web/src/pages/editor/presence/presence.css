@@ -47,7 +47,7 @@
   z-index: 60;
   width: 300px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
   box-shadow: var(--fd-shadow-lg);

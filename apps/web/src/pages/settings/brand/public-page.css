@@ -52,7 +52,7 @@
   height: 40px;
   padding: 0 44px 0 12px;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
 }
 .pp-addr__field:focus-within {
@@ -95,7 +95,7 @@
   flex: none;
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
 }
 .pp-logo__img {
   border: 1px solid var(--fd-color-border);

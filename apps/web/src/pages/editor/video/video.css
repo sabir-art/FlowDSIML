@@ -46,7 +46,7 @@
   width: min(280px, 60%);
   background: #fff;
   color: #1c1917;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   padding: 12px 14px;
   box-shadow: var(--fd-shadow-lg);
   font-size: 14px;

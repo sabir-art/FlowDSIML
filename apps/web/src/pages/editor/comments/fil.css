@@ -325,6 +325,8 @@
 /* Mobile : la page défile (pas la liste), actions sous le texte, saisie collée en bas de l'écran */
 .cm--mobile .cm-card {
   flex: none;
+  /* RADIUS-01 : feuille du bas, coins libres seulement */
+  border-radius: var(--fd-radius-overlay) var(--fd-radius-overlay) 0 0;
 }
 .cm--mobile .cm-scroll,
 .cm--mobile .cm-list {

@@ -2,7 +2,7 @@
 .kpi-card {
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
-  border-radius: 20px;
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
 }
 .kpi-tabs {
@@ -250,7 +250,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
-  border-radius: 20px;
+  border-radius: var(--fd-radius-surface);
 }
 .kpi-sc {
   position: relative;
@@ -259,7 +259,7 @@
   gap: 6px;
   min-width: 0;
   padding: 24px 28px;
-  border-radius: 20px;
+  border-radius: var(--fd-radius-surface);
   color: var(--fd-color-text);
   text-decoration: none;
 }

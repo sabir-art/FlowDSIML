@@ -41,7 +41,7 @@
   aspect-ratio: 16 / 9;
   align-self: center;
   flex: none;
-  border-radius: 14px;
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
   background: var(--ill-win);
   box-shadow: 0 24px 48px rgb(0 0 0 / 0.32);
