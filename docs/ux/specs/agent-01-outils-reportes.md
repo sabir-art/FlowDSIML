@@ -20,6 +20,9 @@ Hors de ce périmètre, l'agent refuse avec `decline` (refus §2, « pas encore 
   - « Texte : … », le texte de la bulle, avec ses variables en pastille.
   - **Une vignette de l'étape** (240 px de large, rayon md), avec la bulle dessinée à sa place et l'élément entouré d'un trait de 2 px primaire. C'est l'aperçu avant « Appliquer ».
 - **Aucun surlignage sur le canevas** : l'agent ne surligne aucune cible (§0). La vignette, dans la carte, suffit.
+- Position inconnue : ligne « Échouée · Bulle non ajoutée », avec la phrase de refus (recette du 09/12).
+- Page HTML : pas de vignette entourée dans ce lot, car la boîte n'est connue qu'à l'affichage. « Sur : « Exporter » » suffit, avec le libellé de l'élément sans son rôle.
+- Le cadre de la vignette recouvre exactement la boîte de l'élément, à l'échelle de la vignette (±2 px).
 
 ## 2. replace_capture (M) : remplacer la capture d'une étape
 
