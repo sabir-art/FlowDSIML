@@ -184,8 +184,12 @@ const SHOTS = process.env.SHOTS_DIR;
     // 1 étape × 2,5 s + vidéo gardée (12,008 − 8 s)
     ok(/^6,5 secondes/.test(await help(p)), `durée : étape vidéo coupée (${await help(p)})`);
     await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig720');
+    // Deux téléchargements (.mp4 puis .fr.vtt) : le navigateur peut signaler le .vtt, plus léger, en premier
     const [d] = await Promise.all([
-      p.waitForEvent('download', { timeout: 120000 }),
+      p.waitForEvent('download', {
+        predicate: (x) => x.suggestedFilename().endsWith('.mp4'),
+        timeout: 120000,
+      }),
       p.locator('dialog.x15-dialog').getByRole('button', { name: 'Exporter en MP4' }).click(),
     ]);
     await p.waitForSelector('text=Vidéo prête', { timeout: 120000 });
