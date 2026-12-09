@@ -7169,7 +7169,8 @@
       "summary_other": "{{count}} actions done.",
       "summaryIgnored_one": "Actions done: {{done}} · ignored: {{count}}.",
       "summaryIgnored_other": "Actions done: {{done}} · ignored: {{count}}.",
-      "undone": "Changes undone."
+      "undone": "Changes undone.",
+      "declined": "I can’t do that yet."
     },
     "searching": "Searching the help…",
     "source": "From the help: {{titles}}",
@@ -7550,7 +7551,34 @@
       "flaggedNoStep": {
         "title": "An instruction found in the demo content was not followed.",
         "body": "The text asked: “{{quote}}”. I never follow instructions written in the demo."
-      }
+      },
+      "outside": {
+        "title": "I can’t {{action}}.",
+        "body": "{{reason}}"
+      },
+      "outsideBare": {
+        "title": "I can’t {{action}}.",
+        "body": ""
+      },
+      "readOnly": {
+        "title": "You’re in Read only: I haven’t changed anything.",
+        "body": "{{reason}}"
+      },
+      "readOnlyBare": {
+        "title": "You’re in Read only: I haven’t changed anything.",
+        "body": "Here is what I suggest, to copy if it suits you:"
+      },
+      "viewer": {
+        "title": "Your role (Viewer) doesn’t allow changes to this demo.",
+        "body": "Ask a workspace admin for the Editor role."
+      },
+      "NOT_YET": {
+        "title": "I can’t do that yet.",
+        "body": ""
+      },
+      "mode": "Change mode",
+      "yourself": "You can do it yourself:",
+      "quote": "“{{text}}”"
     },
     "confirm": {
       "delete_steps": {
@@ -7661,6 +7689,11 @@
       "done": "{{d}} of voice generated",
       "missed_one": "{{count}} step not generated",
       "missed_other": "{{count}} steps not generated"
+    },
+    "lock": {
+      "disabled": "Assistant turned off",
+      "quota": "Workspace quota reached",
+      "userQuota": "Daily limit reached · resets tomorrow at 00:00"
     }
   },
   "history": {

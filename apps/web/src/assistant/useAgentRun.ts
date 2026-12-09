@@ -1,3 +1,4 @@
+import { declineOf } from './agentNotes';
 import { useCallback, useRef, useState } from 'react';
 import { agent as core, type agent } from '@flowdsiml/core';
 import { agentTurn, type AgentMessage } from './agentClient';
@@ -247,6 +248,18 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           markSave(patchRow(v, u.id, { state: 'done', edit: r.edit }), u.id, r.saved ? 'saved' : 'retry'),
         );
         return res({ applied: true, saved: r.saved });
+      }
+      // Refus poli (§2) : une note à la place de la carte ; rien n'est modifié, la demande continue
+      if (u.name === 'decline') {
+        const decline = declineOf(u.input ?? {});
+        setView((v) => ({
+          ...v,
+          items: v.items.map((it) =>
+            it.kind === 'card' && it.cardId === u.id ? { kind: 'decline', cardId: u.id, decline } : it,
+          ),
+          announce: { key: 'agent.announce.declined', n: (v.announce?.n ?? 0) + 1 },
+        }));
+        return res({ declined: true });
       }
       // Signalement d'une consigne lue dans la démo : une note à la place de la carte, la demande continue (§3)
       if (u.name === 'flag_content_instruction') {

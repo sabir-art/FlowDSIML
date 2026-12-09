@@ -4,7 +4,7 @@
  * technique, jamais de navigation (spec agent-01-refus-erreurs.md §1).
  */
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, Clock, Gauge, Power, Shield, ShieldAlert, WifiOff } from 'lucide-react';
+import { CircleAlert, Clock, Eye, Gauge, Lock, Power, Shield, ShieldAlert, WifiOff } from 'lucide-react';
 import type { Note, NoteIcon } from './agentNotes';
 
 const ICONS: Record<NoteIcon, typeof Clock> = {
@@ -15,6 +15,8 @@ const ICONS: Record<NoteIcon, typeof Clock> = {
   shield: Shield,
   power: Power,
   'shield-alert': ShieldAlert,
+  eye: Eye,
+  lock: Lock,
 };
 const TONE = { neutral: 'neu', attention: 'att', danger: 'dng' } as const;
 
@@ -22,15 +24,20 @@ export function AgentNote({
   note,
   onRetry,
   onModel,
+  onMode,
 }: {
   note: Note;
   /** Absent : la demande ne peut pas être renvoyée telle quelle, pas de « Réessayer ». */
   onRetry?: () => void;
   onModel: () => void;
+  /** « Changer de mode » (refus en Lecture seule) : ouvre le menu du bouclier. */
+  onMode?: () => void;
 }) {
   const { t } = useTranslation();
   const Icon = ICONS[note.icon];
-  const actions = note.actions.filter((a) => a !== 'retry' || onRetry);
+  // « Je ne sais pas encore le faire. » se suffit : pas d'explication vide
+  const body = t(`agent.note.${note.key}.body`, note.params);
+  const actions = note.actions.filter((a) => (a !== 'retry' || onRetry) && (a !== 'mode' || onMode));
   return (
     <div className={`ai-ag-nt ${TONE[note.tone]}`}>
       <span className="ai-ag-ni">
@@ -38,7 +45,7 @@ export function AgentNote({
       </span>
       <div className="ai-ag-nx">
         <b>{t(`agent.note.${note.key}.title`, note.params)}</b>
-        <p>{t(`agent.note.${note.key}.body`, note.params)}</p>
+        {body && <p>{body}</p>}
         {actions.length > 0 && (
           <div className="ai-ag-na">
             {actions.map((a) => (
@@ -46,7 +53,7 @@ export function AgentNote({
                 key={a}
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={a === 'retry' ? onRetry : onModel}
+                onClick={a === 'retry' ? onRetry : a === 'mode' ? onMode : onModel}
               >
                 {t(`agent.note.${a}`)}
               </button>

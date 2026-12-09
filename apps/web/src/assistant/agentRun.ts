@@ -1,3 +1,4 @@
+import type { Decline } from './agentNotes';
 import type { agent } from '@flowdsiml/core';
 import { runReadTool, type DemoSnapshot } from './agentTools';
 import { EDIT_TOOLS, type Edit } from './agentEdits';
@@ -18,6 +19,8 @@ export type Item =
   | { kind: 'card'; cardId: string; tool: string; state: 'running' | 'done' | 'failed' }
   /** Consigne trouvée dans le contenu de la démo, jamais suivie (refus et erreurs §3) : citée, tronquée à 60. */
   | { kind: 'flag'; cardId: string; step: number | null; quote: string }
+  /** Refus poli (refus et erreurs §2) : la note, puis le texte proposé et les étapes à faire soi-même. */
+  | { kind: 'decline'; cardId: string; decline: Decline }
   | { kind: 'question'; text: string; choices: string[]; answered: boolean }
   /** Plan d'une tâche en plusieurs actions (A3a) : rien n'est modifié avant « Lancer le plan ». */
   | {
