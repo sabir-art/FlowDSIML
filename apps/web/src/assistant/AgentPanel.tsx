@@ -27,7 +27,7 @@ import { parseReply, type Inline } from './agentReply';
 import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
 import { planEdit, undoPatches, type Edit } from './agentEdits';
-import { ActCard, PlanCard } from './AgentActions';
+import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
 import { logAgentAction } from './api';
 import { unpublishDemo } from '../lib/publish';
 import { generateVoices } from './agentVoiceRun';
@@ -258,7 +258,7 @@ export function AgentPanel({
   const lastAsk = [...view.items].reverse().find((it) => it.kind === 'user');
   const confirming = view.items
     .flatMap((it) => (it.kind === 'act' ? it.rows : []))
-    .find((r) => r.state === 'confirm');
+    .find((r) => r.state === 'confirm' && !!r.edit?.confirm);
   // C2 : publier ouvre directement le dialogue de publication de l'éditeur (contrôles, « À compléter », RGPD), qui sert
   // de confirmation ; la ligne reste « À confirmer » jusqu'à son issue réelle (publiée, ou non)
   const publishAsk = useRef<string | null>(null);
@@ -455,6 +455,7 @@ export function AgentPanel({
           <AgentItem
             key={i}
             item={it}
+            pending={it.kind === 'flag' ? pendingNear(view.items, i).map((r) => rowLabel(t, r).text) : []}
             mention={mention}
             onChoice={(c) => submit(c)}
             onOther={() => input.current?.focus()}
@@ -595,8 +596,21 @@ function Reply({ text }: { text: string }) {
   );
 }
 
+/** Actions C encore à confirmer dans la même demande qu'un signalement (entre deux messages de la personne). */
+function pendingNear(items: Item[], at: number): ActRow[] {
+  let from = at;
+  while (from > 0 && items[from - 1]!.kind !== 'user') from--;
+  let to = at;
+  while (to < items.length - 1 && items[to + 1]!.kind !== 'user') to++;
+  return items
+    .slice(from, to + 1)
+    .flatMap((it) => (it.kind === 'act' ? it.rows : []))
+    .filter((r) => r.state === 'confirm');
+}
+
 function AgentItem({
   item,
+  pending,
   mention,
   onChoice,
   onOther,
@@ -605,6 +619,8 @@ function AgentItem({
   last,
 }: {
   item: Item;
+  /** Signalement : libellés des actions C du même tour encore à confirmer. */
+  pending: string[];
   mention: string;
   onChoice: (c: string) => void;
   /** « Autre… » : la personne écrit sa réponse dans le champ (la question reste affichée). */
@@ -664,7 +680,12 @@ function AgentItem({
         </div>
       );
     case 'flag':
-      return <AgentNote note={flagNote(item.step, item.quote)} onModel={actions.pickModel} />;
+      return (
+        <AgentNote
+          note={flagNote(item.step, item.quote, pending, i18n.language)}
+          onModel={actions.pickModel}
+        />
+      );
     case 'decline':
       return <AgentDecline decline={item.decline} viewer={actions.viewer} onMode={actions.pickMode} />;
     case 'card':

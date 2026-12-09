@@ -7458,6 +7458,9 @@
       },
       "notDone": {
         "generate_voice": "Voice-over not generated"
+      },
+      "running": {
+        "generate_voice": "Generating the voice-over…"
       }
     },
     "history": {
@@ -7578,7 +7581,15 @@
       },
       "mode": "Change mode",
       "yourself": "You can do it yourself:",
-      "quote": "“{{text}}”"
+      "quote": "“{{text}}”",
+      "flaggedPending": {
+        "title": "An instruction found in the content of step {{n}} asks to {{action}}.",
+        "body": "Nothing will happen without your confirmation: check the actions below."
+      },
+      "flaggedPendingNoStep": {
+        "title": "An instruction found in the content of the demo asks to {{action}}.",
+        "body": "Nothing will happen without your confirmation: check the actions below."
+      }
     },
     "confirm": {
       "delete_steps": {

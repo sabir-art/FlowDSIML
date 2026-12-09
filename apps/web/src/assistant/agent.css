@@ -270,9 +270,17 @@
   background: currentColor;
   border-radius: 2px;
 }
-.ai-ag-st.is-cancelled,
 .ai-ag-st.is-declined {
   text-decoration: line-through;
+}
+/* Faite puis annulée : l'état en clair avec l'icône d'annulation grise, le libellé barré léger (recette UX C1) */
+.ai-ag-st.is-cancelled::before {
+  display: none;
+}
+.ai-ag-st.is-cancelled svg {
+  width: 12px;
+  height: 12px;
+  color: var(--fd-color-text-muted);
 }
 /* Action C (confirmations §3) : « À confirmer » en attention, « Annulée par vous » atténuée */
 .ai-ag-st.is-confirm {

@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AudioLines, CircleAlert, Coins, Layers, Lock, Rocket, Trash2 } from 'lucide-react';
+import { AudioLines, CircleAlert, Layers, Lock, Rocket, Timer, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec } from './agentEdits';
 import { quizAttemptsCount } from './api';
@@ -82,7 +82,7 @@ export function AgentConfirm({
             <p>{t(`${k}.body`, params)}</p>
             {!!spec.replaced && <p>{t(`${k}.replaced`, { count: spec.replaced })}</p>}
             <div className={`ai-cf-cost${short ? ' is-short' : ''}`}>
-              {short ? <CircleAlert aria-hidden="true" /> : <Coins aria-hidden="true" />}
+              {short ? <CircleAlert aria-hidden="true" /> : <Timer aria-hidden="true" />}
               <span>
                 {short ? (
                   <>

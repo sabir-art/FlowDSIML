@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AgentVoiceNote } from './AgentVoiceNote';
-import { Check, CircleAlert, RefreshCw, Shield } from 'lucide-react';
+import { Check, CircleAlert, RefreshCw, Shield, Undo2 } from 'lucide-react';
 import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
 import type { Decision } from './useAgentRun';
@@ -133,7 +133,11 @@ function RowLabel({ row }: { row: ActRow }) {
   return (
     <span className="ai-ag-act__lab">
       {place && <span className="ai-ag-muted">{place} · </span>}
-      {row.state === 'refused' ? <s className="ai-ag-act__struck">{text}</s> : text}
+      {row.state === 'refused' || row.state === 'cancelled' ? (
+        <s className="ai-ag-act__struck">{text}</s>
+      ) : (
+        text
+      )}
     </span>
   );
 }
@@ -145,15 +149,17 @@ const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete
  * Règle UX des confirmations : « À confirmer » et « Annulée par vous » disent l'action à l'infinitif
  * (« Supprimer 2 étapes ») ; les autres états, le participe (« 2 étapes supprimées »).
  */
-function labelOf(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
-  const count = row.edit?.count ?? 1;
+export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
+  const count = row.edit?.count ?? row.count ?? 1;
   const todo = row.state === 'confirm' || row.state === 'refused';
   const done = t(`agent.act.tool.${row.tool}`, { count, defaultValue: t('agent.act.tool.default') });
   const text = todo
     ? t(`agent.act.todo.${row.tool}`, { count, defaultValue: t('agent.act.todo.default', { count }) })
     : row.state === 'failed'
       ? t(`agent.act.notDone.${row.tool}`, { count, defaultValue: done })
-      : done;
+      : row.state === 'running'
+        ? t(`agent.act.running.${row.tool}`, { count, defaultValue: done })
+        : done;
   if (!row.edit) return { place: '', text };
   // La cible se réduit à la zone : rien pour des étapes, des textes ou des bulles ; « Quiz » pour des questions.
   if (COUNTED.has(row.tool) && count > 1)
@@ -312,7 +318,10 @@ export function ActCard({
         {rows.map((r) => (
           <li key={r.cardId}>
             <div className="ai-ag-act__row">
-              <span className={`ai-ag-st is-${r.state}`}>{t(`agent.act.state.${r.state}`)}</span>
+              <span className={`ai-ag-st is-${r.state}`}>
+                {r.state === 'cancelled' && <Undo2 aria-hidden="true" />}
+                {t(`agent.act.state.${r.state}`)}
+              </span>
               <RowLabel row={r} />
               {r.state === 'pending' && (
                 <button
