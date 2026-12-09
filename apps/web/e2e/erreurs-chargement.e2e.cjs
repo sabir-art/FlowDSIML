@@ -1,0 +1,220 @@
+/**
+ * ERR-01 lot 1 (docs/ux/specs/err-01-erreurs-chargement.md) : une lecture en échec ne s'affiche jamais comme un
+ * état vide ni comme des valeurs par défaut modifiables.
+ *  - Sécurité (§1.2) : par carte, squelette pendant la lecture puis LoadError en échec (role="alert", focus sur
+ *    son titre, « Réessayer » qui ne relance que la carte) ; aucun contrôle ni « Enregistrer » sur des valeurs
+ *    non lues ; Enregistrer et Annuler absents tant qu'aucune carte n'est chargée.
+ *  - Général (§1.1) : chiffres de la zone de danger non lus : « Réessayer » à leur place, jamais « 0 ».
+ *  - Notifications (§1.3) : LoadError à la place des interrupteurs et des démos coupées.
+ *  - Assistance IA (§1.4) : statut non lu, message d'échec en alerte, jamais d'interrupteur « désactivé ».
+ *  - Jamais le texte brut du serveur à l'écran.
+ * Usage : serveurs lancés (e2e/README.md), puis node e2e/erreurs-chargement.e2e.cjs ; WIDTH=390, THEME=dark.
+ */
+const { chromium } = require('playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const WIDTH = Number(process.env.WIDTH || 1440);
+const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
+const RAW = 'internal server error';
+let failed = 0;
+const ok = (c, l) => {
+  if (!c) failed++;
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l} (${WIDTH} px, ${THEME})`);
+};
+
+/** Lectures visées : règles de partage, réglage des captures HTML, chiffres de la zone de danger. */
+const READS = {
+  rules: /\/rest\/v1\/share_rules\?/,
+  capture: /\/rest\/v1\/workspaces\?select=settings&/,
+  counts: /\/rest\/v1\/(demos|leads)\?select=id&/,
+  notif: /\/rest\/v1\/notification_(settings|mutes)\?/,
+  ai: /\/rest\/v1\/rpc\/ai_status/,
+};
+
+/**
+ * Page neuve avec des lectures en échec (`fail`) ou retenues (`hold`) ; `ctl.fail` et `ctl.release()` les
+ * changent en cours de test.
+ */
+async function open(b, route, { fail = [], hold = [] } = {}) {
+  const ctx = await b.newContext({
+    viewport: { width: WIDTH, height: 900 },
+    locale: 'fr-FR',
+    colorScheme: THEME,
+  });
+  const p = await ctx.newPage();
+  await install(p, seed());
+  const ctl = { fail: new Set(fail), hold: new Set(hold), release: () => {} };
+  const gate = new Promise((r) => (ctl.release = r));
+  for (const [key, re] of Object.entries(READS))
+    await p.route(re, async (r) => {
+      if (ctl.hold.has(key)) await gate;
+      if (ctl.fail.has(key))
+        return r.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ message: RAW }),
+        });
+      return r.fallback();
+    });
+  await p.goto(`${APP}/#${route}`);
+  return { ctx, p, ctl };
+}
+const section = (p, title) =>
+  p.locator('section.stg-sec').filter({ has: p.getByRole('heading', { name: title, level: 2 }) });
+const controls = (loc) => loc.locator('input:not([type=hidden]), select, textarea').count();
+const pageButton = (p, name) => p.locator('main').getByRole('button', { name, exact: true }).count();
+
+(async () => {
+  const b = await chromium.launch();
+
+  // ===== Sécurité : Règles de partage en échec, Captures HTML chargées =====
+  {
+    const { ctx, p, ctl } = await open(b, '/settings/security', { fail: ['rules'] });
+    const rules = section(p, 'Règles de partage');
+    const capture = section(p, 'Captures HTML');
+    await rules.getByRole('alert').waitFor();
+    const alert = rules.getByRole('alert');
+    ok(
+      (await alert.getByRole('heading', { name: 'Impossible de charger cette page' }).count()) === 1 &&
+        (await alert.getByRole('button', { name: 'Réessayer' }).count()) === 1 &&
+        (await controls(rules)) === 0,
+      'Sécurité : Règles de partage en échec, LoadError à sa place, aucun contrôle',
+    );
+    ok(
+      await p.evaluate(() => document.activeElement?.classList.contains('load-error__title')),
+      'Sécurité : focus sur le titre de LoadError',
+    );
+    ok(
+      (await controls(capture)) > 0 &&
+        (await pageButton(p, 'Enregistrer')) === 1 &&
+        (await pageButton(p, 'Annuler')) === 1,
+      'Sécurité : Captures HTML chargées restent utilisables, Enregistrer et Annuler présents',
+    );
+    ok(
+      !(await p.locator('body').innerText()).toLowerCase().includes(RAW),
+      'Sécurité : aucun texte brut du serveur',
+    );
+    // Réessayer : seule la carte en échec est relue, puis son formulaire s'affiche
+    ctl.fail.delete('rules');
+    await alert.getByRole('button', { name: 'Réessayer' }).click();
+    await rules.locator('input, select').first().waitFor();
+    ok((await rules.getByRole('alert').count()) === 0, 'Sécurité : « Réessayer » affiche les vraies règles');
+    await ctx.close();
+  }
+
+  // ===== Sécurité : les deux cartes en échec =====
+  {
+    const { ctx, p } = await open(b, '/settings/security', { fail: ['rules', 'capture'] });
+    await section(p, 'Règles de partage').getByRole('alert').waitFor();
+    await section(p, 'Captures HTML').getByRole('alert').waitFor();
+    ok(
+      (await controls(section(p, 'Règles de partage'))) === 0 &&
+        (await controls(section(p, 'Captures HTML'))) === 0 &&
+        (await pageButton(p, 'Enregistrer')) === 0 &&
+        (await pageButton(p, 'Annuler')) === 0,
+      'Sécurité : les deux cartes en échec, aucun contrôle, ni Enregistrer ni Annuler dans le DOM',
+    );
+    await ctx.close();
+  }
+
+  // ===== Sécurité : pendant la lecture, squelette sans contrôle =====
+  {
+    const { ctx, p, ctl } = await open(b, '/settings/security', { hold: ['rules', 'capture'] });
+    const rules = section(p, 'Règles de partage');
+    await rules.waitFor();
+    await p.waitForTimeout(300);
+    ok(
+      (await rules.locator('[data-skeleton]').count()) === 1 &&
+        (await controls(rules)) === 0 &&
+        (await controls(section(p, 'Captures HTML'))) === 0 &&
+        (await pageButton(p, 'Enregistrer')) === 0,
+      'Sécurité : pendant la lecture, squelette, aucun contrôle ni Enregistrer',
+    );
+    ctl.release();
+    await rules.locator('input, select').first().waitFor();
+    ok(
+      (await pageButton(p, 'Enregistrer')) === 1,
+      'Sécurité : valeurs lues, formulaire et Enregistrer affichés',
+    );
+    await ctx.close();
+  }
+
+  // ===== Général : chiffres de la zone de danger en échec =====
+  {
+    const { ctx, p, ctl } = await open(b, '/settings/workspace', { fail: ['counts'] });
+    const danger = p.locator('section.stg-danger');
+    const retry = danger.getByRole('button', { name: 'Réessayer' });
+    await retry.waitFor();
+    const text = await danger.innerText();
+    ok(
+      !/\b0\b/.test(text) &&
+        text.includes('Supprimer l’espace efface ses démos') &&
+        !text.toLowerCase().includes(RAW),
+      'Général : chiffres non lus, « Réessayer » à leur place, jamais « 0 »',
+    );
+    ok(
+      (await danger.getByRole('button', { name: 'Supprimer l’espace' }).isEnabled()) === true,
+      'Général : « Supprimer l’espace » reste possible',
+    );
+    ctl.fail.delete('counts');
+    await retry.click();
+    await danger
+      .getByText(/efface ses \d+ démos?/)
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => ok(true, 'Général : « Réessayer » relit les chiffres'),
+        async () => ok(false, `Général : « Réessayer » relit les chiffres (${await danger.innerText()})`),
+      );
+    await ctx.close();
+  }
+
+  // ===== Notifications : réglages en échec =====
+  {
+    const { ctx, p, ctl } = await open(b, '/settings/notifications', { fail: ['notif'] });
+    const main = p.locator('main');
+    await main.getByRole('alert').filter({ hasText: 'Impossible de charger cette page' }).waitFor();
+    ok(
+      (await main.getByRole('switch').count()) === 0 &&
+        (await main.getByText('Aucune démo coupée').count()) === 0 &&
+        !(await main.innerText()).toLowerCase().includes(RAW),
+      'Notifications : LoadError, ni interrupteurs par défaut ni « Aucune démo coupée »',
+    );
+    ctl.fail.delete('notif');
+    await main.getByRole('button', { name: 'Réessayer' }).click();
+    await main.getByRole('switch').first().waitFor();
+    ok(
+      (await main.getByRole('alert').count()) === 0,
+      'Notifications : « Réessayer » affiche les vrais réglages',
+    );
+    await ctx.close();
+  }
+
+  // ===== Assistance IA : statut en échec, puis pendant la lecture =====
+  {
+    const { ctx, p } = await open(b, '/settings/ai', { fail: ['ai'] });
+    const main = p.locator('main');
+    await main.getByRole('alert').filter({ hasText: 'Le réglage n’a pas pu être chargé.' }).waitFor();
+    ok(
+      (await main.getByRole('switch', { name: 'Activer l’Assistance IA' }).count()) === 0,
+      'Assistance IA : statut en échec, message en alerte et aucun interrupteur',
+    );
+    await ctx.close();
+  }
+  {
+    const { ctx, p, ctl } = await open(b, '/settings/ai', { hold: ['ai'] });
+    const main = p.locator('main');
+    await main.locator('[data-skeleton]').first().waitFor();
+    ok(
+      (await main.getByRole('switch', { name: 'Activer l’Assistance IA' }).count()) === 0,
+      'Assistance IA : pendant la lecture, squelette et aucun interrupteur',
+    );
+    ctl.release();
+    await main.getByRole('switch', { name: 'Activer l’Assistance IA' }).waitFor();
+    ok(true, 'Assistance IA : statut lu, interrupteur affiché');
+    await ctx.close();
+  }
+
+  await b.close();
+  if (failed) process.exit(1);
+})();
