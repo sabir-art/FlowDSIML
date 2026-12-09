@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, RefreshCw, Shield } from 'lucide-react';
+import { Check, CircleAlert, RefreshCw, Shield } from 'lucide-react';
 import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
 import type { Decision } from './useAgentRun';
@@ -216,7 +216,8 @@ export function ActCard({
       {item.save &&
         (item.save === 'retry' && gaveUp ? (
           <p className="ai-ag-act__save is-failed">
-            {t('agent.act.save.failed')}
+            <CircleAlert aria-hidden="true" />
+            <span className="ai-ag-act__fail">{t('agent.act.save.failed')}</span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
               {t('agent.act.retry')}
             </button>
