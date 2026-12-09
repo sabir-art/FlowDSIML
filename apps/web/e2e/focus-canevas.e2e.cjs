@@ -5,6 +5,7 @@
  * de l'aperçu PDF, zone de flou sélectionnée, cartes de choix à input transparent (type de contenu, type de
  * centre). En clair et en sombre, à 1 440 et 390 px (largeurs de la CI). Sous 1 024 px, l'éditeur montre
  * « L'éditeur s'utilise sur ordinateur » : ses cas sont alors absents, on vérifie cet avis.
+ * Couleur : celle des cibles UX (adb3e9ba). Entier : le débord du repère tient dans le parent qui coupe (overflow).
  * Mesure : au focus, chaque repère ajouté (outline, ombre, bordure) est comparé à la couleur qui le borde (le
  * fond du cadre pour un trait intérieur, le fond voisin pour un anneau extérieur) ; le meilleur doit faire 3:1.
  * Usage : serveurs lancés (e2e/README.md), puis node e2e/focus-canevas.e2e.cjs ; SHOTS_DIR=… pour les captures.
@@ -19,9 +20,32 @@ const ok = (cond, msg) => {
   console.log(`${cond ? 'ok' : 'NOT OK'} - ${msg}`);
 };
 
-/** Cas : écran, cible du focus, cadre qui porte le repère (sinon la cible), préparation éventuelle. */
+/** Prune du focus sur une surface claire à aspect fixe (bulle, capture en fd-player-scope), dans les deux thèmes. */
+const PRUNE = 'rgb(163, 25, 91)';
+
+/**
+ * Cas : écran, cible du focus, cadre qui porte le repère (sinon la cible), préparation éventuelle, couleur du
+ * focus attendue (cibles UX du passage canevas, règle adb3e9ba). Les cartes à input transparent sont hors du
+ * lot : faux positif de l'audit, leur trait intérieur fait 6,6:1 (UX, 9cf0371d).
+ */
 const CASES = [
-  { key: 'recadrage', screen: 'Éditeur · recadrage', target: '.crop-h', editor: true },
+  // Cadrage plein (par défaut) : les 8 poignées touchent les bords du cadre, le cas où elles étaient coupées
+  { key: 'recadrage', screen: 'Éditeur · recadrage', target: '.crop-h', editor: true, focus: PRUNE },
+  // Cadrage loin des bords (poignée haut gauche déplacée au clavier) : les poignées restent centrées et entières
+  {
+    key: 'recadrage-interieur',
+    screen: 'Éditeur · recadrage',
+    target: '.crop-h',
+    editor: true,
+    focus: PRUNE,
+    prepare: async (p) => {
+      await p.locator('.crop-h--nw').focus();
+      for (const k of ['ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowRight'])
+        await p.keyboard.press(`Shift+${k}`);
+      await p.locator('.crop-h--se').focus();
+      for (const k of ['ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowLeft']) await p.keyboard.press(`Shift+${k}`);
+    },
+  },
   // Éditeur de la bulle (titre, texte) et « Insérer une variable », qui n'apparaît que pendant la saisie
   ...[
     ['bulle', 'Éditeur'],
@@ -29,23 +53,35 @@ const CASES = [
     ['bulle-hotspot', 'Éditeur · hotspot sélectionné'],
     ['bulle-ab', 'Éditeur · test A/B'],
   ].flatMap(([key, screen]) => [
-    { key, screen, target: '.st-bubble .var-rte .tiptap', frame: '.var-rte', editor: true },
+    {
+      key,
+      screen,
+      target: '.st-bubble .var-rte .tiptap',
+      frame: '.var-rte',
+      editor: true,
+      focus: PRUNE,
+    },
     {
       key: `${key}-variable`,
       screen,
       before: '.st-bubble .var-rte .tiptap',
       target: '.st-bubble .var-rte__add',
       editor: true,
+      focus: PRUNE,
     },
   ]),
-  { key: 'flou', screen: 'Éditeur · zone de flou', target: '.canvas-blur', editor: true },
-  { key: 'pdf-suivante', screen: 'Démos · export PDF', target: 'button[aria-label="Page suivante"]' },
-  { key: 'carte-type', screen: 'Démos · nouvelle démo', target: '.nd-type input', frame: '.nd-type' },
+  { key: 'flou', screen: 'Éditeur · zone de flou', target: '.canvas-blur', editor: true, focus: PRUNE },
   {
-    key: 'carte-centre',
-    screen: 'Centre de formation (réglages)',
-    target: '.kind14 input',
-    frame: '.kind14',
+    key: 'pdf-pages',
+    screen: 'Démos · export PDF',
+    target: 'button:is([aria-label="Page suivante"], [aria-label="Page précédente"])',
+    focus: 'rgb(255, 255, 255)',
+    // Page 2 : « Page précédente » n'est active qu'après la première page
+    // (au clavier : un clic de souris ferait perdre :focus-visible aux focus suivants)
+    prepare: async (p) => {
+      await p.getByRole('button', { name: 'Page suivante' }).focus();
+      await p.keyboard.press('Enter');
+    },
   },
 ];
 
@@ -95,6 +131,7 @@ async function measure({ target, frame, before }) {
   const els = [...scope.querySelectorAll(target)].filter(
     (e) =>
       e.getClientRects().length &&
+      !e.disabled &&
       !e.closest('[inert], [aria-hidden="true"]') &&
       (e.tabIndex >= 0 || e.isContentEditable),
   );
@@ -112,7 +149,7 @@ async function measure({ target, frame, before }) {
     e.focus();
     await settled(f);
     if (document.activeElement !== e) {
-      res.push({ name, ratio: 0, how: 'pas de focus' });
+      res.push({ name, ratio: 0, how: 'pas de focus', colors: [], clipped: '' });
       continue;
     }
     const a = look(f);
@@ -120,9 +157,11 @@ async function measure({ target, frame, before }) {
     const outer = bgOf(f.parentElement);
     let best = 0;
     let how = 'aucun repère';
+    const colors = [];
     const take = (c, against, kind) => {
       const col = rgb(c);
       if (!col || col.a < 0.5) return;
+      colors.push(`rgb(${col.r}, ${col.g}, ${col.b})`);
       const r = ratio(col, against);
       if (r > best) [best, how] = [r, kind];
     };
@@ -131,7 +170,26 @@ async function measure({ target, frame, before }) {
       for (const part of a.shadow.split(/,(?![^(]*\))/))
         take(part, /inset/.test(part) ? own : outer, /inset/.test(part) ? 'trait intérieur' : 'ombre');
     if (a.borderW >= 1 && a.border !== b0.border) take(a.border, outer, 'bordure');
-    res.push({ name, ratio: best, how });
+    // Repère entier : son débord (anneau, ombre extérieure) reste dans le parent qui coupe ce qui dépasse
+    let spread =
+      a.outline && a.outline !== b0.outline ? a.offset + parseFloat(getComputedStyle(f).outlineWidth) : 0;
+    for (const part of a.shadow === 'none' ? [] : a.shadow.split(/,(?![^(]*\))/))
+      if (!/inset/.test(part)) {
+        const n = (part.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+        spread = Math.max(spread, (n[3] || 0) + (n[2] || 0));
+      }
+    let clipped = '';
+    const box = f.getBoundingClientRect();
+    for (let p = f.parentElement; p && p !== document.body; p = p.parentElement) {
+      const pcs = getComputedStyle(p);
+      if (pcs.overflow === 'visible' && pcs.overflowX === 'visible' && pcs.overflowY === 'visible') continue;
+      const c = p.getBoundingClientRect();
+      const room = Math.min(box.left - c.left, box.top - c.top, c.right - box.right, c.bottom - box.bottom);
+      if (room < spread - 0.5)
+        clipped = `coupé par .${String(p.className).split(' ')[0]} (${room.toFixed(1)} px pour ${spread} px)`;
+      break;
+    }
+    res.push({ name, ratio: best, how, colors, clipped });
   }
   document.activeElement?.blur?.();
   return res;
@@ -158,9 +216,12 @@ async function measure({ target, frame, before }) {
               .locator(c.before || c.target)
               .first()
               .waitFor();
-            const list = await p.evaluate(measure, c);
+            if (c.prepare) await c.prepare(p);
+            const list = await p.evaluate(measure, { target: c.target, frame: c.frame, before: c.before });
             if (SHOTS && list.length) {
-              const el = p.locator(c.target).first();
+              // Comme la mesure : dans la modale ouverte s'il y en a une (le reste est hors d'atteinte)
+              const modal = await p.evaluate(() => !!document.querySelector('dialog:modal'));
+              const el = p.locator(`${modal ? 'dialog:modal ' : ''}${c.target}`).first();
               if (c.before) await p.locator(c.before).first().focus();
               await el.focus();
               const box = await (
@@ -191,11 +252,18 @@ async function measure({ target, frame, before }) {
           ok(r.narrow, `${tag} : éditeur indisponible sur téléphone, avis affiché`);
           continue;
         }
-        const bad = r.list.filter((x) => x.ratio < 3);
+        const bad = r.list.filter(
+          (x) => x.ratio < 3 || x.clipped || (c.focus && !x.colors.includes(c.focus)),
+        );
         ok(
           r.list.length > 0 && bad.length === 0,
-          `${tag} : repère de focus à 3:1 au moins (${r.list.length} contrôle(s))${bad
-            .map((x) => `\n    « ${x.name} » : ${x.how}, ${x.ratio.toFixed(2)}:1`)
+          `${tag} : repère de focus à 3:1 au moins, couleur attendue, entier (${r.list.length} contrôle(s))${bad
+            .map(
+              (x) =>
+                `\n    « ${x.name} » : ${x.how}, ${x.ratio.toFixed(2)}:1, couleur ${x.colors.join(' / ') || 'aucune'}${
+                  x.clipped ? `, ${x.clipped}` : ''
+                }`,
+            )
             .join('')}`,
         );
       }
