@@ -586,7 +586,8 @@ const APP_PAGES = [
       await p.locator('#crop-x').waitFor();
     },
   },
-  { name: 'Diffuser', route: `/#/demos/${DEMO}/distribute` },
+  // La route ouvre la modale « Diffuser » au-dessus de l'éditeur, après le chargement de la démo
+  { name: 'Diffuser', route: `/#/demos/${DEMO}/distribute`, modal: 'dialog.dif-dialog[open]' },
   {
     // §8 : onglet « Hors ligne » (démo du jeu de test non publiée : l'état « à publier » est contrôlé)
     name: 'Diffuser · hors ligne',
@@ -1219,6 +1220,9 @@ async function appPage(b, s, theme, check) {
       `session fictive non reconnue (VITE_SUPABASE_URL ≠ ${'https://api.tutoclick.example'} ?)`,
     );
   if (s.open) await s.open(p);
+  // Route qui ouvre une modale : sous charge elle peut s'ouvrir après le délai ci-dessus ; on l'attend, sinon
+  // le contrôle viserait la page qu'elle recouvre
+  if (s.modal) await p.locator(s.modal).waitFor();
   await p.waitForTimeout(300);
   // MOTION-01 : une fenêtre qui se ferme garde son contenu (inerte) le temps de sa sortie ; sous charge
   // elle peut durer plus que le délai ci-dessus : on attend qu'elle soit partie avant de mesurer
