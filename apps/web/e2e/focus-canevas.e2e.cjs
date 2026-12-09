@@ -71,6 +71,14 @@ const CASES = [
     },
   ]),
   { key: 'flou', screen: 'Éditeur · zone de flou', target: '.canvas-blur', editor: true, focus: PRUNE },
+  // Recette UX du passage canevas : le lien d'évitement du Présentateur (vue toujours sombre) prend le fond sombre,
+  // sous le focus rose de la vue, dans les deux thèmes
+  {
+    key: 'presentateur-evitement',
+    screen: 'Présentateur',
+    target: '.presenter .skip-link',
+    focus: 'rgb(207, 134, 169)',
+  },
   {
     key: 'pdf-pages',
     screen: 'Démos · export PDF',
