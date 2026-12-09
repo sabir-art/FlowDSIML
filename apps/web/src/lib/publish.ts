@@ -69,10 +69,13 @@ export async function burnStep(
     blurs = [],
     layers = [],
     crop = null,
+    type = 'image/webp',
   }: {
     blurs?: Array<Partial<Mask> & Pick<Mask, 'x' | 'y' | 'w' | 'h'>>;
     layers?: BurnLayer[];
     crop?: Frame | null;
+    /** Format de sortie : WebP pour la publication, PNG pour « Télécharger la capture » (P1-1). */
+    type?: 'image/webp' | 'image/png';
   },
 ): Promise<Blob> {
   const bmp = await createImageBitmap(src);
@@ -173,7 +176,7 @@ export async function burnStep(
   }
   bmp.close();
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), 'image/webp', 0.88),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), type, 0.88),
   );
 }
 

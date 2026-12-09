@@ -2344,6 +2344,9 @@
       "deleted": "Étape {{n}} supprimée",
       "deletedToast": "Étape supprimée",
       "replace": "Remplacer la capture…",
+      "download": "Télécharger la capture",
+      "downloadName": "etape-{{n}}.png",
+      "downloadFailed": "La capture n’a pas pu être téléchargée.",
       "headerActions": "Menu de l’étape"
     },
     "collapseSteps": "Replier les étapes",

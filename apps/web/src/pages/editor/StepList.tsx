@@ -13,6 +13,7 @@ import {
   ClipboardPaste,
   Copy,
   CopyPlus,
+  Download,
   EyeOff,
   Pencil,
   Scissors,
@@ -45,6 +46,7 @@ import {
 import { Menu, type MenuItem } from '../../components/Menu';
 import { asSettings, asStepOptions, type HotspotRow, type StepRow } from './types';
 import { StepsImportDialog } from './steps-import/StepsImportDialog';
+import { downloadCapture } from './captureDownload';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -208,16 +210,6 @@ export function StepList({
         end: kbd(t('editor.stepMenu.keyEnter')),
         onSelect: () => (onEdit ? onEdit(i) : onSelect(i)),
       },
-      // MEDIA-01 : pas de zone visible dans le panneau, l'entrée du menu ouvre le choix de fichier
-      ...(s.kind === 'image' && onReplaceImage && !readOnly
-        ? [
-            {
-              label: t('editor.stepMenu.replace'),
-              icon: <ImagePlus />,
-              onSelect: () => onReplaceImage(i),
-            },
-          ]
-        : []),
       ...(end
         ? []
         : [
@@ -261,6 +253,29 @@ export function StepList({
               onSelect: () => void duplicateStep(s, i),
             },
           ]),
+      // MEDIA-01 : pas de zone visible dans le panneau, l'entrée du menu ouvre le choix de fichier
+      ...(s.kind === 'image' && onReplaceImage && !readOnly
+        ? [
+            {
+              label: t('editor.stepMenu.replace'),
+              icon: <ImagePlus />,
+              onSelect: () => onReplaceImage(i),
+            },
+          ]
+        : []),
+      // P1-1 (spec editeur-densite-p1.md §2.2) : PNG de la capture, flous gravés ; jamais la capture brute
+      ...(s.kind === 'image' && s.image_path
+        ? [
+            {
+              label: t('editor.stepMenu.download'),
+              icon: <Download />,
+              onSelect: () =>
+                void downloadCapture(s, t('editor.stepMenu.downloadName', { n: i + 1 })).then(
+                  (ok) => ok || toast(t('editor.stepMenu.downloadFailed'), undefined, { tone: 'warning' }),
+                ),
+            },
+          ]
+        : []),
       {
         label: t('editor.moveUp'),
         icon: <ArrowUp />,
