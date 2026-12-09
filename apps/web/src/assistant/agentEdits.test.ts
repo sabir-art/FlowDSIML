@@ -123,7 +123,7 @@ describe('modifications de l’agent (A3a)', () => {
       ok: false,
       code: 'NO_CHANGE',
     });
-    expect(planEdit('translate_texts', { lang: 'en', items: ['x'] }, snap())).toEqual({
+    expect(planEdit('translate_demo', { lang: 'en' }, snap())).toEqual({
       ok: false,
       code: 'NOT_YET',
     });

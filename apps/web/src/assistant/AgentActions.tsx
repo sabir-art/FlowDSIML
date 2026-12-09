@@ -94,6 +94,12 @@ export function PlanCard({
 function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
   const e = row.edit;
   if (!e) return '';
+  // Traduction : les étapes touchées (« Étapes 1 à 5 »), le nombre est déjà dans le libellé
+  if (e.tool === 'translate_texts') {
+    const ns = e.preview.map((l) => l.step);
+    const [a, b] = [Math.min(...ns), Math.max(...ns)];
+    return a === b ? t('editor.stepN', { n: a }) : t('agent.act.where.stepRange', { a, b });
+  }
   if (e.part === 'texts' && e.count > 1) return t('agent.act.where.texts', { count: e.count });
   if (e.part === 'chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
   const step = t('editor.stepN', { n: e.step });
@@ -147,6 +153,8 @@ function RowLabel({ row }: { row: ActRow }) {
 /** Libellés qui portent le nombre (« 2 étapes supprimées ») : la cible ne le répète pas. */
 /** Outils dont la ligne « En attente » dit l'action à faire (« Ajouter une bulle »). */
 const PENDING_TODO = new Set(['add_hotspot', 'replace_capture', 'translate_texts']);
+/** Textes traduits montrés dans les détails avant « et 9 autres ». */
+const MAX_SHOWN = 3;
 const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete_questions']);
 
 /**
@@ -155,19 +163,23 @@ const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete
  */
 export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
   const count = row.edit?.count ?? row.count ?? 1;
+  // Langue cible dans le libellé (« Traduire 12 textes en anglais ») ; absente tant que la ligne n'a pas son aperçu
+  const lang = row.edit?.lang ? t(`agent.act.langIn.${row.edit.lang}`) : '';
   // Outils reportés (spec agent-01-outils-reportes.md) : l'infinitif aussi « En attente » de « Appliquer »
   const todo =
     row.state === 'confirm' ||
     row.state === 'refused' ||
     (row.state === 'pending' && PENDING_TODO.has(row.tool));
-  const done = t(`agent.act.tool.${row.tool}`, { count, defaultValue: t('agent.act.tool.default') });
-  const text = todo
-    ? t(`agent.act.todo.${row.tool}`, { count, defaultValue: t('agent.act.todo.default', { count }) })
-    : row.state === 'failed'
-      ? t(`agent.act.notDone.${row.tool}`, { count, defaultValue: done })
-      : row.state === 'running'
-        ? t(`agent.act.running.${row.tool}`, { count, defaultValue: done })
-        : done;
+  const done = t(`agent.act.tool.${row.tool}`, { count, lang, defaultValue: t('agent.act.tool.default') });
+  const text = (
+    todo
+      ? t(`agent.act.todo.${row.tool}`, { count, lang, defaultValue: t('agent.act.todo.default', { count }) })
+      : row.state === 'failed'
+        ? t(`agent.act.notDone.${row.tool}`, { count, defaultValue: done })
+        : row.state === 'running'
+          ? t(`agent.act.running.${row.tool}`, { count, defaultValue: done })
+          : done
+  ).trim();
   if (!row.edit) return { place: '', text };
   // La cible se réduit à la zone : rien pour des étapes, des textes ou des bulles ; « Quiz » pour des questions.
   if (COUNTED.has(row.tool) && count > 1)
@@ -376,11 +388,17 @@ export function ActCard({
               <p className="ai-ag-act__wait">{t('agent.act.kept', { count: r.kept })}</p>
             )}
             {open &&
-              r.edit?.preview.map((l, i) => (
+              r.edit?.preview.slice(0, r.tool === 'translate_texts' ? MAX_SHOWN : undefined).map((l, i) => (
                 <p key={i} className="ai-ag-act__detail">
                   <Detail line={l} labelOf={labelOf} />
                 </p>
               ))}
+            {/* Traduction : les 3 premiers textes, puis « et 9 autres » (outils reportés §3) */}
+            {open && r.tool === 'translate_texts' && (r.edit?.preview.length ?? 0) > MAX_SHOWN && (
+              <p className="ai-ag-act__detail ai-ag-muted">
+                {t('agent.act.more', { count: (r.edit?.preview.length ?? 0) - MAX_SHOWN })}
+              </p>
+            )}
             {r.edit?.capture && r.state !== 'cancelled' && (
               <AgentCaptureNote capture={r.edit.capture} step={r.edit.step} />
             )}
