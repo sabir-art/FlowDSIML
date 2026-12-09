@@ -8,6 +8,7 @@
  *  - Notifications (§1.3) : LoadError à la place des interrupteurs et des démos coupées.
  *  - Assistance IA (§1.4) : statut non lu, message d'échec en alerte, jamais d'interrupteur « désactivé ».
  *  - Centre (§1.5) : vérification de l'adresse impossible, information neutre, jamais « déjà prise ».
+ *  - Listes (§1.6) : LoadError à la place de l'état vide, création inactive jusqu'au chargement.
  *  - Jamais le texte brut du serveur à l'écran.
  * Usage : serveurs lancés (e2e/README.md), puis node e2e/erreurs-chargement.e2e.cjs ; WIDTH=390, THEME=dark.
  */
@@ -33,7 +34,55 @@ const READS = {
   notif: /\/rest\/v1\/notification_(settings|mutes)\?/,
   ai: /\/rest\/v1\/rpc\/ai_status/,
   slug: /\/rest\/v1\/rpc\/center_slug_available/,
+  glossary: /\/rest\/v1\/glossary_terms\?/,
+  vars: /\/rest\/v1\/variables\?/,
+  tags: /\/rest\/v1\/tags\?/,
+  keys: /\/rest\/v1\/api_keys\?/,
+  members: /\/rest\/v1\/rpc\/list_members/,
 };
+
+/**
+ * §1.6, listes des réglages : en échec, LoadError à la place de l'état vide ; création inactive
+ * (aria-disabled) jusqu'au chargement, sauf « Inviter » qui reste actif.
+ */
+const LISTS = [
+  {
+    name: 'Glossaire',
+    route: '/settings/glossary',
+    read: 'glossary',
+    empty: 'Ajoutez votre premier terme',
+    create: ['Ajouter un terme', 'Importer un CSV'],
+  },
+  {
+    name: 'Variables',
+    route: '/settings/variables',
+    read: 'vars',
+    empty: 'Créez votre première variable',
+    create: ['Nouvelle variable'],
+  },
+  {
+    name: 'Étiquettes',
+    route: '/settings/tags',
+    read: 'tags',
+    empty: 'Créez votre première étiquette',
+    create: ['Nouvelle étiquette'],
+  },
+  {
+    name: 'Clés d’accès',
+    route: '/settings/keys',
+    read: 'keys',
+    empty: 'Aucune clé pour l’instant',
+    create: ['Créer une clé'],
+  },
+  {
+    name: 'Équipe',
+    route: '/settings/members',
+    read: 'members',
+    empty: 'Invitez votre équipe',
+    active: ['Inviter'],
+    noText: /\b0 membre/,
+  },
+];
 
 /**
  * Page neuve avec des lectures en échec (`fail`) ou retenues (`hold`) ; `ctl.fail` et `ctl.release()` les
@@ -236,6 +285,53 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
         (await line.getAttribute('role')) === 'status' &&
         (await p.getByLabel('Adresse de la page').getAttribute('aria-invalid')) === null,
       'Centre : vérification impossible, information neutre (role="status"), jamais « déjà prise », champ non invalide',
+    );
+    await ctx.close();
+  }
+
+  // ===== Listes des réglages en échec =====
+  for (const l of LISTS) {
+    const { ctx, p, ctl } = await open(b, l.route, { fail: [l.read] });
+    const main = p.locator('main');
+    const alert = main.getByRole('alert').filter({ hasText: 'Impossible de charger cette page' });
+    const shown = await alert.waitFor({ timeout: 8000 }).then(
+      () => true,
+      () => false,
+    );
+    const text = await main.innerText();
+    const states = await Promise.all(
+      (l.create ?? []).map((n) =>
+        p.getByRole('button', { name: n, exact: true }).getAttribute('aria-disabled'),
+      ),
+    );
+    const actives = await Promise.all(
+      (l.active ?? []).map((n) => p.getByRole('button', { name: n, exact: true }).isEnabled()),
+    );
+    ok(
+      shown &&
+        !text.includes(l.empty) &&
+        !(l.noText && l.noText.test(text)) &&
+        !text.toLowerCase().includes(RAW) &&
+        states.every((s) => s === 'true') &&
+        actives.every(Boolean),
+      `${l.name} : en échec, LoadError à la place de l’état vide${l.create ? ', création inactive' : ''}${
+        l.active ? ', « Inviter » actif' : ''
+      } (${JSON.stringify({ shown, states, actives })})`,
+    );
+    ctl.fail.delete(l.read);
+    if (shown) await alert.getByRole('button', { name: 'Réessayer' }).click();
+    const back = await alert.waitFor({ state: 'detached', timeout: 5000 }).then(
+      () => true,
+      () => false,
+    );
+    const after = await Promise.all(
+      (l.create ?? []).map((n) =>
+        p.getByRole('button', { name: n, exact: true }).getAttribute('aria-disabled'),
+      ),
+    );
+    ok(
+      back && after.every((s) => s !== 'true'),
+      `${l.name} : « Réessayer » relit la liste, création de nouveau possible`,
     );
     await ctx.close();
   }
