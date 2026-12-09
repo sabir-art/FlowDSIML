@@ -3,6 +3,7 @@ import type { ChapterRow, HotspotRow, QuestionRow, StepRow } from '../pages/edit
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
 import { MEDIA_TOOLS, planMedia } from './agentMedia';
 import { SETTINGS_TOOLS, planSettings } from './agentSettings';
+import { DELETE_TOOLS, planDelete, type ConfirmSpec, type DeleteOp } from './agentDeletes';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -51,7 +52,11 @@ export type PreviewField =
   | 'hotspotColor'
   | 'radius'
   | 'question'
-  | 'newQuestion';
+  | 'newQuestion'
+  | 'deletedStep'
+  | 'deletedBubble'
+  | 'deletedChapter'
+  | 'deletedQuestion';
 export interface PreviewLine {
   field: PreviewField;
   kind: 'text' | 'setting';
@@ -79,15 +84,20 @@ export interface Edit {
     | 'voiceSettings'
     | 'theme'
     | 'question'
-    | 'quiz';
+    | 'quiz'
+    | 'delete';
   bubble?: number;
   /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
   chapter?: string;
   count: number;
   changes: Change[];
   preview: PreviewLine[];
-  /** Action de structure (création, ordre) faite par l'éditeur ; `changes` porte le reste. */
-  struct?: StructOp;
+  /** Action de structure (création, ordre, suppression) faite par l'éditeur ; `changes` porte le reste. */
+  struct?: StructOp | DeleteOp;
+  /** Action C : la fenêtre de confirmation à ouvrir avant toute exécution (§3.2). */
+  confirm?: ConfirmSpec;
+  /** Libellé exact du bouton cliqué dans la fenêtre (Historique : « Confirmé : « … » »). */
+  confirmLabel?: string;
 }
 export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
@@ -142,6 +152,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...STRUCTURE_TOOLS,
   ...MEDIA_TOOLS,
   ...SETTINGS_TOOLS,
+  ...DELETE_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -362,6 +373,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (STRUCTURE_TOOLS.has(tool)) return planStructure(tool, input, snap);
       if (MEDIA_TOOLS.has(tool)) return planMedia(tool, input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
+      if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }
