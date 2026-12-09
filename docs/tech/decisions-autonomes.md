@@ -1938,3 +1938,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   demande, sinon vide. Les réglages fins restent dans Partager.
 - **Le jeton ne sort jamais du navigateur vers le modèle** : la réponse de l'outil dit seulement `confirmed`, `done` ;
   le journal de la démo ne garde ni l'adresse ni le jeton. L'adresse vit dans la carte, le temps de la conversation.
+
+## 09/12 · AGENT-01, revoke_share_link : désactiver, jamais supprimer (arbitrage UX 8ba99050)
+
+- « Révoquer » = **Désactiver** de Partager (`is_active = false`), réversible, statistiques gardées. L'agent ne supprime
+  jamais un lien. L'outil garde son nom `revoke_share_link` (identifiant technique) ; les textes disent « Désactiver ».
+- **Tout annuler** réactive un lien désactivé ; sur la carte d'un lien créé, il ouvre d'abord « Désactiver ce lien ? ».
+- `list_share_links` (lecture) : identifiant, nom, dates au jour près, 4 derniers caractères, actif, expiration ; le
+  jeton complet reste dans le navigateur.
