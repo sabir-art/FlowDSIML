@@ -607,6 +607,9 @@ export function EditorPage() {
       }
       const target = e.target as HTMLElement;
       if (target?.closest?.('.cm, #fd-portal, .ed-rail')) return;
+      // Audit clavier n° 4 : une touche partie d'une fenêtre modale (Traduire…) est à elle ; sinon Échap, qui la
+      // ferme, déplacerait aussi le focus sur « Étape » au lieu de le rendre à « Plus d'options »
+      if (target?.closest?.('[role="dialog"][aria-modal="true"], dialog[open]')) return;
       // Flèches et Suppr d'un élément du canevas sont gérées par l'élément ; Échap reste global (L48-E §3)
       if (target?.closest?.('[data-canvas-item]') && e.key !== 'Escape') return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight')

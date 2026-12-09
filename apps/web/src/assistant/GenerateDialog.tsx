@@ -189,7 +189,13 @@ export function GenerateDialog({
     return () => ctrl.current?.abort();
   }, []);
   // Audit clavier n° 4 : « Proposer les étapes » disparaît quand le plan arrive ; le focus reste dans la fenêtre
+  const firstPhase = useRef(true);
   useEffect(() => {
+    // Pas à l'ouverture : la fenêtre place elle-même son focus ; seulement quand la phase change ensuite
+    if (firstPhase.current) {
+      firstPhase.current = false;
+      return;
+    }
     if (phase !== 'busy') refocusIn(ref.current?.querySelector('.dialog-body') ?? ref.current);
   }, [phase]);
 
