@@ -6030,7 +6030,8 @@
     "unavailableTitle": "This demo isn’t available",
     "unavailableBody": "It may have been deleted, or you no longer have access.",
     "backToDemos": "Back to demos",
-    "workspaceError": "Couldn’t load your workspace"
+    "workspaceError": "Couldn’t load your workspace",
+    "pageError": "Couldn’t load this page"
   },
   "toolbar": {
     "filters": "Filters",
