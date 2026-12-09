@@ -7817,7 +7817,7 @@
     "cap": {
       "before": "Step {{n}}: current capture",
       "after": "Step {{n}}: new capture",
-      "file": "{{name}}, imported on {{date}}",
+      "imported": "imported on {{date}}",
       "bubbles_one": "{{count}} hotspot",
       "bubbles_other": "{{count}} hotspots",
       "blurs_one": "{{count}} blur area",

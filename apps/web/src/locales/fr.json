@@ -7817,7 +7817,7 @@
     "cap": {
       "before": "Étape {{n}} : capture actuelle",
       "after": "Étape {{n}} : nouvelle capture",
-      "file": "{{name}}, importée le {{date}}",
+      "imported": "importée le {{date}}",
       "bubbles_one": "{{count}} bulle",
       "bubbles_other": "{{count}} bulles",
       "blurs_one": "{{count}} zone floutée",

@@ -1,6 +1,7 @@
 /**
  * AGENT-01 · replace_capture : l'avant et l'après dans la carte (spec agent-01-outils-reportes.md §2). Deux vignettes de
- * 120 px côte à côte, flèche entre les deux, le nom et la date de l'image de la médiathèque sous l'après. La note
+ * 120 px côte à côte, alignées en haut, flèche entre les deux ; sous l'après, le nom du fichier sur une ligne
+ * (coupé par « … », nom complet en infobulle) puis sa date d'import. La note
  * attention, elle, est toujours visible : elle compte ce qui peut ne plus correspondre (bulles, flous, zoom gardés).
  */
 import { useTranslation } from 'react-i18next';
@@ -23,22 +24,23 @@ export function AgentCaptureSwap({
   const { t } = useTranslation();
   const before = capture.before ? imageOf(capture.before) : undefined;
   const after = capture.after ? imageOf(capture.after) : mediaUrl(capture.media.path);
+  // Grille : les deux vignettes en haut, la flèche centrée sur leur hauteur, nom puis date sous l'après
   return (
     <div className="ai-cap">
-      <figure className="ai-cap__img">
-        {before && <img src={before} alt={t('agent.cap.before', { n: step })} />}
-      </figure>
+      {before ? (
+        <img className="ai-cap__img" src={before} alt={t('agent.cap.before', { n: step })} />
+      ) : (
+        <span />
+      )}
       <ArrowRight className="ai-cap__arrow" aria-hidden="true" />
-      <figure className="ai-cap__img">
-        {after && <img src={after} alt={t('agent.cap.after', { n: step })} />}
-        <figcaption>
-          {t('agent.cap.file', {
-            name: capture.media.name,
-            // Date d'un seul tenant (« 3 déc. 2026 »), jamais coupée en fin de ligne
-            date: formatDate(capture.media.at).replace(/ /g, '\u00a0'),
-          })}
-        </figcaption>
-      </figure>
+      {after ? <img className="ai-cap__img" src={after} alt={t('agent.cap.after', { n: step })} /> : <span />}
+      <p className="ai-cap__file">
+        <span className="ai-cap__name" title={capture.media.name}>
+          {capture.media.name}
+        </span>
+        {/* Date d'un seul tenant (« 3 déc. 2026 ») ; « importée le » peut passer à la ligne */}
+        <span>{t('agent.cap.imported', { date: formatDate(capture.media.at).replace(/ /g, '\u00a0') })}</span>
+      </p>
     </div>
   );
 }

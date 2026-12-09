@@ -1,7 +1,7 @@
 /**
  * AGENT-01 · outils reportés, lot 2 : replace_capture (docs/ux/specs/agent-01-outils-reportes.md §2).
  *  - carte « Remplacer la capture » puis « Capture remplacée », cible « Étape 1 » ;
- *  - détails : deux vignettes de 120 px, avant → après, nom et date de l'image sous l'après ;
+ *  - détails : deux vignettes de 120 px alignées en haut, avant → après, nom (une ligne) et date sous l'après ;
  *  - autre cadrage : note attention qui compte bulles, zones floutées et zoom, tous gardés ;
  *  - rien n'est remplacé avant « Appliquer » ; « Tout annuler » remet l'ancienne capture.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
@@ -70,15 +70,14 @@ function script(body) {
   };
   state.agentScript = script;
   const s1 = state.tables.steps.filter((s) => s.demo_id === DEMO).sort((x, y) => x.position - y.position)[0];
-  s1.image_width = 1280;
-  s1.image_height = 800;
   s1.blurs = [{ id: 'b1', x: 0.1, y: 0.1, w: 0.2, h: 0.05 }];
   s1.zoom = null;
   const oldPath = s1.image_path;
-  // Médiathèque fictive : même cadrage (2560 × 1600) et image carrée (800 × 800)
+  // Médiathèque fictive : même cadrage que la capture (1100 × 750, servie en 2200 × 1500) et vraie image carrée
+  // (800 × 800, fixture-carre.png), pour que l'après de la carte et le canevas montrent le vrai cas
   const wsId = state.tables.workspaces[0].id;
   state.tables.media_files = [
-    ['m1', 'ecran-export.png', 2560, 1600],
+    ['m1', 'ecran-export.png', 2200, 1500],
     ['m2', 'ecran-carre.png', 800, 800],
   ].map(([id, name, width, height]) => ({
     id,
@@ -92,6 +91,10 @@ function script(body) {
     height,
     created_at: '2026-12-03T10:00:00Z',
   }));
+  state.storage[`media/${wsId}/m2`] = {
+    data: require('fs').readFileSync(require('path').join(__dirname, 'fixture-carre.png')),
+    type: 'image/png',
+  };
   const spots = () =>
     JSON.stringify(state.tables.hotspots.filter((h) => h.step_id === s1.id).map((h) => [h.x, h.y, h.w, h.h]));
   const nSpots = state.tables.hotspots.filter((h) => h.step_id === s1.id).length;
@@ -103,6 +106,8 @@ function script(body) {
   const panel = page.locator('[data-tool-panel="assistant"]');
   await panel.waitFor();
   const field = panel.getByLabel('Message à l’assistant');
+  const canvasShot = () => page.locator('.canvas-frame').screenshot({ animations: 'disabled' });
+  const canvasStart = await canvasShot();
 
   // ===== 1. Aperçu avant « Appliquer » : libellé, note attention, avant → après ; rien de remplacé =====
   await field.fill('Remplace la capture de l’étape 1 par l’image carrée');
@@ -121,18 +126,45 @@ function script(body) {
   ok(note === want, `note attention : ce qui peut ne plus correspondre (« ${note} »)`);
   const imgs = card.locator('.ai-cap__img');
   const w = await imgs.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
-  const cap = plain(await card.locator('.ai-cap figcaption').innerText());
+  const cap = plain(await card.locator('.ai-cap__file').innerText());
   ok(
     JSON.stringify(w) === '[120,120]' &&
       (await card.locator('.ai-cap__arrow').count()) === 1 &&
       (await card.locator('.ai-cap img').count()) === 2 &&
-      cap === 'ecran-carre.png, importée le 3 déc. 2026',
+      cap === 'ecran-carre.png importée le 3 déc. 2026',
     `deux vignettes de 120 px, flèche, nom et date sous l’après (${JSON.stringify(w)} ; « ${cap} »)`,
   );
   await page.waitForFunction(() =>
     [...document.querySelectorAll('.ai-cap img')].every((i) => i.complete && i.naturalWidth > 0),
   );
-  ok(s1.image_path === oldPath, 'avant « Appliquer » : la capture n’a pas changé');
+  // Retouches UX : vignettes alignées en haut, flèche centrée sur leur hauteur ; l'après est bien carré
+  const geo = await card.locator('.ai-cap').evaluate((el) => {
+    const [a, b] = [...el.querySelectorAll('img')].map((i) => i.getBoundingClientRect());
+    const arrow = el.querySelector('.ai-cap__arrow').getBoundingClientRect();
+    const after = el.querySelectorAll('img')[1];
+    const name = el.querySelector('.ai-cap__name');
+    const row = Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top);
+    return {
+      tops: Math.abs(a.top - b.top),
+      arrow: Math.abs(arrow.top + arrow.height / 2 - (Math.min(a.top, b.top) + row / 2)),
+      square: after.naturalWidth === after.naturalHeight && Math.abs(b.width - b.height) <= 1,
+      oneLine:
+        getComputedStyle(name).whiteSpace === 'nowrap' && getComputedStyle(name).textOverflow === 'ellipsis',
+      title: name.getAttribute('title'),
+    };
+  });
+  ok(
+    geo.tops <= 1 && geo.arrow <= 1 && geo.square,
+    `vignettes alignées en haut, flèche centrée, après carré (${JSON.stringify(geo)})`,
+  );
+  ok(
+    geo.oneLine && geo.title === 'ecran-carre.png',
+    'nom sur une ligne, coupé par « … », complet en infobulle',
+  );
+  ok(
+    s1.image_path === oldPath && Buffer.compare(await canvasShot(), canvasStart) === 0,
+    'avant « Appliquer » : la capture et le canevas n’ont pas changé',
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-capture-apercu${sfx}.png` });
   const axe = await new AxeBuilder({ page }).include('[data-tool-panel="assistant"]').analyze();
   ok(axe.violations.length === 0, `axe, carte avant / après (${axe.violations.map((v) => v.id).join(', ')})`);
@@ -143,7 +175,10 @@ function script(body) {
   await sleep(500);
   const done = plain(await card.locator('.ai-ag-act__row').first().innerText());
   ok(
-    s1.image_path !== oldPath && s1.image_width > 0 && /^Faite Étape 1 · Capture remplacée/.test(done),
+    s1.image_path !== oldPath &&
+      s1.image_width === 800 &&
+      s1.image_height === 800 &&
+      /^Faite Étape 1 · Capture remplacée/.test(done),
     `capture remplacée (${s1.image_path} ; « ${done} »)`,
   );
   ok(
@@ -158,8 +193,8 @@ function script(body) {
   await sleep(900);
   ok(
     s1.image_path === oldPath &&
-      s1.image_width === 1280 &&
-      s1.image_height === 800 &&
+      s1.image_width === 1100 &&
+      s1.image_height === 750 &&
       spots() === spotsBefore,
     `Tout annuler : l’ancienne capture revient (${s1.image_path})`,
   );
