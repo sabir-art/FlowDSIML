@@ -20,6 +20,13 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Fenêtre ouverte et fondu terminé (opacité 1) : pour une capture nette (recette UX). */
+const settled = (dlg) =>
+  dlg.evaluate(async (el) => {
+    await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined)));
+    for (let i = 0; i < 60 && getComputedStyle(el).opacity !== '1'; i++)
+      await new Promise((r) => setTimeout(r, 50));
+  });
 const usage = { input: 10, output: 5 };
 const plain = (x) =>
   String(x ?? '')
@@ -141,6 +148,7 @@ function script(body) {
       links().length === n0,
     `fenêtre : corps, bouton, ligne « ${row} », rien avant le clic`,
   );
+  await settled(dlg);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lien-fenetre${sfx}.png` });
   await dlg.getByRole('button', { name: 'Créer le lien' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 2);
@@ -166,6 +174,8 @@ function script(body) {
       /^Faite Partage · Lien de partage créé/.test(done),
     `lien créé, adresse dans la carte (« ${done} » ; ${url})`,
   );
+  const nameLine = plain(await card.locator('.ai-link + .ai-ag-act__detail').innerText());
+  ok(nameLine === 'Nom : Équipe vente', `nom du lien sous le champ (« ${nameLine} »)`);
   const font = await card.locator('.ai-link__url').evaluate((el) => getComputedStyle(el).fontSize);
   ok(
     (await card.locator('.ai-link__url').getAttribute('readonly')) !== null && font === '13px',
@@ -231,6 +241,7 @@ function script(body) {
       old().is_active,
     `fenêtre « Désactiver ce lien ? » neutre, rien avant le clic (« ${offBody.slice(0, 120)} »)`,
   );
+  await settled(off);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lien-desactiver${sfx}.png` });
   await off.getByRole('button', { name: 'Désactiver le lien' }).click();
   await page.waitForFunction((n) => document.querySelectorAll('.ai-mention').length >= n, 4);
