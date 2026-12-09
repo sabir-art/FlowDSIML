@@ -55,6 +55,7 @@ Hors de ce périmètre, l'agent refuse avec `decline` (refus §2, « pas encore 
   - bouton « Créer le lien ».
 - Libellé : « Créer un lien de partage » (à confirmer), puis « Lien de partage créé ». Cible : « Partage ».
 - **Le lien n'apparaît que dans la carte**, dans un champ en lecture seule (police mono, 13 px) suivi d'un bouton « Copier ». Celui-ci devient « Copié » avec `check` pendant 2 s, et l'annonce polie dit « Lien copié. ».
+- Sous le champ, en atténué : « Nom : Équipe vente » quand la demande donne un nom ; rien sinon.
 - Le client crée le lien. L'agent ne le reçoit pas, ne le lit pas et ne le répète jamais dans sa réponse. Il écrit seulement : « Le lien est dans la carte ci-dessus. »
 - « Annuler » sur la carte désactive ce lien, avec la même fenêtre que ci-dessous.
 
