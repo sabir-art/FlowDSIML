@@ -2546,7 +2546,9 @@
         "voice_one": "Voice-over for step {{n}}",
         "voice_other": "Voice-over for {{count}} steps",
         "theme": "Theme: {{keys}}",
-        "player": "Player: {{keys}}"
+        "player": "Player: {{keys}}",
+        "texts_one": "{{count}} step text changed",
+        "texts_other": "{{count}} step texts changed"
       },
       "themeKey": {
         "primary": "main colour",

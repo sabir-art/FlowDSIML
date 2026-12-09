@@ -92,6 +92,7 @@ export function publishDiff(
   let bubbles = 0;
   const bubbleSteps: number[] = [];
   const titleSteps: number[] = [];
+  const textSteps: number[] = [];
   const voiceSteps: number[] = [];
   let blursAdded = 0;
   let blursRemoved = 0;
@@ -108,6 +109,7 @@ export function publishDiff(
       bubbleSteps.push(i + 1);
     }
     if (p.title.trim() !== s.title.trim()) titleSteps.push(i + 1);
+    if (p.body.trim() !== s.body.trim()) textSteps.push(i + 1);
     const was2 = new Set((p.blurs as Rec[]).map(rect));
     const now2 = new Set((s.blurs as Rec[]).map(rect));
     blursAdded += [...now2].filter((r) => !was2.has(r)).length;
@@ -118,6 +120,7 @@ export function publishDiff(
   });
   push('bubbles', 'mod', bubbles, steps(bubbleSteps));
   push('titles', 'mod', titleSteps.length, steps(titleSteps));
+  push('texts', 'mod', textSteps.length, steps(textSteps));
 
   // ----- Chapitres -----
   const chWas = byId(was.chapters);
