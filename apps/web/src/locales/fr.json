@@ -7324,7 +7324,19 @@
       "title_other": "{{count}} modifications",
       "details": "Détails",
       "hide": "Masquer",
+      "more_one": "et {{count}} autre",
+      "more_other": "et {{count}} autres",
+      "langIn": {
+        "fr": "en français",
+        "en": "en anglais",
+        "de": "en allemand",
+        "es": "en espagnol",
+        "it": "en italien",
+        "nl": "en néerlandais",
+        "pt": "en portugais"
+      },
       "where": {
+        "stepRange": "Étapes {{a}} à {{b}}",
         "texts_one": "{{count}} texte",
         "texts_other": "{{count}} textes",
         "bubble": "Bulle {{n}}",
@@ -7454,7 +7466,9 @@
         "set_allowed_domains_other": "{{count}} domaines autorisés",
         "generate_voice": "Voix off générée",
         "add_hotspot": "Bulle ajoutée",
-        "replace_capture": "Capture remplacée"
+        "replace_capture": "Capture remplacée",
+        "translate_texts_one": "{{count}} texte traduit {{lang}}",
+        "translate_texts_other": "{{count}} textes traduits {{lang}}"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7472,7 +7486,8 @@
         "VOICE_FAILED": "La voix off n’a pas pu être générée. Rien n’a été décompté.",
         "VOICE_STOPPED": "Arrêtée avant la première étape. Rien n’a été décompté.",
         "NO_SCRIPT": "Une étape n’a pas de script de voix off.",
-        "NO_ELEMENT": "Je ne peux poser une bulle que sur un élément connu de la page, pas à une position devinée."
+        "NO_ELEMENT": "Je ne peux poser une bulle que sur un élément connu de la page, pas à une position devinée.",
+        "VARS_CHANGED": "Une variable a changé dans la traduction. Les variables restent telles quelles."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
@@ -7552,16 +7567,21 @@
         "set_password": "Enregistrer le mot de passe",
         "generate_voice": "Générer la voix off",
         "add_hotspot": "Ajouter une bulle",
-        "replace_capture": "Remplacer la capture"
+        "replace_capture": "Remplacer la capture",
+        "translate_texts_one": "Traduire {{count}} texte {{lang}}",
+        "translate_texts_other": "Traduire {{count}} textes {{lang}}"
       },
       "notDone": {
         "generate_voice": "Voix off non générée",
         "add_hotspot": "Bulle non ajoutée",
-        "replace_capture": "Capture non remplacée"
+        "replace_capture": "Capture non remplacée",
+        "translate_texts_one": "Texte non traduit",
+        "translate_texts_other": "Textes non traduits"
       },
       "running": {
         "generate_voice": "Génération de la voix off…",
-        "replace_capture": "Remplacement de la capture…"
+        "replace_capture": "Remplacement de la capture…",
+        "translate_texts": "Traduction des textes…"
       }
     },
     "history": {
@@ -7597,7 +7617,8 @@
       "set_password": "Mot de passe enregistré",
       "generate_voice": "Voix off générée",
       "add_hotspot": "Bulle ajoutée",
-      "replace_capture": "Capture remplacée"
+      "replace_capture": "Capture remplacée",
+      "translate_texts": "Textes traduits"
     },
     "note": {
       "NETWORK": {

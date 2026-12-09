@@ -48,7 +48,7 @@ export function AgentConfirm({
 
   const k =
     spec.kind === 'bulk'
-      ? `agent.confirm.bulk.${spec.tool === 'set_texts' ? 'texts' : 'items'}`
+      ? `agent.confirm.bulk.${spec.tool === 'set_texts' || spec.tool === 'translate_texts' ? 'texts' : 'items'}`
       : `agent.confirm.${spec.kind}`;
   const one = spec.count === 1;
   const params = {

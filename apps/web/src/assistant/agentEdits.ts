@@ -9,6 +9,7 @@ import { ACCESS_TOOLS, planAccess } from './agentAccess';
 import { VOICE_TOOLS, planVoice } from './agentVoice';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
+import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -152,6 +153,8 @@ export interface Edit {
     /** Nouvelle capture de l'étape, une fois remplacée. */
     after?: string;
   };
+  /** Textes traduits (translate_texts) : langue cible, dans le libellé (« 12 textes traduits en anglais »). */
+  lang?: string;
   /** Bulle ajoutée (add_hotspot) : capture de l'étape et boîte de l'élément visé, pour la vignette de la carte. */
   spot?: { image: string | null; rect: { x: number; y: number; w: number; h: number } | null };
   /** Accès visé (C3) : mode ou domaines ; jamais de mot de passe ici. */
@@ -167,7 +170,14 @@ export interface Edit {
   };
 }
 export type EditError =
-  'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET' | 'NO_SCRIPT' | 'NO_ELEMENT';
+  | 'UNKNOWN_TARGET'
+  | 'BAD_INPUT'
+  | 'BAD_URL'
+  | 'NO_CHANGE'
+  | 'NOT_YET'
+  | 'NO_SCRIPT'
+  | 'NO_ELEMENT'
+  | 'VARS_CHANGED';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
 
 export interface EditSnapshot {
@@ -237,6 +247,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...VOICE_TOOLS,
   ...ADD_HOTSPOT_TOOLS,
   ...REPLACE_CAPTURE_TOOLS,
+  ...TRANSLATE_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -463,6 +474,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);
       if (ADD_HOTSPOT_TOOLS.has(tool)) return planAddHotspot(input, snap);
       if (REPLACE_CAPTURE_TOOLS.has(tool)) return planReplaceCapture(input, snap);
+      if (TRANSLATE_TOOLS.has(tool)) return planTranslate(input, snap, setTexts);
       return { ok: false, code: 'NOT_YET' };
   }
 }
