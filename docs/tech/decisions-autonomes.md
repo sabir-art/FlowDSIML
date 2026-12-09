@@ -2032,3 +2032,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   Tab d'Analytics est contrôlé par l'e2e.
 - **n° 8** : liseré clair puis trait prune à l'extérieur, en plus du trait intérieur, sur le modèle de la
   sélection, dont il se distingue par ce trait intérieur.
+
+## 09/12 · Clavier, partie 2 (n°s 1, 6, 7 ; source UX 9638bf0e)
+
+- **Règle commune avec !important** (accord du chef) : l'anneau extérieur des contrôles déjà prune ou rose est
+  posé une fois, par famille, dans packages/ui (base-composants, base-socle, base-champs, controls). !important
+  porte sur outline et outline-offset seulement, à l'état :focus-visible : plus de cent règles de l'app posent
+  « outline: none » avec des sélecteurs plus précis. Une option repérée par aria-activedescendant n'a pas le
+  focus, donc pas d'anneau ; les liens aria-current (navigation, fil d'Ariane) le prennent au clavier.
+- **Traits intérieurs existants** : ils restent sur les contrôles de l'app qui en avaient (en plus de l'anneau),
+  sauf boutons remplis et interrupteur. Les retirer demande de reprendre chaque règle : décision de l'UX à la
+  recette, lot à part le cas échéant.
+- **Cartes à input transparent** (type de centre, préréglages de couleur) : elles gardent leur trait sur la
+  carte, déjà visible ; l'e2e vérifie que la carte change au focus.
+- **Présentateur** : la couleur du focus y reste écrite en dur (#cf86a9), comme la règle voisine de ce fichier,
+  la vue étant toujours sombre sans jetons sombres posés à sa racine.
+- **e2e** : clavier-anneau en part 5 de la CI (la part 1 a rayons-alignes, la part 6 l'e2e clavier).
