@@ -619,9 +619,7 @@ export function EditorPage() {
         if (panelRef.current && !document.querySelector('dialog[open]')) {
           const id = panelRef.current;
           setPanelState(null);
-          requestAnimationFrame(() =>
-            document.querySelector<HTMLButtonElement>(`.ed-rail button[data-tool="${id}"]`)?.focus(),
-          );
+          focusOrigin(id);
         }
       }
     }
@@ -748,15 +746,27 @@ export function EditorPage() {
         crop: noStep,
         image: noStep,
       };
+  /**
+   * Focus rendu à ce qui a ouvert le panneau : son bouton du rail, ou « … » pour l'Historique, ouvert depuis ce menu
+   * (recette UX A3d).
+   */
+  function focusOrigin(id: string | null) {
+    requestAnimationFrame(() =>
+      (
+        document.querySelector<HTMLButtonElement>(`.ed-rail button[data-tool="${id}"]`) ??
+        (id === 'history'
+          ? document.querySelector<HTMLButtonElement>(`button[aria-label="${CSS.escape(t('editor.more'))}"]`)
+          : null)
+      )?.focus(),
+    );
+  }
   function closePanel() {
     if (selectedForm) return setSelection({ kind: 'step' });
     const id = panel;
     if (id === 'hotspots') setTool('select');
     if (id === 'crop' || id === 'hotspots') setSelection({ kind: 'step' });
     setPanelState(null);
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLButtonElement>(`.ed-rail button[data-tool="${id}"]`)?.focus(),
-    );
+    focusOrigin(id);
   }
   function toggleTool(id: ToolId) {
     setPanelMoves(true);
