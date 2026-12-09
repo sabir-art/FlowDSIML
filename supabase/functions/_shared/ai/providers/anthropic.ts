@@ -31,7 +31,7 @@ type Fetch = typeof fetch;
 const BASE = { baseURL: 'https://api.anthropic.com', authToken: null, timeout: 90_000, maxRetries: 1 };
 const clients = new Map<string, Anthropic>();
 /** Client par clé (une clé remplacée crée un nouveau client) ; `fetchImpl` sert aux tests. */
-function client(key: string, fetchImpl?: Fetch): Anthropic {
+export function client(key: string, fetchImpl?: Fetch): Anthropic {
   if (fetchImpl) return new Anthropic({ ...BASE, apiKey: key, fetch: fetchImpl });
   let c = clients.get(key);
   if (!c) {
