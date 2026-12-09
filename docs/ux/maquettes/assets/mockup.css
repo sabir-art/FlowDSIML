@@ -26,8 +26,8 @@ a:where(:not(.fd-btn, .btn)):hover {
   text-decoration: underline;
 }
 :focus-visible:not(input, textarea, select) {
-  /* FIELD-01 §11.4 : trait prune intérieur de 2 px, sans outline ni ombre extérieure (les champs ont
-     leur propre grille d'états, §11.1) */
+  /* FIELD-01 §11.4 : trait prune intérieur de 2 px (les champs ont leur propre grille d'états, §11.1).
+     Exception : contrôle déjà prune ou rose, anneau extérieur (amendement du 09/12) */
   outline: none;
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
@@ -253,21 +253,24 @@ p {
   background: var(--fd-color-surface-selected);
   color: var(--fd-color-primary-soft-text);
 }
-/* FIELD-01 (§11.4), au clavier seulement : la bordure du bouton passe en prune sur 2 px ; primaire et
-   destructif : fond assombri et bordure couleur de surface sur 2 px. Rien à l'extérieur. */
+/* FIELD-01 (§11.4), au clavier seulement : la bordure du bouton passe en prune sur 2 px. Primaire,
+   accent et destructif : anneau extérieur (amendement du 09/12, plus bas). */
 .btn:focus-visible {
   border-color: var(--fd-color-focus);
   box-shadow: inset 0 0 0 1px var(--fd-color-focus);
 }
-:is(.btn-primary, .btn-accent):focus-visible {
-  background: var(--fd-color-primary-focus);
-  border-color: var(--fd-color-surface);
-  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+/* §11.4, amendement du 09/12 : un contrôle déjà prune ou rose (bouton rempli, case cochée, interrupteur
+   activé, élément sélectionné) prend un anneau extérieur de 2 px, décalé de 2 px, au lieu du trait
+   intérieur, qui s'y perd. Le fond, la bordure et l'ombre du contrôle ne changent pas. */
+:is(.btn-primary, .btn-accent, .btn-danger):focus-visible,
+.check input:focus-visible,
+:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current]):focus-visible {
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
 }
-.btn-danger:focus-visible {
-  background: var(--fd-color-danger-focus);
-  border-color: var(--fd-color-surface);
-  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+:is(.btn-primary, .btn-accent, .btn-danger):focus-visible {
+  border-color: transparent;
+  box-shadow: none;
 }
 .segmented {
   display: inline-flex;
@@ -480,7 +483,9 @@ p {
   transform: translateX(16px);
 }
 .switch input:focus-visible + span {
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  /* §11.4, amendement du 09/12 : anneau extérieur, visible que l'interrupteur soit activé ou non */
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
 }
 .setting {
   display: flex;

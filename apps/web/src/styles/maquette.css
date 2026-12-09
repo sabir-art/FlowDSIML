@@ -249,15 +249,15 @@
   border-color: var(--fd-color-focus);
   box-shadow: inset 0 0 0 1px var(--fd-color-focus);
 }
-.mk :is(.btn-primary, .btn-accent):focus-visible {
-  background: var(--fd-color-primary-focus);
-  border-color: var(--fd-color-surface);
-  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+.mk :is(.btn-primary, .btn-accent, .btn-danger):focus-visible,
+.mk .check input:focus-visible,
+.mk :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current]):focus-visible {
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
 }
-.mk .btn-danger:focus-visible {
-  background: var(--fd-color-danger-focus);
-  border-color: var(--fd-color-surface);
-  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+.mk :is(.btn-primary, .btn-accent, .btn-danger):focus-visible {
+  border-color: transparent;
+  box-shadow: none;
 }
 .mk .segmented {
   display: inline-flex;
@@ -465,7 +465,8 @@
   transform: translateX(16px);
 }
 .mk .switch input:focus-visible + span {
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
 }
 .mk .setting {
   display: flex;

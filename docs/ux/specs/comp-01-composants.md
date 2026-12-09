@@ -200,16 +200,21 @@ Dans un groupe (§11.3), c'est le groupe qui prend le fond teinté et la bordure
 
 ### 11.4 Boutons, liens, onglets et éléments de navigation : aucun contour ajouté (révision du 21/11)
 
-- **Au clavier seulement** (`:focus-visible`). Au clic souris, rien n'apparaît. **Jamais d'`outline`, de décalage ni d'ombre extérieure.**
+- **Au clavier seulement** (`:focus-visible`). Au clic souris, rien n'apparaît. Pas d'`outline`, de décalage ni d'ombre extérieure, **sauf sur un contrôle déjà prune ou rose** (ci-dessous).
+- **Amendement du 09/12 (audit clavier, validé par le chef) : contrôle déjà prune ou rose.** Un trait prune intérieur se perd sur un fond prune ou rose : le focus d'une case cochée, d'un interrupteur activé ou d'un bouton primaire était invisible. Ces contrôles prennent donc **un anneau extérieur de 2 px en `--fd-color-focus`, décalé de 2 px** (`outline: 2px solid; outline-offset: 2px`), en clair comme en sombre. Leur fond, leur bordure et leur ombre ne changent pas au focus. Contrôles concernés :
+  - **bouton rempli** : primaire, accent et destructif (y compris « Suivante » du Présentateur et « Se connecter » de la Télécommande) ;
+  - **case et radio** (cochées ou non) et **interrupteur** (activé ou non), pour qu'une même famille ait un seul focus ;
+  - **élément sélectionné** : `aria-pressed`, `aria-checked`, `aria-selected` à `true` ou `aria-current` (onglets de statut, bascule Grille / Liste, étape sélectionnée de l'éditeur). L'état sélectionné ne doit jamais effacer l'indicateur de focus.
+  - L'anneau n'est jamais coupé : un parent en `overflow: hidden` laisse 4 px de marge, sinon le contrôle passe au trait intérieur de 2 px en couleur de surface.
 - **Bouton secondaire et onglet** : c'est **leur propre bordure** qui passe en prune, sur 2 px (`border-color: primary` + `box-shadow: inset 0 0 0 1px primary`). Rien n'est ajouté à l'extérieur. Un onglet sans bordure au repos garde une bordure transparente de 1 px, pour ne pas bouger au focus.
   - Indicateur : prune sur blanc à 7,4:1 ; contre la bordure grise au repos, 2,4:1.
-- **Bouton primaire** (fond prune), **décision du chef du 21/11** :
+- ~~**Bouton primaire** (fond prune), **décision du chef du 21/11**~~ : remplacé par l'amendement du 09/12 ci-dessus. Historique :
   - le fond **s'assombrit** (`prune-800` #67123B en clair, `prune-200` #E3A9C4 en sombre) ;
   - **et** un trait blanc intérieur de 2 px (`border-color: surface` + `inset 0 0 0 1px surface`) ;
   - la pastille garde sa forme, sans rien à l'extérieur ;
   - indicateur : trait blanc sur le fond assombri à 12,2:1 ; écart entre les fonds 1,65:1, renforcé par le trait.
   - Variante demandée par le chef, **trait blanc intérieur seul** sur le fond prune d'origine : conforme sur le papier (7,4:1), mais sur un fond de page blanc, le trait se confond avec la page. On croit voir le bouton rétrécir de 2 px, et le focus est **à peine perceptible** (captures `champs-*.png`, cellule « Bouton primaire »). Elle est déconseillée au regard de 2.4.7.
-- **Bouton destructif** : même règle que le primaire, avec un fond assombri en rouge (#9A2216 en clair).
+- **Bouton destructif** : amendement du 09/12, anneau extérieur, comme le primaire.
 - **Lien** :
   - soulignement prune de **2 px** (`text-decoration-thickness: 2px`, `text-underline-offset: 3px`) ;
   - fond `--fd-color-tint` (#FBF0F5 en clair, #2A1A23 en sombre), avec un rayon de 4 px et un padding de 0 × 2 px ;
