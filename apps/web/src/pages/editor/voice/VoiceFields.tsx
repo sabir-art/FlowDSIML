@@ -226,7 +226,8 @@ export function VoiceFields({
   const opts = (step.options ?? {}) as Record<string, unknown>;
   const generated = !!opts.aiVoice;
   // Assistance IA coupée pour l'espace (ou rôle sans droit) : « Générer » reste visible, grisé, avec la raison
-  const aiOff = aiBlock(ai, 'voice');
+  // L30 §0 7 bis / 7 ter : rien de grisé tant que le statut n'est pas arrivé, ni s'il est en erreur
+  const aiOff = ai && aiBlock(ai, 'voice');
   const genOff = aiOff === 'disabled' || aiOff === 'role' || aiOff === 'unavailable';
   // 065 (L30-10) : voix de synthèse (ElevenLabs) à partir de la transcription, sinon du texte de la bulle
   const aiVoice =

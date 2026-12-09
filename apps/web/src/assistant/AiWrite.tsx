@@ -190,14 +190,20 @@ export function AiWrite({
   // L46 : nom des variables (catalogue prédéfini, sinon nom déduit de la clé)
   const catalog = useVarCatalog([]);
   const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label ?? labelFromKey(key);
-  const b = aiBlock(status, 'write');
+  // L30 §0 7 bis : jamais « désactivée » avant l'arrivée du statut (ni s'il est en erreur, 7 ter)
+  const b = status && aiBlock(status, 'write');
   // Zone d'annonce gardée dans les deux affichages : « Indisponible » n'est annoncé que par elle
   const live = (
     <span className="sr-only" role="status">
       {announce}
     </span>
   );
-  if (b === 'disabled' || b === 'role' || b === 'unavailable')
+  // Statut arrivé pendant une action (7 bis) : son message reste affiché en role="alert" dans l'aperçu
+  if (
+    (b === 'disabled' || b === 'role' || b === 'unavailable') &&
+    view.kind !== 'busy' &&
+    view.kind !== 'blocked'
+  )
     return (
       <>
         <DisabledEntry
@@ -210,18 +216,19 @@ export function AiWrite({
     );
 
   const run = async (action: WriteAction, tone?: Tone, variant = 0) => {
-    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
-    const s = await ready();
     setLast({ action, tone, variant });
-    const blocked = aiBlock(s, 'write');
-    if (quota.gate('write', s)) return;
-    if (blocked) return setView({ kind: 'blocked', message: blockText(blocked, s) });
+    // L30 §0 7 bis : état « en cours » dès le choix, puis attente du statut (null : erreur, le serveur décide)
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
     before.current = text;
     setAnnounce('');
     setView({ kind: 'busy' });
+    const s = await ready();
+    if (c.signal.aborted) return setView({ kind: 'idle' });
+    if (s && quota.gate('write', s)) return setView({ kind: 'idle' });
+    const blocked = s && aiBlock(s, 'write');
+    if (blocked) return setView({ kind: 'blocked', message: blockText(blocked, s) });
     try {
       const r = await callAi<{ text: string }>(
         ws,

@@ -174,10 +174,15 @@ export function SuggestionsPanel({
   const fields = () => demoTexts(editor);
 
   const analyse = async () => {
-    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    // L30 §0 7 bis : état « en cours » dès le clic, puis attente du statut (null : erreur, le serveur décide)
+    ctrl.current?.abort();
+    const c = new AbortController();
+    ctrl.current = c;
+    setPhase('busy');
     const s = await ready();
-    if (quotaGate.gate('suggest', s)) return;
-    const b = aiBlock(s, 'suggest');
+    if (c.signal.aborted) return setPhase('idle');
+    if (s && quotaGate.gate('suggest', s)) return setPhase('idle');
+    const b = s && aiBlock(s, 'suggest');
     if (b) {
       setMessage(blockText(b, s));
       return setPhase('blocked');
@@ -185,10 +190,6 @@ export function SuggestionsPanel({
     const all = fields();
     const f = all.slice(0, MAX_TEXTS);
     setCut(all.length > MAX_TEXTS ? { total: all.length, from: all[MAX_TEXTS]!.n } : null);
-    ctrl.current?.abort();
-    const c = new AbortController();
-    ctrl.current = c;
-    setPhase('busy');
     try {
       const r = await callAi<{
         suggestions: Array<{ id: string; type: SuggestionType; message: string; proposal: string }>;
@@ -205,6 +206,11 @@ export function SuggestionsPanel({
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('idle');
+      // 7 ter : statut inconnu au départ, le refus du serveur décide du message
+      if (e instanceof AiRequestError && e.code === 'AI_DISABLED') {
+        setMessage(blockText('disabled', s));
+        return setPhase('blocked');
+      }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
         quotaGate.show('suggest', e.renewsOn, undefined, s);
         return setPhase('idle');

@@ -131,10 +131,15 @@ export function VoiceGenerate({
     const raw = req?.text ?? txt;
     const said = withDefaults(raw, variables);
     const who = req?.voice ?? voice;
-    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    // L30 §0 7 bis : état « en cours » dès le clic, puis attente du statut (null : erreur, le serveur décide)
+    ctrl.current?.abort();
+    const c = new AbortController();
+    ctrl.current = c;
+    setPhase('busy');
     const s = await statusReady();
-    if (quotaGate.gate('voice', s)) return;
-    const blocked = at.block('voice', s);
+    if (c.signal.aborted) return setPhase('idle');
+    if (s && quotaGate.gate('voice', s)) return setPhase('idle');
+    const blocked = s && at.block('voice', s);
     if (blocked) {
       setMessage(blocked);
       return setPhase('error');
@@ -150,10 +155,6 @@ export function VoiceGenerate({
       setPv(null);
       return setPhase('ready');
     }
-    ctrl.current?.abort();
-    const c = new AbortController();
-    ctrl.current = c;
-    setPhase('busy');
     try {
       const r = await callAi<{ path: string; durationMs: number }>(
         ws,
@@ -179,16 +180,21 @@ export function VoiceGenerate({
   /** L62 §1.4 : aperçu au clic ; un nouvel appel seulement si le texte, la langue ou la voix ont changé. */
   const preview = async (): Promise<string | null> => {
     if (pvNow) return pvNow.url;
+    // 7 bis : l'aperçu est « en cours » pendant l'attente du statut
+    const key = pvKey;
+    setPvBusy(true);
     const s = await statusReady();
-    if (quotaGate.gate('voice', s)) return null;
-    const blocked = at.block('voice', s);
+    if (s && quotaGate.gate('voice', s)) {
+      setPvBusy(false);
+      return null;
+    }
+    const blocked = s && at.block('voice', s);
     if (blocked) {
+      setPvBusy(false);
       setMessage(blocked);
       setPhase('error');
       return null;
     }
-    const key = pvKey;
-    setPvBusy(true);
     try {
       const r = await callAi<{ path: string; durationMs: number }>(ws, 'voice', ttsLang, {
         stepId,
@@ -213,19 +219,18 @@ export function VoiceGenerate({
       setPvBusy(false);
     }
   };
-  // Demande venue de la transcription : texte et voix repris, génération lancée tout de suite
-  // (une fois l'état de l'assistance connu, sinon la demande serait refusée d'office)
+  // Demande venue de la transcription : texte et voix repris, génération lancée tout de suite (run attend
+  // le statut de l'assistance, L30 §0 7 bis)
   const autoN = auto?.n;
   const autoDone = useRef(0);
-  const known = !!status;
   useEffect(() => {
-    if (!autoN || !auto || !known || autoDone.current === autoN) return;
+    if (!autoN || !auto || autoDone.current === autoN) return;
     autoDone.current = autoN;
     setText(auto.text);
     setVoice(auto.voice);
     void run({ text: auto.text, voice: auto.voice });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une génération par demande
-  }, [autoN, known]);
+  }, [autoN]);
   const apply = () => {
     if (!res) return;
     pending.current = null;
