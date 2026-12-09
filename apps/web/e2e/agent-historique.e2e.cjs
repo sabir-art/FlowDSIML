@@ -93,7 +93,7 @@ function logRows(state, extra = 0) {
       run_id: '0b5c1f0e-0000-4000-8000-0000000000a2',
       tool: 'add_chapter',
       summary_key: 'agent.history.add_chapter',
-      summary_params: { step: 0, count: 1 },
+      summary_params: { step: 0, count: 1, chapter: 'Prise en main' },
       confirm_label: null,
       before: null,
       after: null,
@@ -261,6 +261,9 @@ const stateOf = (rows) => {
         sets.includes('Orbe'),
       `thème et voix off : cible et « Voir » (« ${sets} »)`,
     );
+    const chap = panel.locator('.hi-run').nth(1).locator('.hi-it').nth(2);
+    const chapTarget = (await chap.locator('small').innerText()).replace(/[\u00a0\u202f]/g, ' ');
+    ok(chapTarget === 'Chapitre « Prise en main »', `« Chapitre ajouté » : sa cible (« ${chapTarget} »)`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/historique-theme${sfx}.png` });
     // Sans avant ni après : pas de « Voir »
     ok(
