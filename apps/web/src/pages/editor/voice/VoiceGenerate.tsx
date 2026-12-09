@@ -229,6 +229,10 @@ export function VoiceGenerate({
     setText(auto.text);
     setVoice(auto.voice);
     void run({ text: auto.text, voice: auto.voice });
+    // Démontage (répété en développement) : la demande est annulée à la sortie, elle sera relancée au retour
+    return () => {
+      autoDone.current = 0;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une génération par demande
   }, [autoN]);
   const apply = () => {
