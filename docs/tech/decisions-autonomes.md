@@ -1920,3 +1920,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Date d'import** : `list_media` donne `imported` (AAAA-MM-JJ), jamais le chemin ; la carte l'écrit d'un seul tenant
   (« 3 déc. 2026 »).
 - La note attention reste visible même détails repliés : c'est un avertissement, pas un détail.
+
+## 09/12 · AGENT-01, translate_texts : textes traduits par le modèle
+
+- **Le modèle traduit lui-même** et donne chaque texte traduit (`lang`, `items: [{ id, text }]`), comme une réécriture :
+  même aperçu, même seuil des 25, même « Tout annuler ». Aucun appel à la fonction Traduire, aucun coût affiché.
+- **Variables** : chaque `{{…}}` doit rester identique (ni traduite, ni ajoutée, ni retirée). Sinon rien n'est modifié
+  et la ligne dit « Une variable a changé dans la traduction. » (code `VARS_CHANGED`, renvoyé au modèle).
+- **Cible** : les étapes touchées, « Étapes 1 à 5 » (ou « Étape 3 » pour une seule).
+- **Historique** : « Textes traduits », sans la langue (l'Historique ne garde que le nombre).
