@@ -1,0 +1,38 @@
+/* Assistant désactivé pour l'espace (refus et erreurs §6) : état vide centré, tuile de 40 px */
+.ai-ag-off {
+  height: 100%;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--fd-space-2);
+  padding: 0 var(--fd-space-4);
+  font-size: 13px;
+}
+.ai-ag-off p {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+  line-height: 1.5;
+}
+.ai-ag-off__tile {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--fd-radius-md);
+  display: grid;
+  place-items: center;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-off__tile svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Composeur désactivé par une limite (refus et erreurs §5, §6) : bouclier, « Modèle et effort » et Envoyer inactifs */
+.ai-as-form.is-locked .fd-composer__tools,
+.ai-as-form.is-locked .fd-composer__trailing,
+.ai-as-form.is-locked .fd-composer__send {
+  opacity: 0.45;
+  pointer-events: none;
+}

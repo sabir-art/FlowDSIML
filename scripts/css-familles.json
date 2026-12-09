@@ -1545,5 +1545,28 @@
       "p-scroll",
       "p-dwin__img"
     ]
+  },
+  "apps/web/src/assistant/agent.css": {
+    "agent-reponse.css": [
+      "ai-ag-reply",
+      "ai-ag-quote",
+      "ai-ag-list",
+      "ai-ag-source",
+      "ai-ag-card",
+      "ai-ag-choices",
+      "ai-ag-shield",
+      "ai-ag-modepill",
+      "ai-ag-plan",
+      "ai-ag-muted",
+      "ai-ag-steps",
+      "ai-ag-note",
+      "*"
+    ],
+    "agent-actions.css": ["ai-ag-act", "ai-ag-st", "ai-ag-sw", "ai-ag-chip", "ai-ag-bub"],
+    "agent-notes.css": ["ai-ag-nt", "ai-ag-ni", "ai-ag-nx", "ai-ag-na"],
+    "agent-confirm.css": ["ai-cf", "ai-pw"],
+    "agent-voix.css": ["ai-vo"],
+    "agent-etat.css": ["ai-ag-off", "ai-as-form"],
+    "agent-outils.css": ["ai-spot", "ai-cap"]
   }
 }
