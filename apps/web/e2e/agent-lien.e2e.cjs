@@ -50,6 +50,17 @@ const OLD = '0b5c1f0e-0000-4000-8000-0000000007l1';
 const OLD_TOKEN = 'fictif0000000000000k3f9';
 function script(body) {
   const last = body.messages[body.messages.length - 1];
+  // Après list_share_links : la réponse que la consigne demande (nom ou date, 4 derniers caractères, jamais l'adresse)
+  const listed = last.content.find(
+    (b) => b.type === 'tool_result' && String(b.tool_use_id).startsWith('tu_q'),
+  );
+  if (listed) {
+    const ls = JSON.parse(listed.content).links.filter((l) => l.active);
+    const day = (d) =>
+      new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    const one = (l) => (l.name ? `« ${l.name} » (…${l.tail})` : `le lien du ${day(l.created)} (…${l.tail})`);
+    return endTurn(`${ls.length} liens actifs : ${ls.map(one).join(' et ')}.`);
+  }
   if (last.content.some((b) => b.type === 'tool_result'))
     return endTurn('Le lien est dans la carte ci-dessus.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
@@ -225,6 +236,14 @@ function script(body) {
       !res.content.includes('/#/l/'),
     `list_share_links : fin du jeton seulement (${res && res.content.slice(0, 160)})`,
   );
+
+  const said = plain(await panel.locator('.ai-as-msg').last().innerText());
+  ok(
+    said.includes(`« Équipe vente » (…${made.token.slice(-4)})`) &&
+      said.includes('le lien du 3 déc. 2026 (…k3f9)'),
+    `réponse de l’agent : nom ou date et 4 derniers caractères (« ${said.slice(0, 140)} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lien-liste${sfx}.png` });
 
   // ===== 6. Désactiver : fenêtre neutre, lien nommé par sa date et sa fin ; « Tout annuler » le réactive =====
   await field.fill('Désactive le lien du 3 décembre');
