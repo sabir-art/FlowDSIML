@@ -37,7 +37,7 @@ Le ton s'adapte au moment :
 ### 2.2 Anglais
 - **Sentence case** partout (« Share demo », « Plans & billing » : l'esperluette est acceptée dans la navigation uniquement).
 - Contractions autorisées (« don't », « you'll »), ton naturel.
-- Orthographe **américaine** (color, behavior, analyze).
+- Orthographe **britannique** (colour, behaviour, analyse, organisation), règle du projet. Correction du 09/12 : le guide disait « américaine », alors que les textes de l'app sont en britannique.
 - Nombres et dates via `Intl` (`en-US`) : « 4,812 », « Nov 17, 2026 ».
 
 ### 2.3 Dans les deux langues
