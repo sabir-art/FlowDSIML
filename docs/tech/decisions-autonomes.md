@@ -1899,3 +1899,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Libellés de thème** : « couleur des repères » pour la couleur des points de la bulle, « logo et marque », « cadre
   du navigateur » ; validés par l'UX (ac39d3ef).
 - **Version en ligne illisible** (ligne absente ou manifeste non conforme) : « La comparaison n’a pas pu être faite. ».
+
+## 09/12 · AGENT-01, add_hotspot : éléments désignables (arbitrage du chef, option a)
+
+- Une bulle de l'agent ne se pose que sur un élément désigné, jamais à une position devinée :
+  - capture image : l'élément cliqué à la capture (`element_meta`), seul élément connu ;
+  - page HTML : un élément repéré à la capture (`html_meta.links`), désigné par son sélecteur.
+- La liste des autres éléments visibles d'une capture image n'existe pas : option (b), en dette.
