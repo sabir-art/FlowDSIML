@@ -25,6 +25,8 @@ export interface AgentTurn {
   messages: AgentMessage[];
   /** Jeton de la demande (tours suivants). */
   run?: string;
+  /** Confirmations des actions C (clic dans la fenêtre), rendues au serveur au tour suivant (§3.2). */
+  confirms?: Array<{ id: string; value: string; at: number; label: string }>;
 }
 
 export async function agentTurn(turn: AgentTurn, onEvent: (e: AgentEvent) => void, signal: AbortSignal) {
@@ -49,6 +51,7 @@ export async function agentTurn(turn: AgentTurn, onEvent: (e: AgentEvent) => voi
         messages: turn.messages,
         ...(turn.model !== 'auto' ? { model: turn.model } : {}),
         ...(turn.run ? { run: turn.run } : {}),
+        ...(turn.confirms?.length ? { confirms: turn.confirms } : {}),
       }),
     });
   } catch {

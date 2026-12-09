@@ -54,7 +54,10 @@ export type Decision =
   | { kind: 'ignoreAll' }
   | { kind: 'launch'; lines: number[] }
   | { kind: 'decline' }
-  | { kind: 'stop' };
+  | { kind: 'stop' }
+  /** Fenêtre d'une action C : clic sur le bouton nommé par l'action (heure et libellé exacts), ou Annuler / Échap. */
+  | { kind: 'confirm'; at: number; label: string }
+  | { kind: 'cancel' };
 type Block = agent.ContentBlock;
 type Use = Block & { id: string; name: string; input: Record<string, unknown> };
 
@@ -69,6 +72,9 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   const ctrl = useRef<AbortController | null>(null);
   /** Jeton du tour en cours : « Réessayer » reprend la demande là où elle a échoué. */
   const lastRun = useRef<string | undefined>(undefined);
+  /** Demandes de confirmation reçues du serveur pour les appels C, et clics à lui rendre au tour suivant (§3.2). */
+  const confirmTokens = useRef(new Map<string, string>());
+  const confirms = useRef<Array<{ id: string; value: string; at: number; label: string }>>([]);
   /** Cartes qui attendent la personne (plan, « Appliquer » / « Ignorer »). */
   const waiters = useRef(new Map<string, (d: Decision) => void>());
   /** Outils des lignes du plan lancé, consommés une à une (miroir du contrôle du serveur, §3.1). */
@@ -134,12 +140,39 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         return d.kind === 'stop' ? res({ skipped: 'stopped' }, true) : res({ launched: false });
       }
       if (EDIT_TOOLS.has(u.name)) {
+        const p0 = k.exec.plan(u.name, u.input ?? {});
+        // ----- Action C : toujours sa fenêtre, quel que soit le mode ; jamais sans le clic de la personne -----
+        if (p0.ok && p0.edit.confirm && !refused.has(u.id)) {
+          const token = confirmTokens.current.get(u.id);
+          if (!token) {
+            setView((v) => patchRow(v, u.id, { state: 'failed', error: 'generic' }));
+            return res({ error: 'UNCONFIRMED' }, true);
+          }
+          setView((v) => patchRow(v, u.id, { edit: p0.edit, state: 'confirm' }));
+          const d = await wait(u.id);
+          if (d.kind === 'stop') return res({ skipped: 'stopped' }, true);
+          if (d.kind !== 'confirm') {
+            setView((v) => patchRow(v, u.id, { state: 'refused' }));
+            return res({ confirmed: false });
+          }
+          setView((v) => markSave(patchRow(v, u.id, { state: 'running' }), u.id, 'saving'));
+          const r = await k.exec.apply({ ...p0.edit, confirmLabel: d.label }, u.id, runId.current);
+          if (!r) {
+            setView((v) => patchRow(v, u.id, { state: 'failed', error: 'generic' }));
+            return res({ error: 'FAILED' }, true);
+          }
+          confirms.current.push({ id: u.id, value: token, at: d.at, label: d.label });
+          setView((v) =>
+            markSave(patchRow(v, u.id, { state: 'done', edit: r.edit }), u.id, r.saved ? 'saved' : 'retry'),
+          );
+          return res({ confirmed: true, done: true, count: p0.edit.count });
+        }
         // Hors du plan lancé (refus du serveur) : jamais exécutée
         if (refused.has(u.id)) {
           setView((v) => patchRow(v, u.id, { state: 'failed', error: 'OUT_OF_PLAN' }));
           return res({ error: 'OUT_OF_PLAN' }, true);
         }
-        const p = k.exec.plan(u.name, u.input ?? {});
+        const p = p0;
         if (!p.ok) {
           setView((v) => patchRow(v, u.id, { state: 'failed', error: p.code }));
           return res({ error: p.code }, true);
@@ -203,11 +236,14 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
             mode: k.mode,
             messages: history.current,
             run: token,
+            // Clics de confirmation des actions C du tour précédent, une seule fois
+            confirms: confirms.current.splice(0),
           },
           (e) => {
             if (e.type === 'card') relayed.add(e.cardId);
             if (e.type === 'start') runId.current = e.runId;
             if (e.type === 'tool_input' && e.refused) refused.add(e.cardId);
+            if (e.type === 'tool_input' && e.confirm) confirmTokens.current.set(e.cardId, e.confirm);
             if (e.type === 'done') done = e;
             if (e.type === 'error') failed = true;
             apply(e);

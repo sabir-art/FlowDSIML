@@ -38,7 +38,9 @@ export interface PlanLine {
   confirm: boolean;
 }
 /** État d'une modification : en attente de « Appliquer », en cours, faite, échouée, annulée, ignorée. */
-export type RowState = 'pending' | 'running' | 'done' | 'failed' | 'cancelled' | 'declined';
+/** `confirm` : action C en attente du clic dans sa fenêtre ; `refused` : « Annulée par vous » dans cette fenêtre. */
+export type RowState =
+  'pending' | 'running' | 'done' | 'failed' | 'cancelled' | 'declined' | 'confirm' | 'refused';
 export interface ActRow {
   cardId: string;
   tool: string;

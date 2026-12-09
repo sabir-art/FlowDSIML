@@ -14,6 +14,7 @@ import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
 import { ModelEffortMenu } from './ModelEffortMenu';
 import { AgentNote } from './AgentNote';
+import { AgentConfirm } from './AgentConfirm';
 import { noteOf } from './agentNotes';
 import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
@@ -118,6 +119,7 @@ export function AgentPanel({
             run_id: runId,
             tool: edit.tool,
             summary_key: `agent.history.${edit.tool}`,
+            ...(edit.confirmLabel ? { confirm_label: edit.confirmLabel } : {}),
             summary_params: {
               step: edit.step,
               bubble: edit.bubble ?? null,
@@ -180,6 +182,9 @@ export function AgentPanel({
   const catalog = useVarCatalog(editor.variables);
   const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
   const lastAsk = [...view.items].reverse().find((it) => it.kind === 'user');
+  const confirming = view.items
+    .flatMap((it) => (it.kind === 'act' ? it.rows : []))
+    .find((r) => r.state === 'confirm');
   const actions = {
     labelOf,
     gaveUp: editor.saveGaveUp,
@@ -261,6 +266,20 @@ export function AgentPanel({
         }}
         onClose={() => setUndoAsk(false)}
       />
+      {/* Action C (C1) : sa fenêtre, ouverte dès que l'action est atteinte, quel que soit le mode (§3.2) */}
+      {confirming?.edit?.confirm && editor.demo && (
+        <AgentConfirm
+          key={confirming.cardId}
+          spec={confirming.edit.confirm}
+          demoId={editor.demo.id}
+          onConfirm={(label) => decide(confirming.cardId, { kind: 'confirm', at: Date.now(), label })}
+          onCancel={() => {
+            decide(confirming.cardId, { kind: 'cancel' });
+            // La ligne devient « Annulée par vous » : le focus revient au champ du composeur
+            requestAnimationFrame(() => input.current?.focus());
+          }}
+        />
+      )}
       <p className="ai-as-context">
         <span className="ai-as-ctx">
           <FileText aria-hidden="true" />
