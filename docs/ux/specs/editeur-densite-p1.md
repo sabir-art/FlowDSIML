@@ -66,7 +66,7 @@
 | Couper | `Scissors` | Ctrl X / ⌘ X | Copie l'étape, puis la retire |
 | Dupliquer | `CopyPlus` | Ctrl D / ⌘ D | Insère une copie juste après |
 | Remplacer la capture… | `Replace` | | Choix d'une image ; hotspots et bulle conservés |
-| Télécharger la capture | `Download` | | PNG de la capture, flous appliqués |
+| Télécharger la capture | `Download` | | PNG de la capture aux dimensions d'origine, flous, aplats et images ajoutées (calques) gravés ; ni bulle, ni hotspot, ni zoom. Nom : « demo-crm-etape-1.png » (nom de la démo en minuscules, sans accents) ; EN « demo-crm-step-1.png ». Absent sur une étape sans capture |
 | Masquer l'étape | `EyeOff` | Ctrl Maj H / ⌘ Maj H | « Bientôt » tant que P2-3 n'est pas livré |
 | séparateur | | | |
 | Supprimer | `Trash2`, en `danger` | Suppr / ⌫ | Supprime l'étape (§2.3) |
