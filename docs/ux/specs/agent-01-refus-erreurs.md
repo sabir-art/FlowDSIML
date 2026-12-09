@@ -52,7 +52,7 @@ Ce document précise les lignes « Refus poli », « Consigne ignorée » et « 
 
 | Code | Icône | Phrase | Explication | Composeur |
 | --- | --- | --- | --- | --- |
-| `AI_QUOTA_USER` | `gauge` | « Vous avez atteint votre limite du jour. » | « Elle revient demain à 0 h. Vos conversations et vos modifications sont gardées. » | Désactivé, avec le texte d'invite « Limite du jour atteinte · revient demain à 0 h » |
+| `AI_QUOTA_USER` | `gauge` | « Vous avez atteint votre limite du jour. » | « Elle revient demain à 0 h. Vos conversations et vos modifications sont gardées. » | Désactivé, avec le texte d'invite « Limite du jour atteinte » (l'heure de retour est dans la note) |
 | `AI_QUOTA_WORKSPACE` | `gauge` | « Le quota de l’assistant de l’espace est atteint pour ce mois. » | « Il revient le 1er {mois}. Le propriétaire peut l’augmenter. » | Désactivé, avec « Quota de l’espace atteint » |
 | `RATE_LIMIT` | `clock` | « Trop de demandes en peu de temps. » | « Réessayez dans une minute. » | Actif |
 | `RUN_ACTIVE` | `clock` | « Une autre demande est déjà en cours. » | « Attendez sa fin ou arrêtez-la. » | Actif ; « Arrêter » est visible |
