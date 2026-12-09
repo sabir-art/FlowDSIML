@@ -7872,7 +7872,13 @@
       "mismatch_one": "{{what}} may no longer match the new image. Check step {{n}}.",
       "mismatch_other": "{{what}} may no longer match the new image. Check step {{n}}."
     },
-    "link": { "label": "Share link", "copy": "Copy", "copied": "Copied", "announce": "Link copied." }
+    "link": {
+      "label": "Share link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "announce": "Link copied.",
+      "name": "Name: {{name}}"
+    }
   },
   "history": {
     "title": "History",

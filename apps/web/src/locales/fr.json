@@ -7872,7 +7872,13 @@
       "mismatch_one": "{{what}} ne correspond peut-être plus à la nouvelle image. Vérifiez l’étape {{n}}.",
       "mismatch_other": "{{what}} ne correspondent peut-être plus à la nouvelle image. Vérifiez l’étape {{n}}."
     },
-    "link": { "label": "Lien de partage", "copy": "Copier", "copied": "Copié", "announce": "Lien copié." }
+    "link": {
+      "label": "Lien de partage",
+      "copy": "Copier",
+      "copied": "Copié",
+      "announce": "Lien copié.",
+      "name": "Nom : {{name}}"
+    }
   },
   "history": {
     "title": "Historique",

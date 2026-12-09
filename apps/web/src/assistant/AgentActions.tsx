@@ -403,7 +403,9 @@ export function ActCard({
               </p>
             )}
             {/* Lien créé : visible dans la carte seule, toujours affiché (pas dans les détails) */}
-            {r.state === 'done' && r.edit?.share?.url && <AgentShareLink url={r.edit.share.url} />}
+            {r.state === 'done' && r.edit?.share?.url && (
+              <AgentShareLink url={r.edit.share.url} name={r.edit.share.name} />
+            )}
             {r.edit?.capture && r.state !== 'cancelled' && (
               <AgentCaptureNote capture={r.edit.capture} step={r.edit.step} />
             )}
