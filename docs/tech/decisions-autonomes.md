@@ -1741,3 +1741,21 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'a pas de bouton « Voir ».
 - **Faux Supabase des e2e** : la lecture générique applique maintenant `limit` et `offset` (comme PostgREST), pour
   tester les pages.
+
+## 09/12 · AGENT-01, fournisseur réel de l'agent et note d'erreur (accord du chef : a, b, d sans retirer le drapeau)
+
+- **Même clé que l'assistant** : la tâche `agent` résout son fournisseur à chaque demande (`providerFor` dans
+  `ai/index.ts`) avec `keyOf('anthropic')` (coffre, puis `ANTHROPIC_API_KEY`). Sans clé : 503 `UNAVAILABLE`, et la cause
+  « aucune clé Anthropic » au journal du serveur. `AGENT_FAKE_PROVIDER=1` passe toujours avant (développement, e2e).
+- **Réflexion adaptative** pour Sonnet et Opus (blocs `thinking` gardés tels quels, §1.1) ; Haiku reste en effort faible,
+  sans réflexion ni repli serveur, comme `text()`.
+- **Entrée tronquée** : sur `max_tokens` ou `refusal`, les appels d'outil du tour sont retirés du contenu rendu ; une
+  entrée qui n'est pas un objet complet fait échouer le tour (« PROVIDER »), jamais une entrée devinée.
+- **SDK 1.x** : la clé part en `Authorization: Bearer` (le test le vérifie).
+- **Note d'erreur** (spec refus et erreurs §4, §5) : les erreurs du journal deviennent des notes (icône, ton, phrase,
+  explication, boutons). Avec Auto, un modèle indisponible donne « L’assistant n’a pas pu répondre. » et « Réessayer »
+  seul ; avec un modèle choisi, « Réessayer » et « Changer de modèle ». « Réessayer » renvoie le dernier message tel
+  quel (retiré de l'historique puis renvoyé, jamais doublé) ; seule la dernière note du journal l'offre.
+- **Pas encore fait** (sous-lot suivant des refus) : composeur désactivé pour les quotas (§5), état vide « Assistant
+  désactivé » (§6), refus hors périmètre et consigne ignorée (§2, §3). L'annonce lit toujours la phrase de
+  `agent.error.*`.
