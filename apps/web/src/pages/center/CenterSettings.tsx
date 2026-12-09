@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Globe,
   Images,
+  Info,
   LayoutTemplate,
   Palette,
   ShieldCheck,
@@ -100,7 +101,10 @@ export function CenterSettings() {
       structures: {},
     },
   );
-  const [slugState, setSlugState] = useState<'ok' | 'taken' | 'invalid' | 'checking'>('ok');
+  // ERR-01 §1.5 : « checkError » quand la vérification échoue ; jamais « prise » sans réponse qui le dise
+  const [slugState, setSlugState] = useState<'ok' | 'taken' | 'invalid' | 'checking' | 'checkError'>('ok');
+  /** Publication possible : adresse libre, ou vérification impossible (le serveur revérifie à la publication). */
+  const slugUsable = slugState === 'ok' || slugState === 'checkError';
   const [colorErr, setColorErr] = useState<string | undefined>();
   const [brandInput, setBrandInput] = useState('');
   const [password, setPassword] = useState('');
@@ -195,8 +199,8 @@ export function CenterSettings() {
     if (!/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/.test(slug)) return setSlugState('invalid');
     setSlugState('checking');
     const id = setTimeout(async () => {
-      const { data } = await slugAvailable(slug, ws);
-      setSlugState(data ? 'ok' : 'taken');
+      const { data, error } = await slugAvailable(slug, ws);
+      setSlugState(error || typeof data !== 'boolean' ? 'checkError' : data ? 'ok' : 'taken');
     }, 300);
     return () => clearTimeout(id);
   }, [slug, ws, loaded]);
@@ -344,7 +348,7 @@ export function CenterSettings() {
           )}
           <Button
             variant="primary"
-            disabled={!canPublish || busy || slugState !== 'ok' || (!!row?.published && !pending)}
+            disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
             aria-describedby={!canPublish ? 'cfg-why' : undefined}
             onClick={() =>
               void run(async () => {
@@ -439,13 +443,21 @@ export function CenterSettings() {
                   }
                 />
               </div>
-              <span className={slugState === 'ok' ? 'ok-line' : 'err-line'} id="c-slug-h" role="status">
+              <span
+                className={
+                  slugState === 'ok' ? 'ok-line' : slugState === 'checkError' ? 'info-line' : 'err-line'
+                }
+                id="c-slug-h"
+                role="status"
+              >
                 {slugState === 'ok' ? (
                   <CircleCheck aria-hidden="true" />
+                ) : slugState === 'checkError' ? (
+                  <Info aria-hidden="true" />
                 ) : slugState === 'checking' ? null : (
                   <CircleAlert aria-hidden="true" />
                 )}
-                {t(`center.slug_${slugState}`)}
+                {slugState === 'checkError' ? t('center.slugCheckError') : t(`center.slug_${slugState}`)}
               </span>
             </div>
             <label className="fd-switch">
@@ -713,7 +725,7 @@ export function CenterSettings() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
-              <Button type="submit" disabled={password.length < 8 || slugState !== 'ok'}>
+              <Button type="submit" disabled={password.length < 8 || !slugUsable}>
                 {t('center.passwordSave')}
               </Button>
             </form>

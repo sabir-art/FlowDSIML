@@ -4364,6 +4364,7 @@
     "slug_taken": "Cette adresse est déjà prise.",
     "slug_invalid": "De 3 à 48 caractères : lettres minuscules, chiffres et tirets, sans tiret au début ni à la fin.",
     "slug_checking": "Vérification de l'adresse…",
+    "slugCheckError": "La disponibilité n’a pas pu être vérifiée. Réessayez.",
     "indexable": "Visible dans les moteurs de recherche",
     "indexableHelp": "Désactivé par défaut : la page n'est trouvée que par son lien.",
     "identity": "Identité",

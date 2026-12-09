@@ -121,6 +121,19 @@
   width: 15px;
   height: 15px;
 }
+/* ERR-01 §1.5 : vérification de l'adresse impossible ; information neutre, ni réussite ni erreur */
+.info-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fd-color-text-subtle);
+}
+.info-line svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
 .logo-f {
   display: flex;
   align-items: center;
