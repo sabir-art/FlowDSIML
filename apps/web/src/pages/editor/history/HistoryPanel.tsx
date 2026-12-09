@@ -17,11 +17,14 @@ import type { DemoEditor } from '../useDemoEditor';
 import { agentLogOf, listMembers } from '../api';
 import { useAuth } from '../../../auth/AuthProvider';
 import { VarText } from '../../../components/VarChip';
+import { Detail } from '../../../assistant/AgentActions';
+import type { PreviewLine } from '../../../assistant/agentEdits';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import {
   groupLog,
   iconOf,
   stepIdOf,
+  linesOf,
   targetOf,
   timeFr,
   valuesOf,
@@ -215,25 +218,31 @@ function Item({
   const Icon = ICONS[iconOf(row.tool)];
   const tg = targetOf(row.summary_params);
   const quiz = row.tool === 'set_question' || row.tool === 'add_questions';
-  const target = quiz
-    ? tg.count && tg.count > 1
-      ? t('agent.act.where.quiz', { count: tg.count })
-      : tg.bubble
-        ? t('agent.act.where.question', { n: tg.bubble })
-        : ''
-    : tg.chapter
-      ? t('agent.act.where.chapter', { title: tg.chapter })
-      : tg.step
-        ? [
-            t('editor.stepN', { n: tg.step }),
-            tg.bubble ? t('agent.act.where.bubble', { n: tg.bubble }) : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')
-        : '';
+  const target =
+    row.tool === 'set_theme'
+      ? t('agent.act.where.theme')
+      : row.tool === 'set_voice_settings'
+        ? t('agent.act.where.voiceSettings')
+        : quiz
+          ? tg.count && tg.count > 1
+            ? t('agent.act.where.quiz', { count: tg.count })
+            : tg.bubble
+              ? t('agent.act.where.question', { n: tg.bubble })
+              : ''
+          : tg.chapter
+            ? t('agent.act.where.chapter', { title: tg.chapter })
+            : tg.step
+              ? [
+                  t('editor.stepN', { n: tg.step }),
+                  tg.bubble ? t('agent.act.where.bubble', { n: tg.bubble }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : '';
   const before = valuesOf(row.before);
   const after = valuesOf(row.after);
-  const hasDiff = before.length > 0 || after.length > 0;
+  const lines = linesOf(row.summary_params);
+  const hasDiff = lines.length > 0 || before.length > 0 || after.length > 0;
   const stepId = stepIdOf(row, (id) => editor.hotspots.find((h) => h.id === id)?.step_id);
   const stepIndex = stepId ? editor.steps.findIndex((s) => s.id === stepId) : -1;
   const diffId = `hi-diff-${row.id}`;
@@ -277,13 +286,19 @@ function Item({
       </li>
       {open && (
         <li className="hi-diff" id={diffId}>
-          {!row.tool.startsWith('add_') && (
+          {/* Réglages : mêmes lignes que la carte d'actions (pastille de couleur, mini-bulle, valeurs en mots) */}
+          {lines.map((l, i) => (
+            <p key={i} className="hi-set">
+              <Detail line={{ ...l, kind: 'setting', step: 0 } as PreviewLine} labelOf={labelOf} />
+            </p>
+          ))}
+          {!lines.length && !row.tool.startsWith('add_') && (
             <>
               <p className="hi-dl">{t('history.before')}</p>
               <p className="hi-old">{show(before)}</p>
             </>
           )}
-          {!row.tool.startsWith('delete_') && (
+          {!lines.length && !row.tool.startsWith('delete_') && (
             <>
               <p className="hi-dl">{t('history.after')}</p>
               <p className="hi-new">{show(after)}</p>

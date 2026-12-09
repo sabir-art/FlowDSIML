@@ -133,3 +133,21 @@ export function iconOf(tool: string): 'bubble' | 'step' | 'cta' | 'texts' | 'del
   if (tool === 'set_hotspot' || tool === 'set_link' || tool === 'unlink') return 'bubble';
   return 'step';
 }
+
+/**
+ * Lignes de réglage gardées au journal (thème, voix off) : champ, avant, après, comme dans la carte d'actions. Une
+ * entrée mal formée est ignorée.
+ */
+export interface SettingLine {
+  field: string;
+  before: string;
+  after: string;
+}
+export function linesOf(params: unknown): SettingLine[] {
+  const p = isObj(params) ? params : {};
+  if (!Array.isArray(p.lines)) return [];
+  return p.lines.filter(
+    (l): l is SettingLine =>
+      isObj(l) && typeof l.field === 'string' && typeof l.before === 'string' && typeof l.after === 'string',
+  );
+}
