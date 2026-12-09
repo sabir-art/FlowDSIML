@@ -296,7 +296,9 @@ export function EditorPage() {
       justPublished={share.justPublished}
       onPublish={() => {
         share.close();
-        requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.ed-publish button')?.click());
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLButtonElement>('.ed-publish button:not(dialog button)')?.click(),
+        );
       }}
     />
   );
