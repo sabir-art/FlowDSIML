@@ -67,6 +67,19 @@ Deno.test('recette 7 : sans nom affiché, l’espace remplace l’invitant ; jam
   );
 });
 
+Deno.test('recette UX : pied « cet espace » sans invitant nommé, « cette personne » sinon (FR et EN)', () => {
+  assertStringIncludes(
+    flat(renderInvitation({ ...base, inviter: null }).text),
+    'Si vous ne connaissez pas cet espace,',
+  );
+  assertStringIncludes(
+    renderInvitation({ ...base, inviter: null, lang: 'en' }).text,
+    'If you do not know this workspace,',
+  );
+  assertStringIncludes(flat(renderInvitation(base).text), 'Si vous ne connaissez pas cette personne,');
+  assertStringIncludes(renderInvitation({ ...base, lang: 'en' }).text, 'If you do not know this person,');
+});
+
 Deno.test('logo image sur son pavé blanc (README des e-mails), aucune autre image', () => {
   const m = renderInvitation(base);
   assertEquals(m.html.match(/<img /g)?.length, 1);

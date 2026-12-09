@@ -142,7 +142,7 @@ const INVITE_TEXTS = {
     valid: (ttl: number) =>
       `Ce lien est personnel et valable ${ttlText(ttl)}. Ne transférez pas cet e-mail${NB}: le lien ouvre la démo avec votre adresse.`,
     foot: (who: string, ws: string, named: boolean) =>
-      `Envoyé par TutoClick pour ${ws}${named ? `, à la demande de ${who}` : ''}. Vous recevez cet e-mail parce qu’on vous a invité à voir cette démo${NB}; vous ne recevrez rien d’autre. Si vous ne connaissez pas cette personne, ignorez cet e-mail.`,
+      `Envoyé par TutoClick pour ${ws}${named ? `, à la demande de ${who}` : ''}. Vous recevez cet e-mail parce qu’on vous a invité à voir cette démo${NB}; vous ne recevrez rien d’autre. Si vous ne connaissez pas ${named ? 'cette personne' : 'cet espace'}, ignorez cet e-mail.`,
   },
   en: {
     subject: (who: string, demo: string) => `${who} has invited you to view “${demo}”`,
@@ -155,7 +155,7 @@ const INVITE_TEXTS = {
     valid: (ttl: number) =>
       `This link is personal and valid for ${ttlTextEn(ttl)}. Please do not forward this email: the link opens the demo with your address.`,
     foot: (who: string, ws: string, named: boolean) =>
-      `Sent by TutoClick for ${ws}${named ? `, on behalf of ${who}` : ''}. You are receiving this email because you were invited to view this demo; you will not receive anything else. If you do not know this person, please ignore this email.`,
+      `Sent by TutoClick for ${ws}${named ? `, on behalf of ${who}` : ''}. You are receiving this email because you were invited to view this demo; you will not receive anything else. If you do not know ${named ? 'this person' : 'this workspace'}, please ignore this email.`,
   },
 };
 
