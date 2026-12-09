@@ -275,6 +275,68 @@ async function measure({ target, frame, before }) {
             .join('')}`,
         );
       }
+  // Séparateur de colonnes (UX, suivi 0b42bc66) : au focus, une seule ligne de 4 px à la couleur du focus, sans
+  // trait intérieur ; au survol, la ligne de 2 px en couleur primaire. Sur téléphone, les colonnes sont repliées.
+  if (!only || only === 'separateur')
+    for (const width of [1440, 390])
+      for (const theme of ['light', 'dark'])
+        for (const screen of ['Démos', 'Sandbox', 'Éditeur']) {
+          const tag = `separateur ${screen} (${theme}, ${width} px)`;
+          const s = {
+            ...APP_PAGES.find((p) => p.name === screen),
+            viewport: { width, height: width > 1000 ? 900 : 844 },
+          };
+          const r = await appPage(b, s, theme, async (p) => {
+            const sep = p.locator('.fd-cgrip__sep').first();
+            // Ordinateur : le séparateur doit venir ; téléphone : la page rendue (titre), il ne doit pas être là
+            if (width >= 1024) await sep.waitFor();
+            else {
+              await p.locator('h1').first().waitFor();
+              if (!(await sep.isVisible())) return { absent: true };
+            }
+            const line = () =>
+              sep.evaluate((e) => {
+                const a = getComputedStyle(e, '::after');
+                const col = (getComputedStyle(e.parentElement.parentElement).backgroundColor || '').trim();
+                return { w: a.width, bg: a.backgroundColor, shadow: getComputedStyle(e).boxShadow, col };
+              });
+            await p.keyboard.press('Shift'); // modalité clavier : :focus-visible
+            await sep.focus();
+            const focus = await line();
+            await sep.evaluate((e) => e.blur());
+            const box = await sep.boundingBox();
+            await p.mouse.move(box.x + box.width / 2, box.y + 20);
+            const hover = await line();
+            const expected = await p.evaluate(() => {
+              const t = document.createElement('i');
+              t.style.color = 'var(--fd-color-focus)';
+              document.querySelector('.mk').append(t);
+              const c = getComputedStyle(t).color;
+              t.remove();
+              return c;
+            });
+            if (SHOTS) {
+              await sep.focus();
+              await p.screenshot({
+                path: `${SHOTS}/separateur-${screen === 'Démos' ? 'demos' : screen === 'Sandbox' ? 'sandbox' : 'editeur'}-${theme}-${width}.png`,
+                clip: { x: box.x - 40, y: box.y + box.height / 2 - 100, width: box.width + 80, height: 200 },
+              });
+            }
+            return { focus, hover, expected };
+          });
+          if (r.absent) {
+            ok(
+              width < 1024,
+              `${tag} : séparateur absent ${width < 1024 ? '(colonnes repliées sur téléphone)' : ''}`,
+            );
+            continue;
+          }
+          const { focus, hover, expected } = r;
+          ok(
+            focus.shadow === 'none' && focus.w === '4px' && focus.bg === expected && hover.w === '2px',
+            `${tag} : focus = ligne de 4 px ${expected}, sans trait intérieur ; survol = 2 px (focus : ${focus.w} ${focus.bg}, ombre ${focus.shadow} ; survol : ${hover.w} ${hover.bg})`,
+          );
+        }
   await b.close();
   if (failed) process.exit(1);
 })();
