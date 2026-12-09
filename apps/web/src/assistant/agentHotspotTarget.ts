@@ -1,0 +1,106 @@
+/**
+ * AGENT-01 · `add_hotspot` : éléments désignables d'une étape et validation de l'appel (arbitrage du 09/12, option a).
+ * Une bulle de l'agent ne se pose que sur un élément désigné, jamais à une position devinée :
+ *  - capture image : l'élément cliqué à la capture (`element_meta`), cible `clicked` ;
+ *  - page HTML : un élément repéré à la capture (`html_meta.links`), cible = son sélecteur.
+ * Fonctions pures, sans écran (la carte arrive avec la spec UX). Testé par agentHotspotTarget.test.ts.
+ */
+export interface TargetStep {
+  id: string;
+  kind: string;
+  element_meta?: unknown;
+  html_meta?: unknown;
+}
+export type Rect = { x: number; y: number; w: number; h: number };
+/** Élément désignable, tel que l'agent le voit : identifiant, libellé, type. */
+export interface Target {
+  id: string;
+  label: string;
+  kind: 'clicked' | 'element';
+}
+export type Resolved =
+  { kind: 'rect'; rect: Rect; label: string } | { kind: 'sel'; sel: string; label: string };
+
+const MAX_TARGETS = 100;
+const isRec = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
+const r4 = (v: number) => Math.round(v * 10000) / 10000;
+const clean = (v: unknown, max = 80) =>
+  typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+
+/** Boîte relative de l'élément cliqué à la capture (0 à 1), ou null si elle manque ou sort de l'écran. */
+function clickedRect(meta: unknown): { rect: Rect; label: string } | null {
+  if (!isRec(meta) || !isRec(meta.element) || !isRec(meta.viewport)) return null;
+  const vw = num(meta.viewport.width);
+  const vh = num(meta.viewport.height);
+  const [l, t, w, h] = ['left', 'top', 'width', 'height'].map((k) =>
+    num((meta.element as Record<string, unknown>)[k]),
+  );
+  if (!(vw > 0 && vh > 0 && w! > 0 && h! > 0) || [l, t].some((x) => Number.isNaN(x))) return null;
+  const rect = { x: r4(l! / vw), y: r4(t! / vh), w: r4(w! / vw), h: r4(h! / vh) };
+  if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > 1.0001 || rect.y + rect.h > 1.0001) return null;
+  return { rect, label: clean(meta.label) || clean(meta.tag) };
+}
+
+/** Éléments de la page HTML repérés à la capture : sélecteur unique et libellé, sans l'adresse visée. */
+function pageElements(meta: unknown): Array<{ sel: string; label: string }> {
+  if (!isRec(meta) || !Array.isArray(meta.links)) return [];
+  const seen = new Set<string>();
+  const out: Array<{ sel: string; label: string }> = [];
+  for (const l of meta.links) {
+    if (!isRec(l)) continue;
+    const sel = typeof l.sel === 'string' ? l.sel.trim() : '';
+    if (!sel || sel.length > 500 || seen.has(sel)) continue;
+    seen.add(sel);
+    out.push({ sel, label: clean(l.label) });
+    if (out.length >= MAX_TARGETS) break;
+  }
+  return out;
+}
+
+/** Éléments désignables d'une étape (lus par l'agent avant d'appeler add_hotspot). */
+export function targetsOf(step: TargetStep): Target[] {
+  if (step.kind === 'image') {
+    const c = clickedRect(step.element_meta);
+    return c ? [{ id: 'clicked', label: c.label, kind: 'clicked' }] : [];
+  }
+  if (step.kind === 'html')
+    return pageElements(step.html_meta).map((e) => ({ id: e.sel, label: e.label, kind: 'element' }));
+  return [];
+}
+
+/** Cible désignée → boîte (capture) ou sélecteur (page HTML) ; null si elle n'est pas un élément connu de l'étape. */
+export function resolveTarget(step: TargetStep, target: string): Resolved | null {
+  if (step.kind === 'image') {
+    if (target !== 'clicked') return null;
+    const c = clickedRect(step.element_meta);
+    return c ? { kind: 'rect', rect: c.rect, label: c.label } : null;
+  }
+  if (step.kind === 'html') {
+    const e = pageElements(step.html_meta).find((x) => x.sel === target);
+    return e ? { kind: 'sel', sel: e.sel, label: e.label } : null;
+  }
+  return null;
+}
+
+export type AddHotspotCheck =
+  | { ok: true; step: TargetStep; n: number; target: Resolved; title: string; body: string }
+  | { ok: false; code: 'UNKNOWN_TARGET' | 'NO_ELEMENT' | 'BAD_INPUT' };
+
+/** Validation de l'appel add_hotspot contre la démo ouverte (étape par numéro ou identifiant). */
+export function checkAddHotspot(input: Record<string, unknown>, steps: TargetStep[]): AddHotspotCheck {
+  const ref = String(input.step ?? '').trim();
+  const i = /^\d{1,4}$/.test(ref) ? Number(ref) - 1 : steps.findIndex((s) => s.id === ref);
+  const step = i >= 0 ? steps[i] : undefined;
+  if (!step) return { ok: false, code: 'UNKNOWN_TARGET' };
+  const title = input.title === undefined ? '' : input.title;
+  const body = input.body === undefined ? '' : input.body;
+  if (typeof title !== 'string' || typeof body !== 'string' || title.length > 200 || body.length > 4000)
+    return { ok: false, code: 'BAD_INPUT' };
+  if (typeof input.target !== 'string' || !input.target.trim()) return { ok: false, code: 'BAD_INPUT' };
+  const target = resolveTarget(step, input.target.trim());
+  // Aucune position devinée : sans élément connu, pas de bulle
+  if (!target) return { ok: false, code: 'NO_ELEMENT' };
+  return { ok: true, step, n: i + 1, target, title, body };
+}
