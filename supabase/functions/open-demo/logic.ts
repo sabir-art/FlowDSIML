@@ -4,7 +4,10 @@
 // - Seules les ressources relatives « assets/… » du manifeste sont signées, dans le dossier de CETTE démo.
 import { isAccessLink } from '../_shared/accessLink.ts';
 
-export const MAX_BODY = 4_000;
+/** Corps de la demande : assez pour le jeton d'accès le plus long (4 096 caractères) et les autres champs. */
+export const MAX_BODY = 8_000;
+/** Jeton d'accès (lien copié ou session d'un lien d'accès) : au-delà, il est ignoré. */
+export const MAX_TOKEN = 4_096;
 export const SIGN_TTL = 3600;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -79,7 +82,7 @@ export async function openDemo(text: string, deps: Deps): Promise<Reply> {
   // utilisé qu'ici, puis révoqué : le lecteur ne garde que l'accès (grant) rendu par demo_gate.
   let email: string | null = null;
   const accessToken =
-    typeof body.accessToken === 'string' && body.accessToken.length <= 4096 ? body.accessToken : null;
+    typeof body.accessToken === 'string' && body.accessToken.length <= MAX_TOKEN ? body.accessToken : null;
   if (accessToken && isAccessLink(accessToken)) {
     // Lien copié par un éditeur : jeton signé pour cette démo et cette adresse, sans compte ni session
     email = await deps.linkEmail(demoId, accessToken);

@@ -1,7 +1,7 @@
 // `open-demo` est déployée sans vérification de jeton (visiteurs anonymes) : ces tests fixent ce qu'elle
 // refuse, ce qu'elle signe, et le délai identique des refus.
 import { assertEquals } from 'jsr:@std/assert@1';
-import { MAX_BODY, openDemo, SIGN_TTL, type Deps, type Gate } from './logic.ts';
+import { MAX_BODY, MAX_TOKEN, openDemo, SIGN_TTL, type Deps, type Gate } from './logic.ts';
 import { signAccessLink } from '../_shared/accessLink.ts';
 
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -66,6 +66,25 @@ Deno.test('corps trop gros ou JSON invalide : refusés avant tout appel', async 
   assertEquals(await openDemo('{pas du json', d), { status: 400, body: { error: 'bad_json' } });
   assertEquals(log.gate.length, 0);
 });
+
+Deno.test(
+  'jeton d’accès le plus long : lu, jamais refusé pour la taille du corps (dette du 02/12)',
+  async () => {
+    // Jeton de 4 096 caractères : le corps passe sous MAX_BODY et le jeton est lu
+    const big = deps();
+    const r = await openDemo(ask({ accessToken: 's'.repeat(MAX_TOKEN) }), big.d);
+    assertEquals(r.status, 200);
+    assertEquals(big.log.session, 1);
+    // Un caractère de plus : le jeton est ignoré, comme avant, sans refuser la demande
+    const over = deps();
+    assertEquals((await openDemo(ask({ accessToken: 's'.repeat(MAX_TOKEN + 1) }), over.d)).status, 200);
+    assertEquals(over.log.session, 0);
+    // Au-delà de MAX_BODY : toujours refusé avant tout appel
+    const huge = deps();
+    assertEquals((await openDemo(ask({ accessToken: 's'.repeat(MAX_BODY) }), huge.d)).status, 413);
+    assertEquals(huge.log.gate.length, 0);
+  },
+);
 
 Deno.test(
   'corps JSON qui n’est pas un objet (null, nombre, texte, liste) : 400, sans aucun appel',
