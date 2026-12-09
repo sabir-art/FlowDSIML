@@ -2344,6 +2344,9 @@
       "deleted": "Step {{n}} deleted",
       "deletedToast": "Step deleted",
       "replace": "Replace the capture…",
+      "download": "Download capture",
+      "downloadName": "step-{{n}}.png",
+      "downloadFailed": "The capture couldn’t be downloaded.",
       "headerActions": "Step menu"
     },
     "collapseSteps": "Collapse steps",
