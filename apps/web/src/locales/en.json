@@ -7578,7 +7578,7 @@
         "confirm_other": "Allow {{count}} domains",
         "item": "{{text}}",
         "itemBare": "{{text}}",
-        "body": "Addresses from these domains will be able to open the demo when access is “By email domain”."
+        "body": "Only people who confirm an email address from these domains will be able to view the demo."
       },
       "set_password": {
         "title": "Protect the demo with a password?",
@@ -7596,14 +7596,14 @@
           "title_other": "Change {{count}} texts?",
           "confirm_one": "Change {{count}} text",
           "confirm_other": "Change {{count}} texts",
-          "body": "More than 25 items change in this request. You can restore everything with “Undo”."
+          "body": "Changing more than 25 items at once needs your confirmation. You can restore everything with “Undo”."
         },
         "items": {
           "title_one": "Apply this change to {{count}} item?",
           "title_other": "Apply this change to {{count}} items?",
           "confirm_one": "Apply to {{count}} item",
           "confirm_other": "Apply to {{count}} items",
-          "body": "More than 25 items change in this request. You can restore everything with “Undo”."
+          "body": "Changing more than 25 items at once needs your confirmation. You can restore everything with “Undo”."
         }
       }
     }
