@@ -11,7 +11,7 @@
   --ref-reco-from: var(--fd-orange-100);
   --ref-reco-mid: var(--fd-framboise-50);
   --ref-reco-border: var(--fd-orange-300);
-  --ref-hot: var(--fd-framboise-600);          /* bouton plein « Passer à … » : texte blanc 5,2:1 */
+  --ref-hot: var(--fd-framboise-600);
   --ref-hot-hover: var(--fd-framboise-700);
   --ref-current: var(--fd-bleu-500);
   --ref-current-soft: var(--fd-bleu-50);
@@ -22,7 +22,7 @@
   --ref-good-soft: var(--fd-vert-50);
   --ref-good-text: var(--fd-vert-700);
 }
-[data-theme="dark"] {
+[data-theme='dark'] {
   --ref-reco-from: color-mix(in srgb, var(--fd-orange-500) 26%, transparent);
   --ref-reco-mid: color-mix(in srgb, var(--fd-framboise-600) 14%, transparent);
   --ref-reco-border: color-mix(in srgb, var(--fd-orange-400) 55%, transparent);
@@ -38,7 +38,7 @@
   --ref-good-text: var(--fd-vert-300);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
     --ref-reco-from: color-mix(in srgb, var(--fd-orange-500) 26%, transparent);
     --ref-reco-mid: color-mix(in srgb, var(--fd-framboise-600) 14%, transparent);
     --ref-reco-border: color-mix(in srgb, var(--fd-orange-400) 55%, transparent);
@@ -53,51 +53,63 @@
     --ref-good-text: var(--fd-vert-300);
   }
 }
-
-/* ---- Logo TutoClick (clair / sombre) ---- */
-.tc-logo { display: block; width: auto; }
-.tc-logo--d { display: none; }
-[data-theme="dark"] .tc-logo--l { display: none; }
-[data-theme="dark"] .tc-logo--d { display: block; }
+.tc-logo {
+  display: block;
+  width: auto;
+}
+.tc-logo--d {
+  display: none;
+}
+[data-theme='dark'] .tc-logo--l {
+  display: none;
+}
+[data-theme='dark'] .tc-logo--d {
+  display: block;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]) .tc-logo--l { display: none; }
-  :root:not([data-theme="light"]):not([data-theme="dark"]) .tc-logo--d { display: block; }
+  :root:not([data-theme='light']):not([data-theme='dark']) .tc-logo--l {
+    display: none;
+  }
+  :root:not([data-theme='light']):not([data-theme='dark']) .tc-logo--d {
+    display: block;
+  }
 }
-
-/* ---- Appels forts : la teinte chaude d'origine (orange) devient framboise DSI ---- */
-.btn-accent {
-  /* L'orange d'origine reste dans l'angle haut gauche (24 px) et en halo : sous le texte, au moins 70 % de framboise, soit un contraste d'au moins 4,5:1 avec le blanc. */
-  background: linear-gradient(135deg, var(--fd-orange-500) 0, var(--ref-hot) 24px);
-  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--fd-orange-500) 75%, transparent);
-  color: #FFFFFF;
+/* Retour Lead UX (AA) : bouton accent en fond uni, jamais de dégradé derrière du texte
+   (fd-btn--accent : #D60B52 et texte blanc en clair, #E35889 en sombre) */
+.btn-accent,
+.btn-accent.btn-block,
+.btn-accent.btn-sm {
+  background: var(--fd-color-accent);
+  box-shadow: none;
+  color: var(--fd-color-on-accent);
 }
-.btn-accent.btn-block { background: linear-gradient(90deg, var(--fd-orange-500) 0%, var(--ref-hot) 22%); } /* texte centré : il commence après 25 % de la largeur */
-.btn-accent:hover { background: var(--ref-hot-hover); }
-.badge-accent { background: linear-gradient(90deg, var(--ref-reco-from), var(--ref-reco-mid)); color: var(--fd-color-accent-soft-text); }
-
-/* ---- Plans : carte recommandée en dégradé chaud, plan actuel en bleu ---- */
-.plans .plan.reco {
-  border-color: var(--ref-reco-border);
-  background: linear-gradient(180deg, var(--ref-reco-from) 0%, var(--ref-reco-mid) 24%, var(--fd-color-surface) 52%);
+.btn-accent:hover {
+  background: var(--fd-color-accent-hover);
 }
-.plans .plan.reco .tag { background: var(--ref-hot); color: #FFFFFF; }
-.plans .plan.current { border-color: var(--ref-current); }
-.plans .plan.current .tag { background: var(--ref-current); color: #FFFFFF; }
-[data-theme="dark"] .plans .plan.current .tag { color: var(--fd-bleu-950); }
-.badge-success { background: var(--ref-good-soft); color: var(--ref-good-text); }
-
-/* ---- Jauges : une couleur par métrique ---- */
-.usage-grid > div:nth-child(1) .progress > span { background: var(--ref-gauge-1); }
-.usage-grid > div:nth-child(2) .progress > span,
-.progress.warn > span { background: var(--ref-gauge-2); }
-.sidebar-foot .usage .progress > span { background: var(--ref-gauge-2); }
-
-/* ---- Effets d'origine retirés le 17 nov. (commit 09f17cd), rétablis ---- */
-.nav a { position: relative; }
-.nav a[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--fd-color-primary); }
-.toast { border-left: 3px solid var(--fd-color-success); }
-
-/* ---- Sommaire : pastilles d'icône colorées d'origine ---- */
-.screen .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--fd-color-primary-soft); color: var(--fd-color-primary-soft-text); display: grid; place-items: center; margin-bottom: 6px; }
-.screen .ic svg { width: 18px; height: 18px; }
-.btn-accent.btn-sm { background: linear-gradient(135deg, var(--fd-orange-500) 0, var(--ref-hot) 16px); } /* petit bouton : le texte commence plus près de l'angle */
+.badge-accent {
+  background: linear-gradient(90deg, var(--ref-reco-from), var(--ref-reco-mid));
+  color: var(--fd-color-accent-soft-text);
+}
+.progress.warn > span {
+  background: var(--ref-gauge-2);
+}
+.sidebar-foot .usage .progress > span {
+  background: var(--ref-gauge-2);
+}
+.screen .ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+.screen .ic svg {
+  width: 18px;
+  height: 18px;
+}
+.toast.toast--warning > svg:first-child {
+  color: var(--fd-color-warning);
+}
