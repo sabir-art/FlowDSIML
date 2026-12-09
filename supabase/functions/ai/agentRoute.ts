@@ -38,8 +38,13 @@ export interface AgentRouteCtx {
     rules: AutoRules;
     effort: EffortCapResult;
   }>;
-  /** Fournisseur réel ; null tant qu'aucune clé n'est posée (lot A2 : faux fournisseur seulement). */
+  /** Fournisseur donné tel quel (tests). */
   provider?: AgentProvider | null;
+  /**
+   * Fournisseur réel, résolu à la demande : l'adaptateur Anthropic sur la clé de l'assistant (coffre, puis
+   * ANTHROPIC_API_KEY) ; null sans clé. `AGENT_FAKE_PROVIDER=1` passe avant (développement, e2e).
+   */
+  providerFor?: () => Promise<AgentProvider | null>;
   /** Variables de la fonction (Deno.env par défaut ; remplacé dans les tests). */
   env?: (name: string) => string | undefined;
 }
@@ -69,8 +74,14 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
     console.error('agent: AGENT_RUN_SECRET manquant ou trop court (coffre de la fonction ai)');
     return json(503, { error: 'UNAVAILABLE' });
   }
-  const provider = env('AGENT_FAKE_PROVIDER') === '1' ? fakeAgentProvider : (ctx.provider ?? null);
-  if (!provider) return json(503, { error: 'UNAVAILABLE' });
+  const provider =
+    env('AGENT_FAKE_PROVIDER') === '1'
+      ? fakeAgentProvider
+      : (ctx.provider ?? (ctx.providerFor ? await ctx.providerFor() : null));
+  if (!provider) {
+    console.error('agent: aucune clé Anthropic (coffre ou ANTHROPIC_API_KEY)');
+    return json(503, { error: 'UNAVAILABLE' });
+  }
 
   const level = body.effort === undefined ? 'balanced' : body.effort;
   const mode = body.mode === undefined ? 'ask' : body.mode;
