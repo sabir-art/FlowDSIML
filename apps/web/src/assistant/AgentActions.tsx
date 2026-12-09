@@ -100,6 +100,18 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   if (e.part === 'theme') return t('agent.act.where.theme');
   if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
   // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
+  // Suppressions C1 : la cible commence par la zone (confirmations §3.1)
+  if (e.part === 'delete') {
+    if (e.tool === 'delete_chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
+    if (e.tool === 'delete_questions')
+      return e.count === 1 && e.bubble
+        ? t('agent.act.where.question', { n: e.bubble })
+        : t('agent.act.where.quiz', { count: e.count });
+    if (e.tool === 'delete_hotspots' && e.count === 1 && e.bubble)
+      return `${step} · ${t('agent.act.where.bubble', { n: e.bubble })}`;
+    if (e.tool === 'delete_hotspots') return t('agent.act.where.bubbles', { count: e.count });
+    return e.count === 1 ? step : t('agent.act.where.steps', { count: e.count });
+  }
   if (e.part === 'quiz')
     return e.count === 1 && e.bubble
       ? t('agent.act.where.question', { n: e.bubble })
@@ -230,7 +242,9 @@ export function ActCard({
   const count = (s: ActRow['state']) => rows.filter((r) => r.state === s).length;
   const done = count('done');
   const pending = rows.filter((r) => r.state === 'pending');
-  const sum = (['done', 'running', 'failed', 'pending', 'cancelled', 'declined'] as const)
+  const sum = (
+    ['done', 'running', 'confirm', 'failed', 'pending', 'refused', 'cancelled', 'declined'] as const
+  )
     .map((s) => (count(s) ? t(`agent.act.sum.${s}`, { count: count(s) }) : ''))
     .filter(Boolean)
     .join(' · ');
@@ -280,6 +294,8 @@ export function ActCard({
                 {t(`agent.act.error.${r.error}`, { defaultValue: t('agent.act.error.generic') })}
               </p>
             )}
+            {/* Fenêtre annulée : ce qui n'a pas eu lieu (« Rien n’a été supprimé. ») */}
+            {r.state === 'refused' && <p className="ai-ag-act__wait">{t('agent.act.refusedNote')}</p>}
             {r.state === 'cancelled' && !!r.kept && (
               <p className="ai-ag-act__wait">{t('agent.act.kept', { count: r.kept })}</p>
             )}

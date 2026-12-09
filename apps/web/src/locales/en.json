@@ -7242,7 +7242,11 @@
         "theme": "Demo theme",
         "question": "Quiz · Question {{n}}",
         "quiz_one": "Quiz · {{count}} question",
-        "quiz_other": "Quiz · {{count}} questions"
+        "quiz_other": "Quiz · {{count}} questions",
+        "steps_one": "{{count}} step",
+        "steps_other": "{{count}} steps",
+        "bubbles_one": "{{count}} bubble",
+        "bubbles_other": "{{count}} bubbles"
       },
       "on": "On",
       "off": "Off",
@@ -7281,7 +7285,11 @@
         "hotspotColor": "Hotspot colour",
         "radius": "Bubble corners",
         "question": "Question",
-        "newQuestion": "New question"
+        "newQuestion": "New question",
+        "deletedStep": "Step deleted",
+        "deletedBubble": "Bubble deleted",
+        "deletedChapter": "Chapter deleted",
+        "deletedQuestion": "Question deleted"
       },
       "before": "Before:",
       "after": "After:",
@@ -7291,7 +7299,9 @@
         "done": "Done",
         "failed": "Failed",
         "cancelled": "Undone",
-        "declined": "Ignored"
+        "declined": "Ignored",
+        "confirm": "To confirm",
+        "refused": "Cancelled by you"
       },
       "sum": {
         "done_one": "{{count}} done",
@@ -7305,7 +7315,11 @@
         "cancelled_one": "{{count}} undone",
         "cancelled_other": "{{count}} undone",
         "declined_one": "{{count}} ignored",
-        "declined_other": "{{count}} ignored"
+        "declined_other": "{{count}} ignored",
+        "confirm_one": "{{count}} to confirm",
+        "confirm_other": "{{count}} to confirm",
+        "refused_one": "{{count}} cancelled by you",
+        "refused_other": "{{count}} cancelled by you"
       },
       "tool": {
         "set_texts": "Texts rewritten",
@@ -7326,7 +7340,14 @@
         "set_theme": "Theme changed",
         "set_question": "Question changed",
         "add_questions_one": "Question added",
-        "add_questions_other": "Questions added"
+        "add_questions_other": "Questions added",
+        "delete_steps_one": "Step deleted",
+        "delete_steps_other": "Steps deleted",
+        "delete_hotspots_one": "Bubble deleted",
+        "delete_hotspots_other": "Bubbles deleted",
+        "delete_chapter": "Chapter deleted",
+        "delete_questions_one": "Question deleted",
+        "delete_questions_other": "Questions deleted"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7385,7 +7406,8 @@
         "bottom-left": "Bottom left",
         "bottom-right": "Bottom right"
       },
-      "px": "{{n}} px"
+      "px": "{{n}} px",
+      "refusedNote": "Nothing was deleted."
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7405,7 +7427,14 @@
       "set_theme": "Theme changed",
       "set_question": "Question changed",
       "add_questions_one": "Question added",
-      "add_questions_other": "Questions added"
+      "add_questions_other": "Questions added",
+      "delete_steps_one": "Step deleted",
+      "delete_steps_other": "Steps deleted",
+      "delete_hotspots_one": "Bubble deleted",
+      "delete_hotspots_other": "Bubbles deleted",
+      "delete_chapter": "Chapter deleted",
+      "delete_questions_one": "Question deleted",
+      "delete_questions_other": "Questions deleted"
     },
     "note": {
       "NETWORK": {
@@ -7458,6 +7487,45 @@
       },
       "retry": "Try again",
       "model": "Change model"
+    },
+    "confirm": {
+      "delete_steps": {
+        "title_one": "Delete {{count}} step?",
+        "title_other": "Delete {{count}} steps?",
+        "confirm_one": "Delete {{count}} step",
+        "confirm_other": "Delete {{count}} steps",
+        "item": "Step {{n}} · {{text}}",
+        "itemBare": "Step {{n}}",
+        "body_one": "You can restore it with “Undo” for 30 days.",
+        "body_other": "You can restore them with “Undo” for 30 days."
+      },
+      "delete_hotspots": {
+        "title_one": "Delete {{count}} bubble?",
+        "title_other": "Delete {{count}} bubbles?",
+        "confirm_one": "Delete {{count}} bubble",
+        "confirm_other": "Delete {{count}} bubbles",
+        "item": "Step {{n}} · Bubble {{b}} · {{text}}",
+        "itemBare": "Step {{n}} · Bubble {{b}}",
+        "body_one": "You can put it back with “Undo”.",
+        "body_other": "You can put them back with “Undo”."
+      },
+      "delete_chapter": {
+        "title": "Delete the “{{title}}” chapter?",
+        "confirm": "Delete chapter",
+        "body": "Its steps stay in the demo."
+      },
+      "delete_questions": {
+        "titleOne": "Delete question {{n}}?",
+        "title_one": "Delete {{count}} question?",
+        "title_other": "Delete {{count}} questions?",
+        "confirmOne": "Delete question",
+        "confirm_one": "Delete {{count}} question",
+        "confirm_other": "Delete {{count}} questions",
+        "item": "Question {{n}} · {{text}}",
+        "itemBare": "Question {{n}}",
+        "body_one": "{{count}} answer already received is kept.",
+        "body_other": "{{count}} answers already received are kept."
+      }
     }
   },
   "history": {

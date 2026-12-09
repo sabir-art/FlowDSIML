@@ -7242,7 +7242,11 @@
         "theme": "Thème de la démo",
         "question": "Quiz · Question {{n}}",
         "quiz_one": "Quiz · {{count}} question",
-        "quiz_other": "Quiz · {{count}} questions"
+        "quiz_other": "Quiz · {{count}} questions",
+        "steps_one": "{{count}} étape",
+        "steps_other": "{{count}} étapes",
+        "bubbles_one": "{{count}} bulle",
+        "bubbles_other": "{{count}} bulles"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7281,7 +7285,11 @@
         "hotspotColor": "Couleur des points d’intérêt",
         "radius": "Arrondi des bulles",
         "question": "Question",
-        "newQuestion": "Nouvelle question"
+        "newQuestion": "Nouvelle question",
+        "deletedStep": "Étape supprimée",
+        "deletedBubble": "Bulle supprimée",
+        "deletedChapter": "Chapitre supprimé",
+        "deletedQuestion": "Question supprimée"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7291,7 +7299,9 @@
         "done": "Faite",
         "failed": "Échouée",
         "cancelled": "Annulée",
-        "declined": "Ignorée"
+        "declined": "Ignorée",
+        "confirm": "À confirmer",
+        "refused": "Annulée par vous"
       },
       "sum": {
         "done_one": "{{count}} faite",
@@ -7305,7 +7315,11 @@
         "cancelled_one": "{{count}} annulée",
         "cancelled_other": "{{count}} annulées",
         "declined_one": "{{count}} ignorée",
-        "declined_other": "{{count}} ignorées"
+        "declined_other": "{{count}} ignorées",
+        "confirm_one": "{{count}} à confirmer",
+        "confirm_other": "{{count}} à confirmer",
+        "refused_one": "{{count}} annulée par vous",
+        "refused_other": "{{count}} annulées par vous"
       },
       "tool": {
         "set_texts": "Textes réécrits",
@@ -7326,7 +7340,14 @@
         "set_theme": "Thème modifié",
         "set_question": "Question modifiée",
         "add_questions_one": "Question ajoutée",
-        "add_questions_other": "Questions ajoutées"
+        "add_questions_other": "Questions ajoutées",
+        "delete_steps_one": "Étape supprimée",
+        "delete_steps_other": "Étapes supprimées",
+        "delete_hotspots_one": "Bulle supprimée",
+        "delete_hotspots_other": "Bulles supprimées",
+        "delete_chapter": "Chapitre supprimé",
+        "delete_questions_one": "Question supprimée",
+        "delete_questions_other": "Questions supprimées"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7385,7 +7406,8 @@
         "bottom-left": "En bas à gauche",
         "bottom-right": "En bas à droite"
       },
-      "px": "{{n}} px"
+      "px": "{{n}} px",
+      "refusedNote": "Rien n’a été supprimé."
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7405,7 +7427,14 @@
       "set_theme": "Thème modifié",
       "set_question": "Question modifiée",
       "add_questions_one": "Question ajoutée",
-      "add_questions_other": "Questions ajoutées"
+      "add_questions_other": "Questions ajoutées",
+      "delete_steps_one": "Étape supprimée",
+      "delete_steps_other": "Étapes supprimées",
+      "delete_hotspots_one": "Bulle supprimée",
+      "delete_hotspots_other": "Bulles supprimées",
+      "delete_chapter": "Chapitre supprimé",
+      "delete_questions_one": "Question supprimée",
+      "delete_questions_other": "Questions supprimées"
     },
     "note": {
       "NETWORK": {
@@ -7458,6 +7487,45 @@
       },
       "retry": "Réessayer",
       "model": "Changer de modèle"
+    },
+    "confirm": {
+      "delete_steps": {
+        "title_one": "Supprimer {{count}} étape ?",
+        "title_other": "Supprimer {{count}} étapes ?",
+        "confirm_one": "Supprimer {{count}} étape",
+        "confirm_other": "Supprimer {{count}} étapes",
+        "item": "Étape {{n}} · {{text}}",
+        "itemBare": "Étape {{n}}",
+        "body_one": "Vous pourrez la rétablir avec « Annuler » pendant 30 jours.",
+        "body_other": "Vous pourrez les rétablir avec « Annuler » pendant 30 jours."
+      },
+      "delete_hotspots": {
+        "title_one": "Supprimer {{count}} bulle ?",
+        "title_other": "Supprimer {{count}} bulles ?",
+        "confirm_one": "Supprimer {{count}} bulle",
+        "confirm_other": "Supprimer {{count}} bulles",
+        "item": "Étape {{n}} · Bulle {{b}} · {{text}}",
+        "itemBare": "Étape {{n}} · Bulle {{b}}",
+        "body_one": "Vous pourrez la remettre avec « Annuler ».",
+        "body_other": "Vous pourrez les remettre avec « Annuler »."
+      },
+      "delete_chapter": {
+        "title": "Supprimer le chapitre « {{title}} » ?",
+        "confirm": "Supprimer le chapitre",
+        "body": "Ses étapes restent dans la démo."
+      },
+      "delete_questions": {
+        "titleOne": "Supprimer la question {{n}} ?",
+        "title_one": "Supprimer {{count}} question ?",
+        "title_other": "Supprimer {{count}} questions ?",
+        "confirmOne": "Supprimer la question",
+        "confirm_one": "Supprimer {{count}} question",
+        "confirm_other": "Supprimer {{count}} questions",
+        "item": "Question {{n}} · {{text}}",
+        "itemBare": "Question {{n}}",
+        "body_one": "{{count}} réponse déjà reçue est gardée.",
+        "body_other": "{{count}} réponses déjà reçues sont gardées."
+      }
     }
   },
   "history": {

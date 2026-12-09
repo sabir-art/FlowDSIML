@@ -12,6 +12,9 @@ type Args<F extends keyof Database['public']['Functions']> = Database['public'][
 export const duplicateDemo = (args: Args<'duplicate_demo'>) => supabase.rpc('duplicate_demo', args);
 
 // ----- Lectures -----
+/** Agent C1 : nombre de réponses au quiz déjà reçues pour la démo (fenêtre « Supprimer la question »). */
+export const quizAttemptsCount = (demoId: string) =>
+  supabase.from('quiz_attempts').select('id', { count: 'exact', head: true }).eq('demo_id', demoId);
 export const glossaryTermsOf = (wsId: string) =>
   supabase.from('glossary_terms').select('term').eq('workspace_id', wsId);
 export const liveDemoTitlesOf = (wsId: string) =>

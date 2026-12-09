@@ -270,6 +270,16 @@
 .ai-ag-st.is-declined {
   text-decoration: line-through;
 }
+/* Action C (confirmations §3) : « À confirmer » en attention, « Annulée par vous » atténuée */
+.ai-ag-st.is-confirm {
+  color: var(--fd-color-warning);
+}
+.ai-ag-st.is-confirm::before {
+  background: currentColor;
+}
+.ai-ag-st.is-refused {
+  color: var(--fd-color-text-muted);
+}
 @keyframes ai-ag-spin {
   to {
     transform: rotate(360deg);
@@ -419,4 +429,10 @@
   height: 28px;
   padding: 0 10px;
   font-size: 12.5px;
+}
+
+/* Fenêtre de confirmation d'une action C : liste de ce qui part */
+.ai-cf-list {
+  margin: 0 0 var(--fd-space-2);
+  padding-left: 18px;
 }

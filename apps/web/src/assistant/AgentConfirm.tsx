@@ -1,0 +1,73 @@
+/**
+ * AGENT-01 C1 · Fenêtre de confirmation d'une action C (spec agent-01-confirmations.md §1, maquette confirmations.html) :
+ * MODAL-01, tuile de l'action, titre en question, ce qui part, si c'est réversible, bouton nommé par l'action. Le focus
+ * s'ouvre sur « Annuler » ; Annuler, Échap et la croix valent un refus. Aucune action C ne part sans ce clic.
+ */
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Trash2 } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import type { ConfirmSpec } from './agentDeletes';
+import { quizAttemptsCount } from './api';
+
+export function AgentConfirm({
+  spec,
+  demoId,
+  onConfirm,
+  onCancel,
+}: {
+  spec: ConfirmSpec;
+  demoId: string;
+  /** Clic sur le bouton de l'action : son libellé exact, rendu au serveur avec l'heure du clic (§3.2). */
+  onConfirm: (label: string) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  // Questions : le nombre de réponses déjà reçues est toujours dit, même 0
+  const [answers, setAnswers] = useState<number | null>(spec.kind === 'delete_questions' ? null : 0);
+  useEffect(() => {
+    if (spec.kind !== 'delete_questions') return;
+    let live = true;
+    void quizAttemptsCount(demoId).then(({ count }) => live && setAnswers(count ?? 0));
+    return () => {
+      live = false;
+    };
+  }, [spec.kind, demoId]);
+
+  const k = `agent.confirm.${spec.kind}`;
+  const one = spec.count === 1;
+  const params = { count: spec.count, n: spec.n ?? 0, title: spec.title ?? '' };
+  const title = t(`${k}.${one && spec.kind === 'delete_questions' ? 'titleOne' : 'title'}`, params);
+  const label = t(`${k}.${one && spec.kind === 'delete_questions' ? 'confirmOne' : 'confirm'}`, params);
+  return (
+    <ConfirmDialog
+      open
+      danger
+      icon={<Trash2 />}
+      title={title}
+      confirmLabel={label}
+      body={
+        <>
+          {spec.kind !== 'delete_chapter' && (spec.kind !== 'delete_questions' || !one) && (
+            <ul className="ai-cf-list">
+              {spec.items.map((x, i) => (
+                <li key={i}>
+                  {t(`${k}.item${x.text ? '' : 'Bare'}`, { n: x.n, b: x.b ?? 0, text: x.text })}
+                </li>
+              ))}
+            </ul>
+          )}
+          {spec.kind === 'delete_questions' ? (
+            answers === null ? null : (
+              <p>{t(`${k}.body`, { count: answers })}</p>
+            )
+          ) : (
+            <p>{t(`${k}.body`, params)}</p>
+          )}
+        </>
+      }
+      onConfirm={() => onConfirm(label)}
+      onClose={onCancel}
+    />
+  );
+}
