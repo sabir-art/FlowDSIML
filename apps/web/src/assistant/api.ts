@@ -69,7 +69,7 @@ export const removeVoices = (paths: string[]) => supabase.storage.from('voices')
 export const mediaImages = (ws: string) =>
   supabase
     .from('media_files')
-    .select('id, name, width, height')
+    .select('id, name, width, height, path, mime, created_at')
     .eq('workspace_id', ws)
     .in('kind', ['image', 'logo'])
     .order('created_at', { ascending: false })

@@ -36,7 +36,13 @@ export interface DemoSnapshot {
   /** « Vérifier » (`check_demo`) : contrôles de la publication, calculés à la demande. */
   check?: () => unknown;
   /** Images de la médiathèque de l'espace (`list_media`) ; null tant qu'elles ne sont pas lues. */
-  media?: () => Array<{ id: string; name: string; width: number | null; height: number | null }> | null;
+  media?: () => Array<{
+    id: string;
+    name: string;
+    width: number | null;
+    height: number | null;
+    created_at?: string;
+  }> | null;
   /** Différences avec la version en ligne (`get_publish_diff`) ; null tant que la version en ligne n'est pas lue. */
   diff?: () => unknown;
 }
@@ -136,8 +142,17 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
       return d.check ? out(d.check()) : err('NOT_YET');
     case 'list_media': {
       const list = d.media?.();
+      // Désignée par son nom et sa date d'import (« ecran-export.png, importée le 3 déc. 2026 »), jamais par un lien
       return list
-        ? out({ images: list.map(({ id, name, width, height }) => ({ id, name, width, height })) })
+        ? out({
+            images: list.map(({ id, name, width, height, created_at }) => ({
+              id,
+              name,
+              width,
+              height,
+              ...(created_at ? { imported: created_at.slice(0, 10) } : {}),
+            })),
+          })
         : err('NOT_READY');
     }
     case 'get_publish_diff': {

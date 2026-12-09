@@ -7453,7 +7453,8 @@
         "set_allowed_domains_one": "{{count}} domaine autorisé",
         "set_allowed_domains_other": "{{count}} domaines autorisés",
         "generate_voice": "Voix off générée",
-        "add_hotspot": "Bulle ajoutée"
+        "add_hotspot": "Bulle ajoutée",
+        "replace_capture": "Capture remplacée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7550,14 +7551,17 @@
         "set_allowed_domains_other": "Autoriser {{count}} domaines",
         "set_password": "Enregistrer le mot de passe",
         "generate_voice": "Générer la voix off",
-        "add_hotspot": "Ajouter une bulle"
+        "add_hotspot": "Ajouter une bulle",
+        "replace_capture": "Remplacer la capture"
       },
       "notDone": {
         "generate_voice": "Voix off non générée",
-        "add_hotspot": "Bulle non ajoutée"
+        "add_hotspot": "Bulle non ajoutée",
+        "replace_capture": "Capture non remplacée"
       },
       "running": {
-        "generate_voice": "Génération de la voix off…"
+        "generate_voice": "Génération de la voix off…",
+        "replace_capture": "Remplacement de la capture…"
       }
     },
     "history": {
@@ -7592,7 +7596,8 @@
       "set_allowed_domains": "Domaines autorisés modifiés",
       "set_password": "Mot de passe enregistré",
       "generate_voice": "Voix off générée",
-      "add_hotspot": "Bulle ajoutée"
+      "add_hotspot": "Bulle ajoutée",
+      "replace_capture": "Capture remplacée"
     },
     "note": {
       "NETWORK": {
@@ -7808,6 +7813,19 @@
       "clicked": "l’élément cliqué à la capture",
       "element": "« {{label}} »",
       "alt": "Étape {{n}} : aperçu de la bulle ajoutée"
+    },
+    "cap": {
+      "before": "Étape {{n}} : capture actuelle",
+      "after": "Étape {{n}} : nouvelle capture",
+      "file": "{{name}}, importée le {{date}}",
+      "bubbles_one": "{{count}} bulle",
+      "bubbles_other": "{{count}} bulles",
+      "blurs_one": "{{count}} zone floutée",
+      "blurs_other": "{{count}} zones floutées",
+      "zoom": "le zoom",
+      "and": "et",
+      "mismatch_one": "{{what}} ne correspond peut-être plus à la nouvelle image. Vérifiez l’étape {{n}}.",
+      "mismatch_other": "{{what}} ne correspondent peut-être plus à la nouvelle image. Vérifiez l’étape {{n}}."
     }
   },
   "history": {

@@ -8,6 +8,7 @@ import { PUBLISH_TOOLS, planPublish } from './agentPublish';
 import { ACCESS_TOOLS, planAccess } from './agentAccess';
 import { VOICE_TOOLS, planVoice } from './agentVoice';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
+import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -139,6 +140,18 @@ export interface Edit {
   confirmLabel?: string;
   /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
   action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password';
+  /**
+   * Capture remplacée (replace_capture) : étape, ancienne image, image de la médiathèque, et ce qui peut ne plus
+   * correspondre si les proportions changent.
+   */
+  capture?: {
+    stepId: string;
+    before: string | null;
+    media: { id: string; name: string; path: string; mime: string; at: string };
+    mismatch: { bubbles: number; blurs: number; zoom: boolean } | null;
+    /** Nouvelle capture de l'étape, une fois remplacée. */
+    after?: string;
+  };
   /** Bulle ajoutée (add_hotspot) : capture de l'étape et boîte de l'élément visé, pour la vignette de la carte. */
   spot?: { image: string | null; rect: { x: number; y: number; w: number; h: number } | null };
   /** Accès visé (C3) : mode ou domaines ; jamais de mot de passe ici. */
@@ -176,6 +189,8 @@ export interface EditSnapshot {
       | 'voice_path'
       | 'element_meta'
       | 'html_meta'
+      | 'image_width'
+      | 'image_height'
     >
   >;
   hotspots: Array<
@@ -201,6 +216,8 @@ export interface EditSnapshot {
   /** Règle d'accès actuelle de la démo (Partager › Accès), sans le mot de passe (C3). */
   access?: { mode: string; domains: string[] } | null;
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
+  /** Images de la médiathèque de l'espace (replace_capture). */
+  media?: MediaRow[];
   /** Variables de l'espace : valeur par défaut lue à la place de {{clé}} dans un script de voix off (C4). */
   variables?: Array<{ key: string; default_value: string }>;
 }
@@ -219,6 +236,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...ACCESS_TOOLS,
   ...VOICE_TOOLS,
   ...ADD_HOTSPOT_TOOLS,
+  ...REPLACE_CAPTURE_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -444,6 +462,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);
       if (ADD_HOTSPOT_TOOLS.has(tool)) return planAddHotspot(input, snap);
+      if (REPLACE_CAPTURE_TOOLS.has(tool)) return planReplaceCapture(input, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }

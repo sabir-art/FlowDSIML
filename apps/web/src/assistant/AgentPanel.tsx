@@ -34,6 +34,8 @@ import { publishDiff } from '../pages/editor/publishDiff';
 import { buildDraftManifest } from '../pages/editor/draftManifest';
 import { unpublishDemo } from '../lib/publish';
 import { generateVoices, voicesToRemove } from './agentVoiceRun';
+import { replaceCapture } from './agentReplaceCaptureRun';
+import type { MediaRow } from './agentReplaceCapture';
 import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
 import { useVarCatalog } from '../lib/varCatalog';
 import { json } from '../pages/editor/useDemoEditor';
@@ -111,12 +113,7 @@ export function AgentPanel({
     };
   }, [versionId]);
   // list_media : images de la médiathèque de l'espace, lues une fois à l'ouverture du panneau
-  const [media, setMedia] = useState<Array<{
-    id: string;
-    name: string;
-    width: number | null;
-    height: number | null;
-  }> | null>(null);
+  const [media, setMedia] = useState<MediaRow[] | null>(null);
   useEffect(() => {
     let on = true;
     void mediaImages(ws).then(({ data }) => on && setMedia(data ?? []));
@@ -124,6 +121,8 @@ export function AgentPanel({
       on = false;
     };
   }, [ws]);
+  const mediaRef = useRef(media);
+  mediaRef.current = media;
   const snapshot = useCallback(
     (): DemoSnapshot => ({
       title: editor.demo!.title,
@@ -172,7 +171,11 @@ export function AgentPanel({
   const exec = useMemo(
     () => ({
       plan: (tool: string, input: Record<string, unknown>) =>
-        planEdit(tool, input, { ...editorRef.current, access: accessRef.current.access }),
+        planEdit(tool, input, {
+          ...editorRef.current,
+          access: accessRef.current.access,
+          media: mediaRef.current ?? [],
+        }),
       apply: async (edit: Edit, cardId: string, runId: string | null, hooks?: ApplyHooks) => {
         const ed = editorRef.current;
         let done = edit;
@@ -224,6 +227,12 @@ export function AgentPanel({
           if ('error' in r) return r;
           done = r.edit;
           saved = await ed.agentApply(r.changes, cardId);
+        } else if (edit.capture && ed.demo) {
+          // Outils reportés, lot 2 : l'image de la médiathèque devient la capture ; bulles, flous et zoom restent
+          const r = await replaceCapture(edit, ed);
+          if (!r) return null;
+          done = r;
+          saved = true;
         } else if (edit.action === 'publish') {
           // C2 : déjà publiée par la personne dans le dialogue de publication de l'éditeur (sa confirmation C)
           saved = true;

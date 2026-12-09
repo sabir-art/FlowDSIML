@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AgentVoiceNote } from './AgentVoiceNote';
 import { AgentSpotThumb } from './AgentSpotThumb';
+import { AgentCaptureNote, AgentCaptureSwap } from './AgentCaptureSwap';
 import { Check, CircleAlert, RefreshCw, Shield, Undo2 } from 'lucide-react';
 import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
@@ -380,6 +381,12 @@ export function ActCard({
                   <Detail line={l} labelOf={labelOf} />
                 </p>
               ))}
+            {r.edit?.capture && r.state !== 'cancelled' && (
+              <AgentCaptureNote capture={r.edit.capture} step={r.edit.step} />
+            )}
+            {open && r.edit?.capture && (
+              <AgentCaptureSwap capture={r.edit.capture} step={r.edit.step} imageOf={imageOf} />
+            )}
             {open && r.edit?.spot?.image && (
               <AgentSpotThumb url={imageOf(r.edit.spot.image)} rect={r.edit.spot.rect} step={r.edit.step} />
             )}
