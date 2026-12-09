@@ -802,6 +802,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/depuis-demo.e2e.cjs | tee /tmp/e2e-depuis-demo.log
           ! grep -q '^NOT OK' /tmp/e2e-depuis-demo.log
+      - name: Éditeur P1-1, télécharger la capture (PNG, zones gravées dans les pixels, jamais la capture brute)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/telecharger-capture.e2e.cjs | tee /tmp/e2e-telecharger-capture.log
+          ! grep -q '^NOT OK' /tmp/e2e-telecharger-capture.log
       - name: Résumé des différences avant publication (première publication, détail replié, aucune modification, erreur)
         if: always()
         run: |
