@@ -16,7 +16,8 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 | Action | Tuile | Titre | Corps | Bouton |
 | --- | --- | --- | --- | --- |
 | Supprimer des étapes | `trash-2`, danger | « Supprimer 3 étapes ? » | La liste des étapes (« Étape 4 · Paramètres »), puis « Vous pourrez les rétablir avec « Annuler » pendant 30 jours. » | « Supprimer 3 étapes », bouton danger |
-| Supprimer une question ou un quiz | `trash-2`, danger | « Supprimer la question 3 ? » | « 12 réponses déjà reçues sont gardées. » Le nombre est toujours dit, même 0. | « Supprimer la question » |
+| Supprimer une question ou un quiz | `trash-2`, danger | « Supprimer la question 3 ? » | « Les 12 participations au quiz déjà reçues sont gardées. » Le nombre (participations au quiz de la démo, toutes questions confondues) est toujours dit, même 0. | « Supprimer la question » |
+| Supprimer des bulles | `trash-2`, danger | « Supprimer 2 bulles ? » | La liste (« Étape 1 · Bulle 2 »), puis « Vous pourrez les rétablir avec « Annuler ». » (une bulle : « la rétablir ») | « Supprimer 2 bulles » |
 | Publier | `rocket` | « Publier « Démo CRM » ? » | Le résumé des différences avec la version en ligne, puis le résultat de « Vérifier » dans un encart attention (`triangle-alert`, « 2 points à vérifier » et leur liste), puis « Les personnes qui ont le lien verront cette version tout de suite. » S'il n'y a rien à vérifier, l'encart est absent. | « Publier » |
 | Dépublier | `rocket` | « Dépublier « Démo CRM » ? » | « Le lien affichera « Démo indisponible » jusqu’à la prochaine publication. » | « Dépublier » |
 | Mot de passe | `lock` | « Protéger la démo par un mot de passe ? » | « L’accès passera à « Avec un mot de passe ». Tapez-le vous-même : l’assistant ne le voit pas et ne le garde pas. » Puis le champ (§2). | « Enregistrer le mot de passe » |
@@ -25,7 +26,7 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 | Voix off, solde insuffisant | `audio-lines` | Le même titre | L'encart du coût passe en danger (`circle-alert`) : « 12 crédits nécessaires, 4 disponibles », puis « Le propriétaire de l’espace peut ajouter des crédits. » | « Générer · 12 crédits », désactivé |
 
 - **Annuler** ferme la fenêtre. La ligne de la carte devient « Annulée par vous », en gris. La note dit ce qui n'a pas eu lieu (« Rien n’a été publié. ») et la carte n'a pas de « Tout annuler ».
-- **Échap** et la croix équivalent à Annuler. Le focus revient au bouton « Confirmer… » de la ligne, s'il existe encore ; sinon au champ du composeur.
+- **Échap** et la croix équivalent à Annuler. Le focus revient au champ du composeur.
 - Le focus s'ouvre sur **Annuler**, et non sur le bouton principal. Seul le mot de passe fait exception : le focus va dans le champ.
 
 ## 2. Mot de passe tapé par la personne
@@ -43,7 +44,7 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 
 | État | Couleur du point | Texte | Ce que la ligne propose |
 | --- | --- | --- | --- |
-| À confirmer | attention | « À confirmer » | Bouton « Confirmer… » (principal, petit), qui rouvre la fenêtre. La note dit l'enjeu (« 12 réponses déjà reçues sont gardées. »). |
+| À confirmer | attention | « À confirmer » | Pas de bouton : la fenêtre reste ouverte tant que la ligne est « À confirmer », et la fermer annule (décision du 09/12, recette C1). |
 | En cours | info | « En cours » | Jauge de 4 px, puis « 2 sur 5 · 12 crédits ». « Arrêter » du composeur interrompt la suite ; ce qui est déjà généré reste. |
 | Annulée par vous | atténuée | « Annulée par vous » | Une note seulement. |
 | Échouée | danger | « Échouée » | La raison en clair, avec `circle-alert`, et « Aucun crédit n’a été utilisé. » quand c'est le cas. |
@@ -54,7 +55,7 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 
 - Question ajoutée ou modifiée : dans « Détails », l'intitulé en gras, puis les réponses en liste. La bonne réponse est marquée « Bonne réponse » en succès, et pas seulement par la couleur.
 - Explication ou réponses modifiées : l'avant barré, puis l'après, comme pour les textes.
-- Supprimer une question ou le quiz : ligne « À confirmer » (§3), puis fenêtre C (§1).
+- Supprimer une question ou le quiz : fenêtre C (§1), la ligne reste « À confirmer » tant qu'elle est ouverte.
 
 ### 3.2 Voix off
 
