@@ -29,22 +29,26 @@
    - message : « La proposition n'a pas pu être générée. Réessayez. » ;
    - bouton « Réessayer » ;
    - rien n'est modifié.
-7 bis. **Statut de l'IA pas encore connu** (règle du 09/12, amendée le même soir après la recette du lot 9f4f8f79). C'est le moment entre l'ouverture d'une fenêtre d'IA et la réponse du statut de l'espace (`ai_status` : activée, désactivée, quota). La règle vaut pour les neuf fenêtres (Traduire, Générer, Rédiger, Correction, Jeu de données, Graphique, Assistant, Audio et Agent) et pour toute autre entrée qui lit ce statut.
-   - **Jamais de conclusion sans statut.** Tant que le statut n'est pas arrivé, rien n'affiche « désactivée » ni « quota atteint ».
-   - **Le bouton d'action reste actif.** Un clic, ou Entrée dans la zone de saisie qui envoie, est accepté, et l'action **attend le statut** avant de partir (`ready()`). On n'ajoute ni état inactif ni ligne « Chargement… ».
-   - **Retour immédiat, obligatoire** : dès le clic, la fenêtre passe dans l'**état « en cours » de son action** (règle 5 : texte d'attente propre à la fonction, barre indéterminée, `aria-busy="true"`, bouton « Arrêter » si la fonction en a un). L'attente du statut est donc comprise dans cet état, et ne se voit pas à part. Un clic ne doit jamais rester sans effet visible, même 2 s.
-   - **Un seul envoi** : pendant l'attente, le bouton suit l'état « en cours » de sa fonction. Un 2e clic ou un 2e appui sur Entrée ne relance rien.
+7 bis. **Statut de l'IA pas encore connu** (règle du 09/12). C'est le moment entre l'ouverture d'une fenêtre d'IA et la réponse du statut de l'espace (`ai_status` : activée, désactivée, quota). Il vaut pour les neuf fenêtres : Traduire, Générer, Rédiger, Correction, Jeu de données, Graphique, Assistant, Audio et Agent, ainsi que pour toute autre entrée qui lit ce statut.
+   - **Jamais de conclusion sans statut.** Tant que le statut n'est pas arrivé, rien n'affiche « désactivée » ni « quota atteint », et l'action n'est pas lancée.
+   - **Le bouton d'action principal** (« Préparer la traduction », « Générer », « Envoyer »…) est rendu inactif par `aria-disabled="true"`, pas par `disabled`. Il garde ainsi sa place dans l'ordre de tabulation, et le focus n'est jamais perdu.
+     - Un clic, Entrée ou Espace sur ce bouton ne fait rien.
+     - Entrée dans le champ qui envoie (zone de saisie de l'Assistant ou de l'Agent) ne fait rien non plus.
+     - Son aspect est celui du bouton inactif (COMP-01), en clair comme en sombre. Son libellé ne change pas.
+   - **Le reste de la fenêtre est utilisable** : on peut déjà choisir la langue, écrire sa demande, cocher des options.
+   - **Les 300 premières millisecondes** : seul le bouton est inactif, sans autre signe. Le statut arrive presque toujours dans ce délai, et un message qui ne ferait qu'apparaître et disparaître serait un clignotement inutile.
+   - **Au-delà de 300 ms**, une ligne d'aide s'affiche à côté du bouton, dans le pied de la fenêtre et à sa gauche : **« Chargement… »** (clé existante `common.loading`), en texte secondaire de 13 px.
+     - Pas d'indicateur animé : la règle reste la même en mouvement réduit.
+     - Cette ligne est en `role="status"`, déjà présente dans la page quand elle est vide, donc annoncée poliment au moment où elle se remplit. Le bouton la cite par `aria-describedby`. Au focus, un lecteur d'écran dit par exemple : « Préparer la traduction, bouton, indisponible, Chargement… ».
    - **À l'arrivée du statut** :
-     - activée : l'action continue dans le même état « en cours », sans saut visuel ;
-     - désactivée ou quota atteint : l'état « en cours » prend fin, et la fenêtre affiche le message de la règle 4 ou de la règle 6, en `role="alert"` ;
-     - dans tous les cas, le focus reste là où il était.
-   - **Mouvement réduit** : la barre indéterminée suit MOTION-01, c'est-à-dire une barre fixe sans défilement.
-   - **Délai maximal** : au-delà de 10 s sans statut, l'action part quand même et le serveur décide (règle 7 ter).
-   - Remplace la version du 09/12 à 21 h (dc5142ae), qui rendait le bouton inactif avec une ligne « Chargement… ».
+     - la ligne d'aide se vide, sans annonce ;
+     - le bouton devient actif, ou bien la fenêtre applique la règle 4 (désactivée) ou la règle 6 (quota), qui ont leurs propres messages ;
+     - le focus ne bouge pas.
+   - **Délai maximal** : au-delà de 10 s sans réponse, le statut est traité comme en erreur (règle 7 ter).
 
 7 ter. **Statut de l'IA en erreur**, c'est-à-dire un échec de `ai_status` ou plus de 10 s sans réponse.
-   - **L'action part quand même**, toujours dans son état « en cours ». Le serveur vérifie le statut de toute façon au moment de l'action, et on ne bloque pas l'auteur sur un échec de cette seule vérification préalable.
-   - Rien n'est affiché avant l'action : pas de bandeau, ni de « désactivée » supposée.
+   - **Le bouton d'action devient actif.** Le serveur vérifie le statut de toute façon au moment de l'action, et on ne bloque pas l'auteur sur un échec de cette seule vérification préalable.
+   - Rien n'est affiché avant l'action : pas de bandeau, ni de « désactivée » supposée. La ligne d'aide se vide.
    - **Si l'action échoue**, la réponse du serveur décide du message, avec les textes existants :
      - IA désactivée : règle 4, `ai.disabled` ;
      - quota atteint : règle 6 ;
@@ -229,9 +233,9 @@
 - Vérifier sur un échantillon de requêtes qu'aucune zone floutée ni aucune image ne part chez le fournisseur.
 - Lecteur d'écran : l'annonce « Proposition prête. », la navigation dans l'aperçu, et le journal de l'assistant.
 - Contrôles : 1 440, 1 024 et 390 px, en clair et en sombre.
-- **Statut de l'IA (règles 7 bis et 7 ter), dans les neuf fenêtres**, avec un `ai_status` retenu 2 s, puis en échec :
-  - un clic pendant le chargement fait entrer **aussitôt** la fenêtre dans l'état « en cours » de son action : texte d'attente, barre et `aria-busy` visibles en moins de 100 ms ;
-  - un 2e clic ou un 2e Entrée n'envoie pas une 2e demande ;
-  - le statut arrive : si l'IA est activée, le résultat s'affiche ; si elle est désactivée, le message de la règle 4 s'affiche, jamais avant l'arrivée du statut ;
-  - le focus ne bouge pas ;
-  - en erreur ou après 10 s, l'action part, et c'est la réponse du serveur qui décide du message.
+- **Statut de l'IA (règles 7 bis et 7 ter), dans les neuf fenêtres**, avec un `ai_status` ralenti en développement (par exemple 2 s), puis en échec :
+  - avant 300 ms, le bouton est inactif (`aria-disabled`) et rien d'autre n'apparaît ;
+  - après 300 ms, « Chargement… » s'affiche en `role="status"`, et le bouton le cite par `aria-describedby` ;
+  - pendant le chargement, Entrée et le clic sur le bouton, ou Entrée dans la zone de saisie, ne lancent rien, et rien n'affiche « désactivée » ;
+  - le focus posé sur le bouton reste dessus quand le statut arrive ;
+  - en erreur, le bouton devient actif, et c'est la réponse du serveur à l'action qui décide du message (désactivée, quota ou erreur).
