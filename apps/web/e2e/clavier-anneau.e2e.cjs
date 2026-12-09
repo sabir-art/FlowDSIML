@@ -165,6 +165,25 @@ function check(i) {
         `${name} (${theme}) : ${r.n} contrôles prune ou rose, anneau extérieur au clavier${r.bad.map((x) => `\n    ${x}`).join('')}`,
       );
     }
+  // Recette UX du 09/12 : Présentateur (vue toujours sombre) en thème clair, l'anneau de l'onglet choisi prend
+  // le prune du thème sombre (#cf86a9), lisible sur le fond #0b0d10
+  {
+    const color = await appPage(
+      b,
+      APP_PAGES.find((p) => p.name === 'Présentateur'),
+      'light',
+      async (p) => {
+        await p.keyboard.press('Shift');
+        const tab = p.locator(".presenter [role='tab'][aria-selected='true']").first();
+        await tab.focus();
+        return tab.evaluate((e) => getComputedStyle(e).outlineColor);
+      },
+    );
+    ok(
+      color === 'rgb(207, 134, 169)',
+      `Présentateur (light) : anneau de l'onglet choisi en #cf86a9 (${color})`,
+    );
+  }
   // Captures : case cochée, interrupteur activé, primaire, accent, danger, radio et sélection, au focus
   if (SHOTS)
     for (const theme of themes)
