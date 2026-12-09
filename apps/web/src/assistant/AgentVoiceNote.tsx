@@ -31,7 +31,7 @@ export function AgentVoiceNote({ row }: { row: ActRow }) {
           aria-valuenow={n}
           aria-label={t('agent.voice.progressLabel')}
         >
-          <span style={{ width: `${(n / total) * 100}%` }} />
+          <span style={{ transform: `scaleX(${n / total})` }} />
         </div>
         <p className="ai-vo-note">{t('agent.voice.progress', { n, total, d: voiceTime(v.seconds) })}</p>
       </>
