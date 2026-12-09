@@ -3,6 +3,7 @@
  * (rpc ai_status) est retenu, ou en échec avec STATUS=echec, puis l'action est déclenchée :
  *  - la fenêtre entre dans son état « en cours » (aria-busy="true") moins de 100 ms après le clic ou Entrée ;
  *  - rien n'affiche « Assistance IA désactivée » ;
+ *  - le focus n'est jamais sur la page (body), pendant l'état « en cours » ni après (précision UX 475a0ff9) ;
  *  - le statut arrive (ou l'échec est constaté) : l'action aboutit, avec une seule demande envoyée.
  * En échec, un refus du serveur (IA désactivée) est dit en role="alert" avec le texte de la règle 4.
  * Usage : serveurs lancés (e2e/README.md), puis node e2e/ia-statut-lent.e2e.cjs ; WIDTH=390 pour le téléphone,
@@ -344,6 +345,9 @@ async function runCase(b, c, refused) {
     await p.waitForTimeout(300);
     const pending = held > 0;
     const busy = await p.evaluate(() => window.__busy);
+    const onPage = () =>
+      p.evaluate(() => !document.activeElement || document.activeElement === document.body);
+    const lostDuring = await onPage();
     // Refus attendu (7 ter) : le message vient de la réponse du serveur, il peut déjà être là
     const early = !refused && (await p.locator('body').innerText()).includes('Assistance IA désactivée');
     release();
@@ -355,9 +359,11 @@ async function runCase(b, c, refused) {
         () => true,
         () => false,
       );
+    await p.waitForTimeout(200);
+    const lostAfter = await onPage();
     const late = !refused && (await p.locator('body').innerText()).includes('Assistance IA désactivée');
     const calls = c.task ? (state.aiCalls || []).filter((x) => x.task === c.task).length : null;
-    result = { pending, busy, early, done, late, calls };
+    result = { pending, busy, early, done, late, calls, lostDuring, lostAfter };
   } catch (e) {
     release();
     result = { error: e.message.split('\n')[0] };
@@ -390,6 +396,12 @@ async function runCase(b, c, refused) {
     );
     ok(!r.early && !r.late, `${label} : jamais « Assistance IA désactivée »`);
     ok(r.done, `${label} : l’action aboutit à l’arrivée du statut`);
+    ok(
+      !r.lostDuring && !r.lostAfter,
+      `${label} : focus jamais sur la page${r.lostDuring ? ' (perdu pendant l’état en cours)' : ''}${
+        r.lostAfter ? ' (perdu après)' : ''
+      }`,
+    );
     if (c.task) ok(r.calls === 1, `${label} : une seule demande « ${c.task} » envoyée (${r.calls})`);
   }
   // 7 ter : statut en échec et IA désactivée côté serveur : le refus est dit en role="alert" (règle 4)
@@ -397,7 +409,7 @@ async function runCase(b, c, refused) {
   if (FAIL && (!only || only === t.name)) {
     const r = await runCase(b, t, true);
     ok(
-      !r.error && r.pending && r.done,
+      !r.error && r.pending && r.done && !r.lostDuring && !r.lostAfter,
       `${t.name} (${WIDTH} px, statut en échec) : l’action part et le refus du serveur est dit en alerte (« Assistance IA désactivée… »)${
         r.error ? ` (erreur : ${r.error})` : r.done ? '' : ` (${JSON.stringify(r)})`
       }`,
