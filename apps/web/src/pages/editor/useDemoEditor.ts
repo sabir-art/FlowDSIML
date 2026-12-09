@@ -39,17 +39,23 @@ import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, Va
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
 import { asLayers } from '../../lib/layers';
+import { newAnswerId } from './quizValidation';
 import { GIVE_UP_AFTER, createSaveQueue, type SaveState } from './saveQueue';
 
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
 type Patch = Record<string, unknown>;
 /** L12 : modification annulable (valeurs avant / après des seuls champs modifiés). */
-type Change = { table: 'demos' | 'steps' | 'hotspots' | 'chapters'; id: string; before: Patch; after: Patch };
+type Change = {
+  table: 'demos' | 'steps' | 'hotspots' | 'chapters' | 'quiz_questions';
+  id: string;
+  before: Patch;
+  after: Patch;
+};
 /** `tag` : carte de l'assistant qui a fait la modification (AGENT-01 A3a), pour que Ctrl + Z mette sa carte à jour. */
 type HistoryEntry = { changes: Change[]; key: string | null; at: number; tag?: string };
 /** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
 export type AgentChange = {
-  table: 'steps' | 'hotspots' | 'chapters';
+  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions';
   id: string;
   before: Patch;
   after: Patch;
@@ -67,6 +73,12 @@ export type AgentStructOp =
       steps: string[];
       previous: Record<string, string | null>;
       created?: string;
+    }
+  /** Questions à choix unique ajoutées au quiz (A3d). */
+  | {
+      op: 'add_questions';
+      rows: Array<{ prompt: string; answers: Array<{ label: string; correct: boolean }> }>;
+      created?: string[];
     };
 /** Saisies successives d'un même champ fusionnées en une seule étape d'annulation. */
 const COALESCE_MS = 1500;
@@ -293,6 +305,8 @@ export function useDemoEditor(demoId: string) {
         setHotspots((list) => list.map((h) => (h.id === id ? { ...h, ...patch } : h)));
       if (table === 'chapters')
         setChapters((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+      if (table === 'quiz_questions')
+        setQuestions((list) => list.map((q) => (q.id === id ? { ...q, ...patch } : q)));
       queue(table, id, patch);
     };
     const record = (table: Change['table'], id: string, row: Patch | undefined, patch: Patch) => {
@@ -389,7 +403,15 @@ export function useDemoEditor(demoId: string) {
       },
       /** Valeurs actuelles d'une ligne (conflits de l'annulation). */
       agentRow(table: AgentChange['table'], id: string): Patch | undefined {
-        const list: Patch[] = table === 'steps' ? steps : table === 'hotspots' ? hotspots : chapters;
+        if (table === 'demos') return demo && demo.id === id ? (demo as Patch) : undefined;
+        const list: Patch[] =
+          table === 'steps'
+            ? steps
+            : table === 'hotspots'
+              ? hotspots
+              : table === 'quiz_questions'
+                ? questions
+                : chapters;
         return list.find((r) => r.id === id);
       },
       /**
@@ -418,6 +440,28 @@ export function useDemoEditor(demoId: string) {
             const next = op.after.flatMap((id) => steps.filter((s) => s.id === id));
             await persistOrder(next);
             return { op, saved, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'add_questions') {
+            // Questions à choix unique, à la suite du quiz (A3d)
+            const created: string[] = [];
+            let position = questions.length;
+            for (const r of op.rows) {
+              const { data, error } = await insertQuizQuestionRow({
+                demo_id: demoId,
+                workspace_id: demo!.workspace_id,
+                position: position++,
+                prompt: r.prompt,
+                explanation: '',
+                points: 1,
+                step_id: null,
+                type: 'single',
+                answers: r.answers.map((a) => ({ id: newAnswerId(), ...a })),
+              });
+              if (error) throw error;
+              created.push(data.id);
+              setQuestions((l) => [...l, data]);
+            }
+            return { op: { ...op, created }, saved, order: steps.map((x) => x.id) };
           }
           const { data, error } = await insertChapterRow({
             demo_id: demoId,
@@ -458,6 +502,24 @@ export function useDemoEditor(demoId: string) {
             const next = op.before.flatMap((id) => steps.filter((x) => x.id === id));
             await persistOrder(next);
             return { kept: 0, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'add_questions') {
+            // Une question modifiée depuis par la personne est gardée
+            let keptQ = 0;
+            const gone: string[] = [];
+            for (const [k, id] of (op.created ?? []).entries()) {
+              const q = questions.find((x) => x.id === id);
+              if (!q) continue;
+              if (q.prompt !== op.rows[k]?.prompt) {
+                keptQ++;
+                continue;
+              }
+              const { error } = await deleteQuizQuestionRow(id);
+              if (error) throw error;
+              gone.push(id);
+            }
+            setQuestions((l) => l.filter((q) => !gone.includes(q.id)).map((q, i) => ({ ...q, position: i })));
+            return { kept: keptQ, order: ids };
           }
           let kept = 0;
           for (const id of op.steps) {
