@@ -25,6 +25,7 @@ import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRu
 import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard } from './AgentActions';
 import { logAgentAction } from './api';
+import { unpublishDemo } from '../lib/publish';
 import { useVarCatalog } from '../lib/varCatalog';
 import { json } from '../pages/editor/useDemoEditor';
 import type { DemoSnapshot } from './agentTools';
@@ -101,7 +102,16 @@ export function AgentPanel({
         const ed = editorRef.current;
         let done = edit;
         let saved: boolean;
-        if (edit.struct) {
+        if (edit.action === 'unpublish' && ed.demo) {
+          // C2 : dépublier après le clic dans la fenêtre de l'agent
+          await unpublishDemo(ed.demo.id);
+          await ed.refreshDemo();
+          saved = true;
+        } else if (edit.action === 'publish') {
+          // C2 : même parcours que le bouton « Publier » (contrôles, avertissement RGPD et p_ack), terminé par la personne
+          document.querySelector<HTMLButtonElement>('.ed-publish button:not(dialog button)')?.click();
+          saved = true;
+        } else if (edit.struct) {
           // Structure (A3b) : l'éditeur crée la ligne ou change l'ordre, puis les champs suivent
           const keep = ed.steps[stepRef.current]?.id;
           const r = await ed.agentStruct(edit.struct);
@@ -161,7 +171,8 @@ export function AgentPanel({
   /** « Tout annuler » d'une carte : ses modifications faites, de la dernière à la première ; conflits sautés (§1.6). */
   const undo = async (rows: ActRow[]) => {
     for (const r of [...rows].reverse()) {
-      if (r.state !== 'done' || !r.edit) continue;
+      // Publier, dépublier : jamais défaits par « Tout annuler » (C2)
+      if (r.state !== 'done' || !r.edit || r.edit.action) continue;
       const ed = editorRef.current;
       const { patches, skipped } = undoPatches(r.edit.changes, (table, id) => ed.agentRow(table, id));
       await ed.agentRevert(patches, r.cardId);
@@ -233,7 +244,7 @@ export function AgentPanel({
   const lead = view.items.length ? document.getElementById('ed-tool-lead') : null;
   // « Tout annuler » de toute la conversation (recette UX A3a) : dans l'en-tête, seulement s'il y a une action faite
   const doneRows = view.items.flatMap((it) =>
-    it.kind === 'act' ? it.rows.filter((r) => r.state === 'done') : [],
+    it.kind === 'act' ? it.rows.filter((r) => r.state === 'done' && !r.edit?.action) : [],
   );
   const menu = doneRows.length ? document.getElementById('ed-tool-menu') : null;
   const announce = view.announce

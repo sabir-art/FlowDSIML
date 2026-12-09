@@ -3,7 +3,8 @@ import type { ChapterRow, HotspotRow, QuestionRow, StepRow } from '../pages/edit
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
 import { MEDIA_TOOLS, planMedia } from './agentMedia';
 import { SETTINGS_TOOLS, planSettings } from './agentSettings';
-import { DELETE_TOOLS, planDelete, type ConfirmSpec, type DeleteOp } from './agentDeletes';
+import { DELETE_TOOLS, planDelete, type DeleteOp } from './agentDeletes';
+import { PUBLISH_TOOLS, planPublish } from './agentPublish';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -66,6 +67,24 @@ export interface PreviewLine {
   step: number;
   bubble?: number;
 }
+/** Fenêtre MODAL-01 d'une action C : ce qui est supprimé, combien, réversible ou non. */
+export interface ConfirmSpec {
+  kind:
+    | 'delete_steps'
+    | 'delete_hotspots'
+    | 'delete_chapter'
+    | 'delete_questions'
+    | 'publish_demo'
+    | 'unpublish_demo';
+  count: number;
+  /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
+  items: Array<{ n: number; b?: number; text: string }>;
+  /** Question visée (« Supprimer la question 3 ? ») quand il n'y en a qu'une. */
+  n?: number;
+  /** Titre du chapitre ou de la démo visés. */
+  title?: string;
+}
+
 export interface Edit {
   tool: string;
   /** Cible de la carte (« Étape 3 · Bulle 2 ») : étape de la première ligne ; `count` lignes en tout. */
@@ -85,7 +104,8 @@ export interface Edit {
     | 'theme'
     | 'question'
     | 'quiz'
-    | 'delete';
+    | 'delete'
+    | 'publish';
   bubble?: number;
   /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
   chapter?: string;
@@ -98,6 +118,8 @@ export interface Edit {
   confirm?: ConfirmSpec;
   /** Libellé exact du bouton cliqué dans la fenêtre (Historique : « Confirmé : « … » »). */
   confirmLabel?: string;
+  /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
+  action?: 'publish' | 'unpublish';
 }
 export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
@@ -139,7 +161,7 @@ export interface EditSnapshot {
   >;
   chapters?: Array<Pick<ChapterRow, 'id' | 'title' | 'position'>>;
   /** Démo ouverte (réglages de voix et de thème, A3d). */
-  demo?: { id: string; settings: unknown } | null;
+  demo?: { id: string; settings: unknown; title?: string; status?: string } | null;
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
 }
 
@@ -153,6 +175,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...MEDIA_TOOLS,
   ...SETTINGS_TOOLS,
   ...DELETE_TOOLS,
+  ...PUBLISH_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -374,6 +397,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (MEDIA_TOOLS.has(tool)) return planMedia(tool, input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
+      if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }

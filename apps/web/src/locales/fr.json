@@ -7246,7 +7246,8 @@
         "steps_one": "{{count}} étape",
         "steps_other": "{{count}} étapes",
         "bubbles_one": "{{count}} bulle",
-        "bubbles_other": "{{count}} bulles"
+        "bubbles_other": "{{count}} bulles",
+        "demo": "Démo"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7347,7 +7348,9 @@
         "delete_hotspots_other": "Bulles supprimées",
         "delete_chapter": "Chapitre supprimé",
         "delete_questions_one": "Question supprimée",
-        "delete_questions_other": "Questions supprimées"
+        "delete_questions_other": "Questions supprimées",
+        "publish_demo": "Publication lancée",
+        "unpublish_demo": "Démo dépubliée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7407,7 +7410,11 @@
         "bottom-right": "En bas à droite"
       },
       "px": "{{n}} px",
-      "refusedNote": "Rien n’a été supprimé."
+      "refusedNote": "Rien n’a été supprimé.",
+      "refused": {
+        "publish_demo": "Rien n’a été publié.",
+        "unpublish_demo": "La démo reste en ligne."
+      }
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7434,7 +7441,9 @@
       "delete_hotspots_other": "Bulles supprimées",
       "delete_chapter": "Chapitre supprimé",
       "delete_questions_one": "Question supprimée",
-      "delete_questions_other": "Questions supprimées"
+      "delete_questions_other": "Questions supprimées",
+      "publish_demo": "Publication lancée",
+      "unpublish_demo": "Démo dépubliée"
     },
     "note": {
       "NETWORK": {
@@ -7525,6 +7534,16 @@
         "itemBare": "Question {{n}}",
         "body_one": "{{count}} réponse déjà reçue est gardée.",
         "body_other": "{{count}} réponses déjà reçues sont gardées."
+      },
+      "publish_demo": {
+        "title": "Publier « {{title}} » ?",
+        "confirm": "Publier",
+        "body": "Les personnes qui ont le lien verront cette version tout de suite."
+      },
+      "unpublish_demo": {
+        "title": "Dépublier « {{title}} » ?",
+        "confirm": "Dépublier",
+        "body": "Le lien affichera « Démo indisponible » jusqu’à la prochaine publication."
       }
     }
   },

@@ -5,9 +5,9 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Trash2 } from 'lucide-react';
+import { Rocket, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import type { ConfirmSpec } from './agentDeletes';
+import type { ConfirmSpec } from './agentEdits';
 import { quizAttemptsCount } from './api';
 
 export function AgentConfirm({
@@ -39,16 +39,18 @@ export function AgentConfirm({
   const params = { count: spec.count, n: spec.n ?? 0, title: spec.title ?? '' };
   const title = t(`${k}.${one && spec.kind === 'delete_questions' ? 'titleOne' : 'title'}`, params);
   const label = t(`${k}.${one && spec.kind === 'delete_questions' ? 'confirmOne' : 'confirm'}`, params);
+  // Publier, dépublier (C2) : tuile fusée, bouton principal (pas danger), sans liste
+  const publishing = spec.kind === 'publish_demo' || spec.kind === 'unpublish_demo';
   return (
     <ConfirmDialog
       open
-      danger
-      icon={<Trash2 />}
+      danger={!publishing}
+      icon={publishing ? <Rocket /> : <Trash2 />}
       title={title}
       confirmLabel={label}
       body={
         <>
-          {spec.kind !== 'delete_chapter' && (spec.kind !== 'delete_questions' || !one) && (
+          {!publishing && spec.kind !== 'delete_chapter' && (spec.kind !== 'delete_questions' || !one) && (
             <ul className="ai-cf-list">
               {spec.items.map((x, i) => (
                 <li key={i}>

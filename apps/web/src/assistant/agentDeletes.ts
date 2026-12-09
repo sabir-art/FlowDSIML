@@ -1,4 +1,4 @@
-import type { Edit, EditResult, EditSnapshot, PreviewLine } from './agentEdits';
+import type { ConfirmSpec, Edit, EditResult, EditSnapshot, PreviewLine } from './agentEdits';
 
 /**
  * AGENT-01 C1 : suppressions de classe C (docs/tech/assistant-agent.md §3.2, spec agent-01-confirmations.md §1, §3).
@@ -15,18 +15,6 @@ export type DeleteOp =
   | { op: 'delete_chapter'; id: string; removed?: Record<string, unknown>; steps?: string[] }
   /** Questions supprimées (les réponses reçues sont gardées) ; `removed` gardé pour l'annulation. */
   | { op: 'delete_questions'; ids: string[]; removed?: Array<Record<string, unknown>> };
-
-/** Fenêtre MODAL-01 d'une action C : ce qui est supprimé, combien, réversible ou non. */
-export interface ConfirmSpec {
-  kind: 'delete_steps' | 'delete_hotspots' | 'delete_chapter' | 'delete_questions';
-  count: number;
-  /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
-  items: Array<{ n: number; b?: number; text: string }>;
-  /** Question visée (« Supprimer la question 3 ? ») quand il n'y en a qu'une. */
-  n?: number;
-  /** Titre du chapitre visé. */
-  title?: string;
-}
 
 export const DELETE_TOOLS: ReadonlySet<string> = new Set([
   'delete_steps',

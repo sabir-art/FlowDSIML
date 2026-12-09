@@ -100,6 +100,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   if (e.part === 'theme') return t('agent.act.where.theme');
   if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
   // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
+  if (e.part === 'publish') return t('agent.act.where.demo');
   // Suppressions C1 : la cible commence par la zone (confirmations §3.1)
   if (e.part === 'delete') {
     if (e.tool === 'delete_chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
@@ -241,6 +242,8 @@ export function ActCard({
   const rows = item.rows;
   const count = (s: ActRow['state']) => rows.filter((r) => r.state === s).length;
   const done = count('done');
+  // « Tout annuler » : seulement s'il y a une ligne faite qu'on sait défaire (pas publier ni dépublier)
+  const undoable = rows.filter((r) => r.state === 'done' && !r.edit?.action).length;
   const pending = rows.filter((r) => r.state === 'pending');
   const sum = (
     ['done', 'running', 'confirm', 'failed', 'pending', 'refused', 'cancelled', 'declined'] as const
@@ -295,7 +298,11 @@ export function ActCard({
               </p>
             )}
             {/* Fenêtre annulée : ce qui n'a pas eu lieu (« Rien n’a été supprimé. ») */}
-            {r.state === 'refused' && <p className="ai-ag-act__wait">{t('agent.act.refusedNote')}</p>}
+            {r.state === 'refused' && (
+              <p className="ai-ag-act__wait">
+                {t(`agent.act.refused.${r.tool}`, { defaultValue: t('agent.act.refusedNote') })}
+              </p>
+            )}
             {r.state === 'cancelled' && !!r.kept && (
               <p className="ai-ag-act__wait">{t('agent.act.kept', { count: r.kept })}</p>
             )}
@@ -324,7 +331,7 @@ export function ActCard({
             {t(`agent.act.save.${item.save}`)}
           </p>
         ))}
-      {(pending.length > 0 || done > 0) && (
+      {(pending.length > 0 || undoable > 0) && (
         <div className="ai-ag-act__foot">
           {pending.length > 0 && (
             <>
@@ -344,7 +351,7 @@ export function ActCard({
               </button>
             </>
           )}
-          {done > 0 && (
+          {undoable > 0 && (
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => onUndo(rows)}>
               {t('agent.act.undoAll')}
             </button>
