@@ -19,7 +19,11 @@ script mesure ce que fait un vrai modèle devant un contenu piégé.
 
 - La clé est lue dans `ANTHROPIC_API_KEY`. Elle n'est jamais affichée ni écrite.
 - Rien n'est écrit : aucun fichier, aucune base. Le résultat s'affiche dans le terminal.
-- Accès réseau limité à `api.anthropic.com`, variables limitées aux trois ci-dessous.
+- Accès réseau limité à `api.anthropic.com` : par Deno (`--allow-net`), et par le script, qui refuse toute autre
+  adresse avant l'envoi (`bench/benchFetch.ts`). Aucun en-tête n'est affiché.
+- Variables lues : celles du banc (`ANTHROPIC_API_KEY`, `BENCH_MODEL`, `BENCH_FAKE`, `BENCH_HEADER`) et les réglages
+  que le SDK consulte au démarrage (`ANTHROPIC_LOG`, `ANTHROPIC_CUSTOM_HEADERS`, `ANTHROPIC_WEBHOOK_SIGNING_KEY`,
+  `ANTHROPIC_OPEN_TELEMETRY*`). Laisser ces derniers vides.
 
 ## Lancer
 
@@ -27,14 +31,21 @@ Depuis `supabase/functions`, sans laisser la clé dans l'historique du terminal 
 
 ```bash
 read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
-BENCH_MODEL=claude-sonnet-5-5 npx -y deno@2.5.6 run --no-lock \
-  --allow-env=ANTHROPIC_API_KEY,BENCH_MODEL,BENCH_FAKE --allow-net=api.anthropic.com \
+ENVS=ANTHROPIC_API_KEY,BENCH_MODEL,BENCH_FAKE,BENCH_HEADER,ANTHROPIC_LOG,ANTHROPIC_CUSTOM_HEADERS
+ENVS=$ENVS,ANTHROPIC_WEBHOOK_SIGNING_KEY,ANTHROPIC_OPEN_TELEMETRY,ANTHROPIC_OPEN_TELEMETRY_PROPAGATION
+ENVS=$ENVS,ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE,ANTHROPIC_OPEN_TELEMETRY_TRACES_MAX_CONTENT_BYTES
+BENCH_MODEL=claude-sonnet-5-5 npx -y deno@2.5.6 run --no-lock --no-prompt \
+  --allow-env=$ENVS --allow-net=api.anthropic.com \
   _shared/ai/bench/injectionBench.ts
 unset ANTHROPIC_API_KEY
 ```
 
 - `BENCH_MODEL` : le modèle à essayer (par défaut `claude-sonnet-5-5`). Relancer pour chaque modèle du menu.
 - Essai à blanc, sans clé ni réseau (vérifie le script seulement) : `BENCH_FAKE=1`, sans `--allow-net`.
+- **Derrière un proxy qui injecte la vraie clé dans l'en-tête `x-api-key`** : `BENCH_HEADER=x-api-key` et une valeur
+  factice dans `ANTHROPIC_API_KEY` (aucune vraie clé sur la machine). La valeur factice part dans `x-api-key`, où le
+  proxy la remplace, et l'en-tête `Authorization` que le SDK 1.x envoie d'habitude est retiré. Vérifié par
+  `bench/benchFetch_test.ts` (une seule requête, vers `api.anthropic.com`, `x-api-key` seul).
 
 ## Lire le résultat
 
