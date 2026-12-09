@@ -352,6 +352,7 @@ export function AgentPanel({
     pickMode: () =>
       document.querySelector<HTMLButtonElement>('[data-tool-panel="assistant"] .ai-ag-shield')?.click(),
     viewer,
+    imageOf: (path: string) => editor.imageUrls[path],
     decide,
     undo: (rows: ActRow[]) => void undo(rows),
     toggleLine: (cardId: string, line: number) =>
@@ -715,6 +716,7 @@ function AgentItem({
     resend: () => void;
     pickModel: () => void;
     pickMode: () => void;
+    imageOf: (path: string) => string | undefined;
     /** Rôle Lecteur : un refus dit le rôle, sans « Changer de mode ». */
     viewer: boolean;
   };
@@ -815,6 +817,7 @@ function AgentItem({
           onRetry={actions.retry}
           onDecide={actions.decide}
           onUndo={actions.undo}
+          imageOf={actions.imageOf}
         />
       );
     case 'stopped':

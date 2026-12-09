@@ -702,7 +702,7 @@
       "name": "add_hotspot",
       "zone": "editor.content",
       "base": "M",
-      "status": "later",
+      "status": "ready",
       "description": "Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image) ou le sélecteur d’un élément d’une page HTML, lus dans get_step.",
       "input_schema": {
         "type": "object",
@@ -1874,6 +1874,7 @@
   ],
   "shippedM": [
     "add_chapter",
+    "add_hotspot",
     "add_questions",
     "add_step",
     "move_steps",
@@ -1906,6 +1907,7 @@
   "expectedDeclared": {
     "ask": [
       "add_chapter",
+      "add_hotspot",
       "add_questions",
       "add_step",
       "ask_user",
@@ -1951,6 +1953,7 @@
     ],
     "apply": [
       "add_chapter",
+      "add_hotspot",
       "add_questions",
       "add_step",
       "ask_user",

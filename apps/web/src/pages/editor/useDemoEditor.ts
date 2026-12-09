@@ -86,7 +86,17 @@ export type AgentStructOp =
   | { op: 'delete_steps'; ids: string[]; order?: string[] }
   | { op: 'delete_hotspots'; ids: string[]; removed?: Array<Record<string, unknown>> }
   | { op: 'delete_chapter'; id: string; removed?: Record<string, unknown>; steps?: string[] }
-  | { op: 'delete_questions'; ids: string[]; removed?: Array<Record<string, unknown>> };
+  | { op: 'delete_questions'; ids: string[]; removed?: Array<Record<string, unknown>> }
+  /** Bulle ajoutée par l'agent sur un élément désigné (boîte de l'élément cliqué, ou sélecteur d'une page HTML). */
+  | {
+      op: 'add_hotspot';
+      stepId: string;
+      rect: { x: number; y: number; w: number; h: number };
+      sel: string | null;
+      title: string;
+      body: string;
+      created?: string;
+    };
 /** Saisies successives d'un même champ fusionnées en une seule étape d'annulation. */
 const COALESCE_MS = 1500;
 
@@ -448,6 +458,21 @@ export function useDemoEditor(demoId: string) {
             await persistOrder(next);
             return { op, saved, order: next.map((x) => x.id) };
           }
+          if (op.op === 'add_hotspot') {
+            const { data, error } = await insertHotspotRow({
+              step_id: op.stepId,
+              demo_id: demoId,
+              workspace_id: demo!.workspace_id,
+              ...op.rect,
+              sel: op.sel,
+              title: op.title,
+              body: op.body,
+              position: hotspots.filter((h) => h.step_id === op.stepId).length,
+            });
+            if (error) throw error;
+            setHotspots((l) => [...l, data]);
+            return { op: { ...op, created: data.id }, saved, order: steps.map((x) => x.id) };
+          }
           // ----- Suppressions C1 (après le clic dans la fenêtre de confirmation) -----
           if (op.op === 'delete_steps') {
             // Corbeille : les étapes gardent leur position en base, pour revenir à leur place
@@ -555,6 +580,16 @@ export function useDemoEditor(demoId: string) {
             const next = steps.filter((x) => x.id !== s.id);
             await persistOrder(next);
             return { kept: 0, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'add_hotspot') {
+            // Bulle changée depuis par la personne : gardée
+            const h = hotspots.find((x) => x.id === op.created);
+            if (!h) return { kept: 0, order: ids };
+            if (h.title !== op.title || (h.body ?? '') !== op.body) return { kept: 1, order: ids };
+            const { error } = await deleteHotspotRow(h.id);
+            if (error) throw error;
+            setHotspots((l) => l.filter((x) => x.id !== h.id));
+            return { kept: 0, order: ids };
           }
           if (op.op === 'move_steps') {
             if (ids.join() !== op.after.join()) return { kept: 1, order: ids };
