@@ -22,6 +22,7 @@ import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
 import { emailDigestAvailable } from '../../components/notifications/useNotifications';
 import { SettingsShell } from './SettingsShell';
+import { LoadError } from '../../components/Skeleton';
 
 /** Événements réglables, dans l'ordre du tableau. */
 const EVENTS = ['mention', 'reply', 'comment', 'resolved', 'alert', 'lead', 'invite_request'] as const;
@@ -65,7 +66,11 @@ export function NotificationSettings() {
   const [emailPrefs, setEmailPrefs] = useState<Flags>({});
   const [frequency, setFrequency] = useState<Frequency>('hourly');
   const [emailAvailable, setEmailAvailable] = useState(false);
-  const [muted, setMuted] = useState<Array<{ demoId: string; title: string }>>([]);
+  // null tant que la liste n'est pas lue : « Aucune démo coupée » seulement sur une réponse vide
+  const [muted, setMuted] = useState<Array<{ demoId: string; title: string }> | null>(null);
+  // ERR-01 §1.3 : une lecture en échec n'affiche jamais les interrupteurs par défaut
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -77,8 +82,9 @@ export function NotificationSettings() {
   useEffect(() => {
     if (!me) return;
     let live = true;
-    void notificationSettings(me).then(({ data }) => {
+    void notificationSettings(me).then(({ data, error }) => {
       if (!live) return;
+      if (error) return setFailed(true);
       hasRow.current = !!data;
       setPrefs(asFlags(data?.prefs));
       setEmail(!!data?.email);
@@ -89,10 +95,11 @@ export function NotificationSettings() {
     return () => {
       live = false;
     };
-  }, [me]);
+  }, [me, attempt]);
   const loadMuted = useCallback(async () => {
     if (!ws || !me) return;
-    const { data } = await notificationMutes(ws);
+    const { data, error } = await notificationMutes(ws);
+    if (error) return setFailed(true);
     setMuted(
       ((data ?? []) as unknown as Array<{ demo_id: string; demos: { title: string } | null }>).map((m) => ({
         demoId: m.demo_id,
@@ -100,7 +107,13 @@ export function NotificationSettings() {
       })),
     );
   }, [ws, me]);
-  useEffect(() => void loadMuted(), [loadMuted]);
+  useEffect(() => void loadMuted(), [loadMuted, attempt]);
+  const retry = () => {
+    setFailed(false);
+    setReady(false);
+    setMuted(null);
+    setAttempt((n) => n + 1);
+  };
 
   /** Dans l'app : activé sauf réglage contraire ; la mention l'est toujours. */
   const inApp = (k: EventKey) => k === 'mention' || prefs[k] !== false;
@@ -153,6 +166,12 @@ export function NotificationSettings() {
     if (!error) toast(t('notifSettings.unmuted', { title }));
   };
 
+  if (failed)
+    return (
+      <SettingsShell legacy={false}>
+        <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={retry} />
+      </SettingsShell>
+    );
   return (
     <SettingsShell legacy={false}>
       <section className="stg-sec" aria-labelledby="nt-title" aria-busy={!ready || undefined}>
@@ -263,7 +282,7 @@ export function NotificationSettings() {
             <p>{t('notifSettings.mutedSub')}</p>
           </div>
         </div>
-        {muted.length ? (
+        {muted === null ? null : muted.length ? (
           <ul className="nt-muted">
             {muted.map((m) => (
               <li key={m.demoId}>
