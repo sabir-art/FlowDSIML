@@ -67,6 +67,13 @@ describe('médias et liens de l’agent (A3c)', () => {
       '×2',
       '×2|moved',
     ]);
+    // Centre sur une bulle titrée de l'étape : son titre, pour « ×2, centré sur la bulle « … » »
+    const withBubble = snap();
+    withBubble.hotspots = [
+      { ...withBubble.hotspots[0]!, step_id: 's1', x: 0.2, y: 0.7, w: 0.1, h: 0.1, title: 'Créer' },
+    ];
+    const on = planEdit('set_zoom', { step: 1, x: 25, y: 75, scale: 3 }, withBubble);
+    expect(on.ok && on.edit.preview[0]!.after).toBe('×3|on:Créer');
     expect(planEdit('set_zoom', { step: 1, scale: 1 }, snap())).toEqual({ ok: false, code: 'NO_CHANGE' });
     expect(planEdit('set_zoom', { step: 1, scale: 9 }, snap())).toEqual({ ok: false, code: 'BAD_INPUT' });
   });

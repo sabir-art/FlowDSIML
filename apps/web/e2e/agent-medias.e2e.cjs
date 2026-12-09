@@ -125,7 +125,7 @@ const stateOf = () => {
   ok(
     (await card.locator('.ai-ag-act__lab').innerText()).startsWith('Étape 1 · Zoom') &&
       detail.includes('Sans zoom') &&
-      detail.includes('×2') &&
+      detail.includes('×2, centré sur la bulle « Créez une opportunité »') &&
       !detail.includes('25') &&
       !s1().zoom,
     `aperçu du zoom (« ${detail} »), rien d’écrit avant « Appliquer »`,
