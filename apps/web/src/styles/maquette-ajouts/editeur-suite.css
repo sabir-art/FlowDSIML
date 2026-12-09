@@ -6,7 +6,7 @@
   margin: 6px 8px 0;
   padding: 8px 10px;
   border: 1px dashed var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   color: var(--fd-color-text);
   font-size: var(--fd-font-xs);
   font-weight: 600;

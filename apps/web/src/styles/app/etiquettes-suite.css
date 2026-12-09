@@ -93,7 +93,7 @@
 .tg-add {
   font: 600 13px var(--fd-font-sans);
   color: var(--fd-color-primary);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
 }
 .tg-add:hover {
   text-decoration: underline;

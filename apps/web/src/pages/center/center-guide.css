@@ -32,7 +32,7 @@
   align-items: center;
   padding: var(--fd-space-4);
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
 }
 /* « À faire maintenant » : fond de marque léger sur toute l'étape, bouton compris, sans filet */
 .cfg-guide__step.is-now {

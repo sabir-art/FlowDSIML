@@ -28,7 +28,7 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   cursor: pointer;
 }
@@ -78,7 +78,7 @@
   place-items: center;
   height: 96px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
 }

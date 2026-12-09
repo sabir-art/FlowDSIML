@@ -148,7 +148,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
 }
 .mk .shl-access__tile {
@@ -312,7 +312,7 @@
     color: var(--fd-color-text-muted);
   }
   .mk .shl-sec .sh-slug {
-    border-radius: var(--fd-radius-md) 0 0 var(--fd-radius-md);
+    border-radius: var(--fd-radius-surface) 0 0 var(--fd-radius-surface);
     border-left: 1px solid var(--fd-color-border);
   }
 }

@@ -37,7 +37,7 @@
   align-items: center;
   padding: 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
 }
 /* Aperçu de 112 px, sur fond neutre (un logo blanc reste visible) */
@@ -48,7 +48,7 @@
   place-items: center;
   height: 112px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
 }

@@ -73,7 +73,7 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--fd-color-border-strong);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   cursor: pointer;

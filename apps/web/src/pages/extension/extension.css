@@ -7,7 +7,7 @@
 .mk .xt-card {
   padding: 20px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
 }
 .mk .xt-card h2 {
@@ -43,7 +43,7 @@
   gap: 6px;
   height: 28px;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken);
   font: 500 13px var(--fd-font-sans);
 }
@@ -91,13 +91,13 @@
 }
 .mk .xt-ill {
   padding: 24px;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface-sunken);
 }
 .mk .xt-ill__page {
   position: relative;
   height: 172px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
 }
@@ -121,7 +121,7 @@
   width: 150px;
   padding: 10px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-lg);
   font: 400 12px var(--fd-font-sans);
@@ -134,7 +134,7 @@
 }
 .mk .xt-ill__pop i {
   height: 24px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-primary);
 }
 
@@ -151,7 +151,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-success-soft);
   color: var(--fd-color-success);
 }
@@ -184,7 +184,7 @@
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
 }
 .mk .xt-fact dt {
@@ -209,7 +209,7 @@
   height: 22px;
   padding: 0 6px;
   border: 1px solid var(--fd-color-border-strong, var(--fd-color-border));
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-color-surface-sunken);
   font: 600 12px var(--fd-font-sans);
 }

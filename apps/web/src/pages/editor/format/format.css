@@ -46,7 +46,7 @@
   aspect-ratio: 16 / 10;
   object-fit: contain;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
 }
 .fmt-thumbs figcaption {
@@ -65,7 +65,7 @@
   list-style: none;
   padding: 8px 10px;
   margin: 10px 0 0;
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   background: color-mix(in srgb, var(--fd-color-warning) 10%, transparent);
   display: grid;
   gap: 4px;

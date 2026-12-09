@@ -54,7 +54,7 @@
   height: 44px;
   padding: 0 4px 0 0;
   border: 1px solid var(--fd-color-border);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
 }
 .mk .imgp-row.is-on {
   border-color: var(--fd-color-primary);
@@ -81,7 +81,7 @@
   width: 32px;
   height: 24px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   background: var(--fd-color-surface-sunken);
 }
 .mk .imgp-row__name {

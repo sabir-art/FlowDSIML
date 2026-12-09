@@ -25,7 +25,7 @@
   align-items: center;
   padding: 14px 16px;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   cursor: pointer;
 }
 .nd-type:hover {
@@ -43,7 +43,7 @@
   width: 40px;
   height: 40px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
 }
 .nd-type__tile > svg {
   width: 18px;
@@ -109,7 +109,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
 }
 .nd-sources > li + li {
@@ -151,7 +151,7 @@ button.nd-src:focus-visible {
   width: 40px;
   height: 40px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
 }
 .nd-src__tile > svg {
   width: 18px;
@@ -216,7 +216,7 @@ button.nd-src:focus-visible {
   gap: 12px;
   padding: 16px;
   border: 1px dashed var(--fd-color-border-strong, var(--fd-color-border-field));
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
 }
 .nd-vz.is-drag {
@@ -235,7 +235,7 @@ button.nd-src:focus-visible {
   width: 40px;
   height: 40px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   color: var(--fd-color-text);
 }
 .nd-vz__tile > svg {

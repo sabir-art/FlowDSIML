@@ -6,7 +6,7 @@
   width: min(400px, calc(100% - 32px));
   background: var(--fd-color-surface-raised, var(--fd-color-surface));
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-overlay);
   box-shadow: var(--fd-shadow-lg);
   padding: 12px;
   display: flex;
@@ -54,11 +54,11 @@
 }
 .mk .find li button:focus-visible {
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
 }
 .mk .find li[aria-current='true'] button {
   background: var(--fd-color-surface-selected, var(--fd-color-surface-hover));
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
 }
 .mk .input-affix-r {
   position: relative;

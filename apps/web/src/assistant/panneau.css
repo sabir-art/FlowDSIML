@@ -47,7 +47,7 @@
   justify-self: end;
   max-width: 90%;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken, var(--fd-color-border));
 }
 .ai-as-author {
@@ -67,7 +67,7 @@
 .ai-as-unavailable {
   margin: 0 0 8px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-warning-soft);
   color: var(--fd-color-text);
   font-size: 13px;

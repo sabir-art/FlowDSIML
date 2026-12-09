@@ -5,7 +5,7 @@
   gap: 4px;
   height: 22px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
   font-size: 12px;
@@ -30,7 +30,7 @@
 .ct-badge--tone {
   gap: 6px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   font-weight: 600;
 }
 .ct-badge--tone svg {

@@ -54,7 +54,7 @@
   margin: 0;
   padding: 12px;
   overflow-x: auto;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
   font: 12px/1.5 var(--fd-font-mono);
   color: var(--fd-color-text);

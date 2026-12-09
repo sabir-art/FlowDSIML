@@ -7,7 +7,7 @@
 .mk .ai-bar {
   height: 6px;
   margin: 8px 0 4px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken, var(--fd-color-border));
   overflow: hidden;
 }
@@ -48,7 +48,7 @@
   margin-top: 8px;
   padding: 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-lg, 10px);
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
 }
 .ai-preview h4 {
@@ -83,7 +83,7 @@
 }
 .ai-progress {
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken, var(--fd-color-border));
   overflow: hidden;
 }
@@ -114,7 +114,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0 5px;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   background: var(--fd-color-primary-subtle, var(--fd-color-surface-sunken));
   color: var(--fd-color-primary);
   font-size: 11px;
@@ -143,7 +143,7 @@
   width: max-content;
   max-width: 280px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-text, #1b1b1f);
   color: var(--fd-color-surface, #fff);
   font-size: 12px;

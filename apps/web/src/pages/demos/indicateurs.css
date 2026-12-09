@@ -4,7 +4,7 @@
 /* Lot 2 : indicateurs en bandeau sans ombre (rayon de 16 px, filets pleine hauteur) */
 .demos-wrap .kpi-short {
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: none;
 }
 .demos-wrap .kpi-sc {

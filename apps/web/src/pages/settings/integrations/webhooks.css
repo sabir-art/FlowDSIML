@@ -83,7 +83,7 @@
   align-items: center;
   height: 24px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
   font: 500 12px var(--fd-font-mono);
@@ -121,7 +121,7 @@
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-text-muted);
   cursor: pointer;
@@ -198,7 +198,7 @@
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
 }
 .wh-det__head {
   display: flex;
@@ -220,7 +220,7 @@
 .wh-code {
   margin: 0;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text);
   font: 12px / 1.5 var(--fd-font-mono);

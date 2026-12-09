@@ -149,7 +149,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   list-style: none;
 }
 .pp-pick li {

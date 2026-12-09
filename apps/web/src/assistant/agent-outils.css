@@ -4,7 +4,7 @@
   width: 240px;
   max-width: 100%;
   margin: 6px 0 0;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
   border: 1px solid var(--fd-color-border);
 }
@@ -17,7 +17,7 @@
   position: absolute;
   box-sizing: border-box;
   border: 2px solid var(--fd-color-primary);
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
 }
 .ai-spot__dot {
   position: absolute;
@@ -42,7 +42,7 @@
   display: block;
   width: 120px;
   height: auto;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   border: 1px solid var(--fd-color-border);
 }
 .ai-cap__arrow {
@@ -81,7 +81,7 @@
   color: var(--fd-color-text);
   background: var(--fd-color-surface-muted);
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
 }
 .ai-link .btn svg {
   width: 14px;

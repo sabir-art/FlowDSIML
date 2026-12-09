@@ -67,7 +67,7 @@
 .mk .auth-ill__logo i {
   width: 16px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   background: var(--fd-prune-600);
 }
 .mk .auth-ill__logo span {
@@ -118,14 +118,14 @@
 .mk .auth-ill__title {
   width: 80px;
   height: 9px;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   background: var(--ill-ink-strong);
 }
 .mk .auth-ill__new {
   position: relative;
   width: 74px;
   height: 18px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-prune-600);
 }
 .mk .auth-ill__new::after {
@@ -142,7 +142,7 @@
 }
 .mk .auth-ill__card {
   border: 1px solid var(--ill-line);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   overflow: hidden;
   background: var(--ill-win);
 }
@@ -240,7 +240,7 @@
   position: absolute;
   width: 196px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: #ffffff;
   color: #1a1f26;
   box-shadow: 0 10px 24px rgb(8 10 14 / 0.18);
@@ -270,7 +270,7 @@
   display: inline-block;
   margin-top: 8px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: #a3195b;
   color: #ffffff;
   font-size: 10px;
@@ -399,7 +399,7 @@
   gap: 10px;
   padding: 12px 14px;
   border-color: var(--fd-color-danger);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   font-size: 14px;
 }

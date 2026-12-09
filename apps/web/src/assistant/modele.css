@@ -22,7 +22,7 @@
   /* Chevron à 12 px du bord (étape « Chevrons à 12 px » de la CI) */
   padding: 0 12px;
   border: 0;
-  border-radius: var(--fd-radius-sm, 8px);
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-text-muted);
   font: 500 13px var(--fd-font-sans);
@@ -54,7 +54,7 @@
   max-width: calc(100vw - 16px);
   padding: 6px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-raised, var(--fd-color-surface));
   box-shadow: var(--fd-shadow-md);
   color: var(--fd-color-text);
@@ -73,7 +73,7 @@
   align-items: center;
   gap: 10px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   font-size: 13px;
   cursor: pointer;
 }
@@ -99,7 +99,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary);
 }

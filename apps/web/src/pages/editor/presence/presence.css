@@ -9,7 +9,7 @@
   padding: 2px;
   border: 0;
   background: none;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   cursor: pointer;
 }
 .pr-stack:focus-visible {
@@ -71,7 +71,7 @@
   align-items: center;
   padding: 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: none;
   text-align: left;
   font: inherit;
@@ -113,7 +113,7 @@
   gap: 10px;
   margin: 10px 16px 0;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-info-soft);
   color: var(--fd-color-text);
   font-size: 13px;
@@ -140,7 +140,7 @@
   left: 14px;
   top: 12px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--rc);
   color: var(--rc-text, #ffffff);
   font: 600 11px var(--fd-font-sans);

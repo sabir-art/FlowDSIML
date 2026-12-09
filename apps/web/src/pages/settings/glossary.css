@@ -27,7 +27,7 @@
 }
 .gl-preview {
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   padding: 12px 14px;
 }
 .gl-counts {

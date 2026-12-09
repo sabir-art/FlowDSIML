@@ -109,7 +109,7 @@
 .ai-sg-proposal {
   margin: 0;
   padding: 8px 10px;
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
   white-space: pre-wrap;
 }
@@ -160,7 +160,7 @@
   width: 24px;
   height: 24px;
   margin-top: 4px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken, var(--fd-color-border));
   font-size: 12px;
   font-weight: 600;
@@ -201,7 +201,7 @@
   display: block;
   min-width: 2px;
   height: 10px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 var(--fd-radius-detail) var(--fd-radius-detail) 0;
   background: var(--fd-color-primary);
 }
 .ai-chart-val {

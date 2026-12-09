@@ -58,7 +58,7 @@
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-inverse);
   color: var(--fd-color-text-inverse);
   font-size: 12px;
@@ -98,7 +98,7 @@
   width: 10px;
   height: 10px;
   margin-top: 6px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-hotspot);
 }
 .quiz-list__move {
@@ -123,7 +123,7 @@
   width: 24px;
   height: 24px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   cursor: pointer;
@@ -215,7 +215,7 @@
 }
 .quiz-kpis div {
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
 }
 .quiz-kpis dt {

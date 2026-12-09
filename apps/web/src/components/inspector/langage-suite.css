@@ -18,7 +18,7 @@
 :root .mk :is(.ed-tool, .blurm-side) :is(.fd-segmented, .segmented) > button {
   min-height: 28px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   font-size: 12px;
   font-weight: 650;
   color: var(--fd-insp-label);

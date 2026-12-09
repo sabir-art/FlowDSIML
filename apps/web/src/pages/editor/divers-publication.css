@@ -32,7 +32,7 @@
   max-width: 300px;
   padding: 10px 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-md, 0 8px 24px rgb(0 0 0 / 0.12));
   font-size: var(--fd-font-xs);
@@ -67,7 +67,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-warning-soft);
   color: var(--fd-color-text);
 }
@@ -134,7 +134,7 @@
   margin: 4px 0 0;
   padding: 14px 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
 }
 .gdpr-dialog .dialog-actions button:disabled {
@@ -147,7 +147,7 @@
   gap: 4px;
   padding: 10px 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
 }
 .publish-diff h3 {
@@ -206,7 +206,7 @@
   flex: none;
   width: 20px;
   height: 20px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   display: grid;
   place-items: center;
 }
@@ -240,7 +240,7 @@
 .publish-todo {
   padding: 12px 14px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
 }
 .publish-todo h3 {

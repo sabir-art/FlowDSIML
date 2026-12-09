@@ -41,7 +41,7 @@
   width: 100%;
   min-height: 140px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   border: 1px solid #3a434f;
   background: #0b0d10;
   color: #f3f5f8;

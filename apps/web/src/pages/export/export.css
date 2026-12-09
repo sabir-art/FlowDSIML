@@ -74,7 +74,7 @@
   min-height: 60px;
   padding: 10px 16px;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   cursor: pointer;
 }
@@ -125,7 +125,7 @@
   align-items: center;
   height: 22px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface);
   color: var(--fd-color-text-muted);
   box-shadow: inset 0 0 0 1px var(--fd-color-border);
@@ -238,7 +238,7 @@
 }
 .gif-frame {
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
   background: #eef2f6;
   box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
@@ -277,14 +277,14 @@
 }
 .exp-bar {
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-chart-track);
   overflow: hidden;
 }
 .exp-bar span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-chart-1);
   /* MOTION-01 §6 : remplissage pleine largeur, déplacé dans la piste (overflow: hidden) */
   transition: transform var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
@@ -370,7 +370,7 @@
 }
 .err-box {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
   font-size: 13px;
   color: var(--fd-color-text-muted);
@@ -410,7 +410,7 @@
 .x15-dialog .exp-outline {
   padding: var(--fd-space-4);
   border: 1px solid var(--fd-color-border, #d5dce4);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface, #fff);
   font-size: 0.875rem;
 }

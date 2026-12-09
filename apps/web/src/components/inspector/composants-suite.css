@@ -46,7 +46,7 @@
 }
 .insp-fold:focus-visible {
   outline: none;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   box-shadow: 0 0 0 2px var(--fd-color-focus);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -166,7 +166,7 @@
 }
 .insp-preview__img > img {
   display: block;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   width: 100%;
   height: auto;
 }
