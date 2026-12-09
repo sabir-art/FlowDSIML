@@ -1963,3 +1963,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Tout annuler** réactive un lien désactivé ; sur la carte d'un lien créé, il ouvre d'abord « Désactiver ce lien ? ».
 - `list_share_links` (lecture) : identifiant, nom, dates au jour près, 4 derniers caractères, actif, expiration ; le
   jeton complet reste dans le navigateur.
+
+## 09/12 · Éditeur P1-2, « Depuis une autre démo »
+
+- **Copie tout ou rien** (accord du chef) : chaque fichier copié par le stockage dans le dossier de la démo cible, puis
+  étapes et hotspots insérés en une fois chacun, avec des identifiants tirés côté client pour suivre les liens entre
+  étapes copiées. Au moindre échec, étapes insérées et fichiers copiés sont retirés ; toast « Rien n’a été modifié ».
+- **Lecture seule** : aucun droit par démo n'existe (rôle de l'espace) ; les démos archivées sont listées en
+  « Lecture seule », non sélectionnables, en attendant l'arbitrage UX demandé le 09/12.
+- **Chapitres et formulaire** des étapes copiées ne suivent pas (ils appartiennent à l'autre démo), comme pour « Coller ».
