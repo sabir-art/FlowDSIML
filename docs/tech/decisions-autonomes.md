@@ -1894,8 +1894,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Un seul calcul** : `pages/editor/publishDiff.ts` compare le manifeste publié au manifeste du brouillon
   (`buildDraftManifest`). Le dialogue de publication et l'agent (`get_publish_diff`) l'utilisent tous deux ; le
   premier calcul de l'agent (lignes de l'éditeur) est remplacé.
-- **Ce qui n'est pas compté** : le texte d'une étape (corps) n'a pas de catégorie dans la spec et n'est pas compté ;
+- **Textes d'étape** : catégorie à part, juste après les titres (arbitrage UX ac39d3ef) ;
   la voix off compare le script et la durée (le chemin du fichier diffère toujours entre brouillon et version publiée).
 - **Libellés de thème** : « couleur des repères » pour la couleur des points de la bulle, « logo et marque », « cadre
-  du navigateur » ; à confirmer par l'UX.
+  du navigateur » ; validés par l'UX (ac39d3ef).
 - **Version en ligne illisible** (ligne absente ou manifeste non conforme) : « La comparaison n’a pas pu être faite. ».

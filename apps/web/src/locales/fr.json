@@ -2546,7 +2546,9 @@
         "voice_one": "Voix off de l’étape {{n}}",
         "voice_other": "Voix off de {{count}} étapes",
         "theme": "Thème : {{keys}}",
-        "player": "Lecteur : {{keys}}"
+        "player": "Lecteur : {{keys}}",
+        "texts_one": "{{count}} texte d’étape modifié",
+        "texts_other": "{{count}} textes d’étape modifiés"
       },
       "themeKey": {
         "primary": "couleur principale",

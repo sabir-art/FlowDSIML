@@ -46,7 +46,14 @@ describe('résumé des différences avec la version en ligne', () => {
         voice: { captions: false, player: 'bubble', orbLook: 'aura', orbPlace: 'auto' },
         steps: [
           { id: 's2', kind: 'image', image: img, title: 'Liste', hotspots: [hs('h2', 'Là', 0.5)] },
-          { id: 's1', kind: 'image', image: img, title: 'Accueil v2', hotspots: [hs('h1', 'Ici')] },
+          {
+            id: 's1',
+            kind: 'image',
+            image: img,
+            title: 'Accueil v2',
+            body: 'Nouveau',
+            hotspots: [hs('h1', 'Ici')],
+          },
           { id: 's4', kind: 'image', image: img, title: 'Exporter' },
         ],
       }),
@@ -57,10 +64,11 @@ describe('résumé des différences avec la version en ligne', () => {
       { key: 'stepsMoved', tone: 'mov', count: 2 },
       { key: 'bubbles', tone: 'mod', count: 1, target: { kind: 'steps', list: [1] } },
       { key: 'titles', tone: 'mod', count: 1, target: { kind: 'steps', list: [2] } },
+      { key: 'texts', tone: 'mod', count: 1, target: { kind: 'steps', list: [2] } },
       { key: 'theme', tone: 'mod', count: 1, target: { kind: 'keys', keys: ['primary', 'radius'] } },
       { key: 'player', tone: 'mod', count: 1, target: { kind: 'keys', keys: ['captions'] } },
     ]);
-    expect(d.kind === 'changes' && d.total).toBe(8);
+    expect(d.kind === 'changes' && d.total).toBe(9);
   });
 
   it('zones floutées, quiz, chapitres', () => {
