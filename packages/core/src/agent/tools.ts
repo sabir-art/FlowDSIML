@@ -107,6 +107,7 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'generate_voice',
   // Outils reportés, lot 4 : lien de partage créé après le clic, montré dans la carte seule
   'create_share_link',
+  'revoke_share_link',
 ]);
 
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
@@ -893,6 +894,15 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     schema: obj({ mode: { type: 'string', enum: ['link', 'password', 'domain'] } }, ['mode']),
   }),
   tool({
+    name: 'list_share_links',
+    zone: 'share',
+    base: 'L',
+    status: 'ready',
+    description:
+      'Liens de partage de la démo : identifiant, nom, date de création, 4 derniers caractères, actif ou non, expiration. Jamais l’adresse ni le jeton. Lecture seule.',
+    schema: none,
+  }),
+  tool({
     name: 'create_share_link',
     zone: 'share',
     base: 'C',
@@ -905,9 +915,9 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'revoke_share_link',
     zone: 'share',
     base: 'C',
-    status: 'later',
-    path: 'share.links',
-    description: 'Révoque un lien de partage.',
+    status: 'ready',
+    description:
+      'Désactive un lien de partage (réversible dans Partager, jamais une suppression), après la confirmation de la personne. Identifiant lu dans list_share_links ; si plusieurs liens correspondent, demande lequel ; jamais un lien déjà désactivé. Désigne le lien par son nom ou sa date et ses 4 derniers caractères, jamais par son adresse.',
     schema: obj({ link: id('lien') }, ['link']),
   }),
   tool({
