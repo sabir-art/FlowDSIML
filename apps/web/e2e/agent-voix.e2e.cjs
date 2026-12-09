@@ -137,8 +137,8 @@ function script(body) {
   await page.waitForFunction(() => /1 sur\s2/.test(document.querySelector('.ai-vo-note')?.textContent || ''));
   const running = await lastRow();
   ok(
-    /En cours 2 étapes · Voix off générée/.test(running) && /1 sur 2 · environ \d+ s/.test(running),
-    `génération : « En cours », jauge et « 1 sur 2 · environ … » (${running.slice(0, 90)})`,
+    /En cours 2 étapes · Génération de la voix off…/.test(running) && /1 sur 2 · environ \d+ s/.test(running),
+    `génération : « En cours », au présent, jauge et « 1 sur 2 · environ … » (${running.slice(0, 90)})`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-voix-encours${sfx}.png` });
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 1);
