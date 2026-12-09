@@ -87,6 +87,8 @@ export const UI_PATHS: Readonly<Record<string, readonly UiStep[]>> = {
   ],
   'editor.variables': [{ where: 'editorRail', label: 'editor.tab_variables' }],
   'editor.design': [{ where: 'editorRail', label: 'editor.rail.design' }],
+  // Publication : bouton « Publier » de l'éditeur (contrôles et avertissement RGPD avant la mise en ligne)
+  'editor.publish': [{ where: 'editorHeader', label: 'publish.publish' }],
   leads: [{ where: 'demoTabs', label: 'leads.title' }],
 };
 
