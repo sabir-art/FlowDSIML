@@ -34,6 +34,10 @@
    - **Le bouton d'action reste actif.** Un clic, ou Entrée dans la zone de saisie qui envoie, est accepté, et l'action **attend le statut** avant de partir (`ready()`). On n'ajoute ni état inactif ni ligne « Chargement… ».
    - **Retour immédiat, obligatoire** : dès le clic, la fenêtre passe dans l'**état « en cours » de son action** (règle 5 : texte d'attente propre à la fonction, barre indéterminée, `aria-busy="true"`, bouton « Arrêter » si la fonction en a un). L'attente du statut est donc comprise dans cet état, et ne se voit pas à part. Un clic ne doit jamais rester sans effet visible, même 2 s.
    - **Un seul envoi** : pendant l'attente, le bouton suit l'état « en cours » de sa fonction. Un 2e clic ou un 2e appui sur Entrée ne relance rien.
+   - **Focus pendant l'état « en cours »** (précision du 09/12 au soir) : le focus ne doit jamais retomber sur la page (`body`).
+     - S'il y a un bouton « Arrêter », le focus y va dès l'entrée dans l'état « en cours ». C'est déjà le cas dans Jeu de données et Graphique.
+     - Sinon, le bouton principal passe en `aria-disabled="true"`, pas en `disabled`, et garde le focus.
+     - À la fin de l'état, le focus va au premier bouton du résultat (« Appliquer », « Créer la copie »…), ou bien revient au bouton principal en cas d'erreur ou de refus.
    - **À l'arrivée du statut** :
      - activée : l'action continue dans le même état « en cours », sans saut visuel ;
      - désactivée ou quota atteint : l'état « en cours » prend fin, et la fenêtre affiche le message de la règle 4 ou de la règle 6, en `role="alert"` ;
