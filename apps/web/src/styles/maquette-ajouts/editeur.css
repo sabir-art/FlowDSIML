@@ -51,6 +51,10 @@
   display: flex;
   min-height: 0;
 }
+/* Cible du lien d'évitement (audit clavier n° 3) : zone de destination, pas un contrôle */
+.mk .ed-body:focus {
+  outline: none;
+}
 .mk.ed > .ed-body {
   flex: 1;
 }

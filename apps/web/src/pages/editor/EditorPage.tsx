@@ -122,6 +122,7 @@ import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';
 import { useCanvasZoom } from './zoom/useCanvasZoom';
 import { ZoomControl } from './zoom/ZoomControl';
+import { SkipLink } from '../../components/SkipLink';
 
 // L32 : boîtes de dialogue chargées à l'ouverture (hors du chargement initial de la page)
 const DistributeDialog = lazy(() =>
@@ -894,6 +895,8 @@ export function EditorPage() {
 
   return (
     <main className="mk ed" id="main" aria-busy="false">
+      {/* Audit clavier n° 3 : la barre compte plus de 10 contrôles ; le lien mène au corps de l'éditeur */}
+      <SkipLink target="ed-contenu" />
       <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.editorDone')} />
       {/* L25-09 : modale « Jeu de données » (Réglages ou graphique) */}
       <DatasetDialog editor={editor} readOnly={readOnly} />
@@ -1195,6 +1198,8 @@ export function EditorPage() {
       )}
       <CaptureMoreBanner capture={capture} />
       <div
+        id="ed-contenu"
+        tabIndex={-1}
         className={`ed-body${stepsDrag ? ' is-col-drag' : ''}`}
         style={{ '--rail-w': `${stepsCol.width}px` } as CSSProperties}
       >

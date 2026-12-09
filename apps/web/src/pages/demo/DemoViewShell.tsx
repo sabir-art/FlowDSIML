@@ -20,6 +20,7 @@ import { ShareDialog, useShareWindow } from '../share/ShareDialog';
 import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';
 import './demo-views.css';
+import { SkipLink } from '../../components/SkipLink';
 
 export type DemoView = 'analytics' | 'leads' | 'visitors';
 export type DemoViewContext = { demo: Tables<'demos'>; view: DemoView };
@@ -95,6 +96,8 @@ export function DemoViewShell() {
 
   return (
     <div className="mk dv">
+      {/* Audit clavier n° 3 : lien d'évitement vers le contenu (#main), avant la barre */}
+      <SkipLink />
       <header className="dv-bar">
         <div className="dv-bar__l">
           <Link
@@ -184,7 +187,7 @@ export function DemoViewShell() {
           justPublished={share.justPublished}
         />
       )}
-      <main className="dv-main" id="main">
+      <main className="dv-main" id="main" tabIndex={-1}>
         <div className="dv-wrap">
           <h1 className="sr-only">{t(`demoViews.h1.${view}`, { title: demo.title })}</h1>
           <Outlet context={{ demo, view } satisfies DemoViewContext} />

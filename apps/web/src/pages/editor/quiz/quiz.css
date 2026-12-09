@@ -18,6 +18,10 @@
   padding: 0 16px 24px;
   align-items: start;
 }
+/* Cible du lien d'évitement (audit clavier n° 3) : zone de destination, pas un contrôle */
+.quiz-body:focus {
+  outline: none;
+}
 @media (max-width: 1099px) {
   .quiz-body {
     grid-template-columns: 1fr;
