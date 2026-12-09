@@ -43,6 +43,8 @@ export function useMedia(wsId: string | undefined) {
   const [usage, setUsage] = useState<Record<string, number>>({});
   const [used, setUsed] = useState(0);
   const [busy, setBusy] = useState(false);
+  // ERR-01 §1.6 : liste non lue ; jamais « Importer votre premier fichier » sur un échec
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!wsId) return;
@@ -52,6 +54,8 @@ export function useMedia(wsId: string | undefined) {
       // Stockage de l'espace (médiathèque, vidéos, voix off), comme le quota côté serveur
       workspaceUsage({ p_workspace: wsId }),
     ]);
+    if (f.error) return setFailed(true);
+    setFailed(false);
     setFiles(f.data ?? []);
     const list = Array.isArray(u.data) ? (u.data as Array<{ id: string; demos: number }>) : [];
     setUsage(Object.fromEntries(list.map((x) => [x.id, x.demos])));
@@ -124,5 +128,5 @@ export function useMedia(wsId: string | undefined) {
     [load],
   );
 
-  return { files, usage, used, busy, load, upload, rename, setKind, remove };
+  return { files, failed, usage, used, busy, load, upload, rename, setKind, remove };
 }

@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Button, EmptyState, Modal } from '@flowdsiml/ui';
+import { LoadError } from '../../components/Skeleton';
 import { MediaPreview } from '../../components/EmptyPreviews';
 import { foldText } from '@flowdsiml/core';
 import { AppPage } from '../../components/AppPage';
@@ -164,6 +165,14 @@ export function MediaPage() {
             total: sizeLabel(MEDIA_QUOTA, i18n.language),
           })}
           onClose={() => setFull(false)}
+        />
+      )}
+      {/* ERR-01 §1.6 : liste non lue, LoadError ; l'import reste possible (un envoi ne dépend pas de la liste) */}
+      {m.failed && (
+        <LoadError
+          title={t('loading.pageError')}
+          body={t('loading.errorBody')}
+          onRetry={() => void m.load()}
         />
       )}
       {/* EMPTY-01 : la zone d'import (en haut) est l'action ; l'état vide montre ce que la médiathèque contiendra */}
