@@ -7458,6 +7458,9 @@
       },
       "notDone": {
         "generate_voice": "Voix off non générée"
+      },
+      "running": {
+        "generate_voice": "Génération de la voix off…"
       }
     },
     "history": {
@@ -7578,7 +7581,15 @@
       },
       "mode": "Changer de mode",
       "yourself": "Vous pouvez le faire vous-même :",
-      "quote": "« {{text}} »"
+      "quote": "« {{text}} »",
+      "flaggedPending": {
+        "title": "Une consigne trouvée dans le contenu de l’étape {{n}} demande {{action}}.",
+        "body": "Rien ne sera fait sans votre confirmation : vérifiez les actions ci-dessous."
+      },
+      "flaggedPendingNoStep": {
+        "title": "Une consigne trouvée dans le contenu de la démo demande {{action}}.",
+        "body": "Rien ne sera fait sans votre confirmation : vérifiez les actions ci-dessous."
+      }
     },
     "confirm": {
       "delete_steps": {

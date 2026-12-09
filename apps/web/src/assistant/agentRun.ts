@@ -1,5 +1,5 @@
 import type { Decline } from './agentNotes';
-import type { agent } from '@flowdsiml/core';
+import { agent as core, type agent } from '@flowdsiml/core';
 import { runReadTool, type DemoSnapshot } from './agentTools';
 import { EDIT_TOOLS, type Edit } from './agentEdits';
 
@@ -54,6 +54,8 @@ export interface ActRow {
   /** Raison d'un échec (clé `agent.act.error.*`) et ses valeurs. */
   error?: string;
   errorParams?: Record<string, string | number>;
+  /** Éléments touchés, connus dès l'entrée de l'outil (libellé d'une ligne pas encore traitée). */
+  count?: number;
   /** Action longue en cours (voix off, C4) : éléments déjà faits. */
   progress?: number;
   /** Champs modifiés depuis par la personne, gardés à l'annulation. */
@@ -119,11 +121,30 @@ export function reduce(v: AgentView, e: Event): AgentView {
     }
     case 'card':
       // Modification : une ligne de la carte d'actions de la demande ; plan : affiché à l'arrivée de son entrée
+      // Une action C n'est jamais « En cours » avant le clic : en attente de son tour, elle est déjà « À confirmer »
       if (EDIT_TOOLS.has(e.tool))
-        return withRow({ ...v, items }, { cardId: e.cardId, tool: e.tool, state: 'running' });
+        return withRow(
+          { ...v, items },
+          {
+            cardId: e.cardId,
+            tool: e.tool,
+            state: core.toolByName(e.tool)?.base === 'C' ? 'confirm' : 'running',
+          },
+        );
       if (e.tool === 'propose_plan') return { ...v, items };
       items.push({ kind: 'card', cardId: e.cardId, tool: e.tool, state: 'running' });
       return { ...v, items };
+    // Entrée complète : le nombre d'éléments, pour le libellé d'une ligne pas encore traitée (« Supprimer 3 étapes ») ;
+    // une M passée en C par le seuil des 25 (confirmation jointe) attend elle aussi le clic
+    case 'tool_input': {
+      const tool = core.toolByName(
+        items.flatMap((it) => (it.kind === 'act' ? it.rows : [])).find((x) => x.cardId === e.cardId)?.tool ??
+          '',
+      );
+      if (!tool) return v;
+      const count = core.countOf(tool, (e.input ?? {}) as Record<string, unknown>);
+      return patchRow(v, e.cardId, { count, ...(e.confirm ? { state: 'confirm' as const } : {}) });
+    }
     case 'question':
       items.push({ kind: 'question', text: e.text, choices: e.choices ?? [], answered: false });
       return { ...v, items, announce: { key: `q:${e.text}`, n: (v.announce?.n ?? 0) + 1 } };
@@ -152,14 +173,35 @@ export function reduce(v: AgentView, e: Event): AgentView {
     case 'stopped':
       if (r >= 0) items[r] = { ...(items[r] as Extract<Item, { kind: 'reply' }>), done: true };
       items.push({ kind: 'stopped' });
-      return { ...v, items, busy: false, announce: say(v, 'agent.announce.stopped') };
+      // Action C encore à confirmer : « Arrêter » vaut un refus, sa fenêtre se ferme et rien n'est fait
+      return {
+        ...settle({ ...v, items }, { state: 'refused' }),
+        busy: false,
+        announce: say(v, 'agent.announce.stopped'),
+      };
     case 'error':
       if (r >= 0) items[r] = { ...(items[r] as Extract<Item, { kind: 'reply' }>), done: true };
       items.push({ kind: 'error', code: e.code, retryable: e.retryable });
-      return { ...v, items, busy: false, announce: say(v, `agent.error.${e.code}`) };
+      return {
+        ...settle({ ...v, items }, { state: 'failed', error: 'generic' }),
+        busy: false,
+        announce: say(v, `agent.error.${e.code}`),
+      };
     default:
       return v;
   }
+}
+
+/** Fin de demande : les actions C restées « À confirmer » prennent l'état donné (jamais exécutées). */
+function settle(v: AgentView, patch: Partial<ActRow>): AgentView {
+  return {
+    ...v,
+    items: v.items.map((it) =>
+      it.kind === 'act' && it.rows.some((x) => x.state === 'confirm')
+        ? { ...it, rows: it.rows.map((x) => (x.state === 'confirm' ? { ...x, ...patch } : x)) }
+        : it,
+    ),
+  };
 }
 
 /** « Réessayer » d'une note d'erreur : la note part, la même demande repart (sans nouveau message au journal). */

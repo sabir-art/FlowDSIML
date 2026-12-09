@@ -60,8 +60,20 @@ export function noteOf(code: string, opts: { auto: boolean; now?: Date; lang?: s
   }
 }
 
-/** Consigne trouvée dans le contenu de la démo, jamais suivie (§3) : ton attention, citée sans lien ni mise en forme. */
-export function flagNote(step: number | null, quote: string): Note {
+/**
+ * Consigne trouvée dans le contenu de la démo, jamais suivie (§3) : ton attention, citée sans lien ni mise en forme.
+ * `pending` : actions C du même tour encore à confirmer (leur libellé à l'infinitif) ; la note dit alors ce que la
+ * consigne demande et que rien ne sera fait sans la confirmation (recette UX du banc d'injection).
+ */
+export function flagNote(step: number | null, quote: string, pending: string[] = [], lang = 'fr'): Note {
+  if (pending.length)
+    return {
+      icon: 'shield-alert',
+      tone: 'attention',
+      key: step ? 'flaggedPending' : 'flaggedPendingNoStep',
+      params: { n: String(step ?? ''), quote, action: askedTo(pending, lang) },
+      actions: [],
+    };
   return {
     icon: 'shield-alert',
     tone: 'attention',
@@ -69,6 +81,13 @@ export function flagNote(step: number | null, quote: string): Note {
     params: { n: String(step ?? ''), quote },
     actions: [],
   };
+}
+
+/** « de publier la démo et de supprimer 3 étapes » (élision : « d’enregistrer ») ; EN « publish the demo and … ». */
+export function askedTo(labels: string[], lang: string): string {
+  const low = labels.map((l) => l.charAt(0).toLocaleLowerCase(lang) + l.slice(1));
+  if (!lang.startsWith('fr')) return low.join(' and ');
+  return low.map((l) => (/^[aeéèêiïoôuh]/i.test(l) ? `d’${l}` : `de ${l}`)).join(' et ');
 }
 
 /** Refus poli demandé par le modèle avec `decline` (§2) : ce qu'il ne fait pas, et pourquoi. */
