@@ -1,9 +1,8 @@
 import { AlertTriangle, Loader2, Rocket } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { branchIssues } from './branch';
-import { firstMissingRule } from './rules';
 import { publishedColumns, useDataset } from './data/datasetStore';
-import { asAction, asStepOptions, beforeAfterComplete, type StepRow } from './types';
+import { asAction, asStepOptions, type StepRow } from './types';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
@@ -14,11 +13,11 @@ import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
 import { GdprDialog, type GdprAck } from './GdprDialog';
 import { publishTodo } from './publishTodo';
+import { publishBlocker } from './publishBlocker';
 import { deadLinks } from './html/sandboxGraph';
 import { guideRows, guideStepsOf } from './html/sandboxGuide';
 import { sandboxOf } from './draftManifest';
-import { firstInvalid } from './quizValidation';
-import { asAnswers, asSettings } from './types';
+import { asSettings } from './types';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 
 export function PublishButton({
@@ -133,55 +132,10 @@ export function PublishButton({
       setError(text, step);
       report(false);
     };
-    // F2 : publication bloquée tant qu'une question du quiz est incomplète
-    const mode = asSettings(demo.settings).quiz?.mode === 'survey' ? 'survey' : 'quiz';
-    const bad = firstInvalid(
-      editor.questions.map((q) => ({ prompt: q.prompt, answers: asAnswers(q.answers), type: q.type })),
-      mode,
-    );
-    if (bad) {
-      stop(t('errors.quizInvalid', { n: bad }));
-      return;
-    }
-    // L17 : une étape Avant / Après doit avoir ses deux captures
-    const incomplete = editor.steps.findIndex((s) => !beforeAfterComplete(s));
-    if (incomplete >= 0) {
-      stop(t('editor.ba.incomplete', { n: incomplete + 1 }), incomplete);
-      return;
-    }
-    // L26-04 : étapes « À capturer » d'un modèle
-    const toCapture = editor.steps.filter((s) => s.to_capture && !s.image_path).length;
-    if (toCapture > 0) {
-      stop(
-        t('templates.toCaptureLeft', { count: toCapture }),
-        editor.steps.findIndex((s) => s.to_capture && !s.image_path),
-      );
-      return;
-    }
-    // L28 035 : une voix off doit avoir sa transcription (sous-titres)
-    const noTranscript = editor.steps.findIndex((s) => s.voice_path && !s.voice_transcript?.trim());
-    if (noTranscript >= 0) {
-      stop(t('editor.voice.publishMissing', { n: noTranscript + 1 }), noTranscript);
-      return;
-    }
-    // F7 : une étape vidéo doit avoir son fichier
-    const noVideo = editor.steps.findIndex(
-      (s) => s.kind === 'video' && (!s.video_path || !s.video_duration_ms),
-    );
-    if (noVideo >= 0) {
-      stop(t('errors.videoMissing', { n: noVideo + 1 }), noVideo);
-      return;
-    }
-    // A8 : une étape HTML doit avoir sa page
-    const noHtml = editor.steps.findIndex((s) => s.kind === 'html' && !s.html_path);
-    if (noHtml >= 0) {
-      stop(t('errors.htmlMissing', { n: noHtml + 1 }), noHtml);
-      return;
-    }
-    // L25-10 : une règle de suite sans destination bloque la publication
-    const noDest = firstMissingRule(editor.steps.map((s) => asStepOptions(s.options)));
-    if (noDest >= 0) {
-      stop(t('editor.rules.publishMissing', { n: noDest + 1 }), noDest);
+    // Contrôles bloquants (quiz, Avant / Après, à capturer, transcription, vidéo, page HTML, règles de suite)
+    const blocker = publishBlocker(editor);
+    if (blocker) {
+      stop(t(blocker.key, blocker.params), blocker.step);
       return;
     }
     // F1 : avertissement RGPD à chaque publication publique (toute publication l'est jusqu'à F3)
