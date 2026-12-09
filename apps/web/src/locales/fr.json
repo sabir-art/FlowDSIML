@@ -1141,9 +1141,27 @@
       "zoomOn": "Zoom sur une zone",
       "organisation": "Organisation"
     },
+    "import": {
+      "title": "Ajouter des étapes depuis une démo",
+      "count_one": "{{count}} étape sélectionnée",
+      "count_other": "{{count}} étapes sélectionnées",
+      "add": "Ajouter les étapes",
+      "search": "Rechercher une démo",
+      "demos": "Démos de l’espace",
+      "steps": "Étapes de la démo",
+      "readOnly": "Lecture seule",
+      "none": "Aucune démo trouvée.",
+      "empty": "Cette démo n’a pas encore d’étape.",
+      "failed": "Les étapes n’ont pas pu être ajoutées. Rien n’a été modifié.",
+      "done_one": "{{count}} étape ajoutée.",
+      "done_other": "{{count}} étapes ajoutées.",
+      "relinked_one": "{{count}} lien de la suite du parcours est repassé à « Étape suivante » : il visait une étape non copiée.",
+      "relinked_other": "{{count}} liens de la suite du parcours sont repassés à « Étape suivante » : ils visaient des étapes non copiées."
+    },
     "add": {
       "capture": "Capturer de nouvelles étapes",
       "image": "Importer une image",
+      "fromDemo": "Depuis une autre démo…",
       "popup": "Ajouter une pop-up",
       "form": "Ajouter un formulaire",
       "beforeAfter": "Avant / Après"

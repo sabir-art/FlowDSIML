@@ -43,7 +43,8 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { Menu, type MenuItem } from '../../components/Menu';
-import { asSettings, asStepOptions, type StepRow } from './types';
+import { asSettings, asStepOptions, type HotspotRow, type StepRow } from './types';
+import { StepsImportDialog } from './steps-import/StepsImportDialog';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -123,6 +124,19 @@ export function StepList({
   /** Carte d'étape survolée avec un fichier (dépôt pour remplacer la capture) */
   const [fileOver, setFileOver] = useState<number | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  /** P1-2 : copie tout ou rien ; toast du résultat, et des liens repassés à « Étape suivante » s'il y en a. */
+  const importSteps = async (src: { steps: StepRow[]; hotspots: HotspotRow[] }) => {
+    setImporting(false);
+    const r = await editor.importSteps(src, current);
+    if (!r) {
+      toast(t('editor.import.failed'), undefined, { tone: 'warning' });
+      return;
+    }
+    onSelect(current + 1);
+    toast(t('editor.import.done', { count: r.count }));
+    if (r.relinked) toast(t('editor.import.relinked', { count: r.relinked }), undefined, { tone: 'warning' });
+  };
   /** Index après lequel insérer l'image choisie depuis « Capturer de nouvelles étapes ». */
   const importAfter = useRef<number | undefined>(undefined);
   const chapterTitle = (id: string | null) => editor.chapters.find((c) => c.id === id)?.title;
@@ -307,6 +321,8 @@ export function StepList({
       onSelect: () => capture?.open(editor.steps[current]?.id ?? null),
     },
     { label: t('editor.add.image'), icon: <ImagePlus />, onSelect: () => file.current?.click() },
+    // P1-2 (spec editeur-densite-p1.md §2.4) : étapes copiées d'une autre démo de l'espace
+    { label: t('editor.add.fromDemo'), icon: <Layers />, onSelect: () => setImporting(true) },
     {
       label: t('editor.addTextStep'),
       icon: <Type />,
@@ -517,6 +533,14 @@ export function StepList({
       <span className="sr-only" aria-live="assertive">
         {announce}
       </span>
+      {importing && ws && editor.demo && (
+        <StepsImportDialog
+          workspaceId={ws.id}
+          demoId={editor.demo.id}
+          onClose={() => setImporting(false)}
+          onAdd={(src) => void importSteps(src)}
+        />
+      )}
       {capture && ws && (
         <CaptureMoreDialog
           capture={capture}

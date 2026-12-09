@@ -1141,9 +1141,27 @@
       "zoomOn": "Zoom on an area",
       "organisation": "Organisation"
     },
+    "import": {
+      "title": "Add steps from a demo",
+      "count_one": "{{count}} step selected",
+      "count_other": "{{count}} steps selected",
+      "add": "Add steps",
+      "search": "Search for a demo",
+      "demos": "Workspace demos",
+      "steps": "Demo steps",
+      "readOnly": "Read only",
+      "none": "No demo found.",
+      "empty": "This demo has no steps yet.",
+      "failed": "The steps couldn’t be added. Nothing was changed.",
+      "done_one": "{{count}} step added.",
+      "done_other": "{{count}} steps added.",
+      "relinked_one": "{{count}} path link now goes to “Next step”: it pointed to a step that wasn’t copied.",
+      "relinked_other": "{{count}} path links now go to “Next step”: they pointed to steps that weren’t copied."
+    },
     "add": {
       "capture": "Capture new steps",
       "image": "Import an image",
+      "fromDemo": "From another demo…",
       "popup": "Add a pop-up",
       "form": "Add a form",
       "beforeAfter": "Before / After"
