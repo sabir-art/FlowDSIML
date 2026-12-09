@@ -7704,7 +7704,7 @@
     "lock": {
       "disabled": "Assistant turned off",
       "quota": "Workspace quota reached",
-      "userQuota": "Daily limit reached · resets tomorrow at 00:00"
+      "userQuota": "Daily limit reached"
     }
   },
   "history": {

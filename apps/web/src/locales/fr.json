@@ -7704,7 +7704,7 @@
     "lock": {
       "disabled": "Assistant désactivé",
       "quota": "Quota de l’espace atteint",
-      "userQuota": "Limite du jour atteinte · revient demain à 0 h"
+      "userQuota": "Limite du jour atteinte"
     }
   },
   "history": {

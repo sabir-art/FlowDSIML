@@ -5,7 +5,7 @@
  *  - Lecture seule : « Vous êtes en Lecture seule : je n’ai rien modifié. », le texte proposé en citation, « Changer de
  *    mode » qui ouvre le menu du bouclier ;
  *  - pas encore prêt : « Je ne sais pas encore le faire. » ;
- *  - limite du jour : composeur désactivé, « Limite du jour atteinte · revient demain à 0 h » ;
+ *  - limite du jour : composeur désactivé, « Limite du jour atteinte », commandes atténuées ;
  *  - assistant désactivé pour l'espace : état vide, « Assistant désactivé ».
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
@@ -162,7 +162,10 @@ function script(body) {
   const ph = plain(await field.getAttribute('placeholder'));
   ok(
     (await lastNote()).startsWith('Vous avez atteint votre limite du jour.') &&
-      ph === 'Limite du jour atteinte · revient demain à 0 h' &&
+      ph === 'Limite du jour atteinte' &&
+      (await panel
+        .locator('.ai-as-form.is-locked .fd-composer__tools')
+        .evaluate((e) => getComputedStyle(e).opacity)) === '0.45' &&
       (await field.isDisabled()),
     `limite du jour : note, composeur désactivé (${ph})`,
   );
