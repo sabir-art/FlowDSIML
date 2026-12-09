@@ -658,6 +658,14 @@ export function useDemoEditor(demoId: string) {
         }),
       /** « Réessayer » d'une carte « Non enregistré » : renvoie les écritures restées dans la file. */
       agentRetry: () => flush(),
+      /**
+       * Relit la ligne de la démo seulement (statut, version en ligne), sans recharger l'éditeur : l'assistant garde sa
+       * conversation après une dépublication (C2).
+       */
+      refreshDemo: async () => {
+        const { data } = await demoById(demoId);
+        if (data) setDemo(data);
+      },
       /** Le panneau de l'assistant suit Ctrl + Z / Ctrl + Maj + Z de ses modifications (null : plus de suivi). */
       onAgentHistory(fn: ((tag: string, undone: boolean) => void) | null) {
         agentListener.current = fn;
