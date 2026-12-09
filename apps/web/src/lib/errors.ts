@@ -151,5 +151,7 @@ export function errorMessage(t: TFunction, err: unknown, opts?: { password?: str
   const pw = passwordErrorMessage(t, err, opts?.password);
   if (pw) return pw;
   for (const [re, key] of known) if (re.test(msg)) return t(key);
-  return t('errors.generic', { message: msg });
+  // ERR-01 §1.7 : jamais le texte brut du serveur à l'écran ; il ne va qu'à la console
+  console.error(err);
+  return t('errors.generic');
 }

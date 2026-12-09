@@ -16,6 +16,7 @@ import {
   updateTag,
 } from './api';
 import { check } from '../lib/useAction';
+import { errorMessage } from '../lib/errors';
 import { useToast } from './Toast';
 
 export type TagRow = Tables<'tags'>;
@@ -76,7 +77,7 @@ export function useWorkspaceTags(wsId: string | undefined) {
           ? t('tags.wsLimit', { n: TAG_LIMIT })
           : code === '23505'
             ? t('tags.duplicate')
-            : t('errors.generic', { message: msg }),
+            : errorMessage(t, e),
     );
   };
   const guard = async (fn: () => Promise<void>) => {

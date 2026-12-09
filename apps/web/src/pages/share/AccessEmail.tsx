@@ -18,6 +18,7 @@ import {
   setDemoDomains,
 } from './api';
 import { check } from '../../lib/useAction';
+import { errorMessage } from '../../lib/errors';
 import { formatRelativeShort } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -283,7 +284,7 @@ function InviteDialog({
       await onSubmit(list, send, mailAvailable ? message.trim() || null : null);
       onClose();
     } catch (x) {
-      setErr(t('errors.generic', { message: (x as Error).message }));
+      setErr(errorMessage(t, x));
     } finally {
       setBusy(false);
     }

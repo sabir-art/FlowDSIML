@@ -498,7 +498,7 @@
     "logoOpen": "Open Theme and colours"
   },
   "errors": {
-    "generic": "Something went wrong: {{message}}",
+    "generic": "The action couldn’t be completed. Try again in a moment.",
     "network": "Cannot reach the server. Check your connection.",
     "forbidden": "You don't have permission for this action.",
     "notConfigured": "Missing configuration: VITE_SUPABASE_ANON_KEY is not set (see README).",
