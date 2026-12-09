@@ -169,6 +169,18 @@ Deno.test("e-mail direct : espace, invitant et lien seulement, texte venu de l'e
     true,
   );
   assertEquals(m.text.includes('Accepter l’invitation : https://app.tutoclick.example/#/invite/tok-1'), true);
+  // Pied : « cet espace », celui nommé plus haut (recette UX)
+  assertEquals(
+    m.text.includes('parce qu’un administrateur de cet espace a invité l’adresse paul@acme.example.'),
+    true,
+  );
+  const anon = renderInvite({
+    to: 'paul@acme.example',
+    workspace: '',
+    inviter: '',
+    url: 'https://x.example/',
+  });
+  assertEquals(anon.text.includes('un administrateur d’un espace TutoClick a invité'), true);
   // Aucune image de suivi : la seule image est le logo
   assertEquals(m.html.split('<img').length, 2);
 });
