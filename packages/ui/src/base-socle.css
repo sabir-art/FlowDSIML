@@ -132,21 +132,24 @@ a:focus-visible:is(:not([class]), [class^='t-'], .link, .mk-link) {
   color: var(--fd-color-text);
 }
 /* FIELD-01 §11.4, au clavier seulement. Secondaire et fantôme : leur bordure passe en prune sur 2 px.
-   Primaire et destructif : fond assombri, bordure couleur de surface sur 2 px (rien à l'extérieur). */
+   Primaire, accent et destructif (amendement du 09/12, audit clavier n° 7) : fond, bordure et ombre inchangés,
+   anneau extérieur de 2 px décalé de 2 px (règle commune dans base-composants.css). */
 .fd-btn:focus-visible {
   border-color: var(--fd-color-focus);
   box-shadow: inset 0 0 0 1px var(--fd-color-focus);
 }
 .fd-btn--primary:focus-visible,
-.fd-btn--accent:focus-visible {
-  background: var(--fd-color-primary-focus);
-  border-color: var(--fd-color-surface);
-  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
-}
+.fd-btn--accent:focus-visible,
 .fd-btn--danger:focus-visible {
-  background: var(--fd-color-danger-focus);
-  border-color: var(--fd-color-surface);
-  box-shadow: inset 0 0 0 1px var(--fd-color-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+/* Anneau : !important sur outline seulement, voir la règle commune de base-composants.css */
+.fd-btn--primary:focus-visible,
+.fd-btn--accent:focus-visible,
+.fd-btn--danger:focus-visible {
+  outline: 2px solid var(--fd-color-focus) !important;
+  outline-offset: 2px !important;
 }
 .fd-btn--sm {
   height: var(--fd-layout-control-height-sm);

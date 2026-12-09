@@ -105,13 +105,11 @@
   background: var(--fd-color-on-primary);
   transform: translateX(16px);
 }
-/* Focus clavier (FIELD-01 §11.4) : trait intérieur de 2 px, prune sur la piste grise, surface sur la prune */
+/* Focus clavier (FIELD-01 §11.4, amendement du 09/12, audit n° 1) : anneau extérieur sur la piste, activée ou
+   non ; fond inchangé. !important sur outline seulement, voir la règle commune de base-composants.css */
 .fd-switch input:focus-visible + .fd-switch__track {
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
-.fd-switch input:checked:focus-visible + .fd-switch__track {
-  background: var(--fd-color-primary-focus);
-  box-shadow: inset 0 0 0 2px var(--fd-color-surface);
+  outline: 2px solid var(--fd-color-focus) !important;
+  outline-offset: 2px !important;
 }
 .fd-switch input:disabled + .fd-switch__track,
 .fd-switch input[aria-disabled='true'] + .fd-switch__track {

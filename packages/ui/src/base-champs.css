@@ -205,14 +205,12 @@ input[type='checkbox']:indeterminate {
 input[type='checkbox'][aria-invalid='true'] {
   border-color: var(--fd-color-danger);
 }
-input[type='checkbox']:focus-visible {
-  outline: none;
-  border-color: var(--fd-color-primary);
-  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
-}
-input[type='checkbox'][aria-invalid='true']:focus-visible {
-  border-color: var(--fd-color-danger);
-  box-shadow: inset 0 0 0 1px var(--fd-color-danger);
+/* Case et radio : au focus clavier, anneau extérieur, cochée ou non (audit n° 1) ; !important sur outline
+   seulement, voir la règle commune de base-composants.css */
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
+  outline: 2px solid var(--fd-color-focus) !important;
+  outline-offset: 2px !important;
 }
 input[type='checkbox']:disabled {
   border-color: var(--fd-color-border);
@@ -259,11 +257,6 @@ input[type='radio']:checked {
 }
 input[type='radio']:checked::after {
   background: var(--fd-color-primary);
-}
-input[type='radio']:focus-visible {
-  outline: none;
-  border-color: var(--fd-color-primary);
-  box-shadow: inset 0 0 0 1px var(--fd-color-primary);
 }
 input[type='radio']:disabled {
   border-color: var(--fd-color-border);

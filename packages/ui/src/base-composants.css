@@ -404,3 +404,24 @@ fieldset {
 .fd-stack > :is(button, a, .fd-btn, .btn) {
   align-self: flex-start;
 }
+
+/* ------------------------------------------------------------------ */
+/* Focus clavier des contrôles déjà prune ou rose (FIELD-01 §11.4, amendement UX du 09/12, audit clavier n°s 1,
+   6 et 7) : bouton rempli, case et radio, piste d'interrupteur, élément sélectionné ou courant. Le trait prune
+   intérieur ne se voyait pas sur un fond déjà prune : ces contrôles prennent un anneau extérieur de 2 px, décalé
+   de 2 px ; leur fond, leur bordure et leur ombre ne changent pas. La règle est répartie par famille : ici
+   l'élément sélectionné ou courant ; boutons dans base-socle.css, cases et radios dans base-champs.css,
+   interrupteur dans controls.css.
+   Pourquoi !important : plus de cent règles de l'app posent « outline: none » sur leurs propres contrôles, avec
+   des sélecteurs plus précis que celui-ci. !important ne porte que sur outline et outline-offset, et seulement à
+   l'état :focus-visible. Une option repérée par aria-activedescendant n'a pas le focus : pas d'anneau. */
+/* ------------------------------------------------------------------ */
+:is(
+  [aria-pressed='true'],
+  [aria-checked='true'],
+  [aria-selected='true'],
+  [aria-current]:not([aria-current='false'])
+):focus-visible {
+  outline: 2px solid var(--fd-color-focus) !important;
+  outline-offset: 2px !important;
+}
