@@ -11,6 +11,7 @@ import {
   useAiStatus,
   type AiStatus,
 } from '../lib/ai';
+import { usePhaseFocus } from './usePhaseFocus';
 import { DisabledEntry, useBlockText } from './AiWrite';
 import './ai.css';
 import { useAiQuotaGate } from './AiQuotaDialog';
@@ -225,6 +226,10 @@ export function AiCaptions({
   const ctrl = useRef<AbortController | null>(null);
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
+  // L30 §0 7 bis : Arrêter pendant l'état « en cours », puis le bouton de l'entrée (sauf si la demande d'accord
+  // s'ouvre : elle prend le focus)
+  const box = useRef<HTMLDivElement>(null);
+  usePhaseFocus(phase, box, { busy: 'stop', idle: asking ? undefined : 'main', error: 'main' });
 
   // L30 §0 7 bis : jamais « désactivée » avant l'arrivée du statut (ni s'il est en erreur, 7 ter) ; arrivé
   // pendant une demande, son message reste affiché en role="alert"
@@ -289,11 +294,12 @@ export function AiCaptions({
   };
 
   return (
-    <div className="ai-captions" aria-busy={phase === 'busy'}>
+    <div ref={box} className="ai-captions" aria-busy={phase === 'busy'}>
       {quotaGate.dialog}
       <button
         type="button"
         className="btn btn-secondary btn-sm"
+        data-focus="main"
         disabled={phase === 'busy'}
         onClick={() => void start()}
       >
@@ -305,7 +311,12 @@ export function AiCaptions({
           <p className="ai-after">{t('ai.captions.busy')}</p>
           <div className="ai-progress" aria-hidden="true" />
           <div className="ai-actions">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => ctrl.current?.abort()}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              data-focus="stop"
+              onClick={() => ctrl.current?.abort()}
+            >
               {t('ai.stop')}
             </button>
           </div>

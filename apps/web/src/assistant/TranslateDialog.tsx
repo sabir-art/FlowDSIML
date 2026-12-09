@@ -21,6 +21,7 @@ import './ai.css';
 import { Select } from '@flowdsiml/ui';
 import { useAiQuotaGate } from './AiQuotaDialog';
 import { refocusIn } from '../lib/dialogFocus';
+import { usePhaseFocus } from './usePhaseFocus';
 
 /** Langues proposées (spec L30 §4). */
 export const TRANSLATE_LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'] as const;
@@ -72,6 +73,14 @@ export function TranslateDialog({
   // Audit clavier n° 4 : le bouton d'action disparaît quand la phase change ; le focus reste dans la fenêtre
   const box = useRef<HTMLDivElement>(null);
   const firstPhase = useRef(true);
+  // L30 §0 7 bis : Arrêter pendant l'état « en cours », puis « Créer la copie » ou le bouton principal
+  usePhaseFocus(phase, box, {
+    busy: 'stop',
+    ready: 'result',
+    choose: 'main',
+    error: 'main',
+    blocked: 'main',
+  });
   useEffect(() => {
     // Pas à l'ouverture : la fenêtre place elle-même son focus ; seulement quand la phase change ensuite
     if (firstPhase.current) {
@@ -270,6 +279,7 @@ export function TranslateDialog({
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
+                    data-focus="stop"
                     onClick={() => ctrl.current?.abort()}
                   >
                     {t('ai.stop')}
@@ -373,6 +383,7 @@ export function TranslateDialog({
               <button
                 type="button"
                 className="btn btn-primary"
+                data-focus="result"
                 disabled={phase === 'saving'}
                 onClick={() => void create()}
               >
@@ -382,6 +393,7 @@ export function TranslateDialog({
               <button
                 type="button"
                 className="btn btn-primary"
+                data-focus="main"
                 disabled={phase === 'busy' || !fields.length}
                 onClick={() => void prepare()}
               >

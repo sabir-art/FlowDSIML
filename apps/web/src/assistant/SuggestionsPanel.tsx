@@ -12,6 +12,7 @@ import { markAiApplied, useBlockText } from './AiWrite';
 import './ai.css';
 import { useAiQuotaGate } from './AiQuotaDialog';
 import { useInertUnder } from '../lib/useInertUnder';
+import { usePhaseFocus } from './usePhaseFocus';
 
 export type SuggestionType = 'clarity' | 'length' | 'accessibility' | 'consistency';
 /** Champ visé : `s:<étape>:title`, `h:<bulle>:title`, `h:<bulle>:body`. */
@@ -159,6 +160,14 @@ export function SuggestionsPanel({
   const head = useRef<HTMLHeadingElement>(null);
   // Audit clavier n° 2 : l'inspecteur recouvert par le panneau sort de l'ordre de Tab (inert)
   const panel = useRef<HTMLElement>(null);
+  // L30 §0 7 bis : Arrêter pendant l'état « en cours », puis la 1re suggestion ou le bouton principal
+  usePhaseFocus(phase, panel, {
+    busy: 'stop',
+    ready: 'result',
+    idle: 'main',
+    error: 'main',
+    blocked: 'main',
+  });
   useInertUnder(panel);
 
   useEffect(() => {
@@ -280,6 +289,7 @@ export function SuggestionsPanel({
           <button
             type="button"
             className="btn btn-secondary btn-sm"
+            data-focus="main"
             onClick={() => void analyse()}
             disabled={phase === 'busy'}
           >
@@ -310,6 +320,7 @@ export function SuggestionsPanel({
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
+                  data-focus="stop"
                   onClick={() => ctrl.current?.abort()}
                 >
                   {t('ai.stop')}
@@ -368,13 +379,19 @@ export function SuggestionsPanel({
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"
+                            data-focus="result"
                             onClick={() => s.stepId && onOpenStep(s.stepId)}
                           >
                             {t('ai.suggest.open')}
                           </button>
                         ) : (
                           s.proposal && (
-                            <button type="button" className="btn btn-primary btn-sm" onClick={() => apply(s)}>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              data-focus="result"
+                              onClick={() => apply(s)}
+                            >
                               {t('ai.apply')}
                             </button>
                           )

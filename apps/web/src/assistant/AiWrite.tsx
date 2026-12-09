@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Briefcase, Equal, Heart, Sparkles, TriangleAlert, WandSparkles } from 'lucide-react';
+import { usePhaseFocus } from './usePhaseFocus';
 import { Menu, type MenuItem, type MenuRadioGroup } from '../components/Menu';
 import { useToast } from '../components/Toast';
 import {
@@ -181,6 +182,16 @@ export function AiWrite({
   // Coupée par TutoClick pendant une demande : l'entrée désactivée reprendra le focus
   const justCut = useRef(false);
   useEffect(() => () => ctrl.current?.abort(), []);
+  // L30 §0 7 bis : Arrêter pendant l'état « en cours », puis Appliquer, ou le menu après une erreur ou un refus
+  const entry = useRef<HTMLSpanElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  usePhaseFocus(view.kind, [preview, entry], {
+    busy: 'stop',
+    proposal: 'result',
+    idle: 'main',
+    error: 'main',
+    blocked: 'main',
+  });
   // Le champ change (autre hotspot) : l'aperçu en cours est abandonné
   useEffect(() => {
     ctrl.current?.abort();
@@ -297,7 +308,7 @@ export function AiWrite({
 
   return (
     <>
-      <span className="ai-write">
+      <span className="ai-write" ref={entry} data-focus-main="">
         <Menu
           label={t('ai.write.menu')}
           align="start"
@@ -309,6 +320,7 @@ export function AiWrite({
       {live}
       {view.kind !== 'idle' && (
         <div
+          ref={preview}
           className="ai-preview"
           role="group"
           aria-label={t('ai.proposal')}
@@ -323,6 +335,7 @@ export function AiWrite({
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
+                  data-focus="stop"
                   onClick={() => ctrl.current?.abort()}
                 >
                   {t('ai.stop')}
@@ -393,7 +406,7 @@ export function AiWrite({
                 {t('ai.mention')}
               </p>
               <div className="ai-actions">
-                <button type="button" className="btn btn-primary btn-sm" onClick={apply}>
+                <button type="button" className="btn btn-primary btn-sm" data-focus="result" onClick={apply}>
                   {t('ai.apply')}
                 </button>
                 <button
