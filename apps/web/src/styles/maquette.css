@@ -31,7 +31,7 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
   background: var(--fd-color-tint);
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
 }
 .mk img {
   max-width: 100%;
@@ -52,7 +52,7 @@
   background: var(--fd-color-surface);
   padding: 8px 12px;
   z-index: 9999;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-control);
 }
 .mk .skip:focus {
   top: 8px;
@@ -160,7 +160,7 @@
   gap: var(--fd-space-2);
   height: var(--h);
   padding: 0 var(--fd-space-4);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-control);
   border: 1px solid transparent;
   font: 600 var(--fd-text-label-size)/1 var(--fd-font-sans);
   cursor: pointer;
@@ -178,7 +178,7 @@
 .mk .btn-sm {
   --h: var(--fd-layout-control-height-sm);
   padding: 0 var(--fd-space-3);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
 }
 .mk .btn-sm svg {
   width: 16px;
@@ -264,14 +264,14 @@
   padding: 3px;
   gap: 2px;
   background: var(--fd-color-surface-sunken);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-control);
 }
 .mk .segmented button {
   border: 0;
   background: transparent;
   height: 30px;
   padding: 0 var(--fd-space-3);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   font: 500 var(--fd-text-label-size) var(--fd-font-sans);
   color: var(--fd-color-text-muted);
   cursor: pointer;
@@ -331,7 +331,7 @@
   height: var(--fd-layout-control-height-md);
   padding: 0 var(--fd-space-3);
   border: 1px solid var(--fd-color-border-field);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-control);
   background-color: var(--fd-color-surface);
   color: var(--fd-color-text);
   font: inherit;
@@ -341,7 +341,7 @@
 }
 .mk .input-sm {
   height: var(--fd-layout-control-height-sm);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
 }
 .mk .textarea {
   height: auto;
@@ -442,7 +442,7 @@
 .mk .switch span {
   position: absolute;
   inset: 0;
-  border-radius: 99px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-border-strong);
   transition: background var(--fd-motion-duration-fast);
 }
@@ -480,7 +480,7 @@
 .mk .card {
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-surface);
 }
 .mk .card-pad {
   padding: var(--fd-space-6);
@@ -505,7 +505,7 @@
   gap: 4px;
   height: 20px;
   padding: 0 6px;
-  border-radius: var(--fd-radius-xs);
+  border-radius: var(--fd-radius-tag);
   font: 600 var(--fd-text-caption-size)/1 var(--fd-font-sans);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
@@ -551,7 +551,7 @@
   display: flex;
   gap: var(--fd-space-3);
   padding: var(--fd-space-3) var(--fd-space-4);
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-info-soft);
   border: 1px solid color-mix(in srgb, var(--fd-color-info) 30%, transparent);
   color: var(--fd-color-text);
@@ -663,7 +663,7 @@
   padding: 4px;
   background: var(--fd-color-surface-raised);
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-surface);
   box-shadow: var(--fd-shadow-md);
 }
 .mk .menu[hidden] {
@@ -679,7 +679,7 @@
   padding: 0 var(--fd-space-3);
   border: 0;
   background: none;
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   font: 400 var(--fd-text-body-size) var(--fd-font-sans);
   color: var(--fd-color-text);
   cursor: pointer;
@@ -712,7 +712,7 @@
   font: 500 11px var(--fd-font-mono);
   color: var(--fd-color-text-subtle);
   border: 1px solid var(--fd-color-border);
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   padding: 1px 5px;
   background: var(--fd-color-surface);
 }
@@ -736,7 +736,7 @@
   display: flex;
   flex-direction: column;
   background: var(--fd-color-surface);
-  border-radius: var(--fd-radius-xl);
+  border-radius: var(--fd-radius-overlay);
   box-shadow: var(--fd-shadow-lg);
   animation: fd-modal-in var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
 }
@@ -862,7 +862,7 @@
 }
 .mk .skeleton {
   background: var(--fd-color-skeleton);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-detail);
   position: relative;
   overflow: hidden;
 }
@@ -896,7 +896,7 @@
 .mk .progress {
   height: 6px;
   background: var(--fd-color-surface-sunken);
-  border-radius: 99px;
+  border-radius: var(--fd-radius-round);
   overflow: hidden;
 }
 .mk .progress > span {
@@ -943,7 +943,7 @@
   align-items: center;
   gap: var(--fd-space-2);
   padding: var(--fd-space-2) var(--fd-space-3) var(--fd-space-2) var(--fd-space-2);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-control);
   border: 0;
   background: none;
   width: 100%;
@@ -958,7 +958,7 @@
 .mk .ws-logo {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-ember-100);
   color: var(--fd-ember-800);
   display: grid;
@@ -985,7 +985,7 @@
   gap: var(--fd-space-3);
   height: 36px;
   padding: 0 var(--fd-space-2);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-control);
   color: var(--fd-color-text-muted);
   font-weight: 500;
   text-decoration: none;
@@ -1016,7 +1016,7 @@
 }
 .mk .usage {
   padding: var(--fd-space-3);
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
 }
 .mk .main {
@@ -1097,7 +1097,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
   overflow: hidden;
