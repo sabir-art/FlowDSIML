@@ -73,6 +73,8 @@ export function targetOf(params: unknown): {
   bubble?: number;
   chapter?: string;
   count?: number;
+  /** Langue cible d'une traduction (« en » : « 12 textes traduits en anglais »). */
+  lang?: string;
 } {
   const p = isObj(params) ? params : {};
   const n = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined);
@@ -81,6 +83,7 @@ export function targetOf(params: unknown): {
     bubble: n(p.bubble),
     chapter: typeof p.chapter === 'string' ? p.chapter : undefined,
     count: n(p.count),
+    lang: typeof p.lang === 'string' && /^[a-z]{2}$/.test(p.lang) ? p.lang : undefined,
   };
 }
 

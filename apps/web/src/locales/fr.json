@@ -7487,7 +7487,7 @@
         "VOICE_STOPPED": "Arrêtée avant la première étape. Rien n’a été décompté.",
         "NO_SCRIPT": "Une étape n’a pas de script de voix off.",
         "NO_ELEMENT": "Je ne peux poser une bulle que sur un élément connu de la page, pas à une position devinée.",
-        "VARS_CHANGED": "Une variable a changé dans la traduction. Les variables restent telles quelles."
+        "VARS_CHANGED": "Rien n’a été modifié : une variable avait changé dans la traduction. Les variables restent telles quelles."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
@@ -7576,7 +7576,7 @@
         "add_hotspot": "Bulle non ajoutée",
         "replace_capture": "Capture non remplacée",
         "translate_texts_one": "Texte non traduit",
-        "translate_texts_other": "Textes non traduits"
+        "translate_texts_other": "{{count}} textes non traduits"
       },
       "running": {
         "generate_voice": "Génération de la voix off…",
@@ -7618,7 +7618,8 @@
       "generate_voice": "Voix off générée",
       "add_hotspot": "Bulle ajoutée",
       "replace_capture": "Capture remplacée",
-      "translate_texts": "Textes traduits"
+      "translate_texts_one": "{{count}} texte traduit {{lang}}",
+      "translate_texts_other": "{{count}} textes traduits {{lang}}"
     },
     "note": {
       "NETWORK": {
