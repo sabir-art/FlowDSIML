@@ -11,6 +11,7 @@ import { asVideo } from '../pages/editor/video/videoModel';
 import { markAiApplied, useBlockText } from './AiWrite';
 import './ai.css';
 import { useAiQuotaGate } from './AiQuotaDialog';
+import { useInertUnder } from '../lib/useInertUnder';
 
 export type SuggestionType = 'clarity' | 'length' | 'accessibility' | 'consistency';
 /** Champ visé : `s:<étape>:title`, `h:<bulle>:title`, `h:<bulle>:body`. */
@@ -156,6 +157,9 @@ export function SuggestionsPanel({
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const ctrl = useRef<AbortController | null>(null);
   const head = useRef<HTMLHeadingElement>(null);
+  // Audit clavier n° 2 : l'inspecteur recouvert par le panneau sort de l'ordre de Tab (inert)
+  const panel = useRef<HTMLElement>(null);
+  useInertUnder(panel);
 
   useEffect(() => {
     head.current?.focus();
@@ -250,7 +254,7 @@ export function SuggestionsPanel({
   return createPortal(
     <div className="mk">
       {quotaGate.dialog}
-      <aside className="ai-suggest" role="dialog" aria-modal="false" aria-labelledby="ai-sg-t">
+      <aside ref={panel} className="ai-suggest" role="dialog" aria-modal="false" aria-labelledby="ai-sg-t">
         <div className="ai-suggest-head">
           <h2 id="ai-sg-t" tabIndex={-1} ref={head}>
             {t('ai.suggest.title')}

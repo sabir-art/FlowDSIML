@@ -15,6 +15,7 @@ import { TourDialog } from './TourDialog';
 import { PAGE_TOUR, loadTours } from './tours';
 import { Academy } from './Academy';
 import { usePlatformRole } from '../lib/platform';
+import { useInertUnder } from '../lib/useInertUnder';
 import { supportContact, supportHref } from '../lib/support';
 import {
   PAGE_ARTICLES,
@@ -80,6 +81,9 @@ export function HelpDrawer({
   const search = useRef<HTMLInputElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const lastLink = useRef<string | null>(null);
+  // Audit clavier n° 2 : le Tab ne passe plus sous le tiroir (éléments recouverts rendus inertes)
+  const drawer = useRef<HTMLElement>(null);
+  useInertUnder(drawer);
 
   // Focus dans la recherche à l'ouverture (sur « Retour » quand un article est ouvert d'emblée) ;
   // Échap ferme (sauf fenêtre ouverte par-dessus)
@@ -155,7 +159,7 @@ export function HelpDrawer({
   );
 
   return (
-    <aside id="help-drawer" className="help-drawer" aria-labelledby="help-title">
+    <aside ref={drawer} id="help-drawer" className="help-drawer" aria-labelledby="help-title">
       <header className="help-head">
         <CircleHelp aria-hidden="true" />
         <h2 id="help-title">{t('help.title')}</h2>
