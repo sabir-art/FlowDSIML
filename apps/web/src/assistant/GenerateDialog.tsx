@@ -19,6 +19,7 @@ import { preparePage, type PageElement } from '../lib/htmlText';
 import './ai.css';
 import { Select } from '@flowdsiml/ui';
 import { useAiQuotaGate } from './AiQuotaDialog';
+import { refocusIn } from '../lib/dialogFocus';
 
 export interface GenStep {
   title: string;
@@ -187,6 +188,10 @@ export function GenerateDialog({
     ref.current?.showModal();
     return () => ctrl.current?.abort();
   }, []);
+  // Audit clavier n° 4 : « Proposer les étapes » disparaît quand le plan arrive ; le focus reste dans la fenêtre
+  useEffect(() => {
+    if (phase !== 'busy') refocusIn(ref.current?.querySelector('.dialog-body') ?? ref.current);
+  }, [phase]);
 
   // L30-05 : pages HTML capturées de l'espace (démos non supprimées), chargées à l'ouverture de l'onglet
   useEffect(() => {

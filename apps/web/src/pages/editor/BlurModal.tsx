@@ -7,6 +7,7 @@ import { Canvas, type Tool } from './Canvas';
 import { BlurPanel } from './panels/BlurPanel';
 import { asMasks, type Selection, type StepRow } from './types';
 import type { DemoEditor } from './useDemoEditor';
+import { useRestoreFocus } from '../../lib/dialogFocus';
 
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2] as const;
 
@@ -45,6 +46,9 @@ export function BlurModal({
   const live = editor.steps.find((s) => s.id === step.id) ?? step;
   const masks = asMasks(live.blurs);
 
+  // Audit clavier n° 4 : Échap est intercepté (confirmation) et la fenêtre est retirée sans close() natif ; le
+  // focus revient donc ici à l'outil qui l'a ouverte. Appelé avant showModal pour retenir le bon élément.
+  useRestoreFocus();
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
