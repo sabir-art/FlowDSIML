@@ -77,7 +77,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_crop',
   'set_link',
   'unlink',
-  // A3d : quiz, voix et design (translate_texts reporté : set_texts traduit déjà)
+  // A3d : quiz, voix et design ; outils reportés, lot 3 : textes traduits (même aperçu que set_texts)
+  'translate_texts',
   'add_questions',
   'set_question',
   'set_voice_script',
@@ -756,16 +757,20 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   }),
   tool({
     name: 'translate_texts',
-    zone: 'editor.voice',
+    zone: 'editor.content',
     base: 'M',
-    // Reporté (A3d) : l'agent traduit déjà avec set_texts (aperçu, annulation) ; la traduction complète passe par
-    // la fenêtre Traduire, qui a son coût et sa langue
-    status: 'later',
-    path: 'editor.translate',
+    status: 'ready',
     countField: 'items',
-    description: 'Traduit une sélection de textes.',
+    description:
+      'Traduit des textes (titres, bulles) dans la langue « lang » : tu donnes chaque texte traduit, les variables {{…}} restent telles quelles. Pour traduire toute la démo dans une autre langue, explique la fenêtre Traduire.',
     schema: obj(
-      { lang: { type: 'string', enum: ['fr', 'en', 'de', 'es', 'it', 'nl', 'pt'] }, items: ids('texte') },
+      {
+        lang: { type: 'string', enum: ['fr', 'en', 'de', 'es', 'it', 'nl', 'pt'] },
+        items: list(
+          obj({ id: id('texte'), text: text('Texte traduit') }, ['id', 'text']),
+          'Textes à traduire',
+        ),
+      },
       ['lang', 'items'],
     ),
   }),

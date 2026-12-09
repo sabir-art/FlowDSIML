@@ -1464,11 +1464,11 @@
     },
     {
       "name": "translate_texts",
-      "zone": "editor.voice",
+      "zone": "editor.content",
       "base": "M",
-      "status": "later",
+      "status": "ready",
       "countField": "items",
-      "description": "Traduit une sélection de textes.",
+      "description": "Traduit des textes (titres, bulles) dans la langue « lang » : tu donnes chaque texte traduit, les variables {{…}} restent telles quelles. Pour traduire toute la démo dans une autre langue, explique la fenêtre Traduire.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1487,13 +1487,28 @@
           "items": {
             "type": "array",
             "items": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "texte"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "texte"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "description": "Texte traduit"
+                }
+              },
+              "required": [
+                "id",
+                "text"
+              ],
+              "additionalProperties": false
             },
             "minItems": 1,
             "maxItems": 100,
-            "description": "Identifiants (texte) de la démo ouverte"
+            "description": "Textes à traduire"
           }
         },
         "required": [
@@ -1891,6 +1906,7 @@
     "set_voice_script",
     "set_voice_settings",
     "set_zoom",
+    "translate_texts",
     "unlink"
   ],
   "shippedC": [
@@ -1950,6 +1966,7 @@
       "set_voice_script",
       "set_voice_settings",
       "set_zoom",
+      "translate_texts",
       "unlink",
       "unpublish_demo"
     ],
@@ -1997,6 +2014,7 @@
       "set_voice_script",
       "set_voice_settings",
       "set_zoom",
+      "translate_texts",
       "unlink",
       "unpublish_demo"
     ],
