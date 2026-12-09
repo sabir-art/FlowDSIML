@@ -1,8 +1,9 @@
 /**
  * Éditeur P1-1 « Télécharger la capture » (docs/ux/specs/editeur-densite-p1.md §2.2, maquettes menu-etape-*) :
  *  - menu ⋯ d'une étape image : « Télécharger la capture » (icône download), après « Dupliquer » et « Remplacer… » ;
- *  - le fichier est un PNG aux dimensions de la capture, avec les zones gravées dans les pixels : dans une zone de flou
- *    et dans un aplat, les pixels diffèrent de la capture d'origine ; hors des zones, ils sont identiques ;
+ *  - le fichier, « demo-crm-etape-1.png », est un PNG aux dimensions de la capture, avec les zones et les images
+ *    ajoutées gravées dans les pixels : dans une zone de flou, un aplat et un calque, les pixels diffèrent de la capture
+ *    d'origine ; hors de ces zones, ils sont identiques ;
  *  - jamais de capture brute ; pas d'entrée sur une étape sans capture.
  * Faux Supabase, capture fictive (fixture.png). Usage : node e2e/telecharger-capture.e2e.cjs
  */
@@ -34,7 +35,14 @@ const ok = (c, l) => {
     { id: 'z1', ...BLUR, style: 'blur' },
     { id: 'z2', ...SOLID, style: 'solid', color: '#2A2F3A', text: '' },
   ];
-  steps[0].options = {};
+  // Image ajoutée (calque) en haut à droite : une image fictive carrée, servie depuis le faux stockage
+  const LAYER = { x: 0.7, y: 0.05, w: 0.15, h: 0.2 };
+  const layerPath = `ws-1/${DEMO}/calque.png`;
+  state.storage[`captures/${layerPath}`] = {
+    data: fs.readFileSync(path.join(__dirname, 'fixture-carre.png')),
+    type: 'image/png',
+  };
+  steps[0].options = { images: [{ id: 'l1', path: layerPath, ...LAYER }] };
   await install(page, state);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
@@ -56,7 +64,7 @@ const ok = (c, l) => {
   const file = await dl.path();
   const png = fs.readFileSync(file);
   ok(
-    dl.suggestedFilename() === 'etape-1.png' && png.subarray(1, 4).toString() === 'PNG',
+    dl.suggestedFilename() === 'demo-crm-etape-1.png' && png.subarray(1, 4).toString() === 'PNG',
     `PNG nommé « ${dl.suggestedFilename()} »`,
   );
   const orig = fs.readFileSync(path.join(__dirname, 'fixture.png'));
@@ -90,10 +98,15 @@ const ok = (c, l) => {
         size: [x.width, x.height, y.width, y.height],
         blur: mean(zones.blur),
         solid: mean(zones.solid),
+        layer: mean(zones.layer),
         outside: mean({ x: 0.45, y: 0.05, w: 0.1, h: 0.1 }),
       };
     },
-    { a: orig.toString('base64'), b: png.toString('base64'), zones: { blur: BLUR, solid: SOLID } },
+    {
+      a: orig.toString('base64'),
+      b: png.toString('base64'),
+      zones: { blur: BLUR, solid: SOLID, layer: LAYER },
+    },
   );
   ok(
     diff.size[0] === diff.size[2] && diff.size[1] === diff.size[3],
@@ -101,6 +114,7 @@ const ok = (c, l) => {
   );
   ok(diff.blur > 4, `zone de flou : pixels différents de l’original (écart moyen ${diff.blur.toFixed(1)})`);
   ok(diff.solid > 20, `aplat : pixels recouverts (écart moyen ${diff.solid.toFixed(1)})`);
+  ok(diff.layer > 4, `image ajoutée gravée dans le fichier (écart moyen ${diff.layer.toFixed(1)})`);
   ok(diff.outside < 1, `hors des zones : pixels identiques (écart moyen ${diff.outside.toFixed(2)})`);
 
   // ===== 3. Étape sans capture : pas d'entrée =====

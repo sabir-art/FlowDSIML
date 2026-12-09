@@ -1962,6 +1962,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - **Même gravure que la publication** (`burnStep` de `lib/publish.ts`, sortie PNG ajoutée) : flous, pavés et aplats
   dans les pixels, positions ramenées dans l'image entière en cas de recadrage. Le fichier est la capture entière.
-- **Images ajoutées (calques)** : non dessinées, la spec ne demande que la capture et ses flous.
+- **Images ajoutées (calques)** : gravées sous les flous, comme à la publication (recette UX : un calque peut cacher
+  quelque chose) ; calques masqués exclus. Ni bulle, ni hotspot, ni zoom, ni projecteur.
+- **Nom du fichier** : nom de la démo en minuscules sans accents, puis « etape-3.png » (« demo-crm-etape-3.png »).
 - **Ordre du menu ⋯** : « Remplacer la capture… » rejoint « Télécharger la capture » après « Dupliquer », comme la
   maquette menu-etape (il était plus haut).

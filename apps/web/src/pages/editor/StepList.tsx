@@ -47,6 +47,7 @@ import { Menu, type MenuItem } from '../../components/Menu';
 import { asSettings, asStepOptions, type HotspotRow, type StepRow } from './types';
 import { StepsImportDialog } from './steps-import/StepsImportDialog';
 import { downloadCapture } from './captureDownload';
+import { slugify } from '@flowdsiml/core';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -271,7 +272,10 @@ export function StepList({
               label: t('editor.stepMenu.download'),
               icon: <Download />,
               onSelect: () =>
-                void downloadCapture(s, t('editor.stepMenu.downloadName', { n: i + 1 })).then(
+                void downloadCapture(
+                  s,
+                  `${slugify(editor.demo?.title ?? '')}-${t('editor.stepMenu.downloadName', { n: i + 1 })}`,
+                ).then(
                   (ok) => ok || toast(t('editor.stepMenu.downloadFailed'), undefined, { tone: 'warning' }),
                 ),
             },
