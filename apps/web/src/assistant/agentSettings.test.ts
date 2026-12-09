@@ -94,6 +94,12 @@ describe('quiz, voix et design de l’agent (A3d)', () => {
       ],
     });
     expect(r.ok && r.edit.preview[0]!.bubble).toBe(3);
+    // Carte : « Quiz · Question 3 » (une seule question), énoncé puis bonne réponse
+    expect(r.ok && [r.edit.bubble, r.edit.count, r.edit.preview[0]!.after]).toEqual([
+      3,
+      1,
+      'Où publier ?\nPartager',
+    ]);
     expect(
       planEdit('add_questions', { questions: [{ text: 'x', answers: ['a'], correct: 0 }] }, snap()).ok,
     ).toBe(false);

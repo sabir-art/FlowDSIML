@@ -148,6 +148,8 @@ const stateOf = () => {
       voiceText.includes('Orbe'),
     `voix off : lecteur Orbe (« ${voiceText} »)`,
   );
+  // Recette UX : Détails ouverts (thème et voix)
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-reglages-details${sfx}.png` });
 
   await ask('Écris le script de l’étape 1');
   ok(s1().voice_transcript === 'Bienvenue dans la démo.', 'script de la voix off de l’étape 1 écrit');
@@ -162,6 +164,22 @@ const stateOf = () => {
       q.answers[0].correct === true,
     `question ajoutée au quiz (choix unique, bonne réponse marquée) : ${q && q.prompt}`,
   );
+  const qLab = (await panel.locator('.ai-ag-act').last().locator('.ai-ag-act__lab').innerText()).replace(
+    /\s+/g,
+    ' ',
+  );
+  const qText = await details();
+  ok(
+    qLab.includes('Quiz · Question 1') && qLab.includes('Question ajoutée') && !qLab.includes('Questions'),
+    `cible « Quiz · Question 1 » et libellé au singulier (« ${qLab} »)`,
+  );
+  ok(
+    qText.includes('Où publier ?') &&
+      qText.includes(`Bonne réponse : ${q.answers[0].label}`) &&
+      !qText.includes('(vide)'),
+    `bonne réponse dans l’aperçu (« ${qText} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-reglages-question${sfx}.png` });
   await ask('Reformule la question');
   ok(
     (state.tables.quiz_questions || [])[0].prompt === 'Depuis quel bouton publier ?',

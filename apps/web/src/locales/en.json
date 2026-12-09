@@ -7240,7 +7240,7 @@
         "chapter": "Chapter “{{title}}”",
         "voiceSettings": "Demo voice-over",
         "theme": "Demo theme",
-        "question": "Question {{n}}",
+        "question": "Quiz · Question {{n}}",
         "quiz_one": "Quiz · {{count}} question",
         "quiz_other": "Quiz · {{count}} questions"
       },
@@ -7325,7 +7325,8 @@
         "set_voice_settings": "Voice-over set",
         "set_theme": "Theme changed",
         "set_question": "Question changed",
-        "add_questions": "Questions added"
+        "add_questions_one": "Question added",
+        "add_questions_other": "Questions added"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7360,6 +7361,8 @@
         "url": "Open an address",
         "none": "None"
       },
+      "correctAnswer": "Correct answer:",
+      "zoomMoved": "{{scale}}, area moved",
       "emptyOf": {
         "zoom": "No zoom",
         "crop": "Whole image"
@@ -7400,7 +7403,8 @@
       "set_voice_settings": "Voice-over set",
       "set_theme": "Theme changed",
       "set_question": "Question changed",
-      "add_questions": "Questions added"
+      "add_questions_one": "Question added",
+      "add_questions_other": "Questions added"
     }
   },
   "history": {
