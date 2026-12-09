@@ -1,0 +1,135 @@
+/**
+ * AGENT-01 · Historique de la démo (spec UX agent-01-historique.md) : lignes de `demo_agent_log` rangées par jour, puis
+ * par demande (`run_id`), du plus récent au plus ancien. Fonctions pures (testées par historyModel.test.ts) : aucun
+ * texte de conversation n'existe dans ces lignes, seulement les actions, leur cible et l'avant / après.
+ */
+export interface LogRow {
+  id: number;
+  at: string;
+  user_id: string;
+  run_id: string | null;
+  tool: string;
+  summary_key: string;
+  summary_params: unknown;
+  confirm_label: string | null;
+  before: unknown;
+  after: unknown;
+}
+export interface RunGroup {
+  key: string;
+  user: string;
+  at: string;
+  rows: LogRow[];
+}
+export interface DayGroup {
+  /** « today », « yesterday », ou la date (AAAA-MM-JJ, heure locale). */
+  day: string;
+  runs: RunGroup[];
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const localDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** Jour d'une action, par rapport à `now` : « today », « yesterday » ou la date locale. */
+export function dayOf(at: string, now: Date): string {
+  const d = new Date(at);
+  const today = localDay(now);
+  const y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  const key = localDay(d);
+  return key === today ? 'today' : key === localDay(y) ? 'yesterday' : key;
+}
+
+/** Heure à la française : « 10 h 42 » (espaces insécables). */
+export const timeFr = (at: string) => {
+  const d = new Date(at);
+  const nb = '\u00a0';
+  return `${pad(d.getHours())}${nb}h${nb}${pad(d.getMinutes())}`;
+};
+
+/** Lignes (déjà triées du plus récent au plus ancien) → jours → demandes. Une ligne sans `run_id` est seule. */
+export function groupLog(rows: LogRow[], now: Date): DayGroup[] {
+  const days: DayGroup[] = [];
+  for (const r of rows) {
+    const day = dayOf(r.at, now);
+    let g = days[days.length - 1];
+    if (!g || g.day !== day) {
+      g = { day, runs: [] };
+      days.push(g);
+    }
+    const last = g.runs[g.runs.length - 1];
+    if (r.run_id && last && last.key === r.run_id && last.user === r.user_id) last.rows.push(r);
+    else g.runs.push({ key: r.run_id ?? `row-${r.id}`, user: r.user_id, at: r.at, rows: [r] });
+  }
+  return days;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Cible d'une action, comme la carte de l'agent : numéro d'étape, de bulle, titre de chapitre, nombre. */
+export function targetOf(params: unknown): {
+  step?: number;
+  bubble?: number;
+  chapter?: string;
+  count?: number;
+} {
+  const p = isObj(params) ? params : {};
+  const n = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined);
+  return {
+    step: n(p.step),
+    bubble: n(p.bubble),
+    chapter: typeof p.chapter === 'string' ? p.chapter : undefined,
+    count: n(p.count),
+  };
+}
+
+/**
+ * Textes montrés par « Voir » : les valeurs texte (ou simples) de chaque ligne modifiée, et le titre de ce qui a été
+ * créé. Rien d'autre (identifiants, positions) n'est montré.
+ */
+export function valuesOf(side: unknown): string[] {
+  if (!Array.isArray(side)) return [];
+  const out: string[] = [];
+  for (const entry of side) {
+    if (!isObj(entry)) continue;
+    if (isObj(entry.values))
+      for (const [k, v] of Object.entries(entry.values)) {
+        if (typeof v === 'string' && !/^(id|step_id|stepId)$/.test(k)) out.push(v);
+        else if (typeof v === 'number' || typeof v === 'boolean') out.push(String(v));
+        else if (isObj(v) && k === 'cta')
+          out.push([v.label, v.url].filter((x) => typeof x === 'string').join(' · '));
+      }
+    if (isObj(entry.struct)) {
+      const s = entry.struct;
+      if (typeof s.title === 'string') out.push(s.title);
+      if (Array.isArray(s.rows))
+        for (const q of s.rows) if (isObj(q) && typeof q.prompt === 'string') out.push(q.prompt);
+    }
+  }
+  return out;
+}
+
+/** Étape visée (identifiant) pour « Aller à l'étape » : une ligne `steps`, ou l'étape d'une bulle. */
+export function stepIdOf(row: LogRow, hotspotStep: (id: string) => string | undefined): string | undefined {
+  for (const side of [row.after, row.before]) {
+    if (!Array.isArray(side)) continue;
+    for (const e of side) {
+      if (!isObj(e)) continue;
+      if (e.table === 'steps' && typeof e.id === 'string') return e.id;
+      if (e.table === 'hotspots' && typeof e.id === 'string') return hotspotStep(e.id);
+      if (isObj(e.struct) && typeof e.struct.created === 'string' && e.struct.op === 'add_step')
+        return e.struct.created;
+    }
+  }
+  return undefined;
+}
+
+/** Icône de l'outil (spec §2.3) : bulle, étape, bouton d'action, textes, suppression. */
+export function iconOf(tool: string): 'bubble' | 'step' | 'cta' | 'texts' | 'delete' {
+  if (tool.startsWith('delete_')) return 'delete';
+  if (tool === 'set_texts') return 'texts';
+  if (tool === 'set_cta') return 'cta';
+  if (tool === 'set_hotspot' || tool === 'set_link' || tool === 'unlink') return 'bubble';
+  return 'step';
+}

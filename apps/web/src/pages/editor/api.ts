@@ -27,6 +27,14 @@ export const setCommentResolved = (args: Args<'set_comment_resolved'>) =>
   supabase.rpc('set_comment_resolved', args);
 
 // ----- Chargement de la démo -----
+/** AGENT-01 · Historique : actions de l'assistant sur la démo, de la plus récente à la plus ancienne, par page. */
+export const agentLogOf = (demoId: string, from: number, count: number) =>
+  supabase
+    .from('demo_agent_log')
+    .select('id, at, user_id, run_id, tool, summary_key, summary_params, confirm_label, before, after')
+    .eq('demo_id', demoId)
+    .order('at', { ascending: false })
+    .range(from, from + count - 1);
 export const demoById = (demoId: string) => supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
 export const versionPublishedAt = (versionId: string) =>
   supabase.from('demo_versions').select('published_at').eq('id', versionId).maybeSingle();

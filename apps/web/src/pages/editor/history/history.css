@@ -1,0 +1,204 @@
+/* AGENT-01 · Historique de la démo (maquette docs/ux/maquettes/refonte/agent-01-historique/historique.html) :
+   panneau d'outil de 320 px ; classes de la maquette au préfixe de la zone (hi-). */
+.hi-panel {
+  font-size: 13px;
+}
+.hi-intro {
+  margin: 12px 16px 0;
+  color: var(--fd-color-text-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.hi-body {
+  padding: 4px 16px 16px;
+}
+.hi-day {
+  margin: 16px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fd-color-text-muted);
+}
+.hi-run {
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-sm);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.hi-rh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px 8px 10px;
+}
+.hi-ava {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--fd-radius-sm);
+  display: grid;
+  place-items: center;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+.hi-ava svg {
+  width: 14px;
+  height: 14px;
+}
+.hi-rtx,
+.hi-itx {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hi-itx {
+  gap: 2px;
+}
+.hi-rtx b,
+.hi-itx b {
+  font-weight: 600;
+}
+.hi-rtx small,
+.hi-itx small {
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+}
+.hi-ib {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  border-radius: var(--fd-radius-sm);
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.hi-ib svg,
+.hi-iti svg {
+  width: 16px;
+  height: 16px;
+}
+.hi-its {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--fd-color-border);
+}
+.hi-it {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-top: 1px solid var(--fd-color-border);
+}
+.hi-its > .hi-it:first-child {
+  border-top: 0;
+}
+.hi-iti {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--fd-color-text-muted);
+}
+.hi-diff {
+  padding: 2px 10px 12px 44px;
+}
+.hi-panel p.hi-dl {
+  margin: 6px 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fd-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.hi-panel p.hi-old {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+  text-decoration: line-through;
+  line-height: 1.5;
+}
+.hi-panel p.hi-new {
+  margin: 0;
+  line-height: 1.5;
+}
+.hi-val + .hi-val::before {
+  content: ' · ';
+}
+.hi-muted,
+.hi-gone {
+  color: var(--fd-color-text-muted);
+}
+.hi-lk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fd-color-primary);
+  cursor: pointer;
+}
+.hi-lk svg,
+.hi-conf svg {
+  width: 14px;
+  height: 14px;
+}
+.hi-conf {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.hi-gone {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.hi-more {
+  width: 100%;
+  margin-top: 8px;
+}
+.hi-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 28px 24px;
+}
+.hi-panel .hi-empty p {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+  line-height: 1.5;
+}
+.hi-et {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--fd-radius-md);
+  display: grid;
+  place-items: center;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.hi-et svg {
+  width: 20px;
+  height: 20px;
+}
+/* Chargement : cartes fantômes de la hauteur d'un en-tête de demande, fixes si le mouvement est réduit */
+.hi-skel {
+  height: 46px;
+  margin-bottom: 8px;
+  border-radius: var(--fd-radius-sm);
+  background: var(--fd-color-surface-sunken);
+}
