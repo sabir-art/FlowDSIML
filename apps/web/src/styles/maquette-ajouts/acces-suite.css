@@ -4,7 +4,7 @@
   align-items: center;
   padding: 8px 10px;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   min-height: 46px;
 }
@@ -48,7 +48,7 @@
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
 }
@@ -116,7 +116,7 @@
 .mk .blur-all {
   padding: 10px 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
 }
 .mk .blur-all .fd-switch {
   display: flex;

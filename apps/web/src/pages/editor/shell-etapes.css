@@ -28,7 +28,7 @@
   align-items: center;
   padding: 8px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
 }
 .mk .step:hover {
   background: var(--fd-color-nav-hover);
@@ -101,7 +101,7 @@
   width: 18px;
   height: 18px;
   padding: 3px;
-  border-radius: var(--fd-radius-xs);
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-color-surface);
   color: var(--fd-color-text-muted);
   box-shadow: 0 0 0 1px var(--fd-color-border);
@@ -297,7 +297,7 @@
   min-height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-text-muted);
   cursor: pointer;
@@ -335,7 +335,7 @@
   height: 32px;
   margin: 8px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
 }
 .mk .rail--collapsed .rail-quiz::before {
@@ -371,7 +371,7 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--fd-color-border);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface);
   color: var(--fd-color-text-muted);
   font: 500 13px var(--fd-font-sans);
@@ -413,7 +413,7 @@
 .mk .rail-pills__add .menu-trigger {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
 }
 .mk .rail-quiz svg {

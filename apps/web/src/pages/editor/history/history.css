@@ -24,7 +24,7 @@
 }
 .hi-run {
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   margin-bottom: 8px;
   overflow: hidden;
 }
@@ -38,7 +38,7 @@
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   display: grid;
   place-items: center;
   background: var(--fd-color-primary-soft);
@@ -75,7 +75,7 @@
   place-items: center;
   border: 0;
   background: none;
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
   cursor: pointer;
 }
@@ -187,7 +187,7 @@
 .hi-et {
   width: 40px;
   height: 40px;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   display: grid;
   place-items: center;
   background: var(--fd-color-surface-sunken);
@@ -201,7 +201,7 @@
 .hi-skel {
   height: 46px;
   margin-bottom: 8px;
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
 }
 

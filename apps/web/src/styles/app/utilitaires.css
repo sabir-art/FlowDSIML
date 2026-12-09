@@ -25,7 +25,7 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
   background: var(--fd-color-tint);
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
 }
 .tabs {
   display: flex;

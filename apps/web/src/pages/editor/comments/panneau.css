@@ -50,7 +50,7 @@
   height: 32px;
   padding: 0 var(--fd-space-2);
   border: 0;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: transparent;
   color: var(--fd-color-text);
   font: inherit;
@@ -76,7 +76,7 @@
   height: 18px;
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text);
   font-size: 11px;

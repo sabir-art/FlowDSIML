@@ -10,7 +10,7 @@
   min-height: 0;
   height: 22px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   font: 600 12px var(--fd-font-mono);
 }
 .l23 .st.ok {
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 8px 8px 12px;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
   border: 1px solid var(--fd-color-border);
 }
@@ -49,7 +49,7 @@
   gap: 8px;
   padding: 8px 8px 8px 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
 }
 .wh-secret .secret code {
@@ -87,7 +87,7 @@
 .l23 .pre {
   margin: 0;
   padding: 12px;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: #0b0d10;
   color: #e6eaee;
   font: 12px/1.55 var(--fd-font-mono);
@@ -111,7 +111,7 @@
 .wh-table .menu-trigger {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
 }
 .wh-events .stg-opt small {

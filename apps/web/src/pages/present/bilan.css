@@ -16,7 +16,7 @@
   gap: 4px;
   padding: 12px 14px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
 }
 .rp .rp-k {
   font-size: 12px;
@@ -85,14 +85,14 @@
 .rp .rp-bar {
   flex: 1;
   height: 8px;
-  border-radius: 99px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken);
   overflow: hidden;
 }
 .rp .rp-bar i {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-primary);
 }
 /* Étape la plus longue : orange (#B85B00, 4,6:1 sur blanc) */
@@ -123,7 +123,7 @@
 }
 .rp .rp-hist {
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;

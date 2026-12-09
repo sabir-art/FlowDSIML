@@ -65,7 +65,7 @@
   width: 40px;
   height: 40px;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-subtle);
   overflow: hidden;
@@ -111,7 +111,7 @@
 .mode-card__art {
   position: relative;
   height: 64px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-bg);
   overflow: hidden;
 }
@@ -121,7 +121,7 @@
   top: 30%;
   width: 46%;
   height: 34%;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
 }
@@ -137,7 +137,7 @@
   top: calc(30% - 6px);
   width: 12px;
   height: 12px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-hotspot);
 }
 .mode-card__label {
@@ -225,7 +225,7 @@
   display: grid;
   gap: 8px;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
 }
 .br-else {
@@ -257,7 +257,7 @@
   height: 56px;
   overflow: hidden;
   border: 1px solid var(--fd-color-border);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
 }
 .win-img__thumb > img {
@@ -357,7 +357,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: #fff;
   color: #1c2430;
   box-shadow:
@@ -374,7 +374,7 @@
 }
 :root .mk .ed-tool .st-bubble__btn {
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-primary);
   color: var(--fd-color-on-primary, #fff);
   font: 650 12px / 1 var(--fd-font-sans);
@@ -454,7 +454,7 @@
 :root .mk .ed-tool .st-bubble__card {
   gap: 0;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: #fff;
   color: #080808;
   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.12);
@@ -466,7 +466,7 @@
 }
 :root .mk .ed-tool .st-bubble__btn {
   padding: 3px 10px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: #a3195b;
   color: #fff;
   font: 600 11px / 1.45 var(--fd-font-sans);

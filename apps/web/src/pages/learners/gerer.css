@@ -28,7 +28,7 @@
   text-align: left;
   padding: 10px 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   font: inherit;
@@ -61,7 +61,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface-sunken);
 }
 .gm-edit .fd-field {
@@ -90,7 +90,7 @@
   gap: 10px;
   align-items: center;
   padding: 8px 8px 8px 12px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   border: 1px solid var(--fd-color-border);
   font-size: 14px;
@@ -98,7 +98,7 @@
 .gm-n {
   width: 24px;
   height: 24px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   display: grid;
   place-items: center;
   background: var(--fd-color-primary-soft);
@@ -148,7 +148,7 @@
   align-items: start;
   padding: 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
 }
 .gm-st b {
   font-size: 14px;
@@ -166,7 +166,7 @@
   min-height: 40px;
   padding: 6px 8px;
   border: 1px solid var(--fd-color-border-strong, var(--fd-color-border));
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
 }
 .gm-chips:focus-within {
@@ -178,7 +178,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 4px 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-text);
   font-family: var(--fd-font-mono, ui-monospace, monospace);
@@ -189,7 +189,7 @@
   background: none;
   color: inherit;
   padding: 2px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   cursor: pointer;
   display: grid;
   place-items: center;

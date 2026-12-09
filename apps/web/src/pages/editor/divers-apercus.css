@@ -3,7 +3,7 @@
   height: min(820px, 92vh);
   padding: 0;
   border: 0;
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-overlay);
   box-shadow: var(--fd-shadow-lg);
   overflow: hidden;
   background: var(--fd-color-surface);
@@ -36,7 +36,7 @@
 }
 .preview-frame {
   border: 0;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: #fff;
   box-shadow: var(--fd-shadow-md);
 }
@@ -59,7 +59,7 @@
   gap: var(--fd-space-3);
   text-align: center;
   background: var(--fd-color-surface);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   color: var(--fd-color-text);
 }
 .preview-error svg {
@@ -98,7 +98,7 @@
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-player-surface, #fff);
   box-shadow: 0 6px 18px rgba(8, 8, 8, 0.18);
   font-weight: 600;
@@ -115,7 +115,7 @@
 .ck-bar {
   display: block;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: rgba(8, 8, 8, 0.1);
   overflow: hidden;
 }

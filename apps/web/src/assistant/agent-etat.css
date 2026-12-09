@@ -18,7 +18,7 @@
 .ai-ag-off__tile {
   width: 40px;
   height: 40px;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   display: grid;
   place-items: center;
   background: var(--fd-color-surface-sunken);

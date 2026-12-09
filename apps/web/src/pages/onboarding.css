@@ -122,7 +122,7 @@
   min-height: 96px;
   padding: 14px 40px 14px 14px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   cursor: pointer;
 }
@@ -219,7 +219,7 @@
 }
 .obx-card {
   border: 1px solid var(--fd-color-border);
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
   box-shadow: 0 16px 48px rgb(8 10 14 / 0.12);
 }
@@ -259,7 +259,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
 }
 .obx-ws b {
@@ -273,7 +273,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary-soft-text);
   font-size: 12px;
@@ -318,7 +318,7 @@
   display: grid;
   place-items: center;
   height: 72px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
 }
 .obx-file__num {
@@ -351,7 +351,7 @@
 .obx-browser__url {
   flex: 1;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
 }
 .obx-browser__bar svg,
@@ -368,7 +368,7 @@
   gap: 24px;
   padding: 10px 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   font-size: 14px;
   animation: obx-menu calc(var(--fd-motion-duration-pulse) * 2) ease-in-out infinite;
 }
@@ -421,7 +421,7 @@
 }
 .obx-panel__start {
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-primary);
   color: var(--fd-color-on-primary, #fff);
   font-weight: 600;
@@ -461,7 +461,7 @@
   margin: 0 0 24px;
   padding: 16px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
 }
 .pi-title {

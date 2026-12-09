@@ -15,7 +15,7 @@
   align-items: center;
   padding: 14px 16px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   color: inherit;
   text-decoration: none;
 }
@@ -32,7 +32,7 @@ a.int-row--link:focus-visible {
   width: 40px;
   height: 40px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   color: var(--fd-color-text);
 }
 .int-row__logo img {
@@ -109,7 +109,7 @@ a.int-row--link:focus-visible {
   padding: 0;
   list-style: none;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
 }
 .int-slack__ev > li {
   display: flex;
@@ -127,7 +127,7 @@ a.int-row--link:focus-visible {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
 }
@@ -193,7 +193,7 @@ a.int-row--link:focus-visible {
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface-sunken);
   font-size: 14px;
   overflow: hidden;

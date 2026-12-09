@@ -9,7 +9,7 @@
 
 /* Champs du gabarit (FIELD-01) : 40 px, rayon de 10 px, bordure border-field */
 .st-wrap--plain .fd-input {
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   font-size: 14px;
 }
 
@@ -234,7 +234,7 @@ fieldset.stg-row {
   width: 100%;
   overflow: hidden;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
   transition:
     border-color var(--fd-motion-duration-fast) var(--fd-motion-ease-standard),
@@ -311,7 +311,7 @@ fieldset.stg-row {
   margin-top: 32px;
   padding: 20px 24px;
   border: 1px solid color-mix(in srgb, var(--fd-color-danger) 35%, transparent);
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
 }
 .stg-danger h2 {
   margin: 0;
@@ -352,7 +352,7 @@ fieldset.stg-row {
   height: 36px;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-danger);
   font: 500 14px var(--fd-font-sans);
@@ -392,7 +392,7 @@ fieldset.stg-row {
 .stg-table .menu-trigger {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
 }
 .st-inv-highlight.is-faded > td {

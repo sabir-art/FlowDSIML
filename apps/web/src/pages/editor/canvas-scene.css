@@ -23,7 +23,7 @@
   width: 100%;
   max-width: 1100px;
   background: #000;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   overflow: hidden;
   box-shadow: var(--fd-shadow-md);
   user-select: none;
@@ -53,7 +53,7 @@
   position: absolute;
   border: 2px solid var(--fd-color-hotspot);
   background: color-mix(in srgb, var(--fd-color-hotspot) 18%, transparent);
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   cursor: move;
 }
 .canvas-hotspot.selected {
@@ -106,7 +106,7 @@
   max-width: 900px;
   aspect-ratio: 16 / 10;
   background: var(--fd-color-surface);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   box-shadow: var(--fd-shadow-md);
   display: flex;
   flex-direction: column;
@@ -156,7 +156,7 @@
   align-items: center;
   gap: var(--fd-space-2);
   padding: 4px 4px 4px 12px;
-  border-radius: var(--fd-radius-full, 999px);
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   box-shadow: var(--fd-shadow-md);
@@ -202,7 +202,7 @@
   gap: 6px;
   margin-bottom: 12px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   font-size: 12px;
   font-weight: 700;
   background: color-mix(in srgb, var(--fd-color-primary) 12%, var(--fd-color-surface));
@@ -227,7 +227,7 @@
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   font-weight: 600;
 }
 
@@ -256,7 +256,7 @@
 }
 .canvas-end {
   width: min(420px, 100%);
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   padding: 24px;
   text-align: center;
 }
@@ -318,7 +318,7 @@
   justify-content: center;
   padding: var(--fd-space-6);
   border: 2px dashed var(--fd-color-border-strong, var(--fd-color-border));
-  border-radius: var(--fd-radius-lg);
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
   text-align: center;
 }
@@ -346,7 +346,7 @@
   grid-template-columns: 280px minmax(0, 1fr);
   width: min(680px, 100%);
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   box-shadow: var(--fd-shadow-lg, 0 24px 48px rgb(8 8 8 / 0.28));

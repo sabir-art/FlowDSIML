@@ -120,7 +120,7 @@
 .mk .st-gen .logo-up .ws-logo {
   width: 64px;
   height: 64px;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   font-size: 26px;
 }
 .mk .st-logo-btn {
@@ -167,7 +167,7 @@
 .mk .st-swatch {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   flex: none;
 }
 .mk .st-pair {

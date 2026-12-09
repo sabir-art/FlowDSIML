@@ -7,7 +7,7 @@
 :root .mk .ed-tool .ai-as-msg .ai-preview {
   margin: 0;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-insp-fill);
 }
 :root .mk .ed-tool .ai-as-msg .ai-preview h4 {
@@ -95,7 +95,7 @@
   display: grid;
   place-items: center;
   height: 44px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: var(--st-bg);
 }
 /* Mini-bulle : un trait de texte et le bouton à la couleur principale */
@@ -161,7 +161,7 @@
   gap: 6px;
   height: 24px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-insp-fill);
   font: 600 12px var(--fd-font-sans);
   color: var(--fd-insp-label);
@@ -184,7 +184,7 @@
   max-width: 86%;
   margin: 0;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   font-size: 13px;
   line-height: 1.45;
 }

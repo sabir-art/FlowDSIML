@@ -80,7 +80,7 @@
 }
 .mk .rte {
   border: 1px solid var(--fd-color-border-strong);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
 }
 .mk .rte:focus-within {
@@ -98,7 +98,7 @@
 .mk .pos-grid .c {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   border: 1px solid var(--fd-color-border-strong);
   background: var(--fd-color-surface);
   cursor: pointer;
@@ -135,7 +135,7 @@
   height: 28px;
   padding: 0;
   border: 1px solid var(--fd-color-border-strong);
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: none;
   flex: none;
   cursor: pointer;
@@ -150,7 +150,7 @@
 .mk .blur-panel .swatch {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   flex: none;
   border: 1px solid var(--fd-color-border);
 }
@@ -163,7 +163,7 @@
   background: var(--fd-color-accent-soft);
   color: var(--fd-color-accent-soft-text);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   white-space: nowrap;
 }
 .mk .sec .help .chip-var {
@@ -192,7 +192,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 22px;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: var(--p-surface, #fff);
   color: var(--p-text, #080808);
   box-shadow: 0 24px 48px rgb(8 8 8 / 0.28);
@@ -218,7 +218,7 @@
 .mk .cfp-input {
   height: 32px;
   border: 1px solid #8793a3;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--p-surface, #fff);
 }
 .mk .cfp-consent {
@@ -233,7 +233,7 @@
   height: 14px;
   margin-top: 1px;
   border: 1.5px solid #8793a3;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
 }
 .mk .cfp-acts {
   display: flex;
@@ -246,7 +246,7 @@
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface);
   cursor: pointer;
 }
@@ -262,7 +262,7 @@
   width: 34px;
   height: 34px;
   flex: none;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   border: 1px solid var(--fd-color-border-strong);
   background: var(--fd-color-surface);
   font: 600 12px var(--fd-font-mono);
@@ -325,7 +325,7 @@
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   border: 1px solid var(--fd-color-border-strong);
   border-bottom-width: 2px;
   background: var(--fd-color-surface);
@@ -361,7 +361,7 @@
 .mk .swatches button {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   border: 1px solid var(--fd-color-border-strong);
   cursor: pointer;
 }

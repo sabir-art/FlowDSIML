@@ -34,7 +34,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: none;
   color: var(--fd-color-text-muted);
   cursor: pointer;
@@ -87,7 +87,7 @@
 .mk .ed-rail__btn {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
 }
 
 .mk .ed-tool {

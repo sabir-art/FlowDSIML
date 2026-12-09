@@ -6,7 +6,7 @@
 }
 .rm .rm-qr {
   flex: none;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   border: 1px solid var(--fd-color-border);
 }
 .rm .rm-text p {
@@ -106,7 +106,7 @@
 .rmp-notes {
   flex: 1;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: #15191f;
 }
 .rmp-notes h2 {
@@ -217,7 +217,7 @@
   gap: 8px;
   margin: 0;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: #2a1e0c;
   color: #f8bb61;
   font-weight: 600;

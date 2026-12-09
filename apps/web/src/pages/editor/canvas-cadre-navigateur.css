@@ -67,7 +67,7 @@
   max-width: 200px;
   height: 28px;
   padding: 0 12px;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--fd-radius-control-sm) var(--fd-radius-control-sm) 0 0;
   color: var(--fd-stone-500);
   font: 500 11px var(--fd-font-sans);
 }

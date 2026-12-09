@@ -33,7 +33,7 @@
 }
 .legal__draft {
   background: var(--fd-color-warning-soft);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   padding: 12px 16px;
   margin: 0 0 24px;
 }

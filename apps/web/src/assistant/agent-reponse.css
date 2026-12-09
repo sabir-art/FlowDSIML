@@ -56,7 +56,7 @@
   margin: 0;
   padding: 6px 10px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   font-size: 12px;
   color: var(--fd-color-text-muted);
 }
@@ -87,7 +87,7 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: var(--fd-radius-sm, 8px);
+  border-radius: var(--fd-radius-control-sm);
   background: none;
   color: var(--fd-color-text-muted);
   cursor: pointer;
@@ -132,7 +132,7 @@
   gap: 6px;
   padding: 9px 11px;
   border: 1px dashed var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
 }
 .ai-as-msg .ai-ag-plan p.ai-ag-plan__head {
   margin: 0;

@@ -20,7 +20,7 @@
   flex-direction: column;
   padding: 0;
   border: 1px solid var(--fd-color-border);
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface);
   box-shadow: none;
   transition: border-color var(--fd-motion-duration-fast, 120ms);
@@ -246,7 +246,7 @@
 .demo-head .menu-trigger {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
 }
 .demo-head .menu-trigger[aria-expanded='true'] {
@@ -256,7 +256,7 @@
 .demo-table .menu-trigger {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
 }
 /* Ligne des étiquettes : toujours 24 px, même vide */
@@ -304,7 +304,7 @@
 .demo-cover-empty .fake {
   position: absolute;
   inset: 14% 10% 0;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--fd-radius-control-sm) var(--fd-radius-control-sm) 0 0;
   background: var(--fd-color-surface);
   box-shadow: 0 4px 12px rgb(8 10 14 / 0.08);
 }
@@ -315,7 +315,7 @@
   left: calc(26% + 12px);
   width: 40%;
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   background: var(--fd-color-border);
 }
 .demo-cover-empty .dot {
@@ -343,7 +343,7 @@
   flex: none;
   width: 40px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   overflow: hidden;
   background: var(--fd-color-surface-sunken);
   border: 1px solid var(--fd-color-border);
@@ -362,7 +362,7 @@
 .dt-bar {
   width: 64px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken);
   overflow: hidden;
 }

@@ -75,7 +75,7 @@
 .presenter .stage {
   position: relative;
   aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   overflow: hidden;
   background: #ffffff;
 }
@@ -131,7 +131,7 @@
 }
 .presenter .pcard {
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   background: #15191f;
 }
 .presenter .pcard h2 {
@@ -155,7 +155,7 @@
 }
 .presenter .next {
   aspect-ratio: 16 / 10;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: #ffffff;
   position: relative;
   overflow: hidden;
@@ -187,7 +187,7 @@
 .presenter kbd {
   justify-self: start;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: #262c35;
   color: #ffffff;
   font: 600 12px var(--fd-font-mono);
@@ -317,7 +317,7 @@
   justify-self: center;
   width: min(1280px, 100%);
   aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  border-radius: var(--fd-radius-overlay);
   overflow: hidden;
   background: #ffffff;
 }

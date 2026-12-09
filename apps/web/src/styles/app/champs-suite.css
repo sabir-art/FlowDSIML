@@ -61,7 +61,7 @@ button.fd-nav__item:hover {
 }
 .fd-pw-meter__bar > span {
   height: 4px;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   background: var(--fd-color-border);
 }
 .fd-pw-meter__label {
@@ -137,7 +137,7 @@ button.fd-nav__item:hover {
   justify-content: center;
   gap: 8px;
   border: 2px dashed var(--fd-color-primary);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
   color: var(--fd-color-text);
   font: 600 14px var(--fd-font-sans);

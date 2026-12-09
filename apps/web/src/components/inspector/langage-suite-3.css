@@ -165,7 +165,7 @@
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background:
     linear-gradient(var(--fd-color-value), var(--fd-color-value)) center / 14px 14px no-repeat,
     linear-gradient(var(--fd-insp-action-line), var(--fd-insp-action-line)) center / 16px 16px no-repeat;

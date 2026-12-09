@@ -1,7 +1,7 @@
 .cfg14 .ctr-logo {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   display: grid;
   place-items: center;
   background: #a3195b;
@@ -52,7 +52,7 @@ img.ctr-logo {
 }
 .pv {
   height: 64px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   position: relative;
   overflow: hidden;
 }
@@ -62,7 +62,7 @@ img.ctr-logo {
   top: 10px;
   width: 46%;
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
 }
 .pv b {
   position: absolute;
@@ -78,7 +78,7 @@ img.ctr-logo {
   top: 10px;
   width: 28%;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
 }
 .pv--workspace {
   background: #f6f7f9;
@@ -222,7 +222,7 @@ img.ctr-logo {
   gap: 8px;
 }
 .pvw .m-c {
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
   overflow: hidden;
@@ -246,7 +246,7 @@ img.ctr-logo {
   margin: 6px 8px 8px;
   width: 46px;
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: #a3195b;
 }
 .pvw .m-empty {
@@ -254,7 +254,7 @@ img.ctr-logo {
   text-align: center;
   font-size: 10px;
   color: #4a5562;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: #ffffff;
 }
 .pvw .frame--dark {

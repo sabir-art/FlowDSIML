@@ -148,7 +148,7 @@
 .col-f .sw {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
   flex: none;
 }
@@ -163,7 +163,7 @@
 }
 .col-f input[type='color'].sw::-webkit-color-swatch {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
 }
 .cfg14 .presets {
   display: grid;
@@ -213,7 +213,7 @@
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
   font-size: 14px;
 }
@@ -279,7 +279,7 @@
   align-items: flex-start;
   padding: 10px 12px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   font-size: 14px;
 }
 .acc label:has(input:checked) {
@@ -305,7 +305,7 @@
   align-items: center;
   height: 20px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
   font-size: 11px;
@@ -318,7 +318,7 @@
   gap: 10px;
   align-items: flex-start;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-warning-soft);
   font-size: 14px;
   color: var(--fd-color-text);
@@ -372,7 +372,7 @@
   position: relative;
   display: block;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   box-shadow: inset 0 0 0 1px var(--fd-color-border-strong);
   cursor: pointer;
 }

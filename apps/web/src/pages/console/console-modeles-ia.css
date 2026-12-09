@@ -37,7 +37,7 @@
   padding: 0;
   list-style: none;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md, 8px);
+  border-radius: var(--fd-radius-surface);
 }
 .console-ai-row {
   display: grid;
@@ -59,7 +59,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text);
   font-weight: 600;
@@ -142,7 +142,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface-sunken);
 }
 .console-ai-empty__ic svg {
@@ -155,7 +155,7 @@
   gap: 8px;
   margin: 0;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-warning-soft);
   color: var(--fd-color-text);
   font-size: 13px;

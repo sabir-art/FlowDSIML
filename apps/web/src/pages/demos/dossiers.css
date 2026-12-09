@@ -107,7 +107,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
   outline: 2px solid transparent;
 }
 .fcol__row.is-over {
@@ -122,7 +122,7 @@
   min-width: 0;
   height: 34px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
   font-size: 14px;
   font-weight: 500;
@@ -217,7 +217,7 @@
   height: 34px;
   margin-top: 6px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   color: var(--fd-color-text-muted);
   font-size: 14px;
   font-weight: 500;

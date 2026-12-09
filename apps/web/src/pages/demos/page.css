@@ -43,7 +43,7 @@
   height: 36px;
   padding: 0 10px;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
   color: var(--fd-color-text-subtle);
   transition:
@@ -83,7 +83,7 @@
   flex: none;
   padding: 0 4px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 4px;
+  border-radius: var(--fd-radius-detail);
   font: 500 12px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
 }
@@ -146,7 +146,7 @@
   /* Chevron à 12 px du bord (bordure de 1 px comprise), règle des listes */
   padding: 0 11px 0 10px;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
   background: var(--fd-color-surface);
   font: 500 13px var(--fd-font-sans);
 }
@@ -211,7 +211,7 @@
 }
 .demos-section .fd-toolbar__reset {
   width: 36px;
-  border-radius: 10px;
+  border-radius: var(--fd-radius-control);
 }
 .demos-wrap .kpi-sc .kpi-trend__v svg {
   width: 16px;
@@ -256,7 +256,7 @@
 .demos-section .fd-empty--page .fd-empty__icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-sunken);
 }
 .demos-section .fd-empty--page .fd-empty__icon svg {
@@ -311,7 +311,7 @@
   justify-content: center;
   gap: 8px;
   border: 2px dashed var(--fd-color-primary);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: color-mix(in srgb, var(--fd-color-primary) 7%, var(--fd-color-surface));
   color: var(--fd-color-text);
   font-weight: 600;
@@ -426,7 +426,7 @@
   }
   .list-sheet {
     width: 100%;
-    border-radius: var(--fd-radius-lg) var(--fd-radius-lg) 0 0;
+    border-radius: var(--fd-radius-overlay) var(--fd-radius-overlay) 0 0;
   }
 }
 
@@ -470,7 +470,7 @@
     margin: auto 0 0;
     border: 1px solid var(--fd-color-border);
     border-bottom: 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--fd-radius-overlay) var(--fd-radius-overlay) 0 0;
   }
 }
 

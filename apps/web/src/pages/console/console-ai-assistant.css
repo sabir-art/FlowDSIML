@@ -11,7 +11,7 @@
   padding: 0;
   list-style: none;
   border: 1px solid var(--fd-color-border);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
 }
 .console-ai-asrow {
   display: grid;
@@ -130,7 +130,7 @@
 .console-ai-pv {
   padding: 6px;
   border: 1px solid var(--fd-color-border);
-  border-radius: 12px;
+  border-radius: var(--fd-radius-surface);
   background: var(--fd-color-surface-raised, var(--fd-color-surface));
   box-shadow: var(--fd-shadow-md);
 }
@@ -147,7 +147,7 @@
   align-items: center;
   gap: 10px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   font-size: 13px;
 }
 .console-ai-pv__i.is-on {
@@ -166,7 +166,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   background: var(--fd-color-primary-soft);
   color: var(--fd-color-primary);
 }

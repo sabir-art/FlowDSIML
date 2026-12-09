@@ -37,7 +37,7 @@
   position: absolute;
   top: 50%;
   padding: var(--fd-space-1) var(--fd-space-2);
-  border-radius: var(--fd-radius-sm);
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface);
   color: var(--fd-color-text);
   box-shadow: var(--fd-shadow-sm);

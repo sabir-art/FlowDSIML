@@ -23,7 +23,7 @@
   position: absolute;
   z-index: 3;
   border: 2px dashed #2897d5;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-tag);
   pointer-events: none;
 }
 .cap-field-mark.is-playing {
@@ -37,7 +37,7 @@
   gap: 6px;
   max-width: 280px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: #141311;
   color: #fff;
   font: 600 11px/1.5 var(--fd-font-sans);
@@ -122,7 +122,7 @@
   bottom: 8px;
   right: 6px;
   width: 8px;
-  border-radius: 99px;
+  border-radius: var(--fd-radius-round);
   background: rgb(20 19 17 / 18%);
   pointer-events: none;
 }
@@ -132,7 +132,7 @@
   left: 0;
   right: 0;
   min-height: 10px;
-  border-radius: 99px;
+  border-radius: var(--fd-radius-round);
 }
 .cap-scrollbar-from {
   border: 1px dashed #141311;
@@ -148,7 +148,7 @@
   top: 50%;
   transform: translateY(-50%);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: #141311;
   color: #fff;
   font: 600 11px/1.5 var(--fd-font-sans);

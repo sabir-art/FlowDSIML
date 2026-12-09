@@ -43,7 +43,7 @@
   gap: 6px;
   padding: 10px;
   border: 1px solid var(--fd-color-border);
-  border-radius: var(--fd-radius-md);
+  border-radius: var(--fd-radius-surface);
 }
 .ab-card--lead {
   padding: 9px;
