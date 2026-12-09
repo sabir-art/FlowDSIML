@@ -1955,3 +1955,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Lecture seule** : aucun droit par démo n'existe (rôle de l'espace) ; les démos archivées sont listées en
   « Lecture seule », non sélectionnables, en attendant l'arbitrage UX demandé le 09/12.
 - **Chapitres et formulaire** des étapes copiées ne suivent pas (ils appartiennent à l'autre démo), comme pour « Coller ».
+
+## 09/12 · Éditeur P1-1, « Télécharger la capture »
+
+- **Même gravure que la publication** (`burnStep` de `lib/publish.ts`, sortie PNG ajoutée) : flous, pavés et aplats
+  dans les pixels, positions ramenées dans l'image entière en cas de recadrage. Le fichier est la capture entière.
+- **Images ajoutées (calques)** : non dessinées, la spec ne demande que la capture et ses flous.
+- **Ordre du menu ⋯** : « Remplacer la capture… » rejoint « Télécharger la capture » après « Dupliquer », comme la
+  maquette menu-etape (il était plus haut).
