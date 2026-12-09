@@ -206,6 +206,18 @@ Dans un groupe (§11.3), c'est le groupe qui prend le fond teinté et la bordure
   - **case et radio** (cochées ou non) et **interrupteur** (activé ou non), pour qu'une même famille ait un seul focus ;
   - **élément sélectionné** : `aria-pressed`, `aria-checked`, `aria-selected` à `true` ou `aria-current` (onglets de statut, bascule Grille / Liste, étape sélectionnée de l'éditeur). L'état sélectionné ne doit jamais effacer l'indicateur de focus.
   - L'anneau n'est jamais coupé : un parent en `overflow: hidden` laisse 4 px de marge, sinon le contrôle passe au trait intérieur de 2 px en couleur de surface.
+  - **Carte de choix** (la carte porte un radio ou une case masqués, comme « Type de contenu » ou « Type de centre ») : elle fait partie de la famille radio. L'anneau va donc sur la carte (`label:has(input:focus-visible)`), et sa bordure de repos et son fond de sélection restent.
+- **Passage canevas du 09/12 (36 cas restants de l'audit clavier)** :
+  - **Surface à aspect fixe.** Certaines surfaces ne suivent pas le thème : le lecteur et la bulle sont toujours clairs, le Présentateur est toujours sombre, la scène de l'aperçu PDF est toujours grise (#5B6670). Une telle surface redéfinit `--fd-color-focus` pour elle-même, jamais par `!important` :
+    - surface claire : `prune-600` #A3195B ;
+    - surface sombre : `prune-300` #CF86A9 ;
+    - scène grise : blanc, à 5,9:1.
+    Le focus a ainsi la couleur de la surface, quel que soit le thème de l'app. Dans mockup.css, c'est `[data-focus-scope]`.
+  - **Objet posé sur une capture** (zone cliquable, zone de flou, poignée de recadrage) :
+    - La capture peut être de n'importe quelle couleur. L'objet prend donc un liseré de 2 px en couleur de surface, puis un anneau de 2 px en couleur de focus, en `box-shadow`. Sur toute capture, l'un des deux contraste à 3:1 au moins.
+    - Une zone garde en plus son trait intérieur de 2 px, ce qui distingue le focus de la sélection.
+    - Le cadre de la capture ne coupe jamais l'objet ni son anneau. Une poignée sur le bord rentre dans le cadre.
+    - Dans mockup.css, c'est `.on-canvas`. Le hotspot suit déjà ce modèle (audit n° 8).
 - **Bouton secondaire et onglet** : c'est **leur propre bordure** qui passe en prune, sur 2 px (`border-color: primary` + `box-shadow: inset 0 0 0 1px primary`). Rien n'est ajouté à l'extérieur. Un onglet sans bordure au repos garde une bordure transparente de 1 px, pour ne pas bouger au focus.
   - Indicateur : prune sur blanc à 7,4:1 ; contre la bordure grise au repos, 2,4:1.
 - ~~**Bouton primaire** (fond prune), **décision du chef du 21/11**~~ : remplacé par l'amendement du 09/12 ci-dessus. Historique :
