@@ -1156,6 +1156,8 @@
       "done_other": "{{count}} steps added.",
       "relinked_one": "{{count}} path link now goes to the next step.",
       "relinked_other": "{{count}} path links now go to the next step.",
+      "inert_one": "{{count}} live page is copied as a still image.",
+      "inert_other": "{{count}} live pages are copied as still images.",
       "noSteps": "No steps",
       "archived": "Archived"
     },

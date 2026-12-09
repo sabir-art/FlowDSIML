@@ -33,6 +33,8 @@ export interface CopyResult {
   hotspots: HotspotRow[];
   /** Liens de la suite du parcours repassés à « Étape suivante ». */
   relinked: number;
+  /** Pages vivantes (Sandbox v2) copiées en image fixe : l'enregistrement vivant ne suit pas. */
+  inert: number;
 }
 
 const FILES = [
@@ -117,7 +119,8 @@ export async function copySteps(
       if (hs.error || !hs.data) throw hs.error ?? new Error('insert');
       made = hs.data;
     }
-    return { steps: st.data as StepRow[], hotspots: made as HotspotRow[], relinked };
+    const inert = src.steps.filter((s) => !!s.html_live_path).length;
+    return { steps: st.data as StepRow[], hotspots: made as HotspotRow[], relinked, inert };
   } catch (e) {
     await undo();
     throw e;
