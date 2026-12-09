@@ -55,7 +55,9 @@ const measure = (bar) =>
       ];
       d.tables.demos[0].folder_id = 'f-long';
     });
-    const bar = page.locator('.demos-section .list-toolbar');
+    // La vraie barre : ni celle du squelette de chargement (section data-skeleton, dans <main>), ni celle de sa
+    // copie qui s'efface en fondu (aria-hidden, posée dans le corps) ; sous la charge de la CI, les deux existent
+    const bar = page.locator('main .demos-section:not([data-skeleton]) .list-toolbar');
     await bar.waitFor();
     let m = await measure(bar);
     ok(
@@ -98,7 +100,7 @@ const measure = (bar) =>
 
     for (const w of [1024, 390]) {
       const p = await open('/#/', w);
-      await p.locator('.demos-section .list-toolbar').first().waitFor();
+      await p.locator('main .demos-section:not([data-skeleton]) .list-toolbar').waitFor();
       await p.waitForTimeout(300);
       ok(await noHScroll(p), `Démos ${w} px : pas de défilement horizontal`);
       if (w === 390) {
