@@ -894,6 +894,21 @@ async function install(page, state = seed()) {
     if (p.startsWith('/rest/v1/rpc/')) {
       const fn = p.split('/').pop();
       const a = body || {};
+      // AGENT-01 C1 : corbeille des étapes (supprimées = hors de la table lue, restaurables)
+      if (fn === 'soft_delete_steps') {
+        state.trash = state.trash || [];
+        const gone = (t.steps || []).filter((x) => (a.p_steps || []).includes(x.id));
+        t.steps = (t.steps || []).filter((x) => !gone.includes(x));
+        state.trash.push(...gone.map((x) => ({ ...x, deleted_at: new Date().toISOString() })));
+        return json(route, 200, gone.length);
+      }
+      if (fn === 'restore_step') {
+        const i = (state.trash || []).findIndex((x) => x.id === a.p_step);
+        if (i < 0) return json(route, 200, false);
+        const [back] = state.trash.splice(i, 1);
+        t.steps.push({ ...back, deleted_at: null });
+        return json(route, 200, true);
+      }
       // Calculs partagés par plusieurs RPC (dont dashboard_home, L32)
       const listMembers = () => {
         // Annuaire facultatif (maquette) : membres de t.members avec nom et email
