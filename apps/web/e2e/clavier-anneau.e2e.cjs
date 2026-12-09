@@ -125,6 +125,16 @@ function check(i) {
       const s = APP_PAGES.find((p) => p.name === name);
       const r = await appPage(b, s, theme, async (p) => {
         await p.keyboard.press('Shift'); // modalité clavier : :focus-visible
+        // L'écran peut finir de se rendre sous la charge : on attend que ses contrôles soient là
+        await p
+          .waitForFunction(
+            () =>
+              document.querySelectorAll("input[type='checkbox'], input[type='radio'], [aria-current], button")
+                .length > 3,
+            null,
+            { timeout: 10000 },
+          )
+          .catch(() => {});
         const n = await p.evaluate(mark);
         const bad = [];
         for (let i = 0; i < n; i++) {
@@ -147,7 +157,7 @@ function check(i) {
         ['Notifications (paramètres)', '.fd-switch input:checked', 'interrupteur'],
         ['Démos', '.fd-btn--primary', 'primaire'],
         ['Démos', "[aria-checked='true'], [aria-pressed='true'], [aria-selected='true']", 'selection'],
-        ['Éditeur', '.fd-btn--primary, .fd-btn--accent', 'publier'],
+        ['Éditeur', '.ed-publish .fd-btn--primary:visible, .ed-publish button:visible', 'publier'],
         ['Présentateur', '.pri', 'suivante'],
       ])
         await appPage(
