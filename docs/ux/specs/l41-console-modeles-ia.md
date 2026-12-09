@@ -74,7 +74,7 @@ C'est une carte en deux colonnes : la liste et les règles d'« Auto » à gauch
   - Aide : « Sans effort choisi (assistant actuel, avant l'agent), Auto applique la règle Équilibré. » puis la phrase existante : « Chaque réponse indique le réglage choisi (« Auto » ou le nom du modèle), jamais le modèle utilisé en coulisse. »
   - Un modèle de règle qui n'est plus proposé garde sa valeur, avec la bordure orange et « Non proposé : Auto utilise {{model}} » (motif existant), compté dans le bandeau d'attention.
   - Les anciennes règles « Demandes courtes » et « Analyse de toute la démo, traduction » ne sont plus affichées.
-- **Aperçu** : le menu « Modèle et effort » tel que les utilisateurs le voient : section Modèle (Auto, « Choisit le modèle selon l'effort », puis les modèles proposés), section Effort (Rapide, Équilibré coché par défaut, Approfondi). Il se met à jour en direct. Noms des modèles génériques tant que la question 4 d'AGENT-01 est en attente.
+- **Aperçu** : le menu « Modèle et effort » tel que les utilisateurs le voient : section Modèle (Auto, « Choisit le modèle selon l'effort », puis les modèles proposés), section Effort (Rapide, Équilibré coché par défaut, Approfondi). Il se met à jour en direct. Les modèles portent leur vrai nom avec l'aide du menu de l'assistant (« Claude Sonnet · Pour la plupart des textes »), selon la réponse du client à la question 4 d'AGENT-01 (08/12). Note sous l'aperçu : « Tel que les membres de l'espace le voient dans l'assistant. » (EN « As members of the workspace see it in the assistant. »).
 - Il faut au moins un modèle coché. Décocher le dernier est refusé, avec l'aide « Gardez au moins un modèle. »
 
 ## 5. Côté espace client : Paramètres › Assistance IA
