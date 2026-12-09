@@ -15,6 +15,7 @@ import {
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
+import { Sk } from '../../components/Skeleton';
 import { AiModelsSection } from './AiModelsSection';
 import '../../assistant/ai.css';
 
@@ -97,31 +98,46 @@ export function AiSettings() {
             {t('ai.settings.loadError')}
           </p>
         )}
-        <div className="stg-row stg-row--inline">
-          <div className="stg-text" data-gap-exempt="">
-            <div className="stg-lab" id="ai-sw">
-              {t('ai.settings.switch')}
+        {/* ERR-01 §1.4 : jamais d'interrupteur sans statut lu (il paraîtrait « désactivé ») ; squelette pendant
+            la lecture, message d'échec seul ensuite */}
+        {!status && !error && (
+          <div className="stg-row stg-row--inline" data-skeleton="">
+            <div className="stg-text" data-gap-exempt="">
+              <Sk w="40%" h={14} />
+              <Sk w="70%" h={12} />
             </div>
-            <div className="stg-help ai-notice" id="ai-sw-help">
-              {t('ai.settings.notice')}
-              {!manage && status && <> {t('ai.settings.readOnly')}</>}
+            <div className="stg-ctl">
+              <Sk w={36} h={20} />
             </div>
           </div>
-          <div className="stg-ctl">
-            <label className="fd-switch">
-              <input
-                type="checkbox"
-                role="switch"
-                aria-labelledby="ai-sw"
-                aria-describedby="ai-sw-help"
-                checked={!!status?.enabled}
-                disabled={!manage || busy || !status}
-                onChange={(e) => void onSwitch(e.target.checked)}
-              />
-              <span className="fd-switch__track" aria-hidden="true" />
-            </label>
+        )}
+        {status && (
+          <div className="stg-row stg-row--inline">
+            <div className="stg-text" data-gap-exempt="">
+              <div className="stg-lab" id="ai-sw">
+                {t('ai.settings.switch')}
+              </div>
+              <div className="stg-help ai-notice" id="ai-sw-help">
+                {t('ai.settings.notice')}
+                {!manage && status && <> {t('ai.settings.readOnly')}</>}
+              </div>
+            </div>
+            <div className="stg-ctl">
+              <label className="fd-switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-labelledby="ai-sw"
+                  aria-describedby="ai-sw-help"
+                  checked={!!status?.enabled}
+                  disabled={!manage || busy || !status}
+                  onChange={(e) => void onSwitch(e.target.checked)}
+                />
+                <span className="fd-switch__track" aria-hidden="true" />
+              </label>
+            </div>
           </div>
-        </div>
+        )}
         {failed && (
           <p className="stg-error ai-error" role="alert">
             <CircleAlert size={16} aria-hidden="true" />
