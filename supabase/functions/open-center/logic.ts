@@ -51,6 +51,10 @@ export async function openCenter(text: string, deps: Deps): Promise<Reply> {
   } catch {
     return { status: 400, body: { error: 'bad_json' } };
   }
+  // Corps valide mais pas un objet (null, nombre, texte, liste) : refusé comme un JSON invalide, comme
+  // open-demo (« null » faisait lever une exception, donc une erreur 500)
+  if (!body || typeof body !== 'object' || Array.isArray(body))
+    return { status: 400, body: { error: 'bad_json' } };
   const notFound = async (): Promise<Reply> => {
     await deps.pause();
     return { status: 200, body: { status: 'not_found' } };

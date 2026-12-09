@@ -46,6 +46,14 @@ describe('open-center', () => {
     }
   });
 
+  it('corps JSON qui n’est pas un objet (null, nombre, texte, liste) : 400 bad_json, rien n’est demandé', async () => {
+    for (const text of ['null', '42', '"centre"', '[]']) {
+      const d = deps({ status: 'ok' });
+      expect(await openCenter(text, d)).toEqual({ status: 400, body: { error: 'bad_json' } });
+      expect(d.gate).not.toHaveBeenCalled();
+    }
+  });
+
   it('mot de passe requis : délai minimal, aucun contenu ni signature', async () => {
     const d = deps({ status: 'password_required', title: 'Centre' });
     const r = await openCenter('{"slug":"ml-exemple"}', d);
