@@ -55,6 +55,11 @@ export const UI_PATHS: Readonly<Record<string, readonly UiStep[]>> = {
     { where: 'demoTabs', label: 'analytics.visitorsShort' },
     { where: 'pageActions', label: 'analytics.exportCsv' },
   ],
+  // Liens de partage : Partager › Liens personnalisés
+  'share.links': [
+    { where: 'editorHeader', label: 'editor.share' },
+    { where: 'shareTabs', label: 'share.tab.perso' },
+  ],
   'share.invite': [
     { where: 'editorHeader', label: 'editor.share' },
     { where: 'shareTabs', label: 'share.tab.access' },

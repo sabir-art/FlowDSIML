@@ -92,6 +92,10 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'delete_hotspots',
   'delete_chapter',
   'delete_questions',
+  // C3 : accès (le mot de passe est tapé par la personne dans la fenêtre, jamais vu par l'assistant)
+  'set_access_mode',
+  'set_allowed_domains',
+  'set_password',
   // C2 : publication (parcours du bouton « Publier » de l'éditeur, avec son avertissement RGPD)
   'publish_demo',
   'unpublish_demo',
@@ -837,13 +841,15 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'C',
     status: 'ready',
     description: 'Mode d’accès de la démo.',
-    schema: obj({ mode: { type: 'string', enum: ['public', 'password', 'domain', 'private'] } }, ['mode']),
+    // Modes réels de demo_access ; « invite » (adresses invitées, e-mail) et « token » (intégration) restent hors agent
+    schema: obj({ mode: { type: 'string', enum: ['link', 'password', 'domain'] } }, ['mode']),
   }),
   tool({
     name: 'create_share_link',
     zone: 'share',
     base: 'C',
-    status: 'ready',
+    status: 'later',
+    path: 'share.links',
     description: 'Crée un lien de partage.',
     schema: obj({ label: text('Nom du lien', 80) }),
   }),
@@ -851,7 +857,8 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'revoke_share_link',
     zone: 'share',
     base: 'C',
-    status: 'ready',
+    status: 'later',
+    path: 'share.links',
     description: 'Révoque un lien de partage.',
     schema: obj({ link: id('lien') }, ['link']),
   }),
