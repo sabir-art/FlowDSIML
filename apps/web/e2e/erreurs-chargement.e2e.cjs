@@ -39,6 +39,11 @@ const READS = {
   tags: /\/rest\/v1\/tags\?/,
   keys: /\/rest\/v1\/api_keys\?/,
   members: /\/rest\/v1\/rpc\/list_members/,
+  analytics: /\/rest\/v1\/rpc\/workspace_analytics/,
+  leads: /\/rest\/v1\/rpc\/workspace_leads/,
+  media: /\/rest\/v1\/media_files\?/,
+  center: /\/rest\/v1\/training_centers\?/,
+  paths: /\/rest\/v1\/paths\?/,
 };
 
 /**
@@ -332,6 +337,82 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     ok(
       back && after.every((s) => s !== 'true'),
       `${l.name} : « Réessayer » relit la liste, création de nouveau possible`,
+    );
+    await ctx.close();
+  }
+
+  // ===== Analytics, Leads, Médiathèque, Centre en échec =====
+  const PAGES = [
+    {
+      name: 'Analytics (vue d’ensemble)',
+      route: '/analytics',
+      read: 'analytics',
+      empty: 'Pas encore de données sur la période',
+      keep: 'Période',
+    },
+    {
+      name: 'Analytics › Leads',
+      route: '/analytics?tab=leads',
+      read: 'leads',
+      empty: 'Aucun lead pour l’instant',
+    },
+    {
+      name: 'Médiathèque',
+      route: '/media',
+      read: 'media',
+      empty: 'La médiathèque est vide',
+      active: 'Importer…',
+    },
+    {
+      name: 'Centre (centre non lu)',
+      route: '/center',
+      read: 'center',
+      empty: 'Formations visibles',
+      prepare: seedCenterTables,
+      noControls: true,
+    },
+    {
+      name: 'Centre › Formations visibles',
+      route: '/center',
+      read: 'paths',
+      empty: 'Aucune formation à afficher',
+      prepare: seedCenterTables,
+      card: 'Formations visibles',
+    },
+  ];
+  for (const c of PAGES) {
+    const { ctx, p, ctl } = await open(b, c.route, { fail: [c.read], prepare: c.prepare });
+    const zone = c.card
+      ? p.locator('section.fd-card').filter({ has: p.getByRole('heading', { name: c.card }) })
+      : p.locator('main');
+    const alert = zone.getByRole('alert').filter({ hasText: 'Impossible de charger cette page' });
+    const shown = await alert.waitFor({ timeout: 8000 }).then(
+      () => true,
+      () => false,
+    );
+    const text = await p.locator('main').innerText();
+    const extra = {
+      keep: c.keep ? (await p.getByRole('radiogroup', { name: c.keep }).count()) > 0 : true,
+      active: c.active ? await p.getByRole('button', { name: c.active }).first().isEnabled() : true,
+      controls: c.noControls ? await p.locator('main input, main textarea, main select').count() : 0,
+    };
+    ok(
+      shown &&
+        !text.includes(c.empty) &&
+        !text.toLowerCase().includes(RAW) &&
+        extra.keep &&
+        extra.active &&
+        extra.controls === 0,
+      `${c.name} : en échec, LoadError à la place de l’état vide (${JSON.stringify({ shown, ...extra })})`,
+    );
+    ctl.fail.delete(c.read);
+    if (shown) await alert.getByRole('button', { name: 'Réessayer' }).click();
+    ok(
+      await alert.waitFor({ state: 'detached', timeout: 8000 }).then(
+        () => true,
+        () => false,
+      ),
+      `${c.name} : « Réessayer » relit et affiche le contenu`,
     );
     await ctx.close();
   }
