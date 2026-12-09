@@ -287,18 +287,18 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'check_demo',
     zone: 'editor.links',
     base: 'L',
-    status: 'later',
-    path: 'editor.publish',
-    description: '« Vérifier » : liens morts, étapes inaccessibles.',
+    status: 'ready',
+    description:
+      '« Vérifier » : les contrôles du bouton « Publier » (blocage éventuel, points à compléter, étapes inaccessibles).',
     schema: none,
   }),
   tool({
     name: 'get_publish_diff',
     zone: 'publish',
     base: 'L',
-    status: 'later',
-    path: 'editor.publish',
-    description: 'Différences avec la version en ligne.',
+    status: 'ready',
+    description:
+      'Différences avec la version en ligne : étapes ajoutées, retirées, modifiées, ordre, titre (published: false si jamais publiée).',
     schema: none,
   }),
   tool({
