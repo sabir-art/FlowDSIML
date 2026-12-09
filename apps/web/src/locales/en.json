@@ -4364,6 +4364,7 @@
     "slug_taken": "This address is already taken.",
     "slug_invalid": "3 to 48 characters: lowercase letters, digits and hyphens, no hyphen at the start or end.",
     "slug_checking": "Checking the address…",
+    "slugCheckError": "Availability couldn’t be checked. Try again.",
     "indexable": "Visible in search engines",
     "indexableHelp": "Off by default: the page is only found through its link.",
     "identity": "Identity",
