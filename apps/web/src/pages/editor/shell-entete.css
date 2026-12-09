@@ -149,10 +149,12 @@
     gap: 8px;
   }
 }
-/* Actions de droite : boutons de 36 px en 13 px ; icônes de 32 px */
+/* Actions de droite : boutons de 36 px en 13 px ; icônes de 32 px. À 36 px, rayon de contrôle (RADIUS-01 :
+   « Partager » en .btn-sm à côté de « Publier ») */
 .mk .ed-bar__r :is(.btn, .fd-btn):not(.btn-icon, .fd-btn--icon, .menu-trigger) {
   height: 36px;
   min-height: 36px;
+  border-radius: var(--fd-radius-control);
   padding: 0 14px;
   font-size: 13px;
 }
