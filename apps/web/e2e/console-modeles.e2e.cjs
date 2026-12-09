@@ -52,7 +52,8 @@ const GOOD2 = 'sk-fictive-bonne-000333';
   {
     const { ctx, p } = await open(seed());
     await p.goto(`${APP}/#/console/modeles`);
-    await p.waitForTimeout(800);
+    // La redirection suit la lecture du profil : on l'attend (10 s au plus) au lieu d'un délai fixe
+    await p.waitForURL((u) => !/console/.test(u.hash), { timeout: 10000 }).catch(() => {});
     ok(!/console/.test(p.url()), `client : #/console/modeles renvoie à l’accueil (${p.url().split('#')[1]})`);
     await ctx.close();
   }
