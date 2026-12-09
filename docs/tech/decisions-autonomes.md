@@ -1899,3 +1899,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Différences** : comparaison du brouillon au manifeste de la version en ligne (`demo_versions`), par identifiant
   d'étape et de bulle : étapes ajoutées, retirées, modifiées (titre, texte, bulles, voix off), ordre, titre de la démo.
   Les réglages (thème, voix, accès) ne sont pas comparés : leur forme diffère entre le brouillon et le manifeste.
+
+## 09/12 · AGENT-01 C4, fichiers d'une voix annulée
+
+- « Tout annuler » est définitif (la modification quitte l'historique d'annulation de l'éditeur) : la voix générée est
+  retirée du stockage aussitôt, seulement pour les étapes dont l'ancien audio est revenu. Une étape changée depuis par
+  la personne garde son fichier. L'ancien audio n'est jamais retiré.
