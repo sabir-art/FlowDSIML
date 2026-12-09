@@ -44,11 +44,30 @@ import { GIVE_UP_AFTER, createSaveQueue, type SaveState } from './saveQueue';
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
 type Patch = Record<string, unknown>;
 /** L12 : modification annulable (valeurs avant / après des seuls champs modifiés). */
-type Change = { table: 'demos' | 'steps' | 'hotspots'; id: string; before: Patch; after: Patch };
+type Change = { table: 'demos' | 'steps' | 'hotspots' | 'chapters'; id: string; before: Patch; after: Patch };
 /** `tag` : carte de l'assistant qui a fait la modification (AGENT-01 A3a), pour que Ctrl + Z mette sa carte à jour. */
 type HistoryEntry = { changes: Change[]; key: string | null; at: number; tag?: string };
 /** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
-export type AgentChange = { table: 'steps' | 'hotspots'; id: string; before: Patch; after: Patch };
+export type AgentChange = {
+  table: 'steps' | 'hotspots' | 'chapters';
+  id: string;
+  before: Patch;
+  after: Patch;
+};
+/**
+ * Action de structure de l'assistant (A3b) : étape de texte ajoutée, étapes déplacées, chapitre créé. Même forme que
+ * `StructOp` de assistant/agentStructure.ts (l'éditeur ne dépend pas de l'assistant).
+ */
+export type AgentStructOp =
+  | { op: 'add_step'; at: number; title: string; body: string; created?: string }
+  | { op: 'move_steps'; before: string[]; after: string[] }
+  | {
+      op: 'add_chapter';
+      title: string;
+      steps: string[];
+      previous: Record<string, string | null>;
+      created?: string;
+    };
 /** Saisies successives d'un même champ fusionnées en une seule étape d'annulation. */
 const COALESCE_MS = 1500;
 
@@ -269,6 +288,8 @@ export function useDemoEditor(demoId: string) {
       if (table === 'steps') setSteps((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
       if (table === 'hotspots')
         setHotspots((list) => list.map((h) => (h.id === id ? { ...h, ...patch } : h)));
+      if (table === 'chapters')
+        setChapters((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
       queue(table, id, patch);
     };
     const record = (table: Change['table'], id: string, row: Patch | undefined, patch: Patch) => {
@@ -365,9 +386,90 @@ export function useDemoEditor(demoId: string) {
       },
       /** Valeurs actuelles d'une ligne (conflits de l'annulation). */
       agentRow(table: AgentChange['table'], id: string): Patch | undefined {
-        return (table === 'steps' ? steps.find((s) => s.id === id) : hotspots.find((h) => h.id === id)) as
-          Patch | undefined;
+        const list: Patch[] = table === 'steps' ? steps : table === 'hotspots' ? hotspots : chapters;
+        return list.find((r) => r.id === id);
       },
+      /**
+       * Fait une action de structure de l'assistant (A3b), sans sélectionner ni faire défiler : rend l'action complétée
+       * (`created` : identifiant de la ligne créée) et l'état de l'enregistrement ; undefined si elle a échoué.
+       */
+      agentStruct: (op: AgentStructOp) =>
+        run(async (): Promise<{ op: AgentStructOp; saved: boolean; order: string[] }> => {
+          const saved = await flush();
+          if (op.op === 'add_step') {
+            const { data, error } = await insertStepRow({
+              demo_id: demoId,
+              workspace_id: demo!.workspace_id,
+              kind: 'text',
+              title: op.title,
+              body: op.body,
+              position: op.at,
+            });
+            if (error) throw error;
+            const next = [...steps];
+            next.splice(op.at, 0, data);
+            await persistOrder(next);
+            return { op: { ...op, created: data.id }, saved, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'move_steps') {
+            const next = op.after.flatMap((id) => steps.filter((s) => s.id === id));
+            await persistOrder(next);
+            return { op, saved, order: next.map((x) => x.id) };
+          }
+          const { data, error } = await insertChapterRow({
+            demo_id: demoId,
+            workspace_id: demo!.workspace_id,
+            title: op.title,
+            position: chapters.length,
+          });
+          if (error) throw error;
+          setChapters((l) => [...l, data]);
+          for (const id of op.steps) apply('steps', id, { chapter_id: data.id });
+          return {
+            op: { ...op, created: data.id },
+            saved: (await flush()) && saved,
+            order: steps.map((x) => x.id),
+          };
+        }),
+      /**
+       * Annule une action de structure de l'assistant. Rien de ce que la personne a changé depuis n'est défait : une
+       * étape ajoutée puis modifiée est gardée, un ordre changé depuis n'est pas remis. Rend le nombre d'éléments gardés.
+       */
+      agentStructUndo: (op: AgentStructOp) =>
+        run(async (): Promise<{ kept: number; order: string[] }> => {
+          await flush();
+          const ids = steps.map((x) => x.id);
+          if (op.op === 'add_step') {
+            const s = steps.find((x) => x.id === op.created);
+            if (!s) return { kept: 0, order: ids };
+            if (s.title !== op.title || (s.body ?? '') !== op.body) return { kept: 1, order: ids };
+            const { error } = await deleteStepRow(s.id);
+            if (error) throw error;
+            setHotspots((l) => l.filter((h) => h.step_id !== s.id));
+            const next = steps.filter((x) => x.id !== s.id);
+            await persistOrder(next);
+            return { kept: 0, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'move_steps') {
+            if (ids.join() !== op.after.join()) return { kept: 1, order: ids };
+            const next = op.before.flatMap((id) => steps.filter((x) => x.id === id));
+            await persistOrder(next);
+            return { kept: 0, order: next.map((x) => x.id) };
+          }
+          let kept = 0;
+          for (const id of op.steps) {
+            const s = steps.find((x) => x.id === id);
+            if (s && s.chapter_id === op.created) apply('steps', id, { chapter_id: op.previous[id] ?? null });
+            else kept++;
+          }
+          await flush();
+          if (op.created) {
+            const { error } = await deleteChapterRow(op.created);
+            if (error) throw error;
+            setChapters((l) => l.filter((c) => c.id !== op.created));
+          }
+          return { kept, order: ids };
+        }),
       /** « Réessayer » d'une carte « Non enregistré » : renvoie les écritures restées dans la file. */
       agentRetry: () => flush(),
       /** Le panneau de l'assistant suit Ctrl + Z / Ctrl + Maj + Z de ses modifications (null : plus de suivi). */
