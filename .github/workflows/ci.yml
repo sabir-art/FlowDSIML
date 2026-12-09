@@ -744,6 +744,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-publication.e2e.cjs | tee /tmp/e2e-agent-publication.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-publication.log
+      - name: Accès par l'agent AGENT-01 C3 (mot de passe tapé par la personne, jamais envoyé à l'agent ; mode, domaines)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-acces.e2e.cjs | tee /tmp/e2e-agent-acces.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-acces.log
       - name: Largeur du panneau de l'assistant AGENT-01 A1b (poignée, clavier, 1 440, 1 280 et 1 024 px)
         if: always()
         run: |
