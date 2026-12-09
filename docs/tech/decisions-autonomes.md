@@ -2141,4 +2141,4 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   effet (le jeton d'une demande anonyme est déjà ignoré par la logique) et une bloquée par le contrôle de types.
 - **track** : pas de test HTTP en plus ; `logic_test.ts` couvre déjà la requête de bout en bout (méthode, plafond,
   IP, pays, refus de la base), et `index.ts` ne fait que brancher la base.
-- **access-email, corps `null`** : même défaut qu'open-center (exception, erreur 500). Signalé au chef, pas corrigé.
+- **access-email, corps `null`** : même défaut qu'open-center (exception, erreur 500). Signalé au chef, puis corrigé avec son accord (400 `bad_json`).
