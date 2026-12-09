@@ -10,7 +10,7 @@ import {
   domainOk,
   htmlCaptureChanged,
   normalizeDomain,
-  useHtmlCapture,
+  useHtmlCaptureLoad,
   type HtmlCapture,
   type HtmlCaptureMode,
 } from '../../../lib/htmlCapture';
@@ -18,6 +18,7 @@ import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { useToast } from '../../../components/Toast';
 import { HtmlCaptureNotice } from '../../../components/HtmlCaptureNotice';
 import { useSavePart } from './saveParts';
+import { SectionLoad } from './SectionLoad';
 
 const MODES: HtmlCaptureMode[] = ['allowed', 'domains', 'disabled'];
 
@@ -29,10 +30,25 @@ const MODES: HtmlCaptureMode[] = ['allowed', 'domains', 'disabled'];
  */
 export function HtmlCaptureCard() {
   const { t } = useTranslation();
+  const { current } = useWorkspace();
+  // ERR-01 §1.2 : le formulaire n'est rendu que sur la valeur lue (squelette, puis LoadError en échec)
+  const { value, failed, retry } = useHtmlCaptureLoad(current!.id);
+  if (value) return <HtmlCaptureForm saved={value} />;
+  return (
+    <SectionLoad
+      title={t('htmlCapture.title')}
+      help={t('htmlCapture.help')}
+      failed={failed}
+      onRetry={retry}
+    />
+  );
+}
+
+function HtmlCaptureForm({ saved }: { saved: HtmlCapture }) {
+  const { t } = useTranslation();
   const toast = useToast();
   const { current, can } = useWorkspace();
   const ws = current!;
-  const saved = useHtmlCapture(ws.id);
   const [draft, setDraft] = useState<HtmlCapture>(saved);
   const [input, setInput] = useState('');
   const [inputErr, setInputErr] = useState<string | null>(null);

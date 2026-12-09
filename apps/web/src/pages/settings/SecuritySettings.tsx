@@ -55,7 +55,8 @@ export function SecuritySettings() {
       legacy={false}
       pending={can('workspace.settings') && parts.dirty}
       actions={
-        can('workspace.settings') ? (
+        // ERR-01 §1.2 : jamais rendus tant qu'aucune section n'est chargée
+        can('workspace.settings') && parts.ready ? (
           <>
             {/* Inactifs sans changement : rien à annuler ni à enregistrer */}
             <Button onClick={parts.resetAll} disabled={parts.busy || !parts.dirty}>

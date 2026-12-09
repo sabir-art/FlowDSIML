@@ -32,7 +32,14 @@ function fetchRules(wsId: string): Promise<ShareRules> {
         .select('modes, max_link_days, publish_role, exports_allowed')
         .eq('workspace_id', wsId)
         .maybeSingle(),
-    ).then(({ data }) => (data ? { ...DEFAULT_RULES, ...(data as ShareRules) } : DEFAULT_RULES));
+    ).then(({ data, error }) => {
+      // ERR-01 : un échec n'est pas une absence de règles ; il n'est pas gardé (Réessayer relit)
+      if (error) {
+        cache.delete(wsId);
+        throw error;
+      }
+      return data ? { ...DEFAULT_RULES, ...(data as ShareRules) } : DEFAULT_RULES;
+    });
     cache.set(wsId, p);
   }
   return p;
@@ -49,7 +56,12 @@ export function useShareRules(wsId: string | undefined): ShareRules {
   useEffect(() => {
     if (!wsId) return;
     let alive = true;
-    const load = () => void fetchRules(wsId).then((r) => alive && setRules(r));
+    // Lecture en échec : valeurs par défaut, comme avant (l'écran de réglage utilise useShareRulesLoad)
+    const load = () =>
+      void fetchRules(wsId).then(
+        (r) => alive && setRules(r),
+        () => undefined,
+      );
     load();
     const on = (e: Event) => (e as CustomEvent<string>).detail === wsId && load();
     addEventListener(EVENT, on);
@@ -59,6 +71,38 @@ export function useShareRules(wsId: string | undefined): ShareRules {
     };
   }, [wsId]);
   return rules;
+}
+
+/**
+ * ERR-01 §1.2 : règles de partage pour l'écran qui les modifie. `rules` reste null tant qu'elles ne sont pas
+ * lues, et en cas d'échec (`failed`) : le formulaire n'est jamais rendu sur les valeurs par défaut.
+ */
+export function useShareRulesLoad(wsId: string) {
+  const [state, setState] = useState<{ rules: ShareRules | null; failed: boolean }>({
+    rules: null,
+    failed: false,
+  });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      void fetchRules(wsId).then(
+        (rules) => alive && setState({ rules, failed: false }),
+        () => alive && setState({ rules: null, failed: true }),
+      );
+    load();
+    const on = (e: Event) => (e as CustomEvent<string>).detail === wsId && load();
+    addEventListener(EVENT, on);
+    return () => {
+      alive = false;
+      removeEventListener(EVENT, on);
+    };
+  }, [wsId, attempt]);
+  const retry = () => {
+    setState({ rules: null, failed: false });
+    setAttempt((n) => n + 1);
+  };
+  return { ...state, retry };
 }
 
 /** Le rôle peut-il publier et diffuser avec ces règles ? */

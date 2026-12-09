@@ -29,7 +29,14 @@ function fetchHtmlCapture(wsId: string): Promise<HtmlCapture> {
   let p = cache.get(wsId);
   if (!p) {
     p = Promise.resolve(supabase.from('workspaces').select('settings').eq('id', wsId).maybeSingle()).then(
-      ({ data }) => parse((data?.settings as Record<string, unknown> | null)?.htmlCapture),
+      ({ data, error }) => {
+        // ERR-01 : un échec n'est pas un réglage par défaut ; il n'est pas gardé (Réessayer relit)
+        if (error) {
+          cache.delete(wsId);
+          throw error;
+        }
+        return parse((data?.settings as Record<string, unknown> | null)?.htmlCapture);
+      },
     );
     cache.set(wsId, p);
   }
@@ -46,7 +53,12 @@ export function useHtmlCapture(wsId: string | undefined): HtmlCapture {
   useEffect(() => {
     if (!wsId) return;
     let alive = true;
-    const load = () => void fetchHtmlCapture(wsId).then((r) => alive && setV(r));
+    // Lecture en échec : valeur par défaut, comme avant (l'écran de réglage utilise useHtmlCaptureLoad)
+    const load = () =>
+      void fetchHtmlCapture(wsId).then(
+        (r) => alive && setV(r),
+        () => undefined,
+      );
     load();
     const on = (e: Event) => (e as CustomEvent<string>).detail === wsId && load();
     addEventListener(EVENT, on);
@@ -56,4 +68,36 @@ export function useHtmlCapture(wsId: string | undefined): HtmlCapture {
     };
   }, [wsId]);
   return v;
+}
+
+/**
+ * ERR-01 §1.2 : réglage « Captures HTML » pour l'écran qui le modifie. `value` reste null tant qu'il n'est
+ * pas lu, et en cas d'échec (`failed`) : le formulaire n'est jamais rendu sur la valeur par défaut.
+ */
+export function useHtmlCaptureLoad(wsId: string) {
+  const [state, setState] = useState<{ value: HtmlCapture | null; failed: boolean }>({
+    value: null,
+    failed: false,
+  });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      void fetchHtmlCapture(wsId).then(
+        (value) => alive && setState({ value, failed: false }),
+        () => alive && setState({ value: null, failed: true }),
+      );
+    load();
+    const on = (e: Event) => (e as CustomEvent<string>).detail === wsId && load();
+    addEventListener(EVENT, on);
+    return () => {
+      alive = false;
+      removeEventListener(EVENT, on);
+    };
+  }, [wsId, attempt]);
+  const retry = () => {
+    setState({ value: null, failed: false });
+    setAttempt((n) => n + 1);
+  };
+  return { ...state, retry };
 }
