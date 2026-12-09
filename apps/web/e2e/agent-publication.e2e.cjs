@@ -37,6 +37,28 @@ function script(body) {
   if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est noté.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
   n++;
+  if (/vérifie/i.test(text))
+    return [
+      ...(body.run
+        ? []
+        : [['start', { runId: '0b5c1f0e-0000-4000-8000-0000000000r4', mode: body.mode, level: 'balanced' }]]),
+      ['card', { cardId: 'tu_chk', tool: 'check_demo' }],
+      ['tool_input', { cardId: 'tu_chk', input: {} }],
+      ['card', { cardId: 'tu_diff', tool: 'get_publish_diff' }],
+      ['tool_input', { cardId: 'tu_diff', input: {} }],
+      [
+        'done',
+        {
+          stopReason: 'tool_use',
+          usage,
+          content: [
+            { type: 'tool_use', id: 'tu_chk', name: 'check_demo', input: {} },
+            { type: 'tool_use', id: 'tu_diff', name: 'get_publish_diff', input: {} },
+          ],
+          run: 'jeton-fictif-e2e',
+        },
+      ],
+    ];
   if (/dépublie/i.test(text))
     return toolTurn(body, { id: `tu_u${n}`, name: 'unpublish_demo', input: {} }, `conf-u${n}`);
   if (/publie/i.test(text))
@@ -162,6 +184,36 @@ function script(body) {
       done.includes('Démo publiée') &&
       next?.confirms?.[0]?.label === 'Publier en public',
     `publier : démo publiée par le dialogue, ligne « Démo publiée », clic rendu au serveur (${JSON.stringify(next && next.confirms)})`,
+  );
+
+  // ===== 4. « Vérifier » et différences avec la version en ligne : lecture seule, rendue au modèle =====
+  const calls1 = state.agentCalls.length;
+  const status1 = demo().status;
+  // Après la publication, l'éditeur ouvre « Partager » : on le ferme pour revenir au panneau
+  const share = page.getByRole('dialog', { name: /^Partager/ });
+  if (await share.isVisible().catch(() => false)) {
+    await page.keyboard.press('Escape');
+    await share.waitFor({ state: 'detached' });
+  }
+  await field.fill('Vérifie la démo et dis-moi ce qui a changé depuis la publication');
+  await field.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 4, null, {
+    timeout: 30000,
+  });
+  const back = state.agentCalls[calls1 + 1]?.messages.at(-1).content ?? [];
+  const resOf = (id) => {
+    const r = back.find((c) => c.type === 'tool_result' && c.tool_use_id === id);
+    return r ? JSON.parse(r.content) : null;
+  };
+  const chk = resOf('tu_chk');
+  const diff = resOf('tu_diff');
+  ok(
+    chk?.canPublish === true && chk.blocking === null && Array.isArray(chk.toComplete),
+    `check_demo : contrôles du bouton « Publier » rendus au modèle (${JSON.stringify(chk).slice(0, 120)})`,
+  );
+  ok(
+    diff?.published === true && diff.unchanged === true && diff.version === 1 && demo().status === status1,
+    `get_publish_diff : version en ligne lue, rien de changé depuis, rien d’écrit (${JSON.stringify(diff)})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
