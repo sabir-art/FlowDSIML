@@ -866,7 +866,7 @@
       "zone": "editor.media",
       "base": "L",
       "status": "ready",
-      "description": "Images de la médiathèque de l’espace (identifiant, nom, taille en pixels), sans adresse de fichier. Lecture seule.",
+      "description": "Images de la médiathèque de l’espace (identifiant, nom, taille en pixels, date d’import), sans adresse de fichier. Lecture seule.",
       "input_schema": {
         "type": "object",
         "properties": {},
@@ -878,8 +878,8 @@
       "name": "replace_capture",
       "zone": "editor.media",
       "base": "M",
-      "status": "later",
-      "description": "Remplace la capture par une image déjà importée.",
+      "status": "ready",
+      "description": "Remplace la capture d’une étape image par une image de la médiathèque (identifiant lu dans list_media). Bulles, flous et zoom sont gardés. Désigne l’image par son nom et sa date d’import, jamais par un lien.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1878,6 +1878,7 @@
     "add_questions",
     "add_step",
     "move_steps",
+    "replace_capture",
     "set_chapter",
     "set_crop",
     "set_cta",
@@ -1932,6 +1933,7 @@
       "move_steps",
       "propose_plan",
       "publish_demo",
+      "replace_capture",
       "search_help",
       "set_access_mode",
       "set_allowed_domains",
@@ -1978,6 +1980,7 @@
       "move_steps",
       "propose_plan",
       "publish_demo",
+      "replace_capture",
       "search_help",
       "set_access_mode",
       "set_allowed_domains",
