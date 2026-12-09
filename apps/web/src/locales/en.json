@@ -7246,7 +7246,8 @@
         "steps_one": "{{count}} step",
         "steps_other": "{{count}} steps",
         "bubbles_one": "{{count}} bubble",
-        "bubbles_other": "{{count}} bubbles"
+        "bubbles_other": "{{count}} bubbles",
+        "demo": "Demo"
       },
       "on": "On",
       "off": "Off",
@@ -7347,7 +7348,9 @@
         "delete_hotspots_other": "Bubbles deleted",
         "delete_chapter": "Chapter deleted",
         "delete_questions_one": "Question deleted",
-        "delete_questions_other": "Questions deleted"
+        "delete_questions_other": "Questions deleted",
+        "publish_demo": "Publishing started",
+        "unpublish_demo": "Demo unpublished"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7407,7 +7410,11 @@
         "bottom-right": "Bottom right"
       },
       "px": "{{n}} px",
-      "refusedNote": "Nothing was deleted."
+      "refusedNote": "Nothing was deleted.",
+      "refused": {
+        "publish_demo": "Nothing was published.",
+        "unpublish_demo": "The demo stays online."
+      }
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7434,7 +7441,9 @@
       "delete_hotspots_other": "Bubbles deleted",
       "delete_chapter": "Chapter deleted",
       "delete_questions_one": "Question deleted",
-      "delete_questions_other": "Questions deleted"
+      "delete_questions_other": "Questions deleted",
+      "publish_demo": "Publishing started",
+      "unpublish_demo": "Demo unpublished"
     },
     "note": {
       "NETWORK": {
@@ -7525,6 +7534,16 @@
         "itemBare": "Question {{n}}",
         "body_one": "{{count}} answer already received is kept.",
         "body_other": "{{count}} answers already received are kept."
+      },
+      "publish_demo": {
+        "title": "Publish “{{title}}”?",
+        "confirm": "Publish",
+        "body": "People who have the link will see this version straight away."
+      },
+      "unpublish_demo": {
+        "title": "Unpublish “{{title}}”?",
+        "confirm": "Unpublish",
+        "body": "The link will show “Demo unavailable” until the next publication."
       }
     }
   },
