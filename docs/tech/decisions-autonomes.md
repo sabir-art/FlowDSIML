@@ -2011,3 +2011,24 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **e2e dynamique** : un contrôle sans fond ni bordure n'a pas de forme visible et n'est pas comparé ; part 1 de
   la CI (950 s, la plus courte de la dernière CI verte).
 - **« Partager » de l'en-tête de l'éditeur** : .btn-sm agrandi à 36 px, il prend le rayon de contrôle.
+
+## 09/12 · Clavier, partie 1 (audit c24bb307)
+
+- **n° 2, panneaux non modaux** (tiroir d'aide, Suggestions) : ce qui est sous le panneau devient inerte, mais
+  seulement si son centre est dessous (un élément encore visible en grande partie reste cliquable). La place prise
+  en compte est celle où le focus amènerait l'élément (défilement de sa zone ou de la page). Les zones qui
+  défilent sont traitées aussi : Chrome les rend atteignables au Tab. Le tiroir ne décale pas la page (aucun
+  changement visuel).
+- **aide.e2e** : il passait par un outil du rail caché sous le tiroir. Même contrôle (les articles suivent
+  l'onglet), atteint en fermant puis en rouvrant l'aide.
+- **n° 3, cible du lien d'évitement** : le contenu qui suit la barre (#ed-contenu, #pr-contenu, #qz-contenu),
+  car le <main> de ces écrans contient la barre ; #main pour les vues d'une démo, où la barre est hors du main.
+- **n° 4, Générer** : « Générer avec l'IA » ferme « Nouvelle démo » ; Échap rend donc le focus à
+  « Nouvelle démo », qui a lancé le parcours.
+- **n° 4, Diffuser par l'adresse** : focus sur le h1 de l'éditeur (caché, dans la barre).
+- **n° 4, éditeur** : une touche partie d'une fenêtre modale n'est plus traitée par les raccourcis de
+  l'éditeur (Échap, flèches, Suppr).
+- **n° 5** : non reproduit (chargement direct comme arrivée par le menu). Scénario demandé à l'UX ; le premier
+  Tab d'Analytics est contrôlé par l'e2e.
+- **n° 8** : liseré clair puis trait prune à l'extérieur, en plus du trait intérieur, sur le modèle de la
+  sélection, dont il se distingue par ce trait intérieur.
