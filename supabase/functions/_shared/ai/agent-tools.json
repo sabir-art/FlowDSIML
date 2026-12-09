@@ -703,7 +703,7 @@
       "zone": "editor.content",
       "base": "M",
       "status": "later",
-      "description": "Ajoute une bulle sur un élément désigné de la capture.",
+      "description": "Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image) ou le sélecteur d’un élément d’une page HTML, lus dans get_step.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -714,8 +714,8 @@
           },
           "target": {
             "type": "string",
-            "maxLength": 64,
-            "description": "élément"
+            "maxLength": 500,
+            "description": "« clicked » ou sélecteur de l’élément"
           },
           "title": {
             "type": "string",
@@ -858,6 +858,19 @@
         "required": [
           "step"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_media",
+      "zone": "editor.media",
+      "base": "L",
+      "status": "ready",
+      "description": "Images de la médiathèque de l’espace (identifiant, nom, taille en pixels), sans adresse de fichier. Lecture seule.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -1913,6 +1926,7 @@
       "get_settings",
       "get_step",
       "get_visitors_summary",
+      "list_media",
       "move_steps",
       "propose_plan",
       "publish_demo",
@@ -1957,6 +1971,7 @@
       "get_settings",
       "get_step",
       "get_visitors_summary",
+      "list_media",
       "move_steps",
       "propose_plan",
       "publish_demo",
@@ -1992,6 +2007,7 @@
       "get_settings",
       "get_step",
       "get_visitors_summary",
+      "list_media",
       "propose_plan",
       "search_help"
     ]

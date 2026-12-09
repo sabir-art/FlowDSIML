@@ -28,7 +28,7 @@ import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
 import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
-import { liveVersion, logAgentAction, removeVoices } from './api';
+import { liveVersion, logAgentAction, mediaImages, removeVoices } from './api';
 import { demoCheck } from './agentCheck';
 import { publishDiff } from '../pages/editor/publishDiff';
 import { buildDraftManifest } from '../pages/editor/draftManifest';
@@ -110,6 +110,20 @@ export function AgentPanel({
       on = false;
     };
   }, [versionId]);
+  // list_media : images de la médiathèque de l'espace, lues une fois à l'ouverture du panneau
+  const [media, setMedia] = useState<Array<{
+    id: string;
+    name: string;
+    width: number | null;
+    height: number | null;
+  }> | null>(null);
+  useEffect(() => {
+    let on = true;
+    void mediaImages(ws).then(({ data }) => on && setMedia(data ?? []));
+    return () => {
+      on = false;
+    };
+  }, [ws]);
   const snapshot = useCallback(
     (): DemoSnapshot => ({
       title: editor.demo!.title,
@@ -119,6 +133,7 @@ export function AgentPanel({
       settings: asSettings(editor.demo!.settings) as Record<string, unknown>,
       questions: editor.questions,
       check: () => demoCheck(editor, t),
+      media: () => media,
       // Version en ligne pas encore lue (ou pas celle de la démo) : NOT_READY
       // Même résumé que le dialogue de publication (publication-differences.md)
       diff: () => {
@@ -131,7 +146,7 @@ export function AgentPanel({
         }
       },
     }),
-    [editor, t, live, versionId, current?.name],
+    [editor, t, live, versionId, current?.name, media],
   );
   // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
   const editorRef = useRef(editor);

@@ -30,6 +30,8 @@ export interface DemoSnapshot {
   questions?: Array<{ id: string; position: number; prompt: string }>;
   /** « Vérifier » (`check_demo`) : contrôles de la publication, calculés à la demande. */
   check?: () => unknown;
+  /** Images de la médiathèque de l'espace (`list_media`) ; null tant qu'elles ne sont pas lues. */
+  media?: () => Array<{ id: string; name: string; width: number | null; height: number | null }> | null;
   /** Différences avec la version en ligne (`get_publish_diff`) ; null tant que la version en ligne n'est pas lue. */
   diff?: () => unknown;
 }
@@ -125,6 +127,12 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
     // Publication (lecture seule) : les contrôles du bouton « Publier », et ce qui a changé depuis la version en ligne
     case 'check_demo':
       return d.check ? out(d.check()) : err('NOT_YET');
+    case 'list_media': {
+      const list = d.media?.();
+      return list
+        ? out({ images: list.map(({ id, name, width, height }) => ({ id, name, width, height })) })
+        : err('NOT_READY');
+    }
     case 'get_publish_diff': {
       const diff = d.diff?.();
       return diff ? out(diff) : err('NOT_READY');

@@ -71,6 +71,14 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
     });
   });
 
+  it('médiathèque : identifiant, nom et taille seulement ; pas encore lue : NOT_READY', () => {
+    const rows = [{ id: 'm1', name: 'Écran CRM.png', width: 1280, height: 800, path: 'ws/m1.png' }];
+    expect(parse(runReadTool('list_media', {}, { ...demo, media: () => rows }))).toEqual({
+      images: [{ id: 'm1', name: 'Écran CRM.png', width: 1280, height: 800 }],
+    });
+    expect(runReadTool('list_media', {}, { ...demo, media: () => null }).isError).toBe(true);
+  });
+
   it('réglages : jamais de mot de passe ni de jeton', () => {
     expect(parse(runReadTool('get_settings', {}, demo))).toEqual({ locale: 'fr', captions: true });
   });
