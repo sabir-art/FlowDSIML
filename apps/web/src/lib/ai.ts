@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 
 /**
@@ -94,19 +94,29 @@ export const refreshAiStatus = () => Promise.all([...listeners].map((l) => l()))
 export function useAiStatus(ws: string | undefined) {
   const [status, setStatus] = useState<AiStatus | null>(null);
   const [error, setError] = useState(false);
+  // Dernier statut reçu et premier chargement en cours : une action lancée avant son arrivée l'attend (sinon
+  // aiBlock(null) la croirait « désactivée » alors que l'IA est activée ; défaut corrigé le 09/12)
+  const latest = useRef<AiStatus | null>(null);
+  const first = useRef<Promise<void> | null>(null);
   const load = useCallback(async () => {
     if (!ws) return;
     const { data, error: e } = await supabase.rpc('ai_status', { p_ws: ws });
     if (e) return setError(true);
     setError(false);
-    setStatus(data as unknown as AiStatus);
+    latest.current = data as unknown as AiStatus;
+    setStatus(latest.current);
   }, [ws]);
   useEffect(() => {
-    void load();
+    first.current = load();
     listeners.add(load);
     return () => void listeners.delete(load);
   }, [load]);
-  return { status, error, reload: load };
+  /** Statut à jour pour une action : attend le premier chargement s'il n'est pas arrivé (null en cas d'échec). */
+  const ready = useCallback(async (): Promise<AiStatus | null> => {
+    if (!latest.current && first.current) await first.current.catch(() => undefined);
+    return latest.current;
+  }, []);
+  return { status, error, reload: load, ready };
 }
 
 export class AiRequestError extends Error {

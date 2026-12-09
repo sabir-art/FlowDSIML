@@ -170,7 +170,7 @@ export function AiWrite({
   const { t } = useTranslation();
   const toast = useToast();
   const blockText = useBlockText();
-  const { status } = useAiStatus(ws);
+  const { status, ready } = useAiStatus(ws);
   const [view, setView] = useState<View>({ kind: 'idle' });
   const [last, setLast] = useState<{ action: WriteAction; tone?: Tone; variant: number } | null>(null);
   const [announce, setAnnounce] = useState('');
@@ -210,10 +210,12 @@ export function AiWrite({
     );
 
   const run = async (action: WriteAction, tone?: Tone, variant = 0) => {
+    // Statut de l'IA attendu s'il n'est pas encore arrivé (sinon « désactivée » à tort)
+    const s = await ready();
     setLast({ action, tone, variant });
-    const blocked = aiBlock(status, 'write');
-    if (quota.gate('write')) return;
-    if (blocked) return setView({ kind: 'blocked', message: blockText(blocked, status) });
+    const blocked = aiBlock(s, 'write');
+    if (quota.gate('write', s)) return;
+    if (blocked) return setView({ kind: 'blocked', message: blockText(blocked, s) });
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
@@ -234,10 +236,10 @@ export function AiWrite({
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setView({ kind: 'idle' });
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_WORKSPACE') {
         setView({ kind: 'idle' });
-        return quota.show('write', e.renewsOn);
+        return quota.show('write', e.renewsOn, undefined, s);
       }
       if (e instanceof AiRequestError && e.code === 'AI_QUOTA_USER')
-        return setView({ kind: 'blocked', message: blockText('userQuota', status) });
+        return setView({ kind: 'blocked', message: blockText('userQuota', s) });
       if (e instanceof AiRequestError && e.code === 'AI_DISABLED')
         return setView({ kind: 'blocked', message: t('ai.disabled') });
       if (e instanceof AiRequestError && e.code === 'UNAVAILABLE') {

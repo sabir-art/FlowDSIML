@@ -58,12 +58,14 @@ export function AiQuotaDialog({
  */
 export function useAiQuotaGate(status: AiStatus | null) {
   const [open, setOpen] = useState<{ status: AiStatus; feature: AiFeature; audio?: boolean } | null>(null);
-  const show = (feature: AiFeature, renewsOn?: string | null, audio?: boolean) => {
-    if (status) setOpen({ status: { ...status, renewsOn: renewsOn ?? status.renewsOn }, feature, audio });
+  // `current` : statut attendu par l'action (useAiStatus().ready), plus frais que celui du dernier rendu
+  const show = (feature: AiFeature, renewsOn?: string | null, audio?: boolean, current?: AiStatus | null) => {
+    const s = current ?? status;
+    if (s) setOpen({ status: { ...s, renewsOn: renewsOn ?? s.renewsOn }, feature, audio });
   };
-  const gate = (feature: AiFeature) => {
-    if (aiBlock(status, feature) !== 'quota') return false;
-    show(feature);
+  const gate = (feature: AiFeature, current?: AiStatus | null) => {
+    if (aiBlock(current ?? status, feature) !== 'quota') return false;
+    show(feature, undefined, undefined, current);
     return true;
   };
   const dialog: ReactNode = open ? (
