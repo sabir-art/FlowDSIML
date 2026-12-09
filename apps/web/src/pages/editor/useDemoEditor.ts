@@ -150,7 +150,10 @@ export function useDemoEditor(demoId: string) {
         if (st === 'saved') setSaveError(null);
       },
       onError: (e, failures) => {
-        if (failures >= GIVE_UP_AFTER) setSaveError(e);
+        if (failures < GIVE_UP_AFTER) return;
+        setSaveError(e);
+        // Le texte du serveur n'est jamais montré à l'auteur (recette UX) : il va dans la console, pour le support
+        if (failures === GIVE_UP_AFTER) console.error('Enregistrement refusé', e);
       },
     }),
   );

@@ -108,6 +108,31 @@
   color: var(--fd-color-warning);
   font-weight: 500;
 }
+/* Échec définitif (essais automatiques épuisés) : danger ; l'orange reste pour la durée des essais (recette UX) */
+.mk .ed-save--failed {
+  color: var(--fd-color-danger);
+}
+/* Bandeau d'échec d'enregistrement : icône, message, « Réessayer » calé à droite (l'éditeur n'existe pas sous 1024 px) */
+.mk .ed-error__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mk .ed-error__ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-danger);
+}
+.mk .ed-error__msg {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mk .ed-error__save > .btn {
+  margin-left: auto;
+}
+
 @keyframes ed-save-spin {
   to {
     transform: rotate(360deg);

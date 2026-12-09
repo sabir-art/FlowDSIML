@@ -2477,7 +2477,8 @@
       "widen": "Widen the panel",
       "reset": "Default width"
     },
-    "saveRetry": "Try again"
+    "saveRetry": "Try again",
+    "saveFailed": "Your latest changes are not saved. Trying again every 30 seconds."
   },
   "status": {
     "draft": "Draft",

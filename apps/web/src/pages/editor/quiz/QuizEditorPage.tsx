@@ -111,7 +111,7 @@ export function QuizEditorPage() {
       {editor.lastError != null && (
         <div style={{ padding: '0 16px' }}>
           <Alert kind="error">
-            {errorMessage(t, editor.lastError)}
+            {editor.saveGaveUp ? t('editor.saveFailed') : errorMessage(t, editor.lastError)}
             {editor.saveGaveUp && (
               <>
                 {' '}

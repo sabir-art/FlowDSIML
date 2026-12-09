@@ -59,6 +59,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(
     patches.length === 1 &&
       /Non enregistré · nouvel essai automatique/.test(await head()) &&
+      (await p.locator('.ed-save--failed').count()) === 0 &&
       (await banner.count()) === 0,
     `1er échec : « Non enregistré · nouvel essai automatique », pas de bandeau (${await head()})`,
   );
@@ -77,6 +78,34 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       (await banner.count()) === 1 &&
       (await banner.getByRole('button', { name: 'Réessayer' }).count()) === 1,
     'échec définitif à 50 s : bandeau rouge avec « Réessayer »',
+  );
+  // Recette UX : texte fixe (jamais celui du serveur), icône au début, « Réessayer » à droite ; en-tête en rouge
+  const text = await banner.innerText();
+  const box = async (loc) => loc.boundingBox();
+  const [bb, mb, rb] = [
+    await box(banner),
+    await box(banner.locator('.ed-error__msg')),
+    await box(banner.getByRole('button', { name: 'Réessayer' })),
+  ];
+  ok(
+    text.includes('Vos dernières modifications ne sont pas enregistrées. Nouvel essai toutes les 30') &&
+      !text.includes('erreur') &&
+      (await banner.locator('svg.lucide-circle-alert').count()) === 1 &&
+      rb.x + rb.width > bb.x + bb.width - 24 &&
+      rb.x > mb.x + mb.width,
+    `bandeau : texte fixe sans message du serveur, icône d’alerte, « Réessayer » à droite (${text})`,
+  );
+  const failedColor = await p.locator('.ed-save').evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--fd-color-danger)';
+    el.append(probe);
+    const want = getComputedStyle(probe).color;
+    probe.remove();
+    return getComputedStyle(el).color === want;
+  });
+  ok(
+    (await p.locator('.ed-save--failed').count()) === 1 && failedColor,
+    'en-tête : « Non enregistré » en rouge (danger) à l’échec définitif',
   );
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/enregistrement-echec-definitif${sfx}.png` });
 

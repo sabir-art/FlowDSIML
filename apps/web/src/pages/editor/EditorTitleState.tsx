@@ -14,6 +14,7 @@ export function EditorTitleState({
   unpublished,
   author,
   saveState,
+  saveGaveUp = false,
   readOnly,
   onTitle,
 }: {
@@ -24,6 +25,8 @@ export function EditorTitleState({
   /** Auteur de la démo, quand son nom est connu. */
   author: string | null;
   saveState: SaveState;
+  /** Échec définitif (essais automatiques épuisés) : « Non enregistré » en rouge (recette UX). */
+  saveGaveUp?: boolean;
   readOnly: boolean;
   onTitle: (title: string) => void;
 }) {
@@ -91,7 +94,7 @@ export function EditorTitleState({
         {/* SAVE-01 : l'état d'enregistrement n'est jamais coupé ni masqué ; icône d'état ; en échec, texte
             court à l'écran, texte entier annoncé (sr-only) et en infobulle */}
         <span
-          className={`ed-save ed-save--${saveSt}`}
+          className={`ed-save ed-save--${saveSt}${saveSt === 'error' && saveGaveUp ? ' ed-save--failed' : ''}`}
           data-tip={saveSt === 'error' ? t('editor.save_error') : undefined}
         >
           <SaveIcon className="ed-save__ic" size={14} aria-hidden="true" />
