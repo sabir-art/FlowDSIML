@@ -1948,3 +1948,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Historique** : « 12 textes traduits en anglais », avec la langue (recette UX : on y cherche la langue appliquée) ;
   la langue est gardée dans `summary_params.lang`.
 - **Variable changée** : toute la carte échoue, « 12 textes non traduits », « Rien n’a été modifié : … » (recette UX).
+
+## 09/12 · AGENT-01, create_share_link : lien créé par l'agent
+
+- **Réglages par défaut de Partager** : sans variables, sans expiration, sans page personnalisée ; le nom vient de la
+  demande, sinon vide. Les réglages fins restent dans Partager.
+- **Le jeton ne sort jamais du navigateur vers le modèle** : la réponse de l'outil dit seulement `confirmed`, `done` ;
+  le journal de la démo ne garde ni l'adresse ni le jeton. L'adresse vit dans la carte, le temps de la conversation.
