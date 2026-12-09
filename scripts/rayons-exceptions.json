@@ -4,13 +4,7 @@
       "fichier": "apps/web/src/assistant/agent-actions.css",
       "selecteur": ".ai-ag-st.is-failed::before",
       "valeur": "2px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
-    },
-    {
-      "fichier": "apps/web/src/assistant/agent-notes.css",
-      "selecteur": ".ai-ag-ni",
-      "valeur": "7px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+      "raison": "Repère d'état de 8 px : le carré distingue Échouée du rond, en plus de la couleur (arbitrage UX)."
     },
     {
       "fichier": "apps/web/src/assistant/agent-voix.css",
@@ -230,12 +224,6 @@
     },
     {
       "fichier": "apps/web/src/pages/editor/images/images.css",
-      "selecteur": ".mk .imgp-row__main",
-      "valeur": "7px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
-    },
-    {
-      "fichier": "apps/web/src/pages/editor/images/images.css",
       "selecteur": ".canvas-layer__h",
       "valeur": "3px",
       "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
@@ -250,13 +238,7 @@
       "fichier": "apps/web/src/pages/editor/video/video.css",
       "selecteur": ".vd-head::before",
       "valeur": "2px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
-    },
-    {
-      "fichier": "apps/web/src/pages/editor/video/video.css",
-      "selecteur": ".vd-subblock",
-      "valeur": "5px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
+      "raison": "Poignée ou repère de manipulation de quelques px : tête de lecture de 12 × 8 px (arbitrage UX)."
     },
     {
       "fichier": "apps/web/src/pages/editor/voice/voice-voix-off.css",
@@ -301,12 +283,6 @@
       "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
     },
     {
-      "fichier": "apps/web/src/pages/settings/settings-options.css",
-      "selecteur": ".stg-opt input[type='checkbox']",
-      "valeur": "5px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
-    },
-    {
       "fichier": "apps/web/src/pages/share/distribute.css",
       "selecteur": ".dif-prev .ln",
       "valeur": "3px",
@@ -319,12 +295,6 @@
       "raison": "Barre fine, jauge ou trait de quelques px : rayon égal à la demi-hauteur du dessin."
     },
     {
-      "fichier": "apps/web/src/styles/maquette-ajouts/editeur-panneaux.css",
-      "selecteur": ".mk .color-row input[type='color'].swatch::-webkit-color-swatch",
-      "valeur": "5px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
-    },
-    {
       "fichier": "apps/web/src/styles/maquette-ajouts/editeur.css",
       "selecteur": ".mk .insert",
       "valeur": "2px",
@@ -335,12 +305,6 @@
       "selecteur": ".mk .canvas-blur-handle",
       "valeur": "2px",
       "raison": "Poignée ou repère de manipulation de quelques px sur le canevas."
-    },
-    {
-      "fichier": "apps/web/src/styles/maquette-ajouts/editeur.css",
-      "selecteur": ".mk .rail-hits",
-      "valeur": "9px",
-      "raison": "Valeur sans jeton exact, laissée telle quelle sans arrondi : en attente d’arbitrage UX (RADIUS-01 B)."
     },
     {
       "fichier": "apps/web/src/styles/maquette-ajouts/parametres.css",

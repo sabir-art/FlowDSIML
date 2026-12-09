@@ -1,4 +1,4 @@
-import { colors, type ColorToken } from './tokens';
+import { colors, radius, type ColorToken } from './tokens';
 
 /**
  * Motifs communs des surfaces de l'extension rendues en Shadow DOM (barre de capture, panneau « Autres
@@ -31,7 +31,7 @@ export const shadowControlsCss = (scope: string) => `
   ${scope} button:disabled,${scope} button[aria-disabled=true]{background:var(--fdb-disabled-bg);
     color:var(--fdb-disabled-fg);opacity:1;cursor:not-allowed}
   ${scope} input[type=checkbox]{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;
-    margin:0;flex:none;border:1.5px solid var(--fdb-border-strong);border-radius:5px;
+    margin:0;flex:none;border:1.5px solid var(--fdb-border-strong);border-radius:${radius.detail};
     background:transparent center/14px no-repeat;cursor:pointer}
   ${scope} input[type=checkbox]:checked{border-color:var(--fdb-check-on);background-color:var(--fdb-check-on);
     background-image:var(--fdb-check-mark)}

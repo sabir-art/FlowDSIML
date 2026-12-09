@@ -145,7 +145,7 @@
 }
 .mk .color-row input[type='color'].swatch::-webkit-color-swatch {
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--fd-radius-tag);
 }
 .mk .blur-panel .swatch {
   width: 28px;
