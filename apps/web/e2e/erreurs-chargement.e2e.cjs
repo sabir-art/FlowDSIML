@@ -44,6 +44,8 @@ const READS = {
   media: /\/rest\/v1\/media_files\?/,
   center: /\/rest\/v1\/training_centers\?/,
   paths: /\/rest\/v1\/paths\?/,
+  series: /\/rest\/v1\/rpc\/analytics_series/,
+  invitations: /\/rest\/v1\/invitations\?/,
 };
 
 /**
@@ -83,6 +85,14 @@ const LISTS = [
     name: 'Équipe',
     route: '/settings/members',
     read: 'members',
+    empty: 'Invitez votre équipe',
+    active: ['Inviter'],
+    noText: /\b0 membre/,
+  },
+  {
+    name: 'Équipe (invitations)',
+    route: '/settings/members',
+    read: 'invitations',
     empty: 'Invitez votre équipe',
     active: ['Inviter'],
     noText: /\b0 membre/,
@@ -276,8 +286,8 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
 
   // ===== Centre : vérification de l'adresse en échec =====
   {
-    const { ctx, p } = await open(b, '/', { fail: ['slug'], prepare: seedCenterTables });
-    await p.getByRole('link', { name: 'Centre de formation', exact: true }).click();
+    const { ctx, p } = await open(b, '/center', { fail: ['slug'], prepare: seedCenterTables });
+
     await p.waitForSelector('.cfg14');
     await p.getByLabel('Adresse de la page').fill('nouvelle-adresse');
     const line = p.locator('#c-slug-h');
@@ -334,9 +344,13 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
         p.getByRole('button', { name: n, exact: true }).getAttribute('aria-disabled'),
       ),
     );
+    await p.waitForTimeout(150);
+    const focusOnPage = await p.evaluate(
+      () => !document.activeElement || document.activeElement === document.body,
+    );
     ok(
-      back && after.every((s) => s !== 'true'),
-      `${l.name} : « Réessayer » relit la liste, création de nouveau possible`,
+      back && after.every((s) => s !== 'true') && !focusOnPage,
+      `${l.name} : « Réessayer » relit la liste, création de nouveau possible, focus jamais sur la page`,
     );
     await ctx.close();
   }
@@ -347,6 +361,13 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
       name: 'Analytics (vue d’ensemble)',
       route: '/analytics',
       read: 'analytics',
+      empty: 'Pas encore de données sur la période',
+      keep: 'Période',
+    },
+    {
+      name: 'Analytics (graphiques)',
+      route: '/analytics',
+      read: 'series',
       empty: 'Pas encore de données sur la période',
       keep: 'Période',
     },
@@ -407,13 +428,13 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     );
     ctl.fail.delete(c.read);
     if (shown) await alert.getByRole('button', { name: 'Réessayer' }).click();
-    ok(
-      await alert.waitFor({ state: 'detached', timeout: 8000 }).then(
-        () => true,
-        () => false,
-      ),
-      `${c.name} : « Réessayer » relit et affiche le contenu`,
+    const gone = await alert.waitFor({ state: 'detached', timeout: 8000 }).then(
+      () => true,
+      () => false,
     );
+    await p.waitForTimeout(150);
+    const lost = await p.evaluate(() => !document.activeElement || document.activeElement === document.body);
+    ok(gone && !lost, `${c.name} : « Réessayer » relit et affiche le contenu, focus jamais sur la page`);
     await ctx.close();
   }
 
