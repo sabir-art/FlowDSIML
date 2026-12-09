@@ -3,7 +3,7 @@ import { FormPanel } from './panels/FormPanel';
 import { FormPreview } from './FormPreview';
 import {
   CircleHelp,
-  Clock,
+  History,
   Copy,
   LayoutTemplate,
   ListChecks,
@@ -84,6 +84,7 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
+import { HistoryPanel } from './history/HistoryPanel';
 import { PreviewDialog } from './PreviewDialog';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 
@@ -788,6 +789,7 @@ export function EditorPage() {
           }}
         />
       );
+    if (panel === 'history') return <HistoryPanel editor={editor} onGoToStep={(i) => setIndex(i)} />;
     if (panel === 'design') return <ThemePanel editor={editor} readOnly={readOnly} />;
     if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
     if (panel === 'assistant')
@@ -1084,12 +1086,11 @@ export function EditorPage() {
                     },
                   ]
                 : []),
+              // AGENT-01 : « Historique » (actions de l'assistant), panneau d'outil ; visible de tout membre
               {
-                label: t('editor.versions'),
-                icon: <Clock />,
-                disabled: true,
-                end: <span className="menu-soon-text">{t('shell.soon')}</span>,
-                onSelect: () => undefined,
+                label: t('history.title'),
+                icon: <History />,
+                onSelect: () => setPanel('history'),
               },
               ...(can('demo.edit')
                 ? ([

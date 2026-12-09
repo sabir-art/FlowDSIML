@@ -1230,7 +1230,8 @@
         "cropHtml": "No crop on an HTML page",
         "readOnly": "Read only"
       },
-      "spotlight": "Spotlight"
+      "spotlight": "Spotlight",
+      "history": "History"
     },
     "railLabel": "Steps, reorder with Space then the arrows",
     "blur": {
@@ -7401,5 +7402,33 @@
       "set_question": "Question changed",
       "add_questions": "Questions added"
     }
+  },
+  "history": {
+    "title": "History",
+    "intro": "Changes made with the assistant in this demo. Conversations are not kept.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "You, with the assistant",
+    "with": "{{name}}, with the assistant",
+    "former": "Former member",
+    "runMeta_one": "{{time}} · {{count}} change",
+    "runMeta_other": "{{time}} · {{count}} changes",
+    "collapse": "Collapse: {{what}}",
+    "expand": "Expand: {{what}}",
+    "view": "View",
+    "hide": "Hide",
+    "before": "Before",
+    "after": "After",
+    "emptyValue": "(empty)",
+    "goTo": "Go to step {{n}}",
+    "gone": "Step since deleted",
+    "confirmed": "Confirmed: “{{label}}”",
+    "emptyTitle": "No changes from the assistant",
+    "emptyBody": "When the assistant changes this demo, each action appears here, with the before and after.",
+    "errorTitle": "The history could not be loaded",
+    "errorBody": "Check your connection, then try again.",
+    "retry": "Try again",
+    "more": "Show more",
+    "updated": "History updated."
   }
 }

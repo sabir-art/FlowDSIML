@@ -26,6 +26,7 @@ import {
   X,
   ZoomIn,
   type LucideIcon,
+  History,
 } from 'lucide-react';
 
 export type ToolId =
@@ -41,7 +42,9 @@ export type ToolId =
   | 'image'
   | 'design'
   | 'assistant'
-  | 'settings';
+  | 'settings'
+  // AGENT-01 · Historique de la démo : ouvert depuis le menu « … », pas depuis le rail
+  | 'history';
 
 export const TOOL_GROUPS: Array<{ key: string; tools: ToolId[] }> = [
   { key: 'content', tools: ['step', 'cta', 'hotspots', 'voice', 'next'] },
@@ -75,6 +78,7 @@ const ICONS: Record<ToolId, LucideIcon> = {
   design: Palette,
   assistant: Sparkles,
   settings: Settings,
+  history: History,
 };
 
 /** Dernier outil ouvert, gardé par personne dans ce navigateur. */

@@ -114,10 +114,6 @@
 .guide-bar .grow {
   flex: 1;
 }
-.menu-soon-text {
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
 .mk .stage > .stage-drop {
   inset: 8px;
   z-index: 6;

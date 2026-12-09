@@ -1230,7 +1230,8 @@
         "cropHtml": "Pas de recadrage sur une page HTML",
         "readOnly": "Lecture seule"
       },
-      "spotlight": "Projecteur"
+      "spotlight": "Projecteur",
+      "history": "Historique"
     },
     "railLabel": "Étapes, réordonnables avec Espace puis les flèches",
     "blur": {
@@ -7401,5 +7402,33 @@
       "set_question": "Question modifiée",
       "add_questions": "Questions ajoutées"
     }
+  },
+  "history": {
+    "title": "Historique",
+    "intro": "Les modifications faites avec l’assistant dans cette démo. Les conversations ne sont pas gardées.",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "you": "Vous, avec l’assistant",
+    "with": "{{name}}, avec l’assistant",
+    "former": "Ancien membre",
+    "runMeta_one": "{{time}} · {{count}} modification",
+    "runMeta_other": "{{time}} · {{count}} modifications",
+    "collapse": "Replier : {{what}}",
+    "expand": "Déplier : {{what}}",
+    "view": "Voir",
+    "hide": "Masquer",
+    "before": "Avant",
+    "after": "Après",
+    "emptyValue": "(vide)",
+    "goTo": "Aller à l’étape {{n}}",
+    "gone": "Étape supprimée depuis",
+    "confirmed": "Confirmé : « {{label}} »",
+    "emptyTitle": "Aucune modification de l’assistant",
+    "emptyBody": "Quand l’assistant modifie cette démo, chaque action s’affiche ici, avec l’avant et l’après.",
+    "errorTitle": "L’historique n’a pas pu être chargé",
+    "errorBody": "Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "more": "Afficher plus",
+    "updated": "Historique mis à jour."
   }
 }
