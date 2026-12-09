@@ -71,7 +71,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_chapter',
   // Outils reportés, lot 1 : bulle sur un élément désigné (élément cliqué ou sélecteur d'une page HTML)
   'add_hotspot',
-  // A3c : médias et liens (replace_capture reporté)
+  // A3c : médias et liens ; outils reportés, lot 2 : capture remplacée par une image de la médiathèque
+  'replace_capture',
   'set_zoom',
   'set_crop',
   'set_link',
@@ -516,18 +517,16 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'L',
     status: 'ready',
     description:
-      'Images de la médiathèque de l’espace (identifiant, nom, taille en pixels), sans adresse de fichier. Lecture seule.',
+      'Images de la médiathèque de l’espace (identifiant, nom, taille en pixels, date d’import), sans adresse de fichier. Lecture seule.',
     schema: none,
   }),
   tool({
     name: 'replace_capture',
     zone: 'editor.media',
     base: 'M',
-    // Reporté (A3c) : aucun outil ne lit la médiathèque, le fichier changerait de stockage, et les bulles, flous et zoom
-    // de l'ancienne capture ne correspondraient plus ; l'agent donne les étapes en texte
-    status: 'later',
-    path: 'editor.capture.replace',
-    description: 'Remplace la capture par une image déjà importée.',
+    status: 'ready',
+    description:
+      'Remplace la capture d’une étape image par une image de la médiathèque (identifiant lu dans list_media). Bulles, flous et zoom sont gardés. Désigne l’image par son nom et sa date d’import, jamais par un lien.',
     schema: obj({ step: stepId, media: id('image de la médiathèque') }, ['step', 'media']),
   }),
   tool({
