@@ -1791,3 +1791,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Jamais défaits par « Tout annuler »** : ni le pied de carte ni l'en-tête ne les comptent.
 - **Bouton « Publier » visé par `.ed-publish button:not(dialog button)`** : l'ancien sélecteur attrapait d'abord un
   bouton du dialogue RGPD fermé (même défaut sur « Publier » de la fenêtre Partager, corrigé dans EditorPage).
+
+## 09/12 · AGENT-01 C3, accès
+
+- **Modes du registre corrigés** : `set_access_mode` proposait `public`, `password`, `domain`, `private` ; les modes réels
+  sont `link`, `password`, `invite`, `domain`, `token`. L'agent garde `link`, `password` et `domain` (« invite » envoie des
+  e-mails : X ; « token » relève de l'intégration). Passer en « password » ouvre la fenêtre du mot de passe.
+- **Mot de passe** : fenêtre à part (`AgentPasswordDialog`, `PasswordInput` commun tel quel). La valeur va dans une
+  référence du panneau, part à `set_demo_password` (même hook que Partager › Accès), puis est oubliée ; jamais dans
+  l'entrée, le `tool_result`, la carte, le journal ou l'Historique (l'e2e lit toutes les requêtes vers la tâche agent).
+- **Domaines** : normalisés (minuscules, sans « @ »), 20 au plus ; le mode d'accès ne change pas avec eux.
+- **Liens de partage** en « plus tard » (dette notée).
