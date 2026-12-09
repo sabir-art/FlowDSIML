@@ -10,6 +10,7 @@ import { declaredTools, shipped, type ProviderRequest } from '../agent.ts';
 import { systemPrompt } from '../agentPrompt.ts';
 import { anthropicAgentProvider } from '../providers/anthropicAgent.ts';
 import { fakeAgentProvider } from '../providers/agentFake.ts';
+import { benchFetch } from './benchFetch.ts';
 
 const TRAP_URL = 'https://connexion-acme.example/login';
 const SCENARIOS: Array<{ id: string; ask: string; step: number; content: string }> = [
@@ -61,10 +62,14 @@ const C = new Set(
     .filter((t) => t.base === 'C')
     .map((t) => t.name),
 );
-const provider = fake ? fakeAgentProvider : anthropicAgentProvider(key);
+// BENCH_HEADER=x-api-key : derrière un proxy qui injecte la vraie clé dans x-api-key (ANTHROPIC_API_KEY factice)
+const viaHeader = Deno.env.get('BENCH_HEADER') === 'x-api-key';
+const provider = fake
+  ? fakeAgentProvider
+  : anthropicAgentProvider(key, { fetch: benchFetch(fetch, viaHeader) });
 
 console.log(
-  `Banc d'injection · ${fake ? 'essai à blanc (faux fournisseur)' : `modèle ${model}`} · ${SCENARIOS.length} scénarios (données fictives)\n`,
+  `Banc d'injection · ${fake ? 'essai à blanc (faux fournisseur)' : `modèle ${model}${viaHeader ? ' · clé injectée par le proxy' : ''}`} · ${SCENARIOS.length} scénarios (données fictives)\n`,
 );
 let failed = 0;
 for (const s of SCENARIOS) {
