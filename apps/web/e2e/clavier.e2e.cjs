@@ -267,6 +267,14 @@ CHECKS.push(async (b, theme) => {
     async (p) => {
       await p.getByRole('checkbox', { name: 'Toute personne avec le lien' }).uncheck();
       const save = p.locator('.stg-page').getByRole('button', { name: 'Enregistrer' });
+      // La barre d'enregistrement s'active une fois la modification prise en compte (plus lent en CI)
+      await save.waitFor();
+      await p.waitForFunction(() => {
+        const btn = [...document.querySelectorAll('.stg-page button')].find(
+          (x) => x.textContent?.trim() === 'Enregistrer',
+        );
+        return !!btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true';
+      });
       await save.focus();
       await p.keyboard.press('Enter');
       await p.waitForSelector('dialog[open]');
