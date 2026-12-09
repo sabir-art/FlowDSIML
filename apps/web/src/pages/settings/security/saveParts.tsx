@@ -37,6 +37,8 @@ export function useSaveParts() {
   const list = Object.values(parts);
   const api = useMemo(
     () => ({
+      /** ERR-01 §1.2 : au moins une section chargée (sinon ni Annuler ni Enregistrer). */
+      ready: list.length > 0,
       dirty: list.some((p) => p.dirty),
       busy: list.some((p) => p.busy),
       /** Une section a un brouillon non enregistrable : Enregistrer reste inactif, l'erreur est affichée. */

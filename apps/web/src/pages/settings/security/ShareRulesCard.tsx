@@ -6,10 +6,11 @@ import { APP_NAME } from '@flowdsiml/core';
 import { setShareRules, shareRulesPreview } from './api';
 import { check } from '../../../lib/useAction';
 import { errorMessage } from '../../../lib/errors';
-import { LINK_DAYS, shareRulesChanged, useShareRules, type ShareRules } from '../../../lib/shareRules';
+import { LINK_DAYS, shareRulesChanged, useShareRulesLoad, type ShareRules } from '../../../lib/shareRules';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { useToast } from '../../../components/Toast';
 import { useSavePart } from './saveParts';
+import { SectionLoad } from './SectionLoad';
 
 type Preview = {
   count: number;
@@ -25,10 +26,18 @@ type Preview = {
  */
 export function ShareRulesCard() {
   const { t } = useTranslation();
+  const { current } = useWorkspace();
+  // ERR-01 §1.2 : le formulaire n'est rendu que sur les règles lues (squelette, puis LoadError en échec)
+  const { rules, failed, retry } = useShareRulesLoad(current!.id);
+  if (rules) return <ShareRulesForm saved={rules} />;
+  return <SectionLoad title={t('rules.title')} help={t('rules.sub')} failed={failed} onRetry={retry} />;
+}
+
+function ShareRulesForm({ saved }: { saved: ShareRules }) {
+  const { t } = useTranslation();
   const toast = useToast();
   const { current, can } = useWorkspace();
   const ws = current!;
-  const saved = useShareRules(ws.id);
   const [draft, setDraft] = useState<ShareRules>(saved);
   const [error, setError] = useState<string | null>(null);
   const [conflicts, setConflicts] = useState<Preview | null>(null);
