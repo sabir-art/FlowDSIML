@@ -2111,3 +2111,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Agent** : inchangé ; il envoie sans attendre le statut, et le serveur refuse s'il le faut (déjà conforme).
 - **Focus** : inchangé ; là où le bouton était déjà `disabled` pendant l'état « en cours » (règle 5), il le reste.
 - **e2e** `ia-statut-lent` : 11 fenêtres, `STATUS=echec` pour le statut en échec, plus un refus serveur en alerte.
+- **Focus (précision UX 475a0ff9)** : un hook commun `assistant/usePhaseFocus.ts` place le focus autour de l'état
+  « en cours », d'après des marques `data-focus` (`stop`, `result`, `main`) : Arrêter à l'entrée, puis le premier
+  bouton du résultat (le bouton principal s'il n'y en a pas), ou le bouton principal après une erreur, un refus
+  ou un arrêt. Il ne prend jamais le focus à un champ de saisie. Toutes les fenêtres concernées ont un Arrêter :
+  aucun bouton n'est passé en `aria-disabled`. Jeu de données et Graphique n'ont pas changé (Arrêter et le bouton
+  du résultat y prennent la place du bouton principal, le focus y reste déjà). Correction : Arrêter dès
+  l'ouverture ; sans résultat ni Réessayer, Fermer. Sous-titres : pas de déplacement quand la demande d'accord
+  s'ouvre (elle prend le focus). Assistant et Agent : le focus reste dans la zone de saisie, comme avant.
