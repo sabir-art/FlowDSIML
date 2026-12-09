@@ -1,0 +1,74 @@
+# AGENT-01 · Confirmations C, quiz, voix et thème (A3d, A4)
+
+Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/confirmations.html`. Captures : `confirmations-clair.png`, `confirmations-sombre.png`. Données fictives.
+
+Ce document complète AGENT-01 §1.1, §1.4, §2.2 et §2.7, sans rien en changer. La carte d'actions garde le dessin livré en A3a et A3b.
+
+## 1. Fenêtres de confirmation (classe C)
+
+Règles communes, déjà posées en §1.1 :
+- toujours une fenêtre MODAL-01, en mode « Me demander » comme en mode « Appliquer » ;
+- une fenêtre couvre une seule action, telle qu'affichée ;
+- une phrase du chat ne remplace jamais le clic.
+
+Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en question ; corps aligné sur le titre ; pied avec « Annuler » puis le bouton principal, **nommé par l'action**.
+
+| Action | Tuile | Titre | Corps | Bouton |
+| --- | --- | --- | --- | --- |
+| Supprimer des étapes | `trash-2`, danger | « Supprimer 3 étapes ? » | La liste des étapes (« Étape 4 · Paramètres »), puis « Vous pourrez les rétablir avec « Annuler » pendant 30 jours. » | « Supprimer 3 étapes », bouton danger |
+| Supprimer une question ou un quiz | `trash-2`, danger | « Supprimer la question 3 ? » | « 12 réponses déjà reçues sont gardées. » Le nombre est toujours dit, même 0. | « Supprimer la question » |
+| Publier | `rocket` | « Publier « Démo CRM » ? » | Le résumé des différences avec la version en ligne, puis le résultat de « Vérifier » dans un encart attention (`triangle-alert`, « 2 points à vérifier » et leur liste), puis « Les personnes qui ont le lien verront cette version tout de suite. » S'il n'y a rien à vérifier, l'encart est absent. | « Publier » |
+| Dépublier | `rocket` | « Dépublier « Démo CRM » ? » | « Le lien affichera « Démo indisponible » jusqu’à la prochaine publication. » | « Dépublier » |
+| Mot de passe | `lock` | « Protéger la démo par un mot de passe ? » | « L’accès passera à « Avec un mot de passe ». Tapez-le vous-même : l’assistant ne le voit pas et ne le garde pas. » Puis le champ (§2). | « Enregistrer le mot de passe » |
+| Mode d'accès, lien, domaines | `lock` | « Passer l’accès à « Équipe seulement » ? », « Révoquer ce lien ? »… | Ce qui change pour les personnes qui ont déjà le lien. | Le verbe : « Changer l’accès », « Révoquer le lien », « Autoriser 2 domaines » |
+| Voix off (crédits) | `audio-lines` | « Générer la voix off de 5 étapes ? » | La voix et la vitesse, puis « L’ancien audio de 2 étapes reste récupérable avec « Annuler ». » Ensuite l'encart du coût (`coins`) : « Environ 12 crédits », puis en atténué « Solde : 340 crédits ». | « Générer · 12 crédits » |
+| Voix off, solde insuffisant | `audio-lines` | Le même titre | L'encart du coût passe en danger (`circle-alert`) : « 12 crédits nécessaires, 4 disponibles », puis « Le propriétaire de l’espace peut ajouter des crédits. » | « Générer · 12 crédits », désactivé |
+
+- **Annuler** ferme la fenêtre. La ligne de la carte devient « Annulée par vous », en gris. La note dit ce qui n'a pas eu lieu (« Rien n’a été publié. ») et la carte n'a pas de « Tout annuler ».
+- **Échap** et la croix équivalent à Annuler. Le focus revient au bouton « Confirmer… » de la ligne, s'il existe encore ; sinon au champ du composeur.
+- Le focus s'ouvre sur **Annuler**, et non sur le bouton principal. Seul le mot de passe fait exception : le focus va dans le champ.
+
+## 2. Mot de passe tapé par la personne
+
+- Le champ est le `PasswordInput` commun, **tel quel**, comme dans Partager › Accès (doc tech §1.4).
+  - L'œil n'apparaît qu'après une frappe.
+  - `autocomplete="new-password"`.
+  - Libellé « Mot de passe ».
+  - L'aide sous le champ dit « 8 caractères au moins. ». Le placeholder reprend la règle : « 8 caractères au moins ».
+- Le bouton « Enregistrer le mot de passe » reste désactivé tant que la règle n'est pas remplie. Entrée enregistre quand il est actif.
+- La valeur ne passe jamais par le modèle et n'apparaît ni dans la carte, ni dans le journal, ni dans l'Historique. La ligne de la carte dit seulement « Mot de passe enregistré · Accès ».
+- Si la démo a déjà un mot de passe, le titre devient « Changer le mot de passe de la démo ? », avec « L’ancien mot de passe ne marchera plus. » Le bouton ne change pas.
+
+## 3. Carte d'actions : nouveaux états
+
+| État | Couleur du point | Texte | Ce que la ligne propose |
+| --- | --- | --- | --- |
+| À confirmer | attention | « À confirmer » | Bouton « Confirmer… » (principal, petit), qui rouvre la fenêtre. La note dit l'enjeu (« 12 réponses déjà reçues sont gardées. »). |
+| En cours | info | « En cours » | Jauge de 4 px, puis « 2 sur 5 · 12 crédits ». « Arrêter » du composeur interrompt la suite ; ce qui est déjà généré reste. |
+| Annulée par vous | atténuée | « Annulée par vous » | Une note seulement. |
+| Échouée | danger | « Échouée » | La raison en clair, avec `circle-alert`, et « Aucun crédit n’a été utilisé. » quand c'est le cas. |
+
+« Tout annuler » n'apparaît dans le pied que si au moins une ligne est « Faite ».
+
+### 3.1 Quiz
+
+- Question ajoutée ou modifiée : dans « Détails », l'intitulé en gras, puis les réponses en liste. La bonne réponse est marquée « Bonne réponse » en succès, et pas seulement par la couleur.
+- Explication ou réponses modifiées : l'avant barré, puis l'après, comme pour les textes.
+- Supprimer une question ou le quiz : ligne « À confirmer » (§3), puis fenêtre C (§1).
+
+### 3.2 Voix off
+
+- Script modifié (classe M) : l'avant barré, puis l'après.
+- Génération (classe C) : ligne « En cours » avec la jauge. Une fois finie : « Faite », avec un lien « Écouter l’étape 1 » (`play`) qui lit l'extrait **dans le panneau**, sans ouvrir l'outil Voix off. La note dit les crédits réellement utilisés.
+- Échec : « Voix off non générée », la raison, et « Aucun crédit n’a été utilisé. ».
+
+### 3.3 Thème de la démo
+
+- Couleur : pastille de 16 px et valeur hexadécimale, avant barré → après.
+- Police : le nom de la police écrit dans cette police, avant → après.
+- Style des bulles : un mini-aperçu de 20 px de haut (arrondi ou carré), avant → après.
+- Le thème de l'espace et les autres démos restent hors de portée (X, §1.0).
+
+## 4. Textes EN (britannique)
+
+« Delete 3 steps? » · « You can restore them with “Undo” for 30 days. » · « Publish “Demo CRM”? » · « 2 items to check » · « People who have the link will see this version straight away. » · « Protect the demo with a password? » · « Access will change to “With a password”. Type it yourself: the assistant cannot see it and does not keep it. » · « Password » · « At least 8 characters. » · « Save password » · « Generate the voice-over for 5 steps? » · « About 12 credits » · « Balance: 340 credits » · « 12 credits needed, 4 available » · « The workspace owner can add credits. » · « Generate · 12 credits » · « To confirm » · « Confirm… » · « In progress » · « Cancelled by you » · « Nothing was published. » · « Failed » · « No credits were used. » · « Listen to step 1 » · « Correct answer »
