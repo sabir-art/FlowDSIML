@@ -1802,3 +1802,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'entrée, le `tool_result`, la carte, le journal ou l'Historique (l'e2e lit toutes les requêtes vers la tâche agent).
 - **Domaines** : normalisés (minuscules, sans « @ »), 20 au plus ; le mode d'accès ne change pas avec eux.
 - **Liens de partage** en « plus tard » (dette notée).
+
+## 09/12 · AGENT-01 C2, recette UX : une seule fenêtre pour publier
+
+- **Publier sans fenêtre de l'agent** (recette UX, spec bff96cde) : l'agent ouvre directement le dialogue de
+  publication de l'éditeur, qui sert de confirmation C (contrôles, « À compléter », cases RGPD). La ligne reste « À
+  confirmer » jusqu'à son issue réelle, que `PublishButton` publie par l'événement `fd:publish-result` : publiée (libellé
+  « Publier en public » rendu au serveur comme clic de confirmation), ou non (contrôle bloquant, dialogue fermé, échec).
+- **Après publication, `refreshDemo` au lieu de `reload`** dans `PublishButton` : seule la ligne de la démo change ;
+  `reload` remontait l'éditeur et effaçait la conversation de l'assistant. e2e de publication relancés (publish-player,
+  captures-a2, formation-contenu, image-calques, l49-safebrowsing, partager) : verts.
+- **Dialogue RGPD « transparent »** sur l'ancienne capture : prise pendant le fondu d'ouverture. Rendu réel vérifié
+  opaque (fond `rgb(255, 255, 255)`), capture refaite après l'animation.
