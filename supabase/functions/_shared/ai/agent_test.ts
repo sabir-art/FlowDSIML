@@ -167,7 +167,7 @@ Deno.test(
     const declared = e2.seen[0]!.tools.map((t) => t.name);
     assert(declared.includes('set_texts') && declared.includes('delete_steps'), declared.join(','));
     assert(
-      declared.every((t) => !['add_hotspot', 'create_share_link', 'generate_voice'].includes(t)),
+      declared.every((t) => !['add_hotspot', 'create_share_link', 'delete_voice'].includes(t)),
       declared.join(','),
     );
     assert(e2.seen[0]!.tools.every((t) => t.eager_input_streaming === true));
@@ -356,10 +356,10 @@ Deno.test('agent : recherche dans l’aide faite par le serveur, puis suite du t
 Deno.test('agent : question de précision, outil non déclaré jamais relayé', async () => {
   const { d } = deps([
     [
-      { type: 'tool_start', id: 'tu_x', name: 'generate_voice' },
+      { type: 'tool_start', id: 'tu_x', name: 'delete_voice' },
       { type: 'tool_start', id: 'tu_q', name: 'ask_user' },
       stop('tool_use', [
-        { type: 'tool_use', id: 'tu_x', name: 'generate_voice', input: {} },
+        { type: 'tool_use', id: 'tu_x', name: 'delete_voice', input: {} },
         {
           type: 'tool_use',
           id: 'tu_q',

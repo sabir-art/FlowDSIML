@@ -1357,7 +1357,7 @@
       "base": "C",
       "status": "ready",
       "countField": "steps",
-      "description": "Génère l’audio (crédits : coût et solde affichés).",
+      "description": "Génère l’audio de la voix off à partir du script de chaque étape (quota du mois en secondes : durée estimée et temps restant affichés).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1834,6 +1834,7 @@
     "delete_hotspots",
     "delete_questions",
     "delete_steps",
+    "generate_voice",
     "publish_demo",
     "set_access_mode",
     "set_allowed_domains",
