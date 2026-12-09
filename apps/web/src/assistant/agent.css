@@ -324,7 +324,10 @@
 }
 .ai-ag-act p.ai-ag-act__save.is-failed {
   color: var(--fd-color-danger);
-  justify-content: space-between;
+}
+/* Le message prend la place : « Réessayer » reste à droite */
+.ai-ag-act__fail {
+  flex: 1;
 }
 .ai-ag-act__save svg {
   width: 13px;

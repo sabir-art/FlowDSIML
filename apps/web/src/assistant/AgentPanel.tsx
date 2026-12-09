@@ -237,6 +237,7 @@ export function AgentPanel({
         title={t('agent.act.undoTitle')}
         body={t('agent.act.undoBody', { count: doneRows.length })}
         confirmLabel={t('agent.act.undoConversation')}
+        icon={<Undo2 aria-hidden="true" />}
         onConfirm={() => {
           setUndoAsk(false);
           // Toutes les actions faites, de la plus récente à la plus ancienne

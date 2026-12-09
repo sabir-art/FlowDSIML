@@ -186,6 +186,7 @@ const stateOf = () => {
     await dialog.waitFor();
     ok(
       (await dialog.innerText()).includes('Tout annuler dans cette conversation') &&
+        (await dialog.locator('svg.lucide-undo-2').count()) === 1 &&
         (await dialog.innerText()).includes('3 modifications faites par l’assistant seront annulées'),
       'fenêtre MODAL-01 : titre et nombre de modifications',
     );
@@ -250,6 +251,7 @@ const stateOf = () => {
     ok(
       (await failed.count()) === 1 &&
         (await failed.innerText()).startsWith('Non enregistré') &&
+        (await failed.locator('svg.lucide-circle-alert').count()) === 1 &&
         (await failed.getByRole('button', { name: 'Réessayer' }).count()) === 1,
       'échec définitif à 50 s : « Non enregistré » en rouge avec « Réessayer »',
     );
