@@ -747,3 +747,80 @@ Deno.test(
     assertEquals(no.log[0], 'turn run-c');
   },
 );
+
+// ===== Seuil des 25 (§1.2) : total de la demande dans le jeton, M au-delà confirmée =====
+Deno.test(
+  'agent : une M qui fait dépasser 25 éléments demande une confirmation ; le jeton porte le total',
+  async () => {
+    const texts = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `h${i}`, field: 'body', text: `T${i}` }));
+    const turn = (n: number) => [
+      { type: 'tool_start' as const, id: 'tu_t', name: 'set_texts' },
+      stop('tool_use', [{ type: 'tool_use', id: 'tu_t', name: 'set_texts', input: { items: texts(n) } }]),
+    ];
+    // 25 éléments : M ordinaire, pas de confirmation ; total 25 dans le jeton
+    const a = deps([turn(25)]);
+    const evA = await events(await runAgent(input({ mode: 'apply' }), a.d, new AbortController().signal));
+    assertEquals(evA.find((e) => e.type === 'tool_input')!.confirm, undefined);
+    const runA = String(evA.find((e) => e.type === 'done')!.run);
+    assertEquals((await verifyRun(runA, SECRET, NOW))!.t, 25);
+    // 26 éléments : passe en C, demande de confirmation liée à l'entrée
+    const b = deps([turn(26)]);
+    const evB = await events(await runAgent(input({ mode: 'apply' }), b.d, new AbortController().signal));
+    const ti = evB.find((e) => e.type === 'tool_input')!;
+    assertEquals(ti.confirm, await confirmOf(SECRET, 'run-1', 'tu_t', 'set_texts', { items: texts(26) }));
+    const runB = String(evB.find((e) => e.type === 'done')!.run);
+    assertEquals((await verifyRun(runB, SECRET, NOW))!.t, 26);
+    // Tour suivant : le résultat « appliqué » sans clic est refusé ; avec le clic, la demande continue
+    const history = [
+      { role: 'user' as const, content: [{ type: 'text', text: 'Réécris toutes les bulles' }] },
+      {
+        role: 'assistant' as const,
+        content: [{ type: 'tool_use', id: 'tu_t', name: 'set_texts', input: { items: texts(26) } }],
+      },
+      {
+        role: 'user' as const,
+        content: [{ type: 'tool_result', tool_use_id: 'tu_t', content: JSON.stringify({ applied: true }) }],
+      },
+    ];
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      const no = deps([]);
+      assertEquals(
+        await runAgent(input({ run: runB, messages: history }), no.d, new AbortController().signal),
+        {
+          status: 400,
+          body: { error: 'UNCONFIRMED' },
+        },
+      );
+    } finally {
+      console.error = quiet;
+    }
+    const yes = deps([[text('Fait.'), stop('end_turn', [{ type: 'text', text: 'Fait.' }])]]);
+    await events(
+      await runAgent(
+        input({
+          run: runB,
+          messages: history,
+          confirms: [{ id: 'tu_t', value: String(ti.confirm), at: NOW, label: 'Modifier 26 textes' }],
+        }),
+        yes.d,
+        new AbortController().signal,
+      ),
+    );
+    assertEquals(yes.log[0], 'turn run-1');
+    // Le même tour de 25 éléments, sans confirmation, continue (total 25 : pas de dépassement)
+    const fine = deps([[text('Ok.'), stop('end_turn', [{ type: 'text', text: 'Ok.' }])]]);
+    const h25 = history.map((m, i) =>
+      i === 1
+        ? {
+            ...m,
+            content: [{ type: 'tool_use', id: 'tu_t', name: 'set_texts', input: { items: texts(25) } }],
+          }
+        : m,
+    );
+    await events(await runAgent(input({ run: runA, messages: h25 }), fine.d, new AbortController().signal));
+    assertEquals(fine.log[0], 'turn run-1');
+  },
+);
