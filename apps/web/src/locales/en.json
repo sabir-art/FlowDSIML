@@ -7274,7 +7274,8 @@
       "get_step": "Reading a step",
       "get_settings": "Demo settings",
       "check_demo": "Demo check",
-      "get_publish_diff": "Changes since the live version"
+      "get_publish_diff": "Changes since the live version",
+      "list_media": "Media library"
     },
     "mode": {
       "pick": "Mode: {{mode}}",

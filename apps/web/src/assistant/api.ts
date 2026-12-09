@@ -64,3 +64,13 @@ export const liveVersion = (versionId: string) =>
 
 // ----- Voix générées annulées par « Tout annuler » (C4) : retirées du stockage -----
 export const removeVoices = (paths: string[]) => supabase.storage.from('voices').remove(paths);
+
+// ----- Médiathèque de l'espace (list_media) : images seulement, sans chemin ni adresse, lecture seule -----
+export const mediaImages = (ws: string) =>
+  supabase
+    .from('media_files')
+    .select('id, name, width, height')
+    .eq('workspace_id', ws)
+    .in('kind', ['image', 'logo'])
+    .order('created_at', { ascending: false })
+    .limit(100);

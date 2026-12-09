@@ -41,6 +41,7 @@ function script(body) {
     return toolTurn(body, { id: 'tu_z', name: 'set_zoom', input: { step: 1, x: 25, y: 40, scale: 2 } });
   if (/recadre/i.test(text))
     return toolTurn(body, { id: 'tu_c', name: 'set_crop', input: { step: 1, x: 10, y: 10, w: 80, h: 80 } });
+  if (/médiathèque/i.test(text)) return toolTurn(body, { id: 'tu_m', name: 'list_media', input: {} });
   if (/délie/i.test(text)) return toolTurn(body, { id: 'tu_u', name: 'unlink', input: { zones: ['h1'] } });
   if (/relie/i.test(text))
     return toolTurn(body, { id: 'tu_l', name: 'set_link', input: { zone: 'h1', step: 3 } });
@@ -79,6 +80,24 @@ const stateOf = () => {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   const state = stateOf();
+  // Médiathèque fictive de l'espace : une image, un logo, une police (jamais listée)
+  const wsId = state.tables.workspaces[0].id;
+  state.tables.media_files = [
+    ['m1', 'image', 'Écran CRM.png', 'image/png', 1280, 800],
+    ['m2', 'logo', 'Logo Acme.svg', 'image/svg+xml', 120, 40],
+    ['m3', 'font', 'Acme Sans.woff2', 'font/woff2', null, null],
+  ].map(([id, kind, name, mime, width, height]) => ({
+    id,
+    workspace_id: wsId,
+    kind,
+    name,
+    path: `${wsId}/${id}`,
+    mime,
+    size_bytes: 1000,
+    width,
+    height,
+    created_at: new Date().toISOString(),
+  }));
   await install(page, state);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
@@ -167,6 +186,25 @@ const stateOf = () => {
   ok((await selName()) === sel, `même étape sélectionnée (${await selName()})`);
   const axe = await new AxeBuilder({ page }).include('[data-tool-panel="assistant"]').analyze();
   ok(axe.violations.length === 0, `axe, panneau (${axe.violations.map((v) => v.id).join(', ')})`);
+
+  // ===== Médiathèque (list_media) : lecture seule, sans chemin ni adresse, polices exclues =====
+  const callsM = state.agentCalls.length;
+  await ask('Quelles images y a-t-il dans la médiathèque ?');
+  await done();
+  const resM = state.agentCalls[callsM + 1]?.messages
+    .at(-1)
+    .content.find((c) => c.type === 'tool_result' && c.tool_use_id === 'tu_m');
+  const imgs = resM ? JSON.parse(resM.content).images : null;
+  ok(
+    Array.isArray(imgs) &&
+      imgs
+        .map((x) => x.name)
+        .sort()
+        .join('|') === 'Logo Acme.svg|Écran CRM.png' &&
+      !resM.content.includes(wsId) &&
+      !resM.content.includes('path'),
+    `list_media : images et logos de l’espace, sans chemin ni police (${resM && resM.content})`,
+  );
 
   // ===== 3. Tout annuler : tout revient comme avant =====
   await page.locator('#ed-tool-menu').getByRole('button', { name: 'Tout annuler' }).click();

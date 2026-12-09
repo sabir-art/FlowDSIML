@@ -448,11 +448,17 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     // position devinée ; en attendant, l'agent donne les étapes en texte
     status: 'later',
     path: 'editor.hotspot.add',
-    description: 'Ajoute une bulle sur un élément désigné de la capture.',
-    schema: obj({ step: stepId, target: id('élément'), title: text('Titre', 200), body: text('Texte') }, [
-      'step',
-      'target',
-    ]),
+    description:
+      'Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image) ou le sélecteur d’un élément d’une page HTML, lus dans get_step.',
+    schema: obj(
+      {
+        step: stepId,
+        target: text('« clicked » ou sélecteur de l’élément', 500),
+        title: text('Titre', 200),
+        body: text('Texte'),
+      },
+      ['step', 'target'],
+    ),
   }),
   tool({
     name: 'set_hotspot',
@@ -505,6 +511,15 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     schema: obj({ step: stepId }, ['step']),
   }),
   // ===== Éditeur : capture et image =====
+  tool({
+    name: 'list_media',
+    zone: 'editor.media',
+    base: 'L',
+    status: 'ready',
+    description:
+      'Images de la médiathèque de l’espace (identifiant, nom, taille en pixels), sans adresse de fichier. Lecture seule.',
+    schema: none,
+  }),
   tool({
     name: 'replace_capture',
     zone: 'editor.media',
