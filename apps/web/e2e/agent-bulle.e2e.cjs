@@ -78,11 +78,15 @@ function script(body) {
   state.agentScript = script;
   const s1 = state.tables.steps.filter((s) => s.demo_id === DEMO).sort((x, y) => x.position - y.position)[0];
   // Élément cliqué à la capture (fictif) : le bouton « + Nouvelle opportunité »
+  // La boîte vient de la bulle déjà posée sur ce bouton dans la démo fictive : même élément, même échelle
+  const h1 = state.tables.hotspots.find((h) => h.step_id === s1.id);
+  const VW = 1280;
+  const VH = 800;
   s1.element_meta = {
     tag: 'BUTTON',
     label: '+ Nouvelle opportunité',
-    element: { left: 512, top: 320, width: 256, height: 48 },
-    viewport: { width: 1280, height: 800 },
+    element: { left: h1.x * VW, top: h1.y * VH, width: h1.w * VW, height: h1.h * VH },
+    viewport: { width: VW, height: VH },
   };
   const bubbles = () => state.tables.hotspots.filter((h) => h.step_id === s1.id);
   const before = bubbles().length;
@@ -123,6 +127,18 @@ function script(body) {
       plain(await thumb.locator('img').getAttribute('alt')) === 'Étape 1 : aperçu de la bulle ajoutée',
     `vignette de 240 px, élément entouré (${box && Math.round(box.width)} px)`,
   );
+  // Le cadre recouvre la boîte de l'élément, à l'échelle de la vignette (centre à ±2 px)
+  const img = await thumb.locator('img').boundingBox();
+  const el = await thumb.locator('.ai-spot__el').boundingBox();
+  const want = { x: img.x + (h1.x + h1.w / 2) * img.width, y: img.y + (h1.y + h1.h / 2) * img.height };
+  const got = { x: el.x + el.width / 2, y: el.y + el.height / 2 };
+  ok(
+    Math.abs(want.x - got.x) <= 2 &&
+      Math.abs(want.y - got.y) <= 2 &&
+      Math.abs(el.width - h1.w * img.width) <= 2 &&
+      Math.abs(el.height - h1.h * img.height) <= 2,
+    `cadre sur l’élément, à l’échelle de la vignette (écart ${Math.round(got.x - want.x)}, ${Math.round(got.y - want.y)} px)`,
+  );
   ok(
     bubbles().length === before && (await canvasSpots()) === spotsBefore,
     'avant « Appliquer » : aucune bulle créée, rien de surligné sur le canevas',
@@ -139,10 +155,10 @@ function script(body) {
   ok(
     bubbles().length === before + 1 &&
       !!added &&
-      added.x === 0.4 &&
-      added.y === 0.4 &&
-      added.w === 0.2 &&
-      added.h === 0.06,
+      Math.abs(added.x - h1.x) < 0.001 &&
+      Math.abs(added.y - h1.y) < 0.001 &&
+      Math.abs(added.w - h1.w) < 0.001 &&
+      Math.abs(added.h - h1.h) < 0.001,
     `bulle posée sur la boîte de l’élément cliqué (${added && JSON.stringify([added.x, added.y, added.w, added.h])})`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-bulle-faite${sfx}.png` });
