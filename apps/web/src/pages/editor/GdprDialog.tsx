@@ -17,6 +17,8 @@ import type { TFunction } from 'i18next';
 import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
 import { asBeforeAfter, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
+import { PublishDiffBox } from './PublishDiffBox';
+import type { PublishDiff } from './publishDiff';
 
 /**
  * L49 §3 : « 3 pages analysées : 2 sûres, 1 avec éléments retirés » ; chaque morceau a son pluriel et
@@ -95,6 +97,7 @@ export function GdprDialog({
   onQuiz,
   onRename,
   onPlan,
+  diff,
 }: {
   open: boolean;
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
@@ -118,6 +121,8 @@ export function GdprDialog({
   onRename?: () => void;
   /** L48-G : « Voir le plan » (liens sans page du Sandbox). */
   onPlan?: () => void;
+  /** Résumé des différences avec la version en ligne, premier bloc (publication-differences.md). */
+  diff?: PublishDiff | 'loading';
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
@@ -172,6 +177,7 @@ export function GdprDialog({
           }}
         >
           <div className="dialog-body stack">
+            {diff && <PublishDiffBox diff={diff} />}
             {todo.length > 0 && (
               <section className="publish-todo" aria-labelledby={`${id}-todo`}>
                 <h3 id={`${id}-todo`}>

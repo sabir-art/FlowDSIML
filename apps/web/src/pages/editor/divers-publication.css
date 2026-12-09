@@ -141,6 +141,101 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* Résumé des différences avec la version en ligne (publication-differences.md §1) : premier bloc du dialogue */
+.publish-diff {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 10px;
+  background: var(--fd-color-surface);
+}
+.publish-diff h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 14px;
+}
+.publish-diff h3 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+}
+.publish-diff p {
+  margin: 0;
+}
+.publish-diff p.publish-diff__muted {
+  color: var(--fd-color-text-muted);
+}
+.publish-diff__toggle {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fd-color-primary);
+  cursor: pointer;
+}
+.publish-diff__toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.publish-diff__rows {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.publish-diff__rows[hidden] {
+  display: none;
+}
+.publish-diff__rows li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.publish-diff__ri {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+.publish-diff__ri svg {
+  width: 14px;
+  height: 14px;
+}
+.publish-diff__ri.is-add {
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+.publish-diff__ri.is-mod {
+  background: var(--fd-color-info-soft);
+  color: var(--fd-color-info);
+}
+.publish-diff__ri.is-mov {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.publish-diff__ri.is-del {
+  background: var(--fd-color-danger-soft);
+  color: var(--fd-color-danger);
+}
+.publish-diff__rows li.publish-diff__more {
+  display: block;
+  padding-left: 28px;
+  color: var(--fd-color-text-muted);
+}
+
 /* L38-5 : contenu à compléter avant publication (avertissement, non bloquant) */
 .publish-todo {
   padding: 12px 14px;

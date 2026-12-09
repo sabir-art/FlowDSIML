@@ -2479,7 +2479,93 @@
       "reset": "Largeur par défaut"
     },
     "saveRetry": "Réessayer",
-    "saveFailed": "Vos dernières modifications ne sont pas enregistrées. Nouvel essai toutes les 30 secondes."
+    "saveFailed": "Vos dernières modifications ne sont pas enregistrées. Nouvel essai toutes les 30 secondes.",
+    "publishDiff": {
+      "title": {
+        "changes": "Depuis la version en ligne",
+        "first": "Première publication",
+        "same": "Aucune modification"
+      },
+      "summary_one": "{{count}} modification · publiée {{at}}",
+      "summary_other": "{{count}} modifications · publiée {{at}}",
+      "summaryWhen": {
+        "today": "aujourd’hui à {{time}}",
+        "yesterday": "hier",
+        "date": "le {{date}}"
+      },
+      "sameWhen": {
+        "today": "d’aujourd’hui à {{time}}",
+        "yesterday": "d’hier",
+        "date": "du {{date}}"
+      },
+      "same": "Rien n’a changé depuis la publication {{at}}. Publier de nouveau ne change rien pour les personnes qui ont le lien.",
+      "first_one": "{{count}} étape sera mise en ligne.",
+      "first_other": "{{count}} étapes seront mises en ligne.",
+      "error": "La comparaison n’a pas pu être faite. Vous pouvez publier quand même.",
+      "loading": "Comparaison avec la version en ligne…",
+      "show": "Voir le détail",
+      "hide": "Masquer le détail",
+      "moreOne": "et 1 autre : {{line}}",
+      "more_one": "et {{count}} autre",
+      "more_other": "et {{count}} autres",
+      "target": {
+        "step": "Étape {{n}}",
+        "stepTitled": "Étape {{n}} « {{title}} »",
+        "steps": "Étapes {{list}}",
+        "many_one": "{{count}} étape",
+        "many_other": "{{count}} étapes"
+      },
+      "line": {
+        "stepsAdded_one": "{{count}} étape ajoutée",
+        "stepsAdded_other": "{{count}} étapes ajoutées",
+        "stepsRemoved_one": "{{count}} étape supprimée",
+        "stepsRemoved_other": "{{count}} étapes supprimées",
+        "stepsMoved_one": "{{count}} étape déplacée",
+        "stepsMoved_other": "{{count}} étapes déplacées",
+        "bubbles_one": "{{count}} bulle modifiée",
+        "bubbles_other": "{{count}} bulles modifiées",
+        "titles_one": "{{count}} titre d’étape modifié",
+        "titles_other": "{{count}} titres d’étape modifiés",
+        "chaptersAdded_one": "{{count}} chapitre ajouté",
+        "chaptersAdded_other": "{{count}} chapitres ajoutés",
+        "chaptersChanged_one": "{{count}} chapitre modifié",
+        "chaptersChanged_other": "{{count}} chapitres modifiés",
+        "chaptersRemoved_one": "{{count}} chapitre supprimé",
+        "chaptersRemoved_other": "{{count}} chapitres supprimés",
+        "blursAdded_one": "{{count}} zone floutée ajoutée",
+        "blursAdded_other": "{{count}} zones floutées ajoutées",
+        "blursRemoved_one": "{{count}} zone floutée retirée",
+        "blursRemoved_other": "{{count}} zones floutées retirées",
+        "quizAdded_one": "Quiz : {{count}} question ajoutée",
+        "quizAdded_other": "Quiz : {{count}} questions ajoutées",
+        "quizChanged_one": "Quiz : {{count}} question modifiée",
+        "quizChanged_other": "Quiz : {{count}} questions modifiées",
+        "quizRemoved_one": "Quiz : {{count}} question supprimée",
+        "quizRemoved_other": "Quiz : {{count}} questions supprimées",
+        "form": "Formulaire modifié",
+        "voice_one": "Voix off de l’étape {{n}}",
+        "voice_other": "Voix off de {{count}} étapes",
+        "theme": "Thème : {{keys}}",
+        "player": "Lecteur : {{keys}}"
+      },
+      "themeKey": {
+        "primary": "couleur principale",
+        "hotspot": "couleur des repères",
+        "background": "fond",
+        "text": "couleur du texte",
+        "font": "police",
+        "radius": "arrondi des bulles",
+        "buttonRadius": "arrondi des boutons",
+        "logo": "logo et marque",
+        "progress": "barre de progression",
+        "frame": "cadre du navigateur"
+      },
+      "playerKey": {
+        "captions": "sous-titres",
+        "player": "lecteur audio",
+        "orb": "orbe"
+      }
+    }
   },
   "status": {
     "draft": "Brouillon",

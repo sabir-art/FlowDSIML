@@ -8,15 +8,16 @@ import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { Button } from '@flowdsiml/ui';
 import { publishDemo } from '../../lib/publish';
-import { recheckHtml } from './api';
+import { liveVersion, recheckHtml } from './api';
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
 import { GdprDialog, type GdprAck } from './GdprDialog';
 import { publishTodo } from './publishTodo';
 import { publishBlocker } from './publishBlocker';
+import { publishDiff, type PublishDiff } from './publishDiff';
 import { deadLinks } from './html/sandboxGraph';
 import { guideRows, guideStepsOf } from './html/sandboxGuide';
-import { sandboxOf } from './draftManifest';
+import { buildDraftManifest, sandboxOf } from './draftManifest';
 import { asSettings } from './types';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 
@@ -107,6 +108,7 @@ export function PublishButton({
   const { current } = useWorkspace();
   const restricted = !canPublishWith(useShareRules(demo.workspace_id), current?.role);
   const [gdprOpen, setGdprOpen] = useState(false);
+  const [diff, setDiff] = useState<PublishDiff | 'loading' | null>(null);
   // AGENT-01 C2 : issue réelle du parcours, pour l'assistant qui l'a ouvert (publiée, ou non : contrôle bloquant,
   // dialogue fermé, échec). Sans écouteur, l'événement est sans effet.
   const publishing = useRef(false);
@@ -140,6 +142,22 @@ export function PublishButton({
     }
     // F1 : avertissement RGPD à chaque publication publique (toute publication l'est jusqu'à F3)
     setGdprOpen(true);
+    void compare();
+  }
+
+  /** Résumé des différences avec la version en ligne : calculé à l'ouverture du dialogue, qui reste utilisable. */
+  async function compare() {
+    setDiff('loading');
+    try {
+      const draft = buildDraftManifest(editor, ws?.name ?? '');
+      const vid = demo.current_version_id;
+      if (!vid) return setDiff(publishDiff(null, draft));
+      const { data, error } = await liveVersion(vid);
+      if (error || !data) return setDiff({ kind: 'error' });
+      setDiff(publishDiff({ manifest: data.manifest, publishedAt: data.published_at }, draft));
+    } catch {
+      setDiff({ kind: 'error' });
+    }
   }
 
   async function doPublish(ack: GdprAck) {
@@ -199,6 +217,7 @@ export function PublishButton({
         steps={editor.steps}
         branchWarnings={branchWarnings}
         todo={todo}
+        diff={diff ?? undefined}
         onQuiz={() => {
           setGdprOpen(false);
           navigate(`/demos/${demo.id}/quiz`);

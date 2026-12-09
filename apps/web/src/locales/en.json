@@ -2479,7 +2479,93 @@
       "reset": "Default width"
     },
     "saveRetry": "Try again",
-    "saveFailed": "Your latest changes are not saved. Trying again every 30 seconds."
+    "saveFailed": "Your latest changes are not saved. Trying again every 30 seconds.",
+    "publishDiff": {
+      "title": {
+        "changes": "Since the live version",
+        "first": "First publication",
+        "same": "No changes"
+      },
+      "summary_one": "{{count}} change · published {{at}}",
+      "summary_other": "{{count}} changes · published {{at}}",
+      "summaryWhen": {
+        "today": "today at {{time}}",
+        "yesterday": "yesterday",
+        "date": "on {{date}}"
+      },
+      "sameWhen": {
+        "today": "today at {{time}}",
+        "yesterday": "yesterday",
+        "date": "on {{date}}"
+      },
+      "same": "Nothing has changed since the version published {{at}}. Publishing again changes nothing for people who have the link.",
+      "first_one": "{{count}} step will go live.",
+      "first_other": "{{count}} steps will go live.",
+      "error": "The comparison could not be made. You can still publish.",
+      "loading": "Comparing with the live version…",
+      "show": "Show details",
+      "hide": "Hide details",
+      "moreOne": "and 1 more: {{line}}",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "target": {
+        "step": "Step {{n}}",
+        "stepTitled": "Step {{n}} “{{title}}”",
+        "steps": "Steps {{list}}",
+        "many_one": "{{count}} step",
+        "many_other": "{{count}} steps"
+      },
+      "line": {
+        "stepsAdded_one": "{{count}} step added",
+        "stepsAdded_other": "{{count}} steps added",
+        "stepsRemoved_one": "{{count}} step deleted",
+        "stepsRemoved_other": "{{count}} steps deleted",
+        "stepsMoved_one": "{{count}} step moved",
+        "stepsMoved_other": "{{count}} steps moved",
+        "bubbles_one": "{{count}} hotspot changed",
+        "bubbles_other": "{{count}} hotspots changed",
+        "titles_one": "{{count}} step title changed",
+        "titles_other": "{{count}} step titles changed",
+        "chaptersAdded_one": "{{count}} chapter added",
+        "chaptersAdded_other": "{{count}} chapters added",
+        "chaptersChanged_one": "{{count}} chapter changed",
+        "chaptersChanged_other": "{{count}} chapters changed",
+        "chaptersRemoved_one": "{{count}} chapter deleted",
+        "chaptersRemoved_other": "{{count}} chapters deleted",
+        "blursAdded_one": "{{count}} blur area added",
+        "blursAdded_other": "{{count}} blur areas added",
+        "blursRemoved_one": "{{count}} blur area removed",
+        "blursRemoved_other": "{{count}} blur areas removed",
+        "quizAdded_one": "Quiz: {{count}} question added",
+        "quizAdded_other": "Quiz: {{count}} questions added",
+        "quizChanged_one": "Quiz: {{count}} question changed",
+        "quizChanged_other": "Quiz: {{count}} questions changed",
+        "quizRemoved_one": "Quiz: {{count}} question deleted",
+        "quizRemoved_other": "Quiz: {{count}} questions deleted",
+        "form": "Form changed",
+        "voice_one": "Voice-over for step {{n}}",
+        "voice_other": "Voice-over for {{count}} steps",
+        "theme": "Theme: {{keys}}",
+        "player": "Player: {{keys}}"
+      },
+      "themeKey": {
+        "primary": "main colour",
+        "hotspot": "marker colour",
+        "background": "background",
+        "text": "text colour",
+        "font": "font",
+        "radius": "hotspot corner radius",
+        "buttonRadius": "button corner radius",
+        "logo": "logo and branding",
+        "progress": "progress bar",
+        "frame": "browser frame"
+      },
+      "playerKey": {
+        "captions": "subtitles",
+        "player": "audio player",
+        "orb": "orb"
+      }
+    }
   },
   "status": {
     "draft": "Draft",
