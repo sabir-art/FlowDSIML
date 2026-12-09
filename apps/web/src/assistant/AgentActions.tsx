@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AgentVoiceNote } from './AgentVoiceNote';
 import { Check, CircleAlert, RefreshCw, Shield } from 'lucide-react';
 import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
@@ -118,6 +119,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
     return e.count === 1 && e.bubble
       ? t('agent.act.where.question', { n: e.bubble })
       : t('agent.act.where.quiz', { count: e.count });
+  if (e.part === 'voiceGen') return e.count === 1 ? step : t('agent.act.where.steps', { count: e.count });
   if (e.part === 'voice') return `${step} · ${t('editor.rail.voice')}`;
   if (e.part === 'zoom') return `${step} · ${t('editor.rail.zoom')}`;
   if (e.part === 'crop') return `${step} · ${t('editor.rail.crop')}`;
@@ -146,9 +148,12 @@ const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete
 function labelOf(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
   const count = row.edit?.count ?? 1;
   const todo = row.state === 'confirm' || row.state === 'refused';
+  const done = t(`agent.act.tool.${row.tool}`, { count, defaultValue: t('agent.act.tool.default') });
   const text = todo
     ? t(`agent.act.todo.${row.tool}`, { count, defaultValue: t('agent.act.todo.default', { count }) })
-    : t(`agent.act.tool.${row.tool}`, { count, defaultValue: t('agent.act.tool.default') });
+    : row.state === 'failed'
+      ? t(`agent.act.notDone.${row.tool}`, { count, defaultValue: done })
+      : done;
   if (!row.edit) return { place: '', text };
   // La cible se réduit à la zone : rien pour des étapes, des textes ou des bulles ; « Quiz » pour des questions.
   if (COUNTED.has(row.tool) && count > 1)
@@ -319,7 +324,8 @@ export function ActCard({
                 </button>
               )}
             </div>
-            {r.state === 'failed' && r.error && (
+            {r.edit?.voice && <AgentVoiceNote row={r} />}
+            {r.state === 'failed' && r.error && !r.edit?.voice && (
               <p className="ai-ag-act__error">
                 {t(`agent.act.error.${r.error}`, { defaultValue: t('agent.act.error.generic') })}
               </p>

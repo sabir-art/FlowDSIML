@@ -5,19 +5,24 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Layers, Lock, Rocket, Trash2 } from 'lucide-react';
+import { AudioLines, CircleAlert, Coins, Layers, Lock, Rocket, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec } from './agentEdits';
 import { quizAttemptsCount } from './api';
+import { audioLeft, useAiStatus } from '../lib/ai';
+import { voiceTime } from './agentVoice';
 
 export function AgentConfirm({
   spec,
   demoId,
+  ws,
   onConfirm,
   onCancel,
 }: {
   spec: ConfirmSpec;
   demoId: string;
+  /** Espace de la démo : temps de voix restant ce mois-ci (C4). */
+  ws: string;
   /** Clic sur le bouton de l'action : son libellé exact, rendu au serveur avec l'heure du clic (§3.2). */
   onConfirm: (label: string) => void;
   onCancel: () => void;
@@ -34,6 +39,13 @@ export function AgentConfirm({
     };
   }, [spec.kind, demoId]);
 
+  // Voix off (C4) : temps restant ce mois-ci ; s'il ne suffit pas, l'encart passe en danger et le bouton est désactivé
+  const voice = spec.kind === 'generate_voice';
+  const { status } = useAiStatus(voice ? ws : undefined);
+  const left = voice ? audioLeft(status, 'voice') : null;
+  const need = spec.seconds ?? 0;
+  const short = voice && left != null && left < need;
+
   const k =
     spec.kind === 'bulk'
       ? `agent.confirm.bulk.${spec.tool === 'set_texts' ? 'texts' : 'items'}`
@@ -44,6 +56,7 @@ export function AgentConfirm({
     n: spec.n ?? 0,
     title: spec.title ?? '',
     mode: spec.mode ? t(`access.mode.${spec.mode}`) : '',
+    d: voiceTime(need),
   };
   const title = t(`${k}.${one && spec.kind === 'delete_questions' ? 'titleOne' : 'title'}`, params);
   const label = t(`${k}.${one && spec.kind === 'delete_questions' ? 'confirmOne' : 'confirm'}`, params);
@@ -56,33 +69,65 @@ export function AgentConfirm({
   return (
     <ConfirmDialog
       open
-      danger={!publishing && !access && !bulk}
-      icon={publishing ? <Rocket /> : access ? <Lock /> : bulk ? <Layers /> : <Trash2 />}
+      danger={!publishing && !access && !bulk && !voice}
+      icon={
+        publishing ? <Rocket /> : access ? <Lock /> : bulk ? <Layers /> : voice ? <AudioLines /> : <Trash2 />
+      }
       title={title}
       confirmLabel={label}
+      confirmDisabled={short || (voice && !status)}
       body={
-        <>
-          {!publishing &&
-            !bulk &&
-            spec.kind !== 'set_access_mode' &&
-            spec.kind !== 'delete_chapter' &&
-            (spec.kind !== 'delete_questions' || !one) && (
-              <ul className="ai-cf-list">
-                {spec.items.map((x, i) => (
-                  <li key={i}>
-                    {t(`${k}.item${x.text ? '' : 'Bare'}`, { n: x.n, b: x.b ?? 0, text: x.text })}
-                  </li>
-                ))}
-              </ul>
+        voice ? (
+          <>
+            <p>{t(`${k}.body`, params)}</p>
+            {!!spec.replaced && <p>{t(`${k}.replaced`, { count: spec.replaced })}</p>}
+            <div className={`ai-cf-cost${short ? ' is-short' : ''}`}>
+              {short ? <CircleAlert aria-hidden="true" /> : <Coins aria-hidden="true" />}
+              <span>
+                {short ? (
+                  <>
+                    <b>{t(`${k}.short`, { d: voiceTime(need), left: voiceTime(left ?? 0) })}</b>
+                    <br />
+                    {t(`${k}.owner`)}
+                  </>
+                ) : (
+                  <>
+                    <b>{t(`${k}.cost`, { d: voiceTime(need) })}</b>
+                    {left != null && (
+                      <>
+                        <br />
+                        <span className="ai-ag-muted">{t(`${k}.left`, { d: voiceTime(left) })}</span>
+                      </>
+                    )}
+                  </>
+                )}
+              </span>
+            </div>
+          </>
+        ) : (
+          <>
+            {!publishing &&
+              !bulk &&
+              spec.kind !== 'set_access_mode' &&
+              spec.kind !== 'delete_chapter' &&
+              (spec.kind !== 'delete_questions' || !one) && (
+                <ul className="ai-cf-list">
+                  {spec.items.map((x, i) => (
+                    <li key={i}>
+                      {t(`${k}.item${x.text ? '' : 'Bare'}`, { n: x.n, b: x.b ?? 0, text: x.text })}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            {spec.kind === 'delete_questions' ? (
+              answers === null ? null : (
+                <p>{t(`${k}.body`, { count: answers })}</p>
+              )
+            ) : (
+              <p>{t(spec.kind === 'set_access_mode' ? `${k}.body.${spec.mode}` : `${k}.body`, params)}</p>
             )}
-          {spec.kind === 'delete_questions' ? (
-            answers === null ? null : (
-              <p>{t(`${k}.body`, { count: answers })}</p>
-            )
-          ) : (
-            <p>{t(spec.kind === 'set_access_mode' ? `${k}.body.${spec.mode}` : `${k}.body`, params)}</p>
-          )}
-        </>
+          </>
+        )
       }
       onConfirm={() => onConfirm(label)}
       onClose={onCancel}

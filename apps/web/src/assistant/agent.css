@@ -443,9 +443,83 @@
   padding-left: 18px;
 }
 
+/* Fenêtre de la voix off (C4) : encart du temps de voix, en danger si le quota du mois ne suffit pas */
+.ai-cf-cost {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--fd-radius-md);
+  margin: 0 0 10px;
+  font-size: 13px;
+  background: var(--fd-color-surface-sunken);
+}
+.ai-cf-cost svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--fd-color-text-muted);
+}
+.ai-cf-cost.is-short {
+  background: var(--fd-color-danger-soft);
+}
+.ai-cf-cost.is-short svg {
+  color: var(--fd-color-danger);
+}
+
 /* Fenêtre du mot de passe (C3) : aide sous le champ */
 .ai-pw-help {
   margin: var(--fd-space-1) 0 0;
   font-size: 12.5px;
   color: var(--fd-color-text-muted);
+}
+
+/* Voix off (C4) : jauge de 4 px, note d'avancement ou de durée, « Écouter l'étape 1 » lu dans le panneau */
+.ai-vo-prog {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fd-color-surface-sunken);
+  margin-top: var(--fd-space-2);
+  overflow: hidden;
+}
+.ai-vo-prog span {
+  display: block;
+  height: 100%;
+  background: var(--fd-color-info);
+  transition: width var(--fd-motion-duration-base) ease;
+}
+.ai-ag-act p.ai-vo-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-act p.ai-vo-note.is-failed {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  color: var(--fd-color-danger);
+}
+.ai-vo-note svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.ai-vo-note.is-failed svg {
+  margin-top: 1px;
+}
+.ai-vo-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fd-color-primary);
+  cursor: pointer;
 }

@@ -18,6 +18,7 @@ export function ConfirmDialog({
   secondary,
   requireLabel,
   icon,
+  confirmDisabled,
   onConfirm,
   onClose,
 }: {
@@ -35,6 +36,8 @@ export function ConfirmDialog({
   requireLabel?: ReactNode;
   /** Icône de la tuile d'en-tête (par défaut : point d'interrogation, ou alerte pour `danger`). */
   icon?: ReactNode;
+  /** Bouton principal désactivé (ex. quota insuffisant) ; « Annuler » reste actif. */
+  confirmDisabled?: boolean;
   onConfirm: () => void | Promise<void>;
   onClose: () => void;
 }) {
@@ -46,7 +49,7 @@ export function ConfirmDialog({
     if (open) setText('');
   }, [open]);
 
-  const blocked = requireText !== undefined && text !== requireText;
+  const blocked = (requireText !== undefined && text !== requireText) || !!confirmDisabled;
   return (
     <Modal
       open={open}

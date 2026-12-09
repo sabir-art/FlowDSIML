@@ -48,8 +48,11 @@ export interface ActRow {
   tool: string;
   state: RowState;
   edit?: Edit;
-  /** Raison d'un échec (clé `agent.act.error.*`). */
+  /** Raison d'un échec (clé `agent.act.error.*`) et ses valeurs. */
   error?: string;
+  errorParams?: Record<string, string | number>;
+  /** Action longue en cours (voix off, C4) : éléments déjà faits. */
+  progress?: number;
   /** Champs modifiés depuis par la personne, gardés à l'annulation. */
   kept?: number;
 }
