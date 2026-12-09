@@ -58,10 +58,26 @@ function setZoom(input: Patch, snap: EditSnapshot): EditResult {
   const was = isObj(r.step.zoom) ? r.step.zoom : null;
   // Échelle 1 : plus de zoom
   const next = scale === 1 ? null : { ...(was ?? {}), x: x / 100, y: y / 100, scale };
-  // Recette UX A3d : l'échelle seule (« ×2 »), jamais les coordonnées ; même échelle, autre centre : « |moved »,
-  // rendu « ×2, zone déplacée » par la carte
+  // Recette UX A3d : l'échelle seule (« ×2 »), jamais les coordonnées ; centre sur une bulle : « |on:titre » ; même
+  // échelle, autre centre : « |moved ». La carte rend « ×2, centré sur la bulle « … » » ou « ×2, zone déplacée »
   const show = (z: Patch | null) => (z && typeof z.scale === 'number' ? `×${z.scale}` : '');
-  const after = show(next) && show(next) === show(was) ? `${show(next)}|moved` : show(next);
+  // Centre sur une bulle de l'étape : « ×2, centré sur la bulle « … » » (recette UX A3c), jamais de coordonnées
+  const on =
+    next &&
+    snap.hotspots.find(
+      (h) =>
+        h.step_id === r.step.id &&
+        h.title.trim() &&
+        x / 100 >= h.x &&
+        x / 100 <= h.x + h.w &&
+        y / 100 >= h.y &&
+        y / 100 <= h.y + h.h,
+    );
+  const after = on
+    ? `${show(next)}|on:${on.title.trim()}`
+    : show(next) && show(next) === show(was)
+      ? `${show(next)}|moved`
+      : show(next);
   const preview: PreviewLine[] = [{ field: 'zoom', kind: 'setting', before: show(was), after, step: r.n }];
   return edit({
     tool: 'set_zoom',
