@@ -2921,6 +2921,12 @@ async function install(page, state = seed()) {
             .slice()
             .sort((a, b) => (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0) * (dir === 'desc' ? -1 : 1));
         }
+        // range() : limit et offset, comme PostgREST (pages de l'Historique)
+        const limit = Number(url.searchParams.get('limit'));
+        if (limit > 0) {
+          const offset = Number(url.searchParams.get('offset') || 0);
+          list = list.slice(offset, offset + limit);
+        }
         return respond(list);
       }
       if (method === 'POST') {
