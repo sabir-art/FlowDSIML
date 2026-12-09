@@ -42,6 +42,7 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
       ],
       // A3b : identifiants pour les modifications de structure
       chapters: [{ id: 'c1', title: 'Vente' }],
+      quiz: [],
     });
   });
 

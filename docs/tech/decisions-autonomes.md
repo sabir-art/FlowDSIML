@@ -1716,3 +1716,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `editor.capture.replace` ; dette dans `dettes.md`.
 - **`get_step` donne `goesTo`** pour une bulle reliée, pour que le modèle sache ce qu'il délie.
 - **Valeur absente dans l'aperçu** : « Sans zoom », « Image entière » au lieu de « (vide) ».
+
+## 09/12 · AGENT-01 A3d, quiz, voix et design
+
+- **Schémas alignés sur la base** : `set_voice_settings` règle `captions`, `player` (bulle, barre, orbe), `orbLook` et
+  `orbPlace` de `settings.voice` (la base n'a ni voix, ni vitesse, ni lecture automatique pour toute la démo) ;
+  `set_theme` règle `primary`, `hotspot` (#rrggbb) et `radius` (0 à 32 px) de `settings.theme` (pas de « style de
+  bulle » en base). Seules les clés nommées changent ; le reste des réglages est gardé.
+- **`set_voice_script`** écrit `voice_transcript` (texte lu à la prochaine génération) ; la piste actuelle ne change pas.
+- **`add_questions`** crée des questions à choix unique (`type: 'single'`), bonne réponse marquée ; l'annulation les
+  retire, sauf une question modifiée depuis par la personne.
+- **`translate_texts` reporté** : l'agent traduit déjà avec `set_texts` (aperçu mot à mot, annulation) ; la traduction
+  complète reste dans la fenêtre Traduire (chemin `editor.translate`).
+- **Aperçu des réglages** : l'avant montre la valeur appliquée, défaut compris (« 20 px », « Bulle »), jamais une case
+  vide.

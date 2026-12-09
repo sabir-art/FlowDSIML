@@ -7236,7 +7236,12 @@
         "texts_other": "{{count}} texts",
         "bubble": "Bubble {{n}}",
         "cta": "Action button",
-        "chapter": "Chapter “{{title}}”"
+        "chapter": "Chapter “{{title}}”",
+        "voiceSettings": "Demo voice-over",
+        "theme": "Demo theme",
+        "question": "Question {{n}}",
+        "quiz_one": "Quiz · {{count}} question",
+        "quiz_other": "Quiz · {{count}} questions"
       },
       "on": "On",
       "off": "Off",
@@ -7265,7 +7270,17 @@
         "chapterSteps": "Chapter steps",
         "zoom": "Zoom",
         "crop": "Crop",
-        "action": "Bubble action"
+        "action": "Bubble action",
+        "voiceScript": "Voice-over script",
+        "captions": "Captions",
+        "player": "Audio player",
+        "orbLook": "Orb on light background",
+        "orbPlace": "Orb position",
+        "primary": "Main colour",
+        "hotspotColor": "Hotspot colour",
+        "radius": "Bubble corners",
+        "question": "Question",
+        "newQuestion": "New question"
       },
       "before": "Before:",
       "after": "After:",
@@ -7304,7 +7319,12 @@
         "set_zoom": "Zoom set",
         "set_crop": "Capture cropped",
         "set_link": "Bubble linked",
-        "unlink": "Bubble unlinked"
+        "unlink": "Bubble unlinked",
+        "set_voice_script": "Script changed",
+        "set_voice_settings": "Voice-over set",
+        "set_theme": "Theme changed",
+        "set_question": "Question changed",
+        "add_questions": "Questions added"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7342,7 +7362,25 @@
       "emptyOf": {
         "zoom": "No zoom",
         "crop": "Whole image"
-      }
+      },
+      "player": {
+        "bubble": "Bubble",
+        "bar": "Player bar",
+        "orb": "Orb"
+      },
+      "orbLook": {
+        "medallion": "Medallion",
+        "aura": "Aura",
+        "pearl": "Pearl"
+      },
+      "orbPlace": {
+        "auto": "Automatic",
+        "top-left": "Top left",
+        "top-right": "Top right",
+        "bottom-left": "Bottom left",
+        "bottom-right": "Bottom right"
+      },
+      "px": "{{n}} px"
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7356,7 +7394,12 @@
       "set_zoom": "Zoom set",
       "set_crop": "Capture cropped",
       "set_link": "Bubble linked",
-      "unlink": "Bubble unlinked"
+      "unlink": "Bubble unlinked",
+      "set_voice_script": "Voice-over script changed",
+      "set_voice_settings": "Voice-over set",
+      "set_theme": "Theme changed",
+      "set_question": "Question changed",
+      "add_questions": "Questions added"
     }
   }
 }

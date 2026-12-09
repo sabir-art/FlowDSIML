@@ -7236,7 +7236,12 @@
         "texts_other": "{{count}} textes",
         "bubble": "Bulle {{n}}",
         "cta": "Bouton d’action",
-        "chapter": "Chapitre « {{title}} »"
+        "chapter": "Chapitre « {{title}} »",
+        "voiceSettings": "Voix off de la démo",
+        "theme": "Thème de la démo",
+        "question": "Question {{n}}",
+        "quiz_one": "Quiz · {{count}} question",
+        "quiz_other": "Quiz · {{count}} questions"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7265,7 +7270,17 @@
         "chapterSteps": "Étapes du chapitre",
         "zoom": "Zoom",
         "crop": "Recadrage",
-        "action": "Action de la bulle"
+        "action": "Action de la bulle",
+        "voiceScript": "Script de la voix off",
+        "captions": "Sous-titres",
+        "player": "Lecteur audio",
+        "orbLook": "Orbe sur fond clair",
+        "orbPlace": "Place de l’orbe",
+        "primary": "Couleur principale",
+        "hotspotColor": "Couleur des points d’intérêt",
+        "radius": "Arrondi des bulles",
+        "question": "Question",
+        "newQuestion": "Nouvelle question"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7304,7 +7319,12 @@
         "set_zoom": "Zoom réglé",
         "set_crop": "Capture recadrée",
         "set_link": "Bulle reliée",
-        "unlink": "Bulle déliée"
+        "unlink": "Bulle déliée",
+        "set_voice_script": "Script modifié",
+        "set_voice_settings": "Voix off réglée",
+        "set_theme": "Thème modifié",
+        "set_question": "Question modifiée",
+        "add_questions": "Questions ajoutées"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7342,7 +7362,25 @@
       "emptyOf": {
         "zoom": "Sans zoom",
         "crop": "Image entière"
-      }
+      },
+      "player": {
+        "bubble": "Bulle",
+        "bar": "Barre du lecteur",
+        "orb": "Orbe"
+      },
+      "orbLook": {
+        "medallion": "Médaillon",
+        "aura": "Aura",
+        "pearl": "Nacre"
+      },
+      "orbPlace": {
+        "auto": "Automatique",
+        "top-left": "En haut à gauche",
+        "top-right": "En haut à droite",
+        "bottom-left": "En bas à gauche",
+        "bottom-right": "En bas à droite"
+      },
+      "px": "{{n}} px"
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7356,7 +7394,12 @@
       "set_zoom": "Zoom réglé",
       "set_crop": "Capture recadrée",
       "set_link": "Bulle reliée",
-      "unlink": "Bulle déliée"
+      "unlink": "Bulle déliée",
+      "set_voice_script": "Script de voix off modifié",
+      "set_voice_settings": "Voix off réglée",
+      "set_theme": "Thème modifié",
+      "set_question": "Question modifiée",
+      "add_questions": "Questions ajoutées"
     }
   }
 }

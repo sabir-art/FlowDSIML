@@ -96,6 +96,11 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   const step = t('editor.stepN', { n: e.step });
   if (e.part === 'bubble') return `${step} · ${t('agent.act.where.bubble', { n: e.bubble })}`;
   if (e.part === 'cta') return `${step} · ${t('agent.act.where.cta')}`;
+  if (e.part === 'voiceSettings') return t('agent.act.where.voiceSettings');
+  if (e.part === 'theme') return t('agent.act.where.theme');
+  if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
+  if (e.part === 'quiz') return t('agent.act.where.quiz', { count: e.count });
+  if (e.part === 'voice') return `${step} · ${t('editor.rail.voice')}`;
   if (e.part === 'zoom') return `${step} · ${t('editor.rail.zoom')}`;
   if (e.part === 'crop') return `${step} · ${t('editor.rail.crop')}`;
   return step;
@@ -113,6 +118,12 @@ function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
       ) : (
         t(`agent.act.action.${v}`, { defaultValue: v })
       )
+    ) : line.field === 'captions' ? (
+      t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
+    ) : line.field === 'player' || line.field === 'orbLook' || line.field === 'orbPlace' ? (
+      t(`agent.act.${line.field}.${v}`, { defaultValue: v })
+    ) : line.field === 'radius' ? (
+      t('agent.act.px', { n: v })
     ) : line.field === 'pulse' ? (
       t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
     ) : line.field === 'placement' ? (
