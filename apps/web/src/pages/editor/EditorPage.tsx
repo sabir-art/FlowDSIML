@@ -227,6 +227,17 @@ export function EditorPage() {
     window.addEventListener('fd:next-step', on);
     return () => window.removeEventListener('fd:next-step', on);
   }, [index, editor.steps, editor.hotspots]);
+  // AGENT-01 A3b : l'assistant ajoute ou déplace des étapes ; l'étape sélectionnée reste la même (§1.9), à sa
+  // nouvelle place dans l'ordre donné, sans rien ouvrir
+  useEffect(() => {
+    const on = (e: Event) => {
+      const { id, order } = (e as CustomEvent<{ id: string; order: string[] }>).detail;
+      const i = order.indexOf(id);
+      if (i >= 0) setIndex(i);
+    };
+    window.addEventListener('fd:keep-step', on);
+    return () => window.removeEventListener('fd:keep-step', on);
+  }, []);
   // L38-8 : « Ajouter un hotspot » du panneau Étape
   useEffect(() => {
     const on = () => setTool('hotspot');
