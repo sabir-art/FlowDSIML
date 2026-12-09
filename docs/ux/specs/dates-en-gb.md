@@ -1,0 +1,68 @@
+# Dates et nombres en anglais : en-GB (petit lot à livrer après ERR-01)
+
+> Décision du chef du 09/12 : l'anglais de l'app est britannique, donc les dates aussi. Voir `microcopy.md` §2.2.
+> **À livrer après ERR-01, pas dedans.**
+
+## Résultat attendu (interface en anglais)
+
+| Cas | Aujourd'hui (en-US, selon l'écran) | Cible (en-GB) |
+|---|---|---|
+| Date courte | Nov 17, 2026 | 17 Nov 2026 |
+| Date et heure | Nov 17, 2026, 02:32 PM | 17 Nov 2026, 14:32 (long : 17 November 2026 at 14:32) |
+| Heure seule | 2:32 PM | 14:32 |
+| Date relative | 2 hours ago, yesterday | inchangé (même texte en en-GB) |
+| Nombres | 4,812 · 4.1% | inchangé |
+
+Le français ne change pas (`fr-FR`).
+
+## Règle de code
+
+- **Une seule fonction** : `intlLocale(lang)`. Elle renvoie `'en-GB'` pour toute langue qui commence par `en`, et `'fr-FR'` sinon. Elle est placée dans `packages/core` pour servir à l'app, au lecteur et à l'extension.
+- Aucun appel à `Intl.*` ni à `toLocale*String()` ne reçoit `i18n.language` brut. Aujourd'hui, `'en'` donne le format américain.
+- `lib/format.ts` (`formatDate`, `formatDateTime`, date relative) le fait déjà en local : il passe par `intlLocale`.
+
+## Inventaire (claude/dev-mvp à 9c374d1b)
+
+**Déjà en en-GB, rien à faire sauf passer par `intlLocale`** :
+- `apps/web/src/lib/format.ts` (presque toutes les dates des listes) ;
+- `pages/editor/PublishDiffBox.tsx` et `pages/present/PresentReport.tsx` ;
+- `pages/share/AccessPanel.tsx`, pour l'affichage ;
+- lecteur : `apps/player/src/Gate.tsx` et `Center.tsx`.
+
+**À passer en en-GB** (ils reçoivent `i18n.language`, donc `en` en format américain) :
+
+| Écran | Fichier |
+|---|---|
+| Intégrations › détail du webhook (journal des envois) | `pages/settings/integrations/WebhookDetail.tsx` |
+| Paramètres › Utilisation (dates de renouvellement) | `pages/settings/UsagePage.tsx` |
+| Paramètres › Assistance IA (renouvellement du quota) | `pages/settings/AiSettings.tsx` |
+| Paramètres › Notifications | `pages/settings/NotificationSettings.tsx` (sans locale : celle du navigateur) |
+| Paramètres › Mes données | `pages/settings/MyDataCard.tsx` |
+| Équipe › Inviter (heure d'expiration) | `pages/settings/team/InviteDialog.tsx` |
+| Éditeur › Historique des versions | `pages/editor/history/HistoryPanel.tsx` |
+| Vue de la démo (en-tête) | `pages/demo/DemoViewShell.tsx` |
+| Fenêtres IA : quota, Rédiger, Audio, Graphique | `assistant/AiQuotaDialog.tsx`, `AiWrite.tsx`, `AiAudio.tsx`, `AiChart.tsx` |
+| Médiathèque (dates et tailles) | `components/media/MediaLibrary.tsx` |
+| Export (tailles et durées) | `pages/export/ExportDialog.tsx`, `ExportOptions.tsx` |
+| Éditeur, champs chiffrés : recadrage, animation, style HTML, graphique, format, sécurité HTML | `capture/Crop.tsx`, `AnimationMarks.tsx`, `AnimationFields.tsx`, `html/StyleFields.tsx`, `html/ChartFields.tsx`, `format/FormatSection.tsx`, `html/HtmlSecurity.tsx` (nombres seulement : rien de visible ne change, mais tout passe par le même chemin) |
+| Lecteur › page publique | `apps/player/src/PublicPage.tsx` (`document.documentElement.lang`) |
+| Extension › relecture HTML et vidéo | `apps/extension/entrypoints/html-review/main.ts`, `video-review/main.ts` |
+| Notes de l'agent | `assistant/agentNotes.ts` |
+
+**Deux écarts à corriger en même temps** :
+- `packages/ui/src/datefield.tsx` (`DateField`) : la locale vaut `fr-FR` par défaut, et aucun appel ne la passe. En anglais, le champ de date (par exemple l'expiration dans Partager › Accès) affiche donc une date française. Il faut lui passer `intlLocale(i18n.language)`.
+- `packages/exports/src/layout.ts` : `fr-FR` est écrit en dur dans les exports (PDF). La date d'un export d'une démo en anglais doit suivre la langue de la démo.
+
+**À ne pas toucher** :
+- `AccessPanel.tsx`, `parisOffset()` : `'en-US'` sert à un calcul de fuseau, jamais affiché.
+- `packages/core/src/variables.ts` : les variables de date dans le contenu d'une démo suivent la langue **de la démo**. Elles passent par `intlLocale(langueDeLaDémo)`, ce qui revient à du britannique pour une démo en anglais.
+
+## Recette
+
+Interface en anglais (profil réglé sur English), à 1 440 px :
+- [ ] Listes (Démos, Analytics, Leads, Équipe, Médiathèque) : « 17 Nov 2026 ».
+- [ ] Historique, journal du webhook, Mes données : date et heure en 24 h (« 17 Nov 2026, 14:32 » ou « 17 November 2026 at 14:32 », selon le format court ou long).
+- [ ] Champ de date de Partager › Accès : format britannique.
+- [ ] Lecteur et page publique d'une démo en anglais : « 17 Nov 2026 ».
+- [ ] Interface en français : rien ne change.
+- [ ] e2e : `grep` montre qu'aucun `Intl.DateTimeFormat(i18n.language` ni `toLocale*String(i18n.language` ne reste.
