@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, GraduationCap, GripVertical, Settings2 } from 'lucide-react';
 import { Button, EmptyState } from '@flowdsiml/ui';
 import { CenterPreview } from '../../components/EmptyPreviews';
+import { LoadError } from '../../components/Skeleton';
 import type { CenterDraft, PathSummary } from './centerDraft';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
@@ -17,12 +18,17 @@ export function VisibleCoursesCard({
   counts,
   update,
   onManage,
+  failed = false,
+  onRetry,
 }: {
   draft: CenterDraft;
   visible: VisibleCourse[];
   counts: { paths: Record<string, number> };
   update: (patch: Partial<CenterDraft>) => void;
   onManage: () => void;
+  /** ERR-01 §1.6 : formations non lues, LoadError à la place de « Aucune formation à afficher ». */
+  failed?: boolean;
+  onRetry?: () => void;
 }) {
   const { t } = useTranslation();
   const dragFrom = useRef<number | null>(null);
@@ -47,7 +53,9 @@ export function VisibleCoursesCard({
           {t('learners.paths.manage')}
         </Button>
       </div>
-      {visible.length === 0 ? (
+      {failed ? (
+        <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={onRetry} />
+      ) : visible.length === 0 ? (
         <EmptyState
           level={3}
           preview={<CenterPreview />}
