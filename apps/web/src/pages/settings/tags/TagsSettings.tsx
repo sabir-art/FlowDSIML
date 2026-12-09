@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { Button, EmptyState } from '@flowdsiml/ui';
+import { LoadError } from '../../../components/Skeleton';
 import { TagsPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
 import { liveDemoIds } from './api';
@@ -69,7 +70,8 @@ export function TagsSettings() {
   }, [store.tags, store.links, live, sort]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const full = store.tags.length >= TAG_LIMIT;
-  const loaded = live !== null;
+  const loaded = live !== null && store.loadState === 'loaded';
+  const retry = () => void store.reload();
 
   async function remove(tag: TagRow) {
     const n = count(tag.id);
@@ -112,11 +114,12 @@ export function TagsSettings() {
     <Button
       variant="primary"
       icon={<Plus size={16} />}
-      aria-disabled={full || undefined}
+      // ERR-01 §1.6 : visible, mais inactif tant que la liste n'est pas lue (pas de doublon)
+      aria-disabled={full || !loaded || undefined}
       aria-describedby={full ? limitId : undefined}
       title={full ? t('tags.wsLimit', { n: TAG_LIMIT }) : undefined}
       onClick={() => {
-        if (full) return;
+        if (full || !loaded) return;
         setRenaming(null);
         setCreating(true);
       }}
@@ -126,7 +129,7 @@ export function TagsSettings() {
   );
 
   return (
-    <SettingsShell legacy={false} actions={editable && loaded ? newButton : undefined}>
+    <SettingsShell legacy={false} actions={editable ? newButton : undefined}>
       <section className="stg-sec tgs-page" aria-labelledby="tgs-title">
         <div className="stg-sec__head">
           <div>
@@ -152,7 +155,9 @@ export function TagsSettings() {
           </p>
         )}
 
-        {loaded && store.tags.length === 0 && !creating ? (
+        {store.loadState === 'failed' ? (
+          <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={retry} />
+        ) : loaded && store.tags.length === 0 && !creating ? (
           // EMPTY-01 : « Nouvelle étiquette » n'est que dans l'en-tête de la page
           <EmptyState preview={<TagsPreview />} title={t('tags.emptyTitle')} body={t('tags.emptyBody')} />
         ) : (

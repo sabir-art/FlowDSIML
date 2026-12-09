@@ -56,12 +56,16 @@ export function useWorkspaceTags(wsId: string | undefined) {
   const [tags, setTags] = useState<TagRow[]>([]);
   const [links, setLinks] = useState<DemoTagRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // ERR-01 §1.6 : liste lue (réponse réussie) ou lecture en échec, jamais confondues avec « aucune étiquette »
+  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading');
 
   const load = useCallback(async () => {
     if (!wsId) return;
     const [a, b] = await Promise.all([tagsOfWorkspace(wsId), demoTagsOf(wsId)]);
+    if (a.error || b.error) return setState('failed');
     setTags(a.data ?? []);
     setLinks(b.data ?? []);
+    setState('loaded');
   }, [wsId]);
   useEffect(() => {
     void load();
@@ -104,6 +108,7 @@ export function useWorkspaceTags(wsId: string | undefined) {
     links,
     error,
     setError,
+    loadState: state,
     reload: load,
     tagsOf,
     countOf: (tagId: string) => links.filter((l) => l.tag_id === tagId).length,

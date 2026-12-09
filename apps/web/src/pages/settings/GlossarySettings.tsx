@@ -4,6 +4,7 @@ import { BookA, CircleAlert, Download, Pencil, Plus, Search, Trash2, Upload } fr
 import type { Json, Tables } from '@flowdsiml/supabase-types';
 import { foldText } from '@flowdsiml/core';
 import { SettingsShell } from './SettingsShell';
+import { LoadError } from '../../components/Skeleton';
 import {
   deleteGlossaryTerm,
   glossaryImport,
@@ -63,8 +64,12 @@ export function GlossarySettings() {
   const [underline, setUnderline] = useState(() => underlineOn(ws.settings));
   const editable = can('demo.edit');
 
+  // ERR-01 §1.6 : une lecture en échec n'est pas un glossaire vide
+  const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     const [r, u] = await Promise.all([glossaryTerms(ws.id), glossaryUsage(ws.id)]);
+    if (r.error) return setFailed(true);
+    setFailed(false);
     setTerms([...(r.data ?? [])].sort((a, b) => a.term.localeCompare(b.term, 'fr', { sensitivity: 'base' })));
     const list = Array.isArray(u.data) ? (u.data as Array<{ id: string; modules: number }>) : [];
     setUsage(Object.fromEntries(list.map((x) => [x.id, x.modules])));
@@ -98,12 +103,22 @@ export function GlossarySettings() {
   if (!editable) return <SettingsShell legacy={false}>{null}</SettingsShell>;
 
   const full = (terms?.length ?? 0) >= GLOSSARY_MAX;
+  // Création visible mais inactive tant que la liste n'est pas lue (pas de doublon sur une liste inconnue)
+  const notLoaded = !terms;
+  const retry = () => {
+    setFailed(false);
+    void load();
+  };
   return (
     <SettingsShell
       legacy={false}
       actions={
         <>
-          <Button icon={<Upload size={16} />} onClick={() => setImporting(true)}>
+          <Button
+            icon={<Upload size={16} />}
+            aria-disabled={notLoaded || undefined}
+            onClick={() => !notLoaded && setImporting(true)}
+          >
             {t('glossary.import')}
           </Button>
           {!!terms?.length && (
@@ -118,7 +133,8 @@ export function GlossarySettings() {
             variant="primary"
             icon={<Plus size={16} />}
             disabled={full}
-            onClick={() => setEditing('new')}
+            aria-disabled={notLoaded || undefined}
+            onClick={() => !notLoaded && setEditing('new')}
           >
             {t('glossary.add')}
           </Button>
@@ -147,7 +163,9 @@ export function GlossarySettings() {
           )}
         </div>
 
-        {terms && terms.length === 0 ? (
+        {failed ? (
+          <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={retry} />
+        ) : terms && terms.length === 0 ? (
           // EMPTY-01 : « Ajouter un terme » n'est que dans l'en-tête de la page
           <EmptyState
             preview={<GlossaryPreview />}
