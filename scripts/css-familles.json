@@ -1567,6 +1567,6 @@
     "agent-confirm.css": ["ai-cf", "ai-pw"],
     "agent-voix.css": ["ai-vo"],
     "agent-etat.css": ["ai-ag-off", "ai-as-form"],
-    "agent-outils.css": ["ai-spot", "ai-cap"]
+    "agent-outils.css": ["ai-spot", "ai-cap", "ai-link"]
   }
 }

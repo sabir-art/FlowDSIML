@@ -28,7 +28,8 @@ import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
 import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
-import { liveVersion, logAgentAction, mediaImages, removeVoices } from './api';
+import { createShareLink, liveVersion, logAgentAction, mediaImages, removeVoices } from './api';
+import { shareLinkUrl } from '../lib/embed';
 import { demoCheck } from './agentCheck';
 import { publishDiff } from '../pages/editor/publishDiff';
 import { buildDraftManifest } from '../pages/editor/draftManifest';
@@ -206,6 +207,19 @@ export function AgentPanel({
             !(await acc.setRule({ mode: 'password' }, t('access.savedPassword')))
           )
             return null;
+          saved = true;
+        } else if (edit.action === 'link_create' && ed.demo) {
+          // Lien de partage : créé après le clic, avec les réglages par défaut de Partager ; l'adresse reste dans la carte
+          const { data, error } = await createShareLink({
+            demo_id: ed.demo.id,
+            workspace_id: ed.demo.workspace_id,
+            name: edit.share?.name ?? '',
+          });
+          if (error || !data) return null;
+          done = {
+            ...edit,
+            share: { name: edit.share?.name ?? '', id: data.id, url: shareLinkUrl(data.token) },
+          };
           saved = true;
         } else if (edit.action === 'unpublish' && ed.demo) {
           // C2 : dépublier après le clic dans la fenêtre de l'agent

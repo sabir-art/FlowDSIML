@@ -63,3 +63,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Lien de partage créé par l'agent (outils reportés §4) : champ en lecture seule, mono 13 px, puis « Copier » */
+.ai-link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0 0;
+}
+.ai-link__url {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  font-family: var(--fd-font-mono);
+  font-size: 13px;
+  color: var(--fd-color-text);
+  background: var(--fd-color-surface-muted);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-sm);
+}
+.ai-link .btn svg {
+  width: 14px;
+  height: 14px;
+}

@@ -7337,6 +7337,7 @@
       },
       "where": {
         "stepRange": "Steps {{a}} to {{b}}",
+        "share": "Sharing",
         "texts_one": "{{count}} text",
         "texts_other": "{{count}} texts",
         "bubble": "Bubble {{n}}",
@@ -7467,6 +7468,7 @@
         "generate_voice": "Voice-over generated",
         "add_hotspot": "Hotspot added",
         "replace_capture": "Capture replaced",
+        "create_share_link": "Share link created",
         "translate_texts_one": "{{count}} text translated {{lang}}",
         "translate_texts_other": "{{count}} texts translated {{lang}}"
       },
@@ -7536,6 +7538,7 @@
       "px": "{{n}} px",
       "refusedNote": "Nothing was changed.",
       "refused": {
+        "create_share_link": "No link was created.",
         "publish_demo": "Nothing was published.",
         "unpublish_demo": "The demo stays online.",
         "set_access_mode": "Access hasn’t changed.",
@@ -7568,6 +7571,7 @@
         "generate_voice": "Generate the voice-over",
         "add_hotspot": "Add a hotspot",
         "replace_capture": "Replace the capture",
+        "create_share_link": "Create a share link",
         "translate_texts_one": "Translate {{count}} text {{lang}}",
         "translate_texts_other": "Translate {{count}} texts {{lang}}"
       },
@@ -7575,6 +7579,7 @@
         "generate_voice": "Voice-over not generated",
         "add_hotspot": "Hotspot not added",
         "replace_capture": "Capture not replaced",
+        "create_share_link": "Link not created",
         "translate_texts_one": "Text not translated",
         "translate_texts_other": "{{count}} texts not translated"
       },
@@ -7618,6 +7623,7 @@
       "generate_voice": "Voice-over generated",
       "add_hotspot": "Hotspot added",
       "replace_capture": "Capture replaced",
+      "create_share_link": "Share link created",
       "translate_texts_one": "{{count}} text translated {{lang}}",
       "translate_texts_other": "{{count}} texts translated {{lang}}"
     },
@@ -7787,6 +7793,11 @@
         "help": "At least 8 characters.",
         "confirm": "Save password"
       },
+      "create_share_link": {
+        "title": "Create a share link?",
+        "confirm": "Create link",
+        "body": "Anyone with this link will be able to view the demo, according to the current access (“{{mode}}”). You can revoke it at any time."
+      },
       "bulk": {
         "texts": {
           "title_one": "Change {{count}} text?",
@@ -7848,7 +7859,8 @@
       "and": "and",
       "mismatch_one": "{{what}} may no longer match the new image. Check step {{n}}.",
       "mismatch_other": "{{what}} may no longer match the new image. Check step {{n}}."
-    }
+    },
+    "link": { "label": "Share link", "copy": "Copy", "copied": "Copied", "announce": "Link copied." }
   },
   "history": {
     "title": "History",
