@@ -786,7 +786,7 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-traduction.e2e.cjs | tee /tmp/e2e-agent-traduction.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-traduction.log
-      - name: Agent, lien de partage (fenêtre, lien dans la carte seule, Copier, jamais rendu au modèle)
+      - name: Agent, liens de partage (créer, lien dans la carte seule, Copier, liste, désactiver, Tout annuler)
         if: always()
         run: |
           set -o pipefail

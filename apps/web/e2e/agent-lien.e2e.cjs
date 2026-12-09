@@ -2,7 +2,9 @@
  * AGENT-01 · outils reportés, lot 4 : create_share_link (docs/ux/specs/agent-01-outils-reportes.md §4).
  *  - fenêtre « Créer un lien de partage ? » (tuile lien, accès actuel, « Créer le lien ») ; rien avant le clic ;
  *  - le lien n'apparaît que dans la carte (champ en lecture seule, mono 13 px), jamais rendu au modèle ni au journal ;
- *  - « Copier » → « Copié » pendant 2 s, annonce « Lien copié. » ; fenêtre annulée : aucun lien.
+ *  - « Copier » → « Copié » pendant 2 s, annonce « Lien copié. » ; fenêtre annulée : aucun lien ;
+ *  - list_share_links : fin du jeton seulement ; revoke_share_link désactive (fenêtre neutre), jamais ne supprime ;
+ *  - « Tout annuler » réactive un lien désactivé, et désactive un lien créé après la même fenêtre.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
 const { chromium } = require('playwright');
@@ -36,11 +38,22 @@ const endTurn = (text) => [
   ['delta', { text }],
   ['done', { stopReason: 'end_turn', usage, content: [{ type: 'text', text }] }],
 ];
+/** Lien fictif déjà là : créé le 3 déc. 2026, se termine par « k3f9 ». */
+const OLD = '0b5c1f0e-0000-4000-8000-0000000007l1';
+const OLD_TOKEN = 'fictif0000000000000k3f9';
 function script(body) {
   const last = body.messages[body.messages.length - 1];
   if (last.content.some((b) => b.type === 'tool_result'))
     return endTurn('Le lien est dans la carte ci-dessus.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
+  if (/quels liens/i.test(text))
+    return toolTurn(body, { id: `tu_q${body.messages.length}`, name: 'list_share_links', input: {} });
+  if (/désactive/i.test(text))
+    return toolTurn(
+      body,
+      { id: `tu_o${body.messages.length}`, name: 'revoke_share_link', input: { link: OLD } },
+      'conf-off',
+    );
   if (/lien/i.test(text))
     return toolTurn(
       body,
@@ -72,6 +85,20 @@ function script(body) {
   };
   state.agentScript = script;
   state.tables.demo_agent_log = [];
+  const wsId = state.tables.workspaces[0].id;
+  state.tables.share_links.push({
+    id: OLD,
+    demo_id: DEMO,
+    workspace_id: wsId,
+    token: OLD_TOKEN,
+    name: '',
+    variables: {},
+    expires_at: null,
+    is_active: true,
+    cohort: '',
+    created_at: '2026-12-03T10:00:00Z',
+  });
+  const old = () => state.tables.share_links.find((l) => l.id === OLD);
   const links = () => state.tables.share_links.filter((l) => l.demo_id === DEMO);
   const n0 = links().length;
   await install(page, state);
@@ -107,7 +134,7 @@ function script(body) {
   const row = plain(await panel.locator('.ai-ag-act').last().locator('.ai-ag-act__row').first().innerText());
   ok(
     body.includes(
-      'Toute personne qui a ce lien pourra voir la démo, selon l’accès actuel (« Toute personne avec le lien »). Vous pourrez le révoquer à tout moment.',
+      'Toute personne qui a ce lien pourra voir la démo, selon l’accès actuel (« Toute personne avec le lien »). Vous pourrez le désactiver à tout moment dans Partager.',
     ) &&
       (await dlg.getByRole('button', { name: 'Créer le lien' }).count()) === 1 &&
       row.startsWith('À confirmer Partage · Créer un lien de partage') &&
@@ -170,6 +197,71 @@ function script(body) {
   ok(plain(await btn.innerText()) === 'Copier', 'après 2 s : « Copier » revient');
   const axe = await new AxeBuilder({ page }).include('[data-tool-panel="assistant"]').analyze();
   ok(axe.violations.length === 0, `axe, carte du lien (${axe.violations.map((v) => v.id).join(', ')})`);
+
+  // ===== 5. list_share_links : nom, date, 4 derniers caractères ; jamais l'adresse ni le jeton =====
+  const calls0 = state.agentCalls.length;
+  await field.fill('Quels liens de partage existent ?');
+  await field.press('Enter');
+  await page.waitForFunction((n) => document.querySelectorAll('.ai-mention').length >= n, 3);
+  const res = state.agentCalls
+    .slice(calls0)
+    .flatMap((c) => c.messages.at(-1).content)
+    .find((c) => c.type === 'tool_result' && String(c.tool_use_id).startsWith('tu_q'));
+  const listed = res ? JSON.parse(res.content).links : [];
+  ok(
+    listed.some((l) => l.id === OLD && l.tail === 'k3f9' && l.created === '2026-12-03' && l.active) &&
+      !res.content.includes(OLD_TOKEN) &&
+      !res.content.includes(made.token) &&
+      !res.content.includes('/#/l/'),
+    `list_share_links : fin du jeton seulement (${res && res.content.slice(0, 160)})`,
+  );
+
+  // ===== 6. Désactiver : fenêtre neutre, lien nommé par sa date et sa fin ; « Tout annuler » le réactive =====
+  await field.fill('Désactive le lien du 3 décembre');
+  await field.press('Enter');
+  const off = page.getByRole('dialog', { name: 'Désactiver ce lien ?' });
+  await off.waitFor();
+  const offBody = plain(await off.innerText());
+  ok(
+    offBody.includes(
+      'Lien du 3 déc. 2026 (…k3f9). Les personnes qui l’utilisent ne pourront plus ouvrir la démo. Les autres liens continuent de marcher. Vous pourrez le réactiver dans Partager, sans perdre ses statistiques.',
+    ) &&
+      (await off.getByRole('button', { name: 'Désactiver le lien' }).count()) === 1 &&
+      (await off.locator('.btn-danger, .fd-btn--danger').count()) === 0 &&
+      old().is_active,
+    `fenêtre « Désactiver ce lien ? » neutre, rien avant le clic (« ${offBody.slice(0, 120)} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lien-desactiver${sfx}.png` });
+  await off.getByRole('button', { name: 'Désactiver le lien' }).click();
+  await page.waitForFunction((n) => document.querySelectorAll('.ai-mention').length >= n, 4);
+  await sleep(400);
+  const offCard = panel.locator('.ai-ag-act').last();
+  const offRow = plain(await offCard.locator('.ai-ag-act__row').first().innerText());
+  ok(
+    !old().is_active &&
+      state.tables.share_links.some((l) => l.id === OLD) &&
+      /^Faite Partage · Lien désactivé/.test(offRow),
+    `lien désactivé, jamais supprimé (« ${offRow} »)`,
+  );
+  await offCard.getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(old().is_active, 'Tout annuler : le lien est réactivé');
+
+  // ===== 7. « Tout annuler » d'un lien créé : la même fenêtre, puis le lien est désactivé =====
+  // La carte de création est la deuxième carte d'actions (la première a été annulée dans la fenêtre)
+  const createCard = panel.locator('.ai-ag-act').nth(1);
+  await createCard.getByRole('button', { name: 'Tout annuler' }).click();
+  const off2 = page.getByRole('dialog', { name: 'Désactiver ce lien ?' });
+  await off2.waitFor();
+  const off2Body = plain(await off2.innerText());
+  ok(
+    off2Body.includes(`Lien « Équipe vente » (…${made.token.slice(-4)})`) && made.is_active,
+    `Tout annuler d’un lien créé : fenêtre d’abord (« ${off2Body.slice(0, 80)} »)`,
+  );
+  await off2.getByRole('button', { name: 'Désactiver le lien' }).click();
+  await sleep(800);
+  const madeRow = plain(await createCard.locator('.ai-ag-act__row').first().innerText());
+  ok(!made.is_active && /^Annulée/.test(madeRow), `lien créé désactivé, carte annulée (« ${madeRow} »)`);
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
