@@ -1149,14 +1149,15 @@
       "search": "Search for a demo",
       "demos": "Workspace demos",
       "steps": "Demo steps",
-      "readOnly": "Read only",
       "none": "No demo found.",
       "empty": "This demo has no steps yet.",
       "failed": "The steps couldn’t be added. Nothing was changed.",
       "done_one": "{{count}} step added.",
       "done_other": "{{count}} steps added.",
-      "relinked_one": "{{count}} path link now goes to “Next step”: it pointed to a step that wasn’t copied.",
-      "relinked_other": "{{count}} path links now go to “Next step”: they pointed to steps that weren’t copied."
+      "relinked_one": "{{count}} path link now goes to the next step.",
+      "relinked_other": "{{count}} path links now go to the next step.",
+      "noSteps": "No steps",
+      "archived": "Archived"
     },
     "add": {
       "capture": "Capture new steps",

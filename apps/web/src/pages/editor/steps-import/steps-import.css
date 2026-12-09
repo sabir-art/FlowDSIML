@@ -43,13 +43,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.si-demo:hover:not(.is-ro) {
+.si-demo:hover:not(.is-empty) {
   background: var(--fd-color-surface-muted);
 }
 .si-demo.is-on {
   background: var(--fd-color-primary-soft);
 }
-.si-demo.is-ro {
+.si-demo.is-empty {
   opacity: 0.55;
   cursor: not-allowed;
 }
