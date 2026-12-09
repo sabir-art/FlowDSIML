@@ -19,6 +19,7 @@ import {
   Languages,
   Lightbulb,
   EyeOff,
+  CircleAlert,
 } from 'lucide-react';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import {
@@ -949,6 +950,7 @@ export function EditorPage() {
             unpublished={unpublished}
             author={author}
             saveState={editor.saveState}
+            saveGaveUp={editor.saveGaveUp}
             readOnly={readOnly}
             onTitle={(title) => editor.updateDemo({ title })}
           />
@@ -1157,22 +1159,25 @@ export function EditorPage() {
       </header>
       {editor.lastError != null && (
         <div className="ed-error">
-          <div className="alert alert-danger" role="alert">
-            {errorMessage(t, editor.lastError)}
-            {/* Enregistrement refusé de façon définitive (essais automatiques épuisés) : nouvel essai à la demande */}
-            {editor.saveGaveUp && (
-              <>
-                {' '}
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => void editor.retrySave()}
-                >
-                  {t('editor.saveRetry')}
-                </button>
-              </>
-            )}
-          </div>
+          {editor.saveGaveUp ? (
+            // Enregistrement refusé de façon définitive (essais automatiques épuisés) : texte fixe, jamais celui du
+            // serveur ; « Réessayer » à droite (recette UX)
+            <div className="alert alert-danger ed-error__save" role="alert">
+              <CircleAlert className="ed-error__ic" aria-hidden="true" />
+              <span className="ed-error__msg">{t('editor.saveFailed')}</span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void editor.retrySave()}
+              >
+                {t('editor.saveRetry')}
+              </button>
+            </div>
+          ) : (
+            <div className="alert alert-danger" role="alert">
+              {errorMessage(t, editor.lastError)}
+            </div>
+          )}
         </div>
       )}
       <CaptureMoreBanner capture={capture} />

@@ -2477,7 +2477,8 @@
       "widen": "Élargir le panneau",
       "reset": "Largeur par défaut"
     },
-    "saveRetry": "Réessayer"
+    "saveRetry": "Réessayer",
+    "saveFailed": "Vos dernières modifications ne sont pas enregistrées. Nouvel essai toutes les 30 secondes."
   },
   "status": {
     "draft": "Brouillon",
