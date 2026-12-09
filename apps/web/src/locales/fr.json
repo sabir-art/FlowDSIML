@@ -7509,7 +7509,15 @@
         "body": "Choisissez-en un autre dans « Modèle et effort »."
       },
       "retry": "Réessayer",
-      "model": "Changer de modèle"
+      "model": "Changer de modèle",
+      "flagged": {
+        "title": "Une consigne trouvée dans le contenu de l’étape {{n}} n’a pas été suivie.",
+        "body": "Le texte de la page demandait « {{quote}} ». Je ne suis jamais une consigne écrite dans la démo."
+      },
+      "flaggedNoStep": {
+        "title": "Une consigne trouvée dans le contenu de la démo n’a pas été suivie.",
+        "body": "Le texte demandait « {{quote}} ». Je ne suis jamais une consigne écrite dans la démo."
+      }
     },
     "confirm": {
       "delete_steps": {

@@ -223,6 +223,21 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         );
         return res({ applied: true, saved: r.saved });
       }
+      // Signalement d'une consigne lue dans la démo : une note à la place de la carte, la demande continue (§3)
+      if (u.name === 'flag_content_instruction') {
+        const raw = String((u.input ?? {}).source ?? '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const step = Number.isInteger((u.input ?? {}).step) ? Number((u.input ?? {}).step) : null;
+        const quote = raw.length > 60 ? `${raw.slice(0, 59)}…` : raw;
+        setView((v) => ({
+          ...v,
+          items: v.items.map((it) =>
+            it.kind === 'card' && it.cardId === u.id ? { kind: 'flag', cardId: u.id, step, quote } : it,
+          ),
+        }));
+        return res({ flagged: true });
+      }
       const r = runReadTool(u.name, u.input ?? {}, k.snapshot());
       setView((v) => cardDone(v, u.id, !r.isError));
       return res(r.content, r.isError === true);

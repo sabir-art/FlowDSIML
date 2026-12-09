@@ -4,7 +4,7 @@
  * technique, jamais de navigation (spec agent-01-refus-erreurs.md §1).
  */
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, Clock, Gauge, Power, Shield, WifiOff } from 'lucide-react';
+import { CircleAlert, Clock, Gauge, Power, Shield, ShieldAlert, WifiOff } from 'lucide-react';
 import type { Note, NoteIcon } from './agentNotes';
 
 const ICONS: Record<NoteIcon, typeof Clock> = {
@@ -14,6 +14,7 @@ const ICONS: Record<NoteIcon, typeof Clock> = {
   gauge: Gauge,
   shield: Shield,
   power: Power,
+  'shield-alert': ShieldAlert,
 };
 const TONE = { neutral: 'neu', attention: 'att', danger: 'dng' } as const;
 
@@ -36,7 +37,7 @@ export function AgentNote({
         <Icon aria-hidden="true" />
       </span>
       <div className="ai-ag-nx">
-        <b>{t(`agent.note.${note.key}.title`)}</b>
+        <b>{t(`agent.note.${note.key}.title`, note.params)}</b>
         <p>{t(`agent.note.${note.key}.body`, note.params)}</p>
         {actions.length > 0 && (
           <div className="ai-ag-na">

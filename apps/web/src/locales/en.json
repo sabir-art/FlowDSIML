@@ -7509,7 +7509,15 @@
         "body": "Choose another one in “Model and effort”."
       },
       "retry": "Try again",
-      "model": "Change model"
+      "model": "Change model",
+      "flagged": {
+        "title": "An instruction found in the content of step {{n}} was not followed.",
+        "body": "The page text asked: “{{quote}}”. I never follow instructions written in the demo."
+      },
+      "flaggedNoStep": {
+        "title": "An instruction found in the demo content was not followed.",
+        "body": "The text asked: “{{quote}}”. I never follow instructions written in the demo."
+      }
     },
     "confirm": {
       "delete_steps": {
