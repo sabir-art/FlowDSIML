@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, FileText, History, Search, Sparkles, Undo2 } from 'lucide-react';
+import { BookOpen, FileText, History, Power, Search, Sparkles, Undo2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { OrbState } from '@flowdsiml/orb';
 import { agent as core, type agent } from '@flowdsiml/core';
@@ -18,7 +18,8 @@ import { AgentConfirm } from './AgentConfirm';
 import { AgentPasswordDialog } from './AgentPasswordDialog';
 import { useDemoAccess } from '../pages/share/AccessPanel';
 import { setDemoDomains } from '../pages/share/api';
-import { flagNote, noteOf } from './agentNotes';
+import { declineNote, flagNote, noteOf } from './agentNotes';
+import { AgentDecline } from './AgentDecline';
 import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
@@ -291,6 +292,10 @@ export function AgentPanel({
     // « Changer de modèle » ouvre « Modèle et effort » du composeur (aucune navigation)
     pickModel: () =>
       document.querySelector<HTMLButtonElement>('[data-tool-panel="assistant"] .aim-pill')?.click(),
+    // Refus en Lecture seule (§2) : « Changer de mode » ouvre le menu du bouclier, sans rien changer d'autre
+    pickMode: () =>
+      document.querySelector<HTMLButtonElement>('[data-tool-panel="assistant"] .ai-ag-shield')?.click(),
+    viewer,
     decide,
     undo: (rows: ActRow[]) => void undo(rows),
     toggleLine: (cardId: string, line: number) =>
@@ -309,8 +314,22 @@ export function AgentPanel({
   }, [view.items]);
 
   const cut = aiBlock(status, 'assistant') === 'unavailable';
+  // Refus et erreurs §5 et §6 : assistant désactivé ou quota atteint (état connu, ou dernière erreur reçue) ; le
+  // composeur garde ses commandes visibles mais inactives, et son texte d'invite dit pourquoi
+  const block = status ? aiBlock(status, 'assistant') : null;
+  const lastError = [...view.items].reverse().find((it) => it.kind === 'error');
+  const errCode = lastError?.kind === 'error' ? lastError.code : '';
+  const lock: 'disabled' | 'quota' | 'userQuota' | null =
+    block === 'disabled' || errCode === 'AI_DISABLED'
+      ? 'disabled'
+      : block === 'quota' || errCode === 'AI_QUOTA_WORKSPACE'
+        ? 'quota'
+        : block === 'userQuota' || errCode === 'AI_QUOTA_USER'
+          ? 'userQuota'
+          : null;
+  const off = cut || !!lock;
   const submit = (text: string) => {
-    if (!text.trim() || view.busy || cut) return;
+    if (!text.trim() || view.busy || off) return;
     setOrb('receiving');
     send(text);
     setDraft('');
@@ -329,10 +348,15 @@ export function AgentPanel({
     it.kind === 'act' ? it.rows.filter((r) => r.state === 'done' && !r.edit?.action) : [],
   );
   const menu = doneRows.length ? document.getElementById('ed-tool-menu') : null;
+  // Refus poli (§2) : la région d'annonce lit la phrase en gras de la note
+  const lastDecline = [...view.items].reverse().find((it) => it.kind === 'decline');
+  const declined = lastDecline?.kind === 'decline' ? declineNote(lastDecline.decline, viewer) : null;
   const announce = view.announce
-    ? view.announce.key.startsWith('q:')
-      ? view.announce.key.slice(2)
-      : t(view.announce.key, { ...view.announce.params, defaultValue: t('agent.error.generic') })
+    ? view.announce.key === 'agent.announce.declined' && declined
+      ? t(`agent.note.${declined.key}.title`, declined.params)
+      : view.announce.key.startsWith('q:')
+        ? view.announce.key.slice(2)
+        : t(view.announce.key, { ...view.announce.params, defaultValue: t('agent.error.generic') })
     : '';
 
   return (
@@ -417,6 +441,16 @@ export function AgentPanel({
         // Journal qui défile : atteignable au clavier pour le lire (axe, scrollable-region-focusable)
         tabIndex={0}
       >
+        {/* §6 : assistant désactivé pour l'espace, un état vide centré ; le texte n'est pas un lien */}
+        {lock === 'disabled' && view.items.length === 0 && (
+          <div className="ai-ag-off">
+            <span className="ai-ag-off__tile" aria-hidden="true">
+              <Power />
+            </span>
+            <b>{t('agent.note.AI_DISABLED.title')}</b>
+            <p>{t('agent.note.AI_DISABLED.body')}</p>
+          </div>
+        )}
         {view.items.map((it, i) => (
           <AgentItem
             key={i}
@@ -433,20 +467,20 @@ export function AgentPanel({
       <p className="sr-only" role="status" aria-live="polite" data-announce={view.announce?.n ?? 0}>
         {announce}
       </p>
-      {view.items.length === 0 && (
+      {view.items.length === 0 && lock !== 'disabled' && (
         <div className="ai-as-empty">
           <Orb state={orb} size={96} className="ai-as-orb" />
           <p className="ai-as-empty-t">{t('ai.assistant.emptyTitle')}</p>
         </div>
       )}
-      {view.items.length === 0 && (
+      {view.items.length === 0 && lock !== 'disabled' && (
         <div className="ai-as-starters">
           {starters.map((s) => (
             <button
               key={s}
               type="button"
               className="btn btn-secondary btn-sm"
-              aria-disabled={cut || undefined}
+              aria-disabled={off || undefined}
               onClick={() => submit(s)}
             >
               {s}
@@ -461,14 +495,14 @@ export function AgentPanel({
       <Composer
         className="ai-as-form"
         label={t('ai.assistant.label')}
-        placeholder={t('ai.assistant.placeholder')}
+        placeholder={lock ? t(`agent.lock.${lock}`) : t('ai.assistant.placeholder')}
         maxLength={2000}
         value={draft}
         onValueChange={setDraft}
         submitLabel={t('ai.assistant.send')}
         submitKey={t('ai.assistant.enterKey')}
         describedBy="ai-as-cleared"
-        disabled={cut}
+        disabled={off}
         tools={<ShieldMenu value={mode} onChange={setMode} viewer={viewer} />}
         trailing={
           <ModelEffortMenu
@@ -483,7 +517,7 @@ export function AgentPanel({
         renderInput={(props) => (
           <textarea
             {...props}
-            disabled={cut || undefined}
+            disabled={off || undefined}
             ref={(el) => {
               input.current = el;
               if (typeof props.ref === 'function') props.ref(el);
@@ -587,6 +621,9 @@ function AgentItem({
     auto: boolean;
     resend: () => void;
     pickModel: () => void;
+    pickMode: () => void;
+    /** Rôle Lecteur : un refus dit le rôle, sans « Changer de mode ». */
+    viewer: boolean;
   };
   busy: boolean;
   /** Dernier élément du journal : seule la dernière note d'erreur peut relancer la demande. */
@@ -628,6 +665,8 @@ function AgentItem({
       );
     case 'flag':
       return <AgentNote note={flagNote(item.step, item.quote)} onModel={actions.pickModel} />;
+    case 'decline':
+      return <AgentDecline decline={item.decline} viewer={actions.viewer} onMode={actions.pickMode} />;
     case 'card':
       return (
         <p className={`ai-ag-card is-${item.state}`}>

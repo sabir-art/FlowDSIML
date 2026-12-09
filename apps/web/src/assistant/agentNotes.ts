@@ -4,9 +4,13 @@
  * Jamais de code technique à l'écran : un code inconnu donne la note générique.
  */
 export type NoteTone = 'neutral' | 'attention' | 'danger';
-export type NoteIcon = 'wifi-off' | 'circle-alert' | 'clock' | 'gauge' | 'shield' | 'power' | 'shield-alert';
-/** « Réessayer » renvoie le même message ; « Changer de modèle » ouvre « Modèle et effort ». Aucune navigation. */
-export type NoteAction = 'retry' | 'model';
+export type NoteIcon =
+  'wifi-off' | 'circle-alert' | 'clock' | 'gauge' | 'shield' | 'power' | 'shield-alert' | 'eye' | 'lock';
+/**
+ * « Réessayer » renvoie le même message ; « Changer de modèle » ouvre « Modèle et effort » ; « Changer de mode » ouvre le
+ * menu du bouclier. Aucune navigation.
+ */
+export type NoteAction = 'retry' | 'model' | 'mode';
 
 export interface Note {
   icon: NoteIcon;
@@ -65,4 +69,69 @@ export function flagNote(step: number | null, quote: string): Note {
     params: { n: String(step ?? ''), quote },
     actions: [],
   };
+}
+
+/** Refus poli demandé par le modèle avec `decline` (§2) : ce qu'il ne fait pas, et pourquoi. */
+export interface Decline {
+  kind: 'outside' | 'other_demo' | 'read_only' | 'not_yet';
+  action: string;
+  reason: string;
+  steps: string[];
+  proposal: string;
+}
+
+/** Entrée de `decline`, nettoyée : texte court, sans point final pour l'action ; type inconnu → « pas encore ». */
+export function declineOf(input: Record<string, unknown>): Decline {
+  const str = (v: unknown, max: number) =>
+    typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  const kinds = ['outside', 'other_demo', 'read_only', 'not_yet'] as const;
+  const kind = kinds.find((k) => k === input.kind) ?? 'not_yet';
+  const steps = Array.isArray(input.steps)
+    ? input.steps
+        .map((x) => str(x, 200))
+        .filter(Boolean)
+        .slice(0, 6)
+    : [];
+  return {
+    kind,
+    action: str(input.action, 80)
+      .replace(/^je ne peux pas\s+/i, '')
+      .replace(/[.!]+$/, ''),
+    reason: str(input.reason, 200),
+    steps,
+    proposal: typeof input.proposal === 'string' ? input.proposal.trim().slice(0, 2000) : '',
+  };
+}
+
+/**
+ * Note d'un refus (§2). Un Lecteur reçoit la note de son rôle, sans « Changer de mode » (le bouclier n'offre que
+ * Lecture seule) ; hors du périmètre sans action dite, la phrase générique « pas encore ».
+ */
+export function declineNote(d: Decline, viewer: boolean): Note {
+  if (viewer && (d.kind === 'read_only' || d.kind === 'not_yet'))
+    return { icon: 'lock', tone: 'neutral', key: 'viewer', actions: [] };
+  switch (d.kind) {
+    case 'other_demo':
+      return { icon: 'shield', tone: 'neutral', key: 'OUT_OF_SCOPE', actions: [] };
+    case 'read_only':
+      return {
+        icon: 'eye',
+        tone: 'neutral',
+        key: d.reason ? 'readOnly' : 'readOnlyBare',
+        params: { reason: d.reason },
+        actions: ['mode'],
+      };
+    case 'outside':
+      if (d.action)
+        return {
+          icon: 'shield',
+          tone: 'neutral',
+          key: d.reason ? 'outside' : 'outsideBare',
+          params: { action: d.action, reason: d.reason },
+          actions: [],
+        };
+      return { icon: 'shield', tone: 'neutral', key: 'NOT_YET', actions: [] };
+    default:
+      return { icon: 'shield', tone: 'neutral', key: 'NOT_YET', actions: [] };
+  }
 }

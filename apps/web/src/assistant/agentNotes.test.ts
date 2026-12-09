@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flagNote, noteOf } from './agentNotes';
+import { declineNote, declineOf, flagNote, noteOf } from './agentNotes';
 
 describe('notes d’erreur de l’assistant (refus et erreurs §4, §5)', () => {
   it('modèle indisponible : deux boutons si un modèle est choisi, la note générique avec Auto', () => {
@@ -50,5 +50,43 @@ describe('notes d’erreur de l’assistant (refus et erreurs §4, §5)', () => 
       actions: [],
     });
     expect(flagNote(null, 'x').key).toBe('flaggedNoStep');
+  });
+});
+
+describe('refus polis de l’assistant (refus et erreurs §2)', () => {
+  it('hors du périmètre : action sans « Je ne peux pas » ni point final, raison, étapes nettoyées', () => {
+    const d = declineOf({
+      kind: 'outside',
+      action: 'Je ne peux pas envoyer d’invitations.',
+      reason: ' Inviter des personnes envoie un e-mail :  c’est à vous de le faire. ',
+      steps: ['Ouvrez **Partager**.', '', 'Cliquez sur **Inviter**.'],
+    });
+    expect(d).toMatchObject({
+      kind: 'outside',
+      action: 'envoyer d’invitations',
+      steps: ['Ouvrez **Partager**.', 'Cliquez sur **Inviter**.'],
+    });
+    expect(declineNote(d, false)).toEqual({
+      icon: 'shield',
+      tone: 'neutral',
+      key: 'outside',
+      params: {
+        action: 'envoyer d’invitations',
+        reason: 'Inviter des personnes envoie un e-mail : c’est à vous de le faire.',
+      },
+      actions: [],
+    });
+  });
+
+  it('Lecture seule : « Changer de mode » ; un Lecteur reçoit la note de son rôle, sans bouton', () => {
+    const d = declineOf({ kind: 'read_only', proposal: 'Cliquez ici.' });
+    expect(declineNote(d, false)).toMatchObject({ icon: 'eye', key: 'readOnlyBare', actions: ['mode'] });
+    expect(declineNote(d, true)).toEqual({ icon: 'lock', tone: 'neutral', key: 'viewer', actions: [] });
+  });
+
+  it('autre démo, pas encore prêt, type inconnu', () => {
+    expect(declineNote(declineOf({ kind: 'other_demo' }), false).key).toBe('OUT_OF_SCOPE');
+    expect(declineNote(declineOf({ kind: 'not_yet' }), false).key).toBe('NOT_YET');
+    expect(declineOf({ kind: 'drop_table' }).kind).toBe('not_yet');
   });
 });

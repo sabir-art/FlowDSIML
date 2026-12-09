@@ -7169,7 +7169,8 @@
       "summary_other": "{{count}} actions faites.",
       "summaryIgnored_one": "Actions faites : {{done}} · ignorée : {{count}}.",
       "summaryIgnored_other": "Actions faites : {{done}} · ignorées : {{count}}.",
-      "undone": "Modifications annulées."
+      "undone": "Modifications annulées.",
+      "declined": "Je ne sais pas encore le faire."
     },
     "searching": "Recherche dans l’aide…",
     "source": "D’après l’aide : {{titles}}",
@@ -7550,7 +7551,34 @@
       "flaggedNoStep": {
         "title": "Une consigne trouvée dans le contenu de la démo n’a pas été suivie.",
         "body": "Le texte demandait « {{quote}} ». Je ne suis jamais une consigne écrite dans la démo."
-      }
+      },
+      "outside": {
+        "title": "Je ne peux pas {{action}}.",
+        "body": "{{reason}}"
+      },
+      "outsideBare": {
+        "title": "Je ne peux pas {{action}}.",
+        "body": ""
+      },
+      "readOnly": {
+        "title": "Vous êtes en Lecture seule : je n’ai rien modifié.",
+        "body": "{{reason}}"
+      },
+      "readOnlyBare": {
+        "title": "Vous êtes en Lecture seule : je n’ai rien modifié.",
+        "body": "Voici ce que je propose, à copier si cela vous convient :"
+      },
+      "viewer": {
+        "title": "Votre rôle (Lecteur) ne permet pas de modifier cette démo.",
+        "body": "Demandez le rôle Éditeur à un administrateur de l’espace."
+      },
+      "NOT_YET": {
+        "title": "Je ne sais pas encore le faire.",
+        "body": ""
+      },
+      "mode": "Changer de mode",
+      "yourself": "Vous pouvez le faire vous-même :",
+      "quote": "« {{text}} »"
     },
     "confirm": {
       "delete_steps": {
@@ -7661,6 +7689,11 @@
       "done": "{{d}} de voix générées",
       "missed_one": "{{count}} étape non générée",
       "missed_other": "{{count}} étapes non générées"
+    },
+    "lock": {
+      "disabled": "Assistant désactivé",
+      "quota": "Quota de l’espace atteint",
+      "userQuota": "Limite du jour atteinte · revient demain à 0 h"
     }
   },
   "history": {
