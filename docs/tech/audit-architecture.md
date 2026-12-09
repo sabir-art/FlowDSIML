@@ -682,3 +682,7 @@ et les décisions prises seul (à noter aussi dans `docs/tech/decisions-autonome
 5. La branche `claude/dev-mvp` affiche 427 commits d'avance sur `main`. Je suppose que le lead intègre par recopie de commits, ce qui explique cet écart permanent ; je n'en ai pas tiré de constat.
 6. Conformément à la consigne, les panneaux de l'inspecteur, en cours de refonte sur une autre branche, n'ont pas été audités dans leur détail visuel. Les étapes C1 à C6 du plan sont à lancer après la fusion de cette refonte.
 7. Les versions « les plus récentes » des dépendances sont celles du registre au jour de l'audit.
+
+## Suivi
+
+- **6.4 (09/12/2026).** Couverture Vitest activée sur `packages/core`, `packages/manifest` et `packages/player-core`, sans seuil bloquant : `pnpm test:coverage`. Taux mesurés (instructions / branches / fonctions / lignes) : core 96,7 / 87,6 / 95,7 / 96,7 % ; manifest 97,9 / 91,8 / 90,9 / 97,9 % ; player-core 71,1 / 84,7 / 79,2 / 71,1 %. Pas d'étape de CI pour l'instant.

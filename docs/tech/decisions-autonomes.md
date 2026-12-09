@@ -2077,3 +2077,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **e2e** : focus-canevas.e2e.cjs (part 2, la plus courte de la CI verte du 09/12) plutôt qu'un ajout à
   clavier-anneau : la mesure (contraste du repère contre sa couleur voisine, couleur attendue, débord non coupé)
   diffère de celle de l'anneau, et clavier-anneau tourne en part 5.
+
+## 09/12 · Audit d'architecture, 6.4 (couverture Vitest)
+
+- **Options en ligne de commande, pas de fichier de configuration** : `test:coverage` passe le fournisseur (v8), le
+  périmètre (`src/**`) et les rapports (`text-summary`, `json-summary`) à `vitest run`. Les trois paquets n'ont pas
+  de `vitest.config` ; en ajouter un aurait pu changer l'environnement de leurs tests. `pnpm test` est inchangé.
+- **`@vitest/coverage-v8` à la version exacte de Vitest (3.2.7)** : le module de couverture doit suivre Vitest.
+- **Sans seuil ni étape de CI** (consigne du chef) : la commande se lance à la main ; le dossier `coverage/` est
+  déjà ignoré par git. Taux du jour dans l'audit, section « Suivi » : player-core est le plus bas (71 % des lignes).
