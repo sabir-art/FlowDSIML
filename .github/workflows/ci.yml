@@ -774,6 +774,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/agent-bulle.e2e.cjs | tee /tmp/e2e-agent-bulle.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-bulle.log
+      - name: Agent, capture remplacée (avant / après, note attention, Tout annuler)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-capture.e2e.cjs | tee /tmp/e2e-agent-capture.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-capture.log
       - name: Résumé des différences avant publication (première publication, détail replié, aucune modification, erreur)
         if: always()
         run: |
