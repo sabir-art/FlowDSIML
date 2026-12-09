@@ -29,33 +29,37 @@
   box-shadow: 0 0 0 3px var(--fd-color-surface);
 }
 
-/* Capture remplacée par l'agent (outils reportés §2) : avant → après, 120 px chacune, nom et date sous l'après */
+/* Capture remplacée par l'agent (outils reportés §2) : avant → après, 120 px chacune, alignées en haut ; la flèche
+   est centrée sur la hauteur des vignettes ; sous l'après, le nom sur une ligne puis la date d'import */
 .ai-cap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 120px 16px 120px;
+  column-gap: 8px;
+  align-items: start;
   margin: 6px 0 0;
 }
 .ai-cap__img {
-  width: 120px;
-  margin: 0;
-}
-.ai-cap__img img {
   display: block;
-  width: 100%;
+  width: 120px;
   height: auto;
   border-radius: var(--fd-radius-md);
   border: 1px solid var(--fd-color-border);
 }
-.ai-cap__img figcaption {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--fd-color-text-muted);
-  overflow-wrap: anywhere;
-}
 .ai-cap__arrow {
-  flex: none;
+  align-self: center;
   width: 16px;
   height: 16px;
   color: var(--fd-color-text-muted);
+}
+.ai-cap p.ai-cap__file {
+  grid-column: 3;
+  display: grid;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.ai-cap__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
