@@ -7240,7 +7240,7 @@
         "chapter": "Chapitre « {{title}} »",
         "voiceSettings": "Voix off de la démo",
         "theme": "Thème de la démo",
-        "question": "Question {{n}}",
+        "question": "Quiz · Question {{n}}",
         "quiz_one": "Quiz · {{count}} question",
         "quiz_other": "Quiz · {{count}} questions"
       },
@@ -7325,7 +7325,8 @@
         "set_voice_settings": "Voix off réglée",
         "set_theme": "Thème modifié",
         "set_question": "Question modifiée",
-        "add_questions": "Questions ajoutées"
+        "add_questions_one": "Question ajoutée",
+        "add_questions_other": "Questions ajoutées"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7360,6 +7361,8 @@
         "url": "Ouvrir une adresse",
         "none": "Aucune"
       },
+      "correctAnswer": "Bonne réponse :",
+      "zoomMoved": "{{scale}}, zone déplacée",
       "emptyOf": {
         "zoom": "Sans zoom",
         "crop": "Image entière"
@@ -7400,7 +7403,8 @@
       "set_voice_settings": "Voix off réglée",
       "set_theme": "Thème modifié",
       "set_question": "Question modifiée",
-      "add_questions": "Questions ajoutées"
+      "add_questions_one": "Question ajoutée",
+      "add_questions_other": "Questions ajoutées"
     }
   },
   "history": {

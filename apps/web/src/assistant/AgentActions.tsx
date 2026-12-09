@@ -99,7 +99,11 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   if (e.part === 'voiceSettings') return t('agent.act.where.voiceSettings');
   if (e.part === 'theme') return t('agent.act.where.theme');
   if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
-  if (e.part === 'quiz') return t('agent.act.where.quiz', { count: e.count });
+  // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
+  if (e.part === 'quiz')
+    return e.count === 1 && e.bubble
+      ? t('agent.act.where.question', { n: e.bubble })
+      : t('agent.act.where.quiz', { count: e.count });
   if (e.part === 'voice') return `${step} · ${t('editor.rail.voice')}`;
   if (e.part === 'zoom') return `${step} · ${t('editor.rail.zoom')}`;
   if (e.part === 'crop') return `${step} · ${t('editor.rail.crop')}`;
@@ -118,6 +122,8 @@ function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
       ) : (
         t(`agent.act.action.${v}`, { defaultValue: v })
       )
+    ) : line.field === 'zoom' && v.endsWith('|moved') ? (
+      t('agent.act.zoomMoved', { scale: v.slice(0, -6) })
     ) : line.field === 'captions' ? (
       t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
     ) : line.field === 'player' || line.field === 'orbLook' || line.field === 'orbPlace' ? (
@@ -138,6 +144,21 @@ function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
       // Valeur absente : « Sans zoom », « Image entière », sinon « (vide) »
       t(`agent.act.emptyOf.${line.field}`, { defaultValue: t('agent.act.empty') })
     );
+  // Création d'une question : pas d'« avant » ; l'énoncé, puis la bonne réponse (recette UX A3d)
+  if (line.field === 'newQuestion') {
+    const [prompt, correct] = line.after.split('\n');
+    return (
+      <>
+        <span className="ai-ag-muted">
+          {t('agent.act.fieldOf', { field: t('agent.act.field.newQuestion') })}{' '}
+        </span>
+        <span>{prompt}</span>
+        <br />
+        <span className="ai-ag-muted">{t('agent.act.correctAnswer')} </span>
+        <span>{correct}</span>
+      </>
+    );
+  }
   return (
     <>
       <span className="ai-ag-muted">
@@ -204,7 +225,10 @@ export function ActCard({
               <span className={`ai-ag-st is-${r.state}`}>{t(`agent.act.state.${r.state}`)}</span>
               <span className="ai-ag-act__lab">
                 {r.edit && <span className="ai-ag-muted">{where(t, r)} · </span>}
-                {t(`agent.act.tool.${r.tool}`, { defaultValue: t('agent.act.tool.default') })}
+                {t(`agent.act.tool.${r.tool}`, {
+                  count: r.edit?.count ?? 1,
+                  defaultValue: t('agent.act.tool.default'),
+                })}
               </span>
               {r.state === 'pending' && (
                 <button

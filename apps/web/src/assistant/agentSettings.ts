@@ -156,12 +156,14 @@ function addQuestions(input: Patch, snap: EditSnapshot): EditResult {
     tool: 'add_questions',
     step: 0,
     part: 'quiz',
+    bubble: start + 1,
     changes: [],
     preview: rows.map((r, k) => ({
       field: 'newQuestion',
       kind: 'text',
       before: '',
-      after: `${r.prompt} (${r.answers.find((a) => a.correct)!.label})`,
+      // Énoncé, puis bonne réponse (ligne à part, rendue « Bonne réponse : … » par la carte)
+      after: `${r.prompt}\n${r.answers.find((a) => a.correct)!.label}`,
       step: 0,
       bubble: start + k + 1,
     })),

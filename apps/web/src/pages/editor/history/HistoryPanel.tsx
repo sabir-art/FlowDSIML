@@ -214,13 +214,23 @@ function Item({
   const [open, setOpen] = useState(false);
   const Icon = ICONS[iconOf(row.tool)];
   const tg = targetOf(row.summary_params);
-  const target = tg.chapter
-    ? t('agent.act.where.chapter', { title: tg.chapter })
-    : tg.step
-      ? [t('editor.stepN', { n: tg.step }), tg.bubble ? t('agent.act.where.bubble', { n: tg.bubble }) : null]
-          .filter(Boolean)
-          .join(' · ')
-      : '';
+  const quiz = row.tool === 'set_question' || row.tool === 'add_questions';
+  const target = quiz
+    ? tg.count && tg.count > 1
+      ? t('agent.act.where.quiz', { count: tg.count })
+      : tg.bubble
+        ? t('agent.act.where.question', { n: tg.bubble })
+        : ''
+    : tg.chapter
+      ? t('agent.act.where.chapter', { title: tg.chapter })
+      : tg.step
+        ? [
+            t('editor.stepN', { n: tg.step }),
+            tg.bubble ? t('agent.act.where.bubble', { n: tg.bubble }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : '';
   const before = valuesOf(row.before);
   const after = valuesOf(row.after);
   const hasDiff = before.length > 0 || after.length > 0;
@@ -244,7 +254,7 @@ function Item({
           <Icon aria-hidden="true" />
         </span>
         <span className="hi-itx">
-          <b>{t(row.summary_key, { defaultValue: t('agent.act.tool.default') })}</b>
+          <b>{t(row.summary_key, { count: tg.count ?? 1, defaultValue: t('agent.act.tool.default') })}</b>
           {target && <small>{target}</small>}
           {row.confirm_label && (
             <span className="hi-conf">
