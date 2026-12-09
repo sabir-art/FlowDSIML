@@ -24,6 +24,8 @@ import {
   insertStepRow,
   insertVariableRow,
   quizQuestionsOf,
+  restoreStep,
+  softDeleteSteps,
   signedUrl,
   signedUrls,
   stepsByIds,
@@ -79,7 +81,12 @@ export type AgentStructOp =
       op: 'add_questions';
       rows: Array<{ prompt: string; answers: Array<{ label: string; correct: boolean }> }>;
       created?: string[];
-    };
+    }
+  /** Suppressions de classe C (C1), confirmées dans la fenêtre ; les lignes retirées sont gardées pour l'annulation. */
+  | { op: 'delete_steps'; ids: string[]; order?: string[] }
+  | { op: 'delete_hotspots'; ids: string[]; removed?: Array<Record<string, unknown>> }
+  | { op: 'delete_chapter'; id: string; removed?: Record<string, unknown>; steps?: string[] }
+  | { op: 'delete_questions'; ids: string[]; removed?: Array<Record<string, unknown>> };
 /** Saisies successives d'un même champ fusionnées en une seule étape d'annulation. */
 const COALESCE_MS = 1500;
 
@@ -441,6 +448,58 @@ export function useDemoEditor(demoId: string) {
             await persistOrder(next);
             return { op, saved, order: next.map((x) => x.id) };
           }
+          // ----- Suppressions C1 (après le clic dans la fenêtre de confirmation) -----
+          if (op.op === 'delete_steps') {
+            // Corbeille : les étapes gardent leur position en base, pour revenir à leur place
+            const order = steps.map((x) => x.id);
+            const { error } = await softDeleteSteps(op.ids);
+            if (error) throw error;
+            setSteps((l) => l.filter((x) => !op.ids.includes(x.id)));
+            setHotspots((l) => l.filter((h) => !op.ids.includes(h.step_id)));
+            return { op: { ...op, order }, saved, order: order.filter((id) => !op.ids.includes(id)) };
+          }
+          if (op.op === 'delete_hotspots') {
+            const removed = hotspots.filter((h) => op.ids.includes(h.id));
+            for (const h of removed) {
+              const { error } = await deleteHotspotRow(h.id);
+              if (error) throw error;
+            }
+            setHotspots((l) => l.filter((h) => !op.ids.includes(h.id)));
+            return {
+              op: { ...op, removed: removed as unknown as Array<Record<string, unknown>> },
+              saved,
+              order: steps.map((x) => x.id),
+            };
+          }
+          if (op.op === 'delete_chapter') {
+            const removed = chapters.find((c) => c.id === op.id);
+            const inIt = steps.filter((x) => x.chapter_id === op.id).map((x) => x.id);
+            for (const id of inIt) apply('steps', id, { chapter_id: null });
+            await flush();
+            const { error } = await deleteChapterRow(op.id);
+            if (error) throw error;
+            setChapters((l) => l.filter((c) => c.id !== op.id));
+            return {
+              op: { ...op, removed: removed as unknown as Record<string, unknown>, steps: inIt },
+              saved,
+              order: steps.map((x) => x.id),
+            };
+          }
+          if (op.op === 'delete_questions') {
+            const removed = questions.filter((q) => op.ids.includes(q.id));
+            for (const q of removed) {
+              const { error } = await deleteQuizQuestionRow(q.id);
+              if (error) throw error;
+            }
+            setQuestions((l) =>
+              l.filter((q) => !op.ids.includes(q.id)).map((q, i) => ({ ...q, position: i })),
+            );
+            return {
+              op: { ...op, removed: removed as unknown as Array<Record<string, unknown>> },
+              saved,
+              order: steps.map((x) => x.id),
+            };
+          }
           if (op.op === 'add_questions') {
             // Questions à choix unique, à la suite du quiz (A3d)
             const created: string[] = [];
@@ -502,6 +561,68 @@ export function useDemoEditor(demoId: string) {
             const next = op.before.flatMap((id) => steps.filter((x) => x.id === id));
             await persistOrder(next);
             return { kept: 0, order: next.map((x) => x.id) };
+          }
+          // ----- Annulation des suppressions C1 : tout revient à sa place -----
+          if (op.op === 'delete_steps') {
+            for (const id of op.ids) {
+              const { error } = await restoreStep(id);
+              if (error) throw error;
+            }
+            const back = await stepsByIds(demoId, op.ids);
+            if (back.error) throw back.error;
+            const hs = await hotspotsOfSteps(demoId, op.ids);
+            if (hs.error) throw hs.error;
+            setHotspots((l) => [...l, ...((hs.data ?? []) as HotspotRow[])]);
+            const all = [...steps, ...((back.data ?? []) as StepRow[])];
+            const next = (op.order ?? all.map((x) => x.id)).flatMap((id) => all.filter((x) => x.id === id));
+            await persistOrder(next);
+            await signImages((back.data ?? []) as StepRow[]);
+            return { kept: 0, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'delete_hotspots') {
+            const back: HotspotRow[] = [];
+            for (const r of op.removed ?? []) {
+              const { data, error } = await insertHotspotRow(
+                r as unknown as Parameters<typeof insertHotspotRow>[0],
+              );
+              if (error) throw error;
+              back.push(data as HotspotRow);
+            }
+            setHotspots((l) => [...l, ...back]);
+            return { kept: 0, order: ids };
+          }
+          if (op.op === 'delete_chapter') {
+            if (op.removed) {
+              const { data, error } = await insertChapterRow(
+                op.removed as unknown as Parameters<typeof insertChapterRow>[0],
+              );
+              if (error) throw error;
+              setChapters((l) => [...l, data].sort((a, b) => a.position - b.position));
+              // Les étapes rangées depuis dans un autre chapitre y restent
+              let keptC = 0;
+              for (const id of op.steps ?? []) {
+                const st = steps.find((x) => x.id === id);
+                if (st && st.chapter_id === null) apply('steps', id, { chapter_id: op.id });
+                else keptC++;
+              }
+              await flush();
+              return { kept: keptC, order: ids };
+            }
+            return { kept: 0, order: ids };
+          }
+          if (op.op === 'delete_questions') {
+            const back: QuestionRow[] = [];
+            for (const r of op.removed ?? []) {
+              const { data, error } = await insertQuizQuestionRow(
+                r as unknown as Parameters<typeof insertQuizQuestionRow>[0],
+              );
+              if (error) throw error;
+              back.push(data as QuestionRow);
+            }
+            setQuestions((l) =>
+              [...l, ...back].sort((a, b) => a.position - b.position).map((q, i) => ({ ...q, position: i })),
+            );
+            return { kept: 0, order: ids };
           }
           if (op.op === 'add_questions') {
             // Une question modifiée depuis par la personne est gardée
