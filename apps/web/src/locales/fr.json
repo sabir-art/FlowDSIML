@@ -6030,7 +6030,8 @@
     "unavailableTitle": "Cette démo n’est pas disponible",
     "unavailableBody": "Elle a peut-être été supprimée, ou vous n’y avez plus accès.",
     "backToDemos": "Retour aux démos",
-    "workspaceError": "Impossible de charger votre espace"
+    "workspaceError": "Impossible de charger votre espace",
+    "pageError": "Impossible de charger cette page"
   },
   "toolbar": {
     "filters": "Filtres",
