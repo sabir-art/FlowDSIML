@@ -1910,3 +1910,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   devinée. Pas de vignette entourée pour une page HTML : sa boîte n'est pas connue avant l'affichage.
 - **Libellé « En attente »** : à l'infinitif pour les outils reportés (« Ajouter une bulle »), comme la spec le demande ;
   les autres modifications gardent leur libellé.
+
+## 09/12 · AGENT-01, replace_capture : remplacement par la médiathèque
+
+- **Même chemin que l'éditeur** : l'image de la médiathèque est convertie puis passe par `captureStep`, comme
+  « Remplacer la capture ». L'ancien fichier n'est jamais retiré, pour que « Tout annuler » la remette.
+- **Ce qui peut ne plus correspondre** : compté seulement si les proportions changent de plus de 1 % ; une image plus
+  grande au même cadrage (2560 × 1600 pour 1280 × 800) ne déclenche pas de note.
+- **Date d'import** : `list_media` donne `imported` (AAAA-MM-JJ), jamais le chemin ; la carte l'écrit d'un seul tenant
+  (« 3 déc. 2026 »).
+- La note attention reste visible même détails repliés : c'est un avertissement, pas un détail.
