@@ -1814,3 +1814,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   captures-a2, formation-contenu, image-calques, l49-safebrowsing, partager) : verts.
 - **Dialogue RGPD « transparent »** sur l'ancienne capture : prise pendant le fondu d'ouverture. Rendu réel vérifié
   opaque (fond `rgb(255, 255, 255)`), capture refaite après l'animation.
+
+## 09/12 · AGENT-01 C5, seuil des 25
+
+- **Total tenu dans le jeton de demande** (`t`) : chaque tour relayé ajoute les éléments de ses appels M et C
+  (`countOf` : longueur de la liste du registre, sinon 1). Une M qui fait dépasser 25 au total reçoit une demande de
+  confirmation, comme une C ; au tour suivant, le serveur retrouve ces M (total d'avant = `t` moins le tour) et refuse
+  `UNCONFIRMED` un résultat « appliqué » sans clic.
+- **Compté à la relève, pas à l'exécution** : un appel refusé dans la fenêtre compte quand même (plus prudent, et le
+  serveur ne sait pas ce que le navigateur a fait).
+- **Fenêtre** : « Modifier 26 textes ? » pour `set_texts`, sinon « Appliquer cette modification à 26 éléments ? » ;
+  texte de moi, en attente de l'UX. Refus : « Rien n’a été modifié. » (les suppressions gardent « Rien n’a été
+  supprimé. »).
