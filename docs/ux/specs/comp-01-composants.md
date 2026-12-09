@@ -206,7 +206,7 @@ Dans un groupe (§11.3), c'est le groupe qui prend le fond teinté et la bordure
   - **case et radio** (cochées ou non) et **interrupteur** (activé ou non), pour qu'une même famille ait un seul focus ;
   - **élément sélectionné** : `aria-pressed`, `aria-checked`, `aria-selected` à `true` ou `aria-current` (onglets de statut, bascule Grille / Liste, étape sélectionnée de l'éditeur). L'état sélectionné ne doit jamais effacer l'indicateur de focus.
   - L'anneau n'est jamais coupé : un parent en `overflow: hidden` laisse 4 px de marge, sinon le contrôle passe au trait intérieur de 2 px en couleur de surface.
-  - **Carte de choix** (la carte porte un radio ou une case masqués, comme « Type de contenu » ou « Type de centre ») : elle fait partie de la famille radio. L'anneau va donc sur la carte (`label:has(input:focus-visible)`), et sa bordure de repos et son fond de sélection restent.
+  - **Carte de choix** (la carte porte un radio ou une case masqués) : elle garde son trait prune intérieur de 2 px, à 6,6:1 sur le fond de sélection. Le 2,83:1 de l'audit était un faux positif du script (couleur `color(srgb …)` mal lue), retiré le 09/12.
 - **Passage canevas du 09/12 (36 cas restants de l'audit clavier)** :
   - **Surface à aspect fixe.** Certaines surfaces ne suivent pas le thème : le lecteur et la bulle sont toujours clairs, le Présentateur est toujours sombre, la scène de l'aperçu PDF est toujours grise (#5B6670). Une telle surface redéfinit `--fd-color-focus` pour elle-même, jamais par `!important` :
     - surface claire : `prune-600` #A3195B ;
