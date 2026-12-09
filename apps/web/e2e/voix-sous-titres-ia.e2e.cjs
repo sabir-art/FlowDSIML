@@ -111,6 +111,12 @@ function prepare(over = {}) {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}${sfx}.png` });
   };
   let fresh = true;
+  // L30 §0 7 bis : statut de l'IA retenu à la demande (hold.on), puis libéré (hold.release)
+  const hold = { on: false, gate: Promise.resolve(), release: () => {} };
+  const holdStatus = () => {
+    hold.on = true;
+    hold.gate = new Promise((r) => (hold.release = r));
+  };
   const open = async (state) => {
     // Une page neuve par scénario (même URL : sinon l'application n’est pas rechargée)
     if (!fresh) {
@@ -124,6 +130,10 @@ function prepare(over = {}) {
     ask = page.getByRole('dialog', { name: 'Envoyer l’audio pour transcription ?' });
     dlg = page.locator('dialog.vd-dialog');
     await install(page, state);
+    await page.route('**/rpc/ai_status*', async (r) => {
+      if (hold.on) await hold.gate;
+      await r.fallback();
+    });
     await page.goto(`${APP}/#/demos/${DEMO}/edit`);
     await page.locator('[data-step-index="0"]').click();
     await openTool(page, 'voice');
@@ -838,22 +848,43 @@ function prepare(over = {}) {
   await limit.waitFor({ state: 'detached' });
 
   state = prepare({ features: { ...FEATURES, voice: false, captions: false } });
+  holdStatus();
   await open(state);
+  // L30 §0 7 bis : rien n'est grisé avant l'arrivée du statut de l'IA ; l'état désactivé est lu une fois le
+  // statut arrivé (échec s'il ne vient jamais)
+  const disabledOnceKnown = (loc) =>
+    loc
+      .and(page.locator('[aria-disabled="true"]'))
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      );
   const entry = sec.getByRole('tab', { name: /^IA/ });
   ok(
-    (await entry.getAttribute('aria-disabled')) === 'true',
-    'Voix désactivée\u00a0: onglet «\u202fGénérer\u202f» grisé',
+    (await entry.getAttribute('aria-disabled')) === null,
+    'Statut pas encore arrivé\u00a0: onglet «\u202fGénérer\u202f» normal (7 bis)',
   );
+  hold.on = false;
+  hold.release();
+  ok(await disabledOnceKnown(entry), 'Voix désactivée\u00a0: onglet «\u202fGénérer\u202f» grisé');
   ok(
     (await sec.locator('#vo-gen-off').textContent()) === 'Générer\u00a0: désactivé par l’espace.',
     'Raison affichée sous les onglets',
   );
   await shot('l30-13-desactive');
   await railTo('Saisie de la fiche');
+  holdStatus();
   await openTool(page, 'step');
+  const captions = page.getByRole('button', { name: 'Transcription automatique' });
   ok(
-    (await page.getByRole('button', { name: 'Transcription automatique' }).getAttribute('aria-disabled')) ===
-      'true',
+    (await captions.getAttribute('aria-disabled')) === null,
+    'Statut pas encore arrivé : entrée des sous-titres normale (7 bis)',
+  );
+  hold.on = false;
+  hold.release();
+  ok(
+    await disabledOnceKnown(page.getByRole('button', { name: 'Transcription automatique' })),
     'Sous-titres désactivés : entrée estompée',
   );
 
