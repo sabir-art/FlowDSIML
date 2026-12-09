@@ -71,20 +71,19 @@ export function TranslateDialog({
   useEffect(() => () => ctrl.current?.abort(), []);
   // Audit clavier n° 4 : le bouton d'action disparaît quand la phase change ; le focus reste dans la fenêtre
   const box = useRef<HTMLDivElement>(null);
+  const firstPhase = useRef(true);
   useEffect(() => {
+    // Pas à l'ouverture : la fenêtre place elle-même son focus ; seulement quand la phase change ensuite
+    if (firstPhase.current) {
+      firstPhase.current = false;
+      return;
+    }
     if (phase !== 'busy') refocusIn(box.current?.querySelector('.modal-body') ?? box.current);
   }, [phase]);
   useEffect(() => {
-    // Audit clavier n° 4 : Échap est pris ici en premier (capture sur window), sinon l'éditeur le reçoit aussi
-    // et déplace le focus sur « Étape » ; le focus revient alors à « Plus d'options » (lib/dialogFocus)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      onClose();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
   // Textes envoyés : titre de la démo, titres et textes des étapes, titres et textes des bulles
