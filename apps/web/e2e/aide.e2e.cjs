@@ -154,9 +154,13 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   await fromMore(page, 'Aide');
   await drawer.getByRole('region', { name: /Sur cette page · Éditeur · Étape/ }).waitFor();
   ok(true, 'éditeur : onglet Étape');
-  // Le tiroir non modal recouvre le panneau : changement d'outil au clavier
+  // Le tiroir recouvre le rail : ce qui est dessous est inerte (audit clavier n° 2, WCAG 2.4.11). On ferme
+  // l'aide, on change d'outil au clavier, on la rouvre : les articles suivent l'onglet
+  await page.keyboard.press('Escape');
+  await drawer.waitFor({ state: 'detached' });
   await page.locator('.ed-rail [data-tool="design"]').focus();
   await page.keyboard.press('Enter');
+  await fromMore(page, 'Aide');
   await drawer.getByRole('region', { name: /Sur cette page · Éditeur · Design/ }).waitFor({ timeout: 3000 });
   ok(true, 'éditeur : les articles suivent l’onglet Design');
   await page.keyboard.press('Escape');
