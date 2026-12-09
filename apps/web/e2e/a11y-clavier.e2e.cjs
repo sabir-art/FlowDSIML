@@ -78,6 +78,8 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     const missing = new Set();
     // L34 (WCAG 2.4.11) : élément focalisé entièrement caché par un autre (barre collante, panneau)
     const obscured = new Set();
+    // Éléments dont le repère est un pseudo-élément (::before, ::after) : nommés dans le résultat
+    const viaPseudo = new Set();
     let seen = 0;
     for (let i = 0; i < n; i++) {
       await p.keyboard.press('Tab');
@@ -135,14 +137,70 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
             }
           }
         }
-        return { visible: outline || shadow || sibling || parent, hidden, name };
+        // Repère dessiné par un pseudo-élément (séparateur de colonnes : ligne ::after de 4 px, UX suivi
+        // 0b42bc66). Il ne compte que s'il apparaît ou change au focus (comparé à l'état sans focus), mesure au
+        // moins 2 px et contraste à 3:1 au moins avec le fond réel de l'élément (WCAG 1.4.11) : un décor toujours
+        // visible ou pâle ne passe pas. Seulement pour un élément sans autre repère ; il est nommé dans le résultat.
+        let pseudo = false;
+        if (!(outline || shadow || sibling || parent)) {
+          const rgb = (c) => {
+            const m = /rgba?\(([^)]+)\)/.exec(c || '');
+            if (!m) return null;
+            const v = m[1]
+              .split(/[ ,/]+/)
+              .filter(Boolean)
+              .map(Number);
+            return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 };
+          };
+          const lum = (c) => {
+            const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+          };
+          let ground = { r: 255, g: 255, b: 255, a: 1 };
+          for (let a = el; a; a = a.parentElement) {
+            const c = rgb(getComputedStyle(a).backgroundColor);
+            if (c && c.a > 0.5) {
+              ground = c;
+              break;
+            }
+          }
+          const contrast = (s) => {
+            const c = rgb(s.backgroundColor);
+            if (!c || c.a < 0.5) return 0;
+            const [x, y] = [lum(c), lum(ground)];
+            return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+          };
+          const look = (s) =>
+            [
+              s.content,
+              s.width,
+              s.height,
+              s.backgroundColor,
+              s.borderColor,
+              s.boxShadow,
+              s.outlineStyle,
+            ].join('|');
+          const big = (s) =>
+            s.content !== 'none' &&
+            contrast(s) >= 3 &&
+            Math.min(parseFloat(s.width) || 0, parseFloat(s.height) || 0) >= 2;
+          const on = ['::before', '::after'].map((x) => getComputedStyle(el, x));
+          const focused = on.map(look);
+          const shown = on.map(big);
+          el.blur();
+          const off = ['::before', '::after'].map((x) => look(getComputedStyle(el, x)));
+          el.focus();
+          pseudo = focused.some((f, k) => shown[k] && f !== off[k]) && el.matches(':focus-visible');
+        }
+        return { visible: outline || shadow || sibling || parent || pseudo, pseudo, hidden, name };
       });
       if (!r) continue;
       seen++;
       if (!r.visible) missing.add(r.name);
+      if (r.pseudo) viaPseudo.add(r.name);
       if (r.hidden) obscured.add(r.name);
     }
-    return { seen, missing: [...missing], obscured: [...obscured] };
+    return { seen, missing: [...missing], obscured: [...obscured], viaPseudo: [...viaPseudo] };
   }
 
   // 1. Lien d'évitement
@@ -265,7 +323,9 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     const r = await tabWalk(p, 45);
     ok(
       r.seen > 10 && r.missing.length === 0,
-      `Focus visible : ${name} (${r.seen} arrêts)${r.missing.length ? ` → ${r.missing.join(' | ')}` : ''}`,
+      `Focus visible : ${name} (${r.seen} arrêts)${r.missing.length ? ` → ${r.missing.join(' | ')}` : ''}${
+        r.viaPseudo.length ? ` [repère pseudo-élément : ${r.viaPseudo.join(' | ')}]` : ''
+      }`,
     );
     ok(
       r.obscured.length === 0,
@@ -281,7 +341,9 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     const r = await tabWalk(p, 30);
     ok(
       r.seen > 3 && r.missing.length === 0,
-      `Focus visible : ${name} (${r.seen} arrêts)${r.missing.length ? ` → ${r.missing.join(' | ')}` : ''}`,
+      `Focus visible : ${name} (${r.seen} arrêts)${r.missing.length ? ` → ${r.missing.join(' | ')}` : ''}${
+        r.viaPseudo.length ? ` [repère pseudo-élément : ${r.viaPseudo.join(' | ')}]` : ''
+      }`,
     );
     ok(
       r.obscured.length === 0,
