@@ -1984,3 +1984,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Nom du fichier** : nom de la démo en minuscules sans accents, puis « etape-3.png » (« demo-crm-etape-3.png »).
 - **Ordre du menu ⋯** : « Remplacer la capture… » rejoint « Télécharger la capture » après « Dupliquer », comme la
   maquette menu-etape (il était plus haut).
+
+## 09/12 · RADIUS-01 étape 2, partie A
+
+- **Onglets en pastille** (éditeur, Présentateur, pages d'une démo, segmentés) : conteneur à 10 px, options à 8 px
+  (règle d'imbrication de la spec), même quand le retrait n'est que de 2 ou 3 px.
+- **Badges de statut** `.stg-pill`, `.hc-chip` et étiquettes `.tg` : famille Marque (6 px), d'après le tableau de la spec.
+- **Restent ronds** : compteur de notifications (`.nb-cnt`), barres de progression, boutons radio.
+- **Blocs à 14 px** (vignettes, logos, bulles d'aperçu) : surface (12 px), la valeur de famille la plus proche ;
+  feuilles et tiroirs des apprenants et du fil mobile : 16 px sur leurs seuls coins libres.
+- **Champ `.url-f`** : hauteur fixée à 40 px (il mesurait 39 px).
