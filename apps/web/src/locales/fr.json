@@ -7469,6 +7469,7 @@
         "add_hotspot": "Bulle ajoutée",
         "replace_capture": "Capture remplacée",
         "create_share_link": "Lien de partage créé",
+        "revoke_share_link": "Lien désactivé",
         "translate_texts_one": "{{count}} texte traduit {{lang}}",
         "translate_texts_other": "{{count}} textes traduits {{lang}}"
       },
@@ -7539,6 +7540,7 @@
       "refusedNote": "Rien n’a été modifié.",
       "refused": {
         "create_share_link": "Aucun lien n’a été créé.",
+        "revoke_share_link": "Aucun lien n’a été désactivé.",
         "publish_demo": "Rien n’a été publié.",
         "unpublish_demo": "La démo reste en ligne.",
         "set_access_mode": "L’accès n’a pas changé.",
@@ -7572,6 +7574,7 @@
         "add_hotspot": "Ajouter une bulle",
         "replace_capture": "Remplacer la capture",
         "create_share_link": "Créer un lien de partage",
+        "revoke_share_link": "Désactiver le lien",
         "translate_texts_one": "Traduire {{count}} texte {{lang}}",
         "translate_texts_other": "Traduire {{count}} textes {{lang}}"
       },
@@ -7580,6 +7583,7 @@
         "add_hotspot": "Bulle non ajoutée",
         "replace_capture": "Capture non remplacée",
         "create_share_link": "Lien non créé",
+        "revoke_share_link": "Lien non désactivé",
         "translate_texts_one": "Texte non traduit",
         "translate_texts_other": "{{count}} textes non traduits"
       },
@@ -7624,6 +7628,7 @@
       "add_hotspot": "Bulle ajoutée",
       "replace_capture": "Capture remplacée",
       "create_share_link": "Lien de partage créé",
+      "revoke_share_link": "Lien désactivé",
       "translate_texts_one": "{{count}} texte traduit {{lang}}",
       "translate_texts_other": "{{count}} textes traduits {{lang}}"
     },
@@ -7793,10 +7798,17 @@
         "help": "8 caractères au moins.",
         "confirm": "Enregistrer le mot de passe"
       },
+      "revoke_share_link": {
+        "title": "Désactiver ce lien ?",
+        "confirm": "Désactiver le lien",
+        "body": "{{which}}. Les personnes qui l’utilisent ne pourront plus ouvrir la démo. Les autres liens continuent de marcher. Vous pourrez le réactiver dans Partager, sans perdre ses statistiques.",
+        "which": "Lien du {{date}} (…{{tail}})",
+        "whichNamed": "Lien « {{name}} » (…{{tail}})"
+      },
       "create_share_link": {
         "title": "Créer un lien de partage ?",
         "confirm": "Créer le lien",
-        "body": "Toute personne qui a ce lien pourra voir la démo, selon l’accès actuel (« {{mode}} »). Vous pourrez le révoquer à tout moment."
+        "body": "Toute personne qui a ce lien pourra voir la démo, selon l’accès actuel (« {{mode}} »). Vous pourrez le désactiver à tout moment dans Partager."
       },
       "bulk": {
         "texts": {

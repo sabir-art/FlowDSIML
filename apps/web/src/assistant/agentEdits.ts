@@ -10,7 +10,7 @@ import { VOICE_TOOLS, planVoice } from './agentVoice';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
-import { planShare, SHARE_TOOLS } from './agentShare';
+import { planShare, SHARE_TOOLS, type ShareLinkRow } from './agentShare';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -89,6 +89,7 @@ export interface ConfirmSpec {
     | 'set_password'
     | 'generate_voice'
     | 'create_share_link'
+    | 'revoke_share_link'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -101,6 +102,8 @@ export interface ConfirmSpec {
   tool?: string;
   /** Titre du chapitre ou de la démo visés. */
   title?: string;
+  /** Lien à désactiver : nom ou date de création, et ses 4 derniers caractères (« Lien du 3 déc. 2026 (…k3f9) »). */
+  link?: { name: string; at: string; tail: string };
   /** Voix off (C4) : durée estimée en secondes, et étapes dont l'audio actuel sera remplacé. */
   seconds?: number;
   replaced?: number;
@@ -143,9 +146,12 @@ export interface Edit {
   /** Libellé exact du bouton cliqué dans la fenêtre (Historique : « Confirmé : « … » »). */
   confirmLabel?: string;
   /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
-  action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password' | 'link_create';
-  /** Lien de partage (C, outils reportés §4) : nom demandé ; une fois créé, son adresse, montrée dans la carte seule. */
-  share?: { name: string; url?: string; id?: string };
+  action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password' | 'link_create' | 'link_off';
+  /**
+   * Lien de partage (C, outils reportés §4) : nom demandé ; une fois créé, son adresse, montrée dans la carte seule.
+   * Lien désactivé : son identifiant, sa date de création et ses 4 derniers caractères.
+   */
+  share?: { name: string; url?: string; id?: string; at?: string; tail?: string };
   /**
    * Capture remplacée (replace_capture) : étape, ancienne image, image de la médiathèque, et ce qui peut ne plus
    * correspondre si les proportions changent.
@@ -233,6 +239,8 @@ export interface EditSnapshot {
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
   /** Images de la médiathèque de l'espace (replace_capture). */
   media?: MediaRow[];
+  /** Liens de partage de la démo (revoke_share_link), sans jeton. */
+  links?: ShareLinkRow[];
   /** Variables de l'espace : valeur par défaut lue à la place de {{clé}} dans un script de voix off (C4). */
   variables?: Array<{ key: string; default_value: string }>;
 }

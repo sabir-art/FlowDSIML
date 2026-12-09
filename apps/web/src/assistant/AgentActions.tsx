@@ -4,6 +4,7 @@ import { AgentVoiceNote } from './AgentVoiceNote';
 import { AgentSpotThumb } from './AgentSpotThumb';
 import { AgentCaptureNote, AgentCaptureSwap } from './AgentCaptureSwap';
 import { AgentShareLink } from './AgentShareLink';
+import { reversible } from './agentShare';
 import { Check, CircleAlert, RefreshCw, Shield, Undo2 } from 'lucide-react';
 import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
@@ -328,7 +329,7 @@ export function ActCard({
   const count = (s: ActRow['state']) => rows.filter((r) => r.state === s).length;
   const done = count('done');
   // « Tout annuler » : seulement s'il y a une ligne faite qu'on sait défaire (pas publier ni dépublier)
-  const undoable = rows.filter((r) => r.state === 'done' && !r.edit?.action).length;
+  const undoable = rows.filter((r) => r.state === 'done' && reversible(r.edit)).length;
   const pending = rows.filter((r) => r.state === 'pending');
   const sum = (
     ['done', 'running', 'confirm', 'failed', 'pending', 'refused', 'cancelled', 'declined'] as const

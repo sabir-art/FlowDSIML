@@ -5,7 +5,8 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AudioLines, CircleAlert, Layers, Link, Lock, Rocket, Timer, Trash2 } from 'lucide-react';
+import { AudioLines, CircleAlert, Layers, Link, Link2Off, Lock, Rocket, Timer, Trash2 } from 'lucide-react';
+import { formatDate } from '../lib/format';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec } from './agentEdits';
 import { quizAttemptsCount } from './api';
@@ -68,10 +69,17 @@ export function AgentConfirm({
   const bulk = spec.kind === 'bulk';
   // Lien de partage (outils reportés §4) : tuile lien, bouton principal « Créer le lien »
   const link = spec.kind === 'create_share_link';
+  // Désactiver un lien (§4, arbitrage UX 8ba99050) : tuile lien barré en ton neutre, réversible dans Partager
+  const linkOff = spec.kind === 'revoke_share_link';
+  const which = spec.link
+    ? spec.link.name
+      ? t(`${k}.whichNamed`, { name: spec.link.name, tail: spec.link.tail })
+      : t(`${k}.which`, { date: formatDate(spec.link.at).replace(/ /g, '\u00a0'), tail: spec.link.tail })
+    : '';
   return (
     <ConfirmDialog
       open
-      danger={!publishing && !access && !bulk && !voice && !link}
+      danger={!publishing && !access && !bulk && !voice && !link && !linkOff}
       icon={
         publishing ? (
           <Rocket />
@@ -83,6 +91,8 @@ export function AgentConfirm({
           <AudioLines />
         ) : link ? (
           <Link />
+        ) : linkOff ? (
+          <Link2Off />
         ) : (
           <Trash2 />
         )
@@ -123,6 +133,7 @@ export function AgentConfirm({
             {!publishing &&
               !bulk &&
               !link &&
+              !linkOff &&
               spec.kind !== 'set_access_mode' &&
               spec.kind !== 'delete_chapter' &&
               (spec.kind !== 'delete_questions' || !one) && (
@@ -139,7 +150,12 @@ export function AgentConfirm({
                 <p>{t(`${k}.body`, { count: answers })}</p>
               )
             ) : (
-              <p>{t(spec.kind === 'set_access_mode' ? `${k}.body.${spec.mode}` : `${k}.body`, params)}</p>
+              <p>
+                {t(spec.kind === 'set_access_mode' ? `${k}.body.${spec.mode}` : `${k}.body`, {
+                  ...params,
+                  which,
+                })}
+              </p>
             )}
           </>
         )
