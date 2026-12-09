@@ -23,6 +23,7 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { Menu } from '../../components/Menu';
 import '../editor/vars/vars.css';
 import { Alert, Button, EmptyState, Modal } from '@flowdsiml/ui';
+import { LoadError } from '../../components/Skeleton';
 import { VariablesPreview } from '../../components/EmptyPreviews';
 
 type Row = Tables<'variables'>;
@@ -44,6 +45,8 @@ export function VariablesSettings() {
   const [dialog, ask] = useConfirm();
   const editable = can('demo.edit');
 
+  // ERR-01 §1.6 : une lecture en échec n'est pas une liste vide
+  const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     const [v, d, s, h] = await Promise.all([
       variablesOf(ws.id),
@@ -51,6 +54,8 @@ export function VariablesSettings() {
       stepTexts(ws.id),
       hotspotTexts(ws.id),
     ]);
+    if (v.error) return setFailed(true);
+    setFailed(false);
     setVars(v.data ?? []);
     const alive = new Set((d.data ?? []).map((x) => x.id));
     const used = new Map<string, Set<string>>();
@@ -87,7 +92,13 @@ export function VariablesSettings() {
       legacy={false}
       actions={
         editable ? (
-          <Button variant="primary" icon={<Plus aria-hidden="true" />} onClick={() => setEditing('new')}>
+          // Visible, mais inactif tant que la liste n'est pas lue
+          <Button
+            variant="primary"
+            icon={<Plus aria-hidden="true" />}
+            aria-disabled={vars === null || undefined}
+            onClick={() => vars !== null && setEditing('new')}
+          >
             {t('vars.new')}
           </Button>
         ) : undefined
@@ -101,7 +112,16 @@ export function VariablesSettings() {
             <p>{t('vars.intro')}</p>
           </div>
         </div>
-        {vars && vars.length === 0 ? (
+        {failed ? (
+          <LoadError
+            title={t('loading.pageError')}
+            body={t('loading.errorBody')}
+            onRetry={() => {
+              setFailed(false);
+              void load();
+            }}
+          />
+        ) : vars && vars.length === 0 ? (
           // EMPTY-01 : « Nouvelle variable » n'est que dans l'en-tête de la page
           <EmptyState
             preview={<VariablesPreview />}

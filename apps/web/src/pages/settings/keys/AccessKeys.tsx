@@ -23,6 +23,7 @@ import { Menu } from '../../../components/Menu';
 import { CopyField } from '../../../components/CopyField';
 import { formatDate, formatRelativeShort } from '../../../lib/format';
 import { errorMessage } from '../../../lib/errors';
+import { LoadError } from '../../../components/Skeleton';
 import './keys.css';
 
 const SCOPES = ['demos', 'stats', 'leads'] as const;
@@ -66,9 +67,13 @@ export function AccessKeys() {
   const [created, setCreated] = useState<{ name: string; key: string } | null>(null);
   const [renaming, setRenaming] = useState<KeyRow | null>(null);
 
+  // ERR-01 §1.6 : une lecture en échec n'est pas une liste vide
+  const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     if (!ws) return;
-    const { data } = await apiKeysOf(ws);
+    const { data, error } = await apiKeysOf(ws);
+    if (error) return setFailed(true);
+    setFailed(false);
     const list = (data ?? []) as KeyRow[];
     setKeys(list);
     const ids = [...new Set(list.map((k) => k.created_by).filter((v): v is string => !!v))];
@@ -112,7 +117,13 @@ export function AccessKeys() {
     void load();
   };
   const addButton = (
-    <Button variant="primary" icon={<Plus size={16} />} onClick={() => setCreating(true)}>
+    // Visible, mais inactif tant que la liste n'est pas lue
+    <Button
+      variant="primary"
+      icon={<Plus size={16} />}
+      aria-disabled={keys === null || undefined}
+      onClick={() => keys !== null && setCreating(true)}
+    >
       {t('accessKeys.create')}
     </Button>
   );
@@ -142,7 +153,16 @@ export function AccessKeys() {
             {keys?.length !== 0 && <p>{t('accessKeys.sub')}</p>}
           </div>
         </div>
-        {keys === null ? null : keys.length === 0 ? (
+        {failed ? (
+          <LoadError
+            title={t('loading.pageError')}
+            body={t('loading.errorBody')}
+            onRetry={() => {
+              setFailed(false);
+              void load();
+            }}
+          />
+        ) : keys === null ? null : keys.length === 0 ? (
           // §3 et EMPTY-01 : « Créer une clé » n'est qu'à un endroit, dans l'en-tête de la page
           <EmptyState
             preview={<KeysPreview />}

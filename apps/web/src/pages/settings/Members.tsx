@@ -23,6 +23,7 @@ import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Menu, type MenuItem } from '../../components/Menu';
 import { SettingsShell } from './SettingsShell';
 import { Alert, Button, StatusBadge, EmptyState } from '@flowdsiml/ui';
+import { LoadError } from '../../components/Skeleton';
 import { TeamPreview } from '../../components/EmptyPreviews';
 import { useToast } from '../../components/Toast';
 export { initials };
@@ -79,6 +80,8 @@ export function Members() {
   const myRole = ws.role as Role;
   const canManage = can('members.manage');
 
+  // ERR-01 §1.6 : membres non lus, jamais « 0 membre » ni tableau vide ; « Inviter » reste actif
+  const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     // Tout est chargé avant l'affichage : membres et invitations arrivent ensemble (pas de saut)
     const [m, u, i, r] = await Promise.all([
@@ -88,6 +91,8 @@ export function Members() {
       // INVITE-01 §7.1 : demandes de renvoi en attente (« Demande reçue »)
       canManage ? pendingInvitationRequests(ws.id) : Promise.resolve({ data: [] }),
     ]);
+    if (m.error) return setFailed(true);
+    setFailed(false);
     const us = u.data as unknown as { limits: { members: number | null } } | null;
     setMembers((m.data ?? []) as MemberRow[]);
     setInvites(i.data ?? []);
@@ -200,158 +205,173 @@ export function Members() {
         <div className="stg-sec__head">
           <div>
             <h2 id="team-title">{t('members.title')}</h2>
-            <p>
-              {limit === null || limit === undefined
-                ? t('members.subUnlimited', { count: members.length })
-                : t('members.subOf', { count: members.length, limit })}
-            </p>
+            {!failed && (
+              <p>
+                {limit === null || limit === undefined
+                  ? t('members.subUnlimited', { count: members.length })
+                  : t('members.subOf', { count: members.length, limit })}
+              </p>
+            )}
           </div>
         </div>
         {error && <Alert kind="error">{error}</Alert>}
-        <p className="sr-only" role="status">
-          {t('members.resultCount', { count: shown.length + shownInvites.length })}
-        </p>
-        <table className="stg-table">
-          <caption className="sr-only">{t('members.tableCaption')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('members.colName')}</th>
-              <th scope="col" className="stg-table__m-hide">
-                {t('members.colEmail')}
-              </th>
-              <th scope="col" className="stg-table__m-hide">
-                {t('members.role')} <RolesInfo />
-              </th>
-              <th scope="col">{t('members.colStatus')}</th>
-              <th scope="col" className="stg-table__act">
-                <span className="sr-only">{t('members.actions')}</span>
-              </th>
-            </tr>
-          </thead>
-          {/* §18.6 : lignes à filets de 56 px, l'écart est porté par la hauteur des lignes */}
-          <tbody data-gap-exempt="">
-            {shown.map((m) => {
-              const me = m.user_id === user?.id;
-              const editable = canManage && !me && (m.role !== 'owner' || myRole === 'owner');
-              const label = m.full_name || m.email;
-              const items: Array<MenuItem | 'separator'> = editable
-                ? [
-                    // Admin, Éditeur, Lecteur ; le rôle Propriétaire ne se donne pas ici (transfert de propriété à part)
-                    ...[...roles]
-                      .reverse()
-                      .filter((r) => r !== 'owner')
-                      .map((r) => ({
-                        label: t(`roles.${r}`),
-                        group: t('members.changeRole'),
-                        icon: m.role === r ? <Check /> : <span />,
-                        current: m.role === r,
-                        radio: true,
-                        onSelect: () => (m.role === r ? undefined : setRoleOf(m, r as WorkspaceRole)),
-                      })),
-                    'separator' as const,
-                    {
-                      // Transfert de propriété : pas encore disponible (« Bientôt »)
-                      label: t('members.transfer'),
-                      icon: <Star />,
-                      disabled: true,
-                      end: soon,
-                      onSelect: () => undefined,
-                    },
-                    {
-                      label: t('members.removeFromWs'),
-                      icon: <UserMinus />,
-                      danger: true,
-                      onSelect: () => void remove(m),
-                    },
-                  ]
-                : me && myRole !== 'owner'
-                  ? [
-                      {
-                        label: t('members.leave'),
-                        icon: <LogOut />,
-                        danger: true,
-                        onSelect: () => void remove(m),
-                      },
-                    ]
-                  : [];
-              return (
-                <tr key={m.user_id}>
-                  <td>
-                    <span className="stg-who">
-                      <span className="avatar" aria-hidden="true">
-                        {initials(label)}
-                        <AvatarPhoto userId={m.user_id} />
-                      </span>
-                      <span className="stg-who__name">{label}</span>
-                      {me && <span className="stg-muted">{t('members.you')}</span>}
-                    </span>
-                  </td>
-                  <td className="stg-table__m-hide">
-                    <span className="stg-muted">{m.email}</span>
-                  </td>
-                  <td className="stg-table__m-hide">{t(`roles.${m.role}`)}</td>
-                  <td>
-                    <StatusBadge tone="success">{t('members.statusActive')}</StatusBadge>
-                  </td>
-                  <td className="stg-table__act">
-                    {items.length > 0 && (
-                      <Menu label={t('members.actionsFor', { name: label })} items={items} />
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {shownInvites.map((i) => (
-              <InviteRow
-                key={i.id}
-                i={i}
-                requestedAt={requests[i.email] ?? null}
-                highlight={i.id === highlighted}
-                faded={faded}
-                roles={roles}
-                // Une invitation Propriétaire ne se modifie que par un propriétaire
-                canEditRole={i.role !== 'owner' || myRole === 'owner'}
-                onResend={() => void resend(i)}
-                onRole={(r) => setInviteRole(i, r)}
-                onCopy={() =>
-                  void navigator.clipboard
-                    .writeText(inviteUrl(i.token))
-                    .then(() => run(async () => undefined, t('members.linkCopied')))
-                }
-                onRemove={() =>
-                  void (async () => {
-                    const yes = await ask({
-                      title: t('members.removeInviteTitle'),
-                      body: t('members.removeInviteBody', { email: i.email }),
-                      confirmLabel: t('members.removeInviteConfirm'),
-                      danger: true,
-                    });
-                    if (!yes) return;
-                    await run(async () => {
-                      check(await deleteInvitation(i.id));
-                      await load();
-                    }, t('members.inviteRemoved'));
-                  })()
-                }
-              />
-            ))}
-            {shown.length + shownInvites.length === 0 && needle && (
-              <tr>
-                <td colSpan={5} className="stg-table__empty">
-                  {t('members.noMatch')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        {/* EMPTY-01 : seul dans l'espace, sans invitation en cours. « Inviter » reste dans l'en-tête */}
-        {canManage && members.length === 1 && invites.length === 0 && !needle && (
-          <EmptyState
-            level={3}
-            preview={<TeamPreview />}
-            title={t('members.emptyTitle')}
-            body={t('members.emptyBody')}
+        {failed ? (
+          <LoadError
+            title={t('loading.pageError')}
+            body={t('loading.errorBody')}
+            onRetry={() => {
+              setFailed(false);
+              void load();
+            }}
           />
+        ) : (
+          <>
+            <p className="sr-only" role="status">
+              {t('members.resultCount', { count: shown.length + shownInvites.length })}
+            </p>
+            <table className="stg-table">
+              <caption className="sr-only">{t('members.tableCaption')}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{t('members.colName')}</th>
+                  <th scope="col" className="stg-table__m-hide">
+                    {t('members.colEmail')}
+                  </th>
+                  <th scope="col" className="stg-table__m-hide">
+                    {t('members.role')} <RolesInfo />
+                  </th>
+                  <th scope="col">{t('members.colStatus')}</th>
+                  <th scope="col" className="stg-table__act">
+                    <span className="sr-only">{t('members.actions')}</span>
+                  </th>
+                </tr>
+              </thead>
+              {/* §18.6 : lignes à filets de 56 px, l'écart est porté par la hauteur des lignes */}
+              <tbody data-gap-exempt="">
+                {shown.map((m) => {
+                  const me = m.user_id === user?.id;
+                  const editable = canManage && !me && (m.role !== 'owner' || myRole === 'owner');
+                  const label = m.full_name || m.email;
+                  const items: Array<MenuItem | 'separator'> = editable
+                    ? [
+                        // Admin, Éditeur, Lecteur ; le rôle Propriétaire ne se donne pas ici (transfert de propriété à part)
+                        ...[...roles]
+                          .reverse()
+                          .filter((r) => r !== 'owner')
+                          .map((r) => ({
+                            label: t(`roles.${r}`),
+                            group: t('members.changeRole'),
+                            icon: m.role === r ? <Check /> : <span />,
+                            current: m.role === r,
+                            radio: true,
+                            onSelect: () => (m.role === r ? undefined : setRoleOf(m, r as WorkspaceRole)),
+                          })),
+                        'separator' as const,
+                        {
+                          // Transfert de propriété : pas encore disponible (« Bientôt »)
+                          label: t('members.transfer'),
+                          icon: <Star />,
+                          disabled: true,
+                          end: soon,
+                          onSelect: () => undefined,
+                        },
+                        {
+                          label: t('members.removeFromWs'),
+                          icon: <UserMinus />,
+                          danger: true,
+                          onSelect: () => void remove(m),
+                        },
+                      ]
+                    : me && myRole !== 'owner'
+                      ? [
+                          {
+                            label: t('members.leave'),
+                            icon: <LogOut />,
+                            danger: true,
+                            onSelect: () => void remove(m),
+                          },
+                        ]
+                      : [];
+                  return (
+                    <tr key={m.user_id}>
+                      <td>
+                        <span className="stg-who">
+                          <span className="avatar" aria-hidden="true">
+                            {initials(label)}
+                            <AvatarPhoto userId={m.user_id} />
+                          </span>
+                          <span className="stg-who__name">{label}</span>
+                          {me && <span className="stg-muted">{t('members.you')}</span>}
+                        </span>
+                      </td>
+                      <td className="stg-table__m-hide">
+                        <span className="stg-muted">{m.email}</span>
+                      </td>
+                      <td className="stg-table__m-hide">{t(`roles.${m.role}`)}</td>
+                      <td>
+                        <StatusBadge tone="success">{t('members.statusActive')}</StatusBadge>
+                      </td>
+                      <td className="stg-table__act">
+                        {items.length > 0 && (
+                          <Menu label={t('members.actionsFor', { name: label })} items={items} />
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {shownInvites.map((i) => (
+                  <InviteRow
+                    key={i.id}
+                    i={i}
+                    requestedAt={requests[i.email] ?? null}
+                    highlight={i.id === highlighted}
+                    faded={faded}
+                    roles={roles}
+                    // Une invitation Propriétaire ne se modifie que par un propriétaire
+                    canEditRole={i.role !== 'owner' || myRole === 'owner'}
+                    onResend={() => void resend(i)}
+                    onRole={(r) => setInviteRole(i, r)}
+                    onCopy={() =>
+                      void navigator.clipboard
+                        .writeText(inviteUrl(i.token))
+                        .then(() => run(async () => undefined, t('members.linkCopied')))
+                    }
+                    onRemove={() =>
+                      void (async () => {
+                        const yes = await ask({
+                          title: t('members.removeInviteTitle'),
+                          body: t('members.removeInviteBody', { email: i.email }),
+                          confirmLabel: t('members.removeInviteConfirm'),
+                          danger: true,
+                        });
+                        if (!yes) return;
+                        await run(async () => {
+                          check(await deleteInvitation(i.id));
+                          await load();
+                        }, t('members.inviteRemoved'));
+                      })()
+                    }
+                  />
+                ))}
+                {shown.length + shownInvites.length === 0 && needle && (
+                  <tr>
+                    <td colSpan={5} className="stg-table__empty">
+                      {t('members.noMatch')}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+            {/* EMPTY-01 : seul dans l'espace, sans invitation en cours. « Inviter » reste dans l'en-tête */}
+            {canManage && members.length === 1 && invites.length === 0 && !needle && (
+              <EmptyState
+                level={3}
+                preview={<TeamPreview />}
+                title={t('members.emptyTitle')}
+                body={t('members.emptyBody')}
+              />
+            )}
+          </>
         )}
       </section>
 
