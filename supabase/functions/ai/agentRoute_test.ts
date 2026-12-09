@@ -98,6 +98,44 @@ Deno.test('agent : sans fournisseur (ni réel ni faux), 503 sans réservation', 
   assertEquals(calls, []);
 });
 
+Deno.test('agent : fournisseur réel résolu à la demande ; sans clé, 503 et cause au journal', async () => {
+  const env = { AGENT_RUN_SECRET: 'secret-fictif-de-test-0001' };
+  const errors: string[] = [];
+  const orig = console.error;
+  console.error = (...a: unknown[]) => void errors.push(a.join(' '));
+  try {
+    const calls: string[] = [];
+    const none = await agentRoute(req(), body, {
+      ...ctx('editor', calls, env),
+      providerFor: () => Promise.resolve(null),
+    });
+    assertEquals([none.status, await none.json()], [503, { error: 'UNAVAILABLE' }]);
+    assertEquals(calls, []);
+    assert(errors.some((e) => e.includes('aucune clé Anthropic')));
+  } finally {
+    console.error = orig;
+  }
+  // Avec une clé : l'adaptateur rendu est celui qui répond
+  let asked = 0;
+  const res = await agentRoute(req(), body, {
+    ...ctx('editor', [], env),
+    providerFor: () => {
+      asked++;
+      return Promise.resolve(async function* () {
+        yield { type: 'text' as const, text: 'Réponse réelle' };
+        yield {
+          type: 'stop' as const,
+          stopReason: 'end_turn' as const,
+          usage: { input: 1, output: 1 },
+          content: [{ type: 'text', text: 'Réponse réelle' }],
+        };
+      });
+    },
+  });
+  assertEquals([res.status, asked], [200, 1]);
+  assert((await res.text()).includes('Réponse réelle'));
+});
+
 Deno.test(
   'agent : secret fictif et faux fournisseur, réponse en SSE ; Lecteur en lecture seule',
   async () => {
