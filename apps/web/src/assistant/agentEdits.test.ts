@@ -123,7 +123,7 @@ describe('modifications de l’agent (A3a)', () => {
       ok: false,
       code: 'NO_CHANGE',
     });
-    expect(planEdit('add_step', { kind: 'text', after: 1 }, snap())).toEqual({ ok: false, code: 'NOT_YET' });
+    expect(planEdit('set_zoom', { step: 1 }, snap())).toEqual({ ok: false, code: 'NOT_YET' });
   });
 
   it('annulation : remet l’avant ; un champ modifié depuis par la personne est sauté et compté', () => {

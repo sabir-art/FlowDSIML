@@ -1697,3 +1697,21 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Carte de l'assistant** : orange pendant les essais automatiques, puis « Non enregistré » en rouge avec
   « Réessayer » à l'échec définitif (même seuil).
 - **e2e à horloge simulée** (`page.clock`) : `enregistrement-echec`, sans attente réelle de 50 s.
+
+## 09/12 · AGENT-01 A3b, structure
+
+- **`add_step` crée une étape de texte** (seul type d'étape créable sans fichier) : le schéma n'a plus de `kind`
+  (« départ », « fin », « séparation » n'existent pas en base) ; `after` est un numéro d'étape, 0 pour le début.
+- **`add_hotspot` n'est pas livré** : il faut désigner un élément de la capture, et la base ne garde aucune liste
+  d'éléments désignables. Il reste déclaré « prêt » au registre mais absent de `SHIPPED_M` ; à reprendre avec la
+  désignation d'éléments (question au chef).
+- **Exécution par l'éditeur** : `agentStruct` crée la ligne ou change l'ordre, `agentStructUndo` le défait sans
+  toucher à ce que la personne a changé depuis (étape ajoutée puis modifiée gardée, ordre changé depuis non remis).
+  Pas de Ctrl + Z pour la structure : la pile d'annulation ne porte que des champs ; « Tout annuler » couvre.
+- **Sélection gardée** : après un ajout ou un déplacement, le panneau envoie `fd:keep-step` (étape sélectionnée et
+  nouvel ordre) ; l'éditeur recale son numéro d'étape. La même étape reste sélectionnée, rien ne s'ouvre.
+- **« Tout annuler » d'en-tête** (recette UX A3a) : dans l'emplacement `ed-tool-menu` du panneau, seulement avec une
+  action faite ; fenêtre `ConfirmDialog` (MODAL-01) qui annonce le nombre ; annule toute la conversation, de la plus
+  récente à la plus ancienne. Le « Tout annuler » de chaque carte reste.
+- **Chapitres dans les modifications** : la façade de l'éditeur accepte la table `chapters` (titre) ; `set_chapter`
+  remplace la liste des étapes d'un chapitre (entrées et sorties montrées dans l'aperçu).

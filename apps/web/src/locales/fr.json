@@ -7234,7 +7234,8 @@
         "texts_one": "{{count}} texte",
         "texts_other": "{{count}} textes",
         "bubble": "Bulle {{n}}",
-        "cta": "Bouton d’action"
+        "cta": "Bouton d’action",
+        "chapter": "Chapitre « {{title}} »"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7255,7 +7256,12 @@
         "ctaLabel": "Libellé du bouton",
         "ctaDestination": "Adresse du bouton",
         "pauseTitle": "Titre de la pause",
-        "pauseBody": "Texte de la pause"
+        "pauseBody": "Texte de la pause",
+        "newStep": "Nouvelle étape",
+        "newStepBody": "Texte de la nouvelle étape",
+        "position": "Place",
+        "chapterTitle": "Titre du chapitre",
+        "chapterSteps": "Étapes du chapitre"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7286,7 +7292,11 @@
         "set_step": "Étape modifiée",
         "set_hotspot": "Bulle modifiée",
         "set_cta": "Bouton d’action modifié",
-        "default": "Modification"
+        "default": "Modification",
+        "add_step": "Étape ajoutée",
+        "move_steps": "Étapes déplacées",
+        "add_chapter": "Chapitre ajouté",
+        "set_chapter": "Chapitre modifié"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7310,13 +7320,21 @@
         "failed": "Non enregistré"
       },
       "fieldOf": "{{field}} :",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "undoConversation": "Tout annuler",
+      "undoTitle": "Tout annuler dans cette conversation ?",
+      "undoBody_one": "{{count}} modification faite par l’assistant sera annulée. Vos propres modifications sont gardées.",
+      "undoBody_other": "{{count}} modifications faites par l’assistant seront annulées. Vos propres modifications sont gardées."
     },
     "history": {
       "set_texts": "Textes réécrits",
       "set_step": "Étape modifiée",
       "set_hotspot": "Bulle modifiée",
-      "set_cta": "Bouton d’action modifié"
+      "set_cta": "Bouton d’action modifié",
+      "add_step": "Étape ajoutée",
+      "move_steps": "Étapes déplacées",
+      "add_chapter": "Chapitre ajouté",
+      "set_chapter": "Chapitre modifié"
     }
   }
 }
