@@ -6,6 +6,7 @@ import { SETTINGS_TOOLS, planSettings } from './agentSettings';
 import { DELETE_TOOLS, planDelete, type DeleteOp } from './agentDeletes';
 import { PUBLISH_TOOLS, planPublish } from './agentPublish';
 import { ACCESS_TOOLS, planAccess } from './agentAccess';
+import { VOICE_TOOLS, planVoice } from './agentVoice';
 import { asVideo } from '../pages/editor/video/videoModel';
 
 /**
@@ -80,6 +81,7 @@ export interface ConfirmSpec {
     | 'set_access_mode'
     | 'set_allowed_domains'
     | 'set_password'
+    | 'generate_voice'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -92,6 +94,9 @@ export interface ConfirmSpec {
   tool?: string;
   /** Titre du chapitre ou de la démo visés. */
   title?: string;
+  /** Voix off (C4) : durée estimée en secondes, et étapes dont l'audio actuel sera remplacé. */
+  seconds?: number;
+  replaced?: number;
 }
 
 export interface Edit {
@@ -115,7 +120,8 @@ export interface Edit {
     | 'quiz'
     | 'delete'
     | 'publish'
-    | 'access';
+    | 'access'
+    | 'voiceGen';
   bubble?: number;
   /** Titre du chapitre visé (cible « Chapitre « Vente » »). */
   chapter?: string;
@@ -132,8 +138,17 @@ export interface Edit {
   action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password';
   /** Accès visé (C3) : mode ou domaines ; jamais de mot de passe ici. */
   access?: { mode?: string; domains?: string[] };
+  /**
+   * Voix off à générer (C4) : script de chaque étape (`text` lu, `raw` gardé comme transcription) et durée estimée ;
+   * une fois faite, `result` dit la durée réellement générée et l'étape à écouter.
+   */
+  voice?: {
+    steps: Array<{ id: string; n: number; text: string; raw: string }>;
+    seconds: number;
+    result?: { seconds: number; first: { n: number; path: string }; missed: number };
+  };
 }
-export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET';
+export type EditError = 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'BAD_URL' | 'NO_CHANGE' | 'NOT_YET' | 'NO_SCRIPT';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
 
 export interface EditSnapshot {
@@ -152,6 +167,7 @@ export interface EditSnapshot {
       | 'blurs'
       | 'image_path'
       | 'voice_transcript'
+      | 'voice_path'
     >
   >;
   hotspots: Array<
@@ -177,6 +193,8 @@ export interface EditSnapshot {
   /** Règle d'accès actuelle de la démo (Partager › Accès), sans le mot de passe (C3). */
   access?: { mode: string; domains: string[] } | null;
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
+  /** Variables de l'espace : valeur par défaut lue à la place de {{clé}} dans un script de voix off (C4). */
+  variables?: Array<{ key: string; default_value: string }>;
 }
 
 /** Outils de modification exécutés par ce module (les autres M arrivent avec A3b à A3d). */
@@ -191,6 +209,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...DELETE_TOOLS,
   ...PUBLISH_TOOLS,
   ...ACCESS_TOOLS,
+  ...VOICE_TOOLS,
 ]);
 
 const LIMITS = { title: 200, stepBody: 2000, bubbleBody: 4000, buttonLabel: 40, ctaLabel: 80 } as const;
@@ -414,6 +433,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
+      if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);
       return { ok: false, code: 'NOT_YET' };
   }
 }

@@ -7357,7 +7357,8 @@
         "set_texts_one": "Texte réécrit",
         "set_texts_other": "{{count}} textes réécrits",
         "set_allowed_domains_one": "{{count}} domaine autorisé",
-        "set_allowed_domains_other": "{{count}} domaines autorisés"
+        "set_allowed_domains_other": "{{count}} domaines autorisés",
+        "generate_voice": "Voix off générée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7370,7 +7371,11 @@
         "BAD_URL": "Adresse refusée : seules les adresses https sont acceptées.",
         "NO_CHANGE": "Rien à changer : c’est déjà le cas.",
         "NOT_YET": "Je ne sais pas encore faire cette modification.",
-        "generic": "La modification n’a pas pu être faite."
+        "generic": "La modification n’a pas pu être faite.",
+        "VOICE_QUOTA": "Quota du mois insuffisant : {{left}} restantes pour environ {{d}}. Rien n’a été décompté.",
+        "VOICE_FAILED": "La voix off n’a pas pu être générée. Rien n’a été décompté.",
+        "VOICE_STOPPED": "Arrêtée avant la première étape. Rien n’a été décompté.",
+        "NO_SCRIPT": "Une étape n’a pas de script de voix off."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
@@ -7427,7 +7432,8 @@
         "delete_steps": "Rien n’a été supprimé.",
         "delete_hotspots": "Rien n’a été supprimé.",
         "delete_chapter": "Rien n’a été supprimé.",
-        "delete_questions": "Rien n’a été supprimé."
+        "delete_questions": "Rien n’a été supprimé.",
+        "generate_voice": "Rien n’a été généré."
       },
       "todo": {
         "default_one": "Appliquer la modification",
@@ -7446,7 +7452,11 @@
         "set_access_mode": "Changer l’accès",
         "set_allowed_domains_one": "Autoriser {{count}} domaine",
         "set_allowed_domains_other": "Autoriser {{count}} domaines",
-        "set_password": "Enregistrer le mot de passe"
+        "set_password": "Enregistrer le mot de passe",
+        "generate_voice": "Générer la voix off"
+      },
+      "notDone": {
+        "generate_voice": "Voix off non générée"
       }
     },
     "history": {
@@ -7479,7 +7489,8 @@
       "unpublish_demo": "Démo dépubliée",
       "set_access_mode": "Accès modifié",
       "set_allowed_domains": "Domaines autorisés modifiés",
-      "set_password": "Mot de passe enregistré"
+      "set_password": "Mot de passe enregistré",
+      "generate_voice": "Voix off générée"
     },
     "note": {
       "NETWORK": {
@@ -7627,7 +7638,29 @@
           "confirm_other": "Appliquer à {{count}} éléments",
           "body": "Au-delà de 25 éléments modifiés en une fois, une confirmation est demandée. Vous pourrez tout rétablir avec « Annuler »."
         }
+      },
+      "generate_voice": {
+        "title_one": "Générer la voix off de l’étape {{n}} ?",
+        "title_other": "Générer la voix off de {{count}} étapes ?",
+        "confirm_one": "Générer · environ {{d}}",
+        "confirm_other": "Générer · environ {{d}}",
+        "body_one": "Le script actuel de l’étape sera lu.",
+        "body_other": "Les scripts actuels des {{count}} étapes seront lus.",
+        "replaced_one": "L’ancien audio d’une étape reste récupérable avec « Annuler ».",
+        "replaced_other": "L’ancien audio de {{count}} étapes reste récupérable avec « Annuler ».",
+        "cost": "Environ {{d}} de voix de synthèse",
+        "left": "Restant ce mois-ci : {{d}}",
+        "short": "Environ {{d}} nécessaires, {{left}} restantes ce mois-ci.",
+        "owner": "Le propriétaire de l’espace peut augmenter le quota."
       }
+    },
+    "voice": {
+      "progressLabel": "Génération de la voix off",
+      "progress": "{{n}} sur {{total}} · environ {{d}}",
+      "listen": "Écouter l’étape {{n}}",
+      "done": "{{d}} de voix générées",
+      "missed_one": "{{count}} étape non générée",
+      "missed_other": "{{count}} étapes non générées"
     }
   },
   "history": {

@@ -7357,7 +7357,8 @@
         "set_texts_one": "Text rewritten",
         "set_texts_other": "{{count}} texts rewritten",
         "set_allowed_domains_one": "{{count}} domain allowed",
-        "set_allowed_domains_other": "{{count}} domains allowed"
+        "set_allowed_domains_other": "{{count}} domains allowed",
+        "generate_voice": "Voice-over generated"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7370,7 +7371,11 @@
         "BAD_URL": "Address refused: only https addresses are accepted.",
         "NO_CHANGE": "Nothing to change: it is already the case.",
         "NOT_YET": "I can’t make this change yet.",
-        "generic": "The change could not be made."
+        "generic": "The change could not be made.",
+        "VOICE_QUOTA": "Not enough quota this month: {{left}} left for about {{d}}. Nothing was counted.",
+        "VOICE_FAILED": "The voice-over could not be generated. Nothing was counted.",
+        "VOICE_STOPPED": "Stopped before the first step. Nothing was counted.",
+        "NO_SCRIPT": "A step has no voice-over script."
       },
       "kept_one": "{{count}} field you changed since was kept.",
       "kept_other": "{{count}} fields you changed since were kept.",
@@ -7427,7 +7432,8 @@
         "delete_steps": "Nothing was deleted.",
         "delete_hotspots": "Nothing was deleted.",
         "delete_chapter": "Nothing was deleted.",
-        "delete_questions": "Nothing was deleted."
+        "delete_questions": "Nothing was deleted.",
+        "generate_voice": "Nothing was generated."
       },
       "todo": {
         "default_one": "Apply the change",
@@ -7446,7 +7452,11 @@
         "set_access_mode": "Change access",
         "set_allowed_domains_one": "Allow {{count}} domain",
         "set_allowed_domains_other": "Allow {{count}} domains",
-        "set_password": "Save the password"
+        "set_password": "Save password",
+        "generate_voice": "Generate the voice-over"
+      },
+      "notDone": {
+        "generate_voice": "Voice-over not generated"
       }
     },
     "history": {
@@ -7479,7 +7489,8 @@
       "unpublish_demo": "Demo unpublished",
       "set_access_mode": "Access changed",
       "set_allowed_domains": "Allowed domains changed",
-      "set_password": "Password saved"
+      "set_password": "Password saved",
+      "generate_voice": "Voice-over generated"
     },
     "note": {
       "NETWORK": {
@@ -7627,7 +7638,29 @@
           "confirm_other": "Apply to {{count}} items",
           "body": "Changing more than 25 items at once needs your confirmation. You can restore everything with “Undo”."
         }
+      },
+      "generate_voice": {
+        "title_one": "Generate the voice-over for step {{n}}?",
+        "title_other": "Generate the voice-over for {{count}} steps?",
+        "confirm_one": "Generate · about {{d}}",
+        "confirm_other": "Generate · about {{d}}",
+        "body_one": "The current script of this step will be read.",
+        "body_other": "The current scripts of the {{count}} steps will be read.",
+        "replaced_one": "The previous audio of one step can be restored with “Undo”.",
+        "replaced_other": "The previous audio of {{count}} steps can be restored with “Undo”.",
+        "cost": "About {{d}} of synthetic voice",
+        "left": "Left this month: {{d}}",
+        "short": "About {{d}} needed, {{left}} left this month.",
+        "owner": "The workspace owner can raise the quota."
       }
+    },
+    "voice": {
+      "progressLabel": "Voice-over generation",
+      "progress": "{{n}} of {{total}} · about {{d}}",
+      "listen": "Listen to step {{n}}",
+      "done": "{{d}} of voice generated",
+      "missed_one": "{{count}} step not generated",
+      "missed_other": "{{count}} steps not generated"
     }
   },
   "history": {

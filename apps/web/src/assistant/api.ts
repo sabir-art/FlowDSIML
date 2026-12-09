@@ -54,3 +54,6 @@ export const insertQuizQuestions = (rows: TablesInsert<'quiz_questions'>[]) =>
 /** Une ligne par modification appliquée : outil, résumé (clé i18n et cible), avant / après ; jamais la conversation. */
 export const logAgentAction = (row: TablesInsert<'demo_agent_log'>) =>
   supabase.from('demo_agent_log').insert(row);
+
+// ----- Voix off générée par l'assistant (C4) : écoute dans le panneau -----
+export const voiceUrl = (path: string) => supabase.storage.from('voices').createSignedUrl(path, 3600);

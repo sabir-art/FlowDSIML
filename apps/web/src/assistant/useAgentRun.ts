@@ -40,9 +40,21 @@ export interface AgentRunConfig {
       edit: Edit,
       cardId: string,
       runId: string | null,
-    ) => Promise<{ saved: boolean; edit: Edit } | null>;
+      hooks?: ApplyHooks,
+    ) => Promise<{ saved: boolean; edit: Edit } | ApplyFailure | null>;
     isConfirm: (tool: string) => boolean;
   };
+}
+
+/** Action longue (voix off, C4) : « Arrêter » du composeur, et avancement (éléments faits). */
+export interface ApplyHooks {
+  signal?: AbortSignal;
+  progress?: (done: number) => void;
+}
+/** Échec dont la raison est dite sur la ligne (clé `agent.act.error.*` et ses valeurs). */
+export interface ApplyFailure {
+  error: string;
+  params?: Record<string, string | number>;
 }
 
 /** Réponse de la personne à une carte : plan lancé (lignes cochées) ou non, modification appliquée ou ignorée. */
@@ -174,10 +186,23 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
             return res({ confirmed: false });
           }
           setView((v) => markSave(patchRow(v, u.id, { state: 'running' }), u.id, 'saving'));
-          const r = await k.exec.apply({ ...p0.edit, confirmLabel: d.label }, u.id, runId.current);
-          if (!r) {
-            setView((v) => patchRow(v, u.id, { state: 'failed', error: 'generic' }));
-            return res({ error: 'FAILED' }, true);
+          const r = await k.exec.apply({ ...p0.edit, confirmLabel: d.label }, u.id, runId.current, {
+            signal: ctrl.current?.signal,
+            progress: (n) => setView((v) => patchRow(v, u.id, { progress: n })),
+          });
+          if (!r || 'error' in r) {
+            setView((v) =>
+              markSave(
+                patchRow(v, u.id, {
+                  state: 'failed',
+                  error: r?.error ?? 'generic',
+                  ...(r?.params ? { errorParams: r.params } : {}),
+                }),
+                u.id,
+                null,
+              ),
+            );
+            return res({ error: r?.error ?? 'FAILED' }, true);
           }
           confirms.current.push({ id: u.id, value: token, at: d.at, label: d.label });
           setView((v) =>
@@ -214,7 +239,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         }
         setView((v) => markSave(patchRow(v, u.id, { state: 'running' }), u.id, 'saving'));
         const r = await k.exec.apply(p.edit, u.id, runId.current);
-        if (!r) {
+        if (!r || 'error' in r) {
           setView((v) => patchRow(v, u.id, { state: 'failed', error: 'generic' }));
           return res({ error: 'FAILED' }, true);
         }

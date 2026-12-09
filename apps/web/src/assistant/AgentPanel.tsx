@@ -9,7 +9,7 @@ import { Composer } from '@flowdsiml/ui';
 import { Orb } from '../components/Orb';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
-import { aiBlock, useAiStatus, useAssistantMenu } from '../lib/ai';
+import { aiBlock, audioLeft, useAiStatus, useAssistantMenu } from '../lib/ai';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
 import { ModelEffortMenu } from './ModelEffortMenu';
@@ -23,12 +23,14 @@ import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
 import { parseReply, type Inline } from './agentReply';
-import { useAgentRun, type Decision } from './useAgentRun';
+import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
 import { planEdit, undoPatches, type Edit } from './agentEdits';
 import { ActCard, PlanCard } from './AgentActions';
 import { logAgentAction } from './api';
 import { unpublishDemo } from '../lib/publish';
+import { generateVoices } from './agentVoiceRun';
+import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
 import { useVarCatalog } from '../lib/varCatalog';
 import { json } from '../pages/editor/useDemoEditor';
 import type { DemoSnapshot } from './agentTools';
@@ -103,11 +105,21 @@ export function AgentPanel({
   const accessRef = useRef(access);
   accessRef.current = access;
   const secretRef = useRef('');
+  // C4 : voix retenue pour la démo (sinon la voix recommandée de sa langue) et temps de voix restant ce mois-ci
+  const voiceList = useVoiceList(ws, lang, !viewer);
+  const voiceRef = useRef<{ id: string; name?: string } | undefined>(undefined);
+  voiceRef.current = pickVoice(
+    voiceList.voices,
+    voiceList.aliases,
+    asSettings(editor.demo!.settings).aiVoice,
+  );
+  const statusRef = useRef(status);
+  statusRef.current = status;
   const exec = useMemo(
     () => ({
       plan: (tool: string, input: Record<string, unknown>) =>
         planEdit(tool, input, { ...editorRef.current, access: accessRef.current.access }),
-      apply: async (edit: Edit, cardId: string, runId: string | null) => {
+      apply: async (edit: Edit, cardId: string, runId: string | null, hooks?: ApplyHooks) => {
         const ed = editorRef.current;
         let done = edit;
         let saved: boolean;
@@ -143,6 +155,21 @@ export function AgentPanel({
           await unpublishDemo(ed.demo.id);
           await ed.refreshDemo();
           saved = true;
+        } else if (edit.voice && ed.demo) {
+          // C4 : voix générées une à une après le clic, puis mises en place en une modification
+          const r = await generateVoices({
+            ws,
+            lang,
+            edit,
+            voice: voiceRef.current,
+            steps: ed.steps,
+            autoplay: asSettings(ed.demo.settings).voice?.autoplay !== false,
+            left: audioLeft(statusRef.current, 'voice'),
+            hooks,
+          });
+          if ('error' in r) return r;
+          done = r.edit;
+          saved = await ed.agentApply(r.changes, cardId);
         } else if (edit.action === 'publish') {
           // C2 : déjà publiée par la personne dans le dialogue de publication de l'éditeur (sa confirmation C)
           saved = true;
@@ -175,9 +202,9 @@ export function AgentPanel({
                 ? { lines: edit.preview.map((l) => ({ field: l.field, before: l.before, after: l.after })) }
                 : {}),
             },
-            before: json(edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.before }))),
+            before: json(done.changes.map((c) => ({ table: c.table, id: c.id, values: c.before }))),
             after: json([
-              ...edit.changes.map((c) => ({ table: c.table, id: c.id, values: c.after })),
+              ...done.changes.map((c) => ({ table: c.table, id: c.id, values: c.after })),
               ...(done.struct ? [{ struct: done.struct }] : []),
             ]),
           }).then(() => undefined);
@@ -185,7 +212,7 @@ export function AgentPanel({
       },
       isConfirm: (tool: string) => core.AGENT_TOOLS.find((x) => x.name === tool)?.base === 'C',
     }),
-    [user, t],
+    [user, t, ws, lang],
   );
   const { view, setView, send, retry, stop, decide } = useAgentRun(
     { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot, exec },
@@ -356,6 +383,7 @@ export function AgentPanel({
             key={confirming.cardId}
             spec={confirming.edit.confirm}
             demoId={editor.demo.id}
+            ws={ws}
             onConfirm={(label) => decide(confirming.cardId, { kind: 'confirm', at: Date.now(), label })}
             onCancel={() => {
               decide(confirming.cardId, { kind: 'cancel' });
