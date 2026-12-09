@@ -2031,3 +2031,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Présentateur** : la couleur du focus y reste écrite en dur (#cf86a9), comme la règle voisine de ce fichier,
   la vue étant toujours sombre sans jetons sombres posés à sa racine.
 - **e2e** : clavier-anneau en part 5 de la CI (la part 1 a rayons-alignes, la part 6 l'e2e clavier).
+
+## 09/12 · Clavier, trait intérieur (suivi UX 83b61596)
+
+- **Où l'anneau remplace le trait** : partout où la règle commune de l'anneau s'applique (case, radio, élément
+  sélectionné ou courant, bouton rempli), le trait intérieur de focus part. Sources retirées : le `:focus-visible`
+  global de base-socle (il exclut ces familles par `:not(:where(…))`, spécificité inchangée), la règle
+  `.mk :focus-visible` des maquettes (neutralisée pour ces familles dans maquette-ajouts/divers.css, maquette.css
+  étant générée), et les règles de zone qui reposaient un trait au focus de l'option choisie (segmentés de
+  packages/ui et de l'app, cases des options de réglages, onglet choisi du Présentateur).
+- **Bordure de sélection gardée** : l'étape sélectionnée garde son trait prune de 1 px et l'outil actif du rail
+  son filet ; l'e2e vérifie qu'aucun trait déjà là avant le focus ne disparaît.
+- **Pas de !important sur box-shadow** : la règle du chef (« !important sur outline seulement ») est tenue ; chaque
+  source est reprise à sa place.
+- **e2e** : clavier-anneau vérifie en plus l'absence de trait intérieur ajouté au focus, et couvre l'écran
+  Partager (cité par l'UX).
