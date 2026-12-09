@@ -41,8 +41,19 @@ a {
   cursor: pointer;
 }
 /* FIELD-01 (comp-01-composants.md §11.4) : jamais d'outline, de décalage ni d'ombre extérieure.
-   Par défaut (navigation, options, cartes, onglets) : un trait prune intérieur de 2 px, au clavier. */
-:focus-visible {
+   Par défaut (navigation, options, cartes, onglets) : un trait prune intérieur de 2 px, au clavier.
+   Sauf là où l'anneau extérieur s'applique (§11.4 amendé, suivi UX du 09/12) : case, radio, élément sélectionné
+   ou courant ; l'anneau remplace le trait. :where() garde la spécificité de :focus-visible seul. */
+:focus-visible:not(
+  :where(
+    input[type='checkbox'],
+    input[type='radio'],
+    [aria-pressed='true'],
+    [aria-checked='true'],
+    [aria-selected='true'],
+    [aria-current]:not([aria-current='false'])
+  )
+) {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }

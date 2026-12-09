@@ -50,13 +50,13 @@
   background: var(--fd-color-surface-hover);
 }
 /* Option choisie : fond prune doux et icône prune, sans bordure en plus (un seul contour, celui du
-   contrôle) ; au clavier, le trait intérieur de focus (FIELD-01) reste visible sur l'option choisie */
+   contrôle) ; au clavier, l'anneau extérieur (§11.4 amendé, base-composants.css) remplace le trait intérieur */
 .segmented button[aria-pressed='true'],
 .segmented button[aria-checked='true'] {
   box-shadow: none;
 }
 .segmented button:is([aria-pressed='true'], [aria-checked='true']):focus-visible {
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+  box-shadow: none;
 }
 /* Ancien contrôle segmenté (langue, thème) aux rayons de contrôle (RADIUS-01) */
 .segmented {
