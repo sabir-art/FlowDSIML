@@ -2150,3 +2150,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   serveur pour la démo visée. Contre-épreuve : 10 mutations du code, toutes détectées.
 - **Défaut corrigé** : open-center levait une exception (erreur 500) sur un corps JSON `null` ; il répond
   maintenant 400 `bad_json`, comme open-demo depuis la dette du 02/12.
+- **Suite, mêmes principes** : webhooks-dispatch, api, notify-email et access-email ont leurs tests HTTP
+  (`index_test.ts`). Ils couvrent : secret partagé des tâches comparé tel quel (absent : aucune tâche), jeton
+  d'utilisateur vérifié par Auth et utilisateur pris du jeton (jamais du corps), clé d'API transmise en condensé
+  et espace pris de la clé, erreur 500 sans détail interne, désinscription à un clic, journal sans valeur de
+  réglage, délai identique et empreinte HMAC des demandes anonymes. Mutations : toutes détectées, sauf une sans
+  effet (le jeton d'une demande anonyme est déjà ignoré par la logique) et une bloquée par le contrôle de types.
+- **track** : pas de test HTTP en plus ; `logic_test.ts` couvre déjà la requête de bout en bout (méthode, plafond,
+  IP, pays, refus de la base), et `index.ts` ne fait que brancher la base.
+- **access-email, corps `null`** : même défaut qu'open-center (exception, erreur 500). Signalé au chef, pas corrigé.
