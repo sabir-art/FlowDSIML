@@ -165,12 +165,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           setView((v) =>
             markSave(patchRow(v, u.id, { state: 'done', edit: r.edit }), u.id, r.saved ? 'saved' : 'retry'),
           );
-          // Publier : la personne termine dans le dialogue de publication de l'éditeur (contrôles, RGPD)
-          return res({
-            confirmed: true,
-            done: p0.edit.action !== 'publish',
-            ...(p0.edit.action === 'publish' ? { continuesIn: 'publish_dialog' } : { count: p0.edit.count }),
-          });
+          return res({ confirmed: true, done: true, count: p0.edit.count });
         }
         // Hors du plan lancé (refus du serveur) : jamais exécutée
         if (refused.has(u.id)) {

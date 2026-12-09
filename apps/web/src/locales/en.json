@@ -7350,7 +7350,7 @@
         "delete_chapter": "Chapter deleted",
         "delete_questions_one": "Question deleted",
         "delete_questions_other": "Questions deleted",
-        "publish_demo": "Publishing started",
+        "publish_demo": "Demo published",
         "unpublish_demo": "Demo unpublished",
         "set_access_mode": "Access changed",
         "set_allowed_domains": "Allowed domains changed",
@@ -7449,7 +7449,7 @@
       "delete_chapter": "Chapter deleted",
       "delete_questions_one": "Question deleted",
       "delete_questions_other": "Questions deleted",
-      "publish_demo": "Publishing started",
+      "publish_demo": "Demo published",
       "unpublish_demo": "Demo unpublished",
       "set_access_mode": "Access changed",
       "set_allowed_domains": "Allowed domains changed",
@@ -7525,8 +7525,8 @@
         "confirm_other": "Delete {{count}} bubbles",
         "item": "Step {{n}} · Bubble {{b}} · {{text}}",
         "itemBare": "Step {{n}} · Bubble {{b}}",
-        "body_one": "You can put it back with “Undo”.",
-        "body_other": "You can put them back with “Undo”."
+        "body_one": "You can restore it with “Undo”.",
+        "body_other": "You can restore them with “Undo”."
       },
       "delete_chapter": {
         "title": "Delete the “{{title}}” chapter?",
@@ -7542,13 +7542,9 @@
         "confirm_other": "Delete {{count}} questions",
         "item": "Question {{n}} · {{text}}",
         "itemBare": "Question {{n}}",
-        "body_one": "{{count}} answer already received is kept.",
-        "body_other": "{{count}} answers already received are kept."
-      },
-      "publish_demo": {
-        "title": "Publish “{{title}}”?",
-        "confirm": "Publish",
-        "body": "People who have the link will see this version straight away."
+        "body_zero": "No quiz attempts yet.",
+        "body_one": "The quiz attempt already received is kept.",
+        "body_other": "The {{count}} quiz attempts already received are kept."
       },
       "unpublish_demo": {
         "title": "Unpublish “{{title}}”?",
