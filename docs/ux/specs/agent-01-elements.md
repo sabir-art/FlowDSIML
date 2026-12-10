@@ -77,6 +77,22 @@ Ce sont les étapes sans `targets` : captures faites avant la nouvelle extension
 
 Cas particulier : milieu + centre donne « Au centre de l’écran » / “In the centre of the screen” (clé `agent.target.whereCenter`).
 
+**Alt de la vignette** (ajout du 10/12, à la demande du dev) : la cible entière est une seule clé par rôle, pour ne jamais coller un article et un libellé à la main.
+
+| Clé | FR | EN |
+|---|---|---|
+| `agent.spot.altOn` | Étape {{n}}, bulle posée sur {{target}}, {{where}} | Step {{n}}, bubble placed on {{target}}, {{where}} |
+| `agent.target.the.button` | le bouton « {{label}} » | the “{{label}}” button |
+| `agent.target.the.link` | le lien « {{label}} » | the “{{label}}” link |
+| `agent.target.the.textbox` | le champ « {{label}} » | the “{{label}}” field |
+| `agent.target.the.checkbox` | la case « {{label}} » | the “{{label}}” checkbox |
+| `agent.target.the.combobox` | la liste « {{label}} » | the “{{label}}” drop-down |
+| `agent.target.the.tab` | l’onglet « {{label}} » | the “{{label}}” tab |
+| `agent.target.the.menuitem` | l’élément de menu « {{label}} » | the “{{label}}” menu item |
+| `agent.target.the.other` | « {{label}} » | “{{label}}” |
+
+`{{where}}` reprend `agent.target.where` (ou `whereCenter`), première lettre en minuscule : « en haut à droite de l’écran », “at the top right of the screen”.
+
 Les pluriels passent par `_one` et `_other` (i18next). « {{role}}s » ci-dessus n'est qu'une notation : la clé réelle porte la forme plurielle complète (« 2 boutons », « 2 links »).
 
 ## 6. Check-list de recette
