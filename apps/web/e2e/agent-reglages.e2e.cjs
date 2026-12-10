@@ -54,6 +54,8 @@ function script(body, _n, state) {
     });
   if (/contraste/i.test(text))
     return toolTurn(body, { id: 'tu_c', name: 'set_theme', input: { primary: '#F5A3C7' } });
+  if (/police importée/i.test(text))
+    return toolTurn(body, { id: 'tu_f', name: 'set_theme', input: { fontMedia: 'media-font' } });
   if (/police/i.test(text))
     return toolTurn(body, {
       id: 'tu_p',
@@ -129,6 +131,19 @@ const stateOf = () => {
       height: 80,
       size_bytes: 1200,
       created_at: '2026-12-03T10:00:00Z',
+    },
+    // Police déjà importée (A3d : set_theme, fontMedia)
+    {
+      id: 'media-font',
+      workspace_id: ws,
+      kind: 'font',
+      name: 'Marque.woff2',
+      path: `${ws}/marque.woff2`,
+      mime: 'font/woff2',
+      width: null,
+      height: null,
+      size_bytes: 2400,
+      created_at: '2026-12-04T10:00:00Z',
     },
   ];
   return s;
@@ -238,6 +253,19 @@ const stateOf = () => {
     `carte du thème : valeurs en mots (« ${thText} »)`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-theme-etendu${sfx}.png` });
+
+  // Police déjà importée dans la médiathèque (petit lot du chef, 10/12)
+  await ask('Prends la police importée de la marque');
+  const fm = demo().settings.theme || {};
+  const fmText = plain(await details());
+  ok(
+    /marque\.woff2$/.test(fm.fontUrl || '') && fm.fontFamily === "'TutoClick Media', system-ui, sans-serif",
+    `police importée : même réglage que l’onglet Design (${fm.fontUrl})`,
+  );
+  ok(
+    fmText.includes('Police') && fmText.includes('Georgia') && fmText.includes('Marque.woff2'),
+    `police importée : « Georgia → Marque.woff2 » (« ${fmText} »)`,
+  );
 
   await ask('Active la lecture automatique à 5 s, langue anglaise et checklist à gauche');
   const st = demo().settings;
