@@ -40,15 +40,15 @@ Le parcours d'accueil ONB-01 à 04 (configuration, extension, première démo) n
   - icône `sparkles`, titre, « n étapes sur 7. Elles se cochent seules quand vous les faites. » ;
   - barre de progression (`progressbar`, `aria-valuetext` « n étapes sur 7 ») ;
   - bouton « Réduire » (`aria-expanded`).
-- **Les 7 étapes**, sur deux colonnes (une seule sous 900 px), chacune cochée automatiquement :
+- **Les 7 étapes** (ordre revu le 10/12 par ONB-02 §6 : la première démo d'abord, la personnalisation ensuite), sur deux colonnes (une seule sous 900 px), chacune cochée automatiquement :
 
 | Étape | Cochée quand | Action |
 |---|---|---|
-| Personnaliser l'espace | logo importé ou couleur principale changée | « Personnaliser » → Paramètres > Marque |
-| Installer l'extension | l'extension a répondu au moins une fois | « Installer » → page de l'extension |
 | Capturer une première démo | une démo a au moins une capture | « Capturer » |
 | Flouter les données sensibles | une capture a passé la vérification des données (F1 §1) | « Voir comment » |
 | Publier et partager une démo | une démo est publiée | « Partager » |
+| Installer l'extension | l'extension a répondu au moins une fois | « Installer » → page de l'extension |
+| Personnaliser l'espace | logo importé ou couleur principale changée | « Personnaliser » → Paramètres > Marque |
 | Inviter un membre de l'équipe | l'espace a au moins 2 membres | « Inviter » → Paramètres > Membres |
 | Diffuser | un lien personnalisé, une intégration, une page publique ou un paquet SCORM existe | « Diffuser » → Partager > Diffusion |
 

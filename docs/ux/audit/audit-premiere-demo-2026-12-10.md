@@ -34,19 +34,18 @@ Captures : `captures-premiere-demo-2026-12-10/`.
 
 ## P1 : détournent le nouveau membre de sa première démo
 
-### P1-1. La dernière étape de l'assistant suppose l'extension, même quand on l'a écartée
+### P1-1. Sans extension disponible, l'assistant mène à une étape 5 impossible à suivre
 
 - **Écran** : assistant, étapes 4 et 5 (`assistant-etapes-4-5.png`), à 1 440 et 390 px.
-- **Constat** :
-  - Étape 4, « Installez l’extension », propose « Importer des captures à la place » et « Continuer sans l’extension ».
-  - Quel que soit le choix, l'étape 5, « Lancez votre première capture », donne les gestes de l'extension : « Cliquez sur l’icône TutoClick, puis sur Démarrer ». Son bouton final mène seulement à « Ouvrir mon espace ».
-  - Si l'extension est absente, ou si l'on a choisi l'import, la dernière consigne de l'assistant est impossible à suivre.
-  - Dans l'environnement de test, l'extension est en plus marquée « Bientôt disponible », car l'adresse du store n'est pas réglée. **À vérifier en production** : si cette adresse manque aussi en ligne, aucun nouveau membre ne peut suivre l'étape 5.
-- **Proposition** : l'étape 5 suit le choix de l'étape 4.
-  - Extension installée : texte actuel, puis « Ouvrir mon espace ».
-  - « Importer des captures à la place » : l'étape 5 devient « Importez vos captures ». On y trouve la zone de dépôt de « Nouvelle démo » (PNG, JPEG ou WebP, une étape par image), puis « Créer la démo », qui ouvre l'éditeur sur la nouvelle démo.
-  - « Continuer sans l’extension » : l'étape 5 propose les sources de « Nouvelle démo » (importer, partir d'un modèle, démo vide), avec « Créer ma première démo ».
-- **Spec** : oui, courte (ONB-02 : étape 5 selon la source). Je peux l'écrire.
+- **Constat** (revérifié après la première version de ce rapport) :
+  - Le lien « Importer des captures à la place » de l'étape 4 marche bien : il bascule l'étape en « Importez vos captures », et le choix d'une image crée la démo et ouvre l'éditeur.
+  - Mais quand l'extension n'est pas disponible (adresse du store absente, ce qui est le cas aujourd'hui : l'extension n'est pas encore publiée), l'étape 4 s'ouvre quand même sur « Installez l’extension · Bientôt disponible ».
+  - Son bouton « Continuer », comme le lien « Continuer sans l’extension », mène à l'étape 5 « Lancez votre première capture ». Cette étape donne les gestes de l'extension (« Cliquez sur l’icône TutoClick, puis sur Démarrer ») et finit sur « Ouvrir mon espace ».
+  - La voie qui marche (l'import) est donc cachée derrière un lien secondaire, et la voie par défaut mène à une consigne impossible.
+- **Proposition** :
+  - sans extension disponible, l'étape 4 s'ouvre directement sur l'import ;
+  - « Continuer sans l’extension » mène à une étape 5 « Créez votre première démo » (importer, partir d'un modèle, démo vide).
+- **Spec** : ONB-02 (`docs/ux/specs/onb-02-premiere-demo.md`).
 
 ### P1-2. Après l'assistant, l'espace vide pousse vers « Personnaliser l’espace »
 
@@ -58,8 +57,8 @@ Captures : `captures-premiere-demo-2026-12-10/`.
 - **Proposition** :
   - Tant que l'espace n'a aucune démo, la prochaine étape est « Créer une première démo ». Son bouton principal ouvre « Nouvelle démo ».
   - Nouvel ordre du tableau L26 : capturer, flouter, publier et partager, installer l'extension, personnaliser l'espace, inviter, diffuser.
-  - L'état vide central prend un bouton principal « Créer ma première démo », qui ouvre « Nouvelle démo ». « Voir un exemple » devient secondaire.
-- **Spec** : oui, deux retouches de specs existantes, que je fais moi-même : l'ordre du L26 §étapes et l'état vide EMPTY-01.
+  - L'état vide central ne change pas : la règle EMPTY-01, demandée par l'utilisateur, interdit de répéter l'action de l'en-tête (« Nouvelle démo »). Le chemin vers la création passe par le bouton de la « Prochaine étape » et par l'en-tête.
+- **Spec** : ONB-02 §6 et ordre de L26 retouché.
 
 ## P2 : gênants
 
