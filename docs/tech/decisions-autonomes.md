@@ -2255,3 +2255,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - `generate_voice` et `delete_voice` suivent la même règle : l'audio d'avant reste dans le stockage `voices`, pour que
   « Tout annuler » le remette. Aucune suppression en fin de conversation. Les fichiers qui ne servent plus sont une
   dette (`docs/tech/dettes.md`, « Audios de voix off orphelins »).
+
+## 10/12 · A3d, `delete_voice` (spec agent-01-confirmations.md, mise à jour du 10/12)
+
+- Fenêtre : la liste des étapes (« Étape 3 · Titre ») n'est montrée que pour plusieurs étapes, comme pour les
+  questions ; pour une seule, le titre la nomme déjà.
+- Ligne de la carte : « 5 étapes · Voix off supprimée », dans l'ordre de `generate_voice` (cible, puis libellé).
+- « Sous-titres générés » : il n'y a pas de fichier de sous-titres séparé pour la voix off. Les sous-titres affichés
+  viennent du script, qui est gardé ; seul l'audio est retiré (question posée à l'UX).
+- Une étape sans audio est laissée de côté ; si aucune n'en a, l'action est refusée (« rien à supprimer »). 25 étapes
+  au plus par demande, comme la génération.
+- Historique : « Voir » ne montre jamais le chemin ni la durée d'un fichier audio (spec Historique §6), pour la
+  génération comme pour la suppression.
