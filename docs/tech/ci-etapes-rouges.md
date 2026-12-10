@@ -230,6 +230,18 @@ donc un contraste trop faible. Les listes (Select) attendaient déjà la fin de 
 **Correctif.** Le test attend que le menu soit affiché puis la fin de ses animations (`settled`, la même attente que
 pour les listes) avant de lancer axe. Aucun délai allongé, aucune règle d'axe désactivée.
 
+## Observé, pas de correctif : `ia-statut-lent`, « Agent : état « en cours » (aria-busy) visible en moins de 100 ms »
+
+**Symptôme.** Une fois, sur la CI de `main` de 5990f0b8 (tentative 1) : 198 ms pour la fenêtre Agent, au lieu de
+moins de 100 ms (`BUSY_MAX_MS`). La tentative 2 du même commit est verte.
+
+**Mesures.** Sur les autres passages en CI, la même fenêtre entre dans l'état « en cours » en 18, 22 et 24 ms ; en
+local, en 31 à 39 ms. Le lot de ce commit ne touchait pas le panneau de l'agent. On retient un pic isolé de la machine
+de CI, pas un défaut du produit.
+
+**Décision.** Le seuil de 100 ms reste inchangé, rien n'est modifié. Si l'échec revient, on fait un profil du panneau
+de l'agent au moment de l'envoi (ce qui s'exécute entre le clic et `aria-busy="true"`) avant toute autre mesure.
+
 ## Les trois tests déjà corrigés par le dev
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
