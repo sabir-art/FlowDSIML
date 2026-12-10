@@ -20,6 +20,7 @@ import { openDemo, requestAccess, type GateInfo } from './api';
 import { fmt, strings, type Dict } from './i18n';
 import { initials } from './Player';
 import { intlLocale } from '@flowdsiml/core';
+import { uiLang, useDocLang, contentLang } from './docLang';
 
 /**
  * Cadre des écrans système et d'accès (PLY-06, L11) : en-tête du workspace sans actions, capture vide
@@ -79,7 +80,8 @@ export function SysScreen({
   info?: GateInfo;
   onRetry?: () => void;
 }) {
-  const t = strings(locale.startsWith('en') ? 'en' : 'fr');
+  const t = strings(uiLang(locale));
+  useDocLang(uiLang(locale));
   const g = t.gate as unknown as Record<string, string>;
   const date = info?.expiredAt
     ? new Intl.DateTimeFormat(intlLocale(locale), {
@@ -162,7 +164,8 @@ export function PasswordGate({
   /** L14 : vérification propre (centre de formation) ; par défaut, open-demo. */
   submitPassword?: (password: string) => Promise<GateInfo>;
 }) {
-  const t = strings(locale.startsWith('en') ? 'en' : 'fr');
+  const t = strings(uiLang(locale));
+  useDocLang(uiLang(locale));
   const g = t.gate as unknown as Record<string, string>;
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -184,6 +187,11 @@ export function PasswordGate({
   const locked = wait > 0;
   const failed = state.status === 'error' || state.status === 'network';
   const wrong = state.status === 'password_wrong' || failed;
+  // LECT-01 §6 : essais restants, lus dans la même alerte que l'erreur et dans la description du champ
+  const left =
+    state.status === 'password_wrong' && typeof state.remaining === 'number' && !locked
+      ? fmt(g, 'remaining', { count: state.remaining })
+      : '';
   const submit = async (e: Event) => {
     e.preventDefault();
     if (!value || busy || locked) return;
@@ -238,6 +246,7 @@ export function PasswordGate({
           {wrong && !locked && (
             <span class="p-gate-err" id="p-gate-err" role="alert">
               {failed ? g.error : g.wrong}
+              {left && <span class="sr-only"> {left}</span>}
             </span>
           )}
         </div>
@@ -256,8 +265,10 @@ export function PasswordGate({
             </>
           )}
         </button>
-        {state.status === 'password_wrong' && typeof state.remaining === 'number' && !locked && (
-          <p class="p-gate-foot">{fmt(g, 'remaining', { count: state.remaining })}</p>
+        {left && (
+          <p class="p-gate-foot" aria-hidden="true">
+            {left}
+          </p>
         )}
       </form>
     </SysFrame>
@@ -270,7 +281,8 @@ export function PasswordGate({
  * que l'adresse soit sur la liste ou non ; seul un domaine refusé est signalé (le visiteur le connaît).
  */
 export function EmailGate({ demoId, locale, info }: { demoId: string; locale: string; info: GateInfo }) {
-  const t = strings(locale.startsWith('en') ? 'en' : 'fr');
+  const t = strings(uiLang(locale));
+  useDocLang(uiLang(locale));
   const g = t.gate as unknown as Record<string, string>;
   const domain = info.mode === 'domain';
   const [view, setView] = useState<'form' | 'sent' | 'expired'>(
@@ -435,22 +447,28 @@ export function EmailGate({ demoId, locale, info }: { demoId: string; locale: st
 /** L16 : écran de démarrage (intégration avec « Démarrage au clic », ?start=click). */
 export function StartScreen({
   t,
+  lang,
+  titleLang,
   title,
   workspace,
   onStart,
 }: {
   t: Dict;
+  /** LECT-01 §1 : langue de l'interface, et langue du titre (démo) quand elle diffère. */
+  lang: 'fr' | 'en';
+  titleLang?: string;
   title: string;
   workspace: string;
   onStart: () => void;
 }) {
+  useDocLang(lang);
   return (
     <SysFrame t={t} info={{ title, workspace }} label={title}>
       <div class="p-card p-sys-card">
         <span class="p-sys-chip" aria-hidden="true">
           <Play size={22} />
         </span>
-        <h1>{title}</h1>
+        <h1 lang={contentLang(titleLang, lang)}>{title}</h1>
         <button type="button" class="p-btn p-btn-primary" onClick={onStart} autoFocus>
           {t.launch}
           <ArrowRight size={16} aria-hidden="true" />

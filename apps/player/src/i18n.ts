@@ -29,10 +29,14 @@ const dict = {
     /** L16 : couverture «\u202fDémarrer au clic\u202f» d'une intégration. */
     launch: 'Lancer la démo',
     restart: 'Recommencer',
+    // LECT-01 §2 : ferme l'écran de fin, on reste sur la dernière étape
+    backToLast: 'Revoir la dernière étape',
     of: 'sur',
     stepWord: 'Étape',
     paused: 'Présentation en pause',
     shotAlt: 'Capture de l’écran, étape',
+    // LECT-01 §4 : le séparateur est dans le texte, pas dans le code
+    shotAltFull: 'Capture de l’écran, étape {{n}} sur\u00a0{{total}}\u00a0: {{title}}',
     /** L25-06 : annonce du changement d'onglet. */
     newTab: 'Nouvel onglet\u00a0: {{title}}',
     chapters: 'Chapitres',
@@ -106,6 +110,7 @@ const dict = {
     chapterDone: 'Chapitre «\u202f{title}\u202f» terminé',
     collapse: 'Replier',
     page: {
+      endFallback: 'Aller plus loin',
       offTitle: 'Cette page n’est pas disponible',
       offBody:
         'Elle a été désactivée ou la démo a été retirée. Si quelqu’un vous a envoyé ce lien, demandez-lui une nouvelle adresse.',
@@ -194,7 +199,6 @@ const dict = {
       progress_other: '{{n}} sur\u00a0{{total}} validés',
       cardProgress_one: '{{n}} module sur\u00a0{{total}} validé',
       cardProgress_other: '{{n}} modules sur\u00a0{{total}} validés',
-      progressAria: '{{n}} module(s) validé(s) sur\u00a0{{total}}',
       expired: 'Expiré',
       badgeCurrent: 'En cours',
       badgeDone: 'Terminée',
@@ -467,10 +471,12 @@ const dict = {
     start: 'Start',
     launch: 'Launch the demo',
     restart: 'Restart',
+    backToLast: 'Back to the last step',
     of: 'of',
     stepWord: 'Step',
     paused: 'Presentation paused',
     shotAlt: 'Screenshot, step',
+    shotAltFull: 'Screenshot, step {{n}} of {{total}}: {{title}}',
     newTab: 'New tab: {{title}}',
     chapters: 'Chapters',
     glossary: 'Glossary',
@@ -539,6 +545,7 @@ const dict = {
     chapterDone: 'Chapter “{title}” done',
     collapse: 'Collapse',
     page: {
+      endFallback: 'Take the next step',
       offTitle: 'This page is not available',
       offBody:
         'It was turned off or the demo was removed. If someone sent you this link, ask them for a new address.',
@@ -585,7 +592,7 @@ const dict = {
       fpOkScore: 'Validated · score {{score}}%',
       fpExpiredSince: 'This module has been unavailable since {{date}}',
       fpFootExpired: 'An expired module stays listed without action; it does not count towards progress.',
-      sub: 'Training center',
+      sub: 'Training centre',
       searchLabel: 'Search a course, a module, a tool',
       searchPlaceholder: 'Search a course, a module, a tool…',
       clearSearch: 'Clear search',
@@ -624,7 +631,6 @@ const dict = {
       progress_other: '{{n}} of {{total}} validated',
       cardProgress_one: '{{n}} of {{total}} module validated',
       cardProgress_other: '{{n}} of {{total}} modules validated',
-      progressAria: '{{n}} module(s) validated out of {{total}}',
       expired: 'Expired',
       badgeCurrent: 'In progress',
       badgeDone: 'Completed',

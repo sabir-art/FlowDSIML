@@ -33,9 +33,30 @@
   --p-primary: #a3195b;
 }
 @media (prefers-color-scheme: dark) {
+  /* LECT-01 §7 : en sombre, la carte de la porte prend les couleurs sombres du lecteur (cadre #15191F, texte
+     #F3F5F8, anneau prune clair), comme la démo en thème sombre */
   .p-sys {
     --p-bg: #0b0d10;
+    --p-surface: #15191f;
+    --p-text: #f3f5f8;
+    --p-focus: #cf86a9;
     color: #f3f5f8;
+  }
+  .p-sys .p-gate .fd-pw,
+  .p-sys .p-field input {
+    --fd-color-border-field: #8c9097;
+    border-color: #8c9097;
+  }
+  .p-sys .p-gate-err {
+    color: #ff9db5;
+  }
+  .p-sys .p-gate-foot {
+    color: #a9b3bf;
+  }
+  /* Pastille de l'espace : mêmes couleurs que dans la démo en thème sombre */
+  .p-sys .p-ws {
+    color: var(--p-text);
+    box-shadow: inset 0 0 0 1px #272e37;
   }
 }
 .p-sys-card {
