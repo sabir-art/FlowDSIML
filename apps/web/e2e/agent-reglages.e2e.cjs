@@ -39,6 +39,19 @@ function script(body, _n, state) {
   if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est fait.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
   // A3d, set_theme étendu (§3.4) : contraste corrigé, puis police, boutons, fond, cadre et logo
+  // A3d, set_player_settings (§3.5) : lecture automatique, langue du lecteur, checklist
+  if (/lecture automatique/i.test(text))
+    return toolTurn(body, {
+      id: 'tu_ps',
+      name: 'set_player_settings',
+      input: {
+        autoplay: true,
+        autoplaySeconds: 5,
+        language: 'en',
+        checklist: true,
+        checklistPosition: 'left',
+      },
+    });
   if (/contraste/i.test(text))
     return toolTurn(body, { id: 'tu_c', name: 'set_theme', input: { primary: '#F5A3C7' } });
   if (/police/i.test(text))
@@ -225,6 +238,35 @@ const stateOf = () => {
     `carte du thème : valeurs en mots (« ${thText} »)`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-theme-etendu${sfx}.png` });
+
+  await ask('Active la lecture automatique à 5 s, langue anglaise et checklist à gauche');
+  const st = demo().settings;
+  const psText = plain(await details());
+  ok(
+    st.autoplay?.enabled === true &&
+      st.autoplay?.delayMs === 5000 &&
+      st.locale === 'en' &&
+      st.checklist?.enabled === true &&
+      st.checklist?.position === 'left',
+    `réglages du lecteur appliqués (${JSON.stringify({ a: st.autoplay, l: st.locale, c: st.checklist })})`,
+  );
+  ok(
+    [
+      'Lecture automatique',
+      'non',
+      '5 s par étape',
+      'Langue du lecteur',
+      'Français',
+      'Anglais',
+      'Checklist',
+      'Position de la checklist',
+      'Droite',
+      'Gauche',
+    ].every((w) => psText.includes(w)) &&
+      plain(await panel.locator('.ai-ag-act').last().innerText()).includes('Lecteur de la démo'),
+    `carte des réglages du lecteur : une ligne par réglage, en mots (« ${psText} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lecteur${sfx}.png` });
 
   await ask('Passe le lecteur en orbe');
   const voiceText = await details();
