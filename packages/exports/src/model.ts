@@ -1,5 +1,5 @@
 import type { Manifest } from '@flowdsiml/manifest';
-import { applyVariables, computedVariables, richTextToPlain } from '@flowdsiml/core';
+import { applyVariables, computedVariables, richTextToPlain, intlLocale } from '@flowdsiml/core';
 
 /** Une étape exportée : titre et texte de la bulle, capture (déjà floutée à la publication). */
 export interface ExportStep {
@@ -168,7 +168,7 @@ export function formatSize(bytes: number, locale = 'fr'): string {
     v /= 1024;
     i++;
   }
-  const n = new Intl.NumberFormat(locale.startsWith('en') ? 'en-GB' : 'fr-FR', {
+  const n = new Intl.NumberFormat(intlLocale(locale), {
     maximumFractionDigits: i === 0 ? 0 : 1,
   }).format(v);
   return `${n}\u202f${units[i]}`;
