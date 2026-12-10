@@ -118,3 +118,32 @@ page-publique, publish-player, quiz-player, formation-player, player-resume, orb
 player-sandbox-vivant et player-robustesse sur le serveur de développement, comme en CI (sur un build de production,
 ils échouent de la même façon avant et après le changement) ; instantané des styles de l'app, build d'avant contre
 build d'après ; extension (build, manifeste figé, capture) ; tests unitaires et typage de tout le dépôt.
+
+## 7. Lot P2 appliqué : police servie par l'application
+
+**Lecteur public.** La feuille Google Fonts est retirée de `index.html`. `src/fonts.css` déclare les quatre
+sous-ensembles que servait Google (latin, latin étendu, vietnamien, cyrillique étendu), avec les mêmes fichiers (paquet
+`@fontsource-variable/plus-jakarta-sans` 5.3.0), les mêmes plages de caractères, `font-display: swap` et les graisses 400
+à 800 de l'adresse remplacée. Licence SIL OFL 1.1, sans nom réservé : `src/assets/fonts/OFL-plus-jakarta-sans.txt`.
+Les polices ne sont jamais intégrées en base64 dans la feuille (`assetsInlineLimit`) : chaque sous-ensemble n'est
+téléchargé que si la page contient ses caractères. Le sous-ensemble latin est préchargé dès le HTML.
+
+**App membres.** Elle servait déjà sa police (L33), mais sans la précharger, contrairement à ce que disait le
+commentaire de `index.html`. Le sous-ensemble du texte (`plus-jakarta-sans-fr-wght`, 17 Ko) est maintenant préchargé.
+
+Le greffon de préchargement est commun aux deux : `packages/core/src/fontPreload.ts` (outil de build, testé).
+
+| Mesure (build de production) | Avant | Après |
+|---|---|---|
+| Lecteur : requêtes vers fonts.googleapis.com / fonts.gstatic.com | 2 domaines tiers, IP envoyée à Google | aucune |
+| Lecteur : `index.css` | 83,1 Ko · 16,8 Ko gzip | 84,5 Ko · 17,3 Ko gzip (règles `@font-face`) |
+| Lecteur : police latine (woff2, même domaine, préchargée) | — | 27,4 Ko |
+| Lecteur : rendu d'une démo, capture 1 440 px | police Google | identique au pixel près |
+| App : fin du chargement de la police du texte, 3G simulée (150 ms, 1,6 Mb/s), 3 essais | 2,78 à 2,79 s | **0,79 s** |
+
+Contrôle permanent : `e2e/lecteur-police.e2e.cjs` (étape CI). Il échoue sur l'ancien lecteur (requêtes Google, aucune
+police locale) et passe sur le nouveau ; avec `BUILD=1`, il vérifie aussi le préchargement sur un build.
+
+Restent des mentions de Google Fonts hors du produit : les maquettes de `docs/ux/maquettes/` et, dans `packages/ui`,
+le commentaire de `tokens.css` (fichier généré) et la constante `googleFontsUrl` de `tokens.ts`, exportée mais utilisée
+nulle part.
