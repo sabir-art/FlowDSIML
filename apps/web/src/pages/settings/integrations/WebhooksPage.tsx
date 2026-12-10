@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { CircleAlert, Copy, KeyRound, Plus, Send, TriangleAlert, Webhook as WebhookIcon } from 'lucide-react';
 import { SettingsShell } from '../SettingsShell';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
-import { useToast } from '../../../components/Toast';
+import { useToast, type ToastOptions } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { Menu } from '../../../components/Menu';
 import { formatRelativeShort } from '../../../lib/format';
@@ -25,6 +25,7 @@ import {
   setState,
   statusKind,
   statusText,
+  testAdvice,
   updateWebhook,
   urlOk,
   type Delivery,
@@ -88,7 +89,8 @@ export function WebhooksPage() {
 
   const test = async (h: Webhook) => {
     try {
-      toast(resultText(t, await sendTest(h.id)));
+      const r = await sendTest(h.id);
+      toast(resultText(t, r), undefined, resultOptions(t, r));
     } catch (e) {
       toast(errorMessage(t, e));
     }
@@ -243,6 +245,15 @@ export function resultText(t: (k: string, o?: Record<string, unknown>) => string
   return r.status >= 200 && r.status < 300
     ? t('integrations.testOk', { status: r.status, ms: r.duration_ms })
     : t('integrations.testKo', { status: r.status || '—', ms: r.duration_ms });
+}
+
+/** ERR-01 n° 8 : en échec, la ligne de conseil (selon le statut) s'affiche sous « HTTP … en … ms ». */
+export function resultOptions(
+  t: (k: string, o?: Record<string, unknown>) => string,
+  r: SendResult,
+): ToastOptions | undefined {
+  if (r.status >= 200 && r.status < 300) return undefined;
+  return { tone: 'warning', detail: t(`integrations.advice_${testAdvice(r.status, r.error)}`) };
 }
 
 export function EventBadges({ events, max = 2 }: { events: string[]; max?: number }) {
@@ -483,7 +494,7 @@ export function SecretDialog({
             onClick={async () => {
               try {
                 const r = await onTest();
-                toast(resultText(t, r));
+                toast(resultText(t, r), undefined, resultOptions(t, r));
                 setFailure(r.status >= 200 && r.status < 300 ? null : r);
               } catch (e) {
                 toast(errorMessage(t, e));
