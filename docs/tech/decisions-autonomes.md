@@ -2249,3 +2249,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   décodage reste silencieux, comme avant.
 - Les numéros d'étape de l'encart sont ceux de la démo entière (pas de la plage exportée).
 - « Réessayer l'export » relance l'export avec les mêmes options ; l'encart disparaît si le son est lu.
+
+## 10/12 · Agent : audio retiré ou remplacé gardé dans le stockage (Chef)
+
+- `generate_voice` et `delete_voice` suivent la même règle : l'audio d'avant reste dans le stockage `voices`, pour que
+  « Tout annuler » le remette. Aucune suppression en fin de conversation. Les fichiers qui ne servent plus sont une
+  dette (`docs/tech/dettes.md`, « Audios de voix off orphelins »).
