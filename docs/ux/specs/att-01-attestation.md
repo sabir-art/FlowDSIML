@@ -1,5 +1,7 @@
 # ATT-01 : attestation du Centre traduite (spec courte)
 
+> **Statut (10/12) : la langue attend la décision du propriétaire.** Question posée par le chef : A, un réglage « Langue du centre » (option a), ou B, la langue des démos (option b). Le dev ne prépare que la partie commune : textes FR et EN, dates longues, `lang` du PDF.
+>
 > Lot à part, demandé par le chef le 10/12. Il remplace la dette « Attestation du Centre non traduite » (`docs/tech/dettes.md`, 10/12).
 
 **Aujourd'hui** : l'attestation de suivi (`packages/exports/src/layout.ts`, `planCertificate`, appelée par `apps/player/src/certificate.ts`) est écrite en français en dur. Elle porte une date en chiffres (« 17/11/2026 ») et déclare `lang=fr-FR` (`CERTIFICATE_LANG`).
