@@ -506,7 +506,7 @@
     "emailNotConfirmed": "Confirm your email address first.",
     "alreadyRegistered": "An account already exists with this address.",
     "weakPassword": "Password rejected: choose a stronger one.",
-    "listLocale": "en",
+    "listLocale": "en-GB",
     "pwSame": "Choose a password different from your current one.",
     "pwLength": "Use at least {{min}} characters.",
     "pwChars": "Add at least {{list}}.",
