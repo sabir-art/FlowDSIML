@@ -116,6 +116,8 @@ function script(body) {
       JSON.stringify(details) ===
         JSON.stringify([
           'Sur : l’élément cliqué à la capture',
+          // AGENT-01 (b) §1 : position en mots sous la cible, pour qui ne voit pas la vignette
+          'Au centre de l’écran',
           'Texte : Cliquez ici pour créer une opportunité.',
         ]),
     `carte : cible et détails (« ${row} » ; ${JSON.stringify(details)})`,
@@ -124,7 +126,9 @@ function script(body) {
     !!box &&
       Math.round(box.width) === 240 &&
       (await thumb.locator('.ai-spot__el').count()) === 1 &&
-      plain(await thumb.locator('img').getAttribute('alt')) === 'Étape 1 : aperçu de la bulle ajoutée',
+      // AGENT-01 (b) §1 : l'alt nomme l'étape, l'élément et sa position
+      plain(await thumb.locator('img').getAttribute('alt')) ===
+        'Étape 1, bulle posée sur l’élément cliqué à la capture, au centre de l’écran',
     `vignette de 240 px, élément entouré (${box && Math.round(box.width)} px)`,
   );
   // Le cadre recouvre la boîte de l'élément, à l'échelle de la vignette (centre à ±2 px)

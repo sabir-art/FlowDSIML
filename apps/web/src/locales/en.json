@@ -7884,7 +7884,8 @@
     "spot": {
       "clicked": "the element clicked during capture",
       "element": "“{{label}}”",
-      "alt": "Step {{n}}: preview of the added hotspot"
+      "alt": "Step {{n}}: preview of the added hotspot",
+      "altOn": "Step {{n}}, bubble placed on {{target}}, {{where}}"
     },
     "cap": {
       "before": "Step {{n}}: current capture",
@@ -7905,6 +7906,41 @@
       "copied": "Copied",
       "announce": "Link copied.",
       "name": "Name: {{name}}"
+    },
+    "target": {
+      "on": "On: {{role}} “{{label}}”",
+      "onBare": "On: “{{label}}”",
+      "where": "{{v}} {{h}} of the screen",
+      "whereCenter": "In the centre of the screen",
+      "v": {
+        "top": "At the top",
+        "middle": "In the middle",
+        "bottom": "At the bottom"
+      },
+      "h": {
+        "left": "left",
+        "center": "centre",
+        "right": "right"
+      },
+      "role": {
+        "button": "button",
+        "link": "link",
+        "textbox": "field",
+        "checkbox": "checkbox",
+        "combobox": "drop-down",
+        "tab": "tab",
+        "menuitem": "menu item"
+      },
+      "the": {
+        "button": "the “{{label}}” button",
+        "link": "the “{{label}}” link",
+        "textbox": "the “{{label}}” field",
+        "checkbox": "the “{{label}}” checkbox",
+        "combobox": "the “{{label}}” drop-down",
+        "tab": "the “{{label}}” tab",
+        "menuitem": "the “{{label}}” menu item",
+        "other": "“{{label}}”"
+      }
     }
   },
   "history": {

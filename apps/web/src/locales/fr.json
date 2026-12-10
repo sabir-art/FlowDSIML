@@ -7884,7 +7884,8 @@
     "spot": {
       "clicked": "l’élément cliqué à la capture",
       "element": "« {{label}} »",
-      "alt": "Étape {{n}} : aperçu de la bulle ajoutée"
+      "alt": "Étape {{n}} : aperçu de la bulle ajoutée",
+      "altOn": "Étape {{n}}, bulle posée sur {{target}}, {{where}}"
     },
     "cap": {
       "before": "Étape {{n}} : capture actuelle",
@@ -7905,6 +7906,41 @@
       "copied": "Copié",
       "announce": "Lien copié.",
       "name": "Nom : {{name}}"
+    },
+    "target": {
+      "on": "Sur : {{role}} « {{label}} »",
+      "onBare": "Sur : « {{label}} »",
+      "where": "{{v}} {{h}} de l’écran",
+      "whereCenter": "Au centre de l’écran",
+      "v": {
+        "top": "En haut",
+        "middle": "Au milieu",
+        "bottom": "En bas"
+      },
+      "h": {
+        "left": "à gauche",
+        "center": "au centre",
+        "right": "à droite"
+      },
+      "role": {
+        "button": "bouton",
+        "link": "lien",
+        "textbox": "champ",
+        "checkbox": "case",
+        "combobox": "liste",
+        "tab": "onglet",
+        "menuitem": "élément de menu"
+      },
+      "the": {
+        "button": "le bouton « {{label}} »",
+        "link": "le lien « {{label}} »",
+        "textbox": "le champ « {{label}} »",
+        "checkbox": "la case « {{label}} »",
+        "combobox": "la liste « {{label}} »",
+        "tab": "l’onglet « {{label}} »",
+        "menuitem": "l’élément de menu « {{label}} »",
+        "other": "« {{label}} »"
+      }
     }
   },
   "history": {

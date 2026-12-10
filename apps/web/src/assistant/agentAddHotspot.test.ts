@@ -33,6 +33,7 @@ describe('add_hotspot : bulle sur un élément désigné', () => {
       spot: { image: 'ws/s1.webp', rect: { x: 0.5, y: 0.5, w: 0.1, h: 0.05 } },
       preview: [
         { field: 'spotOn', after: '|clicked' },
+        { field: 'spotWhere', after: 'middle|center' },
         { field: 'spotText', after: 'Exportez ici.' },
       ],
     });
@@ -42,7 +43,8 @@ describe('add_hotspot : bulle sur un élément désigné', () => {
     const r = planEdit('add_hotspot', { step: 's2', target: '#export', title: 'Exporter' }, snap);
     expect(r.ok && r.edit.struct).toMatchObject({ sel: '#export', rect: { x: 0, y: 0, w: 0, h: 0 } });
     expect(r.ok && r.edit.preview[0]).toMatchObject({ field: 'spotOn', after: 'Exporter' });
-    expect(r.ok && r.edit.spot).toEqual({ image: null, rect: null });
+    expect(r.ok && r.edit.spot).toEqual({ image: null, rect: null, crop: null, size: null });
+    expect(r.ok && r.edit.preview.map((l) => l.field)).toEqual(['spotOn', 'spotText']);
   });
 
   it('jamais de position devinée', () => {
@@ -50,5 +52,38 @@ describe('add_hotspot : bulle sur un élément désigné', () => {
       ok: false,
       code: 'NO_ELEMENT',
     });
+  });
+});
+
+describe('add_hotspot : élément relevé d’une capture (AGENT-01 b, spec agent-01-elements §1)', () => {
+  const step = {
+    id: 's3',
+    kind: 'image',
+    title: 'Factures',
+    image_path: 'ws/s3.webp',
+    image_width: 1280,
+    image_height: 800,
+    options: { crop: { x: 0, y: 0, w: 0.5, h: 1 } },
+    element_meta: {
+      ...meta,
+      targets: [{ id: 't1', rect: { x: 0.3, y: 0.05, w: 0.1, h: 0.05 }, label: 'Exporter', role: 'button' }],
+    },
+  };
+  const s3 = { steps: [step], hotspots: [] } as unknown as EditSnapshot;
+
+  it('la carte dit le rôle et le libellé, puis la position en mots ; la vignette montre le cadre', () => {
+    const r = planEdit('add_hotspot', { step: 's3', target: 't1', title: 'Exporter' }, s3);
+    expect(r.ok && r.edit.preview.slice(0, 2)).toMatchObject([
+      { field: 'spotOn', after: '|el|button|Exporter' },
+      { field: 'spotWhere', after: 'top|right' },
+    ]);
+    expect(r.ok && r.edit.spot).toEqual({
+      image: 'ws/s3.webp',
+      rect: { x: 0.6, y: 0.05, w: 0.2, h: 0.05 },
+      crop: { x: 0, y: 0, w: 0.5, h: 1 },
+      size: { width: 1280, height: 800 },
+    });
+    // La bulle est posée à la boîte de la vignette (relative au cadre)
+    expect(r.ok && r.edit.struct).toMatchObject({ rect: { x: 0.6, y: 0.05, w: 0.2, h: 0.05 }, sel: null });
   });
 });
