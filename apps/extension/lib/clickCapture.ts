@@ -89,6 +89,7 @@ export async function handleClick(
       tag: msg.tag,
       element: msg.element,
       click: msg.click,
+      targets: msg.targets,
       zones: msg.detections.flatMap((d) => {
         const rect = toRelRect(d.rect, viewport);
         return rect ? [{ id: crypto.randomUUID(), type: d.type, rect, excerpt: d.excerpt, blur: true }] : [];

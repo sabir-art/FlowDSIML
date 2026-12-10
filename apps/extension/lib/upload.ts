@@ -6,6 +6,7 @@ import type { PendingCapture } from './pending';
 import type { FillTarget } from './messages';
 import { intoCrop } from './frame';
 import { fullHeight, fullPageBlurs } from './fullpage';
+import { prepareTargets } from '@/lib/targets';
 
 /**
  * Envoi après vérification (spec f1-formation §1) : crée la démo, puis pour chaque capture floute
@@ -140,6 +141,12 @@ export async function sendCaptures(
         dpr: c.dpr,
         click: c.click,
         pii: c.zones.map((z) => ({ type: z.type, rect: z.rect, blurred: z.blur, manual: !!z.manual })),
+        // AGENT-01 : éléments désignables, jamais sous un flou ni avec une donnée personnelle
+        targets: prepareTargets(
+          c.targets,
+          c.viewport,
+          c.zones.filter((z) => z.blur).map((z) => z.rect),
+        ),
       }),
     ) as NonNullable<Json>;
     // Le hotspot est relatif au cadre recadré (L25-02)

@@ -20,6 +20,7 @@ import type { ClickPayload } from '@/lib/messages';
 import { scanFullPage, scanPage } from '@/lib/scan';
 import { barCount, guideChip, lang, strings, tabChip } from '@/lib/i18n';
 import { asFrameMode, elementCrop, type FrameMode } from '@/lib/frame';
+import { collectTargets } from '@/lib/targets';
 
 /**
  * Injecté à la demande (registration: runtime) dans l'onglet enregistré.
@@ -476,6 +477,8 @@ export default defineContentScript({
         url: location.href,
         title: document.title,
         detections: scanPage(),
+        // AGENT-01 : autres éléments visibles, que l'agent pourra désigner
+        targets: collectTargets(),
         // L25-01 : page entière (animation de défilement dans l'éditeur)
         page: {
           width: document.documentElement.scrollWidth,
