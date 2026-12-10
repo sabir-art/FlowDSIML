@@ -276,8 +276,8 @@ const stateOf = () => {
     `police importée : même réglage que l’onglet Design (${fm.fontUrl})`,
   );
   ok(
-    fmText.includes('Police') && fmText.includes('Georgia') && fmText.includes('Marque.woff2'),
-    `police importée : « Georgia → Marque.woff2 » (« ${fmText} »)`,
+    fmText.includes('Police') && /Georgia → Après : Marque( |$)/.test(fmText) && !fmText.includes('.woff2'),
+    `police importée : « Georgia → Marque », sans extension (« ${fmText} »)`,
   );
 
   await ask('Active la lecture automatique à 5 s, langue anglaise et checklist à gauche');
