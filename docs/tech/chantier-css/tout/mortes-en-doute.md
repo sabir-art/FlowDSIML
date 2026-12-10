@@ -1,5 +1,10 @@
 # Classes mortes laissées dans la liste du garde (8 décembre 2026)
 
+**Réglé le 10 décembre 2026** : les 20 classes ont été relues une à une (mot entier dans le code, le HTML, les classes
+calculées et les e2e de l'app, du lecteur, de l'extension et des packages). Aucune n'est posée. Leurs règles sont
+retirées, avec l'accord de l'UX ; l'instantané des styles avant/après est identique. La liste `mortes` du garde est
+vide. Le tableau ci-dessous reste comme historique.
+
 Le garde relève une classe comme morte quand aucune source des applications ne la pose. Avant de retirer ses règles,
 chaque classe a été cherchée dans tout le dépôt (code, tests, fonctions serveur, migrations, pages HTML), en toutes
 lettres, même au milieu d'un mot, et par son début suivi d'une partie calculée. 167 classes n'apparaissent nulle part :
