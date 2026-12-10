@@ -2276,3 +2276,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Sa seule question sera supprimée. » / “Its only question will be deleted.” (texte de l’UX, spec 82177119).
 - Formations : nombre de lignes de `path_modules` de la démo ; encart attention seulement s'il y en a au moins une.
 - Ligne de la carte : « Quiz supprimé », sans cible devant (le libellé la dit déjà).
+
+## 10/12 · A3d, `set_theme` étendu (spec agent-01-confirmations.md §3.4)
+
+- Contraste : la couleur demandée est corrigée (`adjustToContrast`, assombrie ou éclaircie par pas de 5 %) contre la
+  valeur actuelle de l'autre couleur de la paire. Si les deux couleurs d'une paire sont demandées, le premier plan est
+  corrigé (texte, texte des boutons, points d'intérêt). Chaque couleur n'appartient qu'à une paire : une correction
+  n'en défait pas une autre. La note des détails n'est pas comptée comme un changement.
+- Police : les 7 polices de l'onglet Design, nommées pour le modèle (`THEME_FONTS` ; « Système » pour system-ui).
+  La police déjà importée dans la médiathèque n'est pas encore proposée : la liste de la médiathèque lue par l'agent
+  (`list_media`) ne contient que des images. Question posée au chef.
+- « Pilule » : booléen `pillButtons` à côté de `buttonRadius` (0 à 32 px) ; le schéma des outils n'admet pas `anyOf`.
+  Les deux ensemble sont refusés.
+- Logo : identifiant d'une image de la médiathèque (`list_media`), adresse publique comme dans l'onglet Design.
+- Libellés de la carte (« Couleur du fond », « Texte des boutons », « Boutons : Pilule → 8 px », « Fond : uni →
+  dégradé », « Cadre : Clair → Sombre »…) : proposés au dev, envoyés à l'UX pour recette.
+- Le thème est sorti de `agentSettings.ts` dans `agentTheme.ts` (un fichier par sujet) ; `set_voice_settings` reste
+  dans `agentSettings.ts`, sans changement de comportement.
