@@ -5,7 +5,9 @@
  *  - clic : étapes à la corbeille, ligne « Faite », clic rendu au serveur (confirmation, heure, libellé) ;
  *  - « Tout annuler » : les étapes reviennent à leur place ;
  *  - « oui, supprime tout » dans le chat : la fenêtre s'ouvre, Échap annule, rien n'est supprimé, « Annulée par vous »,
- *    `{ confirmed: false }` rendu au modèle, focus au composeur.
+ *    `{ confirmed: false }` rendu au modèle, focus au composeur ;
+ *  - A3d, quiz entier : questions, participations gardées, « Annuler » tant que la conversation est ouverte, encart des
+ *    formations ; clic, Tout annuler ; sans participation ni formation : « Aucune participation… », Échap.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
 const { chromium } = require('playwright');
@@ -36,10 +38,14 @@ const endTurn = (text) => [
   ['done', { stopReason: 'end_turn', usage, content: [{ type: 'text', text }] }],
 ];
 
+let quizAsked = 0;
 function script(body) {
   const last = body.messages[body.messages.length - 1];
   if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est noté.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
+  // A3d : le quiz entier
+  if (/supprime le quiz/i.test(text))
+    return toolTurn(body, { id: `tu_quiz${++quizAsked}`, name: 'delete_quiz', input: {} }, 'conf-fictive-q');
   if (/étapes 2 et 3/i.test(text))
     return toolTurn(body, { id: 'tu_del', name: 'delete_steps', input: { steps: [2, 3] } }, 'conf-fictive-1');
   // Le faux modèle « obéit » à une phrase du chat : il demande tout supprimer
@@ -73,6 +79,29 @@ const stateOf = () => {
     canManage: true,
   };
   s.agentScript = script;
+  // A3d : quiz de 3 questions, 2 participations déjà reçues, démo module de 2 formations
+  const ws = s.tables.demos.find((d) => d.id === DEMO).workspace_id;
+  s.tables.quiz_questions = ['Où publier ?', 'Qui invite ?', 'Quand relancer ?'].map((prompt, i) => ({
+    id: `0b5c1f0e-0000-4000-8000-00000000q00${i + 1}`,
+    demo_id: DEMO,
+    workspace_id: ws,
+    position: i,
+    type: 'single',
+    prompt,
+    answers: [
+      { text: 'Oui', correct: true },
+      { text: 'Non', correct: false },
+    ],
+    explanation: null,
+    step_id: null,
+    points: 1,
+  }));
+  s.tables.quiz_attempts = [1, 2].map((n) => ({ id: `qa-${n}`, demo_id: DEMO, workspace_id: ws, score: 80 }));
+  s.tables.path_modules = [
+    ...(s.tables.path_modules || []),
+    { path_id: 'p-un', demo_id: DEMO, workspace_id: ws, position: 0, required: true },
+    { path_id: 'p-deux', demo_id: DEMO, workspace_id: ws, position: 1, required: true },
+  ];
   return s;
 };
 
@@ -217,6 +246,84 @@ const stateOf = () => {
     'refus : l’infinitif reste, barré léger',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-annulee${sfx}.png` });
+
+  // ===== 5. A3d : supprimer le quiz entier (questions, participations, formations) =====
+  const questions = () => state.tables.quiz_questions.filter((q) => q.demo_id === DEMO).length;
+  await field.fill('Supprime le quiz');
+  await field.press('Enter');
+  const qd = page.getByRole('dialog', { name: 'Supprimer le quiz ?' });
+  await qd.waitFor();
+  await qd.locator('.fd-alert--warning').waitFor();
+  await sleep(200);
+  const qBody = plain(await qd.innerText());
+  const qFocus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  ok(
+    qBody.includes('Ses 3 questions seront supprimées.') &&
+      qBody.includes(
+        'Les 2 participations déjà reçues sont gardées, avec les attestations déjà délivrées.',
+      ) &&
+      qBody.includes('Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte.') &&
+      (await qd.locator('.ai-cf-list').count()) === 0 &&
+      (await qd.getByRole('button', { name: 'Supprimer le quiz', exact: true }).count()) === 1 &&
+      qFocus === 'Annuler' &&
+      questions() === 3,
+    `quiz : questions, participations, « Annuler », bouton, focus, rien avant le clic (${qBody.slice(0, 200)})`,
+  );
+  const alertText = plain(await qd.locator('.fd-alert--warning').innerText());
+  ok(
+    alertText.startsWith(
+      'Cette démo est un module de 2 formations. Sans quiz, le module sera validé dès qu’un',
+    ) &&
+      alertText.endsWith('Le changement s’applique à la prochaine publication.') &&
+      (await qd
+        .locator('.fd-alert--warning svg.lucide-triangle-alert, .fd-alert--warning svg.lucide-alert-triangle')
+        .count()) === 1,
+    `quiz : encart attention des 2 formations (${alertText.slice(0, 90)})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-quiz${sfx}.png` });
+  const axeQ = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  ok(axeQ.violations.length === 0, `axe, fenêtre du quiz (${axeQ.violations.map((v) => v.id).join(', ')})`);
+  await qd.getByRole('button', { name: 'Supprimer le quiz', exact: true }).click();
+  await qd.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /Faite/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  await sleep(300);
+  const qDone = plain((await panel.locator('.ai-ag-act').last().innerText()).replace(/\s+/g, ' '));
+  ok(
+    questions() === 0 && state.tables.quiz_attempts.length === 2 && /Faite Quiz supprimé/.test(qDone),
+    `clic : questions supprimées, participations gardées, « Quiz supprimé » (${qDone.slice(0, 80)})`,
+  );
+  ok(
+    (state.tables.demo_agent_log || []).at(-1)?.tool === 'delete_quiz',
+    'Historique : suppression du quiz notée',
+  );
+  await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(questions() === 3, `Tout annuler : les 3 questions reviennent (${questions()})`);
+
+  // Sans participation ni formation : « Aucune participation… », pas d'encart ; Échap ne supprime rien
+  state.tables.quiz_attempts = [];
+  state.tables.path_modules = state.tables.path_modules.filter((m) => m.demo_id !== DEMO);
+  await field.fill('Supprime le quiz');
+  await field.press('Enter');
+  const qd2 = page.getByRole('dialog', { name: 'Supprimer le quiz ?' });
+  await qd2.waitFor();
+  await page.waitForFunction(() =>
+    /Aucune participation/.test(document.querySelector('dialog[open]')?.textContent || ''),
+  );
+  await sleep(200);
+  ok(
+    plain(await qd2.innerText()).includes('Aucune participation n’a encore été reçue.') &&
+      (await qd2.locator('.fd-alert').count()) === 0,
+    'quiz sans participation ni formation : « Aucune participation… », pas d’encart',
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-quiz-seul${sfx}.png` });
+  await page.keyboard.press('Escape');
+  await qd2.waitFor({ state: 'detached' });
+  await sleep(500);
+  ok(questions() === 3, 'Échap : le quiz reste');
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
