@@ -165,7 +165,18 @@ const htmlPage = `<!doctype html><html><head><meta charset="utf-8"><title>Rappor
               tipText: tip?.innerText ?? '',
               tipClass: tip?.className ?? '',
               controls: box(document.querySelector('.p-controls')),
-              text: document.querySelector('#p-main').innerText,
+              // Texte visible seulement : l'annonce d'étape (LECT-01 §9, .sr-only dans main) est relevée à part
+              text: (() => {
+                const main = document.querySelector('#p-main').cloneNode(true);
+                main.querySelectorAll('.sr-only').forEach((el) => el.remove());
+                document.body.append(main);
+                main.style.cssText = 'position:absolute;left:-99999px';
+                const t = main.innerText;
+                main.remove();
+                return t;
+              })(),
+              live:
+                document.querySelector('#p-main [aria-live="polite"][aria-atomic="true"]')?.textContent ?? '',
               scroll: document.documentElement.scrollWidth - innerWidth,
             };
           },
@@ -202,6 +213,10 @@ const htmlPage = `<!doctype html><html><head><meta charset="utf-8"><title>Rappor
           (await player.locator('.p-html-bar, .p-html-zones, .p-html-title').count()) === 0 &&
           !/Zones cliquables|Étape 2 sur/.test(page.text),
         `${tag}, étape 2 : ni bulle de guide, ni rangée du Sandbox (titre, « Zones cliquables », « Suivant » à part)`,
+      );
+      ok(
+        /Étape 2 sur 3/.test(page.live.replace(/[\u00a0\u202f]/g, ' ')),
+        `${tag}, étape 2 : annonce d’étape dans main, masquée à l’écran (« ${page.live} »)`,
       );
       if (width === 390) {
         ok(
