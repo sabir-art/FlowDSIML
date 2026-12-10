@@ -36,7 +36,7 @@ Le ton s'adapte au moment :
 
 ### 2.2 Anglais
 - **Sentence case** partout (« Share demo », « Plans & billing » : l'esperluette est acceptée dans la navigation uniquement).
-- Contractions autorisées (« don't », « you'll »), ton naturel.
+- **Contractions** (règle EN-01 du 10/12) : à employer dans les messages, aides, états, toasts et boutons (« couldn’t », « doesn’t », « isn’t »), avec l'apostrophe typographique ’. **Forme pleine** seulement pour insister sur l'irréversible (« This cannot be undone. »). Pas de « please », « sorry » ni « oops ».
 - Orthographe **britannique** (colour, behaviour, analyse, organisation), règle du projet. Correction du 09/12 : le guide disait « américaine », alors que les textes de l'app sont en britannique.
 - Nombres et dates via `Intl` (`en-US`) : « 4,812 », « Nov 17, 2026 ».
   - **Décision du chef du 09/12** : passage en `en-GB` (« 4,812 », « 17 Nov 2026 »), par cohérence avec l'anglais britannique. Ce sera un petit lot à part, **après ERR-01**. D'ici là, `en-US` reste en place.
