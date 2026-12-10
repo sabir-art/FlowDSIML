@@ -218,6 +218,18 @@ visible de l'ancien Sandbox. Rien de visible n'avait changé ; l'e2e n'avait pas
 contrôle que l'annonce « Étape 2 sur 3 » est bien dans main. Les autres e2e qui lisent `#p-main` (`a11y-clavier`)
 passent.
 
+## Correctif 12 : `controles-natifs`, « Centre de formation (réglages) : menu : axe color-contrast » (part 1)
+
+**Symptôme.** Une fois, sur la CI de branche de 65ae8bd2 ; la même part était verte sur le commit d'avant
+(636345b9), et le lot ne touchait ni le Centre de formation ni ses menus. Non reproduit en local.
+
+**Cause.** Le test lançait axe juste après le clic qui ouvre le menu. Or le menu s'ouvre en fondu (MOTION-01 §3,
+`fd-pop-in`, 200 ms, opacité) : sur une machine de CI lente, axe pouvait mesurer le texte encore à demi transparent,
+donc un contraste trop faible. Les listes (Select) attendaient déjà la fin de leur animation ; le menu, non.
+
+**Correctif.** Le test attend que le menu soit affiché puis la fin de ses animations (`settled`, la même attente que
+pour les listes) avant de lancer axe. Aucun délai allongé, aucune règle d'axe désactivée.
+
 ## Les trois tests déjà corrigés par le dev
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
