@@ -449,3 +449,13 @@
     grid-row: auto;
   }
 }
+/* Export MP4 : son d'une étape illisible, vidéo livrée avec cet avertissement (décision UX du 10/12) */
+.exp-audio-warn > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fd-space-2);
+}
+.exp-audio-warn p {
+  margin: 0;
+}

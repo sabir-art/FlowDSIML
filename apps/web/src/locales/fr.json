@@ -4648,7 +4648,10 @@
     "bubbles": "Bulles sur les captures",
     "bubblesHelp": "Texte de chaque étape dans sa bulle, comme dans le lecteur",
     "bubblesLocked": "Sans captures, pas de bulles",
-    "backToShare": "Partager"
+    "backToShare": "Partager",
+    "warnAudioMp4_one": "Le son de l’étape {{steps}} n’a pas pu être lu : elle est muette dans la vidéo. Réessayez, ou remplacez la vidéo de cette étape.",
+    "warnAudioMp4_other": "Le son des étapes {{steps}} n’a pas pu être lu : elles sont muettes dans la vidéo. Réessayez, ou remplacez la vidéo de ces étapes.",
+    "retryMp4": "Réessayer l’export"
   },
   "onb": {
     "panelTitle": "Prise en main",

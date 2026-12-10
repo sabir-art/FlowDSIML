@@ -4648,7 +4648,10 @@
     "bubbles": "Bubbles on screenshots",
     "bubblesHelp": "Each step’s text in its bubble, as in the player",
     "bubblesLocked": "No screenshots, no bubbles",
-    "backToShare": "Share"
+    "backToShare": "Share",
+    "warnAudioMp4_one": "The sound for step {{steps}} couldn’t be read, so it’s silent in the video. Try again, or replace this step’s video.",
+    "warnAudioMp4_other": "The sound for steps {{steps}} couldn’t be read, so they’re silent in the video. Try again, or replace these steps’ videos.",
+    "retryMp4": "Try the export again"
   },
   "onb": {
     "panelTitle": "Getting started",
