@@ -587,6 +587,9 @@ jobs:
       - name: Erreurs de chargement (ERR-01 lot 2, Utilisation, Apprenants, éditeur à 390 px, conseil du webhook ; 1 440 et 390 px)
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/erreurs-chargement-2.e2e.cjs && WIDTH=390 node e2e/erreurs-chargement-2.e2e.cjs
+      - name: Dates en anglais britannique (en-GB, interface en anglais avec navigateur en-US, contre-épreuve en français)
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: cd apps/web && node e2e/dates-en-gb.e2e.cjs
       - name: L45 espacements (E1 à E21)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/l45-espacements.e2e.cjs
