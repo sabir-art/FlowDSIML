@@ -75,7 +75,15 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
     const rows = [{ id: 'm1', name: 'Écran CRM.png', width: 1280, height: 800, path: 'ws/m1.png' }];
     expect(parse(runReadTool('list_media', {}, { ...demo, media: () => rows }))).toEqual({
       images: [{ id: 'm1', name: 'Écran CRM.png', width: 1280, height: 800 }],
+      fonts: [],
     });
+    // A3d : polices importées, identifiant, nom et date d'import seulement (jamais le chemin)
+    const fonts = [
+      { id: 'f1', name: 'Marque.woff2', path: 'ws/f1.woff2', created_at: '2026-12-03T10:00:00Z' },
+    ];
+    expect(
+      parse(runReadTool('list_media', {}, { ...demo, media: () => rows, fonts: () => fonts })).fonts,
+    ).toEqual([{ id: 'f1', name: 'Marque.woff2', imported: '2026-12-03' }]);
     expect(runReadTool('list_media', {}, { ...demo, media: () => null }).isError).toBe(true);
   });
 

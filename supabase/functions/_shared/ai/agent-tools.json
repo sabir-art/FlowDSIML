@@ -895,7 +895,7 @@
       "zone": "editor.media",
       "base": "L",
       "status": "ready",
-      "description": "Images de la médiathèque de l’espace (identifiant, nom, taille en pixels, date d’import), sans adresse de fichier. Lecture seule.",
+      "description": "Images et polices importées de la médiathèque de l’espace (identifiant, nom, taille en pixels pour les images, date d’import), sans adresse de fichier. Lecture seule.",
       "input_schema": {
         "type": "object",
         "properties": {},
@@ -1700,7 +1700,7 @@
       "zone": "editor.design",
       "base": "M",
       "status": "ready",
-      "description": "Thème de cette démo seulement : 6 couleurs (#rrggbb ; un contraste trop faible est corrigé avant d’appliquer), police, arrondis des bulles et des boutons, fond dégradé, cadre du navigateur, logo (image déjà dans la médiathèque, identifiant donné par list_media).",
+      "description": "Thème de cette démo seulement : 6 couleurs (#rrggbb ; un contraste trop faible est corrigé avant d’appliquer), police (de l’onglet Design ou importée dans la médiathèque), arrondis des bulles et des boutons, fond dégradé, cadre du navigateur, logo (image déjà dans la médiathèque, identifiant donné par list_media).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1745,6 +1745,11 @@
               "Helvetica Neue",
               "Courier New"
             ]
+          },
+          "fontMedia": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "police importée de la médiathèque (list_media, fonts) ; pas avec font"
           },
           "radius": {
             "type": "integer",
