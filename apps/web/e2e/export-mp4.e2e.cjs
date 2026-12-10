@@ -314,6 +314,12 @@ function failAudio() {
       await p.evaluate(() => !document.activeElement?.closest('.exp-audio-warn')),
       'le focus ne va pas sur l’encart',
     );
+    const onTitle = () =>
+      p.evaluate(() => {
+        const a = document.activeElement;
+        return a?.tagName === 'H2' && /Vidéo prête/.test(a.textContent || '') ? 'titre' : String(a?.tagName);
+      });
+    ok((await onTitle()) === 'titre', `focus sur le titre « Vidéo prête » (${await onTitle()})`);
     ok((await dlg.locator('.exp-file').count()) === 2, 'la vidéo est livrée (fichiers .mp4 et .vtt)');
     const axe = (
       await new AxeBuilder({ page: p })
@@ -330,6 +336,11 @@ function failAudio() {
     await p.waitForSelector('.exp-progress [role="progressbar"]');
     ok(true, 'Réessayer relance l’export');
     await run(['st-video', 'st-video-2']);
+    // Recette UX : le bouton disparaît pendant l'export ; à la fin, le focus revient au titre
+    ok(
+      (await onTitle()) === 'titre',
+      `après Réessayer : focus sur le titre « Vidéo prête » (${await onTitle()})`,
+    );
     ok(
       sp(await warn.locator('p').textContent()) ===
         'Le son des étapes 2 et 3 n’a pas pu être lu : elles sont muettes dans la vidéo. Réessayez, ou remplacez la vidéo de ces étapes.',
