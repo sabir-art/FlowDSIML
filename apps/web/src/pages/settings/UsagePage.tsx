@@ -9,6 +9,7 @@ import { useAiStatus } from '../../lib/ai';
 import { supportHref } from '../../lib/support';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
+import { LoadError } from '../../components/Skeleton';
 import { SettingsShell } from './SettingsShell';
 
 interface Usage {
@@ -37,6 +38,8 @@ interface Row {
 }
 
 const MB = 1024 * 1024;
+/** ERR-01 n° 4 : « Chargement… » ne dure jamais plus de 10 s ; au-delà, LoadError. */
+const USAGE_MAX_MS = 10_000;
 
 /**
  * L48-A §6 : Paramètres > Espace > Utilisation (remplace « Plans et facturation », décision du client du
@@ -48,24 +51,54 @@ export function UsagePage() {
   const { t, i18n } = useTranslation();
   const { current, can } = useWorkspace();
   const [usage, setUsage] = useState<Usage | null>(null);
-  const { status: ai } = useAiStatus(current?.id);
+  const { status: ai, error: aiError, reload: reloadAi } = useAiStatus(current?.id);
   // E-mails P1 (spec §2) : budget d'envoi commun de l'app, lu par les admins
   const [emails, setEmails] = useState<{ sent: number; cap: number } | null>(null);
   const admin = can('members.invite');
+  // ERR-01 n° 4 : lecture en échec ou trop lente (10 s). Les quotas du mois viennent du statut IA : sans lui,
+  // les lignes afficheraient 0, donc la page attend les deux lectures
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const loaded = !!usage && !!ai;
 
   useEffect(() => {
     if (!current) return;
-    void workspaceUsage(current.id).then(({ data }) => setUsage(data as unknown as Usage));
+    let live = true;
+    void workspaceUsage(current.id).then(({ data, error }) => {
+      if (!live) return;
+      if (error || !data) return setFailed(true);
+      setUsage(data as unknown as Usage);
+    });
+    // Sans réponse, la ligne des e-mails est absente : jamais « 0 » par défaut
     if (admin)
-      void emailBudgetToday(current.id).then(({ data }) =>
-        setEmails(data as { sent: number; cap: number } | null),
+      void emailBudgetToday(current.id).then(
+        ({ data, error }) => live && !error && setEmails(data as { sent: number; cap: number } | null),
       );
-  }, [current, admin]);
+    return () => {
+      live = false;
+    };
+  }, [current, admin, attempt]);
+  useEffect(() => {
+    if (loaded) return;
+    const timer = window.setTimeout(() => setFailed(true), USAGE_MAX_MS);
+    return () => window.clearTimeout(timer);
+  }, [loaded, attempt]);
+  // LoadError reste affiché jusqu'à la réponse : le contenu le remplace à son arrivée (focus, ERR-01)
+  const retry = () => {
+    setAttempt((n) => n + 1);
+    if (!ai) void reloadAi();
+  };
 
-  if (!current || !usage) return <Loading />;
+  if (current && !loaded && (failed || aiError))
+    return (
+      <SettingsShell legacy={false}>
+        <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={retry} />
+      </SettingsShell>
+    );
+  if (!current || !usage || !ai) return <Loading />;
   const ask = supportHref(current.settings, t('usage.askSubject', { workspace: current.name }));
   const num = (n: number) => formatNumber(Math.round(n));
-  const month = ai?.renewsOn
+  const month = ai.renewsOn
     ? new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(new Date(ai.renewsOn))
     : null;
   const reset = month ? t('usage.resetOn', { month }) : '';
@@ -87,16 +120,16 @@ export function UsagePage() {
   const rows: Row[] = [
     {
       key: 'ai',
-      used: ai?.used ?? 0,
-      limit: ai?.quota ?? null,
+      used: ai.used,
+      limit: ai.quota,
       value:
-        ai?.quota != null
+        ai.quota != null
           ? t('usage.requests', { used: num(ai.used), limit: num(ai.quota), count: ai.quota })
-          : t('usage.unlimitedValue', { used: num(ai?.used ?? 0) }),
+          : t('usage.unlimitedValue', { used: num(ai.used) }),
       blocked: t('usage.blocked.ai'),
     },
-    audio('tts', ai?.ttsUsed, ai?.ttsQuota ?? null),
-    audio('stt', ai?.sttUsed, ai?.sttQuota ?? null),
+    audio('tts', ai.ttsUsed, ai.ttsQuota ?? null),
+    audio('stt', ai.sttUsed, ai.sttQuota ?? null),
     {
       key: 'storage',
       note: t('usage.storageDetail', {
