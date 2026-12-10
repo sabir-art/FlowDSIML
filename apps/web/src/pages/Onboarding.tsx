@@ -509,9 +509,12 @@ export function Onboarding() {
         <input
           ref={startFile}
           type="file"
+          // Comme FileDropzone : caché à l'écran (sr-only, jamais display: none), ouvert par la ligne « Importer des images »
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
           accept={IMAGE_ACCEPT}
           multiple
-          hidden
           onChange={(e) => {
             pickFiles([...(e.target.files ?? [])]);
             e.target.value = '';
