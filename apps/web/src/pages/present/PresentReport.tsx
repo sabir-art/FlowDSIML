@@ -9,6 +9,7 @@ import { Flag, History } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { reportsOf } from './api';
 import { clock, minSec, verdictOf } from './present';
+import { intlLocale } from '@flowdsiml/core';
 
 export interface PresentReportRow {
   id: string;
@@ -38,7 +39,7 @@ const mss = (s: number) => clock(s).replace(/^0(\d):/, '$1:');
 
 function useWhen() {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR';
+  const locale = intlLocale(i18n.language);
   return (iso: string) => {
     const d = new Date(iso);
     const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(d);

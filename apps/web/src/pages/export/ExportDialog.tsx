@@ -63,6 +63,7 @@ import { unit } from '../../lib/format';
 import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
 import { type Fmt } from './exportTypes';
 import { Options } from './ExportOptions';
+import { intlLocale } from '@flowdsiml/core';
 
 /** L25-12 : fichiers prêts (vidéo et sous-titres). */
 interface ReadyFile {
@@ -259,7 +260,7 @@ export function ExportDialog({
         fonts,
         orientation: opts.orientation,
         title: demo.title,
-        lang: demo.lang ?? (i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR'),
+        lang: demo.lang ?? intlLocale(i18n.language),
         author: demo.workspace,
         image: async (i) => imgs.get(i) ?? null,
         logo,
@@ -428,7 +429,7 @@ export function ExportDialog({
         fmt: 'gif',
         name,
         meta: [
-          t('export.seconds', { n: gifDuration(total, o.seconds).toLocaleString(i18n.language) }),
+          t('export.seconds', { n: gifDuration(total, o.seconds).toLocaleString(intlLocale(i18n.language)) }),
           formatSize(bytes.byteLength, i18n.language),
           `${w} × ${unit(h, 'px')}`,
         ].join(' · '),
@@ -449,7 +450,9 @@ export function ExportDialog({
         kind: 'error',
         fmt: 'mp4',
         message: t('export.errTooLong', { max: MP4_MAX_SECONDS / 60 }),
-        detail: t('export.errTooLongDetail', { n: mp4Duration(o, demo.steps).toLocaleString(i18n.language) }),
+        detail: t('export.errTooLongDetail', {
+          n: mp4Duration(o, demo.steps).toLocaleString(intlLocale(i18n.language)),
+        }),
         fallback: false,
       });
       return;
@@ -535,8 +538,8 @@ export function ExportDialog({
           type: 'video/mp4',
           bytes,
           meta: [
-            t('export.seconds', { n: mp4Duration(o, steps).toLocaleString(i18n.language) }),
-            `${fmtx.w.toLocaleString(i18n.language)} × ${fmtx.h.toLocaleString(i18n.language)}`,
+            t('export.seconds', { n: mp4Duration(o, steps).toLocaleString(intlLocale(i18n.language)) }),
+            `${fmtx.w.toLocaleString(intlLocale(i18n.language))} × ${fmtx.h.toLocaleString(intlLocale(i18n.language))}`,
             formatSize(bytes.byteLength, i18n.language),
           ].join(' · '),
         },

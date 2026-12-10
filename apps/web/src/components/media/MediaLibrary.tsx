@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FileType, Images, Search, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button, Modal } from '@flowdsiml/ui';
-import { foldText } from '@flowdsiml/core';
+import { foldText, intlLocale } from '@flowdsiml/core';
 import { FileDropzone } from '../FileDropzone';
 import { QuotaDialog } from '../QuotaDialog';
 import { mediaPublicUrl } from './api';
@@ -17,8 +17,9 @@ export { MEDIA_QUOTA, type MediaFile } from './useMedia';
 export const mediaUrl = (path: string) => mediaPublicUrl(path);
 
 /** L18-03 : taille réelle lisible, en Ko sous 1 Mo, sinon en Mo à une décimale. */
-export const sizeLabel = (n: number, locale: string) => {
-  const fr = locale.startsWith('fr');
+export const sizeLabel = (n: number, lang: string) => {
+  const locale = intlLocale(lang);
+  const fr = locale === 'fr-FR';
   return n < 1024 * 1024
     ? `${Math.max(n > 0 ? 1 : 0, Math.round(n / 1024)).toLocaleString(locale)}${fr ? '\u00a0Ko' : '\u202fKB'}`
     : `${(n / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })}${fr ? '\u00a0Mo' : '\u202fMB'}`;

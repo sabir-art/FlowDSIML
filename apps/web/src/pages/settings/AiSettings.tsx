@@ -18,6 +18,7 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { Sk } from '../../components/Skeleton';
 import { AiModelsSection } from './AiModelsSection';
 import '../../assistant/ai.css';
+import { intlLocale } from '@flowdsiml/core';
 
 /** Fonctions à venir, listées sous les cases (§2) : toujours désactivées, mention « Bientôt ». */
 const SOON = [{ k: 'images' }] as const;
@@ -64,7 +65,9 @@ export function AiSettings() {
 
   const date = (iso: string | null) =>
     iso
-      ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso))
+      ? new Intl.DateTimeFormat(intlLocale(i18n.language), { dateStyle: 'long', timeZone: 'UTC' }).format(
+          new Date(iso),
+        )
       : '';
 
   const meter = (labelId: string, used: number, quota: number) => (

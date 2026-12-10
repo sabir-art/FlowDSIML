@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionTitle } from '../../../components/inspector/Inspector';
+import { intlLocale } from '@flowdsiml/core';
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -77,7 +78,8 @@ export function PctField({
   onValue: (v: number) => void;
 }) {
   const { i18n } = useTranslation();
-  const fmt = (v: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(v);
+  const fmt = (v: number) =>
+    new Intl.NumberFormat(intlLocale(i18n.language), { maximumFractionDigits: 1 }).format(v);
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? fmt(value);
   const parse = (s: string) => Number(s.replace(/[\s\u00a0\u00a0%]/g, '').replace(',', '.'));

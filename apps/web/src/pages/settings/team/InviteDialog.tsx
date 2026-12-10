@@ -2,7 +2,7 @@ import { CopyField } from '../../../components/CopyField';
 import { CircleAlert, CircleCheck, Info, MailCheck, UserPlus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Role } from '@flowdsiml/core';
+import { type Role, intlLocale } from '@flowdsiml/core';
 import type { WorkspaceRole } from '@flowdsiml/supabase-types';
 import { createInvitations, inviteQuota } from './api';
 import { check, useAction } from '../../../lib/useAction';
@@ -49,7 +49,10 @@ export function InviteDialog({
   }, [current]);
   const limited = !!quota && quota.left <= 0;
   const nextAt = quota?.next_at
-    ? new Date(quota.next_at).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
+    ? new Date(quota.next_at).toLocaleTimeString(intlLocale(i18n.language), {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     : '';
   // Le texte en cours compte aussi : rien de tapé n'est perdu à l'envoi
   const list = [...new Set([...emails, ...splitEmails(draft)])];

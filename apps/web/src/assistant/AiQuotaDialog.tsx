@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { QuotaDialog } from '../components/QuotaDialog';
 import { formatNumber } from '../lib/format';
 import { aiBlock, audioLeft, quotaRenewal, type AiFeature, type AiStatus } from '../lib/ai';
+import { intlLocale } from '@flowdsiml/core';
 
 /**
  * L48-B §5 : quota mensuel de l'Assistance IA épuisé (requêtes, voix de synthèse ou sous-titres). L'entrée
@@ -37,7 +38,7 @@ export function AiQuotaDialog({
           used: num((key === 'tts' ? (status.ttsUsed ?? 0) : (status.sttUsed ?? 0)) / 60),
           limit: num((key === 'tts' ? (status.ttsQuota ?? 0) : (status.sttQuota ?? 0)) / 60),
         });
-  const month = new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(
+  const month = new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long' }).format(
     quotaRenewal(status.renewsOn),
   );
   return (

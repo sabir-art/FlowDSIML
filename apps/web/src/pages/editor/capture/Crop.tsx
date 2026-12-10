@@ -13,6 +13,7 @@ import type { StepRow } from '../types';
 import { FULL_CROP, RATIOS, applyCrop, ratioLabel, sameSize, type CropRatio } from './crop';
 import { Link2, RotateCcw, Unlink2 } from 'lucide-react';
 import { Preview, SectionTitle } from '../../../components/inspector/Inspector';
+import { intlLocale } from '@flowdsiml/core';
 
 /** L25-02 : brouillon du recadrage, partagé entre le canevas et le panneau. */
 export type CropDraft = { rect: CropRect; ratio: CropRatio; scope: 'step' | 'all' };
@@ -84,7 +85,7 @@ export function CropCanvas({
   const r = draft.rect;
   const pw = Math.round(r.w * W);
   const ph = Math.round(r.h * H);
-  const nf = (n: number) => n.toLocaleString(i18n.language);
+  const nf = (n: number) => n.toLocaleString(intlLocale(i18n.language));
   const label = `${nf(pw)} × ${nf(ph)}${ratioLabel(pw, ph) ? ` · ${ratioLabel(pw, ph)}` : ''}`;
 
   const rel = (e: { clientX: number; clientY: number }) => {
@@ -206,7 +207,7 @@ export function CropPanel({
   const others = editor.steps.filter((s) => s.kind === 'image' && s.image_path).length - same.length;
   const pw = Math.round(draft.rect.w * W);
   const ph = Math.round(draft.rect.h * H);
-  const nf = (n: number) => n.toLocaleString(i18n.language);
+  const nf = (n: number) => n.toLocaleString(intlLocale(i18n.language));
   const setSize = (w: number, h: number) => {
     const rw = clamp(w / W, MIN, 1 - draft.rect.x);
     const rh = clamp(h / H, MIN, 1 - draft.rect.y);

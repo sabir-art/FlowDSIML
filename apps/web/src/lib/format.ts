@@ -1,7 +1,8 @@
 import i18n from '../i18n';
+import { intlLocale } from '@flowdsiml/core';
 
 /** Formats localisés (Intl) selon la langue courante de l'interface. */
-const locale = () => (i18n.language === 'en' ? 'en-GB' : 'fr-FR');
+const locale = () => intlLocale(i18n.language);
 
 /**
  * NUM-01 : une valeur et son unité, séparées par une espace insécable (« 320 ms », « 1 280 px »,

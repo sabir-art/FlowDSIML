@@ -32,6 +32,7 @@ import {
   type RunGroup,
 } from './historyModel';
 import './history.css';
+import { intlLocale } from '@flowdsiml/core';
 
 /**
  * AGENT-01 · Historique de la démo (spec docs/ux/specs/agent-01-historique.md, maquette historique.html) : panneau
@@ -85,7 +86,7 @@ export function HistoryPanel({
   const dayTitle = (day: string) =>
     day === 'today' || day === 'yesterday'
       ? t(`history.${day}`)
-      : new Date(`${day}T12:00:00`).toLocaleDateString(i18n.language, {
+      : new Date(`${day}T12:00:00`).toLocaleDateString(intlLocale(i18n.language), {
           day: 'numeric',
           month: 'short',
           ...(day.startsWith(String(now.getFullYear())) ? {} : { year: 'numeric' }),

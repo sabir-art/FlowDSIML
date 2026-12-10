@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
-import { FONT_WEIGHTS, type HtmlStyle } from '@flowdsiml/core';
+import { FONT_WEIGHTS, type HtmlStyle, intlLocale } from '@flowdsiml/core';
 import type { MultiEl } from '@flowdsiml/player-core';
 import { contrastRatio } from '../../../lib/contrast';
 import type { DemoEditor } from '../useDemoEditor';
@@ -58,7 +58,7 @@ export function StyleFields({
   const n = htmlSteps(editor).length;
   const short = commonShort(els);
   const ratio = patch.color ? weakestContrast(patch.color, els) : null;
-  const fmt = (r: number) => r.toLocaleString(i18n.language, { maximumFractionDigits: 1 });
+  const fmt = (r: number) => r.toLocaleString(intlLocale(i18n.language), { maximumFractionDigits: 1 });
 
   function apply() {
     if (readOnly || empty) return;

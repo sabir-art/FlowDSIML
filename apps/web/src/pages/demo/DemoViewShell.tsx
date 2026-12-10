@@ -21,6 +21,7 @@ import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';
 import './demo-views.css';
 import { SkipLink } from '../../components/SkipLink';
+import { intlLocale } from '@flowdsiml/core';
 
 export type DemoView = 'analytics' | 'leads' | 'visitors';
 export type DemoViewContext = { demo: Tables<'demos'>; view: DemoView };
@@ -77,7 +78,7 @@ export function DemoViewShell() {
   const state = published
     ? publishedAt
       ? t('demoViews.publishedOn', {
-          date: new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' }).format(
+          date: new Intl.DateTimeFormat(intlLocale(i18n.language), { day: 'numeric', month: 'short' }).format(
             new Date(publishedAt),
           ),
         })

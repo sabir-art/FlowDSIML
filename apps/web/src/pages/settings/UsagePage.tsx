@@ -11,6 +11,7 @@ import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
 import { LoadError } from '../../components/Skeleton';
 import { SettingsShell } from './SettingsShell';
+import { intlLocale } from '@flowdsiml/core';
 
 interface Usage {
   limits: {
@@ -99,7 +100,7 @@ export function UsagePage() {
   const ask = supportHref(current.settings, t('usage.askSubject', { workspace: current.name }));
   const num = (n: number) => formatNumber(Math.round(n));
   const month = ai.renewsOn
-    ? new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(new Date(ai.renewsOn))
+    ? new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long' }).format(new Date(ai.renewsOn))
     : null;
   const reset = month ? t('usage.resetOn', { month }) : '';
   const l = usage.limits;
