@@ -2273,6 +2273,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Exécution : la même suppression que `delete_questions`, sur toutes les questions (même annulation pendant la
   session). Les participations (`quiz_attempts`) et les réglages du quiz ne sont pas touchés.
 - Fenêtre : pas de liste des questions (le nombre est dans la première phrase). Forme au singulier ajoutée :
-  « Sa question sera supprimée. » / “Its question will be deleted.” (la spec ne donne que le pluriel).
+  « Sa seule question sera supprimée. » / “Its only question will be deleted.” (texte de l’UX, spec 82177119).
 - Formations : nombre de lignes de `path_modules` de la démo ; encart attention seulement s'il y en a au moins une.
 - Ligne de la carte : « Quiz supprimé », sans cible devant (le libellé la dit déjà).
