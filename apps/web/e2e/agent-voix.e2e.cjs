@@ -5,7 +5,10 @@
  *  - après le clic : « 1 sur 2 · environ … » pendant la génération, puis « Écouter l’étape 1 · 38 s de voix générées »,
  *    voix en place avec le repère IA ; « Tout annuler » remet l'ancien audio ;
  *  - quota insuffisant : encart en danger, bouton désactivé ; Échap : « Annulée par vous », rien de généré ;
- *  - échec du service : « Voix off non générée » et « Rien n’a été décompté. ».
+ *  - échec du service : « Voix off non générée » et « Rien n’a été décompté. » ;
+ *  - A3d, suppression (spec du 10/12) : fenêtre « Supprimer la voix off de l’étape 2 ? » (script gardé, « Annuler »
+ *    pendant 30 jours, secondes non rendues), audio retiré sans toucher au stockage, « Tout annuler » le remet ;
+ *    2 étapes : titre au pluriel et liste, Échap ne supprime rien.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
 const { chromium } = require('playwright');
@@ -40,6 +43,19 @@ function script(body) {
   const last = body.messages[body.messages.length - 1];
   if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est noté.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
+  // A3d : suppression de la voix off (étape 2, ou étapes 1 et 2)
+  if (/supprime/i.test(text)) {
+    asked += 1;
+    return toolTurn(
+      body,
+      {
+        id: `tu_vd${asked}`,
+        name: 'delete_voice',
+        input: { steps: /1 et 2/.test(text) ? ['1', '2'] : ['2'] },
+      },
+      `conf-vd${asked}`,
+    );
+  }
   if (/voix off/i.test(text)) {
     asked += 1;
     return toolTurn(
@@ -239,6 +255,113 @@ function script(body) {
     `échec : « Voix off non générée », « Rien n’a été décompté. » (${failed.slice(0, 140)})`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-voix-echec${sfx}.png` });
+
+  // ===== 6. A3d : supprimer la voix off (suppression douce, « Annuler » la remet) =====
+  state.aiFail = false;
+  const removedBefore = removed.length;
+  await field.fill('Supprime la voix off de l’étape 2');
+  await field.press('Enter');
+  const del = page.getByRole('dialog', { name: 'Supprimer la voix off de l’étape 2 ?' });
+  await del.waitFor();
+  await sleep(200);
+  const delBody = plain(await del.innerText());
+  const delFocus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  const delBtn = del.getByRole('button', { name: 'Supprimer la voix off', exact: true });
+  ok(
+    delBody.includes('Les scripts sont gardés : seul l’audio est retiré, avec ses sous-titres générés.') &&
+      delBody.includes(
+        'Vous pourrez le rétablir avec « Annuler » pendant 30 jours, sans nouveau décompte.',
+      ) &&
+      delBody.includes('Les secondes déjà utilisées ce mois-ci ne sont pas rendues.') &&
+      (await del.locator('.ai-cf-list').count()) === 0 &&
+      (await delBtn.count()) === 1 &&
+      delFocus === 'Annuler' &&
+      stepRow(1).voice_path === 'ws/ancien-audio.mp3',
+    `suppression : titre, 3 phrases, pas de liste pour 1 étape, focus sur « Annuler », rien avant le clic (${delBody.slice(0, 220)})`,
+  );
+  ok(
+    await page.evaluate(() =>
+      /muted/.test(
+        [...document.querySelectorAll('dialog[open] p')].find((x) =>
+          /secondes déjà utilisées/.test(x.textContent),
+        )?.className || '',
+      ),
+    ),
+    'suppression : la phrase des secondes est atténuée',
+  );
+  ok(
+    /À confirmer Étape 2 · Supprimer la voix off/.test(await lastRow()),
+    `ligne à l’infinitif (${(await lastRow()).slice(0, 80)})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-voix-supprimer${sfx}.png` });
+  const axeDel = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  ok(
+    axeDel.violations.length === 0,
+    `axe, fenêtre de suppression (${axeDel.violations.map((v) => v.id).join(', ')})`,
+  );
+  const calls1 = state.agentCalls.length;
+  await delBtn.click();
+  await del.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /Faite/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  await sleep(400);
+  const delDone = await lastRow();
+  const delNext = state.agentCalls[calls1];
+  ok(
+    stepRow(1).voice_path === null &&
+      stepRow(1).voice_duration_ms === null &&
+      stepRow(1).voice_transcript.startsWith('Cliquez sur') &&
+      /Faite Étape 2 · Voix off supprimée/.test(delDone) &&
+      delNext?.confirms?.[0]?.id === 'tu_vd4' &&
+      plain(delNext.confirms[0].label) === 'Supprimer la voix off',
+    `clic : audio retiré, script gardé, ligne « Voix off supprimée », clic rendu au serveur (${delDone.slice(0, 90)})`,
+  );
+  ok(removed.length === removedBefore, 'suppression douce : aucun fichier retiré du stockage');
+  const delLog = (state.tables.demo_agent_log || []).at(-1);
+  ok(
+    delLog?.tool === 'delete_voice' && delLog.confirm_label === 'Supprimer la voix off',
+    `Historique : suppression notée avec le libellé accepté (${delLog && delLog.tool})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-voix-supprimee${sfx}.png` });
+  await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(
+    stepRow(1).voice_path === 'ws/ancien-audio.mp3' &&
+      stepRow(1).voice_duration_ms === 7000 &&
+      removed.length === removedBefore,
+    `Tout annuler : l’audio revient, rien n’est retiré du stockage (${stepRow(1).voice_path})`,
+  );
+
+  // Deux étapes : titre au pluriel et liste ; Échap ne supprime rien
+  stepRow(0).voice_path = 'ws/etape-1.mp3';
+  stepRow(0).voice_duration_ms = 5000;
+  await page.reload();
+  await page.waitForSelector('.canvas-frame img');
+  await page.getByRole('button', { name: 'Assistant' }).click();
+  await panel.waitFor();
+  await field.fill('Supprime la voix off des étapes 1 et 2');
+  await field.press('Enter');
+  const del2 = page.getByRole('dialog', { name: 'Supprimer la voix off de 2 étapes ?' });
+  await del2.waitFor();
+  await sleep(200);
+  const items = (await del2.locator('.ai-cf-list li').allInnerTexts()).map(plain);
+  ok(
+    items.length === 2 && /^Étape 1/.test(items[0]) && /^Étape 2/.test(items[1]),
+    `2 étapes : liste (${items.join(' | ')})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-voix-supprimer-2${sfx}.png` });
+  await page.keyboard.press('Escape');
+  await del2.waitFor({ state: 'detached' });
+  await sleep(500);
+  ok(
+    stepRow(0).voice_path === 'ws/etape-1.mp3' &&
+      stepRow(1).voice_path === 'ws/ancien-audio.mp3' &&
+      (await lastRow()).includes('Annulée par vous 2 étapes · Supprimer la voix off') &&
+      (await lastRow()).includes('Rien n’a été supprimé.'),
+    `Échap : rien supprimé, « Annulée par vous » (${(await lastRow()).slice(0, 110)})`,
+  );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
