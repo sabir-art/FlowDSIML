@@ -2180,3 +2180,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Canevas HTML de l'éditeur** : « Réessayer » (`ai.retry`) relance la lecture de la page en échec.
 - **N° 6, arbitrage UX (spec 0b2a2dc9)** : `editor.comments.errorSend`, `help.fb.error` et `console.loadError` gardent
   leur valeur (un bouton « Réessayer » porte déjà l'action). Aucun bouton sur la carte de l'agent en échec.
+
+## 10/12 · Dates en-GB (spec docs/ux/specs/dates-en-gb.md)
+
+- **`intlLocale`** (`packages/core/src/locale.ts`) : `en*` donne `en-GB`, toute autre langue `fr-FR`, sans langue
+  `fr-FR`. Les variables de date d'une démo (`computedVariables`) passent par elle : « 20 November 2026 ».
+- **Hors inventaire, avec l'accord du chef** : `ImagePanel` et `RectFields` (nombres), `PresentReport`,
+  `distributeParts`, `PublishDiffBox` et la taille des médias (`sizeLabel`) passent aussi par `intlLocale`.
+- **Non modifiés (accord du chef)** : `parisOffset` d'AccessPanel (`en-US` pour un calcul de fuseau, jamais affiché),
+  `Intl.DisplayNames` et `Intl.ListFormat` (noms de langues et listes, ni dates ni nombres), `htmlFrame.ts` (nombres
+  dans une capture HTML, langue de la page capturée).
+- **DateField** : la locale est passée par Partager › Accès ; `packages/ui` n'est pas modifié.
+- **Lecteur, liste du Centre** : la date suit `navigator.language` passé par `intlLocale` (le lecteur n'a pas de
+  langue d'interface choisie).
+- **Attestation du Centre** : le seul `fr-FR` en dur de `layout.ts` était celui de l'attestation, entièrement en
+  français ; sa date passe par `intlLocale('fr')` (même texte). Défaut voisin corrigé avec l'accord du chef : le PDF
+  déclarait la langue du navigateur (`en-GB`) pour un texte français ; il déclare maintenant `fr-FR`
+  (`CERTIFICATE_LANG`, test `certificate.test.ts`). Traduction de l'attestation : dettes.md.
