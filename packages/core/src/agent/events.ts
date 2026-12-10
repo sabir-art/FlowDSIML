@@ -47,7 +47,11 @@ export type AgentEvent =
   | { type: 'card_state'; cardId: string; state: CardState }
   | { type: 'progress'; done: number; total: number; label: string }
   | { type: 'confirm'; cardId: string; summary: string; count?: number; credits?: number }
-  | { type: 'question'; text: string; choices?: string[] }
+  /**
+   * Question de précision. AGENT-01 (b) : avec `targets` (éléments de l'étape `step`), le texte et les choix sont
+   * construits par l'app (nombre, rôle, libellé, position), jamais par le modèle.
+   */
+  | { type: 'question'; text: string; choices?: string[]; step?: number; targets?: string[] }
   /**
    * Fin du tour. `content` : blocs de l'assistant à rajouter tels quels à l'historique ; `run` : jeton de la demande à
    * présenter au tour suivant (absent quand la demande est finie).
@@ -122,7 +126,13 @@ export function parseEvent(type: string, data: unknown): AgentEvent | null {
           (d.credits === undefined || int(d.credits))
         );
       case 'question':
-        return str(d.text, 2000) && (d.choices === undefined || strs(d.choices, 6));
+        return (
+          str(d.text, 2000) &&
+          (d.choices === undefined || strs(d.choices, 6)) &&
+          (d.step === undefined || (int(d.step) && (d.step as number) >= 1)) &&
+          (d.targets === undefined ||
+            (strs(d.targets, 10) && (d.targets as string[]).every((x) => x.length <= 64)))
+        );
       case 'done':
         return (
           ['end_turn', 'tool_use', 'max_tokens', 'refusal'].includes(d.stopReason as string) &&
