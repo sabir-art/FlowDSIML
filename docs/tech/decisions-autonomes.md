@@ -2324,3 +2324,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   ne vivent que pendant la session (écoute de la carte de l'assistant, Ctrl + Z) ou ne lisent pas le fichier
   (Historique) ; les fichiers d'aperçu de la génération sont retirés tout de suite, sinon purgés au bout de 30 jours.
   Une étape à la corbeille garde son `voice_path` : son audio reste utilisé.
+
+## 10/12 · `database.ts` écrit à la main en 0fd7a34f et 3ccd59bf (Chef)
+
+- Les entrées ajoutées à `packages/supabase-types/src/database.ts` en 0fd7a34f (`voice_orphan_candidates`,
+  `voice_orphans_scan`) et en 3ccd59bf (`profiles.prefs`, `profile_prefs_ok`) ont été écrites à la main en imitant la
+  sortie de `supabase gen types`, faute de CLI et de pile Supabase locale. Les messages de commit disaient à tort
+  « reprises de la sortie de supabase gen types ».
+- Contrôle de forme par `check-db-types` (noms des tables et fonctions), revue des types par le chef : accepté à titre
+  d'exception. À l'avenir, si le CLI manque, le dev le signale avant de pousser.
