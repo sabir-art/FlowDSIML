@@ -46,6 +46,8 @@ export interface DemoSnapshot {
     height: number | null;
     created_at?: string;
   }> | null;
+  /** Polices importées dans la médiathèque (`list_media`, A3d) ; null tant qu'elles ne sont pas lues. */
+  fonts?: () => Array<{ id: string; name: string; created_at?: string }> | null;
   /** Différences avec la version en ligne (`get_publish_diff`) ; null tant que la version en ligne n'est pas lue. */
   diff?: () => unknown;
 }
@@ -150,6 +152,7 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
     }
     case 'list_media': {
       const list = d.media?.();
+      const fonts = d.fonts?.() ?? [];
       // Désignée par son nom et sa date d'import (« ecran-export.png, importée le 3 déc. 2026 »), jamais par un lien
       return list
         ? out({
@@ -158,6 +161,12 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
               name,
               width,
               height,
+              ...(created_at ? { imported: created_at.slice(0, 10) } : {}),
+            })),
+            // A3d : polices importées, pour set_theme (fontMedia)
+            fonts: fonts.map(({ id, name, created_at }) => ({
+              id,
+              name,
               ...(created_at ? { imported: created_at.slice(0, 10) } : {}),
             })),
           })

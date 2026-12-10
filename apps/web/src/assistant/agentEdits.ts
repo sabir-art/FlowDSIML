@@ -278,6 +278,8 @@ export interface EditSnapshot {
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
   /** Images de la médiathèque de l'espace (replace_capture). */
   media?: MediaRow[];
+  /** Polices importées dans la médiathèque (set_theme, A3d). */
+  fonts?: MediaRow[];
   /** Adresse publique d'un fichier de la médiathèque (logo du thème, A3d). */
   publicUrl?: (path: string) => string;
   /** Liens de partage de la démo (revoke_share_link), sans jeton. */

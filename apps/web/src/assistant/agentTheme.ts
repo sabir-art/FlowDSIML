@@ -1,5 +1,6 @@
 import { agent as core } from '@flowdsiml/core';
 import { DEFAULT_FRAME, themeSchema } from '@flowdsiml/manifest';
+import { CUSTOM_FONT } from '@flowdsiml/player-core';
 import { adjustToContrast, contrastRatio } from '../lib/contrast';
 import { FONTS } from '../pages/editor/styles/presets';
 import type { EditResult, EditSnapshot, PreviewLine } from './agentEdits';
@@ -10,7 +11,7 @@ import type { EditResult, EditSnapshot, PreviewLine } from './agentEdits';
  *  - 6 couleurs, avec le contrôle de contraste avant d'appliquer : texte sur bulles 4,5:1, texte des boutons sur la couleur
  *    principale 4,5:1, points d'intérêt sur le fond 3:1. Une paire qui échoue : la couleur demandée est remplacée par la
  *    plus proche qui passe (même teinte, assombrie ou éclaircie), et une ligne des détails le dit ;
- *  - police (une des polices de l'onglet Design), arrondis, « Pilule », fond dégradé, cadre du navigateur, logo (image
+ *  - police (une des polices de l'onglet Design, ou une police déjà importée dans la médiathèque), arrondis, « Pilule », fond dégradé, cadre du navigateur, logo (image
  *    déjà dans la médiathèque). Le thème de l'espace et les autres démos ne sont jamais touchés.
  * Testé par agentTheme.test.ts.
  */
@@ -50,6 +51,7 @@ const FRAME_STYLES = ['light', 'dark', 'minimal', 'none'];
 const KEYS = new Set([
   ...Object.keys(COLORS),
   'font',
+  'fontMedia',
   'radius',
   'buttonRadius',
   'pillButtons',
@@ -132,15 +134,31 @@ export function planTheme(input: Patch, snap: EditSnapshot): EditResult {
     line(COLORS[k]!, before, v);
   }
 
-  // ----- Police -----
+  // ----- Police : une des polices de l'onglet Design, ou une police déjà importée dans la médiathèque -----
+  if (input.font !== undefined && input.fontMedia !== undefined) return bad('BAD_INPUT');
+  const fontWas = () => {
+    if (!shown.fontUrl) return fontName(shown);
+    const f = (snap.fonts ?? []).find((x) => snap.publicUrl?.(x.path) === shown.fontUrl);
+    return f ? f.name : 'media';
+  };
   if (input.font !== undefined) {
     const i = core.THEME_FONTS.indexOf(input.font as (typeof core.THEME_FONTS)[number]);
     if (i < 0 || !FONTS[i]) return bad('BAD_INPUT');
-    const was = fontName(shown);
-    if (was !== input.font) {
+    if (shown.fontUrl || fontName(shown) !== input.font) {
       next.fontFamily = FONTS[i];
       next.fontUrl = null;
-      line('font', was, input.font);
+      line('font', fontWas(), input.font);
+    }
+  }
+  if (input.fontMedia !== undefined) {
+    const f = (snap.fonts ?? []).find((x) => x.id === input.fontMedia);
+    const url = f && snap.publicUrl?.(f.path);
+    if (!f || !url) return bad('UNKNOWN_TARGET');
+    if (shown.fontUrl !== url) {
+      // Même réglage que l'onglet Design : la police importée sous le nom CUSTOM_FONT
+      next.fontUrl = url;
+      next.fontFamily = `'${CUSTOM_FONT}', system-ui, sans-serif`;
+      line('font', fontWas(), f.name);
     }
   }
 

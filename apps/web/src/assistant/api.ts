@@ -93,3 +93,12 @@ export const mediaImages = (ws: string) =>
     .in('kind', ['image', 'logo'])
     .order('created_at', { ascending: false })
     .limit(100);
+/** Polices importées dans la médiathèque de l'espace (list_media, set_theme), mêmes colonnes que les images. */
+export const mediaFonts = (ws: string) =>
+  supabase
+    .from('media_files')
+    .select('id, name, width, height, path, mime, created_at')
+    .eq('workspace_id', ws)
+    .eq('kind', 'font')
+    .order('created_at', { ascending: false })
+    .limit(50);

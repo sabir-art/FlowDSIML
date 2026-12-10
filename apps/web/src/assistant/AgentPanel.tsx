@@ -36,6 +36,7 @@ import {
   liveVersion,
   logAgentAction,
   mediaImages,
+  mediaFonts,
   removeVoices,
 } from './api';
 import { shareLinkUrl } from '../lib/embed';
@@ -127,9 +128,11 @@ export function AgentPanel({
   }, [versionId]);
   // list_media : images de la médiathèque de l'espace, lues une fois à l'ouverture du panneau
   const [media, setMedia] = useState<MediaRow[] | null>(null);
+  const [fonts, setFonts] = useState<MediaRow[]>([]);
   useEffect(() => {
     let on = true;
     void mediaImages(ws).then(({ data }) => on && setMedia(data ?? []));
+    void mediaFonts(ws).then(({ data }) => on && setFonts(data ?? []));
     return () => {
       on = false;
     };
@@ -165,6 +168,8 @@ export function AgentPanel({
     );
   const mediaRef = useRef(media);
   mediaRef.current = media;
+  const fontsRef = useRef(fonts);
+  fontsRef.current = fonts;
   const snapshot = useCallback(
     (): DemoSnapshot => ({
       title: editor.demo!.title,
@@ -175,6 +180,7 @@ export function AgentPanel({
       questions: editor.questions,
       check: () => demoCheck(editor, t),
       media: () => media,
+      fonts: () => fonts,
       links: () => links,
       // Version en ligne pas encore lue (ou pas celle de la démo) : NOT_READY
       // Même résumé que le dialogue de publication (publication-differences.md)
@@ -188,7 +194,7 @@ export function AgentPanel({
         }
       },
     }),
-    [editor, t, live, versionId, current?.name, media, links],
+    [editor, t, live, versionId, current?.name, media, fonts, links],
   );
   // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
   const editorRef = useRef(editor);
@@ -218,6 +224,7 @@ export function AgentPanel({
           ...editorRef.current,
           access: accessRef.current.access,
           media: mediaRef.current ?? [],
+          fonts: fontsRef.current,
           links: linksRef.current ?? [],
           publicUrl: mediaPublicUrl,
         }),

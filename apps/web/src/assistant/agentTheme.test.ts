@@ -101,6 +101,47 @@ describe('set_theme étendu (A3d, spec §3.4)', () => {
     expect(plan({ logo: 'm9' })).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
   });
 
+  it('police importée de la médiathèque : même réglage que l’onglet Design ; avec font, refusée ; inconnue refusée', () => {
+    const fonts = [
+      {
+        id: 'f1',
+        name: 'Marque.woff2',
+        path: 'ws/marque.woff2',
+        mime: 'font/woff2',
+        width: null,
+        height: null,
+        created_at: '',
+      },
+    ];
+    const s = { ...snap(), fonts } as EditSnapshot;
+    const r = planEdit('set_theme', { fontMedia: 'f1' }, s);
+    expect(themeOf(r)).toMatchObject({
+      fontUrl: 'https://media.example/ws/marque.woff2',
+      fontFamily: "'TutoClick Media', system-ui, sans-serif",
+    });
+    expect(r.ok && r.edit.preview[0]).toMatchObject({
+      field: 'font',
+      before: 'Plus Jakarta Sans',
+      after: 'Marque.woff2',
+    });
+    // Revenir à une police de Design depuis la police importée : la ligne nomme la police importée
+    const back = planEdit('set_theme', { font: 'Inter' }, {
+      ...s,
+      demo: { id: 'd1', settings: { theme: themeOf(r) } },
+    } as EditSnapshot);
+    expect(back.ok && back.edit.preview[0]).toMatchObject({
+      field: 'font',
+      before: 'Marque.woff2',
+      after: 'Inter',
+    });
+    expect(themeOf(back)).toMatchObject({ fontUrl: null, fontFamily: FONTS[2] });
+    expect(planEdit('set_theme', { fontMedia: 'f9' }, s)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
+    expect(planEdit('set_theme', { fontMedia: 'f1', font: 'Inter' }, s)).toEqual({
+      ok: false,
+      code: 'BAD_INPUT',
+    });
+  });
+
   it('refus : clé inconnue, couleur ou police invalide, « Pilule » et arrondi donnés ensemble ; rien qui change', () => {
     for (const input of [
       { showBranding: false },

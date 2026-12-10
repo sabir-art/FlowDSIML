@@ -568,7 +568,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'L',
     status: 'ready',
     description:
-      'Images de la médiathèque de l’espace (identifiant, nom, taille en pixels, date d’import), sans adresse de fichier. Lecture seule.',
+      'Images et polices importées de la médiathèque de l’espace (identifiant, nom, taille en pixels pour les images, date d’import), sans adresse de fichier. Lecture seule.',
     schema: none,
   }),
   tool({
@@ -888,7 +888,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'M',
     status: 'ready',
     description:
-      'Thème de cette démo seulement : 6 couleurs (#rrggbb ; un contraste trop faible est corrigé avant d’appliquer), police, arrondis des bulles et des boutons, fond dégradé, cadre du navigateur, logo (image déjà dans la médiathèque, identifiant donné par list_media).',
+      'Thème de cette démo seulement : 6 couleurs (#rrggbb ; un contraste trop faible est corrigé avant d’appliquer), police (de l’onglet Design ou importée dans la médiathèque), arrondis des bulles et des boutons, fond dégradé, cadre du navigateur, logo (image déjà dans la médiathèque, identifiant donné par list_media).',
     schema: obj({
       primary: text('Couleur principale #rrggbb', 7),
       hotspot: text('Couleur des points d’intérêt #rrggbb', 7),
@@ -897,6 +897,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
       text: text('Couleur du texte #rrggbb', 7),
       onPrimary: text('Couleur du texte sur la couleur principale (boutons) #rrggbb', 7),
       font: { type: 'string', enum: [...THEME_FONTS] },
+      fontMedia: id('police importée de la médiathèque (list_media, fonts) ; pas avec font'),
       radius: { type: 'integer', minimum: 0, maximum: 32 },
       buttonRadius: { type: 'integer', minimum: 0, maximum: 32 },
       pillButtons: { type: 'boolean', description: 'Boutons en pilule (remplace buttonRadius)' },
