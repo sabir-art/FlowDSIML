@@ -2195,3 +2195,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Webhook** : la ligne de conseil est la deuxième ligne du toast du test (liste et fenêtre du secret). Le
   détail d'un webhook l'affichait déjà dans son bandeau.
 - **Canevas HTML de l'éditeur** : « Réessayer » (`ai.retry`) relance la lecture de la page en échec.
+- **N° 6, arbitrage UX (spec 0b2a2dc9)** : `editor.comments.errorSend`, `help.fb.error` et `console.loadError` gardent
+  leur valeur (un bouton « Réessayer » porte déjà l'action). Aucun bouton sur la carte de l'agent en échec.
