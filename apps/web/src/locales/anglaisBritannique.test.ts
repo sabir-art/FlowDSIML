@@ -83,3 +83,13 @@ describe('anglais britannique', () => {
     expect(american('Size, resize, centre, colour, catalogue, organisation, {{color}}')).toEqual([]);
   });
 });
+
+// Recette UX de l'export MP4 : listes « 2, 3 and 5 », sans virgule avant « and » (anglais britannique)
+describe('listes en anglais britannique', () => {
+  it('errors.listLocale vaut en-GB : pas de virgule avant « and »', () => {
+    expect(en.errors.listLocale).toBe('en-GB');
+    const list = new Intl.ListFormat(en.errors.listLocale, { type: 'conjunction' });
+    expect(list.format(['2', '3', '5'])).toBe('2, 3 and 5');
+    expect(list.format(['2', '3'])).toBe('2 and 3');
+  });
+});

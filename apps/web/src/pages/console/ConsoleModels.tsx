@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { History, KeyRound, Plug, TriangleAlert } from 'lucide-react';
+import { intlLocale } from '@flowdsiml/core';
 import { WriteButton } from './shared';
 import '../../assistant/ai.css';
 import { type ProviderState, type FnState, PROVIDER_LABEL, consoleAi } from './consoleAi';
@@ -53,7 +54,7 @@ export function Models() {
   // Bandeau d'attention : fonctions en repli ou coupées faute de clé (spec UX §1)
   const attention = (fns ?? []).filter((f) => f.status === 'fallback' || f.status === 'cut');
   const names = (xs: FnState[]) =>
-    new Intl.ListFormat(i18n.language === 'en' ? 'en' : 'fr', { type: 'conjunction' }).format(
+    new Intl.ListFormat(intlLocale(i18n.language), { type: 'conjunction' }).format(
       xs.map((f) => t(`console.ai.fn.${f.fn}`)),
     );
   // Groupes par cause : clé manquante (par fournisseur), puis modèle retiré
@@ -85,7 +86,7 @@ export function Models() {
             key: 'rules',
             text: t('console.ai.attentionRules', {
               count: ruleWarn.length,
-              list: new Intl.ListFormat(i18n.language === 'en' ? 'en' : 'fr', { type: 'conjunction' }).format(
+              list: new Intl.ListFormat(intlLocale(i18n.language), { type: 'conjunction' }).format(
                 ruleWarn.map((r) => t(`console.ai.ruleShort.${r}`)),
               ),
             }),
