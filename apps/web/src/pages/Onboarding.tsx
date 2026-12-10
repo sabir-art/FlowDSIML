@@ -508,6 +508,7 @@ export function Onboarding() {
         <p className="obx-sub">{t('onboarding.startSub')}</p>
         <input
           ref={startFile}
+          id="obx-start-file"
           type="file"
           // Comme FileDropzone : caché à l'écran (sr-only, jamais display: none), ouvert par la ligne « Importer des images »
           className="sr-only"
@@ -529,7 +530,13 @@ export function Onboarding() {
             ] as const
           ).map(([key, Icon, go]) => (
             <li key={key}>
-              <button type="button" className="obx-start" disabled={busy} onClick={go}>
+              <button
+                type="button"
+                className="obx-start"
+                disabled={busy}
+                aria-controls={key === 'startImport' ? 'obx-start-file' : undefined}
+                onClick={go}
+              >
                 <span className="obx-start__tile" aria-hidden="true">
                   <Icon />
                 </span>
