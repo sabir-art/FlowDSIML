@@ -32,6 +32,8 @@ export interface ExportStep {
     durationMs: number;
     cuts: Array<{ from: number; to: number }>;
     webcam?: { url: string; pos: 'tl' | 'tr' | 'bl' | 'br'; size: 's' | 'm' | 'l' } | null;
+    /** La vidéo doit avoir du son (piste son ou voix off) : un son illisible à l'export est alors signalé. */
+    sound?: boolean;
   } | null;
   /** L25-05 : capture pleine page (URL lisible), position de départ et hauteur de la fenêtre (px). */
   fullPage?: { url: string; width: number; height: number; top: number; viewportHeight: number } | null;
@@ -109,6 +111,7 @@ export function stepsFromManifest(m: Manifest): ExportStep[] {
               webcam: s.video.webcam?.show
                 ? { url: s.video.webcam.url, pos: s.video.webcam.pos, size: s.video.webcam.size }
                 : null,
+              sound: s.video.hasSound || s.video.hasVoice,
             }
           : null,
       zoom: s.zoom ? { x: s.zoom.x, y: s.zoom.y, scale: s.zoom.scale } : null,

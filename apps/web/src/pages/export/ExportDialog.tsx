@@ -63,6 +63,7 @@ import { unit } from '../../lib/format';
 import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
 import { type Fmt } from './exportTypes';
 import { Options } from './ExportOptions';
+import { ExportAudioWarning } from './ExportAudioWarning';
 import { intlLocale } from '@flowdsiml/core';
 
 /** L25-12 : fichiers prêts (vidéo et sous-titres). */
@@ -76,7 +77,15 @@ interface ReadyFile {
 type Phase =
   | { kind: 'options' }
   | { kind: 'running'; fmt: Fmt; stage: 0 | 1 | 2 | 3; pct: number; n: number; total: number }
-  | { kind: 'done'; fmt: Fmt; name: string; meta: string; files?: ReadyFile[] }
+  | {
+      kind: 'done';
+      fmt: Fmt;
+      name: string;
+      meta: string;
+      files?: ReadyFile[];
+      /** Export MP4 : étapes (numéros) dont le son n'a pas pu être lu ; elles sont muettes dans la vidéo. */
+      mutedSteps?: number[];
+    }
   | { kind: 'error'; fmt: Fmt; message: string; detail: string; fallback: boolean };
 
 class StepImageError extends Error {
@@ -468,6 +477,7 @@ export function ExportDialog({
       const steps = demo.steps.slice();
       const videos = new Map<number, ExportVideo>();
       const sound = new Map<number, Float32Array[]>();
+      const mutedSteps: number[] = [];
       for (let i = o.from; i <= o.to; i++) {
         const st = steps[i]!;
         if (!st.video) continue;
@@ -475,7 +485,9 @@ export function ExportDialog({
           const v = await loadVideo(st.video, ac.signal);
           videos.set(i, v);
           steps[i] = { ...st, width: v.videoWidth || 1280, height: v.videoHeight || 720 };
-          sound.set(i, await decodeSound(st.video.url, ac.signal));
+          const decoded = await decodeSound(st.video.url, ac.signal, st.video.sound === true);
+          sound.set(i, decoded.channels);
+          if (decoded.unreadable) mutedSteps.push(i + 1);
         } catch (e) {
           if (isAbort(e)) throw e;
           throw new StepImageError(i);
@@ -557,7 +569,14 @@ export function ExportDialog({
         });
       }
       for (const f of files) download(f.bytes, f.name, f.type);
-      setPhase({ kind: 'done', fmt: 'mp4', name, meta: files[0]!.meta, files });
+      setPhase({
+        kind: 'done',
+        fmt: 'mp4',
+        name,
+        meta: files[0]!.meta,
+        files,
+        ...(mutedSteps.length ? { mutedSteps } : {}),
+      });
     } catch (e) {
       if (isAbort(e)) return setPhase({ kind: 'options' });
       failWith('mp4', e);
@@ -757,6 +776,7 @@ export function ExportDialog({
             <X aria-hidden="true" />
           </button>
         </div>
+        {phase.mutedSteps && <ExportAudioWarning steps={phase.mutedSteps} onRetry={() => void runMp4()} />}
         {phase.files ? (
           // L25-12 : vidéo et sous-titres, chacun avec son bouton
           phase.files.map((f) => (

@@ -100,16 +100,30 @@ export async function stepStill(st: ExportStep, signal: AbortSignal): Promise<Im
   }
 }
 
-/** Son de la vidéo décodé (48 kHz) ; vide si le fichier n'a pas de son. */
-export async function decodeSound(url: string, signal: AbortSignal): Promise<Float32Array[]> {
-  const buf = await (await fetch(url, { signal })).arrayBuffer();
-  const ctx = new OfflineAudioContext(2, 1, AUDIO_RATE);
+/** Un essai : le fichier relu puis décodé (48 kHz) ; null s'il n'a pas pu être lu ou décodé. */
+async function decodeOnce(url: string, signal: AbortSignal): Promise<Float32Array[] | null> {
   try {
-    const a = await ctx.decodeAudioData(buf);
+    const buf = await (await fetch(url, { signal })).arrayBuffer();
+    const a = await new OfflineAudioContext(2, 1, AUDIO_RATE).decodeAudioData(buf);
     return Array.from({ length: a.numberOfChannels }, (_, c) => a.getChannelData(c));
-  } catch {
-    return [];
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+    return null;
   }
+}
+
+/**
+ * Son de la vidéo décodé (48 kHz), avec un nouvel essai si la lecture ou le décodage échoue (nuit du 09/12 : une
+ * vidéo sortie muette une fois, sans message). `expected` : l'étape doit avoir du son. S'il reste illisible après
+ * le nouvel essai, `unreadable` le dit et l'export le signale ; sans son attendu, l'échec veut dire « pas de son ».
+ */
+export async function decodeSound(
+  url: string,
+  signal: AbortSignal,
+  expected = false,
+): Promise<{ channels: Float32Array[]; unreadable: boolean }> {
+  const channels = (await decodeOnce(url, signal)) ?? (await decodeOnce(url, signal));
+  return { channels: channels ?? [], unreadable: channels === null && expected };
 }
 
 /** 00:04 (minutage de l'aperçu vidéo). */
