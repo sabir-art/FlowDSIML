@@ -453,11 +453,11 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'M',
     status: 'ready',
     description:
-      'Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image) ou le sélecteur d’un élément d’une page HTML, lus dans get_step.',
+      'Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image), « t1 », « t2 »… (autres éléments relevés sur la capture, avec leur rôle) ou le sélecteur d’un élément d’une page HTML, lus dans les targets de get_step. Un élément absent de targets ne peut pas être visé.',
     schema: obj(
       {
         step: stepId,
-        target: text('« clicked » ou sélecteur de l’élément', 500),
+        target: text('« clicked », « t1 »… ou sélecteur de l’élément', 500),
         title: text('Titre', 200),
         body: text('Texte'),
       },

@@ -703,7 +703,7 @@
       "zone": "editor.content",
       "base": "M",
       "status": "ready",
-      "description": "Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image) ou le sélecteur d’un élément d’une page HTML, lus dans get_step.",
+      "description": "Ajoute une bulle sur un élément désigné, jamais à une position devinée : « clicked » (élément cliqué d’une capture image), « t1 », « t2 »… (autres éléments relevés sur la capture, avec leur rôle) ou le sélecteur d’un élément d’une page HTML, lus dans les targets de get_step. Un élément absent de targets ne peut pas être visé.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -715,7 +715,7 @@
           "target": {
             "type": "string",
             "maxLength": 500,
-            "description": "« clicked » ou sélecteur de l’élément"
+            "description": "« clicked », « t1 »… ou sélecteur de l’élément"
           },
           "title": {
             "type": "string",
