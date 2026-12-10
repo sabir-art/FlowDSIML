@@ -167,6 +167,18 @@
     "googleConsent": "By continuing with Google, you accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>."
   },
   "onboarding": {
+    "extSoonLine": "The capture extension is coming soon.",
+    "continueNoImport": "Continue without importing",
+    "startTitle": "Create your first demo",
+    "startSub": "Three ways to start, without the extension.",
+    "startImport": "Import images",
+    "startImportHelp": "One step per image. PNG, JPEG or WebP.",
+    "startTemplate": "Start from a template",
+    "startTemplateHelp": "Structure and text ready: you only need to import the screens.",
+    "startBlank": "Start from a blank demo",
+    "startBlankHelp": "A demo with no steps, to fill in the editor.",
+    "desktopOnly": "Capturing happens on a computer: open TutoClick on your work computer to create your first demo.",
+    "wsRequired": "Give your workspace a name.",
     "progress": "Progress",
     "stepOf": "Step {{n}} of {{total}}",
     "skip": "Skip",
@@ -4689,6 +4701,7 @@
       "distribute": "Personalised link, embed, public page or SCORM package"
     },
     "a": {
+      "create": "Create a demo",
       "brand": "Customise",
       "extension": "Install",
       "capture": "Capture",
