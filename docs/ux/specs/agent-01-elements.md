@@ -25,7 +25,7 @@ Pas de confirmation en plus : `add_hotspot` reste une action de niveau M, appliq
 
 Si la demande correspond à **plusieurs** cibles (deux boutons « Modifier », par exemple), l'agent ne choisit pas.
 - Il répond par une question, sans carte d'action : « Il y a 2 boutons « Modifier » sur cette capture. Lequel ? »
-- Il propose ensuite **jusqu'à 3 choix rapides**, des boutons sous la réponse, avec la position en mots : « Modifier · en haut à droite », « Modifier · au milieu, à gauche ».
+- Il propose ensuite **jusqu'à 3 choix rapides**, des boutons sous la réponse, avec la position en mots : « Modifier · en haut à droite », « Modifier · au milieu à gauche » (sans virgule, comme « en haut à droite »).
 - Au-delà de 3 : « Précisez où il se trouve sur l'écran. »
 - Le choix lance la carte habituelle, avec sa vignette.
 - Au clavier, les choix rapides sont des boutons dans l'ordre de lecture, avec le focus sur le premier.
@@ -68,7 +68,7 @@ Ce sont les étapes sans `targets` : captures faites avant la nouvelle extension
 | `agent.target.role.combobox` | liste | drop-down |
 | `agent.target.role.tab` | onglet | tab |
 | `agent.target.role.menuitem` | élément de menu | menu item |
-| `agent.target.ambiguous` | Il y a {{count}} {{role}}s « {{label}} » sur cette capture. Lequel ? | There are {{count}} {{role}}s “{{label}}” on this capture. Which one? |
+| `agent.target.ambiguous.<rôle>_one/_other` | Il y a {{count}} boutons « {{label}} » sur cette capture. Lequel ? (une clé par rôle pour l’accord : cases… Laquelle ?, rôles mêlés : éléments… Lequel ?) | There are {{count}} “{{label}}” buttons on this capture. Which one? (label before the noun, as in `the.*`) |
 | `agent.target.tooMany` | Précisez où il se trouve sur l’écran. | Say where it is on the screen. |
 | `agent.target.notFound` | Je ne trouve pas « {{query}} » sur cette capture. Les éléments que je vois : {{list}}. | I can’t find “{{query}}” on this capture. The elements I can see: {{list}}. |
 | `agent.target.outOfCrop` | Cet élément est en dehors du cadrage de l’étape {{n}}. Modifiez le cadrage, ou choisissez un autre élément. | This element is outside step {{n}}’s crop. Change the crop, or choose another element. |
@@ -114,3 +114,11 @@ Faux Supabase, page de test fictive (Acme CRM). L'étape est capturée avec la n
 - [ ] Lecteur d'écran : la vignette a un `alt` qui nomme l'étape, l'élément et sa position. La position en mots est lue avec la cible.
 - [ ] Anglais : « On: button “Export” », « At the top right of the screen ».
 - [ ] Rien ne change dans le lecteur publié (la bulle est ordinaire) ni dans le manifeste.
+
+## 7. Décisions de recette (10/12, cc2b9347..da517615)
+
+- Une clé par rôle pour l’accord de la question (« Laquelle ? » pour case et liste). Si les rôles sont mêlés : « éléments ».
+- Choix rapide : « {{label}} · {{place}} », sans virgule.
+- Pas de choix « Autre… » sous les choix rapides : la personne écrit dans le champ.
+- EN : le libellé se place avant le nom, comme dans `the.*` (“There are 2 “Edit” buttons…”).
+- EN : `agent.spot.alt` dit « bubble », pas « hotspot ».
