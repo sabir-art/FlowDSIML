@@ -18,6 +18,7 @@
     "@flowdsiml/orb": "workspace:*",
     "@flowdsiml/player-core": "workspace:*",
     "@flowdsiml/ui": "workspace:*",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "lucide-preact": "^0.577.0",
     "preact": "^10.29.8"
   },

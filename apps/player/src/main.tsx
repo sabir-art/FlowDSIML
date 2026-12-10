@@ -23,6 +23,7 @@ import { Player, type PresentState } from './Player';
 import { EmailGate, PasswordGate, StartScreen, SysScreen, type SysKind } from './Gate';
 import { PublicPage } from './PublicPage';
 import { fromCenterParams, type FromCenter } from './CenterNext';
+import './fonts.css';
 import '@flowdsiml/player-core/player-core.css';
 import '@flowdsiml/ui/tooltip.css';
 import '@flowdsiml/ui/password.css';
