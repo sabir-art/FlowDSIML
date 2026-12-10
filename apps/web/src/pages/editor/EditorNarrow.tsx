@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Monitor } from 'lucide-react';
 import { Select } from '@flowdsiml/ui';
@@ -10,12 +10,13 @@ import { useDemoEditor, type DemoEditor } from './useDemoEditor';
 import { CommentsPanel } from './comments/CommentsPanel';
 import { useStepComments } from './comments/useStepComments';
 import { PreviewDialog } from './PreviewDialog';
+import { LoadError } from '../../components/Skeleton';
 import './editor.css';
 import { ShareDialog, useShareWindow } from '../share/ShareDialog';
 
 /**
  * Écran étroit : l'éditeur reste indisponible, mais on lit et on répond aux commentaires (commentaires.md §5).
- * L33 : l'avis s'affiche sans attendre les données ; le manifeste d'aperçu est construit à la demande.
+ * Le manifeste d'aperçu est construit à la demande. ERR-01 n° 7 (remplace L33) : l'avis attend la démo chargée.
  */
 export function EditorNarrowView({
   editor,
@@ -42,8 +43,46 @@ export function EditorNarrowView({
     void import('./draftManifest').then((m) =>
       setPreviewManifest(m.buildDraftManifest(editor, ws?.name ?? '')),
     );
+  // ERR-01 n° 7 : l'avis « sur ordinateur » ne s'affiche que pour une démo chargée ; en échec, LoadError d'abord
+  const backToDemos = (primary = false) => (
+    <Link to="/" className={`fd-btn${primary ? ' fd-btn--primary' : ''}`}>
+      {t('loading.backToDemos')}
+    </Link>
+  );
+  if (editor.loadError)
+    return (
+      <main className="editor-narrow on-content" id="main">
+        <LoadError
+          title={t('loading.editorError')}
+          body={t('loading.errorBody')}
+          onRetry={() => void editor.reload()}
+          extra={backToDemos()}
+        />
+      </main>
+    );
+  if (editor.loading)
+    return (
+      <main className="editor-narrow on-content" id="main" aria-busy="true">
+        <div className="editor-narrow__notice">
+          <p className="fd-muted" role="status">
+            {t('loading.editor')}
+          </p>
+        </div>
+      </main>
+    );
+  // Démo introuvable ou accès retiré : même message que l'éditeur (ne jamais révéler si elle existe)
+  if (editor.notFound || !editor.demo)
+    return (
+      <main className="editor-narrow on-content" id="main">
+        <LoadError
+          title={t('loading.unavailableTitle')}
+          body={t('loading.unavailableBody')}
+          extra={backToDemos(true)}
+        />
+      </main>
+    );
   return (
-    <main className="editor-narrow on-content" id="main" aria-busy={editor.loading ? 'true' : 'false'}>
+    <main className="editor-narrow on-content" id="main" aria-busy="false">
       {/* EDT-13 : avis centré, sans carte (maquette) */}
       <div className="editor-narrow__notice">
         <Monitor className="editor-narrow__icon" aria-hidden="true" />
@@ -122,7 +161,8 @@ export function EditorNarrowPage() {
         setIndex={setIndex}
         onShare={share.open}
       />
-      {share.view && (
+      {/* ERR-01 n° 7 : Partager s'ouvre sur une démo chargée, jamais par-dessus LoadError */}
+      {share.view && editor.demo && !editor.loadError && (
         <ShareDialog
           demoId={demoId}
           view={share.view}

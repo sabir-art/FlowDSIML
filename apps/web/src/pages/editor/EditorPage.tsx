@@ -660,7 +660,8 @@ export function EditorPage() {
           setIndex={setIndex}
           onShare={share.open}
         />
-        {shareWindow}
+        {/* ERR-01 n° 7 : Partager s'ouvre sur une démo chargée, jamais par-dessus LoadError */}
+        {editor.demo && !editor.loadError && shareWindow}
       </>
     );
   const backToDemos = (primary = false) => (
