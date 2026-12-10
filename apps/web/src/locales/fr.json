@@ -7886,13 +7886,13 @@
         "item": "Étape {{n}} · {{text}}",
         "itemBare": "Étape {{n}}",
         "body": "Les scripts sont gardés : seul l’audio est retiré. Sans audio, les sous-titres ne s’affichent plus.",
-        "undo": "Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte.",
+        "undo": "Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte, sans nouveau décompte.",
         "quota": "Les secondes déjà utilisées ce mois-ci ne sont pas rendues."
       },
       "delete_quiz": {
         "title": "Supprimer le quiz ?",
         "confirm": "Supprimer le quiz",
-        "questions_one": "Sa question sera supprimée.",
+        "questions_one": "Sa seule question sera supprimée.",
         "questions_other": "Ses {{count}} questions seront supprimées.",
         "body_zero": "Aucune participation n’a encore été reçue.",
         "body_one": "La participation déjà reçue est gardée, avec les attestations déjà délivrées.",

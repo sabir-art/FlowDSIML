@@ -7886,13 +7886,13 @@
         "item": "Step {{n}} · {{text}}",
         "itemBare": "Step {{n}}",
         "body": "The scripts are kept: only the audio is removed. Without audio, subtitles are no longer shown.",
-        "undo": "You can restore it with “Undo” while this conversation is open.",
+        "undo": "You can restore it with “Undo” while this conversation is open, at no extra cost.",
         "quota": "Seconds already used this month aren’t given back."
       },
       "delete_quiz": {
         "title": "Delete the quiz?",
         "confirm": "Delete quiz",
-        "questions_one": "Its question will be deleted.",
+        "questions_one": "Its only question will be deleted.",
         "questions_other": "Its {{count}} questions will be deleted.",
         "body_zero": "No responses have been received yet.",
         "body_one": "The response already received is kept, along with certificates already issued.",
