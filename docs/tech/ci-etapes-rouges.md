@@ -176,6 +176,23 @@ membre vient de modifier le champ.
 **Correctif.** `setEditable(!disabled, false)` : changer l'état du champ n'est plus une saisie. Test unitaire
 `VarTextField.test.tsx` (rouge avant le correctif). Le test e2e n'est pas modifié.
 
+## Correctif 9 : `player-robustesse` (CI de branche rouge du 10/12, 496e6043) : défaut du produit
+
+**Symptôme.** « E2E publication », cas « Retour du réseau détecté par le navigateur » : après les 6 « ok » du
+réseau coupé, `.p-img` n'apparaît pas en 5 s (« Timeout 5000ms exceeded »). Intermittent : 1 passage sur 20 en
+local.
+
+**Cause.** Une course dans le produit. L'écran « Connexion impossible » (`SysScreen`, `apps/player/src/Gate.tsx`)
+n'ajoutait son écoute de l'événement `online` que dans un `useEffect`, que Preact exécute après l'affichage (frame
+suivante). Le test attend le titre puis rebranche aussitôt le réseau : si l'événement partait entre l'affichage et
+l'effet, rien ne l'écoutait, l'ouverture n'était jamais relancée. Pour un vrai visiteur : un retour du réseau juste
+à l'apparition de l'écran restait sans effet. La police auto-hébergée (P2, même commit) a pu élargir la fenêtre en
+ajoutant du travail au premier affichage, sans la créer.
+
+**Correctif.** L'écoute est posée dans un `useLayoutEffect`, avant l'affichage. Test unitaire
+`apps/player/src/gateOnline.test.tsx` (événement `online` émis aussitôt après le rendu ; rouge avant le correctif).
+Le test e2e et ses délais ne sont pas modifiés.
+
 ## Les trois tests déjà corrigés par le dev
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
