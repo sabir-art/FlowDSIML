@@ -168,6 +168,16 @@ function natives(app) {
       await menu.scrollIntoViewIfNeeded();
       await menu.click();
       const items = p.locator('[role="menu"] [role="menuitem"], [role="menu"] [role="menuitemradio"]');
+      // Fin de l'animation d'ouverture du menu (MOTION-01, fondu) : axe mesure l'état stable, comme pour les listes
+      // (CI de branche 65ae8bd2 : contraste mesuré pendant le fondu)
+      const pop = p.locator('[role="menu"]').first();
+      if (
+        await pop.waitFor({ timeout: 2000 }).then(
+          () => true,
+          () => false,
+        )
+      )
+        await settled(pop);
       if (!(await items.count())) out.push(`${label} : le menu ne s'ouvre pas`);
       else {
         if ((await menu.getAttribute('aria-expanded')) !== 'true')
