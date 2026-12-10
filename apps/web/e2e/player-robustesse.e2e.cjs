@@ -72,11 +72,12 @@ const LONG = manifest(
   };
   /**
    * Ouvre le lecteur. `open` répond à open-demo (par défaut : la démo), `image` aux captures (par défaut :
-   * l'image fixe), `track` aux statistiques.
+   * l'image fixe), `track` aux statistiques. `before(p)` est appelé avant le chargement (attentes posées à temps).
    */
-  async function go({ open, image, track, viewport = { width: 1280, height: 860 } } = {}) {
+  async function go({ open, image, track, before, viewport = { width: 1280, height: 860 } } = {}) {
     const ctx = await b.newContext({ viewport, locale: 'fr-FR' });
     const p = await ctx.newPage();
+    before?.(p);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     const calls = { open: 0, track: 0 };
@@ -185,7 +186,13 @@ const LONG = manifest(
   // ===== 3. Démo supprimée pendant la lecture =====
   {
     let deleted = false;
+    // CI rouge du 10/12 : la capture 2 doit être préchargée AVANT la suppression ; on attend sa réponse (200),
+    // posée avant le chargement de la page pour ne jamais la manquer (ci-etapes-rouges.md, Correctif 10)
+    let s2Loaded;
     const { p, ctx, errors, calls } = await go({
+      before: (page) => {
+        s2Loaded = page.waitForResponse((r) => r.url().endsWith('/s2.png') && r.status() === 200);
+      },
       image: (r) =>
         deleted && !r.request().url().endsWith('/s1.png')
           ? r.fulfill({ status: 404, body: '' })
@@ -195,6 +202,7 @@ const LONG = manifest(
         r.fulfill(deleted ? json({ status: 'not_found' }) : json({ status: 'ok', manifest: SMALL })),
     });
     await p.locator('.p-img').waitFor();
+    await s2Loaded;
     deleted = true;
     // L’étape 2 a été préchargée avant la suppression : elle s'affiche ; l'étape 3 ne l'a pas été
     await p.keyboard.press('ArrowRight');
