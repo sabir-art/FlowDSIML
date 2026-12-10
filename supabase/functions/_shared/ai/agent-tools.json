@@ -1700,24 +1700,113 @@
       "zone": "editor.design",
       "base": "M",
       "status": "ready",
-      "description": "Thème de cette démo : couleur principale, couleur des points d’intérêt (#rrggbb), arrondi des bulles (0 à 32 px).",
+      "description": "Thème de cette démo seulement : 6 couleurs (#rrggbb ; un contraste trop faible est corrigé avant d’appliquer), police, arrondis des bulles et des boutons, fond dégradé, cadre du navigateur, logo (image déjà dans la médiathèque, identifiant donné par list_media).",
       "input_schema": {
         "type": "object",
         "properties": {
           "primary": {
             "type": "string",
             "maxLength": 7,
-            "description": "Couleur #rrggbb"
+            "description": "Couleur principale #rrggbb"
           },
           "hotspot": {
             "type": "string",
             "maxLength": 7,
-            "description": "Couleur #rrggbb"
+            "description": "Couleur des points d’intérêt #rrggbb"
+          },
+          "background": {
+            "type": "string",
+            "maxLength": 7,
+            "description": "Couleur du fond #rrggbb"
+          },
+          "surface": {
+            "type": "string",
+            "maxLength": 7,
+            "description": "Couleur des bulles #rrggbb"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 7,
+            "description": "Couleur du texte #rrggbb"
+          },
+          "onPrimary": {
+            "type": "string",
+            "maxLength": 7,
+            "description": "Couleur du texte sur la couleur principale (boutons) #rrggbb"
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "Plus Jakarta Sans",
+              "Instrument Sans",
+              "Inter",
+              "Système",
+              "Georgia",
+              "Helvetica Neue",
+              "Courier New"
+            ]
           },
           "radius": {
             "type": "integer",
             "minimum": 0,
             "maximum": 32
+          },
+          "buttonRadius": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "pillButtons": {
+            "type": "boolean",
+            "description": "Boutons en pilule (remplace buttonRadius)"
+          },
+          "gradient": {
+            "type": "boolean",
+            "description": "Fond dégradé"
+          },
+          "frame": {
+            "type": "object",
+            "properties": {
+              "style": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "dark",
+                  "minimal",
+                  "none"
+                ]
+              },
+              "addressBar": {
+                "type": "boolean"
+              },
+              "address": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "Adresse affichée (texte saisi, jamais celle d’une capture)"
+              },
+              "tabs": {
+                "type": "boolean"
+              },
+              "tabTitle": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "Titre de l’onglet"
+              },
+              "windowButtons": {
+                "type": "boolean"
+              },
+              "phone": {
+                "type": "boolean",
+                "description": "Cadre du téléphone (démo mobile)"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "logo": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "image de la médiathèque (list_media)"
           }
         },
         "required": [],

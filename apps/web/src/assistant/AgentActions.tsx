@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { intlLocale } from '@flowdsiml/core';
 import { AgentVoiceNote } from './AgentVoiceNote';
 import { AgentSpotThumb } from './AgentSpotThumb';
 import { AgentCaptureNote, AgentCaptureSwap } from './AgentCaptureSwap';
@@ -201,11 +202,30 @@ export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, r
   return { place: where(t, row), text };
 }
 
+// ===== Thème (A3d, §3.4) =====
+/** Couleurs du thème : pastille de 16 px avant / après. */
+const COLOR_FIELDS = new Set<PreviewLine['field']>([
+  'primary',
+  'hotspotColor',
+  'background',
+  'surface',
+  'textColor',
+  'onPrimary',
+]);
+/** Réglages oui / non (cadre du navigateur). */
+const BOOLS = new Set<PreviewLine['field']>(['addressBar', 'tabs', 'windowButtons', 'phone']);
+/** Rapport de contraste à une décimale, à la façon de la langue (« 1,9 », “1.9”). */
+const fmtRatio = (n: number, lang: string) =>
+  (Math.floor(n * 10) / 10).toLocaleString(intlLocale(lang), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
 /** Nom d'une variable du catalogue (pastille) ; jamais la syntaxe {{…}} montrée à l'auteur (recette UX A3a). */
 export type LabelOf = (key: string) => string | undefined;
 
 export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const value = (v: string) =>
     line.field === 'action' ? (
       v.startsWith('goto:') ? (
@@ -225,6 +245,20 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
       t(`agent.act.${line.field}.${v}`, { defaultValue: v })
     ) : line.field === 'radius' ? (
       t('agent.act.px', { n: v })
+    ) : line.field === 'buttonRadius' ? (
+      v === 'pill' ? (
+        t('agent.act.pill')
+      ) : (
+        t('agent.act.px', { n: v })
+      )
+    ) : line.field === 'gradient' ? (
+      t(v === 'true' ? 'agent.act.gradientOn' : 'agent.act.gradientOff')
+    ) : line.field === 'frameStyle' ? (
+      t(`agent.act.frameStyle.${v}`, { defaultValue: v })
+    ) : line.field === 'font' && v === 'media' ? (
+      t('agent.act.fontMedia')
+    ) : BOOLS.has(line.field) ? (
+      t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
     ) : line.field === 'pulse' ? (
       t(v === 'true' ? 'agent.act.on' : 'agent.act.off')
     ) : line.field === 'placement' ? (
@@ -240,7 +274,24 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
       t(`agent.act.emptyOf.${line.field}`, { defaultValue: t('agent.act.empty') })
     );
   // Thème (agent-01-confirmations.md §3.3) : pastille de 16 px pour une couleur, mini-bulle pour l'arrondi, sur une ligne
-  const color = line.field === 'primary' || line.field === 'hotspotColor';
+  // Contraste corrigé avant d'appliquer (§3.4) : une phrase, la couleur demandée et celle appliquée en pastille
+  if (line.field === 'contrast') {
+    const [, asked = '', ratio = '', applied = '', ratio2 = '', other = ''] = line.after.split('|');
+    const r = (x: string) => fmtRatio(Number(x), i18n.language);
+    return (
+      <span>
+        <span className="ai-ag-chip" style={{ '--c': asked } as CSSProperties} aria-hidden="true" />
+        {t('agent.act.contrast', {
+          asked,
+          ratio: r(ratio),
+          with: t(`agent.act.contrastWith.${other}`),
+          applied,
+          ratio2: r(ratio2),
+        })}
+      </span>
+    );
+  }
+  const color = COLOR_FIELDS.has(line.field);
   if (color || line.field === 'radius') {
     const shown = (v: string) =>
       color ? (

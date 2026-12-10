@@ -1,4 +1,4 @@
-import { themeSchema, voiceSettingsSchema } from '@flowdsiml/manifest';
+import { voiceSettingsSchema } from '@flowdsiml/manifest';
 import type { Edit, EditResult, EditSnapshot, PreviewLine } from './agentEdits';
 
 /**
@@ -10,7 +10,6 @@ import type { Edit, EditResult, EditSnapshot, PreviewLine } from './agentEdits';
 export const SETTINGS_TOOLS: ReadonlySet<string> = new Set([
   'set_voice_script',
   'set_voice_settings',
-  'set_theme',
   'set_question',
   'add_questions',
 ]);
@@ -18,7 +17,6 @@ export const SETTINGS_TOOLS: ReadonlySet<string> = new Set([
 type Patch = Record<string, unknown>;
 const bad = (code: 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'NO_CHANGE'): EditResult => ({ ok: false, code });
 const isObj = (v: unknown): v is Patch => typeof v === 'object' && v !== null && !Array.isArray(v);
-const HEX = /^#[0-9a-fA-F]{6}$/;
 const ENUMS: Record<string, readonly string[]> = {
   player: ['bubble', 'bar', 'orb'],
   orbLook: ['medallion', 'aura', 'pearl'],
@@ -58,40 +56,29 @@ function setVoiceScript(input: Patch, snap: EditSnapshot): EditResult {
   });
 }
 
-/** Réglages de la démo (`settings[group]`) : seules les clés données changent. */
-function setDemoSettings(
-  tool: 'set_voice_settings' | 'set_theme',
-  input: Patch,
-  snap: EditSnapshot,
-): EditResult {
+/** Réglages de la voix off de la démo (`settings.voice`) : seules les clés données changent (thème : agentTheme.ts). */
+function setVoiceSettings(input: Patch, snap: EditSnapshot): EditResult {
+  const tool = 'set_voice_settings';
   const demo = snap.demo;
   if (!demo) return bad('UNKNOWN_TARGET');
   const settings = isObj(demo.settings) ? demo.settings : {};
-  const group = tool === 'set_theme' ? 'theme' : 'voice';
+  const group = 'voice';
   const cur = isObj(settings[group]) ? settings[group] : {};
   const next: Patch = { ...cur };
-  const shown: Patch = (tool === 'set_theme' ? themeSchema : voiceSettingsSchema).safeParse(cur).data ?? cur;
+  const shown: Patch = voiceSettingsSchema.safeParse(cur).data ?? cur;
   const preview: PreviewLine[] = [];
-  const keys =
-    tool === 'set_theme' ? ['primary', 'hotspot', 'radius'] : ['captions', 'player', 'orbLook', 'orbPlace'];
+  const keys = ['captions', 'player', 'orbLook', 'orbPlace'];
   for (const k of Object.keys(input)) if (!keys.includes(k)) return bad('BAD_INPUT');
   for (const k of keys) {
     const v = input[k];
     if (v === undefined) continue;
-    const valid =
-      k === 'primary' || k === 'hotspot'
-        ? typeof v === 'string' && HEX.test(v)
-        : k === 'radius'
-          ? Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 32
-          : k === 'captions'
-            ? typeof v === 'boolean'
-            : typeof v === 'string' && ENUMS[k]!.includes(v);
+    const valid = k === 'captions' ? typeof v === 'boolean' : typeof v === 'string' && ENUMS[k]!.includes(v);
     if (!valid) return bad('BAD_INPUT');
-    const value = typeof v === 'string' && HEX.test(v) ? v.toUpperCase() : v;
+    const value = v;
     if (cur[k] === value) continue;
     next[k] = value;
     preview.push({
-      field: (k === 'hotspot' ? 'hotspotColor' : k) as PreviewLine['field'],
+      field: k as PreviewLine['field'],
       kind: 'setting',
       // Avant : la valeur appliquée, réglage par défaut compris (jamais une case vide)
       before: String(shown[k] ?? ''),
@@ -102,7 +89,7 @@ function setDemoSettings(
   return edit({
     tool,
     step: 0,
-    part: tool === 'set_theme' ? 'theme' : 'voiceSettings',
+    part: 'voiceSettings',
     changes: [
       {
         table: 'demos',
@@ -176,8 +163,7 @@ export function planSettings(tool: string, input: Patch, snap: EditSnapshot): Ed
     case 'set_voice_script':
       return setVoiceScript(input, snap);
     case 'set_voice_settings':
-    case 'set_theme':
-      return setDemoSettings(tool, input, snap);
+      return setVoiceSettings(input, snap);
     case 'set_question':
       return setQuestion(input, snap);
     default:
