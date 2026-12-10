@@ -23,6 +23,8 @@ export const EXCEPTIONS = {
   'public.media_usage': 'médias encore utilisés par une étape restaurable : ne pas les dire libres',
   'public.media_file_demos': 'médias encore utilisés par une étape restaurable',
   'public.orphan_videos': 'vidéos d’une étape restaurable : pas orphelines avant la purge',
+  'public.voice_orphans_scan':
+    'audios d’une étape restaurable : pas orphelins avant la purge de la corbeille',
   'public.restore_original_sizes': 'maintenance des images, corbeille comprise',
   'public.ab_start': 'test A/B sur une étape choisie dans l’éditeur (déjà visible)',
   'public.live_demo': 'présence en direct, sans contenu',
