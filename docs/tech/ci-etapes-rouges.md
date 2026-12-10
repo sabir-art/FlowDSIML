@@ -159,6 +159,23 @@ pendant la mesure.
 **Correctif.** Le test attend la fin de ces micro-transitions avant de lister les animations. Les
 animations visibles restent toutes contrôlées : rien n'est assoupli.
 
+## Correctif 8 : `enregistrement-echec` (main rouge du 10/12, d9c9aac3) : défaut du produit
+
+**Symptôme.** Part 2, « Éditeur : bandeau d'erreur à l'échec définitif seulement » : 4 écritures au lieu de 3
+après les essais à 5 s et 20 s, puis tout le reste décalé (bandeau trop tôt, effacé trop tard). Intermittent :
+1 passage sur 5 en local, 12 sur 12 avec 6 instances en parallèle.
+
+**Cause.** Un défaut du produit, pas le test. `VarTextField` appelait `editor.setEditable(!disabled)` ; dans
+Tiptap 2, `setEditable(editable, emitUpdate = true)` émet un événement « update » par défaut, et `onUpdate`
+appelle `onChange` avec le texte actuel. Chaque fois que le champ passait de lecture seule à modifiable, ou que
+l'éditeur était recréé (libellé du champ arrivé avec la suite des textes, L33), la valeur inchangée était réécrite
+en base. Sur une machine chargée, cette écriture tombait pendant la panne simulée et comptait comme un essai de
+plus. Pour les utilisateurs : écriture inutile à l'ouverture, qui peut réécrire une valeur ancienne si un autre
+membre vient de modifier le champ.
+
+**Correctif.** `setEditable(!disabled, false)` : changer l'état du champ n'est plus une saisie. Test unitaire
+`VarTextField.test.tsx` (rouge avant le correctif). Le test e2e n'est pas modifié.
+
 ## Les trois tests déjà corrigés par le dev
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
