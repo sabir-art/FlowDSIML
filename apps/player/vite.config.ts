@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 import { assertBuildEnv } from '../../packages/core/src/buildEnv';
+import { fontPreload } from '../../packages/core/src/fontPreload';
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
@@ -12,7 +13,13 @@ export default defineConfig({
       configResolved: (c) => assertBuildEnv(c.env, ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']),
     },
     preact(),
+    // P2 : police du texte (sous-ensemble latin) préchargée dès le HTML
+    fontPreload('plus-jakarta-sans-latin-wght'),
   ],
-  build: { target: 'es2020' },
+  build: {
+    target: 'es2020',
+    // P2 : une police reste un fichier à part (téléchargée seulement si la page a ces caractères), jamais en base64
+    assetsInlineLimit: (file: string) => (file.endsWith('.woff2') ? false : undefined),
+  },
   test: { environment: 'jsdom' },
 });
