@@ -84,6 +84,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_voice_script',
   'set_voice_settings',
   'set_theme',
+  // A3d : réglages du lecteur (liste fermée, spec §3.5)
+  'set_player_settings',
 ]);
 
 /**
@@ -915,10 +917,23 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'set_player_settings',
     zone: 'editor.design',
     base: 'M',
-    status: 'later',
-    path: 'editor.design',
-    description: 'Lecteur audio, sous-titres, langue, navigation.',
-    schema: none,
+    status: 'ready',
+    description:
+      'Réglages du lecteur de cette démo : langue du lecteur (pas une traduction des textes), lecture automatique et son délai par étape, barre de progression, checklist (affichée, titre, position). Voix off, sous-titres et orbe : set_voice_settings.',
+    schema: obj({
+      language: { type: 'string', enum: ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'] },
+      autoplay: { type: 'boolean' },
+      autoplaySeconds: {
+        type: 'number',
+        minimum: 1.5,
+        maximum: 30,
+        description: 'Délai par étape, en secondes',
+      },
+      progress: { type: 'boolean', description: 'Barre de progression affichée' },
+      checklist: { type: 'boolean', description: 'Checklist affichée' },
+      checklistTitle: text('Titre de la checklist', 80),
+      checklistPosition: { type: 'string', enum: ['left', 'right', 'collapsed'] },
+    }),
   }),
   // ===== Leads (pas de pipeline dans l'app à ce jour) =====
   tool({

@@ -1817,11 +1817,54 @@
       "name": "set_player_settings",
       "zone": "editor.design",
       "base": "M",
-      "status": "later",
-      "description": "Lecteur audio, sous-titres, langue, navigation.",
+      "status": "ready",
+      "description": "Réglages du lecteur de cette démo : langue du lecteur (pas une traduction des textes), lecture automatique et son délai par étape, barre de progression, checklist (affichée, titre, position). Voix off, sous-titres et orbe : set_voice_settings.",
       "input_schema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en",
+              "es",
+              "de",
+              "it",
+              "pt",
+              "ar"
+            ]
+          },
+          "autoplay": {
+            "type": "boolean"
+          },
+          "autoplaySeconds": {
+            "type": "number",
+            "minimum": 1.5,
+            "maximum": 30,
+            "description": "Délai par étape, en secondes"
+          },
+          "progress": {
+            "type": "boolean",
+            "description": "Barre de progression affichée"
+          },
+          "checklist": {
+            "type": "boolean",
+            "description": "Checklist affichée"
+          },
+          "checklistTitle": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Titre de la checklist"
+          },
+          "checklistPosition": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "collapsed"
+            ]
+          }
+        },
         "required": [],
         "additionalProperties": false
       }
@@ -2050,6 +2093,7 @@
     "set_cta",
     "set_hotspot",
     "set_link",
+    "set_player_settings",
     "set_question",
     "set_step",
     "set_texts",
@@ -2118,6 +2162,7 @@
       "set_hotspot",
       "set_link",
       "set_password",
+      "set_player_settings",
       "set_question",
       "set_step",
       "set_texts",
@@ -2170,6 +2215,7 @@
       "set_hotspot",
       "set_link",
       "set_password",
+      "set_player_settings",
       "set_question",
       "set_step",
       "set_texts",

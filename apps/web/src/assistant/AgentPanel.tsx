@@ -334,7 +334,7 @@ export function AgentPanel({
               // Textes traduits : la langue cible, pour « 12 textes traduits en anglais » dans l'Historique
               ...(edit.lang ? { lang: edit.lang } : {}),
               // Réglages (thème, voix off) : les lignes de la carte, pour « Voir » de l'Historique
-              ...(edit.part === 'theme' || edit.part === 'voiceSettings'
+              ...(edit.part === 'theme' || edit.part === 'voiceSettings' || edit.part === 'playerSettings'
                 ? { lines: edit.preview.map((l) => ({ field: l.field, before: l.before, after: l.after })) }
                 : {}),
             },

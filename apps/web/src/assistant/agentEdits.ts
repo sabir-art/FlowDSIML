@@ -9,6 +9,7 @@ import { ACCESS_TOOLS, planAccess } from './agentAccess';
 import { VOICE_TOOLS, planVoice } from './agentVoice';
 import { VOICE_DELETE_TOOLS, planDeleteVoice } from './agentVoiceDelete';
 import { THEME_TOOLS, planTheme } from './agentTheme';
+import { PLAYER_SETTINGS_TOOLS, planPlayerSettings } from './agentPlayerSettings';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
@@ -76,6 +77,13 @@ export type PreviewField =
   | 'phone'
   | 'logo'
   | 'contrast'
+  // Réglages du lecteur (A3d, §3.5)
+  | 'language'
+  | 'autoplay'
+  | 'progress'
+  | 'checklist'
+  | 'checklistTitle'
+  | 'checklistPosition'
   | 'question'
   | 'newQuestion'
   | 'deletedStep'
@@ -147,6 +155,7 @@ export interface Edit {
     | 'crop'
     | 'voice'
     | 'voiceSettings'
+    | 'playerSettings'
     | 'theme'
     | 'question'
     | 'quiz'
@@ -292,6 +301,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...VOICE_TOOLS,
   ...VOICE_DELETE_TOOLS,
   ...THEME_TOOLS,
+  ...PLAYER_SETTINGS_TOOLS,
   ...ADD_HOTSPOT_TOOLS,
   ...REPLACE_CAPTURE_TOOLS,
   ...TRANSLATE_TOOLS,
@@ -516,6 +526,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (STRUCTURE_TOOLS.has(tool)) return planStructure(tool, input, snap);
       if (MEDIA_TOOLS.has(tool)) return planMedia(tool, input, snap);
       if (THEME_TOOLS.has(tool)) return planTheme(input, snap);
+      if (PLAYER_SETTINGS_TOOLS.has(tool)) return planPlayerSettings(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);

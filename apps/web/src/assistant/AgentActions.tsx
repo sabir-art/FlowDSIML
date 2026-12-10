@@ -118,6 +118,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   if (e.part === 'bubble') return `${step} · ${t('agent.act.where.bubble', { n: e.bubble })}`;
   if (e.part === 'cta') return `${step} · ${t('agent.act.where.cta')}`;
   if (e.part === 'voiceSettings') return t('agent.act.where.voiceSettings');
+  if (e.part === 'playerSettings') return t('agent.act.where.playerSettings');
   if (e.part === 'theme') return t('agent.act.where.theme');
   if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
   // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
@@ -213,7 +214,14 @@ const COLOR_FIELDS = new Set<PreviewLine['field']>([
   'onPrimary',
 ]);
 /** Réglages oui / non (cadre du navigateur). */
-const BOOLS = new Set<PreviewLine['field']>(['addressBar', 'tabs', 'windowButtons', 'phone']);
+const BOOLS = new Set<PreviewLine['field']>([
+  'addressBar',
+  'tabs',
+  'windowButtons',
+  'phone',
+  'progress',
+  'checklist',
+]);
 /** Rapport de contraste à une décimale, à la façon de la langue (« 1,9 », “1.9”). */
 const fmtRatio = (n: number, lang: string) =>
   (Math.floor(n * 10) / 10).toLocaleString(intlLocale(lang), {
@@ -255,6 +263,16 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
       t(v === 'true' ? 'agent.act.gradientOn' : 'agent.act.gradientOff')
     ) : line.field === 'frameStyle' ? (
       t(`agent.act.frameStyle.${v}`, { defaultValue: v })
+    ) : line.field === 'language' ? (
+      t(`ai.lang.${v}`, { defaultValue: v })
+    ) : line.field === 'autoplay' ? (
+      v === 'off' ? (
+        t('agent.act.autoplayOff')
+      ) : (
+        t('agent.act.perStep', { s: Number(v).toLocaleString(intlLocale(i18n.language)) })
+      )
+    ) : line.field === 'checklistPosition' ? (
+      t(`editor.advanced.checklist.${v}`, { defaultValue: v })
     ) : line.field === 'font' && v === 'media' ? (
       t('agent.act.fontMedia')
     ) : BOOLS.has(line.field) ? (

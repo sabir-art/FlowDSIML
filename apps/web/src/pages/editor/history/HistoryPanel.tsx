@@ -224,22 +224,24 @@ function Item({
       ? t('agent.act.where.theme')
       : row.tool === 'set_voice_settings'
         ? t('agent.act.where.voiceSettings')
-        : quiz
-          ? tg.count && tg.count > 1
-            ? t('agent.act.where.quiz', { count: tg.count })
-            : tg.bubble
-              ? t('agent.act.where.question', { n: tg.bubble })
-              : ''
-          : tg.chapter
-            ? t('agent.act.where.chapter', { title: tg.chapter })
-            : tg.step
-              ? [
-                  t('editor.stepN', { n: tg.step }),
-                  tg.bubble ? t('agent.act.where.bubble', { n: tg.bubble }) : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-              : '';
+        : row.tool === 'set_player_settings'
+          ? t('agent.act.where.playerSettings')
+          : quiz
+            ? tg.count && tg.count > 1
+              ? t('agent.act.where.quiz', { count: tg.count })
+              : tg.bubble
+                ? t('agent.act.where.question', { n: tg.bubble })
+                : ''
+            : tg.chapter
+              ? t('agent.act.where.chapter', { title: tg.chapter })
+              : tg.step
+                ? [
+                    t('editor.stepN', { n: tg.step }),
+                    tg.bubble ? t('agent.act.where.bubble', { n: tg.bubble }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : '';
   const before = valuesOf(row.before);
   const after = valuesOf(row.after);
   const lines = linesOf(row.summary_params);

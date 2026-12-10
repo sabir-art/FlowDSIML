@@ -7384,7 +7384,8 @@
         "bubbles_other": "{{count}} bubbles",
         "demo": "Demo",
         "access": "Access",
-        "quizZone": "Quiz"
+        "quizZone": "Quiz",
+        "playerSettings": "Demo player"
       },
       "on": "On",
       "off": "Off",
@@ -7446,7 +7447,13 @@
         "windowButtons": "Window buttons",
         "phone": "Phone frame",
         "logo": "Logo",
-        "contrast": "Contrast"
+        "contrast": "Contrast",
+        "language": "Player language",
+        "autoplay": "Autoplay",
+        "progress": "Progress bar",
+        "checklist": "Checklist",
+        "checklistTitle": "Checklist title",
+        "checklistPosition": "Checklist position"
       },
       "before": "Before:",
       "after": "After:",
@@ -7520,7 +7527,8 @@
         "translate_texts_one": "{{count}} text translated {{lang}}",
         "translate_texts_other": "{{count}} texts translated {{lang}}",
         "delete_voice": "Voice-over deleted",
-        "delete_quiz": "Quiz deleted"
+        "delete_quiz": "Quiz deleted",
+        "set_player_settings": "Player set"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7663,7 +7671,9 @@
         "surface": "the bubbles",
         "hotspotColor": "the hotspots",
         "background": "the background"
-      }
+      },
+      "autoplayOff": "off",
+      "perStep": "{{s}} s per step"
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7704,7 +7714,8 @@
       "translate_texts_one": "{{count}} text translated {{lang}}",
       "translate_texts_other": "{{count}} texts translated {{lang}}",
       "delete_voice": "Voice-over deleted",
-      "delete_quiz": "Quiz deleted"
+      "delete_quiz": "Quiz deleted",
+      "set_player_settings": "Player set"
     },
     "note": {
       "NETWORK": {
