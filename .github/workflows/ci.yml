@@ -554,6 +554,9 @@ jobs:
       - name: Assistant de démarrage L48-C (5 étapes, reprise, extension détectée, Nouvel espace)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/onboarding-import.e2e.cjs
+      - name: 'Première démo sans extension ONB-02 (assistant, étape 5, lang, prise en main ; FR et EN, 1 440 et 390 px)'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: cd apps/web && node e2e/onb-02.e2e.cjs && THEME=dark node e2e/onb-02.e2e.cjs
       - name: Infobulles L44 (boutons à icône nommés, sans title ; clavier, Échap, bords du lecteur)
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/infobulles.e2e.cjs
