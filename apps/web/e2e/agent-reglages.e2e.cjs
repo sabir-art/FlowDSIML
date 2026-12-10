@@ -252,6 +252,19 @@ const stateOf = () => {
     ].every((w) => thText.includes(w)),
     `carte du thème : valeurs en mots (« ${thText} »)`,
   );
+  // Recette UX : valeurs en texte avant → après sur une ligne ; une valeur absente s'écrit « aucune » / « aucun »
+  const thCard = panel.locator('.ai-ag-act').last();
+  ok(
+    (await thCard.locator('.ai-ag-act__detail br').count()) === 0 &&
+      (await thCard.locator('.ai-ag-act__detail .ai-ag-sw').count()) >= 5,
+    'thème : chaque valeur en texte sur une seule ligne, avec la flèche',
+  );
+  ok(
+    /Adresse affichée : Avant : aucune → Après : app\.exemple\.fr/.test(thText) &&
+      /Logo : Avant : aucun → Après : logo-acme\.png/.test(thText) &&
+      !thText.includes('(vide)'),
+    `thème : « aucune », « aucun » au lieu de « (vide) » (« ${thText} »)`,
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-theme-etendu${sfx}.png` });
 
   // Police déjà importée dans la médiathèque (petit lot du chef, 10/12)
