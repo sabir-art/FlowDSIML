@@ -19,6 +19,7 @@ import { PasswordInput } from '@flowdsiml/ui/password-preact';
 import { openDemo, requestAccess, type GateInfo } from './api';
 import { fmt, strings, type Dict } from './i18n';
 import { initials } from './Player';
+import { intlLocale } from '@flowdsiml/core';
 
 /**
  * Cadre des écrans système et d'accès (PLY-06, L11) : en-tête du workspace sans actions, capture vide
@@ -81,7 +82,7 @@ export function SysScreen({
   const t = strings(locale.startsWith('en') ? 'en' : 'fr');
   const g = t.gate as unknown as Record<string, string>;
   const date = info?.expiredAt
-    ? new Intl.DateTimeFormat(locale.startsWith('en') ? 'en-GB' : 'fr-FR', {
+    ? new Intl.DateTimeFormat(intlLocale(locale), {
         day: 'numeric',
         month: 'long',
         year: 'numeric',

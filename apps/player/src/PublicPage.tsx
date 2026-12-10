@@ -1,7 +1,7 @@
 import { safeExternalUrl } from '@flowdsiml/manifest';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ArrowRight, Clock, EyeOff, Lock, Play, Users } from 'lucide-preact';
-import { personalTitle } from '@flowdsiml/core';
+import { personalTitle, intlLocale } from '@flowdsiml/core';
 import { brandingUrl, personalPage, publicPage, type PersonalPageInfo, type PublicPageInfo } from './api';
 import { fmt, strings } from './i18n';
 import './public-page.css';
@@ -124,7 +124,7 @@ export function PublicPage({ id, code }: { id: string; code?: string }) {
       </div>
     );
 
-  const updated = new Date(info.updatedAt).toLocaleDateString(document.documentElement.lang || 'fr', {
+  const updated = new Date(info.updatedAt).toLocaleDateString(intlLocale(document.documentElement.lang), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
