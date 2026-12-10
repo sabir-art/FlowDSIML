@@ -3,7 +3,7 @@
 // centre avec essais limités (empreinte HMAC de l'IP, jamais l'IP), délai minimal identique pour toute
 // réponse refusée, URL signées 1 h pour les couvertures des modules ouverts uniquement.
 // Déployée sans vérification JWT (visiteurs anonymes). CORS : toute origine, sans identifiants.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { openCenter, type CenterGate } from './logic.ts';
 
@@ -12,9 +12,7 @@ const RATE_MAX = 60;
 const MIN_DELAY_MS = 350;
 const hits = new Map<string, { n: number; reset: number }>();
 
-const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const supabase = serverClient();
 
 function rateLimited(ip: string): boolean {
   const now = Date.now();

@@ -2,12 +2,10 @@
 // Déployée sans vérification JWT par la plateforme : l'appelant est un outil de l'espace (CRM, intranet),
 // authentifié par une clé d'accès (Authorization: Bearer tc_…) que la base vérifie par son condensé.
 // La clé n'est jamais journalisée. Réglage : PLAYER_URL (lien d'une démo publiée).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { handle, type Deps, type DemoRow, type KeyCheck, type LeadRow, type StatsRow } from './lib.ts';
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+const admin = serverClient();
 
 const deps: Deps = {
   playerUrl: Deno.env.get('PLAYER_URL')?.trim() || null,

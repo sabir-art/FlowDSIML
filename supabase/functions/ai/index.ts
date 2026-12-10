@@ -6,7 +6,7 @@
 //    quota mensuel de l'espace, limite du jour par utilisateur), puis jetons comptés (ai_commit).
 //  * Texte seulement, données personnelles masquées (lib.ts redact) avant l'envoi.
 //  * Aucun prompt ni réponse stocké ni journalisé : seuls des codes d'erreur sont écrits dans les logs.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient, userClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { labelOf, type Provider } from '../_shared/ai/catalogue.ts';
 import { providerKey } from '../_shared/ai/keys.ts';
@@ -67,9 +67,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RANK: Record<string, number> = { viewer: 1, editor: 2, admin: 3, owner: 4 };
 const MAX_BODY = 200_000;
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const admin = serverClient();
 
 /** L41 étape 2 : clé du coffre (rôle de service), puis variable de déploiement. */
 const vaultRead = async (p: Provider) => {
@@ -176,11 +174,7 @@ const renewsOn = () => {
 const ELEVEN = eleven.ELEVEN;
 
 /** Client au nom de l'utilisateur (RLS : dossiers restreints compris), pour vérifier l'accès à l'étape. */
-const asUser = (req: Request) =>
-  createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
-    auth: { persistSession: false },
-    global: { headers: { authorization: req.headers.get('authorization') ?? '' } },
-  });
+const asUser = (req: Request) => userClient(req.headers.get('authorization') ?? '');
 
 async function reserveOr(ws: string, uid: string, feature: string, audio = 0): Promise<Response | null> {
   const reserve = await admin.rpc('ai_reserve', {

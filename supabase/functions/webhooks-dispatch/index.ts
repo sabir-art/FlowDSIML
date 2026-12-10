@@ -10,7 +10,7 @@
 // ALERT-01 : messages Slack des alertes (slack.ts). Planifié : { task: 'slack' } ; test immédiat par un
 // admin : { slack_test: <numéro> }. Le lien du message vient du réglage APP_URL (absent : sans lien).
 // Déployée sans vérification JWT par la plateforme : chaque mode vérifie lui-même son accès.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { accessMode, deliver, purgeOrphans, type Delivery, type Orphan } from './lib.ts';
 import { pinnedFetch } from './pinned.ts';
@@ -20,9 +20,7 @@ const BATCH = 25;
 const CONCURRENCY = 5;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const supabase = serverClient();
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {

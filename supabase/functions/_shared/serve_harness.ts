@@ -70,10 +70,9 @@ export function post(body: string, headers: Record<string, string> = {}): Reques
 }
 
 /**
- * Deno.test pour ces bancs : le client Supabase de la fonction lance à sa création une minuterie de
- * rafraîchissement de session (auth-js, autoRefreshToken), hors du code testé ; le contrôle des minuteries
- * de Deno la prendrait pour une fuite du test en cours. Deno 2 range les minuteries parmi les ressources : les deux contrôles sont levés ici, pour ces bancs seulement.
+ * Deno.test pour ces bancs, avec les contrôles des minuteries et des ressources de Deno. Les clients des fonctions
+ * passent par `serverClient()` (sans minuterie de rafraîchissement) : une minuterie laissée par un test est une fuite.
  */
 export function edgeTest(name: string, fn: () => Promise<void>) {
-  Deno.test({ name, fn, sanitizeOps: false, sanitizeResources: false });
+  Deno.test({ name, fn });
 }

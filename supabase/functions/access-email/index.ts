@@ -5,7 +5,7 @@
 // actions d'équipe (invite, link) vérifient le JWT ici (auth.getUser). Droits, adresses et plafonds :
 // en base (access_email_reserve). PLAYER_URL : adresse publique du lecteur (lien de retour, à autoriser
 // dans les redirections d'Auth). Les IP ne sont jamais stockées : empreinte HMAC salée (IP + démo).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { signAccessLink } from '../_shared/accessLink.ts';
 import { handle, type Deps, type Mailer, type Meta, type Reserve } from './lib.ts';
@@ -14,9 +14,7 @@ import { DEFAULT_TTL_SECONDS, sendAccessMail } from './mail.ts';
 const MAX_BODY = 8_000;
 const MIN_DELAY_MS = 600;
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false, autoRefreshToken: false, flowType: 'implicit' },
-});
+const admin = serverClient({ implicit: true });
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {

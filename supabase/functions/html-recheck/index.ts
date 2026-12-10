@@ -6,16 +6,14 @@
 //    le déclencheur steps_extlink_guard. Renvoie { status, blocked: [{ stepId, text }], steps: [{ id, html_meta, html_ops }] }.
 //  * Vérification indisponible (panne, quota, délai) : rien ne change, la publication continue.
 // Ni la clé ni les adresses ne sont journalisées.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { checkUrls } from '../html-ingest/safebrowsing.ts';
 import { type RecheckStep, recheckPlan, recheckUrls } from './lib.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RANK: Record<string, number> = { viewer: 1, editor: 2, admin: 3, owner: 4 };
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const admin = serverClient();
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
