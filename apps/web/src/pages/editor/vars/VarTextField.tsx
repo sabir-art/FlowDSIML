@@ -306,7 +306,9 @@ export function VarTextField({
     last.current = value;
     editor.commands.setContent(parseVarText(value), false);
   }, [editor, value]);
-  useEffect(() => editor?.setEditable(!disabled), [editor, disabled]);
+  // Sans événement « update » (émis par défaut par Tiptap) : changer l'état n'est pas une saisie, rien n'est réécrit
+  // en base (main rouge du 10/12, enregistrement-echec)
+  useEffect(() => editor?.setEditable(!disabled, false), [editor, disabled]);
   // Catalogue chargé ou modifié : les pastilles reprennent leurs libellés
   useEffect(() => ctx.current.renders.forEach((r) => r()), [catalog]);
 
