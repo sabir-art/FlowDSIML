@@ -2214,3 +2214,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   français ; sa date passe par `intlLocale('fr')` (même texte). Défaut voisin corrigé avec l'accord du chef : le PDF
   déclarait la langue du navigateur (`en-GB`) pour un texte français ; il déclare maintenant `fr-FR`
   (`CERTIFICATE_LANG`, test `certificate.test.ts`). Traduction de l'attestation : dettes.md.
+
+## 10/12 · AGENT-01 (b) interface (spec docs/ux/specs/agent-01-elements.md)
+
+- **Le cas d'un refus sur un élément est recalculé par l'app** depuis l'étape (`agentTargetReply.ts`), pas repris du
+  modèle : il ne voit ni les éléments hors du cadrage, ni ceux sous un flou ou avec une donnée personnelle. Ordre :
+  aucun élément relevé visible (capture avec élément cliqué → `oldCapture`, sinon `noElements`), puis un élément
+  relevé hors du cadrage dont le libellé contient la demande (ou l'inverse) → `outOfCrop`, sinon `notFound`.
+- **Liste « Les éléments que je vois »** : libellés distincts, triés par proximité (identique, contenu, un mot en
+  commun), puis dans l'ordre de l'étape ; l'élément cliqué y figure.
+- **Choix rapides** : « {{label}} · {{place}} », sans virgule (« Modifier · au milieu à gauche » ; la spec écrit
+  une fois « au milieu, à gauche »). Clés `agent.target.place`, `placeCenter`, `choice` : à valider par l'UX.
+- **Question « Lequel ? »** : une clé par rôle (`agent.target.ambiguous.<rôle>_one/_other`), pour l'accord
+  (« Laquelle ? » pour case et liste) ; rôles mêlés → « éléments ». Le `_one` n'est jamais affiché (2 au moins).
+  Pas de bouton « Autre… » sous ces choix : la personne écrit sa précision dans le champ.
+- **Notes fixes** : icône bouclier, ton neutre, comme les autres refus ; phrase en gras seule, sans explication.
+- **`get_step`** donne `where` (« top right ») à chaque cible d'une capture image, pour que le modèle distingue des
+  homonymes.

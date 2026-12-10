@@ -21,7 +21,15 @@ export type Item =
   | { kind: 'flag'; cardId: string; step: number | null; quote: string }
   /** Refus poli (refus et erreurs §2) : la note, puis le texte proposé et les étapes à faire soi-même. */
   | { kind: 'decline'; cardId: string; decline: Decline }
-  | { kind: 'question'; text: string; choices: string[]; answered: boolean }
+  /** `step` et `targets` : question « Lequel ? » sur des éléments d'une capture, construite par l'app (AGENT-01 b). */
+  | {
+      kind: 'question';
+      text: string;
+      choices: string[];
+      answered: boolean;
+      step?: number;
+      targets?: string[];
+    }
   /** Plan d'une tâche en plusieurs actions (A3a) : rien n'est modifié avant « Lancer le plan ». */
   | {
       kind: 'plan';
@@ -146,7 +154,13 @@ export function reduce(v: AgentView, e: Event): AgentView {
       return patchRow(v, e.cardId, { count, ...(e.confirm ? { state: 'confirm' as const } : {}) });
     }
     case 'question':
-      items.push({ kind: 'question', text: e.text, choices: e.choices ?? [], answered: false });
+      items.push({
+        kind: 'question',
+        text: e.text,
+        choices: e.choices ?? [],
+        answered: false,
+        ...(e.step && e.targets?.length ? { step: e.step, targets: e.targets } : {}),
+      });
       return { ...v, items, announce: { key: `q:${e.text}`, n: (v.announce?.n ?? 0) + 1 } };
     case 'done': {
       // Fin du tour ; la demande continue si des outils attendent leur résultat
@@ -338,14 +352,23 @@ export function toolResults(
 }
 
 /** Réponse à une question de précision : résultat de `ask_user`, suivi du texte de la personne. */
-export function answerBlocks(content: Block[], answer: string): Block[] {
+/** `target` : choix rapide d'un élément (AGENT-01 b), son identifiant rendu avec la réponse. */
+export function answerBlocks(content: Block[], answer: string, target?: string): Block[] {
   const ask = content.find((b) => b.type === 'tool_use' && b.name === 'ask_user') as
     (Block & { id: string }) | undefined;
   const others = content.filter((b) => b.type === 'tool_use' && b.name !== 'ask_user') as Array<
     Block & { id: string }
   >;
   return [
-    ...(ask ? [{ type: 'tool_result', tool_use_id: ask.id, content: answer }] : []),
+    ...(ask
+      ? [
+          {
+            type: 'tool_result',
+            tool_use_id: ask.id,
+            content: target ? JSON.stringify({ answer, target }) : answer,
+          },
+        ]
+      : []),
     // Les autres appels du même tour ne sont pas exécutés : la personne a d'abord répondu
     ...others.map((o) => ({
       type: 'tool_result',

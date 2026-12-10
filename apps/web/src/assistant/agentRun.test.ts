@@ -89,5 +89,22 @@ describe('AGENT-01 A2b : conversation avec l’agent', () => {
     expect(answerBlocks([{ type: 'tool_use', id: 'q', name: 'ask_user', input: {} }], 'Étape 2')).toEqual([
       { type: 'tool_result', tool_use_id: 'q', content: 'Étape 2' },
     ]);
+    // Choix rapide d'un élément (AGENT-01 b) : la réponse dite et l'identifiant de l'élément
+    expect(
+      answerBlocks(
+        [{ type: 'tool_use', id: 'q', name: 'ask_user', input: {} }],
+        'Modifier · en haut à droite',
+        't3',
+      ),
+    ).toEqual([
+      {
+        type: 'tool_result',
+        tool_use_id: 'q',
+        content: JSON.stringify({ answer: 'Modifier · en haut à droite', target: 't3' }),
+      },
+    ]);
+    // Question sur des éléments : step et cibles gardés sur la ligne du journal
+    const q = reduce(EMPTY_VIEW, { type: 'question', text: '', step: 3, targets: ['t1', 't2'] });
+    expect(q.items[0]).toMatchObject({ kind: 'question', step: 3, targets: ['t1', 't2'] });
   });
 });

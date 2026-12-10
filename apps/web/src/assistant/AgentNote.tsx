@@ -5,7 +5,7 @@
  */
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Clock, Eye, Gauge, Lock, Power, Shield, ShieldAlert, WifiOff } from 'lucide-react';
-import type { Note, NoteIcon } from './agentNotes';
+import { noteTitleKey, type Note, type NoteIcon } from './agentNotes';
 
 const ICONS: Record<NoteIcon, typeof Clock> = {
   'wifi-off': WifiOff,
@@ -36,7 +36,7 @@ export function AgentNote({
   const { t } = useTranslation();
   const Icon = ICONS[note.icon];
   // « Je ne sais pas encore le faire. » se suffit : pas d'explication vide
-  const body = t(`agent.note.${note.key}.body`, note.params);
+  const body = note.titleKey ? '' : t(`agent.note.${note.key}.body`, note.params);
   const actions = note.actions.filter((a) => (a !== 'retry' || onRetry) && (a !== 'mode' || onMode));
   return (
     <div className={`ai-ag-nt ${TONE[note.tone]}`}>
@@ -44,7 +44,7 @@ export function AgentNote({
         <Icon aria-hidden="true" />
       </span>
       <div className="ai-ag-nx">
-        <b>{t(`agent.note.${note.key}.title`, note.params)}</b>
+        <b>{t(noteTitleKey(note), note.params)}</b>
         {body && <p>{body}</p>}
         {actions.length > 0 && (
           <div className="ai-ag-na">

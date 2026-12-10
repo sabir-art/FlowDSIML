@@ -24,7 +24,9 @@ const steps = [image, bare, html];
 
 describe('add_hotspot : éléments désignables (option a)', () => {
   it('capture image : seulement l’élément cliqué ; page HTML : ses éléments, sans l’adresse visée', () => {
-    expect(targetsOf(image)).toEqual([{ id: 'clicked', label: 'Nouvelle opportunité', kind: 'clicked' }]);
+    expect(targetsOf(image)).toEqual([
+      { id: 'clicked', label: 'Nouvelle opportunité', kind: 'clicked', where: 'top left' },
+    ]);
     expect(targetsOf(bare)).toEqual([]);
     expect(targetsOf(html)).toEqual([
       { id: '#export', label: 'Exporter', kind: 'element' },
@@ -130,10 +132,10 @@ describe('add_hotspot : éléments relevés à la capture (AGENT-01 b)', () => {
 
   it('l’agent voit l’élément cliqué et les éléments relevés, avec leur rôle', () => {
     expect(targetsOf(step)).toEqual([
-      { id: 'clicked', label: 'Nouvelle opportunité', kind: 'clicked' },
-      { id: 't1', label: 'Exporter', kind: 'element', role: 'button' },
-      { id: 't2', label: 'Factures', kind: 'element', role: 'link' },
-      { id: 't5', label: 'Tableau de bord', kind: 'element', role: 'other' },
+      { id: 'clicked', label: 'Nouvelle opportunité', kind: 'clicked', where: 'top left' },
+      { id: 't1', label: 'Exporter', kind: 'element', role: 'button', where: 'top right' },
+      { id: 't2', label: 'Factures', kind: 'element', role: 'link', where: 'top left' },
+      { id: 't5', label: 'Tableau de bord', kind: 'element', role: 'other', where: 'bottom center' },
     ]);
   });
 
@@ -186,7 +188,9 @@ describe('add_hotspot : éléments relevés à la capture (AGENT-01 b)', () => {
         ],
       },
     };
-    expect(targetsOf(bad)).toEqual([{ id: 't4', label: 'Valide', kind: 'element', role: 'tab' }]);
+    expect(targetsOf(bad)).toEqual([
+      { id: 't4', label: 'Valide', kind: 'element', role: 'tab', where: 'top left' },
+    ]);
   });
 
   it('61 éléments au plus (cliqué + 60)', () => {

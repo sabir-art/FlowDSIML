@@ -18,7 +18,7 @@ import { AgentConfirm } from './AgentConfirm';
 import { AgentPasswordDialog } from './AgentPasswordDialog';
 import { useDemoAccess } from '../pages/share/AccessPanel';
 import { setDemoDomains } from '../pages/share/api';
-import { declineNote, flagNote, noteOf } from './agentNotes';
+import { declineNote, flagNote, noteOf, noteTitleKey } from './agentNotes';
 import { AgentDecline } from './AgentDecline';
 import { ShieldMenu } from './ShieldMenu';
 import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
@@ -50,6 +50,8 @@ import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
 import { useVarCatalog } from '../lib/varCatalog';
 import { json } from '../pages/editor/useDemoEditor';
 import type { DemoSnapshot } from './agentTools';
+import { pickOf, type Pick } from './agentTargetReply';
+import { AgentTargetQuestion, targetQuestionText } from './AgentTargetQuestion';
 import { useBlockText } from './AiWrite';
 import './agent.css';
 
@@ -424,6 +426,7 @@ export function AgentPanel({
     window.addEventListener('fd:publish-result', on);
     document.querySelector<HTMLButtonElement>('.ed-publish button:not(dialog button)')?.click();
   }, [confirming, decide]);
+  const stepsInOrder = [...editor.steps].sort((a, b) => a.position - b.position);
   const actions = {
     labelOf,
     gaveUp: editor.saveGaveUp,
@@ -441,6 +444,8 @@ export function AgentPanel({
     pickMode: () =>
       document.querySelector<HTMLButtonElement>('[data-tool-panel="assistant"] .ai-ag-shield')?.click(),
     viewer,
+    // Question « Lequel ? » (AGENT-01 b) : relue sur l'étape à chaque rendu (un flou ajouté retire un choix)
+    pickOf: (step: number, targets: string[]) => pickOf(stepsInOrder[step - 1], targets),
     imageOf: (path: string) => editor.imageUrls[path],
     decide,
     undo: (rows: ActRow[]) => void undo(rows),
@@ -474,10 +479,10 @@ export function AgentPanel({
           ? 'userQuota'
           : null;
   const off = cut || !!lock;
-  const submit = (text: string) => {
+  const submit = (text: string, target?: string) => {
     if (!text.trim() || view.busy || off) return;
     setOrb('receiving');
-    send(text);
+    send(text, target);
     setDraft('');
     input.current?.focus();
   };
@@ -496,12 +501,15 @@ export function AgentPanel({
   const menu = doneRows.length ? document.getElementById('ed-tool-menu') : null;
   // Refus poli (§2) : la région d'annonce lit la phrase en gras de la note
   const lastDecline = [...view.items].reverse().find((it) => it.kind === 'decline');
+  const lastQuestion = [...view.items].reverse().find((it) => it.kind === 'question');
   const declined = lastDecline?.kind === 'decline' ? declineNote(lastDecline.decline, viewer) : null;
   const announce = view.announce
     ? view.announce.key === 'agent.announce.declined' && declined
-      ? t(`agent.note.${declined.key}.title`, declined.params)
+      ? t(noteTitleKey(declined), declined.params)
       : view.announce.key.startsWith('q:')
-        ? view.announce.key.slice(2)
+        ? lastQuestion?.kind === 'question' && lastQuestion.step && lastQuestion.targets
+          ? targetQuestionText(t, actions.pickOf(lastQuestion.step, lastQuestion.targets))
+          : view.announce.key.slice(2)
         : t(view.announce.key, { ...view.announce.params, defaultValue: t('agent.error.generic') })
     : '';
 
@@ -620,7 +628,7 @@ export function AgentPanel({
             pending={it.kind === 'flag' ? pendingNear(view.items, i).map((r) => rowLabel(t, r).text) : []}
             nothing={it.kind === 'reply' && nothingDone(view.items, i)}
             mention={mention}
-            onChoice={(c) => submit(c)}
+            onChoice={(c, target) => submit(c, target)}
             onOther={() => input.current?.focus()}
             actions={actions}
             busy={view.busy}
@@ -805,7 +813,7 @@ function AgentItem({
   /** Signalement : libellés des actions C du même tour encore à confirmer. */
   pending: string[];
   mention: string;
-  onChoice: (c: string) => void;
+  onChoice: (c: string, target?: string) => void;
   /** « Autre… » : la personne écrit sa réponse dans le champ (la question reste affichée). */
   onOther: () => void;
   actions: {
@@ -824,6 +832,7 @@ function AgentItem({
     imageOf: (path: string) => string | undefined;
     /** Rôle Lecteur : un refus dit le rôle, sans « Changer de mode ». */
     viewer: boolean;
+    pickOf: (step: number, targets: string[]) => Pick | null;
   };
   busy: boolean;
   /** Dernier élément du journal : seule la dernière note d'erreur peut relancer la demande. */
@@ -881,6 +890,15 @@ function AgentItem({
         </p>
       );
     case 'question':
+      if (item.step && item.targets)
+        return (
+          <AgentTargetQuestion
+            pick={actions.pickOf(item.step, item.targets)}
+            answered={item.answered}
+            busy={busy}
+            onChoice={onChoice}
+          />
+        );
       return (
         <div className="ai-as-msg is-assistant">
           <p className="ai-as-text">{item.text}</p>
