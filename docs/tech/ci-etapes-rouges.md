@@ -206,6 +206,18 @@ produit est correct.
 de supprimer la démo : la condition « préchargée avant la suppression » est vérifiée au lieu d'être supposée.
 L'assertion et les délais sont inchangés.
 
+## Correctif 11 : `demo-melangee`, « étape 2 : ni bulle de guide, ni rangée du Sandbox » (part 6)
+
+**Symptôme.** 4 échecs (1 440 et 390 px, clair et sombre) sur la CI de branche de e63b9b76, reproduits en local.
+
+**Cause.** LECT-01 §9 a placé la région d'annonce d'étape (`.sr-only`, `aria-live`) dans `#p-main`. Le test lisait
+`#p-main.innerText`, qui inclut ce texte masqué (« Étape 2 sur 3 »), et refusait /Étape 2 sur/, pensé pour la rangée
+visible de l'ancien Sandbox. Rien de visible n'avait changé ; l'e2e n'avait pas été lancé avant le push de LECT-01.
+
+**Correctif.** La mesure lit le texte visible de `#p-main`, sans les éléments `.sr-only`. Une vérification ajoutée
+contrôle que l'annonce « Étape 2 sur 3 » est bien dans main. Les autres e2e qui lisent `#p-main` (`a11y-clavier`)
+passent.
+
 ## Les trois tests déjà corrigés par le dev
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
