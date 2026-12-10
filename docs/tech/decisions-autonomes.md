@@ -2231,3 +2231,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Notes fixes** : icône bouclier, ton neutre, comme les autres refus ; phrase en gras seule, sans explication.
 - **`get_step`** donne `where` (« top right ») à chaque cible d'une capture image, pour que le modèle distingue des
   homonymes.
+
+## 10/12 · LECT-01 (spec docs/ux/specs/lect-01-lecteur.md)
+
+- **§1 langue** : `<html lang>` est posé au chargement (langue du navigateur), puis par chaque écran (`useDocLang`,
+  `apps/player/src/docLang.ts`). Dans la démo, la racine du lecteur suit la langue de l'interface ; la langue de la démo
+  est posée sur ses textes (titre, chapitres, titres et textes d'étape, bulles, appel de l'en-tête) seulement si elle
+  diffère. La porte ne connaît pas la langue de la démo (open-demo ne la renvoie pas) : aucun `lang` local, comme le
+  prévoit la spec.
+- **§2** : après Échap ou « Revoir la dernière étape », le focus va sur le bouton « Terminer » de la bulle ou de l'étape
+  (libellé propre à l'étape s'il existe), sinon sur la flèche « Étape suivante ».
+- **§6** : « Il vous reste n essais. » est dit dans l'alerte (texte masqué à la suite de l'erreur, donc aussi dans la
+  description du champ) ; la ligne visible sous le bouton est `aria-hidden` pour ne pas être lue deux fois.
+- **§7** : en sombre, tous les écrans `p-sys` (porte, lien expiré, démo introuvable, reprise, démarrage au clic) prennent
+  les couleurs sombres du lecteur : surface `#15191F`, texte `#F3F5F8`, anneau `#CF86A9` (valeurs déjà utilisées par
+  la démo en thème sombre). Bordure du champ `#8C9097`, erreur `#FF9DB5`, pied `#A9B3BF`, pastille de l'espace comme
+  dans la démo. La porte ne connaît pas le style de la démo avant l'ouverture : seul `prefers-color-scheme` compte.
