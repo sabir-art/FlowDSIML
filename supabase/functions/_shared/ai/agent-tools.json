@@ -62,6 +62,7 @@
       "max": "M",
       "namedC": [
         "delete_questions",
+        "delete_quiz",
         "delete_form"
       ]
     },
@@ -1302,6 +1303,19 @@
       }
     },
     {
+      "name": "delete_quiz",
+      "zone": "editor.quiz_form",
+      "base": "C",
+      "status": "ready",
+      "description": "Supprime le quiz entier (toutes ses questions). Les participations et attestations déjà reçues sont gardées ; dans une formation, le module sera validé dès que la démo est terminée.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "add_form_field",
       "zone": "editor.quiz_form",
       "base": "M",
@@ -1962,6 +1976,7 @@
     "delete_chapter",
     "delete_hotspots",
     "delete_questions",
+    "delete_quiz",
     "delete_steps",
     "delete_voice",
     "generate_voice",
@@ -1985,6 +2000,7 @@
       "delete_chapter",
       "delete_hotspots",
       "delete_questions",
+      "delete_quiz",
       "delete_steps",
       "delete_voice",
       "flag_content_instruction",
@@ -2036,6 +2052,7 @@
       "delete_chapter",
       "delete_hotspots",
       "delete_questions",
+      "delete_quiz",
       "delete_steps",
       "delete_voice",
       "flag_content_instruction",

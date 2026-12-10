@@ -7503,7 +7503,8 @@
         "revoke_share_link": "Lien désactivé",
         "translate_texts_one": "{{count}} texte traduit {{lang}}",
         "translate_texts_other": "{{count}} textes traduits {{lang}}",
-        "delete_voice": "Voix off supprimée"
+        "delete_voice": "Voix off supprimée",
+        "delete_quiz": "Quiz supprimé"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7583,7 +7584,8 @@
         "delete_chapter": "Rien n’a été supprimé.",
         "delete_questions": "Rien n’a été supprimé.",
         "generate_voice": "Rien n’a été généré.",
-        "delete_voice": "Rien n’a été supprimé."
+        "delete_voice": "Rien n’a été supprimé.",
+        "delete_quiz": "Rien n’a été supprimé."
       },
       "todo": {
         "default_one": "Appliquer la modification",
@@ -7610,7 +7612,8 @@
         "revoke_share_link": "Désactiver le lien",
         "translate_texts_one": "Traduire {{count}} texte {{lang}}",
         "translate_texts_other": "Traduire {{count}} textes {{lang}}",
-        "delete_voice": "Supprimer la voix off"
+        "delete_voice": "Supprimer la voix off",
+        "delete_quiz": "Supprimer le quiz"
       },
       "notDone": {
         "generate_voice": "Voix off non générée",
@@ -7665,7 +7668,8 @@
       "revoke_share_link": "Lien désactivé",
       "translate_texts_one": "{{count}} texte traduit {{lang}}",
       "translate_texts_other": "{{count}} textes traduits {{lang}}",
-      "delete_voice": "Voix off supprimée"
+      "delete_voice": "Voix off supprimée",
+      "delete_quiz": "Quiz supprimé"
     },
     "note": {
       "NETWORK": {
@@ -7884,6 +7888,18 @@
         "body": "Les scripts sont gardés : seul l’audio est retiré. Sans audio, les sous-titres ne s’affichent plus.",
         "undo": "Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte.",
         "quota": "Les secondes déjà utilisées ce mois-ci ne sont pas rendues."
+      },
+      "delete_quiz": {
+        "title": "Supprimer le quiz ?",
+        "confirm": "Supprimer le quiz",
+        "questions_one": "Sa question sera supprimée.",
+        "questions_other": "Ses {{count}} questions seront supprimées.",
+        "body_zero": "Aucune participation n’a encore été reçue.",
+        "body_one": "La participation déjà reçue est gardée, avec les attestations déjà délivrées.",
+        "body_other": "Les {{count}} participations déjà reçues sont gardées, avec les attestations déjà délivrées.",
+        "undo": "Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte.",
+        "paths_one": "Cette démo est un module d’une formation. Sans quiz, le module sera validé dès qu’un apprenant termine la démo, y compris pour ceux qui l’ont déjà terminée sans réussir le quiz. Le changement s’applique à la prochaine publication.",
+        "paths_other": "Cette démo est un module de {{count}} formations. Sans quiz, le module sera validé dès qu’un apprenant termine la démo, y compris pour ceux qui l’ont déjà terminée sans réussir le quiz. Le changement s’applique à la prochaine publication."
       }
     },
     "voice": {

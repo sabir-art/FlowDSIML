@@ -5,11 +5,22 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AudioLines, CircleAlert, Layers, Link, Link2Off, Lock, Rocket, Timer, Trash2 } from 'lucide-react';
+import {
+  AudioLines,
+  CircleAlert,
+  Layers,
+  Link,
+  Link2Off,
+  Lock,
+  Rocket,
+  Timer,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react';
 import { formatDate } from '../lib/format';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec } from './agentEdits';
-import { quizAttemptsCount } from './api';
+import { demoPathCount, quizAttemptsCount } from './api';
 import { audioLeft, useAiStatus } from '../lib/ai';
 import { voiceTime } from './agentVoice';
 
@@ -29,16 +40,21 @@ export function AgentConfirm({
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  // Questions : le nombre de réponses déjà reçues est toujours dit, même 0
-  const [answers, setAnswers] = useState<number | null>(spec.kind === 'delete_questions' ? null : 0);
+  // Questions et quiz entier : le nombre de réponses déjà reçues est toujours dit, même 0
+  const quiz = spec.kind === 'delete_questions' || spec.kind === 'delete_quiz';
+  const [answers, setAnswers] = useState<number | null>(quiz ? null : 0);
+  // Quiz entier (A3d) : formations dont la démo est un module (leur validation change sans quiz)
+  const [paths, setPaths] = useState<number | null>(spec.kind === 'delete_quiz' ? null : 0);
   useEffect(() => {
-    if (spec.kind !== 'delete_questions') return;
+    if (!quiz) return;
     let live = true;
     void quizAttemptsCount(demoId).then(({ count }) => live && setAnswers(count ?? 0));
+    if (spec.kind === 'delete_quiz')
+      void demoPathCount(demoId).then(({ count }) => live && setPaths(count ?? 0));
     return () => {
       live = false;
     };
-  }, [spec.kind, demoId]);
+  }, [quiz, spec.kind, demoId]);
 
   // Voix off (C4) : temps restant ce mois-ci ; s'il ne suffit pas, l'encart passe en danger et le bouton est désactivé
   const voice = spec.kind === 'generate_voice';
@@ -136,6 +152,7 @@ export function AgentConfirm({
               !linkOff &&
               spec.kind !== 'set_access_mode' &&
               spec.kind !== 'delete_chapter' &&
+              spec.kind !== 'delete_quiz' &&
               ((spec.kind !== 'delete_questions' && spec.kind !== 'delete_voice') || !one) && (
                 <ul className="ai-cf-list">
                   {spec.items.map((x, i) => (
@@ -148,6 +165,21 @@ export function AgentConfirm({
             {spec.kind === 'delete_questions' ? (
               answers === null ? null : (
                 <p>{t(`${k}.body`, { count: answers })}</p>
+              )
+            ) : spec.kind === 'delete_quiz' ? (
+              // A3d : questions, participations et attestations gardées, « Annuler », puis l'effet sur les formations
+              answers === null || paths === null ? null : (
+                <>
+                  <p>{t(`${k}.questions`, { count: spec.count })}</p>
+                  <p>{t(`${k}.body`, { count: answers })}</p>
+                  <p>{t(`${k}.undo`)}</p>
+                  {paths > 0 && (
+                    <div className="fd-alert fd-alert--warning">
+                      <TriangleAlert aria-hidden="true" />
+                      <p>{t(`${k}.paths`, { count: paths })}</p>
+                    </div>
+                  )}
+                </>
               )
             ) : spec.kind === 'delete_voice' ? (
               // A3d : script gardé, suppression douce (« Annuler » pendant 30 jours), secondes du mois non rendues

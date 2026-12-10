@@ -96,6 +96,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'delete_hotspots',
   'delete_chapter',
   'delete_questions',
+  // A3d : quiz entier (questions supprimées ; participations, attestations et formations rappelées dans la fenêtre)
+  'delete_quiz',
   // C3 : accès (le mot de passe est tapé par la personne dans la fenêtre, jamais vu par l'assistant)
   'set_access_mode',
   'set_allowed_domains',
@@ -714,6 +716,15 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     countField: 'questions',
     description: 'Supprime des questions (avec le nombre de réponses reçues).',
     schema: obj({ questions: ids('question') }, ['questions']),
+  }),
+  tool({
+    name: 'delete_quiz',
+    zone: 'editor.quiz_form',
+    base: 'C',
+    status: 'ready',
+    description:
+      'Supprime le quiz entier (toutes ses questions). Les participations et attestations déjà reçues sont gardées ; dans une formation, le module sera validé dès que la démo est terminée.',
+    schema: obj({}),
   }),
   tool({
     name: 'add_form_field',

@@ -72,4 +72,19 @@ describe('suppressions de classe C (C1)', () => {
     expect(two.ok && two.edit.confirm?.count).toBe(2);
     expect(two.ok && two.edit.confirm?.n).toBeUndefined();
   });
+
+  it('delete_quiz (A3d) : toutes les questions, dans l’ordre, même suppression que delete_questions', () => {
+    const r = planEdit('delete_quiz', {}, snap());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.edit).toMatchObject({ tool: 'delete_quiz', part: 'delete', count: 2, changes: [] });
+    expect(r.edit.struct).toEqual({ op: 'delete_questions', ids: ['q1', 'q2'] });
+    expect(r.edit.confirm).toEqual({ kind: 'delete_quiz', count: 2, items: [] });
+    expect(r.edit.preview.map((l) => [l.field, l.before, l.bubble])).toEqual([
+      ['deletedQuestion', 'Où publier ?', 1],
+      ['deletedQuestion', 'Qui invite ?', 2],
+    ]);
+    const empty = { ...snap(), questions: [] } as EditSnapshot;
+    expect(planEdit('delete_quiz', {}, empty)).toEqual({ ok: false, code: 'NO_CHANGE' });
+  });
 });
