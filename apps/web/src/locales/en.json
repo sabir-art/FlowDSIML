@@ -7940,7 +7940,33 @@
         "tab": "the “{{label}}” tab",
         "menuitem": "the “{{label}}” menu item",
         "other": "“{{label}}”"
-      }
+      },
+      "ambiguous": {
+        "button_one": "There is {{count}} button “{{label}}” on this capture.",
+        "button_other": "There are {{count}} buttons “{{label}}” on this capture. Which one?",
+        "link_one": "There is {{count}} link “{{label}}” on this capture.",
+        "link_other": "There are {{count}} links “{{label}}” on this capture. Which one?",
+        "textbox_one": "There is {{count}} field “{{label}}” on this capture.",
+        "textbox_other": "There are {{count}} fields “{{label}}” on this capture. Which one?",
+        "checkbox_one": "There is {{count}} checkbox “{{label}}” on this capture.",
+        "checkbox_other": "There are {{count}} checkboxes “{{label}}” on this capture. Which one?",
+        "combobox_one": "There is {{count}} drop-down “{{label}}” on this capture.",
+        "combobox_other": "There are {{count}} drop-downs “{{label}}” on this capture. Which one?",
+        "tab_one": "There is {{count}} tab “{{label}}” on this capture.",
+        "tab_other": "There are {{count}} tabs “{{label}}” on this capture. Which one?",
+        "menuitem_one": "There is {{count}} menu item “{{label}}” on this capture.",
+        "menuitem_other": "There are {{count}} menu items “{{label}}” on this capture. Which one?",
+        "other_one": "There is {{count}} element “{{label}}” on this capture.",
+        "other_other": "There are {{count}} elements “{{label}}” on this capture. Which one?"
+      },
+      "tooMany": "Say where it is on the screen.",
+      "notFound": "I can’t find “{{query}}” on this capture. The elements I can see: {{list}}.",
+      "outOfCrop": "This element is outside step {{n}}’s crop. Change the crop, or choose another element.",
+      "oldCapture": "This capture was taken before TutoClick recorded page elements, so I can only target the clicked element. Recapture the step to target another element, or place the bubble yourself.",
+      "noElements": "This step has no recorded elements. Place the bubble yourself.",
+      "place": "{{v}} {{h}}",
+      "placeCenter": "in the centre",
+      "choice": "{{label}} · {{place}}"
     }
   },
   "history": {

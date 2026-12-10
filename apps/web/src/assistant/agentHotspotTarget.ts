@@ -25,6 +25,8 @@ export interface Target {
   label: string;
   kind: 'clicked' | 'element';
   role?: TargetRole;
+  /** Capture image : position en mots (« top right »), pour choisir entre homonymes et la dire. */
+  where?: string;
 }
 /** AGENT-01 (b) : rôles relevés par l'extension (`element_meta.targets`, liste fermée). */
 export const TARGET_ROLES = [
@@ -110,14 +112,14 @@ function blurRects(blurs: unknown): Rect[] {
 /** Libellé contenant une donnée personnelle (e-mail, téléphone, IBAN…) : jamais nommé. */
 const personal = (label: string) => matchText(label).length > 0 || inlineLabelValue(label) !== null;
 
-type ImageTarget = { id: string; rect: Rect; label: string; role?: TargetRole };
+export type ImageTarget = { id: string; rect: Rect; label: string; role?: TargetRole };
 
 /**
  * AGENT-01 (b) : éléments désignables d'une capture image, dans le cadre de l'étape. L'élément cliqué, puis les
  * éléments relevés à la capture (`element_meta.targets`). Jamais un élément hors du cadre, sous un flou de l'éditeur
  * ou dont le libellé contient une donnée personnelle : il n'est ni proposé ni nommé, comme un élément introuvable.
  */
-function imageTargets(step: TargetStep): ImageTarget[] {
+export function imageTargets(step: TargetStep): ImageTarget[] {
   const blurs = blurRects(step.blurs);
   const shown = (rect: Rect, label: string) => !blurs.some((b) => overlaps(rect, b)) && !personal(label);
   const out: ImageTarget[] = [];
@@ -147,6 +149,28 @@ function imageTargets(step: TargetStep): ImageTarget[] {
   return out;
 }
 
+/**
+ * Libellés des éléments relevés entièrement hors du cadrage de l'étape (spec §3 : « en dehors du cadrage »). Jamais un
+ * libellé avec une donnée personnelle. Un flou de l'éditeur est relatif au cadre : il ne peut pas les couvrir.
+ */
+export function croppedOutLabels(step: TargetStep): string[] {
+  if (step.kind !== 'image' || !isRec(step.element_meta) || !Array.isArray(step.element_meta.targets))
+    return [];
+  return step.element_meta.targets.flatMap((t) => {
+    if (!isRec(t) || !isRec(t.rect)) return [];
+    const r = { x: num(t.rect.x), y: num(t.rect.y), w: num(t.rect.w), h: num(t.rect.h) };
+    if (Object.values(r).some((v) => Number.isNaN(v)) || r.w <= 0 || r.h <= 0) return [];
+    const label = clean(t.label);
+    return label && !personal(label) && !intoFrame(r, step.options) ? [label] : [];
+  });
+}
+
+/** Capture image avec au moins l'élément cliqué ou une liste d'éléments (sinon : image importée, vidéo). */
+export function hasCaptureMeta(step: TargetStep): boolean {
+  if (step.kind !== 'image' || !isRec(step.element_meta)) return false;
+  return isRec(step.element_meta.element) || Array.isArray(step.element_meta.targets);
+}
+
 /** Éléments de la page HTML repérés à la capture : sélecteur unique et libellé, sans l'adresse visée. */
 function pageElements(meta: unknown): Array<{ sel: string; label: string }> {
   if (!isRec(meta) || !Array.isArray(meta.links)) return [];
@@ -166,11 +190,13 @@ function pageElements(meta: unknown): Array<{ sel: string; label: string }> {
 /** Éléments désignables d'une étape (lus par l'agent avant d'appeler add_hotspot). */
 export function targetsOf(step: TargetStep): Target[] {
   if (step.kind === 'image')
-    return imageTargets(step).map((t) =>
-      t.id === 'clicked'
-        ? { id: t.id, label: t.label, kind: 'clicked' }
-        : { id: t.id, label: t.label, kind: 'element', role: t.role },
-    );
+    return imageTargets(step).map((t) => {
+      const w = whereOf(t.rect);
+      const where = `${w.v} ${w.h}`;
+      return t.id === 'clicked'
+        ? { id: t.id, label: t.label, kind: 'clicked', where }
+        : { id: t.id, label: t.label, kind: 'element', role: t.role, where };
+    });
   if (step.kind === 'html')
     return pageElements(step.html_meta).map((e) => ({ id: e.sel, label: e.label, kind: 'element' }));
   return [];

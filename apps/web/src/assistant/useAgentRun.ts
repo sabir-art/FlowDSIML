@@ -1,4 +1,5 @@
-import { declineOf } from './agentNotes';
+import { declineOf, TARGET_KINDS } from './agentNotes';
+import { targetCase } from './agentTargetReply';
 import { useCallback, useRef, useState } from 'react';
 import { agent as core, type agent } from '@flowdsiml/core';
 import { agentTurn, type AgentMessage } from './agentClient';
@@ -251,7 +252,13 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
       }
       // Refus poli (§2) : une note à la place de la carte ; rien n'est modifié, la demande continue
       if (u.name === 'decline') {
-        const decline = declineOf(u.input ?? {});
+        let decline = declineOf(u.input ?? {});
+        // Élément d'une capture (AGENT-01 b) : le cas et la liste des éléments vus viennent de l'étape, pas du modèle
+        if ((TARGET_KINDS as readonly string[]).includes(decline.kind)) {
+          const steps = [...k.snapshot().steps].sort((a, b) => a.position - b.position);
+          const c = targetCase(decline.step ? steps[decline.step - 1] : undefined, decline.query ?? '');
+          decline = { ...decline, kind: c.kind, list: c.list };
+        }
         setView((v) => ({
           ...v,
           items: v.items.map((it) =>
@@ -346,7 +353,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   );
 
   const send = useCallback(
-    (text: string) => {
+    (text: string, target?: string) => {
       const q = text.trim();
       if (!q) return;
       setView((v) => sending(v, q));
@@ -358,7 +365,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           ...v,
           items: v.items.map((it) => (it.kind === 'question' ? { ...it, answered: true } : it)),
         }));
-        void loop({ role: 'user', content: [...answerBlocks(p.content, q)] }, p.run);
+        void loop({ role: 'user', content: [...answerBlocks(p.content, q, target)] }, p.run);
       } else {
         // Nouvelle demande : plus de plan lancé (le serveur repart aussi du dernier message de la personne)
         budget.current = null;

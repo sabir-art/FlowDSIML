@@ -19,6 +19,8 @@ export interface Note {
   tone: NoteTone;
   /** Clé de la phrase en gras et de l'explication : `agent.note.<key>.title` et `.body`. */
   key: string;
+  /** Phrase en gras d'une autre clé, sans explication (réponses fixes des éléments : `agent.target.*`). */
+  titleKey?: string;
   params?: Record<string, string>;
   actions: NoteAction[];
 }
@@ -92,20 +94,37 @@ export function askedTo(labels: string[], lang: string): string {
   return low.map((l) => (/^[aeéèêiïoôuh]/i.test(l) ? `d’${l}` : `de ${l}`)).join(' et ');
 }
 
+/** Clé i18n de la phrase en gras d'une note. */
+export const noteTitleKey = (n: Note) => n.titleKey ?? `agent.note.${n.key}.title`;
+
+/** AGENT-01 (b) : refus sur un élément d'une capture, dont la phrase est fixe (spec agent-01-elements §3, §4). */
+export const TARGET_KINDS = ['not_found', 'out_of_crop', 'old_capture', 'no_elements'] as const;
+type TargetDecline = (typeof TARGET_KINDS)[number];
+const TARGET_KEY: Record<TargetDecline, string> = {
+  not_found: 'notFound',
+  out_of_crop: 'outOfCrop',
+  old_capture: 'oldCapture',
+  no_elements: 'noElements',
+};
+
 /** Refus poli demandé par le modèle avec `decline` (§2) : ce qu'il ne fait pas, et pourquoi. */
 export interface Decline {
-  kind: 'outside' | 'other_demo' | 'read_only' | 'not_yet';
+  kind: 'outside' | 'other_demo' | 'read_only' | 'not_yet' | TargetDecline;
   action: string;
   reason: string;
   steps: string[];
   proposal: string;
+  /** Refus sur un élément : numéro de l'étape, élément tel que la personne l'a nommé, éléments vus (par l'app). */
+  step?: number | null;
+  query?: string;
+  list?: string[];
 }
 
 /** Entrée de `decline`, nettoyée : texte court, sans point final pour l'action ; type inconnu → « pas encore ». */
 export function declineOf(input: Record<string, unknown>): Decline {
   const str = (v: unknown, max: number) =>
     typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
-  const kinds = ['outside', 'other_demo', 'read_only', 'not_yet'] as const;
+  const kinds = ['outside', 'other_demo', 'read_only', 'not_yet', ...TARGET_KINDS] as const;
   const kind = kinds.find((k) => k === input.kind) ?? 'not_yet';
   const steps = Array.isArray(input.steps)
     ? input.steps
@@ -121,6 +140,13 @@ export function declineOf(input: Record<string, unknown>): Decline {
     reason: str(input.reason, 200),
     steps,
     proposal: typeof input.proposal === 'string' ? input.proposal.trim().slice(0, 2000) : '',
+    ...((TARGET_KINDS as readonly string[]).includes(kind)
+      ? {
+          step: Number.isInteger(input.step) && Number(input.step) >= 1 ? Number(input.step) : null,
+          query: str(input.query, 80),
+          list: [],
+        }
+      : {}),
   };
 }
 
@@ -132,6 +158,18 @@ export function declineNote(d: Decline, viewer: boolean): Note {
   if (viewer && (d.kind === 'read_only' || d.kind === 'not_yet'))
     return { icon: 'lock', tone: 'neutral', key: 'viewer', actions: [] };
   switch (d.kind) {
+    case 'not_found':
+    case 'out_of_crop':
+    case 'old_capture':
+    case 'no_elements':
+      return {
+        icon: 'shield',
+        tone: 'neutral',
+        key: d.kind,
+        titleKey: `agent.target.${TARGET_KEY[d.kind]}`,
+        params: { query: d.query ?? '', list: (d.list ?? []).join(', '), n: String(d.step ?? '') },
+        actions: [],
+      };
     case 'other_demo':
       return { icon: 'shield', tone: 'neutral', key: 'OUT_OF_SCOPE', actions: [] };
     case 'read_only':

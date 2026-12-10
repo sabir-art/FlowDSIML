@@ -7940,7 +7940,33 @@
         "tab": "l’onglet « {{label}} »",
         "menuitem": "l’élément de menu « {{label}} »",
         "other": "« {{label}} »"
-      }
+      },
+      "ambiguous": {
+        "button_one": "Il y a {{count}} bouton « {{label}} » sur cette capture.",
+        "button_other": "Il y a {{count}} boutons « {{label}} » sur cette capture. Lequel ?",
+        "link_one": "Il y a {{count}} lien « {{label}} » sur cette capture.",
+        "link_other": "Il y a {{count}} liens « {{label}} » sur cette capture. Lequel ?",
+        "textbox_one": "Il y a {{count}} champ « {{label}} » sur cette capture.",
+        "textbox_other": "Il y a {{count}} champs « {{label}} » sur cette capture. Lequel ?",
+        "checkbox_one": "Il y a {{count}} case « {{label}} » sur cette capture.",
+        "checkbox_other": "Il y a {{count}} cases « {{label}} » sur cette capture. Laquelle ?",
+        "combobox_one": "Il y a {{count}} liste « {{label}} » sur cette capture.",
+        "combobox_other": "Il y a {{count}} listes « {{label}} » sur cette capture. Laquelle ?",
+        "tab_one": "Il y a {{count}} onglet « {{label}} » sur cette capture.",
+        "tab_other": "Il y a {{count}} onglets « {{label}} » sur cette capture. Lequel ?",
+        "menuitem_one": "Il y a {{count}} élément de menu « {{label}} » sur cette capture.",
+        "menuitem_other": "Il y a {{count}} éléments de menu « {{label}} » sur cette capture. Lequel ?",
+        "other_one": "Il y a {{count}} élément « {{label}} » sur cette capture.",
+        "other_other": "Il y a {{count}} éléments « {{label}} » sur cette capture. Lequel ?"
+      },
+      "tooMany": "Précisez où il se trouve sur l’écran.",
+      "notFound": "Je ne trouve pas « {{query}} » sur cette capture. Les éléments que je vois : {{list}}.",
+      "outOfCrop": "Cet élément est en dehors du cadrage de l’étape {{n}}. Modifiez le cadrage, ou choisissez un autre élément.",
+      "oldCapture": "Cette capture a été faite avant que TutoClick relève les éléments de la page : je ne peux viser que l’élément cliqué. Recapturez l’étape pour viser un autre élément, ou placez la bulle vous-même.",
+      "noElements": "Cette étape n’a pas d’éléments relevés. Placez la bulle vous-même.",
+      "place": "{{v}} {{h}}",
+      "placeCenter": "au centre",
+      "choice": "{{label}} · {{place}}"
     }
   },
   "history": {
