@@ -87,6 +87,8 @@ export function HtmlCanvas({
     [step.html_ops], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const ready = useRef(false);
+  // ERR-01 n° 6 : « Réessayer » relance la lecture de la page en échec
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!url) return;
@@ -102,7 +104,7 @@ export function HtmlCanvas({
     return () => {
       alive = false;
     };
-  }, [url]);
+  }, [url, attempt]);
 
   useEffect(() => {
     const el = wrap.current;
@@ -272,6 +274,14 @@ export function HtmlCanvas({
         ) : (
           <p className="html-state" role={failed ? 'alert' : 'status'}>
             {failed ? t('editor.html.error') : t('editor.html.loading')}
+            {failed && (
+              <>
+                {' '}
+                <button type="button" className="link-button" onClick={() => setAttempt((n) => n + 1)}>
+                  {t('ai.retry')}
+                </button>
+              </>
+            )}
           </p>
         )}
         {sel && !readOnly && (
