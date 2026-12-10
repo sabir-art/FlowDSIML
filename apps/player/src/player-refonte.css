@@ -371,3 +371,12 @@
   color: #6b7787;
   font: 600 14px var(--fd-font-sans, system-ui, sans-serif);
 }
+/* LECT-01 §7 : porte en sombre, erreur et essais restants lisibles sur la carte sombre */
+@media (prefers-color-scheme: dark) {
+  .p-sys .p-gate-err {
+    color: #ff9db5;
+  }
+  .p-sys .p-gate-foot {
+    color: #a9b3bf;
+  }
+}
