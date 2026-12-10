@@ -235,8 +235,9 @@
   background: color-mix(in srgb, var(--p-text) 45%, var(--p-bg));
 }
 @media (prefers-color-scheme: dark) {
+  /* LECT-01 §7 : l'aplat prend le fond sombre du lecteur */
   .p-sys-shot {
-    background: #8c9097;
+    background: var(--p-bg);
   }
 }
 .p-sys-chip {

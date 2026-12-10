@@ -105,6 +105,7 @@ import { fmt, strings, type Dict } from './i18n';
 import type { QuizResult, TrackerLike } from './api';
 import { LeadForm } from './LeadForm';
 import { CenterNext, type FromCenter } from './CenterNext';
+import { contentLang, useDocLang } from './docLang';
 
 interface Props {
   manifest: Manifest;
@@ -125,6 +126,8 @@ interface Props {
   uiLocale?: 'fr' | 'en';
   /** L38-4 : module ouvert depuis le centre de formation (fin : module suivant, retour au centre). */
   fromCenter?: FromCenter | null;
+  /** LECT-01 §3 : la porte vient de s'ouvrir (mot de passe, lien d'accès) : le focus va sur le titre. */
+  focusTitle?: boolean;
   /** L26-08 : bouton « Informations » (mesure des visites, refus) quand la mesure est active. */
   measureInfo?: boolean;
   onLead: (
@@ -178,6 +181,7 @@ export function Player({
   uiLocale,
   measureInfo = false,
   fromCenter = null,
+  focusTitle = false,
 }: Props) {
   // L18 : test A/B. Variante tirée une fois par visiteur (jamais en aperçu : variante A), bulle
   // testée remplacée pour B, et chaque événement marqué de la variante.
@@ -215,6 +219,9 @@ export function Player({
   // PY-3 : langue de l'interface du lecteur (le contenu de la démo reste dans sa langue)
   const [locale, setLocale] = useState<'fr' | 'en'>(uiLocale ?? (m.locale === 'en' ? 'en' : 'fr'));
   const t = strings(locale);
+  // LECT-01 §1 : <html lang> = langue de l'interface ; le contenu de la démo porte sa langue s'il en change
+  useDocLang(locale);
+  const cl = contentLang(m.locale, locale);
   const narrow = useCompact();
   /** F7 : démo mobile : feuille du bas partout ; sur grand écran, dans un cadre de téléphone. */
   const mobile = m.device === 'mobile';
@@ -223,6 +230,7 @@ export function Player({
   const compact = narrow || mobile;
   const prefersDark = useMedia('(prefers-color-scheme: dark)');
   const rootRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const [index, setIndex] = useState(() => Math.max(0, Math.min(startStep ?? 0, m.steps.length - 1)));
   // L22 : en présentation, l'étape est imposée par la vue présentateur
   useEffect(() => {
@@ -457,6 +465,12 @@ export function Player({
   // S'il est sur un bouton toujours présent (barre du bas), il y reste ; la zone live annonce l'étape.
   const firstStep = useRef(true);
   const presenting = Boolean(present);
+  // LECT-01 §3 : après la porte, le focus va sur le titre de la démo (le Tab suivant mène à l'en-tête)
+  useEffect(() => {
+    if (!focusTitle || presenting) return;
+    const id = requestAnimationFrame(() => titleRef.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (firstStep.current) {
       firstStep.current = false;
@@ -683,6 +697,24 @@ export function Player({
     setMenu(false);
   }
 
+  /**
+   * LECT-01 §2 : Échap ou « Revoir la dernière étape » ferme la carte de fin. On reste sur la dernière étape et le
+   * focus revient sur « Terminer » (bouton de la bulle ou de l'étape), sinon sur la flèche « Étape suivante ».
+   */
+  function closeEnd() {
+    setEnded(false);
+    const label = (step.options.buttonLabel ? sub(step.options.buttonLabel) : t.finish).trim();
+    requestAnimationFrame(() => {
+      const root = rootRef.current;
+      if (!root) return;
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>('button:not([disabled])')];
+      const target =
+        buttons.find((b) => (b.textContent ?? '').trim() === label) ??
+        buttons.find((b) => b.getAttribute('aria-label') === t.nextStep);
+      target?.focus();
+    });
+  }
+
   function onCta(url: string, label: string) {
     tracker.track('cta_click', { stepId: step.id, stepIndex: index, props: { label: label.slice(0, 80) } });
     // L46-bis : variables de l'adresse encodées (paramètre vide si aucune valeur)
@@ -800,6 +832,10 @@ export function Player({
   keyHandler.current = function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       // L16 : Échap traité ici n'est pas relayé à la page hôte (widget)
+      if (ended) {
+        e.preventDefault();
+        return closeEnd();
+      }
       if (menu) {
         e.preventDefault();
         return setMenu(false);
@@ -869,6 +905,7 @@ export function Player({
     prevLabel: step.options.prevLabel ? sub(step.options.prevLabel) : '',
     onPrev: step.options.showPrev && index > 0 ? () => go(index - 1) : undefined,
     t,
+    lang: cl,
   };
 
   // A11Y-06 : alternative de la capture, qui situe l'écran (le texte de la bulle porte l'action)
@@ -876,7 +913,13 @@ export function Player({
   // L29 §3.5 : texte alternatif saisi sur l'étape, sinon « Capture n sur N : titre »
   const shotAlt =
     step.alt?.trim() ||
-    `${t.shotAlt} ${index + 1} ${t.of} ${m.steps.length}${shotTitle ? ` : ${shotTitle}` : ''}`;
+    (shotTitle
+      ? fmt(t as unknown as Record<string, string>, 'shotAltFull', {
+          n: index + 1,
+          total: m.steps.length,
+          title: shotTitle,
+        })
+      : `${t.shotAlt} ${index + 1} ${t.of} ${m.steps.length}`);
 
   // L25-06 : onglets de la capture (barre du navigateur) et passage à un autre onglet
   const tabs = step.kind === 'image' ? tabsAt(m, index) : { tabs: [], active: 0 };
@@ -928,8 +971,9 @@ export function Player({
         class={`p-root ${compact ? 'is-compact' : ''}${mobile ? ' is-mobile' : ''}${framed ? ' is-framed' : ''}${dark ? ' is-dark' : ''}${present ? ' is-present' : ''}${present?.hideHotspots ? ' is-present-nohs' : ''}${orbMode && voice ? ' has-orb' : ''}`}
         style={style}
         ref={rootRef}
-        // L30-03 : langue du contenu (copies traduites) ; l'arabe se lit de droite à gauche
-        lang={m.locale}
+        // L30-03 : l'arabe se lit de droite à gauche. LECT-01 §1 : la racine suit la langue de l'interface ; la
+        // langue du contenu (copies traduites) est posée sur chaque texte de la démo (`cl`)
+        lang={locale}
         dir={m.locale === 'ar' ? 'rtl' : undefined}
       >
         {/* L18 : police de la médiathèque (WOFF2 https, URL contrôlée) */}
@@ -939,11 +983,6 @@ export function Player({
             {t.paused}
           </div>
         )}
-        {/* Une seule zone d'annonce : l'étape, ou l'étape du guide (A8 : la bulle ne prend pas le focus).
-            Deux zones parlaient en même temps ; la dernière annonce qui change l'emporte. */}
-        <p class="sr-only" aria-live="polite" aria-atomic="true">
-          {liveText}
-        </p>
         {preview && !present && <div class="p-preview">{t.preview}</div>}
         <header class="p-top" inert={!!gateForm}>
           {/* PY-1 : pastille du workspace (logo, sinon initiales), titre, méta */}
@@ -958,7 +997,9 @@ export function Player({
               </span>
             ) : null}
             <div class="p-id-text">
-              <h1 class="p-title">{sub(m.title)}</h1>
+              <h1 class="p-title" lang={cl} ref={titleRef} tabIndex={-1}>
+                {sub(m.title)}
+              </h1>
               <small class="p-meta">
                 {m.workspaceName
                   ? fmt(t as unknown as Record<string, string>, 'meta', {
@@ -1036,7 +1077,9 @@ export function Player({
                 title={sub(m.cta.label)}
                 onClick={() => onCta(m.cta!.url, m.cta!.label)}
               >
-                <span class="p-top-cta-label">{sub(m.cta.label)}</span>
+                <span class="p-top-cta-label" lang={cl}>
+                  {sub(m.cta.label)}
+                </span>
                 <span class="p-top-cta-icon">
                   <ExternalLink {...ICON} size={16} />
                 </span>
@@ -1056,7 +1099,7 @@ export function Player({
                   aria-current={chapterOf(step)?.id === c.id}
                   onClick={() => go(i)}
                 >
-                  {sub(c.title)}
+                  <span lang={cl}>{sub(c.title)}</span>
                 </button>
               );
             })}
@@ -1077,6 +1120,12 @@ export function Player({
             go(x1 < x0 ? index + 1 : index - 1);
           }}
         >
+          {/* Une seule zone d'annonce : l'étape, ou l'étape du guide (A8 : la bulle ne prend pas le focus).
+              Deux zones parlaient en même temps ; la dernière annonce qui change l'emporte.
+              LECT-01 §9 : dans main, toujours masquée à l'écran. */}
+          <p class="sr-only" aria-live="polite" aria-atomic="true">
+            {liveText}
+          </p>
           {reviewing && view === 'steps' && (
             <div class="p-review-bar">
               <button type="button" class="p-btn p-btn-primary p-btn-sm" onClick={openQuiz}>
@@ -1378,11 +1427,11 @@ export function Player({
                           total: m.steps.length,
                         })}
                       </span>
-                      <h2 id={`p-step-title-${step.id}`} class="p-step-h" tabIndex={-1}>
+                      <h2 id={`p-step-title-${step.id}`} class="p-step-h" tabIndex={-1} lang={cl}>
                         {sub(step.title)}
                       </h2>
                       {step.body && (
-                        <div class="p-rich" dangerouslySetInnerHTML={{ __html: html(step.body) }} />
+                        <div class="p-rich" lang={cl} dangerouslySetInnerHTML={{ __html: html(step.body) }} />
                       )}
                       <VoiceLine />
                       <div class="p-dwin__foot" ref={winFoot}>
@@ -1445,10 +1494,12 @@ export function Player({
                     {step.options.variant === 'instruction' ? t.instruction : t.info}
                   </span>
                 )}
-                <h2 id={`p-step-title-${step.id}`} class="p-step-h" tabIndex={-1}>
+                <h2 id={`p-step-title-${step.id}`} class="p-step-h" tabIndex={-1} lang={cl}>
                   {sub(step.title)}
                 </h2>
-                {step.body && <div class="p-rich" dangerouslySetInnerHTML={{ __html: html(step.body) }} />}
+                {step.body && (
+                  <div class="p-rich" lang={cl} dangerouslySetInnerHTML={{ __html: html(step.body) }} />
+                )}
                 <VoiceLine />
                 {choices.length > 0 && (
                   <div class="p-choices" role="group" aria-label={t.choose}>
@@ -1556,6 +1607,9 @@ export function Player({
                 >
                   <RotateCcw {...ICON} size={16} />
                   {t.restart}
+                </button>
+                <button class="p-link p-link--muted" onClick={closeEnd}>
+                  {t.backToLast}
                 </button>
               </div>
             </ModalBox>
@@ -1776,6 +1830,8 @@ type TipProps = {
   /** Présent si « Afficher « Précédent » » est activé et qu'une étape précède. */
   onPrev?: () => void;
   t: Dict;
+  /** LECT-01 §1 : langue du contenu de la démo, si elle diffère de l'interface. */
+  lang?: string;
 };
 
 /**
@@ -2345,6 +2401,7 @@ function Tooltip({
   t,
   sheet,
   top,
+  lang,
 }: TipProps & { sheet?: boolean; top?: boolean }) {
   const pos: Record<string, string> = sheet ? {} : beaconCenter(h);
   return (
@@ -2355,11 +2412,11 @@ function Tooltip({
       aria-label={sub(h.title)}
     >
       {h.title && (
-        <div class="p-tip-title" tabIndex={-1}>
+        <div class="p-tip-title" tabIndex={-1} lang={lang}>
           {sub(h.title)}
         </div>
       )}
-      {h.body && <div class="p-rich" dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
+      {h.body && <div class="p-rich" lang={lang} dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
       {/* EXT-02 §6.4 : lecteur de la voix dans la bulle, sous le texte */}
       <VoiceLine />
       {/* PY-4 : pied « n / N » + bouton ; « Précédent » est dans la barre */}

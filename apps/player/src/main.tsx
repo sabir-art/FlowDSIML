@@ -29,6 +29,7 @@ import '@flowdsiml/ui/tooltip.css';
 import '@flowdsiml/ui/password.css';
 import './player.css';
 import { installTooltips } from '@flowdsiml/ui/tooltip';
+import { uiLang } from './docLang';
 
 type State =
   | { status: 'loading' }
@@ -57,6 +58,8 @@ type State =
       channel?: 'page' | null;
       /** L38-4 : module ouvert depuis le centre de formation. */
       fromCenter?: FromCenter | null;
+      /** LECT-01 §3 : ouverte après la porte (mot de passe, lien d'accès par e-mail). */
+      focusTitle?: boolean;
     };
 
 const inIframe = window.parent !== window;
@@ -197,7 +200,8 @@ function App() {
       // Lien d'accès périmé ou déjà utilisé : écran « Ce lien d'accès a expiré »
       const gate: GateInfo =
         back && opened.status === 'email_required' ? { ...opened, status: 'link_expired' } : opened;
-      const start = async (r: GateInfo) => {
+      // LECT-01 §3 : `viaGate` : la porte vient de s'ouvrir (mot de passe, ou retour d'un lien d'accès)
+      const start = async (r: GateInfo, viaGate = false) => {
         const manifest = r.manifest;
         if (!manifest) return fail('notFound');
         // L16 : réglages d'intégration (code iframe, widget)
@@ -208,7 +212,6 @@ function App() {
         if (!onPage && !embedAllowed(manifest.allowedEmbedOrigins, inIframe, parentOrigin))
           return fail('blocked', manifest.locale);
         document.title = manifest.title;
-        document.documentElement.lang = manifest.locale;
         const keys = manifest.variables.map((v) => v.key);
         // Priorité : URL (?company=…) > lien personnalisé > valeurs par défaut
         const values = {
@@ -236,9 +239,10 @@ function App() {
             clickToStart: q('start') === 'click' && !preview,
             fromCenter: fromCenterParams(search),
             uiLocale: lang === 'fr' || lang === 'en' ? lang : undefined,
+            focusTitle: viaGate,
           });
       };
-      if (gate.status === 'ok') return void start(gate);
+      if (gate.status === 'ok') return void start(gate, !!back?.token);
       if (gate.status === 'network') return fail('network');
       if (gate.status === 'expired' || gate.status === 'unavailable')
         return fail('expired', navigator.language, gate);
@@ -251,7 +255,7 @@ function App() {
         gate.status === 'link_expired'
       ) {
         if (gate.title) document.title = gate.title;
-        if (!cancelled) setState({ status: 'gate', demoId, info: gate, open: (r) => void start(r) });
+        if (!cancelled) setState({ status: 'gate', demoId, info: gate, open: (r) => void start(r, true) });
         return;
       }
       return fail('notFound');
@@ -323,6 +327,8 @@ function App() {
     return (
       <StartScreen
         t={strings(state.uiLocale ?? (m.locale === 'en' ? 'en' : 'fr'))}
+        lang={state.uiLocale ?? (m.locale === 'en' ? 'en' : 'fr')}
+        titleLang={m.locale}
         title={m.title}
         workspace={m.workspaceName}
         onStart={() => setState({ ...state, clickToStart: false })}
@@ -354,6 +360,7 @@ function App() {
       uiLocale={state.uiLocale}
       measureInfo={!state.preview && !state.present && state.visitMeasure !== false}
       fromCenter={state.preview ? null : (state.fromCenter ?? null)}
+      focusTitle={state.focusTitle}
       onLead={async (_form, data) => {
         if (state.preview) return;
         await submitLead({
@@ -380,6 +387,8 @@ addEventListener('hashchange', () => {
 });
 // L44 : infobulles des boutons à icône (Langue, Plein écran, contrôles…)
 installTooltips();
+// LECT-01 §1 : langue de l'interface dès le chargement (chaque écran la précise ensuite)
+document.documentElement.lang = uiLang(navigator.language);
 render(
   first.kind === 'center' ? (
     <CenterApp route={first} />

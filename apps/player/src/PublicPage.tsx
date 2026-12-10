@@ -5,6 +5,7 @@ import { personalTitle, intlLocale } from '@flowdsiml/core';
 import { brandingUrl, personalPage, publicPage, type PersonalPageInfo, type PublicPageInfo } from './api';
 import { fmt, strings } from './i18n';
 import './public-page.css';
+import { uiLang, useDocLang } from './docLang';
 
 const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
 /**
@@ -43,7 +44,8 @@ const plain = (s: string) =>
  * dans tous les cas, noindex.
  */
 export function PublicPage({ id, code }: { id: string; code?: string }) {
-  const t = strings(navigator.language.startsWith('en') ? 'en' : 'fr');
+  const t = strings(uiLang(navigator.language));
+  useDocLang(uiLang(navigator.language));
   const p = t.page;
   const [info, setInfo] = useState<PublicPageInfo | null | undefined>(undefined);
   /** L25-14 / 15 : page personnalisée d'un lien (contenu du lien, ou lien inactif). */
@@ -221,7 +223,8 @@ export function PublicPage({ id, code }: { id: string; code?: string }) {
         {cta && (
           <section class="pp-action">
             <div>
-              <h2>{endTitle || cta.label}</h2>
+              {/* LECT-01 §8 : sans titre de fin, un titre de repli (le bouton garde le libellé de l'appel) */}
+              <h2>{endTitle || p.endFallback}</h2>
               {endTitle && endBody && <p>{endBody}</p>}
             </div>
             <a

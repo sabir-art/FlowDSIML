@@ -38,6 +38,10 @@ import { PasswordGate, SysScreen } from './Gate';
 import { initials, useMedia } from './Player';
 import './center.css';
 import { intlLocale } from '@flowdsiml/core';
+import { uiLang, useDocLang } from './docLang';
+
+/** LECT-01 §4 : interface en anglais (pluriel sur le total). */
+const EN = uiLang(navigator.language) === 'en';
 
 type Route = { slug: string; pathId: string | null; params: URLSearchParams };
 type C = Record<string, string>;
@@ -88,7 +92,8 @@ function Tag({ name, color, q = '' }: { name: string; color: string; q?: string 
 
 /** L14 : centre de formation public (#/c/<slug>, #/c/<slug>/f/<formation>). */
 export function CenterApp({ route }: { route: Route }) {
-  const t = strings(navigator.language.startsWith('en') ? 'en' : 'fr');
+  const t = strings(uiLang(navigator.language));
+  useDocLang(uiLang(navigator.language));
   const c = t.center as unknown as C;
   const [token] = useState(() => centerLinkToken(route.slug, route.params.get('l')));
   const [state, setState] = useState<CenterGateInfo | null>(null);
@@ -343,7 +348,8 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
             <b class="big">
               {me.validated} / {me.total}
             </b>
-            <span>{fmt(c, 'meCount', { count: me.validated })}</span>
+            {/* LECT-01 §4 : en anglais, le pluriel suit le total (« 1 / 4 modules validated ») */}
+            <span>{fmt(c, 'meCount', { count: EN ? me.total : me.validated })}</span>
             <span
               class="track"
               role="img"
@@ -605,7 +611,7 @@ function PathCard({ c, v, q, href }: { c: C; v: PathView; q: string; href: strin
   // Une seule ligne : « 1 module sur 4 validé · 4 modules » une fois commencée
   const line = v.started
     ? [
-        fmt(c, 'cardProgress', { count: v.validated, n: v.validated, total: v.total }),
+        fmt(c, 'cardProgress', { count: EN ? v.total : v.validated, n: v.validated, total: v.total }),
         fmt(c, 'modules', { count: p.modules.length }),
       ].join(' · ')
     : [
@@ -634,12 +640,9 @@ function PathCard({ c, v, q, href }: { c: C; v: PathView; q: string; href: strin
         </span>
         {status && <span class={`fc-st${v.badge === 'done' ? ' ok' : ''}`}>{status}</span>}
         <span class="meta">{line}</span>
+        {/* LECT-01 §5 : la progression est déjà écrite dans la carte ; la barre n'est pas lue */}
         {v.started && (
-          <span
-            class="fc-bar"
-            role="img"
-            aria-label={fmt(c, 'progressAria', { n: v.validated, total: v.total })}
-          >
+          <span class="fc-bar" aria-hidden="true">
             <span style={{ width: `${(v.validated / Math.max(1, v.total)) * 100}%` }} />
           </span>
         )}
