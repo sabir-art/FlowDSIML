@@ -51,7 +51,7 @@ Le français ne change pas (`fr-FR`).
 
 **Deux écarts à corriger en même temps** :
 - `packages/ui/src/datefield.tsx` (`DateField`) : la locale vaut `fr-FR` par défaut, et aucun appel ne la passe. En anglais, le champ de date (par exemple l'expiration dans Partager › Accès) affiche donc une date française. Il faut lui passer `intlLocale(i18n.language)`.
-- `packages/exports/src/layout.ts` : `fr-FR` est écrit en dur dans les exports (PDF). La date d'un export d'une démo en anglais doit suivre la langue de la démo.
+- `packages/exports/src/layout.ts` : la seule date en `fr-FR` est celle de l'**attestation de suivi** du Centre, entièrement en français et datée en chiffres. Décision du chef du 10/12 : elle passe par `intlLocale('fr')`, sans changement visible, et le PDF déclare `lang=fr-FR`. Avant, il déclarait `en-GB` avec un navigateur anglais, alors que le texte est en français. Sa traduction est hors lot, en dette (textes proposés en annexe).
 
 **À ne pas toucher** :
 - `AccessPanel.tsx`, `parisOffset()` : `'en-US'` sert à un calcul de fuseau, jamais affiché.
@@ -66,3 +66,26 @@ Interface en anglais (profil réglé sur English), à 1 440 px :
 - [ ] Lecteur et page publique d'une démo en anglais : « 17 Nov 2026 ».
 - [ ] Interface en français : rien ne change.
 - [ ] e2e : `grep` montre qu'aucun `Intl.DateTimeFormat(i18n.language` ni `toLocale*String(i18n.language` ne reste.
+
+
+## Annexe : textes anglais de l'attestation (proposition pour un lot futur)
+
+Hors lot. Ces textes servent à préparer la traduction notée en dette. La langue de l'attestation devrait suivre la langue du centre de formation, et non celle du navigateur.
+
+| FR (actuel) | EN (proposé) |
+|---|---|
+| ATTESTATION DE SUIVI · NON CERTIFIANTE | CERTIFICATE OF COMPLETION · NON-ACCREDITED |
+| Centre de formation | Training centre |
+| Attestation de suivi | Certificate of completion |
+| {{workspace}} atteste que **{{name}}** a suivi en ligne la formation **« {{path}} »** et validé l’ensemble de ses modules. | {{workspace}} certifies that **{{name}}** completed the online course **“{{path}}”** and passed all of its modules. |
+| Formation validée le {{date}} | Course completed on {{date}} |
+| Module · Statut · Quiz | Module · Status · Quiz |
+| Validé | Passed |
+| Pour {{workspace}} | On behalf of {{workspace}} |
+| Document généré le {{date}} | Document generated on {{date}} |
+| Attestation n° {{id}} | Certificate no. {{id}} |
+| Attestation de suivi, non certifiante. Elle indique que les modules ont été suivis et validés en ligne ; elle ne vaut ni diplôme, ni certification, ni habilitation. | Certificate of completion, non-accredited. It shows that the modules were completed and passed online. It is not a diploma, a certification or a qualification. |
+| {{workspace}} · centre de formation | {{workspace}} · training centre |
+| Page 1 / 1 | Page 1 of 1 |
+
+Date en anglais : « 17/11/2026 » en en-GB (même forme qu'en français), ou « 17 November 2026 » si l'on préfère la forme longue, plus lisible pour un document officiel. Recommandation : la forme longue dans les deux langues.

@@ -30,14 +30,14 @@ Spec : `../../specs/dates-en-gb.md`. Lot à part, livré **après ERR-01**. Faux
 | Fenêtres IA (quota, Rédiger, Audio) | « 1 Dec 2026 » |
 | Vue de la démo (en-tête) | « 17 Nov 2026 » |
 | Lecteur : porte d'accès, centre, page publique* | « 17 Nov 2026 » |
-| Export PDF d'une démo en anglais | date de la page de garde en britannique, et plus en `fr-FR` écrit en dur |
+| Attestation de suivi du Centre (PDF depuis le lecteur) | **inchangée** : texte entièrement en français, date en chiffres (« 17/11/2026 »), et le PDF déclare `lang=fr-FR`, même avec un navigateur anglais (décision du chef du 10/12). Les exports de démo n'ont pas de date. |
 | Extension : relecture HTML et vidéo | « 17 Nov 2026 » |
 | Variables de date dans le contenu d'une démo en anglais | britannique (suit la langue de la démo) |
 
 ## Contre-épreuves
 
 - [ ] Interface en **français** : rien ne change (« 17 nov. 2026 », « 17 nov. 2026, 14:32 »).
-- [ ] Export PDF d'une démo en **français** : date en français.
+- [ ] Attestation ouverte depuis un navigateur en anglais : `lang` du PDF = `fr-FR` (lecteur d'écran en voix française).
 - [ ] Dates relatives (« 2 hours ago », « yesterday ») : inchangées.
 - [ ] Nombres : « 4,812 », « 4.1% », inchangés.
 - [ ] En sombre et à 390 px : la date en 24 h ne déborde pas (colonnes de date d'Analytics et de l'historique).
