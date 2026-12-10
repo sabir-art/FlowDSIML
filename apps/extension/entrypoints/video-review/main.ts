@@ -26,6 +26,7 @@ import { videoStore } from '@/lib/videoStore';
 import { sendVideo } from '@/lib/videoUpload';
 import { fmt, plural } from '@/lib/verifyStrings';
 import { followAppearance } from '@/lib/appearance';
+import { intlLocale } from '@flowdsiml/core';
 
 // L64 §4 : apparence choisie dans les réglages (Système, Clair, Sombre)
 followAppearance();
@@ -568,7 +569,7 @@ async function main() {
   // ---------- Envoi ----------
   const check = checkRecording(v.blob.size, durationMs);
   const reason = $('reason');
-  const lang = document.documentElement.lang;
+  const lang = intlLocale(document.documentElement.lang);
   if (check === 'tooBig') {
     alertMsg(old.vrTooBig);
     reason.textContent = old.vrTooBigReason.replace(
