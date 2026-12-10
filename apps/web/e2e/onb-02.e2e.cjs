@@ -47,6 +47,7 @@ const TXT = {
     sBrand: 'Personnaliser l’espace',
     sExt: 'Installer l’extension',
     create: 'Créer une démo',
+    createHelp: 'Importez vos écrans ou partez d’un modèle.',
     capture: 'Capturer',
     soon: 'Bientôt',
     example: 'Voir un exemple',
@@ -81,6 +82,7 @@ const TXT = {
     sBrand: 'Customise the workspace',
     sExt: 'Install the extension',
     create: 'Create a demo',
+    createHelp: 'Import your screens or start from a template.',
     capture: 'Capture',
     soon: 'Soon',
     example: 'See an example',
@@ -382,6 +384,12 @@ const ok = (c, l) => {
             .count()) === 1,
         `${tag} §6 : prochaine étape « ${T.sCapture} », bouton « ${extAvailable ? T.capture : T.create} »`,
       );
+      // Recette UX : sans extension, l'aide de la prochaine étape suit « Créer une démo »
+      if (!extAvailable)
+        ok(
+          (await next.locator('.onb-next__h').innerText()).trim() === T.createHelp,
+          `${tag} §6 : aide « ${T.createHelp} » sous la prochaine étape`,
+        );
       const rows = (await card.locator('.onb-rows:not(.onb-rows--done) li').allInnerTexts()).map((x) =>
         x.replace(/\s+/g, ' ').trim(),
       );
