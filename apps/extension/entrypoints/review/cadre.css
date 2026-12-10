@@ -474,11 +474,6 @@ dialog::backdrop {
   border-color: var(--fd-color-danger);
   color: #fff;
 }
-.btn-ghost-danger {
-  border-color: transparent;
-  background: transparent;
-  color: var(--fd-color-danger);
-}
 .row {
   display: flex;
   gap: 8px;

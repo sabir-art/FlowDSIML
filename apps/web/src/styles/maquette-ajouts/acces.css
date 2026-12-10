@@ -67,9 +67,6 @@
 .mk .l11-help {
   margin: 0;
 }
-.mk .l11-info {
-  margin-top: 12px;
-}
 .mk .l11-sum {
   display: flex;
   flex-direction: column;

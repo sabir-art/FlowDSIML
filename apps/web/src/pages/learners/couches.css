@@ -4,9 +4,6 @@
   flex-direction: column;
   gap: var(--fd-space-5);
 }
-.l13 .page-head {
-  margin-bottom: 0;
-}
 .l13 .kpis {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--fd-space-5);

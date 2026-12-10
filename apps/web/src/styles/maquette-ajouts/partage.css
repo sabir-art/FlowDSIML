@@ -129,14 +129,6 @@
 .mk .sh-state {
   margin-left: 6px;
 }
-.mk .sh-var {
-  margin-right: 4px;
-  max-width: 18ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: middle;
-}
 /* L25-13 : colonne « Page » (badge et adresse de la page) */
 .mk .sh-links thead th {
   white-space: normal;
