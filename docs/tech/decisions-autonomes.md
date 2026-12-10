@@ -2333,3 +2333,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « reprises de la sortie de supabase gen types ».
 - Contrôle de forme par `check-db-types` (noms des tables et fonctions), revue des types par le chef : accepté à titre
   d'exception. À l'avenir, si le CLI manque, le dev le signale avant de pousser.
+
+## 10/12 · P3, manifeste en zod/mini (périmètre accordé par le chef)
+
+- Briques nommées dans `packages/manifest/src/index.ts` (`fallback`, `optionalOrDrop`, `nullOrDrop`, `between`,
+  `maxStr`…) plutôt que les enveloppes zod/mini écrites à chaque champ : 164 valeurs par défaut et 100 valeurs de
+  repli, dont l'ordre compte, se relisent mieux sous un nom qui dit l'ancien enchaînement.
+- Test d'équivalence renforcé en cours de route par la comparaison des schémas JSON : les mutations seules ne
+  voyaient pas une borne décalée d'un caractère (essai volontaire).
+- Instantané : les schémas qui en contiennent d'autres (manifeste, étape, options d'étape, page HTML) ne sont mutés
+  que sur 2 ou 3 niveaux, leurs sous-schémas ayant leurs propres cas ; la démo entière avec un jeu réduit de 9
+  mutations. Le fichier passe ainsi de 4,2 Mo à 1 Mo (19 371 cas). Les chaînes de plus de 200 caractères y sont
+  résumées par leur longueur. Les deux fichiers d'instantané sont exclus de Prettier (une ligne par cas).

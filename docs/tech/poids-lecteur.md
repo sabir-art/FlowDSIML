@@ -147,3 +147,37 @@ police locale) et passe sur le nouveau ; avec `BUILD=1`, il vérifie aussi le pr
 Restent des mentions de Google Fonts hors du produit : les maquettes de `docs/ux/maquettes/` et, dans `packages/ui`,
 le commentaire de `tokens.css` (fichier généré) et la constante `googleFontsUrl` de `tokens.ts`, exportée mais utilisée
 nulle part.
+
+## 8. Lot P3 appliqué : schémas du manifeste en zod/mini
+
+`packages/manifest` est réécrit avec `zod/mini` (même version de zod, 4.6.7) : des fonctions (`z.optional(s)`,
+`z._default(s, v)`, `z.catch(s, v)`, `s.check(z.maxLength(n))`…) au lieu de méthodes enchaînées. Le lecteur n'embarque
+plus que la partie de zod qu'il utilise. Mêmes noms exportés, mêmes règles, mêmes types : aucun autre fichier de code
+n'a changé (le reste du dépôt n'utilise que `parse`, `safeParse` et les types). Les fonctions Edge n'importent pas
+`@flowdsiml/manifest` ; l'extension non plus.
+
+| Build de production | Avant | Après | Écart |
+|---|---:|---:|---:|
+| Lecteur, `index.js` (premier écran) | 387,7 Ko · 124,7 Ko gzip | 325,5 Ko · 108,3 Ko gzip | **−16,4 Ko gzip (−13 %)** |
+| Lecteur, `index.css` | identique | identique | 0 |
+| App membres, JS du premier écran (entrée et préchargements) | 1 069,7 Ko · 327,6 Ko gzip¹ | identique | 0 (zod n'y est pas) |
+| App membres, total des fichiers JS | 6 810,7 Ko | 6 688,6 Ko | −122,1 Ko |
+
+¹ Mesure de ce lot (gzip niveau 9 sur l'entrée et les `modulepreload` de `index.html`), pas celle du §6.
+
+**Comment l'équivalence est prouvée.** Avant la réécriture, une copie figée des schémas en zod classique et un
+corpus fictif (`src/testing/corpus.ts` : une démo qui remplit chaque champ, une démo minimale, un lot d'événements)
+ont été ajoutés. Chaque schéma exporté a été comparé sur l'entrée de base et sur chaque champ abîmé de 24 façons
+(absent, null, mauvais type, chaîne trop longue, hors bornes, adresse http ou javascript:, NaN…) : mêmes succès et
+échecs, mêmes sorties, même schéma JSON (bornes, formats, valeurs permises, valeurs par défaut) en entrée et en
+sortie, mêmes types. Aucun écart ; le test détectait bien une valeur de repli retirée et une borne décalée d'un
+caractère (essais volontaires, annulés). Aucun bug existant révélé.
+
+**Non-régression.** Les sorties du corpus (19 371 cas) et les schémas JSON sont figés dans deux instantanés
+(`src/testing/*.snap.json`, une ligne par cas), générés avec la copie classique puis vérifiés avec zod/mini ; la copie
+classique est ensuite retirée. Un changement voulu du contrat se voit dans le diff de l'instantané, qu'on régénère
+avec `pnpm --filter @flowdsiml/manifest exec vitest run -u`.
+
+Vérifications : tests unitaires, typage, lint et format de tout le dépôt ; builds du lecteur, de l'app et de
+l'extension (manifeste figé) ; e2e du lecteur et de l'éditeur qui passent par le manifeste (voir le compte rendu
+du lot) ; instantané des styles de l'app, build d'avant contre build d'après.
