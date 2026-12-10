@@ -55,6 +55,7 @@ const READS = {
 const LISTS = [
   {
     name: 'Glossaire',
+    zone: 'section.gl-page',
     route: '/settings/glossary',
     read: 'glossary',
     empty: 'Ajoutez votre premier terme',
@@ -62,6 +63,7 @@ const LISTS = [
   },
   {
     name: 'Variables',
+    zone: 'section.st-vars',
     route: '/settings/variables',
     read: 'vars',
     empty: 'Créez votre première variable',
@@ -69,6 +71,7 @@ const LISTS = [
   },
   {
     name: 'Étiquettes',
+    zone: 'section.tgs-page',
     route: '/settings/tags',
     read: 'tags',
     empty: 'Créez votre première étiquette',
@@ -76,6 +79,7 @@ const LISTS = [
   },
   {
     name: 'Clés d’accès',
+    zone: 'section.ak',
     route: '/settings/keys',
     read: 'keys',
     empty: 'Aucune clé pour l’instant',
@@ -83,6 +87,7 @@ const LISTS = [
   },
   {
     name: 'Équipe',
+    zone: 'section.st-team',
     route: '/settings/members',
     read: 'members',
     empty: 'Invitez votre équipe',
@@ -91,6 +96,7 @@ const LISTS = [
   },
   {
     name: 'Équipe (invitations)',
+    zone: 'section.st-team',
     route: '/settings/members',
     read: 'invitations',
     empty: 'Invitez votre équipe',
@@ -129,6 +135,33 @@ async function open(b, route, { fail = [], hold = [], prepare } = {}) {
   await p.goto(`${APP}/#${route}`);
   return { ctx, p, ctl };
 }
+/**
+ * Après « Réessayer » (ERR-01, recette UX) : le focus est dans la zone rechargée, jamais sur la page, la
+ * navigation ou l'en-tête. Attend le contenu rechargé (le focus y est posé à son arrivée).
+ */
+async function focusInZone(p, zone) {
+  return p
+    .waitForFunction(
+      (sel) => {
+        const a = document.activeElement;
+        const z = document.querySelector(sel);
+        return (
+          !!a &&
+          a !== document.body &&
+          !!z &&
+          z.contains(a) &&
+          !a.closest('nav, [role=navigation], header, [role=banner]')
+        );
+      },
+      zone,
+      { timeout: 6000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+}
+
 const section = (p, title) =>
   p.locator('section.stg-sec').filter({ has: p.getByRole('heading', { name: title, level: 2 }) });
 const controls = (loc) => loc.locator('input:not([type=hidden]), select, textarea').count();
@@ -168,7 +201,10 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     ctl.fail.delete('rules');
     await alert.getByRole('button', { name: 'Réessayer' }).click();
     await rules.locator('input, select').first().waitFor();
-    ok((await rules.getByRole('alert').count()) === 0, 'Sécurité : « Réessayer » affiche les vraies règles');
+    ok(
+      (await rules.getByRole('alert').count()) === 0 && (await focusInZone(p, 'section.sr-card')),
+      'Sécurité : « Réessayer » affiche les vraies règles, focus dans la carte rechargée',
+    );
     await ctx.close();
   }
 
@@ -344,13 +380,10 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
         p.getByRole('button', { name: n, exact: true }).getAttribute('aria-disabled'),
       ),
     );
-    await p.waitForTimeout(150);
-    const focusOnPage = await p.evaluate(
-      () => !document.activeElement || document.activeElement === document.body,
-    );
+    const focusOk = await focusInZone(p, l.zone);
     ok(
-      back && after.every((s) => s !== 'true') && !focusOnPage,
-      `${l.name} : « Réessayer » relit la liste, création de nouveau possible, focus jamais sur la page`,
+      back && after.every((s) => s !== 'true') && focusOk,
+      `${l.name} : « Réessayer » relit la liste, création de nouveau possible, focus dans la zone rechargée`,
     );
     await ctx.close();
   }
@@ -359,6 +392,7 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
   const PAGES = [
     {
       name: 'Analytics (vue d’ensemble)',
+      zone: '#an-panel-overview',
       route: '/analytics',
       read: 'analytics',
       empty: 'Pas encore de données sur la période',
@@ -366,6 +400,7 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     },
     {
       name: 'Analytics (graphiques)',
+      zone: '#an-panel-overview',
       route: '/analytics',
       read: 'series',
       empty: 'Pas encore de données sur la période',
@@ -373,12 +408,14 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     },
     {
       name: 'Analytics › Leads',
+      zone: '#an-panel-leads',
       route: '/analytics?tab=leads',
       read: 'leads',
       empty: 'Aucun lead pour l’instant',
     },
     {
       name: 'Médiathèque',
+      zone: 'main',
       route: '/media',
       read: 'media',
       empty: 'La médiathèque est vide',
@@ -386,6 +423,7 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     },
     {
       name: 'Centre (centre non lu)',
+      zone: 'main',
       route: '/center',
       read: 'center',
       empty: 'Formations visibles',
@@ -394,6 +432,7 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     },
     {
       name: 'Centre › Formations visibles',
+      zone: 'section.fd-card:has(#c-vis)',
       route: '/center',
       read: 'paths',
       empty: 'Aucune formation à afficher',
@@ -432,9 +471,11 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
       () => true,
       () => false,
     );
-    await p.waitForTimeout(150);
-    const lost = await p.evaluate(() => !document.activeElement || document.activeElement === document.body);
-    ok(gone && !lost, `${c.name} : « Réessayer » relit et affiche le contenu, focus jamais sur la page`);
+    const focusOk = await focusInZone(p, c.zone);
+    ok(
+      gone && focusOk,
+      `${c.name} : « Réessayer » relit et affiche le contenu, focus dans la zone rechargée`,
+    );
     await ctx.close();
   }
 
