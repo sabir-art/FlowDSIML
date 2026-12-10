@@ -17,8 +17,13 @@ export function planAddHotspot(input: Record<string, unknown>, snap: EditSnapsho
   const step = snap.steps[r.n - 1]!;
   const rect = r.target.kind === 'rect' ? r.target.rect : NO_RECT;
   const n = snap.hotspots.filter((h) => h.step_id === step.id).length + 1;
-  // « Sur : « Exporter » » ; l'élément cliqué d'une capture image a son libellé propre
-  const on = r.target.kind === 'rect' ? '|clicked' : r.target.label || r.target.sel;
+  // « Sur : « Exporter » » ; l'élément cliqué d'une capture image a son libellé propre (présentation : spec agent-01-elements)
+  const on =
+    r.target.kind === 'rect'
+      ? r.target.id === 'clicked'
+        ? '|clicked'
+        : r.target.label
+      : r.target.label || r.target.sel;
   const preview: PreviewLine[] = [
     { field: 'spotOn', kind: 'setting', before: '', after: on, step: r.n, bubble: n },
   ];
