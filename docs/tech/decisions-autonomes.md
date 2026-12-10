@@ -2303,3 +2303,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   de 1,5 à 30 s, comme l'onglet Réglages.
 - La barre de progression reste rangée dans le thème (`theme.progress`), comme l'onglet Réglages.
 - Cible de la carte : « Lecteur de la démo » ; libellé : « Lecteur réglé ». Libellés envoyés à l'UX pour recette.
+
+## 10/12 · Audios de voix off orphelins (migration 20261210100000, accord du chef)
+
+- « Inutilisé depuis 30 jours » est mesuré pour de vrai : table `voice_orphan_candidates` (date de première vue),
+  vidée d'un chemin redevenu utilisé ou disparu du stockage. Seuls les candidats de plus de 30 jours passent dans
+  `storage_orphans` ; la purge nocturne existante retire les fichiers (aucune suppression dans `storage.objects`).
+- Planification à 3 h 21, avant la purge de 3 h 41, protégée par la présence de pg_cron.
+- Seuls les chemins d'espace (`<espace>/<démo>/<uuid>.<ext>`) sont visés : les exemples de voix (voiceSample) jamais.
+- Autres lectures d'un audio de `voices` (question du chef) : toutes passent par `steps.voice_path` (éditeur,
+  publication qui copie l'audio dans `published`, sous-titres, copie et duplication d'étapes). Les autres références
+  ne vivent que pendant la session (écoute de la carte de l'assistant, Ctrl + Z) ou ne lisent pas le fichier
+  (Historique) ; les fichiers d'aperçu de la génération sont retirés tout de suite, sinon purgés au bout de 30 jours.
+  Une étape à la corbeille garde son `voice_path` : son audio reste utilisé.
