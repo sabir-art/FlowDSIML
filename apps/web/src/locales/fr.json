@@ -4695,6 +4695,7 @@
       "brand": "Logo, couleurs et style par défaut",
       "extension": "Pour capturer depuis le navigateur",
       "capture": "Une étape par clic, avec l’extension",
+      "captureNoExt": "Importez vos écrans ou partez d’un modèle.",
       "pii": "Masquer une donnée sensible dans une capture",
       "publish": "Lien, mot de passe, expiration",
       "invite": "Éditeur ou lecteur",
