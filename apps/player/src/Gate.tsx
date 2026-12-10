@@ -1,6 +1,6 @@
 import { safeExternalUrl } from '@flowdsiml/manifest';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   ArrowRight,
   Ban,
@@ -104,7 +104,9 @@ export function SysScreen({
     network: { Icon: WifiOff, title: t.networkTitle, text: t.network },
   }[kind];
   const retry = kind === 'network' ? onRetry : undefined;
-  useEffect(() => {
+  // Écoute posée avant le premier affichage (useLayoutEffect) : un retour du réseau juste après l'apparition de
+  // l'écran n'est jamais perdu (rouge CI du 10/12, docs/tech/ci-etapes-rouges.md)
+  useLayoutEffect(() => {
     if (!retry) return;
     addEventListener('online', retry);
     return () => removeEventListener('online', retry);
