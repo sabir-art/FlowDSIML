@@ -5,6 +5,7 @@
  *  - page HTML : un élément repéré à la capture (`html_meta.links`), cible = son sélecteur.
  * Fonctions pures, sans écran (la carte arrive avec la spec UX). Testé par agentHotspotTarget.test.ts.
  */
+import { inlineLabelValue, matchText } from '@flowdsiml/core';
 import { asCrop } from '@flowdsiml/player-core';
 
 export interface TargetStep {
@@ -14,18 +15,38 @@ export interface TargetStep {
   html_meta?: unknown;
   /** Recadrage de la capture (`options.crop`) : les bulles sont relatives au cadre. */
   options?: unknown;
+  /** Zones floutées de l'éditeur (relatives au cadre) : aucun élément dessous n'est proposé ni nommé. */
+  blurs?: unknown;
 }
 export type Rect = { x: number; y: number; w: number; h: number };
-/** Élément désignable, tel que l'agent le voit : identifiant, libellé, type. */
+/** Élément désignable, tel que l'agent le voit : identifiant, libellé, type, et rôle pour un élément relevé. */
 export interface Target {
   id: string;
   label: string;
   kind: 'clicked' | 'element';
+  role?: TargetRole;
 }
+/** AGENT-01 (b) : rôles relevés par l'extension (`element_meta.targets`, liste fermée). */
+export const TARGET_ROLES = [
+  'link',
+  'button',
+  'textbox',
+  'checkbox',
+  'radio',
+  'combobox',
+  'tab',
+  'menuitem',
+  'switch',
+  'other',
+] as const;
+export type TargetRole = (typeof TARGET_ROLES)[number];
 export type Resolved =
-  { kind: 'rect'; rect: Rect; label: string } | { kind: 'sel'; sel: string; label: string };
+  | { kind: 'rect'; rect: Rect; label: string; id: string; role?: TargetRole }
+  | { kind: 'sel'; sel: string; label: string };
 
 const MAX_TARGETS = 100;
+/** Élément cliqué + 60 éléments relevés au plus (extension). */
+const MAX_IMAGE_TARGETS = 60;
 const isRec = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
@@ -63,6 +84,59 @@ function clickedRect(meta: unknown, options?: unknown): { rect: Rect; label: str
   return framed ? { rect: framed, label: clean(meta.label) || clean(meta.tag) } : null;
 }
 
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** Zones floutées de l'étape (éditeur), relatives au cadre. */
+function blurRects(blurs: unknown): Rect[] {
+  if (!Array.isArray(blurs)) return [];
+  return blurs.flatMap((b) => {
+    if (!isRec(b)) return [];
+    const r = { x: num(b.x), y: num(b.y), w: num(b.w), h: num(b.h) };
+    return Object.values(r).every((v) => !Number.isNaN(v)) && r.w > 0 && r.h > 0 ? [r] : [];
+  });
+}
+
+/** Libellé contenant une donnée personnelle (e-mail, téléphone, IBAN…) : jamais nommé. */
+const personal = (label: string) => matchText(label).length > 0 || inlineLabelValue(label) !== null;
+
+type ImageTarget = { id: string; rect: Rect; label: string; role?: TargetRole };
+
+/**
+ * AGENT-01 (b) : éléments désignables d'une capture image, dans le cadre de l'étape. L'élément cliqué, puis les
+ * éléments relevés à la capture (`element_meta.targets`). Jamais un élément hors du cadre, sous un flou de l'éditeur
+ * ou dont le libellé contient une donnée personnelle : il n'est ni proposé ni nommé, comme un élément introuvable.
+ */
+function imageTargets(step: TargetStep): ImageTarget[] {
+  const blurs = blurRects(step.blurs);
+  const shown = (rect: Rect, label: string) => !blurs.some((b) => overlaps(rect, b)) && !personal(label);
+  const out: ImageTarget[] = [];
+  const c = clickedRect(step.element_meta, step.options);
+  if (c && shown(c.rect, c.label)) out.push({ id: 'clicked', rect: c.rect, label: c.label });
+  const list =
+    isRec(step.element_meta) && Array.isArray(step.element_meta.targets) ? step.element_meta.targets : [];
+  const seen = new Set<string>();
+  for (const t of list) {
+    if (out.length > MAX_IMAGE_TARGETS) break;
+    if (!isRec(t) || typeof t.id !== 'string' || !/^t\d{1,3}$/.test(t.id) || seen.has(t.id)) continue;
+    const r = isRec(t.rect)
+      ? { x: num(t.rect.x), y: num(t.rect.y), w: num(t.rect.w), h: num(t.rect.h) }
+      : null;
+    if (!r || Object.values(r).some((v) => Number.isNaN(v)) || r.w <= 0 || r.h <= 0) continue;
+    if (r.x < 0 || r.y < 0 || r.x + r.w > 1.0001 || r.y + r.h > 1.0001) continue;
+    const label = clean(t.label);
+    if (!label) continue;
+    const rect = intoFrame({ x: r4(r.x), y: r4(r.y), w: r4(r.w), h: r4(r.h) }, step.options);
+    if (!rect || !shown(rect, label)) continue;
+    const role = (TARGET_ROLES as readonly string[]).includes(t.role as string)
+      ? (t.role as TargetRole)
+      : 'other';
+    seen.add(t.id);
+    out.push({ id: t.id, rect, label, role });
+  }
+  return out;
+}
+
 /** Éléments de la page HTML repérés à la capture : sélecteur unique et libellé, sans l'adresse visée. */
 function pageElements(meta: unknown): Array<{ sel: string; label: string }> {
   if (!isRec(meta) || !Array.isArray(meta.links)) return [];
@@ -81,10 +155,12 @@ function pageElements(meta: unknown): Array<{ sel: string; label: string }> {
 
 /** Éléments désignables d'une étape (lus par l'agent avant d'appeler add_hotspot). */
 export function targetsOf(step: TargetStep): Target[] {
-  if (step.kind === 'image') {
-    const c = clickedRect(step.element_meta, step.options);
-    return c ? [{ id: 'clicked', label: c.label, kind: 'clicked' }] : [];
-  }
+  if (step.kind === 'image')
+    return imageTargets(step).map((t) =>
+      t.id === 'clicked'
+        ? { id: t.id, label: t.label, kind: 'clicked' }
+        : { id: t.id, label: t.label, kind: 'element', role: t.role },
+    );
   if (step.kind === 'html')
     return pageElements(step.html_meta).map((e) => ({ id: e.sel, label: e.label, kind: 'element' }));
   return [];
@@ -93,9 +169,10 @@ export function targetsOf(step: TargetStep): Target[] {
 /** Cible désignée → boîte (capture) ou sélecteur (page HTML) ; null si elle n'est pas un élément connu de l'étape. */
 export function resolveTarget(step: TargetStep, target: string): Resolved | null {
   if (step.kind === 'image') {
-    if (target !== 'clicked') return null;
-    const c = clickedRect(step.element_meta, step.options);
-    return c ? { kind: 'rect', rect: c.rect, label: c.label } : null;
+    const t = imageTargets(step).find((x) => x.id === target);
+    return t
+      ? { kind: 'rect', rect: t.rect, label: t.label, id: t.id, ...(t.role ? { role: t.role } : {}) }
+      : null;
   }
   if (step.kind === 'html') {
     const e = pageElements(step.html_meta).find((x) => x.sel === target);

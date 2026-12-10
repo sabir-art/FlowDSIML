@@ -38,7 +38,12 @@ describe('add_hotspot : éléments désignables (option a)', () => {
       ok: true,
       step: image,
       n: 1,
-      target: { kind: 'rect', rect: { x: 0.1, y: 0.1, w: 0.2, h: 0.05 }, label: 'Nouvelle opportunité' },
+      target: {
+        kind: 'rect',
+        rect: { x: 0.1, y: 0.1, w: 0.2, h: 0.05 },
+        label: 'Nouvelle opportunité',
+        id: 'clicked',
+      },
       title: 'Ici',
       body: '',
     });
@@ -101,5 +106,103 @@ describe('add_hotspot : étape recadrée (défaut corrigé le 10/12)', () => {
     const full = { ...image, id: 's6', options: { crop: { x: 0, y: 0, w: 1, h: 1 } } };
     const r = checkAddHotspot({ step: 's6', target: 'clicked' }, [full]);
     expect(r.ok && r.target.kind === 'rect' && r.target.rect).toEqual({ x: 0.1, y: 0.1, w: 0.2, h: 0.05 });
+  });
+});
+
+describe('add_hotspot : éléments relevés à la capture (AGENT-01 b)', () => {
+  const meta = {
+    ...clicked,
+    targets: [
+      { id: 't1', rect: { x: 0.8, y: 0.05, w: 0.1, h: 0.04 }, label: 'Exporter', role: 'button' },
+      { id: 't2', rect: { x: 0.05, y: 0.3, w: 0.15, h: 0.04 }, label: 'Factures', role: 'link' },
+      { id: 't3', rect: { x: 0.05, y: 0.6, w: 0.15, h: 0.04 }, label: 'Jean Martin', role: 'link' },
+      {
+        id: 't4',
+        rect: { x: 0.5, y: 0.6, w: 0.2, h: 0.04 },
+        label: 'Écrire à camille@exemple.fr',
+        role: 'button',
+      },
+      { id: 't5', rect: { x: 0.5, y: 0.8, w: 0.2, h: 0.04 }, label: 'Tableau de bord', role: 'inconnu' },
+    ],
+  };
+  // Flou de l'éditeur, ajouté après la capture, sur « Jean Martin »
+  const step = { id: 's7', kind: 'image', element_meta: meta, blurs: [{ x: 0, y: 0.55, w: 0.3, h: 0.1 }] };
+
+  it('l’agent voit l’élément cliqué et les éléments relevés, avec leur rôle', () => {
+    expect(targetsOf(step)).toEqual([
+      { id: 'clicked', label: 'Nouvelle opportunité', kind: 'clicked' },
+      { id: 't1', label: 'Exporter', kind: 'element', role: 'button' },
+      { id: 't2', label: 'Factures', kind: 'element', role: 'link' },
+      { id: 't5', label: 'Tableau de bord', kind: 'element', role: 'other' },
+    ]);
+  });
+
+  it('élément sous un flou ou avec une donnée personnelle : jamais nommé, même réponse qu’un élément inconnu', () => {
+    const seen = JSON.stringify(targetsOf(step));
+    expect(seen).not.toContain('Jean Martin');
+    expect(seen).not.toContain('camille');
+    const unknown = checkAddHotspot({ step: 's7', target: 't99' }, [step]);
+    expect(checkAddHotspot({ step: 's7', target: 't3' }, [step])).toEqual(unknown);
+    expect(checkAddHotspot({ step: 's7', target: 't4' }, [step])).toEqual(unknown);
+    expect(unknown).toEqual({ ok: false, code: 'NO_ELEMENT' });
+  });
+
+  it('un élément relevé se résout en sa boîte, et la carte le nomme', () => {
+    const r = checkAddHotspot({ step: 's7', target: 't1', title: 'Exporter' }, [step]);
+    expect(r.ok && r.target).toEqual({
+      kind: 'rect',
+      rect: { x: 0.8, y: 0.05, w: 0.1, h: 0.04 },
+      label: 'Exporter',
+      id: 't1',
+      role: 'button',
+    });
+  });
+
+  it('étape recadrée : boîtes dans le cadre, élément hors cadre non proposé', () => {
+    const cropped = { ...step, id: 's8', blurs: [], options: { crop: { x: 0, y: 0, w: 0.5, h: 0.5 } } };
+    const ids = targetsOf(cropped).map((t) => t.id);
+    expect(ids).toEqual(['clicked', 't2']);
+    const r = checkAddHotspot({ step: 's8', target: 't2' }, [cropped]);
+    expect(r.ok && r.target.kind === 'rect' && r.target.rect).toEqual({ x: 0.1, y: 0.6, w: 0.3, h: 0.08 });
+    expect(checkAddHotspot({ step: 's8', target: 't1' }, [cropped])).toEqual({
+      ok: false,
+      code: 'NO_ELEMENT',
+    });
+  });
+
+  it('ancienne capture sans relevé : seulement l’élément cliqué ; entrées invalides ignorées', () => {
+    expect(targetsOf(image).map((t) => t.id)).toEqual(['clicked']);
+    const bad = {
+      id: 's9',
+      kind: 'image',
+      element_meta: {
+        targets: [
+          { id: 'clicked', rect: { x: 0, y: 0, w: 0.1, h: 0.1 }, label: 'Usurpe', role: 'button' },
+          { id: 't1', rect: { x: 0.9, y: 0, w: 0.2, h: 0.1 }, label: 'Déborde', role: 'button' },
+          { id: 't2', rect: { x: 0, y: 0, w: 0.1, h: 0.1 }, label: '   ', role: 'button' },
+          { id: 't3', rect: { x: 0, y: 0, w: 0.1 }, label: 'Incomplet', role: 'button' },
+          { id: 't4', rect: { x: 0, y: 0, w: 0.1, h: 0.1 }, label: 'Valide', role: 'tab' },
+          { id: 't4', rect: { x: 0.2, y: 0, w: 0.1, h: 0.1 }, label: 'Doublon', role: 'tab' },
+        ],
+      },
+    };
+    expect(targetsOf(bad)).toEqual([{ id: 't4', label: 'Valide', kind: 'element', role: 'tab' }]);
+  });
+
+  it('61 éléments au plus (cliqué + 60)', () => {
+    const many = {
+      id: 's10',
+      kind: 'image',
+      element_meta: {
+        ...clicked,
+        targets: Array.from({ length: 90 }, (_, i) => ({
+          id: `t${i + 1}`,
+          rect: { x: 0.5, y: i / 100, w: 0.1, h: 0.005 },
+          label: `Élément ${i + 1}`,
+          role: 'button',
+        })),
+      },
+    };
+    expect(targetsOf(many)).toHaveLength(61);
   });
 });
