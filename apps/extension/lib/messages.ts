@@ -6,6 +6,7 @@ import type { HtmlCapture } from './htmlCapture';
 import type { PageBox } from './fullpage';
 import type { PiiType } from './pii';
 import type { FrameMode } from './frame';
+import type { RawTarget } from './targets';
 
 /** Clic capturé par le content script et envoyé au service worker. */
 export interface ClickPayload {
@@ -30,6 +31,8 @@ export interface ClickPayload {
   pageDetections?: { type: PiiType; rect: PxRect }[];
   /** EXT-02 §5 : cadre demandé dans la barre pour cette capture (zone relative à la fenêtre). */
   frame?: { mode: FrameMode; zone: PxRect | null };
+  /** AGENT-01 : éléments interactifs visibles au clic (filtrés à l'envoi : flous, données personnelles). */
+  targets?: RawTarget[];
 }
 
 /** F7 : type de capture choisi dans la popup. */

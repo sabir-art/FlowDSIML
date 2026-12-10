@@ -2,6 +2,7 @@ import type { RelRect, Viewport, PxRect } from './geometry';
 import type { PiiType } from './pii';
 import type { PageBox } from './fullpage';
 import type { Frame } from './frame';
+import type { RawTarget } from './targets';
 
 /** Zone à vérifier sur une capture (coordonnées relatives 0–1). */
 export interface PendingZone {
@@ -35,6 +36,8 @@ export interface PendingCapture {
   element: PxRect | null;
   click: { x: number; y: number };
   zones: PendingZone[];
+  /** AGENT-01 : éléments interactifs visibles au clic (pixels de la fenêtre), filtrés à l'envoi. */
+  targets?: RawTarget[];
   /** L25-01 : onglet de la capture (numéro d'ordre et titre), quand plusieurs onglets sont suivis. */
   tab?: { n: number; title: string };
   /**

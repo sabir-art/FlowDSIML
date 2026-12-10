@@ -181,6 +181,15 @@ require('./build-app-url.cjs')();
     meta && meta.pii.every((p) => Object.keys(p).sort().join() === 'blurred,manual,rect,type'),
     'métadonnées sans texte ni extrait',
   );
+  // AGENT-01 (b) : éléments désignables relevés au clic, sans valeur de champ ni donnée personnelle
+  const targets = (meta && meta.targets) || [];
+  ok(
+    targets.some((t) => t.label === 'Créer un projet' && t.role === 'button') &&
+      targets.some((t) => t.label === 'Suivant' && t.role === 'link') &&
+      targets.every((t) => /^t\d+$/.test(t.id) && t.rect.x >= 0 && t.rect.x + t.rect.w <= 1.0001) &&
+      !JSON.stringify(targets).includes('secret'),
+    `cibles relevées (${targets.map((t) => `${t.role} « ${t.label} »`).join(', ')})`,
+  );
   const bodies = log.map((l) => l.body ?? '').join(' ');
   ok(
     !/06 12 34|camille\.martin@|DURAND|04 07 75|14\/02\/2007|Lilas/.test(bodies),
