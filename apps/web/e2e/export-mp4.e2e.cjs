@@ -9,6 +9,7 @@ const { install, seed } = require('./fake-supabase.cjs');
 const { seedExport, openExportFromShare } = require('./export-data.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const { pick, optionsOf } = require('./_select.cjs');
+const { AxeBuilder } = require('@axe-core/playwright');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -46,6 +47,27 @@ function diagnoseAudio() {
       }
     };
   }
+}
+
+/**
+ * Script injecté : le son des vidéos dont l'adresse contient un nom de `window.__failAudio` ne se décode pas
+ * (à chaque essai). Le fichier lu par fetch garde son adresse ; la vidéo elle-même se charge normalement.
+ */
+function failAudio() {
+  window.__failAudio = [];
+  const from = new WeakMap();
+  const read = Response.prototype.arrayBuffer;
+  Response.prototype.arrayBuffer = function () {
+    const url = this.url;
+    return read.call(this).then((buf) => (from.set(buf, url), buf));
+  };
+  const decode = BaseAudioContext.prototype.decodeAudioData;
+  BaseAudioContext.prototype.decodeAudioData = function (buf, ...rest) {
+    const url = from.get(buf) || '';
+    if (window.__failAudio.some((n) => url.includes(`/${n}.webm`)))
+      return Promise.reject(new DOMException('Unable to decode audio data', 'EncodingError'));
+    return decode.call(this, buf, ...rest);
+  };
 }
 
 (async () => {
@@ -243,6 +265,107 @@ function diagnoseAudio() {
         `# piste son ${sound ? 'présente' : 'absente'}, chemin pris : ${JSON.stringify(await p.evaluate(() => window.__mp4Audio))}`,
       );
     if (!process.env.KEEP_MP4_VIDEO) fs.unlinkSync(out);
+    await p.context().close();
+  }
+
+  // ===== Son illisible : vidéo livrée, étapes muettes signalées (export MP4 (a), décision UX du 10/12) =====
+  {
+    const p = await open({ steps: 1, video: { count: 2, hasSound: true } }, failAudio);
+    const dlg = p.locator('dialog.x15-dialog');
+    const warn = dlg.locator('.exp-audio-warn');
+    const run = async (fail) => {
+      await p.evaluate((f) => (window.__failAudio = f), fail);
+      await p.waitForSelector('text=Vidéo prête', { timeout: 120000 });
+      await p.waitForTimeout(300);
+    };
+    await dlg.getByRole('radio', { name: /Vidéo MP4/ }).click();
+    await p.getByRole('switch', { name: 'Écran de titre' }).click();
+    await pick(dlg.getByLabel("Format de l'image"), 'orig720');
+    // 1 étape sur 2 (la 3e de la démo) : illisible même au nouvel essai
+    await p.evaluate(() => (window.__failAudio = ['st-video-2']));
+    await dlg.getByRole('button', { name: 'Exporter en MP4' }).click();
+    await run(['st-video-2']);
+    ok((await warn.count()) === 1, 'une étape illisible : encart affiché');
+    ok(
+      sp(await warn.locator('p').textContent()) ===
+        'Le son de l’étape 3 n’a pas pu être lu : elle est muette dans la vidéo. Réessayez, ou remplacez la vidéo de cette étape.',
+      `texte au singulier (${sp(await warn.locator('p').textContent())})`,
+    );
+    ok((await warn.getAttribute('role')) === 'status', 'encart : role="status"');
+    ok(
+      (await warn.evaluate((w) => w.classList.contains('fd-alert--warning'))) &&
+        (await warn.locator('svg.lucide-triangle-alert, svg.lucide-alert-triangle').count()) === 1,
+      'encart : ton warning, icône TriangleAlert',
+    );
+    ok(
+      await warn.evaluate((w) => {
+        const t = w.parentElement.querySelector('h2');
+        const f = w.parentElement.querySelector('.exp-file');
+        return (
+          !!t &&
+          !!f &&
+          (t.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+          (w.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        );
+      }),
+      'encart entre le titre et le téléchargement',
+    );
+    ok(
+      await p.evaluate(() => !document.activeElement?.closest('.exp-audio-warn')),
+      'le focus ne va pas sur l’encart',
+    );
+    ok((await dlg.locator('.exp-file').count()) === 2, 'la vidéo est livrée (fichiers .mp4 et .vtt)');
+    const axe = (
+      await new AxeBuilder({ page: p })
+        .include('dialog.x15-dialog')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations.map((v) => v.id);
+    ok(axe.length === 0, `axe, encart affiché (${axe.join(', ')})`);
+    await shot(p, 'export-mp4-son-illisible-1');
+
+    // « Réessayer l'export » : les 2 étapes illisibles cette fois
+    await p.evaluate(() => (window.__failAudio = ['st-video', 'st-video-2']));
+    await warn.getByRole('button', { name: 'Réessayer l’export' }).click();
+    await p.waitForSelector('.exp-progress [role="progressbar"]');
+    ok(true, 'Réessayer relance l’export');
+    await run(['st-video', 'st-video-2']);
+    ok(
+      sp(await warn.locator('p').textContent()) ===
+        'Le son des étapes 2 et 3 n’a pas pu être lu : elles sont muettes dans la vidéo. Réessayez, ou remplacez la vidéo de ces étapes.',
+      `texte au pluriel, « 2 et 3 » (${sp(await warn.locator('p').textContent())})`,
+    );
+    await shot(p, 'export-mp4-son-illisible-2');
+
+    // Nouvel essai réussi : plus d'encart
+    await p.evaluate(() => (window.__failAudio = []));
+    await warn.getByRole('button', { name: 'Réessayer l’export' }).click();
+    await p.waitForSelector('.exp-progress [role="progressbar"]');
+    await run([]);
+    ok((await warn.count()) === 0, 'son lu au nouvel essai : plus d’encart');
+    await p.context().close();
+  }
+
+  // ===== Son lisible au 2e essai : aucun encart =====
+  {
+    const p = await open({ steps: 1, video: { hasSound: true } }, () => {
+      let n = 0;
+      const decode = BaseAudioContext.prototype.decodeAudioData;
+      BaseAudioContext.prototype.decodeAudioData = function (...a) {
+        return n++ === 0
+          ? Promise.reject(new DOMException('Unable to decode audio data', 'EncodingError'))
+          : decode.apply(this, a);
+      };
+    });
+    const dlg = p.locator('dialog.x15-dialog');
+    await dlg.getByRole('radio', { name: /Vidéo MP4/ }).click();
+    await pick(dlg.getByLabel("Format de l'image"), 'orig720');
+    await dlg.getByRole('button', { name: 'Exporter en MP4' }).click();
+    await p.waitForSelector('text=Vidéo prête', { timeout: 120000 });
+    ok(
+      (await dlg.locator('.exp-audio-warn').count()) === 0,
+      'échec au 1er essai, son lu au 2e : aucun encart',
+    );
     await p.context().close();
   }
 
