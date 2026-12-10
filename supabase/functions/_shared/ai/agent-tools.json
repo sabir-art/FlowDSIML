@@ -1474,18 +1474,25 @@
       "zone": "editor.voice",
       "base": "C",
       "status": "ready",
-      "description": "Supprime la voix off d’une étape.",
+      "countField": "steps",
+      "description": "Supprime l’audio de la voix off des étapes (le script est gardé). Récupérable avec « Annuler » pendant 30 jours.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "step": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "étape"
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "étape"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Identifiants (étape) de la démo ouverte"
           }
         },
         "required": [
-          "step"
+          "steps"
         ],
         "additionalProperties": false
       }
@@ -1956,6 +1963,7 @@
     "delete_hotspots",
     "delete_questions",
     "delete_steps",
+    "delete_voice",
     "generate_voice",
     "publish_demo",
     "revoke_share_link",

@@ -23,7 +23,7 @@ describe('voix off supprimée par l’assistant (delete_voice, C)', () => {
   ]);
 
   it('retire l’audio de l’étape (chemin, durée, repère IA), garde le script et les autres options', () => {
-    const r = planEdit('delete_voice', { step: '1' }, s);
+    const r = planEdit('delete_voice', { steps: ['1'] }, s);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.edit).toMatchObject({ tool: 'delete_voice', part: 'delete', step: 1, count: 1 });
@@ -52,20 +52,21 @@ describe('voix off supprimée par l’assistant (delete_voice, C)', () => {
   });
 
   it('étape visée par son identifiant comme par son numéro', () => {
-    const a = planEdit('delete_voice', { step: 'a' }, s);
-    const b = planEdit('delete_voice', { step: 1 }, s);
+    const a = planEdit('delete_voice', { steps: ['a'] }, s);
+    const b = planEdit('delete_voice', { steps: [1] }, s);
     expect(a.ok && a.edit.changes).toEqual(b.ok && b.edit.changes);
   });
 
   it('refus : étape sans audio, étape inconnue, entrée invalide', () => {
-    expect(planEdit('delete_voice', { step: '2' }, s)).toEqual({ ok: false, code: 'NO_CHANGE' });
-    expect(planEdit('delete_voice', { step: '9' }, s)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
-    expect(planEdit('delete_voice', { step: 'zz' }, s)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
+    expect(planEdit('delete_voice', { steps: ['2'] }, s)).toEqual({ ok: false, code: 'NO_CHANGE' });
+    expect(planEdit('delete_voice', { steps: ['9'] }, s)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
+    expect(planEdit('delete_voice', { steps: ['zz'] }, s)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
+    expect(planEdit('delete_voice', { steps: [] }, s)).toEqual({ ok: false, code: 'BAD_INPUT' });
     expect(planEdit('delete_voice', {}, s)).toEqual({ ok: false, code: 'BAD_INPUT' });
   });
 
   it('« Tout annuler » remet l’audio d’avant (le fichier n’a pas été retiré)', () => {
-    const r = planEdit('delete_voice', { step: '1' }, s);
+    const r = planEdit('delete_voice', { steps: ['1'] }, s);
     if (!r.ok) throw new Error('plan');
     const now = { ...r.edit.changes[0]!.after };
     const { patches, skipped } = undoPatches(r.edit.changes, () => now);
@@ -73,7 +74,34 @@ describe('voix off supprimée par l’assistant (delete_voice, C)', () => {
     expect(patches[0]?.after).toMatchObject({ voice_path: 'v/a.mp3', voice_duration_ms: 4200 });
   });
 
-  it('pas encore proposé au modèle : absent de SHIPPED_C tant que la spec de la fenêtre n’est pas reçue', () => {
-    expect(core.SHIPPED_C.has('delete_voice')).toBe(false);
+  it('plusieurs étapes : dans l’ordre, sans doublon, celles sans audio laissées de côté', () => {
+    const m = snap([
+      step('a', { path: 'v/a.mp3', ms: 1000, title: 'Accueil' }),
+      step('b'),
+      step('c', { path: 'v/c.mp3', ms: 2000 }),
+    ]);
+    const r = planEdit('delete_voice', { steps: ['3', 'b', 'a', 'c'] }, m);
+    expect(r.ok && r.edit).toMatchObject({ step: 1, count: 2 });
+    expect(r.ok && r.edit.changes.map((c) => c.id)).toEqual(['a', 'c']);
+    expect(r.ok && r.edit.confirm).toEqual({
+      kind: 'delete_voice',
+      count: 2,
+      items: [
+        { n: 1, text: 'Accueil' },
+        { n: 3, text: '' },
+      ],
+    });
+  });
+
+  it('25 étapes au plus par demande', () => {
+    const many = snap(Array.from({ length: 26 }, (_, k) => step(`s${k}`, { path: `v/${k}.mp3` })));
+    const refs = Array.from({ length: 26 }, (_, k) => String(k + 1));
+    expect(planEdit('delete_voice', { steps: refs }, many)).toEqual({ ok: false, code: 'BAD_INPUT' });
+    expect(planEdit('delete_voice', { steps: refs.slice(0, 25) }, many).ok).toBe(true);
+  });
+
+  it('proposé au modèle avec sa fenêtre de confirmation (SHIPPED_C), compté par étapes', () => {
+    expect(core.SHIPPED_C.has('delete_voice')).toBe(true);
+    expect(core.toolByName('delete_voice')?.countField).toBe('steps');
   });
 });

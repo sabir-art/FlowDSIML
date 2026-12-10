@@ -105,6 +105,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'unpublish_demo',
   // C4 : voix off, quota mensuel en secondes (durée estimée et temps restant dans la fenêtre)
   'generate_voice',
+  // A3d : voix off supprimée (douce : l'audio reste stocké, « Annuler » la remet pendant 30 jours)
+  'delete_voice',
   // Outils reportés, lot 4 : lien de partage créé après le clic, montré dans la carte seule
   'create_share_link',
   'revoke_share_link',
@@ -785,8 +787,10 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: 'editor.voice',
     base: 'C',
     status: 'ready',
-    description: 'Supprime la voix off d’une étape.',
-    schema: obj({ step: stepId }, ['step']),
+    countField: 'steps',
+    description:
+      'Supprime l’audio de la voix off des étapes (le script est gardé). Récupérable avec « Annuler » pendant 30 jours.',
+    schema: obj({ steps: ids('étape') }, ['steps']),
   }),
   tool({
     name: 'translate_texts',

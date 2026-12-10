@@ -7429,7 +7429,8 @@
         "deletedChapter": "Chapter deleted",
         "deletedQuestion": "Question deleted",
         "spotOn": "On",
-        "spotText": "Text"
+        "spotText": "Text",
+        "deletedVoice": "Voice-over deleted"
       },
       "before": "Before:",
       "after": "After:",
@@ -7501,7 +7502,8 @@
         "create_share_link": "Share link created",
         "revoke_share_link": "Link deactivated",
         "translate_texts_one": "{{count}} text translated {{lang}}",
-        "translate_texts_other": "{{count}} texts translated {{lang}}"
+        "translate_texts_other": "{{count}} texts translated {{lang}}",
+        "delete_voice": "Voice-over deleted"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7580,7 +7582,8 @@
         "delete_hotspots": "Nothing was deleted.",
         "delete_chapter": "Nothing was deleted.",
         "delete_questions": "Nothing was deleted.",
-        "generate_voice": "Nothing was generated."
+        "generate_voice": "Nothing was generated.",
+        "delete_voice": "Nothing was deleted."
       },
       "todo": {
         "default_one": "Apply the change",
@@ -7606,7 +7609,8 @@
         "create_share_link": "Create a share link",
         "revoke_share_link": "Deactivate link",
         "translate_texts_one": "Translate {{count}} text {{lang}}",
-        "translate_texts_other": "Translate {{count}} texts {{lang}}"
+        "translate_texts_other": "Translate {{count}} texts {{lang}}",
+        "delete_voice": "Delete voice-over"
       },
       "notDone": {
         "generate_voice": "Voice-over not generated",
@@ -7660,7 +7664,8 @@
       "create_share_link": "Share link created",
       "revoke_share_link": "Link deactivated",
       "translate_texts_one": "{{count}} text translated {{lang}}",
-      "translate_texts_other": "{{count}} texts translated {{lang}}"
+      "translate_texts_other": "{{count}} texts translated {{lang}}",
+      "delete_voice": "Voice-over deleted"
     },
     "note": {
       "NETWORK": {
@@ -7869,6 +7874,16 @@
         "left": "Left this month: {{d}}",
         "short": "About {{d}} needed, {{left}} left this month.",
         "owner": "The workspace owner can raise the quota."
+      },
+      "delete_voice": {
+        "title_one": "Delete the voice-over for step {{n}}?",
+        "title_other": "Delete the voice-over for {{count}} steps?",
+        "confirm": "Delete voice-over",
+        "item": "Step {{n}} · {{text}}",
+        "itemBare": "Step {{n}}",
+        "body": "The scripts are kept: only the audio is removed, with its generated subtitles.",
+        "undo": "You can restore it with “Undo” for 30 days, at no extra cost.",
+        "quota": "Seconds already used this month aren’t given back."
       }
     },
     "voice": {
