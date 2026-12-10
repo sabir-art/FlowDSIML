@@ -136,7 +136,7 @@ export function AgentConfirm({
               !linkOff &&
               spec.kind !== 'set_access_mode' &&
               spec.kind !== 'delete_chapter' &&
-              (spec.kind !== 'delete_questions' || !one) && (
+              ((spec.kind !== 'delete_questions' && spec.kind !== 'delete_voice') || !one) && (
                 <ul className="ai-cf-list">
                   {spec.items.map((x, i) => (
                     <li key={i}>
@@ -149,6 +149,13 @@ export function AgentConfirm({
               answers === null ? null : (
                 <p>{t(`${k}.body`, { count: answers })}</p>
               )
+            ) : spec.kind === 'delete_voice' ? (
+              // A3d : script gardé, suppression douce (« Annuler » pendant 30 jours), secondes du mois non rendues
+              <>
+                <p>{t(`${k}.body`)}</p>
+                <p>{t(`${k}.undo`)}</p>
+                <p className="ai-ag-muted">{t(`${k}.quota`)}</p>
+              </>
             ) : (
               <p>
                 {t(spec.kind === 'set_access_mode' ? `${k}.body.${spec.mode}` : `${k}.body`, {

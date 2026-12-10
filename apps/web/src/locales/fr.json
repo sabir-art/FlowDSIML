@@ -7429,7 +7429,8 @@
         "deletedChapter": "Chapitre supprimé",
         "deletedQuestion": "Question supprimée",
         "spotOn": "Sur",
-        "spotText": "Texte"
+        "spotText": "Texte",
+        "deletedVoice": "Voix off supprimée"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7501,7 +7502,8 @@
         "create_share_link": "Lien de partage créé",
         "revoke_share_link": "Lien désactivé",
         "translate_texts_one": "{{count}} texte traduit {{lang}}",
-        "translate_texts_other": "{{count}} textes traduits {{lang}}"
+        "translate_texts_other": "{{count}} textes traduits {{lang}}",
+        "delete_voice": "Voix off supprimée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7580,7 +7582,8 @@
         "delete_hotspots": "Rien n’a été supprimé.",
         "delete_chapter": "Rien n’a été supprimé.",
         "delete_questions": "Rien n’a été supprimé.",
-        "generate_voice": "Rien n’a été généré."
+        "generate_voice": "Rien n’a été généré.",
+        "delete_voice": "Rien n’a été supprimé."
       },
       "todo": {
         "default_one": "Appliquer la modification",
@@ -7606,7 +7609,8 @@
         "create_share_link": "Créer un lien de partage",
         "revoke_share_link": "Désactiver le lien",
         "translate_texts_one": "Traduire {{count}} texte {{lang}}",
-        "translate_texts_other": "Traduire {{count}} textes {{lang}}"
+        "translate_texts_other": "Traduire {{count}} textes {{lang}}",
+        "delete_voice": "Supprimer la voix off"
       },
       "notDone": {
         "generate_voice": "Voix off non générée",
@@ -7660,7 +7664,8 @@
       "create_share_link": "Lien de partage créé",
       "revoke_share_link": "Lien désactivé",
       "translate_texts_one": "{{count}} texte traduit {{lang}}",
-      "translate_texts_other": "{{count}} textes traduits {{lang}}"
+      "translate_texts_other": "{{count}} textes traduits {{lang}}",
+      "delete_voice": "Voix off supprimée"
     },
     "note": {
       "NETWORK": {
@@ -7869,6 +7874,16 @@
         "left": "Restant ce mois-ci : {{d}}",
         "short": "Environ {{d}} nécessaires, {{left}} restantes ce mois-ci.",
         "owner": "Le propriétaire de l’espace peut augmenter le quota."
+      },
+      "delete_voice": {
+        "title_one": "Supprimer la voix off de l’étape {{n}} ?",
+        "title_other": "Supprimer la voix off de {{count}} étapes ?",
+        "confirm": "Supprimer la voix off",
+        "item": "Étape {{n}} · {{text}}",
+        "itemBare": "Étape {{n}}",
+        "body": "Les scripts sont gardés : seul l’audio est retiré, avec ses sous-titres générés.",
+        "undo": "Vous pourrez le rétablir avec « Annuler » pendant 30 jours, sans nouveau décompte.",
+        "quota": "Les secondes déjà utilisées ce mois-ci ne sont pas rendues."
       }
     },
     "voice": {
