@@ -8,6 +8,7 @@ import { PUBLISH_TOOLS, planPublish } from './agentPublish';
 import { ACCESS_TOOLS, planAccess } from './agentAccess';
 import { VOICE_TOOLS, planVoice } from './agentVoice';
 import { VOICE_DELETE_TOOLS, planDeleteVoice } from './agentVoiceDelete';
+import { THEME_TOOLS, planTheme } from './agentTheme';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
@@ -59,6 +60,22 @@ export type PreviewField =
   | 'primary'
   | 'hotspotColor'
   | 'radius'
+  | 'background'
+  | 'surface'
+  | 'textColor'
+  | 'onPrimary'
+  | 'font'
+  | 'buttonRadius'
+  | 'gradient'
+  | 'frameStyle'
+  | 'addressBar'
+  | 'address'
+  | 'tabs'
+  | 'tabTitle'
+  | 'windowButtons'
+  | 'phone'
+  | 'logo'
+  | 'contrast'
   | 'question'
   | 'newQuestion'
   | 'deletedStep'
@@ -252,6 +269,8 @@ export interface EditSnapshot {
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
   /** Images de la médiathèque de l'espace (replace_capture). */
   media?: MediaRow[];
+  /** Adresse publique d'un fichier de la médiathèque (logo du thème, A3d). */
+  publicUrl?: (path: string) => string;
   /** Liens de partage de la démo (revoke_share_link), sans jeton. */
   links?: ShareLinkRow[];
   /** Variables de l'espace : valeur par défaut lue à la place de {{clé}} dans un script de voix off (C4). */
@@ -272,6 +291,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...ACCESS_TOOLS,
   ...VOICE_TOOLS,
   ...VOICE_DELETE_TOOLS,
+  ...THEME_TOOLS,
   ...ADD_HOTSPOT_TOOLS,
   ...REPLACE_CAPTURE_TOOLS,
   ...TRANSLATE_TOOLS,
@@ -495,6 +515,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
     default:
       if (STRUCTURE_TOOLS.has(tool)) return planStructure(tool, input, snap);
       if (MEDIA_TOOLS.has(tool)) return planMedia(tool, input, snap);
+      if (THEME_TOOLS.has(tool)) return planTheme(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);

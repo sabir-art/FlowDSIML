@@ -114,6 +114,17 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'revoke_share_link',
 ]);
 
+/** Polices de l'onglet Design proposées à set_theme (même ordre que FONTS de l'éditeur). */
+export const THEME_FONTS = [
+  'Plus Jakarta Sans',
+  'Instrument Sans',
+  'Inter',
+  'Système',
+  'Georgia',
+  'Helvetica Neue',
+  'Courier New',
+] as const;
+
 /** Au-delà de ce nombre d'éléments touchés par une demande, une M devient C (§1.2). */
 export const BULK_LIMIT = 25;
 /** Actions M ou C au plus par demande (§1.4). */
@@ -875,11 +886,29 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'M',
     status: 'ready',
     description:
-      'Thème de cette démo : couleur principale, couleur des points d’intérêt (#rrggbb), arrondi des bulles (0 à 32 px).',
+      'Thème de cette démo seulement : 6 couleurs (#rrggbb ; un contraste trop faible est corrigé avant d’appliquer), police, arrondis des bulles et des boutons, fond dégradé, cadre du navigateur, logo (image déjà dans la médiathèque, identifiant donné par list_media).',
     schema: obj({
-      primary: text('Couleur #rrggbb', 7),
-      hotspot: text('Couleur #rrggbb', 7),
+      primary: text('Couleur principale #rrggbb', 7),
+      hotspot: text('Couleur des points d’intérêt #rrggbb', 7),
+      background: text('Couleur du fond #rrggbb', 7),
+      surface: text('Couleur des bulles #rrggbb', 7),
+      text: text('Couleur du texte #rrggbb', 7),
+      onPrimary: text('Couleur du texte sur la couleur principale (boutons) #rrggbb', 7),
+      font: { type: 'string', enum: [...THEME_FONTS] },
       radius: { type: 'integer', minimum: 0, maximum: 32 },
+      buttonRadius: { type: 'integer', minimum: 0, maximum: 32 },
+      pillButtons: { type: 'boolean', description: 'Boutons en pilule (remplace buttonRadius)' },
+      gradient: { type: 'boolean', description: 'Fond dégradé' },
+      frame: obj({
+        style: { type: 'string', enum: ['light', 'dark', 'minimal', 'none'] },
+        addressBar: { type: 'boolean' },
+        address: text('Adresse affichée (texte saisi, jamais celle d’une capture)', 120),
+        tabs: { type: 'boolean' },
+        tabTitle: text('Titre de l’onglet', 80),
+        windowButtons: { type: 'boolean' },
+        phone: { type: 'boolean', description: 'Cadre du téléphone (démo mobile)' },
+      }),
+      logo: id('image de la médiathèque (list_media)'),
     }),
   }),
   tool({

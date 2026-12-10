@@ -7430,7 +7430,23 @@
         "deletedQuestion": "Question supprimée",
         "spotOn": "Sur",
         "spotText": "Texte",
-        "deletedVoice": "Voix off supprimée"
+        "deletedVoice": "Voix off supprimée",
+        "background": "Couleur du fond",
+        "surface": "Couleur des bulles",
+        "textColor": "Couleur du texte",
+        "onPrimary": "Texte des boutons",
+        "font": "Police",
+        "buttonRadius": "Boutons",
+        "gradient": "Fond",
+        "frameStyle": "Cadre",
+        "addressBar": "Barre d’adresse",
+        "address": "Adresse affichée",
+        "tabs": "Onglets",
+        "tabTitle": "Titre de l’onglet",
+        "windowButtons": "Boutons de fenêtre",
+        "phone": "Cadre du téléphone",
+        "logo": "Logo",
+        "contrast": "Contraste"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7628,6 +7644,25 @@
         "generate_voice": "Génération de la voix off…",
         "replace_capture": "Remplacement de la capture…",
         "translate_texts": "Traduction des textes…"
+      },
+      "pill": "Pilule",
+      "gradientOn": "dégradé",
+      "gradientOff": "uni",
+      "fontMedia": "Police importée",
+      "frameStyle": {
+        "light": "Clair",
+        "dark": "Sombre",
+        "minimal": "Minimal",
+        "none": "Aucun"
+      },
+      "contrast": "Couleur demandée {{asked}} : contraste {{ratio}}:1 avec {{with}}. Appliquée : {{applied}} ({{ratio2}}:1).",
+      "contrastWith": {
+        "primary": "la couleur principale",
+        "onPrimary": "le texte des boutons",
+        "textColor": "le texte",
+        "surface": "les bulles",
+        "hotspotColor": "les points d’intérêt",
+        "background": "le fond"
       }
     },
     "history": {

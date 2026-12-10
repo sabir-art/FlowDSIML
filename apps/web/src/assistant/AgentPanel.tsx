@@ -7,6 +7,7 @@ import type { OrbState } from '@flowdsiml/orb';
 import { agent as core, type agent } from '@flowdsiml/core';
 import { Composer } from '@flowdsiml/ui';
 import { Orb } from '../components/Orb';
+import { mediaPublicUrl } from '../components/media/api';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { aiBlock, audioLeft, useAiStatus, useAssistantMenu } from '../lib/ai';
@@ -218,6 +219,7 @@ export function AgentPanel({
           access: accessRef.current.access,
           media: mediaRef.current ?? [],
           links: linksRef.current ?? [],
+          publicUrl: mediaPublicUrl,
         }),
       apply: async (edit: Edit, cardId: string, runId: string | null, hooks?: ApplyHooks) => {
         const ed = editorRef.current;

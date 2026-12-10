@@ -7430,7 +7430,23 @@
         "deletedQuestion": "Question deleted",
         "spotOn": "On",
         "spotText": "Text",
-        "deletedVoice": "Voice-over deleted"
+        "deletedVoice": "Voice-over deleted",
+        "background": "Background colour",
+        "surface": "Bubble colour",
+        "textColor": "Text colour",
+        "onPrimary": "Button text",
+        "font": "Font",
+        "buttonRadius": "Buttons",
+        "gradient": "Background",
+        "frameStyle": "Frame",
+        "addressBar": "Address bar",
+        "address": "Address shown",
+        "tabs": "Tabs",
+        "tabTitle": "Tab title",
+        "windowButtons": "Window buttons",
+        "phone": "Phone frame",
+        "logo": "Logo",
+        "contrast": "Contrast"
       },
       "before": "Before:",
       "after": "After:",
@@ -7628,6 +7644,25 @@
         "generate_voice": "Generating the voice-over…",
         "replace_capture": "Replacing the capture…",
         "translate_texts": "Translating the texts…"
+      },
+      "pill": "Pill",
+      "gradientOn": "gradient",
+      "gradientOff": "plain",
+      "fontMedia": "Imported font",
+      "frameStyle": {
+        "light": "Light",
+        "dark": "Dark",
+        "minimal": "Minimal",
+        "none": "None"
+      },
+      "contrast": "Requested colour {{asked}}: contrast {{ratio}}:1 with {{with}}. Applied: {{applied}} ({{ratio2}}:1).",
+      "contrastWith": {
+        "primary": "the main colour",
+        "onPrimary": "the button text",
+        "textColor": "the text",
+        "surface": "the bubbles",
+        "hotspotColor": "the hotspots",
+        "background": "the background"
       }
     },
     "history": {
