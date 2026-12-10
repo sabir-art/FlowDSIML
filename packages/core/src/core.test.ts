@@ -4,12 +4,16 @@ import {
   applyVariables,
   assignableRoles,
   can,
+  completionRate,
   computeFunnel,
   csvCell,
   extractVariableKeys,
   moveItem,
+  randomToken,
   richTextToHtml,
+  richTextToPlain,
   slugify,
+  toCsv,
   variablesFromSearch,
   withinLimit,
 } from './index';
@@ -71,6 +75,12 @@ describe('richText', () => {
   it('neutralise javascript:', () => {
     expect(richTextToHtml('[x](javascript:alert(1))')).not.toContain('href');
   });
+  it('texte brut : liens, gras et italique retirés, le texte reste', () => {
+    expect(richTextToPlain('**Cliquez** sur *Valider* puis [l’aide](https://aide.example/x)')).toBe(
+      'Cliquez sur Valider puis l’aide',
+    );
+    expect(richTextToPlain('Texte simple')).toBe('Texte simple');
+  });
 });
 
 describe('rôles', () => {
@@ -101,6 +111,12 @@ describe('analytics', () => {
     expect(f[1]?.dropOff).toBe(0.5);
     expect(f[2]?.dropOff).toBe(1);
   });
+  it('taux de complétion : 0 sans vue, jamais au-delà de 1', () => {
+    expect(completionRate(0, 0)).toBe(0);
+    expect(completionRate(0, 3)).toBe(0);
+    expect(completionRate(4, 1)).toBe(0.25);
+    expect(completionRate(2, 5)).toBe(1);
+  });
 });
 
 describe('divers', () => {
@@ -109,6 +125,28 @@ describe('divers', () => {
     expect(csvCell('a,b')).toBe('"a,b"');
     expect(csvCell(-5)).toBe('-5');
     expect(csvCell('-5+cmd')).toBe("'-5+cmd");
+  });
+  it('toCsv : en-tête, lignes CRLF, séparateur « ; » pour Excel en français', () => {
+    expect(
+      toCsv(
+        ['nom', 'score'],
+        [
+          ['Léa', 12],
+          ['Sam', null],
+        ],
+      ),
+    ).toBe('nom,score\r\nLéa,12\r\nSam,');
+    expect(toCsv(['a', 'b'], [['x;y', 'z']], ';')).toBe('a;b\r\n"x;y";z');
+    expect(toCsv(['note'], [['dit "oui"\npuis non']])).toBe('note\r\n"dit ""oui""\npuis non"');
+    expect(toCsv(['f'], [['=1+1']])).toBe("f\r\n'=1+1");
+    expect(toCsv(['h'], [])).toBe('h');
+  });
+  it('randomToken : sûr dans une adresse, sans « = », longueur selon les octets, jamais deux fois le même', () => {
+    const a = randomToken();
+    expect(a).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(a).toHaveLength(16);
+    expect(randomToken(32)).toHaveLength(43);
+    expect(new Set(Array.from({ length: 50 }, () => randomToken())).size).toBe(50);
   });
   it('slugify', () => {
     expect(slugify('Démo CRM — Été 2026 !')).toBe('demo-crm-ete-2026');
