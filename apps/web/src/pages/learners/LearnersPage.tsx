@@ -5,6 +5,7 @@ import { BellRing, Download, Eye, GraduationCap, Link2Off, Mail, RefreshCw, Sett
 import type { Json } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState } from '@flowdsiml/ui';
 import { CenterPreview } from '../../components/EmptyPreviews';
+import { LoadError } from '../../components/Skeleton';
 import {
   deactivateShareLink,
   grantQuizAttempt,
@@ -52,7 +53,8 @@ export function LearnersPage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState<ProgressData | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  // ERR-01 n° 5 : lecture en échec, LoadError à la place des onglets et du contenu
+  const [loadError, setLoadError] = useState(false);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const { error, run } = useAction();
@@ -62,10 +64,10 @@ export function LearnersPage() {
   const load = useCallback(async () => {
     if (!current) return;
     const { data: d, error: e } = await learnersProgress(current.id);
-    if (e) return setLoadError(t('learners.loadError'));
-    setLoadError(null);
+    if (e) return setLoadError(true);
+    setLoadError(false);
     setData(d as unknown as ProgressData);
-  }, [current, t]);
+  }, [current]);
   useEffect(() => {
     if (allowed) void load();
   }, [allowed, load]);
@@ -217,71 +219,82 @@ export function LearnersPage() {
             }}
           />
         )}
-        {(loadError || error) && <Alert kind="error">{loadError ?? error}</Alert>}
-        <div className="tabs l13-tabs" role="tablist" aria-label={t('learners.tabs.label')}>
-          {(['liste', 'formation'] as const).map((id) => (
-            <button
-              key={id}
-              role="tab"
-              type="button"
-              id={`l13-tab-${id}`}
-              aria-selected={tab === id}
-              aria-controls={tab === id ? `l13-panel-${id}` : undefined}
-              tabIndex={tab === id ? 0 : -1}
-              onClick={() => setParam({ tab: id === 'liste' ? null : id })}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                  const n = id === 'liste' ? 'formation' : 'liste';
-                  setParam({ tab: n === 'liste' ? null : n });
-                  document.getElementById(`l13-tab-${n}`)?.focus();
-                }
-              }}
-            >
-              {t(`learners.tabs.${id}`)}
-            </button>
-          ))}
-        </div>
-
-        {!data ? (
-          !loadError && <p className="fd-muted">{t('common.loading')}</p>
-        ) : data.paths.length === 0 ? (
-          // EMPTY-01 : « Gérer les formations » de l'en-tête crée la première ; rien n'est répété ici
-          <EmptyState
-            preview={<CenterPreview />}
-            title={t('learners.empty.noPath')}
-            body={can('members.manage') ? t('learners.empty.noPathHint') : t('learners.empty.askAdmin')}
-          />
-        ) : tab === 'liste' ? (
-          <ListView
-            data={data}
-            rows={rows}
-            filtered={filtered}
-            filters={filters}
-            setParam={setParam}
-            page={Number(params.get('page') ?? '1') || 1}
-            setPage={(p) => setParams((x) => (x.set('page', String(p)), x), { replace: true })}
-            sort={(params.get('tri') as SortKey) || 'last'}
-            asc={params.get('ordre') !== 'desc'}
-            setSort={(k, asc) => setParam({ tri: k === 'last' ? null : k, ordre: asc ? null : 'desc' })}
-            selected={selected}
-            setSelected={setSelected}
-            onOpen={(id) => setOverlay({ kind: 'fiche', id })}
-            onRemind={(ids) => remind(ids)}
-            onGrant={(r) => void grant(r)}
-            onExport={() => setOverlay({ kind: 'export' })}
-            actions={actionItems}
+        {error && !loadError && <Alert kind="error">{error}</Alert>}
+        {loadError ? (
+          // LoadError reste affiché jusqu'à la réponse : le contenu le remplace à son arrivée (focus, ERR-01)
+          <LoadError
+            title={t('learners.loadError')}
+            body={t('loading.errorBody')}
+            onRetry={() => void load()}
           />
         ) : (
-          <FormationView
-            data={data}
-            rows={rows}
-            selectedPath={filters.path || data.paths[0]!.id}
-            filters={filters}
-            setParam={setParam}
-            onPick={(id) => setParam({ formation: id })}
-            onList={(patch) => setParam({ tab: null, ...patch })}
-            onExport={(path) => setOverlay({ kind: 'export', preset: { path } })}
-          />
+          <>
+            <div className="tabs l13-tabs" role="tablist" aria-label={t('learners.tabs.label')}>
+              {(['liste', 'formation'] as const).map((id) => (
+                <button
+                  key={id}
+                  role="tab"
+                  type="button"
+                  id={`l13-tab-${id}`}
+                  aria-selected={tab === id}
+                  aria-controls={tab === id ? `l13-panel-${id}` : undefined}
+                  tabIndex={tab === id ? 0 : -1}
+                  onClick={() => setParam({ tab: id === 'liste' ? null : id })}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                      const n = id === 'liste' ? 'formation' : 'liste';
+                      setParam({ tab: n === 'liste' ? null : n });
+                      document.getElementById(`l13-tab-${n}`)?.focus();
+                    }
+                  }}
+                >
+                  {t(`learners.tabs.${id}`)}
+                </button>
+              ))}
+            </div>
+
+            {!data ? (
+              <p className="fd-muted">{t('common.loading')}</p>
+            ) : data.paths.length === 0 ? (
+              // EMPTY-01 : « Gérer les formations » de l'en-tête crée la première ; rien n'est répété ici
+              <EmptyState
+                preview={<CenterPreview />}
+                title={t('learners.empty.noPath')}
+                body={can('members.manage') ? t('learners.empty.noPathHint') : t('learners.empty.askAdmin')}
+              />
+            ) : tab === 'liste' ? (
+              <ListView
+                data={data}
+                rows={rows}
+                filtered={filtered}
+                filters={filters}
+                setParam={setParam}
+                page={Number(params.get('page') ?? '1') || 1}
+                setPage={(p) => setParams((x) => (x.set('page', String(p)), x), { replace: true })}
+                sort={(params.get('tri') as SortKey) || 'last'}
+                asc={params.get('ordre') !== 'desc'}
+                setSort={(k, asc) => setParam({ tri: k === 'last' ? null : k, ordre: asc ? null : 'desc' })}
+                selected={selected}
+                setSelected={setSelected}
+                onOpen={(id) => setOverlay({ kind: 'fiche', id })}
+                onRemind={(ids) => remind(ids)}
+                onGrant={(r) => void grant(r)}
+                onExport={() => setOverlay({ kind: 'export' })}
+                actions={actionItems}
+              />
+            ) : (
+              <FormationView
+                data={data}
+                rows={rows}
+                selectedPath={filters.path || data.paths[0]!.id}
+                filters={filters}
+                setParam={setParam}
+                onPick={(id) => setParam({ formation: id })}
+                onList={(patch) => setParam({ tab: null, ...patch })}
+                onExport={(path) => setOverlay({ kind: 'export', preset: { path } })}
+              />
+            )}
+          </>
         )}
 
         {fiche && (
