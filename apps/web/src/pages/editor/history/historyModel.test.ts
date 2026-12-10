@@ -63,6 +63,20 @@ describe('Historique de la démo (AGENT-01)', () => {
     expect(valuesOf(null)).toEqual([]);
   });
 
+  it('voix off : ni chemin ni durée du fichier audio dans « Voir » (spec §6)', () => {
+    const before = [
+      {
+        table: 'steps',
+        id: 's1',
+        values: { voice_path: 'ws/d1/s1.mp3', voice_duration_ms: 4200, voice_transcript: 'Bienvenue.' },
+      },
+    ];
+    expect(valuesOf(before)).toEqual(['Bienvenue.']);
+    expect(
+      valuesOf([{ table: 'steps', id: 's1', values: { voice_path: null, voice_duration_ms: null } }]),
+    ).toEqual([]);
+  });
+
   it('étape visée : ligne d’étape, étape d’une bulle, ou étape créée', () => {
     const steps = row(1, at(9, 9), null, 'u1', { after: [{ table: 'steps', id: 's2', values: {} }] });
     const bubble = row(2, at(9, 9), null, 'u1', { after: [{ table: 'hotspots', id: 'h1', values: {} }] });

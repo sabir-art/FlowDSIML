@@ -87,6 +87,9 @@ export function targetOf(params: unknown): {
   };
 }
 
+/** Champs jamais montrés par « Voir » : identifiants, chemin et durée de l'audio de la voix off. */
+const HIDDEN = /^(id|step_id|stepId|voice_path|voice_duration_ms)$/;
+
 /**
  * Textes montrés par « Voir » : les valeurs texte (ou simples) de chaque ligne modifiée, et le titre de ce qui a été
  * créé. Rien d'autre (identifiants, positions) n'est montré.
@@ -98,7 +101,9 @@ export function valuesOf(side: unknown): string[] {
     if (!isObj(entry)) continue;
     if (isObj(entry.values))
       for (const [k, v] of Object.entries(entry.values)) {
-        if (typeof v === 'string' && !/^(id|step_id|stepId)$/.test(k)) out.push(v);
+        // Jamais d'identifiant technique (spec §6) : ni identifiants, ni chemin ou durée d'un fichier audio
+        if (HIDDEN.test(k)) continue;
+        if (typeof v === 'string') out.push(v);
         else if (typeof v === 'number' || typeof v === 'boolean') out.push(String(v));
         else if (isObj(v) && k === 'cta')
           out.push([v.label, v.url].filter((x) => typeof x === 'string').join(' · '));
