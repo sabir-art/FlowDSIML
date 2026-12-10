@@ -85,6 +85,7 @@ export interface ConfirmSpec {
     | 'delete_hotspots'
     | 'delete_chapter'
     | 'delete_questions'
+    | 'delete_quiz'
     | 'publish_demo'
     | 'unpublish_demo'
     | 'set_access_mode'

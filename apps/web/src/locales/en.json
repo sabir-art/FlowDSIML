@@ -7503,7 +7503,8 @@
         "revoke_share_link": "Link deactivated",
         "translate_texts_one": "{{count}} text translated {{lang}}",
         "translate_texts_other": "{{count}} texts translated {{lang}}",
-        "delete_voice": "Voice-over deleted"
+        "delete_voice": "Voice-over deleted",
+        "delete_quiz": "Quiz deleted"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7583,7 +7584,8 @@
         "delete_chapter": "Nothing was deleted.",
         "delete_questions": "Nothing was deleted.",
         "generate_voice": "Nothing was generated.",
-        "delete_voice": "Nothing was deleted."
+        "delete_voice": "Nothing was deleted.",
+        "delete_quiz": "Nothing was deleted."
       },
       "todo": {
         "default_one": "Apply the change",
@@ -7610,7 +7612,8 @@
         "revoke_share_link": "Deactivate link",
         "translate_texts_one": "Translate {{count}} text {{lang}}",
         "translate_texts_other": "Translate {{count}} texts {{lang}}",
-        "delete_voice": "Delete voice-over"
+        "delete_voice": "Delete voice-over",
+        "delete_quiz": "Delete quiz"
       },
       "notDone": {
         "generate_voice": "Voice-over not generated",
@@ -7665,7 +7668,8 @@
       "revoke_share_link": "Link deactivated",
       "translate_texts_one": "{{count}} text translated {{lang}}",
       "translate_texts_other": "{{count}} texts translated {{lang}}",
-      "delete_voice": "Voice-over deleted"
+      "delete_voice": "Voice-over deleted",
+      "delete_quiz": "Quiz deleted"
     },
     "note": {
       "NETWORK": {
@@ -7884,6 +7888,18 @@
         "body": "The scripts are kept: only the audio is removed. Without audio, subtitles are no longer shown.",
         "undo": "You can restore it with “Undo” while this conversation is open.",
         "quota": "Seconds already used this month aren’t given back."
+      },
+      "delete_quiz": {
+        "title": "Delete the quiz?",
+        "confirm": "Delete quiz",
+        "questions_one": "Its question will be deleted.",
+        "questions_other": "Its {{count}} questions will be deleted.",
+        "body_zero": "No responses have been received yet.",
+        "body_one": "The response already received is kept, along with certificates already issued.",
+        "body_other": "The {{count}} responses already received are kept, along with certificates already issued.",
+        "undo": "You can restore it with “Undo” while this conversation is open.",
+        "paths_one": "This demo is a module in one course. Without a quiz, the module will count as completed as soon as a learner finishes the demo, including learners who already finished it without passing the quiz. The change applies at the next publication.",
+        "paths_other": "This demo is a module in {{count}} courses. Without a quiz, the module will count as completed as soon as a learner finishes the demo, including learners who already finished it without passing the quiz. The change applies at the next publication."
       }
     },
     "voice": {

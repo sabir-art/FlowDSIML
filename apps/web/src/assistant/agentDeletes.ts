@@ -21,6 +21,7 @@ export const DELETE_TOOLS: ReadonlySet<string> = new Set([
   'delete_hotspots',
   'delete_chapter',
   'delete_questions',
+  'delete_quiz',
 ]);
 
 const bad = (code: 'UNKNOWN_TARGET' | 'BAD_INPUT'): EditResult => ({ ok: false, code });
@@ -145,6 +146,26 @@ export function planDelete(tool: string, input: Record<string, unknown>, snap: E
           bubble: x.n,
         })),
         { bubble: nums[0] },
+      );
+    }
+    case 'delete_quiz': {
+      // A3d : toutes les questions, même exécution et même annulation que delete_questions ; fenêtre propre
+      // (questions, participations, attestations et formations, spec agent-01-confirmations.md §1)
+      const list = [...(snap.questions ?? [])].sort((a, b) => a.position - b.position);
+      if (!list.length) return { ok: false, code: 'NO_CHANGE' };
+      return done(
+        tool,
+        list.length,
+        { op: 'delete_questions', ids: list.map((q) => q.id) },
+        { kind: 'delete_quiz', count: list.length, items: [] },
+        list.map((q, k) => ({
+          field: 'deletedQuestion',
+          kind: 'text',
+          before: q.prompt,
+          after: '',
+          step: 0,
+          bubble: k + 1,
+        })),
       );
     }
     default:

@@ -126,6 +126,8 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   // Suppressions C1 : la cible commence par la zone (confirmations §3.1)
   if (e.part === 'delete') {
     if (e.tool === 'delete_chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
+    // Quiz entier : le libellé (« Quiz supprimé ») dit déjà la cible
+    if (e.tool === 'delete_quiz') return '';
     if (e.tool === 'delete_questions')
       return e.count === 1 && e.bubble
         ? t('agent.act.where.question', { n: e.bubble })

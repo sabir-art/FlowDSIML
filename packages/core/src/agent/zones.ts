@@ -56,7 +56,7 @@ export const ZONES: readonly Zone[] = [
     id: 'editor.quiz_form',
     level: 'M',
     max: 'M',
-    namedC: ['delete_questions', 'delete_form'],
+    namedC: ['delete_questions', 'delete_quiz', 'delete_form'],
     never: ['editor.form.personalField'],
   },
   { id: 'editor.voice', level: 'C', max: 'C', namedC: [], never: [] },
