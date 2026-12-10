@@ -2293,3 +2293,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   dégradé », « Cadre : Clair → Sombre »…) : proposés au dev, envoyés à l'UX pour recette.
 - Le thème est sorti de `agentSettings.ts` dans `agentTheme.ts` (un fichier par sujet) ; `set_voice_settings` reste
   dans `agentSettings.ts`, sans changement de comportement.
+
+## 10/12 · A3d, `set_player_settings` (spec agent-01-confirmations.md §3.5)
+
+- « Curseurs affichés ou masqués » n'est pas dans l'outil : c'est la préférence de ce navigateur pour les curseurs des
+  autres membres dans l'éditeur (`localStorage`, `useShowCursors`), pas un réglage de la démo ni une donnée annulable.
+  Question posée à l'UX.
+- Lecture automatique : une seule ligne dans la carte (« non → 5 s par étape »). Un délai donné seul l'allume. Délai
+  de 1,5 à 30 s, comme l'onglet Réglages.
+- La barre de progression reste rangée dans le thème (`theme.progress`), comme l'onglet Réglages.
+- Cible de la carte : « Lecteur de la démo » ; libellé : « Lecteur réglé ». Libellés envoyés à l'UX pour recette.
