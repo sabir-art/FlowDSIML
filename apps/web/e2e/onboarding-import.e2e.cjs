@@ -115,11 +115,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await shot('l48c-3-usage');
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
 
-  // Étape 4 : extension, détection sans recharger
-  await page.getByRole('heading', { name: 'Installez l’extension' }).waitFor();
+  // Étape 4 : extension disponible (VITE_EXTENSION_URL, cas du site en ligne) ou non (ONB-02 §1 : l'étape
+  // s'ouvre alors directement sur l'import)
+  const h4 = page.getByRole('heading', { name: /^(Installez l’extension|Importez vos captures)$/ });
+  await h4.waitFor();
+  const published = (await h4.textContent()) === 'Installez l’extension';
   ok((await page.getByText('Extension détectée').count()) === 0, 'extension pas encore détectée');
-  // L'extension a une fiche (VITE_EXTENSION_URL, cas du site en ligne) ou non (« Bientôt disponible »)
-  const published = (await page.locator('h1.obx-h1 .obx-soon').count()) === 0;
   if (published) {
     ok(
       /^https:\/\//.test(
@@ -128,34 +129,26 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'extension publiée : lien vers la fiche et navigateurs, sans « Bientôt disponible »',
     );
   } else {
-    // §18.4 : « Bientôt disponible » sur la ligne du titre, 13 px, texte atténué, non gras
-    const soon = await page.locator('h1.obx-h1 .obx-soon').evaluate((el) => {
-      const cs = getComputedStyle(el);
-      const muted = getComputedStyle(document.documentElement)
-        .getPropertyValue('--fd-color-text-muted')
-        .trim();
-      const probe = document.createElement('span');
-      probe.style.color = muted;
-      document.body.append(probe);
-      const ref = getComputedStyle(probe).color;
-      probe.remove();
-      return { txt: el.textContent, fs: cs.fontSize, fw: cs.fontWeight, muted: cs.color === ref };
-    });
+    // ONB-02 §1 : import d'emblée, sans « Bientôt disponible », sans lien vers l'extension ni « Continuer »
     ok(
-      soon.txt === 'Bientôt disponible' && soon.fs === '13px' && soon.fw === '400' && soon.muted,
-      `§18.4 : « Bientôt disponible » dans le titre, 13 px, atténué (${JSON.stringify(soon)})`,
+      (await page.getByRole('group', { name: 'Importer des images' }).count()) === 1 &&
+        (await page.getByText('Bientôt disponible').count()) === 0 &&
+        (await page.getByRole('button', { name: 'Capturer avec l’extension à la place' }).count()) === 0 &&
+        (await page.getByRole('button', { name: 'Continuer', exact: true }).count()) === 0,
+      'ONB-02 §1 : extension pas encore disponible, l’étape s’ouvre sur l’import',
     );
-    // Retours UX 5fbb31d : nom accessible du titre avec une espace ; pas de navigateurs tant qu'on ne peut pas installer
     ok(
-      (await page.getByRole('heading', { name: 'Installez l’extension Bientôt disponible' }).count()) === 1,
-      'titre « Installez l’extension Bientôt disponible » (espace dans le nom accessible)',
+      (await page.getByText('L’extension de capture arrive bientôt.', { exact: true }).count()) === 1 &&
+        (await page.getByRole('button', { name: 'Continuer sans importer' }).count()) === 1,
+      'ONB-02 §1 : ligne « arrive bientôt » et « Continuer sans importer »',
     );
     ok(
       (await page.getByText('Chrome, Edge, Brave et Arc').count()) === 0,
-      'état « Bientôt » : pas de liste de navigateurs',
+      'extension pas disponible : pas de liste de navigateurs',
     );
   }
   t.profiles[0].extension_seen_at = new Date().toISOString();
+  // Sans fiche, l'extension qui répond (installée hors store) devient disponible : l'étape bascule seule
   await page.getByText('Extension détectée').waitFor({ timeout: 4000 });
   ok(true, 'extension détectée en 2 s, sans recharger');
   ok(
@@ -173,6 +166,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   // Étape 5 : première capture
   await page.getByRole('heading', { name: 'Lancez votre première capture' }).waitFor();
   ok((await page.locator('.obx-lines li').count()) === 3, 'trois lignes numérotées');
+  // ONB-02 §2 A : pas de lien vers une démo d'exemple tant qu'elle n'existe pas
+  ok(
+    (await page.getByText(/Voir une démo d’exemple/).count()) === 0,
+    'étape 5 A : pas de « Voir une démo d’exemple »',
+  );
   await page.getByRole('button', { name: 'Ouvrir mon espace' }).click();
   await page.waitForURL(/#\/$/);
   ok(true, '« Ouvrir mon espace » mène à Démos');
