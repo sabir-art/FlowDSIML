@@ -95,3 +95,26 @@ le Centre grossit.
   dépôt puis supprimé.
 - Essais : configurations Vite temporaires hors dépôt, `treeshake.moduleSideEffects` pour `packages/core` et `tldts`,
   puis `external: ['zod']` pour mesurer zod. Aucune n'est un correctif à appliquer tel quel.
+
+## 6. Lot P1 appliqué : `"sideEffects": false` dans `packages/core`
+
+`packages/core` n'a ni CSS ni instruction exécutée au chargement (relu : aucun appel, aucune écriture sur `window`,
+`document` ou `globalThis` au premier niveau). La déclaration est donc sans réserve, sans liste de CSS à garder.
+
+| Build de production | Avant | Après | Écart |
+|---|---:|---:|---:|
+| Lecteur, `index.js` (premier écran) | 505,7 Ko · 171,9 Ko gzip | 386,4 Ko · 124,3 Ko gzip | **−47,6 Ko gzip (−28 %)** |
+| Lecteur, `index.css` | 83,1 Ko · 16,8 Ko gzip | identique | 0 |
+| App membres, JS du premier écran (entrée et préchargements) | 1 793,7 Ko · 579,7 Ko gzip | 1 647,7 Ko · 527,0 Ko gzip | **−52,7 Ko gzip** |
+| App membres, total des fichiers JS | 7 100,2 Ko | 6 962,8 Ko | −137,4 Ko |
+| App membres, CSS | 632,1 Ko | identique | 0 |
+
+`tldts` et les définitions d'outils de l'agent ne sont plus dans le fichier d'entrée du lecteur. Dans l'app membres,
+quelques modules de `core` (variables, glossaire, langue, type de contenu) passent dans de petits fichiers partagés :
+ils ne sont plus copiés dans l'entrée.
+
+Vérifications : e2e du lecteur sur le serveur de développement et sur le build de production (html-player, center,
+page-publique, publish-player, quiz-player, formation-player, player-resume, orbe-lecteur, dates-en-gb) ;
+player-sandbox-vivant et player-robustesse sur le serveur de développement, comme en CI (sur un build de production,
+ils échouent de la même façon avant et après le changement) ; instantané des styles de l'app, build d'avant contre
+build d'après ; extension (build, manifeste figé, capture) ; tests unitaires et typage de tout le dépôt.
