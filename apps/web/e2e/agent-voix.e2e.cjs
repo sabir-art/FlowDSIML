@@ -272,7 +272,7 @@ function script(body) {
       'Les scripts sont gardés : seul l’audio est retiré. Sans audio, les sous-titres ne s’affichent plus.',
     ) &&
       delBody.includes(
-        'Vous pourrez le rétablir avec « Annuler » pendant 30 jours, sans nouveau décompte.',
+        'Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte.',
       ) &&
       delBody.includes('Les secondes déjà utilisées ce mois-ci ne sont pas rendues.') &&
       (await del.locator('.ai-cf-list').count()) === 0 &&
