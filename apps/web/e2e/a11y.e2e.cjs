@@ -241,7 +241,9 @@ const APP_PAGES = [
     open: async (p) => {
       for (let n = 0; n <= i; n++) {
         if (n === 1) await p.getByLabel('Nom de l’espace').fill('Service RH Acme');
-        await p.getByRole('button', { name: 'Continuer', exact: true }).click();
+        // ONB-02 §1 : sans extension disponible, l'étape 4 n'a plus de « Continuer » ; on passe par
+        // « Continuer sans importer » (étape 5, variante B)
+        await p.getByRole('button', { name: /^Continuer( sans importer)?$/ }).click();
         await p
           .getByRole('progressbar')
           .and(p.locator(`[aria-valuenow="${n + 2}"]`))
