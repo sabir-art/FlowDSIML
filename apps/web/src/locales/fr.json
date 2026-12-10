@@ -7384,7 +7384,8 @@
         "bubbles_other": "{{count}} bulles",
         "demo": "Démo",
         "access": "Accès",
-        "quizZone": "Quiz"
+        "quizZone": "Quiz",
+        "playerSettings": "Lecteur de la démo"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7446,7 +7447,13 @@
         "windowButtons": "Boutons de fenêtre",
         "phone": "Cadre du téléphone",
         "logo": "Logo",
-        "contrast": "Contraste"
+        "contrast": "Contraste",
+        "language": "Langue du lecteur",
+        "autoplay": "Lecture automatique",
+        "progress": "Barre de progression",
+        "checklist": "Checklist",
+        "checklistTitle": "Titre de la checklist",
+        "checklistPosition": "Position de la checklist"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7520,7 +7527,8 @@
         "translate_texts_one": "{{count}} texte traduit {{lang}}",
         "translate_texts_other": "{{count}} textes traduits {{lang}}",
         "delete_voice": "Voix off supprimée",
-        "delete_quiz": "Quiz supprimé"
+        "delete_quiz": "Quiz supprimé",
+        "set_player_settings": "Lecteur réglé"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7663,7 +7671,9 @@
         "surface": "les bulles",
         "hotspotColor": "les points d’intérêt",
         "background": "le fond"
-      }
+      },
+      "autoplayOff": "non",
+      "perStep": "{{s}} s par étape"
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7704,7 +7714,8 @@
       "translate_texts_one": "{{count}} texte traduit {{lang}}",
       "translate_texts_other": "{{count}} textes traduits {{lang}}",
       "delete_voice": "Voix off supprimée",
-      "delete_quiz": "Quiz supprimé"
+      "delete_quiz": "Quiz supprimé",
+      "set_player_settings": "Lecteur réglé"
     },
     "note": {
       "NETWORK": {
