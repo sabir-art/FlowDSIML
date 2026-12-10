@@ -7,6 +7,7 @@ import { DELETE_TOOLS, planDelete, type DeleteOp } from './agentDeletes';
 import { PUBLISH_TOOLS, planPublish } from './agentPublish';
 import { ACCESS_TOOLS, planAccess } from './agentAccess';
 import { VOICE_TOOLS, planVoice } from './agentVoice';
+import { VOICE_DELETE_TOOLS, planDeleteVoice } from './agentVoiceDelete';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
@@ -64,6 +65,7 @@ export type PreviewField =
   | 'deletedBubble'
   | 'deletedChapter'
   | 'deletedQuestion'
+  | 'deletedVoice'
   | 'spotOn'
   | 'spotWhere'
   | 'spotText';
@@ -89,6 +91,7 @@ export interface ConfirmSpec {
     | 'set_allowed_domains'
     | 'set_password'
     | 'generate_voice'
+    | 'delete_voice'
     | 'create_share_link'
     | 'revoke_share_link'
     | 'bulk';
@@ -216,6 +219,7 @@ export interface EditSnapshot {
       | 'image_path'
       | 'voice_transcript'
       | 'voice_path'
+      | 'voice_duration_ms'
       | 'element_meta'
       | 'html_meta'
       | 'image_width'
@@ -266,6 +270,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...PUBLISH_TOOLS,
   ...ACCESS_TOOLS,
   ...VOICE_TOOLS,
+  ...VOICE_DELETE_TOOLS,
   ...ADD_HOTSPOT_TOOLS,
   ...REPLACE_CAPTURE_TOOLS,
   ...TRANSLATE_TOOLS,
@@ -494,6 +499,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);
+      if (VOICE_DELETE_TOOLS.has(tool)) return planDeleteVoice(input, snap);
       if (ADD_HOTSPOT_TOOLS.has(tool)) return planAddHotspot(input, snap);
       if (REPLACE_CAPTURE_TOOLS.has(tool)) return planReplaceCapture(input, snap);
       if (TRANSLATE_TOOLS.has(tool)) return planTranslate(input, snap, setTexts);
