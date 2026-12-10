@@ -6,7 +6,7 @@
 // serveur) sert à compter les essais. Réponses refusées (introuvable, mot de passe…) rendues après un
 // délai minimal identique, pour ne pas révéler l'existence d'une démo par le temps de réponse.
 // CORS : toute origine en lecture (le lecteur peut être intégré), sans cookies ni identifiants.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { verifyAccessLink } from '../_shared/accessLink.ts';
 import { openDemo, type Gate } from './logic.ts';
@@ -16,9 +16,7 @@ const RATE_MAX = 60; // ouvertures par minute et par IP (meilleur effort : mémo
 const MIN_DELAY_MS = 350;
 const hits = new Map<string, { n: number; reset: number }>();
 
-const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const supabase = serverClient();
 
 function rateLimited(ip: string): boolean {
   const now = Date.now();

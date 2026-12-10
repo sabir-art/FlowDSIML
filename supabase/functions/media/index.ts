@@ -8,7 +8,7 @@
 //    comme logo de l'espace ou du centre de formation. Le fichier est COPIÉ dans le bucket branding,
 //    signature relue et mêmes plafonds qu'un téléversement ; aucun lecteur du logo ne change.
 // JWT vérifié par la plateforme (config.toml : verify_jwt = true), puis ici l'utilisateur et son rôle (auth.getUser).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import {
   EXT,
@@ -28,9 +28,7 @@ import {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RANK: Record<string, number> = { viewer: 1, editor: 2, admin: 3, owner: 4 };
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const admin = serverClient();
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {

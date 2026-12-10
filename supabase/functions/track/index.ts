@@ -3,13 +3,11 @@
 // y compris via navigator.sendBeacon (corps text/plain, sans en-têtes).
 // La validation métier (démo publiée, version, types d'événements) est faite par la RPC SQL track_events.
 // La logique (plafond par IP, taille, forme du lot, pays) est dans logic.ts, testée par logic_test.ts.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { handle, rateLimiter } from './logic.ts';
 
-const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const supabase = serverClient();
 
 const rateLimited = rateLimiter();
 

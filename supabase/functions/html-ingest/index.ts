@@ -14,7 +14,7 @@
 //    (path rendu par la première) : enregistrement rejouable contrôlé par live.ts, déposé dans html_live sous
 //    le même nom (.json) ; D16 : pour toute capture HTML, sans réglage d'espace. Renvoie { livePath, live }.
 // JWT vérifié par la plateforme (config.toml : verify_jwt = true), puis ici l'utilisateur et son rôle.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { MAX_BYTES, captureVerdict, inert, sanitizePage } from './lib.ts';
 import { countSecurity, mergeSecurity, pageUrls } from './security.ts';
@@ -28,9 +28,7 @@ const MAX_BODY = Math.ceil(MAX_BYTES * 1.25);
 // Enregistrement vivant : 30 Mo au plus, même marge
 const MAX_LIVE_BODY = Math.ceil(LIVE_MAX.record * 1.25);
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false },
-});
+const admin = serverClient();
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {

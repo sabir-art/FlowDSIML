@@ -4,15 +4,13 @@
 // avec le secret partagé des tâches (WEBHOOKS_DISPATCH_SECRET, comme webhooks-dispatch).
 // Secrets et réglages : BREVO_API_KEY (jamais journalisée), EMAIL_FROM (expéditeur), APP_URL (adresse de
 // l'app). L'un d'eux absent : l'option reste « Bientôt » et la tâche ne fait rien.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { handle, safeEqual, sendBrevo, type Claim, type Deps } from './lib.ts';
 
 const MAX_BODY = 2_000;
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+const admin = serverClient();
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {

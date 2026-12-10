@@ -3,16 +3,14 @@
 // (mail.ts ; BREVO_API_KEY, EMAIL_FROM et APP_URL, sinon cet e-mail ne part pas). JWT vérifié par la plateforme et ici (auth.getUser). Droits,
 // plafond horaire et budget du jour : en base (invite_send_reserve). L'adresse de retour vient de
 // l'app ; Supabase Auth n'accepte que les redirections autorisées (sinon l'adresse du site).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { handle, type Deps, type Reserve } from './lib.ts';
 import { acceptLink, renderInvite, sendInviteMail } from './mail.ts';
 
 const MAX_BODY = 4_000;
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-  auth: { persistSession: false, autoRefreshToken: false, flowType: 'implicit' },
-});
+const admin = serverClient({ implicit: true });
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
