@@ -30,6 +30,49 @@ describe('AGENT-01 §5.1 bis : événements de l’agent', () => {
     ).toBeNull();
   });
 
+  it('valide les données de chaque type, champ par champ', () => {
+    // Recherche dans l'aide, cartes, saisie d'un outil, progression
+    expect(parseEvent('search_start', {})).not.toBeNull();
+    expect(parseEvent('search_end', { articles: ['a', 'b'] })).not.toBeNull();
+    expect(parseEvent('search_end', { articles: ['1', '2', '3', '4', '5', '6'] })).toBeNull();
+    expect(parseEvent('card', { cardId: 'c1', tool: 'get_step' })).not.toBeNull();
+    expect(parseEvent('card', { cardId: 'c1', tool: 'get_step', where: 'x'.repeat(201) })).toBeNull();
+    expect(parseEvent('tool_input', { cardId: 'c1', input: {}, refused: 'OUT_OF_PLAN' })).not.toBeNull();
+    expect(parseEvent('tool_input', { cardId: 'c1', input: {}, refused: 'AUTRE' })).toBeNull();
+    expect(parseEvent('tool_input', { cardId: 'c1', input: [] })).toBeNull();
+    expect(parseEvent('progress', { done: 2, total: 5, label: 'Étapes' })).not.toBeNull();
+    expect(parseEvent('progress', { done: -1, total: 5, label: 'Étapes' })).toBeNull();
+    expect(parseEvent('progress', { done: 1.5, total: 5, label: 'Étapes' })).toBeNull();
+    // Confirmation : nombres entiers positifs, facultatifs
+    expect(parseEvent('confirm', { cardId: 'c1', summary: 'Supprimer 3 étapes', count: 3 })).not.toBeNull();
+    expect(parseEvent('confirm', { cardId: 'c1', summary: 'Supprimer', credits: '2' })).toBeNull();
+    // Question : 6 choix au plus
+    expect(parseEvent('question', { text: 'Laquelle ?' })).not.toBeNull();
+    expect(
+      parseEvent('question', { text: 'Laquelle ?', choices: ['1', '2', '3', '4', '5', '6', '7'] }),
+    ).toBeNull();
+    // Arrêt et erreur
+    expect(parseEvent('stopped', { after: 2, total: 5 })).not.toBeNull();
+    expect(parseEvent('stopped', { after: 2 })).toBeNull();
+    expect(parseEvent('error', { code: 7, retryable: true })).toBeNull();
+  });
+
+  it('fin de tour : tours précédents, résumé et usage vérifiés', () => {
+    const base = { stopReason: 'tool_use', usage: { input: 1, output: 1 }, content: [] };
+    const prior = [
+      { role: 'user', content: [{ type: 'text', text: 'Q' }] },
+      { role: 'assistant', content: [{ type: 'tool_use' }] },
+    ];
+    expect(parseEvent('done', { ...base, prior, run: 'r1', summary: 'Fait' })).not.toBeNull();
+    expect(parseEvent('done', { ...base, prior: [{ role: 'system', content: [] }] })).toBeNull();
+    expect(
+      parseEvent('done', { ...base, prior: [{ role: 'user', content: [{ text: 'sans type' }] }] }),
+    ).toBeNull();
+    expect(parseEvent('done', { ...base, usage: { input: 1 } })).toBeNull();
+    expect(parseEvent('done', { ...base, content: [{ type: 3 }] })).toBeNull();
+    expect(parseEvent('done', { ...base, summary: 'x'.repeat(501) })).toBeNull();
+  });
+
   it('annonce seulement début, fin, arrêt, erreur, confirmation et question (§5.4)', () => {
     expect([...ANNOUNCED].sort()).toEqual(['confirm', 'done', 'error', 'question', 'start', 'stopped']);
   });
