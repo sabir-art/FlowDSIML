@@ -15,9 +15,6 @@
 .mk .an-pager {
   padding: 12px 16px;
 }
-.mk .an-leads {
-  padding: var(--fd-space-4);
-}
 .mk .an-leads-alert {
   margin: 12px 16px;
 }

@@ -1,11 +1,3 @@
-.rt-preview {
-  font-size: 12px;
-  padding: 6px 8px;
-  border-radius: var(--fd-radius-control-sm);
-  background: var(--fd-color-surface-muted);
-  margin-top: 4px;
-}
-
 /* ===== INSPECTOR-01 : habillage des panneaux (venu de components/inspector/inspector.css) ===== */
 
 /* ===== Enveloppes communes, au langage de l'inspecteur ===== */

@@ -4,9 +4,6 @@
   flex-direction: column;
   gap: var(--fd-space-5);
 }
-.cfg14-page .page-head {
-  margin-bottom: 0;
-}
 .cfg14 .fd-card__head {
   margin: 0;
 }

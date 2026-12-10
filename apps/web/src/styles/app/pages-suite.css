@@ -1,14 +1,3 @@
-.page-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--fd-space-3);
-  margin-bottom: var(--fd-space-5);
-  flex-wrap: wrap;
-}
-.page-head h1 {
-  margin: 0;
-}
 .dialog-body {
   /* §18.2 : colonne, 16 px entre les blocs, enfants sans marge ; 24 px avant le pied (dialog-actions) */
   display: flex;

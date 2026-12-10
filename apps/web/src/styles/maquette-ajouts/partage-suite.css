@@ -39,26 +39,6 @@
   gap: 6px;
   align-items: center;
 }
-.mk .sh-perso-head {
-  margin-bottom: 12px;
-  gap: 12px;
-}
-.mk .sh-perso-head {
-  flex-wrap: nowrap;
-}
-.mk .sh-perso-head p {
-  margin: 0;
-  flex: 1 1 0;
-  min-width: 0;
-}
-.mk .sh-perso-head .btn {
-  flex: none;
-}
-@media (max-width: 760px) {
-  .mk .sh-perso-head {
-    flex-wrap: wrap;
-  }
-}
 .mk .sh-pp-url {
   display: inline-flex;
   align-items: center;

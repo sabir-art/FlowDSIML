@@ -131,7 +131,6 @@
     "p-tip": 2,
     "p-tip-title": 2,
     "p-veil": 2,
-    "page-head": 2,
     "perm": 2,
     "perm-acts": 2,
     "pv": 2,
@@ -337,26 +336,5 @@
     "apps/web/src/styles/maquette-peau.css | :root",
     "packages/player-core/src/player-core.css | :root"
   ],
-  "mortes": [
-    "an-leads",
-    "bar-label",
-    "br-logo",
-    "btn-ghost-danger",
-    "chev",
-    "console-head",
-    "dis",
-    "hlp",
-    "input-affix-r",
-    "l11-info",
-    "nt-always",
-    "page-head",
-    "pr-head",
-    "rt-preview",
-    "rte",
-    "rw--fields",
-    "sh-perso-head",
-    "sh-var",
-    "v--wide",
-    "vo-voice"
-  ]
+  "mortes": []
 }

@@ -258,12 +258,6 @@
   width: 16px;
   height: 16px;
 }
-.pr-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 28px;
-}
 .presenter .live {
   display: inline-flex;
   align-items: center;
