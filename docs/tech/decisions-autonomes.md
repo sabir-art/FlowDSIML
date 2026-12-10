@@ -2275,3 +2275,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   au plus par demande, comme la génération.
 - Historique : « Voir » ne montre jamais le chemin ni la durée d'un fichier audio (spec Historique §6), pour la
   génération comme pour la suppression.
+
+## 10/12 · A3d, supprimer le quiz entier (`delete_quiz`)
+
+- Exécution : la même suppression que `delete_questions`, sur toutes les questions (même annulation pendant la
+  session). Les participations (`quiz_attempts`) et les réglages du quiz ne sont pas touchés.
+- Fenêtre : pas de liste des questions (le nombre est dans la première phrase). Forme au singulier ajoutée :
+  « Sa question sera supprimée. » / “Its question will be deleted.” (la spec ne donne que le pluriel).
+- Formations : nombre de lignes de `path_modules` de la démo ; encart attention seulement s'il y en a au moins une.
+- Ligne de la carte : « Quiz supprimé », sans cible devant (le libellé la dit déjà).
