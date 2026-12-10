@@ -65,6 +65,7 @@ export type PreviewField =
   | 'deletedChapter'
   | 'deletedQuestion'
   | 'spotOn'
+  | 'spotWhere'
   | 'spotText';
 export interface PreviewLine {
   field: PreviewField;
@@ -167,7 +168,14 @@ export interface Edit {
   /** Textes traduits (translate_texts) : langue cible, dans le libellé (« 12 textes traduits en anglais »). */
   lang?: string;
   /** Bulle ajoutée (add_hotspot) : capture de l'étape et boîte de l'élément visé, pour la vignette de la carte. */
-  spot?: { image: string | null; rect: { x: number; y: number; w: number; h: number } | null };
+  spot?: {
+    image: string | null;
+    rect: { x: number; y: number; w: number; h: number } | null;
+    /** Recadrage de l'étape : la vignette montre le cadre, comme le lecteur (la boîte y est relative). */
+    crop?: { x: number; y: number; w: number; h: number } | null;
+    /** Taille de la capture (pixels), pour les proportions du cadre. */
+    size?: { width: number; height: number } | null;
+  };
   /** Accès visé (C3) : mode ou domaines ; jamais de mot de passe ici. */
   access?: { mode?: string; domains?: string[] };
   /**

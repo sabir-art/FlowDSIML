@@ -84,6 +84,16 @@ function clickedRect(meta: unknown, options?: unknown): { rect: Rect; label: str
   return framed ? { rect: framed, label: clean(meta.label) || clean(meta.tag) } : null;
 }
 
+/** Position en mots d'une boîte (spec agent-01-elements §1) : tiers vertical et horizontal de son centre. */
+export function whereOf(r: Rect): { v: 'top' | 'middle' | 'bottom'; h: 'left' | 'center' | 'right' } {
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  return {
+    v: cy < 1 / 3 ? 'top' : cy < 2 / 3 ? 'middle' : 'bottom',
+    h: cx < 1 / 3 ? 'left' : cx < 2 / 3 ? 'center' : 'right',
+  };
+}
+
 const overlaps = (a: Rect, b: Rect) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 

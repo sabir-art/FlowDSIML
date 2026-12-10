@@ -10,6 +10,15 @@ import { VarText } from '../components/VarChip';
 import type { ActRow, Item } from './agentRun';
 import type { Decision } from './useAgentRun';
 import type { PreviewLine } from './agentEdits';
+import type { TFunction } from 'i18next';
+import { spotAlt, targetText, whereText } from './agentTargetText';
+
+/** Alt de la vignette d'add_hotspot, depuis les lignes « Sur » et la position en mots ; sans elles, l'alt générique. */
+function thumbAlt(t: TFunction, step: number, preview: PreviewLine[]): string | undefined {
+  const on = preview.find((l) => l.field === 'spotOn')?.after;
+  const where = preview.find((l) => l.field === 'spotWhere')?.after;
+  return on && where ? spotAlt(t, step, on, where) : undefined;
+}
 
 /**
  * AGENT-01 A3a : plan proposé et carte d'actions d'une demande (AGENT-01 §2.2, §5 ; planche HD : `ai-plan`, `act`).
@@ -259,6 +268,9 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
       </>
     );
   }
+  // AGENT-01 (b) : élément relevé d'une capture, avec son rôle (« Sur : bouton « Exporter » »), puis sa position en mots
+  if (line.field === 'spotOn' && line.after.startsWith('|el|')) return <>{targetText(t, line.after)}</>;
+  if (line.field === 'spotWhere') return <span className="ai-ag-muted">{whereText(t, line.after)}</span>;
   // Bulle ajoutée (add_hotspot) : « Sur : « Exporter » », puis « Texte : … », sans « avant »
   if (line.field === 'spotOn' || line.field === 'spotText')
     return (
@@ -413,7 +425,14 @@ export function ActCard({
               <AgentCaptureSwap capture={r.edit.capture} step={r.edit.step} imageOf={imageOf} />
             )}
             {open && r.edit?.spot?.image && (
-              <AgentSpotThumb url={imageOf(r.edit.spot.image)} rect={r.edit.spot.rect} step={r.edit.step} />
+              <AgentSpotThumb
+                url={imageOf(r.edit.spot.image)}
+                rect={r.edit.spot.rect}
+                step={r.edit.step}
+                crop={r.edit.spot.crop ?? null}
+                size={r.edit.spot.size ?? null}
+                alt={thumbAlt(t, r.edit.step, r.edit.preview)}
+              />
             )}
           </li>
         ))}
