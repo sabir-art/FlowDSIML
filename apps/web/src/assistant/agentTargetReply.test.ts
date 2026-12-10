@@ -139,7 +139,7 @@ describe('AGENT-01 (b) : plusieurs éléments, « Lequel ? »', () => {
       'Modifier · au milieu à gauche',
     ]);
     const tEn = await tFor('en');
-    expect(targetQuestionText(tEn, pick)).toBe('There are 2 buttons “Modifier” on this capture. Which one?');
+    expect(targetQuestionText(tEn, pick)).toBe('There are 2 “Modifier” buttons on this capture. Which one?');
   });
 
   it('4 homonymes : « Précisez où il se trouve sur l’écran. », sans choix ; rôles mêlés : « éléments »', async () => {
