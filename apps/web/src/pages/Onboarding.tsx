@@ -3,11 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
+  ChevronRight,
   CircleAlert,
   ExternalLink,
+  FilePlus2,
   FileText,
   GraduationCap,
   ImagePlus,
+  LayoutTemplate,
   Megaphone,
   Puzzle,
   Pin,
@@ -24,11 +27,12 @@ import { BrandMark } from '../components/BrandMark';
 import { useHelp } from '../help/HelpProvider';
 import { useToast } from '../components/Toast';
 import { createDemoFromImages, IMAGE_ACCEPT, orderImages } from './demos/importImages';
+import { insertDemo } from './demos/api';
 import { FileDropzone } from '../components/FileDropzone';
 import { orderedCategories, type UseCase } from './demos/templates';
 import './onboarding.css';
 import { PendingInvites } from '../components/PendingInvites';
-import { Select } from '@flowdsiml/ui';
+import { Alert, Select } from '@flowdsiml/ui';
 
 type StepId = 'profile' | 'space' | 'use' | 'ext' | 'capture';
 const FULL: StepId[] = ['profile', 'space', 'use', 'ext', 'capture'];
@@ -48,6 +52,8 @@ interface Saved {
   name: string;
   uses: UseCase[];
   wsId: string | null;
+  /** ONB-02 §2 : étape 5 sans extension (variante B), atteinte par « Continuer sans… ». */
+  noExt: boolean;
 }
 function readSaved(): Partial<Saved> {
   try {
@@ -73,6 +79,8 @@ export function Onboarding() {
   const help = useHelp();
   const toast = useToast();
   const narrow = useMediaQuery('(max-width: 899px)');
+  // ONB-02 §3 : téléphone et tablette, la capture se fait sur un ordinateur
+  const desktopOnly = useMediaQuery('(max-width: 1023px)');
   const saved = useRef(newSpace ? {} : readSaved()).current;
   const meta = (user?.user_metadata ?? {}) as { first_name?: string; job?: string; use_cases?: UseCase[] };
   const [index, setIndex] = useState(Math.min(saved.step ?? 0, steps.length - 1));
@@ -85,11 +93,18 @@ export function Onboarding() {
   const [wsId, setWsId] = useState<string | null>(saved.wsId ?? null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [extSeen, setExtSeen] = useState(!!profile?.extension_seen_at);
+  // ONB-02 : extension disponible = adresse du store réglée (ou extension déjà détectée), même condition
+  // que « Bientôt disponible » ; sinon l'étape 4 s'ouvre sur l'import et l'étape 5 est toujours la variante B
+  const extAvailable = !!EXTENSION_URL || extSeen;
+  const [noExt, setNoExt] = useState(saved.noExt ?? false);
+  const startFile = useRef<HTMLInputElement>(null);
   const { busy, error, run } = useAction();
   const heading = useRef<HTMLHeadingElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   // MEDIA-01 §18.3 : « Importer des captures à la place » remplace le bloc extension par une zone d'envoi
-  const [importing, setImporting] = useState(false);
+  // ONB-02 §1 : sans extension disponible, toujours l'import ; l'étape bascule seule si l'extension répond
+  const [importChosen, setImporting] = useState(false);
+  const importing = !extAvailable || importChosen;
   const [importError, setImportError] = useState<string | null>(null);
   const step = steps[index]!;
 
@@ -99,12 +114,12 @@ export function Onboarding() {
     try {
       sessionStorage.setItem(
         KEY,
-        JSON.stringify({ step: index, firstName, job, name, uses, wsId } satisfies Saved),
+        JSON.stringify({ step: index, firstName, job, name, uses, wsId, noExt } satisfies Saved),
       );
     } catch {
       /* stockage indisponible */
     }
-  }, [newSpace, index, firstName, job, name, uses, wsId]);
+  }, [newSpace, index, firstName, job, name, uses, wsId, noExt]);
 
   // Le titre de l'étape reçoit le focus à chaque changement d'étape
   const firstRender = useRef(true);
@@ -127,13 +142,18 @@ export function Onboarding() {
     return () => window.clearInterval(id);
   }, [step, extSeen, user]);
 
-  const done = () => {
+  const done = (to = '/') => {
     try {
       sessionStorage.removeItem(KEY);
     } catch {
       /* stockage indisponible */
     }
-    navigate('/', { replace: true });
+    navigate(to, { replace: true });
+  };
+  /** ONB-02 §1-2 : « Continuer sans l'extension » ou « sans importer » : étape 5, variante B. */
+  const skipToStart = () => {
+    setNoExt(true);
+    setIndex(index + 1);
   };
 
   async function createWorkspace(wsName: string) {
@@ -152,7 +172,7 @@ export function Onboarding() {
     }
     if (step === 'space' && !wsId) {
       if (!name.trim()) {
-        setNameError(t('validation.required'));
+        setNameError(t('onboarding.wsRequired'));
         nameInput.current?.focus();
         return;
       }
@@ -161,6 +181,7 @@ export function Onboarding() {
     }
     if (step === 'use') void updateUserData({ use_cases: uses });
     if (step === 'capture') return done();
+    if (step === 'ext') setNoExt(false);
     setIndex(index + 1);
   }
 
@@ -197,6 +218,22 @@ export function Onboarding() {
     navigate(`/demos/${id}/edit?guide=1`, { replace: true });
   }
 
+  // ONB-02 §2 B : « Partir d'une démo vide » : une démo sans étape, puis l'éditeur
+  async function createBlank() {
+    if (!wsId || !user) return;
+    const d = await run(async () =>
+      check(
+        await insertDemo({
+          workspace_id: wsId,
+          title: t('demos.untitled'),
+          created_by: user.id,
+          folder_id: null,
+        }),
+      ),
+    );
+    if (d) done(`/demos/${d.id}/edit`);
+  }
+
   const title = (id: string, text: string, after?: ReactNode) => (
     <h1 id={id} ref={heading} tabIndex={-1} className="obx-h1">
       {text}
@@ -205,6 +242,20 @@ export function Onboarding() {
   );
   const total = steps.length;
   const jobLabel = job ? t(`onboarding.jobs.${job}`) : '';
+
+  // ONB-02 §3 : ligne d'information en tête des étapes 4 et 5, sous 1 024 px
+  const desktopNote = desktopOnly ? (
+    <div className="obx-desk">
+      <Alert kind="info">{t('onboarding.desktopOnly')}</Alert>
+    </div>
+  ) : null;
+  // ONB-02 §2 : étape 5 sans extension (variante B)
+  const startB = step === 'capture' && (!extAvailable || noExt);
+  const pickFiles = (files: File[]) => {
+    const kept = orderImages(files);
+    setImportError(kept.length ? null : t('demos.newImportBadType'));
+    if (kept.length) void importImages(kept);
+  };
 
   let body: ReactNode;
   let preview: ReactNode = null;
@@ -268,7 +319,7 @@ export function Onboarding() {
               }}
             />
             {nameError && (
-              <span className="fd-field__error" id="obx-name-err">
+              <span className="fd-error" id="obx-name-err">
                 {nameError}
               </span>
             )}
@@ -325,23 +376,12 @@ export function Onboarding() {
   } else if (step === 'ext') {
     body = (
       <>
-        {/* §18.4 : extension pas encore publiée (et jamais détectée) : « Bientôt disponible » sur la ligne
-            du titre, comme dans la modale Extension, la phrase, puis continuer sans */}
-        {title(
-          'obx-t',
-          t(importing ? 'onboarding.importTitle' : 'onboarding.extTitle'),
-          !importing && !EXTENSION_URL && !extSeen ? (
-            <>
-              {' '}
-              <span className="obx-soon">{t('extension.soon')}</span>
-            </>
-          ) : null,
-        )}
+        {desktopNote}
+        {/* ONB-02 §1 : sans extension disponible, l'étape s'ouvre directement sur l'import ; avec, comme avant */}
+        {title('obx-t', t(importing ? 'onboarding.importTitle' : 'onboarding.extTitle'))}
         {importing ? (
           // COMP-01 §18.3 : en mode import, le titre et la phrase parlent de l'import, pas de l'extension
           <p className="obx-sub">{t('onboarding.importSubtitle')}</p>
-        ) : !EXTENSION_URL && !extSeen ? (
-          <p className="obx-sub">{t('extension.soonBody')}</p>
         ) : (
           <p className="obx-sub">{t('onboarding.extSubtitle')}</p>
         )}
@@ -360,13 +400,9 @@ export function Onboarding() {
             busy={busy}
             busyLabel={t('demos.newImportSending')}
             error={importError}
-            onFiles={(files) => {
-              const kept = orderImages(files);
-              setImportError(kept.length ? null : t('demos.newImportBadType'));
-              if (kept.length) void importImages(kept);
-            }}
+            onFiles={pickFiles}
           />
-        ) : !EXTENSION_URL && !extSeen ? null : narrow ? (
+        ) : narrow ? (
           <p className="obx-note">{t('onboarding.extDesktop')}</p>
         ) : (
           <ol className="obx-lines">
@@ -406,27 +442,29 @@ export function Onboarding() {
             </li>
           </ol>
         )}
+        {/* ONB-02 §1 : extension pas encore disponible : une ligne discrète, sans lien vers l'extension */}
+        {!extAvailable && <p className="obx-foot">{t('onboarding.extSoonLine')}</p>}
         <p className="obx-links">
-          <button
-            type="button"
-            className="link-button"
-            disabled={busy}
-            aria-expanded={importing}
-            onClick={() => {
-              setImporting(!importing);
-              setImportError(null);
-            }}
-          >
-            {importing ? t('onboarding.extInstead') : t('onboarding.importInstead')}
-          </button>
-          <button type="button" className="link-button" onClick={() => setIndex(index + 1)}>
-            {t('onboarding.extSkip')}
+          {extAvailable && (
+            <button
+              type="button"
+              className="link-button"
+              disabled={busy}
+              aria-expanded={importing}
+              onClick={() => {
+                setImporting(!importing);
+                setImportError(null);
+              }}
+            >
+              {importing ? t('onboarding.extInstead') : t('onboarding.importInstead')}
+            </button>
+          )}
+          <button type="button" className="link-button" onClick={skipToStart}>
+            {importing ? t('onboarding.continueNoImport') : t('onboarding.extSkip')}
           </button>
         </p>
         {/* Navigateurs pris en charge : seulement quand l'extension peut s'installer */}
-        {!importing && (EXTENSION_URL || extSeen) && (
-          <p className="obx-foot">{t('onboarding.browsersShort')}</p>
-        )}
+        {!importing && <p className="obx-foot">{t('onboarding.browsersShort')}</p>}
       </>
     );
     // En mode import, l'illustration de l'extension laisse la place à celle des fichiers
@@ -461,9 +499,70 @@ export function Onboarding() {
         </span>
       </div>
     );
-  } else {
+  } else if (startB) {
+    // ONB-02 §2 B : sans extension, trois façons de commencer ; chaque ligne est l'action (pas de bouton principal)
     body = (
       <>
+        {desktopNote}
+        {title('obx-t', t('onboarding.startTitle'))}
+        <p className="obx-sub">{t('onboarding.startSub')}</p>
+        <input
+          ref={startFile}
+          type="file"
+          accept={IMAGE_ACCEPT}
+          multiple
+          hidden
+          onChange={(e) => {
+            pickFiles([...(e.target.files ?? [])]);
+            e.target.value = '';
+          }}
+        />
+        <ul className="obx-starts">
+          {(
+            [
+              ['startImport', ImagePlus, () => startFile.current?.click()],
+              ['startTemplate', LayoutTemplate, () => done('/?new=modeles')],
+              ['startBlank', FilePlus2, () => void createBlank()],
+            ] as const
+          ).map(([key, Icon, go]) => (
+            <li key={key}>
+              <button type="button" className="obx-start" disabled={busy} onClick={go}>
+                <span className="obx-start__tile" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="obx-start__txt">
+                  <b>{t(`onboarding.${key}`)}</b>
+                  <span>{t(`onboarding.${key}Help`)}</span>
+                </span>
+                <ChevronRight className="obx-start__go" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        {importError && (
+          <p className="fd-error obx-start__err" role="alert">
+            {importError}
+          </p>
+        )}
+      </>
+    );
+    preview = (
+      <div className="obx-files">
+        {['ecran-1.png', 'ecran-2.png', 'ecran-10.png'].map((name, i) => (
+          <div key={name} className="obx-card obx-file">
+            <span className="obx-file__shot">
+              <span className="obx-file__num">{i + 1}</span>
+            </span>
+            <span className="obx-file__name">{name}</span>
+          </div>
+        ))}
+      </div>
+    );
+  } else {
+    // ONB-02 §2 A : après l'extension installée ; pas de lien vers une démo d'exemple tant qu'elle n'existe pas
+    body = (
+      <>
+        {desktopNote}
         {title('obx-t', t('onboarding.captureTitle'))}
         <p className="obx-sub">{t('onboarding.captureSub')}</p>
         <ol className="obx-lines">
@@ -476,12 +575,6 @@ export function Onboarding() {
             </li>
           ))}
         </ol>
-        <p className="obx-links">
-          {/* Pas encore de démo d'exemple fournie avec un nouvel espace */}
-          <span className="link-button" aria-disabled="true" data-tip={t('soon.badge')}>
-            {t('onboarding.seeSample')} · {t('shell.soon')}
-          </span>
-        </p>
       </>
     );
     preview = (
@@ -551,9 +644,17 @@ export function Onboarding() {
               ) : (
                 <span />
               )}
-              <button type="submit" className="fd-btn fd-btn--primary fd-btn--lg" disabled={busy}>
-                {step === 'capture' || newSpace ? t('onboarding.openSpace') : t('onboarding.continue')}
-              </button>
+              {startB ? (
+                // ONB-02 §2 B : pas de bouton principal, chaque choix est l'action
+                <button type="button" className="link-button" onClick={() => done()}>
+                  {t('onboarding.openSpace')}
+                </button>
+              ) : step === 'ext' && importing ? null : (
+                // ONB-02 §1 : en mode import, le « Continuer » générique (vers l'extension) disparaît
+                <button type="submit" className="fd-btn fd-btn--primary fd-btn--lg" disabled={busy}>
+                  {step === 'capture' || newSpace ? t('onboarding.openSpace') : t('onboarding.continue')}
+                </button>
+              )}
             </div>
           </form>
         </main>

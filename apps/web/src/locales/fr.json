@@ -167,6 +167,18 @@
     "googleConsent": "En continuant avec Google, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>."
   },
   "onboarding": {
+    "extSoonLine": "L’extension de capture arrive bientôt.",
+    "continueNoImport": "Continuer sans importer",
+    "startTitle": "Créez votre première démo",
+    "startSub": "Trois façons de commencer, sans extension.",
+    "startImport": "Importer des images",
+    "startImportHelp": "Une étape par image. PNG, JPEG ou WebP.",
+    "startTemplate": "Partir d’un modèle",
+    "startTemplateHelp": "Structure et textes prêts : il ne reste qu’à importer les écrans.",
+    "startBlank": "Partir d’une démo vide",
+    "startBlankHelp": "Une démo sans étape, à remplir dans l’éditeur.",
+    "desktopOnly": "La capture se fait sur un ordinateur : ouvrez TutoClick sur votre poste de travail pour créer votre première démo.",
+    "wsRequired": "Donnez un nom à votre espace.",
     "progress": "Progression",
     "stepOf": "Étape {{n}} sur {{total}}",
     "skip": "Passer",
@@ -4689,6 +4701,7 @@
       "distribute": "Lien personnalisé, intégration, page publique ou paquet SCORM"
     },
     "a": {
+      "create": "Créer une démo",
       "brand": "Personnaliser",
       "extension": "Installer",
       "capture": "Capturer",

@@ -438,16 +438,19 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const canDropFiles = (e: DragEvent) =>
     editable && !sandbox && !newOpen && [...e.dataTransfer.types].includes('Files');
   const [generating, setGenerating] = useState<{ folder: string | null } | null>(null);
-  // REV-04 : « Démarrer » de l'onboarding arrive ici avec ?new=1 et ouvre « Nouvelle démo »
+  // L26-04 : bibliothèque de modèles (dossier choisi dans « Nouvelle démo »)
+  const [tplFolder, setTplFolder] = useState<string | null | undefined>(undefined);
+  // REV-04 : « Démarrer » de l'onboarding arrive ici avec ?new=1 et ouvre « Nouvelle démo » ; ONB-02 §2 :
+  // « Partir d'un modèle » arrive avec ?new=modeles et ouvre directement les modèles
   useEffect(() => {
-    if (params.get('new') !== '1') return;
-    setNewOpen(true);
+    const v = params.get('new');
+    if (v !== '1' && v !== 'modeles') return;
+    if (v === 'modeles') setTplFolder(null);
+    else setNewOpen(true);
     const next = new URLSearchParams(params);
     next.delete('new');
     setParams(next, { replace: true });
   }, [params, setParams]);
-  // L26-04 : bibliothèque de modèles (dossier choisi dans « Nouvelle démo »)
-  const [tplFolder, setTplFolder] = useState<string | null | undefined>(undefined);
   const newMounted = useMountedOnce(newOpen);
   const tplMounted = useMountedOnce(tplFolder !== undefined);
   // L33 : code des boîtes « Nouvelle démo » et « Modèles » demandé une fois la page affichée
