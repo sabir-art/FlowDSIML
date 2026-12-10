@@ -45,6 +45,11 @@ describe('L46 : variables prédéfinies', () => {
     );
     expect(v).toEqual({ demo_title: 'Créer un rapport', step_count: '7', today: '20 novembre 2026' });
   });
+  it('démo en anglais : date britannique, jamais américaine', () => {
+    const at = new Date('2026-11-20T10:00:00Z');
+    expect(computedVariables({ title: 'Report', stepCount: 1 }, 'en', at).today).toBe('20 November 2026');
+    expect(computedVariables({ title: 'Report', stepCount: 1 }, 'en-US', at).today).toBe('20 November 2026');
+  });
 });
 
 describe('L46-bis : adresse et formulaire', () => {

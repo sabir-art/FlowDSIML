@@ -18,4 +18,5 @@ export * from './contentType';
 export * from './htmlCaptureRule';
 export * from './labels';
 export * from './riskyLink';
+export * from './locale';
 export * as agent from './agent/index';
