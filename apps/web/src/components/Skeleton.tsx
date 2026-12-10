@@ -188,6 +188,60 @@ export function SlowLine({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** Zone où se trouvait LoadError : la même si elle est encore là, sinon celle qui l'a remplacée à sa place. */
+function zoneAfter(zone: Element | null, holder: Element | null, index: number): Element | null {
+  if (zone?.isConnected) return zone;
+  if (holder?.isConnected && index >= 0) return holder.children[index] ?? null;
+  return null;
+}
+
+/**
+ * Focus après le retrait de LoadError (ERR-01) : attend le contenu rechargé à sa place (zone stable 300 ms, 5 s au
+ * plus), puis premier élément utilisable de ce contenu ; à défaut, titre de la zone (tabindex -1). Rien si le focus a été
+ * posé ailleurs entre-temps, ni si la zone a disparu (changement de page).
+ */
+function refocusAfterRetry(zone: Element | null, holder: Element | null, index: number) {
+  const lost = () => !document.activeElement || document.activeElement === document.body;
+  const tryNow = (final: boolean) => {
+    if (!lost()) return true;
+    const z = zoneAfter(zone, holder, index);
+    if (!z || z.querySelector('.load-error')) return final;
+    // Le contenu d'abord (1re ligne de la liste, 1er contrôle de la carte), l'en-tête de la zone ensuite
+    const all = focusables(z);
+    const first = all.find((el) => !el.closest('[class*="__head"]')) ?? (final ? all[0] : undefined);
+    if (first) return (first.focus(), true);
+    if (!final) return false;
+    // Titre visible de la zone (h2 de la carte), sinon h1 de la page ; un titre masqué ne prend pas le focus
+    const shown = (el: HTMLElement | null | undefined) => (el && el.getClientRects().length ? el : null);
+    const title =
+      [...z.querySelectorAll<HTMLElement>('h1, h2, h3')].find((h) => shown(h)) ??
+      shown(document.querySelector<HTMLElement>('main h1'));
+    if (title) {
+      if (!title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
+      title.focus();
+    }
+    return true;
+  };
+  requestAnimationFrame(() => {
+    if (tryNow(false)) return;
+    // Contenu rechargé : décidé quand la zone ne change plus pendant 300 ms (liste vide comprise), 5 s au plus
+    const root = holder?.isConnected ? holder : document.body;
+    let quiet = window.setTimeout(() => (tryNow(true), stop()), 300);
+    const obs = new MutationObserver(() => {
+      if (tryNow(false)) return stop();
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(() => (tryNow(true), stop()), 300);
+    });
+    const timer = window.setTimeout(() => (tryNow(true), stop()), 5000);
+    const stop = () => {
+      obs.disconnect();
+      window.clearTimeout(quiet);
+      window.clearTimeout(timer);
+    };
+    obs.observe(root, { childList: true, subtree: true, attributes: true });
+  });
+}
+
 /** Carte d'erreur (spec §4) : focus sur le titre, role=alert, « Réessayer » ne relance que la requête. */
 export function LoadError({
   title,
@@ -205,22 +259,12 @@ export function LoadError({
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
-    // ERR-01 : après « Réessayer », le contenu remplace LoadError ; le focus qu'il portait va au premier élément
-    // utilisable de la zone qu'il occupait (sinon de la zone principale), jamais sur la page
+    // ERR-01 : après « Réessayer », le contenu rechargé remplace LoadError ; le focus va au premier élément
+    // utilisable de ce contenu (sinon au titre de la zone), jamais à la navigation ni à l'en-tête
     const zone = box.current?.parentElement ?? null;
-    return () => {
-      requestAnimationFrame(() => {
-        // Seulement si le focus est perdu (il était sur LoadError, retiré du document)
-        const a = document.activeElement;
-        if (a && a !== document.body && a.isConnected) return;
-        const main = document.querySelector('main');
-        for (const r of [zone, main]) {
-          if (!r || !r.isConnected) continue;
-          const first = focusables(r)[0];
-          if (first) return first.focus();
-        }
-      });
-    };
+    const holder = zone?.parentElement ?? null;
+    const index = zone && holder ? [...holder.children].indexOf(zone) : -1;
+    return () => refocusAfterRetry(zone, holder, index);
   }, []);
   return (
     <div ref={box} className="fd-card load-error" role="alert">

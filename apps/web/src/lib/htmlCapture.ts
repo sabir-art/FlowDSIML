@@ -95,9 +95,7 @@ export function useHtmlCaptureLoad(wsId: string) {
       removeEventListener(EVENT, on);
     };
   }, [wsId, attempt]);
-  const retry = () => {
-    setState({ value: null, failed: false });
-    setAttempt((n) => n + 1);
-  };
+  // LoadError reste affiché jusqu'à la réponse : le contenu le remplace à son arrivée (focus, ERR-01)
+  const retry = () => setAttempt((n) => n + 1);
   return { ...state, retry };
 }
