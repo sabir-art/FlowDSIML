@@ -2162,3 +2162,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Centre › Adresse** : nouvelle classe `info-line` (ligne neutre, couleur secondaire), déclarée dans la famille
   CSS du Centre.
 - **Hors lot, relevé** : `console.err.generic` est en français dans `en.json` (corrigé par le lot 2, n° 6).
+
+## 10/12 · ERR-01 lot 2 : n°s 4 à 8 (même spec)
+
+- **Utilisation** : la page attend aussi le statut IA (quotas du mois). Sans lui, les lignes IA, voix et
+  sous-titres afficheraient « 0 ». Un échec de l'une des deux lectures, ou 10 s sans réponse, affiche LoadError.
+  Une réponse tardive remplace LoadError. Sans réponse, la ligne des e-mails du jour (administrateurs) est
+  absente, jamais à « 0 ».
+- **Apprenants** : une relecture en échec après une action (fiche, suppression) affiche aussi LoadError, à la
+  place des données déjà lues. Le titre EN garde sa formulation, sans point final.
+- **Éditeur à 390 px** : pendant le chargement, une ligne « Chargement de l'éditeur… » (`loading.editor`) remplace
+  l'avis, qui attend la démo chargée (la règle L33 « avis sans attendre » est remplacée par le n° 7). Une démo
+  introuvable affiche le même LoadError que l'éditeur large. Partager (`?share=`) ne s'ouvre plus par-dessus une
+  démo en échec : la fenêtre cachait LoadError (relevé par l'e2e).
+- **Webhook** : la ligne de conseil est la deuxième ligne du toast du test (liste et fenêtre du secret). Le
+  détail d'un webhook l'affichait déjà dans son bandeau.
+- **Canevas HTML de l'éditeur** : « Réessayer » (`ai.retry`) relance la lecture de la page en échec.
