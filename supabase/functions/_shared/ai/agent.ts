@@ -440,10 +440,21 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
           for (const u of uses) {
             if (!names.has(u.name) || SERVER_TOOLS.has(u.name)) continue;
             if (u.name === 'ask_user') {
-              const q = u.input as { question?: unknown; choices?: unknown };
+              const q = u.input as {
+                question?: unknown;
+                choices?: unknown;
+                step?: unknown;
+                targets?: unknown;
+              };
+              // AGENT-01 (b) : éléments candidats d'une capture ; le texte et les choix sont construits par l'app
+              const targets = Array.isArray(q.targets)
+                ? q.targets.filter((x): x is string => typeof x === 'string' && x.length <= 64).slice(0, 10)
+                : [];
+              const step = Number.isInteger(q.step) && (q.step as number) >= 1 ? (q.step as number) : null;
               send('question', {
                 text: String(q.question ?? '').slice(0, 2000),
                 ...(Array.isArray(q.choices) ? { choices: q.choices.slice(0, 6).map(String) } : {}),
+                ...(targets.length && step ? { step, targets } : {}),
               });
             } else {
               send('tool_input', {

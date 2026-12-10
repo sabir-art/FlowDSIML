@@ -51,6 +51,13 @@ describe('AGENT-01 §5.1 bis : événements de l’agent', () => {
     expect(
       parseEvent('question', { text: 'Laquelle ?', choices: ['1', '2', '3', '4', '5', '6', '7'] }),
     ).toBeNull();
+    // AGENT-01 (b) : question sur des éléments d'une capture (l'app construit le texte et les choix)
+    expect(parseEvent('question', { text: '', step: 2, targets: ['t1', 't4'] })).not.toBeNull();
+    expect(parseEvent('question', { text: '', step: 0, targets: ['t1'] })).toBeNull();
+    expect(
+      parseEvent('question', { text: '', targets: Array.from({ length: 11 }, (_, i) => `t${i}`) }),
+    ).toBeNull();
+    expect(parseEvent('question', { text: '', targets: ['x'.repeat(65)] })).toBeNull();
     // Arrêt et erreur
     expect(parseEvent('stopped', { after: 2, total: 5 })).not.toBeNull();
     expect(parseEvent('stopped', { after: 2 })).toBeNull();

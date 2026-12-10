@@ -382,6 +382,61 @@ Deno.test('agent : question de précision, outil non déclaré jamais relayé', 
   assert(!ev.some((e) => e.type === 'card'));
 });
 
+Deno.test(
+  'agent : question sur des éléments de capture, step et cibles valides seulement (AGENT-01 b)',
+  async () => {
+    const { d } = deps([
+      [
+        { type: 'tool_start', id: 'tu_q', name: 'ask_user' },
+        stop('tool_use', [
+          {
+            type: 'tool_use',
+            id: 'tu_q',
+            name: 'ask_user',
+            input: { question: '', step: 3, targets: ['t1', 't4', 7, 'x'.repeat(65)] },
+          },
+        ]),
+      ],
+    ]);
+    const ev = await events(await runAgent(input(), d, new AbortController().signal));
+    assertEquals(ev[1], { type: 'question', text: '', step: 3, targets: ['t1', 't4'] });
+    const { d: d2 } = deps([
+      [
+        { type: 'tool_start', id: 'tu_r', name: 'ask_user' },
+        stop('tool_use', [
+          {
+            type: 'tool_use',
+            id: 'tu_r',
+            name: 'ask_user',
+            input: { question: 'Laquelle ?', step: 0, targets: ['t1'] },
+          },
+        ]),
+      ],
+    ]);
+    const ev2 = await events(await runAgent(input(), d2, new AbortController().signal));
+    assertEquals(ev2[1], { type: 'question', text: 'Laquelle ?' });
+  },
+);
+
+Deno.test(
+  'agent : consigne des éléments de capture (plusieurs, aucun, hors ancienne capture, sans éléments)',
+  async () => {
+    const { systemPrompt } = await import('./agentPrompt.ts');
+    for (const lang of ['fr', 'en'] as const) {
+      const p = systemPrompt(lang, 'ask');
+      for (const k of [
+        '« t1 »',
+        'ask_user avec step et targets',
+        '« not_found »',
+        '« old_capture »',
+        '« no_elements »',
+      ])
+        assert(p.includes(k), k);
+      assert(p.includes('Tu ne vises jamais une position devinée.'));
+    }
+  },
+);
+
 Deno.test('agent : Arrêter coupe le flux du fournisseur et termine la demande', async () => {
   const ctrl = new AbortController();
   const many = Array.from({ length: 50 }, (_, i) => text(`mot${i} `));

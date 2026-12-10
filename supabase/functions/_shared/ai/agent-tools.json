@@ -234,7 +234,7 @@
       "zone": null,
       "base": "L",
       "status": "ready",
-      "description": "Refuse poliment une demande impossible ici : hors de ce que fait l’assistant (invitations, membres, clés, thème de l’espace…), autre démo, mode Lecture seule ou capacité pas encore prête. Donne ensuite les étapes à faire soi-même ; en Lecture seule, le texte proposé à copier.",
+      "description": "Refuse poliment une demande impossible ici : hors de ce que fait l’assistant (invitations, membres, clés, thème de l’espace…), autre démo, mode Lecture seule ou capacité pas encore prête. Donne ensuite les étapes à faire soi-même ; en Lecture seule, le texte proposé à copier. Pour une bulle sur une capture image : not_found (aucun élément de targets ne correspond, avec query), out_of_crop, old_capture (capture sans éléments relevés, autre que l’élément cliqué), no_elements (aucun élément relevé) ; la phrase est celle de l’app, sans action, raison ni étapes.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -244,8 +244,22 @@
               "outside",
               "other_demo",
               "read_only",
-              "not_yet"
+              "not_yet",
+              "not_found",
+              "out_of_crop",
+              "old_capture",
+              "no_elements"
             ]
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Numéro de l’étape (not_found, out_of_crop, old_capture, no_elements)"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "not_found : l’élément demandé, tel que la personne l’a nommé"
           },
           "action": {
             "type": "string",
@@ -300,6 +314,20 @@
               "description": "Choix"
             },
             "maxItems": 5
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Étape des éléments candidats"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Identifiant d’un élément candidat, lu dans get_step (targets)"
+            },
+            "maxItems": 10
           }
         },
         "required": [

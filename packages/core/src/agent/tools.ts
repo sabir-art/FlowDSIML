@@ -231,10 +231,30 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     status: 'ready',
     // Refus poli (spec agent-01-refus-erreurs.md §2) : une note dans le journal, puis les étapes à faire soi-même
     description:
-      'Refuse poliment une demande impossible ici : hors de ce que fait l’assistant (invitations, membres, clés, thème de l’espace…), autre démo, mode Lecture seule ou capacité pas encore prête. Donne ensuite les étapes à faire soi-même ; en Lecture seule, le texte proposé à copier.',
+      'Refuse poliment une demande impossible ici : hors de ce que fait l’assistant (invitations, membres, clés, thème de l’espace…), autre démo, mode Lecture seule ou capacité pas encore prête. Donne ensuite les étapes à faire soi-même ; en Lecture seule, le texte proposé à copier. Pour une bulle sur une capture image : not_found (aucun élément de targets ne correspond, avec query), out_of_crop, old_capture (capture sans éléments relevés, autre que l’élément cliqué), no_elements (aucun élément relevé) ; la phrase est celle de l’app, sans action, raison ni étapes.',
     schema: obj(
       {
-        kind: { type: 'string', enum: ['outside', 'other_demo', 'read_only', 'not_yet'] },
+        kind: {
+          type: 'string',
+          enum: [
+            'outside',
+            'other_demo',
+            'read_only',
+            'not_yet',
+            'not_found',
+            'out_of_crop',
+            'old_capture',
+            'no_elements',
+          ],
+        },
+        // AGENT-01 (b) : élément d'une capture introuvable, hors cadrage, ancienne capture ou sans éléments relevés ; la
+        // phrase et la liste des éléments vus sont celles de l'app
+        step: {
+          type: 'integer',
+          minimum: 1,
+          description: 'Numéro de l’étape (not_found, out_of_crop, old_capture, no_elements)',
+        },
+        query: text('not_found : l’élément demandé, tel que la personne l’a nommé', 80),
         action: text(
           'Ce qui ne peut pas être fait, à l’infinitif, sans « Je ne peux pas » ni point final (« envoyer d’invitations »)',
           80,
@@ -256,7 +276,17 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     status: 'ready',
     description: 'Pose une question de précision et termine le tour.',
     schema: obj(
-      { question: text('Question', 500), choices: { type: 'array', items: text('Choix', 120), maxItems: 5 } },
+      {
+        question: text('Question', 500),
+        choices: { type: 'array', items: text('Choix', 120), maxItems: 5 },
+        // AGENT-01 (b) : plusieurs éléments d'une capture correspondent ; l'app construit la question et les choix
+        step: { type: 'integer', minimum: 1, description: 'Étape des éléments candidats' },
+        targets: {
+          type: 'array',
+          items: text('Identifiant d’un élément candidat, lu dans get_step (targets)', 64),
+          maxItems: 10,
+        },
+      },
       ['question'],
     ),
     grid: {
