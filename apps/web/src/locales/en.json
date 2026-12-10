@@ -7660,7 +7660,7 @@
       "pill": "Pill",
       "gradientOn": "gradient",
       "gradientOff": "plain",
-      "fontMedia": "Imported font",
+      "fontMedia": "Media library font",
       "frameStyle": {
         "light": "Light",
         "dark": "Dark",

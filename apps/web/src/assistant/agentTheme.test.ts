@@ -122,7 +122,7 @@ describe('set_theme étendu (A3d, spec §3.4)', () => {
     expect(r.ok && r.edit.preview[0]).toMatchObject({
       field: 'font',
       before: 'Plus Jakarta Sans',
-      after: 'Marque.woff2',
+      after: 'Marque',
     });
     // Revenir à une police de Design depuis la police importée : la ligne nomme la police importée
     const back = planEdit('set_theme', { font: 'Inter' }, {
@@ -131,10 +131,14 @@ describe('set_theme étendu (A3d, spec §3.4)', () => {
     } as EditSnapshot);
     expect(back.ok && back.edit.preview[0]).toMatchObject({
       field: 'font',
-      before: 'Marque.woff2',
+      before: 'Marque',
       after: 'Inter',
     });
     expect(themeOf(back)).toMatchObject({ fontUrl: null, fontFamily: FONTS[2] });
+    // Nom vide une fois l'extension retirée : le libellé de l'onglet Design (« Police de la médiathèque »)
+    const bare = { ...s, fonts: [{ ...fonts[0]!, name: '.woff2' }] } as EditSnapshot;
+    const r2 = planEdit('set_theme', { fontMedia: 'f1' }, bare);
+    expect(r2.ok && r2.edit.preview[0]?.after).toBe('media');
     expect(planEdit('set_theme', { fontMedia: 'f9' }, s)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
     expect(planEdit('set_theme', { fontMedia: 'f1', font: 'Inter' }, s)).toEqual({
       ok: false,
