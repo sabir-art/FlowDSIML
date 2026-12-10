@@ -18,6 +18,7 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
+const plain = (x) => String(x ?? '').replace(/[\u00a0\u202f]/g, ' ');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const usage = { input: 10, output: 5 };
 const toolTurn = (body, u) => [
@@ -37,6 +38,21 @@ function script(body, _n, state) {
   const last = body.messages[body.messages.length - 1];
   if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est fait.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
+  // A3d, set_theme étendu (§3.4) : contraste corrigé, puis police, boutons, fond, cadre et logo
+  if (/contraste/i.test(text))
+    return toolTurn(body, { id: 'tu_c', name: 'set_theme', input: { primary: '#F5A3C7' } });
+  if (/police/i.test(text))
+    return toolTurn(body, {
+      id: 'tu_p',
+      name: 'set_theme',
+      input: {
+        font: 'Georgia',
+        buttonRadius: 8,
+        gradient: true,
+        frame: { style: 'dark', address: 'app.exemple.fr' },
+        logo: 'media-logo',
+      },
+    });
   if (/thème/i.test(text))
     return toolTurn(body, { id: 'tu_t', name: 'set_theme', input: { primary: '#1F6FEB', radius: 8 } });
   if (/orbe/i.test(text))
@@ -85,6 +101,23 @@ const stateOf = () => {
     canManage: true,
   };
   s.agentScript = script;
+  // Image déjà dans la médiathèque de l'espace, choisie comme logo par l'assistant
+  const ws = s.tables.demos.find((d) => d.id === DEMO).workspace_id;
+  s.tables.media_files = [
+    ...(s.tables.media_files || []),
+    {
+      id: 'media-logo',
+      workspace_id: ws,
+      kind: 'image',
+      name: 'logo-acme.png',
+      path: `${ws}/logo-acme.png`,
+      mime: 'image/png',
+      width: 200,
+      height: 80,
+      size_bytes: 1200,
+      created_at: '2026-12-03T10:00:00Z',
+    },
+  ];
   return s;
 };
 
@@ -141,6 +174,57 @@ const stateOf = () => {
       (await panel.locator('.ai-ag-act').last().locator('.ai-ag-bub').count()) === 2,
     `aperçu du thème : pastilles de couleur et mini-bulles d’arrondi (« ${themeText} »)`,
   );
+
+  // Contraste (§3.4) : la couleur demandée échoue avec le texte des boutons ; la plus proche qui passe est appliquée
+  await ask('Mets une couleur principale rose pâle, attention au contraste');
+  const pink = (demo().settings.theme || {}).primary;
+  const pinkText = plain(await details());
+  const lum = (h) =>
+    [1, 3, 5]
+      .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  ok(
+    /^#[0-9A-F]{6}$/.test(pink || '') && pink !== '#F5A3C7' && 1.05 / (lum(pink) + 0.05) >= 4.5,
+    `contraste : couleur corrigée appliquée (${pink})`,
+  );
+  ok(
+    new RegExp(
+      `Couleur demandée #F5A3C7 : contraste 1,9:1 avec le texte des boutons\\. Appliquée : ${pink} \\(\\d,\\d:1\\)\\.`,
+    ).test(pinkText),
+    `contraste : la carte le dit dans « Détails » (« ${pinkText} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-theme-contraste${sfx}.png` });
+
+  await ask('Change la police en Georgia, boutons à 8 px, fond dégradé, cadre sombre et le logo Acme');
+  const th = demo().settings.theme || {};
+  const thText = plain(await details());
+  ok(
+    th.fontFamily === "Georgia, 'Times New Roman', serif" &&
+      th.buttonRadius === 8 &&
+      th.backgroundGradient === true &&
+      th.frame?.style === 'dark' &&
+      th.frame?.address === 'app.exemple.fr' &&
+      /logo-acme\.png$/.test(th.logoUrl || ''),
+    `police, boutons, fond, cadre et logo appliqués (${JSON.stringify(th).slice(0, 200)})`,
+  );
+  ok(
+    [
+      'Police',
+      'Georgia',
+      'Boutons',
+      'Pilule',
+      '8 px',
+      'uni',
+      'dégradé',
+      'Cadre',
+      'Sombre',
+      'app.exemple.fr',
+      'logo-acme.png',
+    ].every((w) => thText.includes(w)),
+    `carte du thème : valeurs en mots (« ${thText} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-theme-etendu${sfx}.png` });
 
   await ask('Passe le lecteur en orbe');
   const voiceText = await details();
