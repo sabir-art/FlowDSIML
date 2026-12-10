@@ -116,7 +116,7 @@ Lectures en échec (réponse 500), à 1 440 et 390 px, en clair et en sombre :
 | Clé | FR | EN |
 |---|---|---|
 | `members.inv.long.failed` | L’invitation n’a pas pu être envoyée. Réessayez. | The invitation couldn’t be sent. Try again. |
-| `editor.comments.errorSend` | Le message n’a pas pu être envoyé. Réessayez. | The message couldn’t be sent. Try again. |
+| `editor.comments.errorSend` | **inchangée** : un bouton ou un lien « Réessayer » suit déjà le message (décision du 10/12) | — |
 | `editor.html.error` | La page n’a pas pu être chargée. Réessayez. | The page couldn’t be loaded. Try again. |
 | `editor.stepMenu.downloadFailed` | La capture n’a pas pu être téléchargée. Réessayez. | The capture couldn’t be downloaded. Try again. |
 | `editor.image.error` | L’image n’a pas pu être ajoutée. Réessayez. | The image couldn’t be added. Try again. |
@@ -126,16 +126,22 @@ Lectures en échec (réponse 500), à 1 440 et 390 px, en clair et en sombre :
 | `access.inv.linkError` | Le lien d’accès n’a pas pu être créé. Réessayez. | The access link couldn’t be created. Try again. |
 | `export.errImageMp4` | La capture de l’étape {{n}} n’a pas pu être chargée : la vidéo n’a pas été créée. Réessayez. | Step {{n}}’s capture couldn’t be loaded, so the video wasn’t created. Try again. |
 | `export.errStageHtml` | La page n’a pas pu être créée. Réessayez. | The page couldn’t be created. Try again. |
-| `help.fb.error` | Votre commentaire n’a pas pu être envoyé. Réessayez. | Your feedback couldn’t be sent. Try again. |
+| `help.fb.error` | **inchangée** : un bouton ou un lien « Réessayer » suit déjà le message (décision du 10/12) | — |
 | `integrations.slack.testKo` | Le test n’a pas pu être envoyé. Réessayez. | The test couldn’t be sent. Try again. |
 | `glossary.importError` | Ce fichier n’a pas pu être lu. Vérifiez que c’est un fichier CSV. | This file couldn’t be read. Check that it’s a CSV file. |
-| `console.loadError` | Impossible de charger la console. Réessayez. | The console couldn’t be loaded. Try again. |
+| `console.loadError` | **inchangée** : un bouton ou un lien « Réessayer » suit déjà le message (décision du 10/12) | — |
 | `console.err.generic` | L’action n’a pas pu être enregistrée. Réessayez. | The action couldn’t be saved. Try again. |
 | `notifSettings.saveError` | Le réglage n’a pas pu être enregistré. Réessayez. | The setting couldn’t be saved. Try again. |
 | `agent.act.error.generic` | La modification n’a pas pu être faite. Réessayez. | The change couldn’t be made. Try again. |
 | `agent.act.error.VOICE_FAILED` | La voix off n’a pas pu être générée. Rien n’a été décompté. Réessayez. | The voice-over couldn’t be generated. Nothing was counted. Try again. |
 
 `learners.loadError` est traité au n° 5.
+
+**Précisions du 10/12 (questions du dev)** :
+- **Pas de doublon « Réessayez. [Réessayer] »** : quand un bouton ou un lien « Réessayer » suit le message, la phrase « Réessayez. » n'est pas ajoutée. C'est le cas de `editor.comments.errorSend`, `help.fb.error` et `console.loadError`. Règle générale : le texte dit l'issue seulement si aucun bouton ne la porte.
+- **`editor.html.error`** : ajouter `ai.retry` à côté du message, pour relancer la lecture de la page.
+- **Agent** (`agent.act.error.generic`, `VOICE_FAILED`) : pas de bouton, puisque relancer l'outil seul touche au moteur de l'agent, hors ERR-01. La valeur avec « Réessayez. » est gardée : on refait la demande dans le composeur.
+- Les autres écrans du n° 6 laissent l'action facile à refaire (bouton, menu ou interrupteur toujours là) : la valeur avec « Réessayez. » suffit, sans bouton ajouté.
 
 ### e2e du lot 2
 
