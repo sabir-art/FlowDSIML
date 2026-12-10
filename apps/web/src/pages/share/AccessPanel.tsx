@@ -13,6 +13,7 @@ import { useShareRules } from '../../lib/shareRules';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { DomainConfig, InviteConfig } from './AccessEmail';
 import { DateField, TimeField } from '@flowdsiml/ui';
+import { intlLocale } from '@flowdsiml/core';
 
 type Access = Pick<
   Tables<'demo_access'>,
@@ -155,7 +156,7 @@ export function AccessPanel({
   state: AccessState;
   editable: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { access, error, setRule, setPassword, reload } = state;
   // L27-08 : règles de partage de l'espace (mode interdit visible mais désactivé, durée maximale)
   const { current, can } = useWorkspace();
@@ -396,6 +397,7 @@ export function AccessPanel({
                 value={date || (maxDate ? isoToParis(maxDate.toISOString()).date : '')}
                 max={maxDate ? isoToParis(maxDate.toISOString()).date : undefined}
                 disabled={!editable}
+                locale={intlLocale(i18n.language)}
                 labels={{
                   open: t('common.openCalendar'),
                   previous: t('common.prevMonth'),
@@ -468,7 +470,7 @@ export function AccessPanel({
 export function AccessSummary({ state, url }: { state: AccessState; url: string }) {
   const { t, i18n } = useTranslation();
   const formatDateTime = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'fr-FR', {
+    new Intl.DateTimeFormat(intlLocale(i18n.language), {
       dateStyle: 'medium',
       timeStyle: 'short',
       timeZone: TZ,

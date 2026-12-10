@@ -5,7 +5,7 @@ import { AiChart } from '../../../assistant/AiChart';
 import { useDataset } from '../data/datasetStore';
 import { asSettings } from '../types';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
-import { CHART_ROWS_MAX, validChart, type ChartType, type HtmlChart } from '@flowdsiml/core';
+import { CHART_ROWS_MAX, validChart, type ChartType, type HtmlChart, intlLocale } from '@flowdsiml/core';
 import type { DetectedChart } from '@flowdsiml/player-core';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
@@ -60,7 +60,7 @@ export function ChartFields({
   const { t, i18n } = useTranslation();
   const op = opOn(step, chart.sel, 'chart');
   const saved = op && validChart(op.value) ? op.value : null;
-  const fmt = (v: number) => v.toLocaleString(i18n.language);
+  const fmt = (v: number) => v.toLocaleString(intlLocale(i18n.language));
   const initial = saved ?? chart;
   const [type, setType] = useState<ChartType>(initial.type);
   const [rows, setRows] = useState(initial.rows.map((r) => ({ label: r.label, value: fmt(r.value) })));

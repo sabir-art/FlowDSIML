@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Keyboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { TYPING_MS, scrollOffset, scrollPlan } from '@flowdsiml/player-core';
 import { asStepOptions, type StepRow } from '../types';
+import { intlLocale } from '@flowdsiml/core';
 
 /**
  * L25-04/05 : repères de l'animation sur le canevas (champ de la saisie, flèche et distance du
@@ -124,7 +125,9 @@ export function AnimationMarks({ step, urls }: { step: StepRow; urls: Record<str
       <span className={`cap-scroll-mark is-${anim.direction}`} aria-hidden="true">
         <span className="cap-chip">
           <Arrow />
-          {t('editor.capture.canvasScroll', { n: Math.round(plan.distance).toLocaleString(i18n.language) })}
+          {t('editor.capture.canvasScroll', {
+            n: Math.round(plan.distance).toLocaleString(intlLocale(i18n.language)),
+          })}
         </span>
       </span>
     </>

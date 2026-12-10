@@ -3,6 +3,8 @@
  * reçue (icône, ton, phrase en gras, explication, au plus deux boutons). Fonction pure, testée par agentNotes.test.ts.
  * Jamais de code technique à l'écran : un code inconnu donne la note générique.
  */
+import { intlLocale } from '@flowdsiml/core';
+
 export type NoteTone = 'neutral' | 'attention' | 'danger';
 export type NoteIcon =
   'wifi-off' | 'circle-alert' | 'clock' | 'gauge' | 'shield' | 'power' | 'shield-alert' | 'eye' | 'lock';
@@ -40,7 +42,7 @@ export function noteOf(code: string, opts: { auto: boolean; now?: Date; lang?: s
       // Le quota revient le 1er du mois suivant, dans la langue de la personne
       const now = opts.now ?? new Date();
       const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-      const month = next.toLocaleDateString(opts.lang ?? 'fr', { month: 'long' });
+      const month = next.toLocaleDateString(intlLocale(opts.lang), { month: 'long' });
       return { icon: 'gauge', tone: 'attention', key: 'AI_QUOTA_WORKSPACE', params: { month }, actions: [] };
     }
     case 'RATE_LIMIT':

@@ -44,6 +44,7 @@ import {
 import { SecretDialog, resultText } from './WebhooksPage';
 import './integrations.css';
 import { Button } from '@flowdsiml/ui';
+import { intlLocale } from '@flowdsiml/core';
 
 export function WebhookDetail() {
   const { id = '' } = useParams();
@@ -144,14 +145,16 @@ export function WebhookDetail() {
   };
 
   const short = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, {
+    new Intl.DateTimeFormat(intlLocale(i18n.language), {
       day: 'numeric',
       month: 'short',
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(iso));
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' }).format(new Date(iso));
+    new Intl.DateTimeFormat(intlLocale(i18n.language), { day: 'numeric', month: 'short' }).format(
+      new Date(iso),
+    );
   const eventLabel = (type: string) =>
     type === 'ping' ? t('integrations.test') : t(`integrations.ev_${type.replace('.', '_')}`, type);
   const httpText = (d: Delivery) => {

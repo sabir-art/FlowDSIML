@@ -19,6 +19,7 @@ import { VarText } from '../components/VarChip';
 import { useAiQuotaGate } from './AiQuotaDialog';
 import { labelFromKey, useVarCatalog } from '../lib/varCatalog';
 import './ai.css';
+import { intlLocale } from '@flowdsiml/core';
 
 export type WriteAction = 'simplify' | 'shorten' | 'spelling' | 'from_title' | 'tone';
 export type Tone = 'neutral' | 'warm' | 'formal';
@@ -48,7 +49,9 @@ export function AiBadge({
 }
 
 const fmtDate = (iso: string | null, lang: string) =>
-  iso ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso)) : '';
+  iso
+    ? new Intl.DateTimeFormat(intlLocale(lang), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso))
+    : '';
 
 /** Message d'indisponibilité (infobulle des entrées, règle 4 et 6). */
 export function useBlockText() {

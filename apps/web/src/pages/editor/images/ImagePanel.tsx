@@ -43,6 +43,7 @@ import {
   type ImageLayer,
 } from '../../../lib/layers';
 import { LAYER_ACCEPT, useLayerEdit, useLayerImport } from './useLayerActions';
+import { intlLocale } from '@flowdsiml/core';
 
 /** Groupe de boutons radio : les flèches changent le choix et déplacent le focus (COMP-01). */
 function radioKey(e: KeyboardEvent<HTMLElement>, count: number, i: number, pick: (n: number) => void) {
@@ -116,7 +117,7 @@ export function ImagePanel({
   const fileName =
     (step.element_meta as { fileName?: string } | null)?.fileName?.trim() || t('editor.image.captureName');
   // Milliers groupés avec l'espace fine de la langue (« 1 100 »)
-  const nf = new Intl.NumberFormat(i18n.language);
+  const nf = new Intl.NumberFormat(intlLocale(i18n.language));
   const name = (l: ImageLayer) => layerName(l, t('editor.image.untitled'));
 
   const addItems = [

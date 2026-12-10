@@ -19,6 +19,7 @@ import {
   type FormatChoice,
 } from './applyFormat';
 import { Select } from '@flowdsiml/ui';
+import { intlLocale } from '@flowdsiml/core';
 
 const FORMATS: FormatId[] = ['original', '16:9', '16:10', '4:3', 'custom'];
 const MIN = 640;
@@ -34,7 +35,7 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
   const toast = useToast();
   const [dialog, ask] = useConfirm();
   const steps = useMemo(() => formatSteps(editor.steps), [editor.steps]);
-  const nf = (n: number) => n.toLocaleString(i18n.language);
+  const nf = (n: number) => n.toLocaleString(intlLocale(i18n.language));
   // Constat : tailles trouvées, de la plus fréquente à la moins fréquente
   const sizes = useMemo(() => {
     const m = new Map<string, { w: number; h: number; n: number }>();

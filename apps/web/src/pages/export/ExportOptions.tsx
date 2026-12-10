@@ -28,6 +28,7 @@ import { PdfPagePreview } from './PdfPagePreview';
 import { Select } from '@flowdsiml/ui';
 import { GifPreview } from './GifPreview';
 import { type Fmt } from './exportTypes';
+import { intlLocale } from '@flowdsiml/core';
 
 // -------------------------------------------------------------------------------------------------
 // L15-01 / L15-02 : options et aperçu
@@ -72,7 +73,7 @@ export function Options(p: {
   const first = demo?.steps[p.mp4Opts?.from ?? 0];
   const videoDims = useVideoDims(first?.video?.url);
   const vsize = mp4Size(mp4x.format, first?.video ? videoDims : first);
-  const num = (x: number) => x.toLocaleString(i18n.language).replace(/\u202f/g, '\u00a0');
+  const num = (x: number) => x.toLocaleString(intlLocale(i18n.language)).replace(/\u202f/g, '\u00a0');
   const sizeText = `${num(vsize.w)} × ${num(vsize.h)}`;
   const sw = (
     label: string,
@@ -387,10 +388,10 @@ export function Options(p: {
                   ? t('export.helpHtml', { count: n })
                   : p.fmt === 'mp4' && p.mp4Opts
                     ? t(p.mp4x.title ? 'export.helpMp4' : 'export.helpMp4NoTitle', {
-                        n: mp4Duration(p.mp4Opts, demo?.steps).toLocaleString(i18n.language),
+                        n: mp4Duration(p.mp4Opts, demo?.steps).toLocaleString(intlLocale(i18n.language)),
                       })
                     : `${t(gif.loop ? 'export.helpGifLoop' : 'export.helpGifOnce', {
-                        n: gifDuration(range, gif.seconds).toLocaleString(i18n.language),
+                        n: gifDuration(range, gif.seconds).toLocaleString(intlLocale(i18n.language)),
                       })} ${t('export.helpGifLong')}`}
           </p>
           <button type="button" className="fd-btn" onClick={p.onClose}>

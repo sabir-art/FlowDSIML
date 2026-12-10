@@ -5,6 +5,7 @@ import type { StepAnimation } from '@flowdsiml/manifest';
 import type { DemoEditor } from '../useDemoEditor';
 import { asStepOptions, type StepRow } from '../types';
 import { defaultAnimation, typedPii } from './animation';
+import { intlLocale } from '@flowdsiml/core';
 
 /** Demande au canevas de rejouer l'animation de l'étape (« Prévisualiser l'animation »). */
 export const previewAnimation = (stepId: string) =>
@@ -42,7 +43,7 @@ export function AnimationFields({
   const patch = (p: Partial<StepAnimation>) => anim && write({ ...anim, ...p } as StepAnimation);
   const type = anim?.type ?? 'none';
   const pii = anim?.type === 'typing' ? typedPii(anim.text) : [];
-  const nf = (n: number) => n.toLocaleString(i18n.language);
+  const nf = (n: number) => n.toLocaleString(intlLocale(i18n.language));
 
   const seg = (
     <div

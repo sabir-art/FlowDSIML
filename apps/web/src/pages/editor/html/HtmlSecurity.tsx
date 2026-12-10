@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert } from 'lucide-react';
-import { HTML_SECURITY_KEYS, type HtmlSecurityReport, htmlSecurityStatus } from '@flowdsiml/core';
+import { HTML_SECURITY_KEYS, type HtmlSecurityReport, htmlSecurityStatus, intlLocale } from '@flowdsiml/core';
 import type { StepRow } from '../types';
 
 /** Rapport enregistré par le serveur (steps.html_meta.security), ou null pour une page plus ancienne. */
@@ -86,7 +86,7 @@ export function HtmlSecurity({ step }: { step: StepRow }) {
                   {r.analyzedAt && (
                     <span className="hsec-when">
                       {t('htmlSecurity.gsbLast', {
-                        date: new Date(r.analyzedAt).toLocaleString(i18n.language, {
+                        date: new Date(r.analyzedAt).toLocaleString(intlLocale(i18n.language), {
                           dateStyle: 'short',
                           timeStyle: 'short',
                         }),

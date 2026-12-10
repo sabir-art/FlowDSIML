@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, ChevronDown, ChevronRight, FileDiff, Minus, Pencil, Plus } from 'lucide-react';
 import type { DiffLine, DiffTarget, PublishDiff } from './publishDiff';
+import { intlLocale } from '@flowdsiml/core';
 
 const ICONS = { add: Plus, mod: Pencil, mov: ArrowUpDown, del: Minus } as const;
 const MAX = 5;
@@ -16,7 +17,7 @@ function when(iso: string, lang: string, now = new Date()) {
   const d = new Date(iso);
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day(now) - day(d)) / 86400000);
-  const loc = lang.startsWith('en') ? 'en-GB' : 'fr-FR';
+  const loc = intlLocale(lang);
   if (diff === 0) {
     const [h, m] = [d.getHours(), String(d.getMinutes()).padStart(2, '0')];
     return { kind: 'today' as const, time: loc === 'fr-FR' ? `${h}\u00a0h\u00a0${m}` : `${h}:${m}` };
@@ -43,7 +44,7 @@ export function PublishDiffBox({ diff }: { diff: PublishDiff | 'loading' }) {
     if (x.kind === 'keys') return '';
     if (x.list.length === 1) return t(`${k}.target.step`, { n: x.list[0] });
     if (x.list.length > 3) return t(`${k}.target.many`, { count: x.list.length });
-    const list = new Intl.ListFormat(i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR', {
+    const list = new Intl.ListFormat(intlLocale(i18n.language), {
       type: 'conjunction',
     }).format(x.list.map(String));
     return t(`${k}.target.steps`, { list });

@@ -20,6 +20,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useToast } from '../../components/Toast';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
+import { intlLocale } from '@flowdsiml/core';
 
 type Check = {
   blocking: Array<{ id: string; name: string }>;
@@ -92,7 +93,9 @@ export function MyDataCard() {
       if (error) throw error;
       const d = (data ?? {}) as Record<string, unknown>;
       const files: Record<string, Uint8Array> = {
-        'LISEZMOI.txt': strToU8(t('myData.readme', { date: new Date().toLocaleString(i18n.language) })),
+        'LISEZMOI.txt': strToU8(
+          t('myData.readme', { date: new Date().toLocaleString(intlLocale(i18n.language)) }),
+        ),
       };
       for (const [k, f] of FILES) files[f] = strToU8(JSON.stringify(d[k] ?? null, null, 2));
       // Photo de profil (bucket avatars, dossier de la personne) : jointe telle quelle

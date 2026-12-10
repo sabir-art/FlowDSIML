@@ -15,6 +15,7 @@ import { usePhaseFocus } from './usePhaseFocus';
 import { DisabledEntry, useBlockText } from './AiWrite';
 import './ai.css';
 import { useAiQuotaGate } from './AiQuotaDialog';
+import { intlLocale } from '@flowdsiml/core';
 
 type AudioFeature = 'voice' | 'captions';
 
@@ -55,7 +56,9 @@ export function useAudioText() {
   const { t, i18n } = useTranslation();
   const blockText = useBlockText();
   const date = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
+    new Intl.DateTimeFormat(intlLocale(i18n.language), { dateStyle: 'long', timeZone: 'UTC' }).format(
+      new Date(iso),
+    );
   const quota = (f: AudioFeature, s: AiStatus | null) => {
     const q = f === 'voice' ? s?.ttsQuota : s?.sttQuota;
     return [

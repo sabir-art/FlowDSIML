@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
-import { CHART_ROWS_MAX, type ChartType, type HtmlChart } from '@flowdsiml/core';
+import { CHART_ROWS_MAX, type ChartType, type HtmlChart, intlLocale } from '@flowdsiml/core';
 import { AiRequestError, aiBlock, callAi, useAiStatus } from '../lib/ai';
 import { parseValue } from '../pages/editor/html/ChartFields';
 import { useBlockText } from './AiWrite';
@@ -198,7 +198,7 @@ export function AiChart({
               <div key={i} className="ai-chart-row">
                 <span className="ai-chart-label">{r.label}</span>
                 <span className="ai-chart-bar" style={{ width: `${(Math.abs(r.value) / max) * 100}%` }} />
-                <span className="ai-chart-val">{r.value.toLocaleString(i18n.language)}</span>
+                <span className="ai-chart-val">{r.value.toLocaleString(intlLocale(i18n.language))}</span>
               </div>
             ))}
           </div>
@@ -208,7 +208,7 @@ export function AiChart({
               {chart.rows.map((r, i) => (
                 <tr key={i}>
                   <th scope="row">{r.label}</th>
-                  <td>{r.value.toLocaleString(i18n.language)}</td>
+                  <td>{r.value.toLocaleString(intlLocale(i18n.language))}</td>
                 </tr>
               ))}
             </tbody>
