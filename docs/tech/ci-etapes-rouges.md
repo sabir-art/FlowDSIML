@@ -193,6 +193,19 @@ ajoutant du travail au premier affichage, sans la créer.
 `apps/player/src/gateOnline.test.tsx` (événement `online` émis aussitôt après le rendu ; rouge avant le correctif).
 Le test e2e et ses délais ne sont pas modifiés.
 
+## Correctif 10 : `player-robustesse`, « Démo supprimée : capture déjà préchargée affichée » : test fragile
+
+**Symptôme.** 3 passages sur 30 en local : après la suppression simulée, l'étape 2 n'affiche pas sa capture.
+
+**Cause.** Le test supposait un ordre qu'il ne garantissait pas. Le lecteur précharge la capture suivante dans un
+effet, après l'affichage de l'étape ; le test passait la démo en « supprimée » (toute image autre que s1 en 404) dès
+que la capture 1 était visible. Si la requête de préchargement de s2 arrivait après, s2 n'était jamais en cache. Le
+produit est correct.
+
+**Correctif.** Le test attend la réponse 200 de s2 (`waitForResponse`, posée avant le chargement de la page) avant
+de supprimer la démo : la condition « préchargée avant la suppression » est vérifiée au lieu d'être supposée.
+L'assertion et les délais sont inchangés.
+
 ## Les trois tests déjà corrigés par le dev
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
