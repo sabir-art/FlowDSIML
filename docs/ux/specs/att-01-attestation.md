@@ -55,7 +55,8 @@ Au-delà de ce que la page 1 peut contenir (environ 9 ou 10 modules à titres lo
 - **Dernière page seulement** : signature « Pour {{workspace}} », date de génération, numéro, mention légale et pied.
 - **Coupure** : jamais une ligne de module coupée en deux. Au moins 2 lignes du tableau passent sur la dernière page avec le bloc de signature, pour qu'il ne reste pas seul.
 - **Pagination** en bas de **chaque** page : « Page 1 / 2 » / « Page 1 of 2 ». Avec une seule page : « Page 1 / 1 » / « Page 1 of 1 », comme aujourd'hui.
-- **PDF balisé** : un seul `h1` (page 1). Le tableau reste un seul tableau logique, avec son en-tête marqué comme en-tête répété. L'ordre de lecture va de la page 1 à la dernière.
+- **PDF balisé** : un seul `h1` (page 1). L'en-tête de colonnes répété et le rappel des pages suivantes sont marqués comme **décor** (artefacts), donc jamais lus en double. Les cellules sont lues dans l'ordre (module, statut, quiz), sans interruption de la page 1 à la dernière.
+  - **Dette à part (accord UX du 10/12)** : le moteur PDF balisé (`pdfTagged.ts`) n'a pas encore de structure de tableau (Table, TR, TH, TD). Toutes les cellules, dans tous les exports, sont lues comme des paragraphes. Le corriger touche tous les PDF : c'est un lot dédié, pas ATT-01.
 
 ## 3. Textes
 
@@ -91,7 +92,7 @@ Faux Supabase et données fictives (Acme, apprenant « Camille Durand », format
 - [ ] Noms longs (formation de plus de 80 caractères, 12 modules) : retour à la ligne propre dans les deux langues, et l'anglais ne déborde pas plus que le français.
 - [ ] **2 pages** (12 modules à titres longs) : le tableau continue sur la page 2 ; en haut de la page 2, le rappel « Attestation de suivi · Camille Durand (suite) » / « Certificate of completion · Camille Durand (continued) » et l'en-tête du tableau répété ; aucune ligne coupée ; signature, mention et pied seulement en bas de la page 2, avec au moins 2 lignes de tableau au-dessus ; « Page 1 / 2 » et « Page 2 / 2 » (« Page 1 of 2 », « Page 2 of 2 »).
 - [ ] **Limite** : 9 modules courts sur 1 page (« Page 1 / 1 ») ; le module qui ne tient plus fait passer la fin sur la page 2, jamais une page 2 avec la signature seule.
-- [ ] Lecteur d'écran sur l'attestation de 2 pages : un seul titre de niveau 1, et le tableau est lu d'un seul tenant.
+- [ ] Lecteur d'écran sur l'attestation de 2 pages : un seul titre de niveau 1. Le rappel et l'en-tête répété ne sont pas lus. Les modules sont lus dans l'ordre, sans interruption entre les pages. La structure de tableau est hors lot (dette).
 - [ ] Date de validation absente : la phrase s'arrête après « … ses modules. » ou « … all of its modules. ».
 - [ ] PDF balisé : le h1, le paragraphe et le tableau sont lus dans la bonne langue par un lecteur d'écran (NVDA ou VoiceOver, par échantillon).
 - [ ] Impression en noir et blanc : inchangée.
