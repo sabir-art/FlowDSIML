@@ -710,6 +710,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/player-robustesse.e2e.cjs | tee /tmp/e2e-robustesse.log
           ! grep -q '^NOT OK' /tmp/e2e-robustesse.log
+      - name: Police du lecteur servie par le lecteur (aucune requête vers Google Fonts, police chargée)
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/lecteur-police.e2e.cjs | tee /tmp/e2e-lecteur-police.log
+          ! grep -q '^NOT OK' /tmp/e2e-lecteur-police.log
       - name: Accès sur invitation et par domaine e-mail (L39, aucun envoi réel)
         run: |
           set -o pipefail
