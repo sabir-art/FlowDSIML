@@ -1,5 +1,5 @@
 /**
- * Corpus du test d'équivalence et de l'instantané des sorties (P3, zod/mini). Données fictives.
+ * Corpus de l'instantané des sorties du manifeste (corpusSnapshot.test.ts). Données fictives.
  * Une démo « complète » remplit chaque champ du manifeste au moins une fois ; les mutations la dégradent
  * champ par champ (absent, null, mauvais type, trop long, hors bornes, adresse refusée…).
  */
