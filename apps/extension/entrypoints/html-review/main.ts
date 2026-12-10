@@ -35,6 +35,7 @@ import {
   HTML_REVIEW_GROUPS,
   type HtmlRemovedItem,
   type HtmlReviewGroup,
+  intlLocale,
 } from '@flowdsiml/core';
 import { APP_URL } from '@/lib/config';
 import { htmlStore, type PendingHtmlPage } from '@/lib/htmlStore';
@@ -57,7 +58,8 @@ followAppearance();
  */
 const s = vs;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const lang = document.documentElement.lang || 'fr';
+// Dates et nombres : anglais britannique ou français (intlLocale)
+const lang = intlLocale(document.documentElement.lang);
 const PAGE_SIZE = 20;
 /**
  * Groupes de l'écran. Décision du chef (suivi UX du lot B) : les éléments ajoutés par un script d'un
