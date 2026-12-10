@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { APP_NAME } from '../../packages/core/src/brand';
 import { assertBuildEnv } from '../../packages/core/src/buildEnv';
+import { fontPreload } from '../../packages/core/src/fontPreload';
 import { offlineRuntime } from './vite.offline';
 import { localeSplit } from './vite.locales';
 import { routePreload } from './vite.preload';
@@ -25,6 +26,8 @@ export default defineConfig({
     { name: 'app-name', transformIndexHtml: (html: string) => html.replaceAll('%APP_NAME%', APP_NAME) },
     // L33 : code de la page d'arrivée préchargé dès le HTML (sinon découvert après l'exécution de l'entrée)
     routePreload(),
+    // P2 : police du texte (sous-ensemble latin) préchargée dès le HTML
+    fontPreload('plus-jakarta-sans-fr-wght'),
   ],
   server: { port: 5173 },
   // L27 : bibliothèques de base dans des morceaux à part (cache gardé d'un déploiement à l'autre) ;
