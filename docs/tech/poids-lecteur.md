@@ -1,0 +1,97 @@
+# Poids du lecteur public (apps/player)
+
+Relevé du 10 décembre 2026, sans changement de code. Build de production de `apps/player` (Vite 7, cible es2020),
+sur `claude/dev-mvp` (d11cbed3). Les tailles « gzip » sont celles que Vite affiche ; le serveur peut compresser autrement
+(brotli), mais l'ordre de grandeur et les écarts restent valables.
+
+## 1. Ce que télécharge le premier écran
+
+Le lecteur a **une seule entrée** pour la démo, la page publique, le Centre de formation et la porte (mot de passe,
+e-mail). Le premier écran charge donc le même ensemble, quelle que soit la page ouverte.
+
+| Fichier | Brut | gzip | Chargé |
+|---|---:|---:|---|
+| `index.js` (tout le lecteur) | 505,7 Ko | 171,9 Ko | au premier écran |
+| `index.css` (tous les styles) | 83,1 Ko | 16,8 Ko | au premier écran |
+| `index.html` | 1,0 Ko | 0,5 Ko | au premier écran |
+| Police Plus Jakarta Sans (Google Fonts) | — | — | au premier écran, feuille externe qui bloque l'affichage |
+| **Total du premier écran (hors police)** | **589,8 Ko** | **189,2 Ko** | |
+
+Chargé seulement à la demande (bien découpé) :
+
+| Fichier | Brut | gzip | Quand |
+|---|---:|---:|---|
+| `PlayerOrb.js` + `.css` | 10,7 Ko | 4,6 Ko | démo dont le lecteur audio est l'orbe |
+| `three.module.js` (three.js) | 667,4 Ko | 172,2 Ko | idem, puis seulement si WebGL est disponible |
+| `engine.js` (moteur de l'orbe) | 50,1 Ko | 18,9 Ko | idem |
+| `certificate.js` | 6,0 Ko | 2,7 Ko | clic sur « Télécharger l'attestation » (Centre) |
+| `pdfTaggedBrowser.js` (pdfkit) | 1 456,6 Ko | 412,5 Ko | idem, après `certificate.js` |
+| 3 polices TTF de l'attestation | 3 × 129 Ko | — | idem, lues par pdfkit seulement |
+
+L'attestation PDF et l'orbe sont donc déjà chargés à la demande : ils ne pèsent rien au premier écran.
+
+## 2. Contenu du fichier d'entrée
+
+Taille de chaque module dans `index.js`, **avant** minification (relevé par un greffon Rollup local, hors dépôt) :
+
+| Module | Avant minification | Utile au premier écran ? |
+|---|---:|---|
+| `zod` (validation du manifeste) | 254 Ko | oui : `parseManifest` valide le manifeste reçu (api.ts), et l'aperçu de l'éditeur (`fd:preview`) |
+| `tldts` (liste des suffixes publics) | 108 Ko | **non** : sert à `siteOf` dans `core/htmlSanitize.ts`, que le lecteur n'appelle pas |
+| `player/Player.tsx` | 76 Ko | oui |
+| `player/i18n.ts` | 38 Ko | oui (textes FR et EN) |
+| `player-core/htmlFrame.ts` | 37 Ko | pour les étapes HTML seulement |
+| `player/Center.tsx` | 29 Ko | Centre seulement |
+| `manifest/index.ts` | 27 Ko | oui (schémas) |
+| `lucide-preact` | 26 Ko | oui (icônes utilisées seulement) |
+| `core/agent/tools.ts` | 26 Ko | **non** : définitions d'outils de l'agent de l'éditeur |
+| `preact` | 21 Ko | oui |
+| `player-core/liveFrame.ts` | 19 Ko | pour les étapes HTML vivantes seulement |
+
+**Pourquoi `tldts` et `core/agent/tools.ts` sont là** : le lecteur importe depuis `@flowdsiml/core` (index qui
+réexporte tout, `export * as agent`, `export * from './htmlSanitize'`). Aucun `package.json` des paquets ne déclare
+`"sideEffects": false` : Rollup garde donc tout module importé dont il ne peut pas prouver qu'il est sans effet. Les
+modules eux-mêmes ne sont pas utilisés.
+
+## 3. Mesures des pistes (builds d'essai, hors dépôt)
+
+| Essai | `index.js` brut | gzip | Écart gzip |
+|---|---:|---:|---:|
+| Actuel | 505,7 Ko | 171,9 Ko | — |
+| `core` et `tldts` déclarés sans effets de bord | 386,4 Ko | 124,3 Ko | **−47,6 Ko (−28 %)** |
+| `zod` retiré (pour mesurer son poids seulement) | 413,8 Ko | 145,8 Ko | −26,1 Ko |
+
+Les styles du Centre et de la page publique (`center*.css`, `public-page.css`) font environ 26 Ko bruts sur les
+117 Ko de sources CSS du lecteur, soit environ 3 à 4 Ko gzip au premier écran d'une démo.
+
+## 4. Trois pistes, classées par gain et par risque
+
+1. **Déclarer `"sideEffects": false` dans `packages/core/package.json`** (et vérifier `packages/manifest`,
+   `player-core`, `ui`). Gain mesuré : −47,6 Ko gzip au premier écran, pour toutes les pages (démo, Centre, porte),
+   sans toucher au code du lecteur. Risque faible : il faut vérifier qu'aucun module de `core` n'a un vrai effet de bord
+   au chargement (enregistrement global, CSS importé). Les CSS doivent rester marqués comme effets de bord
+   (`"sideEffects": ["*.css"]`). Contrôle : build du lecteur et de l'app, e2e du lecteur (html-player, center,
+   publication), instantané des styles. **Rapport gain/risque le meilleur.**
+2. **Police auto-hébergée** au lieu de la feuille Google Fonts. Le lecteur public charge aujourd'hui une feuille
+   externe (`fonts.googleapis.com`) qui bloque l'affichage et envoie l'adresse IP du visiteur à Google pour chaque
+   démo vue. Le dépôt a déjà la police (TTF de l'attestation, licence OFL) ; en WOFF2, sous-ensemble latin, 3 graisses :
+   environ 60 à 90 Ko, servis par le même domaine et mis en cache. Gain : une connexion à deux domaines de moins avant
+   le premier affichage, et un point RGPD en moins. Risque faible à moyen (rendu du texte à vérifier : instantané des
+   styles, e2e visuels). La question RGPD peut demander l'avis du propriétaire.
+3. **Valider le manifeste sans `zod` complet au premier écran** : passer à `zod/mini` (zod 4, découpable) dans
+   `packages/manifest`, ou valider côté lecteur avec un contrôle plus léger. Gain : jusqu'à environ 26 Ko gzip (poids
+   mesuré de zod), sans doute 15 à 20 Ko en pratique avec `zod/mini`. Risque moyen : `packages/manifest` est le
+   contrat partagé par l'éditeur, le lecteur et les fonctions ; un changement d'API de validation touche les trois et
+   demande une passe complète de tests.
+
+Écartée pour l'instant : découper le Centre et la page publique en chargement à la demande. Gain estimé faible (environ
+5 à 8 Ko gzip de JS et 3 à 4 Ko de CSS pour une démo seule), pour plus de complexité dans `main.tsx`. À reconsidérer si
+le Centre grossit.
+
+## 5. Méthode
+
+- Tailles : sortie de `vite build` (`apps/player`, variables de build fictives).
+- Contenu par module : greffon Rollup temporaire (`generateBundle`, `renderedLength` de chaque module), écrit hors du
+  dépôt puis supprimé.
+- Essais : configurations Vite temporaires hors dépôt, `treeshake.moduleSideEffects` pour `packages/core` et `tldts`,
+  puis `external: ['zod']` pour mesurer zod. Aucune n'est un correctif à appliquer tel quel.
