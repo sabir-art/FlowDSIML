@@ -715,6 +715,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/lecteur-police.e2e.cjs | tee /tmp/e2e-lecteur-police.log
           ! grep -q '^NOT OK' /tmp/e2e-lecteur-police.log
+      - name: Finitions du lecteur LECT-01 (langue, écran de fin, focus après la porte, Centre, porte en sombre)
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/lecteur-finitions.e2e.cjs | tee /tmp/e2e-lecteur-finitions.log
+          ! grep -q '^NOT OK' /tmp/e2e-lecteur-finitions.log
       - name: Accès sur invitation et par domaine e-mail (L39, aucun envoi réel)
         run: |
           set -o pipefail
