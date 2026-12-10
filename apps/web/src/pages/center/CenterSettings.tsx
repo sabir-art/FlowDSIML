@@ -331,7 +331,6 @@ export function CenterSettings() {
           title={t('loading.pageError')}
           body={t('loading.errorBody')}
           onRetry={() => {
-            setCenterFailed(false);
             void load();
           }}
         />

@@ -85,6 +85,7 @@ export function NotificationSettings() {
     void notificationSettings(me).then(({ data, error }) => {
       if (!live) return;
       if (error) return setFailed(true);
+      setFailed(false);
       hasRow.current = !!data;
       setPrefs(asFlags(data?.prefs));
       setEmail(!!data?.email);
@@ -108,12 +109,8 @@ export function NotificationSettings() {
     );
   }, [ws, me]);
   useEffect(() => void loadMuted(), [loadMuted, attempt]);
-  const retry = () => {
-    setFailed(false);
-    setReady(false);
-    setMuted(null);
-    setAttempt((n) => n + 1);
-  };
+  // LoadError reste affiché jusqu'à la réponse : le contenu le remplace à son arrivée (focus, ERR-01)
+  const retry = () => setAttempt((n) => n + 1);
 
   /** Dans l'app : activé sauf réglage contraire ; la mention l'est toujours. */
   const inApp = (k: EventKey) => k === 'mention' || prefs[k] !== false;

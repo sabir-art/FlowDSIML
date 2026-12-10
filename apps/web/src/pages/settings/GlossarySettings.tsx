@@ -106,7 +106,6 @@ export function GlossarySettings() {
   // Création visible mais inactive tant que la liste n'est pas lue (pas de doublon sur une liste inconnue)
   const notLoaded = !terms;
   const retry = () => {
-    setFailed(false);
     void load();
   };
   return (

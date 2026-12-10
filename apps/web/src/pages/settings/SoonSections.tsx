@@ -117,7 +117,6 @@ export function VariablesSettings() {
             title={t('loading.pageError')}
             body={t('loading.errorBody')}
             onRetry={() => {
-              setFailed(false);
               void load();
             }}
           />
