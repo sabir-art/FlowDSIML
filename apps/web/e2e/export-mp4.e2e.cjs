@@ -12,6 +12,42 @@ const { pick, optionsOf } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
+/**
+ * Script injecté (diagnostic seul) : note le résultat de chaque décodage du son (canaux, échantillons ou erreur),
+ * la réponse de AudioEncoder.isConfigSupported et le nombre de morceaux sortis de l'encodeur. Les fonctions
+ * d'origine sont appelées telles quelles, avec les mêmes arguments et le même résultat.
+ */
+function diagnoseAudio() {
+  const log = (window.__mp4Audio = { decode: [], support: [], chunks: 0, encoderErrors: [] });
+  const decode = BaseAudioContext.prototype.decodeAudioData;
+  BaseAudioContext.prototype.decodeAudioData = function (...args) {
+    return decode.apply(this, args).then(
+      (a) => (log.decode.push({ ok: true, channels: a.numberOfChannels, length: a.length }), a),
+      (e) => (log.decode.push({ ok: false, error: String(e && e.message) }), Promise.reject(e)),
+    );
+  };
+  if (typeof AudioEncoder === 'function') {
+    const support = AudioEncoder.isConfigSupported.bind(AudioEncoder);
+    AudioEncoder.isConfigSupported = (c) =>
+      support(c).then((r) => (log.support.push({ codec: c.codec, supported: r.supported }), r));
+    const Real = AudioEncoder;
+    window.AudioEncoder = class extends Real {
+      constructor(init) {
+        super({
+          output: (...a) => {
+            log.chunks++;
+            return init.output(...a);
+          },
+          error: (e) => {
+            log.encoderErrors.push(String(e && e.message));
+            return init.error(e);
+          },
+        });
+      }
+    };
+  }
+}
+
 (async () => {
   const b = await chromium.launch();
   const errors = [];
@@ -175,7 +211,9 @@ const SHOTS = process.env.SHOTS_DIR;
 
   // ===== Étape vidéo : son et coupes gardés =====
   {
-    const p = await open({ steps: 1, video: { cuts: [{ from: 2000, to: 10000 }] } });
+    // Nuit du 09/12 : une fois, MP4 sans piste son et sans erreur. Journal du chemin pris (sans rien changer au
+    // comportement) : décodage du son, codec audio accepté, morceaux sortis de l'encodeur.
+    const p = await open({ steps: 1, video: { cuts: [{ from: 2000, to: 10000 }] } }, diagnoseAudio);
     await p
       .locator('dialog.x15-dialog')
       .getByRole('radio', { name: /Vidéo MP4/ })
@@ -196,11 +234,14 @@ const SHOTS = process.env.SHOTS_DIR;
     const out = process.env.KEEP_MP4_VIDEO || require('path').join(require('os').tmpdir(), 'fd-video.mp4');
     fs.copyFileSync(await d.path(), out);
     const buf = fs.readFileSync(out);
-    ok(
+    const sound =
       buf.includes(Buffer.from('soun')) &&
-        (buf.includes(Buffer.from('Opus')) || buf.includes(Buffer.from('mp4a'))),
-      'piste son (AAC, ou Opus si le navigateur n’a pas AAC)',
-    );
+      (buf.includes(Buffer.from('Opus')) || buf.includes(Buffer.from('mp4a')));
+    ok(sound, 'piste son (AAC, ou Opus si le navigateur n’a pas AAC)');
+    if (!sound || process.env.MP4_DIAG)
+      console.log(
+        `# piste son ${sound ? 'présente' : 'absente'}, chemin pris : ${JSON.stringify(await p.evaluate(() => window.__mp4Audio))}`,
+      );
     if (!process.env.KEEP_MP4_VIDEO) fs.unlinkSync(out);
     await p.context().close();
   }
