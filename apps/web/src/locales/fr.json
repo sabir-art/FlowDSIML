@@ -7574,7 +7574,11 @@
       "zoomMoved": "{{scale}}, zone déplacée",
       "emptyOf": {
         "zoom": "Sans zoom",
-        "crop": "Image entière"
+        "crop": "Image entière",
+        "address": "aucune",
+        "tabTitle": "aucun",
+        "logo": "aucun",
+        "checklistTitle": "aucun"
       },
       "player": {
         "bubble": "Bulle",
