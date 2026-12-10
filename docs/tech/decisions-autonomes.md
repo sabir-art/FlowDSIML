@@ -2197,3 +2197,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   français ; sa date passe par `intlLocale('fr')` (même texte). Défaut voisin corrigé avec l'accord du chef : le PDF
   déclarait la langue du navigateur (`en-GB`) pour un texte français ; il déclare maintenant `fr-FR`
   (`CERTIFICATE_LANG`, test `certificate.test.ts`). Traduction de l'attestation : dettes.md.
+
+## 10/12 · Chef d'orchestre : langue de la Console et de l'attestation
+
+- **La Console reste en français** dans l'interface anglaise : c'est l'outil interne de l'équipe plateforme, aucun
+  client ne la voit. Ses 120 valeurs françaises de `en.json` passent en P3 de l'audit `audit-en-json-2026-12-10.md`.
+  Réversible : la traduction est prête à être faite si le propriétaire le souhaite.
+- **Traduction de l'attestation du Centre (ATT-01) suspendue** : la langue du navigateur est écartée pour un document
+  officiel. Le choix entre un réglage « Langue du centre » (option A) et la langue des démos de la formation
+  (option B) est posé au propriétaire.
