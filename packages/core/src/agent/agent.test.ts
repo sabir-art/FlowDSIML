@@ -6,6 +6,7 @@ import {
   declaredNames,
   effectiveLevels,
   effectiveMode,
+  isAgentLevel,
   levelAllowed,
   levelCap,
   LEVELS,
@@ -101,6 +102,10 @@ describe('effort', () => {
     expect(levelCap('deep', 'fast')).toBe('fast');
     expect(levelCap('deep', null)).toBe('deep');
     expect(levelAllowed('deep', 'balanced')).toBe(false);
+  });
+  it('isAgentLevel : seuls les trois niveaux', () => {
+    for (const l of ['fast', 'balanced', 'deep']) expect(isAgentLevel(l)).toBe(true);
+    for (const v of ['high', '', 'Fast', null, undefined, 2, {}]) expect(isAgentLevel(v)).toBe(false);
   });
 });
 
