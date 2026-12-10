@@ -7881,7 +7881,7 @@
         "confirm": "Delete voice-over",
         "item": "Step {{n}} · {{text}}",
         "itemBare": "Step {{n}}",
-        "body": "The scripts are kept: only the audio is removed, with its generated subtitles.",
+        "body": "The scripts are kept: only the audio is removed. Without audio, subtitles are no longer shown.",
         "undo": "You can restore it with “Undo” for 30 days, at no extra cost.",
         "quota": "Seconds already used this month aren’t given back."
       }
