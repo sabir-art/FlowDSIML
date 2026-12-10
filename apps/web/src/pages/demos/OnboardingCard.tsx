@@ -35,7 +35,8 @@ import { MODULE_TOUR, loadTours } from '../../help/tours';
 import { EXTENSION_URL } from '../../lib/env';
 import { modalOnTop } from '../../lib/modalOnTop';
 
-const STEPS = ['brand', 'extension', 'capture', 'pii', 'publish', 'invite', 'distribute'] as const;
+// ONB-02 §6 : la première démo d'abord, la personnalisation ensuite (l'ordre donne la « Prochaine étape »)
+const STEPS = ['capture', 'pii', 'publish', 'extension', 'brand', 'invite', 'distribute'] as const;
 type Step = (typeof STEPS)[number];
 const EDITOR_STEPS: Step[] = ['capture', 'pii', 'publish'];
 const ICONS: Record<Step, LucideIcon> = {
@@ -305,7 +306,8 @@ export function OnboardingPanel({
       case 'extension':
         return { label: t('onb.a.extension'), go: (el) => help?.openArticle('creer-demo-extension', el) };
       case 'capture':
-        return { label: t('onb.a.capture'), go: onCapture };
+        // ONB-02 §6 : sans extension disponible, « Créer une démo » (ouvre « Nouvelle démo »)
+        return { label: t(EXTENSION_URL ? 'onb.a.capture' : 'onb.a.create'), go: onCapture };
       case 'pii':
         return { label: t('onb.a.pii'), go: (el) => void howTo(el), play: true };
       case 'publish': {
