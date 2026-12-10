@@ -67,6 +67,8 @@ const fontName = (theme: { fontFamily: string; fontUrl: string | null }) => {
   const i = FONTS.indexOf(theme.fontFamily);
   return i >= 0 ? (core.THEME_FONTS[i] ?? theme.fontFamily) : theme.fontFamily;
 };
+/** Nom d'une police de la médiathèque dans la carte : sans l'extension du fichier (recette UX) ; vide → libellé. */
+const fontLabel = (name: string) => name.replace(/\.(woff2?|ttf|otf)$/i, '').trim() || 'media';
 const intIn = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max;
 
 export function planTheme(input: Patch, snap: EditSnapshot): EditResult {
@@ -139,7 +141,7 @@ export function planTheme(input: Patch, snap: EditSnapshot): EditResult {
   const fontWas = () => {
     if (!shown.fontUrl) return fontName(shown);
     const f = (snap.fonts ?? []).find((x) => snap.publicUrl?.(x.path) === shown.fontUrl);
-    return f ? f.name : 'media';
+    return f ? fontLabel(f.name) : 'media';
   };
   if (input.font !== undefined) {
     const i = core.THEME_FONTS.indexOf(input.font as (typeof core.THEME_FONTS)[number]);
@@ -158,7 +160,7 @@ export function planTheme(input: Patch, snap: EditSnapshot): EditResult {
       // Même réglage que l'onglet Design : la police importée sous le nom CUSTOM_FONT
       next.fontUrl = url;
       next.fontFamily = `'${CUSTOM_FONT}', system-ui, sans-serif`;
-      line('font', fontWas(), f.name);
+      line('font', fontWas(), fontLabel(f.name));
     }
   }
 
