@@ -1,5 +1,7 @@
 # AGENT-01 · Confirmations C, quiz, voix et thème (A3d, A4)
 
+Mise à jour du 10/12 : suppression de la voix off et du quiz entier (§1), champs de `set_theme` (§3.4), `set_player_settings` (§3.5).
+
 Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/confirmations.html`. Captures : `confirmations-clair.png`, `confirmations-sombre.png`. Données fictives.
 
 Ce document complète AGENT-01 §1.1, §1.4, §2.2 et §2.7, sans rien en changer. La carte d'actions garde le dessin livré en A3a et A3b.
@@ -16,7 +18,9 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 | Action | Tuile | Titre | Corps | Bouton |
 | --- | --- | --- | --- | --- |
 | Supprimer des étapes | `trash-2`, danger | « Supprimer 3 étapes ? » | La liste des étapes (« Étape 4 · Paramètres »), puis « Vous pourrez les rétablir avec « Annuler » pendant 30 jours. » | « Supprimer 3 étapes », bouton danger |
-| Supprimer une question ou un quiz | `trash-2`, danger | « Supprimer la question 3 ? » | « Les 12 participations au quiz déjà reçues sont gardées. » Le nombre (participations au quiz de la démo, toutes questions confondues) est toujours dit, même 0. | « Supprimer la question » |
+| Supprimer une question | `trash-2`, danger | « Supprimer la question 3 ? » | « Les 12 participations au quiz déjà reçues sont gardées. » Le nombre (participations au quiz de la démo, toutes questions confondues) est toujours dit, même 0. | « Supprimer la question » |
+| Supprimer la voix off | `trash-2`, danger | « Supprimer la voix off de l’étape 3 ? » ou « … de 5 étapes ? » | « Les scripts sont gardés : seul l’audio est retiré, avec ses sous-titres générés. » Puis « Vous pourrez le rétablir avec « Annuler » pendant 30 jours, sans nouveau décompte. » Puis, en atténué : « Les secondes déjà utilisées ce mois-ci ne sont pas rendues. » | « Supprimer la voix off », bouton danger |
+| Supprimer le quiz entier | `trash-2`, danger | « Supprimer le quiz ? » | « Ses 8 questions seront supprimées. » Puis le nombre de participations, **toujours dit** : « Les 12 participations déjà reçues sont gardées, avec les attestations déjà délivrées. » (1 : « La participation déjà reçue est gardée… » ; 0 : « Aucune participation n’a encore été reçue. »). Puis « Vous pourrez le rétablir avec « Annuler » pendant 30 jours. » Si la démo est un module d'au moins une formation, ajouter : « Cette démo est un module de 2 formations : sans quiz, leur validation changera. » | « Supprimer le quiz », bouton danger |
 | Supprimer des bulles | `trash-2`, danger | « Supprimer 2 bulles ? » | La liste (« Étape 1 · Bulle 2 »), puis « Vous pourrez les rétablir avec « Annuler ». » (une bulle : « la rétablir ») | « Supprimer 2 bulles » |
 | Publier | — | **Pas de fenêtre propre à l'agent** (décision du 09/12, recette C2). L'agent ouvre directement le dialogue de publication de l'éditeur, qui fait office de confirmation C : « À compléter » (résultat de « Vérifier »), zones floutées, cases à cocher, mot de passe. Le résumé des différences avec la version en ligne y sera ajouté quand il existera (dette). | Celui du dialogue : « Publier en public », etc. |
 | Dépublier | `rocket` | « Dépublier « Démo CRM » ? » | « Le lien affichera « Démo indisponible » jusqu’à la prochaine publication. » | « Dépublier » |
@@ -28,6 +32,10 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 - **Annuler** ferme la fenêtre. La ligne de la carte devient « Annulée par vous », en gris. La note dit ce qui n'a pas eu lieu (« Rien n’a été publié. ») et la carte n'a pas de « Tout annuler ».
 - **Échap** et la croix équivalent à Annuler. Le focus revient au champ du composeur.
 - Le focus s'ouvre sur **Annuler**, et non sur le bouton principal. Seul le mot de passe fait exception : le focus va dans le champ.
+
+**Voix off supprimée : récupérable** (décision du 10/12). La suppression est douce, comme pour les étapes : l'audio et ses sous-titres restent stockés 30 jours, et « Annuler » (carte, Ctrl + Z, « Tout annuler ») les remet sans rien décompter. Le script n'est jamais supprimé par cette action ; le vider est une modification de texte (M).
+
+Libellés de ligne (règle C3) : « Supprimer la voix off · 5 étapes » → « Voix off supprimée · 5 étapes » ; « Supprimer le quiz » → « Quiz supprimé ».
 
 ## 2. Mot de passe tapé par la personne
 
@@ -75,6 +83,45 @@ Domaines autorisés, texte de la fenêtre : « Seules les personnes qui confirme
 - Voix off réglée (lecteur audio Bulle ou Orbe, sous-titres, affichage et place de l'orbe) : « Lecteur audio : Bulle → Orbe », en texte, avant barré → après.
 - Le thème de l'espace et les autres démos restent hors de portée (X, §1.0).
 
+### 3.4 Ce que `set_theme` peut changer (décision du 10/12)
+
+Tout est classe M, appliqué à **cette démo** seulement, et réversible. Le thème de l'espace et les autres démos restent X (§1.0).
+
+| Champ | L'agent peut | Limites |
+| --- | --- | --- |
+| Couleurs : principale, points d'intérêt, fond, surface (bulles), texte, texte sur la couleur principale | Oui, les 6 | Contrôle de contraste avant d'appliquer (ci-dessous). |
+| Police | Oui | Une des 7 polices de l'onglet Design (`FONTS`), ou la police **déjà importée** dans la médiathèque de l'espace. Importer une police : explique seulement (§3.2). |
+| Arrondi des bulles | Oui, 0 à 32 px | Carte : mini-aperçu (§3.3). |
+| Arrondi des boutons | Oui, 0 à 32 px, ou « Pilule » | Carte : « Boutons : Pilule → 8 px ». |
+| Fond dégradé | Oui, activé ou non | Carte : « Fond : uni → dégradé ». |
+| Cadre du navigateur | Oui : style (clair, sombre, minimal, aucun), barre d'adresse, adresse affichée, onglets et titre d'onglet, boutons de fenêtre, cadre de téléphone | L'adresse est un texte saisi, montré en clair dans la carte ; l'agent ne reprend jamais l'adresse réelle d'une capture. |
+| Logo | Oui, une image **déjà** dans la médiathèque | Importer un fichier : explique seulement. |
+| Mention « Créé avec TutoClick » | Non : explique seulement | Elle dépend de l'offre de l'espace. |
+
+**Contraste avant d'appliquer.** Le client vérifie trois paires sur la valeur demandée :
+- texte sur surface : 4,5:1 ;
+- texte sur la couleur principale : 4,5:1 ;
+- points d'intérêt sur le fond : 3:1.
+
+Si une paire échoue, l'agent n'applique pas la couleur demandée telle quelle. Il applique la plus proche qui passe (même teinte, assombrie ou éclaircie, la règle `darkenToContrast` de l'onglet Design), et la carte le dit dans « Détails » : « Couleur demandée #F5A3C7 : contraste 1,9:1 avec le texte des boutons. Appliquée : #B3195F (4,6:1). » La personne garde la main : elle peut poser la couleur exacte elle-même dans **Design**, qui l'avertit déjà.
+
+### 3.5 `set_player_settings` : ce qui est couvert
+
+La ligne « Réglages » du §1.3 est trop vague. Liste fermée, toute en M :
+- langue de la démo (celle du lecteur ; ce n'est pas une traduction des textes, qui reste l'outil Traduction, C) ;
+- lecture automatique, et son délai par étape ;
+- barre de progression affichée ou non ;
+- curseurs affichés ou masqués ;
+- checklist : affichée ou non, titre, position.
+
+Hors de `set_player_settings` :
+- lecteur audio, sous-titres et orbe : déjà dans `set_voice_settings` ;
+- chapitres, glossaire, variables, formulaire : contenu de la démo (§1.2), avec leurs propres règles ;
+- jeu de données : explique seulement (il peut contenir des données personnelles, grille critère 3) ;
+- notes du présentateur : texte, classe M, par l'outil des textes.
+
+Carte : un réglage par ligne de « Détails », en texte, avant barré → après (« Lecture automatique : non → 5 s par étape »).
+
 ## 4. Textes EN (britannique)
 
-« Delete 3 steps? » · « You can restore them with “Undo” for 30 days. » · « Publish “Demo CRM”? » · « 2 items to check » · « People who have the link will see this version straight away. » · « Protect the demo with a password? » · « Access will change to “With a password”. Type it yourself: the assistant cannot see it and does not keep it. » · « Password » · « At least 8 characters. » · « Save password » · « Generate the voice-over for 5 steps? » · « About 40 s of synthetic voice » · « Left this month: 12 min 30 s » · « About 40 s needed, 25 s left this month. » · « The workspace owner can raise the quota. » · « Generate · about 40 s » · « 38 s of voice generated » · « To confirm » · « Confirm… » · « In progress » · « Cancelled by you » · « Nothing was published. » · « Failed » · « Nothing was counted. » · « Listen to step 1 » · « Correct answer »
+« Delete 3 steps? » · « You can restore them with “Undo” for 30 days. » · « Publish “Demo CRM”? » · « 2 items to check » · « People who have the link will see this version straight away. » · « Protect the demo with a password? » · « Access will change to “With a password”. Type it yourself: the assistant cannot see it and does not keep it. » · « Password » · « At least 8 characters. » · « Save password » · « Generate the voice-over for 5 steps? » · « About 40 s of synthetic voice » · « Left this month: 12 min 30 s » · « About 40 s needed, 25 s left this month. » · « The workspace owner can raise the quota. » · « Generate · about 40 s » · « 38 s of voice generated » · « To confirm » · « Confirm… » · « In progress » · « Cancelled by you » · « Nothing was published. » · « Failed » · « Nothing was counted. » · « Listen to step 1 » · « Correct answer » · « Delete the voice-over for step 3? » · « Delete the voice-over for 5 steps? » · « The scripts are kept: only the audio is removed, with its generated subtitles. » · « You can restore it with “Undo” for 30 days, at no extra cost. » · « Seconds already used this month aren’t given back. » · « Delete voice-over » · « Voice-over deleted · 5 steps » · « Delete the quiz? » · « Its 8 questions will be deleted. » · « The 12 responses already received are kept, along with certificates already issued. » · « The response already received is kept, along with certificates already issued. » · « No responses have been received yet. » · « This demo is a module in 2 courses: without a quiz, how they’re completed will change. » · « Delete quiz » · « Quiz deleted » · « Requested colour #F5A3C7: contrast 1.9:1 with the button text. Applied: #B3195F (4.6:1). »
