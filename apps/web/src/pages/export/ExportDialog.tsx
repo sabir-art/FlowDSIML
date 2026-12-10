@@ -151,16 +151,18 @@ export function ExportDialog({
   // Venue de Partager : le titre prend le focus dès qu'il est rendu (les lecteurs d'écran l'annoncent)
   // (le titre change avec l'état : options, erreur, export en cours ; on ne reprend jamais le focus
   // d'un contrôle que la personne utilise)
-  const titled = useRef<HTMLElement | null>(null);
+  // (recette UX de l'export MP4 : le même titre peut rester d'un état à l'autre, « Réessayer l'export » ramène
+  // « Vidéo prête » ; un changement d'état compte donc comme un nouveau titre)
+  const titled = useRef<{ el: HTMLElement; kind: Phase['kind'] } | null>(null);
   useEffect(() => {
     if (!onBack) return;
     const d = ref.current;
     const h = d?.querySelector<HTMLElement>('h2');
-    if (!d || !h || h === titled.current) return;
+    if (!d || !h || (h === titled.current?.el && phase.kind === titled.current.kind)) return;
     const active = document.activeElement;
-    const free = !active || active === document.body || active === d || active === titled.current;
+    const free = !active || active === document.body || active === d || active === titled.current?.el;
     const first = titled.current === null;
-    titled.current = h;
+    titled.current = { el: h, kind: phase.kind };
     if (!first && !free) return;
     h.tabIndex = -1;
     h.focus();
