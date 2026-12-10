@@ -47,6 +47,16 @@
 - **Nom du fichier** : inchangé, ou « attestation-… » / « certificate-… » selon la langue (au choix du dev, sans incidence UX).
 - Les noms propres (espace, apprenant, formation, modules) ne sont jamais traduits.
 
+## 2 bis. Attestation sur plusieurs pages (principe validé par le chef le 10/12)
+
+Au-delà de ce que la page 1 peut contenir (environ 9 ou 10 modules à titres longs), l'attestation continue sur une page de plus. Il en faut autant que nécessaire, en pratique 2.
+- **Page 1** : en-tête (logo, espace, « Centre de formation »), bandeau, titre, phrase, puis le tableau jusqu'au bas de la zone utile.
+- **Pages suivantes** : le **rappel** « Attestation de suivi · {{learner}} (suite) » en 9 pt, en couleur secondaire, en haut, puis la **ligne d'en-tête du tableau répétée** (Module · Statut · Quiz), puis la suite du tableau. Le bandeau, le titre et la phrase ne sont pas répétés.
+- **Dernière page seulement** : signature « Pour {{workspace}} », date de génération, numéro, mention légale et pied.
+- **Coupure** : jamais une ligne de module coupée en deux. Au moins 2 lignes du tableau passent sur la dernière page avec le bloc de signature, pour qu'il ne reste pas seul.
+- **Pagination** en bas de **chaque** page : « Page 1 / 2 » / « Page 1 of 2 ». Avec une seule page : « Page 1 / 1 » / « Page 1 of 1 », comme aujourd'hui.
+- **PDF balisé** : un seul `h1` (page 1). Le tableau reste un seul tableau logique, avec son en-tête marqué comme en-tête répété. L'ordre de lecture va de la page 1 à la dernière.
+
 ## 3. Textes
 
 | Élément | FR | EN |
@@ -64,7 +74,8 @@
 | Numéro | Attestation n° {{id}} | Certificate no. {{id}} |
 | Mention légale | Attestation de suivi, non certifiante. Elle indique que les modules ont été suivis et validés en ligne ; elle ne vaut ni diplôme, ni certification, ni habilitation. | Certificate of completion, non-accredited. It shows that the modules were completed and passed online. It is not a diploma, a certification or a qualification. |
 | Pied | {{workspace}} · centre de formation | {{workspace}} · training centre |
-| Pagination | Page 1 / 1 | Page 1 of 1 |
+| Pagination | Page {{n}} / {{total}} | Page {{n}} of {{total}} |
+| Rappel en haut des pages suivantes | Attestation de suivi · {{learner}} (suite) | Certificate of completion · {{learner}} (continued) |
 
 Le bouton qui télécharge l'attestation, dans le Centre, garde ses libellés actuels (i18n du lecteur, déjà en FR et EN).
 
@@ -78,6 +89,9 @@ Faux Supabase et données fictives (Acme, apprenant « Camille Durand », format
 - [ ] La page du Centre et son attestation sont **toujours** dans la même langue, quel que soit le navigateur.
 - [ ] Quiz : « 85 % » en français, « 85% » en anglais. Sans note : « — ».
 - [ ] Noms longs (formation de plus de 80 caractères, 12 modules) : retour à la ligne propre dans les deux langues, et l'anglais ne déborde pas plus que le français.
+- [ ] **2 pages** (12 modules à titres longs) : le tableau continue sur la page 2 ; en haut de la page 2, le rappel « Attestation de suivi · Camille Durand (suite) » / « Certificate of completion · Camille Durand (continued) » et l'en-tête du tableau répété ; aucune ligne coupée ; signature, mention et pied seulement en bas de la page 2, avec au moins 2 lignes de tableau au-dessus ; « Page 1 / 2 » et « Page 2 / 2 » (« Page 1 of 2 », « Page 2 of 2 »).
+- [ ] **Limite** : 9 modules courts sur 1 page (« Page 1 / 1 ») ; le module qui ne tient plus fait passer la fin sur la page 2, jamais une page 2 avec la signature seule.
+- [ ] Lecteur d'écran sur l'attestation de 2 pages : un seul titre de niveau 1, et le tableau est lu d'un seul tenant.
 - [ ] Date de validation absente : la phrase s'arrête après « … ses modules. » ou « … all of its modules. ».
 - [ ] PDF balisé : le h1, le paragraphe et le tableau sont lus dans la bonne langue par un lecteur d'écran (NVDA ou VoiceOver, par échantillon).
 - [ ] Impression en noir et blanc : inchangée.
