@@ -112,7 +112,6 @@
 /* A11Y-03 : titres qui reçoivent le focus après un changement d'étape (pas d'anneau, le texte est lu) */
 .p-root .p-tip-title:focus,
 .p-root .p-step-h:focus,
-.p-root .p-title:focus,
 .p-root #p-main:focus {
   outline: none;
   box-shadow: none;

@@ -47,17 +47,6 @@
     --fd-color-border-field: #8c9097;
     border-color: #8c9097;
   }
-  .p-sys .p-gate-err {
-    color: #ff9db5;
-  }
-  .p-sys .p-gate-foot {
-    color: #a9b3bf;
-  }
-  /* Pastille de l'espace : mêmes couleurs que dans la démo en thème sombre */
-  .p-sys .p-ws {
-    color: var(--p-text);
-    box-shadow: inset 0 0 0 1px #272e37;
-  }
 }
 .p-sys-card {
   align-items: center;

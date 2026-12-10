@@ -236,3 +236,10 @@
   margin: 0;
   font-size: 13px;
 }
+/* LECT-01 §7 : pastille de l'espace dans la porte en sombre, mêmes couleurs que dans la démo en thème sombre */
+@media (prefers-color-scheme: dark) {
+  .p-sys .p-ws {
+    color: var(--p-text);
+    box-shadow: inset 0 0 0 1px #272e37;
+  }
+}

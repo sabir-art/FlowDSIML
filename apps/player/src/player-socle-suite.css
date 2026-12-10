@@ -246,3 +246,8 @@ h1.p-title {
   margin: 0;
   line-height: inherit;
 }
+/* LECT-01 §3 : le titre de la démo reçoit le focus après la porte (pas d'anneau, le texte est lu) */
+.p-root .p-title:focus {
+  outline: none;
+  box-shadow: none;
+}
