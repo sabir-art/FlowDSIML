@@ -6,6 +6,12 @@ import { fileName } from '@flowdsiml/exports/model';
 import { planCertificate } from '@flowdsiml/exports/layout';
 import type { CertificateInfo } from './api';
 
+/**
+ * Langue déclarée par le PDF : celle de son texte, écrit en français (attestation non traduite, dettes.md). Jamais
+ * la langue du navigateur : un lecteur d'écran lirait sinon le français avec une voix anglaise.
+ */
+export const CERTIFICATE_LANG = 'fr-FR';
+
 async function logoPng(url: string | null) {
   if (!url) return null;
   try {
@@ -38,7 +44,6 @@ async function logoPng(url: string | null) {
 
 export async function downloadCertificate(
   info: Required<Omit<CertificateInfo, 'error'>>,
-  lang: string,
   logoUrl: string | null,
 ) {
   const pdf = await import('@flowdsiml/exports/pdf-tagged');
@@ -60,7 +65,7 @@ export async function downloadCertificate(
     fonts,
     orientation: 'portrait',
     title: `Attestation de suivi · ${info.path}`,
-    lang,
+    lang: CERTIFICATE_LANG,
     author: info.workspace,
     logo: await logoPng(logoUrl),
   });

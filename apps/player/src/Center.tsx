@@ -879,7 +879,6 @@ function CertificateButton({
       const { downloadCertificate } = await import('./certificate');
       await downloadCertificate(
         { ...info, validatedAt: info.validatedAt ?? null } as Parameters<typeof downloadCertificate>[0],
-        navigator.language.startsWith('en') ? 'en-GB' : 'fr-FR',
         logoPath ? brandingUrl(logoPath) : null,
       );
       setState('idle');
