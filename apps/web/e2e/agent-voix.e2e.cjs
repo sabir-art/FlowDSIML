@@ -268,7 +268,9 @@ function script(body) {
   const delFocus = await page.evaluate(() => document.activeElement?.textContent?.trim());
   const delBtn = del.getByRole('button', { name: 'Supprimer la voix off', exact: true });
   ok(
-    delBody.includes('Les scripts sont gardés : seul l’audio est retiré, avec ses sous-titres générés.') &&
+    delBody.includes(
+      'Les scripts sont gardés : seul l’audio est retiré. Sans audio, les sous-titres ne s’affichent plus.',
+    ) &&
       delBody.includes(
         'Vous pourrez le rétablir avec « Annuler » pendant 30 jours, sans nouveau décompte.',
       ) &&
