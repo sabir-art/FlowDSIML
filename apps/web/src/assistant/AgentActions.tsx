@@ -213,6 +213,26 @@ const COLOR_FIELDS = new Set<PreviewLine['field']>([
   'textColor',
   'onPrimary',
 ]);
+/** Réglages du thème et du lecteur écrits en texte : avant → après sur une ligne (§3.3, recette UX). */
+const INLINE = new Set<PreviewLine['field']>([
+  'font',
+  'buttonRadius',
+  'gradient',
+  'frameStyle',
+  'addressBar',
+  'address',
+  'tabs',
+  'tabTitle',
+  'windowButtons',
+  'phone',
+  'logo',
+  'language',
+  'autoplay',
+  'progress',
+  'checklist',
+  'checklistTitle',
+  'checklistPosition',
+]);
 /** Réglages oui / non (cadre du navigateur). */
 const BOOLS = new Set<PreviewLine['field']>([
   'addressBar',
@@ -310,9 +330,11 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
     );
   }
   const color = COLOR_FIELDS.has(line.field);
-  if (color || line.field === 'radius') {
+  if (color || line.field === 'radius' || INLINE.has(line.field)) {
     const shown = (v: string) =>
-      color ? (
+      INLINE.has(line.field) ? (
+        value(v)
+      ) : color ? (
         <>
           <span className="ai-ag-chip" style={{ '--c': v } as CSSProperties} aria-hidden="true" />
           {v}
