@@ -2337,3 +2337,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   que sur 2 ou 3 niveaux, leurs sous-schémas ayant leurs propres cas ; la démo entière avec un jeu réduit de 9
   mutations. Le fichier passe ainsi de 4,2 Mo à 1 Mo (19 371 cas). Les chaînes de plus de 200 caractères y sont
   résumées par leur longueur. Les deux fichiers d'instantané sont exclus de Prettier (une ligne par cas).
+
+## 10/12 · ONB-02, première démo sans extension
+
+- « Extension disponible » = adresse du store réglée **ou** extension déjà détectée (`extension_seen_at`) : c'est la
+  condition qui affichait « Bientôt disponible » (spec §1). Si l'extension répond pendant l'étape 4, l'étape bascule
+  seule sur la vue de l'extension.
+- Ligne « La capture se fait sur un ordinateur… » (§3) : composant commun `Alert` (info) de `packages/ui`. Les classes
+  `alert alert-info` ne sont stylées que dans les zones `.mk`, pas dans l'assistant.
+- Carte « Prise en main » (§6) : l'étape « Installer l'extension » en « Bientôt » reste en fin de liste, comme le
+  prévoit L26 ; seul l'ordre des étapes actives change. Le bouton « Créer une démo » dépend de l'adresse du store
+  seulement (la carte ne connaît pas la détection de l'extension).
+- « Partir d'un modèle » arrive sur Démos avec `?new=modeles`, qui ouvre directement les modèles.
