@@ -337,6 +337,62 @@ export const trackBatch = {
   ],
 };
 
+// ─── Entrées de base de chaque schéma exporté ───────────────────────────────
+
+const steps = fullManifest.steps as Record<string, unknown>[];
+const step0 = steps[0] as Record<string, unknown> & { options: Record<string, unknown>; hotspots: unknown[] };
+const opts = step0.options as Record<string, unknown> & {
+  choices: { action: unknown }[];
+  rules: { when: Record<string, unknown> }[];
+};
+const ds = fullManifest.dataset;
+const quiz = fullManifest.quiz;
+
+/** Entrées de base de chaque schéma exporté (tirées de la démo complète). */
+export const SCHEMA_BASES: Record<string, unknown[]> = {
+  rectSchema: [{ x: 0, y: 0.5, w: 1, h: 0.25 }],
+  maskSchema: (step0.blurs as unknown[]).slice(),
+  placementSchema: ['top'],
+  hotspotActionSchema: step0.hotspots.map((h) => (h as { action: unknown }).action),
+  ctaSchema: [step0.cta, { label: 'x', url: 'http://ko.example' }],
+  hotspotSchema: step0.hotspots,
+  zoomSchema: [step0.zoom],
+  imageRefSchema: [step0.image],
+  choiceActionSchema: opts.choices.map((c) => c.action),
+  choiceSchema: opts.choices,
+  condSchema: [{ source: 'var', key: 'role', stepId: 's1', op: 'contains', value: 'rh' }],
+  ruleSchema: opts.rules,
+  branchSchema: [opts.branch],
+  imageLayerSchema: opts.images as unknown[],
+  stepOptionsSchema: [opts, (steps[1] as { options: unknown }).options],
+  beforeAfterSchema: [(steps[3] as { beforeAfter: unknown }).beforeAfter],
+  glossaryTermSchema: fullManifest.glossary,
+  htmlStyleSchema: [(html.ops[1] as { value: unknown }).value],
+  htmlChartSchema: [(html.ops[2] as { value: unknown }).value],
+  htmlOpSchema: html.ops,
+  htmlStepSchema: [html],
+  sandboxSchema: [fullManifest.sandbox],
+  voiceSchema: [step0.voice],
+  voiceSettingsSchema: [fullManifest.voice],
+  freeSpotlightSchema: [fullManifest.spotlight],
+  stepSchema: steps,
+  quizQuestionSchema: quiz.questions,
+  quizSchema: [quiz],
+  chapterSchema: fullManifest.chapters,
+  frameSchema: [fullManifest.theme.frame],
+  themeSchema: [fullManifest.theme],
+  variableSchema: fullManifest.variables,
+  formFieldSchema: fullManifest.forms[0]?.fields ?? [],
+  formSchema: fullManifest.forms,
+  datasetBindingSchema: ds.bindings,
+  datasetSchema: [ds],
+  manifestSchema: [fullManifest, minimalManifest],
+  eventTypeSchema: ['guide_done'],
+  trackEventSchema: trackBatch.events,
+  trackBatchSchema: [trackBatch],
+  videoSchema: [(steps[4] as { video: unknown }).video],
+};
+
 // ─── Mutations ───────────────────────────────────────────────────────────────
 
 /** Valeurs posées à la place d'un champ (repère `$absent` : champ retiré). */
@@ -411,11 +467,12 @@ export function mutate(root: unknown, path: Path, replacement: unknown): unknown
 export function casesFor(
   base: unknown,
   mutations: Record<string, unknown> = MUTATIONS,
+  maxDepth = Infinity,
 ): { id: string; input: unknown }[] {
   const cases: { id: string; input: unknown }[] = [{ id: 'base', input: clone(base) }];
   for (const raw of [undefined, null, {}, [], 'x', 1])
     cases.push({ id: `raw:${JSON.stringify(raw) ?? 'undefined'}`, input: raw });
-  for (const path of pathsOf(base))
+  for (const path of pathsOf(base).filter((p) => p.length <= maxDepth))
     for (const [name, value] of Object.entries(mutations))
       cases.push({ id: `${path.join('.')}=${name}`, input: mutate(base, path, value) });
   return cases;

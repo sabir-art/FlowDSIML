@@ -15,3 +15,5 @@ packages/orb/src/engine.js
 supabase/functions/_shared/ai/help-kb.*.json
 # Registre de l'assistant agent pour l'Edge Function : généré par packages/core (serverExport.test.ts)
 supabase/functions/_shared/ai/agent-tools.json
+# Instantanés du manifeste : écrits par le test (corpusSnapshot.test.ts), une ligne par cas
+packages/manifest/src/testing/*.snap.json

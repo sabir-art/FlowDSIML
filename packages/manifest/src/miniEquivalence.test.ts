@@ -8,71 +8,7 @@ import * as zClassic from 'zod';
 import * as zMini from 'zod/mini';
 import * as classic from './classic/index';
 import * as mini from './index';
-import {
-  casesFor,
-  clone,
-  fullManifest,
-  minimalManifest,
-  MUTATIONS,
-  MUTATIONS_LIGHT,
-  trackBatch,
-} from './testing/corpus';
-
-// ─── Entrées de base de chaque schéma exporté ───────────────────────────────
-
-const steps = fullManifest.steps as Record<string, unknown>[];
-const step0 = steps[0] as Record<string, unknown> & { options: Record<string, unknown>; hotspots: unknown[] };
-const opts = step0.options as Record<string, unknown> & {
-  choices: { action: unknown }[];
-  rules: { when: Record<string, unknown> }[];
-};
-const html = (steps[2] as { html: Record<string, unknown> & { ops: unknown[] } }).html;
-const ds = fullManifest.dataset;
-const quiz = fullManifest.quiz;
-
-const BASES: Record<string, unknown[]> = {
-  rectSchema: [{ x: 0, y: 0.5, w: 1, h: 0.25 }],
-  maskSchema: (step0.blurs as unknown[]).slice(),
-  placementSchema: ['top'],
-  hotspotActionSchema: step0.hotspots.map((h) => (h as { action: unknown }).action),
-  ctaSchema: [step0.cta, { label: 'x', url: 'http://ko.example' }],
-  hotspotSchema: step0.hotspots,
-  zoomSchema: [step0.zoom],
-  imageRefSchema: [step0.image],
-  choiceActionSchema: opts.choices.map((c) => c.action),
-  choiceSchema: opts.choices,
-  condSchema: [{ source: 'var', key: 'role', stepId: 's1', op: 'contains', value: 'rh' }],
-  ruleSchema: opts.rules,
-  branchSchema: [opts.branch],
-  imageLayerSchema: opts.images as unknown[],
-  stepOptionsSchema: [opts, (steps[1] as { options: unknown }).options],
-  beforeAfterSchema: [(steps[3] as { beforeAfter: unknown }).beforeAfter],
-  glossaryTermSchema: fullManifest.glossary,
-  htmlStyleSchema: [(html.ops[1] as { value: unknown }).value],
-  htmlChartSchema: [(html.ops[2] as { value: unknown }).value],
-  htmlOpSchema: html.ops,
-  htmlStepSchema: [html],
-  sandboxSchema: [fullManifest.sandbox],
-  voiceSchema: [step0.voice],
-  voiceSettingsSchema: [fullManifest.voice],
-  freeSpotlightSchema: [fullManifest.spotlight],
-  stepSchema: steps,
-  quizQuestionSchema: quiz.questions,
-  quizSchema: [quiz],
-  chapterSchema: fullManifest.chapters,
-  frameSchema: [fullManifest.theme.frame],
-  themeSchema: [fullManifest.theme],
-  variableSchema: fullManifest.variables,
-  formFieldSchema: fullManifest.forms[0]?.fields ?? [],
-  formSchema: fullManifest.forms,
-  datasetBindingSchema: ds.bindings,
-  datasetSchema: [ds],
-  manifestSchema: [fullManifest, minimalManifest],
-  eventTypeSchema: ['guide_done'],
-  trackEventSchema: trackBatch.events,
-  trackBatchSchema: [trackBatch],
-  videoSchema: [(steps[4] as { video: unknown }).video],
-};
+import { casesFor, clone, MUTATIONS, MUTATIONS_LIGHT, SCHEMA_BASES as BASES } from './testing/corpus';
 
 type Parser = { safeParse: (v: unknown) => { success: boolean; data?: unknown } };
 const isParser = (v: unknown): v is Parser =>
