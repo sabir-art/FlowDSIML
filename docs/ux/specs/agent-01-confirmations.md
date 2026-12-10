@@ -111,7 +111,6 @@ La ligne « Réglages » du §1.3 est trop vague. Liste fermée, toute en M :
 - langue de la démo (celle du lecteur ; ce n'est pas une traduction des textes, qui reste l'outil Traduction, C) ;
 - lecture automatique, et son délai par étape ;
 - barre de progression affichée ou non ;
-- curseurs affichés ou masqués ;
 - checklist : affichée ou non, titre, position.
 
 Hors de `set_player_settings` :
@@ -119,8 +118,11 @@ Hors de `set_player_settings` :
 - chapitres, glossaire, variables, formulaire : contenu de la démo (§1.2), avec leurs propres règles ;
 - jeu de données : explique seulement (il peut contenir des données personnelles, grille critère 3) ;
 - notes du présentateur : texte, classe M, par l'outil des textes.
+- curseurs des autres membres : préférence de ce navigateur, pas un réglage de la démo (retiré le 10/12).
 
 Carte : un réglage par ligne de « Détails », en texte, avant barré → après (« Lecture automatique : non → 5 s par étape »).
+
+**Recette du 10/12 (636345b9..65ae8bd2)** : libellés retenus pour « Détails » : « Couleur principale », « Couleur des points d’intérêt », « Couleur du fond », « Couleur des bulles », « Couleur du texte », « Texte des boutons », « Police », « Arrondi des bulles », « Boutons », « Fond », « Cadre », « Adresse affichée », « Logo » ; côté lecteur, cible « Lecteur de la démo », libellé « Lecteur réglé », « Langue du lecteur », « Lecture automatique », « Checklist », « Position de la checklist ». Toute valeur texte s'écrit sur une ligne, avant barré → après, comme les couleurs (« Police : Plus Jakarta Sans → Georgia »). Une valeur absente s'écrit « aucune » / « aucun ».
 
 ## 4. Textes EN (britannique)
 
