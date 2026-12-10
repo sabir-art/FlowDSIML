@@ -2,6 +2,7 @@
  * L15-06 : mise en page des PDF en blocs positionnés (millimètres). Le même plan sert au rendu
  * jsPDF et à l'aperçu de la modale : le nombre de pages affiché est donc exact.
  */
+import { intlLocale } from '@flowdsiml/core';
 import type { ExportDemo, ExportStep } from './model';
 
 export type Weight = 'regular' | 'bold' | 'extrabold';
@@ -639,8 +640,9 @@ export interface CertificateData {
   certificateId: string;
 }
 
+// Attestation écrite en français (non traduite, dettes.md) : la date suit la langue de son texte
 const frDate = (iso: string) =>
-  new Intl.DateTimeFormat('fr-FR', {
+  new Intl.DateTimeFormat(intlLocale('fr'), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
