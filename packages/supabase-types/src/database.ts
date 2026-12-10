@@ -4312,6 +4312,22 @@ export type Database = {
           },
         ];
       };
+      voice_orphan_candidates: {
+        Row: {
+          path: string;
+          seen_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          path: string;
+          seen_at?: string;
+        };
+        Update: {
+          path?: string;
+          seen_at?: string;
+        };
+        Relationships: [];
+      };
       webhook_deliveries: {
         Row: {
           attempt: number;
@@ -5164,6 +5180,7 @@ export type Database = {
       unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
       video_options_ok: { Args: { v: Json }; Returns: boolean };
       videos_purge_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
+      voice_orphans_scan: { Args: Record<PropertyKey, never>; Returns: number };
       voice_pub_path: { Args: { p_path: string }; Returns: string };
       webhook_claim_due: {
         Args: { p_limit?: number };
