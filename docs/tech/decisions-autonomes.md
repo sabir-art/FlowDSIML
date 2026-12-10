@@ -2247,3 +2247,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   les couleurs sombres du lecteur : surface `#15191F`, texte `#F3F5F8`, anneau `#CF86A9` (valeurs déjà utilisées par
   la démo en thème sombre). Bordure du champ `#8C9097`, erreur `#FF9DB5`, pied `#A9B3BF`, pastille de l'espace comme
   dans la démo. La porte ne connaît pas le style de la démo avant l'ouverture : seul `prefers-color-scheme` compte.
+
+## 10/12 · Export MP4 : son illisible (nuit du 09/12, décision UX relayée par le chef)
+
+- Le son d'une étape vidéo est relu et décodé une 2e fois si le 1er essai échoue (`decodeSound`,
+  `apps/web/src/pages/export/exportMedia.ts`). Un export annulé n'est pas réessayé.
+- Une étape n'est signalée « muette » que si sa vidéo doit avoir du son (`hasSound` ou `hasVoice` du manifeste, repris
+  en `video.sound` dans `packages/exports`). Une vidéo publiée avant `hasSound` vaut « pas de son » : son échec de
+  décodage reste silencieux, comme avant.
+- Les numéros d'étape de l'encart sont ceux de la démo entière (pas de la plage exportée).
+- « Réessayer l'export » relance l'export avec les mêmes options ; l'encart disparaît si le son est lu.
