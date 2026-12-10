@@ -37,6 +37,7 @@ import { fmt, strings, type Dict } from './i18n';
 import { PasswordGate, SysScreen } from './Gate';
 import { initials, useMedia } from './Player';
 import './center.css';
+import { intlLocale } from '@flowdsiml/core';
 
 type Route = { slug: string; pathId: string | null; params: URLSearchParams };
 type C = Record<string, string>;
@@ -51,7 +52,7 @@ const TAG_CLASS: Record<string, string> = {
 const tagCls = (color: string) => TAG_CLASS[color] ?? 'b';
 
 const frDate = (iso: string) =>
-  new Intl.DateTimeFormat(navigator.language.startsWith('en') ? 'en-GB' : 'fr-FR', {
+  new Intl.DateTimeFormat(intlLocale(navigator.language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
