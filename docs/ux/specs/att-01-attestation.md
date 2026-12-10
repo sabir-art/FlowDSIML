@@ -8,18 +8,33 @@
 
 ## 1. Quelle langue ?
 
-**Constat** (dev-mvp, 146 migrations relues) : aucune langue n'existe en base pour le centre, l'espace, la formation ni la démo. La seule colonne de langue est `profiles.locale` (`fr` ou `en`), qui est la langue de l'interface d'un membre. C'est le constat de `dettes.md`, du 02/12.
+**Constat corrigé** (relevé du dev du 10/12, en lecture seule) :
+- **Aucune langue de centre** : `training_centers` n'a pas de colonne de langue. Son `draft` et son `published` ne contiennent que title, intro, hero, cta, help, brand, privacyUrl, indexable et paths. `workspaces` n'a pas de langue non plus.
+- `open-center` et `issue_certificate` ne renvoient aucune langue.
+- La page du Centre prend aujourd'hui `navigator.language`, la langue du navigateur.
+- **La seule langue qui existe vraiment est celle de chaque démo** : `demos.settings.locale` (`fr` par défaut), publiée dans `manifest.locale`. Une formation peut toutefois mélanger des démos de langues différentes. Ma première version disait à tort qu'aucune démo n'avait de langue.
+- `profiles.locale` (l'administrateur) n'est pas lisible par le lecteur, qui est anonyme. C'est en outre une donnée personnelle.
 
-**Règle de repli, sans migration (recommandée pour ce lot)** : l'attestation prend **la langue dans laquelle l'apprenant voit le Centre**, c'est-à-dire celle que la page du Centre utilise déjà pour ses propres textes (`apps/player/src/Center.tsx` : `navigator.language`, `en*` → anglais, sinon français).
-- C'est cohérent : l'apprenant télécharge un document dans la langue de la page qu'il lit.
-- Il n'y a ni migration ni nouveau réglage, et c'est le même calcul qu'aujourd'hui pour les textes du Centre et ses dates.
-- Limite : deux apprenants d'un même centre peuvent obtenir deux langues différentes. Pour une attestation non certifiante, c'est acceptable.
+**Options** :
 
-**Cible plus tard (hors lot)** : une colonne `training_centers.locale` (`fr`, `en`), réglée dans Centre de formation › Identité (« Langue du centre »). Elle fixerait la langue de la page **et** de l'attestation pour tous les apprenants. C'est une migration, et un nouveau réglage visible.
+| | Option | Pour | Contre |
+|---|---|---|---|
+| a | **Réglage « Langue du centre »** (Français, English) dans Centre de formation › Identité, enregistré dans le brouillon et la version publiée (défaut : français), et renvoyé par `open-center` | Une seule langue, stable et choisie, pour **toute** la page du Centre et l'attestation. Clair pour l'apprenant comme pour le client. | Une migration (`center_draft_valid`) et un nouveau réglage visible |
+| b | Déduire la langue de la formation depuis ses démos (la même pour toutes, sinon le français) | Aucun réglage | Ambigu si les langues sont mélangées. `issue_certificate` doit la renvoyer, donc une modification SQL tout de même. La page du Centre et l'attestation pourraient ne pas suivre la même règle. |
+| c | Langue du navigateur (ma première proposition) | Aucune migration | Une même attestation change de langue selon le navigateur de l'apprenant : à éviter pour un document officiel. **Écartée**, avec le dev. |
 
-**Décision du propriétaire** : **pas nécessaire pour ce lot** (repli sans nouveau réglage, aucun changement de produit visible, en dehors de l'anglais pour les navigateurs anglais). Elle **le serait** pour la colonne « Langue du centre » : un nouveau réglage visible pour les clients.
+**Recommandation UX : l'option a.** C'est la seule qui donne une attestation stable, et elle règle du même coup la langue de la page du Centre (aujourd'hui celle du navigateur). Elle remplace la langue du navigateur pour les textes, les dates et l'attestation du Centre.
 
-À confirmer par le dev : l'attestation est générée dans le lecteur, côté navigateur, depuis `CenterNext.tsx` ou `Center.tsx`. La langue y est donc disponible sans appel serveur.
+**Décision du propriétaire : nécessaire**, car l'option a ajoute un réglage visible pour les clients et fixe la langue de la page publique du Centre. À présenter avec une question simple : « Votre centre de formation est-il en français ou en anglais ? Ce choix fixe la langue de la page et des attestations. »
+
+**Si le propriétaire préfère ne pas ajouter de réglage**, l'option b est le repli. Il faut alors appliquer la même règle à la page du Centre, pour que la page et l'attestation ne divergent jamais.
+
+**Écran (option a)** : dans Centre de formation › Identité, sous « Titre », un contrôle segmenté « Langue du centre » avec Français et English, et l'aide « Langue de la page publique et des attestations. ». Le changement entre dans le brouillon et ne vaut qu'à la publication, comme les autres champs.
+
+| Clé | FR | EN |
+|---|---|---|
+| `center.locale` | Langue du centre | Centre language |
+| `center.localeHelp` | Langue de la page publique et des attestations. | Language of the public page and certificates. |
 
 ## 2. Règles
 
@@ -55,10 +70,10 @@ Le bouton qui télécharge l'attestation, dans le Centre, garde ses libellés ac
 
 Faux Supabase et données fictives (Acme, apprenant « Camille Durand », formation « Prise en main d’Acme CRM »). Horloge fixée au 17/11/2026, 14:32, fuseau Europe/Paris.
 
-- [ ] Navigateur en **français** : l'attestation est entièrement en français, avec « Formation validée le 17 novembre 2026. », « Document généré le 17 novembre 2026 » et la langue du PDF à `fr-FR`.
-- [ ] Navigateur en **anglais** (`en-US` comme `en-GB`) : l'attestation est entièrement en anglais, avec « Course completed on 17 November 2026. », « Document generated on 17 November 2026 », la langue du PDF à `en-GB`, et aucun mot français restant.
-- [ ] Navigateur dans une **autre langue** (par exemple `de-DE`) : l'attestation est en français, ce qui correspond au repli de la page du Centre.
-- [ ] La langue de l'attestation est **toujours** celle de la page du Centre affichée juste avant (pas de page en anglais suivie d'une attestation en français).
+- [ ] (Option a) Centre réglé en **français**, quel que soit le navigateur : l'attestation est entièrement en français, avec « Formation validée le 17 novembre 2026. », « Document généré le 17 novembre 2026 » et la langue du PDF à `fr-FR`.
+- [ ] Centre réglé en **anglais**, même avec un navigateur français : l'attestation est entièrement en anglais, avec « Course completed on 17 November 2026. », « Document generated on 17 November 2026 », la langue du PDF à `en-GB`, et aucun mot français restant.
+- [ ] Changer la langue dans le brouillon ne change rien avant la publication.
+- [ ] La page du Centre et son attestation sont **toujours** dans la même langue, quel que soit le navigateur.
 - [ ] Quiz : « 85 % » en français, « 85% » en anglais. Sans note : « — ».
 - [ ] Noms longs (formation de plus de 80 caractères, 12 modules) : retour à la ligne propre dans les deux langues, et l'anglais ne déborde pas plus que le français.
 - [ ] Date de validation absente : la phrase s'arrête après « … ses modules. » ou « … all of its modules. ».
