@@ -1,0 +1,418 @@
+/**
+ * ONB-02 (docs/ux/specs/onb-02-premiere-demo.md) : de l'assistant de démarrage à la première démo, sans
+ * extension. Étape 4 ouverte sur l'import quand l'extension n'est pas disponible, étape 5 en deux variantes
+ * (A après l'extension, B : importer, modèle, démo vide), ligne « sur ordinateur » sous 1 024 px, erreur du nom
+ * de l'espace, <html lang> des pages hors connexion, ordre de la carte « Prise en main » et état vide de Démos.
+ * En français et en anglais, à 1 440 et 390 px ; THEME=dark pour le thème sombre. axe sur chaque étape.
+ * Le serveur de l'app tourne sans VITE_EXTENSION_URL (extension pas encore disponible) ; « extension
+ * disponible » est obtenu par une extension déjà détectée (profiles.extension_seen_at), même condition.
+ * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/onb-02.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { THEME, sfx, themedContext } = require('./_theme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+const TXT = {
+  fr: {
+    continue: 'Continuer',
+    back: 'Retour',
+    openSpace: 'Ouvrir mon espace',
+    wsName: 'Nom de l’espace',
+    wsTitle: 'Nommez votre espace',
+    wsRequired: 'Donnez un nom à votre espace.',
+    useTitle: 'À quoi servira TutoClick ?',
+    importTitle: 'Importez vos captures',
+    extTitle: 'Installez l’extension',
+    extSkip: 'Continuer sans l’extension',
+    extInstead: 'Capturer avec l’extension à la place',
+    soonLine: 'L’extension de capture arrive bientôt.',
+    noImport: 'Continuer sans importer',
+    captureTitle: 'Lancez votre première capture',
+    seeSample: 'Voir une démo d’exemple',
+    startTitle: 'Créez votre première démo',
+    startSub: 'Trois façons de commencer, sans extension.',
+    starts: ['Importer des images', 'Partir d’un modèle', 'Partir d’une démo vide'],
+    desktop:
+      'La capture se fait sur un ordinateur : ouvrez TutoClick sur votre poste de travail pour créer votre première démo.',
+    soonBadge: 'Bientôt disponible',
+    cats: 'Catégories de modèles',
+    newDemo: 'Nouvelle démo',
+    onb: 'Prise en main',
+    sCapture: 'Capturer une première démo',
+    sPublish: 'Publier et partager une démo',
+    sBrand: 'Personnaliser l’espace',
+    sExt: 'Installer l’extension',
+    create: 'Créer une démo',
+    capture: 'Capturer',
+    soon: 'Bientôt',
+    example: 'Voir un exemple',
+  },
+  en: {
+    continue: 'Continue',
+    back: 'Back',
+    openSpace: 'Open my workspace',
+    wsName: 'Workspace name',
+    wsTitle: 'Name your workspace',
+    wsRequired: 'Give your workspace a name.',
+    useTitle: 'What will you use TutoClick for?',
+    importTitle: 'Import your captures',
+    extTitle: 'Install the extension',
+    extSkip: 'Continue without the extension',
+    extInstead: 'Capture with the extension instead',
+    soonLine: 'The capture extension is coming soon.',
+    noImport: 'Continue without importing',
+    captureTitle: 'Start your first capture',
+    seeSample: 'See a sample demo',
+    startTitle: 'Create your first demo',
+    startSub: 'Three ways to start, without the extension.',
+    starts: ['Import images', 'Start from a template', 'Start from a blank demo'],
+    desktop:
+      'Capturing happens on a computer: open TutoClick on your work computer to create your first demo.',
+    soonBadge: 'Coming soon',
+    cats: 'Template categories',
+    newDemo: 'New demo',
+    onb: 'Getting started',
+    sCapture: 'Capture a first demo',
+    sPublish: 'Publish and share a demo',
+    sBrand: 'Customise the workspace',
+    sExt: 'Install the extension',
+    create: 'Create a demo',
+    capture: 'Capture',
+    soon: 'Soon',
+    example: 'See an example',
+  },
+};
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+
+(async () => {
+  const b = await chromium.launch();
+  for (const lang of ['fr', 'en']) {
+    for (const width of [1440, 390]) {
+      const T = TXT[lang];
+      const tag = `[${lang} ${width} ${THEME}]`;
+      const ctx = await themedContext(b, {
+        viewport: { width, height: width < 1024 ? 844 : 900 },
+        locale: lang === 'en' ? 'en-GB' : 'fr-FR',
+      });
+      await ctx.addInitScript((l) => {
+        try {
+          if (!sessionStorage.getItem('onb02.init')) {
+            sessionStorage.setItem('onb02.init', '1');
+            localStorage.setItem('fd.locale', l);
+          }
+        } catch {
+          /* stockage indisponible */
+        }
+      }, lang);
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      const axe = async (label) => {
+        const v = (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
+        ok(v.length === 0, `${tag} axe : ${label} (${v.map((x) => x.id).join(', ')})`);
+      };
+      const shot = async (name) => {
+        if (!SHOTS) return;
+        await page.mouse.move(0, 0);
+        await page.screenshot({ path: `${SHOTS}/onb02-${name}-${lang}-${width}${sfx}.png`, fullPage: true });
+      };
+      const noHScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      const heading = (name) => page.getByRole('heading', { level: 1, name, exact: true });
+      const focusedOnTitle = () =>
+        page
+          .waitForFunction(() => document.activeElement === document.querySelector('h1.obx-h1'), null, {
+            timeout: 3000,
+          })
+          .then(() => true)
+          .catch(() => false);
+
+      // ===== §4 : <html lang> des pages hors connexion =====
+      const outCtx = await themedContext(b, { viewport: { width, height: 844 } });
+      await outCtx.addInitScript((l) => localStorage.setItem('fd.locale', l), lang);
+      const outPage = await outCtx.newPage();
+      const out = seed();
+      out.signedOut = true;
+      await install(outPage, out);
+      for (const route of ['login', 'signup', 'forgot-password']) {
+        await outPage.goto(`${APP}/#/${route}`);
+        await outPage.locator('main, form').first().waitFor();
+        await outPage
+          .waitForFunction((l) => document.documentElement.lang === l, lang, { timeout: 3000 })
+          .catch(() => {});
+        const got = await outPage.evaluate(() => document.documentElement.lang);
+        ok(got === lang, `${tag} §4 : <html lang="${lang}"> sur /${route} (${got})`);
+      }
+      await outCtx.close();
+
+      // ===== Assistant, extension pas encore disponible =====
+      const state = seed();
+      const t = state.tables;
+      if (lang === 'en') t.profiles[0].locale = 'en';
+      await install(page, state);
+      await page.goto(`${APP}/#/onboarding`);
+      await page.getByRole('progressbar').waitFor();
+      await page.getByRole('button', { name: T.continue, exact: true }).click();
+
+      // §5 : erreur du nom de l'espace
+      await heading(T.wsTitle).waitFor();
+      await page.getByRole('button', { name: T.continue, exact: true }).click();
+      const err = page.locator('#obx-name-err');
+      await err.waitFor();
+      const input = page.getByLabel(T.wsName);
+      const errInfo = await err.evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--fd-color-danger)';
+        document.body.append(probe);
+        const danger = getComputedStyle(probe).color;
+        probe.remove();
+        return { cls: el.className, danger: getComputedStyle(el).color === danger, text: el.textContent };
+      });
+      ok(
+        errInfo.text === T.wsRequired && errInfo.cls.includes('fd-error') && errInfo.danger,
+        `${tag} §5 : « ${T.wsRequired} » en .fd-error, couleur danger (${JSON.stringify(errInfo)})`,
+      );
+      ok(
+        (await input.getAttribute('aria-invalid')) === 'true' &&
+          (await input.getAttribute('aria-describedby')) === 'obx-name-err' &&
+          (await input.evaluate((el) => document.activeElement === el)),
+        `${tag} §5 : aria-invalid, description liée, focus sur le champ`,
+      );
+      await axe('étape 2 en erreur');
+      await shot('2-erreur');
+      await input.fill('Agence fictive');
+      await page.keyboard.press('Enter');
+      await heading(T.useTitle).waitFor();
+      await page.getByRole('button', { name: T.continue, exact: true }).click();
+
+      // §1 : étape 4 ouverte sur l'import
+      await heading(T.importTitle).waitFor();
+      ok(await focusedOnTitle(), `${tag} étape 4 : focus sur le titre`);
+      ok(
+        (await page.getByText(T.soonBadge, { exact: true }).count()) === 0 &&
+          (await page.getByRole('button', { name: T.extInstead }).count()) === 0 &&
+          (await heading(T.extTitle).count()) === 0,
+        `${tag} §1 : ni « ${T.soonBadge} » ni lien vers l’extension`,
+      );
+      ok(
+        (await page.getByText(T.soonLine, { exact: true }).count()) === 1 &&
+          (await page.getByRole('button', { name: T.noImport }).count()) === 1 &&
+          (await page.getByRole('button', { name: T.continue, exact: true }).count()) === 0,
+        `${tag} §1 : ligne « ${T.soonLine} », « ${T.noImport} », pas de « ${T.continue} »`,
+      );
+      const desk = page.locator('.obx-desk');
+      ok(
+        width < 1024
+          ? (await desk.count()) === 1 && (await desk.innerText()).trim() === T.desktop
+          : (await desk.count()) === 0,
+        `${tag} §3 : ligne « sur ordinateur » ${width < 1024 ? 'présente' : 'absente'} à l’étape 4`,
+      );
+      ok(await noHScroll(), `${tag} étape 4 : pas de défilement horizontal`);
+      await axe('étape 4 (import)');
+      await shot('4-import');
+      const wsId = t.workspaces.find((w) => w.name === 'Agence fictive')?.id;
+      ok(!!wsId, `${tag} espace créé à l’étape 2`);
+
+      // Le choix d'une image crée la démo et ouvre l'éditeur
+      const png = await page.screenshot({ clip: { x: 0, y: 0, width: 200, height: 120 } });
+      const before = t.demos.length;
+      await page
+        .locator('#onboarding-file')
+        .setInputFiles({ name: 'ecran-1.png', mimeType: 'image/png', buffer: png });
+      await page.waitForURL(/\/demos\/[^/]+\/edit\?guide=1$/);
+      ok(t.demos.length === before + 1, `${tag} §1 : une image choisie, démo créée, éditeur ouvert`);
+
+      // Reprise directe à l'étape 4 (espace déjà créé), puis « Continuer sans importer » → 5 B
+      const resume = async (step, noExt = false) => {
+        await page.goto(`${APP}/#/`);
+        await page.evaluate(
+          ({ step, wsId, noExt }) =>
+            sessionStorage.setItem(
+              'fd.onb.step',
+              JSON.stringify({
+                step,
+                firstName: 'Alice',
+                job: '',
+                name: 'Agence fictive',
+                uses: [],
+                wsId,
+                noExt,
+              }),
+            ),
+          { step, wsId, noExt },
+        );
+        // Chargement complet (adresse neuve) : l'assistant relit l'étape et le profil (extension détectée ou non)
+        await page.goto(`${APP}/?r=${Date.now()}#/onboarding`);
+        await page.getByRole('progressbar').waitFor();
+      };
+      await resume(3);
+      await heading(T.importTitle).waitFor();
+      await page.getByRole('button', { name: T.noImport }).click();
+
+      // §2 B : trois choix, pas de bouton principal
+      await heading(T.startTitle).waitFor();
+      ok(await focusedOnTitle(), `${tag} étape 5 B : focus sur le titre`);
+      ok((await page.locator('.obx-sub').innerText()) === T.startSub, `${tag} étape 5 B : sous-titre`);
+      const starts = page.locator('.obx-starts .obx-start b');
+      ok(
+        JSON.stringify(await starts.allInnerTexts()) === JSON.stringify(T.starts) &&
+          (await page.locator('.obx-start__tile svg').count()) === 3,
+        `${tag} étape 5 B : trois choix avec icône (${(await starts.allInnerTexts()).join(' | ')})`,
+      );
+      ok(
+        (await page.locator('.obx-actions .fd-btn--primary').count()) === 0 &&
+          (await page.locator('.obx-actions').getByRole('button', { name: T.back }).count()) === 1 &&
+          (await page.locator('.obx-actions').getByRole('button', { name: T.openSpace }).count()) === 1,
+        `${tag} étape 5 B : « ${T.back} » et « ${T.openSpace} », pas de bouton principal`,
+      );
+      ok(
+        width < 1024
+          ? (await page.locator('.obx-desk').count()) === 1
+          : (await page.locator('.obx-desk').count()) === 0,
+        `${tag} §3 : ligne « sur ordinateur » à l’étape 5 selon la largeur`,
+      );
+      ok(await noHScroll(), `${tag} étape 5 B : pas de défilement horizontal`);
+      await axe('étape 5 B');
+      await shot('5b');
+
+      // Démo vide : créée puis éditeur
+      const n0 = t.demos.length;
+      await page.getByRole('button', { name: new RegExp(T.starts[2]) }).click();
+      await page.waitForURL(/\/demos\/[^/]+\/edit$/);
+      const blank = t.demos[t.demos.length - 1];
+      ok(
+        t.demos.length === n0 + 1 && !t.steps.some((s) => s.demo_id === blank.id),
+        `${tag} §2 B : « ${T.starts[2]} » crée une démo sans étape et ouvre l’éditeur`,
+      );
+
+      // Modèle : « Nouvelle démo » › Modèles
+      await resume(4, true);
+      await heading(T.startTitle).waitFor();
+      await page.getByRole('button', { name: new RegExp(T.starts[1]) }).click();
+      await page.waitForURL((u) => u.hash === '#/');
+      ok(
+        await page
+          .getByRole('navigation', { name: T.cats })
+          .waitFor({ timeout: 8000 })
+          .then(() => true)
+          .catch(() => false),
+        `${tag} §2 B : « ${T.starts[1]} » ouvre les modèles`,
+      );
+      await page.keyboard.press('Escape');
+
+      // Import depuis l'étape 5 B
+      await resume(4, true);
+      await heading(T.startTitle).waitFor();
+      const n1 = t.demos.length;
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('button', { name: new RegExp(T.starts[0]) }).click();
+      await (await chooser).setFiles({ name: 'ecran-2.png', mimeType: 'image/png', buffer: png });
+      await page.waitForURL(/\/edit\?guide=1$/);
+      ok(t.demos.length === n1 + 1, `${tag} §2 B : « ${T.starts[0]} » crée la démo et ouvre l’éditeur`);
+
+      // « Ouvrir mon espace » → Démos
+      await resume(4, true);
+      await heading(T.startTitle).waitFor();
+      await page.getByRole('button', { name: T.openSpace }).click();
+      await page.waitForURL((u) => u.hash === '#/');
+      ok(true, `${tag} §2 B : « ${T.openSpace} » mène à Démos`);
+
+      // ===== Extension disponible (déjà détectée) : étape 4 inchangée, 5 A sans démo d'exemple =====
+      t.profiles[0].extension_seen_at = new Date().toISOString();
+      await resume(3);
+      await heading(T.extTitle).waitFor();
+      ok(
+        (await page.getByRole('button', { name: T.continue, exact: true }).count()) === 1 &&
+          (await page.getByRole('button', { name: T.extSkip }).count()) === 1,
+        `${tag} extension disponible : étape 4 avec « ${T.continue} » et « ${T.extSkip} »`,
+      );
+      await axe('étape 4 (extension)');
+      await page.getByRole('button', { name: T.continue, exact: true }).click();
+      await heading(T.captureTitle).waitFor();
+      ok(
+        (await page.getByText(T.seeSample).count()) === 0 &&
+          (await page.locator('.obx-starts').count()) === 0,
+        `${tag} §2 A : « ${T.captureTitle} », sans « ${T.seeSample} »`,
+      );
+      await axe('étape 5 A');
+      await shot('5a');
+      await resume(3);
+      await heading(T.extTitle).waitFor();
+      await page.getByRole('button', { name: T.extSkip }).click();
+      await heading(T.startTitle).waitFor();
+      ok(true, `${tag} « ${T.extSkip} » mène à l’étape 5 B`);
+
+      // ===== §6 : carte « Prise en main », espace sans démo =====
+      const st2 = seed();
+      if (lang === 'en') st2.tables.profiles[0].locale = 'en';
+      st2.tables.demos = [];
+      st2.tables.steps = [];
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await install(page, st2);
+      await page.goto(`${APP}/?r=${Date.now()}#/`);
+      const toggle = page.getByRole('button', { name: new RegExp(`^${T.onb}`) });
+      await toggle.waitFor();
+      // État vide de Démos inchangé (EMPTY-01) : « Voir un exemple » seulement
+      const empty = page.locator('.fd-es').first();
+      await empty.waitFor();
+      ok(
+        (await empty.getByRole('button', { name: T.example }).count()) === 1 &&
+          (await empty.getByRole('button', { name: T.newDemo }).count()) === 0 &&
+          (await empty.getByRole('button').count()) === 1,
+        `${tag} état vide de Démos : « ${T.example} » seulement`,
+      );
+      // Le panneau peut déjà être ouvert (espace sans démo) : on ne l'ouvre que s'il est fermé
+      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+      // Panneau à droite dès 1 024 px, tiroir modal en dessous
+      const card = page.getByRole(width < 1024 ? 'dialog' : 'complementary', { name: T.onb });
+      await card.waitFor();
+      const next = card.locator('.onb-next');
+      const extAvailable = (await card.getByText(T.soon, { exact: true }).count()) === 0;
+      ok(
+        (await next.innerText()).includes(T.sCapture) &&
+          (await next
+            .getByRole('button', { name: extAvailable ? T.capture : T.create, exact: true })
+            .count()) === 1,
+        `${tag} §6 : prochaine étape « ${T.sCapture} », bouton « ${extAvailable ? T.capture : T.create} »`,
+      );
+      const rows = (await card.locator('.onb-rows:not(.onb-rows--done) li').allInnerTexts()).map((x) =>
+        x.replace(/\s+/g, ' ').trim(),
+      );
+      const at = (s) => rows.findIndex((r) => r.startsWith(s));
+      ok(
+        at(T.sPublish) >= 0 && at(T.sBrand) > at(T.sPublish),
+        `${tag} §6 : « ${T.sBrand} » après « ${T.sPublish} » (${rows.join(' | ')})`,
+      );
+      if (!extAvailable)
+        ok(
+          rows[rows.length - 1] === `${T.sExt} ${T.soon}`,
+          `${tag} §6 : « ${T.sExt} » reste « ${T.soon} », hors du total`,
+        );
+      await axe('carte « Prise en main »');
+      await shot('prise-en-main');
+      await next.getByRole('button', { name: extAvailable ? T.capture : T.create, exact: true }).click();
+      ok(
+        await page
+          .getByRole('dialog', { name: T.newDemo })
+          .waitFor({ timeout: 8000 })
+          .then(() => true)
+          .catch(() => false),
+        `${tag} §6 : le bouton ouvre « ${T.newDemo} »`,
+      );
+
+      ok(errors.length === 0, `${tag} aucune erreur JS (${errors.join(' | ')})`);
+      await ctx.close();
+    }
+  }
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
