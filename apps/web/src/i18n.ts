@@ -58,6 +58,12 @@ void i18n.use(initReactI18next).init({
     : {}),
 });
 
+// ONB-02 §4 (comme LECT-01 §1) : <html lang> suit toujours la langue affichée, y compris la langue anglaise
+// reprise au démarrage (pages hors connexion comprises), pas seulement le choix fait dans le menu
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng === 'en' ? 'en' : 'fr';
+});
+
 if (saved === 'en') void loadEn().then(() => i18n.changeLanguage('en'));
 
 export async function setLocale(lng: 'fr' | 'en') {
@@ -68,7 +74,6 @@ export async function setLocale(lng: 'fr' | 'en') {
   } catch {
     /* stockage indisponible */
   }
-  document.documentElement.lang = lng;
 }
 
 export default i18n;
