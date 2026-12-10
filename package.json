@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "lint": "pnpm check:workflows && node scripts/build-legal.mjs --check && node scripts/build-help-kb.mjs --check && node scripts/check-live-steps.mjs && node scripts/check-css-scope.mjs && node scripts/check-migrations-destructives.mjs && node scripts/check-parite-regles.mjs && node scripts/check-faux-supabase.mjs && turbo run lint",
+    "lint": "pnpm check:workflows && node scripts/build-legal.mjs --check && node scripts/build-help-kb.mjs --check && node scripts/check-live-steps.mjs && node scripts/check-css-scope.mjs && node scripts/check-migrations-destructives.mjs && node scripts/check-parite-regles.mjs && node scripts/check-faux-supabase.mjs && node scripts/check-edge-clients.mjs && turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
