@@ -51,15 +51,22 @@ function seedExport(d, { published = true, steps = STEPS.length, video = null } 
       hotspots: [{ id: `h-${i + 1}`, x, y, w, h, title, body }],
     })),
   };
-  // L25-11 : étape vidéo (L21) ajoutée à la fin, servie par le faux Storage (fixture-video.webm)
+  // L25-11 : étape vidéo (L21) ajoutée à la fin, servie par le faux Storage (fixture-video.webm).
+  // `count` : nombre d'étapes vidéo (st-video, st-video-2…) ; `hasSound` : la vidéo doit avoir du son.
   if (video)
-    manifest.steps.push({
-      id: 'st-video',
-      kind: 'video',
-      title: 'Démonstration filmée',
-      video: { url: 'assets/st-video.webm', durationMs: 12008, cuts: video.cuts || [] },
-      hotspots: [],
-    });
+    for (let k = 1; k <= (video.count || 1); k++)
+      manifest.steps.push({
+        id: k === 1 ? 'st-video' : `st-video-${k}`,
+        kind: 'video',
+        title: 'Démonstration filmée',
+        video: {
+          url: `assets/${k === 1 ? 'st-video' : `st-video-${k}`}.webm`,
+          durationMs: 12008,
+          cuts: video.cuts || [],
+          ...(video.hasSound ? { hasSound: true } : {}),
+        },
+        hotspots: [],
+      });
   t.demo_versions = (t.demo_versions || []).filter((v) => v.id !== demo.current_version_id);
   t.demo_versions.push({
     id: demo.current_version_id,
