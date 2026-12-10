@@ -74,3 +74,32 @@ describe('add_hotspot : éléments désignables (option a)', () => {
     expect(checkAddHotspot({ step: 1, target: 'clicked' }, [off])).toEqual({ ok: false, code: 'NO_ELEMENT' });
   });
 });
+
+describe('add_hotspot : étape recadrée (défaut corrigé le 10/12)', () => {
+  // Élément cliqué : x 0,1 à 0,3, y 0,1 à 0,15 de l'image entière. Cadre : la moitié gauche, du haut en bas.
+  const cropped = { ...image, id: 's4', options: { crop: { x: 0, y: 0, w: 0.5, h: 1 } } };
+  it('la boîte est relative au cadre, comme les bulles (avant : relative à l’image entière, donc décalée)', () => {
+    const r = checkAddHotspot({ step: 's4', target: 'clicked' }, [cropped]);
+    expect(r.ok && r.target.kind === 'rect' && r.target.rect).toEqual({ x: 0.2, y: 0.1, w: 0.4, h: 0.05 });
+    // Trace du défaut : sans le cadre, la bulle tombait à x = 0,1 et faisait 0,2 de large (moitié de la bonne place)
+    expect(r.ok && r.target.kind === 'rect' && r.target.rect).not.toEqual({
+      x: 0.1,
+      y: 0.1,
+      w: 0.2,
+      h: 0.05,
+    });
+  });
+  it('élément hors du cadre : non proposé, jamais une bulle hors de l’image', () => {
+    const outside = { ...image, id: 's5', options: { crop: { x: 0.5, y: 0.5, w: 0.5, h: 0.5 } } };
+    expect(targetsOf(outside)).toEqual([]);
+    expect(checkAddHotspot({ step: 's5', target: 'clicked' }, [outside])).toEqual({
+      ok: false,
+      code: 'NO_ELEMENT',
+    });
+  });
+  it('recadrage invalide ou plein cadre : boîte inchangée', () => {
+    const full = { ...image, id: 's6', options: { crop: { x: 0, y: 0, w: 1, h: 1 } } };
+    const r = checkAddHotspot({ step: 's6', target: 'clicked' }, [full]);
+    expect(r.ok && r.target.kind === 'rect' && r.target.rect).toEqual({ x: 0.1, y: 0.1, w: 0.2, h: 0.05 });
+  });
+});

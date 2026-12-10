@@ -5,11 +5,15 @@
  *  - page HTML : un élément repéré à la capture (`html_meta.links`), cible = son sélecteur.
  * Fonctions pures, sans écran (la carte arrive avec la spec UX). Testé par agentHotspotTarget.test.ts.
  */
+import { asCrop } from '@flowdsiml/player-core';
+
 export interface TargetStep {
   id: string;
   kind: string;
   element_meta?: unknown;
   html_meta?: unknown;
+  /** Recadrage de la capture (`options.crop`) : les bulles sont relatives au cadre. */
+  options?: unknown;
 }
 export type Rect = { x: number; y: number; w: number; h: number };
 /** Élément désignable, tel que l'agent le voit : identifiant, libellé, type. */
@@ -29,8 +33,23 @@ const r4 = (v: number) => Math.round(v * 10000) / 10000;
 const clean = (v: unknown, max = 80) =>
   typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
+/**
+ * Boîte relative à l'image entière → relative au cadre de l'étape recadrée, comme l'extension à l'envoi (intoCrop)
+ * et le lecteur à l'affichage. Bornée au cadre ; null si elle en sort entièrement.
+ */
+function intoFrame(r: Rect, options: unknown): Rect | null {
+  const crop = asCrop(isRec(options) ? options.crop : null);
+  if (!crop) return r;
+  const x1 = Math.max(0, (r.x - crop.x) / crop.w);
+  const y1 = Math.max(0, (r.y - crop.y) / crop.h);
+  const x2 = Math.min(1, (r.x + r.w - crop.x) / crop.w);
+  const y2 = Math.min(1, (r.y + r.h - crop.y) / crop.h);
+  if (x2 - x1 <= 0 || y2 - y1 <= 0) return null;
+  return { x: r4(x1), y: r4(y1), w: r4(x2 - x1), h: r4(y2 - y1) };
+}
+
 /** Boîte relative de l'élément cliqué à la capture (0 à 1), ou null si elle manque ou sort de l'écran. */
-function clickedRect(meta: unknown): { rect: Rect; label: string } | null {
+function clickedRect(meta: unknown, options?: unknown): { rect: Rect; label: string } | null {
   if (!isRec(meta) || !isRec(meta.element) || !isRec(meta.viewport)) return null;
   const vw = num(meta.viewport.width);
   const vh = num(meta.viewport.height);
@@ -40,7 +59,8 @@ function clickedRect(meta: unknown): { rect: Rect; label: string } | null {
   if (!(vw > 0 && vh > 0 && w! > 0 && h! > 0) || [l, t].some((x) => Number.isNaN(x))) return null;
   const rect = { x: r4(l! / vw), y: r4(t! / vh), w: r4(w! / vw), h: r4(h! / vh) };
   if (rect.x < 0 || rect.y < 0 || rect.x + rect.w > 1.0001 || rect.y + rect.h > 1.0001) return null;
-  return { rect, label: clean(meta.label) || clean(meta.tag) };
+  const framed = intoFrame(rect, options);
+  return framed ? { rect: framed, label: clean(meta.label) || clean(meta.tag) } : null;
 }
 
 /** Éléments de la page HTML repérés à la capture : sélecteur unique et libellé, sans l'adresse visée. */
@@ -62,7 +82,7 @@ function pageElements(meta: unknown): Array<{ sel: string; label: string }> {
 /** Éléments désignables d'une étape (lus par l'agent avant d'appeler add_hotspot). */
 export function targetsOf(step: TargetStep): Target[] {
   if (step.kind === 'image') {
-    const c = clickedRect(step.element_meta);
+    const c = clickedRect(step.element_meta, step.options);
     return c ? [{ id: 'clicked', label: c.label, kind: 'clicked' }] : [];
   }
   if (step.kind === 'html')
@@ -74,7 +94,7 @@ export function targetsOf(step: TargetStep): Target[] {
 export function resolveTarget(step: TargetStep, target: string): Resolved | null {
   if (step.kind === 'image') {
     if (target !== 'clicked') return null;
-    const c = clickedRect(step.element_meta);
+    const c = clickedRect(step.element_meta, step.options);
     return c ? { kind: 'rect', rect: c.rect, label: c.label } : null;
   }
   if (step.kind === 'html') {
