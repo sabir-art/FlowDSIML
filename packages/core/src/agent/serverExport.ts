@@ -12,6 +12,13 @@ import { LEVELS } from './effort';
 import { AGENT_MODES, declaredNames } from './declare';
 
 export const SERVER_COPY = 'supabase/functions/_shared/ai/agent-tools.json';
+/** Copie de la provenance des adresses (linkTrust.ts, sans import) pour le serveur (AGENT-01 §1 bis). */
+export const LINK_TRUST_COPY = 'supabase/functions/_shared/ai/linkTrust.ts';
+
+/** Contenu attendu de la copie serveur de linkTrust.ts : le fichier du cœur, précédé d'un en-tête « généré ». */
+export function linkTrustCopy(source: string): string {
+  return `// FICHIER GÉNÉRÉ depuis packages/core/src/agent/linkTrust.ts (serverExport.test.ts) : ne pas éditer à la main.\n${source}`;
+}
 
 export function agentToolsJson() {
   return {
