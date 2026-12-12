@@ -43,6 +43,8 @@ export type AgentEvent =
       refused?: 'OUT_OF_PLAN';
       /** Action C : demande de confirmation du serveur, rendue après le clic dans la fenêtre (§3.2). */
       confirm?: string;
+      /** Adresses d'origine inconnue (AGENT-01 §1 bis) : la confirmation jointe ouvre la fenêtre du lien. */
+      unknownLinks?: string[];
     }
   | { type: 'card_state'; cardId: string; state: CardState }
   | { type: 'progress'; done: number; total: number; label: string }
@@ -112,7 +114,11 @@ export function parseEvent(type: string, data: unknown): AgentEvent | null {
           str(d.cardId, 64) &&
           isObj(d.input) &&
           (d.refused === undefined || d.refused === 'OUT_OF_PLAN') &&
-          (d.confirm === undefined || str(d.confirm, 200))
+          (d.confirm === undefined || str(d.confirm, 200)) &&
+          (d.unknownLinks === undefined ||
+            (Array.isArray(d.unknownLinks) &&
+              d.unknownLinks.length <= 10 &&
+              d.unknownLinks.every((x) => str(x, 2000))))
         );
       case 'card_state':
         return str(d.cardId, 64) && CARD_STATES.includes(d.state as CardState);
