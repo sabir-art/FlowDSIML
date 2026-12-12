@@ -2349,3 +2349,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   prévoit L26 ; seul l'ordre des étapes actives change. Le bouton « Créer une démo » dépend de l'adresse du store
   seulement (la carte ne connaît pas la détection de l'extension).
 - « Partir d'un modèle » arrive sur Démos avec `?new=modeles`, qui ouvre directement les modèles.
+
+## 12/12 · AGENT-01 §1 bis, adresse d'origine inconnue (spec e966f739)
+
+- Provenance commune (`packages/core/src/agent/linkTrust.ts`, copie générée côté serveur) : domaines des messages de
+  la personne (et de ses réponses à `ask_user`), domaines de capture de l'espace, liens déjà posés dans la démo
+  (boutons, actions, liens Markdown) et adresses déjà confirmées dans la conversation. Sous-domaine accepté, domaine
+  parent refusé. Seul `set_cta` est concerné pour l'instant ; les liens Markdown écrits par les outils de texte
+  attendent l'arbitrage du chef et de l'UX.
+- Le serveur garde la décision : la confirmation est exigée par le jeton de la demande (`cf`), comme pour une action C.
+  Le navigateur ne fait que préparer la fenêtre (origine « Trouvée dans : Étape n · Texte de la bulle / de l'étape »).
+- Textes ajoutés hors spec : « Adresse copiée » (statut lu par les lecteurs d'écran après « Copier l'adresse ») et
+  « Texte de l'étape » (origine dans le texte d'une étape, la spec ne montre que la bulle).
+- Historique : la ligne garde « Confirmé : « Ajouter le lien » » et l'adresse dans « Voir » (valeurs après) ; pas de
+  nouveau libellé.
+- Recette 390 px : l'éditeur n'existe pas sous 1 024 px (« L'éditeur s'utilise sur ordinateur »), la fenêtre est
+  donc vérifiée à 1 024 et 1 440 px.
