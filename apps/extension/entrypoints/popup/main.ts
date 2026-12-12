@@ -1074,6 +1074,13 @@ $('settings-back').addEventListener('click', () => {
   view('setup');
   prefsFrom.focus();
 });
+// Popup A §3 : Échap dans les Réglages revient à l'accueil (la popup reste ouverte), focus sur l'origine
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('settings').hidden || !menu.hidden) return;
+  e.preventDefault();
+  view('setup');
+  prefsFrom.focus();
+});
 $('dest-change').addEventListener('click', () => {
   view('dest');
   $('dest-back').focus();
