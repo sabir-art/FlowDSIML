@@ -215,6 +215,10 @@ export const colors = {
     'trend-up-soft': vert[100],
     'trend-down': framboise[700],
     'trend-down-soft': framboise[50],
+    // Conformité Assistant (planche agent-01-hd, .ai-hello) : dégradé de la salutation sous l'orbe
+    'ai-hello-1': '#1AA3C4',
+    'ai-hello-2': '#7B3DFF',
+    'ai-hello-3': '#E0218A',
   },
   dark: {
     bg: ardoise[950],
@@ -292,6 +296,9 @@ export const colors = {
     'trend-up-soft': '#1C2409',
     'trend-down': framboise[300],
     'trend-down-soft': '#36101D',
+    'ai-hello-1': '#5FE0FF',
+    'ai-hello-2': '#B79BFF',
+    'ai-hello-3': '#FF8FC4',
   },
 } as const;
 
