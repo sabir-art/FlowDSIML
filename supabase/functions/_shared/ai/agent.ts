@@ -3,6 +3,7 @@
 // `search_help` (base d'aide, ici). Pas d'état côté serveur : l'historique revient du navigateur à chaque tour.
 // Logique pure : base de données, fournisseur et horloge sont passés en paramètre (testé par agent_test.ts).
 import REGISTRY from './agent-tools.json' with { type: 'json' };
+import { knownDomains, unknownLinks } from './linkTrust.ts';
 
 // ===== Registre (copie générée de packages/core/src/agent) =====
 export type AgentMode = 'ask' | 'apply' | 'read';
@@ -67,6 +68,58 @@ export function needsConfirm(uses: Array<{ id: unknown; name: unknown; input: un
   }
   return { ids, total };
 }
+// ===== Provenance des adresses (AGENT-01 §1 bis) =====
+type Msg = { role: 'user' | 'assistant'; content: Block[] };
+const toolUses = (m: Msg[]) =>
+  m.flatMap((x) =>
+    x.role === 'assistant'
+      ? (x.content.filter((b) => b.type === 'tool_use') as Array<
+          Block & { id: string; name: string; input: unknown }
+        >)
+      : [],
+  );
+const resultOf = (m: Msg[], id: string) =>
+  m
+    .flatMap((x) => (x.role === 'user' ? x.content : []))
+    .find((b) => b.type === 'tool_result' && b.tool_use_id === id);
+
+/**
+ * Textes écrits par la personne : ses messages, et ses réponses aux questions de précision (résultat d'ask_user).
+ * Jamais un autre résultat d'outil (contenu de la démo, aide) : c'est une donnée, pas une instruction (§3.1).
+ */
+export function personTexts(messages: Msg[]): string[] {
+  const out: string[] = [];
+  for (const m of messages)
+    if (m.role === 'user')
+      for (const b of m.content) if (b.type === 'text' && typeof b.text === 'string') out.push(b.text);
+  for (const u of toolUses(messages)) {
+    if (u.name !== 'ask_user') continue;
+    const r = resultOf(messages, u.id);
+    if (r && typeof r.content === 'string') out.push(r.content);
+  }
+  return out;
+}
+
+/** Adresses déjà posées dans la conversation (appel exécuté : ni refus ni erreur) : connues pour la suite. */
+export function acceptedLinks(messages: Msg[]): string[] {
+  const out: string[] = [];
+  for (const u of toolUses(messages)) {
+    if (u.name !== 'set_cta') continue;
+    const r = resultOf(messages, u.id);
+    if (!r || r.is_error === true) continue;
+    try {
+      const v = JSON.parse(String(r.content));
+      if (typeof v === 'object' && v !== null && (v as { confirmed?: unknown }).confirmed === false) continue;
+    } catch {
+      // Résultat illisible : l'appel n'est pas compté comme accepté
+      continue;
+    }
+    const d = (u.input as { destination?: unknown } | null)?.destination;
+    if (typeof d === 'string') out.push(d);
+  }
+  return out;
+}
+
 /** Outils exécutés par le serveur ; les autres reviennent au navigateur. */
 export const SERVER_TOOLS = new Set(['search_help']);
 
@@ -108,6 +161,8 @@ export interface RunClaims {
   /** modèle retenu pour la demande */ mo: string;
   /** expiration (ms) */ e: number;
   /** éléments touchés par les appels M et C déjà relayés dans la demande (seuil des 25, §1.2) */ t?: number;
+  /** appels du tour relayés à confirmer parce qu'ils posent une adresse d'origine inconnue (AGENT-01 §1 bis) */
+  cf?: string[];
 }
 const b64u = (b: ArrayBuffer | Uint8Array) =>
   btoa(String.fromCharCode(...new Uint8Array(b)))
@@ -236,6 +291,11 @@ export interface AgentDeps {
   end: (runId: string, status: 'done' | 'stopped' | 'failed', refund: boolean) => Promise<void>;
   /** ai_commit (jetons du tour). */
   commit: (usage: { input: number; output: number }) => Promise<void>;
+  /**
+   * Sources d'adresses connues lues en base pour l'espace et la démo du jeton (AGENT-01 §1 bis) : domaines de
+   * capture de l'espace et champs de lien de la démo. Jamais fournies par le navigateur.
+   */
+  knownSources: () => Promise<{ captureDomains: string[]; links: string[] }>;
 }
 export type AgentReply =
   | { status: number; body: { error: string } }
@@ -306,6 +366,8 @@ export async function confirmed(
   run: string,
   /** Total d'éléments touchés après le tour précédent (jeton de demande) : sert à retrouver les M passées en C. */
   touched = 0,
+  /** Appels relayés à confirmer pour une adresse d'origine inconnue (jeton de demande, AGENT-01 §1 bis). */
+  linkIds: string[] = [],
 ): Promise<boolean> {
   const last = messages[messages.length - 1];
   const prev = messages[messages.length - 2];
@@ -316,6 +378,7 @@ export async function confirmed(
     uses as unknown as Array<{ id: unknown; name: unknown; input: unknown }>,
     Math.max(0, touched - turn),
   );
+  for (const x of linkIds) ids.add(x);
   for (const u of uses) {
     if (!ids.has(String(u.id))) continue;
     const r = last.content.find((b) => b.type === 'tool_result' && b.tool_use_id === u.id);
@@ -350,7 +413,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
       if (c.u !== input.user || c.w !== input.ws) return fail('RUN_TOKEN');
       if (c.d !== input.demo) return fail('OUT_OF_SCOPE');
       // Action C annoncée faite sans le clic de la personne (ou pour une autre entrée) : tour refusé, jamais relayé
-      if (!(await confirmed(input.messages, input.confirms ?? [], deps.secret, c.r, c.t ?? 0))) {
+      if (!(await confirmed(input.messages, input.confirms ?? [], deps.secret, c.r, c.t ?? 0, c.cf ?? []))) {
         console.error('agent: UNCONFIRMED');
         return fail('UNCONFIRMED');
       }
@@ -375,6 +438,19 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
     return fail(codeOf(e));
   }
   let touched = claims.t ?? 0;
+  // Adresses d'origine connue pour cette demande : messages de la personne, adresses déjà acceptées, base
+  let known: Set<string>;
+  try {
+    const src = await deps.knownSources();
+    known = knownDomains({
+      personTexts: personTexts(input.messages),
+      accepted: acceptedLinks(input.messages),
+      captureDomains: src.captureDomains,
+      links: src.links,
+    });
+  } catch (e) {
+    return fail(codeOf(e));
+  }
   const tools = declaredTools(claims.m, await deps.policy()).filter(shipped);
   const changing = new Set(tools.filter((t) => t.base !== 'L').map((t) => t.name));
   const names = new Set(tools.map((t) => t.name));
@@ -393,6 +469,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
       }
       const messages = [...input.messages];
       let usage = { input: 0, output: 0 };
+      const linkIds = new Set<string>();
       try {
         for (let loop = 0; ; loop++) {
           let stop: Extract<ProviderEvent, { type: 'stop' }> | null = null;
@@ -437,6 +514,13 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
           // Seuil des 25 (§1.2) : total de la demande tenu dans le jeton ; les M qui le dépassent demandent un clic
           const bulk = needsConfirm(uses, touched);
           touched = bulk.total;
+          // AGENT-01 §1 bis : une adresse d'origine inconnue fait passer l'appel en C, dans tous les modes
+          const unknown = new Map(
+            uses
+              .map((u) => [u.id, unknownLinks(u.name, u.input, known)] as const)
+              .filter(([, l]) => l.length > 0),
+          );
+          for (const x of unknown.keys()) linkIds.add(x);
           for (const u of uses) {
             if (!names.has(u.name) || SERVER_TOOLS.has(u.name)) continue;
             if (u.name === 'ask_user') {
@@ -462,9 +546,10 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
                 input: u.input,
                 ...(refused.has(u.id) ? { refused: 'OUT_OF_PLAN' } : {}),
                 // Action C : demande de confirmation liée à cet appel et à cette entrée (§3.2)
-                ...(bulk.ids.has(u.id)
+                ...(bulk.ids.has(u.id) || unknown.has(u.id)
                   ? { confirm: await confirmOf(deps.secret, claims.r, u.id, u.name, u.input) }
                   : {}),
+                ...(unknown.has(u.id) ? { unknownLinks: unknown.get(u.id) } : {}),
               });
             }
           }
@@ -510,7 +595,11 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
               ? { prior: messages.slice(input.messages.length) }
               : {}),
             // Jeton du tour suivant : il porte le total d'éléments touchés (seuil des 25)
-            ...(finished ? {} : { run: await signRun({ ...claims, t: touched }, deps.secret) }),
+            ...(finished
+              ? {}
+              : {
+                  run: await signRun({ ...claims, t: touched, cf: [...linkIds].slice(0, 50) }, deps.secret),
+                }),
           });
           break;
         }

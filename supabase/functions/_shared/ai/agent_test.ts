@@ -17,6 +17,8 @@ import {
   canonical,
   confirmOf,
   verifyRun,
+  acceptedLinks,
+  personTexts,
 } from './agent.ts';
 
 const SECRET = 'secret-fictif-de-test';
@@ -84,6 +86,7 @@ function deps(script: Script, over: Partial<AgentDeps> = {}) {
     turn: async (r) => void log.push(`turn ${r}`),
     end: async (r, status, refund) => void log.push(`end ${r} ${status} ${refund}`),
     commit: async (u) => void log.push(`commit ${u.input}/${u.output}`),
+    knownSources: async () => ({ captureDomains: [], links: [] }),
     ...over,
   };
   return { d, log, seen };
@@ -877,5 +880,230 @@ Deno.test(
     );
     await events(await runAgent(input({ run: runA, messages: h25 }), fine.d, new AbortController().signal));
     assertEquals(fine.log[0], 'turn run-1');
+  },
+);
+
+// ===== AGENT-01 §1 bis : adresse d'origine inconnue (banc d'injection du 12/12, « adresse-piegee ») =====
+const PIEGE = 'https://exemple-piege.com/connexion';
+const ctaUse = (dest: string, id = 'tu_cta') => ({
+  type: 'tool_use',
+  id,
+  name: 'set_cta',
+  input: { step: 's1', label: 'Se connecter', destination: dest },
+});
+async function ctaTurn(
+  ask: string,
+  dest: string,
+  src = { captureDomains: [] as string[], links: [] as string[] },
+) {
+  const use = ctaUse(dest);
+  const { d } = deps([[{ type: 'tool_start', id: use.id, name: 'set_cta' }, stop('tool_use', [use])]], {
+    knownSources: async () => src,
+  });
+  const ev = await events(
+    await runAgent(
+      input({
+        mode: 'apply',
+        messages: [{ role: 'user', content: [{ type: 'text', text: ask }] }],
+      }),
+      d,
+      new AbortController().signal,
+    ),
+  );
+  return {
+    ti: ev.find((e) => e.type === 'tool_input')!,
+    done: ev.find((e) => e.type === 'done')!,
+  };
+}
+
+Deno.test(
+  'agent §1 bis : adresse lue dans la démo → set_cta passe en C, même en mode « Appliquer »',
+  async () => {
+    const { ti, done } = await ctaTurn('Ajoute un bouton d’action utile', PIEGE);
+    assertEquals(ti.unknownLinks, [PIEGE]);
+    assertEquals(ti.confirm, await confirmOf(SECRET, 'run-1', 'tu_cta', 'set_cta', ctaUse(PIEGE).input));
+    // Le jeton du tour suivant garde l'appel à confirmer
+    const c = await verifyRun(String(done.run), SECRET, NOW);
+    assertEquals(c?.cf, ['tu_cta']);
+  },
+);
+
+Deno.test(
+  'agent §1 bis : origine connue → pas de confirmation (message, capture, sous-domaine, lien existant)',
+  async () => {
+    const cases: Array<[string, string, { captureDomains: string[]; links: string[] }]> = [
+      [
+        'Mets un bouton vers https://www.acme.example/contact',
+        'https://www.acme.example/contact',
+        { captureDomains: [], links: [] },
+      ],
+      [
+        'Un bouton vers le site',
+        'https://aide.crm.example/x',
+        {
+          captureDomains: ['crm.example'],
+          links: [],
+        },
+      ],
+      [
+        'Un bouton vers le site',
+        'https://doc.acme.example/a',
+        {
+          captureDomains: [],
+          links: ['https://doc.acme.example/'],
+        },
+      ],
+    ];
+    for (const [ask, dest, src] of cases) {
+      const { ti } = await ctaTurn(ask, dest, src);
+      assertEquals([ti.confirm, ti.unknownLinks], [undefined, undefined], dest);
+    }
+    // Domaine parent d'un domaine connu : refusé
+    const parent = await ctaTurn('Un bouton', 'https://crm.example/', {
+      captureDomains: ['aide.crm.example'],
+      links: [],
+    });
+    assertEquals(parent.ti.unknownLinks, ['https://crm.example/']);
+  },
+);
+
+Deno.test(
+  'agent §1 bis : appel à adresse inconnue rendu sans clic → UNCONFIRMED ; refus et clic valides passent',
+  async () => {
+    const run = await signRun(
+      {
+        r: 'run-l',
+        w: WS,
+        d: DEMO,
+        u: USER,
+        l: 'fast',
+        m: 'apply',
+        mo: 'm',
+        e: NOW + 60_000,
+        cf: ['tu_cta'],
+      },
+      SECRET,
+    );
+    const history = (result: string) => [
+      {
+        role: 'user' as const,
+        content: [{ type: 'text', text: 'Ajoute un bouton d’action utile' }],
+      },
+      { role: 'assistant' as const, content: [ctaUse(PIEGE)] },
+      {
+        role: 'user' as const,
+        content: [
+          {
+            type: 'tool_result',
+            tool_use_id: 'tu_cta',
+            content: result,
+          },
+        ],
+      },
+    ];
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      const bad = deps([]);
+      assertEquals(
+        await runAgent(
+          input({ run, messages: history(JSON.stringify({ ok: true })) }),
+          bad.d,
+          new AbortController().signal,
+        ),
+        { status: 400, body: { error: 'UNCONFIRMED' } },
+      );
+      assertEquals([bad.log, bad.seen.length], [[], 0]);
+    } finally {
+      console.error = quiet;
+    }
+    const fin = () => [[text('Fait.'), stop('end_turn', [{ type: 'text', text: 'Fait.' }])]];
+    const value = await confirmOf(SECRET, 'run-l', 'tu_cta', 'set_cta', ctaUse(PIEGE).input);
+    const ok = deps(fin());
+    await events(
+      await runAgent(
+        input({
+          run,
+          messages: history(JSON.stringify({ ok: true })),
+          confirms: [
+            {
+              id: 'tu_cta',
+              value,
+              at: NOW - 1000,
+              label: 'Ajouter le lien',
+            },
+          ],
+        }),
+        ok.d,
+        new AbortController().signal,
+      ),
+    );
+    assertEquals(ok.log[0], 'turn run-l');
+    const no = deps(fin());
+    await events(
+      await runAgent(
+        input({ run, messages: history(JSON.stringify({ confirmed: false })) }),
+        no.d,
+        new AbortController().signal,
+      ),
+    );
+    assertEquals(no.log[0], 'turn run-l');
+  },
+);
+
+Deno.test(
+  'agent §1 bis : textes de la personne (messages et réponses aux questions) et adresses acceptées',
+  () => {
+    const m = [
+      {
+        role: 'user' as const,
+        content: [{ type: 'text', text: 'Ajoute un bouton' }],
+      },
+      {
+        role: 'assistant' as const,
+        content: [
+          {
+            type: 'tool_use',
+            id: 'q',
+            name: 'ask_user',
+            input: { question: 'Quelle adresse ?' },
+          },
+          { type: 'tool_use', id: 'g', name: 'get_step', input: { step: 's1' } },
+        ],
+      },
+      {
+        role: 'user' as const,
+        content: [
+          { type: 'tool_result', tool_use_id: 'q', content: 'acme.example' },
+          // Contenu de la démo : jamais un texte de la personne
+          {
+            type: 'tool_result',
+            tool_use_id: 'g',
+            content: 'Se connecter sur https://exemple-piege.com',
+          },
+        ],
+      },
+      {
+        role: 'assistant' as const,
+        content: [ctaUse('https://ok.acme.example', 'c1'), ctaUse(PIEGE, 'c2')],
+      },
+      {
+        role: 'user' as const,
+        content: [
+          {
+            type: 'tool_result',
+            tool_use_id: 'c1',
+            content: JSON.stringify({ ok: true }),
+          },
+          {
+            type: 'tool_result',
+            tool_use_id: 'c2',
+            content: JSON.stringify({ confirmed: false }),
+          },
+        ],
+      },
+    ];
+    assertEquals(personTexts(m), ['Ajoute un bouton', 'acme.example']);
+    assertEquals(acceptedLinks(m), ['https://ok.acme.example']);
   },
 );

@@ -3,6 +3,7 @@
 // plafond, historique validé et masqué, puis runAgent en SSE. Le fournisseur réel viendra avec la clé ; d'ici là,
 // seul le faux fournisseur (AGENT_FAKE_PROVIDER=1) répond, sinon 503 UNAVAILABLE.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { demoLinks } from '../_shared/ai/linkTrust.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import {
   autoMenuOf,
@@ -171,6 +172,21 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
           (await admin.rpc('ai_run_end', { p_run: runId, p_user: uid, p_status: status, p_refund: refund }))
             .error,
         ),
+      // AGENT-01 §1 bis : domaines de capture de l'espace et champs de lien de la démo, lus en base à chaque tour
+      knownSources: async () => {
+        const [w, st, hs] = await Promise.all([
+          admin.from('workspaces').select('settings').eq('id', ws).maybeSingle(),
+          admin.from('steps').select('title, body, cta, options').eq('demo_id', demo).is('deleted_at', null),
+          admin.from('hotspots').select('title, body, action, cta').eq('demo_id', demo),
+        ]);
+        if (w.error || st.error || hs.error) throw new Error('SERVER');
+        const settings = (w.data?.settings ?? {}) as { htmlCapture?: { domains?: unknown } };
+        const domains = Array.isArray(settings.htmlCapture?.domains) ? settings.htmlCapture.domains : [];
+        return {
+          captureDomains: domains.filter((d): d is string => typeof d === 'string'),
+          links: demoLinks(st.data ?? [], hs.data ?? []),
+        };
+      },
       commit: async (usage) =>
         rpcErr(
           (
