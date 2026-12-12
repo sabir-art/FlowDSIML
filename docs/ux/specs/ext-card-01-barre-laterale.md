@@ -49,7 +49,7 @@ La carte s’affiche si **toutes** les conditions suivantes sont vraies :
 3. **La personne peut créer des démos dans l’espace courant** : propriétaire, administrateur ou éditeur. Un lecteur ne peut pas capturer, donc pas de carte.
 4. **Elle n’a pas fermé la carte** (§5).
 5. **Ce n’est pas la page `/extension`**, qui dit déjà tout.
-6. **La barre a la place** : barre épinglée et fenêtre d’au moins 720 px de haut.
+6. **La barre a la place** : barre épinglée et fenêtre d’au moins 760 px de haut (720 px avant l’ajout de « Thème sombre », BAS-01).
    - En dessous, la carte n’est pas rendue : la barre ne doit jamais défiler pour elle.
    - Dans le tiroir mobile, la carte reste visible et le tiroir défile, comme aujourd’hui.
 
@@ -103,5 +103,5 @@ La carte s’affiche si **toutes** les conditions suivantes sont vraies :
 4. Installer l’extension, puis revenir dans l’onglet : la carte disparaît sans message.
 5. Fermer : toast, focus sur « Extension ». Après rechargement, dans un autre navigateur connecté au même compte, ou dans un autre espace : toujours fermée.
 6. Rail : l’entrée « Extension » est mise en avant, avec l’infobulle « Installer l’extension ». Après la fermeture, plus de mise en avant.
-7. Fenêtre de 1 440 × 700 : pas de carte, et la barre ne défile pas.
+7. Fenêtre de 1 440 × 740 : pas de carte, et la barre ne défile pas.
 8. Clair et sombre, 1 440 et 390 : axe vert, contrastes AA.
