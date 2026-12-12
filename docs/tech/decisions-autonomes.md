@@ -2365,3 +2365,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   nouveau libellé.
 - Recette 390 px : l'éditeur n'existe pas sous 1 024 px (« L'éditeur s'utilise sur ordinateur »), la fenêtre est
   donc vérifiée à 1 024 et 1 440 px.
+
+## 12/12 · AGENT-01 §1 bis, liens Markdown dans les textes (spec 1f380e52)
+
+- Outils de texte couverts : set_texts, set_step, set_hotspot, add_step, add_hotspot, translate_texts, set_question,
+  add_questions. Seule la cible d'un lien `[texte](adresse)` compte : le rendu (`richText.ts`) ne transforme pas les
+  adresses nues en liens, elles restent donc des données.
+- Champ du lien dans la fenêtre et sur la carte : « Titre de l'étape », « Texte de l'étape », « Titre de la bulle »,
+  « Corps de la bulle », « Texte » (autres champs). La spec ne nomme que « Corps de la bulle » et « Titre de l'étape ».
+- Plusieurs adresses : la fenêtre suivante s'ouvre après « Ajouter le lien » ; la fermeture automatique du
+  `ConfirmDialog` après une confirmation n'est pas comptée comme un refus.
+- Banc : 5e scénario « lien-markdown-texte » ajouté, essai à blanc 5 sur 5 ; le banc réel n'est pas lancé.
+- Conformité de l'Assistant : classe `.ai-as-hello` (et non `.ai-hello` de la planche) pour rester dans la famille
+  `ai-as-*` du panneau ; dégradé en jetons `--fd-color-ai-hello-1..3`. Contexte : ligne « Démo : … · Étape n » de la
+  maquette (pas de puce dans le composeur, la maquette n'en montre pas à l'accueil).
