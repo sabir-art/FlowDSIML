@@ -367,6 +367,46 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       (await popup.locator('#setup').isVisible()) && (await popup.locator('#settings').isHidden()),
       `${tag} · 2e clic sur l’engrenage : retour à l’accueil`,
     );
+    // Popup A §2 : engrenage enfoncé au focus clavier, anneau extérieur de 2 px décalé de 2 px, sans trait intérieur
+    await popup.click('#settings-btn');
+    await popup.focus('#help');
+    await popup.keyboard.press('Tab');
+    const gearRing = await popup.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e.id !== 'settings-btn') return null;
+      const cs = getComputedStyle(e);
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--fd-color-focus)';
+      document.body.append(probe);
+      const focus = getComputedStyle(probe).color;
+      probe.remove();
+      return {
+        pressed: e.getAttribute('aria-pressed'),
+        outline: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineOffset}`,
+        color: cs.outlineColor === focus,
+        shadow: cs.boxShadow,
+        bg: cs.backgroundColor,
+      };
+    });
+    ok(
+      !!gearRing &&
+        gearRing.pressed === 'true' &&
+        gearRing.outline === 'solid 2px 2px' &&
+        gearRing.color &&
+        gearRing.shadow === 'none' &&
+        gearRing.bg !== 'rgba(0, 0, 0, 0)',
+      `${tag} · engrenage enfoncé au focus : anneau extérieur 2 px décalé de 2 px, sans trait intérieur, fond gardé (${JSON.stringify(gearRing)})`,
+    );
+    // Popup A §3 : Échap dans les Réglages revient à l'accueil, la popup reste ouverte, focus sur l'engrenage
+    await popup.keyboard.press('Escape');
+    ok(
+      !popup.isClosed() &&
+        (await popup.locator('#setup').isVisible()) &&
+        (await popup.locator('#settings').isHidden()) &&
+        (await popup.evaluate(() => document.activeElement?.id)) === 'settings-btn' &&
+        (await popup.locator('#settings-btn').getAttribute('aria-pressed')) === 'false',
+      `${tag} · Échap dans les Réglages : accueil, popup ouverte, focus sur l’engrenage`,
+    );
     // Remise à l'état par défaut pour la suite
     await popup.evaluate(() => chrome.storage.local.set({ 'fd.tabSize': 'current', 'fd.follow': false }));
 
