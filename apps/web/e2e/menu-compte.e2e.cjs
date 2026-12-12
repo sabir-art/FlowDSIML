@@ -7,7 +7,10 @@
  *    focalisable, relié au groupe par aria-labelledby ; les flèches le sautent ;
  *  - éléments de 36 px, icône de 16 px, 8 px d'écart ;
  *  - Thème : libellé à gauche, contrôle à droite, un seul contour ; l'option choisie a un fond prune doux
- *    et une icône prune, sans bordure ni ombre.
+ *    et une icône prune, sans bordure ni ombre ;
+ *  - BAS-01 §3 : toute la carte du compte est un seul bouton (un arrêt de tabulation) ;
+ *  - VER-01 : dernière ligne « Version de développement » (pas de VITE_APP_VERSION en local), après un filet,
+ *    12 px discrète, nom « Copier la version de développement » ; Entrée copie et affiche « Version copiée. ».
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
@@ -23,7 +26,11 @@ const ok = (c, l) => {
   for (const theme of ['light', 'dark'])
     for (const admin of [true, false]) {
       const who = `${admin ? 'admin de la plateforme' : 'membre'}, ${theme}`;
-      const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+      const ctx = await b.newContext({
+        viewport: { width: 1440, height: 900 },
+        locale: 'fr-FR',
+        permissions: ['clipboard-read', 'clipboard-write'],
+      });
       await ctx.addInitScript((t) => localStorage.setItem('fd.theme', t), theme);
       const p = await ctx.newPage();
       const st = seed();
@@ -31,7 +38,12 @@ const ok = (c, l) => {
       await install(p, st);
       await p.goto(`${APP}/#/`);
       await p.locator('.demo-card').first().waitFor();
-      await p.getByRole('button', { name: /Mon compte/ }).click();
+      // BAS-01 §3 : un seul élément focalisable dans la carte du compte
+      const stops = await p
+        .locator('.user-block')
+        .evaluate((el) => el.querySelectorAll('button, a, [tabindex]:not([tabindex="-1"])').length);
+      ok(stops === 1, `${who} : carte du compte, un seul arrêt de tabulation (${stops})`);
+      await p.getByRole('button', { name: /^Menu du compte\s:\s/ }).click();
       const menu = p.getByRole('menu');
       await menu.waitFor();
       // MOTION-01 : le menu s'ouvre de 96 % à 100 % ; les mesures se font une fois l'animation finie
@@ -55,7 +67,7 @@ const ok = (c, l) => {
           const cs = getComputedStyle(s);
           return { h: s.getBoundingClientRect().height, mt: cs.marginTop, mb: cs.marginBottom };
         });
-        const items = [...root.querySelectorAll('.menu-item')].map((i) => ({
+        const items = [...root.querySelectorAll('.menu-item:not(.menu-item--version)')].map((i) => ({
           h: Math.round(i.getBoundingClientRect().height),
           icon: i.querySelector('.menu-item__icon svg')?.getBoundingClientRect(),
           iconX: Math.round(i.querySelector('.menu-item__icon')?.getBoundingClientRect().left ?? -1),
@@ -109,8 +121,8 @@ const ok = (c, l) => {
         };
       });
       const expected = admin
-        ? 'Mon profil Nouveautés | Équipe TutoClick+Console propriétaire | Nouvel espace English Thème | Se déconnecter'
-        : 'Mon profil Nouveautés | Nouvel espace English Thème | Se déconnecter';
+        ? 'Mon profil Nouveautés | Équipe TutoClick+Console propriétaire | Nouvel espace English Thème | Se déconnecter | Version de développement'
+        : 'Mon profil Nouveautés | Nouvel espace English Thème | Se déconnecter | Version de développement';
       ok(m.seq === expected, `${who} : groupes séparés par un filet (${m.seq})`);
       ok(
         m.sep.every((s) => s.h === 1 && s.mt === '4px' && s.mb === '4px'),
@@ -153,6 +165,29 @@ const ok = (c, l) => {
       ok(
         next === (admin ? 'Console propriétaire' : 'Nouvel espace'),
         `${who} : flèche bas, l'intitulé est sauté (${next})`,
+      );
+      // VER-01 : ligne de version, discrète, copiable au clavier
+      const ver = menu.getByRole('menuitem', { name: 'Copier la version de développement' });
+      const vs = await ver.evaluate((el) => ({
+        size: getComputedStyle(el).fontSize,
+        nums: getComputedStyle(el).fontVariantNumeric,
+        last: el === el.parentElement.lastElementChild,
+      }));
+      ok(
+        vs.size === '12px' && vs.nums === 'tabular-nums' && vs.last,
+        `${who} : version en dernier, 12 px, chiffres tabulaires (${JSON.stringify(vs)})`,
+      );
+      await ver.focus();
+      await p.keyboard.press('Enter');
+      await p.getByText('Version copiée.').waitFor();
+      const copied = await p.evaluate(() => navigator.clipboard.readText());
+      ok(
+        copied === 'TutoClick Version de développement' && (await p.getByRole('menu').count()) === 0,
+        `${who} : Entrée copie « ${copied} », ferme le menu, toast « Version copiée. »`,
+      );
+      ok(
+        (await p.evaluate(() => document.documentElement.dataset.version)) === 'dev',
+        `${who} : <html data-version="dev"> en local`,
       );
       await ctx.close();
     }

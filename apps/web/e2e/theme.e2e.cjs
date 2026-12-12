@@ -72,7 +72,7 @@ function contrast(a, b) {
     ok(contrast(c, k) >= 4.5, `contraste AA en clair : ${l} (${contrast(c, k).toFixed(2)})`);
 
   // Menu du compte → Sombre
-  await page.getByRole('button', { name: 'Mon compte' }).click();
+  await page.getByRole('button', { name: /^Menu du compte\s:\s/ }).click();
   await page.getByRole('menuitemradio', { name: 'Sombre' }).click();
   ok((await theme()) === 'dark', 'bascule en sombre depuis le menu du compte');
   ok((await bg()) !== lightBg, 'le fond change de couleur');
@@ -113,6 +113,40 @@ function contrast(a, b) {
   ok((await bg()) !== lightBg, 'Système suit la préférence sombre du navigateur');
   await page.getByRole('radio', { name: 'Clair' }).click();
   ok((await bg()) === lightBg, 'retour au clair');
+
+  // ===== BAS-01 §2 : bouton rapide « Thème sombre » (même source que le menu et Profil) =====
+  const sw = page.getByRole('switch', { name: 'Thème sombre' });
+  ok((await sw.getAttribute('aria-checked')) === 'false', 'interrupteur éteint en clair');
+  await sw.click();
+  ok(
+    (await theme()) === 'dark' &&
+      (await sw.getAttribute('aria-checked')) === 'true' &&
+      (await page.getByRole('radio', { name: 'Sombre' }).getAttribute('aria-checked')) === 'true' &&
+      (await page.evaluate(() => document.activeElement?.getAttribute('role'))) === 'switch',
+    'un clic : sombre, Profil montre Sombre, le focus reste sur l’interrupteur',
+  );
+  await page.getByRole('radio', { name: 'Clair' }).click();
+  ok((await sw.getAttribute('aria-checked')) === 'false', 'choix Clair dans Profil : interrupteur éteint');
+  // Système avec un système sombre : allumé (thème affiché) ; un clic choisit Clair explicite
+  await page.getByRole('radio', { name: 'Système' }).click();
+  ok((await sw.getAttribute('aria-checked')) === 'true', 'Système en sombre : interrupteur allumé');
+  await sw.click();
+  ok(
+    (await theme()) === 'light' &&
+      (await page.getByRole('radio', { name: 'Clair' }).getAttribute('aria-checked')) === 'true',
+    'Système → un clic choisit Clair explicite',
+  );
+  // En-tête de l'éditeur : bouton bascule synchronisé
+  await page.goto(`${APP}/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit`);
+  const ed = page.locator('.ed-bar__r').getByRole('button', { name: 'Thème sombre' });
+  await ed.waitFor();
+  await ed.click();
+  ok(
+    (await ed.getAttribute('aria-pressed')) === 'true' && (await theme()) === 'dark',
+    'éditeur : bouton « Thème sombre » pressé, thème sombre',
+  );
+  await ed.click();
+  ok((await theme()) === 'light', 'éditeur : second clic, retour au clair');
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

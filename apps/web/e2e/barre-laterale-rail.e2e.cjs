@@ -267,7 +267,7 @@ const geo = (p) =>
   // le clic tombait sur la barre)
   {
     const q = await open(b, 1280);
-    await q.getByRole('button', { name: 'Mon compte' }).click();
+    await q.getByRole('button', { name: /^Menu du compte\s:\s/ }).click();
     await q.waitForTimeout(400);
     ok(
       (await q.getByRole('menuitemradio', { name: 'Sombre' }).count()) === 1,
