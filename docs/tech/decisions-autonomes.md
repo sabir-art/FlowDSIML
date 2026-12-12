@@ -2379,3 +2379,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Conformité de l'Assistant : classe `.ai-as-hello` (et non `.ai-hello` de la planche) pour rester dans la famille
   `ai-as-*` du panneau ; dégradé en jetons `--fd-color-ai-hello-1..3`. Contexte : ligne « Démo : … · Étape n » de la
   maquette (pas de puce dans le composeur, la maquette n'en montre pas à l'accueil).
+
+## 12/12 · Bas de barre (BAS-01, VER-01), partie sans migration
+
+- Carte du compte : son nom accessible vient du contenu (« Menu du compte : » en texte masqué, puis le nom et le
+  rôle visibles) et non d'un `aria-label` « Menu du compte : Alice, Propriétaire ». Avec la virgule de la spec, axe
+  signale `label-content-name-mismatch` (WCAG 2.5.3 : le texte visible doit figurer dans le nom). Nom obtenu :
+  « Menu du compte : Alice Propriétaire », puis « , 2 nouveautés » s'il y en a.
+- VER-01 : un échec de copie ferme quand même le menu (le composant Menu ferme avant d'agir) ; le toast d'erreur
+  s'affiche. La spec voulait le menu ouvert : à revoir si l'UX y tient.
+- `data-version` vaut « dev » sans VITE_APP_VERSION.
+- Bouton de l'éditeur : ajouté aussi au squelette de chargement, au même endroit, pour éviter un saut.
+- Classe `nav-theme` ajoutée à la famille de `coque.css` dans `scripts/css-familles.json`.
