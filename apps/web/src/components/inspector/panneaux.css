@@ -153,27 +153,19 @@
 
 /* ===== Assistant (planche v1.1) ===== */
 :root .mk .ed-tool .ai-as-context {
-  margin: 0 0 8px;
-}
-:root .mk .ed-tool .ai-as-ctx {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: var(--fd-radius-tag);
-  background: var(--fd-insp-fill);
-  font: 600 12px var(--fd-font-sans);
-  color: var(--fd-insp-label);
-}
-:root .mk .ed-tool .ai-as-ctx > svg {
-  width: 13px;
-  height: 13px;
+  /* Conformité (écart 5) : « Démo : … · Étape n » en une ligne de texte sous l'en-tête (.ai-as-context) */
+  margin: 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
 }
 :root .mk .ed-tool .ai-as-log {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* Accueil : journal masqué, le bloc vide prend l'espace libre (.ai-assistant:not(.has-msgs) .ai-as-log) */
+:root .mk .ed-tool .ai-assistant.is-empty .ai-as-log {
+  display: none;
 }
 :root .mk .ed-tool .ai-as-msg {
   display: flex;

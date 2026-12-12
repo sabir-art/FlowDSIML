@@ -5864,8 +5864,9 @@
       "label": "Message à l’assistant",
       "stop": "Arrêter la réponse",
       "enterKey": "Entrée",
-      "emptyTitle": "Que voulez-vous améliorer dans cette démo ?",
-      "bubbleText": "texte de la bulle"
+      "emptyTitle": "Que puis-je faire pour vous ?",
+      "bubbleText": "texte de la bulle",
+      "hello": "Bonjour {{name}}"
     },
     "voice": {
       "picker": {

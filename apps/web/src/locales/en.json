@@ -5864,8 +5864,9 @@
       "label": "Message to the assistant",
       "stop": "Stop the answer",
       "enterKey": "Enter",
-      "emptyTitle": "What would you like to improve in this demo?",
-      "bubbleText": "bubble text"
+      "emptyTitle": "What can I do for you?",
+      "bubbleText": "bubble text",
+      "hello": "Hello {{name}}"
     },
     "voice": {
       "picker": {
