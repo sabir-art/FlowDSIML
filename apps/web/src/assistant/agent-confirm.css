@@ -35,3 +35,36 @@
   font-size: 12.5px;
   color: var(--fd-color-text-muted);
 }
+
+/* AGENT-01 §1 bis : adresse d'origine inconnue (maquette lien-inconnu.html). Tuile « attention » ; adresse en
+   chasse fixe sur fond creusé, domaine en gras, non cliquable ; origine et forme réelle en atténué */
+.ai-cf-linkdlg .fd-modal__tile {
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+}
+.ai-cf-src {
+  font-size: 13px;
+}
+.ai-cf-url {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fd-space-2);
+  padding: 10px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface-sunken);
+  margin: 0 0 10px;
+}
+.ai-cf-url code {
+  flex: 1;
+  font: 13px / 1.45 var(--fd-font-mono);
+  word-break: break-all;
+  color: var(--fd-color-text-muted);
+}
+.ai-cf-url code b {
+  color: var(--fd-color-text);
+  font-weight: 700;
+}
+.ai-cf-url .fd-btn--icon {
+  margin: -4px -6px 0 0;
+}

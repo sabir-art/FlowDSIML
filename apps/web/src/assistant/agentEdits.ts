@@ -120,6 +120,7 @@ export interface ConfirmSpec {
     | 'delete_voice'
     | 'create_share_link'
     | 'revoke_share_link'
+    | 'unknown_link'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -134,6 +135,10 @@ export interface ConfirmSpec {
   title?: string;
   /** Lien à désactiver : nom ou date de création, et ses 4 derniers caractères (« Lien du 3 déc. 2026 (…k3f9) »). */
   link?: { name: string; at: string; tail: string };
+  /** Adresse d'origine inconnue (AGENT-01 §1 bis) : l'adresse, son domaine réel (xn--) et où l'agent l'a lue. */
+  url?: string;
+  host?: string;
+  origin?: { n: number; part: 'step' | 'bubble'; b?: number };
   /** Voix off (C4) : durée estimée en secondes, et étapes dont l'audio actuel sera remplacé. */
   seconds?: number;
   replaced?: number;
@@ -176,6 +181,8 @@ export interface Edit {
   confirm?: ConfirmSpec;
   /** Libellé exact du bouton cliqué dans la fenêtre (Historique : « Confirmé : « … » »). */
   confirmLabel?: string;
+  /** Adresse posée après confirmation (AGENT-01 §1 bis) : carte « Lien ajouté · domaine », détail « Confirmée par vous ». */
+  link?: { url: string; host: string };
   /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
   action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password' | 'link_create' | 'link_off';
   /**

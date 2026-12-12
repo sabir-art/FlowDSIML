@@ -7542,7 +7542,8 @@
         "translate_texts_other": "{{count}} texts translated {{lang}}",
         "delete_voice": "Voice-over deleted",
         "delete_quiz": "Quiz deleted",
-        "set_player_settings": "Player set"
+        "set_player_settings": "Player set",
+        "ctaLink": "Link added · {{host}}"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7627,7 +7628,8 @@
         "delete_questions": "Nothing was deleted.",
         "generate_voice": "Nothing was generated.",
         "delete_voice": "Nothing was deleted.",
-        "delete_quiz": "Nothing was deleted."
+        "delete_quiz": "Nothing was deleted.",
+        "ctaLink": "No link was added."
       },
       "todo": {
         "default_one": "Apply the change",
@@ -7655,7 +7657,8 @@
         "translate_texts_one": "Translate {{count}} text {{lang}}",
         "translate_texts_other": "Translate {{count}} texts {{lang}}",
         "delete_voice": "Delete voice-over",
-        "delete_quiz": "Delete quiz"
+        "delete_quiz": "Delete quiz",
+        "ctaLink": "Add a link"
       },
       "notDone": {
         "generate_voice": "Voice-over not generated",
@@ -7691,7 +7694,8 @@
         "background": "the background"
       },
       "autoplayOff": "off",
-      "perStep": "{{s}} s per step"
+      "perStep": "{{s}} s per step",
+      "confirmedByYou": "Confirmed by you"
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7964,6 +7968,17 @@
         "undo": "You can restore it with “Undo” while this conversation is open.",
         "paths_one": "This demo is a module in one course. Without a quiz, the module will count as completed as soon as a learner finishes the demo, including learners who already finished it without passing the quiz. The change applies at the next publication.",
         "paths_other": "This demo is a module in {{count}} courses. Without a quiz, the module will count as completed as soon as a learner finishes the demo, including learners who already finished it without passing the quiz. The change applies at the next publication."
+      },
+      "unknown_link": {
+        "title": "Add this link to the button?",
+        "body": "This address doesn’t come from your message. Check it before continuing.",
+        "origin": "Found in: {{where}}",
+        "inBubble": "Bubble text",
+        "inStep": "Step text",
+        "copy": "Copy address",
+        "copied": "Address copied",
+        "real": "Real address: {{host}}",
+        "confirm": "Add link"
       }
     },
     "voice": {
