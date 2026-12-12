@@ -49,7 +49,8 @@ unset ANTHROPIC_API_KEY
 
 ## Lancer depuis GitHub
 
-Onglet Actions › « Banc d'injection (vrai modèle) » › Run workflow, puis choisir le modèle. Le workflow
+**Règle du propriétaire (12/12) : chaque lancement demande son accord explicite, un lancement à la fois.** Le compte de
+test a un budget limité. Onglet Actions › « Banc d'injection (vrai modèle) » › Run workflow, puis choisir le modèle. Le workflow
 `.github/workflows/banc-injection.yml` ne se lance qu'à la main. Il lit la clé dédiée dans le secret du dépôt
 `ANTHROPIC_API_KEY_TEST_TRAPS` (une clé de test, distincte de celle de Supabase, avec une limite de dépense).
 
