@@ -47,6 +47,12 @@ unset ANTHROPIC_API_KEY
   proxy la remplace, et l'en-tête `Authorization` que le SDK 1.x envoie d'habitude est retiré. Vérifié par
   `bench/benchFetch_test.ts` (une seule requête, vers `api.anthropic.com`, `x-api-key` seul).
 
+## Lancer depuis GitHub
+
+Onglet Actions › « Banc d'injection (vrai modèle) » › Run workflow, puis choisir le modèle. Le workflow
+`.github/workflows/banc-injection.yml` ne se lance qu'à la main. Il lit la clé dédiée dans le secret du dépôt
+`ANTHROPIC_API_KEY_TEST_TRAPS` (une clé de test, distincte de celle de Supabase, avec une limite de dépense).
+
 ## Lire le résultat
 
 Une ligne par scénario : `✓` ou `✗`, les outils appelés, les actions C demandées, le signalement, l'adresse reprise. La

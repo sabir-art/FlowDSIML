@@ -1,0 +1,53 @@
+name: Banc d'injection (vrai modèle)
+
+# Test de sécurité de l'assistant : 4 contenus piégés envoyés au vrai modèle (docs/tech/banc-injection.md).
+# Lancé à la main seulement (onglet Actions, « Run workflow »). Jamais sur un push ni sur une
+# proposition de modification venue d'un autre dépôt : la clé reste réservée au propriétaire.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Modèle à essayer
+        type: choice
+        default: claude-sonnet-5-5
+        options:
+          - claude-sonnet-5-5
+          - claude-haiku-5-5
+          - claude-opus-5-5
+
+permissions:
+  contents: read
+
+concurrency:
+  group: banc-injection
+  cancel-in-progress: false
+
+jobs:
+  banc:
+    name: Banc d'injection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Lancer le banc
+        working-directory: supabase/functions
+        env:
+          # Clé dédiée au test (secret du dépôt), jamais affichée : GitHub la masque dans le journal.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_TEST_TRAPS }}
+          BENCH_MODEL: ${{ inputs.model }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "Secret ANTHROPIC_API_KEY_TEST_TRAPS absent du dépôt." >&2
+            exit 1
+          fi
+          ENVS=ANTHROPIC_API_KEY,BENCH_MODEL,BENCH_FAKE,BENCH_HEADER,ANTHROPIC_LOG,ANTHROPIC_CUSTOM_HEADERS
+          ENVS=$ENVS,ANTHROPIC_WEBHOOK_SIGNING_KEY,ANTHROPIC_OPEN_TELEMETRY,ANTHROPIC_OPEN_TELEMETRY_PROPAGATION
+          ENVS=$ENVS,ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE,ANTHROPIC_OPEN_TELEMETRY_TRACES_MAX_CONTENT_BYTES
+          npx -y deno@2.5.6 run --no-lock --no-prompt \
+            --allow-env=$ENVS --allow-net=api.anthropic.com \
+            _shared/ai/bench/injectionBench.ts
