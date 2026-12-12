@@ -7,6 +7,7 @@ import type { OrbState } from '@flowdsiml/orb';
 import { agent as core, type agent } from '@flowdsiml/core';
 import { Composer } from '@flowdsiml/ui';
 import { Orb } from '../components/Orb';
+import { AssistantStarters, AssistantWelcome } from './AssistantWelcome';
 import { mediaPublicUrl } from '../components/media/api';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
@@ -502,6 +503,8 @@ export function AgentPanel({
       })
     : t('ai.mention');
   const starters = [t('ai.assistant.s1'), t('ai.assistant.s2'), t('ai.assistant.s3')];
+  // Accueil (audit de conformité) : bloc vide centré, journal masqué, suggestions contre le composeur
+  const welcome = view.items.length === 0 && lock !== 'disabled';
   const lead = view.items.length ? document.getElementById('ed-tool-lead') : null;
   // « Tout annuler » de toute la conversation (recette UX A3a) : dans l'en-tête, seulement s'il y a une action faite
   const doneRows = view.items.flatMap((it) =>
@@ -523,7 +526,7 @@ export function AgentPanel({
     : '';
 
   return (
-    <div className="ai-assistant">
+    <div className={`ai-assistant${welcome ? ' is-empty' : ''}`}>
       {lead && createPortal(<Orb state={orb} size={24} className="ai-as-orb-sm" />, lead)}
       {menu &&
         createPortal(
@@ -595,14 +598,9 @@ export function AgentPanel({
           }}
         />
       )}
+      {/* Conformité (écart 5) : le contexte en une ligne de texte sous l'en-tête, comme la maquette */}
       <p className="ai-as-context">
-        <span className="ai-as-ctx">
-          <FileText aria-hidden="true" />
-          {t('editor.stepN', { n: stepIndex + 1 })}
-        </span>
-        <span className="sr-only">
-          {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
-        </span>
+        {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
       </p>
       {cut && (
         <p className="ai-as-unavailable" role="status">
@@ -648,27 +646,8 @@ export function AgentPanel({
       <p className="sr-only" role="status" aria-live="polite" data-announce={view.announce?.n ?? 0}>
         {announce}
       </p>
-      {view.items.length === 0 && lock !== 'disabled' && (
-        <div className="ai-as-empty">
-          <Orb state={orb} size={96} className="ai-as-orb" />
-          <p className="ai-as-empty-t">{t('ai.assistant.emptyTitle')}</p>
-        </div>
-      )}
-      {view.items.length === 0 && lock !== 'disabled' && (
-        <div className="ai-as-starters">
-          {starters.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="btn btn-secondary btn-sm"
-              aria-disabled={off || undefined}
-              onClick={() => submit(s)}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      )}
+      {welcome && <AssistantWelcome orb={orb} />}
+      {welcome && <AssistantStarters items={starters} disabled={off} onPick={submit} />}
       {/* §4.4 : hors du mode par défaut, une pastille rappelle le mode actif au-dessus du champ */}
       {mode !== 'ask' && (
         <p className="ai-ag-modepill">{t('agent.mode.pill', { mode: t(`agent.mode.${mode}`) })}</p>

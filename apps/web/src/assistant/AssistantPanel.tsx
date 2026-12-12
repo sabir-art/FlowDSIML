@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { OrbState } from '@flowdsiml/orb';
 import { Orb } from '../components/Orb';
+import { AssistantStarters, AssistantWelcome } from './AssistantWelcome';
 import { useTranslation } from 'react-i18next';
-import { FileText, History, Sparkles } from 'lucide-react';
+import { History, Sparkles } from 'lucide-react';
 import { Composer } from '@flowdsiml/ui';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
@@ -249,18 +250,12 @@ function ClassicAssistant({
   // Un seul orbe visible : 96 px à l'état vide, puis 28 px dans l'en-tête du panneau dès le 1er message
   const lead = msgs.length ? document.getElementById('ed-tool-lead') : null;
   return (
-    <div className="ai-assistant">
+    <div className={`ai-assistant${msgs.length ? '' : ' is-empty'}`}>
       {quotaGate.dialog}
       {lead && createPortal(<Orb state={orb} size={24} className="ai-as-orb-sm" />, lead)}
-      {/* Planche v1.1 : le contexte en pastille « Étape n » ; la démo reste lue par le lecteur d'écran */}
+      {/* Conformité (écart 5) : le contexte en une ligne de texte sous l'en-tête, comme la maquette */}
       <p className="ai-as-context">
-        <span className="ai-as-ctx">
-          <FileText aria-hidden="true" />
-          {t('editor.stepN', { n: stepIndex + 1 })}
-        </span>
-        <span className="sr-only">
-          {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
-        </span>
+        {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
       </p>
       {cut && (
         <p className="ai-as-unavailable" role="status">
@@ -351,12 +346,7 @@ function ClassicAssistant({
           </div>
         )}
       </div>
-      {msgs.length === 0 && (
-        <div className="ai-as-empty">
-          <Orb state={orb} size={96} className="ai-as-orb" />
-          <p className="ai-as-empty-t">{t('ai.assistant.emptyTitle')}</p>
-        </div>
-      )}
+      {msgs.length === 0 && <AssistantWelcome orb={orb} />}
       {msgs.length === 0 && bubbleHs && curStep && (
         <div className="ai-as-write">
           <AiWrite
@@ -390,19 +380,7 @@ function ClassicAssistant({
         </div>
       )}
       {msgs.length === 0 && (
-        <div className="ai-as-starters">
-          {starters.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="btn btn-secondary btn-sm"
-              aria-disabled={cut || undefined}
-              onClick={() => !cut && void send(s)}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
+        <AssistantStarters items={starters} disabled={cut} onPick={(q) => void send(q)} />
       )}
       <Composer
         className="ai-as-form"

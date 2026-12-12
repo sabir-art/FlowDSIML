@@ -15,13 +15,17 @@
 .ai-as-form {
   flex: none;
 }
-/* Orbe v4 : état vide de l'assistant, orbe de 96 px centré au-dessus des suggestions ; marge pour
-   que le halo (37 px autour du globe) ne soit jamais rogné par le défilement du panneau */
+/* Accueil (audit de conformité du 12/12, planche agent-01-hd) : orbe, salutation et question centrés dans l'espace
+   libre ; marge haute et basse pour que le halo de l'orbe (37 px autour du globe) ne soit jamais rogné */
 .ai-as-empty {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding: 40px 0 24px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 40px 20px 24px;
   text-align: center;
 }
 .ai-as-empty-t {
@@ -30,12 +34,53 @@
   font-weight: 600;
   color: var(--fd-color-text);
 }
+/* « Bonjour Camille » : dégradé de la maquette, plus clair en sombre (jetons ai-hello) */
+.ai-as-hello {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(
+    90deg,
+    var(--fd-color-ai-hello-1),
+    var(--fd-color-ai-hello-2),
+    var(--fd-color-ai-hello-3)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .ai-as-hello {
+    background: none;
+    color: CanvasText;
+  }
+}
+/* Suggestions : lignes pleine largeur, empilées contre le composeur */
 .ai-as-starters {
   display: grid;
-  /* §18.6 : 8 px entre les puces, 16 px avant le composeur (gap du panneau 10 + 6) */
-  gap: 8px;
-  justify-items: start;
+  gap: var(--fd-space-2);
 }
+.ai-as-starter {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-control);
+  background: transparent;
+  color: var(--fd-color-text);
+  font: 600 13px var(--fd-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--fd-motion-duration-fast) ease;
+}
+.ai-as-starter:hover {
+  background: var(--fd-color-surface-hover);
+}
+.ai-as-starter[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* §18.6 : 16 px entre la dernière suggestion et le composeur (gap du panneau 10 + 6) */
 .ai-as-starters + .ai-as-form {
   margin-top: 6px;
 }
