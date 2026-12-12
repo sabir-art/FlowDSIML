@@ -1,7 +1,7 @@
 /**
  * Orbe v4, lot 2 : orbe de l'assistant et de la voix off (spec d'intégration §2 et §4).
- *  - assistant, état vide : orbe de 96 px au-dessus des suggestions, avec « Que voulez-vous améliorer dans
- *    cette démo ? » ; dès le 1er message : 28 px dans l'en-tête, le grand orbe disparaît ;
+ *  - assistant, état vide : orbe de 96 px au-dessus des suggestions, avec « Que puis-je faire pour vous ? »
+ *    (audit de conformité du 12/12) ; dès le 1er message : 28 px dans l'en-tête, le grand orbe disparaît ;
  *    états : Réception (400 ms), Réflexion (réponse attendue), Parole (1,2 s), Arrêt, Erreur ;
  *  - voix off : 36 px à la place de l'icône de « Voix en place » ; pendant l'enregistrement, 36 px juste
  *    après Arrêter, en Écoute (niveau du micro), puis Pause ; l'orbe de la carte est masqué ;
@@ -108,10 +108,7 @@ const AI = {
     };
   });
   ok(
-    e1.w === 96 &&
-      e1.above &&
-      e1.title === 'Que voulez-vous améliorer dans cette démo ?' &&
-      e1.font === '600 15px',
+    e1.w === 96 && e1.above && e1.title === 'Que puis-je faire pour vous ?' && e1.font === '600 15px',
     `assistant vide : orbe de 96 px au-dessus des suggestions, titre 600 15 px (${JSON.stringify(e1)})`,
   );
   ok(e1.hidden === 'true', 'orbe décoratif (aria-hidden)');

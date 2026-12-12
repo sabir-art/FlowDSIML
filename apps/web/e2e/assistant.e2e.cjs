@@ -67,9 +67,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     /Démo\s?: Démo CRM · Étape 1/.test(await panel.locator('.ai-as-context').textContent()),
     'Contexte « Démo : titre · Étape n »',
   );
+  // Conformité (audit du 12/12) : à l'accueil, le journal vide est masqué ; il garde son rôle et sa région polie
   ok(
-    (await panel.getByRole('log').getAttribute('aria-live')) === 'polite',
-    'Journal role=log, aria-live polite',
+    (await panel.locator('.ai-as-log').getAttribute('role')) === 'log' &&
+      (await panel.locator('.ai-as-log').getAttribute('aria-live')) === 'polite' &&
+      !(await panel.locator('.ai-as-log').isVisible()),
+    'Journal role=log, aria-live polite, masqué à l’accueil',
   );
   ok((await panel.locator('.ai-as-starters button').count()) === 3, 'Trois suggestions de départ');
   ok(
