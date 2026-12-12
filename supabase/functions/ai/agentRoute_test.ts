@@ -13,7 +13,10 @@ function admin(role: string, calls: string[]) {
   const q = {
     select: () => q,
     eq: () => q,
+    is: () => q,
     maybeSingle: async () => ({ data: { role }, error: null }),
+    // Liste (étapes, bulles de la démo, AGENT-01 §1 bis) : aucune ligne
+    then: (ok: (v: { data: unknown[]; error: null }) => unknown) => ok({ data: [], error: null }),
   };
   return {
     auth: { getUser: async () => ({ data: { user: { id: 'u-1' } } }) },
