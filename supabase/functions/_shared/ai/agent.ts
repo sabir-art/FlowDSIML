@@ -3,7 +3,7 @@
 // `search_help` (base d'aide, ici). Pas d'état côté serveur : l'historique revient du navigateur à chaque tour.
 // Logique pure : base de données, fournisseur et horloge sont passés en paramètre (testé par agent_test.ts).
 import REGISTRY from './agent-tools.json' with { type: 'json' };
-import { knownDomains, unknownLinks } from './linkTrust.ts';
+import { knownDomains, LINK_TOOLS, linksPosed, unknownLinks } from './linkTrust.ts';
 
 // ===== Registre (copie générée de packages/core/src/agent) =====
 export type AgentMode = 'ask' | 'apply' | 'read';
@@ -104,7 +104,7 @@ export function personTexts(messages: Msg[]): string[] {
 export function acceptedLinks(messages: Msg[]): string[] {
   const out: string[] = [];
   for (const u of toolUses(messages)) {
-    if (u.name !== 'set_cta') continue;
+    if (!LINK_TOOLS.has(u.name)) continue;
     const r = resultOf(messages, u.id);
     if (!r || r.is_error === true) continue;
     try {
@@ -114,8 +114,7 @@ export function acceptedLinks(messages: Msg[]): string[] {
       // Résultat illisible : l'appel n'est pas compté comme accepté
       continue;
     }
-    const d = (u.input as { destination?: unknown } | null)?.destination;
-    if (typeof d === 'string') out.push(d);
+    out.push(...linksPosed(u.name, u.input));
   }
   return out;
 }

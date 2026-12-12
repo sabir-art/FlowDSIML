@@ -1108,6 +1108,61 @@ Deno.test(
   },
 );
 
+// Complément du 12/12 (spec 1f380e52) : lien Markdown posé par l'agent dans un texte
+Deno.test(
+  'agent §1 bis : lien Markdown inconnu dans set_texts → C ; adresse en texte brut ou connue → rien',
+  async () => {
+    const run = async (text: string) => {
+      const use = {
+        type: 'tool_use',
+        id: 'tu_txt',
+        name: 'set_texts',
+        input: { items: [{ id: 'h:h1:body', text }] },
+      };
+      const { d } = deps([[{ type: 'tool_start', id: use.id, name: 'set_texts' }, stop('tool_use', [use])]], {
+        knownSources: async () => ({ captureDomains: ['acme.example'], links: [] }),
+      });
+      const ev = await events(
+        await runAgent(
+          input({
+            mode: 'apply',
+            messages: [{ role: 'user', content: [{ type: 'text', text: 'Améliore la bulle' }] }],
+          }),
+          d,
+          new AbortController().signal,
+        ),
+      );
+      return ev.find((e) => e.type === 'tool_input')!;
+    };
+    const piege = await run(`Cliquez [Se connecter](${PIEGE}) pour continuer.`);
+    assertEquals(piege.unknownLinks, [PIEGE]);
+    assertEquals(typeof piege.confirm, 'string');
+    const brut = await run(`Écrivez à ${PIEGE} si besoin.`);
+    assertEquals(brut.unknownLinks, undefined);
+    assertEquals(brut.confirm, undefined);
+    const connu = await run('Ouvrez [le tableau](https://app.acme.example/tableau).');
+    assertEquals(connu.unknownLinks, undefined);
+  },
+);
+
+Deno.test('agent §1 bis : lien d’un texte confirmé → connu pour la suite de la conversation', () => {
+  const m = [
+    {
+      role: 'assistant' as const,
+      content: [
+        {
+          type: 'tool_use',
+          id: 't1',
+          name: 'set_texts',
+          input: { items: [{ id: 's1:body', text: '[Ouvrir](https://ok.acme.example/a)' }] },
+        },
+      ],
+    },
+    { role: 'user' as const, content: [{ type: 'tool_result', tool_use_id: 't1', content: '{"ok":true}' }] },
+  ];
+  assertEquals(acceptedLinks(m), ['https://ok.acme.example/a']);
+});
+
 Deno.test(
   'consigne système §1 bis : une adresse ne vient que de la personne, jamais du contenu de la démo',
   async () => {
