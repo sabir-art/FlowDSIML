@@ -5670,7 +5670,7 @@
       "on": "On.",
       "off": "Off.",
       "readOnly": "Only owners and admins can change this setting.",
-      "notice": "When AI Assist is on, the texts needed for each request (titles, bubbles, outline) are sent to TutoClick’s AI provider (Anthropic) to produce a proposal. Blurred areas, images, internal comments and learner data are never sent. Requests aren’t used to train models. Nothing is applied without your approval.",
+      "notice": "When AI Assist is on, the texts needed for each request (titles, bubbles, outline) are sent to TutoClick’s AI provider to produce a proposal. Blurred areas, images, internal comments and learner data are never sent. Requests aren’t used to train models. Nothing is applied without your approval.",
       "enableTitle": "Turn on AI Assist?",
       "read": "I have read this information.",
       "enable": "Turn on",

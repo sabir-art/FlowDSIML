@@ -5670,7 +5670,7 @@
       "on": "Activée.",
       "off": "Désactivée.",
       "readOnly": "Seuls les propriétaires et les administrateurs peuvent modifier ce réglage.",
-      "notice": "Quand l’Assistance IA est activée, les textes nécessaires à chaque demande (titres, bulles, plan) sont envoyés au fournisseur d’IA de TutoClick (Anthropic) pour produire une proposition. Les zones floutées, les images, les commentaires internes et les données des apprenants ne sont jamais envoyés. Les demandes ne servent pas à entraîner les modèles. Rien n’est appliqué sans votre validation.",
+      "notice": "Quand l’Assistance IA est activée, les textes nécessaires à chaque demande (titres, bulles, plan) sont envoyés au fournisseur d’IA de TutoClick pour produire une proposition. Les zones floutées, les images, les commentaires internes et les données des apprenants ne sont jamais envoyés. Les demandes ne servent pas à entraîner les modèles. Rien n’est appliqué sans votre validation.",
       "enableTitle": "Activer l’Assistance IA ?",
       "read": "J’ai lu ces informations.",
       "enable": "Activer",
