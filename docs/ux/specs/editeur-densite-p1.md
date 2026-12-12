@@ -66,7 +66,7 @@
 | Couper | `Scissors` | Ctrl X / ⌘ X | Copie l'étape, puis la retire |
 | Dupliquer | `CopyPlus` | Ctrl D / ⌘ D | Insère une copie juste après |
 | Remplacer la capture… | `Replace` | | Choix d'une image ; hotspots et bulle conservés |
-| Télécharger la capture | `Download` | | PNG de la capture, flous appliqués |
+| Télécharger la capture | `Download` | | PNG de la capture aux dimensions d'origine, flous, aplats et images ajoutées (calques) gravés ; ni bulle, ni hotspot, ni zoom. Nom : « demo-crm-etape-1.png » (nom de la démo en minuscules, sans accents) ; EN « demo-crm-step-1.png ». Absent sur une étape sans capture |
 | Masquer l'étape | `EyeOff` | Ctrl Maj H / ⌘ Maj H | « Bientôt » tant que P2-3 n'est pas livré |
 | séparateur | | | |
 | Supprimer | `Trash2`, en `danger` | Suppr / ⌫ | Supprime l'étape (§2.3) |
@@ -86,12 +86,15 @@
 ### 2.4 Ajouter une étape depuis une autre démo
 
 - **Menu « Ajouter une étape »** : nouvelle entrée « Depuis une autre démo… » (`Layers`), après « Importer une image ».
-- **Modale « Ajouter des étapes depuis une démo »** (640 px) :
+- **Modale « Ajouter des étapes depuis une démo »** (720 px, comme la maquette `maquettes/refonte/lot3-editeur/depuis-demo-*-1440.html` du 23/11, qui fait foi) :
   - à gauche, la liste des démos de l'espace (recherche, 40 px par ligne) ;
   - à droite, les vignettes de la démo choisie, en grille de 3, à cocher ;
   - pied : « {{n}} étapes sélectionnées », Annuler, puis « Ajouter les étapes ».
-- **Copie** : les étapes sont insérées après l'étape courante, avec leur capture, leurs hotspots, leur bulle et leurs flous. Les liens de « Suite du parcours » vers des étapes non copiées sont remis à « Étape suivante ». Un toast le signale si c'est le cas.
-- Démos en lecture seule pour l'utilisateur : listées, mais pas sélectionnables, avec la mention « Lecture seule ».
+- **Copie** : les étapes sont insérées après l'étape courante, avec leur capture, leurs hotspots, leur bulle et leurs flous. Les liens de « Suite du parcours » vers des étapes non copiées sont remis à « Étape suivante ». Le toast ci-dessous le signale si c'est le cas.
+- Liste (décision du 09/12, le droit « lecture seule » n'existe pas dans le produit) : toutes les démos que la personne peut lire, **sauf la démo en cours** (pour elle, il y a « Dupliquer » dans le menu d'étape).
+  - Démo archivée : listée et sélectionnable, avec la pastille « Archivée ».
+  - Démo sans étape : grisée, non sélectionnable, avec « Aucune étape ».
+- Toast unique après l'ajout : « {{n}} étapes ajoutées. » (« 1 étape ajoutée. »). Si des liens de la suite du parcours ont été remis, la même ligne ajoute : « {{m}} liens de la suite du parcours vont maintenant à l'étape suivante. » (« 1 lien … va … »). EN : « {{n}} steps added. » / « 1 step added. » + « {{m}} path links now go to the next step. » / « 1 path link now goes to the next step. »
 
 ## 3. P1-3 et P1-5 : modale « Partager »
 

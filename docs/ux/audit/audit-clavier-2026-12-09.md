@@ -35,3 +35,26 @@ Planche : `audit-clavier-2026-12-09.png` (les numéros renvoient au tableau).
 ## Règle proposée pour les n°s 1, 6 et 7 (§11.4)
 
 La règle « trait prune intérieur, rien à l'extérieur » ne marche pas sur un contrôle déjà prune ou rose : case cochée, interrupteur activé, élément sélectionné, bouton principal. Pour ces contrôles : **anneau extérieur de 2 px à la couleur `--fd-color-focus`, décalé de 2 px**, en clair comme en sombre. Les autres contrôles gardent la règle actuelle.
+
+## Suivi (09/12, soir)
+
+- **Corrigés et recettés** : les 8 écarts, en partie 1 (49d3ea83 → 98b5977c : n°s 2, 3, 4, 5 et 8) et en partie 2 (36eb081f..e4adf456 : n°s 1, 6 et 7, anneau extérieur du §11.4 amendé, 9638bf0e). Dans l'audit relancé, les alertes de focus visible passent de 234 à 36.
+- **Lot accordé, après le correctif d'export-mp4** : retirer le trait intérieur de focus (box-shadow inset prune au `:focus-visible`) là où l'anneau extérieur s'applique. Cela concerne l'étape sélectionnée, la navigation en `aria-current` et le menu de Partager, où deux ou trois traits prune se collent. La bordure de sélection reste.
+- **Reporté à un passage dédié au canevas** (accord du chef) : les 36 cas restants.
+
+| Cas | Écrans | Thème | Contraste mesuré | Occurrences |
+|---|---|---|---|---|
+| Poignées de recadrage (8 poignées `.crop-h`) | Éditeur · recadrage | clair et sombre | 1,58:1 | 16 |
+| Éditeur de bulle : titre, texte et « Insérer une variable » | Éditeur, et ses vues Commentaires, hotspot sélectionné, test A/B | sombre | 2,75:1 | 12 |
+| « Page suivante » de l'aperçu PDF | Démos · export PDF | clair et sombre | 1,26 à 2,13:1 | 2 |
+| Zone de flou sélectionnée sur le canevas | Éditeur · zone de flou | clair et sombre | 2,85:1 | 2 |
+| Carte de choix à input transparent (type de contenu, type de centre) | Démos · nouvelle démo, Centre de formation | clair | 2,83:1 | 2 |
+| Séparateur de colonnes recouvert par le bouton Replier (faux positif probable) | Démos, Sandbox, Éditeur | les deux | sans objet | — |
+
+### Suite du suivi (09/12, nuit)
+
+- **Trait intérieur retiré** (74f554d9..ba94dc6a) : recetté. L'étape sélectionnée garde sa bordure plus l'anneau, sans nouvelle règle. Écart Présentateur (anneau au prune clair, 2,64:1) corrigé en 2ad56ba7 : `.presenter` redéfinit `--fd-color-focus`.
+- **Passage canevas** (règle §11.4 adb3e9ba et 9cf0371d ; livraison 20e82933..9c7fd142) : recetté, alertes de focus visible de 35 à 1. Bulle, aperçu PDF, zone de flou et poignées sont conformes. Les poignées restent entières au bord du cadre. En plus, les flèches redimensionnent une poignée sans changer d'étape (9594c189).
+  - Cartes de choix : **faux positif** du script d'audit (couleur `color(srgb …)` lue comme noire). Script corrigé, rien à faire.
+  - Dernier écart, envoyé au dev : le lien d'évitement du Présentateur en thème clair, à 2,75:1, effet de bord de 2ad56ba7. Cible : surface sombre sur `.presenter .skip-link`.
+- **Séparateur de colonnes** : faux positif, vérifié par le dev. Le repère reste visible à 95-96 %, ce qui passe 2.4.11, et le cas n'existe pas à 390 px. **Décision UX : simplifier.** Au focus, on avait trois lignes prune : les deux bords du trait intérieur et la ligne centrale. Il n'en reste qu'une, la ligne centrale, en `--fd-color-focus` et sur 4 px au lieu des 2 px du survol, pour que le focus se distingue du survol (`.fd-cgrip__sep:focus-visible` : pas de trait intérieur ; `::after` à `left: 4px; width: 4px`). Prune sur la surface : 7,4:1 en clair, 6,5:1 en sombre.

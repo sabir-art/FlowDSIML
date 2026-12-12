@@ -259,6 +259,27 @@
   border-color: transparent;
   box-shadow: none;
 }
+.mk [data-focus-scope='light'] {
+  --fd-color-focus: var(--fd-prune-600, #a3195b);
+}
+.mk [data-focus-scope='dark'] {
+  --fd-color-focus: var(--fd-prune-300, #cf86a9);
+}
+.mk [data-focus-scope='stage'] {
+  --fd-color-focus: #ffffff;
+}
+.mk .on-canvas:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--fd-color-surface),
+    0 0 0 4px var(--fd-color-focus);
+}
+.mk .on-canvas.zone:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--fd-color-focus),
+    0 0 0 2px var(--fd-color-surface),
+    0 0 0 4px var(--fd-color-focus);
+}
 .mk .segmented {
   display: inline-flex;
   padding: 3px;

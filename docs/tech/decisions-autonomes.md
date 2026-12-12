@@ -1278,7 +1278,6 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   comme après (4 mesures de chaque côté).
 - **`dashboard`** a eu 3 vérifications rouges au premier passage, pendant que le serveur de développement
   recompilait ; relancé trois fois sur la version rangée, il passe en entier (31 sur 31).
-
 ## 07/12 · PageHeader étroit (COMP-01 §12.1) : largeur mesurée, libellé « Plus d'actions »
 
 - **Contexte** : la règle demande une requête de conteneur sur le PageHeader (moins de 600 px de large) et un bouton
@@ -1329,7 +1328,6 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ajoutés à `mot-de-passe.e2e` reproduisent les deux mécanismes sans dépendre du rythme (images retenues puis
   rendues, `beforeinput` seul) ; ils échouent avec l'ancien code et passent avec le nouveau.
 - **Raison** : la cause touche la sécurité du champ (une valeur non saisie ne doit jamais être révélable).
-
 ## 2026-12-07 · Rangement D5 : accès aux données du socle et des écrans isolés
 
 - **Sept modules, un commit chacun, 41 appels** : `auth/api.ts` (4 : session, écoute de la session, déconnexion,
@@ -1529,21 +1527,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     « Cadre intégré » et « Autre élément » passent aussi au participe « neutralisé » ;
   - `html-review/main.ts` (1 228 lignes) n'est pas découpé : il ne porte qu'un sujet, l'écran « Vérifier avant
     l'envoi » (règle D18), et le retrait le ramène à environ 1 100 lignes.
-
-## 08/12 · Extension, vue du mode (retours client 0.3.3 §2, D15)
-
-- **Mêmes réglages, déplacés** : la vue d'un mode ne recopie pas les réglages. Les lignes des Réglages (rédaction
-  automatique, taille, nouveaux onglets, cadre, micro, webcam, flou) y sont déplacées le temps de la vue, puis remises
-  à leur place : un seul interrupteur par réglage, même mémorisation, rien à synchroniser.
-- **Taille dans une vue autre que Captures d'écran** : Mobile grisé (« Mobile : captures d'écran seulement. ») ;
-  « Actuelle » est cochée si le choix mémorisé est Mobile, sans changer ce choix (les captures d'écran le gardent).
-- **Aide sous la liste sans dernier mode** : la spec donne « Choisissez un mode pour voir ses réglages. Entrée ouvre
-  votre dernier choix. ». Sans dernier mode, seule la première phrase s'affiche (la seconde serait fausse).
-- **Démarrer désactivé** avec le mode : mêmes raisons que la ligne de la liste (règle de l'espace pour HTML, vidéo
-  vers une démo existante, page impossible). La raison remplace la phrase du mode dans la vue.
-- **Encart d'autorisation** : il masque aussi le bouton « Démarrer » de la vue (le choix se fait dans l'encart).
-- **Découpage de `popup/main.ts` reporté** (règle D18) : la vue est dans `popup/vueMode.ts` ; le découpage du reste
-  demande un module d'état commun, noté en dette avec son plan. Proposé au chef avant de commencer.
 - **Correctif de main rouge (08/12)** : avec D16, toutes les pages sont vivantes et ne recevaient plus le clic
   capturé comme lien. Une page capturée à la **même adresse** que la précédente (onglet chargé en différé, menu
   ouvert, écran changé sans navigation) devenait inatteignable : le lecteur trouve une page vivante par son adresse,
@@ -2214,6 +2197,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   français ; sa date passe par `intlLocale('fr')` (même texte). Défaut voisin corrigé avec l'accord du chef : le PDF
   déclarait la langue du navigateur (`en-GB`) pour un texte français ; il déclare maintenant `fr-FR`
   (`CERTIFICATE_LANG`, test `certificate.test.ts`). Traduction de l'attestation : dettes.md.
+
+## 10/12 · Chef d'orchestre : langue de la Console et de l'attestation
+
+- **La Console reste en français** dans l'interface anglaise : c'est l'outil interne de l'équipe plateforme, aucun
+  client ne la voit. Ses 120 valeurs françaises de `en.json` passent en P3 de l'audit `audit-en-json-2026-12-10.md`.
+  Réversible : la traduction est prête à être faite si le propriétaire le souhaite.
+- **Traduction de l'attestation du Centre (ATT-01) suspendue** : la langue du navigateur est écartée pour un document
+  officiel. Le choix entre un réglage « Langue du centre » (option A) et la langue des démos de la formation
+  (option B) est posé au propriétaire.
 
 ## 10/12 · AGENT-01 (b) interface (spec docs/ux/specs/agent-01-elements.md)
 
