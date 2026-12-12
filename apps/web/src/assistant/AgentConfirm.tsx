@@ -3,7 +3,7 @@
  * MODAL-01, tuile de l'action, titre en question, ce qui part, si c'est réversible, bouton nommé par l'action. Le focus
  * s'ouvre sur « Annuler » ; Annuler, Échap et la croix valent un refus. Aucune action C ne part sans ce clic.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AudioLines,
@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { formatDate } from '../lib/format';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import type { ConfirmSpec } from './agentEdits';
+import type { ConfirmSpec, LinkSpot } from './agentEdits';
 import { demoPathCount, quizAttemptsCount } from './api';
 import { audioLeft, useAiStatus } from '../lib/ai';
 import { voiceTime } from './agentVoice';
@@ -31,10 +31,10 @@ import { voiceTime } from './agentVoice';
  * AGENT-01 §1 bis : adresse d'origine inconnue (maquette lien-inconnu.html). Adresse en entier, non cliquable, domaine
  * en gras sous sa forme réelle (xn--) ; « Copier l’adresse » ; origine dans la démo quand l'agent l'y a lue.
  */
-function UnknownLink({ spec }: { spec: ConfirmSpec }) {
+function UnknownLink({ spot, inText }: { spot: LinkSpot; inText?: boolean }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const url = spec.url ?? '';
+  const url = spot.url;
   let shown = url;
   let parts: [string, string, string] = [url, '', ''];
   try {
@@ -47,9 +47,9 @@ function UnknownLink({ spec }: { spec: ConfirmSpec }) {
   }
   // Nom international : forme réelle rappelée sous l'adresse
   const intl = /[^ -~]/.test(url);
-  const where = spec.origin
-    ? `${t('editor.stepN', { n: spec.origin.n })} · ${t(
-        spec.origin.part === 'bubble'
+  const where = spot.origin
+    ? `${t('editor.stepN', { n: spot.origin.n })} · ${t(
+        spot.origin.part === 'bubble'
           ? 'agent.confirm.unknown_link.inBubble'
           : 'agent.confirm.unknown_link.inStep',
       )}`
@@ -57,6 +57,17 @@ function UnknownLink({ spec }: { spec: ConfirmSpec }) {
   return (
     <>
       <p>{t('agent.confirm.unknown_link.body')}</p>
+      {/* Lien dans un texte : le texte cliquable peut cacher une autre adresse, on montre les deux */}
+      {inText && spot.label && (
+        <p className="ai-ag-muted ai-cf-src">
+          {spot.where
+            ? t('agent.confirm.unknown_link.linkText', {
+                label: spot.label,
+                where: `${t('editor.stepN', { n: spot.where.n })} · ${t(`agent.confirm.unknown_link.part.${spot.where.part}`)}`,
+              })
+            : t('agent.confirm.unknown_link.linkTextBare', { label: spot.label })}
+        </p>
+      )}
       {where && <p className="ai-ag-muted ai-cf-src">{t('agent.confirm.unknown_link.origin', { where })}</p>}
       <div className="ai-cf-url">
         <code>
@@ -85,6 +96,53 @@ function UnknownLink({ spec }: { spec: ConfirmSpec }) {
         <p className="ai-ag-muted ai-cf-src">{t('agent.confirm.unknown_link.real', { host: parts[1] })}</p>
       )}
     </>
+  );
+}
+
+/**
+ * §1 bis : une fenêtre par adresse inconnue, l'une après l'autre (lien dans un texte, spec 1f380e52) ; « Annuler »
+ * sur l'une annule tout l'appel. Bouton d'action : une seule adresse.
+ */
+function UnknownLinkDialog({
+  spec,
+  onConfirm,
+  onCancel,
+}: {
+  spec: ConfirmSpec;
+  onConfirm: (label: string) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [at, setAt] = useState(0);
+  const next = useRef(false);
+  const spots: LinkSpot[] = spec.links?.length
+    ? spec.links
+    : [{ url: spec.url ?? '', host: spec.host ?? '', origin: spec.origin }];
+  const spot = spots[Math.min(at, spots.length - 1)]!;
+  const title = t(spec.inText ? 'agent.confirm.unknown_link.titleText' : 'agent.confirm.unknown_link.title');
+  const label = t('agent.confirm.unknown_link.confirm');
+  return (
+    <ConfirmDialog
+      // Nouvelle fenêtre par adresse : le focus revient sur « Annuler »
+      key={at}
+      open
+      className="ai-cf-linkdlg"
+      icon={<ExternalLink />}
+      title={title}
+      confirmLabel={label}
+      body={<UnknownLink spot={spot} inText={spec.inText} />}
+      onConfirm={() => {
+        if (at < spots.length - 1) {
+          // ConfirmDialog ferme après la confirmation : cette fermeture-là ouvre l'adresse suivante, ce n'est pas un refus
+          next.current = true;
+          setAt(at + 1);
+        } else onConfirm(label);
+      }}
+      onClose={() => {
+        if (next.current) next.current = false;
+        else onCancel();
+      }}
+    />
   );
 }
 
@@ -157,18 +215,7 @@ export function AgentConfirm({
       : t(`${k}.which`, { date: formatDate(spec.link.at).replace(/ /g, '\u00a0'), tail: spec.link.tail })
     : '';
   if (spec.kind === 'unknown_link')
-    return (
-      <ConfirmDialog
-        open
-        className="ai-cf-linkdlg"
-        icon={<ExternalLink />}
-        title={title}
-        confirmLabel={label}
-        body={<UnknownLink spec={spec} />}
-        onConfirm={() => onConfirm(label)}
-        onClose={onCancel}
-      />
-    );
+    return <UnknownLinkDialog spec={spec} onConfirm={onConfirm} onCancel={onCancel} />;
   return (
     <ConfirmDialog
       open

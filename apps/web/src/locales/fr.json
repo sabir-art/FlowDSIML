@@ -7544,7 +7544,8 @@
         "delete_voice": "Voix off supprimée",
         "delete_quiz": "Quiz supprimé",
         "set_player_settings": "Lecteur réglé",
-        "ctaLink": "Lien ajouté · {{host}}"
+        "ctaLink": "Lien ajouté · {{host}}",
+        "textLink": "Lien ajouté au texte · {{host}}"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7630,7 +7631,8 @@
         "generate_voice": "Rien n’a été généré.",
         "delete_voice": "Rien n’a été supprimé.",
         "delete_quiz": "Rien n’a été supprimé.",
-        "ctaLink": "Aucun lien n’a été ajouté."
+        "ctaLink": "Aucun lien n’a été ajouté.",
+        "textLink": "Aucun texte n’a été modifié."
       },
       "todo": {
         "default_one": "Appliquer la modification",
@@ -7659,7 +7661,8 @@
         "translate_texts_other": "Traduire {{count}} textes {{lang}}",
         "delete_voice": "Supprimer la voix off",
         "delete_quiz": "Supprimer le quiz",
-        "ctaLink": "Ajouter un lien"
+        "ctaLink": "Ajouter un lien",
+        "textLink": "Ajouter un lien au texte"
       },
       "notDone": {
         "generate_voice": "Voix off non générée",
@@ -7696,7 +7699,8 @@
       },
       "autoplayOff": "non",
       "perStep": "{{s}} s par étape",
-      "confirmedByYou": "Confirmée par vous"
+      "confirmedByYou": "Confirmée par vous",
+      "linkTo": "« {{label}} » → {{url}}"
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7979,7 +7983,17 @@
         "copy": "Copier l’adresse",
         "copied": "Adresse copiée",
         "real": "Adresse réelle : {{host}}",
-        "confirm": "Ajouter le lien"
+        "confirm": "Ajouter le lien",
+        "titleText": "Ajouter ce lien au texte ?",
+        "linkText": "Texte du lien : « {{label}} », dans {{where}}",
+        "linkTextBare": "Texte du lien : « {{label}} »",
+        "part": {
+          "stepTitle": "Titre de l’étape",
+          "stepBody": "Texte de l’étape",
+          "bubbleTitle": "Titre de la bulle",
+          "bubbleBody": "Corps de la bulle",
+          "text": "Texte"
+        }
       }
     },
     "voice": {

@@ -7544,7 +7544,8 @@
         "delete_voice": "Voice-over deleted",
         "delete_quiz": "Quiz deleted",
         "set_player_settings": "Player set",
-        "ctaLink": "Link added · {{host}}"
+        "ctaLink": "Link added · {{host}}",
+        "textLink": "Link added to the text · {{host}}"
       },
       "apply": "Apply",
       "applyAll": "Apply all",
@@ -7630,7 +7631,8 @@
         "generate_voice": "Nothing was generated.",
         "delete_voice": "Nothing was deleted.",
         "delete_quiz": "Nothing was deleted.",
-        "ctaLink": "No link was added."
+        "ctaLink": "No link was added.",
+        "textLink": "No text was changed."
       },
       "todo": {
         "default_one": "Apply the change",
@@ -7659,7 +7661,8 @@
         "translate_texts_other": "Translate {{count}} texts {{lang}}",
         "delete_voice": "Delete voice-over",
         "delete_quiz": "Delete quiz",
-        "ctaLink": "Add a link"
+        "ctaLink": "Add a link",
+        "textLink": "Add a link to the text"
       },
       "notDone": {
         "generate_voice": "Voice-over not generated",
@@ -7696,7 +7699,8 @@
       },
       "autoplayOff": "off",
       "perStep": "{{s}} s per step",
-      "confirmedByYou": "Confirmed by you"
+      "confirmedByYou": "Confirmed by you",
+      "linkTo": "“{{label}}” → {{url}}"
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7979,7 +7983,17 @@
         "copy": "Copy address",
         "copied": "Address copied",
         "real": "Real address: {{host}}",
-        "confirm": "Add link"
+        "confirm": "Add link",
+        "titleText": "Add this link to the text?",
+        "linkText": "Link text: “{{label}}”, in {{where}}",
+        "linkTextBare": "Link text: “{{label}}”",
+        "part": {
+          "stepTitle": "Step title",
+          "stepBody": "Step text",
+          "bubbleTitle": "Bubble title",
+          "bubbleBody": "Bubble body",
+          "text": "Text"
+        }
       }
     },
     "voice": {
