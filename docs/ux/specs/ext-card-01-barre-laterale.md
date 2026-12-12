@@ -86,10 +86,7 @@ La carte s’affiche si **toutes** les conditions suivantes sont vraies :
 - Le bouton mène toujours à la page **`/extension`** de l’app. C’est la page d’installation qui existe : bénéfices, installation, « Déjà installée ? Rechargez cette page ».
   - Il n’existe pas d’article d’aide sur l’installation. `creer-demo-extension` explique la capture, une fois l’extension installée.
 - La carte n’a jamais de lien direct vers le Store. Quand la 0.3.7 sera publiée, seule la page `/extension` changera ; la carte, elle, ne bouge pas.
-- **À trancher par le chef :** en production, la page `/extension` affiche déjà « Installer depuis le Chrome Web Store ».
-  - La raison : `deploy.yml` donne par défaut à `VITE_EXTENSION_URL` l’adresse de la fiche du Store.
-  - Si la fiche publiée n’est pas encore la 0.3.7, il faut retirer cette variable jusqu’à la publication. La page affichera alors « Bientôt disponible ».
-  - Dans ce cas, la carte doit être masquée (règle : `EXTENSION_URL` vide ⇒ pas de carte), pour ne pas promettre une installation impossible.
+- **Tranché par le chef le 12/12 :** `VITE_EXTENSION_URL` reste. La version publiée sur le Store fonctionne et se mettra à jour seule. La carte s’affiche donc dès la livraison.
 
 ## 9. Accessibilité
 

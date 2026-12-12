@@ -25,7 +25,7 @@ Décision du propriétaire du 12/12 (D20, `docs/DECISIONS.md`) : la **première 
 |---|---|
 | Titre | « Publier pour les adresses @ml-exemple.fr ? » Plusieurs domaines : « Publier pour vos domaines e-mail ? » |
 | Encart de tête | « Première publication · 3 étapes seront mises en ligne. » (existant) |
-| Explication | « Seules les personnes qui confirment une adresse en @ml-exemple.fr pourront voir la démo : elles reçoivent un lien par e-mail. Les membres de l’espace y ont toujours accès. » La dernière phrase est **à confirmer par le dev** : les membres connectés passent-ils bien la porte du domaine ? Sinon, on la retire. |
+| Explication | « Seules les personnes qui confirment une adresse en @ml-exemple.fr pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace. » Vérifié par le dev le 12/12 : sur le lien publié, un membre connecté passe la **même porte** que tout le monde (lecteur sur une autre origine, pas de test « membre » dans `demo_gate`) ; seul l’aperçu de l’éditeur n’y est pas soumis. |
 | À compléter | Résultat de « Vérifier », comme aujourd'hui (non bloquant) |
 | Cases de confirmation | **Aucune** : la démo ne sort pas du domaine. C'est le « publiable en un clic » de D20. |
 | Lien secondaire | « Rendre publique » : la fenêtre bascule sur la version publique actuelle (cas B). L'accès de la démo ne change qu'au moment où l'on publie. |
@@ -52,8 +52,8 @@ C'est le cas d'une messagerie grand public, ou de « Rendre publique ».
 |---|---|
 | `publish.domainTitle` | Publier pour les adresses @{{domain}} ? |
 | `publish.domainTitleMany` | Publier pour vos domaines e-mail ? |
-| `publish.domainBody` | Seules les personnes qui confirment une adresse en @{{domain}} pourront voir la démo : elles reçoivent un lien par e-mail. Les membres de l’espace y ont toujours accès. |
-| `publish.domainBodyMany` | Seules les personnes qui confirment une adresse de vos domaines ({{domains}}) pourront voir la démo : elles reçoivent un lien par e-mail. Les membres de l’espace y ont toujours accès. |
+| `publish.domainBody` | Seules les personnes qui confirment une adresse en @{{domain}} pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace. |
+| `publish.domainBodyMany` | Seules les personnes qui confirment une adresse de vos domaines ({{domains}}) pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace. |
 | `publish.domainCta` | Publier pour @{{domain}} |
 | `publish.domainCtaMany` | Publier pour vos domaines |
 | `publish.makePublic` | Rendre publique |
@@ -77,5 +77,5 @@ Faux Supabase, nouvel espace sans démo publiée. Clair et sombre, 1 440 px. À 
 - [ ] **Deux domaines** ajoutés dans Partager › Accès avant de publier : titre, texte et bouton au pluriel, avec « ml-exemple.fr et ml-voisine.fr ».
 - [ ] **Deuxième démo** : défaut actuel, pas de règle D20.
 - [ ] **Accès changé avant de publier** : la fenêtre suit le choix de la personne.
-- [ ] **Visiteur hors domaine** : la porte « Par domaine e-mail » du lecteur, telle qu'elle existe. Un membre de l'espace a accès.
+- [ ] **Visiteur hors domaine** : la porte « Par domaine e-mail » du lecteur, telle qu'elle existe. Un membre de l'espace connecté passe la même porte (adresse d'un domaine autorisé) ; l'aperçu de l'éditeur, lui, s'ouvre sans porte.
 - [ ] axe vert sur la fenêtre, dans ses deux cas.
