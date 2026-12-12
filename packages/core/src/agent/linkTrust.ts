@@ -1,0 +1,150 @@
+// Provenance des adresses web posées par l'assistant agent (AGENT-01 §1 bis, banc d'injection du 12/12).
+// Une adresse est « d'origine connue » si son domaine, ou un domaine dont il est un SOUS-domaine, figure dans :
+//   1. un message écrit par la personne dans la conversation en cours ;
+//   2. les domaines de capture de l'espace ;
+//   3. un champ de lien déjà présent dans la démo (bouton d'action, lien et bouton de bulle, choix de parcours,
+//      lien Markdown d'un texte riche) ;
+//   4. une adresse déjà acceptée dans la conversation.
+// Jamais : une adresse seulement écrite dans un texte (c'est là que se cache le piège), ni un domaine PARENT d'un
+// domaine connu. Sinon, l'outil qui pose l'adresse passe en classe C (confirmation par la personne).
+//
+// Fichier SANS import : il est recopié tel quel pour les fonctions Edge
+// (supabase/functions/_shared/ai/linkTrust.ts, régénéré par `UPDATE_AGENT_TOOLS=1 pnpm vitest run serverExport`
+// dans packages/core ; le test échoue si la copie diffère). Ne pas éditer la copie à la main.
+
+// ─── Domaines ────────────────────────────────────────────────────────────────
+
+/** Domaine d'une adresse http(s), en minuscules et sous sa forme réelle (xn-- pour un nom international). */
+export function hostOf(url: string): string | null {
+  try {
+    const u = new URL(url.trim());
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    const h = u.hostname.toLowerCase().replace(/\.$/, '');
+    return h.includes('.') ? h : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Domaine nu (« acme.fr », « Société.fr ») mis sous sa forme réelle, ou null s'il n'en est pas un. */
+function domainOf(raw: string): string | null {
+  return hostOf(`https://${raw}`);
+}
+
+/** `host` est `known` ou l'un de ses sous-domaines (jamais un domaine parent). */
+export function isUnder(host: string, known: string): boolean {
+  return host === known || host.endsWith(`.${known}`);
+}
+
+/** Le domaine de `url` est connu : égal à un domaine connu, ou sous-domaine de l'un d'eux. */
+export function isKnownUrl(url: string, known: Iterable<string>): boolean {
+  const h = hostOf(url);
+  if (!h) return false;
+  for (const k of known) if (isUnder(h, k)) return true;
+  return false;
+}
+
+// ─── Sources ─────────────────────────────────────────────────────────────────
+
+const URL_RE = /\bhttps?:\/\/[^\s<>"'`)\]]+/gi;
+// Domaine nu : au moins un point, labels de lettres (y compris accentuées), chiffres et tirets
+const DOMAIN_RE =
+  /(?:^|[^\p{L}\p{N}@.\-/])((?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,63})(?![\p{L}\p{N}-])/gu;
+const MD_LINK_RE = /\[[^\]]+\]\(([^)\s]+)\)/g;
+
+/** Domaines cités dans un message de la personne : adresses complètes, domaines nus, domaine d'une adresse e-mail. */
+export function domainsInText(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of text.matchAll(URL_RE)) {
+    const h = hostOf(m[0]);
+    if (h) out.add(h);
+  }
+  const rest = text.replace(URL_RE, ' ');
+  for (const m of rest.replace(/[\w.+-]+@/g, ' ').matchAll(DOMAIN_RE)) {
+    const h = m[1] ? domainOf(m[1]) : null;
+    if (h) out.add(h);
+  }
+  return [...out];
+}
+
+/** Adresses des liens Markdown d'un texte riche (`[libellé](adresse)`), jamais une adresse écrite en clair. */
+export function markdownLinks(text: string): string[] {
+  return [...text.matchAll(MD_LINK_RE)].map((m) => m[1] ?? '').filter(Boolean);
+}
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+/** Adresse d'une action ou d'un bouton ({ type: 'url', url } ou { label, url }). */
+const urlOf = (v: unknown) => (isObj(v) && typeof v.url === 'string' ? [v.url] : []);
+
+/** Une étape et ses bulles, telles qu'en base (champs utiles seulement). */
+export interface LinkSourceStep {
+  title?: unknown;
+  body?: unknown;
+  cta?: unknown;
+  options?: unknown;
+}
+export interface LinkSourceHotspot {
+  title?: unknown;
+  body?: unknown;
+  action?: unknown;
+  cta?: unknown;
+}
+
+/** Adresses des champs de lien d'une démo (jamais le texte libre des étapes ni des bulles). */
+export function demoLinks(steps: LinkSourceStep[], hotspots: LinkSourceHotspot[]): string[] {
+  const out: string[] = [];
+  for (const s of steps) {
+    out.push(...urlOf(s.cta), ...markdownLinks(str(s.title)), ...markdownLinks(str(s.body)));
+    const choices = isObj(s.options) && Array.isArray(s.options.choices) ? s.options.choices : [];
+    for (const c of choices) if (isObj(c)) out.push(...urlOf(c.action));
+  }
+  for (const h of hotspots)
+    out.push(
+      ...urlOf(h.action),
+      ...urlOf(h.cta),
+      ...markdownLinks(str(h.title)),
+      ...markdownLinks(str(h.body)),
+    );
+  return out;
+}
+
+/** Domaines connus : messages de la personne, domaines de capture, liens de la démo, adresses acceptées. */
+export function knownDomains(src: {
+  personTexts?: string[];
+  captureDomains?: string[];
+  links?: string[];
+  accepted?: string[];
+}): Set<string> {
+  const out = new Set<string>();
+  for (const t of src.personTexts ?? []) for (const d of domainsInText(t)) out.add(d);
+  for (const d of src.captureDomains ?? []) {
+    const h = domainOf(d.replace(/^\*\./, ''));
+    if (h) out.add(h);
+  }
+  for (const u of [...(src.links ?? []), ...(src.accepted ?? [])]) {
+    const h = hostOf(u);
+    if (h) out.add(h);
+  }
+  return out;
+}
+
+// ─── Outils qui posent une adresse ───────────────────────────────────────────
+
+/** Outils soumis à la règle (§1 bis : `set_cta` d'abord ; les autres suivront avec leur texte de fenêtre). */
+export const LINK_TOOLS: ReadonlySet<string> = new Set(['set_cta']);
+
+/** Adresses qu'un appel d'outil poserait dans la démo. */
+export function linksPosed(tool: string, input: unknown): string[] {
+  if (!isObj(input)) return [];
+  if (tool === 'set_cta') return typeof input.destination === 'string' ? [input.destination] : [];
+  return [];
+}
+
+/** Adresses d'origine inconnue d'un appel (vide : pas de confirmation à demander pour cette raison). */
+export function unknownLinks(tool: string, input: unknown, known: Iterable<string>): string[] {
+  if (!LINK_TOOLS.has(tool)) return [];
+  const list = [...known];
+  return linksPosed(tool, input).filter((u) => !isKnownUrl(u, list));
+}
