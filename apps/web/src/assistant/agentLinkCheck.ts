@@ -2,7 +2,7 @@
 // confirmation jointe à l'appel) ; le navigateur prépare la fenêtre : l'adresse, son domaine réel et l'endroit de la
 // démo où l'agent l'a lue (« Trouvée dans : Étape 3 · Texte de la bulle »).
 import { agent as core } from '@flowdsiml/core';
-import type { ConfirmSpec, Edit } from './agentEdits';
+import type { ConfirmSpec, Edit, LinkPart, LinkSpot, PreviewLine } from './agentEdits';
 
 /** Ce qu'il faut de la démo pour retrouver l'origine : étapes (dans l'ordre) et bulles, titre et texte. */
 export interface LinkSnapshot {
@@ -28,16 +28,54 @@ export function linkOrigin(snap: LinkSnapshot, url: string): ConfirmSpec['origin
   return undefined;
 }
 
+/** Champ d'une ligne d'aperçu, pour « dans Étape 3 · Corps de la bulle ». */
+function partOf(l: PreviewLine): LinkPart {
+  if (l.field === 'title') return l.bubble ? 'bubbleTitle' : 'stepTitle';
+  if (l.field === 'body') return l.bubble ? 'bubbleBody' : 'stepBody';
+  return 'text';
+}
+
+/** Texte cliquable d'un lien Markdown vers `url` dans les nouveaux textes de l'aperçu, et le champ qui le porte. */
+export function linkInText(preview: PreviewLine[], url: string): Pick<LinkSpot, 'label' | 'where'> {
+  for (const l of preview) {
+    for (const m of l.after.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+      if (m[2] === url) return { label: m[1], where: { n: l.step, part: partOf(l) } };
+    }
+  }
+  return {};
+}
+
 /**
  * Modification préparée d'un appel qui pose une adresse inconnue : la carte passe en « À confirmer » avec la fenêtre
- * du lien (et non celle du seuil des 25). `unknown` : adresses signalées par le serveur pour cet appel.
+ * du lien (et non celle du seuil des 25). `unknown` : adresses signalées par le serveur pour cet appel. Bouton
+ * d'action : une adresse ; texte : une fenêtre par adresse, avec le texte du lien (spec 1f380e52).
  */
 export function withLinkConfirm(edit: Edit, unknown: string[], snap: LinkSnapshot): Edit {
-  const url = unknown[0] ?? '';
-  const host = core.hostOf(url) ?? '';
+  const inText = edit.part !== 'cta';
+  const links: LinkSpot[] = unknown.map((url) => ({
+    url,
+    host: core.hostOf(url) ?? '',
+    origin: linkOrigin(snap, url),
+    ...(inText ? linkInText(edit.preview, url) : {}),
+  }));
+  const first = links[0] ?? { url: '', host: '' };
   return {
     ...edit,
-    link: { url, host },
-    confirm: { kind: 'unknown_link', count: 1, items: [], url, host, origin: linkOrigin(snap, url) },
+    link: {
+      url: first.url,
+      host: first.host,
+      ...(inText
+        ? { inText, links: links.map((l) => ({ url: l.url, label: l.label, where: l.where })) }
+        : {}),
+    },
+    confirm: {
+      kind: 'unknown_link',
+      count: 1,
+      items: [],
+      url: first.url,
+      host: first.host,
+      origin: first.origin,
+      ...(inText ? { inText, links } : {}),
+    },
   };
 }

@@ -177,6 +177,9 @@ const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete
  * Règle UX des confirmations : « À confirmer » et « Annulée par vous » disent l'action à l'infinitif
  * (« Supprimer 2 étapes ») ; les autres états, le participe (« 2 étapes supprimées »).
  */
+/** §1 bis : libellés de la carte d'un lien confirmé, bouton d'action ou texte (spec 1f380e52). */
+const linkKey = (l: { inText?: boolean }) => (l.inText ? 'textLink' : 'ctaLink');
+
 export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
   const count = row.edit?.count ?? row.count ?? 1;
   // Langue cible dans le libellé (« Traduire 12 textes en anglais ») ; absente tant que la ligne n'a pas son aperçu
@@ -187,7 +190,7 @@ export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, r
     row.state === 'refused' ||
     (row.state === 'pending' && PENDING_TODO.has(row.tool));
   // AGENT-01 §1 bis : bouton dont l'adresse a demandé une confirmation (« Ajouter un lien », « Lien ajouté · domaine »)
-  const key = row.edit?.link ? 'ctaLink' : row.tool;
+  const key = row.edit?.link ? linkKey(row.edit.link) : row.tool;
   const host = row.edit?.link?.host ?? '';
   const done = t(`agent.act.tool.${key}`, { count, lang, host, defaultValue: t('agent.act.tool.default') });
   const text = (
@@ -200,6 +203,13 @@ export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, r
           : done
   ).trim();
   if (!row.edit) return { place: '', text };
+  // §1 bis, lien dans un texte : la cible est le champ qui porte le lien (« Étape 3 · Corps de la bulle »)
+  const spot = row.edit.link?.inText ? row.edit.link.links?.[0]?.where : undefined;
+  if (spot)
+    return {
+      place: `${t('editor.stepN', { n: spot.n })} · ${t(`agent.confirm.unknown_link.part.${spot.part}`)}`,
+      text,
+    };
   // La cible se réduit à la zone : rien pour des étapes, des textes ou des bulles ; « Quiz » pour des questions.
   if (COUNTED.has(row.tool) && count > 1)
     return { place: row.tool === 'delete_questions' ? t('agent.act.where.quizZone') : '', text };
@@ -492,7 +502,7 @@ export function ActCard({
             {/* Fenêtre annulée : ce qui n'a pas eu lieu (« Rien n’a été supprimé. ») */}
             {r.state === 'refused' && (
               <p className="ai-ag-act__wait">
-                {t(`agent.act.refused.${r.edit?.link ? 'ctaLink' : r.tool}`, {
+                {t(`agent.act.refused.${r.edit?.link ? linkKey(r.edit.link) : r.tool}`, {
                   defaultValue: t('agent.act.refusedNote'),
                 })}
               </p>
@@ -503,7 +513,18 @@ export function ActCard({
             {/* AGENT-01 §1 bis : lien confirmé, l'adresse complète et « Confirmée par vous » */}
             {open && r.edit?.link && r.state === 'done' && (
               <>
-                <p className="ai-ag-act__detail">{r.edit.link.url}</p>
+                {r.edit.link.inText ? (
+                  // Lien dans un texte : « « Se connecter » → adresse complète »
+                  (r.edit.link.links ?? [r.edit.link]).map((l, i) => (
+                    <p key={i} className="ai-ag-act__detail">
+                      {'label' in l && l.label
+                        ? t('agent.act.linkTo', { label: l.label, url: l.url })
+                        : l.url}
+                    </p>
+                  ))
+                ) : (
+                  <p className="ai-ag-act__detail">{r.edit.link.url}</p>
+                )}
                 <p className="ai-ag-act__detail ai-ag-muted">{t('agent.act.confirmedByYou')}</p>
               </>
             )}

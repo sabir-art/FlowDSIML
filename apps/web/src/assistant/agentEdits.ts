@@ -103,6 +103,16 @@ export interface PreviewLine {
   step: number;
   bubble?: number;
 }
+/** Champ de texte où l'agent pose un lien (« dans Étape 3 · Corps de la bulle »). */
+export type LinkPart = 'stepTitle' | 'stepBody' | 'bubbleTitle' | 'bubbleBody' | 'text';
+/** Une adresse d'origine inconnue et ce qu'on en montre : son domaine réel, où elle a été lue, son texte cliquable. */
+export interface LinkSpot {
+  url: string;
+  host: string;
+  origin?: { n: number; part: 'step' | 'bubble'; b?: number };
+  label?: string;
+  where?: { n: number; part: LinkPart };
+}
 /** Fenêtre MODAL-01 d'une action C : ce qui est supprimé, combien, réversible ou non. */
 export interface ConfirmSpec {
   kind:
@@ -139,6 +149,9 @@ export interface ConfirmSpec {
   url?: string;
   host?: string;
   origin?: { n: number; part: 'step' | 'bubble'; b?: number };
+  /** Lien posé dans un texte (spec 1f380e52) : « Ajouter ce lien au texte ? », une fenêtre par adresse. */
+  inText?: boolean;
+  links?: LinkSpot[];
   /** Voix off (C4) : durée estimée en secondes, et étapes dont l'audio actuel sera remplacé. */
   seconds?: number;
   replaced?: number;
@@ -182,7 +195,12 @@ export interface Edit {
   /** Libellé exact du bouton cliqué dans la fenêtre (Historique : « Confirmé : « … » »). */
   confirmLabel?: string;
   /** Adresse posée après confirmation (AGENT-01 §1 bis) : carte « Lien ajouté · domaine », détail « Confirmée par vous ». */
-  link?: { url: string; host: string };
+  link?: {
+    url: string;
+    host: string;
+    inText?: boolean;
+    links?: Array<Pick<LinkSpot, 'url' | 'label' | 'where'>>;
+  };
   /** Action sans changement de ligne, faite par le panneau après le clic (C2) ; jamais annulée par « Tout annuler ». */
   action?: 'publish' | 'unpublish' | 'access' | 'domains' | 'password' | 'link_create' | 'link_off';
   /**

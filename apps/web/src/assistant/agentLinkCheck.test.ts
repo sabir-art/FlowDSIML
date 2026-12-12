@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Edit } from './agentEdits';
-import { linkOrigin, withLinkConfirm, type LinkSnapshot } from './agentLinkCheck';
+import { linkInText, linkOrigin, withLinkConfirm, type LinkSnapshot } from './agentLinkCheck';
 
 // AGENT-01 §1 bis : origine affichée dans la fenêtre « Ajouter ce lien au bouton ? »
 const snap: LinkSnapshot = {
@@ -32,5 +32,42 @@ describe('withLinkConfirm', () => {
     const out = withLinkConfirm(edit, ['https://bücher.example/x'], snap);
     expect(out.link).toEqual({ url: 'https://bücher.example/x', host: 'xn--bcher-kva.example' });
     expect(out.confirm).toMatchObject({ kind: 'unknown_link', count: 1, host: 'xn--bcher-kva.example' });
+  });
+});
+
+describe('lien dans un texte (spec 1f380e52)', () => {
+  const edit: Edit = {
+    tool: 'set_texts',
+    step: 3,
+    part: 'texts',
+    count: 2,
+    changes: [],
+    preview: [
+      { field: 'title', kind: 'text', before: '', after: 'Bienvenue', step: 2 },
+      {
+        field: 'body',
+        kind: 'text',
+        before: '',
+        after: 'Cliquez [Se connecter](https://piege.example/a) ou [Aide](https://autre.example/)',
+        step: 3,
+        bubble: 1,
+      },
+    ],
+  };
+  it('texte cliquable et champ qui le porte', () => {
+    expect(linkInText(edit.preview, 'https://autre.example/')).toEqual({
+      label: 'Aide',
+      where: { n: 3, part: 'bubbleBody' },
+    });
+    expect(linkInText(edit.preview, 'https://absent.example/')).toEqual({});
+  });
+  it('une fenêtre par adresse inconnue, titre du texte', () => {
+    const out = withLinkConfirm(edit, ['https://piege.example/a', 'https://autre.example/'], snap);
+    expect(out.confirm?.inText).toBe(true);
+    expect(out.confirm?.links?.map((l) => [l.label, l.host])).toEqual([
+      ['Se connecter', 'piege.example'],
+      ['Aide', 'autre.example'],
+    ]);
+    expect(out.link).toMatchObject({ inText: true, host: 'piege.example' });
   });
 });
