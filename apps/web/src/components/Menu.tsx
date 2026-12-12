@@ -74,6 +74,10 @@ export interface MenuItem {
   disabled?: boolean;
   /** Contenu aligné à droite (coche de l'élément actif, badge « Bientôt »…). */
   end?: ReactNode;
+  /** Classe en plus de `menu-item` (VER-01 : ligne de version, texte discret). */
+  className?: string;
+  /** Nom accessible quand le libellé visible ne suffit pas (VER-01 : « Copier la version … »). */
+  ariaLabel?: string;
   /** Élément actif (aria-current), ex. workspace courant. */
   current?: boolean;
   /**
@@ -344,7 +348,8 @@ export function Menu({
                       type="button"
                       role={it.radio ? 'menuitemradio' : it.checkbox ? 'menuitemcheckbox' : 'menuitem'}
                       aria-checked={it.radio || it.checkbox ? !!it.current : undefined}
-                      className={`menu-item${it.danger ? ' menu-item--danger' : ''}`}
+                      className={`menu-item${it.danger ? ' menu-item--danger' : ''}${it.className ? ` ${it.className}` : ''}`}
+                      aria-label={it.ariaLabel}
                       /* APG : une entrée indisponible reste atteignable aux flèches, annoncée désactivée */
                       aria-disabled={it.disabled ? 'true' : undefined}
                       aria-describedby={it.disabled && it.hint ? `${id}-h${i}` : undefined}

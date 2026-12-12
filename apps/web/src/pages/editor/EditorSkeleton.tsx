@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { EditorThemeButton } from '../../components/QuickTheme';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MoreHorizontal, Pencil, Play, Plus, Redo2, Rocket, Share2, Undo2 } from 'lucide-react';
@@ -97,6 +98,9 @@ export function EditorSkeleton({
         )}
         {!children && (
           <div className="ed-bar__r">
+            {/* BAS-01 §2.5 : même place que dans l'éditeur, pas de saut au chargement */}
+            <EditorThemeButton />
+            <span className="ed-vsep" aria-hidden="true" />
             <button
               type="button"
               className="btn btn-ghost btn-sm btn-icon"

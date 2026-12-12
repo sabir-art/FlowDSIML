@@ -104,6 +104,7 @@ import type { Manifest } from '@flowdsiml/manifest';
 import '@flowdsiml/player-core/player-core.css';
 import './editor.css';
 import './images/images.css';
+import { EditorThemeButton } from '../../components/QuickTheme';
 import { Menu } from '../../components/Menu';
 import { SaveTemplateDialog } from './SaveTemplateDialog';
 import { LoadError, LoadStatus, SlowLine, useSkeleton } from '../../components/Skeleton';
@@ -1001,6 +1002,9 @@ export function EditorPage() {
           onPreview={() => preview()}
         />
         <div className="ed-bar__r">
+          {/* BAS-01 §2.5 : bouton rapide « Thème sombre », séparé du reste par le filet vertical */}
+          <EditorThemeButton />
+          <span className="ed-vsep" aria-hidden="true" />
           {user && (
             <PresenceStack
               others={others}

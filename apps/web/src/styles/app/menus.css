@@ -42,6 +42,21 @@
 .menu-item--danger {
   color: var(--fd-color-danger);
 }
+/* VER-01 : ligne de version, texte discret 12/16 et chiffres tabulaires ; l'icône de copie s'éclaire au survol */
+.menu-item--version {
+  min-height: 0;
+  padding: 6px 10px;
+  color: var(--fd-color-text-subtle);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.menu-item--version .menu-item__end {
+  color: var(--fd-color-text-subtle);
+}
+.menu-item--version:is(:hover, :focus-visible) .menu-item__end {
+  color: var(--fd-color-text-muted);
+}
 .menu-item__icon {
   display: inline-flex;
   color: var(--fd-color-text-muted);
