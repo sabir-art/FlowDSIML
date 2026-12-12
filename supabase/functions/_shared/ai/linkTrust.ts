@@ -133,13 +133,38 @@ export function knownDomains(src: {
 
 // ─── Outils qui posent une adresse ───────────────────────────────────────────
 
-/** Outils soumis à la règle (§1 bis : `set_cta` d'abord ; les autres suivront avec leur texte de fenêtre). */
-export const LINK_TOOLS: ReadonlySet<string> = new Set(['set_cta']);
+/**
+ * Outils de texte (complément §1 bis du 12/12, spec 1f380e52) : un lien Markdown `[texte](adresse)` posé par l'agent
+ * devient un vrai lien dans la démo publiée. Seule sa cible est contrôlée ; une adresse en texte brut reste une donnée
+ * (le rendu ne transforme pas les adresses nues en liens, voir `richText.ts`).
+ */
+export const TEXT_LINK_TOOLS: ReadonlySet<string> = new Set([
+  'set_texts',
+  'set_step',
+  'set_hotspot',
+  'add_step',
+  'add_hotspot',
+  'translate_texts',
+  'set_question',
+  'add_questions',
+]);
 
-/** Adresses qu'un appel d'outil poserait dans la démo. */
+/** Outils soumis à la règle : le bouton d'action et les outils de texte. */
+export const LINK_TOOLS: ReadonlySet<string> = new Set(['set_cta', ...TEXT_LINK_TOOLS]);
+
+/** Toutes les chaînes d'une entrée d'outil, à toute profondeur. */
+function stringsOf(v: unknown, out: string[] = []): string[] {
+  if (typeof v === 'string') out.push(v);
+  else if (Array.isArray(v)) for (const x of v) stringsOf(x, out);
+  else if (isObj(v)) for (const x of Object.values(v)) stringsOf(x, out);
+  return out;
+}
+
+/** Adresses qu'un appel d'outil poserait dans la démo (sans doublon). */
 export function linksPosed(tool: string, input: unknown): string[] {
   if (!isObj(input)) return [];
   if (tool === 'set_cta') return typeof input.destination === 'string' ? [input.destination] : [];
+  if (TEXT_LINK_TOOLS.has(tool)) return [...new Set(stringsOf(input).flatMap(markdownLinks))];
   return [];
 }
 

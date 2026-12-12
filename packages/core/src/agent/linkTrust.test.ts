@@ -102,10 +102,20 @@ describe('linkTrust : outils', () => {
     expect(unknownLinks('set_cta', { destination: 'http//x' }, known)).toEqual(['http//x']);
   });
 
+  it('outils de texte : la cible des liens Markdown, jamais une adresse en texte brut (spec 1f380e52)', () => {
+    const items = [
+      { id: 's1:title', text: 'Voir [Se connecter](https://p.example/x) ou https://brut.example' },
+      { id: 'h:1:body', text: '[Aide](https://aide.ml-exemple.fr/) et [encore](https://p.example/x)' },
+    ];
+    expect(unknownLinks('set_texts', { items }, known)).toEqual(['https://p.example/x']);
+    expect(unknownLinks('set_hotspot', { step: 1, body: '[a](https://p.example)' }, known)).toEqual([
+      'https://p.example',
+    ]);
+    expect(unknownLinks('set_step', { step: 1, title: 'Sans lien https://p.example' }, known)).toEqual([]);
+  });
+
   it('outil sans adresse ou hors de la règle : rien à confirmer', () => {
-    expect(
-      unknownLinks('set_texts', { items: [{ id: 's1:title', text: '[x](https://p.example)' }] }, known),
-    ).toEqual([]);
+    expect(unknownLinks('set_zoom', { step: 1, note: '[x](https://p.example)' }, known)).toEqual([]);
     expect(linksPosed('set_cta', null)).toEqual([]);
     expect(linksPosed('add_step', { destination: 'https://p.example' })).toEqual([]);
   });
