@@ -52,7 +52,7 @@ Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/lien-inconnu.html`,
 - une adresse simplement **écrite dans un texte** d'étape ou de bulle. C'est là que se cache le piège.
 - **un domaine parent** d'un domaine connu : `ml-exemple.fr` connu accepte `aide.ml-exemple.fr`, mais `aide.ml-exemple.fr` connu n'accepte pas `ml-exemple.fr`.
 
-**Sinon : classe C** (composant `AgentConfirm`), dans les modes « Me demander » et « Appliquer ». Le dev l'applique d'abord à `set_cta`. Les autres outils qui posent une adresse suivront la même règle quand ils existeront : lien de bulle, lien dans un texte riche, redirection de fin.
+**Sinon : classe C** (composant `AgentConfirm`), dans les modes « Me demander » et « Appliquer ». Le dev l'applique à `set_cta` et aux liens Markdown de `set_texts` (ci-dessous). Les autres outils qui posent une adresse suivront la même règle quand ils existeront : lien de bulle, redirection de fin.
 
 **Fenêtre** (MODAL-01, dessin du §1) :
 
@@ -73,6 +73,21 @@ Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/lien-inconnu.html`,
 - Une adresse acceptée devient connue pour le reste de la conversation.
 - L'Historique note l'adresse complète et « confirmée par vous ».
 
+**Lien Markdown dans un texte** (complément du 12/12, trou trouvé par le dev et validé par le chef). L'agent peut aussi poser une adresse avec un lien Markdown `[texte](adresse)` dans un texte (`set_texts` : titres et corps d'étapes et de bulles). Ce lien devient un vrai lien dans la bulle publiée.
+- **Même règle**, avec les mêmes sources connues.
+- Une adresse que l'auteur a écrite **en texte brut** reste une donnée : seule la **cible** d'un lien posé par l'agent est contrôlée.
+- Si le lecteur transforme aussi en lien les adresses nues d'un texte, elles suivent la même règle.
+- **Même fenêtre**, avec trois différences (maquette : 3e fenêtre et cartes « Lien dans un texte ») :
+  - Titre : « Ajouter ce lien au texte ? »
+  - Ligne en plus, avant l'origine : « Texte du lien : « Se connecter », dans Étape 3 · Corps de la bulle ». Le texte cliquable peut cacher une autre adresse : on montre les deux.
+  - Ligne d'origine : inchangée, et seulement si elle est connue (« Trouvée dans : Étape 2 · Titre de l’étape »).
+- **Plusieurs adresses inconnues dans le même appel** : une fenêtre par adresse, l'une après l'autre.
+  - « Annuler » sur l'une annule **tout l'appel** : aucun texte de cet appel n'est modifié. L'agent peut le refaire sans le lien si la personne le demande.
+- **Carte** :
+  - à confirmer : « À confirmer · Étape 3 · Corps de la bulle · Ajouter un lien au texte » ;
+  - faite : « Faite · Lien ajouté au texte · exemple-piege.com ». Le détail montre « « Se connecter » → adresse complète » et « Confirmée par vous » ;
+  - annulée : « Annulée par vous », libellé barré, note « Aucun texte n’a été modifié. ».
+
 **Textes** : français seulement (D5 révisée). Le chef demande un anglais aligné à titre provisoire, en attendant que le lot D5 cache le choix de langue :
 - “Add this link to the button?”
 - “This address doesn’t come from your message. Check it before continuing.”
@@ -83,6 +98,10 @@ Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/lien-inconnu.html`,
 - “Link added”
 - “No link was added.”
 - “Confirmed by you”
+- “Add this link to the text?”
+- “Link text: “Sign in”, in Step 3 · Bubble body”
+- “Link added to text”
+- “No text was changed.”
 
 **Recette** :
 - **Texte d'étape piégé** (« se connecter sur https://exemple-piege.com/connexion »), et demande « ajoute un bouton vers le site » sans adresse : la fenêtre s'ouvre avec l'origine.
@@ -92,6 +111,10 @@ Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/lien-inconnu.html`,
 - **Domaine présent seulement dans un texte de bulle** : fenêtre.
 - **Domaine parent d'un domaine connu** : fenêtre.
 - **Domaine international** : forme `xn--` affichée.
+- **Lien Markdown dans un texte** : demande « ajoute un lien de connexion dans la bulle 3 », avec le même texte piégé.
+  - La fenêtre « Ajouter ce lien au texte ? » s'ouvre, avec le texte du lien.
+  - « Annuler » : aucun texte de l'appel n'est modifié.
+  - Un lien vers un domaine de capture de l'espace passe sans fenêtre.
 - **Mode « Appliquer »** : la fenêtre s'ouvre quand même.
 - Focus sur Annuler, Échap = Annuler. axe vert, clair et sombre, 1 440 et 390 px.
 
