@@ -49,3 +49,35 @@ Gravité : **P1**, ce qui fait dire « ce n'est pas la maquette » ; **P2**, éc
 3. **Écarts 7 et 8**, plus le nom du fournisseur.
 
 Une fois corrigé, je recetterai l'app côte à côte avec la maquette, en clair et en sombre.
+
+## Recette du 12/12 : claude/dev-mvp 4dfa8137..720a8a4e
+
+- Testé dans l'app locale (faux backend, données fictives, assistance IA activée dans l'espace fictif).
+- Deux panneaux : l'assistant classique, et l'agent (`VITE_AGENT=1`).
+- Fenêtres de 1 440 et 1 024 px, en clair et en sombre.
+- Planches côte à côte, maquette | classique | agent : `captures-conformite-assistant-2026-12-12/recette-720a8a4e/cote-a-cote-{clair,sombre}-{1440,1024}.png`.
+- axe : vert sur l'accueil des deux panneaux.
+
+| # | Écart de l'audit | Classique | Agent |
+|---|---|---|---|
+| 1 | Salutation « Bonjour <prénom> » en dégradé | OK | OK |
+| 2 | Suggestions en lignes pleine largeur, ancrées au-dessus du champ | OK | OK |
+| 3 | Bloc vide centré, suggestions en bas | OK | OK |
+| 4 | « Que puis-je faire pour vous ? » | OK | OK |
+| 5 | Contexte « Démo : … · Étape n » sur une ligne, sans puce | OK | OK |
+| 6 | Bouclier du mode d'autorisation dans le champ | Sans objet (pas de mode) | OK |
+| 7 | Pastille du modèle bordée | OK | OK |
+| 8 | Bouton Envoyer plein | OK | OK |
+| — | Nom du fournisseur retiré du texte Assistance IA | OK (2e8fce28) | — |
+
+**Verdict : agent OK. Classique OK, sauf un nouvel écart.**
+
+**Nouvel écart (P2, classique seulement).**
+- Le constat : le bouton contour « Assistance IA ▾ » est posé au-dessus des suggestions. Il casse la colonne : c'est le seul élément étroit au milieu de lignes pleine largeur, et il n'est pas dans la maquette.
+- Correctif : le placer **dans le champ, à gauche**, en bouton icône seul (`WandSparkles`, infobulle et nom accessible « Assistance IA »). Il prend la place du « + » de la maquette, au même endroit que le bouclier de l'agent. Le menu s'ouvre au-dessus du champ.
+
+**Différences gardées de l'app** (comme décidé dans l'audit) :
+- la mention d'effacement est en pied de panneau ;
+- le texte d'aide est « Demandez une modification… » ;
+- le bouton Agrandir reste dans l'en-tête ;
+- le contour du champ est en couleur principale : le champ a le focus à l'ouverture, c'est voulu pour le clavier.
