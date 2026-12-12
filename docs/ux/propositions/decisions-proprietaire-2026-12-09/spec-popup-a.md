@@ -1,6 +1,6 @@
 # Popup de l'extension, option A : spec de livraison
 
-> **Brouillon, en attente de décision du propriétaire.** Ne pas transmettre au dev avant son choix.
+> **Validée le 12/12 (décision D19)** : option A retenue. À livrer par le dev (popup : lot 3, orbe : lot 4), puis recette UX. Français seulement (D5 révisée).
 
 Maquette : `livraison-popup-a.png` (4 états, en clair et en sombre). Planche de décision : `popup-version-reglages-options.png`. Spec d'origine : `../popup-version-reglages/spec.md`.
 

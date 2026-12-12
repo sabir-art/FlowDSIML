@@ -22,9 +22,9 @@ Planche : `orbe-mouvement-options.png`
 
 Le détail de l'option A (durées, priorité à la voix, mouvement réduit) est dans `../orbe-v4-integration/mouvement/proposition.md`.
 
-## Préparé à l'avance : livraison des options recommandées (brouillon)
+## Livraison des options retenues (D19, 12/12)
 
-**En attente de décision du propriétaire, rien ne part au dev avant.**
+**Décidé le 12/12 (D19) : popup A et orbe A. Les deux specs partent au dev (lots 3 et 4).**
 
 - Popup A : `spec-popup-a.md` et `livraison-popup-a.png`. Option déjà codée depuis le 30/11, il reste un seul écart : le focus de l'engrenage quand il est enfoncé. Le §6 dit ce que changerait l'option B.
 - Orbe A : `spec-orbe-a.md` et `livraison-orbe-a.png`. Le lecteur est déjà codé, ce qui correspond à l'option B. A ajoute l'assistant et la voix off. Le §6 dit ce que changerait l'option B.

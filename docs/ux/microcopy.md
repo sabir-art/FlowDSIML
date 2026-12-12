@@ -1,6 +1,8 @@
-# FlowDSIML : microcopie FR / EN
+# FlowDSIML : microcopie (français seulement depuis le 12/12)
 
 > Livrable 5 de la phase 2, design. Le texte de l'interface fait partie du design : ce guide fixe le ton, les règles et le vocabulaire.
+> **Décision D5 révisée (12/12, propriétaire)** : l'outil est **100 % français**. On n'écrit plus de texte anglais pour les nouveaux écrans, et les specs ne donnent plus que le français. Les colonnes EN ci-dessous et `en.json` restent comme archive, sans mise à jour (dette dans `docs/tech/dettes.md`). Les règles de §2.2 ne servent plus qu'à relire l'existant.
+>
 > **Les chaînes elles-mêmes sont dans** `docs/ux/i18n/fr.json` et `docs/ux/i18n/en.json`, structurés pour i18next et prêts à copier dans l'app (décision D5 : FR et EN, FR par défaut).
 > Vérification de cohérence (mêmes clés, mêmes variables) : `python3 docs/ux/tools/i18n-check.py docs/ux/i18n/fr.json docs/ux/i18n/en.json`.
 
@@ -34,14 +36,14 @@ Le ton s'adapte au moment :
 - **Dates** : « 17 nov. 2026 » (court), « 17 novembre 2026 à 14:32 » (long) ; relatives jusqu'à 7 jours (« il y a 2 h », « hier »), absolues au-delà. `Intl.DateTimeFormat` et `Intl.RelativeTimeFormat`.
 - **Anglicismes** : on garde les termes du métier que nos utilisateurs emploient (lead, hotspot, embed, workspace, CTA). On traduit le reste (« intégrer » plutôt qu'« embedder » dans les libellés, « tableau de bord », « paramètres »).
 
-### 2.2 Anglais
+### 2.2 Anglais (archive : plus de nouveaux textes depuis le 12/12)
 - **Sentence case** partout (« Share demo », « Plans & billing » : l'esperluette est acceptée dans la navigation uniquement).
 - **Contractions** (règle EN-01 du 10/12) : à employer dans les messages, aides, états, toasts et boutons (« couldn’t », « doesn’t », « isn’t »), avec l'apostrophe typographique ’. **Forme pleine** seulement pour insister sur l'irréversible (« This cannot be undone. »). Pas de « please », « sorry » ni « oops ».
 - Orthographe **britannique** (colour, behaviour, analyse, organisation), règle du projet. Correction du 09/12 : le guide disait « américaine », alors que les textes de l'app sont en britannique.
 - Nombres et dates via `Intl` (`en-US`) : « 4,812 », « Nov 17, 2026 ».
   - **Décision du chef du 09/12** : passage en `en-GB` (« 4,812 », « 17 Nov 2026 »), par cohérence avec l'anglais britannique. Ce sera un petit lot à part, **après ERR-01**. D'ici là, `en-US` reste en place.
 
-### 2.3 Dans les deux langues
+### 2.3 Règles communes (valables pour le français)
 - **Une idée par phrase.** Les phrases d'aide font au maximum 2 lignes.
 - **Messages d'erreur** : ce qui s'est passé, puis quoi faire (« Saisissez une adresse email valide, par exemple nom@entreprise.example. »). Pas de « Erreur : », pas de code en premier plan, pas de reproche (« Vous avez saisi… »).
 - **Confirmations destructives** : le titre reprend l'objet (« Supprimer “Nom” ? »), le corps dit ce qui sera perdu et ce qui est conservé, le bouton répète l'action (« Supprimer la démo »), jamais « OK » ni « Oui ».
@@ -104,7 +106,7 @@ Le ton s'adapte au moment :
 
 Les textes de démo par défaut (bulle d'exemple, écran de fin) servent de **modèles**. L'éditeur les présente comme des placeholders modifiables, et non comme du contenu publié tel quel.
 
-## 6. Brouillons en attente de décision du propriétaire (09/12)
+## 6. Textes du popup et de l'orbe (validés par D19, 12/12)
 
 Pas de nouveau texte : les deux options recommandées réutilisent des clés existantes. Détail dans `propositions/decisions-proprietaire-2026-12-09/`.
 
