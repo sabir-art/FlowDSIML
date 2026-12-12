@@ -38,3 +38,8 @@ export const AGENT_ENABLED: boolean =
         return false;
       }
     })());
+/**
+ * VER-01 : version de l'outil, « 2026.12.12 · e4c41b9 » (date du commit à l'heure de Paris et ses 7 premiers
+ * caractères), passée par deploy.yml au build. Vide en local et en CI : « Version de développement ».
+ */
+export const APP_VERSION: string = (import.meta.env.VITE_APP_VERSION || '').trim();

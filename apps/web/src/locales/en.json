@@ -75,7 +75,16 @@
     "collapseSidebar": "Collapse the sidebar",
     "expandSidebar": "Expand the sidebar",
     "media": "Media library",
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "newsCount_one": "{{count}} update",
+    "newsCount_other": "{{count}} updates",
+    "version": "Version {{version}}",
+    "versionDev": "Development version",
+    "versionDevShort": "development",
+    "versionCopy": "Copy version {{version}}",
+    "versionCopied": "Version copied.",
+    "versionCopyFailed": "Couldn’t copy. Select the number by hand.",
+    "accountMenuPrefix": "Account menu:"
   },
   "roles": {
     "owner": "Owner",
@@ -3651,7 +3660,8 @@
     "label": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "quick": "Dark theme"
   },
   "shell": {
     "sections": "Sections",

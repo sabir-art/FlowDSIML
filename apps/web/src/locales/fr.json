@@ -75,7 +75,16 @@
     "collapseSidebar": "Replier la barre latérale",
     "expandSidebar": "Déplier la barre latérale",
     "media": "Médiathèque",
-    "moreActions": "Plus d’actions"
+    "moreActions": "Plus d’actions",
+    "newsCount_one": "{{count}} nouveauté",
+    "newsCount_other": "{{count}} nouveautés",
+    "version": "Version {{version}}",
+    "versionDev": "Version de développement",
+    "versionDevShort": "de développement",
+    "versionCopy": "Copier la version {{version}}",
+    "versionCopied": "Version copiée.",
+    "versionCopyFailed": "Copie impossible. Sélectionnez le numéro à la main.",
+    "accountMenuPrefix": "Menu du compte :"
   },
   "roles": {
     "owner": "Propriétaire",
@@ -3651,7 +3660,8 @@
     "label": "Thème",
     "light": "Clair",
     "dark": "Sombre",
-    "system": "Système"
+    "system": "Système",
+    "quick": "Thème sombre"
   },
   "shell": {
     "sections": "Sections",

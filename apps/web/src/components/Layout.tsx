@@ -11,6 +11,8 @@ import {
   Box,
   ChartColumn,
   CircleHelp,
+  Copy,
+  Ellipsis,
   GraduationCap,
   Languages,
   LayoutGrid,
@@ -34,10 +36,13 @@ import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { setLocale } from '../i18n';
 import { updateProfile } from './api';
 import { Menu } from './Menu';
+import { useToast } from './Toast';
 import { useNewsUnseen, usePlatformRole } from '../lib/platform';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { THEME_OPTIONS, chooseTheme } from './ThemeSwitcher';
 import { useTheme, type ThemePref } from '../lib/theme';
+import { NavThemeSwitch } from './QuickTheme';
+import { APP_VERSION } from '../lib/env';
 import { modalOnTop } from '../lib/modalOnTop';
 
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
@@ -65,6 +70,12 @@ export function Layout() {
   const unseen = useNewsUnseen();
   const platformRole = usePlatformRole();
   const { current, can } = useWorkspace();
+  const toast = useToast();
+  // BAS-01 §3 : nom et rôle de la carte du compte (et de son nom accessible)
+  const accountName = profile?.full_name || user?.email || '';
+  const accountRole = current ? t(`roles.${current.role}`) : user?.email || '';
+  // VER-01 : « Version 2026.12.12 · e4c41b9 », ou « Version de développement » sans variable de build
+  const version = APP_VERSION ? t('nav.version', { version: APP_VERSION }) : t('nav.versionDev');
   const [open, setOpen] = useState(false);
   const help = useHelp();
 
@@ -273,19 +284,33 @@ export function Layout() {
             <Settings {...ICON} />,
             t('nav.workspaceSettings'),
           )}
+          {/* BAS-01 §2 : bouton rapide « Thème sombre », dernière entrée */}
+          <NavThemeSwitch rail={collapsedRail} />
         </nav>
         <div className="user-block">
-          <span className="avatar avatar--brand" aria-hidden="true">
-            {initials(profile?.full_name || user?.email || '?')}
-            <AvatarPhoto userId={user?.id} />
-            {unseen > 0 && <span className="news-dot" />}
-          </span>
-          <span className="user-text">
-            <strong>{profile?.full_name || user?.email}</strong>
-            <span>{current ? t(`roles.${current.role}`) : user?.email}</span>
-          </span>
+          {/* BAS-01 §3 (demande 5) : toute la carte du compte est le bouton du menu, un seul arrêt de tabulation */}
           <Menu
             label={unseen ? t('nav.accountNews', { count: unseen }) : t('nav.account')}
+            custom={{
+              className: 'user-block__trigger',
+              content: (
+                <>
+                  <span className="avatar avatar--brand" aria-hidden="true">
+                    {initials(profile?.full_name || user?.email || '?')}
+                    <AvatarPhoto userId={user?.id} />
+                    {unseen > 0 && <span className="news-dot" />}
+                  </span>
+                  {/* Nom accessible tiré du contenu visible (WCAG 2.5.3) : « Menu du compte : Alice Propriétaire » */}
+                  <span className="sr-only">{t('nav.accountMenuPrefix')}</span>
+                  <span className="user-text">
+                    <strong>{accountName}</strong>
+                    <span>{accountRole}</span>
+                  </span>
+                  {unseen > 0 && <span className="sr-only">, {t('nav.newsCount', { count: unseen })}</span>}
+                  <Ellipsis className="user-block__more" size={16} aria-hidden="true" />
+                </>
+              ),
+            }}
             placement="top-start"
             items={[
               { label: t('nav.profile'), icon: <UserRound />, onSelect: () => navigate('/settings/profile') },
@@ -339,6 +364,21 @@ export function Layout() {
               },
               'separator',
               { label: t('auth.signOut'), icon: <LogOut />, onSelect: () => void signOut() },
+              // VER-01 : la version, copiable, en dernière ligne après un filet
+              'separator',
+              {
+                label: version,
+                className: 'menu-item--version',
+                ariaLabel: t('nav.versionCopy', { version: APP_VERSION || t('nav.versionDevShort') }),
+                end: <Copy size={14} aria-hidden="true" />,
+                onSelect: () => {
+                  const text = `TutoClick ${version}`;
+                  void (navigator.clipboard?.writeText(text) ?? Promise.reject(new Error('clipboard'))).then(
+                    () => toast(t('nav.versionCopied')),
+                    () => toast(t('nav.versionCopyFailed')),
+                  );
+                },
+              },
             ]}
           />
         </div>
