@@ -169,6 +169,25 @@
   height: 14px;
   fill: currentColor;
 }
+/* Variante assistant (planche agent-01-hd, `.send`) : plein, rayon des contrôles, couleur principale atténuée
+   tant que le champ est vide */
+.fd-composer-wrap--assistant .fd-composer__send {
+  border-radius: var(--fd-radius-control);
+}
+.fd-composer-wrap--assistant .fd-composer__send svg {
+  width: 16px;
+  height: 16px;
+}
+.fd-composer-wrap--assistant .fd-composer__send:disabled {
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fd-composer-wrap--assistant .fd-composer__send.is-stop {
+  background: var(--fd-color-text);
+  color: var(--fd-color-surface);
+}
 .fd-composer__error {
   margin: 6px 0 0;
   font-size: 13px;

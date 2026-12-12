@@ -654,6 +654,7 @@ export function AgentPanel({
       )}
       <Composer
         className={`ai-as-form${lock ? ' is-locked' : ''}`}
+        variant="assistant"
         label={t('ai.assistant.label')}
         placeholder={lock ? t(`agent.lock.${lock}`) : t('ai.assistant.placeholder')}
         maxLength={2000}

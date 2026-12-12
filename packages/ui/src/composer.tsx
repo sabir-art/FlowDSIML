@@ -64,6 +64,11 @@ export interface ComposerProps {
   /** Lignes visibles au plus avant le défilement (8 ; moins dans un panneau bas). */
   maxLines?: number;
   className?: string;
+  /**
+   * Dessin du composeur. `assistant` (audit de conformité de l'Assistant, 12/12, planche agent-01-hd `.send`) :
+   * bouton Envoyer plein, couleur principale atténuée tant que le champ est vide. Les commentaires gardent `default`.
+   */
+  variant?: 'default' | 'assistant';
 }
 
 const MAX_LINES = 8;
@@ -89,6 +94,7 @@ export function Composer({
   counterLabel = (n, max) => `${n} / ${max}`,
   maxLines = MAX_LINES,
   className = '',
+  variant = 'default',
 }: ComposerProps) {
   const id = useId();
   const ta = useRef<HTMLTextAreaElement | null>(null);
@@ -148,7 +154,9 @@ export function Composer({
 
   const SubmitIcon = edit ? Check : ArrowUp;
   return (
-    <div className={`fd-composer-wrap ${className}`}>
+    <div
+      className={`fd-composer-wrap${variant === 'assistant' ? ' fd-composer-wrap--assistant' : ''} ${className}`}
+    >
       <form
         ref={form}
         className={`fd-composer${error ? ' is-error' : ''}${disabled ? ' is-disabled' : ''}`}

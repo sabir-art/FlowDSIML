@@ -384,6 +384,7 @@ function ClassicAssistant({
       )}
       <Composer
         className="ai-as-form"
+        variant="assistant"
         label={t('ai.assistant.label')}
         placeholder={t('ai.assistant.placeholder')}
         maxLength={2000}
