@@ -40,6 +40,16 @@ describe('AGENT-01 §5.1 bis : événements de l’agent', () => {
     expect(parseEvent('tool_input', { cardId: 'c1', input: {}, refused: 'OUT_OF_PLAN' })).not.toBeNull();
     expect(parseEvent('tool_input', { cardId: 'c1', input: {}, refused: 'AUTRE' })).toBeNull();
     expect(parseEvent('tool_input', { cardId: 'c1', input: [] })).toBeNull();
+    // AGENT-01 §1 bis : adresses d'origine inconnue, 10 au plus, 2 000 caractères chacune
+    const u = 'https://exemple.example/offre';
+    expect(
+      parseEvent('tool_input', { cardId: 'c1', input: {}, confirm: 'jeton', unknownLinks: [u] }),
+    ).not.toBeNull();
+    expect(
+      parseEvent('tool_input', { cardId: 'c1', input: {}, unknownLinks: [u + 'x'.repeat(2000)] }),
+    ).toBeNull();
+    expect(parseEvent('tool_input', { cardId: 'c1', input: {}, unknownLinks: Array(11).fill(u) })).toBeNull();
+    expect(parseEvent('tool_input', { cardId: 'c1', input: {}, unknownLinks: [3] })).toBeNull();
     expect(parseEvent('progress', { done: 2, total: 5, label: 'Étapes' })).not.toBeNull();
     expect(parseEvent('progress', { done: -1, total: 5, label: 'Étapes' })).toBeNull();
     expect(parseEvent('progress', { done: 1.5, total: 5, label: 'Étapes' })).toBeNull();
