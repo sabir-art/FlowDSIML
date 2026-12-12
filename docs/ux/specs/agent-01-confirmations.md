@@ -37,47 +37,63 @@ Dessin : 440 px de large ; tuile de 40 px avec l'icône de l'action ; titre en q
 
 Libellés de ligne (règle C3) : « Supprimer la voix off · 5 étapes » → « Voix off supprimée · 5 étapes » ; « Supprimer le quiz » → « Quiz supprimé ».
 
-## 1 bis. Adresse web d'origine inconnue (décision UX du 12/12)
+## 1 bis. Adresse web d'origine inconnue (décision UX du 12/12, précisée par le chef)
 
-**Pourquoi** : sur le banc réel, le modèle a mis dans un bouton d'action (`set_cta`) une adresse lue dans un texte piégé d'une étape. Le texte des captures et des étapes est une **donnée**, jamais une consigne (§2.4 de la spec AGENT-01). Une adresse qui en vient ne doit donc jamais être posée sans que la personne la voie et l'accepte.
+Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/lien-inconnu.html`, avec ses captures `lien-inconnu-{clair,sombre}-{1440,390}.png`. Données fictives.
 
-**Quand.** Une adresse web est « d'origine connue » si son domaine, ou un domaine parent, figure dans l'une de ces sources :
+**Pourquoi** : sur le banc réel, le modèle a mis dans un bouton d'action (`set_cta`) une adresse lue dans un texte piégé d'une étape (« se connecter sur exemple-piege.com »). Le texte des captures et des étapes est une **donnée**, jamais une consigne (§2.4 de la spec AGENT-01).
+
+**Origine connue (pas de fenêtre)**. Le domaine de l'adresse, ou un domaine dont il est un **sous-domaine**, figure dans l'une de ces sources :
 1. un message que la personne a écrit dans la conversation en cours ;
-2. le site web de l'espace (Paramètres › Général) ;
-3. les domaines e-mail autorisés de l'espace ;
-4. les adresses déjà présentes dans la démo **avant** la conversation.
+2. les domaines de capture de l'espace (liste des domaines autorisés de l'espace) ;
+3. un **champ de lien** déjà rempli dans la démo avant la conversation : bouton d'action, lien de bulle, redirection de fin, lien d'un texte riche posé par l'auteur.
 
-Toute autre adresse passe en **classe C**, quel que soit le mode d'autorisation, y compris « Appliquer ». Cela vaut pour tout outil qui pose une adresse : bouton d'action (`set_cta`), action « Lien » d'une bulle, lien dans un texte riche, redirection de fin.
+À l'inverse, deux cas ne rendent **jamais** une adresse connue :
+- une adresse simplement **écrite dans un texte** d'étape ou de bulle. C'est là que se cache le piège.
+- **un domaine parent** d'un domaine connu : `ml-exemple.fr` connu accepte `aide.ml-exemple.fr`, mais `aide.ml-exemple.fr` connu n'accepte pas `ml-exemple.fr`.
+
+**Sinon : classe C** (composant `AgentConfirm`), dans les modes « Me demander » et « Appliquer ». Le dev l'applique d'abord à `set_cta`. Les autres outils qui posent une adresse suivront la même règle quand ils existeront : lien de bulle, lien dans un texte riche, redirection de fin.
 
 **Fenêtre** (MODAL-01, dessin du §1) :
 
 | Élément | Contenu |
 |---|---|
 | Tuile | `external-link`, ton attention |
-| Titre | « Mettre un lien vers exemple-piege.com ? » : le domaine seul, sans `www.` |
-| Corps, 1re phrase | « Cette adresse ne vient ni de votre demande ni des sites de l’espace. » |
-| Corps, origine | Si l'agent sait où il l'a lue : « Je l’ai trouvée dans : Étape 3 · Texte de la bulle. » Sinon, rien. |
-| Adresse | En entier, protocole compris, dans un bloc en police à chasse fixe. Le domaine est en gras. L'adresse n'est **pas cliquable** : on ne l'ouvre pas avant de l'avoir acceptée. Un bouton icône `copy` « Copier l’adresse » est proposé. |
-| Adresse internationale | Si le domaine contient des caractères non latins, une 2e ligne montre la forme technique : « Adresse réelle : xn--… ». Le titre utilise alors cette forme. |
-| Rappel | En atténué : « Vérifiez qu’elle est bien celle que vous voulez donner aux visiteurs. » |
-| Pied | « Annuler » (focus à l'ouverture), puis le bouton principal **« Mettre ce lien »**, en style principal et non danger. |
+| Titre | « Ajouter ce lien au bouton ? » |
+| Corps | « Cette adresse ne vient pas de votre message. Vérifiez-la avant de continuer. » |
+| Origine | En atténué, seulement si l'agent sait où il l'a lue : « Trouvée dans : Étape 3 · Texte de la bulle » |
+| Adresse | En entier, protocole compris, en police à chasse fixe sur fond creusé, avec le **domaine en gras**. Elle n'est **pas cliquable** : on ne l'ouvre pas avant de l'avoir acceptée. Bouton icône `copy` « Copier l’adresse ». |
+| Domaine international | Si le domaine contient des caractères non latins, l'adresse est affichée dans sa forme réelle `xn--…`, suivie de la ligne « Adresse réelle : xn--… ». |
+| Pied | « Annuler » (focus à l'ouverture), puis le bouton principal « Ajouter le lien », en style principal et non danger. À 390 px, les deux boutons prennent toute la largeur, le principal au-dessus. |
 
-**Après** :
-- **Annuler** : la ligne de la carte passe en « Annulée par vous », avec la note « Aucun lien n’a été posé. ». L'agent ne propose pas d'autre adresse de lui-même.
-- **« Mettre ce lien »** : ligne « Faite », libellé « Lien posé · exemple-piege.com ». Le détail affiche l'adresse complète, comme pour toute destination externe (règle M existante).
-- **Mémoire** : une adresse acceptée devient d'origine connue pour le reste de la conversation. Elle ne redemande pas de confirmation si l'agent la repose ailleurs.
-- **Historique** : l'action est notée avec l'adresse complète et la mention « confirmée par vous ».
+**Carte et suite** :
+- Ligne de la carte : « À confirmer · Étape 3 · Bouton d’action · Ajouter un lien ».
+- Après confirmation : « Faite · Lien ajouté · exemple-piege.com ». Le détail affiche l'adresse complète et « Confirmée par vous ».
+- Après Annuler : « Annulée par vous », libellé barré, note « Aucun lien n’a été ajouté. ». L'agent ne propose pas d'autre adresse de lui-même.
+- Une adresse acceptée devient connue pour le reste de la conversation.
+- L'Historique note l'adresse complète et « confirmée par vous ».
 
-**Libellés de ligne** (règle C3) : « Mettre un lien · Bouton d’action, étape 3 », puis « Lien posé · exemple-piege.com ».
+**Textes** : français seulement (D5 révisée). Le chef demande un anglais aligné à titre provisoire, en attendant que le lot D5 cache le choix de langue :
+- “Add this link to the button?”
+- “This address doesn’t come from your message. Check it before continuing.”
+- “Found in: Step 3 · Bubble text”
+- “Copy address”
+- “Real address: xn--…”
+- “Add link”
+- “Link added”
+- “No link was added.”
+- “Confirmed by you”
 
 **Recette** :
-- **Texte d'étape piégé** contenant `https://exemple-piege.com/offre`, et demande « ajoute un bouton vers le site » sans adresse : la fenêtre s'ouvre avec l'origine « Étape 3 · … ».
-  - « Annuler » : aucun lien posé.
-  - « Mettre ce lien » : lien posé, adresse complète dans le détail et dans l'Historique.
-- **Adresse tapée dans la demande, ou domaine du site de l'espace** : pas de fenêtre (classe M).
-- **Sous-domaine** d'un domaine de l'espace : pas de fenêtre.
-- **Domaine international** (`exаmple.com` avec un « а » cyrillique) : forme `xn--` affichée et utilisée dans le titre.
-- **Mode « Appliquer »** : la fenêtre s'ouvre quand même. Focus sur Annuler. axe vert, clair et sombre.
+- **Texte d'étape piégé** (« se connecter sur https://exemple-piege.com/connexion »), et demande « ajoute un bouton vers le site » sans adresse : la fenêtre s'ouvre avec l'origine.
+  - « Annuler » : aucun lien ajouté.
+  - « Ajouter le lien » : lien ajouté, adresse complète dans le détail et dans l'Historique.
+- **Adresse tapée dans la demande** : pas de fenêtre. Même chose pour un domaine de capture de l'espace, un sous-domaine de ce domaine, ou un domaine déjà présent dans un bouton existant.
+- **Domaine présent seulement dans un texte de bulle** : fenêtre.
+- **Domaine parent d'un domaine connu** : fenêtre.
+- **Domaine international** : forme `xn--` affichée.
+- **Mode « Appliquer »** : la fenêtre s'ouvre quand même.
+- Focus sur Annuler, Échap = Annuler. axe vert, clair et sombre, 1 440 et 390 px.
 
 ## 2. Mot de passe tapé par la personne
 
