@@ -32,7 +32,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   p.on('pageerror', (e) => errors.push(e.message));
   await install(p, state);
   await p.goto(`${APP}/#/`);
-  await p.getByRole('button', { name: /^Mon compte/ }).click();
+  await p.getByRole('button', { name: /^Menu du compte\s:\s/ }).click();
   ok(
     (await p.getByRole('menuitem', { name: 'Nouveautés' }).count()) === 1,
     'client : entrée «\u202fNouveautés\u202f»',
@@ -116,8 +116,8 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await p.locator('.user-block .news-dot').waitFor();
   ok(true, 'point de nouveauté sur l’avatar');
   ok(
-    (await p.getByRole('button', { name: 'Mon compte, 1 nouveauté' }).count()) === 1,
-    'nom accessible : «\u202fMon compte, 1 nouveauté\u202f»',
+    (await p.getByRole('button', { name: /^Menu du compte\s:\s.+, 1 nouveauté$/ }).count()) === 1,
+    'nom accessible : «\u202fMenu du compte : <nom> <rôle>, 1 nouveauté\u202f» (BAS-01 §3)',
   );
   await p.goto(`${APP}/#/nouveautes`);
   await p.getByRole('heading', { level: 2, name: 'Rôles mieux expliqués' }).waitFor();
@@ -134,7 +134,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   o.on('pageerror', (e) => errors.push(e.message));
   await install(o, os);
   await o.goto(`${APP}/#/`);
-  await o.getByRole('button', { name: /^Mon compte/ }).click();
+  await o.getByRole('button', { name: /^Menu du compte\s:\s/ }).click();
   ok(
     (await o
       .getByRole('group', { name: 'Équipe TutoClick' })

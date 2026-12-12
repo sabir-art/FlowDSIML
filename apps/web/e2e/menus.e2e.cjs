@@ -97,7 +97,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
         `${w}px : focus piégé dans le tiroir ouvert`,
       );
     }
-    const account = page.getByRole('button', { name: 'Mon compte' });
+    const account = page.getByRole('button', { name: /^Menu du compte\s:\s/ });
     await account.click();
     await checkMenu(page, `${w}px menu du compte`);
     ok(
