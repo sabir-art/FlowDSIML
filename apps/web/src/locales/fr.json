@@ -7542,7 +7542,8 @@
         "translate_texts_other": "{{count}} textes traduits {{lang}}",
         "delete_voice": "Voix off supprimée",
         "delete_quiz": "Quiz supprimé",
-        "set_player_settings": "Lecteur réglé"
+        "set_player_settings": "Lecteur réglé",
+        "ctaLink": "Lien ajouté · {{host}}"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7627,7 +7628,8 @@
         "delete_questions": "Rien n’a été supprimé.",
         "generate_voice": "Rien n’a été généré.",
         "delete_voice": "Rien n’a été supprimé.",
-        "delete_quiz": "Rien n’a été supprimé."
+        "delete_quiz": "Rien n’a été supprimé.",
+        "ctaLink": "Aucun lien n’a été ajouté."
       },
       "todo": {
         "default_one": "Appliquer la modification",
@@ -7655,7 +7657,8 @@
         "translate_texts_one": "Traduire {{count}} texte {{lang}}",
         "translate_texts_other": "Traduire {{count}} textes {{lang}}",
         "delete_voice": "Supprimer la voix off",
-        "delete_quiz": "Supprimer le quiz"
+        "delete_quiz": "Supprimer le quiz",
+        "ctaLink": "Ajouter un lien"
       },
       "notDone": {
         "generate_voice": "Voix off non générée",
@@ -7691,7 +7694,8 @@
         "background": "le fond"
       },
       "autoplayOff": "non",
-      "perStep": "{{s}} s par étape"
+      "perStep": "{{s}} s par étape",
+      "confirmedByYou": "Confirmée par vous"
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7964,6 +7968,17 @@
         "undo": "Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte.",
         "paths_one": "Cette démo est un module d’une formation. Sans quiz, le module sera validé dès qu’un apprenant termine la démo, y compris pour ceux qui l’ont déjà terminée sans réussir le quiz. Le changement s’applique à la prochaine publication.",
         "paths_other": "Cette démo est un module de {{count}} formations. Sans quiz, le module sera validé dès qu’un apprenant termine la démo, y compris pour ceux qui l’ont déjà terminée sans réussir le quiz. Le changement s’applique à la prochaine publication."
+      },
+      "unknown_link": {
+        "title": "Ajouter ce lien au bouton ?",
+        "body": "Cette adresse ne vient pas de votre message. Vérifiez-la avant de continuer.",
+        "origin": "Trouvée dans : {{where}}",
+        "inBubble": "Texte de la bulle",
+        "inStep": "Texte de l’étape",
+        "copy": "Copier l’adresse",
+        "copied": "Adresse copiée",
+        "real": "Adresse réelle : {{host}}",
+        "confirm": "Ajouter le lien"
       }
     },
     "voice": {

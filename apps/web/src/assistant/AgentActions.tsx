@@ -186,10 +186,13 @@ export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, r
     row.state === 'confirm' ||
     row.state === 'refused' ||
     (row.state === 'pending' && PENDING_TODO.has(row.tool));
-  const done = t(`agent.act.tool.${row.tool}`, { count, lang, defaultValue: t('agent.act.tool.default') });
+  // AGENT-01 §1 bis : bouton dont l'adresse a demandé une confirmation (« Ajouter un lien », « Lien ajouté · domaine »)
+  const key = row.edit?.link ? 'ctaLink' : row.tool;
+  const host = row.edit?.link?.host ?? '';
+  const done = t(`agent.act.tool.${key}`, { count, lang, host, defaultValue: t('agent.act.tool.default') });
   const text = (
     todo
-      ? t(`agent.act.todo.${row.tool}`, { count, lang, defaultValue: t('agent.act.todo.default', { count }) })
+      ? t(`agent.act.todo.${key}`, { count, lang, defaultValue: t('agent.act.todo.default', { count }) })
       : row.state === 'failed'
         ? t(`agent.act.notDone.${row.tool}`, { count, defaultValue: done })
         : row.state === 'running'
@@ -489,13 +492,23 @@ export function ActCard({
             {/* Fenêtre annulée : ce qui n'a pas eu lieu (« Rien n’a été supprimé. ») */}
             {r.state === 'refused' && (
               <p className="ai-ag-act__wait">
-                {t(`agent.act.refused.${r.tool}`, { defaultValue: t('agent.act.refusedNote') })}
+                {t(`agent.act.refused.${r.edit?.link ? 'ctaLink' : r.tool}`, {
+                  defaultValue: t('agent.act.refusedNote'),
+                })}
               </p>
             )}
             {r.state === 'cancelled' && !!r.kept && (
               <p className="ai-ag-act__wait">{t('agent.act.kept', { count: r.kept })}</p>
             )}
+            {/* AGENT-01 §1 bis : lien confirmé, l'adresse complète et « Confirmée par vous » */}
+            {open && r.edit?.link && r.state === 'done' && (
+              <>
+                <p className="ai-ag-act__detail">{r.edit.link.url}</p>
+                <p className="ai-ag-act__detail ai-ag-muted">{t('agent.act.confirmedByYou')}</p>
+              </>
+            )}
             {open &&
+              !(r.edit?.link && r.state === 'done') &&
               r.edit?.preview.slice(0, r.tool === 'translate_texts' ? MAX_SHOWN : undefined).map((l, i) => (
                 <p key={i} className="ai-ag-act__detail">
                   <Detail line={l} labelOf={labelOf} />

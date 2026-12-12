@@ -7,7 +7,10 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AudioLines,
+  Check,
   CircleAlert,
+  Copy,
+  ExternalLink,
   Layers,
   Link,
   Link2Off,
@@ -23,6 +26,67 @@ import type { ConfirmSpec } from './agentEdits';
 import { demoPathCount, quizAttemptsCount } from './api';
 import { audioLeft, useAiStatus } from '../lib/ai';
 import { voiceTime } from './agentVoice';
+
+/**
+ * AGENT-01 §1 bis : adresse d'origine inconnue (maquette lien-inconnu.html). Adresse en entier, non cliquable, domaine
+ * en gras sous sa forme réelle (xn--) ; « Copier l’adresse » ; origine dans la démo quand l'agent l'y a lue.
+ */
+function UnknownLink({ spec }: { spec: ConfirmSpec }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const url = spec.url ?? '';
+  let shown = url;
+  let parts: [string, string, string] = [url, '', ''];
+  try {
+    const u = new URL(url);
+    shown = u.href;
+    const head = `${u.protocol}//`;
+    parts = [head, u.host, shown.slice(head.length + u.host.length)];
+  } catch {
+    // Adresse illisible : montrée telle quelle, sans domaine en gras
+  }
+  // Nom international : forme réelle rappelée sous l'adresse
+  const intl = /[^ -~]/.test(url);
+  const where = spec.origin
+    ? `${t('editor.stepN', { n: spec.origin.n })} · ${t(
+        spec.origin.part === 'bubble'
+          ? 'agent.confirm.unknown_link.inBubble'
+          : 'agent.confirm.unknown_link.inStep',
+      )}`
+    : '';
+  return (
+    <>
+      <p>{t('agent.confirm.unknown_link.body')}</p>
+      {where && <p className="ai-ag-muted ai-cf-src">{t('agent.confirm.unknown_link.origin', { where })}</p>}
+      <div className="ai-cf-url">
+        <code>
+          {parts[0]}
+          <b>{parts[1]}</b>
+          {parts[2]}
+        </code>
+        <button
+          type="button"
+          className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+          aria-label={t('agent.confirm.unknown_link.copy')}
+          onClick={() => {
+            void navigator.clipboard?.writeText(shown).then(
+              () => setCopied(true),
+              () => undefined,
+            );
+          }}
+        >
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        </button>
+        <span className="sr-only" role="status">
+          {copied ? t('agent.confirm.unknown_link.copied') : ''}
+        </span>
+      </div>
+      {intl && parts[1] && (
+        <p className="ai-ag-muted ai-cf-src">{t('agent.confirm.unknown_link.real', { host: parts[1] })}</p>
+      )}
+    </>
+  );
+}
 
 export function AgentConfirm({
   spec,
@@ -92,6 +156,19 @@ export function AgentConfirm({
       ? t(`${k}.whichNamed`, { name: spec.link.name, tail: spec.link.tail })
       : t(`${k}.which`, { date: formatDate(spec.link.at).replace(/ /g, '\u00a0'), tail: spec.link.tail })
     : '';
+  if (spec.kind === 'unknown_link')
+    return (
+      <ConfirmDialog
+        open
+        className="ai-cf-linkdlg"
+        icon={<ExternalLink />}
+        title={title}
+        confirmLabel={label}
+        body={<UnknownLink spec={spec} />}
+        onConfirm={() => onConfirm(label)}
+        onClose={onCancel}
+      />
+    );
   return (
     <ConfirmDialog
       open

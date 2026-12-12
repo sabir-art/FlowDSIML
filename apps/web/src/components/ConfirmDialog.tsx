@@ -13,6 +13,7 @@ export function ConfirmDialog({
   body,
   confirmLabel,
   danger,
+  className,
   alert,
   requireText,
   secondary,
@@ -36,6 +37,8 @@ export function ConfirmDialog({
   requireLabel?: ReactNode;
   /** Icône de la tuile d'en-tête (par défaut : point d'interrogation, ou alerte pour `danger`). */
   icon?: ReactNode;
+  /** Classe ajoutée à la fenêtre (habillage propre à une zone, ex. tuile « attention »). */
+  className?: string;
   /** Bouton principal désactivé (ex. quota insuffisant) ; « Annuler » reste actif. */
   confirmDisabled?: boolean;
   onConfirm: () => void | Promise<void>;
@@ -58,7 +61,7 @@ export function ConfirmDialog({
       tone={danger ? 'danger' : 'default'}
       title={title}
       closeLabel={t('common.close')}
-      className="dialog-confirm"
+      className={`dialog-confirm${className ? ` ${className}` : ''}`}
       role={alert ? 'alertdialog' : undefined}
       describedBy={alert && body ? `${formId}-b` : undefined}
       footer={

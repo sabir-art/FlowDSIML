@@ -2,6 +2,7 @@ import { declineOf, TARGET_KINDS } from './agentNotes';
 import { targetCase } from './agentTargetReply';
 import { useCallback, useRef, useState } from 'react';
 import { agent as core, type agent } from '@flowdsiml/core';
+import { withLinkConfirm } from './agentLinkCheck';
 import { agentTurn, type AgentMessage } from './agentClient';
 import {
   EMPTY_VIEW,
@@ -88,6 +89,8 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   const lastRun = useRef<string | undefined>(undefined);
   /** Demandes de confirmation reçues du serveur pour les appels C, et clics à lui rendre au tour suivant (§3.2). */
   const confirmTokens = useRef(new Map<string, string>());
+  /** Adresses d'origine inconnue signalées par le serveur pour un appel (AGENT-01 §1 bis). */
+  const unknownLinks = useRef(new Map<string, string[]>());
   const confirms = useRef<Array<{ id: string; value: string; at: number; label: string }>>([]);
   /** Cartes qui attendent la personne (plan, « Appliquer » / « Ignorer »). */
   const waiters = useRef(new Map<string, (d: Decision) => void>());
@@ -158,21 +161,25 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         // Seuil des 25 (§1.2) : une M que le serveur a passée en C (demande de confirmation jointe) ouvre sa fenêtre,
         // qui annonce le nombre d'éléments touchés
         const tool = core.toolByName(u.name);
+        // AGENT-01 §1 bis : adresse d'origine inconnue, la fenêtre du lien (prioritaire sur celle du seuil des 25)
+        const links = unknownLinks.current.get(u.id);
         const p0: typeof planned =
-          planned.ok && !planned.edit.confirm && confirmTokens.current.has(u.id) && tool
-            ? {
-                ok: true,
-                edit: {
-                  ...planned.edit,
-                  confirm: {
-                    kind: 'bulk',
-                    count: core.countOf(tool, u.input ?? {}),
-                    items: [],
-                    tool: u.name,
+          planned.ok && !planned.edit.confirm && confirmTokens.current.has(u.id) && links?.length
+            ? { ok: true, edit: withLinkConfirm(planned.edit, links, k.snapshot()) }
+            : planned.ok && !planned.edit.confirm && confirmTokens.current.has(u.id) && tool
+              ? {
+                  ok: true,
+                  edit: {
+                    ...planned.edit,
+                    confirm: {
+                      kind: 'bulk',
+                      count: core.countOf(tool, u.input ?? {}),
+                      items: [],
+                      tool: u.name,
+                    },
                   },
-                },
-              }
-            : planned;
+                }
+              : planned;
         // ----- Action C : toujours sa fenêtre, quel que soit le mode ; jamais sans le clic de la personne -----
         if (p0.ok && p0.edit.confirm && !refused.has(u.id)) {
           const token = confirmTokens.current.get(u.id);
@@ -322,6 +329,8 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
             if (e.type === 'start') runId.current = e.runId;
             if (e.type === 'tool_input' && e.refused) refused.add(e.cardId);
             if (e.type === 'tool_input' && e.confirm) confirmTokens.current.set(e.cardId, e.confirm);
+            if (e.type === 'tool_input' && e.unknownLinks?.length)
+              unknownLinks.current.set(e.cardId, e.unknownLinks);
             if (e.type === 'done') done = e;
             if (e.type === 'error') failed = true;
             apply(e);
