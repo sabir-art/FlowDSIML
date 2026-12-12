@@ -16,6 +16,12 @@
 .ib[aria-pressed='true'] {
   background: var(--fd-color-surface-hover);
 }
+/* Popup A §2 (COMP-01 §11.4 amendé) : bouton enfoncé au focus clavier, anneau extérieur à la place du trait intérieur */
+.ib[aria-pressed='true']:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
+}
 .btn {
   height: 40px;
   display: inline-flex;
