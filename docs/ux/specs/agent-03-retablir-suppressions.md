@@ -126,3 +126,36 @@ Sur la carte d'actions, la note après une suppression : « Rétablissable penda
 - Les suppressions faites **à la main** dans l'éditeur, sans l'assistant, n'apparaissent pas dans l'Historique : il ne liste que l'assistant.
   - Les étapes ont la même suppression douce, mais aucun écran ne permet de les rétablir après la session.
   - Si le chef le souhaite : une « Corbeille de la démo », qui reprendrait les règles du §1 pour toutes les suppressions. C'est un lot à part.
+
+## 7. Complément du 13/12 : les bulles (repères)
+
+Les bulles supprimées par l'assistant (`delete_hotspots`) vont, elles aussi, à la corbeille pendant 30 jours et se rétablissent depuis l'Historique. Les règles du §1 s'appliquent, avec les précisions ci-dessous. L'anglais est **provisoire** (D5 : outil 100 % français), sur le même modèle que §1 bis d'AGENT-01.
+
+**Ce que fait « Rétablir »**
+- Les bulles reviennent sur leur étape, à leur place et avec leur ordre dans l'étape.
+- Leurs liens vers d'autres étapes reviennent aussi, s'ils mènent à une étape qui existe encore. Sinon, la bulle revient **sans lien**, et le toast le dit.
+- Il n'y a pas de rappel dans un outil (pas d'équivalent du §2) : le panneau Bulle n'a pas d'état vide propre.
+
+**Textes**
+
+| Clé | FR | EN (provisoire) |
+|---|---|---|
+| `agent.confirm.delete_hotspots.body_one` | Vous pourrez la rétablir pendant 30 jours, depuis l’Historique. | You can restore it for 30 days from the History. |
+| `agent.confirm.delete_hotspots.body_other` | Vous pourrez les rétablir pendant 30 jours, depuis l’Historique. | You can restore them for 30 days from the History. |
+| Ligne d'Historique (`agent.history.delete_hotspots_one` / `_other`, existantes) | Bulle supprimée / Bulles supprimées, puis la ligne « Étape 3 » comme pour la voix off | Bubble deleted / Bubbles deleted |
+| `history.restoreLabel` (existante), nom accessible | Rétablir : Bulles supprimées, étape 3 | Restore: Bubbles deleted, step 3 |
+| `history.restoredOn` (existante) | Rétablie par vous le … / Rétablies par vous le … | Restored by you on … |
+| `history.restored.hotspots_one` | 1 bulle rétablie. | 1 bubble restored. |
+| `history.restored.hotspots_other` | {{count}} bulles rétablies. | {{count}} bubbles restored. |
+| `history.restored.hotspotsUnlinked` (ajoutée au toast) | Une bulle reliée à une étape supprimée revient sans lien. / `_other` : {{count}} bulles reliées à une étape supprimée reviennent sans lien. | A bubble linked to a deleted step comes back without its link. / {{count}} bubbles linked to a deleted step come back without their link. |
+| Lien du toast (`history.goTo`, existant) | Aller à l’étape 3 | Go to step 3 |
+
+**Refus**
+- **Étape de la bulle supprimée** : on reprend le texte existant `history.restoreBlockedStep`, « L’étape a été supprimée : rétablissez-la d’abord. » (EN : “The step was deleted: restore it first.”). Pas de nouveau texte : la règle est la même que pour la voix off et les questions.
+- **Bulles déjà en place** (rétablies par « Annuler » pendant la session) : « Déjà en place. » (`history.alreadyBack`, recette 3bd578d1).
+
+**Recette**
+1. L'assistant supprime 2 bulles de l'étape 3, on ferme puis on rouvre la démo. « Rétablir » les remet à leur place, et le toast dit « 2 bulles rétablies. » avec « Aller à l’étape 3 ».
+2. Une bulle reliée à l'étape 5 alors que l'étape 5 a été supprimée : elle revient sans lien, et le toast ajoute la phrase « … revient sans lien ».
+3. L'étape 3 est supprimée : le bouton est désactivé, avec la raison.
+4. La fenêtre de `delete_hotspots` affiche « pendant 30 jours, depuis l’Historique ». La note de la carte est celle du §3.
