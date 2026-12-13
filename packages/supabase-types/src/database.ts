@@ -968,6 +968,9 @@ export type Database = {
           confirm_label: string | null;
           demo_id: string;
           id: number;
+          restore_ref: Json | null;
+          restored_at: string | null;
+          restored_by: string | null;
           run_id: string | null;
           summary_key: string;
           summary_params: NonNullable<Json>;
@@ -983,6 +986,9 @@ export type Database = {
           confirm_label?: string | null;
           demo_id: string;
           id?: never;
+          restore_ref?: Json | null;
+          restored_at?: string | null;
+          restored_by?: string | null;
           run_id?: string | null;
           summary_key: string;
           summary_params?: NonNullable<Json>;
@@ -997,6 +1003,9 @@ export type Database = {
           confirm_label?: string | null;
           demo_id?: string;
           id?: never;
+          restore_ref?: Json | null;
+          restored_at?: string | null;
+          restored_by?: string | null;
           run_id?: string | null;
           summary_key?: string;
           summary_params?: NonNullable<Json>;
@@ -4128,6 +4137,58 @@ export type Database = {
           },
         ];
       };
+      quiz_trash: {
+        Row: {
+          deleted_at: string;
+          deleted_by: string | null;
+          demo_id: string;
+          id: string;
+          items: Json;
+          kind: string;
+          restored_at: string | null;
+          restored_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id: string;
+          id?: string;
+          items: Json;
+          kind: string;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id?: string;
+          id?: string;
+          items?: Json;
+          kind?: string;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_trash_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_trash_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       tags: {
         Row: {
           color: string;
@@ -4327,6 +4388,80 @@ export type Database = {
           seen_at?: string;
         };
         Relationships: [];
+      };
+      voice_trash: {
+        Row: {
+          deleted_at: string;
+          deleted_by: string | null;
+          demo_id: string;
+          id: string;
+          reason: string;
+          restored_at: string | null;
+          restored_by: string | null;
+          step_id: string;
+          voice_autoplay: boolean | null;
+          voice_duration_ms: number | null;
+          voice_options: Json;
+          voice_path: string;
+          voice_transcript: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id: string;
+          id?: string;
+          reason: string;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          step_id: string;
+          voice_autoplay?: boolean | null;
+          voice_duration_ms?: number | null;
+          voice_options?: Json;
+          voice_path: string;
+          voice_transcript?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id?: string;
+          id?: string;
+          reason?: string;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          step_id?: string;
+          voice_autoplay?: boolean | null;
+          voice_duration_ms?: number | null;
+          voice_options?: Json;
+          voice_path?: string;
+          voice_transcript?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'voice_trash_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'voice_trash_step_id_fkey';
+            columns: ['step_id'];
+            isOneToOne: false;
+            referencedRelation: 'steps';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'voice_trash_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       webhook_deliveries: {
         Row: {
@@ -4999,6 +5134,7 @@ export type Database = {
       publish_demo: { Args: { p_ack?: Json; p_demo: string }; Returns: Json };
       publish_rules_check: { Args: { p_ws: string }; Returns: undefined };
       purge_access_email: { Args: Record<PropertyKey, never>; Returns: Json };
+      purge_agent_trash: { Args: Record<PropertyKey, never>; Returns: number };
       purge_center_access: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_console: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_deleted_steps: { Args: Record<PropertyKey, never>; Returns: number };
@@ -5022,6 +5158,7 @@ export type Database = {
       resend_invitation: { Args: { p_token: string }; Returns: Json };
       resolve_demo_address: { Args: { p_address: string }; Returns: string };
       resolve_share_link: { Args: { p_token: string }; Returns: Json };
+      restore_agent_action: { Args: { p_log: number; p_replace?: boolean }; Returns: Json };
       restore_original_sizes: { Args: { p_demo: string }; Returns: number };
       restore_step: { Args: { p_step: string }; Returns: boolean };
       revoke_api_key: { Args: { p_id: string }; Returns: undefined };
@@ -5179,6 +5316,8 @@ export type Database = {
       track_events: { Args: { p_batch: Json }; Returns: number };
       unpublish_center: { Args: { p_ws: string }; Returns: undefined };
       unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
+      trash_questions: { Args: { p_demo: string; p_ids: string[]; p_whole_quiz?: boolean }; Returns: string };
+      trash_voice: { Args: { p_reason: string; p_step: string }; Returns: string };
       video_options_ok: { Args: { v: Json }; Returns: boolean };
       videos_purge_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
       voice_orphans_scan: { Args: Record<PropertyKey, never>; Returns: number };
