@@ -18,6 +18,31 @@
   opacity: 1;
   cursor: not-allowed;
 }
+/* Action principale indisponible (ex. « Inviter », espace complet, PLAN-01 §1.2) : même aspect que
+   l'action principale indisponible des fenêtres (modal.css), lisible et visiblement inactive */
+.st-wrap--plain .fd-btn--primary[aria-disabled='true'],
+.st-wrap--plain .fd-btn--primary[aria-disabled='true']:hover {
+  background: var(--fd-prune-200);
+  color: var(--fd-prune-900);
+}
+[data-theme='dark'] .st-wrap--plain .fd-btn--primary[aria-disabled='true'],
+[data-theme='dark'] .st-wrap--plain .fd-btn--primary[aria-disabled='true']:hover {
+  background: var(--fd-prune-800);
+  color: var(--fd-prune-100);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .st-wrap--plain .fd-btn--primary[aria-disabled='true'],
+  :root:not([data-theme='light']) .st-wrap--plain .fd-btn--primary[aria-disabled='true']:hover {
+    background: var(--fd-prune-800);
+    color: var(--fd-prune-100);
+  }
+}
+/* La raison qui reçoit le focus au clic sur l'action indisponible : anneau visible, même à la souris */
+.st-wrap--plain .stg-sec__head [tabindex='-1']:focus {
+  border-radius: var(--fd-radius-control);
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
+}
 /* Boutons du gabarit : padding de 16 px (maquettes du lot 1) */
 .st-wrap--plain .fd-btn {
   padding: 0 16px;
