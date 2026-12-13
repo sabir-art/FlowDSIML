@@ -62,10 +62,21 @@ const watch = (page) =>
         document.querySelector('[data-tool-panel="assistant"] .fd-orb-host')
       )?.dataset.state;
     window.__orbLog = [{ s: cur(), t: performance.now() }];
+    // Durée réelle de l'action : pastille « En cours » d'une ligne de la carte d'actions, de son apparition à sa fin
+    window.__run = { from: null, ms: 0 };
     window.__orbObs?.disconnect();
     window.__orbObs = new MutationObserver(() => {
       const s = cur();
-      if (s && s !== window.__orbLog.at(-1).s) window.__orbLog.push({ s, t: performance.now() });
+      // `at` : instant posé par le code au changement d'état, sur l'horloge de ses minuteries
+      const at = Number(document.querySelector('#ed-tool-lead .fd-orb-host')?.dataset.at ?? NaN);
+      if (s && s !== window.__orbLog.at(-1).s) window.__orbLog.push({ s, t: performance.now(), at });
+      const running = !!document.querySelector('[data-tool-panel="assistant"] .ai-ag-st.is-running');
+      const r = window.__run;
+      if (running && r.from === null) r.from = performance.now();
+      if (!running && r.from !== null) {
+        r.ms += performance.now() - r.from;
+        r.from = null;
+      }
     });
     window.__orbObs.observe(document.body, {
       subtree: true,
@@ -89,10 +100,13 @@ const settled = (page) =>
       console.log('PANEL', (await page.locator('[data-tool-panel="assistant"]').innerText()).slice(-600));
       throw e;
     });
-/** Durées des passages par `moving`, et l'état qui suit chacun. */
+/**
+ * Durées des passages par `moving` (horodatages posés par le code, même horloge que la minuterie des 0,6 s ;
+ * arrondies vers le bas), et l'état qui suit chacun.
+ */
 const moves = (log) =>
   log.flatMap((e, i) =>
-    e.s === 'moving' && log[i + 1] ? [{ ms: Math.round(log[i + 1].t - e.t), next: log[i + 1].s }] : [],
+    e.s === 'moving' && log[i + 1] ? [{ ms: Math.floor(log[i + 1].at - e.at), next: log[i + 1].s }] : [],
   );
 /** Suite des états sans répétition. */
 const seqOf = (log) => log.map((e) => e.s).filter((s, i, a) => i === 0 || s !== a[i - 1]);
@@ -105,6 +119,11 @@ const seqOf = (log) => log.map((e) => e.s).filter((s, i, a) => i === 0 || s !== 
     const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 } });
     await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
     const page = await ctx.newPage();
+    // CPU=4 : processeur ralenti (comme une machine de CI chargée)
+    if (Number(process.env.CPU) > 1)
+      await (
+        await ctx.newCDPSession(page)
+      ).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU) });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
     const state = seed();
@@ -153,9 +172,16 @@ const seqOf = (log) => log.map((e) => e.s).filter((s, i, a) => i === 0 || s !== 
     await apply.click();
     await settled(page);
     const short = await page.evaluate(() => window.__orbLog);
+    const shortMs = Math.round(await page.evaluate(() => window.__run.ms));
+    // Spec §2 : une action finie en moins de 150 ms ne passe jamais par Mouvement, et il n'y a jamais de
+    // Mouvement de quelques ms. Sur une machine très lente (CPU=4), la même action occupe le fil principal
+    // ~300 ms : la minuterie des 150 ms ne peut pas partir pendant ce blocage (l'orbe ne bougerait pas non
+    // plus) ; si Mouvement a lieu, il dure 0,6 s au moins
+    const ms = moves(short);
     ok(
-      !short.some((e) => e.s === 'moving'),
-      `${tag}action courte (textes) : jamais Mouvement (${seqOf(short).join(' > ')})`,
+      (shortMs < 150 ? ms.length === 0 : ms.every((m) => m.ms >= 600 && m.ms <= 4000)) &&
+        short.at(-1).s === 'stopped',
+      `${tag}action de ${shortMs} ms (textes) : ${ms.length ? `Mouvement ${ms.map((m) => m.ms).join(', ')} ms` : 'jamais Mouvement'} (${seqOf(short).join(' > ')})`,
     );
 
     // ===== 1. Action de plus de 150 ms : voix off d'une étape =====
