@@ -2628,3 +2628,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   titre. Le toast n'accepte que du texte : un gluon de mots (U+2060) suit chaque trait d'union du domaine ; l'attente
   de d20-premiere-demo le prend en compte. Cas à 390 px ajouté à d20-premiere-demo.
 - e2e `pub-02` (part 8, clair et sombre).
+
+## 13/12 · ATT-01, attestation : date longue et plusieurs pages (spec att-01-attestation.md 92870db9, lot 8)
+
+- Français seulement (D5 révisée) : `CERTIFICATE_LANG` reste `fr-FR`, pas de réglage de langue ni de textes anglais.
+- Date longue (« 17 novembre 2026 », « 1er décembre 2026 »), fuseau Europe/Paris : la règle « 1er » passe dans
+  `packages/core` (`formatDateWith`), utilisée par l'attestation (`packages/exports` ne peut pas importer l'app) et par
+  `formatDate` de l'app (même rendu qu'avant).
+- `planCertificate` renvoie `Page[]`. Coupure : les lignes descendent jusqu'à 24 mm du bas (au-dessus de la
+  pagination) ; sur la dernière page, jusqu'au-dessus de la signature et de la mention. Une ligne qui déborde passe
+  entière sur la page suivante ; si la dernière page n'a pas 2 lignes, elle en reprend à la page précédente (jamais la
+  signature seule). Rappel « Attestation de suivi · {apprenant} (suite) » en 9 pt et en-tête du tableau répété : en
+  décor (`decor`, artefacts du PDF balisé). Signature, date, numéro, mention et pied sur la dernière page seulement ;
+  « Page n / N » sur chaque page. Un seul h1 (page 1). Structure de tableau du PDF balisé : hors lot (dette existante).
+- Tests : `exports.test.ts` (date longue et « 1er » ; 12 modules longs sur 2 pages ; de 9 à 40 modules courts, jamais
+  la signature seule, pagination ; rendu PDF réel de 2 pages avec un seul H1), `certificate.test.ts` (toutes les pages
+  rendues). Les attentes de date passent de « 04/11/2026 » à « 4 novembre 2026 » (spec ATT-01 §2).
