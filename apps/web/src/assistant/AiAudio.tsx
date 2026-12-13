@@ -15,7 +15,7 @@ import { usePhaseFocus } from './usePhaseFocus';
 import { DisabledEntry, useBlockText } from './AiWrite';
 import './ai.css';
 import { useAiQuotaGate } from './AiQuotaDialog';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDate, LONG_DATE_UTC } from '../lib/format';
 
 type AudioFeature = 'voice' | 'captions';
 
@@ -53,12 +53,9 @@ export function languageName(code: string, ui: string): string {
 
 /** Messages de la spec L30b §5 : désactivé, quota atteint, demande plus longue que le reste. */
 export function useAudioText() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const blockText = useBlockText();
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(intlLocale(i18n.language), { dateStyle: 'long', timeZone: 'UTC' }).format(
-      new Date(iso),
-    );
+  const date = (iso: string) => formatDate(iso, LONG_DATE_UTC);
   const quota = (f: AudioFeature, s: AiStatus | null) => {
     const q = f === 'voice' ? s?.ttsQuota : s?.sttQuota;
     return [

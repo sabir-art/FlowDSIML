@@ -16,8 +16,24 @@ export function formatDate(
 ): string {
   if (!iso) return '—';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : new Intl.DateTimeFormat(locale(), opts).format(d);
+  if (Number.isNaN(d.getTime())) return '—';
+  const fmt = new Intl.DateTimeFormat(locale(), opts);
+  // Recette PLAN-01 (P3) : en français, le premier jour du mois s'écrit « 1er » devant un mois en lettres
+  // (« 1er décembre 2026 », « 1er déc. 2026 ») ; une date tout en chiffres (« 01/12/2026 ») ne change pas.
+  if (!locale().startsWith('fr') || (opts.month !== 'long' && opts.month !== 'short')) return fmt.format(d);
+  return fmt
+    .formatToParts(d)
+    .map((p) => (p.type === 'day' && p.value === '1' ? '1er' : p.value))
+    .join('');
 }
+
+/** Date longue d'un jour calendaire stocké en UTC (renouvellement d'un quota) : « 1er décembre 2026 ». */
+export const LONG_DATE_UTC: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+};
 
 export function formatDateTime(iso: string | null | undefined): string {
   return formatDate(iso, {

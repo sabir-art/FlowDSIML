@@ -13,6 +13,20 @@ describe('format', () => {
     await i18n.changeLanguage('en');
     expect(formatDate('2026-11-17T10:00:00Z')).toBe('17 Nov 2026');
   });
+  it('écrit « 1er » pour le premier du mois, en français et avec un mois en lettres', async () => {
+    await i18n.changeLanguage('fr');
+    const long: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+    expect(formatDate('2026-12-01T10:00:00Z', long)).toBe('1er décembre 2026');
+    expect(formatDate('2026-12-01T10:00:00Z')).toBe('1er déc. 2026');
+    expect(formatDate('2026-12-11T10:00:00Z', long)).toBe('11 décembre 2026');
+    expect(formatDate('2026-12-21T10:00:00Z', long)).toBe('21 décembre 2026');
+    expect(formatDate('2026-12-01T10:00:00Z', { day: '2-digit', month: '2-digit', year: 'numeric' })).toBe(
+      '01/12/2026',
+    );
+    await i18n.changeLanguage('en');
+    expect(formatDate('2026-12-01T10:00:00Z', long)).toBe('1 December 2026');
+    await i18n.changeLanguage('fr');
+  });
   it('ne produit jamais « Invalid Date »', () => {
     expect(formatDate('pas une date')).toBe('—');
     expect(formatDate(null)).toBe('—');
@@ -23,7 +37,8 @@ describe('format', () => {
     expect(formatRelative('2026-11-17T10:00:00Z', now)).toBe('il y a 2 heures');
     expect(formatRelative('2026-11-16T12:00:00Z', now)).toBe('hier');
     expect(formatRelative('2026-11-17T11:59:50Z', now)).toBe('maintenant');
-    expect(formatRelative('2026-09-01T12:00:00Z', now)).toBe('1 sept. 2026');
+    // Recette PLAN-01 (P3) : « 1er » pour le premier du mois
+    expect(formatRelative('2026-09-01T12:00:00Z', now)).toBe('1er sept. 2026');
   });
 });
 
