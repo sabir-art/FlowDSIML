@@ -2447,3 +2447,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   - centre-guide : phrase et étapes du guide en anglais → en français, `<html lang="fr">` ;
   - entete-enregistrement : « Saving… », « Saved », « Not saved » → textes français ;
   - menu-compte : « English » retiré de l'ordre attendu du menu.
+
+## 13/12 · Popup A §3 : focus sur le titre des Réglages
+
+- Le titre « Réglages de capture » reçoit le focus à l'ouverture, par l'engrenage comme par l'entrée du menu ⋯
+  (la spec dit « comme pour l'entrée du menu ») ; avant, le focus allait sur la flèche « ← ». `tabindex="-1"` : le
+  titre n'est pas un arrêt de tabulation.
+- Pas d'anneau sur ce titre (focus posé par script, pour l'annonce), comme les titres du lecteur
+  (`player-socle-suite.css`). Depuis le titre, Tab va au premier réglage ; Maj+Tab revient à la flèche « ← ».
