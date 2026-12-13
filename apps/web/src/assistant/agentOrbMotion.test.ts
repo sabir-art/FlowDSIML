@@ -6,8 +6,9 @@ import type { ActRow, Item } from './agentRun';
 function setup(reduced = false) {
   const log: { o: string; t: number }[] = [];
   const m = new OrbMotion(
-    (o) => log.push({ o: o ?? 'base', t: Date.now() }),
+    (o, at) => log.push({ o: o ?? 'base', t: at }),
     () => reduced,
+    () => Date.now(),
   );
   return { m, log, seq: () => log.map((e) => e.o) };
 }

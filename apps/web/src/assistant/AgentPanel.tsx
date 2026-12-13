@@ -534,7 +534,11 @@ export function AgentPanel({
 
   return (
     <div className={`ai-assistant${welcome ? ' is-empty' : ''}`}>
-      {lead && createPortal(<Orb state={orbShown} size={24} className="ai-as-orb-sm" />, lead)}
+      {lead &&
+        createPortal(
+          <Orb state={orbShown.state} at={orbShown.at} size={24} className="ai-as-orb-sm" />,
+          lead,
+        )}
       {menu &&
         createPortal(
           <button type="button" className="fd-btn fd-btn--ghost fd-btn--sm" onClick={() => setUndoAsk(true)}>
@@ -653,7 +657,7 @@ export function AgentPanel({
       <p className="sr-only" role="status" aria-live="polite" data-announce={view.announce?.n ?? 0}>
         {announce}
       </p>
-      {welcome && <AssistantWelcome orb={orbShown} />}
+      {welcome && <AssistantWelcome orb={orbShown.state} />}
       {welcome && <AssistantStarters items={starters} disabled={off} onPick={submit} />}
       {/* §4.4 : hors du mode par défaut, une pastille rappelle le mode actif au-dessus du champ */}
       {mode !== 'ask' && (

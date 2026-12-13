@@ -14,8 +14,11 @@ export function Orb({
   listen,
   voice,
   className = '',
+  at,
 }: {
   state: OrbState;
+  /** Instant du dernier changement d'état posé par le code (horloge des minuteries), en `data-at` (tests). */
+  at?: number;
   size: number;
   /** Niveau du micro, de 0 à 1 (Écoute). */
   listen?: (() => number) | null;
@@ -47,6 +50,7 @@ export function Orb({
       ref={host}
       className={`fd-orb-host ${className}`.trim()}
       data-state={state}
+      data-at={at}
       aria-hidden="true"
       style={{ width: size, height: size }}
     />
