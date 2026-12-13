@@ -25,6 +25,8 @@ grant all on ctx to authenticated, anon;
 reset role;
 insert into public.members (workspace_id, user_id, role) values
   ((select ws from ctx), '00000000-0000-0000-0000-0000000332a2', 'editor');
+-- offre enterprise : ce test ne porte pas sur les places (PLAN-01 §1.3)
+update public.workspaces set plan_code = 'enterprise' where id = (select ws from ctx);
 insert into public.invitations (id, workspace_id, email, role, invited_by, token, expires_at, sent_at) values
   ('00000000-0000-0000-0000-0000000332b1', (select ws from ctx), 'camille-rv@acme.example', 'editor',
    '00000000-0000-0000-0000-0000000332a1', '00000000-0000-4000-8000-0000000332c1', now() - interval '1 day',

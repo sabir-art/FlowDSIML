@@ -26,6 +26,8 @@ select pg_temp.login('00000000-0000-0000-0000-0000000330a1', 'olga-st@acme.examp
 create temp table ctx as select (public.create_workspace('Acme Formation')).id as ws;
 grant all on ctx to authenticated, anon;
 reset role;
+-- offre enterprise : ce test ne porte pas sur les places (PLAN-01 §1.3)
+update public.workspaces set plan_code = 'enterprise' where id = (select ws from ctx);
 insert into public.invitations (id, workspace_id, email, role, invited_by, token, expires_at, accepted_at) values
   ('00000000-0000-0000-0000-0000000330b1', (select ws from ctx), 'camille-st@acme.example', 'editor',
    '00000000-0000-0000-0000-0000000330a1', '00000000-0000-4000-8000-0000000330c1', now() + interval '10 days', null),

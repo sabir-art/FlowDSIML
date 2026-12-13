@@ -61,6 +61,9 @@ select throws_ok(
   '42501', null, 'bob ne peut pas téléverser dans les captures d''alice');
 
 -- ===== Invitations =====
+-- offre baissée après l'envoi, PLAN-01 §1.4 : les 2 invitations partent en Pro, l'espace repasse en Free avant carol
+select pg_temp.logout();
+update public.workspaces set plan_code = 'pro' where id = (select ws from ctx);
 select pg_temp.login('00000000-0000-0000-0000-00000000000a', 'alice@example.com');
 insert into public.invitations (workspace_id, email, role, invited_by, token) values
   ((select ws from ctx), 'bob@example.com', 'editor', auth.uid(), '11111111-1111-1111-1111-111111111111'),
@@ -79,6 +82,8 @@ select is(public.my_role((select ws from ctx)), 'editor'::public.workspace_role,
 select is((select count(*)::int from public.leads), 0, 'editor : lecture des leads autorisée (vide)');
 
 -- Carol : limite de 2 membres sur le plan Free
+select pg_temp.logout();
+update public.workspaces set plan_code = 'free' where id = (select ws from ctx);
 select pg_temp.login('00000000-0000-0000-0000-00000000000c', 'carol@example.com');
 select throws_ok($$ select public.accept_invitation('22222222-2222-2222-2222-222222222222') $$,
   'P0001', 'PLAN_LIMIT:members', 'limite de membres du plan Free');
