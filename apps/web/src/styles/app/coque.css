@@ -503,3 +503,63 @@
     min-height: 44px;
   }
 }
+
+/* ===== EXT-CARD-01 : carte « Installez l'extension » (bas de la barre, au-dessus de la navigation utilitaire) ===== */
+.ext-card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  flex: none;
+  margin: 8px 0 6px;
+  padding: 12px;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-primary-soft);
+}
+.ext-card__tile {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+}
+.ext-card__title {
+  margin: 0;
+  color: var(--fd-color-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.ext-card__body {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fd-color-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ext-card__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+}
+@media (max-width: 1023px) {
+  .ext-card__close {
+    width: 44px;
+    height: 44px;
+    top: 0;
+    right: 0;
+  }
+}
+/* Rail : entrée « Extension » mise en avant à la place de la carte */
+.nav-ext--invite {
+  background: var(--fd-color-primary-soft);
+}
+.nav-ext--invite > svg {
+  color: var(--fd-color-primary);
+}

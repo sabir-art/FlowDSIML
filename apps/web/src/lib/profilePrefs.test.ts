@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readPrefs } from './profilePrefs';
+import { prefsJson, readPrefs } from './profilePrefs';
 
 describe('AGENT-01 §6.4 : préférences du profil', () => {
   it('lit la largeur et le choix « Modèle et effort »', () => {
@@ -19,5 +19,15 @@ describe('AGENT-01 §6.4 : préférences du profil', () => {
     expect(readPrefs(null)).toEqual({});
     expect(readPrefs([])).toEqual({});
     expect(readPrefs('x')).toEqual({});
+  });
+  it('EXT-CARD-01 §5 : date de fermeture de la carte, ISO seulement, gardée à l’écriture', () => {
+    const at = '2026-12-13T00:05:00.000Z';
+    expect(readPrefs({ extensionCardDismissedAt: at })).toEqual({ extensionCardDismissedAt: at });
+    expect(readPrefs({ extensionCardDismissedAt: 'hier' })).toEqual({});
+    expect(readPrefs({ extensionCardDismissedAt: true })).toEqual({});
+    expect(prefsJson({ assistantWidth: 400, extensionCardDismissedAt: at })).toEqual({
+      assistantWidth: 400,
+      extensionCardDismissedAt: at,
+    });
   });
 });

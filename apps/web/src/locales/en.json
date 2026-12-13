@@ -6708,7 +6708,15 @@
     "tip1": "Each click becomes a step; you review everything before sending.",
     "tip2": "Personal data that is spotted is masked; you can mask more.",
     "tip3": "Only capture software you are allowed to reproduce.",
-    "manage": "Manage the extension in the browser"
+    "manage": "Manage the extension in the browser",
+    "card": {
+      "title": "Install the extension",
+      "body": "Every click in your software becomes a demo step.",
+      "cta": "Install the extension",
+      "dismiss": "Hide this suggestion",
+      "dismissed": "Suggestion hidden. The extension stays under “Extension”, at the bottom of the menu.",
+      "railTip": "Install the extension"
+    }
   },
   "folders": {
     "collapseColumn": "Collapse folders",

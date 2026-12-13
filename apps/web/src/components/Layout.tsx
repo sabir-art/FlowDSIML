@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useShiftFlip } from '../lib/shiftFlip';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { AvatarPhoto } from './AvatarPhoto';
@@ -42,6 +42,7 @@ import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { THEME_OPTIONS, chooseTheme } from './ThemeSwitcher';
 import { useTheme, type ThemePref } from '../lib/theme';
 import { NavThemeSwitch } from './QuickTheme';
+import { ExtensionCard, useExtensionInvite } from './ExtensionCard';
 import { APP_VERSION } from '../lib/env';
 import { modalOnTop } from '../lib/modalOnTop';
 
@@ -151,6 +152,24 @@ export function Layout() {
 
   // L48-A §1 : Contenus (Démos, Parcours de formation, Analytics), puis Formation › Apprenants
   const path = location.pathname;
+  // EXT-CARD-01 : carte dans la barre dépliée (fenêtre d'au moins 760 px de haut) ou le tiroir ; dans le rail,
+  // l'entrée « Extension » est mise en avant à sa place
+  const invite = useExtensionInvite(path);
+  // La barre ne défile jamais pour la carte (§4.6) : seuil de 760 px, puis mesure réelle avant affichage (le
+  // contenu de la barre varie selon le rôle) ; une fenêtre redimensionnée refait la mesure
+  const tall = useMediaQuery('(min-height: 760px)');
+  const [fits, setFits] = useState(true);
+  const showCard = invite.show && !collapsedRail && (drawer || (tall && fits));
+  useEffect(() => {
+    const retry = () => setFits(true);
+    window.addEventListener('resize', retry);
+    return () => window.removeEventListener('resize', retry);
+  }, []);
+  useLayoutEffect(() => {
+    const el = sidebar.current;
+    if (showCard && !drawer && el && el.scrollHeight > el.clientHeight) setFits(false);
+  });
+  const railInvite = invite.show && collapsedRail;
   const item = (to: string, active: boolean, icon: ReactNode, label: string) => (
     <Link
       to={to}
@@ -264,8 +283,22 @@ export function Layout() {
           {item('/learners', path === '/learners', <GraduationCap {...ICON} />, t('nav.learners'))}
         </nav>
         <div className="spacer" />
+        {showCard && <ExtensionCard onDismiss={invite.dismiss} />}
         <nav aria-label={t('nav.utilities')} className="fd-nav fd-nav--utils">
-          {item('/extension', path === '/extension', <Puzzle {...ICON} />, t('nav.extension'))}
+          {railInvite ? (
+            // EXT-CARD-01 §6 : rail, entrée mise en avant (fond doux, icône prune, infobulle « Installer l'extension »)
+            <Link
+              to="/extension"
+              className="fd-nav__item nav-ext--invite"
+              aria-label={t('extension.card.railTip')}
+              data-tip={t('extension.card.railTip')}
+            >
+              <Puzzle {...ICON} />
+              <span className="fd-nav__label">{t('nav.extension')}</span>
+            </Link>
+          ) : (
+            item('/extension', path === '/extension', <Puzzle {...ICON} />, t('nav.extension'))
+          )}
           {help && (
             <button
               type="button"
