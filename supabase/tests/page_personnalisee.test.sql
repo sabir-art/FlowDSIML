@@ -26,6 +26,10 @@ grant all on ctx to anon, authenticated;
 update public.workspaces set public_links_enabled = true;
 insert into public.demos (id, workspace_id, title, created_by)
   values ('00000000-0000-0000-0000-0000000028d1', (select ws from ctx), 'Créer un rapport', auth.uid());
+reset role;
+-- D20 : la 1re démo d'un espace est en accès par domaine ; ce test porte sur un autre mode
+delete from public.demo_access where demo_id in ('00000000-0000-0000-0000-0000000028d1');
+select pg_temp.login('00000000-0000-0000-0000-0000000028a1');
 insert into public.steps (demo_id, workspace_id, position, kind, title, body)
   values ('00000000-0000-0000-0000-0000000028d1', (select ws from ctx), 0, 'text', 'Bienvenue', '');
 create temp table v1 as

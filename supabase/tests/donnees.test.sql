@@ -21,6 +21,10 @@ select is((select public_links_enabled from public.workspaces where id = (select
 
 insert into public.demos (id, workspace_id, title, created_by)
   values ('00000000-0000-0000-0000-00000000de01', (select ws from ctx), 'Module', auth.uid());
+reset role;
+-- D20 : la 1re démo d'un espace est en accès par domaine ; ce test porte sur un autre mode
+delete from public.demo_access where demo_id in ('00000000-0000-0000-0000-00000000de01');
+select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
 insert into public.steps (demo_id, workspace_id, position, kind, title, image_path, image_width, image_height, blurs, element_meta) values
   ('00000000-0000-0000-0000-00000000de01', (select ws from ctx), 0, 'image', 'A', 'x/a.webp', 1280, 800,
    '[{"x":0.1,"y":0.1,"w":0.1,"h":0.1}]',

@@ -33,6 +33,8 @@ insert into public.demos (id, workspace_id, title, created_by, status, deleted_a
   ('00000000-0000-0000-0000-0000000002d3', (select ws from ctx), 'Ancienne démo', '00000000-0000-0000-0000-0000000002a1', 'published', null),
   ('00000000-0000-0000-0000-0000000002d4', (select ws from ctx), 'Brouillon secret', '00000000-0000-0000-0000-0000000002a1', 'draft', null),
   ('00000000-0000-0000-0000-0000000002d5', (select ws from ctx), 'Démo supprimée', '00000000-0000-0000-0000-0000000002a1', 'published', now());
+-- D20 : la 1re démo d'un espace est en accès par domaine ; ce test porte sur un autre mode
+delete from public.demo_access where demo_id in ('00000000-0000-0000-0000-0000000002d1', '00000000-0000-0000-0000-0000000002d2', '00000000-0000-0000-0000-0000000002d3', '00000000-0000-0000-0000-0000000002d4', '00000000-0000-0000-0000-0000000002d5');
 insert into public.demo_versions (id, demo_id, workspace_id, number, manifest)
 select ('00000000-0000-0000-0000-0000000002e' || n)::uuid, ('00000000-0000-0000-0000-0000000002d' || n)::uuid,
        (select ws from ctx), 1,

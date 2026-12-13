@@ -20,6 +20,10 @@ update public.workspaces set public_links_enabled = true;
 insert into public.demos (id, workspace_id, title, created_by, kind, sandbox) values
   ('00000000-0000-0000-0000-0000000008d1', (select ws from ctx), 'Agenda', auth.uid(), 'sandbox',
    '{"start":"00000000-0000-0000-0000-0000000008e1","autoLink":true,"unlinked":"toast","guide":false,"keyPages":[]}');
+reset role;
+-- D20 : la 1re démo d'un espace est en accès par domaine ; ce test porte sur un autre mode
+delete from public.demo_access where demo_id in ('00000000-0000-0000-0000-0000000008d1');
+select pg_temp.login('00000000-0000-0000-0000-0000000008a1');
 create temp table p as select
   (select ws from ctx)::text || '/00000000-0000-0000-0000-0000000008d1/00000000-0000-0000-0000-0000000008f1.html' as p1,
   (select ws from ctx)::text || '/00000000-0000-0000-0000-0000000008d1/00000000-0000-0000-0000-0000000008f2.html' as p2;

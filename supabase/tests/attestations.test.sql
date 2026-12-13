@@ -29,6 +29,8 @@ insert into public.demos (id, workspace_id, title, created_by, status) values
   ('00000000-0000-0000-0000-0000000003d2', (select ws from ctx), 'Fiches usagers', '00000000-0000-0000-0000-0000000003a1', 'published'),
   ('00000000-0000-0000-0000-0000000003d3', (select ws from ctx), 'Ancien module', '00000000-0000-0000-0000-0000000003a1', 'published'),
   ('00000000-0000-0000-0000-0000000003d4', (select ws from ctx), 'Pour aller plus loin', '00000000-0000-0000-0000-0000000003a1', 'published');
+-- D20 : la 1re démo d'un espace est en accès par domaine ; ce test porte sur un autre mode
+delete from public.demo_access where demo_id in ('00000000-0000-0000-0000-0000000003d1', '00000000-0000-0000-0000-0000000003d2', '00000000-0000-0000-0000-0000000003d3', '00000000-0000-0000-0000-0000000003d4');
 insert into public.demo_versions (id, demo_id, workspace_id, number, manifest)
 select ('00000000-0000-0000-0000-0000000003e' || n)::uuid, ('00000000-0000-0000-0000-0000000003d' || n)::uuid, (select ws from ctx), 1,
        case when n = 2 then '{"steps":[{},{}],"quiz":{"mode":"graded","questions":[]}}'::jsonb
