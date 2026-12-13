@@ -2571,3 +2571,33 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - plan-01.e2e : axe de la fenêtre de publication lancé après la fin du fondu d'ouverture (un contraste mesuré en
   plein fondu échouait une fois sur trois) ; nouvelles vérifications : aspect désactivé d'« Inviter », focus et
   anneau sur la raison au clic, « Cet envoi utilise la dernière place. ».
+
+## 13/12 · D20, première démo en accès par domaine (spec d20-premiere-demo-domaine.md 4187021a, branche UX)
+
+- Règle (accord du chef du 13/12) : en mode « Par domaine e-mail » avec au moins un domaine, « liens publics
+  désactivés » ne bloque plus, dans trois fonctions et elles seules : `publish_demo` (ni PUBLIC_DISABLED ni les deux
+  cases, journal `{ mode: 'domain', domains }`), `demo_gate` (la porte reste ouverte, l'adresse est toujours vérifiée
+  par e-mail) et `access_email_reserve` (demande de lien). Lien, mot de passe et invitation gardent leur comportement.
+  Le domaine est comparé tel quel, en minuscules, sans sous-domaine (comportement existant). À signaler à l'UX : la
+  fenêtre « Liens publics désactivés » n'apparaît plus pour une démo en domaine.
+- Trigger `demos_first_domain` : une démo créée tant que l'espace n'a aucune version publiée (une démo dépubliée
+  compte comme publiée) naît en accès par domaine, domaine de l'adresse de l'auteur (`auth.users`), sauf messagerie
+  grand public (`mail_domain_ok`), règles de partage sans « domaine » ou accès déjà posé. Deux brouillons créés avant
+  la première publication sont tous deux concernés (spec §1) ; signalé au chef. Pas de rattrapage des démos existantes.
+- `my_mail_is_public()` : oui ou non pour la personne connectée, la liste n'est pas exposée. `database.ts` : entrée au
+  format de `supabase gen types`, à régénérer dès qu'une pile locale est disponible.
+- pgTAP : `premiere_demo_domaine.test.sql` (31). Données de départ de 9 tests existants (accord du chef) : une ligne
+  `delete from public.demo_access …` après la première démo, avec le commentaire D20 ; dans 4 d'entre eux, entourée de
+  `reset role` et de la reconnexion (un membre n'a que la lecture sur `demo_access`). Aucune attente ni plan(n) changé.
+- Client : l'accès de la démo et la réponse de `my_mail_is_public` sont lus avant d'ouvrir la fenêtre (pas de bascule
+  visible) ; une lecture en échec garde la fenêtre publique, le serveur reste juge. La fenêtre en domaine suit l'accès
+  de la démo, pas seulement la première démo (« Accès changé avant de publier : la fenêtre suit le choix »).
+  « Rendre publique » remet l'accès sur le lien au moment de publier, en gardant « demander l'e-mail » et la date de fin.
+  Focus : bouton principal à l'ouverture en domaine ; à la bascule, le lien qui fait le chemin inverse.
+- Ligne « messagerie grand public » : démo sans accès posé, jamais publiée, et espace sans démo publiée (lu avec la
+  limite PLAN-01). Un espace dont toutes les démos ont été dépubliées l'affiche aussi (approximation acceptée).
+- Plusieurs domaines : `{{domains}}` et le toast avec `Intl.ListFormat('fr')` (« ml-exemple.fr et @ml-voisine.fr »
+  après le premier @ du texte).
+- e2e `d20-premiere-demo` (part 4, clair et sombre) : faux Supabase qui pose l'accès comme le trigger et publie comme la
+  base. Pas de cas à 390 px : la fenêtre de publication n'est joignable par aucun chemin sous 1 024 px (défaut
+  antérieur, `dettes.md`).
