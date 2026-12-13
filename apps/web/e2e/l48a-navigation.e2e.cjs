@@ -59,8 +59,8 @@ const MB = 1024 * 1024;
     );
     ok(
       (await utils.locator('.fd-nav__item').allTextContents()).map((s) => s.trim()).join('|') ===
-        'Extension|Centre d’aide|Paramètres',
-      'Utilitaires : Extension, Centre d’aide, Paramètres',
+        'Extension|Centre d’aide|Paramètres|Thème sombre',
+      'Utilitaires : Extension, Centre d’aide, Paramètres, Thème sombre (BAS-01 §1)',
     );
     const side = await page.locator('#sidebar').innerText();
     ok(
