@@ -198,3 +198,7 @@
   justify-self: end;
   min-width: 0;
 }
+/* BAS-01 §2.5 : filet entre « Thème sombre » et Annuler, 8 px de chaque côté (§18.6 ; gap du groupe 6 + 2) */
+.mk .ed-bar__r > .ed-vsep {
+  margin: 0 2px;
+}
