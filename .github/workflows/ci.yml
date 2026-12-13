@@ -351,6 +351,9 @@ jobs:
       - name: 'PLAN-01 : limites de l’offre (places, invitation, personne invitée, publication, Utilisation, suppression)'
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/plan-01.e2e.cjs && THEME=dark node e2e/plan-01.e2e.cjs
+      - name: 'PUB-02 : publier depuis la vue étroite (aucun bouton Publier sans effet, Partager, Diffuser, ?publier=1)'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: cd apps/web && node e2e/pub-02.e2e.cjs && THEME=dark node e2e/pub-02.e2e.cjs
       - name: 'D20 : première démo en accès par domaine (fenêtre sans case, Rendre publique, messagerie grand public, deux domaines)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/d20-premiere-demo.e2e.cjs && THEME=dark node e2e/d20-premiere-demo.e2e.cjs
