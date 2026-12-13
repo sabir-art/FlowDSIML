@@ -52,7 +52,10 @@ Lignes concernées : `delete_steps`, `delete_questions`, `delete_quiz`, `delete_
     - la voix remplacée entre à son tour dans l'Historique, rétablissable.
 - **Cas impossibles** : le bouton est en `aria-disabled`, avec la raison en infobulle et dans `aria-describedby` :
   - l'étape de la voix off ou des questions est elle-même supprimée : « L’étape a été supprimée : rétablissez-la d’abord. » ;
-  - quota de stockage plein, si le rétablissement en ajoute : texte `usage.effect.storage` existant.
+  - quota de stockage plein, si le rétablissement en ajoute : texte `usage.effect.storage` existant ;
+  - **fichier audio introuvable** (purgé ou perdu, le serveur répond `VOICE_FILE_MISSING` et ne pose aucune voix vide) : « L’audio de cette voix off n’existe plus : elle ne peut pas être rétablie. » (`history.voiceFileMissing`, complément du 13/12) :
+    - si le serveur le sait à l'affichage, le bouton est désactivé d'emblée, avec cette raison ;
+    - si on ne le découvre qu'au clic, un toast d'erreur affiche la même phrase, puis le bouton passe en désactivé avec cette raison. Rien d'autre ne change dans la démo.
 
 ## 2. Rappel dans l'outil
 
@@ -64,7 +67,7 @@ Lignes concernées : `delete_steps`, `delete_questions`, `delete_quiz`, `delete_
 - « Le quiz de cette démo a été supprimé le 12 décembre. » ;
 - puis « Rétablir le quiz », secondaire, à côté de l'action principale existante « Créer un quiz ».
 
-Ces deux rappels disparaissent après le rétablissement, ou à la fin des 30 jours.
+Ces deux rappels disparaissent après le rétablissement, ou à la fin des 30 jours. **Ils ne s'affichent pas quand il n'y a rien à rétablir**, par exemple si l'audio est introuvable (`VOICE_FILE_MISSING`) : on ne propose pas un bouton toujours désactivé dans l'outil. L'explication reste dans l'Historique.
 
 ## 3. Fenêtres de confirmation (AGENT-01 §1)
 
@@ -90,6 +93,7 @@ Sur la carte d'actions, la note après une suppression : « Rétablissable penda
 | `history.restoredOn` | Rétablie par vous le {{date}} (`_m` : Rétabli, `_pl` : Rétablies) |
 | `history.purged` | Supprimé définitivement |
 | `history.restoreBlockedStep` | L’étape a été supprimée : rétablissez-la d’abord. |
+| `history.voiceFileMissing` | L’audio de cette voix off n’existe plus : elle ne peut pas être rétablie. |
 | `history.restored.steps_one` / `_other` | 1 étape rétablie. / {{count}} étapes rétablies. |
 | `history.restored.questions_one` / `_other` | 1 question rétablie. / {{count}} questions rétablies. |
 | `history.restored.quiz` | Quiz rétabli. |
