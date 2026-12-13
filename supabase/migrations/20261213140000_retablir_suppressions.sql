@@ -255,8 +255,8 @@ begin
               v_uid)
       returning id into v_new;
       insert into public.demo_agent_log (demo_id, workspace_id, user_id, tool, summary_key, summary_params, restore_ref)
-      values (l.demo_id, l.workspace_id, v_uid, 'restore_voice', 'history.summary.voiceReplaced',
-              jsonb_build_object('n', private.step_number(s.id)),
+      values (l.demo_id, l.workspace_id, v_uid, 'restore_voice', 'agent.history.restore_voice',
+              jsonb_build_object('step', private.step_number(s.id), 'count', 1),
               jsonb_build_object('kind', 'voice', 'trash', v_new));
     end if;
     update public.steps
