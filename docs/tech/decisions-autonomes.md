@@ -2500,3 +2500,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   un test unitaire. Comportement sur un vrai onglet à vérifier à la main (recette).
 - Lecture après changement de résolution vérifiée dans la page de revue (image au quart, à la moitié, aux trois
   quarts et à la fin, son jusqu'au bout) ; lecteur public non testé de bout en bout.
+
+## 13/12 · Orbe A, e2e « action courte » sur machine lente (accord du chef)
+
+- Durée de l'action mesurée (pastille « En cours »). Sous 150 ms : aucun Mouvement ; au-dessus (CPU=4, fil
+  principal occupé 250 à 370 ms) : aucun Mouvement hors de 0,6 à 4 s ; dans tous les cas, fin en Arrêt. La
+  présence du Mouvement reste vérifiée par l'action longue (voix off d'une étape).
