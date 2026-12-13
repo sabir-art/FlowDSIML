@@ -53,3 +53,23 @@
   - à remplacer par `usage.effect.storage` (« Nouveaux imports bloqués : libérez de la place dans la médiathèque. »).
 - **Voix** (`AiQuotaDialog`, clé `tts`) : `usage.effect.tts`, avec la date longue.
 - **Assistance IA et sous-titres** : ils gardent `usage.blocked.*`. Les dater de la même façon est facultatif.
+
+## Re-recette sur bf2494f1 : OK
+
+- `plan-01.e2e` vert en clair et en sombre. Mes captures sont dans `bf2494f1/`.
+
+**Écart P2 corrigé**
+- « Inviter » a maintenant l'aspect de l'action principale indisponible : prune clair en thème clair, prune sombre en thème sombre (`p02`, `p04`).
+- Au clic, le focus va sur « l'espace est complet… », avec un anneau visible (`p04`).
+
+**Fenêtres de quota**
+- La médiathèque affiche `usage.effect.storage`.
+- La voix affiche `usage.effect.tts`, avec la date longue.
+
+**Les deux remarques P3 sont corrigées**
+- « Cet envoi utilise la dernière place. »
+- « jusqu’au 1er décembre 2026 » (`p20`).
+
+**Une nouvelle remarque, sans bloquer**
+- L'anneau autour de la phrase « l'espace est complet… » touche le texte : le « 1 » de « 1 membre » est collé au bord gauche.
+- Correctif : `outline-offset: 2px`, ou 2 à 4 px de marge intérieure sur cette phrase quand elle a le focus.
