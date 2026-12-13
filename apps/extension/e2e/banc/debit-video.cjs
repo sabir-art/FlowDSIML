@@ -169,6 +169,13 @@ async function record(ms, scale) {
             el.currentTime = Math.max(0, duration - 1);
             await new Promise((ok2) => el.addEventListener('seeked', ok2, { once: true }));
             const lastFrame = el.readyState >= 2 && el.videoWidth > 0;
+            // Lot 5 : image lisible au quart, à la moitié et aux trois quarts (changements de taille compris)
+            const mid = [];
+            for (const f of [0.25, 0.5, 0.75]) {
+              el.currentTime = duration * f;
+              await new Promise((ok2) => el.addEventListener('seeked', ok2, { once: true }));
+              mid.push(el.readyState >= 2 && el.videoWidth > 0 ? `${el.videoWidth}×${el.videoHeight}` : null);
+            }
             let audioS = -1;
             try {
               const a = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(await x.blob.arrayBuffer());
@@ -181,6 +188,8 @@ async function record(ms, scale) {
               bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
             res({
               rates: x.rates,
+              imageSteps: x.imageSteps ?? [],
+              mid,
               octets: x.blob.size,
               durationMs: x.durationMs,
               duration,
@@ -199,7 +208,7 @@ async function record(ms, scale) {
 }
 
 /** Contrôles communs : un seul WebM, clusters dans l'ordre, image et son lisibles jusqu'au bout. */
-function playable(tag, v) {
+function playable(tag, v, height = 1080) {
   const { b64, ...shown } = v;
   const parsed = clustersOf(Buffer.from(b64, 'base64'));
   const tcs = parsed.clusters.map((c) => c.tc);
@@ -223,8 +232,11 @@ function playable(tag, v) {
     `${tag} : clusters dans l’ordre, sans trou de plus de 1,5 s (écarts ${Math.min(...gaps)} à ${Math.max(...gaps)} ms)`,
   );
   ok(
-    Math.abs(shown.duration * 1000 - shown.durationMs) <= 1500 && shown.lastFrame && shown.h === 1080,
-    `${tag} : durée lisible jusqu’au bout : ${shown.duration.toFixed(1)} s pour ${(shown.durationMs / 1000).toFixed(1)} s enregistrées, image à la fin, ${shown.w} × ${shown.h}`,
+    Math.abs(shown.duration * 1000 - shown.durationMs) <= 1500 &&
+      shown.lastFrame &&
+      shown.h === height &&
+      shown.mid.every(Boolean),
+    `${tag} : durée lisible jusqu’au bout : ${shown.duration.toFixed(1)} s pour ${(shown.durationMs / 1000).toFixed(1)} s enregistrées, image au quart, à la moitié, aux trois quarts (${shown.mid.join(', ')}) et à la fin, ${shown.w} × ${shown.h} (${height} attendu)`,
   );
   ok(
     Math.abs(shown.audioS * 1000 - shown.durationMs) <= 1500,
@@ -259,7 +271,25 @@ function playable(tag, v) {
         r.every((x, i) => TIERS.includes(x) && (i === 0 || x < r[i - 1])),
       `pire cas : le débit visé baisse par paliers, sans remonter (${JSON.stringify(r)})`,
     );
-    playable('pire cas', b);
+    // Lot 5 : au plancher, le débit produit dépasse encore ; i/s d'abord (le faux flux est à 10 i/s : 5 i/s),
+    // puis la résolution en dernier recours, jamais sous 540 px
+    const st = b.imageSteps;
+    const firstScale = st.findIndex((x) => x.startsWith('×'));
+    ok(
+      r.at(-1) === 300_000 &&
+        st[0] === '5 i/s' &&
+        firstScale > 0 &&
+        st.slice(0, firstScale).every((x) => / i\/s$/.test(x)) &&
+        st.slice(firstScale).every((x) => x.startsWith('×')) &&
+        st.length === new Set(st).size,
+      `pire cas : au plancher, images par seconde d’abord, résolution en dernier (${JSON.stringify(st)})`,
+    );
+    const scale = Number((st.filter((x) => x.startsWith('×')).at(-1) ?? '×1').slice(1));
+    playable('pire cas', b, Math.round(1080 * scale));
+    ok(
+      Math.round(1080 * scale) >= 540,
+      `pire cas : jamais sous 540 px de haut (${Math.round(1080 * scale)})`,
+    );
   }
 })().catch((e) => {
   console.error(e);
