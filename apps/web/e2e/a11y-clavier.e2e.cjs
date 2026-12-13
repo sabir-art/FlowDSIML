@@ -35,6 +35,11 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       reducedMotion: reduced ? 'reduce' : 'no-preference',
     });
     const p = await ctx.newPage();
+    // CPU=4 : processeur ralenti (reproduit en local la lenteur de la CI)
+    if (Number(process.env.CPU) > 1)
+      await (
+        await ctx.newCDPSession(p)
+      ).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU) });
     p.on('pageerror', (e) => errors.push(e.message));
     const data = seedMaquette();
     if (seed) seed(data);
@@ -74,6 +79,23 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
   }
 
   /** Parcourt la page au clavier et renvoie les éléments focalisés sans indicateur visible. */
+  /** Éditeur prêt : sa page réelle (main.ed, région d'état « Éditeur prêt »), plus de squelette ni de « Chargement… ». */
+  async function editorReady(p) {
+    return p
+      .waitForFunction(
+        () =>
+          !!document.querySelector('main.ed[aria-busy="false"] > [role="status"]') &&
+          !document.querySelector('[aria-busy="true"]') &&
+          !/Chargement…|Chargement de l’éditeur/.test(document.body.innerText),
+        null,
+        { timeout: 15000, polling: 100 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+  }
+
   async function tabWalk(p, n) {
     const missing = new Set();
     // L34 (WCAG 2.4.11) : élément focalisé entièrement caché par un autre (barre collante, panneau)
@@ -320,6 +342,15 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     ['Équipe', '/#/settings/members'],
   ]) {
     const { p, ctx } = await app(route, { seed });
+    // Éditeur et Partager : on tabule l'éditeur prêt, pas son squelette (CI lente : 0 arrêt à 1,2 s, 13/12)
+    if (name === 'Éditeur' || name === 'Partager') {
+      const ready = await editorReady(p);
+      ok(ready, `Focus visible : ${name} : éditeur prêt avant de tabuler (15 s au plus)`);
+      if (!ready) {
+        await ctx.close();
+        continue;
+      }
+    }
     const r = await tabWalk(p, 45);
     ok(
       r.seen > 10 && r.missing.length === 0,
