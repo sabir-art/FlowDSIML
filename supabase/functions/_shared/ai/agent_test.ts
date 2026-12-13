@@ -422,6 +422,18 @@ Deno.test(
 );
 
 Deno.test(
+  'D5 (12/12) : l’agent répond en français, même pour une démo en anglais (textes en anglais)',
+  async () => {
+    const { systemPrompt } = await import('./agentPrompt.ts');
+    const fr = systemPrompt('fr', 'ask');
+    const en = systemPrompt('en', 'ask');
+    assert(fr.includes('Réponds en français.') && en.includes('Réponds en français.'));
+    assert(!en.includes('Answer in English'));
+    assert(en.includes('les textes que tu écris dans la démo sont en anglais'));
+  },
+);
+
+Deno.test(
   'agent : consigne des éléments de capture (plusieurs, aucun, hors ancienne capture, sans éléments)',
   async () => {
     const { systemPrompt } = await import('./agentPrompt.ts');

@@ -346,3 +346,17 @@ Deno.test('planche 3 : modèle de l’assistant (auto, Sonnet, Opus), autorisé 
   });
   assertEquals(w.model, 'auto');
 });
+
+Deno.test(
+  'D5 (12/12) : l’assistant répond en français, les textes proposés gardent la langue de la démo',
+  () => {
+    const a = buildPrompt(
+      parseRequest({
+        task: 'assistant',
+        lang: 'en',
+        input: { messages: [{ role: 'user', text: 'Raccourcis la bulle' }], items: [], title: 'Démo' },
+      }),
+    );
+    assert(a.system.includes('Réponds en français ; les textes de changes sont en anglais.'));
+  },
+);

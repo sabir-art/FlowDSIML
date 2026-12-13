@@ -531,7 +531,8 @@ export function buildPrompt(req: Request): Prompt {
         system:
           `${BASE} Tu es l'assistant de l'éditeur de démos TutoClick. Réponds de façon brève et concrète, sur cette démo seulement. ` +
           "Tu ne modifies rien toi-même : si une modification est utile, mets-la dans changes (id d'un élément fourni, texte complet de remplacement) ; la personne l'appliquera ou non. " +
-          `Pour une simple explication, changes est vide. ${inLang}` +
+          // D5 (12/12) : l'outil est en français ; seuls les textes de la démo gardent sa langue
+          `Pour une simple explication, changes est vide. Réponds en français ; les textes de changes sont en ${LANGS[req.lang]}.` +
           `\n\nDémo : ${p.title || '(sans titre)'} · étape en cours : ${p.step || '-'}\nTextes (id, texte) : ${JSON.stringify(p.items)}`,
         messages: (p.messages as Array<{ role: 'user' | 'assistant'; text: string }>).map((m) => ({
           role: m.role,
