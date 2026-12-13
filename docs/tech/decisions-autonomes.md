@@ -2563,6 +2563,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   unitaire ajouté ; attentes passées de « 1 » à « 1er » : format.test.ts, dates-en-gb, assistance-ia, plan-01.
   Les trois écrans de l'IA qui formataient leur date de renouvellement eux-mêmes (AiSettings, AiAudio, AiWrite,
   `dateStyle: 'long'` en UTC) passent par `formatDate` avec `LONG_DATE_UTC` : même rendu, plus le « 1er ».
+  Accord du chef (13/12, 04:46 et 04:59) : règle « 1er » en français seulement, jour en chiffres et mois en lettres ;
+  le test unitaire couvre aussi « 2 décembre » (pas de « 2e ») et « 01/12/2026 » (inchangé).
+- erreurs-chargement.e2e (part 7, rouge sur b478b8b3) : la panne simulée des chiffres de la zone de danger vise
+  `rpc/workspace_delete_summary` au lieu de l'ancien comptage direct ; l'écran garde LoadError et « Réessayer »
+  (f810a782, accepté par le chef).
 - plan-01.e2e : axe de la fenêtre de publication lancé après la fin du fondu d'ouverture (un contraste mesuré en
   plein fondu échouait une fois sur trois) ; nouvelles vérifications : aspect désactivé d'« Inviter », focus et
   anneau sur la raison au clic, « Cet envoi utilise la dernière place. ».
