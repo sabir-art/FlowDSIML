@@ -1060,7 +1060,8 @@ let prefsFrom: HTMLElement = $('settings-btn');
 const openPrefs = (from: HTMLElement) => {
   prefsFrom = from;
   view('settings');
-  $('settings-back').focus();
+  // Popup A §3 : le focus va au titre « Réglages de capture », par l'engrenage comme par le menu ⋯
+  $('settings-t').focus();
 };
 $('open-settings').addEventListener('click', () => openPrefs($('more')));
 // Engrenage : ouvre les Réglages ; un 2e clic revient à l'accueil, comme la flèche
