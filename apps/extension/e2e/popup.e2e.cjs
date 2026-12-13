@@ -407,6 +407,33 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         (await popup.locator('#settings-btn').getAttribute('aria-pressed')) === 'false',
       `${tag} · Échap dans les Réglages : accueil, popup ouverte, focus sur l’engrenage`,
     );
+    // Popup A §3 : Entrée sur l'engrenage ouvre les Réglages, focus sur le titre « Réglages de capture », sans anneau
+    await popup.keyboard.press('Enter');
+    const titleFocus = async () =>
+      popup.evaluate(() => {
+        const e = document.activeElement;
+        if (!e || e.id !== 'settings-t') return null;
+        const cs = getComputedStyle(e);
+        return { text: e.textContent, outline: cs.outlineStyle, shadow: cs.boxShadow };
+      });
+    const tGear = await titleFocus();
+    ok(
+      !!tGear && tGear.text === 'Réglages de capture' && tGear.outline === 'none' && tGear.shadow === 'none',
+      `${tag} · Entrée sur l’engrenage : focus sur le titre « Réglages de capture », sans anneau (${JSON.stringify(tGear)})`,
+    );
+    await popup.keyboard.press('Escape');
+    // Même focus par l'entrée « Réglages » du menu ⋯ ; Échap revient sur ⋯
+    await popup.click('#more');
+    await popup.click('#open-settings');
+    const tMenu = await titleFocus();
+    await popup.keyboard.press('Escape');
+    ok(
+      !!tMenu &&
+        tMenu.text === 'Réglages de capture' &&
+        (await popup.locator('#settings').isHidden()) &&
+        (await popup.evaluate(() => document.activeElement?.id)) === 'more',
+      `${tag} · menu ⋯ › Réglages : focus sur le titre, Échap revient sur ⋯ (${JSON.stringify(tMenu)})`,
+    );
     // Remise à l'état par défaut pour la suite
     await popup.evaluate(() => chrome.storage.local.set({ 'fd.tabSize': 'current', 'fd.follow': false }));
 
