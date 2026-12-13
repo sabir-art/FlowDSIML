@@ -273,6 +273,9 @@ jobs:
       - name: Focus clavier visible sur chaque bouton (WCAG 2.4.7, authentification et Paramètres)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/boutons-focus.e2e.cjs
+      - name: Carte « Installez l'extension » (EXT-CARD-01, conditions, rail, tiroir, Masquer)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/carte-extension.e2e.cjs
       - name: Menu du compte (groupes, intitulé, thème sans double contour)
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/menu-compte.e2e.cjs
