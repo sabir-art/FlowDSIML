@@ -348,13 +348,13 @@ const SHOTS = process.env.SHOTS_DIR;
     (await page.locator('.email-chip').count()) === 2,
     'Retour arrière sur le champ vide : dernière puce retirée',
   );
-  // Retour UX : sans vocabulaire d'abonnement ; « n membres en plus sur {limite} » s'il y a une limite
+  // Retour UX : sans vocabulaire d'abonnement ; PLAN-01 §1.3 (spec 6289263a) : « Il reste n places. » s'il y a une limite
   {
     const seats = page.locator('.st-seats');
     const limited = (await seats.count()) === 1;
     ok(
       limited
-        ? /^2 membres en plus sur\s\d+\.$/.test(await seats.textContent())
+        ? /^Il reste \d+ places?\.$/.test(await seats.textContent()) && !/siège/.test(await modal.innerText())
         : !/siège/.test(await modal.innerText()),
       `membres ajoutés annoncés sans « sièges » (${limited ? await seats.textContent() : 'sans limite'})`,
     );
