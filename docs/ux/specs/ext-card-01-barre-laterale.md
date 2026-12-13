@@ -4,7 +4,7 @@
 Maquette faite dans l’app locale (main e4c41b9d, faux backend, données fictives) :
 `docs/ux/maquettes/refonte/ext-card-01/` (`carte-{light,dark}-{1440,detail,rail,390}.png`, script `maquette-injection.cjs`).
 
-## 0. Révision du 13/12 : variante compacte retenue (remplace §2, §3 en partie, §4.6 et §6)
+## 0. Révision du 13/12 : variante compacte retenue (remplace §2 ; retouche §3, §5 et §7)
 
 **Le problème.** La carte de 168 px demandait environ 925 px de haut pour la barre d’un propriétaire. Or la carte n’est jamais rendue si la barre devait défiler. À 1440 × 900, elle ne s’affichait donc pas.
 
