@@ -102,9 +102,35 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
         (await btn.evaluate((x) => !x.disabled && x.tabIndex >= 0)),
       `${tag} · « Inviter » en aria-disabled (atteignable), décrit par la raison`,
     );
+    // Recette UX 2cc5d266 (P2) : le bouton paraît désactivé (aplat clair, pas le primaire plein) et le clic
+    // montre la raison (focus sur la phrase, anneau visible)
+    const look = await btn.evaluate((x) => {
+      const c = getComputedStyle(x);
+      const primary = getComputedStyle(document.documentElement)
+        .getPropertyValue('--fd-color-primary')
+        .trim();
+      const probe = document.createElement('i');
+      probe.style.color = primary;
+      document.body.append(probe);
+      const p = getComputedStyle(probe).color;
+      probe.remove();
+      return { bg: c.backgroundColor, primary: p, cursor: c.cursor };
+    });
+    ok(
+      look.bg !== look.primary && look.cursor === 'not-allowed',
+      `${tag} · « Inviter » paraît désactivé (fond ${look.bg}, primaire ${look.primary})`,
+    );
     await btn.click({ force: true });
     await page.waitForTimeout(300);
     ok((await page.locator('dialog[open]').count()) === 0, `${tag} · un clic n’ouvre pas la fenêtre`);
+    const shown = await page.evaluate(() => {
+      const el = document.activeElement;
+      return { id: el?.id, outline: el ? getComputedStyle(el).outlineStyle : '' };
+    });
+    ok(
+      shown.id === 'team-seats' && shown.outline === 'solid',
+      `${tag} · le clic montre la raison : focus sur « l’espace est complet… », anneau visible`,
+    );
     if (width === 1440) {
       await axe(page, 'main', 'Équipe complète');
       // Retirer l'invitation : « 1 place libérée. », bouton réactivé sans recharger
@@ -171,8 +197,9 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
     await field.fill('lea@globex.example');
     await page.waitForTimeout(200);
     ok(
-      (await send.getAttribute('aria-disabled')) === null,
-      `1 adresse : envoi possible (« ${plain(await help.innerText())} »)`,
+      (await send.getAttribute('aria-disabled')) === null &&
+        plain(await help.innerText()) === 'Cet envoi utilise la dernière place.',
+      `1 adresse pour 1 place : envoi possible (« ${plain(await help.innerText())} »)`,
     );
     // Aide du rôle : suit le choix, lue par aria-describedby
     const role = dlg.locator('#inv-role');
@@ -274,6 +301,8 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
         (await primary.getAttribute('aria-describedby')) === alertId,
       'publication 3 sur 3 : alerte en tête, cases masquées, bouton désactivé avec la raison',
     );
+    // Contraste mesuré fenêtre posée : on attend la fin du fondu d'ouverture (MOTION-01, 200 ms)
+    await gdpr.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((x) => x.finished)));
     await axe(page, 'dialog.gdpr-dialog[open]', 'publication, limite atteinte');
     await primary.click({ force: true });
     await page.waitForTimeout(300);
@@ -297,7 +326,7 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
     const body = plain(await page.locator('main').innerText());
     ok(
       body.includes('Nouveaux imports bloqués : libérez de la place dans la médiathèque.') &&
-        body.includes('Génération de voix bloquée jusqu’au 1 décembre 2026.'),
+        body.includes('Génération de voix bloquée jusqu’au 1er décembre 2026.'),
       'Utilisation : stockage plein et voix épuisée, phrases d’effet, date longue',
     );
     await axe(page, 'main', 'Utilisation');

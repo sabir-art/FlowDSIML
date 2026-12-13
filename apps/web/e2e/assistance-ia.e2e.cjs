@@ -105,7 +105,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'Quota : barre avec valeurs ARIA',
   );
   ok(
-    /Renouvellement le 1 décembre 2026/.test(await page.locator('.ai-quota').textContent()),
+    /Renouvellement le 1er décembre 2026/.test(await page.locator('.ai-quota').textContent()),
     'Quota : date de renouvellement',
   );
   ok(

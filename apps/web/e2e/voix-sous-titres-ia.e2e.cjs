@@ -804,7 +804,7 @@ function prepare(over = {}) {
   await limit.waitFor();
   const vText = await limitText();
   ok(
-    /Voix de synthèse bloquée jusqu’à la remise à zéro\./.test(vText) &&
+    new RegExp(`Génération de voix bloquée jusqu’au 1er ${nextMonth} ${next.getFullYear()}\\.`).test(vText) &&
       /Voix de synthèse : 5 sur 5 min/.test(vText) &&
       new RegExp(`Disponible à nouveau le 1er ${nextMonth}\\.`).test(vText),
     `Quota de voix : « Limite atteinte », chiffres et 1er ${nextMonth} (${vText})`,

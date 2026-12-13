@@ -21,7 +21,7 @@ const norm = (s) => (s || '').replace(/[  ]/g, ' ');
 
 // D5 : une préférence anglaise n'a plus d'effet, l'app affiche toujours les dates françaises.
 const E = {
-  renew: '1 décembre 2026',
+  renew: '1er décembre 2026',
   log: '17 nov., 14:32',
   field: '15 janv. 2027',
   exp: 'Date d’expiration',
