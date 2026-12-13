@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gdprSummary } from './GdprDialog';
+import { atDomains, gdprSummary } from './GdprDialog';
 
 describe('gdprSummary', () => {
   it('compte calques, flous incrustés et détections non floutées par étape', () => {
@@ -66,5 +66,13 @@ describe('L49 : ligne du bilan (pages analysées)', async () => {
     expect(line('safe', 'safe')).toBe('2 pages analysées : 2 sûres');
     expect(line('safe')).toBe('1 page analysée : sûre');
     expect(line('removed')).toBe('1 page analysée : avec éléments neutralisés');
+  });
+});
+
+describe('atDomains (D20)', () => {
+  it('nomme un domaine, ou plusieurs en français avec un @ devant chacun après le premier', () => {
+    expect(atDomains(['ml-exemple.fr'])).toBe('ml-exemple.fr');
+    expect(atDomains(['ml-exemple.fr', 'ml-voisine.fr'])).toBe('ml-exemple.fr et @ml-voisine.fr');
+    expect(atDomains(['a.fr', 'b.fr', 'c.fr'])).toBe('a.fr, @b.fr et @c.fr');
   });
 });

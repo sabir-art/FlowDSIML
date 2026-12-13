@@ -8,10 +8,17 @@ import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { Button } from '@flowdsiml/ui';
 import { publishDemo } from '../../lib/publish';
-import { liveVersion, recheckHtml, workspaceUsage } from './api';
+import {
+  liveVersion,
+  myMailIsPublic,
+  publishAccess,
+  recheckHtml,
+  setLinkAccess,
+  workspaceUsage,
+} from './api';
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
-import { GdprDialog, type GdprAck } from './GdprDialog';
+import { atDomains, GdprDialog, type GdprAck } from './GdprDialog';
 import { publishTodo } from './publishTodo';
 import { publishBlocker } from './publishBlocker';
 import { publishDiff, type PublishDiff } from './publishDiff';
@@ -20,6 +27,7 @@ import { guideRows, guideStepsOf } from './html/sandboxGuide';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import { asSettings } from './types';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
+import { useToast } from '../../components/Toast';
 
 export function PublishButton({
   editor,
@@ -111,6 +119,18 @@ export function PublishButton({
   const [diff, setDiff] = useState<PublishDiff | 'loading' | null>(null);
   // PLAN-01 §2 : limite de démos publiées lue à l'ouverture (le refus du serveur reste le filet de sécurité)
   const [limit, setLimit] = useState<number | null>(null);
+  // D20 : accès de la démo (mode domaine : fenêtre sans les cases) et messagerie grand public (première démo)
+  const [access, setAccess] = useState<{
+    mode: string;
+    domains: string[] | null;
+    ask_email: boolean;
+    expires_at: string | null;
+  } | null>(null);
+  const [mailPublic, setMailPublic] = useState(false);
+  // Aucune démo publiée dans l'espace (lu avec la limite) : la ligne « messagerie grand public » ne vaut que là
+  const [firstPub, setFirstPub] = useState(false);
+  const domains = access?.mode === 'domain' ? (access.domains ?? []) : [];
+  const toast = useToast();
   // AGENT-01 C2 : issue réelle du parcours, pour l'assistant qui l'a ouvert (publiée, ou non : contrôle bloquant,
   // dialogue fermé, échec). Sans écouteur, l'événement est sans effet.
   const publishing = useRef(false);
@@ -142,8 +162,15 @@ export function PublishButton({
       stop(t(blocker.key, blocker.params), blocker.step);
       return;
     }
-    // F1 : avertissement RGPD à chaque publication publique (toute publication l'est jusqu'à F3)
+    // F1 : avertissement RGPD à chaque publication publique ; D20 : en accès par domaine, fenêtre sans les cases.
+    // L'accès est lu avant l'ouverture (pas de bascule visible d'une fenêtre à l'autre) ; une lecture en échec
+    // garde la fenêtre publique, le serveur restant juge.
     setLimit(null);
+    setFirstPub(false);
+    const [acc, mail] = await Promise.all([publishAccess(demo.id), myMailIsPublic()]);
+    setAccess(acc.error ? null : acc.data);
+    // La ligne « messagerie grand public » ne concerne qu'une démo encore sans accès choisi ni publication
+    setMailPublic(!mail.error && mail.data === true && !acc.data && demo.status !== 'published');
     setGdprOpen(true);
     void compare();
     void checkLimit();
@@ -155,6 +182,7 @@ export function PublishButton({
     const { data } = await workspaceUsage(demo.workspace_id);
     const u = data as { published_demos?: number; limits?: { published_demos?: number | null } } | null;
     const max = u?.limits?.published_demos;
+    setFirstPub((u?.published_demos ?? 0) === 0);
     if (max != null && (u?.published_demos ?? 0) >= max) setLimit(max);
   }
 
@@ -173,7 +201,7 @@ export function PublishButton({
     }
   }
 
-  async function doPublish(ack: GdprAck) {
+  async function doPublish(ack: GdprAck | null, makePublic: boolean) {
     publishing.current = true;
     setGdprOpen(false);
     setProgress('…');
@@ -205,6 +233,11 @@ export function PublishButton({
           return;
         }
       }
+      // D20 : « Rendre publique » depuis l'accès par domaine, l'accès passe sur le lien avant la publication
+      if (makePublic && access) {
+        const { error: e } = await setLinkAccess(demo.id, access.ask_email, access.expires_at);
+        if (e) throw e;
+      }
       const res = await publishDemo(demo.id, ack, (d, total) =>
         setProgress(`${Math.round((d / total) * 100)}\u00a0%`),
       );
@@ -212,6 +245,7 @@ export function PublishButton({
       // remonterait les panneaux (conversation de l'assistant comprise)
       await editor.refreshDemo();
       report(true);
+      if (!ack && domains.length) toast(t('publish.doneDomain', { domain: atDomains(domains) }));
       if (onPublished) onPublished(res.number);
       else navigate(`/demos/${demo.id}/edit?share=lien&published=1`);
     } catch (e) {
@@ -232,6 +266,8 @@ export function PublishButton({
         todo={todo}
         diff={diff ?? undefined}
         limit={limit}
+        domains={domains}
+        mailPublic={mailPublic && firstPub}
         onQuiz={() => {
           setGdprOpen(false);
           navigate(`/demos/${demo.id}/quiz`);
@@ -252,7 +288,7 @@ export function PublishButton({
         }
         dataset={dataset ? { rows: dataset.rows.length, columns: publishedColumns(dataset).length } : null}
         publicEnabled={ws?.public_links_enabled !== false}
-        onConfirm={(ack) => void doPublish(ack)}
+        onConfirm={(ack, makePublic) => void doPublish(ack, makePublic)}
         onReview={(i) => {
           setGdprOpen(false);
           onReviewStep?.(i);

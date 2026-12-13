@@ -122,6 +122,12 @@
   margin: 0;
   font-size: var(--fd-text-body-size, 14px);
 }
+/* D20 : « Rendre publique » et « Autres réglages d’accès » sur une ligne */
+.gdpr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
 .gdpr-dialog .gdpr-why {
   /* F1-02 : les actions mangent la marge basse de la boîte (marge négative) : on la rend */
   margin: 20px 0 0;
