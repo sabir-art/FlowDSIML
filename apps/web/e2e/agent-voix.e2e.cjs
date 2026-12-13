@@ -132,7 +132,7 @@ function script(body) {
   const gen = dlg.getByRole('button', { name: /^Générer · environ \d+ s$/ });
   ok(
     body.includes('Les scripts actuels des 2 étapes seront lus.') &&
-      body.includes('L’ancien audio d’une étape reste récupérable avec « Annuler ».') &&
+      body.includes('L’ancienne voix reste rétablissable pendant 30 jours.') &&
       /Environ \d+ s de voix de synthèse/.test(body) &&
       body.includes('Restant ce mois-ci : 12 min 30 s') &&
       (await gen.count()) === 1 &&
@@ -272,7 +272,7 @@ function script(body) {
       'Les scripts sont gardés : seul l’audio est retiré. Sans audio, les sous-titres ne s’affichent plus.',
     ) &&
       delBody.includes(
-        'Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte, sans nouveau décompte.',
+        'Vous pourrez la rétablir pendant 30 jours, depuis l’Historique ou l’outil Voix off, sans nouveau décompte.',
       ) &&
       delBody.includes('Les secondes déjà utilisées ce mois-ci ne sont pas rendues.') &&
       (await del.locator('.ai-cf-list').count()) === 0 &&

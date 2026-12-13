@@ -143,7 +143,7 @@ const stateOf = () => {
       focus === 'Annuler' &&
       JSON.stringify(items.map((x) => x.replace(/\s+/g, ' '))) ===
         '["Étape 2 · Écran 2","Étape 3 · Merci !"]' &&
-      dlgText.includes('Vous pourrez les rétablir avec « Annuler » pendant 30 jours.') &&
+      dlgText.includes('Vous pourrez les rétablir pendant 30 jours, depuis l’Historique.') &&
       (await dlg.getByRole('button', { name: 'Supprimer 2 étapes' }).count()) === 1,
     `mode Appliquer : fenêtre, focus sur « Annuler », liste, rien supprimé avant le clic (${focus} ; ${JSON.stringify(items)})`,
   );
@@ -262,7 +262,7 @@ const stateOf = () => {
       qBody.includes(
         'Les 2 participations déjà reçues sont gardées, avec les attestations déjà délivrées.',
       ) &&
-      qBody.includes('Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte.') &&
+      qBody.includes('Vous pourrez le rétablir pendant 30 jours, depuis l’Historique ou l’outil Quiz.') &&
       (await qd.locator('.ai-cf-list').count()) === 0 &&
       (await qd.getByRole('button', { name: 'Supprimer le quiz', exact: true }).count()) === 1 &&
       qFocus === 'Annuler' &&
