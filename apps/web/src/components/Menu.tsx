@@ -116,6 +116,7 @@ export function Menu({
   trigger,
   icon,
   custom,
+  tip,
   search,
   wide = false,
 }: {
@@ -137,6 +138,8 @@ export function Menu({
   icon?: ReactNode;
   /** Déclencheur entièrement personnalisé (contenu et classe), ex. sélecteur de workspace. */
   custom?: { content: ReactNode; className: string };
+  /** Bouton icône seul : infobulle du libellé (data-tip), ex. « Assistance IA » dans le champ de l'assistant. */
+  tip?: boolean;
   /**
    * L48-D : champ de recherche en haut du menu (filtre à la frappe, sans casse ni accents). Les `keep`
    * premiers éléments restent hors du filtre (ex. « Toutes les démos »).
@@ -262,6 +265,7 @@ export function Menu({
               : 'fd-btn fd-btn--ghost fd-btn--sm fd-btn--icon menu-trigger'
         }
         aria-label={trigger || custom ? undefined : label}
+        data-tip={tip && !trigger && !custom ? label : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}

@@ -329,6 +329,7 @@ export function AiWrite({
             <Menu
               label={t('ai.write.menu')}
               placement="top-start"
+              tip
               icon={<WandSparkles aria-hidden="true" />}
               items={items}
             />
