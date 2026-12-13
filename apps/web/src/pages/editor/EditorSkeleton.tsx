@@ -99,7 +99,7 @@ export function EditorSkeleton({
         {!children && (
           <div className="ed-bar__r">
             {/* BAS-01 §2.5 : même place que dans l'éditeur, pas de saut au chargement */}
-            <EditorThemeButton />
+            <EditorThemeButton disabled />
             <span className="ed-vsep" aria-hidden="true" />
             <button
               type="button"
