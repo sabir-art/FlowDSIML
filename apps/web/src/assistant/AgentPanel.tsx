@@ -27,6 +27,7 @@ import { DEFAULT_CHOICE, fitChoice } from './effortChoice';
 import { mentionModelLabel } from './modelMention';
 import { parseReply, type Inline } from './agentReply';
 import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
+import { useAgentOrb } from './agentOrbMotion';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
 import { planEdit, undoPatches, type ConfirmSpec, type Edit } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
@@ -97,10 +98,14 @@ export function AgentPanel({
 
   // Orbe v4 : Réception puis Réflexion à l'envoi, Parole pendant le flux, Arrêt à la fin, Erreur sur un échec
   const [orb, setOrb] = useState<OrbState>('stopped');
+  // Chaque morceau de réponse : la Parole passe avant Mouvement (spec-orbe-a.md §2)
+  const [speakTick, setSpeakTick] = useState(0);
   const onEvent = useCallback((e: agent.AgentEvent) => {
     if (e.type === 'start') setOrb('thinking');
-    else if (e.type === 'delta') setOrb('speaking');
-    else if (e.type === 'done' && e.stopReason !== 'tool_use') setOrb('stopped');
+    else if (e.type === 'delta') {
+      setOrb('speaking');
+      setSpeakTick((n) => n + 1);
+    } else if (e.type === 'done' && e.stopReason !== 'tool_use') setOrb('stopped');
     else if (e.type === 'stopped') setOrb('stopped');
     else if (e.type === 'error') setOrb('error');
   }, []);
@@ -362,6 +367,8 @@ export function AgentPanel({
     { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot, exec },
     onEvent,
   );
+  // D19, option A : Mouvement pendant les actions qui modifient la démo et entre deux voix générées
+  const orbShown = useAgentOrb(orb, view.items, speakTick);
   // Ctrl + Z / Ctrl + Maj + Z d'une modification de l'assistant : sa ligne passe à « Annulée » ou revient à « Faite »
   useEffect(() => {
     const ed = editorRef.current;
@@ -527,7 +534,7 @@ export function AgentPanel({
 
   return (
     <div className={`ai-assistant${welcome ? ' is-empty' : ''}`}>
-      {lead && createPortal(<Orb state={orb} size={24} className="ai-as-orb-sm" />, lead)}
+      {lead && createPortal(<Orb state={orbShown} size={24} className="ai-as-orb-sm" />, lead)}
       {menu &&
         createPortal(
           <button type="button" className="fd-btn fd-btn--ghost fd-btn--sm" onClick={() => setUndoAsk(true)}>
@@ -646,7 +653,7 @@ export function AgentPanel({
       <p className="sr-only" role="status" aria-live="polite" data-announce={view.announce?.n ?? 0}>
         {announce}
       </p>
-      {welcome && <AssistantWelcome orb={orb} />}
+      {welcome && <AssistantWelcome orb={orbShown} />}
       {welcome && <AssistantStarters items={starters} disabled={off} onPick={submit} />}
       {/* §4.4 : hors du mode par défaut, une pastille rappelle le mode actif au-dessus du champ */}
       {mode !== 'ask' && (
