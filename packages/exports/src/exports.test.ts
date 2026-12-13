@@ -264,6 +264,31 @@ describe('attestation', () => {
       for (const b of p.blocks)
         if (b.t === 'text' && /^\d+ · /.test(b.lines[0] ?? '')) expect(b.y).toBeLessThan(297 - 24);
   });
+  it('au bord du saut de page : n − 1 modules sur 1 page, n sur 2, aucune ligne coupée, 2 lignes avec la signature', () => {
+    for (const make of [
+      (n: number) => long(n),
+      (n: number) => Array.from({ length: n }, (_, i) => ({ title: `Module ${i + 1}`, best: 90 })),
+    ]) {
+      let n = 1;
+      while (planCertificate({ ...cert, modules: make(n) }, measure).length === 1) n++;
+      expect(planCertificate({ ...cert, modules: make(n - 1) }, measure)).toHaveLength(1);
+      const pages = planCertificate({ ...cert, modules: make(n) }, measure);
+      expect(pages).toHaveLength(2);
+      const last = pages[1]!;
+      expect(modulesOf(last).length).toBeGreaterThanOrEqual(2);
+      // Ligne entière : son filet du bas tient au-dessus de la pagination, et sur la dernière page au-dessus de la signature
+      const sig = last.blocks.find((b) => b.t === 'text' && b.lines[0] === 'Pour Mission Locale Exemple');
+      for (const p of pages) {
+        const seps = p.blocks
+          .filter((b) => b.t === 'line' && b.color === '#E3E8EE')
+          .map((b) => (b.t === 'line' ? b.y1 : 0));
+        expect(seps).toHaveLength(modulesOf(p).length);
+        for (const y of seps) expect(y).toBeLessThanOrEqual(297 - 24);
+        if (p === last && sig && sig.t === 'text') for (const y of seps) expect(y).toBeLessThan(sig.y);
+      }
+      expect(pages.flatMap(modulesOf)).toHaveLength(n);
+    }
+  });
   it('limite : des modules courts tiennent sur 1 page ; dès 2 pages, jamais la signature seule', () => {
     const short = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ title: `Module ${i + 1}`, best: 90 }));
