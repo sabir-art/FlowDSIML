@@ -222,8 +222,9 @@ async function ensureFrame(demoId: string) {
  */
 export async function publishDemo(
   demoId: string,
-  /** F1 : confirmation RGPD (deux cases) exigée pour toute publication publique, journalisée. */
-  ack: { reviewed: true; fictional: true },
+  /** F1 : confirmation RGPD (deux cases) exigée pour toute publication publique, journalisée ; null en mode
+   *  « Par domaine e-mail » (D20 : la démo ne sort pas du domaine, aucune case). */
+  ack: { reviewed: true; fictional: true } | null,
   onProgress?: (done: number, total: number) => void,
 ): Promise<PublishResult> {
   await ensureFrame(demoId);

@@ -41,6 +41,22 @@ export const restoreStep = (id: string) => supabase.rpc('restore_step', { p_step
 export const demoById = (demoId: string) => supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
 /** Version en ligne (résumé des différences avant publication) : manifeste et date. Lecture seule. */
 export const workspaceUsage = (wsId: string) => supabase.rpc('workspace_usage', { p_workspace: wsId });
+// D20 : accès de la démo lu à l'ouverture de la publication (mode domaine : fenêtre sans les cases) ; adresse de la
+// personne connectée en messagerie grand public (oui ou non) ; « Rendre publique » remet l'accès sur le lien
+export const publishAccess = (demoId: string) =>
+  supabase
+    .from('demo_access')
+    .select('mode, domains, ask_email, expires_at')
+    .eq('demo_id', demoId)
+    .maybeSingle();
+export const myMailIsPublic = () => supabase.rpc('my_mail_is_public');
+export const setLinkAccess = (demoId: string, askEmail: boolean, expiresAt: string | null) =>
+  supabase.rpc('set_demo_access', {
+    p_demo: demoId,
+    p_mode: 'link',
+    p_ask_email: askEmail,
+    p_expires_at: expiresAt,
+  });
 export const liveVersion = (versionId: string) =>
   supabase.from('demo_versions').select('manifest, published_at').eq('id', versionId).maybeSingle();
 export const versionPublishedAt = (versionId: string) =>
