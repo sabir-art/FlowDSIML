@@ -8213,6 +8213,7 @@
       "voice": "La voix off de cette étape a été supprimée le {{date}}.",
       "quiz": "Le quiz de cette démo a été supprimé le {{date}}.",
       "restoreQuiz": "Rétablir le quiz"
-    }
+    },
+    "alreadyBack": "Déjà en place."
   }
 }

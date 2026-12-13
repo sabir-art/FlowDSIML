@@ -10,7 +10,7 @@
  *  3. Lignes préparées : 2 étapes rétablies à leur place ; voix remplacée après confirmation (« Remplacer la voix off
  *     actuelle ? ») et la voix remplacée entre à son tour dans l'Historique ; étape supprimée et audio introuvable :
  *     bouton désactivé, avec la raison ; au-delà de 30 jours : « Supprimé définitivement » ; la même voix déjà en place :
- *     pas de « Rétablir ».
+ *     « Déjà en place. », sans « Rétablir ».
  *  4. Lecteur : l'Historique, sans « Rétablir ».
  * axe sur l'Historique, la fenêtre de remplacement et les deux rappels. Faux Supabase et fausse tâche agent (SSE
  * scripté), données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/agent-03.e2e.cjs
@@ -397,6 +397,10 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
     ok(
       (await btn(/^Rétablir : Voix off supprimée, Étape 2$/).count()) === 0,
       'même voix déjà en place : pas de « Rétablir » qui la reposerait',
+    );
+    ok(
+      plain(await panel.innerText()).includes('Déjà en place.'),
+      'même voix déjà en place : « Déjà en place. » en atténué',
     );
     // Étape supprimée (ligne 13) : désactivé d'emblée, avec la raison
     const blocked = btn(/^Rétablir : Voix off supprimée, Étape 3$/);

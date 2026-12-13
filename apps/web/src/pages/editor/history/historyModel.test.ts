@@ -134,7 +134,7 @@ describe('AGENT-03 : Rétablir depuis l’Historique', () => {
     expect(s.kind === 'available' && s.until.getTime() - new Date(at(9, 10)).getTime()).toBe(30 * 86_400_000);
   });
   it('la même voix est revenue (Annuler) : pas de « Rétablir » qui la reposerait', () => {
-    expect(restoreStateOf(voice(), now, ctx([['s1', 'ws/d/old.mp3']])).kind).toBe('none');
+    expect(restoreStateOf(voice(), now, ctx([['s1', 'ws/d/old.mp3']])).kind).toBe('back');
   });
   it('autre voix en place : rétablissable (la fenêtre de remplacement suit)', () => {
     expect(restoreStateOf(voice(), now, ctx([['s1', 'ws/d/new.mp3']])).kind).toBe('available');

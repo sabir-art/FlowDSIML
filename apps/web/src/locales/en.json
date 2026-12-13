@@ -8169,6 +8169,7 @@
       "voice": "The voiceover of this step was deleted on {{date}}.",
       "quiz": "The quiz of this demo was deleted on {{date}}.",
       "restoreQuiz": "Restore the quiz"
-    }
+    },
+    "alreadyBack": "Already in place."
   }
 }
