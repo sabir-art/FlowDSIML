@@ -29,6 +29,10 @@
   font-size: 15px;
   font-weight: 600;
 }
+/* Titre qui reçoit le focus par script (annonce) : pas d'anneau de focus, comme les titres du lecteur */
+.sub-head h2:focus-visible {
+  box-shadow: none;
+}
 
 /* Capture en cours */
 .rec {
