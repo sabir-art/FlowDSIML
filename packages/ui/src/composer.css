@@ -184,6 +184,10 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* Pastille du modèle bordée (écart 7) : deux contrôles dessinés côte à côte, 8 px entre eux (§18.6) */
+.fd-composer-wrap--assistant .fd-composer__end:has(.fd-composer__trailing) {
+  gap: 8px;
+}
 .fd-composer-wrap--assistant .fd-composer__send.is-stop {
   background: var(--fd-color-text);
   color: var(--fd-color-surface);
