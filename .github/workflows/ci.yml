@@ -348,6 +348,9 @@ jobs:
       - name: 'Orbe v4 : assistant (96 puis 28 px) et voix off (36 px), états branchés, un seul orbe'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/orbe-assistant-voix.e2e.cjs && THEME=dark node e2e/orbe-assistant-voix.e2e.cjs
+      - name: 'Orbe A (D19) : Mouvement dans l’agent (action de plus de 150 ms, voix off par étape, mouvement réduit)'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/orbe-agent-mouvement.e2e.cjs && THEME=dark node e2e/orbe-agent-mouvement.e2e.cjs
       - name: 'Orbe : fond sombre sans halo plus foncé que la page (fond de l’app, #000, gris foncé)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/orbe-fond-sombre.e2e.cjs
