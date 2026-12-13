@@ -2648,7 +2648,18 @@
     "goStep": "Aller à l’étape {{n}}",
     "publish": "Publier",
     "republish": "Republier",
-    "publishing": "Publication…"
+    "publishing": "Publication…",
+    "domainTitle": "Publier pour les adresses @{{domain}} ?",
+    "domainTitleMany": "Publier pour vos domaines e-mail ?",
+    "domainBody": "Seules les personnes qui confirment une adresse en @{{domain}} pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace.",
+    "domainBodyMany": "Seules les personnes qui confirment une adresse de vos domaines ({{domains}}) pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace.",
+    "domainCta": "Publier pour @{{domain}}",
+    "domainCtaMany": "Publier pour vos domaines",
+    "makePublic": "Rendre publique",
+    "backToDomain": "Revenir à l’accès @{{domain}}",
+    "otherAccess": "Autres réglages d’accès",
+    "publicMailbox": "Votre adresse est une messagerie grand public : la démo ne peut pas être réservée à un domaine. Ajoutez le domaine de votre structure dans Partager › Accès, ou publiez en accès public.",
+    "doneDomain": "Démo publiée pour les adresses @{{domain}}."
   },
   "distribute": {
     "menu": "Diffuser",
