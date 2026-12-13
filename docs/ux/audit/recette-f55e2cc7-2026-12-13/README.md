@@ -17,3 +17,19 @@
   - Rôle `switch` lu, axe vert.
   - Anneau de focus : 2 px, décalé de 2 px, mais autour de la case. Il tombera juste une fois la piste rétablie.
   - Éditeur : 8 px de chaque côté du filet, et le bouton thème est actif une fois la page chargée.
+
+## Re-recette sur 4e4df90f : OK
+
+Captures : `4e4df90f/`.
+
+- **Piste**
+  - 28 × 16 px, à 12 px du bord droit de l'entrée.
+  - Éteinte en clair, allumée en sombre.
+  - Le dessin est identique à la recette a23cc15d.
+- **Focus**
+  - Anneau extérieur de 2 px, décalé de 2 px, autour de la piste, en clair comme en sombre.
+  - Pas de trait intérieur.
+- **Fonctionnement et accessibilité**
+  - Espace bascule le thème, `checked` suit, et le rôle `switch` est lu.
+  - axe vert.
+- **Éditeur** : toujours 8 px de chaque côté du filet.
