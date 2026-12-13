@@ -150,7 +150,7 @@ export function MediaLibrary({
         {full && (
           <QuotaDialog
             title={t('quota.title')}
-            body={t('usage.blocked.storage')}
+            body={t('usage.effect.storage')}
             figures={t('quota.storage', {
               used: sizeLabel(m.used, i18n.language),
               total: sizeLabel(MEDIA_QUOTA, i18n.language),
