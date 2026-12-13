@@ -4,6 +4,44 @@
 Maquette faite dans l’app locale (main e4c41b9d, faux backend, données fictives) :
 `docs/ux/maquettes/refonte/ext-card-01/` (`carte-{light,dark}-{1440,detail,rail,390}.png`, script `maquette-injection.cjs`).
 
+## 0. Révision du 13/12 : variante compacte retenue (remplace §2, §3 en partie, §4.6 et §6)
+
+**Le problème.** La carte de 168 px demandait environ 925 px de haut pour la barre d’un propriétaire. Or la carte n’est jamais rendue si la barre devait défiler. À 1440 × 900, elle ne s’affichait donc pas.
+
+**La variante compacte : une seule ligne qui prend la place de l’entrée « Extension ».** Les deux mènent à `/extension` : quand la carte est là, l’entrée est en double. Elle est donc **masquée** tant que la carte s’affiche, et elle revient à sa place quand la carte part.
+- Maquettes : `ext-card-01/compacte-{light,dark}-{900,800}.png` et `…-detail.png`, au survol avec l’infobulle. Script : `maquette-compacte.cjs`. axe vert.
+
+**Anatomie**
+- 48 px de haut, rayon 10 px, fond `--fd-color-primary-soft`, marges de 4 px en haut et en bas. Pas de bordure.
+- Un **lien** sur toute la ligne, vers `/extension`. Il contient :
+  - une tuile de 28 px de rayon 8 (`--fd-color-primary`), avec l’icône `Puzzle` de 16 px en `--fd-color-on-primary` ;
+  - le libellé **« Installer l’extension »**, 14/20, graisse 600, `--fd-color-text`.
+- Survol : un voile de `--fd-color-primary` à 8 %.
+- L’infobulle du lien reprend la phrase retirée : « Chaque clic dans votre logiciel devient une étape de démo. »
+- **Fermer** : `X` de 16 px, dans une cible de 28 px, à 6 px du bord droit et centré verticalement. C’est un bouton **frère** du lien, jamais imbriqué dedans. Nom accessible et infobulle : « Masquer cette suggestion ».
+- Ordre au clavier : le lien, puis Fermer.
+- Le titre `h2` et la phrase visible disparaissent. Le conteneur n’est plus une `section` : un simple `div`.
+
+**Hauteurs mesurées** (propriétaire, barre épinglée, interrupteur « Thème sombre » de BAS-01 présent) :
+- barre avec la carte compacte : **749 px** ;
+- à 1440 × 900 : 152 px de marge, la carte s’affiche ;
+- à 1440 × 800 : 52 px de marge, la carte s’affiche.
+
+**Seuil retenu.**
+- On garde la règle du dev : la carte se mesure avant de s’afficher, et n’apparaît jamais si la barre devait défiler.
+- Le seuil nominal (§4.6) est une fenêtre d’au moins **760 px** de haut.
+- Avec la variante compacte, la carte coûte au plus 12 px de plus que l’entrée qu’elle remplace. Elle tient donc partout où la barre tient sans défiler.
+
+**Ce qui change ailleurs**
+- **§3, textes** : `extension.card.title` et `extension.card.body` (texte visible) disparaissent.
+  - `extension.card.cta` = « Installer l’extension » sert de libellé.
+  - La phrase devient `extension.card.tip`.
+- **§5, fermeture** : après « Masquer », l’entrée « Extension » revient à la même place et **reçoit le focus**.
+  - Toast : « Suggestion masquée. L’extension reste dans « Extension ». »
+- **§6, rail** : inchangé. L’entrée « Extension » est mise en avant, avec l’infobulle « Installer l’extension ». C’est cohérent : la ligne compacte occupe la place de cette même entrée.
+- **§7, 390 px** : la même ligne dans le tiroir, avec des cibles de 44 px (Fermer élargi).
+- Les maquettes `carte-*` de la première version servent d’archives.
+
 ## 1. Ce que c’est
 
 Une carte d’invitation en bas de la barre latérale, sur le modèle « Téléchargez notre app mobile ».
