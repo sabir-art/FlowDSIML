@@ -26,12 +26,14 @@ import {
   insertHotspotRows,
   insertVariableRow,
   quizQuestionsOf,
+  restoreAgentAction,
   restoreStep,
   softDeleteSteps,
   signedUrl,
   signedUrls,
   stepsByIds,
   stepsOf,
+  trashQuestions,
   updateQuizQuestionRow,
   updateRow,
   updateStepRow,
@@ -87,10 +89,19 @@ export type AgentStructOp =
       created?: string[];
     }
   /** Suppressions de classe C (C1), confirmées dans la fenêtre ; les lignes retirées sont gardées pour l'annulation. */
-  | { op: 'delete_steps'; ids: string[]; order?: string[] }
+  /** `log` : ligne d'Historique (AGENT-03) ; l'annulation passe alors par le même rétablissement que l'Historique. */
+  | { op: 'delete_steps'; ids: string[]; order?: string[]; log?: number }
   | { op: 'delete_hotspots'; ids: string[]; removed?: Array<Record<string, unknown>> }
   | { op: 'delete_chapter'; id: string; removed?: Record<string, unknown>; steps?: string[] }
-  | { op: 'delete_questions'; ids: string[]; removed?: Array<Record<string, unknown>> }
+  /** Questions à la corbeille (AGENT-03) : `whole` pour le quiz entier, `trash` l'entrée de corbeille, `log` sa ligne. */
+  | {
+      op: 'delete_questions';
+      ids: string[];
+      whole?: boolean;
+      removed?: Array<Record<string, unknown>>;
+      trash?: string;
+      log?: number;
+    }
   /** Bulle ajoutée par l'agent sur un élément désigné (boîte de l'élément cliqué, ou sélecteur d'une page HTML). */
   | {
       op: 'add_hotspot';
@@ -515,16 +526,19 @@ export function useDemoEditor(demoId: string) {
             };
           }
           if (op.op === 'delete_questions') {
+            // AGENT-03 : corbeille de 30 jours, côté serveur, toutes les questions ou aucune
             const removed = questions.filter((q) => op.ids.includes(q.id));
-            for (const q of removed) {
-              const { error } = await deleteQuizQuestionRow(q.id);
-              if (error) throw error;
-            }
+            const { data: trash, error } = await trashQuestions(demoId, op.ids, !!op.whole);
+            if (error) throw error;
             setQuestions((l) =>
               l.filter((q) => !op.ids.includes(q.id)).map((q, i) => ({ ...q, position: i })),
             );
             return {
-              op: { ...op, removed: removed as unknown as Array<Record<string, unknown>> },
+              op: {
+                ...op,
+                removed: removed as unknown as Array<Record<string, unknown>>,
+                ...(trash ? { trash } : {}),
+              },
               saved,
               order: steps.map((x) => x.id),
             };
@@ -603,10 +617,15 @@ export function useDemoEditor(demoId: string) {
           }
           // ----- Annulation des suppressions C1 : tout revient à sa place -----
           if (op.op === 'delete_steps') {
-            for (const id of op.ids) {
-              const { error } = await restoreStep(id);
+            if (op.log) {
+              // Même rétablissement que l'Historique : la ligne y passe à « Rétablies par vous »
+              const { error } = await restoreAgentAction(op.log);
               if (error) throw error;
-            }
+            } else
+              for (const id of op.ids) {
+                const { error } = await restoreStep(id);
+                if (error) throw error;
+              }
             const back = await stepsByIds(demoId, op.ids);
             if (back.error) throw back.error;
             const hs = await hotspotsOfSteps(demoId, op.ids);
@@ -647,6 +666,15 @@ export function useDemoEditor(demoId: string) {
               await flush();
               return { kept: keptC, order: ids };
             }
+            return { kept: 0, order: ids };
+          }
+          if (op.op === 'delete_questions' && op.log) {
+            // AGENT-03 : rétablies depuis la corbeille, à leur place ; la ligne d'Historique passe à « Rétablies »
+            const { error } = await restoreAgentAction(op.log);
+            if (error) throw error;
+            const back = await quizQuestionsOf(demoId);
+            if (back.error) throw back.error;
+            setQuestions((back.data ?? []) as QuestionRow[]);
             return { kept: 0, order: ids };
           }
           if (op.op === 'delete_questions') {
@@ -697,6 +725,36 @@ export function useDemoEditor(demoId: string) {
         }),
       /** « Réessayer » d'une carte « Non enregistré » : renvoie les écritures restées dans la file. */
       agentRetry: () => flush(),
+      /**
+       * AGENT-03 : « Rétablir » de l'Historique ou d'un rappel d'outil. Les écritures en attente partent d'abord, puis le
+       * serveur rétablit ; l'éditeur relit ce qui a changé (étapes et bulles, quiz, ou l'étape de la voix off). Rend la
+       * réponse du serveur (`kind`, `count`, `step`) ou l'erreur, dont le code (`VOICE_EXISTS`…) est dans `message`.
+       */
+      async restoreFromHistory(
+        logId: number,
+        replace = false,
+      ): Promise<{
+        data: { kind: string; count: number; step: number | null } | null;
+        error: { message: string } | null;
+      }> {
+        await flush();
+        const { data, error } = await restoreAgentAction(logId, replace);
+        if (error) return { data: null, error: { message: error.message } };
+        const r = (data ?? {}) as { kind?: string; count?: number; step?: number | null };
+        const kind = r.kind ?? '';
+        if (kind === 'steps' || kind === 'voice') {
+          const [s, h] = await Promise.all([stepsOf(demoId), hotspotsOf(demoId)]);
+          if (s.data) {
+            setSteps(s.data);
+            await signImages(s.data);
+          }
+          if (h.data) setHotspots(h.data);
+        } else {
+          const q = await quizQuestionsOf(demoId);
+          if (q.data) setQuestions(q.data);
+        }
+        return { data: { kind, count: r.count ?? 0, step: r.step ?? null }, error: null };
+      },
       /**
        * Relit la ligne de la démo seulement (statut, version en ligne), sans recharger l'éditeur : l'assistant garde sa
        * conversation après une dépublication (C2).

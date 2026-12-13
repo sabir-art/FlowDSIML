@@ -102,6 +102,14 @@ export function PlanCard({
   );
 }
 
+/** AGENT-03 : suppressions rétablissables 30 jours depuis l'Historique. */
+const RESTORABLE: ReadonlySet<string> = new Set([
+  'delete_steps',
+  'delete_questions',
+  'delete_quiz',
+  'delete_voice',
+]);
+
 /** Où, dans la démo : « Étape 3 · Bulle 2 », « Étape 3 · Bouton d’action », « 3 textes ». */
 function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRow) {
   const e = row.edit;
@@ -494,6 +502,10 @@ export function ActCard({
               )}
             </div>
             {r.edit?.voice && <AgentVoiceNote row={r} />}
+            {/* AGENT-03 §3 : après une suppression, où la rétablir une fois la conversation fermée */}
+            {r.state === 'done' && RESTORABLE.has(r.tool) && (
+              <p className="ai-ag-act__wait">{t('agent.act.restorable')}</p>
+            )}
             {r.state === 'failed' && r.error && !r.edit?.voice && (
               <p className="ai-ag-act__error">
                 {t(`agent.act.error.${r.error}`, { defaultValue: t('agent.act.error.generic') })}

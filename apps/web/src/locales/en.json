@@ -7710,7 +7710,8 @@
       "autoplayOff": "off",
       "perStep": "{{s}} s per step",
       "confirmedByYou": "Confirmed by you",
-      "linkTo": "“{{label}}” → {{url}}"
+      "linkTo": "“{{label}}” → {{url}}",
+      "restorable": "Can be restored for 30 days, from the History."
     },
     "history": {
       "set_texts": "Texts rewritten",
@@ -7752,7 +7753,8 @@
       "translate_texts_other": "{{count}} texts translated {{lang}}",
       "delete_voice": "Voice-over deleted",
       "delete_quiz": "Quiz deleted",
-      "set_player_settings": "Player set"
+      "set_player_settings": "Player set",
+      "restore_voice": "Voiceover replaced"
     },
     "note": {
       "NETWORK": {
@@ -7857,8 +7859,8 @@
         "confirm_other": "Delete {{count}} steps",
         "item": "Step {{n}} · {{text}}",
         "itemBare": "Step {{n}}",
-        "body_one": "You can restore it with “Undo” for 30 days.",
-        "body_other": "You can restore them with “Undo” for 30 days."
+        "body_one": "You can restore it for 30 days, from the History.",
+        "body_other": "You can restore them for 30 days, from the History."
       },
       "delete_hotspots": {
         "title_one": "Delete {{count}} bubble?",
@@ -7886,7 +7888,9 @@
         "itemBare": "Question {{n}}",
         "body_zero": "No quiz attempts yet.",
         "body_one": "The quiz attempt already received is kept.",
-        "body_other": "The {{count}} quiz attempts already received are kept."
+        "body_other": "The {{count}} quiz attempts already received are kept.",
+        "undo_one": "You can restore it for 30 days, from the History.",
+        "undo_other": "You can restore them for 30 days, from the History."
       },
       "unpublish_demo": {
         "title": "Unpublish “{{title}}”?",
@@ -7955,8 +7959,8 @@
         "confirm_other": "Generate · about {{d}}",
         "body_one": "The current script of this step will be read.",
         "body_other": "The current scripts of the {{count}} steps will be read.",
-        "replaced_one": "The previous audio of one step can be restored with “Undo”.",
-        "replaced_other": "The previous audio of {{count}} steps can be restored with “Undo”.",
+        "replaced_one": "The previous voice can be restored for 30 days.",
+        "replaced_other": "The previous voices can be restored for 30 days.",
         "cost": "About {{d}} of synthetic voice",
         "left": "Left this month: {{d}}",
         "short": "About {{d}} needed, {{left}} left this month.",
@@ -7969,7 +7973,7 @@
         "item": "Step {{n}} · {{text}}",
         "itemBare": "Step {{n}}",
         "body": "The scripts are kept: only the audio is removed. Without audio, subtitles are no longer shown.",
-        "undo": "You can restore it with “Undo” while this conversation is open, at no extra cost.",
+        "undo": "You can restore it for 30 days, from the History or the Voiceover tool, without counting it again.",
         "quota": "Seconds already used this month aren’t given back."
       },
       "delete_quiz": {
@@ -7980,7 +7984,7 @@
         "body_zero": "No responses have been received yet.",
         "body_one": "The response already received is kept, along with certificates already issued.",
         "body_other": "The {{count}} responses already received are kept, along with certificates already issued.",
-        "undo": "You can restore it with “Undo” while this conversation is open.",
+        "undo": "You can restore it for 30 days, from the History or the Quiz tool.",
         "paths_one": "This demo is a module in one course. Without a quiz, the module will count as completed as soon as a learner finishes the demo, including learners who already finished it without passing the quiz. The change applies at the next publication.",
         "paths_other": "This demo is a module in {{count}} courses. Without a quiz, the module will count as completed as soon as a learner finishes the demo, including learners who already finished it without passing the quiz. The change applies at the next publication."
       },
@@ -8133,6 +8137,38 @@
     "errorBody": "Check your connection, then try again.",
     "retry": "Try again",
     "more": "Show more",
-    "updated": "History updated."
+    "updated": "History updated.",
+    "restore": "Restore",
+    "restoreLabel": "Restore: {{what}}",
+    "restoreUntil": "Can be restored until {{date}}",
+    "restoredOn": "Restored by you on {{date}}",
+    "restoredOn_m": "Restored by you on {{date}}",
+    "restoredOn_pl": "Restored by you on {{date}}",
+    "restoredOnBy": "Restored on {{date}}",
+    "restoredOnBy_m": "Restored on {{date}}",
+    "restoredOnBy_pl": "Restored on {{date}}",
+    "purged": "Permanently deleted",
+    "restoreBlockedStep": "The step was deleted: restore it first.",
+    "voiceFileMissing": "The audio of this voiceover no longer exists: it cannot be restored.",
+    "restoreFailed": "Restoring failed. Try again.",
+    "restored": {
+      "steps_one": "1 step restored.",
+      "steps_other": "{{count}} steps restored.",
+      "questions_one": "1 question restored.",
+      "questions_other": "{{count}} questions restored.",
+      "quiz": "Quiz restored.",
+      "voice": "Voiceover restored."
+    },
+    "goToStep": "Go to step {{n}}",
+    "replaceVoice": {
+      "title": "Replace the current voiceover?",
+      "body": "The current voiceover of step {{n}} will be replaced by the previous one. You can restore it in turn for 30 days.",
+      "confirm": "Restore the previous voice"
+    },
+    "notice": {
+      "voice": "The voiceover of this step was deleted on {{date}}.",
+      "quiz": "The quiz of this demo was deleted on {{date}}.",
+      "restoreQuiz": "Restore the quiz"
+    }
   }
 }

@@ -14,6 +14,10 @@ export interface LogRow {
   confirm_label: string | null;
   before: unknown;
   after: unknown;
+  /** AGENT-03 : ce que la ligne permet de rétablir (étapes, questions ou quiz, voix off), et quand ce fut fait. */
+  restore_ref?: unknown;
+  restored_at?: string | null;
+  restored_by?: string | null;
 }
 export interface RunGroup {
   key: string;
@@ -158,4 +162,78 @@ export function linesOf(params: unknown): SettingLine[] {
     (l): l is SettingLine =>
       isObj(l) && typeof l.field === 'string' && typeof l.before === 'string' && typeof l.after === 'string',
   );
+}
+
+// ===== AGENT-03 : « Rétablir » d'une ligne =====
+/** Délai de la corbeille (jours), le même que côté serveur. */
+export const RESTORE_DAYS = 30;
+export interface RestoreRef {
+  kind: 'steps' | 'quiz' | 'voice';
+  ids?: string[];
+  trash?: string;
+}
+/** Voix off gardée (voice_trash) : l'étape et le fichier, pour savoir si la voix est déjà revenue. */
+export interface VoiceTrash {
+  id: string;
+  step_id: string;
+  voice_path: string;
+}
+export type RestoreState =
+  /** Rien à rétablir (pas de corbeille, ou déjà de retour autrement) : aucune mention. */
+  | { kind: 'none' }
+  | { kind: 'available'; until: Date }
+  | { kind: 'blocked'; until: Date; reason: 'step' | 'file' }
+  | { kind: 'restored'; at: string; by: string | null }
+  | { kind: 'purged' };
+
+export function restoreRefOf(row: LogRow): RestoreRef | null {
+  const r = row.restore_ref;
+  if (!isObj(r) || (r.kind !== 'steps' && r.kind !== 'quiz' && r.kind !== 'voice')) return null;
+  return {
+    kind: r.kind,
+    ...(Array.isArray(r.ids) ? { ids: r.ids.filter((x): x is string => typeof x === 'string') } : {}),
+    ...(typeof r.trash === 'string' ? { trash: r.trash } : {}),
+  };
+}
+
+/**
+ * Contexte de « Rétablir » : `steps` les étapes présentes dans l'éditeur (identifiant → voix off actuelle), `voices` les
+ * voix gardées lisibles, `blocked` les lignes refusées au clic par le serveur (étape supprimée, audio introuvable).
+ */
+export interface RestoreContext {
+  steps: ReadonlyMap<string, string | null>;
+  voices: VoiceTrash[];
+  blocked: ReadonlyMap<number, 'step' | 'file'>;
+}
+/** État de « Rétablir » pour une ligne. */
+export function restoreStateOf(row: LogRow, now: Date, ctx: RestoreContext): RestoreState {
+  const ref = restoreRefOf(row);
+  if (!ref) return { kind: 'none' };
+  if (row.restored_at) return { kind: 'restored', at: row.restored_at, by: row.restored_by ?? null };
+  const until = new Date(new Date(row.at).getTime() + RESTORE_DAYS * 86_400_000);
+  if (until.getTime() <= now.getTime()) return { kind: 'purged' };
+  if (ref.kind === 'steps') {
+    // Toutes les étapes déjà revenues (Annuler pendant la session) : plus rien à rétablir
+    const ids = ref.ids ?? [];
+    return ids.length && ids.every((id) => ctx.steps.has(id))
+      ? { kind: 'none' }
+      : { kind: 'available', until };
+  }
+  if (ref.kind === 'voice') {
+    const v = ctx.voices.find((x) => x.id === ref.trash);
+    if (!v) return { kind: 'purged' };
+    if (!ctx.steps.has(v.step_id)) return { kind: 'blocked', until, reason: 'step' };
+    // La même voix est en place (Annuler pendant la session) : « Rétablir » la reposerait, il n'est pas proposé
+    if (ctx.steps.get(v.step_id) === v.voice_path) return { kind: 'none' };
+  }
+  const blocked = ctx.blocked.get(row.id);
+  return blocked ? { kind: 'blocked', until, reason: blocked } : { kind: 'available', until };
+}
+
+/** Accord de « Rétablie / Rétabli / Rétablies » : le quiz au masculin, plusieurs étapes ou questions au pluriel. */
+export function restoredContext(row: LogRow): 'm' | 'pl' | undefined {
+  const ref = restoreRefOf(row);
+  if (row.tool === 'delete_quiz') return 'm';
+  if (ref?.kind !== 'voice' && (targetOf(row.summary_params).count ?? 1) > 1) return 'pl';
+  return undefined;
 }

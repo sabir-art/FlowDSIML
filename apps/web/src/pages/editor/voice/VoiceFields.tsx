@@ -10,6 +10,7 @@ import { VoiceRecordPanel } from './VoiceRecordPanel';
 import { VoiceSourceTabs, type Source } from './VoiceSourceTabs';
 import { VoicePlayerSettings } from './VoicePlayerSettings';
 import { VoiceTranscript } from './VoiceTranscript';
+import { VoiceRestoreNotice } from '../history/VoiceRestoreNotice';
 import { VoiceCard, VoiceMiniCard } from './VoiceCard';
 import { FreshVoice } from './FreshVoice';
 import { pickVoice, useVoiceList } from './useVoiceList';
@@ -379,6 +380,8 @@ export function VoiceFields({
     >
       {dialog}
       <div className="sec-title">{t('editor.voice.title')}</div>
+      {/* AGENT-03 §2 : voix supprimée par l'assistant il y a moins de 30 jours */}
+      {!readOnly && <VoiceRestoreNotice editor={editor} step={step} />}
       <span className="sr-only" aria-live="polite">
         {announce}
       </span>

@@ -40,6 +40,7 @@ import {
   mediaImages,
   mediaFonts,
   removeVoices,
+  trashVoice,
 } from './api';
 import { shareLinkUrl } from '../lib/embed';
 import { demoCheck } from './agentCheck';
@@ -239,6 +240,8 @@ export function AgentPanel({
         const ed = editorRef.current;
         let done = edit;
         let saved: boolean;
+        // AGENT-03 : voix off gardées avant d'être retirées ou remplacées (étape → entrée de corbeille)
+        const voiceTrash: Record<string, string> = {};
         const acc = accessRef.current;
         if (edit.action === 'access' && edit.access?.mode) {
           // C3 : même fonction que Partager › Accès ; un refus (domaines manquants…) fait échouer la ligne
@@ -311,6 +314,13 @@ export function AgentPanel({
           });
           if ('error' in r) return r;
           done = r.edit;
+          // L'ancienne voix reste rétablissable 30 jours ; si elle n'a pas pu être gardée, la génération reste
+          // appliquée (elle est déjà décomptée) mais la ligne n'offre pas « Rétablir »
+          for (const c of r.changes)
+            if (c.before.voice_path) {
+              const { data } = await trashVoice(c.id, 'replaced');
+              if (data) voiceTrash[c.id] = data;
+            }
           saved = await ed.agentApply(r.changes, cardId);
         } else if (edit.capture && ed.demo) {
           // Outils reportés, lot 2 : l'image de la médiathèque devient la capture ; bulles, flous et zoom restent
@@ -329,22 +339,34 @@ export function AgentPanel({
           keepStep(keep, r.order);
           done = { ...edit, struct: r.op };
           saved = r.saved && (!edit.changes.length || (await ed.agentApply(edit.changes, cardId)));
+        } else if (edit.tool === 'delete_voice') {
+          // AGENT-03 : chaque voix est d'abord gardée ; un refus du serveur n'enlève rien
+          for (const c of edit.changes) {
+            const { data, error } = await trashVoice(c.id, 'deleted');
+            if (error) return null;
+            if (data) voiceTrash[c.id] = data;
+          }
+          saved = await ed.agentApply(edit.changes, cardId);
         } else saved = await ed.agentApply(edit.changes, cardId);
         // Journal de la démo (§2.6) : l'action, sa cible et l'avant / après ; un échec n'empêche pas la modification
-        if (user && ed.demo)
-          void logAgentAction({
-            demo_id: ed.demo.id,
-            workspace_id: ed.demo.workspace_id,
+        const trashed = Object.keys(voiceTrash).length > 0;
+        // AGENT-03 : voix gardée mais pas retirée (enregistrement en échec) : aucune ligne d'Historique, donc ni ligne
+        // trompeuse ni « Rétablir » qui reposerait la même voix ; l'entrée de corbeille, jamais proposée, est purgée
+        if (user && ed.demo && !(trashed && !saved)) {
+          const demo = ed.demo;
+          const row = (changes: typeof done.changes, step: number, count: number) => ({
+            demo_id: demo.id,
+            workspace_id: demo.workspace_id,
             user_id: user.id,
             run_id: runId,
             tool: edit.tool,
             summary_key: `agent.history.${edit.tool}`,
             ...(edit.confirmLabel ? { confirm_label: edit.confirmLabel } : {}),
             summary_params: {
-              step: edit.step,
+              step,
               bubble: edit.bubble ?? null,
               chapter: edit.chapter ?? null,
-              count: edit.count,
+              count,
               // Textes traduits : la langue cible, pour « 12 textes traduits en anglais » dans l'Historique
               ...(edit.lang ? { lang: edit.lang } : {}),
               // Réglages (thème, voix off) : les lignes de la carte, pour « Voir » de l'Historique
@@ -352,12 +374,33 @@ export function AgentPanel({
                 ? { lines: edit.preview.map((l) => ({ field: l.field, before: l.before, after: l.after })) }
                 : {}),
             },
-            before: json(done.changes.map((c) => ({ table: c.table, id: c.id, values: c.before }))),
+            before: json(changes.map((c) => ({ table: c.table, id: c.id, values: c.before }))),
             after: json([
-              ...done.changes.map((c) => ({ table: c.table, id: c.id, values: c.after })),
+              ...changes.map((c) => ({ table: c.table, id: c.id, values: c.after })),
               ...(done.struct ? [{ struct: done.struct }] : []),
             ]),
-          }).then(() => undefined);
+          });
+          const st = done.struct;
+          if (trashed) {
+            // Voix gardées : une ligne par étape, chacune rétablissable seule (« Voix off supprimée, étape 3 »)
+            for (const c of done.changes) {
+              const kept = voiceTrash[c.id];
+              void logAgentAction({
+                ...row([c], ed.steps.findIndex((x) => x.id === c.id) + 1, 1),
+                ...(kept ? { restore_ref: json({ kind: 'voice', trash: kept }) } : {}),
+              }).then(() => undefined);
+            }
+          } else if (st && (st.op === 'delete_steps' || (st.op === 'delete_questions' && st.trash))) {
+            // Étapes et questions à la corbeille : la ligne garde de quoi rétablir, et son numéro sert à « Annuler »
+            const ref =
+              st.op === 'delete_steps' ? { kind: 'steps', ids: st.ids } : { kind: 'quiz', trash: st.trash };
+            const { data } = await logAgentAction({
+              ...row(done.changes, edit.step, edit.count),
+              restore_ref: json(ref),
+            });
+            if (data) done = { ...done, struct: { ...st, log: data.id } };
+          } else void logAgentAction(row(done.changes, edit.step, edit.count)).then(() => undefined);
+        }
         return { saved, edit: done };
       },
       isConfirm: (tool: string) => core.AGENT_TOOLS.find((x) => x.name === tool)?.base === 'C',

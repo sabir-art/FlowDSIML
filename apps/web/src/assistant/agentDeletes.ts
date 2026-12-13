@@ -8,13 +8,23 @@ import type { ConfirmSpec, Edit, EditResult, EditSnapshot, PreviewLine } from '.
  */
 export type DeleteOp =
   /** Étapes mises à la corbeille (restaurables 30 jours) ; `order` : l'ordre d'avant, rempli par l'éditeur. */
-  | { op: 'delete_steps'; ids: string[]; order?: string[] }
+  | { op: 'delete_steps'; ids: string[]; order?: string[]; log?: number }
   /** Bulles supprimées ; `removed` : leurs lignes complètes, gardées pour l'annulation. */
   | { op: 'delete_hotspots'; ids: string[]; removed?: Array<Record<string, unknown>> }
   /** Chapitre supprimé (ses étapes restent) ; `removed` et `steps` gardés pour l'annulation. */
   | { op: 'delete_chapter'; id: string; removed?: Record<string, unknown>; steps?: string[] }
-  /** Questions supprimées (les réponses reçues sont gardées) ; `removed` gardé pour l'annulation. */
-  | { op: 'delete_questions'; ids: string[]; removed?: Array<Record<string, unknown>> };
+  /**
+   * Questions mises à la corbeille (les réponses reçues sont gardées) ; `removed` gardé pour l'annulation. AGENT-03 :
+   * `whole` pour le quiz entier, `trash` l'entrée de corbeille, `log` la ligne d'Historique qui la rétablit.
+   */
+  | {
+      op: 'delete_questions';
+      ids: string[];
+      whole?: boolean;
+      removed?: Array<Record<string, unknown>>;
+      trash?: string;
+      log?: number;
+    };
 
 export const DELETE_TOOLS: ReadonlySet<string> = new Set([
   'delete_steps',
@@ -156,7 +166,7 @@ export function planDelete(tool: string, input: Record<string, unknown>, snap: E
       return done(
         tool,
         list.length,
-        { op: 'delete_questions', ids: list.map((q) => q.id) },
+        { op: 'delete_questions', ids: list.map((q) => q.id), whole: true },
         { kind: 'delete_quiz', count: list.length, items: [] },
         list.map((q, k) => ({
           field: 'deletedQuestion',

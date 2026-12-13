@@ -78,7 +78,7 @@ describe('suppressions de classe C (C1)', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.edit).toMatchObject({ tool: 'delete_quiz', part: 'delete', count: 2, changes: [] });
-    expect(r.edit.struct).toEqual({ op: 'delete_questions', ids: ['q1', 'q2'] });
+    expect(r.edit.struct).toEqual({ op: 'delete_questions', ids: ['q1', 'q2'], whole: true });
     expect(r.edit.confirm).toEqual({ kind: 'delete_quiz', count: 2, items: [] });
     expect(r.edit.preview.map((l) => [l.field, l.before, l.bubble])).toEqual([
       ['deletedQuestion', 'Où publier ?', 1],
