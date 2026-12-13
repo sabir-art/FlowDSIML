@@ -775,7 +775,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(
       (await d.locator('.shd-banner').getAttribute('role')) === 'status' &&
         (await d.locator('.shd-banner span').textContent()) === 'Publiez la démo pour activer le lien.' &&
-        (await d.locator('.shd-banner').getByRole('button', { name: 'Publier' }).count()) === 1,
+        // PUB-02 §2 (8665a118) : la vue Statistiques ne publie pas sur place, « Publier » est un lien vers ?publier=1
+        (await d.locator('.shd-banner').getByRole('link', { name: 'Publier' }).count()) === 1,
       'non publiée : bandeau « Publiez la démo pour activer le lien. » + « Publier »',
     );
     ok(
@@ -805,7 +806,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok((await d.locator('.shl-access').count()) === 1, 'non publiée : l’accès se règle déjà');
     await shot(page, 'partager-nonpubliee');
     await axe(page, 'Non publiée');
-    await d.locator('.shd-banner').getByRole('button', { name: 'Publier' }).click();
+    await d.locator('.shd-banner').getByRole('link', { name: 'Publier' }).click();
     await page.waitForFunction((id) => location.hash.startsWith(`#/demos/${id}/edit`), DEMO);
     ok(true, '« Publier » du bandeau mène à la publication, dans l’éditeur');
     await page.context().close();
