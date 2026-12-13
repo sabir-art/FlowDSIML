@@ -11,6 +11,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
+import { useExtensionCardShown } from '../../components/ExtensionCard';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EXTENSION_URL } from '../../lib/env';
 import { offerInstall } from '../extension/extension';
@@ -158,6 +159,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const toast = useToast();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
+  const extCardShown = useExtensionCardShown();
   const { current, can } = useWorkspace();
   const publicPage = usePublicPageList(current?.id);
   const ws = current!;
@@ -678,7 +680,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             )}
             {/* §10 : tant que l'extension publiée n'a pas été détectée, un bouton secondaire mène à la
                 page Extension ; « Nouvelle démo » reste le seul primaire */}
+            {/* EXT-CARD-01 (recette 32b06e12) : pas de bouton tant que la ligne de la barre invite déjà à installer */}
             {!sandbox &&
+              !extCardShown &&
               offerInstall({ storeUrl: EXTENSION_URL, seenAt: profile?.extension_seen_at, editable }) && (
                 <Link className="fd-btn demos-ext" to="/extension" aria-label={t('demos.installExtension')}>
                   <Puzzle aria-hidden="true" />
