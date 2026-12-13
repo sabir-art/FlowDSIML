@@ -5,6 +5,7 @@
 // Déployée sans vérification JWT (visiteurs anonymes). CORS : toute origine, sans identifiants.
 import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
+import { signingKeys } from '../_shared/signingSecret.ts';
 import { openCenter, type CenterGate } from './logic.ts';
 
 const RATE_WINDOW_MS = 60_000;
@@ -29,10 +30,7 @@ function rateLimited(ip: string): boolean {
 let hmacKey: Promise<CryptoKey> | null = null;
 function key(): Promise<CryptoKey> {
   hmacKey ??= crypto.subtle
-    .digest(
-      'SHA-256',
-      new TextEncoder().encode(`open-center|rate|${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`),
-    )
+    .digest('SHA-256', new TextEncoder().encode(`open-center|rate|${signingKeys().sign}`))
     .then((raw) => crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']));
   return hmacKey;
 }
