@@ -2659,3 +2659,29 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   service), ancien lien accepté pendant la transition puis refusé après la date, transition sans date, aucun secret.
 - `docs/tech/deploiement.md` : modification refusée par les permissions de la session (fichier réservé au chef). La
   marche à suivre du propriétaire est transmise au chef pour qu'il l'y ajoute.
+
+## 13/12 · AGENT-03, rétablir pendant 30 jours (spec agent-03-retablir-suppressions.md, accord du chef sur le plan)
+
+- Serveur : corbeilles `quiz_trash` et `voice_trash`, `restore_ref` sur `demo_agent_log`, `restore_agent_action`
+  (seul chemin de rétablissement, aussi pour « Annuler » pendant la session quand la ligne d'Historique existe).
+  Une question retirée du milieu du quiz reprend sa place ; un quiz entier recréé entre-temps : ajouté à la fin.
+- `trash_voice` garde la voix sans la retirer (accepté par le chef) ; le retrait reste fait par l'assistant. Deux
+  garanties, testées en e2e (`agent-03`) :
+  - corbeille refusée : la voix n'est pas retirée et rien n'est noté (ligne « Échouée ») ;
+  - voix gardée mais retrait non enregistré : aucune ligne d'Historique, donc ni ligne trompeuse ni « Rétablir ». Si
+    « Réessayer » enregistre plus tard le retrait, il n'aura pas de ligne : l'entrée de corbeille, jamais proposée, est
+    purgée à 30 jours. Choix assumé : une suppression sans ligne plutôt qu'une ligne fausse.
+  - En plus, l'Historique ne propose pas « Rétablir » quand la même voix est déjà en place (« Annuler » pendant la
+    session).
+- Voix off sur plusieurs étapes (`delete_voice`, `generate_voice` qui remplace) : une ligne d'Historique par étape,
+  chacune rétablissable seule. `generate_voice` : si l'ancienne voix n'a pas pu être gardée, la génération reste
+  appliquée (déjà décomptée), sans « Rétablir ».
+- `delete_quiz` est noté « quiz entier » (`whole`), d'où « Quiz rétabli. » et l'accord « Rétabli par vous ».
+- Clés de texte : celles de la spec §4, avec `history.notice.voice`, `history.notice.quiz` et
+  `history.notice.restoreQuiz` à la place de `voice.deletedNotice`, `quiz.deletedNotice` et `quiz.restore` (proposées),
+  et `history.restoredOnBy` (« Rétablie le … ») quand une autre personne a rétabli. `history.restoreFailed` pour une
+  panne sans raison connue.
+- `VOICE_FILE_MISSING` : texte de la spec du 13/12 ; découvert au clic seulement (le serveur ne l'expose pas à
+  l'affichage), puis bouton désactivé avec la raison. Rappel de l'outil Voix off : sans lien « Aller à l'étape »
+  (l'étape est déjà ouverte).
+- Garde des étapes supprimées : 3 exceptions motivées (`trash_voice`, `step_number`, `restore_agent_action`).
