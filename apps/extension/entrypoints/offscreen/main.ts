@@ -1,6 +1,15 @@
 import { browser } from 'wxt/browser';
 import { AUDIO_BPS, WEBCAM_BPS, pickCamMime, pickMime, type Mark, type Zone } from '@/lib/video';
-import { RATE_CHECK_MS, nextTier, ratePlan, type RatePlan } from '@/lib/videoRate';
+import {
+  MEASURE_MIN_MS,
+  RATE_CHECK_MS,
+  applyImage,
+  nextImageStep,
+  nextTier,
+  ratePlan,
+  type ImageState,
+  type RatePlan,
+} from '@/lib/videoRate';
 import { joinWebm } from '@/lib/webmJoin';
 import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } from '@/lib/videoMasks';
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
@@ -76,6 +85,13 @@ let outStream: MediaStream | null = null;
 let plan: RatePlan | null = null;
 let bps = 0;
 let rateTimer: ReturnType<typeof setInterval> | undefined;
+/** Lot 5 : image de la piste de l'onglet (i/s, échelle), sa taille d'origine, et la dernière mesure du débit. */
+let img: ImageState | null = null;
+let imgSize = { w: 0, h: 0 };
+let imageSteps: string[] = [];
+let measure = { bytes: 0, at: 0 };
+/** Banc (build e2e) : le faux flux suit l'état d'image, une toile ne réagissant pas à applyConstraints. */
+let fakeImage: ((i: ImageState) => void) | null = null;
 /** Changement de palier en cours (l'ancien enregistreur s'arrête). */
 let switching: Promise<void> | null = null;
 /** Temps enregistré, pauses exclues (même base que les horodatages de MediaRecorder). */
@@ -167,7 +183,15 @@ function fakeTabStream(audio: boolean, size?: Size | null, noisy = false): Media
     }
   };
   draw();
-  setInterval(draw, 100);
+  let tick = setInterval(draw, 100);
+  const w0 = c.width;
+  const h0 = c.height;
+  fakeImage = (i) => {
+    clearInterval(tick);
+    tick = setInterval(draw, 1000 / Math.min(10, i.fps));
+    c.width = Math.round(w0 * i.scale);
+    c.height = Math.round(h0 * i.scale);
+  };
   const s = c.captureStream(10);
   // Son de l'onglet du banc : une note qui sonne par moments
   if (audio) {
@@ -204,8 +228,10 @@ function checkRate() {
   const r = recorder;
   if (!r || r.state !== 'recording' || !plan || switching) return;
   const used = segments.reduce((n, s) => n + s.chunks.reduce((k, c) => k + c.size, 0), 0);
-  const next = nextTier(plan, bps, used, recClock());
-  if (next >= bps) return;
+  const now = recClock();
+  const next = nextTier(plan, bps, used, now);
+  if (next >= bps) return checkImage(used, now);
+  measure = { bytes: used, at: now };
   startSegment(next);
   switching = new Promise<void>((res) => {
     r.onstop = () => res();
@@ -213,6 +239,24 @@ function checkRate() {
   }).then(() => {
     switching = null;
   });
+}
+
+/**
+ * Lot 5 : au plancher du débit, projection sur le débit réellement produit ; s'il dépasse le budget, une marche
+ * d'image (i/s d'abord, résolution ensuite) sur la piste de l'onglet, sans nouveau morceau.
+ */
+function checkImage(used: number, now: number) {
+  if (!plan || !img || bps > plan.tiers[plan.tiers.length - 1]!) return;
+  if (now - measure.at < MEASURE_MIN_MS) return;
+  const measured = ((used - measure.bytes) * 8) / ((now - measure.at) / 1000);
+  measure = { bytes: used, at: now };
+  const step = nextImageStep(plan, img, used, now, measured);
+  if (!step) return;
+  img = { ...img, ...step };
+  imageSteps.push('fps' in step ? `${step.fps} i/s` : `×${step.scale}`);
+  const track = outStream?.getVideoTracks()[0];
+  if (track) void applyImage(track, img, imgSize).catch(() => undefined);
+  fakeImage?.(img);
 }
 
 async function start(m: Start) {
@@ -306,7 +350,12 @@ async function start(m: Start) {
   mime = pickMime((t) => MediaRecorder.isTypeSupported(t));
   // §4 : base selon la hauteur réelle de l'image de l'onglet
   const scale = import.meta.env.WXT_E2E === '1' ? (m.rateScale ?? 1) : 1;
-  plan = ratePlan(tab.getVideoTracks()[0]?.getSettings().height ?? m.size?.h ?? null, scale);
+  const set = tab.getVideoTracks()[0]?.getSettings() ?? {};
+  plan = ratePlan(set.height ?? m.size?.h ?? null, scale);
+  imgSize = { w: set.width ?? m.size?.w ?? 0, h: set.height ?? m.size?.h ?? 0 };
+  img = { fps: Math.min(30, Math.round(set.frameRate ?? 30)), scale: 1, height: imgSize.h };
+  imageSteps = [];
+  measure = { bytes: 0, at: 0 };
   clockAcc = 0;
   clockSince = performance.now();
   // Même départ pour la vidéo et la webcam : la bulle suit la vidéo à la lecture
@@ -370,7 +419,10 @@ async function stop(durationMs: number, blurredZones: number) {
   }
   const segs = segments.length;
   const rates = segments.map((s) => s.bps);
+  const steps = imageSteps;
   segments = [];
+  img = null;
+  fakeImage = null;
   const webcam = camChunks.length ? new Blob(camChunks, { type: camMime.split(';')[0] }) : null;
   await videoStore.put({
     id: 'current',
@@ -388,6 +440,7 @@ async function stop(durationMs: number, blurredZones: number) {
     masks: [...masks.values()].filter((x) => x.frames.length),
     webcam,
     rates,
+    imageSteps: steps,
     ...meta,
   });
   return { ok: true, bytes: blob.size + (webcam?.size ?? 0), segments: segs };

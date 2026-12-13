@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AUDIO_BPS, MAX_BYTES } from './video';
 import {
   BASE_BPS,
@@ -8,7 +8,10 @@ import {
   RATE_CHECK_MS,
   baseBps,
   knownDurationBps,
+  applyImage,
+  nextImageStep,
   nextTier,
+  projectedBytes,
   ratePlan,
   rateTiers,
   type RatePlan,
@@ -77,5 +80,49 @@ describe('débit vidéo adaptatif (VIDEO-ZOOM-01 §4, option B)', () => {
     expect(p.maxMs).toBe(30_000);
     expect(p.budgetBytes).toBe(Math.floor(RATE_BUDGET_BYTES / 20));
     expect(ratePlan(1080, 0.5).maxMs).toBe(600_000);
+  });
+});
+
+describe('dernier recours : images par seconde, puis résolution (lot 5)', () => {
+  const plan = ratePlan(1080);
+  const img = { fps: 30, scale: 1, height: 1080 };
+  // 3,3 Mb/s produits au plancher (contenu très animé), à 2 min : 50 Mo dépassés à 10 min
+  const hot = 3_300_000;
+  const used = (hot / 8) * 120;
+
+  it('rien tant que la projection sur le débit produit tient', () => {
+    expect(nextImageStep(plan, img, 10_000_000, 120_000, 300_000)).toBeNull();
+  });
+
+  it('images par seconde d’abord, une marche à la fois, sans remonter', () => {
+    expect(nextImageStep(plan, img, used, 120_000, hot)).toEqual({ fps: 20 });
+    expect(nextImageStep(plan, { ...img, fps: 20 }, used, 120_000, hot)).toEqual({ fps: 15 });
+    expect(nextImageStep(plan, { ...img, fps: 10 }, used, 120_000, hot)).toEqual({ fps: 5 });
+    // Piste à 12 i/s au départ : la marche suivante est la première en dessous
+    expect(nextImageStep(plan, { ...img, fps: 12 }, used, 120_000, hot)).toEqual({ fps: 10 });
+  });
+
+  it('résolution en dernier recours, jamais sous 540 px de haut', () => {
+    expect(nextImageStep(plan, { ...img, fps: 5 }, used, 120_000, hot)).toEqual({ scale: 0.75 });
+    expect(nextImageStep(plan, { ...img, fps: 5, scale: 0.75 }, used, 120_000, hot)).toEqual({ scale: 0.5 });
+    expect(nextImageStep(plan, { ...img, fps: 5, scale: 0.5 }, used, 120_000, hot)).toBeNull();
+    // 720 p : 0,75 donne 540 px, 0,5 en donnerait 360 : on s'arrête à 0,75
+    const p720 = { fps: 5, scale: 0.75, height: 720 };
+    expect(nextImageStep(plan, { ...p720, scale: 1 }, used, 120_000, hot)).toEqual({ scale: 0.75 });
+    expect(nextImageStep(plan, p720, used, 120_000, hot)).toBeNull();
+  });
+
+  it('projection : octets produits plus le débit mesuré jusqu’à 10 min', () => {
+    expect(projectedBytes(plan, 1000, 600_000 - 8000, 8000)).toBe(1000 + 8000);
+  });
+
+  it('applyImage règle la vraie piste : frameRate.max, puis largeur et hauteur au plus', async () => {
+    const applyConstraints = vi.fn<(c: MediaTrackConstraints) => Promise<void>>(() => Promise.resolve());
+    await applyImage({ applyConstraints }, { fps: 15, scale: 1, height: 1080 }, { w: 1920, h: 1080 });
+    await applyImage({ applyConstraints }, { fps: 5, scale: 0.5, height: 1080 }, { w: 1920, h: 1080 });
+    expect(applyConstraints.mock.calls).toEqual([
+      [{ frameRate: { max: 15 }, width: { max: 1920 }, height: { max: 1080 } }],
+      [{ frameRate: { max: 5 }, width: { max: 960 }, height: { max: 540 } }],
+    ]);
   });
 });
