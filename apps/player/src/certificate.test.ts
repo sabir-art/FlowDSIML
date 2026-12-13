@@ -35,4 +35,16 @@ describe('attestation de suivi : langue du PDF', () => {
     expect(opts.lang).toBe('fr-FR');
     expect(opts.title).toBe('Attestation de suivi · Agenda partagé');
   });
+
+  it('ATT-01 §2 bis : toutes les pages de l’attestation sont rendues (formation de 30 modules)', async () => {
+    renderPdf.mockClear();
+    URL.createObjectURL = () => 'blob:attestation';
+    URL.revokeObjectURL = () => undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const modules = Array.from({ length: 30 }, (_, i) => ({ title: `Module ${i + 1}`, best: null }));
+    await downloadCertificate({ ...info, modules } as Parameters<typeof downloadCertificate>[0], null);
+    const pages = renderPdf.mock.calls[0]![0] as Array<{ kind: string }>;
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.every((p) => p.kind === 'certificate')).toBe(true);
+  });
 });

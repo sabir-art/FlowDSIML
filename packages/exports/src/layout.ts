@@ -2,7 +2,7 @@
  * L15-06 : mise en page des PDF en blocs positionnés (millimètres). Le même plan sert au rendu
  * jsPDF et à l'aperçu de la modale : le nombre de pages affiché est donc exact.
  */
-import { intlLocale } from '@flowdsiml/core';
+import { formatDateWith } from '@flowdsiml/core';
 import type { ExportDemo, ExportStep } from './model';
 
 export type Weight = 'regular' | 'bold' | 'extrabold';
@@ -640,23 +640,32 @@ export interface CertificateData {
   certificateId: string;
 }
 
-// Attestation écrite en français (non traduite, dettes.md) : la date suit la langue de son texte
+// ATT-01 : attestation en français (D5) ; dates en forme longue, au fuseau de Paris (« 17 novembre 2026 », « 1er »)
 const frDate = (iso: string) =>
-  new Intl.DateTimeFormat(intlLocale('fr'), {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'Europe/Paris',
-  }).format(new Date(iso));
+  formatDateWith(
+    'fr-FR',
+    { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' },
+    new Date(iso),
+  );
 
-export function planCertificate(c: CertificateData, m: Measure): Page {
+/**
+ * ATT-01 §2 bis : autant de pages que nécessaire. Page 1 : en-tête, bandeau, titre, phrase, puis le tableau.
+ * Pages suivantes : rappel « Attestation de suivi · {apprenant} (suite) » et en-tête du tableau répété, tous deux
+ * en décor (jamais lus en double). Dernière page seulement : signature, date de génération, numéro, mention légale
+ * et pied. Aucune ligne de module coupée ; au moins 2 lignes du tableau avec la signature. « Page n / N » partout.
+ */
+export function planCertificate(c: CertificateData, m: Measure): Page[] {
   const W = 210;
   const H = 297;
   const x = 22;
   const w = W - 2 * x;
-  const b: Block[] = [];
-  b.push({ t: 'logo', x, y: 22, size: 10, initials: initialsOf(c.workspace), color: '#12161B' });
-  b.push({
+  const R = 'regular' as const;
+  const B = 'bold' as const;
+
+  // ----- Page 1 : en-tête, bandeau, titre, phrase -----
+  const head: Block[] = [];
+  head.push({ t: 'logo', x, y: 22, size: 10, initials: initialsOf(c.workspace), color: '#12161B' });
+  head.push({
     t: 'text',
     x: x + 13,
     y: 22.4,
@@ -666,7 +675,7 @@ export function planCertificate(c: CertificateData, m: Measure): Page {
     color: INK,
     lh: LH,
   });
-  b.push({
+  head.push({
     t: 'text',
     x: x + 13,
     y: 27.6,
@@ -676,12 +685,12 @@ export function planCertificate(c: CertificateData, m: Measure): Page {
     color: MUTED,
     lh: LH,
   });
-  b.push({ t: 'line', x1: x, y1: 36, x2: W - x, y2: 36, color: '#12161B', lw: 0.7 });
+  head.push({ t: 'line', x1: x, y1: 36, x2: W - x, y2: 36, color: '#12161B', lw: 0.7 });
   const kind = 'ATTESTATION DE SUIVI · NON CERTIFIANTE';
   const kw = m.width(kind, 8, 'bold') + 8;
-  b.push({ t: 'rect', x, y: 43, w: kw, h: 6.5, stroke: '#12161B', lw: 0.3, r: 3.2 });
-  b.push({ t: 'text', x: x + 4, y: 44.5, lines: [kind], size: 8, weight: 'bold', color: INK, lh: LH });
-  b.push({
+  head.push({ t: 'rect', x, y: 43, w: kw, h: 6.5, stroke: '#12161B', lw: 0.3, r: 3.2 });
+  head.push({ t: 'text', x: x + 4, y: 44.5, lines: [kind], size: 8, weight: 'bold', color: INK, lh: LH });
+  head.push({
     t: 'text',
     x,
     y: 56,
@@ -692,8 +701,6 @@ export function planCertificate(c: CertificateData, m: Measure): Page {
     lh: 1.15,
     role: 'h1',
   });
-  const R = 'regular' as const;
-  const B = 'bold' as const;
   const parts = [
     { text: `${c.workspace} atteste que `, weight: R },
     { text: c.learner, weight: B },
@@ -709,127 +716,199 @@ export function planCertificate(c: CertificateData, m: Measure): Page {
       : []),
   ];
   const sl = wrapRich(parts, 11, w, m);
-  b.push({ t: 'rich', x, y: 70, lines: sl, size: 11, color: INK, lh: 1.6, role: 'p' });
-  let y = 70 + sl.length * 11 * PT * 1.6 + 8;
-  b.push({ t: 'text', x, y, lines: ['Module'], size: 8.5, weight: 'bold', color: MUTED, lh: LH });
-  b.push({
-    t: 'text',
-    x: x + w * 0.62,
-    y,
-    lines: ['Statut'],
-    size: 8.5,
-    weight: 'bold',
-    color: MUTED,
-    lh: LH,
-  });
-  b.push({
-    t: 'text',
-    x: W - x,
-    y,
-    lines: ['Quiz'],
-    size: 8.5,
-    weight: 'bold',
-    color: MUTED,
-    align: 'right',
-    lh: LH,
-  });
-  y += 5.5;
-  b.push({ t: 'line', x1: x, y1: y, x2: W - x, y2: y, color: '#12161B', lw: 0.35 });
-  y += 2.5;
-  c.modules.forEach((mod, i) => {
-    const ml = m.split(`${i + 1} · ${mod.title}`, 10, 'regular', w * 0.58);
-    b.push({ t: 'text', x, y, lines: ml, size: 10, weight: 'regular', color: INK, lh: LH });
-    b.push({
+  head.push({ t: 'rich', x, y: 70, lines: sl, size: 11, color: INK, lh: 1.6, role: 'p' });
+
+  // ----- En-tête du tableau (page 1, puis répété en décor) -----
+  const tableHead = (y: number, decor: boolean): Block[] => [
+    { t: 'text', x, y, lines: ['Module'], size: 8.5, weight: 'bold', color: MUTED, lh: LH, decor },
+    {
       t: 'text',
       x: x + w * 0.62,
       y,
-      lines: ['Validé'],
-      size: 10,
-      weight: 'regular',
-      color: INK,
+      lines: ['Statut'],
+      size: 8.5,
+      weight: 'bold',
+      color: MUTED,
       lh: LH,
-    });
-    b.push({
+      decor,
+    },
+    {
       t: 'text',
       x: W - x,
       y,
-      lines: [mod.best === null ? '—' : `${mod.best}\u00a0%`],
-      size: 10,
-      weight: 'regular',
-      color: INK,
+      lines: ['Quiz'],
+      size: 8.5,
+      weight: 'bold',
+      color: MUTED,
       align: 'right',
       lh: LH,
-    });
-    y += textH(ml.length, 10) + 3;
-    b.push({ t: 'line', x1: x, y1: y - 1.5, x2: W - x, y2: y - 1.5, color: RULE, lw: 0.25 });
-  });
-  y += 12;
-  b.push({
-    t: 'text',
-    x,
-    y,
-    lines: [`Pour ${c.workspace}`],
-    size: 9,
-    weight: 'regular',
-    color: MUTED,
-    lh: LH,
-  });
-  b.push({ t: 'line', x1: x, y1: y + 16, x2: x + w / 2 - 8, y2: y + 16, color: '#9AA5B1', lw: 0.3 });
-  b.push({
-    t: 'text',
-    x: x + w / 2 + 8,
-    y,
-    lines: [`Document généré le ${frDate(c.generatedAt)}`],
-    size: 9,
-    weight: 'regular',
-    color: MUTED,
-    lh: LH,
-  });
-  b.push({
-    t: 'text',
-    x: x + w / 2 + 8,
-    y: y + 5,
-    lines: [`Attestation n° ${c.certificateId}`],
-    size: 9,
-    weight: 'regular',
-    color: MUTED,
-    lh: LH,
+      decor,
+    },
+    { t: 'line', x1: x, y1: y + 5.5, x2: W - x, y2: y + 5.5, color: '#12161B', lw: 0.35 },
+  ];
+  const firstHead = 70 + sl.length * 11 * PT * 1.6 + 8;
+  const firstRows = firstHead + 8;
+  const nextHead = 26;
+  const nextRows = nextHead + 8;
+
+  // ----- Lignes du tableau et coupure des pages -----
+  const rows = c.modules.map((mod, i) => {
+    const ml = m.split(`${i + 1} · ${mod.title}`, 10, 'regular', w * 0.58);
+    return { mod, ml, h: textH(ml.length, 10) + 3 };
   });
   const note =
     'Attestation de suivi, non certifiante. Elle indique que les modules ont été suivis et validés en ligne ; elle ne vaut ni diplôme, ni certification, ni habilitation.';
   const nl = m.split(note, 9, 'regular', w - 8);
   const nh = textH(nl.length, 9) + 6;
-  b.push({ t: 'rect', x, y: H - 30 - nh, w, h: nh, stroke: '#12161B', lw: 0.3, r: 1.5 });
-  b.push({
-    t: 'text',
-    x: x + 4,
-    y: H - 30 - nh + 3,
-    lines: nl,
-    size: 9,
-    weight: 'regular',
-    color: INK,
-    lh: LH,
+  const noteTop = H - 30 - nh;
+  /** Bas des lignes : au-dessus de la pagination, ou de la signature (≈ 30 mm) et de la mention sur la dernière page. */
+  const bottom = H - 24;
+  const lastBottom = noteTop - 12 - 22;
+  const startOf = (p: number) => (p === 0 ? firstRows : nextRows);
+  const pages: number[][] = [[]];
+  let y = firstRows;
+  rows.forEach((r, i) => {
+    const cur = pages[pages.length - 1]!;
+    if (cur.length && y + r.h > bottom) {
+      pages.push([]);
+      y = nextRows;
+    }
+    pages[pages.length - 1]!.push(i);
+    y += r.h;
   });
-  b.push({
-    t: 'text',
-    x,
-    y: H - 16,
-    lines: [`${c.workspace} · centre de formation`],
-    size: 8,
-    weight: 'regular',
-    color: MUTED,
-    lh: LH,
+  // Dernière page : les lignes qui débordent sur la signature passent sur une page de plus
+  const endOf = (p: number) => pages[p]!.reduce((s, i) => s + rows[i]!.h, startOf(p));
+  if (endOf(pages.length - 1) > lastBottom) {
+    const last = pages[pages.length - 1]!;
+    const keep: number[] = [];
+    let yy = startOf(pages.length - 1);
+    for (const i of last) {
+      if (yy + rows[i]!.h > lastBottom) break;
+      keep.push(i);
+      yy += rows[i]!.h;
+    }
+    pages[pages.length - 1] = keep;
+    pages.push(last.slice(keep.length));
+  }
+  // Jamais la signature seule : au moins 2 lignes (ou toutes s'il y en a moins) sur la dernière page
+  const minLast = Math.min(2, rows.length);
+  for (let p = pages.length - 1; p > 0 && pages[p]!.length < minLast && pages[p - 1]!.length > 1;) {
+    pages[p]!.unshift(pages[p - 1]!.pop()!);
+  }
+  if (pages.length > 1 && pages[pages.length - 2]!.length === 0) pages.splice(pages.length - 2, 1);
+  const total = pages.length;
+
+  return pages.map((idx, p) => {
+    const b: Block[] = [];
+    if (p === 0) b.push(...head, ...tableHead(firstHead, false));
+    else {
+      b.push({
+        t: 'text',
+        x,
+        y: 18,
+        lines: [`Attestation de suivi · ${c.learner} (suite)`],
+        size: 9,
+        weight: 'regular',
+        color: MUTED,
+        lh: LH,
+        decor: true,
+      });
+      b.push(...tableHead(nextHead, true));
+    }
+    let yy = startOf(p);
+    for (const i of idx) {
+      const { mod, ml, h } = rows[i]!;
+      b.push({ t: 'text', x, y: yy, lines: ml, size: 10, weight: 'regular', color: INK, lh: LH });
+      b.push({
+        t: 'text',
+        x: x + w * 0.62,
+        y: yy,
+        lines: ['Validé'],
+        size: 10,
+        weight: 'regular',
+        color: INK,
+        lh: LH,
+      });
+      b.push({
+        t: 'text',
+        x: W - x,
+        y: yy,
+        lines: [mod.best === null ? '—' : `${mod.best}\u00a0%`],
+        size: 10,
+        weight: 'regular',
+        color: INK,
+        align: 'right',
+        lh: LH,
+      });
+      yy += h;
+      b.push({ t: 'line', x1: x, y1: yy - 1.5, x2: W - x, y2: yy - 1.5, color: RULE, lw: 0.25 });
+    }
+    if (p === total - 1) {
+      yy += 12;
+      b.push({
+        t: 'text',
+        x,
+        y: yy,
+        lines: [`Pour ${c.workspace}`],
+        size: 9,
+        weight: 'regular',
+        color: MUTED,
+        lh: LH,
+      });
+      b.push({ t: 'line', x1: x, y1: yy + 16, x2: x + w / 2 - 8, y2: yy + 16, color: '#9AA5B1', lw: 0.3 });
+      b.push({
+        t: 'text',
+        x: x + w / 2 + 8,
+        y: yy,
+        lines: [`Document généré le ${frDate(c.generatedAt)}`],
+        size: 9,
+        weight: 'regular',
+        color: MUTED,
+        lh: LH,
+      });
+      b.push({
+        t: 'text',
+        x: x + w / 2 + 8,
+        y: yy + 5,
+        lines: [`Attestation n° ${c.certificateId}`],
+        size: 9,
+        weight: 'regular',
+        color: MUTED,
+        lh: LH,
+      });
+      b.push({ t: 'rect', x, y: noteTop, w, h: nh, stroke: '#12161B', lw: 0.3, r: 1.5 });
+      b.push({
+        t: 'text',
+        x: x + 4,
+        y: noteTop + 3,
+        lines: nl,
+        size: 9,
+        weight: 'regular',
+        color: INK,
+        lh: LH,
+      });
+      b.push({
+        t: 'text',
+        x,
+        y: H - 16,
+        lines: [`${c.workspace} · centre de formation`],
+        size: 8,
+        weight: 'regular',
+        color: MUTED,
+        lh: LH,
+      });
+    }
+    b.push({
+      t: 'text',
+      x: W - x,
+      y: H - 16,
+      lines: [`Page ${p + 1} / ${total}`],
+      size: 8,
+      weight: 'regular',
+      color: MUTED,
+      align: 'right',
+      lh: LH,
+    });
+    return { kind: 'certificate' as const, label: 'Attestation de suivi', blocks: b };
   });
-  b.push({
-    t: 'text',
-    x: W - x,
-    y: H - 16,
-    lines: ['Page 1 / 1'],
-    size: 8,
-    weight: 'regular',
-    color: MUTED,
-    align: 'right',
-    lh: LH,
-  });
-  return { kind: 'certificate', label: 'Attestation de suivi', blocks: b };
 }
