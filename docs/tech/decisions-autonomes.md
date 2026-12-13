@@ -2520,3 +2520,29 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   invitation_statut (ils ne portent pas sur les places) ; database.test : invitations envoyées en Pro, espace repassé
   en Free avant l'acceptation de carol (offre baissée après l'envoi, PLAN-01 §1.4), assertion « limite de membres du
   plan Free » gardée.
+
+## 13/12 · PLAN-01, partie client (spec plan-01-limites.md 6289263a, branche UX)
+
+- `database.ts` : entrée `workspace_delete_summary` au format de `supabase gen types` (comme 0fd7a34f), check-db-types
+  à 0 écart (accord du chef). À régénérer dès qu'une pile locale est disponible.
+- Textes en français seulement (D5) ; e2e `plan-01` en français, 1 440 et 390 px, clair et sombre (part 1).
+- Équipe : le compteur dit les places (membres + invitations en attente, expirées exclues, calculé sur la liste
+  chargée) ; « Inviter » en `aria-disabled`, décrit par la phrase « l’espace est complet… » ; un clic y place le focus.
+  Retrait d'un membre ou d'une invitation quand l'espace était complet : toast + « 1 place libérée. ».
+- Fenêtre d'invitation : « Il reste n places. » se met à jour à chaque adresse (« Il reste 0 place. » quand les
+  adresses remplissent exactement les places) ; refus `PLAN_LIMIT:members` à l'envoi : alerte, fenêtre ouverte, rien
+  envoyé. Aide du rôle sous la liste (P2-3, `aria-describedby`) ; les descriptions dans la liste restent, avec les
+  mêmes textes (une seule source, `members.roleHelp`).
+- Personne invitée : `PLAN_LIMIT:members` à l'acceptation remplace le message générique par le texte du §1.4.
+- Publication : `workspace_usage` lu à l'ouverture, pour une démo pas encore publiée ; les cases ne sont pas rendues
+  (le `fieldset` en `display: grid` ignorait `hidden`). « Voir l’utilisation » souligné dans l'alerte (axe).
+- Utilisation : jauge Membres sur les places ; nouvelles clés `usage.effect.storage` et `usage.effect.tts` (date longue
+  de `renewsOn`), la spec §3 ne visant que cette page : les fenêtres de quota (médiathèque, voix) gardent
+  `usage.blocked.*`, media.e2e et voix-sous-titres-ia.e2e sont donc inchangés.
+- Supprimer l'espace : `workspace_delete_summary` ; « membres perdront l’accès » compte les autres membres (sans la
+  personne qui supprime).
+- e2e existants adaptés (accord du chef, textes remplacés par la spec, vérification identique) : l48a-navigation
+  (effet du stockage plein) et members (« Il reste n places. »).
+- Faux Supabase : refus `PLAN_LIMIT:members` à l'insertion d'invitations au-delà des places, `invitations` dans
+  `workspace_usage`, `workspace_delete_summary`, `accept_invitation` (refus si l'espace est complet). Les 13 e2e qui
+  invitent restent sous la limite (verts).
