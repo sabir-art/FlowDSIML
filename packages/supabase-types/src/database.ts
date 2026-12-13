@@ -5232,6 +5232,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      workspace_delete_summary: { Args: { p_workspace: string }; Returns: Json };
       workspace_kpis: { Args: { p_from: string; p_to?: string; p_workspace: string }; Returns: Json };
       workspace_leads: {
         Args: {
