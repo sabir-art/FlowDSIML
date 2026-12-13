@@ -82,11 +82,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(labels.at(-1) === 'Assistance IA', 'L48-A : rubrique dans « Contenu », après Glossaire et Étiquettes');
   const sw = page.getByRole('switch', { name: 'Activer l’Assistance IA' });
   ok(!(await sw.isChecked()), 'L30-01 : désactivée par défaut');
+  const notice = await page.locator('.ai-notice').textContent();
   ok(
-    /envoyés au fournisseur d’IA de TutoClick \(Anthropic\)/.test(
-      await page.locator('.ai-notice').textContent(),
-    ),
-    'L30-01 : bandeau de confidentialité visible',
+    /envoyés au fournisseur d’IA de TutoClick pour/.test(notice) && !/Anthropic/.test(notice),
+    'L30-01 : bandeau de confidentialité visible, sans nom de fournisseur (audit de conformité du 12/12)',
   );
   await shot('l30-01-desactive');
   await sw.click();
