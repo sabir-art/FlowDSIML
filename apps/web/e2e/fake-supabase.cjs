@@ -966,6 +966,16 @@ async function install(page, state = seed()) {
         case 'get_invitation':
           return json(route, 200, state.invitation ? [state.invitation] : []);
         // INVITE-01 : état du lien (state.inviteStatus[jeton]), sinon déduit de state.invitation
+        // PLAN-01 §1.4 : acceptation ; espace complet (offre baissée) : refus, l'invitation n'est pas consommée
+        case 'accept_invitation': {
+          const ws = state.invitation?.workspace_id ?? t.workspaces[0].id;
+          const w = t.workspaces.find((x) => x.id === ws);
+          const limit = t.plans.find((x) => x.code === w?.plan_code)?.limits?.members;
+          const n = t.members.filter((m) => m.workspace_id === ws).length;
+          if (limit != null && n >= limit)
+            return json(route, 400, { code: 'P0001', message: 'PLAN_LIMIT:members' });
+          return json(route, 200, ws);
+        }
         case 'invitation_status': {
           const given = state.inviteStatus?.[a.p_token];
           if (given) return json(route, 200, given);
@@ -1190,6 +1200,18 @@ async function install(page, state = seed()) {
           if (a.p_features) Object.assign(ai.features, a.p_features);
           return json(route, 200, ai);
         }
+        case 'workspace_delete_summary': {
+          // PLAN-01 §4 : compteurs de « Supprimer l'espace » (propriétaires seulement)
+          const ws = a.p_workspace;
+          const live = t.demos.filter((d) => d.workspace_id === ws && !d.deleted_at);
+          return json(route, 200, {
+            demos: live.length,
+            leads: (t.leads || []).filter((x) => x.workspace_id === ws).length,
+            members: t.members.filter((m) => m.workspace_id === ws).length,
+            learners: (t.learners || []).filter((x) => x.workspace_id === ws).length,
+            media: (t.media_files || []).filter((x) => x.workspace_id === ws).length,
+          });
+        }
         case 'workspace_usage': {
           // Calculé depuis l'espace demandé (plan, démos, membres), comme la RPC réelle
           const w = t.workspaces.find((x) => x.id === a.p_workspace) || t.workspaces[0];
@@ -1201,6 +1223,13 @@ async function install(page, state = seed()) {
             published_demos: live.filter((d) => d.status === 'published').length,
             demos: live.length,
             members: t.members.filter((m) => m.workspace_id === w.id).length,
+            // PLAN-01 : invitations en attente (ni acceptées ni expirées)
+            invitations: t.invitations.filter(
+              (i) =>
+                i.workspace_id === w.id &&
+                !i.accepted_at &&
+                (!i.expires_at || new Date(i.expires_at).getTime() > Date.now()),
+            ).length,
             // L48-A §6 : octets par type (state.storageUsage pour un test, sinon rien)
             storage: {
               media:
@@ -2952,6 +2981,24 @@ async function install(page, state = seed()) {
           ...defaults(table),
           ...r,
         }));
+        // PLAN-01 §1 : une place = un membre ou une invitation en attente ; envoi refusé en entier si l'espace
+        // est complet (trigger invitations_seat_check)
+        if (table === 'invitations') {
+          const ws = items[0]?.workspace_id;
+          const w = t.workspaces.find((x) => x.id === ws);
+          const limit = t.plans.find((x) => x.code === w?.plan_code)?.limits?.members;
+          const now = Date.now();
+          const used =
+            t.members.filter((m) => m.workspace_id === ws).length +
+            t.invitations.filter(
+              (i) =>
+                i.workspace_id === ws &&
+                !i.accepted_at &&
+                (!i.expires_at || new Date(i.expires_at).getTime() > now),
+            ).length;
+          if (limit != null && used + items.length > limit)
+            return json(route, 400, { code: 'P0001', message: 'PLAN_LIMIT:members' });
+        }
         // L25-13 : code de page tiré par la base (jamais celui du client)
         if (table === 'share_links')
           for (const it of items) {

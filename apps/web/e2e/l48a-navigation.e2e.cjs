@@ -285,7 +285,11 @@ const MB = 1024 * 1024;
       { 'Limite atteinte': 'framboise', 'Bientôt atteinte': 'orange' },
       'Utilisation :',
     );
-    ok(/Ajout de fichiers bloqué/.test(await storage.innerText()), 'stockage : conséquence écrite');
+    // PLAN-01 §3 (spec 6289263a) : l'effet de la jauge pleine, avec où libérer de la place
+    ok(
+      /Nouveaux imports bloqués\s?: libérez de la place dans la médiathèque\./.test(await storage.innerText()),
+      'stockage : conséquence écrite',
+    );
     ok(
       /Médiathèque 300\sMo · vidéos 160\sMo · voix 40\sMo/.test(await storage.innerText()),
       'détail par type',
