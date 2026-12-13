@@ -7754,7 +7754,8 @@
       "autoplayOff": "non",
       "perStep": "{{s}} s par étape",
       "confirmedByYou": "Confirmée par vous",
-      "linkTo": "« {{label}} » → {{url}}"
+      "linkTo": "« {{label}} » → {{url}}",
+      "restorable": "Rétablissable pendant 30 jours, depuis l’Historique."
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7796,7 +7797,8 @@
       "translate_texts_other": "{{count}} textes traduits {{lang}}",
       "delete_voice": "Voix off supprimée",
       "delete_quiz": "Quiz supprimé",
-      "set_player_settings": "Lecteur réglé"
+      "set_player_settings": "Lecteur réglé",
+      "restore_voice": "Voix off remplacée"
     },
     "note": {
       "NETWORK": {
@@ -7901,8 +7903,8 @@
         "confirm_other": "Supprimer {{count}} étapes",
         "item": "Étape {{n}} · {{text}}",
         "itemBare": "Étape {{n}}",
-        "body_one": "Vous pourrez la rétablir avec « Annuler » pendant 30 jours.",
-        "body_other": "Vous pourrez les rétablir avec « Annuler » pendant 30 jours."
+        "body_one": "Vous pourrez la rétablir pendant 30 jours, depuis l’Historique.",
+        "body_other": "Vous pourrez les rétablir pendant 30 jours, depuis l’Historique."
       },
       "delete_hotspots": {
         "title_one": "Supprimer {{count}} bulle ?",
@@ -7930,7 +7932,9 @@
         "itemBare": "Question {{n}}",
         "body_zero": "Aucune participation au quiz pour l’instant.",
         "body_one": "La participation au quiz déjà reçue est gardée.",
-        "body_other": "Les {{count}} participations au quiz déjà reçues sont gardées."
+        "body_other": "Les {{count}} participations au quiz déjà reçues sont gardées.",
+        "undo_one": "Vous pourrez la rétablir pendant 30 jours, depuis l’Historique.",
+        "undo_other": "Vous pourrez les rétablir pendant 30 jours, depuis l’Historique."
       },
       "unpublish_demo": {
         "title": "Dépublier « {{title}} » ?",
@@ -7999,8 +8003,8 @@
         "confirm_other": "Générer · environ {{d}}",
         "body_one": "Le script actuel de l’étape sera lu.",
         "body_other": "Les scripts actuels des {{count}} étapes seront lus.",
-        "replaced_one": "L’ancien audio d’une étape reste récupérable avec « Annuler ».",
-        "replaced_other": "L’ancien audio de {{count}} étapes reste récupérable avec « Annuler ».",
+        "replaced_one": "L’ancienne voix reste rétablissable pendant 30 jours.",
+        "replaced_other": "Les anciennes voix restent rétablissables pendant 30 jours.",
         "cost": "Environ {{d}} de voix de synthèse",
         "left": "Restant ce mois-ci : {{d}}",
         "short": "Environ {{d}} nécessaires, {{left}} restantes ce mois-ci.",
@@ -8013,7 +8017,7 @@
         "item": "Étape {{n}} · {{text}}",
         "itemBare": "Étape {{n}}",
         "body": "Les scripts sont gardés : seul l’audio est retiré. Sans audio, les sous-titres ne s’affichent plus.",
-        "undo": "Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte, sans nouveau décompte.",
+        "undo": "Vous pourrez la rétablir pendant 30 jours, depuis l’Historique ou l’outil Voix off, sans nouveau décompte.",
         "quota": "Les secondes déjà utilisées ce mois-ci ne sont pas rendues."
       },
       "delete_quiz": {
@@ -8024,7 +8028,7 @@
         "body_zero": "Aucune participation n’a encore été reçue.",
         "body_one": "La participation déjà reçue est gardée, avec les attestations déjà délivrées.",
         "body_other": "Les {{count}} participations déjà reçues sont gardées, avec les attestations déjà délivrées.",
-        "undo": "Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte.",
+        "undo": "Vous pourrez le rétablir pendant 30 jours, depuis l’Historique ou l’outil Quiz.",
         "paths_one": "Cette démo est un module d’une formation. Sans quiz, le module sera validé dès qu’un apprenant termine la démo, y compris pour ceux qui l’ont déjà terminée sans réussir le quiz. Le changement s’applique à la prochaine publication.",
         "paths_other": "Cette démo est un module de {{count}} formations. Sans quiz, le module sera validé dès qu’un apprenant termine la démo, y compris pour ceux qui l’ont déjà terminée sans réussir le quiz. Le changement s’applique à la prochaine publication."
       },
@@ -8177,6 +8181,38 @@
     "errorBody": "Vérifiez votre connexion, puis réessayez.",
     "retry": "Réessayer",
     "more": "Afficher plus",
-    "updated": "Historique mis à jour."
+    "updated": "Historique mis à jour.",
+    "restore": "Rétablir",
+    "restoreLabel": "Rétablir : {{what}}",
+    "restoreUntil": "Rétablissable jusqu’au {{date}}",
+    "restoredOn": "Rétablie par vous le {{date}}",
+    "restoredOn_m": "Rétabli par vous le {{date}}",
+    "restoredOn_pl": "Rétablies par vous le {{date}}",
+    "restoredOnBy": "Rétablie le {{date}}",
+    "restoredOnBy_m": "Rétabli le {{date}}",
+    "restoredOnBy_pl": "Rétablies le {{date}}",
+    "purged": "Supprimé définitivement",
+    "restoreBlockedStep": "L’étape a été supprimée : rétablissez-la d’abord.",
+    "voiceFileMissing": "L’audio de cette voix off n’existe plus : elle ne peut pas être rétablie.",
+    "restoreFailed": "Le rétablissement a échoué. Réessayez.",
+    "restored": {
+      "steps_one": "1 étape rétablie.",
+      "steps_other": "{{count}} étapes rétablies.",
+      "questions_one": "1 question rétablie.",
+      "questions_other": "{{count}} questions rétablies.",
+      "quiz": "Quiz rétabli.",
+      "voice": "Voix off rétablie."
+    },
+    "goToStep": "Aller à l’étape {{n}}",
+    "replaceVoice": {
+      "title": "Remplacer la voix off actuelle ?",
+      "body": "La voix off actuelle de l’étape {{n}} sera remplacée par l’ancienne. Vous pourrez la rétablir à son tour pendant 30 jours.",
+      "confirm": "Rétablir l’ancienne voix"
+    },
+    "notice": {
+      "voice": "La voix off de cette étape a été supprimée le {{date}}.",
+      "quiz": "Le quiz de cette démo a été supprimé le {{date}}.",
+      "restoreQuiz": "Rétablir le quiz"
+    }
   }
 }

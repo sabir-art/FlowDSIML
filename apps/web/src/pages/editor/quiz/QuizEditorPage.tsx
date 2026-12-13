@@ -17,6 +17,7 @@ import { Alert, Button, Field, Select, Switch, Slider } from '@flowdsiml/ui';
 import { errorMessage } from '../../../lib/errors';
 import { Loading } from '../../../components/guards';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
+import { useRestoreNotice } from '../history/useRestoreNotice';
 import { useDemoEditor, type DemoEditor } from '../useDemoEditor';
 import { buildDraftManifest } from '../draftManifest';
 import { PreviewDialog } from '../PreviewDialog';
@@ -50,6 +51,11 @@ export function QuizEditorPage() {
   const readOnly = !can('demo.edit');
   const [current, setCurrent] = useState(0);
   const [previewManifest, setPreviewManifest] = useState<Manifest | null>(null);
+  const restoreQuiz = useRestoreNotice(
+    editor,
+    { kind: 'quiz' },
+    !readOnly && !editor.loading && editor.questions.length === 0,
+  );
 
   if (editor.loading) return <Loading />;
   if (editor.notFound || !editor.demo)
@@ -150,11 +156,21 @@ export function QuizEditorPage() {
                 <ListChecks />
               </span>
               <p>{t('editor.quiz.noQuestion')}</p>
+              {/* AGENT-03 §2 : quiz supprimé par l'assistant il y a moins de 30 jours */}
+              {restoreQuiz.row && <p>{t('history.notice.quiz', { date: restoreQuiz.date })}</p>}
               {!readOnly && (
-                <Button variant="primary" icon={<Plus />} onClick={() => void add()}>
-                  {t('editor.quiz.addQuestion')}
-                </Button>
+                <div className="quiz-empty__acts">
+                  <Button variant="primary" icon={<Plus />} onClick={() => void add()}>
+                    {t('editor.quiz.addQuestion')}
+                  </Button>
+                  {restoreQuiz.row && (
+                    <Button disabled={restoreQuiz.busy} onClick={restoreQuiz.restore}>
+                      {t('history.notice.restoreQuiz')}
+                    </Button>
+                  )}
+                </div>
               )}
+              {restoreQuiz.dialog}
             </div>
           )}
         </section>

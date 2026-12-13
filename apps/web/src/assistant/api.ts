@@ -56,7 +56,11 @@ export const insertQuizQuestions = (rows: TablesInsert<'quiz_questions'>[]) =>
 // ----- Journal des actions de l'agent (AGENT-01 §2.6) -----
 /** Une ligne par modification appliquée : outil, résumé (clé i18n et cible), avant / après ; jamais la conversation. */
 export const logAgentAction = (row: TablesInsert<'demo_agent_log'>) =>
-  supabase.from('demo_agent_log').insert(row);
+  supabase.from('demo_agent_log').insert(row).select('id').single();
+
+// ----- AGENT-03 : voix off gardée 30 jours avant d'être retirée ou remplacée (rien n'est retiré ici) -----
+export const trashVoice = (stepId: string, reason: 'deleted' | 'replaced') =>
+  supabase.rpc('trash_voice', { p_step: stepId, p_reason: reason });
 
 // ----- Lien de partage créé par l'assistant (C, outils reportés §4) : identifiant et jeton, jamais rendus au modèle -----
 export const createShareLink = (row: { demo_id: string; workspace_id: string; name: string }) =>

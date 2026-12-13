@@ -209,3 +209,25 @@
 .hi-set {
   margin: 0 0 6px;
 }
+/* AGENT-03 : suppression purgée après 30 jours, ligne atténuée */
+.hi-it.is-purged .hi-itx b {
+  color: var(--fd-color-text-muted);
+}
+/* AGENT-03 §2 : rappel en haut de l'outil Voix off (voix supprimée par l'assistant) */
+.hi-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fd-space-2);
+  margin-bottom: var(--fd-space-3);
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.hi-notice svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.hi-notice p {
+  margin: 0;
+}

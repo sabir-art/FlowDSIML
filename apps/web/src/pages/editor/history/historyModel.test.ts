@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { dayOf, groupLog, iconOf, linesOf, stepIdOf, timeFr, valuesOf, type LogRow } from './historyModel';
+import {
+  dayOf,
+  groupLog,
+  iconOf,
+  linesOf,
+  restoreStateOf,
+  restoredContext,
+  stepIdOf,
+  timeFr,
+  valuesOf,
+  type LogRow,
+} from './historyModel';
 
 const now = new Date(2026, 11, 9, 15, 0);
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).toISOString();
@@ -99,5 +110,70 @@ describe('Historique de la démo (AGENT-01)', () => {
     expect(linesOf({ step: 0, lines: [...lines, { field: 'radius', before: 20 }, 'x'] })).toEqual(lines);
     expect(linesOf({ step: 0 })).toEqual([]);
     expect(linesOf(null)).toEqual([]);
+  });
+});
+
+describe('AGENT-03 : Rétablir depuis l’Historique', () => {
+  const ctx = (steps: Array<[string, string | null]>, missing: number[] = []) => ({
+    steps: new Map(steps),
+    voices: [{ id: 'vt1', step_id: 's1', voice_path: 'ws/d/old.mp3' }],
+    blocked: new Map(missing.map((id) => [id, 'file' as const])),
+  });
+  const voice = (patch: Partial<LogRow> = {}) =>
+    row(7, at(9, 10), null, 'u1', {
+      tool: 'delete_voice',
+      restore_ref: { kind: 'voice', trash: 'vt1' },
+      ...patch,
+    });
+  it('sans corbeille : rien à rétablir', () => {
+    expect(restoreStateOf(row(1, at(9, 10), null), now, ctx([])).kind).toBe('none');
+  });
+  it('voix supprimée, étape sans voix : rétablissable 30 jours', () => {
+    const s = restoreStateOf(voice(), now, ctx([['s1', null]]));
+    expect(s.kind).toBe('available');
+    expect(s.kind === 'available' && s.until.getTime() - new Date(at(9, 10)).getTime()).toBe(30 * 86_400_000);
+  });
+  it('la même voix est revenue (Annuler) : pas de « Rétablir » qui la reposerait', () => {
+    expect(restoreStateOf(voice(), now, ctx([['s1', 'ws/d/old.mp3']])).kind).toBe('none');
+  });
+  it('autre voix en place : rétablissable (la fenêtre de remplacement suit)', () => {
+    expect(restoreStateOf(voice(), now, ctx([['s1', 'ws/d/new.mp3']])).kind).toBe('available');
+  });
+  it('étape supprimée : bloqué, avec la raison', () => {
+    expect(restoreStateOf(voice(), now, ctx([]))).toMatchObject({ kind: 'blocked', reason: 'step' });
+  });
+  it('audio introuvable découvert au clic : bloqué, avec la raison', () => {
+    expect(restoreStateOf(voice(), now, ctx([['s1', null]], [7]))).toMatchObject({
+      kind: 'blocked',
+      reason: 'file',
+    });
+  });
+  it('au-delà de 30 jours : supprimé définitivement', () => {
+    const old = voice({ at: new Date(2026, 10, 1).toISOString() });
+    expect(restoreStateOf(old, now, ctx([['s1', null]])).kind).toBe('purged');
+  });
+  it('déjà rétabli : la date et qui', () => {
+    expect(restoreStateOf(voice({ restored_at: at(9, 11), restored_by: 'u1' }), now, ctx([]))).toEqual({
+      kind: 'restored',
+      at: at(9, 11),
+      by: 'u1',
+    });
+  });
+  it('étapes toutes revenues pendant la session : rien à rétablir', () => {
+    const r = row(8, at(9, 10), null, 'u1', {
+      tool: 'delete_steps',
+      restore_ref: { kind: 'steps', ids: ['s1'] },
+    });
+    expect(restoreStateOf(r, now, ctx([['s1', null]])).kind).toBe('none');
+    expect(restoreStateOf(r, now, ctx([])).kind).toBe('available');
+  });
+  it('accord : quiz au masculin, plusieurs éléments au pluriel', () => {
+    expect(
+      restoredContext(row(1, at(9, 10), null, 'u1', { tool: 'delete_quiz', summary_params: { count: 3 } })),
+    ).toBe('m');
+    expect(
+      restoredContext(row(1, at(9, 10), null, 'u1', { tool: 'delete_steps', summary_params: { count: 2 } })),
+    ).toBe('pl');
+    expect(restoredContext(voice())).toBeUndefined();
   });
 });

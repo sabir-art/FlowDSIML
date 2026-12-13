@@ -288,7 +288,11 @@ export function AgentConfirm({
               )}
             {spec.kind === 'delete_questions' ? (
               answers === null ? null : (
-                <p>{t(`${k}.body`, { count: answers })}</p>
+                <>
+                  <p>{t(`${k}.body`, { count: answers })}</p>
+                  {/* AGENT-03 §3 : rétablissables 30 jours depuis l'Historique */}
+                  <p>{t(`${k}.undo`, { count: spec.count })}</p>
+                </>
               )
             ) : spec.kind === 'delete_quiz' ? (
               // A3d : questions, participations et attestations gardées, « Annuler », puis l'effet sur les formations

@@ -16,6 +16,9 @@ import {
 import type { DemoEditor } from '../useDemoEditor';
 import { agentLogOf, listMembers } from '../api';
 import { useAuth } from '../../../auth/AuthProvider';
+import { useWorkspace } from '../../../workspace/WorkspaceProvider';
+import { formatDate } from '../../../lib/format';
+import { useAgentRestore } from './useAgentRestore';
 import { VarText } from '../../../components/VarChip';
 import { Detail } from '../../../assistant/AgentActions';
 import type { PreviewLine } from '../../../assistant/agentEdits';
@@ -23,6 +26,9 @@ import { useVarCatalog } from '../../../lib/varCatalog';
 import {
   groupLog,
   iconOf,
+  restoreStateOf,
+  restoredContext,
+  type RestoreState,
   stepIdOf,
   linesOf,
   targetOf,
@@ -37,8 +43,8 @@ import { intlLocale } from '@flowdsiml/core';
 /**
  * AGENT-01 · Historique de la démo (spec docs/ux/specs/agent-01-historique.md, maquette historique.html) : panneau
  * d'outil qui lit `demo_agent_log`. Par jour, une carte par demande, une ligne par action ; « Voir » montre l'avant /
- * l'après (variables en pastille), « Aller à l'étape » sélectionne l'étape sans fermer le panneau. Lecture seule : on
- * n'annule pas d'ici.
+ * l'après (variables en pastille), « Aller à l'étape » sélectionne l'étape sans fermer le panneau. On n'annule pas
+ * d'ici ; AGENT-03 : les suppressions de l'assistant s'y rétablissent pendant 30 jours (« Rétablir »).
  */
 const PAGE = 50;
 const ICONS = { bubble: MessageSquare, step: FileText, cta: MousePointerClick, texts: Type, delete: Trash2 };
@@ -59,6 +65,7 @@ export function HistoryPanel({
   const [names, setNames] = useState<Record<string, string>>({});
   const catalog = useVarCatalog(editor.variables);
   const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
+  const { can } = useWorkspace();
 
   const load = useCallback(
     async (from: number) => {
@@ -71,6 +78,15 @@ export function HistoryPanel({
     },
     [demoId],
   );
+  const reload = useCallback(() => void load(0), [load]);
+  const restorer = useAgentRestore(editor, onGoToStep, reload);
+  const now = useMemo(() => new Date(), []);
+  const rs = {
+    can: can('demo.edit'),
+    stateOf: (row: LogRow) => restoreStateOf(row, now, restorer.ctx),
+    onRestore: (row: LogRow) => void restorer.restore(row),
+    busy: restorer.busy,
+  };
   useEffect(() => {
     void load(0);
     // Noms des membres : « Alice », « Vous », « Ancien membre »
@@ -79,7 +95,6 @@ export function HistoryPanel({
     );
   }, [load, editor.demo]);
 
-  const now = useMemo(() => new Date(), []);
   const days = useMemo(() => (rows ? groupLog(rows, now) : []), [rows, now]);
   const who = (id: string) =>
     id === user?.id ? t('history.you') : t('history.with', { name: names[id] ?? t('history.former') });
@@ -134,6 +149,7 @@ export function HistoryPanel({
                   editor={editor}
                   labelOf={labelOf}
                   onGoToStep={onGoToStep}
+                  rs={rs}
                 />
               ))}
             </div>
@@ -149,8 +165,17 @@ export function HistoryPanel({
           )}
         </div>
       )}
+      {restorer.dialog}
     </section>
   );
+}
+
+/** « Rétablir » d'une ligne (AGENT-03) : droits, état calculé, action et ligne en cours. */
+interface RestoreProps {
+  can: boolean;
+  stateOf: (row: LogRow) => RestoreState;
+  onRestore: (row: LogRow) => void;
+  busy: number | null;
 }
 
 function Run({
@@ -160,6 +185,7 @@ function Run({
   editor,
   labelOf,
   onGoToStep,
+  rs,
 }: {
   run: RunGroup;
   open: boolean;
@@ -167,6 +193,7 @@ function Run({
   editor: DemoEditor;
   labelOf: (key: string) => string | undefined;
   onGoToStep: (index: number) => void;
+  rs: RestoreProps;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(initial);
@@ -195,7 +222,7 @@ function Run({
       {open && (
         <ul className="hi-its">
           {run.rows.map((row) => (
-            <Item key={row.id} row={row} editor={editor} labelOf={labelOf} onGoToStep={onGoToStep} />
+            <Item key={row.id} row={row} editor={editor} labelOf={labelOf} onGoToStep={onGoToStep} rs={rs} />
           ))}
         </ul>
       )}
@@ -208,13 +235,16 @@ function Item({
   editor,
   labelOf,
   onGoToStep,
+  rs,
 }: {
   row: LogRow;
   editor: DemoEditor;
   labelOf: (key: string) => string | undefined;
   onGoToStep: (index: number) => void;
+  rs: RestoreProps;
 }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const Icon = ICONS[iconOf(row.tool)];
   const tg = targetOf(row.summary_params);
@@ -249,6 +279,20 @@ function Item({
   const stepId = stepIdOf(row, (id) => editor.hotspots.find((h) => h.id === id)?.step_id);
   const stepIndex = stepId ? editor.steps.findIndex((s) => s.id === stepId) : -1;
   const diffId = `hi-diff-${row.id}`;
+  // AGENT-03 : rétablir pendant 30 jours ; les lecteurs voient l'état, sans bouton
+  const rst = rs.stateOf(row);
+  const reasonId = `hi-why-${row.id}`;
+  const summary = t(row.summary_key, {
+    count: tg.count ?? 1,
+    lang: tg.lang ? t(`agent.act.langIn.${tg.lang}`) : '',
+    defaultValue: t('agent.act.tool.default'),
+  }).trim();
+  const longDate = (d: Date | string) =>
+    formatDate(typeof d === 'string' ? d : d.toISOString(), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
   const show = (xs: string[]) =>
     xs.length ? (
       xs.map((x, i) => (
@@ -261,19 +305,30 @@ function Item({
     );
   return (
     <>
-      <li className="hi-it">
+      <li className={`hi-it${rst.kind === 'purged' ? ' is-purged' : ''}`}>
         <span className="hi-iti">
           <Icon aria-hidden="true" />
         </span>
         <span className="hi-itx">
-          <b>
-            {t(row.summary_key, {
-              count: tg.count ?? 1,
-              lang: tg.lang ? t(`agent.act.langIn.${tg.lang}`) : '',
-              defaultValue: t('agent.act.tool.default'),
-            }).trim()}
-          </b>
+          <b>{summary}</b>
           {target && <small>{target}</small>}
+          {(rst.kind === 'available' || (rst.kind === 'blocked' && !rs.can)) && (
+            <small>{t('history.restoreUntil', { date: longDate(rst.until) })}</small>
+          )}
+          {rst.kind === 'blocked' && rs.can && (
+            <small id={reasonId}>
+              {t(rst.reason === 'file' ? 'history.voiceFileMissing' : 'history.restoreBlockedStep')}
+            </small>
+          )}
+          {rst.kind === 'restored' && (
+            <small>
+              {t(rst.by && rst.by === user?.id ? 'history.restoredOn' : 'history.restoredOnBy', {
+                date: longDate(rst.at),
+                context: restoredContext(row),
+              })}
+            </small>
+          )}
+          {rst.kind === 'purged' && <small>{t('history.purged')}</small>}
           {row.confirm_label && (
             <span className="hi-conf">
               <ShieldCheck aria-hidden="true" />
@@ -281,6 +336,26 @@ function Item({
             </span>
           )}
         </span>
+        {rs.can && (rst.kind === 'available' || rst.kind === 'blocked') && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            aria-label={t('history.restoreLabel', { what: target ? `${summary}, ${target}` : summary })}
+            {...(rst.kind === 'blocked'
+              ? {
+                  'aria-disabled': true,
+                  'aria-describedby': reasonId,
+                  title: t(rst.reason === 'file' ? 'history.voiceFileMissing' : 'history.restoreBlockedStep'),
+                }
+              : {})}
+            disabled={rs.busy === row.id}
+            onClick={() => {
+              if (rst.kind === 'available') rs.onRestore(row);
+            }}
+          >
+            {t('history.restore')}
+          </button>
+        )}
         {hasDiff && (
           <button
             type="button"

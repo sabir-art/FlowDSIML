@@ -31,13 +31,41 @@ export const setCommentResolved = (args: Args<'set_comment_resolved'>) =>
 export const agentLogOf = (demoId: string, from: number, count: number) =>
   supabase
     .from('demo_agent_log')
-    .select('id, at, user_id, run_id, tool, summary_key, summary_params, confirm_label, before, after')
+    .select(
+      'id, at, user_id, run_id, tool, summary_key, summary_params, confirm_label, before, after, restore_ref, restored_at, restored_by',
+    )
     .eq('demo_id', demoId)
     .order('at', { ascending: false })
     .range(from, from + count - 1);
 /** AGENT-01 C1 : étapes mises à la corbeille (restaurables 30 jours) et restauration d'une étape. */
 export const softDeleteSteps = (ids: string[]) => supabase.rpc('soft_delete_steps', { p_steps: ids });
 export const restoreStep = (id: string) => supabase.rpc('restore_step', { p_step: id });
+/**
+ * AGENT-03 : corbeilles de l'assistant. Questions retirées (copiées puis supprimées côté serveur, toutes ou rien),
+ * rétablissement d'une ligne de l'Historique, et voix off gardées (étape, fichier) pour savoir si « Rétablir » a un sens.
+ */
+export const trashQuestions = (demoId: string, ids: string[], wholeQuiz: boolean) =>
+  supabase.rpc('trash_questions', { p_demo: demoId, p_ids: ids, p_whole_quiz: wholeQuiz });
+export const restoreAgentAction = (logId: number, replace = false) =>
+  supabase.rpc('restore_agent_action', { p_log: logId, p_replace: replace });
+/** Lignes encore rétablissables (moins de 30 jours, pas rétablies) : rappels des outils Voix off et Quiz. */
+export const agentRestorableOf = (demoId: string, since: string) =>
+  supabase
+    .from('demo_agent_log')
+    .select(
+      'id, at, user_id, run_id, tool, summary_key, summary_params, confirm_label, before, after, restore_ref, restored_at, restored_by',
+    )
+    .eq('demo_id', demoId)
+    .not('restore_ref', 'is', null)
+    .is('restored_at', null)
+    .gt('at', since)
+    .order('at', { ascending: false })
+    .limit(200);
+export const voiceTrashOf = (demoId: string) =>
+  supabase
+    .from('voice_trash')
+    .select('id, step_id, voice_path, deleted_at, restored_at')
+    .eq('demo_id', demoId);
 export const demoById = (demoId: string) => supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
 /** Version en ligne (résumé des différences avant publication) : manifeste et date. Lecture seule. */
 export const workspaceUsage = (wsId: string) => supabase.rpc('workspace_usage', { p_workspace: wsId });

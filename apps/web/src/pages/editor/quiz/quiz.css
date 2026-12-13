@@ -207,6 +207,13 @@
   padding: 40px 16px;
   text-align: center;
 }
+/* AGENT-03 §2 : « Rétablir le quiz » à côté de l'action principale */
+.quiz-empty__acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--fd-space-2);
+}
 .quiz-side {
   display: grid;
   gap: 16px;
