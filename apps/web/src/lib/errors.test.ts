@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import i18n, { setLocale } from '../i18n';
+import i18n from '../i18n';
+
+// D5 (12/12) : l'interface n'offre plus l'anglais ; en.json reste (facultatif) et se vérifie ici en le chargeant
+async function setLocale(lng: 'fr' | 'en') {
+  if (lng === 'en')
+    i18n.addResourceBundle('en', 'translation', (await import('../locales/en.json')).default, true, true);
+  await i18n.changeLanguage(lng);
+}
 import { errorMessage } from './errors';
 
 describe('errorMessage', () => {
@@ -105,11 +112,13 @@ describe('errorMessage', () => {
     await setLocale('en');
     expect(errorMessage(i18n.t, { message: 'INVITATION_EXPIRED' })).toBe('This invitation has expired.');
   });
-  it('les deux langues ont les mêmes clés', async () => {
+  // D5 (12/12) : le français est la référence, l'anglais est facultatif ; aucune clé anglaise sans clé française
+  it('aucune clé anglaise orpheline (le français est la référence)', async () => {
     const fr = (await import('../locales/fr.json')).default;
     const en = (await import('../locales/en.json')).default;
     const keys = (o: object, p = ''): string[] =>
       Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
-    expect(keys(en).sort()).toEqual(keys(fr).sort());
+    const frKeys = new Set(keys(fr));
+    expect(keys(en).filter((k) => !frKeys.has(k))).toEqual([]);
   });
 });

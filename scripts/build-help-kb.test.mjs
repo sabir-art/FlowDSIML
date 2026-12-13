@@ -26,13 +26,13 @@ test('texte et mots-clés', () => {
   assert.deepEqual(words('Accès accès Démo démo ok'), ['acces', 'demo']);
 });
 
-test('base réelle : parité FR/EN complète (liste d’exceptions vide)', () => {
+test('base réelle : aucune fiche anglaise sans fiche française, aucune fiche vide', () => {
   const kb = build();
   assert.ok(kb.fr.cards.length >= 23);
   assert.deepEqual(parity(kb), []);
 });
 
-test('parité rompue : signalée', () => {
+test('D5 : fiche française sans anglais permise ; fiche anglaise orpheline et fiche vide signalées', () => {
   const kb = {
     fr: {
       cards: [
@@ -40,7 +40,12 @@ test('parité rompue : signalée', () => {
         { id: 'b#0', texte: 'y' },
       ],
     },
-    en: { cards: [{ id: 'a#0', texte: '' }] },
+    en: {
+      cards: [
+        { id: 'a#0', texte: '' },
+        { id: 'c#0', texte: 'z' },
+      ],
+    },
   };
-  assert.deepEqual(parity(kb), ['en : b#0', 'en : a#0 vide']);
+  assert.deepEqual(parity(kb), ['fr : c#0', 'en : a#0 vide']);
 });
