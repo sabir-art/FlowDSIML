@@ -81,3 +81,15 @@ Une fois corrigé, je recetterai l'app côte à côte avec la maquette, en clair
 - le texte d'aide est « Demandez une modification… » ;
 - le bouton Agrandir reste dans l'en-tête ;
 - le contour du champ est en couleur principale : le champ a le focus à l'ouverture, c'est voulu pour le clavier.
+
+## Re-recette du 13/12 : ff5c3a14 et 65369731 (dans 3579ce6d)
+
+Planches : `captures-conformite-assistant-2026-12-12/recette-3579ce6d/cote-a-cote-{clair,sombre}-1440.png`.
+
+**Verdict : OK.**
+
+- « Assistance IA » est maintenant un bouton icône (`WandSparkles`) dans le champ, à gauche, à la place du « + » de la maquette.
+  - Nom accessible « Assistance IA », `aria-haspopup="menu"`.
+  - La colonne des suggestions est redevenue continue.
+- Écart de 8 px entre la pastille du modèle et Envoyer (mesuré : 1 327 → 1 335 px). J'accepte cet écart à la maquette, qui en mettait 4 : c'est la règle §18.6 qui l'impose.
+- Petite remarque, sans bloquer : le bouton icône n'a pas d'infobulle. Il faut ajouter `data-tip="Assistance IA"`, comme pour les autres boutons icônes.
