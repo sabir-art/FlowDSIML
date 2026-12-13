@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QuotaDialog } from '../components/QuotaDialog';
-import { formatNumber } from '../lib/format';
+import { formatDate, formatNumber } from '../lib/format';
 import { aiBlock, audioLeft, quotaRenewal, type AiFeature, type AiStatus } from '../lib/ai';
 import { intlLocale } from '@flowdsiml/core';
 
@@ -38,13 +38,20 @@ export function AiQuotaDialog({
           used: num((key === 'tts' ? (status.ttsUsed ?? 0) : (status.sttUsed ?? 0)) / 60),
           limit: num((key === 'tts' ? (status.ttsQuota ?? 0) : (status.sttQuota ?? 0)) / 60),
         });
-  const month = new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long' }).format(
-    quotaRenewal(status.renewsOn),
-  );
+  const renewal = quotaRenewal(status.renewsOn);
+  const month = new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long' }).format(renewal);
+  // Recette PLAN-01 : la voix prend la phrase d'effet datée (« bloquée jusqu'au 1er décembre 2026 ») ;
+  // l'Assistance IA et les sous-titres gardent usage.blocked.*
+  const body =
+    key === 'tts'
+      ? t('usage.effect.tts', {
+          date: formatDate(renewal.toISOString(), { day: 'numeric', month: 'long', year: 'numeric' }),
+        })
+      : t(`usage.blocked.${key}`);
   return (
     <QuotaDialog
       title={t('quota.title')}
-      body={t(`usage.blocked.${key}`)}
+      body={body}
       figures={t('quota.figure', { name: t(`usage.rows.${key}`), value })}
       renews={t('quota.firstOf', { month })}
       onClose={onClose}
