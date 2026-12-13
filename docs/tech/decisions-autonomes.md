@@ -2482,3 +2482,21 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Après Mouvement : Réflexion tant que la réponse est attendue, puis Parole ou Arrêt (spec corrigée par l'UX,
   52c9f98b). Erreur passe avant tout.
 - e2e `orbe-agent-mouvement` en part 4 (la plus courte de la CI verte de 4e4df90f : 991 s).
+
+## 13/12 · Lot 5 : vidéo de l'extension au-delà de 50 Mo (décision du chef, ajustement validé)
+
+- Ordre : images par seconde d'abord (30, 20, 15, 10, 5), résolution en dernier recours (×0,75 puis ×0,5),
+  540 px de haut au moins, sans remontée, par `applyConstraints` sur la piste de l'onglet (aucun nouveau morceau).
+- Déclenchement : projection sur le débit réellement produit (fenêtre de 2 s au moins) ; marches d'image dès que
+  l'encodeur dépasse de plus de 25 % le débit visé, ou au plancher. Simulation sur 10 min (contenu produisant 1,5 à
+  3,3 Mb/s) : 47,4 à 47,5 Mio, sous 50 Mo ; la règle « au plancher seulement » finissait à 50,5 à 56,2 Mio.
+- Décision unique `rateCheck` (lib/videoRate.ts), utilisée par l'enregistreur et par la simulation.
+- Résolution changée seulement au plancher du débit, sans nouveau palier au même contrôle : aucun nouvel
+  enregistreur ne démarre ensuite sur une piste redimensionnée (précaution). Marche d'image décidée en même temps
+  qu'un palier : appliquée une fois l'ancien enregistreur arrêté.
+- Banc : la piste d'une toile (`captureStream`) ne supporte pas `applyConstraints` ; suivi du démarrage d'un nouvel
+  enregistreur, le document hors écran tombait (vidéo perdue). Le faux flux suit donc l'état d'image (i/s et
+  taille) dans le build e2e seulement ; le vrai appel (`frameRate.max`, `width.max`, `height.max`) est vérifié par
+  un test unitaire. Comportement sur un vrai onglet à vérifier à la main (recette).
+- Lecture après changement de résolution vérifiée dans la page de revue (image au quart, à la moitié, aux trois
+  quarts et à la fin, son jusqu'au bout) ; lecteur public non testé de bout en bout.
