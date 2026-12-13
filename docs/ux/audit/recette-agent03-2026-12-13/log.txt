@@ -1,0 +1,53 @@
+light ok - voix : fenêtre « pendant 30 jours », voix gardée puis retirée, ligne rétablissable ({"kind":"voice","trash":"82c7d225-d659-4494-91e4-9698d6d267ea"})
+light ok - carte : « Rétablissable pendant 30 jours, depuis l’Historique. » (1 modification 1 faite Détails Faite Étape 1 · Voix off supprimée Rétablissable pendant 30 jours, depuis l’Historique. E)
+light ok - retrait en échec après la corbeille : voix toujours en place, aucune ligne d’Historique (0 ligne)
+light ok - corbeille refusée : voix en place, ligne « Échouée », rien au journal (1 modification 1 échouée Détails Échouée Étape 3 · Voix off supprimée La modific)
+light ok - quiz : corbeille « quiz entier » de 3 questions, ligne rétablissable ({"kind":"quiz","trash":"63334d01-e0fb-4325-8bd7-674c79f6f05e"})
+light ok - Historique : « Rétablir » sur la voix de l’étape 1 et le quiz, rien pour l’étape 2 (["Rétablir : Quiz supprimé","Rétablir : Voix off supprimée, Étape 1"])
+light ok - délai : « Rétablissable jusqu’au … »
+light ok - axe, Historique ()
+light ok - outil Quiz : « Le quiz de cette démo a été supprimé le … » (Aucune question pour l’instant. Le quiz s’affichera après la dernière étape du module.
+light ok - axe, rappel du Quiz ()
+light ok - « Rétablir le quiz » : toast « Quiz rétabli. », 3 questions revenues (Quiz rétabli.)
+light ok - outil Voix off : rappel et « Rétablir » (La voix off de cette étape a été supprimée le 13 décembre. Rétablir)
+light ok - axe, rappel de la Voix off ()
+light ok - rétablie : toast « Voix off rétablie. », audio et script revenus, rappel retiré (Voix off rétablie.)
+light ok - Historique : « Rétablie par vous le … » (voix), « Rétabli par vous le … » (quiz), plus de bouton
+light ok - même voix déjà en place : pas de « Rétablir » qui la reposerait
+light ok - étape supprimée : bouton désactivé, raison liée ({"dis":"true","desc":"L’étape a été supprimée : rétablissez-la d’abord."})
+light ok - au-delà de 30 jours : « Supprimé définitivement », ligne atténuée, sans bouton
+light ok - audio introuvable : toast, bouton désactivé, rien ne change (L’audio de cette voix off n’existe plus : elle ne peut pas être rétablie.)
+light ok - fenêtre « Remplacer la voix off actuelle ? », focus sur « Annuler » (Annuler)
+light ok - axe, fenêtre de remplacement ()
+light ok - remplacée : l’ancienne voix revient, la voix remplacée entre dans l’Historique, rétablissable (Voix off rétablie.
+light ok - étapes : « 2 étapes rétablies. », « Aller à l’étape 2 », revenues dans l’éditeur (2 étapes rétablies.
+light ok - étapes : « Rétablies par vous le … »
+light ok - lecteur : l’Historique et ses délais, sans « Rétablir » (0 bouton)
+light ok - aucune erreur JS ()
+dark ok - voix : fenêtre « pendant 30 jours », voix gardée puis retirée, ligne rétablissable ({"kind":"voice","trash":"aae53a8a-c8e8-48a7-a350-20af23ce182d"})
+dark ok - carte : « Rétablissable pendant 30 jours, depuis l’Historique. » (1 modification 1 faite Détails Faite Étape 1 · Voix off supprimée Rétablissable pendant 30 jours, depuis l’Historique. E)
+dark ok - retrait en échec après la corbeille : voix toujours en place, aucune ligne d’Historique (0 ligne)
+dark ok - corbeille refusée : voix en place, ligne « Échouée », rien au journal (1 modification 1 échouée Détails Échouée Étape 3 · Voix off supprimée La modific)
+dark ok - quiz : corbeille « quiz entier » de 3 questions, ligne rétablissable ({"kind":"quiz","trash":"373314c7-7339-4213-bad2-0efc63f084ad"})
+dark ok - Historique : « Rétablir » sur la voix de l’étape 1 et le quiz, rien pour l’étape 2 (["Rétablir : Quiz supprimé","Rétablir : Voix off supprimée, Étape 1"])
+dark ok - délai : « Rétablissable jusqu’au … »
+dark ok - axe, Historique ()
+dark ok - outil Quiz : « Le quiz de cette démo a été supprimé le … » (Aucune question pour l’instant. Le quiz s’affichera après la dernière étape du module.
+dark ok - axe, rappel du Quiz ()
+dark ok - « Rétablir le quiz » : toast « Quiz rétabli. », 3 questions revenues (Quiz rétabli.)
+dark ok - outil Voix off : rappel et « Rétablir » (La voix off de cette étape a été supprimée le 13 décembre. Rétablir)
+dark ok - axe, rappel de la Voix off ()
+dark ok - rétablie : toast « Voix off rétablie. », audio et script revenus, rappel retiré (Voix off rétablie.)
+dark ok - Historique : « Rétablie par vous le … » (voix), « Rétabli par vous le … » (quiz), plus de bouton
+dark ok - même voix déjà en place : pas de « Rétablir » qui la reposerait
+dark ok - étape supprimée : bouton désactivé, raison liée ({"dis":"true","desc":"L’étape a été supprimée : rétablissez-la d’abord."})
+dark ok - au-delà de 30 jours : « Supprimé définitivement », ligne atténuée, sans bouton
+dark ok - audio introuvable : toast, bouton désactivé, rien ne change (L’audio de cette voix off n’existe plus : elle ne peut pas être rétablie.)
+dark ok - fenêtre « Remplacer la voix off actuelle ? », focus sur « Annuler » (Annuler)
+dark ok - axe, fenêtre de remplacement ()
+dark ok - remplacée : l’ancienne voix revient, la voix remplacée entre dans l’Historique, rétablissable (Voix off rétablie.
+dark ok - étapes : « 2 étapes rétablies. », « Aller à l’étape 2 », revenues dans l’éditeur (2 étapes rétablies.
+dark ok - étapes : « Rétablies par vous le … »
+dark ok - lecteur : l’Historique et ses délais, sans « Rétablir » (0 bouton)
+dark ok - aucune erreur JS ()
+done
