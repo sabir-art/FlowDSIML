@@ -4,10 +4,11 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { Check, LogOut, Search, Star, UserPlus, UserMinus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { seatsState } from './team/seats';
 import { assignableRoles, type Role } from '@flowdsiml/core';
 import type { Tables, WorkspaceRole } from '@flowdsiml/supabase-types';
 import {
-  countDemosBy,
   deleteInvitation,
   membersOf,
   pendingInvitationRequests,
@@ -123,30 +124,32 @@ export function Members() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   const limit = usage?.limits?.members;
+  // PLAN-01 §1 : une place = un membre ou une invitation en attente (ni acceptée ni expirée)
+  const seats = seatsState(members.length, invites, limit ?? null);
 
   async function remove(m: MemberRow) {
     const self = m.user_id === user?.id;
     const label = m.full_name || m.email;
-    // PRM-05 : nombre de démos créées par ce membre (elles restent dans le workspace)
-    const demos = self ? null : (await countDemosBy(ws.id, m.user_id)).count;
     const first = (m.full_name || '').trim().split(/\s+/)[0] || m.email;
     if (
       !(await ask({
         title: self ? t('members.confirmLeave') : t('members.confirmRemove', { email: label }),
-        body: self
-          ? undefined
-          : `${t('members.removeLoses', { name: first })} ${
-              demos ? t('members.removeDemos', { count: demos }) : t('members.removeNoDemos')
-            }`,
+        // P3-1 : les démos du membre restent dans l'espace (une seule phrase)
+        body: self ? undefined : t('members.removeLoses', { name: first }),
         confirmLabel: self ? t('members.leave') : t('members.removeMember'),
         danger: true,
       }))
     )
       return;
+    const wasFull = seats.full;
     void run(async () => {
       check(await removeMember(ws.id, m.user_id));
       if (self) await reloadWs();
-      else await load();
+      else {
+        await load();
+        // PLAN-01 §1.2 : la place libérée est dite quand l'espace était complet
+        if (wasFull) toast(t('members.seatFreed'));
+      }
     });
   }
 
@@ -195,7 +198,18 @@ export function Members() {
       }
       actions={
         can('members.invite') ? (
-          <Button variant="primary" icon={<UserPlus aria-hidden="true" />} onClick={() => setInviting(true)}>
+          // PLAN-01 §1.2 : espace complet, le bouton reste atteignable (aria-disabled) et renvoie à la raison
+          <Button
+            variant="primary"
+            icon={<UserPlus aria-hidden="true" />}
+            aria-disabled={seats.full || undefined}
+            aria-describedby={seats.full ? 'team-seats' : undefined}
+            data-tip={seats.full ? t('members.seatsFull', { who: seats.who(t), count: limit }) : undefined}
+            onClick={() => {
+              if (seats.full) document.getElementById('team-seats')?.focus();
+              else setInviting(true);
+            }}
+          >
             {t('members.inviteShort')}
           </Button>
         ) : undefined
@@ -207,10 +221,17 @@ export function Members() {
           <div>
             <h2 id="team-title">{t('members.title')}</h2>
             {!failed && (
-              <p>
-                {limit === null || limit === undefined
-                  ? t('members.subUnlimited', { count: members.length })
-                  : t('members.subOf', { count: members.length, limit })}
+              <p id="team-seats" tabIndex={-1}>
+                {limit === null || limit === undefined ? (
+                  t('members.subUnlimited', { count: members.length })
+                ) : seats.full ? (
+                  <>
+                    {t('members.seatsFull', { who: seats.who(t), count: limit })}{' '}
+                    <Link to="/settings/usage">{t('quota.seeUsage')}</Link>
+                  </>
+                ) : (
+                  t('members.seatsOf', { who: seats.who(t), count: limit })
+                )}
               </p>
             )}
           </div>
@@ -345,10 +366,17 @@ export function Members() {
                           danger: true,
                         });
                         if (!yes) return;
-                        await run(async () => {
-                          check(await deleteInvitation(i.id));
-                          await load();
-                        }, t('members.inviteRemoved'));
+                        const wasFull = seats.full;
+                        await run(
+                          async () => {
+                            check(await deleteInvitation(i.id));
+                            await load();
+                          },
+                          // PLAN-01 §1.2 : « 1 place libérée. » quand l'espace était complet
+                          wasFull
+                            ? `${t('members.inviteRemoved')} ${t('members.seatFreed')}`
+                            : t('members.inviteRemoved'),
+                        );
                       })()
                     }
                   />
@@ -378,7 +406,7 @@ export function Members() {
       {inviting && (
         <InviteDialog
           roles={roles}
-          limit={limit ?? null}
+          seatsLeft={seats.left}
           onClose={() => setInviting(false)}
           onDone={() => void load()}
         />

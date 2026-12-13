@@ -386,18 +386,13 @@
       "admin": "Admin : gère aussi les membres et l’espace",
       "owner": "Propriétaire : tous les droits"
     },
-    "membersMore_one": "{{count}} membre en plus sur {{limit}}.",
-    "membersMore_other": "{{count}} membres en plus sur {{limit}}.",
     "sendInvites": "Envoyer les invitations",
     "sent_one": "1 invitation envoyée.",
     "sent_other": "{{count}} invitations envoyées.",
     "rateLimit": "20 invitations par heure au plus. Vous pourrez en envoyer d’autres à {{time}}. Les liens restent disponibles.",
     "emailFailed": "L’e-mail n’a pas pu partir. Copiez le lien et envoyez-le vous-même.",
     "resend": "Renvoyer l’invitation",
-    "removeLoses": "{{name}} perdra l’accès à l’espace et à ses démos.",
-    "removeDemos_one": "Sa démo reste dans l’espace.",
-    "removeDemos_other": "Ses {{count}} démos restent dans l’espace.",
-    "removeNoDemos": "Les démos de l’espace ne sont pas modifiées.",
+    "removeLoses": "{{name}} perdra l’accès à l’espace. Les démos qu’il ou elle a créées restent dans l’espace, sans changement.",
     "roleLabel": "Rôle",
     "resultCount_one": "{{count}} membre ou invitation",
     "resultCount_other": "{{count}} membres ou invitations",
@@ -412,8 +407,6 @@
       "rateLimit": "Plafond horaire atteint"
     },
     "inviteShort": "Inviter",
-    "subOf_one": "{{count}} membre sur {{limit}}. Les invitations expirent au bout de 14 jours.",
-    "subOf_other": "{{count}} membres sur {{limit}}. Les invitations expirent au bout de 14 jours.",
     "subUnlimited_one": "{{count}} membre. Les invitations expirent au bout de 14 jours.",
     "subUnlimited_other": "{{count}} membres. Les invitations expirent au bout de 14 jours.",
     "colName": "Nom",
@@ -432,9 +425,9 @@
     "inviteRemoved": "Invitation retirée.",
     "noMatch": "Aucun membre ne correspond à cette recherche.",
     "roleHelp": {
-      "viewer": "Consulte les démos et les analytics.",
-      "editor": "Crée, modifie et publie des démos.",
-      "admin": "Gère aussi les membres et l’espace.",
+      "viewer": "Voit les démos et leurs statistiques, sans rien modifier.",
+      "editor": "Crée, modifie et publie les démos. Ne gère ni l’équipe ni les réglages de l’espace.",
+      "admin": "Tout, y compris l’équipe et les réglages, sauf supprimer l’espace et gérer les propriétaires.",
       "owner": "Tous les droits, y compris la suppression de l’espace."
     },
     "sendN_one": "Envoyer {{count}} invitation",
@@ -471,7 +464,22 @@
         "failed": "L’invitation n’a pas pu être envoyée. Réessayez."
       },
       "onDate": "Le {{date}}."
-    }
+    },
+    "seatsMembers_one": "{{count}} membre",
+    "seatsMembers_other": "{{count}} membres",
+    "seatsInvites_one": "{{count}} invitation",
+    "seatsInvites_other": "{{count}} invitations",
+    "seatsWho": "{{members}} et {{invites}}",
+    "seatsOf_one": "{{who}} sur {{count}} place. Les invitations expirent au bout de 14 jours.",
+    "seatsOf_other": "{{who}} sur {{count}} places. Les invitations expirent au bout de 14 jours.",
+    "seatsFull_one": "{{who}} sur {{count}} place : l’espace est complet. Retirez un membre ou une invitation, ou demandez plus de places à la DSI.",
+    "seatsFull_other": "{{who}} sur {{count}} places : l’espace est complet. Retirez un membre ou une invitation, ou demandez plus de places à la DSI.",
+    "seatFreed": "1 place libérée.",
+    "seatsLeft_one": "Il reste {{count}} place.",
+    "seatsLeft_other": "Il reste {{count}} places.",
+    "seatsTooMany_one": "Il reste {{count}} place : retirez des adresses pour en garder {{count}} au plus.",
+    "seatsTooMany_other": "Il reste {{count}} places : retirez des adresses pour en garder {{count}} au plus.",
+    "fullSince": "L’espace est complet depuis l’ouverture de cette fenêtre. Aucune invitation n’a été envoyée."
   },
   "workspace": {
     "title": "Paramètres de l’espace",
@@ -516,7 +524,17 @@
     "ownDemos_one": "sa démo",
     "ownDemos_other": "ses {{n}} démos",
     "logoWhere": "Il se règle dans Thème et couleurs.",
-    "logoOpen": "Ouvrir Thème et couleurs"
+    "logoOpen": "Ouvrir Thème et couleurs",
+    "deleteList": {
+      "demos": "{{demos}}, leurs statistiques et {{leads}}",
+      "members_one": "{{count}} membre perdra l’accès",
+      "members_other": "{{count}} membres perdront l’accès",
+      "learners_one": "le centre de formation et {{count}} apprenant, avec son attestation",
+      "learners_other": "le centre de formation et {{count}} apprenants, avec leurs attestations",
+      "media_one": "{{count}} fichier de la médiathèque",
+      "media_other": "{{count}} fichiers de la médiathèque",
+      "end": "Cette action est définitive."
+    }
   },
   "errors": {
     "generic": "L’action n’a pas pu aboutir. Réessayez dans un instant.",
@@ -904,7 +922,9 @@
       "checksLegend": "Confirmations avant publication",
       "imported_one": "{{count}} image importée non vérifiée",
       "imported_other": "{{count}} images importées non vérifiées",
-      "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement)."
+      "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",
+      "limitReached_one": "Limite de {{count}} démo publiée atteinte. Dépubliez une démo, ou demandez plus à la DSI.",
+      "limitReached_other": "Limite de {{count}} démos publiées atteinte. Dépubliez une démo, ou demandez plus à la DSI."
     },
     "quiz": {
       "title": "Quiz du module",
@@ -6667,7 +6687,11 @@
     },
     "setSupport": "Renseigner le lien du support",
     "title": "Consommation",
-    "ratio": "{{used}} sur {{limit}}"
+    "ratio": "{{used}} sur {{limit}}",
+    "effect": {
+      "storage": "Nouveaux imports bloqués : libérez de la place dans la médiathèque.",
+      "tts": "Génération de voix bloquée jusqu’au {{date}}."
+    }
   },
   "extension": {
     "installTitle": "Installer l’extension",
@@ -7304,7 +7328,8 @@
       "body": "Vous recevrez un nouvel e-mail d’invitation dès que cette personne l’aura renvoyée. Vous pourrez redemander dans 24 h si rien n’arrive.",
       "alreadyToday": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}}.",
       "alreadyTomorrow": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}} demain."
-    }
+    },
+    "full": "Cet espace est complet pour l’instant. Prévenez la personne qui vous a invité : elle doit libérer une place."
   },
   "agent": {
     "announce": {

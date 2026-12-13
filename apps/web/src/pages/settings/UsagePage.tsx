@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { StatusBadge } from '@flowdsiml/ui';
 import { emailBudgetToday, workspaceUsage } from './api';
-import { formatNumber } from '../../lib/format';
+import { formatDate, formatNumber } from '../../lib/format';
 import { useAiStatus } from '../../lib/ai';
 import { supportHref } from '../../lib/support';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -21,6 +21,8 @@ interface Usage {
   } | null;
   published_demos: number;
   members: number;
+  /** PLAN-01 : invitations en attente (elles occupent une place). */
+  invitations?: number;
   storage: { media: number; videos: number; voices: number; limit: number };
 }
 
@@ -103,6 +105,11 @@ export function UsagePage() {
     ? new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long' }).format(new Date(ai.renewsOn))
     : null;
   const reset = month ? t('usage.resetOn', { month }) : '';
+  const renewDate = ai.renewsOn
+    ? formatDate(ai.renewsOn, { day: 'numeric', month: 'long', year: 'numeric' })
+    : '';
+  // PLAN-01 §3 : la jauge Membres compte les places (membres et invitations en attente)
+  const seats = usage.members + (usage.invitations ?? 0);
   const l = usage.limits;
   const s = usage.storage;
   // L48-03 : voix de synthèse et sous-titres, deux quotas distincts (secondes, affichées en minutes)
@@ -114,7 +121,8 @@ export function UsagePage() {
       quota != null
         ? t('usage.minutes', { used: num(used / 60), limit: num(quota / 60) })
         : t('usage.unlimitedValue', { used: num(used / 60) }),
-    blocked: t(`usage.blocked.${key}`),
+    // PLAN-01 §3 : voix bloquée jusqu'à la remise à zéro, date longue
+    blocked: key === 'tts' ? t('usage.effect.tts', { date: renewDate }) : t(`usage.blocked.${key}`),
   });
   const retentionMonths = l ? Math.round(l.analytics_retention_days / 30.4) : null;
 
@@ -144,17 +152,18 @@ export function UsagePage() {
         used: num((s.media + s.videos + s.voices) / MB),
         limit: num(s.limit / MB),
       }),
-      blocked: t('usage.blocked.storage'),
+      // PLAN-01 §3 : l'effet de la jauge pleine, là où l'on libère de la place
+      blocked: t('usage.effect.storage'),
     },
     {
       key: 'members',
       note: t('usage.membersNote'),
-      used: usage.members,
+      used: seats,
       limit: l?.members ?? null,
       value:
         l?.members != null
-          ? t('usage.ratio', { used: num(usage.members), limit: num(l.members) })
-          : t('usage.unlimitedValue', { used: num(usage.members) }),
+          ? t('usage.ratio', { used: num(seats), limit: num(l.members) })
+          : t('usage.unlimitedValue', { used: num(seats) }),
       blocked: t('usage.blocked.members'),
     },
     {

@@ -161,6 +161,8 @@ function PendingInvite({ token, s }: { token: string; s: InviteStatus }) {
   const { reload, select } = useWorkspace();
   const navigate = useNavigate();
   const { busy, error, run } = useAction();
+  // PLAN-01 §1.4 : espace complet (offre baissée, ancienne invitation) ; l'invitation n'est pas consommée
+  const [full, setFull] = useState(false);
   const done = useRef(false);
   useTitleFocus('pending');
   const here = `/invite/${token}`;
@@ -174,7 +176,11 @@ function PendingInvite({ token, s }: { token: string; s: InviteStatus }) {
           as: t(`invite.as.${s.role ?? 'viewer'}`, { defaultValue: t('invite.as.viewer') }),
         })}
       </p>
-      {error && <Alert kind="error">{error}</Alert>}
+      {full ? (
+        <Alert kind="warning">{t('invitePage.full')}</Alert>
+      ) : (
+        error && <Alert kind="error">{error}</Alert>
+      )}
       <div className="inv-actions">
         {!user ? (
           <>
@@ -199,7 +205,16 @@ function PendingInvite({ token, s }: { token: string; s: InviteStatus }) {
             disabled={busy}
             onClick={async () => {
               if (done.current) return;
-              const wsId = await run(() => acceptInvite(token));
+              setFull(false);
+              const wsId = await run(async () => {
+                try {
+                  return await acceptInvite(token);
+                } catch (e) {
+                  if (!/PLAN_LIMIT:members/.test((e as { message?: string } | null)?.message ?? '')) throw e;
+                  setFull(true);
+                  return null;
+                }
+              });
               if (wsId) {
                 done.current = true;
                 await reload();

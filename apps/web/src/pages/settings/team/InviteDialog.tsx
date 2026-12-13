@@ -23,12 +23,13 @@ import { delivered, inviteUrl, sendInvitations, type SendStatus } from './invite
  */
 export function InviteDialog({
   roles,
-  limit,
+  seatsLeft,
   onClose,
   onDone,
 }: {
   roles: Role[];
-  limit: number | null;
+  /** PLAN-01 §1.3 : places libres à l'ouverture (null : sans limite). */
+  seatsLeft: number | null;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -41,6 +42,8 @@ export function InviteDialog({
   const [err, setErr] = useState<string | null>(null);
   const [results, setResults] = useState<Array<{ email: string; url: string; status: SendStatus }>>([]);
   const [quota, setQuota] = useState<{ left: number; next_at: string | null } | null>(null);
+  // PLAN-01 §1.3 : place prise entre-temps (refus du serveur à l'envoi), la fenêtre reste ouverte
+  const [fullSince, setFullSince] = useState(false);
   const { busy, error, run } = useAction();
   useEffect(() => {
     void inviteQuota(current!.id).then(({ data }) =>
@@ -56,8 +59,14 @@ export function InviteDialog({
     : '';
   // Le texte en cours compte aussi : rien de tapé n'est perdu à l'envoi
   const list = [...new Set([...emails, ...splitEmails(draft)])];
+  // PLAN-01 §1.3 : plus d'adresses que de places, aucun envoi partiel
+  const tooMany = seatsLeft !== null && list.length > seatsLeft;
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (tooMany || fullSince) {
+      document.getElementById('inv-email')?.focus();
+      return;
+    }
     const invalid = list.filter((x) => !isEmail(x));
     if (!list.length || invalid.length) {
       setErr(
@@ -67,13 +76,23 @@ export function InviteDialog({
       return;
     }
     setErr(null);
-    const rows = await run(async () =>
-      check(
-        await createInvitations(
-          list.map((addr) => ({ workspace_id: current!.id, email: addr, role, invited_by: user!.id })),
-        ),
-      ),
-    );
+    let full = false;
+    const rows = await run(async () => {
+      const res = await createInvitations(
+        list.map((addr) => ({ workspace_id: current!.id, email: addr, role, invited_by: user!.id })),
+      );
+      // Refus du serveur : l'espace est devenu complet, rien n'est envoyé
+      if (res.error && /PLAN_LIMIT:members/.test(res.error.message)) {
+        full = true;
+        return null;
+      }
+      return check(res);
+    });
+    if (full) {
+      setFullSince(true);
+      onDone();
+      return;
+    }
     if (!rows) return;
     // Plafond horaire atteint : rien ne part, les liens restent à copier
     const status: Record<string, SendStatus> = limited
@@ -110,7 +129,13 @@ export function InviteDialog({
         ) : (
           <>
             <Button onClick={onClose}>{t('common.cancel')}</Button>
-            <Button variant="primary" type="submit" form="inv-form" aria-disabled={busy || undefined}>
+            <Button
+              variant="primary"
+              type="submit"
+              form="inv-form"
+              aria-disabled={busy || tooMany || fullSince || undefined}
+              aria-describedby={fullSince ? 'inv-full' : tooMany ? 'inv-seats' : undefined}
+            >
               {list.length ? t('members.sendN', { count: list.length }) : t('members.sendNone')}
             </Button>
           </>
@@ -156,6 +181,12 @@ export function InviteDialog({
       ) : (
         <form id="inv-form" className="st-invite__form" onSubmit={submit} noValidate>
           {error && <Alert kind="error">{error}</Alert>}
+          {fullSince && (
+            <div className="fd-alert fd-alert--warning" role="alert" id="inv-full">
+              <CircleAlert aria-hidden="true" />
+              <div className="fd-alert__body">{t('members.fullSince')}</div>
+            </div>
+          )}
           <div className="fd-modal__field">
             <label htmlFor="inv-email">{t('members.emails')}</label>
             <EmailChips
@@ -173,7 +204,11 @@ export function InviteDialog({
               }}
               placeholder={t('members.emailsPlaceholder')}
               invalid={!!err}
-              describedBy={err ? 'inv-email-error' : undefined}
+              describedBy={
+                [err ? 'inv-email-error' : null, seatsLeft !== null ? 'inv-seats' : null]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
             />
             {err && (
               <span className="stg-error" id="inv-email-error">
@@ -181,6 +216,18 @@ export function InviteDialog({
                 {err}
               </span>
             )}
+            {/* PLAN-01 §1.3 : places restantes, mises à jour à chaque adresse ; trop d'adresses : alerte */}
+            {seatsLeft !== null &&
+              (tooMany ? (
+                <div className="fd-alert fd-alert--warning st-seats" role="alert" id="inv-seats">
+                  <CircleAlert aria-hidden="true" />
+                  <div className="fd-alert__body">{t('members.seatsTooMany', { count: seatsLeft })}</div>
+                </div>
+              ) : (
+                <p className="stg-help st-seats" id="inv-seats">
+                  {t('members.seatsLeft', { count: Math.max(0, seatsLeft - list.length) })}
+                </p>
+              ))}
           </div>
           <div className="fd-modal__field">
             <span className="fd-modal__label">
@@ -189,21 +236,22 @@ export function InviteDialog({
             </span>
             <Select
               id="inv-role"
+              aria-describedby="inv-role-help"
               value={role}
               onChange={(e) => setRole(e.target.value as WorkspaceRole)}
               options={(['viewer', 'editor', 'admin'] as Role[])
                 .filter((r) => roles.includes(r))
                 .map((r) => ({ value: r, label: t(`roles.${r}`), description: t(`members.roleHelp.${r}`) }))}
             />
+            {/* P2-3 : ce que permet le rôle choisi (même source que « Ce que chaque rôle peut faire ») */}
+            <p className="stg-help" id="inv-role-help">
+              {t(`members.roleHelp.${role}`)}
+            </p>
           </div>
           {limited && (
             <p className="stg-help" id="inv-limit">
               {t('members.rateLimit', { time: nextAt })}
             </p>
-          )}
-          {/* Pas de vocabulaire d'abonnement ; rien sans limite de membres */}
-          {list.length > 0 && limit !== null && (
-            <p className="stg-help st-seats">{t('members.membersMore', { count: list.length, limit })}</p>
           )}
         </form>
       )}

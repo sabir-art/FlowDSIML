@@ -269,3 +269,8 @@
 .publish-todo .help {
   margin: 0;
 }
+
+/* PLAN-01 §2 : « Voir l’utilisation » dans l'alerte de limite, souligné comme un lien de texte */
+.gdpr-dialog .fd-alert__body a {
+  text-decoration: underline;
+}
