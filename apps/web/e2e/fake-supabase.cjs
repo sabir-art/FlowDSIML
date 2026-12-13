@@ -370,6 +370,13 @@ function matches(row, key, op, val) {
       return String(v) !== val;
     case 'is':
       return val === 'null' ? v === null || v === undefined : String(v) === val;
+    case 'not': {
+      // not.is.null (AGENT-03 : lignes rétablissables)
+      const i = val.indexOf('.');
+      return !matches(row, key, val.slice(0, i), val.slice(i + 1));
+    }
+    case 'gt':
+      return v != null && String(v) > val;
     case 'in':
       return val
         .replace(/^\(|\)$/g, '')
@@ -912,6 +919,148 @@ async function install(page, state = seed()) {
         t.steps = (t.steps || []).filter((x) => !gone.includes(x));
         state.trash.push(...gone.map((x) => ({ ...x, deleted_at: new Date().toISOString() })));
         return json(route, 200, gone.length);
+      }
+      // AGENT-03 : corbeilles de l'assistant (questions, voix off) et « Rétablir » de l'Historique
+      if (fn === 'trash_questions') {
+        const qs = (t.quiz_questions || []).filter(
+          (q) => q.demo_id === a.p_demo && (a.p_ids || []).includes(q.id),
+        );
+        if (!qs.length || qs.length !== new Set(a.p_ids).size)
+          return json(route, 400, { code: '22023', message: 'INVALID' });
+        const d = t.demos.find((x) => x.id === a.p_demo);
+        const id = crypto.randomUUID();
+        (t.quiz_trash = t.quiz_trash || []).push({
+          id,
+          demo_id: a.p_demo,
+          workspace_id: d?.workspace_id,
+          kind: a.p_whole_quiz ? 'quiz' : 'questions',
+          items: qs.map((q) => ({ ...q })).sort((x, y) => x.position - y.position),
+          deleted_at: new Date().toISOString(),
+          restored_at: null,
+        });
+        t.quiz_questions = t.quiz_questions.filter((q) => !qs.includes(q));
+        return json(route, 200, id);
+      }
+      if (fn === 'trash_voice') {
+        if (state.failTrashVoice) return json(route, 500, { code: 'XX000', message: 'boom' });
+        const st = (t.steps || []).find((x) => x.id === a.p_step);
+        if (!st) return json(route, 400, { code: 'P0001', message: 'STEP_NOT_FOUND' });
+        if (!st.voice_path) return json(route, 200, null);
+        const o = st.options || {};
+        const id = crypto.randomUUID();
+        (t.voice_trash = t.voice_trash || []).push({
+          id,
+          step_id: st.id,
+          demo_id: st.demo_id,
+          workspace_id: st.workspace_id,
+          reason: a.p_reason,
+          voice_path: st.voice_path,
+          voice_duration_ms: st.voice_duration_ms ?? null,
+          voice_transcript: st.voice_transcript ?? null,
+          voice_autoplay: st.voice_autoplay ?? null,
+          voice_options: Object.fromEntries(
+            ['aiVoice', 'aiVoiceName', 'voiceSource'].filter((k) => o[k] != null).map((k) => [k, o[k]]),
+          ),
+          deleted_at: new Date().toISOString(),
+          restored_at: null,
+        });
+        return json(route, 200, id);
+      }
+      if (fn === 'restore_agent_action') {
+        const fail = (m) => json(route, 400, { code: 'P0001', message: m });
+        const l = (t.demo_agent_log || []).find((x) => String(x.id) === String(a.p_log));
+        if (!l) return fail('NOT_FOUND');
+        if (!l.restore_ref) return fail('NOT_RESTORABLE');
+        if (l.restored_at) return fail('ALREADY_RESTORED');
+        const now = new Date().toISOString();
+        const old = (iso) => Date.now() - new Date(iso).getTime() >= 30 * 86400000;
+        const live = () =>
+          t.steps.filter((x) => x.demo_id === l.demo_id).sort((x, y) => x.position - y.position);
+        const numberOf = (id) => live().findIndex((x) => x.id === id) + 1;
+        const ref = l.restore_ref;
+        let out;
+        if (ref.kind === 'steps') {
+          const back = (state.trash || []).filter(
+            (x) => (ref.ids || []).includes(x.id) && !old(x.deleted_at),
+          );
+          if (!back.length) return fail('EXPIRED');
+          state.trash = state.trash.filter((x) => !back.includes(x));
+          t.steps.push(...back.map((x) => ({ ...x, deleted_at: null })));
+          const first = back.sort((x, y) => x.position - y.position)[0];
+          out = { kind: 'steps', count: back.length, step: numberOf(first.id) };
+        } else if (ref.kind === 'quiz') {
+          const qt = (t.quiz_trash || []).find((x) => x.id === ref.trash);
+          if (!qt || old(qt.deleted_at)) return fail('EXPIRED');
+          if (qt.items.some((q) => q.step_id && (state.trash || []).some((x) => x.id === q.step_id)))
+            return fail('STEP_DELETED');
+          const cur = (t.quiz_questions = t.quiz_questions || []).filter((q) => q.demo_id === l.demo_id);
+          const base = cur.length ? Math.max(...cur.map((q) => q.position)) + 1 : 0;
+          qt.items.forEach((q, k) => {
+            let pos = base + k;
+            if (qt.kind === 'questions' || base === 0) {
+              pos = q.position;
+              for (const c of t.quiz_questions)
+                if (c.demo_id === l.demo_id && c.position >= pos) c.position++;
+            }
+            const taken = t.quiz_questions.some((c) => c.id === q.id);
+            t.quiz_questions.push({ ...q, id: taken ? crypto.randomUUID() : q.id, position: pos });
+          });
+          qt.restored_at = now;
+          out = { kind: qt.kind, count: qt.items.length, step: null };
+        } else {
+          const vt = (t.voice_trash || []).find((x) => x.id === ref.trash);
+          if (!vt || old(vt.deleted_at)) return fail('EXPIRED');
+          const st = t.steps.find((x) => x.id === vt.step_id);
+          if (!st)
+            return fail((state.trash || []).some((x) => x.id === vt.step_id) ? 'STEP_DELETED' : 'EXPIRED');
+          if ((state.missingVoices || []).includes(vt.voice_path)) return fail('VOICE_FILE_MISSING');
+          if (st.voice_path && st.voice_path !== vt.voice_path) {
+            if (!a.p_replace) return fail('VOICE_EXISTS');
+            const o = st.options || {};
+            const nid = crypto.randomUUID();
+            t.voice_trash.push({
+              ...vt,
+              id: nid,
+              reason: 'replaced',
+              voice_path: st.voice_path,
+              voice_duration_ms: st.voice_duration_ms ?? null,
+              voice_transcript: st.voice_transcript ?? null,
+              voice_options: Object.fromEntries(
+                ['aiVoice', 'aiVoiceName', 'voiceSource'].filter((k) => o[k] != null).map((k) => [k, o[k]]),
+              ),
+              deleted_at: now,
+              restored_at: null,
+            });
+            t.demo_agent_log.push({
+              ...defaults('demo_agent_log'),
+              demo_id: l.demo_id,
+              workspace_id: l.workspace_id,
+              user_id: state.user.id,
+              run_id: null,
+              tool: 'restore_voice',
+              summary_key: 'agent.history.restore_voice',
+              summary_params: { step: numberOf(st.id), count: 1 },
+              confirm_label: null,
+              before: null,
+              after: null,
+              restore_ref: { kind: 'voice', trash: nid },
+            });
+          }
+          const o = { ...(st.options || {}) };
+          for (const k of ['aiVoice', 'aiVoiceName', 'voiceSource']) delete o[k];
+          Object.assign(st, {
+            voice_path: vt.voice_path,
+            voice_duration_ms: vt.voice_duration_ms,
+            voice_transcript: vt.voice_transcript,
+            voice_autoplay: vt.voice_autoplay ?? st.voice_autoplay,
+            options: { ...o, ...vt.voice_options },
+          });
+          vt.restored_at = now;
+          out = { kind: 'voice', count: 1, step: numberOf(st.id) };
+        }
+        l.restored_at = now;
+        l.restored_by = state.user.id;
+        return json(route, 200, out);
       }
       if (fn === 'restore_step') {
         const i = (state.trash || []).findIndex((x) => x.id === a.p_step);
@@ -3351,7 +3500,17 @@ function parseUpload(buf, contentType) {
   return { data: buf, type: contentType };
 }
 
+let agentLogSeq = 1000;
 function defaults(table) {
+  // Journal de l'assistant : identifiant entier (bigint) et heure de l'action, comme la base
+  if (table === 'demo_agent_log')
+    return {
+      id: ++agentLogSeq,
+      at: new Date().toISOString(),
+      restore_ref: null,
+      restored_at: null,
+      restored_by: null,
+    };
   if (table === 'invitations') return { token: crypto.randomUUID(), sent_at: null, accepted_at: null };
   if (table === 'themes')
     return { is_default: false, builtin_key: null, created_by: currentUserId, tokens: {} };
