@@ -1,6 +1,7 @@
 /**
  * AGENT-01 §4.3 (lot A1a) : menu « Modèle et effort » du composeur de l'assistant.
- *  - un seul bouton juste avant Envoyer (32 px, même centre, 4 px d'écart) : « Auto · Équilibré », nommé
+ *  - un seul bouton juste avant Envoyer (32 px, même centre, 8 px d'écart depuis la pastille bordée, §18.6) :
+ *    « Auto · Équilibré », nommé
  *    « Modèle et effort : Auto, Équilibré » ;
  *  - menu de 288 px au dessin de l'aperçu de la Console (rayon 12, retrait de 6 px, titres alignés sur le texte
  *    des lignes), au-dessus du bouton, aligné sur le bord droit du panneau ; deux groupes séparés par un trait :
@@ -103,9 +104,9 @@ const stateOf = (effort) => {
       Math.round(pb.height) === 32 &&
       Math.round(sb.height) === 32 &&
       Math.abs(pb.y + pb.height / 2 - (sb.y + sb.height / 2)) < 1 &&
-      Math.round(sb.x - (pb.x + pb.width)) === 4 &&
+      Math.round(sb.x - (pb.x + pb.width)) === 8 &&
       (await pill.getAttribute('aria-haspopup')) === 'menu',
-    `bouton « Auto · Équilibré » de 32 px juste avant Envoyer, même centre, 4 px (${Math.round(sb.x - (pb.x + pb.width))} px)`,
+    `bouton « Auto · Équilibré » de 32 px juste avant Envoyer, même centre, 8 px, pastille bordée §18.6 (${Math.round(sb.x - (pb.x + pb.width))} px)`,
   );
   ok(
     (await pill.evaluate((e) => getComputedStyle(e).fontSize + ' ' + getComputedStyle(e).fontWeight)) ===
@@ -131,7 +132,7 @@ const stateOf = (effort) => {
       fullWidth: Math.abs(ti.width - (form.width - 2)) <= 2,
       barBelow: bar.top >= ti.bottom - 1,
       barH: Math.round(bar.height),
-      pillInBar: pill.top >= bar.top && pill.bottom <= bar.bottom && Math.round(send.left - pill.right) === 4,
+      pillInBar: pill.top >= bar.top && pill.bottom <= bar.bottom && Math.round(send.left - pill.right) === 8,
       fits: c.measureText(input.placeholder).width <= room,
       placeholder: input.placeholder,
     };
