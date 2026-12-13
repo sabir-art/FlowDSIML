@@ -18,6 +18,7 @@ describe('format', () => {
     const long: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
     expect(formatDate('2026-12-01T10:00:00Z', long)).toBe('1er décembre 2026');
     expect(formatDate('2026-12-01T10:00:00Z')).toBe('1er déc. 2026');
+    expect(formatDate('2026-12-02T10:00:00Z', long)).toBe('2 décembre 2026');
     expect(formatDate('2026-12-11T10:00:00Z', long)).toBe('11 décembre 2026');
     expect(formatDate('2026-12-21T10:00:00Z', long)).toBe('21 décembre 2026');
     expect(formatDate('2026-12-01T10:00:00Z', { day: '2-digit', month: '2-digit', year: 'numeric' })).toBe(
