@@ -329,6 +329,7 @@ function Item({
             </small>
           )}
           {rst.kind === 'purged' && <small>{t('history.purged')}</small>}
+          {rst.kind === 'back' && <small>{t('history.alreadyBack')}</small>}
           {row.confirm_label && (
             <span className="hi-conf">
               <ShieldCheck aria-hidden="true" />

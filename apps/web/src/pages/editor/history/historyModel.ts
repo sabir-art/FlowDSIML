@@ -184,6 +184,8 @@ export type RestoreState =
   | { kind: 'available'; until: Date }
   | { kind: 'blocked'; until: Date; reason: 'step' | 'file' }
   | { kind: 'restored'; at: string; by: string | null }
+  /** La même voix est déjà en place (« Annuler » pendant la session) : « Déjà en place. », sans bouton. */
+  | { kind: 'back' }
   | { kind: 'purged' };
 
 export function restoreRefOf(row: LogRow): RestoreRef | null {
@@ -224,7 +226,7 @@ export function restoreStateOf(row: LogRow, now: Date, ctx: RestoreContext): Res
     if (!v) return { kind: 'purged' };
     if (!ctx.steps.has(v.step_id)) return { kind: 'blocked', until, reason: 'step' };
     // La même voix est en place (Annuler pendant la session) : « Rétablir » la reposerait, il n'est pas proposé
-    if (ctx.steps.get(v.step_id) === v.voice_path) return { kind: 'none' };
+    if (ctx.steps.get(v.step_id) === v.voice_path) return { kind: 'back' };
   }
   const blocked = ctx.blocked.get(row.id);
   return blocked ? { kind: 'blocked', until, reason: blocked } : { kind: 'available', until };
