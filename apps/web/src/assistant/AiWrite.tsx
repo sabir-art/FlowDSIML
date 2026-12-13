@@ -20,7 +20,7 @@ import { VarText } from '../components/VarChip';
 import { useAiQuotaGate } from './AiQuotaDialog';
 import { labelFromKey, useVarCatalog } from '../lib/varCatalog';
 import './ai.css';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDate, LONG_DATE_UTC } from '../lib/format';
 
 export type WriteAction = 'simplify' | 'shorten' | 'spelling' | 'from_title' | 'tone';
 export type Tone = 'neutral' | 'warm' | 'formal';
@@ -49,14 +49,11 @@ export function AiBadge({
   );
 }
 
-const fmtDate = (iso: string | null, lang: string) =>
-  iso
-    ? new Intl.DateTimeFormat(intlLocale(lang), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso))
-    : '';
+const fmtDate = (iso: string | null) => (iso ? formatDate(iso, LONG_DATE_UTC) : '');
 
 /** Message d'indisponibilité (infobulle des entrées, règle 4 et 6). */
 export function useBlockText() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (b: AiBlock, s: AiStatus | null) =>
     b === 'disabled'
       ? t('ai.disabled')
@@ -65,10 +62,7 @@ export function useBlockText() {
         : b === 'role'
           ? t('ai.role')
           : b === 'quota'
-            ? [
-                t('ai.quota'),
-                s?.renewsOn ? t('ai.quotaRenews', { date: fmtDate(s.renewsOn, i18n.language) }) : '',
-              ]
+            ? [t('ai.quota'), s?.renewsOn ? t('ai.quotaRenews', { date: fmtDate(s.renewsOn) }) : '']
                 .filter(Boolean)
                 .join(' ')
             : b === 'userQuota'

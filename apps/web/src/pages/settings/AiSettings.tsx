@@ -18,14 +18,14 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { Sk } from '../../components/Skeleton';
 import { AiModelsSection } from './AiModelsSection';
 import '../../assistant/ai.css';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDate, LONG_DATE_UTC } from '../../lib/format';
 
 /** Fonctions à venir, listées sous les cases (§2) : toujours désactivées, mention « Bientôt ». */
 const SOON = [{ k: 'images' }] as const;
 
 /** L30-01 : Paramètres › Assistance IA (opt-in de l'espace, quota du mois, fonctions activables). */
 export function AiSettings() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { current } = useWorkspace();
   const toast = useToast();
   const [confirmNode, confirm] = useConfirm();
@@ -63,12 +63,7 @@ export function AiSettings() {
     if (ok && (await save(false))) toast(t('ai.settings.offToast'));
   };
 
-  const date = (iso: string | null) =>
-    iso
-      ? new Intl.DateTimeFormat(intlLocale(i18n.language), { dateStyle: 'long', timeZone: 'UTC' }).format(
-          new Date(iso),
-        )
-      : '';
+  const date = (iso: string | null) => (iso ? formatDate(iso, LONG_DATE_UTC) : '');
 
   const meter = (labelId: string, used: number, quota: number) => (
     <div
