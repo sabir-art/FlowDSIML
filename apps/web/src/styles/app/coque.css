@@ -462,29 +462,34 @@
 }
 
 /* ===== BAS-01 §2 : « Thème sombre », interrupteur de la navigation utilitaire ===== */
-/* Case native role="switch" dessinée en piste (comme fd-switch) ; changement sans animation */
+/* Case native role="switch" dessinée en piste (comme fd-switch) ; changement sans animation. Sélecteurs à deux
+   classes : la case dessinée globale (input[type='checkbox'], base-champs.css) est remise à zéro ici */
 .nav-theme {
   cursor: pointer;
 }
-.nav-theme__sw {
+.nav-theme .nav-theme__sw {
+  display: block;
   flex: none;
   width: 28px;
   height: 16px;
   margin: 0 0 0 auto;
+  border: 0;
   border-radius: var(--fd-radius-round);
+  box-shadow: none;
   background:
     radial-gradient(circle at 8px 50%, var(--fd-color-surface) 6px, transparent 6.5px),
     var(--fd-color-border-strong);
   cursor: pointer;
+  transition: none;
   appearance: none;
 }
-.nav-theme__sw:checked {
+.nav-theme .nav-theme__sw:checked {
   background:
     radial-gradient(circle at 20px 50%, var(--fd-color-on-primary) 6px, transparent 6.5px),
     var(--fd-color-primary);
 }
 /* Focus clavier : anneau extérieur sur la piste, activée ou non (FIELD-01 §11.4, comme fd-switch) */
-.nav-theme__sw:focus-visible {
+.nav-theme .nav-theme__sw:focus-visible {
   outline: 2px solid var(--fd-color-focus) !important;
   outline-offset: 2px !important;
 }
@@ -493,7 +498,7 @@
   .shell--rail .sidebar[data-expanded='false'] .nav-theme {
     position: relative;
   }
-  .shell--rail .sidebar[data-expanded='false'] .nav-theme__sw {
+  .shell--rail .sidebar[data-expanded='false'] .nav-theme .nav-theme__sw {
     position: absolute;
     inset: 0;
     width: 100%;
