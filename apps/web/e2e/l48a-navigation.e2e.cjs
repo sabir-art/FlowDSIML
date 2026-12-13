@@ -27,6 +27,9 @@ const MB = 1024 * 1024;
   const errors = [];
   const open = async (route, seed, width = 1440) => {
     const ctx = await b.newContext({ viewport: { width, height: 900 }, locale: 'fr-FR' });
+    // Ces cas portent sur l'entrée « Extension » : la ligne d'invitation (EXT-CARD-01, testée par
+    // carte-extension.e2e) est déjà masquée, sinon elle remplace l'entrée tant que l'extension n'est pas détectée
+    await ctx.addInitScript(() => localStorage.setItem('fd.extCard', 'dismissed'));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     const data = seedMaquette();
@@ -370,6 +373,9 @@ const MB = 1024 * 1024;
   // ===== LOGO-01 (§16.5) : logo complet de 400 px sur la connexion, logo compact de 40 px sous 480 px =====
   for (const width of [1440, 390]) {
     const ctx = await b.newContext({ viewport: { width, height: 900 }, locale: 'fr-FR' });
+    // Ces cas portent sur l'entrée « Extension » : la ligne d'invitation (EXT-CARD-01, testée par
+    // carte-extension.e2e) est déjà masquée, sinon elle remplace l'entrée tant que l'extension n'est pas détectée
+    await ctx.addInitScript(() => localStorage.setItem('fd.extCard', 'dismissed'));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await install(page, { ...seedMaquette(), signedOut: true });
