@@ -2,7 +2,7 @@
 -- choix « Modèle et effort », écrits par la personne sur sa propre ligne seulement, valeurs bornées.
 begin;
 set search_path = public, extensions;
-select plan(12);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000330a1', 'olga-pref@acme.example'),
@@ -44,6 +44,17 @@ select throws_ok($$ update public.profiles set prefs = '{"theme": "dark"}' where
   '23514', null, 'clé inconnue : refusée');
 select throws_ok($$ update public.profiles set prefs = '[]' where id = auth.uid() $$,
   '23514', null, 'autre chose qu''un objet : refusé');
+
+-- EXT-CARD-01 §5 : carte « Installez l'extension » fermée, date ISO seulement
+update public.profiles set prefs = '{"extensionCardDismissedAt": "2026-12-12T23:50:00.123Z"}' where id = auth.uid();
+select is((select prefs ->> 'extensionCardDismissedAt' from public.profiles where id = auth.uid()),
+  '2026-12-12T23:50:00.123Z', 'fermeture de la carte de l''extension : date ISO acceptée');
+select throws_ok($$ update public.profiles set prefs = '{"extensionCardDismissedAt": "hier"}' where id = auth.uid() $$,
+  '23514', null, 'fermeture de la carte : valeur non date refusée');
+select throws_ok($$ update public.profiles set prefs = '{"extensionCardDismissedAt": "2026-13-40T25:00:00Z"}'
+  where id = auth.uid() $$, '23514', null, 'fermeture de la carte : date impossible refusée');
+select throws_ok($$ update public.profiles set prefs = '{"extensionCardDismissedAt": true}' where id = auth.uid() $$,
+  '23514', null, 'fermeture de la carte : autre chose qu''un texte refusé');
 
 -- La ligne d'une autre personne n'est pas modifiable
 update public.profiles set prefs = '{"assistantWidth": 560}' where id = '00000000-0000-0000-0000-0000000330a2';
