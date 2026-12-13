@@ -42,7 +42,7 @@ import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { THEME_OPTIONS, chooseTheme } from './ThemeSwitcher';
 import { useTheme, type ThemePref } from '../lib/theme';
 import { NavThemeSwitch } from './QuickTheme';
-import { ExtensionCard, useExtensionInvite } from './ExtensionCard';
+import { ExtensionCard, setExtensionCardShown, useExtensionInvite } from './ExtensionCard';
 import { APP_VERSION } from '../lib/env';
 import { modalOnTop } from '../lib/modalOnTop';
 
@@ -165,6 +165,7 @@ export function Layout() {
     window.addEventListener('resize', retry);
     return () => window.removeEventListener('resize', retry);
   }, []);
+  useLayoutEffect(() => setExtensionCardShown(showCard), [showCard]);
   useLayoutEffect(() => {
     const el = sidebar.current;
     if (showCard && !drawer && el && el.scrollHeight > el.clientHeight) setFits(false);
@@ -338,7 +339,11 @@ export function Layout() {
                   {/* Nom accessible tiré du contenu visible (WCAG 2.5.3) : « Menu du compte : Alice Propriétaire » */}
                   <span className="sr-only">{t('nav.accountMenuPrefix')}</span>
                   <span className="user-text">
-                    <strong>{accountName}</strong>
+                    {/* Recette 32b06e12 : « Menu du compte : Alice, Propriétaire » (virgule lue, non affichée) */}
+                    <strong>
+                      {accountName}
+                      <span className="sr-only">,</span>
+                    </strong>
                     <span>{accountRole}</span>
                   </span>
                   {unseen > 0 && <span className="sr-only">, {t('nav.newsCount', { count: unseen })}</span>}

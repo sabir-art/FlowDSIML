@@ -1,7 +1,7 @@
 // EXT-CARD-01 : carte « Installez l'extension » en bas de la barre latérale (spec docs/ux/specs/ext-card-01-barre-
 // laterale.md). Une invitation, pas une alerte : elle n'apparaît que si l'extension peut s'installer ici, qu'elle
 // n'est pas détectée, que la personne peut capturer et qu'elle n'a pas fermé la carte.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Puzzle, X } from 'lucide-react';
@@ -89,6 +89,25 @@ export function useExtensionInvite(path: string) {
     savePrefs({ extensionCardDismissedAt: new Date().toISOString() });
   };
   return { show, dismiss };
+}
+
+// Ligne affichée ou non : la page Démos masque alors son bouton « Installer l'extension » (une seule invitation)
+let shown = false;
+const listeners = new Set<() => void>();
+export function setExtensionCardShown(v: boolean) {
+  if (v === shown) return;
+  shown = v;
+  listeners.forEach((l) => l());
+}
+export function useExtensionCardShown(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => shown,
+    () => false,
+  );
 }
 
 /**
