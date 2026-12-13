@@ -2455,3 +2455,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   titre n'est pas un arrêt de tabulation.
 - Pas d'anneau sur ce titre (focus posé par script, pour l'annonce), comme les titres du lecteur
   (`player-socle-suite.css`). Depuis le titre, Tab va au premier réglage ; Maj+Tab revient à la flèche « ← ».
+
+## 13/12 · CI rouge de 5b5458e4 : deux tests e2e (accord du chef)
+
+- l45-espacements E17 : la ligne « Langue » du Profil n'existe plus (D5). « Apparence » doit être alignée à 0 px sur
+  « Orbe sur fond clair » (même section, recette UX 327025f4) et sur « Nom complet » (`label[for="fn"]`, un vrai
+  `<label>` comme l'était « Langue » : le contrôle libellé `<label>` contre `<div>` reste). Vérification remplacée, pas
+  retirée.
+- a11y-clavier, « Focus visible : Éditeur (0 arrêts) » : course au chargement, pas un effet du lot 2. Le test
+  tabulait après 1 200 ms fixes ; sur la CI l'éditeur était encore en squelette. Mesures locales (processeur
+  ralenti) : ×1 prêt avant 600 ms ; ×4 squelette à 1 200 ms, prêt vers 2,4 s ; ×8 « Chargement… » à 1 200 ms. Temps
+  jusqu'à l'éditeur prêt (×4, 6 essais) : 3,5 à 3,9 s avant le lot 2, 3,1 à 3,9 s après. Arrêts de « Partager » d'un
+  passage à l'autre : 33 (CI 4e4df90f), 43 (CI 5b5458e4), 45 (local). Éditeur et Partager attendent désormais
+  l'éditeur prêt (`main.ed[aria-busy="false"]` et sa région d'état, ni squelette ni « Chargement… »), 15 s au plus,
+  sinon NOT OK explicite ; seuil inchangé. Option `CPU=4` pour rejouer la lenteur en local.
+- La région « Éditeur prêt. » n'est remplie qu'après un chargement long (`longLoad`) : le test attend la présence de
+  la région dans la page réelle de l'éditeur, pas son texte.
