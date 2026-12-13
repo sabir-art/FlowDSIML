@@ -482,6 +482,12 @@
   border-radius: 50%;
   background: var(--fd-color-surface);
 }
+/* Interrupteur : anneau extérieur au focus clavier, activé ou non (FIELD-01 §11.4, comme la piste de fd-switch) */
+.nav-theme:focus-visible {
+  outline: 2px solid var(--fd-color-focus) !important;
+  outline-offset: 2px !important;
+  box-shadow: none;
+}
 .nav-theme[aria-checked='true'] .nav-theme__sw {
   background: var(--fd-color-primary);
 }
