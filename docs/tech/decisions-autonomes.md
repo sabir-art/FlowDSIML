@@ -2399,3 +2399,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   seulement (accord du chef). À signaler à l'UX : écart à la maquette justifié par la règle.
 - « Assistance IA » du panneau classique : bouton icône dans le champ, posé par un portail (`slot` d'`AiWrite`) ;
   l'aperçu avant / après reste au-dessus des suggestions.
+
+## 13/12 · EXT-CARD-01, carte « Installez l'extension »
+
+- Place : en plus du seuil de 760 px de la spec, la carte n'est rendue que si la barre ne défile pas avec elle
+  (mesure avant affichage, refaite au redimensionnement). Constat : pour un propriétaire (section Formation,
+  « Thème sombre »), la barre demande environ 925 px de haut avec la carte de 168 px ; à 1 440 × 900 la carte ne
+  s'affiche donc pas, à 1 080 px de haut oui. À arbitrer par l'UX (carte plus compacte, ou seuil assumé).
+- Chromium compte comme Chrome (marque « Chromium » de `userAgentData`), sinon les e2e ne verraient jamais la carte.
+- Rôle : la carte suit `can('demo.edit')` (propriétaire, admin, éditeur).
