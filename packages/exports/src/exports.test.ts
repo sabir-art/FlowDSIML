@@ -188,9 +188,11 @@ describe('attestation', () => {
     certificateId: '000042',
   };
   it('phrase, date de validation, tableau, mention non certifiante', () => {
-    const t = texts(planCertificate(cert, measure)).replace(/\n/g, ' ');
+    const [page, ...more] = planCertificate(cert, measure);
+    expect(more).toHaveLength(0);
+    const t = texts(page!).replace(/\n/g, ' ');
     expect(t).toMatch(/Alex Martin a suivi en ligne la formation «\u00a0Logiciel\s?métier\u00a0»/);
-    const rich = planCertificate(cert, measure).blocks.find((b) => b.t === 'rich');
+    const rich = page!.blocks.find((b) => b.t === 'rich');
     const bold =
       rich && rich.t === 'rich'
         ? rich.lines
@@ -198,17 +200,81 @@ describe('attestation', () => {
             .filter((s) => s.weight === 'bold')
             .map((s) => s.text.trim())
         : [];
-    expect(bold.join(' ')).toBe('Alex Martin «\u00a0Logiciel métier\u00a0» 04/11/2026');
-    expect(t).toContain('Formation validée le 04/11/2026.');
-    expect(t).toContain('Document généré le 18/11/2026');
+    // ATT-01 : dates en forme longue
+    expect(bold.join(' ')).toBe('Alex Martin «\u00a0Logiciel métier\u00a0» 4 novembre 2026');
+    expect(t).toContain('Formation validée le 4 novembre 2026.');
+    expect(t).toContain('Document généré le 18 novembre 2026');
+    expect(t).toContain('Page 1 / 1');
     expect(t).toContain('100 %');
     expect(t).toContain('—');
     expect(t).toContain('non certifiante');
   });
   it('sans date de validation, la phrase s’arrête après « modules »', () => {
-    const t = texts(planCertificate({ ...cert, validatedAt: null }, measure)).replace(/\n/g, ' ');
+    const t = texts(planCertificate({ ...cert, validatedAt: null }, measure)[0]!).replace(/\n/g, ' ');
     expect(t).toMatch(/validé l’ensemble de ses modules\.\s/);
     expect(t).not.toContain('Formation validée le');
+  });
+  it('« 1er » pour le premier du mois', () => {
+    const t = texts(planCertificate({ ...cert, validatedAt: '2026-12-01T10:00:00Z' }, measure)[0]!);
+    expect(t.replace(/\n/g, ' ')).toContain('Formation validée le 1er décembre 2026.');
+  });
+
+  // ATT-01 §2 bis : attestation sur plusieurs pages
+  const long = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      title: `Module ${i + 1} : gérer les rendez-vous, les relances et les comptes rendus d’entretien des usagers`,
+      best: i % 2 ? 85 : null,
+    }));
+  const modulesOf = (p: Page) =>
+    p.blocks
+      .filter((b) => b.t === 'text' && /^\d+ · /.test(b.lines[0] ?? ''))
+      .map((b) => (b.t === 'text' ? b.lines[0]! : ''));
+  const isSigned = (p: Page) => texts(p).includes('Pour Mission Locale Exemple');
+  it('12 modules à titres longs : 2 pages, rappel et en-tête répétés en décor, signature en fin', () => {
+    const pages = planCertificate({ ...cert, modules: long(12) }, measure);
+    expect(pages).toHaveLength(2);
+    const [p1, p2] = pages as [Page, Page];
+    expect(isSigned(p1)).toBe(false);
+    expect(texts(p1)).not.toContain('non certifiante.');
+    expect(isSigned(p2)).toBe(true);
+    expect(texts(p1)).toContain('Page 1 / 2');
+    expect(texts(p2)).toContain('Page 2 / 2');
+    const rappel = p2.blocks.find(
+      (b) => b.t === 'text' && b.lines[0] === 'Attestation de suivi · Alex Martin (suite)',
+    );
+    expect(rappel && rappel.t === 'text' && rappel.decor).toBe(true);
+    const heads = p2.blocks.filter(
+      (b) => b.t === 'text' && ['Module', 'Statut', 'Quiz'].includes(b.lines[0] ?? ''),
+    );
+    expect(heads).toHaveLength(3);
+    expect(heads.every((b) => b.t === 'text' && b.decor)).toBe(true);
+    // Un seul titre de niveau 1 ; modules dans l'ordre, chacun entier sur une page, au moins 2 avec la signature
+    expect(pages.flatMap((p) => p.blocks).filter((b) => 'role' in b && b.role === 'h1')).toHaveLength(1);
+    const all = [...modulesOf(p1), ...modulesOf(p2)];
+    expect(all.map((l) => Number(l.split(' · ')[0]))).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+    expect(modulesOf(p2).length).toBeGreaterThanOrEqual(2);
+    // Aucune ligne de module sous la pagination, ni sur la signature de la dernière page
+    const sig = p2.blocks.find((b) => b.t === 'text' && b.lines[0] === 'Pour Mission Locale Exemple');
+    // Filets entre les lignes du tableau (gris clair), pas le trait de signature
+    const lastRow = p2.blocks
+      .filter((b) => b.t === 'line' && b.color === '#E3E8EE')
+      .map((b) => (b.t === 'line' ? b.y1 : 0));
+    expect(sig && sig.t === 'text' && Math.max(...lastRow) < sig.y).toBe(true);
+    for (const p of pages)
+      for (const b of p.blocks)
+        if (b.t === 'text' && /^\d+ · /.test(b.lines[0] ?? '')) expect(b.y).toBeLessThan(297 - 24);
+  });
+  it('limite : des modules courts tiennent sur 1 page ; dès 2 pages, jamais la signature seule', () => {
+    const short = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ title: `Module ${i + 1}`, best: 90 }));
+    expect(planCertificate({ ...cert, modules: short(9) }, measure)).toHaveLength(1);
+    for (let n = 9; n <= 40; n++) {
+      const pages = planCertificate({ ...cert, modules: short(n) }, measure);
+      const last = pages[pages.length - 1]!;
+      if (pages.length > 1) expect(modulesOf(last).length).toBeGreaterThanOrEqual(2);
+      expect(pages.flatMap(modulesOf)).toHaveLength(n);
+      pages.forEach((p, i) => expect(texts(p)).toContain(`Page ${i + 1} / ${pages.length}`));
+    }
   });
 });
 
@@ -230,6 +296,36 @@ describe('rendu', () => {
     expect(head).toContain('/Lang (fr-FR)');
     expect(head).toMatch(/\/Count 3/);
     expect(seen).toEqual([1, 2, 3]);
+  });
+  it('ATT-01 : attestation de 2 pages, PDF valide, un seul titre de niveau 1', async () => {
+    const modules = Array.from({ length: 12 }, (_, i) => ({
+      title: `Module ${i + 1} : gérer les rendez-vous, les relances et les comptes rendus d’entretien des usagers`,
+      best: 85,
+    }));
+    const pages = planCertificate(
+      {
+        workspace: 'Mission Locale Exemple',
+        learner: 'Alex Martin',
+        path: 'Logiciel métier',
+        modules,
+        validatedAt: null,
+        generatedAt: '2026-11-17T13:32:00Z',
+        certificateId: '000042',
+      },
+      measure,
+    );
+    const buf = await renderTaggedPdf(PDFDocument, pages, {
+      fonts,
+      orientation: 'portrait',
+      title: 'Attestation de suivi · Logiciel métier',
+      lang: 'fr-FR',
+      author: 'Mission Locale Exemple',
+      compress: false,
+    });
+    const pdf = new TextDecoder('latin1').decode(new Uint8Array(buf));
+    expect(pdf.startsWith('%PDF-')).toBe(true);
+    expect(pdf).toMatch(/\/Count 2/);
+    expect(pdf.match(/\/S \/H1\b/g)).toHaveLength(1);
   });
   it('export annulé', async () => {
     const ac = new AbortController();

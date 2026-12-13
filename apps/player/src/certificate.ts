@@ -49,7 +49,8 @@ export async function downloadCertificate(
   const pdf = await import('@flowdsiml/exports/pdf-tagged');
   const fonts = await pdf.loadFonts();
   const measure = pdf.measureFor(fonts);
-  const page = planCertificate(
+  // ATT-01 §2 bis : autant de pages que nécessaire (tableau continué, « (suite) »)
+  const pages = planCertificate(
     {
       workspace: info.workspace,
       learner: info.learner,
@@ -61,7 +62,7 @@ export async function downloadCertificate(
     },
     measure,
   );
-  const buf = await pdf.renderPdf([page], {
+  const buf = await pdf.renderPdf(pages, {
     fonts,
     orientation: 'portrait',
     title: `Attestation de suivi · ${info.path}`,
