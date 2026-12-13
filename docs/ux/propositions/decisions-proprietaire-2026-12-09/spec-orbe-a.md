@@ -18,10 +18,12 @@ Aujourd'hui, l'app correspond donc à **l'option B**. L'option A y ajoute deux m
 
 | Où | Événement | Suite d'états |
 | --- | --- | --- |
-| Assistant | Une action modifie la démo : le texte `agent.act.running.*` s'affiche (« Traduction des textes… », « Remplacement de la capture… », « Génération de la voix off… ») | Réflexion → **Mouvement** tant que l'action tourne → Parole (la réponse) ou Arrêt |
+| Assistant | Une action modifie la démo : le texte `agent.act.running.*` s'affiche (« Traduction des textes… », « Remplacement de la capture… », « Génération de la voix off… ») | Réflexion → **Mouvement** tant que l'action tourne → Réflexion si une réponse est attendue (orbe v4 §4), puis Parole (la réponse) ou Arrêt |
 | Voix off | « Générer toute la démo », au passage d'une étape à la suivante | Réflexion pendant qu'une voix se génère → **Mouvement** 0,6 s → Réflexion (voix suivante) → … → Arrêt à la fin |
 
 Ces moments sont écartés : l'assistant qui lit les étapes (c'est Recherche), et l'auteur qui change d'étape lui-même, panneau ouvert (l'orbe bougerait sans arrêt).
+
+Arbitrage du 13/12 (option A du chef) : à la fin de l'action, l'orbe ne garde pas Mouvement en attendant la réponse du modèle. Il repasse en Réflexion, ce qui est vrai : l'app attend la réponse. Mesuré par le dev : Mouvement de 830 à 930 ms pour une action de 900 ms, puis Réflexion, puis Arrêt.
 
 ## 2. Règles de durée (les mêmes que dans le lecteur)
 
@@ -63,7 +65,7 @@ Si le choix est C (pas de Mouvement), il faut au contraire retirer les appels à
 
 ## 7. e2e proposés (option A)
 
-1. Assistant : pendant une action de plus de 150 ms, l'orbe a `data-state="moving"`, puis revient en `speaking` ou `stopped`. Une action plus courte que 150 ms ne passe jamais par `moving`.
+1. Assistant : pendant une action de plus de 150 ms, l'orbe a `data-state="moving"`. Ensuite, il passe en `thinking` (réponse attendue), `speaking` ou `stopped`, et finit en `stopped`. Une action plus courte que 150 ms ne passe jamais par `moving`.
 2. Voix off, « Générer toute la démo » sur 3 étapes : la suite des états est `thinking → moving → thinking → moving → thinking → stopped`. Chaque `moving` dure 0,6 s au moins.
 3. Mouvement réduit : le moteur de l'orbe expose un déplacement nul et un écrasement nul pendant `moving`.
 4. L'orbe reste `aria-hidden` et hors de l'ordre de tabulation dans les deux panneaux.
