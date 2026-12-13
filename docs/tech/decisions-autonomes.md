@@ -2506,3 +2506,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Durée de l'action mesurée (pastille « En cours »). Sous 150 ms : aucun Mouvement ; au-dessus (CPU=4, fil
   principal occupé 250 à 370 ms) : aucun Mouvement hors de 0,6 à 4 s ; dans tous les cas, fin en Arrêt. La
   présence du Mouvement reste vérifiée par l'action longue (voix off d'une étape).
+
+## 13/12 · PLAN-01, partie serveur : places contrôlées à l'envoi (accord du chef)
+
+- Une place = un membre ou une invitation en attente (ni acceptée ni expirée). Trigger sur `invitations` (envoi, et
+  renvoi d'une invitation expirée) : verrou sur la ligne de l'espace, refus `PLAN_LIMIT:members`, lot refusé en
+  entier. `accept_invitation` inchangée. `workspace_usage` ajoute `invitations` : la jauge Membres compte les places.
+- `workspace_delete_summary` (au lieu de `workspace_overview`, qui donne des statistiques par démo) : démos, leads,
+  membres, apprenants, fichiers de la médiathèque ; propriétaires seulement.
+- 6 tests pgTAP existants avaient des données de départ devenues invalides (plus d'invitations en attente que les
+  2 places de l'offre Free). Données de départ changées, assertions et `plan(n)` inchangés, commentaire d'une ligne
+  au-dessus : offre enterprise pour invitation_demande, invitation_renvoi, invitation_renvoi_admin, invitation_role,
+  invitation_statut (ils ne portent pas sur les places) ; database.test : invitations envoyées en Pro, espace repassé
+  en Free avant l'acceptation de carol (offre baissée après l'envoi, PLAN-01 §1.4), assertion « limite de membres du
+  plan Free » gardée.
