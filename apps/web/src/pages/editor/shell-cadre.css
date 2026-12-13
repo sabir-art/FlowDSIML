@@ -235,6 +235,23 @@
   justify-content: center;
   gap: var(--fd-space-2);
 }
+/* PUB-02 §1 : sur téléphone, actions empilées sur toute la largeur, l'action principale en premier, cibles de 44 px */
+@media (max-width: 599px) {
+  .editor-narrow__acts {
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+  }
+  .editor-narrow__acts > *,
+  .editor-narrow__acts .fd-btn {
+    display: flex;
+    width: 100%;
+  }
+  .editor-narrow__acts .fd-btn {
+    justify-content: center;
+    min-height: 44px;
+  }
+}
 .editor-narrow__notice p {
   margin: 0 0 var(--fd-space-3);
 }

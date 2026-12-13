@@ -57,6 +57,7 @@ import type { DemoSnapshot } from './agentTools';
 import { pickOf, type Pick } from './agentTargetReply';
 import { AgentTargetQuestion, targetQuestionText } from './AgentTargetQuestion';
 import { useBlockText } from './AiWrite';
+import { usePublishRequest } from '../pages/editor/publishRequest';
 import './agent.css';
 
 /**
@@ -426,6 +427,8 @@ export function AgentPanel({
   // C2 : publier ouvre directement le dialogue de publication de l'éditeur (contrôles, « À compléter », RGPD), qui sert
   // de confirmation ; la ligne reste « À confirmer » jusqu'à son issue réelle (publiée, ou non)
   const publishAsk = useRef<string | null>(null);
+  // PUB-02 §2 : la publication s'ouvre par le point d'entrée de la page (plus de recherche du bouton dans la page)
+  const requestPublish = usePublishRequest();
   useEffect(() => {
     if (confirming?.edit?.confirm?.kind !== 'publish_demo' || publishAsk.current === confirming.cardId)
       return;
@@ -441,8 +444,9 @@ export function AgentPanel({
       if (!d.published) requestAnimationFrame(() => input.current?.focus());
     };
     window.addEventListener('fd:publish-result', on);
-    document.querySelector<HTMLButtonElement>('.ed-publish button:not(dialog button)')?.click();
-  }, [confirming, decide]);
+    if (requestPublish) requestPublish();
+    else on(new CustomEvent('fd:publish-result', { detail: { published: false } }));
+  }, [confirming, decide, requestPublish]);
   const stepsInOrder = [...editor.steps].sort((a, b) => a.position - b.position);
   const actions = {
     labelOf,

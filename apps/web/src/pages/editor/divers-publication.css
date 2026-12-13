@@ -51,6 +51,8 @@
 /* ---------- F1 : avertissement RGPD avant publication publique (spec f1-formation §2) ---------- */
 .gdpr-dialog {
   width: min(560px, calc(100vw - 32px));
+  /* Ouverte depuis la vue étroite (avis centré) : texte aligné à gauche, comme partout */
+  text-align: start;
 }
 .gdpr-head {
   display: flex;
@@ -58,8 +60,13 @@
   gap: 12px;
   margin-bottom: 8px;
 }
+/* Recette D20 (P3) : « @domaine » d'un seul tenant ; repli pour un domaine plus large que la fenêtre */
+.gdpr-dom {
+  white-space: nowrap;
+}
 .gdpr-head h2 {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .gdpr-chip {
   flex: none;
@@ -279,4 +286,36 @@
 /* PLAN-01 §2 : « Voir l’utilisation » dans l'alerte de limite, souligné comme un lien de texte */
 .gdpr-dialog .fd-alert__body a {
   text-decoration: underline;
+}
+/* PUB-02 §1 : dans la vue étroite sur téléphone, le bouton de publication prend toute la largeur */
+@media (max-width: 599px) {
+  .editor-narrow__acts .publish-wrap {
+    display: flex;
+    width: 100%;
+  }
+}
+/* PUB-02 §1 (MODAL-01, gabarit étroit) : sous 480 px, la fenêtre de publication occupe l'écran ; boutons du pied
+   sur toute la largeur, l'action principale au-dessus */
+@media (max-width: 479px) {
+  .gdpr-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .gdpr-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .gdpr-actions > .fd-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .gdpr-dialog .gdpr-why {
+    text-align: left;
+  }
 }

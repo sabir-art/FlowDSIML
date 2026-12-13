@@ -299,8 +299,9 @@ export function DistributeDialog({
       ref={ref}
       className="mk dif-dialog"
       aria-labelledby={`${id}-t`}
-      // Échap ferme ; une génération lancée continue hors de la modale (toast à la fin)
-      onClose={onClose}
+      // Échap ferme ; une génération lancée continue hors de la modale (toast à la fin). PUB-02 : la fermeture de la
+      // fenêtre de publication ouverte depuis l'encart remonte jusqu'ici (événement React) : seule la nôtre compte
+      onClose={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="modal-head">
         <div>
@@ -338,6 +339,15 @@ export function DistributeDialog({
         </button>
       </div>
       <div className="modal-body">
+        {/* PUB-02 §3 : brouillon, l'encart en tête dit quoi faire ; les canaux restent visibles, inactifs, avec
+            cette raison (sans le droit de publier : l'encart sans bouton) */}
+        {info && !published && (
+          <div className="alert alert-info dif-draft" role="note">
+            <Info aria-hidden="true" />
+            <span id={`${id}-draft`}>{t('share.publishFirst')}</span>
+            <span className="dif-draft__act">{publishBtn()}</span>
+          </div>
+        )}
         <div className="tabs" role="tablist" aria-label={t('distribute.channel')} data-scroll-x="">
           {TABS.map((x, i) => (
             <button
@@ -348,6 +358,7 @@ export function DistributeDialog({
               aria-controls={`${id}-panel`}
               aria-selected={tab === x.id}
               aria-disabled={disabledTab(x.id) || undefined}
+              aria-describedby={disabledTab(x.id) ? `${id}-draft` : undefined}
               tabIndex={tab === x.id ? 0 : -1}
               onClick={() => !disabledTab(x.id) && setTab(x.id)}
               onKeyDown={(e) => onTabKey(e, i)}

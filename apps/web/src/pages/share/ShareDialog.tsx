@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { SHARE_MODES, SharePanel, type ShareMode, type ShareView } from './SharePage';
 import { ExportDialog } from '../export/ExportDialog';
+import { usePublishRequest } from '../editor/publishRequest';
 import './share-dialog.css';
 
 const isView = (v: string | null): v is ShareView =>
@@ -97,7 +98,8 @@ function ShareWindow({
   justPublished?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const navigate = useNavigate();
+  // PUB-02 §2 : la page qui accueille Partager publie sur place ; sinon « Publier » est un lien vers ?publier=1
+  const request = usePublishRequest();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -148,12 +150,7 @@ function ShareWindow({
         onView={onView}
         onClose={onClose}
         onExport={onExport}
-        onPublish={
-          onPublish ??
-          (() => {
-            navigate(`/demos/${demoId}/edit`, { state: { publish: true } });
-          })
-        }
+        onPublish={onPublish ?? (request ? () => (onClose(), requestAnimationFrame(request)) : undefined)}
         justPublished={justPublished}
       />
     </dialog>
