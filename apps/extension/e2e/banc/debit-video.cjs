@@ -271,7 +271,7 @@ function playable(tag, v, height = 1080) {
         r.every((x, i) => TIERS.includes(x) && (i === 0 || x < r[i - 1])),
       `pire cas : le débit visé baisse par paliers, sans remonter (${JSON.stringify(r)})`,
     );
-    // Lot 5 : au plancher, le débit produit dépasse encore ; i/s d'abord (le faux flux est à 10 i/s : 5 i/s),
+    // Lot 5 : l'encodeur dépasse le débit visé de plus de 25 % ; i/s d'abord (le faux flux est à 10 i/s : 5 i/s),
     // puis la résolution en dernier recours, jamais sous 540 px
     const st = b.imageSteps;
     const firstScale = st.findIndex((x) => x.startsWith('×'));
@@ -282,7 +282,7 @@ function playable(tag, v, height = 1080) {
         st.slice(0, firstScale).every((x) => / i\/s$/.test(x)) &&
         st.slice(firstScale).every((x) => x.startsWith('×')) &&
         st.length === new Set(st).size,
-      `pire cas : au plancher, images par seconde d’abord, résolution en dernier (${JSON.stringify(st)})`,
+      `pire cas : images par seconde d’abord (dès un dépassement de 25 %), résolution en dernier, au plancher (${JSON.stringify(st)})`,
     );
     const scale = Number((st.filter((x) => x.startsWith('×')).at(-1) ?? '×1').slice(1));
     playable('pire cas', b, Math.round(1080 * scale));
