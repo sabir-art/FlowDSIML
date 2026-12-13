@@ -348,6 +348,9 @@ jobs:
       - name: 'Orbe v4 : assistant (96 puis 28 px) et voix off (36 px), états branchés, un seul orbe'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/orbe-assistant-voix.e2e.cjs && THEME=dark node e2e/orbe-assistant-voix.e2e.cjs
+      - name: 'PLAN-01 : limites de l’offre (places, invitation, personne invitée, publication, Utilisation, suppression)'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/plan-01.e2e.cjs && THEME=dark node e2e/plan-01.e2e.cjs
       - name: 'Orbe A (D19) : Mouvement dans l’agent (action de plus de 150 ms, voix off par étape, mouvement réduit)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/orbe-agent-mouvement.e2e.cjs && THEME=dark node e2e/orbe-agent-mouvement.e2e.cjs
