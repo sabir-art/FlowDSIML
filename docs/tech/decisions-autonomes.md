@@ -2546,3 +2546,23 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Faux Supabase : refus `PLAN_LIMIT:members` à l'insertion d'invitations au-delà des places, `invitations` dans
   `workspace_usage`, `workspace_delete_summary`, `accept_invitation` (refus si l'espace est complet). Les 13 e2e qui
   invitent restent sous la limite (verts).
+
+## 13/12 · PLAN-01, reprise après la recette UX (2cc5d266)
+
+- P2 « Inviter » espace complet : l'action principale en `aria-disabled` d'un écran de réglages prend l'aspect de
+  l'action principale indisponible des fenêtres (aplat prune clair, texte foncé ; prune sombre en thème sombre),
+  règle `.st-wrap--plain .fd-btn--primary[aria-disabled='true']` dans `settings-gabarit.css` (pas de changement de
+  `packages/ui`). Au clic, le focus va sur la phrase « l’espace est complet… » (déjà le cas) ; elle porte désormais un
+  anneau visible même au clic de souris (`:focus` sur l'élément en `tabindex=-1`). L'infobulle du survol n'est pas
+  utilisée au clic : le moteur commun la ferme à l'appui (`tooltip.ts`), on n'y touche pas.
+- Fenêtres de quota (choix de l'UX) : médiathèque (MediaLibrary, MediaPage) en `usage.effect.storage` ; voix
+  (AiQuotaDialog, `tts`) en `usage.effect.tts` avec la date longue du renouvellement. Assistance IA et sous-titres
+  gardent `usage.blocked.*`. media.e2e et voix-sous-titres-ia.e2e lisent les nouveaux textes (accord du chef).
+- P3 : `members.seatsLeft_zero` « Cet envoi utilise la dernière place. » ; `formatDate` écrit « 1er » pour le premier
+  du mois, en français, quand le mois est en lettres (long ou abrégé) ; une date en chiffres ne change pas. Test
+  unitaire ajouté ; attentes passées de « 1 » à « 1er » : format.test.ts, dates-en-gb, assistance-ia, plan-01.
+  Les trois écrans de l'IA qui formataient leur date de renouvellement eux-mêmes (AiSettings, AiAudio, AiWrite,
+  `dateStyle: 'long'` en UTC) passent par `formatDate` avec `LONG_DATE_UTC` : même rendu, plus le « 1er ».
+- plan-01.e2e : axe de la fenêtre de publication lancé après la fin du fondu d'ouverture (un contraste mesuré en
+  plein fondu échouait une fois sur trois) ; nouvelles vérifications : aspect désactivé d'« Inviter », focus et
+  anneau sur la raison au clic, « Cet envoi utilise la dernière place. ».
