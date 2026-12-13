@@ -2427,3 +2427,23 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Bouton « Thème sombre » de l'en-tête de l'éditeur : désactivé dans le squelette de chargement, comme les autres
   actions (BAS-01 ne dit rien du chargement).
 - theme.e2e : état lu par `isChecked()` (une case native n'a pas d'aria-checked) ; même vérification.
+
+## 13/12 · Lot 2 (D5 du 12/12) : outil 100 % français (plan approuvé par le chef)
+
+- Plus de choix de langue : entrée « English » du menu du compte, bouton de langue du pied des pages hors connexion
+  et ligne « Langue » du profil retirés. Un ancien choix (`fd.locale`, `profiles.locale = en`) est ignoré : l'app
+  démarre en français, `<html lang="fr">`. La colonne `profiles.locale` reste (aucune migration).
+- Assistant de l'éditeur : il répond en français ; les textes qu'il écrit dans la démo restent dans la langue de la
+  démo (consigne du prompt). La langue des démos, le lecteur et les e-mails aux visiteurs ne changent pas.
+- Tests unitaires : `en.json` n'est plus tenu d'avoir les mêmes clés que `fr.json` (FR référence, EN facultatif :
+  aucune clé anglaise orpheline) ; idem pour les chemins de l'agent et la base d'aide (`build-help-kb`, une fiche
+  EN sans fiche FR reste une erreur). Les tests de qualité de l'anglais restent (duree-insecable, num01,
+  anglaisBritannique).
+- e2e, assertions retirées (passes anglaises de l'app) et remplacées par « préférence anglaise → app en français » :
+  - onb-02 : textes anglais des 5 étapes, de la carte « Getting started » et de l'état vide de Démos ;
+    `<html lang="en">` hors connexion → `<html lang="fr">` et aucun bouton de langue ;
+  - dates-en-gb (partie app) : « 1 December 2026 », « 17 Nov, 14:32 », « 15 Jan 2027 » → dates françaises ; les
+    dates en-GB d'une démo anglaise restent vérifiées côté lecteur (lecteur-finitions) ;
+  - centre-guide : phrase et étapes du guide en anglais → en français, `<html lang="fr">` ;
+  - entete-enregistrement : « Saving… », « Saved », « Not saved » → textes français ;
+  - menu-compte : « English » retiré de l'ordre attendu du menu.
