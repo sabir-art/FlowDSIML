@@ -72,6 +72,7 @@ function measure() {
 (async () => {
   const b = await chromium.launch();
   const errors = [];
+  const dangling = [];
   const open = async (mode, { width = 1440, theme = 'light', lang = 'fr', keep } = {}) => {
     const ctx = keep || (await b.newContext({ viewport: { width, height: 900 }, locale: 'fr-FR' }));
     if (!keep)
@@ -84,6 +85,16 @@ function measure() {
       );
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(e.message));
+    // A11Y-09 : dès le premier rendu (chargement compris), un aria-describedby ne pointe jamais dans le vide
+    await p.addInitScript(() => {
+      const seen = (window.__danglingRefs = []);
+      const scan = () => {
+        for (const el of document.querySelectorAll('[aria-describedby]'))
+          for (const id of el.getAttribute('aria-describedby').split(/\s+/).filter(Boolean))
+            if (!document.getElementById(id) && !seen.includes(id)) seen.push(id);
+      };
+      new MutationObserver(scan).observe(document, { subtree: true, childList: true, attributes: true });
+    });
     const s = seed();
     seedCenterTables(s, { empty: mode === 'empty', published: mode === 'done' });
     // La langue suit le profil de la personne
@@ -92,6 +103,8 @@ function measure() {
     await p.goto(`${APP}/#/center`);
     await p.locator('.cfg-guide').waitFor();
     await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'));
+    for (const id of await p.evaluate(() => window.__danglingRefs))
+      if (!dangling.includes(id)) dangling.push(id);
     return { p, ctx, s };
   };
 
@@ -246,6 +259,10 @@ function measure() {
     await ctx.close();
   }
 
+  ok(
+    !dangling.length,
+    `A11Y-09 : aucun aria-describedby vers un élément absent, chargement compris (${dangling.join(', ')})`,
+  );
   ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })();
