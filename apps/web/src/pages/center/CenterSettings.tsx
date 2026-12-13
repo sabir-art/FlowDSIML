@@ -374,7 +374,7 @@ export function CenterSettings() {
           <Button
             variant="primary"
             disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
-            aria-describedby={!canPublish ? 'cfg-why' : undefined}
+            aria-describedby={!canPublish && loaded ? 'cfg-why' : undefined}
             onClick={() =>
               void run(async () => {
                 clearTimeout(saveTimer.current);
