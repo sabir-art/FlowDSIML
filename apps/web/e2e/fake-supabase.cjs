@@ -36,6 +36,17 @@ const HOST = process.env.FAKE_SUPABASE_HOST || 'https://api.tutoclick.example';
 const PUBLIC_PLAYER = process.env.PUBLIC_PLAYER_URL || 'https://demos.tutoclick.example';
 const LOCAL_PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const STORAGE_KEY = `sb-${new URL(HOST).hostname.split('.')[0]}-auth-token`;
+/** Messageries grand public refusées comme domaine (extrait de mail_domain_ok, migration 20261125090000). */
+const PUBLIC_MAILBOXES = [
+  'gmail.com',
+  'googlemail.com',
+  'yahoo.fr',
+  'hotmail.fr',
+  'outlook.fr',
+  'orange.fr',
+  'free.fr',
+  'laposte.net',
+];
 
 function b64url(o) {
   return Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -1200,6 +1211,17 @@ async function install(page, state = seed()) {
           if (a.p_features) Object.assign(ai.features, a.p_features);
           return json(route, 200, ai);
         }
+        // D20 : messagerie grand public de la personne connectée (oui ou non)
+        case 'my_mail_is_public':
+          return json(
+            route,
+            200,
+            PUBLIC_MAILBOXES.includes(
+              String(state.user.email || '')
+                .split('@')[1]
+                ?.toLowerCase() || '',
+            ),
+          );
         case 'workspace_delete_summary': {
           // PLAN-01 §4 : compteurs de « Supprimer l'espace » (propriétaires seulement)
           const ws = a.p_workspace;
@@ -1909,11 +1931,14 @@ async function install(page, state = seed()) {
           const toCapture = steps.filter((s) => s.to_capture && !s.image_path).length;
           if (toCapture) return json(route, 400, { message: `TO_CAPTURE:${toCapture}`, code: 'P0001' });
           const ws = t.workspaces?.find((w) => w.id === d.workspace_id);
-          if (ws && ws.public_links_enabled === false)
+          // D20 : en accès par domaine, ni « liens publics désactivés » ni les deux cases ; journal { mode, domains }
+          const acc = (t.demo_access || []).find((x) => x.demo_id === d.id);
+          const domain = acc?.mode === 'domain' && (acc.domains || []).length > 0;
+          if (!domain && ws && ws.public_links_enabled === false)
             return json(route, 400, { message: 'PUBLIC_DISABLED', code: 'P0001' });
-          if (!a.p_ack?.reviewed || !a.p_ack?.fictional)
+          if (!domain && (!a.p_ack?.reviewed || !a.p_ack?.fictional))
             return json(route, 400, { message: 'GDPR_ACK_REQUIRED', code: 'P0001' });
-          state.lastAck = a.p_ack;
+          state.lastAck = domain ? { mode: 'domain', domains: acc.domains } : a.p_ack;
           const baBad = steps.findIndex(
             (s) => s.kind === 'before_after' && (!s.image_path || !s.before_image_path),
           );
@@ -3055,6 +3080,40 @@ async function install(page, state = seed()) {
             if (i >= 0) rows.splice(i, 1);
           }
         rows.push(...items);
+        // D20 : comme le trigger demos_first_domain, une démo créée dans un espace qui n'a jamais publié naît en
+        // accès par domaine (domaine de l'adresse de l'auteur, hors messagerie grand public, si les règles de
+        // partage l'autorisent)
+        if (table === 'demos')
+          for (const it of items) {
+            const ws = it.workspace_id;
+            const published =
+              t.demo_versions.some((v) => v.workspace_id === ws) ||
+              t.demos.some(
+                (d) =>
+                  d.workspace_id === ws && d !== it && (d.current_version_id || d.status === 'published'),
+              );
+            const dom =
+              String(state.user.email || '')
+                .split('@')[1]
+                ?.toLowerCase() || '';
+            const rule = t.share_rules.find((x) => x.workspace_id === ws);
+            if (
+              published ||
+              !dom ||
+              PUBLIC_MAILBOXES.includes(dom) ||
+              (rule && !rule.modes.includes('domain'))
+            )
+              continue;
+            if (!t.demo_access) t.demo_access = [];
+            if (!t.demo_access.some((a) => a.demo_id === it.id))
+              t.demo_access.push({
+                demo_id: it.id,
+                workspace_id: ws,
+                mode: 'domain',
+                domains: [dom],
+                ask_email: false,
+              });
+          }
         return respond(items);
       }
       if (method === 'PATCH') {
