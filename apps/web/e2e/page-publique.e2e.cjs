@@ -413,7 +413,8 @@ const D = (n) => `0b5c1f0e-0000-4000-8000-0000000000a${n}`;
     await page
       .getByRole('heading', { name: 'La page publique est réservée aux propriétaires et administrateurs.' })
       .waitFor();
-    ok((await page.getByRole('switch').count()) === 0, 'rôle editor : aucun réglage');
+    // La barre latérale a son interrupteur « Thème sombre » (BAS-01) : on compte les réglages de la page
+    ok((await page.locator('main').getByRole('switch').count()) === 0, 'rôle editor : aucun réglage');
     await ctx.close();
   }
 
