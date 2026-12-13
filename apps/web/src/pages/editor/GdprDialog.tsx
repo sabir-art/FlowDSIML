@@ -84,12 +84,13 @@ function keepDomain(text: string, domain: string | undefined): ReactNode {
   const k = `@${domain ?? ''}`;
   const i = domain ? text.indexOf(k) : -1;
   if (i < 0) return text;
+  // Un seul élément : dans un bouton (flex avec écart), trois morceaux recevraient chacun l'écart (double espace)
   return (
-    <>
+    <span>
       {text.slice(0, i)}
       <span className="gdpr-dom">{k}</span>
       {text.slice(i + k.length)}
-    </>
+    </span>
   );
 }
 

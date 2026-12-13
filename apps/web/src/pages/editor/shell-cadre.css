@@ -235,6 +235,15 @@
   justify-content: center;
   gap: var(--fd-space-2);
 }
+/* PUB-02 (recette 8826e2a2) : au-delà du téléphone, les trois actions sur une seule ligne, centrée sous l'avis (la
+   colonne de texte fait 360 px, la rangée peut la dépasser) */
+@media (min-width: 600px) {
+  .editor-narrow__acts {
+    flex-wrap: nowrap;
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--fd-space-4));
+  }
+}
 /* PUB-02 §1 : sur téléphone, actions empilées sur toute la largeur, l'action principale en premier, cibles de 44 px */
 @media (max-width: 599px) {
   .editor-narrow__acts {
