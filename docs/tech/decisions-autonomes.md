@@ -2601,3 +2601,30 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - e2e `d20-premiere-demo` (part 4, clair et sombre) : faux Supabase qui pose l'accès comme le trigger et publie comme la
   base. Pas de cas à 390 px : la fenêtre de publication n'est joignable par aucun chemin sous 1 024 px (défaut
   antérieur, `dettes.md`).
+
+## 13/12 · PUB-02, publier depuis la vue étroite (spec pub-02-publier-vue-etroite.md 8665a118, lot 7 bis)
+
+- `requestPublish()` : contexte React (`pages/editor/publishRequest.ts`). La page qui monte `PublishButton` (éditeur
+  large, vue étroite dans l'éditeur ou page étroite chargée seule) lui donne sa fonction d'ouverture (`register`).
+  Partager et l'agent l'appellent ; plus aucun `querySelector('.ed-publish …')`. Sans page capable de publier
+  (Partager ouvert depuis Statistiques, Leads ou Visiteurs), « Publier » est un lien vers `?publier=1`.
+- `?publier=1` ouvre la fenêtre à l'arrivée (éditeur large ou étroit) et quitte l'adresse dès que le bouton s'est
+  enregistré. L'ancien `state.publish` est encore lu par l'éditeur large ; le bouton « Publier » des vues de la démo
+  passe à `?publier=1` (la page étroite chargée seule ne lit que l'adresse).
+- Vue étroite : brouillon → Publier en premier, action principale ; publiée et modifiée → « Publier les
+  modifications » en secondaire ; à jour ou sans le droit de publier → rien. « Modifiée » : même calcul que l'en-tête
+  de l'éditeur large, mis en commun (`useUnpublished`). Après la publication : `share.justPublished` en toast (ou le
+  toast D20 du domaine), puis focus sur « Voir la démo ». Sur téléphone (< 600 px) : actions empilées, 44 px.
+- Fenêtre de publication sous 480 px : plein écran (gabarit étroit de MODAL-01 recopié dans sa feuille, la fenêtre
+  utilise encore l'ancien gabarit `.dialog`), pied en colonne inversée (action principale au-dessus), classe
+  `gdpr-actions` (le garde CSS refuse de styler `.dialog-actions` hors de sa feuille). Texte aligné à gauche : la
+  fenêtre hérite du centrage de l'avis de la vue étroite.
+- Diffuser, brouillon : encart en tête avec `share.publishFirst` (« Publiez la démo pour la diffuser. ») et le bouton de
+  publication de la fenêtre (le même composant ; Diffuser s'ouvre aussi depuis la liste des démos, hors éditeur) ; les
+  onglets inactifs sont décrits par l'encart. Défaut corrigé au passage : la fermeture de la fenêtre de publication
+  ouverte depuis Diffuser fermait aussi Diffuser (événement `close` propagé par React) ; Diffuser ne réagit plus qu'à
+  sa propre fermeture.
+- Recette D20 (P3) : « @domaine » dans un `span` en `nowrap` (titre, bouton), `overflow-wrap: anywhere` en repli sur le
+  titre. Le toast n'accepte que du texte : un gluon de mots (U+2060) suit chaque trait d'union du domaine ; l'attente
+  de d20-premiere-demo le prend en compte. Cas à 390 px ajouté à d20-premiere-demo.
+- e2e `pub-02` (part 8, clair et sombre).
