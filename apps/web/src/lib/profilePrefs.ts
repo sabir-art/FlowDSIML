@@ -16,7 +16,13 @@ export interface ProfilePrefs {
   /** Largeur du panneau de l'assistant, de 320 à 560 px. */
   assistantWidth?: number;
   assistantChoice?: AssistantChoice;
+  /** EXT-CARD-01 §5 : carte « Installez l'extension » fermée (date ISO) ; elle ne revient pas. */
+  extensionCardDismissedAt?: string;
 }
+
+/** Date ISO acceptée par la base (profile_prefs_ok) : celle de `Date.toISOString()`, ou avec un décalage. */
+const ISO_RE =
+  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
 
 export const ASSISTANT_WIDTH = { min: 320, max: 560, default: 360 } as const;
 
@@ -38,6 +44,8 @@ export function readPrefs(raw: Json | null | undefined): ProfilePrefs {
     EFFORT_LEVELS.includes(c.effort as EffortLevel)
   )
     out.assistantChoice = { model: c.model, effort: c.effort as EffortLevel };
+  const d = raw.extensionCardDismissedAt;
+  if (typeof d === 'string' && ISO_RE.test(d)) out.extensionCardDismissedAt = d;
   return out;
 }
 
@@ -48,5 +56,6 @@ export function prefsJson(p: ProfilePrefs): { [key: string]: Json | undefined } 
     ...(p.assistantChoice
       ? { assistantChoice: { model: p.assistantChoice.model, effort: p.assistantChoice.effort } }
       : {}),
+    ...(p.extensionCardDismissedAt ? { extensionCardDismissedAt: p.extensionCardDismissedAt } : {}),
   };
 }

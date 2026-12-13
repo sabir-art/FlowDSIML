@@ -6708,7 +6708,15 @@
     "tip1": "Chaque clic devient une étape ; vous relisez tout avant l’envoi.",
     "tip2": "Les données personnelles repérées sont masquées ; vous pouvez en masquer d’autres.",
     "tip3": "Capturez seulement les logiciels que vous avez le droit de reproduire.",
-    "manage": "Gérer l’extension dans le navigateur"
+    "manage": "Gérer l’extension dans le navigateur",
+    "card": {
+      "title": "Installez l’extension",
+      "body": "Chaque clic dans votre logiciel devient une étape de démo.",
+      "cta": "Installer l’extension",
+      "dismiss": "Masquer cette suggestion",
+      "dismissed": "Suggestion masquée. L’extension reste dans « Extension », en bas du menu.",
+      "railTip": "Installer l’extension"
+    }
   },
   "folders": {
     "collapseColumn": "Replier les dossiers",
