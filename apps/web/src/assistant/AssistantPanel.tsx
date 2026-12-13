@@ -244,6 +244,7 @@ function ClassicAssistant({
   };
 
   const starters = [t('ai.assistant.s1'), t('ai.assistant.s2'), t('ai.assistant.s3')];
+  const [toolSlot, setToolSlot] = useState<HTMLSpanElement | null>(null);
   // Recette UX (L41 étape 3) : coupé par TutoClick, l'assistant le dit dès l'ouverture ; suggestions
   // et envoi désactivés (aucune demande ne partirait)
   const cut = aiBlock(status, 'assistant') === 'unavailable';
@@ -350,6 +351,7 @@ function ClassicAssistant({
       {msgs.length === 0 && bubbleHs && curStep && (
         <div className="ai-as-write">
           <AiWrite
+            slot={toolSlot}
             ws={ws}
             lang={lang}
             fieldKey={`hs:${bubbleHs.id}:body`}
@@ -394,6 +396,8 @@ function ClassicAssistant({
         submitKey={t('ai.assistant.enterKey')}
         describedBy="ai-as-cleared"
         disabled={cut}
+        // Recette de conformité (12/12) : « Assistance IA » en bouton icône dans le champ, à gauche
+        tools={<span className="ai-as-tools" ref={setToolSlot} />}
         trailing={
           <ModelEffortMenu
             value={{ model, effort }}

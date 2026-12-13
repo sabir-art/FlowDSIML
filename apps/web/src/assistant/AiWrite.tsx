@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Briefcase, Equal, Heart, Sparkles, TriangleAlert, WandSparkles } from 'lucide-react';
@@ -159,6 +160,7 @@ export function AiWrite({
   title,
   onApply,
   onAll,
+  slot,
 }: {
   ws: string;
   /** Langue de la démo (la réponse est rédigée dans cette langue). */
@@ -170,6 +172,11 @@ export function AiWrite({
   onApply: (next: string, before: string, undo?: boolean) => void;
   /** « Pour toutes les étapes » (Corriger l'orthographe seulement). */
   onAll?: () => void;
+  /**
+   * Recette de conformité de l'Assistant (12/12) : dans le panneau, le menu est un bouton icône seul posé dans le
+   * champ (à gauche, place du « + » de la maquette) ; il s'y affiche par un portail, l'aperçu reste à sa place.
+   */
+  slot?: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -206,6 +213,8 @@ export function AiWrite({
   const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label ?? labelFromKey(key);
   // L30 §0 7 bis : jamais « désactivée » avant l'arrivée du statut (ni s'il est en erreur, 7 ter)
   const b = status && aiBlock(status, 'write');
+  // Dans le champ du panneau (slot) ou à sa place habituelle
+  const place = (node: ReactNode) => (slot ? createPortal(node, slot) : node);
   // Zone d'annonce gardée dans les deux affichages : « Indisponible » n'est annoncé que par elle
   const live = (
     <span className="sr-only" role="status">
@@ -220,11 +229,13 @@ export function AiWrite({
   )
     return (
       <>
-        <DisabledEntry
-          status={status}
-          label={t('ai.write.menu')}
-          autoFocus={b === 'unavailable' && justCut.current}
-        />
+        {place(
+          <DisabledEntry
+            status={status}
+            label={t('ai.write.menu')}
+            autoFocus={b === 'unavailable' && justCut.current}
+          />,
+        )}
         {live}
       </>
     );
@@ -311,14 +322,26 @@ export function AiWrite({
 
   return (
     <>
-      <span className="ai-write" ref={entry} data-focus-main="">
-        <Menu
-          label={t('ai.write.menu')}
-          align="start"
-          trigger={{ icon: <WandSparkles aria-hidden="true" />, text: t('ai.write.menu'), chevron: true }}
-          items={items}
-        />
-      </span>
+      {place(
+        <span className="ai-write" ref={entry} data-focus-main="">
+          {slot ? (
+            // Bouton icône seul ; nom accessible et infobulle « Assistance IA » ; menu au-dessus du champ
+            <Menu
+              label={t('ai.write.menu')}
+              placement="top-start"
+              icon={<WandSparkles aria-hidden="true" />}
+              items={items}
+            />
+          ) : (
+            <Menu
+              label={t('ai.write.menu')}
+              align="start"
+              trigger={{ icon: <WandSparkles aria-hidden="true" />, text: t('ai.write.menu'), chevron: true }}
+              items={items}
+            />
+          )}
+        </span>,
+      )}
       {quota.dialog}
       {live}
       {view.kind !== 'idle' && (
