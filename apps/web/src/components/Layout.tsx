@@ -168,7 +168,7 @@ export function Layout() {
   useLayoutEffect(() => {
     const el = sidebar.current;
     if (showCard && !drawer && el && el.scrollHeight > el.clientHeight) setFits(false);
-  });
+  }, [showCard, drawer]);
   const railInvite = invite.show && collapsedRail;
   const item = (to: string, active: boolean, icon: ReactNode, label: string) => (
     <Link
