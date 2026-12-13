@@ -2391,3 +2391,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - `data-version` vaut « dev » sans VITE_APP_VERSION.
 - Bouton de l'éditeur : ajouté aussi au squelette de chargement, au même endroit, pour éviter un saut.
 - Classe `nav-theme` ajoutée à la famille de `coque.css` dans `scripts/css-familles.json`.
+
+## 13/12 · Conformité de l'Assistant, espacement du composeur
+
+- La planche met 4 px entre la pastille du modèle et le bouton Envoyer. Depuis que la pastille est bordée (écart 7),
+  le garde `espacements.e2e` exige 8 px entre deux contrôles dessinés (§18.6) : 8 px dans la variante assistant
+  seulement (accord du chef). À signaler à l'UX : écart à la maquette justifié par la règle.
+- « Assistance IA » du panneau classique : bouton icône dans le champ, posé par un portail (`slot` d'`AiWrite`) ;
+  l'aperçu avant / après reste au-dessus des suggestions.
