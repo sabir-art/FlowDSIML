@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Monitor } from 'lucide-react';
@@ -13,6 +13,10 @@ import { PreviewDialog } from './PreviewDialog';
 import { LoadError } from '../../components/Skeleton';
 import './editor.css';
 import { ShareDialog, useShareWindow } from '../share/ShareDialog';
+import { PublishButton } from './PublishButton';
+import { PublishRequestContext } from './publishRequest';
+import { useUnpublished } from './useUnpublished';
+import { useToast } from '../../components/Toast';
 
 /**
  * Écran étroit : l'éditeur reste indisponible, mais on lit et on répond aux commentaires (commentaires.md §5).
@@ -24,6 +28,8 @@ export function EditorNarrowView({
   index,
   setIndex,
   onShare,
+  registerPublish,
+  autoPublish = false,
 }: {
   editor: DemoEditor;
   comments: ReturnType<typeof useStepComments>;
@@ -31,9 +37,17 @@ export function EditorNarrowView({
   setIndex: (i: number) => void;
   /** §1 : ouvre la fenêtre Partager. */
   onShare: () => void;
+  /** PUB-02 §2 : la page reçoit la fonction qui ouvre la publication (`requestPublish`). */
+  registerPublish?: (open: (() => void) | null) => void;
+  /** PUB-02 §2 : `?publier=1` ou « Publier » demandé depuis une autre vue : la fenêtre s'ouvre à l'arrivée. */
+  autoPublish?: boolean;
 }) {
   const { t } = useTranslation();
-  const { current: ws } = useWorkspace();
+  const { current: ws, can } = useWorkspace();
+  const toast = useToast();
+  // PUB-02 §1 : la rangée d'actions suit l'état de la démo (brouillon, modifiée après publication, à jour)
+  const unpublished = useUnpublished(editor.demo);
+  const viewRef = useRef<HTMLButtonElement>(null);
   const [params] = useSearchParams();
   const focusComment = params.get('comment');
   const [previewManifest, setPreviewManifest] = useState<Manifest | null>(null);
@@ -81,6 +95,24 @@ export function EditorNarrowView({
         />
       </main>
     );
+  const draft = editor.demo.status !== 'published';
+  const publishBtn =
+    can('demo.publish') && unpublished ? (
+      <span className="ed-publish">
+        <PublishButton
+          editor={editor}
+          autoOpen={autoPublish}
+          register={registerPublish}
+          variant={draft ? 'primary' : 'default'}
+          republishLabel={t('share.publishChanges')}
+          onPublished={(_n, domain) => {
+            // Message de réussite habituel (D20 : le toast du domaine est déjà affiché), puis « Voir la démo »
+            if (!domain) toast(t('share.justPublished'));
+            requestAnimationFrame(() => viewRef.current?.focus());
+          }}
+        />
+      </span>
+    ) : null;
   return (
     <main className="editor-narrow on-content" id="main" aria-busy="false">
       {/* EDT-13 : avis centré, sans carte (maquette) */}
@@ -89,14 +121,19 @@ export function EditorNarrowView({
         <h1>{t('editor.comments.mobileNoticeTitle')}</h1>
         <p className="fd-muted">{t('editor.comments.mobileNoticeBody')}</p>
         <div className="row editor-narrow__acts">
+          {/* Brouillon : Publier est l'action principale ; publiée et modifiée : « Publier les modifications » en
+              secondaire ; à jour, ou sans le droit de publier : pas de Publier (PUB-02 §1) */}
+          {draft && publishBtn}
           <button
             type="button"
-            className="fd-btn fd-btn--primary"
+            ref={viewRef}
+            className={draft && publishBtn ? 'fd-btn' : 'fd-btn fd-btn--primary'}
             disabled={!editor.steps.length}
             onClick={preview}
           >
             {t('editor.comments.viewDemo')}
           </button>
+          {!draft && publishBtn}
           <button type="button" className="fd-btn" data-share-open="" onClick={onShare}>
             {t('editor.share')}
           </button>
@@ -141,7 +178,20 @@ export function EditorNarrowPage() {
   const editor = useDemoEditor(demoId);
   const share = useShareWindow();
   const comments = useStepComments(demoId, ws?.id, user?.id);
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  // PUB-02 §2 : point d'entrée de la publication ; ?publier=1 ouvre la fenêtre, puis quitte l'adresse
+  const publishRef = useRef<(() => void) | null>(null);
+  const registerPublish = useCallback((open: (() => void) | null) => {
+    publishRef.current = open;
+  }, []);
+  const requestPublish = useCallback(() => publishRef.current?.(), []);
+  const autoPublish = useRef(params.get('publier') === '1').current;
+  useEffect(() => {
+    if (params.get('publier') !== '1' || !publishRef.current) return;
+    const next = new URLSearchParams(params);
+    next.delete('publier');
+    setParams(next, { replace: true });
+  });
   const focusStep = params.get('step');
   const [index, setIndex] = useState(0);
   const [applied, setApplied] = useState(false);
@@ -153,13 +203,15 @@ export function EditorNarrowPage() {
     setApplied(true);
   }, [applied, focusStep, editor.steps]);
   return (
-    <>
+    <PublishRequestContext.Provider value={requestPublish}>
       <EditorNarrowView
         editor={editor}
         comments={comments}
         index={index}
         setIndex={setIndex}
         onShare={share.open}
+        registerPublish={registerPublish}
+        autoPublish={autoPublish}
       />
       {/* ERR-01 n° 7 : Partager s'ouvre sur une démo chargée, jamais par-dessus LoadError */}
       {share.view && editor.demo && !editor.loadError && (
@@ -171,6 +223,6 @@ export function EditorNarrowPage() {
           justPublished={share.justPublished}
         />
       )}
-    </>
+    </PublishRequestContext.Provider>
   );
 }

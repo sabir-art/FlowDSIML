@@ -29,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { extractVariableKeys } from '@flowdsiml/core';
@@ -127,8 +128,9 @@ export function SharePanel({
   onClose: () => void;
   /** « Exporter » : la fenêtre d'export remplace la fenêtre Partager, sur le fichier choisi. */
   onExport: (fmt: 'pdf' | 'gif' | 'mp4') => void;
-  /** « Publier » du bandeau d'une démo non publiée (la publication vit dans l'éditeur). */
-  onPublish: () => void;
+  /** « Publier » du bandeau d'une démo non publiée : la page publie sur place (PUB-02 §2). Absent : la page ne
+   *  peut pas publier, « Publier » est un lien vers l'éditeur avec la fenêtre ouverte (`?publier=1`). */
+  onPublish?: () => void;
   /** La démo vient d'être publiée : message de confirmation en tête. */
   justPublished?: boolean;
 }) {
@@ -409,11 +411,17 @@ export function SharePanel({
             <div className="shd-banner" role="status">
               <Info aria-hidden="true" />
               <span>{t('share.publishToEnable')}</span>
-              {editable && (
-                <button type="button" className="fd-btn fd-btn--primary fd-btn--sm" onClick={onPublish}>
-                  {t('publish.publish')}
-                </button>
-              )}
+              {/* PUB-02 : jamais de bouton sans effet ; sans le droit de publier, le texte seul */}
+              {can('demo.publish') &&
+                (onPublish ? (
+                  <button type="button" className="fd-btn fd-btn--primary fd-btn--sm" onClick={onPublish}>
+                    {t('publish.publish')}
+                  </button>
+                ) : (
+                  <Link className="fd-btn fd-btn--primary fd-btn--sm" to={`/demos/${demoId}/edit?publier=1`}>
+                    {t('publish.publish')}
+                  </Link>
+                ))}
             </div>
           )}
           {published && ack && (

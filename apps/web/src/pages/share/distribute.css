@@ -117,6 +117,16 @@
   margin-bottom: 16px;
   align-items: center;
 }
+/* PUB-02 §3 : brouillon, encart en tête avec « Publier » à droite */
+.dif-draft {
+  margin-bottom: var(--fd-space-4);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--fd-space-2) var(--fd-space-3);
+}
+.dif-draft__act {
+  margin-left: auto;
+}
 .dif-modified .btn {
   margin-left: 6px;
   height: 32px;

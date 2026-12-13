@@ -10,7 +10,7 @@ import {
   Sparkles,
   TriangleAlert,
 } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '@flowdsiml/ui';
@@ -78,6 +78,20 @@ export function gdprSummary(
 }
 
 export type GdprAck = { reviewed: true; fictional: true };
+
+/** Recette D20 (P3) : « @domaine » ne se coupe pas à son trait d'union (titre, bouton). */
+function keepDomain(text: string, domain: string | undefined): ReactNode {
+  const k = `@${domain ?? ''}`;
+  const i = domain ? text.indexOf(k) : -1;
+  if (i < 0) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      <span className="gdpr-dom">{k}</span>
+      {text.slice(i + k.length)}
+    </>
+  );
+}
 
 /** D20 : domaines nommés dans les textes, « ml-exemple.fr et @ml-voisine.fr » (le premier @ est dans le texte). */
 export function atDomains(domains: string[]): string {
@@ -263,7 +277,10 @@ export function GdprDialog({
         </span>
         <h2 id={`${id}-t`}>
           {domainMode
-            ? t(one ? 'publish.domainTitle' : 'publish.domainTitleMany', dom)
+            ? keepDomain(
+                t(one ? 'publish.domainTitle' : 'publish.domainTitleMany', dom),
+                one ? domains[0] : undefined,
+              )
             : publicEnabled
               ? t('editor.gdpr.title')
               : t('editor.gdpr.disabledTitle')}
@@ -291,7 +308,7 @@ export function GdprDialog({
               </button>
             </p>
           </div>
-          <div className="dialog-actions">
+          <div className="dialog-actions gdpr-actions">
             <Button type="button" onClick={onClose}>
               {t('editor.gdpr.cancel')}
             </Button>
@@ -302,7 +319,10 @@ export function GdprDialog({
               aria-disabled={limit !== null || undefined}
               aria-describedby={limit !== null ? `${id}-limit` : undefined}
             >
-              {t(one ? 'publish.domainCta' : 'publish.domainCtaMany', dom)}
+              {keepDomain(
+                t(one ? 'publish.domainCta' : 'publish.domainCtaMany', dom),
+                one ? domains[0] : undefined,
+              )}
             </Button>
           </div>
         </form>
@@ -312,7 +332,7 @@ export function GdprDialog({
             <p>{t('editor.gdpr.disabledBody')}</p>
             {backToDomain}
           </div>
-          <div className="dialog-actions">
+          <div className="dialog-actions gdpr-actions">
             <Button onClick={onClose}>{t('editor.gdpr.close')}</Button>
             <Button variant="primary" onClick={onSettings}>
               {t('editor.gdpr.openSettings')}
@@ -424,7 +444,7 @@ export function GdprDialog({
               </fieldset>
             )}
           </div>
-          <div className="dialog-actions">
+          <div className="dialog-actions gdpr-actions">
             {sum.pendingSteps.length > 0 && (
               <Button type="button" variant="ghost" onClick={() => onReview(sum.pendingSteps[0]! - 1)}>
                 {t('editor.gdpr.review', { n: sum.pendingSteps[0] })}

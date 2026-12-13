@@ -171,7 +171,7 @@ export function DemoViewShell() {
             <span>{t('editor.share')}</span>
           </button>
           {can('demo.publish') && (
-            <Link className="fd-btn fd-btn--primary" to={`/demos/${demoId}/edit`} state={{ publish: true }}>
+            <Link className="fd-btn fd-btn--primary" to={`/demos/${demoId}/edit?publier=1`}>
               <Rocket size={16} aria-hidden="true" />
               {t('publish.publish')}
             </Link>

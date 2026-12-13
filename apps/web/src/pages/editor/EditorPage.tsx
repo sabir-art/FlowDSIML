@@ -84,6 +84,8 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
+import { PublishRequestContext } from './publishRequest';
+import { useUnpublished } from './useUnpublished';
 import { HistoryPanel } from './history/HistoryPanel';
 import { PreviewDialog } from './PreviewDialog';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
@@ -113,7 +115,7 @@ import { EditorNarrowView } from './EditorNarrow';
 import { GuideBar } from './GuideBar';
 import { useNarrow } from '../../lib/useNarrow';
 import { useHelp } from '../../help/HelpProvider';
-import { duplicateDemo, rowById, versionPublishedAt } from './api';
+import { duplicateDemo, rowById } from './api';
 import { DatasetDialog } from './data/DatasetDialog';
 import { BackButton } from '@flowdsiml/ui';
 import { ImagePanel } from './images/ImagePanel';
@@ -283,8 +285,24 @@ export function EditorPage() {
   }, [openedStep, firstFresh, seenStep]);
   /** Outils du rail visibles (Assistant : éditeurs), dans l'ordre (raccourcis Alt + 1 à 9). */
   const railOrder = TOOL_ORDER.filter((x) => x !== 'assistant' || can('demo.edit'));
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  // PUB-02 §2 : un seul point d'entrée pour publier (Partager, agent) ; ?publier=1 ouvre la fenêtre à l'arrivée
+  const publishRef = useRef<(() => void) | null>(null);
+  const registerPublish = useCallback((open: (() => void) | null) => {
+    publishRef.current = open;
+  }, []);
+  const requestPublish = useCallback(() => publishRef.current?.(), []);
+  useEffect(() => {
+    // Retiré une fois la fenêtre demandée (le bouton s'est enregistré) : recharger ne la rouvre pas
+    if (params.get('publier') !== '1' || !publishRef.current) return;
+    const next = new URLSearchParams(params);
+    next.delete('publier');
+    setParams(next, { replace: true });
+  });
   const location = useLocation();
+  const autoPublish = useRef(
+    params.get('publier') === '1' || !!(location.state as { publish?: boolean } | null)?.publish,
+  ).current;
   // §1 : fenêtre Partager au-dessus de l'éditeur ; « Publier » de son bandeau lance la publication d'ici
   const share = useShareWindow();
   const publicPage = usePublicPageList(ws?.id);
@@ -296,12 +314,6 @@ export function EditorPage() {
       onView={share.setView}
       onClose={share.close}
       justPublished={share.justPublished}
-      onPublish={() => {
-        share.close();
-        requestAnimationFrame(() =>
-          document.querySelector<HTMLButtonElement>('.ed-publish button:not(dialog button)')?.click(),
-        );
-      }}
     />
   );
   // L48-E §3 : outil du rail ouvert (un seul panneau) ; ANA-09 : ?tab=settings ouvre les Réglages
@@ -369,7 +381,8 @@ export function EditorPage() {
   // A8 (L20-02) : plan du Sandbox (démo de pages HTML reliées)
   const sandbox = editor.demo?.kind === 'sandbox';
   const [planView, setPlanView] = useState(false);
-  const [publishedAt, setPublishedAt] = useState<string | null>(null);
+  // Modifications non publiées (statut de l'en-tête, PUB-02 : même calcul que la vue étroite)
+  const unpublished = useUnpublished(editor.demo);
   // L26-05 : enregistrer comme modèle
   const [savingTpl, setSavingTpl] = useState(false);
   // L16 : « Diffuser » (menu « … », aussi ouvert par #/demos/:id/distribute → ?distribute=1)
@@ -395,11 +408,6 @@ export function EditorPage() {
     if (guide) setTool('hotspot');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const navigate = useNavigate();
-  const versionId = editor.demo?.current_version_id;
-  useEffect(() => {
-    if (!versionId) return setPublishedAt(null);
-    void versionPublishedAt(versionId).then(({ data }) => setPublishedAt(data?.published_at ?? null));
-  }, [versionId]);
 
   const step = editor.steps[Math.min(index, editor.steps.length - 1)];
   // EXT-02 §6.3 : projecteur libre de la démo (aperçu dans le canevas quand l'outil est ouvert)
@@ -653,17 +661,19 @@ export function EditorPage() {
 
   if (narrow)
     return (
-      <>
+      <PublishRequestContext.Provider value={requestPublish}>
         <EditorNarrowView
           editor={editor}
           comments={comments}
           index={index}
           setIndex={setIndex}
           onShare={share.open}
+          registerPublish={registerPublish}
+          autoPublish={autoPublish}
         />
         {/* ERR-01 n° 7 : Partager s'ouvre sur une démo chargée, jamais par-dessus LoadError */}
         {editor.demo && !editor.loadError && shareWindow}
-      </>
+      </PublishRequestContext.Provider>
     );
   const backToDemos = (primary = false) => (
     <Link to="/" className={`fd-btn${primary ? ' fd-btn--primary' : ''}`}>
@@ -708,10 +718,6 @@ export function EditorPage() {
   }
 
   const safeIndex = Math.min(index, editor.steps.length - 1);
-  // Modifications non publiées : démo modifiée après sa publication (ou jamais publiée)
-  const unpublished =
-    editor.demo.status !== 'published' ||
-    (publishedAt !== null && Date.parse(editor.demo.updated_at) > Date.parse(publishedAt) + 2000);
   /** Auteur de la démo (ligne sous le titre), quand son nom est connu. */
   const author = editor.demo.created_by ? (names[editor.demo.created_by] ?? null) : null;
   // L48-E §2 : outils sans objet pour l'étape : visibles, désactivés, avec la raison
@@ -900,663 +906,673 @@ export function EditorPage() {
   }
 
   return (
-    <main className="mk ed" id="main" aria-busy="false">
-      {/* Audit clavier n° 3 : la barre compte plus de 10 contrôles ; le lien mène au corps de l'éditeur */}
-      <SkipLink target="ed-contenu" />
-      <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.editorDone')} />
-      {/* L25-09 : modale « Jeu de données » (Réglages ou graphique) */}
-      <DatasetDialog editor={editor} readOnly={readOnly} />
-      <Suspense fallback={null}></Suspense>
-      {savingTpl && demoId && (
-        <SaveTemplateDialog
-          demoId={demoId}
-          demoTitle={editor.demo?.title ?? ''}
-          onClose={() => setSavingTpl(false)}
-          onSaved={() => {
-            setSavingTpl(false);
-            toast(t('templates.save.done'));
-          }}
-        />
-      )}
-      {suggesting && ws && can('demo.edit') && (
-        <SuggestionsPanel
-          editor={editor}
-          ws={ws.id}
-          onClose={() => setSuggesting(false)}
-          onOpenStep={(id) => {
-            const i = editor.steps.findIndex((st) => st.id === id);
-            if (i >= 0) {
-              setIndex(i);
-              setSelection({ kind: 'step' });
-              setPanel('step');
-            }
-          }}
-        />
-      )}
-      {translating && ws && can('demo.edit') && (
-        <TranslateDialog editor={editor} ws={ws.id} onClose={() => setTranslating(false)} />
-      )}
-      <Suspense fallback={null}>
-        {shareWindow}
-        {unpublishDialog}
-        {distributing && demoId && can('demo.edit') && (
-          <DistributeDialog
+    <PublishRequestContext.Provider value={requestPublish}>
+      <main className="mk ed" id="main" aria-busy="false">
+        {/* Audit clavier n° 3 : la barre compte plus de 10 contrôles ; le lien mène au corps de l'éditeur */}
+        <SkipLink target="ed-contenu" />
+        <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.editorDone')} />
+        {/* L25-09 : modale « Jeu de données » (Réglages ou graphique) */}
+        <DatasetDialog editor={editor} readOnly={readOnly} />
+        <Suspense fallback={null}></Suspense>
+        {savingTpl && demoId && (
+          <SaveTemplateDialog
             demoId={demoId}
-            onClose={() => {
-              setDistributing(false);
-              // Audit clavier n° 4 : ouverte par l'adresse, la fenêtre n'a pas d'élément d'origine ; le focus va
-              // sur le titre de la page (h1 de la barre) au lieu de tomber sur la page
-              requestAnimationFrame(() => {
-                const active = document.activeElement;
-                if (active && active !== document.body && active.isConnected) return;
-                pageTitle.current?.focus();
-              });
+            demoTitle={editor.demo?.title ?? ''}
+            onClose={() => setSavingTpl(false)}
+            onSaved={() => {
+              setSavingTpl(false);
+              toast(t('templates.save.done'));
             }}
           />
         )}
-      </Suspense>
-      {presenting && demoId && editor.steps.length > 0 && (
-        <PresentDialog
-          demoId={demoId}
-          title={editor.demo.title || t('demos.untitled')}
-          steps={editor.steps.map((st) => st.title ?? '')}
-          onClose={() => setPresenting(false)}
-        />
-      )}
-      {/* PAGE-01 §16.1 : variante éditeur de la barre commune ; le h1 de la page est dans la barre */}
-      <header className="fd-page-header fd-page-header--editor ed-bar" data-tip-side="bottom">
-        <h1 ref={pageTitle} tabIndex={-1} className="sr-only">
-          {t('editor.pageTitle', { title: editor.demo.title || t('demos.untitled') })}
-        </h1>
-        {/* Lot 3 : retour « Démos », filet, titre modifiable sur place (crayon), puis auteur, statut et
+        {suggesting && ws && can('demo.edit') && (
+          <SuggestionsPanel
+            editor={editor}
+            ws={ws.id}
+            onClose={() => setSuggesting(false)}
+            onOpenStep={(id) => {
+              const i = editor.steps.findIndex((st) => st.id === id);
+              if (i >= 0) {
+                setIndex(i);
+                setSelection({ kind: 'step' });
+                setPanel('step');
+              }
+            }}
+          />
+        )}
+        {translating && ws && can('demo.edit') && (
+          <TranslateDialog editor={editor} ws={ws.id} onClose={() => setTranslating(false)} />
+        )}
+        <Suspense fallback={null}>
+          {shareWindow}
+          {unpublishDialog}
+          {distributing && demoId && can('demo.edit') && (
+            <DistributeDialog
+              demoId={demoId}
+              onClose={() => {
+                setDistributing(false);
+                // Audit clavier n° 4 : ouverte par l'adresse, la fenêtre n'a pas d'élément d'origine ; le focus va
+                // sur le titre de la page (h1 de la barre) au lieu de tomber sur la page
+                requestAnimationFrame(() => {
+                  const active = document.activeElement;
+                  if (active && active !== document.body && active.isConnected) return;
+                  pageTitle.current?.focus();
+                });
+              }}
+            />
+          )}
+        </Suspense>
+        {presenting && demoId && editor.steps.length > 0 && (
+          <PresentDialog
+            demoId={demoId}
+            title={editor.demo.title || t('demos.untitled')}
+            steps={editor.steps.map((st) => st.title ?? '')}
+            onClose={() => setPresenting(false)}
+          />
+        )}
+        {/* PAGE-01 §16.1 : variante éditeur de la barre commune ; le h1 de la page est dans la barre */}
+        <header className="fd-page-header fd-page-header--editor ed-bar" data-tip-side="bottom">
+          <h1 ref={pageTitle} tabIndex={-1} className="sr-only">
+            {t('editor.pageTitle', { title: editor.demo.title || t('demos.untitled') })}
+          </h1>
+          {/* Lot 3 : retour « Démos », filet, titre modifiable sur place (crayon), puis auteur, statut et
             enregistrement sur une ligne de 12 px */}
-        <div className="ed-bar__l">
-          <BackButton
-            to="/"
-            label={t('demos.title')}
-            ariaLabel={t('editor.backToDemos')}
-            iconOnly={narrowBar}
-            as={CrumbLink}
-          />
-          <span className="ed-vsep" aria-hidden="true" />
-          <EditorTitleState
-            title={editor.demo.title}
-            status={editor.demo.status}
-            unpublished={unpublished}
-            author={author}
-            saveState={editor.saveState}
-            saveGaveUp={editor.saveGaveUp}
-            readOnly={readOnly}
-            onTitle={(title) => editor.updateDemo({ title })}
-          />
-        </div>
-        {/* Lot 3 : onglets segmentés au centre. Édition et Aperçu basculent sur place ; Analytics et Leads
+          <div className="ed-bar__l">
+            <BackButton
+              to="/"
+              label={t('demos.title')}
+              ariaLabel={t('editor.backToDemos')}
+              iconOnly={narrowBar}
+              as={CrumbLink}
+            />
+            <span className="ed-vsep" aria-hidden="true" />
+            <EditorTitleState
+              title={editor.demo.title}
+              status={editor.demo.status}
+              unpublished={unpublished}
+              author={author}
+              saveState={editor.saveState}
+              saveGaveUp={editor.saveGaveUp}
+              readOnly={readOnly}
+              onTitle={(title) => editor.updateDemo({ title })}
+            />
+          </div>
+          {/* Lot 3 : onglets segmentés au centre. Édition et Aperçu basculent sur place ; Analytics et Leads
             ouvrent les pages de la démo */}
-        <EditorTabs
-          demoId={demoId}
-          previewing={!!previewManifest}
-          canPreview={!!editor.steps.length}
-          canLeads={can('leads.view')}
-          compact={narrowBar}
-          onEdit={() => setPreviewManifest(null)}
-          onPreview={() => preview()}
-        />
-        <div className="ed-bar__r">
-          {/* BAS-01 §2.5 : bouton rapide « Thème sombre », séparé du reste par le filet vertical */}
-          <EditorThemeButton />
-          <span className="ed-vsep" aria-hidden="true" />
-          {user && (
-            <PresenceStack
-              others={others}
-              names={names}
-              stepIndexOf={stepIndexOf}
-              me={{ id: user.id, name: names[user.id] || user.email || '?' }}
-              myStep={safeIndex}
-              onGo={(i) => {
+          <EditorTabs
+            demoId={demoId}
+            previewing={!!previewManifest}
+            canPreview={!!editor.steps.length}
+            canLeads={can('leads.view')}
+            compact={narrowBar}
+            onEdit={() => setPreviewManifest(null)}
+            onPreview={() => preview()}
+          />
+          <div className="ed-bar__r">
+            {/* BAS-01 §2.5 : bouton rapide « Thème sombre », séparé du reste par le filet vertical */}
+            <EditorThemeButton />
+            <span className="ed-vsep" aria-hidden="true" />
+            {user && (
+              <PresenceStack
+                others={others}
+                names={names}
+                stepIndexOf={stepIndexOf}
+                me={{ id: user.id, name: names[user.id] || user.email || '?' }}
+                myStep={safeIndex}
+                onGo={(i) => {
+                  setIndex(i);
+                  setSelection({ kind: 'step' });
+                }}
+              />
+            )}
+            {/* L12 : annuler / rétablir (Ctrl Z, Ctrl Maj Z) */}
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm btn-icon"
+              aria-label={t('editor.undo')}
+              title={`${t('editor.undo')} (${isMac ? '⌘' : 'Ctrl'} Z)`}
+              disabled={readOnly || !editor.canUndo}
+              onClick={() => editor.undo()}
+            >
+              <Undo2 aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm btn-icon"
+              aria-label={t('editor.redo')}
+              title={`${t('editor.redo')} (${isMac ? '⌘' : 'Ctrl'} ${t('editor.keys.shift')} Z)`}
+              disabled={readOnly || !editor.canRedo}
+              onClick={() => editor.redo()}
+            >
+              <Redo2 aria-hidden="true" />
+            </button>
+            <Menu
+              label={t('editor.more')}
+              items={[
+                // L48-E §6 : Présenter, Diffuser, Exporter, Traduire, Rédiger, Quiz, Rechercher ; puis l'aide
+                {
+                  label: t('present.button'),
+                  icon: <Presentation />,
+                  disabled: !editor.steps.length,
+                  onSelect: () => setPresenting(true),
+                },
+                ...(can('demo.edit')
+                  ? [{ label: t('distribute.menu'), icon: <Send />, onSelect: () => setDistributing(true) }]
+                  : []),
+                // L30-03 : copie traduite (Assistance IA)
+                ...(can('demo.edit')
+                  ? [
+                      {
+                        label: t('ai.translate.menu'),
+                        icon: <Languages />,
+                        onSelect: () => setTranslating(true),
+                      },
+                    ]
+                  : []),
+                // L30-02 : « Rédiger les textes » ouvre le menu Assistance IA de la première bulle de l'étape
+                {
+                  label: t('editor.aiWriter'),
+                  icon: <PenLine />,
+                  disabled: !firstBubble,
+                  hint: firstBubble ? undefined : t('ai.write.noBubble'),
+                  onSelect: () => {
+                    if (!firstBubble) return;
+                    setSelection({ kind: 'hotspot', id: firstBubble });
+                    window.setTimeout(
+                      () =>
+                        document
+                          .querySelector<HTMLButtonElement>('.ai-write .menu-trigger, .ai-entry')
+                          ?.focus(),
+                      50,
+                    );
+                  },
+                },
+                // L30-04 : suggestions de l'IA (l'ancienne ampoule de l'en-tête)
+                ...(can('demo.edit') && ws
+                  ? [
+                      {
+                        label: t('ai.suggest.open_btn'),
+                        icon: <Lightbulb />,
+                        onSelect: () => {
+                          if (panel === 'assistant') setPanelState(null);
+                          setSuggesting(true);
+                        },
+                      },
+                    ]
+                  : []),
+                {
+                  label:
+                    t('editor.quiz.open') + (editor.questions.length ? ` (${editor.questions.length})` : ''),
+                  icon: <ListChecks />,
+                  onSelect: () => navigate(`/demos/${demoId}/quiz`),
+                },
+                {
+                  label: t('editor.find.label'),
+                  icon: <Search />,
+                  end: <kbd className="menu-kbd">{isMac ? '⌘' : 'Ctrl'} F</kbd>,
+                  onSelect: () => setFindOpen(true),
+                },
+                'separator',
+                {
+                  label: t('editor.shortcuts'),
+                  icon: <Keyboard />,
+                  end: <kbd className="menu-kbd">?</kbd>,
+                  onSelect: () => setKeysOpen(true),
+                },
+                ...(help
+                  ? [
+                      {
+                        label: t('help.open'),
+                        icon: <CircleHelp />,
+                        end: <kbd className="menu-kbd">F1</kbd>,
+                        onSelect: () => help.toggle(),
+                      },
+                    ]
+                  : []),
+                // AGENT-01 : « Historique » (actions de l'assistant), panneau d'outil ; visible de tout membre
+                {
+                  label: t('history.title'),
+                  icon: <History />,
+                  onSelect: () => setPanel('history'),
+                },
+                ...(can('demo.edit')
+                  ? ([
+                      'separator',
+                      {
+                        label: t('editor.duplicateDemo'),
+                        icon: <Copy />,
+                        onSelect: () =>
+                          void duplicateDemo({ p_demo: demoId }).then(({ data }) => {
+                            const id =
+                              typeof data === 'string'
+                                ? data
+                                : (data as unknown as { id?: string } | null)?.id;
+                            navigate(id ? `/demos/${id}/edit` : '/');
+                          }),
+                      },
+                      {
+                        label: t('templates.save.menu'),
+                        icon: <LayoutTemplate />,
+                        onSelect: () => setSavingTpl(true),
+                      },
+                    ] as const)
+                  : []),
+                // §1 : place de la démo sur la page publique de l'espace, puis l'état de publication
+                ...(publicPage.itemFor(editor.demo).length
+                  ? ['separator' as const, ...publicPage.itemFor(editor.demo)]
+                  : []),
+                ...(can('demo.publish') && editor.demo.status === 'published'
+                  ? [
+                      'separator' as const,
+                      {
+                        label: t('share.unpublishMenu'),
+                        icon: <EyeOff />,
+                        danger: true,
+                        onSelect: () => void unpublish(),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            {/* §1 : Partager s'ouvre en fenêtre, au-dessus de la démo (?share=…) */}
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              data-share-open=""
+              onClick={share.open}
+            >
+              <Share2 aria-hidden="true" />
+              {t('editor.share')}
+            </button>
+            {can('demo.publish') && (
+              <span className="ed-publish">
+                <PublishButton
+                  editor={editor}
+                  autoOpen={autoPublish}
+                  register={registerPublish}
+                  republishLabel={t('publish.publish')}
+                  onReviewStep={(i) => {
+                    setIndex(i);
+                    setSelection({ kind: 'step' });
+                    setPanel('step');
+                  }}
+                  onRename={() =>
+                    requestAnimationFrame(() => {
+                      const el = document.querySelector<HTMLInputElement>('.ed-title');
+                      el?.focus();
+                      el?.select();
+                    })
+                  }
+                  onPlan={sandbox ? () => setPlanView(true) : undefined}
+                />
+              </span>
+            )}
+          </div>
+        </header>
+        {editor.lastError != null && (
+          <div className="ed-error">
+            {editor.saveGaveUp ? (
+              // Enregistrement refusé de façon définitive (essais automatiques épuisés) : texte fixe, jamais celui du
+              // serveur ; « Réessayer » à droite (recette UX)
+              <div className="alert alert-danger ed-error__save" role="alert">
+                <CircleAlert className="ed-error__ic" aria-hidden="true" />
+                <span className="ed-error__msg">{t('editor.saveFailed')}</span>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => void editor.retrySave()}
+                >
+                  {t('editor.saveRetry')}
+                </button>
+              </div>
+            ) : (
+              <div className="alert alert-danger" role="alert">
+                {errorMessage(t, editor.lastError)}
+              </div>
+            )}
+          </div>
+        )}
+        <CaptureMoreBanner capture={capture} />
+        <div
+          id="ed-contenu"
+          tabIndex={-1}
+          className={`ed-body${stepsDrag ? ' is-col-drag' : ''}`}
+          style={{ '--rail-w': `${stepsCol.width}px` } as CSSProperties}
+        >
+          <nav
+            id="etapes"
+            className={`rail${stepsCollapsed ? ' rail--collapsed' : ''}`}
+            aria-label={t('editor.steps')}
+          >
+            <StepList
+              collapsed={stepsCollapsed}
+              headerMenu={panelOpen && panel === 'step' && !selectedForm && !subHotspot}
+              capture={readOnly ? undefined : capture}
+              arrived={readOnly ? [] : arrival.fresh}
+              editor={editor}
+              current={index}
+              onSelect={(i) => {
                 setIndex(i);
                 setSelection({ kind: 'step' });
               }}
-            />
-          )}
-          {/* L12 : annuler / rétablir (Ctrl Z, Ctrl Maj Z) */}
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm btn-icon"
-            aria-label={t('editor.undo')}
-            title={`${t('editor.undo')} (${isMac ? '⌘' : 'Ctrl'} Z)`}
-            disabled={readOnly || !editor.canUndo}
-            onClick={() => editor.undo()}
-          >
-            <Undo2 aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm btn-icon"
-            aria-label={t('editor.redo')}
-            title={`${t('editor.redo')} (${isMac ? '⌘' : 'Ctrl'} ${t('editor.keys.shift')} Z)`}
-            disabled={readOnly || !editor.canRedo}
-            onClick={() => editor.redo()}
-          >
-            <Redo2 aria-hidden="true" />
-          </button>
-          <Menu
-            label={t('editor.more')}
-            items={[
-              // L48-E §6 : Présenter, Diffuser, Exporter, Traduire, Rédiger, Quiz, Rechercher ; puis l'aide
-              {
-                label: t('present.button'),
-                icon: <Presentation />,
-                disabled: !editor.steps.length,
-                onSelect: () => setPresenting(true),
-              },
-              ...(can('demo.edit')
-                ? [{ label: t('distribute.menu'), icon: <Send />, onSelect: () => setDistributing(true) }]
-                : []),
-              // L30-03 : copie traduite (Assistance IA)
-              ...(can('demo.edit')
-                ? [
-                    {
-                      label: t('ai.translate.menu'),
-                      icon: <Languages />,
-                      onSelect: () => setTranslating(true),
-                    },
-                  ]
-                : []),
-              // L30-02 : « Rédiger les textes » ouvre le menu Assistance IA de la première bulle de l'étape
-              {
-                label: t('editor.aiWriter'),
-                icon: <PenLine />,
-                disabled: !firstBubble,
-                hint: firstBubble ? undefined : t('ai.write.noBubble'),
-                onSelect: () => {
-                  if (!firstBubble) return;
-                  setSelection({ kind: 'hotspot', id: firstBubble });
-                  window.setTimeout(
-                    () =>
-                      document
-                        .querySelector<HTMLButtonElement>('.ai-write .menu-trigger, .ai-entry')
-                        ?.focus(),
-                    50,
-                  );
-                },
-              },
-              // L30-04 : suggestions de l'IA (l'ancienne ampoule de l'en-tête)
-              ...(can('demo.edit') && ws
-                ? [
-                    {
-                      label: t('ai.suggest.open_btn'),
-                      icon: <Lightbulb />,
-                      onSelect: () => {
-                        if (panel === 'assistant') setPanelState(null);
-                        setSuggesting(true);
-                      },
-                    },
-                  ]
-                : []),
-              {
-                label:
-                  t('editor.quiz.open') + (editor.questions.length ? ` (${editor.questions.length})` : ''),
-                icon: <ListChecks />,
-                onSelect: () => navigate(`/demos/${demoId}/quiz`),
-              },
-              {
-                label: t('editor.find.label'),
-                icon: <Search />,
-                end: <kbd className="menu-kbd">{isMac ? '⌘' : 'Ctrl'} F</kbd>,
-                onSelect: () => setFindOpen(true),
-              },
-              'separator',
-              {
-                label: t('editor.shortcuts'),
-                icon: <Keyboard />,
-                end: <kbd className="menu-kbd">?</kbd>,
-                onSelect: () => setKeysOpen(true),
-              },
-              ...(help
-                ? [
-                    {
-                      label: t('help.open'),
-                      icon: <CircleHelp />,
-                      end: <kbd className="menu-kbd">F1</kbd>,
-                      onSelect: () => help.toggle(),
-                    },
-                  ]
-                : []),
-              // AGENT-01 : « Historique » (actions de l'assistant), panneau d'outil ; visible de tout membre
-              {
-                label: t('history.title'),
-                icon: <History />,
-                onSelect: () => setPanel('history'),
-              },
-              ...(can('demo.edit')
-                ? ([
-                    'separator',
-                    {
-                      label: t('editor.duplicateDemo'),
-                      icon: <Copy />,
-                      onSelect: () =>
-                        void duplicateDemo({ p_demo: demoId }).then(({ data }) => {
-                          const id =
-                            typeof data === 'string' ? data : (data as unknown as { id?: string } | null)?.id;
-                          navigate(id ? `/demos/${id}/edit` : '/');
-                        }),
-                    },
-                    {
-                      label: t('templates.save.menu'),
-                      icon: <LayoutTemplate />,
-                      onSelect: () => setSavingTpl(true),
-                    },
-                  ] as const)
-                : []),
-              // §1 : place de la démo sur la page publique de l'espace, puis l'état de publication
-              ...(publicPage.itemFor(editor.demo).length
-                ? ['separator' as const, ...publicPage.itemFor(editor.demo)]
-                : []),
-              ...(can('demo.publish') && editor.demo.status === 'published'
-                ? [
-                    'separator' as const,
-                    {
-                      label: t('share.unpublishMenu'),
-                      icon: <EyeOff />,
-                      danger: true,
-                      onSelect: () => void unpublish(),
-                    },
-                  ]
-                : []),
-            ]}
-          />
-          {/* §1 : Partager s'ouvre en fenêtre, au-dessus de la démo (?share=…) */}
-          <button type="button" className="btn btn-secondary btn-sm" data-share-open="" onClick={share.open}>
-            <Share2 aria-hidden="true" />
-            {t('editor.share')}
-          </button>
-          {can('demo.publish') && (
-            <span className="ed-publish">
-              <PublishButton
-                editor={editor}
-                autoOpen={!!(location.state as { publish?: boolean } | null)?.publish}
-                republishLabel={t('publish.publish')}
-                onReviewStep={(i) => {
-                  setIndex(i);
-                  setSelection({ kind: 'step' });
-                  setPanel('step');
-                }}
-                onRename={() =>
-                  requestAnimationFrame(() => {
-                    const el = document.querySelector<HTMLInputElement>('.ed-title');
-                    el?.focus();
-                    el?.select();
-                  })
-                }
-                onPlan={sandbox ? () => setPlanView(true) : undefined}
-              />
-            </span>
-          )}
-        </div>
-      </header>
-      {editor.lastError != null && (
-        <div className="ed-error">
-          {editor.saveGaveUp ? (
-            // Enregistrement refusé de façon définitive (essais automatiques épuisés) : texte fixe, jamais celui du
-            // serveur ; « Réessayer » à droite (recette UX)
-            <div className="alert alert-danger ed-error__save" role="alert">
-              <CircleAlert className="ed-error__ic" aria-hidden="true" />
-              <span className="ed-error__msg">{t('editor.saveFailed')}</span>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => void editor.retrySave()}
-              >
-                {t('editor.saveRetry')}
-              </button>
-            </div>
-          ) : (
-            <div className="alert alert-danger" role="alert">
-              {errorMessage(t, editor.lastError)}
-            </div>
-          )}
-        </div>
-      )}
-      <CaptureMoreBanner capture={capture} />
-      <div
-        id="ed-contenu"
-        tabIndex={-1}
-        className={`ed-body${stepsDrag ? ' is-col-drag' : ''}`}
-        style={{ '--rail-w': `${stepsCol.width}px` } as CSSProperties}
-      >
-        <nav
-          id="etapes"
-          className={`rail${stepsCollapsed ? ' rail--collapsed' : ''}`}
-          aria-label={t('editor.steps')}
-        >
-          <StepList
-            collapsed={stepsCollapsed}
-            headerMenu={panelOpen && panel === 'step' && !selectedForm && !subHotspot}
-            capture={readOnly ? undefined : capture}
-            arrived={readOnly ? [] : arrival.fresh}
-            editor={editor}
-            current={index}
-            onSelect={(i) => {
-              setIndex(i);
-              setSelection({ kind: 'step' });
-            }}
-            readOnly={readOnly}
-            onPlayFrom={(i) => preview(i)}
-            onReplaceImage={(i, file) => {
-              const s = editor.steps[i];
-              if (!s) return;
-              if (file) return replaceImage(s.id, file);
-              replaceTarget.current = s.id;
-              replacePicker.current?.click();
-            }}
-            onEdit={(i) => {
-              setIndex(i);
-              setSelection({ kind: 'step' });
-              setPanel('step');
-            }}
-            findHits={findOpen ? findHits : undefined}
-            openComments={comments.openByStep}
-            presence={byStep}
-            presenceNames={names}
-            selectedFormId={selectedForm?.id ?? null}
-            onSelectForm={(i, id) => {
-              setSelection({ kind: 'form', id });
-              setIndex(i);
-            }}
-          />
-        </nav>
-        <ColumnGrip
-          controls="etapes"
-          width={stepsCol.width}
-          closed={stepsCollapsed}
-          bounds={STEPS_BOUNDS}
-          labels={{
-            collapse: t('editor.collapseSteps'),
-            expand: t('editor.expandSteps'),
-            width: t('editor.stepsWidth'),
-          }}
-          onWidth={stepsCol.setWidth}
-          onClosed={stepsCol.setClosed}
-          onDragging={setStepsDrag}
-        />
-        <section
-          className={`stage${stageDrop ? ' is-file-over' : ''}`}
-          aria-label={t('editor.canvas')}
-          id="canvas"
-          // MEDIA-01 : une image déposée sur le canevas remplace la capture de l'étape affichée
-          onDragOver={(e) => {
-            if (!canDropImage || !e.dataTransfer.types.includes('Files')) return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'copy';
-            setStageDrop(true);
-          }}
-          onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setStageDrop(false);
-          }}
-          onDrop={(e) => {
-            if (!canDropImage || !e.dataTransfer.files.length) return;
-            e.preventDefault();
-            setStageDrop(false);
-            // Outil Image ouvert : le fichier déposé s'ajoute par-dessus la capture
-            if (panel === 'image' && layerImport.current) layerImport.current(e.dataTransfer.files[0]!);
-            else if (step) replaceImage(step.id, e.dataTransfer.files[0]!);
-          }}
-        >
-          {stageDrop && (
-            <span className="fd-drop__veil stage-drop" aria-hidden="true">
-              <Upload />
-              {/* Le dépôt dit ce qu'il fera : ajouter une image (outil Image ouvert) ou remplacer la capture */}
-              {t(panel === 'image' ? 'editor.image.dropAdd' : 'editor.image.dropReplace')}
-            </span>
-          )}
-          <div className="row stage-head">
-            <span className="t-caption muted">
-              {selectedForm
-                ? `${t('editor.leadForm')} · ${t('editor.form.beforeStepShort', { n: safeIndex + 1 })}`
-                : step
-                  ? `${t('editor.stepN', { n: safeIndex + 1 })} · ${step.title || t('editor.untitled')}`
-                  : ''}
-            </span>
-            <span className="grow" />
-            {sandbox && (
-              <div
-                className="segmented stage-view"
-                role="radiogroup"
-                aria-label={t('editor.sandbox.viewLabel')}
-              >
-                {(['page', 'plan'] as const).map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    role="radio"
-                    aria-checked={(v === 'plan') === planView}
-                    onClick={() => setPlanView(v === 'plan')}
-                  >
-                    {v === 'plan' ? t('editor.sandbox.viewPlan') : t('editor.sandbox.viewPage')}
-                  </button>
-                ))}
-              </div>
-            )}
-            <ZoomControl zoom={zoom} />
-          </div>
-          {findOpen && (
-            <FindBar
-              editor={editor}
               readOnly={readOnly}
-              onHits={setFindHits}
-              onClose={() => setFindOpen(false)}
-              onGoto={(i, hotspotId) => {
+              onPlayFrom={(i) => preview(i)}
+              onReplaceImage={(i, file) => {
+                const s = editor.steps[i];
+                if (!s) return;
+                if (file) return replaceImage(s.id, file);
+                replaceTarget.current = s.id;
+                replacePicker.current?.click();
+              }}
+              onEdit={(i) => {
                 setIndex(i);
-                setSelection(hotspotId ? { kind: 'hotspot', id: hotspotId } : { kind: 'step' });
-                if (!hotspotId) setPanel('step');
+                setSelection({ kind: 'step' });
+                setPanel('step');
+              }}
+              findHits={findOpen ? findHits : undefined}
+              openComments={comments.openByStep}
+              presence={byStep}
+              presenceNames={names}
+              selectedFormId={selectedForm?.id ?? null}
+              onSelectForm={(i, id) => {
+                setSelection({ kind: 'form', id });
+                setIndex(i);
               }}
             />
-          )}
-          {keysOpen && <ShortcutsDialog onClose={() => setKeysOpen(false)} />}
-          <CoBanner others={others} stepId={step?.id ?? null} names={names} />
-          {showCursors && (
-            <RemoteCursors store={presence.store} stepId={step?.id ?? null} names={names} frame={frameEl} />
-          )}
-          <div className="stage-main">
-            <div className="stage-inner" ref={stageInner} tabIndex={stageScrolls ? 0 : undefined}>
-              {step && ab.test?.step_id === step.id && <AbCanvasSwitch ab={ab} />}
-              {sandbox && planView ? (
-                <SandboxPlan
-                  editor={editor}
-                  readOnly={readOnly}
-                  onOpen={(i) => {
-                    if (i >= 0) setIndex(i);
-                    setSelection({ kind: 'step' });
-                    setPlanView(false);
-                  }}
-                  onEditBubble={(i, id) => {
-                    if (i >= 0) setIndex(i);
-                    setSelection({ kind: 'hotspot', id });
-                    setPlanView(false);
-                  }}
-                />
-              ) : step ? (
-                <>
-                  {guide && !readOnly && (
-                    <GuideBar
-                      editor={editor}
-                      index={safeIndex}
-                      tool={tool}
-                      onNext={(i) => {
-                        setIndex(i);
-                        setSelection({ kind: 'step' });
-                        setTool('hotspot');
-                      }}
-                      onHide={() => setGuide(false)}
-                    />
-                  )}
-                  {step.kind === 'html' && <div id="html-crumbs-slot" className="html-crumbs-slot" />}
-                  <PreviewSwitch
-                    visible={
-                      /\{\{/.test(step.title + step.body) ||
-                      editor.hotspots.some((h) => h.step_id === step.id && /\{\{/.test(h.title + h.body))
-                    }
-                  />
-                  <div className="frame fd-player-scope">
-                    {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
-                    {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}
-                    {fontCss && <style>{fontCss}</style>}
-                    <BrowserBar
-                      steps={editor.steps}
-                      index={safeIndex}
-                      frame={demoFrame(editor)}
-                      demoTitle={editor.demo?.title ?? ''}
-                    />
-                    <div className="shot">
-                      {selection.kind === 'crop' && cropDraft && step.kind === 'image' ? (
-                        <CropCanvas
-                          step={step}
-                          url={step.image_path ? editor.imageUrls[step.image_path] : undefined}
-                          draft={cropDraft}
-                          setDraft={setCropDraft}
-                        />
-                      ) : (
-                        <Canvas
-                          editor={editor}
-                          step={step}
-                          tool={tool}
-                          setTool={setTool}
-                          selection={selection}
-                          setSelection={setSelection}
-                          readOnly={readOnly}
-                          onEditForm={() =>
-                            step.gate_form_id && setSelection({ kind: 'form', id: step.gate_form_id })
-                          }
-                          hideFormChip={!!selectedForm}
-                          freeSpot={panel === 'spotlight' && freeSpot.enabled ? freeSpot : null}
-                          layersActive={panel === 'image'}
-                          abPreview={
-                            ab.test && ab.view === 'B' && ab.test.step_id === step.id && ab.test.hotspot_id
-                              ? {
-                                  hotspotId: ab.test.hotspot_id,
-                                  title: asVariantB(ab.test.variant_b).title ?? '',
-                                  body: asVariantB(ab.test.variant_b).body ?? '',
-                                  cta: asVariantB(ab.test.variant_b).cta ?? null,
-                                }
-                              : null
-                          }
-                        />
-                      )}
-                      {selectedForm && <FormPreview form={selectedForm} editor={editor} />}
-                    </div>
-                  </div>
-                  {step.kind === 'video' && <div id="video-tl-slot" className="video-tl-slot" />}
-                </>
-              ) : (
-                <div className="muted">{t('editor.empty')}</div>
-              )}
-              {tool !== 'select' && <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>}
-              {tool === 'select' && panel === 'image' && step?.kind === 'image' && !readOnly && (
-                <p className="muted canvas-hint" role="status">
-                  {selectedLayer
-                    ? t('editor.image.selectedHint', {
-                        name: layerName(selectedLayer, t('editor.image.untitled')),
-                      })
-                    : t('editor.image.dropHint')}
-                </p>
-              )}
-            </div>
-          </div>
-          <CommentsDock
-            stepId={step?.id ?? null}
-            stepIndex={safeIndex}
-            api={comments}
-            myId={user?.id}
-            focusComment={focusComment}
-            open={dock.open}
-            height={dock.height}
-            onToggle={toggleDock}
-            onHeight={(height) => setDock((d) => ({ ...d, height }))}
+          </nav>
+          <ColumnGrip
+            controls="etapes"
+            width={stepsCol.width}
+            closed={stepsCollapsed}
+            bounds={STEPS_BOUNDS}
+            labels={{
+              collapse: t('editor.collapseSteps'),
+              expand: t('editor.expandSteps'),
+              width: t('editor.stepsWidth'),
+            }}
+            onWidth={stepsCol.setWidth}
+            onClosed={stepsCol.setClosed}
+            onDragging={setStepsDrag}
           />
-        </section>
-        {/* L48-E §3 : panneau de l'outil actif (un seul à la fois), puis le rail d'outils */}
-        {panelOpen && (
-          <ToolPanel
-            enter={panelMoves}
-            id={selectedForm ? 'form' : panel!}
-            resizable={!selectedForm && panel === 'assistant'}
-            title={
-              subHotspot
-                ? t('editor.hs.titleN', { n: subHotspot.n })
-                : selectedForm
-                  ? t('editor.leadForm')
-                  : // INSPECTOR-01 v1.1 : le panneau Étape porte le numéro de l'étape (« Étape 1 »)
-                    panel === 'step' && step && step.kind !== 'text'
-                    ? t('editor.stepN', { n: editor.steps.indexOf(step) + 1 })
-                    : t(`editor.rail.${panel}`)
-            }
-            back={
-              subHotspot
-                ? {
-                    label: t('editor.hs.backToList', { name: t('editor.rail.hotspots') }),
-                    onClick: () => setSelection({ kind: 'step' }),
-                  }
-                : undefined
-            }
-            onClose={closePanel}
+          <section
+            className={`stage${stageDrop ? ' is-file-over' : ''}`}
+            aria-label={t('editor.canvas')}
+            id="canvas"
+            // MEDIA-01 : une image déposée sur le canevas remplace la capture de l'étape affichée
+            onDragOver={(e) => {
+              if (!canDropImage || !e.dataTransfer.types.includes('Files')) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+              setStageDrop(true);
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setStageDrop(false);
+            }}
+            onDrop={(e) => {
+              if (!canDropImage || !e.dataTransfer.files.length) return;
+              e.preventDefault();
+              setStageDrop(false);
+              // Outil Image ouvert : le fichier déposé s'ajoute par-dessus la capture
+              if (panel === 'image' && layerImport.current) layerImport.current(e.dataTransfer.files[0]!);
+              else if (step) replaceImage(step.id, e.dataTransfer.files[0]!);
+            }}
           >
-            {panelBody()}
-          </ToolPanel>
-        )}
-        <EditorRail
-          active={selectedForm ? null : panel}
-          onToggle={toggleTool}
-          disabled={why}
-          hidden={can('demo.edit') ? [] : ['assistant']}
-        />
-        {blurOpen && step && step.kind === 'image' && (
-          <BlurModal
-            editor={editor}
-            step={step}
-            readOnly={readOnly}
-            initial={blurOpen.index}
-            onClose={() => setBlurOpen(null)}
+            {stageDrop && (
+              <span className="fd-drop__veil stage-drop" aria-hidden="true">
+                <Upload />
+                {/* Le dépôt dit ce qu'il fera : ajouter une image (outil Image ouvert) ou remplacer la capture */}
+                {t(panel === 'image' ? 'editor.image.dropAdd' : 'editor.image.dropReplace')}
+              </span>
+            )}
+            <div className="row stage-head">
+              <span className="t-caption muted">
+                {selectedForm
+                  ? `${t('editor.leadForm')} · ${t('editor.form.beforeStepShort', { n: safeIndex + 1 })}`
+                  : step
+                    ? `${t('editor.stepN', { n: safeIndex + 1 })} · ${step.title || t('editor.untitled')}`
+                    : ''}
+              </span>
+              <span className="grow" />
+              {sandbox && (
+                <div
+                  className="segmented stage-view"
+                  role="radiogroup"
+                  aria-label={t('editor.sandbox.viewLabel')}
+                >
+                  {(['page', 'plan'] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={(v === 'plan') === planView}
+                      onClick={() => setPlanView(v === 'plan')}
+                    >
+                      {v === 'plan' ? t('editor.sandbox.viewPlan') : t('editor.sandbox.viewPage')}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <ZoomControl zoom={zoom} />
+            </div>
+            {findOpen && (
+              <FindBar
+                editor={editor}
+                readOnly={readOnly}
+                onHits={setFindHits}
+                onClose={() => setFindOpen(false)}
+                onGoto={(i, hotspotId) => {
+                  setIndex(i);
+                  setSelection(hotspotId ? { kind: 'hotspot', id: hotspotId } : { kind: 'step' });
+                  if (!hotspotId) setPanel('step');
+                }}
+              />
+            )}
+            {keysOpen && <ShortcutsDialog onClose={() => setKeysOpen(false)} />}
+            <CoBanner others={others} stepId={step?.id ?? null} names={names} />
+            {showCursors && (
+              <RemoteCursors store={presence.store} stepId={step?.id ?? null} names={names} frame={frameEl} />
+            )}
+            <div className="stage-main">
+              <div className="stage-inner" ref={stageInner} tabIndex={stageScrolls ? 0 : undefined}>
+                {step && ab.test?.step_id === step.id && <AbCanvasSwitch ab={ab} />}
+                {sandbox && planView ? (
+                  <SandboxPlan
+                    editor={editor}
+                    readOnly={readOnly}
+                    onOpen={(i) => {
+                      if (i >= 0) setIndex(i);
+                      setSelection({ kind: 'step' });
+                      setPlanView(false);
+                    }}
+                    onEditBubble={(i, id) => {
+                      if (i >= 0) setIndex(i);
+                      setSelection({ kind: 'hotspot', id });
+                      setPlanView(false);
+                    }}
+                  />
+                ) : step ? (
+                  <>
+                    {guide && !readOnly && (
+                      <GuideBar
+                        editor={editor}
+                        index={safeIndex}
+                        tool={tool}
+                        onNext={(i) => {
+                          setIndex(i);
+                          setSelection({ kind: 'step' });
+                          setTool('hotspot');
+                        }}
+                        onHide={() => setGuide(false)}
+                      />
+                    )}
+                    {step.kind === 'html' && <div id="html-crumbs-slot" className="html-crumbs-slot" />}
+                    <PreviewSwitch
+                      visible={
+                        /\{\{/.test(step.title + step.body) ||
+                        editor.hotspots.some((h) => h.step_id === step.id && /\{\{/.test(h.title + h.body))
+                      }
+                    />
+                    <div className="frame fd-player-scope">
+                      {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
+                      {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}
+                      {fontCss && <style>{fontCss}</style>}
+                      <BrowserBar
+                        steps={editor.steps}
+                        index={safeIndex}
+                        frame={demoFrame(editor)}
+                        demoTitle={editor.demo?.title ?? ''}
+                      />
+                      <div className="shot">
+                        {selection.kind === 'crop' && cropDraft && step.kind === 'image' ? (
+                          <CropCanvas
+                            step={step}
+                            url={step.image_path ? editor.imageUrls[step.image_path] : undefined}
+                            draft={cropDraft}
+                            setDraft={setCropDraft}
+                          />
+                        ) : (
+                          <Canvas
+                            editor={editor}
+                            step={step}
+                            tool={tool}
+                            setTool={setTool}
+                            selection={selection}
+                            setSelection={setSelection}
+                            readOnly={readOnly}
+                            onEditForm={() =>
+                              step.gate_form_id && setSelection({ kind: 'form', id: step.gate_form_id })
+                            }
+                            hideFormChip={!!selectedForm}
+                            freeSpot={panel === 'spotlight' && freeSpot.enabled ? freeSpot : null}
+                            layersActive={panel === 'image'}
+                            abPreview={
+                              ab.test && ab.view === 'B' && ab.test.step_id === step.id && ab.test.hotspot_id
+                                ? {
+                                    hotspotId: ab.test.hotspot_id,
+                                    title: asVariantB(ab.test.variant_b).title ?? '',
+                                    body: asVariantB(ab.test.variant_b).body ?? '',
+                                    cta: asVariantB(ab.test.variant_b).cta ?? null,
+                                  }
+                                : null
+                            }
+                          />
+                        )}
+                        {selectedForm && <FormPreview form={selectedForm} editor={editor} />}
+                      </div>
+                    </div>
+                    {step.kind === 'video' && <div id="video-tl-slot" className="video-tl-slot" />}
+                  </>
+                ) : (
+                  <div className="muted">{t('editor.empty')}</div>
+                )}
+                {tool !== 'select' && <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>}
+                {tool === 'select' && panel === 'image' && step?.kind === 'image' && !readOnly && (
+                  <p className="muted canvas-hint" role="status">
+                    {selectedLayer
+                      ? t('editor.image.selectedHint', {
+                          name: layerName(selectedLayer, t('editor.image.untitled')),
+                        })
+                      : t('editor.image.dropHint')}
+                  </p>
+                )}
+              </div>
+            </div>
+            <CommentsDock
+              stepId={step?.id ?? null}
+              stepIndex={safeIndex}
+              api={comments}
+              myId={user?.id}
+              focusComment={focusComment}
+              open={dock.open}
+              height={dock.height}
+              onToggle={toggleDock}
+              onHeight={(height) => setDock((d) => ({ ...d, height }))}
+            />
+          </section>
+          {/* L48-E §3 : panneau de l'outil actif (un seul à la fois), puis le rail d'outils */}
+          {panelOpen && (
+            <ToolPanel
+              enter={panelMoves}
+              id={selectedForm ? 'form' : panel!}
+              resizable={!selectedForm && panel === 'assistant'}
+              title={
+                subHotspot
+                  ? t('editor.hs.titleN', { n: subHotspot.n })
+                  : selectedForm
+                    ? t('editor.leadForm')
+                    : // INSPECTOR-01 v1.1 : le panneau Étape porte le numéro de l'étape (« Étape 1 »)
+                      panel === 'step' && step && step.kind !== 'text'
+                      ? t('editor.stepN', { n: editor.steps.indexOf(step) + 1 })
+                      : t(`editor.rail.${panel}`)
+              }
+              back={
+                subHotspot
+                  ? {
+                      label: t('editor.hs.backToList', { name: t('editor.rail.hotspots') }),
+                      onClick: () => setSelection({ kind: 'step' }),
+                    }
+                  : undefined
+              }
+              onClose={closePanel}
+            >
+              {panelBody()}
+            </ToolPanel>
+          )}
+          <EditorRail
+            active={selectedForm ? null : panel}
+            onToggle={toggleTool}
+            disabled={why}
+            hidden={can('demo.edit') ? [] : ['assistant']}
           />
-        )}
-        {/* REV-06 : remplacer l'image de l'étape (image importée, signalée et comptée au bilan RGPD) */}
-        <input
-          ref={replacePicker}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          /* COMP-01 §5 : le champ reste dans la page, masqué à l'œil et relié à son bouton */
-          id="editorpage-file"
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          aria-label={t('editor.toolReplace')}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
-            const id = replaceTarget.current ?? step?.id;
-            replaceTarget.current = null;
-            if (f && id) replaceImage(id, f);
+          {blurOpen && step && step.kind === 'image' && (
+            <BlurModal
+              editor={editor}
+              step={step}
+              readOnly={readOnly}
+              initial={blurOpen.index}
+              onClose={() => setBlurOpen(null)}
+            />
+          )}
+          {/* REV-06 : remplacer l'image de l'étape (image importée, signalée et comptée au bilan RGPD) */}
+          <input
+            ref={replacePicker}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            /* COMP-01 §5 : le champ reste dans la page, masqué à l'œil et relié à son bouton */
+            id="editorpage-file"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            aria-label={t('editor.toolReplace')}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              const id = replaceTarget.current ?? step?.id;
+              replaceTarget.current = null;
+              if (f && id) replaceImage(id, f);
+            }}
+          />
+        </div>
+        <PreviewDialog
+          manifest={previewManifest}
+          startStep={previewStart}
+          onClose={() => {
+            setPreviewManifest(null);
+            setPreviewStart(undefined);
+          }}
+          // EXT-02 §3.3 : l'aperçu se ferme sur l'étape sans zone, prête à recevoir un lien
+          onAddZone={(stepId) => {
+            const i = editor.steps.findIndex((s) => s.id === stepId);
+            setPreviewManifest(null);
+            setPreviewStart(undefined);
+            if (i < 0) return;
+            setIndex(i);
+            setSelection({ kind: 'step' });
+            setPanel('step');
+            toast(t('editor.html.addZoneHint'));
           }}
         />
-      </div>
-      <PreviewDialog
-        manifest={previewManifest}
-        startStep={previewStart}
-        onClose={() => {
-          setPreviewManifest(null);
-          setPreviewStart(undefined);
-        }}
-        // EXT-02 §3.3 : l'aperçu se ferme sur l'étape sans zone, prête à recevoir un lien
-        onAddZone={(stepId) => {
-          const i = editor.steps.findIndex((s) => s.id === stepId);
-          setPreviewManifest(null);
-          setPreviewStart(undefined);
-          if (i < 0) return;
-          setIndex(i);
-          setSelection({ kind: 'step' });
-          setPanel('step');
-          toast(t('editor.html.addZoneHint'));
-        }}
-      />
-    </main>
+      </main>
+    </PublishRequestContext.Provider>
   );
 }
