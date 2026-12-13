@@ -24,6 +24,8 @@ insert into public.members (workspace_id, user_id, role)
 insert into public.demos (id, workspace_id, title, created_by, status)
   values ('00000000-0000-0000-0000-0000000000f9', (select ws from ctx), 'Protégée',
           '00000000-0000-0000-0000-0000000000f1', 'published');
+-- D20 : la 1re démo d'un espace est en accès par domaine ; ce test porte sur un autre mode
+delete from public.demo_access where demo_id in ('00000000-0000-0000-0000-0000000000f9');
 insert into public.demo_versions (id, demo_id, workspace_id, number, manifest)
   values ('00000000-0000-0000-0000-0000000000fa', '00000000-0000-0000-0000-0000000000f9', (select ws from ctx), 1, '{}');
 update public.demos set current_version_id = '00000000-0000-0000-0000-0000000000fa'

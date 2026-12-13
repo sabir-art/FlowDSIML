@@ -33,6 +33,8 @@ insert into public.demos (id, workspace_id, title, created_by, status) values
   ('00000000-0000-0000-0000-0000000360d4', (select ws from ctx), 'Fiches protégées', '00000000-0000-0000-0000-0000000360a1', 'published'),
   ('00000000-0000-0000-0000-0000000360d5', (select ws from ctx), 'Brouillon', '00000000-0000-0000-0000-0000000360a1', 'draft'),
   ('00000000-0000-0000-0000-0000000360d9', (select ws from ctx2), 'Démo d''un autre espace', '00000000-0000-0000-0000-0000000360a3', 'published');
+-- D20 : la 1re démo d'un espace est en accès par domaine ; ce test porte sur un autre mode
+delete from public.demo_access where demo_id in ('00000000-0000-0000-0000-0000000360d1', '00000000-0000-0000-0000-0000000360d2', '00000000-0000-0000-0000-0000000360d3', '00000000-0000-0000-0000-0000000360d4', '00000000-0000-0000-0000-0000000360d5', '00000000-0000-0000-0000-0000000360d9');
 insert into public.demo_versions (id, demo_id, workspace_id, number, manifest)
 select ('00000000-0000-0000-0000-0000000360e' || n)::uuid, ('00000000-0000-0000-0000-0000000360d' || n)::uuid,
        (select workspace_id from public.demos where id = ('00000000-0000-0000-0000-0000000360d' || n)::uuid), 1, '{"steps":[{},{}]}'::jsonb
