@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDateWith, intlLocale } from '@flowdsiml/core';
 
 /** Formats localisés (Intl) selon la langue courante de l'interface. */
 const locale = () => intlLocale(i18n.language);
@@ -16,15 +16,8 @@ export function formatDate(
 ): string {
   if (!iso) return '—';
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  const fmt = new Intl.DateTimeFormat(locale(), opts);
-  // Recette PLAN-01 (P3) : en français, le premier jour du mois s'écrit « 1er » devant un mois en lettres
-  // (« 1er décembre 2026 », « 1er déc. 2026 ») ; une date tout en chiffres (« 01/12/2026 ») ne change pas.
-  if (!locale().startsWith('fr') || (opts.month !== 'long' && opts.month !== 'short')) return fmt.format(d);
-  return fmt
-    .formatToParts(d)
-    .map((p) => (p.type === 'day' && p.value === '1' ? '1er' : p.value))
-    .join('');
+  // Recette PLAN-01 (P3) : « 1er » pour le premier du mois devant un mois en lettres (règle partagée, packages/core)
+  return Number.isNaN(d.getTime()) ? '—' : formatDateWith(locale(), opts, d);
 }
 
 /** Date longue d'un jour calendaire stocké en UTC (renouvellement d'un quota) : « 1er décembre 2026 ». */
