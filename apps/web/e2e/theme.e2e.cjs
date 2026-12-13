@@ -116,20 +116,20 @@ function contrast(a, b) {
 
   // ===== BAS-01 §2 : bouton rapide « Thème sombre » (même source que le menu et Profil) =====
   const sw = page.getByRole('switch', { name: 'Thème sombre' });
-  ok((await sw.getAttribute('aria-checked')) === 'false', 'interrupteur éteint en clair');
+  ok(!(await sw.isChecked()), 'interrupteur éteint en clair');
   await sw.click();
   ok(
     (await theme()) === 'dark' &&
-      (await sw.getAttribute('aria-checked')) === 'true' &&
+      (await sw.isChecked()) &&
       (await page.getByRole('radio', { name: 'Sombre' }).getAttribute('aria-checked')) === 'true' &&
       (await page.evaluate(() => document.activeElement?.getAttribute('role'))) === 'switch',
     'un clic : sombre, Profil montre Sombre, le focus reste sur l’interrupteur',
   );
   await page.getByRole('radio', { name: 'Clair' }).click();
-  ok((await sw.getAttribute('aria-checked')) === 'false', 'choix Clair dans Profil : interrupteur éteint');
+  ok(!(await sw.isChecked()), 'choix Clair dans Profil : interrupteur éteint');
   // Système avec un système sombre : allumé (thème affiché) ; un clic choisit Clair explicite
   await page.getByRole('radio', { name: 'Système' }).click();
-  ok((await sw.getAttribute('aria-checked')) === 'true', 'Système en sombre : interrupteur allumé');
+  ok(await sw.isChecked(), 'Système en sombre : interrupteur allumé');
   await sw.click();
   ok(
     (await theme()) === 'light' &&
