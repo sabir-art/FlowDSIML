@@ -2471,3 +2471,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   sinon NOT OK explicite ; seuil inchangé. Option `CPU=4` pour rejouer la lenteur en local.
 - La région « Éditeur prêt. » n'est remplie qu'après un chargement long (`longLoad`) : le test attend la présence de
   la région dans la page réelle de l'éditeur, pas son texte.
+
+## 13/12 · Lot 4, orbe A (D19) : Mouvement dans le panneau de l'agent
+
+- Un seul point de branchement, `assistant/agentOrbMotion.ts` (comme `cueMoving` du lecteur), lu depuis la carte
+  d'actions : une ligne « En cours » est une action ; les cartes de lecture (Recherche) n'en sont pas.
+- Voix off d'une seule étape : traitée comme une action ordinaire (Mouvement après 150 ms, jusqu'à la fin). Le
+  rythme « Réflexion, Mouvement 0,6 s au passage d'une étape » ne s'applique qu'à partir de 2 étapes, sans seuil de
+  150 ms (le passage d'étape est un événement net).
+- Après Mouvement : Réflexion tant que la réponse est attendue, puis Parole ou Arrêt (spec corrigée par l'UX,
+  52c9f98b). Erreur passe avant tout.
+- e2e `orbe-agent-mouvement` en part 4 (la plus courte de la CI verte de 4e4df90f : 991 s).
