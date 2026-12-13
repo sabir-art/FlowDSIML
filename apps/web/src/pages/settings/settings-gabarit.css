@@ -41,7 +41,7 @@
 .st-wrap--plain .stg-sec__head [tabindex='-1']:focus {
   border-radius: var(--fd-radius-control);
   outline: 2px solid var(--fd-color-focus);
-  outline-offset: 2px;
+  outline-offset: 4px; /* re-recette UX 54ddca28 : l'anneau ne touche pas le texte */
 }
 /* Boutons du gabarit : padding de 16 px (maquettes du lot 1) */
 .st-wrap--plain .fd-btn {
