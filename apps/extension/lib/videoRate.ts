@@ -80,3 +80,75 @@ export function nextTier(plan: RatePlan, current: number, usedBytes: number, ela
   }
   return floor;
 }
+
+// ===== Dernier recours : images par seconde, puis résolution (décision du chef, lot 5 du 12/12) =====
+// Au plancher, l'encodeur VP9 de Chrome peut produire bien plus que le débit visé (contenu très animé : environ
+// 3,3 Mb/s mesurés pour 300 kb/s visés). La projection se fait alors sur le débit réellement produit ; tant
+// qu'elle dépasse le budget, on baisse d'abord les images par seconde, puis la résolution (540 px de haut au
+// moins), une marche par contrôle, sans jamais remonter.
+
+/** Images par seconde de la piste de l'onglet, de la plus haute à la plus basse. */
+export const FPS_TIERS = [30, 20, 15, 10, 5];
+/** Échelles de l'image, après les images par seconde. */
+export const SCALE_TIERS = [0.75, 0.5];
+/** Hauteur d'image sous laquelle on ne descend pas. */
+export const MIN_SCALED_HEIGHT = 540;
+/** Fenêtre de mesure minimale du débit produit (deux tranches de 1 s de MediaRecorder). */
+export const MEASURE_MIN_MS = 2000;
+
+export interface ImageState {
+  /** Images par seconde actuelles de la piste. */
+  fps: number;
+  /** Échelle actuelle de l'image (1 : taille de l'onglet). */
+  scale: number;
+  /** Hauteur de l'image à l'échelle 1. */
+  height: number;
+}
+export type ImageStep = { fps: number } | { scale: number } | null;
+
+/** Octets projetés à `maxMs` si le débit réellement produit (`measuredBps`, image et son) se maintient. */
+export function projectedBytes(
+  plan: RatePlan,
+  usedBytes: number,
+  elapsedMs: number,
+  measuredBps: number,
+): number {
+  const left = Math.max(0, plan.maxMs - elapsedMs) / 1000;
+  return usedBytes + (measuredBps * left) / 8;
+}
+
+/**
+ * Marche suivante quand le débit visé est déjà au plancher et que la projection sur le débit produit dépasse le
+ * budget : images par seconde d'abord, résolution ensuite ; null si la vidéo tient, ou s'il n'y a plus de marche.
+ */
+export function nextImageStep(
+  plan: RatePlan,
+  img: ImageState,
+  usedBytes: number,
+  elapsedMs: number,
+  measuredBps: number,
+): ImageStep {
+  if (projectedBytes(plan, usedBytes, elapsedMs, measuredBps) <= plan.budgetBytes) return null;
+  const fps = FPS_TIERS.find((f) => f < img.fps);
+  if (fps !== undefined) return { fps };
+  const scale = SCALE_TIERS.find((s) => s < img.scale && Math.round(img.height * s) >= MIN_SCALED_HEIGHT);
+  return scale !== undefined ? { scale } : null;
+}
+
+/** Piste vidéo réglable (MediaStreamTrack, ou un double dans les tests). */
+export interface ConstrainableTrack {
+  applyConstraints(c: MediaTrackConstraints): Promise<void>;
+}
+
+/** Applique l'état d'image à la piste de l'onglet : images par seconde au plus, taille au plus. */
+export function applyImage(
+  track: ConstrainableTrack,
+  img: ImageState,
+  size: { w: number; h: number },
+): Promise<void> {
+  return track.applyConstraints({
+    frameRate: { max: img.fps },
+    width: { max: Math.round(size.w * img.scale) },
+    height: { max: Math.round(size.h * img.scale) },
+  });
+}
