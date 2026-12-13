@@ -2,9 +2,10 @@
 // Sources : les articles d'aide PUBLIÉS dans l'app (apps/web/src/aide/*.md et aide/en/*.md). Jamais rien sous docs/ :
 // specs et brouillons y décrivent des fonctions pas encore livrées, que l'agent présenterait comme existantes.
 // Les visites guidées (apps/web/public/help) n'existent qu'en français : elles entreront dans la base quand leur
-// version anglaise existera (parité FR/EN, liste d'exceptions vide).
+// version anglaise existera. D5 (12/12) : le français est la référence, l'anglais est facultatif.
 // `node scripts/build-help-kb.mjs` régénère supabase/functions/_shared/ai/help-kb.{fr,en}.json ;
-// `node scripts/build-help-kb.mjs --check` échoue si la base n'est plus à jour ou si la parité FR/EN est rompue (CI).
+// `node scripts/build-help-kb.mjs --check` échoue si la base n'est plus à jour, si une fiche anglaise n'a pas de
+// fiche française ou si une fiche est vide (CI).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,15 +92,14 @@ export function build(base = root) {
   return kb;
 }
 
-/** Parité : mêmes fiches dans les deux langues, chacune avec un texte non vide. */
+/**
+ * D5 (12/12) : le français est la référence, l'anglais est facultatif. Une fiche anglaise doit avoir sa fiche
+ * française ; une fiche française sans anglais est permise. Chaque fiche a un texte non vide.
+ */
 export function parity(kb) {
   const ids = (l) => kb[l].cards.map((c) => c.id);
   const fr = new Set(ids('fr'));
-  const en = new Set(ids('en'));
-  const missing = [
-    ...[...fr].filter((i) => !en.has(i)).map((i) => `en : ${i}`),
-    ...[...en].filter((i) => !fr.has(i)).map((i) => `fr : ${i}`),
-  ];
+  const missing = [...ids('en')].filter((i) => !fr.has(i)).map((i) => `fr : ${i}`);
   for (const l of ['fr', 'en'])
     for (const c of kb[l].cards) if (!c.texte.trim()) missing.push(`${l} : ${c.id} vide`);
   return missing;
@@ -111,7 +111,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const kb = build();
   const gaps = parity(kb);
   if (gaps.length) {
-    console.error(`Base d'aide : parité FR/EN rompue (liste d'exceptions vide) :\n  ${gaps.join('\n  ')}`);
+    console.error(
+      `Base d'aide : fiche anglaise sans fiche française, ou fiche vide :\n  ${gaps.join('\n  ')}`,
+    );
     process.exit(1);
   }
   const check = process.argv.includes('--check');
