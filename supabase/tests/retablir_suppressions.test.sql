@@ -3,7 +3,7 @@
 -- Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(43);
+select plan(45);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000a03a1', 'editrice-retablir@example.com'),
@@ -130,6 +130,14 @@ select is(public.restore_agent_action((select id from l2)) ->> 'kind', 'quiz', '
 select is((select array_agg(prompt order by position) from public.quiz_questions where demo_id = '00000000-0000-0000-0000-0000000a03d1'),
   array['Nouvelle', 'Q1', 'Q2'], 'nouveau quiz gardé, anciennes questions ajoutées à la fin');
 
+-- ===== 3 bis. Une question retirée du milieu du quiz : elle reprend sa place =====
+create temp table t2b as select public.trash_questions('00000000-0000-0000-0000-0000000a03d1',
+  array['00000000-0000-0000-0000-0000000a03c1'::uuid]) as id;
+create temp table l2b as select pg_temp.log(jsonb_build_object('kind', 'quiz', 'trash', (select id from t2b))) as id;
+select is(public.restore_agent_action((select id from l2b)) ->> 'kind', 'questions', 'questions rétablies (pas le quiz)');
+select is((select array_agg(prompt order by position) from public.quiz_questions where demo_id = '00000000-0000-0000-0000-0000000a03d1'),
+  array['Nouvelle', 'Q1', 'Q2'], 'question du milieu : revenue à sa place, les suivantes décalées');
+
 -- ===== 4. Étapes =====
 select public.soft_delete_steps(array['00000000-0000-0000-0000-0000000a03b2'::uuid, '00000000-0000-0000-0000-0000000a03b3'::uuid]);
 create temp table l3 as select pg_temp.log(jsonb_build_object('kind', 'steps', 'ids',
@@ -207,7 +215,7 @@ create temp table before_purge as select
   (select count(*) from public.quiz_trash where restored_at is not null) as q_restored,
   (select count(*) from public.voice_trash where restored_at is not null) as v_restored,
   (select count(*) from public.voice_trash where restored_at is null) as v_open;
-select ok((select v_open from before_purge) > 0 and (select q_restored from before_purge) = 2, 'avant la purge : entrées ouvertes et rétablies');
+select ok((select v_open from before_purge) > 0 and (select q_restored from before_purge) = 3, 'avant la purge : entrées ouvertes et rétablies');
 select ok(public.purge_agent_trash() = (select v_open from before_purge)::int, 'purge : seules les entrées non rétablies');
 select is((select count(*) from public.quiz_trash where restored_at is not null)::int, (select q_restored from before_purge)::int,
   'purge : questions rétablies gardées');

@@ -169,6 +169,8 @@ declare
   vt public.voice_trash;
   s public.steps;
   v_base int;
+  v_pos int;
+  r record;
   v_new uuid;
   v_uid uuid := (select auth.uid());
 begin
@@ -202,20 +204,28 @@ begin
                 where st.deleted_at is not null) then
       raise exception 'STEP_DELETED' using errcode = 'P0001';
     end if;
-    -- Quiz encore là ou recréé : les questions vont à la fin, sans rien remplacer ; sinon, à leur place
+    -- Questions retirées d'un quiz qui continue : chacune reprend sa place, les suivantes se décalent.
+    -- Quiz entier supprimé puis recréé : les anciennes questions vont à la fin, sans rien remplacer.
     select coalesce(max(position) + 1, 0) into v_base from public.quiz_questions where demo_id = l.demo_id;
-    insert into public.quiz_questions (id, workspace_id, demo_id, position, type, prompt, answers, explanation,
-                                       step_id, points)
-    select case when exists (select 1 from public.quiz_questions e where e.id = (q ->> 'id')::uuid)
-                then gen_random_uuid() else (q ->> 'id')::uuid end,
-           l.workspace_id, l.demo_id,
-           case when v_base = 0 then (q ->> 'position')::int else v_base + (o - 1)::int end,
-           q ->> 'type', q ->> 'prompt', q -> 'answers', coalesce(q ->> 'explanation', ''),
-           case when exists (select 1 from public.steps st where st.id = (q ->> 'step_id')::uuid)
-                then (q ->> 'step_id')::uuid end,
-           coalesce((q ->> 'points')::int, 1)
-      from jsonb_array_elements(qt.items) with ordinality as t(q, o);
-    get diagnostics v_n = row_count;
+    for r in select t.q, t.o from jsonb_array_elements(qt.items) with ordinality as t(q, o)
+              order by (t.q ->> 'position')::int, t.o loop
+      if qt.kind = 'questions' or v_base = 0 then
+        v_pos := (r.q ->> 'position')::int;
+        update public.quiz_questions set position = position + 1 where demo_id = l.demo_id and position >= v_pos;
+      else
+        v_pos := v_base + (r.o - 1)::int;
+      end if;
+      insert into public.quiz_questions (id, workspace_id, demo_id, position, type, prompt, answers, explanation,
+                                         step_id, points)
+      values (case when exists (select 1 from public.quiz_questions e where e.id = (r.q ->> 'id')::uuid)
+                   then gen_random_uuid() else (r.q ->> 'id')::uuid end,
+              l.workspace_id, l.demo_id, v_pos,
+              r.q ->> 'type', r.q ->> 'prompt', r.q -> 'answers', coalesce(r.q ->> 'explanation', ''),
+              case when exists (select 1 from public.steps st where st.id = (r.q ->> 'step_id')::uuid)
+                   then (r.q ->> 'step_id')::uuid end,
+              coalesce((r.q ->> 'points')::int, 1));
+      v_n := v_n + 1;
+    end loop;
     update public.quiz_trash set restored_at = now(), restored_by = v_uid where id = qt.id;
     v_kind := qt.kind;
 
