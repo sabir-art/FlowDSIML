@@ -91,6 +91,18 @@ const names = (loc) =>
         row.map((x) => x.text).join('|') === 'Publier|Voir la démo|Partager',
       `${tag} · brouillon : Publier en action principale, en premier (${JSON.stringify(row)})`,
     );
+    if (width === 768) {
+      // Recette 8826e2a2 : les trois actions sur une seule ligne (jamais Partager seul en dessous)
+      const tops = await acts
+        .locator('button')
+        .evaluateAll((xs) =>
+          xs.filter((x) => x.getClientRects().length).map((x) => Math.round(x.getBoundingClientRect().top)),
+        );
+      ok(
+        tops.length === 3 && new Set(tops).size === 1,
+        `768 px · trois actions sur une ligne (${tops.join(', ')})`,
+      );
+    }
     if (width === 390) {
       const h = await acts
         .locator('button')
@@ -228,6 +240,26 @@ const names = (loc) =>
     await ctx.close();
   }
 
+  // Leads et Visiteurs : « Publier » de l'en-tête, lien vers ?publier=1
+  for (const [view, tag] of [
+    ['leads', 'Leads'],
+    ['visitors', 'Visiteurs'],
+  ]) {
+    const { ctx, page, errors: e } = await open(b, `/demos/${DRAFT}/${view}`, 1440);
+    const link = page.getByRole('link', { name: 'Publier', exact: true }).first();
+    await link.waitFor();
+    const href = await link.getAttribute('href');
+    await link.click();
+    await page.locator(GDPR).waitFor({ timeout: 10000 });
+    await page.waitForTimeout(300);
+    ok(
+      !!href?.endsWith(`/demos/${DRAFT}/edit?publier=1`) && !page.url().includes('publier=1'),
+      `${tag} : « Publier » mène à ?publier=1, la fenêtre s’ouvre, le paramètre quitte l’adresse`,
+    );
+    errors.push(...e);
+    await ctx.close();
+  }
+
   // ===== 5. Diffuser, brouillon =====
   {
     const { ctx, page, s, errors: e } = await open(b, `/demos/${DRAFT}/edit?distribute=1`, 1440);
@@ -243,8 +275,17 @@ const names = (loc) =>
           (await note.locator('span[id]').first().getAttribute('id')),
       'Diffuser, brouillon : encart « Publiez la démo pour la diffuser. » avec Publier, canaux inactifs avec la raison',
     );
+    // Fermer la fenêtre de publication (Annuler) laisse Diffuser ouvert
     await note.getByRole('button', { name: 'Publier', exact: true }).click();
     const dlg = page.locator(GDPR);
+    await dlg.waitFor();
+    await dlg.getByRole('button', { name: 'Annuler' }).click();
+    await page.waitForTimeout(400);
+    ok(
+      (await page.locator(GDPR).count()) === 0 && (await dif.count()) === 1,
+      'Diffuser : « Annuler » ferme la fenêtre de publication, Diffuser reste ouvert',
+    );
+    await note.getByRole('button', { name: 'Publier', exact: true }).click();
     await dlg.waitFor();
     for (const c of await dlg.getByRole('checkbox').all()) await c.check();
     await dlg.getByRole('button', { name: 'Publier en public' }).click();
@@ -298,6 +339,8 @@ const names = (loc) =>
     { tag: 'Partager (étroit)', route: `/demos/${DRAFT}/edit?share=lien`, width: 390 },
     { tag: 'Diffuser', route: `/demos/${DRAFT}/edit?distribute=1`, width: 1440 },
     { tag: 'Statistiques', route: `/demos/${DRAFT}/analytics`, width: 1440 },
+    { tag: 'Leads', route: `/demos/${DRAFT}/leads`, width: 1440 },
+    { tag: 'Visiteurs', route: `/demos/${DRAFT}/visitors`, width: 1440 },
   ];
   for (const sf of surfaces) {
     let i = 0;

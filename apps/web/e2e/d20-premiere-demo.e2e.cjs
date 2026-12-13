@@ -268,13 +268,16 @@ async function openPublish(page, id) {
         full: r.width === innerWidth && r.height === innerHeight,
         title: one('h2 .gdpr-dom'),
         cta: one('.gdpr-actions .gdpr-dom'),
+        // Recette 8826e2a2 : le domaine n'est pas un élément à part du bouton (l'écart du bouton faisait un double espace)
+        single: !d.querySelector('.gdpr-actions .gdpr-dom')?.parentElement?.classList.contains('fd-btn'),
       };
     });
     ok(
       plain(await dlg.locator('h2').innerText()) === 'Publier pour les adresses @ml-exemple.example ?' &&
         geo.full &&
         geo.title &&
-        geo.cta,
+        geo.cta &&
+        geo.single,
       `390 px : fenêtre domaine en plein écran, « @ml-exemple.example » d’un seul tenant (${JSON.stringify(geo)})`,
     );
     await axe(page, 'dialog.gdpr-dialog[open]', 'fenêtre domaine, 390 px');
