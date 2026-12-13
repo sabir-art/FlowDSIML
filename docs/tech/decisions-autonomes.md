@@ -2408,3 +2408,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   s'affiche donc pas, à 1 080 px de haut oui. À arbitrer par l'UX (carte plus compacte, ou seuil assumé).
 - Chromium compte comme Chrome (marque « Chromium » de `userAgentData`), sinon les e2e ne verraient jamais la carte.
 - Rôle : la carte suit `can('demo.edit')` (propriétaire, admin, éditeur).
+
+## 13/12 · page-publique.e2e, réglages comptés dans la page (accord du chef)
+
+- BAS-01 §2.2 place un interrupteur « Thème sombre » (role="switch") dans la barre latérale, sur toutes les pages. Le
+  test « rôle editor : aucun réglage » comptait tous les interrupteurs de la page : il compte désormais dans `<main>`.
+  Il vérifie la même chose (aucun réglage de page publique pour un éditeur). Changé avant d'en parler au chef : à
+  l'avenir, demander avant de changer une attente de test.
+- Rouges de la CI de 8acc63bf corrigés dans le code : 8 px autour du filet de l'en-tête de l'éditeur (§18.6),
+  anneau extérieur au focus de l'interrupteur « Thème sombre », activé ou non (FIELD-01 §11.4).
