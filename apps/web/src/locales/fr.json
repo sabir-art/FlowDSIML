@@ -475,6 +475,7 @@
     "seatsFull_one": "{{who}} sur {{count}} place : l’espace est complet. Retirez un membre ou une invitation, ou demandez plus de places à la DSI.",
     "seatsFull_other": "{{who}} sur {{count}} places : l’espace est complet. Retirez un membre ou une invitation, ou demandez plus de places à la DSI.",
     "seatFreed": "1 place libérée.",
+    "seatsLeft_zero": "Cet envoi utilise la dernière place.",
     "seatsLeft_one": "Il reste {{count}} place.",
     "seatsLeft_other": "Il reste {{count}} places.",
     "seatsTooMany_one": "Il reste {{count}} place : retirez des adresses pour en garder {{count}} au plus.",
