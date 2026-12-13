@@ -4,7 +4,6 @@ import type { Session, User } from '@supabase/supabase-js';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { currentSession, onAuthChange, profileOf, signOutSession, updateProfilePrefs } from './api';
 import { prefsJson, readPrefs, type ProfilePrefs } from '../lib/profilePrefs';
-import { setLocale } from '../i18n';
 import { getTheme, isThemePref, setTheme } from '../lib/theme';
 
 interface AuthState {
@@ -46,7 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!userId) return setProfile(null);
     const { data } = await profileOf(userId);
     setProfile(data);
-    if (data?.locale === 'en' || data?.locale === 'fr') setLocale(data.locale);
   }
 
   useEffect(() => {

@@ -7,8 +7,7 @@ import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
 import { PasswordError, PasswordMatch, PasswordMeter, PasswordRules } from '../../components/PasswordField';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { useAuth } from '../../auth/AuthProvider';
-import { setLocale } from '../../i18n';
-import { Alert, Button, Select } from '@flowdsiml/ui';
+import { Alert, Button } from '@flowdsiml/ui';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { OrbLookSwitcher } from '../../components/OrbLookSwitcher';
 import { useToast } from '../../components/Toast';
@@ -26,7 +25,6 @@ export function Profile() {
   const toast = useToast();
   const { user, profile, refreshProfile } = useAuth();
   const [fullName, setFullName] = useState('');
-  const [locale, setLoc] = useState<'fr' | 'en'>('fr');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [mismatch, setMismatch] = useState(false);
@@ -73,18 +71,15 @@ export function Profile() {
   const reset = () => {
     if (!profile) return;
     setFullName(profile.full_name);
-    setLoc(profile.locale === 'en' ? 'en' : 'fr');
   };
 
   useEffect(reset, [profile]);
-  const dirty =
-    !!profile && (fullName !== profile.full_name || locale !== (profile.locale === 'en' ? 'en' : 'fr'));
+  const dirty = !!profile && fullName !== profile.full_name;
 
   async function saveProfile(e: FormEvent) {
     e.preventDefault();
     await info.run(async () => {
-      check(await updateProfile(user!.id, { full_name: fullName, locale }));
-      void setLocale(locale);
+      check(await updateProfile(user!.id, { full_name: fullName }));
       await refreshProfile();
       toast(t('workspace.saved'));
     });
@@ -206,24 +201,6 @@ export function Profile() {
             </div>
           </div>
           <div data-gap-exempt="">
-            <div className="stg-row">
-              <div className="stg-text">
-                <label className="stg-lab" htmlFor="loc">
-                  {t('profile.uiLanguage')}
-                </label>
-              </div>
-              <div className="stg-ctl">
-                <Select
-                  id="loc"
-                  className="stg-short"
-                  value={locale}
-                  onChange={(e) => setLoc(e.target.value === 'en' ? 'en' : 'fr')}
-                >
-                  <option value="fr">Français</option>
-                  <option value="en">English</option>
-                </Select>
-              </div>
-            </div>
             <div className="stg-row">
               <div className="stg-text">
                 <div className="stg-lab">{t('profile.appearance')}</div>

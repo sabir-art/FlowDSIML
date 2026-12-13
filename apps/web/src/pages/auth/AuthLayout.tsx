@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, Globe } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { APP_NAME } from '@flowdsiml/core';
 import { BrandMark } from '../../components/BrandMark';
-import { setLocale } from '../../i18n';
 import type { FieldErrors } from '../../lib/validation';
 import { DemoAside } from './AuthIllustration';
 
@@ -51,7 +50,6 @@ export function AuthLayout({
   subtitle,
   aside,
   compact,
-  footer = true,
   lead,
   titleClassName,
   children,
@@ -65,12 +63,9 @@ export function AuthLayout({
   aside?: ReactNode;
   /** Logo plus proche du titre (inscription : 40 px au lieu de 48) */
   compact?: boolean;
-  /** Bouton de langue du pied (absent de l'inscription) ; les liens légaux restent partout */
-  footer?: boolean;
   children: ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
-  const other = i18n.language === 'en' ? 'fr' : 'en';
+  const { t } = useTranslation();
   return (
     <div className="mk">
       <div className="auth">
@@ -92,18 +87,8 @@ export function AuthLayout({
           <h1 className={titleClassName}>{title}</h1>
           {subtitle && <p className="muted t-lg auth-sub">{subtitle}</p>}
           {children}
-          {/* Pied : la langue (sauf sur l'inscription) et les liens légaux, sur toutes les pages d'accès */}
+          {/* Pied : les liens légaux, sur toutes les pages d'accès (D5 : plus de choix de langue) */}
           <div className="row auth-footer">
-            {footer && (
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void setLocale(other)}>
-                <Globe aria-hidden="true" />
-                {/* Nom accessible = texte visible précédé de l'action (RGAA 11.2) */}
-                <span className="sr-only">{t('auth.changeLanguage')} : </span>
-                <span lang={i18n.language === 'en' ? 'en' : 'fr'}>
-                  {i18n.language === 'en' ? 'English' : 'Français'}
-                </span>
-              </button>
-            )}
             <span className="row auth-legal">
               <Link className="t-caption subtle" to="/legal/privacy">
                 {t('auth.privacy')}

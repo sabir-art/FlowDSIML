@@ -14,7 +14,6 @@ import {
   Copy,
   Ellipsis,
   GraduationCap,
-  Languages,
   LayoutGrid,
   LogOut,
   Megaphone,
@@ -33,8 +32,6 @@ import { useHelp } from '../help/HelpProvider';
 import { PanneauIcon } from './PanneauIcon';
 import { LazyNotificationBell } from './notifications/LazyNotificationBell';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
-import { setLocale } from '../i18n';
-import { updateProfile } from './api';
 import { Menu } from './Menu';
 import { useToast } from './Toast';
 import { useNewsUnseen, usePlatformRole } from '../lib/platform';
@@ -62,7 +59,7 @@ function savedPinned(): boolean {
 /** Délais du rail : dépli au survol, repli après la sortie du pointeur. */
 
 export function Layout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -142,13 +139,6 @@ export function Layout() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [drawer, open]);
-
-  const switchLang = () => {
-    const lng = i18n.language === 'en' ? 'fr' : 'en';
-    void setLocale(lng);
-    // Requête paresseuse : .then() la déclenche (sans lui, la langue n'était jamais enregistrée)
-    if (user) void updateProfile(user.id, { locale: lng }).then(() => undefined);
-  };
 
   // L48-A §1 : Contenus (Démos, Parcours de formation, Analytics), puis Formation › Apprenants
   const path = location.pathname;
@@ -384,11 +374,6 @@ export function Layout() {
                 label: t('nav.newWorkspace'),
                 icon: <Plus />,
                 onSelect: () => navigate('/onboarding?nouvel=1'),
-              },
-              {
-                label: i18n.language === 'en' ? 'Français' : 'English',
-                icon: <Languages />,
-                onSelect: switchLang,
               },
               {
                 radios: {
