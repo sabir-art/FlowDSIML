@@ -1,11 +1,9 @@
 import { browser } from 'wxt/browser';
 import { AUDIO_BPS, WEBCAM_BPS, pickCamMime, pickMime, type Mark, type Zone } from '@/lib/video';
 import {
-  MEASURE_MIN_MS,
   RATE_CHECK_MS,
   applyImage,
-  nextImageStep,
-  nextTier,
+  rateCheck,
   ratePlan,
   type ImageState,
   type RatePlan,
@@ -228,35 +226,32 @@ function checkRate() {
   const r = recorder;
   if (!r || r.state !== 'recording' || !plan || switching) return;
   const used = segments.reduce((n, s) => n + s.chunks.reduce((k, c) => k + c.size, 0), 0);
-  const now = recClock();
-  const next = nextTier(plan, bps, used, now);
-  if (next >= bps) return checkImage(used, now);
-  measure = { bytes: used, at: now };
-  startSegment(next);
+  if (!img) return;
+  // Palier de débit et marche d'image (lot 5) : une seule décision, la même que celle des tests
+  const d = rateCheck(plan, { bps, img, mark: measure }, used, recClock());
+  measure = d.state.mark;
+  img = d.state.img;
+  const step = d.step;
+  const applyStep = () => {
+    if (!step || !img) return;
+    imageSteps.push('fps' in step ? `${step.fps} i/s` : `×${step.scale}`);
+    const track = outStream?.getVideoTracks()[0];
+    // Banc (build e2e) : la piste d'une toile ne supporte pas applyConstraints (suivi d'un nouvel enregistreur,
+    // le document tombait) ; le faux flux suit l'état d'image. Le vrai appel est vérifié par un test unitaire
+    if (fakeImage) fakeImage(img);
+    else if (track) void applyImage(track, img, imgSize).catch(() => undefined);
+  };
+  if (d.bps === undefined) return applyStep();
+  startSegment(d.bps);
+  // Marche d'image au même contrôle : appliquée une fois l'ancien enregistreur arrêté (changer l'image pendant
+  // qu'un enregistreur démarre et que l'autre s'arrête bloquait l'arrêt, constaté sur le banc)
   switching = new Promise<void>((res) => {
     r.onstop = () => res();
     r.stop();
   }).then(() => {
     switching = null;
+    applyStep();
   });
-}
-
-/**
- * Lot 5 : au plancher du débit, projection sur le débit réellement produit ; s'il dépasse le budget, une marche
- * d'image (i/s d'abord, résolution ensuite) sur la piste de l'onglet, sans nouveau morceau.
- */
-function checkImage(used: number, now: number) {
-  if (!plan || !img || bps > plan.tiers[plan.tiers.length - 1]!) return;
-  if (now - measure.at < MEASURE_MIN_MS) return;
-  const measured = ((used - measure.bytes) * 8) / ((now - measure.at) / 1000);
-  measure = { bytes: used, at: now };
-  const step = nextImageStep(plan, img, used, now, measured);
-  if (!step) return;
-  img = { ...img, ...step };
-  imageSteps.push('fps' in step ? `${step.fps} i/s` : `×${step.scale}`);
-  const track = outStream?.getVideoTracks()[0];
-  if (track) void applyImage(track, img, imgSize).catch(() => undefined);
-  fakeImage?.(img);
 }
 
 async function start(m: Start) {

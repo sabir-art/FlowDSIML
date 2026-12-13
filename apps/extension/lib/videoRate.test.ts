@@ -9,12 +9,15 @@ import {
   baseBps,
   knownDurationBps,
   applyImage,
+  rateCheck,
   nextImageStep,
   nextTier,
   projectedBytes,
   ratePlan,
   rateTiers,
+  type ImageState,
   type RatePlan,
+  type RateState,
 } from './videoRate';
 
 /** Enregistrement simulé, l'encodeur produisant `fill` fois le débit visé ; rend la taille et les paliers. */
@@ -124,5 +127,47 @@ describe('dernier recours : images par seconde, puis résolution (lot 5)', () =>
       [{ frameRate: { max: 15 }, width: { max: 1920 }, height: { max: 1080 } }],
       [{ frameRate: { max: 5 }, width: { max: 960 }, height: { max: 540 } }],
     ]);
+  });
+});
+
+describe('simulation sur 10 min réelles (lot 5, ajustement du 13/12)', () => {
+  /**
+   * Enregistre 10 min, un contrôle toutes les 10 s avec `rateCheck` (la décision de l'enregistreur). `encoder` :
+   * débit image produit selon le débit visé et l'état d'image. Rend les octets, les marches et l'état final.
+   */
+  function run(encoder: (bps: number, img: ImageState) => number, height = 1080) {
+    const plan = ratePlan(height);
+    let s: RateState = { bps: plan.tiers[0]!, img: { fps: 30, scale: 1, height }, mark: { bytes: 0, at: 0 } };
+    let used = 0;
+    const steps: string[] = [];
+    for (let t = RATE_CHECK_MS; t <= plan.maxMs; t += RATE_CHECK_MS) {
+      used += ((encoder(s.bps, s.img) + AUDIO_BPS) * RATE_CHECK_MS) / 1000 / 8;
+      const d = rateCheck(plan, s, used, t);
+      s = d.state;
+      if (d.step) steps.push('fps' in d.step ? `${d.step.fps} i/s` : `×${d.step.scale}`);
+    }
+    return { used, steps, s };
+  }
+  /** Contenu très animé : K à 30 i/s en 1 080 p, proportionnel aux i/s et à la surface, jamais sous le débit visé. */
+  const hot = (k: number) => (bps: number, img: ImageState) =>
+    Math.max(Math.min(bps, k), k * (img.fps / 30) * img.scale * img.scale);
+
+  for (const k of [3_300_000, 2_500_000, 2_000_000, 1_500_000])
+    it(`K = ${k / 1e6} Mb/s : sous 50 Mo, i/s d’abord, résolution en dernier, 540 px au moins`, () => {
+      const r = run(hot(k));
+      expect(r.used).toBeLessThanOrEqual(MAX_BYTES);
+      expect(r.steps[0]).toBe('20 i/s');
+      const firstScale = r.steps.findIndex((x) => x.startsWith('×'));
+      if (firstScale >= 0)
+        expect(r.steps.slice(0, firstScale)).toEqual(['20 i/s', '15 i/s', '10 i/s', '5 i/s']);
+      expect(r.s.img.height * r.s.img.scale).toBeGreaterThanOrEqual(540);
+      expect(new Set(r.steps).size).toBe(r.steps.length);
+    });
+
+  it('capture ordinaire (encodeur sous le débit visé) : aucune marche d’image, débit de base gardé', () => {
+    const r = run(() => 130_000);
+    expect(r.steps).toEqual([]);
+    expect(r.s.bps).toBe(BASE_HD_BPS);
+    expect(r.s.img).toEqual({ fps: 30, scale: 1, height: 1080 });
   });
 });
