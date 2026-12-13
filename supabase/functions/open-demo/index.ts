@@ -8,7 +8,8 @@
 // CORS : toute origine en lecture (le lecteur peut être intégré), sans cookies ni identifiants.
 import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
-import { verifyAccessLink } from '../_shared/accessLink.ts';
+import { verifyAccessLinkWith } from '../_shared/accessLink.ts';
+import { signingKeys } from '../_shared/signingSecret.ts';
 import { openDemo, type Gate } from './logic.ts';
 
 const RATE_WINDOW_MS = 60_000;
@@ -40,10 +41,7 @@ let hmacKey: Promise<CryptoKey> | null = null;
 function key(): Promise<CryptoKey> {
   // Clé dérivée du secret serveur, propre à cet usage (jamais exposée ni stockée)
   hmacKey ??= crypto.subtle
-    .digest(
-      'SHA-256',
-      new TextEncoder().encode(`open-demo|rate|${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`),
-    )
+    .digest('SHA-256', new TextEncoder().encode(`open-demo|rate|${signingKeys().sign}`))
     .then((raw) => crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']));
   return hmacKey;
 }
@@ -97,8 +95,9 @@ Deno.serve(async (req) => {
 
   const reply = await openDemo(await req.text(), {
     async linkEmail(demoId, token) {
-      const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      return secret ? await verifyAccessLink(secret, demoId, token) : null;
+      // Secret dédié, et l'ancienne clé pendant la transition (_shared/signingSecret.ts)
+      const { verify } = signingKeys();
+      return verify.length ? await verifyAccessLinkWith(verify, demoId, token) : null;
     },
     async sessionEmail(token) {
       let email: string | null = null;

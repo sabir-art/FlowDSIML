@@ -61,3 +61,17 @@ export async function verifyAccessLink(
   const ok = await crypto.subtle.verify('HMAC', await keyOf(secret), sig, payload(demoId, email, exp));
   return ok ? email : null;
 }
+
+/** Vérifie le jeton avec chacun des secrets acceptés (secret dédié, puis l'ancien pendant la transition). */
+export async function verifyAccessLinkWith(
+  secrets: string[],
+  demoId: string,
+  token: string,
+  nowS: number = Math.floor(Date.now() / 1000),
+): Promise<string | null> {
+  for (const s of secrets) {
+    const email = await verifyAccessLink(s, demoId, token, nowS);
+    if (email) return email;
+  }
+  return null;
+}

@@ -2644,3 +2644,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests : `exports.test.ts` (date longue et « 1er » ; 12 modules longs sur 2 pages ; de 9 à 40 modules courts, jamais
   la signature seule, pagination ; rendu PDF réel de 2 pages avec un seul H1), `certificate.test.ts` (toutes les pages
   rendues). Les attentes de date passent de « 04/11/2026 » à « 4 novembre 2026 » (spec ATT-01 §2).
+
+## 13/12 · Secret de signature dédié (dette du 10/12, accord du chef)
+
+- `_shared/signingSecret.ts` : `ACCESS_SIGNING_SECRET` absent → signature et vérification avec la clé de service,
+  comme avant. Posé → signature avec lui ; en vérification, l'ancienne clé reste acceptée jusqu'à
+  `ACCESS_SIGNING_LEGACY_UNTIL` (date ISO). Sans cette date, elle reste acceptée : un oubli ne casse jamais un lien.
+  Durée proposée : 8 jours (7 jours de vie d'un lien + 1 jour de marge).
+- Concernés : liens d'accès copiés (`access-email` signe, `open-demo` vérifie) et clés de comptage du débit par IP
+  (`access-email`, `open-demo`, `open-center`). Au changement, ces compteurs repartent une fois de zéro (sans effet
+  pour les visiteurs).
+- Les secrets ne sont jamais journalisés ni renvoyés : seuls des dérivés (SHA-256 puis HMAC) servent.
+- Tests Deno (`_shared/signingSecret_test.ts`) : sans secret, avec secret (y compris après rotation de la clé de
+  service), ancien lien accepté pendant la transition puis refusé après la date, transition sans date, aucun secret.
+- `docs/tech/deploiement.md` : modification refusée par les permissions de la session (fichier réservé au chef). La
+  marche à suivre du propriétaire est transmise au chef pour qu'il l'y ajoute.

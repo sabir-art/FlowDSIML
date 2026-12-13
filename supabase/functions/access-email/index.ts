@@ -8,6 +8,7 @@
 import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { signAccessLink } from '../_shared/accessLink.ts';
+import { signingKeys } from '../_shared/signingSecret.ts';
 import { handle, type Deps, type Mailer, type Meta, type Reserve } from './lib.ts';
 import { DEFAULT_TTL_SECONDS, sendAccessMail } from './mail.ts';
 
@@ -25,10 +26,7 @@ const json = (status: number, body: unknown) =>
 let hmacKey: Promise<CryptoKey> | null = null;
 async function clientKey(ip: string, demoId: string): Promise<string> {
   hmacKey ??= crypto.subtle
-    .digest(
-      'SHA-256',
-      new TextEncoder().encode(`access-email|rate|${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`),
-    )
+    .digest('SHA-256', new TextEncoder().encode(`access-email|rate|${signingKeys().sign}`))
     .then((raw) => crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']));
   const sig = await crypto.subtle.sign('HMAC', await hmacKey, new TextEncoder().encode(`${ip}|${demoId}`));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -114,8 +112,9 @@ const deps = (playerUrl: string): Deps => ({
   },
   markVisitor,
   async signLink(demoId, email) {
-    const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    return secret ? signAccessLink(secret, demoId, email) : null;
+    // Secret dédié s'il est posé, sinon la clé de service (_shared/signingSecret.ts)
+    const { sign } = signingKeys();
+    return sign ? signAccessLink(sign, demoId, email) : null;
   },
 });
 
