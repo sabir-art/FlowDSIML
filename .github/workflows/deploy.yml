@@ -133,6 +133,10 @@ jobs:
           test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::variable VITE_SUPABASE_ANON_KEY manquante"; exit 1; }
           ORIGIN=$(node -e "console.log(new URL(process.env.SITE_URL).origin)")
           PLAYER_URL="${{ vars.VITE_PLAYER_URL }}"; PLAYER_URL="${PLAYER_URL:-${SITE_URL%/}/player}"
+          # Version de l'outil (VER-01) : date du commit à l'heure de Paris et 7 caractères du commit
+          VITE_APP_VERSION="$(TZ=Europe/Paris git log -1 --date=format-local:%Y.%m.%d --format=%cd) · $(git rev-parse --short=7 HEAD)"
+          export VITE_APP_VERSION
+          echo "Version : $VITE_APP_VERSION"
           VITE_PLAYER_URL="$PLAYER_URL" pnpm --filter @flowdsiml/web build
           BASE_PATH="${BASE_PATH%/}/player/" VITE_APP_ORIGIN="$ORIGIN" pnpm --filter @flowdsiml/player build
           mkdir -p site && cp -r apps/web/dist/. site/ && mkdir -p site/player && cp -r apps/player/dist/. site/player/
