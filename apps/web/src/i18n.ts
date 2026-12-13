@@ -4,22 +4,8 @@ import { APP_NAME } from '@flowdsiml/core';
 // L33 : socle des textes (connexion, coquille, tableau de bord) ; le reste est chargé avec les autres pages
 import fr from 'virtual:locale-fr-core';
 
-const saved = (() => {
-  try {
-    return localStorage.getItem('fd.locale');
-  } catch {
-    return null;
-  }
-})();
-
-// L27 : l'anglais est chargé à la demande (le français, langue par défaut et de repli, reste inclus)
-let enLoaded: Promise<void> | null = null;
-function loadEn(): Promise<void> {
-  enLoaded ??= import('./locales/en.json').then((m) => {
-    i18n.addResourceBundle('en', 'translation', m.default, true, true);
-  });
-  return enLoaded;
-}
+// D5 (12/12) : l'outil est 100 % français. L'ancien choix « English » (fd.locale, profiles.locale) est ignoré ;
+// en.json reste dans le dépôt (facultatif), il n'est plus chargé par l'interface.
 
 let restLoaded: Promise<void> | null = null;
 /** Suite des textes français (vite.locales.ts). Attendue par les pages et boîtes chargées à la demande. */
@@ -58,22 +44,7 @@ void i18n.use(initReactI18next).init({
     : {}),
 });
 
-// ONB-02 §4 (comme LECT-01 §1) : <html lang> suit toujours la langue affichée, y compris la langue anglaise
-// reprise au démarrage (pages hors connexion comprises), pas seulement le choix fait dans le menu
-i18n.on('languageChanged', (lng) => {
-  document.documentElement.lang = lng === 'en' ? 'en' : 'fr';
-});
-
-if (saved === 'en') void loadEn().then(() => i18n.changeLanguage('en'));
-
-export async function setLocale(lng: 'fr' | 'en') {
-  if (lng === 'en') await loadEn();
-  await i18n.changeLanguage(lng);
-  try {
-    localStorage.setItem('fd.locale', lng);
-  } catch {
-    /* stockage indisponible */
-  }
-}
+// <html lang> : toujours le français, y compris hors connexion
+document.documentElement.lang = 'fr';
 
 export default i18n;
