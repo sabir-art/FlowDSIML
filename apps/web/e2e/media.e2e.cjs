@@ -230,7 +230,9 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
   await full.waitFor();
   if (SHOTS) await qp.waitForTimeout(300).then(() => qp.screenshot({ path: `${SHOTS}/quota-dialog.png` }));
   ok(
-    /Ajout de fichiers bloqué/.test(await full.innerText()) &&
+    /Nouveaux imports bloqués : libérez de la place dans la médiathèque\./.test(
+      (await full.innerText()).replace(/\s+/g, ' '),
+    ) &&
       /Stockage\s?: .* sur\s500/.test(await full.innerText()) &&
       (await full.getByRole('link', { name: 'Voir l’utilisation' }).getAttribute('href')) ===
         '#/settings/usage',
