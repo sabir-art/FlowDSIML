@@ -33,15 +33,17 @@ export class OrbMotion {
   private hold = 0;
 
   constructor(
-    private readonly emit: (o: Override) => void,
+    /** `at` : instant du changement, sur l'horloge des minuteries (posé dans la page, lu par les tests). */
+    private readonly emit: (o: Override, at: number) => void,
     private readonly reduced: () => boolean,
-    private readonly now: () => number = () => Date.now(),
+    private readonly now: () => number = () => performance.now(),
   ) {}
 
   private set(o: Override) {
-    if (o === 'moving' && this.over !== 'moving') this.since = this.now();
+    const at = this.now();
+    if (o === 'moving' && this.over !== 'moving') this.since = at;
     this.over = o;
-    this.emit(o);
+    this.emit(o, at);
   }
 
   private clear() {
@@ -55,7 +57,8 @@ export class OrbMotion {
     if (this.over !== 'moving') return this.set(then);
     const left = MOVE_MIN_MS - (this.now() - this.since);
     if (left <= 0) return this.set(then);
-    this.hold = window.setTimeout(() => this.set(then), left);
+    // Revérifié au réveil : une minuterie peut partir une fraction de ms avant l'heure
+    this.hold = window.setTimeout(() => this.settle(then), left);
   }
 
   /** Une action qui modifie la démo commence (`on`) ou se termine. */
@@ -89,7 +92,7 @@ export class OrbMotion {
     if (!this.voice) return;
     this.clear();
     this.set('moving');
-    this.hold = window.setTimeout(() => this.set('thinking'), MOVE_MIN_MS);
+    this.hold = window.setTimeout(() => this.settle('thinking'), MOVE_MIN_MS);
   }
 
   /** La réponse s'affiche : la Parole passe avant. */
@@ -127,12 +130,20 @@ const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: redu
 
 /**
  * État affiché de l'orbe : `base` (événements du flux) remplacé par Mouvement ou Réflexion pendant les actions.
- * `speakTick` change à chaque morceau de réponse reçu (la Parole passe avant).
+ * `speakTick` change à chaque morceau de réponse reçu (la Parole passe avant). `at` : instant du dernier changement
+ * venu de Mouvement (horloge `performance.now()` des minuteries), posé sur l'orbe en `data-at`.
  */
-export function useAgentOrb(base: OrbState, items: Item[], speakTick: number): OrbState {
-  const [over, setOver] = useState<Override>(null);
+export function useAgentOrb(
+  base: OrbState,
+  items: Item[],
+  speakTick: number,
+): { state: OrbState; at: number | undefined } {
+  const [{ over, at }, setOver] = useState<{ over: Override; at: number | undefined }>({
+    over: null,
+    at: undefined,
+  });
   const motion = useRef<OrbMotion | null>(null);
-  motion.current ??= new OrbMotion(setOver, reducedMotion);
+  motion.current ??= new OrbMotion((o, t) => setOver({ over: o, at: t }), reducedMotion);
   useEffect(() => () => motion.current?.dispose(), []);
 
   const run = useMemo(() => runningOf(items), [items]);
@@ -151,6 +162,6 @@ export function useAgentOrb(base: OrbState, items: Item[], speakTick: number): O
     if (speakTick !== firstTick.current) motion.current?.speak();
   }, [speakTick]);
 
-  if (base === 'error') return base;
-  return over ?? base;
+  if (base === 'error') return { state: base, at };
+  return { state: over ?? base, at };
 }
