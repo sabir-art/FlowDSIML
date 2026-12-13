@@ -2,7 +2,7 @@
  * Menu du compte (« ⋯ » de la carte utilisateur, bas de la barre latérale), retour client P1 du 21/11 et
  * COMP-01 (menus). En administrateur de la plateforme et en simple membre, en clair et en sombre :
  *  - groupes séparés par un filet de 1 px (marge de 4 px) : [Mon profil, Nouveautés] | [ÉQUIPE TUTOCLICK,
- *    Console propriétaire] (admin seulement) | [Nouvel espace, English, Thème] | [Se déconnecter] ;
+ *    Console propriétaire] (admin seulement) | [Nouvel espace, Thème] | [Se déconnecter] ;
  *  - intitulé de groupe en 12 px majuscules, gris, aligné sur l'icône des éléments (12 px), non
  *    focalisable, relié au groupe par aria-labelledby ; les flèches le sautent ;
  *  - éléments de 36 px, icône de 16 px, 8 px d'écart ;
@@ -121,8 +121,8 @@ const ok = (c, l) => {
         };
       });
       const expected = admin
-        ? 'Mon profil Nouveautés | Équipe TutoClick+Console propriétaire | Nouvel espace English Thème | Se déconnecter | Version de développement'
-        : 'Mon profil Nouveautés | Nouvel espace English Thème | Se déconnecter | Version de développement';
+        ? 'Mon profil Nouveautés | Équipe TutoClick+Console propriétaire | Nouvel espace Thème | Se déconnecter | Version de développement'
+        : 'Mon profil Nouveautés | Nouvel espace Thème | Se déconnecter | Version de développement';
       ok(m.seq === expected, `${who} : groupes séparés par un filet (${m.seq})`);
       ok(
         m.sep.every((s) => s.h === 1 && s.mt === '4px' && s.mb === '4px'),
