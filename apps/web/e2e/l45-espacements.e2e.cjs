@@ -215,14 +215,21 @@ async function gap(p, a, b) {
       );
     });
     ok(e16 >= 16, `E16 : « Mes données » texte → bouton : ${e16} px (16 au moins)`);
+    // D5 (12/12) : la ligne « Langue » n'existe plus. Références : « Orbe » (même section) et « Nom complet »
+    // (un vrai <label for>, comme l'était « Langue » : garde le contrôle libellé <label> contre <div>)
     const e17 = await p.evaluate(() => {
-      const lang = document.querySelector('label[for="loc"]').getBoundingClientRect().left;
-      const app = [...document.querySelectorAll('.st-pf .stg-lab')]
-        .find((l) => l.textContent.trim() === 'Apparence')
-        .getBoundingClientRect().left;
-      return Math.round(app - lang);
+      const labs = [...document.querySelectorAll('.st-pf .stg-lab')];
+      const left = (txt) => labs.find((l) => l.textContent.trim() === txt)?.getBoundingClientRect().left;
+      const app = left('Apparence');
+      const orb = left('Orbe sur fond clair');
+      const name = document.querySelector('label[for="fn"]')?.getBoundingClientRect().left;
+      if (app == null || orb == null || name == null) return null;
+      return [Math.round(app - orb), Math.round(app - name)];
     });
-    ok(e17 === 0, `E17 : « Apparence » aligné sur « Langue » (${e17} px)`);
+    ok(
+      !!e17 && e17[0] === 0 && e17[1] === 0,
+      `E17 : « Apparence » aligné sur « Orbe sur fond clair » et sur « Nom complet » (${e17 ? `${e17[0]} px, ${e17[1]} px` : 'libellé introuvable'})`,
+    );
     return [];
   });
   // Lot 1 de la refonte : Thème et couleurs au gabarit des Paramètres (rangées de 20 px, filet entre elles)
