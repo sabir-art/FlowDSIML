@@ -10,8 +10,9 @@
  *  3. messagerie grand public : pas d'accès posé, fenêtre publique avec la ligne d'information ;
  *  4. deux domaines : titre, texte et bouton au pluriel ;
  *  5. deuxième démo : défaut actuel (aucun accès posé) ;
- *  axe vert sur la fenêtre, dans ses deux cas. Pas de cas à 390 px : sous 1 024 px, la fenêtre de publication
- *  n'est joignable par aucun chemin de l'interface (défaut antérieur signalé, docs/tech/dettes.md).
+ *  6. 390 px (PUB-02) : depuis la vue étroite, « Publier » ouvre la fenêtre en domaine, en plein écran ;
+ *     « @ml-exemple.example » d'un seul tenant dans le titre et le bouton.
+ *  axe vert sur la fenêtre, dans ses deux cas.
  * Usage : serveurs lancés (e2e/README.md), puis [THEME=dark] node e2e/d20-premiere-demo.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -145,8 +146,9 @@ async function openPublish(page, id) {
 
     // Publication en un clic
     await dlg.getByRole('button', { name: 'Publier pour @ml-exemple.example' }).click();
+    // Recette D20 (P3) : un gluon de mots (U+2060) suit le trait d'union, « @domaine » ne se coupe pas
     const toast = page.locator('[role="status"]', {
-      hasText: 'Démo publiée pour les adresses @ml-exemple.example.',
+      hasText: 'Démo publiée pour les adresses @ml-\u2060exemple.example.',
     });
     await toast.waitFor({ timeout: 15000 });
     const demo = s.tables.demos.find((d) => d.id === FIRST);
@@ -237,6 +239,45 @@ async function openPublish(page, id) {
         (await dlg.getByRole('button', { name: 'Publier pour vos domaines', exact: true }).count()) === 1,
       'deux domaines : titre, texte et bouton au pluriel',
     );
+    errors.push(...e);
+    await ctx.close();
+  }
+
+  // ===== 6. 390 px : vue étroite (PUB-02), « Publier » ouvre la fenêtre en domaine =====
+  {
+    const {
+      ctx,
+      page,
+      s,
+      errors: e,
+    } = await open(b, 'camille@ml-exemple.example', { width: 390, height: 844 });
+    await createDemo(page, s, FIRST, 'Créer une fiche');
+    await page.goto(`${APP}/#/demos/${FIRST}/edit`);
+    const acts = page.locator('.editor-narrow__acts');
+    await acts.getByRole('button', { name: 'Publier', exact: true }).click();
+    const dlg = page.locator('dialog.gdpr-dialog[open]');
+    await dlg.waitFor();
+    await settled(dlg);
+    const geo = await dlg.evaluate((d) => {
+      const r = d.getBoundingClientRect();
+      const one = (sel) => {
+        const el = d.querySelector(sel);
+        return !!el && el.getClientRects().length === 1;
+      };
+      return {
+        full: r.width === innerWidth && r.height === innerHeight,
+        title: one('h2 .gdpr-dom'),
+        cta: one('.gdpr-actions .gdpr-dom'),
+      };
+    });
+    ok(
+      plain(await dlg.locator('h2').innerText()) === 'Publier pour les adresses @ml-exemple.example ?' &&
+        geo.full &&
+        geo.title &&
+        geo.cta,
+      `390 px : fenêtre domaine en plein écran, « @ml-exemple.example » d’un seul tenant (${JSON.stringify(geo)})`,
+    );
+    await axe(page, 'dialog.gdpr-dialog[open]', 'fenêtre domaine, 390 px');
     errors.push(...e);
     await ctx.close();
   }
