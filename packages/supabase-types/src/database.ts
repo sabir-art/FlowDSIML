@@ -4965,6 +4965,7 @@ export type Database = {
           workspace_name: string;
         }[];
       };
+      my_mail_is_public: { Args: Record<PropertyKey, never>; Returns: boolean };
       my_role: { Args: { ws: string }; Returns: Database['public']['Enums']['workspace_role'] };
       name_initials: { Args: { p: string }; Returns: string };
       news_mark_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
