@@ -30,7 +30,8 @@ const ok = (c, l) => {
 const READS = {
   rules: /\/rest\/v1\/share_rules\?/,
   capture: /\/rest\/v1\/workspaces\?select=settings&/,
-  counts: /\/rest\/v1\/(demos|leads)\?select=id&/,
+  // PLAN-01 : les chiffres de la zone de danger viennent de workspace_delete_summary (plus de comptage direct)
+  counts: /\/rest\/v1\/rpc\/workspace_delete_summary/,
   notif: /\/rest\/v1\/notification_(settings|mutes)\?/,
   ai: /\/rest\/v1\/rpc\/ai_status/,
   slug: /\/rest\/v1\/rpc\/center_slug_available/,
