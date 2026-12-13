@@ -127,10 +127,13 @@ export function nextImageStep(
   usedBytes: number,
   elapsedMs: number,
   measuredBps: number,
+  /** Résolution permise : seulement au plancher du débit, quand plus aucun nouveau morceau ne démarre. */
+  scaleOk = true,
 ): ImageStep {
   if (projectedBytes(plan, usedBytes, elapsedMs, measuredBps) <= plan.budgetBytes) return null;
   const fps = FPS_TIERS.find((f) => f < img.fps);
   if (fps !== undefined) return { fps };
+  if (!scaleOk) return null;
   const scale = SCALE_TIERS.find((s) => s < img.scale && Math.round(img.height * s) >= MIN_SCALED_HEIGHT);
   return scale !== undefined ? { scale } : null;
 }
@@ -151,4 +154,48 @@ export function applyImage(
     width: { max: Math.round(size.w * img.scale) },
     height: { max: Math.round(size.h * img.scale) },
   });
+}
+
+/** L'encodeur dépasse le débit visé de plus de 25 % : baisser ce débit ne sert à rien (ajustement du 13/12). */
+export const OVERSHOOT = 1.25;
+
+/** Marches d'image dues : débit visé au plancher, ou encodeur au-delà de 125 % du débit visé (image seule). */
+export function imageDue(plan: RatePlan, bps: number, measuredBps: number): boolean {
+  return bps <= plan.tiers[plan.tiers.length - 1]! || measuredBps - plan.audioBps > OVERSHOOT * bps;
+}
+
+export interface RateState {
+  /** Débit image visé du morceau en cours. */
+  bps: number;
+  img: ImageState;
+  /** Dernière mesure : octets produits et temps enregistré à ce moment. */
+  mark: { bytes: number; at: number };
+}
+
+/**
+ * Contrôle périodique complet (enregistreur et simulation) : palier de débit d'après les octets produits, et,
+ * sur une fenêtre d'au moins `MEASURE_MIN_MS`, marche d'image si elle est due et si la projection sur le débit
+ * produit dépasse le budget. `bps` : nouveau palier (nouveau morceau) ; `step` : marche d'image à appliquer.
+ */
+export function rateCheck(
+  plan: RatePlan,
+  s: RateState,
+  usedBytes: number,
+  elapsedMs: number,
+): { state: RateState; bps?: number; step?: ImageStep } {
+  const next = nextTier(plan, s.bps, usedBytes, elapsedMs);
+  const bps = next < s.bps ? next : undefined;
+  const win = elapsedMs - s.mark.at;
+  if (win < MEASURE_MIN_MS) return { state: { ...s, bps: bps ?? s.bps }, bps };
+  const measured = ((usedBytes - s.mark.bytes) * 8) / (win / 1000);
+  const mark = { bytes: usedBytes, at: elapsedMs };
+  // Taille d'image changée seulement au plancher, sans nouveau palier à ce contrôle : aucun nouvel enregistreur ne
+  // démarre ensuite sur une piste redimensionnée (précaution : le banc du 13/12 a fait tomber le document en
+  // relançant un enregistreur après applyConstraints sur la piste de sa toile ; non vérifiable sans vrai onglet)
+  const floor = plan.tiers[plan.tiers.length - 1]!;
+  const step = imageDue(plan, s.bps, measured)
+    ? nextImageStep(plan, s.img, usedBytes, elapsedMs, measured, s.bps <= floor && bps === undefined)
+    : null;
+  const img = step ? { ...s.img, ...step } : s.img;
+  return { state: { bps: bps ?? s.bps, img, mark }, bps, step: step ?? undefined };
 }
