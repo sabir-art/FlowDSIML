@@ -34,6 +34,12 @@ export const EXCEPTIONS = {
   'public.workspace_leads': 'analytics : historique',
   'public.workspace_sessions': 'analytics : historique',
   'public.workspace_onboarding': 'prise en main : existence d’au moins une étape',
+  // AGENT-03 : corbeilles de l'assistant
+  'public.trash_voice': 'garde la voix d’une étape non supprimée (filtre deleted_at écrit dans la requête)',
+  'private.step_number':
+    'numéro d’une étape parmi les non supprimées (filtre deleted_at écrit dans la requête)',
+  'public.restore_agent_action':
+    'rétablit depuis la corbeille : voit les étapes supprimées pour les rendre ou refuser',
 };
 
 /** Dernière définition de chaque fonction : nom → { file, body }. */
