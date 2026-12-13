@@ -1,8 +1,10 @@
 /**
- * EXT-CARD-01 : carte « Installez l'extension » en bas de la barre latérale (docs/ux/specs/ext-card-01-barre-laterale.md).
+ * EXT-CARD-01 : carte « Installez l'extension », variante compacte du 13/12 (docs/ux/specs/ext-card-01-barre-laterale.md §0) :
+ * une ligne de 48 px à la place de l'entrée « Extension ».
  * Faux Supabase, données fictives. Le serveur de l'app tourne avec VITE_EXTENSION_ID (e2e/README.md) ; sans extension
  * installée, le test de présence ne répond pas. Vérifie :
- *  - carte affichée (Chrome, extension absente, propriétaire), section titrée, lien vers /extension, axe ;
+ *  - ligne affichée à 1 440 × 900 (Chrome, extension absente, propriétaire), entrée « Extension » masquée, lien vers
+ *    /extension avec la phrase en infobulle, « Masquer » frère du lien, axe ;
  *  - pas de carte : sur /extension, pour un lecteur, sur Firefox, extension présente (jamais d'apparition fugace),
  *    fenêtre trop basse (et la barre ne défile pas) ;
  *  - rail : l'entrée « Extension » mise en avant, infobulle « Installer l'extension » ;
@@ -23,7 +25,7 @@ const ok = (c, l) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function open(b, { width = 1440, height = 1080, path = '/', init, setup, rail = false } = {}) {
+async function open(b, { width = 1440, height = 900, path = '/', init, setup, rail = false } = {}) {
   const ctx = await themedContext(b, { viewport: { width, height } });
   if (rail) await ctx.addInitScript(() => localStorage.setItem('fd.sidebar', 'rail'));
   if (init) await ctx.addInitScript(init);
@@ -44,15 +46,27 @@ async function open(b, { width = 1440, height = 1080, path = '/', init, setup, r
   // ===== 1. Chrome, extension absente, propriétaire : la carte =====
   {
     const { page, ctx } = await open(b);
-    const card = page.getByRole('region', { name: 'Installez l’extension' });
+    const card = page.locator('.ext-card');
     await card.waitFor();
-    const text = (await card.innerText()).replace(/\s+/g, ' ');
-    ok(
-      text.includes('Chaque clic dans votre logiciel devient une étape de démo.'),
-      `carte : titre et phrase (« ${text} »)`,
-    );
     const link = card.getByRole('link', { name: 'Installer l’extension' });
-    ok((await link.getAttribute('href'))?.endsWith('/extension'), 'bouton : lien vers /extension');
+    const geo = await card.evaluate((el) => ({
+      h: Math.round(el.getBoundingClientRect().height),
+      inNav: !!el.closest('.fd-nav--utils'),
+      nested: !!el.querySelector('a button, a [role="button"]'),
+    }));
+    ok(
+      geo.h === 48 && geo.inNav && !geo.nested,
+      `ligne de 48 px dans la navigation utilitaire, Fermer frère du lien (${JSON.stringify(geo)})`,
+    );
+    ok((await link.getAttribute('href'))?.endsWith('/extension'), 'lien vers /extension');
+    ok(
+      (await link.getAttribute('data-tip')) === 'Chaque clic dans votre logiciel devient une étape de démo.',
+      'phrase en infobulle du lien',
+    );
+    ok(
+      (await page.locator('.fd-nav--utils .fd-nav__item', { hasText: /^Extension$/ }).count()) === 0,
+      'entrée « Extension » remplacée tant que la ligne est là',
+    );
     ok(
       (await card.getByRole('button', { name: 'Masquer cette suggestion' }).count()) === 1,
       'bouton « Masquer cette suggestion »',
@@ -169,9 +183,7 @@ async function open(b, { width = 1440, height = 1080, path = '/', init, setup, r
     const { page, state, ctx } = await open(b);
     await page.locator('.ext-card').waitFor();
     await page.getByRole('button', { name: 'Masquer cette suggestion' }).click();
-    await page
-      .getByText('Suggestion masquée. L’extension reste dans « Extension », en bas du menu.')
-      .waitFor();
+    await page.getByText('Suggestion masquée. L’extension reste dans « Extension ».').waitFor();
     await sleep(200);
     const focus = await page.evaluate(() => document.activeElement?.textContent?.trim());
     ok(
