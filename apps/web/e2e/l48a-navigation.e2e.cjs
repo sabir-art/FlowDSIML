@@ -287,7 +287,9 @@ const MB = 1024 * 1024;
     );
     // PLAN-01 §3 (spec 6289263a) : l'effet de la jauge pleine, avec où libérer de la place
     ok(
-      /Nouveaux imports bloqués\s?: libérez de la place dans la médiathèque\./.test(await storage.innerText()),
+      /Nouveaux imports bloqués\s?: libérez de la place dans la médiathèque\./.test(
+        await storage.innerText(),
+      ),
       'stockage : conséquence écrite',
     );
     ok(
