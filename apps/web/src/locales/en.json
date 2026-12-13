@@ -386,8 +386,6 @@
       "admin": "Admin: also manages members and the workspace",
       "owner": "Owner: all rights"
     },
-    "membersMore_one": "{{count}} more member out of {{limit}}.",
-    "membersMore_other": "{{count}} more members out of {{limit}}.",
     "sendInvites": "Send the invitations",
     "sent_one": "1 invitation sent.",
     "sent_other": "{{count}} invitations sent.",
@@ -395,9 +393,6 @@
     "emailFailed": "The email couldn’t be sent. Copy the link and send it yourself.",
     "resend": "Resend invitation",
     "removeLoses": "{{name}} will lose access to the workspace and its demos.",
-    "removeDemos_one": "Their demo stays in the workspace.",
-    "removeDemos_other": "Their {{count}} demos stay in the workspace.",
-    "removeNoDemos": "The workspace demos aren’t changed.",
     "roleLabel": "Role",
     "resultCount_one": "{{count}} member or invitation",
     "resultCount_other": "{{count}} members or invitations",
@@ -412,8 +407,6 @@
       "rateLimit": "Hourly limit reached"
     },
     "inviteShort": "Invite",
-    "subOf_one": "{{count}} member out of {{limit}}. Invitations expire after 14 days.",
-    "subOf_other": "{{count}} members out of {{limit}}. Invitations expire after 14 days.",
     "subUnlimited_one": "{{count}} member. Invitations expire after 14 days.",
     "subUnlimited_other": "{{count}} members. Invitations expire after 14 days.",
     "colName": "Name",

@@ -3,7 +3,7 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { countLeads, countLiveDemos, deleteWorkspace, updateWorkspace } from './api';
+import { deleteSummary, deleteWorkspace, updateWorkspace, type DeleteSummary } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { formatNumber } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -40,7 +40,7 @@ export function WorkspaceSettings() {
   const [website, setWebsite] = useState(savedWebsite);
   const [privacyUrl, setPrivacyUrl] = useState(savedPrivacy);
   const [urlError, setUrlError] = useState<{ id: string; text: string } | null>(null);
-  const [counts, setCounts] = useState<{ demos: number; leads: number } | null>(null);
+  const [counts, setCounts] = useState<DeleteSummary | null>(null);
   // ERR-01 §1.1 : chiffres de la zone de danger non lus ; jamais « 0 », « Réessayer » à leur place
   const [countsFailed, setCountsFailed] = useState(false);
   const [countsTry, setCountsTry] = useState(0);
@@ -69,11 +69,13 @@ export function WorkspaceSettings() {
   useEffect(() => {
     if (!can('workspace.delete')) return;
     let alive = true;
-    void Promise.all([countLiveDemos(ws.id), countLeads(ws.id)]).then(([d, l]) => {
+    // PLAN-01 §4 (P2-2) : démos, leads, membres, apprenants et médiathèque, en une lecture
+    void deleteSummary(ws.id).then(({ data, error }) => {
       if (!alive) return;
-      const failed = !!d.error || !!l.error || d.count === null || l.count === null;
+      const c = data as DeleteSummary | null;
+      const failed = !!error || !c;
       setCountsFailed(failed);
-      setCounts(failed ? null : { demos: d.count ?? 0, leads: l.count ?? 0 });
+      setCounts(failed ? null : c);
     });
     return () => {
       alive = false;
@@ -112,16 +114,39 @@ export function WorkspaceSettings() {
     });
   }
 
+  /** PLAN-01 §4 (P2-2) : la liste ne cite que ce qui existe, puis « Cette action est définitive. ». */
+  function deleteBody(c: DeleteSummary) {
+    const others = Math.max(0, c.members - 1);
+    const lines = [
+      c.demos
+        ? t('workspace.deleteList.demos', {
+            demos: t('workspace.nDemos', { count: c.demos, n: formatNumber(c.demos) }),
+            leads: t('workspace.nLeads', { count: c.leads, n: formatNumber(c.leads) }),
+          })
+        : null,
+      others ? t('workspace.deleteList.members', { count: others }) : null,
+      c.learners ? t('workspace.deleteList.learners', { count: c.learners }) : null,
+      c.media ? t('workspace.deleteList.media', { count: c.media }) : null,
+    ].filter((x): x is string => !!x);
+    return (
+      <>
+        {lines.length > 0 && (
+          <ul className="ws-delete-list">
+            {lines.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        )}
+        <p>{t('workspace.deleteList.end')}</p>
+      </>
+    );
+  }
+
   async function remove() {
     if (
       !(await ask({
         title: t('workspace.deleteTitle', { name: ws.name }),
-        body: counts?.demos
-          ? t('workspace.deleteBodyCounts', {
-              demos: t('workspace.nDemos', { count: counts.demos, n: formatNumber(counts.demos) }),
-              leads: t('workspace.nLeads', { count: counts.leads, n: formatNumber(counts.leads) }),
-            })
-          : t('workspace.deleteHint'),
+        body: counts ? deleteBody(counts) : t('workspace.deleteHint'),
         confirmLabel: t('workspace.deleteForever'),
         danger: true,
         requireText: ws.name,

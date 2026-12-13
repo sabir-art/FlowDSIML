@@ -13,14 +13,16 @@ type Args<F extends keyof Database['public']['Functions']> = Database['public'][
 export const updateWorkspace = (wsId: string, patch: TablesUpdate<'workspaces'>) =>
   supabase.from('workspaces').update(patch).eq('id', wsId);
 export const deleteWorkspace = (wsId: string) => supabase.from('workspaces').delete().eq('id', wsId);
-export const countLiveDemos = (wsId: string) =>
-  supabase
-    .from('demos')
-    .select('id', { count: 'exact', head: true })
-    .eq('workspace_id', wsId)
-    .is('deleted_at', null);
-export const countLeads = (wsId: string) =>
-  supabase.from('leads').select('id', { count: 'exact', head: true }).eq('workspace_id', wsId);
+/** PLAN-01 §4 : ce que « Supprimer l'espace » fera perdre (propriétaires seulement). */
+export interface DeleteSummary {
+  demos: number;
+  leads: number;
+  members: number;
+  learners: number;
+  media: number;
+}
+export const deleteSummary = (wsId: string) =>
+  supabase.rpc('workspace_delete_summary', { p_workspace: wsId });
 export const workspaceUsage = (wsId: string) => supabase.rpc('workspace_usage', { p_workspace: wsId });
 export const emailBudgetToday = (wsId: string) => supabase.rpc('email_budget_today', { p_workspace: wsId });
 
@@ -35,13 +37,6 @@ export const pendingInvitations = (wsId: string) =>
     .order('created_at', { ascending: false });
 export const pendingInvitationRequests = (wsId: string) =>
   supabase.rpc('invitation_requests_pending', { p_workspace: wsId });
-export const countDemosBy = (wsId: string, userId: string) =>
-  supabase
-    .from('demos')
-    .select('id', { count: 'exact', head: true })
-    .eq('workspace_id', wsId)
-    .eq('created_by', userId)
-    .is('deleted_at', null);
 export const removeMember = (wsId: string, userId: string) =>
   supabase.from('members').delete().eq('workspace_id', wsId).eq('user_id', userId);
 export const setMemberRole = (wsId: string, userId: string, patch: TablesUpdate<'members'>) =>

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { Button } from '@flowdsiml/ui';
 import { publishDemo } from '../../lib/publish';
-import { liveVersion, recheckHtml } from './api';
+import { liveVersion, recheckHtml, workspaceUsage } from './api';
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
 import { GdprDialog, type GdprAck } from './GdprDialog';
@@ -109,6 +109,8 @@ export function PublishButton({
   const restricted = !canPublishWith(useShareRules(demo.workspace_id), current?.role);
   const [gdprOpen, setGdprOpen] = useState(false);
   const [diff, setDiff] = useState<PublishDiff | 'loading' | null>(null);
+  // PLAN-01 §2 : limite de démos publiées lue à l'ouverture (le refus du serveur reste le filet de sécurité)
+  const [limit, setLimit] = useState<number | null>(null);
   // AGENT-01 C2 : issue réelle du parcours, pour l'assistant qui l'a ouvert (publiée, ou non : contrôle bloquant,
   // dialogue fermé, échec). Sans écouteur, l'événement est sans effet.
   const publishing = useRef(false);
@@ -141,8 +143,19 @@ export function PublishButton({
       return;
     }
     // F1 : avertissement RGPD à chaque publication publique (toute publication l'est jusqu'à F3)
+    setLimit(null);
     setGdprOpen(true);
     void compare();
+    void checkLimit();
+  }
+
+  /** Une démo déjà publiée occupe déjà sa place : seule une première publication est concernée. */
+  async function checkLimit() {
+    if (demo.status === 'published') return;
+    const { data } = await workspaceUsage(demo.workspace_id);
+    const u = data as { published_demos?: number; limits?: { published_demos?: number | null } } | null;
+    const max = u?.limits?.published_demos;
+    if (max != null && (u?.published_demos ?? 0) >= max) setLimit(max);
   }
 
   /** Résumé des différences avec la version en ligne : calculé à l'ouverture du dialogue, qui reste utilisable. */
@@ -218,6 +231,7 @@ export function PublishButton({
         branchWarnings={branchWarnings}
         todo={todo}
         diff={diff ?? undefined}
+        limit={limit}
         onQuiz={() => {
           setGdprOpen(false);
           navigate(`/demos/${demo.id}/quiz`);

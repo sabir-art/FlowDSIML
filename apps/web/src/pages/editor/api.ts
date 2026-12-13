@@ -40,6 +40,7 @@ export const softDeleteSteps = (ids: string[]) => supabase.rpc('soft_delete_step
 export const restoreStep = (id: string) => supabase.rpc('restore_step', { p_step: id });
 export const demoById = (demoId: string) => supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
 /** Version en ligne (résumé des différences avant publication) : manifeste et date. Lecture seule. */
+export const workspaceUsage = (wsId: string) => supabase.rpc('workspace_usage', { p_workspace: wsId });
 export const liveVersion = (versionId: string) =>
   supabase.from('demo_versions').select('manifest, published_at').eq('id', versionId).maybeSingle();
 export const versionPublishedAt = (versionId: string) =>

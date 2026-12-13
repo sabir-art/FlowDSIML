@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Button } from '@flowdsiml/ui';
 import type { HtmlSecurityStatus } from '@flowdsiml/core';
 import type { TFunction } from 'i18next';
@@ -98,6 +99,7 @@ export function GdprDialog({
   onRename,
   onPlan,
   diff,
+  limit = null,
 }: {
   open: boolean;
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
@@ -123,6 +125,8 @@ export function GdprDialog({
   onPlan?: () => void;
   /** Résumé des différences avec la version en ligne, premier bloc (publication-differences.md). */
   diff?: PublishDiff | 'loading';
+  /** PLAN-01 §2 : limite de démos publiées atteinte pour une démo pas encore publiée (la limite), sinon null. */
+  limit?: number | null;
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
@@ -173,11 +177,22 @@ export function GdprDialog({
           method="dialog"
           onSubmit={(e) => {
             e.preventDefault();
-            if (ready) onConfirm({ reviewed: true, fictional: true });
+            if (ready && limit === null) onConfirm({ reviewed: true, fictional: true });
           }}
         >
           <div className="dialog-body stack">
-            {diff && <PublishDiffBox diff={diff} />}
+            {/* PLAN-01 §2 : limite atteinte, l'alerte remplace l'encart de tête ; republier n'est pas concerné */}
+            {limit !== null ? (
+              <div className="fd-alert fd-alert--warning" role="alert" id={`${id}-limit`}>
+                <TriangleAlert aria-hidden="true" />
+                <div className="fd-alert__body">
+                  {t('editor.gdpr.limitReached', { count: limit })}{' '}
+                  <Link to="/settings/usage">{t('quota.seeUsage')}</Link>
+                </div>
+              </div>
+            ) : (
+              diff && <PublishDiffBox diff={diff} />
+            )}
             {todo.length > 0 && (
               <section className="publish-todo" aria-labelledby={`${id}-todo`}>
                 <h3 id={`${id}-todo`}>
@@ -293,18 +308,24 @@ export function GdprDialog({
                 }}
               />
             </p>
-            {/* F1-02 : les deux confirmations regroupées dans un bloc */}
-            <fieldset className="gdpr-checks">
-              <legend className="sr-only">{t('editor.gdpr.checksLegend')}</legend>
-              <label className="gdpr-check">
-                <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
-                <span>{t('editor.gdpr.checkReviewed')}</span>
-              </label>
-              <label className="gdpr-check">
-                <input type="checkbox" checked={fictional} onChange={(e) => setFictional(e.target.checked)} />
-                <span>{t('editor.gdpr.checkFictional')}</span>
-              </label>
-            </fieldset>
+            {/* F1-02 : les deux confirmations regroupées dans un bloc (absentes si la limite est atteinte) */}
+            {limit === null && (
+              <fieldset className="gdpr-checks">
+                <legend className="sr-only">{t('editor.gdpr.checksLegend')}</legend>
+                <label className="gdpr-check">
+                  <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
+                  <span>{t('editor.gdpr.checkReviewed')}</span>
+                </label>
+                <label className="gdpr-check">
+                  <input
+                    type="checkbox"
+                    checked={fictional}
+                    onChange={(e) => setFictional(e.target.checked)}
+                  />
+                  <span>{t('editor.gdpr.checkFictional')}</span>
+                </label>
+              </fieldset>
+            )}
           </div>
           <div className="dialog-actions">
             {sum.pendingSteps.length > 0 && (
@@ -318,14 +339,15 @@ export function GdprDialog({
             <Button
               type="submit"
               variant="primary"
-              disabled={!ready}
-              aria-describedby={ready ? undefined : `${id}-why`}
+              disabled={!ready && limit === null}
+              aria-disabled={limit !== null || undefined}
+              aria-describedby={limit !== null ? `${id}-limit` : ready ? undefined : `${id}-why`}
             >
               {t('editor.gdpr.publish')}
             </Button>
           </div>
           {/* RP-3 : aide sous les boutons, alignée à droite */}
-          {!ready && (
+          {!ready && limit === null && (
             <p id={`${id}-why`} className="fd-help gdpr-why">
               {t('editor.gdpr.why')}
             </p>
