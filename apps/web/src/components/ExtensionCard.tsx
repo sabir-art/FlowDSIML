@@ -91,26 +91,27 @@ export function useExtensionInvite(path: string) {
   return { show, dismiss };
 }
 
-/** La carte (barre dépliée ou tiroir) ; « Masquer » rend le focus à l'entrée « Extension » de la navigation. */
+/**
+ * Variante compacte (révision du 13/12, §0) : une ligne de 48 px à la place de l'entrée « Extension » (même
+ * destination). Lien sur toute la ligne, phrase en infobulle, « Masquer » en bouton frère ; après « Masquer »,
+ * l'entrée « Extension » revient à sa place et reçoit le focus.
+ */
 export function ExtensionCard({ onDismiss }: { onDismiss: () => void }) {
   const { t } = useTranslation();
   const toast = useToast();
   return (
-    <section className="ext-card" aria-labelledby="ext-card-title">
-      <span className="ext-card__tile" aria-hidden="true">
-        <Puzzle size={18} />
-      </span>
-      <h2 id="ext-card-title" className="ext-card__title">
-        {t('extension.card.title')}
-      </h2>
-      <p className="ext-card__body">{t('extension.card.body')}</p>
-      <Link to="/extension" className="fd-btn fd-btn--primary fd-btn--sm fd-btn--block">
+    <div className="ext-card">
+      <Link to="/extension" className="ext-card__link" data-tip={t('extension.card.tip')}>
+        <span className="ext-card__tile" aria-hidden="true">
+          <Puzzle size={16} />
+        </span>
         {t('extension.card.cta')}
       </Link>
       <button
         type="button"
         className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm ext-card__close"
         aria-label={t('extension.card.dismiss')}
+        data-tip={t('extension.card.dismiss')}
         onClick={() => {
           onDismiss();
           toast(t('extension.card.dismissed'));
@@ -121,6 +122,6 @@ export function ExtensionCard({ onDismiss }: { onDismiss: () => void }) {
       >
         <X size={16} aria-hidden="true" />
       </button>
-    </section>
+    </div>
   );
 }

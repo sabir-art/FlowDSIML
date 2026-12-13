@@ -283,9 +283,11 @@ export function Layout() {
           {item('/learners', path === '/learners', <GraduationCap {...ICON} />, t('nav.learners'))}
         </nav>
         <div className="spacer" />
-        {showCard && <ExtensionCard onDismiss={invite.dismiss} />}
         <nav aria-label={t('nav.utilities')} className="fd-nav fd-nav--utils">
-          {railInvite ? (
+          {/* EXT-CARD-01 (variante compacte) : la ligne d'invitation remplace l'entrée « Extension » */}
+          {showCard ? (
+            <ExtensionCard onDismiss={invite.dismiss} />
+          ) : railInvite ? (
             // EXT-CARD-01 §6 : rail, entrée mise en avant (fond doux, icône prune, infobulle « Installer l'extension »)
             <Link
               to="/extension"
