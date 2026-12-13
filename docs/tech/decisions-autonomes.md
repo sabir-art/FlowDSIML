@@ -2417,3 +2417,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'avenir, demander avant de changer une attente de test.
 - Rouges de la CI de 8acc63bf corrigés dans le code : 8 px autour du filet de l'en-tête de l'éditeur (§18.6),
   anneau extérieur au focus de l'interrupteur « Thème sombre », activé ou non (FIELD-01 §11.4).
+
+## 13/12 · « Thème sombre » : interrupteur natif (accord du chef)
+
+- Un bouton role="switch" ne pouvait satisfaire à la fois clavier-anneau (anneau extérieur, éteint compris) et
+  champs-focus / boutons-focus (pas d'outline sur un bouton). L'entrée devient une case native
+  `input type="checkbox" role="switch"` dans le `label` de l'entrée, dessinée en piste, comme fd-switch ; anneau
+  extérieur sur la piste au focus clavier. Rail : la case couvre l'icône, l'anneau et le fond actif passent sur l'entrée.
+- Bouton « Thème sombre » de l'en-tête de l'éditeur : désactivé dans le squelette de chargement, comme les autres
+  actions (BAS-01 ne dit rien du chargement).
+- theme.e2e : état lu par `isChecked()` (une case native n'a pas d'aria-checked) ; même vérification.
