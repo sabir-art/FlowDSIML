@@ -1,7 +1,8 @@
 /**
- * Dates en anglais britannique (docs/ux/specs/dates-en-gb.md) : interface en anglais, navigateur réglé en en-US
- * (le pire cas) et fuseau Europe/Paris. Les dates suivent la langue de l'interface, jamais celle du navigateur :
- * « 1 December 2026 », « 17 Nov, 14:32 » (24 h), champ de date « 15 Jan 2027 ». Contre-épreuve en français.
+ * Dates de l'app (docs/ux/specs/dates-en-gb.md, puis D5 du 12/12 : l'outil est en français seul). Navigateur
+ * réglé en en-US (le pire cas), fuseau Europe/Paris. Même avec une préférence anglaise (`fd.locale=en`,
+ * `profiles.locale=en`), l'app reste en français : « 1 décembre 2026 », « 17 nov., 14:32 » (24 h), champ de date
+ * « 15 janv. 2027 », jamais de format américain. Les dates en-GB des démos en anglais sont vérifiées côté lecteur.
  * Usage : serveurs lancés (e2e/README.md), puis node e2e/dates-en-gb.e2e.cjs ; THEME=dark.
  */
 const { chromium } = require('playwright');
@@ -18,12 +19,15 @@ const ok = (c, l) => {
 };
 const norm = (s) => (s || '').replace(/[  ]/g, ' ');
 
-const EXPECT = {
-  en: { renew: '1 December 2026', log: '17 Nov, 14:32', field: '15 Jan 2027', exp: 'Expiry date' },
-  fr: { renew: '1 décembre 2026', log: '17 nov., 14:32', field: '15 janv. 2027', exp: 'Date d’expiration' },
+// D5 : une préférence anglaise n'a plus d'effet, l'app affiche toujours les dates françaises.
+const E = {
+  renew: '1 décembre 2026',
+  log: '17 nov., 14:32',
+  field: '15 janv. 2027',
+  exp: 'Date d’expiration',
 };
 
-/** Page neuve, langue du profil et de l'app réglée sur `lang`, navigateur en en-US pour l'anglais. */
+/** Page neuve, préférence de langue (profil et app) réglée sur `lang`, navigateur en en-US pour l'anglais. */
 async function open(b, lang, route, prepare) {
   const ctx = await b.newContext({
     viewport: { width: 1440, height: 900 },
@@ -49,8 +53,6 @@ async function open(b, lang, route, prepare) {
 (async () => {
   const b = await chromium.launch();
   for (const lang of ['en', 'fr']) {
-    const E = EXPECT[lang];
-
     // ===== Paramètres › Assistance IA : renouvellement du quota =====
     {
       const { ctx, p } = await open(b, lang, '/settings/ai', (s) => {

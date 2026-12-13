@@ -6,7 +6,7 @@
  *  - formations sans centre publié : étape 1 faite, étape 3 à faire ;
  *  - tout fait : une ligne, « Masquer le guide » gardé après rechargement ;
  *  - 1 024, 1 280 et 1 440 px : titre sur une ligne, aide sur 2 lignes au plus, bouton dans son étape, liste sous
- *    880 px de carte ; 390 px ; sombre ; anglais.
+ *    880 px de carte ; 390 px ; sombre ; ancien choix « English » ignoré (D5, 12/12).
  * Usage : [SHOTS_DIR=…] node e2e/centre-guide.e2e.cjs
  */
 const path = require('path');
@@ -228,19 +228,21 @@ function measure() {
     await ctx.close();
   }
   {
+    // D5 (12/12) : un ancien choix « English » (fd.locale, profiles.locale) est ignoré, l'outil reste en français
     const { p, ctx } = await open('empty', { lang: 'en' });
     const text = norm(await p.locator('.cfg-guide').innerText());
     ok(
       text.includes(
-        'Your training centre is the public page where your learners find your courses and track their progress.',
+        'Votre centre de formation est la page publique où vos apprenants trouvent vos formations et suivent leur progression.',
       ) &&
-        text.includes('Create a course') &&
-        text.includes('Make it visible here') &&
-        text.includes('Publish the centre') &&
-        text.includes('To do now'),
-      'anglais : phrase et étapes',
+        text.includes('Créez une formation') &&
+        text.includes('Rendez-la visible ici') &&
+        text.includes('Publiez le centre') &&
+        text.includes('À faire maintenant') &&
+        (await p.evaluate(() => document.documentElement.lang)) === 'fr',
+      'ancien choix « English » : guide en français, <html lang="fr">',
     );
-    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'guide-vide-en-1440.png') });
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'guide-vide-pref-en-1440.png') });
     await ctx.close();
   }
 

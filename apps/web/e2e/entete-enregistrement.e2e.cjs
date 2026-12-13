@@ -1,7 +1,8 @@
 /**
  * SAVE-01 (docs/ux/recettes/enregistrement-reprise/rapport.md, 6e3c6d5) : l'état d'enregistrement de l'en-tête
  * de l'éditeur est toujours visible et entier dès 1 024 px.
- * À 1 024, 1 280 et 1 440 px, en FR et en EN, pour « Enregistrement… », « Enregistré » et l'échec :
+ * À 1 024, 1 280 et 1 440 px, pour « Enregistrement… », « Enregistré » et l'échec ; D5 (12/12) : la passe « EN » garde un
+ * ancien choix « English » (fd.locale, locale des lignes) et vérifie que l'en-tête reste en français :
  *  - le role="status" est entier dans la boîte de .ed-state (et dans l'écran) ;
  *  - le texte annoncé est le texte entier (échec : texte long en sr-only, texte court à l'écran, infobulle) ;
  *  - l'icône d'état est présente (loader-circle, cloud-check, cloud-off) ;
@@ -36,14 +37,6 @@ const TEXT = {
     short: 'Non enregistré',
     back: 'Retour aux démos',
     draft: 'Brouillon',
-  },
-  en: {
-    saving: 'Saving…',
-    saved: 'Saved',
-    error: 'Not saved · retrying automatically',
-    short: 'Not saved',
-    back: 'Back to demos',
-    draft: 'Draft',
   },
 };
 const ICON = { saving: 'lucide-loader-circle', saved: 'lucide-cloud-check', error: 'lucide-cloud-off' };
@@ -111,7 +104,7 @@ function measure() {
   const b = await chromium.launch();
   const errors = [];
   for (const lang of ['fr', 'en']) {
-    const T = TEXT[lang];
+    const T = TEXT.fr;
     for (const width of [1024, 1280, 1440]) {
       const state = seed();
       // Langue du profil (l'app la reprend à la connexion)

@@ -3,7 +3,8 @@
  * extension. Étape 4 ouverte sur l'import quand l'extension n'est pas disponible, étape 5 en deux variantes
  * (A après l'extension, B : importer, modèle, démo vide), ligne « sur ordinateur » sous 1 024 px, erreur du nom
  * de l'espace, <html lang> des pages hors connexion, ordre de la carte « Prise en main » et état vide de Démos.
- * En français et en anglais, à 1 440 et 390 px ; THEME=dark pour le thème sombre. axe sur chaque étape.
+ * En français, à 1 440 et 390 px ; THEME=dark pour le thème sombre. axe sur chaque étape. D5 (12/12) : une seconde
+ * passe avec un ancien choix « English » (fd.locale et profiles.locale) vérifie que l'outil reste en français.
  * Le serveur de l'app tourne sans VITE_EXTENSION_URL (extension pas encore disponible) ; « extension
  * disponible » est obtenu par une extension déjà détectée (profiles.extension_seen_at), même condition.
  * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/onb-02.e2e.cjs
@@ -52,41 +53,6 @@ const TXT = {
     soon: 'Bientôt',
     example: 'Voir un exemple',
   },
-  en: {
-    continue: 'Continue',
-    back: 'Back',
-    openSpace: 'Open my workspace',
-    wsName: 'Workspace name',
-    wsTitle: 'Name your workspace',
-    wsRequired: 'Give your workspace a name.',
-    useTitle: 'What will you use TutoClick for?',
-    importTitle: 'Import your captures',
-    extTitle: 'Install the extension',
-    extSkip: 'Continue without the extension',
-    extInstead: 'Capture with the extension instead',
-    soonLine: 'The capture extension is coming soon.',
-    noImport: 'Continue without importing',
-    captureTitle: 'Start your first capture',
-    seeSample: 'See a sample demo',
-    startTitle: 'Create your first demo',
-    startSub: 'Three ways to start, without the extension.',
-    starts: ['Import images', 'Start from a template', 'Start from a blank demo'],
-    desktop:
-      'Capturing happens on a computer: open TutoClick on your work computer to create your first demo.',
-    soonBadge: 'Coming soon',
-    cats: 'Template categories',
-    newDemo: 'New demo',
-    onb: 'Getting started',
-    sCapture: 'Capture a first demo',
-    sPublish: 'Publish and share a demo',
-    sBrand: 'Customise the workspace',
-    sExt: 'Install the extension',
-    create: 'Create a demo',
-    createHelp: 'Import your screens or start from a template.',
-    capture: 'Capture',
-    soon: 'Soon',
-    example: 'See an example',
-  },
 };
 
 const ok = (c, l) => {
@@ -98,8 +64,9 @@ const ok = (c, l) => {
   const b = await chromium.launch();
   for (const lang of ['fr', 'en']) {
     for (const width of [1440, 390]) {
-      const T = TXT[lang];
-      const tag = `[${lang} ${width} ${THEME}]`;
+      // D5 (12/12) : l'outil est 100 % français ; un ancien choix « English » (fd.locale, profiles.locale) est ignoré
+      const T = TXT.fr;
+      const tag = `[préférence ${lang} ${width} ${THEME}]`;
       const ctx = await themedContext(b, {
         viewport: { width, height: width < 1024 ? 844 : 900 },
         locale: lang === 'en' ? 'en-GB' : 'fr-FR',
@@ -147,10 +114,16 @@ const ok = (c, l) => {
         await outPage.goto(`${APP}/#/${route}`);
         await outPage.locator('main, form').first().waitFor();
         await outPage
-          .waitForFunction((l) => document.documentElement.lang === l, lang, { timeout: 3000 })
+          .waitForFunction(() => document.documentElement.lang === 'fr', null, { timeout: 3000 })
           .catch(() => {});
         const got = await outPage.evaluate(() => document.documentElement.lang);
-        ok(got === lang, `${tag} §4 : <html lang="${lang}"> sur /${route} (${got})`);
+        const langBtn = await outPage
+          .getByRole('button', { name: /English|Français|Changer de langue/ })
+          .count();
+        ok(
+          got === 'fr' && langBtn === 0,
+          `${tag} D5 : <html lang="fr"> sur /${route}, sans bouton de langue (${got}, ${langBtn})`,
+        );
       }
       await outCtx.close();
 
