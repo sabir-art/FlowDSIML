@@ -941,6 +941,23 @@ async function install(page, state = seed()) {
         t.quiz_questions = t.quiz_questions.filter((q) => !qs.includes(q));
         return json(route, 200, id);
       }
+      if (fn === 'trash_hotspots') {
+        const hs = (t.hotspots || []).filter((h) => h.demo_id === a.p_demo && (a.p_ids || []).includes(h.id));
+        if (!hs.length || hs.length !== new Set(a.p_ids).size)
+          return json(route, 400, { code: '22023', message: 'INVALID' });
+        const d = t.demos.find((x) => x.id === a.p_demo);
+        const id = crypto.randomUUID();
+        (t.hotspot_trash = t.hotspot_trash || []).push({
+          id,
+          demo_id: a.p_demo,
+          workspace_id: d?.workspace_id,
+          items: hs.map((h) => ({ ...h })),
+          deleted_at: new Date().toISOString(),
+          restored_at: null,
+        });
+        t.hotspots = t.hotspots.filter((h) => !hs.includes(h));
+        return json(route, 200, id);
+      }
       if (fn === 'trash_voice') {
         if (state.failTrashVoice) return json(route, 500, { code: 'XX000', message: 'boom' });
         const st = (t.steps || []).find((x) => x.id === a.p_step);
@@ -988,6 +1005,29 @@ async function install(page, state = seed()) {
           t.steps.push(...back.map((x) => ({ ...x, deleted_at: null })));
           const first = back.sort((x, y) => x.position - y.position)[0];
           out = { kind: 'steps', count: back.length, step: numberOf(first.id) };
+        } else if (ref.kind === 'bubbles') {
+          const ht = (t.hotspot_trash || []).find((x) => x.id === ref.trash);
+          if (!ht || old(ht.deleted_at)) return fail('EXPIRED');
+          if (ht.items.some((h) => (state.trash || []).some((x) => x.id === h.step_id)))
+            return fail('STEP_DELETED');
+          const stepPos = (id) => t.steps.find((x) => x.id === id)?.position ?? 0;
+          const items = ht.items
+            .filter((h) => t.steps.some((x) => x.id === h.step_id))
+            .sort((x, y) => stepPos(x.step_id) - stepPos(y.step_id) || x.position - y.position);
+          if (!items.length) return fail('EXPIRED');
+          let unlinked = 0;
+          for (const h of items) {
+            for (const c of t.hotspots) if (c.step_id === h.step_id && c.position >= h.position) c.position++;
+            let action = h.action || { type: 'next' };
+            if (action.type === 'goto' && !t.steps.some((x) => x.id === action.stepId)) {
+              action = { type: 'next' };
+              unlinked++;
+            }
+            const taken = t.hotspots.some((c) => c.id === h.id);
+            t.hotspots.push({ ...h, id: taken ? crypto.randomUUID() : h.id, action });
+          }
+          ht.restored_at = now;
+          out = { kind: 'bubbles', count: items.length, step: numberOf(items[0].step_id), unlinked };
         } else if (ref.kind === 'quiz') {
           const qt = (t.quiz_trash || []).find((x) => x.id === ref.trash);
           if (!qt || old(qt.deleted_at)) return fail('EXPIRED');

@@ -4,7 +4,8 @@
  *  1. Session : l'assistant supprime la voix off de l'étape 1 puis le quiz ; chaque suppression est gardée côté serveur
  *     et sa ligne d'Historique sait la rétablir ; la carte dit « Rétablissable pendant 30 jours, depuis l’Historique. ».
  *     Garanties (consigne du chef) : voix gardée mais retrait en échec : aucune ligne d'Historique, donc ni ligne
- *     trompeuse ni « Rétablir » ; corbeille refusée : rien n'est retiré.
+ *     trompeuse ni « Rétablir » (la ligne est écrite quand le retrait finit par s'enregistrer) ; corbeille refusée : rien
+ *     n'est retiré.
  *  2. Démo rouverte : Historique (« Rétablir », délai), outil Quiz vide (« Rétablir le quiz »), outil Voix off
  *     (rappel, « Rétablir »), toasts avec « Aller à l’étape 1 », puis « Rétablie par vous le … ».
  *  3. Lignes préparées : 2 étapes rétablies à leur place ; voix remplacée après confirmation (« Remplacer la voix off
@@ -247,7 +248,8 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
     );
     await page.close();
   }
-  // La personne ferme la conversation ; le retrait de l'étape 2 n'a jamais été enregistré
+  // Le retrait de l'étape 2, d'abord en échec, a été enregistré ensuite (écriture de la suppression du quiz) : sa
+  // ligne d'Historique est écrite à ce moment-là (dette du 13/12), rétablissable comme les autres
   // ===== 2. Démo rouverte : Historique, outil Quiz, outil Voix off =====
   {
     const page = await newPage(state);
@@ -258,11 +260,11 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
     );
     const text = plain(await panel.innerText());
     ok(
-      names.length === 2 &&
+      names.length === 3 &&
         names.includes('Rétablir : Voix off supprimée, Étape 1') &&
         names.includes('Rétablir : Quiz supprimé') &&
-        !names.some((n) => /Étape 2/.test(n)),
-      `Historique : « Rétablir » sur la voix de l’étape 1 et le quiz, rien pour l’étape 2 (${JSON.stringify(names)})`,
+        names.includes('Rétablir : Voix off supprimée, Étape 2'),
+      `Historique : « Rétablir » sur les voix des étapes 1 et 2 (enregistrée après coup) et le quiz (${JSON.stringify(names)})`,
     );
     ok(/Rétablissable jusqu’au \d{1,2}(er)? \S+ \d{4}/.test(text), 'délai : « Rétablissable jusqu’au … »');
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-03-historique${sfx}.png` });
@@ -318,14 +320,14 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
         stepOf(state, 's1').voice_transcript === 'Bienvenue dans le CRM.',
       `rétablie : toast « Voix off rétablie. », audio et script revenus, rappel retiré (${tv})`,
     );
-    // L'Historique dit qui a rétabli et quand ; plus de bouton
+    // L'Historique dit qui a rétabli et quand ; seule la voix de l'étape 2 reste à rétablir
     const panel = await openHistory(page);
     const text = plain(await panel.innerText());
     ok(
       /Rétablie par vous le \d/.test(text) &&
         /Rétabli par vous le \d/.test(text) &&
-        (await panel.getByRole('button', { name: /^Rétablir/ }).count()) === 0,
-      'Historique : « Rétablie par vous le … » (voix), « Rétabli par vous le … » (quiz), plus de bouton',
+        (await panel.getByRole('button', { name: /^Rétablir/ }).count()) === 1,
+      'Historique : « Rétablie par vous le … » (voix), « Rétabli par vous le … » (quiz), un seul bouton restant (étape 2)',
     );
     await page.close();
   }

@@ -357,6 +357,9 @@ jobs:
       - name: 'AGENT-03 : rétablir pendant 30 jours ce que l’assistant a supprimé (Historique, rappels Voix off et Quiz, remplacement, refus, lecteur)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/agent-03.e2e.cjs && THEME=dark node e2e/agent-03.e2e.cjs
+      - name: 'AGENT-03 §7 : bulles de l’assistant rétablies depuis l’Historique (lien vers une étape supprimée, étape supprimée, déjà en place), ligne écrite quand le retrait s’enregistre'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/agent-03-bulles.e2e.cjs && THEME=dark node e2e/agent-03-bulles.e2e.cjs
       - name: 'D20 : première démo en accès par domaine (fenêtre sans case, Rendre publique, messagerie grand public, deux domaines)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/d20-premiere-demo.e2e.cjs && THEME=dark node e2e/d20-premiere-demo.e2e.cjs
