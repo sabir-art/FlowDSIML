@@ -66,6 +66,7 @@ import './center.css';
 import { AppPage } from '../../components/AppPage';
 import { MediaThumb } from '../../components/MediaThumb';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
+import { ShownError } from '../../lib/errors';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const MAX_LOGO = 512 * 1024;
@@ -282,7 +283,7 @@ export function CenterSettings() {
   async function pickMediaLogo(file: MediaFile) {
     await run(async () => {
       const { data, error: e } = await logoFromMedia(file.id);
-      if (e || !data?.path) throw new Error(t('center.logoFromMediaError'));
+      if (e || !data?.path) throw new ShownError(t('center.logoFromMediaError'));
       const old = draft.logoPath;
       update({ logoPath: data.path });
       if (old && old !== data.path) await removeLogo(old);
@@ -299,12 +300,12 @@ export function CenterSettings() {
             : file.type === 'image/svg+xml'
               ? 'svg'
               : null;
-      if (!ext) throw new Error(t('center.logoType'));
-      if (file.size > MAX_LOGO) throw new Error(t('center.logoSize'));
+      if (!ext) throw new ShownError(t('center.logoType'));
+      if (file.size > MAX_LOGO) throw new ShownError(t('center.logoSize'));
       let body: Blob = file;
       if (ext === 'svg') {
         const clean = sanitizeSvg(await file.text());
-        if (!clean) throw new Error(t('center.logoSvg'));
+        if (!clean) throw new ShownError(t('center.logoSvg'));
         body = new Blob([clean], { type: 'image/svg+xml' });
       }
       const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${ext}`;

@@ -7,9 +7,18 @@ async function setLocale(lng: 'fr' | 'en') {
     i18n.addResourceBundle('en', 'translation', (await import('../locales/en.json')).default, true, true);
   await i18n.changeLanguage(lng);
 }
-import { errorMessage } from './errors';
+import { ShownError, errorMessage } from './errors';
 
 describe('errorMessage', () => {
+  it('ShownError : le texte déjà traduit est affiché tel quel ; une erreur ordinaire reste masquée (ERR-01 §1.7)', async () => {
+    await i18n.changeLanguage('fr');
+    expect(errorMessage(i18n.t, new ShownError('Ce fichier ne convient pas comme logo du centre.'))).toBe(
+      'Ce fichier ne convient pas comme logo du centre.',
+    );
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(errorMessage(i18n.t, new Error('texte brut du serveur'))).toBe(i18n.t('errors.generic'));
+    spy.mockRestore();
+  });
   it('traduit les codes RPC connus', async () => {
     await i18n.changeLanguage('fr');
     expect(errorMessage(i18n.t, { message: 'PLAN_LIMIT:members' })).toContain('Limite de membres');

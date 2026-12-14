@@ -86,7 +86,14 @@ export function localPasswordError(t: TFunction, password: string): string | nul
 /**
  * @param opts.password mot de passe saisi (jamais gardé ni journalisé) : précise les catégories manquantes
  */
+/**
+ * Erreur dont le message est déjà un texte traduit pour la personne (format de fichier refusé, limite atteinte…) :
+ * `errorMessage` l'affiche tel quel. Toute autre erreur garde la règle d'ERR-01 §1.7 (jamais le texte brut).
+ */
+export class ShownError extends Error {}
+
 export function errorMessage(t: TFunction, err: unknown, opts?: { password?: string }): string {
+  if (err instanceof ShownError) return err.message;
   const msg =
     typeof err === 'object' && err && 'message' in err
       ? String((err as { message: unknown }).message)
