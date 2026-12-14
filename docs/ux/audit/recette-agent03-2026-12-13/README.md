@@ -22,3 +22,10 @@
 1. **Ligne sans bouton ni explication.** Si la même voix est déjà en place (rétablie par « Annuler » pendant la session), la ligne « Voix off supprimée · Étape 2 » n'a ni bouton ni mention. Il faudrait ajouter, en atténué : « Déjà en place. » (`history.alreadyBack`).
 2. **La limite signalée par le dev (« Réessayer » enregistre le retrait plus tard, sans ligne d'Historique) : acceptable pour l'instant.** C'est rare, et une suppression sans ligne vaut mieux qu'une ligne fausse. À noter en dette : quand « Réessayer » réussit, il faudrait écrire la ligne d'Historique, avec sa référence de corbeille, pour qu'elle reste rétablissable.
 3. **Bulles.** `delete_hotspots` dit encore « Vous pourrez les rétablir avec « Annuler ». ». C'est conforme, car les bulles sont hors du périmètre d'AGENT-03, mais ce sera à aligner si les bulles passent un jour à la corbeille.
+
+## Contre-recette 3bd578d1 (14/12) : « Déjà en place. » — OK
+
+- e2e agent-03 : 27 ok en clair, 27 ok en sombre, aucune erreur JS.
+- Ligne « Voix off supprimée · Étape 2 » quand la même voix est revenue : « Déjà en place. » en `<small>`, 12 px, `--fd-color-text-muted` (clair rgb(79,89,102), sombre rgb(169,179,191)), **0 bouton** dans la ligne.
+- Captures : `deja-en-place-clair.png`, `deja-en-place-sombre.png`.
+- Aucun point ouvert.
