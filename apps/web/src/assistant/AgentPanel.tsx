@@ -1,3 +1,4 @@
+import type { TablesInsert } from '@flowdsiml/supabase-types';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -207,6 +208,19 @@ export function AgentPanel({
   // A3a : modifications calculées contre l'état le plus récent de l'éditeur, appliquées sur place
   const editorRef = useRef(editor);
   editorRef.current = editor;
+  // AGENT-03 : lignes d'Historique d'une voix gardée dont le retrait n'est pas encore enregistré. Écrites quand
+  // l'enregistrement réussit (« Réessayer » ou écriture suivante), pour les étapes dont le retrait tient toujours.
+  const pendingLogs = useRef<
+    Array<{ stepId: string; voice: string | null; row: TablesInsert<'demo_agent_log'> }>
+  >([]);
+  useEffect(() => {
+    if (editor.saveState !== 'saved' || !pendingLogs.current.length) return;
+    const due = pendingLogs.current;
+    pendingLogs.current = [];
+    for (const p of due)
+      if ((editor.steps.find((x) => x.id === p.stepId)?.voice_path ?? null) === p.voice)
+        void logAgentAction(p.row).then(() => undefined);
+  }, [editor.saveState, editor.steps]);
   const stepRef = useRef(stepIndex);
   stepRef.current = stepIndex;
   const { user } = useAuth();
@@ -350,9 +364,9 @@ export function AgentPanel({
         } else saved = await ed.agentApply(edit.changes, cardId);
         // Journal de la démo (§2.6) : l'action, sa cible et l'avant / après ; un échec n'empêche pas la modification
         const trashed = Object.keys(voiceTrash).length > 0;
-        // AGENT-03 : voix gardée mais pas retirée (enregistrement en échec) : aucune ligne d'Historique, donc ni ligne
-        // trompeuse ni « Rétablir » qui reposerait la même voix ; l'entrée de corbeille, jamais proposée, est purgée
-        if (user && ed.demo && !(trashed && !saved)) {
+        // AGENT-03 : voix gardée mais pas retirée (enregistrement en échec) : aucune ligne d'Historique tout de suite,
+        // donc ni ligne trompeuse ni « Rétablir » qui reposerait la même voix ; elle attend l'enregistrement réussi
+        if (user && ed.demo) {
           const demo = ed.demo;
           const row = (changes: typeof done.changes, step: number, count: number) => ({
             demo_id: demo.id,
@@ -385,15 +399,30 @@ export function AgentPanel({
             // Voix gardées : une ligne par étape, chacune rétablissable seule (« Voix off supprimée, étape 3 »)
             for (const c of done.changes) {
               const kept = voiceTrash[c.id];
-              void logAgentAction({
+              const line = {
                 ...row([c], ed.steps.findIndex((x) => x.id === c.id) + 1, 1),
                 ...(kept ? { restore_ref: json({ kind: 'voice', trash: kept }) } : {}),
-              }).then(() => undefined);
+              };
+              const after = c.after.voice_path;
+              if (saved) void logAgentAction(line).then(() => undefined);
+              else
+                pendingLogs.current.push({
+                  stepId: c.id,
+                  voice: typeof after === 'string' ? after : null,
+                  row: line,
+                });
             }
-          } else if (st && (st.op === 'delete_steps' || (st.op === 'delete_questions' && st.trash))) {
-            // Étapes et questions à la corbeille : la ligne garde de quoi rétablir, et son numéro sert à « Annuler »
+          } else if (
+            st &&
+            (st.op === 'delete_steps' ||
+              ((st.op === 'delete_questions' || st.op === 'delete_hotspots') && st.trash))
+          ) {
+            // Étapes, questions et bulles à la corbeille : la ligne garde de quoi rétablir, et son numéro sert à
+            // « Annuler »
             const ref =
-              st.op === 'delete_steps' ? { kind: 'steps', ids: st.ids } : { kind: 'quiz', trash: st.trash };
+              st.op === 'delete_steps'
+                ? { kind: 'steps', ids: st.ids }
+                : { kind: st.op === 'delete_hotspots' ? 'bubbles' : 'quiz', trash: st.trash };
             const { data } = await logAgentAction({
               ...row(done.changes, edit.step, edit.count),
               restore_ref: json(ref),

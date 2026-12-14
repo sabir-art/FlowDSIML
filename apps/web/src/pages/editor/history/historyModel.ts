@@ -168,7 +168,7 @@ export function linesOf(params: unknown): SettingLine[] {
 /** Délai de la corbeille (jours), le même que côté serveur. */
 export const RESTORE_DAYS = 30;
 export interface RestoreRef {
-  kind: 'steps' | 'quiz' | 'voice';
+  kind: 'steps' | 'quiz' | 'voice' | 'bubbles';
   ids?: string[];
   trash?: string;
 }
@@ -190,7 +190,8 @@ export type RestoreState =
 
 export function restoreRefOf(row: LogRow): RestoreRef | null {
   const r = row.restore_ref;
-  if (!isObj(r) || (r.kind !== 'steps' && r.kind !== 'quiz' && r.kind !== 'voice')) return null;
+  if (!isObj(r) || (r.kind !== 'steps' && r.kind !== 'quiz' && r.kind !== 'voice' && r.kind !== 'bubbles'))
+    return null;
   return {
     kind: r.kind,
     ...(Array.isArray(r.ids) ? { ids: r.ids.filter((x): x is string => typeof x === 'string') } : {}),
@@ -202,9 +203,18 @@ export function restoreRefOf(row: LogRow): RestoreRef | null {
  * Contexte de « Rétablir » : `steps` les étapes présentes dans l'éditeur (identifiant → voix off actuelle), `voices` les
  * voix gardées lisibles, `blocked` les lignes refusées au clic par le serveur (étape supprimée, audio introuvable).
  */
+/** Bulles gardées (hotspot_trash) : leurs identifiants et leurs étapes. */
+export interface BubbleTrash {
+  id: string;
+  ids: string[];
+  steps: string[];
+}
 export interface RestoreContext {
   steps: ReadonlyMap<string, string | null>;
   voices: VoiceTrash[];
+  /** Bulles présentes dans l'éditeur, et bulles gardées lisibles. */
+  hotspots?: ReadonlySet<string>;
+  bubbles?: BubbleTrash[];
   blocked: ReadonlyMap<number, 'step' | 'file'>;
 }
 /** État de « Rétablir » pour une ligne. */
@@ -227,6 +237,13 @@ export function restoreStateOf(row: LogRow, now: Date, ctx: RestoreContext): Res
     if (!ctx.steps.has(v.step_id)) return { kind: 'blocked', until, reason: 'step' };
     // La même voix est en place (Annuler pendant la session) : « Rétablir » la reposerait, il n'est pas proposé
     if (ctx.steps.get(v.step_id) === v.voice_path) return { kind: 'back' };
+  }
+  if (ref.kind === 'bubbles') {
+    const b = (ctx.bubbles ?? []).find((x) => x.id === ref.trash);
+    if (!b) return { kind: 'purged' };
+    // Toutes déjà revenues (« Annuler » pendant la session) : « Déjà en place. »
+    if (b.ids.length && b.ids.every((id) => ctx.hotspots?.has(id))) return { kind: 'back' };
+    if (b.steps.some((id) => !ctx.steps.has(id))) return { kind: 'blocked', until, reason: 'step' };
   }
   const blocked = ctx.blocked.get(row.id);
   return blocked ? { kind: 'blocked', until, reason: blocked } : { kind: 'available', until };

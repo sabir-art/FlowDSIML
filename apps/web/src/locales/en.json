@@ -7869,8 +7869,8 @@
         "confirm_other": "Delete {{count}} bubbles",
         "item": "Step {{n}} · Bubble {{b}} · {{text}}",
         "itemBare": "Step {{n}} · Bubble {{b}}",
-        "body_one": "You can restore it with “Undo”.",
-        "body_other": "You can restore them with “Undo”."
+        "body_one": "You can restore it for 30 days from the History.",
+        "body_other": "You can restore them for 30 days from the History."
       },
       "delete_chapter": {
         "title": "Delete the “{{title}}” chapter?",
@@ -8157,7 +8157,11 @@
       "questions_one": "1 question restored.",
       "questions_other": "{{count}} questions restored.",
       "quiz": "Quiz restored.",
-      "voice": "Voiceover restored."
+      "voice": "Voiceover restored.",
+      "hotspots_one": "1 bubble restored.",
+      "hotspots_other": "{{count}} bubbles restored.",
+      "hotspotsUnlinked_one": "A bubble linked to a deleted step comes back without its link.",
+      "hotspotsUnlinked_other": "{{count}} bubbles linked to a deleted step come back without their link."
     },
     "goToStep": "Go to step {{n}}",
     "replaceVoice": {

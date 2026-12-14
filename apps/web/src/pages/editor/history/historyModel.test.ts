@@ -167,6 +167,24 @@ describe('AGENT-03 : Rétablir depuis l’Historique', () => {
     expect(restoreStateOf(r, now, ctx([['s1', null]])).kind).toBe('none');
     expect(restoreStateOf(r, now, ctx([])).kind).toBe('available');
   });
+  it('bulles (§7) : rétablissables, « Déjà en place. », étape supprimée', () => {
+    const r = row(9, at(9, 10), null, 'u1', {
+      tool: 'delete_hotspots',
+      summary_params: { step: 1, count: 2 },
+      restore_ref: { kind: 'bubbles', trash: 'ht1' },
+    });
+    const c = (steps: string[], hotspots: string[]) => ({
+      steps: new Map(steps.map((id) => [id, null] as [string, null])),
+      voices: [],
+      blocked: new Map(),
+      hotspots: new Set(hotspots),
+      bubbles: [{ id: 'ht1', ids: ['h1', 'h2'], steps: ['s1'] }],
+    });
+    expect(restoreStateOf(r, now, c(['s1'], [])).kind).toBe('available');
+    expect(restoreStateOf(r, now, c(['s1'], ['h1', 'h2'])).kind).toBe('back');
+    expect(restoreStateOf(r, now, c([], []))).toMatchObject({ kind: 'blocked', reason: 'step' });
+    expect(restoredContext(r)).toBe('pl');
+  });
   it('accord : quiz au masculin, plusieurs éléments au pluriel', () => {
     expect(
       restoredContext(row(1, at(9, 10), null, 'u1', { tool: 'delete_quiz', summary_params: { count: 3 } })),

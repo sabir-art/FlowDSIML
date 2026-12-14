@@ -7913,8 +7913,8 @@
         "confirm_other": "Supprimer {{count}} bulles",
         "item": "Étape {{n}} · Bulle {{b}} · {{text}}",
         "itemBare": "Étape {{n}} · Bulle {{b}}",
-        "body_one": "Vous pourrez la rétablir avec « Annuler ».",
-        "body_other": "Vous pourrez les rétablir avec « Annuler »."
+        "body_one": "Vous pourrez la rétablir pendant 30 jours, depuis l’Historique.",
+        "body_other": "Vous pourrez les rétablir pendant 30 jours, depuis l’Historique."
       },
       "delete_chapter": {
         "title": "Supprimer le chapitre « {{title}} » ?",
@@ -8201,7 +8201,11 @@
       "questions_one": "1 question rétablie.",
       "questions_other": "{{count}} questions rétablies.",
       "quiz": "Quiz rétabli.",
-      "voice": "Voix off rétablie."
+      "voice": "Voix off rétablie.",
+      "hotspots_one": "1 bulle rétablie.",
+      "hotspots_other": "{{count}} bulles rétablies.",
+      "hotspotsUnlinked_one": "Une bulle reliée à une étape supprimée revient sans lien.",
+      "hotspotsUnlinked_other": "{{count}} bulles reliées à une étape supprimée reviennent sans lien."
     },
     "goToStep": "Aller à l’étape {{n}}",
     "replaceVoice": {
