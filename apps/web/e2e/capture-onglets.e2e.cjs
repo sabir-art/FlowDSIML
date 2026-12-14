@@ -226,7 +226,7 @@ const AIDE = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</st
     'lecteur : deux onglets, celui de l’étape actif',
   );
   ok(
-    (await pp.locator('.p-root > p[aria-live]').textContent()).startsWith(
+    (await pp.locator('#p-main > p[aria-live]').textContent()).startsWith(
       `Nouvel onglet${N}: Aide · Acme Analytics.`,
     ),
     'lecteur : annonce « Nouvel onglet »',

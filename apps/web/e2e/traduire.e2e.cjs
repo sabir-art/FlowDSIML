@@ -50,7 +50,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await install(page, state);
   // Assistance activée
   await page.goto(`${APP}/#/settings/ai`);
-  await page.getByRole('switch').click();
+  await page.getByRole('switch', { name: 'Activer l’Assistance IA' }).click();
   await page.getByLabel('J’ai lu ces informations.').check();
   await page.getByRole('dialog').getByRole('button', { name: 'Activer' }).click();
   await page.getByText('Assistance IA activée pour l’espace.').waitFor();
