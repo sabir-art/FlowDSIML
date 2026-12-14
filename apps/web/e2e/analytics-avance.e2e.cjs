@@ -850,7 +850,10 @@ const live = (n) => ({
   await p2.goto(`${APP}/#/analytics?tab=alerts`);
   await p2.getByText(`Taux de complétion sous 50${N}%`).waitFor();
   ok((await p2.getByRole('button', { name: 'Nouvelle alerte' }).count()) === 0, 'lecteur : pas de création');
-  ok(await p2.getByRole('switch').first().isDisabled(), 'lecteur : interrupteurs désactivés');
+  ok(
+    await p2.locator('.l19-alerts').getByRole('switch').first().isDisabled(),
+    'lecteur : interrupteurs désactivés',
+  );
   await p2.locator('.an-more').click();
   await p2.getByRole('menuitem', { name: 'Sondages et tests' }).click();
   await pick(p2.getByLabel('Démo analysée'), DEMO);
