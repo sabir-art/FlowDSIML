@@ -2685,3 +2685,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'affichage), puis bouton désactivé avec la raison. Rappel de l'outil Voix off : sans lien « Aller à l'étape »
   (l'étape est déjà ouverte).
 - Garde des étapes supprimées : 3 exceptions motivées (`trash_voice`, `step_number`, `restore_agent_action`).
+
+## 14/12 · Corbeille des bulles et ligne d'Historique après un enregistrement réussi (spec AGENT-03 §7, accord du chef)
+
+- Serveur (`20261213160000_corbeille_bulles.sql`) : `hotspot_trash`, `trash_hotspots` (bulles de cette démo seulement,
+  toutes ou rien), `restore_ref.kind` « bubbles », branche ajoutée à `restore_agent_action` (fonction redéfinie en
+  entier dans le nouveau fichier : la migration d'AGENT-03 est figée sur `main`), purge des trois corbeilles.
+- Rétablir : chaque bulle reprend sa place sur son étape (les suivantes se décalent), dans l'ordre de la démo ; « Aller
+  à l'étape » vise la première. Un lien vers une étape supprimée ou disparue devient l'action par défaut (« next ») et
+  la réponse compte ces bulles (`unlinked`) pour la phrase du toast, affichée en deuxième ligne.
+- « Déjà en place. » quand toutes les bulles gardées sont revenues ; étape à la corbeille : bouton désactivé d'emblée.
+- Voix off dont le retrait s'enregistre après coup (« Réessayer » ou écriture suivante) : la ligne d'Historique, gardée
+  en attente dans le panneau, est écrite à ce moment-là, seulement pour les étapes dont le retrait tient toujours.
+  Limite : si le panneau de l'assistant est fermé avant, la ligne n'est pas écrite (l'entrée de corbeille est purgée).
+- e2e `agent-03` : 2 attentes changent en conséquence (la voix de l'étape 2, retirée puis enregistrée plus tard, a
+  maintenant sa ligne et son « Rétablir »).
