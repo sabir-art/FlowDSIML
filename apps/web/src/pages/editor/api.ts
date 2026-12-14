@@ -46,6 +46,11 @@ export const restoreStep = (id: string) => supabase.rpc('restore_step', { p_step
  */
 export const trashQuestions = (demoId: string, ids: string[], wholeQuiz: boolean) =>
   supabase.rpc('trash_questions', { p_demo: demoId, p_ids: ids, p_whole_quiz: wholeQuiz });
+export const trashHotspots = (demoId: string, ids: string[]) =>
+  supabase.rpc('trash_hotspots', { p_demo: demoId, p_ids: ids });
+/** Bulles gardées : leurs identifiants et leurs étapes, pour « Déjà en place. » et l'étape supprimée. */
+export const hotspotTrashOf = (demoId: string) =>
+  supabase.from('hotspot_trash').select('id, items, restored_at').eq('demo_id', demoId);
 export const restoreAgentAction = (logId: number, replace = false) =>
   supabase.rpc('restore_agent_action', { p_log: logId, p_replace: replace });
 /** Lignes encore rétablissables (moins de 30 jours, pas rétablies) : rappels des outils Voix off et Quiz. */

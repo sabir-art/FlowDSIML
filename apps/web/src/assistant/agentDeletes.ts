@@ -10,7 +10,14 @@ export type DeleteOp =
   /** Étapes mises à la corbeille (restaurables 30 jours) ; `order` : l'ordre d'avant, rempli par l'éditeur. */
   | { op: 'delete_steps'; ids: string[]; order?: string[]; log?: number }
   /** Bulles supprimées ; `removed` : leurs lignes complètes, gardées pour l'annulation. */
-  | { op: 'delete_hotspots'; ids: string[]; removed?: Array<Record<string, unknown>> }
+  /** Bulles mises à la corbeille ; `removed` gardé pour l'annulation, `trash` et `log` pour rétablir (AGENT-03 §7). */
+  | {
+      op: 'delete_hotspots';
+      ids: string[];
+      removed?: Array<Record<string, unknown>>;
+      trash?: string;
+      log?: number;
+    }
   /** Chapitre supprimé (ses étapes restent) ; `removed` et `steps` gardés pour l'annulation. */
   | { op: 'delete_chapter'; id: string; removed?: Record<string, unknown>; steps?: string[] }
   /**

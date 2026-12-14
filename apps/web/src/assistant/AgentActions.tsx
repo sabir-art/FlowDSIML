@@ -105,6 +105,7 @@ export function PlanCard({
 /** AGENT-03 : suppressions rétablissables 30 jours depuis l'Historique. */
 const RESTORABLE: ReadonlySet<string> = new Set([
   'delete_steps',
+  'delete_hotspots',
   'delete_questions',
   'delete_quiz',
   'delete_voice',

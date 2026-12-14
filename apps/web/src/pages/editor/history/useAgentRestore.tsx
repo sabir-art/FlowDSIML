@@ -3,8 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { useToast } from '../../../components/Toast';
 import type { DemoEditor } from '../useDemoEditor';
-import { voiceTrashOf } from '../api';
-import { restoreRefOf, type LogRow, type RestoreContext, type VoiceTrash } from './historyModel';
+import { hotspotTrashOf, voiceTrashOf } from '../api';
+import {
+  restoreRefOf,
+  type BubbleTrash,
+  type LogRow,
+  type RestoreContext,
+  type VoiceTrash,
+} from './historyModel';
 
 /**
  * AGENT-03 · « Rétablir » ce que l'assistant a supprimé (spec docs/ux/specs/agent-03-retablir-suppressions.md §1, §2) :
@@ -21,13 +27,28 @@ export function useAgentRestore(
   const toast = useToast();
   const demoId = editor.demo?.id ?? '';
   const [voices, setVoices] = useState<VoiceTrash[]>([]);
+  const [bubbles, setBubbles] = useState<BubbleTrash[]>([]);
   const [blocked, setBlocked] = useState<ReadonlyMap<number, 'step' | 'file'>>(new Map());
   const [asking, setAsking] = useState<LogRow | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
 
   const reloadVoices = useCallback(async () => {
     if (!demoId) return;
-    const { data } = await voiceTrashOf(demoId);
+    const [{ data }, hs] = await Promise.all([voiceTrashOf(demoId), hotspotTrashOf(demoId)]);
+    // Bulles gardées (AGENT-03 §7) : identifiants et étapes, pour « Déjà en place. » et l'étape supprimée
+    setBubbles(
+      (hs.data ?? [])
+        .filter((b) => !b.restored_at)
+        .map((b) => {
+          const items = Array.isArray(b.items) ? (b.items as Array<Record<string, unknown>>) : [];
+          const str = (v: unknown) => (typeof v === 'string' ? [v] : []);
+          return {
+            id: b.id,
+            ids: items.flatMap((x) => str(x.id)),
+            steps: [...new Set(items.flatMap((x) => str(x.step_id)))],
+          };
+        }),
+    );
     setVoices(
       (data ?? [])
         .filter((v) => !v.restored_at)
@@ -39,8 +60,14 @@ export function useAgentRestore(
   }, [reloadVoices]);
 
   const ctx: RestoreContext = useMemo(
-    () => ({ steps: new Map(editor.steps.map((s) => [s.id, s.voice_path ?? null])), voices, blocked }),
-    [editor.steps, voices, blocked],
+    () => ({
+      steps: new Map(editor.steps.map((s) => [s.id, s.voice_path ?? null])),
+      voices,
+      blocked,
+      hotspots: new Set(editor.hotspots.map((h) => h.id)),
+      bubbles,
+    }),
+    [editor.steps, editor.hotspots, voices, blocked, bubbles],
   );
 
   /** Numéro actuel (1, 2…) de l'étape d'une voix gardée, pour la fenêtre de remplacement. */
@@ -78,12 +105,18 @@ export function useAgentRestore(
       const text =
         data.kind === 'steps' || data.kind === 'questions'
           ? t(`history.restored.${data.kind}`, { count: data.count })
-          : t(`history.restored.${data.kind === 'quiz' ? 'quiz' : 'voice'}`);
+          : data.kind === 'bubbles'
+            ? t('history.restored.hotspots', { count: data.count })
+            : t(`history.restored.${data.kind === 'quiz' ? 'quiz' : 'voice'}`);
       const n = data.step;
       toast(
         text,
         n && onGoToStep
           ? { label: t('history.goToStep', { n }), onClick: () => onGoToStep(n - 1) }
+          : undefined,
+        // §7 : une bulle reliée à une étape supprimée revient sans lien, le toast le dit
+        data.unlinked
+          ? { detail: t('history.restored.hotspotsUnlinked', { count: data.unlinked }) }
           : undefined,
       );
       void reloadVoices();

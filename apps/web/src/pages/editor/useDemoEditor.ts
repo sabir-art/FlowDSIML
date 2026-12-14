@@ -33,6 +33,7 @@ import {
   signedUrls,
   stepsByIds,
   stepsOf,
+  trashHotspots,
   trashQuestions,
   updateQuizQuestionRow,
   updateRow,
@@ -91,7 +92,14 @@ export type AgentStructOp =
   /** Suppressions de classe C (C1), confirmées dans la fenêtre ; les lignes retirées sont gardées pour l'annulation. */
   /** `log` : ligne d'Historique (AGENT-03) ; l'annulation passe alors par le même rétablissement que l'Historique. */
   | { op: 'delete_steps'; ids: string[]; order?: string[]; log?: number }
-  | { op: 'delete_hotspots'; ids: string[]; removed?: Array<Record<string, unknown>> }
+  /** Bulles à la corbeille : `trash` l'entrée de corbeille, `log` la ligne d'Historique qui la rétablit. */
+  | {
+      op: 'delete_hotspots';
+      ids: string[];
+      removed?: Array<Record<string, unknown>>;
+      trash?: string;
+      log?: number;
+    }
   | { op: 'delete_chapter'; id: string; removed?: Record<string, unknown>; steps?: string[] }
   /** Questions à la corbeille (AGENT-03) : `whole` pour le quiz entier, `trash` l'entrée de corbeille, `log` sa ligne. */
   | {
@@ -499,14 +507,17 @@ export function useDemoEditor(demoId: string) {
             return { op: { ...op, order }, saved, order: order.filter((id) => !op.ids.includes(id)) };
           }
           if (op.op === 'delete_hotspots') {
+            // Corbeille de 30 jours, côté serveur, toutes les bulles ou aucune
             const removed = hotspots.filter((h) => op.ids.includes(h.id));
-            for (const h of removed) {
-              const { error } = await deleteHotspotRow(h.id);
-              if (error) throw error;
-            }
+            const { data: trash, error } = await trashHotspots(demoId, op.ids);
+            if (error) throw error;
             setHotspots((l) => l.filter((h) => !op.ids.includes(h.id)));
             return {
-              op: { ...op, removed: removed as unknown as Array<Record<string, unknown>> },
+              op: {
+                ...op,
+                removed: removed as unknown as Array<Record<string, unknown>>,
+                ...(trash ? { trash } : {}),
+              },
               saved,
               order: steps.map((x) => x.id),
             };
@@ -637,6 +648,15 @@ export function useDemoEditor(demoId: string) {
             await signImages((back.data ?? []) as StepRow[]);
             return { kept: 0, order: next.map((x) => x.id) };
           }
+          if (op.op === 'delete_hotspots' && op.log) {
+            // Rétablies depuis la corbeille, à leur place ; la ligne d'Historique passe à « Rétablies »
+            const { error } = await restoreAgentAction(op.log);
+            if (error) throw error;
+            const back = await hotspotsOf(demoId);
+            if (back.error) throw back.error;
+            setHotspots((back.data ?? []) as HotspotRow[]);
+            return { kept: 0, order: ids };
+          }
           if (op.op === 'delete_hotspots') {
             const back: HotspotRow[] = [];
             for (const r of op.removed ?? []) {
@@ -734,15 +754,15 @@ export function useDemoEditor(demoId: string) {
         logId: number,
         replace = false,
       ): Promise<{
-        data: { kind: string; count: number; step: number | null } | null;
+        data: { kind: string; count: number; step: number | null; unlinked: number } | null;
         error: { message: string } | null;
       }> {
         await flush();
         const { data, error } = await restoreAgentAction(logId, replace);
         if (error) return { data: null, error: { message: error.message } };
-        const r = (data ?? {}) as { kind?: string; count?: number; step?: number | null };
+        const r = (data ?? {}) as { kind?: string; count?: number; step?: number | null; unlinked?: number };
         const kind = r.kind ?? '';
-        if (kind === 'steps' || kind === 'voice') {
+        if (kind === 'steps' || kind === 'voice' || kind === 'bubbles') {
           const [s, h] = await Promise.all([stepsOf(demoId), hotspotsOf(demoId)]);
           if (s.data) {
             setSteps(s.data);
@@ -753,7 +773,10 @@ export function useDemoEditor(demoId: string) {
           const q = await quizQuestionsOf(demoId);
           if (q.data) setQuestions(q.data);
         }
-        return { data: { kind, count: r.count ?? 0, step: r.step ?? null }, error: null };
+        return {
+          data: { kind, count: r.count ?? 0, step: r.step ?? null, unlinked: r.unlinked ?? 0 },
+          error: null,
+        };
       },
       /**
        * Relit la ligne de la démo seulement (statut, version en ligne), sans recharger l'éditeur : l'assistant garde sa
