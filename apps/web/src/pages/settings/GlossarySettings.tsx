@@ -36,6 +36,7 @@ import { Button, Modal, EmptyState } from '@flowdsiml/ui';
 import { GlossaryPreview } from '../../components/EmptyPreviews';
 import { FileUp } from 'lucide-react';
 import { FileDropzone, isCsvFile } from '../../components/FileDropzone';
+import { ShownError } from '../../lib/errors';
 
 type Term = Tables<'glossary_terms'>;
 
@@ -348,7 +349,7 @@ function TermDialog({
         setErrs({ term: t('glossary.errTaken') });
         return;
       }
-      if (res.error?.message.includes('GLOSSARY_LIMIT')) throw new Error(t('glossary.errLimit'));
+      if (res.error?.message.includes('GLOSSARY_LIMIT')) throw new ShownError(t('glossary.errLimit'));
       check(res);
       onSaved(!term);
     });
