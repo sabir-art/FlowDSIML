@@ -2108,6 +2108,55 @@ export type Database = {
           },
         ];
       };
+      hotspot_trash: {
+        Row: {
+          deleted_at: string;
+          deleted_by: string | null;
+          demo_id: string;
+          id: string;
+          items: Json;
+          restored_at: string | null;
+          restored_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id: string;
+          id?: string;
+          items: Json;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id?: string;
+          id?: string;
+          items?: Json;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'hotspot_trash_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'hotspot_trash_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       hotspots: {
         Row: {
           action: NonNullable<Json>;
@@ -5316,6 +5365,7 @@ export type Database = {
       track_events: { Args: { p_batch: Json }; Returns: number };
       unpublish_center: { Args: { p_ws: string }; Returns: undefined };
       unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
+      trash_hotspots: { Args: { p_demo: string; p_ids: string[] }; Returns: string };
       trash_questions: { Args: { p_demo: string; p_ids: string[]; p_whole_quiz?: boolean }; Returns: string };
       trash_voice: { Args: { p_reason: string; p_step: string }; Returns: string };
       video_options_ok: { Args: { v: Json }; Returns: boolean };
