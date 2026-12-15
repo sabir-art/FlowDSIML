@@ -110,7 +110,7 @@ jobs:
         run: |
           mkdir -p /tmp/fdrepo && cp -r supabase /tmp/fdrepo/ && chmod -R a+rX /tmp/fdrepo
           sudo -u postgres env PGHOST=/var/run/postgresql PGUSER=postgres bash /tmp/fdrepo/supabase/tests/local/run.sh
-      - name: Types de la base à jour (database.ts comparé au schéma des migrations rejouées)
+      - name: 'Types de la base à jour (database.ts comparé au schéma des migrations rejouées : noms, types des colonnes, Insert, arguments)'
         # run.sh laisse la base flowdsiml_test en place ; chaque test pgTAP annule ses écritures (rollback)
         run: |
           set -o pipefail
