@@ -6,7 +6,7 @@
  *  - deux mentions dans le même message : une seule note ;
  *  - la note s'affiche aussi sous une question et sous la carte d'une consigne signalée ;
  *  - axe sur le panneau (clair et sombre, via THEME).
- * P3 : la mention est atténuée et n'est pas un lien. Sans compteur, aucune note.
+ * P3 : la mention est atténuée et n'est pas un lien, y compris dans la citation de la carte d'une consigne. Sans compteur, aucune note.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
 const { chromium } = require('playwright');
@@ -206,6 +206,24 @@ function script(body) {
   ok(
     (await notes.count()) === n5 + 1 && (await next.getAttribute('class')) === 'ai-ag-removed',
     'consigne signalée : une note juste sous la carte',
+  );
+  // P3 de la recette : dans la citation de la carte aussi, la mention est isolée, en atténué, jamais un lien
+  const flagMark = flagNote.locator('.ai-ag-removed__mark');
+  const flagLook =
+    (await flagMark.count()) === 1 &&
+    (await flagMark.evaluate((m) => ({
+      link: !!m.closest('a'),
+      tag: m.tagName,
+      text: m.textContent,
+      color: getComputedStyle(m).color,
+    })));
+  ok(
+    !!flagLook &&
+      !flagLook.link &&
+      flagLook.tag === 'SPAN' &&
+      flagLook.text === MARK &&
+      flagLook.color === noteColor,
+    `consigne signalée : mention isolée dans la citation, atténuée, non cliquable (${JSON.stringify(flagLook)})`,
   );
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
