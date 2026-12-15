@@ -166,3 +166,22 @@
 .ai-ag-muted {
   color: var(--fd-color-text-muted);
 }
+
+/* ---- AGENT-01 §1 ter : adresse retirée par le serveur (note atténuée, mention non cliquable) ---- */
+.ai-ag-removed {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: var(--fd-space-1) 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ag-removed svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+.ai-ag-removed__mark {
+  color: var(--fd-color-text-muted);
+}

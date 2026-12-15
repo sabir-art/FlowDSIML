@@ -14,11 +14,12 @@ type Block = agent.ContentBlock;
 export type Item =
   | { kind: 'user'; text: string }
   /** Réponse en cours ou finie : texte cumulé ; `articles` : sources de l'aide citées (§3.1). */
-  | { kind: 'reply'; text: string; articles: string[]; searching: boolean; done: boolean }
+  /** `removed` : adresses d'origine inconnue retirées par le serveur (§1 ter) : une note sous la réponse. */
+  | { kind: 'reply'; text: string; articles: string[]; searching: boolean; done: boolean; removed?: number }
   /** Carte d'un outil de lecture (« Prépare : … ») ; `state` suit l'exécution. */
-  | { kind: 'card'; cardId: string; tool: string; state: 'running' | 'done' | 'failed' }
+  | { kind: 'card'; cardId: string; tool: string; state: 'running' | 'done' | 'failed'; removed?: number }
   /** Consigne trouvée dans le contenu de la démo, jamais suivie (refus et erreurs §3) : citée, tronquée à 60. */
-  | { kind: 'flag'; cardId: string; step: number | null; quote: string }
+  | { kind: 'flag'; cardId: string; step: number | null; quote: string; removed?: number }
   /** Refus poli (refus et erreurs §2) : la note, puis le texte proposé et les étapes à faire soi-même. */
   | { kind: 'decline'; cardId: string; decline: Decline }
   /** `step` et `targets` : question « Lequel ? » sur des éléments d'une capture, construite par l'app (AGENT-01 b). */
@@ -29,6 +30,7 @@ export type Item =
       answered: boolean;
       step?: number;
       targets?: string[];
+      removed?: number;
     }
   /** Plan d'une tâche en plusieurs actions (A3a) : rien n'est modifié avant « Lancer le plan ». */
   | {
@@ -113,7 +115,12 @@ export function reduce(v: AgentView, e: Event): AgentView {
     case 'delta': {
       const i = reply();
       const it = items[i] as Extract<Item, { kind: 'reply' }>;
-      items[i] = { ...it, text: it.text + e.text, searching: false };
+      items[i] = {
+        ...it,
+        text: it.text + e.text,
+        searching: false,
+        ...(e.removed ? { removed: (it.removed ?? 0) + e.removed } : {}),
+      };
       return { ...v, items };
     }
     case 'search_start': {
@@ -149,7 +156,16 @@ export function reduce(v: AgentView, e: Event): AgentView {
         items.flatMap((it) => (it.kind === 'act' ? it.rows : [])).find((x) => x.cardId === e.cardId)?.tool ??
           '',
       );
-      if (!tool) return v;
+      if (!tool) {
+        // Outil de lecture (consigne signalée) : adresses retirées de son entrée, gardées pour la note (§1 ter)
+        if (!e.removed) return v;
+        return {
+          ...v,
+          items: items.map((it) =>
+            it.kind === 'card' && it.cardId === e.cardId ? { ...it, removed: e.removed } : it,
+          ),
+        };
+      }
       const count = core.countOf(tool, (e.input ?? {}) as Record<string, unknown>);
       return patchRow(v, e.cardId, { count, ...(e.confirm ? { state: 'confirm' as const } : {}) });
     }
@@ -160,6 +176,7 @@ export function reduce(v: AgentView, e: Event): AgentView {
         choices: e.choices ?? [],
         answered: false,
         ...(e.step && e.targets?.length ? { step: e.step, targets: e.targets } : {}),
+        ...(e.removed ? { removed: e.removed } : {}),
       });
       return { ...v, items, announce: { key: `q:${e.text}`, n: (v.announce?.n ?? 0) + 1 } };
     case 'done': {

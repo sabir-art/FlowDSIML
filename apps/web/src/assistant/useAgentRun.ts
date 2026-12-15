@@ -285,7 +285,9 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         setView((v) => ({
           ...v,
           items: v.items.map((it) =>
-            it.kind === 'card' && it.cardId === u.id ? { kind: 'flag', cardId: u.id, step, quote } : it,
+            it.kind === 'card' && it.cardId === u.id
+              ? { kind: 'flag', cardId: u.id, step, quote, ...(it.removed ? { removed: it.removed } : {}) }
+              : it,
           ),
         }));
         return res({ flagged: true });

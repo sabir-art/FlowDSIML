@@ -16,6 +16,7 @@ import { aiBlock, audioLeft, useAiStatus, useAssistantMenu } from '../lib/ai';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
 import { ModelEffortMenu } from './ModelEffortMenu';
+import { Marked, RemovedNote } from './AgentRemoved';
 import { AgentNote } from './AgentNote';
 import { AgentConfirm } from './AgentConfirm';
 import { AgentPasswordDialog } from './AgentPasswordDialog';
@@ -800,11 +801,17 @@ function Parts({ parts }: { parts: Inline[] }) {
     <>
       {parts.map((p, i) =>
         p.strong ? (
-          <strong key={i}>{p.text}</strong>
+          <strong key={i}>
+            <Marked text={p.text} />
+          </strong>
         ) : p.em ? (
-          <em key={i}>{p.text}</em>
+          <em key={i}>
+            <Marked text={p.text} />
+          </em>
         ) : (
-          <span key={i}>{p.text}</span>
+          <span key={i}>
+            <Marked text={p.text} />
+          </span>
         ),
       )}
     </>
@@ -934,6 +941,7 @@ function AgentItem({
             </p>
           )}
           <Reply text={nothing ? t('agent.act.refusedNote') : item.text} />
+          {!nothing && !!item.removed && <RemovedNote />}
           {item.articles.length > 0 && (
             <p className="ai-ag-source">
               <BookOpen aria-hidden="true" />
@@ -950,10 +958,13 @@ function AgentItem({
       );
     case 'flag':
       return (
-        <AgentNote
-          note={flagNote(item.step, item.quote, pending, i18n.language)}
-          onModel={actions.pickModel}
-        />
+        <>
+          <AgentNote
+            note={flagNote(item.step, item.quote, pending, i18n.language)}
+            onModel={actions.pickModel}
+          />
+          {!!item.removed && <RemovedNote />}
+        </>
       );
     case 'decline':
       return <AgentDecline decline={item.decline} viewer={actions.viewer} onMode={actions.pickMode} />;
@@ -977,7 +988,10 @@ function AgentItem({
         );
       return (
         <div className="ai-as-msg is-assistant">
-          <p className="ai-as-text">{item.text}</p>
+          <p className="ai-as-text">
+            <Marked text={item.text} />
+          </p>
+          {!!item.removed && <RemovedNote />}
           {!item.answered && item.choices.length > 0 && (
             <div className="ai-ag-choices" role="group" aria-label={item.text}>
               {item.choices.map((c) => (

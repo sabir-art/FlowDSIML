@@ -108,3 +108,27 @@ describe('AGENT-01 A2b : conversation avec l’agent', () => {
     expect(q.items[0]).toMatchObject({ kind: 'question', step: 3, targets: ['t1', 't2'] });
   });
 });
+
+describe('AGENT-01 §1 ter : adresses retirées par le serveur', () => {
+  it('réponse : compteurs des morceaux additionnés ; question et carte de lecture gardent le leur', () => {
+    const v = run([
+      { type: 'start', runId: 'r', mode: 'apply', level: 'balanced' },
+      { type: 'delta', text: 'Voir [adresse retirée] ', removed: 1 },
+      { type: 'delta', text: 'puis ' },
+      { type: 'delta', text: '[adresse retirée].', removed: 1 },
+      { type: 'card', cardId: 'f1', tool: 'flag_content_instruction' },
+      { type: 'tool_input', cardId: 'f1', input: { source: 'x [adresse retirée]' }, removed: 1 },
+      { type: 'question', text: 'Le lien [adresse retirée] ?', choices: ['Non'], removed: 1 },
+    ]);
+    const reply = v.items.find((it) => it.kind === 'reply');
+    const card = v.items.find((it) => it.kind === 'card');
+    const q = v.items.find((it) => it.kind === 'question');
+    expect(reply?.kind === 'reply' && reply.removed).toBe(2);
+    expect(card?.kind === 'card' && card.removed).toBe(1);
+    expect(q?.kind === 'question' && q.removed).toBe(1);
+  });
+  it('sans adresse retirée : aucun compteur', () => {
+    const v = run([{ type: 'delta', text: 'Bonjour.' }]);
+    expect(v.items[0]).not.toHaveProperty('removed');
+  });
+});
