@@ -118,6 +118,32 @@ Maquette : `docs/ux/maquettes/refonte/agent-01-confirmations/lien-inconnu.html`,
 - **Mode « Appliquer »** : la fenêtre s'ouvre quand même.
 - Focus sur Annuler, Échap = Annuler. axe vert, clair et sombre, 1 440 et 390 px.
 
+## 1 ter. Adresse retirée de ce que l'agent montre (décision UX du 15/12, code 03d37dab..811886d5)
+
+Le serveur retire toute adresse d'origine inconnue (même règle qu'au §1 bis) du texte que l'agent montre à la personne : réponse en flux, question de précision (`ask_user`), consigne signalée (`flag_content_instruction`).
+
+**Mention à la place de l'adresse** : « [adresse retirée] ». Le libellé est validé.
+- Les crochets sont la convention typographique française pour un ajout qui n'est pas de l'auteur : c'est exactement le cas.
+- « adresse » reprend le mot du §1 bis (« Cette adresse ne vient pas de votre message », « Copier l’adresse »). On ne dit pas « lien », car une adresse nue n'est pas un lien.
+- Dans un lien Markdown, le libellé reste devant : « Se connecter [adresse retirée] ».
+- Style : la mention s'affiche en texte atténué (`--fd-color-text-muted`), non cliquable. Si le client ne sait pas l'isoler, le texte brut suffit.
+
+**Explication** : oui, une ligne. Sans elle, la personne peut croire à une panne, ou demander à l'agent de remettre l'adresse, ce qu'il ne peut pas faire.
+- Note atténuée, **une seule fois** sous le message, la question ou la carte, dès qu'au moins une adresse a été retirée : « Adresse retirée par sécurité : elle ne vient ni de votre message ni des liens de la démo. Si vous en avez besoin, écrivez-la dans votre message. »
+- Icône Lucide `shield-alert` de 14 px devant la note, `aria-hidden`.
+- Le client a besoin d'un signal du serveur, par exemple un compteur d'adresses retirées pour le message. Le dev choisit le format.
+- Pas de toast, pas de fenêtre : ce n'est pas une action de la personne.
+
+**Textes EN (provisoires, D5)** :
+- “[address removed]”
+- “Address removed for safety: it doesn’t come from your message or from the demo’s links. If you need it, type it in your message.”
+
+**Recette** :
+- Texte d'étape piégé, et l'agent cite l'adresse dans sa réponse : « [adresse retirée] » et la note, une fois.
+- Deux adresses retirées dans le même message : deux mentions, une seule note.
+- La personne écrit ensuite l'adresse dans son message : l'agent peut la citer, sans mention ni note.
+- Adresse d'un domaine de capture : rien n'est retiré.
+
 ## 2. Mot de passe tapé par la personne
 
 - Le champ est le `PasswordInput` commun, **tel quel**, comme dans Partager › Accès (doc tech §1.4).
