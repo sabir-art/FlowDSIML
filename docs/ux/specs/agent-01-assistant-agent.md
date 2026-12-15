@@ -426,6 +426,8 @@ Le journal est la zone de conversation du panneau.
 | **Mention sous la réponse** | Sous chaque réponse, en 12 px atténué, icône `sparkles` : le **réglage choisi**, puis l'effort. Avec Auto : « Généré par IA · Auto · Équilibré » (EN « AI-generated · Auto · Balanced ») ; avec un modèle choisi : « Généré par IA · Claude Sonnet · Équilibré » (le nom de la Console, réponse du client à la question 4, 08/12). Jamais le modèle qu'Auto a retenu en coulisse. Sans effort (assistant actuel, avant l'agent) : « Généré par IA (Auto), à vérifier », comme en ligne. | — |
 | **Flux long** | La réponse s'écrit au fil de l'eau. **Pas de défilement forcé** : si la personne a remonté le journal, il ne saute pas en bas ; un bouton flottant « Nouveaux messages ↓ » apparaît. Les cartes ne changent pas de hauteur pendant l'écriture (place réservée). | « Nouveaux messages » |
 
+**Écran d'accueil du panneau (A3d, 15/12, retrait de l'ancien assistant)** : l'AgentPanel reprend à l'identique, sous l'orbe et avant le premier message, le bloc de l'ancien assistant : AiWrite (« Améliorer », « Raccourcir »… sur le texte de la bulle, recette INSPECTOR v1.1 du 01/12) et AiSpellAll (« Corriger toutes les bulles »), avec le même balisage, la même place et les mêmes textes.
+
 **Planche HD** (01/12) : `docs/ux/specs/agent-01-planche-hd/`. Elle part de la v6 de Fable (branche du chef, 6fa75129) et **fait foi** : la v6 corrigée sur 6 points (mention, noms de modèles, vouvoiement et libellés réels, confirmations C en fenêtre MODAL-01, génération de voix en C avec son coût, NUM-01). Le détail est dans `ecarts-v6.md`. Les 25 réactions de la v6 (déclencheur, durée, appel à l'orbe) sont la référence de mouvement.
 
 ---

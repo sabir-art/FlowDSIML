@@ -40,7 +40,8 @@ Maquette : `docs/ux/maquettes/refonte/l27-journal/`. Elle est injectée dans l'a
 ## 3. Filtres et période (COL-01, PAGE-01 : en 1re ligne, sous l'en-tête)
 
 - **Filtres** : composants `fd-filter` d'Analytics, à gauche.
-  - « Format » : Tous, PDF, HTML, SCORM, MP4, CSV.
+  - « Format » : Tous, PDF, HTML, SCORM, MP4, GIF, CSV.
+  - Pas de filtre « Démo » : la recherche « Démo ou membre » couvre ce besoin, avec la même logique que dans Équipe.
   - « Membre » : Tous, puis les membres et les clés d'accès, avec une recherche dans le menu au-delà de 8 entrées.
   - « Résultat » : Tous, Téléchargé, Refusé, Échec.
   - Un filtre actif prend le style `fd-filter--active` et n'affiche que sa valeur, comme dans Analytics.
@@ -60,8 +61,8 @@ Les lignes vont de la plus récente à la plus ancienne ; il n'y a pas de tri pa
 |---|---|
 | Date | « 15 déc. 2026 · 14 h 32 » : heure locale du navigateur, chiffres tabulaires, gris. Élément `<time datetime="…">` avec la date ISO complète. Infobulle : date longue avec le fuseau (« lundi 15 décembre 2026, 14:32:08 (UTC+1) »). |
 | Membre | Avatar et nom, avec « Vous » en gris pour soi. Clé d'API : icône `key-round` dans un rond gris, puis « Clé d’accès « {{nom}} » ». Membre parti : nom gardé, puis « Ancien membre » en gris. |
-| Démo | Nom en lien vers l'éditeur de la démo. Démo supprimée : « Démo supprimée » en italique gris, sans lien. Export du journal : « Journal des téléchargements », sans lien. |
-| Format | Pastille `stg-pill` : PDF, HTML, SCORM, MP4 ou CSV. |
+| Démo | Nom en lien vers l'éditeur de la démo, puis la version publiée en 12 px gris sur la ligne du dessous : « Version 12 ». Brouillon jamais publié : « Brouillon ». Démo supprimée : « Démo supprimée » en italique gris, sans lien. Export du journal : « Journal des téléchargements », sans lien. |
+| Format | Pastille `stg-pill` : PDF, HTML, SCORM, MP4, GIF ou CSV. Si le serveur a fabriqué le fichier, sa taille s'affiche à droite de la pastille, en 12 px gris : « 2,4 Mo » (format français, virgule décimale). |
 | Résultat | `fd-status-badge` : « Téléchargé » (success), « Refusé » (danger) ou « Échec » (attention), suivi d'un bouton `stg-info-btn` qui donne la raison (§6). Le texte porte le sens, la couleur ne fait que le doubler. |
 
 - **Pagination** : 50 lignes. En bas, un bouton fantôme « Afficher 50 de plus », puis « {{shown}} sur {{total}} » en 12 px gris. Le focus se place sur la première ligne ajoutée.
@@ -87,7 +88,7 @@ Les lignes vont de la plus récente à la plus ancienne ; il n'y a pas de tri pa
 ## 6. Ce qui est tracé, et le texte de chaque résultat
 
 Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle réussisse ou non :
-- exports PDF, HTML, SCORM et MP4 d'une démo, depuis l'app ou l'API (clé d'accès) ;
+- exports PDF, HTML, SCORM, MP4 et GIF d'une démo, depuis l'app ou l'API (clé d'accès) ;
 - export CSV de ce journal.
 
 | Résultat | Quand | Raison (infobulle et nom accessible du bouton d'info) |
@@ -97,7 +98,9 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
 | Refusé | Le rôle ou le dossier ne le permet pas (L27 §4.5). | « Ce membre n’a pas accès à cette démo. » |
 | Échec | Le serveur n'a pas pu fabriquer le fichier. | « Le fichier n’a pas pu être préparé. Rien n’a été téléchargé. » |
 
-- **Toujours** : la démo (identifiant et nom au moment de l'export), le format, le membre ou la clé, l'heure exacte et le résultat. Les lignes sont **en lecture seule**, même pour le propriétaire.
+- **Toujours** : la démo (identifiant et nom au moment de l'export), la version publiée, le format, le membre ou la clé, l'heure exacte et le résultat. Si le serveur a fabriqué le fichier, sa taille aussi.
+- **Origine** (`export_log`, retour du dev du 15/12) : « Serveur » quand le serveur a fabriqué le fichier, « Navigateur » quand le navigateur l'a fabriqué avec un ticket. On ne l'affiche pas dans le tableau, car c'est un détail technique pour le membre. Elle figure dans le CSV, et dans l'infobulle de la date : « … (UTC+1) · Fabriqué par le serveur » ou « … · Fabriqué dans le navigateur ».
+- **Refus et échecs** : `export_log` doit aussi enregistrer les demandes refusées par la règle ou par l'accès, et les échecs de fabrication. Sans ces lignes, le résultat « Refusé » et le filtre « Résultat » n'ont pas de données. Les lignes sont **en lecture seule**, même pour le propriétaire.
 - **Jamais** : l'adresse IP ou le navigateur. Ce n'est pas utile à la question « qui a exporté quoi », et Confidentialité limite déjà ce que l'espace mesure.
 - **Conservation** : 12 mois, puis suppression automatique. La phrase « Le journal garde 12 mois. » du résumé le dit.
 - **Côté membre qui exporte**, quand la règle est désactivée : rien ne change dans l'app, les menus restent désactivés (L27 §4.2). Le refus côté serveur ne se voit que si quelqu'un contourne l'interface : il reçoit le message d'erreur existant (`RULE_EXPORTS`).
@@ -125,6 +128,10 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
 | `downloads.key` | Clé d’accès « {{name}} » | Access key “{{name}}” |
 | `downloads.formerMember` | Ancien membre | Former member |
 | `downloads.deletedDemo` | Démo supprimée | Deleted demo |
+| `downloads.version` | Version {{n}} | Version {{n}} |
+| `downloads.draft` | Brouillon | Draft |
+| `downloads.origin.server` | Fabriqué par le serveur | Made by the server |
+| `downloads.origin.browser` | Fabriqué dans le navigateur | Made in the browser |
 | `downloads.result.ok` / `refused` / `failed` | Téléchargé / Refusé / Échec | Downloaded / Refused / Failed |
 | `downloads.why.rule` | Les exports sont désactivés dans Sécurité › Règles de partage. | Exports are turned off in Security › Sharing rules. |
 | `downloads.why.access` | Ce membre n’a pas accès à cette démo. | This member doesn’t have access to this demo. |
@@ -142,8 +149,9 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
 
 - **Typographie** : espace insécable avant « : » ; « 14 h 32 » avec des espaces insécables ; « 7 j » insécable.
 - **Dates** : en anglais, le format en-GB s'applique (spec `dates-en-gb.md`) : « 15 Dec 2026 · 14:32 ».
+- **Tailles** : « 840 Ko », « 2,4 Mo », « 1,1 Go » (EN « 840 KB », « 2.4 MB »).
 
-**Colonnes du CSV** : `date_iso`, `membre`, `email`, `cle_acces`, `demo`, `demo_id`, `format`, `resultat`, `raison`. Le fichier est en UTF-8 avec BOM, séparateur « ; » pour l'ouverture directe dans un tableur français. Son nom : `telechargements-{{espace}}-{{AAAA-MM-JJ}}.csv`.
+**Colonnes du CSV** : `date_iso`, `membre`, `email`, `cle_acces`, `demo`, `demo_id`, `version`, `format`, `taille_octets`, `origine` (serveur ou navigateur), `resultat`, `raison`. Le fichier est en UTF-8 avec BOM, séparateur « ; » pour l'ouverture directe dans un tableur français. Son nom : `telechargements-{{espace}}-{{AAAA-MM-JJ}}.csv`.
 
 ## 8. Questions au chef (avec la réponse que je recommande)
 
@@ -151,8 +159,7 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
    - Recommandation : non. La trace sert la sécurité et coûte peu. L'écran est disponible pour tous les plans, et les règles restent Enterprise.
 2. **Exports CSV des leads, des apprenants et d'Analytics** : les tracer aussi ?
    - Recommandation : oui en v2. Ce sont des données personnelles, et le format « CSV » est déjà prévu dans le filtre. La v1 se limite aux exports de démo et au journal lui-même, comme le demande la décision.
-3. **Conservation** : 12 mois.
-   - Recommandation : garder 12 mois, en cohérence avec la conservation des leads (365 jours, Confidentialité).
+3. **Conservation** : 12 mois, confirmé par le dev le 15/12 (`export_log`).
 
 ## 9. Accessibilité et recette
 
