@@ -188,26 +188,61 @@ function knownTarget(url: string, known: string[]): boolean {
   return isKnownUrl(/^www\./i.test(url) ? `https://${url}` : url, known);
 }
 
-/** Retire les adresses d'origine inconnue d'un texte montré à la personne ; `removed` : la mention qui les remplace. */
-export function scrubLinks(text: string, known: Iterable<string>, removed: string): string {
+/**
+ * Retire les adresses d'origine inconnue d'un texte montré à la personne ; `removed` : la mention qui les remplace.
+ * `count` : nombre d'adresses retirées (spec agent-01-confirmations.md §1 ter : le client affiche alors une note).
+ */
+export function scrubLinksCount(
+  text: string,
+  known: Iterable<string>,
+  removed: string,
+): { text: string; count: number } {
   const list = [...known];
-  const md = text.replace(SHOWN_MD_RE, (all, label: string, target: string) =>
-    knownTarget(target, list) ? all : `${label} ${removed}`,
-  );
-  return md.replace(SHOWN_URL_RE, (all: string) => {
+  let count = 0;
+  const md = text.replace(SHOWN_MD_RE, (all, label: string, target: string) => {
+    if (knownTarget(target, list)) return all;
+    count++;
+    return `${label} ${removed}`;
+  });
+  const out = md.replace(SHOWN_URL_RE, (all: string) => {
     const tail = TRAILING_RE.exec(all)?.[0] ?? '';
     const url = tail ? all.slice(0, -tail.length) : all;
-    return knownTarget(url, list) ? all : `${removed}${tail}`;
+    if (knownTarget(url, list)) return all;
+    count++;
+    return `${removed}${tail}`;
   });
+  return { text: out, count };
+}
+
+/** Retire les adresses d'origine inconnue d'un texte montré à la personne ; `removed` : la mention qui les remplace. */
+export function scrubLinks(text: string, known: Iterable<string>, removed: string): string {
+  return scrubLinksCount(text, known, removed).text;
+}
+
+/** Toutes les chaînes d'une entrée, nettoyées par `scrubLinks` (même forme) ; `count` : adresses retirées. */
+export function scrubDeepCount(
+  v: unknown,
+  known: Iterable<string>,
+  removed: string,
+): { value: unknown; count: number } {
+  let count = 0;
+  const walk = (x: unknown): unknown => {
+    if (typeof x === 'string') {
+      const r = scrubLinksCount(x, known, removed);
+      count += r.count;
+      return r.text;
+    }
+    if (Array.isArray(x)) return x.map(walk);
+    if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, walk(y)]));
+    return x;
+  };
+  const value = walk(v);
+  return { value, count };
 }
 
 /** Toutes les chaînes d'une entrée, nettoyées par `scrubLinks` (même forme). */
 export function scrubDeep(v: unknown, known: Iterable<string>, removed: string): unknown {
-  if (typeof v === 'string') return scrubLinks(v, known, removed);
-  if (Array.isArray(v)) return v.map((x) => scrubDeep(x, known, removed));
-  if (isObj(v))
-    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrubDeep(x, known, removed)]));
-  return v;
+  return scrubDeepCount(v, known, removed).value;
 }
 
 /** Au-delà, un morceau retenu est envoyé tel quel (nettoyé) : rien n'attend indéfiniment. */
@@ -242,18 +277,31 @@ export function linkScrubber(known: Iterable<string>, removed: string) {
     }
     return s.length - cut > HOLD_MAX ? s.length : cut;
   };
+  let count = 0;
+  const clean = (out: string) => {
+    if (!out) return '';
+    const r = scrubLinksCount(out, list, removed);
+    count += r.count;
+    return r.text;
+  };
   return {
     push(t: string): string {
       buf += t;
       const cut = safeEnd(buf);
       const out = buf.slice(0, cut);
       buf = buf.slice(cut);
-      return out ? scrubLinks(out, list, removed) : '';
+      return clean(out);
     },
     end(): string {
       const out = buf;
       buf = '';
-      return out ? scrubLinks(out, list, removed) : '';
+      return clean(out);
+    },
+    /** Adresses retirées depuis le dernier appel (puis remis à zéro) : le compteur joint au morceau envoyé. */
+    taken(): number {
+      const n = count;
+      count = 0;
+      return n;
     },
   };
 }

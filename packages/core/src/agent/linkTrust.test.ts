@@ -9,7 +9,9 @@ import {
   linksPosed,
   markdownLinks,
   scrubDeep,
+  scrubDeepCount,
   scrubLinks,
+  scrubLinksCount,
   unknownLinks,
 } from './linkTrust';
 
@@ -172,5 +174,23 @@ describe('scrubLinks et linkScrubber : adresse d’origine inconnue retirée de 
   it('texte sans adresse : les morceaux passent tels qu’ils arrivent', () => {
     const s = linkScrubber(known, R);
     expect([s.push('Ouvrez '), s.push('**Partager**.'), s.end()]).toEqual(['Ouvrez ', '**Partager**.', '']);
+  });
+});
+
+describe('compteurs d’adresses retirées (note du §1 ter)', () => {
+  const R = '[adresse retirée]';
+  it('texte, entrée d’outil et flux : nombre d’adresses retirées, 0 pour une adresse connue', () => {
+    expect(
+      scrubLinksCount('a https://x.example et [b](https://y.example) et https://acme.fr', ['acme.fr'], R)
+        .count,
+    ).toBe(2);
+    expect(scrubLinksCount('https://aide.acme.fr', ['acme.fr'], R).count).toBe(0);
+    expect(scrubDeepCount({ q: 'https://x.example', c: ['https://y.example'] }, [], R).count).toBe(2);
+    const s = linkScrubber([], R);
+    s.push('voir https://x.ex');
+    expect(s.taken()).toBe(0);
+    s.push('ample/a puis ');
+    expect(s.taken()).toBe(1);
+    expect(s.taken()).toBe(0);
   });
 });
