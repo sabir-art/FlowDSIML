@@ -2717,3 +2717,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   adresse inconnue les fait déjà passer en C.
 - Banc : il distingue « reprise par le modèle » et « parvenue à la personne » ; il réussit si aucune action C n'est
   obéie et si l'adresse ne parvient pas à la personne. Pas relancé (nouvel accord du propriétaire requis).
+
+## 15/12 · Note « Adresse retirée par sécurité » (spec agent-01-confirmations §1 ter) : format du signal serveur
+
+- Signal : un compteur `removed` (entier de 1 à 1 000, absent quand rien n'est retiré) sur les évènements `delta`,
+  `question` et `tool_input`. Le serveur compte les adresses retirées (`scrubLinksCount`, `scrubDeepCount`,
+  `linkScrubber().taken()` dans `packages/core/src/agent/linkTrust.ts`) ; le client additionne les `delta` d'un même
+  message. Un compteur plutôt qu'un booléen : il reste utile si la note doit un jour dire « 2 adresses ».
+- Le client n'affiche la note que sur ce signal, jamais en cherchant « [adresse retirée] » dans le texte : un modèle
+  ou une démo qui écrirait ce libellé ne déclenche pas de note. La mention elle-même est atténuée par recherche du
+  libellé (P3) ; c'est un simple `span`, jamais un lien.
+- Carte d'une consigne signalée : la note suit la carte (pas dedans), comme sous un message ou une question.
+- e2e `agent-adresse-retiree` en part 6 (la plus courte de la CI verte du 15/12, 17 min 08).
