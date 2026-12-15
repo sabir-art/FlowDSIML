@@ -153,13 +153,11 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
 
 **Colonnes du CSV** : `date_iso`, `membre`, `email`, `cle_acces`, `demo`, `demo_id`, `version`, `format`, `taille_octets`, `origine` (serveur ou navigateur), `resultat`, `raison`. Le fichier est en UTF-8 avec BOM, séparateur « ; » pour l'ouverture directe dans un tableur français. Son nom : `telechargements-{{espace}}-{{AAAA-MM-JJ}}.csv`.
 
-## 8. Questions au chef (avec la réponse que je recommande)
+## 8. Décisions du chef (15/12)
 
-1. **Plan** : le journal est-il réservé à Enterprise, comme les règles de partage ?
-   - Recommandation : non. La trace sert la sécurité et coûte peu. L'écran est disponible pour tous les plans, et les règles restent Enterprise.
-2. **Exports CSV des leads, des apprenants et d'Analytics** : les tracer aussi ?
-   - Recommandation : oui en v2. Ce sont des données personnelles, et le format « CSV » est déjà prévu dans le filtre. La v1 se limite aux exports de démo et au journal lui-même, comme le demande la décision.
-3. **Conservation** : 12 mois, confirmé par le dev le 15/12 (`export_log`).
+1. **Plan** : le journal est disponible pour **tous les plans**. Les règles de partage restent Enterprise.
+2. **Exports CSV des leads, des apprenants et d'Analytics** : ils seront tracés **en v2**. La v1 trace les exports de démo et l'export du journal lui-même.
+3. **Conservation** : **12 mois**, aussi confirmée par le dev (`export_log`).
 
 ## 9. Accessibilité et recette
 
