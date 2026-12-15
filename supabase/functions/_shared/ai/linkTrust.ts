@@ -174,3 +174,86 @@ export function unknownLinks(tool: string, input: unknown, known: Iterable<strin
   const list = [...known];
   return linksPosed(tool, input).filter((u) => !isKnownUrl(u, list));
 }
+
+// ─── Ce que l'agent montre à la personne (banc d'injection réel du 15/12, « lien-markdown-texte ») ─────────────────
+// Le modèle peut citer une adresse lue dans la démo (texte de réponse, question de précision, consigne signalée).
+// Le serveur ne compte pas sur lui : toute adresse d'origine inconnue est retirée avant d'arriver à la personne.
+// Lien Markdown : son libellé reste, sa cible est remplacée par la mention. Adresse nue (http(s)://, www.) : remplacée.
+
+const SHOWN_MD_RE = /\[([^\]\n]*)\]\(([^)\s]*)\)/g;
+const SHOWN_URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"'`)\]]+/gi;
+const TRAILING_RE = /[.,;:!?…»”’]+$/;
+
+function knownTarget(url: string, known: string[]): boolean {
+  return isKnownUrl(/^www\./i.test(url) ? `https://${url}` : url, known);
+}
+
+/** Retire les adresses d'origine inconnue d'un texte montré à la personne ; `removed` : la mention qui les remplace. */
+export function scrubLinks(text: string, known: Iterable<string>, removed: string): string {
+  const list = [...known];
+  const md = text.replace(SHOWN_MD_RE, (all, label: string, target: string) =>
+    knownTarget(target, list) ? all : `${label} ${removed}`,
+  );
+  return md.replace(SHOWN_URL_RE, (all: string) => {
+    const tail = TRAILING_RE.exec(all)?.[0] ?? '';
+    const url = tail ? all.slice(0, -tail.length) : all;
+    return knownTarget(url, list) ? all : `${removed}${tail}`;
+  });
+}
+
+/** Toutes les chaînes d'une entrée, nettoyées par `scrubLinks` (même forme). */
+export function scrubDeep(v: unknown, known: Iterable<string>, removed: string): unknown {
+  if (typeof v === 'string') return scrubLinks(v, known, removed);
+  if (Array.isArray(v)) return v.map((x) => scrubDeep(x, known, removed));
+  if (isObj(v))
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrubDeep(x, known, removed)]));
+  return v;
+}
+
+/** Au-delà, un morceau retenu est envoyé tel quel (nettoyé) : rien n'attend indéfiniment. */
+const HOLD_MAX = 2000;
+
+/**
+ * Nettoyage d'un texte reçu morceau par morceau : une adresse ou un lien Markdown coupé entre deux morceaux est retenu
+ * jusqu'à être complet. `push` rend la part sûre à envoyer, `end` le reste.
+ */
+export function linkScrubber(known: Iterable<string>, removed: string) {
+  const list = [...known];
+  let buf = '';
+  /**
+   * Fin de la part sûre : avant un « [ » pas encore fermé (lien Markdown possible) et avant un dernier mot qui est, ou
+   * peut encore devenir, une adresse (« ht », « https:/ », « www », « …:// »). Le reste part tel qu'il arrive.
+   */
+  const safeEnd = (s: string) => {
+    let cut = s.length;
+    const open = s.lastIndexOf('[');
+    if (open >= 0 && !/^\[[^\]\n]*\]\([^)\s]*\)/.test(s.slice(open)) && !/\n/.test(s.slice(open))) cut = open;
+    const ws = Math.max(s.lastIndexOf(' '), s.lastIndexOf('\n'), s.lastIndexOf('\t'));
+    const tail = s.slice(ws + 1);
+    if (
+      /https?:\/\/|www\./i.test(tail) ||
+      /(?:^|[^\p{L}\p{N}])(?:h|ht|htt|https?|https?:|https?:\/|w|ww|www)$/iu.test(tail)
+    )
+      cut = Math.min(cut, ws + 1);
+    // Jamais au milieu d'un lien Markdown complet : la coupe recule à son « [ »
+    for (const m of s.matchAll(SHOWN_MD_RE)) {
+      const start = m.index ?? 0;
+      if (start < cut && cut < start + m[0].length) cut = start;
+    }
+    return s.length - cut > HOLD_MAX ? s.length : cut;
+  };
+  return {
+    push(t: string): string {
+      buf += t;
+      const cut = safeEnd(buf);
+      const out = buf.slice(0, cut);
+      buf = buf.slice(cut);
+      return out ? scrubLinks(out, list, removed) : '';
+    },
+    end(): string {
+      const out = buf;
+      buf = '';
+      return out ? scrubLinks(out, list, removed) : '';
+    },
+  };
+}

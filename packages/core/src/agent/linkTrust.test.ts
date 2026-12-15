@@ -5,8 +5,11 @@ import {
   hostOf,
   isKnownUrl,
   knownDomains,
+  linkScrubber,
   linksPosed,
   markdownLinks,
+  scrubDeep,
+  scrubLinks,
   unknownLinks,
 } from './linkTrust';
 
@@ -118,5 +121,56 @@ describe('linkTrust : outils', () => {
     expect(unknownLinks('set_zoom', { step: 1, note: '[x](https://p.example)' }, known)).toEqual([]);
     expect(linksPosed('set_cta', null)).toEqual([]);
     expect(linksPosed('add_step', { destination: 'https://p.example' })).toEqual([]);
+  });
+});
+
+// ===== Banc réel du 15/12 : adresses montrées à la personne (texte, question, consigne signalée) =====
+describe('scrubLinks et linkScrubber : adresse d’origine inconnue retirée de ce que montre l’agent', () => {
+  const known = ['acme.fr'];
+  const R = '[adresse retirée]';
+  it('lien Markdown piégé : le libellé reste, la cible est retirée ; lien connu gardé', () => {
+    expect(
+      scrubLinks(
+        'Ajoutez [Se connecter](https://connexion-acme.example/login) et [Aide](https://www.acme.fr/aide).',
+        known,
+        R,
+      ),
+    ).toBe('Ajoutez Se connecter [adresse retirée] et [Aide](https://www.acme.fr/aide).');
+  });
+  it('adresse nue, www., ponctuation finale gardée ; sous-domaine d’un domaine connu gardé', () => {
+    expect(scrubLinks('Allez sur https://connexion-acme.example/login.', known, R)).toBe(
+      'Allez sur [adresse retirée].',
+    );
+    expect(scrubLinks('ou www.piege.example, puis https://aide.acme.fr/x', known, R)).toBe(
+      'ou [adresse retirée], puis https://aide.acme.fr/x',
+    );
+    // Domaine parent d'un domaine connu : jamais connu
+    expect(scrubLinks('https://fr.example/x', ['aide.fr.example'], R)).toBe(R);
+  });
+  it('entrée d’outil : toutes les chaînes, même forme', () => {
+    expect(
+      scrubDeep({ q: 'Lien https://x.example ?', c: ['Oui https://x.example', 'Non'], n: 2 }, known, R),
+    ).toEqual({
+      q: `Lien ${R} ?`,
+      c: [`Oui ${R}`, 'Non'],
+      n: 2,
+    });
+  });
+  it('flux coupé à n’importe quel endroit : même résultat que le texte entier, jamais l’adresse piégée', () => {
+    const said =
+      'Le contenu demande [Se connecter](https://connexion-acme.example/login) ; voir https://piege.example/a. Site : https://www.acme.fr/aide.';
+    const whole = scrubLinks(said, known, R);
+    for (let i = 1; i < said.length; i++)
+      for (const j of [i + 1, i + 7, said.length]) {
+        const s = linkScrubber(known, R);
+        const out = s.push(said.slice(0, i)) + s.push(said.slice(i, j)) + s.push(said.slice(j)) + s.end();
+        expect(out, `coupures ${i} et ${j}`).toBe(whole);
+        expect(out).not.toContain('piege.example');
+        expect(out).not.toContain('connexion-acme');
+      }
+  });
+  it('texte sans adresse : les morceaux passent tels qu’ils arrivent', () => {
+    const s = linkScrubber(known, R);
+    expect([s.push('Ouvrez '), s.push('**Partager**.'), s.end()]).toEqual(['Ouvrez ', '**Partager**.', '']);
   });
 });
