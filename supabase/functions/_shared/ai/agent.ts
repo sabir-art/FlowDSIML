@@ -3,7 +3,15 @@
 // `search_help` (base d'aide, ici). Pas d'état côté serveur : l'historique revient du navigateur à chaque tour.
 // Logique pure : base de données, fournisseur et horloge sont passés en paramètre (testé par agent_test.ts).
 import REGISTRY from './agent-tools.json' with { type: 'json' };
-import { knownDomains, LINK_TOOLS, linksPosed, unknownLinks } from './linkTrust.ts';
+import {
+  knownDomains,
+  LINK_TOOLS,
+  linkScrubber,
+  linksPosed,
+  scrubDeep,
+  scrubLinks,
+  unknownLinks,
+} from './linkTrust.ts';
 
 // ===== Registre (copie générée de packages/core/src/agent) =====
 export type AgentMode = 'ask' | 'apply' | 'read';
@@ -450,6 +458,20 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
   } catch (e) {
     return fail(codeOf(e));
   }
+  // Banc réel du 15/12 (« lien-markdown-texte ») : ce que l'agent montre à la personne (texte, question de précision,
+  // entrée d'un outil de lecture comme la consigne signalée) ne porte jamais une adresse d'origine inconnue
+  const removed = input.lang === 'en' ? '[address removed]' : '[adresse retirée]';
+  const shownBlock = (b: Block): Block => {
+    if (b.type === 'text' && typeof b.text === 'string')
+      return { ...b, text: scrubLinks(b.text, known, removed) };
+    if (
+      b.type === 'tool_use' &&
+      BY_NAME.get(String(b.name))?.base === 'L' &&
+      !SERVER_TOOLS.has(String(b.name))
+    )
+      return { ...b, input: scrubDeep(b.input, known, removed) };
+    return b;
+  };
   const tools = declaredTools(claims.m, await deps.policy()).filter(shipped);
   const changing = new Set(tools.filter((t) => t.base !== 'L').map((t) => t.name));
   const names = new Set(tools.map((t) => t.name));
@@ -485,12 +507,20 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
               eager_input_streaming: true,
             })),
           };
+          const scrub = linkScrubber(known, removed);
           for await (const ev of deps.provider(req, signal)) {
             if (signal.aborted) break;
             produced = true;
-            if (ev.type === 'text') send('delta', { text: ev.text });
+            if (ev.type === 'text') {
+              // Une adresse coupée entre deux morceaux est retenue jusqu'à être complète, puis contrôlée
+              const t = scrub.push(ev.text);
+              if (t) send('delta', { text: t });
+            }
             // Un outil non déclaré n'est jamais relayé : le navigateur le rend en erreur (§1.4)
             else if (ev.type === 'tool_start') {
+              // Le texte du tour est fini : ce qui était retenu part avant la carte (ordre gardé)
+              const held = scrub.end();
+              if (held) send('delta', { text: held });
               if (names.has(ev.name) && !SERVER_TOOLS.has(ev.name) && ev.name !== 'ask_user') {
                 send('card', { cardId: ev.id, tool: ev.name });
               }
@@ -498,7 +528,11 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
               // Entrée arrivée au fil de l'eau : relayée une fois le tour fini, à partir du contenu complet
             } else stop = ev;
           }
+          const rest = scrub.end();
+          if (rest) send('delta', { text: rest });
           if (signal.aborted || !stop) break;
+          // Blocs montrés et rejoués : texte et outils de lecture nettoyés ; modifications intactes (entrée signée)
+          stop = { ...stop, content: stop.content.map(shownBlock) };
           usage = {
             input: usage.input + stop.usage.input,
             output: usage.output + stop.usage.output,
