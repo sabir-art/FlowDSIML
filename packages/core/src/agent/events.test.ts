@@ -113,3 +113,15 @@ describe('AGENT-01 §5.1 bis : événements de l’agent', () => {
     ]);
   });
 });
+
+describe('AGENT-01 §1 ter : compteur d’adresses retirées', () => {
+  it('delta, question et entrée d’outil : absent ou entier de 1 à 1 000', () => {
+    expect(parseEvent('delta', { text: 'a', removed: 2 })).toEqual({ type: 'delta', text: 'a', removed: 2 });
+    expect(parseEvent('delta', { text: 'a', removed: 0 })).toBeNull();
+    expect(parseEvent('delta', { text: 'a', removed: 1.5 })).toBeNull();
+    expect(parseEvent('question', { text: 'q', removed: 'x' })).toBeNull();
+    expect(parseEvent('question', { text: 'q', removed: 1 })).not.toBeNull();
+    expect(parseEvent('tool_input', { cardId: 'c', input: {}, removed: 1001 })).toBeNull();
+    expect(parseEvent('tool_input', { cardId: 'c', input: {}, removed: 3 })).not.toBeNull();
+  });
+});

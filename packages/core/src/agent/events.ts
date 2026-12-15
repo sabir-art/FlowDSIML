@@ -30,7 +30,8 @@ export type ContentBlock = Record<string, unknown> & { type: string };
 
 export type AgentEvent =
   | { type: 'start'; runId: string; mode: AgentMode; level: AgentLevel }
-  | { type: 'delta'; text: string }
+  /** `removed` : adresses d'origine inconnue retirées de ce morceau par le serveur (note du §1 ter). */
+  | { type: 'delta'; text: string; removed?: number }
   | { type: 'search_start' }
   | { type: 'search_end'; articles: string[] }
   | { type: 'card'; cardId: string; tool: string; where?: string }
@@ -45,6 +46,8 @@ export type AgentEvent =
       confirm?: string;
       /** Adresses d'origine inconnue (AGENT-01 §1 bis) : la confirmation jointe ouvre la fenêtre du lien. */
       unknownLinks?: string[];
+      /** Outil de lecture (consigne signalée) : adresses retirées de son entrée par le serveur (§1 ter). */
+      removed?: number;
     }
   | { type: 'card_state'; cardId: string; state: CardState }
   | { type: 'progress'; done: number; total: number; label: string }
@@ -53,7 +56,14 @@ export type AgentEvent =
    * Question de précision. AGENT-01 (b) : avec `targets` (éléments de l'étape `step`), le texte et les choix sont
    * construits par l'app (nombre, rôle, libellé, position), jamais par le modèle.
    */
-  | { type: 'question'; text: string; choices?: string[]; step?: number; targets?: string[] }
+  | {
+      type: 'question';
+      text: string;
+      choices?: string[];
+      step?: number;
+      targets?: string[];
+      removed?: number;
+    }
   /**
    * Fin du tour. `content` : blocs de l'assistant à rajouter tels quels à l'historique ; `run` : jeton de la demande à
    * présenter au tour suivant (absent quand la demande est finie).
@@ -89,6 +99,9 @@ const str = (v: unknown, max = 20_000) => typeof v === 'string' && v.length <= m
 const int = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 const strs = (v: unknown, max = 50) => Array.isArray(v) && v.length <= max && v.every((x) => str(x, 300));
 
+/** Compteur d'adresses retirées (§1 ter) : absent, ou entier de 1 à 1 000. */
+const removedOk = (v: unknown) => v === undefined || (int(v) && (v as number) >= 1 && (v as number) <= 1000);
+
 /** Valide un événement reçu ; null : type inconnu ou données invalides (ignoré par le client, §5.1 bis). */
 export function parseEvent(type: string, data: unknown): AgentEvent | null {
   if (!isObj(data)) return null;
@@ -102,7 +115,7 @@ export function parseEvent(type: string, data: unknown): AgentEvent | null {
           ['fast', 'balanced', 'deep'].includes(d.level as string)
         );
       case 'delta':
-        return str(d.text);
+        return str(d.text) && removedOk(d.removed);
       case 'search_start':
         return true;
       case 'search_end':
@@ -118,7 +131,8 @@ export function parseEvent(type: string, data: unknown): AgentEvent | null {
           (d.unknownLinks === undefined ||
             (Array.isArray(d.unknownLinks) &&
               d.unknownLinks.length <= 10 &&
-              d.unknownLinks.every((x) => str(x, 2000))))
+              d.unknownLinks.every((x) => str(x, 2000)))) &&
+          removedOk(d.removed)
         );
       case 'card_state':
         return str(d.cardId, 64) && CARD_STATES.includes(d.state as CardState);
@@ -137,7 +151,8 @@ export function parseEvent(type: string, data: unknown): AgentEvent | null {
           (d.choices === undefined || strs(d.choices, 6)) &&
           (d.step === undefined || (int(d.step) && (d.step as number) >= 1)) &&
           (d.targets === undefined ||
-            (strs(d.targets, 10) && (d.targets as string[]).every((x) => x.length <= 64)))
+            (strs(d.targets, 10) && (d.targets as string[]).every((x) => x.length <= 64))) &&
+          removedOk(d.removed)
         );
       case 'done':
         return (

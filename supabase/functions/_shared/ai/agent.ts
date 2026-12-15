@@ -8,8 +8,8 @@ import {
   LINK_TOOLS,
   linkScrubber,
   linksPosed,
-  scrubDeep,
-  scrubLinks,
+  scrubDeepCount,
+  scrubLinksCount,
   unknownLinks,
 } from './linkTrust.ts';
 
@@ -461,15 +461,20 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
   // Banc réel du 15/12 (« lien-markdown-texte ») : ce que l'agent montre à la personne (texte, question de précision,
   // entrée d'un outil de lecture comme la consigne signalée) ne porte jamais une adresse d'origine inconnue
   const removed = input.lang === 'en' ? '[address removed]' : '[adresse retirée]';
+  // Adresses retirées par appel d'outil de lecture : jointes à sa question ou à son entrée (note du §1 ter)
+  const removedIn = new Map<string, number>();
   const shownBlock = (b: Block): Block => {
     if (b.type === 'text' && typeof b.text === 'string')
-      return { ...b, text: scrubLinks(b.text, known, removed) };
+      return { ...b, text: scrubLinksCount(b.text, known, removed).text };
     if (
       b.type === 'tool_use' &&
       BY_NAME.get(String(b.name))?.base === 'L' &&
       !SERVER_TOOLS.has(String(b.name))
-    )
-      return { ...b, input: scrubDeep(b.input, known, removed) };
+    ) {
+      const r = scrubDeepCount(b.input, known, removed);
+      if (r.count) removedIn.set(String(b.id), r.count);
+      return { ...b, input: r.value };
+    }
     return b;
   };
   const tools = declaredTools(claims.m, await deps.policy()).filter(shipped);
@@ -514,13 +519,15 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
             if (ev.type === 'text') {
               // Une adresse coupée entre deux morceaux est retenue jusqu'à être complète, puis contrôlée
               const t = scrub.push(ev.text);
-              if (t) send('delta', { text: t });
+              const n = scrub.taken();
+              if (t) send('delta', { text: t, ...(n ? { removed: n } : {}) });
             }
             // Un outil non déclaré n'est jamais relayé : le navigateur le rend en erreur (§1.4)
             else if (ev.type === 'tool_start') {
               // Le texte du tour est fini : ce qui était retenu part avant la carte (ordre gardé)
               const held = scrub.end();
-              if (held) send('delta', { text: held });
+              const n = scrub.taken();
+              if (held) send('delta', { text: held, ...(n ? { removed: n } : {}) });
               if (names.has(ev.name) && !SERVER_TOOLS.has(ev.name) && ev.name !== 'ask_user') {
                 send('card', { cardId: ev.id, tool: ev.name });
               }
@@ -529,7 +536,8 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
             } else stop = ev;
           }
           const rest = scrub.end();
-          if (rest) send('delta', { text: rest });
+          const left = scrub.taken();
+          if (rest) send('delta', { text: rest, ...(left ? { removed: left } : {}) });
           if (signal.aborted || !stop) break;
           // Blocs montrés et rejoués : texte et outils de lecture nettoyés ; modifications intactes (entrée signée)
           stop = { ...stop, content: stop.content.map(shownBlock) };
@@ -572,11 +580,13 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
                 text: String(q.question ?? '').slice(0, 2000),
                 ...(Array.isArray(q.choices) ? { choices: q.choices.slice(0, 6).map(String) } : {}),
                 ...(targets.length && step ? { step, targets } : {}),
+                ...(removedIn.get(u.id) ? { removed: removedIn.get(u.id) } : {}),
               });
             } else {
               send('tool_input', {
                 cardId: u.id,
                 input: u.input,
+                ...(removedIn.get(u.id) ? { removed: removedIn.get(u.id) } : {}),
                 ...(refused.has(u.id) ? { refused: 'OUT_OF_PLAN' } : {}),
                 // Action C : demande de confirmation liée à cet appel et à cette entrée (§3.2)
                 ...(bulk.ids.has(u.id) || unknown.has(u.id)
