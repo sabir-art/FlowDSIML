@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Clock, Eye, Gauge, Lock, Power, Shield, ShieldAlert, WifiOff } from 'lucide-react';
 import { noteTitleKey, type Note, type NoteIcon } from './agentNotes';
+import { Marked } from './AgentRemoved';
 
 const ICONS: Record<NoteIcon, typeof Clock> = {
   'wifi-off': WifiOff,
@@ -45,7 +46,11 @@ export function AgentNote({
       </span>
       <div className="ai-ag-nx">
         <b>{t(noteTitleKey(note), note.params)}</b>
-        {body && <p>{body}</p>}
+        {body && (
+          <p>
+            <Marked text={body} />
+          </p>
+        )}
         {actions.length > 0 && (
           <div className="ai-ag-na">
             {actions.map((a) => (
