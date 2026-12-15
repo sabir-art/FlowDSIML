@@ -68,6 +68,17 @@ Aucun n'est nécessaire au MVP. Ils seront à ajouter plus tard via `supabase se
 | `AGENT_RUN_SECRET` | assistant agent (AGENT-01, fonction `ai`) : **obligatoire** avant de l'activer. Valeur aléatoire d'au moins 16 caractères (32 conseillés). Sans elle, la tâche `agent` répond 503 et rien ne part vers un modèle. |
 | `AGENT_FAKE_PROVIDER` | `1` seulement pour une recette sans clé de modèle ; **jamais en production** |
 | `SMTP_*` | si une fonction envoie des emails elle-même (sinon, SMTP configuré dans Supabase Auth) |
+| `ACCESS_SIGNING_SECRET` | secret dédié à la signature des liens d'accès par e-mail et des clés de comptage du débit (`access-email`, `open-demo`, `open-center`). Facultatif : sans lui, ces fonctions utilisent la clé de service, comme avant. |
+| `ACCESS_SIGNING_LEGACY_UNTIL` | date de fin de la transition (ISO, ex. `2027-01-20T00:00:00Z`), à poser en même temps qu'`ACCESS_SIGNING_SECRET` |
+
+#### Poser le secret de signature dédié
+
+1. Générer sur votre ordinateur une valeur d'au moins 32 caractères (`openssl rand -base64 48`). Ne la collez jamais dans une conversation, un ticket ou le dépôt.
+2. Supabase › *Edge Functions › Secrets* : ajouter `ACCESS_SIGNING_SECRET` (la valeur) et `ACCESS_SIGNING_LEGACY_UNTIL` (date du jour + 8 jours, format ISO : un lien vit 7 jours, plus 1 jour de marge).
+3. Redéployer `access-email`, `open-demo` et `open-center`, ou attendre le prochain déploiement.
+4. Pendant la transition, les nouveaux liens sont signés avec le secret et les anciens restent acceptés. Après la date, seuls les nouveaux le sont. Laisser la date en place : sans elle, l'ancienne clé serait de nouveau acceptée.
+5. Effet ponctuel : les compteurs anti-abus par IP repartent de zéro.
+6. Ne jamais changer `ACCESS_SIGNING_SECRET` sans refaire cette marche.
 
 ## 3. Première mise en production (checklist)
 
