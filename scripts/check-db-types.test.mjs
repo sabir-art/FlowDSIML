@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compare, schemaNames, typesNames } from './check-db-types.mjs';
+import {
+  compare,
+  compareTypes,
+  schemaDetail,
+  schemaNames,
+  tsType,
+  typesDetail,
+  typesNames,
+} from './check-db-types.mjs';
 
 const TYPES = `export type Json = string | { [key: string]: Json | undefined } | Json[];
 
@@ -84,4 +92,91 @@ test('dérive inverse : database.ts garde une table, une colonne ou une fonction
   assert.ok(gaps.includes('table « demos » : colonne « title » absente de la base'));
   assert.ok(gaps.includes('fonction « now_utc » : dans database.ts, absente de la base'));
   assert.equal(gaps.length, 4);
+});
+
+// ===== Types des colonnes, Insert et arguments (garde étendue le 15/12) =====
+const TYPED = `export type Json = string | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      demos: {
+        Row: {
+          id: string;
+          n: number;
+          settings: NonNullable<Json>;
+          status: Database['public']['Enums']['demo_status'];
+          tags: string[];
+          title: string | null;
+        };
+        Insert: { id?: string; n: number; settings?: Json; status?: Database['public']['Enums']['demo_status']; tags?: string[]; title?: string | null };
+      };
+      events: { Row: { id: number }; Insert: { id?: never } };
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      ab_end: { Args: { p_keep?: string; p_test: string }; Returns: undefined };
+      demo_gate:
+        | { Args: { p_demo: string }; Returns: Json }
+        | { Args: { p_demo: string; p_email: string }; Returns: Json };
+      now_utc: { Args: never; Returns: string };
+    };
+    Enums: { demo_status: 'draft' | 'published' };
+  };
+};
+`;
+const DETAIL = [
+  ['table', 'demos', 'id', 'uuid', 'notnull', '', 'defaut'],
+  ['table', 'demos', 'n', 'integer', 'notnull', '', ''],
+  ['table', 'demos', 'settings', 'jsonb', 'notnull', '', 'defaut'],
+  ['table', 'demos', 'status', 'demo_status', 'notnull', 'demo_status', 'defaut'],
+  ['table', 'demos', 'tags', 'text[]', 'notnull', '', 'defaut'],
+  ['table', 'demos', 'title', 'text', 'null', '', ''],
+  ['table', 'events', 'id', 'bigint', 'notnull', '', 'jamais'],
+  ['overloads', 'ab_end', '1', '', '', '', ''],
+  ['overloads', 'demo_gate', '2', '', '', '', ''],
+  ['overloads', 'now_utc', '1', '', '', '', ''],
+  ['arg', 'ab_end', 'p_keep', 'uuid', 'defaut', '', ''],
+  ['arg', 'ab_end', 'p_test', 'uuid', '', '', ''],
+  ['arg', 'demo_gate', 'p_demo', 'uuid', '', '', ''],
+];
+
+test('types Postgres → TypeScript : chaînes, nombres, json, tableaux, énumérations, inconnus', () => {
+  assert.equal(tsType('timestamp with time zone'), 'string');
+  assert.equal(tsType('bigint'), 'number');
+  assert.equal(tsType('jsonb'), 'Json');
+  assert.equal(tsType('uuid[]'), 'string[]');
+  assert.equal(tsType('workspace_role', 'workspace_role'), "Database['public']['Enums']['workspace_role']");
+  assert.equal(tsType('regclass'), null);
+});
+
+test('types à jour : colonnes, Insert (facultatif, never) et arguments sans écart ; surcharges ignorées', () => {
+  assert.deepEqual(compareTypes(schemaDetail(tsv(DETAIL)), typesDetail(TYPED)), []);
+});
+
+test('erreurs écrites à la main : type, null, Insert, arguments', () => {
+  const src = TYPED.replace('n: number;\n          settings', 'n: string;\n          settings')
+    .replace('title: string | null;\n        };', 'title: string;\n        };')
+    .replace('n: number; settings', 'n?: number; settings')
+    .replace('p_keep?: string; p_test: string', 'p_keep: string; p_test: number');
+  assert.deepEqual(compareTypes(schemaDetail(tsv(DETAIL)), typesDetail(src)), [
+    'table « demos » : colonne « n » est « string », attendu « number » (integer, non nulle)',
+    'table « demos » : colonne « title » est « string », attendu « string | null » (text)',
+    'table « demos » : Insert « n » est obligatoire (« ? » en trop)',
+    'fonction « ab_end » : argument « p_keep » a une valeur par défaut (« ? » attendu)',
+    'fonction « ab_end » : argument « p_test » est « number », attendu « string » (uuid)',
+  ]);
+});
+
+test('argument ajouté ou retiré par une migration', () => {
+  const db = schemaDetail(
+    tsv([
+      ...DETAIL.filter((r) => r[2] !== 'p_keep'),
+      ['arg', 'ab_end', 'p_limit', 'integer', 'defaut', '', ''],
+    ]),
+  );
+  assert.deepEqual(compareTypes(db, typesDetail(TYPED)), [
+    'fonction « ab_end » : argument « p_limit » absent de database.ts',
+    'fonction « ab_end » : argument « p_keep » absent de la base',
+  ]);
 });
