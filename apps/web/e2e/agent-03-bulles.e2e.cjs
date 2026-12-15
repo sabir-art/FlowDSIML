@@ -128,7 +128,9 @@ const titles = (state, step) =>
     await page.getByRole('menu').waitFor({ state: 'hidden' });
     const panel = page.locator('[data-tool-panel="history"]');
     await panel.locator('.hi-run').first().waitFor();
-    for (const btn of await panel.getByRole('button', { name: /^Déplier/ }).all()) await btn.click();
+    // Un clic renomme « Déplier » en « Replier » : on déplie toujours le premier restant, jusqu'au dernier
+    const fold = panel.getByRole('button', { name: /^Déplier/ });
+    while ((await fold.count()) > 0) await fold.first().click();
     return panel;
   };
   const toastText = async (page, re) => {

@@ -119,7 +119,9 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
     const panel = page.locator('[data-tool-panel="history"]');
     await panel.locator('.hi-run').first().waitFor();
     // Les demandes repliées (jours passés) sont dépliées pour tout voir
-    for (const btn of await panel.getByRole('button', { name: /^Déplier/ }).all()) await btn.click();
+    // Un clic renomme « Déplier » en « Replier » : on déplie toujours le premier restant, jusqu'au dernier
+    const fold = panel.getByRole('button', { name: /^Déplier/ });
+    while ((await fold.count()) > 0) await fold.first().click();
     return panel;
   };
   const axe = async (page, sel, label) => {
