@@ -8109,6 +8109,10 @@
       "place": "{{v}} {{h}}",
       "placeCenter": "in the centre",
       "choice": "{{label}} · {{place}}"
+    },
+    "removed": {
+      "note": "Address removed for safety: it doesn’t come from your message or from the demo’s links. If you need it, type it in your message.",
+      "mark": "[address removed]"
     }
   },
   "history": {

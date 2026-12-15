@@ -8153,6 +8153,10 @@
       "place": "{{v}} {{h}}",
       "placeCenter": "au centre",
       "choice": "{{label}} · {{place}}"
+    },
+    "removed": {
+      "note": "Adresse retirée par sécurité : elle ne vient ni de votre message ni des liens de la démo. Si vous en avez besoin, écrivez-la dans votre message.",
+      "mark": "[adresse retirée]"
     }
   },
   "history": {
