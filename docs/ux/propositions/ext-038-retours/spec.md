@@ -145,3 +145,11 @@ Décision du chef : si la page rejouée redirige vers la connexion ou reste pres
 6. « Envoyer » : « Préparation… » s'affiche avant toute requête, puis « Envoi… n sur N ».
 7. Page qui demande une connexion : la bande s’affiche dans l’aperçu de l’éditeur, jamais dans le lecteur public ; elle annonce son texte (status).
 8. axe sans violation sur le popup, la barre et la page de vérification, en clair et en sombre.
+
+
+## Décisions du 16/12 (recette 0.3.9, `audit/recette-ext-039-2026-12-16/`)
+
+- r083 à 390 : cases empilées (ligne 1 icône, titre, compteur ; ligne 2 sous-titre ; ligne 3 « Pourquoi ? » et action). La pastille des contenus d'autres sites dit « Encadré ».
+- r077 : « Prête » seulement après la première page ; les suivantes montrent « Étape n capturée » avec « Annuler ».
+- r078 : autorisation de débogage seule (format mobile, taille) : second bouton « Pas maintenant », note « Chrome affiche un bandeau… ». La capture démarre dès l'accord de Chrome, même si le popup s'est fermé.
+- r079 : une saisie devient une étape en quittant le champ ; Entrée la garde pour la page suivante ; carte « Saisie « … » dans « … » ».
