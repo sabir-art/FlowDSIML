@@ -2765,3 +2765,29 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   nouveau texte).
 - Le ticket ne transporte pas la taille du fichier : elle n'est connue qu'à la fin, côté navigateur, donc sans
   garantie. Elle sera remplie par le serveur en (b).
+
+## 16/12 · A3d, option 1 (AGENT-01 §5, 8c2c5c49) : accueil de l'agent avec la rédaction assistée
+
+- `AgentWelcomeWrite.tsx` reprend le bloc de l'ancien assistant (AiWrite et AiSpellAll, même balisage). Le bouton
+  « Assistance IA » va dans le champ du composeur, après le bouclier (`.ai-as-tools`). Le bloc reste visible quand l'IA
+  est désactivée, comme avant : l'entrée explique elle-même pourquoi.
+- Composeur verrouillé (refus §5, §6) : seul le bouclier est grisé dans la zone des outils, plus toute la zone ;
+  « Assistance IA » garde son état. `agent-refus` lit le grisé sur le bouclier.
+- L'agent ne demande plus la liste des voix quand l'IA de l'espace est désactivée (aucune demande ne part, L30-09).
+- `assistance-ia` : quota de l'espace atteint, l'ancien assistant gardait le champ actif et ouvrait « Limite atteinte » ;
+  l'agent désactive le composeur avec « Quota de l’espace atteint » (agent-01-refus-erreurs.md §5). Le cas suit la
+  spec de l'agent ; « aucune donnée envoyée » reste vérifié.
+
+## 16/12 · L27 (a), suite : refus et échecs au journal (spec l27-journal-telechargements.md §6)
+
+- `export_begin` rend `{ok, id}` ou `{ok: false, code}` au lieu de lever une erreur : une erreur annulerait la ligne du
+  refus. Lignes « refusé » : règle de l'espace (`rule`) et membre sans accès au dossier (`access`). Pas de ligne pour
+  une personne hors de l'espace (on n'écrit pas dans le journal d'un autre espace), ni pour une démo non publiée, ni au
+  plafond horaire (les refus comptent dans le plafond).
+- `export_failed(id)` : le navigateur n'a pas pu fabriquer le fichier, ou la personne a annulé : la ligne passe en
+  « Échec ». Seulement par l'auteur du ticket, dans l'heure, une fois.
+- Colonnes ajoutées pour l'écran (c) : nom et numéro de version de la démo au moment de l'export, clé d'accès (pour
+  l'API, partie b), résultat et raison ; format `csv` pour l'export du journal lui-même.
+- SCORM et hors ligne : le ticket est demandé avant de lire la démo ; une démo non publiée garde son erreur
+  « non publiée ».
+
