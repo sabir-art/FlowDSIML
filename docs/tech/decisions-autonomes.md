@@ -2812,6 +2812,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   pas de « Réessayer », phrase en alerte). La fenêtre de la version accessible n'a pas de choix d'étapes (il n'existe
   que pour le GIF) : phrase coupée comme la spec le prévoit sans l'option correspondante, « … Exportez-la sans les
   captures. », et le focus revient sur l'interrupteur « Captures d'écran » au lieu de « Étapes incluses ». Écart
-  signalé à l'UX.
+  validé par l'UX (spec L29 §3.6 alignée).
 - Le faux Supabase des e2e importe la logique de la fonction (`supabase/functions/exports/lib.ts`, types retirés par
   Node 22) : l'e2e teste le même code que la production, avec le vrai rendu.
