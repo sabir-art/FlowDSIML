@@ -623,6 +623,9 @@ jobs:
       - name: Erreurs de chargement (ERR-01 lot 2, Utilisation, Apprenants, éditeur à 390 px, conseil du webhook ; 1 440 et 390 px)
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/erreurs-chargement-2.e2e.cjs && WIDTH=390 node e2e/erreurs-chargement-2.e2e.cjs
+      - name: Recadrage réel à la publication (image découpée ; lecteur, version accessible et SCORM sans second recadrage)
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/recadrage-publie.e2e.cjs
       - name: Dates en anglais britannique (en-GB, interface en anglais avec navigateur en-US, contre-épreuve en français)
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/dates-en-gb.e2e.cjs
