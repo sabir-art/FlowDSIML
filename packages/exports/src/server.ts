@@ -7,3 +7,5 @@ export { parseManifest } from '@flowdsiml/manifest';
 export { stepsFromManifest, fileName, demoLang, type ExportDemo } from './model';
 export { renderAccessibleHtml } from './accessible';
 export { imsManifest, indexHtml, packageJs, scormFileName, type ScormOptions } from './scorm';
+// Zip en flux du paquet SCORM (fflate, MIT) : même bibliothèque que l'app
+export { Zip, ZipDeflate, ZipPassThrough, strToU8 } from 'fflate';

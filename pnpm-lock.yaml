@@ -273,6 +273,9 @@ importers:
       '@flowdsiml/player-core':
         specifier: workspace:*
         version: link:../player-core
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
       gifenc:
         specifier: 1.0.3
         version: 1.0.3

@@ -1,0 +1,248 @@
+// L27 (b) : paquet SCORM d'une démo publiée, fabriqué par le serveur. Le zip est écrit en flux, fichier par fichier :
+// la mémoire reste à la taille du plus gros fichier, ce qui garde le plafond de 500 Mo de la spec L16 §4 malgré la
+// mémoire limitée d'une fonction Edge. Contenu identique au paquet que l'app assemblait : lecteur hors ligne
+// (offline.gen.js), manifeste publié, captures et voix de la version publiée, manifeste IMS.
+import {
+  imsManifest,
+  indexHtml,
+  packageJs,
+  parseManifest,
+  scormFileName,
+  strToU8,
+  Zip,
+  ZipDeflate,
+  ZipPassThrough,
+} from '../_shared/exports/exports.gen.js';
+import { css as offlineCss, js as offlineJs } from '../_shared/exports/offline.gen.js';
+import { attachment, jsonResult, refusal, UUID, type Deps, type Result } from './lib.ts';
+
+// ===== Contrat =====
+
+/** Plafond du paquet (spec L16 §4). */
+export const MAX_PACKAGE_BYTES = 500 * 1024 * 1024;
+
+export interface ScormOptions {
+  version: '1.2' | '2004';
+  pass: { kind: 'steps' } | { kind: 'quiz'; min: number };
+  stats: boolean;
+}
+
+/** Options valides (version, critère de réussite, statistiques), sinon null. */
+export function readScormOptions(v: unknown): ScormOptions | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  if (o.version !== '1.2' && o.version !== '2004') return null;
+  if (typeof o.stats !== 'boolean') return null;
+  const p = o.pass as Record<string, unknown> | null;
+  if (!p || typeof p !== 'object') return null;
+  if (p.kind === 'steps') return { version: o.version, pass: { kind: 'steps' }, stats: o.stats };
+  const min = p.min;
+  if (p.kind !== 'quiz' || typeof min !== 'number' || !Number.isInteger(min) || min < 0 || min > 100)
+    return null;
+  return { version: o.version, pass: { kind: 'quiz', min }, stats: o.stats };
+}
+
+// ===== Fichiers de la version publiée =====
+
+/** Chemin relatif sûr dans le dossier de la démo : ni adresse, ni « .. », ni chemin absolu. */
+export function safePath(p: string): boolean {
+  return (
+    p.length > 0 &&
+    p.length <= 300 &&
+    !/^(https?:|data:|blob:)/.test(p) &&
+    !p.startsWith('/') &&
+    !p.includes('\\') &&
+    !p.split('/').some((s) => s === '..' || s === '.' || s === '')
+  );
+}
+
+/** Capture lisible : non vide et de type PNG, JPEG, GIF ou WebP d'après ses premiers octets. */
+export function isImage(b: Uint8Array): boolean {
+  const at = (i: number, ...v: number[]) => v.every((x, k) => b[i + k] === x);
+  return (
+    b.length > 12 &&
+    (at(0, 0x89, 0x50, 0x4e, 0x47) ||
+      at(0, 0xff, 0xd8, 0xff) ||
+      at(0, 0x47, 0x49, 0x46, 0x38) ||
+      (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)))
+  );
+}
+
+interface Media {
+  path: string;
+  /** Capture : première étape qui l'utilise (cause affichée si elle est illisible) ; voix : null. */
+  step: { n: number; id: string } | null;
+}
+
+type ManifestStep = {
+  id: string;
+  image?: { url?: string } | null;
+  beforeAfter?: { before: { url?: string } } | null;
+  voice?: { src?: string } | null;
+};
+
+/** Captures (dont la capture « Avant », L17) puis voix off (L28 035), sans doublon, dans l'ordre des étapes. */
+export function mediaOf(steps: ManifestStep[]): Media[] {
+  const seen = new Set<string>();
+  const out: Media[] = [];
+  steps.forEach((s, i) => {
+    for (const u of [s.image?.url, s.beforeAfter?.before.url])
+      if (u && safePath(u) && !seen.has(u)) {
+        seen.add(u);
+        out.push({ path: u, step: { n: i + 1, id: s.id } });
+      }
+  });
+  for (const s of steps) {
+    const u = s.voice?.src;
+    if (u && safePath(u) && !seen.has(u)) {
+      seen.add(u);
+      out.push({ path: u, step: null });
+    }
+  }
+  return out;
+}
+
+class Failure extends Error {
+  constructor(
+    readonly status: number,
+    readonly body: Record<string, unknown>,
+  ) {
+    super(String(body.error));
+  }
+}
+
+// ===== Fabrication =====
+
+/**
+ * POST { demo, format: 'scorm', options } : paquet SCORM de la version publiée, en flux.
+ * Avant le premier octet : refus du ticket (403, 409, 429), capture absente (422 IMAGE avec l'étape), paquet trop
+ * lourd (413 TOO_BIG), autre échec (500 FAILED) ; la ligne du journal passe alors en « Échec ».
+ * Pendant le flux : une capture illisible ou un fichier manquant coupe le flux (le client voit une erreur réseau) et
+ * la ligne passe en « Échec » ; à la fin, elle est notée « serveur » avec la taille réelle.
+ */
+export async function exportScorm(
+  body: Record<string, unknown>,
+  deps: Deps,
+  trackUrl: string,
+): Promise<Result> {
+  const demo = String(body.demo ?? '');
+  const opts = readScormOptions(body.options);
+  if (!UUID.test(demo) || body.format !== 'scorm' || !opts) return jsonResult(400, { error: 'BAD_REQUEST' });
+
+  const t = await deps.ticket(demo, 'scorm');
+  if (!t.ok) return refusal(t);
+
+  // ----- Contrôles avant le flux -----
+  let plan: {
+    name: string;
+    texts: Array<[string, Uint8Array]>;
+    media: Media[];
+    estimate: number;
+    number: number;
+  };
+  let versionId: string;
+  try {
+    const pub = await deps.published(demo);
+    if (!pub) throw new Failure(500, { error: 'FAILED' });
+    versionId = pub.versionId;
+    // Manifeste tel que publié (flous déjà incrustés dans les captures, variables par défaut)
+    const json = await deps.asset(demo, `v${pub.number}.json`);
+    if (!json) throw new Failure(500, { error: 'FAILED' });
+    const manifest = parseManifest(JSON.parse(new TextDecoder().decode(json)));
+    const title = manifest.title || pub.title;
+    const media = mediaOf(manifest.steps as ManifestStep[]);
+    let estimate = 0;
+    for (const m of media) {
+      const n = await deps.size(demo, m.path);
+      if (n === null || n === 0)
+        throw m.step
+          ? new Failure(422, { error: 'IMAGE', step: m.step.n, stepId: m.step.id })
+          : new Failure(500, { error: 'FAILED' });
+      estimate += n;
+      if (estimate > MAX_PACKAGE_BYTES) throw new Failure(413, { error: 'TOO_BIG' });
+    }
+    const images = media.filter((m) => m.step).map((m) => m.path);
+    const texts: Array<[string, Uint8Array]> = [
+      ['index.html', strToU8(indexHtml(title, manifest.locale))],
+      ['package.js', strToU8(packageJs(manifest, opts, trackUrl))],
+      ['tutoclick.js', strToU8(offlineJs)],
+      ['tutoclick.css', strToU8(offlineCss)],
+      [
+        'imsmanifest.xml',
+        strToU8(
+          imsManifest(opts.version, {
+            id: demo,
+            title,
+            files: ['index.html', 'package.js', 'tutoclick.js', 'tutoclick.css', ...images],
+            mastery: opts.pass.kind === 'quiz' ? opts.pass.min : null,
+          }),
+        ),
+      ],
+    ];
+    for (const [, b] of texts) estimate += b.length;
+    plan = { name: scormFileName(title, opts.version), texts, media, estimate, number: pub.number };
+  } catch (e) {
+    await deps.failed(t.id);
+    return e instanceof Failure ? jsonResult(e.status, e.body) : jsonResult(500, { error: 'FAILED' });
+  }
+
+  // ----- Flux du zip -----
+  let sent = 0;
+  let next = 0;
+  let closed = false;
+  const zip = new Zip();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      zip.ondata = (err: Error | null, chunk: Uint8Array, final: boolean) => {
+        if (err) return controller.error(err);
+        sent += chunk.length;
+        controller.enqueue(chunk);
+        if (final) closed = true;
+      };
+      // Textes compressés ; captures et voix déjà compressées, stockées telles quelles
+      for (const [name, bytes] of plan.texts) {
+        const f = new ZipDeflate(name, { level: 6 });
+        zip.add(f);
+        f.push(bytes, true);
+      }
+    },
+    async pull(controller) {
+      try {
+        const m = plan.media[next++];
+        if (m) {
+          const bytes = await deps.asset(demo, m.path);
+          if (!bytes || bytes.length === 0 || (m.step && !isImage(bytes))) throw new Error('MEDIA');
+          if (sent + bytes.length > MAX_PACKAGE_BYTES) throw new Error('TOO_BIG');
+          const f = new ZipPassThrough(m.path);
+          zip.add(f);
+          f.push(bytes, true);
+          return;
+        }
+        zip.end();
+        if (!closed) throw new Error('ZIP');
+        await deps.done(t.id, sent);
+        controller.close();
+      } catch (e) {
+        await deps.failed(t.id);
+        controller.error(e);
+      }
+    },
+    async cancel() {
+      // Téléchargement interrompu par le client : aucun paquet livré
+      await deps.failed(t.id);
+    },
+  });
+  return {
+    status: 200,
+    body: stream,
+    headers: {
+      'content-type': 'application/zip',
+      'content-disposition': attachment(plan.name),
+      'cache-control': 'no-store',
+      'x-export-id': t.id,
+      'x-export-size': String(plan.estimate),
+      'x-export-version': String(plan.number),
+      'x-export-version-id': versionId,
+    },
+  };
+}

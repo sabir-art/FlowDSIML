@@ -28,6 +28,7 @@
     "@flowdsiml/core": "workspace:*",
     "@flowdsiml/manifest": "workspace:*",
     "@flowdsiml/player-core": "workspace:*",
+    "fflate": "^0.8.3",
     "gifenc": "1.0.3",
     "mp4-muxer": "5.2.2",
     "pdfkit": "0.17.2"

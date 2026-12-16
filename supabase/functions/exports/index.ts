@@ -1,13 +1,17 @@
-// Edge Function `exports` (L27 b) : fabrique par le serveur la version accessible (HTML) d'une démo publiée.
-//  * POST { demo, format: 'html', images, text, texts }, avec le jeton du membre.
+// Edge Function `exports` (L27 b) : fabrique par le serveur la version accessible (HTML) ou le paquet SCORM d'une démo
+// publiée.
+//  * POST { demo, format: 'html', images, text, texts } ou { demo, format: 'scorm', options }, avec le jeton du membre.
 //  * Le ticket export_begin est demandé AU NOM DU MEMBRE (règle « Téléchargement des exports », accès au dossier,
 //    publication, plafond, journal). La clé de service ne sert qu'ensuite, pour lire la version publiée et ses
 //    captures, puis pour noter la ligne du journal (origine « serveur », taille, ou « Échec »).
-//  * Le fichier est rendu dans la réponse ; rien n'est stocké.
+//  * Le fichier est rendu dans la réponse (le paquet SCORM en flux) ; rien n'est stocké.
 // JWT vérifié par la plateforme (config.toml : verify_jwt = true).
 import { serverClient, userClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { exportHtml, type Deps, type Ticket } from './lib.ts';
+import { exportScorm } from './scorm.ts';
+
+const TRACK_URL = `${(Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '')}/functions/v1/track`;
 
 const admin = serverClient();
 
@@ -33,6 +37,7 @@ function deps(authorization: string): Deps {
       if (v.error || !v.data) return null;
       return {
         title: d.title,
+        versionId: d.current_version_id,
         workspace: ws.data?.name ?? '',
         number: v.data.number ?? 1,
         manifest: v.data.manifest,
@@ -42,6 +47,11 @@ function deps(authorization: string): Deps {
       const { data, error } = await admin.storage.from('published').download(`${demo}/${path}`);
       if (error || !data) return null;
       return new Uint8Array(await data.arrayBuffer());
+    },
+    async size(demo, path) {
+      const { data, error } = await admin.storage.from('published').info(`${demo}/${path}`);
+      if (error || !data) return null;
+      return typeof data.size === 'number' ? data.size : null;
     },
     async done(id, size) {
       await admin.from('export_log').update({ origin: 'server', size_bytes: size }).eq('id', id);
@@ -74,12 +84,16 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'content-type': 'application/json' },
     });
   }
-  const r = await exportHtml(body, deps(authorization));
+  const r =
+    body.format === 'scorm'
+      ? await exportScorm(body, deps(authorization), TRACK_URL)
+      : await exportHtml(body, deps(authorization));
   return new Response(r.body, {
     status: r.status,
     headers: {
       ...corsHeaders,
-      'access-control-expose-headers': 'content-disposition, x-export-id',
+      'access-control-expose-headers':
+        'content-disposition, x-export-id, x-export-size, x-export-version, x-export-version-id',
       ...r.headers,
     },
   });
