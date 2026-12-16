@@ -83,6 +83,8 @@
   position: relative;
   display: inline-grid;
   place-items: center;
+  /* Garde ses 32 px à côté d'« Assistance IA » (AGENT-01 §5) : jamais comprimé par la ligne du composeur */
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   padding: 0;
