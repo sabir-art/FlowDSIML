@@ -1,7 +1,8 @@
 /**
  * D5 et D22 (16/12) : l'extension est en français seul. Navigateur réglé en anglais (en-US, langue et
  * paramètres régionaux) : le popup, la vérification des captures et la vérification HTML s'affichent en
- * français, avec `lang="fr"`, et aucun texte anglais connu n'apparaît.
+ * français, avec `lang="fr"`, et aucun texte anglais connu n'apparaît. L'avertissement de la revue liste les données
+ * non floutées en français (« A, B et C »), sans virgule d'Oxford.
  * Usage : extension construite pour les tests et faux Supabase lancé (voir capture.e2e.cjs).
  */
 const { chromium } = require('playwright');
@@ -63,6 +64,44 @@ const flat = (s) => (s ?? '').replace(/[\s  ]+/g, ' ').trim();
   ok(
     !/Check before sending/.test(html) && !/Check before sending/.test(await page.title()),
     'vérification HTML : aucun texte anglais',
+  );
+
+  // Liste de l'avertissement de la revue (dette du 10/12) : Intl.ListFormat sur la langue de la page, toujours le
+  // français, donc « A, B et C », sans virgule d'Oxford (avant : « A, B, and C » avec un navigateur en anglais)
+  const site = await ctx.newPage();
+  await site.goto('http://localhost:54400/page');
+  await page.goto(`chrome-extension://${extId}/popup.html`);
+  await page.fill('#email', 'a@b.c');
+  await page.fill('#password', 'x');
+  await page.click('button[form=login]');
+  await page.waitForSelector('#setup:not([hidden])');
+  const tabId = await page.evaluate(
+    async () => (await chrome.tabs.query({ url: 'http://localhost:54400/*' }))[0].id,
+  );
+  await page.evaluate(
+    (tabId) =>
+      chrome.runtime.sendMessage({
+        type: 'fd:start',
+        workspaceId: '11111111-1111-1111-1111-111111111111',
+        title: 'Liste',
+        tabId,
+      }),
+    tabId,
+  );
+  await site.bringToFront();
+  await site.waitForTimeout(1500);
+  await site.click('#go');
+  await site.waitForTimeout(2000);
+  const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'));
+  await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+  const review = await reviewP;
+  await review.waitForSelector('.rv-row');
+  for (const t of ['phone', 'email', 'nir'])
+    await review.locator(`.rv-row[data-type="${t}"] .rv-switch`).first().click();
+  const warn = flat(await review.textContent('#warning'));
+  ok(
+    /\S, [^,]+ et /.test(warn) && !/, et |, and |\band\b/.test(warn),
+    `revue : liste française sans virgule d’Oxford (${warn})`,
   );
 
   await ctx.close();
