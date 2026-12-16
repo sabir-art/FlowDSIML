@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
     headers: {
       ...corsHeaders,
       'access-control-expose-headers':
-        'content-disposition, x-export-id, x-export-size, x-export-images, x-export-version, x-export-version-id',
+        'content-disposition, x-export-id, x-export-images, x-export-images-size, x-export-version, x-export-version-id',
       ...r.headers,
     },
   });

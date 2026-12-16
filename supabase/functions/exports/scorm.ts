@@ -137,7 +137,8 @@ export async function exportScorm(
     name: string;
     texts: Array<[string, Uint8Array]>;
     media: Media[];
-    estimate: number;
+    /** Octets des captures, écrites en premier : l'app en tire « Captures n sur N ». */
+    imagesBytes: number;
     number: number;
   };
   let versionId: string;
@@ -152,6 +153,7 @@ export async function exportScorm(
     const title = manifest.title || pub.title;
     const media = mediaOf(manifest.steps as ManifestStep[]);
     let estimate = 0;
+    let imagesBytes = 0;
     for (const m of media) {
       const n = await deps.size(demo, m.path);
       if (n === null || n === 0)
@@ -159,6 +161,7 @@ export async function exportScorm(
           ? new Failure(422, { error: 'IMAGE', step: m.step.n, stepId: m.step.id })
           : new Failure(500, { error: 'FAILED' });
       estimate += n;
+      if (m.step) imagesBytes += n;
       if (estimate > MAX_PACKAGE_BYTES) throw new Failure(413, { error: 'TOO_BIG' });
     }
     const images = media.filter((m) => m.step).map((m) => m.path);
@@ -179,8 +182,7 @@ export async function exportScorm(
         ),
       ],
     ];
-    for (const [, b] of texts) estimate += b.length;
-    plan = { name: scormFileName(title, opts.version), texts, media, estimate, number: pub.number };
+    plan = { name: scormFileName(title, opts.version), texts, media, imagesBytes, number: pub.number };
   } catch (e) {
     await deps.failed(t.id);
     return e instanceof Failure ? jsonResult(e.status, e.body) : jsonResult(500, { error: 'FAILED' });
@@ -190,23 +192,26 @@ export async function exportScorm(
   let sent = 0;
   let next = 0;
   let closed = false;
+  /** Fin du flux (livré, en échec ou interrompu) : la ligne du journal n'est notée qu'une fois. */
+  let settled = false;
+  const fail = async () => {
+    if (settled) return;
+    settled = true;
+    await deps.failed(t.id);
+  };
   const zip = new Zip();
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       zip.ondata = (err: Error | null, chunk: Uint8Array, final: boolean) => {
+        if (settled) return;
         if (err) return controller.error(err);
         sent += chunk.length;
         controller.enqueue(chunk);
         if (final) closed = true;
       };
-      // Textes compressés ; captures et voix déjà compressées, stockées telles quelles
-      for (const [name, bytes] of plan.texts) {
-        const f = new ZipDeflate(name, { level: 6 });
-        zip.add(f);
-        f.push(bytes, true);
-      }
     },
     async pull(controller) {
+      if (settled) return;
       try {
         const m = plan.media[next++];
         if (m) {
@@ -218,18 +223,27 @@ export async function exportScorm(
           f.push(bytes, true);
           return;
         }
+        // Après les captures et les voix (stockées telles quelles) : textes compressés, dont le lecteur
+        for (const [name, bytes] of plan.texts) {
+          const f = new ZipDeflate(name, { level: 6 });
+          zip.add(f);
+          f.push(bytes, true);
+        }
         zip.end();
         if (!closed) throw new Error('ZIP');
+        if (settled) return;
+        settled = true;
         await deps.done(t.id, sent);
         controller.close();
       } catch (e) {
-        await deps.failed(t.id);
+        if (settled) return;
+        await fail();
         controller.error(e);
       }
     },
     async cancel() {
       // Téléchargement interrompu par le client : aucun paquet livré
-      await deps.failed(t.id);
+      await fail();
     },
   });
   return {
@@ -240,9 +254,9 @@ export async function exportScorm(
       'content-disposition': attachment(plan.name),
       'cache-control': 'no-store',
       'x-export-id': t.id,
-      'x-export-size': String(plan.estimate),
-      // Nombre de captures : l'app affiche « Captures n sur N » d'après la part du flux reçue
+      // Captures écrites en premier : l'app affiche « Captures n sur N » d'après les octets reçus
       'x-export-images': String(plan.media.filter((m) => m.step).length),
+      'x-export-images-size': String(plan.imagesBytes),
       'x-export-version': String(plan.number),
       'x-export-version-id': versionId,
     },
