@@ -10,7 +10,7 @@ import { zipSync, strToU8, type Zippable } from 'fflate';
 import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
 import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
-import { exportTicket } from '../export/exportTicket';
+import { exportFailed, exportTicket } from '../export/exportTicket';
 
 /** Plafond d'une archive (spec §8). */
 export const MAX_OFFLINE_BYTES = 300 * 1024 * 1024;
@@ -193,10 +193,32 @@ export interface OfflineBuild {
 }
 
 /**
+ * L27 (a) : ticket du serveur d'abord (règle de l'espace, accès, journal des exports) : sans lui, rien n'est fabriqué ;
+ * un échec ou une annulation ensuite passe la ligne du journal en « Échec ».
+ */
+export async function buildOfflinePackage(
+  demoId: string,
+  onProgress?: (done: number, total: number) => void,
+  signal?: AbortSignal,
+): Promise<OfflineBuild> {
+  const ticket = await exportTicket(demoId, 'offline').catch((e: unknown) => {
+    throw new OfflineBuildError(
+      e instanceof Error && /NOT_PUBLISHED/.test(e.message) ? 'UNPUBLISHED' : 'SERVER',
+    );
+  });
+  try {
+    return await buildOfflinePackageNow(demoId, onProgress, signal);
+  } catch (e) {
+    exportFailed(ticket);
+    throw e;
+  }
+}
+
+/**
  * Assemble l'archive de la version publiée. `onProgress` : ressources traitées / total (avancement réel).
  * `signal` : « Annuler ».
  */
-export async function buildOfflinePackage(
+async function buildOfflinePackageNow(
   demoId: string,
   onProgress?: (done: number, total: number) => void,
   signal?: AbortSignal,
@@ -206,10 +228,6 @@ export async function buildOfflinePackage(
   };
   const { title, number, manifest: published } = await loadPublished(demoId, signal);
   stop();
-  // L27 (a) : ticket du serveur (règle de l'espace, accès, journal des exports) ; sans lui, pas d'archive
-  await exportTicket(demoId, 'offline').catch(() => {
-    throw new OfflineBuildError('SERVER');
-  });
   const manifest = stripForOffline(published);
   const assets = offlineAssets(manifest);
   const urls = await signedUrls(
