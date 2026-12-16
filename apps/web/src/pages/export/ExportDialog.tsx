@@ -58,7 +58,7 @@ import {
   videoPoster,
   type ExportSource,
 } from './exportData';
-import { ExportRefused, exportTicket, refusalKey } from './exportTicket';
+import { ExportRefused, exportFailed, exportTicket, refusalKey } from './exportTicket';
 import './export.css';
 import { unit } from '../../lib/format';
 import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
@@ -144,6 +144,7 @@ export function ExportDialog({
   const [page, setPage] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: 'options' });
   const abort = useRef<AbortController | null>(null);
+  const ticket = useRef<string | null>(null);
 
   useEffect(() => {
     const d = ref.current;
@@ -238,7 +239,8 @@ export function ExportDialog({
     const used = opts.images ? demo.steps.map((s, i) => (s.imageUrl ? i : -1)).filter((i) => i >= 0) : [];
     setPhase({ kind: 'running', fmt: 'pdf', stage: 0, pct: 0, n: 0, total: layout.length });
     try {
-      await exportTicket(demoId, 'pdf');
+      ticket.current = null;
+      ticket.current = await exportTicket(demoId, 'pdf');
       const { renderPdf } = await import('@flowdsiml/exports/pdf-tagged');
       const imgs = new Map<number, Awaited<ReturnType<typeof toPdfImage>>>();
       for (const [k, i] of used.entries()) {
@@ -303,7 +305,10 @@ export function ExportDialog({
         ].join(' · '),
       });
     } catch (e) {
-      if (isAbort(e)) return setPhase({ kind: 'options' });
+      if (isAbort(e)) {
+        exportFailed(takeTicket());
+        return setPhase({ kind: 'options' });
+      }
       failWith('pdf', e);
     }
   }
@@ -316,7 +321,8 @@ export function ExportDialog({
     const total = demo.steps.length;
     setPhase({ kind: 'running', fmt: 'html', stage: 0, pct: 0, n: 0, total });
     try {
-      await exportTicket(demoId, 'html');
+      ticket.current = null;
+      ticket.current = await exportTicket(demoId, 'html');
       const { renderAccessibleHtml } = await import('@flowdsiml/exports/accessible');
       const imgs = new Map<number, string | null>();
       if (opts.images)
@@ -377,7 +383,10 @@ export function ExportDialog({
         ),
       });
     } catch (e) {
-      if (isAbort(e)) return setPhase({ kind: 'options' });
+      if (isAbort(e)) {
+        exportFailed(takeTicket());
+        return setPhase({ kind: 'options' });
+      }
       failWith('html', e);
     }
   }
@@ -394,7 +403,8 @@ export function ExportDialog({
     abort.current = ac;
     setPhase({ kind: 'running', fmt: 'gif', stage: 0, pct: 0, n: 0, total });
     try {
-      await exportTicket(demoId, 'gif');
+      ticket.current = null;
+      ticket.current = await exportTicket(demoId, 'gif');
       const bmps = new Map<number, ImageBitmap | null>();
       for (let i = o.from; i <= o.to; i++) {
         // VIDEO-ZOOM-01 §1d : étape vidéo, première image avec la bulle webcam incrustée
@@ -450,7 +460,10 @@ export function ExportDialog({
         ].join(' · '),
       });
     } catch (e) {
-      if (isAbort(e)) return setPhase({ kind: 'options' });
+      if (isAbort(e)) {
+        exportFailed(takeTicket());
+        return setPhase({ kind: 'options' });
+      }
       failWith('gif', e);
     }
   }
@@ -478,7 +491,8 @@ export function ExportDialog({
       setPhase({ kind: 'running', fmt: 'mp4', stage, pct, n, total });
     run(0, 0);
     try {
-      await exportTicket(demoId, 'mp4');
+      ticket.current = null;
+      ticket.current = await exportTicket(demoId, 'mp4');
       const images = new Map<number, StepImages>();
       // L25-11 : étapes vidéo (L21) : lecture image par image et son décodé (48 kHz)
       const steps = demo.steps.slice();
@@ -585,12 +599,23 @@ export function ExportDialog({
         ...(mutedSteps.length ? { mutedSteps } : {}),
       });
     } catch (e) {
-      if (isAbort(e)) return setPhase({ kind: 'options' });
+      if (isAbort(e)) {
+        exportFailed(takeTicket());
+        return setPhase({ kind: 'options' });
+      }
       failWith('mp4', e);
     }
   }
 
+  /** L27 (a) : ticket du fichier en cours, rendu une seule fois (échec ou annulation : « Échec » au journal). */
+  function takeTicket() {
+    const id = ticket.current;
+    ticket.current = null;
+    return id;
+  }
+
   function failWith(f: Fmt, e: unknown) {
+    exportFailed(takeTicket());
     // L27 (a) : le serveur a refusé le ticket ; aucun fichier n'a été fabriqué
     if (e instanceof ExportRefused)
       return setPhase({

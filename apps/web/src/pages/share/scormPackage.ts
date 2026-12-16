@@ -8,7 +8,7 @@ import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
 import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
 import { SUPABASE_URL } from '../../lib/env';
-import { exportTicket } from '../export/exportTicket';
+import { exportFailed, exportTicket } from '../export/exportTicket';
 
 export type ScormVersion = '1.2' | '2004';
 /** Critère de réussite : toutes les étapes vues (par défaut) ou quiz réussi avec un score minimum. */
@@ -142,10 +142,33 @@ export interface ScormBuild {
 }
 
 /**
+ * L27 (a) : ticket du serveur d'abord (règle de l'espace, accès, journal des exports) : sans lui, rien n'est fabriqué ;
+ * un échec ou une annulation ensuite passe la ligne du journal en « Échec ».
+ */
+export async function buildScormPackage(
+  demoId: string,
+  opts: ScormOptions,
+  onProgress?: (done: number, total: number) => void,
+  signal?: AbortSignal,
+): Promise<ScormBuild> {
+  const ticket = await exportTicket(demoId, 'scorm').catch((e: unknown) => {
+    throw new ScormBuildError(
+      e instanceof Error && /NOT_PUBLISHED/.test(e.message) ? 'UNPUBLISHED' : 'SERVER',
+    );
+  });
+  try {
+    return await buildScormPackageNow(demoId, opts, onProgress, signal);
+  } catch (e) {
+    exportFailed(ticket);
+    throw e;
+  }
+}
+
+/**
  * Assemble le paquet de la version publiée. `onProgress` : captures traitées / total (avancement réel).
  * `signal` : « Annuler la génération ».
  */
-export async function buildScormPackage(
+async function buildScormPackageNow(
   demoId: string,
   opts: ScormOptions,
   onProgress?: (done: number, total: number) => void,
@@ -157,10 +180,6 @@ export async function buildScormPackage(
   const { data: d, error } = await demoForPackage(demoId);
   if (error || !d) throw new ScormBuildError('SERVER');
   if (d.status !== 'published' || !d.current_version_id) throw new ScormBuildError('UNPUBLISHED');
-  // L27 (a) : ticket du serveur (règle de l'espace, accès, journal des exports) ; sans lui, pas de paquet
-  await exportTicket(demoId, 'scorm').catch(() => {
-    throw new ScormBuildError('SERVER');
-  });
   const v = await versionNumber(d.current_version_id);
   if (v.error || !v.data) throw new ScormBuildError('SERVER');
   const number = v.data.number ?? 1;
