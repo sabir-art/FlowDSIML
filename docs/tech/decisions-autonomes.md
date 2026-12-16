@@ -2873,3 +2873,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests de nuit : 10 min réelles de contenu animé, taille vérifiée à 100 % du budget (job `video-reelle` de
   `e2e-complet.yml`). Rouge éventuel : `ci-etapes-rouges.md`.
 
+## 16/12 · Dette n°16 : textes anglais de l'app mis de côté (D22, accord du chef)
+
+- `apps/web/src/locales/en.json` déplacé tel quel dans `archive/locales/en.json`, avec un README (copie figée, comment
+  la reprendre). Dossier hors de tout paquet, ignoré par prettier ; eslint ne lit pas le JSON ; gitleaks voit le même
+  contenu qu'avant (déjà dans l'historique). Build de l'app identique octet pour octet avant et après (292 fichiers).
+- Tests retirés, justification : « D22, l'anglais de l'app est figé hors de l'app, un contrôle de parité exigerait de
+  tenir à jour un fichier mis de côté ». Moitié anglaise retirée de `num01`, `duree-insecable`, `agentPaths`,
+  `agentTargetReply`, `agentTargetText` et `errors` ; tout le contrôle français est gardé.
+- `anglaisBritannique.test.ts` garde son contrôle (option B), désormais sur `archive/locales/en.json`.
+- Garde `apps/web/src/locales/archiveAnglais.test.ts` : échoue si `en.json` revient dans les locales de l'app ou si un
+  fichier de l'app en importe un (vérifiée dans les deux cas).
+- Restent en anglais, car c'est la langue des démos et non celle de l'outil : lecteur public, exports, aide de
+  l'assistant (`help-kb.en.json`, articles `aide/en`).
+

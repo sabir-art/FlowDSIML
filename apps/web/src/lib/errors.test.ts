@@ -1,12 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 
-// D5 (12/12) : l'interface n'offre plus l'anglais ; en.json reste (facultatif) et se vérifie ici en le chargeant
-async function setLocale(lng: 'fr' | 'en') {
-  if (lng === 'en')
-    i18n.addResourceBundle('en', 'translation', (await import('../locales/en.json')).default, true, true);
-  await i18n.changeLanguage(lng);
-}
+// D22 : l'anglais de l'app est figé hors de l'app (archive/locales) ; seul le français est contrôlé.
 import { ShownError, errorMessage } from './errors';
 
 describe('errorMessage', () => {
@@ -31,9 +26,6 @@ describe('errorMessage', () => {
     const err = { message: 'internal server error' };
     await i18n.changeLanguage('fr');
     expect(errorMessage(i18n.t, err)).toBe('L’action n’a pas pu aboutir. Réessayez dans un instant.');
-    await setLocale('en');
-    expect(errorMessage(i18n.t, err)).toBe('The action couldn’t be completed. Try again in a moment.');
-    await setLocale('fr');
     expect(log).toHaveBeenCalledWith(err);
     log.mockRestore();
   });
@@ -116,18 +108,5 @@ describe('errorMessage', () => {
         'E-mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.',
       );
     });
-  });
-  it('a une traduction anglaise', async () => {
-    await setLocale('en');
-    expect(errorMessage(i18n.t, { message: 'INVITATION_EXPIRED' })).toBe('This invitation has expired.');
-  });
-  // D5 (12/12) : le français est la référence, l'anglais est facultatif ; aucune clé anglaise sans clé française
-  it('aucune clé anglaise orpheline (le français est la référence)', async () => {
-    const fr = (await import('../locales/fr.json')).default;
-    const en = (await import('../locales/en.json')).default;
-    const keys = (o: object, p = ''): string[] =>
-      Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
-    const frKeys = new Set(keys(fr));
-    expect(keys(en).filter((k) => !frKeys.has(k))).toEqual([]);
   });
 });

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import i18next from 'i18next';
 import fr from './fr.json';
-import en from './en.json';
 
 /**
  * NUM-01 (recette UX de L41, étape 2) : une durée ne se coupe pas entre le nombre et son unité
- * (« 320 ms »). Console › Modèles IA : toasts « Tester » et « Tester et enregistrer », en français et en
- * anglais, et tout texte de cette section qui affiche une durée.
+ * (« 320 ms »). Console › Modèles IA : toasts « Tester » et « Tester et enregistrer », et tout texte de cette
+ * section qui affiche une durée. D22 : l'anglais de l'app est figé hors de l'app ; seul le français est contrôlé.
  */
 const NBSP = ' ';
 const strings = (node: unknown, path = ''): Array<[string, string]> =>
@@ -17,10 +16,7 @@ const strings = (node: unknown, path = ''): Array<[string, string]> =>
       : [];
 
 describe('NUM-01 : durées insécables dans Console › Modèles IA', () => {
-  for (const [lang, res] of [
-    ['fr', fr],
-    ['en', en],
-  ] as const) {
+  for (const [lang, res] of [['fr', fr]] as const) {
     const ai = (res as { console: { ai: unknown } }).console.ai;
     it(`${lang} : « {{ms}} ms » toujours avec une espace insécable`, () => {
       const withMs = strings(ai).filter(([, v]) => /\{\{ms\}\}/.test(v));
