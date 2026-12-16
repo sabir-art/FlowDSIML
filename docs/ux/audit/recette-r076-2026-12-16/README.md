@@ -48,3 +48,22 @@ Contrôle en plus : une copie de l'e2e a relevé le texte de la page à 0,3 s, 1
 
 - La table de la recette est appliquée : champ nommé, « dans la recherche », « dans ce champ », la valeur cachée dite par son genre (mot de passe, adresse e-mail, numéro de téléphone, nom, adresse, date de naissance), sinon « Saisissez du texte », sans point final.
 - Tests unitaires de l'extension : 11 ok.
+
+---
+
+# Recette prioritaire sur claude/dev-mvp c9cd7a7c : r093 et r076 P2/P3
+
+## r093 Centre de formation (8bd5e7e0) : OK
+
+- `center.e2e` : 68 ok en clair et 68 ok en sombre. Le faux Supabase refuse maintenant `select=*` sur les tables à droits par colonne, comme Postgres : la panne ne peut plus passer inaperçue.
+- La page Centre de l'app se charge, en clair et en sombre (`r093-centre-app-{clair,sombre}.png`) : pas de message d'erreur, aucune erreur JS, guide en 3 étapes, Type de centre, Adresse, aperçu. Le Centre public (`r093-centre-public-clair.png`) montre ses formations et « Ma formation en cours ».
+- L'e2e du Centre ne passe pas le thème au lecteur public : la vue publique n'a été vue qu'en clair. Ce n'est pas un défaut de l'app.
+
+## r076 P2 et P3 (c9cd7a7c) : OK, les deux points sont levés
+
+- `repli-connexion.e2e` : 28 ok en clair et 28 ok en sombre. Les relevés à 0,3, 1,2 et 2,2 s sont maintenant dans l'e2e.
+- **P2 levé** :
+  - A, B, D : la copie fixe s'affiche dès le début (« Orbit Clés API… » aux trois relevés) ; jamais la page de connexion ni une page blanche.
+  - C, E : la page vivante prend la place en moins de 1,2 s (« Bonjour Alex » dès 0,3 s), et le cadre d'essai disparaît.
+  - Le cadre d'essai est `aria-hidden`, `tabIndex=-1` et `inert` : invisible au clavier et aux lecteurs d'écran.
+- **P3 levé** : la scène garde 545 px aux 4 relevés, dans les 5 cas.
