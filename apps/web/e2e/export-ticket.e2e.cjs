@@ -146,6 +146,26 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
     '["pdf:refused:rule"]',
   );
 
+  // ===== 3 bis. Version accessible fabriquée par le serveur (L27 b) : même refus, même écran, aucun fichier =====
+  s.exportRefuse = 'RATE_LIMIT';
+  s.exportRefuseMinutes = 9;
+  await open();
+  await x.getByRole('radio', { name: /Version accessible/ }).click();
+  await x.getByRole('button', { name: 'Exporter la version accessible' }).click();
+  await x.locator('.err-box').waitFor();
+  const htmlMsg = flat(await x.locator('.x15-p').innerText());
+  ok(
+    htmlMsg === 'Vous avez lancé 60 exports en une heure. Réessayez dans 9 min.' &&
+      (await x.getByRole('button', { name: 'Réessayer' }).count()) === 0 &&
+      downloads.length === 0 &&
+      (s.exportServerCalls || []).length === 1,
+    `version accessible refusée par le serveur : « ${htmlMsg} », pas de « Réessayer », aucun fichier`,
+  );
+  await x.getByRole('button', { name: 'Fermer' }).click();
+  await x.waitFor({ state: 'detached' }).catch(() => {});
+  s.exportRefuse = null;
+  s.exportRefuseMinutes = null;
+
   // ===== 4. Échec de fabrication dans le navigateur : la ligne du ticket passe en « Échec » =====
   await p.route('**/storage/v1/object/sign/**/st-3.webp*', (r) => r.fulfill({ status: 404, body: 'x' }));
   await open();
