@@ -1,5 +1,5 @@
 import { autocompleteType, labelType, matchText } from '@flowdsiml/core';
-import { elementLabel, typedShown } from './geometry';
+import { elementLabel, typedShown, type TypedKind } from './geometry';
 
 /**
  * r080 (retours du propriétaire du 16/12) : un texte tapé dans un champ donne une étape de saisie
@@ -31,17 +31,37 @@ export function fieldName(f: HTMLElement): string {
   });
 }
 
-/** Valeur tapée, telle qu'elle peut paraître dans la bulle ('' : à ne pas montrer). */
-export function typedValue(f: HTMLElement): string {
+/**
+ * Valeur tapée, telle qu'elle peut paraître dans la bulle, et le genre de donnée quand elle est cachée (recette UX
+ * r080 du 16/12) : mot de passe, donnée personnelle (e-mail, téléphone, nom, adresse, date de naissance), ou autre.
+ * search : champ de recherche sans nom (« dans la recherche »).
+ */
+export function typedInfo(f: HTMLElement): { typed: string; kind?: TypedKind } {
   const raw =
     f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement
       ? f.value
       : (f.innerText ?? f.textContent ?? '');
   const name = fieldName(f);
-  // Mot de passe, ou champ d'une donnée personnelle (e-mail, nom, téléphone…) : la valeur n'est jamais montrée
-  const sensitive =
-    (f instanceof HTMLInputElement && f.type === 'password') ||
-    !!autocompleteType(f.getAttribute('autocomplete')) ||
-    !!labelType(name);
-  return typedShown(raw, { sensitive, personal: matchText(raw, name).length > 0 });
+  const ac = f.getAttribute('autocomplete');
+  if ((f instanceof HTMLInputElement && f.type === 'password') || /password/i.test(ac ?? ''))
+    return { typed: '', kind: 'password' };
+  const field = autocompleteType(ac) ?? labelType(name);
+  if (field) return { typed: '', kind: personalKind(field) };
+  const found = matchText(raw, name)[0];
+  if (found) return { typed: '', kind: personalKind(found.type) };
+  const typed = typedShown(raw, { sensitive: false, personal: false });
+  if (!typed) return { typed: '', kind: 'other' };
+  const search =
+    (f instanceof HTMLInputElement && f.type === 'search') || f.getAttribute('role') === 'searchbox';
+  return !name && search ? { typed, kind: 'search' } : { typed };
+}
+
+/** Genre de donnée personnelle, pour la phrase de la bulle (« Saisissez votre adresse e-mail… »). */
+function personalKind(t: string): TypedKind {
+  return t === 'email' || t === 'phone' || t === 'name' || t === 'address' || t === 'birthdate' ? t : 'other';
+}
+
+/** Valeur tapée, telle qu'elle peut paraître dans la bulle ('' : à ne pas montrer). */
+export function typedValue(f: HTMLElement): string {
+  return typedInfo(f).typed;
 }

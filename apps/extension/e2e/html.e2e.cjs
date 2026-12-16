@@ -194,7 +194,10 @@ const WS = '11111111-1111-1111-1111-111111111111';
         .find((e) => e.shadowRoot)
         .shadowRoot.querySelector('.card small')?.textContent,
   );
-  ok(typedCard === 'Saisissez « song »', `r080 : texte tapé, carte « ${typedCard} » (pas « Cliquez sur »)`);
+  ok(
+    typedCard === 'Saisissez « song » dans ce champ',
+    `r080 : texte tapé, carte « ${typedCard} » (pas « Cliquez sur »)`,
+  );
   await page.evaluate(() =>
     [...document.querySelectorAll('[data-fd-ui]')]
       .find((e) => e.shadowRoot)

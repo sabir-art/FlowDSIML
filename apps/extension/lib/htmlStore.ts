@@ -1,4 +1,4 @@
-import type { RelRect } from './geometry';
+import type { RelRect, TypedKind } from './geometry';
 import type { HtmlCapture } from './htmlCapture';
 
 /**
@@ -12,6 +12,8 @@ export interface PendingHtmlPage extends HtmlCapture {
   clickLabel?: string;
   /** r080 : texte tapé dans le champ `clickSel` (étape de saisie) ; '' : valeur cachée. Absent : un clic. */
   clickTyped?: string;
+  /** r080 : genre de la saisie (mot de passe, donnée personnelle, recherche sans nom). */
+  clickTypedKind?: TypedKind;
   /** Lot B : place de l'élément cliqué, position de secours de la bulle d'une démo guidée. */
   clickRect?: RelRect;
 }

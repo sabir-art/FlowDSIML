@@ -66,12 +66,31 @@ describe('fenêtre réellement capturée (recette du petit lot UX)', () => {
 });
 
 describe('r080 : étape de saisie', () => {
-  it('texte tapé : « Saisissez « … » », jamais « Cliquez sur » sa valeur', () => {
-    expect(defaultHotspotTitle('Rechercher', 'fr', 'song')).toBe('Saisissez « song »');
-    expect(defaultHotspotTitle('Rechercher', 'fr', '')).toBe('Saisissez du texte dans « Rechercher »');
-    expect(defaultHotspotTitle('', 'fr', '')).toBe('Saisissez du texte');
+  it('texte tapé : la table de la recette UX du 16/12, jamais « Cliquez sur » sa valeur', () => {
+    expect(defaultHotspotTitle('Rechercher', 'fr', 'song')).toBe('Saisissez « song » dans « Rechercher »');
+    expect(defaultHotspotTitle('', 'fr', 'song', 'search')).toBe('Saisissez « song » dans la recherche');
+    expect(defaultHotspotTitle('', 'fr', 'song')).toBe('Saisissez « song » dans ce champ');
+    expect(defaultHotspotTitle('Mot de passe', 'fr', '', 'password')).toBe(
+      'Saisissez votre mot de passe dans « Mot de passe »',
+    );
+    expect(defaultHotspotTitle('', 'fr', '', 'password')).toBe('Saisissez votre mot de passe');
+    expect(defaultHotspotTitle('E-mail', 'fr', '', 'email')).toBe(
+      'Saisissez votre adresse e-mail dans « E-mail »',
+    );
+    expect(defaultHotspotTitle('Tél.', 'fr', '', 'phone')).toBe(
+      'Saisissez votre numéro de téléphone dans « Tél. »',
+    );
+    expect(defaultHotspotTitle('Nom', 'fr', '', 'name')).toBe('Saisissez votre nom dans « Nom »');
+    expect(defaultHotspotTitle('Adresse', 'fr', '', 'address')).toBe(
+      'Saisissez votre adresse dans « Adresse »',
+    );
+    expect(defaultHotspotTitle('Né le', 'fr', '', 'birthdate')).toBe(
+      'Saisissez votre date de naissance dans « Né le »',
+    );
+    expect(defaultHotspotTitle('Code', 'fr', '', 'other')).toBe('Saisissez du texte dans « Code »');
     expect(defaultHotspotTitle('Rechercher')).toBe('Cliquez sur « Rechercher »');
   });
+
   it('valeur montrée : une ligne, 40 caractères, rien pour une donnée sensible ou personnelle', () => {
     expect(typedShown('  song \n', { sensitive: false, personal: false })).toBe('song');
     expect(typedShown('x'.repeat(50), { sensitive: false, personal: false })).toBe(`${'x'.repeat(39)}…`);

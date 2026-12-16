@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { fieldName, textField, typedValue } from './typedField';
+import { fieldName, textField, typedInfo, typedValue } from './typedField';
 
 const field = (html: string) => {
   document.body.innerHTML = html;
@@ -42,5 +42,25 @@ describe('r080 : saisie dans un champ', () => {
     const q = field('<input data-t type="search">') as HTMLInputElement;
     q.value = 'camille.durand@acme.example';
     expect(typedValue(q)).toBe('');
+  });
+
+  it('genre de la saisie cachée, recherche sans nom', () => {
+    const p = field('<label>Mot de passe <input data-t type="password"></label>') as HTMLInputElement;
+    p.value = 'secret';
+    expect(typedInfo(p)).toEqual({ typed: '', kind: 'password' });
+    const m = field(
+      '<input data-t type="email" autocomplete="email" aria-label="E-mail">',
+    ) as HTMLInputElement;
+    m.value = 'camille@acme.example';
+    expect(typedInfo(m)).toEqual({ typed: '', kind: 'email' });
+    const n = field('<label>Nom <input data-t></label>') as HTMLInputElement;
+    n.value = 'Camille Durand';
+    expect(typedInfo(n)).toEqual({ typed: '', kind: 'name' });
+    const s = field('<input data-t type="search">') as HTMLInputElement;
+    s.value = 'song';
+    expect(typedInfo(s)).toEqual({ typed: 'song', kind: 'search' });
+    const r = field('<input data-t type="search" aria-label="Rechercher">') as HTMLInputElement;
+    r.value = 'song';
+    expect(typedInfo(r)).toEqual({ typed: 'song' });
   });
 });
