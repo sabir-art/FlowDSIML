@@ -25,7 +25,7 @@ import { motionMs } from '../../../lib/flip';
 import { cssWidth, fitCap, keepUnderPointer, stepLevel, wheelLevel, type ZoomLevel } from './zoomMath';
 
 /** Métadonnées de capture utiles au 100 % : densité d'écran et largeur de la fenêtre capturée. */
-type Meta = { dpr?: number; viewport?: { w?: number } | null } | null;
+type Meta = { dpr?: number; viewport?: { w?: number; h?: number } | null } | null;
 
 /** Lit `element_meta` d'une étape (JSON libre) sans supposer sa forme. */
 function readMeta(raw: unknown): Meta {
@@ -34,7 +34,8 @@ function readMeta(raw: unknown): Meta {
   const vp = o.viewport && typeof o.viewport === 'object' ? (o.viewport as Record<string, unknown>) : null;
   return {
     dpr: typeof o.dpr === 'number' ? o.dpr : undefined,
-    viewport: vp && typeof vp.w === 'number' ? { w: vp.w } : null,
+    viewport:
+      vp && typeof vp.w === 'number' ? { w: vp.w, ...(typeof vp.h === 'number' ? { h: vp.h } : {}) } : null,
   };
 }
 
@@ -92,7 +93,11 @@ export function useCanvasZoom(
     const availH =
       el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - othersHeight(el, f);
     const chrome = f.offsetHeight - shot.offsetHeight;
-    const ratio = shot.offsetWidth / shot.offsetHeight;
+    // r088 (16/12) : page HTML, rapport connu de la fenêtre capturée. Mesuré sur le cadre, il était faux pendant
+    // un rendu (la hauteur de la page suit sa largeur avec un temps de retard) et « Ajuster » oscillait
+    const vp = metaRef.current?.viewport;
+    const html = !!shot.querySelector('.html-stage');
+    const ratio = html && vp?.w && vp.h ? vp.w / vp.h : shot.offsetWidth / shot.offsetHeight;
     const from = anchor.current;
     const prev = f.offsetWidth;
     let width: string;
