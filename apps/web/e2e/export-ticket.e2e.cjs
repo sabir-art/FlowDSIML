@@ -61,6 +61,16 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
   // ===== 2. GIF : un ticket de plus, au bon format =====
   await x.getByRole('button', { name: 'Exporter dans un autre format' }).click();
   await x.getByRole('radio', { name: /GIF/ }).first().check();
+  // Échap juste après le départ du fichier, avant l'écran « prêt » : un fichier livré n'est plus annulable
+  await p.evaluate(() => {
+    const on = (e) => {
+      if (!(e.target instanceof HTMLAnchorElement) || !e.target.download) return;
+      document.removeEventListener('click', on, true);
+      // après le code qui livre le fichier, avant que React n'affiche « prêt » (même fenêtre qu'un vrai Échap)
+      queueMicrotask(() => document.querySelector('dialog.x15-dialog')?.requestClose());
+    };
+    document.addEventListener('click', on, true);
+  });
   const [gif] = await Promise.all([
     p.waitForEvent('download'),
     x.getByRole('button', { name: 'Exporter en GIF' }).click(),
@@ -72,10 +82,11 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
       .map((l) => l.format)
       .join(', ')})`,
   );
-  // le fichier part juste avant l'écran « prêt » : Échap pendant l'export l'annulerait au lieu de fermer
-  await x.getByRole('button', { name: 'Exporter dans un autre format' }).waitFor();
-  await p.keyboard.press('Escape');
-  await x.waitFor({ state: 'detached' }).catch(() => {});
+  await p.waitForTimeout(300);
+  ok(
+    (await x.count()) === 0 && log()[1].result === 'ok',
+    `Échap au moment du téléchargement : fenêtre fermée, ligne « gif » restée « ok » (${log()[1].result})`,
+  );
 
   // ===== 3. Refus du serveur : erreur, aucun fichier =====
   const downloads = [];
@@ -209,6 +220,25 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
   ok(
     downloads.length === 0 && last.format === 'pdf' && last.result === 'failed' && last.reason === 'failed',
     `échec de fabrication : aucun téléchargement, ligne « failed » (${last.result}, ${last.reason})`,
+  );
+
+  // ===== 5. Fichier livré puis échec d'un autre format : la ligne du fichier livré reste « ok » =====
+  await p.unroute('**/storage/v1/object/sign/**/st-3.webp*');
+  await p.keyboard.press('Escape');
+  await x.waitFor({ state: 'detached' }).catch(() => {});
+  await open();
+  await Promise.all([p.waitForEvent('download'), x.getByRole('button', { name: 'Exporter en PDF' }).click()]);
+  const pdfRow = log().at(-1);
+  await x.getByRole('button', { name: 'Exporter dans un autre format' }).click();
+  await x.getByRole('radio', { name: /Version accessible/ }).click();
+  s.exportRefuse = 'RATE_LIMIT';
+  await x.getByRole('button', { name: 'Exporter la version accessible' }).click();
+  await x.locator('.err-box').waitFor();
+  await p.waitForTimeout(500);
+  s.exportRefuse = null;
+  ok(
+    pdfRow.format === 'pdf' && pdfRow.result === 'ok',
+    `PDF livré puis version accessible refusée : la ligne du PDF reste « ok » (${pdfRow.format}:${pdfRow.result})`,
   );
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
