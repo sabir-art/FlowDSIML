@@ -241,6 +241,8 @@ export async function exportScorm(
       'cache-control': 'no-store',
       'x-export-id': t.id,
       'x-export-size': String(plan.estimate),
+      // Nombre de captures : l'app affiche « Captures n sur N » d'après la part du flux reçue
+      'x-export-images': String(plan.media.filter((m) => m.step).length),
       'x-export-version': String(plan.number),
       'x-export-version-id': versionId,
     },
