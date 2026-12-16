@@ -2,7 +2,7 @@
  * L27 (a) : ticket du serveur avant chaque fichier d'export (export_begin), journal des exports.
  *  - PDF puis GIF : un ticket par fichier, au format exporté, avec la version publiée ; le fichier est téléchargé ;
  *  - refus du serveur (règle de l'espace changée entre-temps, plafond horaire, refus inconnu) : écran d'erreur avec la
- *    phrase du refus et « Refusé par le serveur avant la création du fichier. », aucun téléchargement ; le refus de la
+ *    phrase du refus et « Aucun fichier n’a été créé. », aucun téléchargement ; le refus de la
  *    règle est écrit au journal (« refusé », raison « règle ») ;
  *  - fichier impossible à fabriquer (capture illisible) : la ligne du ticket passe en « Échec » ;
  *  - axe sur l'écran du refus.
@@ -91,7 +91,7 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
     const msg = flat(await x.locator('.x15-p').innerText());
     const detail = flat(await x.locator('.err-box').innerText());
     ok(
-      msg === want && detail === 'Détail : Refusé par le serveur avant la création du fichier.',
+      msg === want && detail === 'Détail : Aucun fichier n’a été créé.',
       `refus ${code} : « ${msg} » ; « ${detail} »`,
     );
     const rest = log().slice(2);
@@ -118,12 +118,19 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
   );
   await refused(
     'RATE_LIMIT',
-    '60 exports par heure au plus. Réessayez dans une heure.',
+    'Vous avez lancé 60 exports en une heure. Réessayez un peu plus tard.',
     '["pdf:refused:rule"]',
   );
+  s.exportRefuseMinutes = 12;
+  await refused(
+    'RATE_LIMIT',
+    'Vous avez lancé 60 exports en une heure. Réessayez dans 12 min.',
+    '["pdf:refused:rule"]',
+  );
+  s.exportRefuseMinutes = null;
   await refused(
     'FORBIDDEN',
-    'Le serveur a refusé l’export. Réessayez ; si le refus persiste, demandez à un administrateur de l’espace.',
+    'L’export n’a pas pu être lancé. Réessayez dans un instant.',
     '["pdf:refused:rule"]',
   );
 
