@@ -2940,7 +2940,12 @@ async function install(page, state = seed()) {
         case 'export_begin': {
           const demo = t.demos.find((x) => x.id === a.p_demo);
           if (!demo) return json(route, 200, { ok: false, code: 'FORBIDDEN' });
-          if (state.exportRefuse) return json(route, 200, { ok: false, code: state.exportRefuse });
+          if (state.exportRefuse)
+            return json(route, 200, {
+              ok: false,
+              code: state.exportRefuse,
+              ...(state.exportRefuseMinutes ? { minutes: state.exportRefuseMinutes } : {}),
+            });
           const rule = t.share_rules.find((x) => x.workspace_id === demo.workspace_id);
           const refused = rule && rule.exports_allowed === false;
           if (!refused && (demo.status !== 'published' || !demo.current_version_id))
