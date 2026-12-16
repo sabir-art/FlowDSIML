@@ -97,6 +97,21 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
 | Refusé | La règle « Téléchargement des exports » est désactivée. | « Les exports sont désactivés dans Sécurité › Règles de partage. » |
 | Refusé | Le rôle ou le dossier ne le permet pas (L27 §4.5). | « Ce membre n’a pas accès à cette démo. » |
 | Échec | Le serveur n'a pas pu fabriquer le fichier. | « Le fichier n’a pas pu être préparé. Rien n’a été téléchargé. » |
+| Refusé (`RATE_LIMIT`) | Plus de 60 exports en une heure pour la même personne. | « Limite de 60 exports par heure atteinte. » |
+| Refusé (cause inconnue) | Le serveur refuse sans code connu. | « Refusé pour une raison non précisée. » |
+
+**Phrase sous la cause** : dans l'infobulle d'une ligne « Refusé », la cause est suivie de « Aucun fichier n’a été créé. » (EN “No file was created.”). Elle remplace le texte provisoire « Refusé par le serveur avant la création du fichier. » : on ne parle pas du « serveur » au membre, et la cause dit déjà pourquoi. Exemple : « Limite de 60 exports par heure atteinte. Aucun fichier n’a été créé. ».
+
+**Message à la personne qui exporte** (toast d'erreur ERR-01, `role="alert"`) :
+
+| Code | FR | EN (provisoire) |
+|---|---|---|
+| `RATE_LIMIT` (minutes connues) | Vous avez lancé 60 exports en une heure. Réessayez dans {{minutes}} min. | You’ve started 60 exports in an hour. Try again in {{minutes}} min. |
+| `RATE_LIMIT` (sans délai) | Vous avez lancé 60 exports en une heure. Réessayez un peu plus tard. | You’ve started 60 exports in an hour. Try again a little later. |
+| Cause inconnue | L’export n’a pas pu être lancé. Réessayez dans un instant. | The export couldn’t be started. Try again in a moment. |
+
+Pour la cause inconnue, le toast propose « Réessayer ». Pour `RATE_LIMIT`, il ne le propose pas, puisque le délai n'est pas écoulé.
+
 
 - **Toujours** : la démo (identifiant et nom au moment de l'export), la version publiée, le format, le membre ou la clé, l'heure exacte et le résultat. Si le serveur a fabriqué le fichier, sa taille aussi.
 - **Origine** (`export_log`, retour du dev du 15/12) : « Serveur » quand le serveur a fabriqué le fichier, « Navigateur » quand le navigateur l'a fabriqué avec un ticket. On ne l'affiche pas dans le tableau, car c'est un détail technique pour le membre. Elle figure dans le CSV, et dans l'infobulle de la date : « … (UTC+1) · Fabriqué par le serveur » ou « … · Fabriqué dans le navigateur ».
