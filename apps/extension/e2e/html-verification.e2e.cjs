@@ -357,10 +357,9 @@ const MOCK = 'http://localhost:54400';
     'cadres et formulaires : pas de « Garder »',
   );
   ok(
-    (await group('Contenus d’autres sites').locator('li.el2 .st2').innerText()) ===
-      'Remplacé par un encadré' &&
+    (await group('Contenus d’autres sites').locator('li.el2 .st2').innerText()) === 'Encadré' &&
       (await group('Contenus d’autres sites').locator('li.el2 .tx b').innerText()) === 'Cadre fictif',
-    'r083 : contenu d’un autre site « Remplacé par un encadré », nommé par son titre',
+    'r083 : contenu d’un autre site « Encadré », nommé par son titre',
   );
   ok(
     (await group('Formulaires').locator('li.el2 .st2').innerText()) === 'Simulé',
@@ -402,6 +401,30 @@ const MOCK = 'http://localhost:54400';
     '« Annuler » remet la page',
   );
   await shot(v, 'verification-pages');
+
+  // Recette ext-039 (P2) : aucune pastille plus étroite que son texte, ni collée au « Pourquoi ? » voisin
+  const pills = () =>
+    v.$$eval('li.el2', (rows) =>
+      rows
+        .filter((r) => r.getBoundingClientRect().height > 0)
+        .flatMap((r) => {
+          const p = r.querySelector('.st2');
+          const w = r.querySelector('.wy');
+          if (!p) return [];
+          const a = p.getBoundingClientRect();
+          const b = w?.getBoundingClientRect();
+          const card = r.closest('section.grp').getBoundingClientRect();
+          const bad =
+            p.scrollWidth > p.clientWidth + 1 ||
+            a.right > card.right ||
+            (b && b.width > 0 && Math.abs(a.top - b.top) < 4 && a.right > b.left - 4 && a.left < b.right + 4);
+          return bad ? [p.textContent] : [];
+        }),
+    );
+  ok(
+    (await pills()).length === 0,
+    `pastilles : jamais plus étroites que leur texte (${(await pills()).join(', ')})`,
+  );
 
   // r083 : aucun mot technique ou inquiétant à l'écran, « Pourquoi ? » compris
   {
@@ -478,6 +501,10 @@ const MOCK = 'http://localhost:54400';
       `390 px : bilan empilé, titres et sous-titres sur 2 lignes au plus (${JSON.stringify(st)})`,
     );
   }
+  ok(
+    (await pills()).length === 0,
+    `390 px : pastilles dans leur carte, sans toucher « Pourquoi ? » (${(await pills()).join(', ')})`,
+  );
   await shot(v, 'verification-390');
   await v.setViewportSize({ width: 1440, height: 900 });
 
