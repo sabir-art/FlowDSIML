@@ -8,16 +8,26 @@ import { supabase } from '../../lib/supabase';
 
 export type ExportFormat = 'pdf' | 'html' | 'gif' | 'mp4' | 'scorm' | 'offline';
 
-/** Refus du serveur ; `message` porte son code (RULE_EXPORTS, NOT_PUBLISHED, RATE_LIMIT, FORBIDDEN…). */
-export class ExportRefused extends Error {}
+/**
+ * Refus du serveur ; `message` porte son code (RULE_EXPORTS, NOT_PUBLISHED, RATE_LIMIT, FORBIDDEN…), `minutes` le
+ * délai avant une nouvelle place quand le plafond horaire est atteint.
+ */
+export class ExportRefused extends Error {
+  constructor(
+    code: string,
+    readonly minutes: number | null = null,
+  ) {
+    super(code);
+  }
+}
 
-type Ticket = { ok: true; id: string } | { ok: false; code: string };
+type Ticket = { ok: true; id: string } | { ok: false; code: string; minutes?: number };
 
 export async function exportTicket(demoId: string, format: ExportFormat): Promise<string> {
   const { data, error } = await supabase.rpc('export_begin', { p_demo: demoId, p_format: format });
   const r = (data ?? null) as Ticket | null;
   if (error || !r) throw new ExportRefused(error?.message || 'FORBIDDEN');
-  if (!r.ok) throw new ExportRefused(r.code);
+  if (!r.ok) throw new ExportRefused(r.code, typeof r.minutes === 'number' ? r.minutes : null);
   return r.id;
 }
 
@@ -26,10 +36,14 @@ export function exportFailed(ticket: string | null) {
   if (ticket) void supabase.rpc('export_failed', { p_id: ticket }).then(() => undefined);
 }
 
-/** Clé de la phrase à montrer pour un refus (texte de la règle, plafond horaire, démo non publiée). */
-export function refusalKey(e: ExportRefused): string {
-  if (/RULE_EXPORTS/.test(e.message)) return 'rules.errExports';
-  if (/RATE_LIMIT/.test(e.message)) return 'export.errRate';
-  if (/NOT_PUBLISHED/.test(e.message)) return 'export.unpublished';
-  return 'export.errRefused';
+/** Phrase à montrer pour un refus (règle, plafond horaire avec ou sans délai, non publiée, cause inconnue). */
+export function refusalText(
+  t: (key: string, opts?: Record<string, unknown>) => string,
+  e: ExportRefused,
+): string {
+  if (/RULE_EXPORTS/.test(e.message)) return t('rules.errExports');
+  if (/RATE_LIMIT/.test(e.message))
+    return e.minutes ? t('export.errRate', { minutes: e.minutes }) : t('export.errRateLater');
+  if (/NOT_PUBLISHED/.test(e.message)) return t('export.unpublished');
+  return t('export.errRefused');
 }

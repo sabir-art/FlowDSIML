@@ -58,7 +58,7 @@ import {
   videoPoster,
   type ExportSource,
 } from './exportData';
-import { ExportRefused, exportFailed, exportTicket, refusalKey } from './exportTicket';
+import { ExportRefused, exportFailed, exportTicket, refusalText } from './exportTicket';
 import './export.css';
 import { unit } from '../../lib/format';
 import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
@@ -621,7 +621,7 @@ export function ExportDialog({
       return setPhase({
         kind: 'error',
         fmt: f,
-        message: t(refusalKey(e)),
+        message: refusalText(t, e),
         detail: t('export.errRefusedDetail'),
         fallback: false,
       });
