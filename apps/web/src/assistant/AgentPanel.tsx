@@ -60,6 +60,7 @@ import type { DemoSnapshot } from './agentTools';
 import { pickOf, type Pick } from './agentTargetReply';
 import { AgentTargetQuestion, targetQuestionText } from './AgentTargetQuestion';
 import { useBlockText } from './AiWrite';
+import { AgentWelcomeWrite } from './AgentWelcomeWrite';
 import { usePublishRequest } from '../pages/editor/publishRequest';
 import './ai.css';
 import './agent.css';
@@ -253,7 +254,8 @@ export function AgentPanel({
   accessRef.current = access;
   const secretRef = useRef('');
   // C4 : voix retenue pour la démo (sinon la voix recommandée de sa langue) et temps de voix restant ce mois-ci
-  const voiceList = useVoiceList(ws, lang, !viewer);
+  // Liste lue seulement quand l'IA de l'espace est active : désactivée, aucune demande ne part (L30-09)
+  const voiceList = useVoiceList(ws, lang, !viewer && !!status?.enabled);
   const voiceRef = useRef<{ id: string; name?: string } | undefined>(undefined);
   voiceRef.current = pickVoice(
     voiceList.voices,
@@ -609,6 +611,7 @@ export function AgentPanel({
       })
     : t('ai.mention');
   const starters = [t('ai.assistant.s1'), t('ai.assistant.s2'), t('ai.assistant.s3')];
+  const [toolSlot, setToolSlot] = useState<HTMLSpanElement | null>(null);
   // Accueil (audit de conformité) : bloc vide centré, journal masqué, suggestions contre le composeur
   const welcome = view.items.length === 0 && lock !== 'disabled';
   const lead = view.items.length ? document.getElementById('ed-tool-lead') : null;
@@ -757,6 +760,10 @@ export function AgentPanel({
         {announce}
       </p>
       {welcome && <AssistantWelcome orb={orbShown.state} />}
+      {/* Comme l'ancien assistant : visible aussi quand l'IA est désactivée (l'entrée explique pourquoi) */}
+      {view.items.length === 0 && (
+        <AgentWelcomeWrite editor={editor} ws={ws} stepIndex={stepIndex} status={status} slot={toolSlot} />
+      )}
       {welcome && <AssistantStarters items={starters} disabled={off} onPick={submit} />}
       {/* §4.4 : hors du mode par défaut, une pastille rappelle le mode actif au-dessus du champ */}
       {mode !== 'ask' && (
@@ -774,7 +781,13 @@ export function AgentPanel({
         submitKey={t('ai.assistant.enterKey')}
         describedBy="ai-as-cleared"
         disabled={off}
-        tools={<ShieldMenu value={mode} onChange={setMode} viewer={viewer} />}
+        tools={
+          <>
+            <ShieldMenu value={mode} onChange={setMode} viewer={viewer} />
+            {/* §5 : « Assistance IA » de l'accueil (AgentWelcomeWrite), dans le champ comme dans l'ancien assistant */}
+            <span className="ai-as-tools" ref={setToolSlot} />
+          </>
+        }
         trailing={
           <ModelEffortMenu
             value={{ model, effort }}
