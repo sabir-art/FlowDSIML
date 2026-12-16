@@ -1,0 +1,115 @@
+/**
+ * L27 (a) : ticket du serveur avant chaque fichier d'export (export_begin), journal des exports.
+ *  - PDF puis GIF : un ticket par fichier, au format exporté, avec la version publiée ; le fichier est téléchargé ;
+ *  - refus du serveur (règle de l'espace changée entre-temps, plafond horaire, refus inconnu) : écran d'erreur avec la
+ *    phrase du refus et « Refusé par le serveur avant la création du fichier. », aucun téléchargement, aucune ligne ;
+ *  - axe sur l'écran du refus.
+ * Le paquet SCORM et la version hors ligne demandent le même ticket (distribute.e2e et hors-ligne.e2e restent verts).
+ * Faux Supabase, données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/export-ticket.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { seedExport, openExportFromShare } = require('./export-data.cjs');
+const { sfx, themedContext } = require('./_theme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  const s = seed();
+  seedExport(s);
+  await install(p, s);
+  await p.goto(`${APP}/#/`);
+  const x = p.locator('dialog.x15-dialog');
+  const open = async () => {
+    await openExportFromShare(p);
+    await p.waitForFunction(() =>
+      /\d+ pages/.test(document.querySelector('.x15-foot .fd-help')?.textContent || ''),
+    );
+  };
+  const log = () => s.exportLog || [];
+
+  // ===== 1. PDF : ticket accordé, fichier téléchargé =====
+  await open();
+  const [pdf] = await Promise.all([
+    p.waitForEvent('download'),
+    x.getByRole('button', { name: 'Exporter en PDF' }).click(),
+  ]);
+  ok(/\.pdf$/.test(pdf.suggestedFilename()), `PDF téléchargé (${pdf.suggestedFilename()})`);
+  const demo = s.tables.demos[0];
+  ok(
+    log().length === 1 &&
+      log()[0].format === 'pdf' &&
+      log()[0].demo_id === demo.id &&
+      log()[0].version_id === demo.current_version_id,
+    `un ticket « pdf » pour la version publiée (${JSON.stringify(log().map((l) => l.format))})`,
+  );
+
+  // ===== 2. GIF : un ticket de plus, au bon format =====
+  await x.getByRole('button', { name: 'Exporter dans un autre format' }).click();
+  await x.getByRole('radio', { name: /GIF/ }).first().check();
+  const [gif] = await Promise.all([
+    p.waitForEvent('download'),
+    x.getByRole('button', { name: 'Exporter en GIF' }).click(),
+  ]);
+  ok(/\.gif$/.test(gif.suggestedFilename()), `GIF téléchargé (${gif.suggestedFilename()})`);
+  ok(
+    log().length === 2 && log()[1].format === 'gif',
+    `un ticket « gif » de plus (${log()
+      .map((l) => l.format)
+      .join(', ')})`,
+  );
+  await p.keyboard.press('Escape');
+  await x.waitFor({ state: 'detached' }).catch(() => {});
+
+  // ===== 3. Refus du serveur : erreur, aucun fichier =====
+  const downloads = [];
+  p.on('download', (d) => downloads.push(d.suggestedFilename()));
+  const refused = async (code, want, shot) => {
+    s.exportRefuse = code;
+    await open();
+    await x.getByRole('button', { name: 'Exporter en PDF' }).click();
+    await x.locator('.err-box').waitFor();
+    await p.waitForTimeout(500);
+    const msg = flat(await x.locator('.x15-p').innerText());
+    const detail = flat(await x.locator('.err-box').innerText());
+    ok(
+      msg === want && detail === 'Détail : Refusé par le serveur avant la création du fichier.',
+      `refus ${code} : « ${msg} » ; « ${detail} »`,
+    );
+    ok(
+      downloads.length === 0 && log().length === 2,
+      `refus ${code} : aucun téléchargement, aucune ligne (${downloads.length}, ${log().length})`,
+    );
+    if (SHOTS && shot) await p.screenshot({ path: `${SHOTS}/export-refus${sfx}.png` });
+    if (shot) {
+      const axe = await new AxeBuilder({ page: p }).include('dialog.x15-dialog').analyze();
+      ok(axe.violations.length === 0, `axe, écran du refus (${axe.violations.map((v) => v.id).join(', ')})`);
+    }
+    await x.getByRole('button', { name: 'Fermer' }).click();
+    await x.waitFor({ state: 'detached' }).catch(() => {});
+  };
+  await refused('RULE_EXPORTS', 'Les exports sont désactivés par les règles de l’espace.', true);
+  await refused('RATE_LIMIT', '60 exports par heure au plus. Réessayez dans une heure.');
+  await refused(
+    'FORBIDDEN',
+    'Le serveur a refusé l’export. Réessayez ; si le refus persiste, demandez à un administrateur de l’espace.',
+  );
+
+  ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

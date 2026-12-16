@@ -233,6 +233,11 @@ function seedDistribute(s, { published = true } = {}) {
   ]);
   const p12 = { name: dl.suggestedFilename(), files: unzipSync(fs.readFileSync(await dl.path())) };
   ok(p12.name === 'creer-une-fiche-usager-scorm12.zip', 'Téléchargement : nom du fichier');
+  // L27 (a) : le paquet n'est fabriqué qu'avec un ticket du serveur, inscrit au journal des exports
+  ok(
+    (state.exportLog || []).some((l) => l.format === 'scorm'),
+    `ticket « scorm » demandé au serveur (${(state.exportLog || []).map((l) => l.format).join(', ')})`,
+  );
   const names = Object.keys(p12.files);
   ok(
     ['imsmanifest.xml', 'index.html', 'package.js', 'tutoclick.css', 'tutoclick.js'].every((f) =>
