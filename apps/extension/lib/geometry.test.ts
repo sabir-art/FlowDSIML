@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { capturedViewport, defaultHotspotTitle, elementLabel, hotspotRect, toRelRect } from './geometry';
+import {
+  capturedViewport,
+  defaultHotspotTitle,
+  elementLabel,
+  hotspotRect,
+  toRelRect,
+  typedShown,
+} from './geometry';
 
 const vp = { width: 1000, height: 500 };
 
@@ -55,5 +62,20 @@ describe('fenêtre réellement capturée (recette du petit lot UX)', () => {
     const vp = { width: 1280, height: 800 };
     expect(capturedViewport(vp, 1, { width: 1280, height: 800 })).toBe(vp);
     expect(capturedViewport(vp, 1, { width: 390, height: 844 })).toBe(vp);
+  });
+});
+
+describe('r080 : étape de saisie', () => {
+  it('texte tapé : « Saisissez « … » », jamais « Cliquez sur » sa valeur', () => {
+    expect(defaultHotspotTitle('Rechercher', 'fr', 'song')).toBe('Saisissez « song »');
+    expect(defaultHotspotTitle('Rechercher', 'fr', '')).toBe('Saisissez du texte dans « Rechercher »');
+    expect(defaultHotspotTitle('', 'fr', '')).toBe('Saisissez du texte');
+    expect(defaultHotspotTitle('Rechercher')).toBe('Cliquez sur « Rechercher »');
+  });
+  it('valeur montrée : une ligne, 40 caractères, rien pour une donnée sensible ou personnelle', () => {
+    expect(typedShown('  song \n', { sensitive: false, personal: false })).toBe('song');
+    expect(typedShown('x'.repeat(50), { sensitive: false, personal: false })).toBe(`${'x'.repeat(39)}…`);
+    expect(typedShown('secret', { sensitive: true, personal: false })).toBe('');
+    expect(typedShown('camille@acme.example', { sensitive: false, personal: true })).toBe('');
   });
 });

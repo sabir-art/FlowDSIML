@@ -445,12 +445,14 @@ async function onHtmlBar(
     if (prev && menu && !prev.clickSel && sameAddress(prev.url, m.capture.url))
       await htmlStore.put({ ...prev, clickSel: menu.sel, clickLabel: menu.label, clickRect: menu.rect });
     const label = prev ? (menu && !prev.clickSel ? menu.label : (prev.clickLabel ?? '')) : '';
+    // r080 : la dernière action de la page précédente était une saisie (carte « Saisissez « … » »)
+    const typed = prev && !(menu && !prev.clickSel) ? prev.clickTyped : undefined;
     await htmlStore.put({ ...m.capture, order });
     const done = await setState({ steps: order, htmlAwait: false });
     // Pages liées : la page attendue de la série est ajoutée ; la suivante s'ouvre
     const cur = currentPage(s.series);
     if (cur && samePage(m.capture.url, cur.url)) void seriesGo(pageCaptured(s.series!));
-    return { ...done, label };
+    return { ...done, label, typed };
   }
   if (m.type === 'fd:html-click') {
     if (s.paused) return null;
@@ -458,7 +460,13 @@ async function onHtmlBar(
     // Le dernier clic avant la page suivante est le lien proposé. Une entrée de menu apparue après la
     // copie n'existe pas dans la page copiée : le lien reste sur l'élément qui a ouvert le menu.
     if (last && !(m.transient && last.clickSel))
-      await htmlStore.put({ ...last, clickSel: m.sel, clickLabel: m.label, clickRect: m.rect });
+      await htmlStore.put({
+        ...last,
+        clickSel: m.sel,
+        clickLabel: m.label,
+        clickTyped: m.typed,
+        clickRect: m.rect,
+      });
     // Une navigation suit peut-être : la page suivante sera capturée à son chargement
     return setState({ htmlAwait: true });
   }
