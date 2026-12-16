@@ -8,7 +8,7 @@ vi.mock('../../lib/supabase', () => ({
   supabase: { auth: { getSession: () => Promise.resolve({ data: { session: null } }) } },
 }));
 
-const { serverScorm, ExportImageMissing, ExportTooBig } = await import('./exportServer');
+const { serverScorm, ExportImageMissing, ExportTooBig, ExportTruncated } = await import('./exportServer');
 const { ExportRefused } = await import('./exportTicket');
 
 const OPTS = { version: '1.2' as const, pass: { kind: 'steps' as const }, stats: false };
@@ -35,6 +35,7 @@ describe('serverScorm', () => {
         Promise.resolve(
           streamed([100, 100, 100, 5000], {
             'content-disposition': `attachment; filename="x.zip"; filename*=UTF-8''cr%C3%A9er-scorm12.zip`,
+            'x-export-size': '5300',
             'x-export-images': '3',
             'x-export-images-size': '300',
             'x-export-version': '3',
@@ -72,5 +73,25 @@ describe('serverScorm', () => {
     const rate = await call().catch((e: unknown) => e);
     expect(rate).toBeInstanceOf(ExportRefused);
     expect((rate as InstanceType<typeof ExportRefused>).minutes).toBe(4);
+  });
+
+  it('paquet incomplet (taille reçue ≠ taille annoncée, ou flux coupé) : erreur, aucun fichier', async () => {
+    const call = () => serverScorm('d-1', OPTS, new AbortController().signal, 'x.zip');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(streamed([100, 100], { 'x-export-size': '5300' }))),
+    );
+    await expect(call()).rejects.toBeInstanceOf(ExportTruncated);
+    const cut = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(new Uint8Array(100));
+        c.error(new TypeError('network error'));
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(cut, { status: 200, headers: { 'x-export-size': '5300' } }))),
+    );
+    await expect(call()).rejects.toBeInstanceOf(ExportTruncated);
   });
 });
