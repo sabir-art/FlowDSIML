@@ -308,6 +308,21 @@ pas sur une machine de CI chargée.
 **Correctif (4fb24d3f).** Le test compte les lignes d'action avant la demande et attend une ligne de plus, au statut
 final. Vérifications inchangées ; 27/27 en clair, en sombre puis en clair.
 
+## E2E extension, banc `debit-video`, « contenu animé : … 1920 × 1080 (540 attendu) » (main 748e2cb4)
+
+**Symptôme.** Job « E2E extension », 3ᵉ enregistrement du banc du débit (contenu animé, accéléré) : marches d'image
+jusqu'à ×0,5 rapportées, mais l'image lue « à la fin » est encore en 1 080. Vert sur la CI de branche du même code.
+
+**Cause.** Défaut du banc, pas de l'extension. L'image « de fin » est lue une seconde avant la fin ; le banc attendait la
+hauteur de la dernière marche de résolution décidée, même quand elle tombait dans les dernières secondes. Sur une
+machine plus lente, les marches arrivent plus tard (l'image aux trois quarts était encore en 1 080). En local, ×0,5
+tombe vers 22,5 s sur 30 s et l'image de fin est bien en 540.
+
+**Correctif (49c6e6dc).** L'extension note l'instant de chaque marche (`imageStepsAt`, enregistrement local seulement).
+Le banc attend la hauteur de la dernière marche appliquée au moins 1,5 s avant la fin, et affiche les instants. Si ce
+contrôle rougit encore, comparer les instants affichés à la durée : une marche appliquée tôt et absente de l'image
+serait un vrai défaut de l'extension.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
