@@ -1,6 +1,6 @@
 # Retours éditeur du 16/12 (main 1e1a9d41) : r085, r086, r087, r089
 
-Planches injectées dans l'éditeur réel (faux Supabase, données fictives acme.example). Elles sont produites par `planches.cjs` (`WEB_DIR=<apps/web/> OUT=<dossier> node planches.cjs`), avec les icônes Lucide de `icones.json`. Le code de l'app n'est pas modifié.
+Planches injectées dans l'éditeur réel (r090 et r092 : `planches-2.cjs`, sur claude/dev-mvp 926ada94) (faux Supabase, données fictives acme.example). Elles sont produites par `planches.cjs` (`WEB_DIR=<apps/web/> OUT=<dossier> node planches.cjs`), avec les icônes Lucide de `icones.json`. Le code de l'app n'est pas modifié.
 
 | Planche | Contenu |
 | --- | --- |
@@ -8,6 +8,8 @@ Planches injectées dans l'éditeur réel (faux Supabase, données fictives acme
 | `planche-r087-flou.png` | Flou : la fenêtre d'aujourd'hui, puis le panneau proposé (capture en clair et en sombre, étape HTML) |
 | `r087-flou-{capture,html}-{clair,sombre}.png` | Les quatre écrans du Flou proposé, en 1440 × 900 |
 | `planche-r089-reglages.png` | Réglages de la démo : aujourd'hui et proposé, en clair et en sombre |
+| `planche-r090-bulle.png` | Panneau Bulle (point d'intérêt) : aujourd'hui et proposé, en clair et en sombre |
+| `planche-r092-voix.png` | Panneau Voix off : aujourd'hui et proposé, en clair et en sombre |
 
 ## r085 Assistant : la mention en haut, et les autres écarts avec la maquette
 
@@ -18,7 +20,7 @@ Verdict : **à corriger**. La maquette validée place la mention en haut, et l'a
 | 1 | Place de « La conversation est effacée à la fermeture » | En haut : 2e ligne sous « Démo : … · Étape n », même style (12 px, texte atténué), **sans icône** | En bas, sous le champ, avec l'icône `history` | Déplacer `.ai-as-cleared` juste après `.ai-as-context` ; retirer l'icône ; style identique à `.ai-as-context`. Garder `aria-describedby="ai-as-cleared"` sur le champ. | P1 |
 | 2 | Point final de la mention | « … à la fermeture. » | Sans point | Ajouter le point (`ai.assistant.cleared`) | P3 |
 | 3 | Texte d'invite du champ | « Posez une question sur cette démo… » | « Demandez une modification… » | Reprendre le texte de la maquette, qui couvre les questions **et** les modifications. Le texte de verrou (`agent.lock.*`) reste. | P2 |
-| 4 | Bouton « + » (Ajouter du contexte), spec AGENT-01 §4.1 | Présent, à gauche du bouclier | Absent | L'ajouter avant le bouclier (icône `plus`, 32 px, infobulle « Ajouter du contexte »). S'il est reporté à un autre lot, le dire au chef et l'inscrire dans `agent-01-outils-reportes.md`. | P2 |
+| 4 | Bouton « + » (Ajouter du contexte), spec AGENT-01 §4.1 | Présent, à gauche du bouclier | Absent | L'ajouter avant le bouclier (icône `plus`, 32 px, infobulle « Ajouter du contexte »), avec son menu §4.1. **Décision du chef du 16/12 : on le fait, pas de report.** | P1 |
 | 5 | Cadre du champ à l'ouverture | Bordure neutre | Bordure de couleur primaire | À vérifier : c'est normal si le champ a le focus à l'ouverture (A3d) ; ce n'est pas un écart si la couleur disparaît quand le focus quitte le champ. | — |
 
 Ce qui reste conforme, sans changement : le bouton `maximize-2` « Élargir le panneau » (spec AGENT-01 §6.3, ajouté après la maquette), la baguette « Assistance IA » dans le champ (arbitrage A3d, option 1), les trois suggestions de départ, l'orbe, « Bonjour {prénom} » et « Auto · Équilibré ».
@@ -84,3 +86,27 @@ Correction (planche, colonnes « Proposé ») :
 - **Rubriques repliées** : ligne de 48 px (au lieu de 32), marge de 16 px de chaque côté, avec le résumé atténué et le chevron à droite, comme aujourd'hui.
 - **Rubriques ouvertes** (les deux premières) : 14 px au-dessus, 16 px en dessous, 10 px entre le titre et le premier champ.
 - Pas de changement de contenu ni d'ordre.
+
+## r090 Panneau Bulle : un aperçu, puis les champs
+
+Verdict : **à corriger**. Aujourd'hui, les champs Titre et Texte sont dessinés **dans** la bulle d'aperçu : on écrit dans l'aperçu. Le titre, sur une ligne, est coupé (« Bonjour [Prénom du visiteur], co… »), et le lien « Modifier dans l'aperçu » ajoute une 3e façon d'écrire.
+
+Proposé (planche `planche-r090-bulle.png`), dans la rubrique « Bulle », de haut en bas :
+
+1. **Aperçu**, avec la mention « Aperçu · valeurs d'exemple » (12 px, atténuée). C'est la bulle telle que le visiteur la verra (même rendu que le canevas), avec les **valeurs d'exemple** des variables surlignées : « Bonjour Camille », « Acme Formation ». Elle suit le choix « Exemples / Valeurs de repli » du canevas. **Non modifiable** : pas de curseur, pas de focus (`aria-hidden`, le contenu étant dans les champs dessous). Le titre passe à la ligne, jamais coupé.
+2. **Titre** : un champ cadré (bordure `--fd-color-border-field`, rayon 8 px), sur plusieurs lignes si besoin, en 13 px demi-gras. Les variables sont des **puces** (`var-chip` « Prénom du visiteur »), et le bouton « { } » insère une variable. Entrée ne passe pas à la ligne : le titre reste un seul paragraphe, qui s'enroule.
+3. **Texte** : le même champ cadré, avec sa barre (Gras, Italique, Lien, « + Variable ») au-dessus du texte, séparée par un filet.
+4. Puis Position et Bouton, comme aujourd'hui, 16 px plus bas.
+
+- Le lien « Modifier dans l'aperçu » est retiré.
+- **Jamais de `{{first_name}}` visible** : ni dans les champs (puce), ni dans l'aperçu (valeur d'exemple), ni dans la transcription de la voix (r091, côté dev). Si une variable est inconnue, la puce dit « Variable inconnue » en danger, jamais la clé brute.
+- Le texte modifiable sur le canevas (double-clic sur la bulle) reste tel quel, s'il existe : ce retour porte sur le panneau.
+
+## r092 Panneau Voix off : « Retirer la voix » et la carte
+
+Verdict : **à corriger**.
+
+- **« Retirer la voix »** quitte le pied du panneau, où il est loin de la voix et collé à « Étape suivante ». Il va **dans la carte « Voix en place »**, à droite de son en-tête : un bouton icône `trash-2` de 32 px, couleur danger, avec l'infobulle et le nom « Retirer la voix ». À côté, un bouton icône `download` « Télécharger la voix ». Ces deux boutons remplacent le menu ⋯, qui n'avait que ces deux entrées : les actions sur la voix sont sur la voix (proximité), et visibles en un clic. La confirmation existante (« Retirer la voix ? ») ne change pas. Le pied ne garde que « Étape suivante » quand on enregistre à la suite.
+- **La carte « Voix en place »** prend **toute la largeur du panneau** : fond `--fd-color-surface-sunken` de bord à bord (marges de −16 px), sans rayon, avec un filet `--fd-color-border` en haut et en bas, et 12 px × 16 px de marge intérieure. Il n'y a plus de blanc à gauche ni à droite.
+- 12 px d'écart entre la zone « Importer… » et « Transcription » : aujourd'hui, le libellé touche la zone.
+- La transcription affiche la puce « Prénom du visiteur », jamais `{{first_name}}` (r091, déjà chez le dev).
