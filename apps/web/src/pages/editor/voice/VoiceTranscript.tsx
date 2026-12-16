@@ -76,23 +76,29 @@ export function VoiceTranscript({
           onChange={(v) => editor.updateStep(step.id, { voice_transcript: v })}
         />
       ) : (
-        <>
-          <label htmlFor={`voice-tr-${step.id}`}>
-            {t('editor.voice.transcript')}
-            <Help text={t('editor.voice.transcriptHelpFull')} />
-          </label>
-          <textarea
-            id={`voice-tr-${step.id}`}
-            className="textarea"
-            rows={3}
-            maxLength={4000}
-            readOnly={readOnly}
-            value={step.voice_transcript ?? ''}
-            aria-describedby={`voice-tr-h-${step.id}`}
-            aria-invalid={missing || undefined}
-            onChange={(e) => editor.updateStep(step.id, { voice_transcript: e.target.value })}
-          />
-        </>
+        // r091 : la transcription d'une voix en place montre aussi les variables en pastille (« Prénom du
+        // visiteur »), jamais {{first_name}} ; elle reste du texte simple (sous-titres), sans mise en forme
+        <VarTextField
+          id={`voice-tr-${step.id}`}
+          plain
+          addable={false}
+          hideCount
+          rows={3}
+          label={t('editor.voice.transcript')}
+          labelContent={
+            <>
+              {t('editor.voice.transcript')}
+              <Help text={t('editor.voice.transcriptHelpFull')} />
+            </>
+          }
+          catalog={catalog}
+          maxLength={4000}
+          value={step.voice_transcript ?? ''}
+          disabled={readOnly}
+          describedBy={`voice-tr-h-${step.id}`}
+          invalid={missing}
+          onChange={(v) => editor.updateStep(step.id, { voice_transcript: v })}
+        />
       )}
       <span className={generated ? 'insp-count vo-count' : 'insp-count'} id={`voice-tr-h-${step.id}`}>
         {t('editor.voice.count', {

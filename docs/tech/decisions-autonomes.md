@@ -3010,3 +3010,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Sans copie fixe lisible, la page vivante s'affiche directement, comme avant.
 - L'aperçu de l'éditeur (bande r076) applique la même règle de mesures.
 - P3 : la barre sous la page garde 36 px de haut, avec ou sans « Zones cliquables ».
+
+## 16/12 · r091 : variables de la transcription d'une voix en place
+
+- La transcription d'une voix enregistrée ou importée utilise le même champ à variables que le « Texte lu »
+  d'une voix générée : pastille « Prénom du visiteur », jamais {{first_name}}. Elle reste en texte simple (sans
+  gras ni lien), car elle sert aux sous-titres ; « Variable » n'est pas proposé, « { » ouvre le catalogue.
