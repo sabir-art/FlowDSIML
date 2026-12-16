@@ -2991,3 +2991,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - Le bouton garde sa largeur du moment du clic (fixée le temps de l'envoi), pour que « Préparation… » ne le
   rétrécisse pas. Il reste focalisable (`aria-disabled`), un second clic ne fait rien.
+
+## 16/12 · r093 : Centre de formation « Impossible de charger cette page »
+
+- Correctif côté app : la page nomme les colonnes qu'elle lit dans training_centers, toutes déjà ouvertes. Aucune
+  migration : la fermeture de password_hash, path_first_published et updated_by est voulue.
+- Le faux Supabase des e2e refuse désormais `select=*` (ou une colonne fermée) sur les trois tables à droits par
+  colonne (training_centers, api_keys, demo_access), comme Postgres. Les listes recopient les grant select des
+  migrations ; un test pgTAP fige celle du centre.
