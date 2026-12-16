@@ -64,7 +64,7 @@ function seedOffline(s, { rules = null, role = null } = {}) {
   let dir = null;
   // ===== Diffuser › Hors ligne =====
   {
-    const { ctx, page, dlg } = await open();
+    const { ctx, page, dlg, state } = await open();
     const tabs = (await dlg.getByRole('tab').allInnerTexts()).map((x) => x.replace(/\s+\d+$/, '').trim());
     ok(
       tabs.join('|') === 'Formation|SCORM|Intranet|Hors ligne|E-mail|Où elle est diffusée' &&
@@ -98,6 +98,11 @@ function seedOffline(s, { rules = null, role = null } = {}) {
     await off.locator('.dif-file').waitFor();
     const name = dl.suggestedFilename();
     ok(/^creer-une-fiche-usager-hors-ligne-\d{4}-\d{2}-\d{2}\.zip$/.test(name), `nom de l’archive (${name})`);
+    // L27 (a) : l'archive n'est fabriquée qu'avec un ticket du serveur, inscrit au journal des exports
+    ok(
+      (state.exportLog || []).map((l) => l.format).join(',') === 'offline',
+      `ticket « offline » demandé au serveur (${(state.exportLog || []).map((l) => l.format).join(', ')})`,
+    );
     ok(
       /Archive prête\./.test(await off.locator('.alert-success').innerText()) &&
         (await off.locator('.dif-file b').innerText()) === name,

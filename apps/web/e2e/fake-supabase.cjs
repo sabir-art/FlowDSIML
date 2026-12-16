@@ -2935,6 +2935,29 @@ async function install(page, state = seed()) {
           return json(route, 200, { added, updated, skipped: 0, errors: [] });
         }
         // ===== L16 : diffusions =====
+        // L27 (a) : ticket d'export ; même ordre de refus que export_begin (règle, publication) ; state.exportRefuse
+        // force un code (ex. 'RATE_LIMIT') ; state.exportLog garde les tickets accordés
+        case 'export_begin': {
+          const demo = t.demos.find((x) => x.id === a.p_demo);
+          const fail = (code) => json(route, 400, { code: 'P0001', message: code });
+          if (!demo) return json(route, 403, { code: '42501', message: 'FORBIDDEN' });
+          if (state.exportRefuse) return fail(state.exportRefuse);
+          const rule = t.share_rules.find((x) => x.workspace_id === demo.workspace_id);
+          if (rule && rule.exports_allowed === false) return fail('RULE_EXPORTS');
+          if (demo.status !== 'published' || !demo.current_version_id) return fail('NOT_PUBLISHED');
+          const row = {
+            id: `00000000-0000-4000-8000-${String((state.exportLog ||= []).length + 1).padStart(12, '0')}`,
+            workspace_id: demo.workspace_id,
+            demo_id: demo.id,
+            version_id: demo.current_version_id,
+            format: a.p_format,
+            origin: 'client',
+            actor_id: currentUserId,
+            created_at: new Date().toISOString(),
+          };
+          state.exportLog.push(row);
+          return json(route, 200, row.id);
+        }
         case 'record_diffusion': {
           (state.diffusionCalls ||= []).push(a);
           const demo = t.demos.find((x) => x.id === a.p_demo);
