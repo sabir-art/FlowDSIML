@@ -464,6 +464,7 @@ function seedDistribute(s, { published = true } = {}) {
       (await dlg.getByRole('button', { name: 'Réessayer' }).count()) === 0,
     'Capture illisible : « La capture de l’étape 3 est illisible… », « Ouvrir l’étape 3 », pas de « Réessayer »',
   );
+  await shot('04b-scorm-capture-illisible');
   state.exportAssetCorruptPath = null;
   await dlg.locator('.modal-foot').getByRole('button', { name: 'Générer le paquet' }).click();
   await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
