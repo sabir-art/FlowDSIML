@@ -10,7 +10,7 @@
  *    WebSocket) reçoit un succès fictif et n'est jamais transmise au site du client (décision du 08/12) ;
  *    les détours (Worker, fetch d'un cadre enfant vierge) passent aussi par la couche ou restent inertes ;
  *  - stockage : localStorage, sessionStorage et document.cookie en mémoire, propres à la visite ;
- *    indexedDB absent ;
+ *    indexedDB en mémoire, vide (liveIdb.ts, r076) ;
  *  - navigation : history et location sont virtuels (adresse d'origine de la page) ; un lien, une
  *    affectation de location ou un envoi de formulaire est transmis au lecteur ({ t: 'nav', url }), qui
  *    affiche la page capturée correspondante ;
@@ -18,6 +18,8 @@
  * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
 import { FRAME_RUNTIME } from './htmlFrame';
+import { LIVE_IDB } from './liveIdb';
+import { LIVE_HEALTH_DELAY } from './liveHealth';
 
 /** Script de la page. Dans le HTML, sa place est marquée par <script data-fd-script="id"></script>. */
 export interface LiveScript {
@@ -224,7 +226,7 @@ export const LIVE_SHIM = `(function () {
   function define(o, k, d) { try { Object.defineProperty(o, k, d); } catch (e) {} }
   define(W, 'localStorage', { configurable: true, value: new Mem() });
   define(W, 'sessionStorage', { configurable: true, value: new Mem() });
-  define(W, 'indexedDB', { configurable: true, value: undefined });
+  define(W, 'indexedDB', { configurable: true, value: (${LIVE_IDB})() });
   var jar = {};
   define(document, 'cookie', {
     configurable: true,
@@ -232,11 +234,34 @@ export const LIVE_SHIM = `(function () {
     set: function (v) { var kv = String(v).split(';')[0]; var i = kv.indexOf('='); if (i > 0) jar[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); }
   });
 
+  // ----- État de la page (r076, liveHealth.ts) -----
+  // Sans session (jamais publiée), une application protégée rend une page blanche ou sa page de connexion : le
+  // lecteur montre alors la copie fixe. Mesure envoyée une fois, environ 2,5 s après le chargement ; away : la page
+  // a quitté son adresse sans action du visiteur.
+  var touched = false, away = false, startPath = here.pathname;
+  function touch() { touched = true; }
+  W.addEventListener('pointerdown', touch, true);
+  W.addEventListener('keydown', touch, true);
+  function leaving(u) { if (touched) return; var x = abs(u); if (x && x.pathname !== startPath) away = true; }
+  setTimeout(function () {
+    // Texte des nœuds affichables (innerText renverrait aussi celui des scripts d'une page pas encore rendue)
+    var txt = '', b = document.body, skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
+    try {
+      var tw = document.createTreeWalker(b || document.documentElement, NodeFilter.SHOW_TEXT);
+      for (var n = tw.nextNode(); n && txt.length < 20000; n = tw.nextNode())
+        if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
+    } catch (e) {}
+    post({ t: 'health', away: away, text: txt.slice(0, 20000) });
+  }, ${LIVE_HEALTH_DELAY});
+
   // ----- Navigation virtuelle -----
   function go(u, method) {
     var x = abs(u);
     if (!x) return;
-    post({ t: 'nav', url: x.href, method: method || 'GET' });
+    // auto : sans action du visiteur (redirection au chargement), le lecteur n'affiche pas « Aucun lien »
+    var auto = !touched;
+    leaving(x.href);
+    post({ t: 'nav', url: x.href, method: method || 'GET', auto: auto });
   }
   var entries = [{ url: here.href, state: null }], at = 0;
   function setUrl(u) { var x = abs(u); if (x) here = x; }
@@ -246,8 +271,8 @@ export const LIVE_SHIM = `(function () {
   var H = W.history;
   define(H, 'state', { configurable: true, get: function () { return entries[at].state; } });
   define(H, 'length', { configurable: true, get: function () { return entries.length; } });
-  H.pushState = function (st, t, u) { if (u != null) setUrl(u); entries = entries.slice(0, at + 1); entries.push({ url: here.href, state: st }); at++; post({ t: 'route', url: here.href }); };
-  H.replaceState = function (st, t, u) { if (u != null) setUrl(u); entries[at] = { url: here.href, state: st }; post({ t: 'route', url: here.href }); };
+  H.pushState = function (st, t, u) { if (u != null) { leaving(u); setUrl(u); } entries = entries.slice(0, at + 1); entries.push({ url: here.href, state: st }); at++; post({ t: 'route', url: here.href }); };
+  H.replaceState = function (st, t, u) { if (u != null) { leaving(u); setUrl(u); } entries[at] = { url: here.href, state: st }; post({ t: 'route', url: here.href }); };
   H.go = function (n) {
     var to = at + (n || 0);
     if (!n || to < 0 || to >= entries.length) return;

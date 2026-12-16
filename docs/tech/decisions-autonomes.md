@@ -2932,3 +2932,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   par « Remplacer la capture » du panneau. Le choix d'un fichier passe par la zone d'import en tête de cette fenêtre
   (spec retours-client-2411 §3.3) : un seul parcours, pas de sous-menu.
 - Le dépôt d'un fichier sur la carte de l'étape remplace toujours la capture directement (geste explicite).
+
+## 16/12 · r076 : page vivante qui demande une connexion (feu vert du chef)
+
+- Jamais de session restituée (stockage, jetons, réponses d'auth) : ce sont les identifiants du compte de l'auteur.
+- Repli décidé par les mots affichés, mesurés environ 2,5 s après le chargement : moins de la moitié des mots de la
+  copie fixe → copie fixe. Une redirection seule ne suffit pas (une appli va parfois de /app à /app/home sans rien
+  perdre) ; elle ne décide que si la copie fixe a moins de 10 mots.
+- IndexedDB en mémoire, vide à chaque visite, au lieu d'undefined (une appli Firebase ne plante plus : elle va à sa
+  page de connexion, que le repli détecte).
+- Une navigation de la page sans action du visiteur vers une page non capturée n'affiche plus « Aucun lien ».
+- Le lecteur grossit d'environ 7 Ko (IndexedDB en mémoire, non compressé) ; aucun contrôle de taille n'existe.
