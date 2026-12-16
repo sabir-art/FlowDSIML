@@ -1,7 +1,7 @@
 /*
  * FlowDSIML — design tokens. FICHIER GÉNÉRÉ : ne pas éditer à la main.
  * Source : packages/ui/src/tokens.ts — régénérer : node packages/ui/src/tokens.build.mjs
- * Polices (à charger dans index.html) : https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap
+ * Polices servies par chaque application (aucune requête vers Google Fonts).
  * Mode sombre : <html data-theme="dark">. Sans data-theme (ou data-theme="system"),
  * le mode suit prefers-color-scheme.
  */
