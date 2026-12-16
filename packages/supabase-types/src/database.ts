@@ -5053,6 +5053,21 @@ export type Database = {
       erase_learner: { Args: { p_confirm: string; p_learner: string }; Returns: undefined };
       export_begin: { Args: { p_demo: string; p_format: string }; Returns: Json };
       export_failed: { Args: { p_id: string }; Returns: boolean };
+      export_log_actors: { Args: { p_ws: string }; Returns: Json };
+      export_log_csv: { Args: { p_ws: string }; Returns: string };
+      export_log_page: {
+        Args: {
+          p_actor?: string;
+          p_days: number;
+          p_format?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_result?: string;
+          p_search?: string;
+          p_ws: string;
+        };
+        Returns: Json;
+      };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       extension_report: { Args: { p_demo?: string; p_version: string }; Returns: undefined };
       extension_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
