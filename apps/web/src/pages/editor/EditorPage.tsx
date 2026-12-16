@@ -34,7 +34,7 @@ import {
 import { HotspotsTool } from './panels/HotspotsTool';
 import { BlurModal } from './BlurModal';
 import { SpotlightPanel } from './panels/SpotlightPanel';
-import { AssistantPanel } from '../../assistant/AssistantPanel';
+import { AgentPanel } from '../../assistant/AgentPanel';
 import { SuggestionsPanel } from '../../assistant/SuggestionsPanel';
 import { TranslateDialog } from '../../assistant/TranslateDialog';
 import {
@@ -819,7 +819,7 @@ export function EditorPage() {
     if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
     if (panel === 'assistant')
       return ws && can('demo.edit') ? (
-        <AssistantPanel
+        <AgentPanel
           editor={editor}
           ws={ws.id}
           stepIndex={Math.min(index, Math.max(0, editor.steps.length - 1))}
