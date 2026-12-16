@@ -552,6 +552,9 @@ jobs:
       - name: "Éditeur : état vide des panneaux (Bouton d'action, Points d'intérêt, LOT3-01)"
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/panneau-vide.e2e.cjs
+      - name: "Éditeur à 390 px : barre retour, titre, Partager ; avis en encart (LOT3-01)"
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/editeur-390.e2e.cjs
       - name: Commentaires sous le canevas (retour client 1)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/commentaires-dock.e2e.cjs

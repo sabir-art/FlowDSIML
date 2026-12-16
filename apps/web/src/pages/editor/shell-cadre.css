@@ -195,7 +195,8 @@
 
 /* Replié : barre de 48 px, toute la barre est un bouton */
 
-/* Écran étroit (< 1 024 px) : lecture et réponse aux commentaires */
+/* Écran étroit (< 1 024 px) : lecture et réponse aux commentaires. LOT3-01 (maquette lot3-editeur edition-390) :
+   barre de 56 px en haut, pleine largeur ; le reste dans une marge de 16 px */
 .editor-narrow {
   display: flex;
   flex-direction: column;
@@ -204,9 +205,57 @@
   padding: var(--fd-space-4);
   background: var(--fd-color-content-bg);
 }
-.editor-narrow__notice h1 {
-  margin: 0 0 var(--fd-space-1);
-  font-size: var(--fd-text-h3-size);
+.editor-narrow.editor-narrow--bar {
+  gap: 0;
+  padding: 0;
+}
+.editor-narrow__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-4);
+  padding: var(--fd-space-4);
+}
+.editor-narrow__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-1);
+  height: 56px;
+  padding: 0 var(--fd-space-4);
+  border-bottom: 1px solid var(--fd-color-border);
+  background: var(--fd-color-nav-bg);
+}
+/* Retour « Démos » : icône seule ; cible de 44 px, comme les boutons d'icône de la barre mobile */
+.editor-narrow__back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: calc(-1 * var(--fd-space-2));
+  border-radius: var(--fd-radius-control);
+  color: var(--fd-color-text-muted);
+}
+.editor-narrow__back:hover {
+  background: var(--fd-color-nav-hover);
+  color: var(--fd-color-text);
+}
+.editor-narrow__back svg {
+  width: 20px;
+  height: 20px;
+}
+.editor-narrow .editor-narrow__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 600 15px / 1.4 var(--fd-font-sans);
+  color: var(--fd-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editor-narrow__bar .fd-btn {
+  flex: none;
 }
 .editor-narrow__steps {
   border-radius: var(--fd-radius-control);
@@ -215,31 +264,47 @@
   justify-content: safe center;
 }
 
-/* EDT-13 : avis mobile de l'éditeur, centré sans carte */
+/* LOT3-01 : l'avis « sur ordinateur » est un encart sous la barre (EDT-13 le centrait en plein écran) */
 .editor-narrow__notice {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 360px;
-  margin: var(--fd-space-6) auto;
-  padding: 0 var(--fd-space-4);
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--fd-space-3) var(--fd-space-4);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-sunken);
+  font-size: 13px;
+}
+.editor-narrow__notice > div {
+  display: grid;
+  gap: var(--fd-space-1);
 }
 .editor-narrow__icon {
-  width: 32px;
-  height: 32px;
-  color: var(--fd-color-primary);
-  margin-bottom: var(--fd-space-3);
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.editor-narrow__notice h2 {
+  margin: 0;
+  font: 600 13px / 1.4 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+.editor-narrow__notice p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fd-color-text-muted);
 }
 .editor-narrow__acts {
   justify-content: center;
   gap: var(--fd-space-2);
 }
-/* PUB-02 (recette 8826e2a2) : au-delà du téléphone, les trois actions sur une seule ligne, centrée sous l'avis (la
-   colonne de texte fait 360 px, la rangée peut la dépasser) */
+/* PUB-02 (recette 8826e2a2) : au-delà du téléphone, les actions sur une seule ligne, centrée sous l'avis */
 @media (min-width: 600px) {
   .editor-narrow__acts {
     flex-wrap: nowrap;
+    align-self: center;
     width: max-content;
     max-width: calc(100vw - 2 * var(--fd-space-4));
   }
@@ -260,9 +325,6 @@
     justify-content: center;
     min-height: 44px;
   }
-}
-.editor-narrow__notice p {
-  margin: 0 0 var(--fd-space-3);
 }
 .editor-right .panel-title {
   font-size: var(--fd-text-h3-size);

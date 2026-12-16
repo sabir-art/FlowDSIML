@@ -88,19 +88,21 @@ const names = (loc) =>
       row[0]?.text === 'Publier' &&
         row[0].primary &&
         row.filter((x) => x.primary).length === 1 &&
-        row.map((x) => x.text).join('|') === 'Publier|Voir la démo|Partager',
-      `${tag} · brouillon : Publier en action principale, en premier (${JSON.stringify(row)})`,
+        row.map((x) => x.text).join('|') === 'Publier|Voir la démo' &&
+        // LOT3-01 (maquette edition-390) : Partager est dans la barre du haut
+        (await page.locator('.editor-narrow__bar').getByRole('button', { name: 'Partager' }).count()) === 1,
+      `${tag} · brouillon : Publier en action principale, en premier ; Partager dans la barre (${JSON.stringify(row)})`,
     );
     if (width === 768) {
-      // Recette 8826e2a2 : les trois actions sur une seule ligne (jamais Partager seul en dessous)
+      // Recette 8826e2a2 : les actions sur une seule ligne (Partager est dans la barre depuis LOT3-01)
       const tops = await acts
         .locator('button')
         .evaluateAll((xs) =>
           xs.filter((x) => x.getClientRects().length).map((x) => Math.round(x.getBoundingClientRect().top)),
         );
       ok(
-        tops.length === 3 && new Set(tops).size === 1,
-        `768 px · trois actions sur une ligne (${tops.join(', ')})`,
+        tops.length === 2 && new Set(tops).size === 1,
+        `768 px · les deux actions sur une ligne (${tops.join(', ')})`,
       );
     }
     if (width === 390) {
@@ -172,10 +174,10 @@ const names = (loc) =>
     const row = await names(acts);
     ok(
       modified
-        ? row.map((x) => x.text).join('|') === 'Voir la démo|Publier les modifications|Partager' &&
+        ? row.map((x) => x.text).join('|') === 'Voir la démo|Publier les modifications' &&
             row[0].primary &&
             !row[1].primary
-        : row.map((x) => x.text).join('|') === 'Voir la démo|Partager' && row[0].primary,
+        : row.map((x) => x.text).join('|') === 'Voir la démo' && row[0].primary,
       modified
         ? `publiée avec des modifications : « Publier les modifications » en secondaire (${JSON.stringify(row)})`
         : `publiée à jour : pas de Publier (${JSON.stringify(row)})`,
@@ -196,7 +198,7 @@ const names = (loc) =>
     const acts = page.locator('.editor-narrow__acts');
     await acts.getByRole('button', { name: 'Voir la démo' }).waitFor();
     const row = await names(acts);
-    await acts.getByRole('button', { name: 'Partager' }).click();
+    await page.locator('.editor-narrow__bar').getByRole('button', { name: 'Partager' }).click();
     const share = page.locator('dialog[open]').first();
     await share.waitFor();
     await page.waitForTimeout(500);

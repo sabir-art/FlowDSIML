@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Monitor } from 'lucide-react';
+import { ChevronLeft, Monitor, Play, Share2 } from 'lucide-react';
 import { Select } from '@flowdsiml/ui';
 import type { Manifest } from '@flowdsiml/manifest';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -114,12 +114,27 @@ export function EditorNarrowView({
       </span>
     ) : null;
   return (
-    <main className="editor-narrow on-content" id="main" aria-busy="false">
-      {/* EDT-13 : avis centré, sans carte (maquette) */}
-      <div className="editor-narrow__notice">
-        <Monitor className="editor-narrow__icon" aria-hidden="true" />
-        <h1>{t('editor.comments.mobileNoticeTitle')}</h1>
-        <p className="fd-muted">{t('editor.comments.mobileNoticeBody')}</p>
+    <main className="editor-narrow editor-narrow--bar on-content" id="main" aria-busy="false">
+      {/* LOT3-01 (maquette lot3-editeur edition-390) : barre retour « Démos », titre de la démo, Partager */}
+      <header className="editor-narrow__bar">
+        <Link to="/" className="editor-narrow__back" aria-label={t('editor.narrow.back')}>
+          <ChevronLeft aria-hidden="true" />
+        </Link>
+        <h1 className="editor-narrow__title">{editor.demo.title || t('editor.untitled')}</h1>
+        <button type="button" className="fd-btn fd-btn--sm" data-share-open="" onClick={onShare}>
+          <Share2 aria-hidden="true" />
+          {t('editor.share')}
+        </button>
+      </header>
+      <div className="editor-narrow__body">
+        {/* LOT3-01 : l'avis devient un encart sous la barre */}
+        <div className="editor-narrow__notice" role="note">
+          <Monitor className="editor-narrow__icon" aria-hidden="true" />
+          <div>
+            <h2>{t('editor.comments.mobileNoticeTitle')}</h2>
+            <p>{t('editor.comments.mobileNoticeBody')}</p>
+          </div>
+        </div>
         <div className="row editor-narrow__acts">
           {/* Brouillon : Publier est l'action principale ; publiée et modifiée : « Publier les modifications » en
               secondaire ; à jour, ou sans le droit de publier : pas de Publier (PUB-02 §1) */}
@@ -131,40 +146,38 @@ export function EditorNarrowView({
             disabled={!editor.steps.length}
             onClick={preview}
           >
+            <Play aria-hidden="true" />
             {t('editor.comments.viewDemo')}
           </button>
           {!draft && publishBtn}
-          <button type="button" className="fd-btn" data-share-open="" onClick={onShare}>
-            {t('editor.share')}
-          </button>
         </div>
+        {step && (
+          <CommentsPanel
+            variant="mobile"
+            focusComment={focusComment}
+            stepId={step.id}
+            stepIndex={safeIndex}
+            api={comments}
+            header={
+              <Select
+                className="editor-narrow__steps"
+                aria-label={t('editor.comments.step')}
+                value={String(safeIndex)}
+                onChange={(e) => setIndex(Number(e.target.value))}
+              >
+                {editor.steps.map((s, i) => (
+                  <option key={s.id} value={i}>
+                    {`${t('editor.comments.step')} ${i + 1} · ${s.title || t('editor.untitled')}`}
+                    {comments.openByStep[s.id]
+                      ? ` — ${t('editor.comments.openCount', { count: comments.openByStep[s.id] })}`
+                      : ''}
+                  </option>
+                ))}
+              </Select>
+            }
+          />
+        )}
       </div>
-      {step && (
-        <CommentsPanel
-          variant="mobile"
-          focusComment={focusComment}
-          stepId={step.id}
-          stepIndex={safeIndex}
-          api={comments}
-          header={
-            <Select
-              className="editor-narrow__steps"
-              aria-label={t('editor.comments.step')}
-              value={String(safeIndex)}
-              onChange={(e) => setIndex(Number(e.target.value))}
-            >
-              {editor.steps.map((s, i) => (
-                <option key={s.id} value={i}>
-                  {`${t('editor.comments.step')} ${i + 1} · ${s.title || t('editor.untitled')}`}
-                  {comments.openByStep[s.id]
-                    ? ` — ${t('editor.comments.openCount', { count: comments.openByStep[s.id] })}`
-                    : ''}
-                </option>
-              ))}
-            </Select>
-          }
-        />
-      )}
       <PreviewDialog manifest={previewManifest} onClose={() => setPreviewManifest(null)} />
     </main>
   );
