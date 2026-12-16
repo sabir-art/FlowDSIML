@@ -180,6 +180,9 @@ async function record(ms, scale, content) {
             el.currentTime = Math.max(0, duration - 1);
             await new Promise((ok2) => el.addEventListener('seeked', ok2, { once: true }));
             const lastFrame = el.readyState >= 2 && el.videoWidth > 0;
+            // Taille lue ici, à la fin : les retours au quart, à la moitié et aux trois quarts la changent
+            const endW = el.videoWidth;
+            const endH = el.videoHeight;
             // Lot 5 : image lisible au quart, à la moitié et aux trois quarts (changements de taille compris)
             const mid = [];
             for (const f of [0.25, 0.5, 0.75]) {
@@ -206,8 +209,8 @@ async function record(ms, scale, content) {
               durationMs: x.durationMs,
               duration,
               lastFrame,
-              w: el.videoWidth,
-              h: el.videoHeight,
+              w: endW,
+              h: endH,
               audioS,
               b64: btoa(bin),
             });

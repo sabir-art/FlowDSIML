@@ -323,6 +323,11 @@ Le banc attend la hauteur de la dernière marche appliquée au moins 1,5 s avant
 contrôle rougit encore, comparer les instants affichés à la durée : une marche appliquée tôt et absente de l'image
 serait un vrai défaut de l'extension.
 
+**Suite (CI de branche de 4045d071, 16/12).** Rouge encore : « à la fin, 1440 × 810 (540 attendu) », marche ×0,5 à
+23,5 s sur 30,1 s. Second défaut du banc : la taille « de fin » était lue après les retours au quart, à la moitié et aux
+trois quarts, donc celle des trois quarts (22,6 s, avant la marche). Le banc la lit désormais juste après être allé à la
+fin. Reproduit en local (×0,5 à 23 s, trois quarts en 1440 × 810, fin en 960 × 540) : vert avec le correctif.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
