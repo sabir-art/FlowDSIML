@@ -210,7 +210,7 @@ function wav(sec) {
   await page.keyboard.press('Escape');
   const tr = sec.getByLabel(/^Transcription/);
   ok(
-    /Créez une opportunité/.test(await tr.inputValue()) &&
+    /Créez une opportunité/.test((await tr.textContent()) ?? '') &&
       /Obligatoire pour publier/.test(
         (await sec.locator('label[for^="voice-tr-"] .insp-help').getAttribute('data-tip')) ?? '',
       ),
