@@ -34,6 +34,7 @@ import { fetchAsset } from '@/lib/assetFetch';
 import { EMPTY, getState, setState } from '@/lib/recordingState';
 import { sameAddress, samePage } from '@/lib/pageAddress';
 import { handleClick } from '@/lib/clickCapture';
+import { enqueue } from '@/lib/captureQueue';
 import { openAccessPage, unblockMedia } from '@/lib/accessPage';
 import { ensureOffscreen, closeOffscreen } from '@/lib/offscreen';
 import { emulate } from '@/lib/devtools';
@@ -471,6 +472,14 @@ async function onHtmlBar(
     return setState({ htmlAwait: true });
   }
   if (m.type === 'fd:html-stop') return stop();
+  if (m.type === 'fd:html-shot') {
+    // Seulement l'onglet capturé (comme fd:fetch-asset), et pas en pause
+    if (s.paused || s.tabId == null || sender?.tab?.id !== s.tabId) return null;
+    const tabId = s.tabId;
+    return enqueue(async () =>
+      browser.tabs.captureVisibleTab((await browser.tabs.get(tabId)).windowId, { format: 'png' }),
+    ).catch(() => null);
+  }
   if (m.type === 'fd:linked-info') {
     const all = (await htmlStore.all()).sort((a, b) => a.order - b.order);
     return {

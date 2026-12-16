@@ -147,7 +147,13 @@ export default defineContentScript({
       capBtn.disabled = true;
       flash(s.htmlCapturing);
       try {
-        const c = await captureHtml(async (url, kind) => send<string>({ type: 'fd:fetch-asset', url, kind }));
+        const c = await captureHtml(
+          async (url, kind) => send<string>({ type: 'fd:fetch-asset', url, kind }),
+          {
+            // r081 : capture de l'onglet, pour l'image des vidéos d'un autre site
+            shot: () => send<string | null>({ type: 'fd:html-shot' }),
+          },
+        );
         if (c.tooBig) return flash(s.htmlTooBig, true);
         // Enregistrement vivant à côté de la copie, démos guidées comprises (D16) ; sans source lisible, la copie
         // reste seule

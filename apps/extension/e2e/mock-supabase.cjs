@@ -337,6 +337,19 @@ http
             '<a id="suite" href="/verif2">Suite</a></body></html>',
         );
       }
+      // r081 : vidéos de la page (affiche, sans affiche à l'écran, hors champ) : une image fixe chacune, sinon rien
+      if (req.url.startsWith('/videos')) {
+        res.writeHead(200, { 'content-type': 'text/html' });
+        return res.end(
+          '<html><head><meta charset="utf-8"><title>Vidéos</title></head><body style="margin:0;font-family:sans-serif">' +
+            '<h1>Exemples</h1>' +
+            '<video id="v-poster" poster="/img.png" width="320" height="180" style="background:#123"></video>' +
+            '<video id="v-ecran" src="https://media.invalid/clip.mp4" width="320" height="180" aria-label="Avant après" style="background:#c33"></video>' +
+            '<div style="height:3000px"></div>' +
+            '<video id="v-loin" src="https://media.invalid/loin.mp4" width="320" height="180"></video>' +
+            '</body></html>',
+        );
+      }
       if (req.url.startsWith('/page2')) {
         res.writeHead(200, { 'content-type': 'text/html' });
         return res.end(
