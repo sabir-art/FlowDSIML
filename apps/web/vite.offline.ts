@@ -12,8 +12,11 @@ const RESOLVED = `\0${ID}`;
 const ROOT = fileURLToPath(new URL('../player/', import.meta.url));
 const ENTRY = fileURLToPath(new URL('../player/src/offline.tsx', import.meta.url));
 
-/** Compilation Rollup (élimine le code mort de zod, contrairement à esbuild seul). */
-async function bundle(): Promise<{ js: string; css: string; ids: string[] }> {
+/**
+ * Compilation Rollup (élimine le code mort de zod, contrairement à esbuild seul). Aussi utilisée par
+ * scripts/build-exports-server.mjs pour la copie de la fonction Edge `exports` (SCORM fabriqué par le serveur).
+ */
+export async function bundleOffline(): Promise<{ js: string; css: string; ids: string[] }> {
   const out = (await build({
     configFile: false,
     root: ROOT,
@@ -41,7 +44,7 @@ async function bundle(): Promise<{ js: string; css: string; ids: string[] }> {
 }
 
 export function offlineRuntime(): Plugin {
-  let cached: ReturnType<typeof bundle> | null = null;
+  let cached: ReturnType<typeof bundleOffline> | null = null;
   let dev = false;
   return {
     name: 'tutoclick-offline',
@@ -52,7 +55,7 @@ export function offlineRuntime(): Plugin {
     async load(id) {
       if (id !== RESOLVED) return;
       // En dev, recompilé à chaque chargement (modifs du lecteur prises en compte)
-      if (dev || !cached) cached = bundle();
+      if (dev || !cached) cached = bundleOffline();
       const { js, css, ids } = await cached;
       // Le module est invalidé quand une source du lecteur change (dev)
       for (const f of ids) this.addWatchFile(f);
