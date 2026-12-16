@@ -54,7 +54,8 @@ Réponds en français simple. Les identifiants techniques gardent l'ancien nom (
 - Textes : dans `locales/fr.json` et `en.json`, jamais en dur. Respecte `docs/ux/microcopy.md`.
 - Fichiers générés, à ne jamais éditer à la main : `packages/ui/src/tokens.css`,
   `apps/web/src/styles/maquette.css` et `maquette-peau.css`, `packages/supabase-types/src/database.ts`,
-  `apps/web/public/legal/*`, `supabase/functions/_shared/ai/help-kb.*.json`.
+  `apps/web/public/legal/*`, `supabase/functions/_shared/ai/help-kb.*.json`,
+  `supabase/functions/_shared/exports/exports.gen.js` (copie groupée de `packages/exports`, `scripts/build-exports-server.mjs`).
 - Pas de `any`, pas de `@ts-ignore`.
 - Rangement (décision D18) : un fichier = un sujet. On ne mélange pas plusieurs fonctionnalités ou chantiers dans
   un même fichier. Un fichier peut être long s'il ne traite qu'un sujet et qu'il est découpé en sections
