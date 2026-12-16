@@ -261,7 +261,7 @@ export const fr = {
   vrZoneHelp: 'Flèches : déplacer. Maj + flèches : redimensionner. Suppr : retirer.',
   vrAddZone: 'Ajouter une zone',
   vrRemoveZone: 'Retirer la zone {{z}} de l’image {{n}}',
-  vrTooBigReason: 'Envoi impossible : la vidéo pèse {{mb}} Mo, 50 Mo au plus.',
+  vrTooBigReason: 'Envoi impossible\u00a0: la vidéo pèse {{mb}} Mo, 50 Mo au plus.',
   vrConfirmTitle: 'Supprimer l’enregistrement ?',
   vrConfirmBody: 'Il sera effacé de ce navigateur. Rien n’a été envoyé.',
   vrCancel: 'Annuler',

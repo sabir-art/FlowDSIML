@@ -261,7 +261,10 @@ const WS = '11111111-1111-1111-1111-111111111111';
   ok(
     /Envoi impossible : la vidéo pèse [\d,]+\s?Mo, 50\sMo au plus/.test(
       (await vr.textContent('#reason')).replace(/\u00a0/g, ' '),
-    ) && (await vr.getAttribute('#send', 'aria-describedby')) === 'reason',
+    ) &&
+      // microcopy.md : espace insécable avant « : » (D22, message gardé tel quel)
+      (await vr.textContent('#reason')).includes('impossible\u00a0:') &&
+      (await vr.getAttribute('#send', 'aria-describedby')) === 'reason',
     'au-delà de 50 Mo : raison liée au bouton désactivé',
   );
   await shot(vr, 'l21-03-trop-lourd', true);
