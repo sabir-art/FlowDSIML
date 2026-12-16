@@ -2815,3 +2815,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   validé par l'UX (spec L29 §3.6 alignée).
 - Le faux Supabase des e2e importe la logique de la fonction (`supabase/functions/exports/lib.ts`, types retirés par
   Node 22) : l'e2e teste le même code que la production, avec le vrai rendu.
+
+## 16/12 · L27 (b) : paquet SCORM fabriqué par le serveur
+
+- Copie commitée du lecteur hors ligne (piste A proposée au chef) : `offline.gen.js`, environ 1 Mo, contrôlée au
+  lint. Le script importe `bundleOffline` de `apps/web/vite.offline.ts` (Node 22 retire les types) : une seule
+  configuration de compilation pour l'app et la fonction.
+- Zip en flux plutôt qu'un plafond serveur plus bas : la fonction Edge a peu de mémoire, le flux garde 500 Mo.
+- Avancement : « Captures n sur N » calculé d'après les octets des captures reçus (écrites en premier), au lieu
+  des captures réellement téléchargées par le navigateur. Même phrase, valeur approchée ; signalé à l'UX.
+- Capture illisible découverte pendant le flux (premiers octets) : erreur « serveur » au lieu de « étape n
+  illisible », car l'en-tête de la réponse est déjà parti. Une capture absente reste annoncée avec son étape.
+- e2e `distribute` : le ralentissement et la capture absente passent par le faux serveur (il lit les fichiers à
+  la place du navigateur). La vérification « Captures 1 sur 3 » de l'e2e est remplacée par le bloc « en cours »,
+  car Playwright ne sert pas de réponse en flux ; l'avancement est vérifié par `exportServer.test.ts`.
+
