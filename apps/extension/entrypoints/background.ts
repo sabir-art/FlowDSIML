@@ -208,6 +208,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       size: await tabCaptureSize(req.tabId),
       // Banc seulement : débit adaptatif en accéléré (ignoré hors du build des e2e)
       ...(import.meta.env.WXT_E2E === '1' && req.rateScale ? { rateScale: req.rateScale } : {}),
+      ...(import.meta.env.WXT_E2E === '1' && req.fakeContent ? { fakeContent: req.fakeContent } : {}),
       meta: {
         workspaceId: req.workspaceId,
         title: req.title,

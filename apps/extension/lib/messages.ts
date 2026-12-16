@@ -74,6 +74,8 @@ export type PopupRequest =
       autoDraft?: boolean;
       /** Banc seulement (build WXT_E2E=1) : temps et budget du débit adaptatif divisés d'autant. */
       rateScale?: number;
+      /** Banc seulement : image du faux flux accéléré (bruit incompressible, ou contenu animé réaliste à 30 i/s). */
+      fakeContent?: 'noise' | 'motion';
     }
   | { type: 'fd:stop' }
   | {
