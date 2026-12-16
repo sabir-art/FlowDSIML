@@ -355,7 +355,17 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await vr.keyboard.press('Enter');
   ok(await vr.isVisible('#confirm'), 'supprimer : confirmation demandée');
   await shot(vr, 'l21-01-supprimer', true);
+  // Focus rendu dans l'événement « close » du dialogue, qui arrive avec un temps de retard : on attend cet
+  // événement (écouteur posé après celui de la page, donc appelé après lui). Sans cette attente, un Tab immédiat
+  // posait le focus sur « Envoyer », que ce retour reprenait avant la vérification.
+  const dlgClosed = vr.evaluate(
+    () =>
+      new Promise((res) =>
+        document.getElementById('confirm').addEventListener('close', () => res(true), { once: true }),
+      ),
+  );
   await vr.click('#confirm-no');
+  await dlgClosed;
   ok(await vr.evaluate(() => document.activeElement?.id === 'delete'), 'annuler : focus rendu au bouton');
   // L21-01 : focus visible sur « Envoyer » et « Supprimer » (navigation au clavier)
   // Atteint au clavier (Tab), pas par vr.focus() : après un clic de souris, un focus posé par script n'a pas
