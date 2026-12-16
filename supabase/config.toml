@@ -447,6 +447,12 @@ verify_jwt = false
 enabled = true
 verify_jwt = true
 
+# L27 (b) : exports fabriqués par le serveur (version accessible) ; JWT du membre vérifié par la plateforme, puis
+# ticket export_begin à son nom (règle, accès, journal) avant toute lecture avec la clé de service.
+[functions.exports]
+enabled = true
+verify_jwt = true
+
 # L30 : Assistance IA, seule à lire ANTHROPIC_API_KEY ; JWT vérifié par la plateforme et par la fonction.
 [functions.ai]
 enabled = true
