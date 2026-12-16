@@ -41,15 +41,16 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
   await page.keyboard.press('b');
-  const dlg = page.locator('dialog[open]', { has: page.locator('#blurm-title') });
+  // r087 : B ouvre le panneau d'outil « Flou ou masque » (plus de fenêtre) ; les zones sont au canevas
+  const dlg = page.locator('[data-tool-panel="blur"]');
   await dlg.waitFor();
   const panel = dlg.locator('.blur-panel');
-  const zone = (i) => dlg.locator('.canvas-blur').nth(i);
+  const zone = (i) => page.locator('.stage .canvas-blur').nth(i);
   const last = () => (st('s1').blurs || []).at(-1);
   const css = (i, prop) => zone(i).evaluate((el, p) => getComputedStyle(el)[p], prop);
 
   // Zone d'origine : le panneau montre la valeur réellement rendue
-  const pick = (i) => dlg.locator('.blurm-zones li').nth(i).locator('button.sp-item').click();
+  const pick = (i) => dlg.locator('.flo-row').nth(i).locator('.flo-pick').click();
   await pick(0);
   await panel.waitFor();
   // INSPECTOR-01 v1.1 : la valeur est à droite du curseur (« Intensité | curseur | 6 px »)
@@ -60,7 +61,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(await until(async () => /12\spx$/.test(await label())), 'zone d’avant ce réglage, pavés : 12 px');
 
   // Nouvelle zone : 12 px par défaut, Rectangle, Flou, aucune teinte
-  const box = await dlg.locator('.canvas-frame').boundingBox();
+  const box = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.3, { steps: 5 });
@@ -117,7 +118,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(
     (await until(() => last().shape === 'ellipse')) &&
       (await page.evaluate(() => document.activeElement?.textContent)) === 'Ellipse' &&
-      (await dlg.locator('.blurm-zones li').count()) === 3,
+      (await dlg.locator('.flo-row').count()) === 3,
     'flèche droite : « Ellipse », le focus suit, l’étape ne change pas',
   );
   ok((await css(2, 'borderTopLeftRadius')) === '50%', 'aperçu : ellipse inscrite');
@@ -148,7 +149,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(
     (await until(() => last().intensity === 3)) &&
       (await panel.isVisible()) &&
-      (await dlg.locator('.blurm-zones li').count()) === 3,
+      (await dlg.locator('.flo-row').count()) === 3,
     'flèche : un pas, l’étape ne change pas (le panneau de la zone reste ouvert)',
   );
 

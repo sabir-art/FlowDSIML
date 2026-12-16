@@ -561,6 +561,9 @@ jobs:
       - name: 'Zoom « Ajuster » stable quand le panneau Commentaires change de taille (r088)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/zoom-stable.e2e.cjs
+      - name: 'Flou dans un panneau d’outil, tracé au canevas (r087)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/flou-panneau.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs

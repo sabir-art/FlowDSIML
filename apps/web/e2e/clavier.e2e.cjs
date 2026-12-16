@@ -232,16 +232,17 @@ CHECKS.push(async (b, theme) => {
   ok(tr.inDialog, `n° 4 Traduire (${theme}) : après « Préparer », focus dans la fenêtre (${tr.afterAction})`);
   ok(tr.back, `n° 4 Traduire (${theme}) : Échap rend le focus à « Plus d’options » (${tr.after})`);
 
-  // Flouter des zones : Échap rend l'outil du rail
+  // r087 : Flou ou masque (panneau) : Échap sort du tracé, puis ferme et rend l'outil du rail
   const blur = await appPage(b, { name: 'Flouter', route: `/#/demos/${DEMO}/edit` }, theme, async (p) => {
     await p.locator('.ed-rail [data-tool="blur"]').focus();
     await p.keyboard.press('Enter');
-    await p.getByRole('dialog', { name: 'Flouter des zones' }).waitFor();
+    await p.locator('[data-tool-panel="blur"]').waitFor();
+    await p.keyboard.press('Escape');
     await p.keyboard.press('Escape');
     await p.waitForTimeout(400);
     return { back: await isOn(p, '.ed-rail [data-tool="blur"]'), after: await focused(p) };
   });
-  ok(blur.back, `n° 4 Flouter des zones (${theme}) : Échap rend le focus à l’outil du rail (${blur.after})`);
+  ok(blur.back, `n° 4 Flou ou masque (${theme}) : Échap rend le focus à l’outil du rail (${blur.after})`);
 
   // Ctrl F : Échap rend l'élément d'origine
   const find = await appPage(b, { name: 'Ctrl F', route: `/#/demos/${DEMO}/edit` }, theme, async (p) => {

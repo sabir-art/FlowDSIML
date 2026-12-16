@@ -32,7 +32,7 @@ import {
   type ToolId,
 } from './EditorRail';
 import { HotspotsTool } from './panels/HotspotsTool';
-import { BlurModal } from './BlurModal';
+import { BlurToolPanel } from './panels/BlurToolPanel';
 import { SpotlightPanel } from './panels/SpotlightPanel';
 import { AgentPanel } from '../../assistant/AgentPanel';
 import { SuggestionsPanel } from '../../assistant/SuggestionsPanel';
@@ -215,6 +215,8 @@ export function EditorPage() {
   }, [others]);
   const [index, setIndex] = useState(0);
   const [tool, setTool] = useState<Tool>('select');
+  const toolRef = useRef(tool);
+  toolRef.current = tool;
   // L25-02 : brouillon du recadrage (cadre et panneau)
   const [cropDraft, setCropDraft] = useState<CropDraft | null>(null);
   // L25-04 : « Choisir un champ » du panneau Animation (clic suivant sur le canevas)
@@ -363,8 +365,6 @@ export function EditorPage() {
     setHelpTab?.(helpTab);
     return () => setHelpTab?.(null);
   }, [helpTab, setHelpTab]);
-  // L48-E §4 : modale « Flouter des zones » (zone choisie à l'ouverture)
-  const [blurOpen, setBlurOpen] = useState<{ index?: number } | null>(null);
   const readOnly = !can('demo.edit');
   const narrow = useNarrow(1024);
   const [previewManifest, setPreviewManifest] = useState<Manifest | null>(null);
@@ -513,7 +513,7 @@ export function EditorPage() {
   const selectedForm =
     selection.kind === 'form' ? editor.forms.find((f) => f.id === selection.id) : undefined;
   // MOTION-01 §2 : la scène suit l'ouverture et la fermeture des panneaux (après l'ajustement au dock)
-  const panelOpen = !!(selectedForm || (panel && panel !== 'blur'));
+  const panelOpen = !!(selectedForm || panel);
   /** INSPECTOR-01 v1.1 : hotspot choisi sur une capture, sous-objet du panneau Points d'intérêt (retour ‹). */
   const [ctaHotspotId, setCtaHotspotId] = useState<string | null>(null);
   const subHotspot = (() => {
@@ -535,11 +535,8 @@ export function EditorPage() {
     if (selection.kind === 'hotspot') setPanelState('hotspots');
     else if (selection.kind === 'crop') setPanelState('crop');
     else if (selection.kind === 'image') setPanelState('image');
-    else if (selection.kind === 'blur') {
-      setBlurOpen({ index: selection.index });
-      setSelection({ kind: 'step' });
-      setTool('select');
-    }
+    // r087 : une zone choisie au canevas ouvre le panneau « Flou ou masque » sur elle
+    else if (selection.kind === 'blur') setPanelState('blur');
   }, [selection]);
 
   // Raccourcis clavier : flèches pour naviguer, Suppr pour le hotspot sélectionné.
@@ -611,9 +608,9 @@ export function EditorPage() {
         step?.kind !== 'before_after' &&
         step?.kind !== 'video'
       ) {
-        // L48-E §4 : B ouvre la modale du flou (capture seulement)
+        // r087 : B ouvre le panneau « Flou ou masque » en mode tracé (capture seulement)
         if (key === 'b') {
-          if (step?.kind === 'image') setBlurOpen({});
+          if (step?.kind === 'image' && panelRef.current !== 'blur') toggleTool('blur');
           return;
         }
         setTool((cur) => (cur === 'hotspot' ? 'select' : 'hotspot'));
@@ -634,6 +631,8 @@ export function EditorPage() {
         setSelection({ kind: 'step' });
       }
       if (e.key === 'Escape') {
+        // r087 : Échap sort d'abord du mode tracé du Flou, puis ferme le panneau
+        if (panelRef.current === 'blur' && toolRef.current === 'blur') return setTool('select');
         setTool('select');
         setSelection({ kind: 'step' });
         // L48-E §3 : Échap ferme le panneau et rend le focus à l'outil
@@ -783,8 +782,8 @@ export function EditorPage() {
   function closePanel() {
     if (selectedForm) return setSelection({ kind: 'step' });
     const id = panel;
-    if (id === 'hotspots') setTool('select');
-    if (id === 'crop' || id === 'hotspots') setSelection({ kind: 'step' });
+    if (id === 'hotspots' || id === 'blur') setTool('select');
+    if (id === 'crop' || id === 'hotspots' || id === 'blur') setSelection({ kind: 'step' });
     setPanelState(null);
     focusOrigin(id);
   }
@@ -794,11 +793,17 @@ export function EditorPage() {
     setCtaHotspotId(id === 'cta' && selection.kind === 'hotspot' ? selection.id : null);
     // Retour client P1 du 21/11 : l'Assistant s'ouvre dans l'emplacement des panneaux, comme les autres
     if (id === 'assistant') setSuggesting(false);
-    if (id === 'blur') return setBlurOpen({});
     if (id === panel && !selectedForm) return closePanel();
-    if (selectedForm || panel === 'crop' || panel === 'hotspots' || panel === 'image')
+    if (selectedForm || panel === 'crop' || panel === 'hotspots' || panel === 'image' || panel === 'blur')
       setSelection({ kind: 'step' });
-    setTool(id === 'hotspots' ? 'hotspot' : 'select');
+    // r087 : le Flou ouvre son panneau et met le canevas en mode tracé (capture d'écran)
+    setTool(
+      id === 'hotspots'
+        ? 'hotspot'
+        : id === 'blur' && step?.kind === 'image' && !readOnly
+          ? 'blur'
+          : 'select',
+    );
     if (id === 'crop' && step) {
       setCropDraft(cropDraftFor(step));
       setSelection({ kind: 'crop' });
@@ -822,6 +827,16 @@ export function EditorPage() {
     if (panel === 'history') return <HistoryPanel editor={editor} onGoToStep={(i) => setIndex(i)} />;
     if (panel === 'design') return <ThemePanel editor={editor} readOnly={readOnly} />;
     if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
+    if (panel === 'blur' && step?.kind === 'image')
+      return (
+        <BlurToolPanel
+          editor={editor}
+          step={step}
+          readOnly={readOnly}
+          selection={selection}
+          setSelection={setSelection}
+        />
+      );
     if (panel === 'assistant')
       return ws && can('demo.edit') ? (
         <AgentPanel
@@ -1477,7 +1492,15 @@ export function EditorPage() {
                 ) : (
                   <div className="muted">{t('editor.empty')}</div>
                 )}
-                {tool !== 'select' && <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>}
+                {tool === 'blur' && panel === 'blur' ? (
+                  // r087 : pastille du mode tracé, sous la capture
+                  <p className="flo-pill" role="status">
+                    {t('editor.blurTool.draw')} <kbd>{t('editor.blurTool.esc')}</kbd>{' '}
+                    {t('editor.blurTool.end')}
+                  </p>
+                ) : (
+                  tool !== 'select' && <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>
+                )}
                 {tool === 'select' && panel === 'image' && step?.kind === 'image' && !readOnly && (
                   <p className="muted canvas-hint" role="status">
                     {selectedLayer
@@ -1536,15 +1559,6 @@ export function EditorPage() {
             disabled={why}
             hidden={can('demo.edit') ? [] : ['assistant']}
           />
-          {blurOpen && step && step.kind === 'image' && (
-            <BlurModal
-              editor={editor}
-              step={step}
-              readOnly={readOnly}
-              initial={blurOpen.index}
-              onClose={() => setBlurOpen(null)}
-            />
-          )}
           {/* REV-06 : remplacer l'image de l'étape (image importée, signalée et comptée au bilan RGPD) */}
           <input
             ref={replacePicker}

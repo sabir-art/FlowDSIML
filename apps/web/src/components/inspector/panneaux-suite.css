@@ -35,9 +35,7 @@
   min-width: 44px;
   font-weight: 600;
 }
-:root .mk .blurm-side .blur-panel .field + .insp-slide {
-  margin-top: 8px;
-}
+
 .notes-lock {
   display: inline-flex;
   align-items: center;

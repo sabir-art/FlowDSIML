@@ -2366,22 +2366,15 @@
     "railQuizAdd": "Ajouter un quiz",
     "railQuizThreshold_one": "Quiz · {{count}} question · seuil {{pct}}",
     "railQuizThreshold_other": "Quiz · {{count}} questions · seuil {{pct}}",
-    "blurModal": {
-      "title": "Flouter des zones",
-      "apply": "Appliquer le flou",
-      "none": "Dessinez une zone au glisser sur la capture.",
-      "remove": "Retirer",
-      "removeN": "Retirer la zone {{n}}",
-      "zoomIn": "Agrandir",
-      "zoomOut": "Réduire",
-      "discardTitle": "Abandonner les zones modifiées ?",
-      "discardBody": "Les zones dessinées ou modifiées depuis l’ouverture seront perdues.",
-      "discard": "Abandonner",
-      "zones": "Zones · {{count}}",
-      "noZone": "Aucune zone",
-      "zonesTitle": "Zones floutées",
-      "onCapture": "Sur cette capture",
-      "drawHint": "Tracez un rectangle sur la capture"
+    "blurTool": {
+      "help": "Tracez un rectangle sur la capture pour flouter ou masquer une zone.",
+      "zones": "Zones de cette étape",
+      "none": "Aucune zone pour l’instant.",
+      "remove": "Supprimer la zone {{n}}",
+      "foot": "Chaque zone est enregistrée tout de suite. Ctrl + Z annule.",
+      "draw": "Tracez un rectangle pour ajouter une zone",
+      "esc": "Échap",
+      "end": "pour terminer"
     },
     "stepMove": {
       "moved": "Étape déplacée en position {{n}} sur {{total}}.",

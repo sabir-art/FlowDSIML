@@ -573,11 +573,11 @@ const APP_PAGES = [
     },
   },
   {
-    name: 'Éditeur · Flouter des zones',
+    name: 'Éditeur · Flou ou masque',
     route: `/#/demos/${DEMO}/edit`,
     open: async (p) => {
       await p.locator('.ed-rail [data-tool="blur"]').click();
-      await p.getByRole('dialog', { name: 'Flouter des zones' }).waitFor();
+      await p.locator('[data-tool-panel="blur"]').waitFor();
     },
   },
   {

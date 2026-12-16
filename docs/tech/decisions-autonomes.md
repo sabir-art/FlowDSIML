@@ -3030,3 +3030,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `tokens.css` est régénéré, comme la note du lot le prévoit. La règle qui l'applique au panneau est dans la
   feuille des outils de l'éditeur (`shell-outils.css`), qui possède `.ed-tool`.
 - Le champ du composeur garde son fond (surface en creux) : la spec ne redéfinit que `--fd-color-surface`.
+
+## 16/12 · r087 (a) : Flou dans un panneau d'outil, étapes capture
+
+- La fenêtre plein écran (`BlurModal`) est retirée, avec ses styles (`blurm-*`) et ses textes. Les règles de
+  l'inspecteur qui visaient « le panneau ou la fenêtre » (`:is(.ed-tool, .blurm-side)`) sont gardées telles quelles :
+  les réécrire déplaçait des règles hors de leur feuille selon le garde des styles.
+- Le canevas reste en mode tracé après une zone (on en trace autant qu'on veut) ; chaque zone tracée est sa propre
+  étape d'annulation, pour que Ctrl + Z ne retire que la dernière.
+- La pastille du mode tracé prend la place de l'aide sous le canevas (même emplacement que les autres outils).
+- La partie (b), Flou sur une étape HTML en mode éléments, fait l'objet d'un commit à part.

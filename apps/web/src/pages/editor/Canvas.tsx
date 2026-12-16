@@ -250,9 +250,10 @@ export function Canvas({
         h: r4(drag.rect.h),
         intensity: MASK_INTENSITY.initial,
       };
-      editor.updateStep(step.id, { blurs: [...blurs, r] });
+      // r087 : chaque zone tracée est sa propre étape d'annulation (Ctrl + Z la retire seule)
+      editor.batch(() => editor.updateStep(step.id, { blurs: [...blurs, r] }));
+      // r087 : on reste en mode tracé (« autant de zones qu'on veut ») ; Échap en sort
       setSelection({ kind: 'blur', index: blurs.length });
-      setTool('select');
     }
     setDrag(null);
   }
