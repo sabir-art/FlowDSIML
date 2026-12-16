@@ -68,7 +68,7 @@ const fr = {
       'TutoClick a repéré ces données dans les pages et dans les réponses que la page a lues, et les a remplacées par des valeurs fictives. « Garder » rétablit le texte d’origine dans la démo.',
     framesTitle: 'Contenus d’autres sites',
     framesState: 'Vidéos, cartes, discussions intégrées\u00a0: un encadré les remplace dans la démo',
-    frameStatus: 'Remplacé par un encadré',
+    frameStatus: 'Encadré',
     whyFrames:
       'Ces contenus viennent d’un autre site (une vidéo, une carte, une fenêtre de discussion). Dans la démo, un encadré les remplace\u00a0: ils ne se chargeraient pas hors du site d’origine.',
     inResponses: 'Réponses du site',
