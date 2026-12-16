@@ -2935,28 +2935,36 @@ async function install(page, state = seed()) {
           return json(route, 200, { added, updated, skipped: 0, errors: [] });
         }
         // ===== L16 : diffusions =====
-        // L27 (a) : ticket d'export ; même ordre de refus que export_begin (règle, publication) ; state.exportRefuse
-        // force un code (ex. 'RATE_LIMIT') ; state.exportLog garde les tickets accordés
+        // L27 (a) : ticket d'export, comme export_begin : {ok, id} ou {ok: false, code} ; refus de la règle écrit au
+        // journal. state.exportRefuse force un code (ex. 'RATE_LIMIT', sans ligne) ; state.exportLog garde les lignes
         case 'export_begin': {
           const demo = t.demos.find((x) => x.id === a.p_demo);
-          const fail = (code) => json(route, 400, { code: 'P0001', message: code });
-          if (!demo) return json(route, 403, { code: '42501', message: 'FORBIDDEN' });
-          if (state.exportRefuse) return fail(state.exportRefuse);
+          if (!demo) return json(route, 200, { ok: false, code: 'FORBIDDEN' });
+          if (state.exportRefuse) return json(route, 200, { ok: false, code: state.exportRefuse });
           const rule = t.share_rules.find((x) => x.workspace_id === demo.workspace_id);
-          if (rule && rule.exports_allowed === false) return fail('RULE_EXPORTS');
-          if (demo.status !== 'published' || !demo.current_version_id) return fail('NOT_PUBLISHED');
+          const refused = rule && rule.exports_allowed === false;
+          if (!refused && (demo.status !== 'published' || !demo.current_version_id))
+            return json(route, 200, { ok: false, code: 'NOT_PUBLISHED' });
           const row = {
             id: `00000000-0000-4000-8000-${String((state.exportLog ||= []).length + 1).padStart(12, '0')}`,
             workspace_id: demo.workspace_id,
             demo_id: demo.id,
+            demo_title: demo.title,
             version_id: demo.current_version_id,
             format: a.p_format,
             origin: 'client',
             actor_id: currentUserId,
+            result: refused ? 'refused' : 'ok',
+            reason: refused ? 'rule' : null,
             created_at: new Date().toISOString(),
           };
           state.exportLog.push(row);
-          return json(route, 200, row.id);
+          return json(route, 200, refused ? { ok: false, code: 'RULE_EXPORTS' } : { ok: true, id: row.id });
+        }
+        case 'export_failed': {
+          const row = (state.exportLog || []).find((x) => x.id === a.p_id && x.result === 'ok');
+          if (row) Object.assign(row, { result: 'failed', reason: 'failed' });
+          return json(route, 200, !!row);
         }
         case 'record_diffusion': {
           (state.diffusionCalls ||= []).push(a);
