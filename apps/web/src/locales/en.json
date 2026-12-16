@@ -3723,8 +3723,10 @@
       "brand": "The workspace’s logo and colours, in the app, the training centre and public pages.",
       "integrations": "Connect your demos to your workspace’s tools.",
       "profile": "Your details, your preferences and your password.",
-      "keys": "So that a tool of the workspace (CRM, intranet, dashboard) can read your demos, their statistics or their leads. A key changes nothing. Keep it like a password."
-    }
+      "keys": "So that a tool of the workspace (CRM, intranet, dashboard) can read your demos, their statistics or their leads. A key changes nothing. Keep it like a password.",
+      "downloads": "Every file exported from the workspace: who, which demo, which format and when."
+    },
+    "downloads": "Downloads"
   },
   "toast": {
     "duplicated": "Demo duplicated",
@@ -5598,7 +5600,8 @@
     "accessToFix": "Access to fix",
     "accessToFixHelp": "Demo not accessible: the workspace rules require a password.",
     "keptMode": "Kept for this link. This mode is no longer offered: disabled by the workspace rules.",
-    "sub": "They apply to the whole workspace. Editors see them in Share."
+    "sub": "They apply to the whole workspace. Editors see them in Share.",
+    "seeLog": "See the download log"
   },
   "folderAccess": {
     "menu": "Access",
@@ -8185,5 +8188,97 @@
       "restoreQuiz": "Restore the quiz"
     },
     "alreadyBack": "Already in place."
+  },
+  "downloads": {
+    "desc": "Every file exported from the workspace: who, which demo, which format and when.",
+    "search": "Demo or member",
+    "searchLabel": "Search for a demo or a member",
+    "exportCsv": "Export as CSV",
+    "exportEmpty": "Nothing to export yet.",
+    "filter": {
+      "format": "Format",
+      "member": "Member",
+      "result": "Result",
+      "all": "All",
+      "memberSearch": "Search for a member",
+      "memberNone": "No member found"
+    },
+    "period": {
+      "label": "Period",
+      "7": "7 d",
+      "30": "30 d",
+      "90": "90 d",
+      "365": "12 months"
+    },
+    "periodTitle": {
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "90": "Last 90 days",
+      "365": "Last 12 months"
+    },
+    "summary_one": "{{count}} download",
+    "summary_other": "{{count}} downloads",
+    "summaryRefused_one": ", {{count}} refused",
+    "summaryRefused_other": ", {{count}} refused",
+    "retention": "The log is kept for 12 months.",
+    "summaryFiltered_one": "{{count}} download matches the filters.",
+    "summaryFiltered_other": "{{count}} downloads match the filters.",
+    "col": {
+      "date": "Date",
+      "member": "Member",
+      "demo": "Demo",
+      "format": "Format",
+      "result": "Result"
+    },
+    "caption": "Download log",
+    "key": "Access key “{{name}}”",
+    "formerMember": "Former member",
+    "you": "You",
+    "deletedDemo": "Deleted demo",
+    "version": "Version {{n}}",
+    "draft": "Draft",
+    "origin": {
+      "server": "Made by the server",
+      "browser": "Made in the browser"
+    },
+    "fmt": {
+      "pdf": "PDF",
+      "html": "HTML",
+      "scorm": "SCORM",
+      "mp4": "MP4",
+      "gif": "GIF",
+      "csv": "CSV",
+      "offline": "Offline"
+    },
+    "result": {
+      "ok": "Downloaded",
+      "refused": "Refused",
+      "failed": "Failed"
+    },
+    "why": {
+      "rule": "Exports are turned off in Security › Sharing rules.",
+      "access": "This member doesn’t have access to this demo.",
+      "failed": "The file couldn’t be prepared. Nothing was downloaded.",
+      "rate": "Limit of 60 exports per hour reached.",
+      "unknown": "Refused for an unspecified reason.",
+      "noFile": "No file was created."
+    },
+    "more": "Show 50 more",
+    "count": "{{shown}} of {{total}}",
+    "empty": {
+      "title": "No downloads yet",
+      "body": "Every PDF, HTML, SCORM or MP4 export of a demo will show here, with the member, the format and the time."
+    },
+    "none": {
+      "title": "No downloads match these filters",
+      "body": "Change the period or remove a filter.",
+      "clear": "Clear filters"
+    },
+    "loadError": "The log couldn’t be loaded.",
+    "retry": "Try again",
+    "logExport": "Download log",
+    "csvError": "The CSV export couldn’t be prepared. Try again in a moment.",
+    "previewWhen1": "15 Dec, 14:32",
+    "previewWhen2": "15 Dec, 11:05"
   }
 }

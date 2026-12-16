@@ -83,6 +83,9 @@ const AiSettings = lazyRest(() =>
 const PrivacySettings = lazyRest(() =>
   import('./pages/settings/PrivacySettings').then((m) => ({ default: m.PrivacySettings })),
 );
+const DownloadsPage = lazyRest(() =>
+  import('./pages/settings/downloads/DownloadsPage').then((m) => ({ default: m.DownloadsPage })),
+);
 // L32 : la page d'arrivée est demandée dès le démarrage, en parallèle de la session et de l'espace
 // (sinon son code n'est chargé qu'une fois l'espace connu, un aller-retour de plus)
 const routeHash = typeof location !== 'undefined' ? location.hash.replace(/^#/, '') : '';
@@ -345,6 +348,7 @@ export function App() {
                     <Route path="/settings/glossary" element={<GlossarySettings />} />
                     <Route path="/settings/security" element={<SecuritySettings />} />
                     <Route path="/settings/privacy" element={<PrivacySettings />} />
+                    <Route path="/settings/downloads" element={<DownloadsPage />} />
                     <Route path="/settings/ai" element={<AiSettings />} />
                     <Route path="/settings/integrations" element={<IntegrationsPage />} />
                     <Route path="/settings/integrations/webhooks" element={<WebhooksPage />} />

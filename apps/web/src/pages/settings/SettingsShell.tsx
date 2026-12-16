@@ -8,6 +8,7 @@ import {
   Braces,
   Building2,
   CircleUser,
+  FileDown,
   FileLock2,
   Gauge,
   Globe,
@@ -48,6 +49,8 @@ const GROUPS: Array<{ key: string; entries: Entry[] }> = [
       { label: 'settings.usage', icon: Gauge, to: '/settings/usage' },
       { label: 'soon.security', icon: ShieldCheck, to: '/settings/security' },
       { label: 'privacy.title', icon: FileLock2, to: '/settings/privacy' },
+      // L27 (c) : journal des téléchargements, dernière entrée du groupe (propriétaires et administrateurs)
+      { label: 'settings.downloads', icon: FileDown, to: '/settings/downloads', perm: 'workspace.settings' },
     ],
   },
   {

@@ -143,6 +143,25 @@ export function TeamPreview() {
   );
 }
 
+/** L27 (c) : journal des téléchargements, deux exports fictifs (SCORM, PDF). */
+export function DownloadsPreview() {
+  const { t } = useTranslation();
+  return (
+    <>
+      {[
+        ['Camille Durand', 'Onboarding CRM', t('downloads.previewWhen1'), 'SCORM'],
+        ['Sami Leroy', 'Créer une opportunité', t('downloads.previewWhen2'), 'PDF'],
+      ].map(([name, demo, when, fmt]) => (
+        <Row key={name}>
+          <span className="fd-es-avatar">{name![0]}</span>
+          <Main a={demo} b={`${name} · ${when}`} />
+          <span className="fd-es-tag fd-es-end">{fmt}</span>
+        </Row>
+      ))}
+    </>
+  );
+}
+
 /** Intégrations connectées : deux connexions fictives, « Connecté ». */
 export function ConnectionsPreview() {
   const { t } = useTranslation();
