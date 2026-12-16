@@ -65,12 +65,17 @@ fichier est rendu dans la réponse, rien n'est stocké.
     (`info` du stockage) ; capture absente : 422 `IMAGE` avec l'étape (« Ouvrir l'étape n ») ; plus de 500 Mo :
     413 `TOO_BIG`. Chemins contrôlés (ni adresse, ni `..`, ni chemin absolu).
   - Pendant le flux : captures vérifiées par leurs premiers octets (PNG, JPEG, GIF, WebP ; le serveur ne décode pas
-    les images). Une capture illisible coupe le flux : l'app affiche l'erreur « serveur ». La ligne du journal est
-    notée « serveur » avec la taille réelle à la fin, ou « Échec » sur erreur ou interruption, une seule fois.
+    les images), et chaque fichier doit avoir la taille contrôlée. Sinon le flux est coupé : le zip n'est jamais
+    fermé (pas de fin de répertoire). La ligne du journal est notée « serveur » avec la taille réelle à la fin, ou
+    « Échec » sur erreur ou interruption, une seule fois.
+  - Taille exacte du zip annoncée avant le flux (`x-export-size`), calculée d'après les noms et les tailles
+    (`zipSize`, vérifié contre la sortie de fflate). L'app compare les octets reçus : flux coupé ou taille
+    différente, écran d'erreur « serveur » de Diffuser et aucun fichier gardé (consigne du chef, 16/12).
   - Ordre du zip : captures, voix, puis textes et lecteur. `x-export-images` et `x-export-images-size` donnent le
     nombre et les octets des captures : l'app affiche « Captures n sur N » d'après les octets reçus.
-  - Tests : Deno `exports/scorm_test.ts` ; vitest `exportServer.test.ts` (flux, avancement, erreurs) ; e2e
-    `distribute` (paquet du serveur dézippé et joué dans un faux LMS, SCORM 1.2 et 2004, capture absente). Le faux
+  - Tests : Deno `exports/scorm_test.ts` (dont l'échec en cours de flux) ; vitest `exportServer.test.ts` (flux,
+    avancement, erreurs, paquet incomplet) ; e2e `distribute` (paquet du serveur dézippé et joué dans un faux LMS,
+    SCORM 1.2 et 2004, capture absente, flux coupé). Le faux
     serveur rend la réponse en une fois (Playwright ne sert pas de flux) : l'avancement est vérifié par vitest.
 - PDF : reste fabriqué dans le navigateur avec un ticket (piste 2), tant que la mesure de conversion WebP → JPEG n'a
   pas pu être faite. MP4, GIF et version hors ligne : dans le navigateur avec un ticket.
