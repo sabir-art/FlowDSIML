@@ -78,23 +78,12 @@ jsPDF ne produit pas de PDF balisé (dette de L15 §4). Le PDF reste tel quel, a
 - Le recadrage d'une capture est appliqué en CSS, comme dans le lecteur public (décision du chef du 16/12).
 
 ### 3.6 Fichier trop lourd (L27 b, fabrication par le serveur, code `TOO_BIG`)
-Quand les captures dépassent 60 Mo, le refus s'affiche dans l'écran d'erreur de la fenêtre d'export, comme les autres erreurs d'export (L27, journal §6).
-- **FR** : « Avec ses captures, la version accessible dépasse 60 Mo : elle ne peut pas être préparée. Choisissez moins d’étapes, ou exportez-la sans les captures. »
-- **EN (provisoire)** : “With its screenshots, the accessible version is over 60 MB: it can’t be prepared. Choose fewer steps, or export it without the screenshots.”
-- **Détail** : « Aucun fichier n’a été créé. »
-- **Boutons** :
-  - « Modifier les options » (principal ; EN “Change options”) : revient à l'écran des options avec les réglages gardés, et place le focus sur l'option « Étapes incluses » ;
-  - « Fermer » (EN “Close”).
-  - Pas de « Réessayer » : le même export échouerait de la même façon.
-- Si la fenêtre n'a pas d'option pour exporter sans les captures, la phrase s'arrête à « Choisissez moins d’étapes. » (EN “Choose fewer steps.”).
-
-### 3.5 Champ « Texte alternatif » (éditeur)
-- **Emplacement** : onglet Étape, section « Accessibilité », après les hotspots. Elle concerne les étapes image et HTML.
-- **Champ** : « Texte alternatif de la capture », facultatif, 250 caractères au plus.
-  - Aide : « Décrivez ce que montre l'écran, en une phrase. Laissé vide, le texte est « Capture d'écran : {{titre}}. ». »
-  - Le placeholder montre ce texte par défaut.
-- **Usages** : le texte sert à la version accessible, au lecteur (`alt` de l'image d'étape) et au PDF (texte invisible, quand il y en aura un).
-- **Données personnelles** : le champ suit les règles des bulles. Il ne doit jamais contenir une donnée floutée. Le bilan de publication ne le vérifie pas automatiquement.
+Quand les captures dépassent 60 Mo, le refus s'affiche dans l'écran d'erreur de la fenêtre d'export, comme les autres erreurs d'export (L27, journal §6). La fenêtre de la version accessible n'a pas de choix d'étapes, seulement « Captures d'écran » et « Texte » : la phrase ne propose donc que l'export sans les captures (validé le 16/12, dev 8fe6e66d).
+- **FR** : « Avec ses captures, la version accessible dépasse 60 Mo : elle ne peut pas être préparée. Exportez-la sans les captures. »
+- **EN (provisoire)** : “With its screenshots, the accessible version exceeds 60 MB, so it can’t be prepared. Export it without screenshots.”
+- **Détail** : « Aucun fichier n’a été créé. ». La phrase est en alerte.
+- **Boutons** : « Fermer », puis « Modifier les options » (principal ; EN “Change options”). « Modifier les options » revient aux options avec les réglages gardés et place le focus sur l'interrupteur « Captures d'écran ». Pas de « Réessayer ».
+- Un choix d'étapes pour la version accessible n'est pas prévu ; il ferait l'objet d'un lot à part, si un client le demande.
 
 ### 3.4 Déclaration d'accessibilité
 Ajouter à la déclaration, rubrique « Contenus non accessibles » :
