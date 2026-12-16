@@ -30,7 +30,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Navigateur Chromium (Playwright)
-        run: pnpm --filter @flowdsiml/web exec playwright install --with-deps chromium
+        # Source apt Microsoft retirée : elle répond parfois 403 et fait échouer l'installation (ci-etapes-rouges.md)
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          pnpm --filter @flowdsiml/web exec playwright install --with-deps chromium
       - name: App web et lecteur (serveurs de dev, faux Supabase dans les tests)
         env:
           VITE_SUPABASE_ANON_KEY: test
