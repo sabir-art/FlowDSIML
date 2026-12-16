@@ -630,7 +630,6 @@
     "zoom_y": "Centre vertical",
     "zoomScale": "Grossissement ×{{v}}",
     "hotspots": "Hotspots",
-    "noHotspot": "Aucun hotspot. Utilisez l’outil « Hotspot ».",
     "blurs": "Zones floutées",
     "blurN": "Zone {{n}}",
     "capturedOn": "Capturé sur",
@@ -2345,7 +2344,18 @@
       "left_one": "Il reste {{count}} étape sans bulle.",
       "left_other": "Il reste {{count}} étapes sans bulle."
     },
-    "addHotspot": "Ajouter un hotspot",
+    "addHotspot": "Ajouter un point d’intérêt",
+    "panelEmpty": {
+      "ctaTitle": "Aucun bouton sur cette étape",
+      "ctaBody": "Ajoutez un bouton pour envoyer le visiteur vers une page ou l’étape suivante.",
+      "ctaAdd": "Ajouter un bouton",
+      "lastTitle": "C’est la dernière étape",
+      "lastBody": "Terminez par une pop-up qui invite à agir : prendre rendez-vous, ouvrir l’outil…",
+      "lastAdd": "Ajouter une pop-up de fin",
+      "pointsTitle": "Aucun point d’intérêt",
+      "pointsBody": "Cliquez sur la capture pour poser un point, ou ajoutez-en un au centre.",
+      "pointsAdd": "Ajouter un point"
+    },
     "railQuizAdd": "Ajouter un quiz",
     "railQuizThreshold_one": "Quiz · {{count}} question · seuil {{pct}}",
     "railQuizThreshold_other": "Quiz · {{count}} questions · seuil {{pct}}",

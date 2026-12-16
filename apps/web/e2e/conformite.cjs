@@ -101,7 +101,8 @@ const SCREENS = {
       await p.waitForTimeout(400);
       // Bouton principal activé, pour valider la section « Bouton principal (CTA) » (L48-E : outil du rail)
       await p.locator('.ed-rail [data-tool="cta"][aria-pressed="false"]').click();
-      await p.locator('#st-cta-on').check();
+      // P1-4 : sans bouton, le panneau montre son état vide et « Ajouter un bouton »
+      await p.getByRole('button', { name: 'Ajouter un bouton' }).click();
       await p.locator('#st-cta-l').fill('Réserver une démo');
       await p.locator('#st-cta-u').fill('https://agenda.example.com/demo');
       await p.waitForTimeout(400);

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { PanelEmpty } from '@flowdsiml/ui';
 import { Plus, Target } from 'lucide-react';
 import { ListRow, SectionTitle } from '../../../components/inspector/Inspector';
 import type { DemoEditor } from '../useDemoEditor';
@@ -77,36 +78,54 @@ export function HotspotsTool({
         </div>
       </div>
     );
+  // P1-4 : aucun point sur l'étape, l'état vide du panneau ; « Ajouter un point » le pose au centre
+  if (hotspots.length === 0)
+    return (
+      <div className="sp-panel">
+        <PanelEmpty
+          icon={<Target />}
+          title={t('editor.panelEmpty.pointsTitle')}
+          body={readOnly ? undefined : t('editor.panelEmpty.pointsBody')}
+          actions={
+            readOnly ? undefined : (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() =>
+                  void editor.addHotspot(step.id, 0.5, 0.5, '').then((h) => {
+                    if (h) setSelection({ kind: 'hotspot', id: h.id });
+                  })
+                }
+              >
+                <Plus aria-hidden="true" />
+                {t('editor.panelEmpty.pointsAdd')}
+              </button>
+            )
+          }
+        />
+      </div>
+    );
   return (
     <div className="sp-panel">
       {/* INSPECTOR-01 v1.1 : lignes de 36 px avec la pastille du canevas ; « Ajouter » à contour, 12 px dessous */}
       <div className="sec sec--list">
-        <SectionTitle scope={hotspots.length > 0 ? hotspots.length : undefined}>
-          {t('editor.hs.onStep')}
-        </SectionTitle>
-        {hotspots.length === 0 && readOnly && <p className="help">{t('editor.noHotspot')}</p>}
-        {hotspots.length > 0 && (
-          <div className="insp-list">
-            {hotspots.map((h, i) => (
-              <ListRow
-                key={h.id}
-                num={i + 1}
-                // Planche v1.1 : le dernier point ouvert reste surligné au retour à la liste (‹)
-                selected={h.id === lastOpened}
-                meta={h.style === 'spotlight' ? t('editor.hs.typeZone') : t('editor.hs.typeHotspot')}
-                onClick={() => setSelection({ kind: 'hotspot', id: h.id })}
-              >
-                {h.title || t('editor.untitled')}
-              </ListRow>
-            ))}
-          </div>
-        )}
+        <SectionTitle scope={hotspots.length}>{t('editor.hs.onStep')}</SectionTitle>
+        <div className="insp-list">
+          {hotspots.map((h, i) => (
+            <ListRow
+              key={h.id}
+              num={i + 1}
+              // Planche v1.1 : le dernier point ouvert reste surligné au retour à la liste (‹)
+              selected={h.id === lastOpened}
+              meta={h.style === 'spotlight' ? t('editor.hs.typeZone') : t('editor.hs.typeHotspot')}
+              onClick={() => setSelection({ kind: 'hotspot', id: h.id })}
+            >
+              {h.title || t('editor.untitled')}
+            </ListRow>
+          ))}
+        </div>
         {!readOnly && (
-          <button
-            type="button"
-            className={`btn btn-sm line btn-block${hotspots.length ? ' insp-act' : ''}`}
-            onClick={onAdd}
-          >
+          <button type="button" className="btn btn-sm line btn-block insp-act" onClick={onAdd}>
             <Plus aria-hidden="true" />
             {t('editor.addHotspot')}
           </button>

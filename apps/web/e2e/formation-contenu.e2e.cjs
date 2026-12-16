@@ -1,7 +1,7 @@
 /**
  * Test e2e L38 paquet 3 (revue « parcours de formation », n° 5, 8 et 9). Données fictives.
  *  - n° 8 : après « Importer des images », l'éditeur s'ouvre sur l'étape 1, outil Hotspot actif, avec
- *    une aide ; une fois la bulle écrite, « Étape suivante sans bulle » ; « Ajouter un hotspot » dans
+ *    une aide ; une fois la bulle écrite, « Étape suivante sans bulle » ; « Ajouter un point d’intérêt » dans
  *    le panneau Étape.
  *  - n° 9 : la bulle est posée sans titre (« Cliquez ici » en placeholder) ; l'étape reprend le titre
  *    de la bulle.
@@ -91,9 +91,9 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   );
   await page.keyboard.press('Escape');
   ok(!(await placing()), 'Échap : mode « placer un point » quitté');
-  const add = page.getByRole('button', { name: 'Ajouter un hotspot' }).first();
+  const add = page.getByRole('button', { name: 'Ajouter un point d’intérêt' }).first();
   await add.click();
-  ok(await placing(), 'n° 8 : « Ajouter un hotspot » active le mode « placer un point »');
+  ok(await placing(), 'n° 8 : « Ajouter un point d’intérêt » active le mode « placer un point »');
   const axe = await new AxeBuilder({ page })
     .include('.guide-bar')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

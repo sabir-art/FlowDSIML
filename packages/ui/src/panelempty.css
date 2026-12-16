@@ -1,0 +1,46 @@
+/* P1-4 : état vide d'un panneau de l'éditeur (spec editeur-densite-p1 §4). Padding 32 × 24 ; 12 px
+   entre la pastille et le titre, 4 px entre le titre et la phrase, 16 px avant le bouton. */
+.fd-pe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--fd-space-8) var(--fd-space-6);
+  text-align: center;
+}
+.fd-pe__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--fd-radius-md);
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.fd-pe__icon svg {
+  width: 24px;
+  height: 24px;
+}
+/* .fd-pe .fd-pe__title : passe devant les titres génériques des panneaux */
+.fd-pe .fd-pe__title {
+  margin: var(--fd-space-3) 0 0;
+  font: 600 14px / 1.4 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+.fd-pe .fd-pe__body {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 46ch;
+  margin: var(--fd-space-1) 0 0;
+  font: 400 13px / 1.5 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.fd-pe__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--fd-space-2);
+  margin-top: var(--fd-space-4);
+}

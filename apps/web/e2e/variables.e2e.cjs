@@ -146,9 +146,9 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await openTool(p, 'cta');
   ok(
     /Sur\s:\s*Hotspot 1/.test(await p.locator('.insp-cta-target').innerText()),
-    'Bouton d’action : « Sur : Hotspot 1 » sous l’interrupteur',
+    'Bouton d’action : « Sur : Hotspot 1 » au-dessus de l’état vide',
   );
-  await p.locator('#hs-cta-on').check();
+  await p.getByRole('button', { name: 'Ajouter un bouton' }).click();
   const url = p.locator('.var-rte').filter({ has: p.locator('#hs-cta-u') });
   await url.getByRole('button', { name: 'Insérer une variable' }).click();
   ok(

@@ -1,7 +1,16 @@
 import { displayAddress } from '@flowdsiml/core';
 import { VoiceFields } from '../voice/VoiceFields';
 import { useConfirm } from '../../../components/ConfirmDialog';
-import { ArrowUpRight, LocateFixed, Lock, Sparkles, Trash2 } from 'lucide-react';
+import {
+  ArrowUpRight,
+  LocateFixed,
+  Lock,
+  MessageCircle,
+  MousePointerClick,
+  Plus,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DemoEditor } from '../useDemoEditor';
 import { asCta, asStepOptions, asZoom, type HotspotRow, type StepRow } from '../types';
@@ -16,7 +25,7 @@ import { VideoFields } from '../video/VideoFields';
 import { HtmlFields } from '../html/HtmlFields';
 import { CaptureTabFields } from '../capture/CaptureFields';
 import { AnimationFields } from '../capture/AnimationFields';
-import { Select, Switch } from '@flowdsiml/ui';
+import { PanelEmpty, Select, Switch } from '@flowdsiml/ui';
 import { Preview, Row, Section, SectionTitle } from '../../../components/inspector/Inspector';
 import { StepBubble } from './StepBubble';
 import { BubbleButtonsFold } from './BubbleButtonsFold';
@@ -30,7 +39,10 @@ export function StepPanel({
   ab,
   section,
   ctaHotspot,
+  onSelectStep,
 }: {
+  /** P1-4 : « Ajouter une pop-up de fin » ouvre l'étape ajoutée. */
+  onSelectStep?: (index: number) => void;
   /** Recette du 01/12 : hotspot sélectionné dont le panneau Bouton d'action règle le bouton (« Sur : Hotspot N »). */
   ctaHotspot?: HotspotRow;
   editor: DemoEditor;
@@ -70,6 +82,32 @@ export function StepPanel({
   const last = index === editor.steps.length - 1;
   const textTitle = last ? t('editor.end.title') : t('editor.end.textTitle');
   const opts = asStepOptions(step.options);
+  /** Bouton d'action réglé : celui du hotspot sélectionné (« Sur : Hotspot N »), sinon celui de l'étape. */
+  const ctaValue = asCta(ctaHotspot ? ctaHotspot.cta : step.cta);
+  const setCta = (v: ReturnType<typeof asCta>) =>
+    ctaHotspot ? editor.updateHotspot(ctaHotspot.id, { cta: v }) : editor.updateStep(step.id, { cta: v });
+  const ctaPrefix = ctaHotspot ? 'hs' : 'st';
+  /** P1-4 : premier bouton ajouté depuis l'état vide ; le focus va à l'interrupteur qui le retire. */
+  const addCta = () => {
+    setCta({ label: t('editor.ctaDefault'), url: '' });
+    requestAnimationFrame(() => document.getElementById(`${ctaPrefix}-cta-on`)?.focus());
+  };
+  /**
+   * P1-4 : sans bouton, le panneau affiche son état vide au lieu de l'interrupteur seul. L'écran de texte
+   * garde ses deux sections (bouton principal, bouton secondaire), sans état vide.
+   */
+  const ctaEmpty = !ctaValue && step.kind !== 'text';
+  const lastEmpty = ctaEmpty && last && !ctaHotspot;
+  /** Recette du 01/12 : objet réglé (« Sur : Hotspot N »), aussi au-dessus de l'état vide. */
+  const ctaTarget = ctaHotspot
+    ? t('editor.ctaOnHotspot', {
+        n:
+          editor.hotspots
+            .filter((h) => h.step_id === step.id)
+            .sort((a, b) => a.position - b.position)
+            .findIndex((h) => h.id === ctaHotspot.id) + 1,
+      })
+    : undefined;
   const setOpts = (patch: Partial<typeof opts>) =>
     editor.updateStep(step.id, { options: { ...opts, ...patch } as unknown as StepRow['options'] });
 
@@ -221,33 +259,65 @@ export function StepPanel({
         </>
       )}
 
-      {section === 'cta' && step.kind !== 'before_after' && step.kind !== 'video' && (
+      {section === 'cta' &&
+        step.kind !== 'before_after' &&
+        step.kind !== 'video' &&
+        ctaEmpty &&
+        ctaTarget && (
+          <p className="insp-cta-target">
+            <span className="label">{t('editor.ctaOn')}</span>
+            <span>{ctaTarget}</span>
+          </p>
+        )}
+      {section === 'cta' && step.kind !== 'before_after' && step.kind !== 'video' && ctaEmpty && (
+        <PanelEmpty
+          icon={lastEmpty ? <MessageCircle /> : <MousePointerClick />}
+          title={lastEmpty ? t('editor.panelEmpty.lastTitle') : t('editor.panelEmpty.ctaTitle')}
+          body={lastEmpty ? t('editor.panelEmpty.lastBody') : t('editor.panelEmpty.ctaBody')}
+          actions={
+            readOnly ? undefined : lastEmpty ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() =>
+                    void editor
+                      .addTextStep(index, t('editor.advanced.stepTypes.popup'), { display: 'popup' })
+                      .then(() => onSelectStep?.(index + 1))
+                  }
+                >
+                  <Plus aria-hidden="true" />
+                  {t('editor.panelEmpty.lastAdd')}
+                </button>
+                {/* Décision autonome : la dernière étape peut aussi garder un bouton, en action secondaire */}
+                <button type="button" className="btn btn-secondary btn-sm" onClick={addCta}>
+                  <Plus aria-hidden="true" />
+                  {t('editor.panelEmpty.ctaAdd')}
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn btn-primary btn-sm" onClick={addCta}>
+                <Plus aria-hidden="true" />
+                {t('editor.panelEmpty.ctaAdd')}
+              </button>
+            )
+          }
+        />
+      )}
+
+      {section === 'cta' && step.kind !== 'before_after' && step.kind !== 'video' && !ctaEmpty && (
         <div className="sec">
           {/* INSPECTOR-01 v1.1 : le nom du panneau suffit ; l'écran de fin garde « Bouton principal » */}
           {step.kind === 'text' && <SectionTitle>{t('editor.end.primary')}</SectionTitle>}
           <CtaFields
-            idPrefix={ctaHotspot ? 'hs' : 'st'}
+            idPrefix={ctaPrefix}
             preview
             catalog={catalog}
             label={t('editor.end.showButton')}
-            value={asCta(ctaHotspot ? ctaHotspot.cta : step.cta)}
+            value={ctaValue}
             disabled={readOnly}
-            onChange={(v) =>
-              ctaHotspot
-                ? editor.updateHotspot(ctaHotspot.id, { cta: v })
-                : editor.updateStep(step.id, { cta: v })
-            }
-            target={
-              ctaHotspot
-                ? t('editor.ctaOnHotspot', {
-                    n:
-                      editor.hotspots
-                        .filter((h) => h.step_id === step.id)
-                        .sort((a, b) => a.position - b.position)
-                        .findIndex((h) => h.id === ctaHotspot.id) + 1,
-                  })
-                : undefined
-            }
+            onChange={setCta}
+            target={ctaTarget}
           />
         </div>
       )}

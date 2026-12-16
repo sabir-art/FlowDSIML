@@ -549,6 +549,9 @@ jobs:
       - name: 'Éditeur : menu d’une étape (copier, coller, dupliquer, supprimer, raccourcis)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/etapes-menu.e2e.cjs
+      - name: "Éditeur : état vide des panneaux (Bouton d'action, Points d'intérêt, LOT3-01)"
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && node e2e/panneau-vide.e2e.cjs
       - name: Commentaires sous le canevas (retour client 1)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/commentaires-dock.e2e.cjs
