@@ -829,41 +829,70 @@ async function install(page, state = seed()) {
     // state.exportAssetMissing : capture illisible ; state.exportServerCalls garde les demandes.
     if (p.startsWith('/functions/v1/exports')) {
       (state.exportServerCalls ||= []).push(body);
-      const libPath = path.join(__dirname, '../../../supabase/functions/exports/lib.ts');
-      const { exportHtml } = await import(require('url').pathToFileURL(libPath).href);
+      // Vraie logique de la fonction (lib.ts, scorm.ts), importée par Node (types retirés)
+      const dir = path.join(__dirname, '../../../supabase/functions/exports');
+      const url = (f) => require('url').pathToFileURL(path.join(dir, f)).href;
+      const { exportHtml } = await import(url('lib.ts'));
+      const { exportScorm } = await import(url('scorm.ts'));
       const t = state.tables;
       const row = (id) => (state.exportLog || []).find((x) => x.id === id);
-      const r = await exportHtml(body, {
+      // Fichier publié : stockage du faux serveur, sinon image fixture ; exportAssetMissing (tout) ou
+      // exportAssetMissingPath (un chemin) : absent ; exportAssetHuge : capture de plus de 60 Mo
+      const file = (demo, f) => {
+        if (state.exportAssetMissing || state.exportAssetMissingPath === f) return null;
+        const st = state.storage[`published/${demo}/${f}`];
+        if (st?.data?.length) return new Uint8Array(Buffer.from(st.data));
+        if (/\.json$/.test(f)) return null;
+        return state.exportAssetHuge ? new Uint8Array(61 * 1024 * 1024) : new Uint8Array(png);
+      };
+      const deps = {
         ticket: async (demo, format) => exportBegin(state, demo, format),
         published: async (demo) => {
           const d = t.demos.find((x) => x.id === demo);
           const v = d && (t.demo_versions || []).find((x) => x.id === d.current_version_id);
           if (!v) return null;
           const ws = t.workspaces.find((x) => x.id === d.workspace_id);
-          return { title: d.title, workspace: ws?.name ?? '', number: v.number ?? 1, manifest: v.manifest };
+          return {
+            title: d.title,
+            versionId: v.id,
+            workspace: ws?.name ?? '',
+            number: v.number ?? 1,
+            manifest: v.manifest,
+          };
         },
-        // exportAssetHuge : une capture de plus de 60 Mo (refus TOO_BIG, avant tout encodage)
-        asset: async () =>
-          state.exportAssetMissing
-            ? null
-            : state.exportAssetHuge
-              ? new Uint8Array(61 * 1024 * 1024)
-              : new Uint8Array(png),
+        asset: async (demo, f) => {
+          // exportAssetDelayMs : fichiers lus lentement (génération en cours visible)
+          if (state.exportAssetDelayMs) await new Promise((r) => setTimeout(r, state.exportAssetDelayMs));
+          return file(demo, f);
+        },
+        size: async (demo, f) => file(demo, f)?.length ?? null,
         done: async (id, size) => Object.assign(row(id) ?? {}, { origin: 'server', size_bytes: size }),
         failed: async (id) => {
           const x = row(id);
           if (x && x.result === 'ok') Object.assign(x, { result: 'failed', reason: 'failed' });
         },
-      });
+      };
+      const r =
+        body?.format === 'scorm'
+          ? await exportScorm(body, deps, `${HOST}/functions/v1/track`)
+          : await exportHtml(body, deps);
+      // Playwright ne sert pas de réponse en flux : le paquet est lu en entier avant d'être rendu
+      const data =
+        typeof r.body === 'string'
+          ? r.body
+          : r.body instanceof ReadableStream
+            ? Buffer.from(await new Response(r.body).arrayBuffer().catch(() => new ArrayBuffer(0)))
+            : Buffer.from(r.body);
       return route
         .fulfill({
           status: r.status,
           headers: {
             'access-control-allow-origin': '*',
-            'access-control-expose-headers': 'content-disposition, x-export-id',
+            'access-control-expose-headers':
+              'content-disposition, x-export-id, x-export-images, x-export-images-size, x-export-version, x-export-version-id',
             ...r.headers,
           },
-          body: typeof r.body === 'string' ? r.body : Buffer.from(r.body),
+          body: data,
         })
         .catch(() => {});
     }
