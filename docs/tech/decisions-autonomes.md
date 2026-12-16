@@ -2796,4 +2796,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Fermer »). À confirmer par l'UX.
 - Plafond : les refus du plafond sont écrits au journal (raison `rate`), une ligne au plus par heure et par personne,
   et ne comptent pas dans le plafond (sinon réessayer prolongerait le blocage).
+- Validé par l'UX (47f2afbd) : refus dans l'écran d'erreur de la fenêtre d'export, phrase en `role="alert"`, focus sur
+  le titre ; « Réessayer » seulement pour une cause inconnue. SCORM et hors ligne (Diffuser) prennent les mêmes
+  phrases (code `REFUSED` qui garde la cause) ; « Réessayer » du SCORM masqué pour une cause connue.
 
