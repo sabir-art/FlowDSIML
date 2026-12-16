@@ -2974,3 +2974,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Annuler » : deux messages au même endroit se recouvriraient, et la carte permet d'annuler. À confirmer en recette.
 - Couleurs de la bulle reprises de la planche, en dur dans la feuille de la barre comme le reste de la barre :
   la barre vit dans la page capturée, hors des jetons de l'application.
+
+## 16/12 · r079 : changement dans la même page, clic sans effet, saisie
+
+- Clic sans effet : rien ne bouge dans la page (ajout, attribut ou texte) pendant 1,5 s, à la même adresse. Les
+  changements de l'extension (barre, anneau du clic) ne comptent pas. Un clic dans un champ, une case, une liste
+  ou un libellé n'affiche jamais cette carte (le focus ou une case cochée ne changent rien de visible).
+- « Ajouter quand même » copie la page comme « Ajouter cette page ».
+- Saisie : elle devient une étape en quittant le champ (Tab, clic sur une zone non active) ; Entrée la garde pour
+  la page qui suit (envoi d'un formulaire, résultats). Un clic sur un autre élément actif (« Envoyer », un
+  résultat) l'emporte, comme en r080 : sinon la copie de la page remplie partirait pendant la navigation.
+- Ligne de la carte d'une saisie : « Saisie « song » dans « Rechercher » » pour un texte ordinaire ; pour un mot de
+  passe ou une donnée personnelle, la phrase de l'étape, sans la valeur tapée.

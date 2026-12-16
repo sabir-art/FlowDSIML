@@ -138,6 +138,26 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await page.getByRole('heading', { name: 'Réglages' }).waitFor();
   ok(await waitSteps(4), 'écran changé sans changement d’adresse : page capturée');
   ok((await steps()) === 4, 'la fenêtre « Aide » n’a pas été capturée comme une page');
+  // r079 : carte « Étape 4 capturée », « Clic sur « Réglages » : l’écran a changé »
+  const sub = await page
+    .waitForFunction(
+      () => {
+        const c = [...document.querySelectorAll('[data-fd-ui]')]
+          .find((e) => e.shadowRoot)
+          ?.shadowRoot.querySelector('.card');
+        return c && !c.hidden && c.querySelector('b').textContent === 'Étape 4 capturée'
+          ? c.querySelector('small').textContent
+          : null;
+      },
+      null,
+      { timeout: 5000 },
+    )
+    .then((h) => h.jsonValue())
+    .catch(() => null);
+  ok(
+    sub === 'Clic sur «\u202fRéglages\u202f»\u00a0: l’écran a changé',
+    `r079 : écran changé dans la même page, carte « ${sub} »`,
+  );
 
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'));
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));

@@ -39,6 +39,19 @@ const SETTLE_MS = 500;
 const SETTLE_MAX_MS = 5000;
 /** r077 : la bulle « Capture de la page… » reste au moins ce temps (pas de clignotement sur une page rapide). */
 const BUSY_MIN_MS = 600;
+/** r079 : un clic est sans effet si rien ne bouge pendant ce délai ; sa carte reste NO_CHANGE_MS. */
+const NO_CHANGE_WAIT_MS = 1500;
+const NO_CHANGE_MS = 5000;
+/** r079 : champs et contrôles de formulaire : un clic n'y change souvent rien de visible (focus, case cochée). */
+const formControl = (el: Element) =>
+  !!el.closest('input,textarea,select,label,option,[contenteditable=""],[contenteditable="true"]');
+/** r079 : changement venu de l'extension (barre, anneau du clic), pas de la page. */
+const fdUi = (n: Node | null) => !!(n instanceof Element ? n : n?.parentElement)?.closest('[data-fd-ui]');
+const ours = (m: MutationRecord) =>
+  fdUi(m.target) ||
+  (m.type === 'childList' &&
+    [...m.addedNodes, ...m.removedNodes].length > 0 &&
+    [...m.addedNodes, ...m.removedNodes].every(fdUi));
 /** r077 : « Prête » reste ce temps, puis disparaît. */
 const READY_MS = 3000;
 /** Sandbox v2 : document de l'enregistrement vivant, 10 Mo au plus (comme la copie). */
@@ -190,10 +203,27 @@ export default defineContentScript({
     const liveEvent = (window as unknown as { __fdLiveEvent?: string }).__fdLiveEvent;
     const live = liveEvent ? listenLive(liveEvent) : null;
 
+    /** Ligne de la carte « Étape n capturée » : ce qui a mené à cette page (r079 : écran changé, saisie). */
+    function cardLabel(st: { label?: string; typed?: string; typedKind?: TypedKind }, screen: boolean) {
+      if (screen && st.typed === undefined)
+        return st.label ? s.htmlScreenChanged.replace('{{label}}', st.label) : s.htmlScreenChangedNoLabel;
+      // Saisie d'un texte ordinaire : la valeur est montrée à l'auteur ; mot de passe ou donnée personnelle : la
+      // phrase de l'étape, sans la valeur tapée
+      if (st.typed && (!st.typedKind || st.typedKind === 'search'))
+        return st.label
+          ? s.htmlTypedIn.replace('{{value}}', st.typed).replace('{{field}}', st.label)
+          : s.htmlTyped.replace('{{value}}', st.typed);
+      return st.label || st.typed !== undefined
+        ? defaultHotspotTitle(st.label ?? '', lang, st.typed, st.typedKind)
+        : '';
+    }
     let busy = false;
     let captureNo = 0;
-    /** `added` : « Ajouter cette page » (bouton ou Alt + Maj + M) ; sinon page de départ ou page suivante. */
-    async function capture(added = false) {
+    /**
+     * `added` : « Ajouter cette page » (bouton ou Alt + Maj + M) ; sinon page de départ ou page suivante.
+     * `screen` : r079, l'écran a changé après un clic, sans changer d'adresse.
+     */
+    async function capture(added = false, screen = false) {
       // En pause, aucune page n'est ajoutée (L60 §2)
       if (busy || ui.paused) return;
       busy = true;
@@ -246,14 +276,7 @@ export default defineContentScript({
           toast.hidden = true;
           // r077 : la première page finie, la barre dit « Prête » ; les suivantes ont leur carte « Étape n capturée »
           if (st?.steps === 1) bubble('ready');
-          else if (st?.steps)
-            card.show({
-              n: st.steps,
-              label:
-                st.label || st.typed !== undefined
-                  ? defaultHotspotTitle(st.label ?? '', lang, st.typed, st.typedKind)
-                  : '',
-            });
+          else if (st?.steps) card.show({ n: st.steps, label: cardLabel(st, screen) });
         });
       } catch {
         end(() => flash(s.htmlFailed, true));
@@ -332,6 +355,33 @@ export default defineContentScript({
         attributes: true,
         attributeFilter: ['hidden', 'class', 'style', 'aria-hidden'],
       });
+      // r079 : clic sans effet. Rien ne bouge dans la page pendant 1,5 s (ni ajout, ni attribut, ni texte), la
+      // même adresse : pas d'étape, une carte le dit, avec « Ajouter quand même ». Pas pour un champ de saisie.
+      if (!formControl(el)) {
+        let moved = false;
+        const any = new MutationObserver((list) => {
+          if (list.some((m) => !ours(m))) moved = true;
+        });
+        any.observe(document.documentElement, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+        const startNo = captureNo;
+        setTimeout(() => {
+          any.disconnect();
+          if (moved || no !== clickNo || location.href !== from || captureNo !== startNo || busy || ui.paused)
+            return;
+          card.info({
+            title: s.htmlNoChange,
+            sub: s.htmlNoStep,
+            button: s.htmlAddAnyway,
+            onButton: () => void capture(true),
+            ms: NO_CHANGE_MS,
+          });
+        }, NO_CHANGE_WAIT_MS);
+      }
       // État lisible de l'extérieur (tests) : un clic est en cours d'examen
       host.setAttribute('data-fd-watching', '');
       void settled().then(() => {
@@ -345,7 +395,7 @@ export default defineContentScript({
           !!tab && tab.isConnected && tabWas !== 'true' && tab.getAttribute('aria-selected') === 'true';
         if (tabChosen || isScreenChange(document, appeared, heading, { w: innerWidth, h: innerHeight })) {
           clearInterval(watch);
-          void capture();
+          void capture(false, true);
         }
       });
     }
@@ -357,8 +407,8 @@ export default defineContentScript({
       const field = textField(t);
       // Un clic ailleurs (« Envoyer », un résultat de recherche) l'emporte sur la saisie qui le précède
       if (field !== typingIn) {
-        clearTimeout(typing);
         typingIn = null;
+        typedMsg = null;
       }
       const el =
         field ??
@@ -392,9 +442,13 @@ export default defineContentScript({
     }
     document.addEventListener('click', onClick, true);
 
-    // r080 : texte tapé dans un champ : étape de saisie (« Saisissez « song » »), relevée après une courte pause
-    let typing = 0;
+    // r080, r079 : texte tapé dans un champ : étape de saisie (« Saisissez « song » »). Elle devient une étape quand
+    // on quitte le champ (Tab, clic ailleurs dans la page) ou qu'on appuie sur Entrée ; un clic sur un autre
+    // élément actif (« Envoyer », un résultat) l'emporte, comme avant.
     let typingIn: HTMLElement | null = null;
+    let typedMsg: HtmlBarRequest | null = null;
+    let downAt = 0;
+    let downOn: Element | null = null;
     function onInput(e: Event) {
       const t = e.target as Element | null;
       if (
@@ -407,7 +461,6 @@ export default defineContentScript({
         return;
       const f = textField(t);
       if (!f) return;
-      clearTimeout(typing);
       typingIn = f;
       // Lu à la frappe : un envoi de formulaire peut remplacer la page (et le champ) avant la fin de la pause
       const r = f.getBoundingClientRect();
@@ -425,12 +478,42 @@ export default defineContentScript({
           height: innerHeight,
         }),
       };
-      typing = window.setTimeout(() => {
-        typingIn = null;
-        void send(msg);
-      }, 400);
+      typedMsg = msg;
     }
     document.addEventListener('input', onInput, true);
+    const ACTIVE =
+      'a,button,[role="button"],[role="link"],[role="tab"],[role="menuitem"],input[type="submit"]';
+    function onDown(e: PointerEvent) {
+      downAt = Date.now();
+      downOn = e.composedPath().includes(host) ? host : (e.target as Element | null);
+    }
+    /** La saisie devient une étape : lien proposé sur le champ, puis copie de la page remplie. */
+    function commitTyping(capturePage: boolean) {
+      const msg = typedMsg;
+      const f = typingIn;
+      typingIn = null;
+      typedMsg = null;
+      if (!msg || !f || ui.paused) return;
+      void send(msg).then(() => {
+        if (capturePage) void capture();
+      });
+      if (!capturePage) watchClick(f);
+    }
+    function onLeave(e: FocusEvent) {
+      if (!typingIn || e.target !== typingIn) return;
+      // Clic sur un autre élément actif de la page : ce clic l'emporte (onClick annule la saisie)
+      const viaClick = Date.now() - downAt < 500 && downOn !== host && !!downOn?.closest(ACTIVE);
+      if (viaClick) return;
+      commitTyping(true);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'Enter' || !typingIn || e.target !== typingIn) return;
+      // Entrée : l'envoi du formulaire ou la recherche qui suit montre le résultat ; la page suivante est l'étape
+      commitTyping(false);
+    }
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('focusout', onLeave, true);
+    document.addEventListener('keydown', onKey, true);
 
     const onMsg = (msg: unknown) => {
       const type = (msg as { type?: string })?.type;
@@ -439,6 +522,9 @@ export default defineContentScript({
       if (type === 'fd:recorder-stop') {
         document.removeEventListener('click', onClick, true);
         document.removeEventListener('input', onInput, true);
+        document.removeEventListener('pointerdown', onDown, true);
+        document.removeEventListener('focusout', onLeave, true);
+        document.removeEventListener('keydown', onKey, true);
         clearInterval(watch);
         browser.runtime.onMessage.removeListener(onMsg);
         host.remove();

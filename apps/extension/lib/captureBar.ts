@@ -1,6 +1,6 @@
 import { SHADOW_VARS_DARK, SHADOW_VARS_LIGHT, shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { browser } from 'wxt/browser';
-import { Check, Code, Pause, Sparkles, Undo2, createElement, type IconNode } from 'lucide';
+import { Check, Code, MousePointerClick, Pause, Sparkles, Undo2, createElement, type IconNode } from 'lucide';
 import { strings as s } from './i18n';
 
 /**
@@ -266,6 +266,7 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   const sub = card.querySelector('small')!;
   const undo = card.querySelector<HTMLButtonElement>('.undo')!;
   undo.append(barIcon(Undo2), s.cardUndo);
+  card.dataset.kind = 'step';
   let cur: StepCard | null = null;
   const ai = card.querySelector<HTMLElement>('.ai')!;
   /** '' : en attente ; null : rien ; sinon le texte proposé. */
@@ -297,7 +298,15 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   card.addEventListener('pointerleave', () => ((hold = false), arm()));
   card.addEventListener('focusin', () => ((hold = true), clearTimeout(timer)));
   card.addEventListener('focusout', () => ((hold = false), arm()));
+  /** r079 : carte d'information (« Ce clic n'a rien changé ») : son bouton fait `action` au lieu d'« Annuler ». */
+  let action: (() => void) | null = null;
+  const undoLabel = () => undo.replaceChildren(barIcon(Undo2), s.cardUndo);
   undo.addEventListener('click', () => {
+    if (action) {
+      const a = action;
+      hide();
+      return a();
+    }
     if (!cur) return;
     const c = cur;
     hide();
@@ -306,6 +315,9 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   return {
     show(c: StepCard) {
       cur = c;
+      action = null;
+      card.dataset.kind = 'step';
+      undoLabel();
       // Miniature de la capture ; une page HTML n'a pas d'image : icône Code
       let next: HTMLElement;
       if (c.thumb) {
@@ -326,6 +338,25 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       paintDraft(c.drafting ? '' : null);
       card.hidden = false;
       arm();
+    },
+    /** r079 : information sans étape (icône de clic, titre, ligne, bouton), affichée `ms` millisecondes. */
+    info(i: { title: string; sub: string; button: string; onButton: () => void; ms: number }) {
+      cur = null;
+      action = i.onButton;
+      card.dataset.kind = 'info';
+      const th = document.createElement('span');
+      th.className = 'th';
+      th.setAttribute('aria-hidden', 'true');
+      th.append(barIcon(MousePointerClick, 20));
+      card.querySelector('.th')!.replaceWith(th);
+      title.textContent = i.title;
+      sub.textContent = i.sub;
+      sub.hidden = false;
+      paintDraft(null);
+      undo.replaceChildren(i.button);
+      card.hidden = false;
+      clearTimeout(timer);
+      if (!hold) timer = window.setTimeout(hide, i.ms);
     },
     /** L64 §3 : texte proposé pour l'étape n (null : échec, la ligne disparaît sans message). */
     draft(n: number, text: string | null) {
