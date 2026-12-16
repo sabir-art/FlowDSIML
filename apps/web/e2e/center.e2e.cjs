@@ -407,6 +407,13 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.goto(`${APP}/#/`);
     await p.getByRole('link', { name: 'Centre de formation', exact: true }).click();
     await p.waitForSelector('.cfg14');
+    // r093 : la page se charge avec les données du centre. Le faux Supabase refuse `select=*` sur
+    // training_centers, comme Postgres (lecture ouverte colonne par colonne)
+    ok(
+      (await p.getByText('Impossible de charger cette page').count()) === 0 &&
+        (await p.getByLabel('Adresse de la page').inputValue()) === tc().slug,
+      `r093 : Centre de formation chargé avec ses données (adresse « ${tc().slug} »)`,
+    );
     // Statut rempli après le chargement des réglages : on attend le texte, sans délai fixe
     ok(
       await p

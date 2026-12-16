@@ -5,6 +5,44 @@
  * Ce n'est PAS un substitut aux tests pgTAP (RLS) : il valide l'interface.
  */
 const fs = require('fs');
+/** r093 : colonnes lisibles par un membre connecté (grant select (…) dans supabase/migrations). */
+const COLUMN_GRANTS = {
+  training_centers: [
+    'workspace_id',
+    'slug',
+    'draft',
+    'published',
+    'published_at',
+    'access_mode',
+    'password_changed_at',
+    'updated_at',
+    'public_page',
+    'public_page_enabled',
+  ],
+  api_keys: [
+    'id',
+    'workspace_id',
+    'created_by',
+    'name',
+    'scopes',
+    'last4',
+    'created_at',
+    'expires_at',
+    'revoked_at',
+    'last_used_at',
+  ],
+  demo_access: [
+    'demo_id',
+    'workspace_id',
+    'mode',
+    'password_changed_at',
+    'ask_email',
+    'expires_at',
+    'updated_at',
+    'locked_by_rules',
+    'domains',
+  ],
+};
 
 /** L62 §8 : voix fictives d'un compte du service de voix (aucun nom ni identifiant réel). */
 const FAKE_VOICES = [
@@ -3351,6 +3389,19 @@ async function install(page, state = seed()) {
           const i = v.indexOf('.');
           filters.push([k, v.slice(0, i), v.slice(i + 1)]);
         }
+      }
+      // r093 : tables dont la lecture n'est ouverte que colonne par colonne (grant select (…) des migrations).
+      // Comme Postgres, `select=*` ou une colonne fermée refuse toute la requête.
+      const open = COLUMN_GRANTS[table];
+      if (open && (method === 'GET' || method === 'HEAD')) {
+        const cols = select.split(',').map((c) => c.trim().split(/[(:]/)[0]);
+        if (cols.some((c) => c === '*' || !open.includes(c)))
+          return json(route, 403, {
+            code: '42501',
+            message: `permission denied for table ${table}`,
+            details: null,
+            hint: null,
+          });
       }
       const filtered = () => rows.filter((r) => filters.every(([k, op, val]) => matches(r, k, op, val)));
       const single = (req.headers()['accept'] || '').includes('vnd.pgrst.object');

@@ -8,7 +8,15 @@ import { supabase } from '../../lib/supabase';
 
 // ----- Chargement de la page -----
 export const centerOf = (wsId: string) =>
-  supabase.from('training_centers').select('*').eq('workspace_id', wsId).maybeSingle();
+  // r093 : colonnes nommées. La lecture n'est ouverte que colonne par colonne (password_hash reste fermé) :
+  // `select('*')` est refusé en entier par Postgres (« permission denied for table training_centers »)
+  supabase
+    .from('training_centers')
+    .select(
+      'workspace_id, slug, draft, published, published_at, access_mode, password_changed_at, updated_at, public_page, public_page_enabled',
+    )
+    .eq('workspace_id', wsId)
+    .maybeSingle();
 export const pathsOf = (wsId: string) =>
   supabase.from('paths').select('*').eq('workspace_id', wsId).order('created_at');
 export const pathModulesOf = (wsId: string) =>
