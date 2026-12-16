@@ -319,7 +319,7 @@ export const fr = {
   hrHelp:
     'Pages protégées : champs vidés, données personnelles remplacées par « Xxxxxx » et floutées. Rien n’est envoyé avant « Envoyer ».',
   hrType: 'Type de démo',
-  hrGuided: 'Démo guidée',
+  hrGuided: 'Démo HTML',
   hrGuidedHelp: 'Une étape par page, dans l’ordre de la capture',
   hrSandbox: 'Sandbox',
   hrSandboxHelp: 'Navigation libre entre les pages reliées',

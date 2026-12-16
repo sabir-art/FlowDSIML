@@ -123,9 +123,9 @@ const MOCK = 'http://localhost:54400';
   );
   const radios = v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio');
   ok(
-    (await radios.allInnerTexts()).join('|') === 'Démo guidée|Sandbox' &&
+    (await radios.allInnerTexts()).join('|') === 'Démo HTML|Sandbox' &&
       (await radios.first().getAttribute('aria-checked')) === 'true',
-    'type : segmenté « Démo guidée » / « Sandbox », prérempli',
+    'type : segmenté « Démo HTML » / « Sandbox », prérempli',
   );
   await radios.first().focus();
   await v.keyboard.press('ArrowRight');
@@ -419,10 +419,10 @@ const MOCK = 'http://localhost:54400';
       !(await getLog()).some((l) => l.u.startsWith('/functions/v1/html-ingest')),
     'titre vide : message sous le champ, focus rendu, rien n’est envoyé',
   );
-  // Recette UX : capture en « Démo guidée » (même écran vivant que le Sandbox), puis retour au Sandbox
-  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Démo guidée' }).click();
+  // Recette UX : capture en « Démo HTML » (même écran vivant que le Sandbox), puis retour au Sandbox
+  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Démo HTML' }).click();
   ok(
-    (await v.getByRole('radio', { name: 'Démo guidée' }).getAttribute('aria-checked')) === 'true',
+    (await v.getByRole('radio', { name: 'Démo HTML' }).getAttribute('aria-checked')) === 'true',
     'démo guidée sélectionnée pour la capture',
   );
   await shot(v, 'verification-titre');
