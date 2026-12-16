@@ -37,6 +37,8 @@ type Start = {
   webcam: boolean;
   /** Banc seulement (build WXT_E2E=1) : temps et budget du débit adaptatif divisés d'autant. */
   rateScale?: number;
+  /** Banc seulement : image du faux flux accéléré (bruit par défaut). */
+  fakeContent?: 'noise' | 'motion';
   meta: Omit<
     PendingVideo,
     | 'id'
@@ -158,13 +160,22 @@ async function frame(): Promise<Blob> {
  * et l'envoi soient testés de bout en bout. Absent du build de la boutique (branche retirée au build).
  */
 const FAKE_STREAM = 'fd-e2e-faux-flux';
-function fakeTabStream(audio: boolean, size?: Size | null, noisy = false): MediaStream {
+function fakeTabStream(
+  audio: boolean,
+  size?: Size | null,
+  /** Banc du débit : bruit incompressible, ou contenu animé réaliste (vidéo plein écran, page qui défile). */
+  content: 'noise' | 'motion' | null = null,
+): MediaStream {
   const c = document.createElement('canvas');
   c.width = size?.w ?? 1280;
   c.height = size?.h ?? 720;
   const g = c.getContext('2d')!;
+  const noisy = content === 'noise';
+  // Images par seconde du faux flux : 30 pour le contenu animé (comme un onglet), 10 sinon
+  const maxFps = content === 'motion' ? 30 : 10;
   let n = 0;
   const draw = () => {
+    if (content === 'motion') return drawMotion(g, c.width, c.height, n++);
     g.fillStyle = '#f6f3ee';
     g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = '#a3195b';
@@ -181,16 +192,16 @@ function fakeTabStream(audio: boolean, size?: Size | null, noisy = false): Media
     }
   };
   draw();
-  let tick = setInterval(draw, 100);
+  let tick = setInterval(draw, 1000 / maxFps);
   const w0 = c.width;
   const h0 = c.height;
   fakeImage = (i) => {
     clearInterval(tick);
-    tick = setInterval(draw, 1000 / Math.min(10, i.fps));
+    tick = setInterval(draw, 1000 / Math.min(maxFps, i.fps));
     c.width = Math.round(w0 * i.scale);
     c.height = Math.round(h0 * i.scale);
   };
-  const s = c.captureStream(10);
+  const s = c.captureStream(maxFps);
   // Son de l'onglet du banc : une note qui sonne par moments
   if (audio) {
     const a = new AudioContext();
@@ -204,6 +215,38 @@ function fakeTabStream(audio: boolean, size?: Size | null, noisy = false): Media
     s.addTrack(d.stream.getAudioTracks()[0]!);
   }
   return s;
+}
+
+/**
+ * Banc du débit : image animée réaliste et très chargée, à la façon d'une vidéo plein écran sous une page qui
+ * défile. Dégradé qui tourne, grands disques en mouvement, texte qui monte vite. Déterministe (image n).
+ */
+function drawMotion(g: CanvasRenderingContext2D, w: number, h: number, n: number) {
+  const t = n / 30;
+  const bg = g.createLinearGradient(0, 0, w * Math.cos(t / 3), h);
+  bg.addColorStop(0, `hsl(${(n * 2) % 360} 70% 55%)`);
+  bg.addColorStop(1, `hsl(${(n * 2 + 160) % 360} 60% 35%)`);
+  g.fillStyle = bg;
+  g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 7; k++) {
+    const x = w * (0.5 + 0.45 * Math.sin(t * (0.7 + k * 0.23) + k));
+    const y = h * (0.5 + 0.45 * Math.cos(t * (0.9 + k * 0.17) + k * 2));
+    const r = h * (0.12 + 0.05 * k);
+    const d = g.createRadialGradient(x, y, r * 0.1, x, y, r);
+    d.addColorStop(0, `hsl(${(k * 50 + n * 3) % 360} 90% 70% / 0.9)`);
+    d.addColorStop(1, `hsl(${(k * 50 + n * 3 + 90) % 360} 80% 30% / 0)`);
+    g.fillStyle = d;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // Colonne de texte qui défile vite (12 px par image), sur toute la hauteur
+  g.fillStyle = 'rgb(255 255 255 / 0.85)';
+  g.fillRect(w * 0.06, 0, w * 0.38, h);
+  g.fillStyle = '#17324d';
+  g.font = `${Math.round(h / 40)}px sans-serif`;
+  const line = Math.round(h / 30);
+  const off = (n * 12) % line;
+  for (let y = -off, i = Math.floor((n * 12) / line); y < h + line; y += line, i++)
+    g.fillText(`Ligne ${i} · dossier ${(i * 7919) % 10007} · ${'mot '.repeat(3 + (i % 5))}`, w * 0.08, y);
 }
 
 /** Nouveau morceau : un enregistreur au débit `rate` sur le flux de sortie. */
@@ -271,7 +314,7 @@ async function start(m: Start) {
   camDenied = false;
   const tab =
     import.meta.env.WXT_E2E === '1' && m.streamId === FAKE_STREAM
-      ? fakeTabStream(!!m.tabAudio, m.size, !!m.rateScale)
+      ? fakeTabStream(!!m.tabAudio, m.size, m.rateScale ? (m.fakeContent ?? 'noise') : null)
       : await navigator.mediaDevices.getUserMedia({
           // §2 : son de l'onglet, du même flux tabCapture (aucune autorisation de plus)
           audio: m.tabAudio

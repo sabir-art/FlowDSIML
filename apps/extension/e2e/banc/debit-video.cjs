@@ -8,6 +8,10 @@
  *     (un en-tête, clusters dans l'ordre, sans trou), lisible jusqu'au bout, image et son. La taille n'est pas
  *     vérifiée ici : sur un contenu incompressible, l'encodeur VP9 de Chrome dépasse tout débit visé (mesuré :
  *     environ 3,3 Mb/s produits, que l'on vise 1,5 Mb/s ou 300 kb/s) ; elle est rapportée.
+ *  3. Dette n°4 : contenu animé réaliste (dégradé qui tourne, grands disques en mouvement, texte qui défile vite),
+ *     à 30 i/s, en accéléré. Mêmes contrôles de lecture ; la taille finale est rapportée au budget mis à l'échelle,
+ *     sans être vérifiée : mesurée le 16/12 entre 98 et 105 % du budget, sans marge (décision du chef : pas de
+ *     contrôle qui mettrait main au rouge sans correctif possible).
  * Prérequis : node e2e/mock-supabase.cjs, node e2e/banc/serveur.cjs, build WXT_E2E=1.
  * Usage : node e2e/banc/debit-video.cjs
  */
@@ -92,8 +96,11 @@ function clustersOf(b) {
   return { clusters: out, ebml: count([0x1a, 0x45, 0xdf, 0xa3]), tracks: count([0x16, 0x54, 0xae, 0x6b]) };
 }
 
-/** Un enregistrement de `ms` sur le faux flux ; `scale` : débit adaptatif accéléré et flux bruité. */
-async function record(ms, scale) {
+/**
+ * Un enregistrement de `ms` sur le faux flux ; `scale` : débit adaptatif accéléré ; `content` : image du flux
+ * accéléré (bruit incompressible par défaut, ou contenu animé réaliste à 30 i/s).
+ */
+async function record(ms, scale, content) {
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-banc-')), {
     headless: true,
     locale: 'fr-FR',
@@ -119,7 +126,7 @@ async function record(ms, scale) {
   await popup.waitForSelector('#setup:not([hidden])');
   const tabId = await popup.evaluate(async (u) => (await chrome.tabs.query({ url: u + '/*' }))[0].id, BANC);
   await popup.evaluate(
-    ([tabId, rateScale]) =>
+    ([tabId, rateScale, fakeContent]) =>
       chrome.runtime
         .sendMessage({
           type: 'fd:start',
@@ -130,9 +137,10 @@ async function record(ms, scale) {
           streamId: 'fd-e2e-faux-flux',
           tabAudio: true,
           ...(rateScale ? { rateScale } : {}),
+          ...(fakeContent ? { fakeContent } : {}),
         })
         .catch(() => null),
-    [tabId, scale],
+    [tabId, scale, content],
   );
   await page.bringToFront();
   const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
@@ -289,6 +297,18 @@ function playable(tag, v, height = 1080) {
     ok(
       Math.round(1080 * scale) >= 540,
       `pire cas : jamais sous 540 px de haut (${Math.round(1080 * scale)})`,
+    );
+  }
+  // 3. Dette n°4 : contenu animé réaliste (vidéo plein écran, page qui défile), 30 i/s, en accéléré. Taille finale
+  // rapportée au budget mis à l'échelle (vérifiée seulement si elle tient, décision du chef du 16/12)
+  const c = await record(30_000, SCALE, 'motion');
+  ok(!!c, 'contenu animé : vidéo enregistrée localement');
+  if (c) {
+    const scale = Number((c.imageSteps.filter((x) => x.startsWith('×')).at(-1) ?? '×1').slice(1));
+    playable('contenu animé', c, Math.round(1080 * scale));
+    const budget = BUDGET / SCALE;
+    console.log(
+      `# contenu animé : ${(c.octets / 1024 / 1024).toFixed(2)} Mio pour un budget de ${(budget / 1024 / 1024).toFixed(2)} Mio (${Math.round((c.octets / budget) * 100)} %) ; débits visés ${JSON.stringify(c.rates)} ; marches d'image ${JSON.stringify(c.imageSteps)}`,
     );
   }
 })().catch((e) => {
