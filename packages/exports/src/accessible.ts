@@ -1,3 +1,4 @@
+import { asCrop, cropImageStyle } from '@flowdsiml/player-core/crop';
 import type { ExportDemo } from './model';
 
 /**
@@ -30,6 +31,11 @@ export interface AccessibleOptions {
   images: boolean;
   /** Consigne de la bulle sous chaque capture. */
   text: boolean;
+  /**
+   * L27 (b) : les images sont les captures entières (fabrication par le serveur, sans canevas) : le recadrage de
+   * l'étape est appliqué en CSS, comme dans le lecteur public (cropImageStyle). Absent : images déjà recadrées.
+   */
+  cssCrop?: boolean;
 }
 
 const esc = (s: string) =>
@@ -67,10 +73,30 @@ a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 figure{margin:0 0 1rem}
 img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}
+.crop{position:relative;overflow:hidden;max-width:100%;border:1px solid var(--rule);border-radius:6px}
+.crop img{border:0;border-radius:0}
 .transcript{border:1px solid var(--rule);border-radius:6px;padding:.75rem 1rem;color:var(--ink)}
 footer{color:var(--muted);font-size:.875rem;padding-bottom:2rem;margin-top:3rem}
 @media print{.skip,nav{display:none}h2{break-before:page}section.step{break-inside:avoid}a{color:inherit}}
 `.trim();
+
+/** Nom CSS d'une propriété de cropImageStyle (maxWidth → max-width). */
+const cssName = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+/** Capture de l'étape ; recadrée en CSS (cadre aux proportions de la zone gardée, image entière décalée). */
+function figure(
+  src: string,
+  st: { crop?: unknown; width: number; height: number },
+  alt: string,
+  cssCrop: boolean | undefined,
+): string {
+  const crop = cssCrop ? asCrop(st.crop) : null;
+  if (!crop || !(st.width > 0) || !(st.height > 0)) return `<img src="${src}" alt="${alt}">`;
+  const style = Object.entries(cropImageStyle(crop))
+    .map(([k, v]) => `${cssName(k)}:${v}`)
+    .join(';');
+  return `<div class="crop" style="aspect-ratio:${st.width}/${st.height};width:${st.width}px"><img src="${src}" alt="${alt}" style="${style}"></div>`;
+}
 
 export function renderAccessibleHtml(
   d: ExportDemo,
@@ -102,7 +128,7 @@ export function renderAccessibleHtml(
     const img = o.images ? images.get(x.n - 1) : null;
     const parts = [`<section class="step" aria-labelledby="${x.id}">`];
     parts.push(`<h3 id="${x.id}">${esc(s.stepHeading(x.n, x.st.title))}</h3>`);
-    if (img) parts.push(`<figure><img src="${img}" alt="${esc(altText(x.st, x.n, s))}"></figure>`);
+    if (img) parts.push(`<figure>${figure(img, x.st, esc(altText(x.st, x.n, s)), o.cssCrop)}</figure>`);
     if ((o.text || !img) && x.st.text) parts.push(`<p>${esc(x.st.text)}</p>`);
     if (x.st.transcript)
       parts.push(

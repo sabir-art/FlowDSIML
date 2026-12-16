@@ -27,6 +27,7 @@
   "dependencies": {
     "@flowdsiml/core": "workspace:*",
     "@flowdsiml/manifest": "workspace:*",
+    "@flowdsiml/player-core": "workspace:*",
     "gifenc": "1.0.3",
     "mp4-muxer": "5.2.2",
     "pdfkit": "0.17.2"

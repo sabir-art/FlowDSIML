@@ -3213,6 +3213,28 @@ function fileName(title, ext) {
   const base = title.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
   return `${base || "tutoriel"}${ext === "accessible.html" ? "-" : "."}${ext}`;
 }
+function asCrop(v) {
+  const c = v;
+  if (!c || [c.x, c.y, c.w, c.h].some((n) => typeof n !== "number" || !Number.isFinite(n))) return null;
+  const x = Math.min(1, Math.max(0, c.x));
+  const y = Math.min(1, Math.max(0, c.y));
+  const w = Math.min(1 - x, c.w);
+  const h = Math.min(1 - y, c.h);
+  if (w < 0.02 || h < 0.02) return null;
+  if (x === 0 && y === 0 && w >= 0.9999 && h >= 0.9999) return null;
+  return { x, y, w, h };
+}
+function cropImageStyle(crop) {
+  if (!crop) return {};
+  return {
+    position: "absolute",
+    left: `${-crop.x / crop.w * 100}%`,
+    top: `${-crop.y / crop.h * 100}%`,
+    width: `${100 / crop.w}%`,
+    height: `${100 / crop.h}%`,
+    maxWidth: "none"
+  };
+}
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function altText(step, n, s) {
   if (step.alt?.trim()) return step.alt.trim();
@@ -3240,10 +3262,19 @@ a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 figure{margin:0 0 1rem}
 img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}
+.crop{position:relative;overflow:hidden;max-width:100%;border:1px solid var(--rule);border-radius:6px}
+.crop img{border:0;border-radius:0}
 .transcript{border:1px solid var(--rule);border-radius:6px;padding:.75rem 1rem;color:var(--ink)}
 footer{color:var(--muted);font-size:.875rem;padding-bottom:2rem;margin-top:3rem}
 @media print{.skip,nav{display:none}h2{break-before:page}section.step{break-inside:avoid}a{color:inherit}}
 `.trim();
+const cssName = (k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+function figure(src, st, alt, cssCrop) {
+  const crop = cssCrop ? asCrop(st.crop) : null;
+  if (!crop || !(st.width > 0) || !(st.height > 0)) return `<img src="${src}" alt="${alt}">`;
+  const style = Object.entries(cropImageStyle(crop)).map(([k, v]) => `${cssName(k)}:${v}`).join(";");
+  return `<div class="crop" style="aspect-ratio:${st.width}/${st.height};width:${st.width}px"><img src="${src}" alt="${alt}" style="${style}"></div>`;
+}
 function renderAccessibleHtml(d, images, o, s) {
   const lang = d.lang || "fr-FR";
   const chapters = d.chapters ?? [];
@@ -3262,7 +3293,7 @@ function renderAccessibleHtml(d, images, o, s) {
     const img = o.images ? images.get(x.n - 1) : null;
     const parts = [`<section class="step" aria-labelledby="${x.id}">`];
     parts.push(`<h3 id="${x.id}">${esc(s.stepHeading(x.n, x.st.title))}</h3>`);
-    if (img) parts.push(`<figure><img src="${img}" alt="${esc(altText(x.st, x.n, s))}"></figure>`);
+    if (img) parts.push(`<figure>${figure(img, x.st, esc(altText(x.st, x.n, s)), o.cssCrop)}</figure>`);
     if ((o.text || !img) && x.st.text) parts.push(`<p>${esc(x.st.text)}</p>`);
     if (x.st.transcript)
       parts.push(
