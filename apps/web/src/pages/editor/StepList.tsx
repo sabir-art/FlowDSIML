@@ -263,7 +263,8 @@ export function StepList({
               onSelect: () => void duplicateStep(s, i),
             },
           ]),
-      // MEDIA-01 : pas de zone visible dans le panneau, l'entrée du menu ouvre le choix de fichier
+      // MEDIA-01 (recette UX du 16/12) : l'entrée ouvre le panneau Image et la fenêtre de la médiathèque, dont la zone
+      // d'import en tête garde le choix d'un fichier
       ...(s.kind === 'image' && onReplaceImage && !readOnly
         ? [
             {
