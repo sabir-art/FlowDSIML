@@ -337,7 +337,7 @@ Bouton à icône `plus`, 32 px, infobulle « Ajouter du contexte ». Il ouvre un
 
 | Entrée | Icône | Effet |
 | --- | --- | --- |
-| « Joindre un fichier » | `paperclip` | Image, PDF ou texte, 10 Mo au plus. C'est une donnée (§2.4), masquée (§2.5). Il apparaît en puce au-dessus du champ, avec une croix pour la retirer. |
+| « Joindre un fichier » | `paperclip` | Image, PDF ou texte, 10 Mo au plus. C'est une donnée (§2.4), masquée (§2.5). Il apparaît en puce au-dessus du champ, avec une croix pour la retirer. Détail (types, limites, sécurité, refus) : `agent-01-fichier-joint.md`. |
 | « Mentionner une étape » | `at-sign` | Insère `@`, puis ouvre la liste des étapes (numéro, titre, vignette de 40 px), filtrée par la saisie. La puce s'affiche « @3 · Valider la demande ». |
 | « Commandes » | `slash` | Insère `/`, puis ouvre la liste des commandes (4.2). |
 | « Mode Plan » | `list-checks` | Bascule (`role="menuitemcheckbox"`). Activé, l'agent propose **toujours** un plan à valider avant d'agir, même pour une action unique. Une pastille « Plan » apparaît dans la barre. |
