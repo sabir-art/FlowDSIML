@@ -7,6 +7,7 @@ import { clearScormJob, useScormJob } from './scormJobs';
 import type { PassCriterion, ScormOptions } from './scormPackage';
 import { formatSize, Segmented } from './distributeParts';
 import type { DemoInfo, ScormSettings } from './distributeTypes';
+import { refusalText, refusalUnknown } from '../export/exportTicket';
 
 type Info = DemoInfo;
 
@@ -144,12 +145,17 @@ export function ScormPanel({
               ? t('distribute.scorm.errImage', { n: state.error.step.n })
               : state.error.code === 'TOO_BIG'
                 ? t('distribute.scorm.errSize')
-                : t('distribute.scorm.errServer')}
+                : state.error.refusal
+                  ? // L27 (a) : refus du ticket, même phrase que dans la fenêtre d'export
+                    refusalText(t, state.error.refusal)
+                  : t('distribute.scorm.errServer')}
             <span className="row dif-err-actions">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={retry}>
-                <RefreshCw aria-hidden="true" />
-                {t('distribute.scorm.retry')}
-              </button>
+              {(!state.error.refusal || refusalUnknown(state.error.refusal)) && (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={retry}>
+                  <RefreshCw aria-hidden="true" />
+                  {t('distribute.scorm.retry')}
+                </button>
+              )}
               {state.error.code === 'IMAGE' && state.error.step && (
                 // L16-04 : action d'aspect lien (couleur, soulignement, crayon)
                 <button

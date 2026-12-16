@@ -58,7 +58,7 @@ import {
   videoPoster,
   type ExportSource,
 } from './exportData';
-import { ExportRefused, exportFailed, exportTicket, refusalText } from './exportTicket';
+import { ExportRefused, exportFailed, exportTicket, refusalText, refusalUnknown } from './exportTicket';
 import './export.css';
 import { unit } from '../../lib/format';
 import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
@@ -87,7 +87,15 @@ type Phase =
       /** Export MP4 : étapes (numéros) dont le son n'a pas pu être lu ; elles sont muettes dans la vidéo. */
       mutedSteps?: number[];
     }
-  | { kind: 'error'; fmt: Fmt; message: string; detail: string; fallback: boolean };
+  | {
+      kind: 'error';
+      fmt: Fmt;
+      message: string;
+      detail: string;
+      fallback: boolean;
+      /** L27 (a) : refus du serveur (phrase en role="alert") ; « Réessayer » seulement pour une cause inconnue. */
+      refusal?: { retry: boolean };
+    };
 
 class StepImageError extends Error {
   constructor(readonly step: number) {
@@ -624,6 +632,7 @@ export function ExportDialog({
         message: refusalText(t, e),
         detail: t('export.errRefusedDetail'),
         fallback: false,
+        refusal: { retry: refusalUnknown(e) },
       });
     if (e instanceof StepImageError && demo) {
       const s = demo.steps[e.step]!;
@@ -890,7 +899,7 @@ export function ExportDialog({
           </span>
           <h2 id={`${id}-t`}>{t('export.errTitle')}</h2>
         </div>
-        <p className="x15-p" id={`${id}-d`}>
+        <p className="x15-p" id={`${id}-d`} role={phase.refusal ? 'alert' : undefined}>
           {phase.message}
         </p>
         <div className="err-box">
@@ -913,10 +922,12 @@ export function ExportDialog({
               {t('export.withoutImages')}
             </button>
           )}
-          <button type="button" className="fd-btn fd-btn--primary" onClick={start}>
-            <RefreshCw aria-hidden="true" />
-            {t('export.retry')}
-          </button>
+          {(!phase.refusal || phase.refusal.retry) && (
+            <button type="button" className="fd-btn fd-btn--primary" onClick={start}>
+              <RefreshCw aria-hidden="true" />
+              {t('export.retry')}
+            </button>
+          )}
         </div>
       </>
     );

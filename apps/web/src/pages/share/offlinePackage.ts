@@ -10,16 +10,18 @@ import { zipSync, strToU8, type Zippable } from 'fflate';
 import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
 import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
-import { exportFailed, exportTicket } from '../export/exportTicket';
+import { ExportRefused, exportFailed, exportTicket } from '../export/exportTicket';
 
 /** Plafond d'une archive (spec §8). */
 export const MAX_OFFLINE_BYTES = 300 * 1024 * 1024;
 
 export class OfflineBuildError extends Error {
   constructor(
-    readonly code: 'UNPUBLISHED' | 'ASSET' | 'TOO_BIG' | 'SERVER',
+    readonly code: 'UNPUBLISHED' | 'ASSET' | 'TOO_BIG' | 'SERVER' | 'REFUSED',
     /** Ressource illisible : numéro de l'étape (à partir de 1) et identifiant. */
     readonly step: { n: number; id: string } | null = null,
+    /** L27 (a) : refus du ticket par le serveur (règle, plafond, cause inconnue). */
+    readonly refusal: ExportRefused | null = null,
   ) {
     super(code);
   }
@@ -202,9 +204,10 @@ export async function buildOfflinePackage(
   signal?: AbortSignal,
 ): Promise<OfflineBuild> {
   const ticket = await exportTicket(demoId, 'offline').catch((e: unknown) => {
-    throw new OfflineBuildError(
-      e instanceof Error && /NOT_PUBLISHED/.test(e.message) ? 'UNPUBLISHED' : 'SERVER',
-    );
+    if (!(e instanceof ExportRefused)) throw new OfflineBuildError('SERVER');
+    throw /NOT_PUBLISHED/.test(e.message)
+      ? new OfflineBuildError('UNPUBLISHED')
+      : new OfflineBuildError('REFUSED', null, e);
   });
   try {
     return await buildOfflinePackageNow(demoId, onProgress, signal);

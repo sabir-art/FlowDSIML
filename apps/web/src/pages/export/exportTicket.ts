@@ -47,3 +47,8 @@ export function refusalText(
   if (/NOT_PUBLISHED/.test(e.message)) return t('export.unpublished');
   return t('export.errRefused');
 }
+
+/** Refus sans cause précise (ni règle, ni plafond, ni démo non publiée) : on peut réessayer. */
+export function refusalUnknown(e: ExportRefused): boolean {
+  return !/RULE_EXPORTS|RATE_LIMIT|NOT_PUBLISHED/.test(e.message);
+}
