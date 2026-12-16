@@ -43,6 +43,8 @@ const measure = (panel) =>
         Math.round(r(act).top - r(p).bottom),
       ],
       lines: Math.round(r(p).height / parseFloat(getComputedStyle(p).lineHeight)),
+      // Recette UX du 16/12 : la phrase entière, jamais coupée par « … »
+      cut: p.scrollHeight > p.clientHeight + 1,
       primary: !!act.querySelector('.btn-primary.btn-sm svg'),
     };
   });
@@ -95,7 +97,7 @@ const axe = async (p, sel, label) => {
     ok(
       (await panel.locator('.fd-pe__title').innerText()) === 'Aucun bouton sur cette étape' &&
         (await panel.locator('.fd-pe__body').innerText()) ===
-          'Ajoutez un bouton pour envoyer le visiteur vers une page ou l’étape suivante.',
+          'Envoyez le visiteur vers une page ou vers l’étape suivante.',
       `${theme} Bouton d’action : titre et phrase de la spec`,
     );
     ok(
@@ -112,6 +114,7 @@ const axe = async (p, sel, label) => {
         m.body === '13px' &&
         m.gaps.join() === '12,4,16' &&
         m.lines <= 2 &&
+        !m.cut &&
         m.primary,
       `${theme} Bouton d’action : mesures de la spec (32 × 24, 48/24, 14/600, 13, 12/4/16, bouton primaire)`,
       m,
@@ -141,7 +144,11 @@ const axe = async (p, sel, label) => {
       `${theme} Points d’intérêt : titre et phrase de la spec, plus le mot « hotspot »`,
     );
     const mp = await measure(panel);
-    ok(mp.gaps.join() === '12,4,16' && mp.primary, `${theme} Points d’intérêt : mêmes mesures`, mp);
+    ok(
+      mp.gaps.join() === '12,4,16' && mp.primary && !mp.cut,
+      `${theme} Points d’intérêt : mêmes mesures, phrase entière`,
+      mp,
+    );
     await axe(p, '[data-tool-panel="hotspots"]', `${theme} Points d’intérêt vide`);
     const before = (await p.locator('.stage .canvas-hotspot').count()) || 0;
     await panel.getByRole('button', { name: 'Ajouter un point' }).click();
