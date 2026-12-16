@@ -1822,6 +1822,65 @@ export type Database = {
         };
         Relationships: [];
       };
+      export_log: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          demo_id: string | null;
+          format: string;
+          id: string;
+          origin: string;
+          size_bytes: number | null;
+          version_id: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          demo_id?: string | null;
+          format: string;
+          id?: string;
+          origin?: string;
+          size_bytes?: number | null;
+          version_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          demo_id?: string | null;
+          format?: string;
+          id?: string;
+          origin?: string;
+          size_bytes?: number | null;
+          version_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'export_log_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'export_log_version_id_fkey';
+            columns: ['version_id'];
+            isOneToOne: false;
+            referencedRelation: 'demo_versions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'export_log_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       folder_members: {
         Row: {
           created_at: string;
@@ -4970,6 +5029,7 @@ export type Database = {
       };
       ensure_events_partitions: { Args: { months_ahead?: number }; Returns: undefined };
       erase_learner: { Args: { p_confirm: string; p_learner: string }; Returns: undefined };
+      export_begin: { Args: { p_demo: string; p_format: string }; Returns: string };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       extension_report: { Args: { p_demo?: string; p_version: string }; Returns: undefined };
       extension_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
