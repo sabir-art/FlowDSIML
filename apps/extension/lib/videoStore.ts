@@ -39,6 +39,8 @@ export interface PendingVideo {
   rates?: number[];
   /** Lot 5 : marches d'image du dernier recours, dans l'ordre (« 20 i/s », « ×0,75 »). */
   imageSteps?: string[];
+  /** Instant de chaque marche d'image (ms d'enregistrement, pauses exclues), dans le même ordre : diagnostic. */
+  imageStepsAt?: number[];
   workspaceId: string;
   title: string;
   device: 'desktop' | 'mobile';
