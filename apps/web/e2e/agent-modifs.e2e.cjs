@@ -1,6 +1,6 @@
 /**
  * AGENT-01 A3a (docs/tech/assistant-agent.md §1.5, §1.6, §3.1 ; planche HD `act` et `ai-plan`) : modifications de
- * texte de l'agent dans le panneau de l'assistant. Drapeau allumé pour ce test seulement (localStorage['fd.agent']).
+ * texte de l'agent dans le panneau de l'assistant.
  *  - mode « Me demander » : aperçu avant / après, rien n'est écrit avant « Appliquer » ; « Enregistré » après la
  *    sauvegarde ; journal de la démo sans texte de conversation ; « Tout annuler » remet l'avant ; « Ignorer » ;
  *  - plan : rien n'est modifié avant « Lancer le plan » ; lignes lancées appliquées, action hors du plan refusée ;
@@ -128,7 +128,6 @@ const stateOf = () => {
   const b = await chromium.launch();
   const errors = [];
   const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
   const open = async (state, failHotspotPatch = 0) => {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));

@@ -1,6 +1,6 @@
 /**
  * AGENT-01 A2b (lot « Lecture, aide, flux » de assistant-agent.md) : panneau de l'assistant parlant à l'agent.
- * Drapeau allumé pour ce test seulement (localStorage['fd.agent'] = '1', lu par lib/env.ts en développement).
+ * L'agent est l'assistant de l'éditeur depuis A3d (drapeau VITE_AGENT retiré).
  *  - réponse en flux, en étapes : liste numérotée, libellés en gras, source de l'aide en texte, aucun lien ;
  *  - aucun changement de route, de panneau, d'étape ni de focus (§0, l'agent ne navigue jamais) ;
  *  - journal `role="log"` sans annonce ; la région polie ne change que 2 fois sur 20 morceaux (début, fin) ;
@@ -48,7 +48,6 @@ const stateOf = () => {
   const b = await chromium.launch();
   const errors = [];
   const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
   const open = async (state) => {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));

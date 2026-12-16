@@ -186,8 +186,12 @@ const aiOn = () => ({
   const panel = p.locator('[data-tool-panel="assistant"]');
   await panel.locator('textarea').fill('Combien d’étapes ?');
   await panel.locator('textarea').press('Enter');
-  await panel.getByText('La démo compte 3 étapes.').waitFor();
-  ok(true, 'Auto répond quand l’espace n’a plus de modèle');
+  // A3d : l'assistant de l'éditeur est l'agent ; sa réponse se termine par la mention
+  await panel.locator('.ai-mention').waitFor();
+  ok(
+    s.agentCalls.at(-1).model === undefined && (await panel.locator('.ai-ag-reply').count()) >= 1,
+    `Auto répond quand l’espace n’a plus de modèle (demande sans modèle imposé : ${s.agentCalls.at(-1).model ?? 'aucun'})`,
+  );
   await c1.close();
 
   // ===== Espace jamais réglé : un modèle que la Console propose ensuite arrive décoché =====

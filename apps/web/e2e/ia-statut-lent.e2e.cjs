@@ -202,18 +202,11 @@ const CASES = [
     done: (p) => p.getByRole('button', { name: 'Appliquer tout' }),
     task: 'write_all',
   },
-  {
-    name: 'Assistant',
-    route: `/#/demos/${DEMO}/edit`,
-    open: (p) => p.getByRole('button', { name: 'Assistant' }).click(),
-    go: (p) => p.getByRole('button', { name: 'Rendre l’étape plus claire' }).click(),
-    done: (p) => p.getByRole('button', { name: 'Appliquer' }),
-    task: 'assistant',
-  },
+  // A3d : l'assistant classique (« Rendre l’étape plus claire », puis « Appliquer ») est retiré ; l'agent ci-dessous
+  // est le panneau « Assistant » de l'éditeur.
   {
     name: 'Agent',
     route: `/#/demos/${DEMO}/edit`,
-    agent: true,
     open: async (p) => {
       await p.waitForSelector('.canvas-frame img');
       await p.getByRole('button', { name: 'Assistant' }).click();
@@ -312,7 +305,6 @@ const arm = (p) =>
 
 async function runCase(b, c, refused) {
   const ctx = await b.newContext({ viewport: { width: WIDTH, height: 900 }, locale: 'fr-FR' });
-  if (c.agent) await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
   const p = await ctx.newPage();
   const state = seed();
   state.ai = { ...AI };

@@ -21,6 +21,26 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   };
   const errors = [];
   const state = seed();
+  // A3d : l'assistant est l'agent ; IA de l'espace allumée pour qu'il montre ses suggestions (désactivée, il affiche
+  // seulement « L’assistant est désactivé pour cet espace. », spec agent-01-refus-erreurs.md)
+  state.ai = {
+    enabled: true,
+    features: {
+      write: true,
+      translate: true,
+      suggest: true,
+      generate: true,
+      dataset: true,
+      chart: true,
+      assistant: true,
+    },
+    used: 0,
+    quota: 500,
+    userToday: 0,
+    userDailyRequests: 30,
+    canEdit: true,
+    canManage: true,
+  };
   // Une étape HTML en 4e position (Zoom et Recadrage sans objet)
   const ws = state.tables.workspaces[0].id;
   const base = state.tables.steps.find((s) => s.demo_id === DEMO);
@@ -155,6 +175,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     // Suggestions et champ collés en bas du panneau
     // §18.6 (retour client 21/11) : 16 px autour du composeur, 8 px entre les puces, 16 px avant le champ,
     // puces sur la marge de 16 px du panneau
+    await asst.locator('.ai-as-starters button').first().waitFor();
     const sp = await asst.evaluate((el) => {
       const panel = el.getBoundingClientRect();
       const form = el.querySelector('.ai-as-form .fd-composer').getBoundingClientRect();

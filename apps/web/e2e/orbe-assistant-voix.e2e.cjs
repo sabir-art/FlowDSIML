@@ -2,7 +2,8 @@
  * Orbe v4, lot 2 : orbe de l'assistant et de la voix off (spec d'intégration §2 et §4).
  *  - assistant, état vide : orbe de 96 px au-dessus des suggestions, avec « Que puis-je faire pour vous ? »
  *    (audit de conformité du 12/12) ; dès le 1er message : 28 px dans l'en-tête, le grand orbe disparaît ;
- *    états : Réception (400 ms), Réflexion (réponse attendue), Parole (1,2 s), Arrêt, Erreur ;
+ *    états : Réception (400 ms), Réflexion (réponse attendue), Parole (1,2 s), Arrêt, Erreur ; depuis A3d,
+ *    l'assistant est l'agent (fausse tâche SSE scriptée) ;
  *  - voix off : 36 px à la place de l'icône de « Voix en place » ; pendant l'enregistrement, 36 px juste
  *    après Arrêter, en Écoute (niveau du micro), puis Pause ; l'orbe de la carte est masqué ;
  *  - un seul orbe visible ; décoratif (aria-hidden) ; affichage du profil en clair, d'origine en sombre.
@@ -66,14 +67,28 @@ const AI = {
   page.on('pageerror', (e) => errors.push(e.message));
   const state = seed();
   state.ai = AI;
-  state.aiDelay = 1500;
-  state.aiReply = (task, input) =>
-    /claire/.test(input.messages.at(-1).text)
-      ? {
-          text: 'Je propose une bulle plus directe.',
-          changes: [{ id: 'h:h1:body', text: 'Cliquez sur « Nouvelle opportunité ».' }],
-        }
-      : { text: 'La démo compte 3 étapes.', changes: [] };
+  // A3d : l'assistant de l'éditeur est l'agent. Tour 1 : lecture d'une étape (l'orbe reste en Réflexion pendant
+  // le tour suivant, retardé), tour 2 : réponse en flux (Parole), puis Arrêt
+  state.agentDelay = 1500;
+  const usage = { input: 10, output: 5 };
+  state.agentScript = (body) => {
+    const last = body.messages.at(-1);
+    if (last.content.some((c) => c.type === 'tool_result'))
+      return [
+        ['delta', { text: 'La démo compte 3 étapes.' }],
+        [
+          'done',
+          { stopReason: 'end_turn', usage, content: [{ type: 'text', text: 'La démo compte 3 étapes.' }] },
+        ],
+      ];
+    const u = { type: 'tool_use', id: 'tu_step', name: 'get_step', input: { step: '1' } };
+    return [
+      ['start', { runId: '0b5c1f0e-0000-4000-8000-0000000000r5', mode: body.mode, level: 'balanced' }],
+      ['card', { cardId: u.id, tool: u.name }],
+      ['tool_input', { cardId: u.id, input: u.input }],
+      ['done', { stopReason: 'tool_use', usage, content: [u], run: 'jeton-fictif-e2e' }],
+    ];
+  };
   await install(page, state);
   const orbs = () => page.locator('.fd-orb').count();
   const stateOf = (sel) => page.locator(sel).getAttribute('data-state');
@@ -168,63 +183,21 @@ const AI = {
     `états : Réception, Réflexion, Parole, Arrêt (${seen.join(' > ')})`,
   );
   // Échec : Erreur, avec le message existant
-  state.aiFail = true;
+  state.agentError = { status: 500, code: 'PROVIDER' };
   await panel.getByLabel('Message à l’assistant').fill('Et ensuite ?');
   await page.keyboard.press('Enter');
-  await panel.getByRole('alert').waitFor();
+  // L'erreur de l'agent est une note du journal (spec agent-01-refus-erreurs.md), plus une alerte
+  await panel.locator('.ai-ag-nt').last().waitFor();
   await page.waitForFunction(
     () => document.querySelector('#ed-tool-lead .fd-orb-host')?.dataset.state === 'error',
     null,
     { timeout: 5000 },
   );
   ok(true, 'échec : Erreur, avec le message existant');
-  state.aiFail = false;
+  state.agentError = null;
 
-  // Mouvement : l'assistant applique ses changements à la démo, jusqu'à l'enregistrement (0,6 à 4 s)
-  state.aiDelay = 0;
-  await panel.getByLabel('Message à l’assistant').fill('Rends la bulle plus claire');
-  await page.keyboard.press('Enter');
-  await panel.getByRole('button', { name: 'Appliquer' }).waitFor();
-  await page.waitForFunction(
-    () => document.querySelector('#ed-tool-lead .fd-orb-host')?.dataset.state === 'stopped',
-    null,
-    {
-      timeout: 4000,
-    },
-  );
-  await page.evaluate(() => {
-    const o = document.querySelector('#ed-tool-lead .fd-orb-host');
-    window.__orbLog = [{ s: o.dataset.state, t: performance.now() }];
-    new MutationObserver(() => window.__orbLog.push({ s: o.dataset.state, t: performance.now() })).observe(
-      o,
-      {
-        attributes: true,
-        attributeFilter: ['data-state'],
-      },
-    );
-  });
-  await panel.getByRole('button', { name: 'Appliquer' }).click();
-  await page.waitForFunction(
-    () => {
-      const l = window.__orbLog;
-      const i = l.findIndex((e) => e.s === 'moving');
-      return i >= 0 && l.slice(i + 1).some((e) => e.s !== 'moving');
-    },
-    null,
-    { timeout: 6000 },
-  );
-  const mlog = await page.evaluate(() => window.__orbLog);
-  const mi = mlog.findIndex((e) => e.s === 'moving');
-  const mj = mlog.findIndex((e, k) => k > mi && e.s !== 'moving');
-  const mms = Math.round(mlog[mj].t - mlog[mi].t);
-  const hs = state.tables.hotspots.find((h) => h.id === 'h1');
-  ok(
-    mms >= 600 &&
-      mms <= 4000 &&
-      mlog[mj].s === 'stopped' &&
-      hs.body === 'Cliquez sur « Nouvelle opportunité ».',
-    `Appliquer : Mouvement ${mms} ms jusqu’à l’enregistrement, puis Arrêt (${mlog.map((e) => e.s).join(' > ')})`,
-  );
+  // A3d : l'état Mouvement de l'assistant classique (« Appliquer ») n'existe plus. Pour l'agent, une action courte
+  // (texte) ne passe jamais en Mouvement (décision D19, spec-orbe-a.md §1) : testé par orbe-agent-mouvement.
 
   // ===== Voix off =====
   await openTool(page, 'voice');

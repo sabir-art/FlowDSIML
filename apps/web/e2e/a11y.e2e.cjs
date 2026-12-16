@@ -521,15 +521,38 @@ const APP_PAGES = [
         canEdit: true,
         canManage: true,
       };
-      d.aiReply = () => ({
-        text: 'Je propose une bulle plus directe.',
-        changes: [{ id: 'h:h1:body', text: 'Cliquez sur Ajouter.' }],
-      });
+      // A3d : l'assistant est l'agent ; une modification proposée attend « Appliquer » (mode « Me demander »)
+      const u = { id: 'tu_h', name: 'set_hotspot', input: { hotspot: 'h1', body: 'Cliquez sur Ajouter.' } };
+      const usage = { input: 10, output: 5 };
+      d.agentScript = (body) =>
+        body.messages.at(-1).content.some((c) => c.type === 'tool_result')
+          ? [
+              ['delta', { text: 'C’est fait.' }],
+              ['done', { stopReason: 'end_turn', usage, content: [{ type: 'text', text: 'C’est fait.' }] }],
+            ]
+          : [
+              [
+                'start',
+                { runId: '0b5c1f0e-0000-4000-8000-0000000000r4', mode: body.mode, level: 'balanced' },
+              ],
+              ['card', { cardId: u.id, tool: u.name }],
+              ['tool_input', { cardId: u.id, input: u.input }],
+              [
+                'done',
+                {
+                  stopReason: 'tool_use',
+                  usage,
+                  content: [{ type: 'tool_use', ...u }],
+                  run: 'jeton-fictif-e2e',
+                },
+              ],
+            ];
     },
     open: async (p) => {
+      await p.waitForSelector('.canvas-frame img');
       await p.getByRole('button', { name: 'Assistant' }).click();
       await p.getByRole('button', { name: 'Rendre l’étape plus claire' }).click();
-      await p.getByRole('button', { name: 'Appliquer' }).waitFor();
+      await p.getByRole('button', { name: 'Appliquer', exact: true }).waitFor();
     },
   },
   {

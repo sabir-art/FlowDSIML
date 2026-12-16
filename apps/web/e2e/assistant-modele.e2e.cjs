@@ -245,8 +245,8 @@ const stateOf = (effort) => {
   await page.keyboard.press('Enter');
   await panel.locator('.ai-mention').first().waitFor();
   ok(
-    state.aiCalls.at(-1).effort === 'deep' &&
-      !('model' in state.aiCalls.at(-1)) &&
+    state.agentCalls.at(-1).effort === 'deep' &&
+      !('model' in state.agentCalls.at(-1)) &&
       (await panel.locator('.ai-mention').last().innerText()) ===
         'Généré par IA · Auto · Approfondi, à vérifier',
     'demande avec effort deep, sans modèle imposé ; mention « Généré par IA · Auto · Approfondi, à vérifier »',
@@ -258,8 +258,8 @@ const stateOf = (effort) => {
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 2);
   ok(
-    state.aiCalls.at(-1).model === 'claude-opus-5-5' &&
-      state.aiCalls.at(-1).effort === 'deep' &&
+    state.agentCalls.at(-1).model === 'claude-opus-5-5' &&
+      state.agentCalls.at(-1).effort === 'deep' &&
       (await panel.locator('.ai-mention').last().innerText()) ===
         'Généré par IA · Claude Opus · Approfondi, à vérifier',
     'Claude Opus : modèle et effort dans la demande ; mention « Claude Opus · Approfondi »',
@@ -305,7 +305,7 @@ const stateOf = (effort) => {
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 3);
   ok(
-    state.aiCalls.at(-1).model === 'claude-haiku-5-5' && state.aiCalls.at(-1).effort === 'fast',
+    state.agentCalls.at(-1).model === 'claude-haiku-5-5' && state.agentCalls.at(-1).effort === 'fast',
     'Haiku : demande avec effort fast',
   );
   // Gardé par personne dans le profil (AGENT-01 §6.4) : enregistré, puis relu à la réouverture
@@ -350,7 +350,7 @@ const stateOf = (effort) => {
     await pn.getByLabel('Message à l’assistant').fill('Combien ?');
     await p.keyboard.press('Enter');
     await pn.locator('.ai-mention').first().waitFor();
-    ok(s.aiCalls.at(-1).effort === 'balanced', `plafond ${by} : la demande part en Équilibré`);
+    ok(s.agentCalls.at(-1).effort === 'balanced', `plafond ${by} : la demande part en Équilibré`);
     await c.close();
   }
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
