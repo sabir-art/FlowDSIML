@@ -55,3 +55,20 @@ Commit 8b495d66 sur claude/dev-mvp. Spec `docs/ux/specs/l27-journal-telechargeme
 2. Trois classes de la maquette non restylées à cause du garde des feuilles (`.list-toolbar__filters`, `.stg-info-btn svg`, `.stg-search`), remplacées par `jt-filters` et `jt-res__info` : **OK**. Le rendu est conforme (superposition), et ne pas toucher aux classes d'autres feuilles est la bonne règle.
 3. En-tête du tableau lu par les lecteurs d'écran sous 768 px, alors que la règle commune des tableaux de Paramètres le retire : **OK**, c'est ce que demande la spec §4. La règle commune devrait suivre : à reporter dans la dette a11y des tableaux de Paramètres.
 4. Heure sur deux chiffres : **OK** (voir plus haut).
+
+## Contre-recette fcaab849 (16/12) — OK final
+
+- **Journal à 1440** (58f116d9) : e2e journal-telechargements à 20 ok en clair et 20 ok en sombre.
+  - La date tient sur une ligne et la démo aussi (« Créer une fiche usager »).
+  - « Vous » et « Ancien membre » sont sous le nom, et « Sami Leroy » s'affiche en entier.
+  - Les lignes sont régulières (environ 64 px), sans débordement.
+  - Deux adaptations du dev, **validées** : la taille du fichier passe sous la pastille de format, sur le modèle de la version sous la démo ; le retrait horizontal des cellules passe à 8 px (12 px en vertical).
+  - Captures : `contre-recette-plein-{clair,sombre}-1440.png`.
+- **SCORM, capture illisible** (7747846c) :
+  - alerte « Le paquet n’a pas pu être généré. La capture de l’étape 3 est illisible. Remplacez-la dans l’éditeur, puis relancez la génération. » ;
+  - lien « Ouvrir l’étape 3 », sans « Réessayer » ;
+  - pied avec « Annuler » et « Générer le paquet » ;
+  - réglages gardés. **OK**. Capture : `contre-recette-scorm-capture-illisible.png`.
+  - Compteur « Captures n sur N » (cef4625f) : OK selon la règle annoncée.
+- **P3 à 390 px** (heure coupée) : passé en dette (`dettes.md`), sur décision du chef.
+- **À noter** : en local, distribute.e2e s'arrête plus loin, sur un timeout dans la partie popup.js (page d'intranet fictive), après 74 ok. Cette partie ne touche pas aux écrans recettés ici. La CI doit confirmer qu'elle passe.
