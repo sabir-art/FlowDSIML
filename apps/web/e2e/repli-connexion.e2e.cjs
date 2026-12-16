@@ -114,8 +114,8 @@ function prepare(state, code) {
         `${k} : éditeur, bande « Cette page demande une connexion… » (status)`,
       );
       if (shown) {
-        await band.getByRole('button', { name: 'Pourquoi\u00a0?' }).click();
-        const why = p.getByRole('dialog', { name: 'Pourquoi la copie fixe\u00a0?' });
+        await band.getByRole('button', { name: 'Pourquoi\u202f?' }).click();
+        const why = p.getByRole('dialog', { name: 'Pourquoi la copie fixe\u202f?' });
         ok(
           /TutoClick ne publie jamais vos identifiants/.test(await why.innerText()),
           `${k} : « Pourquoi ? » explique la copie fixe`,
