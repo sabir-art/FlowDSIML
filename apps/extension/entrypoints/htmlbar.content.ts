@@ -13,6 +13,7 @@ import { barCount, lang, strings } from '@/lib/i18n';
 import {
   BAR_CSS,
   CARD_CSS,
+  barIcon,
   barMarkup,
   cardMarkup,
   ring,
@@ -21,6 +22,7 @@ import {
   wireCard,
 } from '@/lib/captureBar';
 import { LINKED_CSS, wireLinked } from '@/lib/linkedPanel';
+import { CircleCheck, LoaderCircle } from 'lucide';
 
 /**
  * A8 (L20) : barre de la capture HTML. Chaque page est copiée (DOM assaini, données remplacées) au
@@ -35,6 +37,10 @@ const WATCH_MS = 8000;
 /** Affichage stable : aucune modification du DOM pendant ce délai (au plus SETTLE_MAX_MS d'attente). */
 const SETTLE_MS = 500;
 const SETTLE_MAX_MS = 5000;
+/** r077 : la bulle « Capture de la page… » reste au moins ce temps (pas de clignotement sur une page rapide). */
+const BUSY_MIN_MS = 600;
+/** r077 : « Prête » reste ce temps, puis disparaît. */
+const READY_MS = 3000;
 /** Sandbox v2 : document de l'enregistrement vivant, 10 Mo au plus (comme la copie). */
 const LIVE_HTML_MAX = 10 * 1024 * 1024;
 
@@ -63,6 +69,20 @@ export default defineContentScript({
         .toast{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
           border-radius:10px;background:#16181d;color:#fff;font:500 13px system-ui,sans-serif}
         .toast.err{background:#7a1f12}
+        /* r077 : bulle à deux lignes (titre, consigne), avec un indicateur de chargement ou une coche */
+        .toast.xt{display:flex;align-items:center;gap:10px;text-align:left;white-space:nowrap;padding:10px 14px;
+          max-width:min(420px,calc(100vw - 32px))}
+        .toast.xt b{display:block;font:600 13px/1.3 system-ui,sans-serif}
+        .toast.xt small{display:block;font:400 12px/1.4 system-ui,sans-serif;opacity:.85}
+        .xtl{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none}
+        .xtl svg{width:16px;height:16px}
+        .xbusy2{background:#fdf0dc;color:#9a5b00}
+        .xbusy2 svg{animation:fd-spin 1s linear infinite}
+        @keyframes fd-spin{to{transform:rotate(360deg)}}
+        @media (prefers-reduced-motion:reduce){.xbusy2 svg{animation:none}}
+        .xok2{background:#e3f2e1;color:#2f7d32}
+        .cap[aria-disabled=true]{opacity:.5;cursor:progress}
+        .bar.is-busy .dot{background:#c77700}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
@@ -126,11 +146,42 @@ export default defineContentScript({
       tgt.hidden = !target;
     };
     setCount(0);
+    let toastTimer = 0;
     function flash(text: string, err = false) {
+      clearTimeout(toastTimer);
+      toast.className = err ? 'toast err' : 'toast';
       toast.textContent = text;
-      toast.classList.toggle('err', err);
       toast.hidden = false;
-      setTimeout(() => (toast.hidden = true), 3000);
+      toastTimer = window.setTimeout(() => (toast.hidden = true), 3000);
+    }
+    /**
+     * r077 : bulle de la capture en cours (« Capture de la page… » ou « Ajout de la page… »), qui reste tant que
+     * la page se capture ; puis « Prête », 3 s. Pendant la capture : point orange, « Ajouter cette page »
+     * indisponible.
+     */
+    function bubble(kind: 'busy' | 'add' | 'ready') {
+      clearTimeout(toastTimer);
+      card.hide();
+      const ready = kind === 'ready';
+      toast.className = 'toast xt';
+      const ic = document.createElement('span');
+      ic.className = `xtl ${ready ? 'xok2' : 'xbusy2'}`;
+      ic.append(barIcon(ready ? CircleCheck : LoaderCircle));
+      const tx = document.createElement('span');
+      tx.append(
+        Object.assign(document.createElement('b'), {
+          textContent: ready ? s.htmlReady : kind === 'add' ? s.htmlAdding : s.htmlCapturing,
+        }),
+        Object.assign(document.createElement('small'), { textContent: ready ? s.htmlReadyHint : s.htmlWait }),
+      );
+      toast.replaceChildren(ic, tx);
+      toast.hidden = false;
+      if (ready) toastTimer = window.setTimeout(() => (toast.hidden = true), READY_MS);
+    }
+    function setBusy(on: boolean) {
+      if (on) capBtn.setAttribute('aria-disabled', 'true');
+      else capBtn.removeAttribute('aria-disabled');
+      ui.bar.classList.toggle('is-busy', on);
     }
 
     // L49 §6 : mention d'autorisation au lancement (avant la première page), lisible 10 s
@@ -140,12 +191,27 @@ export default defineContentScript({
     const live = liveEvent ? listenLive(liveEvent) : null;
 
     let busy = false;
-    async function capture() {
+    let captureNo = 0;
+    /** `added` : « Ajouter cette page » (bouton ou Alt + Maj + M) ; sinon page de départ ou page suivante. */
+    async function capture(added = false) {
       // En pause, aucune page n'est ajoutée (L60 §2)
       if (busy || ui.paused) return;
       busy = true;
-      capBtn.disabled = true;
-      flash(s.htmlCapturing);
+      const no = ++captureNo;
+      setBusy(true);
+      bubble(added ? 'add' : 'busy');
+      const since = Date.now();
+      // r077 : la fin s'affiche après 600 ms au moins, sans retenir la capture suivante (une nouvelle capture
+      // partie entre-temps garde sa propre bulle)
+      const end = (show: () => void) =>
+        setTimeout(
+          () => {
+            if (no !== captureNo) return;
+            setBusy(false);
+            show();
+          },
+          Math.max(0, since + BUSY_MIN_MS - Date.now()),
+        );
       try {
         const c = await captureHtml(
           async (url, kind) => send<string>({ type: 'fd:fetch-asset', url, kind }),
@@ -154,7 +220,7 @@ export default defineContentScript({
             shot: () => send<string | null>({ type: 'fd:html-shot' }),
           },
         );
-        if (c.tooBig) return flash(s.htmlTooBig, true);
+        if (c.tooBig) return end(() => flash(s.htmlTooBig, true));
         // Enregistrement vivant à côté de la copie, démos guidées comprises (D16) ; sans source lisible, la copie
         // reste seule
         if (live) {
@@ -176,23 +242,26 @@ export default defineContentScript({
         // Nouvelle page : ses liens enrichissent « Autres pages »
         void linked?.refresh();
         remember();
-        toast.hidden = true;
-        if (st?.steps)
-          card.show({
-            n: st.steps,
-            label:
-              st.label || st.typed !== undefined
-                ? defaultHotspotTitle(st.label ?? '', lang, st.typed, st.typedKind)
-                : '',
-          });
+        end(() => {
+          toast.hidden = true;
+          // r077 : la première page finie, la barre dit « Prête » ; les suivantes ont leur carte « Étape n capturée »
+          if (st?.steps === 1) bubble('ready');
+          else if (st?.steps)
+            card.show({
+              n: st.steps,
+              label:
+                st.label || st.typed !== undefined
+                  ? defaultHotspotTitle(st.label ?? '', lang, st.typed, st.typedKind)
+                  : '',
+            });
+        });
       } catch {
-        flash(s.htmlFailed, true);
+        end(() => flash(s.htmlFailed, true));
       } finally {
         busy = false;
-        capBtn.disabled = false;
       }
     }
-    capBtn.onclick = () => void capture();
+    capBtn.onclick = () => void capture(true);
 
     // Application à page unique : l'adresse change sans rechargement (history.pushState, ancre). Le script
     // de contenu ne voit pas les appels de la page : l'adresse est relue après chaque clic.
@@ -365,7 +434,7 @@ export default defineContentScript({
 
     const onMsg = (msg: unknown) => {
       const type = (msg as { type?: string })?.type;
-      if (type === 'fd:html-capture') void capture();
+      if (type === 'fd:html-capture') void capture(true);
       if (type === 'fd:paused') ui.setPaused(!!(msg as { paused?: boolean }).paused);
       if (type === 'fd:recorder-stop') {
         document.removeEventListener('click', onClick, true);

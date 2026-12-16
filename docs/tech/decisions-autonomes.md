@@ -2965,3 +2965,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Pas maintenant » et la note du bas reprend « Chrome affiche un bandeau… » ; la spec ne fixe que le cas des sites.
 - L'e2e simule la réponse de la fenêtre de Chrome (elle ne s'affiche pas sans écran) ; la voie « popup fermé »
   (`permissions.onAdded`) n'est pas couverte par un e2e.
+
+## 16/12 · r077 : bulle « Capture de la page… » jusqu'à « Prête »
+
+- « Ajout de la page… » au clic sur « Ajouter cette page » (bouton ou Alt + Maj + M) ; « Capture de la page… » pour
+  la page de départ et les pages suivantes.
+- « Prête » (3 s) suit la première page. Les pages suivantes gardent leur carte « Étape n capturée » avec
+  « Annuler » : deux messages au même endroit se recouvriraient, et la carte permet d'annuler. À confirmer en recette.
+- Couleurs de la bulle reprises de la planche, en dur dans la feuille de la barre comme le reste de la barre :
+  la barre vit dans la page capturée, hors des jetons de l'application.
