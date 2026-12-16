@@ -2887,3 +2887,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Restent en anglais, car c'est la langue des démos et non celle de l'outil : lecteur public, exports, aide de
   l'assistant (`help-kb.en.json`, articles `aide/en`).
 
+## 16/12 · Extension 0.3.8 : français seul (D5, D22, accord du chef)
+
+- Le français seul vaut aussi pour la vérification des captures (`lang="fr"`, titres de bulle par défaut) et pour la
+  rédaction automatique (`clickCapture.ts` demande les textes proposés en français), pas seulement pour les textes
+  de l'interface.
+- `lang` de `lib/i18n.ts` garde le type `'fr' | 'en'` (valeur toujours `'fr'`) : les fonctions communes aux deux
+  langues (pluriels, `defaultHotspotTitle`) ne changent pas.
+- Commit intermédiaire : les dictionnaires anglais sont d'abord rendus inutilisés (exportés pour ne pas bloquer le
+  lint), puis déplacés tels quels dans `archive/extension/` au commit suivant (déplacement seul).
+- Espaces avant « : » : seules les 5 demandées (frStrings.ts) sont corrigées, avec un test sur frStrings. Les textes
+  de la vérification HTML (10) et de la revue vidéo (17) en ont encore : signalé au chef.
+
