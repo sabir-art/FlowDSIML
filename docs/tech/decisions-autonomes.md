@@ -2790,4 +2790,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'API, partie b), résultat et raison ; format `csv` pour l'export du journal lui-même.
 - SCORM et hors ligne : le ticket est demandé avant de lire la démo ; une démo non publiée garde son erreur
   « non publiée ».
+- Textes des refus livrés par l'UX (spec du journal §6, 5e687a95) : plafond avec ou sans minutes restantes, cause
+  inconnue, et « Aucun fichier n’a été créé. » en détail. Ils s'affichent dans l'écran d'erreur de la fenêtre
+  d'export, comme les autres erreurs de l'export, et pas en toast ; l'écran n'a pas de bouton « Réessayer » (il garde
+  « Fermer »). À confirmer par l'UX.
+- Plafond : les refus du plafond sont écrits au journal (raison `rate`), une ligne au plus par heure et par personne,
+  et ne comptent pas dans le plafond (sinon réessayer prolongerait le blocage).
 

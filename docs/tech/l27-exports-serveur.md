@@ -9,7 +9,7 @@ d'export quand la règle l'interdit, et qu'on sait qui a exporté quoi.
 
 ## (a) Ticket et journal
 
-Migration `20261216090000_journal_exports.sql`, test `supabase/tests/journal_exports.test.sql` (30 tests).
+Migration `20261216090000_journal_exports.sql`, test `supabase/tests/journal_exports.test.sql` (32 tests).
 
 - Table `export_log` (colonnes de la spec UX `l27-journal-telechargements.md` §6) : espace, démo (identifiant, nom et
   numéro de version au moment de l'export), format (`pdf`, `html`, `gif`, `mp4`, `scorm`, `offline`, `csv`), origine
@@ -18,8 +18,9 @@ Migration `20261216090000_journal_exports.sql`, test `supabase/tests/journal_exp
   administrateurs et le propriétaire de l'espace ; aucune écriture directe, même pour eux.
 - `export_begin(p_demo, p_format)`, security definer, rend `{ok, id}` ou `{ok: false, code}` :
   - refus écrits au journal : `RULE_EXPORTS` (règle de l'espace) et `FORBIDDEN` pour un membre sans accès au dossier ;
-  - refus sans ligne : `FORBIDDEN` hors de l'espace, `NOT_PUBLISHED`, `RATE_LIMIT` (60 demandes par heure et par
-    personne) ; `BAD_FORMAT` est une erreur.
+  - `RATE_LIMIT` (60 demandes par heure et par personne, refus du plafond non comptés) : `minutes` avant une nouvelle
+    place ; une ligne « refused / rate » au plus par heure et par personne ;
+  - refus sans ligne : `FORBIDDEN` hors de l'espace, `NOT_PUBLISHED` ; `BAD_FORMAT` est une erreur.
   Tout membre peut exporter (lecteur compris), comme aujourd'hui dans Partager › Exporter.
 - `export_failed(p_id)` : fichier impossible à fabriquer ou export annulé, la ligne passe en « Échec ».
 - Purge : `private.purge_export_log()`, chaque nuit (pg_cron), lignes de plus de 12 mois.
