@@ -1825,39 +1825,61 @@ export type Database = {
       export_log: {
         Row: {
           actor_id: string | null;
+          api_key_id: string | null;
           created_at: string;
           demo_id: string | null;
+          demo_title: string | null;
           format: string;
           id: string;
           origin: string;
+          reason: string | null;
+          result: string;
           size_bytes: number | null;
           version_id: string | null;
+          version_number: number | null;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
           actor_id?: string | null;
+          api_key_id?: string | null;
           created_at?: string;
           demo_id?: string | null;
+          demo_title?: string | null;
           format: string;
           id?: string;
           origin?: string;
+          reason?: string | null;
+          result?: string;
           size_bytes?: number | null;
           version_id?: string | null;
+          version_number?: number | null;
           workspace_id: string;
         };
         Update: {
           actor_id?: string | null;
+          api_key_id?: string | null;
           created_at?: string;
           demo_id?: string | null;
+          demo_title?: string | null;
           format?: string;
           id?: string;
           origin?: string;
+          reason?: string | null;
+          result?: string;
           size_bytes?: number | null;
           version_id?: string | null;
+          version_number?: number | null;
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'export_log_api_key_id_fkey';
+            columns: ['api_key_id'];
+            isOneToOne: false;
+            referencedRelation: 'api_keys';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'export_log_demo_id_fkey';
             columns: ['demo_id'];
@@ -5029,7 +5051,8 @@ export type Database = {
       };
       ensure_events_partitions: { Args: { months_ahead?: number }; Returns: undefined };
       erase_learner: { Args: { p_confirm: string; p_learner: string }; Returns: undefined };
-      export_begin: { Args: { p_demo: string; p_format: string }; Returns: string };
+      export_begin: { Args: { p_demo: string; p_format: string }; Returns: Json };
+      export_failed: { Args: { p_id: string }; Returns: boolean };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       extension_report: { Args: { p_demo?: string; p_version: string }; Returns: undefined };
       extension_seen: { Args: Record<PropertyKey, never>; Returns: undefined };

@@ -1,10 +1,11 @@
 -- Tests pgTAP : ticket et journal des exports (migration 20261216090000, L27 partie a).
 -- Membre et lecteur, autre espace, dossier restreint, règle « Téléchargement des exports », démo non publiée, format,
--- plafond par heure, journal (version, origine, auteur), lecture réservée aux administrateurs, purge à 12 mois.
+-- plafond par heure, journal (nom et version, origine, auteur, résultat et raison, refus et échecs), lecture seule
+-- réservée aux administrateurs, purge à 12 mois.
 -- Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(21);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000e1001', 'proprietaire-exports@example.com'),
@@ -60,68 +61,96 @@ select is(has_function_privilege('anon', 'public.export_begin(uuid, text)', 'exe
 
 -- ===== Ticket du lecteur : accepté, ligne écrite =====
 select pg_temp.login('00000000-0000-0000-0000-0000000e1002');
-create temp table t1 as select public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'pdf') as id;
+create temp table t1 as select (public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'pdf') ->> 'id')::uuid as id;
 reset role;
 select is(
-  (select format || '|' || origin || '|' || version_id::text || '|' || actor_id::text from public.export_log
-    where id = (select id from t1)),
-  'pdf|client|00000000-0000-0000-0000-0000000e10e1|00000000-0000-0000-0000-0000000e1002',
-  'lecteur : ticket accepté ; journal avec format, origine client, version publiée et auteur'
+  (select concat_ws('|', format, origin, result, coalesce(reason, '-'), demo_title, version_id, version_number, actor_id)
+     from public.export_log where id = (select id from t1)),
+  'pdf|client|ok|-|Créer une fiche|00000000-0000-0000-0000-0000000e10e1|1|00000000-0000-0000-0000-0000000e1002',
+  'lecteur : ticket accepté ; format, origine client, résultat ok, nom et version de la démo, auteur'
 );
 
 -- ===== Refus =====
 select pg_temp.login('00000000-0000-0000-0000-0000000e1002');
-select throws_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d9', 'pdf') $$,
-  '42501', 'FORBIDDEN', 'démo d''un autre espace : refusé');
-select throws_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d3', 'pdf') $$,
-  '42501', 'FORBIDDEN', 'démo d''un dossier restreint sans accès : refusé');
-select throws_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d2', 'pdf') $$,
-  'P0001', 'NOT_PUBLISHED', 'démo non publiée : refusé');
+select is(public.export_begin('00000000-0000-0000-0000-0000000e10d9', 'pdf') ->> 'code', 'FORBIDDEN',
+  'démo d''un autre espace : refusé');
+select is(public.export_begin('00000000-0000-0000-0000-0000000e10d3', 'pdf') ->> 'code', 'FORBIDDEN',
+  'démo d''un dossier restreint sans accès : refusé');
+select is(public.export_begin('00000000-0000-0000-0000-0000000e10d2', 'pdf') ->> 'code', 'NOT_PUBLISHED',
+  'démo non publiée : refusé');
 select throws_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'docx') $$,
-  '22023', 'BAD_FORMAT', 'format inconnu : refusé');
+  '22023', 'BAD_FORMAT', 'format inconnu : erreur');
 select throws_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d1', null) $$,
-  '22023', 'BAD_FORMAT', 'format absent : refusé');
+  '22023', 'BAD_FORMAT', 'format absent : erreur');
 -- Écriture directe interdite
 select throws_ok($$ insert into public.export_log (workspace_id, format) values ((select a from w), 'pdf') $$,
   '42501', null, 'écriture directe dans le journal : interdite');
 -- Le lecteur ne lit pas le journal
 select is((select count(*)::int from public.export_log), 0, 'lecteur : journal illisible');
 reset role;
+-- Lignes écrites : le refus d'accès (dossier) oui ; l'autre espace et la démo non publiée non
+select is(
+  (select string_agg(concat_ws(':', result, reason, demo_id), ',' order by created_at) from public.export_log
+    where result <> 'ok'),
+  'refused:access:00000000-0000-0000-0000-0000000e10d3',
+  'refus d''accès au dossier : ligne « refused / access » ; rien pour l''autre espace ni le brouillon'
+);
+select is((select count(*)::int from public.export_log where workspace_id = (select b from w)), 0,
+  'aucune ligne écrite dans le journal de l''autre espace');
 
 -- Le propriétaire passe le dossier : il y a accès (administrateur)
 select pg_temp.login('00000000-0000-0000-0000-0000000e1001');
-select lives_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d3', 'scorm') $$,
+select is((public.export_begin('00000000-0000-0000-0000-0000000e10d3', 'scorm') ->> 'ok')::boolean, true,
   'propriétaire : dossier restreint accessible, ticket accepté');
--- Le propriétaire lit le journal de son espace, pas celui de B
-select is((select count(*)::int from public.export_log), 2, 'propriétaire : lit les 2 lignes de son espace');
+-- Le propriétaire lit le journal de son espace (ticket, refus, son ticket), pas celui de B
+select is((select count(*)::int from public.export_log), 3, 'propriétaire : lit les 3 lignes de son espace');
 reset role;
 insert into public.export_log (workspace_id, demo_id, format, actor_id)
   values ((select b from w), '00000000-0000-0000-0000-0000000e10d9', 'gif', '00000000-0000-0000-0000-0000000e1003');
 select pg_temp.login('00000000-0000-0000-0000-0000000e1001');
-select is((select count(*)::int from public.export_log), 2, 'propriétaire : la ligne de l''autre espace reste cachée');
+select is((select count(*)::int from public.export_log), 3, 'propriétaire : la ligne de l''autre espace reste cachée');
+-- Lecture seule, même pour le propriétaire
+select throws_ok($$ update public.export_log set result = 'ok', reason = null where result = 'refused' $$,
+  '42501', null, 'lecture seule : le propriétaire ne modifie pas une ligne');
+select throws_ok($$ delete from public.export_log where result = 'refused' $$,
+  '42501', null, 'lecture seule : le propriétaire ne supprime pas une ligne');
 reset role;
 
--- Règle de l'espace : exports interdits
+-- Règle de l'espace : exports interdits ; le refus est écrit
 insert into public.share_rules (workspace_id, exports_allowed) values ((select a from w), false)
   on conflict (workspace_id) do update set exports_allowed = false;
 select pg_temp.login('00000000-0000-0000-0000-0000000e1001');
-select throws_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'mp4') $$,
-  'P0001', 'RULE_EXPORTS', 'règle « exports interdits » : refusé, même pour le propriétaire');
+select is(public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'mp4') ->> 'code', 'RULE_EXPORTS',
+  'règle « exports interdits » : refusé, même pour le propriétaire');
 reset role;
+select is(
+  (select concat_ws(':', format, result, reason) from public.export_log where reason = 'rule'),
+  'mp4:refused:rule', 'refus de la règle : ligne « refused / rule »'
+);
 update public.share_rules set exports_allowed = true where workspace_id = (select a from w);
 
--- Plafond : 60 exports en une heure par personne
+-- Échec de fabrication dans le navigateur : seulement l'auteur, une fois
+select pg_temp.login('00000000-0000-0000-0000-0000000e1001');
+select is(public.export_failed((select id from t1)), false, 'échec : un autre membre ne peut pas marquer le ticket');
+select pg_temp.login('00000000-0000-0000-0000-0000000e1002');
+select is(public.export_failed((select id from t1)), true, 'échec : l''auteur marque son ticket');
+select is(public.export_failed((select id from t1)), false, 'échec : une seule fois');
+reset role;
+select is((select concat_ws(':', result, reason) from public.export_log where id = (select id from t1)),
+  'failed:failed', 'échec : ligne « failed / failed »');
+
+-- Plafond : 60 demandes en une heure par personne
 insert into public.export_log (workspace_id, demo_id, format, actor_id)
   select (select a from w), '00000000-0000-0000-0000-0000000e10d1', 'pdf', '00000000-0000-0000-0000-0000000e1002'
-  from generate_series(1, 59);
+  from generate_series(1, 58);
 select pg_temp.login('00000000-0000-0000-0000-0000000e1002');
-select throws_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'html') $$,
-  'P0001', 'RATE_LIMIT', '60 exports dans l''heure : le suivant est refusé');
+select is(public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'html') ->> 'code', 'RATE_LIMIT',
+  '60 demandes dans l''heure : la suivante est refusée');
 reset role;
 update public.export_log set created_at = now() - interval '2 hours'
-  where actor_id = '00000000-0000-0000-0000-0000000e1002';
+  where actor_id = '00000000-0000-0000-0000-0000000e1002' and id <> (select id from t1);
 select pg_temp.login('00000000-0000-0000-0000-0000000e1002');
-select lives_ok($$ select public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'html') $$,
+select is((public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'html') ->> 'ok')::boolean, true,
   'une heure plus tard : de nouveau accepté');
 reset role;
 
