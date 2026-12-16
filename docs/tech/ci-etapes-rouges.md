@@ -242,7 +242,31 @@ de CI, pas un défaut du produit.
 **Décision.** Le seuil de 100 ms reste inchangé, rien n'est modifié. Si l'échec revient, on fait un profil du panneau
 de l'agent au moment de l'envoi (ce qui s'exécute entre le clic et `aria-busy="true"`) avant toute autre mesure.
 
-## Les trois tests déjà corrigés par le dev
+## Correctif 13 : `export-ticket`, attente de « Partager » après le GIF (part 5) : test fragile, puis défaut du produit
+
+**Symptôme.** CI de branche de ea5b7feb (16/12), part 5 : `locator('#sh-panel-export')` dépasse 30 s. La ligne
+précédente est « un ticket « gif » de plus ».
+
+**Cause.** Le GIF est téléchargé juste avant l'écran « prêt ». Un Échap reçu entre les deux trouvait l'export encore
+« en cours » : il était avalé et la fenêtre restait ouverte. Le test attendait ensuite Partager pendant 60 s.
+
+**Correctif.** Le test attend l'écran « prêt » avant Échap (c3c3a0a2). En vérifiant, on a trouvé un défaut voisin du
+produit : le ticket restait en mémoire après la livraison. Un échec suivant dans la même fenêtre (autre format)
+notait donc en « Échec » un fichier déjà téléchargé. Correctif 56a79c88 : après la livraison, le ticket et
+l'annulation sont oubliés. Deux cas e2e couvrent ces deux situations.
+
+## Observé, pas de correctif : Chromium non installé (« Executable doesn't exist »), cause extérieure
+
+**Symptôme.** Une part entière des e2e échoue (CI de branche de c3c3a0a2, part 1, 16/12). Chaque test s'arrête sur
+« browserType.launch: Executable doesn't exist … chrome-headless-shell ». Aucun test n'a vraiment tourné.
+
+**Cause.** L'étape `playwright install --with-deps chromium` a échoué plus haut dans le même job : le dépôt apt de
+Microsoft a répondu « 403 Forbidden » (`packages.microsoft.com … InRelease`), et l'installation s'est arrêtée
+(« Failed to install browsers », code 100).
+
+**Réponse.** Relancer le job échoué, sans toucher au code. Avant de chercher dans un test, regarder si l'étape
+d'installation de Playwright du même job est rouge.
+
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
