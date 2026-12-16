@@ -842,7 +842,13 @@ async function install(page, state = seed()) {
           const ws = t.workspaces.find((x) => x.id === d.workspace_id);
           return { title: d.title, workspace: ws?.name ?? '', number: v.number ?? 1, manifest: v.manifest };
         },
-        asset: async () => (state.exportAssetMissing ? null : new Uint8Array(png)),
+        // exportAssetHuge : une capture de plus de 60 Mo (refus TOO_BIG, avant tout encodage)
+        asset: async () =>
+          state.exportAssetMissing
+            ? null
+            : state.exportAssetHuge
+              ? new Uint8Array(61 * 1024 * 1024)
+              : new Uint8Array(png),
         done: async (id, size) => Object.assign(row(id) ?? {}, { origin: 'server', size_bytes: size }),
         failed: async (id) => {
           const x = row(id);

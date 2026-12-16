@@ -2808,7 +2808,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - PDF : piste 2 du chef (ticket seul, fabrication dans le navigateur). La mesure de conversion WebP → JPEG (banc Deno
   local, décodeurs npm) a été refusée deux fois par le mode automatique de la session : pas de mesure. Le PDF par le
   serveur reste un lot à part, à reprendre si la mesure est autorisée.
-- Fichier trop lourd (captures au-delà de 60 Mo) : texte provisoire « La version accessible est trop lourde pour être
-  préparée avec ses captures. Exportez-la sans les captures, ou avec moins d’étapes. », à valider par l'UX.
+- Fichier trop lourd (captures au-delà de 60 Mo) : spec UX appliquée (« Modifier les options » principal, « Fermer »,
+  pas de « Réessayer », phrase en alerte). La fenêtre de la version accessible n'a pas de choix d'étapes (il n'existe
+  que pour le GIF) : phrase coupée comme la spec le prévoit sans l'option correspondante, « … Exportez-la sans les
+  captures. », et le focus revient sur l'interrupteur « Captures d'écran » au lieu de « Étapes incluses ». Écart
+  signalé à l'UX.
 - Le faux Supabase des e2e importe la logique de la fonction (`supabase/functions/exports/lib.ts`, types retirés par
   Node 22) : l'e2e teste le même code que la production, avec le vrai rendu.
