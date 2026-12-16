@@ -86,7 +86,6 @@ function script(body) {
   const errors = [];
   const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 } });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: APP });
-  await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });

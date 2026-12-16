@@ -153,7 +153,6 @@ const stateOf = () => {
   const b = await chromium.launch();
   const errors = [];
   const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   const state = stateOf();

@@ -117,7 +117,6 @@ const seqOf = (log) => log.map((e) => e.s).filter((s, i, a) => i === 0 || s !== 
   for (const reduced of [false, true]) {
     const tag = reduced ? 'mouvement réduit · ' : '';
     const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 } });
-    await ctx.addInitScript(() => localStorage.setItem('fd.agent', '1'));
     const page = await ctx.newPage();
     // CPU=4 : processeur ralenti (comme une machine de CI chargée)
     if (Number(process.env.CPU) > 1)

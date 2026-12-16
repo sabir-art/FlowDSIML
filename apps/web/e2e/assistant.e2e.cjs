@@ -1,7 +1,11 @@
 /**
- * Test e2e L30-08 : Assistant de l'éditeur (bouton de la barre, contexte « Démo · Étape », suggestions
- * de départ, Entrée envoie / Maj+Entrée va à la ligne, journal role=log avec auteurs, carte d'aperçu
- * Appliquer / Ignorer, réponse explicative sans bouton, mention IA, conversation effacée à la fermeture).
+ * Test e2e L30-08 : Assistant de l'éditeur (bouton de la barre, contexte « Démo · Étape », suggestions de départ,
+ * Entrée envoie / Maj+Entrée va à la ligne, journal role=log avec auteurs, réponse explicative sans bouton, mention IA,
+ * conversation effacée à la fermeture).
+ * A3d : l'assistant de l'éditeur est l'agent (drapeau VITE_AGENT et assistant classique retirés). Les vérifications
+ * propres à l'assistant classique sont retirées : carte « Appliquer / Ignorer » de sa réponse (les modifications de
+ * l'agent sont testées par agent-modifs), demande `task: 'assistant'`, journal en aria-live polite (l'agent a un
+ * journal aria-live="off" et une région d'annonce séparée, assistant-agent.md §5.4, testés par agent-panneau).
  * Données fictives, aucun appel au fournisseur. Usage : SHOTS_DIR=… [THEME=dark] node e2e/assistant.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -48,15 +52,19 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     canEdit: true,
     canManage: true,
   };
-  state.aiReply = (task, input) =>
-    /clair/.test(input.messages.at(-1).text)
-      ? {
-          text: 'Je propose une bulle plus directe.',
-          changes: [{ id: 'h:h1:body', text: 'Cliquez sur « + Nouvelle opportunité ».' }],
-        }
-      : { text: 'La démo compte 3 étapes : deux captures et une étape de fin.', changes: [] };
+  // Réponse explicative de l'agent (fausse tâche, aucun fournisseur)
+  const REPLY = 'La démo compte 3 étapes : deux captures et une étape de fin.';
+  state.agentScript = (body) => [
+    ...(body.run
+      ? []
+      : [['start', { runId: '0b5c1f0e-0000-4000-8000-0000000000r6', mode: body.mode, level: 'balanced' }]]),
+    ['delta', { text: REPLY }],
+    [
+      'done',
+      { stopReason: 'end_turn', usage: { input: 10, output: 5 }, content: [{ type: 'text', text: REPLY }] },
+    ],
+  ];
   await install(page, state);
-  const hs = (id) => state.tables.hotspots.find((h) => h.id === id);
 
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
@@ -67,12 +75,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     /Démo\s?: Démo CRM · Étape 1/.test(await panel.locator('.ai-as-context').textContent()),
     'Contexte « Démo : titre · Étape n »',
   );
-  // Conformité (audit du 12/12) : à l'accueil, le journal vide est masqué ; il garde son rôle et sa région polie
+  // Conformité (audit du 12/12) : à l'accueil, le journal vide est masqué ; il garde son rôle
   ok(
     (await panel.locator('.ai-as-log').getAttribute('role')) === 'log' &&
-      (await panel.locator('.ai-as-log').getAttribute('aria-live')) === 'polite' &&
       !(await panel.locator('.ai-as-log').isVisible()),
-    'Journal role=log, aria-live polite, masqué à l’accueil',
+    'Journal role=log, masqué à l’accueil',
   );
   ok((await panel.locator('.ai-as-starters button').count()) === 3, 'Trois suggestions de départ');
   ok(
@@ -84,33 +91,6 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'Focus dans le champ',
   );
   await shot('l30-08-vide');
-  await panel.getByRole('button', { name: 'Rendre l’étape plus claire' }).click();
-  await panel.getByRole('button', { name: 'Appliquer' }).waitFor();
-  const call = state.aiCalls.at(-1);
-  ok(
-    call.task === 'assistant' && call.input.step === 1 && call.input.items.some((i) => i.id === 'h:h1:body'),
-    'Demande : textes de la démo et étape',
-  );
-  ok(
-    !/image_path|png|comment|lead/i.test(JSON.stringify(call.input)),
-    'Ni image, ni commentaire, ni lead envoyés',
-  );
-  ok(
-    (await panel.locator('.ai-as-author').allTextContents()).join('|') === 'Vous|Assistant',
-    'Auteurs « Vous » et « Assistant »',
-  );
-  // AGENT-01 61fbd25 : la mention dit le réglage choisi (« Auto » par défaut), jamais le modèle résolu ;
-  // AGENT-01 §4.3 (A1a) : avec l'effort choisi (« Équilibré » par défaut)
-  ok(
-    (await panel.getByText('Généré par IA · Auto · Équilibré, à vérifier').count()) === 1 &&
-      !(await panel.locator('.ai-mention').allTextContents()).some((x) => /Sonnet|Claude|Anthropic/.test(x)),
-    'Mention de la règle 2, avec le réglage choisi (Auto · Équilibré), sans le modèle résolu ni le fournisseur',
-  );
-  ok(hs('h1').body !== 'Cliquez sur « + Nouvelle opportunité ».', 'Rien n’est modifié sans « Appliquer »');
-  await shot('l30-08-proposition');
-  await panel.getByRole('button', { name: 'Appliquer' }).click();
-  await page.waitForTimeout(900);
-  ok(hs('h1').body === 'Cliquez sur « + Nouvelle opportunité ».', 'Appliquer : bulle modifiée');
   // Question explicative, Maj+Entrée puis Entrée
   const field = panel.getByLabel('Message à l’assistant');
   await field.fill('Combien d’étapes');
@@ -119,12 +99,33 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await field.type('?');
   await field.press('Enter');
   await panel.getByText('La démo compte 3 étapes').waitFor();
+  await panel.locator('.ai-mention').waitFor();
+  ok(
+    (await panel.locator('.ai-as-author').allTextContents()).join('|') === 'Vous|Assistant',
+    'Auteurs « Vous » et « Assistant »',
+  );
+  // AGENT-01 61fbd25 : la mention dit le réglage choisi (« Auto » par défaut), jamais le modèle résolu ;
+  // AGENT-01 §4.3 (A1a) : avec l'effort choisi (« Équilibré » par défaut)
+  ok(
+    /Généré par IA · Auto · Équilibré/.test(await panel.locator('.ai-mention').first().innerText()) &&
+      !(await panel.locator('.ai-mention').allTextContents()).some((x) => /Sonnet|Claude|Anthropic/.test(x)),
+    'Mention de la règle 2, avec le réglage choisi (Auto · Équilibré), sans le modèle résolu ni le fournisseur',
+  );
+  ok(
+    !/image_path|png|comment|lead/i.test(JSON.stringify(state.agentCalls.at(-1).messages)),
+    'Ni image, ni commentaire, ni lead envoyés',
+  );
   ok(
     (await panel.locator('.ai-as-msg').last().getByRole('button').count()) === 0,
     'Réponse explicative sans bouton',
   );
   ok(await field.evaluate((e) => e === document.activeElement), 'Focus gardé dans le champ après l’envoi');
-  ok(state.aiCalls.at(-1).input.messages.length === 3, 'Historique de la session envoyé');
+  await shot('l30-08-reponse');
+  // Deuxième question : l'historique de la session part avec la demande
+  await field.fill('Et la dernière ?');
+  await field.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('.ai-mention').length >= 2);
+  ok(state.agentCalls.at(-1).messages.length === 3, 'Historique de la session envoyé');
   await page.keyboard.press('Escape');
   ok((await panel.count()) === 0, 'Échap ferme le panneau');
   await page.getByRole('button', { name: 'Assistant' }).click();
