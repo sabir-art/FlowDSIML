@@ -240,8 +240,8 @@ function data() {
   ok(!(await titles()).includes('Portail à explorer'), 'Démos : pas de Sandbox');
   const card = (title) => p.locator('.demo-card', { hasText: title });
   ok(
-    (await card('Fiche usager HTML').locator('.ct-badge').innerText()).includes('HTML guidée'),
-    'badge « HTML guidée »',
+    (await card('Fiche usager HTML').locator('.ct-badge').innerText()).includes('Démo HTML'),
+    'badge « Démo HTML »',
   );
   ok((await card('Onboarding').locator('.ct-badge').innerText()).includes('Captures'), 'badge « Captures »');
   // Retours client du 24/11 §5 (maquette retours-2411/pastilles) : pastilles colorées par type, aux
@@ -289,7 +289,7 @@ function data() {
         });
     const want = [
       ['Onboarding', 'captures', 'Captures', /^lucide-images$/],
-      ['Fiche usager HTML', 'html', 'HTML guidée', /^lucide-code/],
+      ['Fiche usager HTML', 'html', 'Démo HTML', /^lucide-code/],
       ['Visite filmée', 'video', 'Vidéo', /^lucide-video$/],
     ];
     for (const [title, type, label, icon] of want) {
