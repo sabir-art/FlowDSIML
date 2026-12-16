@@ -2,9 +2,9 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
 import { stableSelector } from '@flowdsiml/core';
-import { defaultHotspotTitle, elementLabel, hotspotRect } from '@/lib/geometry';
+import { defaultHotspotTitle, elementLabel, hotspotRect, type TypedKind } from '@/lib/geometry';
 import { labelText } from '@/lib/labelText';
-import { fieldName, textField, typedValue } from '@/lib/typedField';
+import { fieldName, textField, typedInfo } from '@/lib/typedField';
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
 import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
@@ -168,7 +168,7 @@ export default defineContentScript({
           }).catch(() => null);
           if (raw && raw.html.length <= LIVE_HTML_MAX) c.live = raw;
         }
-        const st = await send<{ steps: number; label?: string; typed?: string }>({
+        const st = await send<{ steps: number; label?: string; typed?: string; typedKind?: TypedKind }>({
           type: 'fd:html-page',
           capture: c,
         });
@@ -181,7 +181,9 @@ export default defineContentScript({
           card.show({
             n: st.steps,
             label:
-              st.label || st.typed !== undefined ? defaultHotspotTitle(st.label ?? '', lang, st.typed) : '',
+              st.label || st.typed !== undefined
+                ? defaultHotspotTitle(st.label ?? '', lang, st.typed, st.typedKind)
+                : '',
           });
       } catch {
         flash(s.htmlFailed, true);
@@ -345,7 +347,10 @@ export default defineContentScript({
         type: 'fd:html-click' as const,
         sel: stableSelector(f),
         label: fieldName(f),
-        typed: typedValue(f),
+        ...(() => {
+          const x = typedInfo(f);
+          return { typed: x.typed, ...(x.kind ? { typedKind: x.kind } : {}) };
+        })(),
         rect: hotspotRect({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, box, {
           width: innerWidth,
           height: innerHeight,

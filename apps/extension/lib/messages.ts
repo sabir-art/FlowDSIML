@@ -1,6 +1,6 @@
 import type { SitePage } from './linkedPages';
 import type { Series } from './linkedSeries';
-import type { PxRect, RelRect, Viewport } from './geometry';
+import type { PxRect, RelRect, TypedKind, Viewport } from './geometry';
 import type { Detection } from './scan';
 import type { HtmlCapture } from './htmlCapture';
 import type { PageBox } from './fullpage';
@@ -153,6 +153,8 @@ export type HtmlBarRequest =
       transient?: boolean;
       /** r080 : texte tapé dans le champ (étape de saisie) ; '' : valeur à ne pas montrer. Absent : un clic. */
       typed?: string;
+      /** r080 : genre de la saisie (valeur cachée, recherche sans nom). */
+      typedKind?: TypedKind;
       /** Lot B : place de l'élément cliqué (fractions de la fenêtre), position de secours de la bulle. */
       rect?: RelRect;
     }

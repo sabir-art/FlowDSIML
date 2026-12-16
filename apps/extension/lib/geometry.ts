@@ -64,12 +64,33 @@ export function elementLabel(info: {
   return readableLabel([info.ariaLabel, info.text, info.placeholder, info.title, info.alt]);
 }
 
-export function defaultHotspotTitle(label: string, locale: 'fr' | 'en' = 'fr', typed?: string): string {
-  // r080 (retours du 16/12) : texte tapé dans un champ, une étape de saisie et non un clic. `typed` vide : la
-  // valeur n'est pas montrée (donnée personnelle, mot de passe), le nom du champ la remplace
+/** r080 : genre de la saisie (valeur cachée : mot de passe, donnée personnelle, autre ; search : recherche sans nom). */
+export type TypedKind =
+  'password' | 'email' | 'phone' | 'name' | 'address' | 'birthdate' | 'other' | 'search';
+
+/** r080 (recette UX du 16/12) : début de phrase quand la valeur tapée n'est pas montrée. */
+const HIDDEN: Record<Exclude<TypedKind, 'search'>, string> = {
+  password: 'Saisissez votre mot de passe',
+  email: 'Saisissez votre adresse e-mail',
+  phone: 'Saisissez votre numéro de téléphone',
+  name: 'Saisissez votre nom',
+  address: 'Saisissez votre adresse',
+  birthdate: 'Saisissez votre date de naissance',
+  other: 'Saisissez du texte',
+};
+
+export function defaultHotspotTitle(
+  label: string,
+  locale: 'fr' | 'en' = 'fr',
+  typed?: string,
+  kind?: TypedKind,
+): string {
+  // r080 : texte tapé dans un champ, une étape de saisie et non un clic ; titres sans point final
   if (typed !== undefined) {
-    if (typed) return `Saisissez « ${typed} »`;
-    return label ? `Saisissez du texte dans « ${label} »` : 'Saisissez du texte';
+    const where = label ? ` dans « ${label} »` : '';
+    if (typed)
+      return `Saisissez « ${typed} »${where || (kind === 'search' ? ' dans la recherche' : ' dans ce champ')}`;
+    return `${HIDDEN[kind && kind !== 'search' ? kind : 'other']}${where}`;
   }
   if (!label) return locale === 'en' ? 'Click here' : 'Cliquez ici';
   return locale === 'en' ? `Click “${label}”` : `Cliquez sur « ${label} »`;

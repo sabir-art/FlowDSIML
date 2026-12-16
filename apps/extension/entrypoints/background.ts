@@ -448,12 +448,13 @@ async function onHtmlBar(
     const label = prev ? (menu && !prev.clickSel ? menu.label : (prev.clickLabel ?? '')) : '';
     // r080 : la dernière action de la page précédente était une saisie (carte « Saisissez « … » »)
     const typed = prev && !(menu && !prev.clickSel) ? prev.clickTyped : undefined;
+    const typedKind = typed !== undefined ? prev?.clickTypedKind : undefined;
     await htmlStore.put({ ...m.capture, order });
     const done = await setState({ steps: order, htmlAwait: false });
     // Pages liées : la page attendue de la série est ajoutée ; la suivante s'ouvre
     const cur = currentPage(s.series);
     if (cur && samePage(m.capture.url, cur.url)) void seriesGo(pageCaptured(s.series!));
-    return { ...done, label, typed };
+    return { ...done, label, typed, typedKind };
   }
   if (m.type === 'fd:html-click') {
     if (s.paused) return null;
@@ -466,6 +467,7 @@ async function onHtmlBar(
         clickSel: m.sel,
         clickLabel: m.label,
         clickTyped: m.typed,
+        clickTypedKind: m.typedKind,
         clickRect: m.rect,
       });
     // Une navigation suit peut-être : la page suivante sera capturée à son chargement
