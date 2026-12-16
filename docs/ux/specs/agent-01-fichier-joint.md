@@ -45,7 +45,7 @@ Ce document complète AGENT-01 §4.1 (menu « + »), §2.4 (contenu traité comm
   - menu « + », puis « Joindre un fichier » (icône `paperclip`), qui ouvre le sélecteur de fichiers du système avec les types du §1 ;
   - glisser un fichier sur le panneau : un cadre pointillé primaire entoure le composeur, avec « Déposez le fichier pour le joindre » ;
   - coller une image dans le champ.
-- **Désactivé** quand l'IA est coupée ou que l'espace a retiré les fichiers joints (réglage de la Console › Modèles IA, activé par défaut). L'entrée du menu reste visible, grisée, avec l'infobulle « Les fichiers joints sont désactivés pour cet espace. »
+- **Réglage d'espace « Fichiers joints à l'Assistant »** (Console › Modèles IA) : **décision du chef du 16/12**, il est présent dès la première version, activé par défaut et modifiable par un administrateur. C'est le même principe que le réglage « Captures HTML » de l'espace. Quand il est coupé, ou que l'IA est coupée, l'entrée du menu reste visible, grisée, avec l'infobulle « Les fichiers joints sont désactivés pour cet espace. » Glisser un fichier sur le panneau ou coller une image ne joint alors rien et affiche le même texte.
 
 ### 4.2 Puce au-dessus du champ
 
