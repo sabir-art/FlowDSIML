@@ -1,6 +1,15 @@
 // Tests de la fabrication par le serveur de la version accessible (L27 b) : faux accès, données fictives.
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
-import { exportHtml, fill, MAX_IMAGES_BYTES, mimeOf, readTexts, type Deps, type Ticket } from './lib.ts';
+import {
+  exportHtml,
+  fill,
+  MAX_IMAGES_BYTES,
+  mimeOf,
+  readTexts,
+  type Deps,
+  type Result,
+  type Ticket,
+} from './lib.ts';
 
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const TEXTS = {
@@ -45,12 +54,14 @@ function fake(opts: { ticket?: Ticket; manifest?: unknown; asset?: (p: string) =
       calls.published++;
       return Promise.resolve({
         title: 'Créer une fiche',
+        versionId: 'v-1',
         workspace: 'Acme',
         number: 3,
         manifest: opts.manifest ?? manifest([imageStep('s1', 'Ouvrir le menu')]),
       });
     },
     asset: (_d, p) => Promise.resolve(opts.asset ? opts.asset(p) : new Uint8Array([1, 2, 3])),
+    size: () => Promise.resolve(3),
     done: (id, size) => {
       calls.done.push([id, size]);
       return Promise.resolve();
@@ -68,7 +79,8 @@ const body = (extra: Record<string, unknown> = {}) => ({
   texts: TEXTS,
   ...extra,
 });
-const text = (b: Uint8Array | string) => (typeof b === 'string' ? b : new TextDecoder().decode(b));
+const text = (b: Result['body']) =>
+  typeof b === 'string' ? b : b instanceof Uint8Array ? new TextDecoder().decode(b) : '';
 
 Deno.test('entrée : démo, format et textes obligatoires ; textes plafonnés', async () => {
   const { deps } = fake();

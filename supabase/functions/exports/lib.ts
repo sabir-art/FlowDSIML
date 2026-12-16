@@ -1,4 +1,5 @@
-// L27 (b) : fabrication par le serveur de la version accessible (HTML) d'une démo publiée. Logique pure : les accès
+// L27 (b) : fabrication par le serveur de la version accessible (HTML) d'une démo publiée, et contrat commun de la
+// fonction (dépendances, réponses, refus du ticket ; le paquet SCORM est dans scorm.ts). Logique pure : les accès
 // (ticket au nom du membre, lecture de la version publiée et des captures, journal) sont passés en dépendances,
 // pour les tests Deno. Le fichier est rendu dans la réponse : rien n'est stocké.
 import {
@@ -48,6 +49,7 @@ export type Ticket = { ok: true; id: string } | { ok: false; code: string; minut
 
 export interface Published {
   title: string;
+  versionId: string;
   workspace: string;
   number: number;
   manifest: unknown;
@@ -60,6 +62,8 @@ export interface Deps {
   published(demo: string): Promise<Published | null>;
   /** Fichier du bucket « published » de la démo (chemin relatif du manifeste), ou null. */
   asset(demo: string, path: string): Promise<Uint8Array | null>;
+  /** Taille de ce fichier sans le lire (contrôle avant un paquet en flux), ou null s'il manque. */
+  size(demo: string, path: string): Promise<number | null>;
   /** Ligne du journal : fabriquée par le serveur, avec sa taille ; ou en échec. */
   done(id: string, size: number): Promise<void>;
   failed(id: string): Promise<void>;
@@ -67,17 +71,27 @@ export interface Deps {
 
 export interface Result {
   status: number;
-  body: Uint8Array<ArrayBuffer> | string;
+  body: Uint8Array<ArrayBuffer> | string | ReadableStream<Uint8Array>;
   headers: Record<string, string>;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const jsonResult = (status: number, body: unknown): Result => ({
+export const jsonResult = (status: number, body: unknown): Result => ({
   status,
   body: JSON.stringify(body),
   headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
 });
+
+/** Refus du ticket : 403 (FORBIDDEN, RULE_EXPORTS), 409 (NOT_PUBLISHED), 429 (RATE_LIMIT, minutes), sans fichier. */
+export function refusal(t: { code: string; minutes?: number }): Result {
+  const status = t.code === 'RATE_LIMIT' ? 429 : t.code === 'NOT_PUBLISHED' ? 409 : 403;
+  return jsonResult(status, { error: t.code, ...(t.minutes ? { minutes: t.minutes } : {}) });
+}
+
+/** En-tête de téléchargement (nom simple pour les vieux clients, nom UTF-8 sinon). */
+export const attachment = (name: string) =>
+  `attachment; filename="${name.replace(/[^\w.-]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name)}`;
 
 // ===== Entrée =====
 
@@ -136,10 +150,7 @@ export async function exportHtml(body: Record<string, unknown>, deps: Deps): Pro
   const text = body.text !== false;
 
   const t = await deps.ticket(demo, 'html');
-  if (!t.ok) {
-    const status = t.code === 'RATE_LIMIT' ? 429 : t.code === 'NOT_PUBLISHED' ? 409 : 403;
-    return jsonResult(status, { error: t.code, ...(t.minutes ? { minutes: t.minutes } : {}) });
-  }
+  if (!t.ok) return refusal(t);
   try {
     const pub = await deps.published(demo);
     if (!pub) throw new Error('NO_VERSION');
@@ -203,7 +214,7 @@ export async function exportHtml(body: Record<string, unknown>, deps: Deps): Pro
       body: bytes,
       headers: {
         'content-type': 'text/html; charset=utf-8',
-        'content-disposition': `attachment; filename="${name.replace(/[^\w.-]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+        'content-disposition': attachment(name),
         'cache-control': 'no-store',
         'x-export-id': t.id,
       },
