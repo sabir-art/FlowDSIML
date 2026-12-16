@@ -112,3 +112,23 @@ describe('version accessible (L29-03/04)', () => {
     );
   });
 });
+
+describe('L27 (b) : recadrage en CSS (captures entières fabriquées par le serveur)', () => {
+  const cropped: ExportDemo = {
+    ...demo,
+    steps: [step('Recadrée', { width: 50, height: 60, crop: { x: 0.25, y: 0, w: 0.5, h: 1 } })],
+  };
+  const imgs = new Map([[0, 'data:image/webp;base64,AAAA']]);
+  it('cadre aux proportions de la zone gardée, image entière décalée comme dans le lecteur', () => {
+    const html = renderAccessibleHtml(cropped, imgs, { images: true, text: true, cssCrop: true }, S);
+    expect(html).toContain('<div class="crop" style="aspect-ratio:50/60;width:50px">');
+    expect(html).toContain(
+      'style="position:absolute;left:-50%;top:0%;width:200%;height:100%;max-width:none"',
+    );
+  });
+  it('sans cssCrop (images déjà recadrées par le navigateur) : image seule, inchangé', () => {
+    const html = renderAccessibleHtml(cropped, imgs, { images: true, text: true }, S);
+    expect(html).not.toContain('class="crop"');
+    expect(html).toContain('<figure><img src="data:image/webp;base64,AAAA" alt=');
+  });
+});
