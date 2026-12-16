@@ -306,6 +306,7 @@ export function ExportDialog({
       await tick();
       const name = fileName(demo.title, 'pdf');
       download(buf, name, 'application/pdf');
+      delivered();
       setPhase({
         kind: 'done',
         fmt: 'pdf',
@@ -360,6 +361,7 @@ export function ExportDialog({
       setPhase({ kind: 'running', fmt: 'html', stage: 2, pct: 100, n: total, total });
       await tick();
       download(bytes, name, 'text/html;charset=utf-8');
+      delivered();
       setPhase({
         kind: 'done',
         fmt: 'html',
@@ -432,6 +434,7 @@ export function ExportDialog({
       const bytes = writer.finish();
       const name = fileName(demo.title, 'gif');
       download(bytes, name, 'image/gif');
+      delivered();
       setPhase({
         kind: 'done',
         fmt: 'gif',
@@ -573,6 +576,7 @@ export function ExportDialog({
         });
       }
       for (const f of files) download(f.bytes, f.name, f.type);
+      delivered();
       setPhase({
         kind: 'done',
         fmt: 'mp4',
@@ -591,6 +595,13 @@ export function ExportDialog({
   }
 
   /** L27 (a) : ticket du fichier en cours, rendu une seule fois (échec ou annulation : « Échec » au journal). */
+  // Fichier livré : l'export n'est plus annulable (Échap ferme la fenêtre) et sa ligne du journal reste
+  // « Téléchargé » ; sans cela, un échec suivant (autre format) marquait ce ticket en « Échec »
+  function delivered() {
+    ticket.current = null;
+    abort.current = null;
+  }
+
   function takeTicket() {
     const id = ticket.current;
     ticket.current = null;
@@ -962,7 +973,7 @@ export function ExportDialog({
       aria-labelledby={`${id}-t`}
       aria-describedby={phase.kind === 'error' ? `${id}-d` : undefined}
       onCancel={(e) => {
-        if (phase.kind === 'running') {
+        if (phase.kind === 'running' && abort.current) {
           e.preventDefault();
           abort.current?.abort();
         }
