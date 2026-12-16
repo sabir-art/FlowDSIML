@@ -54,5 +54,23 @@ fichier est rendu dans la réponse, rien n'est stocké.
 - Tests : Deno `exports/lib_test.ts` ; e2e `version-accessible` (fichier du serveur, journal « serveur ») et
   `export-ticket` (refus du serveur sur la version accessible). Le faux Supabase des e2e exécute la vraie logique de
   la fonction (`lib.ts`, importé par Node).
+- Paquet SCORM (Diffuser) : fabriqué par le serveur (`exports/scorm.ts`, format `scorm`), même contenu que le
+  paquet que l'app assemblait.
+  - Lecteur hors ligne : `supabase/functions/_shared/exports/offline.gen.js`, compilé comme le module virtuel de
+    l'app (`bundleOffline` de `apps/web/vite.offline.ts`) par `scripts/build-exports-server.mjs`. Tout changement du
+    lecteur hors ligne (`apps/player`, `packages/player-core`…) demande de relancer ce script : le lint échoue sinon.
+  - Zip écrit en flux, fichier par fichier (fflate, regroupé dans `exports.gen.js`) : la mémoire de la fonction reste
+    à la taille du plus gros fichier, ce qui garde le plafond de 500 Mo (spec L16 §4).
+  - Contrôles avant le premier octet : ticket (403, 409, 429), taille de chaque fichier lue sans le télécharger
+    (`info` du stockage) ; capture absente : 422 `IMAGE` avec l'étape (« Ouvrir l'étape n ») ; plus de 500 Mo :
+    413 `TOO_BIG`. Chemins contrôlés (ni adresse, ni `..`, ni chemin absolu).
+  - Pendant le flux : captures vérifiées par leurs premiers octets (PNG, JPEG, GIF, WebP ; le serveur ne décode pas
+    les images). Une capture illisible coupe le flux : l'app affiche l'erreur « serveur ». La ligne du journal est
+    notée « serveur » avec la taille réelle à la fin, ou « Échec » sur erreur ou interruption, une seule fois.
+  - Ordre du zip : captures, voix, puis textes et lecteur. `x-export-images` et `x-export-images-size` donnent le
+    nombre et les octets des captures : l'app affiche « Captures n sur N » d'après les octets reçus.
+  - Tests : Deno `exports/scorm_test.ts` ; vitest `exportServer.test.ts` (flux, avancement, erreurs) ; e2e
+    `distribute` (paquet du serveur dézippé et joué dans un faux LMS, SCORM 1.2 et 2004, capture absente). Le faux
+    serveur rend la réponse en une fois (Playwright ne sert pas de flux) : l'avancement est vérifié par vitest.
 - PDF : reste fabriqué dans le navigateur avec un ticket (piste 2), tant que la mesure de conversion WebP → JPEG n'a
-  pas pu être faite. MP4 et GIF : dans le navigateur avec un ticket. SCORM : à venir (lot suivant).
+  pas pu être faite. MP4, GIF et version hors ligne : dans le navigateur avec un ticket.
