@@ -206,12 +206,75 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await page.click('a[href="/page2"]');
   await page.waitForURL(/page2/);
   ok(await waitSteps(2), 'page suivante capturée après le clic');
-  // r080 (retours du 16/12) : un texte tapé dans un champ est une saisie, pas un clic nommé d'après lui
+  const cardOf = () =>
+    page.evaluate(() => {
+      const c = [...document.querySelectorAll('[data-fd-ui]')]
+        .find((e) => e.shadowRoot)
+        .shadowRoot.querySelector('.card');
+      return c.hidden
+        ? null
+        : {
+            kind: c.dataset.kind,
+            title: c.querySelector('b').textContent,
+            sub: c.querySelector('small').textContent,
+            button: c.querySelector('.undo').textContent,
+          };
+    });
+  // r079 : un clic qui ne change rien : pas d'étape, une carte le dit (5 s), avec « Ajouter quand même »
+  await page.locator('#rien').click();
+  await page.waitForTimeout(1800);
+  const none = await cardOf();
+  ok(
+    !!none &&
+      none.kind === 'info' &&
+      none.title === 'Ce clic n’a rien changé' &&
+      none.sub === 'Aucune étape ajoutée' &&
+      none.button === 'Ajouter quand même' &&
+      (await status()).steps === 2,
+    `r079 : clic sans effet, carte « Ce clic n’a rien changé », pas d’étape (${JSON.stringify(none)})`,
+  );
+  // Affichée 1,5 s après le clic, pour 5 s : encore là à 5 s du clic, partie à 7 s
+  await page.waitForTimeout(3200);
+  const kept = await cardOf();
+  await page.waitForTimeout(2000);
+  ok(
+    kept?.kind === 'info' && !(await cardOf()),
+    'r079 : la carte du clic sans effet reste 5 s, puis disparaît',
+  );
+  // r079 : un clic dans un champ ne fait pas d'étape seul ; la saisie devient une étape en quittant le champ
   await page.locator('input[name=q]').click();
   await page.locator('input[name=q]').fill('song');
-  await page.waitForTimeout(700);
-  // Application à page unique : « Capturer cette page »
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(1800);
+  ok(
+    (await status()).steps === 2 && !(await cardOf()),
+    'r079 : clic et frappe dans un champ, pas encore d’étape',
+  );
+  await page.keyboard.press('Tab');
+  ok(await waitSteps(3), 'r079 : en quittant le champ, la saisie devient une étape');
+  await page
+    .waitForFunction(
+      () => {
+        const r = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot)?.shadowRoot;
+        return r && !r.querySelector('.card').hidden;
+      },
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
+  const typedCard = await cardOf();
+  ok(
+    typedCard?.title === 'Étape 3 capturée' && typedCard.sub === 'Saisie «\u202fsong\u202f»',
+    `r079 : carte « Étape 3 capturée », « Saisie « song » » (${JSON.stringify(typedCard)})`,
+  );
+  // L60 §2 : « Annuler » retire la page, puis on la reprend par « Ajouter cette page »
+  await page.evaluate(() =>
+    [...document.querySelectorAll('[data-fd-ui]')]
+      .find((e) => e.shadowRoot)
+      .shadowRoot.querySelector('.card .undo')
+      .click(),
+  );
+  await page.waitForTimeout(600);
+  ok((await status()).steps === 2, '« Annuler » retire la dernière page');
   // r077 : dès le clic sur « Ajouter cette page », la bulle « Ajout de la page… » reste tant que la page se copie
   const adding = await page.evaluate(() => {
     const r = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot).shadowRoot;
@@ -243,8 +306,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
     still.shown && still.title === 'Ajout de la page…',
     `r077 : la bulle reste affichée pendant la copie, au moins 600 ms (${still.title})`,
   );
-  ok(await waitSteps(3), '« Capturer cette page »');
-  // La copie finie, la carte « Étape 3 capturée » prend la place de la bulle
+  ok(await waitSteps(3), 'page reprise par « Ajouter cette page » après « Annuler »');
   await page
     .waitForFunction(
       () => {
@@ -255,39 +317,8 @@ const WS = '11111111-1111-1111-1111-111111111111';
       { timeout: 5000 },
     )
     .catch(() => undefined);
-  // L60 §2 : carte « Étape 3 capturée » ; « Annuler » retire la page, puis on la reprend
-  const hcard = await page.evaluate(() => {
-    const c = [...document.querySelectorAll('[data-fd-ui]')]
-      .find((e) => e.shadowRoot)
-      .shadowRoot.querySelector('.card');
-    return c && !c.hidden ? c.querySelector('b').textContent : null;
-  });
-  ok(hcard === 'Étape 3 capturée', `carte « ${hcard} »`);
-  const typedCard = await page.evaluate(
-    () =>
-      [...document.querySelectorAll('[data-fd-ui]')]
-        .find((e) => e.shadowRoot)
-        .shadowRoot.querySelector('.card small')?.textContent,
-  );
-  ok(
-    typedCard === 'Saisissez « song » dans ce champ',
-    `r080 : texte tapé, carte « ${typedCard} » (pas « Cliquez sur »)`,
-  );
-  await page.evaluate(() =>
-    [...document.querySelectorAll('[data-fd-ui]')]
-      .find((e) => e.shadowRoot)
-      .shadowRoot.querySelector('.card .undo')
-      .click(),
-  );
-  await page.waitForTimeout(600);
-  ok((await status()).steps === 2, '« Annuler » retire la dernière page');
-  await page.evaluate(() =>
-    [...document.querySelectorAll('[data-fd-ui]')]
-      .find((e) => e.shadowRoot)
-      .shadowRoot.querySelector('.cap')
-      .click(),
-  );
-  ok(await waitSteps(3), 'page reprise après « Annuler »');
+  const hcard = await cardOf();
+  ok(hcard?.title === 'Étape 3 capturée' && hcard.kind === 'step', `carte « ${hcard?.title} »`);
   await shot(page, 'l20-00-barre-html');
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'));
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
