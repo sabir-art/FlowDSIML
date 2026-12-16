@@ -1,9 +1,6 @@
 import { assert, assertEquals, assertThrows } from 'jsr:@std/assert@1';
 import {
   AiError,
-  applyModel,
-  MODEL_LABEL,
-  OPUS,
   buildPrompt,
   DEADLINE_MS,
   checkOutput,
@@ -80,10 +77,6 @@ Deno.test('buildPrompt : modèles par tâche, langue de la démo', () => {
   );
   assertEquals(t.model, SONNET);
   assert(t.system.includes('ne pas traduire'));
-  const a = buildPrompt(
-    parseRequest({ task: 'assistant', input: { messages: [{ role: 'user', text: 'Combien d’étapes ?' }] } }),
-  );
-  assert(a.schema !== null);
 });
 
 Deno.test('checkOutput : ids inconnus écartés, jeu de données sans valeur réaliste', () => {
@@ -175,28 +168,6 @@ Deno.test('chart : colonnes du jeu de données seulement, agrégation bornée', 
     AiError,
   );
   assertThrows(() => parseRequest({ task: 'chart', input: { description: 'x' } }), AiError, 'BAD_COLUMNS');
-});
-
-Deno.test('assistant : modifications limitées aux éléments fournis', () => {
-  const payload = parseRequest({
-    task: 'assistant',
-    input: {
-      items: [{ id: 'h:1:body', text: 'Cliquez ici' }],
-      messages: [{ role: 'user', text: 'Plus clair ?' }],
-    },
-  }).payload;
-  const out = checkOutput(
-    'assistant',
-    {
-      text: 'Voici une version.',
-      changes: [
-        { id: 'h:1:body', text: 'Cliquez sur Ajouter.' },
-        { id: 'autre', text: 'x' },
-      ],
-    },
-    payload,
-  ) as { changes: unknown[] };
-  assertEquals(out.changes.length, 1);
 });
 
 Deno.test('generate depuis une capture HTML : page masquée, éléments numérotés, cible bornée', () => {
@@ -312,51 +283,19 @@ Deno.test('step_draft : libellé, page et texte bornés et masqués, réponse ti
   assertThrows(() => checkOutput('step_draft', { title: '', text: 'x' }, {}));
 });
 
-Deno.test('planche 3 : modèle de l’assistant (auto, Sonnet, Opus), autorisé seulement', () => {
-  const base = { task: 'assistant', lang: 'fr', input: { messages: [{ role: 'user', text: 'Plus court' }] } };
-  const auto = parseRequest(base);
-  assertEquals(auto.model, 'auto');
-  assertEquals(applyModel(buildPrompt(auto), auto).model, SONNET);
-  const opus = parseRequest({ ...base, model: 'opus' });
-  assertEquals(applyModel(buildPrompt(opus), opus).model, OPUS);
-  assertEquals(MODEL_LABEL[OPUS], 'Claude Opus');
-  assertThrows(() => parseRequest({ ...base, model: 'gpt' }), AiError, 'BAD_MODEL');
-  // AGENT-01 §4.3 : niveau d'effort de l'assistant (absent : Équilibré côté serveur), valeurs connues seulement
-  assertEquals(auto.effort, undefined);
-  assertEquals(parseRequest({ ...base, effort: 'deep' }).effort, 'deep');
-  assertThrows(() => parseRequest({ ...base, effort: 'high' }), AiError, 'BAD_EFFORT');
-  assertThrows(() => parseRequest({ ...base, effort: 'max' }), AiError, 'BAD_EFFORT');
-  // Les autres tâches ignorent l'effort
-  assertEquals(
-    parseRequest({
-      task: 'write_all',
-      lang: 'fr',
-      input: { items: [{ id: 'a', text: 'x' }] },
-      effort: 'deep',
-    }).effort,
-    undefined,
+Deno.test('tâche « assistant » retirée (l’assistant est l’agent) ; modèle et effort demandés ignorés', () => {
+  assertThrows(
+    () => parseRequest({ task: 'assistant', input: { messages: [{ role: 'user', text: 'Plus court' }] } }),
+    AiError,
+    'BAD_TASK',
   );
-  assertThrows(() => applyModel(buildPrompt(opus), opus, ['sonnet']), AiError, 'MODEL_NOT_ALLOWED');
-  // Les autres tâches gardent leur modèle, quoi qu'on demande
+  // Les tâches restantes gardent leur modèle (ou celui de la Console) : un modèle ou un effort envoyé est ignoré
   const w = parseRequest({
     task: 'write_all',
     lang: 'fr',
     input: { items: [{ id: 'a', text: 'x' }] },
-    model: 'opus',
+    model: 'claude-opus-5-5',
+    effort: 'deep',
   });
-  assertEquals(w.model, 'auto');
+  assertEquals(Object.keys(w).sort(), ['lang', 'payload', 'redacted', 'task']);
 });
-
-Deno.test(
-  'D5 (12/12) : l’assistant répond en français, les textes proposés gardent la langue de la démo',
-  () => {
-    const a = buildPrompt(
-      parseRequest({
-        task: 'assistant',
-        lang: 'en',
-        input: { messages: [{ role: 'user', text: 'Raccourcis la bulle' }], items: [], title: 'Démo' },
-      }),
-    );
-    assert(a.system.includes('Réponds en français ; les textes de changes sont en anglais.'));
-  },
-);

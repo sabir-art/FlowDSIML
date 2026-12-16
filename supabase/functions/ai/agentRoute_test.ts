@@ -168,3 +168,17 @@ Deno.test('agent : démo ou espace invalides, historique invalide', async () => 
   const eff = await agentRoute(req(), { ...body, effort: 'max' }, ctx('editor', [], env));
   assertEquals(eff.status, 400);
 });
+
+Deno.test('agent : modèle absent du menu de l’espace, 403 MODEL avant toute réservation', async () => {
+  // Reprend le contrôle que l'e2e assistance-ia-modeles faisait sur l'ancienne tâche `assistant` (retirée)
+  const calls: string[] = [];
+  const res = await agentRoute(
+    req(),
+    { ...body, model: 'claude-opus-5-5' },
+    {
+      ...ctx('editor', calls, { AGENT_FAKE_PROVIDER: '1', AGENT_RUN_SECRET: 'secret-fictif-de-test-0001' }),
+    },
+  );
+  assertEquals([res.status, await res.json()], [403, { error: 'MODEL' }]);
+  assertEquals(calls.includes('ai_reserve_run'), false);
+});

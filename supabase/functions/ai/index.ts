@@ -14,14 +14,8 @@ import { CONSOLE_ACTIONS, consoleAction, type ProviderRow } from '../_shared/ai/
 import { FN_OF_TASK, FUNCTIONS, cutFeatures, resolve, type Fn } from '../_shared/ai/functions.ts';
 import {
   DEFAULT_RULES,
-  EFFORT_OF,
-  autoMenuOf,
   effortCap,
-  effortError,
-  autoPickLevel,
-  fallbackOf,
   menuOf,
-  requested,
   workspaceMenu,
   defaultChosen,
   type AssistantRow,
@@ -32,15 +26,7 @@ import { anthropicAgentProvider } from '../_shared/ai/providers/anthropicAgent.t
 import { agentRoute } from './agentRoute.ts';
 import * as eleven from '../_shared/ai/providers/elevenlabs.ts';
 import * as openai from '../_shared/ai/providers/openai.ts';
-import {
-  AiError,
-  DEADLINE_MS,
-  FEATURE_OF,
-  applyModel,
-  buildPrompt,
-  checkOutput,
-  parseRequest,
-} from './lib.ts';
+import { AiError, DEADLINE_MS, FEATURE_OF, buildPrompt, checkOutput, parseRequest } from './lib.ts';
 import {
   STT_MODEL,
   TTS_FORMAT,
@@ -572,42 +558,15 @@ Deno.serve(async (req) => {
   if (resolved && (resolved.status === 'cut' || resolved.status === 'off'))
     return json(503, { error: 'UNAVAILABLE' });
 
-  // L41 étape 4 : assistant. Modèle demandé contrôlé contre le menu (403 MODEL), Auto selon les règles
-  let assistantModel: string | null = null;
-  let assistantEffort: 'low' | 'medium' | 'high' | undefined;
-  let asst: Awaited<ReturnType<typeof assistantMenu>> | null = null;
-  if (parsed.task === 'assistant') {
-    asst = await assistantMenu(ws);
-    const want = requested(String(parsed.model), asst.menu);
-    if (!want) return json(403, { error: 'MODEL' });
-    // AGENT-01 §4.3 : niveau choisi (Équilibré par défaut), contrôlé contre le plafond et contre le modèle choisi
-    const level = parsed.effort ?? 'balanced';
-    const bad = effortError(level, asst.effort.cap, want.auto ? null : want.model);
-    if (bad) return json(bad === 'EFFORT' ? 403 : 400, { error: bad });
-    assistantModel = want.auto
-      ? autoPickLevel(asst.rules, autoMenuOf(asst.menu, asst.all), level)
-      : want.model;
-    if (!assistantModel) return json(503, { error: 'UNAVAILABLE' });
-    assistantEffort = EFFORT_OF[level];
-  }
-
   const blocked = await reserveOr(ws, uid, FEATURE_OF[parsed.task]);
   if (blocked) return blocked;
 
   let prompt;
   try {
-    prompt = assistantModel
-      ? { ...buildPrompt(parsed), model: assistantModel, effort: assistantEffort }
-      : applyModel(buildPrompt(parsed), parsed);
-    // Modèle choisi dans la Console (ou repli d'un modèle retiré), sauf choix explicite dans l'assistant
+    prompt = buildPrompt(parsed);
+    // Modèle choisi dans la Console (ou repli d'un modèle retiré)
     const m = resolved?.model;
-    if (
-      m &&
-      m !== 'auto' &&
-      (resolved!.explicit || resolved!.status === 'fallback') &&
-      parsed.model === 'auto' &&
-      !assistantModel
-    )
+    if (m && m !== 'auto' && (resolved!.explicit || resolved!.status === 'fallback'))
       prompt = { ...prompt, model: m };
   } catch (e) {
     return json(e instanceof AiError ? e.status : 400, {
@@ -616,22 +575,9 @@ Deno.serve(async (req) => {
   }
   let result;
   try {
-    try {
-      result = await claude.text((await keyOf('anthropic')) ?? '', prompt, {
-        deadline: DEADLINE_MS[parsed.task],
-      });
-    } catch (first) {
-      // L41 étape 4 : Auto, modèle indisponible ou surchargé : un essai sur le repli (règle de la Console)
-      const fb =
-        asst && parsed.model === 'auto' && claude.failure(first).error === 'PROVIDER'
-          ? fallbackOf(asst.rules, autoMenuOf(asst.menu, asst.all), prompt.model)
-          : null;
-      if (!fb) throw first;
-      prompt = { ...prompt, model: fb };
-      result = await claude.text((await keyOf('anthropic')) ?? '', prompt, {
-        deadline: DEADLINE_MS[parsed.task],
-      });
-    }
+    result = await claude.text((await keyOf('anthropic')) ?? '', prompt, {
+      deadline: DEADLINE_MS[parsed.task],
+    });
   } catch (e) {
     // Aucune réponse (ou pas dans le délai de la tâche) : la demande est rendue, aucun crédit décompté.
     // Seul le statut est journalisé.
