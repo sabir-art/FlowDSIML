@@ -255,7 +255,7 @@ produit : le ticket restait en mémoire après la livraison. Un échec suivant d
 notait donc en « Échec » un fichier déjà téléchargé. Correctif 56a79c88 : après la livraison, le ticket et
 l'annulation sont oubliés. Deux cas e2e couvrent ces deux situations.
 
-## Observé, pas de correctif : Chromium non installé (« Executable doesn't exist »), cause extérieure
+## Chromium non installé (« Executable doesn't exist »), cause extérieure : source apt retirée
 
 **Symptôme.** Une part entière des e2e échoue (CI de branche de c3c3a0a2, part 1, 16/12). Chaque test s'arrête sur
 « browserType.launch: Executable doesn't exist … chrome-headless-shell ». Aucun test n'a vraiment tourné.
@@ -266,6 +266,11 @@ Microsoft a répondu « 403 Forbidden » (`packages.microsoft.com … InRelease`
 
 **Réponse.** Relancer le job échoué, sans toucher au code. Avant de chercher dans un test, regarder si l'étape
 d'installation de Playwright du même job est rouge.
+
+**Correctif durable (16/12, accordé par le chef).** La cause est revenue le même jour (job « E2E extension » de
+c895f618). Chaque étape « Navigateur Chromium (Playwright) » de `ci.yml` et de `e2e-complet.yml` retire d'abord la
+source apt Microsoft (`sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*`) : elle ne sert pas à Chromium, qui
+vient des dépôts Ubuntu et de Playwright.
 
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
