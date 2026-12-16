@@ -898,10 +898,13 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     await p4.locator('.ai-assistant').waitFor();
     const menu = p4.locator('.ai-assistant').getByRole('button', { name: 'Assistance IA' }).first();
     await menu.waitFor();
-    // TutoClick coupe la rédaction après l'ouverture de l'éditeur
-    s4.aiCut = ['write'];
+    // TutoClick coupe la rédaction après l'ouverture de l'éditeur (menu déjà ouvert : l'état de l'IA, relu par le
+    // panneau, ne désactive pas l'entrée avant le clic)
     await menu.click();
-    await p4.getByRole('menuitem', { name: 'Raccourcir' }).click();
+    const shorten = p4.getByRole('menuitem', { name: 'Raccourcir' });
+    await shorten.waitFor();
+    s4.aiCut = ['write'];
+    await shorten.click();
     await p4.waitForFunction(() => document.activeElement?.classList.contains('ai-entry'));
     const focused = await p4.evaluate(() => {
       const a = document.activeElement;
