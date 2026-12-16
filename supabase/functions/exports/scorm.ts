@@ -70,6 +70,8 @@ export function isImage(b: Uint8Array): boolean {
 
 interface Media {
   path: string;
+  /** Taille lue avant le flux ; le fichier lu ensuite doit avoir exactement cette taille. */
+  size?: number;
   /** Capture : première étape qui l'utilise (cause affichée si elle est illisible) ; voix : null. */
   step: { n: number; id: string } | null;
 }
@@ -103,6 +105,30 @@ export function mediaOf(steps: ManifestStep[]): Media[] {
 }
 
 // (sans propriétés de paramètre : le faux Supabase des e2e importe ce fichier avec Node, types seulement retirés)
+/**
+ * Taille exacte du zip écrit par fflate (entrées sans compression ou déjà compressées, en flux) : en-tête local
+ * (30 octets + nom), données, descripteur (16), entrée du répertoire central (46 + nom), fin de répertoire (22).
+ * Vérifiée par scorm_test.ts contre la sortie réelle : l'app compare cette taille aux octets reçus.
+ */
+export function zipSize(entries: Array<{ name: string; bytes: number }>): number {
+  const enc = new TextEncoder();
+  return entries.reduce((n, e) => n + 30 + 16 + 46 + 2 * enc.encode(e.name).length + e.bytes, 22);
+}
+
+/** Taille d'un texte compressé exactement comme dans le flux (même classe ZipDeflate, niveau 6). */
+function deflatedSize(name: string, bytes: Uint8Array): number {
+  let n = 0;
+  const z = new Zip();
+  z.ondata = (_e: Error | null, c: Uint8Array) => {
+    n += c.length;
+  };
+  const f = new ZipDeflate(name, { level: 6 });
+  z.add(f);
+  f.push(bytes, true);
+  z.end();
+  return n - zipSize([{ name, bytes: 0 }]);
+}
+
 class Failure extends Error {
   status: number;
   body: Record<string, unknown>;
@@ -141,6 +167,8 @@ export async function exportScorm(
     media: Media[];
     /** Octets des captures, écrites en premier : l'app en tire « Captures n sur N ». */
     imagesBytes: number;
+    /** Taille exacte du zip, annoncée à l'app (x-export-size). */
+    size: number;
     number: number;
   };
   let versionId: string;
@@ -162,6 +190,7 @@ export async function exportScorm(
         throw m.step
           ? new Failure(422, { error: 'IMAGE', step: m.step.n, stepId: m.step.id })
           : new Failure(500, { error: 'FAILED' });
+      m.size = n;
       estimate += n;
       if (m.step) imagesBytes += n;
       if (estimate > MAX_PACKAGE_BYTES) throw new Failure(413, { error: 'TOO_BIG' });
@@ -184,7 +213,12 @@ export async function exportScorm(
         ),
       ],
     ];
-    plan = { name: scormFileName(title, opts.version), texts, media, imagesBytes, number: pub.number };
+    // Textes compressés comme dans le flux, pour la taille exacte
+    const size = zipSize([
+      ...media.map((m) => ({ name: m.path, bytes: m.size! })),
+      ...texts.map(([name, b]) => ({ name, bytes: deflatedSize(name, b) })),
+    ]);
+    plan = { name: scormFileName(title, opts.version), texts, media, imagesBytes, size, number: pub.number };
   } catch (e) {
     await deps.failed(t.id);
     return e instanceof Failure ? jsonResult(e.status, e.body) : jsonResult(500, { error: 'FAILED' });
@@ -218,7 +252,8 @@ export async function exportScorm(
         const m = plan.media[next++];
         if (m) {
           const bytes = await deps.asset(demo, m.path);
-          if (!bytes || bytes.length === 0 || (m.step && !isImage(bytes))) throw new Error('MEDIA');
+          // Fichier absent, illisible ou changé depuis le contrôle : flux coupé (zip jamais fermé)
+          if (!bytes || bytes.length !== m.size || (m.step && !isImage(bytes))) throw new Error('MEDIA');
           if (sent + bytes.length > MAX_PACKAGE_BYTES) throw new Error('TOO_BIG');
           const f = new ZipPassThrough(m.path);
           zip.add(f);
@@ -232,7 +267,7 @@ export async function exportScorm(
           f.push(bytes, true);
         }
         zip.end();
-        if (!closed) throw new Error('ZIP');
+        if (!closed || sent !== plan.size) throw new Error('ZIP');
         if (settled) return;
         settled = true;
         await deps.done(t.id, sent);
@@ -256,6 +291,7 @@ export async function exportScorm(
       'content-disposition': attachment(plan.name),
       'cache-control': 'no-store',
       'x-export-id': t.id,
+      'x-export-size': String(plan.size),
       // Captures écrites en premier : l'app affiche « Captures n sur N » d'après les octets reçus
       'x-export-images': String(plan.media.filter((m) => m.step).length),
       'x-export-images-size': String(plan.imagesBytes),
