@@ -294,6 +294,20 @@ le dépassement se confirme, comparer les débits visés et les marches d'image 
 débit adaptatif. Si seule une baisse de qualité permettrait de tenir, la décision revient au propriétaire
 (décision vidéo du 08/12 : images par seconde d'abord, résolution en dernier ; dette n°4 de `dettes.md`).
 
+## Part 6, `agent-03` : « quiz : corbeille « quiz entier » de 3 questions » (course dans le test)
+
+**Symptôme.** CI de branche de 8c6343df (16/12), part 6 : cette seule vérification échoue, toutes les autres passent,
+y compris « Rétablir » sur le quiz juste après. Le test passe en local (3 sur 3).
+
+**Cause.** Défaut du test, pas de l'app. `confirmDelete` attendait que la dernière ligne d'action dise « Faite » ou
+« Échouée ». Juste avant la suppression du quiz, la dernière ligne disait déjà « Échouée » : celle de la corbeille de
+voix refusée, à l'étape précédente du test. L'attente réussissait donc avant la fin de la suppression du quiz, et les
+vérifications lisaient la corbeille et la ligne d'Historique avant leur écriture : la marge fixe de 500 ms ne suffit
+pas sur une machine de CI chargée.
+
+**Correctif (4fb24d3f).** Le test compte les lignes d'action avant la demande et attend une ligne de plus, au statut
+final. Vérifications inchangées ; 27/27 en clair, en sombre puis en clair.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
