@@ -49,16 +49,9 @@ import {
   type StepImages,
   type Subtitles,
 } from '@flowdsiml/exports/mp4';
-import {
-  bitmapToDataUrl,
-  download,
-  fetchBitmap,
-  loadExportSource,
-  toPdfImage,
-  videoPoster,
-  type ExportSource,
-} from './exportData';
+import { download, fetchBitmap, loadExportSource, toPdfImage, type ExportSource } from './exportData';
 import { ExportRefused, exportFailed, exportTicket, refusalText, refusalUnknown } from './exportTicket';
+import { ExportTooBig, serverHtml } from './exportServer';
 import './export.css';
 import { unit } from '../../lib/format';
 import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
@@ -321,7 +314,10 @@ export function ExportDialog({
     }
   }
 
-  /** L29-03 : version accessible (HTML autonome, images intégrées). */
+  /**
+   * L29-03 : version accessible (HTML autonome, images intégrées). L27 (b) : fabriquée par le serveur, qui demande
+   * lui-même le ticket (règle de l'espace, accès, journal) ; l'app n'envoie que les réglages et les textes.
+   */
   async function runHtml(opts: PdfOptions) {
     if (!demo) return;
     const ac = new AbortController();
@@ -329,56 +325,27 @@ export function ExportDialog({
     const total = demo.steps.length;
     setPhase({ kind: 'running', fmt: 'html', stage: 0, pct: 0, n: 0, total });
     try {
-      ticket.current = null;
-      ticket.current = await exportTicket(demoId, 'html');
-      const { renderAccessibleHtml } = await import('@flowdsiml/exports/accessible');
-      const imgs = new Map<number, string | null>();
-      if (opts.images)
-        for (const [i, st] of demo.steps.entries()) {
-          try {
-            const b = st.imageUrl
-              ? await fetchBitmap(st.imageUrl, ac.signal, st.crop)
-              : st.video
-                ? await videoPoster(st.video.url, ac.signal)
-                : null;
-            imgs.set(i, b ? bitmapToDataUrl(b) : null);
-          } catch (e) {
-            if (isAbort(e)) throw e;
-            if (st.imageUrl) throw new StepImageError(i);
-            imgs.set(i, null);
-          }
-          setPhase({
-            kind: 'running',
-            fmt: 'html',
-            stage: 0,
-            pct: Math.round(((i + 1) / total) * 80),
-            n: i + 1,
-            total,
-          });
-        }
-      setPhase({ kind: 'running', fmt: 'html', stage: 1, pct: 90, n: total, total });
-      await tick();
+      // Modèles : le serveur remplit {{n}}, {{title}} et {{version}} et échappe tout
       const lt = (k: string, o?: Record<string, unknown>) => t(k, { lng: demo.lang?.slice(0, 2), ...o });
-      const html = renderAccessibleHtml(
-        demo,
-        imgs,
+      const { bytes, name } = await serverHtml(
+        demoId,
         { images: opts.images, text: opts.text },
         {
           skip: lt('export.a11y.skip'),
           toc: lt('export.a11y.toc'),
-          stepHeading: (n, title) => lt('export.a11y.step', { n, title }),
-          altCapture: (title) => lt('export.a11y.altCapture', { title }),
+          step: lt('export.a11y.step', { n: '{{n}}', title: '{{title}}' }),
+          altCapture: lt('export.a11y.altCapture', { title: '{{title}}' }),
           altTarget: lt('export.a11y.altTarget'),
-          altVideo: (title) => lt('export.a11y.altVideo', { title }),
+          altVideo: lt('export.a11y.altVideo', { title: '{{title}}' }),
           transcript: lt('export.a11y.transcript'),
           quiz: lt('export.a11y.quiz'),
           noChapter: lt('export.a11y.noChapter'),
           allSteps: lt('export.a11y.allSteps'),
-          generated: lt('export.a11y.generated', { version: demo.version }),
+          generated: lt('export.a11y.generated', { version: '{{version}}' }),
         },
+        ac.signal,
+        fileName(demo.title, 'accessible.html'),
       );
-      const bytes = new TextEncoder().encode(html);
-      const name = fileName(demo.title, 'accessible.html');
       setPhase({ kind: 'running', fmt: 'html', stage: 2, pct: 100, n: total, total });
       await tick();
       download(bytes, name, 'text/html;charset=utf-8');
@@ -391,10 +358,7 @@ export function ExportDialog({
         ),
       });
     } catch (e) {
-      if (isAbort(e)) {
-        exportFailed(takeTicket());
-        return setPhase({ kind: 'options' });
-      }
+      if (isAbort(e)) return setPhase({ kind: 'options' });
       failWith('html', e);
     }
   }
@@ -633,6 +597,14 @@ export function ExportDialog({
         detail: t('export.errRefusedDetail'),
         fallback: false,
         refusal: { retry: refusalUnknown(e) },
+      });
+    if (e instanceof ExportTooBig)
+      return setPhase({
+        kind: 'error',
+        fmt: f,
+        message: t('export.errTooBigServer'),
+        detail: t('export.errRefusedDetail'),
+        fallback: false,
       });
     if (e instanceof StepImageError && demo) {
       const s = demo.steps[e.step]!;
