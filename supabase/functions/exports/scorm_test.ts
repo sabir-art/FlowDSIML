@@ -3,7 +3,15 @@ import { assert, assertEquals, assertRejects, assertStringIncludes } from 'jsr:@
 import { unzipSync } from 'npm:fflate@0.8.3';
 import { js as offlineJs } from '../_shared/exports/offline.gen.js';
 import type { Deps, Result, Ticket } from './lib.ts';
-import { exportScorm, isImage, MAX_PACKAGE_BYTES, mediaOf, readScormOptions, safePath } from './scorm.ts';
+import {
+  exportScorm,
+  isImage,
+  MAX_PACKAGE_BYTES,
+  mediaOf,
+  readScormOptions,
+  safePath,
+  zipSize,
+} from './scorm.ts';
 
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const TRACK = 'https://api.tutoclick.example/functions/v1/track';
@@ -158,6 +166,8 @@ Deno.test(
     ].map((x) => x[1]);
     assertEquals(order.slice(0, 3), ['assets/s1.webp', 'assets/s2.webp', 'tutoclick.js']);
     assertEquals(calls.done, [['log-1', bytes.length]]);
+    // Taille annoncée = taille exacte du zip (l'app compare les octets reçus)
+    assertEquals(r.headers['x-export-size'], String(bytes.length));
     assertEquals(calls.failed, []);
   },
 );
@@ -240,4 +250,65 @@ Deno.test('capture lisible : PNG, JPEG, GIF, WebP d’après les premiers octets
   assert(isImage(WEBP));
   assertEquals(isImage(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), false);
   assertEquals(isImage(new Uint8Array()), false);
+});
+
+Deno.test(
+  'fichier changé depuis le contrôle : flux coupé, zip jamais fermé, ligne en « Échec »',
+  async () => {
+    const json = new TextEncoder().encode(JSON.stringify(manifest(STEPS)));
+    const { deps, calls } = fake({
+      asset: (p) =>
+        p === 'v3.json'
+          ? json
+          : p === 'assets/s2.webp'
+            ? new Uint8Array([...WEBP, 0, 0])
+            : p.startsWith('voices/')
+              ? VOICE
+              : WEBP,
+      size: (p) => (p.startsWith('voices/') ? VOICE.length : WEBP.length),
+    });
+    const r = await exportScorm(body(), deps, TRACK);
+    assert(r.body instanceof ReadableStream);
+    const got: number[] = [];
+    const reader = r.body.getReader();
+    await assertRejects(async () => {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        got.push(...value);
+      }
+    });
+    // Les octets reçus n'atteignent pas la taille annoncée et ne contiennent pas la fin de répertoire du zip
+    assert(got.length < Number(r.headers['x-export-size']));
+    assertEquals(new TextDecoder('latin1').decode(new Uint8Array(got)).includes('PK\x05\x06'), false);
+    assertEquals([calls.failed, calls.done], [['log-1'], []]);
+  },
+);
+
+Deno.test('taille exacte du zip : calcul identique à la sortie de fflate', async () => {
+  const { Zip, ZipPassThrough } = await import('npm:fflate@0.8.3');
+  for (const entries of [
+    [{ name: 'a.webp', bytes: 10 }],
+    [
+      { name: 'assets/s1.webp', bytes: 1000 },
+      { name: 'é/ü.js', bytes: 5 },
+    ],
+    [{ name: 'vide', bytes: 0 }],
+  ]) {
+    const out = await new Promise<number>((res) => {
+      const z = new Zip();
+      let n = 0;
+      z.ondata = (_e: unknown, c: Uint8Array, f: boolean) => {
+        n += c.length;
+        if (f) res(n);
+      };
+      for (const e of entries) {
+        const f = new ZipPassThrough(e.name);
+        z.add(f);
+        f.push(new Uint8Array(e.bytes), true);
+      }
+      z.end();
+    });
+    assertEquals(zipSize(entries), out);
+  }
 });
