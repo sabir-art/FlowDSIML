@@ -200,6 +200,7 @@ async function record(ms, scale, content) {
             res({
               rates: x.rates,
               imageSteps: x.imageSteps ?? [],
+              imageStepsAt: x.imageStepsAt ?? [],
               mid,
               octets: x.blob.size,
               durationMs: x.durationMs,
@@ -216,6 +217,20 @@ async function record(ms, scale, content) {
   );
   await ctx.close();
   return v;
+}
+
+/**
+ * Hauteur attendue sur l'image lue « à la fin » (une seconde avant la fin) : celle de la dernière marche de
+ * résolution appliquée au moins 1,5 s avant la fin. Une marche plus tardive ne peut pas encore se voir sur cette image
+ * (rouge de main 748e2cb4 : ×0,5 décidé dans les dernières secondes, sur une CI plus lente).
+ */
+function heightAtEnd(v) {
+  let scale = 1;
+  v.imageSteps.forEach((x, i) => {
+    if (x.startsWith('×') && (v.imageStepsAt[i] ?? Infinity) <= v.durationMs - 1500)
+      scale = Number(x.slice(1));
+  });
+  return Math.round(1080 * scale);
 }
 
 /** Contrôles communs : un seul WebM, clusters dans l'ordre, image et son lisibles jusqu'au bout. */
@@ -260,8 +275,7 @@ async function reel() {
   const d = await record(600_000, 1, 'motion');
   ok(!!d, 'temps réel : vidéo enregistrée localement');
   if (!d) return;
-  const scale = Number((d.imageSteps.filter((x) => x.startsWith('×')).at(-1) ?? '×1').slice(1));
-  playable('temps réel', d, Math.round(1080 * scale));
+  playable('temps réel', d, heightAtEnd(d));
   ok(
     d.octets <= BUDGET,
     `temps réel : 10 min de contenu animé en ${(d.octets / 1024 / 1024).toFixed(2)} Mio, dans le budget de ${(BUDGET / 1024 / 1024).toFixed(2)} Mio (${Math.round((d.octets / BUDGET) * 100)} %) ; débits visés ${JSON.stringify(d.rates)} ; marches d'image ${JSON.stringify(d.imageSteps)}`,
@@ -310,7 +324,7 @@ async function reel() {
       `pire cas : images par seconde d’abord (dès un dépassement de 25 %), résolution en dernier, au plancher (${JSON.stringify(st)})`,
     );
     const scale = Number((st.filter((x) => x.startsWith('×')).at(-1) ?? '×1').slice(1));
-    playable('pire cas', b, Math.round(1080 * scale));
+    playable('pire cas', b, heightAtEnd(b));
     ok(
       Math.round(1080 * scale) >= 540,
       `pire cas : jamais sous 540 px de haut (${Math.round(1080 * scale)})`,
@@ -321,11 +335,10 @@ async function reel() {
   const c = await record(30_000, SCALE, 'motion');
   ok(!!c, 'contenu animé : vidéo enregistrée localement');
   if (c) {
-    const scale = Number((c.imageSteps.filter((x) => x.startsWith('×')).at(-1) ?? '×1').slice(1));
-    playable('contenu animé', c, Math.round(1080 * scale));
+    playable('contenu animé', c, heightAtEnd(c));
     const budget = BUDGET / SCALE;
     console.log(
-      `# contenu animé : ${(c.octets / 1024 / 1024).toFixed(2)} Mio pour un budget de ${(budget / 1024 / 1024).toFixed(2)} Mio (${Math.round((c.octets / budget) * 100)} %) ; débits visés ${JSON.stringify(c.rates)} ; marches d'image ${JSON.stringify(c.imageSteps)}`,
+      `# contenu animé : ${(c.octets / 1024 / 1024).toFixed(2)} Mio pour un budget de ${(budget / 1024 / 1024).toFixed(2)} Mio (${Math.round((c.octets / budget) * 100)} %) ; débits visés ${JSON.stringify(c.rates)} ; marches d'image ${JSON.stringify(c.imageSteps)} à ${JSON.stringify(c.imageStepsAt)} ms sur ${c.durationMs} ms`,
     );
   }
 })().catch((e) => {

@@ -89,6 +89,7 @@ let rateTimer: ReturnType<typeof setInterval> | undefined;
 let img: ImageState | null = null;
 let imgSize = { w: 0, h: 0 };
 let imageSteps: string[] = [];
+let imageStepsAt: number[] = [];
 let measure = { bytes: 0, at: 0 };
 /** Banc (build e2e) : le faux flux suit l'état d'image, une toile ne réagissant pas à applyConstraints. */
 let fakeImage: ((i: ImageState) => void) | null = null;
@@ -278,6 +279,7 @@ function checkRate() {
   const applyStep = () => {
     if (!step || !img) return;
     imageSteps.push('fps' in step ? `${step.fps} i/s` : `×${step.scale}`);
+    imageStepsAt.push(Math.round(recClock()));
     const track = outStream?.getVideoTracks()[0];
     // Banc (build e2e) : la piste d'une toile ne supporte pas applyConstraints (suivi d'un nouvel enregistreur,
     // le document tombait) ; le faux flux suit l'état d'image. Le vrai appel est vérifié par un test unitaire
@@ -393,6 +395,7 @@ async function start(m: Start) {
   imgSize = { w: set.width ?? m.size?.w ?? 0, h: set.height ?? m.size?.h ?? 0 };
   img = { fps: Math.min(30, Math.round(set.frameRate ?? 30)), scale: 1, height: imgSize.h };
   imageSteps = [];
+  imageStepsAt = [];
   measure = { bytes: 0, at: 0 };
   clockAcc = 0;
   clockSince = performance.now();
@@ -458,6 +461,7 @@ async function stop(durationMs: number, blurredZones: number) {
   const segs = segments.length;
   const rates = segments.map((s) => s.bps);
   const steps = imageSteps;
+  const stepsAt = imageStepsAt;
   segments = [];
   img = null;
   fakeImage = null;
@@ -479,6 +483,7 @@ async function stop(durationMs: number, blurredZones: number) {
     webcam,
     rates,
     imageSteps: steps,
+    imageStepsAt: stepsAt,
     ...meta,
   });
   return { ok: true, bytes: blob.size + (webcam?.size ?? 0), segments: segs };
