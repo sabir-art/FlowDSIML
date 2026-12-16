@@ -843,7 +843,9 @@ async function install(page, state = seed()) {
         const st = state.storage[`published/${demo}/${f}`];
         if (st?.data?.length) return new Uint8Array(Buffer.from(st.data));
         if (/\.json$/.test(f)) return null;
-        return state.exportAssetHuge ? new Uint8Array(61 * 1024 * 1024) : new Uint8Array(png);
+        if (state.exportAssetHuge) return new Uint8Array(61 * 1024 * 1024);
+        // exportAssetCorruptPath : même taille, mais pas une image (le serveur coupe le flux en la lisant)
+        return state.exportAssetCorruptPath === f ? new Uint8Array(png.length) : new Uint8Array(png);
       };
       const deps = {
         ticket: async (demo, format) => exportBegin(state, demo, format),
@@ -876,20 +878,31 @@ async function install(page, state = seed()) {
         body?.format === 'scorm'
           ? await exportScorm(body, deps, `${HOST}/functions/v1/track`)
           : await exportHtml(body, deps);
-      // Playwright ne sert pas de réponse en flux : le paquet est lu en entier avant d'être rendu
-      const data =
-        typeof r.body === 'string'
-          ? r.body
-          : r.body instanceof ReadableStream
-            ? Buffer.from(await new Response(r.body).arrayBuffer().catch(() => new ArrayBuffer(0)))
-            : Buffer.from(r.body);
+      // Playwright ne sert pas de réponse en flux : le paquet est lu en entier avant d'être rendu ; un flux coupé
+      // par le serveur rend seulement les octets reçus avant la coupure (paquet incomplet)
+      let data;
+      if (typeof r.body === 'string') data = r.body;
+      else if (r.body instanceof ReadableStream) {
+        const parts = [];
+        const reader = r.body.getReader();
+        try {
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            parts.push(Buffer.from(value));
+          }
+        } catch {
+          // coupure : on garde la partie reçue
+        }
+        data = Buffer.concat(parts);
+      } else data = Buffer.from(r.body);
       return route
         .fulfill({
           status: r.status,
           headers: {
             'access-control-allow-origin': '*',
             'access-control-expose-headers':
-              'content-disposition, x-export-id, x-export-images, x-export-images-size, x-export-version, x-export-version-id',
+              'content-disposition, x-export-id, x-export-size, x-export-images, x-export-images-size, x-export-version, x-export-version-id',
             ...r.headers,
           },
           body: data,
