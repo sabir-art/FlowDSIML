@@ -230,6 +230,22 @@ function seedOffline(s, { rules = null, role = null } = {}) {
     await ctx.close();
   }
 
+  // ===== L27 (a) : plafond horaire refusé par le serveur : même phrase que la fenêtre d'export =====
+  {
+    const { ctx, dlg, state } = await open();
+    state.exportRefuse = 'RATE_LIMIT';
+    state.exportRefuseMinutes = 7;
+    await dlg.getByRole('button', { name: 'Télécharger l’archive' }).click();
+    const alert = dlg.locator('.dif-off .alert-danger');
+    await alert.waitFor();
+    const txt = (await alert.innerText()).replace(/\s+/g, ' ').replace(/[\u00a0\u202f]/g, ' ');
+    ok(
+      /Vous avez lancé 60 exports en une heure\. Réessayez dans 7 min\./.test(txt),
+      `plafond horaire : phrase de la fenêtre d'export (${txt})`,
+    );
+    await ctx.close();
+  }
+
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
 })();
