@@ -209,11 +209,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'à la réouverture, conversation effacée',
     );
     await rail.locator('[data-tool="blur"]').click();
-    await p.locator('dialog[open]').waitFor();
+    await p.locator('[data-tool-panel="blur"]').waitFor();
     ok(
-      (await p.locator('dialog[open]').count()) === 1 && (await p.locator('.ed-tool').count()) <= 1,
-      'Flouter reste une modale',
+      (await p.locator('dialog[open]').count()) === 0 && (await p.locator('.ed-tool').count()) === 1,
+      'r087 : le Flou ouvre son panneau à la place de l’Assistant, sans fenêtre',
     );
+    await p.keyboard.press('Escape');
     await p.keyboard.press('Escape');
     await p.waitForTimeout(200);
     await openTool(p, 'hotspots');
@@ -239,66 +240,34 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     );
   }
 
-  // ===== Flou en modale =====
+  // ===== Flou : panneau d'outil (r087, la fenêtre plein écran est retirée) =====
   await rail.locator('[data-tool="blur"]').click();
-  const dlg = p.getByRole('dialog', { name: 'Flouter des zones' });
-  await dlg.waitFor();
-  const before = JSON.stringify(state.tables.steps.find((s) => s.id === 's1').blurs ?? null);
-  ok(
-    (await dlg.getByRole('button', { name: 'Ajuster' }).count()) === 1 &&
-      !(await dlg.locator('.blurm-zoom').innerText()).replace('Ajuster', '').includes('Ajuster'),
-    'E2 : « Ajuster » une seule fois',
-  );
-  ok(
-    (await dlg.locator('.canvas-hotspot').count()) === 0,
-    'E4 : pas de point d’intérêt dans la fenêtre du flou',
-  );
-  {
-    const h = dlg.locator('#blurm-list');
-    const st = await h.evaluate((el) => {
-      const c = getComputedStyle(el);
-      return { tt: c.textTransform, fs: c.fontSize, fw: c.fontWeight };
-    });
-    ok(
-      // Planche v1.1 : titre de la fenêtre comme un en-tête de panneau (14 px 650)
-      (await h.innerText()) === 'Aucune zone' && st.tt === 'none' && st.fs === '14px' && st.fw === '650',
-      `INSPECTOR-01 v1.1 : « Aucune zone » en casse normale, 14 px 650 (${st.tt} ${st.fs} ${st.fw})`,
-    );
-  }
+  const bp = p.locator('[data-tool-panel="blur"]');
+  await bp.waitFor();
+  const before = (state.tables.steps.find((s) => s.id === 's1').blurs ?? []).length;
+  ok((await p.locator('dialog[open]').count()) === 0, 'r087 : plus de fenêtre plein écran pour le flou');
   const draw = async (x, y) => {
-    const box = await dlg.locator('.canvas-frame').boundingBox();
+    const box = await p.locator('.stage .canvas-frame').boundingBox();
     await p.mouse.move(box.x + box.width * x, box.y + box.height * y);
     await p.mouse.down();
     await p.mouse.move(box.x + box.width * (x + 0.15), box.y + box.height * (y + 0.1), { steps: 5 });
     await p.mouse.up();
   };
   await draw(0.1, 0.1);
-  await draw(0.78, 0.04);
-  ok((await dlg.locator('.blurm-zones > li').count()) === 2, '2 zones dessinées');
-  ok(
-    (await dlg.locator('#blurm-list').innerText()) === 'Zones floutées' &&
-      (await dlg.locator('.blurm-side__head .insp-scope').innerText()) === '2',
-    'INSPECTOR-01 v1.1 : « Zones floutées » et le compte 2 à droite',
-  );
-  await dlg.getByRole('button', { name: 'Annuler' }).first().click();
-  const confirm = p.getByRole('dialog', { name: 'Abandonner les zones modifiées ?' });
-  await confirm.waitFor();
-  await confirm.getByRole('button', { name: 'Abandonner' }).click();
-  await dlg.waitFor({ state: 'detached' }).catch(() => {});
+  await draw(0.6, 0.5);
+  await p.waitForTimeout(600);
+  ok((await bp.locator('.flo-row').count()) === before + 2, '2 zones dessinées, listées dans le panneau');
+  await p.keyboard.press('Control+z');
+  await p.waitForTimeout(400);
+  ok((await bp.locator('.flo-row').count()) === before + 1, 'Ctrl + Z retire la dernière zone');
   await p.waitForTimeout(1200);
   ok(
-    JSON.stringify(state.tables.steps.find((s) => s.id === 's1').blurs ?? null) === before,
-    'Annuler : zones rétablies',
+    (state.tables.steps.find((s) => s.id === 's1').blurs ?? []).length === before + 1,
+    'zone enregistrée tout de suite, sans « Appliquer »',
   );
-  await rail.locator('[data-tool="blur"]').click();
-  await dlg.waitFor();
-  await draw(0.2, 0.2);
-  await dlg.getByRole('button', { name: 'Appliquer le flou' }).click();
-  await p.waitForTimeout(1200);
-  ok(
-    (state.tables.steps.find((s) => s.id === 's1').blurs ?? []).length === 1,
-    'Appliquer : zone enregistrée',
-  );
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  await bp.waitFor({ state: 'detached' }).catch(() => undefined);
 
   // ===== Commentaires : panneau sous le canevas (retours client 21/11 §1) =====
   ok((await rail.locator('[data-tool="comments"]').count()) === 0, 'Commentaires hors du rail');

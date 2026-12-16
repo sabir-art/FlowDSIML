@@ -99,22 +99,12 @@
 }
 /* Fenêtre du Flou : filet entre sections dessiné en ombre ; une bordure de section serait prise pour celle de
    ses champs remplis (FIELD-01 : le champ porte seul son indicateur) */
-:root .mk .blurm-side .sec {
-  border-top: 0;
-  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
-}
-:root .mk .blurm-side .sec:first-child {
-  box-shadow: none;
-}
 
 /* ===== Points d'intérêt (planche v1.1) : 8 px du titre à la liste, 12 px de la liste à « Ajouter » ===== */
 :root .mk .ed-tool .sec.sec--list {
   gap: 0;
 }
-:root .mk .blurm-side .blur-panel > .sec:first-child {
-  margin-top: 0;
-  padding-top: 12px;
-}
+
 :root .mk .ed-tool .insp-fold__sum {
   text-overflow: clip;
 }
@@ -269,17 +259,7 @@
   padding: 0 10px;
   font-size: 12px;
 }
-:root .mk .blurm-side .blurm-tip > svg {
-  width: 12px;
-  height: 12px;
-}
+
 /* §18.6 : 8 px entre l'en-tête de la fenêtre et la liste (le retrait de la section complète les 16 px) */
-:root .mk .blurm-side .blurm-list-sec {
-  margin-top: 8px;
-  padding-top: 8px;
-}
+
 /* Flou : un seul filet sous l'en-tête « Zones floutées » */
-:root .mk .blurm-side .blurm-list-sec {
-  border-top: 0;
-  box-shadow: none;
-}

@@ -108,17 +108,18 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.waitForTimeout(300);
   ok((await page.locator('.stage .canvas-hotspot').count()) === 2, 'nouveau hotspot ajouté');
 
-  // L48-E : flou dans sa fenêtre (outil « Flou » du rail), puis « Appliquer le flou »
+  // r087 : flou dans son panneau d'outil, tracé au canevas, enregistré tout de suite
   await tool('Flou ou masque');
-  const bm = page.locator('dialog[open], [role="dialog"]').filter({ has: page.locator('#blurm-title') });
-  await bm.waitFor();
-  const bf = await bm.locator('.canvas-frame').boundingBox();
+  await page.locator('[data-tool-panel="blur"]').waitFor();
+  const bf = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.move(bf.x + 50, bf.y + 50);
   await page.mouse.down();
   await page.mouse.move(bf.x + 250, bf.y + 100, { steps: 4 });
   await page.mouse.up();
-  await bm.getByRole('button', { name: 'Appliquer le flou' }).click();
   await page.waitForTimeout(900);
+  // Échap sort du tracé, puis ferme le panneau
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   ok(
     state.calls.some(
       (c) =>

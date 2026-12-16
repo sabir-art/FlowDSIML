@@ -84,7 +84,7 @@
     "canvas-scene.css": ["canvas", "*"],
     "canvas-cadre-navigateur.css": ["frame", "browser", "url"],
     "canvas-recadrage.css": ["crop"],
-    "canvas-flou.css": ["blurm"],
+    "canvas-flou.css": ["flo"],
     "canvas-zones.css": ["hs"]
   },
   "apps/web/src/pages/editor/divers.css": {

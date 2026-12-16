@@ -164,11 +164,11 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.evaluate(() => document.activeElement?.blur?.());
 
   // L12-01 : masque opaque (outil B, Aplat, couleur, texte), puis toutes les étapes
-  // L48-E §4 : B ouvre la fenêtre « Flou », avec son propre canevas
+  // r087 : B ouvre le panneau « Flou ou masque », on trace au canevas de l'éditeur
   await page.keyboard.press('b');
-  const blurDlg = page.locator('dialog[open]', { has: page.locator('#blurm-title') });
+  const blurDlg = page.locator('[data-tool-panel="blur"]');
   await blurDlg.waitFor();
-  const box = await blurDlg.locator('.canvas-frame').boundingBox();
+  const box = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.2, { steps: 5 });
@@ -199,7 +199,9 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.getByRole('switch', { name: 'Appliquer à toutes les étapes' }).uncheck();
   await page.waitForTimeout(900);
   ok(!(st('s2').blurs || []).some((b) => b.text === 'Donnée masquée'), 'L12-01 : copies retirées');
-  await blurDlg.getByRole('button', { name: 'Appliquer le flou' }).click();
+  // r087 : rien à appliquer, la zone est enregistrée ; Échap sort du tracé puis ferme le panneau
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await blurDlg.waitFor({ state: 'detached' }).catch(() => {});
 
   // L12-02 : zoom déplaçable au clavier (L48-E : outil « Zoom » du rail)

@@ -339,9 +339,9 @@ const SCREENS = {
     maquette: 'reference/editeur.html',
     route: '/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit',
     async prepare(p) {
-      // L48-E : le flou s'ouvre dans sa fenêtre (outil « Flou » du rail)
+      // r087 : le flou s'ouvre dans son panneau d'outil (outil « Flou » du rail)
       await p.locator('.ed-rail [data-tool="blur"]').click();
-      await p.locator('#blurm-title').waitFor();
+      await p.locator('[data-tool-panel="blur"]').waitFor();
       await p.waitForTimeout(200);
       await p.mouse.move(0, 0);
     },

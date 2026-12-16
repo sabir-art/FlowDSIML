@@ -42,9 +42,9 @@ const ok = (c, l) => {
 
 /** Mesures dans le panneau ouvert (exécuté dans la page). */
 function audit(modal) {
-  // Flou : le panneau de la fenêtre (.blurm-side) suit le même langage, sans l'en-tête du rail
-  const panel = document.querySelector(modal ? 'dialog[open] .blurm-side' : '.ed-tool');
-  const body = panel.querySelector(modal ? '.blurm-side__scroll' : '.ed-tool__body');
+  // r087 : le Flou est un panneau d'outil comme les autres (le paramètre modal n'est plus utilisé)
+  const panel = document.querySelector('.ed-tool');
+  const body = panel.querySelector('.ed-tool__body');
   const vis = (e) => {
     const r = e.getBoundingClientRect();
     const cs = getComputedStyle(e);
@@ -206,32 +206,31 @@ function audit(modal) {
     await p.waitForSelector('.ed-rail');
     for (const tool of PANELS) {
       if (tool === 'blur') {
+        // r087 : panneau d'outil « Flou ou masque » ; on trace une zone au canevas pour avoir ses réglages
         await p.locator('.ed-rail button[data-tool="blur"]').click();
-        const bm = p.locator('dialog[open]').filter({ has: p.locator('#blurm-title') });
-        await bm.waitFor();
-        const bf = await bm.locator('.canvas-frame').boundingBox();
+        await p.locator('[data-tool-panel="blur"]').waitFor();
+        const bf = await p.locator('.stage .canvas-frame').boundingBox();
         await p.mouse.move(bf.x + 50, bf.y + 50);
         await p.mouse.down();
         await p.mouse.move(bf.x + 250, bf.y + 100, { steps: 4 });
         await p.mouse.up();
         await p.waitForTimeout(350);
-        const a = await p.evaluate(audit, true);
-        const tag = `${theme} blur (fenêtre)`;
+        const a = await p.evaluate(audit, false);
+        const tag = `${theme} blur (panneau)`;
         ok(a.badControls.length === 0, `${tag} : contrôles de 32 px (${a.badControls.join(' | ')})`);
         ok(a.bordered.length === 0, `${tag} : champs remplis sans contour (${a.bordered.join(' | ')})`);
         ok(a.filledActions.length === 0, `${tag} : aucune action remplie (${a.filledActions.join(' | ')})`);
         ok(a.smallTargets.length === 0, `${tag} : cibles de 28 px (${a.smallTargets.join(' | ')})`);
         ok(a.lowContrast.length === 0, `${tag} : contraste ≥ 4,5:1 (${a.lowContrast.join(' | ')})`);
         ok(a.unlabelled.length === 0, `${tag} : libellés reliés (${a.unlabelled.join(' | ')})`);
-        ok(
-          (await bm.locator('.blurm-foot').getByRole('button', { name: 'Appliquer le flou' }).count()) === 1,
-          `${tag} : « Appliquer le flou » au pied du panneau`,
-        );
-        if (SHOTS) await bm.locator('.blurm-side').screenshot({ path: `${SHOTS}/insp-blur-${theme}.png` });
-        await bm.locator('.blurm-foot').getByRole('button', { name: 'Annuler' }).click();
-        const discard = p.getByRole('button', { name: 'Abandonner' });
-        if (await discard.isVisible().catch(() => false)) await discard.click();
-        await bm.waitFor({ state: 'detached' }).catch(() => {});
+        if (SHOTS)
+          await p.locator('[data-tool-panel="blur"]').screenshot({ path: `${SHOTS}/insp-blur-${theme}.png` });
+        await p.keyboard.press('Escape');
+        await p.keyboard.press('Escape');
+        await p
+          .locator('[data-tool-panel="blur"]')
+          .waitFor({ state: 'detached' })
+          .catch(() => {});
         continue;
       }
       // « hotspot » : le sous-objet du panneau Points d’intérêt (premier point de l'étape choisi)

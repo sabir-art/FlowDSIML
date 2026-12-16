@@ -48,12 +48,7 @@
 .crop-actions .sp {
   flex: 1;
 }
-.blurm-zones > li > .sp-item {
-  flex: 1;
-}
-.blurm-zones > li.is-selected > .sp-item {
-  background: var(--fd-color-surface-sunken);
-}
+
 .logo-row {
   display: flex;
   align-items: center;

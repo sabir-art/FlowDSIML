@@ -4,12 +4,7 @@
 }
 
 /* ===== Flou (fenêtre) : panneau des zones avec Annuler et Appliquer au pied ===== */
-:root .mk .blurm-side {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  background: var(--fd-insp-bg);
-}
+
 :root .mk :is(.ed-tool, .blurm-side) .field > :is(.help, .field-error, .fd-help, .insp-warn) {
   grid-column: 1 / -1;
 }
@@ -158,14 +153,7 @@
 :root .mk .ed-tool .insp-li__chev {
   color: var(--fd-color-text);
 }
-:root .mk .blurm-side .blurm-zones > li.insp-li {
-  padding: 0 4px 0 0;
-}
-:root .mk .blurm-side .blurm-zones .insp-li__meta {
-  font-size: 12px;
-  color: var(--fd-insp-meta);
-  font-variant-numeric: tabular-nums;
-}
+
 /* Segmenté à icônes : option à icône seule de 32 px de large, icône de 16 px */
 :root .mk :is(.ed-tool, .blurm-side) .insp-seg {
   display: inline-flex;
@@ -209,10 +197,7 @@
   width: 14px;
   height: 14px;
 }
-:root .mk .blurm-del svg {
-  width: 14px;
-  height: 14px;
-}
+
 :root .mk .ed-tool .vo-foot .sp-delete svg {
   width: 14px;
   height: 14px;
@@ -231,10 +216,4 @@
   flex: none;
   width: 14px;
   height: 14px;
-}
-:root .mk .blurm-side .blurm-zones .blurm-zone > svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--fd-insp-label);
 }
