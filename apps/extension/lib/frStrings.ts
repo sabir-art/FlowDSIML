@@ -52,7 +52,7 @@ export const fr = {
   extSettings: 'Réglages de l’extension',
   tClicks: 'Captures',
   tClicksD: 'Une image à chaque clic',
-  tHtml: 'HTML guidée',
+  tHtml: 'Démo HTML',
   tHtmlD: 'La page, rejouée étape par étape',
   tSandbox: 'Sandbox',
   tSandboxD: 'La page, libre à explorer',
