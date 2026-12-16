@@ -1,11 +1,11 @@
 /**
  * Sandbox v2, étape 3 (docs/tech/sandbox-v2.md §6) : capture v2 RÉELLE sur le banc. L'extension construite
  * et chargée capture chaque site d'essai en mode Sandbox (enregistreur dans le monde de la page, document
- * source, scripts, réponses), l’écran « Vérifier avant l’envoi » montre le groupe « Scripts », la
+ * source, scripts, réponses), l’écran « Vérifier avant l’envoi » compte les « Scripts rejoués », la
  * démo est envoyée (faux Supabase), puis chaque enregistrement vivant TEL QU'IL A ÉTÉ ENVOYÉ est relu par
  * buildLiveSrcdoc et le parcours du visiteur y est joué.
  *
- * Contrôles : groupe « Scripts » dans l'écran de vérification ; enregistrement envoyé (marques de scripts,
+ * Contrôles : compteur « Scripts rejoués » de l'écran de vérification égal aux scripts gardés (D16) ; enregistrement envoyé (marques de scripts,
  * modules, réponses, aucune donnée personnelle lisible) ; critères à 100 % b, c, d (D16 : tous les scripts
  * s'exécutent, aucune écriture ne sort) ;
  * fidélité d'interaction relevée (objectif 90 %).
@@ -32,15 +32,15 @@ async function envoyer(s) {
     { ...s, gestes: s.capture },
     async (review) => {
       await review.click('#kind [data-kind="sandbox"]');
-      const reg = review.getByRole('region', { name: 'Scripts', exact: true });
-      groupe = { present: (await reg.count()) === 1 };
-      if (groupe.present) {
-        groupe.etat = (await reg.locator('.mu').first().innerText()).trim();
-        await reg.getByRole('button', { name: 'Voir\u00a0: Scripts' }).click();
-        groupe.lignes = await reg.locator('li.el2').allInnerTexts();
-        if (SHOTS)
-          await review.screenshot({ path: `${SHOTS}/capture-v2-${s.id}-verification.png`, fullPage: true });
-      }
+      // Spec UX sandbox-vivant-verification, section D16 (267f1661) : plus de groupe « Scripts » ; le résumé
+      // donne le compteur « Scripts rejoués » (Pages copiées · Scripts rejoués · Données remplacées)
+      const cell = review
+        .locator('#sumbar > div')
+        .filter({ has: review.locator('dt', { hasText: 'Scripts rejoués' }) });
+      groupe = { present: (await cell.count()) === 1 };
+      if (groupe.present) groupe.joues = Number((await cell.locator('dd').innerText()).trim());
+      if (SHOTS)
+        await review.screenshot({ path: `${SHOTS}/capture-v2-${s.id}-verification.png`, fullPage: true });
       await review.click('#send');
       // Fin d'envoi : chaque étape écrite (une par page)
       const fin = Date.now() + 60000;
@@ -121,7 +121,7 @@ async function principal() {
     });
     const x = rapport[rapport.length - 1];
     console.error(
-      `${s.id} : ${x.vivantes}/${x.pages} pages vivantes, groupe ${x.groupe?.present ? x.groupe.etat : 'absent'}, scripts ${x.scripts.join(' ')}, réponses ${x.reponses}, interaction ${x.interaction.reussis}/${x.interaction.gestes}, écritures fictives ${r.total.writes}, sorties ${r.sorties.length}${x.erreurCapture ? `, capture : ${x.erreurCapture}` : ''}${r.erreurs.length ? `, erreurs : ${r.erreurs.join(' | ').slice(0, 300)}` : ''}`,
+      `${s.id} : ${x.vivantes}/${x.pages} pages vivantes, scripts rejoués affichés ${x.groupe?.present ? x.groupe.joues : 'absent'}, scripts ${x.scripts.join(' ')}, réponses ${x.reponses}, interaction ${x.interaction.reussis}/${x.interaction.gestes}, écritures fictives ${r.total.writes}, sorties ${r.sorties.length}${x.erreurCapture ? `, capture : ${x.erreurCapture}` : ''}${r.erreurs.length ? `, erreurs : ${r.erreurs.join(' | ').slice(0, 300)}` : ''}`,
     );
   }
   await b.close();
@@ -143,8 +143,10 @@ async function principal() {
       rapport.every((x) => x.vivantes === x.pages && x.stepsVivantes === x.pages && x.demoLive),
     ],
     [
-      'Groupe « Scripts » du Sandbox vivant dans l’écran de vérification',
-      rapport.every((x) => x.groupe?.present || x.scripts.length === 0),
+      'Compteur « Scripts rejoués » de l’écran de vérification égal aux scripts gardés (D16)',
+      rapport.every(
+        (x) => x.groupe?.present && x.groupe.joues === x.scripts.filter((y) => y.endsWith(':gardé')).length,
+      ),
     ],
     ['Scripts à leur place (marques) dans chaque enregistrement', rapport.every((x) => x.marques)],
     [
