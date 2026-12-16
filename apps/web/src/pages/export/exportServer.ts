@@ -28,7 +28,7 @@ export class ExportTruncated extends Error {}
 /** Fichier trop lourd pour être fabriqué par le serveur : rien n'a été créé. */
 export class ExportTooBig extends Error {}
 
-/** Capture absente de la version publiée : numéro (à partir de 1) et identifiant de l'étape. */
+/** Capture absente ou illisible dans la version publiée : numéro (à partir de 1) et identifiant de l'étape. */
 export class ExportImageMissing extends Error {
   constructor(readonly step: { n: number; id: string }) {
     super('IMAGE');
@@ -69,7 +69,12 @@ async function callExports(body: Record<string, unknown>, signal: AbortSignal): 
     stepId?: string;
   };
   if (err.error === 'TOO_BIG') throw new ExportTooBig('TOO_BIG');
-  if (err.error === 'IMAGE' && typeof err.step === 'number' && typeof err.stepId === 'string')
+  // Capture absente (IMAGE) ou illisible (IMAGE_UNREADABLE) : même écran, avec l'étape à corriger
+  if (
+    (err.error === 'IMAGE' || err.error === 'IMAGE_UNREADABLE') &&
+    typeof err.step === 'number' &&
+    typeof err.stepId === 'string'
+  )
     throw new ExportImageMissing({ n: err.step, id: err.stepId });
   if (err.error && /^(RULE_EXPORTS|FORBIDDEN|NOT_PUBLISHED|RATE_LIMIT)$/.test(err.error))
     throw new ExportRefused(err.error, typeof err.minutes === 'number' ? err.minutes : null);
@@ -119,6 +124,8 @@ export async function serverScorm(
   const expected = Number(res.headers.get('x-export-size'));
   const images = Number(res.headers.get('x-export-images')) || 0;
   const imagesBytes = Number(res.headers.get('x-export-images-size')) || 0;
+  // Recette UX (P3) : le compte ne recule jamais et n'atteint N qu'une fois le paquet reçu et vérifié
+  let shown = 0;
   onProgress?.(0, images);
   const chunks: Uint8Array[] = [];
   let received = 0;
@@ -133,11 +140,10 @@ export async function serverScorm(
     if (done) break;
     chunks.push(value);
     received += value.length;
-    if (images && imagesBytes)
-      onProgress?.(
-        Math.min(images, Math.floor((images * Math.min(received, imagesBytes)) / imagesBytes)),
-        images,
-      );
+    if (images && imagesBytes) {
+      const n = Math.min(images - 1, Math.floor((images * Math.min(received, imagesBytes)) / imagesBytes));
+      if (n > shown) onProgress?.((shown = n), images);
+    }
   }
   // Taille reçue différente de la taille annoncée : paquet incomplet, rien n'est gardé
   if (!Number.isFinite(expected) || expected <= 0 || received !== expected)
