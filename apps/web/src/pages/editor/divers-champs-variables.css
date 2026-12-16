@@ -69,6 +69,14 @@
   font-size: 0;
   color: var(--fd-insp-meta);
 }
+/* « { } » sur le fond du champ survolé : insp-meta y tombe à 4,41:1 ; text-muted garde 4,5:1 au moins (1.4.3) */
+:root
+  .mk
+  .ed-tool
+  :is(.field > .var-rte--single, [data-tool-panel='step'] .var-rte--single):not(.is-disabled):hover
+  > .var-rte__add {
+  color: var(--fd-color-text-muted);
+}
 :root .mk .ed-tool .st-bubble .field > .var-rte--single,
 :root .mk .ed-tool .st-bubble .var-rte {
   height: auto;
