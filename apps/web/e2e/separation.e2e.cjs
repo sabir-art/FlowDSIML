@@ -12,11 +12,27 @@
  *  5. nombres : aucun texte visible (hors pre et code) avec une espace ordinaire dans un nombre, entre un
  *     nombre et son unité, ou après « sur » ;
  *  6. pre : white-space pre, overflow-x auto.
- * Le contrôle 2 passe aussi sur les autres pages de l'app qui ont un tableau (1440 px).
+ * Le contrôle 2 passe aussi sur les autres pages de l'app qui ont un tableau (1440 px), le contrôle 5 sur toutes
+ * les pages de l'app (1440 px, recette UX du 16/12).
  * Usage : app web (:5173) lancée, puis `node e2e/separation.e2e.cjs`.
  */
 const { chromium } = require('playwright');
 const { APP_PAGES, appPage } = require('./a11y.e2e.cjs');
+
+/** 5. Dans la page : nombres et unités, pas d'espace ordinaire (texte visible, hors pre et code). */
+function numbers() {
+  const out = [];
+  const BAD = /\d \d{3}\b|\d (ms|min|s|h|j|Mo|Ko|Go|px|%)(?![\wÀ-ÿ])|sur \d/;
+  const root = document.querySelector('main') || document.body;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!el || el.closest('pre, code') || !el.getClientRects().length) continue;
+    const m = n.nodeValue.match(BAD);
+    if (m) out.push(`espace ordinaire dans « ${n.nodeValue.trim().slice(0, 60)} » (${m[0]})`);
+  }
+  return out;
+}
 
 /** Dans la page : cellules et tableaux qui débordent. */
 function overflows() {
@@ -71,15 +87,6 @@ function webhook() {
     if (next && Math.abs(r(next).top - r(c).top) < 2 && r(next).left - r(c).right < 8)
       out.push(`pastilles à ${Math.round(r(next).left - r(c).right)} px l'une de l'autre`);
   }
-  // 5. nombres et unités : pas d'espace ordinaire
-  const BAD = /\d \d{3}\b|\d (ms|min|s|h|j|Mo|Ko|Go|px|%)(?![\wÀ-ÿ])|sur \d/;
-  const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const el = n.parentElement;
-    if (!el || el.closest('pre, code') || !el.getClientRects().length) continue;
-    const m = n.nodeValue.match(BAD);
-    if (m) out.push(`espace ordinaire dans « ${n.nodeValue.trim().slice(0, 60)} » (${m[0]})`);
-  }
   // 2 bis. le tableau du webhook ne défile pas à l'horizontale quand il a la place (1440 et 1280 px)
   if (innerWidth >= 1280 && box.scrollWidth > box.clientWidth + 1)
     out.push(`le tableau défile à l'horizontale (${box.scrollWidth} > ${box.clientWidth})`);
@@ -130,7 +137,11 @@ function webhook() {
             // La ligne en échec est choisie : le panneau montre « 2 010 ms » et « 2 sur 6 »
             await p.locator('.wh-log tbody tr').nth(1).click();
             await p.locator('.wh-det dd', { hasText: 'HTTP 503' }).waitFor();
-            return [...(await p.evaluate(webhook)), ...(await p.evaluate(overflows))];
+            return [
+              ...(await p.evaluate(webhook)),
+              ...(await p.evaluate(numbers)),
+              ...(await p.evaluate(overflows)),
+            ];
           },
         );
       } catch (e) {
@@ -139,17 +150,22 @@ function webhook() {
       ok(m.length === 0, `Webhook (${theme}, ${width} px)`, m);
     }
 
-  // Contrôle 2 sur les autres pages à tableau
+  // Contrôle 2 sur les autres pages à tableau ; contrôle 5 (nombres insécables) sur toutes les pages de l'app
+  // (recette UX du 16/12, verdict-conformite-main-66440544 : écart de la page légale Accessibilité)
   for (const s of APP_PAGES.filter((x) => !x.open && !x.viewport && x !== base)) {
     let m;
+    let n;
     try {
-      m = await appPage(b, s, 'light', async (p) =>
-        (await p.locator('table').count()) ? p.evaluate(overflows) : null,
-      );
+      [m, n] = await appPage(b, s, 'light', async (p) => [
+        (await p.locator('table').count()) ? await p.evaluate(overflows) : null,
+        await p.evaluate(numbers),
+      ]);
     } catch (e) {
       m = [`contrôle impossible (${e.message.split('\n')[0]})`];
+      n = m;
     }
     if (m) ok(m.length === 0, `Tableaux · ${s.name}`, m);
+    ok(n.length === 0, `Nombres insécables · ${s.name}`, n);
   }
   await b.close();
 })().catch((e) => {

@@ -155,8 +155,8 @@
         "h": "Vérifications réalisées",
         "p": ["Mises à jour le 20 novembre 2026."],
         "ul": [
-          "Audit automatique (axe-core) : règles WCAG 2.0, 2.1 et 2.2 de niveaux A et AA, sur 94 écrans de l’application, du lecteur et du centre de formation, en thème clair et sombre, soit 188 audits. Résultat : aucune violation, quel que soit son niveau de gravité. Cet audit tourne à chaque modification du code.",
-          "Contrôles du clavier et du focus, automatisés (77 vérifications) : lien d’évitement, focus visible et jamais masqué, focus enfermé dans les fenêtres modales puis rendu, annonces des messages et des changements d’étape, animations réduites, zoom à 200 % sans défilement horizontal, parcours complets au clavier de l’éditeur et du lecteur.",
+          "Audit automatique (axe-core) : règles WCAG 2.0, 2.1 et 2.2 de niveaux A et AA, sur 94 écrans de l’application, du lecteur et du centre de formation, en thème clair et sombre, soit 188 audits. Résultat : aucune violation, quel que soit son niveau de gravité. Cet audit tourne à chaque modification du code.",
+          "Contrôles du clavier et du focus, automatisés (77 vérifications) : lien d’évitement, focus visible et jamais masqué, focus enfermé dans les fenêtres modales puis rendu, annonces des messages et des changements d’étape, animations réduites, zoom à 200 % sans défilement horizontal, parcours complets au clavier de l’éditeur et du lecteur.",
           "Audit manuel préliminaire : 14 écarts relevés, tous corrigés.",
           "Critères ajoutés par WCAG 2.2 : focus non masqué, alternative au glisser pour chaque action, taille des cibles, aide au même endroit, authentification sans test cognitif.",
           "Documents PDF exportés (modes d’emploi, attestations de suivi) : balisés (structure, titres, ordre de lecture, texte alternatif des captures, langue)."
