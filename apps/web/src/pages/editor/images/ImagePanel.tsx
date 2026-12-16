@@ -78,8 +78,16 @@ export function ImagePanel({
   onCaptureFile,
   onCrop,
   importRef,
+  captureLibrary = false,
+  onCaptureLibraryOpened,
   children,
 }: {
+  /**
+   * MEDIA-01 (recette UX du 16/12) : « Remplacer la capture… » du menu de l'étape ouvre le panneau avec la fenêtre
+   * de la médiathèque (import en tête), comme « Choisir dans la médiathèque » ici.
+   */
+  captureLibrary?: boolean;
+  onCaptureLibraryOpened?: () => void;
   editor: DemoEditor;
   step: StepRow;
   wsId: string;
@@ -101,6 +109,11 @@ export function ImagePanel({
   const sel = selection.kind === 'image' ? layers.find((l) => l.id === selection.id) : undefined;
   const picker = useRef<HTMLInputElement>(null);
   const [library, setLibrary] = useState<'capture' | 'layer' | null>(null);
+  useEffect(() => {
+    if (!captureLibrary || readOnly) return;
+    setLibrary('capture');
+    onCaptureLibraryOpened?.();
+  }, [captureLibrary, readOnly, onCaptureLibraryOpened]);
   const act = useLayerEdit(editor, step, setSelection);
   const imp = useLayerImport(editor, step, wsId, setSelection);
   // Dépôt d'un fichier sur la capture (outil ouvert) : même import que le menu

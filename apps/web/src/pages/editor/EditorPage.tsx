@@ -159,8 +159,9 @@ export function EditorPage() {
     Object.values(comments.authors).map((a) => [a.user_id, a.full_name || a.email]),
   );
   const replacePicker = useRef<HTMLInputElement>(null);
-  /** Étape dont on remplace la capture (menu de l'étape) ; à défaut, l'étape affichée. */
-  const replaceTarget = useRef<string | null>(null);
+  /** MEDIA-01 : « Remplacer la capture… » du menu de l'étape ouvre la médiathèque dans le panneau Image. */
+  const [captureLibrary, setCaptureLibrary] = useState(false);
+  const captureLibraryOpened = useCallback(() => setCaptureLibrary(false), []);
   // Retours client du 24/11 §1 : import d'une image ajoutée (outil Image ouvert), appelé par le dépôt
   const layerImport = useRef<((file: File) => void) | null>(null);
   const [stageDrop, setStageDrop] = useState(false);
@@ -877,10 +878,9 @@ export function EditorPage() {
           selection={selection}
           setSelection={setSelection}
           importRef={layerImport}
-          onImportCapture={() => {
-            replaceTarget.current = null;
-            replacePicker.current?.click();
-          }}
+          captureLibrary={captureLibrary}
+          onCaptureLibraryOpened={captureLibraryOpened}
+          onImportCapture={() => replacePicker.current?.click()}
           onCaptureFile={(f) => replaceImage(step.id, f)}
           onCrop={() => toggleTool('crop')}
         >
@@ -1265,8 +1265,10 @@ export function EditorPage() {
                 const s = editor.steps[i];
                 if (!s) return;
                 if (file) return replaceImage(s.id, file);
-                replaceTarget.current = s.id;
-                replacePicker.current?.click();
+                setIndex(i);
+                setSelection({ kind: 'step' });
+                setPanel('image');
+                setCaptureLibrary(true);
               }}
               onEdit={(i) => {
                 setIndex(i);
@@ -1551,9 +1553,7 @@ export function EditorPage() {
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = '';
-              const id = replaceTarget.current ?? step?.id;
-              replaceTarget.current = null;
-              if (f && id) replaceImage(id, f);
+              if (f && step) replaceImage(step.id, f);
             }}
           />
         </div>

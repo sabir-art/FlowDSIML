@@ -2925,3 +2925,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   32 px, pour garder la cible tactile de PUB-02.
 - Publier et Voir la démo restent sous l'encart, empilés en pleine largeur (PUB-02 §1) ; la maquette ne montre que
   « Voir la démo ». La liste des commentaires reste celle de la recette (conforme le 16/12).
+
+## 16/12 · MEDIA-01 : « Remplacer la capture… » du menu de l'étape
+
+- L'entrée ouvre l'étape dans le panneau Image avec la fenêtre « Choisir une image » de la médiathèque, déjà utilisée
+  par « Remplacer la capture » du panneau. Le choix d'un fichier passe par la zone d'import en tête de cette fenêtre
+  (spec retours-client-2411 §3.3) : un seul parcours, pas de sous-menu.
+- Le dépôt d'un fichier sur la carte de l'étape remplace toujours la capture directement (geste explicite).

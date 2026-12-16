@@ -102,16 +102,35 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   const img0 = steps().sort((x, y) => x.position - y.position)[0];
   const path0 = img0.image_path;
   ok(names.includes('Remplacer la capture…'), 'menu d’une étape image : « Remplacer la capture… »');
+  // Recette UX du 16/12 (spec retours-client-2411 §3.1) : la fenêtre de la médiathèque d'abord, pas le choix de
+  // fichier ; sa zone d'import en tête garde l'import d'un fichier
+  let direct = false;
+  const onChooser = () => (direct = true);
+  page.once('filechooser', onChooser);
+  await page.getByRole('menuitem', { name: 'Remplacer la capture…' }).click();
+  const lib = page.getByRole('dialog', { name: 'Choisir une image' });
+  await lib.waitFor();
+  page.off('filechooser', onChooser);
+  ok(
+    !direct &&
+      (await page.locator('.ed-rail button[data-tool="image"]').getAttribute('aria-pressed')) === 'true',
+    'MEDIA-01 : « Remplacer la capture… » ouvre la médiathèque (panneau Image), pas le choix de fichier',
+  );
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
-    page.getByRole('menuitem', { name: 'Remplacer la capture…' }).click(),
+    lib.getByRole('button', { name: /^Importer/ }).click(),
   ]);
   await chooser.setFiles({ name: 'ecran.png', mimeType: 'image/png', buffer: png });
+  await lib.getByRole('radio', { name: 'ecran.png', exact: true }).waitFor();
+  await lib.getByRole('button', { name: 'Utiliser cette image' }).click();
   await page.getByText('Image importée', { exact: false }).first().waitFor({ state: 'attached' });
   ok(
     img0.image_path !== path0 && img0.element_meta?.imported === true,
     'capture remplacée par le fichier choisi, signalée comme importée',
   );
+  // Le menu a ouvert le panneau Image : on le ferme, les dépôts suivants visent la capture (outil Image fermé)
+  await page.locator('.ed-rail button[data-tool="image"][aria-pressed="true"]').click();
+  await page.locator('.ed-rail button[data-tool="image"][aria-pressed="false"]').waitFor();
   const dropOn = async (selector, type) => {
     const dt = await page.evaluateHandle(
       ({ b64, type }) => {
