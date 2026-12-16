@@ -1,4 +1,5 @@
 import type { LiveRaw } from './liveCapture';
+import { frameImage, videoFrames } from './videoFrames';
 import { isVisible, openMenu, screenName } from './screenChange';
 import { hotspotRect, type RelRect } from './geometry';
 import {
@@ -131,8 +132,14 @@ async function collectCss(fetchAsset: FetchAsset, budget: { left: number }): Pro
   return sanitizeCss(out.join('\n'));
 }
 
-export async function captureHtml(fetchAsset: FetchAsset): Promise<HtmlCapture> {
+export async function captureHtml(
+  fetchAsset: FetchAsset,
+  opts: { shot?: () => Promise<string | null> } = {},
+): Promise<HtmlCapture> {
   const live = document.documentElement;
+  // r081 : image fixe de chaque vidéo, avant le clonage (lue directement, ou découpée dans une capture)
+  const videos = [...document.querySelectorAll('video')].filter((v) => !v.closest('[data-fd-ui]'));
+  const frames = await videoFrames(videos, opts.shot);
   const detections = scanNodes(document.body);
   // Canvas : image de l'état affiché (si lisible), avant le clonage
   const canvasData = new Map<HTMLCanvasElement, string>();
@@ -244,6 +251,20 @@ export async function captureHtml(fetchAsset: FetchAsset): Promise<HtmlCapture> 
 
   // Images : data: WebP (srcset et <source> retirés, l'image affichée est gardée)
   const budget = { left: HTML_MAX_BYTES };
+  // r081 : vidéo → image fixe (image en cours ou découpée, sinon son affiche) ; sans image, retirée plus bas
+  for (const v of videos) {
+    const el = map.get(v) as Element | undefined;
+    if (!el?.parentNode) continue;
+    let src = frames.get(v) ?? null;
+    const poster = v.getAttribute('poster');
+    if (!src && poster && budget.left > 0) {
+      const u = new URL(poster, location.href).href;
+      src = /^https?:/.test(u) ? await fetchAsset(u, 'image') : null;
+    }
+    if (!src) continue;
+    budget.left -= src.length;
+    el.replaceWith(frameImage(el, v, src));
+  }
   for (const img of [...document.querySelectorAll('img')]) {
     const el = map.get(img) as HTMLImageElement | undefined;
     if (!el || el.hasAttribute('data-fd-canvas')) continue;

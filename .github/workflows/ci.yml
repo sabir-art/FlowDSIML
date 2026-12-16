@@ -1114,6 +1114,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/francais-seul.e2e.cjs | tee /tmp/e2e-ext-fr.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-fr.log
+      - name: "Capture HTML : vidéos en image fixe (affiche, zone à l'écran), jamais la vidéo (r081)"
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-video.e2e.cjs | tee /tmp/e2e-ext-video.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-video.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:

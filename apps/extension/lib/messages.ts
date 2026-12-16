@@ -157,6 +157,8 @@ export type HtmlBarRequest =
       rect?: RelRect;
     }
   | { type: 'fd:html-stop' }
+  /** r081 : capture de la fenêtre de l'onglet (PNG), pour l'image fixe des vidéos de la page. */
+  | { type: 'fd:html-shot' }
   | { type: 'fd:fetch-asset'; url: string; kind: 'image' | 'font' | 'css' | 'js' | 'data' };
 
 export interface RecordingStatus {
