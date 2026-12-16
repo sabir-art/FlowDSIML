@@ -254,8 +254,9 @@ export function AgentPanel({
   accessRef.current = access;
   const secretRef = useRef('');
   // C4 : voix retenue pour la démo (sinon la voix recommandée de sa langue) et temps de voix restant ce mois-ci
-  // Liste lue seulement quand l'IA de l'espace est active : désactivée, aucune demande ne part (L30-09)
-  const voiceList = useVoiceList(ws, lang, !viewer && !!status?.enabled);
+  // Liste lue seulement quand l'assistant peut servir : désactivé, coupé ou bloqué, aucune demande ne part (L30-09,
+  // L41 étape 3)
+  const voiceList = useVoiceList(ws, lang, !viewer && aiBlock(status, 'assistant') === null);
   const voiceRef = useRef<{ id: string; name?: string } | undefined>(undefined);
   voiceRef.current = pickVoice(
     voiceList.voices,
