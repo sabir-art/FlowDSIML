@@ -314,9 +314,6 @@ export const fontFamily = {
   mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
 } as const;
 
-export const googleFontsUrl =
-  'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap';
-
 export const fontWeight = {
   regular: '400',
   medium: '500',
@@ -656,7 +653,6 @@ export const tokens = {
   player,
   aliases,
   legacyAliases,
-  googleFontsUrl,
 } as const;
 
 export type Tokens = typeof tokens;

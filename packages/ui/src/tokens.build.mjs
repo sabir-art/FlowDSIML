@@ -50,7 +50,7 @@ const root = [
 const css = `/*
  * FlowDSIML — design tokens. FICHIER GÉNÉRÉ : ne pas éditer à la main.
  * Source : packages/ui/src/tokens.ts — régénérer : node packages/ui/src/tokens.build.mjs
- * Polices (à charger dans index.html) : ${t.googleFontsUrl}
+ * Polices servies par chaque application (aucune requête vers Google Fonts).
  * Mode sombre : <html data-theme="dark">. Sans data-theme (ou data-theme="system"),
  * le mode suit prefers-color-scheme.
  */
