@@ -80,3 +80,49 @@ jobs:
             exit 1
           fi
           echo "## Tous les e2e passent ($total)" >> "$GITHUB_STEP_SUMMARY"
+
+  # Dette n°4 (décision du chef du 16/12) : 10 min réelles d'enregistrement vidéo sur un contenu animé réaliste,
+  # extension construite pour les tests. La taille finale doit tenir dans le budget de 50 Mo (95 %). Trop long
+  # pour chaque push ; la CI garde le même banc en accéléré, sans contrôle de taille.
+  video-reelle:
+    name: Vidéo de 10 min réelles (contenu animé, taille dans le budget)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Navigateur Chromium (Playwright)
+        # Source apt Microsoft retirée : elle répond parfois 403 et fait échouer l'installation (ci-etapes-rouges.md)
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          pnpm --filter @flowdsiml/web exec playwright install --with-deps chromium
+      - name: Extension construite pour les tests, faux Supabase et banc
+        env:
+          WXT_E2E: '1'
+          WXT_DEBUGGER: '1'
+          WXT_SUPABASE_URL: http://localhost:54400
+          # Valeur factice : le faux Supabase n'en vérifie aucune
+          WXT_SUPABASE_ANON_KEY: anon
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          cd apps/extension && pnpm build
+          (nohup node e2e/mock-supabase.cjs > /tmp/mock.log 2>&1 &)
+          (nohup node e2e/banc/serveur.cjs > /tmp/banc.log 2>&1 &)
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:54400/page >/dev/null && curl -sf http://localhost:54410/menu >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/mock.log /tmp/banc.log; exit 1
+      - name: 10 min réelles de contenu animé, taille dans le budget
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+          DEBIT_REEL: '1'
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/banc/debit-video.cjs | tee /tmp/banc-reel.log
+          ! grep -q '^NOT OK' /tmp/banc-reel.log

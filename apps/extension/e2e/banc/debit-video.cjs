@@ -12,8 +12,11 @@
  *     à 30 i/s, en accéléré. Mêmes contrôles de lecture ; la taille finale est rapportée au budget mis à l'échelle,
  *     sans être vérifiée : mesurée le 16/12 entre 98 et 105 % du budget, sans marge (décision du chef : pas de
  *     contrôle qui mettrait main au rouge sans correctif possible).
+ *  4. DEBIT_REEL=1 (tests de nuit seulement, environ 11 min) : à la place des trois cas, 10 min réelles de contenu
+ *     animé réaliste, sans accélération ; la taille finale doit tenir dans le budget (100 %). Mesuré le 16/12 :
+ *     45,47 Mio, 96 % du budget, en 1 080 p, marches 20, 15 et 10 i/s (décision du chef, dette n°4).
  * Prérequis : node e2e/mock-supabase.cjs, node e2e/banc/serveur.cjs, build WXT_E2E=1.
- * Usage : node e2e/banc/debit-video.cjs
+ * Usage : node e2e/banc/debit-video.cjs (DEBIT_REEL=1 pour le cas 4)
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -252,7 +255,21 @@ function playable(tag, v, height = 1080) {
   );
 }
 
+/** 4. Tests de nuit : 10 min réelles de contenu animé réaliste, taille dans le budget. */
+async function reel() {
+  const d = await record(600_000, 1, 'motion');
+  ok(!!d, 'temps réel : vidéo enregistrée localement');
+  if (!d) return;
+  const scale = Number((d.imageSteps.filter((x) => x.startsWith('×')).at(-1) ?? '×1').slice(1));
+  playable('temps réel', d, Math.round(1080 * scale));
+  ok(
+    d.octets <= BUDGET,
+    `temps réel : 10 min de contenu animé en ${(d.octets / 1024 / 1024).toFixed(2)} Mio, dans le budget de ${(BUDGET / 1024 / 1024).toFixed(2)} Mio (${Math.round((d.octets / BUDGET) * 100)} %) ; débits visés ${JSON.stringify(d.rates)} ; marches d'image ${JSON.stringify(d.imageSteps)}`,
+  );
+}
+
 (async () => {
+  if (process.env.DEBIT_REEL === '1') return reel();
   // 1. Capture ordinaire : la base suffit, un seul morceau
   const a = await record(8000, 0);
   ok(!!a, 'capture ordinaire : vidéo enregistrée localement');

@@ -273,6 +273,27 @@ source apt Microsoft (`sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*`) : e
 vient des dépôts Ubuntu et de Playwright.
 
 
+## Nuit, job « Vidéo de 10 min réelles » : taille au-delà du budget (dette n°4)
+
+**Ce que vérifie l'étape.** `e2e-complet.yml`, job `video-reelle` : `DEBIT_REEL=1 node e2e/banc/debit-video.cjs`
+enregistre 10 min réelles d'un faux flux animé réaliste (30 i/s, 1 080 p) avec l'extension construite pour les
+tests. Le fichier doit tenir dans le budget de `lib/videoRate.ts` (95 % de 50 Mio, soit 47,50 Mio). Mesure de
+référence (16/12, en local) : 45,47 Mio, 96 % du budget, marches 20, 15 et 10 i/s, image restée en 1 080 p.
+
+**Causes possibles d'un rouge.**
+- La marge est faible (environ 4 %). Un encodeur VP9 plus gourmand (nouvelle version de Chromium sur la machine de
+  CI) ou une machine plus lente (images perdues, puis rattrapées) peut la consommer : lire dans le journal la ligne
+  « temps réel : … Mio » (taille, débits visés, marches d'image).
+- Un changement de `lib/videoRate.ts` ou de `entrypoints/offscreen/main.ts` (paliers, contrôles, marches d'image)
+  qui rend le débit adaptatif moins réactif.
+- Si le rouge vient d'un contrôle de lecture (« un seul fichier », « clusters », « durée lisible »), c'est un défaut
+  d'assemblage des morceaux, pas de taille : même cause que le banc accéléré de la CI.
+
+**Correctif.** Ne pas relever le seuil ni retirer le contrôle. Relancer une fois pour écarter une machine lente ; si
+le dépassement se confirme, comparer les débits visés et les marches d'image à la mesure de référence et corriger le
+débit adaptatif. Si seule une baisse de qualité permettrait de tenir, la décision revient au propriétaire
+(décision vidéo du 08/12 : images par seconde d'abord, résolution en dernier ; dette n°4 de `dettes.md`).
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.

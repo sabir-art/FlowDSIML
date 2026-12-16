@@ -2861,3 +2861,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - La page entière (`fullPage`) d'une étape recadrée n'est plus copiée ni publiée : le lecteur l'ignorait déjà sur
   une étape recadrée. La capture « Avant » n'a pas de recadrage : inchangée.
 
+## 16/12 · Dette n°4 : taille des vidéos très animées (décisions du chef)
+
+- Cadre : décision vidéo du propriétaire du 08/12 (VIDEO-ZOOM-01 §4, option B : limite d'envoi de 50 Mo gardée,
+  débit adaptatif, images par seconde d'abord, résolution en dernier).
+- Banc accéléré (×20) : un 2ᵉ faux flux, animé et réaliste à 30 i/s, s'ajoute au bruit. Taille rapportée au
+  budget, jamais vérifiée dans la CI de chaque push : l'accéléré exagère (98 à 112 % mesurés, contre 96 % en vrai),
+  car chaque marche d'image attend au moins 2 s réelles de mesure.
+- « Premier contrôle plus tôt » (3 s au lieu de 10) essayé puis abandonné : sans effet mesurable (110 à 112 % en
+  accéléré). À 3 s, le palier de 1,5 Mb/s tient encore dans le plan et aucune marche d'image n'est due.
+- Tests de nuit : 10 min réelles de contenu animé, taille vérifiée à 100 % du budget (job `video-reelle` de
+  `e2e-complet.yml`). Rouge éventuel : `ci-etapes-rouges.md`.
+
