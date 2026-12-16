@@ -2751,3 +2751,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     passe jamais en Mouvement pour un texte (D19, testé par `orbe-agent-mouvement`) ;
   - `l48e-editeur` : IA de l'espace allumée dans le test, l'agent ne montrant ses suggestions que dans ce cas ;
   - `ia-statut-lent` : le cas « Assistant » (classique) est retiré, le cas « Agent » couvre le même panneau.
+
+## 16/12 · L27 (a) : ticket et journal des exports
+
+- Qui peut exporter : tout membre de l'espace, lecteur compris (c'est le cas aujourd'hui dans Partager › Exporter). Le
+  ticket vérifie aussi l'accès au dossier (`demo_visible`).
+- « Le dossier l'exige » (message du chef) : aucune règle d'export par dossier n'existe ; je l'ai lu comme l'accès au
+  dossier restreint. Une règle propre aux dossiers serait un nouveau réglage, à spécifier par l'UX.
+- Plafond : 60 exports par heure et par personne (`RATE_LIMIT`), pour qu'un script ne remplisse pas le journal.
+- Textes provisoires, à valider par l'UX : « 60 exports par heure au plus. Réessayez dans une heure. », « Le serveur a
+  refusé l’export. Réessayez ; si le refus persiste, demandez à un administrateur de l’espace. », détail « Refusé par
+  le serveur avant la création du fichier. ». SCORM et hors ligne gardent leur erreur « serveur » existante (pas de
+  nouveau texte).
+- Le ticket ne transporte pas la taille du fichier : elle n'est connue qu'à la fin, côté navigateur, donc sans
+  garantie. Elle sera remplie par le serveur en (b).
