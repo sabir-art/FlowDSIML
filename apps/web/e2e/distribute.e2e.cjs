@@ -441,16 +441,37 @@ function seedDistribute(s, { published = true } = {}) {
     !(await dlg.getByRole('radio', { name: 'Toutes les étapes vues' }).isDisabled()),
     'Erreur : réglages modifiables',
   );
+  // Recette UX (P2) : réessayer ne changerait rien ; on corrige l'étape puis on relance la génération
+  ok(
+    (await dlg.getByRole('button', { name: 'Réessayer' }).count()) === 0 &&
+      (await dlg.locator('.modal-foot').getByRole('button', { name: 'Générer le paquet' }).count()) === 1,
+    'Erreur de capture : pas de « Réessayer », « Générer le paquet » pour relancer',
+  );
   await shot('04-scorm-erreur');
   state.exportAssetMissingPath = null;
-  await dlg.locator('.modal-foot').getByRole('button', { name: 'Réessayer' }).click();
+  await dlg.locator('.modal-foot').getByRole('button', { name: 'Générer le paquet' }).click();
   await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
-  ok(true, 'Réessayer : paquet prêt');
+  ok(true, 'Capture remise, « Générer le paquet » : paquet prêt');
 
-  // L27 (b), consigne du chef : flux coupé en cours de fabrication (capture illisible lue par le serveur). Le paquet
-  // reçu est incomplet : écran d'erreur, aucun fichier gardé, ligne du journal en « Échec »
+  // Recette UX (P2) : capture illisible (premiers octets), même écran que la capture absente, avec l'étape
   await dlg.getByRole('button', { name: 'Modifier les réglages' }).click();
   state.exportAssetCorruptPath = 'assets/st-3.webp';
+  await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
+  await err.waitFor();
+  ok(
+    /étape 3 est illisible/.test(await err.textContent()) &&
+      (await err.getByRole('button', { name: 'Ouvrir l’étape 3' }).count()) === 1 &&
+      (await dlg.getByRole('button', { name: 'Réessayer' }).count()) === 0,
+    'Capture illisible : « La capture de l’étape 3 est illisible… », « Ouvrir l’étape 3 », pas de « Réessayer »',
+  );
+  state.exportAssetCorruptPath = null;
+  await dlg.locator('.modal-foot').getByRole('button', { name: 'Générer le paquet' }).click();
+  await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
+
+  // L27 (b), consigne du chef : flux coupé en cours de fabrication (capture remplacée après le contrôle). Le paquet
+  // reçu est incomplet : écran d'erreur, aucun fichier gardé, ligne du journal en « Échec »
+  await dlg.getByRole('button', { name: 'Modifier les réglages' }).click();
+  state.exportAssetCorruptLatePath = 'assets/st-3.webp';
   const rowsBefore = (state.exportLog || []).length;
   await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
   await err.waitFor();
@@ -462,7 +483,7 @@ function seedDistribute(s, { published = true } = {}) {
       cutRow?.result === 'failed',
     `Flux coupé : erreur affichée, aucun fichier, ligne « ${cutRow?.result} »`,
   );
-  state.exportAssetCorruptPath = null;
+  state.exportAssetCorruptLatePath = null;
   await dlg.locator('.modal-foot').getByRole('button', { name: 'Réessayer' }).click();
   await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
   ok(true, 'Flux coupé puis Réessayer : paquet prêt');

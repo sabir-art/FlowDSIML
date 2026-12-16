@@ -844,7 +844,7 @@ async function install(page, state = seed()) {
         if (st?.data?.length) return new Uint8Array(Buffer.from(st.data));
         if (/\.json$/.test(f)) return null;
         if (state.exportAssetHuge) return new Uint8Array(61 * 1024 * 1024);
-        // exportAssetCorruptPath : même taille, mais pas une image (le serveur coupe le flux en la lisant)
+        // exportAssetCorruptPath : même taille, mais pas une image (refusée au contrôle des premiers octets)
         return state.exportAssetCorruptPath === f ? new Uint8Array(png.length) : new Uint8Array(png);
       };
       const deps = {
@@ -865,9 +865,12 @@ async function install(page, state = seed()) {
         asset: async (demo, f) => {
           // exportAssetDelayMs : fichiers lus lentement (génération en cours visible)
           if (state.exportAssetDelayMs) await new Promise((r) => setTimeout(r, state.exportAssetDelayMs));
+          // exportAssetCorruptLatePath : capture remplacée après le contrôle, même taille (flux coupé en la lisant)
+          if (state.exportAssetCorruptLatePath === f) return new Uint8Array(file(demo, f)?.length ?? 0);
           return file(demo, f);
         },
         size: async (demo, f) => file(demo, f)?.length ?? null,
+        head: async (demo, f) => file(demo, f)?.subarray(0, 16) ?? null,
         done: async (id, size) => Object.assign(row(id) ?? {}, { origin: 'server', size_bytes: size }),
         failed: async (id) => {
           const x = row(id);

@@ -2824,8 +2824,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Zip en flux plutôt qu'un plafond serveur plus bas : la fonction Edge a peu de mémoire, le flux garde 500 Mo.
 - Avancement : « Captures n sur N » calculé d'après les octets des captures reçus (écrites en premier), au lieu
   des captures réellement téléchargées par le navigateur. Même phrase, valeur approchée ; signalé à l'UX.
-- Capture illisible découverte pendant le flux (premiers octets) : erreur « serveur » au lieu de « étape n
-  illisible », car l'en-tête de la réponse est déjà parti. Une capture absente reste annoncée avec son étape.
+- Capture illisible : d'abord découverte pendant le flux (erreur « serveur »), puis, après la recette UX (P2),
+  contrôlée avant le flux par ses 16 premiers octets (voie la plus simple : rien à relire au journal ensuite).
+  Seul un fichier remplacé entre le contrôle et la lecture donne encore l'erreur « serveur ».
 - e2e `distribute` : le ralentissement et la capture absente passent par le faux serveur (il lit les fichiers à
   la place du navigateur). La vérification « Captures 1 sur 3 » de l'e2e est remplacée par le bloc « en cours »,
   car Playwright ne sert pas de réponse en flux ; l'avancement est vérifié par `exportServer.test.ts`.
