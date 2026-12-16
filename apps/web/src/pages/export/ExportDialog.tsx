@@ -58,6 +58,7 @@ import {
   videoPoster,
   type ExportSource,
 } from './exportData';
+import { ExportRefused, exportTicket, refusalKey } from './exportTicket';
 import './export.css';
 import { unit } from '../../lib/format';
 import { loadVideo, seekVideo, decodeSound, stepStill, type ExportVideo } from './exportMedia';
@@ -237,6 +238,7 @@ export function ExportDialog({
     const used = opts.images ? demo.steps.map((s, i) => (s.imageUrl ? i : -1)).filter((i) => i >= 0) : [];
     setPhase({ kind: 'running', fmt: 'pdf', stage: 0, pct: 0, n: 0, total: layout.length });
     try {
+      await exportTicket(demoId, 'pdf');
       const { renderPdf } = await import('@flowdsiml/exports/pdf-tagged');
       const imgs = new Map<number, Awaited<ReturnType<typeof toPdfImage>>>();
       for (const [k, i] of used.entries()) {
@@ -314,6 +316,7 @@ export function ExportDialog({
     const total = demo.steps.length;
     setPhase({ kind: 'running', fmt: 'html', stage: 0, pct: 0, n: 0, total });
     try {
+      await exportTicket(demoId, 'html');
       const { renderAccessibleHtml } = await import('@flowdsiml/exports/accessible');
       const imgs = new Map<number, string | null>();
       if (opts.images)
@@ -391,6 +394,7 @@ export function ExportDialog({
     abort.current = ac;
     setPhase({ kind: 'running', fmt: 'gif', stage: 0, pct: 0, n: 0, total });
     try {
+      await exportTicket(demoId, 'gif');
       const bmps = new Map<number, ImageBitmap | null>();
       for (let i = o.from; i <= o.to; i++) {
         // VIDEO-ZOOM-01 §1d : étape vidéo, première image avec la bulle webcam incrustée
@@ -474,6 +478,7 @@ export function ExportDialog({
       setPhase({ kind: 'running', fmt: 'mp4', stage, pct, n, total });
     run(0, 0);
     try {
+      await exportTicket(demoId, 'mp4');
       const images = new Map<number, StepImages>();
       // L25-11 : étapes vidéo (L21) : lecture image par image et son décodé (48 kHz)
       const steps = demo.steps.slice();
@@ -586,6 +591,15 @@ export function ExportDialog({
   }
 
   function failWith(f: Fmt, e: unknown) {
+    // L27 (a) : le serveur a refusé le ticket ; aucun fichier n'a été fabriqué
+    if (e instanceof ExportRefused)
+      return setPhase({
+        kind: 'error',
+        fmt: f,
+        message: t(refusalKey(e)),
+        detail: t('export.errRefusedDetail'),
+        fallback: false,
+      });
     if (e instanceof StepImageError && demo) {
       const s = demo.steps[e.step]!;
       setPhase({

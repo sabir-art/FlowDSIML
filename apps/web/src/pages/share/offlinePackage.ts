@@ -10,6 +10,7 @@ import { zipSync, strToU8, type Zippable } from 'fflate';
 import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
 import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
+import { exportTicket } from '../export/exportTicket';
 
 /** Plafond d'une archive (spec §8). */
 export const MAX_OFFLINE_BYTES = 300 * 1024 * 1024;
@@ -205,6 +206,10 @@ export async function buildOfflinePackage(
   };
   const { title, number, manifest: published } = await loadPublished(demoId, signal);
   stop();
+  // L27 (a) : ticket du serveur (règle de l'espace, accès, journal des exports) ; sans lui, pas d'archive
+  await exportTicket(demoId, 'offline').catch(() => {
+    throw new OfflineBuildError('SERVER');
+  });
   const manifest = stripForOffline(published);
   const assets = offlineAssets(manifest);
   const urls = await signedUrls(

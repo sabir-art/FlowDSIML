@@ -8,6 +8,7 @@ import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
 import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
 import { SUPABASE_URL } from '../../lib/env';
+import { exportTicket } from '../export/exportTicket';
 
 export type ScormVersion = '1.2' | '2004';
 /** Critère de réussite : toutes les étapes vues (par défaut) ou quiz réussi avec un score minimum. */
@@ -156,6 +157,10 @@ export async function buildScormPackage(
   const { data: d, error } = await demoForPackage(demoId);
   if (error || !d) throw new ScormBuildError('SERVER');
   if (d.status !== 'published' || !d.current_version_id) throw new ScormBuildError('UNPUBLISHED');
+  // L27 (a) : ticket du serveur (règle de l'espace, accès, journal des exports) ; sans lui, pas de paquet
+  await exportTicket(demoId, 'scorm').catch(() => {
+    throw new ScormBuildError('SERVER');
+  });
   const v = await versionNumber(d.current_version_id);
   if (v.error || !v.data) throw new ScormBuildError('SERVER');
   const number = v.data.number ?? 1;
