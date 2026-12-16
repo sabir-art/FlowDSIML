@@ -96,6 +96,16 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
       msg === want && detail === 'Détail : Aucun fichier n’a été créé.',
       `refus ${code} : « ${msg} » ; « ${detail} »`,
     );
+    // UX (spec du journal §6, 47f2afbd) : phrase en role="alert", focus sur le titre, « Réessayer » seulement si la
+    // cause est inconnue
+    const retry = await x.getByRole('button', { name: 'Réessayer' }).count();
+    const focus = await p.evaluate(() => document.activeElement?.tagName);
+    ok(
+      (await x.locator('.x15-p').getAttribute('role')) === 'alert' &&
+        focus === 'H2' &&
+        retry === (code === 'FORBIDDEN' ? 1 : 0),
+      `refus ${code} : phrase en alerte, focus sur le titre (${focus}), « Réessayer » ${retry ? 'présent' : 'absent'}`,
+    );
     const rest = log().slice(2);
     ok(
       downloads.length === 0 &&
