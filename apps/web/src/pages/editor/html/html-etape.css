@@ -268,3 +268,53 @@
 .gd-remove {
   margin-top: 16px;
 }
+
+/* r076 (spec ext-038-retours §r076) : bande « Cette page demande une connexion », au-dessus du cadre de l'étape,
+   sous « Aperçu avec ». Même largeur que le cadre, 8 × 12 px de retrait, rayon 10 px, fond info doux. */
+.html-fixed-band {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fd-space-2);
+  width: 100%;
+  max-width: 1100px;
+  box-sizing: border-box;
+  margin: 0 auto var(--fd-space-2);
+  padding: var(--fd-space-2) var(--fd-space-3);
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-info-soft);
+  color: var(--fd-color-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.html-fixed-band .html-fixed-band__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--fd-color-info);
+}
+.html-fixed-band .html-fixed-band__text {
+  flex: 1;
+  margin: 0;
+}
+.html-fixed-band .html-fixed-band__why {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fd-color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.html-fixed-pop {
+  max-width: 320px;
+  padding: var(--fd-space-3);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.html-fixed-pop p {
+  margin: 0;
+}
