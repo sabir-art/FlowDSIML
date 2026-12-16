@@ -102,12 +102,14 @@ export function mediaOf(steps: ManifestStep[]): Media[] {
   return out;
 }
 
+// (sans propriétés de paramètre : le faux Supabase des e2e importe ce fichier avec Node, types seulement retirés)
 class Failure extends Error {
-  constructor(
-    readonly status: number,
-    readonly body: Record<string, unknown>,
-  ) {
+  status: number;
+  body: Record<string, unknown>;
+  constructor(status: number, body: Record<string, unknown>) {
     super(String(body.error));
+    this.status = status;
+    this.body = body;
   }
 }
 
