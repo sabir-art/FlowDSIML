@@ -2916,3 +2916,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   ces deux boutons et la barre du guide.
 - Flou : c'est une fenêtre, pas un panneau ; sa ligne d'aide « Dessinez une zone au glisser » tient lieu d'état vide.
   Voix off et Commentaires : non repris (verdict UX du 16/12).
+
+## 16/12 · LOT3-01 : éditeur sur écran étroit (maquette lot3-editeur edition-390)
+
+- Le titre de l'avis « L'éditeur s'utilise sur ordinateur » reste un titre (h2, rendu comme le gras de la maquette) :
+  le h1 est le titre de la démo, et les lecteurs d'écran gardent l'avis dans la liste des titres.
+- Retour « Démos » : icône seule de 44 px (taille des boutons d'icône de la barre mobile de la maquette) plutôt que
+  32 px, pour garder la cible tactile de PUB-02.
+- Publier et Voir la démo restent sous l'encart, empilés en pleine largeur (PUB-02 §1) ; la maquette ne montre que
+  « Voir la démo ». La liste des commentaires reste celle de la recette (conforme le 16/12).
