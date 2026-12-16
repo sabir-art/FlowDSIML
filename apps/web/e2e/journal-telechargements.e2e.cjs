@@ -344,6 +344,16 @@ const ago = (days) => new Date(Date.now() - days * 86400000).toISOString();
     !!long && subs.every((x) => x.oneLine && x.inside),
     `390 px : date et heure d’un bloc sur la ligne du nom, nom long tronqué (${subs.length} cartes)`,
   );
+  const sizes = await p.locator('.jt-size').evaluateAll((els) =>
+    els.map((el) => {
+      const pill = el.closest('.jt-fmt').querySelector('.stg-pill').getBoundingClientRect();
+      return Math.abs(el.getBoundingClientRect().right - pill.right);
+    }),
+  );
+  ok(
+    sizes.length > 0 && sizes.every((d) => d < 1),
+    `390 px : taille du fichier alignée à droite sous la pastille (écarts ${sizes.join(', ')})`,
+  );
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const thead = await p.locator('.jt-table thead').evaluate((el) => getComputedStyle(el).display);
   ok(

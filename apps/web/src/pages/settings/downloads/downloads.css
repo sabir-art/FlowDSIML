@@ -186,6 +186,10 @@
     grid-row: 1;
     justify-self: end;
   }
+  /* Taille du fichier alignée à droite sous la pastille (recette UX 4f77ab14, P3) */
+  .jt-table .jt-fmt {
+    align-items: flex-end;
+  }
   .jt-table .jt-c-res {
     grid-column: 2;
     grid-row: 2;
