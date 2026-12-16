@@ -20,7 +20,7 @@ Il s'appuie sur l'existant décrit dans `docs/tech/ia-fournisseurs.md` (L41) et 
 
 | Élément | Où | Ce qu'il fait |
 | --- | --- | --- |
-| Assistant actuel | `apps/web/src/assistant/AssistantPanel.tsx`, tâche `assistant` de `supabase/functions/ai/lib.ts` | Un seul appel au modèle. Le modèle rend `{ text, changes[] }` (remplacements de textes par id). La personne clique « Appliquer » pour chaque changement. |
+| Assistant classique (retiré en A3d, 15/12) | Le panneau (`AssistantPanel.tsx`) et le drapeau `VITE_AGENT` sont retirés : l'agent (`AgentPanel.tsx`) est le panneau « Assistant ». La tâche `assistant` de `supabase/functions/ai/lib.ts` reste côté serveur, sans appelant dans l'app (dette). | Un seul appel au modèle. Le modèle rendait `{ text, changes[] }` ; la personne cliquait « Appliquer » pour chaque changement. |
 | Menu des modèles, « Auto », repli | `_shared/ai/assistant.ts` | Modèles proposés par la Console, filtrés par l'espace. Le modèle demandé est contrôlé côté serveur (403 `MODEL`). |
 | Appel au fournisseur | `_shared/ai/providers/anthropic.ts` | SDK `@anthropic-ai/sdk`, effort fixe, repli serveur sur refus, sortie JSON par schéma. |
 | Fournisseur de l'agent | `_shared/ai/providers/anthropicAgent.ts` | Même clé que l'assistant (coffre, puis `ANTHROPIC_API_KEY`). `messages.stream`, outils en `eager_input_streaming`, réflexion adaptative, repli serveur sauf Haiku, « Arrêter » par `stream.abort()`. Un appel d'outil tronqué (`max_tokens`) ou refusé n'est jamais rendu. `AGENT_FAKE_PROVIDER=1` le remplace (développement, e2e). |

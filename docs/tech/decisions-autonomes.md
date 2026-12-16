@@ -2729,3 +2729,25 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   libellé (P3) ; c'est un simple `span`, jamais un lien.
 - Carte d'une consigne signalée : la note suit la carte (pas dedans), comme sous un message ou une question.
 - e2e `agent-adresse-retiree` en part 6 (la plus courte de la CI verte du 15/12, 17 min 08).
+
+## 15/12 · A3d : retrait de VITE_AGENT et de l'assistant classique
+
+- Le panneau « Assistant » de l'éditeur est l'agent (`AgentPanel`), importé directement par `EditorPage` ;
+  `AssistantPanel.tsx` (avec `ClassicAssistant`) et `AGENT_ENABLED` (`lib/env.ts`) sont supprimés. La tâche serveur
+  `assistant` reste, sans appelant : dette notée, à retirer dans un lot à part.
+- Orbe : l'agent passait en Arrêt dès la fin de la réponse. La spec de l'orbe v4 (§4, assistant) dit « la réponse
+  s'affiche, puis 1,2 s, puis Arrêt » ; l'assistant classique le faisait. L'agent garde donc la Parole 1,2 s après une
+  réponse écrite (pas après un tour sans texte), et tout nouvel état annule l'attente. Révélé par `orbe-assistant-voix`.
+- e2e qui ouvraient l'assistant classique, passés sur l'agent, attentes changées seulement là où l'agent diffère par
+  spec :
+  - `assistant` : la carte « Appliquer / Ignorer » de l'assistant classique et sa demande `task: 'assistant'` sont
+    retirées (les modifications de l'agent sont testées par `agent-modifs`) ; le journal de l'agent est
+    `aria-live="off"` avec une région d'annonce séparée (assistant-agent.md §5.4, testé par `agent-panneau`), d'où le
+    retrait de « aria-live polite » ;
+  - `assistant-modele`, `assistance-ia-modeles` : mêmes vérifications sur la demande de l'agent (modèle et effort ;
+    Auto n'impose aucun modèle) ;
+  - `orbe-assistant-voix` : états lus sur l'agent (lecture d'une étape, puis réponse) ; l'erreur est une note du
+    journal (spec agent-01-refus-erreurs.md), plus une alerte ; le cas « Appliquer → Mouvement » est retiré, l'agent ne
+    passe jamais en Mouvement pour un texte (D19, testé par `orbe-agent-mouvement`) ;
+  - `l48e-editeur` : IA de l'espace allumée dans le test, l'agent ne montrant ses suggestions que dans ce cas ;
+  - `ia-statut-lent` : le cas « Assistant » (classique) est retiré, le cas « Agent » couvre le même panneau.
