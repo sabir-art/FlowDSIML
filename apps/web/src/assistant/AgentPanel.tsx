@@ -61,10 +61,15 @@ import { pickOf, type Pick } from './agentTargetReply';
 import { AgentTargetQuestion, targetQuestionText } from './AgentTargetQuestion';
 import { useBlockText } from './AiWrite';
 import { usePublishRequest } from '../pages/editor/publishRequest';
+import './ai.css';
 import './agent.css';
 
+/** Orbe v4 §4 (assistant) : Parole gardée 1,2 s une fois la réponse affichée, puis Arrêt. */
+const SPEAK_HOLD_MS = 1200;
+
 /**
- * AGENT-01 A2b : l'assistant de l'éditeur parle à l'agent (drapeau AGENT_ENABLED, lib/env.ts). Lecture, aide et
+ * AGENT-01 : le panneau « Assistant » de l'éditeur (le drapeau VITE_AGENT et l'assistant classique sont retirés en
+ * A3d, après le banc d'injection réel du 15/12). Lecture, aide et
  * réponses en étapes (§3), journal en `role="log"` sans annonce et région d'annonce polie séparée (§5.4), Arrêter,
  * bouclier (§4.4), question de précision. L'agent ne navigue jamais : rien ici ne change d'écran, de panneau, d'étape
  * ni de focus en dehors du composeur (§0).
@@ -101,18 +106,35 @@ export function AgentPanel({
   const log = useRef<HTMLDivElement>(null);
 
   // Orbe v4 : Réception puis Réflexion à l'envoi, Parole pendant le flux, Arrêt à la fin, Erreur sur un échec
-  const [orb, setOrb] = useState<OrbState>('stopped');
+  const [orb, setOrbNow] = useState<OrbState>('stopped');
+  // Orbe v4 §4 : la réponse affichée, Parole encore 1,2 s, puis Arrêt. Tout autre état annule cette attente.
+  const spoke = useRef(false);
+  const orbTimer = useRef(0);
+  const setOrb = useCallback((s: OrbState) => {
+    window.clearTimeout(orbTimer.current);
+    setOrbNow(s);
+  }, []);
+  useEffect(() => () => window.clearTimeout(orbTimer.current), []);
   // Chaque morceau de réponse : la Parole passe avant Mouvement (spec-orbe-a.md §2)
   const [speakTick, setSpeakTick] = useState(0);
-  const onEvent = useCallback((e: agent.AgentEvent) => {
-    if (e.type === 'start') setOrb('thinking');
-    else if (e.type === 'delta') {
-      setOrb('speaking');
-      setSpeakTick((n) => n + 1);
-    } else if (e.type === 'done' && e.stopReason !== 'tool_use') setOrb('stopped');
-    else if (e.type === 'stopped') setOrb('stopped');
-    else if (e.type === 'error') setOrb('error');
-  }, []);
+  const onEvent = useCallback(
+    (e: agent.AgentEvent) => {
+      if (e.type === 'start') {
+        spoke.current = false;
+        setOrb('thinking');
+      } else if (e.type === 'delta') {
+        spoke.current = true;
+        setOrb('speaking');
+        setSpeakTick((n) => n + 1);
+      } else if (e.type === 'done' && e.stopReason !== 'tool_use') {
+        if (!spoke.current) return setOrb('stopped');
+        setOrb('speaking');
+        orbTimer.current = window.setTimeout(() => setOrbNow('stopped'), SPEAK_HOLD_MS);
+      } else if (e.type === 'stopped') setOrb('stopped');
+      else if (e.type === 'error') setOrb('error');
+    },
+    [setOrb],
+  );
   // get_publish_diff : la version en ligne est lue une fois (puis après chaque publication) ; jamais publiée : null
   const versionId = editor.demo?.current_version_id ?? null;
   const [live, setLive] = useState<{
