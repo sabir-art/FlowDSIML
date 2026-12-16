@@ -20,6 +20,7 @@ import {
   Shield,
   Files,
   Info,
+  LoaderCircle,
   PanelTop,
   Search,
   Repeat2,
@@ -1043,6 +1044,7 @@ async function main() {
     $('kline').hidden = false;
     if (add) {
       const label = () => {
+        if (send.getAttribute('aria-busy') === 'true') return;
         const n = toSend().length;
         send.textContent = (n === 1 ? strings.addSend_one : strings.addSend_other).replace(
           '{{count}}',
@@ -1057,7 +1059,30 @@ async function main() {
 
   renderAll();
 
+  /**
+   * r082 (spec ext-038-retours) : dès le clic, « Préparation… » avec un indicateur, même largeur, et « Préparation
+   * de l'envoi… » à sa gauche ; « Supprimer la capture » indisponible. Dès le premier fichier : « Envoi… 2 sur 8 ».
+   */
+  let label: Node[] = [];
+  function busy(on: boolean) {
+    if (on) {
+      label = [...send.childNodes];
+      send.style.width = `${send.getBoundingClientRect().width}px`;
+      send.replaceChildren(h('span', { class: 'send-spin' }, icon(LoaderCircle)), s.preparing);
+      send.setAttribute('aria-busy', 'true');
+      send.setAttribute('aria-disabled', 'true');
+      $('progress').textContent = s.preparingSend;
+    } else {
+      send.replaceChildren(...label);
+      send.style.width = '';
+      send.removeAttribute('aria-busy');
+      send.removeAttribute('aria-disabled');
+    }
+    $<HTMLButtonElement>('delete').disabled = on;
+  }
+
   send.addEventListener('click', async () => {
+    if (send.getAttribute('aria-busy') === 'true') return;
     if (!target.appendTo && !title.value.trim()) {
       titleError(true);
       title.focus();
@@ -1065,7 +1090,7 @@ async function main() {
     }
     const batch = toSend();
     if (!batch.length) return alertMsg(s.noPageLeft);
-    send.disabled = true;
+    busy(true);
     hideToast();
     alertMsg(null);
     try {
@@ -1117,6 +1142,8 @@ async function main() {
         return;
       }
       // §2.4 : le serveur a retiré un élément gardé ; on le dit avant d'ouvrir la démo
+      busy(false);
+      send.disabled = true;
       sent = true;
       $('progress').textContent = '';
       $<HTMLButtonElement>('delete').disabled = true;
@@ -1135,7 +1162,7 @@ async function main() {
       scrollTo({ top: 0 });
       open.focus();
     } catch {
-      send.disabled = false;
+      busy(false);
       $('progress').textContent = '';
       alertMsg(s.sendError);
     }

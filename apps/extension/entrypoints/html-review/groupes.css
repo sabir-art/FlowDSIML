@@ -199,6 +199,30 @@
   height: 40px;
   padding: 0 20px;
 }
+/* r082 : « Préparation… » dès le clic, avec un indicateur ; la largeur du bouton ne bouge pas */
+.bt.send[aria-busy='true'] {
+  opacity: 0.85;
+  cursor: progress;
+}
+.bt.send .send-spin {
+  display: inline-flex;
+  margin-right: 8px;
+}
+.bt.send .send-spin svg {
+  width: 16px;
+  height: 16px;
+  animation: send-spin 1s linear infinite;
+}
+@keyframes send-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt.send .send-spin svg {
+    animation: none;
+  }
+}
 .ac2 {
   width: 96px;
   justify-content: center;
