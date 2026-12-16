@@ -2368,6 +2368,11 @@ async function install(page, state = seed()) {
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);
           const d = t.demos.find((x) => x.id === v.demo_id);
+          // Dette 1 : comme la base (manifest_bake_crops), le manifeste enregistré suit les captures découpées
+          v.manifest = {
+            ...v.manifest,
+            steps: (v.manifest.steps || []).map((s) => bakeCrop(state, d.id, s)),
+          };
           d.status = 'published';
           d.current_version_id = v.id;
           return json(route, 200, null);
@@ -3722,6 +3727,31 @@ async function install(page, state = seed()) {
     return json(route, 404, { message: 'not mocked ' + p });
   });
   return state;
+}
+
+/**
+ * Dette 1 : étape du manifeste enregistré après mise en ligne (règle de manifest_bake_crops) : si la copie
+ * découpée « …-r.webp » a été publiée, l'image pointe vers elle à la taille du cadre, sans recadrage.
+ */
+function bakeCrop(state, demoId, s) {
+  const c = s.options?.crop;
+  const url = s.image?.url;
+  if (!c || !url || !/\.webp$/.test(url) || [c.x, c.y, c.w, c.h].some((n) => typeof n !== 'number')) return s;
+  const cut = url.replace(/\.webp$/, '-r.webp');
+  if (!state.storage[`published/${demoId}/${cut}`]) return s;
+  const x = Math.min(1, Math.max(0, c.x));
+  const y = Math.min(1, Math.max(0, c.y));
+  const { crop: _c, fullPage: _f, ...options } = s.options;
+  return {
+    ...s,
+    image: {
+      ...s.image,
+      url: cut,
+      width: Math.max(1, Math.round(s.image.width * Math.min(1 - x, c.w))),
+      height: Math.max(1, Math.round(s.image.height * Math.min(1 - y, c.h))),
+    },
+    options,
+  };
 }
 
 /** storage-js envoie les Blob en multipart/form-data : on extrait la partie fichier. */

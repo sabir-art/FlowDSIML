@@ -9,6 +9,7 @@ import {
 } from '@flowdsiml/manifest';
 import type { Json } from '@flowdsiml/supabase-types';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
+import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { supabase } from './supabase';
 
 interface PublishResult {
@@ -18,9 +19,10 @@ interface PublishResult {
     steps: Array<{
       id: string;
       blurs: Mask[];
-      image: { url: string } | null;
+      image: { url: string; width: number; height: number } | null;
       /** L25-02 : recadrage ; masques et images ajoutées sont relatifs au cadre recadré. */
-      options?: { crop?: Frame | null } | null;
+      options?:
+        ({ crop?: Frame | null; fullPage?: { url?: string } | null } & Record<string, unknown>) | null;
       /** L17 : capture « Avant » d'une étape Avant / Après (flous incrustés comme blurs). */
       beforeAfter?: { before: { url: string }; beforeBlurs: Mask[] } | null;
     }>;
@@ -69,11 +71,14 @@ export async function burnStep(
     blurs = [],
     layers = [],
     crop = null,
+    cut = false,
     type = 'image/webp',
   }: {
     blurs?: Array<Partial<Mask> & Pick<Mask, 'x' | 'y' | 'w' | 'h'>>;
     layers?: BurnLayer[];
     crop?: Frame | null;
+    /** Dette 1 : image de sortie découpée au cadre (la zone hors cadre n'est pas publiée). */
+    cut?: boolean;
     /** Format de sortie : WebP pour la publication, PNG pour « Télécharger la capture » (P1-1). */
     type?: 'image/webp' | 'image/png';
   },
@@ -175,9 +180,21 @@ export async function burnStep(
     ctx.restore();
   }
   bmp.close();
+  const out = cut && crop ? cutFrame(canvas, fx, fy, crop) : canvas;
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), type, 0.88),
+    out.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), type, 0.88),
   );
+}
+
+/** Cadre gardé seul, à la taille que porte le manifeste publié (même arrondi que publishCrop). */
+function cutFrame(src: HTMLCanvasElement, fx: number, fy: number, crop: Frame): HTMLCanvasElement {
+  const out = document.createElement('canvas');
+  out.width = Math.max(1, Math.round(src.width * crop.w));
+  out.height = Math.max(1, Math.round(src.height * crop.h));
+  out
+    .getContext('2d')!
+    .drawImage(src, Math.round(fx), Math.round(fy), out.width, out.height, 0, 0, out.width, out.height);
+  return out;
 }
 
 /** Texte lisible (noir ou blanc) sur une couleur de masque. */
@@ -247,10 +264,20 @@ export async function publishDemo(
     res.copies.push({ from: v.voice_path!, to: `${demoId}/assets/voice-${file}`, bucket: 'voices' });
   }
   // Masques et recadrage par chemin publié (<demo>/assets/…), pour les appliquer dans les pixels.
-  const burnByPath = new Map<string, { blurs: Mask[]; crop: Frame | null }>(
+  // Dette 1 : une capture recadrée est découpée au cadre (cut) et publiée sous son nom « …-r.webp ».
+  const burnByPath = new Map<string, { blurs: Mask[]; crop: Frame | null; cut: Frame | null }>(
     res.manifest.steps
       .filter((s) => s.image)
-      .map((s) => [`${demoId}/${s.image!.url}`, { blurs: s.blurs ?? [], crop: s.options?.crop ?? null }]),
+      .map((s) => [
+        `${demoId}/${s.image!.url}`,
+        { blurs: s.blurs ?? [], crop: s.options?.crop ?? null, cut: stepCut(s) },
+      ]),
+  );
+  // La page entière d'une étape recadrée n'est pas publiée (le lecteur l'ignore déjà sur une étape recadrée)
+  const unused = new Set(
+    res.manifest.steps
+      .filter((s) => stepCut(s) && s.options?.fullPage?.url)
+      .map((s) => `${demoId}/${s.options!.fullPage!.url!}`),
   );
   // L17 : flous de la capture « Avant » incrustés de la même façon
   for (const s of res.manifest.steps)
@@ -258,13 +285,20 @@ export async function publishDemo(
       burnByPath.set(`${demoId}/${s.beforeAfter.before.url}`, {
         blurs: s.beforeAfter.beforeBlurs ?? [],
         crop: null,
+        cut: null,
       });
-  const total = res.copies.length + 1;
+  const copies = res.copies
+    .filter((c) => c.bucket || !unused.has(c.to))
+    .map((c) => {
+      const cut = c.bucket ? null : (burnByPath.get(c.to)?.cut ?? null);
+      return { ...c, key: c.to, to: cut ? croppedUrl(c.to) : c.to };
+    });
+  const total = copies.length + 1;
   let done = 0;
 
-  for (const c of res.copies) {
+  for (const c of copies) {
     if (!(await exists('published', c.to))) {
-      const burn = c.bucket ? undefined : burnByPath.get(c.to);
+      const burn = c.bucket ? undefined : burnByPath.get(c.key);
       const blurs = burn?.blurs ?? [];
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
@@ -275,8 +309,11 @@ export async function publishDemo(
         if (img.error) throw img.error;
         layers.push({ ...l, image: await createImageBitmap(img.data) });
       }
-      const burned = blurs.length > 0 || layers.length > 0;
-      const blob = burned ? await burnStep(dl.data, { blurs, layers, crop: burn?.crop ?? null }) : dl.data;
+      const cut = burn?.cut ?? null;
+      const burned = blurs.length > 0 || layers.length > 0 || !!cut;
+      const blob = burned
+        ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
+        : dl.data;
       const up = await supabase.storage.from('published').upload(c.to, blob, {
         contentType:
           c.bucket === 'videos'
@@ -305,7 +342,7 @@ export async function publishDemo(
   const manifest = {
     ...res.manifest,
     steps: res.manifest.steps.map((s) => ({
-      ...s,
+      ...bakeStepCrop(s),
       blurs: [],
       ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
     })),
