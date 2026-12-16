@@ -83,6 +83,30 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   ok((await panel.locator('.ai-as-starters button').count()) === 3, 'Trois suggestions de départ');
   {
+    // r086 : fond propre à l'Assistant (#090A0F en sombre, surface en clair) ; le rail garde le sien ; le texte
+    // atténué reste lisible (4,5:1 au moins)
+    const bgs = await page.evaluate(() => {
+      const c = (sel, prop = 'backgroundColor') => getComputedStyle(document.querySelector(sel))[prop];
+      const rgb = (x) => x.match(/\d+/g).slice(0, 3).map(Number);
+      const lum = ([r, g, b]) =>
+        [r, g, b]
+          .map((v) => v / 255)
+          .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+          .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const panel = c('.ed-tool[data-tool-panel="assistant"]');
+      const muted = c('.ed-tool[data-tool-panel="assistant"] .ai-as-context', 'color');
+      const [l1, l2] = [lum(rgb(panel)), lum(rgb(muted))].sort((a, b) => b - a);
+      return { panel, rail: c('.rail'), ratio: Math.round(((l1 + 0.05) / (l2 + 0.05)) * 10) / 10 };
+    });
+    const dark = process.env.THEME === 'dark';
+    ok(
+      bgs.panel === (dark ? 'rgb(9, 10, 15)' : 'rgb(255, 255, 255)') &&
+        (bgs.rail !== bgs.panel) === dark &&
+        bgs.ratio >= 4.5,
+      `r086 : fond de l’Assistant ${dark ? '#090A0F' : 'surface'}, texte atténué lisible (${JSON.stringify(bgs)})`,
+    );
+  }
+  {
     // r085 : la mention en 2e ligne sous « Démo : … · Étape n », même style, sans icône, avec un point final
     const m = await panel.evaluate((el) => {
       const ctx = el.querySelector('p.ai-as-context');

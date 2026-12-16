@@ -411,3 +411,9 @@
   position: absolute;
   inset: -4px;
 }
+/* r086 : fond propre à l'Assistant (noir de la maquette validée en sombre, surface en clair). La surface est
+   redéfinie dans le panneau seulement : champ, suggestions et cartes prennent le même fond */
+.mk .ed-tool[data-tool-panel='assistant'] {
+  --fd-color-surface: var(--fd-color-assistant-bg);
+  background: var(--fd-color-assistant-bg);
+}
