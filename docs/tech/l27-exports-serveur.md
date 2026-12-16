@@ -33,3 +33,26 @@ Migration `20261216090000_journal_exports.sql`, test `supabase/tests/journal_exp
 
 Ce que (a) ne garantit pas : le fichier reste fabriqué dans le navigateur. Un membre qui contourne l'app peut en
 produire un sans ticket, donc sans ligne au journal. (b) ferme ce point pour PDF, HTML et SCORM.
+
+## (b) Fabrication par le serveur
+
+Décision du propriétaire et du chef (16/12) : PDF, HTML et SCORM fabriqués par le serveur quand c'est possible ; le
+fichier est rendu dans la réponse, rien n'est stocké.
+
+- Fonction Edge `exports` (`supabase/functions/exports/`, JWT vérifié). Elle demande le ticket `export_begin` au nom du
+  membre (même règle, même accès, même journal que (a)), puis seulement lit la version publiée et ses captures avec
+  la clé de service, et note la ligne du journal en origine « serveur » avec la taille, ou en « Échec ».
+- Code partagé : `supabase/functions/_shared/exports/exports.gen.js`, copie groupée de `packages/exports`
+  (`server.ts`) par `scripts/build-exports-server.mjs`, contrôlée au lint (`--check`). Ne jamais l'éditer à la main.
+- Version accessible (HTML) : fabriquée par le serveur.
+  - Captures entières, recadrées en CSS comme dans le lecteur public (`cropImageStyle`) ; la zone hors cadre reste
+    dans le fichier, comme dans la démo publiée (dette notée).
+  - Étape vidéo : pas de vignette (le serveur ne décode pas la vidéo).
+  - Textes : modèles fournis par l'app ({{n}}, {{title}}, {{version}}), 300 caractères au plus, remplis et échappés
+    par le serveur ; aucun HTML du client n'est repris.
+  - Captures au-delà de 60 Mo : `TOO_BIG`, ligne en « Échec », aucun fichier.
+- Tests : Deno `exports/lib_test.ts` ; e2e `version-accessible` (fichier du serveur, journal « serveur ») et
+  `export-ticket` (refus du serveur sur la version accessible). Le faux Supabase des e2e exécute la vraie logique de
+  la fonction (`lib.ts`, importé par Node).
+- PDF : reste fabriqué dans le navigateur avec un ticket (piste 2), tant que la mesure de conversion WebP → JPEG n'a
+  pas pu être faite. MP4 et GIF : dans le navigateur avec un ticket. SCORM : à venir (lot suivant).
