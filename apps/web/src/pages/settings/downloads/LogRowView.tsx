@@ -83,8 +83,10 @@ export function LogRowView({
       </td>
       <td className="jt-c-who">{whoCell}</td>
       <td className="jt-c-demo">{demoCell}</td>
+      {/* Carte étroite : le nom se tronque, la date reste d'un bloc (dette du 16/12, recette L27 c P3) */}
       <td className="jt-sub">
-        {who} · {logDate(row.created_at, lang, true)}
+        <span className="jt-sub__who">{who}</span>{' '}
+        <span className="jt-sub__date">· {logDate(row.created_at, lang, true)}</span>
       </td>
       <td className="jt-c-fmt">
         <span className="jt-fmt">

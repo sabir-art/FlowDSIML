@@ -322,8 +322,28 @@ const ago = (days) => new Date(Date.now() - days * 86400000).toISOString();
   );
 
   // ===== 9. 390 px : cartes, pas de débordement ; lien depuis Sécurité =====
+  // Clé d'accès au nom long : le nom se tronque, la date et l'heure restent d'un bloc (dette du 16/12)
+  t.api_keys[0].name = 'Plateforme de formation régionale des Missions Locales';
   await p.setViewportSize({ width: 390, height: 844 });
   await journal();
+  const subs = await p.locator('td.jt-sub').evaluateAll((els) =>
+    els.map((el) => {
+      const who = el.querySelector('.jt-sub__who').getBoundingClientRect();
+      const date = el.querySelector('.jt-sub__date');
+      const r = date.getBoundingClientRect();
+      const line = parseFloat(getComputedStyle(date).lineHeight);
+      return {
+        text: el.textContent,
+        oneLine: r.height <= line + 1 && Math.abs(r.top - who.top) < 1,
+        inside: r.right <= el.getBoundingClientRect().right + 0.5,
+      };
+    }),
+  );
+  const long = subs.find((x) => /Plateforme/.test(x.text));
+  ok(
+    !!long && subs.every((x) => x.oneLine && x.inside),
+    `390 px : date et heure d’un bloc sur la ligne du nom, nom long tronqué (${subs.length} cartes)`,
+  );
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const thead = await p.locator('.jt-table thead').evaluate((el) => getComputedStyle(el).display);
   ok(
