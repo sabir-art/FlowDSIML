@@ -116,6 +116,21 @@ export const fill = (tpl: string, vars: Record<string, string | number>) =>
 
 // ===== Captures =====
 
+/**
+ * Chemin relatif sûr dans le dossier de la démo : ni adresse, ni « .. », ni chemin absolu. Les chemins viennent du
+ * manifeste publié ; la fonction lit le seau « published » avec la clé de service, d'où ce contrôle (HTML et SCORM).
+ */
+export function safePath(p: string): boolean {
+  return (
+    p.length > 0 &&
+    p.length <= 300 &&
+    !/^(https?:|data:|blob:)/.test(p) &&
+    !p.startsWith('/') &&
+    !p.includes('\\') &&
+    !p.split('/').some((s) => s === '..' || s === '.' || s === '')
+  );
+}
+
 const MIME: Record<string, string> = {
   webp: 'image/webp',
   png: 'image/png',
@@ -165,7 +180,8 @@ export async function exportHtml(body: Record<string, unknown>, deps: Deps): Pro
       for (const [i, st] of steps.entries()) {
         const path = st.imageUrl;
         const mime = path ? mimeOf(path) : null;
-        if (!path || !mime || /^(https?:|data:|blob:)/.test(path)) {
+        // Adresse, chemin hors du dossier de la démo ou type inconnu : étape sans capture
+        if (!path || !mime || !safePath(path)) {
           imgs.set(i, null);
           continue;
         }
