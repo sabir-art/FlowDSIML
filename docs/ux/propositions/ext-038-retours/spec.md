@@ -95,7 +95,7 @@ Pendant ce temps :
   - Pas d'étape ; une carte d'information : « Ce clic n’a rien changé », puis « Aucune étape ajoutée », avec le bouton « Ajouter quand même ».
   - La carte reste 5 s.
 - **Saisie** : un clic dans un champ ne fait pas d'étape seul. La saisie devient une étape quand on quitte le champ ou qu'on appuie sur Entrée. Carte : « Étape 4 capturée », puis « Saisie « song » dans « Rechercher » ».
-- **Texte de l'étape de saisie** (consigne de la bulle dans l'éditeur et le lecteur) : « Saisissez « {{valeur}} » dans « {{champ}} ». ».
+- **Texte de l'étape de saisie** : voir la table de la recette `audit/recette-r080-r081-r084-2026-12-16/README.md` (16/12), qui remplace les lignes ci-dessous ; titre sans point final.
   - **Champ** : son libellé, sinon son `aria-label`, sinon son texte indicatif (placeholder).
   - **Sans nom** : « Saisissez « song » dans le champ de recherche. » pour un champ de recherche, sinon « dans ce champ ».
   - **Mot de passe** : la valeur n'est jamais reprise. « Saisissez votre mot de passe dans « Mot de passe ». »
