@@ -137,6 +137,41 @@ function builtinTemplates() {
   return out;
 }
 
+/**
+ * L27 (a) : ticket d'export, comme export_begin : {ok, id} ou {ok: false, code} ; le refus de la règle est écrit au
+ * journal. state.exportRefuse force un code (ex. 'RATE_LIMIT', sans ligne) ; state.exportLog garde les lignes.
+ */
+function exportBegin(state, demoId, format) {
+  const t = state.tables;
+  const demo = t.demos.find((x) => x.id === demoId);
+  if (!demo) return { ok: false, code: 'FORBIDDEN' };
+  if (state.exportRefuse)
+    return {
+      ok: false,
+      code: state.exportRefuse,
+      ...(state.exportRefuseMinutes ? { minutes: state.exportRefuseMinutes } : {}),
+    };
+  const rule = t.share_rules.find((x) => x.workspace_id === demo.workspace_id);
+  const refused = rule && rule.exports_allowed === false;
+  if (!refused && (demo.status !== 'published' || !demo.current_version_id))
+    return { ok: false, code: 'NOT_PUBLISHED' };
+  const row = {
+    id: `00000000-0000-4000-8000-${String((state.exportLog ||= []).length + 1).padStart(12, '0')}`,
+    workspace_id: demo.workspace_id,
+    demo_id: demo.id,
+    demo_title: demo.title,
+    version_id: demo.current_version_id,
+    format,
+    origin: 'client',
+    actor_id: currentUserId,
+    result: refused ? 'refused' : 'ok',
+    reason: refused ? 'rule' : null,
+    created_at: new Date().toISOString(),
+  };
+  state.exportLog.push(row);
+  return refused ? { ok: false, code: 'RULE_EXPORTS' } : { ok: true, id: row.id };
+}
+
 function seed() {
   const user = {
     id: 'u-alice',
@@ -788,6 +823,43 @@ async function install(page, state = seed()) {
             : menu.find((m) => m.id === askedId).label
           : undefined;
       return json(route, 200, { result: r, redacted: 0, ...(model ? { model } : {}) });
+    }
+    // L27 (b) : fonction Edge exports, avec la VRAIE logique de la fonction (supabase/functions/exports/lib.ts, importé
+    // par Node) et le vrai rendu ; ticket, version publiée, captures (fixture.png) et journal viennent du faux état.
+    // state.exportAssetMissing : capture illisible ; state.exportServerCalls garde les demandes.
+    if (p.startsWith('/functions/v1/exports')) {
+      (state.exportServerCalls ||= []).push(body);
+      const libPath = path.join(__dirname, '../../../supabase/functions/exports/lib.ts');
+      const { exportHtml } = await import(require('url').pathToFileURL(libPath).href);
+      const t = state.tables;
+      const row = (id) => (state.exportLog || []).find((x) => x.id === id);
+      const r = await exportHtml(body, {
+        ticket: async (demo, format) => exportBegin(state, demo, format),
+        published: async (demo) => {
+          const d = t.demos.find((x) => x.id === demo);
+          const v = d && (t.demo_versions || []).find((x) => x.id === d.current_version_id);
+          if (!v) return null;
+          const ws = t.workspaces.find((x) => x.id === d.workspace_id);
+          return { title: d.title, workspace: ws?.name ?? '', number: v.number ?? 1, manifest: v.manifest };
+        },
+        asset: async () => (state.exportAssetMissing ? null : new Uint8Array(png)),
+        done: async (id, size) => Object.assign(row(id) ?? {}, { origin: 'server', size_bytes: size }),
+        failed: async (id) => {
+          const x = row(id);
+          if (x && x.result === 'ok') Object.assign(x, { result: 'failed', reason: 'failed' });
+        },
+      });
+      return route
+        .fulfill({
+          status: r.status,
+          headers: {
+            'access-control-allow-origin': '*',
+            'access-control-expose-headers': 'content-disposition, x-export-id',
+            ...r.headers,
+          },
+          body: typeof r.body === 'string' ? r.body : Buffer.from(r.body),
+        })
+        .catch(() => {});
     }
     if (p.startsWith('/functions/v1/media')) {
       const list = (t.media_files ||= []);
@@ -2937,35 +3009,8 @@ async function install(page, state = seed()) {
         // ===== L16 : diffusions =====
         // L27 (a) : ticket d'export, comme export_begin : {ok, id} ou {ok: false, code} ; refus de la règle écrit au
         // journal. state.exportRefuse force un code (ex. 'RATE_LIMIT', sans ligne) ; state.exportLog garde les lignes
-        case 'export_begin': {
-          const demo = t.demos.find((x) => x.id === a.p_demo);
-          if (!demo) return json(route, 200, { ok: false, code: 'FORBIDDEN' });
-          if (state.exportRefuse)
-            return json(route, 200, {
-              ok: false,
-              code: state.exportRefuse,
-              ...(state.exportRefuseMinutes ? { minutes: state.exportRefuseMinutes } : {}),
-            });
-          const rule = t.share_rules.find((x) => x.workspace_id === demo.workspace_id);
-          const refused = rule && rule.exports_allowed === false;
-          if (!refused && (demo.status !== 'published' || !demo.current_version_id))
-            return json(route, 200, { ok: false, code: 'NOT_PUBLISHED' });
-          const row = {
-            id: `00000000-0000-4000-8000-${String((state.exportLog ||= []).length + 1).padStart(12, '0')}`,
-            workspace_id: demo.workspace_id,
-            demo_id: demo.id,
-            demo_title: demo.title,
-            version_id: demo.current_version_id,
-            format: a.p_format,
-            origin: 'client',
-            actor_id: currentUserId,
-            result: refused ? 'refused' : 'ok',
-            reason: refused ? 'rule' : null,
-            created_at: new Date().toISOString(),
-          };
-          state.exportLog.push(row);
-          return json(route, 200, refused ? { ok: false, code: 'RULE_EXPORTS' } : { ok: true, id: row.id });
-        }
+        case 'export_begin':
+          return json(route, 200, exportBegin(state, a.p_demo, a.p_format));
         case 'export_failed': {
           const row = (state.exportLog || []).find((x) => x.id === a.p_id && x.result === 'ok');
           if (row) Object.assign(row, { result: 'failed', reason: 'failed' });

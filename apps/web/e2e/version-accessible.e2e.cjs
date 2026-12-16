@@ -72,6 +72,15 @@ const SHOTS = process.env.SHOTS_DIR;
   ok(/-accessible\.html$/.test(dl.suggestedFilename()), `nom du fichier (${dl.suggestedFilename()})`);
   await d.getByRole('heading', { name: 'Version accessible prête' }).waitFor();
   const html = fs.readFileSync(await dl.path(), 'utf8');
+  // L27 (b) : fabriquée par le serveur (fonction exports) ; journal « serveur », avec la taille du fichier
+  const logged = (s.exportLog || []).at(-1);
+  ok(
+    (s.exportServerCalls || []).length === 1 &&
+      logged?.format === 'html' &&
+      logged.origin === 'server' &&
+      logged.size_bytes === Buffer.byteLength(html),
+    `fabriquée par le serveur, journal « serveur » avec la taille (${JSON.stringify(logged && { o: logged.origin, b: logged.size_bytes })})`,
+  );
   ok(
     !/<script/i.test(html) && !/https?:\/\/[^"]*\.(webp|png|jpe?g)/.test(html),
     'autonome : aucun script, images intégrées',
