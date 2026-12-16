@@ -102,7 +102,7 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
 
 **Phrase sous la cause** : dans l'infobulle d'une ligne « Refusé », la cause est suivie de « Aucun fichier n’a été créé. » (EN “No file was created.”). Elle remplace le texte provisoire « Refusé par le serveur avant la création du fichier. » : on ne parle pas du « serveur » au membre, et la cause dit déjà pourquoi. Exemple : « Limite de 60 exports par heure atteinte. Aucun fichier n’a été créé. ».
 
-**Message à la personne qui exporte** (toast d'erreur ERR-01, `role="alert"`) :
+**Message à la personne qui exporte** (décision du 16/12 : **écran d'erreur de la fenêtre d'export**, comme les autres erreurs d'export, et non un toast ; la personne garde ses réglages). Sous la phrase de la cause : « Détail : Aucun fichier n’a été créé. ». La fenêtre SCORM et la fenêtre hors ligne (Diffuser) affichent les mêmes phrases pour ces deux codes.
 
 | Code | FR | EN (provisoire) |
 |---|---|---|
@@ -110,7 +110,11 @@ Une ligne est écrite par le serveur **à chaque demande de fichier**, qu'elle r
 | `RATE_LIMIT` (sans délai) | Vous avez lancé 60 exports en une heure. Réessayez un peu plus tard. | You’ve started 60 exports in an hour. Try again a little later. |
 | Cause inconnue | L’export n’a pas pu être lancé. Réessayez dans un instant. | The export couldn’t be started. Try again in a moment. |
 
-Pour la cause inconnue, le toast propose « Réessayer ». Pour `RATE_LIMIT`, il ne le propose pas, puisque le délai n'est pas écoulé.
+Boutons :
+- cause inconnue : « Réessayer » (principal, il relance avec les mêmes réglages) et « Fermer » ;
+- `RATE_LIMIT` et les causes connues : « Fermer » seul.
+
+À l'ouverture de l'écran d'erreur, le focus va sur le titre de l'erreur. La phrase est en `role="alert"`.
 
 
 - **Toujours** : la démo (identifiant et nom au moment de l'export), la version publiée, le format, le membre ou la clé, l'heure exacte et le résultat. Si le serveur a fabriqué le fichier, sa taille aussi.
