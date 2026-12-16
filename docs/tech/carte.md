@@ -55,7 +55,7 @@ Règle : les applications importent les paquets, jamais l'inverse.
 | Dossier | Contenu |
 |---|---|
 | `supabase/migrations/` | Schéma, RLS, fonctions RPC, stockage, tâches planifiées. Historique : la version en vigueur d'une fonction est dans la dernière migration qui la définit |
-| `supabase/functions/` | 12 fonctions Edge (Deno) : `ai`, `api`, `media`, `html-ingest`, `html-recheck`, `open-demo`, `open-center`, `track`, `access-email`, `invite-email`, `notify-email`, `webhooks-dispatch` ; commun dans `_shared/`. Fichier généré : `_shared/exports/exports.gen.js`, copie groupée de `packages/exports` (`scripts/build-exports-server.mjs`, ne pas éditer à la main) |
+| `supabase/functions/` | 13 fonctions Edge (Deno) : `ai`, `api`, `exports`, `media`, `html-ingest`, `html-recheck`, `open-demo`, `open-center`, `track`, `access-email`, `invite-email`, `notify-email`, `webhooks-dispatch` ; commun dans `_shared/`. Fichier généré : `_shared/exports/exports.gen.js`, copie groupée de `packages/exports` (`scripts/build-exports-server.mjs`, ne pas éditer à la main) |
 | `supabase/tests/` | Tests pgTAP ; `tests/local/run.sh` rejoue les migrations deux fois puis lance les tests |
 | `supabase/config.toml` | Réglages, dont `verify_jwt` par fonction |
 
