@@ -2830,3 +2830,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   la place du navigateur). La vérification « Captures 1 sur 3 » de l'e2e est remplacée par le bloc « en cours »,
   car Playwright ne sert pas de réponse en flux ; l'avancement est vérifié par `exportServer.test.ts`.
 
+## 16/12 · L27 (c) : écran du journal des téléchargements
+
+- Format « Hors ligne » (`offline`, déjà écrit au journal par Diffuser) : ajouté au filtre Format et en pastille,
+  absent de la liste de la spec. Signalé à l'UX.
+- CSS de la maquette repris avec trois adaptations imposées par le garde des feuilles : `.list-toolbar__filters`,
+  `.stg-info-btn svg` et `.stg-search` ne sont pas restylées (classes d'autres feuilles) ; classes `jt-filters` et
+  `jt-res__info` à la place. Les filtres sont dessinés avec `Menu` et le balisage de la maquette (sans icône).
+- En-tête du tableau sous 768 px : masqué visuellement mais lu par les lecteurs d'écran (spec §4), alors que la
+  règle commune des tableaux de Paramètres le retire avec `display: none`.
+- Heure sur deux chiffres (« 08 h 57 »), comme la maquette ; la spec donne « 14 h 32 ».
+- Démo « supprimée » : effacée ou à la corbeille. Membre sans nom ni adresse (compte effacé) : « Ancien membre ».
+- Le filtre Membre accepte tout identifiant court (`u:` ou `k:` puis lettres, chiffres, tirets) ; le serveur
+  compare l'identifiant exact.
+
