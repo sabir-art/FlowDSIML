@@ -9,4 +9,7 @@ couper avant l'heure quand le nom était long (clé d'accès).
 - Vérifié par `e2e/journal-telechargements.e2e.cjs` (§ 9) : clé d'accès au nom long, chaque date sur la ligne du
   nom et dans la carte ; 21 vérifications en clair et en sombre.
 
+- Recette UX 4f77ab14 (P3) : la taille d'un fichier du serveur (« 2,4 Mo ») est alignée à droite sous la pastille
+  de format ; vérifié par le même e2e (écart nul entre les bords droits).
+
 Captures : `journal-390.png` (clair), `journal-390-sombre.png` (sombre).
