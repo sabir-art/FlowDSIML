@@ -24,3 +24,27 @@ Contrôle en plus : une copie de l'e2e a relevé le texte de la page à 0,3 s, 1
   Le visiteur ne voit jamais la page de connexion ni une page blanche, et une page saine devient interactive en moins d'une demi-seconde. Avec mouvement réduit, rien ne change : la bascule n'a pas d'animation.
 - **P3** : la scène perd environ 9 px de hauteur à la bascule (la copie fixe est mesurée autrement que la page vivante). Elle doit garder la hauteur de l'écran capturé.
 - **P3, à voir avec la bande** : après la bascule, l'aperçu de l'auteur ajoute la carte « Aucune zone cliquable sur cette page », car la copie fixe n'a pas de lien. Quand la bande r076 arrivera, elle passe en premier. La carte reste, puisque c'est vrai, mais son texte ne doit pas contredire la bande. Je recetterai les deux ensemble.
+
+---
+
+# Re-recette sur claude/dev-mvp 6601b940 : bande r076, r084, r080
+
+## r076 bande dans l'éditeur (04602bcc, 6601b940) : OK
+
+- `repli-connexion.e2e` : 16 ok en clair, 16 ok en sombre. La bande s'affiche pour A, B et D, jamais pour C et E ; elle est en `role=status`, sans violation axe.
+- Les textes de la bande et de « Pourquoi ? » sont ceux de la spec, mot pour mot, avec une espace fine avant « ? ».
+- **Place** : la bande est au-dessus du cadre du navigateur, sous la barre « Étape HTML », à la même largeur ; fond info doux et icône `circle-alert`. Sur une étape HTML, c'est cette barre qui tient lieu de « Aperçu avec » : c'est conforme.
+- Captures : `bande-pourquoi-clair.png`, `bande-sombre.png`, `cas-c-sans-bande-clair.png`.
+- **Carte « Aucune zone cliquable sur cette page »** (`apercu-carte-zone-clair.png`) : OK, elle ne contredit pas la bande. La copie fixe n'a ni lien ni script, donc « les visiteurs ne peuvent pas aller plus loin » est vrai, et « Ajouter une zone » est la bonne réponse. La bande vit dans l'éditeur, la carte dans l'aperçu : elles ne se recouvrent pas. Mon P3 précédent est levé.
+- Le P2 précédent (page de connexion visible 2,5 s dans le lecteur, montrer d'abord la copie fixe) reste ouvert ; le chef l'a redemandé au dev, à faire avant r093.
+
+## r084 « Démo HTML » (1a9ae068) : OK
+
+- App : la pastille de type (`ctype.tone.html`) et les entrées de création disent « Démo HTML ».
+- Extension : `tHtml` dit « Démo HTML », et l'extension passe en version 0.3.9.
+- « Démo guidée · n étapes » reste sur les cartes du Centre, qui couvrent aussi les démos par captures : accepté par le chef, et cohérent.
+
+## r080 textes de l'étape de saisie (f07477c3) : OK
+
+- La table de la recette est appliquée : champ nommé, « dans la recherche », « dans ce champ », la valeur cachée dite par son genre (mot de passe, adresse e-mail, numéro de téléphone, nom, adresse, date de naissance), sinon « Saisissez du texte », sans point final.
+- Tests unitaires de l'extension : 11 ok.
