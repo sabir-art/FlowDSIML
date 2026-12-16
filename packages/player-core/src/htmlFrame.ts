@@ -97,6 +97,8 @@ export type FromFrame =
   | { fd: 1; t: 'ready'; h: number }
   | { fd: 1; t: 'applied'; notFound: string[]; h: number }
   | { fd: 1; t: 'go'; step: string }
+  /** r076 : état de la page vivante (texte affiché, départ de son adresse sans action du visiteur). */
+  | { fd: 1; t: 'health'; away: boolean; text: string }
   /**
    * Clic hors d'une zone cliquable. ext : lien externe désactivé (« Ce lien mène hors de la démo. ») ;
    * empty : clic dans le vide (ni lien ni bouton de la page d'origine).
@@ -123,7 +125,8 @@ export type FromFrame =
    * lecteur affiche la page capturée de même adresse. L'adresse vient de la page : elle ne sert qu'à
    * choisir une étape, jamais à ouvrir quoi que ce soit.
    */
-  | { fd: 1; t: 'nav'; url: string }
+  /** auto : sans action du visiteur (redirection au chargement de la page vivante, r076). */
+  | { fd: 1; t: 'nav'; url: string; auto?: true }
   /** Sandbox v2 : changement de route d'une application à page unique (history virtuel). */
   | { fd: 1; t: 'route'; url: string }
   /** Sandbox v2 : réponses rejouées, non rejouées, écritures fictives (mesure de fidélité). */
@@ -165,9 +168,16 @@ export function parseFromFrame(data: unknown): FromFrame | null {
     case 'go':
       return typeof m.step === 'string' && STEP_RE.test(m.step) ? { fd: 1, t: 'go', step: m.step } : null;
     case 'nav':
+      return str(m.url, 2000) && /^https?:\/\//.test(m.url as string)
+        ? { fd: 1, t: 'nav', url: m.url as string, ...(m.auto === true ? { auto: true as const } : {}) }
+        : null;
     case 'route':
       return str(m.url, 2000) && /^https?:\/\//.test(m.url as string)
-        ? { fd: 1, t: m.t, url: m.url as string }
+        ? { fd: 1, t: 'route', url: m.url as string }
+        : null;
+    case 'health':
+      return typeof m.away === 'boolean' && str(m.text, 20000)
+        ? { fd: 1, t: 'health', away: m.away, text: m.text as string }
         : null;
     case 'live':
       return num(m.replayed) && num(m.unreplayed) && num(m.writes)

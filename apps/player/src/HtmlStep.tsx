@@ -7,6 +7,8 @@ import type { Rect, SandboxSettings, Step } from '@flowdsiml/manifest';
 import {
   FRAME_SANDBOX,
   buildLiveSrcdoc,
+  htmlText,
+  liveFailed,
   buildSrcdoc,
   mergeResponses,
   pageKey,
@@ -114,6 +116,15 @@ export function HtmlStep({
   const [reload, setReload] = useState(0);
   /** Page rejouée avec ses scripts (pas de « zone cliquable » à ajouter : la page réagit elle-même). */
   const [isLive, setIsLive] = useState(false);
+  const isLiveRef = useRef(false);
+  /**
+   * r076 : la page vivante n'a pas rendu l'écran capturé (page blanche, page de connexion : sa session n'est
+   * jamais publiée) ; la copie fixe la remplace, en silence pour le visiteur.
+   */
+  const [fellBack, setFellBack] = useState(false);
+  const fellBackRef = useRef(false);
+  /** Copie fixe de l'étape, lue une seule fois (repli, ou page sans enregistrement vivant). */
+  const fixedRef = useRef<Promise<string> | null>(null);
   // D16 : toute page qui a son enregistrement est vivante, démo guidée comprise
   const live = h.live ?? null;
   const liveKey = livePages.map((p) => `${p.id}:${p.url}`).join('|');
@@ -149,6 +160,29 @@ export function HtmlStep({
   /** Démo guidée : la page tient dans la scène des captures (taille donnée par la feuille de style). */
   const guided = !sandbox;
 
+  /** Copie fixe de l'étape (HTML), lue une seule fois par étape. */
+  const fixedHtml = useCallback(
+    () =>
+      (fixedRef.current ??= fetch(h.url).then((r) =>
+        r.ok ? r.text() : Promise.reject(new Error(String(r.status))),
+      )),
+    [h.url],
+  );
+  /** r076 : bascule sur la copie fixe (la page vivante n'a pas rendu l'écran capturé). */
+  const fallBack = useCallback(() => {
+    if (fellBackRef.current) return;
+    fellBackRef.current = true;
+    isLiveRef.current = false;
+    setIsLive(false);
+    setFellBack(true);
+    setReady(false);
+    setMiss(false);
+    void fixedHtml()
+      .then(buildSrcdoc)
+      .then((d) => setDoc(d))
+      .catch(() => setFailed(true));
+  }, [fixedHtml]);
+
   useEffect(() => {
     let alive = true;
     setDoc(null);
@@ -156,10 +190,11 @@ export function HtmlStep({
     setFailed(false);
     setZones(null);
     setMiss(false);
-    const inert = () =>
-      fetch(h.url)
-        .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-        .then(buildSrcdoc);
+    setFellBack(false);
+    fellBackRef.current = false;
+    isLiveRef.current = false;
+    fixedRef.current = null;
+    const inert = () => fixedHtml().then(buildSrcdoc);
     // Page vivante : rejouée avec ses scripts et les réponses de toute la démo ; sinon copie fixe
     const vivante = async () => {
       const list = (
@@ -187,7 +222,10 @@ export function HtmlStep({
     (live
       ? vivante()
           .then((d) => {
-            if (alive) setIsLive(true);
+            if (alive) {
+              setIsLive(true);
+              isLiveRef.current = true;
+            }
             return d;
           })
           .catch(inert)
@@ -289,14 +327,25 @@ export function HtmlStep({
       } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);
-      else if (m.t === 'nav') {
+      else if (m.t === 'health') {
+        // r076 : redirection sans action du visiteur, ou moins de la moitié des mots de la copie fixe
+        if (!isLiveRef.current || fellBackRef.current) return;
+        void fixedHtml()
+          .then((html) => {
+            if (isLiveRef.current && liveFailed(m, htmlText(html))) fallBack();
+          })
+          .catch(() => undefined);
+      } else if (m.t === 'nav') {
+        // r076 : la page est remplacée par sa copie fixe, sa redirection (vers la connexion) ne mène nulle part
+        if (fellBackRef.current) return;
         // Démo guidée : le parcours fait avancer, pas les liens de la page
         if (!sandbox) return;
         // Sandbox v2 : page capturée de même adresse ; elle-même : rechargée (stockage neuf)
         const id = navMap.current.get(pageKey(m.url));
         if (id === step.id) setReload((n) => n + 1);
         else if (id) onGo(id);
-        else if (sandbox?.unlinked !== 'none') {
+        // r076 : redirection au chargement vers une page non capturée (connexion) : pas de « Aucun lien »
+        else if (sandbox?.unlinked !== 'none' && !m.auto) {
           setToast(null);
           setMiss(true);
           window.clearTimeout(missTimer.current);
@@ -322,7 +371,7 @@ export function HtmlStep({
     }
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ops, sandbox, h.links, onGo, ht, onHit, toggleZones, step.id]);
+  }, [ops, sandbox, h.links, onGo, ht, onHit, toggleZones, step.id, fallBack, fixedHtml]);
 
   // EXT-02 §3.1 : cadres des zones, aux couleurs du thème du lecteur
   useEffect(() => {
@@ -372,6 +421,8 @@ export function HtmlStep({
       <div
         class={guided ? 'p-stage p-html-frame' : 'p-html-frame'}
         ref={box}
+        // r076 : copie fixe montrée à la place de la page vivante (repère des tests et de l'aperçu de l'éditeur)
+        data-fd-fixed={fellBack ? '' : undefined}
         style={
           guided
             ? { '--ratio': String(vw / vh) }

@@ -1,0 +1,128 @@
+/**
+ * r076 (retours du propriétaire du 16/12, ElevenLabs) : une page vivante qui demande une connexion. Sa session n'est
+ * jamais publiée : rejouée, l'application montre une page blanche ou sa page de connexion. Le lecteur montre alors la
+ * copie fixe, en silence. Banc local, données fictives, une démo d'une page par cas, aperçu de l'éditeur :
+ *  - A. session dans IndexedDB (comme Firebase) : base vide, redirection vers /sign-in → copie fixe ;
+ *  - B. jeton renouvelé par un POST (succès fictif {}) : page « Welcome back » → copie fixe ;
+ *  - C. témoin, session lue par un GET enregistré à la capture : la page vivante reste ;
+ *  - D. page blanche à la même adresse (le script s'arrête) : moins de la moitié des mots → copie fixe ;
+ *  - E. redirection au chargement qui garde l'écran (/app/developers → /app/developers/keys) : la page reste vivante,
+ *    sans « Aucun lien » (pas de fausse alerte).
+ * Usage : [THEME=dark] node e2e/repli-connexion.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { themedContext } = require('./_theme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
+const STEP = '0b5c1f0e-0000-4000-8000-0000000003f1';
+const U = 'https://app.exemple.test';
+
+const ok = (c, l, extra) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}${!c && extra !== undefined ? ` ${JSON.stringify(extra)}` : ''}`);
+  if (!c) process.exitCode = 1;
+};
+
+/** Copie fixe : l'écran tel que l'auteur, connecté, l'a capturé. */
+const FIXED =
+  '<!doctype html><html><body><h1>Orbit</h1><p>Clés API du projet, serveurs MCP connectés, journal des appels de la semaine et quotas restants pour toute l’équipe.</p></body></html>';
+const RENDER = `const root = document.getElementById('root');
+const login = () => { history.replaceState(null, '', '/sign-in'); root.innerHTML = '<h1>Welcome back</h1><button>Sign in with Google</button>'; };
+const home = (u) => { root.innerHTML = '<h1>Orbit</h1><p>Bonjour ' + u + '. Clés API du projet, serveurs MCP connectés, journal des appels de la semaine et quotas restants pour toute l’équipe.</p>'; };`;
+const CASES = {
+  A: `${RENDER}
+const r = indexedDB.open('firebaseLocalStorageDb', 1);
+r.onupgradeneeded = () => r.result.createObjectStore('firebaseLocalStorage', { keyPath: 'fbase_key' });
+r.onsuccess = () => { const g = r.result.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll();
+  g.onsuccess = () => (g.result.length ? home('Alex') : login()); };`,
+  B: `${RENDER}
+(async () => { const t = localStorage.getItem('refresh');
+  const res = await (await fetch('https://securetoken.exemple.test/v1/token', { method: 'POST', body: 'refresh_token=' + t })).json();
+  res.id_token ? home(res.user) : root.innerHTML = '<h1>Welcome back</h1><p>Sign in to continue</p>'; })();`,
+  C: `${RENDER}
+fetch('${U}/api/user').then((r) => r.json()).then((u) => (u.name ? home(u.name) : login()));`,
+  D: `${RENDER}
+window.__app.start();`,
+  E: `${RENDER}
+history.replaceState(null, '', '/app/developers/keys'); home('Alex');`,
+};
+
+function prepare(state, code) {
+  const ws = state.tables.workspaces[0].id;
+  const base = state.tables.steps.find((s) => s.demo_id === DEMO);
+  const demo = state.tables.demos.find((d) => d.id === DEMO);
+  demo.kind = 'sandbox';
+  demo.sandbox = { start: STEP, autoLink: true, unlinked: 'toast', guide: false, keyPages: [] };
+  const path = `${ws}/${DEMO}/${STEP}.html`;
+  const live = `${ws}/${DEMO}/${STEP}.json`;
+  state.htmlPages = { [path]: FIXED };
+  state.livePages = {
+    [live]: {
+      url: `${U}/app/developers`,
+      html: '<!doctype html><html><body><div id="root"></div><script data-fd-script="s1"></script></body></html>',
+      scripts: [{ id: 's1', keep: true, category: 'page', source: 'page', code }],
+      responses: [{ url: `${U}/api/user`, status: 200, type: 'application/json', body: '{"name":"Alex"}' }],
+    },
+  };
+  state.tables.steps = state.tables.steps.filter((s) => s.demo_id !== DEMO);
+  state.tables.steps.push({
+    ...base,
+    id: STEP,
+    position: 0,
+    kind: 'html',
+    title: 'Developers',
+    image_path: null,
+    html_path: path,
+    html_live_path: live,
+    html_ops: [],
+    html_meta: {
+      title: 'Developers',
+      url: `${U}/app/developers`,
+      viewport: { w: 1280, h: 720 },
+      links: [],
+      live: { scripts: [{ id: 's1', source: 'page', category: 'page', keep: true }], responses: 1 },
+    },
+  });
+}
+
+(async () => {
+  const b = await chromium.launch();
+  for (const [k, code] of Object.entries(CASES)) {
+    const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+    const p = await ctx.newPage();
+    const state = seed();
+    prepare(state, code);
+    await install(p, state);
+    await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await p.frameLocator('.html-stage iframe').locator('h1').waitFor();
+    await p.getByRole('radio', { name: 'Aperçu' }).click();
+    const player = p.frameLocator('iframe.preview-frame');
+    const page = player.frameLocator('.p-html-frame iframe');
+    await player.locator('.p-html-frame').waitFor({ timeout: 15000 });
+    // Mesure de la page vivante à 2,5 s, puis copie fixe éventuelle
+    await p.waitForTimeout(4500);
+    const fixed = (await player.locator('.p-html-frame[data-fd-fixed]').count()) === 1;
+    const text = await page
+      .locator('body')
+      .innerText({ timeout: 5000 })
+      .catch(() => '');
+    const flat = text.replace(/\s+/g, ' ').trim();
+    if (k === 'C' || k === 'E')
+      ok(
+        !fixed &&
+          /Bonjour Alex/.test(flat) &&
+          (await player.getByText('Aucun lien à cet endroit', { exact: false }).count()) === 0,
+        `${k} : ${k === 'C' ? 'session lue par un GET enregistré' : 'redirection qui garde l’écran'}, la page vivante reste (« ${flat.slice(0, 40)} »)`,
+      );
+    else
+      ok(
+        fixed && /^Orbit Clés API/.test(flat) && !/Welcome back|Bonjour/.test(flat),
+        `${k} : copie fixe montrée à la place de la page ${k === 'D' ? 'blanche' : 'de connexion'} (« ${flat.slice(0, 40)} »)`,
+      );
+    await ctx.close();
+  }
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

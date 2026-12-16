@@ -202,7 +202,46 @@ describe('LIVE_SHIM : stockage, cookies et navigation propres à la visite', () 
     localStorage.clear();
     expect(localStorage.getItem('k')).toBeNull();
     expect(sessionStorage.getItem('k')).toBeNull();
-    expect(window.indexedDB).toBeUndefined();
+  });
+
+  it('r076 : indexedDB en mémoire, vide à la visite (aucune session restituée)', async () => {
+    const idb = window.indexedDB;
+    expect(await idb.databases()).toEqual([]);
+    const ev = <T>(r: IDBRequest<T>) =>
+      new Promise<T>((ok, ko) => {
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => ko(r.error);
+      });
+    const open = idb.open('firebaseLocalStorageDb', 1);
+    let upgraded = 0;
+    open.onupgradeneeded = (e) => {
+      upgraded = (e as IDBVersionChangeEvent).newVersion ?? 0;
+      open.result.createObjectStore('firebaseLocalStorage', { keyPath: 'fbase_key' });
+    };
+    const db = await ev(open);
+    expect(upgraded).toBe(1);
+    // Base vide : la session de l'auteur n'est jamais là
+    const store = () =>
+      db.transaction('firebaseLocalStorage', 'readwrite').objectStore('firebaseLocalStorage');
+    expect(await ev(store().getAll())).toEqual([]);
+    await ev(store().put({ fbase_key: 'k1', value: { a: 1 } }));
+    expect(await ev(store().get('k1'))).toEqual({ fbase_key: 'k1', value: { a: 1 } });
+    expect(await ev(store().count())).toBe(1);
+    const tx = db.transaction('firebaseLocalStorage', 'readonly');
+    const keys: unknown[] = [];
+    await new Promise<void>((done) => {
+      const c = tx.objectStore('firebaseLocalStorage').openCursor();
+      c.onsuccess = () => {
+        if (c.result) {
+          keys.push(c.result.key);
+          c.result.continue();
+        } else done();
+      };
+    });
+    expect(keys).toEqual(['k1']);
+    await new Promise((done) => (tx.oncomplete = done));
+    await ev(store().delete('k1'));
+    expect(await ev(store().getAll())).toEqual([]);
   });
 
   it('document.cookie : bocal en mémoire (attributs ignorés)', () => {
