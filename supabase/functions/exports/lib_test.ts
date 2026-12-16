@@ -159,6 +159,24 @@ Deno.test('sans les captures : aucune image lue ; étape vidéo : pas de vignett
   assertEquals(read, ['assets/s1.webp']);
 });
 
+Deno.test('chemin hors du dossier de la démo : jamais lu, étape sans capture (dette du 16/12)', async () => {
+  const read: string[] = [];
+  const { deps } = fake({
+    manifest: manifest([
+      { ...imageStep('s1', 'Menu'), image: { url: '../autre-demo/secret.webp', width: 1000, height: 600 } },
+      { ...imageStep('s2', 'Fiche'), image: { url: '/abs/secret.webp', width: 1000, height: 600 } },
+      imageStep('s3', 'Valider'),
+    ]),
+    asset: (p) => {
+      read.push(p);
+      return new Uint8Array([1]);
+    },
+  });
+  const r = await exportHtml(body(), deps);
+  assertEquals(r.status, 200);
+  assertEquals(read, ['assets/s3.webp']);
+});
+
 Deno.test('trop lourd ou capture illisible : refus, ligne en « Échec », aucun fichier', async () => {
   const big = fake({ asset: () => new Uint8Array(MAX_IMAGES_BYTES + 1) });
   const r1 = await exportHtml(body(), big.deps);

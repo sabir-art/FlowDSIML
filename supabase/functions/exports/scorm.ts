@@ -14,7 +14,10 @@ import {
   ZipPassThrough,
 } from '../_shared/exports/exports.gen.js';
 import { css as offlineCss, js as offlineJs } from '../_shared/exports/offline.gen.js';
-import { attachment, jsonResult, refusal, UUID, type Deps, type Result } from './lib.ts';
+import { attachment, jsonResult, refusal, safePath, UUID, type Deps, type Result } from './lib.ts';
+
+// Contrôle des chemins, partagé avec la version accessible (lib.ts)
+export { safePath };
 
 // ===== Contrat =====
 
@@ -43,18 +46,6 @@ export function readScormOptions(v: unknown): ScormOptions | null {
 }
 
 // ===== Fichiers de la version publiée =====
-
-/** Chemin relatif sûr dans le dossier de la démo : ni adresse, ni « .. », ni chemin absolu. */
-export function safePath(p: string): boolean {
-  return (
-    p.length > 0 &&
-    p.length <= 300 &&
-    !/^(https?:|data:|blob:)/.test(p) &&
-    !p.startsWith('/') &&
-    !p.includes('\\') &&
-    !p.split('/').some((s) => s === '..' || s === '.' || s === '')
-  );
-}
 
 /** Capture lisible : non vide et de type PNG, JPEG, GIF ou WebP d'après ses premiers octets. */
 export function isImage(b: Uint8Array): boolean {
