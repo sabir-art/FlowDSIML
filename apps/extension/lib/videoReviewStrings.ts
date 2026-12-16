@@ -63,7 +63,8 @@ const fr = {
   send: 'Envoyer',
 };
 
-const en: typeof fr = {
+/** Anglais inutilisé (D22), mis de côté dans archive/ au commit suivant. */
+export const en: typeof fr = {
   title: 'Check the video',
   introNone: 'No personal data was spotted. Watch the video: you can mask anything missed before sending.',
   intro_one:
@@ -126,6 +127,5 @@ const en: typeof fr = {
   send: 'Send',
 };
 
-export const vr: typeof fr = (globalThis.navigator?.language ?? 'fr').toLowerCase().startsWith('en')
-  ? en
-  : fr;
+// D5 et D22 (16/12) : l'extension est en français seul, quelle que soit la langue du navigateur.
+export const vr: typeof fr = fr;

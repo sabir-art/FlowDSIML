@@ -195,7 +195,8 @@ const fr = {
   openDemo: 'Ouvrir la démo',
 };
 
-const en: typeof fr = {
+/** Anglais inutilisé (D22), mis de côté dans archive/ au commit suivant. */
+export const en: typeof fr = {
   title: 'Check before sending',
   intro:
     'Your demo is a fixed copy of the pages, and navigation is replayed from your clicks. Here is what TutoClick did not copy or has protected. You have nothing to do, unless you want to keep an item.',
@@ -389,9 +390,8 @@ const en: typeof fr = {
 };
 
 export type VerifyStrings = typeof fr;
-export const vs: VerifyStrings = (globalThis.navigator?.language ?? 'fr').toLowerCase().startsWith('en')
-  ? en
-  : fr;
+// D5 et D22 (16/12) : l'extension est en français seul, quelle que soit la langue du navigateur.
+export const vs: VerifyStrings = fr;
 
 /** Remplace {{clé}} par sa valeur. */
 export const fmt = (t: string, v: Record<string, string | number> = {}) =>

@@ -28,7 +28,8 @@ async function draftStep(id: string, n: number, tabId: number, msg: ClickPayload
   const tell = (text: string | null) =>
     browser.tabs.sendMessage(tabId, { type: 'fd:draft', n, text }).catch(() => undefined);
   try {
-    const lang = (navigator.language || 'fr').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'fr';
+    // D5 et D22 : textes proposés en français, quelle que soit la langue du navigateur
+    const lang = 'fr';
     const call = supabase.functions.invoke('ai', {
       body: {
         ws,

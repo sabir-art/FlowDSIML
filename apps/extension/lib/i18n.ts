@@ -1,12 +1,10 @@
-/** Chaînes de l'extension (formulations de docs/ux/i18n, clés extension.*). FR par défaut. */
-import { en } from './enStrings';
+/** Chaînes de l'extension (formulations de docs/ux/i18n, clés extension.*). D5 et D22 (16/12) : l'extension est en français seul, quelle que soit la langue du navigateur. */
 import { fr } from './frStrings';
 
 export type Strings = typeof fr;
-export const strings: Strings = (globalThis.navigator?.language ?? 'fr').toLowerCase().startsWith('en')
-  ? en
-  : fr;
-export const lang = strings === en ? 'en' : 'fr';
+export const strings: Strings = fr;
+/** Langue de l'interface : toujours le français (le type garde 'en' pour les fonctions communes à deux langues). */
+export const lang: 'fr' | 'en' = 'fr';
 
 export function stepsCaptured(n: number): string {
   // En français, 0 s'accorde au singulier (« 0 étape capturée ») ; en anglais, au pluriel
