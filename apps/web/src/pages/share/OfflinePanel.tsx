@@ -10,6 +10,7 @@ import {
   estimateOfflineSize,
   type OfflineBuild,
 } from './offlinePackage';
+import { refusalText } from '../export/exportTicket';
 
 type Job =
   | { status: 'idle' }
@@ -182,7 +183,10 @@ export function OfflinePanel({
                 ? t('distribute.offline.errSize')
                 : job.error.code === 'UNPUBLISHED'
                   ? t('distribute.offline.errUnpublished')
-                  : t('distribute.offline.errServer')}
+                  : job.error.refusal
+                    ? // L27 (a) : refus du ticket, même phrase que dans la fenêtre d'export
+                      refusalText(t, job.error.refusal)
+                    : t('distribute.offline.errServer')}
           </span>
         </div>
       )}

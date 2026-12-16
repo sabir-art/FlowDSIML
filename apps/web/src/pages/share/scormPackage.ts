@@ -7,7 +7,7 @@ import { zipSync, strToU8, type Zippable } from 'fflate';
 import { parseManifest } from '@flowdsiml/manifest';
 import { demoForPackage, signedPublishedUrls, versionNumber } from './api';
 import { SUPABASE_URL } from '../../lib/env';
-import { exportFailed, exportTicket } from '../export/exportTicket';
+import { ExportRefused, exportFailed, exportTicket } from '../export/exportTicket';
 import {
   imsManifest,
   indexHtml,
@@ -33,9 +33,11 @@ export const MAX_PACKAGE_BYTES = 500 * 1024 * 1024;
 /** Échec de génération, avec la cause affichée (capture illisible : numéro d'étape). */
 export class ScormBuildError extends Error {
   constructor(
-    readonly code: 'UNPUBLISHED' | 'IMAGE' | 'TOO_BIG' | 'SERVER',
+    readonly code: 'UNPUBLISHED' | 'IMAGE' | 'TOO_BIG' | 'SERVER' | 'REFUSED',
     /** Capture illisible : numéro de l'étape (à partir de 1) et identifiant (lien vers l'éditeur). */
     readonly step: { n: number; id: string } | null = null,
+    /** L27 (a) : refus du ticket par le serveur (règle, plafond, cause inconnue). */
+    readonly refusal: ExportRefused | null = null,
   ) {
     super(code);
   }
@@ -59,9 +61,10 @@ export async function buildScormPackage(
   signal?: AbortSignal,
 ): Promise<ScormBuild> {
   const ticket = await exportTicket(demoId, 'scorm').catch((e: unknown) => {
-    throw new ScormBuildError(
-      e instanceof Error && /NOT_PUBLISHED/.test(e.message) ? 'UNPUBLISHED' : 'SERVER',
-    );
+    if (!(e instanceof ExportRefused)) throw new ScormBuildError('SERVER');
+    throw /NOT_PUBLISHED/.test(e.message)
+      ? new ScormBuildError('UNPUBLISHED')
+      : new ScormBuildError('REFUSED', null, e);
   });
   try {
     return await buildScormPackageNow(demoId, opts, onProgress, signal);
