@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import i18next, { type TFunction } from 'i18next';
 import fr from '../locales/fr.json';
-import en from '../locales/en.json';
 import { declineNote, declineOf, noteTitleKey, type Decline } from './agentNotes';
 import { pickOf, seenLabels, targetCase } from './agentTargetReply';
 import { targetQuestionText, placeText } from './AgentTargetQuestion';
 
-/** Vrai i18next (pluriels compris), sans échappement, comme l'app. */
-async function tFor(lng: 'fr' | 'en'): Promise<TFunction> {
+/** Vrai i18next (pluriels compris), sans échappement, comme l'app. D22 : l'anglais de l'app est figé hors de l'app (archive/locales) ; seul le français est contrôlé. */
+async function tFor(lng: 'fr'): Promise<TFunction> {
   const i = i18next.createInstance();
   await i.init({
     lng,
-    resources: { fr: { translation: fr }, en: { translation: en } },
+    resources: { fr: { translation: fr } },
     interpolation: { escapeValue: false },
   });
   return i.t;
@@ -67,14 +66,10 @@ describe('AGENT-01 (b) : élément introuvable', () => {
     expect(sp(notFoundText(t, stepWith(base), 'Aide'))).toBe(
       'Je ne trouve pas « Aide » sur cette capture. Les éléments que je vois : Nouvelle opportunité, Exporter, Factures, Modifier, Paramètres.',
     );
-    const tEn = await tFor('en');
-    expect(notFoundText(tEn, stepWith(base), 'Help')).toBe(
-      'I can’t find “Help” on this capture. The elements I can see: Nouvelle opportunité, Exporter, Factures, Modifier, Paramètres.',
-    );
   });
 
   it('élément flouté ou avec une donnée personnelle : réponse identique, au caractère près, à un élément absent', async () => {
-    for (const lng of ['fr', 'en'] as const) {
+    for (const lng of ['fr'] as const) {
       const t = await tFor(lng);
       const absent = notFoundText(t, stepWith(base), 'Jean Martin');
       // Le même élément, présent mais sous un flou ajouté dans l'éditeur
@@ -138,8 +133,6 @@ describe('AGENT-01 (b) : plusieurs éléments, « Lequel ? »', () => {
       'Modifier · au milieu à droite',
       'Modifier · au milieu à gauche',
     ]);
-    const tEn = await tFor('en');
-    expect(targetQuestionText(tEn, pick)).toBe('There are 2 “Modifier” buttons on this capture. Which one?');
   });
 
   it('4 homonymes : « Précisez où il se trouve sur l’écran. », sans choix ; rôles mêlés : « éléments »', async () => {

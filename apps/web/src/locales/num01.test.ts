@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import fr from './fr.json';
-import en from './en.json';
 
 /**
  * NUM-01 (décision du chef, recette UX « num-01-partout ») : un nombre (ou une valeur {{x}}) et son unité
@@ -41,13 +40,10 @@ function sources(dir: string): string[] {
 }
 
 describe('NUM-01 : nombre et unité insécables', () => {
-  for (const [lang, res] of [
-    ['fr', fr],
-    ['en', en],
-  ] as const)
-    it(`${lang} : aucune espace ordinaire entre un nombre et son unité`, () => {
-      expect(offenders(res, UNIT)).toEqual([]);
-    });
+  // D22 : l'anglais de l'app est figé hors de l'app (archive/locales) ; seul le français est contrôlé
+  it('fr : aucune espace ordinaire entre un nombre et son unité', () => {
+    expect(offenders(fr, UNIT)).toEqual([]);
+  });
   it('fr : « sur » suivi d’un nombre ou d’une valeur, toujours insécable', () => {
     expect(offenders(fr, SUR)).toEqual([]);
   });

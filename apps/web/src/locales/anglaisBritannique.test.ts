@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import en from './en.json';
 
 /**
  * Anglais britannique (décision du chef, aligné sur en.json et l'aide EN) : aucune forme américaine dans les
@@ -11,6 +10,14 @@ import en from './en.json';
  */
 const FORBIDDEN =
   /\b(?:\w+(?:ize|izes|ized|izing|izer|izers|ization|izations)|\w*colors?\w*|\w*centers?|catalogs?|\w*organizations?)\b/giu;
+
+/**
+ * D22 (16/12) : l'anglais de l'app est mis de côté, figé hors de l'app (archive/locales/en.json). Il reste contrôlé
+ * ici pour être propre si on le reprend un jour.
+ */
+const en = JSON.parse(readFileSync(resolve(__dirname, '../../../../archive/locales/en.json'), 'utf8')) as {
+  errors: { listLocale: string };
+};
 
 /** Mots en -ize qui sont aussi britanniques (size, prize…), et non des formes américaines. */
 const SAME_IN_BRITISH = new Set([

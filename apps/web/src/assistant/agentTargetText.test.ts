@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TFunction } from 'i18next';
 import fr from '../locales/fr.json';
-import en from '../locales/en.json';
 import { whereOf } from './agentHotspotTarget';
 import { spotAlt, targetText, whereText } from './agentTargetText';
 
@@ -28,13 +27,7 @@ describe('AGENT-01 (b) : textes de l’élément visé', () => {
     expect(whereText(t, 'top|right')).toBe('En haut à droite de l’écran');
     expect(whereText(t, 'middle|center')).toBe('Au centre de l’écran');
   });
-  it('anglais : “On: button “Export””, “At the top right of the screen”', () => {
-    const t = tOf(en);
-    expect(targetText(t, '|el|button|Export')).toBe('On: button “Export”');
-    expect(targetText(t, '|el|combobox|Plan')).toBe('On: drop-down “Plan”');
-    expect(whereText(t, 'top|right')).toBe('At the top right of the screen');
-    expect(whereText(t, 'middle|center')).toBe('In the centre of the screen');
-  });
+  // D22 : l'anglais de l'app est figé hors de l'app (archive/locales) ; seul le français est contrôlé.
   it('alt de la vignette : la cible entière, position en minuscule', () => {
     expect(sp(spotAlt(tOf(fr), 3, '|el|button|Exporter', 'top|right'))).toBe(
       'Étape 3, bulle posée sur le bouton « Exporter », en haut à droite de l’écran',
@@ -44,9 +37,6 @@ describe('AGENT-01 (b) : textes de l’élément visé', () => {
     );
     expect(sp(spotAlt(tOf(fr), 1, '|clicked', 'bottom|left'))).toBe(
       'Étape 1, bulle posée sur l’élément cliqué à la capture, en bas à gauche de l’écran',
-    );
-    expect(spotAlt(tOf(en), 3, '|el|button|Export', 'top|right')).toBe(
-      'Step 3, bubble placed on the “Export” button, at the top right of the screen',
     );
   });
 });
