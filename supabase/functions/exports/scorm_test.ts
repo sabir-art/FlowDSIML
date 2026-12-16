@@ -148,9 +148,15 @@ Deno.test(
     assertStringIncludes(t('imsmanifest.xml'), 'assets/s1.webp');
     assertEquals(files['assets/s1.webp'], WEBP);
     assertEquals(files['voices/s2.webm'], VOICE);
-    // Taille annoncée (avant compression) et taille réelle notée à la fin du flux
-    assert(Number(r.headers['x-export-size']) > 0);
-    assertEquals(r.headers['x-export-images'], '2');
+    // Captures d'abord (avancement de l'app), lecteur et textes à la fin ; taille réelle notée à la fin du flux
+    assertEquals(
+      [r.headers['x-export-images'], r.headers['x-export-images-size']],
+      ['2', String(2 * WEBP.length)],
+    );
+    const order = [
+      ...new TextDecoder('latin1').decode(bytes).matchAll(/(assets\/s\d\.webp|tutoclick\.js)/g),
+    ].map((x) => x[1]);
+    assertEquals(order.slice(0, 3), ['assets/s1.webp', 'assets/s2.webp', 'tutoclick.js']);
     assertEquals(calls.done, [['log-1', bytes.length]]);
     assertEquals(calls.failed, []);
   },
