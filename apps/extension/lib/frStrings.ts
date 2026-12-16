@@ -322,6 +322,11 @@ export const fr = {
   htmlPagesOne: '{{n}} page',
   htmlPages: '{{n}} pages',
   htmlCapturing: 'Capture de la page…',
+  // r077 (spec ext-038-retours) : bulle affichée tant que la page se capture, puis « Prête »
+  htmlAdding: 'Ajout de la page…',
+  htmlWait: 'Attendez la fin avant de cliquer, saisir ou changer de page.',
+  htmlReady: 'Prête',
+  htmlReadyHint: 'Cliquez, saisissez ou changez de page.',
   htmlCaptured: 'Page capturée',
   htmlTooBig: 'Page trop lourde (plus de 10\u00a0Mo)\u202f: non capturée.',
   htmlFailed: 'La capture de cette page a échoué.',

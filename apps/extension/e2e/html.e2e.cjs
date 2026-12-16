@@ -102,6 +102,43 @@ const WS = '11111111-1111-1111-1111-111111111111';
     return false;
   };
   ok(await waitSteps(1), 'page de départ capturée au démarrage');
+  // r077 : la première page finie, la bulle dit « Prête » (coche), et « Ajouter cette page » redevient disponible
+  const toastOf = () =>
+    page.evaluate(() => {
+      const r = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot).shadowRoot;
+      const t = r.querySelector('.toast');
+      return {
+        shown: !t.hidden,
+        role: t.getAttribute('role'),
+        title: t.querySelector('b')?.textContent ?? t.textContent,
+        hint: t.querySelector('small')?.textContent ?? '',
+        icon: t.querySelector('.xtl')?.className ?? '',
+        add: r.querySelector('.cap').getAttribute('aria-disabled'),
+        dot: getComputedStyle(r.querySelector('.dot')).backgroundColor,
+        card: !r.querySelector('.card').hidden,
+      };
+    });
+  await page
+    .waitForFunction(
+      () =>
+        [...document.querySelectorAll('[data-fd-ui]')]
+          .find((e) => e.shadowRoot)
+          ?.shadowRoot.querySelector('.toast b')?.textContent === 'Prête',
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
+  const ready = await toastOf();
+  ok(
+    ready.shown &&
+      ready.role === 'status' &&
+      ready.title === 'Prête' &&
+      ready.hint === 'Cliquez, saisissez ou changez de page.' &&
+      /xok2/.test(ready.icon) &&
+      ready.add === null &&
+      !ready.card,
+    `r077 : première page finie, bulle « Prête » avec une coche (${JSON.stringify(ready)})`,
+  );
   const bar = await page.evaluate(() => {
     const host = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot);
     return {
@@ -175,11 +212,49 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await page.waitForTimeout(700);
   // Application à page unique : « Capturer cette page »
   await page.waitForTimeout(300);
-  await page.evaluate(() => {
-    const host = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot);
-    host.shadowRoot.querySelector('.cap').click();
+  // r077 : dès le clic sur « Ajouter cette page », la bulle « Ajout de la page… » reste tant que la page se copie
+  const adding = await page.evaluate(() => {
+    const r = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot).shadowRoot;
+    r.querySelector('.cap').click();
+    const t = r.querySelector('.toast');
+    return {
+      shown: !t.hidden,
+      role: t.getAttribute('role'),
+      title: t.querySelector('b')?.textContent,
+      hint: t.querySelector('small')?.textContent,
+      icon: t.querySelector('.xtl')?.className,
+      add: r.querySelector('.cap').getAttribute('aria-disabled'),
+      dot: getComputedStyle(r.querySelector('.dot')).backgroundColor,
+    };
   });
+  ok(
+    adding.shown &&
+      adding.role === 'status' &&
+      adding.title === 'Ajout de la page…' &&
+      adding.hint === 'Attendez la fin avant de cliquer, saisir ou changer de page.' &&
+      /xbusy2/.test(adding.icon) &&
+      adding.add === 'true' &&
+      adding.dot === 'rgb(199, 119, 0)',
+    `r077 : « Ajout de la page… », « Ajouter cette page » indisponible, point orange (${JSON.stringify(adding)})`,
+  );
+  await page.waitForTimeout(300);
+  const still = await toastOf();
+  ok(
+    still.shown && still.title === 'Ajout de la page…',
+    `r077 : la bulle reste affichée pendant la copie, au moins 600 ms (${still.title})`,
+  );
   ok(await waitSteps(3), '« Capturer cette page »');
+  // La copie finie, la carte « Étape 3 capturée » prend la place de la bulle
+  await page
+    .waitForFunction(
+      () => {
+        const r = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot)?.shadowRoot;
+        return r && !r.querySelector('.card').hidden;
+      },
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
   // L60 §2 : carte « Étape 3 capturée » ; « Annuler » retire la page, puis on la reprend
   const hcard = await page.evaluate(() => {
     const c = [...document.querySelectorAll('[data-fd-ui]')]
