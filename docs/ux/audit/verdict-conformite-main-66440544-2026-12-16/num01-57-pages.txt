@@ -1,0 +1,5 @@
+ÉCART Accessibilité (page légale)
+    « Audit automatique (axe-core) : règles WCAG 2.0, 2.1 et 2.2 de niveaux  » (sur 9)
+    « Contrôles du clavier et du focus, automatisés (77 vérifications) : lie » (0 %)
+PAGES 57, avec écart 1
+FIN
