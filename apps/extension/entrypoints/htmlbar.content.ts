@@ -284,6 +284,11 @@ export default defineContentScript({
       const t = e.target as Element | null;
       if (!t || t.closest('[data-fd-ui]') || e.composedPath().includes(host) || ui.paused) return;
       const field = textField(t);
+      // Un clic ailleurs (« Envoyer », un résultat de recherche) l'emporte sur la saisie qui le précède
+      if (field !== typingIn) {
+        clearTimeout(typing);
+        typingIn = null;
+      }
       const el =
         field ??
         t.closest(
@@ -318,6 +323,7 @@ export default defineContentScript({
 
     // r080 : texte tapé dans un champ : étape de saisie (« Saisissez « song » »), relevée après une courte pause
     let typing = 0;
+    let typingIn: HTMLElement | null = null;
     function onInput(e: Event) {
       const t = e.target as Element | null;
       if (
@@ -331,19 +337,23 @@ export default defineContentScript({
       const f = textField(t);
       if (!f) return;
       clearTimeout(typing);
+      typingIn = f;
+      // Lu à la frappe : un envoi de formulaire peut remplacer la page (et le champ) avant la fin de la pause
+      const r = f.getBoundingClientRect();
+      const box = { left: r.left, top: r.top, width: r.width, height: r.height };
+      const msg = {
+        type: 'fd:html-click' as const,
+        sel: stableSelector(f),
+        label: fieldName(f),
+        typed: typedValue(f),
+        rect: hotspotRect({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, box, {
+          width: innerWidth,
+          height: innerHeight,
+        }),
+      };
       typing = window.setTimeout(() => {
-        const r = f.getBoundingClientRect();
-        const box = { left: r.left, top: r.top, width: r.width, height: r.height };
-        void send({
-          type: 'fd:html-click',
-          sel: stableSelector(f),
-          label: fieldName(f),
-          typed: typedValue(f),
-          rect: hotspotRect({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, box, {
-            width: innerWidth,
-            height: innerHeight,
-          }),
-        });
+        typingIn = null;
+        void send(msg);
       }, 400);
     }
     document.addEventListener('input', onInput, true);

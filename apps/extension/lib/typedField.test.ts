@@ -34,6 +34,11 @@ describe('r080 : saisie dans un champ', () => {
     const m = field('<input data-t type="email" autocomplete="email">') as HTMLInputElement;
     m.value = 'camille.durand@acme.example';
     expect(typedValue(m)).toBe('');
+    // Banc « formulaire » : champ dans son libellé « Nom »
+    const n = field('<form><label>Nom <input data-t name="nom" id="nom"></label></form>') as HTMLInputElement;
+    n.value = 'Camille Durand';
+    expect(fieldName(n)).toBe('Nom');
+    expect(typedValue(n)).toBe('');
     const q = field('<input data-t type="search">') as HTMLInputElement;
     q.value = 'camille.durand@acme.example';
     expect(typedValue(q)).toBe('');
