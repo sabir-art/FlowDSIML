@@ -16,12 +16,12 @@ const fr = {
   sumProtected: 'Protégés',
   sumKept: 'Gardés par vous',
   note_one:
-    '1 script n’est pas copié ({{page}} de la page, {{track}} de suivi) : la démo n’en a pas besoin, la navigation est rejouée à partir de vos clics.',
+    '1 script n’est pas copié ({{page}} de la page, {{track}} de suivi)\u00a0: la démo n’en a pas besoin, la navigation est rejouée à partir de vos clics.',
   note_other:
-    '{{n}} scripts ne sont pas copiés ({{page}} de la page, {{track}} de suivi) : la démo n’en a pas besoin, la navigation est rejouée à partir de vos clics.',
+    '{{n}} scripts ne sont pas copiés ({{page}} de la page, {{track}} de suivi)\u00a0: la démo n’en a pas besoin, la navigation est rejouée à partir de vos clics.',
   // Suivi UX du lot B : les éléments ajoutés par un script sont nommés à part, pas comptés comme scripts
   noteMix:
-    '{{scripts}} et {{elements}} ne sont pas copiés ({{page}} de la page, {{track}} de suivi) : la démo n’en a pas besoin, la navigation est rejouée à partir de vos clics.',
+    '{{scripts}} et {{elements}} ne sont pas copiés ({{page}} de la page, {{track}} de suivi)\u00a0: la démo n’en a pas besoin, la navigation est rejouée à partir de vos clics.',
   noteScripts_one: '1 script',
   noteScripts_other: '{{n}} scripts',
   noteElements_one: '1 élément ajouté par un script',
@@ -33,10 +33,10 @@ const fr = {
     responsesN_one: '1 réponse lue par la page, données personnelles remplacées',
     responsesN_other: '{{n}} réponses lues par la page, données personnelles remplacées',
     responsesWhy:
-      'Les données que la page a lues pendant la capture sont rejouées dans la démo, avec les mêmes valeurs fictives que la copie. Rien n’est envoyé au site d’origine : une écriture reçoit un succès fictif.',
+      'Les données que la page a lues pendant la capture sont rejouées dans la démo, avec les mêmes valeurs fictives que la copie. Rien n’est envoyé au site d’origine\u00a0: une écriture reçoit un succès fictif.',
     // D16 (spec sandbox-vivant-verification, introLive) : démo guidée et Sandbox
     intro:
-      'Votre démo rejoue les pages avec leurs scripts et les données qu’elles ont lues : menus, onglets et formulaires réagissent comme sur le site. Ce que la page envoie au site ne part pas : elle reçoit un succès fictif. Voici ce que TutoClick a protégé. Vous n’avez rien à faire, sauf si vous voulez garder une donnée.',
+      'Votre démo rejoue les pages avec leurs scripts et les données qu’elles ont lues\u00a0: menus, onglets et formulaires réagissent comme sur le site. Ce que la page envoie au site ne part pas\u00a0: elle reçoit un succès fictif. Voici ce que TutoClick a protégé. Vous n’avez rien à faire, sauf si vous voulez garder une donnée.',
     sumPlayed: 'Scripts rejoués',
     sumReplaced: 'Données remplacées',
     responsesState: 'Rejouées dans la démo, avec des valeurs fictives',
@@ -46,17 +46,17 @@ const fr = {
     dataReplaced_other: '{{n}} données remplacées',
     noData: 'aucune donnée personnelle',
     piiState: 'Dans les pages et les réponses du site',
-    formsState: 'Envoi simulé : succès fictif, rien ne part vers le site',
+    formsState: 'Envoi simulé\u00a0: succès fictif, rien ne part vers le site',
     simulated: 'Simulé',
     whyForms:
-      'Les formulaires réagissent comme sur le site, mais rien ne part : la page reçoit un succès fictif, et aucune donnée saisie dans la démo n’est envoyée au site d’origine.',
+      'Les formulaires réagissent comme sur le site, mais rien ne part\u00a0: la page reçoit un succès fictif, et aucune donnée saisie dans la démo n’est envoyée au site d’origine.',
     whyPii:
       'TutoClick a repéré ces données dans les pages et dans les réponses que la page a lues, et les a remplacées par des valeurs fictives. « Garder » rétablit le texte d’origine dans la démo.',
     framesState_one: '1 neutralisé',
     framesState_other: '{{n}} neutralisés',
     frameStatus: 'Neutralisé',
     whyFrames:
-      'Un cadre intégré charge une autre page à l’intérieur de la vôtre. Il est neutralisé dans la démo : il chargerait une page extérieure, hors de ce que vous avez capturé.',
+      'Un cadre intégré charge une autre page à l’intérieur de la vôtre. Il est neutralisé dans la démo\u00a0: il chargerait une page extérieure, hors de ce que vous avez capturé.',
     inResponses: 'Réponses du site',
   },
   group: {
@@ -70,9 +70,9 @@ const fr = {
     externalLinks: 'Liens externes',
   },
   state: {
-    pageScripts: 'Non copiés : la démo n’en a pas besoin',
-    widgets: 'Retirés : ils ne réagiraient pas aux clics',
-    trackingScripts: 'Non copiés : ils mesurent l’audience du site',
+    pageScripts: 'Non copiés\u00a0: la démo n’en a pas besoin',
+    widgets: 'Retirés\u00a0: ils ne réagiraient pas aux clics',
+    trackingScripts: 'Non copiés\u00a0: ils mesurent l’audience du site',
     forms: 'Affichés, sans envoi',
     pii: 'Remplacées par des valeurs fictives',
     externalLinks: 'Désactivés',
@@ -88,16 +88,16 @@ const fr = {
   whyOf: 'Pourquoi ? {{name}}',
   show: 'Voir',
   hide: 'Masquer',
-  showOf: 'Voir : {{name}}',
-  hideOf: 'Masquer : {{name}}',
+  showOf: 'Voir\u00a0: {{name}}',
+  hideOf: 'Masquer\u00a0: {{name}}',
   keep: 'Garder',
-  keepOf: 'Garder : {{name}}',
+  keepOf: 'Garder\u00a0: {{name}}',
   remove: 'Retirer',
-  removeOf: 'Retirer : {{name}}',
+  removeOf: 'Retirer\u00a0: {{name}}',
   more: 'Afficher 20 de plus',
   shown: '{{shown}} sur {{total}}',
   filter: 'Filtrer par nom ou par source',
-  filterOf: 'Filtrer : {{group}}',
+  filterOf: 'Filtrer\u00a0: {{group}}',
   noMatch: 'Aucun élément ne correspond.',
   status: {
     notCopied: 'Non copié',
@@ -121,52 +121,52 @@ const fr = {
     pii: 'Donnée',
   },
   groupWhy: {
-    live: 'Dans un Sandbox, la page est rejouée avec ses scripts et les données qu’elle a lues : les menus, onglets et formulaires réagissent comme sur le site. Tout se passe dans une boîte sans aucune sortie réseau, et rien n’est enregistré.',
+    live: 'Dans un Sandbox, la page est rejouée avec ses scripts et les données qu’elle a lues\u00a0: les menus, onglets et formulaires réagissent comme sur le site. Tout se passe dans une boîte sans aucune sortie réseau, et rien n’est enregistré.',
     pageScripts:
       'La démo est une copie fixe de la page. La navigation est rejouée à partir de vos clics, sans exécuter le code du site. Hors du site d’origine, ces scripts ne fonctionneraient pas de toute façon.',
     widgets:
-      'Un script d’un autre site (discussion, cookies, aide) a ajouté ces éléments à la page. Dans la démo, ils ne réagiraient pas aux clics : ils sont retirés. « Garder » les laisse affichés, sans effet.',
+      'Un script d’un autre site (discussion, cookies, aide) a ajouté ces éléments à la page. Dans la démo, ils ne réagiraient pas aux clics\u00a0: ils sont retirés. « Garder » les laisse affichés, sans effet.',
     trackingScripts:
-      'Ces scripts mesurent l’audience du site d’origine. Dans une démo, ils enverraient des données sur vos visiteurs à des tiers : ils ne sont jamais copiés.',
+      'Ces scripts mesurent l’audience du site d’origine. Dans une démo, ils enverraient des données sur vos visiteurs à des tiers\u00a0: ils ne sont jamais copiés.',
     frames:
       'Un cadre intégré charge une autre page à l’intérieur de la vôtre. Il est retiré, parce qu’il exécuterait du code extérieur dans la démo.',
     forms:
-      'Les formulaires restent affichés, mais ils n’envoient rien : aucune donnée saisie dans la démo ne part vers le site d’origine.',
+      'Les formulaires restent affichés, mais ils n’envoient rien\u00a0: aucune donnée saisie dans la démo ne part vers le site d’origine.',
     pii: 'TutoClick a repéré ces données sur la page et les a remplacées par des valeurs fictives avant de la copier. « Garder » rétablit le texte d’origine dans la démo.',
     externalLinks:
-      'Un lien vers un autre site est désactivé pour que le visiteur reste dans la démo. « Garder » le réactive : le visiteur verra d’abord « Vous quittez la démo ».',
+      'Un lien vers un autre site est désactivé pour que le visiteur reste dans la démo. « Garder » le réactive\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
   },
   reasonWhy: {
     scriptInline:
-      'Code écrit dans la page. La démo est une copie fixe : la navigation est rejouée à partir de vos clics, sans exécuter ce code.',
+      'Code écrit dans la page. La démo est une copie fixe\u00a0: la navigation est rejouée à partir de vos clics, sans exécuter ce code.',
     scriptSameSite:
-      'Script du site. La démo est une copie fixe : la navigation est rejouée à partir de vos clics, sans exécuter ce script.',
+      'Script du site. La démo est une copie fixe\u00a0: la navigation est rejouée à partir de vos clics, sans exécuter ce script.',
     scriptThirdParty:
       'Script chargé depuis un autre site. Hors du site d’origine, il ne fonctionnerait pas, et la démo n’en a pas besoin.',
     widgetThirdParty:
-      'Ajouté à la page par un script d’un autre site (discussion, cookies, aide). Dans la démo, il ne réagirait pas aux clics : il est retiré. « Garder » le laisse affiché, sans effet.',
+      'Ajouté à la page par un script d’un autre site (discussion, cookies, aide). Dans la démo, il ne réagirait pas aux clics\u00a0: il est retiré. « Garder » le laisse affiché, sans effet.',
     scriptTracking:
       'Script de mesure d’audience. Dans une démo, il enverrait des données sur vos visiteurs à un tiers.',
     frameVideo:
-      'Vidéo intégrée d’un fournisseur reconnu. Les vidéos intégrées ne sont pas encore reprises dans la démo : le cadre est retiré.',
+      'Vidéo intégrée d’un fournisseur reconnu. Les vidéos intégrées ne sont pas encore reprises dans la démo\u00a0: le cadre est retiré.',
     frameMap:
-      'Carte intégrée d’un fournisseur reconnu. Les cartes intégrées ne sont pas encore reprises dans la démo : le cadre est retiré.',
+      'Carte intégrée d’un fournisseur reconnu. Les cartes intégrées ne sont pas encore reprises dans la démo\u00a0: le cadre est retiré.',
     frameThirdParty:
-      'Cadre qui charge une autre page à l’intérieur de la vôtre. Il exécuterait du code extérieur dans la démo : il est retiré.',
-    form: 'Le formulaire reste affiché, mais il n’envoie rien : aucune donnée saisie dans la démo ne part vers le site d’origine.',
+      'Cadre qui charge une autre page à l’intérieur de la vôtre. Il exécuterait du code extérieur dans la démo\u00a0: il est retiré.',
+    form: 'Le formulaire reste affiché, mais il n’envoie rien\u00a0: aucune donnée saisie dans la démo ne part vers le site d’origine.',
     pii: 'Donnée personnelle repérée sur la page, remplacée par une valeur fictive. « Garder » rétablit le texte d’origine dans la démo.',
     piiKept:
-      'Vous gardez cette donnée : le texte d’origine sera visible dans la démo. « Retirer » la remplace de nouveau.',
+      'Vous gardez cette donnée\u00a0: le texte d’origine sera visible dans la démo. « Retirer » la remplace de nouveau.',
     linkExternal:
-      'Lien vers un autre site, désactivé pour que le visiteur reste dans la démo. « Garder » le réactive : le visiteur verra d’abord « Vous quittez la démo ».',
+      'Lien vers un autre site, désactivé pour que le visiteur reste dans la démo. « Garder » le réactive\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
     linkKept:
-      'Vous gardez ce lien : dans la démo, le visiteur verra d’abord « Vous quittez la démo » et choisira de continuer ou non.',
+      'Vous gardez ce lien\u00a0: dans la démo, le visiteur verra d’abord « Vous quittez la démo » et choisira de continuer ou non.',
     linkLocked:
-      'Lien vers un autre site, désactivé. Il ne peut pas être gardé : son adresse n’est pas sécurisée (http). Seuls les liens en https peuvent l’être.',
+      'Lien vers un autre site, désactivé. Il ne peut pas être gardé\u00a0: son adresse n’est pas sécurisée (http). Seuls les liens en https peuvent l’être.',
   },
   pageWhyReady: 'La page est copiée en entier. Elle pèse {{size}}, sous la limite de {{max}} par page.',
   pageWhyHeavy:
-    '« {{title}} » pèse {{size}}, au-delà des {{max}} permis par page : elle ne sera pas envoyée. Retirez-la, ou recapturez-la avec moins de contenu affiché.',
+    '« {{title}} » pèse {{size}}, au-delà des {{max}} permis par page\u00a0: elle ne sera pas envoyée. Retirez-la, ou recapturez-la avec moins de contenu affiché.',
   // NUM-01 : espace insécable entre le nombre et l'unité
   size: '{{n}}\u00a0Mo',
   sizeKb: '{{n}}\u00a0Ko',
@@ -191,7 +191,7 @@ const fr = {
   undo: 'Annuler',
   srv_one: 'Démo envoyée. 1 élément gardé a été retiré par le serveur.',
   srv_other: 'Démo envoyée. {{n}} éléments gardés ont été retirés par le serveur.',
-  srvLink: 'Lien « {{label}} » ({{host}}) : adresse signalée comme dangereuse.',
+  srvLink: 'Lien « {{label}} » ({{host}})\u00a0: adresse signalée comme dangereuse.',
   openDemo: 'Ouvrir la démo',
 };
 

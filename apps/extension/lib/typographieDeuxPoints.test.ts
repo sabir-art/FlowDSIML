@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { fr } from './frStrings';
+import { vs } from './verifyStrings';
+import { vr } from './videoReviewStrings';
+import { rs } from './reviewStrings';
 
 /**
- * microcopy.md (règle typographique unifiée du 02/12) : espace insécable U+00A0 avant « : » dans les textes
- * français de l'extension (frStrings.ts), jamais une espace ordinaire. Les textes de la vérification HTML et de la
- * revue vidéo ont encore des espaces ordinaires : signalé au chef (lot à part).
+ * microcopy.md (règle typographique unifiée du 02/12) : espace insécable U+00A0 avant « : » dans tous les textes
+ * français de l'extension (popup et barres, vérification HTML, revue vidéo, vérification des captures), jamais une
+ * espace ordinaire.
  */
 const strings = (node: unknown, path = ''): Array<[string, string]> =>
   typeof node === 'string'
@@ -14,11 +17,18 @@ const strings = (node: unknown, path = ''): Array<[string, string]> =>
       : [];
 
 describe('textes français de l’extension : espace insécable avant « : »', () => {
-  it('frStrings', () => {
-    expect(
-      strings(fr)
-        .filter(([, v]) => / :/.test(v))
-        .map(([k]) => k),
-    ).toEqual([]);
-  });
+  const dicts: Array<[string, unknown]> = [
+    ['frStrings', fr],
+    ['verifyStrings', vs],
+    ['videoReviewStrings', vr],
+    ['reviewStrings', rs],
+  ];
+  for (const [name, dict] of dicts)
+    it(name, () => {
+      expect(
+        strings(dict)
+          .filter(([, v]) => / :/.test(v))
+          .map(([k]) => k),
+      ).toEqual([]);
+    });
 });

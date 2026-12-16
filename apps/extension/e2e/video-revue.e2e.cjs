@@ -159,7 +159,7 @@ const MOCK = 'http://localhost:54400';
     'titre',
   );
   ok(
-    /^TutoClick a repéré 3 données et les masque\. Vérifiez chaque zone : démasquez une erreur, masquez un oubli\. Les masques sont appliqués à l’envoi, rien ne part sans eux\.$/.test(
+    /^TutoClick a repéré 3 données et les masque\. Vérifiez chaque zone\u00a0: démasquez une erreur, masquez un oubli\. Les masques sont appliqués à l’envoi, rien ne part sans eux\.$/.test(
       await v.locator('#intro').innerText(),
     ),
     'phrase d’introduction (direct désactivé)',
@@ -228,7 +228,7 @@ const MOCK = 'http://localhost:54400';
       .getByRole('button', { name: /^Pourquoi masqué/ })
       .getAttribute('aria-expanded')) === 'true' &&
       (await v.locator('#list > li.why').innerText()) ===
-        'Repéré comme un nom de personne : le texte suit le libellé « Contact ». Si ce n’en est pas un, « Démasquer » rétablit l’image d’origine sur ce passage.',
+        'Repéré comme un nom de personne\u00a0: le texte suit le libellé « Contact ». Si ce n’en est pas un, « Démasquer » rétablit l’image d’origine sur ce passage.',
     `« Pourquoi masqué ? » : raison du repérage et ce qu’on peut faire (${await v.locator('#list > li.why').innerText()})`,
   );
   await shot(v, 'video-pourquoi');
@@ -274,20 +274,21 @@ const MOCK = 'http://localhost:54400';
 
   // Ajouter un masque : bouton, clavier, puis glisser sur l'image
   await v.getByRole('button', { name: 'Ajouter un masque' }).click();
-  const m1 = v.getByRole('group', { name: 'Masque : Masque ajouté 1', exact: true });
+  const m1 = v.getByRole('group', { name: 'Masque\u00a0: Masque ajouté 1', exact: true });
   ok(
     (await rows.count()) === 4 &&
       (await row('Masque ajouté 1').locator('.tx .mu').innerText()) === '0:02 – 0:07' &&
-      (await row('Masque ajouté 1').getByRole('button', { name: 'Retirer : Masque ajouté 1' }).count()) ===
-        1 &&
+      (await row('Masque ajouté 1')
+        .getByRole('button', { name: 'Retirer\u00a0: Masque ajouté 1' })
+        .count()) === 1 &&
       (await v.evaluate(() => document.activeElement?.getAttribute('aria-label'))) ===
-        'Masque : Masque ajouté 1',
+        'Masque\u00a0: Masque ajouté 1',
     'masque ajouté : ligne « Masque ajouté 1 », 5 s à partir de l’instant affiché, « Retirer », focus sur la zone',
   );
   const b0 = await m1.boundingBox();
   await v.keyboard.press('ArrowRight');
   await v.keyboard.press('Shift+ArrowDown');
-  const b1 = await v.getByRole('group', { name: 'Masque : Masque ajouté 1', exact: true }).boundingBox();
+  const b1 = await v.getByRole('group', { name: 'Masque\u00a0: Masque ajouté 1', exact: true }).boundingBox();
   ok(b1.x > b0.x && b1.height > b0.height, 'masque déplacé (→) et agrandi (Maj + ↓) au clavier');
   // Passage du masque ajouté : poignées sur son segment, et clavier (→ la fin, Maj + ← le début)
   const span1 = tl.getByRole('group', { name: /^Passage du masque : Masque ajouté 1, 0:02 à 0:07$/ });
@@ -333,7 +334,7 @@ const MOCK = 'http://localhost:54400';
     (await rows.count()) === 5 && (await row('Masque ajouté 2').count()) === 1,
     'glisser sur l’image crée « Masque ajouté 2 »',
   );
-  await v.getByRole('group', { name: 'Masque : Masque ajouté 2', exact: true }).focus();
+  await v.getByRole('group', { name: 'Masque\u00a0: Masque ajouté 2', exact: true }).focus();
   await v.keyboard.press('Delete');
   ok((await rows.count()) === 4, 'Suppr retire le masque');
   ok((await v.locator('#count').innerText()) === '3 sur 4', 'compteur : 3 sur 4');
@@ -435,7 +436,7 @@ const MOCK = 'http://localhost:54400';
   const drows = d.locator('#list > li.mr');
   ok(
     (await d.locator('#intro').innerText()) ===
-      'Les données repérées ont été masquées pendant l’enregistrement : ces masques sont définitifs. Vous pouvez en ajouter avant l’envoi.',
+      'Les données repérées ont été masquées pendant l’enregistrement\u00a0: ces masques sont définitifs. Vous pouvez en ajouter avant l’envoi.',
     'direct activé : phrase d’introduction',
   );
   ok(
@@ -450,7 +451,7 @@ const MOCK = 'http://localhost:54400';
     .getByRole('button', { name: /^Pourquoi masqué/ })
     .click();
   ok(
-    /Masqué pendant l’enregistrement : ce masque ne peut plus être retiré\.$/.test(
+    /Masqué pendant l’enregistrement\u00a0: ce masque ne peut plus être retiré\.$/.test(
       await d.locator('#list > li.why').innerText(),
     ),
     'direct activé : le « Pourquoi masqué ? » dit que le masque est définitif',
