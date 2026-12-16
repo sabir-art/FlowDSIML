@@ -719,9 +719,15 @@ async function install(page, state = seed()) {
     // AGENT-01 A2b : tâche « agent » en SSE (fausses réponses scriptées, jamais de fournisseur). state.agentCalls garde
     // les demandes reçues ; state.agentScript(body, n) remplace le script ; state.agentDelay retarde la réponse
     // (pour Arrêter avant le flux) ; state.agentError rend une erreur avant le flux.
+    // La tâche `assistant` est retirée du serveur (l'assistant de l'éditeur est l'agent) : BAD_TASK, comme la fonction
+    if (p.startsWith('/functions/v1/ai') && body.task === 'assistant')
+      return json(route, 400, { error: 'BAD_TASK' });
     if (p.startsWith('/functions/v1/ai') && body.task === 'agent') {
       (state.agentCalls ||= []).push(body);
       if (state.agentError) return json(route, state.agentError.status, { error: state.agentError.code });
+      // Premier tour : modèle hors du menu de l'espace refusé (403 MODEL), comme agentRoute.ts
+      if (!body.run && body.model && body.model !== 'auto' && !wsMenu(state).some((m) => m.id === body.model))
+        return json(route, 403, { error: 'MODEL' });
       if (state.agentDelay) await new Promise((res) => setTimeout(res, state.agentDelay));
       const events = (state.agentScript || agentScript)(body, state.agentCalls.length, state);
       const frames = events.map(
@@ -801,28 +807,7 @@ async function install(page, state = seed()) {
           : { text: `${body.input.text || body.input.title} (proposition)` };
       const delay = state.aiDelay || 0;
       if (delay) await new Promise((res) => setTimeout(res, delay));
-      // Planche 3 : modèle réellement utilisé, rendu par le serveur (Auto : Sonnet pour l'assistant)
-      // L41 étape 4 : un modèle hors du menu est refusé (403 MODEL) ; Auto : Sonnet
-      const menu = wsMenu(state);
-      const asked = body.task === 'assistant' ? (body.model ?? 'auto') : 'auto';
-      const askedId = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' }[asked] ?? asked;
-      if (asked !== 'auto' && !menu.some((m) => m.id === askedId))
-        return json(route, 403, { error: 'MODEL' });
-      // AGENT-01 §4.3 : niveau au-dessus du plafond (403 EFFORT), modèle qui ne prend pas le niveau (400)
-      if (body.task === 'assistant') {
-        const level = body.effort ?? 'balanced';
-        const cap = (state.aiEffort ?? { cap: 'deep' }).cap;
-        if (LEVELS_ALL.indexOf(level) > LEVELS_ALL.indexOf(cap)) return json(route, 403, { error: 'EFFORT' });
-        if (asked !== 'auto' && !levelsOfModel(askedId).includes(level))
-          return json(route, 400, { error: 'EFFORT_MODEL' });
-      }
-      const model =
-        body.task === 'assistant'
-          ? asked === 'auto'
-            ? 'Claude Sonnet'
-            : menu.find((m) => m.id === askedId).label
-          : undefined;
-      return json(route, 200, { result: r, redacted: 0, ...(model ? { model } : {}) });
+      return json(route, 200, { result: r, redacted: 0 });
     }
     // L27 (b) : fonction Edge exports, avec la VRAIE logique de la fonction (supabase/functions/exports/lib.ts, importé
     // par Node) et le vrai rendu ; ticket, version publiée, captures (fixture.png) et journal viennent du faux état.

@@ -136,12 +136,12 @@ const aiOn = () => ({
   ).map((x) => x.trim());
   ok(items.join(',') === 'Auto,Claude Sonnet', `éditeur : menu Auto, Claude Sonnet (${items.join(', ')})`);
   await p.keyboard.press('Escape');
-  // Même appel que l'assistant, avec un modèle que l'espace a retiré : refusé (403 MODEL)
+  // Même appel que l'assistant (tâche agent), avec un modèle que l'espace a retiré : refusé (403 MODEL)
   const refused = await p.evaluate(async (host) => {
     const r = await fetch(`${host}/functions/v1/ai`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ task: 'assistant', ws: 'x', lang: 'fr', model: 'claude-opus-5-5', input: {} }),
+      body: JSON.stringify({ task: 'agent', ws: 'x', lang: 'fr', model: 'claude-opus-5-5', messages: [] }),
     });
     return { status: r.status, body: await r.json() };
   }, HOST);

@@ -12,7 +12,6 @@ export const FEATURE_OF = {
   generate: 'generate',
   dataset: 'dataset',
   chart: 'chart',
-  assistant: 'assistant',
 } as const;
 export type Task = keyof typeof FEATURE_OF;
 
@@ -25,22 +24,6 @@ export const DEADLINE_MS: Partial<Record<Task, number>> = { step_draft: 4000 };
 
 export const SONNET = 'claude-sonnet-5-5';
 export const HAIKU = 'claude-haiku-5-5';
-export const OPUS = 'claude-opus-5-5';
-
-/**
- * Retours client, planche 3 : choix du modèle de l'assistant (« Auto » par défaut). Auto laisse le serveur
- * choisir selon la demande ; sinon, un modèle autorisé dans l'espace. Tant que Paramètres › Assistance IA ›
- * Modèles n'existe pas (L41), les modèles autorisés sont Sonnet et Opus.
- */
-export const MODEL_CHOICES = { sonnet: SONNET, opus: OPUS } as const;
-export type ModelChoice = 'auto' | keyof typeof MODEL_CHOICES | (string & {});
-export const ALLOWED_MODELS: Array<keyof typeof MODEL_CHOICES> = ['sonnet', 'opus'];
-/** Nom affiché du modèle réellement utilisé (« Généré par IA (Auto · Claude Sonnet), à vérifier »). */
-export const MODEL_LABEL: Record<string, string> = {
-  [SONNET]: 'Claude Sonnet',
-  [OPUS]: 'Claude Opus',
-  [HAIKU]: 'Claude Haiku',
-};
 
 export const LANGS: Record<string, string> = {
   fr: 'français',
@@ -166,10 +149,6 @@ export interface Request {
   /** Contenu déjà masqué, prêt à envoyer. */
   payload: Record<string, unknown>;
   redacted: number;
-  /** Planche 3 : modèle demandé (assistant seulement ; « auto » sinon). */
-  model: ModelChoice;
-  /** AGENT-01 §4.3 : niveau d'effort choisi dans l'assistant ; absent : Équilibré. */
-  effort?: 'fast' | 'balanced' | 'deep';
 }
 
 /** Valide la demande et masque tous les textes libres. */
@@ -177,16 +156,6 @@ export function parseRequest(body: Record<string, unknown>): Request {
   const task = body.task as Task;
   if (!(task in FEATURE_OF)) throw new AiError('BAD_TASK');
   const l = lang(body.lang);
-  // Seul l'assistant laisse choisir le modèle ; les autres tâches gardent le leur
-  const model = (task === 'assistant' ? (body.model ?? 'auto') : 'auto') as ModelChoice;
-  // L41 étape 4 : un identifiant du catalogue (« claude-opus-5-5 »), contrôlé ensuite contre le menu de
-  // l'assistant (403 MODEL) ; les anciens choix « sonnet » et « opus » restent acceptés
-  if (model !== 'auto' && !(model in MODEL_CHOICES) && !/^[a-z]+(-[a-z0-9.]+)+$/.test(model))
-    throw new AiError('BAD_MODEL');
-  // AGENT-01 §4.3 : niveau d'effort (assistant seulement), contrôlé ensuite contre le plafond (403 EFFORT)
-  const effort = task === 'assistant' && body.effort !== undefined ? body.effort : undefined;
-  if (effort !== undefined && effort !== 'fast' && effort !== 'balanced' && effort !== 'deep')
-    throw new AiError('BAD_EFFORT');
   const input = (body.input ?? {}) as Record<string, unknown>;
   let redacted = 0;
   const r = (s: string) => {
@@ -286,26 +255,8 @@ export function parseRequest(body: Record<string, unknown>): Request {
       payload = { description: r(str(input.description, 1000, 'DESCRIPTION')), columns, sample };
       break;
     }
-    case 'assistant': {
-      const msgs = Array.isArray(input.messages) ? input.messages.slice(-20) : [];
-      if (msgs.length === 0) throw new AiError('MISSING_MESSAGES');
-      payload = {
-        // Textes de la démo seulement (titres, bulles), chacun avec son id ; étape en cours
-        items: Array.isArray(input.items) && input.items.length ? ri(items(input.items, 100, 2000)) : [],
-        step: Number(input.step) | 0,
-        title: r(str(input.title, 200, 'TITLE', false)),
-        messages: msgs.map((m) => {
-          const o = (m ?? {}) as Record<string, unknown>;
-          const role = o.role === 'assistant' ? 'assistant' : 'user';
-          return { role, text: r(str(o.text, 2000, 'MESSAGE')) };
-        }),
-      };
-      if ((payload.messages as Array<{ role: string }>).at(-1)!.role !== 'user')
-        throw new AiError('BAD_MESSAGES');
-      break;
-    }
   }
-  return { task, lang: l, payload, redacted, model, ...(effort ? { effort } : {}) };
+  return { task, lang: l, payload, redacted };
 }
 
 // ---------------------------------------------------------------------------
@@ -525,22 +476,6 @@ export function buildPrompt(req: Request): Prompt {
         }),
         maxTokens: 1500,
       };
-    case 'assistant':
-      return {
-        model: SONNET,
-        system:
-          `${BASE} Tu es l'assistant de l'éditeur de démos TutoClick. Réponds de façon brève et concrète, sur cette démo seulement. ` +
-          "Tu ne modifies rien toi-même : si une modification est utile, mets-la dans changes (id d'un élément fourni, texte complet de remplacement) ; la personne l'appliquera ou non. " +
-          // D5 (12/12) : l'outil est en français ; seuls les textes de la démo gardent sa langue
-          `Pour une simple explication, changes est vide. Réponds en français ; les textes de changes sont en ${LANGS[req.lang]}.` +
-          `\n\nDémo : ${p.title || '(sans titre)'} · étape en cours : ${p.step || '-'}\nTextes (id, texte) : ${JSON.stringify(p.items)}`,
-        messages: (p.messages as Array<{ role: 'user' | 'assistant'; text: string }>).map((m) => ({
-          role: m.role,
-          content: m.text,
-        })),
-        schema: obj({ text: S, changes: ITEMS }),
-        maxTokens: 3000,
-      };
   }
 }
 
@@ -634,22 +569,5 @@ export function checkOutput(task: Task, out: any, payload: Record<string, any>):
         aggregate,
       };
     }
-    case 'assistant': {
-      if (!isStr(out?.text) || !out.text.trim()) throw new AiError('EMPTY', 502);
-      const changes = Array.isArray(out.changes)
-        ? out.changes.filter((c: Item) => ids.has(c?.id) && isStr(c.text)).slice(0, 10)
-        : [];
-      return { text: out.text.trim(), changes };
-    }
   }
-}
-
-/**
- * Planche 3 : modèle demandé appliqué au prompt. « auto » garde le modèle de la tâche ; un modèle non
- * autorisé dans l'espace est refusé (403).
- */
-export function applyModel(prompt: Prompt, req: Request, allowed: string[] = ALLOWED_MODELS): Prompt {
-  if (req.model === 'auto') return prompt;
-  if (!allowed.includes(req.model)) throw new AiError('MODEL_NOT_ALLOWED', 403);
-  return { ...prompt, model: MODEL_CHOICES[req.model as keyof typeof MODEL_CHOICES] ?? req.model };
 }
