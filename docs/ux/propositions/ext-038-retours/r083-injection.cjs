@@ -75,3 +75,21 @@ module.exports.r082 = async (v) =>
     document.head.append(st);
     document.querySelector('#progress').textContent = 'Préparation de l’envoi…';
   }, I);
+
+// r076 (option) : pages qui demandent une connexion, repérées dès la capture.
+module.exports.r076 = async (v) =>
+  v.evaluate((I) => {
+    const note = document.querySelector('#note');
+    note.hidden = false;
+    note.className = 'note xlog';
+    note.innerHTML =
+      '<span class="xli">' + I['circle-alert'] + '</span><span><b>2 pages demandent une connexion</b>' +
+      '<small>Sans votre session, le site renverrait vers sa page de connexion. Ces pages sont envoyées en copie fixe\u00a0: elles s’affichent telles que vous les avez vues, sans menus ni onglets animés.</small></span>';
+    const st = document.createElement('style');
+    st.textContent =
+      '.note.xlog{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--fd-color-info-soft,#e1eff9);color:var(--fd-color-text,#1f1d24);margin:0 0 16px}' +
+      '.xli{display:inline-flex;color:var(--fd-color-info,#1f6fa8)}.xli svg{width:18px;height:18px}' +
+      '.note.xlog b{display:block;font-size:14px;font-weight:600}.note.xlog small{display:block;font-size:13px;line-height:1.45;color:var(--fd-color-text-muted,#5b6472)}' +
+      '@media (prefers-color-scheme: dark){.note.xlog{background:#152b3b;color:#eceef3}.xli{color:#78b8e8}.note.xlog small{color:#a3aab8}}';
+    document.head.append(st);
+  }, I);

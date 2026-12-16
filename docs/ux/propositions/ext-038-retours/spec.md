@@ -110,6 +110,26 @@ Au clic, **dans les 100 ms** :
 
 Dès le premier fichier, on passe au texte existant « Envoi… 2 sur 8 ». Le bouton garde la même largeur.
 
+## r076 · Page qui demande une connexion (aperçu HTML)
+
+Décision du chef : si la page rejouée redirige vers la connexion ou reste presque vide, le lecteur affiche la copie fixe, sans scripts. Le visiteur n'est pas prévenu. L'auteur, lui, l'est.
+
+**Dans l'aperçu de l'éditeur** (`r076-editeur-{clair,sombre}.png`)
+- **Place** : une bande d'information au-dessus du cadre du navigateur, sous « Aperçu avec ». Elle fait partie de l'éditeur, jamais de la page capturée.
+- **Forme** : même largeur que le cadre, fond info doux, icône `circle-alert` de 16 px, texte de 13 px, `role="status"`. Elle ne se ferme pas, et ne s'affiche que sur les étapes concernées.
+- **Texte** : « Cette page demande une connexion : l’aperçu montre sa copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose. »
+  - La seconde phrase compte : l'auteur doit savoir que la démo publiée sera pareille.
+- **Lien « Pourquoi ? »** (popover) : « Le site garde votre session dans votre navigateur. TutoClick ne publie jamais vos identifiants : sans eux, le site renverrait vers sa page de connexion. La démo montre donc la page telle que vous l’avez capturée. »
+- **Lecteur public** : rien ne s'affiche.
+
+**Option : sur « Vérifier avant l'envoi », dès la capture** (`r076-option-verifier-{clair,sombre}.png`)
+- **Condition** : seulement si c'est détectable à la capture (session dans IndexedDB ou dans localStorage, redirection vers une page de connexion).
+- **Place** : un encart d'information sous le bilan, avant les groupes.
+- **Titre** : « {{n}} pages demandent une connexion » (« 1 page demande une connexion »).
+- **Phrase** : « Sans votre session, le site renverrait vers sa page de connexion. Ces pages sont envoyées en copie fixe : elles s’affichent telles que vous les avez vues, sans menus ni onglets animés. »
+- **Dans la liste des pages copiées**, ces pages portent l'état « Copie fixe ».
+- Il n'y a rien à décider : pas de bouton.
+
 ## Recette
 
 1. Capture d'une page qui a des réponses, des cadres et des liens :
@@ -123,4 +143,5 @@ Dès le premier fichier, on passe au texte existant « Envoi… 2 sur 8 ». Le b
 4. Onglet « Image » dans une page sans changement d'adresse : une étape. Clic sur un fond vide : « Ce clic n’a rien changé », et « Ajouter quand même » ajoute l'étape.
 5. Saisie de « song » dans un champ « Rechercher » : étape « Saisissez « song » dans « Rechercher ». ». Avec un mot de passe, la valeur n'apparaît nulle part.
 6. « Envoyer » : « Préparation… » s'affiche avant toute requête, puis « Envoi… n sur N ».
-7. axe sans violation sur le popup, la barre et la page de vérification, en clair et en sombre.
+7. Page qui demande une connexion : la bande s’affiche dans l’aperçu de l’éditeur, jamais dans le lecteur public ; elle annonce son texte (status).
+8. axe sans violation sur le popup, la barre et la page de vérification, en clair et en sombre.
