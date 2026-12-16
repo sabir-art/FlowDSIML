@@ -12,6 +12,7 @@
     "./gif": "./src/gif.ts",
     "./mp4": "./src/mp4.ts",
     "./accessible": "./src/accessible.ts",
+    "./scorm": "./src/scorm.ts",
     "./pdf-tagged": "./src/pdfTaggedBrowser.ts"
   },
   "scripts": {
