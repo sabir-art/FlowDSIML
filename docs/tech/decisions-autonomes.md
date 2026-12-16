@@ -2848,3 +2848,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   fichier du serveur passe sous la pastille de format (comme la version sous la démo), et le retrait horizontal des
   cellules du journal passe de 12 à 8 px (vertical : 12 px). Signalé à l'UX pour la contre-recette.
 
+## 16/12 · Dette 1 : recadrage réel à la publication
+
+- Découpe dans le navigateur, au moment de la publication (`lib/publish.ts`, même canvas que les flous). La copie
+  découpée prend un nom à part, `…-r.webp`, pour ne jamais remplacer l'image entière d'une version déjà en ligne : la
+  copie publiée garde le même nom tant que la capture, ses flous et son cadre ne changent pas.
+- `finalize_publication` ne retire le recadrage du manifeste enregistré que si la copie découpée existe dans le
+  bucket `published`. Une version publiée par un onglet ouvert avant la mise en ligne (ancienne app) garde donc son
+  image entière et son recadrage, et reste cohérente.
+- Cadre borné à l'image comme dans le lecteur (`asCrop`), dans l'app et dans la base. Taille publiée : la taille de
+  la capture connue de la base multipliée par le cadre, arrondie ; le canvas découpe avec le même arrondi.
+- La page entière (`fullPage`) d'une étape recadrée n'est plus copiée ni publiée : le lecteur l'ignorait déjà sur
+  une étape recadrée. La capture « Avant » n'a pas de recadrage : inchangée.
+
