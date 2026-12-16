@@ -72,6 +72,8 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
       .map((l) => l.format)
       .join(', ')})`,
   );
+  // le fichier part juste avant l'écran « prêt » : Échap pendant l'export l'annulerait au lieu de fermer
+  await x.getByRole('button', { name: 'Exporter dans un autre format' }).waitFor();
   await p.keyboard.press('Escape');
   await x.waitFor({ state: 'detached' }).catch(() => {});
 
