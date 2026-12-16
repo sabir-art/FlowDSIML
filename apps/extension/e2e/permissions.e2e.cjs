@@ -1,7 +1,8 @@
 /**
  * EXT-STORE : build publié (sans WXT_E2E), sans accès aux sites dans le manifeste. Au clic sur « Démarrer »,
- * le popup montre l'encart d'explication avant toute demande de Chrome ; « Pas maintenant » démarre la capture
- * sur la seule page de départ et le dit sous le type. Aucune autorisation n'est demandée à l'ouverture.
+ * le popup montre un seul encart (r078) avant toute demande de Chrome : « Continuer » ouvre la fenêtre de Chrome
+ * (réponse simulée) ; un refus propose « Démarrer sur cette page », un accord démarre la capture sans second clic.
+ * « Capturer seulement cette page » démarre sur la seule page de départ. Rien n'est demandé à l'ouverture.
  * Usage :
  *   node e2e/mock-supabase.cjs &
  *   WXT_SUPABASE_URL=http://localhost:54400 WXT_SUPABASE_ANON_KEY=anon pnpm build
@@ -83,28 +84,45 @@ const ok = (c, m) => {
   await popup.click('#modes [data-mode=html]');
   // Retours 0.3.3 §2 : le clic ouvre la vue du mode ; « Démarrer la capture » lance
   await popup.click('#mv-start');
-  // Premier choix de HTML : la mention d'autorisation, puis l'autorisation de Chrome
+  // Premier choix de HTML : la mention d'autorisation, puis l'encart r078 (un seul, une seule décision)
   await popup.click('#notice-ok');
   await popup.locator('#perm').waitFor();
+  const card = async () =>
+    popup.evaluate(() => {
+      const v = (id) => !document.getElementById(id).hidden;
+      return {
+        role: document.getElementById('perm').getAttribute('role'),
+        title: document.getElementById('perm-t').textContent,
+        why: v('perm-why') ? document.getElementById('perm-why').textContent : '',
+        steps: v('perm-steps')
+          ? [...document.querySelectorAll('#perm-steps li')].map((l) => l.textContent)
+          : [],
+        btns: v('perm-btns')
+          ? [...document.querySelectorAll('#perm-btns button')].map((b) => b.textContent)
+          : [],
+        foot: v('perm-foot') ? document.getElementById('perm-foot').textContent : '',
+        focus: document.activeElement?.id,
+        setup: v('pp-body'),
+        feet: ['foot-setup', 'foot-mode'].some(v),
+      };
+    });
+  const a = await card();
   ok(
-    (await popup.locator('#foot-setup').isHidden()) &&
-      (await popup.locator('#foot-mode').isHidden()) &&
-      (await popup.evaluate(() => document.activeElement?.id)) === 'perm-allow',
-    'encart d’autorisation, focus sur « Autoriser »',
+    a.role === 'alertdialog' &&
+      a.title === 'La capture n’a pas encore démarré' &&
+      a.why ===
+        'Pour suivre vos clics quand vous changez de page, Chrome doit autoriser TutoClick à lire les pages de ce site.' &&
+      a.steps.join('|') ===
+        '1Cliquez sur «\u00a0Continuer\u00a0», puis sur «\u00a0Autoriser\u00a0» dans la fenêtre de Chrome.|2La capture démarre toute seule. Vous n’avez pas à recliquer sur «\u00a0Démarrer\u00a0».' &&
+      a.btns.join('|') === 'Continuer|Capturer seulement cette page' &&
+      a.foot === 'Rien n’est lu en dehors d’une capture, et rien n’est envoyé avant votre vérification.' &&
+      a.focus === 'perm-allow' &&
+      !a.setup &&
+      !a.feet,
+    `r078 : un seul encart (alertdialog) qui remplace la vue du mode, focus sur « Continuer » (${JSON.stringify(a)})`,
   );
-  ok(
-    (await popup.locator('#perm-t').innerText()) === 'Une autorisation de Chrome est nécessaire' &&
-      /accéder aux pages que vous parcourez/.test(await popup.locator('#perm-why').innerText()),
-    'encart : titre et raison (accès aux sites)',
-  );
-  const gaps = await popup.locator('#perm').evaluate((el) => {
-    const k = [...el.children].filter((c) => c.getBoundingClientRect().height > 0);
-    let min = Infinity;
-    for (let i = 1; i < k.length; i++)
-      min = Math.min(min, k[i].getBoundingClientRect().top - k[i - 1].getBoundingClientRect().bottom);
-    return Math.round(min);
-  });
-  ok(gaps >= 16, `encart : 16 px entre les blocs (${gaps})`);
+  const SHOTS = process.env.SHOTS_DIR;
+  if (SHOTS) await popup.screenshot({ path: `${SHOTS}/r078-1-autorisation.png` });
   const native = await popup
     .locator('#perm button')
     .evaluateAll(
@@ -116,12 +134,74 @@ const ok = (c, m) => {
         ).length,
     );
   ok(native === 0, 'encart : aucun bouton natif');
-  await popup.click('#perm-later');
-  await popup.locator('#perm-denied:not([hidden])').waitFor();
   ok(
-    (await popup.locator('#perm-denied-text').innerText()) ===
+    !!(await sw.evaluate(
+      async () => (await chrome.storage.local.get('fd.pendingStart'))['fd.pendingStart']?.req?.tabId,
+    )),
+    'r078 : la capture attendue est posée pour le service avant la fenêtre de Chrome',
+  );
+  // La fenêtre de Chrome ne s'affiche pas sans écran : sa réponse est simulée (refus, puis accord)
+  const answer = (yes) =>
+    popup.evaluate((y) => {
+      chrome.permissions.request = () => Promise.resolve(y);
+    }, yes);
+  await answer(false);
+  await popup.click('#perm-allow');
+  await popup.waitForFunction(() => document.getElementById('perm').dataset.state === 'denied');
+  const b = await card();
+  ok(
+    b.title === 'Chrome n’a pas donné l’autorisation' &&
+      b.why ===
+        'La capture n’a pas démarré. Vous pouvez la démarrer quand même\u00a0: elle restera sur cette page et ne suivra pas les autres pages du site.' &&
+      b.btns.join('|') === 'Démarrer sur cette page|Redemander l’autorisation' &&
+      b.steps.length === 0 &&
+      b.focus === 'perm-allow',
+    `r078 : refus de Chrome, encart « Chrome n’a pas donné l’autorisation » (${JSON.stringify(b)})`,
+  );
+  if (SHOTS) await popup.screenshot({ path: `${SHOTS}/r078-2-refus.png` });
+  // Accord au second essai : « Démarrage… » puis la capture démarre sans autre clic
+  await answer(true);
+  await popup.evaluate(() => {
+    window.__seen = [];
+    new MutationObserver(() => {
+      const f = document.getElementById('foot-perm');
+      if (!f.hidden)
+        window.__seen.push(
+          `${document.getElementById('perm-t').textContent}|${f.textContent.trim()}|${document.getElementById('perm-busy').getAttribute('aria-busy')}|${[...document.querySelectorAll('#perm-steps li')].map((l) => l.className + ':' + l.textContent).join('/')}`,
+        );
+    }).observe(document.body, { subtree: true, attributes: true, childList: true });
+  });
+  await popup.click('#perm-later');
+  await popup.locator('#recording:not([hidden])').waitFor({ timeout: 15000 });
+  const seen = await popup.evaluate(() => window.__seen);
+  ok(
+    seen.includes(
+      'Autorisation accordée|Démarrage…|true|done:✓Chrome a autorisé TutoClick sur ce site./:2La capture démarre…',
+    ),
+    `r078 : accord de Chrome, « Autorisation accordée » et « Démarrage… » (aria-busy) (${seen[0]})`,
+  );
+  const st = await sw.evaluate(async () => ({
+    pending: !!(await chrome.storage.local.get('fd.pendingStart'))['fd.pendingStart'],
+  }));
+  ok(
+    (await popup.locator('#perm').isHidden()) && !st.pending,
+    'r078 : la capture démarre sans second clic sur « Démarrer » ; plus de capture attendue',
+  );
+  // Annuler, puis « Capturer seulement cette page » : démarre tout de suite, sans suivre les autres pages
+  await popup.click('#cancel');
+  await popup.click('#cancel-yes');
+  await popup.waitForSelector('#setup:not([hidden])');
+  await popup.evaluate(() => document.getElementById('error-retry').click());
+  await popup.waitForSelector('#modes .mode[data-mode=html]:not([aria-disabled])');
+  if (await popup.locator('#foot-mode').isHidden()) await popup.click('#modes [data-mode=html]');
+  await popup.click('#mv-start');
+  await popup.locator('#perm:not([hidden])').waitFor();
+  await popup.click('#perm-later');
+  await popup.locator('#recording:not([hidden])').waitFor({ timeout: 15000 });
+  ok(
+    (await popup.locator('#perm-denied-text').textContent()) ===
       'La capture reste sur la page ouverte au démarrage.',
-    '« Pas maintenant » : la capture reste sur la page de départ, explication sous les modes',
+    '« Capturer seulement cette page » : démarre sur la page de départ, explication sous les modes',
   );
   await ctx.close();
   console.log(failed ? `${failed} échec(s)` : 'tout est vert');

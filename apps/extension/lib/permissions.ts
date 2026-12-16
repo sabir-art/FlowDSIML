@@ -39,5 +39,13 @@ export function permissionNeed(opts: {
   return { debugger: reason, sites: mode !== 'video' && !hasSites };
 }
 
+/**
+ * r078 (spec ext-038-retours) : capture attendue pendant la fenêtre d'autorisation de Chrome. Le popup peut se
+ * fermer pendant cette fenêtre : le service démarre alors la capture dès que Chrome accorde l'accès
+ * (permissions.onAdded), sans second clic sur « Démarrer ». Gardée 5 minutes au plus.
+ */
+export const PENDING_START_KEY = 'fd.pendingStart';
+export const PENDING_START_TTL = 5 * 60_000;
+
 /** Refus (fenêtre de Chrome ou « Pas maintenant ») : la capture démarre-t-elle quand même ? */
 export const startsWithout = (reason: DebuggerReason | null) => reason !== 'mobile';

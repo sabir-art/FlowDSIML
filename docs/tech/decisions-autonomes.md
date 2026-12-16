@@ -2953,3 +2953,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Les textes « Pourquoi ? » des lignes de liens perdent aussi « désactivé » (« ne s'ouvre pas »), pour qu'aucun
   « neutralisé », « désactivé » ou « bloqué » ne reste à l'écran.
 - Cases du bilan au singulier quand le chiffre vaut 1 (« 1 page », « copiée telle que vous l'avez vue »).
+
+## 16/12 · r078 : démarrer la capture quand Chrome doit donner une autorisation
+
+- La capture attendue est posée pour le service (`fd.pendingStart`, 5 minutes) avant la fenêtre de Chrome. Le
+  service la démarre dès que Chrome accorde l'accès (`permissions.onAdded`), même si le popup s'est fermé pendant la
+  fenêtre : c'est la cause probable du « il faut recliquer sur Démarrer ». Si le popup est encore ouvert, il le
+  demande aussi ; un verrou dans le service garantit un seul démarrage.
+- Aucune permission nouvelle : seulement l'accès facultatif aux sites et `debugger`, déjà déclarés.
+- Pour une autorisation de débogage seule (format mobile, taille, page entière), le second bouton reste
+  « Pas maintenant » et la note du bas reprend « Chrome affiche un bandeau… » ; la spec ne fixe que le cas des sites.
+- L'e2e simule la réponse de la fenêtre de Chrome (elle ne s'affiche pas sans écran) ; la voie « popup fermé »
+  (`permissions.onAdded`) n'est pas couverte par un e2e.

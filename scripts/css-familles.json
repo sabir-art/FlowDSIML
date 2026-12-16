@@ -1161,8 +1161,11 @@
       "menu",
       "seg",
       "row",
-      "perm-acts",
-      "perm-foot",
+      "xr",
+      "xr-ic",
+      "xr-btns",
+      "xr-busy",
+      "xspin",
       "perm-denied",
       "qh"
     ],

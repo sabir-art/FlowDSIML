@@ -98,27 +98,38 @@ export const fr = {
   signUp: 'Créer un compte',
   workspace: 'Espace',
   // EXT-STORE (docs/ux/store/README.md §6.4) : autorisations facultatives, demandées au démarrage
-  dbgTitle: 'Une autorisation de Chrome est nécessaire',
   dbgWhyMobile:
     'Pour afficher la page en taille téléphone ou tablette, TutoClick utilise l’outil de débogage de Chrome sur l’onglet capturé.',
   dbgWhySize:
     'Pour mettre l’onglet à la taille choisie, TutoClick utilise l’outil de débogage de Chrome sur l’onglet capturé.',
   dbgWhyFull:
     'Pour garder la page entière à chaque capture (défilement animé dans l’éditeur), TutoClick utilise l’outil de débogage de Chrome sur l’onglet capturé.',
-  dbgWhySites:
-    'Pour continuer la capture quand vous changez de page ou ouvrez un onglet depuis la page capturée, TutoClick doit pouvoir accéder aux pages que vous parcourez.',
-  dbgWhat1: 'Seulement pendant l’enregistrement, et seulement sur les onglets capturés.',
-  dbgWhat2:
-    'Il sert à régler la taille d’affichage et à prendre les captures. À la fin, l’onglet reprend son état normal.',
   dbgWhat3: 'Pendant la capture, Chrome affiche un bandeau qui signale le débogage\u00a0: c’est normal.',
-  dbgWhatSites: 'Rien n’est lu en dehors d’un enregistrement, et rien n’est envoyé avant votre vérification.',
   dbgAllow: 'Autoriser',
   dbgLater: 'Pas maintenant',
-  dbgRevoke: 'Vous pouvez retirer cette autorisation à tout moment dans les détails de l’extension.',
   dbgDeniedMobile: 'Format mobile indisponible sans cette autorisation.',
   dbgDeniedSize: 'La capture garde la taille actuelle de l’onglet.',
   dbgDeniedFull: 'Les captures gardent seulement la partie visible de la page.',
   dbgDeniedSites: 'La capture reste sur la page ouverte au démarrage.',
+  // r078 (spec ext-038-retours) : un seul encart, une seule décision, jamais de second clic sur « Démarrer »
+  askTitle: 'La capture n’a pas encore démarré',
+  askWhySites:
+    'Pour suivre vos clics quand vous changez de page, Chrome doit autoriser TutoClick à lire les pages de ce site.',
+  askStep1:
+    'Cliquez sur «\u00a0Continuer\u00a0», puis sur «\u00a0Autoriser\u00a0» dans la fenêtre de Chrome.',
+  askStep2: 'La capture démarre toute seule. Vous n’avez pas à recliquer sur «\u00a0Démarrer\u00a0».',
+  askContinue: 'Continuer',
+  askOnlyPage: 'Capturer seulement cette page',
+  askFoot: 'Rien n’est lu en dehors d’une capture, et rien n’est envoyé avant votre vérification.',
+  askDeniedTitle: 'Chrome n’a pas donné l’autorisation',
+  askDeniedWhy:
+    'La capture n’a pas démarré. Vous pouvez la démarrer quand même\u00a0: elle restera sur cette page et ne suivra pas les autres pages du site.',
+  askStartHere: 'Démarrer sur cette page',
+  askAgain: 'Redemander l’autorisation',
+  askGrantedTitle: 'Autorisation accordée',
+  askGranted: 'Chrome a autorisé TutoClick sur ce site.',
+  askStarting: 'La capture démarre…',
+  askBusy: 'Démarrage…',
   dbgAllowFull: 'Autoriser la page entière',
   demoTitle: 'Titre de la démo',
   demoTitlePlaceholder: 'Ex. : Créer un projet',

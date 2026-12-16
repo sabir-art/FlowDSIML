@@ -120,24 +120,92 @@
   color: var(--fd-color-text-muted);
 }
 
-/* EXT-STORE §6.2 : encart d'explication avant la fenêtre d'autorisation de Chrome */
-.perm {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--fd-color-border);
+/* r078 (spec ext-038-retours) : un seul encart quand Chrome doit donner une autorisation (remplace la vue du mode) */
+.xr {
+  display: grid;
+  gap: 12px;
+  padding: 16px 12px;
+}
+.xr-ic {
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
+  display: grid;
+  place-items: center;
   background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
 }
-.perm h2 {
-  font-size: 14px;
-  font-weight: 600;
+.xr-ic.warn {
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
 }
-.perm ul {
+.xr-ic svg {
+  width: 20px;
+  height: 20px;
+}
+.xr h2 {
   margin: 0;
-  padding-left: 18px;
-  font-size: 13px;
+  font: 600 16px/1.35 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+.xr p {
+  margin: 0;
+  font: 400 13px/1.5 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.xr ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.xr li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+  font: 400 13px/1.45 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+.xr li b {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  font-size: 12px;
+}
+.xr li.done b {
+  background: var(--fd-color-success);
+}
+.xr-btns {
+  display: grid;
+  gap: 8px;
+}
+.xr-btns .btn {
+  width: 100%;
+  justify-content: center;
+}
+.xr small {
+  font: 400 12px/1.45 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.xspin {
+  display: inline-flex;
+  margin-right: 8px;
+}
+.xspin svg {
+  width: 16px;
+  height: 16px;
+}
+.xr-busy {
+  width: 100%;
+  justify-content: center;
+  opacity: 0.85;
+  cursor: progress;
 }
 .pl {
   display: flex;
@@ -325,14 +393,6 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-}
-.perm-acts {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.perm-foot {
-  font-size: 12px;
 }
 .perm-denied {
   color: var(--fd-color-text-muted);

@@ -52,7 +52,7 @@
         </div>
       </header>
 
-      <div class="ppb">
+      <div class="ppb" id="pp-body">
         <div id="error" class="err" role="alert" hidden>
           <i data-lucide="triangle-alert"></i>
           <span
@@ -121,17 +121,6 @@
             <span id="perm-denied-text"></span>
             <button type="button" id="perm-again" class="link-button"></button>
           </p>
-          <!-- EXT-STORE §6.2 : encart d'explication avant la fenêtre d'autorisation de Chrome -->
-          <section id="perm" class="perm" aria-labelledby="perm-t" hidden>
-            <h2 id="perm-t" data-i18n="dbgTitle"></h2>
-            <p id="perm-why"></p>
-            <ul id="perm-what" class="muted"></ul>
-            <div class="perm-acts">
-              <button type="button" id="perm-later" class="btn" data-i18n="dbgLater"></button>
-              <button type="button" id="perm-allow" class="btn btn-primary" data-i18n="dbgAllow"></button>
-            </div>
-            <p class="perm-foot muted" data-i18n="dbgRevoke"></p>
-          </section>
         </section>
         <!-- L60 §1 : destination (« Changer ») : espace et démo -->
         <section id="dest" aria-labelledby="dest-t" hidden>
@@ -290,6 +279,30 @@
         </section>
       </div>
 
+      <!-- r078 : un seul encart quand Chrome doit donner une autorisation ; il remplace la vue du mode -->
+      <section
+        id="perm"
+        class="xr"
+        role="alertdialog"
+        aria-labelledby="perm-t"
+        aria-describedby="perm-why"
+        hidden
+      >
+        <span id="perm-ic" class="xr-ic warn">
+          <span id="perm-ic-ask"><i data-lucide="shield-check"></i></span>
+          <span id="perm-ic-no"><i data-lucide="circle-alert"></i></span>
+          <span id="perm-ic-ok"><i data-lucide="circle-check"></i></span>
+        </span>
+        <h2 id="perm-t"></h2>
+        <p id="perm-why"></p>
+        <ol id="perm-steps"></ol>
+        <div class="xr-btns" id="perm-btns">
+          <button type="button" id="perm-allow" class="btn btn-primary"></button>
+          <button type="button" id="perm-later" class="btn"></button>
+        </div>
+        <small id="perm-foot"></small>
+      </section>
+
       <footer class="ppf" id="foot-setup" hidden>
         <!-- Version de l'extension, en texte discret (la ligne Version des Réglages est retirée) -->
         <span class="ver" id="version"></span>
@@ -300,6 +313,18 @@
         <button type="button" id="mv-start" class="btn btn-primary mv-start">
           <i data-lucide="play" class="mv-play"></i><span class="mv-dot" aria-hidden="true"></span
           ><span id="mv-start-l"></span><kbd aria-hidden="true" data-i18n="enterKey"></kbd>
+        </button>
+      </footer>
+      <!-- r078 : Chrome a accordé l'accès, la capture démarre sans autre clic -->
+      <footer class="ppf mv-foot" id="foot-perm" hidden>
+        <button
+          type="button"
+          id="perm-busy"
+          class="btn btn-primary mv-start xr-busy"
+          aria-busy="true"
+          aria-disabled="true"
+        >
+          <span class="xspin"><i data-lucide="loader-circle"></i></span><span data-i18n="askBusy"></span>
         </button>
       </footer>
       <footer class="ppf" id="foot-login" hidden>
