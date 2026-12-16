@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { fieldName, textField, typedValue } from './typedField';
+
+const field = (html: string) => {
+  document.body.innerHTML = html;
+  return document.body.querySelector('[data-t]')!;
+};
+
+describe('r080 : saisie dans un champ', () => {
+  it('reconnaît les champs de texte, pas les cases ni les boutons', () => {
+    expect(textField(field('<input data-t type="search">'))).not.toBeNull();
+    expect(textField(field('<textarea data-t></textarea>'))).not.toBeNull();
+    expect(textField(field('<div contenteditable="true"><p data-t>x</p></div>'))).not.toBeNull();
+    expect(textField(field('<input data-t type="checkbox">'))).toBeNull();
+    expect(textField(field('<button data-t>Envoyer</button>'))).toBeNull();
+  });
+
+  it('nomme le champ par son libellé, jamais par ce qu’on y a tapé', () => {
+    const t = field('<textarea data-t aria-label="Rechercher"></textarea>') as HTMLTextAreaElement;
+    t.value = 'song';
+    expect(fieldName(t)).toBe('Rechercher');
+    const u = field('<label for="q">Recherche</label><input data-t id="q">') as HTMLInputElement;
+    expect(fieldName(u)).toBe('Recherche');
+  });
+
+  it('montre la valeur tapée, sauf mot de passe ou donnée personnelle', () => {
+    const s = field('<input data-t type="search" placeholder="Rechercher">') as HTMLInputElement;
+    s.value = 'song';
+    expect(typedValue(s)).toBe('song');
+    const p = field('<input data-t type="password">') as HTMLInputElement;
+    p.value = 'secret';
+    expect(typedValue(p)).toBe('');
+    const m = field('<input data-t type="email" autocomplete="email">') as HTMLInputElement;
+    m.value = 'camille.durand@acme.example';
+    expect(typedValue(m)).toBe('');
+    const q = field('<input data-t type="search">') as HTMLInputElement;
+    q.value = 'camille.durand@acme.example';
+    expect(typedValue(q)).toBe('');
+  });
+});

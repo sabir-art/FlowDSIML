@@ -64,9 +64,22 @@ export function elementLabel(info: {
   return readableLabel([info.ariaLabel, info.text, info.placeholder, info.title, info.alt]);
 }
 
-export function defaultHotspotTitle(label: string, locale: 'fr' | 'en' = 'fr'): string {
+export function defaultHotspotTitle(label: string, locale: 'fr' | 'en' = 'fr', typed?: string): string {
+  // r080 (retours du 16/12) : texte tapé dans un champ, une étape de saisie et non un clic. `typed` vide : la
+  // valeur n'est pas montrée (donnée personnelle, mot de passe), le nom du champ la remplace
+  if (typed !== undefined) {
+    if (typed) return `Saisissez « ${typed} »`;
+    return label ? `Saisissez du texte dans « ${label} »` : 'Saisissez du texte';
+  }
   if (!label) return locale === 'en' ? 'Click here' : 'Cliquez ici';
   return locale === 'en' ? `Click “${label}”` : `Cliquez sur « ${label} »`;
+}
+
+/** r080 : valeur tapée montrée dans la bulle, sur une ligne et courte ; vide si elle ne doit pas l'être. */
+export function typedShown(value: string, opts: { sensitive: boolean; personal: boolean }): string {
+  const v = value.replace(/\s+/g, ' ').trim();
+  if (!v || opts.sensitive || opts.personal) return '';
+  return v.length > 40 ? `${v.slice(0, 39)}…` : v;
 }
 
 /**

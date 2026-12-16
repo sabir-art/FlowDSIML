@@ -10,6 +10,8 @@ export interface PendingHtmlPage extends HtmlCapture {
   /** Clic fait sur cette page avant la page suivante (lien proposé vers l'étape suivante). */
   clickSel?: string;
   clickLabel?: string;
+  /** r080 : texte tapé dans le champ `clickSel` (étape de saisie) ; '' : valeur cachée. Absent : un clic. */
+  clickTyped?: string;
   /** Lot B : place de l'élément cliqué, position de secours de la bulle d'une démo guidée. */
   clickRect?: RelRect;
 }

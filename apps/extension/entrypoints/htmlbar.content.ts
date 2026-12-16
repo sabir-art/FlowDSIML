@@ -4,6 +4,7 @@ import { themeHost } from '@/lib/appearance';
 import { stableSelector } from '@flowdsiml/core';
 import { defaultHotspotTitle, elementLabel, hotspotRect } from '@/lib/geometry';
 import { labelText } from '@/lib/labelText';
+import { fieldName, textField, typedValue } from '@/lib/typedField';
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
 import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
@@ -161,13 +162,21 @@ export default defineContentScript({
           }).catch(() => null);
           if (raw && raw.html.length <= LIVE_HTML_MAX) c.live = raw;
         }
-        const st = await send<{ steps: number; label?: string }>({ type: 'fd:html-page', capture: c });
+        const st = await send<{ steps: number; label?: string; typed?: string }>({
+          type: 'fd:html-page',
+          capture: c,
+        });
         setCount(st?.steps ?? 0);
         // Nouvelle page : ses liens enrichissent « Autres pages »
         void linked?.refresh();
         remember();
         toast.hidden = true;
-        if (st?.steps) card.show({ n: st.steps, label: st.label ? defaultHotspotTitle(st.label, lang) : '' });
+        if (st?.steps)
+          card.show({
+            n: st.steps,
+            label:
+              st.label || st.typed !== undefined ? defaultHotspotTitle(st.label ?? '', lang, st.typed) : '',
+          });
       } catch {
         flash(s.htmlFailed, true);
       } finally {
@@ -268,17 +277,23 @@ export default defineContentScript({
     function onClick(e: MouseEvent) {
       const t = e.target as Element | null;
       if (!t || t.closest('[data-fd-ui]') || e.composedPath().includes(host) || ui.paused) return;
+      const field = textField(t);
       const el =
+        field ??
         t.closest(
           'a,button,[role="button"],[role="link"],[role="tab"],[role="menuitem"],input[type="submit"]',
-        ) ?? t;
-      const label = elementLabel({
-        text: labelText(el),
-        ariaLabel: el.getAttribute('aria-label'),
-        placeholder: el.getAttribute('placeholder'),
-        title: el.getAttribute('title'),
-        alt: el.getAttribute('alt'),
-      });
+        ) ??
+        t;
+      // r080 : un champ de texte est nommé par son libellé, jamais par ce qu'on y a tapé
+      const label = field
+        ? fieldName(field)
+        : elementLabel({
+            text: labelText(el),
+            ariaLabel: el.getAttribute('aria-label'),
+            placeholder: el.getAttribute('placeholder'),
+            title: el.getAttribute('title'),
+            alt: el.getAttribute('alt'),
+          });
       void send({
         type: 'fd:html-click',
         sel: stableSelector(el),
@@ -295,12 +310,45 @@ export default defineContentScript({
     }
     document.addEventListener('click', onClick, true);
 
+    // r080 : texte tapé dans un champ : étape de saisie (« Saisissez « song » »), relevée après une courte pause
+    let typing = 0;
+    function onInput(e: Event) {
+      const t = e.target as Element | null;
+      if (
+        !t ||
+        !(t instanceof Element) ||
+        t.closest('[data-fd-ui]') ||
+        e.composedPath().includes(host) ||
+        ui.paused
+      )
+        return;
+      const f = textField(t);
+      if (!f) return;
+      clearTimeout(typing);
+      typing = window.setTimeout(() => {
+        const r = f.getBoundingClientRect();
+        const box = { left: r.left, top: r.top, width: r.width, height: r.height };
+        void send({
+          type: 'fd:html-click',
+          sel: stableSelector(f),
+          label: fieldName(f),
+          typed: typedValue(f),
+          rect: hotspotRect({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, box, {
+            width: innerWidth,
+            height: innerHeight,
+          }),
+        });
+      }, 400);
+    }
+    document.addEventListener('input', onInput, true);
+
     const onMsg = (msg: unknown) => {
       const type = (msg as { type?: string })?.type;
       if (type === 'fd:html-capture') void capture();
       if (type === 'fd:paused') ui.setPaused(!!(msg as { paused?: boolean }).paused);
       if (type === 'fd:recorder-stop') {
         document.removeEventListener('click', onClick, true);
+        document.removeEventListener('input', onInput, true);
         clearInterval(watch);
         browser.runtime.onMessage.removeListener(onMsg);
         host.remove();

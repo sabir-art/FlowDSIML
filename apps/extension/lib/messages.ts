@@ -151,6 +151,8 @@ export type HtmlBarRequest =
       sel: string;
       label: string;
       transient?: boolean;
+      /** r080 : texte tapé dans le champ (étape de saisie) ; '' : valeur à ne pas montrer. Absent : un clic. */
+      typed?: string;
       /** Lot B : place de l'élément cliqué (fractions de la fenêtre), position de secours de la bulle. */
       rect?: RelRect;
     }

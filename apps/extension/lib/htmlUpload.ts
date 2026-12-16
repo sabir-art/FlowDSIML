@@ -236,7 +236,7 @@ export async function sendHtml(
         workspace_id: target.workspaceId,
         sel: p.clickSel.slice(0, 500),
         ...(p.clickRect ?? { x: 0.5, y: 0.5, w: 0.02, h: 0.02 }),
-        title: defaultHotspotTitle(p.clickLabel ?? ''),
+        title: defaultHotspotTitle(p.clickLabel ?? '', 'fr', p.clickTyped),
       });
       if (hot.error) throw hot.error;
     }

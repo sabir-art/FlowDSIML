@@ -169,6 +169,10 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await page.click('a[href="/page2"]');
   await page.waitForURL(/page2/);
   ok(await waitSteps(2), 'page suivante capturée après le clic');
+  // r080 (retours du 16/12) : un texte tapé dans un champ est une saisie, pas un clic nommé d'après lui
+  await page.locator('input[name=q]').click();
+  await page.locator('input[name=q]').fill('song');
+  await page.waitForTimeout(700);
   // Application à page unique : « Capturer cette page »
   await page.waitForTimeout(300);
   await page.evaluate(() => {
@@ -184,6 +188,13 @@ const WS = '11111111-1111-1111-1111-111111111111';
     return c && !c.hidden ? c.querySelector('b').textContent : null;
   });
   ok(hcard === 'Étape 3 capturée', `carte « ${hcard} »`);
+  const typedCard = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('[data-fd-ui]')]
+        .find((e) => e.shadowRoot)
+        .shadowRoot.querySelector('.card small')?.textContent,
+  );
+  ok(typedCard === 'Saisissez « song »', `r080 : texte tapé, carte « ${typedCard} » (pas « Cliquez sur »)`);
   await page.evaluate(() =>
     [...document.querySelectorAll('[data-fd-ui]')]
       .find((e) => e.shadowRoot)
@@ -222,6 +233,10 @@ const WS = '11111111-1111-1111-1111-111111111111';
     `clic vers la page suivante noté (${pages[0].clickLabel})`,
   );
   const p2 = pages[1].html;
+  ok(
+    pages[1].clickTyped === 'song' && pages[1].clickSel && !/song/.test(pages[1].clickLabel ?? ''),
+    `r080 : saisie gardée pour la page 2 (« ${pages[1].clickTyped} », champ « ${pages[1].clickLabel} »)`,
+  );
   if (process.env.DEBUG)
     console.log(
       '# p2',
@@ -314,8 +329,15 @@ const WS = '11111111-1111-1111-1111-111111111111';
   );
   // Page vivante (D16 : toutes) : elle réagit elle-même, le clic capturé ne devient pas un lien
   ok(
-    steps.every((x) => !x.html_ops.some((o) => o.op === 'link')) && steps.every((x) => !!x.html_live_path),
-    'D16 : pages vivantes, pas de lien proposé (la page réagit elle-même)',
+    steps.every((x) => !!x.html_live_path) &&
+      // Seule exception (règle D16 de htmlUpload) : la page 3 a la même adresse que la page 2, la dernière
+      // action de la page 2 (la saisie, r080) reste le chemin vers elle
+      steps.every((x, i) =>
+        x.html_ops
+          .filter((o) => o.op === 'link')
+          .every((o) => i === 1 && o.sel === 'input[name="q"]' && o.value === steps[2].id),
+      ),
+    'D16 : pages vivantes, pas de lien proposé (la page réagit elle-même), sauf vers une page de même adresse',
   );
   ok(demo.sandbox?.start === steps[0]?.id, 'page de départ');
   ok(!log.some((l) => /secret|Camille|06 12 34/.test(l.html ?? '')), 'aucune donnée réelle envoyée');
