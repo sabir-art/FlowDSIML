@@ -40,7 +40,7 @@ Maquette : `docs/ux/maquettes/refonte/l27-journal/`. Elle est injectée dans l'a
 ## 3. Filtres et période (COL-01, PAGE-01 : en 1re ligne, sous l'en-tête)
 
 - **Filtres** : composants `fd-filter` d'Analytics, à gauche.
-  - « Format » : Tous, PDF, HTML, SCORM, MP4, GIF, CSV.
+  - « Format » : Tous, PDF, HTML, SCORM, MP4, GIF, Hors ligne (export hors ligne de Diffuser ; EN « Offline »), CSV.
   - Pas de filtre « Démo » : la recherche « Démo ou membre » couvre ce besoin, avec la même logique que dans Équipe.
   - « Membre » : Tous, puis les membres et les clés d'accès, avec une recherche dans le menu au-delà de 8 entrées.
   - « Résultat » : Tous, Téléchargé, Refusé, Échec.
@@ -59,7 +59,7 @@ Les lignes vont de la plus récente à la plus ancienne ; il n'y a pas de tri pa
 
 | Colonne | Contenu |
 |---|---|
-| Date | « 15 déc. 2026 · 14 h 32 » : heure locale du navigateur, chiffres tabulaires, gris. Élément `<time datetime="…">` avec la date ISO complète. Infobulle : date longue avec le fuseau (« lundi 15 décembre 2026, 14:32:08 (UTC+1) »). |
+| Date | « 15 déc. 2026 · 14 h 32 », heure sur deux chiffres (« 08 h 57 »), comme dans l'Historique : heure locale du navigateur, chiffres tabulaires, gris. Élément `<time datetime="…">` avec la date ISO complète. Infobulle : date longue avec le fuseau (« lundi 15 décembre 2026, 14:32:08 (UTC+1) »). |
 | Membre | Avatar et nom, avec « Vous » en gris pour soi. Clé d'API : icône `key-round` dans un rond gris, puis « Clé d’accès « {{nom}} » ». Membre parti : nom gardé, puis « Ancien membre » en gris. |
 | Démo | Nom en lien vers l'éditeur de la démo, puis la version publiée en 12 px gris sur la ligne du dessous : « Version 12 ». Brouillon jamais publié : « Brouillon ». Démo supprimée : « Démo supprimée » en italique gris, sans lien. Export du journal : « Journal des téléchargements », sans lien. |
 | Format | Pastille `stg-pill` : PDF, HTML, SCORM, MP4, GIF ou CSV. Si le serveur a fabriqué le fichier, sa taille s'affiche à droite de la pastille, en 12 px gris : « 2,4 Mo » (format français, virgule décimale). |
