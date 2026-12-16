@@ -110,7 +110,7 @@ export const fr = {
   dbgWhat1: 'Seulement pendant l’enregistrement, et seulement sur les onglets capturés.',
   dbgWhat2:
     'Il sert à régler la taille d’affichage et à prendre les captures. À la fin, l’onglet reprend son état normal.',
-  dbgWhat3: 'Pendant la capture, Chrome affiche un bandeau qui signale le débogage : c’est normal.',
+  dbgWhat3: 'Pendant la capture, Chrome affiche un bandeau qui signale le débogage\u00a0: c’est normal.',
   dbgWhatSites: 'Rien n’est lu en dehors d’un enregistrement, et rien n’est envoyé avant votre vérification.',
   dbgAllow: 'Autoriser',
   dbgLater: 'Pas maintenant',
@@ -256,9 +256,9 @@ export const fr = {
   vrSent: 'Envoyé. Ouverture de l’éditeur…',
   vrError: 'L’envoi a échoué. Réessayez.',
   vrZones:
-    '{{n}} zones floutées repérées sur les images clés. Déplacez ou redimensionnez une zone, ou ajoutez-en une : elles sont incrustées dans les images envoyées.',
+    '{{n}} zones floutées repérées sur les images clés. Déplacez ou redimensionnez une zone, ou ajoutez-en une\u00a0: elles sont incrustées dans les images envoyées.',
   vrZone: 'Zone floutée {{z}} de l’image {{n}}',
-  vrZoneHelp: 'Flèches : déplacer. Maj + flèches : redimensionner. Suppr : retirer.',
+  vrZoneHelp: 'Flèches\u00a0: déplacer. Maj + flèches\u00a0: redimensionner. Suppr\u00a0: retirer.',
   vrAddZone: 'Ajouter une zone',
   vrRemoveZone: 'Retirer la zone {{z}} de l’image {{n}}',
   vrTooBigReason: 'Envoi impossible\u00a0: la vidéo pèse {{mb}} Mo, 50 Mo au plus.',
@@ -286,7 +286,7 @@ export const fr = {
   fullPageHelpVisible: 'Chaque clic donne une capture de la partie visible de la page.',
   fullPageSoon: 'Page entière · Bientôt',
   tabSizeHelpWindow:
-    'La fenêtre est redimensionnée le temps de la capture : la page peut différer de quelques pixels de la taille choisie.',
+    'La fenêtre est redimensionnée le temps de la capture\u00a0: la page peut différer de quelques pixels de la taille choisie.',
   tabChip: 'Onglet {{n}} · {{title}}',
   tabAnnounce: 'Capture dans l’onglet {{n}}\u202f: {{title}}',
   // L26-04 : capture guidée d'une démo créée depuis un modèle
@@ -303,7 +303,7 @@ export const fr = {
     'Chaque page visitée après un clic est copiée avec ses scripts : champs vidés, données personnelles remplacées. Pour une application à page unique, utilisez « Capturer cette page ».',
   startHtml: 'Démarrer la capture HTML',
   // EXT-CONNECT : capture demandée depuis un Sandbox de l'app
-  attachNote: 'Page demandée depuis le Sandbox : elle y sera ajoutée après vérification.',
+  attachNote: 'Page demandée depuis le Sandbox\u00a0: elle y sera ajoutée après vérification.',
   hrAttach: 'Ces pages seront ajoutées au Sandbox d’où vous avez lancé la capture.',
   htmlBar: 'Capture HTML en cours',
   htmlCapturePage: 'Capturer cette page',
