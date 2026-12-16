@@ -48,7 +48,8 @@ describe('serverScorm', () => {
     const r = await serverScorm('d-1', OPTS, new AbortController().signal, 'secours.zip', (d, t) =>
       seen.push(`${d}/${t}`),
     );
-    expect(seen).toEqual(['0/3', '1/3', '2/3', '3/3', '3/3', '3/3']);
+    // Ne recule jamais, chaque valeur une fois ; 3 sur 3 seulement une fois tout le paquet reçu (P3)
+    expect(seen).toEqual(['0/3', '1/3', '2/3', '3/3']);
     expect(r.bytes.length).toBe(5300);
     expect([r.name, r.versionId, r.versionNumber]).toEqual(['créer-scorm12.zip', 'ver-3', 3]);
   });
@@ -93,5 +94,24 @@ describe('serverScorm', () => {
       vi.fn(() => Promise.resolve(new Response(cut, { status: 200, headers: { 'x-export-size': '5300' } }))),
     );
     await expect(call()).rejects.toBeInstanceOf(ExportTruncated);
+  });
+
+  it('avancement : jamais N sur N avant la fin, même quand les captures arrivent d’un coup', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          streamed([900, 50, 50], {
+            'x-export-size': '1000',
+            'x-export-images': '11',
+            'x-export-images-size': '900',
+          }),
+        ),
+      ),
+    );
+    const seen: number[] = [];
+    await serverScorm('d-1', OPTS, new AbortController().signal, 'x.zip', (d) => seen.push(d));
+    expect(seen).toEqual([0, 10, 11]);
+    expect(seen.every((v, i) => i === 0 || v > seen[i - 1]!)).toBe(true);
   });
 });
