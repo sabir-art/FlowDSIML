@@ -2,7 +2,7 @@ import type { TablesInsert } from '@flowdsiml/supabase-types';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, FileText, History, Power, Search, Sparkles, Undo2 } from 'lucide-react';
+import { BookOpen, FileText, Power, Search, Sparkles, Undo2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { OrbState } from '@flowdsiml/orb';
 import { agent as core, type agent } from '@flowdsiml/core';
@@ -716,6 +716,10 @@ export function AgentPanel({
       <p className="ai-as-context">
         {t('ai.assistant.context', { title: editor.demo!.title || t('demos.untitled'), n: stepIndex + 1 })}
       </p>
+      {/* r085 : la mention d'effacement en 2e ligne sous le contexte, même style, sans icône (maquette validée) */}
+      <p className="ai-as-cleared" id="ai-as-cleared">
+        {t('ai.assistant.cleared')}
+      </p>
       {cut && (
         <p className="ai-as-unavailable" role="status">
           {blockText('unavailable', status)}
@@ -819,10 +823,6 @@ export function AgentPanel({
           />
         )}
       />
-      <p className="fd-composer__context ai-as-cleared" id="ai-as-cleared">
-        <History aria-hidden="true" />
-        {t('ai.assistant.cleared')}
-      </p>
     </div>
   );
 }

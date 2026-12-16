@@ -3016,3 +3016,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - La transcription d'une voix enregistrée ou importée utilise le même champ à variables que le « Texte lu »
   d'une voix générée : pastille « Prénom du visiteur », jamais {{first_name}}. Elle reste en texte simple (sans
   gras ni lien), car elle sert aux sous-titres ; « Variable » n'est pas proposé, « { » ouvre le catalogue.
+
+## 16/12 · r085 Assistant, points 1 à 3
+
+- La mention « La conversation est effacée à la fermeture. » a sa propre classe (`ai-as-cleared`), au même style
+  que le contexte : plusieurs e2e visent `.ai-as-context` seul. Le champ garde `aria-describedby="ai-as-cleared"`.
+- Le point 4 (« + » Ajouter du contexte, AGENT-01 §4.1) demande aussi le serveur de l'agent : il est cadré à part
+  avec le chef.
