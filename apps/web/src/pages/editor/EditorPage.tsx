@@ -901,6 +901,10 @@ export function EditorPage() {
         ab={ab}
         section={section}
         ctaHotspot={ctaHotspot}
+        onSelectStep={(i) => {
+          setIndex(i);
+          setSelection({ kind: 'step' });
+        }}
       />
     );
   }

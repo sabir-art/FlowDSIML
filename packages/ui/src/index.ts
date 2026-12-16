@@ -2,6 +2,7 @@ export { tokens } from './tokens';
 export type { Tokens } from './tokens';
 export { Button, Field, Card, Alert, NativeSelect, Checkbox, Switch, Empty, Status } from './components';
 export { EmptyState } from './emptystate';
+export { PanelEmpty } from './panelempty';
 export { StatusBadge, type StatusTone } from './statusbadge';
 export { Select } from './select';
 export type { SelectProps, SelectOption, SelectChangeEvent } from './select';

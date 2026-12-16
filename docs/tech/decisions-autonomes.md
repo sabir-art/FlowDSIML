@@ -2899,3 +2899,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Espaces avant « : » : seules les 5 demandées (frStrings.ts) sont corrigées, avec un test sur frStrings. Les textes
   de la vérification HTML (10) et de la revue vidéo (17) en ont encore : signalé au chef.
 
+
+## 16/12 · LOT3-01 P1-4 : état vide des panneaux de l'éditeur (recette UX du 16/12)
+
+- `PanelEmpty` (packages/ui, classes `fd-pe`) est distinct d'`EmptyState` (EMPTY-01) : la spec §4 lui donne d'autres
+  mesures (titre de 14 px, icône de 24 px) et un bouton, qu'EMPTY-01 réserve à l'en-tête de page.
+- Retirer un bouton d'action : une fois le bouton ajouté, l'interrupteur « Afficher le bouton » reste dans ses réglages
+  pour le retirer ; coupé, l'état vide revient. La spec dit que l'interrupteur disparaît, sans dire comment retirer :
+  seul l'état « coupé » est remplacé.
+- Dernière étape sans bouton : « Ajouter une pop-up de fin » (primaire) ajoute une pop-up après l'étape et l'ouvre ;
+  « Ajouter un bouton » reste proposé en secondaire, pour ne pas retirer le bouton de la dernière étape.
+- L'écran de texte (pop-up, écran de fin) garde ses deux sections (bouton principal, bouton secondaire) sans état vide.
+- Hotspot sélectionné sans bouton : « Sur : Hotspot N » reste affiché au-dessus de l'état vide.
+- « Ajouter un point » (état vide) pose le point au centre et ouvre ses réglages, comme le dit la phrase ; avec des
+  points, « Ajouter un point d'intérêt » garde le mode « placer un point » sur la capture. Le mot « hotspot » quitte
+  ces deux boutons et la barre du guide.
+- Flou : c'est une fenêtre, pas un panneau ; sa ligne d'aide « Dessinez une zone au glisser » tient lieu d'état vide.
+  Voix off et Commentaires : non repris (verdict UX du 16/12).

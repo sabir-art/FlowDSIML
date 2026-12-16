@@ -269,9 +269,12 @@ function audit(modal) {
         );
       }
       // Bouton d’action : allumé, pour mesurer l'aperçu et la section « Bouton »
-      if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').isChecked())) {
-        await p.locator('#st-cta-on').check();
+      // P1-4 : sans bouton, l'état vide du panneau propose « Ajouter un bouton »
+      if (panel && tool === 'cta' && !(await p.locator('#st-cta-on').count())) {
+        await panel.getByRole('button', { name: 'Ajouter un bouton' }).click();
         await panel.locator('.insp-cta-preview').waitFor();
+        // Le champ « Libellé » apparaît sous le pointeur : mesure au repos, sans l'état de survol
+        await p.mouse.move(0, 0);
       }
       if (!panel) {
         ok(false, `${theme} ${tool} : panneau introuvable`);
