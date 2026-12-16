@@ -2,7 +2,9 @@
  * L27 (a) : ticket du serveur avant chaque fichier d'export (export_begin), journal des exports.
  *  - PDF puis GIF : un ticket par fichier, au format exporté, avec la version publiée ; le fichier est téléchargé ;
  *  - refus du serveur (règle de l'espace changée entre-temps, plafond horaire, refus inconnu) : écran d'erreur avec la
- *    phrase du refus et « Refusé par le serveur avant la création du fichier. », aucun téléchargement, aucune ligne ;
+ *    phrase du refus et « Refusé par le serveur avant la création du fichier. », aucun téléchargement ; le refus de la
+ *    règle est écrit au journal (« refusé », raison « règle ») ;
+ *  - fichier impossible à fabriquer (capture illisible) : la ligne du ticket passe en « Échec » ;
  *  - axe sur l'écran du refus.
  * Le paquet SCORM et la version hors ligne demandent le même ticket (distribute.e2e et hors-ligne.e2e restent verts).
  * Faux Supabase, données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/export-ticket.e2e.cjs
@@ -76,9 +78,13 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
   // ===== 3. Refus du serveur : erreur, aucun fichier =====
   const downloads = [];
   p.on('download', (d) => downloads.push(d.suggestedFilename()));
-  const refused = async (code, want, shot) => {
-    s.exportRefuse = code;
+  // `code` : refus forcé du faux serveur (aucune ligne) ; 'RULE_EXPORTS' : vraie règle de l'espace, changée après
+  // l'ouverture de la fenêtre (le serveur écrit alors une ligne « refusée »)
+  const refused = async (code, want, rows, shot) => {
     await open();
+    if (code === 'RULE_EXPORTS')
+      s.tables.share_rules = [{ workspace_id: s.tables.demos[0].workspace_id, exports_allowed: false }];
+    else s.exportRefuse = code;
     await x.getByRole('button', { name: 'Exporter en PDF' }).click();
     await x.locator('.err-box').waitFor();
     await p.waitForTimeout(500);
@@ -88,9 +94,11 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
       msg === want && detail === 'Détail : Refusé par le serveur avant la création du fichier.',
       `refus ${code} : « ${msg} » ; « ${detail} »`,
     );
+    const rest = log().slice(2);
     ok(
-      downloads.length === 0 && log().length === 2,
-      `refus ${code} : aucun téléchargement, aucune ligne (${downloads.length}, ${log().length})`,
+      downloads.length === 0 &&
+        JSON.stringify(rest.map((l) => `${l.format}:${l.result}:${l.reason}`)) === rows,
+      `refus ${code} : aucun téléchargement ; journal ${rows} (${JSON.stringify(rest.map((l) => `${l.format}:${l.result}:${l.reason}`))})`,
     );
     if (SHOTS && shot) await p.screenshot({ path: `${SHOTS}/export-refus${sfx}.png` });
     if (shot) {
@@ -99,12 +107,36 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
     }
     await x.getByRole('button', { name: 'Fermer' }).click();
     await x.waitFor({ state: 'detached' }).catch(() => {});
+    s.tables.share_rules = [];
+    s.exportRefuse = null;
   };
-  await refused('RULE_EXPORTS', 'Les exports sont désactivés par les règles de l’espace.', true);
-  await refused('RATE_LIMIT', '60 exports par heure au plus. Réessayez dans une heure.');
+  await refused(
+    'RULE_EXPORTS',
+    'Les exports sont désactivés par les règles de l’espace.',
+    '["pdf:refused:rule"]',
+    true,
+  );
+  await refused(
+    'RATE_LIMIT',
+    '60 exports par heure au plus. Réessayez dans une heure.',
+    '["pdf:refused:rule"]',
+  );
   await refused(
     'FORBIDDEN',
     'Le serveur a refusé l’export. Réessayez ; si le refus persiste, demandez à un administrateur de l’espace.',
+    '["pdf:refused:rule"]',
+  );
+
+  // ===== 4. Échec de fabrication dans le navigateur : la ligne du ticket passe en « Échec » =====
+  await p.route('**/storage/v1/object/sign/**/st-3.webp*', (r) => r.fulfill({ status: 404, body: 'x' }));
+  await open();
+  await x.getByRole('button', { name: 'Exporter en PDF' }).click();
+  await x.locator('.err-box').waitFor();
+  await p.waitForTimeout(500);
+  const last = log().at(-1);
+  ok(
+    downloads.length === 0 && last.format === 'pdf' && last.result === 'failed' && last.reason === 'failed',
+    `échec de fabrication : aucun téléchargement, ligne « failed » (${last.result}, ${last.reason})`,
   );
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
