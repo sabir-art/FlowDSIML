@@ -36,7 +36,7 @@ async function envoyer(s) {
       groupe = { present: (await reg.count()) === 1 };
       if (groupe.present) {
         groupe.etat = (await reg.locator('.mu').first().innerText()).trim();
-        await reg.getByRole('button', { name: 'Voir : Scripts' }).click();
+        await reg.getByRole('button', { name: 'Voir\u00a0: Scripts' }).click();
         groupe.lignes = await reg.locator('li.el2').allInnerTexts();
         if (SHOTS)
           await review.screenshot({ path: `${SHOTS}/capture-v2-${s.id}-verification.png`, fullPage: true });

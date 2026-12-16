@@ -275,7 +275,7 @@ const MOCK = 'http://localhost:54400';
       (await row('Ancien site').locator('.st2').innerText()) === 'Désactivé',
     'lien en http : « Désactivé », pas de « Garder », « Pourquoi ? » présent',
   );
-  await row('Aide en ligne').getByRole('button', { name: 'Garder : Aide en ligne' }).click();
+  await row('Aide en ligne').getByRole('button', { name: 'Garder\u00a0: Aide en ligne' }).click();
   const dlg = v.getByRole('dialog', { name: 'Garder ce lien externe ?' });
   await dlg.waitFor();
   ok(
@@ -289,7 +289,7 @@ const MOCK = 'http://localhost:54400';
   ok(
     (await row('Aide en ligne').locator('.st2').innerText()) === 'Désactivé' &&
       (await v.evaluate(() => document.activeElement?.getAttribute('aria-label'))) ===
-        'Garder : Aide en ligne',
+        'Garder\u00a0: Aide en ligne',
     '« Annuler » : lien laissé désactivé, focus rendu au bouton',
   );
   for (const name of ['Aide en ligne', 'Conditions générales']) {
@@ -440,7 +440,7 @@ const MOCK = 'http://localhost:54400';
   ok(
     (await srv.getAttribute('role')) === 'status' &&
       /^Démo envoyée\. 1 élément gardé a été retiré par le serveur\./.test(await srv.innerText()) &&
-      /Lien « Conditions générales » \(legal\.example\.com\) : adresse signalée comme dangereuse\./.test(
+      /Lien « Conditions générales » \(legal\.example\.com\)\u00a0: adresse signalée comme dangereuse\./.test(
         await srv.innerText(),
       ),
     `bandeau de fin d’envoi (${(await srv.innerText()).replace(/\n/g, ' ')})`,
