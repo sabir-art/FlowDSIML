@@ -21,6 +21,34 @@
 /* ===== Tableau ===== */
 .jt-table td {
   vertical-align: middle;
+  padding-top: var(--fd-space-3);
+  padding-bottom: var(--fd-space-3);
+}
+/* Cinq colonnes dans 816 px à 1440 : retrait horizontal de 8 px au lieu de 12 */
+.jt-table td,
+.jt-table th {
+  padding-left: var(--fd-space-2);
+  padding-right: var(--fd-space-2);
+}
+/* Recette UX (P2, 1440) : date à la largeur de son contenu, démo la plus large, membre tronqué au-delà de 200 px */
+.jt-table .jt-c-date {
+  white-space: nowrap;
+  width: 1%;
+}
+.jt-table .jt-c-demo {
+  width: 40%;
+  min-width: 240px;
+}
+.jt-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.jt-who__name {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .jt-date {
   white-space: nowrap;
@@ -42,17 +70,16 @@
 .jt-ver,
 .jt-size {
   display: block;
+  margin-top: calc(var(--fd-space-1) / 2);
   font: 400 var(--fd-text-caption-size) / 1.4 var(--fd-font-sans);
   color: var(--fd-color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+/* Taille sous la pastille (comme la version sous la démo) : la colonne Démo garde ses 240 px à 1440 */
 .jt-fmt {
   display: inline-flex;
-  align-items: center;
-  gap: var(--fd-space-2);
-}
-.jt-fmt .jt-size {
-  display: inline;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .jt-key {
   display: inline-flex;

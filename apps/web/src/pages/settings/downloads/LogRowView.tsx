@@ -45,11 +45,15 @@ export function LogRowView({
         {initials(who)}
         {row.actor_id && <AvatarPhoto userId={row.actor_id} />}
       </span>
-      <span className="stg-who__name">{who}</span>
-      {row.actor_id && row.actor_id === me && <span className="stg-muted">{t('downloads.you')}</span>}
-      {(!row.actor_member || !row.actor_id) && (row.actor_name || row.actor_email) && (
-        <span className="stg-muted">{t('downloads.formerMember')}</span>
-      )}
+      {/* Recette UX (P2) : « Vous » et « Ancien membre » sous le nom, en 12 px gris, comme la version sous la démo */}
+      <span className="jt-who">
+        <span className="jt-who__name">{who}</span>
+        {row.actor_id && row.actor_id === me ? (
+          <small className="jt-ver">{t('downloads.you')}</small>
+        ) : (!row.actor_member || !row.actor_id) && (row.actor_name || row.actor_email) ? (
+          <small className="jt-ver">{t('downloads.formerMember')}</small>
+        ) : null}
+      </span>
     </span>
   );
 

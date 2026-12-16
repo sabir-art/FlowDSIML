@@ -212,6 +212,34 @@ const ago = (days) => new Date(Date.now() - days * 86400000).toISOString();
       flat(await parti.locator('.fd-status-badge').innerText()) === 'Échec',
     'ancien membre : nom gardé, « Ancien membre » ; résultat « Échec »',
   );
+  // Recette UX (P2, 1440) : démo d'au moins 240 px sur une ligne, date sans retour, « Ancien membre » sous le nom
+  const geo = await p.evaluate(() => {
+    const row = [...document.querySelectorAll('.jt-table tbody tr')].find((r) =>
+      /Sami Leroy/.test(r.textContent),
+    );
+    const demo = document.querySelector('.jt-table tbody .jt-c-demo');
+    const link = demo?.querySelector('.jt-demo');
+    const lh = link ? parseFloat(getComputedStyle(link).lineHeight) || 20 : 20;
+    const name = row?.querySelector('.jt-who__name');
+    const sub = row?.querySelector('.jt-who .jt-ver');
+    const date = document.querySelector('.jt-table tbody .jt-date');
+    return {
+      demoW: Math.round(demo?.getBoundingClientRect().width ?? 0),
+      oneLine: !!link && link.getBoundingClientRect().height <= lh * 1.5,
+      below: !!name && !!sub && sub.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1,
+      nameCut: !!name && name.scrollWidth > name.clientWidth,
+      dateOne:
+        !!date && date.getBoundingClientRect().height <= parseFloat(getComputedStyle(date).lineHeight) * 1.5,
+      // Le tableau tient dans sa section, sans déborder à droite
+      fits:
+        document.querySelector('.jt-table').getBoundingClientRect().right <=
+        document.querySelector('.jt').getBoundingClientRect().right + 1,
+    };
+  });
+  ok(
+    geo.demoW >= 240 && geo.oneLine && geo.below && !geo.nameCut && geo.dateOne && geo.fits,
+    `1440 : colonne Démo ${geo.demoW} px, nom sur une ligne, « Ancien membre » sous le nom, date d'un bloc, sans débordement (${JSON.stringify(geo)})`,
+  );
   const dateTip = await first.locator('time').getAttribute('data-tip');
   ok(
     /\(UTC[+-]\d+\) · Fabriqué dans le navigateur$/.test(dateTip ?? '') &&
