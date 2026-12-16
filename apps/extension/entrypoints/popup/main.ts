@@ -32,6 +32,8 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  CircleAlert,
+  CircleCheck,
   CircleQuestionMark,
   Code,
   Crop,
@@ -42,6 +44,7 @@ import {
   Globe,
   Layers,
   ListPlus,
+  LoaderCircle,
   LogIn,
   LogOut,
   Mic,
@@ -67,6 +70,7 @@ import { tabSize, type TabSizeKey } from '@/lib/fullpage';
 import {
   ALL_SITES,
   FULL_LATER_KEY,
+  PENDING_START_KEY,
   permissionNeed,
   startsWithout,
   type PermissionNeed,
@@ -89,6 +93,8 @@ const ICONS = {
   Check,
   ChevronDown,
   ChevronRight,
+  CircleAlert,
+  CircleCheck,
   CircleQuestionMark,
   Crop,
   Ellipsis,
@@ -98,6 +104,7 @@ const ICONS = {
   Globe,
   Layers,
   ListPlus,
+  LoaderCircle,
   LogIn,
   LogOut,
   Mic,
@@ -1151,30 +1158,74 @@ function denied(text: string | null, again: string | null = null) {
   show('perm-again', !!again);
   $('perm-again').textContent = again ?? '';
 }
-function showPanel(n: PermissionNeed) {
+/**
+ * r078 (spec ext-038-retours) : un seul encart, une seule décision, jamais de second clic sur « Démarrer ».
+ * L'encart remplace la vue du mode. La capture attendue est posée pour le service avant la fenêtre de Chrome :
+ * si Chrome accorde l'accès, elle démarre seule, même si le popup s'est fermé pendant la fenêtre.
+ */
+type PermState = 'ask' | 'denied' | 'granted';
+function step(n: string, text: string, done = false) {
+  const li = document.createElement('li');
+  if (done) li.className = 'done';
+  li.append(
+    Object.assign(document.createElement('b'), { textContent: n }),
+    Object.assign(document.createElement('span'), { textContent: text }),
+  );
+  return li;
+}
+function permView(n: PermissionNeed, st: PermState) {
   const why = n.debugger
     ? strings[n.debugger === 'mobile' ? 'dbgWhyMobile' : n.debugger === 'size' ? 'dbgWhySize' : 'dbgWhyFull']
     : '';
-  $('perm-why').textContent = [why, n.sites ? strings.dbgWhySites : ''].filter(Boolean).join(' ');
-  const lines = [
-    ...(n.debugger ? [strings.dbgWhat1, strings.dbgWhat2, strings.dbgWhat3] : []),
-    ...(n.sites ? [strings.dbgWhatSites] : []),
-  ];
-  $('perm-what').replaceChildren(
-    ...lines.map((l) => Object.assign(document.createElement('li'), { textContent: l })),
+  show('perm-ic-ask', st === 'ask');
+  show('perm-ic-no', st === 'denied');
+  show('perm-ic-ok', st === 'granted');
+  $('perm-ic').classList.toggle('warn', st !== 'granted');
+  $('perm-t').textContent =
+    st === 'ask' ? strings.askTitle : st === 'denied' ? strings.askDeniedTitle : strings.askGrantedTitle;
+  $('perm-why').textContent =
+    st === 'ask'
+      ? [why, n.sites ? strings.askWhySites : ''].filter(Boolean).join(' ')
+      : st === 'denied'
+        ? strings.askDeniedWhy
+        : '';
+  show('perm-why', st !== 'granted');
+  $('perm-steps').replaceChildren(
+    ...(st === 'ask'
+      ? [step('1', strings.askStep1), step('2', strings.askStep2)]
+      : st === 'granted'
+        ? [step('✓', strings.askGranted, true), step('2', strings.askStarting)]
+        : []),
   );
+  show('perm-steps', st !== 'denied');
+  show('perm-btns', st !== 'granted');
+  $('perm-allow').textContent = st === 'denied' ? strings.askStartHere : strings.askContinue;
+  // Sans l'accès aux sites, la capture reste sur cette page ; sinon (debugger seul) « Pas maintenant »
+  $('perm-later').textContent =
+    st === 'denied' ? strings.askAgain : n.sites ? strings.askOnlyPage : strings.dbgLater;
+  $('perm-foot').textContent =
+    st !== 'ask' ? '' : n.sites ? strings.askFoot : n.debugger ? strings.dbgWhat3 : '';
+  show('perm-foot', st === 'ask');
+  // L'encart remplace le corps du popup (planche r078)
+  show('pp-body', false);
   show('perm', true);
   // Le choix se fait dans l'encart : ni pied commun ni « Démarrer » de la vue du mode
   show('foot-setup', false);
   show('foot-mode', false);
-  $<HTMLButtonElement>('perm-allow').focus();
+  show('settings-btn', false);
+  show('foot-perm', st === 'granted');
+  $('perm').dataset.state = st;
+  if (st !== 'granted') $<HTMLButtonElement>('perm-allow').focus();
 }
 function hidePanel() {
   show('perm', false);
+  show('foot-perm', false);
+  show('pp-body', true);
   syncFeet();
 }
-/** Après la réponse (fenêtre de Chrome ou « Pas maintenant ») : démarre, ou explique pourquoi pas. */
+/** Refus, ou démarrage sans l'autorisation : démarre si possible, et explique sous les modes ce qui manque. */
 async function afterAnswer(n: PermissionNeed) {
+  await browser.storage.local.remove(PENDING_START_KEY);
   hidePanel();
   const [hasDebugger, hasSites] = await Promise.all([
     browser.permissions.contains({ permissions: ['debugger'] }),
@@ -1191,15 +1242,31 @@ async function afterAnswer(n: PermissionNeed) {
   else denied(null);
   await startCapture(!DEBUGGER || hasDebugger);
 }
-// La demande doit partir du clic (geste de l'utilisateur) : aucun appel asynchrone avant elle
-$('perm-allow').addEventListener('click', () => {
-  const n = need;
+/** Fenêtre de Chrome. La demande doit partir du clic (geste de l'utilisateur) : aucun appel asynchrone avant. */
+function askChrome(n: PermissionNeed) {
   void browser.permissions
     .request({ permissions: n.debugger ? ['debugger'] : [], origins: n.sites ? [ALL_SITES] : [] })
     .catch(() => false)
-    .then(() => afterAnswer(n));
+    .then(async (granted) => {
+      if (!granted) return permView(n, 'denied');
+      // Accordé : le service démarre la capture attendue (une seule fois, popup ouvert ou non)
+      permView(n, 'granted');
+      denied(null);
+      await send({ type: 'fd:start-pending' });
+      hidePanel();
+      await render();
+    });
+}
+$('perm-allow').addEventListener('click', () => {
+  const n = need;
+  if ($('perm').dataset.state === 'denied') void afterAnswer(n);
+  else askChrome(n);
 });
-$('perm-later').addEventListener('click', () => void afterAnswer(need));
+$('perm-later').addEventListener('click', () => {
+  const n = need;
+  if ($('perm').dataset.state === 'denied') askChrome(n);
+  else void afterAnswer(n);
+});
 /** Sous le type : « Format mobile » ou page entière déjà refusés (le choix de la personne reste intact). */
 async function refreshDenied() {
   const n = await currentNeed();
@@ -1239,7 +1306,13 @@ async function startMode(k: TypeKey) {
     if (!(await checkPage())) return;
     error(null);
     need = await currentNeed();
-    if (need.debugger || need.sites) return showPanel(need);
+    if (need.debugger || need.sites) {
+      // r078 : la capture attendue est posée avant la fenêtre de Chrome (le service la démarre à l'accord)
+      const req = await startRequest(true);
+      if (!req) return;
+      await browser.storage.local.set({ [PENDING_START_KEY]: { req, at: Date.now() } });
+      return permView(need, 'ask');
+    }
     await startCapture(true);
   } catch (err) {
     error((err as Error).message);
@@ -1258,54 +1331,65 @@ $('notice-ok').addEventListener('click', () => {
   void browser.storage.local.set({ [NOTICE_KEY]: true }).then(() => startMode(k));
 });
 
-/** Démarre la capture ; sans `debugger`, la taille d'onglet reste celle de l'onglet (README §6.3). */
+/** Message de démarrage de la capture ; sans `debugger`, la taille d'onglet reste celle de l'onglet (README §6.3). */
+async function startRequest(
+  hasDebugger: boolean,
+): Promise<Extract<PopupRequest, { type: 'fd:start' }> | null> {
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id || !tab.url || !/^https?:/.test(tab.url)) {
+    await checkPage();
+    return null;
+  }
+  const workspaceId = workspace.value;
+  const m = mode();
+  // « HTML guidée » ou « Sandbox » : la vérification présélectionne cette sortie
+  await browser.storage.local.set({
+    'fd.lastWorkspace': workspaceId,
+    'fd.lastMode': chosen,
+    'fd.htmlKind': typeKey() === 'sandbox' ? 'sandbox' : typeKey() === 'html' ? 'guided' : null,
+  });
+  let streamId: string | undefined;
+  if (m === 'video') {
+    // L'identifiant du flux s'obtient depuis un geste dans la popup (onglet courant uniquement)
+    streamId = await (
+      browser as unknown as {
+        tabCapture: { getMediaStreamId(o: { targetTabId: number }): Promise<string> };
+      }
+    ).tabCapture.getMediaStreamId({ targetTabId: tab.id });
+  }
+  return {
+    type: 'fd:start',
+    workspaceId,
+    // La démo prend le titre de l'onglet ; elle se renomme dans l'éditeur
+    title: (tab.title ?? '').trim().slice(0, 160),
+    tabId: tab.id,
+    mode: m,
+    streamId,
+    mic: m === 'video' && mic.checked,
+    tabAudio: m === 'video' && tabAudio.checked,
+    webcam: m === 'video' && webcam.checked,
+    liveMask: m === 'video' && liveMask.checked,
+    viewport: m === 'mobile' ? viewport() : undefined,
+    followTabs: m !== 'video' && follow.checked,
+    // Démo à compléter choisie dans « Ajouter à une démo » : capture guidée de ses étapes « À capturer »
+    fill: m === 'clicks' && destKind === 'append' ? (fillOf(appendDemo?.id) ?? null) : null,
+    // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
+    folderId: destKind === 'new' ? folderId : null,
+    appendDemo: destKind === 'append' ? appendDemo : null,
+    autoDraft: aiAllowed && autoDraft.checked && (m === 'clicks' || m === 'mobile'),
+    size:
+      (m === 'clicks' || m === 'html') && hasDebugger
+        ? tabSize(sizeKey() as TabSizeKey, { w: 0, h: 0 })
+        : null,
+  };
+}
+/** Démarre la capture depuis le popup. */
 async function startCapture(hasDebugger: boolean) {
   error(null);
   try {
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id || !tab.url || !/^https?:/.test(tab.url)) return void (await checkPage());
-    const workspaceId = workspace.value;
-    const m = mode();
-    // « HTML guidée » ou « Sandbox » : la vérification présélectionne cette sortie
-    await browser.storage.local.set({
-      'fd.lastWorkspace': workspaceId,
-      'fd.lastMode': chosen,
-      'fd.htmlKind': typeKey() === 'sandbox' ? 'sandbox' : typeKey() === 'html' ? 'guided' : null,
-    });
-    let streamId: string | undefined;
-    if (m === 'video') {
-      // L'identifiant du flux s'obtient depuis un geste dans la popup (onglet courant uniquement)
-      streamId = await (
-        browser as unknown as {
-          tabCapture: { getMediaStreamId(o: { targetTabId: number }): Promise<string> };
-        }
-      ).tabCapture.getMediaStreamId({ targetTabId: tab.id });
-    }
-    await send({
-      type: 'fd:start',
-      workspaceId,
-      // La démo prend le titre de l'onglet ; elle se renomme dans l'éditeur
-      title: (tab.title ?? '').trim().slice(0, 160),
-      tabId: tab.id,
-      mode: m,
-      streamId,
-      mic: m === 'video' && mic.checked,
-      tabAudio: m === 'video' && tabAudio.checked,
-      webcam: m === 'video' && webcam.checked,
-      liveMask: m === 'video' && liveMask.checked,
-      viewport: m === 'mobile' ? viewport() : undefined,
-      followTabs: m !== 'video' && follow.checked,
-      // Démo à compléter choisie dans « Ajouter à une démo » : capture guidée de ses étapes « À capturer »
-      fill: m === 'clicks' && destKind === 'append' ? (fillOf(appendDemo?.id) ?? null) : null,
-      // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
-      folderId: destKind === 'new' ? folderId : null,
-      appendDemo: destKind === 'append' ? appendDemo : null,
-      autoDraft: aiAllowed && autoDraft.checked && (m === 'clicks' || m === 'mobile'),
-      size:
-        (m === 'clicks' || m === 'html') && hasDebugger
-          ? tabSize(sizeKey() as TabSizeKey, { w: 0, h: 0 })
-          : null,
-    });
+    const req = await startRequest(hasDebugger);
+    if (!req) return;
+    await send(req);
     await render();
   } catch (err) {
     error((err as Error).message);

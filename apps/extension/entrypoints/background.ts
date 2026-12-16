@@ -30,6 +30,7 @@ import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
 import { PENDING_MEDIA_KEY, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
+import { PENDING_START_KEY, PENDING_START_TTL } from '@/lib/permissions';
 import { fetchAsset } from '@/lib/assetFetch';
 import { EMPTY, getState, setState } from '@/lib/recordingState';
 import { sameAddress, samePage } from '@/lib/pageAddress';
@@ -146,6 +147,27 @@ async function resumeMedia(
   }
   if (pageTab !== undefined) void browser.tabs.remove(pageTab).catch(() => undefined);
   return { ok: true };
+}
+
+/**
+ * r078 : capture attendue pendant la fenêtre d'autorisation de Chrome (posée par le popup). La première des deux
+ * voies (permissions.onAdded ou message du popup encore ouvert) la prend et la démarre ; l'autre ne trouve rien.
+ */
+let pendingStartLock: Promise<unknown> = Promise.resolve();
+function startPending(): Promise<RecordingStatus> {
+  const run = pendingStartLock.then(async () => {
+    const got = (await browser.storage.local.get(PENDING_START_KEY))[PENDING_START_KEY] as
+      { req: Extract<PopupRequest, { type: 'fd:start' }>; at: number } | undefined;
+    if (!got) return getState();
+    await browser.storage.local.remove(PENDING_START_KEY);
+    if (Date.now() - got.at > PENDING_START_TTL) return getState();
+    const s = await getState();
+    if (s.recording) return s;
+    // L'accès accordé, la taille d'onglet suit le choix fait au démarrage (debugger demandé avec)
+    return start(got.req).catch((e: unknown) => setState({ lastError: (e as Error).message ?? String(e) }));
+  });
+  pendingStartLock = run.catch(() => undefined);
+  return run;
 }
 
 async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<RecordingStatus> {
@@ -863,6 +885,7 @@ export default defineBackground(() => {
     if (p.type === 'fd:media-ready') return resumeMedia(null, sender.tab?.id);
     if (p.type === 'fd:media-skip') return resumeMedia({ mic: p.mic, webcam: p.webcam }, sender.tab?.id);
     if (p.type === 'fd:media-unblock') return unblockMedia();
+    if (p.type === 'fd:start-pending') return startPending();
     // P0 : micro ou webcam perdu en cours d'enregistrement (autorisation retirée, appareil débranché)
     if ((m as { type: string }).type === 'fd:media-lost') {
       const kind = (m as { kind?: string }).kind;
@@ -880,6 +903,9 @@ export default defineBackground(() => {
     if (m.type === 'fd:cancel') return cancel();
     return undefined;
   });
+
+  // r078 : Chrome a accordé l'accès alors que le popup s'est peut-être fermé : la capture attendue démarre
+  browser.permissions.onAdded.addListener(() => void startPending());
 
   // L25-01 : un onglet ouvert PAR un onglet suivi est suivi à son tour (jamais un onglet ouvert à la main)
   browser.tabs.onCreated.addListener((tab) => {

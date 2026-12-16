@@ -45,6 +45,8 @@ export type PopupRequest =
   | { type: 'fd:media-skip'; mic?: boolean; webcam?: boolean }
   /** P0 : « Débloquer » du popup : rouvre la page d'autorisation (état bloqué) de la capture attendue. */
   | { type: 'fd:media-unblock' }
+  /** r078 : Chrome a accordé l'accès ; le service démarre la capture attendue (une seule fois). */
+  | { type: 'fd:start-pending' }
   | {
       type: 'fd:start';
       workspaceId: string;
