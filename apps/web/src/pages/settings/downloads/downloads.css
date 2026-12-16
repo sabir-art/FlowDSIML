@@ -1,0 +1,177 @@
+/* L27 (c) : Paramètres › Téléchargements. CSS de la maquette docs/ux/maquettes/refonte/l27-journal (commit UX
+   47f2afbd), valeurs passées aux jetons ; classes de la zone au préfixe « jt- ». */
+
+/* ===== Filtres et période ===== */
+.jt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fd-space-2);
+  margin: 0 0 var(--fd-space-4);
+}
+.jt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fd-space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+/* ===== Tableau ===== */
+.jt-table td {
+  vertical-align: middle;
+}
+.jt-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text-muted);
+}
+.jt-demo {
+  color: var(--fd-color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+.jt-demo:hover {
+  text-decoration: underline;
+}
+.jt-gone {
+  color: var(--fd-color-text-muted);
+  font-style: italic;
+}
+.jt-ver,
+.jt-size {
+  display: block;
+  font: 400 var(--fd-text-caption-size) / 1.4 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.jt-fmt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
+.jt-fmt .jt-size {
+  display: inline;
+}
+.jt-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
+.jt-key__ic {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--fd-radius-full);
+  display: grid;
+  place-items: center;
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.jt-key__ic svg {
+  width: 14px;
+  height: 14px;
+}
+.jt-res {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-1);
+}
+.jt-res__info svg {
+  width: 14px;
+  height: 14px;
+}
+.jt-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fd-space-1);
+  margin: var(--fd-space-4) 0 0;
+}
+.jt-more small {
+  font: 400 var(--fd-text-caption-size) var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.jt-sub {
+  display: none;
+}
+.jt-skel td {
+  height: 56px;
+}
+
+/* ===== Moins de 768 px : en-tête masqué visuellement mais lu par les lecteurs d'écran (spec §4 ; la règle commune
+   des tableaux de Paramètres le retire avec display: none) ===== */
+@media (max-width: 767px) {
+  .jt-table thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ===== Moins de 600 px : une ligne devient une carte sur deux rangées ===== */
+@media (max-width: 599px) {
+  .jt-table,
+  .jt-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .jt-csv .jt-csv__txt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .jt-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: var(--fd-space-1) var(--fd-space-3);
+    padding: var(--fd-space-3) 0;
+    border-bottom: 1px solid var(--fd-color-border);
+    align-items: center;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .jt-table td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .jt-table .jt-c-date,
+  .jt-table .jt-c-who {
+    display: none;
+  }
+  .jt-table .jt-c-demo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .jt-table .jt-c-fmt {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .jt-table .jt-c-res {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .jt-sub {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    font: 400 var(--fd-text-caption-size) / 1.4 var(--fd-font-sans);
+    color: var(--fd-color-text-muted);
+  }
+  .jt-tools .fd-segmented {
+    width: 100%;
+  }
+}

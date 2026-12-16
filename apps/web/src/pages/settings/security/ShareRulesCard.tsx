@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { CircleAlert, Link2 } from 'lucide-react';
 import { Button, Modal, Select } from '@flowdsiml/ui';
 import { APP_NAME } from '@flowdsiml/core';
@@ -114,7 +115,7 @@ function ShareRulesForm({ saved }: { saved: ShareRules }) {
     },
   });
 
-  const text = (label: string, help: string, labelId?: string, helpId?: string) => (
+  const text = (label: string, help: string, labelId?: string, helpId?: string, extra?: ReactNode) => (
     <div className="stg-text" data-gap-exempt="">
       <div className="stg-lab" id={labelId}>
         {label}
@@ -122,6 +123,7 @@ function ShareRulesForm({ saved }: { saved: ShareRules }) {
       <div className="stg-help" id={helpId}>
         {help}
       </div>
+      {extra}
     </div>
   );
 
@@ -216,7 +218,16 @@ function ShareRulesForm({ saved }: { saved: ShareRules }) {
         </fieldset>
 
         <div className="stg-row stg-row--inline">
-          {text(t('rules.exports', { app: APP_NAME }), t('rules.exportsHelp'), `${id}-exp`, `${id}-exp-h`)}
+          {text(
+            t('rules.exports', { app: APP_NAME }),
+            t('rules.exportsHelp'),
+            `${id}-exp`,
+            `${id}-exp-h`,
+            // L27 (c) : lien vers le journal, actif pour tous les plans (spec §1 et §8)
+            <div className="stg-help">
+              <Link to="/settings/downloads">{t('rules.seeLog')}</Link>
+            </div>,
+          )}
           <div className="stg-ctl">
             <label className="fd-switch">
               <input
