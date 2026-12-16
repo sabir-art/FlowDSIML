@@ -3,6 +3,7 @@
 // (ticket au nom du membre, lecture de la version publiée et des captures, journal) sont passés en dépendances,
 // pour les tests Deno. Le fichier est rendu dans la réponse : rien n'est stocké.
 import {
+  brandOf,
   demoLang,
   fileName,
   parseManifest,
@@ -194,7 +195,7 @@ export async function exportHtml(body: Record<string, unknown>, deps: Deps): Pro
     const exportDemo = {
       title: m.title || pub.title,
       workspace: m.workspaceName || pub.workspace,
-      brand: '#A3195B',
+      brand: brandOf(m.theme),
       logo: null,
       version: pub.number,
       url: null,

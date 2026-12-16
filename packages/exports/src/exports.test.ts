@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pdfkitMeasure, renderTaggedPdf, type PdfKitCtor, type TaggedFontFiles } from './pdfTagged';
 import { describe, expect, it } from 'vitest';
-import { parseManifest } from '@flowdsiml/manifest';
+import { parseManifest, themeSchema } from '@flowdsiml/manifest';
 import {
   DEFAULT_PDF,
+  brandOf,
   GifWriter,
   contrastRatio,
   fileName,
@@ -111,6 +112,11 @@ describe('utilitaires', () => {
     expect(onColor('#A3195B')).toBe('#FFFFFF');
     expect(onColor('#95C11F')).toBe('#12161B');
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(21, 0);
+  });
+  it('couleur de marque : celle du thème publié, sinon celle par défaut du thème', () => {
+    expect(brandOf({ primary: '#95C11F' })).toBe('#95C11F');
+    const def = themeSchema.parse({}).primary;
+    for (const t of [null, {}, { primary: 'red' }, { primary: '#12345' }]) expect(brandOf(t)).toBe(def);
   });
 });
 

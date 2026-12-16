@@ -3161,6 +3161,11 @@ function richTextToPlain(src) {
 function slugify(input, max = 60) {
   return input.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max) || "demo";
 }
+const DEFAULT_BRAND = themeSchema.parse({}).primary;
+function brandOf(theme) {
+  const c = theme?.primary;
+  return typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c) ? c : DEFAULT_BRAND;
+}
 function demoLang(locale) {
   const l = (locale || "fr").toLowerCase();
   if (/^[a-z]{2}-[a-z]{2}$/.test(l)) return `${l.slice(0, 2)}-${l.slice(3).toUpperCase()}`;
@@ -4281,6 +4286,7 @@ export {
   Zip,
   ZipDeflate,
   ZipPassThrough,
+  brandOf,
   demoLang,
   fileName,
   imsManifest,
