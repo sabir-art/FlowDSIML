@@ -166,6 +166,39 @@ const flat = (s) => s.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
   s.exportRefuse = null;
   s.exportRefuseMinutes = null;
 
+  // ===== 3 ter. Version accessible trop lourde (TOO_BIG) : « Modifier les options », réglages gardés =====
+  s.exportAssetHuge = true;
+  await open();
+  await x.getByRole('radio', { name: /Version accessible/ }).click();
+  await x.getByRole('button', { name: 'Exporter la version accessible' }).click();
+  await x.locator('.err-box').waitFor();
+  const bigMsg = flat(await x.locator('.x15-p').innerText());
+  const bigFoot = await x.locator('.x15-foot button').allInnerTexts();
+  ok(
+    bigMsg ===
+      'Avec ses captures, la version accessible dépasse 60 Mo : elle ne peut pas être préparée. Exportez-la sans les captures.' &&
+      (await x.locator('.x15-p[role="alert"]').count()) === 1 &&
+      bigFoot.join('|') === 'Fermer|Modifier les options' &&
+      (await x.locator('.x15-foot .fd-btn--primary').innerText()) === 'Modifier les options' &&
+      downloads.length === 0,
+    `fichier trop lourd : « ${bigMsg} », boutons ${bigFoot.join(', ')}, aucun fichier`,
+  );
+  await x.getByRole('button', { name: 'Modifier les options' }).click();
+  await x.getByRole('button', { name: 'Exporter la version accessible' }).waitFor();
+  await p.waitForTimeout(200);
+  const focused = await p.evaluate(() => {
+    const a = document.activeElement;
+    return a?.getAttribute('role') === 'switch' ? (a.closest('label')?.innerText ?? '') : '';
+  });
+  ok(
+    (await x.getByRole('radio', { name: /Version accessible/ }).isChecked()) &&
+      /^Captures/.test(focused.trim()),
+    `retour aux options : version accessible gardée, focus sur « Captures » (${flat(focused)})`,
+  );
+  await x.getByRole('button', { name: 'Fermer' }).first().click();
+  await x.waitFor({ state: 'detached' }).catch(() => {});
+  s.exportAssetHuge = false;
+
   // ===== 4. Échec de fabrication dans le navigateur : la ligne du ticket passe en « Échec » =====
   await p.route('**/storage/v1/object/sign/**/st-3.webp*', (r) => r.fulfill({ status: 404, body: 'x' }));
   await open();

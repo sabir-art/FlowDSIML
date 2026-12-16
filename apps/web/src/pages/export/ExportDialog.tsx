@@ -88,6 +88,8 @@ type Phase =
       fallback: boolean;
       /** L27 (a) : refus du serveur (phrase en role="alert") ; « Réessayer » seulement pour une cause inconnue. */
       refusal?: { retry: boolean };
+      /** L27 (b) : fichier trop lourd ; « Modifier les options » ramène aux réglages gardés. */
+      editOptions?: boolean;
     };
 
 class StepImageError extends Error {
@@ -169,6 +171,15 @@ export function ExportDialog({
     if (!first && !free) return;
     h.tabIndex = -1;
     h.focus();
+  });
+
+  // L27 (b), spec UX du fichier trop lourd : retour aux options, focus sur l'interrupteur « Captures »
+  // (après l'effet du titre, qui sinon prendrait le focus)
+  const focusImages = useRef(false);
+  useEffect(() => {
+    if (!focusImages.current || phase.kind !== 'options') return;
+    focusImages.current = false;
+    ref.current?.querySelector<HTMLElement>('input[role="switch"]')?.focus();
   });
 
   useEffect(() => {
@@ -605,6 +616,8 @@ export function ExportDialog({
         message: t('export.errTooBigServer'),
         detail: t('export.errRefusedDetail'),
         fallback: false,
+        refusal: { retry: false },
+        editOptions: true,
       });
     if (e instanceof StepImageError && demo) {
       const s = demo.steps[e.step]!;
@@ -892,6 +905,18 @@ export function ExportDialog({
               }}
             >
               {t('export.withoutImages')}
+            </button>
+          )}
+          {phase.editOptions && (
+            <button
+              type="button"
+              className="fd-btn fd-btn--primary"
+              onClick={() => {
+                focusImages.current = true;
+                setPhase({ kind: 'options' });
+              }}
+            >
+              {t('export.editOptions')}
             </button>
           )}
           {(!phase.refusal || phase.refusal.retry) && (
