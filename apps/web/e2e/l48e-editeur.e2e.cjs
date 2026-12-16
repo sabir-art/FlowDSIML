@@ -181,8 +181,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       const form = el.querySelector('.ai-as-form .fd-composer').getBoundingClientRect();
       const chips = [...el.querySelectorAll('.ai-as-starters button')].map((x) => x.getBoundingClientRect());
       return {
-        // Planche v1.1 : la mention « La conversation est effacée à la fermeture » est sous la saisie
-        bottom: Math.round(panel.bottom - el.querySelector('.ai-as-cleared').getBoundingClientRect().bottom),
+        // r085 : la mention d'effacement est passée en haut ; le composeur termine le panneau
+        bottom: Math.round(panel.bottom - form.bottom),
         // depuis l'intérieur du filet de gauche du panneau
         left: Math.round(form.left - panel.left - el.clientLeft),
         right: Math.round(panel.right - form.right),

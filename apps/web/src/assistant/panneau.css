@@ -104,9 +104,6 @@
   margin: 0;
   white-space: pre-wrap;
 }
-.ai-as-cleared {
-  margin-top: -4px;
-}
 
 /* L41 étape 3 : assistant coupé par TutoClick, dit dès l'ouverture */
 .ai-as-unavailable {

@@ -82,10 +82,35 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'Journal role=log, masqué à l’accueil',
   );
   ok((await panel.locator('.ai-as-starters button').count()) === 3, 'Trois suggestions de départ');
-  ok(
-    (await panel.getByText('La conversation est effacée à la fermeture', { exact: true }).count()) === 1,
-    'Mention de l’effacement',
-  );
+  {
+    // r085 : la mention en 2e ligne sous « Démo : … · Étape n », même style, sans icône, avec un point final
+    const m = await panel.evaluate((el) => {
+      const ctx = el.querySelector('p.ai-as-context');
+      const cl = el.querySelector('#ai-as-cleared');
+      const a = getComputedStyle(ctx);
+      const b = getComputedStyle(cl);
+      return {
+        text: cl.textContent,
+        next: ctx.nextElementSibling === cl,
+        below: cl.getBoundingClientRect().top >= ctx.getBoundingClientRect().bottom - 1,
+        same: a.fontSize === b.fontSize && a.color === b.color,
+        icon: cl.querySelector('svg') !== null,
+        described: (
+          document.querySelector('[aria-label="Message à l’assistant"]')?.getAttribute('aria-describedby') ??
+          ''
+        ).includes('ai-as-cleared'),
+      };
+    });
+    ok(
+      m.text === 'La conversation est effacée à la fermeture.' &&
+        m.next &&
+        m.below &&
+        m.same &&
+        !m.icon &&
+        m.described,
+      `r085 : mention de l’effacement en haut, sous le contexte, sans icône (${JSON.stringify(m)})`,
+    );
+  }
   ok(
     await panel.getByLabel('Message à l’assistant').evaluate((e) => e === document.activeElement),
     'Focus dans le champ',
