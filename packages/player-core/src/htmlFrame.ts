@@ -113,9 +113,11 @@ export type FromFrame =
   | { fd: 1; t: 'zones-key' }
   /** L49 §4 : lien externe autorisé ; le lecteur retrouve l'adresse par l'id de l'opération. */
   | { fd: 1; t: 'ext'; id: string }
-  | { fd: 1; t: 'select'; el: Selected | null }
+  /** r087 (b) : click vaut true quand la sélection vient d'un clic de souris (mode Flou : le clic floute). */
+  | { fd: 1; t: 'select'; el: Selected | null; click?: boolean }
   | { fd: 1; t: 'multi'; els: MultiEl[] }
-  | { fd: 1; t: 'key'; key: 'edit' | 'hide' }
+  /** r087 (b) : esc, Échap pressé dans la page (fin du mode Flou). */
+  | { fd: 1; t: 'key'; key: 'edit' | 'hide' | 'esc' }
   | { fd: 1; t: 'scroll' }
   /** A8 guide : position de l'élément visé, en px de la fenêtre de la page ; found : sélecteur trouvé. */
   | { fd: 1; t: 'target'; rect: { x: number; y: number; w: number; h: number }; found: boolean }
@@ -225,7 +227,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
     case 'probe':
       return { fd: 1, t: 'probe', ok: m.ok === true };
     case 'key':
-      return m.key === 'edit' || m.key === 'hide' ? { fd: 1, t: 'key', key: m.key } : null;
+      return m.key === 'edit' || m.key === 'hide' || m.key === 'esc' ? { fd: 1, t: 'key', key: m.key } : null;
     case 'multi': {
       if (!Array.isArray(m.els) || m.els.length > 200) return null;
       const els: MultiEl[] = [];
@@ -264,6 +266,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
       return {
         fd: 1,
         t: 'select',
+        ...(m.click === true ? { click: true } : {}),
         el: {
           sel: e.sel as string,
           short: e.short as string,
@@ -680,7 +683,7 @@ export const FRAME_RUNTIME = `(function () {
     b.style.width = r.width + 'px';
     b.style.height = r.height + 'px';
   }
-  function select(el, focus) {
+  function select(el, focus, click) {
     // L25-08 : un clic dans un graphique reconnu sélectionne le graphique entier
     var chart = el ? chartOf(el) : null;
     if (chart) { var tgt = q(chart.sel); if (tgt) el = tgt; }
@@ -693,7 +696,7 @@ export const FRAME_RUNTIME = `(function () {
       // page) : elle ne masque plus de texte de la capture
       selTag.style.display = 'none';
       if (focus !== false && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-      post({ t: 'select', el: {
+      post({ t: 'select', click: click === true, el: {
         sel: selected, short: shortSel(el), trail: trail(el),
         rect: { x: r.left, y: r.top, w: r.width, h: r.height },
         text: (el.textContent || '').slice(0, 5000), tag: el.tagName.toLowerCase(),
@@ -739,7 +742,10 @@ export const FRAME_RUNTIME = `(function () {
         var i = cur ? list.indexOf(cur) : -1;
         var next = list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length];
         if (next) select(next);
-      } else if (e.key === 'Escape' && cur) {
+      } else if (e.key === 'Escape') {
+        // r087 (b) : l'éditeur termine le mode Flou ; hors de ce mode, Échap choisit l'élément parent
+        post({ t: 'key', key: 'esc' });
+        if (!cur) return;
         e.preventDefault();
         if (cur.parentElement && cur.parentElement !== document.documentElement) select(cur.parentElement);
       } else if (e.key === 'Enter' && e.shiftKey && cur) {
@@ -769,7 +775,7 @@ export const FRAME_RUNTIME = `(function () {
       // L25-07 : Maj + clic ajoute ou retire l'élément de la sélection multiple
       if (e.shiftKey && t !== document.body) { toggleMulti(t); return; }
       if (multi.length) { multi = []; postMulti(); }
-      select(t === document.body ? null : t);
+      select(t === document.body ? null : t, undefined, true);
       return;
     }
     // A8 guide : avant les liens, le guide avance ; la navigation se fait ensuite comme d'habitude

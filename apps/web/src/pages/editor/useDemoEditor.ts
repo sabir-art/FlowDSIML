@@ -383,6 +383,8 @@ export function useDemoEditor(demoId: string) {
       },
       /** Regroupe plusieurs modifications en une seule étape d'annulation (actions de masse). */
       batch(fn: () => void) {
+        // r087 (b) : un lot dans un lot (retirer puis poser) reste une seule annulation
+        if (batchRef.current) return fn();
         batchRef.current = [];
         try {
           fn();

@@ -3040,3 +3040,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   étape d'annulation, pour que Ctrl + Z ne retire que la dernière.
 - La pastille du mode tracé prend la place de l'aide sous le canevas (même emplacement que les autres outils).
 - La partie (b), Flou sur une étape HTML en mode éléments, fait l'objet d'un commit à part.
+
+## 16/12 · r087 (b) : Flou d'une étape HTML, en mode éléments
+
+- Seul un clic de souris floute : la page signale désormais si une sélection vient d'un clic (`click: true`). Tab
+  choisit sans flouter, et Entrée floute l'élément choisi au clavier. Un élément déjà flouté ou masqué n'est pas
+  touché par un nouveau clic ; on le retire avec la corbeille du panneau.
+- Échap dans la page est transmis à l'éditeur (`key: 'esc'`) pour terminer le mode Flou ; le panneau reste ouvert,
+  comme sur une capture. Hors du mode Flou, Échap choisit toujours l'élément parent.
+- En mode Flou, la barre d'actions de l'élément est cachée : le clic sert à flouter, les réglages sont au panneau.
+- La liste reprend les éléments floutés **et** masqués de l'étape, y compris ceux posés depuis la barre d'actions.
+- Le nouveau clic floute « Cette étape » ; « Appliquer à » change ensuite la portée. Changer l'effet ou la portée
+  remplace l'opération en une seule annulation (`changeOp`) ; `editor.batch` accepte maintenant d'être imbriqué.
+- Les textes repris de la page sont coupés à 60 caractères dans la liste.

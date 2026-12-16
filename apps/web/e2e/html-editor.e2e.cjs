@@ -79,10 +79,15 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   ok(
     (await p
       .locator(
-        '.ed-rail [data-tool="hotspots"][aria-disabled="true"], .ed-rail [data-tool="blur"][aria-disabled="true"], .ed-rail [data-tool="zoom"][aria-disabled="true"]',
+        '.ed-rail [data-tool="hotspots"][aria-disabled="true"], .ed-rail [data-tool="zoom"][aria-disabled="true"]',
       )
-      .count()) === 3,
-    'L48-E : points, flou et zoom désactivés dans le rail',
+      .count()) === 2,
+    'L48-E : points et zoom désactivés dans le rail',
+  );
+  // r087 (b) : le Flou est actif sur une étape HTML (mode éléments)
+  ok(
+    (await p.locator('.ed-rail [data-tool="blur"]').getAttribute('aria-disabled')) !== 'true',
+    'r087 (b) : Flou actif sur une étape HTML',
   );
   ok(
     (await p.getByText('Élément introuvable dans la nouvelle capture').count()) === 1,

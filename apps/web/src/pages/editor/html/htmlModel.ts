@@ -164,6 +164,51 @@ export function addStyleOp(
   });
 }
 
+/**
+ * r087 (b) : Flou d'une étape HTML, « Élément choisi ». Change l'effet (flouter ou masquer) ou la portée d'une
+ * opération déjà posée, sur toutes les étapes concernées, en une seule annulation.
+ */
+export function changeOp(
+  editor: DemoEditor,
+  step: StepRow,
+  id: string,
+  next: { op: 'blur' | 'hide'; scope: 'step' | 'all' },
+) {
+  const cur = asOps(step.html_ops).find((o) => o.id === id);
+  if (!cur) return;
+  const group = next.scope === 'all' ? `g-${crypto.randomUUID().slice(0, 8)}` : undefined;
+  const mine = (o: HtmlOp) => o.id === id || (!!cur.group && o.group === cur.group);
+  editor.batch(() => {
+    for (const s of htmlSteps(editor)) {
+      const ops = asOps(s.html_ops);
+      const here = s.id === step.id;
+      const rest = ops.filter(
+        (o) =>
+          !mine(o) &&
+          !(
+            (here || next.scope === 'all') &&
+            o.sel === cur.sel &&
+            (o.op === next.op || conflicts(o.op, next.op))
+          ),
+      );
+      if (!here && next.scope === 'step') {
+        if (rest.length !== ops.length)
+          editor.updateStep(s.id, { html_ops: rest as unknown as NonNullable<Json> });
+        continue;
+      }
+      const made: HtmlOp = {
+        id: here ? cur.id : newOpId(),
+        sel: cur.sel,
+        op: next.op,
+        ...(cur.before !== undefined ? { before: cur.before } : {}),
+        scope: next.scope,
+        ...(group ? { group } : {}),
+      };
+      editor.updateStep(s.id, { html_ops: [...rest, made] as unknown as NonNullable<Json> });
+    }
+  });
+}
+
 /** Masquer et supprimer s'excluent ; le reste se cumule (texte + lien, par exemple). */
 function conflicts(a: HtmlOp['op'], b: HtmlOp['op']) {
   return (
