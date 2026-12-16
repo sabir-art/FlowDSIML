@@ -80,3 +80,5 @@ D'après les captures du dev (`docs/tech/recettes/journal-390/`), regroupées en
 - la date et l'heure (« · 13 déc. · 06 h 51 ») restent d'un bloc sur la ligne ;
 - aucune carte ne déborde.
 - **P3 facultatif** : « 2,4 Mo » est centré sous la pastille SCORM ; l'aligner à droite, sur le bord de la pastille.
+
+- **P3 réglé** (ddc66f2b) : « 2,4 Mo » est aligné à droite sous la pastille de format, en clair et en sombre (`dette7-p3-taille-alignee.png`). Clos.
