@@ -33,6 +33,7 @@ import {
 } from './EditorRail';
 import { HotspotsTool } from './panels/HotspotsTool';
 import { BlurToolPanel } from './panels/BlurToolPanel';
+import { HtmlBlurPanel } from './html/HtmlBlurPanel';
 import { SpotlightPanel } from './panels/SpotlightPanel';
 import { AgentPanel } from '../../assistant/AgentPanel';
 import { SuggestionsPanel } from '../../assistant/SuggestionsPanel';
@@ -610,7 +611,8 @@ export function EditorPage() {
       ) {
         // r087 : B ouvre le panneau « Flou ou masque » en mode tracé (capture seulement)
         if (key === 'b') {
-          if (step?.kind === 'image' && panelRef.current !== 'blur') toggleTool('blur');
+          if ((step?.kind === 'image' || step?.kind === 'html') && panelRef.current !== 'blur')
+            toggleTool('blur');
           return;
         }
         setTool((cur) => (cur === 'hotspot' ? 'select' : 'hotspot'));
@@ -742,7 +744,8 @@ export function EditorPage() {
             ? undefined
             : capOnly,
         next: asStepOptions(step.options).choices.length ? t('editor.rail.why.next') : undefined,
-        blur: step.kind !== 'image' ? capOnly : undefined,
+        // r087 (b) : sur une étape HTML, le Flou choisit des éléments
+        blur: step.kind !== 'image' && step.kind !== 'html' ? capOnly : undefined,
         zoom:
           step.kind === 'html' ? t('editor.rail.why.zoomHtml') : step.kind !== 'image' ? capOnly : undefined,
         crop: readOnly
@@ -800,7 +803,7 @@ export function EditorPage() {
     setTool(
       id === 'hotspots'
         ? 'hotspot'
-        : id === 'blur' && step?.kind === 'image' && !readOnly
+        : id === 'blur' && (step?.kind === 'image' || step?.kind === 'html') && !readOnly
           ? 'blur'
           : 'select',
     );
@@ -827,6 +830,8 @@ export function EditorPage() {
     if (panel === 'history') return <HistoryPanel editor={editor} onGoToStep={(i) => setIndex(i)} />;
     if (panel === 'design') return <ThemePanel editor={editor} readOnly={readOnly} />;
     if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
+    if (panel === 'blur' && step?.kind === 'html')
+      return <HtmlBlurPanel editor={editor} step={step} readOnly={readOnly} />;
     if (panel === 'blur' && step?.kind === 'image')
       return (
         <BlurToolPanel
@@ -1492,15 +1497,16 @@ export function EditorPage() {
                 ) : (
                   <div className="muted">{t('editor.empty')}</div>
                 )}
-                {tool === 'blur' && panel === 'blur' ? (
-                  // r087 : pastille du mode tracé, sous la capture
-                  <p className="flo-pill" role="status">
-                    {t('editor.blurTool.draw')} <kbd>{t('editor.blurTool.esc')}</kbd>{' '}
-                    {t('editor.blurTool.end')}
-                  </p>
-                ) : (
-                  tool !== 'select' && <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>
-                )}
+                {tool === 'blur' && panel === 'blur'
+                  ? // r087 : pastille du mode tracé, sous la capture ; sur une étape HTML, la consigne est dans la
+                    // barre « Étape HTML » (r087 b)
+                    step?.kind === 'image' && (
+                      <p className="flo-pill" role="status">
+                        {t('editor.blurTool.draw')} <kbd>{t('editor.blurTool.esc')}</kbd>{' '}
+                        {t('editor.blurTool.end')}
+                      </p>
+                    )
+                  : tool !== 'select' && <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>}
                 {tool === 'select' && panel === 'image' && step?.kind === 'image' && !readOnly && (
                   <p className="muted canvas-hint" role="status">
                     {selectedLayer

@@ -43,12 +43,18 @@ export function HtmlCanvas({
   step,
   readOnly,
   setSelection,
+  blurMode = false,
+  onEndBlur,
 }: {
   editor: DemoEditor;
   step: StepRow;
   readOnly: boolean;
   /** A8 : la bulle du guide ajoutée s'ouvre dans son panneau. */
   setSelection?: (s: Selection) => void;
+  /** r087 (b) : outil Flou actif, un clic sur un élément le floute. */
+  blurMode?: boolean;
+  /** r087 (b) : Échap dans la page termine le mode Flou. */
+  onEndBlur?: () => void;
 }) {
   const { t } = useTranslation();
   const ed = useHtmlEdit(step.id);
@@ -142,14 +148,20 @@ export function HtmlCanvas({
       else if (m.t === 'select') {
         setMenu(null);
         setHtmlEdit({ selected: m.el, multi: [] });
+        if (blurMode && m.click && m.el) blurEl(m.el);
       } else if (m.t === 'multi') {
         setMenu(null);
         // L25-07 : nombre d'éléments annoncé
         setHtmlEdit({ multi: m.els.length > 1 ? m.els : [] });
         if (m.els.length > 1) setNotice(t('editor.data.multiAnnounce', { count: m.els.length }));
+      } else if (m.t === 'key' && m.key === 'esc') {
+        if (blurMode) onEndBlur?.();
       } else if (m.t === 'key' && !readOnly && ed.selected) {
-        if (m.key === 'edit') setHtmlEdit({ focusText: ed.focusText + 1 });
-        else toggle('hide');
+        // r087 (b) : en mode Flou, Entrée floute l'élément choisi au clavier (Tab)
+        if (m.key === 'edit') {
+          if (blurMode) blurEl(ed.selected);
+          else setHtmlEdit({ focusText: ed.focusText + 1 });
+        } else toggle('hide');
       }
     }
     window.addEventListener('message', onMessage);
@@ -184,6 +196,12 @@ export function HtmlCanvas({
     const existing = opOn(step, sel.sel, op);
     if (existing) removeOp(editor, step, existing.id);
     else upsertOp(editor, step, { sel: sel.sel, op, before: sel.text.trim().slice(0, 200) }, ed.scope);
+  }
+  /** r087 (b) : floute l'élément s'il n'est ni flouté ni masqué (le retrait se fait dans le panneau). */
+  function blurEl(el: { sel: string; text: string; short: string }) {
+    if (readOnly || opOn(step, el.sel, 'blur') || opOn(step, el.sel, 'hide')) return;
+    upsertOp(editor, step, { sel: el.sel, op: 'blur', before: el.text.trim().slice(0, 200) }, 'step');
+    setNotice(t('editor.blurTool.blurred', { sel: el.short }));
   }
   function linkTo(stepId: string | null) {
     const sel = ed.selected;
@@ -228,7 +246,10 @@ export function HtmlCanvas({
   const crumbsEl = (
     <div className="html-crumbs" role="group" aria-label={t('editor.html.trail')}>
       <span className="badge">{t('editor.html.kind')}</span>
-      {multi ? (
+      {blurMode ? (
+        // r087 (b) : consigne du mode Flou à la place du fil
+        <span className="html-crumb">{t('editor.blurTool.htmlBar')}</span>
+      ) : multi ? (
         <span className="html-crumb">
           <b>{t('editor.data.trailMulti', { count: multi.length, sel: commonShort(multi) })}</b>
         </span>
@@ -284,7 +305,7 @@ export function HtmlCanvas({
             )}
           </p>
         )}
-        {sel && !readOnly && (
+        {sel && !readOnly && !blurMode && (
           <div
             ref={bar}
             className="eltb"

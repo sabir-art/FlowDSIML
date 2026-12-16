@@ -145,3 +145,14 @@
   font: 600 11px var(--fd-font-sans);
   opacity: 0.8;
 }
+/* r087 (b) : étape HTML, lignes « Effet » et « Appliquer à » de l'élément choisi (.uxp-f) */
+.flo-f {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.flo-f > span {
+  color: var(--fd-color-text-muted);
+}

@@ -332,7 +332,16 @@ export function Canvas({
 
   // A8 (L20-01) : étape HTML (éditeur d'éléments, sans outils de capture)
   if (step.kind === 'html')
-    return <HtmlCanvas editor={editor} step={step} readOnly={readOnly} setSelection={setSelection} />;
+    return (
+      <HtmlCanvas
+        editor={editor}
+        step={step}
+        readOnly={readOnly}
+        setSelection={setSelection}
+        blurMode={tool === 'blur' && !readOnly}
+        onEndBlur={() => setTool('select')}
+      />
+    );
 
   // L26-04 : étape « À capturer » (modèle) : cadre pointillé, titre et « Capturer cette étape »
   if (step.kind === 'image' && !step.image_path && step.to_capture)

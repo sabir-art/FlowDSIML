@@ -77,6 +77,20 @@ describe('htmlFrame', () => {
     ).toBe('select');
     expect(parseFromFrame({ fd: 1, t: 'select', el: { sel: 'b' } })).toBeNull();
     expect(parseFromFrame({ fd: 1, t: 'key', key: 'exec' })).toBeNull();
+    // r087 (b) : Échap de la page et sélection au clic (mode Flou)
+    expect(parseFromFrame({ fd: 1, t: 'key', key: 'esc' })).toEqual({ fd: 1, t: 'key', key: 'esc' });
+    const el = {
+      sel: 'b',
+      short: 'b',
+      trail: ['body'],
+      rect: { x: 0, y: 0, w: 1, h: 1 },
+      text: 't',
+      tag: 'b',
+    };
+    const clicked = parseFromFrame({ fd: 1, t: 'select', click: true, el });
+    expect(clicked?.t === 'select' && clicked.click).toBe(true);
+    const typed = parseFromFrame({ fd: 1, t: 'select', click: 'oui', el });
+    expect(typed?.t === 'select' && typed.click).toBeFalsy();
   });
   it('A8 guide : un sélecteur reçu n’est jamais évalué autrement que par querySelector', () => {
     // Borné à 500 caractères, cherché par querySelector sous try (un sélecteur invalide ou hostile
