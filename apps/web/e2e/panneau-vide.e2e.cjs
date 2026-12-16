@@ -177,11 +177,13 @@ const axe = async (p, sel, label) => {
     ok(
       (await panel.locator('.fd-pe__title').innerText()) === 'C’est la dernière étape' &&
         (await panel.locator('.fd-pe__body').innerText()) ===
-          'Terminez par une pop-up qui invite à agir : prendre rendez-vous, ouvrir l’outil…' &&
+          'Terminez par une pop-up qui invite à prendre rendez-vous.' &&
         (await panel.locator('.fd-pe__actions .btn').allInnerTexts()).join('|') ===
           'Ajouter une pop-up de fin|Ajouter un bouton',
       `${theme} dernière étape : titre, phrase, pop-up de fin puis « Ajouter un bouton » en secondaire`,
     );
+    const ml = await measure(panel);
+    ok(!ml.cut && ml.lines <= 2, `${theme} dernière étape : phrase entière, 2 lignes au plus`, ml);
     await axe(p, '[data-tool-panel="cta"]', `${theme} dernière étape vide`);
     await panel.getByRole('button', { name: 'Ajouter une pop-up de fin' }).click();
     await p.waitForTimeout(900);
