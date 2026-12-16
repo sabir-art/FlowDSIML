@@ -314,8 +314,9 @@ const TOKENS = {
         `Accueil des Paramètres (${theme}) : titre « Paramètres », sans bouton de retour`,
       );
       ok(
-        h.groups.join('|') === 'Espace|Marque|Contenu|Connexions|Mon compte' && h.rows === 15,
-        `Accueil des Paramètres (${theme}) : cinq groupes, 15 lignes (${h.rows})`,
+        h.groups.join('|') === 'Espace|Marque|Contenu|Connexions|Mon compte' && h.rows === 16,
+        // L27 (c), spec §1 : entrée « Téléchargements » ajoutée au groupe Espace (propriétaire)
+        `Accueil des Paramètres (${theme}) : cinq groupes, 16 lignes (${h.rows})`,
       );
       ok(
         h.minH === 52 && h.icon === 20 && h.font === '15px' && h.radius === '12px',
