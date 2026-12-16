@@ -26,8 +26,9 @@ create table if not exists public.export_log (
   actor_id uuid references auth.users (id) on delete set null,
   api_key_id uuid references public.api_keys (id) on delete set null,
   result text not null default 'ok' check (result in ('ok', 'refused', 'failed')),
-  -- Raison d'un refus ou d'un échec : rule (règle de l'espace), access (rôle ou dossier), failed (fabrication)
-  reason text check (reason in ('rule', 'access', 'failed')),
+  -- Raison d'un refus ou d'un échec : rule (règle de l'espace), access (rôle ou dossier), rate (plafond horaire),
+  -- unknown (refus sans cause précise), failed (fabrication)
+  reason text check (reason in ('rule', 'access', 'rate', 'unknown', 'failed')),
   size_bytes bigint check (size_bytes is null or size_bytes >= 0),
   created_at timestamptz not null default now(),
   constraint export_log_reason_ck check ((result = 'ok') = (reason is null))
@@ -48,8 +49,10 @@ revoke insert, update, delete on public.export_log from anon, authenticated;
 /**
  * Ticket d'export. Rend {"ok": true, "id": …} et écrit une ligne « ok » ; ou {"ok": false, "code": …} :
  *  - RULE_EXPORTS (règle de l'espace) et FORBIDDEN pour un membre sans accès au dossier : ligne « refused » écrite ;
- *  - FORBIDDEN pour une personne hors de l'espace (aucune ligne : on n'écrit pas dans le journal d'un autre espace),
- *    NOT_PUBLISHED, RATE_LIMIT (60 demandes en une heure par personne, refusées comprises) : aucune ligne.
+ *  - RATE_LIMIT (60 demandes en une heure par personne, sans compter les refus du plafond) : « minutes » avant la
+ *    prochaine place ; une ligne « refused / rate » au plus par heure et par personne ;
+ *  - FORBIDDEN pour une personne hors de l'espace (aucune ligne : on n'écrit pas dans le journal d'un autre espace)
+ *    et NOT_PUBLISHED : aucune ligne.
  * BAD_FORMAT est une erreur (appel mal formé).
  */
 create or replace function public.export_begin(p_demo uuid, p_format text)
@@ -63,6 +66,7 @@ declare
   v_id uuid;
   v_result text := 'ok';
   v_reason text;
+  v_oldest timestamptz;
 begin
   if p_format is null or p_format not in ('pdf', 'html', 'gif', 'mp4', 'scorm', 'offline') then
     raise exception 'BAD_FORMAT' using errcode = '22023';
@@ -74,9 +78,19 @@ begin
   if v_ws is null or auth.uid() is null or not public.has_role(v_ws, 'viewer') then
     return jsonb_build_object('ok', false, 'code', 'FORBIDDEN');
   end if;
-  if (select count(*) from public.export_log
-      where actor_id = auth.uid() and created_at > now() - interval '1 hour') >= 60 then
-    return jsonb_build_object('ok', false, 'code', 'RATE_LIMIT');
+  -- Plafond : la 60e demande de l'heure glissante (hors refus du plafond) libère sa place une heure après
+  select created_at into v_oldest from public.export_log
+    where actor_id = auth.uid() and created_at > now() - interval '1 hour' and reason is distinct from 'rate'
+    order by created_at desc offset 59 limit 1;
+  if v_oldest is not null then
+    if not exists (select 1 from public.export_log where actor_id = auth.uid() and reason = 'rate'
+                   and created_at > now() - interval '1 hour') then
+      insert into public.export_log
+        (workspace_id, demo_id, demo_title, version_id, version_number, format, origin, actor_id, result, reason)
+        values (v_ws, p_demo, v_title, v_version, v_number, p_format, 'client', auth.uid(), 'refused', 'rate');
+    end if;
+    return jsonb_build_object('ok', false, 'code', 'RATE_LIMIT',
+      'minutes', greatest(1, ceil(extract(epoch from (v_oldest + interval '1 hour' - now())) / 60)::int));
   end if;
   if not public.demo_visible(p_demo) then
     v_result := 'refused';

@@ -5,7 +5,7 @@
 -- Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(30);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000e1001', 'proprietaire-exports@example.com'),
@@ -144,9 +144,14 @@ insert into public.export_log (workspace_id, demo_id, format, actor_id)
   select (select a from w), '00000000-0000-0000-0000-0000000e10d1', 'pdf', '00000000-0000-0000-0000-0000000e1002'
   from generate_series(1, 58);
 select pg_temp.login('00000000-0000-0000-0000-0000000e1002');
+create temp table r1 as select public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'html') as r;
+select ok((select r ->> 'code' = 'RATE_LIMIT' and (r ->> 'minutes')::int between 1 and 60 from r1),
+  '60 demandes dans l''heure : la suivante est refusée, avec les minutes restantes');
 select is(public.export_begin('00000000-0000-0000-0000-0000000e10d1', 'html') ->> 'code', 'RATE_LIMIT',
-  '60 demandes dans l''heure : la suivante est refusée');
+  'plafond : toujours refusé');
 reset role;
+select is((select count(*)::int from public.export_log where reason = 'rate'), 1,
+  'plafond : une seule ligne « refused / rate » par heure, hors du décompte');
 update public.export_log set created_at = now() - interval '2 hours'
   where actor_id = '00000000-0000-0000-0000-0000000e1002' and id <> (select id from t1);
 select pg_temp.login('00000000-0000-0000-0000-0000000e1002');
