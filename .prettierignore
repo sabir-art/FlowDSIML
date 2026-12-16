@@ -17,3 +17,5 @@ supabase/functions/_shared/ai/help-kb.*.json
 supabase/functions/_shared/ai/agent-tools.json
 # Instantanés du manifeste : écrits par le test (corpusSnapshot.test.ts), une ligne par cas
 packages/manifest/src/testing/*.snap.json
+# Exports pour la fonction Edge (L27 b) : copie groupée générée par scripts/build-exports-server.mjs (contrôlée par --check)
+supabase/functions/_shared/exports/exports.gen.js
