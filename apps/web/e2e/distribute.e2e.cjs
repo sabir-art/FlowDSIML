@@ -447,6 +447,26 @@ function seedDistribute(s, { published = true } = {}) {
   await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
   ok(true, 'Réessayer : paquet prêt');
 
+  // L27 (b), consigne du chef : flux coupé en cours de fabrication (capture illisible lue par le serveur). Le paquet
+  // reçu est incomplet : écran d'erreur, aucun fichier gardé, ligne du journal en « Échec »
+  await dlg.getByRole('button', { name: 'Modifier les réglages' }).click();
+  state.exportAssetCorruptPath = 'assets/st-3.webp';
+  const rowsBefore = (state.exportLog || []).length;
+  await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
+  await err.waitFor();
+  const cutRow = (state.exportLog || []).slice(rowsBefore).find((l) => l.format === 'scorm');
+  ok(
+    /Le paquet n’a pas pu être généré\./.test(await err.textContent()) &&
+      /Réessayez dans quelques instants/.test(await err.textContent()) &&
+      (await dlg.locator('.dif-file').count()) === 0 &&
+      cutRow?.result === 'failed',
+    `Flux coupé : erreur affichée, aucun fichier, ligne « ${cutRow?.result} »`,
+  );
+  state.exportAssetCorruptPath = null;
+  await dlg.locator('.modal-foot').getByRole('button', { name: 'Réessayer' }).click();
+  await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
+  ok(true, 'Flux coupé puis Réessayer : paquet prêt');
+
   // ===== L16-05 : intranet, iframe =====
   await tab('Intranet').click();
   ok(
