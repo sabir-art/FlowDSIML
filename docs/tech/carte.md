@@ -44,7 +44,7 @@ publier ; le lecteur public le rejoue ; Supabase stocke, protège et sert les do
 | `packages/core` | Logique pure : variables, texte riche sûr, données personnelles, nettoyage du HTML, rôles, plans ; `agent/` : outils de l'assistant | rien |
 | `packages/ui` | Jetons de design (`tokens.ts` génère `tokens.css`) et composants de base `fd-*` | rien |
 | `packages/player-core` | Rendu partagé entre l'éditeur et le lecteur : cadre HTML isolé, animations, recadrage | `manifest` |
-| `packages/exports` | PDF, GIF, MP4, version accessible | `manifest`, `core` |
+| `packages/exports` | PDF, GIF, MP4, version accessible, parties pures du paquet SCORM (`scorm.ts`) | `manifest`, `core` |
 | `packages/orb` | Moteur de l'orbe, repris tel quel de la maquette | rien |
 | `packages/supabase-types` | Types de la base, générés | rien |
 
