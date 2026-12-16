@@ -191,12 +191,24 @@
     grid-row: 2;
     justify-self: end;
   }
-  .jt-sub {
-    display: block;
+  .jt-table td.jt-sub {
+    display: flex;
+    gap: var(--fd-space-1);
+    min-width: 0;
     grid-column: 1;
     grid-row: 2;
     font: 400 var(--fd-text-caption-size) / 1.4 var(--fd-font-sans);
     color: var(--fd-color-text-muted);
+  }
+  .jt-sub__who {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .jt-sub__date {
+    flex: none;
+    white-space: nowrap;
   }
   .jt-tools .fd-segmented {
     width: 100%;
