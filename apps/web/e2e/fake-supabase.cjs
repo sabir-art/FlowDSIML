@@ -3059,6 +3059,93 @@ async function install(page, state = seed()) {
         // journal. state.exportRefuse force un code (ex. 'RATE_LIMIT', sans ligne) ; state.exportLog garde les lignes
         case 'export_begin':
           return json(route, 200, exportBegin(state, a.p_demo, a.p_format));
+        // ===== L27 (c) : journal des téléchargements (comme export_log_page, export_log_actors, export_log_csv) =====
+        case 'export_log_page':
+        case 'export_log_actors':
+        case 'export_log_csv': {
+          const role = (t.members.find((m) => m.workspace_id === a.p_ws && m.user_id === currentUserId) || {})
+            .role;
+          if (role !== 'owner' && role !== 'admin')
+            return json(route, 403, { code: '42501', message: 'FORBIDDEN' });
+          const log = (state.exportLog ||= []);
+          if (fn === 'export_log_csv') {
+            const id = `00000000-0000-4000-8000-${String(log.length + 1).padStart(12, '0')}`;
+            log.push({
+              id,
+              workspace_id: a.p_ws,
+              demo_id: null,
+              demo_title: null,
+              format: 'csv',
+              origin: 'client',
+              actor_id: currentUserId,
+              result: 'ok',
+              reason: null,
+              created_at: new Date().toISOString(),
+            });
+            return json(route, 200, id);
+          }
+          const prof = (id) => (t.profiles || []).find((x) => x.id === id);
+          const email = (id) => (id === state.user?.id ? state.user.email : (prof(id)?.email ?? ''));
+          const key = (id) => (t.api_keys || []).find((k) => k.id === id);
+          const rows = log
+            .filter((l) => (l.workspace_id ?? t.workspaces[0].id) === a.p_ws)
+            .map((l) => {
+              const d = l.demo_id && t.demos.find((x) => x.id === l.demo_id);
+              return {
+                size_bytes: null,
+                version_number: null,
+                api_key_id: null,
+                ...l,
+                actor_name: prof(l.actor_id)?.full_name ?? '',
+                actor_email: l.actor_id ? email(l.actor_id) : '',
+                key_name: l.api_key_id ? (key(l.api_key_id)?.name ?? null) : null,
+                actor_member: t.members.some((m) => m.workspace_id === a.p_ws && m.user_id === l.actor_id),
+                demo_live: !!d && !d.deleted_at,
+              };
+            });
+          if (fn === 'export_log_actors') {
+            const seen = new Map();
+            for (const r of rows) {
+              if (r.api_key_id)
+                seen.set(`k:${r.api_key_id}`, { id: `k:${r.api_key_id}`, name: r.key_name ?? '', key: true });
+              else if (r.actor_id)
+                seen.set(`u:${r.actor_id}`, {
+                  id: `u:${r.actor_id}`,
+                  name: r.actor_name || r.actor_email,
+                  key: false,
+                });
+            }
+            return json(
+              route,
+              200,
+              [...seen.values()].sort((x, y) => x.name.localeCompare(y.name)),
+            );
+          }
+          if (state.exportLogFail) return json(route, 500, { code: 'XX000', message: 'boom' });
+          const since = Date.now() - a.p_days * 86400000;
+          const q = (a.p_search || '').trim().toLowerCase();
+          const has = (v) => (v || '').toLowerCase().includes(q);
+          const hit = rows
+            .filter((r) => new Date(r.created_at).getTime() > since)
+            .filter((r) => !a.p_format || r.format === a.p_format)
+            .filter((r) => !a.p_result || r.result === a.p_result)
+            .filter(
+              (r) =>
+                !a.p_actor ||
+                a.p_actor === `u:${r.actor_id}` ||
+                (r.api_key_id && a.p_actor === `k:${r.api_key_id}`),
+            )
+            .filter(
+              (r) => !q || has(r.demo_title) || has(r.actor_name) || has(r.actor_email) || has(r.key_name),
+            )
+            .sort((x, y) => y.created_at.localeCompare(x.created_at));
+          const off = a.p_offset || 0;
+          return json(route, 200, {
+            total: hit.length,
+            refused: hit.filter((r) => r.result === 'refused').length,
+            rows: hit.slice(off, off + (a.p_limit || 50)),
+          });
+        }
         case 'export_failed': {
           const row = (state.exportLog || []).find((x) => x.id === a.p_id && x.result === 'ok');
           if (row) Object.assign(row, { result: 'failed', reason: 'failed' });

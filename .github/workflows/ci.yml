@@ -363,6 +363,9 @@ jobs:
       - name: 'L27 (a) : ticket du serveur avant chaque export (PDF, GIF ; refus de la règle, plafond horaire, refus inconnu ; aucun fichier sans ticket)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/export-ticket.e2e.cjs && THEME=dark node e2e/export-ticket.e2e.cjs
+      - name: "L27 (c) : journal des téléchargements (accès admin, premier usage, ligne « Téléchargé » et « Refusé », filtres et période dans l'adresse, CSV, 390 px)"
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/journal-telechargements.e2e.cjs && THEME=dark node e2e/journal-telechargements.e2e.cjs
       - name: 'AGENT-01 §1 ter : adresse retirée par sécurité (note atténuée une fois sous le message, la question ou la carte, mention non cliquable)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/agent-adresse-retiree.e2e.cjs && THEME=dark node e2e/agent-adresse-retiree.e2e.cjs
