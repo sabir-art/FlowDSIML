@@ -52,7 +52,8 @@ const fr = {
     zone: 'Zone masquée',
   },
 };
-const en: typeof fr = {
+/** Anglais inutilisé (D22), mis de côté dans archive/ au commit suivant. */
+export const en: typeof fr = {
   pageTitle: 'Check data before sending',
   subtitle_one: '{{demo}} · {{count}} capture · nothing has left your browser yet',
   subtitle_other: '{{demo}} · {{count}} captures · nothing has left your browser yet',
@@ -105,7 +106,8 @@ const en: typeof fr = {
   },
 };
 
-export const rs = (globalThis.navigator?.language ?? 'fr').toLowerCase().startsWith('en') ? en : fr;
+// D5 et D22 (16/12) : l'extension est en français seul, quelle que soit la langue du navigateur.
+export const rs = fr;
 
 /** Interpolation {{x}} et pluriel _one / _other. */
 export function tr(key: string, vars: Record<string, string | number> = {}): string {

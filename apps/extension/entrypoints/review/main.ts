@@ -111,7 +111,8 @@ const detected = (c: PendingCapture) => c.zones.filter((z) => !z.manual);
 const save = (c: PendingCapture) => void pending.put(c);
 
 async function boot() {
-  document.documentElement.lang = navigator.language.toLowerCase().startsWith('en') ? 'en' : 'fr';
+  // D5 et D22 (16/12) : l'extension est en français seul, quelle que soit la langue du navigateur.
+  document.documentElement.lang = 'fr';
   document.title = `${tr('pageTitle')} · ${APP_NAME}`;
   $('title').textContent = tr('pageTitle');
   $('rail-title').textContent = tr('captures');
@@ -334,13 +335,7 @@ function renderFrames() {
         h(
           'span',
           { class: 'rv-cap__text' },
-          h(
-            'b',
-            {},
-            c.label
-              ? defaultHotspotTitle(c.label, document.documentElement.lang === 'en' ? 'en' : 'fr')
-              : thumbTitle(c),
-          ),
+          h('b', {}, c.label ? defaultHotspotTitle(c.label, 'fr') : thumbTitle(c)),
           h(
             'span',
             { class: `rv-cap__nature${nature.info ? ' is-info' : ''}` },
