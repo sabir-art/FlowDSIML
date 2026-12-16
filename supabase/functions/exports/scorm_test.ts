@@ -150,6 +150,7 @@ Deno.test(
     assertEquals(files['voices/s2.webm'], VOICE);
     // Taille annoncée (avant compression) et taille réelle notée à la fin du flux
     assert(Number(r.headers['x-export-size']) > 0);
+    assertEquals(r.headers['x-export-images'], '2');
     assertEquals(calls.done, [['log-1', bytes.length]]);
     assertEquals(calls.failed, []);
   },
