@@ -55,3 +55,29 @@ Demande du chef : statuer, écran par écran, sur les fiches restées ouvertes o
 | L43 Navigation et Paramètres aérés | **Livré, conforme** | Précision : COL-01 (22/11) a remplacé « colonnes de gauche en gris », et seule la barre principale est teintée. Élément actif pâle, groupes espacés, fil d'Ariane fixe, « Domaine » retiré. navigation 270 ok, l48a-navigation 46 ok, page-header 46 ok. |
 | L44 Icônes Lucide harmonisées | **Livré, conforme** | 260 imports, tous lucide-react, aucune autre bibliothèque. Les seuls SVG maison sont l'icône panneau (ICON-01), le logo Google du bouton de connexion et les graphiques. infobulles : 0 bouton à icône sans nom sur 1 742 (122 pages). |
 | L49 Refonte de A à Z | **Livré sauf le lot 3** | Lots 1, 2 et 4 à 8, et les transverses (COMP-01, RADIUS-01, FIELD-01, MODAL-01, EMPTY-01), sont recettés. Le lot 3 Éditeur garde les 2 écarts de LOT3-01 (PanelEmpty, mobile). Le lot reste « en cours » jusqu'à ces 2 points. |
+
+## Contre-recette 02a9b827 (16/12) — OK
+
+Commits b9574fd7..02a9b827 sur claude/dev-mvp. Captures dans `contre-recette-02a9b827/`.
+
+- **P2 PanelEmpty (c9d805ab) : conforme.** panneau-vide 30 ok en clair et 30 ok en sombre.
+  - Panneau « Bouton d'action » vide : pastille de 48 px avec l'icône, « Aucun bouton sur cette étape », phrase, bouton principal « Ajouter un bouton ».
+  - Panneau « Points d'intérêt » vide : « Aucun point d'intérêt », « Ajouter un point ».
+  - Une étape qui a déjà un bouton affiche ses réglages, sans état vide.
+- **P2 éditeur à 390 px (f278ed6f) : conforme.** editeur-390 40 ok en clair et 40 ok en sombre.
+  - Barre avec le retour, « Démo CRM » et « Partager ».
+  - L'avis est un encart, suivi de « Publier » et « Voir la démo ». Partager n'est pas répété.
+  - Commentaires dessous.
+- **P3 NUM-01 (b9574fd7) : conforme.** separation 82 ok, contrôle 5 sur toutes les pages, dont « Nombres insécables · Accessibilité (page légale) ».
+- **P3 MEDIA-01 (9aeb6c13) : conforme.** « Remplacer la capture… » ouvre le panneau Image et la fenêtre « Choisir une image », avec le sous-titre « Capture de l’étape « Écran 2 » ».
+
+### Décisions du dev, tranchées
+1. L'interrupteur reste pour masquer un bouton déjà réglé : **OK**. On masque sans perdre le libellé ni la cible ; l'état vide ne vaut que pour une étape sans bouton.
+2. « Ajouter un bouton » reste en secondaire sur la dernière étape, sous « Ajouter une pop-up de fin » : **OK**.
+3. Pas d'état vide pour l'écran de texte ni pour le Flou : **OK**. Le Flou a déjà sa consigne « Tracez un rectangle sur la capture », qui joue ce rôle (EMPTY-01, sorte 3 compacte). La ligne Flou de la spec P1-4 §4 est retirée.
+4. Retour de 44 px au lieu de 32 px à 390 px : **OK**, cible tactile.
+5. L'avis garde son titre h2 : **OK**, il garde la structure des titres de la page.
+
+### Points restants
+- **P3** : dans le panneau « Bouton d'action » vide, la phrase est coupée par « … » au bout de deux lignes (« … vers une page ou l’étape… »). Le texte devient « Envoyez le visiteur vers une page ou vers l’étape suivante. », qui tient en deux lignes dans 320 px. Pas de coupure par « … » dans un état vide.
+- **P3, signalé par le dev** : au survol du champ « Libellé », la puce « Variable » descend à 4,41:1. Il faut 4,5:1 au moins pour son texte : garder la couleur de la puce au survol, ou ne pas changer le fond du champ sous la puce.

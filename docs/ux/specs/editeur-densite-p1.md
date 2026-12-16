@@ -157,14 +157,14 @@
 
 | Panneau | Titre | Phrase | Action |
 |---|---|---|---|
-| Bouton d'action | Aucun bouton sur cette étape | Ajoutez un bouton pour envoyer le visiteur vers une page ou l'étape suivante. | Ajouter un bouton (`Plus`) |
+| Bouton d'action | Aucun bouton sur cette étape | Envoyez le visiteur vers une page ou vers l’étape suivante. | Ajouter un bouton (`Plus`) |
 | Bouton d'action, dernière étape | C'est la dernière étape | Terminez par une pop-up qui invite à agir : prendre rendez-vous, ouvrir l'outil… | Ajouter une pop-up de fin (`Plus`) |
 | Points d'intérêt | Aucun point d'intérêt | Cliquez sur la capture pour poser un point, ou ajoutez-en un au centre. | Ajouter un point (`Plus`) |
 | Voix off | Pas de voix off | Enregistrez, importez ou générez une piste pour cette étape. | Enregistrer (`Mic`) ; Importer et Générer en boutons secondaires |
-| Flou | Aucune zone floutée | Masquez une donnée sensible en traçant une zone sur la capture. | Ajouter une zone (`Plus`) |
 | Commentaires (panneau bas) | Aucun commentaire sur cette étape | Les commentaires restent internes à l'équipe. | aucune : la saisie est déjà sous l'état vide |
 
-- Une fois l'élément ajouté, le panneau affiche ses réglages. L'interrupteur « Afficher le bouton » disparaît : l'état vide le remplace.
+- Une fois l'élément ajouté, le panneau affiche ses réglages. L'interrupteur « Afficher le bouton » reste pour masquer un bouton déjà réglé sans perdre ses réglages (décision du 16/12) ; l'état vide ne vaut que pour une étape sans bouton.
+- Le Flou n'a pas d'état vide : sa consigne « Tracez un rectangle sur la capture » en tient lieu (décision du 16/12). Pas de coupure par « … » dans un état vide.
 
 ## 5. Recette commune
 
