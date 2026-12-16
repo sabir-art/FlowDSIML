@@ -79,3 +79,19 @@ fichier est rendu dans la réponse, rien n'est stocké.
     serveur rend la réponse en une fois (Playwright ne sert pas de flux) : l'avancement est vérifié par vitest.
 - PDF : reste fabriqué dans le navigateur avec un ticket (piste 2), tant que la mesure de conversion WebP → JPEG n'a
   pas pu être faite. MP4, GIF et version hors ligne : dans le navigateur avec un ticket.
+
+## (c) Écran du journal des téléchargements
+
+Spec UX `l27-journal-telechargements.md` (commit UX 47f2afbd, §8 536056f0), maquette `l27-journal`.
+
+- Paramètres › Espace › Téléchargements (`/settings/downloads`), propriétaires et administrateurs ; les autres rôles
+  sont renvoyés vers Paramètres. Lien « Voir le journal des téléchargements » sous la règle 4 de Sécurité.
+- Base (migration `20261216130000_journal_ecran.sql`, pgTAP `journal_ecran.test.sql`) :
+  - `export_log_page` : période (7, 30, 90 jours, 12 mois), format, résultat, membre (`u:…`) ou clé (`k:…`),
+    recherche (démo, nom, adresse, clé), pagination, totaux et refus ; dit si le membre est parti et si la démo est
+    effacée ou à la corbeille ;
+  - `export_log_actors` : membres et clés du journal (filtre « Membre ») ;
+  - `export_log_csv` : ligne « csv » de l'export du journal lui-même.
+- App : `apps/web/src/pages/settings/downloads/` (api, mise en forme et CSV testés, ligne, page, feuille `jt-`).
+- e2e `journal-telechargements` (part 6), en clair et en sombre.
+
