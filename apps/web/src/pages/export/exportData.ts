@@ -3,7 +3,7 @@
  * défaut). Une démo jamais publiée n'est pas exportable.
  */
 import { parseManifest } from '@flowdsiml/manifest';
-import { demoLang, stepsFromManifest, type ExportDemo } from '@flowdsiml/exports/model';
+import { brandOf, demoLang, stepsFromManifest, type ExportDemo } from '@flowdsiml/exports/model';
 import { supabase } from '../../lib/supabase';
 import { publicDemoUrl } from '../../lib/embed';
 
@@ -55,7 +55,7 @@ export async function loadExportSource(demoId: string): Promise<ExportSource> {
     demo: {
       title: m.title || d.title,
       workspace: m.workspaceName || ws.data?.name || '',
-      brand: /^#[0-9a-fA-F]{6}$/.test(m.theme.primary) ? m.theme.primary : '#A3195B',
+      brand: brandOf(m.theme),
       logo: null,
       version: v.data.number ?? 1,
       url: publicDemoUrl(demoId),

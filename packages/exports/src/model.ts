@@ -1,4 +1,12 @@
-import type { Manifest } from '@flowdsiml/manifest';
+import { themeSchema, type Manifest } from '@flowdsiml/manifest';
+
+/** Couleur par défaut du thème publié (celle du manifeste, jamais recopiée). */
+const DEFAULT_BRAND = themeSchema.parse({}).primary;
+/** Couleur de marque d'un export : couleur principale du thème publié si elle est valide, sinon celle par défaut. */
+export function brandOf(theme: { primary?: unknown } | null | undefined): string {
+  const c = theme?.primary;
+  return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) ? c : DEFAULT_BRAND;
+}
 import { applyVariables, computedVariables, richTextToPlain, intlLocale } from '@flowdsiml/core';
 
 /** Une étape exportée : titre et texte de la bulle, capture (déjà floutée à la publication). */
