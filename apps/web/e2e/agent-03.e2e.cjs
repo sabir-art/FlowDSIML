@@ -161,6 +161,9 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
     const lastRow = async () =>
       plain((await panel.locator('.ai-ag-act').last().innerText()).replace(/\s+/g, ' '));
     const confirmDelete = async (text, dialogName, btnName) => {
+      // Lignes d'action avant la demande : on attend la NOUVELLE ligne (la dernière pouvait déjà dire « Échouée »,
+      // celle de l'action précédente, et l'attente réussissait avant la fin de cette action : CI de 8c6343df)
+      const before = await page.locator('.ai-ag-act').count();
       await field.fill(text);
       await field.press('Enter');
       const dlg = page.getByRole('dialog', { name: dialogName });
@@ -169,10 +172,12 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
       const body = plain(await dlg.innerText());
       await dlg.getByRole('button', { name: btnName, exact: true }).click();
       await dlg.waitFor({ state: 'detached' });
-      await page.waitForFunction(() => {
+      await page.waitForFunction((n) => {
         const rows = document.querySelectorAll('.ai-ag-act');
-        return /Faite|Échouée|Non enregistr/.test(rows[rows.length - 1]?.textContent || '');
-      });
+        return (
+          rows.length > n && /Faite|Échouée|Non enregistr/.test(rows[rows.length - 1]?.textContent || '')
+        );
+      }, before);
       await sleep(500);
       return body;
     };
