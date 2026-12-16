@@ -64,15 +64,20 @@ fichier est rendu dans la réponse, rien n'est stocké.
   - Contrôles avant le premier octet : ticket (403, 409, 429), taille de chaque fichier lue sans le télécharger
     (`info` du stockage) ; capture absente : 422 `IMAGE` avec l'étape (« Ouvrir l'étape n ») ; plus de 500 Mo :
     413 `TOO_BIG`. Chemins contrôlés (ni adresse, ni `..`, ni chemin absolu).
-  - Pendant le flux : captures vérifiées par leurs premiers octets (PNG, JPEG, GIF, WebP ; le serveur ne décode pas
-    les images), et chaque fichier doit avoir la taille contrôlée. Sinon le flux est coupé : le zip n'est jamais
+  - Capture illisible (recette UX, P2) : avant le flux, le serveur lit les 16 premiers octets de chaque capture
+    (lecture d'une plage) ; une capture qui n'est ni PNG, ni JPEG, ni GIF, ni WebP donne 422 `IMAGE_UNREADABLE` avec
+    l'étape. L'app affiche le même écran que pour une capture absente (« La capture de l'étape n est illisible… »,
+    « Ouvrir l'étape n »), sans « Réessayer » : on corrige l'étape puis on relance avec « Générer le paquet ».
+  - Pendant le flux : chaque capture est vérifiée de nouveau (premiers octets), et chaque fichier doit avoir la
+    taille contrôlée (cas d'un fichier remplacé entre le contrôle et la lecture). Sinon le flux est coupé : le zip n'est jamais
     fermé (pas de fin de répertoire). La ligne du journal est notée « serveur » avec la taille réelle à la fin, ou
     « Échec » sur erreur ou interruption, une seule fois.
   - Taille exacte du zip annoncée avant le flux (`x-export-size`), calculée d'après les noms et les tailles
     (`zipSize`, vérifié contre la sortie de fflate). L'app compare les octets reçus : flux coupé ou taille
     différente, écran d'erreur « serveur » de Diffuser et aucun fichier gardé (consigne du chef, 16/12).
   - Ordre du zip : captures, voix, puis textes et lecteur. `x-export-images` et `x-export-images-size` donnent le
-    nombre et les octets des captures : l'app affiche « Captures n sur N » d'après les octets reçus.
+    nombre et les octets des captures : l'app affiche « Captures n sur N » d'après les octets reçus. Le compte ne
+    recule jamais et n'atteint N qu'une fois le paquet entier reçu et vérifié (recette UX, P3).
   - Tests : Deno `exports/scorm_test.ts` (dont l'échec en cours de flux) ; vitest `exportServer.test.ts` (flux,
     avancement, erreurs, paquet incomplet) ; e2e `distribute` (paquet du serveur dézippé et joué dans un faux LMS,
     SCORM 1.2 et 2004, capture absente, flux coupé). Le faux
