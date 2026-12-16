@@ -4638,6 +4638,7 @@
     "errRate": "Vous avez lancé 60 exports en une heure. Réessayez dans {{minutes}} min.",
     "errRateLater": "Vous avez lancé 60 exports en une heure. Réessayez un peu plus tard.",
     "errRefusedDetail": "Aucun fichier n’a été créé.",
+    "errTooBigServer": "La version accessible est trop lourde pour être préparée avec ses captures. Exportez-la sans les captures, ou avec moins d’étapes.",
     "errStagePdf": "assemblage du PDF.",
     "errStageGif": "encodage du GIF.",
     "errLoad": "La démo publiée n'a pas pu être chargée. Vérifiez votre connexion et réessayez.",
