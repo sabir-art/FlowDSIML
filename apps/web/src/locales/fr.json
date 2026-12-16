@@ -6866,7 +6866,7 @@
       "video": "Nouvelle démo vidéo"
     },
     "extensionBody": {
-      "html": "Capturez les pages en mode HTML : le type « Démo guidée » est prérempli à la vérification.",
+      "html": "Capturez les pages en mode HTML : le type « Démo HTML » est prérempli à la vérification.",
       "sandbox": "Capturez les pages en mode HTML : le type « Sandbox » est prérempli à la vérification.",
       "video": "Enregistrez votre écran en vidéo : vous vérifiez les données masquées avant l’envoi."
     },

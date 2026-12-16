@@ -7,7 +7,7 @@ const fr = {
   nameDefault: 'Capture du {{date}}',
   nameMissing: 'Donnez un titre à la démo.',
   type: 'Type',
-  guided: 'Démo guidée',
+  guided: 'Démo HTML',
   sandbox: 'Sandbox',
   append: 'Pages ajoutées au Sandbox « {{name}} »',
   appendUnnamed: 'Pages ajoutées au Sandbox d’où vous avez lancé la capture',
