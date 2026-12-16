@@ -3023,3 +3023,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   que le contexte : plusieurs e2e visent `.ai-as-context` seul. Le champ garde `aria-describedby="ai-as-cleared"`.
 - Le point 4 (« + » Ajouter du contexte, AGENT-01 §4.1) demande aussi le serveur de l'agent : il est cadré à part
   avec le chef.
+
+## 16/12 · r086 Assistant en sombre
+
+- Le jeton `--fd-color-assistant-bg` est ajouté à la source des jetons (`packages/ui/src/tokens.ts`), puis
+  `tokens.css` est régénéré, comme la note du lot le prévoit. La règle qui l'applique au panneau est dans la
+  feuille des outils de l'éditeur (`shell-outils.css`), qui possède `.ed-tool`.
+- Le champ du composeur garde son fond (surface en creux) : la spec ne redéfinit que `--fd-color-surface`.
