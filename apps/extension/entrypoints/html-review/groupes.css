@@ -53,6 +53,31 @@
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
+/* r083 (spec ext-038-retours) : chaque case du bilan, un chiffre, un nom simple, une ligne d'explication */
+.sumbar .xs {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.sumbar .xs-n {
+  margin: 0;
+  color: var(--fd-color-text);
+}
+.sumbar .xs-n b {
+  font-size: 24px;
+  font-weight: 700;
+}
+.sumbar .xs-l {
+  font-size: 15px;
+  font-weight: 600;
+}
+.sumbar .xs-d {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--fd-color-text-muted);
+}
 .note {
   display: flex;
   gap: 10px;
@@ -403,6 +428,19 @@
     border-bottom: 1px solid var(--fd-color-border);
   }
 }
+/* r083 : à 390 px, les trois cases du bilan s'empilent */
+@media (max-width: 767px) {
+  .sumbar.sumbar--3 {
+    grid-template-columns: 1fr;
+  }
+  .sumbar.sumbar--3 > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--fd-color-border);
+  }
+  .sumbar.sumbar--3 > div:last-child {
+    border-bottom: 0;
+  }
+}
 @media (max-width: 767px) {
   /* Ligne 1 : icône, nom, statut ; ligne 2 : « Pourquoi ? » à gauche, action à droite */
   .gr {
@@ -441,6 +479,32 @@
   .gh2.gr:not(:has(.wy)) .ac2 {
     grid-column: 1 / 4;
     justify-self: end;
+  }
+}
+/* r083 : à 390 px, le sous-titre d'un groupe prend toute la largeur sous le titre (deux lignes au plus).
+   Ligne 1 : icône, titre, compteur ; ligne 2 : sous-titre ; ligne 3 : « Pourquoi ? » et action */
+@media (max-width: 767px) {
+  .gh2 > .tx {
+    display: contents;
+  }
+  .gh2 > .gi {
+    grid-row: 1;
+  }
+  .gh2 > .tx > h2 {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .gh2 > .cnt {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .gh2 > .tx > span {
+    grid-row: 2;
+    grid-column: 1 / 4;
+  }
+  .gh2 > .wy,
+  .gh2 > .ac2 {
+    grid-row: 3;
   }
 }
 @media (max-width: 767px) {

@@ -33,12 +33,13 @@ async function envoyer(s) {
     async (review) => {
       await review.click('#kind [data-kind="sandbox"]');
       // Spec UX sandbox-vivant-verification, section D16 (267f1661) : plus de groupe « Scripts » ; le résumé
-      // donne le compteur « Scripts rejoués » (Pages copiées · Scripts rejoués · Données remplacées)
+      // donne le nombre de scripts rejoués (r083 : case « N scripts · gardés et rejoués »)
       const cell = review
         .locator('#sumbar > div')
-        .filter({ has: review.locator('dt', { hasText: 'Scripts rejoués' }) });
+        .filter({ has: review.locator('.xs-l', { hasText: /^scripts?$/ }) });
       groupe = { present: (await cell.count()) === 1 };
-      if (groupe.present) groupe.joues = Number((await cell.locator('dd').innerText()).trim());
+      if (groupe.present)
+        groupe.joues = Number((await cell.locator('.xs-n b').innerText()).replace(/\u202f/g, ''));
       if (SHOTS)
         await review.screenshot({ path: `${SHOTS}/capture-v2-${s.id}-verification.png`, fullPage: true });
       await review.click('#send');

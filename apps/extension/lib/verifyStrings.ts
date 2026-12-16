@@ -32,31 +32,45 @@ const fr = {
     responses: 'Réponses du site',
     responsesN_one: '1 réponse lue par la page, données personnelles remplacées',
     responsesN_other: '{{n}} réponses lues par la page, données personnelles remplacées',
+    // r083 (spec ext-038-retours) : en mots simples, ce que voit le visiteur
     responsesWhy:
-      'Les données que la page a lues pendant la capture sont rejouées dans la démo, avec les mêmes valeurs fictives que la copie. Rien n’est envoyé au site d’origine\u00a0: une écriture reçoit un succès fictif.',
+      'Pendant la capture, la page a demandé des informations au site (une liste, des résultats de recherche). Ces réponses sont rejouées dans la démo, avec des données fictives à la place des données personnelles. Rien n’est redemandé au site.',
     // D16 (spec sandbox-vivant-verification, introLive) : démo guidée et Sandbox
     intro:
-      'Votre démo rejoue les pages avec leurs scripts et les données qu’elles ont lues\u00a0: menus, onglets et formulaires réagissent comme sur le site. Ce que la page envoie au site ne part pas\u00a0: elle reçoit un succès fictif. Voici ce que TutoClick a protégé. Vous n’avez rien à faire, sauf si vous voulez garder une donnée.',
+      'Voici ce que contient votre démo, et ce que TutoClick a changé pour qu’elle se comporte comme le site sans rien publier de réel. Vous n’avez rien à faire, sauf si vous voulez garder un élément.',
+    // r083 : bilan en trois cases, chiffre, nom simple, une ligne d'explication
+    tilePages_one: 'page',
+    tilePages_other: 'pages',
+    tilePagesD_one: 'copiée telle que vous l’avez vue',
+    tilePagesD_other: 'copiées telles que vous les avez vues',
+    tileScripts_one: 'script',
+    tileScripts_other: 'scripts',
+    tileScriptsD_one: 'gardé et rejoué\u00a0: menus et onglets réagissent comme sur le site',
+    tileScriptsD_other: 'gardés et rejoués\u00a0: menus et onglets réagissent comme sur le site',
+    tilePii_one: 'donnée personnelle',
+    tilePii_other: 'données personnelles',
+    tilePiiD_one: 'remplacée par une donnée fictive, pour ne pas la publier',
+    tilePiiD_other: 'remplacées par des données fictives, pour ne pas les publier',
     sumPlayed: 'Scripts rejoués',
     sumReplaced: 'Données remplacées',
-    responsesState: 'Rejouées dans la démo, avec des valeurs fictives',
+    responsesState: 'Ce que le site a répondu pendant la capture (listes, résultats), rejoué dans la démo',
     responsesRead_one: '1 réponse lue par la page',
     responsesRead_other: '{{n}} réponses lues par la page',
     dataReplaced_one: '1 donnée remplacée',
     dataReplaced_other: '{{n}} données remplacées',
     noData: 'aucune donnée personnelle',
-    piiState: 'Dans les pages et les réponses du site',
-    formsState: 'Envoi simulé\u00a0: succès fictif, rien ne part vers le site',
+    piiState: 'Noms, e-mails, numéros… remplacés par des données fictives',
+    formsState: 'Ils se remplissent comme sur le site\u202f; l’envoi est simulé, rien ne part',
     simulated: 'Simulé',
     whyForms:
       'Les formulaires réagissent comme sur le site, mais rien ne part\u00a0: la page reçoit un succès fictif, et aucune donnée saisie dans la démo n’est envoyée au site d’origine.',
     whyPii:
       'TutoClick a repéré ces données dans les pages et dans les réponses que la page a lues, et les a remplacées par des valeurs fictives. « Garder » rétablit le texte d’origine dans la démo.',
-    framesState_one: '1 neutralisé',
-    framesState_other: '{{n}} neutralisés',
-    frameStatus: 'Neutralisé',
+    framesTitle: 'Contenus d’autres sites',
+    framesState: 'Vidéos, cartes, discussions intégrées\u00a0: un encadré les remplace dans la démo',
+    frameStatus: 'Remplacé par un encadré',
     whyFrames:
-      'Un cadre intégré charge une autre page à l’intérieur de la vôtre. Il est neutralisé dans la démo\u00a0: il chargerait une page extérieure, hors de ce que vous avez capturé.',
+      'Ces contenus viennent d’un autre site (une vidéo, une carte, une fenêtre de discussion). Dans la démo, un encadré les remplace\u00a0: ils ne se chargeraient pas hors du site d’origine.',
     inResponses: 'Réponses du site',
   },
   group: {
@@ -67,7 +81,7 @@ const fr = {
     frames: 'Cadres intégrés',
     forms: 'Formulaires',
     pii: 'Données personnelles remplacées',
-    externalLinks: 'Liens externes',
+    externalLinks: 'Liens vers d’autres sites',
   },
   state: {
     pageScripts: 'Non copiés\u00a0: la démo n’en a pas besoin',
@@ -75,7 +89,7 @@ const fr = {
     trackingScripts: 'Non copiés\u00a0: ils mesurent l’audience du site',
     forms: 'Affichés, sans envoi',
     pii: 'Remplacées par des valeurs fictives',
-    externalLinks: 'Désactivés',
+    externalLinks: 'Visibles, mais ils ne s’ouvrent pas\u00a0: le visiteur reste dans la démo',
   },
   pagesReady: 'Prêtes à l’envoi',
   pagesHeavy_one: '1 page trop lourde',
@@ -103,7 +117,7 @@ const fr = {
     notCopied: 'Non copié',
     removed: 'Retiré',
     replaced: 'Remplacé',
-    disabled: 'Désactivé',
+    disabled: 'Ne s’ouvre pas',
     kept: 'Gardé',
     ready: 'Prête',
     heavy: 'Trop lourde',
@@ -134,7 +148,7 @@ const fr = {
       'Les formulaires restent affichés, mais ils n’envoient rien\u00a0: aucune donnée saisie dans la démo ne part vers le site d’origine.',
     pii: 'TutoClick a repéré ces données sur la page et les a remplacées par des valeurs fictives avant de la copier. « Garder » rétablit le texte d’origine dans la démo.',
     externalLinks:
-      'Un lien vers un autre site est désactivé pour que le visiteur reste dans la démo. « Garder » le réactive\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
+      'Ces liens mènent hors de votre démo. Ils restent visibles mais ne s’ouvrent pas, pour que le visiteur reste dans la démo. « Garder » les rend cliquables\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
   },
   reasonWhy: {
     scriptInline:
@@ -158,11 +172,11 @@ const fr = {
     piiKept:
       'Vous gardez cette donnée\u00a0: le texte d’origine sera visible dans la démo. « Retirer » la remplace de nouveau.',
     linkExternal:
-      'Lien vers un autre site, désactivé pour que le visiteur reste dans la démo. « Garder » le réactive\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
+      'Lien vers un autre site. Il reste visible mais ne s’ouvre pas, pour que le visiteur reste dans la démo. « Garder » le rend cliquable\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
     linkKept:
       'Vous gardez ce lien\u00a0: dans la démo, le visiteur verra d’abord « Vous quittez la démo » et choisira de continuer ou non.',
     linkLocked:
-      'Lien vers un autre site, désactivé. Il ne peut pas être gardé\u00a0: son adresse n’est pas sécurisée (http). Seuls les liens en https peuvent l’être.',
+      'Lien vers un autre site, qui ne s’ouvre pas dans la démo. Il ne peut pas être gardé\u00a0: son adresse n’est pas sécurisée (http). Seuls les liens en https peuvent l’être.',
   },
   pageWhyReady: 'La page est copiée en entier. Elle pèse {{size}}, sous la limite de {{max}} par page.',
   pageWhyHeavy:
