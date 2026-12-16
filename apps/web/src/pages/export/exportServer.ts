@@ -22,6 +22,9 @@ export interface ServerHtmlTexts {
   generated: string;
 }
 
+/** Paquet reçu incomplet (flux coupé) : taille différente de celle annoncée, aucun fichier gardé. */
+export class ExportTruncated extends Error {}
+
 /** Fichier trop lourd pour être fabriqué par le serveur : rien n'a été créé. */
 export class ExportTooBig extends Error {}
 
@@ -113,6 +116,7 @@ export async function serverScorm(
   onProgress?: (done: number, total: number) => void,
 ): Promise<ServerScorm> {
   const res = await callExports({ demo: demoId, format: 'scorm', options }, signal);
+  const expected = Number(res.headers.get('x-export-size'));
   const images = Number(res.headers.get('x-export-images')) || 0;
   const imagesBytes = Number(res.headers.get('x-export-images-size')) || 0;
   onProgress?.(0, images);
@@ -121,7 +125,11 @@ export async function serverScorm(
   const reader = res.body?.getReader();
   if (!reader) throw new Error('NO_BODY');
   for (;;) {
-    const { done, value } = await reader.read();
+    // Flux coupé par le serveur (erreur en cours de fabrication) : la lecture échoue
+    const { done, value } = await reader.read().catch((e: unknown) => {
+      if (e instanceof DOMException && e.name === 'AbortError') throw e;
+      throw new ExportTruncated('TRUNCATED');
+    });
     if (done) break;
     chunks.push(value);
     received += value.length;
@@ -131,6 +139,9 @@ export async function serverScorm(
         images,
       );
   }
+  // Taille reçue différente de la taille annoncée : paquet incomplet, rien n'est gardé
+  if (!Number.isFinite(expected) || expected <= 0 || received !== expected)
+    throw new ExportTruncated('TRUNCATED');
   onProgress?.(images, images);
   const bytes = new Uint8Array(received);
   let at = 0;
