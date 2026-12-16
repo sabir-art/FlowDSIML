@@ -74,7 +74,19 @@ jsPDF ne produit pas de PDF balisé (dette de L15 §4). Le PDF reste tel quel, a
 - L'ordre de lecture est l'ordre des étapes. Il n'y a ni position absolue ni texte dans les images.
 - Un sommaire en tête (`nav` avec liens vers chaque `h3`), puis un lien « Aller au contenu ».
 - Les styles sont intégrés au fichier : contraste d'au moins 4,5:1, texte agrandissable à 200 % sans perte, impression propre.
-- Les étapes vidéo deviennent une image de la première image de la vidéo, avec la transcription. Les quiz deviennent une liste des questions, sans les réponses.
+- Les étapes vidéo n'ont pas de vignette (décision du chef du 16/12, L27 b) : elles deviennent le texte « Vidéo : {{titre}} », suivi de la transcription. Les quiz deviennent une liste des questions, sans les réponses.
+- Le recadrage d'une capture est appliqué en CSS, comme dans le lecteur public (décision du chef du 16/12).
+
+### 3.6 Fichier trop lourd (L27 b, fabrication par le serveur, code `TOO_BIG`)
+Quand les captures dépassent 60 Mo, le refus s'affiche dans l'écran d'erreur de la fenêtre d'export, comme les autres erreurs d'export (L27, journal §6).
+- **FR** : « Avec ses captures, la version accessible dépasse 60 Mo : elle ne peut pas être préparée. Choisissez moins d’étapes, ou exportez-la sans les captures. »
+- **EN (provisoire)** : “With its screenshots, the accessible version is over 60 MB: it can’t be prepared. Choose fewer steps, or export it without the screenshots.”
+- **Détail** : « Aucun fichier n’a été créé. »
+- **Boutons** :
+  - « Modifier les options » (principal ; EN “Change options”) : revient à l'écran des options avec les réglages gardés, et place le focus sur l'option « Étapes incluses » ;
+  - « Fermer » (EN “Close”).
+  - Pas de « Réessayer » : le même export échouerait de la même façon.
+- Si la fenêtre n'a pas d'option pour exporter sans les captures, la phrase s'arrête à « Choisissez moins d’étapes. » (EN “Choose fewer steps.”).
 
 ### 3.5 Champ « Texte alternatif » (éditeur)
 - **Emplacement** : onglet Étape, section « Accessibilité », après les hotspots. Elle concerne les étapes image et HTML.
