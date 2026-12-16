@@ -3,7 +3,7 @@ import {
   FRAME_SANDBOX,
   buildLiveSrcdoc,
   htmlText,
-  liveFailed,
+  liveVerdict,
   mergeResponses,
   parseFromFrame,
   type LivePage,
@@ -15,7 +15,7 @@ import type { StepRow } from '../types';
  * r076 (spec ext-038-retours §r076) : la page vivante de l'étape montre-t-elle l'écran capturé ? Le lecteur montre la
  * copie fixe quand elle ne le montre pas (page qui demande une connexion : la session de l'auteur n'est jamais
  * publiée). L'éditeur rejoue la page comme le lecteur, dans un cadre caché à origine opaque (mêmes règles : aucune
- * écriture ne part), et applique la même règle (liveFailed) pour prévenir l'auteur.
+ * écriture ne part), et applique la même règle (liveVerdict) pour prévenir l'auteur.
  */
 
 /** Résultat par étape et par enregistrement (true : copie fixe), gardé pour la visite de l'éditeur. */
@@ -45,10 +45,12 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
   frame.title = '';
   frame.style.cssText =
     'position:fixed;left:-10000px;top:0;width:1280px;height:800px;border:0;visibility:hidden';
+  const fixedText = htmlText(await fixed);
   try {
-    const health = await new Promise<{ away: boolean; text: string } | null>((done) => {
-      const timer = window.setTimeout(() => finish(null), WAIT_MS);
-      function finish(v: { away: boolean; text: string } | null) {
+    // Recette UX r076 : mesures toutes les 300 ms, la page vivante passe dès qu'elle a rendu l'écran
+    return await new Promise<boolean>((done) => {
+      const timer = window.setTimeout(() => finish(false), WAIT_MS);
+      function finish(v: boolean) {
         window.clearTimeout(timer);
         window.removeEventListener('message', onMsg);
         done(v);
@@ -56,13 +58,14 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
       function onMsg(e: MessageEvent) {
         if (e.source !== frame.contentWindow) return;
         const m = parseFromFrame(e.data);
-        if (m?.t === 'health') finish(m);
+        if (m?.t !== 'health') return;
+        const v = liveVerdict(m, fixedText);
+        if (v !== 'wait') finish(v === 'fixed');
       }
       window.addEventListener('message', onMsg);
       frame.srcdoc = doc;
       document.body.append(frame);
     });
-    return !!health && liveFailed(health, htmlText(await fixed));
   } finally {
     frame.remove();
   }

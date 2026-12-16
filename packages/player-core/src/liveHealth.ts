@@ -2,13 +2,17 @@
  * r076 (retours du propriétaire du 16/12) : la page vivante a-t-elle rendu l'écran capturé ? Une application
  * protégée (session gardée dans le navigateur de l'auteur, jamais publiée) rejouée sans session montre une page
  * blanche ou sa page de connexion. Le lecteur montre alors la copie fixe, en silence pour le visiteur.
- * La page envoie son état ({ t: 'health' }) environ 2,5 s après son chargement : son texte, et si elle a quitté son
- * adresse sans action du visiteur. Une redirection seule ne suffit pas (une application peut aller de /app à
- * /app/home sans rien perdre) : ce sont les mots affichés qui décident.
+ * La page envoie son état ({ t: 'health' }) toutes les 300 ms jusqu'à 2,5 s après son chargement : son texte, et si
+ * elle a quitté son adresse sans action du visiteur. Une redirection seule ne suffit pas (une application peut aller
+ * de /app à /app/home sans rien perdre) : ce sont les mots affichés qui décident.
+ * Recette UX r076 (P2) : le lecteur montre d'abord la copie fixe ; la page vivante, chargée dessous et invisible,
+ * prend sa place dès qu'elle a rendu l'écran, sinon elle est retirée à 2,5 s.
  */
 
-/** Délai avant la mesure, en ms (la page a fini ses premiers appels et son rendu). */
+/** Dernière mesure, en ms (la page a fini ses premiers appels et son rendu). */
 export const LIVE_HEALTH_DELAY = 2500;
+/** Intervalle des mesures, en ms. */
+export const LIVE_HEALTH_EVERY = 300;
 
 /** Part minimale des mots de la copie fixe que la page vivante doit montrer. */
 export const LIVE_MIN_SHARE = 0.5;
@@ -46,4 +50,17 @@ export function liveFailed(h: { away: boolean; text: string }, fixedText: string
   let seen = 0;
   for (const w of fixed) if (live.has(w)) seen++;
   return seen / fixed.size < LIVE_MIN_SHARE;
+}
+
+/**
+ * Décision d'une mesure : « live » (la page vivante a rendu l'écran : elle prend la place), « fixed » (dernière
+ * mesure ratée : on garde la copie fixe), « wait » (pas encore). Copie fixe trop pauvre pour juger : la page
+ * vivante passe tant qu'elle n'a pas quitté son adresse sans action du visiteur.
+ */
+export function liveVerdict(
+  h: { away: boolean; text: string; last?: boolean },
+  fixedText: string,
+): 'live' | 'fixed' | 'wait' {
+  if (!liveFailed(h, fixedText)) return 'live';
+  return h.last ? 'fixed' : 'wait';
 }

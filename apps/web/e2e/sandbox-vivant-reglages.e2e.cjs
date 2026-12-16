@@ -115,7 +115,19 @@ function prepare(state) {
 
   // ===== Aperçu : page rejouée avec son script =====
   await p.getByRole('radio', { name: 'Aperçu' }).click();
-  const f = p.frameLocator('iframe.preview-frame').frameLocator('.p-html-frame iframe');
+  const f = p.frameLocator('iframe.preview-frame').frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+  // r076 (P2) : la copie fixe s'affiche d'abord ; on attend que la page vivante ait pris sa place
+  await p
+    .frameLocator('iframe.preview-frame')
+    .locator('.p-html-frame iframe')
+    .first()
+    .waitFor({ timeout: 15000 })
+    .catch(() => undefined);
+  await p
+    .frameLocator('iframe.preview-frame')
+    .locator('.p-html-frame iframe[data-fd-probe]')
+    .waitFor({ state: 'detached', timeout: 5000 })
+    .catch(() => undefined);
   const vivant = await f
     .getByRole('button', { name: 'Ajouter' })
     .waitFor({ timeout: 15000 })

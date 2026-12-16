@@ -19,7 +19,7 @@
  */
 import { FRAME_RUNTIME } from './htmlFrame';
 import { LIVE_IDB } from './liveIdb';
-import { LIVE_HEALTH_DELAY } from './liveHealth';
+import { LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY } from './liveHealth';
 
 /** Script de la page. Dans le HTML, sa place est marquée par <script data-fd-script="id"></script>. */
 export interface LiveScript {
@@ -236,14 +236,17 @@ export const LIVE_SHIM = `(function () {
 
   // ----- État de la page (r076, liveHealth.ts) -----
   // Sans session (jamais publiée), une application protégée rend une page blanche ou sa page de connexion : le
-  // lecteur montre alors la copie fixe. Mesure envoyée une fois, environ 2,5 s après le chargement ; away : la page
-  // a quitté son adresse sans action du visiteur.
+  // lecteur montre alors la copie fixe. Mesure envoyée toutes les ${LIVE_HEALTH_EVERY} ms jusqu'à ${LIVE_HEALTH_DELAY} ms
+  // après le chargement (last : la dernière) ; away : la page a quitté son adresse sans action du visiteur.
   var touched = false, away = false, startPath = here.pathname;
   function touch() { touched = true; }
   W.addEventListener('pointerdown', touch, true);
   W.addEventListener('keydown', touch, true);
   function leaving(u) { if (touched) return; var x = abs(u); if (x && x.pathname !== startPath) away = true; }
-  setTimeout(function () {
+  var healthAt = 0;
+  function health() {
+    healthAt += ${LIVE_HEALTH_EVERY};
+    var last = healthAt >= ${LIVE_HEALTH_DELAY};
     // Texte des nœuds affichables (innerText renverrait aussi celui des scripts d'une page pas encore rendue)
     var txt = '', b = document.body, skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
     try {
@@ -251,8 +254,10 @@ export const LIVE_SHIM = `(function () {
       for (var n = tw.nextNode(); n && txt.length < 20000; n = tw.nextNode())
         if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
     } catch (e) {}
-    post({ t: 'health', away: away, text: txt.slice(0, 20000) });
-  }, ${LIVE_HEALTH_DELAY});
+    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last });
+    if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
+  }
+  setTimeout(health, ${LIVE_HEALTH_EVERY});
 
   // ----- Navigation virtuelle -----
   function go(u, method) {

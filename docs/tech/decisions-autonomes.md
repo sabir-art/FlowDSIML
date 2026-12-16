@@ -2999,3 +2999,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Le faux Supabase des e2e refuse désormais `select=*` (ou une colonne fermée) sur les trois tables à droits par
   colonne (training_centers, api_keys, demo_access), comme Postgres. Les listes recopient les grant select des
   migrations ; un test pgTAP fige celle du centre.
+
+## 16/12 · r076 P2 et P3 : copie fixe d'abord, page vivante à l'essai dessous
+
+- La page vivante mesure son texte toutes les 300 ms jusqu'à 2,5 s. Dès qu'une mesure passe, elle prend la place de
+  la copie fixe, sans recharger : son cadre reste en place, seule la copie fixe est retirée. À 2,5 s sans succès,
+  elle est retirée et la copie fixe reste.
+- Copie fixe trop pauvre pour juger (moins de 10 mots) : la page vivante passe dès la première mesure, sauf si elle
+  a quitté son adresse sans action du visiteur.
+- Sans copie fixe lisible, la page vivante s'affiche directement, comme avant.
+- L'aperçu de l'éditeur (bande r076) applique la même règle de mesures.
+- P3 : la barre sous la page garde 36 px de haut, avec ou sans « Zones cliquables ».

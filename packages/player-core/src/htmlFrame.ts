@@ -97,8 +97,11 @@ export type FromFrame =
   | { fd: 1; t: 'ready'; h: number }
   | { fd: 1; t: 'applied'; notFound: string[]; h: number }
   | { fd: 1; t: 'go'; step: string }
-  /** r076 : état de la page vivante (texte affiché, départ de son adresse sans action du visiteur). */
-  | { fd: 1; t: 'health'; away: boolean; text: string }
+  /**
+   * r076 : état de la page vivante (texte affiché, départ de son adresse sans action du visiteur), toutes les
+   * 300 ms ; last : la dernière mesure (2,5 s).
+   */
+  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean }
   /**
    * Clic hors d'une zone cliquable. ext : lien externe désactivé (« Ce lien mène hors de la démo. ») ;
    * empty : clic dans le vide (ni lien ni bouton de la page d'origine).
@@ -177,7 +180,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
         : null;
     case 'health':
       return typeof m.away === 'boolean' && str(m.text, 20000)
-        ? { fd: 1, t: 'health', away: m.away, text: m.text as string }
+        ? { fd: 1, t: 'health', away: m.away, text: m.text as string, last: m.last === true }
         : null;
     case 'live':
       return num(m.replayed) && num(m.unreplayed) && num(m.writes)

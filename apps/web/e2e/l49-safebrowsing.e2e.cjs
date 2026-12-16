@@ -229,7 +229,7 @@ const links = [
   let opened = 0;
   ctx.on('page', () => opened++);
   await p.goto(`${PLAYER}/#/d/${D}`);
-  const frame = p.frameLocator('.p-html-frame iframe');
+  const frame = p.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   await frame.locator('h1').waitFor();
   await p.waitForTimeout(400);
   await frame.locator('#bad').click();

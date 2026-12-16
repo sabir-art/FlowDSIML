@@ -186,10 +186,15 @@ const htmlPage = `<!doctype html><html><head><meta charset="utf-8"><title>Rappor
       const shot = await measure();
       const next = () => bubble().getByRole('button', { name: 'Suivant', exact: true }).click();
       await next();
-      await player.frameLocator('.p-html-frame iframe').locator('h1').waitFor({ timeout: 15000 });
+      await player
+        .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+        .locator('h1')
+        .waitFor({ timeout: 15000 });
       ok(
-        (await player.frameLocator('.p-html-frame iframe').locator('h1').innerText()) === 'Rapports' &&
-          (await player.locator('.p-html-frame iframe').getAttribute('sandbox')) !== null,
+        (await player.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('h1').innerText()) ===
+          'Rapports' &&
+          (await player.locator('.p-html-frame iframe:not([data-fd-probe])').getAttribute('sandbox')) !==
+            null,
         `${tag}, étape 2 : page HTML rejouée en iframe sandbox`,
       );
       ok(
@@ -235,7 +240,10 @@ const htmlPage = `<!doctype html><html><head><meta charset="utf-8"><title>Rappor
           `${tag}, étape 2 : bulle ancrée sur l’élément, dans la page (${page.tipClass})`,
         );
         const ring = await player.locator('.p-gd-ring').boundingBox();
-        const link = await player.frameLocator('.p-html-frame iframe').locator('#suite').boundingBox();
+        const link = await player
+          .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+          .locator('#suite')
+          .boundingBox();
         ok(
           ring && link && Math.abs(ring.x - link.x) < 3 && Math.abs(ring.y - link.y) < 3,
           `${tag}, étape 2 : l’élément visé est entouré`,
