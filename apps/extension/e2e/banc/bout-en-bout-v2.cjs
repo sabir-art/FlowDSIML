@@ -94,7 +94,7 @@ async function juger(b, s, e) {
   ok(vivantOk, `${s.nom} : éditeur, pages vivantes reconnues sans réglage (D16)`);
 
   await p.getByRole('radio', { name: 'Aperçu' }).click();
-  const c = p.frameLocator('iframe.preview-frame').frameLocator('.p-html-frame iframe');
+  const c = p.frameLocator('iframe.preview-frame').frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   await c.locator('body').waitFor({ timeout: 15000 });
   await p.waitForTimeout(800);
   const res = [];

@@ -189,7 +189,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Aide</titl
     (r) => r.method() === 'POST' && !r.url().includes('/functions/v1/track') && posted.push(r.url()),
   );
   await p.goto(`${PLAYER}/#/d/${D}`);
-  const frame = p.frameLocator('.p-html-frame iframe');
+  const frame = p.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   await frame.locator('h1').waitFor();
   await p.waitForTimeout(400);
 
@@ -246,8 +246,9 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Aide</titl
   );
   ok((await tab.evaluate(() => window.opener)) === null, 'nouvel onglet sans opener');
   ok(
-    (await p.frameLocator('.p-html-frame iframe').locator('h1').count()) === 1 &&
-      (await p.locator('.p-html-frame iframe').getAttribute('sandbox')) === 'allow-scripts',
+    (await p.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('h1').count()) === 1 &&
+      (await p.locator('.p-html-frame iframe:not([data-fd-probe])').getAttribute('sandbox')) ===
+        'allow-scripts',
     'la page reste dans son cadre sandbox, sans popups',
   );
 

@@ -1460,6 +1460,7 @@
       "p-check"
     ],
     "player-html.css": [
+      "p-html-probe",
       "p-html-state",
       "p-html-toast",
       "p-html-bar",

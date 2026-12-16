@@ -175,9 +175,9 @@ const ok = (c, l) => {
     return r.fulfill({ status: 404, headers: cors, body: '' });
   });
   await p.goto(`${PLAYER}/#/d/${DEMO}`);
-  const iframe = p.locator('.p-html-frame iframe');
+  const iframe = p.locator('.p-html-frame iframe:not([data-fd-probe])');
   await iframe.waitFor();
-  const f = p.frameLocator('.p-html-frame iframe');
+  const f = p.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   await f.getByRole('heading', { name: 'Accueil' }).waitFor({ timeout: 8000 });
   const srcdoc = (await iframe.getAttribute('srcdoc')) ?? '';
   ok(
@@ -294,7 +294,7 @@ const ok = (c, l) => {
   });
   await p2.goto(`${PLAYER}/#/d/${DEMO}`);
   const s3 = await p2
-    .frameLocator('.p-html-frame iframe')
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
     .getByRole('heading', { name: 'Page inerte de secours' })
     .waitFor({ timeout: 6000 })
     .then(() => true)
@@ -396,7 +396,7 @@ const ok = (c, l) => {
     return r.fulfill({ status: 404, headers: cors, body: '' });
   });
   await p3.goto(`${PLAYER}/#/d/${GDEMO}`);
-  const g = p3.frameLocator('.p-html-frame iframe');
+  const g = p3.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   await g
     .getByRole('heading', { name: 'Tableau 2' })
     .waitFor({ timeout: 8000 })

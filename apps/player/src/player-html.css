@@ -20,6 +20,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  /* Recette UX r076 (P3) : même hauteur avec ou sans « Zones cliquables », la scène ne saute pas à la bascule */
+  min-height: 36px;
+}
+/* r076 (P2) : page vivante à l'essai sous la copie fixe, invisible et sans clic */
+.p-html-probe {
+  visibility: hidden;
+  pointer-events: none;
 }
 @media (max-width: 480px) {
   .p-html-bar {

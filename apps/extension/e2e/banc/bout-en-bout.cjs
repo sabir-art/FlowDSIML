@@ -286,7 +286,9 @@ async function juger(b, cas, envoi) {
   // Aperçu : le lecteur ouvre la première page
   await rail.first().hover();
   await p.getByRole('button', { name: 'Lire depuis l’étape 1' }).click();
-  const lecteur = p.frameLocator('iframe.preview-frame').frameLocator('.p-html-frame iframe');
+  const lecteur = p
+    .frameLocator('iframe.preview-frame')
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   await lecteur.locator('body').waitFor({ timeout: 20000 });
   const premier = cas.attendus[0][1];
   const lu = await lecteur

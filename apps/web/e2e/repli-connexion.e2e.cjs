@@ -137,10 +137,52 @@ function prepare(state, code) {
     }
     await p.getByRole('radio', { name: 'Aperçu' }).click();
     const player = p.frameLocator('iframe.preview-frame');
-    const page = player.frameLocator('.p-html-frame iframe');
-    await player.locator('.p-html-frame').waitFor({ timeout: 15000 });
-    // Mesure de la page vivante à 2,5 s, puis copie fixe éventuelle
-    await p.waitForTimeout(4500);
+    // Cadre visible (la page vivante à l'essai, invisible, porte data-fd-probe)
+    const page = player.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+    await player.locator('.p-html-frame iframe').first().waitFor({ timeout: 15000 });
+    // Recette UX r076 (P2) : copie fixe d'abord ; la page vivante ne se montre que si elle a rendu l'écran.
+    // Relevés à 0,3 s, 1,2 s et 2,2 s : jamais la page de connexion ni une page blanche
+    const seen = [];
+    const heights = [];
+    for (const at of [300, 900, 1000]) {
+      await p.waitForTimeout(at);
+      const t = (
+        await page
+          .locator('body')
+          .innerText({ timeout: 2000 })
+          .catch(() => '')
+      )
+        .replace(/\s+/g, ' ')
+        .trim();
+      seen.push(t.slice(0, 24));
+      heights.push(
+        await player
+          .locator('.p-html-step, .p-html-frame')
+          .first()
+          .evaluate((e) => Math.round(e.getBoundingClientRect().height)),
+      );
+    }
+    ok(
+      seen.every((t) => /^Orbit Clés API|Bonjour Alex/.test(t) && !/Welcome back/.test(t)),
+      `${k} : r076 P2, copie fixe ou écran vivant dès le début, jamais la connexion ni une page blanche (${seen.join(' | ')})`,
+    );
+    if (k === 'C' || k === 'E')
+      ok(
+        /Bonjour Alex/.test(seen[1]) && (await player.locator('iframe[data-fd-probe]').count()) === 0,
+        `${k} : r076 P2, la page vivante prend la place en moins de 1,2 s (${seen.join(' | ')})`,
+      );
+    // Mesure de la page vivante jusqu'à 2,5 s, puis copie fixe éventuelle
+    await p.waitForTimeout(2300);
+    heights.push(
+      await player
+        .locator('.p-html-step, .p-html-frame')
+        .first()
+        .evaluate((e) => Math.round(e.getBoundingClientRect().height)),
+    );
+    ok(
+      Math.max(...heights) - Math.min(...heights) <= 1,
+      `${k} : r076 P3, la scène garde sa hauteur à la bascule (${heights.join(', ')})`,
+    );
     const fixed = (await player.locator('.p-html-frame[data-fd-fixed]').count()) === 1;
     const text = await page
       .locator('body')

@@ -154,15 +154,18 @@ const manifests = {
       return r.fulfill({ status: 200, headers: cors, body: '{}' });
     });
     await p.goto(`${PLAYER}/#/d/${id}`);
-    await p.waitForSelector('.p-html-frame iframe');
+    await p.waitForSelector('.p-html-frame iframe:not([data-fd-probe])');
     return p;
   };
-  const frame = (p) => p.frameLocator('.p-html-frame iframe');
+  const frame = (p) => p.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   const bubble = (p) => p.locator('.p-gd[role="dialog"]');
   const pill = (p) => p.locator('.p-gd-pill');
   const onPage = (p, title) =>
     p.waitForFunction(
-      (t) => (document.querySelector('.p-html-frame iframe')?.getAttribute('title') ?? '').includes(t),
+      (t) =>
+        (
+          document.querySelector('.p-html-frame iframe:not([data-fd-probe])')?.getAttribute('title') ?? ''
+        ).includes(t),
       title,
     );
 
@@ -277,7 +280,7 @@ const manifests = {
   ok(!(await bubble(p).count()) && !(await pill(p).count()), 'recette 6 : plus de bulle ni de pastille');
   await p.waitForTimeout(2600); // envoi des événements par lots (2 s) avant de recharger
   await p.reload();
-  await p.waitForSelector('.p-html-frame iframe');
+  await p.waitForSelector('.p-html-frame iframe:not([data-fd-probe])');
   await p.waitForTimeout(800);
   ok(!(await pill(p).count()) && !(await bubble(p).count()), 'état gardé pour la session : guide terminé');
 

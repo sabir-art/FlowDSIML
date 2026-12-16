@@ -139,12 +139,12 @@ const manifests = {
     return p;
   };
   const frameText = async (p) =>
-    (await p.frameLocator('.p-html-frame iframe').locator('body').innerText()) ?? '';
+    (await p.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('body').innerText()) ?? '';
 
   // ===== Sandbox =====
   const p = await open(SAND, { width: 1440, height: 900 }, '?company=Globex');
-  await p.waitForSelector('.p-html-frame iframe');
-  const iframe = p.locator('.p-html-frame iframe');
+  await p.waitForSelector('.p-html-frame iframe:not([data-fd-probe])');
+  const iframe = p.locator('.p-html-frame iframe:not([data-fd-probe])');
   // Gêne lot B : manifeste sans cadre (theme: {}) : « Barre d'adresse » par défaut en Sandbox
   ok(
     (await p.locator('.p-win--sb .p-chrome .p-addr').count()) === 1,
@@ -164,13 +164,16 @@ const manifests = {
     'script de la page retiré, le nôtre seul',
   );
   ok(/Page de la démo\u00a0: Accueil/.test((await iframe.getAttribute('title')) ?? ''), 'iframe nommée');
-  await p.frameLocator('.p-html-frame iframe').locator('h1').waitFor();
+  await p.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('h1').waitFor();
   await p.waitForTimeout(600);
   const t1 = await frameText(p);
   ok(/1 248 chez Globex/.test(t1), 'texte modifié, variable appliquée');
   ok(!/Offre réservée/.test(t1), 'élément masqué absent du rendu');
   ok(
-    (await p.frameLocator('.p-html-frame iframe').locator('p.promo').getAttribute('aria-hidden')) === 'true',
+    (await p
+      .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+      .locator('p.promo')
+      .getAttribute('aria-hidden')) === 'true',
     'élément masqué : aria-hidden',
   );
   ok(
@@ -179,7 +182,7 @@ const manifests = {
   );
   ok(
     (await p
-      .frameLocator('.p-html-frame iframe')
+      .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
       .locator('body')
       .evaluate(() => {
         try {
@@ -196,7 +199,10 @@ const manifests = {
   );
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/l20-04-sandbox${sfx}.png` });
   // Clic non relié
-  await p.frameLocator('.p-html-frame iframe').locator('#menu a', { hasText: 'Statistiques' }).click();
+  await p
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('#menu a', { hasText: 'Statistiques' })
+    .click();
   // EXT-02 §3.2 : « Aucun lien à cet endroit », nombre de zones, « Voir les zones »
   const miss = p.locator('.p-html-miss');
   await miss.getByRole('button', { name: 'Voir les zones' }).waitFor();
@@ -211,11 +217,14 @@ const manifests = {
   ok((await miss.getAttribute('role')) === 'status', 'message role=status');
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/ext02-aucun-lien${sfx}.png` });
   ok(
-    (await p.frameLocator('.p-html-frame iframe').locator('[data-fd-zones] > div').count()) === nZones,
+    (await p
+      .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+      .locator('[data-fd-zones] > div')
+      .count()) === nZones,
     'clic à côté : les zones s’illuminent un instant',
   );
   await p
-    .frameLocator('.p-html-frame iframe')
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
     .locator('[data-fd-zones]')
     .waitFor({ state: 'detached', timeout: 5000 });
   ok(true, 'l’illumination s’éteint seule');
@@ -224,9 +233,12 @@ const manifests = {
   ok((await tog.getAttribute('aria-pressed')) === 'false', 'bascule éteinte par défaut');
   await miss.getByRole('button', { name: 'Voir les zones' }).click();
   // Le calque n'a pas de taille propre (ses cadres sont posés en absolu) : présence dans la page
-  await p.frameLocator('.p-html-frame iframe').locator('[data-fd-zones]').waitFor({ state: 'attached' });
+  await p
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('[data-fd-zones]')
+    .waitFor({ state: 'attached' });
   const zone = await p
-    .frameLocator('.p-html-frame iframe')
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
     .locator('[data-fd-zones] > div')
     .first()
     .evaluate((e) => {
@@ -249,7 +261,10 @@ const manifests = {
   ok((await miss.innerText()).trim() === '', 'le message disparaît');
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/ext02-zones${sfx}.png` });
   await p.keyboard.press('h');
-  await p.frameLocator('.p-html-frame iframe').locator('[data-fd-zones]').waitFor({ state: 'detached' });
+  await p
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('[data-fd-zones]')
+    .waitFor({ state: 'detached' });
   ok((await tog.getAttribute('aria-pressed')) === 'false', 'touche H : bascule');
   ok(
     (await p.evaluate(() => localStorage.getItem('tc.player.zones'))) === '0',
@@ -257,12 +272,20 @@ const manifests = {
   );
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/l20-04-non-disponible${sfx}.png` });
   // Lien automatique (même adresse) au clavier
-  await p.frameLocator('.p-html-frame iframe').locator('#menu a', { hasText: 'Agenda' }).focus();
+  await p
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('#menu a', { hasText: 'Agenda' })
+    .focus();
   await p.keyboard.press('Enter');
   await p.waitForFunction(() =>
-    /Agenda/.test(document.querySelector('.p-html-frame iframe')?.getAttribute('title') ?? ''),
+    /Agenda/.test(
+      document.querySelector('.p-html-frame iframe:not([data-fd-probe])')?.getAttribute('title') ?? '',
+    ),
   );
-  await p.frameLocator('.p-html-frame iframe').locator('h1', { hasText: 'Agenda' }).waitFor();
+  await p
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('h1', { hasText: 'Agenda' })
+    .waitFor();
   ok(/Mardi/.test(await frameText(p)), 'lien automatique vers la page Agenda (clavier)');
   await p.waitForTimeout(300);
   ok(
@@ -274,11 +297,17 @@ const manifests = {
     tracked.some((e) => e.type === 'demo_complete'),
     'complétion : pages clés vues',
   );
-  await p.frameLocator('.p-html-frame iframe').locator('#menu a', { hasText: 'Accueil' }).click();
-  await p.frameLocator('.p-html-frame iframe').locator('h1', { hasText: 'Tableau de bord' }).waitFor();
-  await p.frameLocator('.p-html-frame iframe').locator('#export').click();
   await p
-    .frameLocator('.p-html-frame iframe')
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('#menu a', { hasText: 'Accueil' })
+    .click();
+  await p
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('h1', { hasText: 'Tableau de bord' })
+    .waitFor();
+  await p.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('#export').click();
+  await p
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
     .locator('h1', { hasText: 'Statistiques' })
     .waitFor({ timeout: 5000 })
     .catch(() => {});
@@ -290,20 +319,23 @@ const manifests = {
 
   // ===== Démo guidée =====
   const g = await open(GUID, { width: 1024, height: 800 });
-  await g.waitForSelector('.p-html-frame iframe');
+  await g.waitForSelector('.p-html-frame iframe:not([data-fd-probe])');
   ok(
     (await g.locator('.p-addr').count()) === 1,
     'démo guidée HTML sans cadre réglé : barre d’adresse par défaut',
   );
-  await g.waitForSelector('.p-html-frame iframe');
-  await g.frameLocator('.p-html-frame iframe').locator('h1').waitFor();
+  await g.waitForSelector('.p-html-frame iframe:not([data-fd-probe])');
+  await g.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('h1').waitFor();
   // Démo guidée : la page se lit comme une capture, sans la rangée du Sandbox sous la page
   ok(
     (await g.locator('.p-html-bar, .p-html-zones').count()) === 0 &&
       (await g.getByRole('button', { name: 'Suivant', exact: true }).count()) === 0,
     'démo guidée : ni « Zones cliquables » ni « Suivant » sous la page',
   );
-  await g.frameLocator('.p-html-frame iframe').locator('#menu a', { hasText: 'Agenda' }).click();
+  await g
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('#menu a', { hasText: 'Agenda' })
+    .click();
   await g.locator('.p-html-miss b').waitFor();
   ok(
     (await g.locator('.p-html-miss b').innerText()) === 'Aucun lien à cet endroit',
@@ -311,7 +343,10 @@ const manifests = {
   );
   if (SHOTS) await g.screenshot({ path: `${SHOTS}/l20-04-guidee${sfx}.png` });
   await g.getByRole('button', { name: 'Étape suivante' }).click();
-  await g.frameLocator('.p-html-frame iframe').locator('h1', { hasText: 'Agenda' }).waitFor();
+  await g
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('h1', { hasText: 'Agenda' })
+    .waitFor();
   ok(true, '« Étape suivante » (barre de lecture) mène à la page 2');
   // L30-05 : étape HTML d'une démo guidée avec bulle : posée sur l'élément, clic sur l'élément → suite
   const gn = await open(GENR, { width: 1024, height: 800 });
@@ -329,18 +364,24 @@ const manifests = {
   await gn.locator('.p-gd-ring').waitFor();
   {
     const ring = await gn.locator('.p-gd-ring').boundingBox();
-    const btn = await gn.frameLocator('.p-html-frame iframe').locator('#export').boundingBox();
+    const btn = await gn
+      .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+      .locator('#export')
+      .boundingBox();
     ok(
       ring && btn && Math.abs(ring.x - btn.x) < 3 && Math.abs(ring.y - btn.y) < 3,
       'bulle ancrée sur l’élément visé',
     );
   }
-  await gn.frameLocator('.p-html-frame iframe').locator('#export').click();
-  await gn.frameLocator('.p-html-frame iframe').locator('h1', { hasText: 'Agenda' }).waitFor();
+  await gn.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('#export').click();
+  await gn
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .locator('h1', { hasText: 'Agenda' })
+    .waitFor();
   ok((await gb.count()) === 0, 'clic sur l’élément visé : étape suivante');
   // Mobile : mise à l'échelle sans défilement horizontal
   const m = await open(GUID, { width: 390, height: 844 });
-  await m.waitForSelector('.p-html-frame iframe');
+  await m.waitForSelector('.p-html-frame iframe:not([data-fd-probe])');
   ok(
     await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     '390 px : sans défilement horizontal',

@@ -8,7 +8,7 @@ import {
   FRAME_SANDBOX,
   buildLiveSrcdoc,
   htmlText,
-  liveFailed,
+  liveVerdict,
   buildSrcdoc,
   mergeResponses,
   pageKey,
@@ -107,7 +107,17 @@ export function HtmlStep({
 }) {
   const h = step.html!;
   const ht = t.html;
-  const frame = useRef<HTMLIFrameElement>(null);
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  /**
+   * Recette UX r076 (P2) : la copie fixe s'affiche tout de suite ; la page vivante se charge dessous, invisible et
+   * inerte (probe), et prend la place dès qu'elle a rendu l'écran ; sinon elle est retirée à 2,5 s.
+   */
+  const probe = useRef<HTMLIFrameElement | null>(null);
+  const [liveDoc, setLiveDoc] = useState<string | null>(null);
+  /** trial : la page vivante est à l'essai sous la copie fixe ; live : elle a pris la place. */
+  const [phase, setPhase] = useState<'fixed' | 'trial' | 'live'>('fixed');
+  const phaseRef = useRef<'fixed' | 'trial' | 'live'>('fixed');
+  const probeZones = useRef<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -168,20 +178,25 @@ export function HtmlStep({
       )),
     [h.url],
   );
-  /** r076 : bascule sur la copie fixe (la page vivante n'a pas rendu l'écran capturé). */
+  /** r076 : la page vivante n'a pas rendu l'écran capturé ; elle est retirée, la copie fixe reste. */
   const fallBack = useCallback(() => {
     if (fellBackRef.current) return;
     fellBackRef.current = true;
-    isLiveRef.current = false;
-    setIsLive(false);
+    phaseRef.current = 'fixed';
+    setPhase('fixed');
+    setLiveDoc(null);
     setFellBack(true);
-    setReady(false);
+  }, []);
+  /** r076 : la page vivante a rendu l'écran : elle prend la place de la copie fixe, sans recharger. */
+  const goLive = useCallback(() => {
+    if (phaseRef.current !== 'trial') return;
+    phaseRef.current = 'live';
+    isLiveRef.current = true;
+    setPhase('live');
+    setIsLive(true);
     setMiss(false);
-    void fixedHtml()
-      .then(buildSrcdoc)
-      .then((d) => setDoc(d))
-      .catch(() => setFailed(true));
-  }, [fixedHtml]);
+    setZones(probeZones.current);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -194,6 +209,10 @@ export function HtmlStep({
     fellBackRef.current = false;
     isLiveRef.current = false;
     fixedRef.current = null;
+    setLiveDoc(null);
+    phaseRef.current = 'fixed';
+    setPhase('fixed');
+    probeZones.current = null;
     const inert = () => fixedHtml().then(buildSrcdoc);
     // Page vivante : rejouée avec ses scripts et les réponses de toute la démo ; sinon copie fixe
     const vivante = async () => {
@@ -219,20 +238,26 @@ export function HtmlStep({
       });
     };
     setIsLive(false);
-    (live
-      ? vivante()
-          .then((d) => {
-            if (alive) {
-              setIsLive(true);
-              isLiveRef.current = true;
-            }
-            return d;
-          })
-          .catch(inert)
-      : inert()
-    )
-      .then((d) => alive && setDoc(d))
-      .catch(() => alive && setFailed(true));
+    // r076 (P2) : copie fixe d'abord ; la page vivante à l'essai dessous. Sans copie fixe lisible, la page vivante
+    // s'affiche directement (comme avant).
+    const fixedDoc = inert().catch(() => null);
+    const liveD = live ? vivante().catch(() => null) : Promise.resolve(null);
+    void Promise.all([fixedDoc, liveD]).then(([f, l]) => {
+      if (!alive) return;
+      if (f && l) {
+        setDoc(f);
+        setLiveDoc(l);
+        phaseRef.current = 'trial';
+        setPhase('trial');
+      } else if (l) {
+        setDoc(l);
+        isLiveRef.current = true;
+        setIsLive(true);
+        phaseRef.current = 'live';
+        setPhase('live');
+      } else if (f) setDoc(f);
+      else setFailed(true);
+    });
     return () => {
       alive = false;
     };
@@ -307,35 +332,44 @@ export function HtmlStep({
   );
 
   useEffect(() => {
+    const initMsg = (): ToFrame => ({
+      fd: 1,
+      t: 'init',
+      mode: 'player',
+      ops,
+      autoLinks: sandbox?.autoLink ? h.links : [],
+      unlinked: sandbox ? sandbox.unlinked : 'toast',
+    });
     function onMessage(e: MessageEvent) {
+      // r076 (P2) : page vivante à l'essai, invisible : seuls comptent son départ, ses zones et ses mesures
+      const pw = probe.current?.contentWindow;
+      if (pw && e.source === pw && phaseRef.current === 'trial') {
+        const m = parseFromFrame(e.data);
+        if (m?.t === 'ready') pw.postMessage(initMsg(), '*');
+        else if (m?.t === 'zones') probeZones.current = m.n;
+        else if (m?.t === 'health')
+          void fixedHtml()
+            .then((html) => {
+              if (phaseRef.current !== 'trial') return;
+              const v = liveVerdict(m, htmlText(html));
+              if (v === 'live') goLive();
+              else if (v === 'fixed') fallBack();
+            })
+            .catch(() => goLive());
+        return;
+      }
       const win = frame.current?.contentWindow;
       if (!win || e.source !== win) return;
       const m = parseFromFrame(e.data);
       if (!m) return;
       if (m.t === 'ready') {
-        const init: ToFrame = {
-          fd: 1,
-          t: 'init',
-          mode: 'player',
-          ops,
-          autoLinks: sandbox?.autoLink ? h.links : [],
-          unlinked: sandbox ? sandbox.unlinked : 'toast',
-        };
         // Origine opaque : seule la cible « * » est possible ; aucun secret n'est transmis
-        win.postMessage(init, '*');
+        win.postMessage(initMsg(), '*');
         setReady(true);
       } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);
-      else if (m.t === 'health') {
-        // r076 : redirection sans action du visiteur, ou moins de la moitié des mots de la copie fixe
-        if (!isLiveRef.current || fellBackRef.current) return;
-        void fixedHtml()
-          .then((html) => {
-            if (isLiveRef.current && liveFailed(m, htmlText(html))) fallBack();
-          })
-          .catch(() => undefined);
-      } else if (m.t === 'nav') {
+      else if (m.t === 'nav') {
         // r076 : la page est remplacée par sa copie fixe, sa redirection (vers la connexion) ne mène nulle part
         if (fellBackRef.current) return;
         // Démo guidée : le parcours fait avancer, pas les liens de la page
@@ -371,7 +405,7 @@ export function HtmlStep({
     }
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ops, sandbox, h.links, onGo, ht, onHit, toggleZones, step.id, fallBack, fixedHtml]);
+  }, [ops, sandbox, h.links, onGo, ht, onHit, toggleZones, step.id, fallBack, fixedHtml, goLive]);
 
   // EXT-02 §3.1 : cadres des zones, aux couleurs du thème du lecteur
   useEffect(() => {
@@ -380,7 +414,7 @@ export function HtmlStep({
     const dark = !!box.current?.closest('.is-dark');
     const msg: ToFrame = { fd: 1, t: 'zones', show: zonesOn && (zones ?? 0) > 0, dark };
     win.postMessage(msg, '*');
-  }, [ready, zonesOn, zones]);
+  }, [ready, zonesOn, zones, phase]);
   // Touche H (hors champ de saisie) ; dans la page capturée, la touche est relayée par le cadre
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -413,9 +447,14 @@ export function HtmlStep({
       ? { fd: 1, t: 'target', sel: target.sel, rect: target.rect }
       : { fd: 1, t: 'target', clear: true };
     win.postMessage(msg, '*');
-  }, [ready, targetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, targetKey, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const title = h.title || step.title || '';
+  const frameStyle = {
+    width: `${Math.max(vw, boxW / scale)}px`,
+    height: `${vh}px`,
+    transform: `scale(${scale})`,
+  };
   const page = (
     <>
       <div
@@ -430,20 +469,44 @@ export function HtmlStep({
         }
       >
         {doc ? (
-          <iframe
-            ref={frame}
-            key={`${step.id}:${reload}`}
-            srcdoc={doc}
-            sandbox={FRAME_SANDBOX}
-            referrerpolicy="no-referrer"
-            title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
-            // Plus large que la capture : la page occupe toute la largeur (elle se réorganise)
-            style={{
-              width: `${Math.max(vw, boxW / scale)}px`,
-              height: `${vh}px`,
-              transform: `scale(${scale})`,
-            }}
-          />
+          <>
+            {/* r076 (P2) : copie fixe (ou page seule), retirée quand la page vivante prend sa place */}
+            {!(phase === 'live' && liveDoc) && (
+              <iframe
+                ref={(el) => {
+                  if (el) frame.current = el;
+                }}
+                key={`${step.id}:${reload}`}
+                srcdoc={doc}
+                sandbox={FRAME_SANDBOX}
+                referrerpolicy="no-referrer"
+                title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
+                // Plus large que la capture : la page occupe toute la largeur (elle se réorganise)
+                style={frameStyle}
+              />
+            )}
+            {/* r076 (P2) : page vivante à l'essai, invisible et inerte, puis à la place de la copie fixe */}
+            {liveDoc && (
+              <iframe
+                ref={(el) => {
+                  if (!el) return;
+                  if (phase === 'live') frame.current = el;
+                  else probe.current = el;
+                }}
+                key={`live:${step.id}:${reload}`}
+                srcdoc={liveDoc}
+                sandbox={FRAME_SANDBOX}
+                referrerpolicy="no-referrer"
+                title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
+                class={phase === 'trial' ? 'p-html-probe' : undefined}
+                data-fd-probe={phase === 'trial' ? '' : undefined}
+                aria-hidden={phase === 'trial' ? 'true' : undefined}
+                tabIndex={phase === 'trial' ? -1 : undefined}
+                inert={phase === 'trial'}
+                style={frameStyle}
+              />
+            )}
+          </>
         ) : (
           <p class="p-html-state" role={failed ? 'alert' : 'status'}>
             {failed ? ht.error : ht.loading}

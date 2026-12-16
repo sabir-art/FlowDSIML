@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { htmlText, liveFailed, words } from './liveHealth';
+import { htmlText, liveFailed, liveVerdict, words } from './liveHealth';
 
 const FIXED =
   '<html><body><h1>Orbit</h1><p>Clés API, serveurs MCP, journaux des appels, quotas de la semaine et équipe du projet.</p><script>var cache = "ignoré";</script></body></html>';
@@ -33,5 +33,21 @@ describe('r076 : la page vivante a-t-elle rendu l’écran capturé ?', () => {
 
   it('copie fixe trop pauvre pour juger : la page vivante reste', () => {
     expect(liveFailed({ away: false, text: '' }, 'Accueil')).toBe(false);
+  });
+});
+
+describe('liveVerdict (recette UX r076, P2)', () => {
+  const fixed = 'Orbit Clés API Créer une clé Clé de production Clé de test Révoquer Dernière utilisation';
+  it('la page vivante prend la place dès qu’elle montre l’écran', () => {
+    expect(liveVerdict({ away: false, text: fixed, last: false }, fixed)).toBe('live');
+  });
+  it('page de connexion : on attend, puis la copie fixe à la dernière mesure', () => {
+    expect(liveVerdict({ away: true, text: 'Welcome back', last: false }, fixed)).toBe('wait');
+    expect(liveVerdict({ away: true, text: 'Welcome back', last: true }, fixed)).toBe('fixed');
+  });
+  it('copie fixe trop pauvre : la page vivante passe, sauf départ de son adresse sans action', () => {
+    expect(liveVerdict({ away: false, text: '', last: false }, 'Accueil')).toBe('live');
+    expect(liveVerdict({ away: true, text: '', last: false }, 'Accueil')).toBe('wait');
+    expect(liveVerdict({ away: true, text: '', last: true }, 'Accueil')).toBe('fixed');
   });
 });
