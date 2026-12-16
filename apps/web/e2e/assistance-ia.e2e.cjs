@@ -293,19 +293,15 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.getByRole('button', { name: 'Assistant' }).click();
   await page.locator('.ai-assistant').waitFor();
   const ask = page.locator('.ai-assistant textarea');
-  ok(!(await ask.isDisabled()), 'Assistant : champ actif malgré le quota épuisé');
-  await ask.fill('Raccourcis les bulles');
-  await ask.press('Enter');
-  await full.waitFor();
+  // A3d : l'assistant est l'agent. Spec agent-01-refus-erreurs.md §5 (AI_QUOTA_WORKSPACE) : le composeur est
+  // désactivé, avec « Quota de l’espace atteint » en texte d'invite (l'ancien assistant gardait le champ actif et
+  // ouvrait « Limite atteinte » à l'envoi). Aucune donnée ne part.
   ok(
-    /Assistance IA : 500 sur 500 requêtes/.test((await full.innerText()).replace(/\s+/g, ' ')) &&
-      (await ask.inputValue()) === 'Raccourcis les bulles' &&
-      state.aiCalls.length === n,
-    'Assistant : « Limite atteinte », demande gardée dans le champ, aucune donnée envoyée',
+    (await ask.isDisabled()) && (await ask.getAttribute('placeholder')) === 'Quota de l’espace atteint',
+    'Assistant : champ désactivé, « Quota de l’espace atteint » (refus et erreurs §5)',
   );
+  ok(state.aiCalls.length === n && !(state.agentCalls || []).length, 'Assistant : aucune donnée envoyée');
   await shot('l48b-quota-assistant');
-  await full.getByRole('button', { name: 'Fermer' }).click();
-  await full.waitFor({ state: 'detached' });
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();

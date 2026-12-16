@@ -162,8 +162,10 @@ function script(body) {
   ok(
     (await lastNote()).startsWith('Vous avez atteint votre limite du jour.') &&
       ph === 'Limite du jour atteinte' &&
+      // Bouclier grisé ; depuis A3d, « Assistance IA » (AGENT-01 §5) partage la zone et garde son propre état
       (await panel
-        .locator('.ai-as-form.is-locked .fd-composer__tools')
+        .locator('.ai-as-form.is-locked .fd-composer__tools > :not(.ai-as-tools)')
+        .first()
         .evaluate((e) => getComputedStyle(e).opacity)) === '0.45' &&
       (await field.isDisabled()),
     `limite du jour : note, composeur désactivé (${ph})`,
