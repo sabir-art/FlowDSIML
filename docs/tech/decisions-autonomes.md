@@ -2844,4 +2844,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Démo « supprimée » : effacée ou à la corbeille. Membre sans nom ni adresse (compte effacé) : « Ancien membre ».
 - Le filtre Membre accepte tout identifiant court (`u:` ou `k:` puis lettres, chiffres, tirets) ; le serveur
   compare l'identifiant exact.
+- Recette UX (P2, 1440) : pour garder la colonne Démo à 240 px au moins dans les 816 px du contenu, la taille d'un
+  fichier du serveur passe sous la pastille de format (comme la version sous la démo), et le retrait horizontal des
+  cellules du journal passe de 12 à 8 px (vertical : 12 px). Signalé à l'UX pour la contre-recette.
 
