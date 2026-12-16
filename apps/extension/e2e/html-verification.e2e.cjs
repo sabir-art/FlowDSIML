@@ -507,7 +507,41 @@ const MOCK = 'http://localhost:54400';
   );
 
   // ----- Envoi : donnée rétablie, lien réactivé, lien refusé par le serveur -----
-  await v.getByRole('button', { name: 'Envoyer' }).click();
+  // r082 : dès le clic (même tâche, donc bien avant 100 ms), « Préparation… » avec un indicateur, même largeur
+  const sendNow = await v.evaluate(() => {
+    const b = document.getElementById('send');
+    const p = document.getElementById('progress');
+    window.__progress = [];
+    new MutationObserver(() => window.__progress.push(p.textContent)).observe(p, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    const w = b.getBoundingClientRect().width;
+    const t0 = performance.now();
+    b.click();
+    return {
+      ms: performance.now() - t0,
+      text: b.textContent,
+      spin: !!b.querySelector('.send-spin svg'),
+      busy: b.getAttribute('aria-busy'),
+      dis: b.getAttribute('aria-disabled'),
+      sameWidth: Math.abs(b.getBoundingClientRect().width - w) < 1,
+      progress: p.textContent,
+      del: document.getElementById('delete').disabled,
+    };
+  });
+  ok(
+    sendNow.ms < 100 &&
+      sendNow.text === 'Préparation…' &&
+      sendNow.spin &&
+      sendNow.busy === 'true' &&
+      sendNow.dis === 'true' &&
+      sendNow.sameWidth &&
+      sendNow.progress === 'Préparation de l’envoi…' &&
+      sendNow.del,
+    `r082 : « Préparation… » dès le clic, « Préparation de l’envoi… », « Supprimer la capture » indisponible (${JSON.stringify(sendNow)})`,
+  );
   const srv = v.locator('#srv');
   await srv.waitFor();
   ok(
@@ -526,6 +560,13 @@ const MOCK = 'http://localhost:54400';
     '« Ouvrir la démo » mène à l’éditeur ; « Envoyer » désactivé',
   );
   await shot(v, 'verification-envoye');
+  {
+    const seen = await v.evaluate(() => window.__progress);
+    ok(
+      seen.some((t) => /^Envoi… \d+ sur \d+$/.test(t)),
+      `r082 : dès le premier fichier, « Envoi… n sur N » (${[...new Set(seen)].join(' | ')})`,
+    );
+  }
   const log = await getLog();
   // D16 : chaque page part deux fois, sa copie fixe puis son enregistrement vivant
   const ing = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && !l.live);

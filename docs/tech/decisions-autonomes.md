@@ -2986,3 +2986,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   résultat) l'emporte, comme en r080 : sinon la copie de la page remplie partirait pendant la navigation.
 - Ligne de la carte d'une saisie : « Saisie « song » dans « Rechercher » » pour un texte ordinaire ; pour un mot de
   passe ou une donnée personnelle, la phrase de l'étape, sans la valeur tapée.
+
+## 16/12 · r082 : « Envoyer » répond dès le clic
+
+- Le bouton garde sa largeur du moment du clic (fixée le temps de l'envoi), pour que « Préparation… » ne le
+  rétrécisse pas. Il reste focalisable (`aria-disabled`), un second clic ne fait rien.

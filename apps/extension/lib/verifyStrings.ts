@@ -189,6 +189,9 @@ const fr = {
   delete: 'Supprimer la capture',
   send: 'Envoyer',
   sending: 'Envoi… {{done}} sur {{total}}',
+  // r082 : « Envoyer » répond dès le clic, avant le premier fichier
+  preparing: 'Préparation…',
+  preparingSend: 'Préparation de l’envoi…',
   sent: 'Envoyé. Ouverture de l’éditeur…',
   sendError: 'L’envoi a échoué. Réessayez.',
   nothing: 'Aucune page à vérifier.',
