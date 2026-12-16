@@ -22,6 +22,7 @@ import {
   Info,
   PanelTop,
   Search,
+  Repeat2,
   Server,
   TextCursorInput,
   Trash2,
@@ -128,7 +129,7 @@ interface Row {
 
 const GROUP_ICON: Record<GroupKey, IconNode> = {
   pages: Files,
-  responses: Server,
+  responses: Repeat2,
   pageScripts: Code,
   widgets: PanelTop,
   trackingScripts: ChartNoAxesColumn,
@@ -341,6 +342,8 @@ function rowsOf(g: GroupKey): Row[] {
   if (g === 'responses') return responseRows();
   return active().flatMap((p) => itemsOf(p, g).map((it) => itemRow(p, it)));
 }
+/** r083 : grands nombres groupés par une espace fine insécable (« 1 204 »). */
+const nb = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 const countOf = (g: ReviewGroup) => active().reduce((n, p) => n + itemsOf(p, g).length, 0);
 const keptIn = (g: ReviewGroup) =>
   active().reduce((n, p) => n + itemsOf(p, g).filter((it) => kept.has(keyOf(p, it))).length, 0);
@@ -351,7 +354,8 @@ const sizeOf = (g: GroupKey) =>
     : g === 'responses'
       ? livePages().filter((p) => p.live!.responses.length > 0).length
       : countOf(g);
-const titleOf = (g: GroupKey) => (g === 'responses' ? s.live.responses : s.group[g]);
+const titleOf = (g: GroupKey) =>
+  g === 'responses' ? s.live.responses : g === 'frames' && liveOn() ? s.live.framesTitle : s.group[g];
 function groupWhyOf(g: GroupKey): string {
   if (g === 'responses') return s.live.responsesWhy;
   if (liveOn() && g === 'forms') return s.live.whyForms;
@@ -374,8 +378,8 @@ function stateOf(g: GroupKey): string {
     const ready = k ? `${s.pagesReady} · ${tr('rvCopiedFrom', { k })}` : s.pagesReady;
     return heavy ? plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy) : ready;
   }
-  // D16 : page vivante, le cadre est neutralisé (recette UX du lot B)
-  if (g === 'frames' && liveOn()) return plural(s.live.framesState_one, s.live.framesState_other, countOf(g));
+  // r083 : page vivante, un encadré remplace le contenu d'un autre site
+  if (g === 'frames' && liveOn()) return s.live.framesState;
   if (g === 'frames') return plural(s.framesRemoved_one, s.framesRemoved_other, countOf(g));
   const k = keptIn(g);
   return k ? `${s.state[g]} · ${plural(s.keptCount_one, s.keptCount_other, k)}` : s.state[g];
@@ -535,7 +539,7 @@ function renderGroup(v: GroupView) {
       { class: 'gh2 gr' },
       h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(GROUP_ICON[g], 20)),
       h('div', { class: 'tx' }, h('h2', { id: `gt-${g}` }, title), h('span', { class: 'mu' }, stateOf(g))),
-      h('span', { class: 'cnt' }, String(count)),
+      h('span', { class: 'cnt' }, nb(count)),
       why,
       toggle,
     ),
@@ -612,17 +616,37 @@ function renderSummary() {
   );
 }
 
-/** D16 : pages copiées, scripts rejoués, données remplacées (copies et réponses du site). Pas de note. */
+/**
+ * r083 (spec ext-038-retours) : trois cases, chacune un chiffre, un nom simple et une ligne d'explication (pages
+ * copiées, scripts gardés et rejoués, données personnelles remplacées dans les copies et les réponses). Pas de note.
+ */
 function renderLiveSummary() {
   const replaced = countOf('pii') - keptIn('pii') + livePages().reduce((n, p) => n + responsesReplaced(p), 0);
-  const cell = (label: string, n: number) =>
-    h('div', {}, h('dt', { class: 'mu' }, label), h('dd', {}, String(n)));
-  // Trois compteurs : trois colonnes égales à partir de 768 px (recette UX du lot B)
+  const L = s.live;
+  const tile = (n: number, one: string, other: string, dOne: string, dOther: string) =>
+    h(
+      'div',
+      { class: 'xs' },
+      h(
+        'dt',
+        { class: 'xs-n' },
+        h('b', {}, nb(n)),
+        '\u00a0',
+        h('span', { class: 'xs-l' }, n === 1 ? one : other),
+      ),
+      h('dd', { class: 'xs-d' }, n === 1 ? dOne : dOther),
+    );
   $('sumbar').classList.add('sumbar--3');
   $('sumbar').replaceChildren(
-    cell(s.sumPages, active().length),
-    cell(s.live.sumPlayed, liveScriptsCount()),
-    cell(s.live.sumReplaced, replaced),
+    tile(active().length, L.tilePages_one, L.tilePages_other, L.tilePagesD_one, L.tilePagesD_other),
+    tile(
+      liveScriptsCount(),
+      L.tileScripts_one,
+      L.tileScripts_other,
+      L.tileScriptsD_one,
+      L.tileScriptsD_other,
+    ),
+    tile(replaced, L.tilePii_one, L.tilePii_other, L.tilePiiD_one, L.tilePiiD_other),
   );
   $('note').hidden = true;
 }
@@ -720,10 +744,10 @@ function notAddedSection(): HTMLElement | null {
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
 function renderAll() {
   renderSummary();
-  // D16 (spec sandbox-vivant-verification) : Pages copiées → Réponses du site → Données → Formulaires
-  // → (cadres retirés) → Liens externes ; plus de groupe Scripts ni d'éléments ajoutés par un script
+  // r083 (spec ext-038-retours) : Pages copiées → Données personnelles → Réponses du site → Formulaires
+  // → Contenus d'autres sites → Liens vers d'autres sites ; plus de groupe Scripts ni d'éléments ajoutés
   const order: GroupKey[] = liveOn()
-    ? ['pages', 'responses', 'pii', 'forms', 'frames', 'externalLinks']
+    ? ['pages', 'pii', 'responses', 'forms', 'frames', 'externalLinks']
     : ['pages', ...REVIEW_GROUPS];
   const kids: HTMLElement[] = [];
   for (const g of order) {

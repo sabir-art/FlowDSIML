@@ -43,12 +43,18 @@ async function envoyer(cas) {
     if (sandbox) await review.click('#kind [data-kind="sandbox"]');
     // D16 (spec sandbox-vivant-verification) : page vivante, démo guidée comprise. Ni groupe « Scripts de la
     // page », ni « Éléments ajoutés par un script » : le script de discussion tourne, son bouton réapparaît
-    // de lui-même à la lecture ; les compteurs sont Pages copiées · Scripts rejoués · Données remplacées
+    // de lui-même à la lecture ; le bilan (r083) compte les pages, les scripts et les données personnelles
     if (cas.id === 'tiers') {
       tiers = {
         ordre: await review.$$eval('section.grp h2', (l) => l.map((x) => x.textContent.trim())),
         bilan: await review.$$eval('#sumbar > div', (ds) =>
-          ds.map((d) => [d.querySelector('dt').textContent.trim(), d.querySelector('dd').textContent.trim()]),
+          ds.map((d) => [
+            d.querySelector('.xs-l').textContent.trim(),
+            d
+              .querySelector('.xs-n b')
+              .textContent.replace(/\u202f/g, '')
+              .trim(),
+          ]),
         ),
         note: await review.locator('#note').isHidden(),
       };
@@ -85,15 +91,15 @@ async function juger(b, cas, envoi) {
   ok(steps.length === pages.length, `${nom} : une étape par page envoyée (${pages.length})`);
   if (cas.id === 'tiers') {
     const t = envoi.tiers;
-    const scripts = Number((t?.bilan ?? []).find(([k]) => k === 'Scripts rejoués')?.[1] ?? 0);
+    const scripts = Number((t?.bilan ?? []).find(([k]) => /^scripts?$/.test(k))?.[1] ?? 0);
     ok(
       !!t &&
         !t.ordre.includes('Scripts de la page') &&
         !t.ordre.includes('Éléments ajoutés par un script') &&
-        t.bilan.map(([k]) => k).join(' · ') === 'Pages copiées · Scripts rejoués · Données remplacées' &&
+        /^pages? · scripts? · données? personnelles?$/.test(t.bilan.map(([k]) => k).join(' · ')) &&
         scripts > 0 &&
         t.note,
-      `${nom} : D16, page vivante : ni groupe Scripts ni éléments ajoutés, compteurs Pages · Scripts rejoués · Données (${JSON.stringify(t)})`,
+      `${nom} : D16, page vivante : ni groupe Scripts ni éléments ajoutés, bilan pages · scripts · données personnelles (${JSON.stringify(t)})`,
     );
     // Le bouton du script tiers n'est pas dans la copie fixe (sans marque de travail) ; il est rejoué par le
     // script de discussion, envoyé dans l'enregistrement vivant de chaque page

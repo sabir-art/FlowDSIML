@@ -2,8 +2,10 @@
  * EXT-02 §2 : écran « Vérifier avant l'envoi » de la capture HTML (faux Supabase, mock-supabase.cjs, pages
  * fictives /verif et /verif2). Titre obligatoire prérempli, type en segmenté, bilan, pages copiées
  * (« Retirer », annulable), groupes à colonnes fixes, « Pourquoi ? » sur chaque ligne, filtre,
- * D16 (spec sandbox-vivant-verification) : capture vivante, démo guidée comprise. Compteurs Pages copiées ·
- * Scripts rejoués · Données remplacées ; ni groupe Scripts, ni éléments ajoutés par un script, ni encart ;
+ * D16 (spec sandbox-vivant-verification) : capture vivante, démo HTML comprise. r083 (spec ext-038-retours) : bilan
+ * en mots simples (pages · scripts · données personnelles, chacun avec une ligne d'explication), groupes renommés
+ * (« Contenus d'autres sites », « Liens vers d'autres sites »), ni « neutralisé » ni « désactivé » à l'écran ;
+ * ni groupe Scripts, ni éléments ajoutés par un script, ni encart ;
  * « Garder » une donnée (texte d'origine rétabli à l'envoi) ou un lien externe (fenêtre, opération
  * extlink), lien gardé refusé par le serveur (bandeau de fin d'envoi). Aucune valeur réelle à l'écran.
  * Usage : comme html.e2e.cjs. SHOTS_DIR pour les captures, THEME=dark pour le sombre.
@@ -98,11 +100,16 @@ const MOCK = 'http://localhost:54400';
   });
   await v.locator('section.grp').first().waitFor();
   const group = (name) => v.getByRole('region', { name, exact: true });
+  // r083 : trois cases dans l'ordre pages · scripts · données personnelles ; on lit le chiffre de chacune
   const sum = async () =>
     Object.fromEntries(
-      await v.$$eval('#sumbar > div', (ds) =>
-        ds.map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent]),
+      (await v.$$eval('#sumbar > div', (ds) => ds.map((d) => d.querySelector('.xs-n b').textContent))).map(
+        (n, i) => [['Pages copiées', 'Scripts rejoués', 'Données remplacées'][i], n],
       ),
+    );
+  const tiles = () =>
+    v.$$eval('#sumbar > div', (ds) =>
+      ds.map((d) => `${d.querySelector('dt').textContent} · ${d.querySelector('dd').textContent}`),
     );
   const box = (l) =>
     l.evaluate((e) => {
@@ -147,10 +154,23 @@ const MOCK = 'http://localhost:54400';
       s0['Données remplacées'] === '3',
     `bilan D16 : Pages copiées · Scripts rejoués · Données remplacées (${JSON.stringify(s0)})`,
   );
+  {
+    const t = await tiles();
+    ok(
+      t.join('|') ===
+        [
+          '2\u00a0pages · copiées telles que vous les avez vues',
+          `${SCRIPTS}\u00a0scripts · gardés et rejoués\u00a0: menus et onglets réagissent comme sur le site`,
+          '3\u00a0données personnelles · remplacées par des données fictives, pour ne pas les publier',
+        ].join('|'),
+      `r083 : bilan en mots simples, une ligne d’explication par case (${t.join(' | ')})`,
+    );
+  }
   ok(
     (await v.locator('#note').isHidden()) &&
-      (await v.locator('#intro').innerText()).includes('Ce que la page envoie au site ne part pas'),
-    'D16 : pas d’encart ; intro commune (succès fictif)',
+      (await v.locator('#intro').innerText()) ===
+        'Voici ce que contient votre démo, et ce que TutoClick a changé pour qu’elle se comporte comme le site sans rien publier de réel. Vous n’avez rien à faire, sauf si vous voulez garder un élément.',
+    'D16 : pas d’encart ; r083 : intro en mots simples',
   );
   {
     const w = await v.$$eval('#sumbar > div', (ds) =>
@@ -161,14 +181,25 @@ const MOCK = 'http://localhost:54400';
       `D16 : trois compteurs, trois colonnes égales à 1 440 px (${w.join(', ')})`,
     );
   }
-  ok(
-    (await group('Cadres intégrés').locator('.gh2 .mu').first().innerText()) === '1 neutralisé',
-    `D16 : « Cadres intégrés » : « 1 neutralisé » (${await group('Cadres intégrés').locator('.gh2 .mu').first().innerText()})`,
-  );
+  {
+    const sub = async (g) => (await group(g).locator('.gh2 .mu').first().innerText()).trim();
+    const subs = {
+      'Données personnelles remplacées': 'Noms, e-mails, numéros… remplacés par des données fictives',
+      Formulaires: 'Ils se remplissent comme sur le site\u202f; l’envoi est simulé, rien ne part',
+      'Contenus d’autres sites':
+        'Vidéos, cartes, discussions intégrées\u00a0: un encadré les remplace dans la démo',
+      'Liens vers d’autres sites':
+        'Visibles, mais ils ne s’ouvrent pas\u00a0: le visiteur reste dans la démo',
+    };
+    const bad = [];
+    for (const [g, want] of Object.entries(subs))
+      if ((await sub(g)) !== want) bad.push(`${g} : ${await sub(g)}`);
+    ok(bad.length === 0, `r083 : sous-titres des groupes en mots simples (${bad.join(' ; ')})`);
+  }
   const names = await v.locator('section.grp h2').allInnerTexts();
   ok(
     names.join('|') ===
-      'Pages copiées|Données personnelles remplacées|Formulaires|Cadres intégrés|Liens externes',
+      'Pages copiées|Données personnelles remplacées|Formulaires|Contenus d’autres sites|Liens vers d’autres sites',
     `D16 : groupes dans l’ordre, sans Scripts ni éléments ajoutés (${names.join(', ')})`,
   );
   ok(
@@ -262,8 +293,8 @@ const MOCK = 'http://localhost:54400';
   await shot(v, 'verification-liste');
 
   // ----- Liens externes : fenêtre de confirmation, http non gardable, filtre -----
-  const links = group('Liens externes');
-  await links.getByRole('button', { name: 'Voir : Liens externes' }).click();
+  const links = group('Liens vers d’autres sites');
+  await links.getByRole('button', { name: 'Voir : Liens vers d’autres sites' }).click();
   const row = (name) => links.locator('li.el2').filter({ hasText: name });
   ok(
     (await row('Ancien site')
@@ -272,8 +303,8 @@ const MOCK = 'http://localhost:54400';
       (await row('Ancien site')
         .getByRole('button', { name: /^Pourquoi/ })
         .count()) === 1 &&
-      (await row('Ancien site').locator('.st2').innerText()) === 'Désactivé',
-    'lien en http : « Désactivé », pas de « Garder », « Pourquoi ? » présent',
+      (await row('Ancien site').locator('.st2').innerText()) === 'Ne s’ouvre pas',
+    'lien en http : « Ne s’ouvre pas », pas de « Garder », « Pourquoi ? » présent',
   );
   await row('Aide en ligne').getByRole('button', { name: 'Garder\u00a0: Aide en ligne' }).click();
   const dlg = v.getByRole('dialog', { name: 'Garder ce lien externe ?' });
@@ -287,10 +318,10 @@ const MOCK = 'http://localhost:54400';
   await shot(v, 'verification-confirm');
   await dlg.getByRole('button', { name: 'Annuler' }).click();
   ok(
-    (await row('Aide en ligne').locator('.st2').innerText()) === 'Désactivé' &&
+    (await row('Aide en ligne').locator('.st2').innerText()) === 'Ne s’ouvre pas' &&
       (await v.evaluate(() => document.activeElement?.getAttribute('aria-label'))) ===
         'Garder\u00a0: Aide en ligne',
-    '« Annuler » : lien laissé désactivé, focus rendu au bouton',
+    '« Annuler » : le lien ne s’ouvre toujours pas, focus rendu au bouton',
   );
   for (const name of ['Aide en ligne', 'Conditions générales']) {
     await row(name)
@@ -302,7 +333,7 @@ const MOCK = 'http://localhost:54400';
     (await row('Aide en ligne').locator('.st2').innerText()).trim() === 'Gardé',
     'liens gardés : statut « Gardé »',
   );
-  await links.getByRole('searchbox', { name: 'Filtrer : Liens externes' }).fill('legal');
+  await links.getByRole('searchbox', { name: 'Filtrer : Liens vers d’autres sites' }).fill('legal');
   ok(
     (await links.locator('li.el2').count()) === 1 &&
       (await links.locator('.ft2 .mu').innerText()) === '1 sur 1',
@@ -313,22 +344,23 @@ const MOCK = 'http://localhost:54400';
   await links.getByRole('searchbox').fill('');
 
   // ----- Cadres et formulaires : jamais de « Garder » -----
-  for (const name of ['Cadres intégrés', 'Formulaires'])
+  for (const name of ['Contenus d’autres sites', 'Formulaires'])
     await group(name)
       .getByRole('button', { name: `Voir : ${name}` })
       .click();
   ok(
     (await v
       .locator('section.grp')
-      .filter({ hasNotText: /Données|Liens|Pages/ })
+      .filter({ hasNotText: /Données|Liens|Pages copiées/ })
       .getByRole('button', { name: /^Garder/ })
       .count()) === 0,
     'cadres et formulaires : pas de « Garder »',
   );
   ok(
-    (await group('Cadres intégrés').locator('li.el2 .st2').innerText()) === 'Neutralisé' &&
-      (await group('Cadres intégrés').locator('li.el2 .tx b').innerText()) === 'Cadre fictif',
-    'cadre « Neutralisé » (D16) nommé par son titre',
+    (await group('Contenus d’autres sites').locator('li.el2 .st2').innerText()) ===
+      'Remplacé par un encadré' &&
+      (await group('Contenus d’autres sites').locator('li.el2 .tx b').innerText()) === 'Cadre fictif',
+    'r083 : contenu d’un autre site « Remplacé par un encadré », nommé par son titre',
   );
   ok(
     (await group('Formulaires').locator('li.el2 .st2').innerText()) === 'Simulé',
@@ -371,6 +403,24 @@ const MOCK = 'http://localhost:54400';
   );
   await shot(v, 'verification-pages');
 
+  // r083 : aucun mot technique ou inquiétant à l'écran, « Pourquoi ? » compris
+  {
+    // Tous les « Pourquoi ? » visibles sont dépliés (texte dans la page), puis repliés
+    // (la liste est redessinée à chaque clic : on reprend le premier bouton visible dans l'état voulu)
+    const flip = async (from) => {
+      for (let i = 0; i < 40; i++) {
+        const b = v.locator(`button.wy[aria-expanded="${from}"]:visible`).first();
+        if (!(await b.count())) return;
+        await b.click();
+      }
+    };
+    await flip('false');
+    const all = await v.locator('body').innerText();
+    await flip('true');
+    const hit = all.match(/neutralis|désactiv|bloqu/gi);
+    ok(!hit, `r083 : ni « neutralisé », ni « désactivé », ni « bloqué » à l’écran (${hit?.join(', ')})`);
+  }
+
   // ----- Accessibilité, largeur, 390 px -----
   const axe = await new AxeBuilder({ page: v }).analyze();
   const bad = axe.violations.filter((x) => ['serious', 'critical'].includes(x.impact));
@@ -405,6 +455,29 @@ const MOCK = 'http://localhost:54400';
     (await v.locator('.bar').evaluate((e) => getComputedStyle(e).position)) === 'fixed',
     'barre fixe en bas',
   );
+  {
+    // r083 : les trois cases du bilan s'empilent ; titre et sous-titre de chaque groupe sur deux lignes au plus
+    const st = await v.evaluate(() => {
+      const ds = [...document.querySelectorAll('#sumbar > div')].map((d) => d.getBoundingClientRect());
+      const lines = (e) => {
+        const cs = getComputedStyle(e);
+        const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+        return Math.round(e.getBoundingClientRect().height / lh);
+      };
+      return {
+        stacked:
+          ds.every((r, i) => i === 0 || r.top >= ds[i - 1].bottom - 1) && ds.every((r) => r.x === ds[0].x),
+        lines: [...document.querySelectorAll('section.grp .gh2')].map((h) => [
+          lines(h.querySelector('h2')),
+          lines(h.querySelector('.mu')),
+        ]),
+      };
+    });
+    ok(
+      st.stacked && st.lines.every(([a, b]) => a <= 2 && b <= 2),
+      `390 px : bilan empilé, titres et sous-titres sur 2 lignes au plus (${JSON.stringify(st)})`,
+    );
+  }
   await shot(v, 'verification-390');
   await v.setViewportSize({ width: 1440, height: 900 });
 

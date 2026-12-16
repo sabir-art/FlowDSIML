@@ -2943,3 +2943,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   page de connexion, que le repli détecte).
 - Une navigation de la page sans action du visiteur vers une page non capturée n'affiche plus « Aucun lien ».
 - Le lecteur grossit d'environ 7 Ko (IndexedDB en mémoire, non compressé) ; aucun contrôle de taille n'existe.
+
+## 16/12 · r083 : « Vérifier avant l'envoi » en mots simples (planches ext-038-retours)
+
+- À 390 px, la planche garde le bilan sur deux colonnes et les sous-titres des groupes sur quatre lignes, mais la spec
+  demande trois cases empilées et deux lignes au plus. On suit la spec : les cases s'empilent, et le sous-titre d'un
+  groupe passe sous le titre, sur toute la largeur (ligne 1 : icône, titre, compteur ; ligne 2 : sous-titre ; ligne
+  3 : « Pourquoi ? » et action). Soumis à la recette UX.
+- Les textes « Pourquoi ? » des lignes de liens perdent aussi « désactivé » (« ne s'ouvre pas »), pour qu'aucun
+  « neutralisé », « désactivé » ou « bloqué » ne reste à l'écran.
+- Cases du bilan au singulier quand le chiffre vaut 1 (« 1 page », « copiée telle que vous l'avez vue »).

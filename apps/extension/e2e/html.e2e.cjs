@@ -281,7 +281,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
     'vignette fidèle à la copie',
   );
   ok(
-    (await review.locator('#sumbar dd').first().textContent()) === '3' &&
+    (await review.locator('#sumbar .xs-n b').first().textContent()) === '3' &&
       (await review.getByRole('region', { name: 'Données personnelles remplacées' }).count()) === 1,
     'bilan : 3 pages copiées, données remplacées listées',
   );
