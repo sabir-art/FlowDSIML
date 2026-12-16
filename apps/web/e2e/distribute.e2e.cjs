@@ -192,15 +192,14 @@ function seedDistribute(s, { published = true } = {}) {
   await shot('01-scorm');
 
   // ===== L16-02 : génération en cours (captures ralenties) =====
-  let slow = true;
-  await page.route('**/object/sign/published/**/assets/**', async (r) => {
-    if (slow) await new Promise((res) => setTimeout(res, 700));
-    return r.fallback();
-  });
+  // L27 (b) : le paquet est fabriqué par le serveur, qui lit les captures (faux serveur ralenti). Le faux serveur
+  // rend la réponse en une fois (Playwright ne sert pas de flux) : l'avancement « Captures n sur N », tiré du flux,
+  // est vérifié par exportServer.test.ts.
+  state.exportAssetDelayMs = 700;
   await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
   const status = dlg.locator('.dif-block[role="status"]');
-  await status.locator('text=Captures 1 sur 3').waitFor();
-  ok(true, 'En cours : avancement réel « Captures n sur 3 »');
+  await status.waitFor();
+  ok(true, 'En cours : bloc « Génération en cours » pendant la fabrication par le serveur');
   ok(
     (await dlg.getByRole('progressbar').getAttribute('aria-valuenow')) !== null,
     'En cours : progressbar avec aria-valuenow',
@@ -217,7 +216,7 @@ function seedDistribute(s, { published = true } = {}) {
 
   // ===== L16-03 : prêt =====
   await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
-  slow = false;
+  state.exportAssetDelayMs = 0;
   const fileText = nb(await dlg.locator('.dif-file').textContent());
   ok(
     /creer-une-fiche-usager-scorm12\.zip/.test(fileText) &&
@@ -235,8 +234,12 @@ function seedDistribute(s, { published = true } = {}) {
   ok(p12.name === 'creer-une-fiche-usager-scorm12.zip', 'Téléchargement : nom du fichier');
   // L27 (a) : le paquet n'est fabriqué qu'avec un ticket du serveur, inscrit au journal des exports
   ok(
-    (state.exportLog || []).some((l) => l.format === 'scorm'),
-    `ticket « scorm » demandé au serveur (${(state.exportLog || []).map((l) => l.format).join(', ')})`,
+    (state.exportLog || []).some((l) => l.format === 'scorm' && l.origin === 'server' && l.size_bytes > 0),
+    `paquet fabriqué par le serveur, ligne « scorm » notée « serveur » avec sa taille (${(
+      state.exportLog || []
+    )
+      .map((l) => `${l.format}:${l.origin}:${l.size_bytes}`)
+      .join(', ')})`,
   );
   const names = Object.keys(p12.files);
   ok(
@@ -356,13 +359,13 @@ function seedDistribute(s, { published = true } = {}) {
   await dlg.getByRole('radio', { name: /Quiz réussi/ }).check();
   await dlg.getByLabel('Score minimum en pourcentage').fill('80');
   await stats.check();
-  slow = true;
+  state.exportAssetDelayMs = 700;
   await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
   await status.waitFor();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('dialog.dif-dialog[open]'));
   ok(true, 'Échap ferme la modale pendant la génération');
-  slow = false;
+  state.exportAssetDelayMs = 0;
   const readyToast = page.locator('.toast', { hasText: 'Paquet SCORM prêt' });
   await readyToast.waitFor({ timeout: 15000 });
   ok(true, 'Génération continuée hors de la modale : toast « Paquet SCORM prêt »');
@@ -420,9 +423,8 @@ function seedDistribute(s, { published = true } = {}) {
     'Réouverture : le paquet prêt reste disponible',
   );
   await dlg.getByRole('button', { name: 'Modifier les réglages' }).click();
-  await page.route('**/object/sign/published/**/assets/st-2.webp*', (r) =>
-    r.fulfill({ status: 404, body: 'x' }),
-  );
+  // Capture de l'étape 2 absente de la version publiée (lue par le serveur)
+  state.exportAssetMissingPath = 'assets/st-2.webp';
   await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
   const err = dlg.locator('.alert-danger[role="alert"]');
   await err.waitFor();
@@ -440,7 +442,7 @@ function seedDistribute(s, { published = true } = {}) {
     'Erreur : réglages modifiables',
   );
   await shot('04-scorm-erreur');
-  await page.unroute('**/object/sign/published/**/assets/st-2.webp*');
+  state.exportAssetMissingPath = null;
   await dlg.locator('.modal-foot').getByRole('button', { name: 'Réessayer' }).click();
   await dlg.locator('.dif-file').waitFor({ timeout: 15000 });
   ok(true, 'Réessayer : paquet prêt');
