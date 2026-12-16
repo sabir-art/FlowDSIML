@@ -2,13 +2,10 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 
 /** Écart minimal entre la sélection (hotspot, bulle) et le bord haut du panneau Commentaires. */
 const GAP = 16;
-/** Largeur minimale du cadre quand on le réduit pour tenir en hauteur. */
-const MIN_W = 320;
 
 /**
- * Retours client 21/11 §1 : quand le panneau Commentaires s'ouvre ou grandit, le canevas réduit sa
- * hauteur et se recadre (« Ajuster » : le cadre tient en hauteur dans la zone visible). Dans tous les
- * cas (panneau ouvert), la sélection (hotspot et sa bulle) reste à 16 px au moins du bord bas de la zone visible.
+ * Retours client 21/11 §1 : panneau Commentaires ouvert, la sélection (hotspot et sa bulle) reste à 16 px au moins
+ * du bord bas de la zone visible. Le recadrage (« Ajuster » : le cadre tient en hauteur) est fait par useCanvasZoom.
  */
 export function useDockFit(
   inner: RefObject<HTMLElement | null>,
@@ -19,33 +16,10 @@ export function useDockFit(
   useLayoutEffect(() => {
     const el = inner.current;
     if (!el || !open) return;
-    const frame = () => el.querySelector<HTMLElement>(':scope > .frame');
+    // r088 (16/12) : la taille du cadre (« Ajuster » qui tient en hauteur) n'est plus réglée ici. Elle l'est par
+    // useCanvasZoom, qui suit la hauteur de la zone ; deux réglages du même cadre se relançaient en boucle et le
+    // zoom oscillait. Ici, seule la sélection reste visible.
     const apply = () => {
-      const f = frame();
-      if (f) {
-        f.style.maxWidth = '';
-        if (fit) {
-          // Hauteur utile : sans les marges intérieures (non comptées par scrollHeight dans une grille).
-          // Hauteur du cadre quasi proportionnelle à sa largeur : deux passes suffisent
-          const cs = getComputedStyle(el);
-          const avail = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-          const gap = parseFloat(cs.rowGap) || 0;
-          const used = () => {
-            const kids = [...el.children].filter(
-              (c): c is HTMLElement =>
-                c instanceof HTMLElement && c.offsetHeight > 0 && getComputedStyle(c).position !== 'absolute',
-            );
-            return kids.reduce((sum, c) => sum + c.offsetHeight, 0) + gap * Math.max(0, kids.length - 1);
-          };
-          for (let i = 0; i < 2; i++) {
-            const over = used() - avail;
-            if (over <= 0) break;
-            const w = f.offsetWidth;
-            const h = f.offsetHeight;
-            f.style.maxWidth = `${Math.max(MIN_W, Math.floor((w * (h - over)) / h))}px`;
-          }
-        }
-      }
       const sel = [...el.querySelectorAll<HTMLElement>('.canvas-hotspot.selected, .canvas-tip')];
       if (!sel.length) return;
       const box = el.getBoundingClientRect();
@@ -58,11 +32,7 @@ export function useDockFit(
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(el);
-    return () => {
-      ro.disconnect();
-      const f = frame();
-      if (f) f.style.maxWidth = '';
-    };
+    return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcul à chaque changement d'étape, de sélection ou de zoom
   }, [inner, open, fit, ...deps]);
 }
