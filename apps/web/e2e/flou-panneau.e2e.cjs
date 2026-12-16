@@ -50,6 +50,22 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         'Tracez un rectangle sur la capture pour flouter ou masquer une zone.',
     'mode tracé : pastille sous la capture et aide du panneau',
   );
+  // Styles de la planche malgré les règles communes .mk h3 / .mk p : titre en 13 px, pied en bas du panneau,
+  // 14 px au-dessus de la pastille
+  const look = await p.evaluate(() => {
+    const cs = (s) => getComputedStyle(document.querySelector(s));
+    const foot = document.querySelector('.flo-foot').getBoundingClientRect();
+    const body = document.querySelector('.flo').getBoundingClientRect();
+    return {
+      h: cs('.flo-h').fontSize,
+      pill: cs('.flo-pill').marginTop,
+      gap: Math.round(body.bottom - foot.bottom),
+    };
+  });
+  ok(
+    look.h === '13px' && look.pill === '14px' && look.gap <= 1,
+    `titre 13 px, pied en bas, pastille à 14 px (${JSON.stringify(look)})`,
+  );
   const draw = async (x, y) => {
     const box = await p.locator('.stage .canvas-frame').boundingBox();
     await p.mouse.move(box.x + box.width * x, box.y + box.height * y);
