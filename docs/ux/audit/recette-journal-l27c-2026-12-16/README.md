@@ -40,3 +40,18 @@ Commit 8b495d66 sur claude/dev-mvp. Spec `docs/ux/specs/l27-journal-telechargeme
     - « Ancien membre » et « Vous » **sous** le nom, en 12 px gris, comme « Version n » sous la démo ;
     - 2 px entre le nom de la démo et sa ligne de version, et au moins 10 px de retrait vertical dans la cellule.
 - **P3 (390)** : sur la ligne de la clé d'accès, l'heure « 05 h 14 » passe seule à la ligne. Il faut garder « 13 déc. · 05 h 14 » d'un seul bloc (`nowrap` sur la date).
+
+## Superposition avec la maquette (demande du chef)
+
+`superposition-maquette-1440.png` : en haut, la maquette et l'écran réel en fondu à 50 % ; en bas, les pixels qui diffèrent (seuil 40). Les données diffèrent d'un écran à l'autre (noms, nombres) : seules les positions comptent.
+- **En-tête** (titre, phrase, recherche, « Exporter en CSV ») : identique au pixel.
+- **Période** (7 j à 12 mois) : identique.
+- **Filtres** : décalage de 4 à 8 px dans la largeur des boutons, dû à l'espace avant « : » et à l'écart entre boutons. Accepté.
+- **Colonnes du tableau** : Membre, Démo et Format sont décalées de 8 à 34 px. Ce décalage est le P2 des largeurs de colonnes ci-dessus.
+
+## Décisions du dev, tranchées
+
+1. Format « Hors ligne » : **OK** (voir plus haut).
+2. Trois classes de la maquette non restylées à cause du garde des feuilles (`.list-toolbar__filters`, `.stg-info-btn svg`, `.stg-search`), remplacées par `jt-filters` et `jt-res__info` : **OK**. Le rendu est conforme (superposition), et ne pas toucher aux classes d'autres feuilles est la bonne règle.
+3. En-tête du tableau lu par les lecteurs d'écran sous 768 px, alors que la règle commune des tableaux de Paramètres le retire : **OK**, c'est ce que demande la spec §4. La règle commune devrait suivre : à reporter dans la dette a11y des tableaux de Paramètres.
+4. Heure sur deux chiffres : **OK** (voir plus haut).
