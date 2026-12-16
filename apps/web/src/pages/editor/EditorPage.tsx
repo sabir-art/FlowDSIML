@@ -62,6 +62,8 @@ import { EditorTitleState } from './EditorTitleState';
 import { EditorTabs } from './EditorTabs';
 import { Canvas, type Tool } from './Canvas';
 import { PreviewSwitch } from './vars/varPreview';
+import { LiveFixedBand } from './html/LiveFixedBand';
+import { useLiveFixed } from './html/liveCheck';
 import { SandboxPlan } from './html/SandboxPlan';
 import { ChecklistPreview } from './ChecklistPreview';
 import { BrowserBar } from './capture/BrowserBar';
@@ -411,6 +413,8 @@ export function EditorPage() {
   const navigate = useNavigate();
 
   const step = editor.steps[Math.min(index, editor.steps.length - 1)];
+  // r076 : la page vivante de l'étape montre-t-elle l'écran capturé ? (bande « Cette page demande une connexion »)
+  const liveFixed = useLiveFixed(editor, step);
   // EXT-02 §6.3 : projecteur libre de la démo (aperçu dans le canevas quand l'outil est ouvert)
   const freeSpot = freeSpotlightOf(asSettings(editor.demo?.settings));
   // MEDIA-01 : remplacer la capture d'une étape (menu, bouton du panneau, dépôt sur la carte ou le canevas)
@@ -1418,6 +1422,8 @@ export function EditorPage() {
                         editor.hotspots.some((h) => h.step_id === step.id && /\{\{/.test(h.title + h.body))
                       }
                     />
+                    {/* r076 : page qui demande une connexion, le lecteur montrera sa copie fixe */}
+                    {liveFixed && <LiveFixedBand />}
                     <div className="frame fd-player-scope">
                       {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
                       {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}

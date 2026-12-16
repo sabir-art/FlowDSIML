@@ -1,0 +1,54 @@
+import { useCallback, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import { CircleAlert } from 'lucide-react';
+import { getPortal, usePopover } from '@flowdsiml/ui';
+
+/**
+ * r076 (spec ext-038-retours §r076, captures r076-editeur-*) : bande d'information au-dessus du cadre de l'étape,
+ * quand le lecteur montrera la copie fixe (page qui demande une connexion). Éditeur seulement, jamais le lecteur
+ * public. Elle ne se ferme pas ; « Pourquoi ? » ouvre l'explication.
+ */
+export function LiveFixedBand() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const close = useCallback((focus: boolean) => {
+    setOpen(false);
+    if (focus) btn.current?.focus();
+  }, []);
+  const place = usePopover(open, btn, pop, close, 'bottom-end');
+  return (
+    <div className="html-fixed-band" role="status">
+      <CircleAlert className="html-fixed-band__icon" aria-hidden="true" />
+      <p className="html-fixed-band__text">{t('editor.html.fixedBand')}</p>
+      <button
+        ref={btn}
+        type="button"
+        className="html-fixed-band__why"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {t('editor.html.fixedWhy')}
+      </button>
+      {open &&
+        createPortal(
+          <div
+            ref={pop}
+            id={id}
+            role="dialog"
+            aria-label={t('editor.html.fixedWhyTitle')}
+            className="fd-pop html-fixed-pop"
+            style={place.style}
+            data-ready={place.ready ? '' : undefined}
+          >
+            <p>{t('editor.html.fixedWhyBody')}</p>
+          </div>,
+          getPortal(btn.current),
+        )}
+    </div>
+  );
+}

@@ -8,9 +8,12 @@
  *  - D. page blanche à la même adresse (le script s'arrête) : moins de la moitié des mots → copie fixe ;
  *  - E. redirection au chargement qui garde l'écran (/app/developers → /app/developers/keys) : la page reste vivante,
  *    sans « Aucun lien » (pas de fausse alerte).
+ * Éditeur (spec ext-038-retours §r076) : bande « Cette page demande une connexion… » au-dessus du cadre de l'étape
+ * pour A, B et D, jamais pour C et E ; role=status, « Pourquoi ? » ouvre l'explication ; axe sans violation.
  * Usage : [THEME=dark] node e2e/repli-connexion.e2e.cjs
  */
 const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -95,6 +98,43 @@ function prepare(state, code) {
     await install(p, state);
     await p.goto(`${APP}/#/demos/${DEMO}/edit`);
     await p.frameLocator('.html-stage iframe').locator('h1').waitFor();
+    // Éditeur : la page est rejouée en cachette (mesure vers 2,5 s), puis la bande s'affiche ou non
+    const band = p.locator('.html-fixed-band');
+    const fixedCase = k !== 'C' && k !== 'E';
+    if (fixedCase) {
+      const shown = await band
+        .waitFor({ timeout: 12000 })
+        .then(() => true)
+        .catch(() => false);
+      ok(
+        shown &&
+          (await band.getAttribute('role')) === 'status' &&
+          (await band.locator('p').innerText()) ===
+            'Cette page demande une connexion\u00a0: l’aperçu montre sa copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
+        `${k} : éditeur, bande « Cette page demande une connexion… » (status)`,
+      );
+      if (shown) {
+        await band.getByRole('button', { name: 'Pourquoi\u00a0?' }).click();
+        const why = p.getByRole('dialog', { name: 'Pourquoi la copie fixe\u00a0?' });
+        ok(
+          /TutoClick ne publie jamais vos identifiants/.test(await why.innerText()),
+          `${k} : « Pourquoi ? » explique la copie fixe`,
+        );
+        const a = await new AxeBuilder({ page: p })
+          .include('.html-fixed-band')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        ok(
+          a.violations.length === 0,
+          `${k} : bande, aucune violation axe`,
+          a.violations.map((v) => v.id),
+        );
+        await p.keyboard.press('Escape');
+      }
+    } else {
+      await p.waitForTimeout(5000);
+      ok((await band.count()) === 0, `${k} : éditeur, pas de bande (la page vivante montre l’écran)`);
+    }
     await p.getByRole('radio', { name: 'Aperçu' }).click();
     const player = p.frameLocator('iframe.preview-frame');
     const page = player.frameLocator('.p-html-frame iframe');

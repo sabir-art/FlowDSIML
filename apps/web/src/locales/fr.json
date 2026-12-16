@@ -1698,6 +1698,10 @@
       "vttFormat": "Fichier de sous-titres .vtt (WebVTT)."
     },
     "html": {
+      "fixedBand": "Cette page demande une connexion : l’aperçu montre sa copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.",
+      "fixedWhy": "Pourquoi ?",
+      "fixedWhyTitle": "Pourquoi la copie fixe ?",
+      "fixedWhyBody": "Le site garde votre session dans votre navigateur. TutoClick ne publie jamais vos identifiants : sans eux, le site renverrait vers sa page de connexion. La démo montre donc la page telle que vous l’avez capturée.",
       "address": "Adresse affichée",
       "addressHelp": "Dans le cadre du navigateur, pour le visiteur. Modifiez-la pour masquer une adresse interne ; vide, l’adresse de la démo s’affiche.",
       "kind": "Étape HTML",
