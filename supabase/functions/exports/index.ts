@@ -53,6 +53,22 @@ function deps(authorization: string): Deps {
       if (error || !data) return null;
       return typeof data.size === 'number' ? data.size : null;
     },
+    async head(demo, path) {
+      // Demande d'une plage ; si le stockage l'ignore, la lecture s'arrête quand même après 16 octets
+      const { data } = await admin.storage.from('published').createSignedUrl(`${demo}/${path}`, 60);
+      if (!data?.signedUrl) return null;
+      const res = await fetch(data.signedUrl, { headers: { range: 'bytes=0-15' } }).catch(() => null);
+      if (!res || !res.ok || !res.body) return null;
+      const reader = res.body.getReader();
+      const out: number[] = [];
+      while (out.length < 16) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        out.push(...value.subarray(0, 16 - out.length));
+      }
+      await reader.cancel().catch(() => {});
+      return new Uint8Array(out);
+    },
     async done(id, size) {
       await admin.from('export_log').update({ origin: 'server', size_bytes: size }).eq('id', id);
     },

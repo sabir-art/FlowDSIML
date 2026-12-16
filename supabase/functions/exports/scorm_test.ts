@@ -51,6 +51,7 @@ function fake(
     steps?: Array<Record<string, unknown>>;
     asset?: (p: string) => Uint8Array | null;
     size?: (p: string) => number | null;
+    head?: (p: string) => Uint8Array | null;
   } = {},
 ) {
   const calls = {
@@ -79,6 +80,7 @@ function fake(
       return Promise.resolve(file(p));
     },
     size: (_d, p) => Promise.resolve(opts.size ? opts.size(p) : (file(p)?.length ?? null)),
+    head: (_d, p) => Promise.resolve(opts.head ? opts.head(p) : (file(p)?.subarray(0, 16) ?? null)),
     done: (id, size) => {
       calls.done.push([id, size]);
       return Promise.resolve();
@@ -188,23 +190,28 @@ Deno.test('paquet trop lourd : 413 TOO_BIG avant tout téléchargement', async (
   assertEquals(calls.failed, ['log-1']);
 });
 
-Deno.test('capture illisible pendant le flux : flux coupé, ligne en « Échec »', async () => {
-  const { deps, calls } = fake({
-    asset: (p) =>
-      p === 'v3.json'
-        ? new TextEncoder().encode(JSON.stringify(manifest(STEPS)))
-        : p === 'assets/s2.webp'
-          ? new TextEncoder().encode('<html>pas une image</html>')
-          : p.startsWith('voices/')
-            ? VOICE
-            : WEBP,
-  });
-  const r = await exportScorm(body(), deps, TRACK);
-  assertEquals(r.status, 200);
-  await assertRejects(() => read(r));
-  assertEquals(calls.failed, ['log-1']);
-  assertEquals(calls.done, []);
-});
+Deno.test(
+  'capture changée après le contrôle, illisible pendant le flux : flux coupé, ligne en « Échec »',
+  async () => {
+    const { deps, calls } = fake({
+      // Premiers octets valides au contrôle, fichier remplacé ensuite (même taille contrôlée : celle du fichier lu)
+      head: () => WEBP,
+      asset: (p) =>
+        p === 'v3.json'
+          ? new TextEncoder().encode(JSON.stringify(manifest(STEPS)))
+          : p === 'assets/s2.webp'
+            ? new TextEncoder().encode('<html>pas une image</html>')
+            : p.startsWith('voices/')
+              ? VOICE
+              : WEBP,
+    });
+    const r = await exportScorm(body(), deps, TRACK);
+    assertEquals(r.status, 200);
+    await assertRejects(() => read(r));
+    assertEquals(calls.failed, ['log-1']);
+    assertEquals(calls.done, []);
+  },
+);
 
 Deno.test('téléchargement interrompu par le client : ligne en « Échec »', async () => {
   const { deps, calls } = fake();
@@ -312,3 +319,16 @@ Deno.test('taille exacte du zip : calcul identique à la sortie de fflate', asyn
     assertEquals(zipSize(entries), out);
   }
 });
+
+Deno.test(
+  'capture illisible (premiers octets) : 422 IMAGE_UNREADABLE avec l’étape, avant tout flux',
+  async () => {
+    const { deps, calls } = fake({
+      head: (p) => (p === 'assets/s2.webp' ? new TextEncoder().encode('<html>pas une image</html>') : WEBP),
+    });
+    const r = await exportScorm(body(), deps, TRACK);
+    assertEquals([r.status, json(r)], [422, { error: 'IMAGE_UNREADABLE', step: 2, stepId: 's2' }]);
+    assertEquals(calls.assets, ['v3.json']);
+    assertEquals([calls.failed, calls.done], [['log-1'], []]);
+  },
+);

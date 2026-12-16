@@ -143,7 +143,8 @@ class Failure extends Error {
 
 /**
  * POST { demo, format: 'scorm', options } : paquet SCORM de la version publiée, en flux.
- * Avant le premier octet : refus du ticket (403, 409, 429), capture absente (422 IMAGE avec l'étape), paquet trop
+ * Avant le premier octet : refus du ticket (403, 409, 429), capture absente (422 IMAGE) ou illisible
+ * (422 IMAGE_UNREADABLE, d'après ses premiers octets), avec l'étape ; paquet trop
  * lourd (413 TOO_BIG), autre échec (500 FAILED) ; la ligne du journal passe alors en « Échec ».
  * Pendant le flux : une capture illisible ou un fichier manquant coupe le flux (le client voit une erreur réseau) et
  * la ligne passe en « Échec » ; à la fin, elle est notée « serveur » avec la taille réelle.
@@ -190,6 +191,12 @@ export async function exportScorm(
         throw m.step
           ? new Failure(422, { error: 'IMAGE', step: m.step.n, stepId: m.step.id })
           : new Failure(500, { error: 'FAILED' });
+      // Capture illisible (pas une image PNG, JPEG, GIF ou WebP) : refusée avant le flux, avec son étape
+      if (m.step) {
+        const head = await deps.head(demo, m.path);
+        if (!head || !isImage(head))
+          throw new Failure(422, { error: 'IMAGE_UNREADABLE', step: m.step.n, stepId: m.step.id });
+      }
       m.size = n;
       estimate += n;
       if (m.step) imagesBytes += n;

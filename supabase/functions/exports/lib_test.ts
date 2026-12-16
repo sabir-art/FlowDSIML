@@ -62,6 +62,7 @@ function fake(opts: { ticket?: Ticket; manifest?: unknown; asset?: (p: string) =
     },
     asset: (_d, p) => Promise.resolve(opts.asset ? opts.asset(p) : new Uint8Array([1, 2, 3])),
     size: () => Promise.resolve(3),
+    head: () => Promise.resolve(null),
     done: (id, size) => {
       calls.done.push([id, size]);
       return Promise.resolve();

@@ -64,6 +64,8 @@ export interface Deps {
   asset(demo: string, path: string): Promise<Uint8Array | null>;
   /** Taille de ce fichier sans le lire (contrôle avant un paquet en flux), ou null s'il manque. */
   size(demo: string, path: string): Promise<number | null>;
+  /** Premiers octets (16) de ce fichier, sans le lire en entier (type d'une capture avant le flux), ou null. */
+  head(demo: string, path: string): Promise<Uint8Array | null>;
   /** Ligne du journal : fabriquée par le serveur, avec sa taille ; ou en échec. */
   done(id: string, size: number): Promise<void>;
   failed(id: string): Promise<void>;

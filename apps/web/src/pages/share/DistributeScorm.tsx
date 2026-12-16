@@ -150,12 +150,13 @@ export function ScormPanel({
                     refusalText(t, state.error.refusal)
                   : t('distribute.scorm.errServer')}
             <span className="row dif-err-actions">
-              {(!state.error.refusal || refusalUnknown(state.error.refusal)) && (
-                <button type="button" className="btn btn-secondary btn-sm" onClick={retry}>
-                  <RefreshCw aria-hidden="true" />
-                  {t('distribute.scorm.retry')}
-                </button>
-              )}
+              {state.error.code !== 'IMAGE' &&
+                (!state.error.refusal || refusalUnknown(state.error.refusal)) && (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={retry}>
+                    <RefreshCw aria-hidden="true" />
+                    {t('distribute.scorm.retry')}
+                  </button>
+                )}
               {state.error.code === 'IMAGE' && state.error.step && (
                 // L16-04 : action d'aspect lien (couleur, soulignement, crayon)
                 <button
@@ -295,7 +296,10 @@ export function ScormFoot({
   blocked: string | null;
 }) {
   const { t } = useTranslation();
-  const st = useScormJob(demoId)?.state.status;
+  const job = useScormJob(demoId)?.state;
+  const st = job?.status;
+  // Capture absente ou illisible : réessayer ne changerait rien ; on corrige l'étape puis on relance la génération
+  const imageError = job?.status === 'error' && job.error.code === 'IMAGE';
   if (st === 'running')
     return (
       <>
@@ -319,7 +323,7 @@ export function ScormFoot({
         </button>
       </>
     );
-  if (st === 'error')
+  if (st === 'error' && !imageError)
     return (
       <>
         <button type="button" className="btn btn-secondary" onClick={close}>
