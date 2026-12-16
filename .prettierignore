@@ -20,3 +20,5 @@ packages/manifest/src/testing/*.snap.json
 # Exports pour la fonction Edge (L27 b) : copie groupée générée par scripts/build-exports-server.mjs (contrôlée par --check)
 supabase/functions/_shared/exports/exports.gen.js
 supabase/functions/_shared/exports/offline.gen.js
+# D22 : textes mis de côté (figés, hors de tout paquet ; archive/locales/README.md)
+archive
