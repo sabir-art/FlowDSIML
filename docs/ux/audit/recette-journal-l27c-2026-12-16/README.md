@@ -72,3 +72,11 @@ Commit 8b495d66 sur claude/dev-mvp. Spec `docs/ux/specs/l27-journal-telechargeme
   - Compteur « Captures n sur N » (cef4625f) : OK selon la règle annoncée.
 - **P3 à 390 px** (heure coupée) : passé en dette (`dettes.md`), sur décision du chef.
 - **À noter** : en local, distribute.e2e s'arrête plus loin, sur un timeout dans la partie popup.js (page d'intranet fictive), après 74 ok. Cette partie ne touche pas aux écrans recettés ici. La CI doit confirmer qu'elle passe.
+
+## Dette n°7 : journal à 390 px (1f10933f, 16/12) — OK
+
+D'après les captures du dev (`docs/tech/recettes/journal-390/`), regroupées en clair et en sombre dans `dette7-390-clair-sombre.png` :
+- le nom long se tronque (« Clé d’accès « Plateforme de … ») ;
+- la date et l'heure (« · 13 déc. · 06 h 51 ») restent d'un bloc sur la ligne ;
+- aucune carte ne déborde.
+- **P3 facultatif** : « 2,4 Mo » est centré sous la pastille SCORM ; l'aligner à droite, sur le bord de la pastille.
