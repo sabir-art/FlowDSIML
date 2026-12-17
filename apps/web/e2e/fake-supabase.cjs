@@ -2440,6 +2440,21 @@ async function install(page, state = seed()) {
             ],
           });
         }
+        // Dette du 16/12 : comme la base, démos en ligne dont la version garde une étape recadrée (options.crop)
+        case 'demos_crop_to_republish': {
+          const rows = t.demos
+            .filter((d) => d.workspace_id === a.p_ws && (!a.p_demo || d.id === a.p_demo))
+            .filter((d) => d.status === 'published' && !d.deleted_at && d.current_version_id)
+            .map((d) => {
+              const v = t.demo_versions.find((x) => x.id === d.current_version_id);
+              const steps = ((v && v.manifest && v.manifest.steps) || []).filter(
+                (st) => st && st.options && st.options.crop && typeof st.options.crop === 'object',
+              ).length;
+              return { demo_id: d.id, title: d.title, steps };
+            })
+            .filter((r) => r.steps > 0);
+          return json(route, 200, rows);
+        }
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);
           const d = t.demos.find((x) => x.id === v.demo_id);

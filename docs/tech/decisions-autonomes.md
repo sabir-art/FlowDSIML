@@ -3198,3 +3198,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Retrait des métadonnées d'une image prêt mais non branché (`_shared/ai/attachmentsImage.ts`, testé) : sans
   dépendance, les blocs EXIF, GPS, XMP, ICC, commentaires et textes sont retirés du PNG, du JPEG et du WebP ; les
   pixels ne changent pas. Le floutage des données personnelles reste à faire le jour où une détection existe.
+
+## 17/12 · Bandeau « Vos recadrages ne sont pas encore en ligne » (dette du 16/12)
+
+- La fonction `demos_crop_to_republish` répond à tout membre de l'espace, et non plus aux seuls éditeurs : la spec
+  montre le bandeau, sans boutons, à une personne sans le droit de publier (Lecteur compris). Elle ne rend que des
+  démos et des titres que ce membre lit déjà ; dossiers restreints respectés. Migration modifiée avant son arrivée
+  sur `main` (255a53ad, pas encore intégré).
+- « Démo publiée avant le correctif » se lit dans la version en ligne : une étape qui garde `options.crop`. Toute
+  version découpée depuis le 16/12 n'a plus ce champ ; aucune date n'est comparée.
+- Droit de publier : celui du bouton Publier (`canPublishWith`, règle de partage de l'espace), et en vue étroite le
+  droit `demo.publish` en plus. Vue étroite : Publier n'y était proposé qu'avec des modifications non publiées ; il
+  l'est aussi tant que le bandeau est là, sinon « Republier la démo » n'aurait rien ouvert sur une démo à jour.
+- « Plus tard » : un état du composant, perdu à la réouverture de l'éditeur (rien n'est enregistré).

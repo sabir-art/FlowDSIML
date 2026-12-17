@@ -585,6 +585,9 @@ jobs:
       - name: 'Assistant : fichier joint envoyé, masqué, cité par le message, effacé à la fermeture (AGENT-01 §4.1 c)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/assistant-fichiers-envoi.e2e.cjs
+      - name: 'Éditeur : bandeau « Vos recadrages ne sont pas encore en ligne » (dette du 16/12)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/bandeau-recadrage.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs

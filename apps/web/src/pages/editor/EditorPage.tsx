@@ -87,6 +87,8 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
+import { RepublishCropBanner, useCropToRepublish } from './RepublishCropBanner';
+import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { PublishRequestContext } from './publishRequest';
 import { useUnpublished } from './useUnpublished';
 import { HistoryPanel } from './history/HistoryPanel';
@@ -298,6 +300,12 @@ export function EditorPage() {
     publishRef.current = open;
   }, []);
   const requestPublish = useCallback(() => publishRef.current?.(), []);
+  const shareRules = useShareRules(ws?.id);
+  const cropStale = useCropToRepublish(
+    ws?.id,
+    editor.demo?.id,
+    editor.demo?.status === 'published' ? editor.demo.current_version_id : null,
+  );
   useEffect(() => {
     // Retiré une fois la fenêtre demandée (le bouton s'est enregistré) : recharger ne la rouvre pas
     if (params.get('publier') !== '1' || !publishRef.current) return;
@@ -1354,6 +1362,12 @@ export function EditorPage() {
                 {t(panel === 'image' ? 'editor.image.dropAdd' : 'editor.image.dropReplace')}
               </span>
             )}
+            {/* Dette du 16/12 : version en ligne aux captures entières (recadrage à republier) */}
+            <RepublishCropBanner
+              stale={cropStale}
+              canPublish={canPublishWith(shareRules, ws?.role)}
+              onRepublish={requestPublish}
+            />
             <div className="row stage-head">
               <span className="t-caption muted">
                 {selectedForm

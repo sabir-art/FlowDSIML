@@ -3,7 +3,8 @@
 -- en ligne avant gardent l'image entière : la zone hors cadre reste lisible dans le fichier publié et l'export.
 -- Décision du chef (17/12) : aucune réécriture ; cette fonction, en lecture seule, liste les démos de l'espace dont la
 -- version en ligne a encore une étape recadrée, pour afficher « Republiez pour appliquer le recadrage ».
---  * Membre éditeur ou plus de l'espace (seul un éditeur peut republier) ; dossiers restreints respectés.
+--  * Tout membre de l'espace (spec bandeau-republier-recadrage §3 : sans le droit de publier, le bandeau s'affiche sans
+--    boutons) ; dossiers restreints respectés. Rien d'autre que ce que le membre lit déjà (démo, titre).
 --  * p_demo : une seule démo (bandeau de l'éditeur) ; null : toutes celles de l'espace.
 -- Idempotente : create or replace.
 create or replace function public.demos_crop_to_republish(p_ws uuid, p_demo uuid default null)
@@ -18,7 +19,7 @@ language sql stable security definer set search_path = '' as $$
                                        then v.manifest -> 'steps' else '[]'::jsonb end) st
        where jsonb_typeof(st #> '{options,crop}') = 'object'
     ) s
-   where public.has_role(p_ws, 'editor')
+   where public.has_role(p_ws, 'viewer')
      and d.workspace_id = p_ws
      and (p_demo is null or d.id = p_demo)
      and d.status = 'published'
