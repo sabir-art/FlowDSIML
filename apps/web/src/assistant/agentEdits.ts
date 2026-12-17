@@ -18,7 +18,13 @@ import { THEME_TOOLS, planTheme } from './agentTheme';
 import { PLAYER_SETTINGS_TOOLS, planPlayerSettings } from './agentPlayerSettings';
 import { SPOTLIGHT_TOOLS, planSpotlight } from './agentSpotlight';
 import { BLUR_TOOLS, planBlur } from './agentBlur';
-import { VARIABLE_TOOLS, planAddVariable, planApplyVariable, planSetVariable } from './agentVariables';
+import {
+  VARIABLE_TOOLS,
+  planAddVariable,
+  planApplyVariable,
+  planDeleteVariable,
+  planSetVariable,
+} from './agentVariables';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
@@ -157,6 +163,8 @@ export interface ConfirmSpec {
     | 'delete_cta'
     | 'delete_image_layer'
     | 'delete_form'
+    | 'set_variable'
+    | 'delete_variable'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -180,6 +188,10 @@ export interface ConfirmSpec {
   /** Lien posé dans un texte (spec 1f380e52) : « Ajouter ce lien au texte ? », une fenêtre par adresse. */
   inText?: boolean;
   links?: LinkSpot[];
+  /** Variable utilisée ailleurs (§1 quater) : titres des autres démos lisibles, démos non visibles, lignes avant → après. */
+  demos?: string[];
+  hidden?: number;
+  lines?: Array<{ field: 'label' | 'value'; before: string; after: string }>;
   /** Voix off (C4) : durée estimée en secondes, et étapes dont l'audio actuel sera remplacé. */
   seconds?: number;
   replaced?: number;
@@ -283,7 +295,6 @@ export type EditError =
   | 'NO_ELEMENT'
   | 'VARS_CHANGED'
   // Variable de l'espace utilisée ailleurs (modifier) ou utilisée (supprimer) : fenêtre C pas encore livrée
-  | 'VAR_ELSEWHERE'
   | 'VAR_USED';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
 
@@ -348,7 +359,14 @@ export interface EditSnapshot {
   /** Variables de l'espace : valeur par défaut lue à la place de {{clé}} dans un script de voix off (C4). */
   variables?: Array<{ key: string; default_value: string; id?: string; label?: string }>;
   /** Usages de la variable visée, lus juste avant le calcul (variable_usage) : démo ouverte, autres démos. */
-  usage?: { key: string; here: number; elsewhere: number };
+  usage?: {
+    key: string;
+    here: number;
+    elsewhere: number;
+    /** §1 quater : titres des autres démos lisibles qui l'utilisent, et nombre de démos que la personne ne voit pas. */
+    demos?: string[];
+    hidden?: number;
+  };
 }
 
 /** Outils de modification exécutés par ce module (les autres M arrivent avec A3b à A3d). */
@@ -601,6 +619,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (tool === 'apply_variable') return planApplyVariable(input, snap, setTexts);
       if (tool === 'add_variable') return planAddVariable(input, snap);
       if (tool === 'set_variable') return planSetVariable(input, snap);
+      if (tool === 'delete_variable') return planDeleteVariable(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (tool === 'delete_cta') return planDeleteCta(input, snap);

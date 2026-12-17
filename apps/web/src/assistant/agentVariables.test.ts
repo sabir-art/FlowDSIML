@@ -80,12 +80,13 @@ describe('apply_variable (outils « plus tard », groupe 1)', () => {
     });
   });
 
-  it('livrés (SHIPPED_M) ; delete_variable reste « plus tard » (garde : toute suppression est C)', () => {
+  it('livrés (SHIPPED_M) ; delete_variable livrée en C (garde : toute suppression est C)', () => {
     for (const n of ['apply_variable', 'add_variable', 'set_variable']) {
       expect(core.SHIPPED_M.has(n)).toBe(true);
       expect(core.toolByName(n)?.status).toBe('ready');
     }
-    expect(core.toolByName('delete_variable')).toMatchObject({ status: 'later', base: 'C' });
+    expect(core.toolByName('delete_variable')).toMatchObject({ status: 'ready', base: 'C' });
+    expect(core.SHIPPED_C.has('delete_variable')).toBe(true);
   });
 });
 
@@ -147,11 +148,28 @@ describe('set_variable et delete_variable (usages lus avant le calcul)', () => {
     ]);
     expect(set({ key: 'company_short', label: 'Structure' }, withUsage(0, 0)).ok).toBe(true);
   });
-  it('utilisée dans une autre démo (même non visible) : refus VAR_ELSEWHERE, fenêtre C pas encore livrée', () => {
-    expect(set({ key: 'company_short', label: 'Structure' }, withUsage(0, 1))).toEqual({
-      ok: false,
-      code: 'VAR_ELSEWHERE',
+  it('utilisée dans une autre démo : fenêtre C « dans tout l’espace » (titres lisibles, démos non visibles, lignes)', () => {
+    const u = withUsage(2, 3);
+    const s = { ...u, usage: { ...u.usage!, demos: ['Démo CRM', 'Rapports'], hidden: 1 } } as EditSnapshot;
+    const r = set({ key: 'company_short', label: 'Structure', value: 'votre structure' }, s);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.edit.changes).toHaveLength(1);
+    expect(r.edit.confirm).toEqual({
+      kind: 'set_variable',
+      count: 2,
+      items: [],
+      title: 'Nom court',
+      demos: ['Démo CRM', 'Rapports'],
+      hidden: 1,
+      lines: [
+        { field: 'label', before: 'Nom court', after: 'Structure' },
+        { field: 'value', before: 'votre équipe', after: 'votre structure' },
+      ],
     });
+    // Seulement dans cette démo : pas de fenêtre
+    const m = set({ key: 'company_short', label: 'Structure' }, withUsage(2, 0));
+    expect(m.ok && m.edit.confirm).toBeFalsy();
+    expect(m.ok).toBe(true);
   });
   it('refus : usages non lus, variable du catalogue (sans ligne), rien qui change, valeurs invalides', () => {
     expect(set({ key: 'company_short', label: 'Structure' }, snap())).toEqual({
@@ -174,18 +192,21 @@ describe('set_variable et delete_variable (usages lus avant le calcul)', () => {
     ])
       expect(set(input, withUsage(0, 0))).toEqual({ ok: false, code: 'BAD_INPUT' });
   });
-  it('delete_variable (calcul prêt, pas encore proposé) : seulement si elle ne sert nulle part', () => {
-    expect(planDeleteVariable({ key: 'company_short' }, withUsage(0, 0))).toMatchObject({
+  it('delete_variable (C) : fenêtre réduite si elle ne sert nulle part ; utilisée : refus VAR_USED', () => {
+    expect(planEdit('delete_variable', { key: 'company_short' }, withUsage(0, 0))).toMatchObject({
       ok: true,
-      edit: { struct: { op: 'delete_variable', id: 'v1' } },
+      edit: {
+        struct: { op: 'delete_variable', id: 'v1' },
+        confirm: { kind: 'delete_variable', count: 1, items: [], title: 'Nom court' },
+      },
     });
-    expect(planDeleteVariable({ key: 'company_short' }, withUsage(1, 0))).toEqual({
+    expect(planEdit('delete_variable', { key: 'company_short' }, withUsage(1, 0))).toEqual({
       ok: false,
       code: 'VAR_USED',
     });
-    expect(planEdit('delete_variable', { key: 'company_short' }, withUsage(0, 0))).toEqual({
+    expect(planDeleteVariable({ key: 'company_short' }, withUsage(0, 2))).toEqual({
       ok: false,
-      code: 'NOT_YET',
+      code: 'VAR_USED',
     });
   });
 });

@@ -2456,7 +2456,7 @@ async function install(page, state = seed()) {
           return json(route, 200, rows);
         }
         case 'variable_usage': {
-          // Usages de {{clé}} dans les titres et textes des étapes et des bulles des démos actives (toutes visibles ici)
+          // Usages de {{clé}} dans les titres et textes des étapes et des bulles des démos actives
           if (!/^[a-z][a-z0-9_]{0,39}$/.test(a.p_key || '')) return json(route, 200, []);
           const re = new RegExp(`\\{\\{\\s*${a.p_key}\\s*(\\|[^}]*)?\\}\\}`, 'g');
           const rows = t.demos
@@ -2467,10 +2467,20 @@ async function install(page, state = seed()) {
                 ...t.hotspots.filter((x) => x.demo_id === d.id),
               ].map((x) => `${x.title || ''} ${x.body || ''}`);
               const uses = texts.reduce((n, x) => n + (x.match(re) || []).length, 0);
-              return { demo_id: d.id, title: d.title, uses, hidden: 0 };
+              return { demo_id: d.id, title: d.title, uses, hidden: 0, invisible: !!d.invisible };
             })
             .filter((r) => r.uses > 0);
-          return json(route, 200, rows);
+          // Démos marquées `invisible` (dossier restreint) : une ligne sans titre, comme la base
+          const unseen = rows.filter((r) => r.invisible);
+          const out = rows.filter((r) => !r.invisible).map(({ invisible: _i, ...r }) => r);
+          if (unseen.length)
+            out.push({
+              demo_id: null,
+              title: null,
+              uses: unseen.reduce((n, r) => n + r.uses, 0),
+              hidden: unseen.length,
+            });
+          return json(route, 200, out);
         }
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);

@@ -222,6 +222,26 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
           links: demoLinks(st.data ?? [], hs.data ?? []),
         };
       },
+      // AGENT-01 §1 quater : la variable sert-elle dans une autre démo de l'espace (corbeille exclue) ?
+      variableElsewhere: async (key) => {
+        if (!/^[a-z][a-z0-9_]{0,39}$/.test(key)) return false;
+        const re = new RegExp(`\\{\\{\\s*${key}\\s*(\\|[^}]*)?\\}\\}`);
+        const like = `title.ilike.%${key}%,body.ilike.%${key}%`;
+        const [st, hs] = await Promise.all([
+          admin
+            .from('steps')
+            .select('title, body')
+            .eq('workspace_id', ws)
+            .neq('demo_id', demo)
+            .is('deleted_at', null)
+            .or(like),
+          admin.from('hotspots').select('title, body').eq('workspace_id', ws).neq('demo_id', demo).or(like),
+        ]);
+        if (st.error || hs.error) throw new Error('SERVER');
+        return [...(st.data ?? []), ...(hs.data ?? [])].some((r) =>
+          re.test(`${r.title ?? ''} ${r.body ?? ''}`),
+        );
+      },
       commit: async (usage) =>
         rpcErr(
           (

@@ -1345,3 +1345,47 @@ Deno.test(
     assertEquals(personTexts(out), ['Mets ce lien']);
   },
 );
+
+// ===== AGENT-01 §1 quater : variable utilisée dans d'autres démos =====
+Deno.test(
+  'agent §1 quater : set_variable d’une variable utilisée ailleurs passe en C (jeton, appel à confirmer), sinon M',
+  async () => {
+    const use = {
+      type: 'tool_use',
+      id: 'tu_var',
+      name: 'set_variable',
+      input: { key: 'company', label: 'Structure' },
+    };
+    const turn = async (elsewhere: boolean) => {
+      const asked: string[] = [];
+      const { d } = deps([[{ type: 'tool_start', id: use.id, name: use.name }, stop('tool_use', [use])]], {
+        variableElsewhere: async (k) => {
+          asked.push(k);
+          return elsewhere;
+        },
+      });
+      const ev = await events(
+        await runAgent(
+          input({
+            mode: 'apply',
+            messages: [{ role: 'user', content: [{ type: 'text', text: 'Renomme' }] }],
+          }),
+          d,
+          new AbortController().signal,
+        ),
+      );
+      return {
+        asked,
+        ti: ev.find((e) => e.type === 'tool_input')!,
+        done: ev.find((e) => e.type === 'done')!,
+      };
+    };
+    const wide = await turn(true);
+    assertEquals(wide.asked, ['company']);
+    assertEquals(wide.ti.confirm, await confirmOf(SECRET, 'run-1', 'tu_var', 'set_variable', use.input));
+    assertEquals((await verifyRun(String(wide.done.run), SECRET, NOW))?.cf, ['tu_var']);
+    const here = await turn(false);
+    assertEquals(here.ti.confirm, undefined);
+    assertEquals((await verifyRun(String(here.done.run), SECRET, NOW))?.cf, []);
+  },
+);

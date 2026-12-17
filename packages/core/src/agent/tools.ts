@@ -124,6 +124,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'delete_image_layer',
   // … et formulaire de la démo (les leads restent), rétabli avec son branchement sur les étapes
   'delete_form',
+  // §1 quater : variable de l'espace utilisée nulle part (utilisée : refus VAR_USED, décision du chef du 17/12)
+  'delete_variable',
   // Outils reportés, lot 4 : lien de partage créé après le clic, montré dans la carte seule
   'create_share_link',
   'revoke_share_link',
@@ -931,9 +933,9 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'delete_variable',
     zone: 'editor.variables',
     base: 'C',
-    status: 'later',
+    status: 'ready',
     path: 'editor.variables',
-    description: 'Supprime une variable (avec le nombre d’usages).',
+    description: 'Supprime une variable de l’espace utilisée nulle part (une variable utilisée est refusée).',
     schema: obj({ key: id('clé') }, ['key']),
   }),
   // ===== Éditeur : design =====

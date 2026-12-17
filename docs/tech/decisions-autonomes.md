@@ -3333,3 +3333,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `on delete set null` de la base. « Annuler » rebranche les étapes restées sans formulaire ; sinon la ligne dit
   « Formulaire rétabli · à rebrancher sur l’étape n ». Ce dernier cas n'est pas couvert par l'e2e (aucun outil de
   l'agent ne branche un formulaire).
+
+## 17/12 · Variables de l'espace : fenêtres C (§1 quater)
+
+- Décision du chef (17/12) : `delete_variable` d'une variable utilisée garde le refus VAR_USED. Pas de RPC qui
+  remplacerait `{{clé}}` par sa valeur par défaut dans tout l'espace pour l'instant.
+- `set_variable` d'une variable utilisée dans une autre démo : le serveur lit lui-même les autres démos de l'espace
+  (`variableElsewhere`, clé de service, corbeille exclue) et demande le clic. Le navigateur ne peut pas l'éviter.
+  `variable_usage` ne sert pas ici : elle filtre selon la personne connectée.
+- Textes non écrits par la spec :
+  - une seule autre démo : « dans 1 autre démo : Démo CRM » ;
+  - au-delà de 3 titres : « Démo CRM, Accueil, Rapports… et 2 autres » ;
+  - démo non visible : « …, et dans 1 démo que vous ne voyez pas » ;
+  - seulement des démos non visibles : « Elle est aussi utilisée dans 1 démo que vous ne voyez pas. »
+- Le refus « VAR_ELSEWHERE » et son texte sont retirés : la fenêtre le remplace.
