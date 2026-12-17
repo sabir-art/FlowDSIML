@@ -66,7 +66,7 @@ const ok = (c, l) => {
   const T = {
     type: 'Ce type de fichier n’est pas accepté. Joignez un PDF ou un fichier texte (TXT, MD, CSV).',
     image:
-      'Les images ne sont pas encore acceptées : on ne peut pas y masquer les données personnelles. Décrivez l’écran dans votre message, ou mentionnez une étape avec @.',
+      'Les images ne sont pas encore acceptées : on ne peut pas y masquer les données personnelles. Décrivez l’écran dans votre message, ou mentionnez une étape avec @.',
     size: 'Ce fichier dépasse 10 Mo. Réduisez-le ou joignez un extrait.',
     count: '3 fichiers et 20 Mo au plus par message. Retirez-en un pour en joindre un autre.',
     long: 'Ce document est trop long pour l’Assistant. Joignez seulement les pages utiles.',
@@ -109,7 +109,8 @@ const ok = (c, l) => {
     file('notes-reunion.md', 'text/markdown', Buffer.from('# Points\nValider la demande.')),
     file('compte-rendu.txt', 'text/plain', Buffer.from('Compte rendu de la réunion')),
   ]);
-  await chip('compte-rendu.txt').locator('.ai-ctx-file__meta').waitFor();
+  // « Vérification… » s'affiche aussi en méta : on attend l'état « Prêt »
+  await chips.locator('li.is-ready').filter({ hasText: 'compte-rendu.txt' }).waitFor();
   await chips.locator('.is-ready').nth(1).waitFor();
   ok(
     (await chips.getByRole('listitem').count()) === 2 &&
@@ -266,7 +267,8 @@ const ok = (c, l) => {
   ok(outline === 'dashed', `cadre pointillé (${outline})`);
   if (SHOTS) await panel.screenshot({ path: `${SHOTS}/fichiers-depot${sfx}.png` });
   await drag('drop', 'brief.txt', 'text/plain', 'Brief');
-  await chip('brief.txt').locator('.ai-ctx-file__meta').waitFor();
+  // « Vérification… » s'affiche aussi en méta : on attend l'état « Prêt »
+  await chips.locator('li.is-ready').filter({ hasText: 'brief.txt' }).waitFor();
   ok(
     (await panel.getByText('Déposez le fichier pour le joindre').count()) === 0 &&
       (await chip('brief.txt').count()) === 1,
@@ -312,7 +314,8 @@ const ok = (c, l) => {
     file('offre-commerciale-detaillee-2026.pdf', 'application/pdf', pdf(3)),
     file('contacts.csv', 'text/csv', Buffer.from('a;b\n1;2')),
   ]);
-  await chip('contacts.csv').locator('.ai-ctx-file__meta').waitFor();
+  // « Vérification… » s'affiche aussi en méta : on attend l'état « Prêt »
+  await chips.locator('li.is-ready').filter({ hasText: 'contacts.csv' }).waitFor();
   ok(
     (await chips.locator('li[title="offre-commerciale-detaillee-2026.pdf"]').innerText()).includes('…') &&
       (await chips.locator('li[title="offre-commerciale-detaillee-2026.pdf"]').getAttribute('title')) ===

@@ -160,7 +160,8 @@ const ok = (c, l) => {
   );
   state.agentFileDown = false;
   await chip('brief.md').getByRole('button', { name: 'Réessayer' }).click();
-  await chip('brief.md').locator('.ai-ctx-file__meta').waitFor();
+  // « Vérification… » s'affiche aussi en méta : on attend l'état « Prêt »
+  await chips.locator('li.is-ready').filter({ hasText: 'brief.md' }).waitFor();
   ok(
     (await chip('brief.md').getAttribute('class')).includes('is-ready'),
     '« Réessayer » : la puce passe « Prêt »',
