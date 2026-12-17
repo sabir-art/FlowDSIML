@@ -3,6 +3,7 @@
  * « Appliquer ».
  *  - thème (couleur principale, arrondi) et voix off (lecteur Orbe) : seules les clés demandées changent ;
  *  - script de la voix off d'une étape ; question ajoutée au quiz, puis son énoncé modifié ;
+ *  - projecteur de la démo (outils « plus tard », groupe 2) : halo et assombrissement, en px et en % ;
  *  - aperçu en mots (« Bulle → Orbe », « 20 px → 8 px ») ; « Tout annuler » remet tout comme avant (question retirée).
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
@@ -52,6 +53,9 @@ function script(body, _n, state) {
         checklistPosition: 'left',
       },
     });
+  // Outils « plus tard », groupe 2 : projecteur de la démo (halo et assombrissement)
+  if (/projecteur/i.test(text))
+    return toolTurn(body, { id: 'tu_sp', name: 'set_spotlight', input: { size: 300, dim: 70 } });
   if (/contraste/i.test(text))
     return toolTurn(body, { id: 'tu_c', name: 'set_theme', input: { primary: '#F5A3C7' } });
   if (/police importée/i.test(text))
@@ -307,6 +311,31 @@ const stateOf = () => {
     `carte des réglages du lecteur : une ligne par réglage, en mots (« ${psText} »)`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lecteur${sfx}.png` });
+
+  // Outils « plus tard », groupe 2 : une taille de halo seule allume le projecteur ; le reste des réglages est gardé
+  await ask('Allume le projecteur avec un halo plus large et plus sombre');
+  const sp = demo().settings.spotlight || {};
+  const spText = plain(await details());
+  ok(
+    sp.enabled === true && sp.size === 300 && sp.dim === 70 && demo().settings.locale === 'en',
+    `projecteur allumé, halo 300 px, assombri à 70 % (${JSON.stringify(sp)})`,
+  );
+  ok(
+    [
+      'Projecteur',
+      'Éteint',
+      'Allumé',
+      'Taille du halo',
+      '220 px',
+      '300 px',
+      'Assombrissement',
+      '55 %',
+      '70 %',
+    ].every((w) => spText.includes(w)) &&
+      plain(await panel.locator('.ai-ag-act').last().innerText()).includes('Projecteur de la démo'),
+    `carte du projecteur : une ligne par réglage, en px et en % (« ${spText} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-projecteur${sfx}.png` });
 
   await ask('Passe le lecteur en orbe');
   const voiceText = await details();

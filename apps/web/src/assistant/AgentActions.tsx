@@ -128,6 +128,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   if (e.part === 'cta') return `${step} · ${t('agent.act.where.cta')}`;
   if (e.part === 'voiceSettings') return t('agent.act.where.voiceSettings');
   if (e.part === 'playerSettings') return t('agent.act.where.playerSettings');
+  if (e.part === 'spotlight') return t('agent.act.where.spotlight');
   if (e.part === 'theme') return t('agent.act.where.theme');
   if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
   // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
@@ -254,6 +255,9 @@ const INLINE = new Set<PreviewLine['field']>([
   'checklist',
   'checklistTitle',
   'checklistPosition',
+  'spotlight',
+  'spotlightSize',
+  'spotlightDim',
 ]);
 /** Réglages oui / non (cadre du navigateur). */
 const BOOLS = new Set<PreviewLine['field']>([
@@ -313,6 +317,12 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
       ) : (
         t('agent.act.perStep', { s: Number(v).toLocaleString(intlLocale(i18n.language)) })
       )
+    ) : line.field === 'spotlight' ? (
+      t(v === 'true' ? 'agent.act.spotlightOn' : 'agent.act.spotlightOff')
+    ) : line.field === 'spotlightSize' ? (
+      t('agent.act.px', { n: v })
+    ) : line.field === 'spotlightDim' ? (
+      t('agent.act.percent', { n: v })
     ) : line.field === 'checklistPosition' ? (
       t(`editor.advanced.checklist.${v}`, { defaultValue: v })
     ) : line.field === 'font' && v === 'media' ? (

@@ -86,6 +86,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_theme',
   // A3d : réglages du lecteur (liste fermée, spec §3.5)
   'set_player_settings',
+  // Outils « plus tard », groupe 2 : projecteur de la démo
+  'set_spotlight',
 ]);
 
 /**
@@ -621,10 +623,14 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'set_spotlight',
     zone: 'editor.media',
     base: 'M',
-    status: 'later',
-    path: 'editor.spotlight',
-    description: 'Projecteur.',
-    schema: obj({ step: stepId }, ['step']),
+    status: 'ready',
+    description:
+      'Projecteur de toute la démo : un halo suit le pointeur du visiteur sur les captures, le reste est assombri. Allumé ou éteint, taille du halo (px sur une capture de 1 280 px), assombrissement en %.',
+    schema: obj({
+      enabled: { type: 'boolean', description: 'Projecteur allumé' },
+      size: { type: 'number', minimum: 120, maximum: 400, description: 'Taille du halo, en px' },
+      dim: { type: 'number', minimum: 20, maximum: 80, description: 'Assombrissement, en %' },
+    }),
   }),
   tool({
     name: 'add_image_layer',

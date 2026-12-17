@@ -3225,3 +3225,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - E-mail de demande de lien d'un visiteur : anglais si la démo est en anglais, français sinon (aucun invitant dont
   reprendre la langue ; une démo en espagnol reçoit donc le français). Textes anglais écrits sur le modèle de
   l'invitation anglaise (anglais britannique, guillemets “ ”), à relire par l'UX.
+
+## 17/12 · Agent, outils « plus tard » groupe 2 : `set_spotlight`
+
+- Le registre prévoyait `set_spotlight` par étape (`{ step }`). Dans l'app, le projecteur est un réglage de **toute la
+  démo** (panneau « Projecteur », `settings.spotlight`) : l'outil suit l'app. Entrée : `enabled`, `size` (120 à 400 px),
+  `dim` (20 à 80 %), bornes du panneau. Aucun champ d'étape.
+- Une taille ou un assombrissement donné seul allume le projecteur (même règle que le délai de lecture automatique).
+  Éteindre garde la taille et l'assombrissement pour la prochaine fois.
+- Carte : cible « Projecteur de la démo », lignes « Projecteur : Éteint → Allumé », « Taille du halo : 220 px → 300 px »,
+  « Assombrissement : 55 % → 70 % ». « Allumé / Éteint » plutôt que « Activée / Désactivée » (accord avec
+  « projecteur »). Historique : « Projecteur réglé », lignes gardées pour « Voir ».
+- `add_blur_zones` reste « plus tard » pour ce commit : il demande des coordonnées de zones, à traiter à part.
