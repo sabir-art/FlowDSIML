@@ -1,5 +1,7 @@
 # Inventaire : specs validées ↔ app en ligne (main b163f58), 01/12
 
+> **Remplacé par `inventaire-livraison-2026-12-17.md`** (17/12). Ce fichier reste pour l'historique.
+
 Vérifié dans le code de main (fichier:ligne, `fr.json`, `git log`) et, pour l'éditeur, à l'écran (faux Supabase, données fictives, clair et sombre). Classé dans l'ordre de livraison fixé le 01/12. Détail par élément : rapports d'audit A (rail droit), B (contenu de l'éditeur), C (refonte et transverses), D (hors éditeur) ; B et C ont été arrêtés avant la fin, pour limiter la consommation : leurs lignes « non vérifié » restent à voir.
 
 ## 1. INSPECTOR-01 v1.1 (priorité 1) : **Pas livré**
