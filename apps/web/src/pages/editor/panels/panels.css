@@ -466,7 +466,8 @@
 
 /* ===== r090 (retours éditeur du 16/12, planche r090-bulle) : aperçu en lecture seule, puis les champs ===== */
 :root .mk .ed-tool .st-bubble__lbl {
-  margin: 0 0 6px;
+  /* 8 px et non 6 (planche) : écart minimal entre deux blocs (espacements.e2e) */
+  margin: 0 0 8px;
   font: 500 12px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
 }
