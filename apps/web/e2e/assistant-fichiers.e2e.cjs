@@ -120,7 +120,18 @@ const ok = (c, l) => {
   );
   const box = await chip('capture.png').boundingBox();
   ok(Math.round(box.height) === 32, `puce de 32 px (${box.height})`);
-  if (SHOTS) await panel.screenshot({ path: `${SHOTS}/fichiers-prets${sfx}.png` });
+  // Recette 5cf820e5 (P3) : les puces prêtes se suivent sur une ligne tant qu'il y a la place. À la largeur par
+  // défaut du panneau, ces deux puces (192 + 160 px) dépassent la ligne (305 px) ; panneau agrandi, elles se suivent
+  const sameRow = () =>
+    chips
+      .getByRole('listitem')
+      .evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size === 1);
+  const widen = page.getByRole('button', { name: 'Élargir le panneau' });
+  await widen.click();
+  await page.waitForTimeout(400);
+  ok(await sameRow(), 'panneau élargi : les deux puces prêtes côte à côte');
+  await page.getByRole('button', { name: 'Largeur par défaut' }).click();
+  await page.waitForTimeout(400);
 
   // Clavier : Tab atteint la puce puis sa croix ; Suppr sur la puce la retire
   await chip('notes-reunion.md').focus();
@@ -138,6 +149,14 @@ const ok = (c, l) => {
     (await chips.count()) === 0 && (await field.evaluate((el) => el === document.activeElement)),
     'la croix retire la puce et rend le focus au champ',
   );
+
+  await pick([
+    file('a.md', 'text/markdown', Buffer.from('# A')),
+    file('b.txt', 'text/plain', Buffer.from('B')),
+  ]);
+  await chips.locator('.is-ready').nth(1).waitFor();
+  ok(await sameRow(), 'largeur par défaut : deux puces courtes côte à côte');
+  await removeAll();
 
   // Refusés : type lu sur le contenu (un .png qui est du HTML, un SVG), raison annoncée
   await pick([
@@ -160,6 +179,27 @@ const ok = (c, l) => {
     return getComputedStyle(el).borderColor === c;
   });
   ok(danger, 'puce refusée : bordure en danger');
+  // Recette 5cf820e5 (P2) : raison en couleur de texte, puce sur toute la largeur du champ, raison sur 2 lignes au plus
+  const refusal = await chip('photo.png').evaluate((el) => {
+    const why = el.querySelector('[role="status"]');
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--fd-color-text)';
+    el.append(probe);
+    const text = getComputedStyle(probe).color;
+    probe.remove();
+    const ul = el.parentElement;
+    const pad = parseFloat(getComputedStyle(ul).paddingLeft) + parseFloat(getComputedStyle(ul).paddingRight);
+    const lh = parseFloat(getComputedStyle(why).lineHeight);
+    return {
+      color: getComputedStyle(why).color === text,
+      full: Math.abs(el.getBoundingClientRect().width - (ul.clientWidth - pad)) < 1,
+      lines: Math.round(why.getBoundingClientRect().height / lh),
+    };
+  });
+  ok(
+    refusal.color && refusal.full && refusal.lines <= 3,
+    `puce refusée : raison en couleur de texte, toute la largeur, ${refusal.lines} lignes`,
+  );
   const axe = await new AxeBuilder({ page }).include('[data-tool-panel="assistant"]').analyze();
   const bad = axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
   ok(bad.length === 0, `axe : puces prêtes et refusées (${bad.map((v) => v.id).join(', ')})`);
@@ -174,6 +214,12 @@ const ok = (c, l) => {
   ]);
   await chip('manuel.pdf').locator('[role="status"]').waitFor();
   ok((await chip('grand.txt').innerText()).includes(T.size), 'plus de 10 Mo : refus « 10 Mo »');
+  const lines = await chip('grand.txt')
+    .locator('[role="status"]')
+    .evaluate((el) =>
+      Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+    );
+  ok(lines <= 2, `raison de refus sur toute la largeur : ${lines} lignes (« 10 Mo »)`);
   ok((await chip('offre.pdf').innerText()).includes(T.password), 'PDF protégé : refus « mot de passe »');
   ok((await chip('manuel.pdf').innerText()).includes(T.long), 'PDF de 31 pages : refus « trop long »');
   await removeAll();
