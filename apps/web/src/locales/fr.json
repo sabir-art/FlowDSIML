@@ -7559,7 +7559,8 @@
         "demo": "Démo",
         "access": "Accès",
         "quizZone": "Quiz",
-        "playerSettings": "Lecteur de la démo"
+        "playerSettings": "Lecteur de la démo",
+        "spotlight": "Projecteur de la démo"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7627,7 +7628,10 @@
         "progress": "Barre de progression",
         "checklist": "Checklist",
         "checklistTitle": "Titre de la checklist",
-        "checklistPosition": "Position de la checklist"
+        "checklistPosition": "Position de la checklist",
+        "spotlight": "Projecteur",
+        "spotlightSize": "Taille du halo",
+        "spotlightDim": "Assombrissement"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7704,7 +7708,8 @@
         "delete_quiz": "Quiz supprimé",
         "set_player_settings": "Lecteur réglé",
         "ctaLink": "Lien ajouté · {{host}}",
-        "textLink": "Lien ajouté au texte · {{host}}"
+        "textLink": "Lien ajouté au texte · {{host}}",
+        "set_spotlight": "Projecteur réglé"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7860,7 +7865,10 @@
       "perStep": "{{s}} s par étape",
       "confirmedByYou": "Confirmée par vous",
       "linkTo": "« {{label}} » → {{url}}",
-      "restorable": "Rétablissable pendant 30 jours, depuis l’Historique."
+      "restorable": "Rétablissable pendant 30 jours, depuis l’Historique.",
+      "percent": "{{n}} %",
+      "spotlightOn": "Allumé",
+      "spotlightOff": "Éteint"
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7903,7 +7911,8 @@
       "delete_voice": "Voix off supprimée",
       "delete_quiz": "Quiz supprimé",
       "set_player_settings": "Lecteur réglé",
-      "restore_voice": "Voix off remplacée"
+      "restore_voice": "Voix off remplacée",
+      "set_spotlight": "Projecteur réglé"
     },
     "note": {
       "NETWORK": {

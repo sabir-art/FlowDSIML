@@ -1016,20 +1016,29 @@
       "name": "set_spotlight",
       "zone": "editor.media",
       "base": "M",
-      "status": "later",
-      "description": "Projecteur.",
+      "status": "ready",
+      "description": "Projecteur de toute la démo : un halo suit le pointeur du visiteur sur les captures, le reste est assombri. Allumé ou éteint, taille du halo (px sur une capture de 1 280 px), assombrissement en %.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "step": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "étape"
+          "enabled": {
+            "type": "boolean",
+            "description": "Projecteur allumé"
+          },
+          "size": {
+            "type": "number",
+            "minimum": 120,
+            "maximum": 400,
+            "description": "Taille du halo, en px"
+          },
+          "dim": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 80,
+            "description": "Assombrissement, en %"
           }
         },
-        "required": [
-          "step"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -2105,6 +2114,7 @@
     "set_link",
     "set_player_settings",
     "set_question",
+    "set_spotlight",
     "set_step",
     "set_texts",
     "set_theme",
@@ -2174,6 +2184,7 @@
       "set_password",
       "set_player_settings",
       "set_question",
+      "set_spotlight",
       "set_step",
       "set_texts",
       "set_theme",
@@ -2227,6 +2238,7 @@
       "set_password",
       "set_player_settings",
       "set_question",
+      "set_spotlight",
       "set_step",
       "set_texts",
       "set_theme",
