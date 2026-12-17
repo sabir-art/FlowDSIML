@@ -87,6 +87,8 @@ export type AgentStructOp =
   | { op: 'add_variable'; key: string; label: string; value: string; created?: string }
   /** Variable de l'espace supprimée (utilisée nulle part) ; `removed` : la ligne, pour l'annulation. */
   | { op: 'delete_variable'; id: string; removed?: Record<string, unknown> }
+  /** Formulaire supprimé (§1 quinquies) ; `removed` : la ligne, `steps` : les étapes qui l'affichaient. */
+  | { op: 'delete_form'; id: string; removed?: Record<string, unknown>; steps?: string[] }
   /** Questions à choix unique ajoutées au quiz (A3d). */
   | {
       op: 'add_questions';
@@ -589,6 +591,22 @@ export function useDemoEditor(demoId: string) {
               order: steps.map((x) => x.id),
             };
           }
+          if (op.op === 'delete_form') {
+            // §1 quinquies : la ligne et les étapes qui l'affichaient sont gardées pour « Annuler » ; les leads restent
+            const removed = forms.find((f) => f.id === op.id);
+            if (!removed) throw new Error('form');
+            const wired = steps.filter((x) => x.gate_form_id === op.id).map((x) => x.id);
+            for (const id of wired) apply('steps', id, { gate_form_id: null });
+            await flush();
+            const { error } = await deleteFormRow(op.id);
+            if (error) throw error;
+            setForms((l) => l.filter((f) => f.id !== op.id));
+            return {
+              op: { ...op, removed: removed as unknown as Record<string, unknown>, steps: wired },
+              saved,
+              order: steps.map((x) => x.id),
+            };
+          }
           if (op.op === 'add_questions') {
             // Questions à choix unique, à la suite du quiz (A3d)
             const created: string[] = [];
@@ -631,9 +649,25 @@ export function useDemoEditor(demoId: string) {
        * étape ajoutée puis modifiée est gardée, un ordre changé depuis n'est pas remis. Rend le nombre d'éléments gardés.
        */
       agentStructUndo: (op: AgentStructOp) =>
-        run(async (): Promise<{ kept: number; order: string[] }> => {
+        run(async (): Promise<{ kept: number; order: string[]; rewire?: number }> => {
           await flush();
           const ids = steps.map((x) => x.id);
+          if (op.op === 'delete_form') {
+            // Formulaire remis tel quel (même identifiant), puis rebranché sur les étapes restées sans formulaire
+            if (!op.removed) return { kept: 0, order: ids };
+            const { data, error } = await insertFormRow(op.removed as unknown as FormRow);
+            if (error) throw error;
+            setForms((l) => (l.some((f) => f.id === data.id) ? l : [...l, data]));
+            let rewire: number | undefined;
+            for (const id of op.steps ?? []) {
+              const i = steps.findIndex((x) => x.id === id);
+              const st = steps[i];
+              if (st && !st.gate_form_id) apply('steps', id, { gate_form_id: op.id });
+              else if (st && rewire === undefined) rewire = i + 1;
+            }
+            await flush();
+            return { kept: 0, order: ids, ...(rewire ? { rewire } : {}) };
+          }
           if (op.op === 'add_step') {
             const s = steps.find((x) => x.id === op.created);
             if (!s) return { kept: 0, order: ids };

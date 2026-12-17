@@ -3323,3 +3323,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   pas désigner l'image à supprimer.
 - Une image enregistrée avant les identifiants se désigne par « <étape>#<rang> ».
 - Nom coupé au milieu : environ deux tiers avant « … », un tiers après, extension gardée, 40 caractères au plus.
+
+## 17/12 · delete_form : désignation, leads et branchement
+
+- `get_demo_outline` liste les formulaires (identifiant, titre, nombre de champs, étapes qui l'affichent).
+  `delete_form` prend `form`, facultatif quand la démo n'en a qu'un.
+- Les leads comptés dans la fenêtre sont ceux de la démo : la table `leads` n'a pas de lien vers `forms`.
+- L'éditeur débranche lui-même les étapes (`gate_form_id` à null) avant de supprimer la ligne, sans compter sur le
+  `on delete set null` de la base. « Annuler » rebranche les étapes restées sans formulaire ; sinon la ligne dit
+  « Formulaire rétabli · à rebrancher sur l’étape n ». Ce dernier cas n'est pas couvert par l'e2e (aucun outil de
+  l'agent ne branche un formulaire).

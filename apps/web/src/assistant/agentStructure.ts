@@ -24,6 +24,8 @@ export type StructOp =
   | { op: 'add_variable'; key: string; label: string; value: string; created?: string }
   /** Variable de l'espace supprimée (utilisée nulle part) ; `removed` : la ligne, pour l'annulation. */
   | { op: 'delete_variable'; id: string; removed?: Record<string, unknown> }
+  /** Formulaire supprimé (§1 quinquies) ; `removed` : la ligne, `steps` : les étapes qui l'affichaient. */
+  | { op: 'delete_form'; id: string; removed?: Record<string, unknown>; steps?: string[] }
   /** Questions à choix unique ajoutées au quiz (A3d) ; `created` : leurs identifiants. */
   | {
       op: 'add_questions';

@@ -225,6 +225,7 @@ export function AgentPanel({
       hotspots: editor.hotspots,
       settings: asSettings(editor.demo!.settings) as Record<string, unknown>,
       questions: editor.questions,
+      forms: editor.forms,
       check: () => demoCheck(editor, t),
       media: () => media,
       fonts: () => fonts,
@@ -551,13 +552,17 @@ export function AgentPanel({
       if (gone.length) void removeVoices(gone);
       // Structure : l'éditeur défait la création ou l'ordre, sauf ce que la personne a changé depuis
       let kept = 0;
+      let rewire: number | undefined;
       if (r.edit.struct) {
         const keep = editorRef.current.steps[stepRef.current]?.id;
         const u = await editorRef.current.agentStructUndo(r.edit.struct);
         if (u) keepStep(keep, u.order);
         kept = u?.kept ?? 0;
+        rewire = u?.rewire;
       }
-      setView((v) => patchRow(v, r.cardId, { state: 'cancelled', kept: skipped + kept }));
+      setView((v) =>
+        patchRow(v, r.cardId, { state: 'cancelled', kept: skipped + kept, ...(rewire ? { rewire } : {}) }),
+      );
     }
     setView((v) => ({ ...v, announce: { key: 'agent.announce.undone', n: (v.announce?.n ?? 0) + 1 } }));
     input.current?.focus();

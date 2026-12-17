@@ -43,6 +43,7 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
       // A3b : identifiants pour les modifications de structure
       chapters: [{ id: 'c1', title: 'Vente' }],
       quiz: [],
+      forms: [],
     });
   });
 
@@ -94,5 +95,15 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
   it('outil pas encore livré : NOT_YET ; dialogue sans effet', () => {
     expect(runReadTool('get_analytics_summary', {}, demo).isError).toBe(true);
     expect(parse(runReadTool('propose_plan', { steps: ['a'] }, demo))).toEqual({ ok: true });
+  });
+
+  it('plan de la démo : formulaires (delete_form), titre, champs et étapes qui l’affichent', () => {
+    const d: DemoSnapshot = {
+      ...demo,
+      steps: demo.steps.map((x) => (x.id === 's2' ? { ...x, gate_form_id: 'f1' } : x)),
+      forms: [{ id: 'f1', title: 'Accédez à la démo', fields: [{ key: 'email' }, { key: 'nom' }] }],
+    };
+    const r = JSON.parse(runReadTool('get_demo_outline', {}, d).content) as { forms: unknown };
+    expect(r.forms).toEqual([{ id: 'f1', title: 'Accédez à la démo', fields: 2, steps: [2] }]);
   });
 });

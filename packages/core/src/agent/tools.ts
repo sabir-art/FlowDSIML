@@ -122,6 +122,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'delete_cta',
   // … et image ajoutée par-dessus la capture, rétablie par « Annuler » à la même place et au même rang
   'delete_image_layer',
+  // … et formulaire de la démo (les leads restent), rétabli avec son branchement sur les étapes
+  'delete_form',
   // Outils reportés, lot 4 : lien de partage créé après le clic, montré dans la carte seule
   'create_share_link',
   'revoke_share_link',
@@ -805,10 +807,11 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'delete_form',
     zone: 'editor.quiz_form',
     base: 'C',
-    status: 'later',
+    status: 'ready',
     path: 'editor.form',
-    description: 'Supprime le formulaire.',
-    schema: none,
+    description:
+      'Supprime un formulaire de la démo (identifiant lu dans get_demo_outline, champ forms ; facultatif s’il n’y en a qu’un). Les leads reçus restent.',
+    schema: obj({ form: id('formulaire') }, []),
   }),
   // ===== Éditeur : voix et traduction =====
   tool({

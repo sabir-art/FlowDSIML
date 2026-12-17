@@ -139,8 +139,8 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   // Suppressions C1 : la cible commence par la zone (confirmations §3.1)
   if (e.part === 'delete') {
     if (e.tool === 'delete_chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
-    // Quiz entier : le libellé (« Quiz supprimé ») dit déjà la cible
-    if (e.tool === 'delete_quiz') return '';
+    // Quiz entier, formulaire (§1 quinquies) : le libellé (« Quiz supprimé », « Formulaire supprimé ») dit la cible
+    if (e.tool === 'delete_quiz' || e.tool === 'delete_form') return '';
     if (e.tool === 'delete_questions')
       return e.count === 1 && e.bubble
         ? t('agent.act.where.question', { n: e.bubble })
@@ -554,6 +554,10 @@ export function ActCard({
                   defaultValue: t('agent.act.refusedNote'),
                 })}
               </p>
+            )}
+            {/* §1 quinquies : formulaire rétabli, mais l'étape a reçu un autre formulaire depuis */}
+            {r.state === 'cancelled' && !!r.rewire && (
+              <p className="ai-ag-act__wait">{t('agent.act.rewireForm', { n: r.rewire })}</p>
             )}
             {r.state === 'cancelled' && !!r.kept && (
               <p className="ai-ag-act__wait">{t('agent.act.kept', { count: r.kept })}</p>

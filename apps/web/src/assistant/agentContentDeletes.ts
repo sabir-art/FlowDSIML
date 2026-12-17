@@ -7,7 +7,11 @@ import type { Change, EditResult, EditSnapshot } from './agentEdits';
  * Pas de corbeille : « Annuler » (carte, Ctrl + Z, « Tout annuler ») remet le bouton pendant la conversation.
  * Testé par agentContentDeletes.test.ts.
  */
-export const CONTENT_DELETE_TOOLS: ReadonlySet<string> = new Set(['delete_cta', 'delete_image_layer']);
+export const CONTENT_DELETE_TOOLS: ReadonlySet<string> = new Set([
+  'delete_cta',
+  'delete_image_layer',
+  'delete_form',
+]);
 
 type Patch = Record<string, unknown>;
 const objOf = (v: unknown): Patch => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Patch) : {});
@@ -113,4 +117,34 @@ export function planDeleteImageLayer(input: Patch, snap: EditSnapshot): EditResu
     };
   }
   return { ok: false, code: 'UNKNOWN_TARGET' };
+}
+
+// ===== Formulaire (delete_form) =====
+/**
+ * Formulaire de la démo supprimé : la ligne part (l'éditeur la garde pour « Annuler »), les étapes qui l'affichaient
+ * perdent leur branchement. Les leads restent (ils ne pointent pas vers le formulaire). `form` peut manquer quand la
+ * démo n'en a qu'un.
+ */
+export function planDeleteForm(input: Patch, snap: EditSnapshot): EditResult {
+  for (const k of Object.keys(input)) if (k !== 'form') return { ok: false, code: 'BAD_INPUT' };
+  const forms = snap.forms ?? [];
+  const ref = input.form == null ? '' : String(input.form).trim();
+  if (!ref && forms.length > 1) return { ok: false, code: 'BAD_INPUT' };
+  const form = ref ? forms.find((f) => f.id === ref) : forms[0];
+  if (!form) return { ok: false, code: 'UNKNOWN_TARGET' };
+  const fields = Array.isArray(form.fields) ? form.fields.length : 0;
+  const title = (form.title ?? '').trim();
+  return {
+    ok: true,
+    edit: {
+      tool: 'delete_form',
+      step: 0,
+      part: 'delete',
+      count: 1,
+      changes: [],
+      preview: [{ field: 'deletedForm', kind: 'text', before: title || '…', after: '', step: 0 }],
+      struct: { op: 'delete_form', id: form.id },
+      confirm: { kind: 'delete_form', count: fields, items: [], title },
+    },
+  };
 }

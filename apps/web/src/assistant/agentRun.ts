@@ -83,6 +83,8 @@ export interface ActRow {
   progress?: number;
   /** Champs modifiés depuis par la personne, gardés à l'annulation. */
   kept?: number;
+  /** Formulaire rétabli mais pas rebranché (l'étape a reçu un autre formulaire depuis) : son numéro (§1 quinquies). */
+  rewire?: number;
 }
 /** Enregistrement de la carte : en cours, confirmé, ou refusé avec nouvel essai automatique. */
 export type SaveMark = 'saving' | 'saved' | 'retry' | null;
