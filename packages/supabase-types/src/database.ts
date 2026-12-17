@@ -133,6 +133,67 @@ export type Database = {
           },
         ];
       };
+      agent_files: {
+        Row: {
+          content: string;
+          created_at: string;
+          demo_id: string;
+          expires_at: string;
+          id: string;
+          kind: string;
+          masked: number;
+          name: string;
+          pages: number | null;
+          size: number;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content?: string;
+          created_at?: string;
+          demo_id: string;
+          expires_at?: string;
+          id?: string;
+          kind: string;
+          masked?: number;
+          name: string;
+          pages?: number | null;
+          size: number;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          content?: string;
+          created_at?: string;
+          demo_id?: string;
+          expires_at?: string;
+          id?: string;
+          kind?: string;
+          masked?: number;
+          name?: string;
+          pages?: number | null;
+          size?: number;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'agent_files_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'agent_files_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       agent_zone_policy: {
         Row: {
           level: string;
@@ -4808,6 +4869,7 @@ export type Database = {
       add_demo_invites:
         | { Args: { p_demo: string; p_emails: string[] }; Returns: string[] }
         | { Args: { p_demo: string; p_emails: string[]; p_message: string }; Returns: string[] };
+      agent_files_purge: { Args: Record<PropertyKey, never>; Returns: number };
       agent_zone_levels: { Args: Record<PropertyKey, never>; Returns: Json };
       agent_zone_max: { Args: { p_zone: string }; Returns: string };
       ai_assistant_set: {
