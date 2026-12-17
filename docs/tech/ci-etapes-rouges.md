@@ -328,6 +328,21 @@ serait un vrai défaut de l'extension.
 trois quarts, donc celle des trois quarts (22,6 s, avant la marche). Le banc la lit désormais juste après être allé à la
 fin. Reproduit en local (×0,5 à 23 s, trois quarts en 1440 × 810, fin en 960 × 540) : vert avec le correctif.
 
+## pgTAP `temps_reel_espace.test.sql`, de nouveau autour de minuit (main 3307c0b1, CI 50178560660)
+
+**Cause.** CI lancée à 23 h 00 min 41 s UTC, soit 0 h 00 min 41 s à Paris. Le correctif 6 bornait la fin de démo de
+v-3 et le lead au début du jour (`greatest(now() - …, début du jour)`). Juste après minuit, la fin de démo tombait donc
+à 40 s de `now()` : v-3 comptait comme visiteur en direct (« visiteurs en ce moment », 4 au lieu de 3) et le fil
+d'activité changeait d'ordre (contrôles 1, 6, 10, 12 et 15). Entre 0 h 00 et 0 h 05 à Paris, un événement « du jour »
+a forcément moins de 5 minutes : aucun placement des données ne pouvait vérifier à la fois « fini aujourd'hui » et
+« pas en direct » tant que la fonction lisait l'heure du serveur.
+
+**Correctif (dev, 17/12).** L'heure devient un paramètre : `private.live_space_at(espace, démo, heure)` porte le
+calcul (migration `20261217190000_temps_reel_heure.sql`) ; `public.live_space` garde son contrat et l'appelle avec
+`now()`. Le test fige l'heure (un 15 juin à 14 h, Paris) : mêmes attentes, aucune n'est assouplie. Cas ajouté « minuit »
+(0 h 00 min 41 s) : deux visiteurs des 5 dernières minutes en direct, la fin de la veille pas comptée du jour, le fil
+dans l'ordre. Contre-épreuve : avec le jour calculé sur `now()`, les contrôles du jour et de minuit rougissent.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
