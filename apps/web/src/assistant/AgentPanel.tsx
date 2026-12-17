@@ -490,7 +490,7 @@ export function AgentPanel({
       },
       isConfirm: (tool: string) => core.AGENT_TOOLS.find((x) => x.name === tool)?.base === 'C',
     }),
-    [user, t, ws, lang, loadLinks],
+    [user, t, ws, lang, loadLinks, demoId],
   );
   // AGENT-01 §4.1 (a) : « Mode Plan » et étapes mentionnées, joints à la prochaine demande
   const [planMode, setPlanMode] = useState(false);
@@ -564,7 +564,9 @@ export function AgentPanel({
   };
   // Variables en pastilles dans l'aperçu (catalogue : prédéfinies et variables de l'espace)
   const catalog = useVarCatalog(editor.variables);
-  const labelOf = (key: string) => catalog.find((c) => c.key === key)?.label;
+  // Recette UX d17c1528 : libellé de la variable de l'espace d'abord (il suit set_variable), puis celui du catalogue
+  const labelOf = (key: string) =>
+    editor.variables.find((v) => v.key === key)?.label || catalog.find((c) => c.key === key)?.label;
   const lastAsk = [...view.items].reverse().find((it) => it.kind === 'user');
   const confirming = view.items
     .flatMap((it) => (it.kind === 'act' ? it.rows : []))

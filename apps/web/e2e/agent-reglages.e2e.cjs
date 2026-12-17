@@ -379,10 +379,17 @@ const stateOf = () => {
   const varText = plain(await details());
   ok(s1().title === '{{company}} 1', `variable mise dans le titre de l’étape 1 (« ${s1().title} »)`);
   ok(
-    varText.includes('Après : Nom de l’entreprise 1') &&
+    varText.includes('Après : Entreprise 1') &&
       !varText.includes('{{') &&
       plain(await varCard.locator('.ai-ag-act__lab').innerText()).includes('Variable appliquée'),
-    `carte : variable en puce (libellé du catalogue), sans {{…}} (« ${varText} »)`,
+    `carte : puce au libellé de la variable de l’espace, sans {{…}} (« ${varText} »)`,
+  );
+  // Recette UX d17c1528 (P2) : la liste des étapes et le fil n'affichent jamais « {{company}} »
+  const railName = plain(await page.locator('.rail-name').first().innerText());
+  const crumb = plain(await page.locator('body').innerText());
+  ok(
+    !railName.includes('{{') && !crumb.includes('{{company}}'),
+    `liste des étapes et fil : variable remplacée (« ${railName} »)`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-variable${sfx}.png` });
 

@@ -18,6 +18,8 @@ export function ChecklistPreview({ editor, index }: { editor: DemoEditor; index:
   const { t } = useTranslation();
   const settings = asSettings(editor.demo?.settings);
   const cl = settings.checklist;
+  // L46-bis : variables des titres remplacées comme dans le canevas (exemples ou valeurs de repli)
+  const vp = varPreview(catalog, editor.variables, mode);
   if (!cl?.enabled) return null;
   const steps = editor.steps;
   const items = editor.chapters.length
@@ -28,13 +30,11 @@ export function ChecklistPreview({ editor, index }: { editor: DemoEditor; index:
       })
     : steps.map((s, i) => ({
         id: s.id,
-        title: s.title || t('editor.stepN', { n: i + 1 }),
+        title: vp.text(s.title) || t('editor.stepN', { n: i + 1 }),
         done: index > i,
         current: index === i,
       }));
   const done = items.filter((x) => x.done).length;
-  // L46-bis : variables du titre remplacées comme dans le canevas (exemples ou valeurs de repli)
-  const vp = varPreview(catalog, editor.variables, mode);
   const title = vp.text(cl.title ?? '') || t('editor.advanced.checklist.headingPlaceholder');
   const side = cl.position === 'left' ? 'left' : 'right';
   if (cl.position === 'collapsed')

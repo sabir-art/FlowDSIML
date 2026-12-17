@@ -1,4 +1,5 @@
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
+import { useVarText } from './vars/varPreview';
 import { branchOf } from './branch';
 import { condRules, missingDest } from './rules';
 import type { ChoiceAction } from '@flowdsiml/manifest';
@@ -110,6 +111,8 @@ export function StepList({
   presence?: Record<string, PresencePayload[]>;
   presenceNames?: Record<string, string>;
 }) {
+  // Recette UX d17c1528 : variables du titre remplacées comme dans le canevas
+  const varText = useVarText(editor.variables);
   const toast = useToast();
   const { t } = useTranslation();
   const [confirmDialog, ask] = useConfirm();
@@ -775,7 +778,7 @@ export function StepList({
                     )}
                   </span>
                   <span className="meta">
-                    <StepName title={s.title || t('editor.untitled')} />
+                    <StepName title={varText(s.title) || t('editor.untitled')} />
                     {/* EXT-02 §8.4 : étape ajoutée par la capture, jusqu'à sa première ouverture */}
                     {capture?.fresh.includes(s.id) ? (
                       <span className="fd-badge rail-new">{t('editor.captureMore.new')}</span>
