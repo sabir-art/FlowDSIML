@@ -3096,3 +3096,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - La transcription garde l'aspect des champs du panneau (fond rempli) ; la planche la montre cadrée, sans le dire
   dans le texte : signalé à l'UX.
 - En chemin, r091 réparé à part (commit « r091 suite ») : le champ de la transcription était écrasé à 2 px.
+
+## 17/12 · Recette r087 (a) : 3 des 4 P3
+
+- L'étiquette de la zone au canevas (`.canvas-blur-tag`) est définie dans `styles/maquette-ajouts/editeur.css` : la
+  garde des styles n'admet sa modification que là. La règle y est changée (position sous le coin droit, rembourrage
+  et rayon de la planche), hors du périmètre habituel du dev, parce que la recette le demande.
+- Les textes `editor.blurTag` et `editor.maskTag` ne servent plus : l'étiquette et le nom lu disent « Zone 1 · Flou »
+  (ou Pixels, Masque), avec les noms de style du panneau.
+- Guillemets « 312 » : le texte contient déjà l'espace fine insécable U+202F demandée par la règle typographique
+  (`typographie.test.ts`), mais Plus Jakarta Sans la dessine en 1,1 px (2,2 px pour U+00A0). Rien n'est changé sans
+  décision : la question touche tous les guillemets de l'app.
