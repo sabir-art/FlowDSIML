@@ -28,7 +28,7 @@ export const EXCEPTIONS = {
   'public.restore_original_sizes': 'maintenance des images, corbeille comprise',
   'public.ab_start': 'test A/B sur une étape choisie dans l’éditeur (déjà visible)',
   'public.live_demo': 'présence en direct, sans contenu',
-  'public.live_space': 'présence en direct, sans contenu',
+  'private.live_space_at': 'présence en direct, sans contenu (live_space à heure donnée)',
   'public.digest_claim': 'résumé des commentaires : historique',
   'public.step_comments_context': 'commentaires : historique d’une étape',
   'public.workspace_leads': 'analytics : historique',
