@@ -5004,7 +5004,11 @@ export type Database = {
       };
       choice_results:
         | { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json }
-        | { Args: { p_demo: string; p_from?: string; p_source: string; p_to?: string }; Returns: Json };
+        | { Args: { p_demo: string; p_from?: string; p_source: string; p_to?: string }; Returns: Json }
+        | {
+            Args: { p_demo: string; p_from?: string; p_segment: Json; p_source: string; p_to?: string };
+            Returns: Json;
+          };
       console_add_owner: { Args: { p_email: string; p_role: string }; Returns: string };
       console_agent_zones: { Args: Record<PropertyKey, never>; Returns: Json };
       console_articles: { Args: { p_days?: number; p_workspace?: string }; Returns: Json };
@@ -5531,7 +5535,11 @@ export type Database = {
       submit_quiz_attempt: { Args: { p_batch: Json }; Returns: Json };
       survey_results:
         | { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json }
-        | { Args: { p_demo: string; p_from?: string; p_source: string; p_to?: string }; Returns: Json };
+        | { Args: { p_demo: string; p_from?: string; p_source: string; p_to?: string }; Returns: Json }
+        | {
+            Args: { p_demo: string; p_from?: string; p_segment: Json; p_source: string; p_to?: string };
+            Returns: Json;
+          };
       survey_texts: { Args: { p_demo: string; p_limit?: number; p_question?: string }; Returns: Json };
       template_set_images: { Args: { p_map: Json; p_template: string }; Returns: undefined };
       track_events: { Args: { p_batch: Json }; Returns: number };
