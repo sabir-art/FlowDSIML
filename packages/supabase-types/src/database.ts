@@ -4965,7 +4965,8 @@ export type Database = {
       api_demos: { Args: { p_workspace: string }; Returns: Json };
       api_key_use: { Args: { p_hash: string }; Returns: Json };
       center_demos: { Args: { p_ws: string }; Returns: Json };
-      center_draft_valid: { Args: { d: Json }; Returns: boolean };
+      center_draft_valid:
+        { Args: { d: Json }; Returns: boolean } | { Args: { d: Json; p_ws: string }; Returns: boolean };
       center_open: {
         Args: {
           p_client?: string;
@@ -4989,6 +4990,9 @@ export type Database = {
         Returns: Json;
       };
       center_payload: { Args: { p_link_token: string; p_visitor: string; p_ws: string }; Returns: Json };
+      center_public_demo: { Args: { p_demo: string; p_ws: string }; Returns: boolean };
+      center_resolved_sections: { Args: { p_conf: Json; p_learner: string; p_ws: string }; Returns: Json };
+      center_section_modules: { Args: { p_learner: string; p_sec: Json; p_ws: string }; Returns: Json };
       center_slug_available: { Args: { p_slug: string; p_ws: string }; Returns: boolean };
       center_slug_reserved: { Args: { s: string }; Returns: boolean };
       center_visible_paths: {
