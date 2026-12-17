@@ -338,9 +338,9 @@ Bouton à icône `plus`, 32 px, infobulle « Ajouter du contexte ». Il ouvre un
 | Entrée | Icône | Effet |
 | --- | --- | --- |
 | « Joindre un fichier » | `paperclip` | Image, PDF ou texte, 10 Mo au plus. C'est une donnée (§2.4), masquée (§2.5). Il apparaît en puce au-dessus du champ, avec une croix pour la retirer. Détail (types, limites, sécurité, refus) : `agent-01-fichier-joint.md`. |
-| « Mentionner une étape » | `at-sign` | Insère `@`, puis ouvre la liste des étapes (numéro, titre, vignette de 40 px), filtrée par la saisie. La puce s'affiche « @3 · Valider la demande ». |
+| « Mentionner une étape » | `at-sign` | Ouvre la liste des étapes (numéro, titre, vignette de 40 px). **Depuis le menu « + »**, c'est un sous-menu (`role="menu"`, flèches, saisie rapide), comme la planche validée. **En tapant `@` dans le champ**, c'est une liste filtrée par la saisie, en `combobox`, et le focus reste dans le champ (§4.5). La puce s'affiche « @Étape 3 · Valider la demande » (décision du 17/12, planche agent-01-hd). |
 | « Commandes » | `slash` | Insère `/`, puis ouvre la liste des commandes (4.2). |
-| « Mode Plan » | `list-checks` | Bascule (`role="menuitemcheckbox"`). Activé, l'agent propose **toujours** un plan à valider avant d'agir, même pour une action unique. Une pastille « Plan » apparaît dans la barre. |
+| « Mode Plan » | `list-checks` | Bascule (`role="menuitemcheckbox"`). Activé, l'agent propose **toujours** un plan à valider avant d'agir, même pour une action unique. **Une puce « Mode Plan »** s'ajoute aux puces de contexte au-dessus du champ, avec sa croix « Retirer Mode Plan » (décision du 17/12, planche agent-01-hd : pas de pastille dans la barre). Après l'envoi, la note sous le message reprend « Mode Plan · … ». |
 
 Les touches `@` et `/` ouvrent leur liste sans passer par le menu, `/` seulement en début de message.
 
@@ -386,7 +386,7 @@ Les touches `@` et `/` ouvrent leur liste sans passer par le menu, `/` seulement
 
 - Ordre de tabulation : champ, « + », bouclier, Modèle et effort, Envoyer. Les puces de contexte sont avant le champ, chacune avec sa croix « Retirer @3 ».
 - Les menus sont en `role="menu"` avec flèches, Début et Fin. Échap ferme le menu et rend le focus au bouton.
-- Les listes `@` et `/` sont en `combobox` dans le champ (`aria-activedescendant`). Le nombre de résultats est annoncé poliment.
+- Les listes `@` et `/` sont en `combobox` dans le champ (`aria-activedescendant`). Le nombre de résultats est annoncé poliment. La liste des étapes ouverte depuis le menu « + » est un sous-menu, pas un `combobox` (le focus est déjà dans le menu).
 - Raccourcis :
   - `Ctrl` (ou `Cmd`) + `/` ouvre les commandes ;
   - `Ctrl` (ou `Cmd`) + `.` arrête la réponse : c'est le bouton Arrêter, qui remplace Envoyer pendant le travail, comme aujourd'hui.
