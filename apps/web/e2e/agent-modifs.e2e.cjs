@@ -189,7 +189,8 @@ const stateOf = () => {
         (await card.locator('.ai-ag-st').innerText()) === 'En attente' &&
         (await card.locator('.ai-ag-act__lab').innerText()).startsWith('Étape 1 · Bulle 1') &&
         !detail.includes('{{') &&
-        (await card.locator('.ai-ag-act__detail s .var-chip').innerText()) === 'Nom de l’entreprise' &&
+        // Recette UX d17c1528 : la puce prend le libellé de la variable de l'espace (« Entreprise »)
+        (await card.locator('.ai-ag-act__detail s .var-chip').innerText()) === 'Entreprise' &&
         detail.includes(SHORT) &&
         (await card.locator('.ai-ag-act__detail s').innerText()).startsWith('Bienvenue chez'),
       'aperçu avant / après (« Étape 1 · Bulle 1 », avant barré), variable en pastille sans {{…}}, rien d’écrit avant « Appliquer »',
