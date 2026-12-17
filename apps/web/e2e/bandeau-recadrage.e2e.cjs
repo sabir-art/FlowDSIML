@@ -43,6 +43,8 @@ function oldPublication(
   });
   d.status = 'published';
   d.current_version_id = 'v-ancienne';
+  // Démo à jour : aucune modification depuis cette publication
+  d.updated_at = '2026-12-10T09:00:00Z';
 }
 
 (async () => {
@@ -159,9 +161,14 @@ function oldPublication(
     `390 px : texte au-dessus des boutons, sans débordement (${JSON.stringify(geo)})`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/bandeau-recadrage-390${sfx}.png` });
+  // Recette 38845fc0 (P2) : une seule action ; démo à jour, pas de « Publier les modifications »
+  ok(
+    (await page.getByRole('button', { name: /Publier les modifications|^Publier$/ }).count()) === 0,
+    '390 px, démo à jour : pas de « Publier les modifications » (seul le bandeau propose de republier)',
+  );
   await banner(page).getByRole('button', { name: 'Republier la démo' }).click();
   await page.locator('dialog.gdpr-dialog[open]').waitFor();
-  ok(true, '390 px : « Republier la démo » ouvre la publication (démo à jour comprise)');
+  ok(true, '390 px : « Republier la démo » ouvre lui-même la fenêtre de publication');
   await page.context().close();
 
   ok(errors.length === 0, `aucune erreur de page${errors.length ? ` : ${errors.join(' | ')}` : ''}`);
