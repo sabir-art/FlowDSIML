@@ -1,0 +1,174 @@
+/**
+ * F3 §2 : onglet « Pilotage par structure » de la page Apprenants (maquette refonte/f3-suivi.html, vue « structures »).
+ *  - 4 KPI, carte de chaleur structure × module (vrai tableau, valeur écrite, 5 paliers), courbe et son tableau ;
+ *  - anonymat : une structure de 4 personnes est masquée (« — », jamais de chiffre) ;
+ *  - un clic sur une case ouvre l'onglet Apprenants filtré sur la structure et le module ;
+ *  - exports CSV (structure × module) et PNG ; 1440 et 390 px ; axe sans violation.
+ * Faux Supabase, données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node …
+ */
+const fs = require('fs');
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install } = require('./fake-supabase.cjs');
+const { learnersFixture } = require('./learners-data.cjs');
+const { sfx, themedContext } = require('./_theme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const plain = (x) => String(x ?? '').replace(/[\u00a0\u202f]/g, ' ');
+
+/** Données du suivi, plus une structure « Antenne Est » de 4 personnes sur le parcours « Logiciel métier ». */
+function data() {
+  const f = learnersFixture();
+  const p = f.progress;
+  p.structures.push({ id: 'st-est', name: 'Antenne Est' });
+  const tmpl = p.learners.find((l) =>
+    l.modules.some((m) => m.demoId === 'm-prise' && m.status === 'validated'),
+  );
+  for (let i = 0; i < 4; i++)
+    p.learners.push({
+      ...tmpl,
+      id: `est-${i}`,
+      email: `est${i}@mission-locale.example`,
+      name: `Est ${i}`,
+      structureId: 'st-est',
+    });
+  return f;
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  const state = await install(page);
+  const f = data();
+  state.learners = f.progress;
+  state.learnerDetail = f.detail;
+
+  await page.goto(`${APP}/#/learners?tab=structures`);
+  const pane = page.locator('#l13-panel-structures');
+  await pane.waitFor();
+  ok(
+    (await page.getByRole('tab', { name: 'Pilotage par structure' }).getAttribute('aria-selected')) ===
+      'true',
+    'onglet « Pilotage par structure » sélectionné par ?tab=structures',
+  );
+
+  // ===== KPI =====
+  const labels = (await pane.locator('.fd-kpi__label').allTextContents()).map(plain);
+  ok(
+    labels.join('|') ===
+      'Personnes formées|Structures au-dessus de l’objectif|Progression · 7 jours|Module le moins validé',
+    `4 KPI de la maquette (${labels.join(' | ')})`,
+  );
+  const foot = plain(await pane.locator('.fd-kpi__foot').first().innerText());
+  ok(/^4 modules validés · objectif 80 %$/.test(foot), `KPI formées : objectif écrit (« ${foot} »)`);
+
+  // ===== Carte de chaleur =====
+  const heat = pane.locator('table.heat');
+  ok(
+    (await heat.locator('caption').innerText()).includes('Part des apprenants ayant validé chaque module') &&
+      (await heat.locator('thead th[scope="col"]').count()) === 5 &&
+      (await heat.locator('tbody th[scope="row"]').count()) >= 3,
+    'carte de chaleur : vrai tableau, légende masquée, en-têtes de ligne et de colonne',
+  );
+  const est = heat.locator('tbody tr', { has: page.locator('th', { hasText: 'Antenne Est' }) });
+  const estText = plain(await est.innerText());
+  ok(
+    (await est.locator('td').count()) === 4 &&
+      (await est.locator('td button').count()) === 0 &&
+      !/\d+ %/.test(estText) &&
+      (await est.locator('td').first().getAttribute('title'))?.startsWith('Moins de 5 personnes'),
+    `structure de 4 personnes : cases masquées, sans chiffre ni lien (« ${estText} »)`,
+  );
+  const cells = heat.locator('tbody td button');
+  const values = (await cells.allTextContents()).map(plain);
+  ok(
+    values.length > 0 && values.every((v) => /^\d+ %$/.test(v)),
+    `valeur toujours écrite dans chaque case visible (${values.join(', ')})`,
+  );
+  const levels = await heat.locator('tbody td').evaluateAll((tds) => tds.map((td) => td.className));
+  ok(
+    levels.every((c) => /^h[0-4]$/.test(c)),
+    `paliers h0 à h4 de la maquette (${[...new Set(levels)].join(', ')})`,
+  );
+  ok((await pane.locator('.heat-legend i').count()) === 5, 'légende : 5 paliers');
+
+  // ===== Courbe =====
+  const svg = pane.locator('svg.trend-chart');
+  const aria = plain(await svg.getAttribute('aria-label'));
+  ok(
+    (await svg.getAttribute('role')) === 'img' &&
+      /de S\d+ à S\d+ : de \d+ % à \d+ %\. Objectif : 80 %\./.test(aria),
+    `courbe : role img et phrase de synthèse (« ${aria} »)`,
+  );
+  ok(
+    (await pane.locator('table.sr-only tbody tr').count()) === 8 &&
+      (await svg.locator('text', { hasText: 'Objectif 80' }).count()) === 1,
+    'courbe : 8 semaines par défaut, tableau de valeurs masqué, ligne d’objectif',
+  );
+  await pane.getByRole('button', { name: '4 sem.' }).click();
+  ok((await pane.locator('table.sr-only tbody tr').count()) === 4, 'période « 4 sem. » : 4 semaines');
+
+  // ===== Exports =====
+  const [csv] = await Promise.all([
+    page.waitForEvent('download'),
+    pane.getByRole('button', { name: 'Exporter CSV' }).click(),
+  ]);
+  const csvText = fs.readFileSync(await csv.path(), 'utf8').replace(/^\uFEFF/, '');
+  ok(
+    csv.suggestedFilename() === 'pilotage-par-structure.csv' &&
+      csvText.split('\n')[0].startsWith('Structure;Personnes;1 · Prise en main') &&
+      /\nAntenne Est;—;—;—;—;—;—/.test(csvText),
+    `export CSV structure × module, structure de 4 personnes masquée (« ${csvText.split('\n').slice(0, 2).join(' / ')} »)`,
+  );
+  const [png] = await Promise.all([
+    page.waitForEvent('download'),
+    pane.getByRole('button', { name: 'Exporter PNG' }).click(),
+  ]);
+  const head = fs.readFileSync(await png.path()).subarray(0, 8);
+  ok(
+    png.suggestedFilename() === 'pilotage-par-structure.png' &&
+      head.equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+    'export PNG de la carte de chaleur',
+  );
+
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/pilotage-structures${sfx}.png`, fullPage: true });
+  const axe = await new AxeBuilder({ page }).include('#l13-panel-structures').analyze();
+  ok(axe.violations.length === 0, `axe, onglet (${axe.violations.map((v) => v.id).join(', ')})`);
+
+  // ===== Clic sur une case : liste filtrée sur la structure et le module =====
+  const nord = heat.locator('tbody tr', { has: page.locator('th', { hasText: 'Antenne Nord' }) });
+  await nord.locator('td button').first().click();
+  await page.waitForSelector('.l13-table');
+  const url = page.url();
+  ok(
+    /structure=st-nord/.test(url) && /module=m-prise/.test(url) && !/tab=structures/.test(url),
+    `case : onglet Apprenants filtré sur la structure et le module (${url.split('?')[1]})`,
+  );
+
+  // ===== 390 px : la carte défile dans sa carte, la page ne déborde pas =====
+  const ctx2 = await themedContext(b, { viewport: { width: 390, height: 844 } });
+  const phone = await ctx2.newPage();
+  phone.on('pageerror', (e) => errors.push(e.message));
+  const state2 = await install(phone);
+  state2.learners = data().progress;
+  await phone.goto(`${APP}/#/learners?tab=structures`);
+  await phone.locator('#l13-panel-structures').waitFor();
+  const over = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  ok(over <= 0, `390 px : pas de défilement horizontal de la page (${over} px)`);
+  const scroll = await phone
+    .locator('.l13-structures__scroll')
+    .evaluate((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === 'auto');
+  ok(scroll, '390 px : la carte de chaleur défile dans sa carte');
+  if (SHOTS) await phone.screenshot({ path: `${SHOTS}/pilotage-structures-390${sfx}.png`, fullPage: true });
+
+  ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
+  await b.close();
+})();

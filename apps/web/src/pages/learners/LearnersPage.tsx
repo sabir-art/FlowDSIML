@@ -37,6 +37,7 @@ import { ExportDialog } from './LearnersExportDialog';
 import { EraseDialog } from './EraseDialog';
 import { LearnerDrawer } from './LearnerDrawer';
 import { FormationView } from './FormationView';
+import { StructuresView } from './StructuresView';
 import { ListView } from './ListView';
 
 type Overlay =
@@ -72,7 +73,8 @@ export function LearnersPage() {
     if (allowed) void load();
   }, [allowed, load]);
 
-  const tab = params.get('tab') === 'formation' ? 'formation' : 'liste';
+  const TABS = ['liste', 'formation', 'structures'] as const;
+  const tab = TABS.find((x) => x !== 'liste' && x === params.get('tab')) ?? 'liste';
   const filters: Filters = {
     path: params.get('formation') ?? '',
     status: (['done', 'active', 'stale', 'quiz'].includes(params.get('statut') ?? '')
@@ -230,7 +232,7 @@ export function LearnersPage() {
         ) : (
           <>
             <div className="tabs l13-tabs" role="tablist" aria-label={t('learners.tabs.label')}>
-              {(['liste', 'formation'] as const).map((id) => (
+              {TABS.map((id, i) => (
                 <button
                   key={id}
                   role="tab"
@@ -242,7 +244,7 @@ export function LearnersPage() {
                   onClick={() => setParam({ tab: id === 'liste' ? null : id })}
                   onKeyDown={(e) => {
                     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                      const n = id === 'liste' ? 'formation' : 'liste';
+                      const n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]!;
                       setParam({ tab: n === 'liste' ? null : n });
                       document.getElementById(`l13-tab-${n}`)?.focus();
                     }
@@ -281,6 +283,12 @@ export function LearnersPage() {
                 onGrant={(r) => void grant(r)}
                 onExport={() => setOverlay({ kind: 'export' })}
                 actions={actionItems}
+              />
+            ) : tab === 'structures' ? (
+              <StructuresView
+                data={data}
+                selectedPath={filters.path || data.paths[0]!.id}
+                onList={(patch) => setParam({ tab: null, ...patch })}
               />
             ) : (
               <FormationView

@@ -3269,3 +3269,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « toute suppression est C » (agent.guards.test, garde 2) l'interdit. Garde non assouplie : l'outil reste « plus tard »
   et sortira en C avec les fenêtres. Calcul prêt et testé (`planDeleteVariable`, refus `VAR_USED`). Signalé au chef et à
   l'UX.
+
+## 17/12 · Lot UX 1 : pilotage par structure (F3 §2)
+
+- Onglet placé en 3e position (« Tous les apprenants », « Par formation », « Pilotage par structure ») : la fiche des
+  lots dit « après Apprenants » ; l'onglet « Par formation », livré entre-temps, reste à sa place.
+- Calcul côté client, à partir des données déjà chargées par la page (`learners_progress`) : pas de migration.
+  « Formée » à une date = tous les modules obligatoires validés, date de la dernière activité (même règle que
+  `pathState.doneAt`). Progression sur 7 jours : part formée aujourd'hui moins part formée il y a 7 jours, même
+  population.
+- Anonymat : une structure de moins de 5 personnes sur le parcours a toutes ses cases masquées (« — », texte
+  `minGroup` pour les lecteurs d'écran et en infobulle), n'est pas cliquable, ne compte pas dans « Structures au-dessus
+  de l'objectif » et sort masquée dans le CSV (nombre de personnes compris).
+- PNG : le tableau affiché est redessiné sur un canvas avec ses couleurs calculées (aucune dépendance ajoutée).
+- CSS de la maquette (`refonte.css`, bloc F3 : `.heat`, `.heat-legend`, `.trend-chart`, `.st-grid`) absent de l'app :
+  repris dans `learners/couches.css` sous `.l13-structures`, espacements et rayons par les jetons. Courbe : `viewBox`
+  élargi de 16 px à gauche pour que « 100 % » ne soit pas coupé ; titre de carte qui laisse passer le sélecteur de
+  période à la ligne.
