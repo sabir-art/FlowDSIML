@@ -433,6 +433,14 @@ Deno.test(
   },
 );
 
+Deno.test('agent : « Mode Plan » (§4.1) dans les consignes, sauf en lecture seule', async () => {
+  const { systemPrompt } = await import('./agentPrompt.ts');
+  assert(systemPrompt('fr', 'ask', true).includes('Mode Plan'));
+  assert(systemPrompt('fr', 'apply', true).includes('Mode Plan'));
+  assert(!systemPrompt('fr', 'read', true).includes('Mode Plan'));
+  assert(!systemPrompt('fr', 'ask').includes('Mode Plan'));
+});
+
 Deno.test(
   'agent : consigne des éléments de capture (plusieurs, aucun, hors ancienne capture, sans éléments)',
   async () => {
@@ -647,6 +655,13 @@ Deno.test(
     for (const n of CHANGING) assert(!names('read').includes(n));
   },
 );
+
+Deno.test('agent : « Mode Plan » (§4.1), aucune modification sans plan lancé, même la première', () => {
+  const h = [ask('Raccourcis la bulle 3')];
+  assertEquals([...outOfPlan(h, [use('a', 'set_hotspot')], CHANGING, 0)], ['a']);
+  // Une lecture et l'annonce du plan passent
+  assertEquals([...outOfPlan(h, [use('g', 'get_step'), use('p', 'propose_plan')], CHANGING, 0)], []);
+});
 
 Deno.test('agent : sans plan lancé, une seule modification par demande ; la 2e est refusée', () => {
   const h = [ask('Raccourcis la bulle 3')];

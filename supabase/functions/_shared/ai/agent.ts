@@ -282,13 +282,15 @@ export interface AgentInput {
   run?: string;
   /** Confirmations des actions C du tour précédent (clic dans la fenêtre de l'interface, §3.2). */
   confirms?: Confirmation[];
+  /** AGENT-01 §4.1 « Mode Plan » : aucune modification sans plan lancé (plus restrictif, jamais plus large). */
+  plan?: boolean;
 }
 export interface AgentDeps {
   secret: string;
   now: () => number;
   provider: AgentProvider;
   cards: HelpCard[];
-  system: (lang: 'fr' | 'en', mode: AgentMode) => string;
+  system: (lang: 'fr' | 'en', mode: AgentMode, plan?: boolean) => string;
   policy: () => Promise<Record<string, ZoneLevel>>;
   /** ai_reserve_run ; lève Error(code). */
   reserve: (level: AgentLevel, mode: AgentMode) => Promise<{ runId: string; mode: AgentMode }>;
@@ -503,7 +505,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
             model: claims.mo,
             effort: spec.effort,
             maxTokens: spec.maxTokens,
-            system: deps.system(input.lang, claims.m),
+            system: deps.system(input.lang, claims.m, input.plan === true),
             messages,
             tools: tools.map((t) => ({
               name: t.name,
@@ -551,7 +553,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
           >;
           // Entrées complètes : relayées pour les outils déclarés ; question de précision : événement à part.
           // Une modification hors du plan lancé est relayée refusée : le navigateur ne l'exécute pas (§3.1)
-          const refused = outOfPlan(messages, uses, changing);
+          const refused = outOfPlan(messages, uses, changing, input.plan === true ? 0 : FREE_CHANGES);
           // Seuil des 25 (§1.2) : total de la demande tenu dans le jeton ; les M qui le dépassent demandent un clic
           const bulk = needsConfirm(uses, touched);
           touched = bulk.total;
@@ -679,6 +681,8 @@ export function outOfPlan(
   history: Array<{ role: string; content: Block[] }>,
   current: Use[],
   changing: ReadonlySet<string>,
+  /** Modifications permises sans plan lancé : FREE_CHANGES, ou 0 en « Mode Plan » (§4.1). */
+  freeChanges = FREE_CHANGES,
 ): Set<string> {
   let start = 0;
   history.forEach((m, i) => {
@@ -688,7 +692,7 @@ export function outOfPlan(
   });
   const plans = new Map<string, string[]>();
   let budget: string[] | null = null;
-  let free = FREE_CHANGES;
+  let free = freeChanges;
   for (const m of history.slice(start)) {
     if (m.role === 'user') {
       for (const b of m.content) {

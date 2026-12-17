@@ -7,7 +7,8 @@
    - agent-confirm.css : fenêtres de confirmation des actions C (liste, temps de voix, mot de passe)
    - agent-voix.css : voix off générée par l'agent (jauge, note, écoute)
    - agent-etat.css : assistant désactivé ou composeur bloqué par une limite
-   - agent-outils.css : aperçus des outils reportés (vignette de bulle, capture avant / après) */
+   - agent-outils.css : aperçus des outils reportés (vignette de bulle, capture avant / après)
+   - agent-contexte.css : « + Ajouter du contexte », puces de contexte, menu des étapes, note sous le message */
 @import './agent-reponse.css';
 @import './agent-actions.css';
 @import './agent-notes.css';
@@ -15,3 +16,4 @@
 @import './agent-voix.css';
 @import './agent-etat.css';
 @import './agent-outils.css';
+@import './agent-contexte.css';
