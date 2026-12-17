@@ -97,6 +97,18 @@ const ok = (c, l) => {
       (await box.getByRole('option').nth(1).getAttribute('aria-selected')) === 'true',
     'les flèches déplacent l’option active',
   );
+  // Recette UX e0b016dd (P3) : option active au fond surligné, sans contour
+  const look = await box
+    .getByRole('option')
+    .nth(1)
+    .evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { shadow: cs.boxShadow, outline: cs.outlineStyle, bg: cs.backgroundColor };
+    });
+  ok(
+    look.shadow === 'none' && look.outline === 'none' && look.bg !== 'rgba(0, 0, 0, 0)',
+    `option active : fond surligné, sans contour (${JSON.stringify(look)})`,
+  );
   await page.keyboard.press('Enter');
   ok(
     (await field.inputValue()) === '/verifier ' &&

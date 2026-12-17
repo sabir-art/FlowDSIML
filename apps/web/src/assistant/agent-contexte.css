@@ -110,9 +110,9 @@
 }
 
 /* ---- Liste ouverte par « @ » (combobox) : l'option active a le repère du focus, le focus restant dans le champ ---- */
+/* Option active : fond surligné, comme le survol du menu ; pas de contour (le focus reste dans le champ) */
 .ai-ctx-opt.is-active {
   background: var(--fd-color-surface-hover);
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
 .ai-ctx-none {
   margin: 0;
