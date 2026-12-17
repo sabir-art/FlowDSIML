@@ -42,3 +42,15 @@ Capture : `r087a-flou-panneau-clair.png`.
 - Il y a 10 rubriques, séparées par un filet pleine largeur (aucun sur la première), sur toute la largeur du panneau (319 px). Le titre est le même partout, avec les icônes `languages` et `proportions`. Les rubriques repliées font 48 px.
 - Le rendu est identique à la planche.
 - **E3 de `l45-espacements` à 10 px au lieu de 8 : confirmé.** Ma planche demande 10 px entre le titre d'une rubrique ouverte et son premier champ (README r089, « 10 px entre le titre et le premier champ »). La règle est limitée à `.st-panel` : les autres panneaux gardent 8 px.
+
+---
+
+## Re-recette ae561a4e : les P3 du panneau Flou sont tous clos
+
+- Bancs, en clair comme en sombre : `flou-panneau` 18 ok, `flou-html` 23 ok, `l12` 26 ok.
+- **Levé** : le contenu du panneau s'aligne sur son titre (x = 1089), sur les captures comme sur l'étape HTML (`r087a-flou-panneau-ae561a4e-clair.png`).
+- **Levé** : l'étiquette au canevas dit « Zone 1 · Flou » (ou Pixels, Masque) et se place sous le coin droit de la zone ; elle ne cache plus la capture.
+- **Levé** : le résumé de « Forme et position » finit par « · Toutes les étapes » quand la zone est copiée sur toutes les étapes. L'e2e le vérifie, avec une contre-épreuve rouge.
+- **Clos par décision du chef (17/12)** : les guillemets de « 312 ». L'espace fine U+202F est bien dans le texte, mais Plus Jakarta Sans la dessine sur 1,1 px. La règle typographique de l'app reste la même partout, sans exception locale. Si l'on veut élargir cette espace, ce sera une proposition séparée, pour toute l'app.
+
+Plus aucun point ouvert sur r087.
