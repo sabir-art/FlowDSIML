@@ -50,6 +50,7 @@ export function SegmentsTab({
   source,
   demos,
   canEdit,
+  onClearFilters,
   initial,
   segments,
   reload,
@@ -62,6 +63,8 @@ export function SegmentsTab({
   source: Source | '';
   demos: Demos;
   canEdit: boolean;
+  /** Lot 3 (L19 §1) : retire la source du haut (état vide filtré). */
+  onClearFilters: () => void;
   /** Préremplissage depuis « Enregistrer comme segment ». */
   initial: SegmentDef | null;
   segments: Segment[];
@@ -223,6 +226,15 @@ export function SegmentsTab({
                 : t('analytics.adv.seg.matching', { count, n: formatNumber(count) })}
           </span>
         </div>
+        {/* Lot 3 (EMPTY-01) : aucun visiteur à cause de la source choisie en haut, une action pour la retirer */}
+        {count === 0 && !!source && (
+          <p className="help l19-empty-filtered">
+            {t('analytics.adv.seg.emptyFiltered')}{' '}
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onClearFilters}>
+              {t('analytics.clearFilters')}
+            </button>
+          </p>
+        )}
         {err && (
           <p className="help is-error" role="alert">
             {err}

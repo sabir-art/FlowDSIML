@@ -31,7 +31,8 @@ export type Tab = 'overview' | 'demos' | 'sessions' | 'leads' | 'live' | 'tests'
 /** L48-D §1 : onglets rangés dans le menu « Plus » (routes inchangées). */
 export const MORE: Tab[] = ['live', 'tests', 'segments', 'alerts'];
 /** Onglets où la barre de filtres (segment) s'applique. */
-export const FILTERED: Tab[] = ['overview', 'demos', 'sessions', 'leads', 'segments'];
+// Lot 3 (L19 §1) : « Sondages et tests » lit aussi la barre de filtres (Temps réel et Alertes restent hors filtres)
+export const FILTERED: Tab[] = ['overview', 'demos', 'sessions', 'leads', 'tests', 'segments'];
 export const PERIODS = [7, 30, 90] as const;
 export const PAGE = 25;
 /** L48-D §2 : au-delà, le menu Démo a un champ de recherche. */

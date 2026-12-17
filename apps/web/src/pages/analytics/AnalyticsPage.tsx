@@ -105,6 +105,11 @@ export function AnalyticsPage() {
     [segId, filters],
   );
   const segKey = JSON.stringify(pSegment);
+  // Lot 3 (L19 §1) : « Retirer les filtres » d'un résultat vide : source et puces retirées, démo et période gardées
+  const clearFilters = () => {
+    setSource('');
+    patchParams({ f: null, seg: null });
+  };
   const [segInitial, setSegInitial] = useState<SegmentDef | null>(null);
   const [demos, setDemos] = useState<
     Array<{ id: string; title: string; folder: string | null; sandbox: boolean }>
@@ -498,7 +503,15 @@ export function AnalyticsPage() {
       )}
       {tab === 'tests' && (
         <section role="tabpanel" id="an-panel-tests" aria-label={t('analytics.tab.tests')}>
-          <SurveysTab demo={demo} demos={demos} days={days} source={source} canEdit={canEdit} />
+          <SurveysTab
+            demo={demo}
+            demos={demos}
+            days={days}
+            source={source}
+            segment={pSegment}
+            canEdit={canEdit}
+            onClearFilters={clearFilters}
+          />
         </section>
       )}
       {tab === 'segments' && (
@@ -510,6 +523,7 @@ export function AnalyticsPage() {
             source={source}
             demos={demos}
             canEdit={canEdit}
+            onClearFilters={clearFilters}
             initial={segInitial}
             segments={segments}
             reload={reloadSegments}
