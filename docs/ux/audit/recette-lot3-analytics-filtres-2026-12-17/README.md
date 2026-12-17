@@ -28,3 +28,30 @@ Quand la barre dit « Démo : Toutes les démos », l'onglet ajoute son propre m
 ## Captures
 
 `analytics-sondages-filtre-vide(-sombre).png`, `analytics-segments-filtre(-sombre).png`.
+
+## Seconde passe · 18ec7cb7 (correctifs 3cc96b4d)
+
+J'ai relancé les e2e `analytics-filtres-sondages` et `agent-suppressions-c` en clair et en sombre : 0 échec. La CI tournait encore pendant la passe.
+
+**Verdict : OK.** Le P2 et les 3 P3 sont levés.
+
+- **P2, levé.** Le menu a son libellé visible « Sondages de la démo » et l'aide en atténué en dessous (capture `analytics-sondages-filtre-vide-v2.png`).
+- **P3 1, levé.** « Enregistrer comme segment » est devenu un bouton discret avec l'icône `bookmark-plus`. À 1440 px, il passe à la ligne parce que la ligne des filtres est pleine : c'est accepté, il reste juste sous « Ajouter un filtre ».
+- **P3 2, levé.** Sur la carte A/B, la mention n'apparaît qu'avec un filtre ou une période autre que celle par défaut.
+- **P3 3, levé.** La capture `analytics-segments-aucun-visiteur(-sombre).png` montre le message et « Retirer les filtres » dans la carte, sous le compteur « 0 visiteur correspond ».
+
+## Aussi recetté : fenêtre C `delete_cta` (agent-01-confirmations §1 quinquies)
+
+**OK.** Les éléments correspondent à la spec :
+- le titre « Supprimer le bouton d’action de l’étape 1 ? » ;
+- le libellé du bouton et le domaine seul (acme.example), jamais l'adresse complète ;
+- la phrase « Annuler » ;
+- le bouton danger « Supprimer le bouton ».
+
+Le comportement aussi :
+- le focus s'ouvre sur « Annuler » ;
+- Échap donne « Annulée par vous » ;
+- la ligne devient « Bouton d’action supprimé » ;
+- « Tout annuler » remet le bouton.
+
+Capture : `agent-c-bouton-action(-sombre).png`.
