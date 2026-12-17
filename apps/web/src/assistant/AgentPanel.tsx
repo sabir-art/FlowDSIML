@@ -62,6 +62,7 @@ import { AgentTargetQuestion, targetQuestionText } from './AgentTargetQuestion';
 import { useBlockText } from './AiWrite';
 import { AgentWelcomeWrite } from './AgentWelcomeWrite';
 import { usePublishRequest } from '../pages/editor/publishRequest';
+import { ContextChips, ContextMenu, mentionLabel, type ContextMenuState } from './ContextMenu';
 import './ai.css';
 import './agent.css';
 
@@ -462,8 +463,13 @@ export function AgentPanel({
     }),
     [user, t, ws, lang, loadLinks],
   );
+  // AGENT-01 §4.1 (a) : « Mode Plan » et étapes mentionnées, joints à la prochaine demande
+  const [planMode, setPlanMode] = useState(false);
+  const [mentions, setMentions] = useState<number[]>([]);
+  const [ctxMenu, setCtxMenu] = useState<ContextMenuState>(null);
+  const mentionSteps = editor.steps.map((s, i) => ({ n: i + 1, title: s.title }));
   const { view, setView, send, retry, stop, decide } = useAgentRun(
-    { ws, demo: editor.demo!.id, lang, model, effort, mode, snapshot, exec },
+    { ws, demo: editor.demo!.id, lang, model, effort, mode, planMode, snapshot, exec },
     onEvent,
   );
   // D19, option A : Mouvement pendant les actions qui modifient la démo et entre deux voix générées
@@ -601,9 +607,22 @@ export function AgentPanel({
   const submit = (text: string, target?: string) => {
     if (!text.trim() || view.busy || off) return;
     setOrb('receiving');
-    send(text, target);
+    // §4.1 : contexte joint. L'agent ne reçoit que les numéros des étapes (leurs titres sont des données de la démo)
+    const labels = mentions.map((n) => mentionLabel(t, n, mentionSteps[n - 1]?.title ?? ''));
+    const note = [planMode ? t('agent.ctx.plan') : '', ...labels].filter(Boolean).join(' · ');
+    send(text, target, {
+      note,
+      context: mentions.length ? t('agent.ctx.sent', { list: mentions.join(', ') }) : '',
+    });
+    setMentions([]);
     setDraft('');
     input.current?.focus();
+  };
+  const focusField = () => input.current?.focus();
+  const addMention = (n: number) => {
+    // « @ » tapé dans le champ : il devient la puce
+    setDraft((d) => d.replace(/(^|\s)@$/, '$1'));
+    setMentions((m) => (m.includes(n) ? m : [...m, n]));
   };
   const named = mentionModelLabel(model, models, t('ai.model.auto'));
   const mention = named
@@ -788,6 +807,16 @@ export function AgentPanel({
         disabled={off}
         tools={
           <>
+            <ContextMenu
+              open={ctxMenu}
+              setOpen={setCtxMenu}
+              steps={mentionSteps}
+              plan={planMode}
+              onPlan={setPlanMode}
+              onMention={addMention}
+              focusField={focusField}
+              disabled={off}
+            />
             <ShieldMenu value={mode} onChange={setMode} viewer={viewer} />
             {/* §5 : « Assistance IA » de l'accueil (AgentWelcomeWrite), dans le champ comme dans l'ancien assistant */}
             <span className="ai-as-tools" ref={setToolSlot} />
@@ -804,23 +833,37 @@ export function AgentPanel({
         stop={view.busy ? { label: t('ai.assistant.stop'), onStop: stop } : undefined}
         onSubmit={() => submit(draft)}
         renderInput={(props) => (
-          <textarea
-            {...props}
-            disabled={off || undefined}
-            ref={(el) => {
-              input.current = el;
-              if (typeof props.ref === 'function') props.ref(el);
-            }}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              props.onKeyDown?.(e);
-              // §4.5 : Ctrl (ou Cmd) + . arrête la réponse
-              if ((e.ctrlKey || e.metaKey) && e.key === '.' && view.busy) {
-                e.preventDefault();
-                stop();
-              } else if (e.key === 'Escape' && !e.defaultPrevented) onClose();
-            }}
-          />
+          <>
+            <ContextChips
+              plan={planMode}
+              mentions={mentions}
+              steps={mentionSteps}
+              onPlanOff={() => setPlanMode(false)}
+              onRemove={(n) => setMentions((m) => m.filter((x) => x !== n))}
+              focusField={focusField}
+            />
+            <textarea
+              {...props}
+              disabled={off || undefined}
+              ref={(el) => {
+                input.current = el;
+                if (typeof props.ref === 'function') props.ref(el);
+              }}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                // §4.1 : « @ » en début de message ou après une espace ouvre la liste des étapes
+                if (/(^|\s)@$/.test(e.target.value) && mentionSteps.length) setCtxMenu('steps');
+              }}
+              onKeyDown={(e) => {
+                props.onKeyDown?.(e);
+                // §4.5 : Ctrl (ou Cmd) + . arrête la réponse
+                if ((e.ctrlKey || e.metaKey) && e.key === '.' && view.busy) {
+                  e.preventDefault();
+                  stop();
+                } else if (e.key === 'Escape' && !e.defaultPrevented) onClose();
+              }}
+            />
+          </>
         )}
       />
     </div>
@@ -964,6 +1007,7 @@ function AgentItem({
         <div className="ai-as-msg is-user">
           <p className="ai-as-author sr-only">{t('ai.assistant.you')}</p>
           <p className="ai-as-text">{item.text}</p>
+          {item.note && <p className="ai-ctx-note">{item.note}</p>}
         </div>
       );
     case 'reply':

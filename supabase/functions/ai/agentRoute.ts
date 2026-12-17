@@ -92,6 +92,9 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
   const messages = cleanMessages(body.messages, (s) => redact(s).text);
   if (!messages) return json(400, { error: 'BAD_MESSAGES' });
   const run = typeof body.run === 'string' ? body.run : undefined;
+  // AGENT-01 §4.1 « Mode Plan » : booléen facultatif ; il ne fait que restreindre (aucune modification sans plan lancé)
+  if (body.plan !== undefined && typeof body.plan !== 'boolean') return json(400, { error: 'BAD_REQUEST' });
+  const plan = body.plan === true;
   // Confirmations des actions C (§3.2) : au plus 25 par tour, champs courts ; une forme inattendue est refusée
   const confirms = body.confirms === undefined ? [] : body.confirms;
   if (
@@ -143,6 +146,7 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
       messages,
       run,
       confirms: confirms as Confirmation[],
+      plan,
     },
     {
       secret,

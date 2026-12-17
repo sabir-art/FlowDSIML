@@ -27,6 +27,8 @@ export interface AgentTurn {
   run?: string;
   /** Confirmations des actions C (clic dans la fenêtre), rendues au serveur au tour suivant (§3.2). */
   confirms?: Array<{ id: string; value: string; at: number; label: string }>;
+  /** AGENT-01 §4.1 « Mode Plan » : toujours un plan à valider avant d'agir. */
+  plan?: boolean;
 }
 
 export async function agentTurn(turn: AgentTurn, onEvent: (e: AgentEvent) => void, signal: AbortSignal) {
@@ -52,6 +54,7 @@ export async function agentTurn(turn: AgentTurn, onEvent: (e: AgentEvent) => voi
         ...(turn.model !== 'auto' ? { model: turn.model } : {}),
         ...(turn.run ? { run: turn.run } : {}),
         ...(turn.confirms?.length ? { confirms: turn.confirms } : {}),
+        ...(turn.plan ? { plan: true } : {}),
       }),
     });
   } catch {

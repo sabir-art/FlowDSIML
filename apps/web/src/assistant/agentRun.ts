@@ -12,7 +12,8 @@ type Event = agent.AgentEvent;
 type Block = agent.ContentBlock;
 
 export type Item =
-  | { kind: 'user'; text: string }
+  /** note : contexte joint, montré sous le message (« Mode Plan · @Étape 3 · … », AGENT-01 §4.1). */
+  | { kind: 'user'; text: string; note?: string }
   /** Réponse en cours ou finie : texte cumulé ; `articles` : sources de l'aide citées (§3.1). */
   /** `removed` : adresses d'origine inconnue retirées par le serveur (§1 ter) : une note sous la réponse. */
   | { kind: 'reply'; text: string; articles: string[]; searching: boolean; done: boolean; removed?: number }
@@ -242,10 +243,10 @@ export function retrying(v: AgentView): AgentView {
 }
 
 /** Envoi d'un message : il entre dans le journal, et la région polie dit « L'assistant répond… » (§5.4). */
-export function sending(v: AgentView, text: string): AgentView {
+export function sending(v: AgentView, text: string, note?: string): AgentView {
   return {
     ...v,
-    items: [...v.items, { kind: 'user', text }],
+    items: [...v.items, { kind: 'user', text, ...(note ? { note } : {}) }],
     busy: true,
     req: v.req + 1,
     announce: say(v, 'agent.announce.start'),

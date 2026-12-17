@@ -1,0 +1,110 @@
+/* AGENT-01 §4.1, partie (a) (planche agent-01-hd) : « + Ajouter du contexte », puces de contexte au-dessus du champ,
+   menu des étapes à mentionner et note sous le message envoyé */
+
+/* ---- Bouton « + » : 32 px, zone de clic de 40 px, au dessin du bouclier ---- */
+.ai-ctx-btn {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.ai-ctx-btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.ai-ctx-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.ai-ctx-btn:hover,
+.ai-ctx-btn[aria-expanded='true'] {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+}
+.ai-ctx-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.ai-ctx-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ---- Puces de contexte (planche : .fd-chips, .chip) ---- */
+.ai-ctx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 0;
+}
+.ai-ctx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface-sunken);
+  font-size: 12px;
+  color: var(--fd-color-text);
+}
+.ai-ctx-chip button {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-tag);
+  background: transparent;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+/* Cible de 24 px au moins (§4.5) */
+.ai-ctx-chip button::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+.ai-ctx-chip button svg {
+  width: 12px;
+  height: 12px;
+}
+.ai-ctx-chip button:hover {
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+}
+.ai-ctx-chip button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+
+/* ---- Menu des étapes : liste qui défile au-delà de 8 étapes ; numéro en vignette ---- */
+.ai-ctx-steps {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.ai-ctx-thumb {
+  font: 600 11px var(--fd-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Note sous le message envoyé : « Mode Plan · @Étape 3 · … » ---- */
+.ai-ctx-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}

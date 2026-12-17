@@ -7380,6 +7380,20 @@
     "full": "Cet espace est complet pour l’instant. Prévenez la personne qui vous a invité : elle doit libérer une place."
   },
   "agent": {
+    "ctx": {
+      "add": "Ajouter du contexte",
+      "mention": "Mentionner une étape",
+      "mentionHint": "ou tapez @",
+      "plan": "Mode Plan",
+      "planHint": "L’assistant propose un plan avant d’agir",
+      "stepsHead": "Étapes de la démo",
+      "stepLabel": "Étape {{n}} · {{title}}",
+      "chips": "Contexte joint à la demande",
+      "remove": "Retirer {{label}}",
+      "planOn": "Mode Plan activé.",
+      "planOff": "Mode Plan désactivé.",
+      "sent": "Étapes mentionnées : {{list}}."
+    },
     "announce": {
       "start": "L’assistant répond…",
       "done": "Réponse terminée",

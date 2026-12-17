@@ -34,6 +34,8 @@ export interface AgentRunConfig {
   model: AiModelChoice;
   effort: EffortLevel;
   mode: agent.AgentMode;
+  /** AGENT-01 §4.1 « Mode Plan ». */
+  planMode?: boolean;
   snapshot: () => DemoSnapshot;
   /** Modifications (A3a) : calcul contre la démo ouverte, application par l'éditeur (rend l'enregistrement). */
   exec: {
@@ -321,6 +323,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
             model: k.model,
             effort: k.effort,
             mode: k.mode,
+            plan: k.planMode === true,
             messages: history.current,
             run: token,
             // Clics de confirmation des actions C du tour précédent, une seule fois
@@ -364,10 +367,12 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   );
 
   const send = useCallback(
-    (text: string, target?: string) => {
-      const q = text.trim();
-      if (!q) return;
-      setView((v) => sending(v, q));
+    /** ctx : contexte joint (§4.1) ; note montrée sous le message, context ajouté au texte envoyé à l'agent. */
+    (text: string, target?: string, ctx?: { note?: string; context?: string }) => {
+      const shown = text.trim();
+      if (!shown) return;
+      const q = ctx?.context ? `${shown}\n\n${ctx.context}` : shown;
+      setView((v) => sending(v, shown, ctx?.note));
       const p = pending.current;
       pending.current = null;
       if (p) {

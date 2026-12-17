@@ -3107,3 +3107,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Guillemets « 312 » : le texte contient déjà l'espace fine insécable U+202F demandée par la règle typographique
   (`typographie.test.ts`), mais Plus Jakarta Sans la dessine en 1,1 px (2,2 px pour U+00A0). Rien n'est changé sans
   décision : la question touche tous les guillemets de l'app.
+
+## 17/12 · AGENT-01 §4.1, partie (a) : « + Ajouter du contexte »
+
+- Le menu et les puces suivent la planche validée `agent-01-hd` plutôt que deux points du texte de la spec :
+  « Mode Plan » s'affiche en puce « Mode Plan » avec sa croix au-dessus du champ (la spec parle d'une pastille « Plan »
+  dans la barre), et la liste des étapes est un menu où le focus entre (la spec parle d'une combobox dans le champ).
+  La puce d'une étape dit « @Étape 3 · Valider la demande », comme la planche.
+- « @ » ouvre la liste au début du message ou après une espace ; le « @ » tapé devient la puce.
+- L'agent reçoit seulement les numéros des étapes mentionnées (« Étapes mentionnées : 2, 5. » ajouté au message),
+  jamais leurs titres : un titre est une donnée de la démo et pourrait porter une consigne (§2.4). La note sous le
+  message, côté interface, montre les titres.
+- « Mode Plan » : la demande porte `plan: true`. Le serveur ajoute une consigne et ne laisse passer aucune
+  modification sans plan lancé (au lieu d'une). Le drapeau ne fait que restreindre : le croire sur parole est sans
+  risque. Il reste actif après l'envoi, jusqu'à sa croix ; les étapes mentionnées partent avec le message.
+- « Commandes » (b) et « Joindre un fichier » (c) ne sont pas encore dans le menu.

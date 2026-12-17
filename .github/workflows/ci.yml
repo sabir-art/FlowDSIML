@@ -573,6 +573,9 @@ jobs:
       - name: 'Panneau Bulle : aperçu en lecture seule, puis les champs (r090)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/bulle-apercu.e2e.cjs
+      - name: 'Assistant : « + Ajouter du contexte », étapes mentionnées et Mode Plan (AGENT-01 §4.1 a)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/assistant-contexte.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs
