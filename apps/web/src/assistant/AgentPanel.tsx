@@ -71,6 +71,7 @@ import {
   mentionQuery,
   type ContextMenuState,
 } from './ContextMenu';
+import { CommandList, slashMatches, slashQuery, type Command } from './SlashCommands';
 import './ai.css';
 import './agent.css';
 
@@ -476,10 +477,12 @@ export function AgentPanel({
   const [mentions, setMentions] = useState<number[]>([]);
   const [ctxMenu, setCtxMenu] = useState<ContextMenuState>(null);
   const mentionSteps = editor.steps.map((s, i) => ({ n: i + 1, title: s.title }));
-  // « @ » tapé dans le champ : combobox filtrée par la saisie (Échap la ferme pour ce texte, sans vider le champ)
-  const [mentionActive, setMentionActive] = useState(0);
-  const [mentionClosed, setMentionClosed] = useState<string | null>(null);
+  // « @ » ou « / » tapé dans le champ : combobox filtrée par la saisie (Échap la ferme pour ce texte, sans vider le
+  // champ). Les deux listes ne s'ouvrent jamais ensemble : elles partagent l'option active et la fermeture
+  const [comboActive, setComboActive] = useState(0);
+  const [comboClosed, setComboClosed] = useState<string | null>(null);
   const mentionListId = useId();
+  const cmdListId = useId();
   const { view, setView, send, retry, stop, decide } = useAgentRun(
     { ws, demo: editor.demo!.id, lang, model, effort, mode, planMode, snapshot, exec },
     onEvent,
@@ -633,7 +636,17 @@ export function AgentPanel({
   const focusField = () => input.current?.focus();
   const mentionText = mentionQuery(draft);
   const mentionHits = mentionText === null ? [] : mentionMatches(mentionSteps, mentionText);
-  const mentionOpen = mentionText !== null && mentionClosed !== draft && !off && mentionSteps.length > 0;
+  const mentionOpen = mentionText !== null && comboClosed !== draft && !off && mentionSteps.length > 0;
+  // §4.2 (b) : « / » en début de message
+  const slashText = slashQuery(draft);
+  const slashHits = slashText === null ? [] : slashMatches(slashText);
+  const slashOpen = slashText !== null && comboClosed !== draft && !off;
+  const addCommand = (c: Command) => setDraft(`${c.cmd} `);
+  const combo = slashOpen
+    ? { id: cmdListId, n: slashHits.length, pick: (i: number) => addCommand(slashHits[i]!) }
+    : mentionOpen
+      ? { id: mentionListId, n: mentionHits.length, pick: (i: number) => addMention(mentionHits[i]!.n) }
+      : null;
   const addMention = (n: number) => {
     // « @ » (et le filtre tapé après) devient la puce
     setDraft((d) => d.replace(/(^|\s)@[^\s@]{0,40}$/, '$1'));
@@ -829,6 +842,7 @@ export function AgentPanel({
               plan={planMode}
               onPlan={setPlanMode}
               onMention={addMention}
+              onCommand={addCommand}
               focusField={focusField}
               disabled={off}
             />
@@ -866,30 +880,35 @@ export function AgentPanel({
               }}
               onChange={(e) => {
                 setDraft(e.target.value);
-                setMentionActive(0);
+                setComboActive(0);
               }}
               aria-autocomplete="list"
-              aria-controls={mentionOpen ? mentionListId : undefined}
-              aria-activedescendant={
-                mentionOpen && mentionHits.length ? `${mentionListId}-${mentionActive}` : undefined
-              }
+              aria-controls={combo?.id}
+              aria-activedescendant={combo && combo.n ? `${combo.id}-${comboActive}` : undefined}
               onKeyDown={(e) => {
-                // §4.5 : liste « @ » ouverte, ses touches passent avant celles du composeur
-                if (mentionOpen) {
-                  const n = mentionHits.length;
+                // §4.5 : Ctrl (ou Cmd) + / ouvre les commandes
+                if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+                  e.preventDefault();
+                  setCtxMenu('commands');
+                  return;
+                }
+                // §4.5 : liste « @ » ou « / » ouverte, ses touches passent avant celles du composeur
+                if (combo) {
+                  const n = combo.n;
                   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) {
                     e.preventDefault();
-                    setMentionActive((i) => (i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+                    setComboActive((i) => (i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
                     return;
                   }
                   if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && n) {
                     e.preventDefault();
-                    addMention(mentionHits[Math.min(mentionActive, n - 1)]!.n);
+                    combo.pick(Math.min(comboActive, n - 1));
+                    setComboActive(0);
                     return;
                   }
                   if (e.key === 'Escape') {
                     e.preventDefault();
-                    setMentionClosed(draft);
+                    setComboClosed(draft);
                     return;
                   }
                 }
@@ -909,8 +928,17 @@ export function AgentPanel({
           id={mentionListId}
           anchor={input.current}
           matches={mentionHits}
-          active={Math.min(mentionActive, Math.max(0, mentionHits.length - 1))}
+          active={Math.min(comboActive, Math.max(0, mentionHits.length - 1))}
           onPick={addMention}
+        />
+      )}
+      {slashOpen && (
+        <CommandList
+          id={cmdListId}
+          anchor={input.current}
+          matches={slashHits}
+          active={Math.min(comboActive, Math.max(0, slashHits.length - 1))}
+          onPick={addCommand}
         />
       )}
     </div>
