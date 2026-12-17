@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AudioLines,
+  Braces,
   Check,
   CircleAlert,
   Copy,
@@ -219,6 +220,19 @@ export function AgentConfirm({
   const link = spec.kind === 'create_share_link';
   // Désactiver un lien (§4, arbitrage UX 8ba99050) : tuile lien barré en ton neutre, réversible dans Partager
   const linkOff = spec.kind === 'revoke_share_link';
+  // Variable utilisée ailleurs (§1 quater) : tuile accolades, bouton principal « Modifier la variable »
+  const wideVar = spec.kind === 'set_variable';
+  // « Démo CRM, Accueil des agents, Rapports… et 2 autres » : 3 titres au plus, jamais ceux des démos non visibles
+  const shown = (spec.demos ?? []).slice(0, 3).join(', ');
+  const more = Math.max(0, (spec.demos ?? []).length - 3);
+  const titles = more ? `${shown}${t(`${k}.more`, { count: more })}` : shown;
+  const seen = (spec.demos ?? []).length;
+  const hiddenText = spec.hidden ? t(`${k}.hidden`, { count: spec.hidden }) : '';
+  const where = seen
+    ? hiddenText
+      ? t(`${k}.withHidden`, { where: t(`${k}.where`, { count: seen, titles }), hidden: hiddenText })
+      : t(`${k}.where`, { count: seen, titles })
+    : hiddenText;
   const which = spec.link
     ? spec.link.name
       ? t(`${k}.whichNamed`, { name: spec.link.name, tail: spec.link.tail })
@@ -229,7 +243,7 @@ export function AgentConfirm({
   return (
     <ConfirmDialog
       open
-      danger={!publishing && !access && !bulk && !voice && !link && !linkOff}
+      danger={!publishing && !access && !bulk && !voice && !link && !linkOff && !wideVar}
       icon={
         publishing ? (
           <Rocket />
@@ -243,6 +257,8 @@ export function AgentConfirm({
           <Link />
         ) : linkOff ? (
           <Link2Off />
+        ) : wideVar ? (
+          <Braces />
         ) : (
           <Trash2 />
         )
@@ -290,6 +306,8 @@ export function AgentConfirm({
               spec.kind !== 'delete_cta' &&
               spec.kind !== 'delete_image_layer' &&
               spec.kind !== 'delete_form' &&
+              spec.kind !== 'set_variable' &&
+              spec.kind !== 'delete_variable' &&
               ((spec.kind !== 'delete_questions' && spec.kind !== 'delete_voice') || !one) && (
                 <ul className="ai-cf-list">
                   {spec.items.map((x, i) => (
@@ -331,6 +349,23 @@ export function AgentConfirm({
                     domain: spec.domain ?? '',
                   })}
                 </p>
+                <p>{t(`${k}.undo`)}</p>
+              </>
+            ) : spec.kind === 'set_variable' ? (
+              // §1 quater : autres démos lisibles (et non visibles, sans titre), lignes avant → après, « Annuler »
+              <>
+                <p>{t(`${k}.body`, { where })}</p>
+                <ul className="ai-cf-list">
+                  {(spec.lines ?? []).map((l) => (
+                    <li key={l.field}>{t(`${k}.line.${l.field}`, { before: l.before, after: l.after })}</li>
+                  ))}
+                </ul>
+                <p>{t(`${k}.undo`)}</p>
+              </>
+            ) : spec.kind === 'delete_variable' ? (
+              // §1 quater, fenêtre réduite : variable utilisée nulle part (utilisée : refus VAR_USED)
+              <>
+                <p>{t(`${k}.body`)}</p>
                 <p>{t(`${k}.undo`)}</p>
               </>
             ) : spec.kind === 'delete_form' ? (

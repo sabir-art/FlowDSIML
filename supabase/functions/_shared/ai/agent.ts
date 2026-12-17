@@ -309,6 +309,11 @@ export interface AgentDeps {
    * capture de l'espace et champs de lien de la démo. Jamais fournies par le navigateur.
    */
   knownSources: () => Promise<{ captureDomains: string[]; links: string[] }>;
+  /**
+   * AGENT-01 §1 quater : la variable de l'espace `key` sert-elle dans une autre démo que celle du jeton ? Lu en base,
+   * jamais fourni par le navigateur. Si oui, set_variable demande un clic (fenêtre « dans tout l'espace »).
+   */
+  variableElsewhere?: (key: string) => Promise<boolean>;
 }
 export type AgentReply =
   | { status: number; body: { error: string } }
@@ -568,6 +573,12 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
               .filter(([, l]) => l.length > 0),
           );
           for (const x of unknown.keys()) linkIds.add(x);
+          // §1 quater : modifier une variable qui sert aussi dans d'autres démos est une C
+          const wide = new Set<string>();
+          for (const u of uses)
+            if (u.name === 'set_variable' && typeof u.input?.key === 'string' && deps.variableElsewhere)
+              if (await deps.variableElsewhere(u.input.key)) wide.add(u.id);
+          for (const x of wide) linkIds.add(x);
           for (const u of uses) {
             if (!names.has(u.name) || SERVER_TOOLS.has(u.name)) continue;
             if (u.name === 'ask_user') {
@@ -595,7 +606,7 @@ export async function runAgent(input: AgentInput, deps: AgentDeps, signal: Abort
                 ...(removedIn.get(u.id) ? { removed: removedIn.get(u.id) } : {}),
                 ...(refused.has(u.id) ? { refused: 'OUT_OF_PLAN' } : {}),
                 // Action C : demande de confirmation liée à cet appel et à cette entrée (§3.2)
-                ...(bulk.ids.has(u.id) || unknown.has(u.id)
+                ...(bulk.ids.has(u.id) || unknown.has(u.id) || wide.has(u.id)
                   ? { confirm: await confirmOf(deps.secret, claims.r, u.id, u.name, u.input) }
                   : {}),
                 ...(unknown.has(u.id) ? { unknownLinks: unknown.get(u.id) } : {}),

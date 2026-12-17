@@ -7,6 +7,9 @@
  *    image retirée de l'étape seule, ligne « Image supprimée · Étape 2 » ; « Tout annuler » → même rang de calque ;
  *  - delete_form : titre, 3 champs, leads toujours dits (2), « Annuler » ; clic → formulaire supprimé, étape 2
  *    débranchée, leads gardés, ligne « Formulaire supprimé » ; « Tout annuler » → formulaire et branchement remis ;
+ *  - set_variable (§1 quater) d'une variable utilisée ailleurs : fenêtre « dans tout l’espace », titres lisibles et
+ *    démo non visible sans titre, lignes avant → après ; clic → modifiée ; « Tout annuler » → remise ;
+ *  - delete_variable : inutilisée → fenêtre réduite, clic → supprimée, « Tout annuler » → remise ; utilisée → refus ;
  *  - clair et sombre (THEME=dark).
  */
 const { chromium } = require('playwright');
@@ -41,6 +44,22 @@ function script(body) {
     return toolTurn(
       body,
       { id: `tu_cta${++turn}`, name: 'delete_cta', input: { step: 1 } },
+      `jeton-c-${turn}`,
+    );
+  if (/renomme l’entreprise/i.test(text))
+    return toolTurn(
+      body,
+      { id: `tu_setvar${++turn}`, name: 'set_variable', input: { key: 'company', label: 'Structure' } },
+      `jeton-c-${turn}`,
+    );
+  if (/supprime la variable (\w+)/i.test(text))
+    return toolTurn(
+      body,
+      {
+        id: `tu_delvar${++turn}`,
+        name: 'delete_variable',
+        input: { key: /produit/i.test(text) ? 'product' : 'company' },
+      },
       `jeton-c-${turn}`,
     );
   if (/formulaire/i.test(text))
@@ -113,6 +132,38 @@ function script(body) {
       consent: true,
       created_at: new Date().toISOString(),
     });
+  // Variables : {{company}} sert ici, dans « Onboarding » et dans une démo que la personne ne voit pas ; « Produit » nulle part
+  const ws0 = steps[0].workspace_id;
+  steps[2].title = 'Merci, {{company}}';
+  const onb = state.tables.demos.find((d) => d.id === '0b5c1f0e-0000-4000-8000-000000000002');
+  state.tables.steps.push({
+    ...steps[0],
+    id: 's-onb-var',
+    demo_id: onb.id,
+    title: 'Bienvenue chez {{company}}',
+    cta: null,
+  });
+  state.tables.demos.push({
+    ...state.tables.demos.find((d) => d.id === DEMO),
+    id: '0b5c1f0e-0000-4000-8000-0000000000c9',
+    title: 'Démo RH confidentielle',
+    invisible: true,
+  });
+  state.tables.steps.push({
+    ...steps[0],
+    id: 's-rh-var',
+    demo_id: '0b5c1f0e-0000-4000-8000-0000000000c9',
+    title: 'Chez {{company}}',
+    cta: null,
+  });
+  state.tables.variables.push({
+    id: 'var-produit',
+    workspace_id: ws0,
+    key: 'product',
+    label: 'Produit',
+    default_value: 'notre outil',
+  });
+  const vr = (k) => state.tables.variables.find((v) => v.key === k);
   const leadsN = () => state.tables.leads.filter((l) => l.demo_id === DEMO).length;
   const formRow = () => state.tables.forms.find((f) => f.id === FORM.id);
   const ids = () => (s2().options?.images || []).map((l) => l.id).join(',');
@@ -267,6 +318,92 @@ function script(body) {
   ok(
     !!formRow() && formRow().title === FORM.title && s2().gate_form_id === FORM.id,
     `Tout annuler : formulaire et branchement remis (${s2().gate_form_id})`,
+  );
+
+  // ===== set_variable utilisée ailleurs : fenêtre « dans tout l’espace », clic, puis « Tout annuler » =====
+  await field.fill('Renomme l’entreprise en Structure');
+  await field.press('Enter');
+  const dlg5 = page.getByRole('dialog', {
+    name: /^Modifier la variable « Entreprise » dans tout l’espace\s?\?$/,
+  });
+  await dlg5.waitFor();
+  await sleep(200);
+  const body5 = plain(await dlg5.innerText());
+  const focus5 = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  ok(
+    body5.includes(
+      'Elle est aussi utilisée dans 1 autre démo : Onboarding, et dans 1 démo que vous ne voyez pas. Le changement s’applique à toutes.',
+    ) &&
+      body5.includes('Libellé : Entreprise → Structure') &&
+      !body5.includes('Valeur par défaut') &&
+      !body5.includes('confidentielle') &&
+      body5.includes(
+        'Vous pourrez revenir en arrière avec « Annuler » tant que cette conversation est ouverte.',
+      ) &&
+      (await dlg5.getByRole('button', { name: 'Modifier la variable', exact: true }).count()) === 1 &&
+      focus5 === 'Annuler' &&
+      vr('company').label === 'Entreprise',
+    `fenêtre variable : autre démo, démo non visible sans titre, ligne avant → après, rien avant le clic (${body5.slice(0, 220)})`,
+  );
+  const axe5 = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  ok(axe5.violations.length === 0, `axe, fenêtre variable (${axe5.violations.map((v) => v.id).join(', ')})`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-variable${sfx}.png` });
+  await dlg5.getByRole('button', { name: 'Modifier la variable', exact: true }).click();
+  await dlg5.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /Faite/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  await sleep(500);
+  ok(
+    vr('company').label === 'Structure' && /Faite .*Variable modifiée/.test(await lastRow()),
+    `clic : variable renommée dans l’espace (${vr('company').label} / ${(await lastRow()).slice(0, 90)})`,
+  );
+  await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(vr('company').label === 'Entreprise', `Tout annuler : libellé remis (${vr('company').label})`);
+
+  // ===== delete_variable : inutilisée → fenêtre réduite ; utilisée → refus =====
+  await field.fill('Supprime la variable produit');
+  await field.press('Enter');
+  const dlg6 = page.getByRole('dialog', { name: /^Supprimer la variable « Produit »\s?\?$/ });
+  await dlg6.waitFor();
+  const body6 = plain(await dlg6.innerText());
+  ok(
+    body6.includes('Elle n’est utilisée nulle part.') &&
+      body6.includes('Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte.') &&
+      !!vr('product'),
+    `fenêtre réduite : variable utilisée nulle part (${body6.slice(0, 160)})`,
+  );
+  const axe6 = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  ok(
+    axe6.violations.length === 0,
+    `axe, fenêtre suppression de variable (${axe6.violations.map((v) => v.id).join(', ')})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-variable-supprimee${sfx}.png` });
+  await dlg6.getByRole('button', { name: 'Supprimer la variable', exact: true }).click();
+  await dlg6.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /Faite/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  await sleep(500);
+  ok(
+    !vr('product') && /Variable supprimée/.test(await lastRow()),
+    `clic : variable supprimée (${(await lastRow()).slice(0, 90)})`,
+  );
+  await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(vr('product')?.label === 'Produit', `Tout annuler : variable remise (${JSON.stringify(vr('product'))})`);
+  await field.fill('Supprime la variable entreprise');
+  await field.press('Enter');
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /pour l’instant/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  ok(
+    !!vr('company') && (await page.getByRole('dialog').count()) === 0,
+    `variable utilisée : refus, aucune fenêtre (${(await lastRow()).slice(0, 120)})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

@@ -290,7 +290,10 @@ export function AgentPanel({
           if (!error && data) {
             const here = data.filter((r) => r.demo_id === demoId).reduce((n, r) => n + r.uses, 0);
             const all = data.reduce((n, r) => n + r.uses, 0);
-            usage = { key: input.key, here, elsewhere: all - here };
+            // §1 quater : titres des autres démos lisibles ; la ligne sans démo compte celles qu'on ne voit pas
+            const demos = data.filter((r) => r.demo_id && r.demo_id !== demoId).map((r) => r.title ?? '');
+            const hidden = data.filter((r) => !r.demo_id).reduce((n, r) => n + (r.hidden ?? 0), 0);
+            usage = { key: input.key, here, elsewhere: all - here, demos, hidden };
           }
         }
         return planEdit(tool, input, {

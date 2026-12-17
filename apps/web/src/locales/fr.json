@@ -7834,7 +7834,6 @@
         "NO_SCRIPT": "Une étape n’a pas de script de voix off.",
         "NO_ELEMENT": "Je ne peux poser une bulle que sur un élément connu de la page, pas à une position devinée.",
         "VARS_CHANGED": "Rien n’a été modifié : une variable avait changé dans la traduction. Les variables restent telles quelles.",
-        "VAR_ELSEWHERE": "Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici pour l’instant. Changez-la dans Paramètres › Variables.",
         "VAR_USED": "Cette variable est utilisée dans l’espace : je ne la supprime pas d’ici pour l’instant. Retirez-la dans Paramètres › Variables."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
@@ -7905,6 +7904,8 @@
         "delete_cta": "Rien n’a été supprimé.",
         "delete_image_layer": "Rien n’a été supprimé.",
         "delete_form": "Rien n’a été supprimé.",
+        "delete_variable": "Rien n’a été supprimé.",
+        "set_variable": "Rien n’a été modifié.",
         "delete_quiz": "Rien n’a été supprimé.",
         "ctaLink": "Aucun lien n’a été ajouté.",
         "textLink": "Aucun texte n’a été modifié."
@@ -7938,6 +7939,8 @@
         "delete_cta": "Supprimer le bouton d’action",
         "delete_image_layer": "Supprimer l’image",
         "delete_form": "Supprimer le formulaire",
+        "delete_variable": "Supprimer la variable",
+        "set_variable": "Modifier la variable",
         "delete_quiz": "Supprimer le quiz",
         "ctaLink": "Ajouter un lien",
         "textLink": "Ajouter un lien au texte"
@@ -8283,6 +8286,29 @@
         "leads_other": "Les {{count}} leads déjà reçus restent dans Leads.",
         "leadsNone": "Aucun lead n’a encore été reçu.",
         "undo": "Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte."
+      },
+      "set_variable": {
+        "title": "Modifier la variable « {{title}} » dans tout l’espace ?",
+        "confirm": "Modifier la variable",
+        "body": "Elle est aussi utilisée dans {{where}}. Le changement s’applique à toutes.",
+        "where_one": "{{count}} autre démo : {{titles}}",
+        "where_other": "{{count}} autres démos : {{titles}}",
+        "more_one": "… et {{count}} autre",
+        "more_other": "… et {{count}} autres",
+        "hidden_one": "{{count}} démo que vous ne voyez pas",
+        "hidden_other": "{{count}} démos que vous ne voyez pas",
+        "withHidden": "{{where}}, et dans {{hidden}}",
+        "line": {
+          "label": "Libellé : {{before}} → {{after}}",
+          "value": "Valeur par défaut : {{before}} → {{after}}"
+        },
+        "undo": "Vous pourrez revenir en arrière avec « Annuler » tant que cette conversation est ouverte."
+      },
+      "delete_variable": {
+        "title": "Supprimer la variable « {{title}} » ?",
+        "confirm": "Supprimer la variable",
+        "body": "Elle n’est utilisée nulle part.",
+        "undo": "Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte."
       },
       "delete_voice": {
         "title_one": "Supprimer la voix off de l’étape {{n}} ?",

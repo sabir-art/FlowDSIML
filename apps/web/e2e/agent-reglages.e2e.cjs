@@ -23,12 +23,13 @@ const ok = (c, l) => {
 const plain = (x) => String(x ?? '').replace(/[\u00a0\u202f]/g, ' ');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const usage = { input: 10, output: 5 };
-const toolTurn = (body, u) => [
+// `confirm` : jeton d'une action passée en C par le serveur (§1 quater : variable utilisée ailleurs)
+const toolTurn = (body, u, confirm) => [
   ...(body.run
     ? []
     : [['start', { runId: '0b5c1f0e-0000-4000-8000-0000000000r4', mode: body.mode, level: 'balanced' }]]),
   ['card', { cardId: u.id, tool: u.name }],
-  ['tool_input', { cardId: u.id, input: u.input }],
+  ['tool_input', { cardId: u.id, input: u.input, ...(confirm ? { confirm } : {}) }],
   ['done', { stopReason: 'tool_use', usage, content: [{ type: 'tool_use', ...u }], run: 'jeton-fictif-e2e' }],
 ];
 const endTurn = (text) => [
@@ -62,11 +63,11 @@ function script(body, _n, state) {
       input: { key: 'product', label: 'Outil' },
     });
   if (/valeur par défaut de l’entreprise/i.test(text))
-    return toolTurn(body, {
-      id: 'tu_setco',
-      name: 'set_variable',
-      input: { key: 'company', value: 'votre structure' },
-    });
+    return toolTurn(
+      body,
+      { id: 'tu_setco', name: 'set_variable', input: { key: 'company', value: 'votre structure' } },
+      'jeton-c-setco',
+    );
   // Outils « plus tard », groupe 1 : variable créée dans l'espace
   if (/crée une variable/i.test(text))
     return toolTurn(body, {
@@ -148,7 +149,7 @@ const stateOf = () => {
     canManage: true,
   };
   s.agentScript = script;
-  // {{company}} sert aussi dans l'autre démo de l'espace (« Onboarding ») : la modifier d'ici est refusé
+  // {{company}} sert aussi dans l'autre démo de l'espace (« Onboarding ») : la modifier d'ici ouvre une fenêtre C
   s.tables.steps.push({
     ...s.tables.steps.find((x) => x.id === 's1'),
     id: 's-onb-var',
@@ -417,16 +418,28 @@ const stateOf = () => {
       setVarText.includes('Outil'),
     `variable utilisée nulle part ailleurs : renommée sans fenêtre (« ${setVarText} »)`,
   );
-  await ask('Change la valeur par défaut de l’entreprise en « votre structure »');
-  const coRow = panel.locator('.ai-ag-act').last();
-  await coRow.locator('.ai-ag-st').last().waitFor();
-  const coText = plain(await coRow.innerText());
+  // §1 quater : utilisée dans une autre démo → fenêtre « dans tout l’espace » ; Échap ne change rien
+  await field.fill('Change la valeur par défaut de l’entreprise en « votre structure »');
+  await field.press('Enter');
+  const coDlg = page.getByRole('dialog', {
+    name: /^Modifier la variable « Entreprise » dans tout l’espace\s?\?$/,
+  });
+  await coDlg.waitFor();
+  const coBody = plain(await coDlg.innerText());
+  await page.keyboard.press('Escape');
+  replies++;
+  await panel
+    .locator('.ai-mention')
+    .nth(replies - 1)
+    .waitFor();
+  await sleep(300);
+  const coText = plain(await panel.locator('.ai-ag-act').last().innerText());
   ok(
     (state.tables.variables || []).find((v) => v.key === 'company')?.default_value === 'votre entreprise' &&
-      coText.includes(
-        'Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici pour l’instant. Changez-la dans Paramètres › Variables.',
-      ),
-    `variable utilisée dans une autre démo : refusée, chemin des Paramètres donné (« ${coText} »)`,
+      coBody.includes('Elle est aussi utilisée dans 1 autre démo : Onboarding') &&
+      coBody.includes('Valeur par défaut : votre entreprise → votre structure') &&
+      /Annulée par vous/.test(coText),
+    `variable utilisée dans une autre démo : fenêtre, Échap ne change rien (« ${coBody.slice(0, 160)} »)`,
   );
 
   await ask('Passe le lecteur en orbe');

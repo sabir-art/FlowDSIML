@@ -7,25 +7,24 @@ import type { EditResult, EditSnapshot } from './agentEdits';
  *    passage est remplacée par la variable ; l'aperçu montre la variable en puce, jamais en {{…}}.
  *  - add_variable (M) : variable créée dans l'espace (« Nouvelle variable de l'espace : Entreprise (par défaut :
  *    « votre entreprise ») »). Visible dans toutes les démos, elle n'y change rien tant qu'on ne l'y met pas.
- *  - set_variable (M) : libellé ou valeur par défaut, si la variable ne sert que dans la démo ouverte ou nulle part.
- *  - delete_variable : calcul prêt (variable utilisée nulle part) ; pas encore proposé au modèle.
- *  Usages lus juste avant le calcul (`snap.usage`, fonction variable_usage). Utilisée ailleurs ou utilisée : refus
- *  (VAR_ELSEWHERE, VAR_USED) tant que les fenêtres C du §1 quater ne sont pas livrées.
+ *  - set_variable : libellé ou valeur par défaut. M si la variable ne sert que dans la démo ouverte ou nulle part ;
+ *    C si elle sert aussi dans d'autres démos (fenêtre « dans tout l'espace », le serveur demande le clic).
+ *  - delete_variable (C) : variable utilisée nulle part (fenêtre réduite). Utilisée : refus VAR_USED (décision du chef
+ *    du 17/12 : pas de remplacement par la valeur par défaut dans tout l'espace pour l'instant).
+ *  Usages lus juste avant le calcul (`snap.usage`, fonction variable_usage).
  * Testé par agentVariables.test.ts.
  */
-// delete_variable : calcul prêt (planDeleteVariable), livré avec les fenêtres C (garde « toute suppression est C »)
 export const VARIABLE_TOOLS: ReadonlySet<string> = new Set([
   'apply_variable',
   'add_variable',
   'set_variable',
+  'delete_variable',
 ]);
 /** Outils dont le calcul attend les usages de la variable (variable_usage). */
-export const USAGE_TOOLS: ReadonlySet<string> = new Set(['set_variable']);
+export const USAGE_TOOLS: ReadonlySet<string> = new Set(['set_variable', 'delete_variable']);
 
 type Patch = Record<string, unknown>;
-const bad = (
-  code: 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'NO_CHANGE' | 'VAR_ELSEWHERE' | 'VAR_USED',
-): EditResult => ({
+const bad = (code: 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'NO_CHANGE' | 'VAR_USED'): EditResult => ({
   ok: false,
   code,
 });
@@ -148,7 +147,8 @@ export function planSetVariable(input: Patch, snap: EditSnapshot): EditResult {
       : []),
   ];
   if (!preview.length) return bad('NO_CHANGE');
-  if (t.usage.elsewhere > 0) return bad('VAR_ELSEWHERE');
+  // §1 quater : utilisée aussi ailleurs → fenêtre « dans tout l'espace » (titres lisibles seulement)
+  const wide = t.usage.elsewhere > 0;
   return {
     ok: true,
     edit: {
@@ -158,6 +158,23 @@ export function planSetVariable(input: Patch, snap: EditSnapshot): EditResult {
       count: preview.length,
       changes: [{ table: 'variables', id: t.v.id, before, after }],
       preview,
+      ...(wide
+        ? {
+            confirm: {
+              kind: 'set_variable' as const,
+              count: t.usage.demos?.length ?? 0,
+              items: [],
+              title: before.label || t.v.key,
+              demos: t.usage.demos ?? [],
+              hidden: t.usage.hidden ?? 0,
+              lines: preview.map((p) => ({
+                field: p.field === 'varLabel' ? ('label' as const) : ('value' as const),
+                before: p.before,
+                after: p.after,
+              })),
+            },
+          }
+        : {}),
     },
   };
 }
@@ -179,6 +196,7 @@ export function planDeleteVariable(input: Patch, snap: EditSnapshot): EditResult
         { field: 'deletedVariable', kind: 'setting', before: t.v.label || t.v.key, after: '', step: 0 },
       ],
       struct: { op: 'delete_variable', id: t.v.id },
+      confirm: { kind: 'delete_variable', count: 1, items: [], title: t.v.label || t.v.key },
     },
   };
 }
