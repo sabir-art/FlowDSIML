@@ -5536,6 +5536,15 @@ export type Database = {
       trash_voice: { Args: { p_reason: string; p_step: string }; Returns: string };
       unpublish_center: { Args: { p_ws: string }; Returns: undefined };
       unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
+      variable_usage: {
+        Args: { p_key: string; p_ws: string };
+        Returns: {
+          demo_id: string;
+          hidden: number;
+          title: string;
+          uses: number;
+        }[];
+      };
       video_options_ok: { Args: { v: Json }; Returns: boolean };
       videos_purge_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
       voice_orphans_scan: { Args: Record<PropertyKey, never>; Returns: number };
