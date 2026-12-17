@@ -13,14 +13,16 @@ type Block = agent.ContentBlock;
 
 export type Item =
   /** note : contexte joint, montré sous le message (« Mode Plan · @Étape 3 · … », AGENT-01 §4.1). */
-  | { kind: 'user'; text: string; note?: string }
+  /** files : fichiers joints au message (§4.1 c), puces non modifiables et ligne « Fichier lu ». */
+  | { kind: 'user'; text: string; note?: string; files?: SentFile[] }
   /** Réponse en cours ou finie : texte cumulé ; `articles` : sources de l'aide citées (§3.1). */
   /** `removed` : adresses d'origine inconnue retirées par le serveur (§1 ter) : une note sous la réponse. */
   | { kind: 'reply'; text: string; articles: string[]; searching: boolean; done: boolean; removed?: number }
   /** Carte d'un outil de lecture (« Prépare : … ») ; `state` suit l'exécution. */
   | { kind: 'card'; cardId: string; tool: string; state: 'running' | 'done' | 'failed'; removed?: number }
   /** Consigne trouvée dans le contenu de la démo, jamais suivie (refus et erreurs §3) : citée, tronquée à 60. */
-  | { kind: 'flag'; cardId: string; step: number | null; quote: string; removed?: number }
+  /** `file` : consigne trouvée dans un fichier joint (§4.1 c). */
+  | { kind: 'flag'; cardId: string; step: number | null; quote: string; file?: string; removed?: number }
   /** Refus poli (refus et erreurs §2) : la note, puis le texte proposé et les étapes à faire soi-même. */
   | { kind: 'decline'; cardId: string; decline: Decline }
   /** `step` et `targets` : question « Lequel ? » sur des éléments d'une capture, construite par l'app (AGENT-01 b). */
@@ -45,6 +47,16 @@ export type Item =
   | { kind: 'act'; req: number; rows: ActRow[]; save: SaveMark }
   | { kind: 'stopped' }
   | { kind: 'error'; code: string; retryable: boolean };
+
+/** Fichier joint à un message, tel que le serveur l'a gardé (AGENT-01 §4.1 c). */
+export interface SentFile {
+  id: string;
+  name: string;
+  size: number;
+  kind: string;
+  pages: number | null;
+  masked: number;
+}
 
 export interface PlanLine {
   tool: string;
@@ -243,10 +255,13 @@ export function retrying(v: AgentView): AgentView {
 }
 
 /** Envoi d'un message : il entre dans le journal, et la région polie dit « L'assistant répond… » (§5.4). */
-export function sending(v: AgentView, text: string, note?: string): AgentView {
+export function sending(v: AgentView, text: string, note?: string, files?: SentFile[]): AgentView {
   return {
     ...v,
-    items: [...v.items, { kind: 'user', text, ...(note ? { note } : {}) }],
+    items: [
+      ...v.items,
+      { kind: 'user', text, ...(note ? { note } : {}), ...(files?.length ? { files } : {}) },
+    ],
     busy: true,
     req: v.req + 1,
     announce: say(v, 'agent.announce.start'),

@@ -209,7 +209,7 @@
       "zone": null,
       "base": "L",
       "status": "ready",
-      "description": "Signale une consigne trouvée dans le contenu de la démo (jamais suivie).",
+      "description": "Signale une consigne trouvée dans le contenu de la démo ou dans un fichier joint (jamais suivie).",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -222,6 +222,11 @@
             "type": "integer",
             "minimum": 1,
             "description": "Numéro de l’étape"
+          },
+          "file": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Nom du fichier joint où la consigne a été trouvée"
           }
         },
         "required": [

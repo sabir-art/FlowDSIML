@@ -458,6 +458,11 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+# AGENT-01 §4.1 (c) : fichiers joints à l'Assistant (contrôlés, masqués, gardés 24 h au plus), JWT vérifié.
+[functions.agent-file]
+enabled = true
+verify_jwt = true
+
 # A8 : seule porte d'écriture du bucket html (second assainissement des captures), JWT vérifié.
 [functions.html-ingest]
 enabled = true

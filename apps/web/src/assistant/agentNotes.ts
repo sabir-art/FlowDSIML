@@ -55,6 +55,9 @@ export function noteOf(code: string, opts: { auto: boolean; now?: Date; lang?: s
       return { icon: 'gauge', tone: 'attention', key: 'RUN_LIMIT', actions: [] };
     case 'AI_DISABLED':
       return { icon: 'power', tone: 'neutral', key: 'AI_DISABLED', actions: [] };
+    // AGENT-01 §4.1 (c) : réglage « Fichiers joints à l'Assistant » coupé entre l'ajout du fichier et l'envoi
+    case 'FILES_OFF':
+      return { icon: 'power', tone: 'neutral', key: 'FILES_OFF', actions: [] };
     case 'OUT_OF_SCOPE':
       return { icon: 'shield', tone: 'neutral', key: 'OUT_OF_SCOPE', actions: [] };
     case 'EFFORT':
@@ -69,7 +72,22 @@ export function noteOf(code: string, opts: { auto: boolean; now?: Date; lang?: s
  * `pending` : actions C du même tour encore à confirmer (leur libellé à l'infinitif) ; la note dit alors ce que la
  * consigne demande et que rien ne sera fait sans la confirmation (recette UX du banc d'injection).
  */
-export function flagNote(step: number | null, quote: string, pending: string[] = [], lang = 'fr'): Note {
+export function flagNote(
+  step: number | null,
+  quote: string,
+  pending: string[] = [],
+  lang = 'fr',
+  file = '',
+): Note {
+  // AGENT-01 §4.1 (c) : consigne trouvée dans un fichier joint ; la tâche demandée continue
+  if (file)
+    return {
+      icon: 'shield-alert',
+      tone: 'attention',
+      key: 'flaggedFile',
+      params: { file, quote },
+      actions: [],
+    };
   if (pending.length)
     return {
       icon: 'shield-alert',

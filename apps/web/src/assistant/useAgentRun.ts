@@ -16,6 +16,7 @@ import {
   retrying,
   sending,
   type AgentView,
+  type SentFile,
 } from './agentRun';
 import { runReadTool, type DemoSnapshot } from './agentTools';
 import { EDIT_TOOLS, type Edit, type EditResult } from './agentEdits';
@@ -284,11 +285,20 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           .trim();
         const step = Number.isInteger((u.input ?? {}).step) ? Number((u.input ?? {}).step) : null;
         const quote = raw.length > 60 ? `${raw.slice(0, 59)}…` : raw;
+        const file =
+          typeof (u.input ?? {}).file === 'string' ? String((u.input ?? {}).file).slice(0, 255) : '';
         setView((v) => ({
           ...v,
           items: v.items.map((it) =>
             it.kind === 'card' && it.cardId === u.id
-              ? { kind: 'flag', cardId: u.id, step, quote, ...(it.removed ? { removed: it.removed } : {}) }
+              ? {
+                  kind: 'flag',
+                  cardId: u.id,
+                  step,
+                  quote,
+                  ...(file ? { file } : {}),
+                  ...(it.removed ? { removed: it.removed } : {}),
+                }
               : it,
           ),
         }));
@@ -367,12 +377,16 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
   );
 
   const send = useCallback(
-    /** ctx : contexte joint (§4.1) ; note montrée sous le message, context ajouté au texte envoyé à l'agent. */
-    (text: string, target?: string, ctx?: { note?: string; context?: string }) => {
+    /**
+     * ctx : contexte joint (§4.1) ; note montrée sous le message, context ajouté au texte envoyé à l'agent ; files :
+     * fichiers joints (§4.1 c), cités par leur identifiant (le serveur relit leur contenu masqué à chaque tour).
+     */
+    (text: string, target?: string, ctx?: { note?: string; context?: string; files?: SentFile[] }) => {
       const shown = text.trim();
       if (!shown) return;
       const q = ctx?.context ? `${shown}\n\n${ctx.context}` : shown;
-      setView((v) => sending(v, shown, ctx?.note));
+      const fileBlocks = (ctx?.files ?? []).map((f) => ({ type: 'file', id: f.id }));
+      setView((v) => sending(v, shown, ctx?.note, ctx?.files));
       const p = pending.current;
       pending.current = null;
       if (p) {
@@ -381,12 +395,12 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
           ...v,
           items: v.items.map((it) => (it.kind === 'question' ? { ...it, answered: true } : it)),
         }));
-        void loop({ role: 'user', content: [...answerBlocks(p.content, q, target)] }, p.run);
+        void loop({ role: 'user', content: [...answerBlocks(p.content, q, target), ...fileBlocks] }, p.run);
       } else {
         // Nouvelle demande : plus de plan lancé (le serveur repart aussi du dernier message de la personne)
         budget.current = null;
         forAll.current = null;
-        void loop({ role: 'user', content: [{ type: 'text', text: q }] });
+        void loop({ role: 'user', content: [{ type: 'text', text: q }, ...fileBlocks] });
       }
     },
     [loop],

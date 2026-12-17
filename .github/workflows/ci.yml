@@ -69,11 +69,11 @@ jobs:
           VITE_SUPABASE_ANON_KEY: test
           WXT_SUPABASE_URL: https://api.tutoclick.example
           WXT_SUPABASE_ANON_KEY: test
-      - name: Edge Functions (deno check de toutes les fonctions + tests du dispatch des webhooks, de la médiathèque, de html-ingest, de l'Assistance IA, d'access-email, d'invite-email, de notify-email, de l'API publique, de track, d'open-demo, d'open-center, des exports fabriqués par le serveur et des adaptateurs IA)
+      - name: Edge Functions (deno check de toutes les fonctions + tests du dispatch des webhooks, de la médiathèque, de html-ingest, de l'Assistance IA, d'access-email, d'invite-email, de notify-email, de l'API publique, de track, d'open-demo, d'open-center, des exports fabriqués par le serveur, des fichiers joints à l'Assistant et des adaptateurs IA)
         working-directory: supabase/functions
         run: |
           npx -y deno@2.5.6 check --no-lock */index.ts
-          npx -y deno@2.5.6 test --no-lock --allow-net=127.0.0.1 webhooks-dispatch/ media/ ai/ access-email/ invite-email/ notify-email/ api/ track/ open-demo/ open-center/ exports/
+          npx -y deno@2.5.6 test --no-lock --allow-net=127.0.0.1 webhooks-dispatch/ media/ ai/ access-email/ invite-email/ notify-email/ api/ track/ open-demo/ open-center/ exports/ agent-file/
           npx -y deno@2.5.6 test --no-lock --allow-env html-ingest/ html-recheck/ _shared/
 
   secrets:
@@ -582,6 +582,9 @@ jobs:
       - name: 'Assistant : joindre un fichier, contrôles du navigateur et réglage d’espace (AGENT-01 §4.1 c)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/assistant-fichiers.e2e.cjs
+      - name: 'Assistant : fichier joint envoyé, masqué, cité par le message, effacé à la fermeture (AGENT-01 §4.1 c)'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/assistant-fichiers-envoi.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs

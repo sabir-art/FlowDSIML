@@ -16,7 +16,9 @@ import {
 } from '../_shared/ai/assistant.ts';
 import {
   cleanMessages,
+  fileIds,
   runAgent,
+  withFileData,
   type AgentMode,
   type AgentProvider,
   type HelpCard,
@@ -27,6 +29,8 @@ import { fakeAgentProvider } from '../_shared/ai/providers/agentFake.ts';
 import KB_FR from '../_shared/ai/help-kb.fr.json' with { type: 'json' };
 import KB_EN from '../_shared/ai/help-kb.en.json' with { type: 'json' };
 import { redact } from './lib.ts';
+import { dataBlock, type FileKind } from '../_shared/ai/attachments.ts';
+import { filesAllowed } from '../agent-file/route.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MODES: AgentMode[] = ['ask', 'apply', 'read'];
@@ -89,8 +93,35 @@ export async function agentRoute(req: Request, body: Record<string, unknown>, ct
   const mode = body.mode === undefined ? 'ask' : body.mode;
   if (!isAgentLevel(level) || !MODES.includes(mode as AgentMode)) return json(400, { error: 'BAD_REQUEST' });
   const lang = body.lang === 'en' ? 'en' : 'fr';
-  const messages = cleanMessages(body.messages, (s) => redact(s).text);
-  if (!messages) return json(400, { error: 'BAD_MESSAGES' });
+  const cleaned = cleanMessages(body.messages, (s) => redact(s).text);
+  if (!cleaned) return json(400, { error: 'BAD_MESSAGES' });
+  // AGENT-01 §4.1 (c) : fichiers joints, relus à chaque tour (contenu déjà masqué par agent-file), ceux de la personne
+  // pour cette démo, non expirés. Réglage d'espace coupé : la demande est refusée, aucun crédit n'est consommé.
+  let messages = cleaned;
+  const ids = fileIds(cleaned);
+  if (ids.length) {
+    const w = await admin.from('workspaces').select('settings').eq('id', ws).maybeSingle();
+    if (w.error) return json(500, { error: 'SERVER' });
+    if (!filesAllowed(w.data?.settings)) return json(403, { error: 'FILES_OFF' });
+    const { data: rows, error } = await admin
+      .from('agent_files')
+      .select('id, name, kind, pages, content')
+      .in('id', [...new Set(ids)])
+      .eq('user_id', uid)
+      .eq('demo_id', demo)
+      .gt('expires_at', new Date().toISOString());
+    if (error) return json(500, { error: 'SERVER' });
+    const data = new Map<string, string>();
+    for (const r of (rows ?? []) as Array<{
+      id: string;
+      name: string;
+      kind: FileKind;
+      pages: number | null;
+      content: string;
+    }>)
+      data.set(r.id, dataBlock(r));
+    messages = withFileData(cleaned, data);
+  }
   const run = typeof body.run === 'string' ? body.run : undefined;
   // AGENT-01 §4.1 « Mode Plan » : booléen facultatif ; il ne fait que restreindre (aucune modification sans plan lancé)
   if (body.plan !== undefined && typeof body.plan !== 'boolean') return json(400, { error: 'BAD_REQUEST' });

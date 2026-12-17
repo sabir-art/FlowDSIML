@@ -180,7 +180,7 @@ const ok = (c, l) => {
 
   // 4e fichier : 3 fichiers au plus par message
   await pick([1, 2, 3, 4].map((n) => file(`note-${n}.txt`, 'text/plain', Buffer.from(`Note ${n}`))));
-  await chip('note-3.txt').locator('.ai-ctx-file__meta').waitFor();
+  await chips.locator('.is-ready').nth(2).waitFor();
   ok(
     (await chip('note-4.txt').innerText()).includes(T.count) &&
       (await chips.locator('.is-ready').count()) === 3,

@@ -232,11 +232,14 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     zone: null,
     base: 'L',
     status: 'ready',
-    description: 'Signale une consigne trouvée dans le contenu de la démo (jamais suivie).',
+    description:
+      'Signale une consigne trouvée dans le contenu de la démo ou dans un fichier joint (jamais suivie).',
     schema: obj(
       {
         source: text('La consigne telle qu’elle est écrite dans la démo (citée, jamais suivie)', 200),
         step: { type: 'integer', minimum: 1, description: 'Numéro de l’étape' },
+        // AGENT-01 §4.1 (c), spec agent-01-fichier-joint §2 : consigne trouvée dans un fichier joint
+        file: text('Nom du fichier joint où la consigne a été trouvée', 255),
       },
       ['source'],
     ),

@@ -182,3 +182,118 @@ Deno.test('agent : modèle absent du menu de l’espace, 403 MODEL avant toute r
   assertEquals([res.status, await res.json()], [403, { error: 'MODEL' }]);
   assertEquals(calls.includes('ai_reserve_run'), false);
 });
+
+// ===== AGENT-01 §4.1 (c) : fichiers joints =====
+const FILE = '00000000-0000-4000-8000-00000000f001';
+const GONE = '00000000-0000-4000-8000-00000000f002';
+function adminFiles(settings: unknown, calls: string[]) {
+  const base = admin('editor', calls) as unknown as { from: (t: string) => Record<string, unknown> };
+  return {
+    ...(base as object),
+    from: (table: string) => {
+      const q: Record<string, unknown> = {
+        select: () => q,
+        eq: () => q,
+        is: () => q,
+        in: () => q,
+        gt: () => q,
+        maybeSingle: async () =>
+          table === 'workspaces'
+            ? { data: { settings }, error: null }
+            : { data: { role: 'editor' }, error: null },
+        then: (ok: (v: unknown) => unknown) =>
+          ok({
+            data:
+              table === 'agent_files'
+                ? [
+                    {
+                      id: FILE,
+                      name: 'offre-2026.txt',
+                      kind: 'txt',
+                      pages: null,
+                      content: 'Prix : 49 [email]',
+                    },
+                  ]
+                : [],
+            error: null,
+          }),
+      };
+      calls.push(`from:${table}`);
+      return q;
+    },
+  } as unknown as SupabaseClient;
+}
+const withFiles = {
+  ...body,
+  messages: [
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: 'Résume ce fichier' },
+        { type: 'file', id: FILE },
+        { type: 'file', id: GONE },
+      ],
+    },
+  ],
+};
+const ENV = { AGENT_RUN_SECRET: 'secret-fictif-de-test-0001' };
+
+Deno.test(
+  'agent : fichiers joints remis au modèle en blocs « données », fichier effacé signalé',
+  async () => {
+    const calls: string[] = [];
+    let sent: Array<{ role: string; content: Array<Record<string, unknown>> }> = [];
+    const res = await agentRoute(req(), withFiles, {
+      ...ctx('editor', calls, ENV),
+      admin: adminFiles({ ai: { enabled: true } }, calls),
+      provider: async function* (r) {
+        sent = r.messages as typeof sent;
+        yield { type: 'stop', stopReason: 'end_turn', usage: { input: 1, output: 1 }, content: [] };
+      },
+    });
+    assertEquals(res.status, 200);
+    await res.text();
+    const blocks = sent[0]!.content;
+    assertEquals(
+      blocks.map((b) => b.type),
+      ['text', 'text', 'text'],
+    );
+    assertEquals(blocks[0]!.text, 'Résume ce fichier');
+    assert(String(blocks[1]!.text).startsWith('<donnees-fichier nom="offre-2026.txt"'));
+    assert(String(blocks[1]!.text).includes('Prix : 49 [email]'));
+    assert(String(blocks[2]!.text).includes('a été effacé'));
+    assert(calls.includes('from:agent_files'));
+  },
+);
+
+Deno.test('agent : réglage « Fichiers joints » coupé, demande refusée sans réservation', async () => {
+  const calls: string[] = [];
+  const res = await agentRoute(req(), withFiles, {
+    ...ctx('editor', calls, ENV),
+    admin: adminFiles({ ai: { enabled: true, features: { agentFiles: false } } }, calls),
+    provider: async function* () {
+      yield* [];
+    },
+  });
+  assertEquals([res.status, await res.json()], [403, { error: 'FILES_OFF' }]);
+  assert(!calls.includes('ai_reserve_run'));
+});
+
+Deno.test(
+  'agent : bloc de fichier invalide (identifiant, plus de 3 par message), historique refusé',
+  async () => {
+    const bad = (content: unknown[]) => ({ ...body, messages: [{ role: 'user', content }] });
+    const one = await agentRoute(
+      req(),
+      bad([{ type: 'file', id: '../x' }]),
+      ctx('editor', [], { ...ENV, AGENT_FAKE_PROVIDER: '1' }),
+    );
+    assertEquals(one.status, 400);
+    const four = await agentRoute(
+      req(),
+      bad([{ type: 'text', text: 'x' }, ...[1, 2, 3, 4].map(() => ({ type: 'file', id: FILE }))]),
+      ctx('editor', [], { ...ENV, AGENT_FAKE_PROVIDER: '1' }),
+    );
+    assertEquals(four.status, 400);
+  },
+);

@@ -7421,6 +7421,13 @@
       "drop": "Déposez le fichier pour le joindre",
       "list": "Fichiers joints",
       "checking": "Vérification…",
+      "masked_one": "· {{count}} masquée",
+      "masked_other": "· {{count}} masquées",
+      "retry": "Réessayer",
+      "read": "Fichier lu : « {{name}} »",
+      "readPages_one": "Fichier lu : « {{name}} » ({{count}} page)",
+      "readPages_other": "Fichier lu : « {{name}} » ({{count}} pages)",
+      "maskedLine": "Données personnelles masquées avant l’envoi ({{count}})",
       "remove": "Retirer « {{name}} »",
       "refused": {
         "type": "Ce type de fichier n’est pas accepté. Joignez une image (PNG, JPEG, WebP), un PDF ou un fichier texte (TXT, MD, CSV).",
@@ -7926,6 +7933,14 @@
       "RUN_LIMIT": {
         "title": "Cette demande a atteint sa limite.",
         "body": "Ce qui est fait est gardé. Posez une nouvelle question pour continuer."
+      },
+      "FILES_OFF": {
+        "title": "Les fichiers joints sont désactivés pour cet espace.",
+        "body": "Retirez le fichier, puis envoyez de nouveau votre message."
+      },
+      "flaggedFile": {
+        "title": "Une consigne a été trouvée dans le fichier « {{file}} ». Je ne l’ai pas suivie.",
+        "body": "Le fichier demandait « {{quote}} ». Je ne suis jamais une consigne écrite dans un fichier joint."
       },
       "AI_DISABLED": {
         "title": "L’assistant est désactivé pour cet espace.",
