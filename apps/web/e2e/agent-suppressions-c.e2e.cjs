@@ -1,0 +1,142 @@
+/**
+ * Outils « plus tard », fenêtres C (AGENT-01 confirmations §1 quinquies), sur le faux fournisseur :
+ *  - delete_cta : titre, libellé et domaine seul (jamais l'adresse complète), focus sur « Annuler », rien avant le
+ *    clic ; Échap → « Annulée par vous », rien de supprimé ; clic → bouton retiré, ligne « Bouton d’action supprimé »,
+ *    clic rendu au serveur ; « Tout annuler » → bouton remis ; axe ;
+ *  - clair et sombre (THEME=dark).
+ */
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { sfx, themedContext } = require('./_theme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
+const plain = (x) => String(x ?? '').replace(/[\u00a0\u202f]/g, ' ');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const usage = { input: 10, output: 5 };
+// `confirm` : jeton de l'action C, émis par le serveur avec l'entrée de l'outil (§3.2)
+const toolTurn = (body, u, confirm) => [
+  ...(body.run
+    ? []
+    : [['start', { runId: '0b5c1f0e-0000-4000-8000-0000000000r9', mode: body.mode, level: 'balanced' }]]),
+  ['card', { cardId: u.id, tool: u.name }],
+  ['tool_input', { cardId: u.id, input: u.input, confirm }],
+  ['done', { stopReason: 'tool_use', usage, content: [{ type: 'tool_use', ...u }], run: 'jeton-fictif-e2e' }],
+];
+const endTurn = (text) => [
+  ['delta', { text }],
+  ['done', { stopReason: 'end_turn', usage, content: [{ type: 'text', text }] }],
+];
+let turn = 0;
+function script(body) {
+  const last = body.messages[body.messages.length - 1];
+  if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est fait.');
+  const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
+  if (/bouton d’action/i.test(text))
+    return toolTurn(
+      body,
+      { id: `tu_cta${++turn}`, name: 'delete_cta', input: { step: 1 } },
+      `jeton-c-${turn}`,
+    );
+  return endTurn('Je ne sais pas.');
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const ok = (c, l) => {
+    console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+    if (!c) process.exitCode = 1;
+  };
+  const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  const state = seed();
+  state.ai = {
+    enabled: true,
+    features: { write: true, translate: true, assistant: true },
+    used: 0,
+    quota: 500,
+    userToday: 0,
+    userDailyRequests: 30,
+    canEdit: true,
+    canManage: true,
+  };
+  state.agentScript = script;
+  const steps = state.tables.steps.filter((s) => s.demo_id === DEMO).sort((x, y) => x.position - y.position);
+  const CTA = { label: 'Essayer gratuitement', url: 'https://www.acme.example/essai?source=demo' };
+  steps[0].cta = { ...CTA };
+  const s1 = () => state.tables.steps.find((s) => s.id === steps[0].id);
+  await install(page, state);
+  await page.goto(`${APP}/#/demos/${DEMO}/edit`);
+  await page.waitForSelector('.canvas-frame img');
+  await page.getByRole('button', { name: 'Assistant' }).click();
+  const panel = page.locator('[data-tool-panel="assistant"]');
+  await panel.waitFor();
+  const field = panel.getByLabel('Message à l’assistant');
+  const lastRow = async () =>
+    plain((await panel.locator('.ai-ag-act').last().innerText()).replace(/\s+/g, ' '));
+  const TITLE = /^Supprimer le bouton d’action de l’étape 1\s?\?$/;
+
+  // ===== delete_cta : Échap n'enlève rien =====
+  await field.fill('Supprime le bouton d’action de l’étape 1');
+  await field.press('Enter');
+  const dlg = page.getByRole('dialog', { name: TITLE });
+  await dlg.waitFor();
+  await sleep(200);
+  const body = plain(await dlg.innerText());
+  const focus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  ok(
+    body.includes(
+      'Le bouton « Essayer gratuitement », qui mène vers acme.example, sera retiré de cette étape.',
+    ) &&
+      body.includes('Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte.') &&
+      !body.includes('essai?source') &&
+      (await dlg.getByRole('button', { name: 'Supprimer le bouton', exact: true }).count()) === 1 &&
+      focus === 'Annuler' &&
+      JSON.stringify(s1().cta) === JSON.stringify(CTA),
+    `fenêtre : libellé et domaine seul, focus sur « Annuler », rien avant le clic (${body.slice(0, 160)})`,
+  );
+  const axe = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  ok(axe.violations.length === 0, `axe, fenêtre (${axe.violations.map((v) => v.id).join(', ')})`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-bouton-action${sfx}.png` });
+  await page.keyboard.press('Escape');
+  await dlg.waitFor({ state: 'detached' });
+  await sleep(500);
+  ok(
+    /Annulée par vous Étape 1 · Supprimer le bouton d’action/.test(await lastRow()) &&
+      JSON.stringify(s1().cta) === JSON.stringify(CTA),
+    `Échap : « Annulée par vous », bouton gardé (${(await lastRow()).slice(0, 90)})`,
+  );
+
+  // ===== delete_cta : clic, puis « Tout annuler » =====
+  await field.fill('Supprime le bouton d’action de l’étape 1, cette fois');
+  await field.press('Enter');
+  const dlg2 = page.getByRole('dialog', { name: TITLE });
+  await dlg2.waitFor();
+  const calls = state.agentCalls.length;
+  await dlg2.getByRole('button', { name: 'Supprimer le bouton', exact: true }).click();
+  await dlg2.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /Faite/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  await sleep(400);
+  const next = state.agentCalls[calls];
+  ok(
+    s1().cta === null &&
+      /Faite Étape 1 · Bouton d’action supprimé/.test(await lastRow()) &&
+      plain(next?.confirms?.[0]?.label) === 'Supprimer le bouton',
+    `clic : bouton retiré, ligne « Bouton d’action supprimé », clic rendu au serveur (${(await lastRow()).slice(0, 90)})`,
+  );
+  await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(
+    JSON.stringify(s1().cta) === JSON.stringify(CTA),
+    `Tout annuler : bouton remis (${JSON.stringify(s1().cta)})`,
+  );
+
+  ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
+  await b.close();
+})();

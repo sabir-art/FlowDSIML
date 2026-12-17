@@ -1,3 +1,4 @@
+import { CONTENT_DELETE_TOOLS, planDeleteCta } from './agentContentDeletes';
 import { safeExternalUrl } from '@flowdsiml/manifest';
 import type { ChapterRow, HotspotRow, QuestionRow, StepRow } from '../pages/editor/types';
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
@@ -105,6 +106,7 @@ export type PreviewField =
   | 'deletedChapter'
   | 'deletedQuestion'
   | 'deletedVoice'
+  | 'deletedCta'
   | 'spotOn'
   | 'spotWhere'
   | 'spotText';
@@ -145,6 +147,7 @@ export interface ConfirmSpec {
     | 'create_share_link'
     | 'revoke_share_link'
     | 'unknown_link'
+    | 'delete_cta'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -157,6 +160,8 @@ export interface ConfirmSpec {
   tool?: string;
   /** Titre du chapitre ou de la démo visés. */
   title?: string;
+  /** Bouton d'action supprimé (§1 quinquies) : domaine de sa destination, jamais l'adresse complète ; null sans destination. */
+  domain?: string | null;
   /** Lien à désactiver : nom ou date de création, et ses 4 derniers caractères (« Lien du 3 déc. 2026 (…k3f9) »). */
   link?: { name: string; at: string; tail: string };
   /** Adresse d'origine inconnue (AGENT-01 §1 bis) : l'adresse, son domaine réel (xn--) et où l'agent l'a lue. */
@@ -348,6 +353,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...ACCESS_TOOLS,
   ...VOICE_TOOLS,
   ...VOICE_DELETE_TOOLS,
+  ...CONTENT_DELETE_TOOLS,
   ...THEME_TOOLS,
   ...PLAYER_SETTINGS_TOOLS,
   ...SPOTLIGHT_TOOLS,
@@ -585,6 +591,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (tool === 'set_variable') return planSetVariable(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
+      if (CONTENT_DELETE_TOOLS.has(tool)) return planDeleteCta(input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);

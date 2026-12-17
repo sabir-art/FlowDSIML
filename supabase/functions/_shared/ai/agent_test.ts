@@ -170,7 +170,8 @@ Deno.test(
     const declared = e2.seen[0]!.tools.map((t) => t.name);
     assert(declared.includes('set_texts') && declared.includes('delete_steps'), declared.join(','));
     assert(
-      declared.every((t) => !['translate_demo', 'delete_form', 'delete_cta'].includes(t)),
+      declared.every((t) => !['translate_demo', 'delete_form'].includes(t)) &&
+        declared.includes('delete_cta'),
       declared.join(','),
     );
     assert(e2.seen[0]!.tools.every((t) => t.eager_input_streaming === true));
@@ -359,10 +360,10 @@ Deno.test('agent : recherche dans l’aide faite par le serveur, puis suite du t
 Deno.test('agent : question de précision, outil non déclaré jamais relayé', async () => {
   const { d } = deps([
     [
-      { type: 'tool_start', id: 'tu_x', name: 'delete_cta' },
+      { type: 'tool_start', id: 'tu_x', name: 'translate_demo' },
       { type: 'tool_start', id: 'tu_q', name: 'ask_user' },
       stop('tool_use', [
-        { type: 'tool_use', id: 'tu_x', name: 'delete_cta', input: {} },
+        { type: 'tool_use', id: 'tu_x', name: 'translate_demo', input: {} },
         {
           type: 'tool_use',
           id: 'tu_q',

@@ -277,6 +277,7 @@ export function AgentConfirm({
               spec.kind !== 'set_access_mode' &&
               spec.kind !== 'delete_chapter' &&
               spec.kind !== 'delete_quiz' &&
+              spec.kind !== 'delete_cta' &&
               ((spec.kind !== 'delete_questions' && spec.kind !== 'delete_voice') || !one) && (
                 <ul className="ai-cf-list">
                   {spec.items.map((x, i) => (
@@ -309,6 +310,17 @@ export function AgentConfirm({
                   )}
                 </>
               )
+            ) : spec.kind === 'delete_cta' ? (
+              // §1 quinquies : le libellé, le domaine seulement (jamais l'adresse complète), puis « Annuler »
+              <>
+                <p>
+                  {t(spec.domain ? `${k}.body` : `${k}.bodyNext`, {
+                    label: spec.title ?? '',
+                    domain: spec.domain ?? '',
+                  })}
+                </p>
+                <p>{t(`${k}.undo`)}</p>
+              </>
             ) : spec.kind === 'delete_voice' ? (
               // A3d : script gardé, suppression douce (« Annuler » pendant 30 jours), secondes du mois non rendues
               <>
