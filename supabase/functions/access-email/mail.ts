@@ -43,25 +43,57 @@ const FONT = "font-family:'Segoe UI', Arial, Helvetica, sans-serif;";
 /** Logo sur son pavé blanc, lisible quand la messagerie inverse les couleurs (docs/ux/emails/README.md). */
 const LOGO = 'https://sabir-art.github.io/FlowDSIML/email/logo-tutoclick.png';
 
+/** Textes de l'e-mail de demande de lien (retours 24/11 §8), dans la langue de la démo (fr, en). */
+const ACCESS_TEXTS = {
+  fr: {
+    fallbackDemo: 'Démo',
+    subject: (demo: string) => `Votre lien d’accès à « ${demo} »`,
+    lead: (demo: string, ws: string) =>
+      `Vous avez demandé à ouvrir la démo « ${demo} » partagée par ${ws}. Ce lien vous est personnel : ne le transférez pas.`,
+    valid: (ttl: number) => `Le lien est valable ${ttlText(ttl)} et ne sert qu’une fois.`,
+    ignore:
+      'Vous n’avez rien demandé ? Ignorez cet e-mail : personne n’aura accès à la démo avec votre adresse.',
+    foot: (ws: string) =>
+      `Envoyé par TutoClick pour ${ws}. Cet e-mail suit votre demande sur la page de la démo ; vous ne recevrez rien d’autre.`,
+    cta: 'Ouvrir la démo',
+    ctaText: (cta: string, url: string) => `${cta} : ${url}`,
+  },
+  en: {
+    fallbackDemo: 'Demo',
+    subject: (demo: string) => `Your access link to “${demo}”`,
+    lead: (demo: string, ws: string) =>
+      `You asked to open the demo “${demo}” shared by ${ws}. This link is personal to you: please do not forward it.`,
+    valid: (ttl: number) => `The link is valid for ${ttlTextEn(ttl)} and can only be used once.`,
+    ignore: 'Did not ask for this? Ignore this email: nobody will get access to the demo with your address.',
+    foot: (ws: string) =>
+      `Sent by TutoClick for ${ws}. This email follows your request on the demo page; you will not receive anything else.`,
+    cta: 'Open the demo',
+    ctaText: (cta: string, url: string) => `${cta}: ${url}`,
+  },
+};
+
 export function renderAccess(a: {
   to: string;
   demoTitle: string;
   workspace: string;
   url: string;
   ttlSeconds: number;
+  /** Langue de la démo ; français par défaut. */
+  lang?: 'fr' | 'en';
 }): AccessMail {
+  const lang = a.lang === 'en' ? 'en' : 'fr';
+  const T = ACCESS_TEXTS[lang];
   const ws = oneLine(a.workspace, 60) || 'TutoClick';
-  const demo = oneLine(a.demoTitle) || 'Démo';
-  const subject = `Votre lien d’accès à « ${demo} »`;
-  const lead = `Vous avez demandé à ouvrir la démo « ${demo} » partagée par ${ws}. Ce lien vous est personnel : ne le transférez pas.`;
-  const valid = `Le lien est valable ${ttlText(a.ttlSeconds)} et ne sert qu’une fois.`;
-  const ignore =
-    'Vous n’avez rien demandé ? Ignorez cet e-mail : personne n’aura accès à la démo avec votre adresse.';
-  const foot = `Envoyé par TutoClick pour ${ws}. Cet e-mail suit votre demande sur la page de la démo ; vous ne recevrez rien d’autre.`;
-  const cta = 'Ouvrir la démo';
+  const demo = oneLine(a.demoTitle) || T.fallbackDemo;
+  const subject = T.subject(demo);
+  const lead = T.lead(demo, ws);
+  const valid = T.valid(a.ttlSeconds);
+  const ignore = T.ignore;
+  const foot = T.foot(ws);
+  const cta = T.cta;
   const initial = esc([...ws][0]!.toUpperCase());
   const html = `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${lang === 'en' ? 'en-GB' : 'fr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
 <title>${esc(subject)}</title>
 <style>
@@ -103,7 +135,7 @@ export function renderAccess(a: {
 </table>
 </td></tr></table>
 </body></html>`;
-  const text = [subject, '', lead, '', `${cta} : ${a.url}`, '', valid, ignore, '', foot].join('\n');
+  const text = [subject, '', lead, '', T.ctaText(cta, a.url), '', valid, ignore, '', foot].join('\n');
   return { to: a.to, senderName: `${ws} via TutoClick`, subject, html, text };
 }
 

@@ -15,7 +15,7 @@ export type Reserve =
       email: string;
       demoTitle: string;
       workspace: string;
-      /** L11 : invitation seulement. Nom de l'invitant (jamais son adresse), message, langue. */
+      /** L11 : invitation seulement pour le nom de l'invitant (jamais son adresse) et le message. Langue : les deux. */
       inviter?: string | null;
       message?: string | null;
       lang?: 'fr' | 'en';
@@ -114,6 +114,7 @@ async function sendAccess(
             workspace: r.workspace,
             url: made.url,
             ttlSeconds: m.ttlSeconds,
+            lang: r.lang === 'en' ? 'en' : 'fr',
           }),
     );
   }
