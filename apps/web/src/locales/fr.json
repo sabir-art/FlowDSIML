@@ -7771,8 +7771,8 @@
         "NO_SCRIPT": "Une étape n’a pas de script de voix off.",
         "NO_ELEMENT": "Je ne peux poser une bulle que sur un élément connu de la page, pas à une position devinée.",
         "VARS_CHANGED": "Rien n’a été modifié : une variable avait changé dans la traduction. Les variables restent telles quelles.",
-        "VAR_ELSEWHERE": "Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici. Changez-la dans Paramètres › Variables.",
-        "VAR_USED": "Cette variable est utilisée dans l’espace : je ne la supprime pas d’ici. Retirez-la dans Paramètres › Variables."
+        "VAR_ELSEWHERE": "Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici pour l’instant. Changez-la dans Paramètres > Variables.",
+        "VAR_USED": "Cette variable est utilisée dans l’espace : je ne la supprime pas d’ici. Retirez-la dans Paramètres > Variables."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
