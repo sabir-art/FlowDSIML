@@ -118,6 +118,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'generate_voice',
   // A3d : voix off supprimée (douce : l'audio reste stocké, « Annuler » la remet pendant 30 jours)
   'delete_voice',
+  // Outils « plus tard », fenêtres C (§1 quinquies) : bouton d'action supprimé, rétabli par « Annuler »
+  'delete_cta',
   // Outils reportés, lot 4 : lien de partage créé après le clic, montré dans la carte seule
   'create_share_link',
   'revoke_share_link',
@@ -566,7 +568,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'delete_cta',
     zone: 'editor.content',
     base: 'C',
-    status: 'later',
+    status: 'ready',
     path: 'editor.cta.delete',
     description: 'Supprime un bouton d’action.',
     schema: obj({ step: stepId }, ['step']),
