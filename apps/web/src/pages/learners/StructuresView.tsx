@@ -5,7 +5,7 @@ import { Button } from '@flowdsiml/ui';
 import { downloadText } from '../../lib/download';
 import { ICON, pct } from './learnersParts';
 import type { ProgressData } from './progress';
-import { MIN_GROUP, heatLevel, structureStats, structuresCsv, trainedByWeek } from './structures';
+import { MIN_GROUP, heatLevel, structureStats, structuresCsv, trainedByWeek, weekTicks } from './structures';
 import { heatmapPng } from './structuresPng';
 
 // ---------------------------------------------------------------------------
@@ -268,7 +268,7 @@ function TrendChart({ weeks, goal }: { weeks: Array<{ label: string; pct: number
     goal: Math.round(goal * 100),
   });
   // Un libellé de semaine tous les 64 px au plus
-  const step = Math.max(1, Math.ceil(weeks.length / Math.max(1, Math.floor((x1 - x0) / 64))));
+  const ticks = new Set(weekTicks(weeks.length, x1 - x0));
   return (
     <>
       <div className="l13-trend" ref={box}>
@@ -330,7 +330,7 @@ function TrendChart({ weeks, goal }: { weeks: Array<{ label: string; pct: number
             {pct(last.pct)}
           </text>
           {weeks.map((wk, i) =>
-            i % step === 0 || i === weeks.length - 1 ? (
+            ticks.has(i) ? (
               <text
                 key={wk.label + i}
                 x={x(i)}

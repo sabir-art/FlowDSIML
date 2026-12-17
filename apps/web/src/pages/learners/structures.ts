@@ -104,6 +104,21 @@ export function structureStats(data: ProgressData, path: PathInfo, now: number):
 }
 
 /** Semaines ISO (« S45 ») et part formée à la fin de chacune, de la plus ancienne à la semaine en cours. */
+/**
+ * Semaines étiquetées sous la courbe (recette UX d0a61e7c) : au plus `max` étiquettes, `minGap` px d'écart
+ * au moins, la dernière toujours affichée. On part de la dernière et on recule d'un pas régulier.
+ */
+export function weekTicks(count: number, width: number, max = 4, minGap = 40): number[] {
+  if (count <= 0) return [];
+  if (count === 1) return [0];
+  const dx = width / (count - 1);
+  let step = Math.max(1, Math.ceil((count - 1) / (max - 1)), Math.ceil(minGap / Math.max(dx, 1e-6)));
+  if (step > count - 1) step = count; // une seule étiquette tient : la dernière
+  const out: number[] = [];
+  for (let i = count - 1; i >= 0 && out.length < max; i -= step) out.unshift(i);
+  return out;
+}
+
 export function trainedByWeek(
   data: ProgressData,
   path: PathInfo,
