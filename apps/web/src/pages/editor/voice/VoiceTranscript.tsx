@@ -49,8 +49,9 @@ export function VoiceTranscript({
   );
   const [heard, setHeard] = useState<{ text: string; language: string } | null>(null);
   return (
-    // Texte lu (voix générée) : même structure que l’onglet IA (bloc simple), sinon une ligne de champ
-    <div className={generated ? 'vo-readtext' : 'field'}>
+    // Texte lu (voix générée) ou transcription : même bloc simple, libellé au-dessus du champ (un champ à variables
+    // est lui-même une ligne de champ ; l'imbriquer dans une autre l'écrasait à 2 px de large, r091)
+    <div className="vo-readtext">
       {generated ? (
         // L62 §1 : « Texte lu » d'une voix générée, variables en pastille (champ à variables commun)
         <VarTextField
@@ -81,6 +82,7 @@ export function VoiceTranscript({
         <VarTextField
           id={`voice-tr-${step.id}`}
           plain
+          stacked
           addable={false}
           hideCount
           rows={3}
