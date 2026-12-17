@@ -35,6 +35,7 @@ export function PublishButton({
   onRename,
   onPlan,
   republishLabel,
+  hideButton = false,
   onPublished,
   autoOpen = false,
   register,
@@ -52,6 +53,11 @@ export function PublishButton({
   variant?: 'primary' | 'default';
   /** Libellé quand la démo est déjà publiée (page Partager : « Publier les modifications »). */
   republishLabel?: string;
+  /**
+   * Fenêtre de publication seule, sans le bouton : elle s'ouvre par `register` (bandeau « Republier la démo » sur une
+   * démo à jour en vue étroite, recette 38845fc0). Les messages d'erreur restent affichés.
+   */
+  hideButton?: boolean;
   /** « Revoir l'étape n » depuis l'avertissement RGPD. */
   onReviewStep?: (index: number) => void;
   /** L38 : « Renommer » depuis « À compléter » (titre par défaut) : ferme la modale, focus sur le titre. */
@@ -325,21 +331,23 @@ export function PublishButton({
         </span>
       )}
       <span className="publish-wrap">
-        <Button
-          variant={variant}
-          icon={progress ? <Loader2 className="spin" /> : <Rocket />}
-          onClick={() => !restricted && void publish()}
-          disabled={progress !== null || !editor.steps.length}
-          aria-disabled={restricted || undefined}
-          aria-describedby={restricted ? 'publish-restricted' : undefined}
-          title={restricted ? t('rules.errPublish') : undefined}
-        >
-          {progress
-            ? `${t('publish.publishing')} ${progress}`
-            : demo.status === 'published'
-              ? (republishLabel ?? t('publish.republish'))
-              : t('publish.publish')}
-        </Button>
+        {!hideButton && (
+          <Button
+            variant={variant}
+            icon={progress ? <Loader2 className="spin" /> : <Rocket />}
+            onClick={() => !restricted && void publish()}
+            disabled={progress !== null || !editor.steps.length}
+            aria-disabled={restricted || undefined}
+            aria-describedby={restricted ? 'publish-restricted' : undefined}
+            title={restricted ? t('rules.errPublish') : undefined}
+          >
+            {progress
+              ? `${t('publish.publishing')} ${progress}`
+              : demo.status === 'published'
+                ? (republishLabel ?? t('publish.republish'))
+                : t('publish.publish')}
+          </Button>
+        )}
         {error && (
           <span role="alert" className="publish-error">
             <AlertTriangle size={16} aria-hidden="true" />

@@ -117,6 +117,8 @@ export function EditorNarrowView({
             registerPublish?.(open);
           }}
           variant={draft ? 'primary' : 'default'}
+          // Démo à jour, bandeau du recadrage : la fenêtre seule (« Publier les modifications » serait faux)
+          hideButton={!unpublished}
           republishLabel={t('share.publishChanges')}
           onPublished={(_n, domain) => {
             // Message de réussite habituel (D20 : le toast du domaine est déjà affiché), puis « Voir la démo »
@@ -167,8 +169,10 @@ export function EditorNarrowView({
             <Play aria-hidden="true" />
             {t('editor.comments.viewDemo')}
           </button>
-          {!draft && publishBtn}
+          {!draft && unpublished && publishBtn}
         </div>
+        {/* Démo à jour, bandeau du recadrage : la fenêtre de publication seule, hors de la rangée d'actions */}
+        {!draft && !unpublished && publishBtn}
         {step && (
           <CommentsPanel
             variant="mobile"
