@@ -3236,4 +3236,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Carte : cible « Projecteur de la démo », lignes « Projecteur : Éteint → Allumé », « Taille du halo : 220 px → 300 px »,
   « Assombrissement : 55 % → 70 % ». « Allumé / Éteint » plutôt que « Activée / Désactivée » (accord avec
   « projecteur »). Historique : « Projecteur réglé », lignes gardées pour « Voir ».
-- `add_blur_zones` reste « plus tard » pour ce commit : il demande des coordonnées de zones, à traiter à part.
+- `add_blur_zones` (commit suivant) : zones en % de la capture entière (comme `set_zoom` et `set_crop`), ajoutées
+  après les zones existantes, avec l'intensité d'une zone tracée dans l'éditeur (12 px) et la forme rectangle. Style :
+  flou, pixels ou aplat. Étapes capture seulement (étape image avec sa capture). Liste comptée pour le seuil des 25.
+  Carte « Étape N · Zones floutées ajoutées », ligne « Zones floutées : aucune → 1 zone ».
+- Test `agent.test.ts` : il prenait `add_blur_zones` comme exemple d'outil « plus tard » jamais déclaré. Exemple
+  remplacé par `add_image_layer` (encore « plus tard ») ; la règle testée ne change pas, et le test vérifie en plus que
+  `add_blur_zones` est déclaré.
+- e2e `agent-medias` : la fenêtre « Tout annuler » annonce 5 modifications au lieu de 4 (une action de plus dans le
+  scénario) et vérifie que les flous reviennent comme avant.

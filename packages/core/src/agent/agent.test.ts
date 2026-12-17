@@ -46,7 +46,9 @@ describe('outils déclarés = registre ∩ matrice ∩ rôle ∩ mode ∩ plan',
     expect(n).toContain('publish_demo');
     expect(n).toContain('delete_steps');
     expect(n).not.toContain('delete_cta');
-    expect(n).not.toContain('add_blur_zones');
+    // Outil encore « plus tard » : jamais déclaré ; add_blur_zones, livré le 17/12, l'est
+    expect(n).not.toContain('add_image_layer');
+    expect(n).toContain('add_blur_zones');
   });
   it('Lecture seule, Lecteur ou démo verrouillée : seulement des L', () => {
     for (const input of [

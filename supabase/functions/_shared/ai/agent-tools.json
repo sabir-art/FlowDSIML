@@ -1115,8 +1115,9 @@
       "name": "add_blur_zones",
       "zone": "editor.blur",
       "base": "M",
-      "status": "later",
-      "description": "Ajoute des zones floutées.",
+      "status": "ready",
+      "countField": "zones",
+      "description": "Ajoute des zones floutées à une étape capture, après celles qui existent : rectangles x, y, w, h en % de la capture ; style flou (par défaut), pixels ou aplat. Retirer un flou : aucun outil, explique seulement.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1124,10 +1125,57 @@
             "type": "string",
             "maxLength": 64,
             "description": "étape"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "w": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "h": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "style": {
+                  "type": "string",
+                  "enum": [
+                    "blur",
+                    "pixels",
+                    "solid"
+                  ]
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "w",
+                "h"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Zones"
           }
         },
         "required": [
-          "step"
+          "step",
+          "zones"
         ],
         "additionalProperties": false
       }
@@ -2101,6 +2149,7 @@
     }
   ],
   "shippedM": [
+    "add_blur_zones",
     "add_chapter",
     "add_hotspot",
     "add_questions",
@@ -2142,6 +2191,7 @@
   ],
   "expectedDeclared": {
     "ask": [
+      "add_blur_zones",
       "add_chapter",
       "add_hotspot",
       "add_questions",
@@ -2196,6 +2246,7 @@
       "unpublish_demo"
     ],
     "apply": [
+      "add_blur_zones",
       "add_chapter",
       "add_hotspot",
       "add_questions",

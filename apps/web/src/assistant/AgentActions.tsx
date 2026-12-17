@@ -258,6 +258,7 @@ const INLINE = new Set<PreviewLine['field']>([
   'spotlight',
   'spotlightSize',
   'spotlightDim',
+  'blurZones',
 ]);
 /** Réglages oui / non (cadre du navigateur). */
 const BOOLS = new Set<PreviewLine['field']>([
@@ -316,6 +317,12 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
         t('agent.act.autoplayOff')
       ) : (
         t('agent.act.perStep', { s: Number(v).toLocaleString(intlLocale(i18n.language)) })
+      )
+    ) : line.field === 'blurZones' ? (
+      v === '0' ? (
+        t('agent.act.zonesNone')
+      ) : (
+        t('agent.act.zones', { count: Number(v) })
       )
     ) : line.field === 'spotlight' ? (
       t(v === 'true' ? 'agent.act.spotlightOn' : 'agent.act.spotlightOff')

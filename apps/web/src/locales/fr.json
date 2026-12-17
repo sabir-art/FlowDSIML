@@ -7631,7 +7631,8 @@
         "checklistPosition": "Position de la checklist",
         "spotlight": "Projecteur",
         "spotlightSize": "Taille du halo",
-        "spotlightDim": "Assombrissement"
+        "spotlightDim": "Assombrissement",
+        "blurZones": "Zones floutées"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7709,7 +7710,8 @@
         "set_player_settings": "Lecteur réglé",
         "ctaLink": "Lien ajouté · {{host}}",
         "textLink": "Lien ajouté au texte · {{host}}",
-        "set_spotlight": "Projecteur réglé"
+        "set_spotlight": "Projecteur réglé",
+        "add_blur_zones": "Zones floutées ajoutées"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7868,7 +7870,10 @@
       "restorable": "Rétablissable pendant 30 jours, depuis l’Historique.",
       "percent": "{{n}} %",
       "spotlightOn": "Allumé",
-      "spotlightOff": "Éteint"
+      "spotlightOff": "Éteint",
+      "zonesNone": "aucune",
+      "zones_one": "{{count}} zone",
+      "zones_other": "{{count}} zones"
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7912,7 +7917,8 @@
       "delete_quiz": "Quiz supprimé",
       "set_player_settings": "Lecteur réglé",
       "restore_voice": "Voix off remplacée",
-      "set_spotlight": "Projecteur réglé"
+      "set_spotlight": "Projecteur réglé",
+      "add_blur_zones": "Zones floutées ajoutées"
     },
     "note": {
       "NETWORK": {

@@ -86,8 +86,9 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_theme',
   // A3d : réglages du lecteur (liste fermée, spec §3.5)
   'set_player_settings',
-  // Outils « plus tard », groupe 2 : projecteur de la démo
+  // Outils « plus tard », groupe 2 : projecteur de la démo, zones floutées d'une étape
   'set_spotlight',
+  'add_blur_zones',
 ]);
 
 /**
@@ -664,10 +665,29 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'add_blur_zones',
     zone: 'editor.blur',
     base: 'M',
-    status: 'later',
-    path: 'editor.blur',
-    description: 'Ajoute des zones floutées.',
-    schema: obj({ step: stepId }, ['step']),
+    status: 'ready',
+    countField: 'zones',
+    description:
+      'Ajoute des zones floutées à une étape capture, après celles qui existent : rectangles x, y, w, h en % de la capture ; style flou (par défaut), pixels ou aplat. Retirer un flou : aucun outil, explique seulement.',
+    schema: obj(
+      {
+        step: stepId,
+        zones: list(
+          obj(
+            {
+              x: { type: 'number', minimum: 0, maximum: 100 },
+              y: { type: 'number', minimum: 0, maximum: 100 },
+              w: { type: 'number', minimum: 1, maximum: 100 },
+              h: { type: 'number', minimum: 1, maximum: 100 },
+              style: { type: 'string', enum: ['blur', 'pixels', 'solid'] },
+            },
+            ['x', 'y', 'w', 'h'],
+          ),
+          'Zones',
+        ),
+      },
+      ['step', 'zones'],
+    ),
   }),
   // ===== Éditeur : liens =====
   tool({

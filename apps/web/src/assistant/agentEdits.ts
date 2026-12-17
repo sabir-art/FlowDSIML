@@ -11,6 +11,7 @@ import { VOICE_DELETE_TOOLS, planDeleteVoice } from './agentVoiceDelete';
 import { THEME_TOOLS, planTheme } from './agentTheme';
 import { PLAYER_SETTINGS_TOOLS, planPlayerSettings } from './agentPlayerSettings';
 import { SPOTLIGHT_TOOLS, planSpotlight } from './agentSpotlight';
+import { BLUR_TOOLS, planBlur } from './agentBlur';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
@@ -89,6 +90,8 @@ export type PreviewField =
   | 'spotlight'
   | 'spotlightSize'
   | 'spotlightDim'
+  // Zones floutées d'une étape (nombre avant → après)
+  | 'blurZones'
   | 'question'
   | 'newQuestion'
   | 'deletedStep'
@@ -336,6 +339,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...THEME_TOOLS,
   ...PLAYER_SETTINGS_TOOLS,
   ...SPOTLIGHT_TOOLS,
+  ...BLUR_TOOLS,
   ...ADD_HOTSPOT_TOOLS,
   ...REPLACE_CAPTURE_TOOLS,
   ...TRANSLATE_TOOLS,
@@ -562,6 +566,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (THEME_TOOLS.has(tool)) return planTheme(input, snap);
       if (PLAYER_SETTINGS_TOOLS.has(tool)) return planPlayerSettings(input, snap);
       if (SPOTLIGHT_TOOLS.has(tool)) return planSpotlight(input, snap);
+      if (BLUR_TOOLS.has(tool)) return planBlur(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
