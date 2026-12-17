@@ -18,6 +18,7 @@ import { ShareDialog, useShareWindow } from '../share/ShareDialog';
 import { PublishButton } from './PublishButton';
 import { PublishRequestContext } from './publishRequest';
 import { useUnpublished } from './useUnpublished';
+import { useVarText } from './vars/varPreview';
 import { useToast } from '../../components/Toast';
 
 /**
@@ -47,6 +48,8 @@ export function EditorNarrowView({
   const { t } = useTranslation();
   const { current: ws, can } = useWorkspace();
   const toast = useToast();
+  // Recette UX d17c1528 : titres d'étapes avec leurs variables remplacées (jamais « {{company}} »)
+  const varText = useVarText(editor.variables);
   // PUB-02 §1 : la rangée d'actions suit l'état de la démo (brouillon, modifiée après publication, à jour)
   const unpublished = useUnpublished(editor.demo);
   // Dette du 16/12 : version en ligne aux captures entières ; Publier reste proposé pour la republier
@@ -189,7 +192,7 @@ export function EditorNarrowView({
               >
                 {editor.steps.map((s, i) => (
                   <option key={s.id} value={i}>
-                    {`${t('editor.comments.step')} ${i + 1} · ${s.title || t('editor.untitled')}`}
+                    {`${t('editor.comments.step')} ${i + 1} · ${varText(s.title) || t('editor.untitled')}`}
                     {comments.openByStep[s.id]
                       ? ` — ${t('editor.comments.openCount', { count: comments.openByStep[s.id] })}`
                       : ''}

@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { applyVariables, escapeHtml, richTextToHtml } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { previewValues, type CatalogItem } from '../../../lib/varCatalog';
+import { previewValues, useVarCatalog, type CatalogItem } from '../../../lib/varCatalog';
 
 export type PreviewMode = 'examples' | 'fallbacks';
 let mode: PreviewMode = 'examples';
@@ -49,6 +49,17 @@ export function varPreview(
     plainHtml: (s: string) =>
       marked(escapeHtml(applyVariables(s, values, m === 'fallbacks' ? defaults : {}, [OPEN, CLOSE]))),
   };
+}
+
+/**
+ * Recette UX d17c1528 (P2) : titre d'étape (liste, fil, checklist) avec ses variables remplacées comme dans le
+ * canevas (exemples ou valeurs de repli), jamais « {{company}} » en brut.
+ */
+export function useVarText(
+  rows: Array<Pick<Tables<'variables'>, 'key' | 'label' | 'default_value'> & { value?: string | null }>,
+): (s: string) => string {
+  const catalog = useVarCatalog(rows);
+  return varPreview(catalog, rows, usePreviewMode()).text;
 }
 
 /** Commutateur « Aperçu avec : Exemples | Valeurs de repli », seulement si l'étape a une variable. */

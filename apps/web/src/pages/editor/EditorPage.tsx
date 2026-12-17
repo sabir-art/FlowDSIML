@@ -62,7 +62,7 @@ import { useDemoEditor } from './useDemoEditor';
 import { EditorTitleState } from './EditorTitleState';
 import { EditorTabs } from './EditorTabs';
 import { Canvas, type Tool } from './Canvas';
-import { PreviewSwitch } from './vars/varPreview';
+import { PreviewSwitch, useVarText } from './vars/varPreview';
 import { LiveFixedBand } from './html/LiveFixedBand';
 import { useLiveFixed } from './html/liveCheck';
 import { SandboxPlan } from './html/SandboxPlan';
@@ -192,6 +192,8 @@ export function EditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rawEditor],
   );
+  // Recette UX d17c1528 : titre d'étape du fil avec ses variables remplacées (jamais « {{company}} »)
+  const varText = useVarText(rawEditor.variables);
   const seenEdits = useRef(new Map<string, number>());
   useEffect(() => {
     for (const p of others) {
@@ -1373,7 +1375,7 @@ export function EditorPage() {
                 {selectedForm
                   ? `${t('editor.leadForm')} · ${t('editor.form.beforeStepShort', { n: safeIndex + 1 })}`
                   : step
-                    ? `${t('editor.stepN', { n: safeIndex + 1 })} · ${step.title || t('editor.untitled')}`
+                    ? `${t('editor.stepN', { n: safeIndex + 1 })} · ${varText(step.title) || t('editor.untitled')}`
                     : ''}
               </span>
               <span className="grow" />
