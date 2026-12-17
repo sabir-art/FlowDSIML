@@ -260,6 +260,8 @@ const INLINE = new Set<PreviewLine['field']>([
   'spotlightSize',
   'spotlightDim',
   'blurZones',
+  'varLabel',
+  'varDefault',
 ]);
 /** Réglages oui / non (cadre du navigateur). */
 const BOOLS = new Set<PreviewLine['field']>([
@@ -420,6 +422,9 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
         )}
       </>
     );
+  // Variable de l'espace supprimée (utilisée nulle part) : une phrase
+  if (line.field === 'deletedVariable')
+    return <span>{t('agent.act.deletedVariable', { label: line.before })}</span>;
   // Variable de l'espace créée : une phrase, sans « avant » (AGENT-01 confirmations §1 quater)
   if (line.field === 'newVariable') {
     const [label = '', ...rest] = line.after.split('|');

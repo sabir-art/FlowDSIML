@@ -54,6 +54,19 @@ function script(body, _n, state) {
         checklistPosition: 'left',
       },
     });
+  // Outils « plus tard », groupe 1 : variable modifiée (M si elle ne sert que dans cette démo, sinon refus)
+  if (/renomme la variable/i.test(text))
+    return toolTurn(body, {
+      id: 'tu_setvar',
+      name: 'set_variable',
+      input: { key: 'product', label: 'Outil' },
+    });
+  if (/valeur par défaut de l’entreprise/i.test(text))
+    return toolTurn(body, {
+      id: 'tu_setco',
+      name: 'set_variable',
+      input: { key: 'company', value: 'votre structure' },
+    });
   // Outils « plus tard », groupe 1 : variable créée dans l'espace
   if (/crée une variable/i.test(text))
     return toolTurn(body, {
@@ -135,6 +148,14 @@ const stateOf = () => {
     canManage: true,
   };
   s.agentScript = script;
+  // {{company}} sert aussi dans l'autre démo de l'espace (« Onboarding ») : la modifier d'ici est refusé
+  s.tables.steps.push({
+    ...s.tables.steps.find((x) => x.id === 's1'),
+    id: 's-onb-var',
+    demo_id: '0b5c1f0e-0000-4000-8000-000000000002',
+    title: 'Bienvenue chez {{company}}',
+    body: '',
+  });
   // Image déjà dans la médiathèque de l'espace, choisie comme logo par l'assistant
   const ws = s.tables.demos.find((d) => d.id === DEMO).workspace_id;
   s.tables.media_files = [
@@ -378,6 +399,25 @@ const stateOf = () => {
       !newVarText.includes('Avant') &&
       plain(await newVarCard.locator('.ai-ag-act__lab').innerText()).includes('Variables de l’espace'),
     `carte de création, en une phrase (« ${newVarText} »)`,
+  );
+
+  await ask('Renomme la variable Produit en Outil');
+  const setVarText = plain(await details());
+  ok(
+    (state.tables.variables || []).find((v) => v.key === 'product')?.label === 'Outil' &&
+      setVarText.includes('Libellé') &&
+      setVarText.includes('Produit') &&
+      setVarText.includes('Outil'),
+    `variable utilisée nulle part ailleurs : renommée sans fenêtre (« ${setVarText} »)`,
+  );
+  await ask('Change la valeur par défaut de l’entreprise en « votre structure »');
+  const coRow = panel.locator('.ai-ag-act').last();
+  await coRow.locator('.ai-ag-st').last().waitFor();
+  const coText = plain(await coRow.innerText());
+  ok(
+    (state.tables.variables || []).find((v) => v.key === 'company')?.default_value === 'votre entreprise' &&
+      coText.includes('Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici.'),
+    `variable utilisée dans une autre démo : refusée, chemin des Paramètres donné (« ${coText} »)`,
   );
 
   await ask('Passe le lecteur en orbe');

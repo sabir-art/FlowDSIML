@@ -2455,6 +2455,23 @@ async function install(page, state = seed()) {
             .filter((r) => r.steps > 0);
           return json(route, 200, rows);
         }
+        case 'variable_usage': {
+          // Usages de {{clé}} dans les titres et textes des étapes et des bulles des démos actives (toutes visibles ici)
+          if (!/^[a-z][a-z0-9_]{0,39}$/.test(a.p_key || '')) return json(route, 200, []);
+          const re = new RegExp(`\\{\\{\\s*${a.p_key}\\s*(\\|[^}]*)?\\}\\}`, 'g');
+          const rows = t.demos
+            .filter((d) => d.workspace_id === a.p_ws && !d.deleted_at)
+            .map((d) => {
+              const texts = [
+                ...t.steps.filter((x) => x.demo_id === d.id && !x.deleted_at),
+                ...t.hotspots.filter((x) => x.demo_id === d.id),
+              ].map((x) => `${x.title || ''} ${x.body || ''}`);
+              const uses = texts.reduce((n, x) => n + (x.match(re) || []).length, 0);
+              return { demo_id: d.id, title: d.title, uses, hidden: 0 };
+            })
+            .filter((r) => r.uses > 0);
+          return json(route, 200, rows);
+        }
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);
           const d = t.demos.find((x) => x.id === v.demo_id);

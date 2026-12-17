@@ -258,7 +258,7 @@ function Item({
           ? t('agent.act.where.playerSettings')
           : row.tool === 'set_spotlight'
             ? t('agent.act.where.spotlight')
-            : row.tool === 'add_variable'
+            : row.tool === 'add_variable' || row.tool === 'set_variable' || row.tool === 'delete_variable'
               ? t('agent.act.where.variables')
               : quiz
                 ? tg.count && tg.count > 1

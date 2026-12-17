@@ -106,3 +106,7 @@ export const mediaFonts = (ws: string) =>
     .eq('kind', 'font')
     .order('created_at', { ascending: false })
     .limit(50);
+
+// Outils de variables de l'agent (AGENT-01 §1 quater) : usages d'une variable dans tout l'espace
+export const variableUsage = (wsId: string, key: string) =>
+  supabase.rpc('variable_usage', { p_ws: wsId, p_key: key });

@@ -1693,20 +1693,25 @@
       "name": "set_variable",
       "zone": "editor.variables",
       "base": "M",
-      "status": "later",
-      "description": "Modifie une variable.",
+      "status": "ready",
+      "description": "Modifie le libellé ou la valeur par défaut d’une variable de l’espace. Seulement si elle ne sert que dans cette démo (ou nulle part) : sinon, explique le chemin Paramètres › Variables.",
       "input_schema": {
         "type": "object",
         "properties": {
           "key": {
             "type": "string",
             "maxLength": 64,
-            "description": "clé"
+            "description": "clé de la variable"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Libellé"
           },
           "value": {
             "type": "string",
             "maxLength": 200,
-            "description": "Valeur"
+            "description": "Valeur par défaut"
           }
         },
         "required": [
@@ -2181,6 +2186,7 @@
     "set_step",
     "set_texts",
     "set_theme",
+    "set_variable",
     "set_voice_script",
     "set_voice_settings",
     "set_zoom",
@@ -2254,6 +2260,7 @@
       "set_step",
       "set_texts",
       "set_theme",
+      "set_variable",
       "set_voice_script",
       "set_voice_settings",
       "set_zoom",
@@ -2311,6 +2318,7 @@
       "set_step",
       "set_texts",
       "set_theme",
+      "set_variable",
       "set_voice_script",
       "set_voice_settings",
       "set_zoom",
