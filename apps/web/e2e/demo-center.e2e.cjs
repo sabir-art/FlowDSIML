@@ -253,8 +253,8 @@ const fixture = (center = {}) => ({
   await kinds.getByRole('radio', { name: /Centre de formation/ }).check();
   await a.waitForTimeout(1300);
   ok(
-    (await a.getByRole('heading', { name: /Formations visibles|Formations/ }).count()) >= 1,
-    'centre de formation : formations visibles',
+    (await a.getByRole('heading', { name: 'Sections', exact: true }).count()) === 1,
+    'centre de formation : carte « Sections » (lot 2, F4 §3)',
   );
   await kinds.getByRole('radio', { name: /Catalogue de démos/ }).check();
   await a.waitForTimeout(1300);

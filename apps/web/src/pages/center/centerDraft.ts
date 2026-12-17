@@ -1,4 +1,5 @@
 /** L14 : brouillon du centre de formation (réglages) et règles de publication, sans rendu. */
+import type { DraftSection } from './centerSections';
 
 export type CenterStyle = 'workspace' | 'sober' | 'dark' | 'contrast';
 export const CENTER_STYLES: CenterStyle[] = ['workspace', 'sober', 'dark', 'contrast'];
@@ -15,6 +16,8 @@ export interface CenterDraft {
   a11yUrl?: string;
   privacyUrl?: string;
   paths?: Array<{ id: string; visible: boolean }>;
+  /** Lot 2 (F4 §3) : sections ordonnées (absent : une section Parcours par formation de `paths`). */
+  sections?: DraftSection[];
   /** A8 : type de centre (centre de formation ou Demo Center), héros et bouton « Nous contacter ». */
   kind?: 'training' | 'demo';
   heroTitle?: string;
@@ -51,11 +54,18 @@ export function defaultSlug(name: string): string {
 }
 
 /**
- * Publication possible : au moins une formation visible avec un module publié. Demo Center : la
- * base vérifie qu'au moins une démo est ouverte (NO_VISIBLE_DEMO).
+ * Publication possible : au moins une formation visible avec un module publié, ou une Collection ou une
+ * Automatique visible (lot 2). Demo Center : la base vérifie qu'au moins une démo est ouverte (NO_VISIBLE_DEMO).
  */
 export function publishable(d: CenterDraft, paths: PathSummary[]): boolean {
   if (d.kind === 'demo') return true;
+  // Lot 2 : une Collection non vide ou une Automatique visible suffit (la base vérifie qu'elle a un module publié)
+  if (
+    (d.sections ?? []).some(
+      (s) => s.visible && (s.type === 'auto' || (s.type === 'collection' && s.demoIds.length > 0)),
+    )
+  )
+    return true;
   return (d.paths ?? []).some((x) => x.visible && (paths.find((p) => p.id === x.id)?.published ?? 0) > 0);
 }
 

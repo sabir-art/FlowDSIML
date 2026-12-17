@@ -427,18 +427,19 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
       zone: 'main',
       route: '/center',
       read: 'center',
-      empty: 'Formations visibles',
+      // Lot 2 (F4 §3) : la carte « Formations visibles » s'appelle « Sections » (maquette f4-centre)
+      empty: 'Ajouter une section',
       prepare: seedCenterTables,
       noControls: true,
     },
     {
-      name: 'Centre › Formations visibles',
+      name: 'Centre › Sections',
       zone: 'section.fd-card:has(#c-vis)',
       route: '/center',
       read: 'paths',
       empty: 'Aucune formation à afficher',
       prepare: seedCenterTables,
-      card: 'Formations visibles',
+      card: 'Sections',
     },
   ];
   for (const c of PAGES) {

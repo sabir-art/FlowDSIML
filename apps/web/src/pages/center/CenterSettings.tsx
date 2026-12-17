@@ -41,6 +41,15 @@ import { DemoCenterCard } from './DemoCenterCard';
 import { CenterGuide, guideSteps, useGuideHidden } from './CenterGuide';
 import { useAuth } from '../../auth/AuthProvider';
 import { VisibleCoursesCard } from './VisibleCoursesCard';
+import { SectionDialog, type SectionDialogState } from './SectionDialog';
+import {
+  applySections,
+  sectionsOf,
+  syncPathSections,
+  type DraftSection,
+  type ModuleSection,
+} from './centerSections';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { LoadError } from '../../components/Skeleton';
 import { CenterPreviewPane } from './CenterPreviewPane';
 import { CenterFooterCard } from './CenterFooterCard';
@@ -111,6 +120,11 @@ export function CenterSettings() {
   const [brandInput, setBrandInput] = useState('');
   const [password, setPassword] = useState('');
   const [managing, setManaging] = useState(false);
+  // Lot 2 (F4 §3) : démos publiées et étiquettes de l'espace (Collection, Automatique), fenêtres des sections
+  const [pickDemos, setPickDemos] = useState<Array<{ id: string; title: string }>>([]);
+  const [pickTags, setPickTags] = useState<Array<{ id: string; name: string }>>([]);
+  const [secDialog, setSecDialog] = useState<SectionDialogState | null>(null);
+  const [secDelete, setSecDelete] = useState<ModuleSection | null>(null);
   /** Guide : « Créer une formation » ouvre la même fenêtre, sur le champ de la nouvelle formation. */
   const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -168,6 +182,17 @@ export function CenterSettings() {
       };
     });
     setPaths(list);
+    setPickDemos(
+      (d.data ?? [])
+        .filter((x) => x.status === 'published' && !x.deleted_at)
+        .map((x) => ({ id: x.id, title: x.title }))
+        .sort((a, b) => a.title.localeCompare(b.title, 'fr')),
+    );
+    setPickTags(
+      (tg.data ?? [])
+        .map((x) => ({ id: x.id, name: x.name }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'fr')),
+    );
     if (prog.data) setCounts(learnerCounts(buildRows(prog.data as unknown as ProgressData, Date.now())));
     const r = tc.data as unknown as Row | null;
     setRow(r);
@@ -193,7 +218,17 @@ export function CenterSettings() {
               ...list.filter((x) => !known.has(x.id)).map((x) => ({ id: x.id, visible: false })),
             ],
       };
-      return loaded ? { ...prev, paths: merged.paths } : merged;
+      // Lot 2 : les sections Parcours suivent les formations (supprimée retirée, nouvelle ajoutée masquée)
+      const src = loaded ? prev : merged;
+      const sections =
+        src.sections && !noPaths
+          ? syncPathSections(
+              src.sections,
+              list.map((x) => x.id),
+            )
+          : src.sections;
+      const withSecs = sections ? { sections, ...applySections({ sections }, sections) } : {};
+      return loaded ? { ...prev, paths: merged.paths, ...withSecs } : { ...merged, ...withSecs };
     });
     setLoaded(true);
   }, [ws, current?.slug, current?.name, loaded]);
@@ -248,6 +283,14 @@ export function CenterSettings() {
         .filter((x) => x.info),
     [draft.paths, paths],
   );
+  const sections = useMemo(() => sectionsOf(draft), [draft]);
+  const setSections = (next: DraftSection[]) => update(applySections(draft, next));
+  const tagNames = useMemo(() => new Map(pickTags.map((x) => [x.id, x.name])), [pickTags]);
+  const saveSection = (sec: ModuleSection) => {
+    const known = sections.some((x) => x.id === sec.id);
+    setSections(known ? sections.map((x) => (x.id === sec.id ? sec : x)) : [...sections, sec]);
+    setSecDialog(null);
+  };
   const canPublish = publishable(draft, paths);
   const pending = row?.published ? pendingChanges(row.draft, row.published) : null;
   // Guide v2 : 3 étapes calculées (formations, formations visibles, publication) ; masqué pour un catalogue
@@ -649,11 +692,16 @@ export function CenterSettings() {
 
           {draft.kind !== 'demo' && (
             <VisibleCoursesCard
-              draft={draft}
-              visible={visible}
+              sections={sections}
+              paths={paths}
+              tagNames={tagNames}
               counts={counts}
-              update={update}
+              onChange={setSections}
               onManage={() => setManaging(true)}
+              onAdd={(type) => setSecDialog({ mode: 'new', type })}
+              onEdit={(section) => setSecDialog({ mode: 'edit', section })}
+              onRename={(section) => setSecDialog({ mode: 'rename', section })}
+              onDelete={setSecDelete}
               failed={pathsFailed}
               onRetry={() => void load()}
             />
@@ -764,6 +812,7 @@ export function CenterSettings() {
         <CenterPreviewPane
           draft={draft}
           visible={visible}
+          sections={sections}
           canPublish={canPublish}
           logoUrl={logoUrl}
           brand={brand}
@@ -782,6 +831,27 @@ export function CenterSettings() {
           }}
         />
       )}
+      {secDialog && (
+        <SectionDialog
+          state={secDialog}
+          demos={pickDemos}
+          tags={pickTags}
+          onSave={saveSection}
+          onClose={() => setSecDialog(null)}
+        />
+      )}
+      <ConfirmDialog
+        open={!!secDelete}
+        danger
+        title={t('center.sections.deleteTitle', { title: secDelete?.title ?? '' })}
+        body={t('center.sections.deleteBody')}
+        confirmLabel={t('center.sections.deleteConfirm')}
+        onConfirm={() => {
+          if (secDelete) setSections(sections.filter((x) => x.id !== secDelete.id));
+          setSecDelete(null);
+        }}
+        onClose={() => setSecDelete(null)}
+      />
       {logoLibrary && ws && (
         <MediaLibrary
           wsId={ws}
