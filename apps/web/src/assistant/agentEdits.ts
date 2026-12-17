@@ -12,7 +12,7 @@ import { THEME_TOOLS, planTheme } from './agentTheme';
 import { PLAYER_SETTINGS_TOOLS, planPlayerSettings } from './agentPlayerSettings';
 import { SPOTLIGHT_TOOLS, planSpotlight } from './agentSpotlight';
 import { BLUR_TOOLS, planBlur } from './agentBlur';
-import { VARIABLE_TOOLS, planApplyVariable } from './agentVariables';
+import { VARIABLE_TOOLS, planAddVariable, planApplyVariable } from './agentVariables';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
@@ -93,6 +93,8 @@ export type PreviewField =
   | 'spotlightDim'
   // Zones floutées d'une étape (nombre avant → après)
   | 'blurZones'
+  // Variable de l'espace créée (« Libellé|valeur par défaut »)
+  | 'newVariable'
   | 'question'
   | 'newQuestion'
   | 'deletedStep'
@@ -184,6 +186,7 @@ export interface Edit {
     | 'voiceSettings'
     | 'playerSettings'
     | 'spotlight'
+    | 'variable'
     | 'theme'
     | 'question'
     | 'quiz'
@@ -570,6 +573,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (SPOTLIGHT_TOOLS.has(tool)) return planSpotlight(input, snap);
       if (BLUR_TOOLS.has(tool)) return planBlur(input, snap);
       if (tool === 'apply_variable') return planApplyVariable(input, snap, setTexts);
+      if (tool === 'add_variable') return planAddVariable(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);

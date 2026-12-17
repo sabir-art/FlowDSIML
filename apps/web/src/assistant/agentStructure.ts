@@ -20,6 +20,8 @@ export type StructOp =
       previous: Record<string, string | null>;
       created?: string;
     }
+  /** Variable de l'espace créée (AGENT-01 §1 quater) ; `created` : son identifiant. */
+  | { op: 'add_variable'; key: string; label: string; value: string; created?: string }
   /** Questions à choix unique ajoutées au quiz (A3d) ; `created` : leurs identifiants. */
   | {
       op: 'add_questions';

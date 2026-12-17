@@ -91,6 +91,7 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'add_blur_zones',
   // Outils « plus tard », groupe 1 : variables de l'espace (AGENT-01 §1 quater)
   'apply_variable',
+  'add_variable',
 ]);
 
 /**
@@ -880,10 +881,17 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'add_variable',
     zone: 'editor.variables',
     base: 'M',
-    status: 'later',
-    path: 'editor.variables',
-    description: 'Crée une variable.',
-    schema: obj({ key: id('clé'), value: text('Valeur', 200) }, ['key']),
+    status: 'ready',
+    description:
+      'Crée une variable de l’espace (visible dans toutes ses démos, sans rien y changer tant qu’on ne l’y met pas) : clé (minuscules, chiffres, _), libellé, valeur par défaut.',
+    schema: obj(
+      {
+        key: id('clé (minuscules, chiffres, _ ; commence par une lettre)'),
+        label: text('Libellé', 80),
+        value: text('Valeur par défaut', 200),
+      },
+      ['key', 'label'],
+    ),
   }),
   tool({
     name: 'set_variable',

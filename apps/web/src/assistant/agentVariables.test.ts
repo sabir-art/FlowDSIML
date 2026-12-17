@@ -79,10 +79,45 @@ describe('apply_variable (outils « plus tard », groupe 1)', () => {
     });
   });
 
-  it('livré (SHIPPED_M) ; les autres outils de variables restent « plus tard » dans ce commit', () => {
-    expect(core.SHIPPED_M.has('apply_variable')).toBe(true);
-    expect(core.toolByName('apply_variable')?.status).toBe('ready');
-    for (const n of ['add_variable', 'set_variable', 'delete_variable'])
-      expect(core.toolByName(n)?.status).toBe('later');
+  it('livré (SHIPPED_M) ; set_variable et delete_variable restent « plus tard » dans ce commit', () => {
+    for (const n of ['apply_variable', 'add_variable']) {
+      expect(core.SHIPPED_M.has(n)).toBe(true);
+      expect(core.toolByName(n)?.status).toBe('ready');
+    }
+    for (const n of ['set_variable', 'delete_variable']) expect(core.toolByName(n)?.status).toBe('later');
+  });
+});
+
+describe('add_variable (outils « plus tard », groupe 1)', () => {
+  const add = (input: Record<string, unknown>) => planEdit('add_variable', input, snap());
+  it('création dans l’espace : une ligne « Libellé|valeur », faite par l’éditeur (structure), aucune ligne modifiée', () => {
+    const r = add({ key: 'product', label: ' Produit ', value: 'notre outil' });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.edit).toMatchObject({ tool: 'add_variable', part: 'variable', count: 1, changes: [] });
+    expect(r.edit.preview).toEqual([
+      { field: 'newVariable', kind: 'setting', before: '', after: 'Produit|notre outil', step: 0 },
+    ]);
+    expect(r.edit.struct).toEqual({
+      op: 'add_variable',
+      key: 'product',
+      label: 'Produit',
+      value: 'notre outil',
+    });
+    expect(add({ key: 'product', label: 'Produit' }).ok).toBe(true);
+  });
+  it('refus : clé déjà prise (espace ou catalogue), clé hors format, libellé vide ou trop long, accolades', () => {
+    expect(add({ key: 'company_short', label: 'X' })).toEqual({ ok: false, code: 'NO_CHANGE' });
+    expect(add({ key: 'company', label: 'X' })).toEqual({ ok: false, code: 'NO_CHANGE' });
+    for (const input of [
+      { key: 'Produit', label: 'Produit' },
+      { key: '1abc', label: 'Produit' },
+      { key: 'product', label: '' },
+      { key: 'product', label: 'x'.repeat(81) },
+      { key: 'product', label: 'Produit', value: '{{company}}' },
+      { key: 'product', label: 'Produit', value: 'y'.repeat(201) },
+      { key: 'product', label: 'Produit', scope: 'all' },
+    ])
+      expect(add(input)).toEqual({ ok: false, code: 'BAD_INPUT' });
   });
 });
