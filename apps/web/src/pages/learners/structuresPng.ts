@@ -29,7 +29,7 @@ export async function heatmapPng(table: HTMLTableElement, filename: string): Pro
     // Texte visible seulement (les libellés pour lecteurs d'écran ne sont pas dessinés)
     const text =
       Array.from(cell.querySelectorAll<HTMLElement>('*'))
-        .filter((n) => !n.classList.contains('cm-sr') && n.children.length === 0)
+        .filter((n) => !n.classList.contains('sr-only') && n.children.length === 0)
         .map((n) => n.textContent ?? '')
         .join('')
         .trim() || (cell.children.length ? '' : (cell.textContent ?? '').trim());

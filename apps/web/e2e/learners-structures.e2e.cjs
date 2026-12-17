@@ -87,6 +87,20 @@ function data() {
       (await est.locator('td').first().getAttribute('title'))?.startsWith('Moins de 5 personnes'),
     `structure de 4 personnes : cases masquées, sans chiffre ni lien (« ${estText} »)`,
   );
+  // Anonymat a) : une case masquée n'ouvre aucune liste filtrée
+  const before = page.url();
+  await est.locator('td').first().click();
+  await page.waitForTimeout(300);
+  ok(
+    page.url() === before && (await pane.isVisible()),
+    'anonymat a) : un clic sur une case masquée n’ouvre aucune liste',
+  );
+  // Anonymat c) : pour les lecteurs d'écran, la case dit seulement « valeur masquée », sans chiffre
+  const estSr = plain(await est.evaluate((tr) => tr.textContent));
+  ok(
+    !/%/.test(estSr) && (estSr.match(/Moins de 5 personnes/g) || []).length === 4,
+    `anonymat c) : lecteurs d’écran, « valeur masquée » sans chiffre (« ${estSr.slice(0, 80)}… »)`,
+  );
   const cells = heat.locator('tbody td button');
   const values = (await cells.allTextContents()).map(plain);
   ok(
@@ -128,6 +142,15 @@ function data() {
       /\nAntenne Est;—;—;—;—;—;—/.test(csvText),
     `export CSV structure × module, structure de 4 personnes masquée (« ${csvText.split('\n').slice(0, 2).join(' / ')} »)`,
   );
+  // Anonymat b) : textes dessinés dans le PNG relevés ; la ligne « Antenne Est » n'a que « — »
+  await page.evaluate(() => {
+    window.__drawn = [];
+    const orig = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+      window.__drawn.push(String(text));
+      return orig.call(this, text, ...rest);
+    };
+  });
   const [png] = await Promise.all([
     page.waitForEvent('download'),
     pane.getByRole('button', { name: 'Exporter PNG' }).click(),
@@ -137,6 +160,14 @@ function data() {
     png.suggestedFilename() === 'pilotage-par-structure.png' &&
       head.equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
     'export PNG de la carte de chaleur',
+  );
+  const drawn = await page.evaluate(() => window.__drawn);
+  const at = drawn.indexOf('Antenne Est');
+  ok(
+    at >= 0 &&
+      drawn.slice(at + 1, at + 5).every((x) => x === '—') &&
+      !drawn.some((x) => /Moins de 5/.test(x)),
+    `anonymat b) : PNG, ligne « Antenne Est » dessinée « — » seulement (${drawn.slice(at, at + 5).join(' | ')})`,
   );
 
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/pilotage-structures${sfx}.png`, fullPage: true });
