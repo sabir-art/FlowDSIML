@@ -2,7 +2,7 @@
 -- (migration 20261217180000_sondages_filtres.sql). Même jeu de données fictif que analytics_filtre_source.
 begin;
 set search_path = public, extensions;
-select plan(19);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f1', 'editrice@example.com'),
@@ -129,6 +129,17 @@ select throws_ok($$ select pg_temp.sv(null, '{"conditions":[{"field":"motdepasse
 select throws_ok($$ select public.survey_results(p_demo => '00000000-0000-0000-0000-00000000fd09', p_source => null,
   p_segment => '{"conditions":[{"field":"steps","op":"gte","value":0}]}', p_from => now() - interval '1 day', p_to => now()) $$,
   '42501', 'Accès refusé', 'démo d''un autre espace refusée');
+-- Dossier restreint : ni la nouvelle signature ni l'ancienne (qui lui délègue) ne contournent le filtre de dossier
+reset role;
+insert into public.folders (id, workspace_id, name, restricted) values
+  ('00000000-0000-0000-0000-00000000f0f1', (select ws from ctx), 'RH', true);
+update public.demos set folder_id = '00000000-0000-0000-0000-00000000f0f1' where id = '00000000-0000-0000-0000-00000000fd02';
+select pg_temp.login('00000000-0000-0000-0000-0000000000f2');
+select throws_ok($$ select public.survey_results(p_demo => '00000000-0000-0000-0000-00000000fd02', p_source => null, p_segment => null,
+  p_from => now() - interval '1 day', p_to => now()) $$, '42501', 'Accès refusé',
+  'dossier restreint : nouvelle signature refusée à un membre hors du dossier');
+select throws_ok($$ select public.survey_results(p_demo => '00000000-0000-0000-0000-00000000fd02', p_from => now() - interval '1 day', p_to => now()) $$,
+  '42501', 'Accès refusé', 'dossier restreint : ancienne signature refusée aussi (même contrôle)');
 select pg_temp.login('00000000-0000-0000-0000-0000000000f3');
 select throws_ok($$ select pg_temp.sv(null, '{"conditions":[{"field":"steps","op":"gte","value":0}]}') $$, '42501', 'Accès refusé',
   'sondage avec segment : non-membre refusé');

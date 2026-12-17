@@ -38,6 +38,23 @@ const SHOTS = process.env.SHOTS_DIR;
     const rows = a.p_segment ? [] : [nps(days <= 7 ? 40 : 96)];
     return Object.fromEntries(state.tables.demos.map((d) => [d.id, rows]));
   };
+  // Test A/B en cours sur la première démo : il compte depuis son début (arbitrage du chef)
+  state.tables.ab_tests = [
+    {
+      id: 'ab1',
+      workspace_id: state.tables.demos[0].workspace_id,
+      demo_id: state.tables.demos[0].id,
+      step_id: 's1',
+      status: 'running',
+      goal: 'completion',
+      label_b: 'Texte court',
+      started_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+      ended_at: null,
+      split_b: 50,
+      variant_b: {},
+      history: [],
+    },
+  ];
   await install(page, state);
   const last = () => state.surveyCalls[state.surveyCalls.length - 1];
 
@@ -50,12 +67,19 @@ const SHOTS = process.env.SHOTS_DIR;
     'barre de filtres affichée au-dessus de « Sondages et tests », appel sans p_segment sans filtre',
   );
 
+  ok(
+    (await panel.locator('.l19-q', { hasText: 'depuis le début du test' }).count()) === 1,
+    'carte A/B : « depuis le début du test » (hors période et hors filtres)',
+  );
+
   // ===== Période : les chiffres changent =====
   await page.getByRole('radio', { name: '7 j' }).click();
   await panel.getByText('40 réponses').first().waitFor({ timeout: 5000 });
   ok(true, 'période 7 jours : 40 réponses au lieu de 96 (la carte dit sur combien de réponses elle porte)');
 
   // ===== Filtre de segment : envoyé, résultat vide, « Retirer les filtres » =====
+  // Sans test A/B (il ne suit pas les filtres, l'onglet ne serait pas vide)
+  state.tables.ab_tests = [];
   const f = encodeURIComponent(JSON.stringify({ c: [['device', 'is', 'mobile']] }));
   await page.goto(`${APP}/#/analytics?tab=tests&f=${f}`);
   await panel.getByText('Aucune réponse avec ces filtres').waitFor();

@@ -283,6 +283,9 @@ function AbCard({ ab, step, demo }: { ab: AbRow; step: number; demo: string }) {
       </div>
       <p className="t-caption muted l19-q">
         {t('editor.ab.goal')}&#8239;: {t(`editor.ab.goal_${ab.goal}`)}
+        {/* Lot 3 (arbitrage du chef) : un test A/B compte depuis son début, hors période et hors filtres */}
+        {' · '}
+        {t('analytics.adv.tests.abSinceStart')}
       </p>
       {c && (
         <div className="l19-ab">
