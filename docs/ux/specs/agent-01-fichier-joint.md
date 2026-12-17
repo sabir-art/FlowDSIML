@@ -30,7 +30,7 @@ Ce document complète AGENT-01 §4.1 (menu « + »), §2.4 (contenu traité comm
 
 ## 3. Données personnelles (§2.5)
 
-- **Texte, PDF, CSV** : les e-mails, téléphones, noms de personnes, identifiants, numéros de compte et NIR sont masqués **avant l'envoi au modèle**, avec le masquage RGPD de l'IA (`gdprAi`). Le modèle reçoit « [e-mail masqué] », jamais la valeur.
+- **Texte, PDF, CSV** : les e-mails, téléphones, noms de personnes, identifiants, numéros de compte et NIR sont masqués **avant l'envoi au modèle**, avec le masquage RGPD de l'IA (`gdprAi`). Le modèle reçoit le jeton du masquage commun à toutes les fonctions IA (« [email] », « [nom] », « [téléphone]… », `ai/lib.ts › redact`), jamais la valeur. Arbitrage du 17/12 : on garde ces jetons, communs à toute l'IA, plutôt qu'un libellé propre à l'Assistant. Ils restent internes : ils ne sont jamais écrits dans la démo (voir AGENT-01 §2.5).
 - **CSV de personnes** : si le fichier ressemble à une liste de personnes (colonne e-mail, nom ou téléphone), on n'envoie que la structure et des agrégats : noms des colonnes, nombre de lignes, valeurs distinctes pour les colonnes non personnelles. Aucune ligne n'est envoyée en entier, comme pour les leads et les apprenants (§2.5).
 - **Images** : la détection des données personnelles des captures s'applique, et les zones détectées sont floutées avant l'envoi. L'image d'origine n'est jamais envoyée au modèle.
 - **Journal** : la ligne discrète existante « Données personnelles masquées avant l'envoi (3) » compte aussi le fichier.

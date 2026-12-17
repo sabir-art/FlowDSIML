@@ -254,7 +254,7 @@ Le mode et le rôle peuvent **seulement restreindre** la matrice, jamais l'élar
 - Avant tout envoi au modèle, les données personnelles visibles sont **masquées** : e-mails, téléphones, noms de personnes dans les captures et les réponses, identifiants, numéros de compte. C'est le même masquage que la règle RGPD de l'IA (`gdprAi`). Le texte de la démo est envoyé ; les zones floutées et les champs masqués ne le sont jamais.
 - Les réponses de formulaires, les leads et les apprenants ne sont envoyés qu'**agrégés** (nombres, taux), jamais ligne par ligne.
 - Dans le journal, une ligne discrète « Données personnelles masquées avant l'envoi (3) » apparaît quand c'est le cas, avec le titre de l'article qui l'explique (« Voir l'aide : Données personnelles et flou »), sans lien qui ouvre le tiroir.
-- Rien de ce qui est masqué n'est réinjecté dans la démo : l'agent écrit `[e-mail masqué]` et propose une variable ou un flou.
+- Rien de ce qui est masqué n'est réinjecté dans la démo. Le modèle voit les jetons du masquage commun (`[email]`, `[nom]`…, arbitrage du 17/12) ; il ne les écrit jamais dans un texte de la démo : il propose une variable ou un flou. Dans sa réponse, il en parle en clair (« l'adresse e-mail, masquée avant l'envoi »), jamais par le jeton.
 
 ### 2.6 Journal des actions
 
