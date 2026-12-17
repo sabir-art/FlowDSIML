@@ -3083,3 +3083,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Le repère de focus des champs est celui du panneau (`--fd-color-focus`), plus le prune fixe de la bulle claire :
   `focus-canevas` attend la couleur du thème pour ces deux cas, et `inspecteur` (champs remplis sans contour)
   exclut ces deux champs cadrés.
+
+## 17/12 · r092 : panneau Voix off, actions dans la carte
+
+- « Télécharger la voix » et « Retirer la voix » remplacent le menu ⋯ de la carte et le pied « Retirer la voix ».
+  La fenêtre de confirmation (« Supprimer la voix off ? ») ne change pas. Les textes inutilisés (`more`,
+  `download`, `removeLabel`, `removeFoot` de `editor.voice`) sont retirés.
+- La carte va jusqu'aux filets de sa section (marge négative de 12 px en haut et en bas) : un seul filet au-dessus
+  et un seul dessous, comme sur la planche, sans ajouter de bordure.
+- La transcription garde l'aspect des champs du panneau (fond rempli) ; la planche la montre cadrée, sans le dire
+  dans le texte : signalé à l'UX.
+- En chemin, r091 réparé à part (commit « r091 suite ») : le champ de la transcription était écrasé à 2 px.

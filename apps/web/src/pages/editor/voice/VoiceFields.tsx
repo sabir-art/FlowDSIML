@@ -1,7 +1,7 @@
 import { DropBlock, UploadBar } from '../../../components/DropBlock';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Trash2, Upload } from 'lucide-react';
+import { ArrowRight, Upload } from 'lucide-react';
 import type { OrbState } from '@flowdsiml/orb';
 import { aiBlock, useAiStatus } from '../../../lib/ai';
 import { VoiceGenerate } from './VoiceGenerate';
@@ -478,15 +478,6 @@ export function VoiceFields({
         onChange={setDemoVoice}
       />
 
-      {/* Pied : l'action destructive conclut le panneau (position sérielle) */}
-      {has && !readOnly && !rec && (
-        <div className="sp-foot vo-foot">
-          <button type="button" className="fd-btn fd-btn--ghost sp-delete" onClick={() => void remove()}>
-            <Trash2 aria-hidden="true" />
-            {t('editor.voice.removeFoot')}
-          </button>
-        </div>
-      )}
       {chain && has && !rec && !readOnly && editor.steps[editor.steps.length - 1]?.id !== step.id && (
         <button
           type="button"

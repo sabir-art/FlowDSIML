@@ -201,13 +201,41 @@ function wav(sec) {
       /\(Voix en place\)/.test(await tabs.nth(2).textContent()),
     'voix en place : carte « Voix en place · Fichier », icône, lecture et durée (planche v1.1), segmenté visible, point vert sur « Fichier »',
   );
-  await card.getByRole('button', { name: 'Plus d’actions sur la voix' }).click();
+  // r092 : Télécharger et Retirer la voix dans l'en-tête de la carte (plus de menu ⋯ ni de pied « Retirer la voix »)
+  const acts = card.locator('.vo-card__head').getByRole('button');
   ok(
-    (await page.getByRole('menuitem').allInnerTexts()).map((x) => x.trim()).join('|') ===
-      'Télécharger|Supprimer la voix off',
-    'menu de la voix : Télécharger, Supprimer la voix off',
+    (await acts.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).join('|'))) ===
+      'Télécharger la voix|Retirer la voix' &&
+      (await card.getByRole('button', { name: 'Plus d’actions sur la voix' }).count()) === 0 &&
+      (await sec.locator('.vo-foot').count()) === 0,
+    'r092 : « Télécharger la voix » et « Retirer la voix » dans la carte, plus de menu ⋯ ni de pied',
   );
-  await page.keyboard.press('Escape');
+  const head = await card.evaluate((c) => {
+    const panel = c.closest('.ed-tool').getBoundingClientRect();
+    const r = c.getBoundingClientRect();
+    const del = c.querySelector('.vo-card__act--danger');
+    return {
+      left: Math.round(r.left - panel.left),
+      right: Math.round(panel.right - r.right),
+      radius: getComputedStyle(c).borderTopLeftRadius,
+      size: Math.round(del.getBoundingClientRect().width),
+    };
+  });
+  ok(
+    head.left <= 1 && head.right <= 1 && head.radius === '0px' && head.size === 32,
+    `r092 : carte sur toute la largeur du panneau, sans rayon ; boutons de 32 px (${JSON.stringify(head)})`,
+  );
+  const gap12 = await sec.evaluate((x) => {
+    const z = x.querySelector('.vo-panel').getBoundingClientRect();
+    const t = x.querySelector('.vo-readtext').getBoundingClientRect();
+    return Math.round(t.top - z.bottom);
+  });
+  ok(gap12 === 12, `r092 : 12 px entre la zone « Importer… » et « Transcription » (${gap12})`);
+  await card.getByRole('button', { name: 'Retirer la voix' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Supprimer la voix off ?' });
+  ok(await confirm.isVisible(), 'r092 : « Retirer la voix » demande confirmation (fenêtre inchangée)');
+  await confirm.getByRole('button', { name: 'Annuler' }).click();
+  ok(!!s1().voice_path, 'r092 : « Annuler » garde la voix');
   const tr = sec.getByLabel(/^Transcription/);
   ok(
     /Créez une opportunité/.test((await tr.textContent()) ?? '') &&

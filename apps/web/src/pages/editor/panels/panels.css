@@ -328,12 +328,6 @@
 :root .mk .ed-tool .sp-panel.crop-panel {
   margin-top: 0;
 }
-:root .mk .ed-tool .vo-foot .sp-delete {
-  min-height: 28px;
-  padding: 0;
-  font: 600 12px var(--fd-font-sans);
-  color: var(--fd-color-danger);
-}
 :root .mk .ed-tool .ed-tool__body > .sp-panel:has(> .voice-sec) {
   display: flex;
   flex: 1 0 auto;

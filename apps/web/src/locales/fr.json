@@ -2218,7 +2218,6 @@
       "railIcon": "Voix off",
       "railIconAi": "Voix off générée par l’IA",
       "nextStep": "Étape suivante",
-      "removeLabel": "Supprimer la voix off",
       "sending": "Envoi de la voix off",
       "source": "Source de la voix",
       "tab": {
@@ -2232,8 +2231,8 @@
         "generated": "Voix générée",
         "imported": "Voix importée"
       },
-      "more": "Plus d’actions sur la voix",
-      "download": "Télécharger",
+      "downloadVoice": "Télécharger la voix",
+      "removeVoice": "Retirer la voix",
       "listen": "Écouter",
       "genCount_one": "{{count}} car.",
       "genCount_other": "{{count}} car.",
@@ -2290,8 +2289,7 @@
       "playerSection": "Lecteur",
       "playerStyle": "Style",
       "synthesis": "Synthèse",
-      "language": "Langue",
-      "removeFoot": "Retirer la voix"
+      "language": "Langue"
     },
     "railQuiz_one": "Quiz · {{count}} question",
     "railQuiz_other": "Quiz · {{count}} questions",
