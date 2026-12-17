@@ -3300,8 +3300,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `center_draft_valid(p_ws, d)` appelée par `save_center_draft` (erreur existante `PATH_WORKSPACE`) et par
   `publish_center` (`CENTER_INVALID`). Elle couvre aussi les parcours et les étiquettes.
 - Dossier restreint : une démo dont un dossier ou un dossier parent est restreint ne sort jamais d'une Collection ou
-  d'une Automatique, même pour un visiteur identifié. Les modules d'un Parcours gardent leur règle actuelle
-  (signalé au chef).
+  d'une Automatique, même pour un visiteur identifié. Les modules d'un Parcours gardent leur règle actuelle.
+- Décision du chef (17/12) : on ne filtre pas les dossiers restreints dans un Parcours, dont l'admin choisit chaque
+  module à la main ; le filtre ne vaut que pour Collection et Automatique, des règles sans choix humain.
 
 ## 17/12 · Centre de formation, lot 2c : administration des sections (F4 §3)
 
