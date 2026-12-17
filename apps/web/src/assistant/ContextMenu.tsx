@@ -245,3 +245,79 @@ export function mentionLabel(
 ) {
   return `@${t('agent.ctx.stepLabel', { n, title: title || t('editor.untitled') })}`;
 }
+
+/**
+ * « @ » tapé dans le champ (§4.1, §4.5, précision UX fcde7bc3) : liste des étapes en combobox. Le focus reste dans le
+ * champ (aria-activedescendant), la saisie après « @ » filtre (numéro ou titre) et le nombre de résultats est annoncé.
+ * Flèches pour choisir, Entrée ou Tab pour insérer, Échap pour fermer sans vider le champ (gérés par le champ).
+ */
+export function mentionQuery(draft: string): string | null {
+  const m = /(^|\s)@([^\s@]{0,40})$/.exec(draft);
+  return m ? m[2]! : null;
+}
+export function mentionMatches(steps: MentionStep[], query: string): MentionStep[] {
+  const q = query.toLocaleLowerCase('fr');
+  return steps.filter((s) => !q || String(s.n).startsWith(q) || s.title.toLocaleLowerCase('fr').includes(q));
+}
+export function MentionList({
+  id,
+  anchor,
+  matches,
+  active,
+  onPick,
+}: {
+  id: string;
+  /** Champ du composeur : la liste s'ouvre au-dessus. */
+  anchor: HTMLElement | null;
+  matches: MentionStep[];
+  active: number;
+  onPick: (n: number) => void;
+}) {
+  const { t } = useTranslation();
+  const [pos, setPos] = useState<{ left: number; bottom: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    const form = (anchor.closest('form') ?? anchor).getBoundingClientRect();
+    const panel = (anchor.closest('[data-tool-panel], .ai-assistant') ?? anchor).getBoundingClientRect();
+    setPos({ left: Math.max(8, panel.left + 8), bottom: window.innerHeight - form.top + 4 });
+  }, [anchor]);
+  useEffect(() => {
+    document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [id, active]);
+  return createPortal(
+    <div
+      className="aim-menu ai-ctx-menu"
+      style={pos ? { left: pos.left, bottom: pos.bottom } : { visibility: 'hidden' }}
+    >
+      <p className="aim-head" id={`${id}-h`}>
+        {t('agent.ctx.stepsHead')}
+      </p>
+      <div className="ai-ctx-steps" role="listbox" id={id} aria-labelledby={`${id}-h`}>
+        {matches.map((s, i) => (
+          <div
+            key={s.n}
+            id={`${id}-${i}`}
+            role="option"
+            aria-selected={i === active}
+            className={`aim-item ai-ctx-opt${i === active ? ' is-active' : ''}`}
+            // La souris choisit sans prendre le focus au champ
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onPick(s.n)}
+          >
+            <span className="aim-tile ai-ctx-thumb" aria-hidden="true">
+              {s.n}
+            </span>
+            <span className="aim-tx">
+              <b>{t('agent.ctx.stepLabel', { n: s.n, title: s.title || t('editor.untitled') })}</b>
+            </span>
+          </div>
+        ))}
+        {!matches.length && <p className="ai-ctx-none">{t('agent.ctx.noStep')}</p>}
+      </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        {t('agent.ctx.results', { count: matches.length })}
+      </p>
+    </div>,
+    getPortal(),
+  );
+}

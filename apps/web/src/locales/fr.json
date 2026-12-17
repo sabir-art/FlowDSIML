@@ -7392,7 +7392,11 @@
       "remove": "Retirer {{label}}",
       "planOn": "Mode Plan activé.",
       "planOff": "Mode Plan désactivé.",
-      "sent": "Étapes mentionnées : {{list}}."
+      "sent": "Étapes mentionnées : {{list}}.",
+      "noStep": "Aucune étape ne correspond.",
+      "results_one": "{{count}} étape",
+      "results_other": "{{count}} étapes",
+      "results_zero": "Aucune étape"
     },
     "announce": {
       "start": "L’assistant répond…",

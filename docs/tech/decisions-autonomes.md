@@ -3112,9 +3112,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - Le menu et les puces suivent la planche validée `agent-01-hd` plutôt que deux points du texte de la spec :
   « Mode Plan » s'affiche en puce « Mode Plan » avec sa croix au-dessus du champ (la spec parle d'une pastille « Plan »
-  dans la barre), et la liste des étapes est un menu où le focus entre (la spec parle d'une combobox dans le champ).
-  La puce d'une étape dit « @Étape 3 · Valider la demande », comme la planche.
-- « @ » ouvre la liste au début du message ou après une espace ; le « @ » tapé devient la puce.
+  dans la barre). La puce d'une étape dit « @Étape 3 · Valider la demande », comme la planche (choix confirmés par
+  l'UX, fcde7bc3).
+- « @ » au début du message ou après une espace ouvre la liste en combobox (précision UX fcde7bc3) : le focus reste
+  dans le champ (aria-activedescendant), la saisie après « @ » filtre par numéro ou titre, le nombre de résultats est
+  annoncé ; Entrée ou Tab insère la puce, Échap ferme la liste sans vider le champ. Depuis « + » › « Mentionner une
+  étape », la liste reste un menu où le focus entre.
 - L'agent reçoit seulement les numéros des étapes mentionnées (« Étapes mentionnées : 2, 5. » ajouté au message),
   jamais leurs titres : un titre est une donnée de la démo et pourrait porter une consigne (§2.4). La note sous le
   message, côté interface, montre les titres.

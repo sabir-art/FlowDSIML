@@ -1,5 +1,5 @@
 import type { TablesInsert } from '@flowdsiml/supabase-types';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, FileText, Power, Search, Sparkles, Undo2 } from 'lucide-react';
@@ -62,7 +62,15 @@ import { AgentTargetQuestion, targetQuestionText } from './AgentTargetQuestion';
 import { useBlockText } from './AiWrite';
 import { AgentWelcomeWrite } from './AgentWelcomeWrite';
 import { usePublishRequest } from '../pages/editor/publishRequest';
-import { ContextChips, ContextMenu, mentionLabel, type ContextMenuState } from './ContextMenu';
+import {
+  ContextChips,
+  ContextMenu,
+  MentionList,
+  mentionLabel,
+  mentionMatches,
+  mentionQuery,
+  type ContextMenuState,
+} from './ContextMenu';
 import './ai.css';
 import './agent.css';
 
@@ -468,6 +476,10 @@ export function AgentPanel({
   const [mentions, setMentions] = useState<number[]>([]);
   const [ctxMenu, setCtxMenu] = useState<ContextMenuState>(null);
   const mentionSteps = editor.steps.map((s, i) => ({ n: i + 1, title: s.title }));
+  // « @ » tapé dans le champ : combobox filtrée par la saisie (Échap la ferme pour ce texte, sans vider le champ)
+  const [mentionActive, setMentionActive] = useState(0);
+  const [mentionClosed, setMentionClosed] = useState<string | null>(null);
+  const mentionListId = useId();
   const { view, setView, send, retry, stop, decide } = useAgentRun(
     { ws, demo: editor.demo!.id, lang, model, effort, mode, planMode, snapshot, exec },
     onEvent,
@@ -619,9 +631,12 @@ export function AgentPanel({
     input.current?.focus();
   };
   const focusField = () => input.current?.focus();
+  const mentionText = mentionQuery(draft);
+  const mentionHits = mentionText === null ? [] : mentionMatches(mentionSteps, mentionText);
+  const mentionOpen = mentionText !== null && mentionClosed !== draft && !off && mentionSteps.length > 0;
   const addMention = (n: number) => {
-    // « @ » tapé dans le champ : il devient la puce
-    setDraft((d) => d.replace(/(^|\s)@$/, '$1'));
+    // « @ » (et le filtre tapé après) devient la puce
+    setDraft((d) => d.replace(/(^|\s)@[^\s@]{0,40}$/, '$1'));
     setMentions((m) => (m.includes(n) ? m : [...m, n]));
   };
   const named = mentionModelLabel(model, models, t('ai.model.auto'));
@@ -851,10 +866,33 @@ export function AgentPanel({
               }}
               onChange={(e) => {
                 setDraft(e.target.value);
-                // §4.1 : « @ » en début de message ou après une espace ouvre la liste des étapes
-                if (/(^|\s)@$/.test(e.target.value) && mentionSteps.length) setCtxMenu('steps');
+                setMentionActive(0);
               }}
+              aria-autocomplete="list"
+              aria-controls={mentionOpen ? mentionListId : undefined}
+              aria-activedescendant={
+                mentionOpen && mentionHits.length ? `${mentionListId}-${mentionActive}` : undefined
+              }
               onKeyDown={(e) => {
+                // §4.5 : liste « @ » ouverte, ses touches passent avant celles du composeur
+                if (mentionOpen) {
+                  const n = mentionHits.length;
+                  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) {
+                    e.preventDefault();
+                    setMentionActive((i) => (i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+                    return;
+                  }
+                  if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && n) {
+                    e.preventDefault();
+                    addMention(mentionHits[Math.min(mentionActive, n - 1)]!.n);
+                    return;
+                  }
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setMentionClosed(draft);
+                    return;
+                  }
+                }
                 props.onKeyDown?.(e);
                 // §4.5 : Ctrl (ou Cmd) + . arrête la réponse
                 if ((e.ctrlKey || e.metaKey) && e.key === '.' && view.busy) {
@@ -866,6 +904,15 @@ export function AgentPanel({
           </>
         )}
       />
+      {mentionOpen && (
+        <MentionList
+          id={mentionListId}
+          anchor={input.current}
+          matches={mentionHits}
+          active={Math.min(mentionActive, Math.max(0, mentionHits.length - 1))}
+          onPick={addMention}
+        />
+      )}
     </div>
   );
 }
