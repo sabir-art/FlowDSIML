@@ -71,11 +71,22 @@ const SHOTS = process.env.SHOTS_DIR;
     (await panel.locator('.l19-q', { hasText: 'depuis le début du test' }).count()) === 1,
     'carte A/B : « depuis le début du test » (hors période et hors filtres)',
   );
+  ok(
+    (await panel.getByText('La période et les filtres ne s’appliquent pas').count()) === 0 &&
+      (await panel.getByLabel('Sondages de la démo').count()) === 1 &&
+      (await panel.getByText('Les sondages se lisent démo par démo.').count()) === 1,
+    'menu « Sondages de la démo » nommé et expliqué ; pas de mention sur la carte A/B à la période par défaut',
+  );
 
   // ===== Période : les chiffres changent =====
   await page.getByRole('radio', { name: '7 j' }).click();
   await panel.getByText('40 réponses').first().waitFor({ timeout: 5000 });
   ok(true, 'période 7 jours : 40 réponses au lieu de 96 (la carte dit sur combien de réponses elle porte)');
+
+  ok(
+    (await panel.getByText('La période et les filtres ne s’appliquent pas à un test A/B.').count()) === 1,
+    'période 7 jours : la carte A/B dit que période et filtres ne s’y appliquent pas',
+  );
 
   // ===== Filtre de segment : envoyé, résultat vide, « Retirer les filtres » =====
   // Sans test A/B (il ne suit pas les filtres, l'onglet ne serait pas vide)
@@ -83,6 +94,13 @@ const SHOTS = process.env.SHOTS_DIR;
   const f = encodeURIComponent(JSON.stringify({ c: [['device', 'is', 'mobile']] }));
   await page.goto(`${APP}/#/analytics?tab=tests&f=${f}`);
   await panel.getByText('Aucune réponse avec ces filtres').waitFor();
+  const save = page.getByRole('button', { name: 'Enregistrer comme segment' });
+  ok(
+    (await save.evaluate((el) => Math.round(el.getBoundingClientRect().height))) === 40 &&
+      (await save.locator('svg').count()) === 1 &&
+      (await save.evaluate((el) => el.previousElementSibling?.textContent.includes('Ajouter un filtre'))),
+    '« Enregistrer comme segment » : bouton discret de 40 px avec icône, après « Ajouter un filtre »',
+  );
   ok(
     JSON.stringify(last().p_segment) ===
       JSON.stringify({ match: 'all', conditions: [{ field: 'device', op: 'is', value: 'mobile' }] }) &&
@@ -110,6 +128,7 @@ const SHOTS = process.env.SHOTS_DIR;
   const segPanel = page.locator('#an-panel-segments');
   await segPanel.getByText('Aucun visiteur ne correspond avec la source choisie').waitFor({ timeout: 5000 });
   ok(true, 'Segments : aucun visiteur avec la source « Page de la démo », message et action');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/analytics-segments-aucun-visiteur${sfx}.png` });
   await segPanel.getByRole('button', { name: 'Retirer les filtres' }).click();
   await page.waitForTimeout(800);
   ok(

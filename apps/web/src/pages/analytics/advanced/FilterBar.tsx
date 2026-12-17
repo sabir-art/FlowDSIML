@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Filter, Layers, Plus, X } from 'lucide-react';
+import { BookmarkPlus, Filter, Layers, Plus, X } from 'lucide-react';
 import { AddFilterDialog, useChipLabel } from './segmentUi';
 import { MAX_CONDITIONS, type Condition, type SegmentDef } from './segmentModel';
 import type { Segment } from './SegmentsTab';
@@ -86,7 +86,9 @@ export function FilterBar({
         </button>
       )}
       {canEdit && conds.length > 0 && (
-        <button type="button" className="fd-btn" onClick={onSave}>
+        // Recette UX d8d7e8c6 (P3) : bouton discret, à la suite de « Ajouter un filtre »
+        <button type="button" className="fd-btn fd-btn--ghost l19-save" onClick={onSave}>
+          <BookmarkPlus aria-hidden="true" />
           {t('analytics.adv.seg.saveAs')}
         </button>
       )}

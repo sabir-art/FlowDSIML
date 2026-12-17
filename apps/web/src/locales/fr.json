@@ -3335,7 +3335,9 @@
       },
       "tests": {
         "abSinceStart": "depuis le début du test",
-        "demo": "Démo analysée",
+        "abScoped": "La période et les filtres ne s’appliquent pas à un test A/B.",
+        "pickLabel": "Sondages de la démo",
+        "pickHelp": "Les sondages se lisent démo par démo. Choisissez une démo en haut pour ne plus voir ce menu.",
         "empty": "Aucun sondage, test ou menu de choix dans cette démo.",
         "abTitle": "Test A/B · étape {{n}}",
         "abEnded": "Terminé",
