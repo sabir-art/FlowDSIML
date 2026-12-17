@@ -424,7 +424,7 @@ const stateOf = () => {
   ok(
     (state.tables.variables || []).find((v) => v.key === 'company')?.default_value === 'votre entreprise' &&
       coText.includes(
-        'Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici pour l’instant. Changez-la dans Paramètres > Variables.',
+        'Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici pour l’instant. Changez-la dans Paramètres › Variables.',
       ),
     `variable utilisée dans une autre démo : refusée, chemin des Paramètres donné (« ${coText} »)`,
   );
