@@ -144,6 +144,26 @@ Le serveur retire toute adresse d'origine inconnue (même règle qu'au §1 bis) 
 - La personne écrit ensuite l'adresse dans son message : l'agent peut la citer, sans mention ni note.
 - Adresse d'un domaine de capture : rien n'est retiré.
 
+## 1 quater. Variables de l'espace (décision UX du 17/12, question du dev)
+
+Une variable appartient à l'**espace** : la même `{{company}}` sert à toutes ses démos. L'agent agit sur la démo ouverte (§1.9), mais une variable déborde de la démo. Les classes sont donc les suivantes :
+
+| Outil | Classe | Règle |
+| --- | --- | --- |
+| `apply_variable` (insérer la variable dans un texte de la démo ouverte) | M | Aperçu habituel du texte, avec la variable en puce, jamais en `{{…}}`. |
+| `add_variable` (créer) | M | L'aperçu dit : « Nouvelle variable de l'espace : Entreprise (par défaut : « votre entreprise ») ». Elle est visible dans toutes les démos, mais ne change rien ailleurs tant qu'on ne l'y insère pas. |
+| `set_variable` (libellé ou valeur par défaut) | M si elle n'est utilisée que dans la démo ouverte (ou nulle part) ; **C** si elle est utilisée dans au moins une autre démo | Fenêtre ci-dessous. |
+| `delete_variable` | M si elle n'est utilisée **nulle part** dans l'espace ; **C** dès qu'elle l'est, même dans la seule démo ouverte | Le nombre d'usages se compte sur tout l'espace (AGENT-01 §1.2). Fenêtre ci-dessous. |
+
+| Action | Tuile | Titre | Corps | Bouton |
+| --- | --- | --- | --- | --- |
+| Modifier une variable utilisée ailleurs | `braces` | « Modifier la variable « Entreprise » dans tout l’espace ? » | « Elle est aussi utilisée dans 3 autres démos : Démo CRM, Accueil des agents, Rapports (au-delà de 3 titres : « … et 2 autres »). Le changement s’applique à toutes. » Puis les lignes avant → après, seulement celles qui changent : « Libellé : Entreprise → Structure », « Valeur par défaut : votre entreprise → votre structure ». Puis « Vous pourrez revenir en arrière avec « Annuler » tant que cette conversation est ouverte. » | « Modifier la variable » |
+| Supprimer une variable utilisée | `trash-2`, danger | « Supprimer la variable « Entreprise » ? » | « Elle est utilisée 7 fois : 4 dans cette démo, 3 dans 2 autres démos (Démo CRM, Rapports). À ces endroits, sa valeur par défaut, « votre entreprise », la remplacera en texte simple. » Puis « Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte. » | « Supprimer la variable », bouton danger |
+
+- Dans les deux cas, le nombre de démos et les titres ne comptent que les démos que la personne peut **lire**. Si d'autres usages se trouvent dans des démos qu'elle ne voit pas, ajouter : « et dans 1 démo que vous ne voyez pas ». On ne donne jamais leurs titres.
+- Après la suppression, aucun `{{company}}` ne doit rester visible : la valeur par défaut prend la place de la variable.
+- Une démo déjà publiée garde la version publiée jusqu'à sa prochaine publication. Ce n'est pas dit dans la fenêtre, pour rester court ; l'aide « Variables » de l'app l'explique.
+
 ## 2. Mot de passe tapé par la personne
 
 - Le champ est le `PasswordInput` commun, **tel quel**, comme dans Partager › Accès (doc tech §1.4).
