@@ -243,16 +243,21 @@
   align-items: center;
   gap: var(--fd-space-1);
 }
-/* Sous 480 px, la fin de ligne passe sous le titre */
-@media (max-width: 479px) {
+.vis-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-1);
+}
+/* Recette UX 837d3a6d (P3) : sous 600 px, ligne 2 = badge à gauche, flèches et ⋯ à droite */
+@media (max-width: 599px) {
   .vis li {
     grid-template-columns: 24px 20px minmax(0, 1fr);
     row-gap: var(--fd-space-2);
   }
   .vis li > .vis-end {
-    grid-column: 3;
+    grid-column: 1 / -1;
     grid-row: 2;
-    flex-wrap: wrap;
+    justify-content: space-between;
   }
 }
 .vis li small {

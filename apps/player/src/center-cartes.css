@@ -105,3 +105,22 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+/* Lot 2 (F4 §3), recette UX 837d3a6d : état d'un module de section en badge sur la vignette */
+.fc .cov .fc-flag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+.hb.fc-flag.ok {
+  background: #95c11f;
+  color: #080808;
+  box-shadow: none;
+}
+.hb.fc-flag.cur {
+  background: var(--brand);
+  color: var(--brand-on);
+  box-shadow: none;
+}
+.fc .cov.fc-cov--off .fc-shot {
+  opacity: 0.6;
+}

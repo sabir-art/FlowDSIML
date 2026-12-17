@@ -192,6 +192,7 @@
       "vis",
       "vis-move",
       "vis-end",
+      "vis-acts",
       "vis-type",
       "sec14-acts",
       "sec14-body",
@@ -1280,7 +1281,18 @@
       "ctr-contact",
       "ctr-dsec"
     ],
-    "center-cartes.css": ["fc-shot", "fc-hd", "fc-chev", "fc-st", "fc-bar", "cta--sec", "hb", "cta--soon"]
+    "center-cartes.css": [
+      "fc-shot",
+      "fc-hd",
+      "fc-chev",
+      "fc-st",
+      "fc-bar",
+      "cta--sec",
+      "hb",
+      "cta--soon",
+      "fc-flag",
+      "fc-cov--off"
+    ]
   },
   "apps/player/src/player.css": {
     "player-refonte.css": [

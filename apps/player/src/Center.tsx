@@ -9,7 +9,9 @@ import {
   Code,
   Download,
   Key,
+  Lock,
   Mail,
+  Play,
   Search,
   User,
   X,
@@ -542,7 +544,11 @@ function SectionBlocks(p: {
       {p.blocks.map((b, i) => (
         <section key={b.kind === 'mods' ? b.id : `p${i}`} class="ctr-dsec" aria-labelledby={`csec-${i}`}>
           <h2 class="ctr-h2" id={`csec-${i}`}>
-            {b.kind === 'paths' ? c.listTitle : b.title}{' '}
+            {b.kind === 'paths'
+              ? p.blocks.slice(0, i).some((x) => x.kind === 'paths')
+                ? c.otherPaths
+                : c.listTitle
+              : b.title}{' '}
             <small>
               {b.kind === 'paths'
                 ? fmt(c, 'listCount', {
@@ -573,26 +579,32 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
   const ok = identified && m.access !== 'expired' && m.status === 'validated';
   const cur =
     identified && !ok && (m.status === 'in_progress' || m.status === 'failed') && (m.total ?? 0) > 0;
-  const status =
+  // Recette UX 837d3a6d (P3) : l'état est un badge sur la vignette, comme « Validé » et « En cours » de la maquette
+  const flag =
     m.access === 'expired'
-      ? c.expired
+      ? { cls: 'exp', icon: <Clock aria-hidden="true" />, text: c.expired }
       : ok
-        ? c.fpOk
+        ? { cls: 'ok', icon: <Award aria-hidden="true" />, text: c.fpOk }
         : cur
-          ? c.badgeCurrent
+          ? { cls: 'cur', icon: <Play aria-hidden="true" />, text: c.badgeCurrent }
           : m.access === 'password'
-            ? c.modPassword
+            ? { cls: 'key', icon: <Lock aria-hidden="true" />, text: c.modPassword }
             : null;
   const body = (
     <>
-      <span class="cov">
+      <span class={`cov${m.access === 'expired' ? ' fc-cov--off' : ''}`}>
         {m.cover ? <img class="fc-img" src={m.cover} alt="" loading="lazy" /> : <span class="fc-shot" />}
+        {flag && (
+          <span class={`hb fc-flag ${flag.cls}`}>
+            {flag.icon}
+            {flag.text}
+          </span>
+        )}
       </span>
       <span class="bd">
         <h3>
           <Hl text={m.title} q={q} />
         </h3>
-        {status && <span class={`fc-st${ok ? ' ok' : ''}`}>{status}</span>}
         <span class="meta">
           {[
             fmt(c, 'modSteps', { count: m.steps }),
