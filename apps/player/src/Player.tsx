@@ -868,7 +868,9 @@ export function Player({
     if (e.key === 'ArrowRight') next();
     if (e.key === 'ArrowLeft') go(index - 1);
   };
-  useEffect(() => {
+  // Posé avant l'affichage (useLayoutEffect) : une flèche appuyée dès que la capture apparaît n'est jamais perdue
+  // (dette du 17/12 : en CI, la première flèche restait sans effet quand l'écouteur arrivait après l'affichage)
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => keyHandler.current(e);
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
