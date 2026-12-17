@@ -567,6 +567,9 @@ jobs:
       - name: 'Flou d’une étape HTML, en mode éléments (r087 b)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/flou-html.e2e.cjs
+      - name: 'Réglages de la démo : une rubrique par bloc (r089)'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/reglages-rubriques.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs

@@ -24,15 +24,19 @@ export function SectionTitle({
   scope,
   action,
   id,
+  icon,
 }: {
   children: ReactNode;
   help?: string;
   scope?: ReactNode;
   action?: ReactNode;
   id?: string;
+  /** r089 : icône Lucide avant le titre (Réglages de la démo), décorative. */
+  icon?: ReactNode;
 }) {
   return (
     <div className="sec-title">
+      {icon}
       {/* L'identifiant est sur le texte seul : un groupe nommé par ce titre ne lit pas l'aide « ? » */}
       <span id={id}>{children}</span>
       {help && <Help text={help} />}

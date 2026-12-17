@@ -209,3 +209,24 @@
   align-items: center;
   gap: 8px;
 }
+/* r089 (planche r089-reglages) : Réglages de la démo, même titre de rubrique partout (icône 16 px atténuée, 13 px 600) */
+:root .mk .ed-tool .st-panel > .sec > .sec-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font: 600 13px var(--fd-font-sans);
+  color: var(--fd-color-text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Format des écrans : section en grille (8 px entre les blocs) ; 2 + 8 = 10 px avant le premier champ */
+:root .mk .ed-tool .st-panel > .fmt-sec > .sec-title {
+  margin-bottom: 2px;
+}
+:root .mk .ed-tool .st-panel > .sec > .sec-title > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+}

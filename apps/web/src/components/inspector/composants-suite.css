@@ -263,3 +263,33 @@
 /* §18.6 : 8 px entre l'en-tête de la fenêtre et la liste (le retrait de la section complète les 16 px) */
 
 /* Flou : un seul filet sous l'en-tête « Zones floutées » */
+
+/* ===== r089 (retours éditeur du 16/12, planche r089-reglages) : Réglages de la démo, une rubrique par bloc =====
+   Filet pleine largeur au-dessus de chaque rubrique sauf la première ; même titre partout (icône 16 px atténuée,
+   13 px 600) ; rubriques repliées sur 48 px ; rubriques ouvertes : 14 px au-dessus, 16 px en dessous. Après les
+   règles des sections repliées ci-dessus, à précision égale. */
+:root .mk .ed-tool .st-panel > .sec {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--fd-color-border);
+  border-bottom: 0;
+}
+:root .mk .ed-tool .st-panel > .sec:first-child {
+  border-top: 0;
+}
+:root .mk .ed-tool .st-panel > .insp-fold-sec,
+:root .mk .ed-tool .st-panel > .sec + .insp-fold-sec {
+  padding: 0 16px;
+}
+:root .mk .ed-tool .st-panel > .insp-fold-sec:has(> .insp-fold[aria-expanded='true']) {
+  padding-bottom: 16px;
+  border-bottom: 0;
+}
+:root .mk .ed-tool .st-panel > .insp-fold-sec > .insp-fold {
+  min-height: 48px;
+}
+:root .mk .ed-tool .st-panel .insp-fold > b {
+  font: 600 13px var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-panel .insp-fold__sum {
+  font-size: 12.5px;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Layers, TriangleAlert } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Layers, Proportions, TriangleAlert } from 'lucide-react';
 import { SectionTitle } from '../../../components/inspector/Inspector';
 import { themeSchema } from '@flowdsiml/manifest';
 import { restoreOriginalSizes, signedUrl } from '../api';
@@ -160,6 +160,7 @@ export function FormatSection({ editor, readOnly }: { editor: DemoEditor; readOn
       {/* INSPECTOR-01 v1.1 : tailles trouvées et portée derrière « ? » ; format en segmenté pleine largeur */}
       <SectionTitle
         id="fmt-title"
+        icon={<Proportions aria-hidden="true" />}
         help={`${
           sizes.length === 1
             ? t('editor.format.allSame', { w: nf(sizes[0]!.w), h: nf(sizes[0]!.h) })
