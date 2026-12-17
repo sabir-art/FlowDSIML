@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PathInfo, ProgressData, RawLearner, RawModule } from './progress';
-import { MIN_GROUP, heatLevel, structureStats, structuresCsv, trainedByWeek } from './structures';
+import { MIN_GROUP, heatLevel, structureStats, structuresCsv, trainedByWeek, weekTicks } from './structures';
 
 const NOW = Date.parse('2026-12-17T12:00:00Z');
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -105,5 +105,20 @@ describe('pilotage par structure (F3 §2)', () => {
       'Antenne Nord;5;100;80;80',
       'Antenne Sud;—;—;—;—',
     ]);
+  });
+});
+
+describe('weekTicks', () => {
+  it('au plus 4 étiquettes, la dernière toujours, 40 px d’écart au moins', () => {
+    expect(weekTicks(8, 600)).toEqual([1, 4, 7]);
+    expect(weekTicks(4, 600)).toEqual([0, 1, 2, 3]);
+    // 390 px : zone de ~280 px, 12 semaines (dx ≈ 25 px) → pas de 4 au moins
+    const t = weekTicks(12, 280);
+    expect(t.length).toBeLessThanOrEqual(4);
+    expect(t[t.length - 1]).toBe(11);
+    for (let i = 1; i < t.length; i++) expect(((t[i]! - t[i - 1]!) * 280) / 11).toBeGreaterThanOrEqual(40);
+    expect(weekTicks(3, 30)).toEqual([2]);
+    expect(weekTicks(1, 100)).toEqual([0]);
+    expect(weekTicks(0, 100)).toEqual([]);
   });
 });

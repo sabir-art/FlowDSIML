@@ -218,6 +218,23 @@ function data() {
     .locator('.l13-structures__scroll')
     .evaluate((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === 'auto');
   ok(scroll, '390 px : la carte de chaleur défile dans sa carte');
+  // Recette UX d0a61e7c (P3) : sous la courbe, au plus 4 semaines, 40 px d'écart au moins, la dernière affichée
+  const ticks = await phone
+    .locator('svg.l13-trend__svg text')
+    .evaluateAll((ts) =>
+      ts
+        .filter((t) => /^S\d+$/.test(t.textContent.trim()))
+        .map((t) => ({ s: t.textContent.trim(), c: t.getBBox().x + t.getBBox().width / 2 })),
+    );
+  const lastWeek = await phone.locator('#l13-panel-structures table.sr-only tbody tr th').last().innerText();
+  const gaps = ticks.slice(1).map((t, i) => t.c - ticks[i].c);
+  ok(
+    ticks.length >= 1 &&
+      ticks.length <= 4 &&
+      gaps.every((g) => g >= 40) &&
+      ticks[ticks.length - 1].s === lastWeek.trim(),
+    `390 px : semaines sous la courbe (${ticks.map((t) => t.s).join(', ')} ; écarts ${gaps.map(Math.round).join(', ')} px)`,
+  );
   // P2 : boutons d'export présents à 390 ; P3 : l'onglet actif est visible dans sa barre
   ok(
     await phone.getByRole('button', { name: 'Exporter le tableau en CSV' }).isVisible(),
