@@ -102,7 +102,8 @@ export function VoiceTranscript({
           onChange={(v) => editor.updateStep(step.id, { voice_transcript: v })}
         />
       )}
-      <span className={generated ? 'insp-count vo-count' : 'insp-count'} id={`voice-tr-h-${step.id}`}>
+      {/* Recette r091 (25745e5d) : compteur aligné à droite, comme pour le texte lu */}
+      <span className="insp-count vo-count" id={`voice-tr-h-${step.id}`}>
         {t('editor.voice.count', {
           n: (step.voice_transcript ?? '').length,
           s: Math.max(1, Math.round((step.voice_transcript ?? '').length / 15)),
