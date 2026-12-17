@@ -137,3 +137,7 @@
 .ctr-dsec + .ctr-dsec {
   margin-top: 28px;
 }
+/* Lot 2 (F4 §3), recette UX 837d3a6d : vignette d'un module expiré atténuée (voir .fc-cov--off) */
+.fc .cov.fc-cov--off .fc-img {
+  opacity: 0.6;
+}

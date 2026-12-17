@@ -55,6 +55,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await dlg.getByRole('checkbox', { name: 'Prise en main' }).check();
   await dlg.getByRole('checkbox', { name: 'Saisir un rendez-vous' }).check();
   ok((await dlg.getByText('2 modules choisis').count()) === 1, 'Collection : nombre de modules choisis');
+  if (SHOTS) await dlg.screenshot({ path: `${SHOTS}/centre-sections-collection${sfx}.png` });
   await dlg.getByRole('button', { name: 'Enregistrer' }).click();
   await wait();
   const col = () => tc().draft.sections.find((x) => x.type === 'collection');
@@ -79,6 +80,7 @@ const SHOTS = process.env.SHOTS_DIR;
     (await auto.getByLabel('Publiés depuis moins de (jours)').inputValue()) === '30',
     'Automatique : 30 jours par défaut',
   );
+  if (SHOTS) await auto.screenshot({ path: `${SHOTS}/centre-sections-automatique${sfx}.png` });
   await auto.getByRole('button', { name: 'Enregistrer' }).click();
   await wait();
   const aut = () => tc().draft.sections.find((x) => x.type === 'auto');
@@ -86,6 +88,9 @@ const SHOTS = process.env.SHOTS_DIR;
     aut()?.rule.by === 'recent' &&
       aut().rule.days === 30 &&
       aut().limit === 12 &&
+      (await row('Nouveautés').locator('small').innerText())
+        .replace(/\u00a0/g, ' ')
+        .includes('12 modules au plus') &&
       (await row('Nouveautés').locator('small').innerText())
         .replace(/\u00a0/g, ' ')
         .includes('publiés depuis moins de 30 jours'),
@@ -170,6 +175,25 @@ const SHOTS = process.env.SHOTS_DIR;
   await wait();
   const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(over <= 0, `390 px : pas de défilement horizontal (${over} px)`);
+  // Recette UX 837d3a6d (P3) : ligne 2 = badge à gauche, flèches et ⋯ à droite, sur la même ligne
+  const lay = await row('Nouveautés').evaluate((li) => {
+    const r = (sel) => li.querySelector(sel).getBoundingClientRect();
+    const title = li.querySelector('b').getBoundingClientRect();
+    const badge = r('.vis-type');
+    const up = r('.vis-move button');
+    const more = r('.vis-acts > :last-child button, .vis-acts > button:last-child');
+    return {
+      row2: badge.top > title.bottom,
+      same:
+        Math.abs(badge.top + badge.height / 2 - (more.top + more.height / 2)) < 6 &&
+        Math.abs(up.top - more.top) < 6,
+      order: badge.right <= up.left && up.right <= more.left,
+    };
+  });
+  ok(
+    lay.row2 && lay.same && lay.order,
+    `390 px : badge, flèches et ⋯ sur la 2e ligne (${JSON.stringify(lay)})`,
+  );
   if (SHOTS) await card.screenshot({ path: `${SHOTS}/centre-sections-admin-390${sfx}.png` });
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

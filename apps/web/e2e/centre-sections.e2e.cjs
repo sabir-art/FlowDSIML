@@ -84,8 +84,8 @@ function withSections(opts = {}) {
     const titles = await h2s(p);
     ok(
       JSON.stringify(titles) ===
-        JSON.stringify(['Formations', 'Pour bien démarrer', 'Formations', 'Nouveautés']),
-      `sections dans l’ordre de l’admin, Automatique vide absente (${titles.join(' | ')})`,
+        JSON.stringify(['Formations', 'Pour bien démarrer', 'Autres formations', 'Nouveautés']),
+      `sections dans l’ordre de l’admin, 2e groupe « Autres formations », Automatique vide absente (${titles.join(' | ')})`,
     );
     const first = p.locator('section.ctr-dsec').first();
     ok(
@@ -98,13 +98,14 @@ function withSections(opts = {}) {
       (await col.locator('a.fc[href="#/d/' + F('c1') + '"]').count()) === 1 &&
         (await col.locator('a.fc').count()) === 2 &&
         (await col.locator('div.fc', { hasText: 'Ancien module' }).count()) === 1 &&
-        (await col.locator('div.fc', { hasText: 'Expiré' }).count()) === 1,
-      'Collection : carte = un lien vers le module ; module expiré sans lien, « Expiré » écrit',
+        (await col.locator('div.fc .cov .fc-flag.exp', { hasText: 'Expiré' }).count()) === 1,
+      'Collection : carte = un lien vers le module ; module expiré sans lien, badge « Expiré » sur la vignette',
     );
     ok(
-      (await col.locator('a.fc', { hasText: 'Module protégé' }).locator('.fc-st').innerText()) ===
-        'Mot de passe',
-      'module protégé : « Mot de passe » écrit sur la carte',
+      (await col.locator('a.fc', { hasText: 'Module protégé' }).locator('.cov .fc-flag.key').innerText()) ===
+        'Mot de passe' &&
+        (await col.locator('div.fc .cov .fc-shot').evaluate((el) => getComputedStyle(el).opacity)) === '0.6',
+      'badges sur la vignette : « Mot de passe » ; vignette d’un module expiré à 60 % d’opacité',
     );
     ok(
       (await col.locator('h2 small').innerText()).replace(/\u00a0/g, ' ') === '3 modules' &&

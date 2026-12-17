@@ -21,7 +21,7 @@ import { CenterPreview } from '../../components/EmptyPreviews';
 import { LoadError } from '../../components/Skeleton';
 import { Menu, type MenuItem } from '../../components/Menu';
 import type { PathSummary } from './centerDraft';
-import { moveSection, type DraftSection, type ModuleSection } from './centerSections';
+import { AUTO_DEFAULT, moveSection, type DraftSection, type ModuleSection } from './centerSections';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -86,6 +86,7 @@ export function VisibleCoursesCard({
           : t('center.sections.metaTags', {
               tags: s.rule.tagIds.map((id) => tagNames.get(id) ?? '?').join(', '),
             }),
+        t('center.sections.metaLimit', { count: s.limit ?? AUTO_DEFAULT.limit }),
       ];
     const p = paths.find((x) => x.id === s.pathId)!;
     return [
@@ -95,6 +96,8 @@ export function VisibleCoursesCard({
       p.expiredCount ? t('center.expired', { count: p.expiredCount }) : null,
       p.published === 0 ? t('center.noPublished') : null,
       p.tags.length ? p.tags.join(', ') : null,
+      // Recette UX 837d3a6d (P3) : le nombre d'apprenants est dans la méta
+      t('learners.count', { count: counts.paths[s.pathId] ?? 0 }),
     ];
   };
   const menuOf = (s: DraftSection): MenuItem[] => {
@@ -207,33 +210,30 @@ export function VisibleCoursesCard({
                       )}
                       {t(`center.sections.type_${s.type}`)}
                     </span>
-                    {s.type === 'path' && (
-                      <span className="fd-help">
-                        {t('learners.count', { count: counts.paths[s.pathId] ?? 0 })}
+                    {/* L34 (WCAG 2.5.7) : réordonner sans glisser, d'un clic ; flèches et ⋯ restent ensemble */}
+                    <span className="vis-acts">
+                      <span className="vis-move">
+                        <button
+                          type="button"
+                          className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+                          aria-label={t('center.moveUp', { title })}
+                          disabled={i === 0}
+                          onClick={() => move(i, i - 1)}
+                        >
+                          <ArrowUp aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+                          aria-label={t('center.moveDown', { title })}
+                          disabled={i === rows.length - 1}
+                          onClick={() => move(i, i + 1)}
+                        >
+                          <ArrowDown aria-hidden="true" />
+                        </button>
                       </span>
-                    )}
-                    {/* L34 (WCAG 2.5.7) : réordonner sans glisser, d'un clic */}
-                    <span className="vis-move">
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
-                        aria-label={t('center.moveUp', { title })}
-                        disabled={i === 0}
-                        onClick={() => move(i, i - 1)}
-                      >
-                        <ArrowUp aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
-                        aria-label={t('center.moveDown', { title })}
-                        disabled={i === rows.length - 1}
-                        onClick={() => move(i, i + 1)}
-                      >
-                        <ArrowDown aria-hidden="true" />
-                      </button>
+                      <Menu label={t('center.sections.more', { title })} items={menuOf(s)} />
                     </span>
-                    <Menu label={t('center.sections.more', { title })} items={menuOf(s)} />
                   </span>
                 </li>
               );
