@@ -55,6 +55,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     geo.w >= geo.sec - 2 && geo.above,
     `r091 : champ pleine largeur, libellé au-dessus (${JSON.stringify(geo)})`,
   );
+  const count = await sec.locator('.vo-readtext .insp-count').evaluate((e) => ({
+    align: getComputedStyle(e).textAlign,
+    right: Math.round(
+      e.closest('.vo-readtext').getBoundingClientRect().right - e.getBoundingClientRect().right,
+    ),
+    text: e.textContent,
+  }));
+  ok(count.right <= 1, `r091 : compteur aligné à droite (${JSON.stringify(count)})`);
   // La saisie garde la variable dans la valeur enregistrée
   await tr.click();
   await page.keyboard.press('Control+End');
