@@ -36,3 +36,23 @@ L'en-tête de la page a déjà un « Exporter CSV » (la liste des apprenants). 
 ## Captures
 
 `pilotage-structures.png`, `pilotage-structures-sombre.png`, `pilotage-structures-390.png`, `pilotage-structures-390-sombre.png`.
+
+## Seconde passe · 9a3b5d5c (CI verte)
+
+L'e2e `learners-structures` passe en clair et en sombre, de même que `agent-reglages` (variables). Captures : fichiers `*-v2.png`.
+
+**Verdict : OK.** Le P1 et le P2 sont levés.
+
+| Point | Résultat |
+| --- | --- |
+| P1 courbe | **Levé.** Elle est dessinée à sa taille réelle (408 × 228 px à 1440 px), avec des textes de 12 px. Elle remplit la carte. |
+| P2 exports | **Levé.** « CSV » et « PNG » sont dans la tête de la carte, et passent sous le titre à 390 px. Les noms pour lecteurs d'écran sont ceux attendus. |
+| P3 colonnes égales | **Levé.** 4 × 106 px ; 96 px au minimum à 390 px. |
+| P3 onglet à 390 px | **Levé.** L'onglet actif est ramené dans la vue. |
+| Anonymat | **OK.** Aucun clic, « — » dans le PNG, aucun chiffre pour les lecteurs d'écran. |
+| Agent : puce et titres | **Levé.** La puce dit « Entreprise ». La liste des étapes et le fil montrent la valeur d'exemple, jamais `{{…}}`. |
+
+### P3 restants (non bloquants)
+
+- `VAR_ELSEWHERE` et `VAR_USED` écrivent « Paramètres > Variables ». Il faut le chevron « › », comme partout dans l'app. `VAR_USED` doit aussi dire « pour l’instant » : « … je ne la supprime pas d’ici pour l’instant. Retirez-la dans Paramètres › Variables. » Ce refus disparaîtra quand la fenêtre C de `delete_variable` arrivera (§1 quater).
+- À 390 px, « S50 » et « S51 » se touchent sous la courbe. Garder au plus 4 étiquettes de semaine, espacées d'au moins 40 px, et toujours afficher la dernière.
