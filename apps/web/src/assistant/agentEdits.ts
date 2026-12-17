@@ -1,4 +1,4 @@
-import { CONTENT_DELETE_TOOLS, planDeleteCta } from './agentContentDeletes';
+import { CONTENT_DELETE_TOOLS, planDeleteCta, planDeleteImageLayer } from './agentContentDeletes';
 import { safeExternalUrl } from '@flowdsiml/manifest';
 import type { ChapterRow, HotspotRow, QuestionRow, StepRow } from '../pages/editor/types';
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
@@ -107,6 +107,7 @@ export type PreviewField =
   | 'deletedQuestion'
   | 'deletedVoice'
   | 'deletedCta'
+  | 'deletedImage'
   | 'spotOn'
   | 'spotWhere'
   | 'spotText';
@@ -148,6 +149,7 @@ export interface ConfirmSpec {
     | 'revoke_share_link'
     | 'unknown_link'
     | 'delete_cta'
+    | 'delete_image_layer'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -591,7 +593,8 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (tool === 'set_variable') return planSetVariable(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
-      if (CONTENT_DELETE_TOOLS.has(tool)) return planDeleteCta(input, snap);
+      if (tool === 'delete_cta') return planDeleteCta(input, snap);
+      if (tool === 'delete_image_layer') return planDeleteImageLayer(input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);

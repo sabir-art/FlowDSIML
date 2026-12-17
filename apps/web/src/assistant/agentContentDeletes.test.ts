@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { agent as core } from '@flowdsiml/core';
 import { planEdit, undoPatches, type EditSnapshot } from './agentEdits';
-import { domainOf } from './agentContentDeletes';
+import { domainOf, layerRefs, shortName } from './agentContentDeletes';
 
 const snap = (steps: Array<Record<string, unknown>>): EditSnapshot =>
   ({ steps, hotspots: [], demo: { id: 'd1', settings: {} } }) as unknown as EditSnapshot;
@@ -65,5 +65,73 @@ describe('bouton d’action supprimé par l’assistant (delete_cta, C)', () => 
   it('registre : classe C, livrée', () => {
     expect(core.toolByName('delete_cta')?.base).toBe('C');
     expect(core.SHIPPED_C.has('delete_cta')).toBe(true);
+  });
+});
+
+describe('image ajoutée supprimée par l’assistant (delete_image_layer, C)', () => {
+  const logo = {
+    id: 'L1',
+    path: 'ws/logo-acme.png',
+    name: 'logo-acme.png',
+    rect: { x: 1, y: 2, w: 3, h: 4 },
+  };
+  const fleche = { id: 'L2', path: 'ws/fleche.svg', name: 'fleche.svg', rect: { x: 5, y: 6, w: 7, h: 8 } };
+  const s = snap([
+    { id: 'a', title: 'Accueil', options: { zoom: 2 } },
+    { id: 'b', title: 'Offre', options: { zoom: 1, images: [logo, fleche] } },
+    { id: 'c', title: 'Fin', options: { images: [{ path: 'ws/ancienne.png' }] } },
+  ]);
+
+  it('retire l’image de son étape, garde les autres et leur ordre ; « Annuler » la remet au même rang', () => {
+    const r = planEdit('delete_image_layer', { layer: 'L1' }, s);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.edit).toMatchObject({ tool: 'delete_image_layer', part: 'delete', step: 2, count: 1 });
+    expect(r.edit.changes).toEqual([
+      {
+        table: 'steps',
+        id: 'b',
+        before: { options: { zoom: 1, images: [logo, fleche] } },
+        after: { options: { zoom: 1, images: [fleche] } },
+      },
+    ]);
+    expect(r.edit.confirm).toEqual({
+      kind: 'delete_image_layer',
+      count: 1,
+      items: [],
+      n: 2,
+      title: 'logo-acme.png',
+    });
+    const u = undoPatches(r.edit.changes, () => ({ options: { zoom: 1, images: [fleche] } }));
+    expect(u.skipped).toBe(0);
+    expect(u.patches[0]?.after).toEqual({ options: { zoom: 1, images: [logo, fleche] } });
+  });
+
+  it('dernière image : la clé images disparaît ; image sans identifiant : référence « étape#rang »', () => {
+    expect(layerRefs(s.steps[2]!)).toEqual([{ id: 'c#0', name: 'ancienne.png' }]);
+    const r = planEdit('delete_image_layer', { layer: 'c#0' }, s);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.edit.changes[0]?.after).toEqual({ options: {} });
+    expect(r.edit.step).toBe(3);
+  });
+
+  it('refus : image inconnue, champ en trop', () => {
+    expect(planEdit('delete_image_layer', { layer: 'L9' }, s)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
+    expect(planEdit('delete_image_layer', { layer: 'L1', step: '2' }, s)).toEqual({
+      ok: false,
+      code: 'BAD_INPUT',
+    });
+  });
+
+  it('nom trop long : coupé au milieu, extension gardée, 40 caractères au plus', () => {
+    const long = 'capture-ecran-tableau-de-bord-version-finale-final.png';
+    const c = shortName(long);
+    expect(c.length).toBeLessThanOrEqual(40);
+    expect(c).toMatch(/^capture-ecran-tableau.*….*final\.png$/);
+    expect(shortName('court.png')).toBe('court.png');
+  });
+
+  it('registre : classe C, livrée', () => {
+    expect(core.toolByName('delete_image_layer')?.base).toBe('C');
+    expect(core.SHIPPED_C.has('delete_image_layer')).toBe(true);
   });
 });

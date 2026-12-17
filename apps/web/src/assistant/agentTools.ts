@@ -5,6 +5,7 @@
  * avant de les transmettre (§3.3). Un outil pas encore livré rend une erreur explicite (« NOT_YET »), que le modèle
  * transforme en étapes à faire soi-même. Testé par agentTools.test.ts.
  */
+import { layerRefs as layersOf } from './agentContentDeletes';
 import { targetsOf } from './agentHotspotTarget';
 import { linkOut, type ShareLinkRow } from './agentShare';
 
@@ -121,6 +122,8 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
         page: step.page_title ?? null,
         // add_hotspot : éléments désignables (jamais une position devinée)
         targets: targetsOf(step),
+        // Images ajoutées par-dessus la capture (delete_image_layer) : identifiant et nom, jamais l'adresse
+        ...(layersOf(step).length ? { images: layersOf(step) } : {}),
         // A3c : où mène chaque bulle (numéro d'étape) quand elle est reliée
         bubbles: bubbles.map((h) => ({
           id: h.id,

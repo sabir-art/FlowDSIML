@@ -278,6 +278,7 @@ export function AgentConfirm({
               spec.kind !== 'delete_chapter' &&
               spec.kind !== 'delete_quiz' &&
               spec.kind !== 'delete_cta' &&
+              spec.kind !== 'delete_image_layer' &&
               ((spec.kind !== 'delete_questions' && spec.kind !== 'delete_voice') || !one) && (
                 <ul className="ai-cf-list">
                   {spec.items.map((x, i) => (
@@ -319,6 +320,12 @@ export function AgentConfirm({
                     domain: spec.domain ?? '',
                   })}
                 </p>
+                <p>{t(`${k}.undo`)}</p>
+              </>
+            ) : spec.kind === 'delete_image_layer' ? (
+              // §1 quinquies : retirée de l'étape seulement (la capture ne change pas), puis « Annuler »
+              <>
+                <p>{t(`${k}.body`)}</p>
                 <p>{t(`${k}.undo`)}</p>
               </>
             ) : spec.kind === 'delete_voice' ? (
