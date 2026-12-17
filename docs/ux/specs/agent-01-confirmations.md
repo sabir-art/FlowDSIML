@@ -153,7 +153,7 @@ Une variable appartient à l'**espace** : la même `{{company}}` sert à toutes 
 | `apply_variable` (insérer la variable dans un texte de la démo ouverte) | M | Aperçu habituel du texte, avec la variable en puce, jamais en `{{…}}`. |
 | `add_variable` (créer) | M | L'aperçu dit : « Nouvelle variable de l'espace : Entreprise (par défaut : « votre entreprise ») ». Elle est visible dans toutes les démos, mais ne change rien ailleurs tant qu'on ne l'y insère pas. |
 | `set_variable` (libellé ou valeur par défaut) | M si elle n'est utilisée que dans la démo ouverte (ou nulle part) ; **C** si elle est utilisée dans au moins une autre démo | Fenêtre ci-dessous. |
-| `delete_variable` | **C** si elle n'est utilisée nulle part (fenêtre réduite) ; **refus** dès qu'elle est utilisée (arbitrage du chef du 17/12, relayé par le dev) | Le refus `VAR_USED` renvoie vers Paramètres › Variables, où l'on voit toutes les démos concernées. La fenêtre « Supprimer une variable utilisée » ci-dessous est mise de côté. |
+| `delete_variable` | **C** si elle n'est utilisée nulle part (fenêtre réduite) ; **refus** dès qu'elle est utilisée (arbitrage du chef du 17/12, confirmé par lui) | Le refus `VAR_USED` renvoie vers Paramètres › Variables, où l'on voit toutes les démos concernées. La fenêtre « Supprimer une variable utilisée » ci-dessous est mise de côté. |
 
 | Action | Tuile | Titre | Corps | Bouton |
 | --- | --- | --- | --- | --- |
