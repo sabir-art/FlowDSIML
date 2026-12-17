@@ -105,3 +105,7 @@
 :root .mk .ed-tool .rules-sec .nr-src.is-var {
   padding-right: 8px;
 }
+/* r087 : réglages de la zone dans le panneau « Flou ou masque », 8 px entre « Effet » et « Intensité » */
+:root .mk .flo .blur-panel .field + .insp-slide {
+  margin-top: 8px;
+}
