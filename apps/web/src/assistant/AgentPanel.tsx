@@ -13,6 +13,8 @@ import { mediaPublicUrl } from '../components/media/api';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { aiBlock, audioLeft, useAiStatus, useAssistantMenu } from '../lib/ai';
+import { AttachChips } from './AttachChips';
+import { useAttachments } from './useAttachments';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
 import { ModelEffortMenu } from './ModelEffortMenu';
@@ -482,6 +484,10 @@ export function AgentPanel({
   const [comboActive, setComboActive] = useState(0);
   const [comboClosed, setComboClosed] = useState<string | null>(null);
   const mentionListId = useId();
+  // AGENT-01 §4.1 (c) : fichiers joints (réglage d'espace « Fichiers joints à l'Assistant », activé par défaut)
+  const filesOn = !!status?.enabled && status.features.agentFiles === true;
+  const att = useAttachments(filesOn);
+  const [dropping, setDropping] = useState(false);
   const cmdListId = useId();
   const { view, setView, send, retry, stop, decide } = useAgentRun(
     { ws, demo: editor.demo!.id, lang, model, effort, mode, planMode, snapshot, exec },
@@ -683,7 +689,24 @@ export function AgentPanel({
     : '';
 
   return (
-    <div className={`ai-assistant${welcome ? ' is-empty' : ''}`}>
+    <div
+      className={`ai-assistant${welcome ? ' is-empty' : ''}`}
+      // §4.1 (c) : un fichier glissé sur le panneau ; un cadre pointillé entoure le composeur
+      onDragOver={(e) => {
+        if (off || !e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        setDropping(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false);
+      }}
+      onDrop={(e) => {
+        if (off || !e.dataTransfer.files.length) return;
+        e.preventDefault();
+        setDropping(false);
+        att.add([...e.dataTransfer.files]);
+      }}
+    >
       {lead &&
         createPortal(
           <Orb state={orbShown.state} at={orbShown.at} size={24} className="ai-as-orb-sm" />,
@@ -822,7 +845,7 @@ export function AgentPanel({
         <p className="ai-ag-modepill">{t('agent.mode.pill', { mode: t(`agent.mode.${mode}`) })}</p>
       )}
       <Composer
-        className={`ai-as-form${lock ? ' is-locked' : ''}`}
+        className={`ai-as-form${lock ? ' is-locked' : ''}${dropping ? ' ai-ctx-drop' : ''}`}
         variant="assistant"
         label={t('ai.assistant.label')}
         placeholder={lock ? t(`agent.lock.${lock}`) : t('ai.assistant.placeholder')}
@@ -843,6 +866,7 @@ export function AgentPanel({
               onPlan={setPlanMode}
               onMention={addMention}
               onCommand={addCommand}
+              files={{ enabled: filesOn, onFiles: att.add }}
               focusField={focusField}
               disabled={off}
             />
@@ -863,6 +887,13 @@ export function AgentPanel({
         onSubmit={() => submit(draft)}
         renderInput={(props) => (
           <>
+            {dropping && <p className="ai-ctx-dropmsg">{t('agent.file.drop')}</p>}
+            {att.offNote && (
+              <p className="ai-ctx-filesoff" role="status">
+                {t('agent.file.off')}
+              </p>
+            )}
+            <AttachChips items={att.items} onRemove={att.remove} focusField={focusField} />
             <ContextChips
               plan={planMode}
               mentions={mentions}
@@ -881,6 +912,13 @@ export function AgentPanel({
               onChange={(e) => {
                 setDraft(e.target.value);
                 setComboActive(0);
+              }}
+              // §4.1 (c) : une image collée dans le champ est jointe (le texte collé reste du texte)
+              onPaste={(e) => {
+                const imgs = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
+                if (!imgs.length) return;
+                e.preventDefault();
+                att.add(imgs);
               }}
               aria-autocomplete="list"
               aria-controls={combo?.id}

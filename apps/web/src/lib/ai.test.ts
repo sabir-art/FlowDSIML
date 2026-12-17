@@ -11,6 +11,7 @@ const base: AiStatus = {
     dataset: true,
     chart: true,
     assistant: true,
+    agentFiles: true,
     voice: true,
     captions: true,
   },

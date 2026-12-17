@@ -126,6 +126,7 @@ function aiState(state) {
       dataset: true,
       chart: true,
       assistant: true,
+      agentFiles: true,
       // L30b : voix et sous-titres décochés par défaut (consentement séparé)
       voice: false,
       captions: false,

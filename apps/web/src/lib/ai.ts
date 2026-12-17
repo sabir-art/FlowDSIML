@@ -7,7 +7,17 @@ import { supabase } from './supabase';
  * quota est atteint (vérifié ici avant l'appel, puis par la base).
  */
 export type AiFeature =
-  'write' | 'translate' | 'suggest' | 'generate' | 'dataset' | 'chart' | 'assistant' | 'voice' | 'captions';
+  | 'write'
+  | 'translate'
+  | 'suggest'
+  | 'generate'
+  | 'dataset'
+  | 'chart'
+  | 'assistant'
+  // AGENT-01 §4.1 (c) : réglage d'espace « Fichiers joints à l'Assistant », activé par défaut
+  | 'agentFiles'
+  | 'voice'
+  | 'captions';
 export const AI_FEATURES: AiFeature[] = [
   'write',
   'translate',
@@ -16,6 +26,7 @@ export const AI_FEATURES: AiFeature[] = [
   'dataset',
   'chart',
   'assistant',
+  'agentFiles',
   'voice',
   'captions',
 ];

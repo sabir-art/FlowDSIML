@@ -109,8 +109,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'Quota : date de renouvellement',
   );
   ok(
-    (await page.locator('.ai-features input:not([disabled])').count()) === 9,
-    '9 fonctions cochables (dont voix et sous-titres)',
+    (await page.locator('.ai-features input:not([disabled])').count()) === 10,
+    '10 fonctions cochables (dont voix et sous-titres)',
   );
   ok((await page.locator('.ai-features .is-soon').count()) === 1, 'Images générées en Bientôt');
   await page.getByLabel('Graphique').uncheck();

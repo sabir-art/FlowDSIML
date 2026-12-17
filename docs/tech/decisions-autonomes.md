@@ -3139,3 +3139,21 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   donnent aucun droit de plus : chaque modification passe par les mêmes outils et confirmations.
 - Le champ n'a pas `aria-expanded` : sans le rôle combobox, l'attribut n'est pas permis sur un champ de texte (même
   choix que « @ », partie a).
+
+## 17/12 · AGENT-01 §4.1, partie (c) « Joindre un fichier », 1re livraison (navigateur et réglage d'espace)
+
+- Le réglage d'espace « Fichiers joints à l'Assistant » est une fonction IA de plus, `agentFiles`, dans la liste de
+  `ai_features()` (migration 20261217100000) : activée par défaut, écrite par `set_ai_settings` (administrateur
+  seulement), lue par `ai_status`. La case s'affiche dans Paramètres › Assistance IA, avec les autres fonctions de
+  l'espace. La spec la place dans « Console › Modèles IA », mais cette page de la Console règle les fournisseurs pour
+  tous les espaces : un réglage d'espace modifiable par son administrateur va dans les paramètres de l'espace.
+- Entrée grisée : la raison « Les fichiers joints sont désactivés pour cet espace. » s'affiche aussi sous l'intitulé
+  (comme les autres entrées du menu ont leur aide), en plus de l'infobulle, pour être lue au clavier et au toucher.
+- Ordre du menu « + » : Mentionner une étape, Commandes, Joindre un fichier, Mode Plan (aucune planche ne le fixe).
+- Contrôles du navigateur : type lu sur les premiers octets (PNG, JPEG, WebP, PDF) ; un texte n'est accepté qu'en
+  .txt, .md ou .csv, en UTF-8 strict, sans octet nul et sans début de HTML, SVG ou XML. PDF : mot de passe repéré par
+  `/Encrypt`, pages comptées par les objets `/Type /Page`, fichier sans `%%EOF` final dit « abîmé ». Image : mesurée
+  par le navigateur (createImageBitmap) ; illisible, elle est dite « abîmée ». Le serveur refera tous ces contrôles.
+- Puce : nom coupé au milieu à 24 caractères (l'extension reste visible), nom entier en infobulle ; 32 px de haut.
+- Cette livraison ne fait encore qu'afficher et contrôler les fichiers : l'envoi au serveur (texte et CSV, masquage,
+  bloc « données ») vient dans la suivante, puis le PDF et les images.
