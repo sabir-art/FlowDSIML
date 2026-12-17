@@ -138,7 +138,8 @@
 .ai-ctx-file {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  /* Recette 5cf820e5 (P3) : serré, deux puces courtes tiennent sur une ligne */
+  gap: 4px;
   min-width: 0;
   max-width: min(240px, 100%);
   min-height: 32px;
@@ -181,8 +182,11 @@
   flex: none;
   color: var(--fd-color-text-muted);
 }
-/* Refusé : bordure et icône en danger, raison sur une 2e ligne en 12 px */
+/* Refusé : bordure et icône en danger ; la raison, en couleur de texte, sur toute la largeur du champ (recette
+   5cf820e5, P2 : elle tient sur 2 lignes au lieu de 4) */
 .ai-ctx-file.is-refused {
+  flex: 1 1 100%;
+  max-width: 100%;
   border-color: var(--fd-color-danger);
 }
 .ai-ctx-file.is-refused .ai-ctx-file__ic {
@@ -191,7 +195,7 @@
 .ai-ctx-file__why {
   font-size: 12px;
   line-height: 1.35;
-  color: var(--fd-color-danger);
+  color: var(--fd-color-text);
 }
 /* Croix de 24 px */
 .ai-ctx-file__x {
