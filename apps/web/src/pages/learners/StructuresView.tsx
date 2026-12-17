@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Download, Image, Layers, TrendingUp, TriangleAlert, Users } from 'lucide-react';
 import { Button } from '@flowdsiml/ui';
@@ -55,17 +55,6 @@ export function StructuresView({
       id="l13-panel-structures"
       aria-labelledby="l13-tab-structures"
     >
-      <div className="l13-structures__acts">
-        <Button size="sm" onClick={exportCsv}>
-          <Download {...ICON} />
-          {t('learners.structures.exportCsv')}
-        </Button>
-        <Button size="sm" onClick={exportPng} disabled={!s.rows.length}>
-          <Image {...ICON} />
-          {t('learners.structures.exportPng')}
-        </Button>
-      </div>
-
       {/* ===== KPI ===== */}
       <div className="kpis l13-structures__kpis">
         <article className="fd-card fd-card--hero fd-kpi">
@@ -133,11 +122,27 @@ export function StructuresView({
               <Layers {...ICON} />
             </span>
             <h2 className="fd-card__title">{t('learners.structures.heatTitle')}</h2>
+            {/* Recette UX 872a8fef (P2) : exports du tableau dans l'en-tête de sa carte */}
+            <div className="l13-structures__acts">
+              <Button size="sm" onClick={exportCsv} aria-label={t('learners.structures.exportCsvLabel')}>
+                <Download {...ICON} />
+                CSV
+              </Button>
+              <Button
+                size="sm"
+                onClick={exportPng}
+                disabled={!s.rows.length}
+                aria-label={t('learners.structures.exportPngLabel')}
+              >
+                <Image {...ICON} />
+                PNG
+              </Button>
+            </div>
           </div>
           {s.rows.length ? (
             <>
               <div className="l13-structures__scroll">
-                <table className="heat" ref={table}>
+                <table className="heat" ref={table} style={{ ['--l13-cols' as string]: s.modules.length }}>
                   <caption className="sr-only">{t('learners.structures.heatCaption')}</caption>
                   <thead>
                     <tr>
@@ -205,7 +210,7 @@ export function StructuresView({
         </article>
 
         {/* ===== Courbe des personnes formées dans le temps ===== */}
-        <article className="fd-card">
+        <article className="fd-card l13-structures__trend">
           <div className="fd-card__head">
             <span className="fd-icon-chip">
               <TrendingUp {...ICON} />
@@ -227,14 +232,33 @@ export function StructuresView({
   );
 }
 
-// ===== Courbe (SVG de la maquette : 640 × 200, axe de 36 à 630, 0 % en 176, 100 % en 10 ; 16 px de plus à gauche
-// pour que « 100 % » ne soit pas coupé) =====
+// ===== Courbe : dessinée à la taille réelle de sa zone (recette UX 872a8fef, P1) =====
+// Mêmes éléments que la maquette (grille 0 à 100 %, objectif en pointillé, aire, dernière valeur écrite), mais en
+// pixels de l'écran : graduations à 12 px, valeurs à 12 px en gras, tracé d'au moins 200 px de haut.
+const PAD = { left: 48, right: 12, top: 20, bottom: 28 };
 function TrendChart({ weeks, goal }: { weeks: Array<{ label: string; pct: number }>; goal: number }) {
   const { t } = useTranslation();
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 600, h: 240 });
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const r = e!.contentRect;
+      setSize({ w: Math.max(240, Math.round(r.width)), h: Math.max(200, Math.round(r.height)) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   if (!weeks.length) return <p className="fd-help">{t('learners.structures.noTrend')}</p>;
-  const x = (i: number) => (weeks.length === 1 ? 630 : 36 + (i * (630 - 36)) / (weeks.length - 1));
-  const y = (p: number) => 176 - p * 166;
-  const pts = weeks.map((w, i) => `${x(i).toFixed(1)},${y(w.pct).toFixed(1)}`);
+  const { w, h } = size;
+  const x0 = PAD.left;
+  const x1 = w - PAD.right;
+  const yTop = PAD.top;
+  const yBot = h - PAD.bottom;
+  const x = (i: number) => (weeks.length === 1 ? x1 : x0 + (i * (x1 - x0)) / (weeks.length - 1));
+  const y = (p: number) => yBot - p * (yBot - yTop);
+  const pts = weeks.map((wk, i) => `${x(i).toFixed(1)},${y(wk.pct).toFixed(1)}`);
   const last = weeks[weeks.length - 1]!;
   const summary = t('learners.structures.trendSummary', {
     from: weeks[0]!.label,
@@ -243,75 +267,84 @@ function TrendChart({ weeks, goal }: { weeks: Array<{ label: string; pct: number
     b: Math.round(last.pct * 100),
     goal: Math.round(goal * 100),
   });
-  // Au-delà de 12 semaines, un libellé sur deux (lisibilité)
-  const step = weeks.length > 12 ? Math.ceil(weeks.length / 12) : 1;
+  // Un libellé de semaine tous les 64 px au plus
+  const step = Math.max(1, Math.ceil(weeks.length / Math.max(1, Math.floor((x1 - x0) / 64))));
   return (
     <>
-      <svg className="trend-chart" viewBox="-16 0 656 200" role="img" aria-label={summary}>
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
-          <g key={g}>
-            <line x1="36" x2="630" y1={y(g)} y2={y(g)} stroke="var(--fd-color-border)" />
-            <text x="28" y={y(g) + 4} textAnchor="end" fontSize="11" fill="var(--fd-color-text-muted)">
-              {pct(g)}
-            </text>
-          </g>
-        ))}
-        <line
-          x1="36"
-          x2="630"
-          y1={y(goal)}
-          y2={y(goal)}
-          stroke="var(--fd-color-text)"
-          strokeDasharray="6 4"
-        />
-        <text
-          x="628"
-          y={y(goal) - 6}
-          textAnchor="end"
-          fontSize="11"
-          fontWeight="700"
-          fill="var(--fd-color-text)"
+      <div className="l13-trend" ref={box}>
+        <svg
+          className="l13-trend__svg"
+          width={w}
+          height={h}
+          viewBox={`0 0 ${w} ${h}`}
+          role="img"
+          aria-label={summary}
         >
-          {t('learners.structures.target', { value: Math.round(goal * 100) })}
-        </text>
-        <path
-          d={`M${pts.join(' L')} L${x(weeks.length - 1).toFixed(1)},176.0 L${x(0).toFixed(1)},176.0 Z`}
-          fill="var(--fd-color-primary)"
-          opacity=".12"
-        />
-        <path
-          d={`M${pts.join(' L')}`}
-          fill="none"
-          stroke="var(--fd-color-primary)"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <circle cx={x(weeks.length - 1)} cy={y(last.pct)} r="5" fill="var(--fd-color-primary)" />
-        <text
-          x={x(weeks.length - 1) - 8}
-          y={y(last.pct) - 10}
-          textAnchor="end"
-          fontSize="12"
-          fontWeight="800"
-          fill="var(--fd-color-text)"
-        >
-          {pct(last.pct)}
-        </text>
-        {weeks.map((w, i) =>
-          i % step === 0 || i === weeks.length - 1 ? (
-            <text
-              key={w.label + i}
-              x={x(i)}
-              y="196"
-              textAnchor="middle"
-              fontSize="11"
-              fill="var(--fd-color-text-muted)"
-            >
-              {w.label}
-            </text>
-          ) : null,
-        )}
-      </svg>
+          {[0, 0.25, 0.5, 0.75, 1].map((g) => (
+            <g key={g}>
+              <line x1={x0} x2={x1} y1={y(g)} y2={y(g)} stroke="var(--fd-color-border)" />
+              <text x={x0 - 8} y={y(g) + 4} textAnchor="end" fontSize="12" fill="var(--fd-color-text-muted)">
+                {pct(g)}
+              </text>
+            </g>
+          ))}
+          <line
+            x1={x0}
+            x2={x1}
+            y1={y(goal)}
+            y2={y(goal)}
+            stroke="var(--fd-color-text)"
+            strokeDasharray="6 4"
+          />
+          <text
+            x={x1}
+            y={y(goal) - 6}
+            textAnchor="end"
+            fontSize="12"
+            fontWeight="700"
+            fill="var(--fd-color-text)"
+          >
+            {t('learners.structures.target', { value: Math.round(goal * 100) })}
+          </text>
+          <path
+            d={`M${pts.join(' L')} L${x(weeks.length - 1).toFixed(1)},${yBot} L${x(0).toFixed(1)},${yBot} Z`}
+            fill="var(--fd-color-primary)"
+            opacity=".12"
+          />
+          <path
+            d={`M${pts.join(' L')}`}
+            fill="none"
+            stroke="var(--fd-color-primary)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <circle cx={x(weeks.length - 1)} cy={y(last.pct)} r="5" fill="var(--fd-color-primary)" />
+          <text
+            x={x(weeks.length - 1) - 8}
+            y={y(last.pct) - 10}
+            textAnchor="end"
+            fontSize="12"
+            fontWeight="700"
+            fill="var(--fd-color-text)"
+          >
+            {pct(last.pct)}
+          </text>
+          {weeks.map((wk, i) =>
+            i % step === 0 || i === weeks.length - 1 ? (
+              <text
+                key={wk.label + i}
+                x={x(i)}
+                y={h - 8}
+                textAnchor={i === 0 ? 'start' : i === weeks.length - 1 ? 'end' : 'middle'}
+                fontSize="12"
+                fill="var(--fd-color-text-muted)"
+              >
+                {wk.label}
+              </text>
+            ) : null,
+          )}
+        </svg>
+      </div>
       {/* Valeurs de la courbe pour les lecteurs d'écran */}
       <table className="sr-only">
         <caption>{t('learners.structures.trendTitle')}</caption>

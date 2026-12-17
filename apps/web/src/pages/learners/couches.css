@@ -431,8 +431,8 @@
 .l13-structures__acts {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: var(--fd-space-2);
+  margin-left: auto;
 }
 .l13-structures__kpis,
 .l13-structures__head {
@@ -453,6 +453,8 @@
 }
 /* Sous 1 024 px, la carte de chaleur défile horizontalement (RF5) */
 .l13-structures__scroll {
+  /* Bloc contenant des textes masqués (.sr-only) : ils restent dans la zone qui défile */
+  position: relative;
   overflow-x: auto;
 }
 /* Case cliquable : la valeur reste écrite, la case ouvre la liste filtrée */
@@ -476,6 +478,8 @@
 /* Carte de chaleur et courbe : CSS de la maquette (refonte.css, « Lot F3 »), repris dans la zone (D13) */
 .l13-structures .heat {
   width: 100%;
+  /* Recette UX 872a8fef (P3) : colonnes de modules égales */
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: var(--fd-space-1);
   font-size: var(--fd-text-body-size);
@@ -531,9 +535,20 @@
   border-radius: var(--fd-radius-detail);
   display: inline-block;
 }
-.l13-structures .trend-chart {
-  width: 100%;
-  height: 220px;
+/* Recette UX 872a8fef : courbe dessinée à la taille de sa zone (ResizeObserver), qui remplit la carte */
+.l13-structures__trend {
+  display: flex;
+  flex-direction: column;
+}
+.l13-trend {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 200px;
+}
+.l13-trend__svg {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 .l13-structures .st-grid {
   display: grid;
@@ -544,6 +559,24 @@
   .l13-structures .st-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.l13-structures .heat thead th:first-child {
+  width: 9rem;
+}
+/* À 390 px : 96 px au moins par module, la carte défile en largeur */
+@media (max-width: 600px) {
+  .l13-structures .heat {
+    min-width: calc(9rem + var(--l13-cols, 4) * 96px);
+  }
+}
+/* Barre d'onglets : défile en largeur sur un écran étroit, jusqu'à l'onglet actif */
+.l13-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.l13-tabs button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 /* Légende : mêmes 5 paliers que les cases (.heat .h0 à .h4) */
 .l13-heat-swatch.h0 {
