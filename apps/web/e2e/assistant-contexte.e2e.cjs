@@ -115,17 +115,68 @@ const ok = (c, l) => {
   const label2 = `@Étape 2 · ${steps[1].title}`;
   ok((await chips.getByText(label2).count()) === 1, `puce « ${label2} »`);
 
-  // « @ » dans le champ ouvre la liste ; le « @ » devient la puce
+  // « @ » dans le champ : combobox filtrée par la saisie, le focus reste dans le champ (précision UX fcde7bc3)
   await field.fill('Raccourcis ces textes ');
   await field.press('End');
   await page.keyboard.type('@');
-  await list.waitFor();
-  ok(true, '« @ » tapé après une espace ouvre la liste des étapes');
-  await list.getByRole('menuitem').nth(2).click();
+  const box = page.getByRole('listbox', { name: 'Étapes de la démo' });
+  await box.waitFor();
+  ok(
+    (await field.evaluate((el) => el === document.activeElement)) &&
+      (await page.getByRole('menu').count()) === 0 &&
+      (await box.getByRole('option').count()) === steps.length,
+    '« @ » ouvre la liste en combobox, le focus reste dans le champ (pas de menu)',
+  );
+  const listId = await box.getAttribute('id');
+  ok(
+    (await field.getAttribute('aria-controls')) === listId &&
+      (await field.getAttribute('aria-activedescendant')) === `${listId}-0` &&
+      (await field.getAttribute('aria-autocomplete')) === 'list',
+    'champ relié à la liste : aria-controls, aria-activedescendant, aria-autocomplete',
+  );
+  const axeBox = await new AxeBuilder({ page })
+    .include('[data-tool-panel="assistant"]')
+    .include('.ai-ctx-menu')
+    .analyze();
+  const badBox = axeBox.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+  ok(badBox.length === 0, `axe : champ et liste ouverte (${badBox.map((v) => v.id).join(', ')})`);
+  const want = steps[2].title.slice(0, 3);
+  await page.keyboard.type(want);
+  ok(
+    (await box.getByRole('option').count()) === 1 &&
+      (await page.locator('.ai-ctx-menu [role="status"]').innerText()) === '1 étape',
+    `« @${want} » filtre la liste ; « 1 étape » est annoncé`,
+  );
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  ok(
+    (await field.getAttribute('aria-activedescendant')) === `${listId}-2` &&
+      (await box.getByRole('option').nth(2).getAttribute('aria-selected')) === 'true',
+    'les flèches déplacent l’option active',
+  );
+  await page.keyboard.press('Enter');
   ok(
     (await field.inputValue()) === 'Raccourcis ces textes ' &&
-      (await chips.getByText(`@Étape 3 · ${steps[2].title}`).count()) === 1,
-    'le « @ » tapé est retiré du champ, la puce de l’étape 3 s’ajoute',
+      (await chips.getByText(`@Étape 3 · ${steps[2].title}`).count()) === 1 &&
+      (await box.count()) === 0 &&
+      (state.agentCalls || []).length === 0,
+    'Entrée insère la puce de l’étape 3 (sans envoyer), le « @ » tapé est retiré',
+  );
+  await page.keyboard.type('@x');
+  await box.waitFor();
+  ok(
+    (await page.getByText('Aucune étape ne correspond.').count()) === 1,
+    '« @x » : aucune étape ne correspond',
+  );
+  await page.keyboard.press('Escape');
+  ok(
+    (await box.count()) === 0 &&
+      (await field.inputValue()) === 'Raccourcis ces textes @x' &&
+      (await panel.count()) === 1,
+    'Échap ferme la liste sans vider le champ ni fermer le panneau',
   );
   // Croix d'une puce
   await chips.getByRole('button', { name: `Retirer @Étape 3 · ${steps[2].title}` }).click();
