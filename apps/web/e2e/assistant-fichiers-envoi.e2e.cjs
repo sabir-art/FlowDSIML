@@ -176,7 +176,8 @@ const ok = (c, l) => {
   await field.press('Enter');
   await page.waitForTimeout(300);
   ok((state.agentCalls || []).length === n0, 'pendant la vérification, le message attend');
-  await page.waitForTimeout(1800);
+  // Fin de la vérification (réponse retardée de 1,2 s) : attente active, 5 s au plus
+  for (let t = 0; t < 50 && (state.agentCalls || []).length === n0; t++) await page.waitForTimeout(100);
   ok(
     (state.agentCalls || []).length === n0 + 1 && lastUser().content.some((b) => b.type === 'file'),
     'vérification finie : le message part avec le fichier',

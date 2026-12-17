@@ -141,3 +141,25 @@ Deno.test('agent-file : fermeture de la conversation, les fichiers de la personn
   assertEquals(r.status, 200);
   assertEquals(f.deleted, [{ table: 'agent_files', user_id: 'u-1', demo_id: DEMO }]);
 });
+
+Deno.test('agent-file : PDF, texte extrait et masqué, nombre de pages rendu', async () => {
+  const { makePdf } = await import('../_shared/ai/attachmentsPdf_test.ts');
+  const f = fake();
+  const pdf = makePdf(['Offre 2026', 'Ecrire a lea.martin@acme.example']);
+  const r = await call(f, upload('offre-2026.pdf', pdf));
+  assertEquals([r.status, r.body.kind, r.body.pages, r.body.masked], [200, 'pdf', 2, 1]);
+  const content = String(f.rows[0]!.content);
+  assert(content.includes('--- Page 1 ---\nOffre 2026'));
+  assert(!content.includes('lea.martin@acme.example'));
+});
+
+Deno.test(
+  'agent-file : images refusées pour cette mise en ligne (décision du 17/12), rien n’est gardé',
+  async () => {
+    const f = fake();
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+    const r = await call(f, upload('capture.png', png));
+    assertEquals([r.status, r.body.reason], [422, 'image']);
+    assertEquals(f.rows.length, 0);
+  },
+);

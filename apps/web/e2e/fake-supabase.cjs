@@ -554,6 +554,9 @@ async function install(page, state = seed()) {
         return json(route, 403, { error: 'FILES_OFF', reason: 'off' });
       const refuse = (state.agentFileRefuse || {})[name];
       if (refuse) return json(route, 422, { error: 'FILE_REFUSED', reason: refuse });
+      // Images refusées pour cette mise en ligne (décision du 17/12), comme route.ts
+      if (/\.(png|jpe?g|webp)$/i.test(name))
+        return json(route, 422, { error: 'FILE_REFUSED', reason: 'image' });
       const ext = (/\.([a-z0-9]+)$/i.exec(name) || [])[1] || 'png';
       const kind =
         { jpg: 'jpeg', pdf: 'pdf', txt: 'txt', md: 'md', csv: 'csv', webp: 'webp', jpeg: 'jpeg' }[ext] ||

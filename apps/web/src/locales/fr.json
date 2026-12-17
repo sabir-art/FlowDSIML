@@ -7416,7 +7416,7 @@
     },
     "file": {
       "attach": "Joindre un fichier",
-      "attachHint": "Image, PDF ou texte, pour cette conversation",
+      "attachHint": "PDF ou texte, pour cette conversation",
       "off": "Les fichiers joints sont désactivés pour cet espace.",
       "drop": "Déposez le fichier pour le joindre",
       "list": "Fichiers joints",
@@ -7430,7 +7430,8 @@
       "maskedLine": "Données personnelles masquées avant l’envoi ({{count}})",
       "remove": "Retirer « {{name}} »",
       "refused": {
-        "type": "Ce type de fichier n’est pas accepté. Joignez une image (PNG, JPEG, WebP), un PDF ou un fichier texte (TXT, MD, CSV).",
+        "type": "Ce type de fichier n’est pas accepté. Joignez un PDF ou un fichier texte (TXT, MD, CSV).",
+        "image": "Les images ne peuvent pas encore être jointes. Joignez un PDF ou un fichier texte (TXT, MD, CSV).",
         "size": "Ce fichier dépasse 10 Mo. Réduisez-le ou joignez un extrait.",
         "count": "3 fichiers et 20 Mo au plus par message. Retirez-en un pour en joindre un autre.",
         "long": "Ce document est trop long pour l’Assistant. Joignez seulement les pages utiles.",

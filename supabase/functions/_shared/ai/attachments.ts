@@ -14,7 +14,8 @@ export const MESSAGE_FILES_MAX = 3;
 
 export type FileKind = 'png' | 'jpeg' | 'webp' | 'pdf' | 'txt' | 'md' | 'csv';
 /** Raisons de refus (§5), les mêmes que dans le navigateur. */
-export type Refusal = 'type' | 'size' | 'long' | 'big' | 'password' | 'broken';
+/** `image` : PNG, JPEG ou WebP, refusés pour cette mise en ligne (décision du chef du 17/12, voie c). */
+export type Refusal = 'type' | 'image' | 'size' | 'long' | 'big' | 'password' | 'broken';
 export type Redact = (s: string) => { text: string; count: number };
 
 // ===== Type lu sur le contenu =====

@@ -64,7 +64,9 @@ const ok = (c, l) => {
     );
   const file = (name, mimeType, buffer) => ({ name, mimeType, buffer });
   const T = {
-    type: 'Ce type de fichier n’est pas accepté. Joignez une image (PNG, JPEG, WebP), un PDF ou un fichier texte (TXT, MD, CSV).',
+    type: 'Ce type de fichier n’est pas accepté. Joignez un PDF ou un fichier texte (TXT, MD, CSV).',
+    image:
+      'Les images ne peuvent pas encore être jointes. Joignez un PDF ou un fichier texte (TXT, MD, CSV).',
     size: 'Ce fichier dépasse 10 Mo. Réduisez-le ou joignez un extrait.',
     count: '3 fichiers et 20 Mo au plus par message. Retirez-en un pour en joindre un autre.',
     long: 'Ce document est trop long pour l’Assistant. Joignez seulement les pages utiles.',
@@ -97,31 +99,28 @@ const ok = (c, l) => {
   );
   const accept = await panel.locator('input[type="file"]').getAttribute('accept');
   ok(
-    /image\/png/.test(accept) &&
-      /application\/pdf/.test(accept) &&
-      /\.csv/.test(accept) &&
-      !/svg|html/.test(accept),
-    `le sélecteur ne propose ni SVG ni HTML (${accept})`,
+    /application\/pdf/.test(accept) && /\.csv/.test(accept) && !/svg|html|image/.test(accept),
+    `le sélecteur propose PDF et textes, ni image (décision du 17/12), ni SVG, ni HTML (${accept})`,
   );
   await page.keyboard.press('Escape');
 
   // Prêt : un texte et une image ; taille affichée ; focus rendu au champ
   await pick([
     file('notes-reunion.md', 'text/markdown', Buffer.from('# Points\nValider la demande.')),
-    file('capture.png', 'image/png', PNG),
+    file('compte-rendu.txt', 'text/plain', Buffer.from('Compte rendu de la réunion')),
   ]);
-  await chip('capture.png').locator('.ai-ctx-file__meta').waitFor();
+  await chip('compte-rendu.txt').locator('.ai-ctx-file__meta').waitFor();
   await chips.locator('.is-ready').nth(1).waitFor();
   ok(
     (await chips.getByRole('listitem').count()) === 2 &&
       (await chip('notes-reunion.md').getAttribute('class')).includes('is-ready') &&
-      /\d+\u00a0Ko/.test(await chip('capture.png').innerText()),
-    'texte et image : puces « Prêt » avec la taille',
+      /\d+\u00a0Ko/.test(await chip('compte-rendu.txt').innerText()),
+    'deux textes : puces « Prêt » avec la taille',
   );
-  const box = await chip('capture.png').boundingBox();
+  const box = await chip('compte-rendu.txt').boundingBox();
   ok(Math.round(box.height) === 32, `puce de 32 px (${box.height})`);
   // Recette 5cf820e5 (P3) : les puces prêtes se suivent sur une ligne tant qu'il y a la place. À la largeur par
-  // défaut du panneau, ces deux puces (192 + 160 px) dépassent la ligne (305 px) ; panneau agrandi, elles se suivent
+  // défaut du panneau, ces deux puces (environ 360 px) dépassent la ligne (305 px) ; panneau agrandi, elles se suivent
   const sameRow = () =>
     chips
       .getByRole('listitem')
@@ -144,7 +143,7 @@ const ok = (c, l) => {
   await chip('notes-reunion.md').focus();
   await page.keyboard.press('Delete');
   ok((await chip('notes-reunion.md').count()) === 0, 'Suppr sur la puce la retire');
-  await chips.getByRole('button', { name: 'Retirer « capture.png »' }).click();
+  await chips.getByRole('button', { name: 'Retirer « compte-rendu.txt »' }).click();
   ok(
     (await chips.count()) === 0 && (await field.evaluate((el) => el === document.activeElement)),
     'la croix retire la puce et rend le focus au champ',
@@ -169,6 +168,14 @@ const ok = (c, l) => {
       (await chip('logo.svg').locator('[role="status"]').innerText()) === T.type &&
       (await chip('photo.png').getAttribute('class')).includes('is-refused'),
     'un .png qui contient du HTML et un SVG : refus « type », annoncé',
+  );
+  // Décision du chef du 17/12 (voie c) : une vraie image est refusée pour cette mise en ligne, sans rien envoyer
+  await pick([file('capture.png', 'image/png', PNG)]);
+  await chip('capture.png').locator('[role="status"]').waitFor();
+  ok(
+    (await chip('capture.png').locator('[role="status"]').innerText()) === T.image &&
+      !(state.agentFiles || []).some((f) => f.name === 'capture.png'),
+    'image PNG : refusée dans le navigateur, « Les images ne peuvent pas encore être jointes. »',
   );
   const danger = await chip('photo.png').evaluate((el) => {
     const probe = document.createElement('span');
@@ -273,8 +280,13 @@ const ok = (c, l) => {
     d.items.add(new File([bin], 'image.png', { type: 'image/png' }));
     el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
   }, PNG.toString('base64'));
-  await chip('image.png').locator('.ai-ctx-file__meta').waitFor();
-  ok((await chip('image.png').count()) === 1 && (await field.inputValue()) === '', 'image collée : jointe');
+  await chip('image.png').locator('[role="status"]').waitFor();
+  ok(
+    (await chip('image.png').locator('[role="status"]').innerText()) === T.image &&
+      (await field.inputValue()) === '',
+    'image collée : refusée avec le même texte (décision du 17/12)',
+  );
+  await removeAll();
 
   // 320 px : les puces passent à la ligne sans déborder
   await pick([
