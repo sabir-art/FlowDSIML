@@ -3286,3 +3286,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   repris dans `learners/couches.css` sous `.l13-structures`, espacements et rayons par les jetons. Courbe : `viewBox`
   élargi de 16 px à gauche pour que « 100 % » ne soit pas coupé ; titre de carte qui laisse passer le sélecteur de
   période à la ligne.
+
+## 17/12 · Centre de formation, lot 2a : sections en base (F4 §3)
+
+- Format : `draft.sections`, liste ordonnée de 30 sections au plus. Parcours `{pathId}` ; Collection `{title, demoIds}`
+  (60 démos au plus, sans doublon) ; Automatique `{title, rule, limit}` avec `rule` par étiquettes (`tagIds`, 1 à 10)
+  ou récente (`days`, 1 à 365), `limit` 1 à 24 (12 par défaut). Un centre sans `sections` garde `paths` : ses
+  parcours visibles deviennent des sections Parcours implicites, la page publique ne change pas.
+- « Publiée depuis moins de N jours » : date de la première version publiée, pour qu'une republication ne fasse pas
+  revenir un ancien module dans « Nouveautés ». Ordre d'une Automatique : plus récente d'abord, puis titre.
+- Une Collection vide est absente de la page publique, comme une Automatique vide (rien à montrer).
+- `center_draft_valid(d)` reste la contrainte de forme (immuable) ; le contrôle d'espace est une surcharge
+  `center_draft_valid(p_ws, d)` appelée par `save_center_draft` (erreur existante `PATH_WORKSPACE`) et par
+  `publish_center` (`CENTER_INVALID`). Elle couvre aussi les parcours et les étiquettes.
+- Dossier restreint : une démo dont un dossier ou un dossier parent est restreint ne sort jamais d'une Collection ou
+  d'une Automatique, même pour un visiteur identifié. Les modules d'un Parcours gardent leur règle actuelle
+  (signalé au chef).
