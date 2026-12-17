@@ -30,8 +30,20 @@
   box-shadow: 0 0 0 2px var(--fd-color-tint);
 }
 .mk .l19-picker {
-  margin-bottom: 12px;
   max-width: 320px;
+}
+/* Recette UX d8d7e8c6 : menu « Sondages de la démo », libellé visible et explication atténuée */
+.mk .l19-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-1);
+  margin-bottom: var(--fd-space-3);
+}
+.mk .l19-pick-help {
+  margin: 0;
+}
+.mk .l19-save {
+  height: var(--fd-layout-control-height-md);
 }
 .mk .l19-grid {
   display: grid;

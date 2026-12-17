@@ -103,20 +103,30 @@ export function SurveysTab({
   }, [target, days, source, segKey]);
 
   if (!target) return <div className="card empty">{t('analytics.adv.tests.empty')}</div>;
+  // Recette UX d8d7e8c6 (P2) : menu nommé et expliqué, la barre du haut disant « Toutes les démos »
   const picker = !demo && (
-    <Select
-      size="sm"
-      className="l19-picker"
-      aria-label={t('analytics.adv.tests.demo')}
-      value={target}
-      onChange={(e) => setTarget(e.target.value)}
-    >
-      {demos.map((d) => (
-        <option key={d.id} value={d.id}>
-          {d.title}
-        </option>
-      ))}
-    </Select>
+    <div className="l19-pick">
+      <label className="fd-label" htmlFor="l19-pick">
+        {t('analytics.adv.tests.pickLabel')}
+      </label>
+      <Select
+        id="l19-pick"
+        size="sm"
+        className="l19-picker"
+        aria-describedby="l19-pick-help"
+        value={target}
+        onChange={(e) => setTarget(e.target.value)}
+      >
+        {demos.map((d) => (
+          <option key={d.id} value={d.id}>
+            {d.title}
+          </option>
+        ))}
+      </Select>
+      <p className="help l19-pick-help" id="l19-pick-help">
+        {t('analytics.adv.tests.pickHelp')}
+      </p>
+    </div>
   );
   if (!res)
     return (
@@ -155,7 +165,13 @@ export function SurveysTab({
         ))}
       <div className="l19-grid">
         {res.ab.map((x) => (
-          <AbCard key={x.id} ab={x} step={stepNo(x.step_id)} demo={target} />
+          <AbCard
+            key={x.id}
+            ab={x}
+            step={stepNo(x.step_id)}
+            demo={target}
+            scoped={isFiltered || days !== 30}
+          />
         ))}
         {res.questions.map((q) =>
           q.type === 'nps' ? (
@@ -265,7 +281,7 @@ export function NpsCard({ q }: { q: SurveyQuestion }) {
   );
 }
 
-function AbCard({ ab, step, demo }: { ab: AbRow; step: number; demo: string }) {
+function AbCard({ ab, step, demo, scoped }: { ab: AbRow; step: number; demo: string; scoped: boolean }) {
   const { t } = useTranslation();
   const c = ab.counts;
   const out = c ? abOutcome(c) : null;
@@ -287,6 +303,8 @@ function AbCard({ ab, step, demo }: { ab: AbRow; step: number; demo: string }) {
         {' · '}
         {t('analytics.adv.tests.abSinceStart')}
       </p>
+      {/* Recette UX d8d7e8c6 (P3) : filtre ou période autre que 30 jours actif */}
+      {scoped && <p className="t-caption muted">{t('analytics.adv.tests.abScoped')}</p>}
       {c && (
         <div className="l19-ab">
           {(['A', 'B'] as const).map((v) => (

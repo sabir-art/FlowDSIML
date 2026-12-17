@@ -385,7 +385,7 @@ const live = (n) => ({
   // ===== L19-03 : sondages et tests =====
   await page.locator('.an-more').click();
   await page.getByRole('menuitem', { name: 'Sondages et tests' }).click();
-  await pick(page.getByLabel('Démo analysée'), DEMO);
+  await pick(page.getByLabel('Sondages de la démo'), DEMO);
   await page.getByRole('heading', { name: 'Test A/B · étape 3' }).waitFor();
   ok(new URL(page.url().replace('#/', '')).searchParams.get('tab') === 'tests', 'onglet gardé dans l’URL');
   // L19 : la signature filtrée est toujours appelée (p_source null : toutes les sources)
@@ -773,7 +773,7 @@ const live = (n) => ({
     await shot('l19-02-temps-reel-vide');
     await page.locator('.an-more').click();
     await page.getByRole('menuitem', { name: 'Sondages et tests' }).click();
-    await pick(page.getByLabel('Démo analysée'), DEMO);
+    await pick(page.getByLabel('Sondages de la démo'), DEMO);
     await page.getByRole('heading', { name: 'Test A/B · étape 3' }).waitFor();
     ok(
       (await page.getByText('Les filtres ne s’appliquent pas encore à cet onglet.').count()) === 0,
@@ -856,7 +856,7 @@ const live = (n) => ({
   );
   await p2.locator('.an-more').click();
   await p2.getByRole('menuitem', { name: 'Sondages et tests' }).click();
-  await pick(p2.getByLabel('Démo analysée'), DEMO);
+  await pick(p2.getByLabel('Sondages de la démo'), DEMO);
   await p2.getByText('Les réponses écrites sont lisibles par les éditeurs.').waitFor();
   ok(
     (await p2.getByRole('button', { name: /réponses écrites/ }).count()) === 0,
