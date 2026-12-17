@@ -3053,3 +3053,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Le nouveau clic floute « Cette étape » ; « Appliquer à » change ensuite la portée. Changer l'effet ou la portée
   remplace l'opération en une seule annulation (`changeOp`) ; `editor.batch` accepte maintenant d'être imbriqué.
 - Les textes repris de la page sont coupés à 60 caractères dans la liste.
+
+## 17/12 · r089 : Réglages de la démo, une rubrique par bloc
+
+- Les règles de la planche (injectées avec `!important`) sont reprises sans `!important`, à précision égale ou
+  supérieure, dans les feuilles qui possèdent les classes (garde des styles) : sections et rubriques repliées dans
+  `components/inspector/composants-suite.css`, titres dans `langage.css`, toutes limitées à `.st-panel`. Les autres
+  panneaux qui utilisent `Fold` ne changent pas.
+- Les sections gardent leurs marges négatives (−16 px) pour aller jusqu'aux bords, au lieu de retirer le
+  remplissage du corps du panneau comme la planche : même rendu, sans toucher à la coque des panneaux.
+- `SectionTitle` reçoit une icône optionnelle (`icon`), décorative, placée avant le texte.
+- « Format des écrans » est une grille (8 px entre les blocs) : son titre prend 2 px de marge pour donner les 10 px
+  demandés. `l45-espacements` E3 attend désormais 10 px (8 avant), comme la planche.
+- Les icônes des rubriques repliées restent en 14 px, comme sur la planche (la note « 16 px » vise les titres).

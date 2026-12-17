@@ -2,7 +2,7 @@ import { VarChip } from '../../../components/VarChip';
 import { Flag } from '../../../components/inspector/Flag';
 import { FormatSection } from '../format/FormatSection';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
-import { CircleAlert, Plus, Trash2, X } from 'lucide-react';
+import { CircleAlert, Languages, Plus, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VarTextField } from '../vars/VarTextField';
@@ -106,7 +106,7 @@ export function SettingsTab({
       {/* INSPECTOR-01 v1.1 (Hick, Miller) : 2 sections ouvertes (Langue et étiquettes, Format des écrans), les
           réglages rares repliés avec leur résumé */}
       <div className="sec">
-        <SectionTitle>{t('editor.settings.langTags')}</SectionTitle>
+        <SectionTitle icon={<Languages aria-hidden="true" />}>{t('editor.settings.langTags')}</SectionTitle>
         <div className="field">
           <label htmlFor="th-locale">{t('editor.settings.languageShort')}</label>
           {/* Planche v1.1 : drapeau devant le nom de la langue */}

@@ -48,7 +48,8 @@ async function gap(p, a, b) {
     });
     ok(e2.n === 5 && e2.line === 1, `E2 : 5 formats sur une ligne (${e2.n}, ${e2.line} ligne)`);
     const e3 = await gap(p, '.fmt-sec > .sec-title', '.fmt-sec .fmt-group');
-    ok(near(e3, 8), `E3 : titre → segmenté : ${e3} px (8)`);
+    // r089 (planche r089-reglages, 16/12) : 10 px entre le titre d'une rubrique et son premier champ (8 avant)
+    ok(near(e3, 10), `E3 : titre → segmenté : ${e3} px (10)`);
     await openFolds(p);
     const e4 = await p.evaluate(() => {
       const sec = [...document.querySelectorAll('.ed-tool .insp-fold-sec')].find((s) =>
