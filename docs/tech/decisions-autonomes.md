@@ -3080,6 +3080,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   sont retirés, ainsi que les règles qui stylaient les champs dans la carte (ils n'y sont plus).
 - Les champs gardent les espaces (`white-space: pre-wrap`, que ProseMirror demande) tout en passant à la ligne :
   la planche indiquait `normal`, qui perdait l'espace après une puce.
+- 8 px (et non 6 comme sur la planche) entre « Aperçu · valeurs d'exemple » et l'aperçu : écart minimal entre deux
+  blocs vérifié par `espacements.e2e`.
 - Le repère de focus des champs est celui du panneau (`--fd-color-focus`), plus le prune fixe de la bulle claire :
   `focus-canevas` attend la couleur du thème pour ces deux cas, et `inspecteur` (champs remplis sans contour)
   exclut ces deux champs cadrés.
