@@ -7711,7 +7711,8 @@
         "ctaLink": "Lien ajouté · {{host}}",
         "textLink": "Lien ajouté au texte · {{host}}",
         "set_spotlight": "Projecteur réglé",
-        "add_blur_zones": "Zones floutées ajoutées"
+        "add_blur_zones": "Zones floutées ajoutées",
+        "apply_variable": "Variable appliquée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7918,7 +7919,8 @@
       "set_player_settings": "Lecteur réglé",
       "restore_voice": "Voix off remplacée",
       "set_spotlight": "Projecteur réglé",
-      "add_blur_zones": "Zones floutées ajoutées"
+      "add_blur_zones": "Zones floutées ajoutées",
+      "apply_variable": "Variable appliquée"
     },
     "note": {
       "NETWORK": {

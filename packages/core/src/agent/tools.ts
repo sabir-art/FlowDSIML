@@ -89,6 +89,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   // Outils « plus tard », groupe 2 : projecteur de la démo, zones floutées d'une étape
   'set_spotlight',
   'add_blur_zones',
+  // Outils « plus tard », groupe 1 : variables de l'espace (AGENT-01 §1 quater)
+  'apply_variable',
 ]);
 
 /**
@@ -873,7 +875,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     description: 'Traduit toute la démo (crédits).',
     schema: obj({ lang: { type: 'string', enum: ['fr', 'en', 'de', 'es', 'it', 'nl', 'pt'] } }, ['lang']),
   }),
-  // ===== Éditeur : variables (outils encore « plus tard ») =====
+  // ===== Éditeur : variables (AGENT-01 §1 quater) =====
   tool({
     name: 'add_variable',
     zone: 'editor.variables',
@@ -896,10 +898,14 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'apply_variable',
     zone: 'editor.variables',
     base: 'M',
-    status: 'later',
-    path: 'editor.variables',
-    description: 'Applique une variable dans un texte.',
-    schema: obj({ key: id('clé'), item: id('texte') }, ['key', 'item']),
+    status: 'ready',
+    description:
+      'Met une variable de l’espace (ou du catalogue) à la place d’un passage d’un texte de la démo : `item` désigne le texte comme dans set_texts, `find` le passage exact, remplacé partout dans ce texte.',
+    schema: obj({ key: id('clé de la variable'), item: id('texte'), find: text('Passage remplacé', 200) }, [
+      'key',
+      'item',
+      'find',
+    ]),
   }),
   tool({
     name: 'delete_variable',

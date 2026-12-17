@@ -4,6 +4,7 @@
  *  - thème (couleur principale, arrondi) et voix off (lecteur Orbe) : seules les clés demandées changent ;
  *  - script de la voix off d'une étape ; question ajoutée au quiz, puis son énoncé modifié ;
  *  - projecteur de la démo (outils « plus tard », groupe 2) : halo et assombrissement, en px et en % ;
+ *  - variable de l'espace mise dans un titre (groupe 1) : puce dans la carte, jamais {{…}} ;
  *  - aperçu en mots (« Bulle → Orbe », « 20 px → 8 px ») ; « Tout annuler » remet tout comme avant (question retirée).
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
@@ -52,6 +53,13 @@ function script(body, _n, state) {
         checklist: true,
         checklistPosition: 'left',
       },
+    });
+  // Outils « plus tard », groupe 1 : variable de l'espace mise à la place d'un passage d'un titre
+  if (/variable/i.test(text))
+    return toolTurn(body, {
+      id: 'tu_var',
+      name: 'apply_variable',
+      input: { key: 'company', item: 's:s1:title', find: 'Écran' },
     });
   // Outils « plus tard », groupe 2 : projecteur de la démo (halo et assombrissement)
   if (/projecteur/i.test(text))
@@ -337,6 +345,19 @@ const stateOf = () => {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-projecteur${sfx}.png` });
 
+  // Outils « plus tard », groupe 1 : la variable s'affiche en puce dans la carte, jamais en {{…}}
+  await ask('Mets la variable entreprise dans le titre de l’étape 1');
+  const varCard = panel.locator('.ai-ag-act').last();
+  const varText = plain(await details());
+  ok(s1().title === '{{company}} 1', `variable mise dans le titre de l’étape 1 (« ${s1().title} »)`);
+  ok(
+    varText.includes('Après : Nom de l’entreprise 1') &&
+      !varText.includes('{{') &&
+      plain(await varCard.locator('.ai-ag-act__lab').innerText()).includes('Variable appliquée'),
+    `carte : variable en puce (libellé du catalogue), sans {{…}} (« ${varText} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-variable${sfx}.png` });
+
   await ask('Passe le lecteur en orbe');
   const voiceText = await details();
   ok(
@@ -397,6 +418,7 @@ const stateOf = () => {
   ok(
     JSON.stringify(demo().settings) === before.settings &&
       (s1().voice_transcript ?? null) === before.transcript &&
+      s1().title === 'Écran 1' &&
       !(state.tables.quiz_questions || []).some((x) => x.demo_id === DEMO),
     'Tout annuler : réglages, script et quiz reviennent comme avant (question retirée)',
   );
