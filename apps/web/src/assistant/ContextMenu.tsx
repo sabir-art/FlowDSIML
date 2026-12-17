@@ -128,9 +128,11 @@ export function ContextMenu({
         type="file"
         multiple
         accept={ACCEPT}
-        hidden
+        className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
+        // Ouvert par l'entrée « Joindre un fichier » du menu, absente quand le menu est fermé : il porte son nom
+        aria-label={t('agent.file.attach')}
         onChange={(e) => {
           files.onFiles([...(e.target.files ?? [])]);
           e.target.value = '';
