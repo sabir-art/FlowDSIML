@@ -164,6 +164,24 @@ Une variable appartient à l'**espace** : la même `{{company}}` sert à toutes 
 - Après la suppression, aucun `{{company}}` ne doit rester visible : la valeur par défaut prend la place de la variable.
 - Une démo déjà publiée garde la version publiée jusqu'à sa prochaine publication. Ce n'est pas dit dans la fenêtre, pour rester court ; l'aide « Variables » de l'app l'explique.
 
+## 1 quinquies. Bouton d'action, image ajoutée, formulaire (décision UX du 17/12, question du dev)
+
+Trois outils « plus tard » de l'agent. Mêmes règles que §1 : MODAL-01, focus sur « Annuler », Échap = Annuler.
+
+| Action | Tuile | Titre | Corps | Bouton |
+| --- | --- | --- | --- | --- |
+| `delete_cta` | `trash-2`, danger | « Supprimer le bouton d’action de l’étape 3 ? » | « Le bouton « Essayer gratuitement », qui mène vers acme.example, sera retiré de cette étape. » (seul le domaine, jamais l'adresse complète ; sans destination : « …, qui passe à l’étape suivante, … ») Puis « Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte. » | « Supprimer le bouton », bouton danger |
+| `delete_image_layer` | `trash-2`, danger | « Supprimer l’image « logo-acme.png » de l’étape 3 ? » | « Elle est retirée de cette étape seulement : la capture ne change pas. » Puis « Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte. » | « Supprimer l’image », bouton danger |
+| `delete_form` | `trash-2`, danger | « Supprimer le formulaire « Accédez à la démo » ? » | « Ses 3 champs seront supprimés. Les visiteurs ne seront plus invités à laisser leurs coordonnées. » (1 champ : « Son seul champ sera supprimé. ») Puis le nombre de leads, **toujours dit** : « Les 24 leads déjà reçus restent dans Leads. » (1 : « Le lead déjà reçu reste dans Leads. » ; 0 : « Aucun lead n’a encore été reçu. ») Puis « Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte. » | « Supprimer le formulaire », bouton danger |
+
+- **Pas de corbeille** pour ces trois objets : comme la voix off et le quiz, ils se rétablissent avec « Annuler » de la carte (ou Ctrl + Z, « Tout annuler ») pendant la conversation seulement. Seules les étapes ont la corbeille de 30 jours.
+- **Les leads restent** : la table `leads` n'a pas de lien vers `forms` ; les réponses sont gardées dans `fields`. L'export et la fiche d'un lead montrent toujours ses champs. Rien n'est effacé dans Leads.
+- **Annuler un `delete_form`** remet le formulaire **et** son branchement sur les étapes où il s'affichait (`gate_form_id` repasse à `null` lors de la suppression). Si l'annulation ne peut pas remettre ce branchement, la ligne de la carte le dit : « Formulaire rétabli · à rebrancher sur l’étape 2 ».
+- **Annuler un `delete_image_layer`** remet l'image à la même place, même taille, même ordre de calque.
+- Une démo déjà publiée garde son bouton, son image et son formulaire jusqu'à la prochaine publication ; ce n'est pas dit dans la fenêtre (même règle qu'en §1 quater).
+- Nom d'image trop long : couper au milieu avec « … » en gardant l'extension (« capture-ecran-tableau-de-b…-final.png »), 40 caractères au plus.
+- Libellés de ligne (règle C3) : « Supprimer le bouton d’action · Étape 3 » → « Bouton d’action supprimé · Étape 3 » ; « Supprimer l’image · Étape 3 » → « Image supprimée · Étape 3 » ; « Supprimer le formulaire » → « Formulaire supprimé ».
+
 ## 2. Mot de passe tapé par la personne
 
 - Le champ est le `PasswordInput` commun, **tel quel**, comme dans Partager › Accès (doc tech §1.4).
