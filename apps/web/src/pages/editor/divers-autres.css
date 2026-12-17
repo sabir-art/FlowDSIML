@@ -128,3 +128,7 @@
 .mk .switch.is-off span::after {
   background: var(--fd-color-text-subtle);
 }
+/* r090 (planche r090-bulle) : Position et Bouton de la bulle, 16 px sous les champs Titre et Texte */
+:root .mk .ed-tool .st-bubble__fields + .st-bubble__meta + .field {
+  margin-top: 16px;
+}

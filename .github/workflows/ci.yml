@@ -570,6 +570,9 @@ jobs:
       - name: 'Réglages de la démo : une rubrique par bloc (r089)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/reglages-rubriques.e2e.cjs
+      - name: 'Panneau Bulle : aperçu en lecture seule, puis les champs (r090)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/bulle-apercu.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs

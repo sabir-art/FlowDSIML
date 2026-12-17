@@ -20,14 +20,6 @@
   font-size: 13px;
   line-height: 1.45;
 }
-:root .mk .ed-tool .st-bubble .var-rte {
-  min-height: 0;
-  padding: 0;
-  border-radius: var(--fd-radius-detail);
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-}
 /* Nom : la variable en icône seule « { } » (la ligne est courte) */
 :root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
   font-size: 0;
@@ -44,17 +36,6 @@
 :root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add {
   min-width: 28px;
   justify-content: center;
-}
-/* Modification sur place : la barre de mise en forme et « { } » n'apparaissent que pendant la saisie */
-:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__bar {
-  display: flex;
-  margin: 0 -4px 4px;
-}
-:root .mk .ed-tool .st-bubble .var-field:focus-within .var-rte__add {
-  display: inline-flex;
-}
-:root .mk .ed-tool .st-bubble .var-rte__bar .var-rte__add {
-  color: var(--fd-color-primary-soft-text);
 }
 /* Variable d'un champ d'une ligne : « { } » en icône seule, champ de 32 px (C4) */
 :root .mk .ed-tool .field > .var-rte--single {
@@ -77,18 +58,6 @@
   > .var-rte__add {
   color: var(--fd-color-text-muted);
 }
-:root .mk .ed-tool .st-bubble .field > .var-rte--single,
-:root .mk .ed-tool .st-bubble .var-rte {
-  height: auto;
-  min-height: 0;
-}
-/* Aperçu de la bulle : le titre ou le texte en cours de saisie porte l'indicateur de focus des champs (2.4.7) */
-:root .mk .ed-tool .st-bubble .var-rte:focus-within {
-  margin: -2px -4px;
-  padding: 2px 4px;
-  border-radius: var(--fd-radius-detail);
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
 /* Icône seule (Nom de l'étape, champs d'une ligne) : « { } » et non « + » (recette L12 du 02/12) */
 :root
   .mk
@@ -105,4 +74,59 @@
   .var-rte__add
   > .var-rte__add-braces {
   display: block;
+}
+
+/* ===== r090 (planche r090-bulle) : champs Titre et Texte de la bulle, sous l'aperçu (.uxb-f) =====
+   Libellé au-dessus, champ cadré (rayon 8), titre sur plusieurs lignes en demi-gras, barre du texte au-dessus
+   séparée par un filet ; 14 px entre l'aperçu et chaque champ (16 px avant Position : divers-autres.css). */
+:root .mk .ed-tool .st-bubble__fields > .var-field {
+  display: block;
+  margin-top: 14px;
+}
+:root .mk .ed-tool .st-bubble__fields .var-rte,
+:root .mk .ed-tool .st-bubble__fields .field > .var-rte--single {
+  height: auto;
+  min-height: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: 8px;
+  background: var(--fd-color-surface);
+  box-shadow: none;
+}
+/* Le cadre porte le repère de focus des champs (2.4.7), comme ailleurs dans le panneau */
+:root .mk .ed-tool .st-bubble__fields .var-rte:focus-within {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+:root .mk .ed-tool .st-bubble__fields .var-rte--single {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+:root .mk .ed-tool .st-bubble__fields .var-rte--single > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+:root .mk .ed-tool .st-bubble__fields .var-rte__area {
+  min-height: 22px;
+  margin: 0;
+  padding: 2px 4px;
+  overflow: visible;
+  /* pre-wrap : à la ligne, et les espaces gardés (ProseMirror en a besoin, ex. l'espace après une puce) */
+  white-space: pre-wrap;
+  text-overflow: clip;
+  font: 400 13px / 1.55 var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+:root .mk .ed-tool .st-bubble__fields .var-rte__area p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+:root .mk .ed-tool .st-bubble__fields .var-rte__area.is-single {
+  font-weight: 600;
+}
+:root .mk .ed-tool .st-bubble__fields .var-rte__bar {
+  margin: -2px -4px 6px;
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--fd-color-border);
 }

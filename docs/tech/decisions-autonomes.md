@@ -3066,3 +3066,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - « Format des écrans » est une grille (8 px entre les blocs) : son titre prend 2 px de marge pour donner les 10 px
   demandés. `l45-espacements` E3 attend désormais 10 px (8 avant), comme la planche.
 - Les icônes des rubriques repliées restent en 14 px, comme sur la planche (la note « 16 px » vise les titres).
+
+## 17/12 · r090 : panneau Bulle, un aperçu puis les champs
+
+- L'aperçu reprend le rendu du canevas (`varPreview` : titre en texte simple, texte riche, valeurs surlignées) et
+  suit le choix « Exemples / Valeurs de repli » ; la mention dit « valeurs de repli » dans ce cas. Sans texte, la
+  ligne du texte n'est pas affichée ; sans titre, l'aperçu montre l'invite « Nouveau point d'intérêt ».
+- Les noms lus des champs restent « Titre de la bulle » et « Texte de la bulle » ; les libellés visibles disent
+  « Titre » et « Texte » (`labelContent`).
+- Une variable inconnue garde la puce « Variable supprimée » (libellé commun à tous les champs) : la planche dit
+  « Variable inconnue ». Signalé à l'UX ; le texte commun n'est pas changé seul.
+- La mention IA (« Généré par IA, à vérifier ») reste sous les champs ; « Modifier dans l'aperçu » et ses styles
+  sont retirés, ainsi que les règles qui stylaient les champs dans la carte (ils n'y sont plus).
+- Les champs gardent les espaces (`white-space: pre-wrap`, que ProseMirror demande) tout en passant à la ligne :
+  la planche indiquait `normal`, qui perdait l'espace après une puce.
+- Le repère de focus des champs est celui du panneau (`--fd-color-focus`), plus le prune fixe de la bulle claire :
+  `focus-canevas` attend la couleur du thème pour ces deux cas, et `inspecteur` (champs remplis sans contour)
+  exclut ces deux champs cadrés.
