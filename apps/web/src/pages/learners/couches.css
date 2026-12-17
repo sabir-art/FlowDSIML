@@ -421,3 +421,143 @@
   margin: 6px 0 0;
   padding-left: 18px;
 }
+
+/* F3 §2 : onglet « Pilotage par structure » (maquette refonte/f3-suivi.html, vue « structures ») */
+.l13-structures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-5);
+}
+.l13-structures__acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--fd-space-2);
+}
+.l13-structures__kpis,
+.l13-structures__head {
+  margin: 0;
+}
+/* En-tête de carte : le sélecteur de période passe dessous plutôt que de tasser le titre */
+.l13-structures .st-grid .fd-card__head {
+  flex-wrap: wrap;
+}
+.l13-structures .st-grid .fd-card__title {
+  flex: 1 1 12rem;
+}
+.l13-structures__module {
+  font-size: var(--fd-text-h2-size);
+}
+.l13-structures__legend {
+  margin-top: var(--fd-space-3);
+}
+/* Sous 1 024 px, la carte de chaleur défile horizontalement (RF5) */
+.l13-structures__scroll {
+  overflow-x: auto;
+}
+/* Case cliquable : la valeur reste écrite, la case ouvre la liste filtrée */
+.l13-heat-cell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.l13-heat-cell:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+/* Carte de chaleur et courbe : CSS de la maquette (refonte.css, « Lot F3 »), repris dans la zone (D13) */
+.l13-structures .heat {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: var(--fd-space-1);
+  font-size: var(--fd-text-body-size);
+}
+.l13-structures .heat th {
+  font-weight: 600;
+  text-align: left;
+  color: var(--fd-color-text-muted);
+  font-size: var(--fd-text-caption-size);
+  padding: var(--fd-space-1) var(--fd-space-2);
+}
+.l13-structures .heat th[scope='row'] {
+  color: var(--fd-color-text);
+  font-size: var(--fd-text-body-size);
+  white-space: nowrap;
+}
+.l13-structures .heat td {
+  height: 44px;
+  text-align: center;
+  border-radius: var(--fd-radius-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fd-color-text);
+}
+.l13-structures .heat .h0 {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+  font-weight: 600;
+}
+.l13-structures .heat .h1 {
+  background: color-mix(in srgb, var(--fd-color-primary) 15%, var(--fd-color-surface));
+}
+.l13-structures .heat .h2 {
+  background: color-mix(in srgb, var(--fd-color-primary) 35%, var(--fd-color-surface));
+}
+.l13-structures .heat .h3 {
+  background: color-mix(in srgb, var(--fd-color-primary) 65%, var(--fd-color-surface));
+}
+.l13-structures .heat .h4 {
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+}
+.l13-structures .heat-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+  font-size: var(--fd-text-caption-size);
+  color: var(--fd-color-text-muted);
+}
+.l13-structures .heat-legend i {
+  width: 28px;
+  height: 12px;
+  border-radius: var(--fd-radius-detail);
+  display: inline-block;
+}
+.l13-structures .trend-chart {
+  width: 100%;
+  height: 220px;
+}
+.l13-structures .st-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--fd-space-5);
+}
+@media (max-width: 1100px) {
+  .l13-structures .st-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Légende : mêmes 5 paliers que les cases (.heat .h0 à .h4) */
+.l13-heat-swatch.h0 {
+  background: var(--fd-color-surface-sunken);
+}
+.l13-heat-swatch.h1 {
+  background: color-mix(in srgb, var(--fd-color-primary) 15%, var(--fd-color-surface));
+}
+.l13-heat-swatch.h2 {
+  background: color-mix(in srgb, var(--fd-color-primary) 35%, var(--fd-color-surface));
+}
+.l13-heat-swatch.h3 {
+  background: color-mix(in srgb, var(--fd-color-primary) 65%, var(--fd-color-surface));
+}
+.l13-heat-swatch.h4 {
+  background: var(--fd-color-primary);
+}

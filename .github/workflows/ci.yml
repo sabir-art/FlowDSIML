@@ -588,6 +588,9 @@ jobs:
       - name: 'Éditeur : bandeau « Vos recadrages ne sont pas encore en ligne » (dette du 16/12)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/bandeau-recadrage.e2e.cjs
+      - name: 'Apprenants : pilotage par structure, anonymat sous 5 personnes (F3 §2)'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/learners-structures.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs
