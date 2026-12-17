@@ -66,10 +66,25 @@ const manifest = (locale = 'fr') => ({
   const noOverflow = (p) =>
     p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   const focused = (p) => p.evaluate(() => (document.activeElement?.textContent ?? '').trim());
+  /**
+   * Va à la dernière des 3 étapes au clavier, puis « Terminer ». Après chaque flèche, on attend l'étape suivante
+   * (alternative de la capture « … 2 sur 3 … ») au lieu d'un délai fixe : une flèche ignorée échoue tout de suite,
+   * avec l'état observé (dette du 17/12, « Terminer » parfois absent en CI), au lieu d'attendre 30 s.
+   */
   async function toLastAndFinish(p) {
-    for (let i = 0; i < 2; i++) {
+    for (const n of [2, 3]) {
       await p.keyboard.press('ArrowRight');
-      await p.waitForTimeout(250);
+      const at = p.locator(`.p-img[alt*=" ${n} "]`).first();
+      try {
+        await at.waitFor({ timeout: 5000 });
+      } catch {
+        const seen = await p.evaluate(() => ({
+          alt: document.querySelector('.p-img')?.getAttribute('alt'),
+          focus: document.activeElement?.outerHTML.slice(0, 120),
+          url: location.href,
+        }));
+        throw new Error(`flèche droite sans effet, étape ${n} attendue : ${JSON.stringify(seen)}`);
+      }
     }
     await p.getByRole('button', { name: /^(Terminer|Finish)$/ }).click();
     await p.locator('.p-end').waitFor();
