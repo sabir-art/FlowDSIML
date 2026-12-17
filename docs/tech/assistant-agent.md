@@ -151,7 +151,7 @@ interface AgentTool<I> {
 | Boutons d'action | `set_cta` (libellé, destination, style) ; `delete_cta`, *plus tard* | M, adresse externe affichée en clair ; C |
 | Liens et suite | `set_link` (zone → étape), `unlink` ; `set_next_rules` (règles de suite et branches), *plus tard* | M. `unlink` > 25 liens : C. |
 | Zoom, projecteur, recadrage | `set_zoom`, `set_crop` ; `set_spotlight` (projecteur de toute la démo : allumé, taille du halo, assombrissement ; livré le 17/12) | M |
-| Flou | `add_blur_zones`, *plus tard*. Retirer un flou : **aucun outil**, explique seulement (grille, critère 3) | M |
+| Flou | `add_blur_zones` (rectangles en % de la capture, style flou, pixels ou aplat ; livré le 17/12). Retirer un flou : **aucun outil**, explique seulement (grille, critère 3) | M, C au-delà de 25 zones |
 | Image (calques) | `add_image_layer`, `set_image_layer` ; `delete_image_layer` : tous *plus tard* | M ; C |
 | Quiz | `add_questions`, `set_question` ; `delete_questions` | M ; C, avec le nombre de réponses reçues |
 | Formulaire | `add_form_field`, `set_form_field` : *plus tard*. Leur schéma n'accepte **aucun type de donnée personnelle** (téléphone, adresse…) : ajouter un tel champ, explique seulement (grille, critère 3) | M |

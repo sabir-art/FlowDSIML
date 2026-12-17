@@ -3,7 +3,8 @@
  *  - mode « Me demander » : aperçu du zoom (« ×2 », sans coordonnées) avant « Appliquer » ;
  *  - mode « Appliquer » : recadrage non destructif (bulle ramenée dans le cadre), bulle reliée à l'étape 3
  *    (« Étape suivante → Aller à l'étape 3 »), puis déliée ;
- *  - « Tout annuler » de l'en-tête : zoom, cadre, bulle et action reviennent comme avant ; même étape sélectionnée.
+ *  - zone floutée ajoutée à une étape (outils « plus tard », groupe 2) ;
+ *  - « Tout annuler » de l'en-tête : zoom, cadre, bulle, action et flous reviennent comme avant ; même étape sélectionnée.
  * Faux Supabase et fausse tâche agent (SSE scripté). Usage : [THEME=dark] [SHOTS_DIR=…] node …
  */
 const { chromium } = require('playwright');
@@ -42,6 +43,13 @@ function script(body) {
   if (/recadre/i.test(text))
     return toolTurn(body, { id: 'tu_c', name: 'set_crop', input: { step: 1, x: 10, y: 10, w: 80, h: 80 } });
   if (/médiathèque/i.test(text)) return toolTurn(body, { id: 'tu_m', name: 'list_media', input: {} });
+  // Outils « plus tard », groupe 2 : zone floutée ajoutée à l'étape 1
+  if (/floute/i.test(text))
+    return toolTurn(body, {
+      id: 'tu_b',
+      name: 'add_blur_zones',
+      input: { step: 1, zones: [{ x: 60, y: 5, w: 30, h: 8 }] },
+    });
   if (/délie/i.test(text)) return toolTurn(body, { id: 'tu_u', name: 'unlink', input: { zones: ['h1'] } });
   if (/relie/i.test(text))
     return toolTurn(body, { id: 'tu_l', name: 'set_link', input: { zone: 'h1', step: 3 } });
@@ -123,6 +131,7 @@ const stateOf = () => {
     zoom: s1().zoom ?? null,
     options: JSON.stringify(s1().options ?? {}),
     box: [h1().x, h1().y],
+    blurs: JSON.stringify(s1().blurs ?? []),
   };
   const selName = async () =>
     (
@@ -182,6 +191,26 @@ const stateOf = () => {
   await ask('Délie la bulle');
   await done();
   ok(h1().action && h1().action.type === 'next', 'bulle déliée : action « Étape suivante »');
+  const nBlurs = JSON.parse(before.blurs).length;
+  await ask('Floute l’adresse e-mail en haut de la capture');
+  await done();
+  const added = (s1().blurs || []).at(-1) || {};
+  const blurCard = panel.locator('.ai-ag-act').last();
+  await blurCard.getByRole('button', { name: 'Détails' }).click();
+  const blurText = (await blurCard.locator('.ai-ag-act__detail').innerText()).replace(/[\s\u00a0]+/g, ' ');
+  const blurLab = (await blurCard.locator('.ai-ag-act__lab').innerText()).replace(/\s+/g, ' ');
+  ok(
+    (s1().blurs || []).length === nBlurs + 1 &&
+      added.x === 0.6 &&
+      added.w === 0.3 &&
+      added.intensity === 12 &&
+      blurLab.startsWith('Étape 1') &&
+      blurLab.includes('Zones floutées ajoutées') &&
+      blurText.includes('Zones floutées') &&
+      blurText.includes(nBlurs ? `${nBlurs + 1} zones` : '1 zone'),
+    `zone floutée ajoutée à l’étape 1 (« ${blurLab} » ; « ${blurText} »)`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-flou${sfx}.png` });
   ok((await selName()) === sel, `même étape sélectionnée (${await selName()})`);
   const axe = await new AxeBuilder({ page }).include('[data-tool-panel="assistant"]').analyze();
   ok(axe.violations.length === 0, `axe, panneau (${axe.violations.map((v) => v.id).join(', ')})`);
@@ -209,9 +238,9 @@ const stateOf = () => {
   await page.locator('#ed-tool-menu').getByRole('button', { name: 'Tout annuler' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.waitFor();
-  ok((await dialog.innerText()).includes('4 modifications'), 'fenêtre : 4 modifications annoncées');
+  ok((await dialog.innerText()).includes('5 modifications'), 'fenêtre : 5 modifications annoncées');
   await dialog.getByRole('button', { name: 'Tout annuler' }).click();
-  await page.waitForFunction(() => document.querySelectorAll('.ai-ag-st.is-cancelled').length >= 4, null, {
+  await page.waitForFunction(() => document.querySelectorAll('.ai-ag-st.is-cancelled').length >= 5, null, {
     timeout: 8000,
   });
   await sleep(500);
@@ -220,8 +249,9 @@ const stateOf = () => {
       JSON.stringify(s1().options ?? {}) === before.options &&
       h1().x === before.box[0] &&
       h1().y === before.box[1] &&
-      h1().action.type === 'next',
-    'Tout annuler : zoom, cadre, place de la bulle et action reviennent comme avant',
+      h1().action.type === 'next' &&
+      JSON.stringify(s1().blurs ?? []) === before.blurs,
+    'Tout annuler : zoom, cadre, place de la bulle, action et flous reviennent comme avant',
   );
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
