@@ -3061,10 +3061,21 @@ async function install(page, state = seed()) {
               visitors: [],
             },
           );
+        // Lot 3 (L19 §1) : appels gardés ; `surveysFn` / `choicesFn` répondent selon les filtres reçus
         case 'survey_results':
-          return json(route, 200, (state.surveys || {})[a.p_demo] || []);
+          (state.surveyCalls ||= []).push(a);
+          return json(
+            route,
+            200,
+            (state.surveysFn ? state.surveysFn(a) : state.surveys || {})[a.p_demo] || [],
+          );
         case 'choice_results':
-          return json(route, 200, (state.choices || {})[a.p_demo] || []);
+          (state.choiceCalls ||= []).push(a);
+          return json(
+            route,
+            200,
+            (state.choicesFn ? state.choicesFn(a) : state.choices || {})[a.p_demo] || [],
+          );
         case 'survey_texts':
           return json(route, 200, state.surveyTexts || []);
         case 'segment_count': {

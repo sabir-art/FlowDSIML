@@ -288,6 +288,9 @@ jobs:
       - name: Analytics L48-D (onglets, widgets, onglet Démos)
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/l48d-analytics.e2e.cjs
+      - name: 'Analytics : filtres sur Sondages et Segments (L19 §1)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/analytics-filtres-sondages.e2e.cjs && THEME=dark node e2e/analytics-filtres-sondages.e2e.cjs
       - name: Intégrations L48-F (liste, connectées, demande à la DSI, page Webhooks)
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/l48f-integrations.e2e.cjs

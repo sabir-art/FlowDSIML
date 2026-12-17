@@ -3198,6 +3198,7 @@
     }
   },
   "analytics": {
+    "clearFilters": "Retirer les filtres",
     "title": "Analytics",
     "workspaceTitle": "Analytics de l’espace",
     "views": "Vues",
@@ -3356,6 +3357,8 @@
         "visitors_one": "{{count}} visiteur",
         "visitors_other": "{{count}} visiteurs",
         "after": "Complétion après le choix : {{values}}.",
+        "emptyFilteredTitle": "Aucune réponse avec ces filtres",
+        "emptyFiltered": "Les filtres choisis ne retiennent aucune réponse sur la période. Retirez-les pour voir toutes les réponses.",
         "emptyTitle": "Aucun sondage ni test pour l’instant"
       },
       "seg": {
@@ -3367,6 +3370,7 @@
         "saveAs": "Enregistrer comme segment",
         "segmentsLine": "Segments :",
         "tooSmall": "Moins de 5 visiteurs : seuls les chiffres agrégés s’affichent.",
+        "emptyFiltered": "Aucun visiteur ne correspond avec la source choisie en haut de la page.",
         "new": "Nouveau segment",
         "name": "Nom du segment",
         "match": "Combinaison des conditions",

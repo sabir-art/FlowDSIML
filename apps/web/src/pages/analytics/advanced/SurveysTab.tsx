@@ -46,6 +46,8 @@ export function SurveysTab({
   demos,
   days,
   source,
+  segment,
+  onClearFilters,
   canEdit,
 }: {
   demo: string;
@@ -53,6 +55,10 @@ export function SurveysTab({
   days: number;
   /** Filtre « Source » du haut de la page (vide : toutes les sources). */
   source: Source | '';
+  /** Lot 3 : filtre « Ajouter un filtre » (segment enregistré ou conditions), null sans filtre. */
+  segment: object | null;
+  /** Retire la source et les puces de filtre (état vide filtré). */
+  onClearFilters: () => void;
   canEdit: boolean;
 }) {
   const { t } = useTranslation();
@@ -66,15 +72,19 @@ export function SurveysTab({
   } | null>(null);
   const [texts, setTexts] = useState<SurveyQuestion | null>(null);
 
+  const segKey = JSON.stringify(segment);
+  const isFiltered = !!source || !!segment;
   useEffect(() => {
     if (!target) return;
     setRes(null);
     const from = new Date(Date.now() - days * 86400_000).toISOString();
     // p_source toujours passé (null : toutes les sources) : il désigne la signature filtrée de la base
     const range = { p_demo: target, p_source: source || null, p_from: from, p_to: new Date().toISOString() };
+    // Lot 3 : p_segment seulement avec un filtre (la signature sans p_segment reste celle de toujours)
+    const filtered = segment ? { ...range, p_segment: segment as never } : range;
     void Promise.all([
-      surveyResults(range),
-      choiceResults(range),
+      surveyResults(filtered),
+      choiceResults(filtered),
       abTestsOf(target, from),
       stepPositions(target),
     ]).then(async ([q, c, a, s]) => {
@@ -89,7 +99,8 @@ export function SurveysTab({
         ),
       });
     });
-  }, [target, days, source]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, days, source, segKey]);
 
   if (!target) return <div className="card empty">{t('analytics.adv.tests.empty')}</div>;
   const picker = !demo && (
@@ -120,14 +131,28 @@ export function SurveysTab({
   return (
     <div className="l19">
       {picker}
-      {empty && (
-        <Empty
-          live
-          icon={<ListChecks />}
-          title={t('analytics.adv.tests.emptyTitle')}
-          body={t('analytics.adv.tests.empty')}
-        />
-      )}
+      {empty &&
+        (isFiltered ? (
+          // Lot 3 (EMPTY-01) : vide à cause des filtres, une action pour les retirer
+          <Empty
+            live
+            icon={<ListChecks />}
+            title={t('analytics.adv.tests.emptyFilteredTitle')}
+            body={t('analytics.adv.tests.emptyFiltered')}
+            action={
+              <button type="button" className="btn btn-secondary" onClick={onClearFilters}>
+                {t('analytics.clearFilters')}
+              </button>
+            }
+          />
+        ) : (
+          <Empty
+            live
+            icon={<ListChecks />}
+            title={t('analytics.adv.tests.emptyTitle')}
+            body={t('analytics.adv.tests.empty')}
+          />
+        ))}
       <div className="l19-grid">
         {res.ab.map((x) => (
           <AbCard key={x.id} ab={x} step={stepNo(x.step_id)} demo={target} />
