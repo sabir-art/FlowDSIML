@@ -74,10 +74,10 @@ Deno.test('recette UX : pied « cet espace » sans invitant nommé, « cette per
   );
   assertStringIncludes(
     renderInvitation({ ...base, inviter: null, lang: 'en' }).text,
-    'If you do not know this workspace,',
+    'If you don’t know this workspace,',
   );
   assertStringIncludes(flat(renderInvitation(base).text), 'Si vous ne connaissez pas cette personne,');
-  assertStringIncludes(renderInvitation({ ...base, lang: 'en' }).text, 'If you do not know this person,');
+  assertStringIncludes(renderInvitation({ ...base, lang: 'en' }).text, 'If you don’t know this person,');
 });
 
 Deno.test('logo image sur son pavé blanc (README des e-mails), aucune autre image', () => {
