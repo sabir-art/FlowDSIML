@@ -28,3 +28,11 @@ Quand l'agent refuse de supprimer une variable utilisée, la ligne de la carte d
 ## Captures
 
 `agent-c-image(-sombre).png`, `agent-c-formulaire(-sombre).png`, `agent-c-variable(-sombre).png`, `agent-c-variable-supprimee(-sombre).png`.
+
+## Suite · c7fc4bc3 (dev, 18/12)
+
+- **P2, levé.** Une ligne échouée garde l'infinitif, ou son texte « non … » quand il existe : « Échouée · Supprimer la variable ». Le dev a vérifié tous les outils. Le nom de la variable n'apparaît pas, parce qu'un refus avant calcul n'a pas d'aperçu : c'est accepté, le texte du refus juste dessous suffit.
+- **P3, levé.** « … Rapports et 2 autres ».
+- **« À rebrancher sur l’étape n » : accepté sans e2e.** Brancher un autre formulaire ferme l'assistant et efface la conversation, donc « Annuler » n'existe plus. Le cas est presque inatteignable, et le dev garde le code par prudence.
+
+Je n'ai pas relancé l'e2e : le commit n'était pas encore poussé. Le dev annonce 23/23 en clair et en sombre.
