@@ -36,6 +36,10 @@ describe('fichiers joints : type lu sur le contenu (§1)', () => {
     expect(looksLikeMarkup('\uFEFF<?xml version="1.0"?>')).toBe(true);
     expect(looksLikeMarkup('Un texte < 3 lignes')).toBe(false);
   });
+  it('images reconnues puis refusées pour cette mise en ligne (décision du 17/12)', () => {
+    expect(inspect('capture.png', 12, PNG)).toEqual({ kind: 'png', refusal: 'image' });
+    expect(inspect('photo.jpg', 4, new Uint8Array([0xff, 0xd8, 0xff, 0xe0])).refusal).toBe('image');
+  });
   it('accepte TXT, MD et CSV en UTF-8, refuse un binaire nommé .txt', () => {
     expect(inspect('notes.md', 10, bytes('# Titre\nTexte'))).toEqual({ kind: 'md' });
     expect(inspect('a.csv', 10, bytes('a;b\n1;2'))).toEqual({ kind: 'csv' });

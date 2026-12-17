@@ -13,13 +13,17 @@ export const PDF_PAGES_MAX = 30;
 export const TEXT_CHARS_MAX = 100_000;
 export const CSV_LINES_MAX = 5_000;
 export const IMAGE_SIDE_MAX = 8_000;
-/** Types proposés par le sélecteur de fichiers (ni SVG, ni HTML, ni documents bureautiques). */
-export const ACCEPT =
-  'image/png,image/jpeg,image/webp,application/pdf,text/plain,text/markdown,text/csv,.txt,.md,.csv';
+/**
+ * Types proposés par le sélecteur de fichiers (ni SVG, ni HTML, ni documents bureautiques). Décision du chef du 17/12
+ * (voie c) : pas d'image pour cette mise en ligne, faute de détection des données personnelles sur une image (§3).
+ */
+export const ACCEPT = 'application/pdf,text/plain,text/markdown,text/csv,.txt,.md,.csv';
 
 export type FileKind = 'png' | 'jpeg' | 'webp' | 'pdf' | 'txt' | 'md' | 'csv';
 /** Raisons de refus, une par ligne du tableau du §5. */
-export type Refusal = 'type' | 'size' | 'count' | 'long' | 'big' | 'password' | 'broken' | 'off' | 'network';
+/** `image` : PNG, JPEG ou WebP, refusés pour cette mise en ligne (décision du 17/12, voie c). */
+export type Refusal =
+  'type' | 'image' | 'size' | 'count' | 'long' | 'big' | 'password' | 'broken' | 'off' | 'network';
 
 // ===== Type lu sur le contenu =====
 const startsWith = (b: Uint8Array, sig: number[], at = 0) => sig.every((x, i) => b[at + i] === x);
@@ -86,7 +90,8 @@ export function inspect(name: string, size: number, bytes: Uint8Array): Inspecte
     if (f.pages > PDF_PAGES_MAX) return { kind: 'pdf', refusal: 'long', pages: f.pages };
     return { kind: 'pdf', pages: f.pages };
   }
-  if (bin) return { kind: bin };
+  // Images : reconnues, puis refusées (décision du 17/12) ; le refus ne lit rien de plus
+  if (bin) return { kind: bin, refusal: 'image' };
   const ext = textExt(name);
   if (!ext) return { refusal: 'type' };
   const text = decodeText(bytes);

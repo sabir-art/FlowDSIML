@@ -9,6 +9,7 @@
 //    démo sont effacés (§4.4).
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { check, safeName, textContent, type Redact } from '../_shared/ai/attachments.ts';
+import { pdfText } from '../_shared/ai/attachmentsPdf.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Fichiers gardés en même temps par une personne pour une démo (3 par message, quelques messages). */
@@ -78,11 +79,24 @@ export async function fileRoute(req: Request, ctx: FileRouteCtx): Promise<Respon
   if (!name) return json(400, { error: 'BAD_REQUEST' });
   // Taille d'abord : un fichier de plus de 10 Mo n'est pas lu
   if (file.size > 10 * 1024 * 1024) return json(422, { error: 'FILE_REFUSED', reason: 'size' });
-  const c = check(name, new Uint8Array(await file.arrayBuffer()));
-  if (c.refusal) return json(422, { error: 'FILE_REFUSED', reason: c.refusal });
-  // PDF et images : texte extrait et image ré-encodée viennent avec la livraison suivante (§1) ; refus d'ici là
-  if (c.text === undefined || !c.kind) return json(422, { error: 'FILE_REFUSED', reason: 'broken' });
-  const { content, masked } = textContent(c.kind, c.text, ctx.redact);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const c = check(name, bytes);
+  if (c.refusal || !c.kind) return json(422, { error: 'FILE_REFUSED', reason: c.refusal ?? 'type' });
+  // PDF : le texte extrait côté serveur, page par page (§1), puis masqué comme un texte
+  let text = c.text;
+  let pages = c.pages ?? null;
+  if (c.kind === 'pdf') {
+    const p = await pdfText(bytes);
+    if ('refusal' in p) return json(422, { error: 'FILE_REFUSED', reason: p.refusal });
+    text = p.text;
+    pages = p.pages;
+  }
+  // Images : refusées pour cette mise en ligne (décision du chef du 17/12, voie c) : aucune détection des données
+  // personnelles sur une image (§3). Le retrait des métadonnées est prêt (attachmentsImage.ts) mais pas branché.
+  if (c.kind === 'png' || c.kind === 'jpeg' || c.kind === 'webp')
+    return json(422, { error: 'FILE_REFUSED', reason: 'image' });
+  if (text === undefined) return json(422, { error: 'FILE_REFUSED', reason: 'broken' });
+  const { content, masked } = textContent(c.kind, text, ctx.redact);
 
   // Ménage des fichiers expirés, puis plafond des fichiers gardés
   await admin.rpc('agent_files_purge');
@@ -101,7 +115,7 @@ export async function fileRoute(req: Request, ctx: FileRouteCtx): Promise<Respon
       name,
       kind: c.kind,
       size: file.size,
-      pages: c.pages ?? null,
+      pages,
       masked,
       content,
     })
@@ -110,5 +124,5 @@ export async function fileRoute(req: Request, ctx: FileRouteCtx): Promise<Respon
   if (ins.error || !ins.data) return json(500, { error: 'SERVER' });
   // Journal d'usage : le type et la taille seulement, jamais le nom ni le contenu (§4.4)
   console.log(`agent-file: ${c.kind} ${file.size}`);
-  return json(200, { id: ins.data.id, kind: c.kind, pages: c.pages ?? null, masked });
+  return json(200, { id: ins.data.id, kind: c.kind, pages, masked });
 }

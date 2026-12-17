@@ -3182,3 +3182,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   ré-encodée viennent dans la 3e livraison. Les livraisons 2 et 3 sont à intégrer ensemble.
 - Types de la base : `agent_files` et `agent_files_purge` ajoutés à `database.ts` au format de `supabase gen types`,
   comme les lots précédents, à régénérer dès qu'une pile locale est disponible.
+
+## 17/12 · AGENT-01 §4.1, partie (c) « Joindre un fichier », 3e livraison (PDF ; images refusées)
+
+- PDF : texte extrait côté serveur par pdf.js en version serveur (`npm:unpdf@0.12.1`, déjà la bibliothèque de
+  référence pour lire un PDF sans navigateur ; aucun script exécuté, `isEvalSupported: false`), page par page
+  (« --- Page 2 --- »), puis masqué comme un texte. PDF protégé, abîmé, de plus de 30 pages ou de plus de
+  100 000 caractères : refus du §5.
+- Images : **décision du chef du 17/12, voie (c)**. Les PNG, JPEG et WebP sont refusés pour cette mise en ligne,
+  dans le navigateur et par le serveur. Aucune brique du projet ne détecte les données personnelles sur une image
+  (il faudrait un OCR) ; pas de nouvelle dépendance ni de fournisseur payant. Le sélecteur ne propose plus d'image ;
+  une image choisie, glissée ou collée reçoit le refus « image ». Textes provisoires, en attente de validation de
+  l'UX : « Les images ne peuvent pas encore être jointes. Joignez un PDF ou un fichier texte (TXT, MD, CSV). », le
+  refus « type » sans la mention des images, et l'aide du menu « PDF ou texte, pour cette conversation ».
+- Retrait des métadonnées d'une image prêt mais non branché (`_shared/ai/attachmentsImage.ts`, testé) : sans
+  dépendance, les blocs EXIF, GPS, XMP, ICC, commentaires et textes sont retirés du PNG, du JPEG et du WebP ; les
+  pixels ne changent pas. Le floutage des données personnelles reste à faire le jour où une détection existe.

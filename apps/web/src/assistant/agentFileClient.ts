@@ -13,6 +13,7 @@ export type Uploaded =
 
 const REFUSALS: ReadonlySet<string> = new Set([
   'type',
+  'image',
   'size',
   'count',
   'long',
