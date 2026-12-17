@@ -153,14 +153,16 @@ Une variable appartient à l'**espace** : la même `{{company}}` sert à toutes 
 | `apply_variable` (insérer la variable dans un texte de la démo ouverte) | M | Aperçu habituel du texte, avec la variable en puce, jamais en `{{…}}`. |
 | `add_variable` (créer) | M | L'aperçu dit : « Nouvelle variable de l'espace : Entreprise (par défaut : « votre entreprise ») ». Elle est visible dans toutes les démos, mais ne change rien ailleurs tant qu'on ne l'y insère pas. |
 | `set_variable` (libellé ou valeur par défaut) | M si elle n'est utilisée que dans la démo ouverte (ou nulle part) ; **C** si elle est utilisée dans au moins une autre démo | Fenêtre ci-dessous. |
-| `delete_variable` | M si elle n'est utilisée **nulle part** dans l'espace ; **C** dès qu'elle l'est, même dans la seule démo ouverte | Le nombre d'usages se compte sur tout l'espace (AGENT-01 §1.2). Fenêtre ci-dessous. |
+| `delete_variable` | **Toujours C** (révisé le 17/12 : la garde de l'agent impose une C pour toute suppression, et on ne l'assouplit pas) | Le nombre d'usages se compte sur tout l'espace (AGENT-01 §1.2). Fenêtre ci-dessous, réduite si la variable ne sert nulle part. |
 
 | Action | Tuile | Titre | Corps | Bouton |
 | --- | --- | --- | --- | --- |
 | Modifier une variable utilisée ailleurs | `braces` | « Modifier la variable « Entreprise » dans tout l’espace ? » | « Elle est aussi utilisée dans 3 autres démos : Démo CRM, Accueil des agents, Rapports (au-delà de 3 titres : « … et 2 autres »). Le changement s’applique à toutes. » Puis les lignes avant → après, seulement celles qui changent : « Libellé : Entreprise → Structure », « Valeur par défaut : votre entreprise → votre structure ». Puis « Vous pourrez revenir en arrière avec « Annuler » tant que cette conversation est ouverte. » | « Modifier la variable » |
+| Supprimer une variable inutilisée | `trash-2`, danger | « Supprimer la variable « Produit » ? » | « Elle n’est utilisée nulle part. » Puis « Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte. » | « Supprimer la variable », bouton danger |
 | Supprimer une variable utilisée | `trash-2`, danger | « Supprimer la variable « Entreprise » ? » | « Elle est utilisée 7 fois : 4 dans cette démo, 3 dans 2 autres démos (Démo CRM, Rapports). À ces endroits, sa valeur par défaut, « votre entreprise », la remplacera en texte simple. » Puis « Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte. » | « Supprimer la variable », bouton danger |
 
-- Dans les deux cas, le nombre de démos et les titres ne comptent que les démos que la personne peut **lire**. Si d'autres usages se trouvent dans des démos qu'elle ne voit pas, ajouter : « et dans 1 démo que vous ne voyez pas ». On ne donne jamais leurs titres.
+- **En attendant la fenêtre « Modifier une variable utilisée ailleurs »**, `set_variable` refuse dans ce cas, avec la carte « Refus poli » (§5 d'AGENT-01) : « Cette variable sert aussi dans d’autres démos : je ne la modifie pas d’ici pour l’instant. Changez-la dans Paramètres › Variables. » Le lien mène à `/settings/variables`, comme « Gérer les variables de l’espace ». Ce refus disparaît quand la fenêtre C arrive.
+- Dans tous les cas, le nombre de démos et les titres ne comptent que les démos que la personne peut **lire**. Si d'autres usages se trouvent dans des démos qu'elle ne voit pas, ajouter : « et dans 1 démo que vous ne voyez pas ». On ne donne jamais leurs titres.
 - Après la suppression, aucun `{{company}}` ne doit rester visible : la valeur par défaut prend la place de la variable.
 - Une démo déjà publiée garde la version publiée jusqu'à sa prochaine publication. Ce n'est pas dit dans la fenêtre, pour rester court ; l'aide « Variables » de l'app l'explique.
 
