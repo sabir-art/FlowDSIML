@@ -60,23 +60,21 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     const voice = page.locator('[data-tool-panel="voice"] .voice-sec');
     await voice.waitFor();
     ok((await voice.count()) === 1, 'n° 10 : section Voix off dans le panneau Voix off');
-    // L62 §6 : voix en place = carte (durée, écoute), source toujours visible, « Supprimer » dans le menu ⋯
+    // L62 §6 : voix en place = carte (durée, écoute), source toujours visible ; r092 : « Retirer la voix » dans la carte
     const card = voice.locator('.vo-card');
-    const more = card.getByRole('button', { name: 'Plus d’actions sur la voix' });
+    const more = card.getByRole('button', { name: 'Retirer la voix' });
     ok(
       (await card.count()) === 1 &&
         /\d+:\d{2}/.test(await card.locator('.vo-time').innerText()) &&
         (await card.getByRole('button', { name: /^Écouter/ }).count()) === 1 &&
         (await voice.getByRole('tablist', { name: 'Source de la voix' }).count()) === 1 &&
         (await more.count()) === 1,
-      'L62 §6 : carte de la voix (durée, Écouter, menu ⋯), source de la voix toujours visible',
+      'L62 §6 : carte de la voix (durée, Écouter, « Retirer la voix »), source de la voix toujours visible',
     );
-    await more.click();
     ok(
-      (await page.getByRole('menuitem', { name: 'Supprimer la voix off' }).count()) === 1,
-      'Lead UX §6.4 : « Supprimer la voix off » dans le menu',
+      (await card.getByRole('button', { name: 'Télécharger la voix' }).count()) === 1,
+      'r092 : « Télécharger la voix » dans la carte',
     );
-    await page.keyboard.press('Escape');
     await voice.getByRole('button', { name: 'Étape suivante' }).click();
     await page.waitForTimeout(300);
     ok(

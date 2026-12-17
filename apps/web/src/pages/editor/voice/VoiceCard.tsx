@@ -1,6 +1,5 @@
-import { Download, Ellipsis, Mic, Sparkles, Trash2, Upload } from 'lucide-react';
+import { Download, Mic, Sparkles, Trash2, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Menu } from '../../../components/Menu';
 import { AudioLine } from './AudioLine';
 
 type CardProps = {
@@ -13,7 +12,10 @@ type CardProps = {
   durationMs: number;
 };
 
-/** Carte « Voix en place » (INSPECTOR-01 v1.1, planche) : icône de la source, « Voix en place · Antoine », ⋯, lecteur. */
+/**
+ * Carte « Voix en place » (INSPECTOR-01 v1.1 ; r092) : icône de la source, « Voix en place · Antoine », Télécharger et
+ * Retirer la voix, lecteur. Pleine largeur du panneau.
+ */
 export function VoiceCard({
   kind,
   who,
@@ -32,7 +34,7 @@ export function VoiceCard({
   const { t } = useTranslation();
   return (
     <div className="vo-card">
-      {/* INSPECTOR-01 v1.1 (planche) : ligne de 24 px, icône de la source, « Voix en place · Antoine », ⋯ */}
+      {/* INSPECTOR-01 v1.1 (planche) : ligne de l'en-tête, icône de la source, « Voix en place · Antoine », actions */}
       <div className="vo-card__head">
         <span className="vo-card__icon" aria-hidden="true">
           {kind === 'imported' ? <Upload /> : kind === 'recorded' ? <Mic /> : <Sparkles />}
@@ -41,21 +43,28 @@ export function VoiceCard({
           <b>{t('editor.voice.inPlace')}</b>
           <span className="muted"> · {who}</span>
         </span>
+        {/* r092 : les actions sur la voix sont sur la voix, visibles en un clic (plus de menu ⋯) */}
         {!readOnly && (
-          <Menu
-            label={t('editor.voice.more')}
-            icon={<Ellipsis />}
-            items={[
-              { label: t('editor.voice.download'), icon: <Download />, onSelect: onDownload },
-              'separator',
-              {
-                label: t('editor.voice.removeLabel'),
-                icon: <Trash2 />,
-                danger: true,
-                onSelect: onRemove,
-              },
-            ]}
-          />
+          <span className="vo-card__acts">
+            <button
+              type="button"
+              className="fd-btn fd-btn--ghost fd-btn--icon vo-card__act"
+              aria-label={t('editor.voice.downloadVoice')}
+              data-tip={t('editor.voice.downloadVoice')}
+              onClick={onDownload}
+            >
+              <Download aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="fd-btn fd-btn--ghost fd-btn--icon vo-card__act vo-card__act--danger"
+              aria-label={t('editor.voice.removeVoice')}
+              data-tip={t('editor.voice.removeVoice')}
+              onClick={onRemove}
+            >
+              <Trash2 aria-hidden="true" />
+            </button>
+          </span>
         )}
       </div>
       <AudioLine

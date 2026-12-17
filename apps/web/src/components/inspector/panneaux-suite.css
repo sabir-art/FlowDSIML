@@ -55,6 +55,14 @@
   border-radius: var(--fd-radius-surface);
   background: var(--fd-insp-fill);
 }
+/* r092 (planche r092-voix) : « Voix en place » sur toute la largeur du panneau, de filet à filet (celui de sa
+   section au-dessus, celui de la section suivante dessous : la marge négative du bas annule l'écart de 12 px) */
+:root .mk .ed-tool .vo-card-sec > .vo-card {
+  margin: -12px -16px -12px;
+  padding: 12px 16px;
+  border-radius: 0;
+  background: var(--fd-color-surface-sunken);
+}
 :root .mk .ed-tool .vo-card__icon svg {
   width: 14px;
   height: 14px;
