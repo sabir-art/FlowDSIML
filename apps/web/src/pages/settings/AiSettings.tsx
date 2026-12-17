@@ -169,7 +169,7 @@ export function AiSettings() {
                   <label key={f} className="stg-opt">
                     <input
                       type="checkbox"
-                      checked={local[f] ?? status.features[f]}
+                      checked={local[f] ?? status.features[f] ?? false}
                       disabled={!manage || busy}
                       onChange={(e) => {
                         setLocal((l) => ({ ...l, [f]: e.target.checked }));
@@ -214,7 +214,7 @@ export function AiSettings() {
                   <label className="stg-opt">
                     <input
                       type="checkbox"
-                      checked={local[f] ?? status.features[f]}
+                      checked={local[f] ?? status.features[f] ?? false}
                       disabled={!manage || busy}
                       onChange={(e) => {
                         if (e.target.checked) return setAskingAudio(f as 'voice' | 'captions');

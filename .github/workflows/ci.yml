@@ -579,6 +579,9 @@ jobs:
       - name: 'Assistant : commandes « / » du composeur (AGENT-01 §4.2 b)'
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/assistant-commandes.e2e.cjs
+      - name: 'Assistant : joindre un fichier, contrôles du navigateur et réglage d’espace (AGENT-01 §4.1 c)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && node e2e/assistant-fichiers.e2e.cjs
       - name: 'Transcription de la voix : variables en pastille (r091)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/voix-transcription-variables.e2e.cjs

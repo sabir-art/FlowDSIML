@@ -1,4 +1,5 @@
-import { AtSign, Check, ListChecks, Plus, Slash, X } from 'lucide-react';
+import { AtSign, Check, ListChecks, Paperclip, Plus, Slash, X } from 'lucide-react';
+import { ACCEPT } from './attachFiles';
 import { COMMANDS, CommandLine, type Command } from './SlashCommands';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -9,7 +10,8 @@ import { getPortal } from '../lib/floating';
  * AGENT-01 §4.1, partie (a) (planche agent-01-hd, « + Ajouter du contexte ») : bouton « + » du composeur, son menu
  * (« Mentionner une étape », « Mode Plan ») et le menu des étapes, ouvert aussi par « @ » dans le champ. Les étapes
  * mentionnées et le Mode Plan s'affichent en puces au-dessus du champ (ContextChips), chacune avec sa croix.
- * « Commandes » (b, SlashCommands.tsx) ; « Joindre un fichier » (c) viendra dans ce même menu.
+ * « Commandes » (b, SlashCommands.tsx) ; « Joindre un fichier » (c, spec agent-01-fichier-joint §4.1) ouvre le
+ * sélecteur de fichiers du système, ou reste grisé quand le réglage d'espace est coupé.
  */
 export type ContextMenuState = null | 'root' | 'steps' | 'commands';
 export interface MentionStep {
@@ -25,6 +27,7 @@ export function ContextMenu({
   onPlan,
   onMention,
   onCommand,
+  files,
   focusField,
   disabled,
 }: {
@@ -36,6 +39,8 @@ export function ContextMenu({
   onMention: (n: number) => void;
   /** Partie (b) : commande choisie dans « + » › « Commandes ». */
   onCommand: (c: Command) => void;
+  /** Partie (c) : fichiers choisis ; `enabled` faux, l'entrée reste visible, grisée, avec sa raison. */
+  files: { enabled: boolean; onFiles: (f: File[]) => void };
   /** Rend le focus au champ du composeur. */
   focusField: () => void;
   disabled?: boolean;
@@ -43,6 +48,7 @@ export function ContextMenu({
   const { t } = useTranslation();
   const btn = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const [pos, setPos] = useState<{ left: number; bottom: number } | null>(null);
   const close = (focus: 'button' | 'field' | false) => {
     setOpen(null);
@@ -117,6 +123,19 @@ export function ContextMenu({
       >
         <Plus aria-hidden="true" />
       </button>
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        accept={ACCEPT}
+        hidden
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => {
+          files.onFiles([...(e.target.files ?? [])]);
+          e.target.value = '';
+        }}
+      />
       {open &&
         createPortal(
           <div
@@ -158,6 +177,26 @@ export function ContextMenu({
                   <span className="aim-tx">
                     <b>{t('agent.cmd.menu')}</b>
                     <small>{t('agent.cmd.hint')}</small>
+                  </span>
+                </div>
+                <div
+                  role="menuitem"
+                  className={`aim-item${files.enabled ? '' : ' is-off'}`}
+                  aria-disabled={!files.enabled || undefined}
+                  title={files.enabled ? undefined : t('agent.file.off')}
+                  {...act(() => {
+                    if (!files.enabled) return;
+                    // Le sélecteur s'ouvre dans le geste de la personne, avant la fermeture du menu
+                    picker.current?.click();
+                    close('field');
+                  })}
+                >
+                  <span className="aim-tile" aria-hidden="true">
+                    <Paperclip />
+                  </span>
+                  <span className="aim-tx">
+                    <b>{t('agent.file.attach')}</b>
+                    <small>{files.enabled ? t('agent.file.attachHint') : t('agent.file.off')}</small>
                   </span>
                 </div>
                 <div

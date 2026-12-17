@@ -125,3 +125,123 @@
 .ai-ctx-slash {
   font: 600 13px var(--fd-font-sans);
 }
+
+/* ---- Fichiers joints (§4.1 c, spec agent-01-fichier-joint §4.2) : une puce par fichier, au-dessus du champ ---- */
+.ai-ctx-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px 0;
+  list-style: none;
+}
+.ai-ctx-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(240px, 100%);
+  min-height: 32px;
+  padding: 3px 3px 3px 8px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-surface);
+  font-size: 12px;
+  color: var(--fd-color-text);
+}
+.ai-ctx-file:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+.ai-ctx-file__ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-text-muted);
+}
+.ai-ctx-file.is-checking .ai-ctx-file__ic {
+  animation: ai-ctx-spin var(--fd-motion-duration-spin) linear infinite;
+}
+.ai-ctx-file__tx {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.ai-ctx-file__row {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.ai-ctx-file__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ai-ctx-file__meta {
+  flex: none;
+  color: var(--fd-color-text-muted);
+}
+/* Refusé : bordure et icône en danger, raison sur une 2e ligne en 12 px */
+.ai-ctx-file.is-refused {
+  border-color: var(--fd-color-danger);
+}
+.ai-ctx-file.is-refused .ai-ctx-file__ic {
+  color: var(--fd-color-danger);
+}
+.ai-ctx-file__why {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fd-color-danger);
+}
+/* Croix de 24 px */
+.ai-ctx-file__x {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-tag);
+  background: transparent;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.ai-ctx-file__x svg {
+  width: 14px;
+  height: 14px;
+}
+.ai-ctx-file__x:hover {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+}
+.ai-ctx-file__x:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+@keyframes ai-ctx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-ctx-file.is-checking .ai-ctx-file__ic {
+    animation: none;
+  }
+}
+
+/* Fichier glissé sur le panneau : cadre pointillé primaire autour du composeur */
+.ai-ctx-drop {
+  outline: 2px dashed var(--fd-color-primary);
+  outline-offset: 2px;
+}
+.ai-ctx-dropmsg,
+.ai-ctx-filesoff {
+  margin: 0;
+  padding: 8px 10px 0;
+  font-size: 12px;
+  color: var(--fd-color-primary);
+}
+.ai-ctx-filesoff {
+  color: var(--fd-color-text-muted);
+}

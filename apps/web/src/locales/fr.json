@@ -5736,6 +5736,7 @@
       "dataset": "Jeu de données fictif",
       "chart": "Graphique",
       "assistant": "Assistant de l’éditeur",
+      "agentFiles": "Fichiers joints à l’Assistant",
       "voice": "Voix de synthèse",
       "captions": "Sous-titres automatiques"
     },
@@ -7412,6 +7413,26 @@
       "results_one": "{{count}} étape",
       "results_other": "{{count}} étapes",
       "results_zero": "Aucune étape"
+    },
+    "file": {
+      "attach": "Joindre un fichier",
+      "attachHint": "Image, PDF ou texte, pour cette conversation",
+      "off": "Les fichiers joints sont désactivés pour cet espace.",
+      "drop": "Déposez le fichier pour le joindre",
+      "list": "Fichiers joints",
+      "checking": "Vérification…",
+      "remove": "Retirer « {{name}} »",
+      "refused": {
+        "type": "Ce type de fichier n’est pas accepté. Joignez une image (PNG, JPEG, WebP), un PDF ou un fichier texte (TXT, MD, CSV).",
+        "size": "Ce fichier dépasse 10 Mo. Réduisez-le ou joignez un extrait.",
+        "count": "3 fichiers et 20 Mo au plus par message. Retirez-en un pour en joindre un autre.",
+        "long": "Ce document est trop long pour l’Assistant. Joignez seulement les pages utiles.",
+        "big": "Cette image est trop grande. Réduisez-la à 8 000 px de côté au plus.",
+        "password": "Ce PDF est protégé par un mot de passe : il ne peut pas être lu. Joignez une version sans mot de passe.",
+        "broken": "Ce fichier n’a pas pu être lu. Il est peut-être abîmé.",
+        "off": "Les fichiers joints sont désactivés pour cet espace.",
+        "network": "Le fichier n’a pas pu être envoyé. Vérifiez la connexion, puis réessayez."
+      }
     },
     "announce": {
       "start": "L’assistant répond…",
