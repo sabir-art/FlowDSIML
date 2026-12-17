@@ -519,6 +519,9 @@ jobs:
       - name: 'Centre de formation : accueil, filtres, cartes, page d’une formation'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/center.e2e.cjs
+      - name: 'Centre de formation : sections Collection et Automatique sur la page publique (F4 §3)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/centre-sections.e2e.cjs
       - name: 'Parcours de formation dans le lecteur'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/parcours.e2e.cjs
