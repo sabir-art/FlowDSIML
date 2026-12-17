@@ -45,7 +45,7 @@ Ce document complète AGENT-01 §4.1 (menu « + »), §2.4 (contenu traité comm
   - menu « + », puis « Joindre un fichier » (icône `paperclip`), qui ouvre le sélecteur de fichiers du système avec les types du §1 ;
   - glisser un fichier sur le panneau : un cadre pointillé primaire entoure le composeur, avec « Déposez le fichier pour le joindre » ;
   - coller une image dans le champ.
-- **Réglage d'espace « Fichiers joints à l'Assistant »** (Console › Modèles IA) : **décision du chef du 16/12**, il est présent dès la première version, activé par défaut et modifiable par un administrateur. C'est le même principe que le réglage « Captures HTML » de l'espace. Quand il est coupé, ou que l'IA est coupée, l'entrée du menu reste visible, grisée, avec l'infobulle « Les fichiers joints sont désactivés pour cet espace. » Glisser un fichier sur le panneau ou coller une image ne joint alors rien et affiche le même texte.
+- **Réglage d'espace « Fichiers joints à l'Assistant »** (**Paramètres › Assistance IA** de l'espace, avec les autres fonctions IA ; décision du 17/12 : la Console règle les fournisseurs pour tous les espaces, ce réglage appartient à l'administrateur de chaque espace) : **décision du chef du 16/12**, il est présent dès la première version, activé par défaut et modifiable par un administrateur. C'est le même principe que le réglage « Captures HTML » de l'espace. Quand il est coupé, ou que l'IA est coupée, l'entrée du menu reste visible, grisée, avec l'infobulle « Les fichiers joints sont désactivés pour cet espace. » Glisser un fichier sur le panneau ou coller une image ne joint alors rien et affiche le même texte.
 
 ### 4.2 Puce au-dessus du champ
 
@@ -55,7 +55,7 @@ Une puce par fichier, au-dessus du champ, sur une ligne qui passe à la ligne au
 | --- | --- |
 | Vérification | `loader-circle` animé (fixe en mouvement réduit), le nom, « Vérification… ». Envoyer reste possible ; le message part quand la vérification est finie. |
 | Prêt | L'icône du type (`image`, `file-text`, `file-spreadsheet`), le nom coupé au milieu (« offre-…-2026.pdf »), la taille (« 2,4 Mo ») ; si des données ont été masquées, « · 3 masquées » en atténué. Une croix 24 px « Retirer « offre-2026.pdf » ». |
-| Refusé | Bordure et icône `circle-alert` en danger, le nom, puis la raison sur une 2e ligne en 12 px (§5). La croix retire la puce. **Envoyer reste possible** : le message part sans ce fichier, et la puce refusée disparaît. |
+| Refusé | Bordure et icône `circle-alert` en danger, le nom, puis la raison sur une 2e ligne en 12 px (§5), **en couleur de texte** (`--fd-color-text`), pas en danger : la bordure et l'icône portent l'alerte, le texte doit rester lisible. La puce refusée prend **toute la largeur du champ** (pas de limite à 240 px), pour que la raison tienne sur 2 lignes. La croix retire la puce. **Envoyer reste possible** : le message part sans ce fichier, et la puce refusée disparaît. |
 
 - La puce est un élément de liste (`role="list"`). La croix est atteignable au Tab, et Suppr sur la puce la retire.
 - Après l'envoi, le fichier apparaît dans la bulle du message de la personne, comme puce non modifiable (icône, nom, taille).
