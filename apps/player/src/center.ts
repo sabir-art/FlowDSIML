@@ -67,11 +67,67 @@ export interface CenterDemo {
   cover: string | null;
 }
 
+/**
+ * Lot 2 (F4 §3) : section du centre, dans l'ordre de l'admin. Un Parcours renvoie à `paths` ; une Collection
+ * (liste libre, sans ordre de passage ni attestation) ou une Automatique (règle d'étiquettes ou de date) porte ses
+ * modules. Le serveur n'envoie ni section masquée ni section sans module.
+ */
+export type CenterSection =
+  | { id: string; type: 'path'; pathId: string }
+  | {
+      id: string;
+      type: 'collection' | 'auto';
+      title: string;
+      modules: Array<Omit<CenterModule, 'required'> & { tags?: Array<{ name: string; color: string }> }>;
+    };
+
+export type SectionModule = Extract<CenterSection, { modules: unknown }>['modules'][number];
+
+/** Bloc de l'accueil : parcours consécutifs regroupés en une grille, ou section de modules. */
+export type HomeBlock =
+  | { kind: 'paths'; paths: CenterPath[] }
+  | { kind: 'mods'; id: string; type: 'collection' | 'auto'; title: string; modules: SectionModule[] };
+
+/**
+ * Accueil en blocs, dans l'ordre des sections. Sans section Collection ni Automatique (centre d'avant le lot 2),
+ * un seul bloc avec tous les parcours, dans l'ordre de `paths` : la page ne change pas.
+ */
+export function homeBlocks(data: Pick<CenterData, 'paths' | 'sections'>): HomeBlock[] {
+  const secs = data.sections ?? [];
+  if (!secs.some((x) => x.type !== 'path'))
+    return data.paths.length ? [{ kind: 'paths', paths: data.paths }] : [];
+  const byId = new Map(data.paths.map((p) => [p.id, p]));
+  const out: HomeBlock[] = [];
+  for (const x of secs) {
+    if (x.type === 'path') {
+      const p = byId.get(x.pathId);
+      if (!p) continue;
+      const last = out[out.length - 1];
+      if (last?.kind === 'paths') last.paths.push(p);
+      else out.push({ kind: 'paths', paths: [p] });
+    } else if (x.modules.length)
+      out.push({ kind: 'mods', id: x.id, type: x.type, title: x.title, modules: x.modules });
+  }
+  return out;
+}
+
+/** Recherche et étiquette appliquées aux modules d'une section (titre ou étiquettes). */
+export function filterModules(mods: SectionModule[], q: string, tag: string): SectionModule[] {
+  const n = fold(q.trim());
+  return mods.filter(
+    (m) =>
+      (!tag || (m.tags ?? []).some((t) => t.name === tag)) &&
+      (!n || [m.title, ...(m.tags ?? []).map((t) => t.name)].some((s) => fold(s).includes(n))),
+  );
+}
+
 export interface CenterData {
   center: CenterInfo;
   /** hasName : nom connu pour l'attestation (booléen seul ; absent avant la migration 140000). */
   visitor: { firstName: string; hasName?: boolean } | null;
   paths: CenterPath[];
+  /** Lot 2 : sections dans l'ordre (absent avant la migration 20261217170000). */
+  sections?: CenterSection[];
   /** A8 : Demo Center (null pour un centre de formation). */
   demos?: CenterDemo[] | null;
 }

@@ -31,6 +31,10 @@ import {
   type CenterDemo,
   type CenterPath,
   type PathView,
+  type HomeBlock,
+  type SectionModule,
+  homeBlocks,
+  filterModules,
 } from './center';
 import { brandingUrl, mediaPublicUrl } from './config';
 import { fmt, strings, type Dict } from './i18n';
@@ -248,7 +252,7 @@ function Center({
         <DemoHome t={t} data={data} route={route} />
       ) : route.pathId ? (
         <PathPage t={t} data={data} views={views} route={route} token={token} />
-      ) : data.paths.length === 0 ? (
+      ) : homeBlocks(data).length === 0 ? (
         <main class="ctr-in" id="ctr-main">
           <div class="ctr-hero ctr-hero--one">
             <div>
@@ -308,7 +312,21 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
   };
   const shown = filterPaths(data.paths, q, tag);
   const shownViews = views.filter((v) => shown.includes(v.path));
-  const tags = pathTags(data.paths);
+  // Lot 2 (F4 §3) : sections Collection et Automatique, dans l'ordre de l'admin
+  const blocks = homeBlocks(data);
+  const withSections = blocks.some((b) => b.kind === 'mods');
+  const shownBlocks = blocks
+    .map((b) =>
+      b.kind === 'paths'
+        ? { ...b, paths: filterPaths(b.paths, q, tag) }
+        : { ...b, modules: filterModules(b.modules, q, tag) },
+    )
+    .filter((b) => (b.kind === 'paths' ? b.paths.length : b.modules.length) > 0);
+  const shownCount = shownBlocks.reduce(
+    (n, b) => n + (b.kind === 'paths' ? b.paths.length : b.modules.length),
+    0,
+  );
+  const tags = withSections ? sectionTags(data.paths, blocks) : pathTags(data.paths);
   const me = currentPath(views);
   const filtering = !!(q || tag);
   const totalModules = data.paths.reduce((s, p) => s + p.modules.length, 0);
@@ -403,7 +421,19 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
         </div>
       )}
 
-      {filtering ? (
+      {withSections ? (
+        <SectionBlocks
+          c={c}
+          blocks={shownBlocks}
+          count={shownCount}
+          views={views}
+          q={q}
+          tag={tag}
+          slug={route.slug}
+          identified={!!data.visitor}
+          clear={() => (setInput(''), go({ q: '', tag: '' }))}
+        />
+      ) : filtering ? (
         shown.length > 0 && (
           <div class="ctr-res" role="status">
             <span>
@@ -428,7 +458,7 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
         </h2>
       )}
 
-      {shown.length === 0 ? (
+      {withSections ? null : shown.length === 0 ? (
         <div class="ctr-empty" role="status">
           <span class="ic" aria-hidden="true">
             <Search />
@@ -453,6 +483,136 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
         </div>
       )}
     </main>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lot 2 (F4 §3) : accueil en sections (Parcours, Collection, Automatique)
+// ---------------------------------------------------------------------------
+/** Étiquettes des parcours et des modules des sections, par ordre alphabétique. */
+function sectionTags(paths: CenterPath[], blocks: HomeBlock[]) {
+  const m = new Map(pathTags(paths).map((x) => [x.name, x]));
+  for (const b of blocks)
+    if (b.kind === 'mods')
+      for (const x of b.modules) for (const g of x.tags ?? []) if (!m.has(g.name)) m.set(g.name, g);
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
+function SectionBlocks(p: {
+  c: C;
+  blocks: HomeBlock[];
+  count: number;
+  views: PathView[];
+  q: string;
+  tag: string;
+  slug: string;
+  identified: boolean;
+  clear: () => void;
+}) {
+  const { c, q, tag } = p;
+  if (!p.blocks.length)
+    return (
+      <div class="ctr-empty" role="status">
+        <span class="ic" aria-hidden="true">
+          <Search />
+        </span>
+        <h2>{q ? fmt(c, 'noResult', { q }) : fmt(c, 'noResultTag', { tag })}</h2>
+        <p>{c.noResultHelp}</p>
+        <div class="acts">
+          <button class="cta" type="button" onClick={p.clear}>
+            {q ? c.clearSearch : c.clearFilters}
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <>
+      {(q || tag) && (
+        <div class="ctr-res" role="status">
+          <span>
+            <b>{fmt(c, 'resultAny', { count: p.count })}</b>
+            {q && ` ${fmt(c, 'forQuery', { q })}`}
+            {tag && ` ${fmt(c, 'withTag', { tag })}`}
+          </span>
+          <button class="ctr-link" type="button" onClick={p.clear}>
+            {c.clearFilters}
+          </button>
+        </div>
+      )}
+      {p.blocks.map((b, i) => (
+        <section key={b.kind === 'mods' ? b.id : `p${i}`} class="ctr-dsec" aria-labelledby={`csec-${i}`}>
+          <h2 class="ctr-h2" id={`csec-${i}`}>
+            {b.kind === 'paths' ? c.listTitle : b.title}{' '}
+            <small>
+              {b.kind === 'paths'
+                ? fmt(c, 'listCount', {
+                    paths: fmt(c, 'paths', { count: b.paths.length }),
+                    modules: fmt(c, 'modules', { count: b.paths.reduce((n, x) => n + x.modules.length, 0) }),
+                  })
+                : fmt(c, 'modules', { count: b.modules.length })}
+            </small>
+          </h2>
+          <div class="ctr-grid">
+            {b.kind === 'paths'
+              ? b.paths.map((x) => {
+                  const v = p.views.find((w) => w.path === x);
+                  return v ? <PathCard key={x.id} c={c} v={v} q={q} href={centerHref(p.slug, x.id)} /> : null;
+                })
+              : b.modules.map((m) => (
+                  <ModuleCard key={m.demoId} c={c} m={m} q={q} identified={p.identified} />
+                ))}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
+/** Carte d'un module de Collection ou d'Automatique : un seul lien (pas de lien pour un module expiré). */
+function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string; identified: boolean }) {
+  const ok = identified && m.access !== 'expired' && m.status === 'validated';
+  const cur =
+    identified && !ok && (m.status === 'in_progress' || m.status === 'failed') && (m.total ?? 0) > 0;
+  const status =
+    m.access === 'expired'
+      ? c.expired
+      : ok
+        ? c.fpOk
+        : cur
+          ? c.badgeCurrent
+          : m.access === 'password'
+            ? c.modPassword
+            : null;
+  const body = (
+    <>
+      <span class="cov">
+        {m.cover ? <img class="fc-img" src={m.cover} alt="" loading="lazy" /> : <span class="fc-shot" />}
+      </span>
+      <span class="bd">
+        <h3>
+          <Hl text={m.title} q={q} />
+        </h3>
+        {status && <span class={`fc-st${ok ? ' ok' : ''}`}>{status}</span>}
+        <span class="meta">
+          {[
+            fmt(c, 'modSteps', { count: m.steps }),
+            m.hasQuiz ? fmt(c, 'quiz', { count: 1 }) : c.noQuizLower,
+          ].join(' · ')}
+        </span>
+        {cur && (
+          <span class="fc-bar" aria-hidden="true">
+            <span style={{ width: `${((m.seen ?? 0) / Math.max(1, m.total ?? 1)) * 100}%` }} />
+          </span>
+        )}
+      </span>
+    </>
+  );
+  return m.access === 'expired' ? (
+    <div class="fc dc">{body}</div>
+  ) : (
+    <a class="fc dc" href={moduleHref(m.demoId)}>
+      {body}
+    </a>
   );
 }
 

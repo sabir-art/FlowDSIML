@@ -18,6 +18,8 @@ export interface CenterModule {
 export interface CenterGate {
   status: string;
   paths?: Array<{ modules: CenterModule[]; [k: string]: unknown }>;
+  /** Lot 2 (F4 §3) : sections dans l'ordre ; Collection et Automatique portent leurs modules. */
+  sections?: Array<{ type: string; modules?: CenterModule[]; [k: string]: unknown }>;
   /** A8 : Demo Center (démos ouvertes seulement, choisies par center_demos). */
   demos?: Array<{ demoId: string; cover?: string | null; [k: string]: unknown }> | null;
   [k: string]: unknown;
@@ -78,13 +80,15 @@ export async function openCenter(text: string, deps: Deps): Promise<Reply> {
   }
 
   // Couvertures : seulement les modules ouverts ; les autres n'en ont jamais.
-  const paths = (gate.paths ?? []).map((p) => ({
-    ...p,
-    modules: p.modules.map((m) => ({
-      ...m,
-      cover: m.access === 'open' && typeof m.cover === 'string' && ASSET.test(m.cover) ? m.cover : null,
-    })),
-  }));
+  const keep = (m: CenterModule) => ({
+    ...m,
+    cover: m.access === 'open' && typeof m.cover === 'string' && ASSET.test(m.cover) ? m.cover : null,
+  });
+  const paths = (gate.paths ?? []).map((p) => ({ ...p, modules: p.modules.map(keep) }));
+  // Lot 2 : modules d'une Collection ou d'une Automatique, même règle que ceux d'un parcours
+  const sections = Array.isArray(gate.sections)
+    ? gate.sections.map((x) => (Array.isArray(x.modules) ? { ...x, modules: x.modules.map(keep) } : x))
+    : null;
   // A8 : démos d'un Demo Center (toutes ouvertes : liens publics sans mot de passe ni expiration)
   const demos = Array.isArray(gate.demos)
     ? gate.demos.map((d) => ({
@@ -94,6 +98,9 @@ export async function openCenter(text: string, deps: Deps): Promise<Reply> {
     : null;
   const wanted = [
     ...paths.flatMap((p) => p.modules.filter((m) => m.cover).map((m) => `${m.demoId}/${m.cover}`)),
+    ...(sections ?? []).flatMap((x) =>
+      (x.modules ?? []).filter((m) => m.cover).map((m) => `${m.demoId}/${m.cover}`),
+    ),
     ...(demos ?? []).filter((d) => d.cover).map((d) => `${d.demoId}/${d.cover}`),
   ];
   const signed = wanted.length ? await deps.sign([...new Set(wanted)], SIGN_TTL) : new Map<string, string>();
@@ -108,6 +115,21 @@ export async function openCenter(text: string, deps: Deps): Promise<Reply> {
           cover: m.cover ? (signed.get(`${m.demoId}/${m.cover}`) ?? null) : null,
         })),
       })),
+      ...(sections
+        ? {
+            sections: sections.map((x) =>
+              x.modules
+                ? {
+                    ...x,
+                    modules: x.modules.map((m) => ({
+                      ...m,
+                      cover: m.cover ? (signed.get(`${m.demoId}/${m.cover}`) ?? null) : null,
+                    })),
+                  }
+                : x,
+            ),
+          }
+        : {}),
       demos: demos
         ? demos.map((d) => ({ ...d, cover: d.cover ? (signed.get(`${d.demoId}/${d.cover}`) ?? null) : null }))
         : null,

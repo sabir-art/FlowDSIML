@@ -10,6 +10,7 @@ import {
   type CenterModule,
   type CenterPath,
 } from './center';
+import { filterModules, homeBlocks } from './center';
 
 const mod = (demoId: string, o: Partial<CenterModule> = {}): CenterModule => ({
   demoId,
@@ -161,5 +162,60 @@ describe('Demo Center (A8)', () => {
       [null, 1],
     ]);
     expect(demoTagCounts(demos)[0]).toEqual({ name: 'Usagers', color: 'blue', count: 2 });
+  });
+});
+
+describe('lot 2 : accueil en sections', () => {
+  const P = (id: string): CenterPath => ({
+    id,
+    title: id,
+    description: '',
+    ordered: false,
+    isNew: false,
+    tags: [],
+    modules: [],
+  });
+  const M = (demoId: string, tags: string[] = []) => ({
+    demoId,
+    title: `Module ${demoId}`,
+    steps: 3,
+    hasQuiz: false,
+    access: 'open' as const,
+    cover: null,
+    tags: tags.map((name) => ({ name, color: 'blue' })),
+  });
+
+  it('sans Collection ni Automatique : un seul bloc avec tous les parcours (page inchangée)', () => {
+    expect(homeBlocks({ paths: [P('a'), P('b')] })).toEqual([{ kind: 'paths', paths: [P('a'), P('b')] }]);
+    expect(homeBlocks({ paths: [P('a')], sections: [{ id: 's', type: 'path', pathId: 'a' }] })).toHaveLength(
+      1,
+    );
+    expect(homeBlocks({ paths: [] })).toEqual([]);
+  });
+
+  it('ordre de l’admin, parcours consécutifs regroupés, section sans module ou parcours absent ignorés', () => {
+    const b = homeBlocks({
+      paths: [P('a'), P('b'), P('c')],
+      sections: [
+        { id: '1', type: 'path', pathId: 'b' },
+        { id: '2', type: 'path', pathId: 'a' },
+        { id: '3', type: 'collection', title: 'Sélection', modules: [M('d1')] },
+        { id: '4', type: 'auto', title: 'Vide', modules: [] },
+        { id: '5', type: 'path', pathId: 'inconnu' },
+        { id: '6', type: 'path', pathId: 'c' },
+      ],
+    });
+    expect(b.map((x) => (x.kind === 'paths' ? x.paths.map((p) => p.id).join('+') : x.title))).toEqual([
+      'b+a',
+      'Sélection',
+      'c',
+    ]);
+  });
+
+  it('recherche et étiquette sur les modules d’une section', () => {
+    const mods = [M('d1', ['Logiciel']), M('d2', ['Agenda'])];
+    expect(filterModules(mods, '', 'Agenda').map((m) => m.demoId)).toEqual(['d2']);
+    expect(filterModules(mods, 'module D1', '').map((m) => m.demoId)).toEqual(['d1']);
+    expect(filterModules(mods, 'logi', '').map((m) => m.demoId)).toEqual(['d1']);
   });
 });

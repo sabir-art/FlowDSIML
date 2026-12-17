@@ -109,4 +109,45 @@ describe('open-center', () => {
       null,
     ]);
   });
+
+  it('lot 2 : modules des sections signés comme ceux d’un parcours ; Parcours renvoyé tel quel', async () => {
+    const d = deps({
+      status: 'ok',
+      paths: [{ id: 'p1', modules: [{ demoId: 'd1', access: 'open', cover: 'assets/s1.webp' }] }],
+      sections: [
+        { id: 's1', type: 'path', pathId: 'p1' },
+        {
+          id: 's2',
+          type: 'collection',
+          title: 'Sélection',
+          modules: [
+            { demoId: 'd1', access: 'open', cover: 'assets/s1.webp' },
+            { demoId: 'd4', access: 'password', cover: 'assets/s4.webp' },
+            { demoId: 'd5', access: 'open', cover: '../secret.json' },
+          ],
+        },
+        {
+          id: 's3',
+          type: 'auto',
+          title: 'Nouveautés',
+          modules: [{ demoId: 'd6', access: 'expired', cover: 'assets/s6.webp' }],
+        },
+      ],
+    });
+    const r = await openCenter('{"slug":"ml-exemple"}', d);
+    expect(d.sign).toHaveBeenCalledWith(['d1/assets/s1.webp'], 3600);
+    const secs = (r.body as CenterGate).sections!;
+    expect(secs[0]).toEqual({ id: 's1', type: 'path', pathId: 'p1' });
+    expect(secs[1]!.modules!.map((m) => m.cover)).toEqual([
+      'https://signe.example/d1/assets/s1.webp?token=t',
+      null,
+      null,
+    ]);
+    expect(secs[2]!.modules!.map((m) => m.cover)).toEqual([null]);
+  });
+
+  it('centre sans sections (fonction d’avant le lot 2) : pas de clé « sections » ajoutée', async () => {
+    const r = await openCenter('{"slug":"ml-exemple"}', deps(OPEN));
+    expect('sections' in (r.body as object)).toBe(false);
+  });
 });
