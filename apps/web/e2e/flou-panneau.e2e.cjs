@@ -100,6 +100,24 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await p.locator('.stage .canvas-blur.selected').count()) === 1,
     'un clic sur une ligne choisit la zone au canevas',
   );
+  // Recette r087 (a), P3 : contenu aligné sur le titre ; étiquette « Zone 1 · Flou » sous la zone ; résumé de la
+  // rubrique repliée qui annonce la copie sur toutes les étapes
+  const align = await panel.evaluate((P) => {
+    const title = P.querySelector('#ed-tool-title').getBoundingClientRect().left;
+    const help = P.querySelector('.flo-help svg').getBoundingClientRect().left;
+    return Math.round(help - title);
+  });
+  ok(Math.abs(align) <= 1, `contenu du panneau aligné sur son titre (écart ${align} px)`);
+  const tag = await p.locator('.stage .canvas-blur.selected').evaluate((z) => {
+    const t = z.querySelector('.canvas-blur-tag');
+    const zr = z.getBoundingClientRect();
+    const tr = t.getBoundingClientRect();
+    return { text: t.textContent.trim(), below: tr.top >= zr.bottom, right: Math.round(zr.right - tr.right) };
+  });
+  ok(
+    /^Zone \d+ · Flou$/.test(tag.text) && tag.below && Math.abs(tag.right) <= 3,
+    `étiquette « Zone n · Flou » sous le coin droit de la zone (${JSON.stringify(tag)})`,
+  );
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/r087-flou-panneau${sfx}.png` });
   const axe = await new AxeBuilder({ page: p }).include('[data-tool-panel="blur"]').analyze();
   const bad = axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
@@ -156,6 +174,17 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await p.locator('.flo-pill').count()) === 0,
     'hors de l’outil, un clic sur une zone ouvre le panneau sur elle (sans mode tracé)',
   );
+  const fold = panel.locator('.insp-fold').filter({ hasText: 'Forme' });
+  const all = panel.getByRole('switch', { name: 'Appliquer à toutes les étapes' });
+  if (!(await fold.getAttribute('aria-expanded')).includes('true')) await fold.click();
+  await all.check({ force: true });
+  await fold.click();
+  await p.waitForTimeout(200);
+  const sum = await fold.locator('.insp-fold__sum').innerText();
+  ok(/· Toutes les étapes$/.test(sum), `résumé : « … · Toutes les étapes » (« ${sum} »)`);
+  await fold.click();
+  await all.uncheck({ force: true });
+  await fold.click();
   ok(errors.length === 0, `aucune erreur (${errors.join(' ; ')})`);
   await b.close();
 })().catch((e) => {

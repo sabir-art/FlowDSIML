@@ -184,8 +184,9 @@ const SHOTS = process.env.SHOTS_DIR;
     'L12-01 : aplat blanc avec texte enregistré',
   );
   ok(
-    (await page.textContent('.canvas-blur-tag')).trim() === 'Masque',
-    'L12-01 : étiquette « Masque » sur le canevas',
+    // Recette r087 (a), P3 : l'étiquette nomme la zone et son style (« Zone 1 · Masque »)
+    /^Zone \d+ · Masque$/.test((await page.textContent('.canvas-blur-tag')).trim()),
+    'L12-01 : étiquette « Zone n · Masque » sur le canevas',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/l12-mask.png` });
   // INSPECTOR-01 v1.1 : la portée est dans « Forme, teinte et position » (repliée)

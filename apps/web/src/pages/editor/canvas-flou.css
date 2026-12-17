@@ -145,6 +145,12 @@
   font: 600 11px var(--fd-font-sans);
   opacity: 0.8;
 }
+/* Recette r087 (a), P3 : les rubriques vont jusqu'aux bords du panneau ; sans cela, le remplissage du corps du
+   panneau (16 px) s'ajoutait à celui des rubriques, et le contenu était décalé de 16 px par rapport au titre */
+.mk .ed-tool .flo {
+  margin: -16px;
+  min-height: calc(100% + 32px);
+}
 /* r087 (b) : étape HTML, lignes « Effet » et « Appliquer à » de l'élément choisi (.uxp-f) */
 .flo-f {
   display: grid;

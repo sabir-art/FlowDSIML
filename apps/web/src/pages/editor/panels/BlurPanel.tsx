@@ -285,7 +285,8 @@ export function BlurPanel({
       {/* Pareto : Forme, Teinte, Position et taille et la portée, repliés (aucune fonction retirée) */}
       <Fold
         title={t('editor.blur.moreFold')}
-        summary={`${t(`editor.blur.shape_${shape}`)}${style !== 'solid' ? ` · ${t(`editor.blur.tint_${tint}`)}` : ''}`}
+        // Recette r087 (a), P3 : le résumé annonce aussi la copie sur toutes les étapes
+        summary={`${t(`editor.blur.shape_${shape}`)}${style !== 'solid' ? ` · ${t(`editor.blur.tint_${tint}`)}` : ''}${grouped ? ` · ${t('editor.blur.allStepsShort')}` : ''}`}
       >
         <div className="field blur-field">
           <span className="label" id="mk-shape">

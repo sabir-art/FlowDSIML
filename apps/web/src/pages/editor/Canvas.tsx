@@ -562,11 +562,7 @@ export function Canvas({
           // 2.5.3 : le nom accessible contient le texte visible (étiquette Flou / Masque, texte du masque)
           aria-label={[
             t('editor.blurN', { n: i + 1 }),
-            selection.kind === 'blur' && selection.index === i
-              ? b.style === 'solid'
-                ? t('editor.maskTag')
-                : t('editor.blurTag')
-              : null,
+            selection.kind === 'blur' && selection.index === i ? t(`editor.blur.${b.style ?? 'blur'}`) : null,
             b.style === 'solid' && b.text ? b.text : null,
           ]
             .filter(Boolean)
@@ -595,8 +591,9 @@ export function Canvas({
           {b.style === 'solid' && b.text ? <span className="canvas-mask-text">{b.text}</span> : null}
           {selection.kind === 'blur' && selection.index === i && (
             <>
+              {/* Recette r087 (a), P3 : « Zone 1 · Flou », sous le coin droit de la zone, comme dans le panneau */}
               <span className="canvas-blur-tag">
-                {b.style === 'solid' ? t('editor.maskTag') : t('editor.blurTag')}
+                {t('editor.blurN', { n: i + 1 })} · {t(`editor.blur.${b.style ?? 'blur'}`)}
               </span>
               {!readOnly &&
                 (

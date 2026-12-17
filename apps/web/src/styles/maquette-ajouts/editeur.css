@@ -406,15 +406,16 @@
   /* Sélection (pas un focus) : trait prune de 2 px collé au bord, sans outline */
   box-shadow: inset 0 0 0 2px var(--fd-color-primary);
 }
+/* Recette r087 (a), P3 (planche editeur-retours-1612, .uxp-zone .lbl) : « Zone 1 · Flou », sous le coin droit */
 .mk .canvas-blur-tag {
   position: absolute;
-  top: -24px;
-  left: -2px;
+  right: -2px;
+  bottom: -26px;
   background: var(--fd-color-primary);
   color: var(--fd-color-on-primary);
   font: 600 11px var(--fd-font-sans);
-  padding: 3px 6px;
-  border-radius: var(--fd-radius-detail);
+  padding: 2px 7px;
+  border-radius: var(--fd-radius-tag);
   pointer-events: none;
   white-space: nowrap;
 }
