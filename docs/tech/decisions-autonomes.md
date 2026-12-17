@@ -3256,3 +3256,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   de `find` dans ce seul texte devient `{{clé}}`. Un passage contenant une accolade est refusé (une variable n'est
   jamais réécrite). Clé connue : variable de l'espace ou variable prédéfinie du catalogue. La carte reprend l'aperçu de
   `set_texts`, variable en puce au libellé du catalogue (« Nom de l'entreprise » pour `company`).
+- `add_variable` : clé au format des variables, libellé obligatoire (80 caractères), valeur par défaut facultative
+  (200) ; clé déjà prise dans l'espace ou le catalogue : `NO_CHANGE`. Création par l'éditeur (opération de structure),
+  carte « Variables de l'espace » en une phrase. Annulation : la variable est retirée, sauf si elle a été modifiée
+  depuis ou mise dans un texte de la démo ouverte (alors gardée et comptée « gardée »).

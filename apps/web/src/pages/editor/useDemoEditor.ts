@@ -83,6 +83,8 @@ export type AgentStructOp =
       previous: Record<string, string | null>;
       created?: string;
     }
+  /** Variable de l'espace créée (AGENT-01 §1 quater) ; `created` : son identifiant. */
+  | { op: 'add_variable'; key: string; label: string; value: string; created?: string }
   /** Questions à choix unique ajoutées au quiz (A3d). */
   | {
       op: 'add_questions';
@@ -556,6 +558,18 @@ export function useDemoEditor(demoId: string) {
               order: steps.map((x) => x.id),
             };
           }
+          if (op.op === 'add_variable') {
+            // Variable de l'espace : visible dans toutes les démos, sans rien y changer tant qu'on ne l'y met pas
+            const { data, error } = await insertVariableRow({
+              workspace_id: demo!.workspace_id,
+              key: op.key,
+              label: op.label,
+              default_value: op.value,
+            });
+            if (error) throw error;
+            setVariables((l) => [...l, data].sort((a, b) => a.key.localeCompare(b.key)));
+            return { op: { ...op, created: data.id }, saved, order: steps.map((x) => x.id) };
+          }
           if (op.op === 'add_questions') {
             // Questions à choix unique, à la suite du quiz (A3d)
             const created: string[] = [];
@@ -611,6 +625,18 @@ export function useDemoEditor(demoId: string) {
             const next = steps.filter((x) => x.id !== s.id);
             await persistOrder(next);
             return { kept: 0, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'add_variable') {
+            // Variable changée depuis, ou mise depuis dans un texte de la démo : gardée
+            const v = variables.find((x) => x.id === op.created);
+            if (!v) return { kept: 0, order: ids };
+            const re = new RegExp(`\\{\\{\\s*${v.key}\\s*(\\|[^}]*)?\\}\\}`);
+            const used = [...steps, ...hotspots].some((r) => re.test(`${r.title ?? ''} ${r.body ?? ''}`));
+            if (v.label !== op.label || v.default_value !== op.value || used) return { kept: 1, order: ids };
+            const { error } = await deleteVariableRow(v.id);
+            if (error) throw error;
+            setVariables((l) => l.filter((x) => x.id !== v.id));
+            return { kept: 0, order: ids };
           }
           if (op.op === 'add_hotspot') {
             // Bulle changée depuis par la personne : gardée

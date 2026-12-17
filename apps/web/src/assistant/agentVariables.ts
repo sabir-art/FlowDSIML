@@ -5,9 +5,11 @@ import type { EditResult, EditSnapshot } from './agentEdits';
  * Outils « plus tard », groupe 1 : variables de l'espace (AGENT-01 §1 quater, décision UX du 17/12). Fonctions pures.
  *  - apply_variable (M) : dans un texte de la démo ouverte (même désignation que set_texts), chaque occurrence d'un
  *    passage est remplacée par la variable ; l'aperçu montre la variable en puce, jamais en {{…}}.
+ *  - add_variable (M) : variable créée dans l'espace (« Nouvelle variable de l'espace : Entreprise (par défaut :
+ *    « votre entreprise ») »). Visible dans toutes les démos, elle n'y change rien tant qu'on ne l'y met pas.
  * Testé par agentVariables.test.ts.
  */
-export const VARIABLE_TOOLS: ReadonlySet<string> = new Set(['apply_variable']);
+export const VARIABLE_TOOLS: ReadonlySet<string> = new Set(['apply_variable', 'add_variable']);
 
 type Patch = Record<string, unknown>;
 const bad = (code: 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'NO_CHANGE'): EditResult => ({ ok: false, code });
@@ -51,4 +53,27 @@ export function planApplyVariable(
   if (!text.includes(find)) return bad('NO_CHANGE');
   const r = setTexts({ items: [{ id: item, text: text.split(find).join(`{{${key}}}`) }] }, snap);
   return r.ok ? { ok: true, edit: { ...r.edit, tool: 'apply_variable' } } : r;
+}
+
+export function planAddVariable(input: Patch, snap: EditSnapshot): EditResult {
+  for (const k of Object.keys(input)) if (!['key', 'label', 'value'].includes(k)) return bad('BAD_INPUT');
+  const key = String(input.key ?? '');
+  const label = typeof input.label === 'string' ? input.label.trim() : '';
+  const value = typeof input.value === 'string' ? input.value.trim() : '';
+  if (!KEY.test(key) || !label || label.length > 80 || value.length > 200 || /[{}]/.test(label + value))
+    return bad('BAD_INPUT');
+  // Une clé déjà prise (espace ou catalogue) n'est pas recréée
+  if (knownKey(snap, key)) return bad('NO_CHANGE');
+  return {
+    ok: true,
+    edit: {
+      tool: 'add_variable',
+      step: 0,
+      part: 'variable',
+      count: 1,
+      changes: [],
+      preview: [{ field: 'newVariable', kind: 'setting', before: '', after: `${label}|${value}`, step: 0 }],
+      struct: { op: 'add_variable', key, label, value },
+    },
+  };
 }

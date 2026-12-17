@@ -7560,7 +7560,8 @@
         "access": "Accès",
         "quizZone": "Quiz",
         "playerSettings": "Lecteur de la démo",
-        "spotlight": "Projecteur de la démo"
+        "spotlight": "Projecteur de la démo",
+        "variables": "Variables de l’espace"
       },
       "on": "Activée",
       "off": "Désactivée",
@@ -7632,7 +7633,8 @@
         "spotlight": "Projecteur",
         "spotlightSize": "Taille du halo",
         "spotlightDim": "Assombrissement",
-        "blurZones": "Zones floutées"
+        "blurZones": "Zones floutées",
+        "newVariable": "Nouvelle variable"
       },
       "before": "Avant :",
       "after": "Après :",
@@ -7712,7 +7714,8 @@
         "textLink": "Lien ajouté au texte · {{host}}",
         "set_spotlight": "Projecteur réglé",
         "add_blur_zones": "Zones floutées ajoutées",
-        "apply_variable": "Variable appliquée"
+        "apply_variable": "Variable appliquée",
+        "add_variable": "Variable créée"
       },
       "apply": "Appliquer",
       "applyAll": "Tout appliquer",
@@ -7874,7 +7877,9 @@
       "spotlightOff": "Éteint",
       "zonesNone": "aucune",
       "zones_one": "{{count}} zone",
-      "zones_other": "{{count}} zones"
+      "zones_other": "{{count}} zones",
+      "newVariable": "Nouvelle variable de l’espace : {{label}} (par défaut : « {{value}} »)",
+      "newVariableNoDefault": "Nouvelle variable de l’espace : {{label}}"
     },
     "history": {
       "set_texts": "Textes réécrits",
@@ -7920,7 +7925,8 @@
       "restore_voice": "Voix off remplacée",
       "set_spotlight": "Projecteur réglé",
       "add_blur_zones": "Zones floutées ajoutées",
-      "apply_variable": "Variable appliquée"
+      "apply_variable": "Variable appliquée",
+      "add_variable": "Variable créée"
     },
     "note": {
       "NETWORK": {

@@ -129,6 +129,7 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   if (e.part === 'voiceSettings') return t('agent.act.where.voiceSettings');
   if (e.part === 'playerSettings') return t('agent.act.where.playerSettings');
   if (e.part === 'spotlight') return t('agent.act.where.spotlight');
+  if (e.part === 'variable') return t('agent.act.where.variables');
   if (e.part === 'theme') return t('agent.act.where.theme');
   if (e.part === 'question') return t('agent.act.where.question', { n: e.bubble });
   // Une seule question ajoutée : « Quiz · Question 4 » (recette UX A3d)
@@ -419,6 +420,18 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
         )}
       </>
     );
+  // Variable de l'espace créée : une phrase, sans « avant » (AGENT-01 confirmations §1 quater)
+  if (line.field === 'newVariable') {
+    const [label = '', ...rest] = line.after.split('|');
+    const value = rest.join('|');
+    return (
+      <span>
+        {value
+          ? t('agent.act.newVariable', { label, value })
+          : t('agent.act.newVariableNoDefault', { label })}
+      </span>
+    );
+  }
   // Création d'une question : pas d'« avant » ; l'énoncé, puis la bonne réponse (recette UX A3d)
   if (line.field === 'newQuestion') {
     const [prompt, correct] = line.after.split('\n');

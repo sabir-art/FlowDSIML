@@ -1661,24 +1661,30 @@
       "name": "add_variable",
       "zone": "editor.variables",
       "base": "M",
-      "status": "later",
-      "description": "Crée une variable.",
+      "status": "ready",
+      "description": "Crée une variable de l’espace (visible dans toutes ses démos, sans rien y changer tant qu’on ne l’y met pas) : clé (minuscules, chiffres, _), libellé, valeur par défaut.",
       "input_schema": {
         "type": "object",
         "properties": {
           "key": {
             "type": "string",
             "maxLength": 64,
-            "description": "clé"
+            "description": "clé (minuscules, chiffres, _ ; commence par une lettre)"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Libellé"
           },
           "value": {
             "type": "string",
             "maxLength": 200,
-            "description": "Valeur"
+            "description": "Valeur par défaut"
           }
         },
         "required": [
-          "key"
+          "key",
+          "label"
         ],
         "additionalProperties": false
       }
@@ -2160,6 +2166,7 @@
     "add_hotspot",
     "add_questions",
     "add_step",
+    "add_variable",
     "apply_variable",
     "move_steps",
     "replace_capture",
@@ -2203,6 +2210,7 @@
       "add_hotspot",
       "add_questions",
       "add_step",
+      "add_variable",
       "apply_variable",
       "ask_user",
       "check_demo",
@@ -2259,6 +2267,7 @@
       "add_hotspot",
       "add_questions",
       "add_step",
+      "add_variable",
       "apply_variable",
       "ask_user",
       "check_demo",
