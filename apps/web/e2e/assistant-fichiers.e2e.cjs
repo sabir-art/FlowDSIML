@@ -66,7 +66,7 @@ const ok = (c, l) => {
   const T = {
     type: 'Ce type de fichier n’est pas accepté. Joignez un PDF ou un fichier texte (TXT, MD, CSV).',
     image:
-      'Les images ne peuvent pas encore être jointes. Joignez un PDF ou un fichier texte (TXT, MD, CSV).',
+      'Les images ne sont pas encore acceptées : on ne peut pas y masquer les données personnelles. Décrivez l’écran dans votre message, ou mentionnez une étape avec @.',
     size: 'Ce fichier dépasse 10 Mo. Réduisez-le ou joignez un extrait.',
     count: '3 fichiers et 20 Mo au plus par message. Retirez-en un pour en joindre un autre.',
     long: 'Ce document est trop long pour l’Assistant. Joignez seulement les pages utiles.',
@@ -170,12 +170,14 @@ const ok = (c, l) => {
     'un .png qui contient du HTML et un SVG : refus « type », annoncé',
   );
   // Décision du chef du 17/12 (voie c) : une vraie image est refusée pour cette mise en ligne, sans rien envoyer
+  const posts = () =>
+    state.calls.filter((c) => c.method === 'POST' && c.path.startsWith('/functions/v1/agent-file')).length;
+  const posted = posts();
   await pick([file('capture.png', 'image/png', PNG)]);
   await chip('capture.png').locator('[role="status"]').waitFor();
   ok(
-    (await chip('capture.png').locator('[role="status"]').innerText()) === T.image &&
-      !(state.agentFiles || []).some((f) => f.name === 'capture.png'),
-    'image PNG : refusée dans le navigateur, « Les images ne peuvent pas encore être jointes. »',
+    (await chip('capture.png').locator('[role="status"]').innerText()) === T.image && posts() === posted,
+    'image PNG choisie : refus « image » dans le navigateur, aucun appel à agent-file',
   );
   const danger = await chip('photo.png').evaluate((el) => {
     const probe = document.createElement('span');
@@ -272,7 +274,11 @@ const ok = (c, l) => {
   );
   await removeAll();
 
-  // Coller une image dans le champ
+  // Images (spec §6, cas 1) : collée dans le champ ou glissée sur le panneau, refusée avec le même texte, et rien ne
+  // part au serveur
+  const fileCalls = () =>
+    state.calls.filter((c) => c.method === 'POST' && c.path.startsWith('/functions/v1/agent-file')).length;
+  const before = fileCalls();
   await field.focus();
   await field.evaluate((el, b64) => {
     const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -284,8 +290,21 @@ const ok = (c, l) => {
   ok(
     (await chip('image.png').locator('[role="status"]').innerText()) === T.image &&
       (await field.inputValue()) === '',
-    'image collée : refusée avec le même texte (décision du 17/12)',
+    'image collée : refusée avec le refus « image »',
   );
+  await panel.locator('.ai-assistant').evaluate((el, b64) => {
+    const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const d = new DataTransfer();
+    d.items.add(new File([bin], 'glissee.png', { type: 'image/png' }));
+    el.dispatchEvent(new DragEvent('dragover', { dataTransfer: d, bubbles: true, cancelable: true }));
+    el.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true }));
+  }, PNG.toString('base64'));
+  await chip('glissee.png').locator('[role="status"]').waitFor();
+  ok(
+    (await chip('glissee.png').locator('[role="status"]').innerText()) === T.image,
+    'image glissée : refusée avec le refus « image »',
+  );
+  ok(fileCalls() === before, 'image collée ou glissée : aucun appel à agent-file');
   await removeAll();
 
   // 320 px : les puces passent à la ligne sans déborder

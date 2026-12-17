@@ -3192,9 +3192,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Images : **décision du chef du 17/12, voie (c)**. Les PNG, JPEG et WebP sont refusés pour cette mise en ligne,
   dans le navigateur et par le serveur. Aucune brique du projet ne détecte les données personnelles sur une image
   (il faudrait un OCR) ; pas de nouvelle dépendance ni de fournisseur payant. Le sélecteur ne propose plus d'image ;
-  une image choisie, glissée ou collée reçoit le refus « image ». Textes provisoires, en attente de validation de
-  l'UX : « Les images ne peuvent pas encore être jointes. Joignez un PDF ou un fichier texte (TXT, MD, CSV). », le
-  refus « type » sans la mention des images, et l'aide du menu « PDF ou texte, pour cette conversation ».
+  une image choisie, glissée ou collée reçoit le refus « image », et rien ne part au serveur. Textes validés par
+  l'UX (spec c6e385de) : refus « image », refus « type » sans la mention des images, aide « PDF ou texte, pour
+  cette conversation ».
 - Retrait des métadonnées d'une image prêt mais non branché (`_shared/ai/attachmentsImage.ts`, testé) : sans
   dépendance, les blocs EXIF, GPS, XMP, ICC, commentaires et textes sont retirés du PNG, du JPEG et du WebP ; les
   pixels ne changent pas. Le floutage des données personnelles reste à faire le jour où une détection existe.

@@ -7431,7 +7431,7 @@
       "remove": "Retirer « {{name}} »",
       "refused": {
         "type": "Ce type de fichier n’est pas accepté. Joignez un PDF ou un fichier texte (TXT, MD, CSV).",
-        "image": "Les images ne peuvent pas encore être jointes. Joignez un PDF ou un fichier texte (TXT, MD, CSV).",
+        "image": "Les images ne sont pas encore acceptées : on ne peut pas y masquer les données personnelles. Décrivez l’écran dans votre message, ou mentionnez une étape avec @.",
         "size": "Ce fichier dépasse 10 Mo. Réduisez-le ou joignez un extrait.",
         "count": "3 fichiers et 20 Mo au plus par message. Retirez-en un pour en joindre un autre.",
         "long": "Ce document est trop long pour l’Assistant. Joignez seulement les pages utiles.",
