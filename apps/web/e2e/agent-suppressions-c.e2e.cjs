@@ -402,8 +402,11 @@ function script(body) {
     return /pour l’instant/.test(rows[rows.length - 1]?.textContent || '');
   });
   ok(
-    !!vr('company') && (await page.getByRole('dialog').count()) === 0,
-    `variable utilisée : refus, aucune fenêtre (${(await lastRow()).slice(0, 120)})`,
+    !!vr('company') &&
+      (await page.getByRole('dialog').count()) === 0 &&
+      /Échouée Supprimer la variable/.test(await lastRow()) &&
+      !/Variable supprimée/.test(await lastRow()),
+    `variable utilisée : refus, aucune fenêtre, ligne à l’infinitif (règle C3) (${(await lastRow()).slice(0, 120)})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
