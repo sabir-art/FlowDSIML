@@ -42,6 +42,19 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       /^Bonjour .*connectez-vous à votre espace\.$/.test(text.trim()),
     `r091 : la variable s'affiche en pastille « Prénom du visiteur », comme dans la bulle (« ${text} »)`,
   );
+  // Le champ prend la largeur du panneau, libellé au-dessus (il était écrasé à 2 px, imbriqué dans une ligne de champ)
+  const geo = await tr.evaluate((e) => {
+    const rte = e.closest('.var-rte').getBoundingClientRect();
+    const box = e.closest('.voice-sec');
+    const cs = getComputedStyle(box);
+    const sec = { width: box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
+    const lab = e.closest('.var-field').querySelector(':scope > .label').getBoundingClientRect();
+    return { w: Math.round(rte.width), sec: Math.round(sec.width), above: lab.bottom <= rte.top + 1 };
+  });
+  ok(
+    geo.w >= geo.sec - 2 && geo.above,
+    `r091 : champ pleine largeur, libellé au-dessus (${JSON.stringify(geo)})`,
+  );
   // La saisie garde la variable dans la valeur enregistrée
   await tr.click();
   await page.keyboard.press('Control+End');
