@@ -3245,3 +3245,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `add_blur_zones` est déclaré.
 - e2e `agent-medias` : la fenêtre « Tout annuler » annonce 5 modifications au lieu de 4 (une action de plus dans le
   scénario) et vérifie que les flous reviennent comme avant.
+
+## 17/12 · Agent, variables de l'espace (AGENT-01 confirmations §1 quater), premiers commits
+
+- Découpage annoncé au chef : `variable_usage` (base), puis `apply_variable`, puis les cas M de `add_variable`,
+  `set_variable` et `delete_variable` ; les deux fenêtres C (usages dans d'autres démos) après les 3 lots de l'UX.
+- `variable_usage` lit les étapes par `live_steps()` (garde `check-live-steps`) et les bulles ; démos d'un dossier
+  restreint comptées sur une seule ligne, sans identifiant ni titre.
+- `apply_variable` : entrée `{ key, item, find }`. `item` désigne le texte comme `set_texts` ; chaque occurrence exacte
+  de `find` dans ce seul texte devient `{{clé}}`. Un passage contenant une accolade est refusé (une variable n'est
+  jamais réécrite). Clé connue : variable de l'espace ou variable prédéfinie du catalogue. La carte reprend l'aperçu de
+  `set_texts`, variable en puce au libellé du catalogue (« Nom de l'entreprise » pour `company`).
