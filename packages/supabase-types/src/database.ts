@@ -1624,7 +1624,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -1647,7 +1647,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id?: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -1697,7 +1697,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -1720,7 +1720,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id?: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -1770,7 +1770,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -1793,7 +1793,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id?: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -1843,7 +1843,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -1866,7 +1866,7 @@ export type Database = {
           device?: string | null;
           embed_origin?: string | null;
           hotspot_id?: string | null;
-          id?: number;
+          id?: never;
           lang?: string | null;
           link_id?: string | null;
           occurred_at?: string;
@@ -2256,7 +2256,7 @@ export type Database = {
           deleted_by: string | null;
           demo_id: string;
           id: string;
-          items: Json;
+          items: NonNullable<Json>;
           restored_at: string | null;
           restored_by: string | null;
           workspace_id: string;
@@ -2267,7 +2267,7 @@ export type Database = {
           deleted_by?: string | null;
           demo_id: string;
           id?: string;
-          items: Json;
+          items: NonNullable<Json>;
           restored_at?: string | null;
           restored_by?: string | null;
           workspace_id: string;
@@ -2277,7 +2277,7 @@ export type Database = {
           deleted_by?: string | null;
           demo_id?: string;
           id?: string;
-          items?: Json;
+          items?: NonNullable<Json>;
           restored_at?: string | null;
           restored_by?: string | null;
           workspace_id?: string;
@@ -3775,6 +3775,58 @@ export type Database = {
           },
         ];
       };
+      quiz_trash: {
+        Row: {
+          deleted_at: string;
+          deleted_by: string | null;
+          demo_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          kind: string;
+          restored_at: string | null;
+          restored_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id: string;
+          id?: string;
+          items: NonNullable<Json>;
+          kind: string;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          demo_id?: string;
+          id?: string;
+          items?: NonNullable<Json>;
+          kind?: string;
+          restored_at?: string | null;
+          restored_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_trash_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_trash_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       segments: {
         Row: {
           conditions: NonNullable<Json>;
@@ -4328,58 +4380,6 @@ export type Database = {
           },
         ];
       };
-      quiz_trash: {
-        Row: {
-          deleted_at: string;
-          deleted_by: string | null;
-          demo_id: string;
-          id: string;
-          items: Json;
-          kind: string;
-          restored_at: string | null;
-          restored_by: string | null;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          deleted_at?: string;
-          deleted_by?: string | null;
-          demo_id: string;
-          id?: string;
-          items: Json;
-          kind: string;
-          restored_at?: string | null;
-          restored_by?: string | null;
-          workspace_id: string;
-        };
-        Update: {
-          deleted_at?: string;
-          deleted_by?: string | null;
-          demo_id?: string;
-          id?: string;
-          items?: Json;
-          kind?: string;
-          restored_at?: string | null;
-          restored_by?: string | null;
-          workspace_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'quiz_trash_demo_id_fkey';
-            columns: ['demo_id'];
-            isOneToOne: false;
-            referencedRelation: 'demos';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'quiz_trash_workspace_id_fkey';
-            columns: ['workspace_id'];
-            isOneToOne: false;
-            referencedRelation: 'workspaces';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       tags: {
         Row: {
           color: string;
@@ -4592,7 +4592,7 @@ export type Database = {
           step_id: string;
           voice_autoplay: boolean | null;
           voice_duration_ms: number | null;
-          voice_options: Json;
+          voice_options: NonNullable<Json>;
           voice_path: string;
           voice_transcript: string | null;
           workspace_id: string;
@@ -4609,7 +4609,7 @@ export type Database = {
           step_id: string;
           voice_autoplay?: boolean | null;
           voice_duration_ms?: number | null;
-          voice_options?: Json;
+          voice_options?: NonNullable<Json>;
           voice_path: string;
           voice_transcript?: string | null;
           workspace_id: string;
@@ -4625,7 +4625,7 @@ export type Database = {
           step_id?: string;
           voice_autoplay?: boolean | null;
           voice_duration_ms?: number | null;
-          voice_options?: Json;
+          voice_options?: NonNullable<Json>;
           voice_path?: string;
           voice_transcript?: string | null;
           workspace_id?: string;
@@ -5523,11 +5523,11 @@ export type Database = {
       survey_texts: { Args: { p_demo: string; p_limit?: number; p_question?: string }; Returns: Json };
       template_set_images: { Args: { p_map: Json; p_template: string }; Returns: undefined };
       track_events: { Args: { p_batch: Json }; Returns: number };
-      unpublish_center: { Args: { p_ws: string }; Returns: undefined };
-      unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
       trash_hotspots: { Args: { p_demo: string; p_ids: string[] }; Returns: string };
       trash_questions: { Args: { p_demo: string; p_ids: string[]; p_whole_quiz?: boolean }; Returns: string };
       trash_voice: { Args: { p_reason: string; p_step: string }; Returns: string };
+      unpublish_center: { Args: { p_ws: string }; Returns: undefined };
+      unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
       video_options_ok: { Args: { v: Json }; Returns: boolean };
       videos_purge_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
       voice_orphans_scan: { Args: Record<PropertyKey, never>; Returns: number };

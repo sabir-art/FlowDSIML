@@ -83,3 +83,18 @@ Les trois autres workflows gardent leurs étiquettes : `deploy.yml` n'est modifi
 Le cache de Turbo n'est pas branché : la tâche « Lint, types, tests, build » dure deux minutes, le gain serait
 faible (audit 8.3).
 
+
+## Régénérer `database.ts` (types de la base)
+
+Dans une session avec Docker (démon lancé : `dockerd` en arrière-plan) :
+
+```bash
+npx -y supabase@3.2.0 start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,edge-runtime,logflare,vector,supavisor,studio
+npx -y supabase@3.2.0 gen types typescript --local --schema public > /tmp/database.gen.ts
+npx prettier --stdin-filepath packages/supabase-types/src/x.ts < /tmp/database.gen.ts > packages/supabase-types/src/database.ts
+npx -y supabase@3.2.0 stop --no-backup
+```
+
+La version de la CLI est celle du déploiement (`deploy.yml`). Prettier est appelé sous un autre nom de fichier :
+`database.ts` est exclu du formatage (`.prettierignore`). Ensuite : `turbo run typecheck` et la garde
+`scripts/check-db-types.mjs` (job « Migrations SQL + pgTAP »).
