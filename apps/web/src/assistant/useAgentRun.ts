@@ -40,7 +40,8 @@ export interface AgentRunConfig {
   snapshot: () => DemoSnapshot;
   /** Modifications (A3a) : calcul contre la démo ouverte, application par l'éditeur (rend l'enregistrement). */
   exec: {
-    plan: (tool: string, input: Record<string, unknown>) => EditResult;
+    /** Calcul ; asynchrone quand il lit d'abord des données (usages d'une variable de l'espace). */
+    plan: (tool: string, input: Record<string, unknown>) => EditResult | Promise<EditResult>;
     /** Applique ; rend l'état de l'enregistrement et la modification complétée (identifiant d'une ligne créée). */
     apply: (
       edit: Edit,
@@ -160,7 +161,7 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         return d.kind === 'stop' ? res({ skipped: 'stopped' }, true) : res({ launched: false });
       }
       if (EDIT_TOOLS.has(u.name)) {
-        const planned = k.exec.plan(u.name, u.input ?? {});
+        const planned = await k.exec.plan(u.name, u.input ?? {});
         // Seuil des 25 (§1.2) : une M que le serveur a passée en C (demande de confirmation jointe) ouvre sa fenêtre,
         // qui annonce le nombre d'éléments touchés
         const tool = core.toolByName(u.name);

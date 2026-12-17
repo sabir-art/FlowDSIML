@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { agent as core } from '@flowdsiml/core';
 import { planEdit, type EditSnapshot } from './agentEdits';
+import { planDeleteVariable } from './agentVariables';
 
 const snap = (): EditSnapshot =>
   ({
@@ -79,12 +80,12 @@ describe('apply_variable (outils « plus tard », groupe 1)', () => {
     });
   });
 
-  it('livré (SHIPPED_M) ; set_variable et delete_variable restent « plus tard » dans ce commit', () => {
-    for (const n of ['apply_variable', 'add_variable']) {
+  it('livrés (SHIPPED_M) ; delete_variable reste « plus tard » (garde : toute suppression est C)', () => {
+    for (const n of ['apply_variable', 'add_variable', 'set_variable']) {
       expect(core.SHIPPED_M.has(n)).toBe(true);
       expect(core.toolByName(n)?.status).toBe('ready');
     }
-    for (const n of ['set_variable', 'delete_variable']) expect(core.toolByName(n)?.status).toBe('later');
+    expect(core.toolByName('delete_variable')).toMatchObject({ status: 'later', base: 'C' });
   });
 });
 
@@ -119,5 +120,72 @@ describe('add_variable (outils « plus tard », groupe 1)', () => {
       { key: 'product', label: 'Produit', scope: 'all' },
     ])
       expect(add(input)).toEqual({ ok: false, code: 'BAD_INPUT' });
+  });
+});
+
+describe('set_variable et delete_variable (usages lus avant le calcul)', () => {
+  const withUsage = (here: number, elsewhere: number, key = 'company_short'): EditSnapshot => ({
+    ...snap(),
+    usage: { key, here, elsewhere },
+  });
+  const set = (input: Record<string, unknown>, s: EditSnapshot) => planEdit('set_variable', input, s);
+  it('M si elle ne sert que dans la démo ouverte : une ligne par champ qui change, sur la table des variables', () => {
+    const r = set({ key: 'company_short', label: 'Nom court', value: 'votre structure' }, withUsage(3, 0));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.edit).toMatchObject({ tool: 'set_variable', part: 'variable', count: 1 });
+    expect(r.edit.changes).toEqual([
+      {
+        table: 'variables',
+        id: 'v1',
+        before: { label: 'Nom court', default_value: 'votre équipe' },
+        after: { label: 'Nom court', default_value: 'votre structure' },
+      },
+    ]);
+    expect(r.edit.preview.map((l) => [l.field, l.before, l.after])).toEqual([
+      ['varDefault', 'votre équipe', 'votre structure'],
+    ]);
+    expect(set({ key: 'company_short', label: 'Structure' }, withUsage(0, 0)).ok).toBe(true);
+  });
+  it('utilisée dans une autre démo (même non visible) : refus VAR_ELSEWHERE, fenêtre C pas encore livrée', () => {
+    expect(set({ key: 'company_short', label: 'Structure' }, withUsage(0, 1))).toEqual({
+      ok: false,
+      code: 'VAR_ELSEWHERE',
+    });
+  });
+  it('refus : usages non lus, variable du catalogue (sans ligne), rien qui change, valeurs invalides', () => {
+    expect(set({ key: 'company_short', label: 'Structure' }, snap())).toEqual({
+      ok: false,
+      code: 'UNKNOWN_TARGET',
+    });
+    expect(set({ key: 'company', label: 'Structure' }, withUsage(0, 0, 'company'))).toEqual({
+      ok: false,
+      code: 'UNKNOWN_TARGET',
+    });
+    expect(set({ key: 'company_short', label: 'Nom court' }, withUsage(0, 0))).toEqual({
+      ok: false,
+      code: 'NO_CHANGE',
+    });
+    for (const input of [
+      { key: 'company_short', label: '' },
+      { key: 'company_short', value: '{{company}}' },
+      { key: 'company_short', label: 'x'.repeat(81) },
+      { key: 'company_short', label: 'Structure', example: 'x' },
+    ])
+      expect(set(input, withUsage(0, 0))).toEqual({ ok: false, code: 'BAD_INPUT' });
+  });
+  it('delete_variable (calcul prêt, pas encore proposé) : seulement si elle ne sert nulle part', () => {
+    expect(planDeleteVariable({ key: 'company_short' }, withUsage(0, 0))).toMatchObject({
+      ok: true,
+      edit: { struct: { op: 'delete_variable', id: 'v1' } },
+    });
+    expect(planDeleteVariable({ key: 'company_short' }, withUsage(1, 0))).toEqual({
+      ok: false,
+      code: 'VAR_USED',
+    });
+    expect(planEdit('delete_variable', { key: 'company_short' }, withUsage(0, 0))).toEqual({
+      ok: false,
+      code: 'NOT_YET',
+    });
   });
 });

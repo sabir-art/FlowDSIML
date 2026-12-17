@@ -92,6 +92,7 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   // Outils « plus tard », groupe 1 : variables de l'espace (AGENT-01 §1 quater)
   'apply_variable',
   'add_variable',
+  'set_variable',
 ]);
 
 /**
@@ -897,10 +898,13 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'set_variable',
     zone: 'editor.variables',
     base: 'M',
-    status: 'later',
-    path: 'editor.variables',
-    description: 'Modifie une variable.',
-    schema: obj({ key: id('clé'), value: text('Valeur', 200) }, ['key']),
+    status: 'ready',
+    description:
+      'Modifie le libellé ou la valeur par défaut d’une variable de l’espace. Seulement si elle ne sert que dans cette démo (ou nulle part) : sinon, explique le chemin Paramètres › Variables.',
+    schema: obj(
+      { key: id('clé de la variable'), label: text('Libellé', 80), value: text('Valeur par défaut', 200) },
+      ['key'],
+    ),
   }),
   tool({
     name: 'apply_variable',

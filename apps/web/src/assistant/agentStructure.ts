@@ -22,6 +22,8 @@ export type StructOp =
     }
   /** Variable de l'espace créée (AGENT-01 §1 quater) ; `created` : son identifiant. */
   | { op: 'add_variable'; key: string; label: string; value: string; created?: string }
+  /** Variable de l'espace supprimée (utilisée nulle part) ; `removed` : la ligne, pour l'annulation. */
+  | { op: 'delete_variable'; id: string; removed?: Record<string, unknown> }
   /** Questions à choix unique ajoutées au quiz (A3d) ; `created` : leurs identifiants. */
   | {
       op: 'add_questions';

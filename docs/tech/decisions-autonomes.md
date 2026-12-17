@@ -3260,3 +3260,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (200) ; clé déjà prise dans l'espace ou le catalogue : `NO_CHANGE`. Création par l'éditeur (opération de structure),
   carte « Variables de l'espace » en une phrase. Annulation : la variable est retirée, sauf si elle a été modifiée
   depuis ou mise dans un texte de la démo ouverte (alors gardée et comptée « gardée »).
+- `set_variable` : usages lus juste avant le calcul (`variable_usage`, `plan` du panneau devenu asynchrone). Ne sert
+  que dans la démo ouverte ou nulle part : M, ligne de la table `variables` modifiée, annulable. Sert dans une autre
+  démo (même non visible) : refus `VAR_ELSEWHERE` (« Cette variable sert aussi dans d'autres démos : je ne la modifie
+  pas d'ici. Changez-la dans Paramètres › Variables. ») tant que la fenêtre C n'est pas livrée. Variable du catalogue
+  (sans ligne dans l'espace) : non modifiable.
+- `delete_variable` : la décision UX en fait une M quand la variable ne sert nulle part, mais la garde de l'agent
+  « toute suppression est C » (agent.guards.test, garde 2) l'interdit. Garde non assouplie : l'outil reste « plus tard »
+  et sortira en C avec les fenêtres. Calcul prêt et testé (`planDeleteVariable`, refus `VAR_USED`). Signalé au chef et à
+  l'UX.

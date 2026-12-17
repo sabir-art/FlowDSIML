@@ -33,7 +33,7 @@ import { parseReply, type Inline } from './agentReply';
 import { useAgentRun, type ApplyHooks, type Decision } from './useAgentRun';
 import { useAgentOrb } from './agentOrbMotion';
 import { patchPlan, patchRow, savedAll, type ActRow, type Item } from './agentRun';
-import { planEdit, undoPatches, type ConfirmSpec, type Edit } from './agentEdits';
+import { planEdit, undoPatches, type ConfirmSpec, type Edit, type EditSnapshot } from './agentEdits';
 import { ActCard, PlanCard, labelOf as rowLabel } from './AgentActions';
 import {
   createShareLink,
@@ -45,7 +45,9 @@ import {
   mediaFonts,
   removeVoices,
   trashVoice,
+  variableUsage,
 } from './api';
+import { USAGE_TOOLS } from './agentVariables';
 import { shareLinkUrl } from '../lib/embed';
 import { demoCheck } from './agentCheck';
 import { publishDiff } from '../pages/editor/publishDiff';
@@ -279,15 +281,27 @@ export function AgentPanel({
   statusRef.current = status;
   const exec = useMemo(
     () => ({
-      plan: (tool: string, input: Record<string, unknown>) =>
-        planEdit(tool, input, {
+      plan: async (tool: string, input: Record<string, unknown>) => {
+        // Variables de l'espace : usages lus juste avant (démo ouverte, autres démos, dont celles non visibles)
+        let usage: EditSnapshot['usage'];
+        if (USAGE_TOOLS.has(tool) && typeof input.key === 'string') {
+          const { data, error } = await variableUsage(ws, input.key);
+          if (!error && data) {
+            const here = data.filter((r) => r.demo_id === demoId).reduce((n, r) => n + r.uses, 0);
+            const all = data.reduce((n, r) => n + r.uses, 0);
+            usage = { key: input.key, here, elsewhere: all - here };
+          }
+        }
+        return planEdit(tool, input, {
           ...editorRef.current,
           access: accessRef.current.access,
           media: mediaRef.current ?? [],
           fonts: fontsRef.current,
           links: linksRef.current ?? [],
           publicUrl: mediaPublicUrl,
-        }),
+          usage,
+        });
+      },
       apply: async (edit: Edit, cardId: string, runId: string | null, hooks?: ApplyHooks) => {
         const ed = editorRef.current;
         let done = edit;
@@ -425,7 +439,8 @@ export function AgentPanel({
               ...(edit.part === 'theme' ||
               edit.part === 'voiceSettings' ||
               edit.part === 'playerSettings' ||
-              edit.part === 'spotlight'
+              edit.part === 'spotlight' ||
+              edit.part === 'variable'
                 ? { lines: edit.preview.map((l) => ({ field: l.field, before: l.before, after: l.after })) }
                 : {}),
             },

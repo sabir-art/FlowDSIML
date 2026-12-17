@@ -55,7 +55,7 @@ type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables'
 type Patch = Record<string, unknown>;
 /** L12 : modification annulable (valeurs avant / après des seuls champs modifiés). */
 type Change = {
-  table: 'demos' | 'steps' | 'hotspots' | 'chapters' | 'quiz_questions';
+  table: 'demos' | 'steps' | 'hotspots' | 'chapters' | 'quiz_questions' | 'variables';
   id: string;
   before: Patch;
   after: Patch;
@@ -64,7 +64,7 @@ type Change = {
 type HistoryEntry = { changes: Change[]; key: string | null; at: number; tag?: string };
 /** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
 export type AgentChange = {
-  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions';
+  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions' | 'variables';
   id: string;
   before: Patch;
   after: Patch;
@@ -85,6 +85,8 @@ export type AgentStructOp =
     }
   /** Variable de l'espace créée (AGENT-01 §1 quater) ; `created` : son identifiant. */
   | { op: 'add_variable'; key: string; label: string; value: string; created?: string }
+  /** Variable de l'espace supprimée (utilisée nulle part) ; `removed` : la ligne, pour l'annulation. */
+  | { op: 'delete_variable'; id: string; removed?: Record<string, unknown> }
   /** Questions à choix unique ajoutées au quiz (A3d). */
   | {
       op: 'add_questions';
@@ -349,6 +351,8 @@ export function useDemoEditor(demoId: string) {
         setChapters((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
       if (table === 'quiz_questions')
         setQuestions((list) => list.map((q) => (q.id === id ? { ...q, ...patch } : q)));
+      if (table === 'variables')
+        setVariables((list) => list.map((v) => (v.id === id ? { ...v, ...patch } : v)));
       queue(table, id, patch);
     };
     const record = (table: Change['table'], id: string, row: Patch | undefined, patch: Patch) => {
@@ -455,7 +459,9 @@ export function useDemoEditor(demoId: string) {
               ? hotspots
               : table === 'quiz_questions'
                 ? questions
-                : chapters;
+                : table === 'variables'
+                  ? (variables as unknown as Patch[])
+                  : chapters;
         return list.find((r) => r.id === id);
       },
       /**
@@ -570,6 +576,19 @@ export function useDemoEditor(demoId: string) {
             setVariables((l) => [...l, data].sort((a, b) => a.key.localeCompare(b.key)));
             return { op: { ...op, created: data.id }, saved, order: steps.map((x) => x.id) };
           }
+          if (op.op === 'delete_variable') {
+            // Variable utilisée nulle part (vérifié juste avant) : la ligne est gardée pour l'annulation
+            const removed = variables.find((v) => v.id === op.id);
+            if (!removed) throw new Error('variable');
+            const { error } = await deleteVariableRow(op.id);
+            if (error) throw error;
+            setVariables((l) => l.filter((v) => v.id !== op.id));
+            return {
+              op: { ...op, removed: removed as unknown as Record<string, unknown> },
+              saved,
+              order: steps.map((x) => x.id),
+            };
+          }
           if (op.op === 'add_questions') {
             // Questions à choix unique, à la suite du quiz (A3d)
             const created: string[] = [];
@@ -625,6 +644,23 @@ export function useDemoEditor(demoId: string) {
             const next = steps.filter((x) => x.id !== s.id);
             await persistOrder(next);
             return { kept: 0, order: next.map((x) => x.id) };
+          }
+          if (op.op === 'delete_variable') {
+            // Même clé recréée depuis : rien à rétablir
+            const r = op.removed as VariableRow | undefined;
+            if (!r || variables.some((v) => v.key === r.key)) return { kept: r ? 1 : 0, order: ids };
+            const { data, error } = await insertVariableRow({
+              workspace_id: r.workspace_id,
+              key: r.key,
+              label: r.label,
+              default_value: r.default_value,
+              description: r.description,
+              example: r.example,
+              value: r.value,
+            });
+            if (error) throw error;
+            setVariables((l) => [...l, data].sort((a, b) => a.key.localeCompare(b.key)));
+            return { kept: 0, order: ids };
           }
           if (op.op === 'add_variable') {
             // Variable changée depuis, ou mise depuis dans un texte de la démo : gardée

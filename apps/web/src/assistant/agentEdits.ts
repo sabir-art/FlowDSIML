@@ -12,7 +12,7 @@ import { THEME_TOOLS, planTheme } from './agentTheme';
 import { PLAYER_SETTINGS_TOOLS, planPlayerSettings } from './agentPlayerSettings';
 import { SPOTLIGHT_TOOLS, planSpotlight } from './agentSpotlight';
 import { BLUR_TOOLS, planBlur } from './agentBlur';
-import { VARIABLE_TOOLS, planAddVariable, planApplyVariable } from './agentVariables';
+import { VARIABLE_TOOLS, planAddVariable, planApplyVariable, planSetVariable } from './agentVariables';
 import { ADD_HOTSPOT_TOOLS, planAddHotspot } from './agentAddHotspot';
 import { REPLACE_CAPTURE_TOOLS, planReplaceCapture, type MediaRow } from './agentReplaceCapture';
 import { planTranslate, TRANSLATE_TOOLS } from './agentTranslate';
@@ -29,7 +29,7 @@ import { asVideo } from '../pages/editor/video/videoModel';
  */
 type Patch = Record<string, unknown>;
 export interface Change {
-  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions';
+  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions' | 'variables';
   id: string;
   before: Patch;
   after: Patch;
@@ -95,6 +95,9 @@ export type PreviewField =
   | 'blurZones'
   // Variable de l'espace créée (« Libellé|valeur par défaut »)
   | 'newVariable'
+  | 'varLabel'
+  | 'varDefault'
+  | 'deletedVariable'
   | 'question'
   | 'newQuestion'
   | 'deletedStep'
@@ -264,7 +267,10 @@ export type EditError =
   | 'NOT_YET'
   | 'NO_SCRIPT'
   | 'NO_ELEMENT'
-  | 'VARS_CHANGED';
+  | 'VARS_CHANGED'
+  // Variable de l'espace utilisée ailleurs (modifier) ou utilisée (supprimer) : fenêtre C pas encore livrée
+  | 'VAR_ELSEWHERE'
+  | 'VAR_USED';
 export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
 
 export interface EditSnapshot {
@@ -323,7 +329,9 @@ export interface EditSnapshot {
   /** Liens de partage de la démo (revoke_share_link), sans jeton. */
   links?: ShareLinkRow[];
   /** Variables de l'espace : valeur par défaut lue à la place de {{clé}} dans un script de voix off (C4). */
-  variables?: Array<{ key: string; default_value: string }>;
+  variables?: Array<{ key: string; default_value: string; id?: string; label?: string }>;
+  /** Usages de la variable visée, lus juste avant le calcul (variable_usage) : démo ouverte, autres démos. */
+  usage?: { key: string; here: number; elsewhere: number };
 }
 
 /** Outils de modification exécutés par ce module (les autres M arrivent avec A3b à A3d). */
@@ -574,6 +582,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (BLUR_TOOLS.has(tool)) return planBlur(input, snap);
       if (tool === 'apply_variable') return planApplyVariable(input, snap, setTexts);
       if (tool === 'add_variable') return planAddVariable(input, snap);
+      if (tool === 'set_variable') return planSetVariable(input, snap);
       if (SETTINGS_TOOLS.has(tool)) return planSettings(tool, input, snap);
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
