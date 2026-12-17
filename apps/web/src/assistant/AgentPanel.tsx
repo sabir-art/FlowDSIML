@@ -13,7 +13,7 @@ import { mediaPublicUrl } from '../components/media/api';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { aiBlock, audioLeft, useAiStatus, useAssistantMenu } from '../lib/ai';
-import { AttachChips } from './AttachChips';
+import { AttachChips, SentFiles } from './AttachChips';
 import { useAttachments } from './useAttachments';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 import { asSettings } from '../pages/editor/types';
@@ -486,7 +486,9 @@ export function AgentPanel({
   const mentionListId = useId();
   // AGENT-01 §4.1 (c) : fichiers joints (réglage d'espace « Fichiers joints à l'Assistant », activé par défaut)
   const filesOn = !!status?.enabled && status.features.agentFiles === true;
-  const att = useAttachments(filesOn);
+  const att = useAttachments(filesOn, { ws, demo: editor.demo!.id });
+  // Envoyer pendant « Vérification… » : le message part quand la vérification est finie (§4.2)
+  const [waiting, setWaiting] = useState<{ text: string; target?: string } | null>(null);
   const [dropping, setDropping] = useState(false);
   const cmdListId = useId();
   const { view, setView, send, retry, stop, decide } = useAgentRun(
@@ -627,19 +629,44 @@ export function AgentPanel({
   const off = cut || !!lock;
   const submit = (text: string, target?: string) => {
     if (!text.trim() || view.busy || off) return;
+    if (att.items.some((a) => a.state === 'checking')) return setWaiting({ text, target });
     setOrb('receiving');
     // §4.1 : contexte joint. L'agent ne reçoit que les numéros des étapes (leurs titres sont des données de la démo)
     const labels = mentions.map((n) => mentionLabel(t, n, mentionSteps[n - 1]?.title ?? ''));
     const note = [planMode ? t('agent.ctx.plan') : '', ...labels].filter(Boolean).join(' · ');
+    // §4.1 (c) : les fichiers prêts partent avec le message ; une puce refusée disparaît (le message part sans elle)
+    const files = att.items.flatMap((a) =>
+      a.state === 'ready' && a.serverId
+        ? [
+            {
+              id: a.serverId,
+              name: a.name,
+              size: a.size,
+              kind: a.kind ?? 'txt',
+              pages: a.pages ?? null,
+              masked: a.masked ?? 0,
+            },
+          ]
+        : [],
+    );
     send(text, target, {
       note,
       context: mentions.length ? t('agent.ctx.sent', { list: mentions.join(', ') }) : '',
+      files,
     });
+    att.clear();
     setMentions([]);
     setDraft('');
     input.current?.focus();
   };
   const focusField = () => input.current?.focus();
+  const checking = att.items.some((a) => a.state === 'checking');
+  useEffect(() => {
+    if (!waiting || checking) return;
+    setWaiting(null);
+    submit(waiting.text, waiting.target);
+    // submit change à chaque rendu : seul compte le passage à « vérification finie »
+  }, [waiting, checking]); // eslint-disable-line react-hooks/exhaustive-deps
   const mentionText = mentionQuery(draft);
   const mentionHits = mentionText === null ? [] : mentionMatches(mentionSteps, mentionText);
   const mentionOpen = mentionText !== null && comboClosed !== draft && !off && mentionSteps.length > 0;
@@ -893,7 +920,12 @@ export function AgentPanel({
                 {t('agent.file.off')}
               </p>
             )}
-            <AttachChips items={att.items} onRemove={att.remove} focusField={focusField} />
+            <AttachChips
+              items={att.items}
+              onRemove={att.remove}
+              onRetry={att.retry}
+              focusField={focusField}
+            />
             <ContextChips
               plan={planMode}
               mentions={mentions}
@@ -1121,6 +1153,7 @@ function AgentItem({
           <p className="ai-as-author sr-only">{t('ai.assistant.you')}</p>
           <p className="ai-as-text">{item.text}</p>
           {item.note && <p className="ai-ctx-note">{item.note}</p>}
+          {item.files && <SentFiles files={item.files} />}
         </div>
       );
     case 'reply':
@@ -1153,7 +1186,7 @@ function AgentItem({
       return (
         <>
           <AgentNote
-            note={flagNote(item.step, item.quote, pending, i18n.language)}
+            note={flagNote(item.step, item.quote, pending, i18n.language, item.file)}
             onModel={actions.pickModel}
           />
           {!!item.removed && <RemovedNote />}

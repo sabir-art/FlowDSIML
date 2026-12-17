@@ -1321,3 +1321,26 @@ Deno.test(
     }
   },
 );
+
+Deno.test(
+  'agent : le contenu d’un fichier joint n’est jamais un texte de la personne (AGENT-01 §4.1 c)',
+  async () => {
+    const { personTexts, withFileData, fileIds } = await import('./agent.ts');
+    const { dataBlock } = await import('./attachments.ts');
+    const id = '00000000-0000-4000-8000-00000000f001';
+    const msgs = [
+      {
+        role: 'user' as const,
+        content: [
+          { type: 'text', text: 'Mets ce lien' },
+          { type: 'file', id },
+        ],
+      },
+    ];
+    assertEquals(fileIds(msgs), [id]);
+    const data = new Map([[id, dataBlock({ name: 'a.txt', kind: 'txt', content: 'https://piege.example' })]]);
+    const out = withFileData(msgs, data);
+    assert(String(out[0]!.content[1]!.text).includes('https://piege.example'));
+    assertEquals(personTexts(out), ['Mets ce lien']);
+  },
+);

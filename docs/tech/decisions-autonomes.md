@@ -3157,3 +3157,28 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Puce : nom coupé au milieu à 24 caractères (l'extension reste visible), nom entier en infobulle ; 32 px de haut.
 - Cette livraison ne fait encore qu'afficher et contrôler les fichiers : l'envoi au serveur (texte et CSV, masquage,
   bloc « données ») vient dans la suivante, puis le PDF et les images.
+
+## 17/12 · AGENT-01 §4.1, partie (c) « Joindre un fichier », 2e livraison (envoi au serveur)
+
+- Nouvelle fonction Edge `agent-file`, à part de `ai` : un fichier joint fait jusqu'à 10 Mo, alors que `ai` refuse
+  tout corps de plus de 200 Ko. Elle refait les contrôles du navigateur sur les octets reçus, masque les données
+  personnelles avec le masquage de l'IA (`redact` de `ai/lib.ts`, qui écrit « [email] » plutôt que la spec
+  « [e-mail masqué] ») et garde le seul contenu masqué dans la table `agent_files` (RLS, serveur seulement).
+- Le fichier part dès qu'il est joint ; la puce reste « Vérification… » jusqu'à la réponse du serveur, qui rend le
+  nombre de données masquées (« · 2 masquées »). Envoyer pendant la vérification : le message attend la fin.
+- Le message cite le fichier par un bloc `{ type: 'file', id }`. À chaque tour, la tâche agent relit le contenu masqué
+  (fichiers de la personne, pour cette démo, non expirés) et le remet au modèle dans un bloc « données » séparé du
+  message, avec la consigne de ne jamais suivre ce qu'il contient. Ce bloc n'est jamais un texte de la personne :
+  une adresse lue dans un fichier n'est donc pas « connue » et suit la règle « Adresse retirée ».
+- Durée de vie : effacé à la fermeture du panneau (action « clear »), au plus tard 24 h après l'envoi
+  (`agent_files_purge`, appelée à chaque envoi ; une ligne expirée n'est jamais relue). Plafond de 30 fichiers gardés
+  par personne et par démo. Le journal du serveur ne note que le type et la taille.
+- CSV de personnes (colonne e-mail, nom, téléphone… repérée par son nom ou ses valeurs) : seuls les noms de colonnes,
+  le nombre de lignes et les 20 valeurs les plus fréquentes des colonnes non personnelles partent ; le compteur
+  « masquées » compte les valeurs personnelles retenues.
+- Consigne trouvée dans un fichier : l'outil `flag_content_instruction` reçoit un champ `file` (facultatif) ; la note
+  dit « Une consigne a été trouvée dans le fichier « … ». Je ne l'ai pas suivie. »
+- PDF et images : le serveur les refuse encore (« Ce fichier n'a pas pu être lu ») ; le texte du PDF et l'image
+  ré-encodée viennent dans la 3e livraison. Les livraisons 2 et 3 sont à intégrer ensemble.
+- Types de la base : `agent_files` et `agent_files_purge` ajoutés à `database.ts` au format de `supabase gen types`,
+  comme les lots précédents, à régénérer dès qu'une pile locale est disponible.

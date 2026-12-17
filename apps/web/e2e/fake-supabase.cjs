@@ -532,6 +532,39 @@ async function install(page, state = seed()) {
         : null;
     state.calls.push({ method, path: p, query: url.search, body });
 
+    // AGENT-01 §4.1 (c) : fonction agent-file (fichiers joints). Comme route.ts : réglage d'espace, refus rendus par le
+    // serveur (state.agentFileRefuse : { nom: raison }), données masquées comptées (adresses e-mail), effacement à
+    // la fermeture (state.agentFilesCleared). state.agentFileDown : le serveur ne répond pas (échec réseau) ;
+    // state.agentFileDelay : réponse retardée (vérification en cours).
+    // state.agentFiles garde les fichiers reçus (nom, type, contenu reçu) pour les vérifications.
+    if (p.startsWith('/functions/v1/agent-file')) {
+      if (state.agentFileDown) return route.abort();
+      if (state.agentFileDelay) await new Promise((res) => setTimeout(res, state.agentFileDelay));
+      if (body && body.action === 'clear') {
+        state.agentFilesCleared = (state.agentFilesCleared || 0) + 1;
+        state.agentFiles = [];
+        return json(route, 200, { ok: true });
+      }
+      const raw = (req.postDataBuffer() || Buffer.alloc(0)).toString('latin1');
+      const name = Buffer.from((/filename="([^"]*)"/.exec(raw) || [])[1] || '', 'latin1').toString('utf8');
+      const content =
+        (/filename="[^"]*"\r\nContent-Type: [^\r]*\r\n\r\n([\s\S]*?)\r\n--/.exec(raw) || [])[1] || '';
+      const ai = aiState(state);
+      if (!ai.enabled || ai.features.agentFiles === false)
+        return json(route, 403, { error: 'FILES_OFF', reason: 'off' });
+      const refuse = (state.agentFileRefuse || {})[name];
+      if (refuse) return json(route, 422, { error: 'FILE_REFUSED', reason: refuse });
+      const ext = (/\.([a-z0-9]+)$/i.exec(name) || [])[1] || 'png';
+      const kind =
+        { jpg: 'jpeg', pdf: 'pdf', txt: 'txt', md: 'md', csv: 'csv', webp: 'webp', jpeg: 'jpeg' }[ext] ||
+        'png';
+      const pages = kind === 'pdf' ? (content.match(/\/Type\s*\/Page(?![a-z])/gi) || []).length : null;
+      const masked = (content.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || []).length;
+      const id = `00000000-0000-4000-8000-${String(1 + (state.agentFiles || []).length).padStart(12, 'f')}`;
+      (state.agentFiles ||= []).push({ id, name, kind, content });
+      return json(route, 200, { id, kind, pages, masked });
+    }
+
     // L11 : Edge Function open-demo (accès décidé côté serveur, manifeste servi par la fonction)
     if (p.startsWith('/functions/v1/open-demo')) {
       const req0 = JSON.parse(req.postData() || '{}');

@@ -3,6 +3,7 @@
 // `search_help` (base d'aide, ici). Pas d'état côté serveur : l'historique revient du navigateur à chaque tour.
 // Logique pure : base de données, fournisseur et horloge sont passés en paramètre (testé par agent_test.ts).
 import REGISTRY from './agent-tools.json' with { type: 'json' };
+import { FILE_DATA_MARK, goneBlock, MESSAGE_FILES_MAX } from './attachments.ts';
 import {
   knownDomains,
   LINK_TOOLS,
@@ -99,7 +100,10 @@ export function personTexts(messages: Msg[]): string[] {
   const out: string[] = [];
   for (const m of messages)
     if (m.role === 'user')
-      for (const b of m.content) if (b.type === 'text' && typeof b.text === 'string') out.push(b.text);
+      for (const b of m.content)
+        // Contenu d'un fichier joint (bloc « données », AGENT-01 §4.1 c) : jamais un texte de la personne
+        if (b.type === 'text' && typeof b.text === 'string' && !b.text.startsWith(FILE_DATA_MARK))
+          out.push(b.text);
   for (const u of toolUses(messages)) {
     if (u.name !== 'ask_user') continue;
     const r = resultOf(messages, u.id);
@@ -751,6 +755,32 @@ export function outOfPlan(
 
 // ===== Historique reçu du navigateur =====
 const MAX_MESSAGES = 80;
+const FILE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Identifiants des fichiers joints de l'historique (blocs `file`), dans l'ordre. */
+export function fileIds(messages: Msg[]): string[] {
+  const out: string[] = [];
+  for (const m of messages)
+    if (m.role === 'user')
+      for (const b of m.content) if (b.type === 'file' && typeof b.id === 'string') out.push(b.id);
+  return out;
+}
+/**
+ * Chaque bloc `file` devient le bloc « données » de son fichier (contenu masqué, AGENT-01 §4.1 c) ; un fichier
+ * effacé ou inconnu devient un bloc qui le dit. Le message de la personne reste le seul texte qui fait consigne.
+ */
+export function withFileData(messages: Msg[], data: Map<string, string>): Msg[] {
+  return messages.map((m) =>
+    m.role !== 'user'
+      ? m
+      : {
+          ...m,
+          content: m.content.map((b) =>
+            b.type === 'file' ? { type: 'text', text: data.get(String(b.id)) ?? goneBlock() } : b,
+          ),
+        },
+  );
+}
 const MAX_TEXT = 20_000;
 /**
  * Historique validé : rôles connus, blocs typés, textes bornés. Les textes de la personne et les résultats d'outils
@@ -771,6 +801,7 @@ export function cleanMessages(
     if (role !== 'user' && role !== 'assistant') return null;
     if (!Array.isArray(content) || !content.length) return null;
     const blocks: Block[] = [];
+    let files = 0;
     for (const b of content) {
       if (typeof b !== 'object' || b === null || typeof (b as Block).type !== 'string') return null;
       const blk = b as Block;
@@ -783,6 +814,11 @@ export function cleanMessages(
           return null;
         }
         blocks.push({ type: 'text', text: redact(blk.text) });
+      } else if (blk.type === 'file') {
+        // AGENT-01 §4.1 (c) : fichier joint, désigné par son identifiant ; son contenu masqué est relu par la route
+        if (typeof blk.id !== 'string' || !FILE_ID.test(blk.id)) return null;
+        if (++files > MESSAGE_FILES_MAX) return null;
+        blocks.push({ type: 'file', id: blk.id });
       } else if (blk.type === 'tool_result') {
         if (typeof blk.tool_use_id !== 'string') return null;
         const c = typeof blk.content === 'string' ? blk.content : JSON.stringify(blk.content ?? '');
