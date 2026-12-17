@@ -16,6 +16,9 @@ export const abResults = (args: Args<'ab_results'>) => supabase.rpc('ab_results'
 export const abStart = (args: Args<'ab_start'>) => supabase.rpc('ab_start', args);
 export const abUpdate = (args: Args<'ab_update'>) => supabase.rpc('ab_update', args);
 export const duplicateDemo = (args: Args<'duplicate_demo'>) => supabase.rpc('duplicate_demo', args);
+/** Dette du 16/12 : démos dont la version en ligne garde des captures entières (recadrage à republier). */
+export const demosCropToRepublish = (args: Args<'demos_crop_to_republish'>) =>
+  supabase.rpc('demos_crop_to_republish', args);
 export const editorLoad = (args: Args<'editor_load'>) => supabase.rpc('editor_load', args);
 export const listMembers = (args: Args<'list_members'>) => supabase.rpc('list_members', args);
 export const quizStats = (args: Args<'quiz_stats'>) => supabase.rpc('quiz_stats', args);

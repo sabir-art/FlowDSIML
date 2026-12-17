@@ -2571,6 +2571,13 @@
       "widen": "Élargir le panneau",
       "reset": "Largeur par défaut"
     },
+    "republishCrop": {
+      "title": "Vos recadrages ne sont pas encore en ligne",
+      "body": "La version publiée contient encore les captures entières, parties coupées comprises : republiez la démo pour n’y laisser que les zones gardées.",
+      "bodyNoPublish": "La version publiée contient encore les captures entières, parties coupées comprises : demandez à une personne qui peut publier de republier la démo.",
+      "republish": "Republier la démo",
+      "later": "Plus tard"
+    },
     "saveRetry": "Réessayer",
     "saveFailed": "Vos dernières modifications ne sont pas enregistrées. Nouvel essai toutes les 30 secondes.",
     "publishDiff": {

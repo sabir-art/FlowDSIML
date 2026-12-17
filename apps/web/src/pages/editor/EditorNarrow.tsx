@@ -5,6 +5,8 @@ import { ChevronLeft, Monitor, Play, Share2 } from 'lucide-react';
 import { Select } from '@flowdsiml/ui';
 import type { Manifest } from '@flowdsiml/manifest';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
+import { RepublishCropBanner, useCropToRepublish } from './RepublishCropBanner';
+import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { useAuth } from '../../auth/AuthProvider';
 import { useDemoEditor, type DemoEditor } from './useDemoEditor';
 import { CommentsPanel } from './comments/CommentsPanel';
@@ -47,6 +49,14 @@ export function EditorNarrowView({
   const toast = useToast();
   // PUB-02 §1 : la rangée d'actions suit l'état de la démo (brouillon, modifiée après publication, à jour)
   const unpublished = useUnpublished(editor.demo);
+  // Dette du 16/12 : version en ligne aux captures entières ; Publier reste proposé pour la republier
+  const cropStale = useCropToRepublish(
+    ws?.id,
+    editor.demo?.id,
+    editor.demo?.status === 'published' ? editor.demo.current_version_id : null,
+  );
+  const shareRules = useShareRules(ws?.id);
+  const publishRef = useRef<(() => void) | null>(null);
   const viewRef = useRef<HTMLButtonElement>(null);
   const [params] = useSearchParams();
   const focusComment = params.get('comment');
@@ -97,12 +107,15 @@ export function EditorNarrowView({
     );
   const draft = editor.demo.status !== 'published';
   const publishBtn =
-    can('demo.publish') && unpublished ? (
+    can('demo.publish') && (unpublished || cropStale) ? (
       <span className="ed-publish">
         <PublishButton
           editor={editor}
           autoOpen={autoPublish}
-          register={registerPublish}
+          register={(open) => {
+            publishRef.current = open;
+            registerPublish?.(open);
+          }}
           variant={draft ? 'primary' : 'default'}
           republishLabel={t('share.publishChanges')}
           onPublished={(_n, domain) => {
@@ -126,6 +139,11 @@ export function EditorNarrowView({
           {t('editor.share')}
         </button>
       </header>
+      <RepublishCropBanner
+        stale={cropStale}
+        canPublish={can('demo.publish') && canPublishWith(shareRules, ws?.role)}
+        onRepublish={() => publishRef.current?.()}
+      />
       <div className="editor-narrow__body">
         {/* LOT3-01 : l'avis devient un encart sous la barre */}
         <div className="editor-narrow__notice" role="note">

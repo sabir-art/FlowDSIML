@@ -1,7 +1,7 @@
 -- Tests pgTAP : démos dont la version en ligne a encore une étape recadrée (dette du 16/12, lecture seule).
 begin;
 set search_path = public, extensions;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000c4a01', 'olga-recadrage@acme.example'),
@@ -48,10 +48,15 @@ select is((select count(*)::int from public.demos_crop_to_republish((select ws f
 select is((select count(*)::int from public.demos_crop_to_republish((select ws from ctx),
   '00000000-0000-0000-0000-0000000c4ad4')), 0, 'démo à la corbeille : non listée');
 
--- Lecteur : ne peut pas republier, rien n'est listé
+-- Lecteur : voit le bandeau, sans boutons (spec §3) ; une personne hors de l'espace ne voit rien
 select pg_temp.login('00000000-0000-0000-0000-0000000c4a02');
+select is((select count(*)::int from public.demos_crop_to_republish((select ws from ctx))), 1,
+  'un Lecteur voit la démo à republier (bandeau sans boutons)');
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000c4a03', 'hors-espace@autre.example');
+select pg_temp.login('00000000-0000-0000-0000-0000000c4a03');
 select is((select count(*)::int from public.demos_crop_to_republish((select ws from ctx))), 0,
-  'un Lecteur ne voit rien (il ne peut pas republier)');
+  'hors de l’espace : rien');
 
 -- Lecture seule : le manifeste n'est pas modifié
 reset role;

@@ -319,3 +319,70 @@
     text-align: left;
   }
 }
+
+/* ---- Bandeau « Vos recadrages ne sont pas encore en ligne » (spec bandeau-republier-recadrage §2) ---- */
+.publish-crop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--fd-color-border);
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-text);
+}
+.publish-crop__ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-warning);
+}
+.publish-crop__tx {
+  flex: 1;
+  min-width: 0;
+}
+.publish-crop__title,
+.publish-crop__body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.publish-crop__title {
+  font-weight: 600;
+}
+.publish-crop__acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.publish-crop__later {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.publish-crop__later:hover {
+  color: var(--fd-color-text);
+  text-decoration: underline;
+}
+.publish-crop__later:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+/* 390 px : le texte au-dessus, les boutons dessous, à droite */
+@media (max-width: 600px) {
+  .publish-crop {
+    flex-wrap: wrap;
+  }
+  .publish-crop__tx {
+    flex-basis: calc(100% - 28px);
+  }
+  .publish-crop__acts {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
