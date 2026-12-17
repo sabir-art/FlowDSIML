@@ -2,11 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { initials } from '../../lib/initials';
 import type { CenterDraft } from './centerDraft';
 import type { VisibleCourse } from './VisibleCoursesCard';
+import type { DraftSection } from './centerSections';
 
 /** L14-08 : aperçu du centre, mis à jour en direct (décoratif, masqué aux lecteurs d'écran). */
 export function CenterPreviewPane({
   draft,
   visible,
+  sections,
   canPublish,
   logoUrl,
   brand,
@@ -14,6 +16,8 @@ export function CenterPreviewPane({
 }: {
   draft: CenterDraft;
   visible: VisibleCourse[];
+  /** Lot 2 : sections dans l'ordre (les parcours prennent leur titre dans `visible`). */
+  sections: DraftSection[];
   canPublish: boolean;
   logoUrl: string | null;
   brand: string;
@@ -49,8 +53,13 @@ export function CenterPreviewPane({
             <>
               <div className="m-s" />
               <div className="m-g">
-                {visible
-                  .filter((x) => x.visible && x.info!.published > 0)
+                {sections
+                  .flatMap((sec) => {
+                    if (!sec.visible) return [];
+                    if (sec.type !== 'path') return [{ id: sec.id, title: sec.title }];
+                    const v = visible.find((x) => x.id === sec.pathId);
+                    return v?.info && v.info.published > 0 ? [{ id: sec.id, title: v.info.title }] : [];
+                  })
                   .slice(0, 4)
                   .map((x) => (
                     <div
@@ -59,7 +68,7 @@ export function CenterPreviewPane({
                       /* §18.6 : vignette illustrative (traits de texte simulés) */ data-gap-exempt=""
                     >
                       <div className="cv" />
-                      <div className="tt">{x.info!.title}</div>
+                      <div className="tt">{x.title}</div>
                       <div className="ln" />
                       <div className="ln" />
                       <div

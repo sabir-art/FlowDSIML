@@ -1,61 +1,153 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, GraduationCap, GripVertical, Settings2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  FolderOpen,
+  GripVertical,
+  Layers,
+  PenLine,
+  Plus,
+  Route,
+  Settings2,
+  Tag,
+  Trash2,
+  Type,
+} from 'lucide-react';
 import { Button, EmptyState } from '@flowdsiml/ui';
 import { CenterPreview } from '../../components/EmptyPreviews';
 import { LoadError } from '../../components/Skeleton';
-import type { CenterDraft, PathSummary } from './centerDraft';
+import { Menu, type MenuItem } from '../../components/Menu';
+import type { PathSummary } from './centerDraft';
+import { moveSection, type DraftSection, type ModuleSection } from './centerSections';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
 /** Formation du brouillon, avec son résumé (absente si la formation a été supprimée). */
 export type VisibleCourse = { id: string; visible: boolean; info?: PathSummary };
 
-/** L14-09 : carte « Formations visibles » du centre (ordre, visibilité, « Gérer les formations »). */
+/**
+ * L14-09, lot 2 (F4 §3) : carte « Sections » du centre. Parcours, Collection et Automatique dans l'ordre de la page,
+ * réordonnables (poignée, Alt + flèches, boutons), avec leur badge et un menu ⋯ (Renommer, Modifier, Masquer,
+ * Supprimer). Un Parcours se gère dans « Gérer les formations » ; il ne se supprime pas d'ici, il se masque.
+ */
 export function VisibleCoursesCard({
-  draft,
-  visible,
+  sections,
+  paths,
+  tagNames,
   counts,
-  update,
+  onChange,
   onManage,
+  onAdd,
+  onEdit,
+  onRename,
+  onDelete,
   failed = false,
   onRetry,
 }: {
-  draft: CenterDraft;
-  visible: VisibleCourse[];
+  sections: DraftSection[];
+  paths: PathSummary[];
+  tagNames: Map<string, string>;
   counts: { paths: Record<string, number> };
-  update: (patch: Partial<CenterDraft>) => void;
+  onChange: (next: DraftSection[]) => void;
   onManage: () => void;
+  onAdd: (type: 'collection' | 'auto') => void;
+  onEdit: (s: ModuleSection) => void;
+  onRename: (s: ModuleSection) => void;
+  onDelete: (s: ModuleSection) => void;
   /** ERR-01 §1.6 : formations non lues, LoadError à la place de « Aucune formation à afficher ». */
   failed?: boolean;
   onRetry?: () => void;
 }) {
   const { t } = useTranslation();
   const dragFrom = useRef<number | null>(null);
-  function move(i: number, d: -1 | 1) {
-    const list = [...(draft.paths ?? [])];
-    const j = i + d;
-    if (j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j]!, list[i]!];
-    update({ paths: list });
-  }
+  // Parcours d'une formation supprimée : pas de ligne (le brouillon est recalé au chargement)
+  const rows = sections.filter((s) => s.type !== 'path' || paths.some((p) => p.id === s.pathId));
+  const move = (i: number, to: number) => {
+    const from = sections.indexOf(rows[i]!);
+    const dest = sections.indexOf(rows[to]!);
+    if (from < 0 || dest < 0) return;
+    onChange(moveSection(sections, from, dest));
+  };
+  const toggle = (s: DraftSection, visible: boolean) =>
+    onChange(sections.map((x) => (x.id === s.id ? { ...x, visible } : x)));
+  const titleOf = (s: DraftSection) =>
+    s.type === 'path'
+      ? paths.find((p) => p.id === s.pathId)?.title || t('learners.untitled')
+      : s.title || t('learners.untitled');
+  const metaOf = (s: DraftSection) => {
+    if (s.type === 'collection') return [t('center.sections.metaCollection', { count: s.demoIds.length })];
+    if (s.type === 'auto')
+      return [
+        s.rule.by === 'recent'
+          ? t('center.sections.metaRecent', { count: s.rule.days })
+          : t('center.sections.metaTags', {
+              tags: s.rule.tagIds.map((id) => tagNames.get(id) ?? '?').join(', '),
+            }),
+      ];
+    const p = paths.find((x) => x.id === s.pathId)!;
+    return [
+      t('learners.fo.modules', { count: p.published }),
+      p.ordered ? t('center.ordered') : null,
+      p.protectedCount ? t('center.protected', { count: p.protectedCount }) : null,
+      p.expiredCount ? t('center.expired', { count: p.expiredCount }) : null,
+      p.published === 0 ? t('center.noPublished') : null,
+      p.tags.length ? p.tags.join(', ') : null,
+    ];
+  };
+  const menuOf = (s: DraftSection): MenuItem[] => {
+    const vis: MenuItem = s.visible
+      ? { label: t('center.sections.hide'), icon: <EyeOff />, onSelect: () => toggle(s, false) }
+      : { label: t('center.sections.show'), icon: <Eye />, onSelect: () => toggle(s, true) };
+    if (s.type === 'path')
+      return [{ label: t('center.sections.edit'), icon: <PenLine />, onSelect: onManage }, vis];
+    return [
+      { label: t('center.sections.rename'), icon: <Type />, onSelect: () => onRename(s) },
+      { label: t('center.sections.edit'), icon: <PenLine />, onSelect: () => onEdit(s) },
+      vis,
+      { label: t('center.sections.delete'), icon: <Trash2 />, danger: true, onSelect: () => onDelete(s) },
+    ];
+  };
+
   return (
     <section className="fd-card" aria-labelledby="c-vis">
       <div className="fd-card__head">
         <span className="fd-icon-chip">
-          <GraduationCap {...ICON} />
+          <Layers {...ICON} />
         </span>
         <h2 className="fd-card__title" id="c-vis">
-          {t('center.visible')}
+          {t('center.sections.title')}
         </h2>
-        {/* EMPTY-01 : l'action reste dans la barre de la section, même vide */}
-        <Button size="sm" icon={<Settings2 />} onClick={onManage}>
-          {t('learners.paths.manage')}
-        </Button>
+        {/* EMPTY-01 : les actions restent dans la barre de la section, même vide */}
+        <span className="sec14-acts">
+          <Button size="sm" variant="ghost" icon={<Settings2 />} onClick={onManage}>
+            {t('learners.paths.manage')}
+          </Button>
+          <Menu
+            label={t('center.sections.add')}
+            trigger={{ icon: <Plus />, text: t('center.sections.add') }}
+            items={[
+              {
+                label: t('center.sections.addCollection'),
+                icon: <FolderOpen />,
+                end: <span className="fd-help">{t('center.sections.addCollectionHint')}</span>,
+                onSelect: () => onAdd('collection'),
+              },
+              {
+                label: t('center.sections.addAuto'),
+                icon: <Tag />,
+                end: <span className="fd-help">{t('center.sections.addAutoHint')}</span>,
+                onSelect: () => onAdd('auto'),
+              },
+            ]}
+          />
+        </span>
       </div>
       {failed ? (
         <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={onRetry} />
-      ) : visible.length === 0 ? (
+      ) : rows.length === 0 ? (
         <EmptyState
           level={3}
           preview={<CenterPreview />}
@@ -64,33 +156,22 @@ export function VisibleCoursesCard({
         />
       ) : (
         <>
-          <ul className="vis" aria-label={t('center.visibleOrder')}>
-            {visible.map((x, i) => {
-              const p = x.info!;
-              const parts = [
-                t('learners.fo.modules', { count: p.published }),
-                p.ordered ? t('center.ordered') : null,
-                p.protectedCount ? t('center.protected', { count: p.protectedCount }) : null,
-                p.expiredCount ? t('center.expired', { count: p.expiredCount }) : null,
-                p.published === 0 ? t('center.noPublished') : null,
-                !x.visible ? t('center.hidden') : null,
-                p.tags.length ? p.tags.join(', ') : null,
-              ].filter(Boolean);
+          <ul className="vis" aria-label={t('center.sections.order')}>
+            {rows.map((s, i) => {
+              const title = titleOf(s);
+              const parts = [...metaOf(s), !s.visible ? t('center.hidden') : null].filter(Boolean);
               return (
                 <li
-                  key={x.id}
-                  className={x.visible ? undefined : 'off'}
+                  key={s.id}
+                  className={s.visible ? undefined : 'off'}
+                  data-type={s.type}
                   draggable
                   onDragStart={() => (dragFrom.current = i)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => {
                     const from = dragFrom.current;
                     dragFrom.current = null;
-                    if (from === null || from === i) return;
-                    const list = [...(draft.paths ?? [])];
-                    const [it] = list.splice(from, 1);
-                    list.splice(i, 0, it!);
-                    update({ paths: list });
+                    if (from !== null && from !== i) move(from, i);
                   }}
                 >
                   <span className="grip" title={t('center.dragHint')} aria-hidden="true">
@@ -98,56 +179,68 @@ export function VisibleCoursesCard({
                   </span>
                   <input
                     type="checkbox"
-                    checked={x.visible}
-                    aria-label={t('center.show', { title: p.title })}
+                    checked={s.visible}
+                    aria-label={t('center.show', { title })}
                     aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                    onChange={(e) =>
-                      update({
-                        paths: (draft.paths ?? []).map((y) =>
-                          y.id === x.id ? { ...y, visible: e.target.checked } : y,
-                        ),
-                      })
-                    }
+                    onChange={(e) => toggle(s, e.target.checked)}
                     onKeyDown={(e) => {
                       if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
                         e.preventDefault();
-                        move(i, e.key === 'ArrowUp' ? -1 : 1);
+                        move(i, i + (e.key === 'ArrowUp' ? -1 : 1));
                         const el = e.currentTarget;
                         requestAnimationFrame(() => el.focus());
                       }
                     }}
                   />
                   <span>
-                    <b>{p.title || t('learners.untitled')}</b>
+                    <b>{title}</b>
                     <small>{parts.join(' · ')}</small>
                   </span>
-                  <span className="fd-help">{t('learners.count', { count: counts.paths[p.id] ?? 0 })}</span>
-                  {/* L34 (WCAG 2.5.7) : réordonner sans glisser, d'un clic */}
-                  <span className="vis-move">
-                    <button
-                      type="button"
-                      className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
-                      aria-label={t('center.moveUp', { title: p.title || t('learners.untitled') })}
-                      disabled={i === 0}
-                      onClick={() => move(i, -1)}
-                    >
-                      <ArrowUp aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
-                      aria-label={t('center.moveDown', { title: p.title || t('learners.untitled') })}
-                      disabled={i === (draft.paths ?? []).length - 1}
-                      onClick={() => move(i, 1)}
-                    >
-                      <ArrowDown aria-hidden="true" />
-                    </button>
+                  <span className="vis-end">
+                    <span className="fd-badge vis-type">
+                      {s.type === 'path' ? (
+                        <Route {...ICON} />
+                      ) : s.type === 'collection' ? (
+                        <FolderOpen {...ICON} />
+                      ) : (
+                        <Tag {...ICON} />
+                      )}
+                      {t(`center.sections.type_${s.type}`)}
+                    </span>
+                    {s.type === 'path' && (
+                      <span className="fd-help">
+                        {t('learners.count', { count: counts.paths[s.pathId] ?? 0 })}
+                      </span>
+                    )}
+                    {/* L34 (WCAG 2.5.7) : réordonner sans glisser, d'un clic */}
+                    <span className="vis-move">
+                      <button
+                        type="button"
+                        className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+                        aria-label={t('center.moveUp', { title })}
+                        disabled={i === 0}
+                        onClick={() => move(i, i - 1)}
+                      >
+                        <ArrowUp aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+                        aria-label={t('center.moveDown', { title })}
+                        disabled={i === rows.length - 1}
+                        onClick={() => move(i, i + 1)}
+                      >
+                        <ArrowDown aria-hidden="true" />
+                      </button>
+                    </span>
+                    <Menu label={t('center.sections.more', { title })} items={menuOf(s)} />
                   </span>
                 </li>
               );
             })}
           </ul>
           <p className="fd-help cfg-help">{t('center.visibleHelp')}</p>
+          <p className="fd-help cfg-help">{t('center.sections.help')}</p>
         </>
       )}
     </section>

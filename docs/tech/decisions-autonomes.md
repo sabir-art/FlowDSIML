@@ -3302,3 +3302,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Dossier restreint : une démo dont un dossier ou un dossier parent est restreint ne sort jamais d'une Collection ou
   d'une Automatique, même pour un visiteur identifié. Les modules d'un Parcours gardent leur règle actuelle
   (signalé au chef).
+
+## 17/12 · Centre de formation, lot 2c : administration des sections (F4 §3)
+
+- La carte « Formations visibles » devient « Sections » (titre de la maquette f4-centre) et garde ses contrôles
+  testés : case « Afficher … », Alt + flèches, boutons Monter / Descendre, poignée. S'y ajoutent le badge du type
+  et le menu ⋯. Les e2e `erreurs-chargement` et `demo-center` suivent le nouveau titre.
+- « Gérer les formations » reste à côté de « Ajouter une section » : un Parcours se crée et se modifie dans la
+  fenêtre des formations. Son menu ⋯ propose Modifier (cette fenêtre) et Masquer ; il ne se supprime pas d'ici.
+- `sections` n'est écrite dans le brouillon qu'à la première Collection ou Automatique : un centre qui ne fait que
+  réordonner ses Parcours ne change que `paths`, comme avant. Une fois écrite, `paths` suit toujours ses Parcours.
+- Collection : l'ordre des modules est l'ordre dans lequel l'admin les coche. Automatique : par défaut « publiés
+  récemment », 30 jours, 12 modules.
+- Aperçu : 4 cartes au plus, dans l'ordre des sections (une carte par Collection ou Automatique, titrée).

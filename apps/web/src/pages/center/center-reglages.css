@@ -219,7 +219,7 @@
 }
 .vis li {
   display: grid;
-  grid-template-columns: 24px 20px minmax(0, 1fr) auto auto;
+  grid-template-columns: 24px 20px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
@@ -232,15 +232,27 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* Sous 480 px, cinq colonnes ne tiennent pas : le nombre d'apprenants passe sous le titre */
+/* Lot 2 (F4 §3) : badge du type, nombre d'apprenants, flèches et menu ⋯ en bout de ligne */
+.vis-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-2);
+}
+.vis-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fd-space-1);
+}
+/* Sous 480 px, la fin de ligne passe sous le titre */
 @media (max-width: 479px) {
   .vis li {
-    grid-template-columns: 24px 20px minmax(0, 1fr) auto;
-    row-gap: 8px;
+    grid-template-columns: 24px 20px minmax(0, 1fr);
+    row-gap: var(--fd-space-2);
   }
-  .vis li > .fd-help {
+  .vis li > .vis-end {
     grid-column: 3;
     grid-row: 2;
+    flex-wrap: wrap;
   }
 }
 .vis li small {
@@ -256,12 +268,6 @@
 }
 .vis li {
   cursor: grab;
-}
-@media (max-width: 479px) {
-  .vis li > .vis-move {
-    grid-column: 4;
-    grid-row: 1 / span 2;
-  }
 }
 .vis-move {
   display: inline-flex;
@@ -438,4 +444,54 @@
 .row14 {
   display: grid;
   gap: 4px;
+}
+
+/* Lot 2 (F4 §3) : actions de la carte « Sections » et fenêtre d'une Collection ou d'une Automatique */
+.sec14-acts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--fd-space-2);
+  margin-left: auto;
+}
+.sec14-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-4);
+}
+.sec14-set {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-2);
+}
+.sec14-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--fd-space-1);
+  max-height: 260px;
+  overflow-y: auto;
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface-sunken);
+}
+.sec14-list li {
+  padding: var(--fd-space-1) var(--fd-space-2);
+}
+.sec14-list--tags {
+  max-height: 180px;
+}
+.sec14-rule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fd-space-4);
+}
+.sec14-num {
+  max-width: 120px;
+}
+.sec14-err {
+  color: var(--fd-color-danger);
+}
+.sec14-search {
+  width: 100%;
 }
