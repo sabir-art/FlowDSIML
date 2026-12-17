@@ -3222,4 +3222,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   français pour un invitant anglophone.
 - La spec L11 §2 cite la langue de l'espace en second : elle n'existe pas en base ; la langue de l'invitant la remplace,
   comme avant.
-- Hors périmètre : l'e-mail de demande de lien d'un visiteur reste en français (pas de version anglaise du modèle).
+- E-mail de demande de lien d'un visiteur : anglais si la démo est en anglais, français sinon (aucun invitant dont
+  reprendre la langue ; une démo en espagnol reçoit donc le français). Textes anglais écrits sur le modèle de
+  l'invitation anglaise (anglais britannique, guillemets “ ”), à relire par l'UX.
