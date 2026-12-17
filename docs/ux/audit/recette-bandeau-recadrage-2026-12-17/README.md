@@ -21,3 +21,13 @@ Les 6 cas de la spec passent :
 2. **Bandeau visible pour tout membre, Lecteur compris, sans boutons : confirmée.** C'est ce que prévoit la spec (§3) : la personne sait que la version en ligne montre les parties coupées, et à qui s'adresser. La fonction `demos_crop_to_republish` ne rend que des démos que ce membre lit déjà, et les dossiers restreints sont respectés.
 
 Hors interface, pour le chef : le dev indique avoir modifié la migration 20261217130000 avant son arrivée sur `main` (255a53ad, pas encore intégré).
+
+---
+
+## Re-recette 7658edc0 : P2 à 390 px levé
+
+- `bandeau-recadrage.e2e` : 15 ok en clair, 15 ok en sombre. La CI tournait encore.
+- Sur une démo à jour, à 390 px, « Republier la démo » est la seule action : « Publier les modifications » n'apparaît plus (`bandeau-390-7658edc0-clair.png`). Le bouton du bandeau ouvre lui-même la fenêtre de publication.
+- Le texte reste au-dessus des boutons, sans débordement.
+
+Plus aucun point ouvert sur le bandeau.
