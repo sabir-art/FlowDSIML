@@ -204,11 +204,17 @@ export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, r
   const key = row.edit?.link ? linkKey(row.edit.link) : row.tool;
   const host = row.edit?.link?.host ?? '';
   const done = t(`agent.act.tool.${key}`, { count, lang, host, defaultValue: t('agent.act.tool.default') });
+  const infinitive = t(`agent.act.todo.${key}`, {
+    count,
+    lang,
+    defaultValue: t('agent.act.todo.default', { count }),
+  });
+  // Règle C3 : seule une ligne « Faite » passe au participe ; échouée, elle garde « non … » ou l'infinitif
   const text = (
     todo
-      ? t(`agent.act.todo.${key}`, { count, lang, defaultValue: t('agent.act.todo.default', { count }) })
+      ? infinitive
       : row.state === 'failed'
-        ? t(`agent.act.notDone.${row.tool}`, { count, defaultValue: done })
+        ? t(`agent.act.notDone.${row.tool}`, { count, defaultValue: infinitive })
         : row.state === 'running'
           ? t(`agent.act.running.${row.tool}`, { count, defaultValue: done })
           : done

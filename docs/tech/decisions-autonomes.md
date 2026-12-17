@@ -3347,3 +3347,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   - démo non visible : « …, et dans 1 démo que vous ne voyez pas » ;
   - seulement des démos non visibles : « Elle est aussi utilisée dans 1 démo que vous ne voyez pas. »
 - Le refus « VAR_ELSEWHERE » et son texte sont retirés : la fenêtre le remplace.
+
+## 17/12 · Recette UX des fenêtres C (cbba5445)
+
+- Ligne « Échouée » : elle garde son texte « non … » quand il existe (voix, traduction, lien…), sinon l'infinitif
+  (règle C3). Elle ne passe plus jamais au participe.
+- « Formulaire rétabli · à rebrancher sur l’étape n » n'est pas couvert par l'e2e. Brancher un autre formulaire ouvre
+  son panneau, qui ferme l'assistant, et la conversation est alors effacée : plus de « Annuler ». Le cas reste traité
+  dans le code par prudence.
