@@ -3334,6 +3334,7 @@
         "tablet": "tablette"
       },
       "tests": {
+        "abSinceStart": "depuis le début du test",
         "demo": "Démo analysée",
         "empty": "Aucun sondage, test ou menu de choix dans cette démo.",
         "abTitle": "Test A/B · étape {{n}}",
