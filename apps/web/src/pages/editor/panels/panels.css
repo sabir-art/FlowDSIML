@@ -402,12 +402,6 @@
   --fd-color-text: #080808;
   color-scheme: light;
 }
-:root .mk .ed-tool .st-bubble__ai {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
 
 /* ===== Suite du parcours (planche v1.1, .rule) : surface du panneau encadrée, rayon 12, padding 8 ===== */
 :root .mk :is(.ed-tool, .blurm-side) .rules-sec .br-rule {
@@ -469,9 +463,42 @@
   color: #fff;
   font: 600 11px / 1.45 var(--fd-font-sans);
 }
-/* « Généré par IA, à vérifier » et « Modifier dans l'aperçu » sur une ligne (planche v1.1) */
+/* « Généré par IA, à vérifier » sur une ligne (planche v1.1) */
 :root .mk .ed-tool .st-bubble__meta {
   flex-wrap: nowrap;
   gap: 6px;
   white-space: nowrap;
+}
+
+/* ===== r090 (retours éditeur du 16/12, planche r090-bulle) : aperçu en lecture seule, puis les champs ===== */
+:root .mk .ed-tool .st-bubble__lbl {
+  margin: 0 0 6px;
+  font: 500 12px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+:root .mk .ed-tool .st-bubble {
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface-sunken);
+  cursor: default;
+  user-select: none;
+}
+:root .mk .ed-tool .st-bubble__card {
+  font: 400 13px / 1.45 var(--fd-font-sans);
+  overflow-wrap: anywhere;
+}
+/* Le titre passe à la ligne, jamais coupé */
+:root .mk .ed-tool .st-bubble__title {
+  display: block;
+  margin: 0 0 4px;
+  font: 700 14px / 1.35 var(--fd-font-sans);
+}
+:root .mk .ed-tool .st-bubble__text > p {
+  margin: 0;
+}
+/* Position et Bouton : 16 px sous les champs */
+:root .mk .ed-tool .st-bubble__fields + .st-bubble__meta {
+  margin-bottom: 0;
+}
+:root .mk .ed-tool .st-bubble__meta:empty {
+  display: none;
 }

@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Scan, Sparkles } from 'lucide-react';
-import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HotspotAction } from '@flowdsiml/manifest';
 import { Select } from '@flowdsiml/ui';
@@ -9,6 +8,8 @@ import { VarTextField } from '../vars/VarTextField';
 import type { CatalogItem } from '../../../lib/varCatalog';
 import { Row, Section, SegmentedIcons } from '../../../components/inspector/Inspector';
 import { AiBadge } from '../../../assistant/AiWrite';
+import { escapeHtml } from '@flowdsiml/core';
+import { usePreviewMode, varPreview } from '../vars/varPreview';
 
 type Place = 'auto' | 'top' | 'bottom' | 'left' | 'right';
 type Btn = 'next' | 'goto' | 'url' | 'none';
@@ -31,12 +32,14 @@ const placeOf = (h: HotspotRow): Place =>
 const btnOf = (h: HotspotRow): Btn => asAction(h.action).type as Btn;
 
 /**
- * INSPECTOR-01 v1.1 (planche « Contenu de l'étape ») : aperçu de la bulle, modifiable sur place (titre et texte,
- * variables en pastille), puis la mention IA et « Modifier dans l'aperçu ». En tête d'Étape et du Hotspot.
+ * r090 (retours éditeur du 16/12, planche r090-bulle) : la bulle telle que le visiteur la verra, en lecture seule
+ * (valeurs d'exemple ou de repli, comme le canevas ; aria-hidden, le contenu étant dans les champs), puis les champs
+ * Titre et Texte cadrés, variables en puces. En tête d'Étape et du Hotspot.
  */
 export function BubblePreview({ idPrefix, editor, step, index, hotspot, catalog, readOnly }: Props) {
   const { t } = useTranslation();
-  const box = useRef<HTMLDivElement>(null);
+  const mode = usePreviewMode();
+  const vp = varPreview(catalog, editor.variables, mode);
   const opts = asStepOptions(step.options);
   const aiMarked = !!(step.options as { aiText?: boolean } | null)?.aiText;
   const last = index === editor.steps.length - 1;
@@ -59,72 +62,80 @@ export function BubblePreview({ idPrefix, editor, step, index, hotspot, catalog,
 
   return (
     <>
-      <div className="st-bubble" ref={box}>
+      <p className="st-bubble__lbl">
+        {t(mode === 'fallbacks' ? 'editor.bubble.previewFallbacks' : 'editor.bubble.previewExamples')}
+      </p>
+      <div className="st-bubble" aria-hidden="true">
         {/* data-gap-exempt : titre et texte d'une même bulle, serrés comme dans le lecteur */}
         <div className="st-bubble__card" data-gap-exempt>
-          <VarTextField
-            singleLine
-            id={titleId}
-            label={t('editor.bubble.titleLabel')}
-            maxLength={200}
-            catalog={catalog}
-            canManage={!readOnly}
-            disabled={readOnly}
-            placeholder={t('editor.newHotspot')}
-            value={hotspot.title}
-            onChange={(v) => {
-              if (v === hotspot.title) return;
-              set({ title: v });
-              // L38-9 : l'étape reprend le titre de sa première bulle tant qu'il n'a pas été saisi
-              if (first && (!step.title.trim() || step.title === hotspot.title))
-                editor.updateStep(step.id, { title: v });
-              clearAi();
+          <b
+            className="st-bubble__title"
+            dangerouslySetInnerHTML={{
+              __html: vp.plainHtml(hotspot.title) || escapeHtml(t('editor.newHotspot')),
             }}
           />
-          <VarTextField
-            id={textId}
-            label={t('editor.bubble.textLabel')}
-            catalog={catalog}
-            canManage={!readOnly}
-            disabled={readOnly}
-            hideCount
-            rows={1}
-            value={hotspot.body}
-            onChange={(v) => {
-              if (v === hotspot.body) return;
-              set({ body: v });
-              clearAi();
-            }}
-          />
-          <div className="st-bubble__foot" aria-hidden="true">
+          {hotspot.body.trim() && (
+            <div
+              className="st-bubble__text p-rich"
+              dangerouslySetInnerHTML={{ __html: vp.html(hotspot.body) }}
+            />
+          )}
+          <div className="st-bubble__foot">
             <span>{t('editor.bubble.count', { n: index + 1, total: editor.steps.length })}</span>
             {btnOf(hotspot) !== 'none' && (
               <span className="st-bubble__btn">
-                {opts.buttonLabel || (last ? t('editor.hs.finish') : t('editor.hs.next'))}
+                {vp.text(opts.buttonLabel) || (last ? t('editor.hs.finish') : t('editor.hs.next'))}
               </span>
             )}
           </div>
         </div>
       </div>
+      <div className="st-bubble__fields">
+        <VarTextField
+          singleLine
+          id={titleId}
+          label={t('editor.bubble.titleLabel')}
+          labelContent={t('editor.bubble.titleShort')}
+          maxLength={200}
+          catalog={catalog}
+          canManage={!readOnly}
+          disabled={readOnly}
+          placeholder={t('editor.newHotspot')}
+          value={hotspot.title}
+          onChange={(v) => {
+            if (v === hotspot.title) return;
+            set({ title: v });
+            // L38-9 : l'étape reprend le titre de sa première bulle tant qu'il n'a pas été saisi
+            if (first && (!step.title.trim() || step.title === hotspot.title))
+              editor.updateStep(step.id, { title: v });
+            clearAi();
+          }}
+        />
+        <VarTextField
+          id={textId}
+          label={t('editor.bubble.textLabel')}
+          labelContent={t('editor.bubble.textShort')}
+          catalog={catalog}
+          canManage={!readOnly}
+          disabled={readOnly}
+          hideCount
+          rows={2}
+          value={hotspot.body}
+          onChange={(v) => {
+            if (v === hotspot.body) return;
+            set({ body: v });
+            clearAi();
+          }}
+        />
+      </div>
+      {/* L30-02 : repère « IA » jusqu'à la prochaine modification manuelle */}
       <div className="st-bubble__meta">
-        <span className="st-bubble__ai">
-          {/* L30-02 : repère « IA » jusqu'à la prochaine modification manuelle */}
-          {!aiMarked && <AiBadge fieldKey={`hs:${hotspot.id}:body`} text={hotspot.body} />}
-          {aiMarked && (
-            <span className="ai-mention st-ai-mention">
-              <Sparkles aria-hidden="true" />
-              {t('ai.mention')}
-            </span>
-          )}
-        </span>
-        {!readOnly && (
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => box.current?.querySelector<HTMLElement>('[contenteditable="true"]')?.focus()}
-          >
-            {t('editor.bubble.editInPreview')}
-          </button>
+        {!aiMarked && <AiBadge fieldKey={`hs:${hotspot.id}:body`} text={hotspot.body} />}
+        {aiMarked && (
+          <span className="ai-mention st-ai-mention">
+            <Sparkles aria-hidden="true" />
+            {t('ai.mention')}
+          </span>
         )}
       </div>
     </>

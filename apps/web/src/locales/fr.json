@@ -2528,7 +2528,10 @@
     "zoomPreview": "Aperçu du zoom à {{n}} %",
     "bubble": {
       "title": "Bulle",
-      "editInPreview": "Modifier dans l’aperçu",
+      "previewExamples": "Aperçu · valeurs d’exemple",
+      "previewFallbacks": "Aperçu · valeurs de repli",
+      "titleShort": "Titre",
+      "textShort": "Texte",
       "titleLabel": "Titre de la bulle",
       "textLabel": "Texte de la bulle",
       "position": "Position",

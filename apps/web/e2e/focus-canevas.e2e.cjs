@@ -22,6 +22,8 @@ const ok = (cond, msg) => {
 
 /** Prune du focus sur une surface claire à aspect fixe (bulle, capture en fd-player-scope), dans les deux thèmes. */
 const PRUNE = 'rgb(163, 25, 91)';
+/** r090 : focus des champs du panneau (jeton --fd-color-focus), selon le thème de l'app. */
+const APP_FOCUS = { light: PRUNE, dark: 'rgb(207, 134, 169)' };
 
 /**
  * Cas : écran, cible du focus, cadre qui porte le repère (sinon la cible), préparation éventuelle, couleur du
@@ -46,7 +48,7 @@ const CASES = [
       for (const k of ['ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowLeft']) await p.keyboard.press(`Shift+${k}`);
     },
   },
-  // Éditeur de la bulle (titre, texte) et « Insérer une variable », qui n'apparaît que pendant la saisie
+  // Champs de la bulle sous l'aperçu (titre, texte) et « Insérer une variable » (r090)
   ...[
     ['bulle', 'Éditeur'],
     ['bulle-commentaires', 'Éditeur · Commentaires'],
@@ -56,18 +58,19 @@ const CASES = [
     {
       key,
       screen,
-      target: '.st-bubble .var-rte .tiptap',
+      target: '.st-bubble__fields .var-rte .tiptap',
       frame: '.var-rte',
       editor: true,
-      focus: PRUNE,
+      // r090 : les champs Titre et Texte sont sous l'aperçu, sur la surface du panneau (plus dans la bulle claire)
+      focus: APP_FOCUS,
     },
     {
       key: `${key}-variable`,
       screen,
-      before: '.st-bubble .var-rte .tiptap',
-      target: '.st-bubble .var-rte__add',
+      before: '.st-bubble__fields .var-rte .tiptap',
+      target: '.st-bubble__fields .var-rte__add',
       editor: true,
-      focus: PRUNE,
+      focus: APP_FOCUS,
     },
   ]),
   { key: 'flou', screen: 'Éditeur · zone de flou', target: '.canvas-blur', editor: true, focus: PRUNE },
@@ -261,7 +264,10 @@ async function measure({ target, frame, before }) {
           continue;
         }
         const bad = r.list.filter(
-          (x) => x.ratio < 3 || x.clipped || (c.focus && !x.colors.includes(c.focus)),
+          (x) =>
+            x.ratio < 3 ||
+            x.clipped ||
+            (c.focus && !x.colors.includes(typeof c.focus === 'object' ? c.focus[theme] : c.focus)),
         );
         ok(
           r.list.length > 0 && bad.length === 0,

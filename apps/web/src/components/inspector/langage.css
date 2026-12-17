@@ -111,23 +111,6 @@
   align-items: center;
   min-height: 28px;
 }
-:root .mk .ed-tool .st-bubble__meta .link-button {
-  min-height: 24px;
-  font-size: 12px;
-  color: var(--fd-insp-meta);
-  text-decoration: none;
-}
-:root .mk .ed-tool .st-bubble__meta .link-button:hover {
-  color: var(--fd-color-text);
-  text-decoration: underline;
-}
-/* Fitts : 28 px au moins pour « Modifier dans l'aperçu » et l'icône « { } » */
-:root .mk .ed-tool .st-bubble__meta .link-button {
-  min-height: 28px;
-}
-:root .mk .ed-tool .st-bubble__meta .link-button {
-  padding: 0;
-}
 :root .mk :is(.ed-tool, .blurm-side) .insp-act > .menu > .menu-trigger {
   width: 100%;
   justify-content: center;
@@ -143,9 +126,6 @@
   background: var(--fd-color-primary);
   opacity: 1;
 }
-:root .mk .ed-tool .st-bubble .var-rte :is(.var-rte__bar, .var-rte__add) {
-  display: none;
-}
 :root .mk .ed-tool[data-tool-panel='step'] .var-rte--single .var-rte__add svg {
   font-size: initial;
 }
@@ -158,24 +138,6 @@
 :root .mk .ed-tool .ai-as-msg .ai-preview h4 .muted {
   font-weight: 400;
   color: var(--fd-insp-meta);
-}
-:root .mk .ed-tool .st-bubble #st-bubble-title,
-:root .mk .ed-tool .st-bubble .var-rte--single .ProseMirror {
-  font: 650 14px / 1.4 var(--fd-font-sans);
-}
-:root .mk .ed-tool .st-bubble .var-rte .ProseMirror {
-  min-height: 0;
-  padding: 0;
-  color: inherit;
-}
-:root .mk .ed-tool .st-bubble .var-rte:not(.var-rte--single) .ProseMirror {
-  font: 400 13px / 1.45 var(--fd-font-sans);
-}
-:root .mk .ed-tool .st-bubble .var-rte--single .ProseMirror {
-  font: 700 13px / 1.45 var(--fd-font-sans);
-}
-:root .mk .ed-tool .st-bubble .var-rte:not(.var-rte--single) .ProseMirror {
-  font: 400 12.5px / 1.45 var(--fd-font-sans);
 }
 /* Test A/B : le libellé et son action sur une ligne */
 :root .mk .ed-tool .ab-row {

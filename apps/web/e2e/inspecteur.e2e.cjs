@@ -99,6 +99,8 @@ function audit(modal) {
   // Champs sans contour hors focus
   out.bordered = [...body.querySelectorAll('.input, .textarea, .fd-sel, .fd-input, .var-rte')]
     .filter(vis)
+    // r090 (planche r090-bulle, 16/12) : Titre et Texte de la bulle sont des champs cadrés sous l'aperçu
+    .filter((e) => !e.closest('.st-bubble__fields'))
     .filter((e) => e !== document.activeElement && !e.contains(document.activeElement))
     .filter((e) => {
       const cs = getComputedStyle(e);
