@@ -166,6 +166,29 @@ const manifest = (locale = 'fr') => ({
     await q.close();
   }
 
+  // ===== Dette du 17/12 : flèche droite dès que la capture apparaît (écouteur posé avant l'affichage) =====
+  {
+    const p = await page('fr-FR');
+    await p.route('**/rest/v1/rpc/**', (r) => r.fulfill(json(null)));
+    await p.route('**/functions/v1/open-demo', (r) =>
+      r.fulfill(json({ status: 'ok', manifest: manifest('fr') })),
+    );
+    await p.goto(`${PLAYER}/#/d/${manifest('fr').demoId}`);
+    // Aucune attente entre l'apparition de la capture et la touche
+    await p.locator('.p-img').first().waitFor();
+    await p.keyboard.press('ArrowRight');
+    const moved = await p
+      .locator('.p-img[alt*=" 2 "]')
+      .first()
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    ok(moved, 'flèche droite appuyée dès l’apparition de la capture : étape 2');
+    await p.close();
+  }
+
   // ===== §2 : fin d'un module ouvert depuis le Centre =====
   {
     const p = await demo('fr-FR', manifest('fr'), '?c=ml-exemple&f=00000000-0000-4000-8000-0000000000f1');
