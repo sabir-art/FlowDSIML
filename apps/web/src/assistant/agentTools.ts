@@ -19,6 +19,8 @@ export interface DemoSnapshot {
     body: string | null;
     chapter_id: string | null;
     page_title: string | null;
+    /** Formulaire affiché avant l'étape (delete_form). */
+    gate_form_id?: string | null;
     /** Éléments désignables pour add_hotspot (élément cliqué d'une capture, éléments d'une page HTML). */
     element_meta?: unknown;
     html_meta?: unknown;
@@ -35,6 +37,8 @@ export interface DemoSnapshot {
   settings: Record<string, unknown>;
   /** Questions du quiz de la démo (A3d). */
   questions?: Array<{ id: string; position: number; prompt: string }>;
+  /** Formulaires de la démo (delete_form) : titre et champs, jamais les leads. */
+  forms?: Array<{ id: string; title: string | null; fields: unknown }>;
   /** « Vérifier » (`check_demo`) : contrôles de la publication, calculés à la demande. */
   check?: () => unknown;
   /** Liens de partage de la démo (`list_share_links`), sans adresse ni jeton ; null tant qu'ils ne sont pas lus. */
@@ -106,6 +110,13 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
         chapters: chapters.map((c) => ({ id: c.id, title: c.title })),
         // A3d : questions du quiz, dans l'ordre
         quiz: ordered(d.questions ?? []).map((q, i) => ({ n: i + 1, id: q.id, prompt: q.prompt })),
+        // Formulaires (delete_form) : identifiant, titre, nombre de champs, étapes qui l'affichent
+        forms: (d.forms ?? []).map((f) => ({
+          id: f.id,
+          title: f.title ?? '',
+          fields: Array.isArray(f.fields) ? f.fields.length : 0,
+          steps: ordered(d.steps).flatMap((s, i) => (s.gate_form_id === f.id ? [i + 1] : [])),
+        })),
       });
     }
     case 'get_step': {

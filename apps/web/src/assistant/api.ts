@@ -18,6 +18,9 @@ export const quizAttemptsCount = (demoId: string) =>
 /** A3d : nombre de formations dont la démo est un module (fenêtre « Supprimer le quiz »). */
 export const demoPathCount = (demoId: string) =>
   supabase.from('path_modules').select('path_id', { count: 'exact', head: true }).eq('demo_id', demoId);
+/** §1 quinquies : leads déjà reçus par la démo (fenêtre « Supprimer le formulaire » ; ils restent dans Leads). */
+export const demoLeadsCount = (demoId: string) =>
+  supabase.from('leads').select('id', { count: 'exact', head: true }).eq('demo_id', demoId);
 export const glossaryTermsOf = (wsId: string) =>
   supabase.from('glossary_terms').select('term').eq('workspace_id', wsId);
 export const liveDemoTitlesOf = (wsId: string) =>

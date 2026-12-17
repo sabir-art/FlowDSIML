@@ -1438,11 +1438,17 @@
       "name": "delete_form",
       "zone": "editor.quiz_form",
       "base": "C",
-      "status": "later",
-      "description": "Supprime le formulaire.",
+      "status": "ready",
+      "description": "Supprime un formulaire de la démo (identifiant lu dans get_demo_outline, champ forms ; facultatif s’il n’y en a qu’un). Les leads reçus restent.",
       "input_schema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "form": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "formulaire"
+          }
+        },
         "required": [],
         "additionalProperties": false
       }
@@ -2197,6 +2203,7 @@
     "create_share_link",
     "delete_chapter",
     "delete_cta",
+    "delete_form",
     "delete_hotspots",
     "delete_image_layer",
     "delete_questions",
@@ -2226,6 +2233,7 @@
       "decline",
       "delete_chapter",
       "delete_cta",
+      "delete_form",
       "delete_hotspots",
       "delete_image_layer",
       "delete_questions",
@@ -2286,6 +2294,7 @@
       "decline",
       "delete_chapter",
       "delete_cta",
+      "delete_form",
       "delete_hotspots",
       "delete_image_layer",
       "delete_questions",

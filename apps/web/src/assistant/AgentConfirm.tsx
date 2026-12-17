@@ -23,7 +23,7 @@ import {
 import { formatDate } from '../lib/format';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { ConfirmSpec, LinkSpot } from './agentEdits';
-import { demoPathCount, quizAttemptsCount } from './api';
+import { demoPathCount, demoLeadsCount, quizAttemptsCount } from './api';
 import { audioLeft, useAiStatus } from '../lib/ai';
 import { voiceTime } from './agentVoice';
 
@@ -165,6 +165,16 @@ export function AgentConfirm({
   // Questions et quiz entier : le nombre de réponses déjà reçues est toujours dit, même 0
   const quiz = spec.kind === 'delete_questions' || spec.kind === 'delete_quiz';
   const [answers, setAnswers] = useState<number | null>(quiz ? null : 0);
+  // Formulaire (§1 quinquies) : le nombre de leads déjà reçus est toujours dit, même 0
+  const [leads, setLeads] = useState<number | null>(spec.kind === 'delete_form' ? null : 0);
+  useEffect(() => {
+    if (spec.kind !== 'delete_form') return;
+    let live = true;
+    void demoLeadsCount(demoId).then(({ count }) => live && setLeads(count ?? 0));
+    return () => {
+      live = false;
+    };
+  }, [spec.kind, demoId]);
   // Quiz entier (A3d) : formations dont la démo est un module (leur validation change sans quiz)
   const [paths, setPaths] = useState<number | null>(spec.kind === 'delete_quiz' ? null : 0);
   useEffect(() => {
@@ -279,6 +289,7 @@ export function AgentConfirm({
               spec.kind !== 'delete_quiz' &&
               spec.kind !== 'delete_cta' &&
               spec.kind !== 'delete_image_layer' &&
+              spec.kind !== 'delete_form' &&
               ((spec.kind !== 'delete_questions' && spec.kind !== 'delete_voice') || !one) && (
                 <ul className="ai-cf-list">
                   {spec.items.map((x, i) => (
@@ -322,6 +333,15 @@ export function AgentConfirm({
                 </p>
                 <p>{t(`${k}.undo`)}</p>
               </>
+            ) : spec.kind === 'delete_form' ? (
+              // §1 quinquies : champs supprimés, leads gardés (toujours dits, même 0), puis « Annuler »
+              leads === null ? null : (
+                <>
+                  <p>{t(spec.count === 1 ? `${k}.fieldsOne` : `${k}.fields`, { count: spec.count })}</p>
+                  <p>{leads === 0 ? t(`${k}.leadsNone`) : t(`${k}.leads`, { count: leads })}</p>
+                  <p>{t(`${k}.undo`)}</p>
+                </>
+              )
             ) : spec.kind === 'delete_image_layer' ? (
               // §1 quinquies : retirée de l'étape seulement (la capture ne change pas), puis « Annuler »
               <>

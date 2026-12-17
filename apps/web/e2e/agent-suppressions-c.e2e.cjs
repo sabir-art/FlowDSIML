@@ -5,6 +5,8 @@
  *    clic rendu au serveur ; « Tout annuler » → bouton remis ; axe ;
  *  - delete_image_layer : titre avec le nom coupé au milieu (extension gardée), « la capture ne change pas » ; clic →
  *    image retirée de l'étape seule, ligne « Image supprimée · Étape 2 » ; « Tout annuler » → même rang de calque ;
+ *  - delete_form : titre, 3 champs, leads toujours dits (2), « Annuler » ; clic → formulaire supprimé, étape 2
+ *    débranchée, leads gardés, ligne « Formulaire supprimé » ; « Tout annuler » → formulaire et branchement remis ;
  *  - clair et sombre (THEME=dark).
  */
 const { chromium } = require('playwright');
@@ -41,6 +43,8 @@ function script(body) {
       { id: `tu_cta${++turn}`, name: 'delete_cta', input: { step: 1 } },
       `jeton-c-${turn}`,
     );
+  if (/formulaire/i.test(text))
+    return toolTurn(body, { id: `tu_form${++turn}`, name: 'delete_form', input: {} }, `jeton-c-${turn}`);
   if (/image/i.test(text))
     return toolTurn(
       body,
@@ -83,6 +87,34 @@ function script(body) {
     { id: 'L2', path: 'ws/l2.png', name: 'fleche.png', rect: { x: 50, y: 50, w: 10, h: 10 } },
   ];
   steps[1].options = { ...(steps[1].options || {}), images: LAYERS.map((l) => ({ ...l })) };
+  const FORM = {
+    id: '0b5c1f0e-0000-4000-8000-0000000000f1',
+    demo_id: DEMO,
+    workspace_id: steps[0].workspace_id,
+    title: 'Accédez à la démo',
+    description: '',
+    fields: [
+      { key: 'email', label: 'Email professionnel', type: 'email', required: true },
+      { key: 'nom', label: 'Nom', type: 'text', required: false },
+      { key: 'societe', label: 'Société', type: 'text', required: false },
+    ],
+    consent_text: '',
+    created_at: new Date().toISOString(),
+  };
+  state.tables.forms.push({ ...FORM });
+  steps[1].gate_form_id = FORM.id;
+  for (const n of [1, 2])
+    state.tables.leads.push({
+      id: `lead-c-${n}`,
+      workspace_id: steps[0].workspace_id,
+      demo_id: DEMO,
+      email: `prospect${n}@acme.example`,
+      fields: {},
+      consent: true,
+      created_at: new Date().toISOString(),
+    });
+  const leadsN = () => state.tables.leads.filter((l) => l.demo_id === DEMO).length;
+  const formRow = () => state.tables.forms.find((f) => f.id === FORM.id);
   const ids = () => (s2().options?.images || []).map((l) => l.id).join(',');
   await install(page, state);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
@@ -190,6 +222,51 @@ function script(body) {
   ok(
     JSON.stringify(s2().options?.images) === JSON.stringify(LAYERS),
     `Tout annuler : image remise au même rang, même place (${ids()})`,
+  );
+
+  // ===== delete_form : fenêtre, clic, puis « Tout annuler » (formulaire et branchement remis) =====
+  await field.fill('Supprime le formulaire');
+  await field.press('Enter');
+  const dlg4 = page.getByRole('dialog', { name: /^Supprimer le formulaire « Accédez à la démo »\s?\?$/ });
+  await dlg4.waitFor();
+  await dlg4.getByText(/leads? déjà reçus? reste/).waitFor();
+  const body4 = plain(await dlg4.innerText());
+  const focus4 = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  ok(
+    body4.includes(
+      'Ses 3 champs seront supprimés. Les visiteurs ne seront plus invités à laisser leurs coordonnées.',
+    ) &&
+      body4.includes('Les 2 leads déjà reçus restent dans Leads.') &&
+      body4.includes('Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte.') &&
+      focus4 === 'Annuler' &&
+      !!formRow(),
+    `fenêtre formulaire : champs, leads, focus sur « Annuler », rien avant le clic (${body4.slice(0, 200)})`,
+  );
+  const axe4 = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  ok(
+    axe4.violations.length === 0,
+    `axe, fenêtre formulaire (${axe4.violations.map((v) => v.id).join(', ')})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-formulaire${sfx}.png` });
+  await dlg4.getByRole('button', { name: 'Supprimer le formulaire', exact: true }).click();
+  await dlg4.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /Faite/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  await sleep(600);
+  ok(
+    !formRow() &&
+      s2().gate_form_id === null &&
+      leadsN() === 2 &&
+      /Faite Formulaire supprimé/.test(await lastRow()),
+    `clic : formulaire supprimé, étape 2 débranchée, leads gardés (${leadsN()}), ligne (${(await lastRow()).slice(0, 90)})`,
+  );
+  await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(1000);
+  ok(
+    !!formRow() && formRow().title === FORM.title && s2().gate_form_id === FORM.id,
+    `Tout annuler : formulaire et branchement remis (${s2().gate_form_id})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

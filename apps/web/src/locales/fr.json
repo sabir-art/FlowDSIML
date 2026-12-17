@@ -7698,6 +7698,7 @@
         "deletedVoice": "Voix off supprimée",
         "deletedCta": "Bouton d’action supprimé",
         "deletedImage": "Image supprimée",
+        "deletedForm": "Formulaire supprimé",
         "background": "Couleur du fond",
         "surface": "Couleur des bulles",
         "textColor": "Couleur du texte",
@@ -7803,6 +7804,7 @@
         "delete_voice": "Voix off supprimée",
         "delete_cta": "Bouton d’action supprimé",
         "delete_image_layer": "Image supprimée",
+        "delete_form": "Formulaire supprimé",
         "delete_quiz": "Quiz supprimé",
         "set_player_settings": "Lecteur réglé",
         "ctaLink": "Lien ajouté · {{host}}",
@@ -7837,6 +7839,7 @@
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
+      "rewireForm": "Formulaire rétabli · à rebrancher sur l’étape {{n}}",
       "save": {
         "saving": "Enregistrement…",
         "saved": "Enregistré",
@@ -7901,6 +7904,7 @@
         "delete_voice": "Rien n’a été supprimé.",
         "delete_cta": "Rien n’a été supprimé.",
         "delete_image_layer": "Rien n’a été supprimé.",
+        "delete_form": "Rien n’a été supprimé.",
         "delete_quiz": "Rien n’a été supprimé.",
         "ctaLink": "Aucun lien n’a été ajouté.",
         "textLink": "Aucun texte n’a été modifié."
@@ -7933,6 +7937,7 @@
         "delete_voice": "Supprimer la voix off",
         "delete_cta": "Supprimer le bouton d’action",
         "delete_image_layer": "Supprimer l’image",
+        "delete_form": "Supprimer le formulaire",
         "delete_quiz": "Supprimer le quiz",
         "ctaLink": "Ajouter un lien",
         "textLink": "Ajouter un lien au texte"
@@ -8026,6 +8031,7 @@
       "delete_voice": "Voix off supprimée",
       "delete_cta": "Bouton d’action supprimé",
       "delete_image_layer": "Image supprimée",
+      "delete_form": "Formulaire supprimé",
       "delete_quiz": "Quiz supprimé",
       "set_player_settings": "Lecteur réglé",
       "restore_voice": "Voix off remplacée",
@@ -8266,6 +8272,17 @@
         "confirm": "Supprimer l’image",
         "body": "Elle est retirée de cette étape seulement : la capture ne change pas.",
         "undo": "Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte."
+      },
+      "delete_form": {
+        "title": "Supprimer le formulaire « {{title}} » ?",
+        "confirm": "Supprimer le formulaire",
+        "fieldsOne": "Son seul champ sera supprimé. Les visiteurs ne seront plus invités à laisser leurs coordonnées.",
+        "fields_one": "Ses {{count}} champs seront supprimés. Les visiteurs ne seront plus invités à laisser leurs coordonnées.",
+        "fields_other": "Ses {{count}} champs seront supprimés. Les visiteurs ne seront plus invités à laisser leurs coordonnées.",
+        "leads_one": "Le lead déjà reçu reste dans Leads.",
+        "leads_other": "Les {{count}} leads déjà reçus restent dans Leads.",
+        "leadsNone": "Aucun lead n’a encore été reçu.",
+        "undo": "Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte."
       },
       "delete_voice": {
         "title_one": "Supprimer la voix off de l’étape {{n}} ?",

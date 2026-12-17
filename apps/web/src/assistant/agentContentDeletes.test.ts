@@ -135,3 +135,43 @@ describe('image ajoutée supprimée par l’assistant (delete_image_layer, C)', 
     expect(core.SHIPPED_C.has('delete_image_layer')).toBe(true);
   });
 });
+
+describe('formulaire supprimé par l’assistant (delete_form, C)', () => {
+  const form = {
+    id: 'F1',
+    title: 'Accédez à la démo',
+    fields: [{ key: 'email' }, { key: 'nom' }, { key: 'societe' }],
+  };
+  const withForms = (forms: unknown[]) =>
+    ({
+      ...snap([
+        { id: 'a', title: 'Accueil', gate_form_id: null },
+        { id: 'b', title: 'Offre', gate_form_id: 'F1' },
+      ]),
+      forms,
+    }) as unknown as EditSnapshot;
+
+  it('formulaire unique : désigné sans identifiant, fenêtre avec son titre et ses champs', () => {
+    const r = planEdit('delete_form', {}, withForms([form]));
+    if (!r.ok) throw new Error(r.code);
+    expect(r.edit).toMatchObject({ tool: 'delete_form', part: 'delete', step: 0, changes: [] });
+    expect(r.edit.struct).toEqual({ op: 'delete_form', id: 'F1' });
+    expect(r.edit.confirm).toEqual({ kind: 'delete_form', count: 3, items: [], title: 'Accédez à la démo' });
+  });
+
+  it('plusieurs formulaires : identifiant demandé ; refus : inconnu, aucun, champ en trop', () => {
+    const two = withForms([form, { id: 'F2', title: 'Inscription', fields: [{ key: 'email' }] }]);
+    expect(planEdit('delete_form', {}, two)).toEqual({ ok: false, code: 'BAD_INPUT' });
+    const r = planEdit('delete_form', { form: 'F2' }, two);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.edit.confirm).toMatchObject({ count: 1, title: 'Inscription' });
+    expect(planEdit('delete_form', { form: 'F9' }, two)).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
+    expect(planEdit('delete_form', {}, withForms([]))).toEqual({ ok: false, code: 'UNKNOWN_TARGET' });
+    expect(planEdit('delete_form', { form: 'F1', step: '2' }, two)).toEqual({ ok: false, code: 'BAD_INPUT' });
+  });
+
+  it('registre : classe C, livrée', () => {
+    expect(core.toolByName('delete_form')?.base).toBe('C');
+    expect(core.SHIPPED_C.has('delete_form')).toBe(true);
+  });
+});

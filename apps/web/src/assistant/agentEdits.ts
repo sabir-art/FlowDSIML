@@ -1,6 +1,11 @@
-import { CONTENT_DELETE_TOOLS, planDeleteCta, planDeleteImageLayer } from './agentContentDeletes';
+import {
+  CONTENT_DELETE_TOOLS,
+  planDeleteCta,
+  planDeleteForm,
+  planDeleteImageLayer,
+} from './agentContentDeletes';
 import { safeExternalUrl } from '@flowdsiml/manifest';
-import type { ChapterRow, HotspotRow, QuestionRow, StepRow } from '../pages/editor/types';
+import type { ChapterRow, FormRow, HotspotRow, QuestionRow, StepRow } from '../pages/editor/types';
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
 import { MEDIA_TOOLS, planMedia } from './agentMedia';
 import { SETTINGS_TOOLS, planSettings } from './agentSettings';
@@ -108,6 +113,7 @@ export type PreviewField =
   | 'deletedVoice'
   | 'deletedCta'
   | 'deletedImage'
+  | 'deletedForm'
   | 'spotOn'
   | 'spotWhere'
   | 'spotText';
@@ -150,6 +156,7 @@ export interface ConfirmSpec {
     | 'unknown_link'
     | 'delete_cta'
     | 'delete_image_layer'
+    | 'delete_form'
     | 'bulk';
   count: number;
   /** Ce qui part (« Étape 4 · Paramètres ») : numéro, bulle, texte ; mis en mots par la fenêtre. */
@@ -302,6 +309,7 @@ export interface EditSnapshot {
       | 'html_meta'
       | 'image_width'
       | 'image_height'
+      | 'gate_form_id'
     >
   >;
   hotspots: Array<
@@ -327,6 +335,8 @@ export interface EditSnapshot {
   /** Règle d'accès actuelle de la démo (Partager › Accès), sans le mot de passe (C3). */
   access?: { mode: string; domains: string[] } | null;
   questions?: Array<Pick<QuestionRow, 'id' | 'prompt' | 'position'>>;
+  /** Formulaires de la démo (delete_form, §1 quinquies). */
+  forms?: Array<Pick<FormRow, 'id' | 'title' | 'fields'>>;
   /** Images de la médiathèque de l'espace (replace_capture). */
   media?: MediaRow[];
   /** Polices importées dans la médiathèque (set_theme, A3d). */
@@ -595,6 +605,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (DELETE_TOOLS.has(tool)) return planDelete(tool, input, snap);
       if (tool === 'delete_cta') return planDeleteCta(input, snap);
       if (tool === 'delete_image_layer') return planDeleteImageLayer(input, snap);
+      if (tool === 'delete_form') return planDeleteForm(input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);
