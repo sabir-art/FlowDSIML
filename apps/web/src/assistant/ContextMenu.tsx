@@ -1,4 +1,5 @@
-import { AtSign, Check, ListChecks, Plus, X } from 'lucide-react';
+import { AtSign, Check, ListChecks, Plus, Slash, X } from 'lucide-react';
+import { COMMANDS, CommandLine, type Command } from './SlashCommands';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,9 +9,9 @@ import { getPortal } from '../lib/floating';
  * AGENT-01 §4.1, partie (a) (planche agent-01-hd, « + Ajouter du contexte ») : bouton « + » du composeur, son menu
  * (« Mentionner une étape », « Mode Plan ») et le menu des étapes, ouvert aussi par « @ » dans le champ. Les étapes
  * mentionnées et le Mode Plan s'affichent en puces au-dessus du champ (ContextChips), chacune avec sa croix.
- * « Commandes » (b) et « Joindre un fichier » (c) viendront dans ce même menu.
+ * « Commandes » (b, SlashCommands.tsx) ; « Joindre un fichier » (c) viendra dans ce même menu.
  */
-export type ContextMenuState = null | 'root' | 'steps';
+export type ContextMenuState = null | 'root' | 'steps' | 'commands';
 export interface MentionStep {
   n: number;
   title: string;
@@ -23,6 +24,7 @@ export function ContextMenu({
   plan,
   onPlan,
   onMention,
+  onCommand,
   focusField,
   disabled,
 }: {
@@ -32,6 +34,8 @@ export function ContextMenu({
   plan: boolean;
   onPlan: (on: boolean) => void;
   onMention: (n: number) => void;
+  /** Partie (b) : commande choisie dans « + » › « Commandes ». */
+  onCommand: (c: Command) => void;
   /** Rend le focus au champ du composeur. */
   focusField: () => void;
   disabled?: boolean;
@@ -118,14 +122,20 @@ export function ContextMenu({
           <div
             ref={menu}
             role="menu"
-            aria-label={open === 'steps' ? t('agent.ctx.mention') : t('agent.ctx.add')}
+            aria-label={
+              open === 'steps'
+                ? t('agent.ctx.mention')
+                : open === 'commands'
+                  ? t('agent.cmd.menu')
+                  : t('agent.ctx.add')
+            }
             className="aim-menu ai-ctx-menu"
             style={pos ? { left: pos.left, bottom: pos.bottom } : { visibility: 'hidden' }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 e.preventDefault();
                 e.stopPropagation();
-                close(open === 'steps' ? 'field' : 'button');
+                close(open === 'root' ? 'button' : 'field');
               } else if (e.key === 'Tab') close(false);
               else nav(e);
             }}
@@ -139,6 +149,15 @@ export function ContextMenu({
                   <span className="aim-tx">
                     <b>{t('agent.ctx.mention')}</b>
                     <small>{t('agent.ctx.mentionHint')}</small>
+                  </span>
+                </div>
+                <div role="menuitem" className="aim-item" {...act(() => setOpen('commands'))}>
+                  <span className="aim-tile" aria-hidden="true">
+                    <Slash />
+                  </span>
+                  <span className="aim-tx">
+                    <b>{t('agent.cmd.menu')}</b>
+                    <small>{t('agent.cmd.hint')}</small>
                   </span>
                 </div>
                 <div
@@ -160,6 +179,25 @@ export function ContextMenu({
                   {plan && <Check className="aim-check" aria-hidden="true" />}
                 </div>
               </>
+            ) : open === 'commands' ? (
+              <div role="group" aria-labelledby="ai-ctx-cmd-h">
+                <p className="aim-head" id="ai-ctx-cmd-h">
+                  {t('agent.cmd.head')}
+                </p>
+                {COMMANDS.map((c) => (
+                  <div
+                    key={c.cmd}
+                    role="menuitem"
+                    className="aim-item"
+                    {...act(() => {
+                      onCommand(c);
+                      close('field');
+                    })}
+                  >
+                    <CommandLine c={c} />
+                  </div>
+                ))}
+              </div>
             ) : (
               <div role="group" aria-labelledby="ai-ctx-steps-h">
                 <p className="aim-head" id="ai-ctx-steps-h">

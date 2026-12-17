@@ -3125,3 +3125,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   modification sans plan lancé (au lieu d'une). Le drapeau ne fait que restreindre : le croire sur parole est sans
   risque. Il reste actif après l'envoi, jusqu'à sa croix ; les étapes mentionnées partent avec le message.
 - « Commandes » (b) et « Joindre un fichier » (c) ne sont pas encore dans le menu.
+
+## 17/12 · AGENT-01 §4.2, partie (b) : commandes « / »
+
+- Six commandes, dans l'ordre de la spec : /quiz, /voix-off, /traduire, /chapitres, /verifier, /aide. Elles
+  s'écrivent sans accent (« /verifier ») pour se taper vite ; la saisie filtre par début de nom.
+- La liste s'ouvre seulement quand le message commence par « / » et que le mot n'est pas fini (pas d'espace) : un
+  « / » au milieu d'une phrase (« oui/non ») n'ouvre rien. Même combobox que « @ » (focus dans le champ, nombre de
+  résultats annoncé, Entrée ou Tab insère « /quiz » au début du champ sans envoyer, Échap ferme). « + » › « Commandes »
+  et Ctrl+/ ouvrent la même liste en menu.
+- La commande part dans le texte du message, telle quelle : pas de champ à part dans la demande. Le serveur décrit les
+  commandes dans les consignes de l'agent ; une commande inconnue reçoit une réponse en mode aide. Les commandes ne
+  donnent aucun droit de plus : chaque modification passe par les mêmes outils et confirmations.
+- Le champ n'a pas `aria-expanded` : sans le rôle combobox, l'attribut n'est pas permis sur un champ de texte (même
+  choix que « @ », partie a).

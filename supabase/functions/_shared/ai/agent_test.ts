@@ -433,6 +433,14 @@ Deno.test(
   },
 );
 
+Deno.test('agent : commandes « / » (§4.2) dans les consignes, commande inconnue en mode aide', async () => {
+  const { systemPrompt } = await import('./agentPrompt.ts');
+  const p = systemPrompt('fr', 'ask');
+  for (const c of ['/quiz', '/voix-off', '/traduire', '/chapitres', '/verifier', '/aide'])
+    assert(p.includes(c), c);
+  assert(p.includes('Une commande inconnue : réponds comme pour /aide.'));
+});
+
 Deno.test('agent : « Mode Plan » (§4.1) dans les consignes, sauf en lecture seule', async () => {
   const { systemPrompt } = await import('./agentPrompt.ts');
   assert(systemPrompt('fr', 'ask', true).includes('Mode Plan'));

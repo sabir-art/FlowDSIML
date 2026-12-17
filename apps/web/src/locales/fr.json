@@ -7380,6 +7380,21 @@
     "full": "Cet espace est complet pour l’instant. Prévenez la personne qui vous a invité : elle doit libérer une place."
   },
   "agent": {
+    "cmd": {
+      "menu": "Commandes",
+      "hint": "ou tapez / en début de message",
+      "head": "Commandes",
+      "none": "Aucune commande ne correspond.",
+      "results_zero": "Aucune commande",
+      "results_one": "{{count}} commande",
+      "results_other": "{{count}} commandes",
+      "quiz": "Créer un quiz à partir des étapes",
+      "voiceOver": "Écrire les scripts de voix off",
+      "translate": "Traduire la démo",
+      "chapters": "Découper en chapitres",
+      "check": "Vérifier avant publication",
+      "help": "Poser une question sur TutoClick"
+    },
     "ctx": {
       "add": "Ajouter du contexte",
       "mention": "Mentionner une étape",
