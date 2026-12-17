@@ -62,11 +62,11 @@ const ACCESS_TEXTS = {
     fallbackDemo: 'Demo',
     subject: (demo: string) => `Your access link to “${demo}”`,
     lead: (demo: string, ws: string) =>
-      `You asked to open the demo “${demo}” shared by ${ws}. This link is personal to you: please do not forward it.`,
+      `You asked to open the demo “${demo}” shared by ${ws}. This link is personal to you: don’t forward it.`,
     valid: (ttl: number) => `The link is valid for ${ttlTextEn(ttl)} and can only be used once.`,
-    ignore: 'Did not ask for this? Ignore this email: nobody will get access to the demo with your address.',
+    ignore: 'Didn’t ask for this? Ignore this email: no one can open the demo with your address.',
     foot: (ws: string) =>
-      `Sent by TutoClick for ${ws}. This email follows your request on the demo page; you will not receive anything else.`,
+      `Sent by TutoClick for ${ws}. This email follows your request on the demo page; you won’t receive anything else.`,
     cta: 'Open the demo',
     ctaText: (cta: string, url: string) => `${cta}: ${url}`,
   },
@@ -185,9 +185,9 @@ const INVITE_TEXTS = {
     cta: 'Open the demo',
     raw: (url: string) => `Or copy this link: ${url}`,
     valid: (ttl: number) =>
-      `This link is personal and valid for ${ttlTextEn(ttl)}. Please do not forward this email: the link opens the demo with your address.`,
+      `This link is personal and valid for ${ttlTextEn(ttl)}. Don’t forward this email: the link opens the demo with your address.`,
     foot: (who: string, ws: string, named: boolean) =>
-      `Sent by TutoClick for ${ws}${named ? `, on behalf of ${who}` : ''}. You are receiving this email because you were invited to view this demo; you will not receive anything else. If you do not know ${named ? 'this person' : 'this workspace'}, please ignore this email.`,
+      `Sent by TutoClick for ${ws}${named ? `, on behalf of ${who}` : ''}. You are receiving this email because you were invited to view this demo; you won’t receive anything else. If you don’t know ${named ? 'this person' : 'this workspace'}, ignore this email.`,
   },
 };
 
