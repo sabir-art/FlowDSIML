@@ -89,7 +89,7 @@
   min-height: 0;
   padding: 6px 8px;
   border: 1px solid var(--fd-color-border-field);
-  border-radius: 8px;
+  border-radius: var(--fd-radius-control-sm);
   background: var(--fd-color-surface);
   box-shadow: none;
 }
