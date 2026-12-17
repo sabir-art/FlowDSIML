@@ -75,6 +75,10 @@ export function LearnersPage() {
 
   const TABS = ['liste', 'formation', 'structures'] as const;
   const tab = TABS.find((x) => x !== 'liste' && x === params.get('tab')) ?? 'liste';
+  // Recette UX 872a8fef (P3) : à 390 px, la barre défile jusqu'à l'onglet actif
+  useEffect(() => {
+    document.getElementById(`l13-tab-${tab}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
   const filters: Filters = {
     path: params.get('formation') ?? '',
     status: (['done', 'active', 'stale', 'quiz'].includes(params.get('statut') ?? '')

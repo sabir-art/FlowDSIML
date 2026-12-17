@@ -115,7 +115,7 @@ function data() {
   ok((await pane.locator('.heat-legend i').count()) === 5, 'légende : 5 paliers');
 
   // ===== Courbe =====
-  const svg = pane.locator('svg.trend-chart');
+  const svg = pane.locator('svg.l13-trend__svg');
   const aria = plain(await svg.getAttribute('aria-label'));
   ok(
     (await svg.getAttribute('role')) === 'img' &&
@@ -127,13 +127,33 @@ function data() {
       (await svg.locator('text', { hasText: 'Objectif 80' }).count()) === 1,
     'courbe : 8 semaines par défaut, tableau de valeurs masqué, ligne d’objectif',
   );
+  // Recette UX 872a8fef (P1) : la courbe est dessinée en pixels réels, texte ≥ 12 px, hauteur ≥ 200 px
+  const geo = await svg.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const vb = el.getAttribute('viewBox');
+    const sizes = [...el.querySelectorAll('text')].map((t) => parseFloat(getComputedStyle(t).fontSize));
+    const scale = vb ? r.width / Number(vb.split(' ')[2]) : 1;
+    return { h: r.height, w: r.width, min: Math.min(...sizes) * scale };
+  });
+  ok(
+    geo.h >= 200 && geo.min >= 12,
+    `courbe : ${Math.round(geo.w)}×${Math.round(geo.h)} px, texte ${geo.min} px`,
+  );
+  // P3 : colonnes de modules de même largeur
+  const widths = await heat
+    .locator('thead th[scope="col"]')
+    .evaluateAll((ths) => ths.slice(1).map((th) => Math.round(th.getBoundingClientRect().width)));
+  ok(
+    Math.max(...widths) - Math.min(...widths) <= 1,
+    `carte de chaleur : colonnes égales (${widths.join(', ')})`,
+  );
   await pane.getByRole('button', { name: '4 sem.' }).click();
   ok((await pane.locator('table.sr-only tbody tr').count()) === 4, 'période « 4 sem. » : 4 semaines');
 
   // ===== Exports =====
   const [csv] = await Promise.all([
     page.waitForEvent('download'),
-    pane.getByRole('button', { name: 'Exporter CSV' }).click(),
+    pane.getByRole('button', { name: 'Exporter le tableau en CSV' }).click(),
   ]);
   const csvText = fs.readFileSync(await csv.path(), 'utf8').replace(/^\uFEFF/, '');
   ok(
@@ -153,7 +173,7 @@ function data() {
   });
   const [png] = await Promise.all([
     page.waitForEvent('download'),
-    pane.getByRole('button', { name: 'Exporter PNG' }).click(),
+    pane.getByRole('button', { name: 'Exporter le tableau en image PNG' }).click(),
   ]);
   const head = fs.readFileSync(await png.path()).subarray(0, 8);
   ok(
@@ -198,6 +218,17 @@ function data() {
     .locator('.l13-structures__scroll')
     .evaluate((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === 'auto');
   ok(scroll, '390 px : la carte de chaleur défile dans sa carte');
+  // P2 : boutons d'export présents à 390 ; P3 : l'onglet actif est visible dans sa barre
+  ok(
+    await phone.getByRole('button', { name: 'Exporter le tableau en CSV' }).isVisible(),
+    '390 px : bouton d’export CSV visible dans la tête de carte',
+  );
+  const tabIn = await phone.locator('#l13-tab-structures').evaluate((el) => {
+    const bar = el.parentElement.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return r.left >= bar.left - 1 && r.right <= bar.right + 1;
+  });
+  ok(tabIn, '390 px : onglet « Pilotage par structure » entièrement visible');
   if (SHOTS) await phone.screenshot({ path: `${SHOTS}/pilotage-structures-390${sfx}.png`, fullPage: true });
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
