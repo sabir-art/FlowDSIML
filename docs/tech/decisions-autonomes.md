@@ -3211,3 +3211,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   droit `demo.publish` en plus. Vue étroite : Publier n'y était proposé qu'avec des modifications non publiées ; il
   l'est aussi tant que le bandeau est là, sinon « Republier la démo » n'aurait rien ouvert sur une démo à jour.
 - « Plus tard » : un état du composant, perdu à la réouverture de l'éditeur (rien n'est enregistré).
+
+## 17/12 · Langue de l'e-mail d'invitation (dette « Réglage de langue de démo »)
+
+- Ordre : langue de la démo (`demos.settings.locale`) si l'e-mail existe dans cette langue (fr, en) ; sinon langue
+  de l'invitant ; sinon français. Une démo en espagnol ou en arabe garde donc la langue de l'invitant, faute d'e-mail
+  dans sa langue.
+- Langue non choisie (pas de `locale` dans les réglages) : traitée comme « non choisie », pas comme « français »,
+  bien que le lecteur affiche alors la démo en français. Sinon toutes les démos anciennes passeraient d'un coup en
+  français pour un invitant anglophone.
+- La spec L11 §2 cite la langue de l'espace en second : elle n'existe pas en base ; la langue de l'invitant la remplace,
+  comme avant.
+- Hors périmètre : l'e-mail de demande de lien d'un visiteur reste en français (pas de version anglaise du modèle).
