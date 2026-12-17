@@ -3,6 +3,8 @@
  *  - delete_cta : titre, libellé et domaine seul (jamais l'adresse complète), focus sur « Annuler », rien avant le
  *    clic ; Échap → « Annulée par vous », rien de supprimé ; clic → bouton retiré, ligne « Bouton d’action supprimé »,
  *    clic rendu au serveur ; « Tout annuler » → bouton remis ; axe ;
+ *  - delete_image_layer : titre avec le nom coupé au milieu (extension gardée), « la capture ne change pas » ; clic →
+ *    image retirée de l'étape seule, ligne « Image supprimée · Étape 2 » ; « Tout annuler » → même rang de calque ;
  *  - clair et sombre (THEME=dark).
  */
 const { chromium } = require('playwright');
@@ -39,6 +41,12 @@ function script(body) {
       { id: `tu_cta${++turn}`, name: 'delete_cta', input: { step: 1 } },
       `jeton-c-${turn}`,
     );
+  if (/image/i.test(text))
+    return toolTurn(
+      body,
+      { id: `tu_img${++turn}`, name: 'delete_image_layer', input: { layer: 'L1' } },
+      `jeton-c-${turn}`,
+    );
   return endTurn('Je ne sais pas.');
 }
 
@@ -68,6 +76,14 @@ function script(body) {
   const CTA = { label: 'Essayer gratuitement', url: 'https://www.acme.example/essai?source=demo' };
   steps[0].cta = { ...CTA };
   const s1 = () => state.tables.steps.find((s) => s.id === steps[0].id);
+  const s2 = () => state.tables.steps.find((s) => s.id === steps[1].id);
+  const LONG = 'capture-ecran-tableau-de-bord-version-finale-final.png';
+  const LAYERS = [
+    { id: 'L1', path: 'ws/l1.png', name: LONG, rect: { x: 10, y: 10, w: 20, h: 10 } },
+    { id: 'L2', path: 'ws/l2.png', name: 'fleche.png', rect: { x: 50, y: 50, w: 10, h: 10 } },
+  ];
+  steps[1].options = { ...(steps[1].options || {}), images: LAYERS.map((l) => ({ ...l })) };
+  const ids = () => (s2().options?.images || []).map((l) => l.id).join(',');
   await install(page, state);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
@@ -135,6 +151,45 @@ function script(body) {
   ok(
     JSON.stringify(s1().cta) === JSON.stringify(CTA),
     `Tout annuler : bouton remis (${JSON.stringify(s1().cta)})`,
+  );
+
+  // ===== delete_image_layer : fenêtre, clic, puis « Tout annuler » (même rang de calque) =====
+  await field.fill('Supprime l’image de l’étape 2');
+  await field.press('Enter');
+  const dlg3 = page.getByRole('dialog', {
+    name: /^Supprimer l’image « capture-ecran-tableau.*….*final\.png » de l’étape 2\s?\?$/,
+  });
+  await dlg3.waitFor();
+  await sleep(200);
+  const body3 = plain(await dlg3.innerText());
+  const focus3 = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  ok(
+    body3.includes('Elle est retirée de cette étape seulement : la capture ne change pas.') &&
+      body3.includes('Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte.') &&
+      !body3.includes(LONG) &&
+      focus3 === 'Annuler' &&
+      ids() === 'L1,L2',
+    `fenêtre image : nom coupé, focus sur « Annuler », rien avant le clic (${body3.slice(0, 160)})`,
+  );
+  const axe3 = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  ok(axe3.violations.length === 0, `axe, fenêtre image (${axe3.violations.map((v) => v.id).join(', ')})`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-c-image${sfx}.png` });
+  await dlg3.getByRole('button', { name: 'Supprimer l’image', exact: true }).click();
+  await dlg3.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => {
+    const rows = document.querySelectorAll('.ai-ag-act');
+    return /Faite/.test(rows[rows.length - 1]?.textContent || '');
+  });
+  await sleep(400);
+  ok(
+    ids() === 'L2' && /Faite Étape 2 · Image supprimée/.test(await lastRow()),
+    `clic : image retirée, l’autre gardée, ligne « Image supprimée » (${ids()} / ${(await lastRow()).slice(0, 90)})`,
+  );
+  await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(
+    JSON.stringify(s2().options?.images) === JSON.stringify(LAYERS),
+    `Tout annuler : image remise au même rang, même place (${ids()})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

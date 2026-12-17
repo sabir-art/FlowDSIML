@@ -3316,3 +3316,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Collection : l'ordre des modules est l'ordre dans lequel l'admin les coche. Automatique : par défaut « publiés
   récemment », 30 jours, 12 modules.
 - Aperçu : 4 cartes au plus, dans l'ordre des sections (une carte par Collection ou Automatique, titrée).
+
+## 17/12 · delete_image_layer : l'agent lit les images dans get_step
+
+- `get_step` renvoie désormais `images: [{ id, name }]` (jamais l'adresse du fichier) : sans cela, l'agent ne pouvait
+  pas désigner l'image à supprimer.
+- Une image enregistrée avant les identifiants se désigne par « <étape>#<rang> ».
+- Nom coupé au milieu : environ deux tiers avant « … », un tiers après, extension gardée, 40 caractères au plus.

@@ -120,6 +120,8 @@ export const SHIPPED_C: ReadonlySet<string> = new Set([
   'delete_voice',
   // Outils « plus tard », fenêtres C (§1 quinquies) : bouton d'action supprimé, rétabli par « Annuler »
   'delete_cta',
+  // … et image ajoutée par-dessus la capture, rétablie par « Annuler » à la même place et au même rang
+  'delete_image_layer',
   // Outils reportés, lot 4 : lien de partage créé après le clic, montré dans la carte seule
   'create_share_link',
   'revoke_share_link',
@@ -661,9 +663,10 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'delete_image_layer',
     zone: 'editor.media',
     base: 'C',
-    status: 'later',
+    status: 'ready',
     path: 'editor.image',
-    description: 'Supprime une image.',
+    description:
+      'Supprime une image ajoutée par-dessus la capture (identifiant lu dans get_step, champ images).',
     schema: obj({ layer: id('calque') }, ['layer']),
   }),
   // ===== Éditeur : flou (retirer un flou : explique seulement, aucun outil) =====

@@ -7697,6 +7697,7 @@
         "spotText": "Texte",
         "deletedVoice": "Voix off supprimée",
         "deletedCta": "Bouton d’action supprimé",
+        "deletedImage": "Image supprimée",
         "background": "Couleur du fond",
         "surface": "Couleur des bulles",
         "textColor": "Couleur du texte",
@@ -7801,6 +7802,7 @@
         "translate_texts_other": "{{count}} textes traduits {{lang}}",
         "delete_voice": "Voix off supprimée",
         "delete_cta": "Bouton d’action supprimé",
+        "delete_image_layer": "Image supprimée",
         "delete_quiz": "Quiz supprimé",
         "set_player_settings": "Lecteur réglé",
         "ctaLink": "Lien ajouté · {{host}}",
@@ -7898,6 +7900,7 @@
         "generate_voice": "Rien n’a été généré.",
         "delete_voice": "Rien n’a été supprimé.",
         "delete_cta": "Rien n’a été supprimé.",
+        "delete_image_layer": "Rien n’a été supprimé.",
         "delete_quiz": "Rien n’a été supprimé.",
         "ctaLink": "Aucun lien n’a été ajouté.",
         "textLink": "Aucun texte n’a été modifié."
@@ -7929,6 +7932,7 @@
         "translate_texts_other": "Traduire {{count}} textes {{lang}}",
         "delete_voice": "Supprimer la voix off",
         "delete_cta": "Supprimer le bouton d’action",
+        "delete_image_layer": "Supprimer l’image",
         "delete_quiz": "Supprimer le quiz",
         "ctaLink": "Ajouter un lien",
         "textLink": "Ajouter un lien au texte"
@@ -8021,6 +8025,7 @@
       "translate_texts_other": "{{count}} textes traduits {{lang}}",
       "delete_voice": "Voix off supprimée",
       "delete_cta": "Bouton d’action supprimé",
+      "delete_image_layer": "Image supprimée",
       "delete_quiz": "Quiz supprimé",
       "set_player_settings": "Lecteur réglé",
       "restore_voice": "Voix off remplacée",
@@ -8255,6 +8260,12 @@
         "body": "Le bouton « {{label}} », qui mène vers {{domain}}, sera retiré de cette étape.",
         "bodyNext": "Le bouton « {{label}} », qui passe à l’étape suivante, sera retiré de cette étape.",
         "undo": "Vous pourrez le rétablir avec « Annuler » tant que cette conversation est ouverte."
+      },
+      "delete_image_layer": {
+        "title": "Supprimer l’image « {{title}} » de l’étape {{n}} ?",
+        "confirm": "Supprimer l’image",
+        "body": "Elle est retirée de cette étape seulement : la capture ne change pas.",
+        "undo": "Vous pourrez la rétablir avec « Annuler » tant que cette conversation est ouverte."
       },
       "delete_voice": {
         "title_one": "Supprimer la voix off de l’étape {{n}} ?",
