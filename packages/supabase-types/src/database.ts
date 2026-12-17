@@ -5098,6 +5098,14 @@ export type Database = {
       demo_visible: { Args: { p_demo: string }; Returns: boolean };
       demo_visible_to: { Args: { p_demo: string; p_user: string }; Returns: boolean };
       demo_workspace: { Args: { p_demo: string }; Returns: string };
+      demos_crop_to_republish: {
+        Args: { p_demo?: string; p_ws: string };
+        Returns: {
+          demo_id: string;
+          steps: number;
+          title: string;
+        }[];
+      };
       digest_claim: { Args: { p_limit?: number }; Returns: Json };
       digest_undo: { Args: { p_ids: string[]; p_previous: string; p_user: string }; Returns: undefined };
       duplicate_demo: { Args: { p_demo: string }; Returns: string };
