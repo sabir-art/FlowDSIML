@@ -235,7 +235,7 @@ export function LearnersPage() {
           />
         ) : (
           <>
-            <div className="tabs l13-tabs" role="tablist" aria-label={t('learners.tabs.label')}>
+            <div className="tabs l13-tabs" data-scroll-x role="tablist" aria-label={t('learners.tabs.label')}>
               {TABS.map((id, i) => (
                 <button
                   key={id}
