@@ -104,6 +104,17 @@ describe('AGENT-01 A2b : outils de lecture dans le navigateur', () => {
       forms: [{ id: 'f1', title: 'Accédez à la démo', fields: [{ key: 'email' }, { key: 'nom' }] }],
     };
     const r = JSON.parse(runReadTool('get_demo_outline', {}, d).content) as { forms: unknown };
-    expect(r.forms).toEqual([{ id: 'f1', title: 'Accédez à la démo', fields: 2, steps: [2] }]);
+    expect(r.forms).toEqual([
+      {
+        id: 'f1',
+        title: 'Accédez à la démo',
+        fields: 2,
+        steps: [2],
+        fieldList: [
+          { key: 'email', label: '', type: 'text', required: false },
+          { key: 'nom', label: '', type: 'text', required: false },
+        ],
+      },
+    ]);
   });
 });

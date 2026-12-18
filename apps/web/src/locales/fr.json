@@ -7708,6 +7708,9 @@
         "layerHidden": "Affichage",
         "ruleLine": "Règle",
         "ruleElse": "Sinon",
+        "formFieldNew": "Nouveau champ",
+        "formFieldLabel": "Libellé",
+        "formFieldRequired": "Obligatoire",
         "background": "Couleur du fond",
         "surface": "Couleur des bulles",
         "textColor": "Couleur du texte",
@@ -7820,6 +7823,9 @@
         "set_image_layer_show": "Image affichée",
         "set_next_rules": "Suite modifiée",
         "set_next_rules_clear": "Règles retirées",
+        "add_form_field": "Champ ajouté au formulaire",
+        "set_form_field": "Champ « {{name}} » modifié",
+        "set_form_field_bare": "Champ du formulaire modifié",
         "delete_quiz": "Quiz supprimé",
         "set_player_settings": "Lecteur réglé",
         "ctaLink": "Lien ajouté · {{host}}",
@@ -7859,7 +7865,11 @@
         "RULE_TARGET": "Je ne trouve pas l’étape {{n}} dans cette démo.",
         "RULE_VAR": "Je ne trouve pas la variable « {{key}} » dans cette démo.",
         "RULE_QUESTION": "Je ne trouve pas la question {{n}} dans cette démo.",
-        "RULE_OP": "« Est inférieur à » ne s’applique qu’au score du quiz."
+        "RULE_OP": "« Est inférieur à » ne s’applique qu’au score du quiz.",
+        "NO_FORM": "Cette démo n’a pas encore de formulaire. Créez-le dans l’onglet Formulaire de l’éditeur.",
+        "FORM_EMAIL_DUP": "Le formulaire a déjà un champ e-mail.",
+        "FORM_EMAIL_REQUIRED": "Le champ e-mail sert à recevoir les leads : il reste obligatoire.",
+        "FORM_FIELDS_MAX": "Le formulaire a {{max}} champs au plus."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
@@ -7970,6 +7980,9 @@
         "set_image_layer_show": "Afficher l’image",
         "set_next_rules": "Modifier la suite",
         "set_next_rules_clear": "Retirer les règles",
+        "add_form_field": "Ajouter un champ au formulaire",
+        "set_form_field": "Modifier le champ « {{name}} »",
+        "set_form_field_bare": "Modifier un champ du formulaire",
         "delete_variable": "Supprimer la variable",
         "set_variable": "Modifier la variable",
         "delete_quiz": "Supprimer le quiz",
@@ -8071,6 +8084,19 @@
         },
         "unreachable_one": "L’étape {{list}} ne sera plus jamais montrée.",
         "unreachable_other": "Les étapes {{list}} ne seront plus jamais montrées."
+      },
+      "formField": {
+        "new": "Nouveau champ : {{label}} ({{type}}, {{req}})",
+        "type": {
+          "text": "texte",
+          "tel": "téléphone",
+          "email": "e-mail"
+        },
+        "required": "obligatoire",
+        "optional": "facultatif",
+        "requiredLine": "Obligatoire : {{before}} → {{after}}",
+        "yes": "oui",
+        "no": "non"
       }
     },
     "history": {
@@ -8118,6 +8144,8 @@
       "add_image_layer": "Image ajoutée",
       "set_image_layer": "Image modifiée",
       "set_next_rules": "Suite modifiée",
+      "add_form_field": "Champ ajouté au formulaire",
+      "set_form_field": "Champ du formulaire modifié",
       "delete_quiz": "Quiz supprimé",
       "set_player_settings": "Lecteur réglé",
       "restore_voice": "Voix off remplacée",

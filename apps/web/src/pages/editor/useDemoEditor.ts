@@ -56,7 +56,7 @@ type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables'
 type Patch = Record<string, unknown>;
 /** L12 : modification annulable (valeurs avant / après des seuls champs modifiés). */
 type Change = {
-  table: 'demos' | 'steps' | 'hotspots' | 'chapters' | 'quiz_questions' | 'variables';
+  table: 'demos' | 'steps' | 'hotspots' | 'chapters' | 'quiz_questions' | 'variables' | 'forms';
   id: string;
   before: Patch;
   after: Patch;
@@ -65,7 +65,7 @@ type Change = {
 type HistoryEntry = { changes: Change[]; key: string | null; at: number; tag?: string };
 /** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
 export type AgentChange = {
-  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions' | 'variables';
+  table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions' | 'variables' | 'forms';
   id: string;
   before: Patch;
   after: Patch;
@@ -356,6 +356,8 @@ export function useDemoEditor(demoId: string) {
         setQuestions((list) => list.map((q) => (q.id === id ? { ...q, ...patch } : q)));
       if (table === 'variables')
         setVariables((list) => list.map((v) => (v.id === id ? { ...v, ...patch } : v)));
+      // Champs du formulaire modifiés par l'assistant (agent-01-outils-plus-tard.md §4)
+      if (table === 'forms') setForms((list) => list.map((f) => (f.id === id ? { ...f, ...patch } : f)));
       queue(table, id, patch);
     };
     const record = (table: Change['table'], id: string, row: Patch | undefined, patch: Patch) => {
@@ -464,7 +466,9 @@ export function useDemoEditor(demoId: string) {
                 ? questions
                 : table === 'variables'
                   ? (variables as unknown as Patch[])
-                  : chapters;
+                  : table === 'forms'
+                    ? (forms as unknown as Patch[])
+                    : chapters;
         return list.find((r) => r.id === id);
       },
       /**

@@ -78,6 +78,9 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_image_layer',
   // … et suite de l'étape (§3) : règles conditionnelles remplacées, menus de choix gardés
   'set_next_rules',
+  // … et champs du formulaire (§4) : texte ou téléphone, l'e-mail reste unique et obligatoire
+  'add_form_field',
+  'set_form_field',
   'set_zoom',
   'set_crop',
   'set_link',
@@ -838,25 +841,35 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'add_form_field',
     zone: 'editor.quiz_form',
     base: 'M',
-    status: 'later',
+    status: 'ready',
     path: 'editor.form',
-    description: 'Ajoute un champ au formulaire (jamais une donnée personnelle : explique seulement).',
+    description:
+      'Ajoute un champ en dernier au formulaire de la démo : texte ou téléphone (l’e-mail existe déjà, unique). 8 champs au plus. Jamais une donnée personnelle dans le libellé.',
     schema: obj(
       {
-        kind: { type: 'string', enum: ['text', 'choice', 'checkbox', 'company'] },
         label: text('Libellé', 120),
+        type: { type: 'string', enum: ['text', 'tel'] },
+        required: { type: 'boolean', description: 'Obligatoire (facultatif par défaut)' },
       },
-      ['kind', 'label'],
+      ['label', 'type'],
     ),
   }),
   tool({
     name: 'set_form_field',
     zone: 'editor.quiz_form',
     base: 'M',
-    status: 'later',
+    status: 'ready',
     path: 'editor.form',
-    description: 'Modifie un champ du formulaire.',
-    schema: obj({ field: id('champ'), label: text('Libellé', 120) }, ['field']),
+    description:
+      'Modifie le libellé ou le caractère obligatoire d’un champ du formulaire (clé lue dans get_demo_outline, forms[].fieldList). L’e-mail reste obligatoire.',
+    schema: obj(
+      {
+        field: id('clé du champ'),
+        label: text('Libellé', 120),
+        required: { type: 'boolean', description: 'Obligatoire' },
+      },
+      ['field'],
+    ),
   }),
   tool({
     name: 'delete_form',

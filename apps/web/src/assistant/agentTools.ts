@@ -115,6 +115,15 @@ export function runReadTool(name: string, input: Record<string, unknown>, d: Dem
           id: f.id,
           title: f.title ?? '',
           fields: Array.isArray(f.fields) ? f.fields.length : 0,
+          // set_form_field : chaque champ par sa clé (type email, text ou tel ; l'e-mail reste obligatoire)
+          fieldList: (Array.isArray(f.fields) ? (f.fields as Array<Record<string, unknown>>) : []).map(
+            (x) => ({
+              key: String(x.key ?? ''),
+              label: String(x.label ?? ''),
+              type: String(x.type ?? 'text'),
+              required: x.required === true,
+            }),
+          ),
           steps: ordered(d.steps).flatMap((s, i) => (s.gate_form_id === f.id ? [i + 1] : [])),
         })),
       });
