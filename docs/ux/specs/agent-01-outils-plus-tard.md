@@ -32,18 +32,19 @@ L'aperçu montre une ligne par champ modifié, en mots :
 | Masquée | « Affichée → Masquée » (ou l'inverse) |
 
 - Lignes : « Modifier l’image · Étape 3 » → « Image modifiée · Étape 3 ». Si seul `hidden` change : « Masquer l’image · Étape 3 » → « Image masquée · Étape 3 », ou « Afficher l’image » → « Image affichée ».
-- Refus : image introuvable sur l'étape, « Je ne trouve pas cette image sur l’étape 3. ».
+- Refus : image introuvable, « Je ne trouve pas cette image dans la démo. » (l'outil ne reçoit pas l'étape ; révisé le 18/12).
+- Une position demandée qui ferait déborder l'image est ramenée au plus près dans la capture (le manifeste refuse une image qui déborde). L'aperçu montre la zone réelle.
 
 ## 3. `set_next_rules` {step, rules[]}
 
 Les règles conditionnelles de l'étape sont **remplacées** : la liste donnée devient la liste entière. Les menus de choix de l'étape sont gardés. Une liste vide retire toutes les règles. Il y a 8 règles au plus.
 
-Une ligne d'aperçu par règle, en mots, dans l'ordre d'évaluation, puis toujours la dernière ligne « Sinon → étape suivante ». Dans l'aperçu, la variable est une puce avec le libellé de l'espace (jamais `{{…}}`).
+Une ligne d'aperçu par règle, en mots, dans l'ordre d'évaluation, puis toujours une dernière ligne « Sinon → … » qui dit le réglage « Sinon » de l'étape tel qu'il est dans l'éditeur (« Sinon → étape suivante », « Sinon → Étape 1 »…). L'outil ne change pas ce réglage (révisé le 18/12). Dans l'aperçu, la variable est une puce avec le libellé de l'espace (jamais `{{…}}`).
 
 | Source | En mots |
 | --- | --- |
 | `var` | « Si Entreprise … » |
-| `answer` | « Si la réponse à la question 2 … » |
+| `answer` | « Si la réponse à l’étape 2 … » (2 = numéro de l'étape à menu de choix ; « question » prêtait à confusion avec le quiz, révisé le 18/12) |
 | `score` | « Si le score du quiz … » |
 | `ab` | « Si la version A/B … » |
 
@@ -55,7 +56,7 @@ Une ligne d'aperçu par règle, en mots, dans l'ordre d'évaluation, puis toujou
 
 Exemple : « Si Entreprise est « Acme » → Étape 5 · Tarifs ».
 
-- **Pas de fenêtre C** pour des étapes devenues injoignables : l'action est annulable. Dans ce cas, l'aperçu ajoute un encart attention (`triangle-alert`) : « Les étapes 6 et 7 ne seront plus jamais montrées. » La vérification avant publication les signale déjà.
+- **Pas de fenêtre C** pour des étapes devenues injoignables : l'action est annulable. Le calcul est celui de la vérification avant publication (« Précédent » compte comme un chemin). Dans ce cas, l'aperçu ajoute un encart attention (`triangle-alert`) : « Les étapes 6 et 7 ne seront plus jamais montrées. » La vérification avant publication les signale déjà.
 - Lignes :
   - cas général : « Modifier la suite · Étape 3 » → « Suite modifiée · Étape 3 » ;
   - liste vide : « Retirer les règles · Étape 3 » → « Règles retirées · Étape 3 », toujours en M (c'est un réglage, pas un objet supprimé).
