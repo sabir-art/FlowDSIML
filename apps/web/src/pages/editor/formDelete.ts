@@ -36,3 +36,24 @@ export async function deleteFormWithUndo(
   });
   return true;
 }
+
+/**
+ * Annulation d'une suppression de formulaire par l'assistant (§1 quinquies) : les étapes qui l'affichaient et sont
+ * restées sans formulaire le retrouvent ; la première qui en a reçu un autre depuis est signalée (« à rebrancher sur
+ * l'étape n »), sans rien lui retirer. `wired` : les étapes qui l'affichaient avant la suppression.
+ */
+export function formRewire(
+  steps: ReadonlyArray<{ id: string; gate_form_id: string | null }>,
+  wired: readonly string[],
+): { rewire: string[]; blocked?: number } {
+  const rewire: string[] = [];
+  let blocked: number | undefined;
+  for (const id of wired) {
+    const i = steps.findIndex((x) => x.id === id);
+    const st = steps[i];
+    if (!st) continue;
+    if (!st.gate_form_id) rewire.push(id);
+    else if (blocked === undefined) blocked = i + 1;
+  }
+  return blocked ? { rewire, blocked } : { rewire };
+}

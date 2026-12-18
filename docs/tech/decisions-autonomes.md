@@ -3352,6 +3352,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - Ligne « Échouée » : elle garde son texte « non … » quand il existe (voix, traduction, lien…), sinon l'infinitif
   (règle C3). Elle ne passe plus jamais au participe.
-- « Formulaire rétabli · à rebrancher sur l’étape n » n'est pas couvert par l'e2e. Brancher un autre formulaire ouvre
+- « Formulaire rétabli · à rebrancher sur l’étape n » : le calcul est une fonction pure, `formRewire`
+  (pages/editor/formDelete.ts), testée avec sa contre-épreuve. Il n'est pas couvert par l'e2e. Brancher un autre formulaire ouvre
   son panneau, qui ferme l'assistant, et la conversation est alors effacée : plus de « Annuler ». Le cas reste traité
   dans le code par prudence.
