@@ -7864,7 +7864,7 @@
         "RULE_SELF": "Une règle ne peut pas renvoyer vers la même étape.",
         "RULE_TARGET": "Je ne trouve pas l’étape {{n}} dans cette démo.",
         "RULE_VAR": "Je ne trouve pas la variable « {{key}} » dans cette démo.",
-        "RULE_QUESTION": "Je ne trouve pas la question {{n}} dans cette démo.",
+        "RULE_QUESTION": "Je ne trouve pas de menu de choix à l’étape {{n}}.",
         "RULE_OP": "« Est inférieur à » ne s’applique qu’au score du quiz.",
         "NO_FORM": "Cette démo n’a pas encore de formulaire. Créez-le dans l’onglet Formulaire de l’éditeur.",
         "FORM_EMAIL_DUP": "Le formulaire a déjà un champ e-mail.",
@@ -8061,7 +8061,7 @@
       "rule": {
         "if": "Si",
         "source": {
-          "answer": "Si la réponse à la question {{n}}",
+          "answer": "Si la réponse à l’étape {{n}}",
           "score": "Si le score du quiz",
           "ab": "Si la version A/B"
         },
