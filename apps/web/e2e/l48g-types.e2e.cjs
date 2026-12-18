@@ -110,8 +110,9 @@ function data() {
   );
   ok((await nd.locator('.nd-type li').count()) === 0, 'écart 1 : aucun point fort');
   {
-    // CHOIX-01 (T5) : type choisi en fond teinté prune (8 %), sans contour de couleur principale, avec une pastille
-    // cochée de 16 px sur la tuile ; aucune colonne réservée : les tuiles s'alignent, choisies ou non
+    // T5 (recette UX d991af6a, remplace le fond teinté de CHOIX-01) : type choisi avec un contour de 2 px couleur du
+    // texte, fond surface, sans contour de couleur principale ; pastille cochée de 16 px sur la tuile ; aucune colonne
+    // réservée : les tuiles s'alignent, choisies ou non
     const sel = await nd.locator('.nd-types__grid').evaluate((grid) => {
       const probe = (css) => {
         const i = document.createElement('i');
@@ -129,7 +130,9 @@ function data() {
       const cr = check?.getBoundingClientRect();
       return {
         bg: c.backgroundColor,
-        tint: probe('color-mix(in srgb, var(--fd-prune-500) 8%, var(--fd-color-surface))'),
+        surface: probe('var(--fd-color-surface)'),
+        text: probe('var(--fd-color-text)'),
+        bw: c.borderTopWidth,
         primary: probe('var(--fd-color-primary)'),
         bc: c.borderTopColor,
         bs: c.boxShadow,
@@ -143,8 +146,15 @@ function data() {
       };
     });
     ok(
-      sel.bg === sel.tint && sel.bc !== sel.primary && !sel.bs.includes(sel.primary),
-      `CHOIX-01 : fond teinté prune 8 %, sans contour principal (${sel.bg} ; ${sel.bc} ; ${sel.bs})`,
+      sel.bg === sel.surface &&
+        sel.bc === sel.text &&
+        sel.bw === '1px' &&
+        sel.bs.includes(sel.text) &&
+        sel.bs.includes('inset') &&
+        sel.bs.includes(' 1px') &&
+        sel.bc !== sel.primary &&
+        !sel.bs.includes(sel.primary),
+      `T5 : contour de 2 px couleur du texte (1 px + 1 px intérieur), fond surface, sans rose (${sel.bg} ; ${sel.bc} ; ${sel.bs})`,
     );
     ok(
       sel.checks === 1 && sel.size?.join() === '16,16' && sel.offset?.join() === '3,3',

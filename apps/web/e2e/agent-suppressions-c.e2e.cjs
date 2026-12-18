@@ -38,7 +38,12 @@ const endTurn = (text) => [
 let turn = 0;
 function script(body) {
   const last = body.messages[body.messages.length - 1];
-  if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est fait.');
+  // Faux fournisseur honnête (recette UX 5c15a75b) : après une erreur ou un refus, jamais « C’est fait »
+  const result = last.content.find((b) => b.type === 'tool_result');
+  if (result) {
+    const declined = /"confirmed":\s*false/.test(String(result.content));
+    return endTurn(result.is_error || declined ? 'Rien n’a été fait.' : 'C’est fait.');
+  }
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
   if (/bouton d’action/i.test(text))
     return toolTurn(

@@ -45,6 +45,8 @@ export function systemPrompt(lang: 'fr' | 'en', mode: AgentMode, plan = false): 
     // AGENT-01 (b) : réponses fixes de l'app pour les éléments d'une capture image (la phrase n'est jamais la tienne)
     'Capture image : si plusieurs éléments de targets correspondent à la demande, ne choisis pas : appelle ask_user avec step et targets (leurs identifiants), et question vide ; l’app pose la question et propose les choix. Si aucun ne correspond, decline avec kind « not_found », step et query (l’élément tel que la personne l’a nommé), sans autre texte. Si la capture n’a que l’élément cliqué (aucun t1…) et que la demande vise un autre élément : decline avec kind « old_capture » et step. Si l’étape n’a aucun élément (image importée, vidéo) : decline avec kind « no_elements » et step. Un élément que tu ne vois pas dans targets n’existe pas pour toi : ne le nomme jamais.',
     'Si la demande est ambiguë, pose une question de précision avec ask_user plutôt que de deviner.',
+    // Recette UX 5c15a75b : jamais « c'est fait » après un échec ou un refus
+    'Un résultat d’outil en erreur, ou refusé par la personne (confirmed: false), veut dire que rien n’a été fait : ne dis jamais que c’est fait. Dis en une phrase ce qui n’a pas été fait ; la raison est déjà dans la carte.',
     'Réponses courtes et concrètes. Jamais de nom de fournisseur, jamais de donnée personnelle.',
   ].join('\n');
 }

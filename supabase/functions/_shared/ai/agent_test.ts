@@ -1389,3 +1389,10 @@ Deno.test(
     assertEquals((await verifyRun(String(here.done.run), SECRET, NOW))?.cf, []);
   },
 );
+
+Deno.test('agent : jamais « c’est fait » après une erreur ou un refus (recette UX 5c15a75b)', async () => {
+  const { systemPrompt } = await import('./agentPrompt.ts');
+  for (const lang of ['fr', 'en'] as const)
+    for (const mode of ['ask', 'apply', 'read'] as const)
+      assert(systemPrompt(lang, mode).includes('ne dis jamais que c’est fait'), `${lang} ${mode}`);
+});

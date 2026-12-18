@@ -45,7 +45,12 @@ let turn = 0;
 let layerId = '';
 function script(body) {
   const last = body.messages[body.messages.length - 1];
-  if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est fait.');
+  // Faux fournisseur honnête (recette UX 5c15a75b) : après une erreur ou un refus, jamais « C’est fait »
+  const result = last.content.find((b) => b.type === 'tool_result');
+  if (result) {
+    const declined = /"confirmed":\s*false/.test(String(result.content));
+    return endTurn(result.is_error || declined ? 'Rien n’a été fait.' : 'C’est fait.');
+  }
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
   const call = (name, input) => toolTurn(body, { id: `tu_${name}${++turn}`, name, input });
   if (/logo à l’étape 1/i.test(text))
@@ -307,6 +312,20 @@ function script(body) {
   await ask('Une règle inférieur à 3');
   await sleep(500);
   const opText = plain(await lastCard().innerText());
+  await page.waitForFunction(() =>
+    /Rien n’a été fait|C’est fait/.test(
+      document.querySelector('[data-tool-panel="assistant"]')?.textContent?.split('Est inférieur').pop() ||
+        '',
+    ),
+  );
+  const after =
+    plain(await panel.innerText())
+      .split('Est inférieur')
+      .pop() || '';
+  ok(
+    after.includes('Rien n’a été fait.') && !after.includes('C’est fait'),
+    `après une ligne échouée, la réponse ne dit pas « C’est fait » (${after.slice(0, 120)})`,
+  );
   ok(
     opText.includes('« Est inférieur à » ne s’applique qu’au score du quiz.') &&
       /Échouée Étape|Échouée Modifier la suite/.test(opText),

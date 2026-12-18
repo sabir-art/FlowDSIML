@@ -31,9 +31,11 @@
 .nd-type:hover {
   border-color: var(--fd-color-border-field-hover);
 }
-/* CHOIX-01 (T5) : le type choisi garde le fond teinté prune, sans contour de couleur principale */
+/* T5 (recette UX d991af6a) : le type choisi a un contour de 2 px couleur du texte, fond surface, sans aplat rose ; la
+   pastille cochée reste. 1 px de bordure + 1 px d'ombre intérieure : la carte ne bouge pas. */
 .nd-type.is-selected {
-  --nd-row-bg: color-mix(in srgb, var(--fd-prune-500) 8%, var(--fd-color-surface));
+  border-color: var(--fd-color-text);
+  box-shadow: inset 0 0 0 1px var(--fd-color-text);
   background: var(--nd-row-bg);
 }
 .nd-type__tile {

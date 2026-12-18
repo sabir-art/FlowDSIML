@@ -3389,3 +3389,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   professionnel » »). Sinon elle dit « Modifier un champ du formulaire ».
 - L'agent peut maintenant modifier et annuler la table `forms` (useDemoEditor : application, ligne actuelle pour
   « Annuler »).
+
+## 18/12 · Derniers points du chef (recettes 5c15a75b et d991af6a)
+
+- « C’est fait » après un échec : l'agent réel recevait bien l'échec (`is_error`) mais rien ne lui interdisait de dire
+  « c'est fait ». Son message système le lui interdit maintenant (testé en Deno). Les faux fournisseurs des e2e
+  agent-plus-tard et agent-suppressions-c répondent « Rien n’a été fait. » après une erreur ou un refus.
+- T5 dans « Nouvelle démo » : contour de 2 px couleur du texte, fait de 1 px de bordure et 1 px d'ombre intérieure
+  pour que la carte ne bouge pas. Fond surface, pastille cochée gardée. L'attente de l'e2e l48g-types (ancien fond
+  teinté de CHOIX-01) est mise à jour : la spec a changé.
