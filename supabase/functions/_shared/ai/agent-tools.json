@@ -1046,8 +1046,8 @@
       "name": "add_image_layer",
       "zone": "editor.media",
       "base": "M",
-      "status": "later",
-      "description": "Ajoute une image depuis la médiathèque.",
+      "status": "ready",
+      "description": "Pose une image de la médiathèque (identifiant lu avec list_media) sur la capture d’une étape, au centre, à 30 % de la largeur. Propose un texte alternatif court ; vide si l’image est décorative.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1060,6 +1060,11 @@
             "type": "string",
             "maxLength": 64,
             "description": "image"
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Texte alternatif (vide : image décorative)"
           }
         },
         "required": [
@@ -1073,15 +1078,48 @@
       "name": "set_image_layer",
       "zone": "editor.media",
       "base": "M",
-      "status": "later",
-      "description": "Taille et position d’une image.",
+      "status": "ready",
+      "description": "Modifie une image posée sur la capture (identifiant lu dans get_step, champ images) : centre (x, y) et largeur (w) en % de la capture, opacité, texte alternatif, masquée. Seuls les champs donnés changent.",
       "input_schema": {
         "type": "object",
         "properties": {
           "layer": {
             "type": "string",
             "maxLength": 64,
-            "description": "calque"
+            "description": "image"
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Centre, en % de la largeur de la capture"
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Centre, en % de la hauteur de la capture"
+          },
+          "w": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 100,
+            "description": "Largeur, en % de la capture"
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 100,
+            "description": "Opacité, en %"
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Texte alternatif (vide : aucun)"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Masquée"
           }
         },
         "required": [
@@ -2175,6 +2213,7 @@
     "add_blur_zones",
     "add_chapter",
     "add_hotspot",
+    "add_image_layer",
     "add_questions",
     "add_step",
     "add_variable",
@@ -2185,6 +2224,7 @@
     "set_crop",
     "set_cta",
     "set_hotspot",
+    "set_image_layer",
     "set_link",
     "set_player_settings",
     "set_question",
@@ -2224,6 +2264,7 @@
       "add_blur_zones",
       "add_chapter",
       "add_hotspot",
+      "add_image_layer",
       "add_questions",
       "add_step",
       "add_variable",
@@ -2266,6 +2307,7 @@
       "set_crop",
       "set_cta",
       "set_hotspot",
+      "set_image_layer",
       "set_link",
       "set_password",
       "set_player_settings",
@@ -2286,6 +2328,7 @@
       "add_blur_zones",
       "add_chapter",
       "add_hotspot",
+      "add_image_layer",
       "add_questions",
       "add_step",
       "add_variable",
@@ -2328,6 +2371,7 @@
       "set_crop",
       "set_cta",
       "set_hotspot",
+      "set_image_layer",
       "set_link",
       "set_password",
       "set_player_settings",

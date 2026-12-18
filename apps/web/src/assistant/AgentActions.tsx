@@ -179,7 +179,14 @@ function RowLabel({ row }: { row: ActRow }) {
 
 /** Libellés qui portent le nombre (« 2 étapes supprimées ») : la cible ne le répète pas. */
 /** Outils dont la ligne « En attente » dit l'action à faire (« Ajouter une bulle »). */
-const PENDING_TODO = new Set(['add_hotspot', 'replace_capture', 'translate_texts']);
+// Derniers outils « plus tard » (agent-01-outils-plus-tard.md) : infinitif tant que la ligne n'est pas faite
+const PENDING_TODO = new Set([
+  'add_hotspot',
+  'replace_capture',
+  'translate_texts',
+  'add_image_layer',
+  'set_image_layer',
+]);
 /** Textes traduits montrés dans les détails avant « et 9 autres ». */
 const MAX_SHOWN = 3;
 const COUNTED = new Set(['set_texts', 'delete_steps', 'delete_hotspots', 'delete_questions']);
@@ -201,7 +208,7 @@ export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, r
     row.state === 'refused' ||
     (row.state === 'pending' && PENDING_TODO.has(row.tool));
   // AGENT-01 §1 bis : bouton dont l'adresse a demandé une confirmation (« Ajouter un lien », « Lien ajouté · domaine »)
-  const key = row.edit?.link ? linkKey(row.edit.link) : row.tool;
+  const key = row.edit?.link ? linkKey(row.edit.link) : (row.edit?.labelKey ?? row.tool);
   const host = row.edit?.link?.host ?? '';
   const done = t(`agent.act.tool.${key}`, { count, lang, host, defaultValue: t('agent.act.tool.default') });
   const infinitive = t(`agent.act.todo.${key}`, {
@@ -270,6 +277,14 @@ const INLINE = new Set<PreviewLine['field']>([
   'varDefault',
 ]);
 /** Réglages oui / non (cadre du navigateur). */
+/** Champs d'une image posée sur la capture : « Position : en haut à gauche → au centre » (une ligne). */
+const LAYER_FIELDS = new Set<PreviewLine['field']>([
+  'layerPos',
+  'layerSize',
+  'layerOpacity',
+  'layerAlt',
+  'layerHidden',
+]);
 const BOOLS = new Set<PreviewLine['field']>([
   'addressBar',
   'tabs',
@@ -428,6 +443,45 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
         )}
       </>
     );
+  // ===== Images posées sur la capture (agent-01-outils-plus-tard.md §1, §2) =====
+  if (line.field === 'layerAdded') return <span>{t('agent.act.layer.added', { name: line.after })}</span>;
+  if (line.field === 'layerAltAdded')
+    return (
+      <span>{line.after ? t('agent.act.layer.alt', { alt: line.after }) : t('agent.act.layer.altNone')}</span>
+    );
+  if (line.field === 'layerPos' && line.after === '|same') return <span>{t('agent.act.layer.nudged')}</span>;
+  if (LAYER_FIELDS.has(line.field)) {
+    const fmt = (v: string, after: boolean) =>
+      line.field === 'layerPos'
+        ? t(`agent.act.layer.zone.${v}`)
+        : line.field === 'layerSize'
+          ? t(after ? 'agent.act.layer.widthOf' : 'agent.act.percent', { n: v })
+          : line.field === 'layerOpacity'
+            ? t('agent.act.percent', { n: v })
+            : line.field === 'layerHidden'
+              ? t(v === 'true' ? 'agent.act.layer.hidden' : 'agent.act.layer.shown')
+              : v
+                ? t('agent.act.layer.quoted', { v })
+                : t('agent.act.layer.none');
+    return (
+      <>
+        {line.field !== 'layerHidden' && (
+          <span className="ai-ag-muted">
+            {t('agent.act.fieldOf', { field: t(`agent.act.field.${line.field}`) })}
+          </span>
+        )}
+        <span className="ai-ag-sw">
+          <span className="sr-only">{t('agent.act.before')} </span>
+          <s className="ai-ag-muted">{fmt(line.before, false)}</s>
+          <span className="ai-ag-muted" aria-hidden="true">
+            →
+          </span>
+          <span className="sr-only">{t('agent.act.after')} </span>
+          <span>{fmt(line.after, true)}</span>
+        </span>
+      </>
+    );
+  }
   // Variable de l'espace supprimée (utilisée nulle part) : une phrase
   if (line.field === 'deletedVariable')
     return <span>{t('agent.act.deletedVariable', { label: line.before })}</span>;
@@ -550,7 +604,10 @@ export function ActCard({
             )}
             {r.state === 'failed' && r.error && !r.edit?.voice && (
               <p className="ai-ag-act__error">
-                {t(`agent.act.error.${r.error}`, { defaultValue: t('agent.act.error.generic') })}
+                {t(`agent.act.error.${r.error}`, {
+                  ...r.errorParams,
+                  defaultValue: t('agent.act.error.generic'),
+                })}
               </p>
             )}
             {/* Fenêtre annulée : ce qui n'a pas eu lieu (« Rien n’a été supprimé. ») */}

@@ -3356,3 +3356,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (pages/editor/formDelete.ts), testée avec sa contre-épreuve. Il n'est pas couvert par l'e2e. Brancher un autre formulaire ouvre
   son panneau, qui ferme l'assistant, et la conversation est alors effacée : plus de « Annuler ». Le cas reste traité
   dans le code par prudence.
+
+## 18/12 · Agent : images posées sur la capture (add_image_layer, set_image_layer)
+
+- Refus « image introuvable » de set_image_layer : « Je ne trouve pas cette image dans la démo. » L'outil ne reçoit que
+  l'identifiant de l'image, pas l'étape, donc il ne peut pas dire « sur l’étape 3 » comme la spec.
+- set_image_layer garde l'image dans la capture, au plus près du centre demandé : le manifeste borne x, y, w, h
+  entre 0 et 1, et une image qui déborde bloquerait la publication. Une image trop haute pour la largeur demandée est
+  ramenée à la hauteur de la capture.
+- set_image_layer ne modifie que l'image désignée. Ses copies « appliquées à toutes les étapes » (même `group`) ne
+  suivent pas.
+- En attente, les lignes de ces outils sont à l'infinitif (règle C3 de la spec), comme add_hotspot.
+- Un refus peut maintenant porter des valeurs (« L’étape 3 a déjà 10 images ») : `params` dans le résultat du calcul.

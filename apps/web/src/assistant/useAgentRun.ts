@@ -230,7 +230,13 @@ export function useAgentRun(cfg: AgentRunConfig, onEvent?: (e: agent.AgentEvent)
         }
         const p = p0;
         if (!p.ok) {
-          setView((v) => patchRow(v, u.id, { state: 'failed', error: p.code }));
+          setView((v) =>
+            patchRow(v, u.id, {
+              state: 'failed',
+              error: p.code,
+              ...(p.params ? { errorParams: p.params } : {}),
+            }),
+          );
           return res({ error: p.code }, true);
         }
         // Mode lu au moment de l'action : un changement de mode vaut pour l'action suivante (§1.5)

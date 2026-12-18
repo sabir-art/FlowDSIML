@@ -73,6 +73,9 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'add_hotspot',
   // A3c : médias et liens ; outils reportés, lot 2 : capture remplacée par une image de la médiathèque
   'replace_capture',
+  // Derniers outils « plus tard » (agent-01-outils-plus-tard.md §1, §2) : images posées sur la capture
+  'add_image_layer',
+  'set_image_layer',
   'set_zoom',
   'set_crop',
   'set_link',
@@ -649,19 +652,45 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'add_image_layer',
     zone: 'editor.media',
     base: 'M',
-    status: 'later',
+    status: 'ready',
     path: 'editor.image',
-    description: 'Ajoute une image depuis la médiathèque.',
-    schema: obj({ step: stepId, media: id('image') }, ['step', 'media']),
+    description:
+      'Pose une image de la médiathèque (identifiant lu avec list_media) sur la capture d’une étape, au centre, à 30 % de la largeur. Propose un texte alternatif court ; vide si l’image est décorative.',
+    schema: obj(
+      { step: stepId, media: id('image'), alt: text('Texte alternatif (vide : image décorative)', 120) },
+      ['step', 'media'],
+    ),
   }),
   tool({
     name: 'set_image_layer',
     zone: 'editor.media',
     base: 'M',
-    status: 'later',
+    status: 'ready',
     path: 'editor.image',
-    description: 'Taille et position d’une image.',
-    schema: obj({ layer: id('calque') }, ['layer']),
+    description:
+      'Modifie une image posée sur la capture (identifiant lu dans get_step, champ images) : centre (x, y) et largeur (w) en % de la capture, opacité, texte alternatif, masquée. Seuls les champs donnés changent.',
+    schema: obj(
+      {
+        layer: id('image'),
+        x: {
+          type: 'number',
+          minimum: 0,
+          maximum: 100,
+          description: 'Centre, en % de la largeur de la capture',
+        },
+        y: {
+          type: 'number',
+          minimum: 0,
+          maximum: 100,
+          description: 'Centre, en % de la hauteur de la capture',
+        },
+        w: { type: 'number', minimum: 5, maximum: 100, description: 'Largeur, en % de la capture' },
+        opacity: { type: 'number', minimum: 10, maximum: 100, description: 'Opacité, en %' },
+        alt: text('Texte alternatif (vide : aucun)', 120),
+        hidden: { type: 'boolean', description: 'Masquée' },
+      },
+      ['layer'],
+    ),
   }),
   tool({
     name: 'delete_image_layer',

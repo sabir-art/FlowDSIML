@@ -876,6 +876,14 @@ jobs:
           ! grep -q '^NOT OK' /tmp/e2e-agent-suppressions-c.log
           THEME=dark node e2e/agent-suppressions-c.e2e.cjs | tee /tmp/e2e-agent-suppressions-c-sombre.log
           ! grep -q '^NOT OK' /tmp/e2e-agent-suppressions-c-sombre.log
+      - name: Derniers outils « plus tard » de l'agent (images posées sur la capture, suite, champs du formulaire)
+        if: always()
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/agent-plus-tard.e2e.cjs | tee /tmp/e2e-agent-plus-tard.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-plus-tard.log
+          THEME=dark node e2e/agent-plus-tard.e2e.cjs | tee /tmp/e2e-agent-plus-tard-sombre.log
+          ! grep -q '^NOT OK' /tmp/e2e-agent-plus-tard-sombre.log
       - name: Historique de l'agent AGENT-01 A3d (jours, personnes, Voir, Aller à l'étape, Afficher plus, vide, erreur)
         if: always()
         run: |
