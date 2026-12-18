@@ -55,6 +55,7 @@ import { buildDraftManifest } from '../pages/editor/draftManifest';
 import { unpublishDemo } from '../lib/publish';
 import { generateVoices, voicesToRemove } from './agentVoiceRun';
 import { replaceCapture } from './agentReplaceCaptureRun';
+import { addImageLayer } from './agentImageLayerRun';
 import type { MediaRow } from './agentReplaceCapture';
 import { reversible, type ShareLinkRow } from './agentShare';
 import { pickVoice, useVoiceList } from '../pages/editor/voice/useVoiceList';
@@ -392,6 +393,12 @@ export function AgentPanel({
               if (data) voiceTrash[c.id] = data;
             }
           saved = await ed.agentApply(r.changes, cardId);
+        } else if (edit.imageLayer && ed.demo) {
+          // add_image_layer : fichier copié dans les captures, puis l'image posée ; « Annuler » la retire
+          const changes = await addImageLayer(edit, ed);
+          if (!changes) return null;
+          done = { ...edit, changes };
+          saved = await ed.agentApply(changes, cardId);
         } else if (edit.capture && ed.demo) {
           // Outils reportés, lot 2 : l'image de la médiathèque devient la capture ; bulles, flous et zoom restent
           const r = await replaceCapture(edit, ed);

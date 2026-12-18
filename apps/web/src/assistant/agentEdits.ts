@@ -4,6 +4,7 @@ import {
   planDeleteForm,
   planDeleteImageLayer,
 } from './agentContentDeletes';
+import { IMAGE_LAYER_TOOLS, planAddImageLayer, planSetImageLayer } from './agentImageLayers';
 import { safeExternalUrl } from '@flowdsiml/manifest';
 import type { ChapterRow, FormRow, HotspotRow, QuestionRow, StepRow } from '../pages/editor/types';
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
@@ -120,6 +121,14 @@ export type PreviewField =
   | 'deletedCta'
   | 'deletedImage'
   | 'deletedForm'
+  // Images posées sur la capture (agent-01-outils-plus-tard.md §1, §2)
+  | 'layerAdded'
+  | 'layerAltAdded'
+  | 'layerPos'
+  | 'layerSize'
+  | 'layerOpacity'
+  | 'layerAlt'
+  | 'layerHidden'
   | 'spotOn'
   | 'spotWhere'
   | 'spotText';
@@ -254,6 +263,14 @@ export interface Edit {
    * Capture remplacée (replace_capture) : étape, ancienne image, image de la médiathèque, et ce qui peut ne plus
    * correspondre si les proportions changent.
    */
+  /** add_image_layer : image de la médiathèque à copier dans les captures puis à poser sur l'étape. */
+  imageLayer?: {
+    stepId: string;
+    media: { id: string; name: string; path: string; mime: string };
+    alt: string;
+  };
+  /** Libellé de ligne propre à un cas (« Masquer l’image »), à la place de celui de l'outil. */
+  labelKey?: string;
   capture?: {
     stepId: string;
     before: string | null;
@@ -295,8 +312,14 @@ export type EditError =
   | 'NO_ELEMENT'
   | 'VARS_CHANGED'
   // Variable de l'espace utilisée ailleurs (modifier) ou utilisée (supprimer) : fenêtre C pas encore livrée
-  | 'VAR_USED';
-export type EditResult = { ok: true; edit: Edit } | { ok: false; code: EditError };
+  | 'VAR_USED'
+  // Derniers outils « plus tard » (agent-01-outils-plus-tard.md) : refus dits en mots, avec leurs valeurs (`params`)
+  | 'NO_CAPTURE'
+  | 'MEDIA_NOT_FOUND'
+  | 'LAYERS_FULL'
+  | 'LAYER_NOT_FOUND';
+export type EditResult =
+  { ok: true; edit: Edit } | { ok: false; code: EditError; params?: Record<string, string | number> };
 
 export interface EditSnapshot {
   steps: Array<
@@ -384,6 +407,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...VOICE_TOOLS,
   ...VOICE_DELETE_TOOLS,
   ...CONTENT_DELETE_TOOLS,
+  ...IMAGE_LAYER_TOOLS,
   ...THEME_TOOLS,
   ...PLAYER_SETTINGS_TOOLS,
   ...SPOTLIGHT_TOOLS,
@@ -625,6 +649,8 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (tool === 'delete_cta') return planDeleteCta(input, snap);
       if (tool === 'delete_image_layer') return planDeleteImageLayer(input, snap);
       if (tool === 'delete_form') return planDeleteForm(input, snap);
+      if (tool === 'add_image_layer') return planAddImageLayer(input, snap);
+      if (tool === 'set_image_layer') return planSetImageLayer(input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);
