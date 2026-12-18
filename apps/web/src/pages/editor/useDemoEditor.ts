@@ -44,6 +44,7 @@ import {
   removeFiles,
 } from './api';
 import { copySteps } from './steps-import/copySteps';
+import { formRewire } from './formDelete';
 import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, VariableRow } from './types';
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
@@ -658,15 +659,10 @@ export function useDemoEditor(demoId: string) {
             const { data, error } = await insertFormRow(op.removed as unknown as FormRow);
             if (error) throw error;
             setForms((l) => (l.some((f) => f.id === data.id) ? l : [...l, data]));
-            let rewire: number | undefined;
-            for (const id of op.steps ?? []) {
-              const i = steps.findIndex((x) => x.id === id);
-              const st = steps[i];
-              if (st && !st.gate_form_id) apply('steps', id, { gate_form_id: op.id });
-              else if (st && rewire === undefined) rewire = i + 1;
-            }
+            const back = formRewire(steps, op.steps ?? []);
+            for (const id of back.rewire) apply('steps', id, { gate_form_id: op.id });
             await flush();
-            return { kept: 0, order: ids, ...(rewire ? { rewire } : {}) };
+            return { kept: 0, order: ids, ...(back.blocked ? { rewire: back.blocked } : {}) };
           }
           if (op.op === 'add_step') {
             const s = steps.find((x) => x.id === op.created);
