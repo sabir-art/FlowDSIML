@@ -6,6 +6,8 @@
  *  - refus en mots : étape sans capture, image introuvable ; « Annuler » retire l’image ;
  *  - set_next_rules : règle en mots (variable en puce, jamais {{…}}), « Sinon », appliquée ; étape devenue injoignable :
  *    encart attention ; liste vide : « Retirer les règles » → « Règles retirées » ; refus « Est inférieur à » ;
+ *  - champs du formulaire : « Nouveau champ : Téléphone (téléphone, facultatif) », ligne sans étape ; libellé et
+ *    obligatoire, « Champ « Téléphone » modifié » ; « Annuler » ; refus « l’e-mail reste obligatoire » ;
  *  - clair et sombre (THEME=dark).
  */
 const { chromium } = require('playwright');
@@ -68,6 +70,10 @@ function script(body) {
       step: 1,
       rules: [{ source: 'var', key: 'company', op: 'lt', value: '3', goto: 3 }],
     });
+  if (/champ téléphone/i.test(text)) return call('add_form_field', { label: 'Téléphone', type: 'tel' });
+  if (/renomme le téléphone/i.test(text))
+    return call('set_form_field', { field: 'telephone', label: 'Numéro de téléphone', required: true });
+  if (/e-mail facultatif/i.test(text)) return call('set_form_field', { field: 'email', required: false });
   return endTurn('Je ne sais pas.');
 }
 
@@ -99,6 +105,18 @@ function script(body) {
     ...(demoSteps()[1].options || {}),
     rulesElse: { type: 'goto', stepId: demoSteps()[0].id },
   };
+  const EMAIL = { key: 'email', label: 'E-mail professionnel', type: 'email', required: true };
+  state.tables.forms.push({
+    id: '0b5c1f0e-0000-4000-8000-0000000000f7',
+    demo_id: DEMO,
+    workspace_id: state.tables.workspaces[0].id,
+    title: 'Accédez à la démo',
+    description: '',
+    fields: [EMAIL],
+    consent_text: '',
+    created_at: new Date().toISOString(),
+  });
+  const formFields = () => state.tables.forms.find((f) => f.demo_id === DEMO).fields;
   const condRules = (i) => ((demoSteps()[i].options || {}).rules || []).filter((r) => r.when && r.when.cond);
   const images = () => (s1().options && s1().options.images) || [];
   const wsId = state.tables.workspaces[0].id;
@@ -293,6 +311,60 @@ function script(body) {
     opText.includes('« Est inférieur à » ne s’applique qu’au score du quiz.') &&
       /Échouée Étape|Échouée Modifier la suite/.test(opText),
     `refus « Est inférieur à » hors score (${opText.slice(0, 160)})`,
+  );
+
+  // ===== Champs du formulaire : ajout, modification, « Annuler », refus =====
+  await ask('Ajoute un champ téléphone au formulaire');
+  await lastCard().getByRole('button', { name: 'Détails' }).click();
+  await sleep(300);
+  const addField = plain(await lastCard().innerText());
+  ok(
+    /En attente Ajouter un champ au formulaire/.test(addField) &&
+      !/Étape \d · Ajouter un champ/.test(addField) &&
+      addField.includes('Nouveau champ : Téléphone (téléphone, facultatif)') &&
+      formFields().length === 1,
+    `aperçu : nouveau champ, ligne sans étape, rien avant « Appliquer » (${addField.slice(0, 200)})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-champ-ajoute${sfx}.png` });
+  await applyLast();
+  ok(
+    JSON.stringify(formFields()) ===
+      JSON.stringify([EMAIL, { key: 'telephone', label: 'Téléphone', type: 'tel', required: false }]) &&
+      /Faite Champ ajouté au formulaire/.test(await rowText()),
+    `champ ajouté en dernier (${JSON.stringify(formFields())})`,
+  );
+  await ask('Renomme le téléphone et rends-le obligatoire');
+  await lastCard().getByRole('button', { name: 'Détails' }).click();
+  await sleep(300);
+  const setField = plain(await lastCard().innerText());
+  ok(
+    /En attente Modifier le champ « Téléphone »/.test(setField) &&
+      setField.includes('Libellé : Téléphone → Numéro de téléphone') &&
+      setField.includes('Obligatoire : non → oui'),
+    `aperçu : libellé et obligatoire (${setField.slice(0, 220)})`,
+  );
+  await applyLast();
+  ok(
+    formFields()[1].label === 'Numéro de téléphone' &&
+      formFields()[1].required === true &&
+      /Faite Champ « Téléphone » modifié/.test(await rowText()),
+    `champ modifié (${JSON.stringify(formFields()[1])} / ${await rowText()})`,
+  );
+  await lastCard().getByRole('button', { name: 'Tout annuler' }).click();
+  await sleep(800);
+  ok(
+    formFields()[1].label === 'Téléphone' && formFields()[1].required === false,
+    `Annuler : champ remis (${JSON.stringify(formFields()[1])})`,
+  );
+  await ask('Rends l’e-mail facultatif');
+  await sleep(500);
+  const emailRefusal = plain(await lastCard().innerText());
+  ok(
+    emailRefusal.includes('Le champ e-mail sert à recevoir les leads : il reste obligatoire.') &&
+      emailRefusal.includes('Échouée Modifier le champ « E-mail professionnel »') &&
+      !emailRefusal.includes('{{') &&
+      formFields()[0].required === true,
+    `refus : l’e-mail reste obligatoire (${emailRefusal.slice(0, 160)})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

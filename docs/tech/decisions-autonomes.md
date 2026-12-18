@@ -3378,3 +3378,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Étapes injoignables : même calcul que la vérification avant publication (`reachability.ts`). « Précédent » y compte
   comme un chemin, donc seules les étapes après la dernière étape atteinte peuvent devenir injoignables. L'encart ne
   cite que celles que le changement rend injoignables.
+
+## 18/12 · Agent : champs du formulaire (add_form_field, set_form_field)
+
+- La clé d'un nouveau champ vient de son libellé (« Téléphone » → `telephone`, puis `telephone_2` si elle est prise).
+  Le plan de la démo liste les champs (`forms[].fieldList` : clé, libellé, type, obligatoire) pour que l'agent les
+  désigne.
+- Le formulaire visé est le premier de la démo, celui que l'éditeur montre.
+- Refus avant calcul : la ligne garde le nom du champ quand il est connu (« Modifier le champ « E-mail
+  professionnel » »). Sinon elle dit « Modifier un champ du formulaire ».
+- L'agent peut maintenant modifier et annuler la table `forms` (useDemoEditor : application, ligne actuelle pour
+  « Annuler »).

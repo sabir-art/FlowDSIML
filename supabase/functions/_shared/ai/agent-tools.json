@@ -1476,29 +1476,31 @@
       "name": "add_form_field",
       "zone": "editor.quiz_form",
       "base": "M",
-      "status": "later",
-      "description": "Ajoute un champ au formulaire (jamais une donnée personnelle : explique seulement).",
+      "status": "ready",
+      "description": "Ajoute un champ en dernier au formulaire de la démo : texte ou téléphone (l’e-mail existe déjà, unique). 8 champs au plus. Jamais une donnée personnelle dans le libellé.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "text",
-              "choice",
-              "checkbox",
-              "company"
-            ]
-          },
           "label": {
             "type": "string",
             "maxLength": 120,
             "description": "Libellé"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "tel"
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Obligatoire (facultatif par défaut)"
           }
         },
         "required": [
-          "kind",
-          "label"
+          "label",
+          "type"
         ],
         "additionalProperties": false
       }
@@ -1507,20 +1509,24 @@
       "name": "set_form_field",
       "zone": "editor.quiz_form",
       "base": "M",
-      "status": "later",
-      "description": "Modifie un champ du formulaire.",
+      "status": "ready",
+      "description": "Modifie le libellé ou le caractère obligatoire d’un champ du formulaire (clé lue dans get_demo_outline, forms[].fieldList). L’e-mail reste obligatoire.",
       "input_schema": {
         "type": "object",
         "properties": {
           "field": {
             "type": "string",
             "maxLength": 64,
-            "description": "champ"
+            "description": "clé du champ"
           },
           "label": {
             "type": "string",
             "maxLength": 120,
             "description": "Libellé"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Obligatoire"
           }
         },
         "required": [
@@ -2269,6 +2275,7 @@
   "shippedM": [
     "add_blur_zones",
     "add_chapter",
+    "add_form_field",
     "add_hotspot",
     "add_image_layer",
     "add_questions",
@@ -2280,6 +2287,7 @@
     "set_chapter",
     "set_crop",
     "set_cta",
+    "set_form_field",
     "set_hotspot",
     "set_image_layer",
     "set_link",
@@ -2321,6 +2329,7 @@
     "ask": [
       "add_blur_zones",
       "add_chapter",
+      "add_form_field",
       "add_hotspot",
       "add_image_layer",
       "add_questions",
@@ -2364,6 +2373,7 @@
       "set_chapter",
       "set_crop",
       "set_cta",
+      "set_form_field",
       "set_hotspot",
       "set_image_layer",
       "set_link",
@@ -2386,6 +2396,7 @@
     "apply": [
       "add_blur_zones",
       "add_chapter",
+      "add_form_field",
       "add_hotspot",
       "add_image_layer",
       "add_questions",
@@ -2429,6 +2440,7 @@
       "set_chapter",
       "set_crop",
       "set_cta",
+      "set_form_field",
       "set_hotspot",
       "set_image_layer",
       "set_link",

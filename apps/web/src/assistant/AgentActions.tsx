@@ -124,6 +124,8 @@ function where(t: (k: string, o?: Record<string, unknown>) => string, row: ActRo
   }
   if (e.part === 'texts' && e.count > 1) return t('agent.act.where.texts', { count: e.count });
   if (e.part === 'chapter') return t('agent.act.where.chapter', { title: e.chapter ?? '' });
+  // Champs du formulaire : le libellé dit déjà la cible (« Champ ajouté au formulaire »)
+  if (e.part === 'form') return '';
   const step = t('editor.stepN', { n: e.step });
   if (e.part === 'bubble') return `${step} · ${t('agent.act.where.bubble', { n: e.bubble })}`;
   if (e.part === 'cta') return `${step} · ${t('agent.act.where.cta')}`;
@@ -188,6 +190,8 @@ const PENDING_TODO = new Set([
   'add_image_layer',
   'set_image_layer',
   'set_next_rules',
+  'add_form_field',
+  'set_form_field',
 ]);
 /** Textes traduits montrés dans les détails avant « et 9 autres ». */
 const MAX_SHOWN = 3;
@@ -210,12 +214,24 @@ export function labelOf(t: (k: string, o?: Record<string, unknown>) => string, r
     row.state === 'refused' ||
     (row.state === 'pending' && PENDING_TODO.has(row.tool));
   // AGENT-01 §1 bis : bouton dont l'adresse a demandé une confirmation (« Ajouter un lien », « Lien ajouté · domaine »)
-  const key = row.edit?.link ? linkKey(row.edit.link) : (row.edit?.labelKey ?? row.tool);
+  const extra: Record<string, string | number> = row.edit?.labelParams ?? row.errorParams ?? {};
+  // Champ du formulaire sans nom connu (refus avant calcul) : « Modifier un champ du formulaire »
+  const key = row.edit?.link
+    ? linkKey(row.edit.link)
+    : (row.edit?.labelKey ??
+      (row.tool === 'set_form_field' && !extra.name ? 'set_form_field_bare' : row.tool));
   const host = row.edit?.link?.host ?? '';
-  const done = t(`agent.act.tool.${key}`, { count, lang, host, defaultValue: t('agent.act.tool.default') });
+  const done = t(`agent.act.tool.${key}`, {
+    count,
+    lang,
+    host,
+    ...extra,
+    defaultValue: t('agent.act.tool.default'),
+  });
   const infinitive = t(`agent.act.todo.${key}`, {
     count,
     lang,
+    ...extra,
     defaultValue: t('agent.act.todo.default', { count }),
   });
   // Règle C3 : seule une ligne « Faite » passe au participe ; échouée, elle garde « non … » ou l'infinitif
@@ -281,6 +297,7 @@ const INLINE = new Set<PreviewLine['field']>([
 /** Réglages oui / non (cadre du navigateur). */
 /** Champs d'une image posée sur la capture : « Position : en haut à gauche → au centre » (une ligne). */
 const LAYER_FIELDS = new Set<PreviewLine['field']>([
+  'formFieldLabel',
   'layerPos',
   'layerSize',
   'layerOpacity',
@@ -445,6 +462,33 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
         )}
       </>
     );
+  // Champs du formulaire (§4) : « Nouveau champ : Téléphone (téléphone, facultatif) », « Obligatoire : non → oui »
+  if (line.field === 'formFieldNew') {
+    let f: { label: string; type: string; required: boolean };
+    try {
+      f = JSON.parse(line.after) as typeof f;
+    } catch {
+      return null;
+    }
+    return (
+      <span>
+        {t('agent.act.formField.new', {
+          label: f.label,
+          type: t(`agent.act.formField.type.${f.type}`),
+          req: t(f.required ? 'agent.act.formField.required' : 'agent.act.formField.optional'),
+        })}
+      </span>
+    );
+  }
+  if (line.field === 'formFieldRequired')
+    return (
+      <span>
+        {t('agent.act.formField.requiredLine', {
+          before: t(line.before === 'true' ? 'agent.act.formField.yes' : 'agent.act.formField.no'),
+          after: t(line.after === 'true' ? 'agent.act.formField.yes' : 'agent.act.formField.no'),
+        })}
+      </span>
+    );
   // Suite de l'étape (§3) : une règle en mots, puis « Sinon »
   if (line.field === 'ruleLine') return <RuleLine json={line.after} labelOf={labelOf} />;
   if (line.field === 'ruleElse') return <RuleElse json={line.after} />;
@@ -457,17 +501,19 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
   if (line.field === 'layerPos' && line.after === '|same') return <span>{t('agent.act.layer.nudged')}</span>;
   if (LAYER_FIELDS.has(line.field)) {
     const fmt = (v: string, after: boolean) =>
-      line.field === 'layerPos'
-        ? t(`agent.act.layer.zone.${v}`)
-        : line.field === 'layerSize'
-          ? t(after ? 'agent.act.layer.widthOf' : 'agent.act.percent', { n: v })
-          : line.field === 'layerOpacity'
-            ? t('agent.act.percent', { n: v })
-            : line.field === 'layerHidden'
-              ? t(v === 'true' ? 'agent.act.layer.hidden' : 'agent.act.layer.shown')
-              : v
-                ? t('agent.act.layer.quoted', { v })
-                : t('agent.act.layer.none');
+      line.field === 'formFieldLabel'
+        ? v
+        : line.field === 'layerPos'
+          ? t(`agent.act.layer.zone.${v}`)
+          : line.field === 'layerSize'
+            ? t(after ? 'agent.act.layer.widthOf' : 'agent.act.percent', { n: v })
+            : line.field === 'layerOpacity'
+              ? t('agent.act.percent', { n: v })
+              : line.field === 'layerHidden'
+                ? t(v === 'true' ? 'agent.act.layer.hidden' : 'agent.act.layer.shown')
+                : v
+                  ? t('agent.act.layer.quoted', { v })
+                  : t('agent.act.layer.none');
     return (
       <>
         {line.field !== 'layerHidden' && (
