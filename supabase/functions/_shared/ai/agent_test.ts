@@ -170,7 +170,7 @@ Deno.test(
     const declared = e2.seen[0]!.tools.map((t) => t.name);
     assert(declared.includes('set_texts') && declared.includes('delete_steps'), declared.join(','));
     assert(
-      declared.every((t) => !['translate_demo', 'set_next_rules'].includes(t)) &&
+      declared.every((t) => !['translate_demo', 'add_form_field'].includes(t)) &&
         ['delete_cta', 'delete_image_layer', 'delete_form'].every((t) => declared.includes(t)),
       declared.join(','),
     );

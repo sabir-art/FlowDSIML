@@ -5,6 +5,7 @@ import {
   planDeleteImageLayer,
 } from './agentContentDeletes';
 import { IMAGE_LAYER_TOOLS, planAddImageLayer, planSetImageLayer } from './agentImageLayers';
+import { NEXT_RULES_TOOLS, planSetNextRules } from './agentNextRules';
 import { safeExternalUrl } from '@flowdsiml/manifest';
 import type { ChapterRow, FormRow, HotspotRow, QuestionRow, StepRow } from '../pages/editor/types';
 import { planStructure, STRUCTURE_TOOLS, type StructOp } from './agentStructure';
@@ -129,6 +130,9 @@ export type PreviewField =
   | 'layerOpacity'
   | 'layerAlt'
   | 'layerHidden'
+  // Suite de l'étape (§3) : une ligne par règle, puis « Sinon »
+  | 'ruleLine'
+  | 'ruleElse'
   | 'spotOn'
   | 'spotWhere'
   | 'spotText';
@@ -269,6 +273,8 @@ export interface Edit {
     media: { id: string; name: string; path: string; mime: string };
     alt: string;
   };
+  /** set_next_rules : étapes que le changement rend injoignables (encart attention de l'aperçu). */
+  unreachable?: number[];
   /** Libellé de ligne propre à un cas (« Masquer l’image »), à la place de celui de l'outil. */
   labelKey?: string;
   capture?: {
@@ -317,7 +323,13 @@ export type EditError =
   | 'NO_CAPTURE'
   | 'MEDIA_NOT_FOUND'
   | 'LAYERS_FULL'
-  | 'LAYER_NOT_FOUND';
+  | 'LAYER_NOT_FOUND'
+  | 'RULES_MAX'
+  | 'RULE_SELF'
+  | 'RULE_TARGET'
+  | 'RULE_VAR'
+  | 'RULE_QUESTION'
+  | 'RULE_OP';
 export type EditResult =
   { ok: true; edit: Edit } | { ok: false; code: EditError; params?: Record<string, string | number> };
 
@@ -408,6 +420,7 @@ export const EDIT_TOOLS: ReadonlySet<string> = new Set([
   ...VOICE_DELETE_TOOLS,
   ...CONTENT_DELETE_TOOLS,
   ...IMAGE_LAYER_TOOLS,
+  ...NEXT_RULES_TOOLS,
   ...THEME_TOOLS,
   ...PLAYER_SETTINGS_TOOLS,
   ...SPOTLIGHT_TOOLS,
@@ -651,6 +664,7 @@ export function planEdit(tool: string, input: Record<string, unknown>, snap: Edi
       if (tool === 'delete_form') return planDeleteForm(input, snap);
       if (tool === 'add_image_layer') return planAddImageLayer(input, snap);
       if (tool === 'set_image_layer') return planSetImageLayer(input, snap);
+      if (tool === 'set_next_rules') return planSetNextRules(input, snap);
       if (PUBLISH_TOOLS.has(tool)) return planPublish(tool, snap);
       if (ACCESS_TOOLS.has(tool)) return planAccess(tool, input, snap);
       if (VOICE_TOOLS.has(tool)) return planVoice(input, snap);

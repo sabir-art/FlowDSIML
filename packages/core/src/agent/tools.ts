@@ -76,6 +76,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   // Derniers outils « plus tard » (agent-01-outils-plus-tard.md §1, §2) : images posées sur la capture
   'add_image_layer',
   'set_image_layer',
+  // … et suite de l'étape (§3) : règles conditionnelles remplacées, menus de choix gardés
+  'set_next_rules',
   'set_zoom',
   'set_crop',
   'set_link',
@@ -753,10 +755,32 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     name: 'set_next_rules',
     zone: 'editor.links',
     base: 'M',
-    status: 'later',
+    status: 'ready',
     path: 'editor.next',
-    description: 'Règles de suite et branches.',
-    schema: obj({ step: stepId }, ['step']),
+    description:
+      'Remplace les règles de suite d’une étape (8 au plus ; liste vide : les retire). Chaque règle : source var (clé de variable), answer (étape à menu de choix, champ question), score (score du quiz, nombre) ou ab (A ou B) ; opérateur is, isNot, contains, lt ou gt (lt et gt : score seulement) ; valeur ; étape cible (goto). Les menus de choix de l’étape sont gardés.',
+    schema: obj(
+      {
+        step: stepId,
+        rules: {
+          type: 'array',
+          maxItems: 8,
+          description: 'Règles, dans l’ordre d’évaluation',
+          items: obj(
+            {
+              source: { type: 'string', enum: ['var', 'answer', 'score', 'ab'] },
+              key: id('clé de la variable (source var)'),
+              question: id('étape à menu de choix (source answer)'),
+              op: { type: 'string', enum: ['is', 'isNot', 'contains', 'lt', 'gt'] },
+              value: text('Valeur comparée', 200),
+              goto: id('étape cible'),
+            },
+            ['source', 'op', 'value', 'goto'],
+          ),
+        },
+      },
+      ['step', 'rules'],
+    ),
   }),
   // ===== Éditeur : quiz et formulaire =====
   tool({

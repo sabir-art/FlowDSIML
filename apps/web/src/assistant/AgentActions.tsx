@@ -5,6 +5,7 @@ import { AgentVoiceNote } from './AgentVoiceNote';
 import { AgentSpotThumb } from './AgentSpotThumb';
 import { AgentCaptureNote, AgentCaptureSwap } from './AgentCaptureSwap';
 import { AgentShareLink } from './AgentShareLink';
+import { RuleElse, RuleLine, UnreachableNote } from './AgentRuleLine';
 import { reversible } from './agentShare';
 import { Check, CircleAlert, RefreshCw, Shield, Undo2 } from 'lucide-react';
 import { VarText } from '../components/VarChip';
@@ -186,6 +187,7 @@ const PENDING_TODO = new Set([
   'translate_texts',
   'add_image_layer',
   'set_image_layer',
+  'set_next_rules',
 ]);
 /** Textes traduits montrés dans les détails avant « et 9 autres ». */
 const MAX_SHOWN = 3;
@@ -443,6 +445,9 @@ export function Detail({ line, labelOf }: { line: PreviewLine; labelOf: LabelOf 
         )}
       </>
     );
+  // Suite de l'étape (§3) : une règle en mots, puis « Sinon »
+  if (line.field === 'ruleLine') return <RuleLine json={line.after} labelOf={labelOf} />;
+  if (line.field === 'ruleElse') return <RuleElse json={line.after} />;
   // ===== Images posées sur la capture (agent-01-outils-plus-tard.md §1, §2) =====
   if (line.field === 'layerAdded') return <span>{t('agent.act.layer.added', { name: line.after })}</span>;
   if (line.field === 'layerAltAdded')
@@ -659,6 +664,9 @@ export function ActCard({
             {/* Lien créé : visible dans la carte seule, toujours affiché (pas dans les détails) */}
             {r.state === 'done' && r.edit?.share?.url && (
               <AgentShareLink url={r.edit.share.url} name={r.edit.share.name} />
+            )}
+            {!!r.edit?.unreachable?.length && r.state !== 'cancelled' && (
+              <UnreachableNote steps={r.edit.unreachable} />
             )}
             {r.edit?.capture && r.state !== 'cancelled' && (
               <AgentCaptureNote capture={r.edit.capture} step={r.edit.step} />
