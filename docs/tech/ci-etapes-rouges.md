@@ -343,6 +343,16 @@ calcul (migration `20261217190000_temps_reel_heure.sql`) ; `public.live_space` g
 (0 h 00 min 41 s) : deux visiteurs des 5 dernières minutes en direct, la fin de la veille pas comptée du jour, le fil
 dans l'ordre. Contre-épreuve : avec le jour calculé sur `now()`, les contrôles du jour et de minuit rougissent.
 
+## Vitest player-core `liveFrame.shim.test.ts` : « document is not defined » après la fin du fichier (CI c7fc4bc3)
+
+**Cause.** La couche de lecture vivante mesure la santé de la page toutes les 300 ms jusqu'à 2,5 s (r076,
+`liveHealth.ts`). Le test exécute la couche dans jsdom. Sur la CI, ses tests ont duré 1,5 s : jsdom était fermé quand
+le minuteur `health` s'est déclenché, et il a lu `document` (« Uncaught Exception … Timeout.health »). Vitest compte
+cette erreur et rend l'étape rouge. Non reproduit en local (fichier plus lent, ou processus fermé avant le minuteur).
+
+**Correctif (dev, 18/12).** Le fichier attend, avant de fermer jsdom, la dernière mesure de santé (`last: true`) :
+plus aucun minuteur de la couche n'est en vol. Aucune attente n'est assouplie.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.

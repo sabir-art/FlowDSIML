@@ -6,7 +6,7 @@
  * fictif ou deviennent une navigation dans le lecteur ; seules les lectures non enregistrées vont au vrai site,
  * sans cookies. Stockage et cookies restent en mémoire, location est virtuelle.
  */
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_SHIM } from './liveFrame';
 
 const ORIGIN = 'https://site.example/app/clients?b=2&a=1';
@@ -16,6 +16,8 @@ const network = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 const messages: Array<Record<string, unknown>> = [];
 /** Requêtes WebSocket réelles : il ne doit y en avoir aucune. */
 const realSockets: string[] = [];
+/** Dernière mesure de santé reçue (r076) : la couche ne relance plus de minuteur après elle. */
+let healthDone = false;
 
 beforeAll(() => {
   const replay = document.createElement('script');
@@ -37,8 +39,25 @@ beforeAll(() => {
   } as unknown as typeof WebSocket;
   window.addEventListener('message', (e) => {
     if (e.data && (e.data as { fd?: number }).fd === 1) messages.push(e.data as Record<string, unknown>);
+    if (
+      e.data &&
+      (e.data as { t?: string; last?: boolean }).t === 'health' &&
+      (e.data as { last?: boolean }).last
+    )
+      healthDone = true;
   });
   new Function(LIVE_SHIM)();
+});
+
+// CI du 18/12 (c7fc4bc3) : la mesure de santé tourne 2,5 s ; si le fichier finit avant, son minuteur lisait document
+// après la fermeture de jsdom (« document is not defined »). On attend sa dernière mesure : plus rien ne reste en vol.
+afterAll(async () => {
+  await vi.waitFor(
+    () => {
+      if (!healthDone) throw new Error('mesure de santé encore en cours');
+    },
+    { timeout: 5000, interval: 50 },
+  );
 });
 
 beforeEach(() => {
