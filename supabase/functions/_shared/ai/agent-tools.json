@@ -1277,8 +1277,8 @@
       "name": "set_next_rules",
       "zone": "editor.links",
       "base": "M",
-      "status": "later",
-      "description": "Règles de suite et branches.",
+      "status": "ready",
+      "description": "Remplace les règles de suite d’une étape (8 au plus ; liste vide : les retire). Chaque règle : source var (clé de variable), answer (étape à menu de choix, champ question), score (score du quiz, nombre) ou ab (A ou B) ; opérateur is, isNot, contains, lt ou gt (lt et gt : score seulement) ; valeur ; étape cible (goto). Les menus de choix de l’étape sont gardés.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1286,10 +1286,67 @@
             "type": "string",
             "maxLength": 64,
             "description": "étape"
+          },
+          "rules": {
+            "type": "array",
+            "maxItems": 8,
+            "description": "Règles, dans l’ordre d’évaluation",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "var",
+                    "answer",
+                    "score",
+                    "ab"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "clé de la variable (source var)"
+                },
+                "question": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "étape à menu de choix (source answer)"
+                },
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "is",
+                    "isNot",
+                    "contains",
+                    "lt",
+                    "gt"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Valeur comparée"
+                },
+                "goto": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "étape cible"
+                }
+              },
+              "required": [
+                "source",
+                "op",
+                "value",
+                "goto"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
-          "step"
+          "step",
+          "rules"
         ],
         "additionalProperties": false
       }
@@ -2226,6 +2283,7 @@
     "set_hotspot",
     "set_image_layer",
     "set_link",
+    "set_next_rules",
     "set_player_settings",
     "set_question",
     "set_spotlight",
@@ -2309,6 +2367,7 @@
       "set_hotspot",
       "set_image_layer",
       "set_link",
+      "set_next_rules",
       "set_password",
       "set_player_settings",
       "set_question",
@@ -2373,6 +2432,7 @@
       "set_hotspot",
       "set_image_layer",
       "set_link",
+      "set_next_rules",
       "set_password",
       "set_player_settings",
       "set_question",

@@ -4,6 +4,8 @@
  *    (fichier copié dans les captures, texte alternatif gardé) ; « Ajouter une image » → « Image ajoutée » ;
  *  - set_image_layer : position en zones, taille ; seul « masquée » : « Masquer l’image » → « Image masquée » ;
  *  - refus en mots : étape sans capture, image introuvable ; « Annuler » retire l’image ;
+ *  - set_next_rules : règle en mots (variable en puce, jamais {{…}}), « Sinon », appliquée ; étape devenue injoignable :
+ *    encart attention ; liste vide : « Retirer les règles » → « Règles retirées » ; refus « Est inférieur à » ;
  *  - clair et sombre (THEME=dark).
  */
 const { chromium } = require('playwright');
@@ -50,6 +52,22 @@ function script(body) {
   if (/introuvable/i.test(text)) return call('add_image_layer', { step: 1, media: 'm9' });
   if (/en haut à gauche/i.test(text)) return call('set_image_layer', { layer: layerId, x: 20, y: 20, w: 40 });
   if (/masque/i.test(text)) return call('set_image_layer', { layer: layerId, hidden: true });
+  if (/règle entreprise/i.test(text))
+    return call('set_next_rules', {
+      step: 1,
+      rules: [{ source: 'var', key: 'company', op: 'is', value: 'Acme', goto: 3 }],
+    });
+  if (/retour au début/i.test(text))
+    return call('set_next_rules', {
+      step: 2,
+      rules: [{ source: 'score', op: 'lt', value: '50', goto: 1 }],
+    });
+  if (/retire les règles/i.test(text)) return call('set_next_rules', { step: 1, rules: [] });
+  if (/inférieur/i.test(text))
+    return call('set_next_rules', {
+      step: 1,
+      rules: [{ source: 'var', key: 'company', op: 'lt', value: '3', goto: 3 }],
+    });
   return endTurn('Je ne sais pas.');
 }
 
@@ -74,6 +92,14 @@ function script(body) {
   state.agentScript = script;
   const s1 = () =>
     state.tables.steps.filter((s) => s.demo_id === DEMO).sort((x, y) => x.position - y.position)[0];
+  const demoSteps = () =>
+    state.tables.steps.filter((s) => s.demo_id === DEMO).sort((x, y) => x.position - y.position);
+  // L'étape 2 renvoie déjà au début quand aucune règle ne s'applique (« Sinon » réglé dans l'éditeur)
+  demoSteps()[1].options = {
+    ...(demoSteps()[1].options || {}),
+    rulesElse: { type: 'goto', stepId: demoSteps()[0].id },
+  };
+  const condRules = (i) => ((demoSteps()[i].options || {}).rules || []).filter((r) => r.when && r.when.cond);
   const images = () => (s1().options && s1().options.images) || [];
   const wsId = state.tables.workspaces[0].id;
   state.tables.media_files = [
@@ -210,6 +236,64 @@ function script(body) {
   await panel.locator('.ai-ag-act').first().getByRole('button', { name: 'Tout annuler' }).click();
   await sleep(800);
   ok(images().length === 0, `Annuler l’ajout : l’image est retirée (${images().length})`);
+
+  // ===== Étape devenue injoignable : encart attention, sans fenêtre =====
+  await ask('Fais un retour au début depuis l’étape 2');
+  const warn = plain(await lastCard().locator('.ai-ag-act__warn').innerText());
+  ok(
+    warn === 'L’étape 3 ne sera plus jamais montrée.' && (await page.getByRole('dialog').count()) === 0,
+    `encart : étape injoignable nommée, aucune fenêtre (« ${warn} »)`,
+  );
+  const axe2 = await new AxeBuilder({ page }).include('[data-tool-panel="assistant"]').analyze();
+  ok(axe2.violations.length === 0, `axe, carte avec encart (${axe2.violations.map((v) => v.id).join(', ')})`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-suite-injoignable${sfx}.png` });
+  await lastCard().getByRole('button', { name: 'Ignorer' }).click();
+  await sleep(400);
+  ok(condRules(1).length === 0, 'ignorée : la règle de l’étape 2 n’est pas posée');
+
+  // ===== set_next_rules : règle en mots, « Sinon », appliquée =====
+  await ask('Ajoute une règle entreprise sur l’étape 1');
+  await lastCard().getByRole('button', { name: 'Détails' }).click();
+  await sleep(300);
+  const ruleText = plain(await lastCard().innerText());
+  const t3 = demoSteps()[2].title;
+  ok(
+    /En attente Étape 1 · Modifier la suite/.test(ruleText) &&
+      ruleText.includes(`Si Entreprise est « Acme » → Étape 3 · ${plain(t3)}`) &&
+      ruleText.includes('Sinon → étape suivante') &&
+      !ruleText.includes('{{') &&
+      (await lastCard().locator('.var-chip, [data-var]').count()) >= 1 &&
+      condRules(0).length === 0,
+    `aperçu : règle en mots, variable en puce, « Sinon », rien avant « Appliquer » (${ruleText.slice(0, 220)})`,
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-suite${sfx}.png` });
+  await applyLast();
+  ok(
+    condRules(0).length === 1 &&
+      condRules(0)[0].when.cond.key === 'company' &&
+      condRules(0)[0].goto.stepId === demoSteps()[2].id &&
+      /Faite Étape 1 · Suite modifiée/.test(await rowText()),
+    `règle appliquée (${JSON.stringify(condRules(0))})`,
+  );
+
+  // ===== Liste vide : « Retirer les règles » → « Règles retirées » ; refus en mots =====
+  await ask('Retire les règles de l’étape 1');
+  const clearTodo = await rowText();
+  await applyLast();
+  ok(
+    /Retirer les règles/.test(clearTodo) &&
+      condRules(0).length === 0 &&
+      /Faite Étape 1 · Règles retirées/.test(await rowText()),
+    `« Retirer les règles » → « Règles retirées » (${clearTodo} / ${await rowText()})`,
+  );
+  await ask('Une règle inférieur à 3');
+  await sleep(500);
+  const opText = plain(await lastCard().innerText());
+  ok(
+    opText.includes('« Est inférieur à » ne s’applique qu’au score du quiz.') &&
+      /Échouée Étape|Échouée Modifier la suite/.test(opText),
+    `refus « Est inférieur à » hors score (${opText.slice(0, 160)})`,
+  );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

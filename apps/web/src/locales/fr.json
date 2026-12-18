@@ -7706,6 +7706,8 @@
         "layerOpacity": "Opacité",
         "layerAlt": "Texte alternatif",
         "layerHidden": "Affichage",
+        "ruleLine": "Règle",
+        "ruleElse": "Sinon",
         "background": "Couleur du fond",
         "surface": "Couleur des bulles",
         "textColor": "Couleur du texte",
@@ -7816,6 +7818,8 @@
         "set_image_layer": "Image modifiée",
         "set_image_layer_hide": "Image masquée",
         "set_image_layer_show": "Image affichée",
+        "set_next_rules": "Suite modifiée",
+        "set_next_rules_clear": "Règles retirées",
         "delete_quiz": "Quiz supprimé",
         "set_player_settings": "Lecteur réglé",
         "ctaLink": "Lien ajouté · {{host}}",
@@ -7849,7 +7853,13 @@
         "NO_CAPTURE": "Cette étape n’a pas de capture où poser une image.",
         "MEDIA_NOT_FOUND": "Je ne trouve pas cette image dans la médiathèque.",
         "LAYERS_FULL": "L’étape {{n}} a déjà {{max}} images : retirez-en une avant d’en ajouter une autre.",
-        "LAYER_NOT_FOUND": "Je ne trouve pas cette image dans la démo."
+        "LAYER_NOT_FOUND": "Je ne trouve pas cette image dans la démo.",
+        "RULES_MAX": "Une étape a {{max}} règles au plus.",
+        "RULE_SELF": "Une règle ne peut pas renvoyer vers la même étape.",
+        "RULE_TARGET": "Je ne trouve pas l’étape {{n}} dans cette démo.",
+        "RULE_VAR": "Je ne trouve pas la variable « {{key}} » dans cette démo.",
+        "RULE_QUESTION": "Je ne trouve pas la question {{n}} dans cette démo.",
+        "RULE_OP": "« Est inférieur à » ne s’applique qu’au score du quiz."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
       "kept_other": "{{count}} champs modifiés depuis par vous ont été gardés.",
@@ -7958,6 +7968,8 @@
         "set_image_layer": "Modifier l’image",
         "set_image_layer_hide": "Masquer l’image",
         "set_image_layer_show": "Afficher l’image",
+        "set_next_rules": "Modifier la suite",
+        "set_next_rules_clear": "Retirer les règles",
         "delete_variable": "Supprimer la variable",
         "set_variable": "Modifier la variable",
         "delete_quiz": "Supprimer le quiz",
@@ -8032,6 +8044,33 @@
           "bc": "en bas au centre",
           "br": "en bas à droite"
         }
+      },
+      "rule": {
+        "if": "Si",
+        "source": {
+          "answer": "Si la réponse à la question {{n}}",
+          "score": "Si le score du quiz",
+          "ab": "Si la version A/B"
+        },
+        "op": {
+          "is": "est",
+          "isNot": "n’est pas",
+          "contains": "contient",
+          "lt": "est inférieur à",
+          "gt": "est supérieur à"
+        },
+        "quoted": "« {{v}} »",
+        "to": "→ Étape {{n}} · {{title}}",
+        "toBare": "→ Étape {{n}}",
+        "else": {
+          "next": "Sinon → étape suivante",
+          "goto": "Sinon → Étape {{n}}",
+          "chapter": "Sinon → un chapitre",
+          "end": "Sinon → fin de la démo",
+          "url": "Sinon → un lien"
+        },
+        "unreachable_one": "L’étape {{list}} ne sera plus jamais montrée.",
+        "unreachable_other": "Les étapes {{list}} ne seront plus jamais montrées."
       }
     },
     "history": {
@@ -8078,6 +8117,7 @@
       "delete_form": "Formulaire supprimé",
       "add_image_layer": "Image ajoutée",
       "set_image_layer": "Image modifiée",
+      "set_next_rules": "Suite modifiée",
       "delete_quiz": "Quiz supprimé",
       "set_player_settings": "Lecteur réglé",
       "restore_voice": "Voix off remplacée",

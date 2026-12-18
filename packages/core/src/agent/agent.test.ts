@@ -48,7 +48,8 @@ describe('outils déclarés = registre ∩ matrice ∩ rôle ∩ mode ∩ plan',
     // delete_cta, livré le 17/12 (fenêtre C §1 quinquies), est déclaré
     expect(n).toContain('delete_cta');
     // Outil encore « plus tard » : jamais déclaré ; add_blur_zones (17/12) et les images (18/12), livrés, le sont
-    expect(n).not.toContain('set_next_rules');
+    expect(n).not.toContain('add_form_field');
+    expect(n).toContain('set_next_rules');
     expect(n).toContain('add_image_layer');
     expect(n).toContain('set_image_layer');
     expect(n).toContain('add_blur_zones');

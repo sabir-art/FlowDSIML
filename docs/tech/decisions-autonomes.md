@@ -3368,3 +3368,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   suivent pas.
 - En attente, les lignes de ces outils sont à l'infinitif (règle C3 de la spec), comme add_hotspot.
 - Un refus peut maintenant porter des valeurs (« L’étape 3 a déjà 10 images ») : `params` dans le résultat du calcul.
+
+## 18/12 · Agent : suite de l'étape (set_next_rules)
+
+- La dernière ligne de l'aperçu dit le « Sinon » réglé dans l'éditeur (`rulesElse`), pas toujours « Sinon → étape
+  suivante » comme dans la spec : l'outil ne change pas ce réglage, et l'aperçu doit dire vrai.
+- La source « réponse » vise une étape à menu de choix (champ `question`). Le texte suit la spec, « la réponse à la
+  question 2 », où 2 est le numéro de cette étape.
+- Étapes injoignables : même calcul que la vérification avant publication (`reachability.ts`). « Précédent » y compte
+  comme un chemin, donc seules les étapes après la dernière étape atteinte peuvent devenir injoignables. L'encart ne
+  cite que celles que le changement rend injoignables.
