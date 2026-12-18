@@ -77,3 +77,23 @@ Le détail de chaque lot est dans `lots-2026-12-17.md`.
 3. **Analytics : filtres appliqués aux onglets Sondages et Segments** (L19 §1) : aujourd'hui, ces deux onglets ignorent la démo, la source et la période choisies.
 
 Demandes concernées : mise à jour de l'inventaire et de la matrice, et 3 prochains lots (chef, 17/12).
+
+## 5. Revérification du 18/12 (demande du chef)
+
+Code : `claude/dev-mvp` à 48921b1a. Captures dans `audit/reverif-l65-t5-t9-2026-12-18/`.
+
+| Point | Verdict | Détail |
+| --- | --- | --- |
+| L65, pastille d'accès | **Livré** | La pastille a quitté l'en-tête. Le bandeau d'accès (« Toute personne avec le lien », « Changer l’accès ») est la première ligne de Lien. Les boutons d'envoi sont en icônes seules avec infobulle : c'est la décision plus récente de la planche client 2, qui remplace les « trois boutons libellés » de L65 §3. |
+| T5, sélection dans « Nouvelle démo » | **Écart P3** | La carte de type choisie a un fond rose (`primary-soft`) et une coche. T5 demande un contour de 2 px `text`, sans aplat rose. La coche garde un repère qui n'est pas que de la couleur : ce n'est pas bloquant. Correction : contour de 2 px `text`, fond `surface`, coche gardée. |
+| T9, boutons des barres de filtres | **Retiré** | T9 (20/11) demandait des boutons `surface` sans bordure. Depuis, les barres de filtres à bordure de 40 px ont été validées dans toutes les recettes (Démos, Analytics, Lot 3 du 17/12). T9 est remplacé par cet usage, et l'écart est clos sans travail. |
+
+## 6. Conclusion au 18/12 : périmètre spécifié livré
+
+Avec les lots 1, 2 et 3 du 17/12 (recettés OK), les outils « plus tard » de l'agent (recettés OK le 18/12) et le §5 ci-dessus, **le périmètre spécifié et visible par le client est livré**. Il ne reste aucun lot.
+
+Ce qui reste n'en est pas un :
+- **T5** dans « Nouvelle démo » : une retouche P3, à faire au fil de l'eau.
+- **A2 §1**, surcharge par étape (« Pour cette étape ») : pas livrée et pas demandée par la DSIML. Je ne la propose pas comme lot tant qu'un client ne la demande pas.
+- **Hors périmètre, par décision du chef :** `translate_demo` (coût d'IA réel, décision du propriétaire attendue) et les outils Leads de l'agent (pas de pipeline).
+- **Reportés par décision écrite (01/12) :** PDF « mode d'emploi » (L15), SCORM léger (L16) et domaine personnalisé.
