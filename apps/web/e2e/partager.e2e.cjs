@@ -392,10 +392,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         await pg.getByRole('button', { name: 'Enregistré', exact: true }).waitFor();
         ok(
           (await page.locator('.toast', { hasText: 'enregistrée' }).count()) === 0 &&
-            (await pg.locator('.she-soon').innerText()).replace(/\s+/g, ' ').trim() ===
-              'Aperçu enrichi Bientôt' &&
-            (await pg.locator('.she-soon .fd-badge').count()) === 1,
-          'Page de la démo : enregistrement confirmé sur le bouton ; « Aperçu enrichi » avec la pastille « Bientôt »',
+            (await pg.locator('.she-soon').count()) === 0 &&
+            (await pg.getByText('Bientôt').count()) === 0,
+          'Page de la démo : enregistrement confirmé sur le bouton ; « Aperçu enrichi » caché (r127)',
         );
         ok(
           state.tables.demo_pages[0].title === 'Découvrir le CRM' &&
@@ -499,13 +498,13 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
           'Intégrer : aperçu du format choisi',
         );
         await cards.nth(0).click();
-        // Encadré : taille automatique ou fixe (gardée par démo), « Démarrer au clic » en gris « Bientôt »
+        // Encadré : taille automatique ou fixe (gardée par démo) ; « Démarrer au clic » caché (r113)
         const sizes = emb.getByRole('radiogroup', { name: 'Taille' });
         ok(
           (await sizes.getByRole('radio', { name: 'Automatique' }).getAttribute('aria-checked')) === 'true' &&
-            (await emb.locator('.she-soon').innerText()).includes('Bientôt') &&
-            (await emb.locator('.she-soon').getAttribute('aria-disabled')) === 'true',
-          'Intégrer : taille Automatique par défaut ; « Démarrer au clic » en gris, « Bientôt »',
+            (await emb.locator('.she-soon').count()) === 0 &&
+            (await emb.getByText('Bientôt').count()) === 0,
+          'Intégrer : taille Automatique par défaut ; « Démarrer au clic » absent (r113)',
         );
         await sizes.getByRole('radio', { name: 'Fixe' }).click();
         await emb.getByLabel('Largeur').fill('800');
@@ -741,9 +740,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     const off = page.getByRole('menuitemcheckbox', { name: 'Afficher sur la page publique' });
     await off.waitFor();
     ok(
+      // r114 : la raison est visible sous le libellé et reliée par aria-describedby (plus de title)
       (await off.getAttribute('aria-disabled')) === 'true' &&
-        (await off.getAttribute('title')) ===
-          'Accès restreint\u00a0: la démo ne peut pas être sur la page publique',
+        (await off.evaluate((el) =>
+          (el.getAttribute('aria-describedby') || '')
+            .split(/\s+/)
+            .map((id) => document.getElementById(id)?.textContent ?? '')
+            .join(' '),
+        )) === 'Accès restreint\u00a0: la démo ne peut pas être sur la page publique',
       'accès restreint : entrée désactivée, « Accès restreint : la démo ne peut pas être sur la page publique »',
     );
     await page.keyboard.press('Escape');

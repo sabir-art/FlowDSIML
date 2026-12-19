@@ -298,7 +298,8 @@ const PAGES = [
         await more.waitFor();
         const box = await more.boundingBox();
         await more.click();
-        const items = (await page.getByRole('menuitem').allInnerTexts()).map((x) => x.trim());
+        // r114 : une entrée grisée porte sa raison sous le libellé ; on compare les libellés seuls
+        const items = (await page.getByRole('menuitem').allInnerTexts()).map((x) => x.split('\n')[0].trim());
         ok(
           box.width === 40 && box.height === 40 && items.join('|') === 'Voir la page|Annuler',
           `Page publique, ${width} px : menu ⋯ de 40 px (${box.width} × ${box.height}) avec ${items.join(', ')}`,

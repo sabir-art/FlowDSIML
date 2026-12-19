@@ -3,7 +3,7 @@
  *  §1 <html lang> = langue de l'interface (démo, porte, Centre, page publique) ; contenu d'une autre langue marqué.
  *  §2 écran de fin : Échap et « Revoir la dernière étape » le ferment (focus sur « Terminer ») ; tabulation enfermée.
  *  §3 bon mot de passe : focus sur le titre de la démo, le Tab suivant mène à l'en-tête.
- *  §4 textes anglais du Centre, alternative de la capture avec séparateur dans la traduction.
+ *  §4 D23 : tout reste en français, même avec un navigateur anglais (Centre, capture, page publique).
  *  §5 carte de formation : barre non lue, plus de « (s) ».   §6 porte : essais restants dans l'alerte et la description.
  *  §7 porte en sombre : couleurs sombres, axe vert.          §8 page publique sans titre de fin : titre de repli.
  *  §9 annonce d'étape dans main. Sans débordement horizontal à 390 px.
@@ -145,18 +145,24 @@ const manifest = (locale = 'fr') => ({
     await p.close();
   }
 
-  // ===== §1, §4 : démo en anglais ; interface imposée en français sur une démo anglaise =====
+  // ===== §1, §4 : démo en anglais, navigateur anglais : interface en français (D23, r118) =====
   {
     const p = await demo('en-GB', manifest('en'));
-    ok((await lang(p)) === 'en', `§1 EN : <html lang="en"> (${await lang(p)})`);
+    ok(
+      (await lang(p)) === 'fr' && (await p.locator('h1.p-title').getAttribute('lang')) === 'en',
+      `§1 D23 : interface en français (<html lang="${await lang(p)}">), titre anglais marqué lang="en"`,
+    );
     await toLastAndFinish(p);
     ok(
-      (await p.locator('.p-end').getByRole('button', { name: 'Back to the last step' }).count()) === 1,
-      '§2 EN : “Back to the last step”',
+      (await p.locator('.p-end').getByRole('button', { name: 'Revoir la dernière étape' }).count()) === 1,
+      '§2 D23 : « Revoir la dernière étape » même avec un navigateur anglais',
     );
     await p.keyboard.press('Escape');
     const alt = plain(await p.locator('.p-img').first().getAttribute('alt'));
-    ok(alt === 'Screenshot, step 3 of 3: Étape 3', `§4 EN : alternative de la capture (“${alt}”)`);
+    ok(
+      alt === 'Capture de l’écran, étape 3 sur 3 : Étape 3',
+      `§4 D23 : alternative de la capture en français (« ${alt} »)`,
+    );
     await p.close();
     const q = await demo('en-GB', manifest('en'), '?lang=fr');
     ok(
@@ -263,7 +269,7 @@ const manifest = (locale = 'fr') => ({
     }
   }
 
-  // ===== §1, §4, §5 : Centre en anglais et en français =====
+  // ===== §1, §4, §5 : Centre, navigateur anglais puis français : toujours en français (D23) =====
   for (const loc of ['en-GB', 'fr-FR']) {
     const p = await page(loc);
     await p.route('**/functions/v1/open-center', (r) => r.fulfill(json(centerFixture({}))));
@@ -272,15 +278,11 @@ const manifest = (locale = 'fr') => ({
     await p.waitForTimeout(600);
     const text = plain(await p.locator('body').innerText());
     const en = loc === 'en-GB';
-    ok((await lang(p)) === (en ? 'en' : 'fr'), `§1 Centre ${loc} : <html lang="${en ? 'en' : 'fr'}">`);
-    if (en)
-      ok(
-        text.includes('Training centre') &&
-          text.includes('1 of 4 modules validated') &&
-          text.includes('modules validated'),
-        '§4 EN : « Training centre », « 1 of 4 modules validated », « 1 / 4 modules validated »',
-      );
-    else ok(text.includes('1 module sur 4 validé'), '§4 FR : « 1 module sur 4 validé », inchangé');
+    ok((await lang(p)) === 'fr', `§1 Centre ${loc} : <html lang="fr"> (D23)`);
+    ok(
+      text.includes('1 module sur 4 validé') && (!en || !text.includes('modules validated')),
+      `§4 Centre ${loc} : « 1 module sur 4 validé », rien en anglais`,
+    );
     const card = p.locator('a.fc--path').first();
     const name = plain(await card.evaluate((el) => el.textContent));
     ok(
@@ -312,7 +314,7 @@ const manifest = (locale = 'fr') => ({
   });
   for (const [loc, endTitle, want] of [
     ['fr-FR', '', 'Aller plus loin'],
-    ['en-GB', '', 'Take the next step'],
+    ['en-GB', '', 'Aller plus loin'],
     ['fr-FR', 'Votre accès en un clic', 'Votre accès en un clic'],
   ]) {
     const p = await page(loc);
@@ -330,8 +332,7 @@ const manifest = (locale = 'fr') => ({
       plain(await p.locator('.pp-action a').textContent()).includes('Demander un accès'),
       `§8 ${loc} : le bouton garde le libellé de l'appel à l'action`,
     );
-    if (!endTitle)
-      ok((await lang(p)) === (loc === 'en-GB' ? 'en' : 'fr'), `§1 page publique ${loc} : <html lang>`);
+    if (!endTitle) ok((await lang(p)) === 'fr', `§1 page publique ${loc} : <html lang="fr"> (D23)`);
     await p.close();
   }
 

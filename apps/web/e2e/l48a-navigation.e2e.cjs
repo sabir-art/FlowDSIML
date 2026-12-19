@@ -189,9 +189,12 @@ const MB = 1024 * 1024;
     );
     await page.getByRole('link', { name: 'Extension', exact: true }).click();
     await page.getByRole('heading', { name: 'L’extension est prête' }).waitFor();
-    await page.getByRole('link', { name: 'Capturer une démo' }).click();
+    await page.getByRole('link', { name: 'Démarrer une capture' }).click();
     await page.getByRole('dialog', { name: /Nouvelle démo/ }).waitFor();
-    ok(true, 'Extension détectée : «\u202fCapturer une démo\u202f» ouvre «\u202fNouvelle démo\u202f»');
+    ok(
+      true,
+      'Extension détectée : «\u202fDémarrer une capture\u202f» (r110) ouvre «\u202fNouvelle démo\u202f»',
+    );
     await ctx.close();
   }
 
