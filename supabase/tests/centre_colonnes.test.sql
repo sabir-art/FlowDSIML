@@ -20,7 +20,7 @@ select is(
   (select string_agg(column_name::text, ',' order by column_name::text) from information_schema.column_privileges
     where grantee = 'authenticated' and privilege_type = 'SELECT' and table_schema = 'public'
       and table_name = 'training_centers'),
-  'access_mode,draft,password_changed_at,public_page,public_page_enabled,published,published_at,slug,updated_at,workspace_id',
+  'access_mode,catalog_notice,draft,password_changed_at,public_page,public_page_enabled,published,published_at,slug,updated_at,workspace_id',
   'colonnes du centre lisibles par un membre connecté (celles que lit l''app)'
 );
 select lives_ok(

@@ -2,7 +2,7 @@
 -- Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000350a1', 'olga-pp@acme.example'),
@@ -55,6 +55,13 @@ insert into public.media_files (id, workspace_id, kind, name, path, mime) values
 create function pg_temp.open(p_slug text) returns jsonb language sql security definer as $$
   select public.center_open(p_slug);
 $$;
+-- r119 : save_public_page n'est plus exécutable par l'app (réserve en lecture seule). Les tests de sa logique
+-- passent par cette aide, qui l'appelle avec les droits du propriétaire ; le contrôle d'accès reste celui de la fonction.
+create function pg_temp.save(p_ws uuid, p_slug text, p_page jsonb, p_enabled boolean, p_replace boolean default false)
+returns void language sql security definer as $$
+  select public.save_public_page(p_ws, p_slug, p_page, p_enabled, p_replace);
+$$;
+grant execute on function pg_temp.save(uuid, text, jsonb, boolean, boolean) to authenticated;
 create function pg_temp.titles(p jsonb) returns text language sql as $$
   select string_agg(d ->> 'title', ' | ') from jsonb_array_elements(p -> 'demos') with ordinality as x(d, n);
 $$;
@@ -72,23 +79,25 @@ select ok(not public.public_page_valid('{"logo":"https://ailleurs.example/logo.p
 
 -- ===== Droits =====
 select pg_temp.login('00000000-0000-0000-0000-0000000350a2');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme', '{}', false) $$, '42501', null, 'rôle editor : refusé');
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'acme', '{}', false) $$, '42501', null, 'rôle editor : refusé');
 select throws_ok($$ select public.public_page_info((select ws from ctx)) $$, '42501', null, 'rôle editor : pas d''information');
 select pg_temp.login('00000000-0000-0000-0000-0000000350a3');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme', '{}', false) $$, '42501', null, 'autre espace : refusé');
-select lives_ok($$ select public.save_public_page((select ws from ctx2), 'autre', '{}', false) $$, 'autre espace : sa propre page');
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'acme', '{}', false) $$, '42501', null, 'autre espace : refusé');
+select lives_ok($$ select pg_temp.save((select ws from ctx2), 'autre', '{}', false) $$, 'autre espace : sa propre page');
 
 -- ===== Enregistrement et validations =====
 select pg_temp.login('00000000-0000-0000-0000-0000000350a1');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'Acme!', '{}', false) $$, 'P0001', 'SLUG_INVALID', 'adresse invalide');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'autre', '{}', false) $$, 'P0001', 'SLUG_TAKEN', 'adresse déjà prise');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme',
+select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme', '{}', false) $$, '42501', null,
+  'r119 : l''app ne peut plus écrire la page publique (réserve en lecture seule)');
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'Acme!', '{}', false) $$, 'P0001', 'SLUG_INVALID', 'adresse invalide');
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'autre', '{}', false) $$, 'P0001', 'SLUG_TAKEN', 'adresse déjà prise');
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'acme',
   jsonb_build_object('demos', jsonb_build_array('00000000-0000-0000-0000-0000000350d9')), false) $$,
   'P0001', 'PAGE_INVALID', 'démo d''un autre espace refusée');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme',
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'acme',
   jsonb_build_object('logo', (select ws from ctx2)::text || '/00000000-0000-0000-0000-0000000350f9.png'), false) $$,
   'P0001', 'PAGE_INVALID', 'logo d''un autre espace refusé');
-select lives_ok($$ select public.save_public_page((select ws from ctx), 'acme', '{"title":"Les démos d''Acme"}', false) $$,
+select lives_ok($$ select pg_temp.save((select ws from ctx), 'acme', '{"title":"Les démos d''Acme"}', false) $$,
   'enregistrée, page coupée');
 select is(pg_temp.open('acme') ->> 'status', 'not_found', 'page coupée : l''adresse ne répond pas');
 select is((public.public_page_info((select ws from ctx)) -> 'demos')::jsonb @> '[{"title":"Saisir une fiche"}]'::jsonb
@@ -96,7 +105,7 @@ select is((public.public_page_info((select ws from ctx)) -> 'demos')::jsonb @> '
   'information : les trois démos publiées en accès ouvert, pas la protégée ni le brouillon');
 
 -- ===== Activation : toutes les démos =====
-select lives_ok($$ select public.save_public_page((select ws from ctx), 'acme',
+select lives_ok($$ select pg_temp.save((select ws from ctx), 'acme',
   '{"title":"Les démos d''Acme","tagline":"À votre rythme.","demos":"all","contact":"formation@acme.example"}', true) $$, 'activée');
 select is(pg_temp.titles(pg_temp.open('acme')), 'Créer un rendez-vous | Facturer | Saisir une fiche',
   'toutes les démos publiées ouvertes, par titre ; ni protégée, ni brouillon, ni autre espace');
@@ -108,7 +117,7 @@ select ok((select o ->> 'status' = 'ok' and o -> 'center' ->> 'kind' = 'demo' an
 select ok(pg_temp.open('acme')::text !~ 'acme\.example"?,"?email|olga|created_by|password', 'aucune donnée de membre dans le contenu public');
 
 -- ===== Démos choisies, dans l'ordre =====
-select public.save_public_page((select ws from ctx), 'acme', jsonb_build_object('madeWith', false,
+select pg_temp.save((select ws from ctx), 'acme', jsonb_build_object('madeWith', false,
   'logo', (select ws from ctx)::text || '/00000000-0000-0000-0000-0000000350f1.png',
   'demos', jsonb_build_array('00000000-0000-0000-0000-0000000350d3', '00000000-0000-0000-0000-0000000350d1',
                              '00000000-0000-0000-0000-0000000350d4', '00000000-0000-0000-0000-0000000350d5')), true);
@@ -123,21 +132,21 @@ update public.demos set status = 'published' where id = '00000000-0000-0000-0000
 
 -- ===== Refus d'activation =====
 select pg_temp.login('00000000-0000-0000-0000-0000000350a1');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme',
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'acme',
   jsonb_build_object('demos', jsonb_build_array('00000000-0000-0000-0000-0000000350d4')), true) $$,
   'P0001', 'NO_VISIBLE_DEMO', 'aucune démo affichable : activation refusée');
 reset role;
 update public.workspaces set public_links_enabled = false where id = (select ws from ctx);
 select is(pg_temp.open('acme') ->> 'status', 'not_found', 'liens publics coupés : l''adresse ne répond plus');
 select pg_temp.login('00000000-0000-0000-0000-0000000350a1');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme', '{"demos":"all"}', true) $$,
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'acme', '{"demos":"all"}', true) $$,
   'P0001', 'PUBLIC_DISABLED', 'liens publics coupés : activation refusée');
 reset role;
 update public.workspaces set public_links_enabled = true where id = (select ws from ctx);
 
 -- ===== Centre de formation à la même adresse : jamais écrasé =====
 select pg_temp.login('00000000-0000-0000-0000-0000000350a1');
-select public.save_public_page((select ws from ctx), 'acme', '{"demos":"all"}', false);
+select pg_temp.save((select ws from ctx), 'acme', '{"demos":"all"}', false);
 reset role;
 insert into public.paths (id, workspace_id, title, description, ordered)
   values ('00000000-0000-0000-0000-0000000350c1', (select ws from ctx), 'Logiciel métier', 'Les bases', true);
@@ -149,15 +158,15 @@ select public.save_center_draft((select ws from ctx), 'acme',
 select public.publish_center((select ws from ctx));
 select ok((select o -> 'center' ->> 'kind' = 'training' and jsonb_array_length(o -> 'paths') = 1
            from (select pg_temp.open('acme') o) x), 'page coupée : l''adresse affiche le centre de formation, comme avant');
-select throws_ok($$ select public.save_public_page((select ws from ctx), 'acme', '{"demos":"all"}', true) $$,
+select throws_ok($$ select pg_temp.save((select ws from ctx), 'acme', '{"demos":"all"}', true) $$,
   'P0001', 'CENTER_PUBLISHED', 'centre de formation en ligne : confirmation exigée');
-select public.save_public_page((select ws from ctx), 'acme', '{"demos":"all"}', true, true);
+select pg_temp.save((select ws from ctx), 'acme', '{"demos":"all"}', true, true);
 select ok((select o -> 'center' ->> 'kind' = 'demo' and jsonb_array_length(o -> 'demos') = 3
            from (select pg_temp.open('acme') o) x)
           and (select published ->> 'title' = 'Centre Acme' and draft ->> 'title' = 'Centre Acme'
                  from public.training_centers where workspace_id = (select ws from ctx)),
   'remplacement confirmé : la page publique répond, les réglages du centre sont intacts');
-select public.save_public_page((select ws from ctx), 'acme', '{"demos":"all"}', false);
+select pg_temp.save((select ws from ctx), 'acme', '{"demos":"all"}', false);
 select ok((select o -> 'center' ->> 'kind' = 'training' and o ->> 'title' = 'Centre Acme'
            from (select pg_temp.open('acme') o) x), 'page coupée de nouveau : le centre de formation revient tel quel');
 

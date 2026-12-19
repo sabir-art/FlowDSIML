@@ -4468,6 +4468,7 @@ export type Database = {
       training_centers: {
         Row: {
           access_mode: string;
+          catalog_notice: boolean;
           draft: NonNullable<Json>;
           password_changed_at: string | null;
           password_hash: string | null;
@@ -4484,6 +4485,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           access_mode?: string;
+          catalog_notice?: boolean;
           draft?: NonNullable<Json>;
           password_changed_at?: string | null;
           password_hash?: string | null;
@@ -4499,6 +4501,7 @@ export type Database = {
         };
         Update: {
           access_mode?: string;
+          catalog_notice?: boolean;
           draft?: NonNullable<Json>;
           password_changed_at?: string | null;
           password_hash?: string | null;
@@ -4964,6 +4967,7 @@ export type Database = {
       api_demo_stats: { Args: { p_days?: number; p_demo: string; p_workspace: string }; Returns: Json };
       api_demos: { Args: { p_workspace: string }; Returns: Json };
       api_key_use: { Args: { p_hash: string }; Returns: Json };
+      center_catalog_demos: { Args: { p_conf: Json; p_ws: string }; Returns: Json };
       center_demos: { Args: { p_ws: string }; Returns: Json };
       center_draft_valid:
         { Args: { d: Json }; Returns: boolean } | { Args: { d: Json; p_ws: string }; Returns: boolean };
@@ -4990,6 +4994,7 @@ export type Database = {
         Returns: Json;
       };
       center_payload: { Args: { p_link_token: string; p_visitor: string; p_ws: string }; Returns: Json };
+      center_payload_base: { Args: { p_link_token: string; p_visitor: string; p_ws: string }; Returns: Json };
       center_public_demo: { Args: { p_demo: string; p_ws: string }; Returns: boolean };
       center_resolved_sections: { Args: { p_conf: Json; p_learner: string; p_ws: string }; Returns: Json };
       center_section_modules: { Args: { p_learner: string; p_sec: Json; p_ws: string }; Returns: Json };
@@ -5116,6 +5121,7 @@ export type Database = {
       };
       digest_claim: { Args: { p_limit?: number }; Returns: Json };
       digest_undo: { Args: { p_ids: string[]; p_previous: string; p_user: string }; Returns: undefined };
+      dismiss_catalog_notice: { Args: { p_ws: string }; Returns: undefined };
       duplicate_demo: { Args: { p_demo: string }; Returns: string };
       editor_load: { Args: { p_demo: string }; Returns: Json };
       email_budget_release: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -5369,6 +5375,7 @@ export type Database = {
       purge_present: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_webhook_deliveries: { Args: Record<PropertyKey, never>; Returns: number };
       quiz_stats: { Args: { p_demo: string }; Returns: Json };
+      r119_migrate_public_page: { Args: { p_ws: string }; Returns: string };
       random_code62: { Args: { n: number }; Returns: string };
       recent_auth: { Args: { p_seconds?: number }; Returns: boolean };
       record_diffusion: {
