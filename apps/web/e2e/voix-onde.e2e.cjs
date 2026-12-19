@@ -234,14 +234,37 @@ function prepare() {
   if (SHOTS) await sec.screenshot({ path: `${SHOTS}/r097-voix-off${sfx}.png` });
 
   // ===== Mouvement réduit : l'onde en calcul ne bat pas =====
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await retype(' Encore.');
-  state.next.push('ok-4.wav');
-  delays['ok-4'] = 1500;
-  await synth.getByRole('button', { name: /^Écouter un aperçu/ }).click();
-  await synth.locator('.pv .vo-wave[data-wave="wait"]').waitFor();
-  ok((await read(pvWave)).anim === 'none', 'mouvement réduit : l’onde en calcul ne bat pas');
-  await synth.locator('.pv .vo-wave[data-wave="ok"]').waitFor({ timeout: 8000 });
+  // Contexte à part, mouvement réduit dès l'ouverture, voix en place lente à charger : son onde reste « en calcul »
+  // (indépendant des étapes précédentes ; la CI du 19/12 ratait l'état « en calcul » après une nouvelle saisie)
+  {
+    const rctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const rp = await rctx.newPage();
+    rp.on('pageerror', (e) => errors.push(e.message));
+    await install(rp, prepare());
+    let release;
+    const gate = new Promise((r) => (release = r));
+    await rp.route('**/storage/v1/object/sign/voices/**', async (r) => {
+      if (r.request().method() !== 'GET') return r.fallback();
+      await gate;
+      await r
+        .fulfill({
+          status: 200,
+          headers: { 'content-type': 'audio/wav', 'access-control-allow-origin': '*' },
+          body: GOOD,
+        })
+        .catch(() => {});
+    });
+    await rp.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await rp.locator('[data-step-index="0"]').click();
+    await openTool(rp, 'voice');
+    const w = rp.locator('.voice-sec .vo-wave[data-wave="wait"]').first();
+    await w.waitFor();
+    const r = await read(w);
+    ok(r.anim === 'none' && r.n === 32, `mouvement réduit : l’onde en calcul ne bat pas (${r.anim})`);
+    release();
+    await rp.locator('.voice-sec .vo-wave[data-wave="ok"]').first().waitFor({ timeout: 8000 });
+    await rctx.close();
+  }
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
