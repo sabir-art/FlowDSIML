@@ -8,6 +8,7 @@ import { publicPageUrl } from '../../lib/embed';
 import { useToast } from '../../components/Toast';
 import { CopyField } from '../../components/CopyField';
 import { Fold } from './Fold';
+import { SHOW_SOON } from '../../lib/bientot';
 
 type Page = Tables<'demo_pages'>;
 type Style = 'demo' | 'light' | 'dark';
@@ -280,10 +281,12 @@ export function PublicPagePanel({
                     disabled={protectedAccess}
                     onChange={(e) => set('indexable', e.target.checked)}
                   />
-                  {/* L19b-01 : « Bientôt » en gris, jamais caché */}
-                  <p className="she-soon" aria-disabled="true">
-                    {t('share.page.ogSoonText')} <span className="fd-badge">{t('shell.soon')}</span>
-                  </p>
+                  {/* r127 : « Aperçu enrichi » pas encore disponible, non rendu (plus de « Bientôt ») */}
+                  {SHOW_SOON && (
+                    <p className="she-soon" aria-disabled="true">
+                      {t('share.page.ogSoonText')} <span className="fd-badge">{t('shell.soon')}</span>
+                    </p>
+                  )}
                 </div>
               </Fold>
             </div>

@@ -7,6 +7,7 @@ import { useVarCatalog } from '../../../lib/varCatalog';
 import { Switch } from '@flowdsiml/ui';
 import { Section, SectionTitle } from '../../../components/inspector/Inspector';
 import { BubblePreview, BubbleRows } from './StepBubble';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 /**
  * Panneau « Hotspot sélectionné » (INSPECTOR-01 v1.1) : Bulle, Guidage, Position et taille, puis le pied. Recette
@@ -84,11 +85,14 @@ export function HotspotPanel({
               {g.label}
             </button>
           ))}
-          <button type="button" role="radio" aria-checked={false} aria-disabled="true" disabled>
-            <Move aria-hidden="true" />
-            {t('editor.hs.typeFree')}
-            <span className="soon-text">{t('shell.soon')}</span>
-          </button>
+          {/* r113 : type « libre » pas encore disponible, non rendu (plus de « Bientôt ») */}
+          {SHOW_SOON && (
+            <button type="button" role="radio" aria-checked={false} aria-disabled="true" disabled>
+              <Move aria-hidden="true" />
+              {t('editor.hs.typeFree')}
+              <span className="soon-text">{t('shell.soon')}</span>
+            </button>
+          )}
         </div>
         {freeSpotlightOf(asSettings(editor.demo!.settings)).enabled && (
           <p className="help hs-free-note">{t('editor.spotlight.ignored')}</p>

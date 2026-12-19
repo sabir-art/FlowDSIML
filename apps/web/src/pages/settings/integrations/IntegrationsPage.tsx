@@ -30,6 +30,7 @@ import { listWebhooks, sendTest, type Webhook } from './webhooks';
 import { SecretDialog, WebhookForm } from './WebhooksPage';
 import { SlackDialog, slackConnected } from './SlackDialog';
 import './integrations.css';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 type Cat = 'automation' | 'communication' | 'audience' | 'crm';
 type Filter = 'all' | 'connected' | Cat;
@@ -210,19 +211,26 @@ export function IntegrationsPage() {
       soon
     />
   );
+  // r113 (D24) : les intégrations à venir sont abandonnées ; leurs cartes (« Bientôt », enrichissement des
+  // visiteurs) ne sont plus rendues, sans section « Prévues ». Seules restent celles qui marchent.
   const rowsOf = (c: Cat): ReactNode[] => [
     ...(c === 'automation' ? [webhookRow] : []),
     ...(c === 'communication' ? [slackRow] : []),
-    ...SOON.filter((x) => x.cat === c).map(soonRow),
-    ...(c === 'communication' ? [emailingRow] : []),
-    ...(c === 'crm' ? [enrichRow] : []),
+    ...SOON.filter((x) => x.cat === c && (SHOW_SOON || x.k === 'keys')).map(soonRow),
+    ...(SHOW_SOON && c === 'communication' ? [emailingRow] : []),
+    ...(SHOW_SOON && c === 'crm' ? [enrichRow] : []),
   ];
+  // Un groupe sans carte disparaît, et son onglet de filtre avec lui
+  const cats = CATS.filter((c) => rowsOf(c).length > 0);
+  const filters = FILTERS.filter((f) => f === 'all' || f === 'connected' || cats.includes(f as Cat));
+  // Une ancienne adresse vers un groupe disparu (?categorie=…) revient à « Toutes »
+  const shown: Filter = filters.includes(filter) ? filter : 'all';
 
   const onSegKey = (e: KeyboardEvent<HTMLButtonElement>, f: Filter) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    const i = FILTERS.indexOf(f);
-    const n = FILTERS[(i + (e.key === 'ArrowRight' ? 1 : FILTERS.length - 1)) % FILTERS.length]!;
+    const i = filters.indexOf(f);
+    const n = filters[(i + (e.key === 'ArrowRight' ? 1 : filters.length - 1)) % filters.length]!;
     setFilter(n);
     requestAnimationFrame(() => segRef.current?.querySelector<HTMLElement>(`[data-f="${n}"]`)?.focus());
   };
@@ -246,14 +254,14 @@ export function IntegrationsPage() {
           /* §18.6 : filtre à 24 px de la première section (maquette lot1-parametres/integrations) */
           data-gap-exempt=""
         >
-          {FILTERS.map((f) => (
+          {filters.map((f) => (
             <button
               key={f}
               type="button"
               role="radio"
               data-f={f}
-              aria-checked={filter === f}
-              tabIndex={filter === f ? 0 : -1}
+              aria-checked={shown === f}
+              tabIndex={shown === f ? 0 : -1}
               onClick={() => setFilter(f)}
               onKeyDown={(e) => onSegKey(e, f)}
             >
@@ -261,7 +269,7 @@ export function IntegrationsPage() {
             </button>
           ))}
         </div>
-        {filter === 'connected' ? (
+        {shown === 'connected' ? (
           hooks === null ? null : active > 0 || slack ? (
             <ul className="int-list int-list--bare">
               {active > 0 && webhookRow}
@@ -277,11 +285,11 @@ export function IntegrationsPage() {
             />
           )
         ) : (
-          (filter === 'all' ? CATS : [filter]).map((c) => (
+          (shown === 'all' ? cats : [shown as Cat]).map((c) => (
             <section key={c} className="stg-sec int-group" aria-labelledby={`int-g-${c}`}>
               <div className="stg-sec__head">
                 <div>
-                  <h2 className={filter === 'all' ? 'int-group__t' : undefined} id={`int-g-${c}`}>
+                  <h2 className={shown === 'all' ? 'int-group__t' : undefined} id={`int-g-${c}`}>
                     {t(`integrations.cat.${c}`)}
                   </h2>
                   <p>{t(`integrations.catSub.${c}`)}</p>

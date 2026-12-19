@@ -34,6 +34,7 @@ import { InviteRow } from './team/InviteRow';
 import { resendInvitation } from '../../lib/invitations';
 import { RolesInfo } from './team/RolesInfo';
 import { InviteDialog } from './team/InviteDialog';
+import { SHOW_SOON } from '../../lib/bientot';
 
 interface MemberRow {
   user_id: string;
@@ -288,14 +289,18 @@ export function Members() {
                             onSelect: () => (m.role === r ? undefined : setRoleOf(m, r as WorkspaceRole)),
                           })),
                         'separator' as const,
-                        {
-                          // Transfert de propriété : pas encore disponible (« Bientôt »)
-                          label: t('members.transfer'),
-                          icon: <Star />,
-                          disabled: true,
-                          end: soon,
-                          onSelect: () => undefined,
-                        },
+                        // Transfert de propriété : pas encore disponible ; r113 : l'entrée n'est pas rendue
+                        ...(SHOW_SOON
+                          ? [
+                              {
+                                label: t('members.transfer'),
+                                icon: <Star />,
+                                disabled: true,
+                                end: soon,
+                                onSelect: () => undefined,
+                              },
+                            ]
+                          : []),
                         {
                           label: t('members.removeFromWs'),
                           icon: <UserMinus />,

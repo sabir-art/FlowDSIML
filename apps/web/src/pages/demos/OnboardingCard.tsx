@@ -34,6 +34,7 @@ import { TourDialog } from '../../help/TourDialog';
 import { MODULE_TOUR, loadTours } from '../../help/tours';
 import { EXTENSION_URL } from '../../lib/env';
 import { modalOnTop } from '../../lib/modalOnTop';
+import { SHOW_SOON } from '../../lib/bientot';
 
 // ONB-02 §6 : la première démo d'abord, la personnalisation ensuite (l'ordre donne la « Prochaine étape »)
 const STEPS = ['capture', 'pii', 'publish', 'extension', 'brand', 'invite', 'distribute'] as const;
@@ -332,7 +333,8 @@ export function OnboardingPanel({
   // Une étape « Bientôt » n'est jamais cochée ni proposée : elle vient en dernier, en gris
   const todo = p.visible.filter((s) => !soon(s) && !state.steps[s]);
   const next = todo[0] ?? null;
-  const later = [...todo.slice(1), ...p.visible.filter(soon)];
+  // r113 : une étape « Bientôt » n'est plus listée (le code reste)
+  const later = [...todo.slice(1), ...(SHOW_SOON ? p.visible.filter(soon) : [])];
   const NextIcon = next ? ICONS[next] : null;
   const nextAction = next ? action(next) : null;
 

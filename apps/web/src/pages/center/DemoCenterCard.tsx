@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, LayoutGrid } from 'lucide-react';
 import { ctaValid, type CenterDraft } from './centerDraft';
+import { SHOW_SOON } from '../../lib/bientot';
 
 const ICON = { size: 18, 'aria-hidden': true } as const;
 
@@ -133,9 +134,12 @@ export function DemoCenterCard({
                 {invalid ? t('center.demo.ctaInvalid') : t('center.demo.ctaHelp')}
               </span>
             </div>
-            <p className="fd-help">
-              {t('center.demo.ctaForm')} <span className="soon-text">{t('center.demo.soon')}</span>
-            </p>
+            {/* r113 : formulaire de lead à la place du lien, pas encore disponible : la phrase n'est pas rendue */}
+            {SHOW_SOON && (
+              <p className="fd-help">
+                {t('center.demo.ctaForm')} <span className="soon-text">{t('center.demo.soon')}</span>
+              </p>
+            )}
           </fieldset>
         </>
       )}

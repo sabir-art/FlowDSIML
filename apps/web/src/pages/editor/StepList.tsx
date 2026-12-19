@@ -62,6 +62,7 @@ import { copyStepToClipboard, readStepClipboard, useStepClipboard, type StepClip
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 import type { DemoEditor } from './useDemoEditor';
+import { SHOW_SOON } from '../../lib/bientot';
 
 export function StepList({
   editor,
@@ -310,13 +311,18 @@ export function StepList({
         hint: i === editor.steps.length - 1 ? t('menuWhy.last') : undefined,
         onSelect: () => moveBy(i, 1),
       },
-      {
-        label: t('editor.stepMenu.hide'),
-        icon: <EyeOff />,
-        disabled: true,
-        end: <span className="soon-text">{t('shell.soon')}</span>,
-        onSelect: () => undefined,
-      },
+      // r113 : masquer une étape n'est pas encore possible, l'entrée n'est pas rendue
+      ...(SHOW_SOON
+        ? [
+            {
+              label: t('editor.stepMenu.hide'),
+              icon: <EyeOff />,
+              disabled: true,
+              end: <span className="soon-text">{t('shell.soon')}</span>,
+              onSelect: () => undefined,
+            },
+          ]
+        : []),
       ...(end
         ? []
         : ([

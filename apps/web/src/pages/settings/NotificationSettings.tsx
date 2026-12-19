@@ -23,6 +23,7 @@ import { useToast } from '../../components/Toast';
 import { emailDigestAvailable } from '../../components/notifications/useNotifications';
 import { SettingsShell } from './SettingsShell';
 import { LoadError } from '../../components/Skeleton';
+import { SHOW_SOON } from '../../lib/bientot';
 
 /** Événements réglables, dans l'ordre du tableau. */
 const EVENTS = ['mention', 'reply', 'comment', 'resolved', 'alert', 'lead', 'invite_request'] as const;
@@ -66,6 +67,8 @@ export function NotificationSettings() {
   const [emailPrefs, setEmailPrefs] = useState<Flags>({});
   const [frequency, setFrequency] = useState<Frequency>('hourly');
   const [emailAvailable, setEmailAvailable] = useState(false);
+  // r113 : sans e-mail disponible, la colonne « Par e-mail » et ses réglages ne sont pas rendus (plus de « Bientôt »)
+  const showEmail = emailAvailable || SHOW_SOON;
   // null tant que la liste n'est pas lue : « Aucune démo coupée » seulement sur une réponse vide
   const [muted, setMuted] = useState<Array<{ demoId: string; title: string }> | null>(null);
   // ERR-01 §1.3 : une lecture en échec n'affiche jamais les interrupteurs par défaut
@@ -186,12 +189,14 @@ export function NotificationSettings() {
               <th scope="col" className="nt-c">
                 {t('notifSettings.inApp')}
               </th>
-              <th scope="col" className="nt-c">
-                <span className="nt-mailh">
-                  {t('notifSettings.byEmail')}
-                  {!emailAvailable && <span className="fd-badge nt-soon">{t('shell.soon')}</span>}
-                </span>
-              </th>
+              {showEmail && (
+                <th scope="col" className="nt-c">
+                  <span className="nt-mailh">
+                    {t('notifSettings.byEmail')}
+                    {!emailAvailable && <span className="fd-badge nt-soon">{t('shell.soon')}</span>}
+                  </span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -216,60 +221,66 @@ export function NotificationSettings() {
                       <span className="fd-switch__track" aria-hidden="true" />
                     </label>
                   </td>
-                  <td className="nt-c">
-                    <label className="fd-switch">
-                      <input
-                        type="checkbox"
-                        role="switch"
-                        aria-label={t('notifSettings.byEmailFor', { name })}
-                        checked={emailAvailable && byEmail(k)}
-                        disabled={!emailAvailable || !inApp(k) || !ready}
-                        onChange={(e) => void toggleEmail(k, e.target.checked)}
-                      />
-                      <span className="fd-switch__track" aria-hidden="true" />
-                    </label>
-                  </td>
+                  {showEmail && (
+                    <td className="nt-c">
+                      <label className="fd-switch">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          aria-label={t('notifSettings.byEmailFor', { name })}
+                          checked={emailAvailable && byEmail(k)}
+                          disabled={!emailAvailable || !inApp(k) || !ready}
+                          onChange={(e) => void toggleEmail(k, e.target.checked)}
+                        />
+                        <span className="fd-switch__track" aria-hidden="true" />
+                      </label>
+                    </td>
+                  )}
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <Switch
-          className="nt-mention-mail"
-          label={t('notifSettings.mentionsEmail')}
-          checked={emailAvailable && byEmail('mention')}
-          disabled={!emailAvailable || !ready}
-          onChange={(e) => void toggleEmail('mention', e.target.checked)}
-        />
-        {/* §4 : fréquence des e-mails. Au fil de l'eau (au plus un par heure) ou un résumé par jour à 9 h,
+        {showEmail && (
+          <>
+            <Switch
+              className="nt-mention-mail"
+              label={t('notifSettings.mentionsEmail')}
+              checked={emailAvailable && byEmail('mention')}
+              disabled={!emailAvailable || !ready}
+              onChange={(e) => void toggleEmail('mention', e.target.checked)}
+            />
+            {/* §4 : fréquence des e-mails. Au fil de l'eau (au plus un par heure) ou un résumé par jour à 9 h,
             heure de la personne ; rien à envoyer : pas d'e-mail. */}
-        <div className="nt-freq">
-          <span className="t-label" id="nt-freq-l">
-            {t('notifSettings.frequency')}
-          </span>
-          <div
-            className="segmented"
-            role="radiogroup"
-            aria-labelledby="nt-freq-l"
-            aria-describedby="nt-freq-h"
-          >
-            {FREQUENCIES.map((f) => (
-              <button
-                key={f}
-                type="button"
-                role="radio"
-                aria-checked={frequency === f}
-                aria-disabled={!emailAvailable || !ready || undefined}
-                onClick={() => emailAvailable && ready && void chooseFrequency(f)}
+            <div className="nt-freq">
+              <span className="t-label" id="nt-freq-l">
+                {t('notifSettings.frequency')}
+              </span>
+              <div
+                className="segmented"
+                role="radiogroup"
+                aria-labelledby="nt-freq-l"
+                aria-describedby="nt-freq-h"
               >
-                {t(`notifSettings.frequency_${f}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="stg-help nt-help" id="nt-freq-h">
-          {t(`notifSettings.frequencyHelp_${frequency}`)} {t('notifSettings.emailHelp')}
-        </p>
+                {FREQUENCIES.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    role="radio"
+                    aria-checked={frequency === f}
+                    aria-disabled={!emailAvailable || !ready || undefined}
+                    onClick={() => emailAvailable && ready && void chooseFrequency(f)}
+                  >
+                    {t(`notifSettings.frequency_${f}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="stg-help nt-help" id="nt-freq-h">
+              {t(`notifSettings.frequencyHelp_${frequency}`)} {t('notifSettings.emailHelp')}
+            </p>
+          </>
+        )}
       </section>
 
       <section className="stg-sec" aria-labelledby="nt-muted">

@@ -20,6 +20,7 @@ import { Sk } from '../../components/Skeleton';
 import { AiModelsSection } from './AiModelsSection';
 import '../../assistant/ai.css';
 import { formatDate, LONG_DATE_UTC } from '../../lib/format';
+import { SHOW_SOON } from '../../lib/bientot';
 
 /** Fonctions à venir, listées sous les cases (§2) : toujours désactivées, mention « Bientôt ». */
 const SOON = [{ k: 'images' }] as const;
@@ -183,7 +184,8 @@ export function AiSettings() {
                     <span>{t(`ai.feature.${f}`)}</span>
                   </label>
                 ))}
-                {SOON.map((s) => (
+                {/* r113 : fonctions à venir, plus listées (plus de « Bientôt ») */}
+                {(SHOW_SOON ? SOON : []).map((s) => (
                   <label key={s.k} className="stg-opt is-soon">
                     <input type="checkbox" disabled />
                     <span>

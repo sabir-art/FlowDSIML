@@ -10,6 +10,7 @@ import { CircleCheck, Circle, GraduationCap } from 'lucide-react';
 import { learnProgress, markModuleDone } from './api';
 import { TourDialog } from './TourDialog';
 import { MODULE_TOUR, loadTours, type TourEntry } from './tours';
+import { SHOW_SOON } from '../lib/bientot';
 
 export const MODULES = ['capturer', 'modifier', 'flouter', 'publier', 'diffuser', 'statistiques'] as const;
 export type Module = (typeof MODULES)[number];
@@ -66,7 +67,8 @@ export function Academy() {
         <span style={{ width: `${total ? (n / total) * 100 : 0}%` }} />
       </div>
       <ol>
-        {MODULES.map((m) => {
+        {/* r113 : un module sans visite n'est pas listé (plus de « Bientôt ») */}
+        {MODULES.filter((m) => SHOW_SOON || tours[m]).map((m) => {
           const ok = done.has(m);
           const tr = tours[m];
           return (

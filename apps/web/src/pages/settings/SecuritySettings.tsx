@@ -5,6 +5,7 @@ import { ShareRulesCard } from './security/ShareRulesCard';
 import { useSaveParts } from './security/saveParts';
 import { SettingsShell } from './SettingsShell';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
+import { SHOW_SOON } from '../../lib/bientot';
 
 /** Connexion unique : annoncée « Bientôt » (champ désactivé), en attendant les liens d'invitation. */
 function SsoSection() {
@@ -76,7 +77,8 @@ export function SecuritySettings() {
       <Provider>
         <HtmlCaptureCard />
         <ShareRulesCard />
-        <SsoSection />
+        {/* r113 : connexion unique pas encore disponible, la section n'est pas rendue */}
+        {SHOW_SOON && <SsoSection />}
       </Provider>
     </SettingsShell>
   );

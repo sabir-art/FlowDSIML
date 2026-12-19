@@ -12,6 +12,7 @@ import { CircleAlert } from 'lucide-react';
 import { Alert, Button, Select } from '@flowdsiml/ui';
 import { SUPPORT_EMAIL_RE, SUPPORT_HTTPS_RE } from '../../lib/support';
 import { ONE_LANGUAGE } from '../../lib/uneLangue';
+import { SHOW_SOON } from '../../lib/bientot';
 
 const HTTPS = /^https:\/\/\S+$/;
 
@@ -396,43 +397,46 @@ export function WorkspaceSettings() {
           </div>
         </section>
 
-        <section className="stg-sec" aria-labelledby="ws-sec-region">
-          <div className="stg-sec__head">
-            <div>
-              <h2 id="ws-sec-region">{t('workspace.region')}</h2>
+        {/* r113 : la section ne contient plus que le fuseau, pas encore réglable : elle n'est pas rendue */}
+        {SHOW_SOON && (
+          <section className="stg-sec" aria-labelledby="ws-sec-region">
+            <div className="stg-sec__head">
+              <div>
+                <h2 id="ws-sec-region">{t('workspace.region')}</h2>
+              </div>
             </div>
-          </div>
-          <div data-gap-exempt="">
-            {/* D23 (r105) : une seule langue, plus de « Langue des nouvelles démos » ; le fuseau garde la section */}
-            {!ONE_LANGUAGE && (
+            <div data-gap-exempt="">
+              {/* D23 (r105) : une seule langue, plus de « Langue des nouvelles démos » ; le fuseau garde la section */}
+              {!ONE_LANGUAGE && (
+                <div className="stg-row">
+                  <div className="stg-text" data-gap-exempt="">
+                    <label className="stg-lab" htmlFor="ws-lang">
+                      {t('workspace.defaultLang')} {soon}
+                    </label>
+                  </div>
+                  <div className="stg-ctl">
+                    <Select id="ws-lang" className="stg-short" disabled defaultValue="fr">
+                      <option value="fr">Français</option>
+                      <option value="en">English</option>
+                    </Select>
+                  </div>
+                </div>
+              )}
               <div className="stg-row">
                 <div className="stg-text" data-gap-exempt="">
-                  <label className="stg-lab" htmlFor="ws-lang">
-                    {t('workspace.defaultLang')} {soon}
+                  <label className="stg-lab" htmlFor="ws-tz">
+                    {t('workspace.timezone')} {soon}
                   </label>
                 </div>
                 <div className="stg-ctl">
-                  <Select id="ws-lang" className="stg-short" disabled defaultValue="fr">
-                    <option value="fr">Français</option>
-                    <option value="en">English</option>
+                  <Select id="ws-tz" className="stg-short" disabled defaultValue="Europe/Paris">
+                    <option value="Europe/Paris">Europe/Paris</option>
                   </Select>
                 </div>
               </div>
-            )}
-            <div className="stg-row">
-              <div className="stg-text" data-gap-exempt="">
-                <label className="stg-lab" htmlFor="ws-tz">
-                  {t('workspace.timezone')} {soon}
-                </label>
-              </div>
-              <div className="stg-ctl">
-                <Select id="ws-tz" className="stg-short" disabled defaultValue="Europe/Paris">
-                  <option value="Europe/Paris">Europe/Paris</option>
-                </Select>
-              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </form>
 
       {can('workspace.delete') && (
