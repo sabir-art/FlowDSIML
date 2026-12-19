@@ -1235,6 +1235,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/clic-navigation.e2e.cjs | tee /tmp/e2e-ext-clic-navigation.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-clic-navigation.log
+      - name: 'Démarrage sans barre : si Chrome refuse de poser la barre, pas de capture « en cours », message dans le popup, retour au choix du mode'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/demarrage-sans-barre.e2e.cjs | tee /tmp/e2e-ext-sans-barre.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-sans-barre.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:

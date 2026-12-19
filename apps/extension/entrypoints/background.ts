@@ -59,7 +59,8 @@ import {
  * pixels puis envoie. Un arrêt du worker ne perd pas les captures déjà prises.
  */
 
-async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
+/** Pose la barre dans l'onglet. Faux si Chrome refuse (page interne, accès non donné) : rien n'est affiché. */
+async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): Promise<boolean> {
   try {
     if (mode === 'video') {
       // EXT-02 §4.2 : le choix « Masquer en direct » est posé avant la barre (même monde isolé)
@@ -105,9 +106,21 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
             : '/content-scripts/recorder.js',
       ],
     });
+    return true;
   } catch {
     /* pages internes (chrome://, Web Store) : capture impossible */
+    return false;
   }
+}
+
+/**
+ * Démarrage sans barre : la capture ne reste jamais « en cours » sans rien dire. Tout est annulé, l'état
+ * revient au choix du mode et le popup affiche « La capture n'a pas démarré… » (r109, constat 9).
+ */
+async function abortStart(): Promise<never> {
+  await cancel();
+  await setState({ lastError: strings.errStart });
+  throw new Error(strings.errStart);
 }
 
 /** L60, banc : faux flux d'onglet des e2e (voir offscreen/main.ts). */
@@ -267,7 +280,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       viewport: null,
     });
     await browser.runtime.sendMessage({ type: 'fd:rec-pause' }).catch(() => undefined);
-    await inject(req.tabId, 'video');
+    if (!(await inject(req.tabId, 'video'))) return abortStart();
     return state;
   }
   if (mode === 'html') {
@@ -308,7 +321,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     htmlAwait: mode === 'html',
     series: null,
   });
-  await inject(req.tabId, mode);
+  if (!(await inject(req.tabId, mode))) return abortStart();
   return state;
 }
 

@@ -18,6 +18,7 @@ import {
   cardMarkup,
   ring,
   togglePause,
+  errorIcon,
   wireBar,
   wireCard,
 } from '@/lib/captureBar';
@@ -84,8 +85,8 @@ export default defineContentScript({
         .toast{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
           border-radius:10px;background:var(--fdb-bg);color:var(--fdb-fg);box-shadow:var(--fdb-shadow);
           font:500 13px system-ui,sans-serif}
-        /* L64 §4 : la bulle (« Prête », information) suit l'apparence de la barre ; l'erreur garde sa couleur */
-        .toast.err{background:#7a1f12;color:#fff;box-shadow:none}
+        /* L64 §4 : la bulle (« Prête », information, erreur) suit l'apparence de la barre */
+        /* Erreur : classe commune .fdb-err (BAR_CSS), avec son icône */
         /* r077 : bulle à deux lignes (titre, consigne), avec un indicateur de chargement ou une coche */
         .toast.xt{display:flex;align-items:center;gap:10px;text-align:left;white-space:nowrap;padding:10px 14px;
           max-width:min(420px,calc(100vw - 32px))}
@@ -171,8 +172,8 @@ export default defineContentScript({
     let toastTimer = 0;
     function flash(text: string, err = false) {
       clearTimeout(toastTimer);
-      toast.className = err ? 'toast err' : 'toast';
-      toast.textContent = text;
+      toast.className = err ? 'toast err fdb-err' : 'toast';
+      toast.replaceChildren(...(err ? [errorIcon(), text] : [text]));
       toast.hidden = false;
       toastTimer = window.setTimeout(() => (toast.hidden = true), 3000);
     }
