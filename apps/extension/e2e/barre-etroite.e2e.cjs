@@ -9,7 +9,7 @@
  *    « Clics non capturés » de 620 à 699 px (recette du lot 1), masquée en dessous ;
  *  - « Terminer » et Pause restent visibles ; « Ajouter cette page » aussi en HTML et en Sandbox, à partir de
  *    600 px (en dessous, la barre ne garde que le point, « Autres pages », Pause et Terminer : pages liées B).
- * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 10 %
+ * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 7 %
  * (une machine à la police système plus large, comme le runner de la CI, ne doit rien faire chevaucher).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, faux flux d'onglet pour la vidéo).
  */
@@ -150,9 +150,10 @@ const measure = (page, must) =>
         await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:pause' }));
         await page.waitForTimeout(600);
       }
-      // Deux passes : police du poste, puis police élargie (lettres espacées de 1,3 px, environ 10 % de plus : la marge que
-      // laisse la largeur maximale de la barre, 720 px (L60), au Sandbox complet) pour
-      // simuler une machine dont la police système est plus large (runner de la CI) : la barre doit tenir aussi
+      // Deux passes : police du poste, puis police élargie (lettres espacées de 0,9 px, environ 7 % de plus) pour
+      // simuler une machine dont la police système est plus large : le runner de la CI l'est d'environ 2 %, et
+      // un chevauchement y est passé inaperçu en local. Le Sandbox complet fait 642 px pour 720 px au plus
+      // (L60) : 7 % ici, plus l'écart du runner, restent sous cette limite.
       for (const font of ['normale', 'large']) {
         const tag = font === 'large' ? ' · police large' : '';
         await page.evaluate((large) => {
@@ -163,7 +164,7 @@ const measure = (page, must) =>
             if (!large) continue;
             const st = document.createElement('style');
             st.id = 'fd-e2e-large';
-            st.textContent = '.bar,.bar *{letter-spacing:1.3px!important}';
+            st.textContent = '.bar,.bar *{letter-spacing:.9px!important}';
             root.append(st);
           }
         }, font === 'large');
