@@ -80,6 +80,8 @@ export type PopupRequest =
       rateScale?: number;
       /** Banc seulement : image du faux flux accéléré (bruit incompressible, ou contenu animé réaliste à 30 i/s). */
       fakeContent?: 'noise' | 'motion';
+      /** e2e seulement (build WXT_E2E=1) : barre refusée par Chrome, ou posée mais qui ne répond jamais. */
+      fakeBar?: 'refused' | 'silent';
     }
   | { type: 'fd:stop' }
   | {

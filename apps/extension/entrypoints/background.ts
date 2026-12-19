@@ -29,6 +29,8 @@ import { APP_URL, DEBUGGER } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
+import { PAGE_NOT_CAPTURABLE, canCapture } from '@/lib/capturable';
+import { waitForAnswer } from '@/lib/barAnswer';
 import { PENDING_MEDIA_KEY, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
 import { PENDING_START_KEY, PENDING_START_TTL } from '@/lib/permissions';
 import { fetchAsset } from '@/lib/assetFetch';
@@ -114,6 +116,25 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
 }
 
 /**
+ * Barre posée ET qui répond. Faux si Chrome refuse de la poser, ou si elle ne répond pas en 5 s (script bloqué,
+ * page figée). `fake` : e2e seulement, pour simuler ces deux pannes sur une page ordinaire.
+ */
+async function barReady(
+  tabId: number,
+  mode: RecordingStatus['mode'],
+  fake?: 'refused' | 'silent',
+): Promise<boolean> {
+  const simulated = import.meta.env.WXT_E2E === '1' ? fake : undefined;
+  if (simulated === 'refused') return false;
+  if (!(await inject(tabId, mode))) return false;
+  return waitForAnswer(() =>
+    simulated === 'silent'
+      ? Promise.resolve(undefined)
+      : browser.tabs.sendMessage(tabId, { type: 'fd:bar-ping' }),
+  );
+}
+
+/**
  * Démarrage sans barre : la capture ne reste jamais « en cours » sans rien dire. Tout est annulé, l'état
  * revient au choix du mode et le popup affiche « La capture n'a pas démarré… » (r109, constat 9).
  */
@@ -192,6 +213,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   const saved = (await browser.storage.local.get('fd.frame'))['fd.frame'];
   await browser.storage.local.set({ 'fd.frameState': { mode: asFrameMode(saved), zone: null } });
   const first = await browser.tabs.get(req.tabId);
+  // Adresse connue d'avance comme impossible à capturer : la capture n'est pas tentée (décision UX)
+  if (!canCapture(first.url)) throw new Error(PAGE_NOT_CAPTURABLE);
   await setState({
     debugged: [],
     restoreWindow: null,
@@ -280,7 +303,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       viewport: null,
     });
     await browser.runtime.sendMessage({ type: 'fd:rec-pause' }).catch(() => undefined);
-    if (!(await inject(req.tabId, 'video'))) return abortStart();
+    if (!(await barReady(req.tabId, 'video', req.fakeBar))) return abortStart();
     return state;
   }
   if (mode === 'html') {
@@ -322,7 +345,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     htmlAwait: mode === 'html',
     series: null,
   });
-  if (!(await inject(req.tabId, mode))) return abortStart();
+  if (!(await barReady(req.tabId, mode, req.fakeBar))) return abortStart();
   return state;
 }
 
