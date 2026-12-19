@@ -15,20 +15,6 @@
   font: 600 16px var(--fd-font-sans);
 }
 
-/* Bientôt */
-.mk .xt-soon h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.mk .xt-soon p {
-  max-width: 64ch;
-  margin: 8px 0 0;
-  color: var(--fd-color-text-muted);
-  font: 400 14px var(--fd-font-sans);
-}
-
 /* Extension absente : accueil */
 .mk .xt-hero {
   display: grid;
@@ -83,6 +69,27 @@
 }
 .mk .xt-hero__act {
   margin-top: 20px;
+}
+/* r110 · r122 : textes de l'étape 4 du premier lancement, état de l'extension sur ce navigateur, « Ce qu'elle fait » */
+.mk .xt-sub {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--fd-color-text-muted);
+  font: 400 14px var(--fd-font-sans);
+}
+.mk .xt-state {
+  margin: 12px 0 0;
+  font: 600 14px var(--fd-font-sans);
+}
+.mk .xt-what {
+  margin: 20px 0 10px;
+  font: 600 13px var(--fd-font-sans);
+}
+.mk .xt-ready__act {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
 }
 .mk .xt-help {
   margin: 12px 0 0;

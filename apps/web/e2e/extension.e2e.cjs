@@ -1,10 +1,12 @@
 /**
- * Page Extension (retours du 24/11, 2e série §7).
- *  - extension absente : bloc d'accueil (puce « Chrome et Edge », titre, trois bénéfices, bouton primaire
- *    vers la boutique dans un nouvel onglet, aide) si l'extension a une fiche (VITE_EXTENSION_URL), sinon
- *    « Bientôt disponible » ; le test lit cet état au lieu de le supposer ;
- *  - extension présente : « L'extension est prête », « Capturer une démo », trois faits (version, dernière
- *    capture, raccourci) et « Bien capturer ».
+ * Page Extension (retours du 24/11, 2e série §7 ; r110 et r122 du 19/12 : l'état de l'extension, au présent, avec
+ * la détection et les textes de l'étape 4 du premier lancement).
+ *  - extension absente : puce des navigateurs, « Installez l’extension », « Pas encore installée sur ce navigateur »,
+ *    « Ce qu’elle fait » (3 lignes) ; « Installer l’extension » vers la boutique si un lien est configuré
+ *    (VITE_EXTENSION_URL), sinon « Votre administrateur vous donnera le lien d’installation. » ; plus de « Bientôt » ;
+ *    la page passe seule à l'état installé quand l'extension se déclare (relue toutes les 2 s) ;
+ *  - extension présente : « Installée sur ce navigateur · version … », « Démarrer une capture », l'aide, trois faits
+ *    (version, dernière capture, raccourci) et « Bien capturer ».
  * Données fictives. Usage : [THEME=dark] [WIDTH=390] [SHOTS_DIR=…] node e2e/extension.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -40,45 +42,53 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
   // ===== Extension absente =====
   {
-    const { page } = await open();
-    await page.locator('.xt-card').first().waitFor();
-    if ((await page.locator('.xt-hero').count()) === 1) {
-      const hero = page.locator('.xt-hero');
-      ok(
-        (await hero.locator('.xt-chip').innerText()).trim() === 'Chrome et Edge' &&
-          (await hero.getByRole('heading', { name: 'Capturez votre logiciel en quelques clics' }).count()) ===
-            1 &&
-          (await hero.locator('.xt-benefits li').count()) === 3,
-        'absente : puce « Chrome et Edge », titre, trois bénéfices',
-      );
-      const install = hero.getByRole('link', { name: /Installer depuis le Chrome Web Store/ });
+    const { page, state } = await open();
+    const hero = page.locator('.xt-hero');
+    await hero.waitFor();
+    ok(
+      (await hero.locator('.xt-chip').innerText()).trim() === 'Chrome, Edge, Brave et Arc' &&
+        (await hero.getByRole('heading', { name: 'Installez l’extension' }).count()) === 1 &&
+        (await hero.locator('.xt-sub').innerText()).startsWith(
+          'Elle enregistre une capture à chaque clic.',
+        ) &&
+        (await hero.locator('.xt-state').innerText()) === 'Pas encore installée sur ce navigateur',
+      'r122 : absente, textes de l’étape 4 du premier lancement, « Pas encore installée sur ce navigateur »',
+    );
+    const what = (await hero.locator('.xt-benefits li').allInnerTexts()).map((x) => x.split(/\s/)[0]);
+    ok(
+      (await hero.getByRole('heading', { name: 'Ce qu’elle fait' }).count()) === 1 &&
+        what.join('|') === 'Captures|Page|Vidéo',
+      `r110 : « Ce qu’elle fait », 3 lignes au présent (captures, page HTML, vidéo) (${what.join('|')})`,
+    );
+    ok(
+      !/Bientôt|créera|deviendra/.test(await page.locator('main').innerText()) &&
+        (await page.locator('.fd-badge').count()) === 0,
+      'r110 : plus de « Bientôt disponible » ni de futur',
+    );
+    const install = hero.getByRole('link', { name: /Installer l’extension/ });
+    if (await install.count()) {
       ok(
         (await install.getAttribute('target')) === '_blank' &&
           /noopener/.test((await install.getAttribute('rel')) || '') &&
-          (await hero.locator('.fd-btn--primary').count()) === 1,
-        'absente : un seul bouton primaire, vers la boutique, dans un nouvel onglet',
-      );
-      ok(
-        (await install.evaluate((el) =>
-          [...el.querySelectorAll('svg')].map((x) => x.getAttribute('class')).join(' '),
-        )) === 'lucide lucide-arrow-up-right',
-        'absente : lien externe, une seule icône (ArrowUpRight) à droite',
-      );
-      ok(
-        (await hero.locator('.xt-help').innerText()) ===
-          'Déjà installée ? Rechargez cette page pour la relier à l’espace.' &&
-          (await hero.locator('.xt-ill img').count()) === 0,
-        'absente : aide « Déjà installée ? », illustration maison (aucune capture de la boutique)',
+          (await hero.locator('.fd-btn--primary').count()) === 1 &&
+          (await install.evaluate((el) =>
+            [...el.querySelectorAll('svg')].map((x) => x.getAttribute('class')).join(' '),
+          )) === 'lucide lucide-arrow-up-right' &&
+          /^Épinglez-la/.test(await hero.locator('.xt-help').innerText()),
+        'lien configuré : « Installer l’extension », vers la boutique dans un nouvel onglet, puis « Épinglez-la… »',
       );
     } else {
-      const soon = page.locator('.xt-soon');
       ok(
-        /^Extension TutoClick\s*Bientôt disponible$/.test((await soon.locator('h2').innerText()).trim()) &&
-          (await soon.locator('.fd-badge').count()) === 1 &&
-          (await page.getByRole('link', { name: /Installer/ }).count()) === 0,
-        'absente et pas encore publiée : « Bientôt disponible », aucun lien d’installation',
+        (await page.getByRole('link', { name: /Installer/ }).count()) === 0 &&
+          (await hero.locator('.xt-help').innerText()) ===
+            'Votre administrateur vous donnera le lien d’installation.',
+        'sans lien configuré : pas de bouton, « Votre administrateur vous donnera le lien d’installation. »',
       );
     }
+    ok(
+      (await hero.locator('.xt-ill img').count()) === 0,
+      'illustration maison (aucune capture de la boutique)',
+    );
     ok(
       (await page
         .getByRole('navigation', { name: 'Utilitaires' })
@@ -88,6 +98,17 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     );
     ok(await noScroll(page), 'absente : pas de défilement horizontal');
     await shot(page, 'extension-absente');
+    // r122 : même détection que le premier lancement : l'extension se déclare, la page passe à l'état installé
+    Object.assign(state.tables.profiles[0], {
+      extension_seen_at: new Date().toISOString(),
+      extension_version: '0.3.1',
+    });
+    await page.locator('.xt-ready').waitFor({ timeout: 6000 });
+    ok(
+      (await page.locator('.xt-ready [role="status"]').innerText()) ===
+        'Installée sur ce navigateur · version 0.3.1',
+      'r122 : extension déclarée pendant la visite, la page passe seule à « Installée sur ce navigateur »',
+    );
     await page.context().close();
   }
 
@@ -107,8 +128,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await ready.waitFor();
     ok(
       (await ready.getByRole('heading', { name: 'L’extension est prête' }).count()) === 1 &&
-        /reliée à l’espace Acme\./.test(await ready.innerText()),
-      'présente : « L’extension est prête », reliée à l’espace',
+        (await ready.locator('[role="status"]').innerText()) ===
+          'Installée sur ce navigateur · version 0.3.1' &&
+        (await ready.getByRole('button', { name: 'Voir l’article d’aide' }).count()) === 1,
+      'r110 : présente, « Installée sur ce navigateur · version 0.3.1 », puis l’aide',
     );
     const facts = await page
       .locator('.xt-fact')
@@ -139,13 +162,13 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     );
     ok(
       (await page.locator('.fd-btn--primary').count()) === 1,
-      'présente : un seul bouton primaire, « Capturer une démo »',
+      'présente : un seul bouton primaire, « Démarrer une capture »',
     );
     ok(await noScroll(page), 'présente : pas de défilement horizontal');
     await shot(page, 'extension-installee');
-    await ready.getByRole('link', { name: 'Capturer une démo' }).click();
+    await ready.getByRole('link', { name: 'Démarrer une capture' }).click();
     await page.getByRole('dialog', { name: /Nouvelle démo/ }).waitFor();
-    ok(true, '« Capturer une démo » ouvre « Nouvelle démo »');
+    ok(true, '« Démarrer une capture » ouvre « Nouvelle démo »');
     await page.context().close();
   }
 
