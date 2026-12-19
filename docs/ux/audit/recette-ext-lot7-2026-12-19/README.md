@@ -164,3 +164,11 @@ Déjà tranché le 19/12 :
 - **Ajout à une démo HTML guidée :** le mot n'apparaît pas. Titre « Vérifier les étapes », bouton « Ajouter n étapes ».
 - **Destination Sandbox :** « Vérifier les pages », « Ajouter n pages ».
 - **Carte de fin :** icône `circle-check` en `--fd-color-success`.
+
+#### Correction de la décision d'attente (19/12, après réponse du dev extension)
+
+Depuis la version 0.3.3, un clic sur une tuile ouvre la vue du mode. C'est le bouton « Démarrer » de cette vue qui lance la capture. Il n'y a donc pas de tuiles à griser pendant l'attente. La décision s'applique à la vue du mode :
+- **Avant 0,5 s :** rien ne change.
+- **Après 0,5 s :** le bouton « Démarrer » devient le bouton occupé « Démarrage… » de l'encart d'autorisation (`loader-circle`, `aria-busy="true"`, fixe si mouvement réduit). La vue porte `aria-busy="true"`.
+- **Réglages de la vue et flèche « Retour » :** ils sont visiblement désactivés (style désactivé existant et `aria-disabled="true"`), pas seulement muets. Un contrôle qui a l'air actif mais ne répond pas fait croire à une panne.
+- **À la fin :** le message final s'affiche et la vue redevient utilisable.
