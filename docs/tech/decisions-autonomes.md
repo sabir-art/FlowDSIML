@@ -3467,3 +3467,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - r117 : pas de défaut. Le bandeau de Démos (`workspace_kpis`) et la Vue d'ensemble (`workspace_analytics`)
   comptent les mêmes événements sur tout l'espace, avec le même taux. L'écart venait du faux Supabase. Un test
   pgTAP fige l'égalité ; le faux Supabase n'est pas changé (beaucoup d'e2e lisent ses chiffres actuels).
+- r119 (choix validés par le chef le 19/12) : la colonne `public_page` reste en lecture seule et sert de réserve.
+  Quand le Centre passe au type Catalogue, son brouillon est prérempli depuis cette réserve, avec l'encart
+  « Compris » une seule fois ; un centre de formation déjà publié n'est pas touché. « Démos affichées » est une
+  clé de brouillon `draft.demos` (`'all'` ou liste ordonnée de 100 au plus, validée comme `public_page.demos`),
+  sans traduction en sections.
+- e2e hors workflow : 13 fichiers parlant de « Bientôt » ne tournaient dans aucun workflow. Mis à jour pour r113
+  et branchés dans `ci.yml` (parts 1 à 7).
