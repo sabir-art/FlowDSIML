@@ -46,6 +46,11 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   const onPage = drawer.getByRole('region', { name: /Sur cette page · Démos/ });
   // L49 : l'article « Capturer en HTML » s'ajoute aux trois d'origine
   ok((await onPage.locator('.help-link').count()) === 4, '« Sur cette page · Démos » : 4 articles');
+  // r113 : le bouton n'est rendu qu'une fois la visite de la page chargée
+  await onPage
+    .getByRole('button', { name: 'Visite guidée de cette page' })
+    .waitFor({ timeout: 5000 })
+    .catch(() => undefined);
   ok(
     (await onPage.getByRole('button', { name: 'Visite guidée de cette page' }).count()) === 1,
     'visite guidée',
@@ -91,17 +96,17 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   await tour.waitFor({ state: 'detached' }).catch(() => undefined);
   ok(await drawer.isVisible(), 'Échap dans la visite : le tiroir reste ouvert');
 
-  // Sans visite pour la page : entrée gardée, désactivée, « Bientôt »
+  // Sans visite pour la page : l'entrée n'est pas rendue (r113, plus de « Bientôt »)
   await page.route('**/help/index.json', (r) =>
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: 1, tours: [] }) }),
   );
   await page.reload();
   await page.getByRole('button', { name: 'Aide', exact: true }).first().click();
-  const soonTour = drawer.getByRole('button', { name: /Visite guidée de cette page/ });
-  await soonTour.waitFor();
+  await drawer.getByRole('searchbox').waitFor();
   ok(
-    (await soonTour.getAttribute('aria-disabled')) === 'true' && /Bientôt/.test(await soonTour.innerText()),
-    'sans visite : entrée désactivée avec « Bientôt »',
+    (await drawer.getByRole('button', { name: /Visite guidée de cette page/ }).count()) === 0 &&
+      (await drawer.getByText('Bientôt').count()) === 0,
+    'sans visite : entrée absente, aucun « Bientôt » (r113)',
   );
   await page.unroute('**/help/index.json');
 
