@@ -459,6 +459,7 @@ export default defineContentScript({
               onButton: () => void browser.runtime.sendMessage({ type: 'fd:stop' }).catch(() => undefined),
               ms: 0,
               sticky: true,
+              done: true,
               primary: true,
               secondary: s.guideContinue,
             });

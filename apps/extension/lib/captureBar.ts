@@ -3,6 +3,7 @@ import { browser } from 'wxt/browser';
 import {
   Check,
   CircleAlert,
+  CircleCheck,
   Code,
   MousePointerClick,
   Pause,
@@ -27,16 +28,16 @@ export const BAR_VARS = `
   :host{--fdb-bg:#16181d;--fdb-fg:#fff;--fdb-muted:#b8bcc6;--fdb-line:rgba(255,255,255,.18);
     --fdb-pill:rgba(255,255,255,.14);--fdb-ctl:rgba(255,255,255,.08);--fdb-ctl-hover:rgba(255,255,255,.16);
     --fdb-seg-on-bg:#fff;--fdb-seg-on-fg:#16181d;--fdb-fin-bg:#fff;--fdb-fin-fg:#16181d;--fdb-fin-hover:#e7e5e4;
-    --fdb-thumb:#2b2f38;--fdb-warn:#f8bb61;--fdb-err-bg:#7a1f12;--fdb-err-fg:#fff;--fdb-err-line:transparent;--fdb-err-ico:#fff;--fdb-ring:rgba(255,255,255,.9);--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);${SHADOW_VARS_DARK}}
+    --fdb-thumb:#2b2f38;--fdb-warn:#f8bb61;--fdb-ok:#aed054;--fdb-err-bg:#7a1f12;--fdb-err-fg:#fff;--fdb-err-line:transparent;--fdb-err-ico:#fff;--fdb-ring:rgba(255,255,255,.9);--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);${SHADOW_VARS_DARK}}
   /* L64 §4 : barre claire (fond blanc, contour de 1 px à 8 %, segment actif sombre, Terminer de marque) */
   :host([data-theme=light]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}
+    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-ok:#557014;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}
   @media (prefers-color-scheme: light){:host([data-theme=system]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}}
+    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-ok:#557014;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}}
 `;
 
 export const BAR_CSS = `
@@ -337,6 +338,8 @@ export const CARD_CSS = `
     max-width:min(440px,calc(100vw - 32px));box-shadow:var(--fdb-shadow);white-space:nowrap}
   /* Carte d'alerte (étape non capturée) : icône en couleur d'avertissement, valeurs du jeton warning */
   .card .th.warn{color:var(--fdb-warn)}
+  /* Carte de réussite (toutes les étapes capturées) : circle-check, valeurs du jeton success */
+  .card .th.ok{color:var(--fdb-ok)}
   .card .th{width:72px;height:45px;flex:none;display:grid;place-items:center;border-radius:6px;object-fit:cover;
     background:var(--fdb-thumb);color:var(--fdb-muted)}
   .card .tx{min-width:0;display:grid;gap:2px}
@@ -480,6 +483,8 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       ms: number;
       /** Un raté, pas une information : icône circle-alert en couleur d'avertissement. */
       alert?: boolean;
+      /** Une réussite : icône circle-check en couleur de succès (l'icône de clic reste pour le neutre). */
+      done?: boolean;
       /** Sans délai : la carte reste jusqu'à un bouton ou à la prochaine étape. */
       sticky?: boolean;
       /** Le bouton de la carte est l'action principale (couleur de « Terminer »). */
@@ -492,9 +497,11 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       card.dataset.kind = 'info';
       sticky = (!!i.alert && !i.ms) || !!i.sticky;
       const th = document.createElement('span');
-      th.className = i.alert ? 'th warn' : 'th';
+      th.className = i.alert ? 'th warn' : i.done ? 'th ok' : 'th';
       th.setAttribute('aria-hidden', 'true');
-      th.append(i.alert ? errorIcon(20) : barIcon(MousePointerClick, 20));
+      const mark = i.alert ? errorIcon(20) : barIcon(i.done ? CircleCheck : MousePointerClick, 20);
+      if (i.done) mark.classList.add('lucide-circle-check');
+      th.append(mark);
       card.querySelector('.th')!.replaceWith(th);
       title.textContent = i.title;
       sub.textContent = i.sub;
