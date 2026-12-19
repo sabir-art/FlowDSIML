@@ -122,3 +122,45 @@ Aucun échec. Planche : `lot12-guidage-ajout.png`.
   - Sandbox visé : « **Destination : pages ajoutées au Sandbox « … »** » et bouton « **Ajouter n pages** ».
 
   Le bouton ne dit plus « Envoyer » quand il s'agit d'un ajout.
+
+## Lot 13 — démarrage : adresse interdite et barre sans réponse (1a4b5d93, contient le lot 12)
+
+Verdict : **OK**, avec 1 P3 et une décision.
+
+Tests rejoués sur 1a4b5d93 (build e2e, faux Supabase) :
+- demarrage-sans-barre 21 ok ;
+- popup 157 ok ;
+- erreurs-francais 8 ok ;
+- a11y 56 ok ;
+- guided 19 ok ;
+- ajout-popup 3 ok.
+
+Ce qui est conforme à la décision du lot 11 :
+- **Adresse interdite connue d'avance** (chrome://, edge://, about:, view-source:, autres adresses non web, boutique d'extensions, fichier .pdf) : la capture n'est pas tentée. Le bandeau dit « Cette page ne peut pas être capturée · Ouvrez la page à capturer. » avec « Réessayer », en `role="alert"`.
+- **Popup ouvert sur un PDF :** les 4 modes sont grisés, jamais masqués (`aria-disabled`). La ligne « Dans Acme · Nouvelle démo » disparaît, c'est juste.
+- **Refus inattendu sur une page ordinaire :** errStart inchangé.
+- **Barre posée sans réponse en 5 s :** même phrase, la barre est retirée de la page.
+- **Limite acceptée :** un PDF servi sans « .pdf » dans l'adresse tombe dans le cas du refus inattendu. Le message reste juste (« Rechargez la page… »), donc rien à faire.
+
+![Bandeau adresse interdite et refus inattendu](lot13-adresse-interdite-delai.png)
+![Popup sur un PDF : modes grisés](pdf-modes-desactives.png)
+
+### P3
+
+- Sur un PDF sans titre, la ligne dit « Sur localhost:54400/guide.pdf · localhost:54400 » : le site est écrit deux fois. Quand la page n'a pas de titre, afficher le nom du fichier seul : « Sur guide.pdf · localhost:54400 ».
+
+### Décision : attente pendant les 5 s
+
+Un état d'attente est utile, car le popup peut rester ouvert (épinglé, ou ouvert au clavier).
+- Il n'apparaît que si l'attente dépasse 0,5 s. Avant, rien ne clignote.
+- La tuile choisie prend `aria-busy="true"`. Sa ligne du dessous devient « Démarrage… », avec l'icône `loader-circle` qui tourne (fixe si mouvement réduit).
+- Les autres tuiles sont grisées pendant l'attente.
+- C'est le même mot que dans l'encart d'autorisation.
+- Si la personne rouvre le popup après la fermeture, elle voit directement le message final, sans l'état d'attente.
+
+### Mot « Sandbox » (question du lot 12)
+
+Déjà tranché le 19/12 :
+- **Ajout à une démo HTML guidée :** le mot n'apparaît pas. Titre « Vérifier les étapes », bouton « Ajouter n étapes ».
+- **Destination Sandbox :** « Vérifier les pages », « Ajouter n pages ».
+- **Carte de fin :** icône `circle-check` en `--fd-color-success`.
