@@ -10,7 +10,7 @@
  *  - le nom accessible de la barre garde le mode (« Sandbox en cours »…), même quand son nom n'est plus affiché ;
  *  - « Terminer » et Pause restent visibles ; « Ajouter cette page » aussi en HTML et en Sandbox, à partir de
  *    600 px (en dessous, la barre ne garde que le point, « Autres pages », Pause et Terminer : pages liées B).
- * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 20 %
+ * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 25 %
  * (une machine à la police système plus large, comme le runner de la CI, ne doit rien faire chevaucher).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, faux flux d'onglet pour la vidéo).
  */
@@ -181,7 +181,7 @@ const measure = (page, must) =>
         await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:pause' }));
         await page.waitForTimeout(600);
       }
-      // Deux passes : police du poste, puis police très élargie (lettres espacées de 2,4 px, environ 20 % de
+      // Deux passes : police du poste, puis police très élargie (lettres espacées de 3 px, environ 25 % de
       // plus). Le repli est mesuré par script (fitBar) : la barre doit tenir quelle que soit la police.
       for (const font of ['normale', 'large']) {
         const tag = font === 'large' ? ' · police large' : '';
@@ -193,7 +193,7 @@ const measure = (page, must) =>
             if (!large) continue;
             const st = document.createElement('style');
             st.id = 'fd-e2e-large';
-            st.textContent = '.bar,.bar *{letter-spacing:2.4px!important}';
+            st.textContent = '.bar,.bar *{letter-spacing:3px!important}';
             root.append(st);
           }
         }, font === 'large');

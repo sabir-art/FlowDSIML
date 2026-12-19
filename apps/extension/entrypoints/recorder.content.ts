@@ -158,6 +158,27 @@ export default defineContentScript({
           })
           .catch(() => undefined),
     });
+    // Étape manquée : un clic annoncé à l'appui dont la capture n'est jamais arrivée (la page est partie avant).
+    // Vérifié 1,2 s après l'arrivée sur la page : une capture encore en cours a le temps de finir.
+    const MISSED_CHECK_MS = 1200;
+    window.setTimeout(() => {
+      void browser.runtime
+        .sendMessage({ type: 'fd:status' })
+        .then((st: unknown) => {
+          const missed = (st as { missed?: { id: string; at: number } | null } | null)?.missed;
+          if (!missed || Date.now() - missed.at < MISSED_CHECK_MS) return;
+          say(`${s.missedTitle}. ${s.missedSub}`);
+          card.info({
+            title: s.missedTitle,
+            sub: s.missedSub,
+            button: s.noticeOk,
+            onButton: () => undefined,
+            ms: 8000,
+          });
+          return browser.runtime.sendMessage({ type: 'fd:click-missed-seen' });
+        })
+        .catch(() => undefined);
+    }, MISSED_CHECK_MS);
     const seg = $<HTMLDivElement>('.seg');
     const redraw = $<HTMLButtonElement>('.redraw');
     const keptEl = $<HTMLDivElement>('.kept.el');
@@ -459,8 +480,12 @@ export default defineContentScript({
       if (target?.closest('[data-fd-ui]')) return;
       last = now;
       const el = pick(target);
+      // Annoncé tout de suite : si la page part avant la capture, l'étape ne se perd pas en silence
+      const intent = crypto.randomUUID();
+      void browser.runtime.sendMessage({ type: 'fd:click-intent', id: intent }).catch(() => undefined);
       const payload: ClickPayload = {
         type: 'fd:click',
+        intent,
         click: { x: ev.clientX, y: ev.clientY },
         element: el ? rect(el) : null,
         label: el
