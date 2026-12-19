@@ -451,25 +451,21 @@
   overflow: hidden;
   margin-right: 4px;
 }
-/* 8 px du compteur à la région « Synthèse », 12 px de la région à « Régénérer la voix » */
 :root .mk .ed-tool .vo-panel .vo-count {
   margin-bottom: 0;
 }
 :root .mk .ed-tool .vo-demo .vo-row + .vo-row {
   margin-top: 8px;
 }
-:root .mk .ed-tool .vo-panel:has(> .insp-region) {
-  row-gap: 0;
-}
-:root .mk .ed-tool .insp-region .pv .vo-wave {
+:root .mk .ed-tool .vo-synth .pv .vo-wave {
   height: 20px;
 }
-:root .mk .ed-tool .insp-region .pv .vo-time {
+:root .mk .ed-tool .vo-synth .pv .vo-time {
   font-size: 12px;
   color: var(--fd-insp-meta);
   font-variant-numeric: tabular-nums;
 }
-:root .mk .ed-tool .insp-region .pv .vo-pv-wait {
+:root .mk .ed-tool .vo-synth .pv .vo-pv-wait {
   animation: fd-wait var(--fd-motion-duration-pulse) ease-in-out infinite;
 }
 /* r092 : Télécharger et Retirer la voix dans l'en-tête de la carte, icônes de 32 px à droite */
@@ -522,4 +518,54 @@
 :root .mk .ed-tool .vo-aud--rec > .vo-play {
   width: 40px;
   height: 40px;
+}
+
+/* ===== r098 (retours du propriétaire du 19/12) : ordre de l'onglet IA ===== */
+/* Voix en place en tête, sous le titre « Voix off » : pas de filet ; Source devient une section, filet au-dessus */
+:root .mk .ed-tool .voice-sec > .vo-card-sec:has(+ .vo-src-label) {
+  margin-top: 0;
+  padding-top: 0;
+  box-shadow: none;
+}
+:root .mk .ed-tool .voice-sec > .vo-card-sec + .vo-src-label {
+  height: auto;
+  margin: 12px -16px 8px;
+  padding: 12px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-insp-sep);
+}
+/* « Synthèse » : une section du panneau, sans cadre ; titre 13 px 600, 10 px au-dessus du contenu */
+.vo-synth {
+  --fd-insp-label-w: 76px;
+  display: flex;
+  flex-direction: column;
+}
+.vo-synth__title {
+  margin: 0 0 10px;
+  font: 600 13px var(--fd-font-sans);
+  color: var(--fd-color-text);
+}
+/* 8 px entre la voix et l'aperçu */
+:root .mk .ed-tool .vo-synth > :not(.vo-synth__title) + * {
+  margin-top: 8px;
+}
+/* « Texte lu » : section sous la Synthèse, filet pleine largeur puis 14 px */
+:root .mk .ed-tool .vo-synth + .vo-read {
+  margin: 2px -16px 0;
+  padding: 14px 16px 0;
+  box-shadow: inset 0 1px 0 var(--fd-color-border);
+}
+/* Ligne Aperçu de la Synthèse (L62, 02/12), déplacée avec la section : l'onde s'étire jusqu'à la durée, sans passer dessous */
+:root .mk .ed-tool .vo-synth .pv {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Préparation de l'aperçu : l'onde bat en opacité (MOTION-01), seul signe de chargement, gardé en mouvement réduit */
+:root .mk .ed-tool .vo-synth .pv > span:has(> .vo-wave) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
 }

@@ -78,19 +78,6 @@
   font-weight: 650;
   color: var(--fd-insp-meta);
 }
-:root .mk .ed-tool .vo-panel .vo-count + .insp-region,
-:root .mk .ed-tool .vo-panel .field + .insp-region {
-  margin-top: 8px;
-}
-:root .mk .ed-tool .vo-panel .insp-region + * {
-  margin-top: 12px;
-}
-:root .mk .ed-tool .vo-panel > .insp-region {
-  margin-top: 8px;
-}
-:root .mk .ed-tool .vo-panel > .insp-region + * {
-  margin-top: 12px;
-}
 
 /* Position et taille : 2 × 2. Le champ couvre toute la case (fond, focus FIELD-01) ; la lettre et l'unité sont
    posées dessus, sans recevoir le clic (la lettre est le libellé : un clic dessus focalise le champ) */

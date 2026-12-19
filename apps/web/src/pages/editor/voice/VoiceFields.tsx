@@ -389,6 +389,8 @@ export function VoiceFields({
       {has && !choosing && fullCard}
       {choosing && (
         <>
+          {/* r098 : la voix en place d'abord (c'est l'état actuel), au-dessus de Source, dans les trois onglets */}
+          {has && <div className="vo-card-sec">{tab === placed ? fullCard : miniCard}</div>}
           <VoiceSourceTabs
             stepId={step.id}
             tab={tab}
@@ -397,8 +399,6 @@ export function VoiceFields({
             disabled={!!rec || busy}
             onSelect={setSource}
           />
-          {/* Planche v1.1 : la voix en place a sa propre section, sous un filet */}
-          {has && <div className="vo-card-sec">{tab === placed ? fullCard : miniCard}</div>}
           <div id="vo-panel" role="tabpanel" aria-labelledby={`vo-tab-${tab}`} className="vo-panel">
             {tab === 'generate' && aiVoice}
             {tab === 'record' && (
