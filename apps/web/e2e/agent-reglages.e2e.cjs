@@ -42,7 +42,7 @@ function script(body, _n, state) {
   if (last.content.some((b) => b.type === 'tool_result')) return endTurn('C’est fait.');
   const text = (last.content.find((b) => b.type === 'text') || {}).text || '';
   // A3d, set_theme étendu (§3.4) : contraste corrigé, puis police, boutons, fond, cadre et logo
-  // A3d, set_player_settings (§3.5) : lecture automatique, langue du lecteur, checklist
+  // A3d, set_player_settings (§3.5) : lecture automatique et checklist (plus de langue depuis r105, D23)
   if (/lecture automatique/i.test(text))
     return toolTurn(body, {
       id: 'tu_ps',
@@ -50,7 +50,6 @@ function script(body, _n, state) {
       input: {
         autoplay: true,
         autoplaySeconds: 5,
-        language: 'en',
         checklist: true,
         checklistPosition: 'left',
       },
@@ -320,32 +319,29 @@ const stateOf = () => {
     `police importée : « Georgia → Marque », sans extension (« ${fmText} »)`,
   );
 
-  await ask('Active la lecture automatique à 5 s, langue anglaise et checklist à gauche');
+  await ask('Active la lecture automatique à 5 s et la checklist à gauche');
   const st = demo().settings;
   const psText = plain(await details());
   ok(
     st.autoplay?.enabled === true &&
       st.autoplay?.delayMs === 5000 &&
-      st.locale === 'en' &&
       st.checklist?.enabled === true &&
       st.checklist?.position === 'left',
-    `réglages du lecteur appliqués (${JSON.stringify({ a: st.autoplay, l: st.locale, c: st.checklist })})`,
+    `réglages du lecteur appliqués (${JSON.stringify({ a: st.autoplay, c: st.checklist })})`,
   );
   ok(
     [
       'Lecture automatique',
       'non',
       '5 s par étape',
-      'Langue du lecteur',
-      'Français',
-      'Anglais',
       'Checklist',
       'Position de la checklist',
       'Droite',
       'Gauche',
     ].every((w) => psText.includes(w)) &&
+      !psText.includes('Langue') &&
       plain(await panel.locator('.ai-ag-act').last().innerText()).includes('Lecteur de la démo'),
-    `carte des réglages du lecteur : une ligne par réglage, en mots (« ${psText} »)`,
+    `carte des réglages du lecteur : une ligne par réglage, en mots, sans langue (« ${psText} »)`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lecteur${sfx}.png` });
 
@@ -354,7 +350,7 @@ const stateOf = () => {
   const sp = demo().settings.spotlight || {};
   const spText = plain(await details());
   ok(
-    sp.enabled === true && sp.size === 300 && sp.dim === 70 && demo().settings.locale === 'en',
+    sp.enabled === true && sp.size === 300 && sp.dim === 70 && demo().settings.checklist?.position === 'left',
     `projecteur allumé, halo 300 px, assombri à 70 % (${JSON.stringify(sp)})`,
   );
   ok(
