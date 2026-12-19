@@ -69,11 +69,20 @@ Recette : audio de synthèse fraîchement généré, puis rechargé ; en clair e
 
 ## r098 · Voix off : « Synthèse » devient une section
 
-La Synthèse sort de son cadre bordé. Elle devient une section du panneau, au même niveau que « Texte lu » et « Transcription » :
+La Synthèse sort de son cadre bordé et devient une section du panneau, au même niveau que « Texte lu » et « Transcription » :
 - un filet de 1 px `--fd-color-border` au-dessus, puis 14 px de marge ;
-- le titre « Synthèse » en 13 px, graisse 600, `--fd-color-text`, 10 px au-dessus du contenu ;
-- dessous, directement dans le panneau : le choix de la voix, la vitesse, puis « Générer · environ 6 s » ;
-- l'ordre des sections : Voix en place (s'il y en a une), Source, Synthèse (onglet IA), Texte lu, Transcription, Lecteur.
+- le titre en 13 px, graisse 600, `--fd-color-text`, 10 px au-dessus du contenu.
+
+**Ordre de l'onglet IA** (réglé avec le dev le 19/12) :
+1. **Voix en place**, s'il y en a une, en tête dans les trois onglets (IA, Micro, Fichier) : c'est l'état actuel, on le voit d'abord ;
+2. **Source** (IA, Micro, Fichier) ;
+3. **Synthèse** : Voix, puis Aperçu (L62 §1.4) ;
+4. **Texte lu**, puis juste dessous le bouton « Générer · environ 6 s » (il lit ce texte), puis la note « La voix en place n’est pas touchée… » ;
+5. **Transcription** ;
+6. **Lecteur**.
+
+- Pas de champ « Vitesse » dans ce lot : la planche le montrait, mais l'onglet ne l'a pas aujourd'hui.
+- La carte complète « Voix en place » est bordée, sur `surface-sunken`, avec les coins arrondis, comme la ligne réduite (r099). La bande pleine largeur de r092 est abandonnée.
 
 ## r099 · « Voix en place » : le fond remplit le cadre
 
