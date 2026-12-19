@@ -300,20 +300,17 @@ export function IntegrationsPage() {
             </section>
           ))
         )}
-        {/* §1.1 : une ligne de texte, sans encadré, à 24 px de la dernière carte (maquette) */}
-        <p className="int-need" data-gap-exempt="">
-          {t('integrations.needOther')}{' '}
-          {ask ? (
+        {/* §1.1 : une ligne de texte, sans encadré, à 24 px de la dernière carte (maquette).
+            Recette r113 : sans lien du support, rien n'est affiché (la ligne s'adressait à l'administrateur) */}
+        {ask && (
+          <p className="int-need" data-gap-exempt="">
+            {t('integrations.needOther')}{' '}
             <a href={ask} target={ask.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">
               {t('integrations.askIt')}
             </a>
-          ) : (
-            <Link to="/settings/workspace" state={{ focus: 'ws-help' }}>
-              {t('integrations.setSupport')}
-            </Link>
-          )}
-          .
-        </p>
+            .
+          </p>
+        )}
       </div>
       {adding && ws && (
         <WebhookForm

@@ -5512,8 +5512,7 @@
       "crm": "Reliez vos démos au suivi de vos usagers."
     },
     "needOther": "Besoin d’une autre connexion ?",
-    "askIt": "Contactez le support",
-    "setSupport": "Renseigner le lien du support",
+    "askIt": "Écrivez-nous",
     "requestSubject": "Demande de connexion",
     "emailingWhy": "En attendant, un webhook peut alimenter ces outils.",
     "useWebhook": "Utiliser un webhook",
