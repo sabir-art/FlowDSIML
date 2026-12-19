@@ -10,6 +10,14 @@
 .ai-as-msg .ai-ag-reply p {
   margin: 0;
 }
+/* r096 : la réponse de l'assistant n'a plus de bulle (ni fond, ni filet, ni marge de bulle) : texte sur le panneau.
+   La classe est doublée pour passer devant la bulle commune (panneaux.css), à sélecteur égal. */
+:root .mk .ed-tool .ai-as-msg.is-assistant > .ai-ag-reply.ai-ag-reply {
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
 /* Refus en Lecture seule (refus et erreurs §2) : le texte proposé, en citation */
 .ai-ag-quote {
   font-style: italic;
@@ -120,9 +128,8 @@
 .ai-ag-modepill {
   justify-self: start;
   margin: 0;
-  padding: 2px 8px;
-  border-radius: var(--fd-radius-tag);
-  background: var(--fd-color-surface-sunken);
+  /* r096 : texte atténué sur le fond du panneau, sans bande grise */
+  padding: 2px 0;
   font-size: 12px;
   color: var(--fd-color-text-muted);
 }
