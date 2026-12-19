@@ -98,3 +98,27 @@ Je n'ai pas lancé `micro-autorisation` : le dev annonce 36 ok.
 **Décision sur la question du dev.** L'extension connaît l'adresse de l'onglet avant de démarrer. Donc :
 - **adresse interdite connue d'avance** (`chrome://`, `edge://`, `about:`, `view-source:`, la boutique d'extensions, le lecteur PDF de Chrome) : on ne tente pas la capture. Le bandeau dit « **Cette page ne peut pas être capturée** · Ouvrez la page à capturer. », comme aujourd'hui pour ces erreurs ;
 - **refus inattendu sur une page normale** : on garde errStart, « La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez. ». Recharger règle la plupart des cas, et c'est le seul conseil utile qu'on puisse donner.
+
+## Lot 12 (f832b442, contient le lot 11)
+
+J'ai lancé moi-même :
+- `guided` : **19 ok** ;
+- `ajout-popup` : **3 ok** ;
+- `clic-navigation` : **8 ok** ;
+- `barre-etroite` : **274 ok** ;
+- `a11y` : **56 ok**.
+
+Aucun échec. Planche : `lot12-guidage-ajout.png`.
+
+**Verdict : OK.**
+
+- **P3 du lot 10 : levé.** La puce dit « 1 / 2 · Se connecter », compteur d'abord. Le nom accessible et l'infobulle disent « Étape à capturer : Se connecter (1 / 2) ». La puce va jusqu'à 280 px quand la place le permet.
+- **D. Fin de la capture guidée : conforme.**
+  - La carte « Toutes les étapes sont capturées » s'affiche, avec « Terminer » et « Continuer ». Elle reste jusqu'à un bouton ou la prochaine étape, et sa phrase n'est jamais coupée. Dans la vérification, la pastille « Nouvelle étape » marque les captures en trop.
+  - **Décision sur l'icône : `circle-check` en `--fd-color-success`**, sur la tuile. C'est une réussite. L'icône de clic reste pour les cartes d'information neutres, et `circle-alert` pour les ratés.
+- **E. « Ajouter à une démo » depuis le popup : conforme.** On voit « Destination : ajout à « Créer une facture », à la fin » et le bouton « Flouter et ajouter n étapes ».
+- **Écran de vérification HTML** (signalé par le dev), décision :
+  - démo HTML guidée visée : même ligne « **Destination : ajout à « … », à la fin** » et bouton « **Ajouter n étapes** » ;
+  - Sandbox visé : « **Destination : pages ajoutées au Sandbox « … »** » et bouton « **Ajouter n pages** ».
+
+  Le bouton ne dit plus « Envoyer » quand il s'agit d'un ajout.
