@@ -52,6 +52,7 @@ Les valeurs : en sombre, `#090A0F` (r086) ; en clair, `#FFFFFF`.
 - Aucune bande intérieure n'a un autre fond. La ligne « Mode : … » perd son fond `surface-sunken` : elle devient du texte atténué sur le fond du panneau.
 - Les zones se séparent par des filets de 1 px `--fd-color-border`, jamais par un changement de fond.
 - Les cartes d'action gardent seulement leur bordure, sans fond propre : elles héritent du panneau. Les bulles de la personne gardent `primary-soft`.
+- La réponse de l'assistant (`.ai-ag-reply`) n'a plus de bulle : ni fond `surface-sunken`, ni filet. Le texte est posé sur le panneau, aligné à gauche. Le cartouche « Généré par IA · … » reste en dessous (décision du 19/12, question du dev).
 - Le mode agrandi suit la même règle, y compris sa barre du haut.
 
 **Mesure du 19/12** (claude/dev-mvp, panneau ouvert dans l'éditeur) : en-tête, ligne de contexte, conversation et composeur sont déjà tous en rgb(9, 10, 15) en sombre et en blanc en clair. Seule la ligne « Mode » a encore un fond gris. Si le propriétaire voit encore un écart après ce correctif, il faut sa version (adresse et date) pour le reproduire.
