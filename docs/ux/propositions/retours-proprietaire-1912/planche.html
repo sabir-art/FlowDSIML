@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Retours du 19/12</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Jetons de l'app (packages/ui/src/tokens.css), clair et sombre. Données fictives. */
+.t-light{--bg:#eef2f6;--surface:#ffffff;--sunken:#f6f8fa;--hover:#f1f4f8;--border:#e2e8ef;--field:#8a94a2;--text:#080808;--muted:#4f5966;--primary:#a3195b;--on-primary:#fff;--primary-soft:#fbf0f5;--focus:#a3195b;--warn:#855104;--warn-soft:#fff6e8;--danger:#c42b1c;--assistant:#ffffff;--open:#f1f4f8;}
+.t-dark{--bg:#0b0d10;--surface:#15191f;--sunken:#0f1216;--hover:#222831;--border:#272e37;--field:#5e6978;--text:#f3f5f8;--muted:#a9b3bf;--primary:#cf86a9;--on-primary:#080808;--primary-soft:#35101f;--focus:#cf86a9;--warn:#f0b35a;--warn-soft:#2b2010;--danger:#f27b6f;--assistant:#090a0f;--open:#0f1216;}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;background:#d9dee5;color:#080808}
+h1{font-size:20px;margin:24px 24px 4px}
+.lead{margin:0 24px 16px;color:#4f5966;max-width:980px}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 24px 28px;border-radius:14px;overflow:hidden;border:1px solid #c9d1db}
+.sheet>section{padding:20px;background:var(--bg);color:var(--text)}
+.cap{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+.tag{display:inline-block;font:600 12px system-ui;padding:2px 8px;border-radius:999px;background:var(--primary);color:var(--on-primary);margin-right:6px}
+h2{font-size:15px;margin:0 0 4px;color:#080808;margin-left:24px}
+.row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0;max-width:340px}
+/* r095 carte de démo */
+.card{position:relative;width:220px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
+.card .cover{height:124px;background:linear-gradient(135deg,#dfe6ee,#f7f9fb);border-bottom:1px solid var(--border)}
+.card .body{padding:10px 12px}.card b{display:block;font-size:13px}.card span{font-size:12px;color:var(--muted)}
+.card.sel::after{content:"";position:absolute;inset:0;border:2px solid var(--focus);border-radius:inherit;pointer-events:none;z-index:1}
+.card.bug{box-shadow:inset 0 0 0 2px var(--focus)}
+.card.bug .cover{position:relative;z-index:0}
+/* panneau générique */
+.panel{width:340px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-bottom:1px solid var(--border);font-weight:600}
+.sec{padding:14px 16px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:0}
+.st{font:600 13px system-ui;margin:0 0 10px;display:flex;justify-content:space-between}
+.st small{font-weight:500;color:var(--muted)}
+.fld{display:flex;align-items:center;height:40px;padding:0 12px;border:1px solid var(--field);border-radius:10px;background:var(--surface);font-size:13px}
+.fld + .fld{margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--field);background:var(--surface);color:var(--text);font:600 13px system-ui}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.sm{height:32px;padding:0 12px;font-size:12.5px}
+.muted{color:var(--muted)}
+/* assistant */
+.asst{width:340px;background:var(--assistant);border:1px solid var(--border);border-radius:12px;overflow:hidden;color:var(--text)}
+.asst .ph{border-bottom:1px solid var(--border)}
+.asst .ctx{padding:10px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.asst .log{height:170px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.bub{align-self:flex-end;max-width:80%;padding:8px 12px;border-radius:12px;background:var(--primary-soft);font-size:12.5px}
+.acard{border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px}
+.mode{padding:6px 16px;font-size:12px;color:var(--muted)}
+.comp{margin:0 12px 12px;border:1px solid var(--field);border-radius:14px;height:72px;padding:10px 12px;font-size:13px;color:var(--muted)}
+/* voix */
+.mini{display:flex;align-items:center;gap:8px;height:44px;padding:0 8px 0 6px;border:1px solid var(--border);border-radius:12px;background:var(--sunken)}
+.mini.bug{background:transparent;padding:4px}
+.mini.bug>div{display:flex;align-items:center;gap:8px;flex:1;height:34px;border-radius:8px;background:var(--sunken);padding:0 6px}
+.play{width:28px;height:28px;border-radius:50%;background:var(--primary);flex:none}
+.wave{flex:1;height:20px;background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 6px);opacity:.6;border-radius:2px}
+.rec{display:flex;align-items:center;gap:10px;height:56px;padding:8px 16px 8px 8px;border:1px dashed var(--field);background:var(--sunken)}
+.rec.now{border-radius:12px}.rec.prop{border-radius:999px}
+.mic{width:40px;height:40px;border-radius:50%;background:var(--primary);flex:none}
+.dots{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 6px)}
+.frame{border:1px solid var(--border);border-radius:12px;padding:0 12px 12px}
+.frame .st{margin:0;padding-top:2px}
+/* réglages */
+.acc{border-top:1px solid var(--border)}
+.acc>div{display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 16px;font-weight:600;font-size:13px}
+.acc.open{background:var(--open)}
+.acc.open .in{display:block;height:auto;padding:0 16px 14px;font-weight:400}
+/* console */
+.nav{width:220px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px}
+.nav a{display:flex;height:36px;align-items:center;padding:0 10px;border-radius:8px;color:var(--text);font-size:13px;text-decoration:none}
+.nav a.on{background:var(--sunken);font-weight:600}
+.nav hr{border:0;border-top:1px solid var(--border);margin:8px 0}
+.sw{margin-left:auto;width:32px;height:18px;border-radius:999px;background:var(--field);position:relative}
+.sw.on{background:var(--primary)}.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff}.sw.on::after{left:16px}
+.modal{width:440px;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.mh{padding:16px 20px;border-bottom:1px solid var(--border)}.mh b{font-size:16px;display:block}
+.mb{padding:16px 20px}.lab{font:600 12.5px system-ui;margin:12px 0 6px;display:block}.lab:first-child{margin-top:0}
+.help{font-size:12px;color:var(--muted);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{height:28px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:var(--sunken);border:1px solid var(--border);font-size:12px}
+.mf{display:flex;justify-content:space-between;gap:8px;padding:12px 20px;border-top:1px solid var(--border);background:var(--sunken)}
+.alert{width:440px;border:1px solid var(--warn);background:var(--warn-soft);border-radius:12px;padding:12px 14px;font-size:13px}
+.alert b{color:var(--warn)}
+.prow{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border:1px dashed var(--field);border-radius:12px;width:440px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<h1>Retours du propriétaire du 19/12 · r095 à r104</h1>
+<p class="lead">Chaque bande montre le thème clair à gauche et le thème sombre à droite. « Aujourd'hui » reproduit le défaut décrit ; « Proposé » est la cible. Jetons de <code>packages/ui/src/tokens.css</code>, données fictives. Les détails sont dans <code>specs/retours-proprietaire-1912.md</code>.</p>
+
+<h2>r095 · Carte de démo sélectionnée : contour complet</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair</p><div class="row">
+    <div><div class="card bug"><div class="cover"></div><div class="body"><b>Démo CRM</b><span>Publiée</span></div></div><p class="note">Aujourd'hui : ombre intérieure masquée par la vignette en haut et à droite.</p></div>
+    <div><div class="card sel"><div class="cover"></div><div class="body"><b>Démo CRM</b><span>Publiée</span></div></div><p class="note">Proposé : contour de 2 px <code>focus</code> par-dessus la vignette, rayon 16 px.</p></div>
+  </div></section>
+  <section class="t-dark"><p class="cap">Sombre</p><div class="row">
+    <div><div class="card bug"><div class="cover"></div><div class="body"><b>Démo CRM</b><span>Publiée</span></div></div></div>
+    <div><div class="card sel"><div class="cover"></div><div class="body"><b>Démo CRM</b><span>Publiée</span></div></div></div>
+  </div></section>
+</div>
+
+<h2>r096 · Assistant : un seul fond, de l'en-tête au composeur</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair · tout en blanc</p>
+    <div class="asst"><div class="ph">Assistant<span class="muted" style="margin-left:auto;font-weight:500">Tout annuler</span></div><div class="ctx">Démo : Démo CRM · Étape 1<br>La conversation est effacée à la fermeture.</div><div class="log"><div class="bub">Floute l'adresse e-mail</div><div class="acard"><b>1 modification</b><br><span class="muted">Étape 1 · Zones floutées ajoutées</span></div></div><div class="mode">Mode : Appliquer et me laisser annuler</div><div class="comp">Posez une question sur cette démo…</div></div>
+  </section>
+  <section class="t-dark"><p class="cap">Sombre · tout en #090A0F</p>
+    <div class="asst"><div class="ph">Assistant<span class="muted" style="margin-left:auto;font-weight:500">Tout annuler</span></div><div class="ctx">Démo : Démo CRM · Étape 1<br>La conversation est effacée à la fermeture.</div><div class="log"><div class="bub">Floute l'adresse e-mail</div><div class="acard"><b>1 modification</b><br><span class="muted">Étape 1 · Zones floutées ajoutées</span></div></div><div class="mode">Mode : Appliquer et me laisser annuler</div><div class="comp">Posez une question sur cette démo…</div></div>
+  </section>
+</div>
+
+<h2>r098 · r099 · r100 · Voix off</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair · proposé</p><div class="row">
+    <div class="panel"><div class="ph">Voix off</div>
+      <div class="sec"><p class="st">Voix en place <small>Synthèse</small></p><div class="mini"><span class="play"></span><span class="wave"></span><small class="muted">0:04</small></div><p class="note">r099 : le fond remplit tout le cadre bordé.</p></div>
+      <div class="sec"><p class="st">Synthèse</p><div class="fld">Voix : Camille (féminine)</div><div class="fld">Vitesse : normale</div><div style="margin-top:10px"><span class="btn pri sm">Générer · environ 6 s</span></div><p class="note">r098 : une section, plus de cadre.</p></div>
+      <div class="sec"><p class="st">Texte lu</p><div class="fld">Créez une opportunité…</div></div>
+      <div class="sec"><p class="st">Micro</p><div class="rec prop"><span class="mic"></span><span class="dots"></span><small class="muted">0:00</small></div><p class="note">r100 : pilule, micro concentrique (8 px tout autour).</p></div>
+    </div>
+    <div><p class="cap">Aujourd'hui</p>
+      <div class="frame" style="width:300px;background:var(--surface)"><p class="st">Synthèse</p><div class="fld">Voix : Camille</div></div><p class="note">r098 : le titre colle au bord haut du cadre.</p>
+      <div style="width:300px;margin-top:14px" class="mini bug"><div><span class="play"></span><span class="wave"></span></div></div><p class="note">r099 : marge entre le contour et le fond.</p>
+      <div style="width:300px;margin-top:14px" class="rec now"><span class="mic"></span><span class="dots"></span><small class="muted">0:00</small></div><p class="note">r100 : bloc rectangulaire.</p>
+    </div></div>
+  </section>
+  <section class="t-dark"><p class="cap">Sombre · proposé</p>
+    <div class="panel"><div class="ph">Voix off</div>
+      <div class="sec"><p class="st">Voix en place <small>Synthèse</small></p><div class="mini"><span class="play"></span><span class="wave"></span><small class="muted">0:04</small></div></div>
+      <div class="sec"><p class="st">Synthèse</p><div class="fld">Voix : Camille (féminine)</div><div class="fld">Vitesse : normale</div><div style="margin-top:10px"><span class="btn pri sm">Générer · environ 6 s</span></div></div>
+      <div class="sec"><p class="st">Texte lu</p><div class="fld">Créez une opportunité…</div></div>
+      <div class="sec"><p class="st">Micro</p><div class="rec prop"><span class="mic"></span><span class="dots"></span><small class="muted">0:00</small></div></div>
+    </div>
+  </section>
+</div>
+
+<h2>r101 · Réglages de la démo : rubrique ouverte marquée</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair · ouverte en #F1F4F8</p><div class="panel">
+    <div class="acc"><div>Thème <span class="muted">›</span></div></div>
+    <div class="acc open"><div>Langue et étiquettes <span class="muted">⌄</span></div><div class="in"><div class="fld">Langue : Français</div></div></div>
+    <div class="acc"><div>Format des écrans <span class="muted">›</span></div></div>
+  </div></section>
+  <section class="t-dark"><p class="cap">Sombre · ouverte en #0F1216</p><div class="panel">
+    <div class="acc"><div>Thème <span class="muted">›</span></div></div>
+    <div class="acc open"><div>Langue et étiquettes <span class="muted">⌄</span></div><div class="in"><div class="fld">Langue : Français</div></div></div>
+    <div class="acc"><div>Format des écrans <span class="muted">›</span></div></div>
+  </div></section>
+</div>
+
+<h2>r102 · Console : interrupteur « Thème sombre »</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair</p><div class="nav"><a class="on" href="#">Modèles IA</a><a href="#">Journal IA</a><a href="#">Espaces</a><hr><a href="#">Thème sombre <span class="sw"></span></a></div><p class="note">Même composant que la barre latérale de l'app (<code>NavThemeSwitch</code>), dernière entrée du menu.</p></section>
+  <section class="t-dark"><p class="cap">Sombre</p><div class="nav"><a class="on" href="#">Modèles IA</a><a href="#">Journal IA</a><a href="#">Espaces</a><hr><a href="#">Thème sombre <span class="sw on"></span></a></div></section>
+</div>
+
+<h2>r103 · r104 · Modèles IA : fournisseur compatible, règle orpheline</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair</p>
+    <div class="prow"><b style="color:var(--text)">+</b> Ajouter un fournisseur compatible <span style="margin-left:auto">API compatible OpenAI</span></div>
+    <div style="height:14px"></div>
+    <div class="modal"><div class="mh"><b>Ajouter un fournisseur compatible</b><span class="muted" style="font-size:12.5px">Toute API qui suit le format OpenAI (chat/completions).</span></div>
+      <div class="mb"><span class="lab">Nom affiché</span><div class="fld">Mistral</div>
+        <span class="lab">Adresse de l'API</span><div class="fld">https://api.example.com/v1</div><div class="help">En https. Les adresses internes sont refusées.</div>
+        <span class="lab">Clé d'API</span><div class="fld">••••••••••••••••</div><div class="help">Gardée côté serveur. Elle ne sera plus affichée.</div>
+        <span class="lab">Modèles</span><div class="chips"><span class="chip">mistral-large ×</span><span class="chip">mistral-small ×</span><span class="btn sm">Charger la liste</span></div></div>
+      <div class="mf"><span class="btn sm">Tester la connexion</span><span><span class="btn sm">Annuler</span> <span class="btn sm pri">Ajouter</span></span></div></div>
+  </section>
+  <section class="t-dark"><p class="cap">Sombre</p>
+    <div class="alert"><b>Une règle d'Auto vise un modèle qui n'est plus proposé.</b><br>La règle « Rapide » visait « modèle-retiré ». En attendant, Auto utilise le modèle par défaut.<div style="display:flex;gap:8px;margin-top:10px"><div class="fld" style="flex:1;height:32px">Remplacer par : choisir…</div><span class="btn sm pri">Remplacer</span><span class="btn sm">Voir la règle</span></div></div>
+    <div style="height:14px"></div>
+    <div class="modal"><div class="mh"><b>Ajouter un fournisseur compatible</b><span class="muted" style="font-size:12.5px">Toute API qui suit le format OpenAI (chat/completions).</span></div>
+      <div class="mb"><span class="lab">Nom affiché</span><div class="fld">Mistral</div><span class="lab">Adresse de l'API</span><div class="fld">https://api.example.com/v1</div><span class="lab">Clé d'API</span><div class="fld">••••••••••••••••</div></div>
+      <div class="mf"><span class="btn sm">Tester la connexion</span><span><span class="btn sm">Annuler</span> <span class="btn sm pri">Ajouter</span></span></div></div>
+  </section>
+</div>
+</body>
+</html>

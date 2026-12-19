@@ -1,0 +1,146 @@
+# Retours du propriétaire du 19/12 : r094 à r104
+
+Source : les captures du propriétaire, décrites par le chef (elles ne vont pas dans le dépôt). Le suivi est dans la page de conformité, lignes r094 à r104.
+Planche : `propositions/retours-proprietaire-1912/planche.png` (clair à gauche, sombre à droite). Code relu : `claude/dev-mvp` à 132ae83e.
+
+Ordre conseillé pour le dev : r095, r096, r099, r100, r098, r101, r102 (corrections de style courtes), puis r094 et r097 (bugs), puis r104, puis r103 (le plus gros).
+
+## r094 · Notifications sous les « ⋯ » des cartes (bug, dev)
+
+**Attendu.** Le panneau des notifications est rendu en portail, au niveau des popovers (`--fd-z-popover`). Rien de la page ne passe par-dessus : ni les « ⋯ », ni les badges, ni les cases des cartes.
+
+Recette :
+- panneau ouvert au-dessus de la grille des démos ;
+- aucun « ⋯ » visible à travers, ni sur la ligne « Notifications des 30 derniers jours », ni sur « Préférences » ;
+- à 1440 et 390 px, en clair et en sombre.
+
+## r095 · Carte de démo sélectionnée : contour complet
+
+**Cause.** L'état est dessiné par `box-shadow: inset 0 0 0 2px var(--fd-color-focus)` sur `.demo-card` (`pages/demos/liste.css`, `.demo-card:focus-within`). La vignette, enfant opaque, recouvre cette ombre intérieure en haut et sur les côtés. Il ne reste que la gauche et le bas.
+
+**Correction.** Le contour passe sur un pseudo-élément, au-dessus de la vignette :
+
+```css
+.demo-card { position: relative; }
+.demo-card:focus-within::after,
+.demo-card[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--fd-color-focus);   /* clair #A3195B, sombre #CF86A9 */
+  border-radius: inherit;                    /* var(--fd-radius-surface) = 16 px */
+  pointer-events: none;
+  z-index: 1;
+}
+```
+
+- **Épaisseur** 2 px, **jeton** `--fd-color-focus`, **rayon** celui de la carte (`--fd-radius-surface`). Le contour est régulier sur les quatre côtés et suit les coins.
+- On retire l'ancienne ombre intérieure. Le survol garde `border-color: var(--fd-color-border-field)`.
+- La même règle s'applique à la ligne de démo en vue liste, s'il y a le même défaut.
+
+## r096 · Assistant : tout le bloc sur un seul fond
+
+**Règle.** Tout le panneau de l'Assistant a le même fond, `--fd-color-assistant-bg` :
+- l'en-tête « Assistant » ;
+- la ligne « Démo : … / La conversation est effacée à la fermeture. » ;
+- la conversation ;
+- la ligne « Mode : … » ;
+- la zone du composeur.
+
+Les valeurs : en sombre, `#090A0F` (r086) ; en clair, `#FFFFFF`.
+
+- Aucune bande intérieure n'a un autre fond. La ligne « Mode : … » perd son fond `surface-sunken` : elle devient du texte atténué sur le fond du panneau.
+- Les zones se séparent par des filets de 1 px `--fd-color-border`, jamais par un changement de fond.
+- Les cartes d'action gardent seulement leur bordure, sans fond propre : elles héritent du panneau. Les bulles de la personne gardent `primary-soft`.
+- Le mode agrandi suit la même règle, y compris sa barre du haut.
+
+**Mesure du 19/12** (claude/dev-mvp, panneau ouvert dans l'éditeur) : en-tête, ligne de contexte, conversation et composeur sont déjà tous en rgb(9, 10, 15) en sombre et en blanc en clair. Seule la ligne « Mode » a encore un fond gris. Si le propriétaire voit encore un écart après ce correctif, il faut sa version (adresse et date) pour le reproduire.
+
+## r097 · Voix off : barre grise au lieu de l'onde (bug, dev)
+
+**État attendu.**
+- Pendant le calcul de l'onde : 32 barres de hauteurs variées, en `--fd-color-text-subtle`, avec une pulsation douce (désactivée si `prefers-reduced-motion`).
+- Une fois le calcul fait : l'onde réelle, avec la partie déjà lue en `--fd-color-primary`.
+- Si l'onde ne peut pas être calculée : 32 barres basses et égales. La lecture marche toujours.
+- **Jamais** une barre grise pleine.
+
+Recette : audio de synthèse fraîchement généré, puis rechargé ; en clair et en sombre.
+
+## r098 · Voix off : « Synthèse » devient une section
+
+La Synthèse sort de son cadre bordé. Elle devient une section du panneau, au même niveau que « Texte lu » et « Transcription » :
+- un filet de 1 px `--fd-color-border` au-dessus, puis 14 px de marge ;
+- le titre « Synthèse » en 13 px, graisse 600, `--fd-color-text`, 10 px au-dessus du contenu ;
+- dessous, directement dans le panneau : le choix de la voix, la vitesse, puis « Générer · environ 6 s » ;
+- l'ordre des sections : Voix en place (s'il y en a une), Source, Synthèse (onglet IA), Texte lu, Transcription, Lecteur.
+
+## r099 · « Voix en place » : le fond remplit le cadre
+
+Le fond et le contour sont sur le **même élément** (`.vo-mini` et `.vo-card`), sans fond posé sur un enfant intérieur :
+
+```css
+.vo-mini, .vo-card {
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface-sunken);   /* clair #F6F8FA, sombre #0F1216 */
+}
+```
+
+Aucun enfant de ces blocs n'a de fond propre. Le bouton de lecture, l'onde et la durée se posent sur ce fond. On vérifie à 390 px qu'aucune marge n'apparaît entre le contour et le fond. La demande date de r092.
+
+## r100 · Enregistrement au micro : une pilule
+
+Le bloc d'enregistrement (micro rond, pointillés, durée) devient une pilule :
+- `border-radius: 999px` ;
+- hauteur 56 px ;
+- `padding: 8px 16px 8px 8px` : le micro rond de 40 px est concentrique, avec 8 px tout autour ;
+- le bord en pointillés `--fd-color-border-field` et le fond `--fd-color-surface-sunken` restent.
+
+Le même gabarit sert pendant l'enregistrement : bouton d'arrêt rond de 40 px, onde, durée et pause.
+
+## r101 · Réglages de la démo : rubrique ouverte marquée
+
+Une rubrique ouverte (en-tête et contenu) prend un fond plus marqué :
+- nouveau jeton `--fd-color-section-open` : clair `#F1F4F8`, sombre `#0F1216` ;
+- en sombre, c'est plus foncé que le panneau (`#15191F`) ; en clair, c'est plus gris que le panneau blanc ;
+- les filets entre rubriques restent ;
+- les champs posés dans la rubrique gardent leur fond `surface`, pour ressortir ;
+- une rubrique fermée garde le fond du panneau. Le survol d'un en-tête fermé reste `surface-hover`.
+
+## r102 · Console : interrupteur « Thème sombre »
+
+La console reçoit le même interrupteur que l'app : le composant `NavThemeSwitch` (`components/QuickTheme`), libellé « Thème sombre ». Il prend la **dernière entrée** du menu de la console, sous un filet, comme dans la barre latérale de l'app (BAS-01 §2).
+- Le choix est le même que dans l'app : même clé enregistrée, et le changement fait dans l'une se voit dans l'autre.
+- Le mode « Système » de Paramètres reste respecté : l'interrupteur force Clair ou Sombre, comme dans l'app.
+
+## r103 · Modèles IA : fournisseur « compatible OpenAI »
+
+**Dans la carte Fournisseurs**, sous la liste, une ligne en pointillés de 52 px : « + Ajouter un fournisseur compatible », avec « API compatible OpenAI » à droite. Elle ouvre une fenêtre MODAL-01 de 440 px.
+
+**La fenêtre.**
+- Titre : « Ajouter un fournisseur compatible ».
+- Sous-titre : « Toute API qui suit le format OpenAI (chat/completions). »
+- Champs :
+  1. **Nom affiché** (obligatoire, 40 caractères au plus). Il ne sert que dans la console.
+  2. **Adresse de l'API** (obligatoire). Exemple dans le champ : `https://api.example.com/v1`. Aide : « En https. Les adresses internes sont refusées. » Le serveur refuse ce qui n'est pas en https, les IP privées, `localhost` et les noms internes.
+  3. **Clé d'API** (obligatoire), dans le champ mot de passe commun. Aide : « Gardée côté serveur. Elle ne sera plus affichée. » Elle n'est jamais renvoyée au navigateur. Ensuite, la ligne du fournisseur montre seulement « Clé enregistrée » et « Remplacer la clé ».
+  4. **Modèles** : des puces, avec « Charger la liste » (appel de `/models` côté serveur) ou une saisie manuelle (Entrée ajoute une puce). Il faut au moins un modèle.
+- Pied :
+  - à gauche, « Tester la connexion ». Il fait un appel minimal côté serveur, puis affiche « Connexion réussie · 12 modèles trouvés », ou l'erreur en mots (« Clé refusée par le fournisseur », « Adresse injoignable ») ;
+  - à droite, « Annuler » et « Ajouter ». « Ajouter » reste désactivé tant qu'un champ obligatoire manque.
+- Une fois ajoutés, les modèles du fournisseur apparaissent dans les choix des fonctions et des règles d'Auto, comme les autres.
+- Côté client, on ne montre que le nom du modèle (règle produit).
+- Aucun code n'est propre à un fournisseur. La console ne donne pas de liste de fournisseurs pré-remplie.
+
+## r104 · Alerte « règle d'Auto vers un modèle retiré »
+
+L'alerte (encart attention, `triangle-alert`) dit ce qui se passe et propose de résoudre sur place :
+- titre : « Une règle d’Auto vise un modèle qui n’est plus proposé. » ;
+- corps : « La règle « Rapide » visait « {modèle} ». En attendant, Auto utilise {modèle de repli}. » Le repli réel est toujours nommé ;
+- actions, dans l'encart : un menu « Remplacer par… », qui liste les modèles proposés, puis le bouton « Remplacer », qui l'applique tout de suite avec un toast « Règle « Rapide » mise à jour » ; et un bouton « Voir la règle », qui fait défiler jusqu'à la ligne et la met en évidence 2 s ;
+- avec plusieurs règles orphelines : « 2 règles d’Auto visent un modèle qui n’est plus proposé », et une ligne avec menu par règle ;
+- l'alerte disparaît dès qu'aucune règle n'est orpheline.
+
+## Recette prévue
+
+Chaque point est vu à 1440 et 390 px, en clair et en sombre, sur des données fictives. Pour r103, on n'utilise que de fausses clés, avec le faux Supabase et une adresse `api.example.com`.
