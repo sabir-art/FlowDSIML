@@ -49,6 +49,8 @@ function isOwn(raw: string): boolean {
 export function errorText(raw: string, moment: ErrorMoment): ErrorText {
   const msg = raw.trim();
   if (isOwn(msg)) return { text: msg };
+  // Le texte technique n'est jamais affiché : il reste dans la console, pour le diagnostic
+  console.debug('[TutoClick] erreur technique :', msg);
   for (const r of RULES) if (r.re.test(msg)) return r.to();
   return { text: FALLBACK[moment]() };
 }

@@ -86,9 +86,9 @@ export const fr = {
   errSession: 'Votre session a expiré. Reconnectez-vous.',
   errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
   errEmailUnconfirmed:
-    'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le message de confirmation reçu.',
+    'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien de l’e-mail de confirmation, puis reconnectez-vous.',
   errLogin: 'La connexion a échoué. Réessayez dans un instant.',
-  errLoad: 'Vos espaces n’ont pas pu être chargés. Fermez cette fenêtre, puis rouvrez-la.',
+  errLoad: 'Vos espaces n’ont pas pu être chargés. Fermez l’extension, puis rouvrez-la.',
   errStart: 'La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez.',
   errCapture: 'La dernière étape n’a pas été capturée. Refaites le clic.',
   retry: 'Réessayer',
@@ -392,6 +392,8 @@ export const fr = {
   barPages_other: '{{n}} pages',
   barPaused: 'En pause',
   barPausedNote: 'Vos clics ne sont pas capturés',
+  // Fenêtre de moins de 650 px : version courte, écrite en entier (jamais de phrase d'état coupée)
+  barPausedShort: 'Clics non capturés',
   barHtmlNote: 'Chaque clic devient une étape',
   barSandboxNote: 'Chaque page visitée est ajoutée',
   barAddPage: 'Ajouter cette page',

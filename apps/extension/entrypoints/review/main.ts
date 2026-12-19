@@ -4,6 +4,7 @@ import { browser } from 'wxt/browser';
 import {
   Cake,
   Check,
+  CircleAlert,
   Crop,
   Images,
   Info,
@@ -126,7 +127,7 @@ async function boot() {
   $('confirm-yes').textContent = tr('cancelYes');
   $('state-text').textContent = tr('analyzing');
   createIcons({
-    icons: { Lock, Check, Send, Scan: ScanSearch, EyeOff, Images },
+    icons: { Lock, Check, CircleAlert, Send, Scan: ScanSearch, EyeOff, Images },
     attrs: { width: 16, height: 16, 'aria-hidden': 'true' },
   });
 
@@ -626,7 +627,7 @@ $('send').addEventListener('click', async () => {
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
     // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
     const said = errorText((err as Error).message ?? String(err), 'send');
-    $('error').textContent = target.addTo
+    $('error-text').textContent = target.addTo
       ? strings.addGone
       : [said.title, said.text].filter(Boolean).join('. ');
     send.disabled = false;

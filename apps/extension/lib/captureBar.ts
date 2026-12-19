@@ -43,8 +43,11 @@ export const BAR_CSS = `
   .bar .pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
     background:var(--fdb-pill);font-variant-numeric:tabular-nums}
   .bar .note{color:var(--fdb-muted)}
-  /* Fenêtre étroite : la phrase de pause se coupe, Pause et Terminer restent dans la barre */
-  .bar .pz{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* Phrase de pause : entière à partir de 650 px, en version courte de 560 à 649 px. Jamais coupée par « … » */
+  .bar .pz .pz-s{display:none}
+  @media (max-width:649px){.bar .pz .pz-l{display:none} .bar .pz .pz-s{display:inline}}
+  /* Sous 560 px, la place manque : la phrase est masquée, « En pause » et le point orange disent l'état */
+  @media (max-width:559px){.bar .pz{display:none}}
   /* Une seule puce à la fois, coupée au-delà de 200 px (recette l60-lot-d) */
   .bar .chip{max-width:200px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
   .bar .sep{width:1px;height:24px;background:var(--fdb-line)}
@@ -75,7 +78,8 @@ export function barMarkup(o: { label: string; name: string; middle: string }): s
       <span class="st"><span class="dot" aria-hidden="true"></span><span class="nm">${o.name}</span
         ><span class="pill"></span></span>
       <span class="mid">${o.middle}</span>
-      <span class="note pz" hidden>${s.barPausedNote}</span>
+      <span class="note pz" hidden><span class="pz-l">${s.barPausedNote}</span
+        ><span class="pz-s">${s.barPausedShort}</span></span>
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="ico pause" title="${s.shortcutPause}"></button>
       <button type="button" class="fin" title="${s.shortcutStop}"></button>

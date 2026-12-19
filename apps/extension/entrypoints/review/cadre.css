@@ -111,6 +111,16 @@ dialog::backdrop {
   background: var(--fd-color-danger-soft);
   color: var(--fd-color-danger);
 }
+/* Icône circle-alert devant le texte : l'erreur ne repose pas sur la couleur seule */
+.rv-alert--error:not([hidden]) {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.rv-alert--error > svg {
+  flex: none;
+  margin-top: 1px;
+}
 .rv-thumb {
   position: relative;
   display: grid;
@@ -356,6 +366,8 @@ dialog::backdrop {
   .rv-head {
     flex-wrap: wrap;
     row-gap: 8px;
+    /* Logo aligné sur le haut du titre, pas centré sur le bloc */
+    align-items: flex-start;
   }
   .rv-head__text {
     flex-basis: calc(100% - 46px);
@@ -465,6 +477,21 @@ dialog::backdrop {
   .rv-privacy {
     flex: 0 0 100%;
     align-items: flex-start;
+  }
+}
+/* Sous 420 px : les deux boutons s'empilent en pleine largeur, le bouton principal d'abord, sur une ligne */
+@media (max-width: 419px) {
+  .rv-foot .btn {
+    flex: 0 0 100%;
+  }
+  .rv-foot .btn-primary {
+    order: 1;
+  }
+  .rv-foot #cancel {
+    order: 2;
+  }
+  .rv {
+    padding-bottom: 216px;
   }
 }
 .btn {

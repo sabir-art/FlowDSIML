@@ -1,10 +1,12 @@
 /**
  * Barres de capture en fenêtre étroite (captures d'écran, HTML, Sandbox, vidéo), contre le faux Supabase.
- * À 1 280, 900, 640, 600 et 500 px de large (500 px : largeur minimale d'une fenêtre de Chrome), au repos puis
+ * À 1 280, 900, 660, 640, 600 et 500 px de large (500 px : largeur minimale d'une fenêtre de Chrome), au repos puis
  * en pause :
  *  - la barre tient dans la fenêtre ;
  *  - aucun contrôle visible ne dépasse de la barre ;
  *  - deux contrôles visibles ne se chevauchent jamais ;
+ *  - en pause, la phrase d'état n'est jamais coupée : « Vos clics ne sont pas capturés » à partir de 650 px,
+ *    « Clics non capturés » de 560 à 649 px (recette du lot 1), masquée en dessous ;
  *  - « Terminer » et Pause restent visibles ; « Ajouter cette page » aussi en HTML et en Sandbox, à partir de
  *    600 px (en dessous, la barre ne garde que le point, « Autres pages », Pause et Terminer : pages liées B).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, faux flux d'onglet pour la vidéo).
@@ -20,7 +22,7 @@ const ok = (c, l) => {
 };
 const SHOTS = process.env.SHOTS_DIR;
 const WS = '11111111-1111-1111-1111-111111111111';
-const WIDTHS = [1280, 900, 640, 600, 500];
+const WIDTHS = [1280, 900, 660, 640, 600, 500];
 const CASES = [
   { key: 'captures', start: { mode: 'clicks' }, must: ['.pause', '.fin'] },
   { key: 'html', start: { mode: 'html' }, kind: 'guided', must: ['.pause', '.fin', '.cap'] },
@@ -72,6 +74,13 @@ const measure = (page, must) =>
       inside: b.left >= 0 && b.right <= innerWidth,
       out,
       over,
+      // Phrase de pause : texte visible et coupure éventuelle (aucune phrase d'état coupée par « … »)
+      pause: (() => {
+        const pz = bar.querySelector('.pz');
+        if (!pz || !seen(pz)) return null;
+        const shown = [...pz.querySelectorAll('span')].filter(seen).map((e) => e.textContent.trim());
+        return { text: shown.join(' | '), cut: pz.scrollWidth > pz.clientWidth + 1 };
+      })(),
       gone: must.filter((q) => !bar.querySelector(q) || !seen(bar.querySelector(q))),
       named: must.every((q) => {
         const e = bar.querySelector(q);
@@ -148,6 +157,16 @@ const measure = (page, must) =>
         );
         const m = await measure(page, must);
         if (SHOTS) await page.screenshot({ path: `${SHOTS}/barre-${c.key}-${state}-${w}.png` });
+        // Sous 560 px, la phrase de pause est masquée (« En pause » et le point orange restent)
+        if (state === 'pause' && w < 560)
+          ok(m.pause === null, `${c.key} · pause · ${w} px : phrase d’état masquée, pas coupée`);
+        if (state === 'pause' && m.pause) {
+          const want = w >= 650 ? 'Vos clics ne sont pas capturés' : 'Clics non capturés';
+          ok(
+            m.pause.text === want && !m.pause.cut,
+            `${c.key} · pause · ${w} px : phrase d’état entière, « ${want} » (${JSON.stringify(m.pause)})`,
+          );
+        }
         ok(
           !m.missing && m.inside && !m.out.length && !m.over.length && !m.gone.length && m.named,
           `${c.key} · ${state} · ${w} px : barre dans la fenêtre, rien ne dépasse ni ne se chevauche, actions visibles et nommées (${JSON.stringify(m)})`,

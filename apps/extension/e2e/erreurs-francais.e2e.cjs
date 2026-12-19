@@ -10,7 +10,7 @@
  *     capturée », role=alert ;
  *  6. dernière erreur du service en anglais, lue à l'ouverture du popup : phrase française ;
  *  7. vérification des captures : le serveur refuse l'envoi (message en anglais) : « L'envoi a échoué.
- *     Réessayez. », role=alert, « Flouter et envoyer » redevient disponible, les captures restent.
+ *     Réessayez. », icône circle-alert, role=alert, « Flouter et envoyer » redevient disponible, les captures restent.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -78,7 +78,9 @@ const ENGLISH =
   await login();
   b = await banner();
   ok(
-    /adresse e-mail n’est pas encore confirmée/.test(b.text) && !ENGLISH.test(b.text),
+    b.text ===
+      'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien de l’e-mail de confirmation, puis reconnectez-vous.' &&
+      !ENGLISH.test(b.text),
     `adresse non confirmée : phrase française (${b.text})`,
   );
   if (SHOTS) await popup.screenshot({ path: `${SHOTS}/erreur-connexion.png` });
@@ -208,8 +210,10 @@ const ENGLISH =
       !ENGLISH.test(said) &&
       !/row-level|policy/i.test(said) &&
       (await review.locator('#error').getAttribute('role')) === 'alert' &&
+      // Icône circle-alert devant le texte : l'erreur ne repose pas sur la couleur seule
+      (await review.locator('#error > svg.lucide-circle-alert').isVisible()) &&
       (await review.locator('#send').isEnabled()),
-    `vérification des captures, envoi refusé : phrase française, bouton de nouveau disponible (${said})`,
+    `vérification des captures, envoi refusé : phrase française, icône circle-alert, bouton de nouveau disponible (${said})`,
   );
   if (SHOTS) await review.screenshot({ path: `${SHOTS}/erreur-envoi.png` });
   await ctx.close();

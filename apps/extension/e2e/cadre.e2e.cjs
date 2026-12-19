@@ -415,28 +415,51 @@ const WS = '11111111-1111-1111-1111-111111111111';
       (await seg(2).getByRole('radio', { name: 'Élément' }).count()) === 1,
     '390 px : icônes seules, nom accessible conservé',
   );
-  const foot = await review.evaluate(() => {
-    const r = (el) => el.getBoundingClientRect();
-    const f = document.querySelector('.rv-foot');
-    const [a, b] = [...f.querySelectorAll('.btn')].map(r);
-    const p = r(f.querySelector('.rv-privacy'));
-    const last = r(document.querySelector('#caps'));
-    window.scrollTo(0, document.documentElement.scrollHeight);
-    return {
-      bottom: Math.round(r(f).bottom),
-      width: Math.round(r(f).width),
-      vh: innerHeight,
-      above: p.bottom <= a.top + 1,
-      sameRow: Math.abs(a.top - b.top) <= 1,
-      half: Math.abs(a.width - b.width) <= 2,
-      // En bas de page, la dernière ligne de la section reste au-dessus du pied
-      clear: r(document.querySelector('#caps')).bottom <= r(f).top + 1,
-      capsH: Math.round(last.height),
-    };
-  });
+  // Pied : à 480 px, deux boutons à 50 % sur une ligne ; sous 420 px (recette du lot 6), empilés en pleine
+  // largeur, « Flouter et envoyer » d'abord et sur une seule ligne, puis « Annuler la capture »
+  const footAt = () =>
+    review.evaluate(() => {
+      const r = (el) => el.getBoundingClientRect();
+      const f = document.querySelector('.rv-foot');
+      const [cancel, send] = [r(f.querySelector('#cancel')), r(f.querySelector('#send'))];
+      const p = r(f.querySelector('.rv-privacy'));
+      const lh = parseFloat(getComputedStyle(f.querySelector('#send')).lineHeight) || 20;
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      return {
+        bottom: Math.round(r(f).bottom),
+        width: Math.round(r(f).width),
+        vh: innerHeight,
+        vw: innerWidth,
+        above: p.bottom <= Math.min(cancel.top, send.top) + 1,
+        sameRow: Math.abs(cancel.top - send.top) <= 1,
+        half: Math.abs(cancel.width - send.width) <= 2,
+        sendFirst: send.bottom <= cancel.top + 1,
+        full: Math.abs(send.width - cancel.width) <= 1 && send.width >= innerWidth - 34,
+        sendLines: Math.round(r(f.querySelector('#send-text')).height / lh),
+        // En bas de page, la dernière ligne de la section reste au-dessus du pied
+        clear: r(document.querySelector('#caps')).bottom <= r(f).top + 1,
+      };
+    });
+  await review.setViewportSize({ width: 480, height: 844 });
+  const foot480 = await footAt();
   ok(
-    foot.bottom === foot.vh && foot.width === 390 && foot.above && foot.sameRow && foot.half,
-    '390 px : pied fixé en bas sur toute la largeur, phrase au-dessus des deux boutons à 50 %',
+    foot480.bottom === foot480.vh &&
+      foot480.width === 480 &&
+      foot480.above &&
+      foot480.sameRow &&
+      foot480.half,
+    `480 px : pied fixé en bas sur toute la largeur, phrase au-dessus des deux boutons à 50 % (${JSON.stringify(foot480)})`,
+  );
+  await review.setViewportSize({ width: 390, height: 844 });
+  const foot = await footAt();
+  ok(
+    foot.bottom === foot.vh &&
+      foot.width === 390 &&
+      foot.above &&
+      foot.sendFirst &&
+      foot.full &&
+      foot.sendLines === 1,
+    `390 px : pied fixé en bas, phrase au-dessus, boutons empilés en pleine largeur, « Flouter et envoyer » d’abord sur une ligne (${JSON.stringify(foot)})`,
   );
   ok(foot.clear, '390 px : en bas de page, le pied ne recouvre pas la section « Captures »');
   // Haut de l'écran à 390 px : une colonne (titre sur toute la largeur, état dessous, captures puis image)
@@ -451,6 +474,8 @@ const WS = '11111111-1111-1111-1111-111111111111';
       ),
       badgeBelow: badge.top >= h1.bottom - 1,
       railAbove: rail.bottom <= stage.top + 1,
+      // Recette du lot 4 : logo aligné sur le haut du titre (4 px plus bas), pas centré sur le bloc
+      logoTop: Math.round(r('.rv-logo').top - h1.top),
       stageW: Math.round(stage.width),
       inside: [h1, badge, stage].every((b) => b.left >= 0 && b.right <= innerWidth + 1),
     };
@@ -460,9 +485,10 @@ const WS = '11111111-1111-1111-1111-111111111111';
       top390.titleLines <= 2 &&
       top390.badgeBelow &&
       top390.railAbove &&
+      top390.logoTop === 4 &&
       top390.stageW >= 300 &&
       top390.inside,
-    `390 px : titre sur 2 lignes au plus, état sous le titre, captures au-dessus de l’image (${JSON.stringify(top390)})`,
+    `390 px : titre sur 2 lignes au plus, logo aligné sur le haut du titre, état dessous, captures au-dessus de l’image (${JSON.stringify(top390)})`,
   );
   if (SHOTS) await review.screenshot({ path: `${SHOTS}/verification-haut-390.png` });
   await review.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
