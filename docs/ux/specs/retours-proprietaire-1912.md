@@ -176,7 +176,7 @@ Décision du propriétaire (D23, main 0b82428d) : pas de traduction, l'interface
 | 13 | Analytics › Segments (`analytics.adv.seg.f_lang`) | Critère « Langue » du visiteur | **Garder** | C'est la langue du navigateur du visiteur, une donnée d'audience, et pas une traduction. |
 | 14 | Voix off, sous-titres IA (`ai.captions.language`) | « Langue détectée : … » | **Garder** | C'est une information sur l'audio importé : elle signale un audio qui ne serait pas en français. |
 | 15 | Profil (`profile.uiLanguage`) et connexion (`auth.changeLanguage`) | « Langue de l’interface », « Changer de langue » | **Déjà cachés** (D22) | Aucune entrée visible ; à vérifier en recette. |
-| 16 | Lecteur et page publique (`apps/player`) | Aucun sélecteur de langue | **Rien à faire** | Le lecteur suit la langue de la démo, qui est le français. |
+| 16 | Lecteur (`apps/player/src/Player.tsx`, bouton `p-lang`, icône `globe`) | Bouton de la barre du lecteur qui bascule entre français et anglais | **Cacher** (corrigé le 19/12, constat r118 : je l'avais d'abord manqué) | C'est la seule entrée de langue vue par **tous les visiteurs**. Le lecteur reste en français. |
 | 17 | Extension (`apps/extension`) | Aucun réglage de langue | **Rien à faire** | Aucune entrée trouvée. |
 
 Règles :
@@ -184,4 +184,4 @@ Règles :
 - **Historique et cartes de l'agent.** Les libellés `translate_texts` déjà présents dans un historique restent lisibles (« 12 textes traduits en anglais ») : on ne réécrit pas le passé.
 - **Copies traduites déjà créées.** Elles restent des démos normales. On ne touche ni à leur contenu, ni à leur nom.
 
-Recette : à 1440 et 390 px, en clair et en sombre, aucune des entrées 1 à 10 et 12 n'est visible. Le texte de l'entrée 11 est corrigé. Les entrées 13 et 14 sont toujours là. Demander « traduis la démo en anglais » à l'agent donne le refus poli de l'entrée 3. Ordre : après r104 et avant r103.
+Recette : à 1440 et 390 px, en clair et en sombre, aucune des entrées 1 à 10, 12 et 16 n'est visible. Le texte de l'entrée 11 est corrigé. Les entrées 13 et 14 sont toujours là. Demander « traduis la démo en anglais » à l'agent donne le refus poli de l'entrée 3. Ordre : après r104 et avant r103.
