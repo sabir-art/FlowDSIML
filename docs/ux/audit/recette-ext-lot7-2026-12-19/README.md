@@ -19,3 +19,19 @@ Aucun échec.
   - les mêmes règles de repli s'appliquent.
 - **B. « Avant votre première capture HTML ».** Une case à cocher ne doit pas lancer d'action. La case est remplacée par **un bouton principal « J’ai compris, démarrer la capture »**. Le rappel ne s'affiche qu'au premier usage, comme aujourd'hui. Il n'y a pas de case « Ne plus afficher » : le rappel ne revient pas de lui-même.
 - **C. Bulles en apparence claire.** Elles suivent l'apparence, comme le dit L64 §4 (« le réglage Apparence s'applique… à la barre de capture »). En clair, la bulle « Prête » et les bulles d'information sont blanches, avec un contour de 1 px à 8 % et l'ombre de menu, comme la barre et la carte « Étape capturée ». En sombre : #16181d, comme aujourd'hui. Les icônes et les couleurs d'état (point orange, coche verte) gardent leur sens dans les deux apparences.
+
+## Suite · lots 7 (complément) et 8 sur 32835180
+
+J'ai lancé moi-même :
+- `barre-etroite` : **272 ok**, en police normale puis 25 % plus large ;
+- `clic-navigation` : **6 ok** ;
+- `a11y` : **56 ok**.
+
+Aucun échec.
+
+- **Lot 7, troisième cran de repli : validé.** En dernier recours (500 px avec une police très large), le compteur s'efface ; Pause et « Terminer » restent. On ne le voit jamais avec une police normale.
+- **Lot 8, étape manquée signalée : OK**, avec 2 décisions et 1 ajout.
+  - La carte s'affiche une seule fois sur la page suivante, avec `role="status"`. Titre : « La dernière étape n’a pas été capturée » ; ligne : « Refaites le clic. » (planche `lot8-etape-non-capturee.png`).
+  - **Icône : `circle-alert`**, en `--fd-color-warning` (l'orange du point de pause), sur la tuile. C'est un raté, pas une simple information : l'icône de clic laisserait croire que tout va bien.
+  - **Bouton : « Compris »**, gardé. C'est le même mot que l'avertissement HTML. « OK » n'apporte rien.
+  - **Ajout, durée.** Un raté ne doit pas disparaître sans avoir été vu. La carte reste jusqu'à « Compris » ou jusqu'à la prochaine étape capturée, et non 8 s. Le message `role="status"` reste annoncé une fois.
