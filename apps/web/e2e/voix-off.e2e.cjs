@@ -257,11 +257,16 @@ function wav(sec) {
       first: card.getBoundingClientRect().bottom <= src.getBoundingClientRect().top,
       cardLine: getComputedStyle(card).boxShadow,
       srcLine: getComputedStyle(src).boxShadow,
+      // Recette UX de 34e4700a : « Transcription » et « Lecteur » ont aussi leur filet
+      trLine: getComputedStyle(x.querySelector('.vo-readtext')).boxShadow,
+      demoLine: getComputedStyle(x.querySelector('.vo-demo')).boxShadow,
     };
   });
   ok(
-    head98.first && head98.cardLine === 'none' && /inset/.test(head98.srcLine),
-    `r098 : voix en place au-dessus de Source, filet au-dessus de Source seulement (${JSON.stringify(head98)})`,
+    head98.first &&
+      head98.cardLine === 'none' &&
+      [head98.srcLine, head98.trLine, head98.demoLine].every((l) => /inset/.test(l)),
+    `r098 : voix en place au-dessus de Source, sans filet ; filet au-dessus de Source, Transcription et Lecteur (${JSON.stringify(head98)})`,
   );
   await card.getByRole('button', { name: 'Retirer la voix' }).click();
   const confirm = page.getByRole('dialog', { name: 'Supprimer la voix off ?' });
