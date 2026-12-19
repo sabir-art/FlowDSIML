@@ -108,6 +108,8 @@ export function barMarkup(o: {
 /** Place laissée à la barre : 720 px au plus (L60), 16 px de marge de chaque côté de la fenêtre. */
 const BAR_MAX = 720;
 const BAR_MARGIN = 32;
+/** Largeur gardée à une puce avant de replier la barre (au-delà, elle se coupe par « … », 200 px au plus). */
+const CHIP_MIN = 120;
 
 /**
  * Repli de la barre selon la place réelle, pas selon des seuils en pixels : la largeur naturelle du contenu
@@ -119,7 +121,13 @@ export function fitBar(bar: HTMLElement): void {
   const natural = () => {
     // Sans plafond, la barre prend la largeur de son contenu (son hôte est en width:max-content)
     bar.style.maxWidth = 'none';
-    const w = bar.getBoundingClientRect().width;
+    let w = bar.getBoundingClientRect().width;
+    // Une puce (étape à capturer, onglet suivi, cible) sait rétrécir avec « … » : seule sa part
+    // incompressible compte, sinon la barre se replierait pour une puce qui tient
+    for (const chip of bar.querySelectorAll<HTMLElement>('.chip:not([hidden])')) {
+      const cw = chip.getBoundingClientRect().width;
+      w -= Math.max(0, cw - CHIP_MIN);
+    }
     bar.style.maxWidth = '';
     return w;
   };

@@ -91,8 +91,9 @@ export default defineContentScript({
         .hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #141311;border-radius:2px}
         .size{position:absolute;right:0;bottom:-30px;padding:2px 8px;border-radius:4px;background:#141311;color:#fff;
           font:600 12px system-ui,sans-serif;white-space:nowrap}
-        /* Barre repliée (fit-1, posée par fitBar quand le contenu dépasse) : Page, Élément, Zone en icônes seules */
-        .bar.fit-1 .seg span,.bar.fit-1 .chips{display:none}
+        /* Barre repliée (fit-1, posée par fitBar quand le contenu dépasse) : Page, Élément, Zone en icônes seules.
+           La puce (« Étape à capturer : … », onglet suivi) reste : c'est elle qui guide la personne. */
+        .bar.fit-1 .seg span{display:none}
       </style>
       <div class="sr" role="status"></div>
       <div class="kept el" hidden><span>${s.keptElement}</span></div>

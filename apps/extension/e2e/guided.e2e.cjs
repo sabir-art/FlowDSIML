@@ -92,6 +92,13 @@ require('./build-app-url.cjs')();
   await page.bringToFront();
   await page.waitForTimeout(900);
   const badge1 = await page.locator('[data-fd-ui] .chips').textContent();
+  // La puce doit être affichée, pas seulement remplie : c'est elle qui dit quelle étape capturer
+  const chipShown = () =>
+    page.locator('[data-fd-ui] .chips').evaluate((c) => {
+      const r = c.getBoundingClientRect();
+      return !c.hidden && getComputedStyle(c).display !== 'none' && r.width >= 100 && r.height > 0;
+    });
+  const shown1 = await chipShown();
   // Une seule puce, coupée au-delà de 200 px (recette l60-lot-d)
   const chipCss = await page
     .locator('[data-fd-ui] .chips')
@@ -101,6 +108,7 @@ require('./build-app-url.cjs')();
   await page.click('#go');
   await page.waitForTimeout(2500);
   const badge2 = await page.locator('[data-fd-ui] .chips').textContent();
+  const shown2 = await chipShown();
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'));
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
@@ -139,6 +147,10 @@ require('./build-app-url.cjs')();
   );
   ok(/Étape à capturer : Se connecter \(1 \/ 2\)/.test(sp(badge1)), `barre : 1 / 2 (${badge1})`);
   ok(chipCss === '200px ellipsis', `puce unique, 200 px au plus, « … » (${chipCss})`);
+  ok(
+    shown1 && shown2,
+    `la puce « Étape à capturer » est affichée dans la barre, à chaque étape (${shown1}, ${shown2})`,
+  );
   ok(
     /Étape à capturer : Repérer le menu \(2 \/ 2\)/.test(sp(badge2)),
     `barre : 2 / 2 après un clic (${badge2})`,
