@@ -40,7 +40,13 @@ require('./build-app-url.cjs')();
   await popup.click('button[form=login]');
   await popup.waitForSelector('#setup:not([hidden])');
   await popup.waitForSelector('#modes .mode');
-  const wsOpts = [(await popup.locator('#workspace-one').innerText()).trim()];
+  // Le nom de l'espace s'écrit après la liste des modes : on attend le texte avant de le lire (test instable sinon)
+  await popup
+    .waitForFunction(() => document.querySelector('#workspace-one')?.textContent.trim(), null, {
+      timeout: 10000,
+    })
+    .catch(() => {});
+  const wsOpts = [(await popup.locator('#workspace-one').textContent()).trim()];
   // Démarrage via message (le popup ouvert dans un onglet n'a pas l'onglet test comme onglet actif)
   const tabId = await popup.evaluate(
     async () => (await chrome.tabs.query({ url: 'http://localhost:54400/*' }))[0].id,
