@@ -21,6 +21,16 @@ interface AsstRow {
 const RULES = ['fast', 'balanced', 'deep', 'fallback'] as const;
 type Rule = (typeof RULES)[number];
 const LEVELS = ['fast', 'balanced', 'deep'] as const;
+/** r104 : règles d'Auto dont le modèle n'est pas proposé, remontées à la page pour l'encart d'attention. */
+export interface RuleWarn {
+  rules: { rule: Rule; model: string }[];
+  /** Modèle qu'Auto utilise en attendant (même remplaçant que le serveur). */
+  fallback: string;
+  /** Modèles proposés et utilisables, choix de « Remplacer par… ». */
+  choices: { model: string; label: string }[];
+  apply: (rule: Rule, model: string) => Promise<boolean>;
+}
+export type { Rule };
 interface AsstState {
   models: AsstRow[];
   rules: Record<Rule, string>;
@@ -30,7 +40,13 @@ interface AsstState {
  * d'effort (maquette l41-auto-par-niveau) et aperçu du menu « Modèle et effort » tel que les utilisateurs le voient,
  * mis à jour en direct. Au moins un modèle coché.
  */
-export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[]) => void; version: number }) {
+export function AssistantModels({
+  onWarn,
+  version,
+}: {
+  onWarn: (w: RuleWarn | null) => void;
+  version: number;
+}) {
   const { t } = useTranslation();
   const toast = useToast();
   const ro = useConsoleRole() !== 'admin';
@@ -49,7 +65,37 @@ export function AssistantModels({ onWarn, version }: { onWarn: (rules: string[])
         return m ? m.available && !m.proposed : true;
       }).join(',')
     : '';
-  useEffect(() => onWarn(staleKey ? staleKey.split(',') : []), [staleKey, onWarn]);
+  // r104 : l'encart de la page nomme le modèle visé et le repli, et remplace la règle sur place
+  const warnKey = st
+    ? JSON.stringify([
+        staleKey,
+        RULES.map((r) => st.rules[r]),
+        st.models.map((m) => [m.model, m.label, m.proposed, m.available, m.tag]),
+      ])
+    : '';
+  useEffect(() => {
+    if (!st || !staleKey) return onWarn(null);
+    const usable = st.models.filter((m) => m.proposed && m.available);
+    onWarn({
+      rules: (staleKey.split(',') as Rule[]).map((rule) => ({
+        rule,
+        model: st.models.find((m) => m.model === st.rules[rule])?.label ?? st.rules[rule],
+      })),
+      fallback: (usable.find((m) => m.tag === 'recommended') ?? usable[0])?.label ?? '',
+      choices: usable.map((m) => ({ model: m.model, label: m.label })),
+      apply: async (rule, model) => {
+        if (ro) return false;
+        const r = await consoleAi<AsstState & { old: string }>('console_auto_rule_set', { rule, model });
+        if (!r.ok) {
+          toast(t('console.ai.modelError'), undefined, { tone: 'warning' });
+          return false;
+        }
+        setSt(r.result);
+        return true;
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- warnKey résume st et staleKey
+  }, [warnKey, onWarn]);
   if (!st) return null;
   const save = async (models: AsstRow[], focusId?: string) => {
     if (ro) return;

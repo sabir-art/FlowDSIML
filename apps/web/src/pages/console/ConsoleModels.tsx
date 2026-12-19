@@ -13,7 +13,8 @@ import { intlLocale } from '@flowdsiml/core';
 import { WriteButton } from './shared';
 import '../../assistant/ai.css';
 import { type ProviderState, type FnState, PROVIDER_LABEL, consoleAi } from './consoleAi';
-import { AssistantModels } from './ConsoleAssistantModels';
+import { AssistantModels, type RuleWarn } from './ConsoleAssistantModels';
+import { RuleAlert } from './ConsoleRuleAlert';
 import { FunctionModels } from './ConsoleFunctionModels';
 import { ProviderRow, KeyDialog } from './ConsoleProviders';
 
@@ -23,8 +24,8 @@ export function Models() {
   const [failed, setFailed] = useState(false);
   const [keyFor, setKeyFor] = useState<ProviderState | null>(null);
   const [fns, setFns] = useState<FnState[] | null>(null);
-  // Règles d'Auto dont le modèle n'est plus proposé (signalées par la section de l'assistant)
-  const [ruleWarn, setRuleWarn] = useState<string[]>([]);
+  // r104 : règles d'Auto dont le modèle n'est pas proposé (signalées par la section de l'assistant)
+  const [ruleWarn, setRuleWarn] = useState<RuleWarn | null>(null);
   // Recette UX de l'étape 6 : la section de l'assistant dépend aussi des clés, rechargée avec elles
   const [version, setVersion] = useState(0);
   const load = useCallback(() => {
@@ -80,19 +81,6 @@ export function Models() {
         ? [{ key: 'retired', text: t('console.ai.attentionRetired', { count: xs.length, list: names(xs) }) }]
         : [];
     })(),
-    ...(ruleWarn.length
-      ? [
-          {
-            key: 'rules',
-            text: t('console.ai.attentionRules', {
-              count: ruleWarn.length,
-              list: new Intl.ListFormat(intlLocale(i18n.language), { type: 'conjunction' }).format(
-                ruleWarn.map((r) => t(`console.ai.ruleShort.${r}`)),
-              ),
-            }),
-          },
-        ]
-      : []),
   ];
   return (
     <div className="console-stack">
@@ -119,6 +107,7 @@ export function Models() {
           </span>
         </p>
       )}
+      {!none && ruleWarn && <RuleAlert warn={ruleWarn} />}
       {none && (
         <section className="fd-card console-ai-empty" aria-labelledby="ai-empty-t">
           <span className="console-ai-empty__ic" aria-hidden="true">
