@@ -701,49 +701,47 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.context().close();
   }
 
-  // ===== « Afficher sur la page publique » : case du menu ⋯ (barre de démo, carte), catalogue de l'espace =====
+  // ===== r119 : « Afficher dans le catalogue » : case du menu ⋯ (barre de démo, carte), démos choisies =====
   if (!MOBILE) {
     const { page, state } = await open(`/demos/${DEMO}/analytics`, (st) => {
       st.tables.training_centers = [
         {
           workspace_id: 'ws-1',
           slug: 'acme',
-          draft: {},
-          published: null,
+          draft: { kind: 'demo', demos: [DEMO] },
+          published: { kind: 'demo', demos: [DEMO] },
           public_page: {},
-          public_page_enabled: true,
+          public_page_enabled: false,
         },
       ];
     });
     const centre = () => state.tables.training_centers[0];
     const more = page.locator('.dv-bar').getByRole('button', { name: 'Plus d’options' });
     await more.click();
-    const box = page.getByRole('menuitemcheckbox', { name: 'Afficher sur la page publique' });
+    const box = page.getByRole('menuitemcheckbox', { name: 'Afficher dans le catalogue' });
     await box.waitFor();
     ok(
       (await box.getAttribute('aria-checked')) === 'true' &&
         (await box.locator('.menu-item__end .menu-check').count()) === 1 &&
         (await box.locator('.menu-blank').count()) === 0,
-      'page publique « toutes les démos » : case cochée, coche à droite (CHOIX-01)',
+      'Catalogue à démos choisies : case cochée, coche à droite (CHOIX-01)',
     );
     await box.click();
-    for (let i = 0; i < 50 && !Array.isArray(centre().public_page.demos); i++) await page.waitForTimeout(100);
+    for (let i = 0; i < 50 && centre().draft.demos.includes(DEMO); i++) await page.waitForTimeout(100);
     ok(
-      Array.isArray(centre().public_page.demos) && !centre().public_page.demos.includes(DEMO),
-      'décocher : la démo est retirée de la liste de la page publique',
+      !centre().draft.demos.includes(DEMO) && !centre().published.demos.includes(DEMO),
+      'décocher : la démo quitte les démos choisies (brouillon et page en ligne)',
     );
-    await page.locator('.toasts').getByText('n’est plus sur la page publique').waitFor();
+    await page.locator('.toasts').getByText('n’est plus dans le catalogue').waitFor();
     await more.click();
-    await page
-      .getByRole('menuitemcheckbox', { name: 'Afficher sur la page publique', checked: false })
-      .click();
-    for (let i = 0; i < 50 && !centre().public_page.demos.includes(DEMO); i++) await page.waitForTimeout(100);
-    ok(centre().public_page.demos.includes(DEMO), 'cocher : la démo revient sur la page publique');
+    await page.getByRole('menuitemcheckbox', { name: 'Afficher dans le catalogue', checked: false }).click();
+    for (let i = 0; i < 50 && !centre().draft.demos.includes(DEMO); i++) await page.waitForTimeout(100);
+    ok(centre().draft.demos.includes(DEMO), 'cocher : la démo revient dans le catalogue');
     // Accès restreint : entrée indisponible, avec la raison
     state.tables.demo_access = [{ demo_id: DEMO, workspace_id: 'ws-1', mode: 'password' }];
     await page.reload();
     await page.locator('.dv-bar').getByRole('button', { name: 'Plus d’options' }).click();
-    const off = page.getByRole('menuitemcheckbox', { name: 'Afficher sur la page publique' });
+    const off = page.getByRole('menuitemcheckbox', { name: 'Afficher dans le catalogue' });
     await off.waitFor();
     ok(
       // r114 : la raison est visible sous le libellé et reliée par aria-describedby (plus de title)
@@ -753,8 +751,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
             .split(/\s+/)
             .map((id) => document.getElementById(id)?.textContent ?? '')
             .join(' '),
-        )) === 'Accès restreint\u00a0: la démo ne peut pas être sur la page publique',
-      'accès restreint : entrée désactivée, « Accès restreint : la démo ne peut pas être sur la page publique »',
+        )) === 'Accès restreint\u00a0: la démo ne peut pas être dans le catalogue',
+      'accès restreint : entrée désactivée, « Accès restreint : la démo ne peut pas être dans le catalogue »',
     );
     await page.keyboard.press('Escape');
     // Carte d'une démo : même entrée
@@ -767,8 +765,22 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       .first()
       .click();
     ok(
-      (await page.getByRole('menuitemcheckbox', { name: 'Afficher sur la page publique' }).count()) === 1,
-      'carte d’une démo : « Afficher sur la page publique » dans le menu ⋯',
+      (await page.getByRole('menuitemcheckbox', { name: 'Afficher dans le catalogue' }).count()) === 1,
+      'carte d’une démo : « Afficher dans le catalogue » dans le menu ⋯',
+    );
+    await page.keyboard.press('Escape');
+    // Catalogue « toutes les démos », ou centre de formation : l'entrée n'est pas rendue (ni grisée, ni « Bientôt »)
+    centre().draft = { kind: 'demo', demos: 'all' };
+    await page.reload();
+    await card.waitFor();
+    await card
+      .getByRole('button', { name: /Actions|Plus/ })
+      .first()
+      .click();
+    await page.getByRole('menu').first().waitFor();
+    ok(
+      (await page.getByRole('menuitemcheckbox', { name: /catalogue|page publique/ }).count()) === 0,
+      'Catalogue « toutes les démos » : pas d’entrée dans le menu',
     );
     await page.context().close();
   }

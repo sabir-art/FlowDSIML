@@ -8,7 +8,7 @@
  *  - un seul <h1> par page ; c'est l'élément courant du fil d'Ariane (aria-current="page") ;
  *  - fil d'Ariane : parents sans soulignement, séparateur ChevronRight de 14 px ;
  *  - Aide et Notifications dans la barre, après un filet vertical (32 px, icônes de 16 px) ;
- *  - aucune entrée « Domaine » ; « Page publique » est un lien, sans « Bientôt » ;
+ *  - aucune entrée « Domaine » ; plus d’entrée « Page publique » (r119, Centre › Catalogue) ;
  *  - à 390 px : le fil d'Ariane devient un bouton de retour « Retour à Paramètres », la navigation
  *    n'est plus dans la page, Menu, Aide et Notifications sont dans la barre mobile (cibles de 44 px) ;
  *  - accueil des Paramètres (/settings sous 768 px) : groupes en listes de lignes de 52 px.
@@ -30,7 +30,6 @@ const PAGES = [
   ['/settings/security', 'Espace', 'Sécurité'],
   ['/settings/privacy', 'Espace', 'Confidentialité'],
   ['/settings/brand', 'Marque', 'Thème et couleurs'],
-  ['/settings/brand/page', 'Marque', 'Page publique'],
   ['/settings/variables', 'Contenu', 'Variables'],
   ['/settings/glossary', 'Contenu', 'Glossaire'],
   ['/settings/tags', 'Contenu', 'Étiquettes'],
@@ -190,10 +189,7 @@ const TOKENS = {
         );
         if (route === '/settings/workspace') {
           ok(!m.navTexts.some((x) => /^Domaine/.test(x)), `${who} : aucune entrée « Domaine »`);
-          ok(
-            m.publicPage?.tag === 'A' && m.publicPage.soon !== 'Bientôt',
-            `${who} : « Page publique » est un lien, sans « Bientôt » (livrée le 24/11)`,
-          );
+          ok(!m.publicPage, `${who} : plus d’entrée « Page publique » (r119, devenue Centre › Catalogue)`);
           // Titres de groupe : 24 px au-dessus, mesurés (décision UX du 22/11)
           const gaps = await p.evaluate(() =>
             [...document.querySelectorAll('.st-nav__grp + .st-nav__grp .st-nav__title')].map((t) =>
@@ -314,9 +310,10 @@ const TOKENS = {
         `Accueil des Paramètres (${theme}) : titre « Paramètres », sans bouton de retour`,
       );
       ok(
-        h.groups.join('|') === 'Espace|Marque|Contenu|Connexions|Mon compte' && h.rows === 16,
-        // L27 (c), spec §1 : entrée « Téléchargements » ajoutée au groupe Espace (propriétaire)
-        `Accueil des Paramètres (${theme}) : cinq groupes, 16 lignes (${h.rows})`,
+        h.groups.join('|') === 'Espace|Marque|Contenu|Connexions|Mon compte' && h.rows === 15,
+        // L27 (c), spec §1 : entrée « Téléchargements » ajoutée au groupe Espace (propriétaire) ;
+        // r119 : « Page publique » retirée (devenue Centre › Catalogue)
+        `Accueil des Paramètres (${theme}) : cinq groupes, 15 lignes (${h.rows})`,
       );
       ok(
         h.minH === 52 && h.icon === 20 && h.font === '15px' && h.radius === '12px',

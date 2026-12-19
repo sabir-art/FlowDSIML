@@ -1,0 +1,112 @@
+/* r119 : Centre › Catalogue de démos (reprise de l'ancienne Paramètres › Page publique) */
+
+/* Encart « Compris » : réglages de l'ancienne page publique gardés dans le type Catalogue */
+.cat-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-tint);
+}
+.cat-notice > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fd-color-primary);
+}
+.cat-notice > span {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Démos affichées */
+.cat-sub {
+  margin: 0;
+}
+.cat-modes {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0 8px;
+}
+.cat-mode {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.cat-mode > input {
+  flex: none;
+  margin: 3px 0 0;
+}
+.cat-mode > span {
+  display: grid;
+  gap: 2px;
+}
+.cat-pick {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  list-style: none;
+}
+.cat-pick li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.cat-pick li:last-child {
+  border-bottom: 0;
+}
+.cat-pick__grip {
+  display: flex;
+  flex: none;
+  width: 16px;
+  color: var(--fd-color-text-muted);
+}
+.cat-pick li[draggable='true'] .cat-pick__grip {
+  cursor: grab;
+}
+.cat-pick__box {
+  flex: none;
+  margin: 0;
+}
+.cat-pick__name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cat-pick li:not(.is-on) .cat-pick__name {
+  font-weight: 400;
+  color: var(--fd-color-text-muted);
+}
+.cat-pick__grow {
+  flex: 1;
+}
+.cat-note {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  max-width: none;
+  margin: 12px 0 0;
+}
+
+/* Pied de page : mention « Créé avec TutoClick » */
+.cat-made {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+  cursor: pointer;
+}
+.cat-made > input {
+  flex: none;
+  margin: 0;
+}

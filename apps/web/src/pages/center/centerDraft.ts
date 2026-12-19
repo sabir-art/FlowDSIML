@@ -23,6 +23,10 @@ export interface CenterDraft {
   heroTitle?: string;
   heroSubtitle?: string;
   cta?: { label: string; url?: string; formId?: string } | null;
+  /** r119 : démos du Catalogue (toutes, ou choisies dans cet ordre), logo repris de la médiathèque, mention. */
+  demos?: 'all' | string[];
+  logoMedia?: string | null;
+  madeWith?: boolean;
 }
 
 export interface PathSummary {
@@ -107,4 +111,34 @@ export function sanitizeSvg(text: string): string | null {
 export function ctaValid(cta: CenterDraft['cta']): boolean {
   if (!cta) return true;
   return cta.label.trim().length >= 1 && cta.label.length <= 40 && /^https:\/\/\S+$/.test(cta.url ?? '');
+}
+
+/**
+ * r119 : brouillon du Catalogue prérempli depuis l'ancienne page publique (réserve en lecture seule), quand
+ * l'admin passe le Centre au type Catalogue. Ne remplace jamais une valeur déjà réglée dans le brouillon.
+ * Mêmes règles que la migration : contact https → bouton « Nous contacter », e-mail → lien d'aide.
+ */
+export function catalogFromReserve(
+  page: unknown,
+  draft: CenterDraft,
+  ctaLabel: string,
+): Partial<CenterDraft> {
+  if (!page || typeof page !== 'object' || Array.isArray(page)) return {};
+  const p = page as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const out: Partial<CenterDraft> = {};
+  const title = str(p.title);
+  const tagline = str(p.tagline);
+  const contact = str(p.contact);
+  if (title && !draft.heroTitle) out.heroTitle = title;
+  if (tagline && !draft.heroSubtitle) out.heroSubtitle = tagline;
+  if (draft.demos === undefined && (p.demos === 'all' || Array.isArray(p.demos)))
+    out.demos =
+      p.demos === 'all' ? 'all' : (p.demos as unknown[]).filter((x): x is string => typeof x === 'string');
+  if (contact && !draft.help) out.help = contact;
+  if (contact && /^https:\/\/\S+$/.test(contact) && !draft.cta) out.cta = { label: ctaLabel, url: contact };
+  if (typeof p.madeWith === 'boolean' && draft.madeWith === undefined) out.madeWith = p.madeWith;
+  const logo = str(p.logo);
+  if (logo && !draft.logoPath && !draft.logoMedia) out.logoMedia = logo;
+  return out;
 }

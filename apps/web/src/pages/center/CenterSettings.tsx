@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import {
   CircleCheck,
   CircleAlert,
@@ -16,6 +17,7 @@ import {
 import type { Json } from '@flowdsiml/supabase-types';
 import { Alert, Button, ColorSwatch } from '@flowdsiml/ui';
 import {
+  catalogInfo,
   centerOf,
   demoAccessOf,
   demoTagsOf,
@@ -56,12 +58,15 @@ import { CenterFooterCard } from './CenterFooterCard';
 import { initials } from '../../lib/initials';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
-import { PublicPageNotice } from './PublicPageNotice';
+import { CatalogNotice } from './CatalogNotice';
+import { CatalogDemosCard } from './CatalogDemosCard';
+import { mediaPublicUrl } from '../../components/media/api';
 import { MediaLibrary, type MediaFile } from '../../components/media/MediaLibrary';
 import { PathsDialog } from '../learners/PathsDialog';
 import { buildRows, learnerCounts, type ProgressData } from '../learners/progress';
 import {
   CENTER_STYLES,
+  catalogFromReserve,
   centerUrl,
   defaultSlug,
   pendingChanges,
@@ -88,9 +93,10 @@ type Row = {
   published_at: string | null;
   access_mode: string;
   password_changed_at: string | null;
-  /** §6.1 : page publique des démos, affichée à la place du centre quand elle est activée. */
+  /** r119 : réglages de l'ancienne page publique, réserve en lecture seule (préremplit le Catalogue). */
   public_page?: Json;
-  public_page_enabled?: boolean;
+  /** r119 : encart « Compris » à montrer une fois (réglages gardés dans le type Catalogue). */
+  catalog_notice?: boolean;
 };
 
 const ratio = (n: number) => n.toFixed(1).replace('.', ',');
@@ -129,6 +135,23 @@ export function CenterSettings() {
   /** Guide : « Créer une formation » ouvre la même fenêtre, sur le champ de la nouvelle formation. */
   const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  /** r119 : démos montrables dans le Catalogue (publiées, accès ouvert, hors dossier restreint). */
+  const [catalogDemos, setCatalogDemos] = useState<Array<{ id: string; title: string }>>([]);
+  const location = useLocation();
+  // r119 : ancienne adresse Paramètres › Page publique : « Démos affichées » en vue si le Centre est un
+  // Catalogue, sinon le choix du type « Catalogue de démos » (le type ne change jamais tout seul)
+  const focusDone = useRef(false);
+  useEffect(() => {
+    const st = location.state as { focus?: string } | null;
+    if (!loaded || focusDone.current || st?.focus !== 'catalog-demos') return;
+    focusDone.current = true;
+    const el =
+      draft.kind === 'demo'
+        ? document.getElementById('catalog-demos')
+        : document.querySelector<HTMLElement>('input[name="center-kind"][value="demo"]');
+    el?.scrollIntoView({ block: 'center' });
+    el?.focus();
+  }, [loaded, draft.kind, location.state]);
   // ERR-01 §1.6 : centre non lu, aucun formulaire (jamais un brouillon par défaut à enregistrer) ;
   // formations non lues, LoadError dans leur carte et brouillon gardé tel quel
   const [centerFailed, setCenterFailed] = useState(false);
@@ -138,7 +161,7 @@ export function CenterSettings() {
 
   const load = useCallback(async () => {
     if (!ws) return;
-    const [tc, p, m, d, dt, tg, acc, prog] = await Promise.all([
+    const [tc, p, m, d, dt, tg, acc, prog, cat] = await Promise.all([
       centerOf(ws),
       pathsOf(ws),
       pathModulesOf(ws),
@@ -147,8 +170,12 @@ export function CenterSettings() {
       tagsOf(ws),
       demoAccessOf(ws),
       learnersProgress(ws),
+      catalogInfo(ws),
     ]);
     if (tc.error) return setCenterFailed(true);
+    setCatalogDemos(
+      ((cat.data as { demos?: Array<{ id: string; title: string }> } | null)?.demos ?? []).slice(),
+    );
     setCenterFailed(false);
     const noPaths = !!(p.error || m.error);
     setPathsFailed(noPaths);
@@ -272,7 +299,12 @@ export function CenterSettings() {
     [slug, ws, row, load],
   );
   const update = (patch: Partial<CenterDraft>) => {
-    const next = { ...draft, ...patch };
+    // r119 : passer au Catalogue reprend les réglages de l'ancienne page publique (réserve), sans rien écraser
+    const fromReserve =
+      patch.kind === 'demo' && draft.kind !== 'demo'
+        ? catalogFromReserve(row?.public_page, draft, t('center.demo.ctaDefault'))
+        : {};
+    const next = { ...draft, ...fromReserve, ...patch };
     setDraft(next);
     save(next);
   };
@@ -339,7 +371,7 @@ export function CenterSettings() {
       const { data, error: e } = await logoFromMedia(file.id);
       if (e || !data?.path) throw new ShownError(t('center.logoFromMediaError'));
       const old = draft.logoPath;
-      update({ logoPath: data.path });
+      update({ logoPath: data.path, logoMedia: null });
       if (old && old !== data.path) await removeLogo(old);
       toast(t('center.logoSaved'));
     });
@@ -365,7 +397,7 @@ export function CenterSettings() {
       const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${ext}`;
       check(await uploadLogoFile(path, body, body.type || file.type));
       const old = draft.logoPath;
-      update({ logoPath: path });
+      update({ logoPath: path, logoMedia: null });
       if (old && old !== path) await removeLogo(old);
       toast(t('center.logoSaved'));
     });
@@ -392,7 +424,12 @@ export function CenterSettings() {
       </AppPage>
     );
 
-  const logoUrl = draft.logoPath ? logoPublicUrl(draft.logoPath) : null;
+  // r119 : sans logo du centre, celui repris de l'ancienne page publique (médiathèque)
+  const logoUrl = draft.logoPath
+    ? logoPublicUrl(draft.logoPath)
+    : draft.logoMedia
+      ? mediaPublicUrl(draft.logoMedia)
+      : null;
   const brand = colorErr ? (draft.brand ?? '#A3195B') : brandInput;
 
   return (
@@ -461,14 +498,8 @@ export function CenterSettings() {
       }
     >
       {error && <Alert kind="error">{error}</Alert>}
-      {row?.public_page_enabled && ws && (
-        <PublicPageNotice
-          ws={ws}
-          slug={row.slug}
-          page={row.public_page ?? {}}
-          address={url.replace(/^https?:\/\//, '')}
-          onRestored={() => void load()}
-        />
+      {row?.catalog_notice && ws && (
+        <CatalogNotice ws={ws} onDone={() => setRow({ ...row, catalog_notice: false })} />
       )}
 
       {showGuide && (
@@ -630,10 +661,20 @@ export function CenterSettings() {
                   }}
                   busy={logoBusy}
                   onFile={(f) => void uploadLogo(f)}
-                  onRemove={draft.logoPath ? () => update({ logoPath: null }) : undefined}
+                  onRemove={
+                    draft.logoPath || draft.logoMedia
+                      ? () => update({ logoPath: null, logoMedia: null })
+                      : undefined
+                  }
                 />
                 <span className="tx" id="c-logo-h">
-                  <b>{draft.logoPath ? t('center.logoSet') : t('center.logoNone')}</b>
+                  <b>
+                    {draft.logoPath
+                      ? t('center.logoSet')
+                      : draft.logoMedia
+                        ? t('catalog.logoMedia')
+                        : t('center.logoNone')}
+                  </b>
                   {t('center.logoHelp')} {t('center.logoFromMediaHelp')}
                 </span>
                 {/* §3.1 : un logo déjà dans la médiathèque (copié à l'emplacement du logo du centre) */}
@@ -732,6 +773,8 @@ export function CenterSettings() {
               onRetry={() => void load()}
             />
           )}
+
+          {draft.kind === 'demo' && <CatalogDemosCard draft={draft} demos={catalogDemos} update={update} />}
 
           <CenterFooterCard draft={draft} loaded={loaded} update={update} />
 

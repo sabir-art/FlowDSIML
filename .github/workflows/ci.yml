@@ -265,9 +265,9 @@ jobs:
       - name: Paramètres › Clés d'accès (création, clé affichée une fois, révocation, section « Utiliser l'API »)
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/cles-acces.e2e.cjs
-      - name: Paramètres › Page publique (catalogue public, démos choisies, refus, centre de formation, lecteur)
+      - name: 'Centre › Catalogue de démos, reprise de la page publique (r119 : adresse, encart, reprise, démos, lecteur)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
-        run: cd apps/web && node e2e/page-publique.e2e.cjs
+        run: cd apps/web && node e2e/catalogue.e2e.cjs
       - name: Médiathèque /media (catégorie déduite à l'import, filtres, menu d'une carte, rôle lecteur)
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/media-page.e2e.cjs

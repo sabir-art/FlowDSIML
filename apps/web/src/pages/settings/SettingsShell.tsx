@@ -11,7 +11,6 @@ import {
   FileDown,
   FileLock2,
   Gauge,
-  Globe,
   KeyRound,
   Palette,
   Plug,
@@ -56,11 +55,7 @@ const GROUPS: Array<{ key: string; entries: Entry[] }> = [
   },
   {
     key: 'brand',
-    entries: [
-      { label: 'settings.brandTheme', icon: Palette, to: '/settings/brand' },
-      // §6.1 : réglage du catalogue public, propriétaires et admins seulement
-      { label: 'settings.publicPage', icon: Globe, to: '/settings/brand/page', perm: 'workspace.settings' },
-    ],
+    entries: [{ label: 'settings.brandTheme', icon: Palette, to: '/settings/brand' }],
   },
   {
     key: 'content',

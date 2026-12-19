@@ -95,6 +95,15 @@ export function CenterFooterCard({
           invalid={t('center.urlInvalid')}
         />
       </div>
+      {/* r119 : mention « Créé avec TutoClick », pour les deux types de centre (affichée par défaut) */}
+      <label className="cat-made">
+        <input
+          type="checkbox"
+          checked={draft.madeWith !== false}
+          onChange={(e) => update({ madeWith: e.target.checked })}
+        />
+        <span>{t('catalog.madeWith')}</span>
+      </label>
     </section>
   );
 }
