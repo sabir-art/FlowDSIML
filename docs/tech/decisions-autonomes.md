@@ -3439,10 +3439,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 ## 19/12 · Extension, lots 1 à 6 et r128 (dev extension, validé par le chef et la lead UX)
 
-- Barres de capture entre 600 et 640 px de large : la phrase d'aide « Chaque clic devient une étape » est masquée, et
-  aucun bouton ne l'est. « Autres pages » garde son icône et son compteur.
-- Phrase de pause : en entier à partir de 650 px, « Clics non capturés » de 560 à 649 px, masquée sous 560 px pour
-  que « Terminer » reste dans la barre. « En pause » et le point orange disent l'état.
+- Barres de capture : les seuils de repli ont 10 % de marge pour une police plus large (runner CI). HTML et Sandbox :
+  phrase d'aide et libellé « Autres pages » masqués sous 800 px, nom « Sandbox » sous 680 px ; captures : Page,
+  Élément et Zone en icônes sous 740 px, nom « Captures » sous 580 px. Aucun bouton n'est masqué.
+- Phrase de pause : en entier à partir de 700 px, « Clics non capturés » de 620 à 699 px, masquée en dessous pour que
+  « Terminer » reste dans la barre. « En pause » et le point orange disent l'état.
 - Erreurs techniques (popup, envoi des captures) : reconnues et dites en français, ou remplacées par une phrase
   selon le moment de l'échec. Le texte brut ne part que dans la console de débogage.
 - Vérification des captures à 390 px : une colonne, l'état sous le titre, les captures en ligne au-dessus de
