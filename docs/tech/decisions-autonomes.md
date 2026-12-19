@@ -3436,3 +3436,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   navigateur.
 - Le lecteur public a un bouton de langue (« Langue : français », e2e player-refonte), alors que l'inventaire r105
   dit « rien à faire ». Je n'y ai pas touché ; c'est signalé au chef.
+
+## 19/12 · Extension, lots 1 à 6 et r128 (dev extension, validé par le chef et la lead UX)
+
+- Barres de capture entre 600 et 640 px de large : la phrase d'aide « Chaque clic devient une étape » est masquée, et
+  aucun bouton ne l'est. « Autres pages » garde son icône et son compteur.
+- Phrase de pause : en entier à partir de 650 px, « Clics non capturés » de 560 à 649 px, masquée sous 560 px pour
+  que « Terminer » reste dans la barre. « En pause » et le point orange disent l'état.
+- Erreurs techniques (popup, envoi des captures) : reconnues et dites en français, ou remplacées par une phrase
+  selon le moment de l'échec. Le texte brut ne part que dans la console de débogage.
+- Vérification des captures à 390 px : une colonne, l'état sous le titre, les captures en ligne au-dessus de
+  l'image. Sous 420 px, les boutons du pied s'empilent, le bouton principal en premier.
+- Le script de planche `e2e/banc/verification-vivant.cjs` est retiré. Il vérifiait un écran retiré par D16 et r083
+  et ne tournait pas en CI ; l'écran actuel est couvert par `e2e/html-verification.e2e.cjs`.
