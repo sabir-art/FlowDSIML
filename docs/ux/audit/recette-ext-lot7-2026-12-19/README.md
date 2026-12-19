@@ -55,3 +55,26 @@ Aucun échec. Planche : `lot9-reponses-ux.png`.
   - En clair : fond blanc, contour de 1 px `--fd-color-danger`, icône `circle-alert` en danger et texte foncé.
   - En sombre : #7a1f12 avec un texte blanc, comme aujourd'hui.
   - Le sens ne repose jamais sur la couleur seule : l'icône est toujours là.
+
+## Lot 10 · puce de la capture guidée (9a031db1)
+
+J'ai lancé moi-même `guided` : **14 ok**, et `barre-etroite` : **274 ok**.
+
+**Verdict : OK, avec 1 P3.** La puce « Étape à capturer » est de nouveau toujours visible. Quand la barre se replie, c'est Page, Élément et Zone qui passent en icônes. C'était un défaut du lot 7, que ni le dev ni moi ne pouvions voir avec `barre-etroite`. **La recette de chaque lot touchant la barre doit désormais lancer aussi `guided`.**
+
+**P3 · ce que la puce coupe.** À 1280 px, il y a de la place, mais la puce affiche « Étape à capturer : Se connect… » : le compteur (1 / 2), qui est l'information la plus utile, a disparu (`lot10-puce-guidee.png`). Il faut :
+- mettre le compteur **en premier** : « **1 / 2 · Se connecter** ». C'est alors le titre qui se coupe, jamais le compteur. « Étape à capturer : » passe dans le nom accessible et l'infobulle ;
+- laisser la puce s'étendre jusqu'à 280 px quand la barre a de la place. 200 px reste le minimum avant le repli ;
+- garder le titre complet dans `title` et dans le nom accessible.
+
+## Questions D et E (décisions UX)
+
+- **D. Après la dernière étape guidée.** Une carte, de la même famille que les cartes d'information, s'affiche une fois :
+  - titre : « **Toutes les étapes sont capturées** » ;
+  - ligne : « Les clics suivants ajouteront des étapes à la fin. » ;
+  - boutons : « **Terminer** » (principal) et « Continuer » (secondaire, il ferme la carte).
+
+  La barre continue de compter. Les captures en trop sont **ajoutées à la fin**, et c'est dit d'avance. Dans la vérification, elles portent la mention « Nouvelle étape », pour qu'on puisse les supprimer avant l'envoi.
+- **E. « Ajouter à une démo » depuis le popup.** On reprend la même ligne que pour une capture lancée depuis l'éditeur :
+  - « **Destination : ajout à « Prise en main du CRM », à la fin** », sous le titre ;
+  - le bouton principal devient « **Flouter et ajouter n étapes** » (1 : « Flouter et ajouter 1 étape »). Le titre de l'écran ne change pas.
