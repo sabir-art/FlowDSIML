@@ -76,6 +76,7 @@ import { AppPage } from '../../components/AppPage';
 import { MediaThumb } from '../../components/MediaThumb';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { ShownError } from '../../lib/errors';
+import { SHOW_SOON } from '../../lib/bientot';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const MAX_LOGO = 512 * 1024;
@@ -786,7 +787,9 @@ export function CenterSettings() {
                   </small>
                 </span>
               </label>
-              {(['domain', 'invite'] as const).map((k) => (
+              {/* r127 : « Par domaine e-mail » et « Sur invitation » pas encore disponibles, non rendus ;
+                  restent « Toute personne avec le lien » et « Avec un mot de passe », en deux colonnes */}
+              {(SHOW_SOON ? (['domain', 'invite'] as const) : []).map((k) => (
                 <label key={k} aria-disabled="true">
                   <input type="radio" name="c-acc" disabled />
                   <span>

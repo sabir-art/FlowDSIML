@@ -28,6 +28,7 @@ import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { NotificationBell } from '../../components/notifications/NotificationBell';
 import '../../styles/parametres.css';
 import './settings.css';
+import { SHOW_SOON } from '../../lib/bientot';
 
 /** Une entrée : une route, ou « Bientôt » (jamais masquée, désactivée). */
 interface Entry {
@@ -128,7 +129,7 @@ function SettingsNav() {
             {t(`settings.grp.${g.key}`)}
           </p>
           {g.entries
-            .filter((e) => !e.perm || can(e.perm))
+            .filter((e) => (!e.perm || can(e.perm)) && (SHOW_SOON || (!e.soon && !!e.to)))
             .map(({ label, icon: Icon, to, soon }) =>
               to ? (
                 <NavLink key={label} to={to} end={to === '/settings/brand'} className="st-nav__item">
@@ -312,7 +313,7 @@ export function SettingsHome() {
               {/* §18.6 : lignes à filets, l'écart est porté par leur hauteur de 52 px */}
               <ul data-gap-exempt="">
                 {g.entries
-                  .filter((e) => !e.perm || can(e.perm))
+                  .filter((e) => (!e.perm || can(e.perm)) && (SHOW_SOON || (!e.soon && !!e.to)))
                   .map(({ label, icon: Icon, to, soon }) => {
                     const inner = (
                       <>

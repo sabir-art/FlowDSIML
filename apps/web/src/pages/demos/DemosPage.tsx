@@ -110,6 +110,7 @@ function colClosedByDefault(userId: string | undefined) {
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { LazyNotificationBell } from '../../components/notifications/LazyNotificationBell';
 import { usePublicPageList } from '../share/usePublicPageList';
+import { SHOW_SOON } from '../../lib/bientot';
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const CrumbLink = (p: { to: string; className?: string; title?: string; children?: ReactNode }) => (
@@ -803,13 +804,18 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           },
           { label: t('tags.title'), icon: <Tag />, onSelect: () => setTagging(d) },
           { label: t('demos.moveTo'), icon: <FolderInput />, onSelect: () => setMoving(d) },
-          {
-            label: t('demos.archive'),
-            icon: <Archive />,
-            disabled: true,
-            end: <span className="soon-text">{t('shell.soon')}</span>,
-            onSelect: () => {},
-          },
+          // r113 : « Archiver » arrive avec r107 ; d'ici là, l'entrée n'est pas rendue
+          ...(SHOW_SOON
+            ? [
+                {
+                  label: t('demos.archive'),
+                  icon: <Archive />,
+                  disabled: true,
+                  end: <span className="soon-text">{t('shell.soon')}</span>,
+                  onSelect: () => {},
+                },
+              ]
+            : []),
           'separator',
           { label: t('common.delete'), icon: <Trash2 />, danger: true, onSelect: () => setToDelete(d) },
         ] as Array<MenuItem | 'separator'>)

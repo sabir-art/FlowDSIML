@@ -14,6 +14,7 @@ import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { DomainConfig, InviteConfig } from './AccessEmail';
 import { DateField, TimeField } from '@flowdsiml/ui';
 import { intlLocale } from '@flowdsiml/core';
+import { SHOW_SOON } from '../../lib/bientot';
 
 type Access = Pick<
   Tables<'demo_access'>,
@@ -248,108 +249,114 @@ export function AccessPanel({
     <section id="sh-panel-access" aria-labelledby="shd-mode">
       <fieldset className="l11-modes" onKeyDown={onKey} disabled={!editable}>
         <legend className="t-label l11-legend">{t('access.who')}</legend>
-        {modes.map((m) => (
-          // Retours client : le contenu déplié fait partie de l'option, dans la même carte (sous l'en-tête, après un filet)
-          <div
-            key={m.id}
-            className={`l11-item${choice === m.id && CONFIGURED.includes(m.id) ? ' is-open' : ''}`}
-          >
-            <label
-              className={`opt-card l11-opt${m.available ? '' : ' is-soon'}${forbidden(m.id) ? ' is-ruled' : ''}`}
+        {/* r113 : un mode d'accès pas encore disponible n'est pas proposé (plus de « Bientôt ») */}
+        {modes
+          .filter((m) => SHOW_SOON || m.available)
+          .map((m) => (
+            // Retours client : le contenu déplié fait partie de l'option, dans la même carte (sous l'en-tête, après un filet)
+            <div
+              key={m.id}
+              className={`l11-item${choice === m.id && CONFIGURED.includes(m.id) ? ' is-open' : ''}`}
             >
-              <input
-                id={`acc-${m.id}`}
-                type="radio"
-                name="acc"
-                value={m.id}
-                checked={choice === m.id}
-                disabled={!m.available}
-                aria-disabled={forbidden(m.id) || undefined}
-                aria-describedby={forbidden(m.id) ? `acc-${m.id}-rule` : undefined}
-                tabIndex={choice === m.id || (forbidden(m.id) && forbidden(choice)) ? 0 : -1}
-                onChange={() => pick(m.id)}
-              />
-              <span className="l11-ic">{m.icon}</span>
-              <span className="grow">
-                <b>
-                  {t(`access.mode.${m.id}`)} {!m.available && soon}
-                </b>
-                <span className="t-caption muted">{t(`access.modeHelp.${m.id}`)}</span>
-                {forbidden(m.id) && (
-                  <span className="t-caption l11-rule" id={`acc-${m.id}-rule`}>
-                    {choice === m.id ? t('rules.keptMode') : t('rules.disabledByRules')}
-                  </span>
-                )}
-              </span>
-            </label>
-            {forbidden(m.id) && can('workspace.settings') && (
-              <Link className="mk-link l11-rule-link" to="/settings/security">
-                {t('rules.seeRules')}
-              </Link>
-            )}
-            {m.id === 'invite' && choice === 'invite' && (
-              <InviteConfig
-                demoId={demoId}
-                editable={editable}
-                canSend={can('members.manage')}
-                onFirst={() => {
-                  setInvites(1);
-                  if (access.mode !== 'invite') void setRule({ mode: 'invite' }, t('access.savedInvite'));
-                }}
-              />
-            )}
-            {m.id === 'domain' && choice === 'domain' && (
-              <DomainConfig
-                demoId={demoId}
-                domains={access.domains}
-                editable={editable}
-                onSaved={(next) => {
-                  if (next.length && access.mode !== 'domain')
-                    void setRule({ mode: 'domain' }, t('access.savedDomain'));
-                  else void reload();
-                }}
-              />
-            )}
-            {m.id === 'password' && choice === 'password' && (
-              <div className="l11-cfg">
-                <form
-                  className="field l11-field"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void setPassword(pw, t('access.pwSaved')).then((ok) => ok && setPw(''));
+              <label
+                className={`opt-card l11-opt${m.available ? '' : ' is-soon'}${forbidden(m.id) ? ' is-ruled' : ''}`}
+              >
+                <input
+                  id={`acc-${m.id}`}
+                  type="radio"
+                  name="acc"
+                  value={m.id}
+                  checked={choice === m.id}
+                  disabled={!m.available}
+                  aria-disabled={forbidden(m.id) || undefined}
+                  aria-describedby={forbidden(m.id) ? `acc-${m.id}-rule` : undefined}
+                  tabIndex={choice === m.id || (forbidden(m.id) && forbidden(choice)) ? 0 : -1}
+                  onChange={() => pick(m.id)}
+                />
+                <span className="l11-ic">{m.icon}</span>
+                <span className="grow">
+                  <b>
+                    {t(`access.mode.${m.id}`)} {!m.available && soon}
+                  </b>
+                  <span className="t-caption muted">{t(`access.modeHelp.${m.id}`)}</span>
+                  {forbidden(m.id) && (
+                    <span className="t-caption l11-rule" id={`acc-${m.id}-rule`}>
+                      {choice === m.id ? t('rules.keptMode') : t('rules.disabledByRules')}
+                    </span>
+                  )}
+                </span>
+              </label>
+              {forbidden(m.id) && can('workspace.settings') && (
+                <Link className="mk-link l11-rule-link" to="/settings/security">
+                  {t('rules.seeRules')}
+                </Link>
+              )}
+              {m.id === 'invite' && choice === 'invite' && (
+                <InviteConfig
+                  demoId={demoId}
+                  editable={editable}
+                  canSend={can('members.manage')}
+                  onFirst={() => {
+                    setInvites(1);
+                    if (access.mode !== 'invite') void setRule({ mode: 'invite' }, t('access.savedInvite'));
                   }}
-                >
-                  <label htmlFor="acc-pw">{t('access.password')}</label>
-                  <PasswordField
-                    value={pw}
-                    onChange={setPw}
-                    placeholder={access.password_changed_at ? t('access.pwKeep') : ''}
-                    describedBy="acc-pw-h"
-                  />
-                  <span className="help" id="acc-pw-h">
-                    {t('access.pwHelp')}
-                    {access.password_changed_at &&
-                      ` ${t('access.pwChanged', { when: formatRelativeShort(access.password_changed_at) })}`}
-                  </span>
-                  <div className="pwf-save">
-                    <button type="submit" className="btn btn-primary btn-sm" disabled={pw.length < 8}>
-                      {access.password_changed_at ? t('access.pwUpdate') : t('access.pwSave')}
-                    </button>
-                  </div>
-                </form>
-                <div className="setting">
-                  <span className="t-label">
-                    {t('access.askEmail')} {soon}
-                  </span>
-                  <span className="switch">
-                    <input type="checkbox" disabled aria-label={t('access.askEmail')} />
-                    <span />
-                  </span>
+                />
+              )}
+              {m.id === 'domain' && choice === 'domain' && (
+                <DomainConfig
+                  demoId={demoId}
+                  domains={access.domains}
+                  editable={editable}
+                  onSaved={(next) => {
+                    if (next.length && access.mode !== 'domain')
+                      void setRule({ mode: 'domain' }, t('access.savedDomain'));
+                    else void reload();
+                  }}
+                />
+              )}
+              {m.id === 'password' && choice === 'password' && (
+                <div className="l11-cfg">
+                  <form
+                    className="field l11-field"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void setPassword(pw, t('access.pwSaved')).then((ok) => ok && setPw(''));
+                    }}
+                  >
+                    <label htmlFor="acc-pw">{t('access.password')}</label>
+                    <PasswordField
+                      value={pw}
+                      onChange={setPw}
+                      placeholder={access.password_changed_at ? t('access.pwKeep') : ''}
+                      describedBy="acc-pw-h"
+                    />
+                    <span className="help" id="acc-pw-h">
+                      {t('access.pwHelp')}
+                      {access.password_changed_at &&
+                        ` ${t('access.pwChanged', { when: formatRelativeShort(access.password_changed_at) })}`}
+                    </span>
+                    <div className="pwf-save">
+                      <button type="submit" className="btn btn-primary btn-sm" disabled={pw.length < 8}>
+                        {access.password_changed_at ? t('access.pwUpdate') : t('access.pwSave')}
+                      </button>
+                    </div>
+                  </form>
+                  {/* r113 : réglage pas encore disponible, non rendu */}
+                  {SHOW_SOON && (
+                    <div className="setting">
+                      <span className="t-label">
+                        {t('access.askEmail')} {soon}
+                      </span>
+                      <span className="switch">
+                        <input type="checkbox" disabled aria-label={t('access.askEmail')} />
+                        <span />
+                      </span>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
-          </div>
-        ))}
+              )}
+            </div>
+          ))}
       </fieldset>
       {error && (
         <p className="error-msg l11-err" role="alert">

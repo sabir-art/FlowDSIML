@@ -28,6 +28,7 @@ import {
   type Article,
 } from './articles';
 import './help.css';
+import { SHOW_SOON } from '../lib/bientot';
 
 function Marked({ text, terms }: { text: string; terms: string[] }) {
   return (
@@ -222,17 +223,19 @@ export function HelpDrawer({
                   <section className="help-sec" aria-labelledby="help-page">
                     <h3 id="help-page">{t('help.onPage', { page: t(`help.page.${page}`) })}</h3>
                     {onPage.map((a) => link(a))}
-                    {/* Sans visite : l'entrée reste, désactivée, avec « Bientôt » */}
-                    <button
-                      type="button"
-                      className="fd-btn fd-btn--sm help-tour"
-                      aria-disabled={tour ? undefined : true}
-                      onClick={() => tour && setTouring(true)}
-                    >
-                      <Play aria-hidden="true" />
-                      {t('help.tour')}
-                      {!tour && <span className="soon-text">{t('shell.soon')}</span>}
-                    </button>
+                    {/* r113 : sans visite, l'entrée n'est pas rendue (plus de « Bientôt ») */}
+                    {(tour || SHOW_SOON) && (
+                      <button
+                        type="button"
+                        className="fd-btn fd-btn--sm help-tour"
+                        aria-disabled={tour ? undefined : true}
+                        onClick={() => tour && setTouring(true)}
+                      >
+                        <Play aria-hidden="true" />
+                        {t('help.tour')}
+                        {!tour && <span className="soon-text">{t('shell.soon')}</span>}
+                      </button>
+                    )}
                   </section>
                 )}
                 <Academy />

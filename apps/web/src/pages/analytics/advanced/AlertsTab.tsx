@@ -33,6 +33,7 @@ import { Loading } from '../../../components/guards';
 import type { Segment } from './SegmentsTab';
 import { EmptyState, Select, StatusBadge } from '@flowdsiml/ui';
 import { AlertsPreview } from '../../../components/EmptyPreviews';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 export type Alert = Tables<'alerts'>;
 export const TRIGGERS = [
@@ -489,12 +490,12 @@ function AlertDialog({
                     {t(mine ? 'analytics.adv.al.emailHelp' : 'analytics.adv.al.emailOwner')}
                   </p>
                 </>
-              ) : (
+              ) : SHOW_SOON ? (
                 <label className="check is-soon" aria-disabled="true">
                   <input type="checkbox" disabled checked={mail} readOnly />
                   {t('analytics.adv.al.email')} <span className="soon-text">{t('shell.soon')}</span>
                 </label>
-              )}
+              ) : null}
               <label className="check" aria-disabled={!slackOn || undefined}>
                 <input
                   type="checkbox"

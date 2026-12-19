@@ -46,6 +46,7 @@ import {
 } from './analyticsShared';
 import { Sessions } from './AnalyticsSessions';
 import { emptyAnalytics, Overview } from './AnalyticsOverview';
+import { SHOW_SOON } from '../../lib/bientot';
 
 // Réexport : la vue « Visiteurs » d'une démo (pages/demo) importe Sessions depuis ce fichier
 export { Sessions } from './AnalyticsSessions';
@@ -312,14 +313,19 @@ export function AnalyticsPage() {
               icon: <ShieldCheck />,
               onSelect: () => setMeasureOpen(true),
             },
-            {
-              label: t('analytics.dates'),
-              icon: <Calendar />,
-              disabled: true,
-              hint: t('shell.soon'),
-              end: <span className="soon-text">{t('shell.soon')}</span>,
-              onSelect: () => undefined,
-            },
+            // r113 : fuseau et format des dates pas encore réglables, l'entrée n'est pas rendue
+            ...(SHOW_SOON
+              ? [
+                  {
+                    label: t('analytics.dates'),
+                    icon: <Calendar />,
+                    disabled: true,
+                    hint: t('shell.soon'),
+                    end: <span className="soon-text">{t('shell.soon')}</span>,
+                    onSelect: () => undefined,
+                  },
+                ]
+              : []),
           ]}
         />
       </div>
