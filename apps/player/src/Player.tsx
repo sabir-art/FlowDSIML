@@ -106,6 +106,7 @@ import type { QuizResult, TrackerLike } from './api';
 import { LeadForm } from './LeadForm';
 import { CenterNext, type FromCenter } from './CenterNext';
 import { contentLang, useDocLang } from './docLang';
+import { ONE_LANGUAGE } from './uneLangue';
 
 interface Props {
   manifest: Manifest;
@@ -1755,13 +1756,16 @@ export function Player({
           <VoiceBarTail {...voiceBar} />
           <span class="p-sep" aria-hidden="true" />
           <VoiceBarMute {...voiceBar} />
-          <button
-            class="p-icon-btn p-icon-btn--ghost p-lang"
-            onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
-            aria-label={t.language}
-          >
-            <Globe {...ICON} />
-          </button>
+          {/* r118 (D23) : le lecteur reste en français, le bouton de langue est caché */}
+          {!ONE_LANGUAGE && (
+            <button
+              class="p-icon-btn p-icon-btn--ghost p-lang"
+              onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
+              aria-label={t.language}
+            >
+              <Globe {...ICON} />
+            </button>
+          )}
           {document.fullscreenEnabled && (
             <button
               class="p-icon-btn p-icon-btn--ghost p-fs"

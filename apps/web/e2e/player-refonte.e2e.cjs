@@ -53,12 +53,13 @@ const manifest = require('./player-maquette.cjs');
     (await p.locator('.p-tip').getByText('Précédent').count()) === 0,
     'PY-4 : pas de « Précédent » dans la bulle',
   );
-  await p.getByRole('button', { name: 'Langue : français' }).click();
+  // r118 (D23) : le lecteur reste en français, plus de bouton de langue
   ok(
-    (await p.locator('.p-meta').textContent()) === 'DSI Missions Locales · 6 steps',
-    'PY-3 : bouton de langue (interface en anglais)',
+    (await p.locator('.p-lang').count()) === 0 &&
+      (await p.getByRole('button', { name: /^Langue|^Language/ }).count()) === 0 &&
+      (await p.locator('.p-meta').textContent()) === 'DSI Missions Locales · 6 étapes',
+    'r118 : bouton de langue absent, interface en français',
   );
-  await p.getByRole('button', { name: 'Language: English' }).click();
   await next(p);
   await p.waitForTimeout(300);
   await next(p);
