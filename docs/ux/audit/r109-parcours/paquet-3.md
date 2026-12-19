@@ -35,7 +35,7 @@ Les captures de la voix off (IA, micro, fichier) et de la console d'administrati
 
 18 constats, r110 à r127 :
 - 2 P1 : r110 (page Extension), r118 (bouton de langue du lecteur) ;
-- 10 P2 : r111 à r115, r117, r119 (fusion validée par le chef), r122 et r127 ;
-- 6 P3 : r116, r120, r121, r123 à r126.
+- 9 P2 : r111 à r115, r117, r119 (fusion validée par le chef), r122 et r127 ;
+- 7 P3 : r116, r120, r121, r123 à r126.
 
 Je referai un passage complet une fois ces corrections livrées.
