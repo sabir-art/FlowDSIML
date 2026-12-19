@@ -516,7 +516,7 @@
   height: 56px;
   padding: 8px 16px 8px 8px;
   border: 1px dashed var(--fd-color-border-field);
-  border-radius: 999px;
+  border-radius: var(--fd-radius-round);
   background: var(--fd-color-surface-sunken);
 }
 :root .mk .ed-tool .vo-aud--rec > .vo-play {
