@@ -296,9 +296,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const items = await p.getByRole('menuitem').allInnerTexts();
   ok(
     // Retours 24/11 (2e série) §0 et §1 : Exporter est un mode de Partager, plus une entrée du menu ⋯
-    ['Présenter', 'Traduire'].every((x) => items.some((i) => i.includes(x))) &&
+    // D23 (r105) : une seule langue, « Traduire » n'est plus proposé (vérifié absent)
+    items.some((i) => i.includes('Présenter')) &&
+      !items.some((i) => i.includes('Tradui')) &&
       !items.some((i) => /^Exporter/.test(i.trim())),
-    'Plus : Présenter, Traduire ; Exporter est dans Partager',
+    'Plus : Présenter, sans Traduire (D23) ; Exporter est dans Partager',
   );
   await p.keyboard.press('Escape');
   ok(/Enregistré/.test(await p.locator('.ed-state').innerText()), 'état en texte « Enregistré »');

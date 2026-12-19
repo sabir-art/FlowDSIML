@@ -6,6 +6,7 @@ import { parseManifest } from '@flowdsiml/manifest';
 import { brandOf, demoLang, stepsFromManifest, type ExportDemo } from '@flowdsiml/exports/model';
 import { supabase } from '../../lib/supabase';
 import { publicDemoUrl } from '../../lib/embed';
+import { ONE_LANGUAGE } from '../../lib/uneLangue';
 
 export type ExportSource =
   { kind: 'ok'; demo: ExportDemo; logoUrl: string | null } | { kind: 'unpublished'; title: string };
@@ -63,8 +64,9 @@ export async function loadExportSource(demoId: string): Promise<ExportSource> {
       // L48-A : plus de mention imposée par l'offre (fonctions ouvertes à tous)
       showBranding: false,
       device: m.device === 'mobile' ? 'mobile' : 'desktop',
-      // L29 : langue de la démo (métadonnées du PDF, version accessible), chapitres et quiz
-      lang: demoLang(m.locale),
+      // L29 : langue de la démo (métadonnées du PDF, version accessible), chapitres et quiz ; D23 (r105) : une seule
+      // langue, le document est déclaré en français
+      lang: demoLang(ONE_LANGUAGE ? 'fr' : m.locale),
       chapters: m.chapters.map((c) => ({ id: c.id, title: c.title })),
       questions: (m.quiz?.questions ?? []).map((q) => q.prompt).filter(Boolean),
       steps: steps.map((s) => {

@@ -3414,3 +3414,25 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   et s'affinent jusqu'à 1 px avec un écart minimal de 1 px : à 32 barres, elles débordaient sous la durée
   « 0:00 / 0:01 » pendant la lecture. La pulsation s'arrête en mouvement réduit (spec). L'attente du bouton Aperçu
   (`.vo-pv-wait`) n'est pas modifiée.
+
+## 19/12 · Retours r095 à r105 : choix faits sans spec précise
+
+- r099 : la CSS de la spec pose fond et contour sur `.vo-card` comme sur `.vo-mini`. La carte complète « Voix en
+  place » n'est donc plus la bande pleine largeur de r092 : elle est bordée, arrondie et posée dans la section.
+  L'attente de l'e2e voix-off est mise à jour (la spec a changé). Question posée à l'UX.
+- r100 : pilule au jeton `--fd-radius-round` (garde RADIUS-01), au lieu de `999px`.
+- r102 : la console n'a pas de barre latérale. L'interrupteur « Thème sombre » de l'app se place à droite de sa
+  barre du haut, avant l'aide. Sous 1 024 px, seule la piste est visible.
+- r104 : l'encart remplace la phrase des règles d'Auto dans le bandeau d'attention, en haut de la page. Le menu
+  « Remplacer par… » a un vrai libellé visible. Les autres causes (clé manquante, modèle retiré) restent dans le
+  bandeau.
+- r105 (D23) : un seul interrupteur, `ONE_LANGUAGE` (`apps/web/src/lib/uneLangue.ts`). Trois points hors de
+  l'inventaire de l'UX :
+  - la fonction « Traduire » de Paramètres › Assistance IA est cachée elle aussi ;
+  - le bandeau de la console ne cite plus « Traduction » ;
+  - le PDF est déclaré en français aussi côté serveur (`exports/lib.ts`).
+  `translate_texts` est retiré des M livrées : il n'est plus déclaré au modèle, mais son code et ses libellés
+  d'historique restent. Le champ `language` de `set_player_settings` est retiré du schéma et refusé par le
+  navigateur.
+- Le lecteur public a un bouton de langue (« Langue : français », e2e player-refonte), alors que l'inventaire r105
+  dit « rien à faire ». Je n'y ai pas touché ; c'est signalé au chef.

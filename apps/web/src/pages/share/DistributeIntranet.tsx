@@ -14,6 +14,7 @@ import { embedUrl, hostOf, iframeCode, originAllowed, popupCode } from './distri
 import { Select } from '@flowdsiml/ui';
 import { Segmented } from './distributeParts';
 import type { DemoInfo } from './distributeTypes';
+import { ONE_LANGUAGE } from '../../lib/uneLangue';
 
 type Info = DemoInfo;
 
@@ -215,22 +216,25 @@ export function IntranetPanel({
               </div>
             </>
           )}
-          <div className="setting">
-            <label className="t-label" htmlFor={`${id}-lang`}>
-              {t('distribute.intranet.lang')}
-            </label>
-            <Select
-              id={`${id}-lang`}
-              size="sm"
-              className="dif-auto"
-              value={lang}
-              onChange={(e) => setLang(e.target.value as 'demo' | 'fr' | 'en')}
-            >
-              <option value="demo">{t('distribute.intranet.langDemo')}</option>
-              <option value="fr">Français</option>
-              <option value="en">English</option>
-            </Select>
-          </div>
+          {/* D23 (r105) : une seule langue, plus de « Langue de l'interface » (le bouton est en français) */}
+          {!ONE_LANGUAGE && (
+            <div className="setting">
+              <label className="t-label" htmlFor={`${id}-lang`}>
+                {t('distribute.intranet.lang')}
+              </label>
+              <Select
+                id={`${id}-lang`}
+                size="sm"
+                className="dif-auto"
+                value={lang}
+                onChange={(e) => setLang(e.target.value as 'demo' | 'fr' | 'en')}
+              >
+                <option value="demo">{t('distribute.intranet.langDemo')}</option>
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+              </Select>
+            </div>
+          )}
         </div>
         <div>
           <span className="t-label dif-lbl">{t('distribute.intranet.preview')}</span>

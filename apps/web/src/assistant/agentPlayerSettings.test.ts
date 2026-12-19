@@ -22,10 +22,9 @@ describe('set_player_settings (A3d, spec §3.5)', () => {
     ]);
   });
 
-  it('langue, barre de progression (dans le thème), checklist : clés données seulement', () => {
+  it('barre de progression (dans le thème), checklist : clés données seulement', () => {
     const r = plan(
       {
-        language: 'en',
         progress: false,
         checklist: true,
         checklistTitle: 'Votre parcours',
@@ -34,14 +33,13 @@ describe('set_player_settings (A3d, spec §3.5)', () => {
       { locale: 'fr', theme: { primary: '#123456' }, voice: { player: 'orb' } },
     );
     expect(lines(r)).toEqual([
-      ['language', 'fr', 'en'],
       ['progress', 'true', 'false'],
       ['checklist', 'false', 'true'],
       ['checklistTitle', '', 'Votre parcours'],
       ['checklistPosition', 'right', 'left'],
     ]);
     expect(after(r)).toEqual({
-      locale: 'en',
+      locale: 'fr',
       theme: { primary: '#123456', progress: false },
       voice: { player: 'orb' },
       checklist: { enabled: true, title: 'Votre parcours', position: 'left' },
@@ -53,13 +51,15 @@ describe('set_player_settings (A3d, spec §3.5)', () => {
       { player: 'orb' },
       { captions: true },
       { language: 'nl' },
+      // D23 (r105) : une seule langue, la langue du lecteur n'est plus un champ de l'outil
+      { language: 'en' },
       { autoplaySeconds: 1 },
       { autoplaySeconds: 31 },
       { checklistPosition: 'top' },
       { progress: 'oui' },
     ])
       expect(plan(input)).toEqual({ ok: false, code: 'BAD_INPUT' });
-    expect(plan({ language: 'fr', progress: true })).toEqual({ ok: false, code: 'NO_CHANGE' });
+    expect(plan({ progress: true })).toEqual({ ok: false, code: 'NO_CHANGE' });
   });
 
   it('proposé au modèle (SHIPPED_M)', () => {

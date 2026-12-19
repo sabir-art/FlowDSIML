@@ -1,6 +1,6 @@
 import { AtSign, Check, ListChecks, Paperclip, Plus, Slash, X } from 'lucide-react';
 import { ACCEPT } from './attachFiles';
-import { COMMANDS, CommandLine, type Command } from './SlashCommands';
+import { SHOWN_COMMANDS, CommandLine, type Command } from './SlashCommands';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -225,7 +225,7 @@ export function ContextMenu({
                 <p className="aim-head" id="ai-ctx-cmd-h">
                   {t('agent.cmd.head')}
                 </p>
-                {COMMANDS.map((c) => (
+                {SHOWN_COMMANDS.map((c) => (
                   <div
                     key={c.cmd}
                     role="menuitem"

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { getPortal } from '../lib/floating';
+import { ONE_LANGUAGE } from '../lib/uneLangue';
 
 /**
  * AGENT-01 §4.2, partie (b) du « + » : commandes `/`. Tapées en début de message, elles ouvrent une liste en combobox
@@ -18,6 +19,10 @@ export const COMMANDS = [
   { cmd: '/aide', key: 'help' },
 ] as const;
 export type Command = (typeof COMMANDS)[number];
+/** Commandes proposées : D23 (r105), une seule langue, « /traduire » n'est plus listée (le code reste). */
+export const SHOWN_COMMANDS: readonly Command[] = COMMANDS.filter(
+  (c) => !(ONE_LANGUAGE && c.key === 'translate'),
+);
 
 /** Saisie après « / » quand le message commence par une commande en cours de frappe, sinon null. */
 export function slashQuery(draft: string): string | null {
@@ -26,7 +31,7 @@ export function slashQuery(draft: string): string | null {
 }
 export function slashMatches(query: string): Command[] {
   const q = query.toLocaleLowerCase('fr');
-  return COMMANDS.filter((c) => c.cmd.slice(1).startsWith(q));
+  return SHOWN_COMMANDS.filter((c) => c.cmd.slice(1).startsWith(q));
 }
 
 /** Contenu d'une ligne de commande : « /quiz » et son libellé. */

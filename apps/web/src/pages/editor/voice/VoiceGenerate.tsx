@@ -12,6 +12,7 @@ import { Select } from '@flowdsiml/ui';
 import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { FreshVoice } from './FreshVoice';
+import { ONE_LANGUAGE } from '../../../lib/uneLangue';
 import { VoicePreview } from './VoicePreview';
 import { useAiQuotaGate } from '../../../assistant/AiQuotaDialog';
 import { usePhaseFocus } from '../../../assistant/usePhaseFocus';
@@ -87,8 +88,9 @@ export function VoiceGenerate({
   // raw : texte avec ses variables ({{company}}), gardé tel quel comme transcription (sous-titres du visiteur)
   const [res, setRes] = useState<{ path: string; durationMs: number; url: string; raw: string } | null>(null);
   // L62 §1 / INSPECTOR-01 : langue de la synthèse, celle de la démo par défaut
-  const [ttsLang, setTtsLang] = useState(lang);
-  useEffect(() => setTtsLang(lang), [lang]);
+  // D23 (r105) : une seule langue, la synthèse est en français (plus de menu Langue)
+  const [ttsLang, setTtsLang] = useState(ONE_LANGUAGE ? 'fr' : lang);
+  useEffect(() => setTtsLang(ONE_LANGUAGE ? 'fr' : lang), [lang]);
   const { voices, aliases, ready } = useVoiceList(ws, ttsLang);
   useEffect(() => {
     if (ready) setVoice((cur) => pickVoice(voices, aliases, cur)?.id ?? cur);
@@ -316,26 +318,28 @@ export function VoiceGenerate({
       </div>
       {/* Région commune « Synthèse » : la langue et la voix forment un tout ; l'action est posée 12 px dessous */}
       <Region title={t('editor.voice.synthesis')}>
-        {/* Planche v1.1 : liste compacte, drapeau (SVG) et nom de la langue */}
-        <div className="field">
-          <label htmlFor={`vo-gl-${stepId}`}>{t('editor.voice.language')}</label>
-          <span className="insp-flagsel">
-            <Flag lang={ttsLang} />
-            <Select
-              id={`vo-gl-${stepId}`}
-              size="sm"
-              disabled={busy}
-              value={ttsLang}
-              onChange={(e) => setTtsLang(e.target.value)}
-            >
-              {Array.from(new Set([lang, ...TTS_LANGS])).map((c) => (
-                <option key={c} value={c}>
-                  {langName(c)}
-                </option>
-              ))}
-            </Select>
-          </span>
-        </div>
+        {/* Planche v1.1 : liste compacte, drapeau (SVG) et nom de la langue ; D23 (r105) : cachée */}
+        {!ONE_LANGUAGE && (
+          <div className="field">
+            <label htmlFor={`vo-gl-${stepId}`}>{t('editor.voice.language')}</label>
+            <span className="insp-flagsel">
+              <Flag lang={ttsLang} />
+              <Select
+                id={`vo-gl-${stepId}`}
+                size="sm"
+                disabled={busy}
+                value={ttsLang}
+                onChange={(e) => setTtsLang(e.target.value)}
+              >
+                {Array.from(new Set([lang, ...TTS_LANGS])).map((c) => (
+                  <option key={c} value={c}>
+                    {langName(c)}
+                  </option>
+                ))}
+              </Select>
+            </span>
+          </div>
+        )}
         <div className="field">
           <span className="t-label" id={`vo-gv-${stepId}`}>
             {t('ai.voice.voice')}

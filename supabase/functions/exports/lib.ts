@@ -202,7 +202,8 @@ export async function exportHtml(body: Record<string, unknown>, deps: Deps): Pro
       context: '',
       showBranding: false,
       device: m.device === 'mobile' ? ('mobile' as const) : ('desktop' as const),
-      lang: demoLang(m.locale),
+      // D23 (r105) : une seule langue, le document est déclaré en français
+      lang: demoLang('fr'),
       chapters: m.chapters.map((c: { id: string; title: string }) => ({ id: c.id, title: c.title })),
       questions: (m.quiz?.questions ?? []).map((q: { prompt: string }) => q.prompt).filter(Boolean),
       steps,

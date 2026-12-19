@@ -1,3 +1,4 @@
+import { ONE_LANGUAGE } from '../../lib/uneLangue';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Shield } from 'lucide-react';
@@ -165,7 +166,10 @@ export function AiSettings() {
                 </div>
               </div>
               <div className="stg-ctl stg-opts">
-                {AI_FEATURES.filter((f) => !AUDIO_FEATURES.includes(f)).map((f) => (
+                {/* D23 (r105) : une seule langue, la fonction « Traduire » n'est plus listée (son réglage reste) */}
+                {AI_FEATURES.filter(
+                  (f) => !AUDIO_FEATURES.includes(f) && !(ONE_LANGUAGE && f === 'translate'),
+                ).map((f) => (
                   <label key={f} className="stg-opt">
                     <input
                       type="checkbox"

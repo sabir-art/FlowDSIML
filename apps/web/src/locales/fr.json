@@ -5839,7 +5839,7 @@
       "images": "Images générées"
     },
     "settings": {
-      "sub": "Propositions de textes, traductions et suggestions dans l’éditeur. Rien n’est appliqué sans votre validation.",
+      "sub": "Propositions de textes et suggestions dans l’éditeur. Rien n’est appliqué sans votre validation.",
       "switch": "Activer l’Assistance IA",
       "on": "Activée.",
       "off": "Désactivée.",
@@ -6650,7 +6650,7 @@
       "othersHelp": "Ajoutés au fil des besoins",
       "soon": "Bientôt",
       "use": {
-        "anthropic": "Modèles Claude · assistant, rédaction, cohérence, traduction",
+        "anthropic": "Modèles Claude · assistant, rédaction, cohérence",
         "openai": "Modèles GPT · transcription",
         "elevenlabs": "Voix de synthèse"
       },

@@ -154,17 +154,6 @@ const CASES = [
     task: 'suggest',
   },
   {
-    name: 'Traduire',
-    route: `/#/demos/${DEMO}/edit`,
-    open: async (p) => {
-      await p.getByRole('button', { name: 'Plus d’options' }).click();
-      await p.getByRole('menuitem', { name: 'Traduire la démo…' }).click();
-    },
-    go: (p) => p.getByRole('button', { name: 'Préparer la traduction' }).click(),
-    done: (p) => p.getByRole('button', { name: 'Créer la copie' }),
-    task: 'translate',
-  },
-  {
     name: 'Générer une démo',
     route: '/#/demos',
     before: async (p) => {
@@ -396,8 +385,26 @@ async function runCase(b, c, refused) {
     );
     if (c.task) ok(r.calls === 1, `${label} : une seule demande « ${c.task} » envoyée (${r.calls})`);
   }
-  // 7 ter : statut en échec et IA désactivée côté serveur : le refus est dit en role="alert" (règle 4)
-  const t = CASES.find((x) => x.name === (WIDTH >= 1024 ? 'Traduire' : 'Générer une démo'));
+  // D23 (r105) : une seule langue. La fenêtre « Traduire » n'est plus proposée : son entrée est vérifiée absente
+  if (WIDTH >= 1024 && (!only || only === 'Traduire')) {
+    const ctx = await b.newContext({ viewport: { width: WIDTH, height: 900 }, locale: 'fr-FR' });
+    const p = await ctx.newPage();
+    const state = seed();
+    state.ai = { ...AI };
+    await install(p, state);
+    await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await p.getByRole('button', { name: 'Plus d’options' }).click();
+    await p.getByRole('menu').waitFor();
+    const items = await p.getByRole('menuitem').allInnerTexts();
+    ok(
+      items.length > 3 && !items.some((x) => /Tradui/.test(x)),
+      `Traduire (${WIDTH} px) : « Traduire la démo… » absent de « Plus d’options » (D23)`,
+    );
+    await ctx.close();
+  }
+  // 7 ter : statut en échec et IA désactivée côté serveur : le refus est dit en role="alert" (règle 4). Avant D23,
+  // sur la fenêtre Traduire ; maintenant sur Suggestions, autre fenêtre IA de l'éditeur
+  const t = CASES.find((x) => x.name === (WIDTH >= 1024 ? 'Suggestions' : 'Générer une démo'));
   if (FAIL && (!only || only === t.name)) {
     const r = await runCase(b, t, true);
     ok(

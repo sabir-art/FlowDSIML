@@ -105,6 +105,7 @@ function stepsClosedBefore() {
   }
 }
 import { PresentDialog } from '../present/PresentDialog';
+import { ONE_LANGUAGE } from '../../lib/uneLangue';
 import { FindBar } from './FindBar';
 import { ShortcutsDialog, isMac } from '../../components/ShortcutsDialog';
 import type { Manifest } from '@flowdsiml/manifest';
@@ -1097,8 +1098,8 @@ export function EditorPage() {
                 ...(can('demo.edit')
                   ? [{ label: t('distribute.menu'), icon: <Send />, onSelect: () => setDistributing(true) }]
                   : []),
-                // L30-03 : copie traduite (Assistance IA)
-                ...(can('demo.edit')
+                // L30-03 : copie traduite (Assistance IA) ; D23 (r105) : cachée, une seule langue
+                ...(can('demo.edit') && !ONE_LANGUAGE
                   ? [
                       {
                         label: t('ai.translate.menu'),

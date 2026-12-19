@@ -297,17 +297,18 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     const FN = {
       'Assistant IA de l’éditeur': 'assistant',
       'Rédaction automatique': 'write',
-      Traduction: 'translate',
       Voix: 'voice',
     };
     const fnRow = (name) =>
       p3.locator('.console-ai-fns .console-ai-row').filter({ has: p3.locator(`#ai-fn-${FN[name]}`) });
     const states = await p3.locator('.console-ai-fns .console-ai-fstate').allInnerTexts();
     ok(
-      states.length === 6 &&
+      // D23 (r105) : une seule langue, la fonction « Traduction » n'est plus montrée (5 fonctions)
+      states.length === 5 &&
         states.every((x) => x.trim() === 'Actif') &&
-        (await p3.locator('.console-ai-attention').count()) === 0,
-      `6 fonctions, toutes « Actif », pas de bandeau (${states.map((x) => x.trim()).join(', ')})`,
+        (await p3.locator('.console-ai-attention').count()) === 0 &&
+        (await p3.locator('#ai-fn-translate').count()) === 0,
+      `5 fonctions (sans « Traduction », D23), toutes « Actif », pas de bandeau (${states.map((x) => x.trim()).join(', ')})`,
     );
     ok(
       (await fnRow('Assistant IA de l’éditeur').locator('.fd-sel').innerText()).includes('Auto · voir') &&
@@ -315,14 +316,14 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         (await fnRow('Voix').locator('.fd-sel').innerText()).includes('ElevenLabs · voix multilingue'),
       'défauts : Auto pour l’assistant, Claude Haiku pour la rédaction, ElevenLabs pour la voix',
     );
-    // Changement : Traduction → Claude Opus, toast avec Annuler
-    await fnRow('Traduction').locator('.fd-sel').click();
+    // Changement : Rédaction automatique → Claude Opus, toast avec Annuler (avant D23 : sur la Traduction)
+    await fnRow('Rédaction automatique').locator('.fd-sel').click();
     await p3.getByRole('option', { name: /Claude Opus/ }).click();
-    await p3.getByText('Traduction : Claude Opus').waitFor();
-    ok(s3.aiFnModels.translate === 'claude-opus-5-5', 'Traduction : Claude Opus enregistré');
+    await p3.getByText('Rédaction automatique : Claude Opus').waitFor();
+    ok(s3.aiFnModels.write === 'claude-opus-5-5', 'Rédaction automatique : Claude Opus enregistré');
     await p3.waitForTimeout(200);
     ok(
-      (await p3.evaluate(() => document.activeElement?.id)) === 'ai-fn-translate',
+      (await p3.evaluate(() => document.activeElement?.id)) === 'ai-fn-write',
       'souris : le focus reste sur la liste de la fonction changée (WCAG 2.4.3)',
     );
     await p3.locator('.toast').getByRole('button', { name: 'Annuler' }).click();
@@ -348,9 +349,9 @@ const GOOD2 = 'sk-fictive-bonne-000333';
       'listes de 40 px (spec §3)',
     );
     ok(
-      !s3.aiFnModels.translate &&
-        (await fnRow('Traduction').locator('.fd-sel').innerText()).includes('Claude Sonnet'),
-      'Annuler : retour au modèle précédent (défaut, Claude Sonnet)',
+      !s3.aiFnModels.write &&
+        (await fnRow('Rédaction automatique').locator('.fd-sel').innerText()).includes('Claude Haiku'),
+      'Annuler : retour au modèle précédent (défaut, Claude Haiku)',
     );
     if (SHOTS) await p3.screenshot({ path: `${SHOTS}/console-modeles-fonctions${sfx}.png`, fullPage: true });
     await p3.getByRole('link', { name: 'Historique des changements' }).click();
@@ -373,50 +374,52 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         ),
       );
     ok(
-      jc.includes('Traduction | Claude Sonnet (défaut) | Claude Opus') &&
-        jc.includes('Traduction | Claude Opus | Claude Sonnet (défaut)') &&
-        !jr.some((x) => /claude-|translate|suggest/.test(x)) &&
+      jc.includes('Rédaction automatique | Claude Haiku (défaut) | Claude Opus') &&
+        jc.includes('Rédaction automatique | Claude Opus | Claude Haiku (défaut)') &&
+        !jr.some((x) => /claude-|write|suggest/.test(x)) &&
         jr.every((x) => /Clé IA|Modèle IA/.test(x)),
-      `journal filtré sur Modèles IA, lisible (${jr.length} lignes, ex. « ${jr.find((x) => x.includes('Traduction')) ?? ''} »)`,
+      `journal filtré sur Modèles IA, lisible (${jr.length} lignes, ex. « ${jr.find((x) => x.includes('Rédaction automatique')) ?? ''} »)`,
     );
     await p3.goto(`${APP}/#/console/modeles`);
     await p3.getByRole('heading', { name: 'Modèle par fonction' }).waitFor();
     await axe(p3, 'modèle par fonction');
 
     // Modèle retiré : repli et bandeau
-    s3.aiFnModels.translate = 'claude-ancien-4';
+    s3.aiFnModels.write = 'claude-ancien-4';
     await p3.reload();
     await p3.getByRole('heading', { name: 'Modèle par fonction' }).waitFor();
     await p3.locator('.console-ai-attention').waitFor();
     ok(
       (await p3.locator('.console-ai-attention').innerText())
         .replace(/\s+/g, ' ')
-        .includes('1 fonction en repli, son modèle est retiré : Traduction.') &&
-        (await fnRow('Traduction').locator('.console-ai-pick.is-retired').count()) === 1 &&
-        (await fnRow('Traduction').innerText())
+        .includes('1 fonction en repli, son modèle est retiré : Rédaction automatique.') &&
+        (await fnRow('Rédaction automatique').locator('.console-ai-pick.is-retired').count()) === 1 &&
+        (await fnRow('Rédaction automatique').innerText())
           .replace(/\s+/g, ' ')
-          .includes('Modèle retiré : repli sur Claude Sonnet') &&
-        (await fnRow('Traduction').locator('.fd-sel').innerText()).includes('Ancien modèle (retiré)'),
-      'modèle retiré : bandeau par cause, bordure orange, repli sur le défaut de la fonction (Claude Sonnet)',
+          .includes('Modèle retiré : repli sur Claude Haiku') &&
+        (await fnRow('Rédaction automatique').locator('.fd-sel').innerText()).includes(
+          'Ancien modèle (retiré)',
+        ),
+      'modèle retiré : bandeau par cause, bordure orange, repli sur le défaut de la fonction (Claude Haiku)',
     );
     if (SHOTS) await p3.screenshot({ path: `${SHOTS}/console-modeles-retire${sfx}.png`, fullPage: true });
     await axe(p3, 'modèle retiré');
 
     // Clé manquante : fonctions coupées, l'espace voit « Indisponible pour le moment »
-    delete s3.aiFnModels.translate;
+    delete s3.aiFnModels.write;
     s3.aiKeys = {};
     await p3.reload();
     await p3.getByRole('heading', { name: 'Modèle par fonction' }).waitFor();
     await p3.locator('.console-ai-attention').waitFor();
     ok(
-      (await fnRow('Traduction').innerText()).includes('Clé Anthropic manquante\u00a0: coupée') &&
+      (await fnRow('Rédaction automatique').innerText()).includes('Clé Anthropic manquante\u00a0: coupée') &&
         (await fnRow('Voix').innerText()).includes('Actif') &&
-        /4 fonctions coupées faute de clé Anthropic : Assistant IA de l’éditeur, Rédaction automatique, Vérification de cohérence et Traduction\./.test(
+        /3 fonctions coupées faute de clé Anthropic : Assistant IA de l’éditeur, Rédaction automatique et Vérification de cohérence\./.test(
           (await p3.locator('.console-ai-attention').innerText()).replace(/\s+/g, ' '),
         ) &&
         ['assistant', 'translate', 'write'].every((f) => s3.aiCut.includes(f)) &&
         !s3.aiCut.includes('voice'),
-      `clé Anthropic manquante : 4 fonctions coupées (${s3.aiCut.join(', ')}), la voix reste active`,
+      `clé Anthropic manquante : 3 fonctions montrées coupées (${s3.aiCut.join(', ')}), la voix reste active`,
     );
     if (SHOTS) await p3.screenshot({ path: `${SHOTS}/console-modeles-coupee${sfx}.png`, fullPage: true });
     await p3.goto(`${APP}/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit`);

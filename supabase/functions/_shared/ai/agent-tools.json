@@ -2009,22 +2009,10 @@
       "zone": "editor.design",
       "base": "M",
       "status": "ready",
-      "description": "Réglages du lecteur de cette démo : langue du lecteur (pas une traduction des textes), lecture automatique et son délai par étape, barre de progression, checklist (affichée, titre, position). Voix off, sous-titres et orbe : set_voice_settings.",
+      "description": "Réglages du lecteur de cette démo : lecture automatique et son délai par étape, barre de progression, checklist (affichée, titre, position). Voix off, sous-titres et orbe : set_voice_settings.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "language": {
-            "type": "string",
-            "enum": [
-              "fr",
-              "en",
-              "es",
-              "de",
-              "it",
-              "pt",
-              "ar"
-            ]
-          },
           "autoplay": {
             "type": "boolean"
           },
@@ -2302,7 +2290,6 @@
     "set_voice_script",
     "set_voice_settings",
     "set_zoom",
-    "translate_texts",
     "unlink"
   ],
   "shippedC": [

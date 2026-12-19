@@ -2,7 +2,8 @@ import { VarChip } from '../../../components/VarChip';
 import { Flag } from '../../../components/inspector/Flag';
 import { FormatSection } from '../format/FormatSection';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
-import { CircleAlert, Languages, Plus, Trash2, X } from 'lucide-react';
+import { CircleAlert, Languages, Plus, Tags, Trash2, X } from 'lucide-react';
+import { ONE_LANGUAGE } from '../../../lib/uneLangue';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VarTextField } from '../vars/VarTextField';
@@ -106,43 +107,51 @@ export function SettingsTab({
       {/* INSPECTOR-01 v1.1 (Hick, Miller) : 2 sections ouvertes (Langue et étiquettes, Format des écrans), les
           réglages rares repliés avec leur résumé */}
       <div className="sec">
-        <SectionTitle icon={<Languages aria-hidden="true" />}>{t('editor.settings.langTags')}</SectionTitle>
-        <div className="field">
-          <label htmlFor="th-locale">{t('editor.settings.languageShort')}</label>
-          {/* Planche v1.1 : drapeau devant le nom de la langue */}
-          <span className="insp-flagsel">
-            <Flag lang={settings.locale ?? 'fr'} />
-            <Select
-              id="th-locale"
-              size="sm"
-              aria-label={t('editor.settings.language')}
-              disabled={readOnly}
-              value={settings.locale ?? 'fr'}
-              onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
-            >
-              {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
-              <option value="fr">Français</option>
-              <option value="en" lang="en">
-                English
-              </option>
-              <option value="es" lang="es">
-                Español
-              </option>
-              <option value="de" lang="de">
-                Deutsch
-              </option>
-              <option value="it" lang="it">
-                Italiano
-              </option>
-              <option value="pt" lang="pt">
-                Português
-              </option>
-              <option value="ar" lang="ar" dir="rtl">
-                {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
-              </option>
-            </Select>
-          </span>
-        </div>
+        {/* D23 (r105) : une seule langue ; la rubrique devient « Étiquettes » (icône tags), sans menu de langue. Une
+            démo réglée dans une autre langue garde sa valeur enregistrée, sans la montrer ni la modifier */}
+        {ONE_LANGUAGE ? (
+          <SectionTitle icon={<Tags aria-hidden="true" />}>{t('tags.title')}</SectionTitle>
+        ) : (
+          <SectionTitle icon={<Languages aria-hidden="true" />}>{t('editor.settings.langTags')}</SectionTitle>
+        )}
+        {!ONE_LANGUAGE && (
+          <div className="field">
+            <label htmlFor="th-locale">{t('editor.settings.languageShort')}</label>
+            {/* Planche v1.1 : drapeau devant le nom de la langue */}
+            <span className="insp-flagsel">
+              <Flag lang={settings.locale ?? 'fr'} />
+              <Select
+                id="th-locale"
+                size="sm"
+                aria-label={t('editor.settings.language')}
+                disabled={readOnly}
+                value={settings.locale ?? 'fr'}
+                onChange={(e) => set({ locale: e.target.value as NonNullable<DemoSettings['locale']> })}
+              >
+                {/* L30-03 : langues des copies traduites, chaque nom dans sa langue */}
+                <option value="fr">Français</option>
+                <option value="en" lang="en">
+                  English
+                </option>
+                <option value="es" lang="es">
+                  Español
+                </option>
+                <option value="de" lang="de">
+                  Deutsch
+                </option>
+                <option value="it" lang="it">
+                  Italiano
+                </option>
+                <option value="pt" lang="pt">
+                  Português
+                </option>
+                <option value="ar" lang="ar" dir="rtl">
+                  {'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'}
+                </option>
+              </Select>
+            </span>
+          </div>
+        )}
         <div className="field">
           <span className="label" id="tg-label">
             {t('tags.title')}

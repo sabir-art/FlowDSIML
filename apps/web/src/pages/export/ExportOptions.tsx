@@ -1,3 +1,4 @@
+import { ONE_LANGUAGE } from '../../lib/uneLangue';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -228,16 +229,19 @@ export function Options(p: {
                     <option value="landscape">{t('export.a4landscape')}</option>
                   </Select>
                 </div>
-                <div className="fd-field">
-                  <label className="fd-label" htmlFor={`${p.id}-lng`}>
-                    {t('export.lang')}
-                  </label>
-                  <Select id={`${p.id}-lng`} defaultValue="demo">
-                    <option value="demo">
-                      {t(i18n.language.startsWith('en') ? 'export.langEn' : 'export.langFr')}
-                    </option>
-                  </Select>
-                </div>
+                {/* D23 (r105) : une seule langue, plus de « Langue du document » (le PDF est déclaré en français) */}
+                {!ONE_LANGUAGE && (
+                  <div className="fd-field">
+                    <label className="fd-label" htmlFor={`${p.id}-lng`}>
+                      {t('export.lang')}
+                    </label>
+                    <Select id={`${p.id}-lng`} defaultValue="demo">
+                      <option value="demo">
+                        {t(i18n.language.startsWith('en') ? 'export.langEn' : 'export.langFr')}
+                      </option>
+                    </Select>
+                  </div>
+                )}
               </div>
             )}
           </>

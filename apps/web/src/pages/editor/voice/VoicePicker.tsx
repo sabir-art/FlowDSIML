@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Pause, Play, Search, X } from 'lucide-react';
 import { AiRequestError, callAi } from '../../../lib/ai';
+import { ONE_LANGUAGE } from '../../../lib/uneLangue';
 import { useAudioText } from '../../../assistant/AiAudio';
 
 /** L62 §8 : une voix du compte, telle que la fonction ai la renvoie (aucun nom de fournisseur). */
@@ -353,13 +354,18 @@ export function VoicePicker({
             <div className="vp-chips">
               {(
                 [
-                  [
-                    'lang',
-                    t('ai.voice.picker.langChip', {
-                      lang: fLang ? langName(fLang) : t('ai.voice.picker.all'),
-                    }),
-                    fLang !== lang,
-                  ],
+                  // D23 (r105) : une seule langue, plus de puce « Langue » ; seules les voix françaises sont listées
+                  ...(ONE_LANGUAGE
+                    ? []
+                    : ([
+                        [
+                          'lang',
+                          t('ai.voice.picker.langChip', {
+                            lang: fLang ? langName(fLang) : t('ai.voice.picker.all'),
+                          }),
+                          fLang !== lang,
+                        ],
+                      ] as const)),
                   [
                     'gender',
                     t('ai.voice.picker.genderChip', {

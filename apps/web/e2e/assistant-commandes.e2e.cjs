@@ -50,7 +50,8 @@ const ok = (c, l) => {
   const panel = page.locator('[data-tool-panel="assistant"]');
   await panel.waitFor();
   const field = panel.getByLabel('Message à l’assistant');
-  const ALL = ['/quiz', '/voix-off', '/traduire', '/chapitres', '/verifier', '/aide'];
+  // D23 (r105) : une seule langue, « /traduire » n'est plus proposée (vérifiée absente ci-dessous)
+  const ALL = ['/quiz', '/voix-off', '/chapitres', '/verifier', '/aide'];
 
   // « / » en début de message : combobox, le focus reste dans le champ
   await field.click();
@@ -61,8 +62,9 @@ const ok = (c, l) => {
   ok(
     (await field.evaluate((el) => el === document.activeElement)) &&
       (await page.getByRole('menu').count()) === 0 &&
-      JSON.stringify(names) === JSON.stringify(ALL),
-    `« / » ouvre les 6 commandes en combobox, le focus reste dans le champ (${names.join(' ')})`,
+      JSON.stringify(names) === JSON.stringify(ALL) &&
+      !names.includes('/traduire'),
+    `« / » ouvre les 5 commandes en combobox (sans « /traduire », D23), le focus reste dans le champ (${names.join(' ')})`,
   );
   const listId = await box.getAttribute('id');
   ok(
