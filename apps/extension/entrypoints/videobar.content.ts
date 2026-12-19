@@ -224,8 +224,10 @@ export default defineContentScript({
         @keyframes p{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){.bar .dot{animation:none}}
         .bar :is(.mic,.tab-audio)[aria-pressed=false]{color:#f5a524}
         .toast,.alert{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
-          border-radius:10px;background:#16181d;color:#fff;font:500 13px system-ui,sans-serif}
-        .alert{background:#7a1f12}
+          border-radius:10px;background:var(--fdb-bg);color:var(--fdb-fg);box-shadow:var(--fdb-shadow);
+          font:500 13px system-ui,sans-serif}
+        /* L64 §4 : la bulle d'information suit l'apparence de la barre ; l'alerte garde sa couleur d'erreur */
+        .alert{background:#7a1f12;color:#fff;box-shadow:none}
         .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;cursor:pointer}
         .alert-allow:focus-visible{outline:2px solid #fff;outline-offset:2px}
         [hidden]{display:none!important}
@@ -234,6 +236,7 @@ export default defineContentScript({
       <div class="alert" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
       ${barMarkup({
         label: s.barLabelVideo,
+        paused: { long: s.barPausedVideo, short: s.barPausedVideoShort },
         name: s.barVideo,
         middle: `<span class="note clk"></span>
           <button type="button" class="mic" aria-pressed="true" hidden></button>

@@ -1308,7 +1308,8 @@ async function startMode(k: TypeKey) {
   if ((k === 'html' || k === 'sandbox') && !(await browser.storage.local.get(NOTICE_KEY))[NOTICE_KEY]) {
     pendingNotice = k;
     show('notice', true);
-    $('notice-ok').setAttribute('aria-checked', 'false');
+    // Un seul bouton principal à l'écran : celui de l'avertissement remplace « Démarrer » le temps du rappel
+    show('foot-mode', false);
     $('notice-ok').focus();
     return;
   }
@@ -1334,7 +1335,6 @@ async function startMode(k: TypeKey) {
 const NOTICE_KEY = 'fd.htmlNoticeOk';
 let pendingNotice: TypeKey | null = null;
 $('notice-ok').addEventListener('click', () => {
-  $('notice-ok').setAttribute('aria-checked', 'true');
   if (!pendingNotice) return;
   const k = pendingNotice;
   pendingNotice = null;

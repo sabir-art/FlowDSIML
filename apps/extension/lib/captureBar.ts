@@ -79,14 +79,21 @@ export const BAR_CSS = `
 `;
 
 /** Barre : `middle` est la partie propre au mode (segmenté, « Ajouter cette page », micro…). */
-export function barMarkup(o: { label: string; name: string; middle: string }): string {
+export function barMarkup(o: {
+  label: string;
+  name: string;
+  middle: string;
+  /** Phrase de pause propre au mode (entière et courte) ; par défaut, celle des clics. */
+  paused?: { long: string; short: string };
+}): string {
+  const paused = o.paused ?? { long: s.barPausedNote, short: s.barPausedShort };
   return `
     <div class="bar" role="toolbar" aria-label="${o.label}">
       <span class="st"><span class="dot" aria-hidden="true"></span><span class="nm">${o.name}</span
         ><span class="pill"></span></span>
       <span class="mid">${o.middle}</span>
-      <span class="note pz" hidden><span class="pz-l">${s.barPausedNote}</span
-        ><span class="pz-s">${s.barPausedShort}</span></span>
+      <span class="note pz" hidden><span class="pz-l">${paused.long}</span
+        ><span class="pz-s">${paused.short}</span></span>
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="ico pause" title="${s.shortcutPause}"></button>
       <button type="button" class="fin" title="${s.shortcutStop}"></button>

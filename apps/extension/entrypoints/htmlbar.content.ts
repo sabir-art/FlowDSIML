@@ -82,8 +82,10 @@ export default defineContentScript({
         .card{position:absolute;bottom:56px;left:50%;transform:translateX(-50%)}
         .cap:disabled{opacity:.6;cursor:progress}
         .toast{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
-          border-radius:10px;background:#16181d;color:#fff;font:500 13px system-ui,sans-serif}
-        .toast.err{background:#7a1f12}
+          border-radius:10px;background:var(--fdb-bg);color:var(--fdb-fg);box-shadow:var(--fdb-shadow);
+          font:500 13px system-ui,sans-serif}
+        /* L64 §4 : la bulle (« Prête », information) suit l'apparence de la barre ; l'erreur garde sa couleur */
+        .toast.err{background:#7a1f12;color:#fff;box-shadow:none}
         /* r077 : bulle à deux lignes (titre, consigne), avec un indicateur de chargement ou une coche */
         .toast.xt{display:flex;align-items:center;gap:10px;text-align:left;white-space:nowrap;padding:10px 14px;
           max-width:min(420px,calc(100vw - 32px))}
