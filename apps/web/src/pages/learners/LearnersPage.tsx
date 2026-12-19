@@ -24,6 +24,7 @@ import {
   applyFilters,
   buildRows,
   canRemind,
+  REMINDER_HOURS,
   learnerCounts,
   type Filters,
   type LearnerRow,
@@ -173,6 +174,11 @@ export function LearnersPage() {
       label: t('learners.actions.remind'),
       icon: <BellRing />,
       disabled: !canRemind(r.raw, now),
+      hint: canRemind(r.raw, now)
+        ? undefined
+        : r.raw.email
+          ? t('menuWhy.reminded', { hours: REMINDER_HOURS })
+          : t('menuWhy.noEmail'),
       onSelect: () => remind([r.raw.id]),
     },
     {
@@ -181,12 +187,16 @@ export function LearnersPage() {
       disabled: !r.raw.modules.some(
         (m) => m.hasQuiz && m.status !== 'not_started' && m.status !== 'validated',
       ),
+      hint: r.raw.modules.some((m) => m.hasQuiz && m.status !== 'not_started' && m.status !== 'validated')
+        ? undefined
+        : t('menuWhy.noQuiz'),
       onSelect: () => void grant(r),
     },
     {
       label: t('learners.actions.revoke'),
       icon: <Link2Off />,
       disabled: r.raw.source !== 'link',
+      hint: r.raw.source !== 'link' ? t('menuWhy.notLink') : undefined,
       onSelect: () => void revoke(r),
     },
   ];

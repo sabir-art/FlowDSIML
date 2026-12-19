@@ -279,11 +279,21 @@ export function AiWrite({
   };
 
   const items: Array<MenuItem | MenuRadioGroup | 'separator'> = [
-    { label: t('ai.write.simplify'), onSelect: () => void run('simplify'), disabled: !text.trim() },
-    { label: t('ai.write.shorten'), onSelect: () => void run('shorten'), disabled: !text.trim() },
-    { label: t('ai.write.spelling'), onSelect: () => void run('spelling'), disabled: !text.trim() },
+    ...(['simplify', 'shorten', 'spelling'] as const).map((k) => ({
+      label: t(`ai.write.${k}`),
+      onSelect: () => void run(k),
+      disabled: !text.trim(),
+      hint: text.trim() ? undefined : t('menuWhy.noText'),
+    })),
     ...(!text.trim()
-      ? [{ label: t('ai.write.fromTitle'), onSelect: () => void run('from_title'), disabled: !title.trim() }]
+      ? [
+          {
+            label: t('ai.write.fromTitle'),
+            onSelect: () => void run('from_title'),
+            disabled: !title.trim(),
+            hint: title.trim() ? undefined : t('menuWhy.noTitle'),
+          },
+        ]
       : []),
     {
       radios: {

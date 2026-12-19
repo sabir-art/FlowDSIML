@@ -248,6 +248,7 @@ export function StepList({
         icon: <ClipboardPaste />,
         end: kbd(`${mod} V`),
         disabled: !clip,
+        hint: clip ? undefined : t('menuWhy.noClip'),
         onSelect: () => void pasteAfter(i),
       },
       ...(end
@@ -298,6 +299,7 @@ export function StepList({
         icon: <ArrowUp />,
         end: kbd('Alt ↑'),
         disabled: i === 0,
+        hint: i === 0 ? t('menuWhy.first') : undefined,
         onSelect: () => moveBy(i, -1),
       },
       {
@@ -305,6 +307,7 @@ export function StepList({
         icon: <ArrowDown />,
         end: kbd('Alt ↓'),
         disabled: i === editor.steps.length - 1,
+        hint: i === editor.steps.length - 1 ? t('menuWhy.last') : undefined,
         onSelect: () => moveBy(i, 1),
       },
       {
@@ -632,6 +635,7 @@ export function StepList({
                             label: t('editor.moveUp'),
                             icon: <ArrowUp />,
                             disabled: i === 0,
+                            hint: i === 0 ? t('menuWhy.first') : undefined,
                             onSelect: () =>
                               void placeForm(form.id, i - 1).then(() => onSelectForm?.(i - 1, form.id)),
                           },
@@ -639,6 +643,7 @@ export function StepList({
                             label: t('editor.moveDown'),
                             icon: <ArrowDown />,
                             disabled: i === editor.steps.length - 1,
+                            hint: i === editor.steps.length - 1 ? t('menuWhy.last') : undefined,
                             onSelect: () =>
                               void placeForm(form.id, i + 1).then(() => onSelectForm?.(i + 1, form.id)),
                           },

@@ -49,6 +49,24 @@
     "undo": "Annuler",
     "continue": "Continuer"
   },
+  "menuWhy": {
+    "first": "Déjà en premier",
+    "last": "Déjà en dernier",
+    "front": "Déjà au premier plan",
+    "back": "Déjà à l’arrière-plan",
+    "noStep": "Ajoutez une étape d’abord",
+    "unpublished": "Publiez la démo d’abord",
+    "noClip": "Copiez d’abord une étape",
+    "noImageStep": "Aucune étape avec une capture dans cette démo",
+    "noText": "Écrivez d’abord le texte",
+    "noTitle": "Donnez d’abord un titre à l’étape",
+    "noEmail": "Pas d’adresse e-mail pour cet apprenant",
+    "reminded": "Déjà relancé il y a moins de {{hours}} h",
+    "noQuiz": "Aucun quiz à repasser",
+    "notLink": "Seul un accès donné par lien se retire ici",
+    "pageOff": "La page est hors ligne",
+    "noChange": "Aucune modification à annuler"
+  },
   "nav": {
     "main": "Navigation principale",
     "workspace": "Espace",

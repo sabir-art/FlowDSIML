@@ -100,12 +100,14 @@ export function GuideList({
                       label: t('editor.sandbox.guideUp'),
                       icon: <ArrowUp />,
                       disabled: i === 0,
+                      hint: i === 0 ? t('menuWhy.first') : undefined,
                       onSelect: () => move(i, -1),
                     },
                     {
                       label: t('editor.sandbox.guideDown'),
                       icon: <ArrowDown />,
                       disabled: i === rows.length - 1,
+                      hint: i === rows.length - 1 ? t('menuWhy.last') : undefined,
                       onSelect: () => move(i, 1),
                     },
                     r.advance === 'next'

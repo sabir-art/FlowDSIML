@@ -259,6 +259,9 @@ export function BeforeAfterFields({
                   label: t('editor.ba.fromStep'),
                   icon: <ListOrdered />,
                   disabled: !editor.steps.some((s) => s.kind === 'image' && s.image_path),
+                  hint: editor.steps.some((s) => s.kind === 'image' && s.image_path)
+                    ? undefined
+                    : t('menuWhy.noImageStep'),
                   onSelect: () => setPicking(side),
                 },
                 {

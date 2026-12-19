@@ -98,8 +98,8 @@ export interface MenuItem {
   /** Élément actif (aria-current), ex. workspace courant. */
   current?: boolean;
   /**
-   * L27 : explication d'un élément indisponible. Avec `disabled`, l'élément reste focalisable
-   * (aria-disabled) et l'explication est reliée par aria-describedby et affichée en infobulle.
+   * L27, r114 : explication d'un élément indisponible. Avec `disabled`, l'élément reste focalisable
+   * (aria-disabled) et l'explication est affichée sous le libellé, reliée par aria-describedby.
    */
   hint?: string;
   /** L41 : groupe nommé (ex. « Équipe TutoClick ») : intitulé au-dessus de l'élément, role="group". */
@@ -374,7 +374,6 @@ export function Menu({
                       /* APG : une entrée indisponible reste atteignable aux flèches, annoncée désactivée */
                       aria-disabled={it.disabled ? 'true' : undefined}
                       aria-describedby={it.disabled && it.hint ? `${id}-h${i}` : undefined}
-                      title={it.disabled && it.hint ? it.hint : undefined}
                       aria-current={it.current && !it.radio && !it.checkbox ? 'true' : undefined}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -388,13 +387,19 @@ export function Menu({
                           {it.icon}
                         </span>
                       )}
-                      {it.label}
-                      {it.end && <span className="menu-item__end">{it.end}</span>}
-                      {it.disabled && it.hint && (
-                        <span id={`${id}-h${i}`} className="sr-only">
-                          {it.hint}
+                      {/* r114 : une entrée grisée dit pourquoi, sous son libellé (12 px atténué) */}
+                      {it.disabled && it.hint ? (
+                        <span className="menu-item__txt">
+                          {it.label}
+                          {/* Hors du nom de l'entrée ; lue comme description (aria-describedby) */}
+                          <span id={`${id}-h${i}`} className="menu-item__hint" aria-hidden="true">
+                            {it.hint}
+                          </span>
                         </span>
+                      ) : (
+                        it.label
                       )}
+                      {it.end && <span className="menu-item__end">{it.end}</span>}
                     </button>
                   );
                   return it.group ? (

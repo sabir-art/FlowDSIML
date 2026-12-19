@@ -254,12 +254,14 @@ export function ImagePanel({
                             label: t('editor.image.up'),
                             icon: <ArrowUp />,
                             disabled: i === layers.length - 1,
+                            hint: i === layers.length - 1 ? t('menuWhy.front') : undefined,
                             onSelect: () => act.setLayers(reorder(layers, l.id, 1)),
                           },
                           {
                             label: t('editor.image.down'),
                             icon: <ArrowDown />,
                             disabled: i === 0,
+                            hint: i === 0 ? t('menuWhy.back') : undefined,
                             onSelect: () => act.setLayers(reorder(layers, l.id, -1)),
                           },
                           {
