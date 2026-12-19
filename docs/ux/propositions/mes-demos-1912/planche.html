@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes démos 19/12</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.t-light{--bg:#eef2f6;--surface:#ffffff;--sunken:#f6f8fa;--raised:#ffffff;--border:#e2e8ef;--field:#8a94a2;--text:#080808;--muted:#4f5966;--primary:#a3195b;--on-primary:#fff;--primary-soft:#fbf0f5;--focus:#a3195b;--danger:#c42b1c;--ill-a:#dfe6ee;--ill-b:#c9d3de;--ill-page:#ffffff;--ill-dark:#1c2128;}
+.t-dark{--bg:#0b0d10;--surface:#15191f;--sunken:#0f1216;--raised:#1c2128;--border:#272e37;--field:#5e6978;--text:#f3f5f8;--muted:#a9b3bf;--primary:#cf86a9;--on-primary:#080808;--primary-soft:#35101f;--focus:#cf86a9;--danger:#f27b6f;--ill-a:#2a313b;--ill-b:#3a4350;--ill-page:#1c2128;--ill-dark:#080a0d;}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;background:#d9dee5;color:#080808}
+h1{font-size:20px;margin:24px 24px 4px}h2{font-size:15px;margin:20px 24px 8px}
+.lead{margin:0 24px 16px;color:#4f5966;max-width:1000px}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0 24px 24px;border-radius:14px;overflow:hidden;border:1px solid #c9d1db}
+.sheet>section{padding:20px;background:var(--bg);color:var(--text);position:relative}
+.cap{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{position:relative;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
+.card .cov{aspect-ratio:16/10;background:var(--sunken);border-bottom:1px solid var(--border);display:block}
+.card .cov svg{width:100%;height:100%;display:block}
+.card .bd{padding:10px 12px}.card b{display:block;font-size:13px}.card small{color:var(--muted);font-size:12px}
+.badge{position:absolute;top:8px;left:8px;font:600 11px system-ui;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.card.sel::after{content:"";position:absolute;inset:0;border:2px solid var(--focus);border-radius:inherit;pointer-events:none}
+.card.sel .cov{position:relative}
+.card.sel .cov::after{content:"";position:absolute;inset:0;background:var(--primary-soft);opacity:.4}
+.chk{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:8px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.2);display:grid;place-items:center;z-index:2}
+.chk i{width:20px;height:20px;border-radius:5px;border:2px solid var(--field);display:block}
+.chk.on i{background:var(--primary);border-color:var(--primary);position:relative}
+.chk.on i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--on-primary);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.card.sel .badge,.card.cb .badge{left:48px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:56px;padding:0 8px 0 16px;border-radius:16px;background:var(--raised);border:1px solid var(--border);box-shadow:0 12px 28px rgba(0,0,0,.22);font-size:13px;margin-top:16px}
+.bar b{white-space:nowrap}.bar a{color:var(--primary);font-weight:600;white-space:nowrap;margin-right:6px}
+.bb{display:inline-flex;align-items:center;height:36px;padding:0 10px;border-radius:10px;color:var(--text);font-weight:600;white-space:nowrap}
+.bb.dg{color:var(--danger)}.sep{width:1px;height:24px;background:var(--border);margin:0 2px}
+.x{margin-left:auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.phone{width:390px;border:1px solid var(--border);border-radius:20px;padding:12px;background:var(--bg)}
+.phone .grid{grid-template-columns:1fr}
+.phone .bar{padding:0 6px 0 12px}
+.phone .bb{height:44px}
+.toast{margin-top:12px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--raised);border:1px solid #c48a2a;font-size:13px}
+.toast .bb{height:32px;color:var(--primary)}
+</style>
+</head>
+<body>
+<h1>Mes démos · r107 sélection multiple · r108 vignettes</h1>
+<p class="lead">Clair à gauche, sombre à droite. Spec : <code>specs/mes-demos-selection-vignettes.md</code>. Les illustrations sont en SVG avec les jetons du thème (aucun filtre CSS). Données fictives.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="cap" viewBox="0 0 160 100"><rect width="160" height="100" fill="var(--sunken)"/><rect x="18" y="14" width="124" height="74" rx="6" fill="var(--ill-page)" stroke="var(--ill-b)"/><rect x="18" y="14" width="124" height="10" rx="6" fill="var(--ill-a)"/><circle cx="25" cy="19" r="1.6" fill="var(--ill-b)"/><circle cx="30" cy="19" r="1.6" fill="var(--ill-b)"/><rect x="26" y="32" width="26" height="48" rx="3" fill="var(--ill-a)"/><rect x="58" y="32" width="76" height="12" rx="3" fill="var(--ill-a)"/><rect x="58" y="50" width="36" height="10" rx="3" fill="var(--ill-b)"/><circle cx="76" cy="55" r="7" fill="none" stroke="var(--primary)" stroke-width="2.5"/><rect x="88" y="62" width="48" height="18" rx="4" fill="var(--ill-page)" stroke="var(--ill-b)"/><rect x="93" y="67" width="30" height="3" rx="1.5" fill="var(--ill-b)"/><rect x="93" y="73" width="20" height="3" rx="1.5" fill="var(--ill-a)"/></symbol>
+    <symbol id="html" viewBox="0 0 160 100"><rect width="160" height="100" fill="var(--sunken)"/><rect x="18" y="14" width="124" height="74" rx="6" fill="var(--ill-page)" stroke="var(--ill-b)"/><rect x="18" y="14" width="124" height="10" rx="6" fill="var(--ill-a)"/><rect x="28" y="32" width="60" height="5" rx="2.5" fill="var(--ill-b)"/><rect x="28" y="42" width="90" height="4" rx="2" fill="var(--ill-a)"/><rect x="28" y="50" width="80" height="4" rx="2" fill="var(--ill-a)"/><rect x="24" y="60" width="62" height="18" rx="3" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-dasharray="3 2.5"/><rect x="28" y="65" width="40" height="4" rx="2" fill="var(--ill-b)"/><rect x="112" y="68" width="24" height="16" rx="8" fill="var(--primary)"/><text x="124" y="79.5" text-anchor="middle" font-size="9" font-family="system-ui" font-weight="700" fill="var(--on-primary)">&lt;/&gt;</text></symbol>
+    <symbol id="vid" viewBox="0 0 160 100"><rect width="160" height="100" fill="var(--sunken)"/><rect x="22" y="16" width="116" height="66" rx="6" fill="var(--ill-dark)"/><circle cx="80" cy="47" r="13" fill="var(--primary)"/><path d="M76 40 L87 47 L76 54 Z" fill="var(--on-primary)"/><rect x="30" y="74" width="100" height="3" rx="1.5" fill="#3a4350"/><rect x="30" y="74" width="38" height="3" rx="1.5" fill="var(--primary)"/></symbol>
+    <symbol id="sbx" viewBox="0 0 160 100"><rect width="160" height="100" fill="var(--sunken)"/><rect x="14" y="30" width="38" height="40" rx="4" fill="var(--ill-page)" stroke="var(--ill-b)"/><rect x="61" y="22" width="38" height="40" rx="4" fill="var(--ill-page)" stroke="var(--primary)" stroke-width="2"/><rect x="108" y="38" width="38" height="40" rx="4" fill="var(--ill-page)" stroke="var(--ill-b)"/><rect x="19" y="36" width="20" height="4" rx="2" fill="var(--ill-b)"/><rect x="66" y="28" width="22" height="4" rx="2" fill="var(--ill-b)"/><rect x="113" y="44" width="18" height="4" rx="2" fill="var(--ill-b)"/><path d="M52 50 L60 44" stroke="var(--muted)" stroke-width="1.5"/><path d="M99 44 L107 52" stroke="var(--muted)" stroke-width="1.5"/></symbol>
+  </defs>
+</svg>
+
+<h2>r108 · Vignette par défaut de chaque type, avant la première capture</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair</p><div class="grid">
+    <div class="card"><span class="cov"><svg><use href="#cap"/></svg></span><span class="badge">Captures</span><div class="bd"><b>Démo CRM</b><small>0 étape · à compléter</small></div></div>
+    <div class="card"><span class="cov"><svg><use href="#html"/></svg></span><span class="badge">HTML</span><div class="bd"><b>Portail usagers</b><small>0 étape · à compléter</small></div></div>
+    <div class="card"><span class="cov"><svg><use href="#vid"/></svg></span><span class="badge">Vidéo</span><div class="bd"><b>Présentation agenda</b><small>Brouillon</small></div></div>
+    <div class="card"><span class="cov"><svg><use href="#sbx"/></svg></span><span class="badge">Sandbox</span><div class="bd"><b>Bac à sable Acme</b><small>3 pages</small></div></div>
+  </div></section>
+  <section class="t-dark"><p class="cap">Sombre</p><div class="grid">
+    <div class="card"><span class="cov"><svg><use href="#cap"/></svg></span><span class="badge">Captures</span><div class="bd"><b>Démo CRM</b><small>0 étape · à compléter</small></div></div>
+    <div class="card"><span class="cov"><svg><use href="#html"/></svg></span><span class="badge">HTML</span><div class="bd"><b>Portail usagers</b><small>0 étape · à compléter</small></div></div>
+    <div class="card"><span class="cov"><svg><use href="#vid"/></svg></span><span class="badge">Vidéo</span><div class="bd"><b>Présentation agenda</b><small>Brouillon</small></div></div>
+    <div class="card"><span class="cov"><svg><use href="#sbx"/></svg></span><span class="badge">Sandbox</span><div class="bd"><b>Bac à sable Acme</b><small>3 pages</small></div></div>
+  </div></section>
+</div>
+
+<h2>r107 · Sélection : cases, carte cochée, barre d'actions (1440 px)</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair</p><div class="grid">
+    <div class="card sel"><span class="chk on"><i></i></span><span class="cov"><svg><use href="#cap"/></svg></span><span class="badge">Captures</span><div class="bd"><b>Démo CRM</b><small>Publiée · 128 vues</small></div></div>
+    <div class="card cb"><span class="chk"><i></i></span><span class="cov"><svg><use href="#html"/></svg></span><span class="badge">HTML</span><div class="bd"><b>Portail usagers</b><small>Brouillon</small></div></div>
+  </div>
+  <div class="bar" role="toolbar"><b>3 démos sélectionnées</b><a>Tout sélectionner (24)</a><span class="bb">Dupliquer</span><span class="bb">Déplacer vers…</span><span class="bb">Étiquettes</span><span class="bb">Archiver</span><span class="bb">Copier les liens</span><span class="sep"></span><span class="bb dg">Supprimer</span><span class="x">✕</span></div>
+  <div class="toast"><span>8 démos supprimées. 2 refusées : droits insuffisants.</span><span class="bb">Voir</span><span class="bb">Annuler</span></div>
+  </section>
+  <section class="t-dark"><p class="cap">Sombre</p><div class="grid">
+    <div class="card sel"><span class="chk on"><i></i></span><span class="cov"><svg><use href="#cap"/></svg></span><span class="badge">Captures</span><div class="bd"><b>Démo CRM</b><small>Publiée · 128 vues</small></div></div>
+    <div class="card cb"><span class="chk"><i></i></span><span class="cov"><svg><use href="#html"/></svg></span><span class="badge">HTML</span><div class="bd"><b>Portail usagers</b><small>Brouillon</small></div></div>
+  </div>
+  <div class="bar" role="toolbar"><b>3 démos sélectionnées</b><a>Tout sélectionner (24)</a><span class="bb">Dupliquer</span><span class="bb">Déplacer vers…</span><span class="bb">Étiquettes</span><span class="bb">Archiver</span><span class="bb">Copier les liens</span><span class="sep"></span><span class="bb dg">Supprimer</span><span class="x">✕</span></div>
+  <div class="toast"><span>8 démos supprimées. 2 refusées : droits insuffisants.</span><span class="bb">Voir</span><span class="bb">Annuler</span></div>
+  </section>
+</div>
+
+<h2>r107 · À 390 px</h2>
+<div class="sheet">
+  <section class="t-light"><p class="cap">Clair</p><div class="phone"><div class="grid"><div class="card sel"><span class="chk on"><i></i></span><span class="cov"><svg><use href="#vid"/></svg></span><span class="badge">Vidéo</span><div class="bd"><b>Présentation agenda</b><small>Brouillon</small></div></div></div>
+    <div class="bar"><b>3 sélectionnées</b><span class="bb dg">Supprimer</span><span class="bb">⋯</span><span class="x">✕</span></div></div></section>
+  <section class="t-dark"><p class="cap">Sombre</p><div class="phone"><div class="grid"><div class="card sel"><span class="chk on"><i></i></span><span class="cov"><svg><use href="#vid"/></svg></span><span class="badge">Vidéo</span><div class="bd"><b>Présentation agenda</b><small>Brouillon</small></div></div></div>
+    <div class="bar"><b>3 sélectionnées</b><span class="bb dg">Supprimer</span><span class="bb">⋯</span><span class="x">✕</span></div></div></section>
+</div>
+</body>
+</html>
