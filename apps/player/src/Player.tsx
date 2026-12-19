@@ -218,7 +218,10 @@ export function Player({
     if (raw.ab && !preview) tracker.setBaseProps?.({ abt: raw.ab.testId, abv: variant });
   }, [raw.ab, preview, tracker, variant]);
   // PY-3 : langue de l'interface du lecteur (le contenu de la démo reste dans sa langue)
-  const [locale, setLocale] = useState<'fr' | 'en'>(uiLocale ?? (m.locale === 'en' ? 'en' : 'fr'));
+  // D23 (r118) : l'interface reste en français, quelle que soit la langue demandée par le lien ou la démo
+  const [locale, setLocale] = useState<'fr' | 'en'>(
+    ONE_LANGUAGE ? 'fr' : (uiLocale ?? (m.locale === 'en' ? 'en' : 'fr')),
+  );
   const t = strings(locale);
   // LECT-01 §1 : <html lang> = langue de l'interface ; le contenu de la démo porte sa langue s'il en change
   useDocLang(locale);

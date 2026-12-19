@@ -550,6 +550,9 @@ jobs:
       - name: Lecteur, changement d'étape (MOTION-01) (capture en fondu croisé 200 ms, bulle en opacité et 4 px, mouvement réduit)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/player-mouvement.e2e.cjs
+      - name: 'Pages publiques en français avec un navigateur en anglais (D23, r118)'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: cd apps/web && node e2e/langue-publique.e2e.cjs
       - name: 'Aide intégrée (tiroir, recherche, articles de la page)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/aide.e2e.cjs
