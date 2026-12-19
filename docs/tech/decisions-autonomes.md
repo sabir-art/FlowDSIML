@@ -3492,3 +3492,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   dans la même migration (même règle que `center_public_demo`).
 - r119, rangement : `CenterSettings.tsx` dépasse 600 lignes (931). La nouvelle section vit dans `CatalogDemosCard.tsx` ;
   le découpage du reste est signalé, pas fait dans ce lot (pas de déplacement mêlé à une fonctionnalité).
+- r119, choix du chef (19/12) : correctif de sécurité de `center_demos` dans sa propre migration
+  (`20261219190000_centre_demos_dossiers_restreints.sql`) et son test pgTAP, intégrable seul ; contact e-mail : lien
+  d'aide en mailto, sans bouton ; `save_public_page` retiré par la migration r119 (aucun appel dans l'app ni les
+  fonctions Edge).

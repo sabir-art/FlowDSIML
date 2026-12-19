@@ -3,7 +3,6 @@
 --  * Brouillon du centre : trois clés de plus. `demos` ('all' ou liste ordonnée, 100 au plus) choisit les démos
 --    du Catalogue ; `logoMedia` reprend un logo de la médiathèque (utilisé seulement sans `logoPath`) ;
 --    `madeWith` règle « Créé avec TutoClick » pour les deux types.
---  * center_demos n'expose plus une démo d'un dossier restreint (même règle que center_public_demo).
 --  * Migration des espaces dont la page publique est active (r119_migrate_public_page) :
 --      - aucun centre de formation publié : le centre devient un Catalogue publié avec les réglages de la page ;
 --        le visiteur voit la même page, à la même adresse ;
@@ -142,29 +141,7 @@ $$;
 revoke all on function public.center_draft_valid(uuid, jsonb) from public, anon, authenticated;
 
 -- ===== Démos du Catalogue =====
--- Redéfinie à l'identique de 20261119160100_html_sandbox.sql, sans les dossiers restreints.
-create or replace function public.center_demos(p_ws uuid)
-returns jsonb language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-      'demoId', d.id, 'title', d.title,
-      'kind', d.kind,
-      'steps', coalesce(jsonb_array_length(v.manifest -> 'steps'), 0),
-      'section', f.name,
-      'tags', (select coalesce(jsonb_agg(jsonb_build_object('name', t.name, 'color', t.color) order by t.name), '[]'::jsonb)
-               from public.demo_tags dt join public.tags t on t.id = dt.tag_id where dt.demo_id = d.id),
-      'cover', case when (v.manifest -> 'steps' -> 0 -> 'image' ->> 'url') ~ '^assets/[\w.-]+$'
-                    then v.manifest -> 'steps' -> 0 -> 'image' ->> 'url' end
-    ) order by f.name nulls last, d.title), '[]'::jsonb)
-  from public.demos d
-  join public.demo_versions v on v.id = d.current_version_id
-  left join public.folders f on f.id = d.folder_id
-  left join public.demo_access a on a.demo_id = d.id
-  where d.workspace_id = p_ws and d.status = 'published' and d.deleted_at is null
-    and (a.demo_id is null or (a.mode = 'link' and (a.expires_at is null or a.expires_at > now())))
-    -- r119 : jamais une démo d'un dossier restreint, même par un parent (comme center_public_demo)
-    and public.center_public_demo(p_ws, d.id);
-$$;
-revoke all on function public.center_demos(uuid) from public, anon, authenticated;
+-- (center_demos sans les dossiers restreints : 20261219190000_centre_demos_dossiers_restreints.sql)
 
 /** Démos montrées par un Catalogue : toutes (rangées par dossier) ou la liste choisie, dans son ordre. */
 create or replace function public.center_catalog_demos(p_ws uuid, p_conf jsonb)
