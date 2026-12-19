@@ -381,6 +381,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
             (await pg.getByRole('switch', { name: /Indexation par les moteurs de recherche/ }).count()) === 1,
           'Page de la démo : Autres démos et Indexation dans « Plus de réglages »',
         );
+        ok(
+          (await pg
+            .getByText('Jusqu’à 3 démos de l’espace qui ont aussi une page de démo, sous le lecteur.')
+            .count()) === 1 && (await pg.getByText(/page publique/).count()) === 0,
+          'r124 : « Autres démos » parle de « page de démo », plus de « page publique »',
+        );
         await pg.getByLabel('Titre', { exact: true }).fill('Découvrir le CRM');
         await pg.getByRole('switch', { name: /Proposer d’autres démos/ }).check({ force: true });
         ok(
