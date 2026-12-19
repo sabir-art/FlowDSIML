@@ -811,23 +811,19 @@ const waitGl = (p, v) =>
     await x.ctx.close();
   }
 
-  // ===== L62 §3 (recette UX du 02/12) : bouton muet après le filet, puis globe et plein écran, quel que soit le lecteur,
+  // ===== L62 §3 (recette UX du 02/12) : bouton muet après le filet, puis plein écran (r118 : plus de globe), quel que soit le lecteur,
   // synchronisé avec la touche M =====
   for (const player of ['orb', 'bubble', 'bar']) {
     const x = await open(b, manifest({ captions: true, player }), { sound: true });
     const bar = x.p.locator('.p-controls');
     const mute = bar.getByRole('button', { name: 'Couper le son' });
     await mute.waitFor();
-    // Après le filet, en premier dans le groupe des outils : muet, globe, plein écran
+    // Après le filet, en premier dans le groupe des outils : muet, plein écran (r118, D23 : plus de globe)
     const left = await x.p.evaluate(() => {
       const kids = [...document.querySelector('.p-controls').children];
       const i = (sel) => kids.findIndex((e) => e.matches(sel));
       const fs = i('.p-fs');
-      return (
-        i('.p-sep') + 1 === i('.p-mute') &&
-        i('.p-mute') + 1 === i('.p-lang') &&
-        (fs < 0 || i('.p-lang') + 1 === fs)
-      );
+      return i('.p-sep') + 1 === i('.p-mute') && i('.p-lang') === -1 && (fs < 0 || i('.p-mute') + 1 === fs);
     });
     const st = async () => ({
       pressed: await mute.getAttribute('aria-pressed'),
@@ -851,7 +847,7 @@ const waitGl = (p, v) =>
         s1.muted &&
         s2.pressed === 'false' &&
         !s2.muted,
-      `lecteur « ${player} » : bouton muet après le filet, puis globe et plein écran, aria-pressed et touche M synchronisés (${JSON.stringify([s0, s1, s2])})`,
+      `lecteur « ${player} » : bouton muet après le filet, puis plein écran (plus de globe, r118), aria-pressed et touche M synchronisés (${JSON.stringify([s0, s1, s2])})`,
     );
     if (player === 'orb' && SHOTS) {
       await mute.click();

@@ -5,7 +5,7 @@
  *  - Clavier : ouverture immédiate à la tabulation, sous la barre du haut, libellé seul masqué aux
  *    lecteurs d'écran ; Échap ferme l'infobulle sans fermer la modale parente.
  *  - Survol : ouverture après 300 ms.
- *  - Lecteur à 390 et 1 280 px : Langue et Plein écran entiers, flèche dans l'axe de l'icône.
+ *  - Lecteur à 390 et 1 280 px : Plein écran entier, flèche dans l'axe de l'icône (plus de Langue, r118).
  * Usage : app web (:5173) et player (:5174) lancés, puis `node e2e/infobulles.e2e.cjs [filtre…]`.
  */
 const { chromium } = require('playwright');
@@ -146,15 +146,19 @@ function tipGeometry(sel) {
         return [];
       });
 
-    // Lecteur : Langue et Plein écran au bord droit, à 390 et 1 280 px
+    // Lecteur : Plein écran au bord droit, à 390 et 1 280 px ; r118 (D23) : plus de bouton « Langue »
     for (const width of [390, 1280])
       await playerPage(b, PLAYER_PAGES[0], 'light', async (p) => {
         await p.setViewportSize({ width, height: width < 500 ? 844 : 800 });
         await p.waitForTimeout(400);
-        for (const name of ['Langue', 'Plein écran']) {
+        ok(
+          (await p.getByRole('button', { name: /^Langue/ }).count()) === 0,
+          `lecteur ${width} px : bouton « Langue » absent (r118)`,
+        );
+        for (const name of ['Plein écran']) {
           const btn = p.getByRole('button', { name, exact: false }).last();
           if (!(await btn.count()) || !(await btn.isVisible())) {
-            // Sous 500 px, Langue et Plein écran quittent la barre (réglages compacts du lecteur)
+            // Sous 500 px, Plein écran quitte la barre (réglages compacts du lecteur)
             ok(
               width < 500,
               `lecteur ${width} px : « ${name} » ${width < 500 ? 'masqué sur mobile' : 'présent'}`,
