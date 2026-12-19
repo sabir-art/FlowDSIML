@@ -80,6 +80,17 @@ export const fr = {
   errPageText: 'Ouvrez la page à capturer.',
   errOfflineTitle: 'Vous êtes hors ligne',
   errOfflineText: 'Vérifiez votre connexion.',
+  // Erreurs techniques (Chrome, serveur) dites en mots simples : lib/popupErrors.ts
+  errNetworkTitle: 'Connexion impossible',
+  errNetworkText: 'Vérifiez votre connexion à Internet, puis réessayez.',
+  errSession: 'Votre session a expiré. Reconnectez-vous.',
+  errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
+  errEmailUnconfirmed:
+    'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le message de confirmation reçu.',
+  errLogin: 'La connexion a échoué. Réessayez dans un instant.',
+  errLoad: 'Vos espaces n’ont pas pu être chargés. Fermez cette fenêtre, puis rouvrez-la.',
+  errStart: 'La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez.',
+  errCapture: 'La dernière étape n’a pas été capturée. Refaites le clic.',
   retry: 'Réessayer',
   back: 'Retour',
   defaultFrame: 'Cadre par défaut',

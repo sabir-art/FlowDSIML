@@ -1210,6 +1210,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/barre-etroite.e2e.cjs | tee /tmp/e2e-ext-barre-etroite.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-barre-etroite.log
+      - name: 'Popup : erreurs techniques dites en français (connexion refusée, réseau coupé, refus de Chrome, erreur inconnue ; D5)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/erreurs-popup.e2e.cjs | tee /tmp/e2e-ext-erreurs-popup.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-erreurs-popup.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:

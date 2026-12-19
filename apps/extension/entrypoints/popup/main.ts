@@ -77,6 +77,7 @@ import {
 } from '@/lib/permissions';
 import { createSelect, createSwitch, icon, type Option } from './ui';
 import { createModeView } from './vueMode';
+import { popupError, type ErrorMoment } from '@/lib/popupErrors';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 
 /**
@@ -551,7 +552,9 @@ function problem(p: Problem | null) {
 }
 /** P0 : micro ou webcam bloqué par Chrome : « Débloquer » rouvre la page qui explique comment faire. */
 const BLOCKED = new Set([strings.micBlocked, strings.camBlocked, strings.bothBlocked]);
-const error = (msg: string | null) => problem(msg ? { text: msg, unblock: BLOCKED.has(msg) } : null);
+/** Erreur technique (Chrome, serveur) : dite en français selon le moment de l'échec, jamais telle quelle (D5). */
+const error = (msg: string | null, moment: ErrorMoment = 'start') =>
+  problem(msg ? { ...popupError(msg, moment), unblock: BLOCKED.has(msg) } : null);
 /** Page système, hors ligne : la capture ne peut pas démarrer d'ici. */
 async function checkPage(): Promise<boolean> {
   if (!navigator.onLine) {
@@ -566,7 +569,11 @@ async function checkPage(): Promise<boolean> {
   if (blocked) problem(null);
   return true;
 }
-$('error-retry').addEventListener('click', () => void checkPage());
+$('error-retry').addEventListener('click', () => {
+  // Bandeau qui ne bloque pas (démarrage refusé par Chrome) : il s'efface, puis la page est revérifiée
+  if (!blocked) problem(null);
+  void checkPage();
+});
 $('error-unblock').addEventListener('click', () => void send({ type: 'fd:media-unblock' }));
 
 function send<T>(req: PopupRequest): Promise<T> {
@@ -590,7 +597,7 @@ async function loadWorkspaces() {
   const user = await currentUser();
   reportExtension(browser.runtime.getManifest().version);
   const { rows, error: err } = await memberships(user!.id);
-  if (err) return error(err);
+  if (err) return error(err, 'load');
   $('logout-mail').textContent = user?.email ?? '';
   spaces = [];
   for (const m of rows) {
@@ -970,7 +977,7 @@ function view(v: View) {
 
 async function render() {
   const status = await send<RecordingStatus>({ type: 'fd:status' });
-  error(status.lastError);
+  error(status.lastError, status.recording ? 'capture' : 'start');
   if (status.recording) {
     view('recording');
     $('count').textContent = stepsCaptured(status.steps);
@@ -1108,10 +1115,11 @@ $('login').addEventListener('submit', async (e) => {
   const invalid = [...form.querySelectorAll<HTMLInputElement>('input')].find((i) => !i.checkValidity());
   if (invalid) {
     invalid.focus();
-    return error(invalid.type === 'email' ? strings.email + ' ?' : strings.password + ' ?');
+    // Texte de l'extension, affiché tel quel (pas une erreur technique à traduire)
+    return problem({ text: invalid.type === 'email' ? strings.email + ' ?' : strings.password + ' ?' });
   }
   const err = await signIn($<HTMLInputElement>('email').value, $<HTMLInputElement>('password').value);
-  if (err) return error(err === 'Invalid login credentials' ? strings.badCredentials : err);
+  if (err) return error(err, 'login');
   await render();
 });
 
