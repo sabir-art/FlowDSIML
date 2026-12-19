@@ -1322,13 +1322,15 @@ async function install(page, state = seed()) {
             completions: d.status === 'published' ? 40 : 0,
             leads: d.status === 'published' ? 1 : 0,
           }));
+      // r117 : mêmes agrégats que workspace_analytics (sans filtre), comme les vraies fonctions SQL
       const kpis = (previous) => {
         const pub = t.demos.filter((d) => d.status === 'published' && !d.deleted_at).length;
+        const views = Math.round(267 * pub * (previous ? 0.85 : 1));
         return {
-          views: (previous ? 96 : 120) * pub,
-          visitors: (previous ? 80 : 90) * pub,
-          completions: (previous ? 30 : 40) * pub,
-          leads: (previous ? 0 : 1) * pub,
+          views,
+          visitors: Math.round(views * 0.65),
+          completions: Math.round(views * 0.65 * 0.64),
+          leads: Math.round(views * 0.0266),
         };
       };
       const hiddenCount = (folderId) => {
