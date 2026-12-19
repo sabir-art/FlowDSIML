@@ -34,3 +34,41 @@ Les entrées « Formulaire de lead à la place du lien · Bientôt » et « Par 
 - publication et partage, avec un vrai lien de lecteur ;
 - côté apprenant : inscription, progression, attestation ;
 - console d'administration.
+
+## r119 · Spec de la fusion (validée par le chef le 19/12)
+
+On ne garde que le **Centre**, avec ses deux types (Centre de formation, Catalogue de démos). Paramètres › Page publique est retiré.
+
+**Conditions du chef.**
+1. Aucune perte de données. Un test le vérifie : on part d'une Page publique remplie, on migre, puis on vérifie chaque champ du Catalogue.
+2. L'ancienne adresse `#/settings/brand/page` redirige vers `#/center`, avec le type Catalogue affiché et la section « Démos affichées » en vue.
+3. L'adresse publique `/c/<espace>` ne change pas.
+
+**Où va chaque réglage de Page publique**
+
+| Page publique (aujourd'hui) | Centre › Catalogue (demain) |
+| --- | --- |
+| Page publique, interrupteur on/off | La publication du Centre (« Publier le centre », « Retirer la publication ») |
+| Adresse `/c/acme` | Centre › Adresse (déjà la même) |
+| Logo | Centre › Identité. On le reprend seulement si le logo du centre est vide. |
+| Titre | « Titre de la page » (r120) |
+| Phrase d’accueil (160 car.) | « Phrase d’accroche », avec la même limite |
+| Démos affichées : toutes les publiées, ou démos choisies et leur ordre | **Nouvelle section du Catalogue** « Démos affichées », avec les deux mêmes choix et la même liste ordonnée |
+| Lien de contact | « Bouton de contact » › Lien. Le texte vaut « Nous contacter » par défaut s'il était vide. |
+| Afficher « Créé avec TutoClick » | Centre › Pied de page (même interrupteur, partagé par les deux types) |
+
+**Migration, cas par cas**
+- **Page publique active, aucun centre de formation publié** : le Centre passe au type Catalogue, publié, avec les réglages ci-dessus. Le visiteur voit la même page, à la même adresse.
+- **Page publique active et centre de formation publié** (le centre affiché aujourd'hui à cette adresse) : le centre de formation reste en ligne. Les réglages de l'ancienne Page publique sont copiés dans le type Catalogue, non publié. Un encart d'information, en haut du Centre, le dit une fois : « Les réglages de votre ancienne page publique sont gardés dans le type « Catalogue de démos ». » Il se ferme avec « Compris ».
+- **Page publique jamais activée** : rien ne change, à part la disparition de l'entrée.
+
+**Ce qui change ailleurs**
+- **Menu ⋯ d'une carte de démo.** « Afficher sur la page publique » devient « **Afficher dans le catalogue** ». Il n'est rendu que si le Centre est de type Catalogue avec « Démos choisies ». Sinon, l'entrée n'est pas rendue : ni grisée, ni « Bientôt ».
+- **Paramètres › Marque.** L'entrée « Page publique » disparaît du menu. « Thème et couleurs » reste.
+- **Aide et liens internes** qui pointaient vers Page publique : ils pointent vers Centre de formation.
+
+**Recette**
+- Le test de migration couvre les trois cas.
+- La redirection de l'ancienne adresse marche.
+- `/c/acme` affiche la même page avant et après, en clair et en sombre, à 1440 et 390 px.
+- L'entrée Page publique n'apparaît plus nulle part.
