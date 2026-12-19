@@ -3032,7 +3032,7 @@
       "style_light": "Clair",
       "style_dark": "Sombre",
       "related": "Proposer d’autres démos de l’espace",
-      "relatedHelp": "Jusqu’à 3 démos qui ont aussi une page publique, sous le lecteur.",
+      "relatedHelp": "Jusqu’à 3 démos de l’espace qui ont aussi une page de démo, sous le lecteur.",
       "indexable": "Indexation par les moteurs de recherche",
       "indexableHelp": "Désactivée, la page porte noindex.",
       "indexableProtected": "Démo protégée (mot de passe, invitation ou domaine) : la page n’est jamais indexée.",
