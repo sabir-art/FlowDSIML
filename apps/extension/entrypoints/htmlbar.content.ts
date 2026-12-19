@@ -70,7 +70,9 @@ export default defineContentScript({
 
     const host = document.createElement('div');
     host.setAttribute('data-fd-ui', '');
-    host.style.cssText = 'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%)';
+    // width:max-content : sans elle, « left:50% » limite la barre à la moitié de la fenêtre (contrôles superposés)
+    host.style.cssText =
+      'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%);width:max-content';
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
@@ -96,6 +98,13 @@ export default defineContentScript({
         .xok2{background:#e3f2e1;color:#2f7d32}
         .cap[aria-disabled=true]{opacity:.5;cursor:progress}
         .bar.is-busy .dot{background:#c77700}
+        /* Fenêtre étroite, de 600 à 640 px : la phrase d'aide se coupe puis disparaît, « Autres pages » garde son
+           icône et son compteur. Sous 600 px, la règle de LINKED_CSS réduit la barre au point, Pause et Terminer. */
+        .bar .mnote{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+        @media (max-width:640px){
+          .bar .mnote{display:none}
+          .lk-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+        }
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>

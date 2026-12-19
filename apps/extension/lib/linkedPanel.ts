@@ -147,7 +147,9 @@ export function wireLinked(
 
   const btn = el('button', { type: 'button', class: 'lk-btn', 'aria-expanded': 'false' });
   const bdg = el('span', { class: 'bdg' });
-  btn.append(icon(Files), s.lkButton, bdg);
+  // Libellé dans un span : la barre le masque à l'œil en fenêtre étroite, le nom accessible reste
+  btn.title = s.lkButton;
+  btn.append(icon(Files), el('span', { class: 'lb' }, s.lkButton), bdg);
   // Série en cours : jauge, « Page i sur n · titre », Arrêter (annoncé une fois par page)
   const run = el('span', { class: 'lk-run' });
   const gauge = el('span', { class: 'g', role: 'progressbar', 'aria-valuemin': '0' }, el('i'));

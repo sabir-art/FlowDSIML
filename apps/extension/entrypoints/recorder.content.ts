@@ -56,7 +56,8 @@ export default defineContentScript({
         :host{all:initial}
         *{box-sizing:border-box}
         [hidden]{display:none!important}
-        .dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);pointer-events:auto;display:flex;
+        /* width:max-content : sans elle, « left:50% » limite la barre à la moitié de la fenêtre */
+        .dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;pointer-events:auto;display:flex;
           flex-direction:column;align-items:center;gap:8px;font:500 13px system-ui,sans-serif}
         ${BAR_CSS}
         ${CARD_CSS}

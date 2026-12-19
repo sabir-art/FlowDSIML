@@ -212,7 +212,9 @@ export default defineContentScript({
     // ===== Barre =====
     const host = document.createElement('div');
     host.setAttribute('data-fd-ui', '');
-    host.style.cssText = 'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%)';
+    // width:max-content : sans elle, « left:50% » limite la barre à la moitié de la fenêtre (contrôles superposés)
+    host.style.cssText =
+      'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%);width:max-content';
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
