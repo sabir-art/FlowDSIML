@@ -68,6 +68,7 @@ const ok = (c, l) => {
       // D5 (12/12) : l'outil est 100 % français ; un ancien choix « English » (fd.locale, profiles.locale) est ignoré
       const T = TXT.fr;
       const tag = `[préférence ${lang} ${width} ${THEME}]`;
+      let extSoon = false;
       const ctx = await themedContext(b, {
         viewport: { width, height: width < 1024 ? 844 : 900 },
         locale: lang === 'en' ? 'en-GB' : 'fr-FR',
@@ -183,6 +184,8 @@ const ok = (c, l) => {
           (await page.getByRole('button', { name: T.continue, exact: true }).count()) === 0,
         `${tag} §1 : ligne « ${T.soonLine} », « ${T.noImport} », pas de « ${T.continue} »`,
       );
+      // Extension pas encore publiée : la ligne de l'étape 4 le dit (sert au §6, où « Bientôt » n'existe plus)
+      extSoon = (await page.getByText(T.soonLine, { exact: true }).count()) === 1;
       const desk = page.locator('.obx-desk');
       ok(
         width < 1024
@@ -350,7 +353,7 @@ const ok = (c, l) => {
       const card = page.getByRole(width < 1024 ? 'dialog' : 'complementary', { name: T.onb });
       await card.waitFor();
       const next = card.locator('.onb-next');
-      const extAvailable = (await card.getByText(T.soon, { exact: true }).count()) === 0;
+      const extAvailable = !extSoon;
       ok(
         (await next.innerText()).includes(T.sCapture) &&
           (await next
@@ -374,8 +377,8 @@ const ok = (c, l) => {
       );
       if (!extAvailable)
         ok(
-          rows[rows.length - 1] === `${T.sExt} ${T.soon}`,
-          `${tag} §6 : « ${T.sExt} » reste « ${T.soon} », hors du total`,
+          rows.every((r) => !r.startsWith(T.sExt) && !r.includes(T.soon)),
+          `${tag} §6 : « ${T.sExt} » absente, plus aucun « ${T.soon} » (r113)`,
         );
       await axe('carte « Prise en main »');
       await shot('prise-en-main');

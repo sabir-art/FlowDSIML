@@ -1,7 +1,7 @@
 /**
  * P1-1 (specs/editeur-densite-p1.md §2) : actions d'une étape dans la colonne Étapes de l'éditeur.
  *  - « Lire depuis ici » ouvre l'aperçu ; le menu « … » (aussi au clic droit) : Modifier, Copier, Coller
- *    après, Couper, Dupliquer, Monter, Descendre, Masquer (Bientôt), Supprimer, avec leurs raccourcis.
+ *    après, Couper, Dupliquer, Monter, Descendre, Supprimer (Masquer : cachée, r113), avec leurs raccourcis.
  *  - Presse-papiers de l'éditeur : copier puis coller insère l'étape après la cible, avec ses bulles.
  *  - Raccourcis de la liste (focus sur une vignette) : Ctrl D duplique, Suppr supprime.
  *  - Suppression sans confirmation, annulable depuis le toast.
@@ -64,17 +64,9 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   const items = await page.getByRole('menuitem').allInnerTexts();
   const names = items.map((x) => x.split('\n')[0].trim());
   ok(
-    [
-      'Modifier',
-      'Copier',
-      'Coller après',
-      'Couper',
-      'Dupliquer',
-      'Monter',
-      'Descendre',
-      'Masquer l’étape',
-      'Supprimer',
-    ].every((x) => names.includes(x)),
+    ['Modifier', 'Copier', 'Coller après', 'Couper', 'Dupliquer', 'Monter', 'Descendre', 'Supprimer'].every(
+      (x) => names.includes(x),
+    ),
     `menu : ${names.join(', ')}`,
   );
   ok(
@@ -87,8 +79,9 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     'M1 : « Coller après » en aria-disabled="true" tant que rien n’est copié (pas d’attribut disabled)',
   );
   ok(
-    /Bientôt/.test(await page.getByRole('menuitem', { name: /Masquer l’étape/ }).innerText()),
-    '« Masquer l’étape » en « Bientôt »',
+    (await page.getByRole('menuitem', { name: /Masquer l’étape/ }).count()) === 0 &&
+      !/Bientôt/.test(items.join(' ')),
+    'r113 : « Masquer l’étape » absente, plus aucun « Bientôt »',
   );
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

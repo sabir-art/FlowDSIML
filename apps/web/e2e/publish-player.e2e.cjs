@@ -225,8 +225,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await app.waitForSelector('.toast');
   ok(state.tables.demo_access[0]?.mode === 'password', 'L11 : démo protégée par mot de passe');
   ok(
-    (await app.locator('.l11-opt.is-soon input:disabled').count()) === 1,
-    'L11 / L39 : seul le jeton (A1-11) reste en Bientôt',
+    (await app.locator('.l11-opt.is-soon').count()) === 0 && (await app.locator('.l11-opt').count()) >= 2,
+    'r113 : le mode jeton (A1-11, « Bientôt ») est caché',
   );
   // §1 : l'accès de la démo est rappelé en tête de chaque mode (pastille d'accès)
   await app.locator('.shd-nav').getByRole('button', { name: 'Lien', exact: true }).click();
