@@ -64,7 +64,8 @@
 .btn-danger {
   border-color: var(--fd-color-danger);
   background: var(--fd-color-danger);
-  color: #fff;
+  /* Jeton, pas de blanc en dur : en sombre, le fond est clair et le texte foncé (contraste AA) */
+  color: var(--fd-color-on-danger);
 }
 /* « Annuler la capture » : lien rouge, icône corbeille 13 px, cible de 28 px, sous le compteur */
 .cancel-link {

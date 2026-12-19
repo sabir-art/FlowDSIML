@@ -1218,6 +1218,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/erreurs-popup.e2e.cjs | tee /tmp/e2e-ext-erreurs-popup.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-erreurs-popup.log
+      - name: 'Accessibilité de l’extension : axe sans violation sérieuse (popup, barres des 4 modes, vérification des captures ; clair et sombre)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/a11y.e2e.cjs | tee /tmp/e2e-ext-a11y.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-a11y.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:

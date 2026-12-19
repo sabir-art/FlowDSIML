@@ -242,6 +242,9 @@ function renderModes() {
       tx.className = 'tx';
       tx.append(
         Object.assign(document.createElement('b'), { textContent: strings[m.name] }),
+        // Espace entre le nom et la phrase : le texte visible est alors contenu dans le nom accessible
+        // « {mode}, {phrase} » (règle axe label-content-name-mismatch, commande vocale)
+        ' ',
         Object.assign(document.createElement('small'), { textContent: desc }),
       );
       const end =
