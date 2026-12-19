@@ -4673,7 +4673,7 @@
       "step1Title": "Créez une formation",
       "step1Help": "Choisissez des démos publiées : chacune devient un module.",
       "step2Title": "Rendez-la visible ici",
-      "step2Help": "Dans <b>Formations visibles</b>, cochez-la et choisissez l’ordre.",
+      "step2Help": "Dans <b>Sections</b>, cochez-la et choisissez l’ordre.",
       "step3Title": "Publiez le centre",
       "step3Help": "Les apprenants s’inscrivent et la suivent. Leur progression est dans <b>Apprenants</b>.",
       "manage": "Gérer les formations",

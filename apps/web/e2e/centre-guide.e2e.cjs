@@ -296,6 +296,9 @@ function measure() {
       ) &&
         text.includes('Créez une formation') &&
         text.includes('Rendez-la visible ici') &&
+        // r111 : la carte s'appelle « Sections » depuis le lot 2
+        text.includes('Dans Sections, cochez-la et choisissez l’ordre.') &&
+        !text.includes('Formations visibles') &&
         text.includes('Publiez le centre') &&
         text.includes('À faire maintenant') &&
         (await p.evaluate(() => document.documentElement.lang)) === 'fr',
