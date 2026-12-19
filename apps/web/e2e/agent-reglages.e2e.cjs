@@ -484,6 +484,20 @@ const stateOf = () => {
     'énoncé de la question modifié',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-reglages${sfx}.png` });
+  // r096 : la réponse de l'assistant et la ligne « Mode » sont posées sur le fond du panneau (ni bulle, ni bande)
+  const flat = await panel.evaluate((p) => {
+    const bg = (el) => (el ? getComputedStyle(el).backgroundColor : 'absent');
+    const reply = [...p.querySelectorAll('.ai-ag-reply')].pop();
+    return {
+      reply: bg(reply),
+      pad: reply ? getComputedStyle(reply).paddingLeft : 'absent',
+      mode: bg(p.querySelector('.ai-ag-modepill')),
+    };
+  });
+  ok(
+    flat.reply === 'rgba(0, 0, 0, 0)' && flat.pad === '0px' && flat.mode === 'rgba(0, 0, 0, 0)',
+    `réponse et ligne « Mode » sans fond propre (${JSON.stringify(flat)})`,
+  );
   const axe = await new AxeBuilder({ page }).include('[data-tool-panel="assistant"]').analyze();
   ok(axe.violations.length === 0, `axe, panneau (${axe.violations.map((v) => v.id).join(', ')})`);
 

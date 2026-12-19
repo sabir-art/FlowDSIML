@@ -100,7 +100,8 @@ const stateOf = () => {
       (await log.locator('a').count()) === 0,
     'réponse en étapes : 3 étapes numérotées, libellés en gras, source de l’aide en texte, aucun lien',
   );
-  // Recette UX A2b : toute la réponse (intro et liste) dans une seule bulle ; source et mention dessous
+  // Recette UX A2b : toute la réponse (intro et liste) dans un seul bloc ; source et mention dessous.
+  // r096 (19/12) : ce bloc n'a plus de fond, le texte est posé sur le panneau
   const bubble = panel.locator('.ai-as-msg.is-assistant').last();
   ok(
     (await bubble.locator(':scope > .ai-as-text').count()) === 1 &&
@@ -109,8 +110,8 @@ const stateOf = () => {
       (await bubble.locator('.ai-as-text .ai-ag-source, .ai-as-text .ai-mention').count()) === 0 &&
       (await bubble
         .locator(':scope > .ai-as-text')
-        .evaluate((el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)')),
-    'une seule bulle (fond) pour l’intro et la liste ; « D’après l’aide » et la mention hors de la bulle',
+        .evaluate((el) => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)')),
+    'un seul bloc, sans fond (r096), pour l’intro et la liste ; « D’après l’aide » et la mention hors du bloc',
   );
   ok(
     page.url() === url &&
