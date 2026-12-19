@@ -108,6 +108,20 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
         (await page.getByRole('searchbox').count()) === 0,
       'médiathèque vide : seulement la zone d’import, ni recherche ni filtres',
     );
+    // r115 : l'état vide montre les types acceptés (Image, Logo, Police), pas de vidéo ni de PDF
+    const tiles = await page
+      .locator('.fd-es-tile')
+      .evaluateAll((l) => l.map((x) => `${x.querySelector('svg')?.getAttribute('class')}|${x.textContent}`));
+    ok(
+      tiles.length === 3 &&
+        /lucide-image\b.*\|Image$/.test(tiles[0]) &&
+        /lucide-shapes.*\|Logo$/.test(tiles[1]) &&
+        /lucide-type.*\|Police$/.test(tiles[2]) &&
+        (await page
+          .getByText('Images, logos et polices importés ici servent dans toutes les démos de l’espace.')
+          .count()) === 1,
+      `r115 : état vide « Image, Logo, Police » et texte des types acceptés (${tiles.join(' ; ')})`,
+    );
     await shot(page, 'media-vide');
 
     // PNG transparent et carré : rangé avec les logos, le toast dit pourquoi

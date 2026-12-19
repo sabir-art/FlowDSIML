@@ -5693,7 +5693,7 @@
     },
     "clearSearch": "Effacer la recherche",
     "emptyTitle": "La médiathèque est vide",
-    "emptyBody": "Logos, images, vidéos et PDF importés ici servent dans toutes les démos de l’espace."
+    "emptyBody": "Images, logos et polices importés ici servent dans toutes les démos de l’espace."
   },
   "soon": {
     "badge": "Bientôt disponible",
@@ -7430,7 +7430,8 @@
     "steps_one": "{{count}} étape",
     "steps_other": "{{count}} étapes",
     "mediaImage": "Image",
-    "mediaVideo": "Vidéo",
+    "mediaLogo": "Logo",
+    "mediaFont": "Police",
     "lead1": "Onboarding CRM · 28 nov.",
     "lead2": "Relance des devis · 27 nov.",
     "visits": "visites",

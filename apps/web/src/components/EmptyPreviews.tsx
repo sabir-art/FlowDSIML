@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Bell, Copy, FileText, Film, Image as ImageIcon, KeyRound, Webhook } from 'lucide-react';
+import { ArrowRight, Bell, Copy, Image as ImageIcon, KeyRound, Shapes, Type, Webhook } from 'lucide-react';
 import { TagChip } from './Tags';
 /** Espace insécable entre un nombre et son unité (règle des espaces du 02/12). */
 const NBSP = '\u00a0';
@@ -230,10 +230,11 @@ export function MediaPreview() {
   const { t } = useTranslation();
   return (
     <div className="fd-es-grid">
+      {/* r115 : les tuiles suivent les types acceptés à l'import (image, logo, police), rien d'autre */}
       {[
         [<ImageIcon key="i" />, t('emptyPreview.mediaImage')],
-        [<Film key="v" />, t('emptyPreview.mediaVideo')],
-        [<FileText key="p" />, 'PDF'],
+        [<Shapes key="l" />, t('emptyPreview.mediaLogo')],
+        [<Type key="f" />, t('emptyPreview.mediaFont')],
       ].map(([icon, label], i) => (
         <span key={i} className="fd-es-tile">
           {icon}
