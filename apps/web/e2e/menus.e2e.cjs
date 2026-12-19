@@ -120,6 +120,36 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     const sheetOpen = await page.locator('.menu-list--sheet').count();
     await page.mouse.click(sheetOpen ? w / 2 : 5, sheetOpen ? 80 : h - 5);
     ok((await page.locator('[role=menu]').count()) === 0, `${w}px : clic extérieur ferme le menu`);
+    // r114 : une entrée grisée dit pourquoi sous son libellé (carte en brouillon : « Copier le lien »)
+    await page
+      .locator('.demo-card')
+      .filter({ hasText: 'Brouillon' })
+      .first()
+      .locator('.menu-trigger')
+      .click();
+    const copy = page.getByRole('menuitem', { name: 'Copier le lien', exact: true });
+    const why = await copy.evaluate((el) => {
+      const h = el.querySelector('.menu-item__hint');
+      const d = document.getElementById(el.getAttribute('aria-describedby') || '');
+      return {
+        disabled: el.getAttribute('aria-disabled'),
+        text: h?.textContent,
+        size: h ? getComputedStyle(h).fontSize : null,
+        below: h
+          ? h.getBoundingClientRect().top > el.querySelector('.menu-item__txt').getBoundingClientRect().top
+          : false,
+        described: d?.textContent,
+      };
+    });
+    ok(
+      why.disabled === 'true' &&
+        why.text === 'Publiez la démo d’abord' &&
+        why.size === '12px' &&
+        why.below &&
+        why.described === why.text,
+      `${w}px r114 : « Copier le lien » grisé, « Publiez la démo d’abord » sous le libellé (${JSON.stringify(why)})`,
+    );
+    await page.keyboard.press('Escape');
     await page.close();
   }
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

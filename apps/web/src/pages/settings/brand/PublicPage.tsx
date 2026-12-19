@@ -319,12 +319,14 @@ export function PublicPage() {
                 label: t('publicPage.view'),
                 icon: <ExternalLink />,
                 disabled: !saved.enabled,
+                hint: saved.enabled ? undefined : t('menuWhy.pageOff'),
                 onSelect: () => void window.open(centerUrl(PLAYER_URL, saved.slug), '_blank', 'noopener'),
               },
               {
                 label: t('common.cancel'),
                 icon: <Undo2 />,
                 disabled: busy || !dirty,
+                hint: !busy && !dirty ? t('menuWhy.noChange') : undefined,
                 onSelect: cancel,
               },
             ]}

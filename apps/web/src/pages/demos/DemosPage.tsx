@@ -771,6 +771,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
       label: t('present.button'),
       icon: <Presentation />,
       disabled: !stepCounts[d.id],
+      hint: stepCounts[d.id] ? undefined : t('menuWhy.noStep'),
       onSelect: () => navigate(`/demos/${d.id}/edit?present=1`),
     },
     {
@@ -788,6 +789,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
       label: t('demos.copyLink'),
       icon: <Link2 />,
       disabled: d.status !== 'published',
+      hint: d.status !== 'published' ? t('menuWhy.unpublished') : undefined,
       onSelect: () => void copyLink(d),
     },
     ...(editable

@@ -77,6 +77,18 @@
   display: inline-flex;
   align-items: center;
 }
+/* r114 : une entrée grisée dit pourquoi, sous son libellé (12 px, atténué) ; 6 px au-dessus et en dessous */
+.menu-item__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+}
+.menu-item__hint {
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
 /* CHOIX-01 : l'espace choisi garde le fond teinté de sa ligne. Tuile de 20 px (moins de 28 px) : pas de pastille,
    règle « texte seul », coche de 16 px en couleur principale à droite (verdict UX du 07/12) */
 .menu-item:has(.ws-row-check) {
