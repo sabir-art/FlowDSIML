@@ -37,7 +37,6 @@ const T = '\u202f';
     await p.getByRole('heading', { name: 'Assistant IA : modèles proposés' }).waitFor();
     return { ctx, p };
   };
-  const text = (p) => p.locator('.console-ai-rw').evaluate((e) => e.textContent.replace(/\s+/g, ' ').trim());
 
   // ===== Départ réel : Haiku non proposé, « Rapide » le vise =====
   const { ctx, p } = await open(state());
