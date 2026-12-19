@@ -60,6 +60,13 @@ jobs:
           git diff --exit-code -- apps/web/src/styles/maquette.css apps/web/src/styles/maquette-peau.css
       - name: Pages légales statiques à jour (public/legal depuis legal.fr.json)
         run: node scripts/build-legal.mjs --check
+      # Contrôles de `pnpm lint` (racine) que la CI ne lançait pas : offline.gen.js est resté périmé du 17 au 19/12
+      - name: Copies générées à jour (exports et lecteur hors ligne, aide de l'assistant) ; étapes vivantes ; clients des fonctions Edge
+        run: |
+          node scripts/build-exports-server.mjs --check
+          node scripts/build-help-kb.mjs --check
+          node scripts/check-live-steps.mjs
+          node scripts/check-edge-clients.mjs
       - name: Scripts d'exploitation (tests)
         run: node --test scripts/*.test.mjs
       - run: pnpm turbo run lint typecheck test build
