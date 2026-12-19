@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { centerUrl, defaultSlug, pendingChanges, publishable, sanitizeSvg } from './centerDraft';
+import {
+  catalogFromReserve,
+  centerUrl,
+  defaultSlug,
+  pendingChanges,
+  publishable,
+  sanitizeSvg,
+} from './centerDraft';
 
 describe('réglages du centre', () => {
   it('adresse proposée et adresse publique', () => {
@@ -60,5 +67,43 @@ describe('réglages du centre', () => {
     expect(out).not.toMatch(/script|onload|onclick|javascript|foreignObject/i);
     expect(out).toMatch(/<rect/);
     expect(sanitizeSvg('<html><body>pas un svg</body></html>')).toBeNull();
+  });
+});
+
+describe('r119 : Catalogue prérempli depuis l’ancienne page publique', () => {
+  const page = {
+    title: 'Les démos d’Acme',
+    tagline: 'À votre rythme.',
+    demos: ['d2', 'd1'],
+    contact: 'https://acme.example/contact',
+    madeWith: false,
+    logo: 'ws/logo.png',
+  };
+  it('reprend chaque réglage dans le brouillon vide', () => {
+    expect(catalogFromReserve(page, {}, 'Nous contacter')).toEqual({
+      heroTitle: 'Les démos d’Acme',
+      heroSubtitle: 'À votre rythme.',
+      demos: ['d2', 'd1'],
+      help: 'https://acme.example/contact',
+      cta: { label: 'Nous contacter', url: 'https://acme.example/contact' },
+      madeWith: false,
+      logoMedia: 'ws/logo.png',
+    });
+  });
+  it('n’écrase rien de déjà réglé ; un e-mail reste un lien d’aide', () => {
+    const out = catalogFromReserve(
+      { ...page, contact: 'formation@acme.example' },
+      { heroTitle: 'Déjà là', logoPath: 'ws/center-logo-abcd.png', demos: 'all' },
+      'Nous contacter',
+    );
+    expect(out.heroTitle).toBeUndefined();
+    expect(out.logoMedia).toBeUndefined();
+    expect(out.demos).toBeUndefined();
+    expect(out.cta).toBeUndefined();
+    expect(out.help).toBe('formation@acme.example');
+  });
+  it('sans réserve : rien', () => {
+    expect(catalogFromReserve(null, {}, 'Nous contacter')).toEqual({});
+    expect(catalogFromReserve({}, {}, 'Nous contacter')).toEqual({});
   });
 });

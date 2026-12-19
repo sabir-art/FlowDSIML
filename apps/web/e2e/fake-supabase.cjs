@@ -18,6 +18,7 @@ const COLUMN_GRANTS = {
     'updated_at',
     'public_page',
     'public_page_enabled',
+    'catalog_notice',
   ],
   api_keys: [
     'id',
@@ -2649,7 +2650,7 @@ async function install(page, state = seed()) {
           c.published_at = new Date().toISOString();
           return json(route, 200, c.published_at);
         }
-        // §6.1 : page publique de l'espace (catalogue), réglée à part du centre de formation
+        // r119 : démos montrables dans le Catalogue du Centre (lecture de l'ancienne page publique)
         case 'public_page_info': {
           const ws = t.workspaces.find((w) => w.id === a.p_ws);
           const c = (t.training_centers || []).find((x) => x.workspace_id === a.p_ws);
@@ -2671,10 +2672,11 @@ async function install(page, state = seed()) {
           });
         }
         case 'set_public_page_demo': {
-          // §1 : une démo ajoutée ou retirée de la page publique de l'espace (comme en base)
+          // r119 : une démo ajoutée ou retirée des démos choisies du Catalogue (brouillon, et version en ligne)
           const demo = t.demos.find((x) => x.id === a.p_demo);
           const c = (t.training_centers || []).find((x) => x.workspace_id === demo?.workspace_id);
-          if (!c || !c.public_page_enabled) return json(route, 400, { code: 'P0001', message: 'PAGE_OFF' });
+          if (!c || c.draft?.kind !== 'demo' || !Array.isArray(c.draft?.demos))
+            return json(route, 400, { code: 'P0001', message: 'NOT_CHOSEN' });
           const open = t.demos
             .filter(
               (x) =>
@@ -2685,27 +2687,23 @@ async function install(page, state = seed()) {
             .map((x) => x.id);
           if (a.p_shown && !open.includes(demo.id))
             return json(route, 400, { code: 'P0001', message: 'DEMO_NOT_PUBLIC' });
-          const cur = Array.isArray(c.public_page?.demos) ? c.public_page.demos : null;
-          if (!(a.p_shown && !cur)) {
-            const list = (cur || open).filter((x) => x !== demo.id);
-            c.public_page = { ...(c.public_page || {}), demos: a.p_shown ? [...list, demo.id] : list };
-          }
-          return json(route, 200, { enabled: true, shown: !!a.p_shown });
+          const list = c.draft.demos.filter((x) => x !== demo.id);
+          const next = a.p_shown ? [...list, demo.id] : list;
+          c.draft = { ...c.draft, demos: next };
+          if (c.published?.kind === 'demo' && Array.isArray(c.published.demos))
+            c.published = { ...c.published, demos: next };
+          return json(route, 200, { enabled: true, chosen: true, shown: !!a.p_shown });
         }
-        case 'save_public_page': {
-          if ((state.takenSlugs || []).includes(a.p_slug))
-            return json(route, 400, { code: 'P0001', message: 'SLUG_TAKEN' });
-          const list = (t.training_centers ||= []);
-          let c = list.find((x) => x.workspace_id === a.p_ws);
-          const centre = c && c.published && (c.published.kind || 'training') !== 'demo';
-          if (a.p_enabled && centre && !c.public_page_enabled && !a.p_replace)
-            return json(route, 400, { code: 'P0001', message: 'CENTER_PUBLISHED' });
-          if (!c) {
-            c = { workspace_id: a.p_ws, draft: {}, published: null, published_at: null, access_mode: 'link' };
-            list.push(c);
-          }
-          Object.assign(c, { slug: a.p_slug, public_page: a.p_page, public_page_enabled: !!a.p_enabled });
-          (state.publicPageSaves ||= []).push({ replace: !!a.p_replace, enabled: !!a.p_enabled });
+        case 'save_public_page':
+          // r119 : réserve en lecture seule, plus exécutable par l'app
+          return json(route, 403, {
+            code: '42501',
+            message: 'permission denied for function save_public_page',
+          });
+        case 'dismiss_catalog_notice': {
+          const c = (t.training_centers || []).find((x) => x.workspace_id === a.p_ws);
+          if (c) c.catalog_notice = false;
+          (state.catalogNoticeDismissed ||= []).push(a.p_ws);
           return json(route, 200, null);
         }
         // ALERT-01 : webhook entrant Slack de l'espace. state.slack garde l'adresse (jamais renvoyée) et

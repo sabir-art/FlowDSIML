@@ -108,8 +108,13 @@ const MB = 1024 * 1024;
     {
       const g = await page.evaluate(() => {
         const grps = [...document.querySelectorAll('.st-nav .st-nav__grp')];
-        const lab = grps[1].querySelector('.st-nav__title');
-        const items = [...grps[1].querySelectorAll('.st-nav__item')];
+        // r119 : « Marque » n'a plus qu'une entrée ; on mesure le premier groupe (après le 1er) qui en a deux
+        const k = Math.max(
+          1,
+          grps.findIndex((g, i) => i > 0 && g.querySelectorAll('.st-nav__item').length > 1),
+        );
+        const lab = grps[k].querySelector('.st-nav__title');
+        const items = [...grps[k].querySelectorAll('.st-nav__item')];
         const r = (el) => el.getBoundingClientRect();
         const ls = getComputedStyle(lab);
         return {
@@ -133,10 +138,10 @@ const MB = 1024 * 1024;
               parseFloat(getComputedStyle(grps[0].parentElement).paddingTop),
           ),
           tag: lab.tagName,
-          role: grps[1].getAttribute('role'),
-          named: grps[1].getAttribute('aria-labelledby') === lab.id,
+          role: grps[k].getAttribute('role'),
+          named: grps[k].getAttribute('aria-labelledby') === lab.id,
           cursor: getComputedStyle(lab).cursor,
-          above: Math.round(r(lab).top - r(grps[0]).bottom),
+          above: Math.round(r(lab).top - r(grps[k - 1]).bottom),
           inner: items.length > 1 ? Math.round(r(items[1]).top - r(items[0]).bottom) : 0,
         };
       });

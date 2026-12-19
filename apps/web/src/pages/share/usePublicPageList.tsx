@@ -4,17 +4,17 @@ import { Globe } from 'lucide-react';
 import { endCheck, type MenuItem } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
 import { errorMessage } from '../../lib/errors';
-import { accessModesOf, centerPublicPage, setPublicPageDemo } from './api';
+import { accessModesOf, centerCatalog, setPublicPageDemo } from './api';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 
-type Page = { enabled: boolean; demos: 'all' | string[] };
+type Page = { chosen: string[] | null };
 type DemoLike = { id: string; title: string; status: string };
 
 /**
- * Retours du 24/11 (2e série) §1 : « Afficher sur la page publique » dans le menu ⋯ d'une démo (barre
- * de démo, carte). La page publique est le catalogue de l'espace (Paramètres › Page publique) : la case
- * ajoute ou retire la démo de sa liste. Réservée aux administrateurs ; indisponible, avec la raison, si
- * la démo n'est pas publiée, si son accès est restreint ou si la page publique est hors ligne.
+ * r119 : « Afficher dans le catalogue » dans le menu ⋯ d'une démo (barre de démo, carte). Le Catalogue est le
+ * Centre de type « Catalogue de démos » : la case ajoute ou retire la démo de ses démos choisies. L'entrée
+ * n'existe que si le Catalogue montre des démos choisies (jamais grisée ni « Bientôt » sinon). Réservée aux
+ * administrateurs ; indisponible, avec la raison, si la démo n'est pas publiée ou si son accès est restreint.
  */
 export function usePublicPageList(wsId: string | undefined) {
   const { t } = useTranslation();
@@ -26,30 +26,21 @@ export function usePublicPageList(wsId: string | undefined) {
 
   const load = useCallback(async () => {
     if (!wsId || !allowed) return;
-    const [c, a] = await Promise.all([centerPublicPage(wsId), accessModesOf(wsId)]);
-    const demos = (c.data?.public_page as { demos?: unknown } | null)?.demos;
-    setPage({
-      enabled: !!c.data?.public_page_enabled,
-      demos: Array.isArray(demos) ? (demos as string[]) : 'all',
-    });
+    const [c, a] = await Promise.all([centerCatalog(wsId), accessModesOf(wsId)]);
+    const d = c.data?.draft as { kind?: unknown; demos?: unknown } | null | undefined;
+    setPage({ chosen: d?.kind === 'demo' && Array.isArray(d.demos) ? (d.demos as string[]) : null });
     setRestricted(new Set((a.data ?? []).filter((x) => x.mode !== 'link').map((x) => x.demo_id)));
   }, [wsId, allowed]);
   useEffect(() => {
     void load();
   }, [load]);
 
-  /** Entrée de menu de la démo (aucune pour qui ne peut pas régler la page publique). */
+  /** Entrée de menu de la démo (aucune sans Catalogue à démos choisies, ni pour qui ne peut pas le régler). */
   const itemFor = (demo: DemoLike | null | undefined): MenuItem[] => {
-    if (!allowed || !page || !demo) return [];
+    if (!allowed || !page?.chosen || !demo) return [];
     const reason =
-      demo.status !== 'published'
-        ? 'unpublished'
-        : restricted.has(demo.id)
-          ? 'restricted'
-          : !page.enabled
-            ? 'off'
-            : null;
-    const shown = !reason && (page.demos === 'all' || page.demos.includes(demo.id));
+      demo.status !== 'published' ? 'unpublished' : restricted.has(demo.id) ? 'restricted' : null;
+    const shown = !reason && page.chosen.includes(demo.id);
     return [
       {
         label: t('share.publicPageShow'),

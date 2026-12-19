@@ -13,7 +13,7 @@ export const centerOf = (wsId: string) =>
   supabase
     .from('training_centers')
     .select(
-      'workspace_id, slug, draft, published, published_at, access_mode, password_changed_at, updated_at, public_page, public_page_enabled',
+      'workspace_id, slug, draft, published, published_at, access_mode, password_changed_at, updated_at, public_page, catalog_notice',
     )
     .eq('workspace_id', wsId)
     .maybeSingle();
@@ -51,6 +51,8 @@ export const removeLogo = (path: string) => supabase.storage.from('branding').re
 export const logoPublicUrl = (path: string) =>
   supabase.storage.from('branding').getPublicUrl(path).data.publicUrl;
 
-// ----- Ancienne page publique -----
-export const disablePublicPage = (wsId: string, slug: string, page: Json) =>
-  supabase.rpc('save_public_page', { p_ws: wsId, p_slug: slug, p_page: page, p_enabled: false });
+// ----- Catalogue (r119) -----
+/** Démos montrables dans le Catalogue (publiées, accès ouvert, hors dossier restreint) ; administrateurs. */
+export const catalogInfo = (wsId: string) => supabase.rpc('public_page_info', { p_ws: wsId });
+/** Encart « Compris » : réglages de l'ancienne page publique gardés dans le type Catalogue. */
+export const dismissCatalogNotice = (wsId: string) => supabase.rpc('dismiss_catalog_notice', { p_ws: wsId });

@@ -726,26 +726,33 @@ const APP_PAGES = [
   { name: 'Général', route: '/#/settings/workspace' },
   { name: 'Utilisation', route: '/#/settings/usage' },
   { name: 'Marque', route: '/#/settings/brand' },
-  { name: 'Page publique', route: '/#/settings/brand/page' },
-  // §6.1 : démos choisies (liste, flèches) et bandeau du centre de formation en ligne à la même adresse
+  // r119 : la page publique est le Catalogue du Centre : démos choisies (liste, flèches) et encart « Compris »
   {
-    name: 'Page publique (démos choisies)',
-    route: '/#/settings/brand/page',
+    name: 'Centre · Catalogue (démos choisies, encart)',
+    route: '/#/center',
     seed: (d) => {
       const published = d.tables.demos.filter((x) => x.status === 'published').map((x) => x.id);
+      const draft = {
+        title: 'Les démos d’Acme',
+        kind: 'demo',
+        heroTitle: 'Les démos d’Acme',
+        demos: published,
+      };
       d.tables.training_centers = [
         {
           workspace_id: 'ws-1',
           slug: 'acme',
-          draft: { title: 'Se former chez Acme', paths: [] },
-          published: { title: 'Se former chez Acme', paths: [] },
+          draft,
+          published: draft,
           published_at: '2026-11-01T09:00:00Z',
           access_mode: 'link',
           public_page: { title: 'Les démos d’Acme', demos: published, contact: 'formation@acme.example' },
           public_page_enabled: false,
+          catalog_notice: true,
         },
       ];
     },
+    open: (p) => p.locator('#catalog-demos .cat-pick').waitFor(),
   },
   {
     name: 'Marque · modifier le style',
@@ -776,10 +783,10 @@ const APP_PAGES = [
       d.tables.members[0].role = 'editor';
     },
   },
-  // §3.3 : fenêtre de sélection de la médiathèque, ouverte depuis un point d'accès (logo de la page publique)
+  // §3.3 : fenêtre de sélection de la médiathèque, ouverte depuis un point d'accès (logo du centre ; r119)
   {
     name: 'Médiathèque (fenêtre de sélection)',
-    route: '/#/settings/brand/page',
+    route: '/#/center',
     seed: (d) => {
       d.tables.media_files = [
         {

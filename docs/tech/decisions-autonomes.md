@@ -3477,3 +3477,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - r116 (écart accepté par le chef le 19/12) : le nom lu de la pastille est « Prise en main 2/6, 2 étapes sur 6 »
   et non « Prise en main, 2 étapes sur 6 ». Le texte visible « 2/6 » doit rester dans le nom (WCAG 2.5.3, règle
   axe `label-content-name-mismatch`).
+- r119, écarts de modèle : le logo de la page publique vient de la médiathèque (bucket `media`), le Centre n'accepte
+  que `branding` et SQL ne copie pas de fichier : nouvelle clé `logoMedia`, utilisée seulement sans `logoPath`. Le
+  contact de la page peut être un e-mail : il devient le lien d'aide (mailto au pied, comme avant) ; un lien https
+  devient aussi le bouton « Nous contacter ». La mention « Créé avec TutoClick » devient la clé `madeWith`, réglée au
+  pied de page pour les deux types.
+- r119, migration : un Catalogue créé depuis la page publique passe en accès par lien (la page publique n'avait pas de
+  mot de passe). Une page dont le contenu serait refusé par la validation du Centre suit le cas « réserve » : rien
+  n'est perdu, l'encart s'affiche.
+- r119, ancienne adresse `#/settings/brand/page` : elle mène au Centre ; « Démos affichées » reçoit le focus si le
+  Centre est un Catalogue, sinon le choix « Catalogue de démos ». Le type ne change jamais tout seul (le brouillon
+  s'enregistre à chaque changement).
+- r119, sécurité : `center_demos` montrait aussi les démos d'un dossier restreint dans le Catalogue public. Corrigé
+  dans la même migration (même règle que `center_public_demo`).
+- r119, rangement : `CenterSettings.tsx` dépasse 600 lignes (931). La nouvelle section vit dans `CatalogDemosCard.tsx` ;
+  le découpage du reste est signalé, pas fait dans ce lot (pas de déplacement mêlé à une fonctionnalité).

@@ -140,12 +140,9 @@ export const centerSlug = (wsId: string) =>
   supabase.from('training_centers').select('slug, published').eq('workspace_id', wsId).maybeSingle();
 export const centerPublishedAt = (wsId: string) =>
   supabase.from('training_centers').select('published_at').eq('workspace_id', wsId).maybeSingle();
-export const centerPublicPage = (wsId: string) =>
-  supabase
-    .from('training_centers')
-    .select('public_page, public_page_enabled')
-    .eq('workspace_id', wsId)
-    .maybeSingle();
+/** r119 : type du Centre et démos choisies du Catalogue (brouillon), pour le menu d'une démo. */
+export const centerCatalog = (wsId: string) =>
+  supabase.from('training_centers').select('draft').eq('workspace_id', wsId).maybeSingle();
 export const pathTitles = (wsId: string) =>
   supabase.from('paths').select('id, title').eq('workspace_id', wsId);
 export const pathModulesOf = (wsId: string) =>
