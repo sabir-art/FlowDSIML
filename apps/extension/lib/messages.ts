@@ -183,6 +183,8 @@ export interface RecordingStatus {
    * capture, il reste : la barre de la page suivante dit que l'étape n'a pas été capturée (jamais en silence).
    */
   missed?: { id: string; at: number } | null;
+  /** Capture guidée : la carte « Toutes les étapes sont capturées » a été montrée (une seule fois). */
+  guideDoneSeen?: boolean;
   /** EXT-02 §8 : capture lancée depuis l'éditeur, à ajouter à cette démo après l'étape choisie. */
   addTo?: { demoId: string; title: string; after: { n: number; title: string } | null } | null;
   /** F7 : type de capture en cours (absent : captures à chaque clic). */

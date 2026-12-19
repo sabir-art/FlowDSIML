@@ -320,7 +320,20 @@ export const fr = {
   toCapture_one: '{{n}} étape à capturer',
   toCapture_other: '{{n}} étapes à capturer',
   videoNewOnly: 'Vidéo\u202f: nouvelle démo seulement',
-  guideChip: 'Étape à capturer\u202f: {{title}} ({{n}} / {{total}})',
+  // Puce de la barre : le compteur d'abord, c'est le titre qui se coupe (recette UX du lot 10)
+  guideChip: '{{n}} / {{total}} · {{title}}',
+  // Nom accessible, infobulle et annonce de la puce
+  guideChipFull: 'Étape à capturer\u202f: {{title}} ({{n}} / {{total}})',
+  // Après la dernière étape à capturer : carte affichée une fois
+  guideDoneTitle: 'Toutes les étapes sont capturées',
+  guideDoneSub: 'Les clics suivants ajouteront des étapes à la fin.',
+  guideContinue: 'Continuer',
+  // Vérification : capture prise après la dernière étape à remplir
+  newStep: 'Nouvelle étape',
+  // « Ajouter à une démo » depuis le popup : destination et bouton de la vérification des captures
+  appendDest: 'Destination : ajout à « {{demo}} », à la fin',
+  appendSend_one: 'Flouter et ajouter {{count}} étape',
+  appendSend_other: 'Flouter et ajouter {{count}} étapes',
   // A8 : capture HTML
   typeHtml: 'Capture HTML',
   typeHtmlHelp: 'Page reproduite et modifiable',

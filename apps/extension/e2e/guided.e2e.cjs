@@ -1,6 +1,7 @@
 /**
  * L26-04 : capture guidée d'une démo créée depuis un modèle. La popup propose « Compléter : … », la
- * barre affiche « Étape à capturer : titre (n / N) », et l'envoi remplit les étapes « À capturer »
+ * barre affiche « n / N · titre » (« Étape à capturer : … » en nom accessible), dit quand tout est capturé, et
+ * l'envoi remplit les étapes « À capturer »
  * (sans créer de démo). Données fictives, faux Supabase (mock-supabase.cjs).
  * Usage : comme capture.e2e.cjs, puis node e2e/guided.e2e.cjs
  */
@@ -109,10 +110,55 @@ require('./build-app-url.cjs')();
   await page.waitForTimeout(2500);
   const badge2 = await page.locator('[data-fd-ui] .chips').textContent();
   const shown2 = await chipShown();
+  // Nom accessible et infobulle de la puce : la phrase entière (recette UX du lot 10)
+  const chipNames = await page
+    .locator('[data-fd-ui] .chips')
+    .evaluate((c) => [c.getAttribute('aria-label'), c.title].join(' | '));
+  // Dernière étape à capturer prise : une carte le dit une fois, avec « Terminer » et « Continuer »
+  const cardOf = () =>
+    page.evaluate(() => {
+      const r = [...document.querySelectorAll('[data-fd-ui]')]
+        .map((h) => h.shadowRoot)
+        .find((x) => x?.querySelector('.bar'));
+      const c = r.querySelector('.card');
+      if (c.hidden) return null;
+      return {
+        title: c.querySelector('b').textContent.trim(),
+        sub: c.querySelector('small').textContent.trim(),
+        buttons: [...c.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()),
+        primary: c.querySelector('button.pri')?.textContent.trim() ?? null,
+        role: c.getAttribute('role'),
+        // Aucune phrase coupée : le titre et la ligne tiennent en entier, les boutons ne les recouvrent pas
+        whole: [c.querySelector('b'), c.querySelector('small')].every(
+          (e) => e.scrollWidth <= e.clientWidth + 1,
+        ),
+        clear:
+          c.querySelector('.tx').getBoundingClientRect().right <=
+          c.querySelector('button.undo').getBoundingClientRect().left + 1,
+      };
+    });
+  await page.click('h1');
+  await page.waitForTimeout(2500);
+  const done = await cardOf();
+  const chipAfter = await page.locator('[data-fd-ui] .chips').evaluate((c) => c.hidden);
+  // Un raté ne part pas seul ; cette carte non plus : encore là après 3 s, « Continuer » la ferme
+  await page.waitForTimeout(3000);
+  const doneStill = await cardOf();
+  await page.locator('[data-fd-ui] .card button.second').click();
+  await page.waitForTimeout(300);
+  const doneClosed = await cardOf();
+  // Un clic de plus : une étape ajoutée à la fin, et la carte ne revient pas
+  await page.mouse.click(640, 420);
+  await page.waitForTimeout(2500);
+  const afterExtra = await cardOf();
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'));
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
   await review.waitForSelector('#state.is-done');
+  // Vérification : seule la capture prise après les 2 étapes à remplir porte « Nouvelle étape »
+  const newMarks = await review
+    .locator('.rv-cap')
+    .evaluateAll((rows) => rows.map((r) => r.querySelector('.rv-cap__new')?.textContent.trim() ?? ''));
   await review.click('#send');
   await review.waitForURL(/33333333-3333-3333-3333-333333333333/, { timeout: 15000 }).catch(() => {});
   const finalUrl = review.url();
@@ -145,16 +191,41 @@ require('./build-app-url.cjs')();
     destLine === 'Dans Acme · Prise en main' && noTitle,
     `popup : destination « ${destLine} », pas de titre à saisir`,
   );
-  ok(/Étape à capturer : Se connecter \(1 \/ 2\)/.test(sp(badge1)), `barre : 1 / 2 (${badge1})`);
-  ok(chipCss === '200px ellipsis', `puce unique, 200 px au plus, « … » (${chipCss})`);
+  ok(sp(badge1) === '1 / 2 · Se connecter', `barre : compteur d’abord, « 1 / 2 · Se connecter » (${badge1})`);
+  ok(chipCss === '280px ellipsis', `puce unique, 280 px au plus, « … » (${chipCss})`);
+  ok(
+    sp(chipNames) ===
+      'Étape à capturer : Repérer le menu (2 / 2) | Étape à capturer : Repérer le menu (2 / 2)',
+    `puce : « Étape à capturer : … » en nom accessible et en infobulle (${chipNames})`,
+  );
+  ok(
+    done?.title === 'Toutes les étapes sont capturées' &&
+      done.sub === 'Les clics suivants ajouteront des étapes à la fin.' &&
+      done.buttons.join('|') === 'Terminer|Continuer' &&
+      done.primary === 'Terminer' &&
+      done.role === 'status' &&
+      done.whole &&
+      done.clear &&
+      chipAfter,
+    `dernière étape capturée : carte « Toutes les étapes sont capturées », « Terminer » (principal) et « Continuer », puce retirée (${JSON.stringify(done)})`,
+  );
+  ok(
+    doneStill?.title === 'Toutes les étapes sont capturées' && doneClosed === null,
+    `la carte reste affichée, « Continuer » la ferme (${JSON.stringify(doneStill?.title)} puis ${JSON.stringify(doneClosed)})`,
+  );
+  ok(
+    afterExtra?.title !== 'Toutes les étapes sont capturées',
+    `un clic de plus : la carte ne revient pas (${JSON.stringify(afterExtra?.title)})`,
+  );
+  ok(
+    newMarks.length === 3 && newMarks.filter(Boolean).length === 1 && newMarks.at(-1) === 'Nouvelle étape',
+    `vérification : la capture en plus porte « Nouvelle étape », pas les deux étapes remplies (${JSON.stringify(newMarks)})`,
+  );
   ok(
     shown1 && shown2,
     `la puce « Étape à capturer » est affichée dans la barre, à chaque étape (${shown1}, ${shown2})`,
   );
-  ok(
-    /Étape à capturer : Repérer le menu \(2 \/ 2\)/.test(sp(badge2)),
-    `barre : 2 / 2 après un clic (${badge2})`,
-  );
+  ok(sp(badge2) === '2 / 2 · Repérer le menu', `barre : 2 / 2 après un clic (${badge2})`);
   ok(!log.some((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/demos')), 'aucune nouvelle démo');
   const patch = log.find((l) => l.m === 'PATCH' && l.u.startsWith('/rest/v1/steps') && l.u.includes('s-a'));
   const body = patch ? JSON.parse(patch.body) : {};

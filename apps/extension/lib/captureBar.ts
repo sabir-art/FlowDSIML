@@ -65,8 +65,9 @@ export const BAR_CSS = `
   .bar.fit-3 .pill{display:none}
   /* En pause, « En pause » reste affiché : c'est lui qui dit l'état quand la phrase est masquée */
   .bar.fit-2:not(.is-paused) .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  /* Une seule puce à la fois, coupée au-delà de 200 px (recette l60-lot-d) */
-  .bar .chip{max-width:200px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  /* Une seule puce à la fois. Elle s'étend jusqu'à 280 px quand la barre a de la place et se coupe par « … »
+     au-delà ; 200 px lui sont gardés avant que la barre se replie (recettes l60-lot-d et lot 10) */
+  .bar .chip{max-width:280px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
   /* Bulle d'erreur : elle suit l'apparence (clair : fond blanc, contour et icône danger ; sombre : fond rouge) */
   :is(.toast,.alert).fdb-err{display:flex;align-items:center;gap:8px;background:var(--fdb-err-bg);color:var(--fdb-err-fg);
     box-shadow:0 0 0 1px var(--fdb-err-line),0 12px 32px rgba(16,24,40,.16)}
@@ -122,8 +123,8 @@ export function barMarkup(o: {
 /** Place laissée à la barre : 720 px au plus (L60), 16 px de marge de chaque côté de la fenêtre. */
 const BAR_MAX = 720;
 const BAR_MARGIN = 32;
-/** Largeur gardée à une puce avant de replier la barre (au-delà, elle se coupe par « … », 200 px au plus). */
-const CHIP_MIN = 120;
+/** Largeur gardée à une puce avant de replier la barre (elle se coupe par « … », 280 px au plus). */
+const CHIP_MIN = 200;
 
 /**
  * Repli de la barre selon la place réelle, pas selon des seuils en pixels : la largeur naturelle du contenu
@@ -341,6 +342,16 @@ export const CARD_CSS = `
     margin-left:auto;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;
     cursor:pointer}
   .card button:hover{background:var(--fdb-ctl-hover)}
+  /* Carte à deux boutons : le principal reprend « Terminer », le second suit sans marge automatique */
+  .card button.pri{background:var(--fdb-fin-bg);color:var(--fdb-fin-fg)}
+  .card button.pri:hover{background:var(--fdb-fin-hover)}
+  .card button.second{margin-left:0}
+  /* Carte d'information : sa phrase n'est jamais coupée, elle passe à la ligne ; les boutons gardent leur largeur */
+  .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
+  .card[data-kind=info] .tx{white-space:normal}
+  .card[data-kind=info] small{overflow:visible}
+  .card button{flex:none;white-space:nowrap}
+  .card button[hidden]{display:none}
   ${shadowControlsCss('.card')}
   /* L64 §3 : « Texte proposé : « … » », précédé de Sparkles ; « Rédaction… » bat en attendant */
   .card .ai{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;color:var(--fdb-fg)}
@@ -406,6 +417,13 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   card.addEventListener('focusout', () => ((hold = false), arm()));
   /** r079 : carte d'information (« Ce clic n'a rien changé ») : son bouton fait `action` au lieu d'« Annuler ». */
   let action: (() => void) | null = null;
+  // Second bouton des cartes d'information (« Continuer ») : il ferme la carte, rien d'autre
+  const second = document.createElement('button');
+  second.type = 'button';
+  second.className = 'second';
+  second.hidden = true;
+  undo.after(second);
+  second.addEventListener('click', () => hide());
   const undoLabel = () => undo.replaceChildren(barIcon(Undo2), s.cardUndo);
   undo.addEventListener('click', () => {
     if (action) {
@@ -423,6 +441,8 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       cur = c;
       action = null;
       sticky = false;
+      undo.classList.remove('pri');
+      second.hidden = true;
       card.dataset.kind = 'step';
       undoLabel();
       // Miniature de la capture ; une page HTML n'a pas d'image : icône Code
@@ -456,11 +476,17 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       ms: number;
       /** Un raté, pas une information : icône circle-alert en couleur d'avertissement. */
       alert?: boolean;
+      /** Sans délai : la carte reste jusqu'à un bouton ou à la prochaine étape. */
+      sticky?: boolean;
+      /** Le bouton de la carte est l'action principale (couleur de « Terminer »). */
+      primary?: boolean;
+      /** Second bouton, secondaire : il ferme la carte (« Continuer »). */
+      secondary?: string;
     }) {
       cur = null;
       action = i.onButton;
       card.dataset.kind = 'info';
-      sticky = !!i.alert && !i.ms;
+      sticky = (!!i.alert && !i.ms) || !!i.sticky;
       const th = document.createElement('span');
       th.className = i.alert ? 'th warn' : 'th';
       th.setAttribute('aria-hidden', 'true');
@@ -471,6 +497,9 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       sub.hidden = false;
       paintDraft(null);
       undo.replaceChildren(i.button);
+      undo.classList.toggle('pri', !!i.primary);
+      second.hidden = !i.secondary;
+      second.textContent = i.secondary ?? '';
       card.hidden = false;
       clearTimeout(timer);
       if (!hold && !sticky) timer = window.setTimeout(hide, i.ms);

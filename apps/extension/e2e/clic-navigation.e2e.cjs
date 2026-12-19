@@ -145,7 +145,7 @@ const MISSED = 'La dernière étape n’a pas été capturée';
     // Un raté ne disparaît pas tout seul : encore là après 9 s (elle partait à 8 s), puis « Compris » la ferme
     await t.page.waitForTimeout(9000);
     const still = await t.card();
-    await t.page.locator('.card button').click();
+    await t.page.locator('.card button.undo').click();
     await t.page.waitForTimeout(300);
     ok(
       still?.title === MISSED && (await t.card()) === null,
