@@ -1,6 +1,16 @@
 import { SHADOW_VARS_DARK, SHADOW_VARS_LIGHT, shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { browser } from 'wxt/browser';
-import { Check, Code, MousePointerClick, Pause, Sparkles, Undo2, createElement, type IconNode } from 'lucide';
+import {
+  Check,
+  CircleAlert,
+  Code,
+  MousePointerClick,
+  Pause,
+  Sparkles,
+  Undo2,
+  createElement,
+  type IconNode,
+} from 'lucide';
 import { strings as s } from './i18n';
 
 /**
@@ -17,16 +27,16 @@ export const BAR_VARS = `
   :host{--fdb-bg:#16181d;--fdb-fg:#fff;--fdb-muted:#b8bcc6;--fdb-line:rgba(255,255,255,.18);
     --fdb-pill:rgba(255,255,255,.14);--fdb-ctl:rgba(255,255,255,.08);--fdb-ctl-hover:rgba(255,255,255,.16);
     --fdb-seg-on-bg:#fff;--fdb-seg-on-fg:#16181d;--fdb-fin-bg:#fff;--fdb-fin-fg:#16181d;--fdb-fin-hover:#e7e5e4;
-    --fdb-thumb:#2b2f38;--fdb-ring:rgba(255,255,255,.9);--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);${SHADOW_VARS_DARK}}
+    --fdb-thumb:#2b2f38;--fdb-warn:#f8bb61;--fdb-err-bg:#7a1f12;--fdb-err-fg:#fff;--fdb-err-line:transparent;--fdb-err-ico:#fff;--fdb-ring:rgba(255,255,255,.9);--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);${SHADOW_VARS_DARK}}
   /* L64 §4 : barre claire (fond blanc, contour de 1 px à 8 %, segment actif sombre, Terminer de marque) */
   :host([data-theme=light]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}
+    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}
   @media (prefers-color-scheme: light){:host([data-theme=system]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}}
+    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}}
 `;
 
 export const BAR_CSS = `
@@ -57,6 +67,10 @@ export const BAR_CSS = `
   .bar.fit-2:not(.is-paused) .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   /* Une seule puce à la fois, coupée au-delà de 200 px (recette l60-lot-d) */
   .bar .chip{max-width:200px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  /* Bulle d'erreur : elle suit l'apparence (clair : fond blanc, contour et icône danger ; sombre : fond rouge) */
+  :is(.toast,.alert).fdb-err{display:flex;align-items:center;gap:8px;background:var(--fdb-err-bg);color:var(--fdb-err-fg);
+    box-shadow:0 0 0 1px var(--fdb-err-line),0 12px 32px rgba(16,24,40,.16)}
+  :is(.toast,.alert).fdb-err > svg{flex:none;color:var(--fdb-err-ico)}
   .bar .sep{width:1px;height:24px;background:var(--fdb-line)}
   .bar button{box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
     padding:0 12px;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;cursor:pointer}
@@ -159,6 +173,14 @@ export function fitBar(bar: HTMLElement): void {
     attributeFilter: ['hidden'],
   });
   fit();
+}
+
+/** Icône circle-alert d'une bulle d'erreur (toujours présente : l'erreur ne repose pas sur la couleur seule). */
+export function errorIcon(size = 16): SVGElement {
+  const svg = barIcon(CircleAlert, size);
+  // Classe de l'icône Lucide, pour la reconnaître (tests, styles)
+  svg.classList.add('lucide-circle-alert');
+  return svg;
 }
 
 export function barIcon(node: IconNode, size = 16): SVGElement {
@@ -308,6 +330,8 @@ export const CARD_CSS = `
   .card{box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;
     background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.3 system-ui,sans-serif;
     max-width:min(440px,calc(100vw - 32px));box-shadow:var(--fdb-shadow);white-space:nowrap}
+  /* Carte d'alerte (étape non capturée) : icône en couleur d'avertissement, valeurs du jeton warning */
+  .card .th.warn{color:var(--fdb-warn)}
   .card .th{width:72px;height:45px;flex:none;display:grid;place-items:center;border-radius:6px;object-fit:cover;
     background:var(--fdb-thumb);color:var(--fdb-muted)}
   .card .tx{min-width:0;display:grid;gap:2px}
@@ -362,15 +386,18 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   };
   let timer = 0;
   let hold = false;
+  /** Carte d'alerte : elle reste jusqu'à son bouton ou jusqu'à la prochaine étape (un raté ne disparaît pas seul). */
+  let sticky = false;
   const hide = () => {
     clearTimeout(timer);
     card.hidden = true;
     cur = null;
+    sticky = false;
   };
   const arm = () => {
     clearTimeout(timer);
     // « Rédaction… » : la carte attend le texte proposé (ou l'échec, 5 s au plus) avant ses 2 s
-    if (!hold && !ai.classList.contains('wait')) timer = window.setTimeout(hide, 2000);
+    if (!hold && !sticky && !ai.classList.contains('wait')) timer = window.setTimeout(hide, 2000);
   };
   // Survol ou focus : la carte reste le temps de viser « Annuler »
   card.addEventListener('pointerenter', () => ((hold = true), clearTimeout(timer)));
@@ -395,6 +422,7 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
     show(c: StepCard) {
       cur = c;
       action = null;
+      sticky = false;
       card.dataset.kind = 'step';
       undoLabel();
       // Miniature de la capture ; une page HTML n'a pas d'image : icône Code
@@ -419,14 +447,24 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       arm();
     },
     /** r079 : information sans étape (icône de clic, titre, ligne, bouton), affichée `ms` millisecondes. */
-    info(i: { title: string; sub: string; button: string; onButton: () => void; ms: number }) {
+    info(i: {
+      title: string;
+      sub: string;
+      button: string;
+      onButton: () => void;
+      /** Durée d'affichage ; 0 avec `alert` : la carte reste jusqu'au bouton ou à la prochaine étape. */
+      ms: number;
+      /** Un raté, pas une information : icône circle-alert en couleur d'avertissement. */
+      alert?: boolean;
+    }) {
       cur = null;
       action = i.onButton;
       card.dataset.kind = 'info';
+      sticky = !!i.alert && !i.ms;
       const th = document.createElement('span');
-      th.className = 'th';
+      th.className = i.alert ? 'th warn' : 'th';
       th.setAttribute('aria-hidden', 'true');
-      th.append(barIcon(MousePointerClick, 20));
+      th.append(i.alert ? errorIcon(20) : barIcon(MousePointerClick, 20));
       card.querySelector('.th')!.replaceWith(th);
       title.textContent = i.title;
       sub.textContent = i.sub;
@@ -435,7 +473,7 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       undo.replaceChildren(i.button);
       card.hidden = false;
       clearTimeout(timer);
-      if (!hold) timer = window.setTimeout(hide, i.ms);
+      if (!hold && !sticky) timer = window.setTimeout(hide, i.ms);
     },
     /** L64 §3 : texte proposé pour l'étape n (null : échec, la ligne disparaît sans message). */
     draft(n: number, text: string | null) {

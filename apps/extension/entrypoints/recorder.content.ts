@@ -174,7 +174,9 @@ export default defineContentScript({
             sub: s.missedSub,
             button: s.noticeOk,
             onButton: () => undefined,
-            ms: 8000,
+            // Recette UX : un raté reste affiché jusqu'à « Compris » ou la prochaine étape capturée
+            ms: 0,
+            alert: true,
           });
           return browser.runtime.sendMessage({ type: 'fd:click-missed-seen' });
         })

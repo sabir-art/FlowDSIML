@@ -8,7 +8,7 @@ import { scanNodes } from '@/lib/scan';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
-import { BAR_CSS, barIcon, barMarkup, wireBar } from '@/lib/captureBar';
+import { BAR_CSS, barIcon, barMarkup, errorIcon, wireBar } from '@/lib/captureBar';
 import { CAM_BUTTON, CAM_CSS, wireCam } from '@/lib/webcamMenu';
 import { Mic, MicOff, Volume2, VolumeX } from 'lucide';
 
@@ -226,14 +226,14 @@ export default defineContentScript({
         .toast,.alert{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
           border-radius:10px;background:var(--fdb-bg);color:var(--fdb-fg);box-shadow:var(--fdb-shadow);
           font:500 13px system-ui,sans-serif}
-        /* L64 §4 : la bulle d'information suit l'apparence de la barre ; l'alerte garde sa couleur d'erreur */
-        .alert{background:#7a1f12;color:#fff;box-shadow:none}
-        .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;cursor:pointer}
-        .alert-allow:focus-visible{outline:2px solid #fff;outline-offset:2px}
+        /* L64 §4 : les bulles (information, erreur) suivent l'apparence de la barre */
+        /* Erreur : classe commune .fdb-err (BAR_CSS), avec son icône */
+        .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+        .alert-allow:focus-visible{outline:2px solid currentColor;outline-offset:2px}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
-      <div class="alert" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
+      <div class="alert fdb-err" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
       ${barMarkup({
         label: s.barLabelVideo,
         paused: { long: s.barPausedVideo, short: s.barPausedVideoShort },
@@ -282,6 +282,7 @@ export default defineContentScript({
     tabBtn.onclick = () => void send({ type: 'fd:video-tab-audio' }).then(tick);
     const toast = $<HTMLDivElement>('.toast');
     const alertEl = $<HTMLDivElement>('.alert');
+    alertEl.prepend(errorIcon());
     // VIDEO-ZOOM-01 §1b : vignette et menu Webcam (position, taille), après « Son de l'onglet »
     // Recette UX : le message rouge (P0) se cache tant que le menu Webcam est ouvert, et revient à sa fermeture
     let camMenuOpen = false;

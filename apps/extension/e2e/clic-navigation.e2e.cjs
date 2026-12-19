@@ -6,6 +6,7 @@
  *  2. Appui instantané (0 ms : script, « tap » très bref) : la page part avant la capture. Soit l'étape est
  *     quand même capturée, soit la barre de la page suivante le dit : « La dernière étape n'a pas été
  *     capturée », « Refaites le clic. », annoncé (role=status). Jamais ni l'un ni l'autre.
+ *     La carte porte l'icône circle-alert et reste jusqu'à « Compris » (ou la prochaine étape capturée).
  *  3. Le signalement ne s'affiche qu'une fois : il a disparu après un rechargement.
  *  4. Un clic sans changement de page reste capturé, sans avertissement.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
@@ -86,6 +87,9 @@ const MISSED = 'La dernière étape n’a pas été capturée';
           title: c.querySelector('b').textContent.trim(),
           sub: c.querySelector('small').textContent.trim(),
           role: c.getAttribute('role'),
+          // Recette UX du lot 8 : un raté porte l'icône circle-alert, en couleur d'avertissement
+          alertIcon: !!c.querySelector('.th.warn svg.lucide-circle-alert'),
+          button: c.querySelector('button')?.textContent.trim(),
         };
       });
     /** Appui de `hold` ms sur le lien « Suivant », puis arrivée sur la page 2 et délai de vérification. */
@@ -133,6 +137,21 @@ const MISSED = 'La dernière étape n’a pas été capturée';
   );
   if (SHOTS) await t.page.screenshot({ path: `${SHOTS}/etape-non-capturee.png` });
   ok(!st.missed, `appui de 0 ms : le signalement est effacé une fois affiché (${JSON.stringify(st.missed)})`);
+  if (told) {
+    ok(
+      c.alertIcon && c.button === 'Compris',
+      `carte « étape non capturée » : icône circle-alert d’avertissement, bouton « Compris » (${JSON.stringify(c)})`,
+    );
+    // Un raté ne disparaît pas tout seul : encore là après 9 s (elle partait à 8 s), puis « Compris » la ferme
+    await t.page.waitForTimeout(9000);
+    const still = await t.card();
+    await t.page.locator('.card button').click();
+    await t.page.waitForTimeout(300);
+    ok(
+      still?.title === MISSED && (await t.card()) === null,
+      `carte « étape non capturée » : encore affichée après 9 s, fermée par « Compris » (${JSON.stringify(still)})`,
+    );
+  }
 
   // 3. Une seule fois
   await t.page.reload();

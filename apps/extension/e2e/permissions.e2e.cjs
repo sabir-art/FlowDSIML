@@ -20,6 +20,16 @@ const ok = (c, m) => {
   if (!c) failed++;
 };
 
+/**
+ * Issue d'un démarrage. Dans ce banc, Chromium sans écran ne donne pas le vrai droit d'accès à la page (ni le
+ * clic sur l'icône, ni la fenêtre de Chrome, dont la réponse est simulée) : la barre ne peut pas y être posée.
+ * Depuis r109 (constat 9), l'extension ne reste alors plus « en cours » sans rien dire : elle l'annonce et revient
+ * au choix du mode. Dans un vrai Chrome, l'accès est donné et la capture démarre : les deux issues sont admises,
+ * jamais « rien ».
+ */
+const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez.';
+let started = async () => 'rien';
+
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const manifest = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
@@ -44,6 +54,20 @@ const ok = (c, m) => {
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
   const popup = await ctx.newPage();
+  started = async () => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 15000) {
+      if (await popup.locator('#recording:not([hidden])').isVisible()) return 'capture en cours';
+      if (
+        (await popup.locator('#error').isVisible()) &&
+        (await popup.locator('#error-text').innerText()).trim() === SAID &&
+        (await popup.locator('#modes .mode').count()) === 4
+      )
+        return 'barre refusée, annoncée';
+      await popup.waitForTimeout(200);
+    }
+    return 'rien';
+  };
   await popup.goto(`chrome-extension://${extId}/popup.html`);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
@@ -172,7 +196,7 @@ const ok = (c, m) => {
     }).observe(document.body, { subtree: true, attributes: true, childList: true });
   });
   await popup.click('#perm-later');
-  await popup.locator('#recording:not([hidden])').waitFor({ timeout: 15000 });
+  const started1 = await started();
   const seen = await popup.evaluate(() => window.__seen);
   ok(
     seen.includes(
@@ -187,17 +211,25 @@ const ok = (c, m) => {
     (await popup.locator('#perm').isHidden()) && !st.pending,
     'r078 : la capture démarre sans second clic sur « Démarrer » ; plus de capture attendue',
   );
-  // Annuler, puis « Capturer seulement cette page » : démarre tout de suite, sans suivre les autres pages
-  await popup.click('#cancel');
-  await popup.click('#cancel-yes');
+  // Annuler (si la capture tourne), puis « Capturer seulement cette page » : démarre tout de suite, sans
+  // suivre les autres pages
+  if (started1 === 'capture en cours') {
+    await popup.click('#cancel');
+    await popup.click('#cancel-yes');
+  }
   await popup.waitForSelector('#setup:not([hidden])');
   await popup.evaluate(() => document.getElementById('error-retry').click());
-  await popup.waitForSelector('#modes .mode[data-mode=html]:not([aria-disabled])');
+  // La vue du mode peut être restée ouverte (liste des modes masquée) : le mode doit être disponible, affiché ou non
+  await popup.waitForSelector('#modes .mode[data-mode=html]:not([aria-disabled])', { state: 'attached' });
   if (await popup.locator('#foot-mode').isHidden()) await popup.click('#modes [data-mode=html]');
   await popup.click('#mv-start');
   await popup.locator('#perm:not([hidden])').waitFor();
   await popup.click('#perm-later');
-  await popup.locator('#recording:not([hidden])').waitFor({ timeout: 15000 });
+  const started2 = await started();
+  ok(
+    started1 !== 'rien' && started2 !== 'rien',
+    `le démarrage est bien tenté dans les deux cas, sans état en l’air (accord : ${started1} ; page seule : ${started2})`,
+  );
   ok(
     (await popup.locator('#perm-denied-text').textContent()) ===
       'La capture reste sur la page ouverte au démarrage.',
