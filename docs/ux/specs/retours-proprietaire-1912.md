@@ -135,10 +135,10 @@ La console reçoit le même interrupteur que l'app : le composant `NavThemeSwitc
 ## r104 · Alerte « règle d'Auto vers un modèle retiré »
 
 L'alerte (encart attention, `triangle-alert`) dit ce qui se passe et propose de résoudre sur place :
-- titre : « Une règle d’Auto vise un modèle qui n’est plus proposé. » ;
-- corps : « La règle « Rapide » visait « {modèle} ». En attendant, Auto utilise {modèle de repli}. » Le repli réel est toujours nommé ;
+- titre : « Une règle d’Auto vise un modèle qui n’est pas proposé. » (« pas » et non « plus » : le modèle peut n'avoir jamais été proposé ; décision du 19/12) ;
+- corps : « La règle « Rapide » vise {modèle}, qui n’est pas dans les modèles proposés. En attendant, Auto utilise {modèle de repli}. » Le repli réel est toujours nommé ;
 - actions, dans l'encart : un menu « Remplacer par… », qui liste les modèles proposés, puis le bouton « Remplacer », qui l'applique tout de suite avec un toast « Règle « Rapide » mise à jour » ; et un bouton « Voir la règle », qui fait défiler jusqu'à la ligne et la met en évidence 2 s ;
-- avec plusieurs règles orphelines : « 2 règles d’Auto visent un modèle qui n’est plus proposé », et une ligne avec menu par règle ;
+- avec plusieurs règles orphelines : « 2 règles d’Auto visent un modèle qui n’est pas proposé », et une ligne avec menu par règle ;
 - l'alerte disparaît dès qu'aucune règle n'est orpheline.
 
 ## Recette prévue
