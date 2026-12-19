@@ -618,6 +618,9 @@ jobs:
       - name: 'Notifications (cloche, lien vers un commentaire)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/notifications.e2e.cjs
+      - name: 'Notifications : panneau au-dessus des cartes (r094), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/notifications-empilement.e2e.cjs && THEME=dark node e2e/notifications-empilement.e2e.cjs
       - name: Cloche sur le build de production, réseau ralenti (clic pendant le chargement)
         if: ${{ !cancelled() && matrix.shard == 8 }}
         # Plafond : l'étape a déjà pendu plus de 2 h 40 ; elle échoue proprement au lieu de bloquer le job

@@ -20,11 +20,13 @@
   text-align: center;
   box-shadow: 0 0 0 2px var(--fd-color-content-bg);
 }
+/* r094 : rendu dans le portail, en position fixe sous la cloche (coordonnées posées par le composant), au
+   niveau des popovers : au-dessus du contenu de la page (cartes, « ⋯ »), sous les menus du portail et les infobulles */
 .nb-pop {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  z-index: 40;
+  position: fixed;
+  right: var(--nb-right, 16px);
+  top: var(--nb-top, 72px);
+  z-index: var(--fd-z-popover);
   width: 440px;
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 110px);
@@ -41,7 +43,7 @@
 }
 .nb-pop.nb-pop--right {
   right: auto;
-  left: 0;
+  left: var(--nb-left, 16px);
 }
 .nb-pop:focus {
   outline: none;
@@ -200,8 +202,8 @@
   margin: 12px;
 }
 @media (max-width: 600px) {
-  .nb-pop {
-    position: fixed;
+  .nb-pop,
+  .nb-pop.nb-pop--right {
     left: 16px;
     right: 16px;
     top: 72px;

@@ -2,7 +2,18 @@
  * L22-05/06 : cloche de la barre du haut et panneau de notifications (commentaires et mentions).
  * Panneau non modal (role=dialog) : Échap ou clic à l'extérieur le ferme, le focus revient à la cloche.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { getPortal } from '../../lib/floating';
 import { AvatarPhoto } from '../AvatarPhoto';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +53,8 @@ import { Empty } from '@flowdsiml/ui';
 type Filter = 'all' | 'mention' | 'unread';
 const FILTERS: Filter[] = ['all', 'mention', 'unread'];
 const MARK = '\u0001';
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const KIND_ICON = {
   mention: AtSign,
   reply: CornerDownRight,
@@ -73,13 +86,35 @@ function BellPanel() {
     );
   }, [location.search]);
   const [filter, setFilter] = useState<Filter>('all');
-  // Cloche placée à gauche (barre d'Analytics) : le panneau s'ouvre vers la droite, jamais sous la barre latérale
-  const [toRight, setToRight] = useState(false);
+  // Cloche placée à gauche (barre d'Analytics) : le panneau s'ouvre vers la droite, jamais sous la barre latérale.
+  // r094 : le panneau est rendu dans le portail, en position fixe sous la cloche. Laissé dans la barre du haut,
+  // il restait enfermé dans son contexte d'empilement (en-tête collant, z-index 5) et les « ⋯ » des cartes
+  // (z-index 10) passaient par-dessus.
+  const [place, setPlace] = useState<{ top: number; left: number; right: number; toRight: boolean } | null>(
+    null,
+  );
   useLayoutEffect(() => {
-    if (!open || !btn.current) return;
-    const r = btn.current.getBoundingClientRect();
-    setToRight(r.right - Math.min(440, window.innerWidth - 32) < window.innerWidth * 0.25);
+    if (!open) return;
+    const measure = () => {
+      if (!btn.current) return;
+      const r = btn.current.getBoundingClientRect();
+      const w = window.innerWidth;
+      setPlace({
+        top: r.bottom + 8,
+        left: r.left,
+        right: w - r.right,
+        toRight: r.right - Math.min(440, w - 32) < w * 0.25,
+      });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, true);
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure, true);
+    };
   }, [open]);
+  const toRight = place?.toRight ?? false;
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -88,6 +123,31 @@ function BellPanel() {
     bellStore.set(false);
     if (refocus) btn.current?.focus();
   }, []);
+
+  // Rendu dans le portail, le panneau garde l'ordre de tabulation d'avant : Maj+Tab depuis son premier élément
+  // revient à la cloche, Tab depuis le dernier passe à l'élément qui suit la cloche dans la page.
+  const tabOut = (e: KeyboardEvent) => {
+    const root = pop.current;
+    if (!root || !btn.current) return;
+    const inside = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (el) => el.offsetParent !== null,
+    );
+    const first = inside[0];
+    const last = inside[inside.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || at === root)) {
+      e.preventDefault();
+      btn.current.focus();
+    } else if (!e.shiftKey && (at === last || inside.length === 0)) {
+      const page = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (el) => el.offsetParent !== null && !root.contains(el),
+      );
+      const next = page[page.indexOf(btn.current) + 1];
+      if (!next) return;
+      e.preventDefault();
+      next.focus();
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -163,131 +223,142 @@ function BellPanel() {
             </span>
           )}
         </button>
-        {open && (
-          <div
-            ref={pop}
-            id={`${id}-pop`}
-            className={`nb-pop${toRight ? ' nb-pop--right' : ''}`}
-            role="dialog"
-            aria-labelledby={`${id}-t`}
-            tabIndex={-1}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                e.stopPropagation();
-                close();
+        {open &&
+          createPortal(
+            <div
+              ref={pop}
+              id={`${id}-pop`}
+              className={`nb-pop${toRight ? ' nb-pop--right' : ''}`}
+              role="dialog"
+              aria-labelledby={`${id}-t`}
+              tabIndex={-1}
+              style={
+                place
+                  ? ({
+                      '--nb-top': `${place.top}px`,
+                      '--nb-left': `${place.left}px`,
+                      '--nb-right': `${place.right}px`,
+                    } as CSSProperties)
+                  : { visibility: 'hidden' }
               }
-            }}
-          >
-            <>
-              <header>
-                <h2 id={`${id}-t`}>{t('notifications.title')}</h2>
-                {n.unread > 0 && (
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  close();
+                } else if (e.key === 'Tab') tabOut(e);
+              }}
+            >
+              <>
+                <header>
+                  <h2 id={`${id}-t`}>{t('notifications.title')}</h2>
+                  {n.unread > 0 && (
+                    <button
+                      type="button"
+                      className="fd-btn fd-btn--ghost fd-btn--sm"
+                      onClick={() => void n.markRead()}
+                    >
+                      <CheckCheck aria-hidden="true" />
+                      {t('notifications.markAll')}
+                    </button>
+                  )}
                   <button
                     type="button"
+                    className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
+                    aria-label={t('common.close')}
+                    onClick={() => close()}
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </header>
+                <div className="fd-segmented" role="tablist" aria-label={t('notifications.filter')}>
+                  {FILTERS.map((f, i) => (
+                    <button
+                      key={f}
+                      ref={(el) => {
+                        tabs.current[i] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      id={`${id}-tab-${f}`}
+                      aria-selected={filter === f}
+                      aria-controls={`${id}-panel`}
+                      tabIndex={filter === f ? 0 : -1}
+                      onClick={() => setFilter(f)}
+                      onKeyDown={(e) => onTabKey(e, i)}
+                    >
+                      {t(`notifications.f_${f}`)}
+                      {f === 'mention' && mentions > 0 && ` · ${mentions}`}
+                      {f === 'unread' && n.unread > 0 && ` · ${n.unread}`}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="nb-body"
+                  id={`${id}-panel`}
+                  role="tabpanel"
+                  aria-labelledby={`${id}-tab-${filter}`}
+                >
+                  {n.loading ? null : shown.length === 0 ? (
+                    <Empty
+                      variant="compact"
+                      level={3}
+                      live
+                      className="nb-empty"
+                      icon={<Bell />}
+                      title={t('notifications.emptyTitle')}
+                      body={t(filter === 'all' ? 'notifications.emptyBody' : 'notifications.emptyFilter')}
+                    />
+                  ) : (
+                    grouped(shown).map((g) => (
+                      <section key={g.group} aria-labelledby={`${id}-g-${g.group}`}>
+                        <h3 className="nb-group" id={`${id}-g-${g.group}`}>
+                          {t(`notifications.g_${g.group}`)}
+                        </h3>
+                        <ul className="nb-list">
+                          {g.rows.map((x) => (
+                            <Row
+                              key={x.id}
+                              onAnswered={() => {
+                                void n.reload();
+                              }}
+                              onJoined={() => close(false)}
+                              item={x}
+                              muted={!!x.demo_id && mutedIds.has(x.demo_id)}
+                              onMute={async () => {
+                                if (x.demo_id && (await n.mute(x.demo_id)))
+                                  toast(
+                                    t('notifications.mutedToast', {
+                                      demo: x.demoTitle || t('demos.untitled'),
+                                    }),
+                                  );
+                              }}
+                              onOpen={() => {
+                                if (!x.read_at) void n.markRead([x.id]);
+                                close(false);
+                              }}
+                            />
+                          ))}
+                        </ul>
+                      </section>
+                    ))
+                  )}
+                </div>
+                <footer className="nb-foot">
+                  <span className="fd-help">{t('notifications.window')}</span>
+                  {/* §4 : une seule source de réglages, Paramètres › Notifications */}
+                  <Link
                     className="fd-btn fd-btn--ghost fd-btn--sm"
-                    onClick={() => void n.markRead()}
+                    to="/settings/notifications"
+                    onClick={() => close(false)}
                   >
-                    <CheckCheck aria-hidden="true" />
-                    {t('notifications.markAll')}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"
-                  aria-label={t('common.close')}
-                  onClick={() => close()}
-                >
-                  <X aria-hidden="true" />
-                </button>
-              </header>
-              <div className="fd-segmented" role="tablist" aria-label={t('notifications.filter')}>
-                {FILTERS.map((f, i) => (
-                  <button
-                    key={f}
-                    ref={(el) => {
-                      tabs.current[i] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`${id}-tab-${f}`}
-                    aria-selected={filter === f}
-                    aria-controls={`${id}-panel`}
-                    tabIndex={filter === f ? 0 : -1}
-                    onClick={() => setFilter(f)}
-                    onKeyDown={(e) => onTabKey(e, i)}
-                  >
-                    {t(`notifications.f_${f}`)}
-                    {f === 'mention' && mentions > 0 && ` · ${mentions}`}
-                    {f === 'unread' && n.unread > 0 && ` · ${n.unread}`}
-                  </button>
-                ))}
-              </div>
-              <div
-                className="nb-body"
-                id={`${id}-panel`}
-                role="tabpanel"
-                aria-labelledby={`${id}-tab-${filter}`}
-              >
-                {n.loading ? null : shown.length === 0 ? (
-                  <Empty
-                    variant="compact"
-                    level={3}
-                    live
-                    className="nb-empty"
-                    icon={<Bell />}
-                    title={t('notifications.emptyTitle')}
-                    body={t(filter === 'all' ? 'notifications.emptyBody' : 'notifications.emptyFilter')}
-                  />
-                ) : (
-                  grouped(shown).map((g) => (
-                    <section key={g.group} aria-labelledby={`${id}-g-${g.group}`}>
-                      <h3 className="nb-group" id={`${id}-g-${g.group}`}>
-                        {t(`notifications.g_${g.group}`)}
-                      </h3>
-                      <ul className="nb-list">
-                        {g.rows.map((x) => (
-                          <Row
-                            key={x.id}
-                            onAnswered={() => {
-                              void n.reload();
-                            }}
-                            onJoined={() => close(false)}
-                            item={x}
-                            muted={!!x.demo_id && mutedIds.has(x.demo_id)}
-                            onMute={async () => {
-                              if (x.demo_id && (await n.mute(x.demo_id)))
-                                toast(
-                                  t('notifications.mutedToast', {
-                                    demo: x.demoTitle || t('demos.untitled'),
-                                  }),
-                                );
-                            }}
-                            onOpen={() => {
-                              if (!x.read_at) void n.markRead([x.id]);
-                              close(false);
-                            }}
-                          />
-                        ))}
-                      </ul>
-                    </section>
-                  ))
-                )}
-              </div>
-              <footer className="nb-foot">
-                <span className="fd-help">{t('notifications.window')}</span>
-                {/* §4 : une seule source de réglages, Paramètres › Notifications */}
-                <Link
-                  className="fd-btn fd-btn--ghost fd-btn--sm"
-                  to="/settings/notifications"
-                  onClick={() => close(false)}
-                >
-                  <Settings aria-hidden="true" />
-                  {t('notifications.prefs')}
-                </Link>
-              </footer>
-            </>
-          </div>
-        )}
+                    <Settings aria-hidden="true" />
+                    {t('notifications.prefs')}
+                  </Link>
+                </footer>
+              </>
+            </div>,
+            getPortal(btn.current),
+          )}
       </span>
       <span className="sr-only" aria-live="polite">
         {announce}
