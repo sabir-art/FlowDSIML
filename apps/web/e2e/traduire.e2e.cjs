@@ -101,13 +101,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   await page.keyboard.press('Escape');
 
-  // ===== 10 · Paramètres › Espace : plus de « Langue des nouvelles démos » (le fuseau reste) =====
+  // ===== 10 · Paramètres › Espace : plus de « Langue des nouvelles démos » ; le fuseau « Bientôt » est caché (r113) =====
   await page.goto(`${APP}/#/settings/workspace`);
-  await page.locator('#ws-tz').waitFor();
+  await page.locator('#ws-name').waitFor();
   ok(
     (await page.locator('#ws-lang').count()) === 0 &&
-      (await page.getByText('Langue des nouvelles démos').count()) === 0,
-    '10 · Espace : « Langue des nouvelles démos » absente, fuseau horaire gardé',
+      (await page.getByText('Langue des nouvelles démos').count()) === 0 &&
+      (await page.locator('#ws-tz').count()) === 0,
+    '10 · Espace : « Langue des nouvelles démos » absente, section Région cachée (r113)',
   );
 
   // ===== 11 · Paramètres › Assistance IA : plus de « traductions », ni de fonction « Traduire » =====

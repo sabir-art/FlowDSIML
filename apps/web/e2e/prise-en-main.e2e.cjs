@@ -105,20 +105,18 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   ok((await next.locator('.fd-btn--primary', { hasText: 'Voir comment' }).count()) === 1, 'bouton principal');
   ok((await card.locator('.fd-btn--primary').count()) === 1, 'une seule action principale dans le panneau');
   ok(
-    new RegExp(`À faire ensuite\\s*${published ? 3 : 4}`).test(
-      sp(await card.locator('.onb-h3').innerText()),
-    ) && (await card.locator('.onb-rows:not(.onb-rows--done) li').count()) === (published ? 3 : 4),
-    `« À faire ensuite ${published ? 3 : 4} » en lignes compactes`,
+    // r113 : l'étape « Bientôt » (extension non publiée) n'est plus listée
+    /À faire ensuite\s*3/.test(sp(await card.locator('.onb-h3').innerText())) &&
+      (await card.locator('.onb-rows:not(.onb-rows--done) li').count()) === 3,
+    '« À faire ensuite 3 » en lignes compactes',
   );
-  const lastRow = card.locator('.onb-rows:not(.onb-rows--done) li').last();
   if (published)
     ok((await card.locator('.onb-soon').count()) === 0, 'extension publiée : aucune étape « Bientôt »');
   else
     ok(
-      /Installer l’extension/.test(await lastRow.innerText()) &&
-        (await lastRow.locator('.onb-soon', { hasText: 'Bientôt' }).count()) === 1 &&
-        (await lastRow.locator('button').count()) === 0,
-      'l’étape « Bientôt » vient en dernier, en gris, sans action',
+      !/Installer l’extension/.test(await card.innerText()) &&
+        (await card.locator('.onb-soon').count()) === 0,
+      'r113 : extension non publiée, l’étape « Installer l’extension » absente, aucun « Bientôt »',
     );
   const doneBtn = card.getByRole('button', { name: /^Terminées/ });
   ok(
@@ -178,11 +176,11 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     'parcours : 1 sur 5 (modules disponibles)',
   );
   ok(
-    (await ac.locator('li').nth(0).locator('.soon-text', { hasText: 'Bientôt' }).count()) === 1,
-    'sans démo : badge « Bientôt »',
+    (await ac.locator('.soon-text').count()) === 0 && (await ac.locator('li').count()) === 5,
+    'r113 : module sans démo absent, aucun « Bientôt », 5 modules listés',
   );
-  ok(/Revoir/.test(await ac.locator('li').nth(1).innerText()), 'module fait : « Revoir »');
-  ok(/Commencer/.test(await ac.locator('li').nth(2).innerText()), 'prochain : « Commencer »');
+  ok(/Revoir/.test(await ac.locator('li').nth(0).innerText()), 'module fait : « Revoir »');
+  ok(/Commencer/.test(await ac.locator('li').nth(1).innerText()), 'prochain : « Commencer »');
   ok(/\d+ étapes/.test(await ac.locator('li').nth(3).innerText()), 'les autres : « n étapes »');
   ok(!/min/.test(await ac.innerText()), 'pas de durée affichée');
   if (SHOTS) {
@@ -293,12 +291,12 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
           `Prise en main terminée Les ${total} étapes sont faites. Votre espace est prêt : bonne création ! Masquer la prise en main Vous la retrouverez dans le Centre d’aide.`,
       'tout est fait : pastille en « n/n », carte « Prise en main terminée »',
     );
-    // Il ne reste que l'extension en « Bientôt » : la section ne se présente plus comme une tâche
+    // r113 : l'extension non publiée n'est plus listée ; aucune section ne reste
     if (!published)
       ok(
-        /^Bientôt disponible\s*1$/.test(sp(await card.locator('.onb-h3').innerText()).replace(/\s+/g, ' ')) &&
-          !/À faire ensuite/.test(await card.innerText()),
-        'tout est fait : la section restante s’intitule « Bientôt disponible 1 »',
+        (await card.locator('.onb-h3').count()) === 0 &&
+          !/Bientôt|À faire ensuite/.test(await card.innerText()),
+        'tout est fait : plus de section « Bientôt disponible » ni « À faire ensuite »',
       );
     ok(
       (await fin.evaluate((el) => {
