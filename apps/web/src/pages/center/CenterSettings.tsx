@@ -298,6 +298,16 @@ export function CenterSettings() {
   const guide = useGuideHidden(user?.id, ws);
   const showGuide = loaded && draft.kind !== 'demo' && !(guide.hidden && steps.every((x) => x === 'done'));
   const url = centerUrl(PLAYER_URL, row?.slug ?? slug);
+  // r112 : un bouton grisé dit toujours pourquoi (rien pendant l'envoi : le bouton le montre déjà)
+  const publishWhy = !loaded
+    ? null
+    : !canPublish
+      ? t(paths.length ? 'center.whyNoVisible' : 'center.whyNoCourse')
+      : !slugUsable
+        ? t('center.whySlug')
+        : row?.published && !pending
+          ? t('center.whyNoChange')
+          : null;
 
   // Couleur principale du centre (la couleur d'accent a été retirée : la clé stockée est ignorée)
   const brandOk = /^#[0-9a-fA-F]{6}$/.test(brandInput);
@@ -390,19 +400,26 @@ export function CenterSettings() {
       className="mk cfg14-page"
       title={t('center.title')}
       after={
-        row?.published ? (
-          <>
-            <span className="fd-pill">{t('center.statusPublished')}</span>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              {url.replace(/^https?:\/\//, '')}
-            </a>
-            {pending ? <span>{t('center.pending', { count: pending })}</span> : null}
-          </>
-        ) : (
-          <span className="fd-pill" data-tip={t('center.statusDraft')} tabIndex={0}>
-            {t('center.statusDraftShort')}
-          </span>
-        )
+        <>
+          {publishWhy && (
+            <span className="cfg-pub-why cfg-pub-why--under" aria-hidden="true">
+              {publishWhy}
+            </span>
+          )}
+          {row?.published ? (
+            <>
+              <span className="fd-pill">{t('center.statusPublished')}</span>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {url.replace(/^https?:\/\//, '')}
+              </a>
+              {pending ? <span>{t('center.pending', { count: pending })}</span> : null}
+            </>
+          ) : (
+            <span className="fd-pill" data-tip={t('center.statusDraft')} tabIndex={0}>
+              {t('center.statusDraftShort')}
+            </span>
+          )}
+        </>
       }
       actions={
         <>
@@ -415,10 +432,18 @@ export function CenterSettings() {
               {t('center.open')}
             </a>
           )}
+          {publishWhy && (
+            <span className="cfg-pub-why" id="cfg-pub-why">
+              {publishWhy}
+            </span>
+          )}
           <Button
             variant="primary"
             disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
-            aria-describedby={!canPublish && loaded ? 'cfg-why' : undefined}
+            aria-describedby={
+              [publishWhy && 'cfg-pub-why', !canPublish && loaded && 'cfg-why'].filter(Boolean).join(' ') ||
+              undefined
+            }
             onClick={() =>
               void run(async () => {
                 clearTimeout(saveTimer.current);
