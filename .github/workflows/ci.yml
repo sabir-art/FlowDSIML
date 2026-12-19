@@ -717,6 +717,45 @@ jobs:
       - name: Console propriétaire L41 (retours sur l'aide, accès, lecture seule, Nouveautés)
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/console.e2e.cjs
+      - name: Adresse de la démo (adresse-demo)
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/adresse-demo.e2e.cjs
+      - name: 'Analytics avancés : segments, sondages, alertes (analytics-avance)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/analytics-avance.e2e.cjs
+      - name: Paramètres › Assistance IA (assistance-ia)
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && node e2e/assistance-ia.e2e.cjs
+      - name: Catalogue de démos du centre (demo-center)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/demo-center.e2e.cjs
+      - name: 'Éditeur : réglages du lecteur et écran de fin (editor)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/editor.e2e.cjs
+      - name: Génération de démo par l'IA (generer)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/generer.e2e.cjs
+      - name: 'Intégrations : webhooks, journal et test (integrations)'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/integrations.e2e.cjs
+      - name: 'Apprenants : relances et variables (learners)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/learners.e2e.cjs
+      - name: Médiathèque (media)
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && node e2e/media.e2e.cjs
+      - name: Membres et rôles (members)
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/members.e2e.cjs
+      - name: Extraits réutilisables (snippets)
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/snippets.e2e.cjs
+      - name: 'Vague B : Paramètres, Intégrations, Sécurité (vague-b)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/vague-b.e2e.cjs
+      - name: Visiteurs récurrents (visiteurs-recurrents)
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/visiteurs-recurrents.e2e.cjs
       - name: Rapport
         if: ${{ !cancelled() && matrix.shard == 2 }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
