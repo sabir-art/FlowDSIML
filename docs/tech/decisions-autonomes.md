@@ -3450,3 +3450,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'image. Sous 420 px, les boutons du pied s'empilent, le bouton principal en premier.
 - Le script de planche `e2e/banc/verification-vivant.cjs` est retiré. Il vérifiait un écran retiré par D16 et r083
   et ne tournait pas en CI ; l'écran actuel est couvert par `e2e/html-verification.e2e.cjs`.
+
+## 19/12 · Constats r109 (r110 à r127)
+
+- r110 : la page Extension détecte l'extension de deux façons : réponse directe de l'extension, puis version
+  déclarée dans le profil, relue toutes les 2 s. La rubrique « Ce qu'elle fait » reprend les textes de
+  l'accueil (onboarding). La ligne d'attente de l'accueil devient « Votre administrateur vous donnera le lien
+  d'installation. ».
+- r113 et r127 : les entrées « Bientôt » sont cachées par un drapeau `SHOW_SOON` (`apps/web/src/lib/bientot.ts`,
+  faux), au lieu d'être supprimées. Le code reste prêt pour le jour où la fonction arrive. Une intégration
+  « Bientôt » disparaît de la liste ; un groupe ou un filtre devenu vide disparaît aussi. Les e2e vérifient
+  l'absence.
+- r114 : textes des raisons sous les entrées grisées des menus (bloc `menuWhy` de `fr.json`), rédigés seul en
+  suivant la microcopie. La raison est visible sous le libellé, cachée du nom accessible et reliée par
+  `aria-describedby`.
+- r117 : pas de défaut. Le bandeau de Démos (`workspace_kpis`) et la Vue d'ensemble (`workspace_analytics`)
+  comptent les mêmes événements sur tout l'espace, avec le même taux. L'écart venait du faux Supabase. Un test
+  pgTAP fige l'égalité ; le faux Supabase n'est pas changé (beaucoup d'e2e lisent ses chiffres actuels).
