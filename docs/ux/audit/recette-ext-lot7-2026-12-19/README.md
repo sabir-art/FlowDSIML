@@ -78,3 +78,23 @@ J'ai lancé moi-même `guided` : **14 ok**, et `barre-etroite` : **274 ok**.
 - **E. « Ajouter à une démo » depuis le popup.** On reprend la même ligne que pour une capture lancée depuis l'éditeur :
   - « **Destination : ajout à « Prise en main du CRM », à la fin** », sous le titre ;
   - le bouton principal devient « **Flouter et ajouter n étapes** » (1 : « Flouter et ajouter 1 étape »). Le titre de l'écran ne change pas.
+
+## Lot 11 (9a1b678c, contient le lot 10)
+
+J'ai lancé moi-même :
+- `clic-navigation` : **8 ok** ;
+- `demarrage-sans-barre` : **8 ok** ;
+- `guided` : **14 ok** ;
+- `a11y` : **56 ok**.
+
+Je n'ai pas lancé `micro-autorisation` : le dev annonce 36 ok.
+
+**Verdict : OK.**
+
+- **Lot 8 :** `circle-alert` couleur avertissement sur la tuile (#855104 en clair, #f8bb61 en sombre), « Compris » gardé, et la carte reste jusqu'à « Compris » ou la prochaine étape capturée. C'est conforme.
+- **Lot 9, bulles d'erreur :** en clair, fond blanc, contour, icône et texte comme demandé ; en sombre, rien ne change. C'est conforme. Le dev n'a pas de capture de la bulle HTML, mais elle partage la règle de style de la bulle vidéo, qui est testée : c'est accepté.
+- **Démarrage sans barre** (constat 9 du parcours, demande du chef) : le popup revient au choix du mode avec le bandeau `role="alert"`. Fini, la capture « en cours » qui ne capture rien (`lot11-carte-alerte-demarrage.png`).
+
+**Décision sur la question du dev.** L'extension connaît l'adresse de l'onglet avant de démarrer. Donc :
+- **adresse interdite connue d'avance** (`chrome://`, `edge://`, `about:`, `view-source:`, la boutique d'extensions, le lecteur PDF de Chrome) : on ne tente pas la capture. Le bandeau dit « **Cette page ne peut pas être capturée** · Ouvrez la page à capturer. », comme aujourd'hui pour ces erreurs ;
+- **refus inattendu sur une page normale** : on garde errStart, « La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez. ». Recharger règle la plupart des cas, et c'est le seul conseil utile qu'on puisse donner.
