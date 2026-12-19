@@ -4862,8 +4862,8 @@
   "onb": {
     "panelTitle": "Prise en main",
     "button": "Prise en main",
-    "buttonHint_one": "({{count}} étape sur {{total}})",
-    "buttonHint_other": "({{count}} étapes sur {{total}})",
+    "buttonAria_one": "Prise en main {{count}}/{{total}}, {{count}} étape sur {{total}}",
+    "buttonAria_other": "Prise en main {{count}}/{{total}}, {{count}} étapes sur {{total}}",
     "nextKicker": "Prochaine étape",
     "todo": "À faire ensuite",
     "soonOnly": "Bientôt disponible",

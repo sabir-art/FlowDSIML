@@ -489,16 +489,17 @@
     display: inline-flex;
   }
   .fd-btn.onb-btn {
-    width: 44px;
+    min-width: 44px;
     height: 44px;
-    padding: 0;
+    padding: 0 10px;
+    gap: 6px;
     justify-content: center;
   }
   /* Barre de page sur deux lignes (à 390 px) : 40 px visibles comme les autres boutons de la ligne ; la cible
      reste de 44 × 44 px, étendue sans changer le dessin */
   .fd-page-header--narrow .fd-btn.onb-btn {
     position: relative;
-    width: 40px;
+    min-width: 40px;
     height: 40px;
     min-height: 40px;
   }
