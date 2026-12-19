@@ -157,25 +157,19 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.context().close();
   }
 
-  // 2. Sans service d'e-mail : colonne visible, désactivée, «\u202fBientôt\u202f» dans l'en-tête
+  // 2. Sans service d'e-mail (r113) : colonne «\u202fPar e-mail\u202f» et fréquence non rendues, aucun «\u202fBientôt\u202f»
   {
     const { page } = await open(() => {});
-    await page.locator('.nt-table thead .nt-soon').waitFor();
+    await sw(page, 'Réponses, dans l’app').waitFor();
     ok(
-      (await page.locator('.nt-table thead th').nth(2).textContent()).includes('Bientôt'),
-      'sans service d’e-mail : «\u202fBientôt\u202f» dans l’en-tête',
+      (await page.locator('.nt-table thead th').count()) === 2 &&
+        (await page.locator('.nt-soon').count()) === 0 &&
+        (await page.getByText('Bientôt').count()) === 0,
+      'sans service d’e-mail : colonne «\u202fPar e-mail\u202f» absente, aucun «\u202fBientôt\u202f»',
     );
-    const all = page.locator('.nt-table tbody td:nth-child(3) input');
-    const n = await all.count();
-    let disabled = 0;
-    for (let i = 0; i < n; i++) if (await all.nth(i).isDisabled()) disabled++;
-    ok(n === 6 && disabled === 6, 'sans service d’e-mail : toute la colonne est désactivée');
     ok(
-      await page
-        .getByRole('radiogroup', { name: 'Fréquence des e-mails' })
-        .getByRole('radio')
-        .evaluateAll((l) => l.length === 2 && l.every((b) => b.getAttribute('aria-disabled') === 'true')),
-      'sans service d’e-mail : la fréquence est désactivée',
+      (await page.getByRole('radiogroup', { name: 'Fréquence des e-mails' }).count()) === 0,
+      'sans service d’e-mail : pas de réglage de fréquence',
     );
     ok(
       await sw(page, 'Réponses, dans l’app').isEnabled(),
