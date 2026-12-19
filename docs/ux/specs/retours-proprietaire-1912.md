@@ -144,3 +144,34 @@ L'alerte (encart attention, `triangle-alert`) dit ce qui se passe et propose de 
 ## Recette prévue
 
 Chaque point est vu à 1440 et 390 px, en clair et en sombre, sur des données fictives. Pour r103, on n'utilise que de fausses clés, avec le faux Supabase et une adresse `api.example.com`.
+
+## r105 · D23 : une seule langue, le français. Inventaire des entrées de traduction et de langue
+
+Décision du propriétaire (D23, main 0b82428d) : pas de traduction, l'interface et les démos sont en français. `translate_demo` est abandonné. On **cache** les entrées dans l'interface et on **garde le code**, comme pour les textes anglais (D22). Inventaire fait sur `claude/dev-mvp` à 132ae83e (fichiers, clés de `fr.json`, outils de l'agent).
+
+| # | Endroit | Entrée | Décision | Pourquoi |
+| --- | --- | --- | --- | --- |
+| 1 | Éditeur, menu ⋯ de l'en-tête (`EditorPage.tsx`, `ai.translate.menu`) | « Traduire la démo… », qui ouvre `TranslateDialog` | **Cacher** | C'est la porte d'entrée de la traduction. |
+| 2 | Assistant, commandes `/` (`SlashCommands.tsx`) | `/traduire` | **Cacher** | Même fonction. La liste des commandes ne doit pas la proposer. |
+| 3 | Agent, outils exposés au modèle (`agent-tools.json`) | `translate_texts`, `translate_demo` | **Cacher** (ne plus les déclarer au modèle) | Sans l'outil, l'agent ne peut pas traduire. S'il est sollicité, il refuse poliment : « La traduction n’est pas proposée : TutoClick fonctionne en français. » |
+| 4 | Agent, `set_player_settings` (`agent.act.field.language`) | Champ « Langue du lecteur » | **Cacher** (retiré des champs que l'outil accepte) | Le lecteur est en français. |
+| 5 | Réglages de la démo, rubrique « Langue et étiquettes » (`SettingsTab.tsx`) | Menu « Langue de la démo » | **Cacher**. La rubrique devient « Étiquettes », avec l'icône `tags` à la place de `languages`. | Une démo est toujours en français. Une ancienne démo réglée en anglais garde sa valeur enregistrée, mais on ne la montre ni ne la modifie plus. |
+| 6 | Voix off, onglet IA (`VoiceGenerate.tsx`, `editor.voice.language`) | Menu « Langue » de la synthèse | **Cacher**. La synthèse est en français. | Plus de choix de langue. |
+| 7 | Voix off, choix de la voix (`ai.voice.picker.langChip`) | Puce « Langue : … » des voix | **Cacher**. On ne liste que les voix françaises. | Sans choix de langue, la puce n'apporte rien. |
+| 8 | Partager › Diffuser › Intranet (`DistributeIntranet.tsx`) | « Langue de l’interface » (et l'option « Langue de la démo ») | **Cacher** | Le bouton pop-up est en français. |
+| 9 | Exporter (`ExportOptions.tsx`, `export.lang`) | « Langue du document » (Français / Anglais) | **Cacher**. Le PDF est déclaré `lang="fr"`. | L'aide « titre et langue du document renseignés » reste juste : c'est l'accessibilité du PDF. |
+| 10 | Paramètres › Espace (`WorkspaceSettings.tsx`, `workspace.defaultLang`) | « Langue des nouvelles démos » (Bientôt) | **Cacher**, avec son titre « Langue et région » si le bloc devient vide | La fonction ne viendra pas. |
+| 11 | Paramètres › Assistance IA (`ai.settings.sub`) | « …textes, traductions et suggestions… » | **Garder, texte corrigé** : « Propositions de textes et suggestions dans l’éditeur. Rien n’est appliqué sans votre validation. » | Le réglage reste ; seul le mot « traductions » est faux. |
+| 12 | Console › Modèles IA (`console.ai.fn…translate`, `consoleAi.ts`) | Ligne de fonction « Traduction » et mention « traduction » dans la description d'un fournisseur | **Cacher** la ligne de fonction, et retirer le mot de la description | Il n'y a plus de traduction à router. Les réglages déjà enregistrés pour cette fonction restent en base. |
+| 13 | Analytics › Segments (`analytics.adv.seg.f_lang`) | Critère « Langue » du visiteur | **Garder** | C'est la langue du navigateur du visiteur, une donnée d'audience, et pas une traduction. |
+| 14 | Voix off, sous-titres IA (`ai.captions.language`) | « Langue détectée : … » | **Garder** | C'est une information sur l'audio importé : elle signale un audio qui ne serait pas en français. |
+| 15 | Profil (`profile.uiLanguage`) et connexion (`auth.changeLanguage`) | « Langue de l’interface », « Changer de langue » | **Déjà cachés** (D22) | Aucune entrée visible ; à vérifier en recette. |
+| 16 | Lecteur et page publique (`apps/player`) | Aucun sélecteur de langue | **Rien à faire** | Le lecteur suit la langue de la démo, qui est le français. |
+| 17 | Extension (`apps/extension`) | Aucun réglage de langue | **Rien à faire** | Aucune entrée trouvée. |
+
+Règles :
+- **Cacher, c'est ne pas rendre.** Pas d'entrée grisée « Bientôt », pas de lien mort. Les clés de `fr.json` et le code restent.
+- **Historique et cartes de l'agent.** Les libellés `translate_texts` déjà présents dans un historique restent lisibles (« 12 textes traduits en anglais ») : on ne réécrit pas le passé.
+- **Copies traduites déjà créées.** Elles restent des démos normales. On ne touche ni à leur contenu, ni à leur nom.
+
+Recette : à 1440 et 390 px, en clair et en sombre, aucune des entrées 1 à 10 et 12 n'est visible. Le texte de l'entrée 11 est corrigé. Les entrées 13 et 14 sont toujours là. Demander « traduis la démo en anglais » à l'agent donne le refus poli de l'entrée 3. Ordre : après r104 et avant r103.
