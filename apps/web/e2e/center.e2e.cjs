@@ -479,7 +479,7 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await v.waitForSelector('.cfg14');
     const pub = v.getByRole('button', { name: 'Publier le centre' });
     ok(
-      (await pub.isDisabled()) && (await pub.getAttribute('aria-describedby')) === 'cfg-why',
+      (await pub.isDisabled()) && (await pub.getAttribute('aria-describedby')) === 'cfg-pub-why cfg-why',
       'L14-09 : publication désactivée, raison liée',
     );
     // Guide v2 (centre-formation-clarte §2.4) : à l'état vide, le guide remplace l'avertissement ; la raison
