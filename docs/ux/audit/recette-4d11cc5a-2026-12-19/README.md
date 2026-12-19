@@ -24,3 +24,8 @@ La CI était en cours pendant la recette.
 ## Test à mettre à jour
 
 `assistance-ia.e2e` échoue : `NOT OK - Images générées en Bientôt` (l. 117). Il attend encore une entrée « Bientôt », que r113 a retirée. L'interface est juste ; il faut mettre l'attente à jour (0 entrée `.is-soon`). Je ne sais pas si une part de la CI le lance sous ce nom. Si oui, elle sera rouge.
+
+## Suite · f4b46fa3 (r116) et 62a7d75d
+
+- **r116 : OK.** À 390 px, « 2/6 » reste visible à côté de l'anneau. Le bouton fait 40 px de haut, avec une cible de 44 px (`r116-390.png`). **L'écart du dev est validé** : le nom accessible est « Prise en main 2/6, 2 étapes sur 6 ». Il contient le texte visible, comme le demande WCAG 2.5.3 (axe le vérifie), et la seconde partie le dit en mots.
+- **Le test `assistance-ia` est mis à jour** : il attend 0 entrée « Bientôt » (62a7d75d). Je l'ai relancé : **44 ok**. La reprise n° 1 est levée.
