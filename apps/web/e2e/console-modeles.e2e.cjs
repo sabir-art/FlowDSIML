@@ -562,12 +562,15 @@ const GOOD2 = 'sk-fictive-bonne-000333';
     const d0 = await p5.evaluate(() => ({
       warn: ['fast', 'balanced', 'deep', 'fallback'].filter((r) => document.getElementById(`ai-rule-${r}-w`)),
       text: document.getElementById('ai-rule-fast-w')?.textContent.trim() ?? '',
-      banner: document.querySelector('.console-ai-attention')?.textContent.replace(/\s+/g, ' ') ?? '',
+      // r104 (spec du 19/12) : encart dédié, titre puis une phrase par règle
+      banner: document.querySelector('.console-ai-rw')?.textContent.replace(/\s+/g, ' ') ?? '',
     }));
     ok(
       d0.warn.join() === 'fast' &&
         d0.text === 'Non proposé\u00a0: Auto utilise Claude Sonnet' &&
-        d0.banner.trim() === '1 règle d’Auto vise un modèle qui n’est plus proposé : Rapide.',
+        d0.banner.startsWith(
+          'Une règle d’Auto vise un modèle qui n’est pas proposé.La règle « Rapide » vise Claude Haiku, qui n’est pas dans les modèles proposés. En attendant, Auto utilise Claude Sonnet.',
+        ),
       `départ réel (Haiku non proposé) : « Rapide » en attention, « ${d0.text} », bandeau (${d0.banner.trim()})`,
     );
     // Recette UX : bandeau et ligne Rapide en orange, visibles ensemble (page entière, clair et sombre)
@@ -633,13 +636,15 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         pv: document.querySelector('.console-ai-pv').textContent,
       };
     });
-    const bannerB = (await p5.locator('.console-ai-attention').innerText()).replace(/\s+/g, ' ');
+    const bannerB = (await p5.locator('.console-ai-rw').textContent()).replace(/\s+/g, ' ');
     ok(
       b.text === 'Non proposé\u00a0: Auto utilise Claude Sonnet' &&
         b.others.length === 0 &&
         b.value.includes('Claude Opus (non proposé)') &&
         !b.pv.includes('Claude Opus') &&
-        bannerB.includes('1 règle d’Auto vise un modèle qui n’est plus proposé : Approfondi.'),
+        bannerB.includes(
+          'La règle « Approfondi » vise Claude Opus, qui n’est pas dans les modèles proposés. En attendant, Auto utilise Claude Sonnet.',
+        ),
       `état B : Approfondi garde Opus « (non proposé) », « ${b.text} », bandeau « ${bannerB.trim()} », aperçu sans « Claude Opus »`,
     );
     // Capture sans toast par-dessus la carte
@@ -731,9 +736,10 @@ const GOOD2 = 'sk-fictive-bonne-000333';
         rw.others.length === 0,
       `règle « Rapide » : bordure orange, « ${rw.text.trim()} » sans troncature (phrase et valeur des listes), rattachée à la liste`,
     );
-    const banner = (await p5.locator('.console-ai-attention').innerText()).replace(/\s+/g, ' ');
+    const banner = (await p5.locator('.console-ai-rw').textContent()).replace(/\s+/g, ' ');
     ok(
-      banner.includes('1 règle d’Auto vise un modèle qui n’est plus proposé : Rapide.'),
+      banner.includes('La règle « Rapide » vise ') &&
+        banner.includes('En attendant, Auto utilise Claude Opus.'),
       `bandeau d’attention : « ${banner.trim()} »`,
     );
     if (SHOTS) await p5.screenshot({ path: `${SHOTS}/console-modeles-assistant${sfx}.png`, fullPage: true });
