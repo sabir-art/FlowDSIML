@@ -149,6 +149,40 @@ function prepare() {
   const synth = panel.getByRole('group', { name: 'Synthèse' });
   const pvWave = synth.locator('.pv .vo-wave');
   await pvWave.waitFor();
+  // r098 (19/12) : onglet IA, dans l'ordre : Synthèse (Voix, Aperçu) sans cadre, Texte lu sous un filet, le bouton
+  // de génération juste dessous, puis la note « La voix en place n’est pas touchée… » quand elle est affichée
+  const ia = await sec.evaluate((x) => {
+    const top = (el) => (el ? Math.round(el.getBoundingClientRect().top) : -1);
+    const p = x.querySelector('#vo-panel');
+    const kids = [...p.children].filter(
+      (c) => c.getBoundingClientRect().height > 0 && !c.matches('.sr-only'),
+    );
+    const synthEl = p.querySelector('.vo-synth');
+    const title = synthEl.querySelector('.vo-synth__title');
+    const note = [...p.querySelectorAll(':scope > .vo-help')].find((n) =>
+      /n’est pas touchée/.test(n.textContent),
+    );
+    return {
+      synthFirst: kids[0] === synthEl,
+      title: `${title.textContent} ${getComputedStyle(title).fontWeight} ${getComputedStyle(title).fontSize}`,
+      framed: getComputedStyle(synthEl).boxShadow,
+      order: [top(synthEl), top(p.querySelector('.vo-read')), top(p.querySelector(':scope > .vo-wide'))],
+      note: note ? top(note) : null,
+      readLine: getComputedStyle(p.querySelector('.vo-read')).boxShadow,
+      voiceThenPreview: top(synthEl.querySelector('.field')) < top(synthEl.querySelector('.pv')),
+    };
+  });
+  ok(
+    ia.synthFirst &&
+      ia.title === 'Synthèse 600 13px' &&
+      ia.framed === 'none' &&
+      ia.voiceThenPreview &&
+      ia.order.every((v, i) => v > 0 && (i === 0 || v > ia.order[i - 1])) &&
+      (ia.note === null || ia.note > ia.order[2]) &&
+      /inset/.test(ia.readLine),
+    `r098 : Synthèse sans cadre (Voix, Aperçu), Texte lu sous un filet, bouton puis note (${JSON.stringify(ia)})`,
+  );
+  if (SHOTS) await sec.screenshot({ path: `${SHOTS}/r098-onglet-ia${sfx}.png` });
   const before = await read(pvWave);
   ok(
     before.state === 'ok' && before.n === 32 && new Set(before.hs).size > 5 && before.anim === 'none',

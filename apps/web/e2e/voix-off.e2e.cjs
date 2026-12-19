@@ -249,6 +249,20 @@ function wav(sec) {
     return Math.round(t.top - z.bottom);
   });
   ok(gap12 === 12, `r092 : 12 px entre la zone « Importer… » et « Transcription » (${gap12})`);
+  // r098 (19/12) : « Voix en place » en tête, sans filet sous le titre ; Source devient une section, filet au-dessus
+  const head98 = await sec.evaluate((x) => {
+    const card = x.querySelector('.vo-card-sec');
+    const src = x.querySelector('.vo-src-label');
+    return {
+      first: card.getBoundingClientRect().bottom <= src.getBoundingClientRect().top,
+      cardLine: getComputedStyle(card).boxShadow,
+      srcLine: getComputedStyle(src).boxShadow,
+    };
+  });
+  ok(
+    head98.first && head98.cardLine === 'none' && /inset/.test(head98.srcLine),
+    `r098 : voix en place au-dessus de Source, filet au-dessus de Source seulement (${JSON.stringify(head98)})`,
+  );
   await card.getByRole('button', { name: 'Retirer la voix' }).click();
   const confirm = page.getByRole('dialog', { name: 'Supprimer la voix off ?' });
   ok(await confirm.isVisible(), 'r092 : « Retirer la voix » demande confirmation (fenêtre inchangée)');

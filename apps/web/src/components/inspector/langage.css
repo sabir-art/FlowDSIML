@@ -162,15 +162,6 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-/* L62 (02/12) : ligne Aperçu, la dernière de la région Synthèse (source v1-1.css, `.region .pv`) */
-:root .mk .ed-tool .insp-region .pv {
-  flex: 1;
-  min-width: 0;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 /* r089 (planche r089-reglages) : Réglages de la démo, même titre de rubrique partout (icône 16 px atténuée, 13 px 600) */
 :root .mk .ed-tool .st-panel > .sec > .sec-title {
   display: flex;

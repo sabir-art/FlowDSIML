@@ -6,7 +6,7 @@ import { AiRequestError, audioLeft, callAi, useAiStatus } from '../../../lib/ai'
 import { TTS_MAX_CHARS, estimateSeconds, useAudioText, withDefaults } from '../../../assistant/AiAudio';
 import { AudioLine } from './AudioLine';
 import { VoicePicker } from './VoicePicker';
-import { Help, Region } from '../../../components/inspector/Inspector';
+import { Help } from '../../../components/inspector/Inspector';
 import { Flag } from '../../../components/inspector/Flag';
 import { Select } from '@flowdsiml/ui';
 import { VarTextField } from '../vars/VarTextField';
@@ -266,7 +266,58 @@ export function VoiceGenerate({
       <span ref={anchor} className="sr-only" role="status">
         {phase === 'ready' ? t('ai.ready') : ''}
       </span>
-      <div>
+      {/* r098 : « Synthèse » est une section du panneau (plus de cadre) : Voix, puis Aperçu */}
+      <div className="vo-synth" role="group" aria-labelledby={`vo-sy-${stepId}`}>
+        <div className="vo-synth__title" id={`vo-sy-${stepId}`}>
+          {t('editor.voice.synthesis')}
+        </div>
+        {/* Planche v1.1 : liste compacte, drapeau (SVG) et nom de la langue ; D23 (r105) : cachée */}
+        {!ONE_LANGUAGE && (
+          <div className="field">
+            <label htmlFor={`vo-gl-${stepId}`}>{t('editor.voice.language')}</label>
+            <span className="insp-flagsel">
+              <Flag lang={ttsLang} />
+              <Select
+                id={`vo-gl-${stepId}`}
+                size="sm"
+                disabled={busy}
+                value={ttsLang}
+                onChange={(e) => setTtsLang(e.target.value)}
+              >
+                {Array.from(new Set([lang, ...TTS_LANGS])).map((c) => (
+                  <option key={c} value={c}>
+                    {langName(c)}
+                  </option>
+                ))}
+              </Select>
+            </span>
+          </div>
+        )}
+        <div className="field">
+          <span className="t-label" id={`vo-gv-${stepId}`}>
+            {t('ai.voice.voice')}
+          </span>
+          <VoicePicker
+            ws={ws}
+            lang={ttsLang}
+            voices={voices}
+            value={voice}
+            disabled={busy}
+            labelledBy={`vo-gv-${stepId}`}
+            onChange={setVoice}
+          />
+        </div>
+        <VoicePreview
+          id={`vo-pv-${stepId}`}
+          src={pvNow?.url ?? null}
+          durationMs={pvNow?.durationMs ?? est * 1000}
+          busy={pvBusy}
+          disabled={busy || !spoken.trim() || tooMuch}
+          onRequest={preview}
+        />
+      </div>
+      {/* r098 : « Texte lu » sous la Synthèse, en section ; « Générer » juste dessous, puis la note */}
+      <div className="vo-read">
         {/* L62 §1 : les variables du texte lu s'affichent en pastille (champ à variables commun) */}
         <VarTextField
           id={`vo-gt-${stepId}`}
@@ -316,53 +367,6 @@ export function VoiceGenerate({
           </p>
         )}
       </div>
-      {/* Région commune « Synthèse » : la langue et la voix forment un tout ; l'action est posée 12 px dessous */}
-      <Region title={t('editor.voice.synthesis')}>
-        {/* Planche v1.1 : liste compacte, drapeau (SVG) et nom de la langue ; D23 (r105) : cachée */}
-        {!ONE_LANGUAGE && (
-          <div className="field">
-            <label htmlFor={`vo-gl-${stepId}`}>{t('editor.voice.language')}</label>
-            <span className="insp-flagsel">
-              <Flag lang={ttsLang} />
-              <Select
-                id={`vo-gl-${stepId}`}
-                size="sm"
-                disabled={busy}
-                value={ttsLang}
-                onChange={(e) => setTtsLang(e.target.value)}
-              >
-                {Array.from(new Set([lang, ...TTS_LANGS])).map((c) => (
-                  <option key={c} value={c}>
-                    {langName(c)}
-                  </option>
-                ))}
-              </Select>
-            </span>
-          </div>
-        )}
-        <div className="field">
-          <span className="t-label" id={`vo-gv-${stepId}`}>
-            {t('ai.voice.voice')}
-          </span>
-          <VoicePicker
-            ws={ws}
-            lang={ttsLang}
-            voices={voices}
-            value={voice}
-            disabled={busy}
-            labelledBy={`vo-gv-${stepId}`}
-            onChange={setVoice}
-          />
-        </div>
-        <VoicePreview
-          id={`vo-pv-${stepId}`}
-          src={pvNow?.url ?? null}
-          durationMs={pvNow?.durationMs ?? est * 1000}
-          busy={pvBusy}
-          disabled={busy || !spoken.trim() || tooMuch}
-          onRequest={preview}
-        />
-      </Region>
       {phase === 'ready' && res && hasVoice && (
         // L62 §6 : une voix est en place ; la voix générée attend le choix (carte commune aux 3 sources)
         <FreshVoice
@@ -414,7 +418,6 @@ export function VoiceGenerate({
           {message}
         </p>
       )}
-      {hasVoice && !bound && phase !== 'ready' && <p className="vo-help">{t('editor.voice.keepsVoice')}</p>}
       {phase === 'ready' && res && hasVoice ? null : phase === 'ready' && res ? (
         <div className="vo-two">
           <button
@@ -461,6 +464,7 @@ export function VoiceGenerate({
           {phase === 'error' ? t('ai.retry') : t('ai.voice.go')}
         </button>
       )}
+      {hasVoice && !bound && phase !== 'ready' && <p className="vo-help">{t('editor.voice.keepsVoice')}</p>}
     </>
   );
 }

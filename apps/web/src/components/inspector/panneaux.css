@@ -40,12 +40,6 @@
   background: var(--fd-insp-meta);
   opacity: 0.55;
 }
-/* Préparation de l'aperçu : l'onde bat en opacité (MOTION-01), seul signe de chargement, gardé en mouvement réduit */
-:root .mk .ed-tool .insp-region .pv > span:has(> .vo-wave) {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-}
 /* Voix off : sections de la planche (Source | Voix en place | Texte lu et Synthèse | Lecteur | pied), filets
    pleine largeur dessinés en ombre (une bordure ferait d'un ancêtre le porteur du focus, FIELD-01) */
 :root .mk .ed-tool .voice-sec > :is(.vo-card-sec, .vo-panel, .vo-demo) {
