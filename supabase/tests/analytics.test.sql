@@ -1,7 +1,7 @@
 -- Tests pgTAP : analytics du workspace (ANA-01) — workspace_analytics, workspace_sessions.
 begin;
 set search_path = public, extensions;
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'admin@example.com'),
@@ -45,6 +45,13 @@ select is(((select j from a)->>'completions')::int, 1, 'démos terminées');
 select is(((select j from a)->>'ctaClicks')::int, 1, 'clics sur le CTA');
 select is(((select j from a)->>'leads')::int, 1, 'leads');
 select is(((select j from a)->'sources'->>'embed')::int, 1, 'source intégration');
+-- r117 : le bandeau de Démos (workspace_kpis) et la Vue d'ensemble (workspace_analytics) donnent les mêmes chiffres
+select is(
+  (select jsonb_build_object('views', k->'views', 'visitors', k->'visitors', 'completions', k->'completions', 'leads', k->'leads')
+     from (select public.workspace_kpis((select ws from ctx), now() - interval '30 days') as k) x),
+  (select jsonb_build_object('views', j->'views', 'visitors', j->'visitors', 'completions', j->'completions', 'leads', j->'leads')
+     from a),
+  'r117 : Démos et Analytics lisent les mêmes chiffres');
 select is((public.workspace_analytics((select ws from ctx), now() - interval '30 days', now(),
   '00000000-0000-0000-0000-00000000a0d1')->>'views')::int, 2, 'filtre par démo');
 select is((public.workspace_analytics((select ws from ctx), now() - interval '30 days', now(), null, 'embed')->>'views')::int,
