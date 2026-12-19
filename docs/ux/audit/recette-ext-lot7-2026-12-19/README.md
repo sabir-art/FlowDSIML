@@ -35,3 +35,23 @@ Aucun échec.
   - **Icône : `circle-alert`**, en `--fd-color-warning` (l'orange du point de pause), sur la tuile. C'est un raté, pas une simple information : l'icône de clic laisserait croire que tout va bien.
   - **Bouton : « Compris »**, gardé. C'est le même mot que l'avertissement HTML. « OK » n'apporte rien.
   - **Ajout, durée.** Un raté ne doit pas disparaître sans avoir été vu. La carte reste jusqu'à « Compris » ou jusqu'à la prochaine étape capturée, et non 8 s. Le message `role="status"` reste annoncé une fois.
+
+## Lot 9 · réponses A, B, C (ba4a1cae, job vert)
+
+J'ai lancé moi-même :
+- `popup` : **157 ok** ;
+- `html` : **53 ok** ;
+- `barre-etroite` : **274 ok** ;
+- `a11y` : **56 ok**.
+
+Aucun échec. Planche : `lot9-reponses-ux.png`.
+
+**Verdict : OK.**
+
+- **A.** En vidéo en pause, la barre dit « L’écran et le son ne sont pas enregistrés », ou « Rien n’est enregistré » une fois repliée. Le repli est le même que dans les autres modes.
+- **B.** Le bouton principal « J’ai compris, démarrer la capture » prend toute la largeur de l'encart, avec l'icône `play`. Il n'y a plus de case. **Validé, comme le propose le dev** : le bouton « Démarrer la capture » du pied est masqué tant que le rappel s'affiche. Il ne doit y avoir qu'un seul bouton principal à l'écran. ← et Échap ferment le rappel et rendent le pied.
+- **C.** La bulle « Prête » et les bulles d'information suivent l'apparence : blanches en clair, #16181d en sombre.
+  - **Décision sur les bulles d'erreur** (question du dev) : elles suivent l'apparence elles aussi, sans perdre leur sens.
+  - En clair : fond blanc, contour de 1 px `--fd-color-danger`, icône `circle-alert` en danger et texte foncé.
+  - En sombre : #7a1f12 avec un texte blanc, comme aujourd'hui.
+  - Le sens ne repose jamais sur la couleur seule : l'icône est toujours là.
