@@ -51,6 +51,8 @@ export const BAR_CSS = `
   .bar.fit-1 .pz .pz-l{display:none}
   .bar.fit-1 .pz .pz-s{display:inline}
   .bar.fit-2 .pz{display:none}
+  /* fit-3, dernier recours (fenêtre minimale et police très large) : le compteur s'efface, les actions restent */
+  .bar.fit-3 .pill{display:none}
   /* En pause, « En pause » reste affiché : c'est lui qui dit l'état quand la phrase est masquée */
   .bar.fit-2:not(.is-paused) .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   /* Une seule puce à la fois, coupée au-delà de 200 px (recette l60-lot-d) */
@@ -103,10 +105,10 @@ const BAR_MARGIN = 32;
 /**
  * Repli de la barre selon la place réelle, pas selon des seuils en pixels : la largeur naturelle du contenu
  * dépend de la police du poste. À chaque changement (fenêtre, compteur, pause, puce), on repart de la barre
- * complète et on monte d'un cran tant que le contenu dépasse : fit-1, puis fit-2 (voir BAR_CSS).
+ * complète et on monte d'un cran tant que le contenu dépasse : fit-1, fit-2, puis fit-3 (voir BAR_CSS).
  */
 export function fitBar(bar: HTMLElement): void {
-  const LEVELS = ['fit-1', 'fit-2'];
+  const LEVELS = ['fit-1', 'fit-2', 'fit-3'];
   const natural = () => {
     // Sans plafond, la barre prend la largeur de son contenu (son hôte est en width:max-content)
     bar.style.maxWidth = 'none';

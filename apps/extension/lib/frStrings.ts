@@ -91,6 +91,9 @@ export const fr = {
   errLoad: 'Vos espaces n’ont pas pu être chargés. Fermez l’extension, puis rouvrez-la.',
   errStart: 'La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez.',
   errCapture: 'La dernière étape n’a pas été capturée. Refaites le clic.',
+  // Même message, sur la barre de la page suivante, quand la page est partie avant la capture
+  missedTitle: 'La dernière étape n’a pas été capturée',
+  missedSub: 'Refaites le clic.',
   retry: 'Réessayer',
   back: 'Retour',
   defaultFrame: 'Cadre par défaut',

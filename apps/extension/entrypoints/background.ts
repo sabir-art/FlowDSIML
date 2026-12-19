@@ -250,6 +250,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       tabId: req.tabId,
       steps: 0,
       lastError: null,
+      missed: null,
       // L60 §2 : compte à rebours de 3 s dans la page, enregistrement en pause d'ici là (temps exclu)
       startedAt: Date.now(),
       pausedAt: Date.now(),
@@ -295,6 +296,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     tabId: req.tabId,
     steps: 0,
     lastError: null,
+    missed: null,
     // L26-04 : capture guidée (captures à chaque clic seulement)
     fill: mode === 'clicks' ? (req.fill ?? null) : null,
     // L64 §2 : destination (dossier d'une nouvelle démo, ou démo existante : étapes à la fin)
@@ -836,6 +838,21 @@ export default defineBackground(() => {
     if (m.type.startsWith('fd:video-')) return onVideoBar(m as VideoBarRequest);
     if (m.type.startsWith('fd:html-') || m.type.startsWith('fd:linked-') || m.type === 'fd:fetch-asset')
       return onHtmlBar(m as HtmlBarRequest, sender);
+    // Clic annoncé dès l'appui : si la page part avant la capture, l'étape manquée sera signalée
+    if (m.type === 'fd:click-intent') {
+      const id = (m as { id?: unknown }).id;
+      return getState().then((s) =>
+        s.recording &&
+        !s.paused &&
+        typeof id === 'string' &&
+        (s.mode ?? 'clicks') !== 'video' &&
+        s.mode !== 'html'
+          ? setState({ missed: { id: id.slice(0, 64), at: Date.now() } })
+          : s,
+      );
+    }
+    // La barre a dit que l'étape n'a pas été capturée : le signalement est effacé
+    if (m.type === 'fd:click-missed-seen') return setState({ missed: null });
     if (m.type === 'fd:click') {
       // On répond après la capture : le badge REC reste masqué jusque-là (il n'apparaît pas à l'image)
       if (sender.tab?.windowId !== undefined)
