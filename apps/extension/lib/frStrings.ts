@@ -331,7 +331,7 @@ export const fr = {
   // Vérification : capture prise après la dernière étape à remplir
   newStep: 'Nouvelle étape',
   // « Ajouter à une démo » depuis le popup : destination et bouton de la vérification des captures
-  appendDest: 'Destination : ajout à « {{demo}} », à la fin',
+  appendDest: 'Destination : ajout à « {{demo}} », à la fin',
   appendSend_one: 'Flouter et ajouter {{count}} étape',
   appendSend_other: 'Flouter et ajouter {{count}} étapes',
   // A8 : capture HTML
