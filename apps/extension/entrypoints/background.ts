@@ -310,6 +310,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     steps: 0,
     lastError: null,
     missed: null,
+    guideDoneSeen: false,
     // L26-04 : capture guidée (captures à chaque clic seulement)
     fill: mode === 'clicks' ? (req.fill ?? null) : null,
     // L64 §2 : destination (dossier d'une nouvelle démo, ou démo existante : étapes à la fin)
@@ -783,6 +784,8 @@ async function stop(): Promise<RecordingStatus> {
         // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
         folderId: state.folderId ?? null,
         appendTo: state.addTo ? null : (state.appendDemo?.id ?? null),
+        // Titre de la démo visée, rappelé à la vérification (« Destination : ajout à « … », à la fin »)
+        appendTitle: state.addTo ? null : (state.appendDemo?.title ?? null),
         // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur
         addTo: state.addTo ?? null,
       },
@@ -866,6 +869,8 @@ export default defineBackground(() => {
     }
     // La barre a dit que l'étape n'a pas été capturée : le signalement est effacé
     if (m.type === 'fd:click-missed-seen') return setState({ missed: null });
+    // La carte « Toutes les étapes sont capturées » a été montrée
+    if (m.type === 'fd:guide-done-seen') return setState({ guideDoneSeen: true });
     if (m.type === 'fd:click') {
       // On répond après la capture : le badge REC reste masqué jusque-là (il n'apparaît pas à l'image)
       if (sender.tab?.windowId !== undefined)
@@ -904,11 +909,15 @@ export default defineBackground(() => {
         const next = s.fill?.steps[s.steps];
         const guide =
           s.fill && next ? { title: next.title, n: s.steps + 1, total: s.fill.steps.length } : null;
+        // Toutes les étapes à capturer sont prises : la barre le dit une fois
+        const guideDone =
+          !!s.fill && s.fill.steps.length > 0 && s.steps >= s.fill.steps.length && !s.guideDoneSeen;
         // EXT-02 §8 : pastille de cible « Démo CRM · après l'étape 3 »
         const target = targetChip(s);
         // EXT-02 §5 : la barre affiche « Capture · n »
-        if (t) return { n: t.n, title: sender.tab?.title ?? t.title, guide, steps: s.steps, target };
-        return { n: 1, title: '', guide, steps: s.steps, target };
+        if (t)
+          return { n: t.n, title: sender.tab?.title ?? t.title, guide, guideDone, steps: s.steps, target };
+        return { n: 1, title: '', guide, guideDone, steps: s.steps, target };
       });
     const p = m as PopupRequest;
     if (p.type === 'fd:status') return getState();

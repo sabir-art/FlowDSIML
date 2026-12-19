@@ -19,12 +19,17 @@ export function tabChip(n: number, title: string): { label: string; announce: st
   return { label: fill(strings.tabChip), announce: fill(strings.tabAnnounce) };
 }
 
-/** L26-04 : prochaine étape à capturer, dans la barre d'enregistrement. */
-export function guideChip(g: { title: string; n: number; total: number }): string {
-  return strings.guideChip
-    .replace('{{title}}', g.title.slice(0, 60))
-    .replace('{{n}}', String(g.n))
-    .replace('{{total}}', String(g.total));
+/**
+ * L26-04 : prochaine étape à capturer, dans la barre. `label` : « 1 / 2 · Se connecter » (le compteur d'abord,
+ * c'est le titre qui se coupe) ; `full` : nom accessible, infobulle et annonce (« Étape à capturer : … »).
+ */
+export function guideChip(g: { title: string; n: number; total: number }): { label: string; full: string } {
+  const fill = (x: string) =>
+    x
+      .replace('{{title}}', g.title.slice(0, 60))
+      .replace('{{n}}', String(g.n))
+      .replace('{{total}}', String(g.total));
+  return { label: fill(strings.guideChip), full: fill(strings.guideChipFull) };
 }
 
 /** L60 §2 : pastille de la barre (« 3 étapes », « 1 page », « 2 clics repérés »). */

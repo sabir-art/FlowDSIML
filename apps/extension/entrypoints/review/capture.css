@@ -134,3 +134,13 @@
   flex: none;
   color: var(--fd-color-info, #1f6feb);
 }
+/* Capture guidée : mention « Nouvelle étape » d'une capture prise après la dernière étape à remplir */
+.rv-cap__new {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: var(--fd-radius-round);
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-size: 12px;
+  font-weight: 600;
+}

@@ -431,19 +431,39 @@ export default defineContentScript({
             title: string;
             steps?: number;
             guide?: { title: string; n: number; total: number } | null;
+            guideDone?: boolean;
             target?: string | null;
           } | null;
           ui.setCount(barCount('steps', info?.steps ?? 0));
           const said: string[] = [];
           const tab = info && info.n >= 2 ? tabChip(info.n, info.title || document.title) : null;
           if (tab) said.push(tab.announce);
-          const guide = info?.guide ? guideChip(info.guide) : '';
-          if (guide) said.push(guide);
+          const guide = info?.guide ? guideChip(info.guide) : null;
+          if (guide) said.push(guide.full);
           // Une seule puce à la fois (recette l60-lot-d) : cible d'un ajout, sinon étape à capturer, sinon onglet
-          const one = info?.target || guide || tab?.label || '';
+          const one = info?.target || guide?.label || tab?.label || '';
+          // Étape à capturer : « 1 / 2 · Se connecter » à l'écran, « Étape à capturer : … » en nom et infobulle
+          const full = !info?.target && guide ? guide.full : one;
           chips.textContent = one;
-          chips.title = one;
+          chips.title = full;
+          if (full && full !== one) chips.setAttribute('aria-label', full);
+          else chips.removeAttribute('aria-label');
           chips.hidden = !one;
+          // Capture guidée terminée : dit une fois, avec « Terminer » et « Continuer »
+          if (info?.guideDone) {
+            said.push(`${s.guideDoneTitle}. ${s.guideDoneSub}`);
+            card.info({
+              title: s.guideDoneTitle,
+              sub: s.guideDoneSub,
+              button: s.finish,
+              onButton: () => void browser.runtime.sendMessage({ type: 'fd:stop' }).catch(() => undefined),
+              ms: 0,
+              sticky: true,
+              primary: true,
+              secondary: s.guideContinue,
+            });
+            void browser.runtime.sendMessage({ type: 'fd:guide-done-seen' }).catch(() => undefined);
+          }
           if (said.length) live.textContent = said.join('. ');
         })
         .catch(() => undefined);

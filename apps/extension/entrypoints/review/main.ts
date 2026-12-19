@@ -101,12 +101,17 @@ let target: {
   /** L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes ajoutées à la fin). */
   folderId?: string | null;
   appendTo?: string | null;
+  /** Titre de la démo visée par « Ajouter à une démo » (popup). */
+  appendTitle?: string | null;
 } | null = null;
 /** Libellé du bouton principal : « Flouter et envoyer n captures », ou « Ajouter n étapes » (§8.4). */
 const sendLabel = (n: number) =>
   target?.addTo
     ? (n === 1 ? strings.addSend_one : strings.addSend_other).replace('{{count}}', String(n))
-    : tr('send', { count: n });
+    : target?.appendTo
+      ? // « Ajouter à une démo » depuis le popup : « Flouter et ajouter n étapes »
+        (n === 1 ? strings.appendSend_one : strings.appendSend_other).replace('{{count}}', String(n))
+      : tr('send', { count: n });
 const urls = new Map<string, string>();
 
 const detected = (c: PendingCapture) => c.zones.filter((z) => !z.manual);
@@ -146,7 +151,9 @@ async function boot() {
         .replace('{{demo}}', target.addTo.title)
         .replace('{{n}}', String(target.addTo.after?.n ?? ''))
         .replace('{{title}}', target.addTo.after?.title ?? '')
-    : tr('subtitle', { demo: target?.title ?? '', count: captures.length });
+    : target?.appendTo && target.appendTitle
+      ? strings.appendDest.replace('{{demo}}', target.appendTitle)
+      : tr('subtitle', { demo: target?.title ?? '', count: captures.length });
   if (!captures.length || !target) {
     $('summary').hidden = false;
     $('summary').textContent = tr('empty');
@@ -338,6 +345,10 @@ function renderFrames() {
           'span',
           { class: 'rv-cap__text' },
           h('b', {}, c.label ? defaultHotspotTitle(c.label, 'fr') : thumbTitle(c)),
+          // Capture guidée : prise après la dernière étape à remplir, elle s'ajoute à la fin
+          ...(target?.fill && c.order >= target.fill.steps.length
+            ? [h('span', { class: 'rv-cap__new' }, strings.newStep)]
+            : []),
           h(
             'span',
             { class: `rv-cap__nature${nature.info ? ' is-info' : ''}` },
