@@ -136,7 +136,7 @@ const ok = (c, l) => {
 
   // Barre : pastille de cible ; le cadre reste disponible
   await page.bringToFront();
-  const bar = page.getByRole('toolbar', { name: 'Capture en cours' });
+  const bar = page.getByRole('toolbar', { name: 'Capture d’écrans en cours' });
   await bar.waitFor();
   await page.waitForFunction(() =>
     /Démo CRM · après l’étape 2/.test(

@@ -91,10 +91,8 @@ export default defineContentScript({
         .hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #141311;border-radius:2px}
         .size{position:absolute;right:0;bottom:-30px;padding:2px 8px;border-radius:4px;background:#141311;color:#fff;
           font:600 12px system-ui,sans-serif;white-space:nowrap}
-        /* Sous 740 px : Page, Élément, Zone en icônes seules ; sous 580 px, le nom « Captures » s'efface aussi
-           (le point et « n étapes » restent). Seuils calculés pour une police système 10 % plus large. */
-        @media (max-width:739px){.seg span,.chips{display:none}}
-        @media (max-width:579px){.bar .nm{display:none}}
+        /* Barre repliée (fit-1, posée par fitBar quand le contenu dépasse) : Page, Élément, Zone en icônes seules */
+        .bar.fit-1 .seg span,.bar.fit-1 .chips{display:none}
       </style>
       <div class="sr" role="status"></div>
       <div class="kept el" hidden><span>${s.keptElement}</span></div>
@@ -116,7 +114,7 @@ export default defineContentScript({
         </div>
         ${cardMarkup()}
         ${barMarkup({
-          label: s.recording,
+          label: s.barLabelClicks,
           name: s.barClicks,
           middle: `<span class="note chip chips" hidden></span>
             <div class="seg" role="radiogroup" aria-label="${s.frameGroup}"></div>

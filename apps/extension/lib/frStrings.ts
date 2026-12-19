@@ -394,6 +394,10 @@ export const fr = {
   barPausedNote: 'Vos clics ne sont pas capturés',
   // Fenêtre de moins de 650 px : version courte, écrite en entier (jamais de phrase d'état coupée)
   barPausedShort: 'Clics non capturés',
+  // Nom accessible de la barre : le mode y reste quand son nom est masqué à l'écran (barre repliée)
+  barLabelClicks: 'Capture d’écrans en cours',
+  barLabelSandbox: 'Sandbox en cours',
+  barLabelVideo: 'Vidéo en cours',
   barHtmlNote: 'Chaque clic devient une étape',
   barSandboxNote: 'Chaque page visitée est ajoutée',
   barAddPage: 'Ajouter cette page',

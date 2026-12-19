@@ -79,7 +79,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
   };
 
   // ===== Barre =====
-  const bar = page.getByRole('toolbar', { name: 'Capture en cours' });
+  const bar = page.getByRole('toolbar', { name: 'Capture d’écrans en cours' });
   await bar.waitFor();
   const group = page.getByRole('radiogroup', { name: 'Cadre des prochaines captures' });
   const radio = (name) => group.getByRole('radio', { name });

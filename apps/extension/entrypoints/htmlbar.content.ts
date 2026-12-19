@@ -98,17 +98,11 @@ export default defineContentScript({
         .xok2{background:#e3f2e1;color:#2f7d32}
         .cap[aria-disabled=true]{opacity:.5;cursor:progress}
         .bar.is-busy .dot{background:#c77700}
-        /* Fenêtre de moins de 800 px : la phrase d'aide disparaît et « Autres pages » garde son icône et son
-           compteur. Sous 680 px, le Sandbox retire aussi son nom (le point et « n pages » restent). Sous 600 px,
-           la règle de LINKED_CSS réduit la barre au point, Pause et Terminer. Seuils calculés pour une police
-           système 10 % plus large que celle du poste (runner de la CI, zoom). */
-        /* Filet de sécurité au-delà de 800 px (police très large) : la phrase d'aide cède la place aux actions */
-        .bar .mnote{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-        @media (max-width:799px){
-          .bar .mnote{display:none}
-          .lk-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-        }
-        @media (max-width:679px){.bar:has(.lk-btn) .nm{display:none}}
+        /* Barre repliée (fit-1, posée par fitBar quand le contenu dépasse) : la phrase d'aide disparaît et
+           « Autres pages » garde son icône et son compteur. Sous 600 px, la règle de LINKED_CSS réduit la barre
+           au point, « Autres pages », Pause et Terminer. */
+        .bar.fit-1 .mnote{display:none}
+        .bar.fit-1 .lk-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
@@ -137,7 +131,7 @@ export default defineContentScript({
     let linked: ReturnType<typeof wireLinked> | null = null;
     void browser.storage.local.get('fd.htmlKind').then((r) => {
       if (r['fd.htmlKind'] !== 'sandbox') return;
-      ui.setName(s.barSandbox);
+      ui.setName(s.barSandbox, s.barLabelSandbox);
       const slot = $<HTMLSpanElement>('.mnote');
       slot.className = 'lk-slot';
       linked = wireLinked(root, {
