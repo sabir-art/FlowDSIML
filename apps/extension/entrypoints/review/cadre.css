@@ -350,6 +350,27 @@ dialog::backdrop {
     grid-template-columns: 160px minmax(0, 1fr);
   }
 }
+/* Sous 640 px : une seule colonne. L'état passe sous le titre, qui garde toute la largeur ; les captures
+   défilent en ligne au-dessus de l'image, qui prend la largeur de l'écran. */
+@media (max-width: 639px) {
+  .rv-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .rv-head__text {
+    flex-basis: calc(100% - 46px);
+  }
+  .rv-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rv-rail ol {
+    grid-auto-flow: column;
+    grid-auto-columns: 160px;
+    justify-content: start;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+  }
+}
 .rv-rail ol {
   list-style: none;
   margin: 0;

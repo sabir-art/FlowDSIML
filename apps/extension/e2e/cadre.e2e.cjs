@@ -439,6 +439,33 @@ const WS = '11111111-1111-1111-1111-111111111111';
     '390 px : pied fixé en bas sur toute la largeur, phrase au-dessus des deux boutons à 50 %',
   );
   ok(foot.clear, '390 px : en bas de page, le pied ne recouvre pas la section « Captures »');
+  // Haut de l'écran à 390 px : une colonne (titre sur toute la largeur, état dessous, captures puis image)
+  await review.evaluate(() => window.scrollTo(0, 0));
+  const top390 = await review.evaluate(() => {
+    const r = (q) => document.querySelector(q).getBoundingClientRect();
+    const [h1, badge, rail, stage] = [r('#title'), r('#state'), r('#rail-wrap'), r('#stage')];
+    return {
+      titleW: Math.round(h1.width),
+      titleLines: Math.round(
+        h1.height / parseFloat(getComputedStyle(document.querySelector('#title')).lineHeight),
+      ),
+      badgeBelow: badge.top >= h1.bottom - 1,
+      railAbove: rail.bottom <= stage.top + 1,
+      stageW: Math.round(stage.width),
+      inside: [h1, badge, stage].every((b) => b.left >= 0 && b.right <= innerWidth + 1),
+    };
+  });
+  ok(
+    top390.titleW >= 280 &&
+      top390.titleLines <= 2 &&
+      top390.badgeBelow &&
+      top390.railAbove &&
+      top390.stageW >= 300 &&
+      top390.inside,
+    `390 px : titre sur 2 lignes au plus, état sous le titre, captures au-dessus de l’image (${JSON.stringify(top390)})`,
+  );
+  if (SHOTS) await review.screenshot({ path: `${SHOTS}/verification-haut-390.png` });
+  await review.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   if (SHOTS) await review.screenshot({ path: `${SHOTS}/verification-cadre-390.png` });
   await review.setViewportSize({ width: 1440, height: 900 });
 
