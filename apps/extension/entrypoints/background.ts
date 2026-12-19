@@ -767,6 +767,11 @@ async function stop(): Promise<RecordingStatus> {
           workspaceId: state.workspaceId,
           title: state.title || 'Nouvelle démo',
           appendTo,
+          // Démo choisie dans le popup (« Ajouter à une démo ») : son titre est rappelé à la vérification
+          appendTitle:
+            appendTo && appendTo === state.appendDemo?.id ? (state.appendDemo?.title ?? null) : null,
+          // Rattachement posé par l'app : il vise toujours un Sandbox (EXT-CONNECT)
+          toSandbox: !state.addTo && !state.appendDemo && !!appendTo,
           folderId: state.folderId ?? null,
           // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur (étapes HTML)
           addTo: state.addTo ?? null,

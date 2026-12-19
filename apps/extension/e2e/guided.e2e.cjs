@@ -127,6 +127,8 @@ require('./build-app-url.cjs')();
         sub: c.querySelector('small').textContent.trim(),
         buttons: [...c.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()),
         primary: c.querySelector('button.pri')?.textContent.trim() ?? null,
+        // Recette UX du lot 12 : une réussite porte circle-check en couleur de succès
+        okIcon: !!c.querySelector('.th.ok svg.lucide-circle-check'),
         role: c.getAttribute('role'),
         // Aucune phrase coupée : le titre et la ligne tiennent en entier, les boutons ne les recouvrent pas
         whole: [c.querySelector('b'), c.querySelector('small')].every(
@@ -203,6 +205,7 @@ require('./build-app-url.cjs')();
       done.sub === 'Les clics suivants ajouteront des étapes à la fin.' &&
       done.buttons.join('|') === 'Terminer|Continuer' &&
       done.primary === 'Terminer' &&
+      done.okIcon &&
       done.role === 'status' &&
       done.whole &&
       done.clear &&
