@@ -3398,3 +3398,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - T5 dans « Nouvelle démo » : contour de 2 px couleur du texte, fait de 1 px de bordure et 1 px d'ombre intérieure
   pour que la carte ne bouge pas. Fond surface, pastille cochée gardée. L'attente de l'e2e l48g-types (ancien fond
   teinté de CHOIX-01) est mise à jour : la spec a changé.
+
+## 19/12 · r094 et r097 (retours du propriétaire)
+
+- r094 : le panneau Notifications est rendu dans le portail `#fd-portal`, en position fixe sous la cloche, au niveau
+  `--fd-z-popover` (spec retours-proprietaire-1912). Pour garder l'ordre de tabulation d'avant, Maj+Tab depuis son
+  premier élément revient à la cloche, et Tab depuis son dernier passe à l'élément qui suit la cloche dans la page.
+- r097 : la barre grise n'a pas été reproduite avec l'audio simulé. L'onde suit maintenant les trois états de la spec,
+  ce qui exclut une barre pleine :
+  - onde qui bat pendant le calcul ;
+  - onde réelle, 32 barres ;
+  - barres basses et égales si la lecture échoue.
+  Le calcul reprend celui de la frise vidéo (`video/waveform.ts`, crêtes décodées à 8 kHz). Une onde calculée est
+  gardée par adresse ; un échec n'est pas gardé, pour réessayer à la prochaine adresse. Les barres font 2 px au plus
+  et s'affinent jusqu'à 1 px avec un écart minimal de 1 px : à 32 barres, elles débordaient sous la durée
+  « 0:00 / 0:01 » pendant la lecture. La pulsation s'arrête en mouvement réduit (spec). L'attente du bouton Aperçu
+  (`.vo-pv-wait`) n'est pas modifiée.

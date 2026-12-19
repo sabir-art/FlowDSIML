@@ -111,6 +111,18 @@
 .vo-wave i.p {
   background: var(--fd-color-primary);
 }
+/* r097 : onde en cours de calcul, barres atténuées qui battent doucement (fixes en mouvement réduit) */
+.vo-wave.is-wait i,
+:root .mk .ed-tool .vo-wave.is-wait i {
+  background: var(--fd-color-text-subtle);
+  animation: fd-wait var(--fd-motion-duration-pulse) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vo-wave.is-wait i,
+  :root .mk .ed-tool .vo-wave.is-wait i {
+    animation: none;
+  }
+}
 .vo-time {
   flex: none;
   font: 600 13px var(--fd-font-sans);
@@ -432,9 +444,11 @@
 }
 
 /* ===== Recette Voix off ===== */
-/* Onde : les barres se répartissent jusqu'à 12 px de la durée */
+/* Onde : les barres se répartissent jusqu'à 12 px de la durée, 1 px d'écart au moins (r097 : 32 barres) */
 :root .mk .ed-tool .vo-wave {
   justify-content: space-between;
+  gap: 1px;
+  overflow: hidden;
   margin-right: 4px;
 }
 /* 8 px du compteur à la région « Synthèse », 12 px de la région à « Régénérer la voix » */

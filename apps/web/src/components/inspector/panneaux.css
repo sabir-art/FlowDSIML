@@ -33,8 +33,10 @@
   height: 32px;
   font: 600 13px var(--fd-font-sans);
 }
+/* r097 : 32 barres de 2 px au plus, qui s'affinent quand la durée s'allonge (« 0:02 / 0:06 ») au lieu de déborder */
 :root .mk .ed-tool .vo-wave i {
-  flex: 0 0 2px;
+  flex: 0 1 2px;
+  min-width: 1px;
   background: var(--fd-insp-meta);
   opacity: 0.55;
 }

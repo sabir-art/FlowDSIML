@@ -1,22 +1,26 @@
 import { Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatClock } from './voice';
+import { useWaveform, type WaveState } from './waveform';
 
-const BARS = 22;
-
-/** Onde dessinée : hauteurs stables pour une même piste (pas d'analyse du son, c'est un repère de lecture). */
-export function waveOf(seed: string): number[] {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
-  return Array.from({ length: BARS }, () => {
-    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
-    return 4 + (h % 17);
-  });
-}
-
-export function Wave({ levels, played = 0 }: { levels: number[]; played?: number }) {
+/** Onde dessinée (barres de hauteurs `levels`), la partie lue (`played`, de 0 à 1) en couleur primaire. */
+export function Wave({
+  levels,
+  played = 0,
+  state = 'ok',
+}: {
+  levels: number[];
+  played?: number;
+  /** r097 : « wait » pendant le calcul de l'onde (barres qui battent), « flat » si le calcul a échoué. */
+  state?: WaveState;
+}) {
   return (
-    <span className="vo-wave" aria-hidden="true" data-gap-exempt="">
+    <span
+      className={`vo-wave${state === 'ok' ? '' : ` is-${state}`}`}
+      aria-hidden="true"
+      data-gap-exempt=""
+      data-wave={state}
+    >
       {levels.map((v, i) => (
         <i
           key={i}
@@ -58,7 +62,7 @@ export function AudioLine({
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
-  const levels = useMemo(() => waveOf(src ?? ''), [src]);
+  const wave = useWaveform(middle ? null : src, '');
   useEffect(() => {
     setPlaying(false);
     setAt(0);
@@ -80,7 +84,7 @@ export function AudioLine({
       >
         {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
       </button>
-      {middle ?? <Wave levels={levels} played={Math.min(1, at / total)} />}
+      {middle ?? <Wave levels={wave.levels} state={wave.state} played={Math.min(1, at / total)} />}
       <span className="vo-time">
         {/* INSPECTOR-01 v1.1 : la durée seule au repos (« 0:04 »), le temps écoulé pendant l'écoute */}
         {middle || (!playing && at === 0)

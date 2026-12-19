@@ -1,7 +1,8 @@
 import { Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Wave, waveOf } from './AudioLine';
+import { Wave } from './AudioLine';
+import { useWaveform } from './waveform';
 import { formatClock } from './voice';
 
 /**
@@ -29,7 +30,7 @@ export function VoicePreview({
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
-  const levels = useMemo(() => waveOf(src ?? id), [src, id]);
+  const wave = useWaveform(src, id);
   // Texte, langue ou voix changés : l'aperçu écouté ne vaut plus, la lecture s'arrête
   useEffect(() => {
     if (src) return;
@@ -71,7 +72,7 @@ export function VoicePreview({
           {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
         </button>
         <span className={busy ? 'vo-pv-wait' : undefined}>
-          <Wave levels={levels} played={Math.min(1, at / total)} />
+          <Wave levels={wave.levels} state={wave.state} played={Math.min(1, at / total)} />
         </span>
         <span className="vo-time">
           {!playing && at === 0 ? formatClock(durationMs) : `${formatClock(at)} / ${formatClock(durationMs)}`}
