@@ -43,12 +43,16 @@ export const BAR_CSS = `
   .bar .pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
     background:var(--fdb-pill);font-variant-numeric:tabular-nums}
   .bar .note{color:var(--fdb-muted)}
-  /* Phrase de pause, jamais coupée par « … » : entière à partir de 700 px, en version courte de 620 à 699 px,
-     masquée en dessous (« En pause » et le point orange disent l'état). Seuils calculés pour une police
-     système 10 % plus large que celle du poste (runner de la CI, zoom) : rien ne sort de la barre. */
+  /* Repli mesuré par script (fitBar) : la barre se replie quand son contenu dépasse la place, quelle que soit
+     la police du poste. fit-1 : libellés secondaires masqués, phrase de pause courte. fit-2 : le nom du mode
+     n'est plus affiché (il reste dans le nom accessible de la barre) et la phrase de pause est masquée.
+     Une phrase d'état n'est jamais coupée par « … ». */
   .bar .pz .pz-s{display:none}
-  @media (max-width:699px){.bar .pz .pz-l{display:none} .bar .pz .pz-s{display:inline}}
-  @media (max-width:619px){.bar .pz{display:none}}
+  .bar.fit-1 .pz .pz-l{display:none}
+  .bar.fit-1 .pz .pz-s{display:inline}
+  .bar.fit-2 .pz{display:none}
+  /* En pause, « En pause » reste affiché : c'est lui qui dit l'état quand la phrase est masquée */
+  .bar.fit-2:not(.is-paused) .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   /* Une seule puce à la fois, coupée au-delà de 200 px (recette l60-lot-d) */
   .bar .chip{max-width:200px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
   .bar .sep{width:1px;height:24px;background:var(--fdb-line)}
@@ -92,6 +96,54 @@ export function barMarkup(o: { label: string; name: string; middle: string }): s
     </div>`;
 }
 
+/** Place laissée à la barre : 720 px au plus (L60), 16 px de marge de chaque côté de la fenêtre. */
+const BAR_MAX = 720;
+const BAR_MARGIN = 32;
+
+/**
+ * Repli de la barre selon la place réelle, pas selon des seuils en pixels : la largeur naturelle du contenu
+ * dépend de la police du poste. À chaque changement (fenêtre, compteur, pause, puce), on repart de la barre
+ * complète et on monte d'un cran tant que le contenu dépasse : fit-1, puis fit-2 (voir BAR_CSS).
+ */
+export function fitBar(bar: HTMLElement): void {
+  const LEVELS = ['fit-1', 'fit-2'];
+  const natural = () => {
+    // Sans plafond, la barre prend la largeur de son contenu (son hôte est en width:max-content)
+    bar.style.maxWidth = 'none';
+    const w = bar.getBoundingClientRect().width;
+    bar.style.maxWidth = '';
+    return w;
+  };
+  const fit = () => {
+    const room = Math.min(BAR_MAX, window.innerWidth - BAR_MARGIN);
+    bar.classList.remove(...LEVELS);
+    for (const level of LEVELS) {
+      if (natural() <= room + 0.5) break;
+      bar.classList.add(level);
+    }
+  };
+  let queued = false;
+  const later = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      fit();
+    });
+  };
+  window.addEventListener('resize', later);
+  // Contenu de la barre : compteur, pause, puce, boutons affichés ou masqués (la classe de repli, posée sur
+  // la barre elle-même, n'est pas observée : pas de boucle)
+  new MutationObserver(later).observe(bar, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['hidden'],
+  });
+  fit();
+}
+
 export function barIcon(node: IconNode, size = 16): SVGElement {
   const svg = createElement(node);
   svg.setAttribute('width', String(size));
@@ -104,7 +156,8 @@ export type Bar = {
   bar: HTMLElement;
   setCount(text: string): void;
   setPaused(paused: boolean): void;
-  setName(name: string): void;
+  /** Nom du mode affiché ; `label` remplace aussi le nom accessible de la barre (« Sandbox en cours »). */
+  setName(name: string, label?: string): void;
   /** L60 §3 : Terminer, la barre devient le panneau d'envoi (« Envoi des étapes… 5 / 8 »). */
   sending(done: number, total: number): void;
   readonly paused: boolean;
@@ -187,13 +240,15 @@ export function wireBar(
     o.mover.style.top = `${Math.max(0, drag.top + e.clientY - drag.y)}px`;
   });
   bar.addEventListener('pointerup', () => (drag = null));
+  fitBar(bar);
   return {
     bar,
     setCount: (t) => (pill.textContent = t),
     setPaused,
-    setName: (n) => {
+    setName: (n, label) => {
       name = n;
       if (!paused) nm.textContent = n;
+      if (label) bar.setAttribute('aria-label', label);
     },
     get paused() {
       return paused;

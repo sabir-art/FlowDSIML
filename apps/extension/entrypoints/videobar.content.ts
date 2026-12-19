@@ -233,7 +233,7 @@ export default defineContentScript({
       <div class="toast" role="status" hidden></div>
       <div class="alert" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
       ${barMarkup({
-        label: s.recBar,
+        label: s.barLabelVideo,
         name: s.barVideo,
         middle: `<span class="note clk"></span>
           <button type="button" class="mic" aria-pressed="true" hidden></button>

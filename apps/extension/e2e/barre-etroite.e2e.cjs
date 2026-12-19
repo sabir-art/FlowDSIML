@@ -5,11 +5,12 @@
  *  - la barre tient dans la fenêtre ;
  *  - aucun contrôle visible ne dépasse de la barre ;
  *  - deux contrôles visibles ne se chevauchent jamais ;
- *  - en pause, la phrase d'état n'est jamais coupée : « Vos clics ne sont pas capturés » à partir de 700 px,
- *    « Clics non capturés » de 620 à 699 px (recette du lot 1), masquée en dessous ;
+ *  - en pause, la phrase d'état n'est jamais coupée : « Vos clics ne sont pas capturés », ou « Clics non
+ *    capturés » quand la barre est repliée (fit-1), ou masquée (fit-2) ;
+ *  - le nom accessible de la barre garde le mode (« Sandbox en cours »…), même quand son nom n'est plus affiché ;
  *  - « Terminer » et Pause restent visibles ; « Ajouter cette page » aussi en HTML et en Sandbox, à partir de
  *    600 px (en dessous, la barre ne garde que le point, « Autres pages », Pause et Terminer : pages liées B).
- * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 7 %
+ * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 20 %
  * (une machine à la police système plus large, comme le runner de la CI, ne doit rien faire chevaucher).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, faux flux d'onglet pour la vidéo).
  */
@@ -26,10 +27,32 @@ const SHOTS = process.env.SHOTS_DIR;
 const WS = '11111111-1111-1111-1111-111111111111';
 const WIDTHS = [1280, 900, 720, 660, 640, 600, 500];
 const CASES = [
-  { key: 'captures', start: { mode: 'clicks' }, must: ['.pause', '.fin'] },
-  { key: 'html', start: { mode: 'html' }, kind: 'guided', must: ['.pause', '.fin', '.cap'] },
-  { key: 'sandbox', start: { mode: 'html' }, kind: 'sandbox', must: ['.pause', '.fin', '.cap', '.lk-btn'] },
-  { key: 'video', start: { mode: 'video', streamId: 'fd-e2e-faux-flux' }, must: ['.fin'] },
+  {
+    key: 'captures',
+    label: 'Capture d’écrans en cours',
+    start: { mode: 'clicks' },
+    must: ['.pause', '.fin'],
+  },
+  {
+    key: 'html',
+    label: 'Capture HTML en cours',
+    start: { mode: 'html' },
+    kind: 'guided',
+    must: ['.pause', '.fin', '.cap'],
+  },
+  {
+    key: 'sandbox',
+    label: 'Sandbox en cours',
+    start: { mode: 'html' },
+    kind: 'sandbox',
+    must: ['.pause', '.fin', '.cap', '.lk-btn'],
+  },
+  {
+    key: 'video',
+    label: 'Vidéo en cours',
+    start: { mode: 'video', streamId: 'fd-e2e-faux-flux' },
+    must: ['.fin'],
+  },
 ];
 
 /** Géométrie de la barre : débordements, chevauchements, contrôles attendus visibles. */
@@ -83,6 +106,14 @@ const measure = (page, must) =>
         const shown = [...pz.querySelectorAll('span')].filter(seen).map((e) => e.textContent.trim());
         return { text: shown.join(' | '), cut: pz.scrollWidth > pz.clientWidth + 1 };
       })(),
+      // Nom accessible de la barre et nom du mode affiché ou non (replié : il reste dans le nom accessible)
+      label: bar.getAttribute('aria-label'),
+      nameShown: (() => {
+        const nm = bar.querySelector('.nm');
+        const r = nm.getBoundingClientRect();
+        return getComputedStyle(nm).display !== 'none' && r.width > 2 ? nm.textContent.trim() : null;
+      })(),
+      fit: [...bar.classList].filter((c) => c.startsWith('fit-')).join(' '),
       gone: must.filter((q) => !bar.querySelector(q) || !seen(bar.querySelector(q))),
       named: must.every((q) => {
         const e = bar.querySelector(q);
@@ -150,10 +181,8 @@ const measure = (page, must) =>
         await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:pause' }));
         await page.waitForTimeout(600);
       }
-      // Deux passes : police du poste, puis police élargie (lettres espacées de 0,9 px, environ 7 % de plus) pour
-      // simuler une machine dont la police système est plus large : le runner de la CI l'est d'environ 2 %, et
-      // un chevauchement y est passé inaperçu en local. Le Sandbox complet fait 642 px pour 720 px au plus
-      // (L60) : 7 % ici, plus l'écart du runner, restent sous cette limite.
+      // Deux passes : police du poste, puis police très élargie (lettres espacées de 2,4 px, environ 20 % de
+      // plus). Le repli est mesuré par script (fitBar) : la barre doit tenir quelle que soit la police.
       for (const font of ['normale', 'large']) {
         const tag = font === 'large' ? ' · police large' : '';
         await page.evaluate((large) => {
@@ -164,7 +193,7 @@ const measure = (page, must) =>
             if (!large) continue;
             const st = document.createElement('style');
             st.id = 'fd-e2e-large';
-            st.textContent = '.bar,.bar *{letter-spacing:.9px!important}';
+            st.textContent = '.bar,.bar *{letter-spacing:2.4px!important}';
             root.append(st);
           }
         }, font === 'large');
@@ -180,16 +209,24 @@ const measure = (page, must) =>
             await page.screenshot({
               path: `${SHOTS}/barre-${c.key}-${state}-${w}${font === 'large' ? '-large' : ''}.png`,
             });
-          // Sous 620 px, la phrase de pause est masquée (« En pause » et le point orange restent)
-          if (state === 'pause' && w < 620)
-            ok(m.pause === null, `${c.key} · pause · ${w} px${tag} : phrase d’état masquée, pas coupée`);
-          if (state === 'pause' && m.pause) {
-            const want = w >= 700 ? 'Vos clics ne sont pas capturés' : 'Clics non capturés';
+          // Phrase de pause : entière, ou courte, ou masquée, jamais coupée ; courte seulement si la barre est repliée
+          if (state === 'pause' && m.pause)
             ok(
-              m.pause.text === want && !m.pause.cut,
-              `${c.key} · pause · ${w} px${tag} : phrase d’état entière, « ${want} » (${JSON.stringify(m.pause)})`,
+              ['Vos clics ne sont pas capturés', 'Clics non capturés'].includes(m.pause.text) &&
+                !m.pause.cut &&
+                (m.pause.text === 'Clics non capturés') === (m.fit === 'fit-1'),
+              `${c.key} · pause · ${w} px${tag} : phrase d’état entière, ou courte si la barre est repliée (${JSON.stringify(m.pause)}, ${m.fit || 'complète'})`,
             );
-          }
+          if (state === 'pause' && w >= 900 && font === 'normale' && c.key !== 'video')
+            ok(
+              m.pause?.text === 'Vos clics ne sont pas capturés',
+              `${c.key} · pause · ${w} px : phrase entière en fenêtre large`,
+            );
+          // Le mode reste dans le nom accessible de la barre, et à l'écran tant que la barre n'est pas repliée à fond
+          ok(
+            m.label === c.label && (m.nameShown !== null || m.fit.includes('fit-2') || w < 600),
+            `${c.key} · ${state} · ${w} px${tag} : nom accessible « ${c.label} », nom du mode affiché sauf barre repliée (${m.label} ; ${m.nameShown} ; ${m.fit || 'complète'})`,
+          );
           ok(
             !m.missing && m.inside && !m.out.length && !m.over.length && !m.gone.length && m.named,
             `${c.key} · ${state} · ${w} px${tag} : barre dans la fenêtre, rien ne dépasse ni ne se chevauche, actions visibles et nommées (${JSON.stringify(m)})`,
