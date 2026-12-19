@@ -79,6 +79,7 @@ import { createSelect, createSwitch, icon, type Option } from './ui';
 import { createModeView } from './vueMode';
 import { errorText, type ErrorMoment } from '@/lib/errorText';
 import { canCapture as canCapturePage } from '@/lib/capturable';
+import { pageTitle } from '@/lib/pageLine';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 
 /**
@@ -373,7 +374,8 @@ void browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
     /* page sans adresse */
   }
   if (!host) return;
-  const title = (tab?.title ?? '').trim();
+  // Page sans titre (PDF) : le nom du fichier, pas l'adresse entière, qui redirait le site
+  const title = pageTitle(tab?.title, tab?.url);
   pageText = title
     ? strings.onPage.replace('{{title}}', title).replace('{{host}}', host)
     : strings.onPage.replace('{{title}} · ', '').replace('{{host}}', host);
@@ -1394,18 +1396,51 @@ async function startRequest(
       (m === 'clicks' || m === 'html') && hasDebugger
         ? tabSize(sizeKey() as TabSizeKey, { w: 0, h: 0 })
         : null,
+    // e2e seulement (build WXT_E2E=1) : barre simulée muette ou refusée, pour voir l'attente du démarrage
+    ...(import.meta.env.WXT_E2E === '1' && e2eFakeBar() ? { fakeBar: e2eFakeBar() } : {}),
   };
 }
+function e2eFakeBar(): 'refused' | 'silent' | undefined {
+  const v = sessionStorage.getItem('fd.e2e.fakeBar');
+  return v === 'refused' || v === 'silent' ? v : undefined;
+}
 /** Démarre la capture depuis le popup. */
+/** Délai avant de montrer l'attente : en dessous, la capture démarre sans que rien ne clignote. */
+const START_WAIT_MS = 500;
+/**
+ * Attente du démarrage (la barre peut mettre jusqu'à 5 s à répondre, popup resté ouvert) : le bouton
+ * « Démarrer » laisse la place au bouton occupé « Démarrage… » de l'encart d'autorisation, et les réglages
+ * du mode ne répondent plus. Popup rouvert après coup : il montre directement l'état final.
+ */
+function setStartWait(on: boolean) {
+  if (on) $('setup').setAttribute('aria-busy', 'true');
+  else $('setup').removeAttribute('aria-busy');
+  $('mv-rows').inert = on;
+  ($('mv-back') as HTMLButtonElement).disabled = on;
+  if (on) {
+    show('foot-mode', false);
+    show('foot-perm', true);
+  } else if ($('perm').hidden) {
+    show('foot-perm', false);
+    syncFeet();
+  }
+}
 async function startCapture(hasDebugger: boolean) {
   error(null);
+  let wait: ReturnType<typeof setTimeout> | undefined;
   try {
     const req = await startRequest(hasDebugger);
     if (!req) return;
+    wait = setTimeout(() => setStartWait(true), START_WAIT_MS);
     await send(req);
+    clearTimeout(wait);
+    setStartWait(false);
     await render();
   } catch (err) {
     error((err as Error).message);
+  } finally {
+    clearTimeout(wait);
+    setStartWait(false);
   }
 }
 

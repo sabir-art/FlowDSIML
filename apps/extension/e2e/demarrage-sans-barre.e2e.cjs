@@ -154,6 +154,65 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
     );
   }
 
+  // Attente du démarrage, popup resté ouvert (décision UX du 19/12) : rien avant 0,5 s, puis le bouton
+  // occupé « Démarrage… » à la place de « Démarrer », réglages du mode figés ; à la fin, le message
+  {
+    await sw.evaluate(() => chrome.storage.session.remove('fd.recording'));
+    await page.bringToFront();
+    await popup.reload();
+    await popup.waitForSelector('#modes .mode');
+    await popup.evaluate(() => sessionStorage.setItem('fd.e2e.fakeBar', 'silent'));
+    await popup.click('#modes .mode[data-mode="clicks"]');
+    await popup.waitForSelector('#mv-start', { state: 'visible' });
+    const seen = () =>
+      popup.evaluate(() => {
+        const vis = (id) => {
+          const e = document.getElementById(id);
+          return !!e && e.getClientRects().length > 0;
+        };
+        const busy = document.getElementById('perm-busy');
+        return {
+          start: vis('mv-start'),
+          busy: vis('perm-busy'),
+          text: busy.textContent.trim(),
+          ariaBusy: busy.getAttribute('aria-busy'),
+          setupBusy: document.getElementById('setup').getAttribute('aria-busy'),
+          back: document.getElementById('mv-back').disabled,
+          rows: document.getElementById('mv-rows').inert,
+          error: vis('error') ? document.getElementById('error-text').textContent.trim() : '',
+        };
+      });
+    await popup.click('#mv-start');
+    await popup.waitForTimeout(200);
+    const early = await seen();
+    ok(
+      early.start && !early.busy && early.setupBusy === null,
+      `attente du démarrage : rien ne change avant 0,5 s (${JSON.stringify(early)})`,
+    );
+    await popup.waitForSelector('#perm-busy', { state: 'visible', timeout: 3000 }).catch(() => undefined);
+    const waiting = await seen();
+    ok(
+      !waiting.start &&
+        waiting.busy &&
+        waiting.text === 'Démarrage…' &&
+        waiting.ariaBusy === 'true' &&
+        waiting.setupBusy === 'true' &&
+        waiting.back &&
+        waiting.rows,
+      `attente du démarrage : bouton occupé « Démarrage… », vue du mode figée (${JSON.stringify(waiting)})`,
+    );
+    if (SHOTS) await popup.screenshot({ path: `${SHOTS}/demarrage-attente.png` });
+    await popup.waitForSelector('#perm-busy', { state: 'hidden', timeout: 10000 }).catch(() => undefined);
+    await popup.waitForTimeout(300);
+    const after = await seen();
+    ok(
+      !after.busy && after.setupBusy === null && !after.back && !after.rows && after.error === SAID,
+      `attente du démarrage : à la fin, le message et la vue de nouveau utilisable (${JSON.stringify(after)})`,
+    );
+    await popup.evaluate(() => sessionStorage.removeItem('fd.e2e.fakeBar'));
+    await sw.evaluate(() => chrome.storage.session.remove('fd.recording'));
+  }
+
   // Popup ouvert sur un document PDF : la capture n'est pas proposée (modes désactivés, bandeau)
   const pdf = await ctx.newPage();
   await pdf.goto('http://localhost:54400/guide.pdf').catch(() => undefined);
@@ -168,6 +227,7 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
     .catch(() => undefined);
   const onPdf = {
     title: (await popup.locator('#error-title').innerText()).trim(),
+    line: (await popup.locator('#page-line').innerText()).trim(),
     off: await popup
       .locator('#modes .mode')
       .evaluateAll((els) => els.every((e) => e.getAttribute('aria-disabled') === 'true')),
@@ -175,6 +235,11 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
   ok(
     onPdf.title === 'Cette page ne peut pas être capturée' && onPdf.off,
     `popup sur un PDF : « Cette page ne peut pas être capturée », les 4 modes désactivés (${JSON.stringify(onPdf)})`,
+  );
+  // Recette UX du lot 13 (P3) : page sans titre, le site n'est écrit qu'une fois
+  ok(
+    onPdf.line === 'Sur guide.pdf · localhost:54400',
+    `popup sur un PDF sans titre : « Sur guide.pdf · localhost:54400 » (${onPdf.line})`,
   );
   await pdf.close();
   await sw.evaluate(() => chrome.storage.session.remove('fd.recording'));
