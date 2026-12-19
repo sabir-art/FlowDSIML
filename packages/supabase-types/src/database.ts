@@ -330,6 +330,73 @@ export type Database = {
         };
         Relationships: [];
       };
+      ai_custom_models: {
+        Row: {
+          id: string;
+          provider_id: string;
+          upstream: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: string;
+          provider_id: string;
+          upstream: string;
+        };
+        Update: {
+          id?: string;
+          provider_id?: string;
+          upstream?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ai_custom_models_provider_id_fkey';
+            columns: ['provider_id'];
+            isOneToOne: false;
+            referencedRelation: 'ai_custom_providers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      ai_custom_providers: {
+        Row: {
+          added_at: string;
+          added_by: string | null;
+          base_url: string;
+          id: string;
+          key_last4: string | null;
+          last_test_at: string | null;
+          last_test_error: string | null;
+          last_test_ms: number | null;
+          last_test_ok: boolean | null;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_at?: string;
+          added_by?: string | null;
+          base_url: string;
+          id?: string;
+          key_last4?: string | null;
+          last_test_at?: string | null;
+          last_test_error?: string | null;
+          last_test_ms?: number | null;
+          last_test_ok?: boolean | null;
+          name: string;
+        };
+        Update: {
+          added_at?: string;
+          added_by?: string | null;
+          base_url?: string;
+          id?: string;
+          key_last4?: string | null;
+          last_test_at?: string | null;
+          last_test_error?: string | null;
+          last_test_ms?: number | null;
+          last_test_ok?: boolean | null;
+          name?: string;
+        };
+        Relationships: [];
+      };
       ai_cut: {
         Row: {
           feature: string;
@@ -4903,6 +4970,23 @@ export type Database = {
         Returns: undefined;
       };
       ai_config: { Args: { p_ws: string }; Returns: Json };
+      ai_custom_key_read: { Args: { p_id: string }; Returns: string };
+      ai_custom_save: {
+        Args: {
+          p_actor: string;
+          p_id: string;
+          p_key: string;
+          p_models: string[];
+          p_ms: number;
+          p_name: string;
+          p_url: string;
+        };
+        Returns: Json;
+      };
+      ai_custom_tested: {
+        Args: { p_actor: string; p_cause: string; p_id: string; p_ms: number; p_ok: boolean };
+        Returns: undefined;
+      };
       ai_enabled: { Args: { p_ws: string }; Returns: boolean };
       ai_features: { Args: Record<PropertyKey, never>; Returns: string[] };
       ai_key_read: { Args: { p_provider: string }; Returns: string };
