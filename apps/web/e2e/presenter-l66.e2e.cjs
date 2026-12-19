@@ -68,9 +68,17 @@ async function openEditor(b, state) {
   await dlg.waitFor();
   // Gel signalé par le client : la copie du menu restait figée (opacité 1) par-dessus la fenêtre. Relevé
   // dès l'ouverture, sans attendre la fin du fondu
+  // Message détaillé : nombre de listes restées, copie inerte ou vrai menu, opacité, fenêtre modale déjà ouverte
+  const left = await page.evaluate(() =>
+    [...document.querySelectorAll('.menu-list')].map((m) => ({
+      copie: m.hasAttribute('inert'),
+      opacite: getComputedStyle(m).opacity,
+      modale: !!document.querySelector('dialog:modal, [aria-modal="true"]'),
+    })),
+  );
   ok(
-    (await page.locator('.menu-list').count()) === 0,
-    'le menu « Plus d’options » est fermé (aucune copie figée) dès l’ouverture de la fenêtre',
+    left.length === 0,
+    `le menu « Plus d’options » est fermé (aucune copie figée) dès l’ouverture de la fenêtre (${JSON.stringify(left)})`,
   );
   await page.waitForTimeout(300);
   const cards = dlg.locator('.lx-card');
@@ -322,4 +330,8 @@ async function openEditor(b, state) {
     await o.ctx.close();
   }
   await b.close();
-})();
+})().catch((e) => {
+  // Une exception après la dernière vérification se lit dans le journal (sinon rc=1 sans ligne NOT OK)
+  console.error(`NOT OK - exception : ${e && e.stack ? e.stack : e}`);
+  process.exit(1);
+});

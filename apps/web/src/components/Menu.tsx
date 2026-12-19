@@ -58,12 +58,29 @@ function fadeMenuOut(el: HTMLElement | null) {
     ],
     { duration: ms, easing: 'cubic-bezier(0.4, 0, 1, 1)' },
   );
-  anim.onfinish = done;
-  anim.oncancel = done;
-  // L66 : l'entrée a ouvert une fenêtre (Présenter…) : la copie ne reste pas visible par-dessus
-  requestAnimationFrame(() => {
-    if (document.querySelector('dialog:modal, [aria-modal="true"]')) anim.cancel();
+  // L66 : l'entrée a ouvert une fenêtre (Présenter…) : la copie ne reste pas visible par-dessus. La fenêtre peut
+  // arriver après l'image suivante (composant chargé à la demande, machine lente) : surveillée pendant tout le
+  // fondu, la copie est retirée dès qu'une fenêtre modale apparaît (nocturne du 19/12, presenter-l66)
+  const modal = () => !!document.querySelector('dialog:modal, [aria-modal="true"]');
+  const watch = new MutationObserver(() => {
+    if (modal()) anim.cancel();
   });
+  anim.onfinish = () => {
+    watch.disconnect();
+    done();
+  };
+  anim.oncancel = () => {
+    watch.disconnect();
+    done();
+  };
+  if (modal()) anim.cancel();
+  else
+    watch.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open', 'aria-modal'],
+    });
 }
 
 export interface MenuItem {
