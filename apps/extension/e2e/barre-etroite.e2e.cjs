@@ -1,14 +1,16 @@
 /**
  * Barres de capture en fenêtre étroite (captures d'écran, HTML, Sandbox, vidéo), contre le faux Supabase.
- * À 1 280, 900, 660, 640, 600 et 500 px de large (500 px : largeur minimale d'une fenêtre de Chrome), au repos puis
+ * À 1 280, 900, 720, 660, 640, 600 et 500 px de large (500 px : largeur minimale d'une fenêtre de Chrome), au repos puis
  * en pause :
  *  - la barre tient dans la fenêtre ;
  *  - aucun contrôle visible ne dépasse de la barre ;
  *  - deux contrôles visibles ne se chevauchent jamais ;
- *  - en pause, la phrase d'état n'est jamais coupée : « Vos clics ne sont pas capturés » à partir de 650 px,
- *    « Clics non capturés » de 560 à 649 px (recette du lot 1), masquée en dessous ;
+ *  - en pause, la phrase d'état n'est jamais coupée : « Vos clics ne sont pas capturés » à partir de 700 px,
+ *    « Clics non capturés » de 620 à 699 px (recette du lot 1), masquée en dessous ;
  *  - « Terminer » et Pause restent visibles ; « Ajouter cette page » aussi en HTML et en Sandbox, à partir de
  *    600 px (en dessous, la barre ne garde que le point, « Autres pages », Pause et Terminer : pages liées B).
+ * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 10 %
+ * (une machine à la police système plus large, comme le runner de la CI, ne doit rien faire chevaucher).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, faux flux d'onglet pour la vidéo).
  */
 const { chromium } = require('playwright');
@@ -22,7 +24,7 @@ const ok = (c, l) => {
 };
 const SHOTS = process.env.SHOTS_DIR;
 const WS = '11111111-1111-1111-1111-111111111111';
-const WIDTHS = [1280, 900, 660, 640, 600, 500];
+const WIDTHS = [1280, 900, 720, 660, 640, 600, 500];
 const CASES = [
   { key: 'captures', start: { mode: 'clicks' }, must: ['.pause', '.fin'] },
   { key: 'html', start: { mode: 'html' }, kind: 'guided', must: ['.pause', '.fin', '.cap'] },
@@ -148,29 +150,50 @@ const measure = (page, must) =>
         await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:pause' }));
         await page.waitForTimeout(600);
       }
-      for (const w of WIDTHS) {
-        await page.setViewportSize({ width: w, height: 700 });
-        await page.waitForTimeout(250);
-        // En pause, le milieu de la barre laisse la place à « Vos clics ne sont pas capturés »
-        const must = c.must.filter(
-          (q) => (state === 'repos' || q === '.pause' || q === '.fin') && (w >= 600 || q !== '.cap'),
-        );
-        const m = await measure(page, must);
-        if (SHOTS) await page.screenshot({ path: `${SHOTS}/barre-${c.key}-${state}-${w}.png` });
-        // Sous 560 px, la phrase de pause est masquée (« En pause » et le point orange restent)
-        if (state === 'pause' && w < 560)
-          ok(m.pause === null, `${c.key} · pause · ${w} px : phrase d’état masquée, pas coupée`);
-        if (state === 'pause' && m.pause) {
-          const want = w >= 650 ? 'Vos clics ne sont pas capturés' : 'Clics non capturés';
+      // Deux passes : police du poste, puis police élargie (lettres espacées de 1,3 px, environ 10 % de plus : la marge que
+      // laisse la largeur maximale de la barre, 720 px (L60), au Sandbox complet) pour
+      // simuler une machine dont la police système est plus large (runner de la CI) : la barre doit tenir aussi
+      for (const font of ['normale', 'large']) {
+        const tag = font === 'large' ? ' · police large' : '';
+        await page.evaluate((large) => {
+          for (const h of document.querySelectorAll('[data-fd-ui]')) {
+            const root = h.shadowRoot;
+            if (!root?.querySelector('.bar')) continue;
+            root.querySelector('#fd-e2e-large')?.remove();
+            if (!large) continue;
+            const st = document.createElement('style');
+            st.id = 'fd-e2e-large';
+            st.textContent = '.bar,.bar *{letter-spacing:1.3px!important}';
+            root.append(st);
+          }
+        }, font === 'large');
+        for (const w of WIDTHS) {
+          await page.setViewportSize({ width: w, height: 700 });
+          await page.waitForTimeout(250);
+          // En pause, le milieu de la barre laisse la place à « Vos clics ne sont pas capturés »
+          const must = c.must.filter(
+            (q) => (state === 'repos' || q === '.pause' || q === '.fin') && (w >= 600 || q !== '.cap'),
+          );
+          const m = await measure(page, must);
+          if (SHOTS)
+            await page.screenshot({
+              path: `${SHOTS}/barre-${c.key}-${state}-${w}${font === 'large' ? '-large' : ''}.png`,
+            });
+          // Sous 620 px, la phrase de pause est masquée (« En pause » et le point orange restent)
+          if (state === 'pause' && w < 620)
+            ok(m.pause === null, `${c.key} · pause · ${w} px${tag} : phrase d’état masquée, pas coupée`);
+          if (state === 'pause' && m.pause) {
+            const want = w >= 700 ? 'Vos clics ne sont pas capturés' : 'Clics non capturés';
+            ok(
+              m.pause.text === want && !m.pause.cut,
+              `${c.key} · pause · ${w} px${tag} : phrase d’état entière, « ${want} » (${JSON.stringify(m.pause)})`,
+            );
+          }
           ok(
-            m.pause.text === want && !m.pause.cut,
-            `${c.key} · pause · ${w} px : phrase d’état entière, « ${want} » (${JSON.stringify(m.pause)})`,
+            !m.missing && m.inside && !m.out.length && !m.over.length && !m.gone.length && m.named,
+            `${c.key} · ${state} · ${w} px${tag} : barre dans la fenêtre, rien ne dépasse ni ne se chevauche, actions visibles et nommées (${JSON.stringify(m)})`,
           );
         }
-        ok(
-          !m.missing && m.inside && !m.out.length && !m.over.length && !m.gone.length && m.named,
-          `${c.key} · ${state} · ${w} px : barre dans la fenêtre, rien ne dépasse ni ne se chevauche, actions visibles et nommées (${JSON.stringify(m)})`,
-        );
       }
     }
     await ctx.close();

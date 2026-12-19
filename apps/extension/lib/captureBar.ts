@@ -43,11 +43,12 @@ export const BAR_CSS = `
   .bar .pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
     background:var(--fdb-pill);font-variant-numeric:tabular-nums}
   .bar .note{color:var(--fdb-muted)}
-  /* Phrase de pause : entière à partir de 650 px, en version courte de 560 à 649 px. Jamais coupée par « … » */
+  /* Phrase de pause, jamais coupée par « … » : entière à partir de 700 px, en version courte de 620 à 699 px,
+     masquée en dessous (« En pause » et le point orange disent l'état). Seuils calculés pour une police
+     système 10 % plus large que celle du poste (runner de la CI, zoom) : rien ne sort de la barre. */
   .bar .pz .pz-s{display:none}
-  @media (max-width:649px){.bar .pz .pz-l{display:none} .bar .pz .pz-s{display:inline}}
-  /* Sous 560 px, la place manque : la phrase est masquée, « En pause » et le point orange disent l'état */
-  @media (max-width:559px){.bar .pz{display:none}}
+  @media (max-width:699px){.bar .pz .pz-l{display:none} .bar .pz .pz-s{display:inline}}
+  @media (max-width:619px){.bar .pz{display:none}}
   /* Une seule puce à la fois, coupée au-delà de 200 px (recette l60-lot-d) */
   .bar .chip{max-width:200px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
   .bar .sep{width:1px;height:24px;background:var(--fdb-line)}
