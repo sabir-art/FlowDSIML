@@ -3,7 +3,7 @@
  *  - « Toutes » : Webhooks, Clés d'API et Slack ; les intégrations « Bientôt » sont cachées (r113)
  *    ni clic ; Slack (ALERT-01) : webhook entrant, test, état « Connecté », retrait ;
  *  - « Connectées » vide puis avec 2 webhooks actifs ; « Connecter » ouvre « Ajouter un webhook » ;
- *  - demande à la DSI (mailto avec sujet) ou « Renseigner le lien du support » ; page Webhooks et détail ;
+ *  - demande à la DSI (mailto avec sujet) ; rien sans lien du support ; page Webhooks et détail ;
  *  - 390 px : select « Catégorie », pas de défilement horizontal ; segmenté aux flèches ; axe.
  * Usage : node e2e/l48f-integrations.e2e.cjs
  */
@@ -94,8 +94,12 @@ const hook = (id, state, ws) => ({
   ok(true, '« Connecter » ouvre « Ajouter un webhook »');
   await p.keyboard.press('Escape');
   // Demande à la DSI
-  const href = await p.getByRole('link', { name: 'Contactez le support' }).getAttribute('href');
-  ok(href === 'mailto:dsi@acme.example?subject=Demande%20de%20connexion', `demande à la DSI : ${href}`);
+  const href = await p.getByRole('link', { name: 'Écrivez-nous' }).getAttribute('href');
+  ok(
+    href === 'mailto:dsi@acme.example?subject=Demande%20de%20connexion' &&
+      /Besoin d’une autre connexion\s\?\s*Écrivez-nous\./.test(await p.locator('.int-need').innerText()),
+    `demande à la DSI : « Besoin d’une autre connexion ? Écrivez-nous. » (${href})`,
+  );
   // Connectées, vide
   await p.getByRole('radio', { name: 'Connectées' }).click();
   await p.waitForURL(/categorie=connectees/);
@@ -304,14 +308,11 @@ const hook = (id, state, ws) => ({
       })),
     '« 1 suspendu après des échecs » en texte gris (recette BADGE-01)',
   );
-  await q.getByRole('link', { name: 'Renseigner le lien du support' }).click();
-  await q.waitForURL(/settings\/workspace/);
-  await q.waitForTimeout(300);
   ok(
-    await q.evaluate(() => document.activeElement?.id === 'ws-help'),
-    '« Renseigner le lien du support » : focus sur le champ',
+    (await q.locator('.int-need').count()) === 0 &&
+      (await q.getByRole('link', { name: 'Renseigner le lien du support' }).count()) === 0,
+    'recette r113 : sans lien du support, aucune ligne « Besoin d’une autre connexion »',
   );
-  await q.goto(`${APP}/#/settings/integrations`);
   await q.locator('.int-row--link', { hasText: 'Webhooks' }).click();
   await q.waitForURL(/settings\/integrations\/webhooks$/);
   await q.locator('.l23 tbody tr').first().waitFor();
