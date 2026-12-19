@@ -97,8 +97,8 @@ const SHOTS = process.env.SHOTS_DIR;
     'menu « Plus » : onglets avancés et « Mesure des visites »',
   );
   ok(
-    (await p.getByRole('menuitem', { name: /Dates/ }).getAttribute('aria-disabled')) === 'true',
-    '« Dates » reste « Bientôt »',
+    (await p.getByRole('menuitem', { name: /Dates/ }).count()) === 0,
+    '« Dates » absent du menu « Plus » (r113)',
   );
   await p.getByRole('menuitem', { name: 'Segments' }).click();
   await p.waitForURL(/tab=segments/);

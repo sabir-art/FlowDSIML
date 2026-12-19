@@ -189,8 +189,8 @@ const pages = [
     'guide optionnel : « Guide optionnel », sans « Bientôt »',
   );
   ok(
-    await p.getByRole('button', { name: /Ajouter une page/ }).isDisabled(),
-    'ajouter une page : « Bientôt »',
+    (await p.getByRole('button', { name: /Ajouter une page/ }).count()) === 0,
+    'ajouter une page : absent (r113)',
   );
   // Liste équivalente : ouvrir une page au clavier
   await p.getByRole('button', { name: 'Ouvrir la page Fiche usager' }).focus();

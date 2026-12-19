@@ -81,8 +81,9 @@ const GOOD2 = 'sk-fictive-bonne-000333';
   const row = (name) => p.locator('.console-ai-row').filter({ has: p.locator('b', { hasText: name }) });
   ok(
     (await row('OpenAI').locator('.console-ai-pill').innerText()).trim() === 'Clé manquante' &&
-      (await p.locator('.console-ai-row.is-soon').innerText()).includes('Bientôt'),
-    'Fournisseurs : « Clé manquante », « Autres fournisseurs · Bientôt »',
+      (await p.locator('.console-ai-row.is-soon').count()) === 0 &&
+      (await p.getByText('Bientôt').count()) === 0,
+    'Fournisseurs : « Clé manquante » ; « Autres fournisseurs » caché (r113)',
   );
   ok(
     (await p.locator('main .fd-btn--primary').count()) === 1 &&
