@@ -1,4 +1,5 @@
 import type { EditResult, EditSnapshot, PreviewLine } from './agentEdits';
+import { ONE_LANGUAGE } from '../lib/uneLangue';
 
 /**
  * AGENT-01 A3d : réglages du lecteur de la démo ouverte (spec agent-01-confirmations.md §3.5, liste fermée, classe M).
@@ -14,8 +15,9 @@ const bad = (code: 'UNKNOWN_TARGET' | 'BAD_INPUT' | 'NO_CHANGE'): EditResult => 
 
 const LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'];
 const POSITIONS = ['left', 'right', 'collapsed'];
+// D23 (r105) : une seule langue, le champ « language » n'est plus accepté (refusé comme une clé inconnue)
 const KEYS = new Set([
-  'language',
+  ...(ONE_LANGUAGE ? [] : ['language']),
   'autoplay',
   'autoplaySeconds',
   'progress',

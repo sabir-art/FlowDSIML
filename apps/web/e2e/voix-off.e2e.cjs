@@ -218,12 +218,30 @@ function wav(sec) {
       left: Math.round(r.left - panel.left),
       right: Math.round(panel.right - r.right),
       radius: getComputedStyle(c).borderTopLeftRadius,
+      border: getComputedStyle(c).borderTopWidth,
+      bg: getComputedStyle(c).backgroundColor,
+      sunken: (() => {
+        const x = document.createElement('i');
+        x.style.color = 'var(--fd-color-surface-sunken)';
+        c.appendChild(x);
+        const v = getComputedStyle(x).color;
+        x.remove();
+        return v;
+      })(),
       size: Math.round(del.getBoundingClientRect().width),
     };
   });
+  // r099 (19/12, la spec a changé) : la carte n'est plus une bande pleine largeur (r092) ; fond surface-sunken et
+  // filet sur la carte elle-même, rayon de surface, posée dans la section (16 px de chaque côté)
   ok(
-    head.left <= 1 && head.right <= 1 && head.radius === '0px' && head.size === 32,
-    `r092 : carte sur toute la largeur du panneau, sans rayon ; boutons de 32 px (${JSON.stringify(head)})`,
+    // 16 px de chaque côté (17 à gauche : le filet de 1 px du panneau)
+    head.left === 17 &&
+      head.right === 16 &&
+      head.radius !== '0px' &&
+      head.border === '1px' &&
+      head.bg === head.sunken &&
+      head.size === 32,
+    `r099 : carte bordée sur fond surface-sunken, rayon de surface ; boutons de 32 px (${JSON.stringify(head)})`,
   );
   const gap12 = await sec.evaluate((x) => {
     const z = x.querySelector('.vo-panel').getBoundingClientRect();

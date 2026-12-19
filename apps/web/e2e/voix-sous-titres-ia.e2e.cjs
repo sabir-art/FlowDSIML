@@ -196,11 +196,13 @@ function prepare(over = {}) {
     'Compteur et durée estimée (« 53 car. · ≈ 5 s », planche v1.1)',
   );
   ok(
+    // D23 (r105) : une seule langue, la synthèse est en français ; plus de liste « Langue » (vérifiée absente)
     (await panel
       .getByRole('group', { name: 'Synthèse' })
       .getByRole('combobox', { name: 'Langue' })
-      .evaluate((el) => (el.selectedOptions?.[0] ?? el).textContent.trim())) === 'Français',
-    'Région « Synthèse » : liste Langue « Français » (drapeau), puis la voix',
+      .count()) === 0 &&
+      (await panel.getByRole('group', { name: 'Synthèse' }).getByText('Voix', { exact: true }).count()) === 1,
+    'Région « Synthèse » : sans liste « Langue » (D23), la voix en premier',
   );
   ok((await panel.getByRole('radio').count()) === 0, 'Ni liste de voix à cocher, ni vitesse');
   ok(

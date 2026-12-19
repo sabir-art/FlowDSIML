@@ -85,8 +85,8 @@ export const SHIPPED_M: ReadonlySet<string> = new Set([
   'set_crop',
   'set_link',
   'unlink',
-  // A3d : quiz, voix et design ; outils reportés, lot 3 : textes traduits (même aperçu que set_texts)
-  'translate_texts',
+  // A3d : quiz, voix et design. D23 (r105) : translate_texts (textes traduits) n'est plus déclaré au modèle, une seule
+  // langue ; son code et ses libellés d'historique restent
   'add_questions',
   'set_question',
   'set_voice_script',
@@ -1043,9 +1043,9 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
     base: 'M',
     status: 'ready',
     description:
-      'Réglages du lecteur de cette démo : langue du lecteur (pas une traduction des textes), lecture automatique et son délai par étape, barre de progression, checklist (affichée, titre, position). Voix off, sous-titres et orbe : set_voice_settings.',
+      'Réglages du lecteur de cette démo : lecture automatique et son délai par étape, barre de progression, checklist (affichée, titre, position). Voix off, sous-titres et orbe : set_voice_settings.',
+    // D23 (r105) : une seule langue, le français ; plus de champ « langue du lecteur »
     schema: obj({
-      language: { type: 'string', enum: ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'] },
       autoplay: { type: 'boolean' },
       autoplaySeconds: {
         type: 'number',

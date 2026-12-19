@@ -543,13 +543,17 @@ function seedDistribute(s, { published = true } = {}) {
     'Texte du bouton par défaut',
   );
   await pick(dlg.getByLabel('Position'), 'float');
-  await pick(dlg.getByLabel('Langue de l’interface'), 'en');
+  // D23 (r105) : une seule langue, plus de « Langue de l’interface » ; le code n'impose pas de langue
+  ok(
+    (await dlg.getByLabel('Langue de l’interface').count()) === 0,
+    'Pop-up : « Langue de l’interface » absente (D23)',
+  );
   const popup = await code();
   ok(
     popup.includes(`data-tutoclick="${DEMO}"`) &&
       /data-tutoclick-float/.test(popup) &&
       /popup\.js" defer/.test(popup) &&
-      /data-tutoclick-lang="en"/.test(popup),
+      !/data-tutoclick-lang="en"/.test(popup),
     'Code pop-up : bouton data-tutoclick, flottant, popup.js',
   );
   ok((await dlg.locator('.alert-warning').count()) === 1, 'Pop-up : même alerte de site non autorisé');
@@ -592,11 +596,12 @@ function seedDistribute(s, { published = true } = {}) {
   await pdlg.waitFor();
   const src = await pdlg.locator('iframe').getAttribute('src');
   ok(
-    src.startsWith(`${PUBLIC_PLAYER}/#/d/${DEMO}?`) && /start=click/.test(src) && /lang=en/.test(src),
-    'popup.js : lecteur avec réglages',
+    // D23 (r105) : plus de langue imposée, le lecteur suit la démo (en français)
+    src.startsWith(`${PUBLIC_PLAYER}/#/d/${DEMO}?`) && /start=click/.test(src) && !/lang=/.test(src),
+    'popup.js : lecteur avec réglages (sans langue imposée)',
   );
   const frame = host.frameLocator('dialog.tcp-dlg iframe');
-  await frame.getByRole('button', { name: 'Launch the demo' }).click();
+  await frame.getByRole('button', { name: 'Lancer la démo' }).click();
   await frame.locator('.p-stage').waitFor();
   ok(true, 'Lecteur : couverture « Launch the demo » puis démarrage');
   await host.keyboard.press('Escape');

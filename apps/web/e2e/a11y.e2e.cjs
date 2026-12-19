@@ -366,7 +366,7 @@ const APP_PAGES = [
     },
   },
   {
-    name: 'Éditeur · Traduire (aperçu)',
+    name: 'Éditeur · Plus d’options (sans Traduire, D23)',
     route: `/#/demos/${DEMO}/edit`,
     seed: (d) => {
       d.ai = {
@@ -392,11 +392,13 @@ const APP_PAGES = [
       };
       d.aiReply = (task, input) => ({ items: input.items.map((i) => ({ id: i.id, text: `EN ${i.text}` })) });
     },
+    // D23 (r105) : une seule langue. « Traduire la démo… » n'est plus proposé : le menu « Plus d'options » est audité
+    // ouvert, et l'entrée doit en être absente (sinon le scénario échoue)
     open: async (p) => {
       await p.getByRole('button', { name: 'Plus d’options' }).click();
-      await p.getByRole('menuitem', { name: 'Traduire la démo…' }).click();
-      await p.getByRole('button', { name: 'Préparer la traduction' }).click();
-      await p.getByRole('button', { name: 'Créer la copie' }).waitFor();
+      await p.getByRole('menu').waitFor();
+      if ((await p.getByRole('menuitem', { name: /Tradui/ }).count()) > 0)
+        throw new Error('D23 : « Traduire la démo… » ne doit plus être proposé dans « Plus d’options »');
     },
   },
   {

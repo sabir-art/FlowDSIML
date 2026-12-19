@@ -11,6 +11,7 @@ import { useToast } from '../../components/Toast';
 import { CircleAlert } from 'lucide-react';
 import { Alert, Button, Select } from '@flowdsiml/ui';
 import { SUPPORT_EMAIL_RE, SUPPORT_HTTPS_RE } from '../../lib/support';
+import { ONE_LANGUAGE } from '../../lib/uneLangue';
 
 const HTTPS = /^https:\/\/\S+$/;
 
@@ -402,19 +403,22 @@ export function WorkspaceSettings() {
             </div>
           </div>
           <div data-gap-exempt="">
-            <div className="stg-row">
-              <div className="stg-text" data-gap-exempt="">
-                <label className="stg-lab" htmlFor="ws-lang">
-                  {t('workspace.defaultLang')} {soon}
-                </label>
+            {/* D23 (r105) : une seule langue, plus de « Langue des nouvelles démos » ; le fuseau garde la section */}
+            {!ONE_LANGUAGE && (
+              <div className="stg-row">
+                <div className="stg-text" data-gap-exempt="">
+                  <label className="stg-lab" htmlFor="ws-lang">
+                    {t('workspace.defaultLang')} {soon}
+                  </label>
+                </div>
+                <div className="stg-ctl">
+                  <Select id="ws-lang" className="stg-short" disabled defaultValue="fr">
+                    <option value="fr">Français</option>
+                    <option value="en">English</option>
+                  </Select>
+                </div>
               </div>
-              <div className="stg-ctl">
-                <Select id="ws-lang" className="stg-short" disabled defaultValue="fr">
-                  <option value="fr">Français</option>
-                  <option value="en">English</option>
-                </Select>
-              </div>
-            </div>
+            )}
             <div className="stg-row">
               <div className="stg-text" data-gap-exempt="">
                 <label className="stg-lab" htmlFor="ws-tz">

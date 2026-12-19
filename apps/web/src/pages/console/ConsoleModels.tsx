@@ -1,3 +1,4 @@
+import { ONE_LANGUAGE } from '../../lib/uneLangue';
 /**
  * L41 (spec UX l41-console-modeles-ia, docs/tech/ia-fournisseurs.md §4) : onglet Console « Modèles IA ».
  * Étape 2 : en-tête et section Fournisseurs. Les clés passent par l'Edge Function `ai` (actions console_*) :
@@ -53,7 +54,10 @@ export function Models() {
     );
   const none = list.every((p) => p.state === 'missing');
   // Bandeau d'attention : fonctions en repli ou coupées faute de clé (spec UX §1)
-  const attention = (fns ?? []).filter((f) => f.status === 'fallback' || f.status === 'cut');
+  // D23 (r105) : la fonction « Traduction » n'est plus montrée, ni dans le bandeau
+  const attention = (fns ?? []).filter(
+    (f) => (f.status === 'fallback' || f.status === 'cut') && !(ONE_LANGUAGE && f.fn === 'translate'),
+  );
   const names = (xs: FnState[]) =>
     new Intl.ListFormat(intlLocale(i18n.language), { type: 'conjunction' }).format(
       xs.map((f) => t(`console.ai.fn.${f.fn}`)),

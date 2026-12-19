@@ -437,10 +437,29 @@ Deno.test(
 Deno.test('agent : commandes « / » (§4.2) dans les consignes, commande inconnue en mode aide', async () => {
   const { systemPrompt } = await import('./agentPrompt.ts');
   const p = systemPrompt('fr', 'ask');
-  for (const c of ['/quiz', '/voix-off', '/traduire', '/chapitres', '/verifier', '/aide'])
-    assert(p.includes(c), c);
+  for (const c of ['/quiz', '/voix-off', '/chapitres', '/verifier', '/aide']) assert(p.includes(c), c);
   assert(p.includes('Une commande inconnue : réponds comme pour /aide.'));
 });
+
+Deno.test(
+  'agent : D23 (r105) une seule langue, refus poli de toute traduction, outils non déclarés',
+  async () => {
+    const { systemPrompt } = await import('./agentPrompt.ts');
+    const p = systemPrompt('fr', 'ask');
+    assert(!p.includes('/traduire : traduire la démo'), 'plus de commande /traduire');
+    assert(p.includes('« La traduction n’est pas proposée : TutoClick fonctionne en français. »'));
+    const { declaredTools, shipped } = await import('./agent.ts');
+    // Déclarés au modèle = registre prêt et livré dans le navigateur (filtre de runAgent)
+    const names = declaredTools('apply')
+      .filter(shipped)
+      .map((t) => t.name);
+    assert(names.includes('set_texts'), names.join(','));
+    assert(!names.includes('translate_texts') && !names.includes('translate_demo'), names.join(','));
+    const pps = declaredTools('apply').find((t) => t.name === 'set_player_settings');
+    const props = (pps?.input_schema.properties ?? {}) as Record<string, unknown>;
+    assert(pps && !('language' in props) && 'autoplay' in props, 'set_player_settings sans « language »');
+  },
+);
 
 Deno.test('agent : « Mode Plan » (§4.1) dans les consignes, sauf en lecture seule', async () => {
   const { systemPrompt } = await import('./agentPrompt.ts');

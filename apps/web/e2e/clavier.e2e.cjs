@@ -192,45 +192,31 @@ CHECKS.push(async (b, theme) => {
   );
   ok(gen.back, `n° 4 Générer (${theme}) : Échap rend le focus à « Nouvelle démo » (${gen.after})`);
 
-  // Traduire : après « Préparer la traduction », puis Échap rend « Plus d'options »
+  // D23 (r105) : une seule langue. « Traduire la démo… » n'est plus proposé dans « Plus d'options » (vérifié absent,
+  // menu ouvert au clavier) ; Échap ferme le menu et rend le focus à « Plus d'options »
   const tr = await appPage(
     b,
-    {
-      name: 'Traduire',
-      route: `/#/demos/${DEMO}/edit`,
-      seed: (d) => {
-        d.ai = { ...AI };
-        d.aiReply = (task, input) => ({
-          items: input.items.map((i) => ({ id: i.id, text: `EN ${i.text}` })),
-        });
-      },
-    },
+    { name: 'Traduire (absent)', route: `/#/demos/${DEMO}/edit`, seed: (d) => (d.ai = { ...AI }) },
     theme,
     async (p) => {
       const more = p.getByRole('button', { name: 'Plus d’options' });
       await more.focus();
       await p.keyboard.press('Enter');
-      await p.getByRole('menuitem', { name: 'Traduire la démo…' }).focus();
-      await p.keyboard.press('Enter');
-      // Le bouton attend le statut de l'IA (actif seulement une fois chargé), comme un utilisateur clavier
-      const prepare = p.getByRole('button', { name: 'Préparer la traduction', disabled: false });
-      await prepare.waitFor();
-      await prepare.focus();
-      await p.keyboard.press('Enter');
-      await p.getByRole('button', { name: 'Créer la copie' }).waitFor();
-      await p.waitForTimeout(300);
-      const afterAction = await focused(p);
-      const inDialog = await p.evaluate(() => !!document.activeElement?.closest('dialog, [role="dialog"]'));
+      await p.getByRole('menu').waitFor();
+      const items = await p.getByRole('menuitem').allInnerTexts();
       await p.keyboard.press('Escape');
-      await p.waitForTimeout(400);
+      await p.waitForTimeout(300);
       const back = await p.evaluate(
         () => document.activeElement?.getAttribute('aria-label') === 'Plus d’options',
       );
-      return { afterAction, inDialog, back, after: await focused(p) };
+      return { items, back, after: await focused(p) };
     },
   );
-  ok(tr.inDialog, `n° 4 Traduire (${theme}) : après « Préparer », focus dans la fenêtre (${tr.afterAction})`);
-  ok(tr.back, `n° 4 Traduire (${theme}) : Échap rend le focus à « Plus d’options » (${tr.after})`);
+  ok(
+    tr.items.length > 3 && !tr.items.some((x) => /Tradui/.test(x)),
+    `D23 (${theme}) : « Traduire la démo… » absent de « Plus d’options » (${tr.items.join(', ')})`,
+  );
+  ok(tr.back, `D23 (${theme}) : Échap ferme le menu et rend le focus à « Plus d’options » (${tr.after})`);
 
   // r087 : Flou ou masque (panneau) : Échap sort du tracé, puis ferme et rend l'outil du rail
   const blur = await appPage(b, { name: 'Flouter', route: `/#/demos/${DEMO}/edit` }, theme, async (p) => {

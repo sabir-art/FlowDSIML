@@ -558,6 +558,9 @@ jobs:
       - name: Éditeur L48-E (rail d'outils, panneau, flou en modale)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/l48e-editeur.e2e.cjs
+      - name: 'D23 : une seule langue, entrées de traduction et de langue absentes (r105), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/traduire.e2e.cjs && THEME=dark node e2e/traduire.e2e.cjs
       - name: 'Éditeur : menu d’une étape (copier, coller, dupliquer, supprimer, raccourcis)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/etapes-menu.e2e.cjs
