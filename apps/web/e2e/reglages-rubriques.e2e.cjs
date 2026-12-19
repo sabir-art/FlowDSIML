@@ -1,7 +1,7 @@
 /**
  * Test e2e r089 (retours éditeur du 16/12, planche r089-reglages) : Réglages de la démo, une rubrique par bloc.
  * 10 rubriques séparées par un filet pleine largeur (aucun sur la première), même titre partout (13 px, 600, icône
- * languages / proportions sur les deux rubriques ouvertes), rubriques repliées sur 48 px, 10 px sous le titre.
+ * tags / proportions sur les deux rubriques ouvertes, tags depuis r105), rubriques repliées sur 48 px, 10 px sous le titre.
  * Données fictives (faux Supabase). Usage : [THEME=dark] node e2e/reglages-rubriques.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -85,10 +85,10 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     `10 px entre le titre et le premier champ (${JSON.stringify(m.firstGap)})`,
   );
   ok(
-    /languages/.test(m.titles[0]?.icon) &&
+    /tags/.test(m.titles[0]?.icon) &&
       /proportions/.test(m.titles[1]?.icon) &&
       m.titles.every((t) => / 16$/.test(t.icon)),
-    'icônes languages et proportions, 16 px',
+    'icônes tags et proportions, 16 px',
   );
   ok(
     m.folds.length === 8 && m.folds.every((f) => f.h === 48 && f.b === '600 13px'),
