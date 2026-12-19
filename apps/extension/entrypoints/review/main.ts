@@ -34,6 +34,7 @@ import { sendCaptures } from '@/lib/upload';
 import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
 import { strings } from '@/lib/i18n';
+import { errorText } from '@/lib/errorText';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -623,7 +624,11 @@ $('send').addEventListener('click', async () => {
     await showSelf();
     $('error').hidden = false;
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
-    $('error').textContent = target.addTo ? strings.addGone : ((err as Error).message ?? String(err));
+    // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
+    const said = errorText((err as Error).message ?? String(err), 'send');
+    $('error').textContent = target.addTo
+      ? strings.addGone
+      : [said.title, said.text].filter(Boolean).join('. ');
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     $('send-text').textContent = sendLabel(ordered.length);

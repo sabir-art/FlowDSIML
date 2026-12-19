@@ -80,7 +80,7 @@ export const fr = {
   errPageText: 'Ouvrez la page à capturer.',
   errOfflineTitle: 'Vous êtes hors ligne',
   errOfflineText: 'Vérifiez votre connexion.',
-  // Erreurs techniques (Chrome, serveur) dites en mots simples : lib/popupErrors.ts
+  // Erreurs techniques (Chrome, serveur) dites en mots simples : lib/errorText.ts
   errNetworkTitle: 'Connexion impossible',
   errNetworkText: 'Vérifiez votre connexion à Internet, puis réessayez.',
   errSession: 'Votre session a expiré. Reconnectez-vous.',

@@ -77,7 +77,7 @@ import {
 } from '@/lib/permissions';
 import { createSelect, createSwitch, icon, type Option } from './ui';
 import { createModeView } from './vueMode';
-import { popupError, type ErrorMoment } from '@/lib/popupErrors';
+import { errorText, type ErrorMoment } from '@/lib/errorText';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 
 /**
@@ -557,7 +557,7 @@ function problem(p: Problem | null) {
 const BLOCKED = new Set([strings.micBlocked, strings.camBlocked, strings.bothBlocked]);
 /** Erreur technique (Chrome, serveur) : dite en français selon le moment de l'échec, jamais telle quelle (D5). */
 const error = (msg: string | null, moment: ErrorMoment = 'start') =>
-  problem(msg ? { ...popupError(msg, moment), unblock: BLOCKED.has(msg) } : null);
+  problem(msg ? { ...errorText(msg, moment), unblock: BLOCKED.has(msg) } : null);
 /** Page système, hors ligne : la capture ne peut pas démarrer d'ici. */
 async function checkPage(): Promise<boolean> {
   if (!navigator.onLine) {

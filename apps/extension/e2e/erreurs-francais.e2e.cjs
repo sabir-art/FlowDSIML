@@ -1,5 +1,6 @@
 /**
- * Popup : une erreur technique n'est jamais affichée telle quelle (D5, 100 % français), contre le faux Supabase.
+ * Une erreur technique n'est jamais affichée telle quelle (D5, 100 % français), dans le popup et à la
+ * vérification des captures, contre le faux Supabase.
  * Les réponses du serveur sont remplacées par le test (aucune donnée réelle) :
  *  1. connexion refusée (« Invalid login credentials ») : « E-mail ou mot de passe incorrect. » ;
  *  2. adresse non confirmée (« Email not confirmed ») : phrase française ;
@@ -7,7 +8,9 @@
  *  4. réseau coupé à la connexion : « Connexion impossible », phrase française ;
  *  5. démarrage refusé par Chrome (message « activeTab » en anglais) : bandeau « Cette page ne peut pas être
  *     capturée », role=alert ;
- *  6. dernière erreur du service en anglais, lue à l'ouverture du popup : phrase française.
+ *  6. dernière erreur du service en anglais, lue à l'ouverture du popup : phrase française ;
+ *  7. vérification des captures : le serveur refuse l'envoi (message en anglais) : « L'envoi a échoué.
+ *     Réessayez. », role=alert, « Flouter et envoyer » redevient disponible, les captures restent.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -149,5 +152,65 @@ const ENGLISH =
       !ENGLISH.test(b.text),
     `dernière erreur du service en anglais : phrase française (état : ${st.lastError} ; bandeau : ${JSON.stringify(b)})`,
   );
+
+  // 7. Vérification des captures : le serveur refuse l'envoi avec un message en anglais
+  await sw.evaluate(() => chrome.storage.session.remove('fd.recording'));
+  const tabId = await popup.evaluate(
+    async () => (await chrome.tabs.query({ url: 'http://localhost:54400/*' }))[0].id,
+  );
+  await popup.evaluate(
+    (tabId) =>
+      chrome.runtime.sendMessage({
+        type: 'fd:start',
+        workspaceId: '11111111-1111-1111-1111-111111111111',
+        title: 'Erreurs',
+        tabId,
+      }),
+    tabId,
+  );
+  await page.bringToFront();
+  await page.waitForSelector('[data-fd-ui]');
+  await page.waitForTimeout(800);
+  await page.click('#go');
+  await page.waitForTimeout(2500);
+  const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'));
+  await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+  const review = await reviewP;
+  await review.waitForSelector('#send:not([disabled])', { timeout: 30000 });
+  await review.route('**/rest/v1/**', (r) =>
+    r.request().method() === 'GET'
+      ? r.fallback()
+      : r.fulfill({
+          status: 403,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            code: '42501',
+            message: 'new row violates row-level security policy for table "demos"',
+          }),
+        }),
+  );
+  await review.route('**/storage/v1/**', (r) =>
+    r.fulfill({
+      status: 403,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        statusCode: '403',
+        error: 'Unauthorized',
+        message: 'new row violates row-level security policy',
+      }),
+    }),
+  );
+  await review.click('#send');
+  await review.waitForSelector('#error:not([hidden])', { timeout: 30000 });
+  const said = (await review.locator('#error').innerText()).trim();
+  ok(
+    said === 'L’envoi a échoué. Réessayez.' &&
+      !ENGLISH.test(said) &&
+      !/row-level|policy/i.test(said) &&
+      (await review.locator('#error').getAttribute('role')) === 'alert' &&
+      (await review.locator('#send').isEnabled()),
+    `vérification des captures, envoi refusé : phrase française, bouton de nouveau disponible (${said})`,
+  );
+  if (SHOTS) await review.screenshot({ path: `${SHOTS}/erreur-envoi.png` });
   await ctx.close();
 })();

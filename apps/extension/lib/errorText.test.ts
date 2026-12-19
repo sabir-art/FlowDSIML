@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { errorText } from './errorText';
+import { strings } from './i18n';
+
+/** Un texte affiché ne garde aucun mot technique anglais. */
+const french = (t: string) => !/\b(the|not|cannot|failed|error|invalid|extension has|permission)\b/i.test(t);
+
+describe('errorText (D5 : jamais un message technique tel quel)', () => {
+  it('reconnaît les erreurs de connexion du serveur', () => {
+    expect(errorText('Invalid login credentials', 'login').text).toBe(strings.badCredentials);
+    expect(errorText('Email not confirmed', 'login').text).toBe(strings.errEmailUnconfirmed);
+    expect(errorText('Request rate limit reached', 'login').text).toBe(strings.errTooMany);
+  });
+
+  it('réseau coupé : titre et phrase', () => {
+    const e = errorText('TypeError: Failed to fetch', 'load');
+    expect(e).toEqual({ title: strings.errNetworkTitle, text: strings.errNetworkText });
+  });
+
+  it('session expirée, y compris le message du service', () => {
+    expect(errorText('Non connecté', 'start').text).toBe(strings.errSession);
+    expect(errorText('JWT expired', 'capture').text).toBe(strings.errSession);
+    expect(errorText('Invalid Refresh Token: Refresh Token Not Found', 'load').text).toBe(strings.errSession);
+  });
+
+  it('page que Chrome refuse : même bandeau que « page impossible à capturer »', () => {
+    const e = errorText(
+      'Extension has not been invoked for the current page (see activeTab permission). Chrome pages cannot be captured.',
+      'start',
+    );
+    expect(e).toEqual({ title: strings.errPageTitle, text: strings.errPageText, retry: true });
+    expect(errorText('Cannot access a chrome:// URL', 'start').title).toBe(strings.errPageTitle);
+    expect(errorText('No tab with id: 12.', 'capture').title).toBe(strings.errPageTitle);
+  });
+
+  it('garde les messages de l’extension, déjà en français', () => {
+    expect(errorText(strings.micBlocked, 'start').text).toBe(strings.micBlocked);
+    expect(errorText('Format mobile : pas encore disponible dans cette version.', 'start').text).toBe(
+      'Format mobile : pas encore disponible dans cette version.',
+    );
+  });
+
+  it('message inconnu : une phrase française selon le moment, jamais le texte brut', () => {
+    const raw = 'Unexpected token < in JSON at position 0';
+    expect(errorText(raw, 'login').text).toBe(strings.errLogin);
+    expect(errorText(raw, 'load').text).toBe(strings.errLoad);
+    expect(errorText(raw, 'start').text).toBe(strings.errStart);
+    expect(errorText(raw, 'capture').text).toBe(strings.errCapture);
+    expect(errorText('new row violates row-level security policy', 'send').text).toBe(strings.vrError);
+    for (const m of ['login', 'load', 'start', 'capture', 'send'] as const) {
+      const e = errorText(raw, m);
+      expect(french(`${e.title ?? ''} ${e.text}`)).toBe(true);
+    }
+  });
+});
