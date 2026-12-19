@@ -221,6 +221,8 @@ export const colors = {
     'ai-hello-3': '#E0218A',
     // r086 (retours éditeur du 16/12) : fond du panneau Assistant ; en clair, la surface
     'assistant-bg': ardoise[0],
+    // r101 (retours du 19/12) : rubrique ouverte des Réglages de la démo, plus marquée que le panneau
+    'section-open': '#F1F4F8',
   },
   dark: {
     bg: ardoise[950],
@@ -303,6 +305,8 @@ export const colors = {
     'ai-hello-3': '#FF8FC4',
     // r086 : noir de la maquette validée de l'Assistant (agent-01-hd, --surface en sombre)
     'assistant-bg': '#090A0F',
+    // r101 : plus foncé que le panneau (surface #15191F)
+    'section-open': '#0F1216',
   },
 } as const;
 

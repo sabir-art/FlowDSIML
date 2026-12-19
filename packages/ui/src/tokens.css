@@ -312,6 +312,7 @@
   --fd-color-ai-hello-2: #7b3dff;
   --fd-color-ai-hello-3: #e0218a;
   --fd-color-assistant-bg: #ffffff;
+  --fd-color-section-open: #f1f4f8;
   --fd-type-captures-bg: #fbf0f5;
   --fd-type-captures-fg: #85164b;
   --fd-type-captures-border: #f3d3e2;
@@ -411,6 +412,7 @@
   --fd-color-ai-hello-2: #b79bff;
   --fd-color-ai-hello-3: #ff8fc4;
   --fd-color-assistant-bg: #090a0f;
+  --fd-color-section-open: #0f1216;
   --fd-type-captures-bg: #2a0c1a;
   --fd-type-captures-fg: #cf86a9;
   --fd-type-captures-border: #480f2a;
@@ -510,6 +512,7 @@
     --fd-color-ai-hello-2: #b79bff;
     --fd-color-ai-hello-3: #ff8fc4;
     --fd-color-assistant-bg: #090a0f;
+    --fd-color-section-open: #0f1216;
     --fd-type-captures-bg: #2a0c1a;
     --fd-type-captures-fg: #cf86a9;
     --fd-type-captures-border: #480f2a;
@@ -703,6 +706,7 @@
   --fd-color-ai-hello-2: #7b3dff;
   --fd-color-ai-hello-3: #e0218a;
   --fd-color-assistant-bg: #ffffff;
+  --fd-color-section-open: #f1f4f8;
   --fd-type-captures-bg: #fbf0f5;
   --fd-type-captures-fg: #85164b;
   --fd-type-captures-border: #f3d3e2;

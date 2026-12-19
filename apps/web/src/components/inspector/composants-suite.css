@@ -293,3 +293,8 @@
 :root .mk .ed-tool .st-panel .insp-fold__sum {
   font-size: 12.5px;
 }
+/* r101 (retours du 19/12) : rubrique ouverte (en-tête et contenu) sur un fond plus marqué ; les filets restent,
+   les champs gardent leur fond pour ressortir, une rubrique fermée garde le fond du panneau */
+:root .mk .ed-tool .st-panel > .insp-fold-sec:has(> .insp-fold[aria-expanded='true']) {
+  background: var(--fd-color-section-open);
+}
