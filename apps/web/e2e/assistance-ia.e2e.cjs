@@ -114,7 +114,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await page.locator('.ai-features').getByText(/Tradu/).count()) === 0,
     '9 fonctions cochables (dont voix et sous-titres), plus de « Traduire » (D23)',
   );
-  ok((await page.locator('.ai-features .is-soon').count()) === 1, 'Images générées en Bientôt');
+  ok(
+    (await page.locator('.ai-features .is-soon').count()) === 0 &&
+      (await page.locator('.ai-features').getByText('Bientôt').count()) === 0,
+    '« Images générées » cachée (r113)',
+  );
   await page.getByLabel('Graphique').uncheck();
   await page.waitForTimeout(300);
   ok(state.ai.features.chart === false, 'Fonction décochée enregistrée');

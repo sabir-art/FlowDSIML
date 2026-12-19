@@ -277,8 +277,9 @@ const fixture = (center = {}) => ({
     'bouton enregistré',
   );
   ok(
-    (await a.getByText('Formulaire de lead à la place du lien').count()) === 1,
-    'formulaire de lead : « Bientôt »',
+    (await a.getByText('Formulaire de lead à la place du lien').count()) === 0 &&
+      (await a.getByText('Bientôt').count()) === 0,
+    'formulaire de lead : caché (r113)',
   );
   if (SHOTS) await a.screenshot({ path: `${SHOTS}/l20-03-reglages${sfx}.png`, fullPage: true });
   ok(errors.length === 0, `aucune erreur (${errors.join(' | ')})`);

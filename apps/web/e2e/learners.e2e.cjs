@@ -114,8 +114,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   );
   ok(
     /pas de valeur par personne/.test(await perPerson.innerText()) &&
-      /Bientôt/.test(await perPerson.innerText()),
-    'L46-bis : raison et « Bientôt »',
+      !/Bientôt/.test(await perPerson.innerText()),
+    'L46-bis : raison donnée, sans « Bientôt » (r113)',
   );
   await page.keyboard.type('espace');
   await page.keyboard.press('Enter');

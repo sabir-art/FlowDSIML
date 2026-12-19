@@ -466,10 +466,8 @@ const live = (n) => ({
   await page.getByRole('button', { name: 'Ajouter une condition' }).click();
   ok((await page.locator('fieldset.cond').count()) === 2, 'constructeur prérempli + une condition');
   ok(
-    (await optionsOf(page.getByLabel('Critère de la condition 2'), { disabled: true })).some((x) =>
-      /Ville · Bientôt/.test(x),
-    ),
-    'critères à venir : affichés désactivés avec « Bientôt »',
+    (await optionsOf(page.getByLabel('Critère de la condition 2'), { disabled: true })).length === 0,
+    'critères à venir : cachés (r113), aucun critère désactivé',
   );
   await pick(page.getByLabel('Critère de la condition 2'), 'completed');
   await pick(page.getByLabel('Valeur de la condition 2'), 'false');
@@ -569,7 +567,7 @@ const live = (n) => ({
   await pick(dlg.getByLabel('Quand'), 'completion_below');
   ok((await dlg.getByLabel('Seuil (%)').count()) === 1, 'seuil en % pour la complétion');
   ok((await dlg.getByText('hooks.acme.example').count()) === 1, 'webhook abonné : domaine affiché');
-  ok(await dlg.getByRole('checkbox', { name: /E-mail/ }).isDisabled(), 'e-mail « Bientôt »');
+  ok((await dlg.getByRole('checkbox', { name: /E-mail/ }).count()) === 0, 'e-mail absent (r113)');
   // ALERT-01 §7 : Slack grisé avec « Configurer » tant que l'espace n'a pas enregistré son webhook
   ok(
     (await dlg.getByRole('checkbox', { name: /Slack/ }).isDisabled()) &&
@@ -578,9 +576,8 @@ const live = (n) => ({
     'Slack non connecté : case grisée, lien « Configurer dans Intégrations »',
   );
   ok(
-    (await dlg.locator('.is-soon .badge').count()) === 0 &&
-      (await dlg.locator('.is-soon .soon-text').count()) === 1,
-    '§17.4 : « Bientôt » (e-mail) en texte gris, sans pastille',
+    (await dlg.locator('.is-soon').count()) === 0 && (await dlg.getByText('Bientôt').count()) === 0,
+    'r113 : aucun « Bientôt » dans les canaux',
   );
   await pick(dlg.getByLabel('Démo'), DEMO);
   await dlg.getByRole('checkbox', { name: /Webhook/ }).check();
@@ -789,15 +786,15 @@ const live = (n) => ({
     await page.waitForTimeout(600);
     ok((await page.locator('.l19-saved li, .l19-saved tr').count()) >= 3, 'L19-04 : 3 segments enregistrés');
     await shot('l19-04-segments');
-    // L19-04 (reprise UX) : sélecteur de critère ouvert, critères à venir désactivés avec « Bientôt ».
+    // L19-04 : sélecteur de critère ouvert ; les critères à venir sont cachés (r113).
     // Le critère est un Select maison (COMP-01) : sa liste s'ouvre vraiment pour la capture.
     await page.getByRole('button', { name: 'Ajouter un filtre' }).click();
     const fdc = page.getByRole('dialog', { name: 'Ajouter un filtre' });
     const crit = fdc.getByLabel('Critère de la condition 1');
     ok(
-      (await optionsOf(crit, { disabled: true })).length > 0 &&
-        (await optionsOf(crit, { disabled: true })).every((x) => /Bientôt/.test(x)),
-      'L19-04 : critères indisponibles désactivés, badge « Bientôt »',
+      (await optionsOf(crit, { disabled: true })).length === 0 &&
+        (await optionsOf(crit)).every((x) => !/Bientôt/.test(x)),
+      'L19-04 : aucun critère désactivé ni « Bientôt » (r113)',
     );
     {
       await crit.click();

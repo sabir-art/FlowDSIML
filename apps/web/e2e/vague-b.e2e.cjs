@@ -41,49 +41,24 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.goto(`${APP}/#/settings/ai`);
   await page.getByRole('heading', { level: 1, name: 'Assistance IA' }).waitFor();
   await noV2('Assistance IA');
-  // L48-F : lignes « Bientôt » de la liste des intégrations
+  // L48-F, r113 : les intégrations « Bientôt » (enrichissement, e-mailing…) ne sont plus listées
   await page.goto(`${APP}/#/settings/integrations`);
   await page.locator('.int-list').first().waitFor();
-  const enrich = page.locator('.int-list > li', { hasText: 'Enrichissement des visiteurs' });
   ok(
-    (await enrich.count()) === 1 && /Bientôt/.test(await enrich.locator('.int-soon').innerText()),
-    'Intégrations : enrichissement des visiteurs « Bientôt »',
-  );
-  // Intégrations : ligne e-mailing avec l'alternative
-  const mail = page.locator('.int-list > li', { hasText: 'Outils d' });
-  ok(
-    (await mail.count()) === 1 && (await mail.innerText()).includes('En attendant, un webhook'),
-    'Intégrations : ligne e-mailing « En attendant, un webhook… »',
+    (await page.locator('.int-list > li', { hasText: 'Enrichissement des visiteurs' }).count()) === 0 &&
+      (await page.locator('.int-list > li', { hasText: 'Outils d' }).count()) === 0 &&
+      (await page.getByText('Bientôt').count()) === 0,
+    'Intégrations : enrichissement et e-mailing absents, aucun « Bientôt » (r113)',
   );
   if (SHOTS) await page.locator('.int').screenshot({ path: `${SHOTS}/vb-02-integrations${sfx}.png` });
-  await mail.getByRole('link', { name: 'Utiliser un webhook' }).click();
-  await page.waitForURL(/settings\/integrations\/webhooks/);
-  ok(true, 'lien vers les webhooks');
-  await page.goBack();
 
   // ===== VB-03 : Sécurité =====
   await page.getByRole('link', { name: 'Sécurité' }).click();
   await page.getByRole('heading', { level: 1, name: 'Sécurité' }).waitFor();
-  ok((await page.getByRole('heading', { name: 'Connexion unique (SSO / SAML)' }).count()) === 1, 'carte SSO');
   ok(
-    await page.getByLabel('URL des métadonnées du fournisseur').isDisabled(),
-    'champ des métadonnées désactivé',
-  );
-  ok(
-    await page.getByLabel('URL des métadonnées du fournisseur').evaluate(
-      // FIELD-01 (gabarit du lot 1) : fond « surface-sunken », bordure neutre, curseur interdit
-      (el) =>
-        getComputedStyle(el).backgroundColor === 'rgb(246, 248, 250)' &&
-        getComputedStyle(el).cursor === 'not-allowed',
-    ),
-    'champ des métadonnées : aspect désactivé',
-  );
-  // Maquette lot1-parametres/securite : l'alternative est l'aide du champ, sans encadré ni lien
-  ok(
-    /En attendant\s?: lien d’invitation et domaines autorisés/.test(
-      await page.locator('#soon-sso-help').innerText(),
-    ),
-    'aide du champ : « En attendant : lien d’invitation et domaines autorisés »',
+    (await page.getByRole('heading', { name: 'Connexion unique (SSO / SAML)' }).count()) === 0 &&
+      (await page.getByText('Bientôt').count()) === 0,
+    'Sécurité : carte SSO cachée tant qu’elle n’est pas disponible (r113)',
   );
   await noV2('Sécurité');
   await full('vb-03-securite');
