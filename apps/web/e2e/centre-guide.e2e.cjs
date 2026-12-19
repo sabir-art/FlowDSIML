@@ -108,6 +108,29 @@ function measure() {
     return { p, ctx, s };
   };
 
+  // ===== r112 à 390 px : la raison du bouton grisé passe sous le titre (barre sur deux lignes) =====
+  for (const theme of ['light', 'dark']) {
+    const { p, ctx } = await open('empty', { width: 390, theme });
+    const r = await p.evaluate(() => {
+      const under = document.querySelector('.cfg-pub-why--under');
+      const title = document.querySelector('.fd-page-header__title');
+      const vis = (e) => !!e && e.getClientRects().length > 0;
+      return {
+        text: under?.textContent,
+        shown: vis(under),
+        side: vis(document.querySelector('#cfg-pub-why')),
+        below: vis(under) && under.getBoundingClientRect().top >= title.getBoundingClientRect().bottom - 1,
+        scroll: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      };
+    });
+    ok(
+      r.text === 'Créez une formation pour publier' && r.shown && !r.side && r.below && r.scroll,
+      `r112 390 ${theme} : la raison passe sous le titre, sans défilement horizontal (${JSON.stringify(r)})`,
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `r112-390-${theme}.png`) });
+    await ctx.close();
+  }
+
   // ===== Vide : étape 1 à faire, « Créer une formation » ouvre la fenêtre en création =====
   for (const width of [1024, 1280, 1440]) {
     const { p, ctx } = await open('empty', { width });
@@ -139,8 +162,31 @@ function measure() {
     ok((await p.locator('.warn14').count()) === 0, `${width} vide : pas d'avertissement en double`);
     ok(
       (await p.getByRole('button', { name: 'Publier le centre' }).getAttribute('aria-describedby')) ===
-        'cfg-why' && (await p.locator('#cfg-why.cfg-guide__step.is-now').count()) === 1,
-      `${width} vide : « Publier le centre » inactif décrit par l'étape à faire`,
+        'cfg-pub-why cfg-why' && (await p.locator('#cfg-why.cfg-guide__step.is-now').count()) === 1,
+      `${width} vide : « Publier le centre » inactif décrit par sa raison et par l'étape à faire`,
+    );
+    // r112 : le bouton grisé dit pourquoi, à gauche du bouton (barre large) ou sous le titre (barre étroite)
+    const why = await p.evaluate(() => {
+      const vis = (e) => !!e && e.getClientRects().length > 0;
+      const side = document.querySelector('#cfg-pub-why');
+      const under = document.querySelector('.cfg-pub-why--under');
+      const btn = [...document.querySelectorAll('.fd-page-header button')].find((b) =>
+        /Publier le centre/.test(b.textContent),
+      );
+      const shown = vis(side) ? side : vis(under) ? under : null;
+      return {
+        text: (shown || side)?.textContent,
+        where: vis(side) ? 'gauche' : vis(under) ? 'dessous' : 'aucun',
+        left:
+          vis(side) && btn ? side.getBoundingClientRect().right <= btn.getBoundingClientRect().left : null,
+        size: shown ? getComputedStyle(shown).fontSize : null,
+      };
+    });
+    ok(
+      why.text === 'Créez une formation pour publier' &&
+        why.size === '12px' &&
+        (width >= 1024 ? why.where === 'gauche' && why.left : why.where !== 'aucun'),
+      `r112 ${width} : « Publier le centre » grisé dit pourquoi (${JSON.stringify(why)})`,
     );
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `guide-vide-${width}.png`) });
     if (width === 1440) {
