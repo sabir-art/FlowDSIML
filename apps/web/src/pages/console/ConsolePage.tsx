@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { NavThemeSwitch } from '../../components/QuickTheme';
 import { BackButton } from '@flowdsiml/ui';
 import { HelpButton } from '../../help/HelpButton';
 import { consoleLogEvent, consoleOverview } from './api';
@@ -132,6 +133,10 @@ function ConsoleFrame() {
         </div>
         <div className="console-top__c">{nav}</div>
         <div className="console-top__r">
+          {/* r102 : même interrupteur « Thème sombre » que l'app (même choix enregistré), à droite de la barre */}
+          <span className="console-theme">
+            <NavThemeSwitch rail={false} />
+          </span>
           <HelpButton className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm" />
         </div>
       </header>

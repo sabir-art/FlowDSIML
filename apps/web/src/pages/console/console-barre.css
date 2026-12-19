@@ -181,3 +181,35 @@
 .mk.console .console-top .fd-back:hover {
   color: var(--fd-color-text);
 }
+
+/* r102 : interrupteur « Thème sombre » de l'app, dans la barre (la console n'a pas de barre latérale) :
+   libellé 13 px atténué puis la piste, 32 px de haut ; sous 1 024 px, la piste seule (libellé lu par l'infobulle) */
+.console-theme {
+  display: contents;
+}
+.console-theme > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--fd-radius-control-sm);
+  font: 500 13px var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.console-theme > label > svg {
+  display: none;
+}
+.console-theme > label:hover {
+  background: var(--fd-color-surface-hover);
+}
+@media (max-width: 1023px) {
+  .console-theme .fd-nav__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
