@@ -3460,3 +3460,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   sans traduction en sections.
 - e2e hors workflow : 13 fichiers parlant de « Bientôt » ne tournaient dans aucun workflow. Mis à jour pour r113
   et branchés dans `ci.yml` (parts 1 à 7).
+- r116 (écart accepté par le chef le 19/12) : le nom lu de la pastille est « Prise en main 2/6, 2 étapes sur 6 »
+  et non « Prise en main, 2 étapes sur 6 ». Le texte visible « 2/6 » doit rester dans le nom (WCAG 2.5.3, règle
+  axe `label-content-name-mismatch`).
