@@ -210,13 +210,14 @@ export function OnboardingButton({
       className={`fd-btn onb-btn${open ? ' is-open' : ''}${p.complete ? ' is-done' : ''}`}
       aria-expanded={open}
       aria-controls={open ? 'onb-panel' : undefined}
+      aria-label={t('onb.buttonAria', { count: p.n, total: p.total })}
       onClick={onToggle}
     >
       <Ring n={p.n} total={p.total} />
-      <span className="onb-btn__t">{t('onb.button')}</span>
-      {/* Le nom accessible reprend le texte visible (« Prise en main 3/7 »), suivi de sa lecture en clair */}
+      <span className="onb-btn__t">{t('onb.button')}</span>{' '}
+      {/* r116 : « 2/6 » reste visible à côté de l'anneau ; nom lu « Prise en main 2/6, 2 étapes sur 6 » (aria-label,
+          le texte visible reste dans le nom : WCAG 2.5.3) */}
       <span className="onb-btn__n">{`${p.n}/${p.total}`}</span>
-      <span className="sr-only">{t('onb.buttonHint', { count: p.n, total: p.total })}</span>
     </button>
   );
 }

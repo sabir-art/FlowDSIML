@@ -271,9 +271,9 @@ button.onb-row:focus-visible {
   border-left: 0;
   box-shadow: var(--fd-shadow-lg);
 }
+/* r116 : sous 1 024 px, le libellé se lit sans s'afficher ; « 2/6 » reste visible à côté de l'anneau */
 @media (max-width: 1023px) {
-  .onb-btn__t,
-  .onb-btn__n {
+  .onb-btn__t {
     position: absolute;
     width: 1px;
     height: 1px;
