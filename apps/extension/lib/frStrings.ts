@@ -397,6 +397,9 @@ export const fr = {
   barPausedNote: 'Vos clics ne sont pas capturés',
   // Fenêtre de moins de 650 px : version courte, écrite en entier (jamais de phrase d'état coupée)
   barPausedShort: 'Clics non capturés',
+  // Vidéo : ce que la pause change (recette UX), même repli que les autres modes
+  barPausedVideo: 'L’écran et le son ne sont pas enregistrés',
+  barPausedVideoShort: 'Rien n’est enregistré',
   // Nom accessible de la barre : le mode y reste quand son nom est masqué à l'écran (barre repliée)
   barLabelClicks: 'Capture d’écrans en cours',
   barLabelSandbox: 'Sandbox en cours',
@@ -501,6 +504,7 @@ export const fr = {
   offSpace: 'Désactivé par l’espace',
   offDomain: 'Non autorisé sur {{domain}}',
   noticeOk: 'Compris',
+  noticeStart: 'J’ai compris, démarrer la capture',
   noticeTitle: 'Avant votre première capture HTML',
   htmlNotice:
     'Capturez uniquement des logiciels que vous êtes autorisé à reproduire. Certaines structures interdisent la copie HTML de leurs écrans\u202f: utilisez alors des captures d’écran.',

@@ -6,7 +6,8 @@
  *  - aucun contrôle visible ne dépasse de la barre ;
  *  - deux contrôles visibles ne se chevauchent jamais ;
  *  - en pause, la phrase d'état n'est jamais coupée : « Vos clics ne sont pas capturés », ou « Clics non
- *    capturés » quand la barre est repliée (fit-1), ou masquée (fit-2) ;
+ *    capturés » quand la barre est repliée (fit-1), ou masquée (fit-2) ; en vidéo, « L'écran et le son ne
+ *    sont pas enregistrés », ou « Rien n'est enregistré » ;
  *  - le nom accessible de la barre garde le mode (« Sandbox en cours »…), même quand son nom n'est plus affiché ;
  *  - « Terminer » et Pause restent visibles ; « Ajouter cette page » aussi en HTML et en Sandbox, à partir de
  *    600 px (en dessous, la barre ne garde que le point, « Autres pages », Pause et Terminer : pages liées B).
@@ -176,6 +177,11 @@ const measure = (page, must) =>
     }
     // HTML et Sandbox : la première page se copie, puis la bulle « Prête » laisse la barre au repos
     await page.waitForTimeout(c.kind ? 5000 : 1200);
+    // Phrase de pause du mode : la vidéo dit ce que la pause change (recette UX du lot 7)
+    const [LONG, SHORT] =
+      c.key === 'video'
+        ? ['L’écran et le son ne sont pas enregistrés', 'Rien n’est enregistré']
+        : ['Vos clics ne sont pas capturés', 'Clics non capturés'];
     for (const state of ['repos', 'pause']) {
       if (state === 'pause') {
         await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:pause' }));
@@ -212,15 +218,15 @@ const measure = (page, must) =>
           // Phrase de pause : entière, ou courte, ou masquée, jamais coupée ; courte seulement si la barre est repliée
           if (state === 'pause' && m.pause)
             ok(
-              ['Vos clics ne sont pas capturés', 'Clics non capturés'].includes(m.pause.text) &&
+              [LONG, SHORT].includes(m.pause.text) &&
                 !m.pause.cut &&
-                (m.pause.text === 'Clics non capturés') === (m.fit === 'fit-1'),
+                (m.pause.text === SHORT) === (m.fit === 'fit-1'),
               `${c.key} · pause · ${w} px${tag} : phrase d’état entière, ou courte si la barre est repliée (${JSON.stringify(m.pause)}, ${m.fit || 'complète'})`,
             );
-          if (state === 'pause' && w >= 900 && font === 'normale' && c.key !== 'video')
+          if (state === 'pause' && w >= 900 && font === 'normale')
             ok(
-              m.pause?.text === 'Vos clics ne sont pas capturés',
-              `${c.key} · pause · ${w} px : phrase entière en fenêtre large`,
+              m.pause?.text === LONG,
+              `${c.key} · pause · ${w} px : phrase entière en fenêtre large, « ${LONG} »`,
             );
           // Le mode reste dans le nom accessible de la barre, et à l'écran tant que la barre n'est pas repliée à fond
           ok(
