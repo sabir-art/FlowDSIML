@@ -176,7 +176,7 @@
     "googleConsent": "En continuant avec Google, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>."
   },
   "onboarding": {
-    "extSoonLine": "L’extension de capture arrive bientôt.",
+    "extSoonLine": "Votre administrateur vous donnera le lien d’installation.",
     "continueNoImport": "Continuer sans importer",
     "startTitle": "Créez votre première démo",
     "startSub": "Trois façons de commencer, sans extension.",
@@ -6853,21 +6853,13 @@
     "install": "Installer l’extension",
     "seenOn": "L’extension a été détectée sur votre compte le {{date}}.",
     "capture": "Lancer une capture",
-    "soonTitle": "Extension TutoClick",
-    "soonBody": "L’extension créera une démo à partir de vos clics dans votre logiciel : chaque clic deviendra une étape.",
-    "soon": "Bientôt disponible",
-    "browsers": "Chrome et Edge",
-    "heroTitle": "Capturez votre logiciel en quelques clics",
-    "b1": "Chaque clic devient une étape, avec sa capture et sa bulle.",
-    "b2": "Les données personnelles repérées sont masquées avant l’envoi.",
-    "b3": "Captures d’écran, pages HTML ou vidéo de l’écran.",
-    "installStore": "Installer depuis le Chrome Web Store",
+    "b1": "Captures d’écran : chaque clic devient une étape, avec sa bulle.",
+    "b2": "Page HTML : la page est enregistrée telle quelle, on peut cliquer dedans.",
+    "b3": "Vidéo : elle filme l’écran, avec votre voix si vous le souhaitez.",
     "newTab": "(nouvel onglet)",
-    "already": "Déjà installée ? Rechargez cette page pour la relier à l’espace.",
     "illStatus": "Capture en cours · 4 étapes",
     "readyHeading": "L’extension est prête",
-    "readyBody": "Installée dans ce navigateur et reliée à l’espace {{space}}.",
-    "captureDemo": "Capturer une démo",
+    "captureDemo": "Démarrer une capture",
     "version": "Version",
     "versionLegacy": "{{version}} ou antérieure",
     "upToDate": "à jour",
@@ -6888,7 +6880,11 @@
       "dismissed": "Suggestion masquée. L’extension reste dans « Extension ».",
       "railTip": "Installer l’extension",
       "tip": "Chaque clic dans votre logiciel devient une étape de démo."
-    }
+    },
+    "stateMissing": "Pas encore installée sur ce navigateur",
+    "stateInstalled": "Installée sur ce navigateur · version {{version}}",
+    "whatTitle": "Ce qu’elle fait",
+    "noLink": "Votre administrateur vous donnera le lien d’installation."
   },
   "folders": {
     "collapseColumn": "Replier les dossiers",

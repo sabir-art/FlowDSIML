@@ -13,25 +13,29 @@ import {
 } from 'lucide-react';
 import { AppPage } from '../../components/AppPage';
 import { useAuth } from '../../auth/AuthProvider';
-import { useWorkspace } from '../../workspace/WorkspaceProvider';
-import { demoTitle } from './api';
+import { demoTitle, extensionDeclared } from './api';
+import { pingExtension } from '../../lib/extensionLink';
+import { useHelp } from '../../help/HelpProvider';
 import { EXTENSION_LATEST, EXTENSION_URL } from '../../lib/env';
 import { formatRelativeShort } from '../../lib/format';
 import { versionState } from './extension';
 import './extension.css';
 
 /**
- * Retours du 24/11 (2e série) §7 : page Extension.
- *  - absente et publiée sur le Store : bloc d'accueil (bénéfices, « Installer depuis le Chrome Web Store ») ;
- *  - absente et pas encore publiée : « Bientôt disponible », une phrase ;
- *  - présente (elle s'est déclarée pour ce compte) : « L'extension est prête », « Capturer une démo »,
- *    trois faits (version, dernière capture, raccourcis) et « Bien capturer ».
+ * Retours du 24/11 (2e série) §7, puis r110 et r122 (19/12) : la page dit l'état de l'extension, au présent, avec la
+ * même détection et les mêmes textes que l'étape 4 du premier lancement.
+ *  - détection : l'extension répond sur ce navigateur (fd:ping), ou s'est déclarée pour le compte ; relue toutes les
+ *    2 s tant qu'elle n'est pas là, comme au premier lancement ;
+ *  - absente : « Pas encore installée sur ce navigateur », « Installer l'extension » (lien de la boutique pris dans la
+ *    configuration) ou, sans lien, « Votre administrateur vous donnera le lien d'installation. » ; plus de « Bientôt » ;
+ *  - présente : « Installée sur ce navigateur · version … », « Démarrer une capture », puis l'aide.
  */
 export function ExtensionPage() {
   const { t } = useTranslation();
-  const { profile } = useAuth();
-  const { current } = useWorkspace();
-  const seen = profile?.extension_seen_at ?? null;
+  const { profile, user } = useAuth();
+  const [seen, setSeen] = useState(!!profile?.extension_seen_at);
+  const [declared, setDeclared] = useState<string | null>(profile?.extension_version ?? null);
+  const [here, setHere] = useState<string | null>(null);
   const lastDemoId = profile?.extension_last_demo ?? null;
   const [lastTitle, setLastTitle] = useState<string | null>(null);
   useEffect(() => {
@@ -42,25 +46,37 @@ export function ExtensionPage() {
       live = false;
     };
   }, [lastDemoId]);
+  // Détection : l'extension de ce navigateur, sinon sa déclaration pour le compte (relue toutes les 2 s)
+  useEffect(() => {
+    let live = true;
+    const look = () => {
+      void pingExtension().then((r) => live && r && setHere(r.version));
+      if (user && !seen)
+        void extensionDeclared(user.id).then(({ data }) => {
+          if (!live || !data?.extension_seen_at) return;
+          setDeclared(data.extension_version ?? null);
+          setSeen(true);
+        });
+    };
+    look();
+    if (here) return;
+    const id = window.setInterval(look, 2000);
+    return () => {
+      live = false;
+      window.clearInterval(id);
+    };
+  }, [user, seen, here]);
 
   return (
     <AppPage title={t('nav.extension')} className="mk xt">
-      {seen ? (
+      {here || seen ? (
         <Ready
-          space={current?.name ?? ''}
-          version={profile?.extension_version}
+          version={here ?? declared}
           lastAt={profile?.extension_last_capture_at ?? null}
           lastTitle={lastTitle}
         />
-      ) : EXTENSION_URL ? (
-        <Welcome />
       ) : (
-        <section className="xt-card xt-soon" aria-labelledby="xt-soon-t">
-          <h2 id="xt-soon-t">
-            {t('extension.soonTitle')} <span className="fd-badge">{t('extension.soon')}</span>
-          </h2>
-          <p>{t('extension.soonBody')}</p>
-        </section>
+        <Welcome />
       )}
     </AppPage>
   );
@@ -73,9 +89,14 @@ function Welcome() {
       <div className="xt-hero__txt">
         <span className="xt-chip">
           <Puzzle aria-hidden="true" />
-          {t('extension.browsers')}
+          {t('onboarding.browsersShort')}
         </span>
-        <h2 id="xt-hero-t">{t('extension.heroTitle')}</h2>
+        <h2 id="xt-hero-t">{t('onboarding.extTitle')}</h2>
+        <p className="xt-sub">{t('onboarding.extSubtitle')}</p>
+        <p className="xt-state" role="status">
+          {t('extension.stateMissing')}
+        </p>
+        <h3 className="xt-what">{t('extension.whatTitle')}</h3>
         <ul className="xt-benefits">
           {(['b1', 'b2', 'b3'] as const).map((k) => (
             <li key={k}>
@@ -84,19 +105,25 @@ function Welcome() {
             </li>
           ))}
         </ul>
-        <div className="xt-hero__act">
-          <a
-            className="fd-btn fd-btn--primary"
-            href={EXTENSION_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t('extension.installStore')}
-            <ArrowUpRight aria-hidden="true" />
-            <span className="sr-only">{t('extension.newTab')}</span>
-          </a>
-        </div>
-        <p className="xt-help">{t('extension.already')}</p>
+        {EXTENSION_URL ? (
+          <>
+            <div className="xt-hero__act">
+              <a
+                className="fd-btn fd-btn--primary"
+                href={EXTENSION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('extension.install')}
+                <ArrowUpRight aria-hidden="true" />
+                <span className="sr-only">{t('extension.newTab')}</span>
+              </a>
+            </div>
+            <p className="xt-help">{t('onboarding.pinHelp')}</p>
+          </>
+        ) : (
+          <p className="xt-help">{t('extension.noLink')}</p>
+        )}
       </div>
       {/* Illustration maison (aucune capture de la boutique) : une page, un clic, la fenêtre de l'extension */}
       <div className="xt-ill" aria-hidden="true">
@@ -114,17 +141,16 @@ function Welcome() {
 }
 
 function Ready({
-  space,
   version,
   lastAt,
   lastTitle,
 }: {
-  space: string;
   version: string | null | undefined;
   lastAt: string | null;
   lastTitle: string | null;
 }) {
   const { t } = useTranslation();
+  const help = useHelp();
   const v = versionState(version, EXTENSION_LATEST);
   return (
     <>
@@ -134,12 +160,21 @@ function Ready({
         </span>
         <div className="xt-ready__txt">
           <h2 id="xt-ready-t">{t('extension.readyHeading')}</h2>
-          <p>{t('extension.readyBody', { space })}</p>
+          <p role="status">{t('extension.stateInstalled', { version: v.version })}</p>
         </div>
-        <Link className="fd-btn fd-btn--primary" to="/?new=1">
-          <Crosshair aria-hidden="true" />
-          {t('extension.captureDemo')}
-        </Link>
+        <span className="xt-ready__act">
+          <Link className="fd-btn fd-btn--primary" to="/?new=1">
+            <Crosshair aria-hidden="true" />
+            {t('extension.captureDemo')}
+          </Link>
+          <button
+            type="button"
+            className="link-button"
+            onClick={(e) => help?.openArticle('creer-demo-extension', e.currentTarget)}
+          >
+            {t('extension.article')}
+          </button>
+        </span>
       </section>
 
       <dl className="xt-facts">

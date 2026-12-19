@@ -30,7 +30,8 @@ const TXT = {
     extTitle: 'Installez l’extension',
     extSkip: 'Continuer sans l’extension',
     extInstead: 'Capturer avec l’extension à la place',
-    soonLine: 'L’extension de capture arrive bientôt.',
+    // r110 · r122 (19/12) : sans lien d'installation, plus de « bientôt » : la phrase de la page Extension
+    soonLine: 'Votre administrateur vous donnera le lien d’installation.',
     noImport: 'Continuer sans importer',
     captureTitle: 'Lancez votre première capture',
     seeSample: 'Voir une démo d’exemple',
