@@ -494,3 +494,32 @@
 :root .mk .ed-tool .vo-panel + .vo-readtext {
   margin-top: 12px;
 }
+
+/* ===== r099 · r100 (retours du propriétaire du 19/12) ===== */
+/* r099 : « Voix en place » (carte et ligne réduite), fond et contour sur le même élément, sans fond sur un enfant */
+:root .mk .ed-tool :is(.vo-mini, .vo-card),
+:root .mk .ed-tool .vo-card-sec > .vo-card {
+  margin: 0;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface-sunken);
+}
+:root .mk .ed-tool .vo-card-sec > .vo-card {
+  padding: 8px 8px 8px 10px;
+}
+:root .mk .ed-tool :is(.vo-mini, .vo-card) .vo-aud {
+  background: transparent;
+}
+/* r100 : enregistrement au micro en pilule de 56 px, micro rond de 40 px concentrique (8 px tout autour) */
+:root .mk .ed-tool .vo-aud--rec {
+  box-sizing: border-box;
+  height: 56px;
+  padding: 8px 16px 8px 8px;
+  border: 1px dashed var(--fd-color-border-field);
+  border-radius: 999px;
+  background: var(--fd-color-surface-sunken);
+}
+:root .mk .ed-tool .vo-aud--rec > .vo-play {
+  width: 40px;
+  height: 40px;
+}
