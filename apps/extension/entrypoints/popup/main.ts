@@ -78,6 +78,7 @@ import {
 import { createSelect, createSwitch, icon, type Option } from './ui';
 import { createModeView } from './vueMode';
 import { errorText, type ErrorMoment } from '@/lib/errorText';
+import { canCapture as canCapturePage } from '@/lib/capturable';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 
 /**
@@ -565,7 +566,8 @@ async function checkPage(): Promise<boolean> {
     return false;
   }
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !tab.url || !/^https?:/.test(tab.url)) {
+  // Pages internes, boutique de Chrome, PDF : on ne tente pas la capture (lib/capturable.ts)
+  if (!tab?.id || !canCapturePage(tab.url)) {
     problem({ title: strings.errPageTitle, text: strings.errPageText, retry: true, blocking: true });
     return false;
   }

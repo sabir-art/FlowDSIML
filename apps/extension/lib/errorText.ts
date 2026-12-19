@@ -4,6 +4,7 @@
  * du serveur (souvent en anglais) n'est jamais affiché tel quel : il est reconnu, ou remplacé par une phrase
  * selon le moment de l'échec.
  */
+import { PAGE_NOT_CAPTURABLE } from './capturable';
 import { strings } from './i18n';
 
 /** Moment de l'échec : connexion, chargement des espaces, démarrage, capture en cours, envoi. */
@@ -15,6 +16,11 @@ export type ErrorText = { title?: string; text: string; retry?: boolean };
 const OWN = new Set<string>(['Format mobile : pas encore disponible dans cette version.']);
 
 const RULES: Array<{ re: RegExp; to: () => ErrorText }> = [
+  // Adresse connue d'avance comme impossible à capturer : la capture n'a pas été tentée
+  {
+    re: new RegExp(`^${PAGE_NOT_CAPTURABLE}$`),
+    to: () => ({ title: strings.errPageTitle, text: strings.errPageText, retry: true }),
+  },
   { re: /invalid login credentials/i, to: () => ({ text: strings.badCredentials }) },
   { re: /email not confirmed/i, to: () => ({ text: strings.errEmailUnconfirmed }) },
   { re: /rate limit|too many requests|\b429\b/i, to: () => ({ text: strings.errTooMany }) },

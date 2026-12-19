@@ -1235,7 +1235,7 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/clic-navigation.e2e.cjs | tee /tmp/e2e-ext-clic-navigation.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-clic-navigation.log
-      - name: 'Démarrage sans barre : si Chrome refuse de poser la barre, pas de capture « en cours », message dans le popup, retour au choix du mode'
+      - name: 'Démarrage sans barre : adresse interdite non tentée, barre refusée ou sans réponse en 5 s, jamais de capture « en cours » sans rien dire'
         if: always()
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules

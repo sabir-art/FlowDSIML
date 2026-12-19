@@ -1,11 +1,12 @@
 /**
- * Démarrage sans barre (r109, constat 9) : si Chrome refuse de poser la barre dans la page (page interne, accès
- * non donné), la capture ne reste jamais « en cours » sans rien dire. Contre le faux Supabase.
- * Le refus est simulé par un onglet de Chrome lui-même (chrome://version), où aucune extension ne peut rien poser.
- * Pour chaque mode (captures d'écran, HTML, vidéo par faux flux) :
- *  - l'état revient au choix du mode (pas d'enregistrement en cours, aucune étape) ;
- *  - le popup affiche « La capture n'a pas démarré. Rechargez la page à capturer, puis réessayez. », role=alert ;
- *  - la liste des modes est de nouveau proposée, pas la vue « Capture en cours ».
+ * Démarrage sans barre (r109, constat 9) : une capture ne reste jamais « en cours » sans barre et sans rien dire.
+ * Contre le faux Supabase. Trois cas, pour les captures d'écran, le HTML et la vidéo (faux flux) :
+ *  1. Adresse connue d'avance comme impossible (onglet chrome://version) : la capture n'est pas tentée, le popup
+ *     affiche « Cette page ne peut pas être capturée » / « Ouvrez la page à capturer. » (décision UX du 19/12).
+ *  2. Refus inattendu de Chrome sur une page ordinaire (simulé, build des e2e) : « La capture n'a pas démarré.
+ *     Rechargez la page à capturer, puis réessayez. », retour au choix du mode.
+ *  3. Délai dépassé : la barre est posée mais ne répond pas en 5 s (simulé) : même issue, et la barre est retirée
+ *     de la page.
  * Puis une capture normale démarre toujours sur une page ordinaire.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1). Aucune permission en plus.
  */
@@ -50,45 +51,133 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
   ok(typeof refused === 'number', 'onglet de Chrome ouvert (la barre ne peut pas y être posée)');
   const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
 
-  for (const c of [
+  const MODES = [
     { key: 'captures d’écran', start: { mode: 'clicks' } },
     { key: 'HTML', start: { mode: 'html' } },
     { key: 'vidéo', start: { mode: 'video', streamId: 'fd-e2e-faux-flux' } },
-  ]) {
-    await popup.evaluate(
+  ];
+  const pageTab = await popup.evaluate(
+    async () => (await chrome.tabs.query({ url: 'http://localhost:54400/*' }))[0].id,
+  );
+  const start = (tabId, extra) =>
+    popup.evaluate(
       (a) =>
         chrome.runtime.sendMessage({
           type: 'fd:start',
           workspaceId: a.WS,
           title: 'Sans barre',
           tabId: a.tabId,
-          ...a.start,
+          ...a.extra,
         }),
-      { WS, tabId: refused, start: c.start },
+      { WS, tabId, extra },
     );
-    await popup.waitForTimeout(800);
-    const st = await status();
-    ok(
-      st.recording === false && st.steps === 0 && st.lastError === SAID,
-      `${c.key} · barre refusée : pas de capture « en cours », message gardé (${JSON.stringify({ recording: st.recording, steps: st.steps, lastError: st.lastError })})`,
-    );
+  /** Popup rouvert sur la page ordinaire : bandeau, modes, vue « capture en cours ». */
+  const popupView = async () => {
     await page.bringToFront();
     await popup.reload();
     await popup.waitForSelector('#modes .mode');
-    const view = {
+    return {
+      title: (await popup.locator('#error-title').innerText()).trim(),
       text: (await popup.locator('#error-text').innerText()).trim(),
       role: await popup.locator('#error').getAttribute('role'),
       shown: await popup.locator('#error').isVisible(),
       modes: await popup.locator('#modes .mode').count(),
       recording: await popup.locator('#recording').isVisible(),
     };
+  };
+  const barOnPage = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-fd-ui]')].some((h) => h.shadowRoot?.querySelector('.bar')),
+    );
+
+  for (const c of MODES) {
+    // 1. Adresse interdite : rien n'est tenté
+    await start(refused, c.start);
+    await popup.waitForTimeout(500);
+    let st = await status();
+    let view = await popupView();
     ok(
-      view.shown && view.text === SAID && view.role === 'alert' && view.modes === 4 && !view.recording,
-      `${c.key} · popup : « La capture n’a pas démarré… » (role=alert), retour au choix du mode (${JSON.stringify(view)})`,
+      st.recording === false && st.steps === 0 && st.lastError === 'PAGE_NOT_CAPTURABLE',
+      `${c.key} · adresse interdite (chrome://version) : capture non tentée (${JSON.stringify({ recording: st.recording, lastError: st.lastError })})`,
+    );
+    ok(
+      view.shown &&
+        view.title === 'Cette page ne peut pas être capturée' &&
+        view.text.startsWith('Ouvrez la page à capturer.') &&
+        view.role === 'alert' &&
+        view.modes === 4 &&
+        !view.recording,
+      `${c.key} · adresse interdite : bandeau « Cette page ne peut pas être capturée », retour au choix du mode (${JSON.stringify(view)})`,
+    );
+    if (SHOTS && c.start.mode === 'clicks')
+      await popup.screenshot({ path: `${SHOTS}/adresse-interdite.png` });
+
+    // 2. Refus inattendu sur une page ordinaire
+    await start(pageTab, { ...c.start, fakeBar: 'refused' });
+    await popup.waitForTimeout(800);
+    st = await status();
+    view = await popupView();
+    ok(
+      st.recording === false && st.lastError === SAID && !(await barOnPage()),
+      `${c.key} · barre refusée sur une page ordinaire : pas de capture « en cours » (${JSON.stringify({ recording: st.recording, lastError: st.lastError })})`,
+    );
+    ok(
+      view.shown &&
+        view.title === '' &&
+        view.text === SAID &&
+        view.role === 'alert' &&
+        view.modes === 4 &&
+        !view.recording,
+      `${c.key} · barre refusée : « La capture n’a pas démarré… » (role=alert), retour au choix du mode (${JSON.stringify(view)})`,
     );
     if (SHOTS && c.start.mode === 'clicks')
       await popup.screenshot({ path: `${SHOTS}/demarrage-sans-barre.png` });
+
+    // 3. Délai dépassé : barre posée, sans réponse en 5 s
+    const t0 = Date.now();
+    await start(pageTab, { ...c.start, fakeBar: 'silent' });
+    const waited = Date.now() - t0;
+    await popup.waitForTimeout(800);
+    st = await status();
+    view = await popupView();
+    ok(
+      waited >= 4500 &&
+        waited < 12000 &&
+        st.recording === false &&
+        st.lastError === SAID &&
+        !(await barOnPage()),
+      `${c.key} · barre sans réponse : annulée après le délai de 5 s (${waited} ms), barre retirée de la page (${JSON.stringify({ recording: st.recording, lastError: st.lastError })})`,
+    );
+    ok(
+      view.shown && view.text === SAID && view.modes === 4 && !view.recording,
+      `${c.key} · barre sans réponse : même message, retour au choix du mode (${JSON.stringify(view)})`,
+    );
   }
+
+  // Popup ouvert sur un document PDF : la capture n'est pas proposée (modes désactivés, bandeau)
+  const pdf = await ctx.newPage();
+  await pdf.goto('http://localhost:54400/guide.pdf').catch(() => undefined);
+  await pdf.bringToFront();
+  await popup.reload();
+  await popup.waitForSelector('#modes .mode');
+  // Le bandeau « page impossible » arrive après la lecture de l'onglet actif : on attend son titre
+  await popup
+    .waitForFunction(() => document.querySelector('#error-title')?.textContent.trim(), null, {
+      timeout: 8000,
+    })
+    .catch(() => undefined);
+  const onPdf = {
+    title: (await popup.locator('#error-title').innerText()).trim(),
+    off: await popup
+      .locator('#modes .mode')
+      .evaluateAll((els) => els.every((e) => e.getAttribute('aria-disabled') === 'true')),
+  };
+  ok(
+    onPdf.title === 'Cette page ne peut pas être capturée' && onPdf.off,
+    `popup sur un PDF : « Cette page ne peut pas être capturée », les 4 modes désactivés (${JSON.stringify(onPdf)})`,
+  );
+  await pdf.close();
+  await sw.evaluate(() => chrome.storage.session.remove('fd.recording'));
 
   // Une capture normale démarre toujours, et efface le message
   const tabId = await popup.evaluate(

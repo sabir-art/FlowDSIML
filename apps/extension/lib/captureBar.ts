@@ -281,6 +281,10 @@ export function wireBar(
   });
   bar.addEventListener('pointerup', () => (drag = null));
   fitBar(bar);
+  // Le service vérifie au démarrage que la barre est bien là : sans réponse en 5 s, la capture est annulée
+  browser.runtime.onMessage.addListener((msg: unknown) =>
+    (msg as { type?: string } | null)?.type === 'fd:bar-ping' ? Promise.resolve(true) : undefined,
+  );
   return {
     bar,
     setCount: (t) => (pill.textContent = t),
