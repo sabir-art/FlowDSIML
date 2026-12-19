@@ -24,6 +24,8 @@ import {
 import * as claude from '../_shared/ai/providers/anthropic.ts';
 import { anthropicAgentProvider } from '../_shared/ai/providers/anthropicAgent.ts';
 import { agentRoute } from './agentRoute.ts';
+import { customRoute } from './customRoute.ts';
+import { CUSTOM_ACTIONS } from '../_shared/ai/custom.ts';
 import * as eleven from '../_shared/ai/providers/elevenlabs.ts';
 import * as openai from '../_shared/ai/providers/openai.ts';
 import { AiError, DEADLINE_MS, FEATURE_OF, buildPrompt, checkOutput, parseRequest } from './lib.ts';
@@ -515,6 +517,11 @@ Deno.serve(async (req) => {
     return json(400, { error: 'BAD_REQUEST' });
   }
   if (CONSOLE_ACTIONS.includes(String(body.action))) return consoleOf(req, body);
+  // r103 : fournisseurs compatibles OpenAI (admins de la Console)
+  if (CUSTOM_ACTIONS.includes(String(body.action))) {
+    const r = await customRoute(req, body, admin);
+    return json(r.status, r.body);
+  }
   // AGENT-01 A2 : tâche « agent » (SSE) ; tout membre de l'espace, un Lecteur en lecture seule
   if (body.task === 'agent') {
     return agentRoute(req, body, {
