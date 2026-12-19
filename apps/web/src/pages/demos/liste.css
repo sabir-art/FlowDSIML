@@ -28,8 +28,16 @@
 .demo-card:hover {
   border-color: var(--fd-color-border-field);
 }
-.demo-card:focus-within {
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+/* r095 : contour de sélection sur un pseudo-élément, au-dessus de la vignette (l'ombre intérieure d'avant était
+   recouverte en haut et sur les côtés). Posé sur le filet de la carte (-1 px) : un seul trait de 2 px. */
+.demo-card:focus-within::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border: 2px solid var(--fd-color-focus);
+  border-radius: inherit;
+  pointer-events: none;
 }
 /* Vignette toujours claire (.fd-player-scope), filet en bas */
 .demo-cover {
