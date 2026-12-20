@@ -3541,5 +3541,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'éditeur, la bande r076 (« Cette page demande une connexion… ») et la ligne « n scripts rejoués » ne concernent plus
   que le Sandbox ; le rappel de l'outil Étape a une version « démo guidée » (texte proposé, à valider par l'UX). Clic à
   côté de la cible dans une démo guidée : plus de « Aucun lien à cet endroit », la bulle rebondit (4 px, durée lente des
-  jetons, rien si le mouvement est réduit). L'UX doit dire si les démos par captures, qui ne rebondissent pas
-  aujourd'hui, reçoivent le même rebond.
+  jetons, rien si le mouvement est réduit). Décision UX (spec corrigée 3c5d5881) : même rebond pour les démos par
+  captures (clic sur la capture hors de l'élément montré, la bulle se rappelle, l'étape ne change pas).
