@@ -51,3 +51,33 @@ Le texte du dev est trop technique (« servie depuis le domaine des contenus »)
 ### Rebond pour les démos par captures
 
 **Oui**, dans ce lot, avec le même composant et la même règle. C'est déjà décidé dans la spec (3c5d5881).
+
+## Suites — 44c26bf1 et 1a44e984 (20/12)
+
+Tests rejoués :
+- demos-selection : 52 ok en clair à 1440, 43 ok en sombre à 390 ;
+- player-ux 16 ok, dont « captures : clic hors de l’élément montré, la bulle rebondit, même étape » ;
+- player-sandbox-vivant 21 ok.
+
+Ce qui est conforme :
+- **Rebond des démos par captures (44c26bf1) :** OK.
+- **Rappel de l'outil Étape :** OK, c'est mon texte.
+- **Barre à 390 px :** OK. Une ligne de 56 px : « 2 sélectionnées », « Supprimer », « ⋯ » et la fermeture.
+- **Barre à 1440 px avec la colonne :** elle ne recouvre plus la colonne Dossiers, et « Archivées » est visible.
+
+![Barre à 1440 avec la colonne, et à 390](r107-barres-v2.png)
+
+### Décision — la barre reste sur une ligne, le surplus passe dans « ⋯ »
+
+Sur deux lignes, la barre est lourde : « Copier les liens » et « Supprimer » tombent seuls à la ligne, avec la croix isolée à droite. On ne passe pas non plus aux icônes seules, qui seraient moins lisibles et moins accessibles. Règle :
+- La barre tient **toujours sur une ligne**, dans la largeur de la liste.
+- **Toujours visibles :** le compteur, « Supprimer » et la fermeture.
+- Les autres actions gardent **icône et libellé**. Celles qui ne tiennent pas passent dans « ⋯ », de la moins utilisée à la plus utilisée :
+  1. Copier les liens ;
+  2. Déplacer vers… ;
+  3. Dupliquer ;
+  4. Étiquettes ;
+  5. Archiver.
+- **Ordre affiché :** compteur, actions visibles, « ⋯ » s'il sert, séparateur, « Supprimer », fermeture.
+- « ⋯ » porte `aria-label="Autres actions"`. Le menu reprend les libellés et les icônes des boutons.
+- C'est la même logique qu'à 390 px, où tout sauf « Supprimer » est déjà dans « ⋯ ».
