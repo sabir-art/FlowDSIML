@@ -98,3 +98,8 @@ Ce qui est conforme :
 - Le séparateur entre « ⋯ » et « Supprimer » ne se voit pas : il manque le filet de 1 px `--fd-color-border` prévu dans l'ordre affiché. On le voyait dans la version d'avant, entre « Copier les liens » et « Supprimer ».
 
 ![Barre sur une ligne, 1440 clair et sombre](r107-barre-une-ligne.png)
+
+## 20e034f1 et fd3be2bb : OK, r107 est clos
+
+- **Séparateur (20e034f1) :** `demos-selection` passe à 52 ok en clair et en sombre à 1440. Le contrôle « séparateur visible avant Supprimer, 1 × 24 px » passe aussi. À l'œil, le filet se voit dans les deux thèmes.
+- **Espaces insécables (fd3be2bb) :** « Supprimer n démos ? » et « Archiver n démos ? » ont maintenant U+202F avant le « ? ». OK.
