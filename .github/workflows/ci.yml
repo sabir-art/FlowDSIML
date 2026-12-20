@@ -738,6 +738,13 @@ jobs:
       - name: 'Intégrations : webhooks, journal et test (integrations)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/integrations.e2e.cjs
+      - name: 'Console Modèles IA : fournisseur compatible OpenAI (r103), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/console-compatible.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-compatible.log
+          ! grep -q '^NOT OK' /tmp/e2e-compatible.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs

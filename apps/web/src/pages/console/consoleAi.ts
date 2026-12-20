@@ -33,6 +33,21 @@ export const PROVIDER_LABEL: Record<Provider, string> = {
   elevenlabs: 'ElevenLabs',
 };
 
+/** r103 : fournisseur « compatible OpenAI » ajouté depuis la Console (jamais de clé, seulement ses 4 derniers caractères). */
+export interface CustomProvider {
+  id: string;
+  name: string;
+  url: string;
+  keyLast4: string | null;
+  addedAt: string;
+  state: 'connected' | 'refused';
+  lastTest: { at: string; ok: boolean; cause: string | null; ms: number | null } | null;
+  models: Array<{ id: string; upstream: string }>;
+}
+/** Réponse de « Tester la connexion » et « Charger la liste » (console_custom_probe). */
+export type CustomProbe =
+  { ok: true; ms: number; models: string[] } | { ok: false; ms: number; cause: string };
+
 /** Appel d'une action de la Console sur l'Edge Function `ai` ; erreur : code et cause seulement. */
 export async function consoleAi<T>(action: string, extra: Record<string, unknown> = {}) {
   const { data, error } = await invokeAi({ action, ...extra });
