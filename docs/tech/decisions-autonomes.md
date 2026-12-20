@@ -3530,6 +3530,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   Accepté par le chef (20/12) : cette vérification d'un jeton se fait avec la clé de l'admin et à ses frais, seulement
   sur son action (enregistrement, « Tester la connexion »), jamais automatiquement. Dit dans l'aide de la fenêtre,
   quand le fournisseur ne donne pas sa liste (texte de l'UX, dea16786).
+- r107, actions groupées (serveur) : une RPC `demos_bulk` (archiver, désarchiver, supprimer, restaurer, déplacer), un
+  résultat par démo (`done` avec le statut et le dossier d'avant, `refused` avec la raison), 200 au plus. Supprimer en
+  groupe est une suppression douce (`deleted_at`) qui ne retire pas `latest.json` : `demo_gate` refuse déjà une démo
+  supprimée ou non publiée, les liens cessent donc de marcher, et l'annulation (10 s) rend la démo et sa publication
+  telles quelles. Désarchiver remet en brouillon ; l'annulation d'un archivage remet le statut d'avant
+  (`demos_status_restore`), « publiée » seulement si la démo a une version publiée.
+- Lot « démo HTML guidée en copie fixe » (chef, 20/12, spec UX eff7343a) : placé juste après r107, avant r108 + r125.
+  Le Sandbox garde l'enregistrement vivant (D16).
 
 ## 20/12 · Extension, lot 14 « vrais sites » (dev extension, validé par le chef et la lead UX)
 
