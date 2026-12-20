@@ -3496,3 +3496,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   mots de passe possibles). Les deux nettoyeurs (`packages/core/src/htmlSanitize.ts`, `html-ingest/lib.ts`) restent
   identiques sur ce point. Pas d'e2e du lecteur : aucun existant ne fait passer une page par le nettoyeur (le faux
   backend sert du HTML déjà nettoyé) ; couvert par le test unitaire de core et le test Deno de html-ingest.
+- r103, découpage appliqué (chef, 20/12) : P2 = Console (ajout, test, remplacement de clé) ; P3 = routage des fonctions
+  de texte (rédaction, cohérence) vers un modèle compatible ; l'agent et les règles d'Auto plus tard (P3-agent), où ces
+  modèles sont déjà montrés grisés avec la raison (« pas encore utilisable par l'assistant ni par Auto »).
+- r103 P3 : identifiant `custom-<uuid>` (forme déjà acceptée par `ai_function_models.model`, aucune migration).
+  Fournisseur supprimé : repli sur le modèle par défaut de la fonction, comme un modèle retiré. Aucun modèle activé à
+  l'ajout : il faut le choisir dans « Modèle par fonction ».
+- r103 P3 : une demande avec image ou fichier n'est pas envoyée à un modèle compatible (422 UNSUPPORTED_INPUT, rien
+  décompté) ; avec un schéma JSON, la consigne de format va dans le message système (pas de `response_format`, que
+  tous les fournisseurs ne prennent pas) et la réponse est relue comme du JSON.
+- r103 P2 : « Tester la connexion » est dans le pied de la fenêtre (le `footerLead` commun est masqué sous 480 px) ;
+  sous 480 px il passe au-dessus d'« Annuler » et « Ajouter ».
+- `ai/index.ts` dépasse 600 lignes (625) : un seul sujet (routeur de l'Edge Function) ; l'appel aux modèles
+  compatibles est dans `ai/customRun.ts` pour ne pas l'allonger davantage.

@@ -4,7 +4,16 @@
 // testée, et n'est enregistrée qu'en cas de succès ; aucune réponse ne contient de clé.
 import { CATALOGUE, PROVIDERS, isRetired, labelOf, publicCatalogue, type Provider } from './catalogue.ts';
 import { forgetKey, providerKey, type VaultRead } from './keys.ts';
-import { FN_LABEL, FUNCTIONS, choicesFor, cutFeatures, fnModelName, resolve, type Fn } from './functions.ts';
+import {
+  FN_LABEL,
+  FUNCTIONS,
+  choicesFor,
+  cutFeatures,
+  fnModelName,
+  resolve,
+  type CustomModel,
+  type Fn,
+} from './functions.ts';
 import { DEFAULT_RULES, menuOf, type AssistantRow, type AutoRule, type AutoRules } from './assistant.ts';
 import type { KeyTest } from './providers/anthropic.ts';
 
@@ -81,6 +90,8 @@ export interface ConsoleDeps {
   ) => Promise<{ old: string | null }>;
   /** Fonctions de l'espace coupées (ai_cut), tenues à jour à chaque lecture. */
   setCut: (features: string[]) => Promise<void>;
+  /** r103 P3 : modèles des fournisseurs compatibles OpenAI (fonctions de texte). */
+  customs?: () => Promise<CustomModel[]>;
   /** L41 étape 4 : liste de l'assistant et règles d'Auto. */
   assistantRows?: () => Promise<AssistantRow[]>;
   autoRules?: () => Promise<Partial<AutoRules>>;
@@ -125,6 +136,8 @@ async function assistantState(d: ConsoleDeps) {
     }),
     rules,
     menu: menuOf(all, keys),
+    // r103 : montrés dans la liste et les règles, non proposables tant que l'agent ne les sait pas utiliser
+    customs: (await d.customs?.()) ?? [],
   };
 }
 
@@ -190,9 +203,14 @@ async function keysOf(d: ConsoleDeps): Promise<Set<Provider>> {
 async function functionStates(d: ConsoleDeps) {
   const keys = await keysOf(d);
   const chosen = await d.fnModels();
-  const rs = FUNCTIONS.map((def) => ({ def, r: resolve(def, chosen[def.fn], keys) }));
+  const customs = (await d.customs?.()) ?? [];
+  const rs = FUNCTIONS.map((def) => ({ def, r: resolve(def, chosen[def.fn], keys, undefined, customs) }));
   await d.setCut(cutFeatures(rs.map((x) => x.r)));
-  return rs.map(({ def, r }) => ({ ...r, capability: def.capability, choices: choicesFor(def, keys) }));
+  return rs.map(({ def, r }) => ({
+    ...r,
+    capability: def.capability,
+    choices: choicesFor(def, keys, undefined, customs),
+  }));
 }
 
 export type ConsoleReply = { status: number; body: Record<string, unknown> };
@@ -290,8 +308,9 @@ export async function consoleAction(body: Record<string, unknown>, d: ConsoleDep
     const def = FUNCTIONS.find((f) => f.fn === body.fn);
     if (!def) return { status: 400, body: { error: 'BAD_FUNCTION' } };
     const model = body.model === null || body.model === def.defaultModel ? null : body.model;
-    // Seulement un modèle du catalogue qui sait faire la fonction
-    const allowed = choicesFor(def, new Set(PROVIDERS.map((p) => p.id))).map((c) => c.id);
+    // Seulement un modèle du catalogue qui sait faire la fonction, ou un modèle compatible enregistré (texte)
+    const customs = (await d.customs?.()) ?? [];
+    const allowed = choicesFor(def, new Set(PROVIDERS.map((p) => p.id)), undefined, customs).map((c) => c.id);
     if (model !== null && (typeof model !== 'string' || !allowed.includes(model)))
       return { status: 400, body: { error: 'BAD_MODEL' } };
     const before = (await d.fnModels())[def.fn] ?? null;
@@ -300,8 +319,8 @@ export async function consoleAction(body: Record<string, unknown>, d: ConsoleDep
       model,
       who.uid,
       FN_LABEL[def.fn],
-      fnModelName(def, before),
-      fnModelName(def, model),
+      fnModelName(def, before, customs),
+      fnModelName(def, model, customs),
     );
     return { status: 200, body: { result: { old, functions: await functionStates(d) } } };
   }

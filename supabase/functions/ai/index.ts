@@ -11,7 +11,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { labelOf, type Provider } from '../_shared/ai/catalogue.ts';
 import { providerKey } from '../_shared/ai/keys.ts';
 import { CONSOLE_ACTIONS, consoleAction, type ProviderRow } from '../_shared/ai/console.ts';
-import { FN_OF_TASK, FUNCTIONS, cutFeatures, resolve, type Fn } from '../_shared/ai/functions.ts';
+import { FN_OF_TASK, FUNCTIONS, cutFeatures, isCustom, resolve, type Fn } from '../_shared/ai/functions.ts';
 import {
   DEFAULT_RULES,
   effortCap,
@@ -25,6 +25,7 @@ import * as claude from '../_shared/ai/providers/anthropic.ts';
 import { anthropicAgentProvider } from '../_shared/ai/providers/anthropicAgent.ts';
 import { agentRoute } from './agentRoute.ts';
 import { customRoute } from './customRoute.ts';
+import { customFailure, customModels, runCustom } from './customRun.ts';
 import { CUSTOM_ACTIONS } from '../_shared/ai/custom.ts';
 import * as eleven from '../_shared/ai/providers/elevenlabs.ts';
 import * as openai from '../_shared/ai/providers/openai.ts';
@@ -143,7 +144,8 @@ async function syncCut(features: string[]) {
 async function resolveTask(task: string) {
   const keys = await keySet();
   const chosen = await fnModels();
-  const all = FUNCTIONS.map((def) => resolve(def, chosen[def.fn], keys));
+  const customs = await customModels(admin);
+  const all = FUNCTIONS.map((def) => resolve(def, chosen[def.fn], keys, undefined, customs));
   await syncCut(cutFeatures(all));
   return all.find((r) => r.fn === FN_OF_TASK[task]) ?? null;
 }
@@ -439,6 +441,7 @@ async function consoleOf(req: Request, body: Record<string, unknown>) {
       if (error) console.error('ai: console tested', error.code);
     },
     fnModels: () => fnModels(true),
+    customs: () => customModels(admin, true),
     setModel: async (fn, model, uid, label, old, next) => {
       const { data, error } = await admin.rpc('ai_set_function_model', {
         p_fn: fn,
@@ -581,15 +584,23 @@ Deno.serve(async (req) => {
     });
   }
   let result;
+  // r103 P3 : modèle d'un fournisseur compatible choisi dans la Console (fonctions de texte)
+  const custom = isCustom(resolved?.model) ? resolved!.model! : null;
+  let customLabel: string | null = null;
   try {
-    result = await claude.text((await keyOf('anthropic')) ?? '', prompt, {
-      deadline: DEADLINE_MS[parsed.task],
-    });
+    if (custom) {
+      const r = await runCustom(admin, custom, prompt, DEADLINE_MS[parsed.task]);
+      result = r.result;
+      customLabel = r.label;
+    } else
+      result = await claude.text((await keyOf('anthropic')) ?? '', prompt, {
+        deadline: DEADLINE_MS[parsed.task],
+      });
   } catch (e) {
     // Aucune réponse (ou pas dans le délai de la tâche) : la demande est rendue, aucun crédit décompté.
     // Seul le statut est journalisé.
     await admin.rpc('ai_commit', { p_ws: ws, p_user: uid, p_input: 0, p_output: 0, p_refund: true });
-    const f = claude.failure(e);
+    const f = custom ? customFailure(e) : claude.failure(e);
     console.error(f.error === 'TIMEOUT' ? 'ai: provider timeout' : 'ai: provider', f.log);
     return json(f.http, { error: f.error });
   }
@@ -605,7 +616,8 @@ Deno.serve(async (req) => {
       result: checkOutput(parsed.task, result.out, parsed.payload),
       redacted: parsed.redacted,
       // Planche 3 : modèle réellement utilisé (pied « Généré par IA (Auto · Claude Sonnet), à vérifier »)
-      model: labelOf(prompt.model),
+      // Côté client, seulement le nom du modèle (règle produit), y compris pour un modèle compatible
+      model: customLabel ?? labelOf(prompt.model),
     });
   } catch (e) {
     return json(502, { error: e instanceof AiError ? e.code : 'BAD_OUTPUT' });

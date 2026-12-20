@@ -88,7 +88,13 @@ export function FunctionModels({ fns, onChanged }: { fns: FnState[]; onChanged: 
                           key={c.id}
                           value={c.id}
                           disabled={!c.available}
-                          data-description={c.available ? helpOf(t, c) : t('console.ai.missing')}
+                          data-description={
+                            c.via
+                              ? t('console.ai.custom.via', { name: c.via })
+                              : c.available
+                                ? helpOf(t, c)
+                                : t('console.ai.missing')
+                          }
                         >
                           {c.label}
                         </option>

@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
+const { optionsOf, pick, picked } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const WIDTH = Number(process.env.WIDTH || 1440);
@@ -194,6 +195,56 @@ const norm = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
     (await p.getByText('Clé de « Mistral » remplacée').count()) >= 1,
     'toast « Clé de « Mistral » remplacée »',
   );
+
+  // ===== r103 P3 : le modèle compatible dans les choix =====
+  // Fonctions de texte : choisissable, avec le fournisseur sous le nom ; l'assistant (agent, Auto) ne le propose pas
+  const write = p.locator('#ai-fn-write');
+  await write.scrollIntoViewIfNeeded();
+  const wopts = await optionsOf(write, { raw: true });
+  const mine = wopts.find((o) => o.label === 'mistral-large');
+  ok(
+    !!mine && !mine.disabled && /^custom-/.test(mine.value),
+    `Rédaction : « mistral-large » choisissable (${JSON.stringify(mine)})`,
+  );
+  await write.click();
+  const desc = await p
+    .locator('.fd-sel-pop [role="option"]', { hasText: 'mistral-large' })
+    .innerText()
+    .then(norm);
+  await p.keyboard.press('Escape');
+  ok(
+    desc.includes('Fournisseur compatible : Mistral'),
+    `sous le nom : « Fournisseur compatible : Mistral » (${desc})`,
+  );
+  await pick(write, { value: mine.value });
+  await p.waitForTimeout(400);
+  ok(
+    (await picked(write)) === mine.value &&
+      /Actif|actif|Utilisé/.test(norm(await p.locator('#ai-fn-write-s').innerText())),
+    `Rédaction : modèle compatible choisi et actif (${norm(await p.locator('#ai-fn-write-s').innerText())})`,
+  );
+  const translateOrSuggest = p.locator('#ai-fn-suggest');
+  ok(
+    (await optionsOf(translateOrSuggest)).includes('mistral-large'),
+    'Vérification de cohérence : « mistral-large » aussi proposé',
+  );
+  // Assistant : liste et règles d'Auto le montrent grisé, avec la raison sous l'entrée
+  const asRow = p.locator('.console-ai-asrow', { has: p.locator('b', { hasText: 'mistral-large' }) });
+  await asRow.scrollIntoViewIfNeeded();
+  ok(
+    (await asRow.count()) === 1 &&
+      (await asRow.locator('input[type=checkbox]').isDisabled()) &&
+      norm(await asRow.locator('small').innerText()) ===
+        'Mistral · pas encore utilisable par l’assistant ni par Auto',
+    'liste de l’assistant : « mistral-large » grisé, raison sous le nom',
+  );
+  const ruleOpts = await optionsOf(p.locator('#ai-rule-balanced'), { raw: true });
+  const inRule = ruleOpts.find((o) => o.label === 'mistral-large');
+  ok(
+    !!inRule && inRule.disabled,
+    'règle d’Auto « Équilibré » : « mistral-large » visible et non choisissable',
+  );
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/r103-p3-${WIDTH}${sfx}.png`, fullPage: true });
 
   // La clé ne revient jamais au navigateur
   const page = await p.content();
