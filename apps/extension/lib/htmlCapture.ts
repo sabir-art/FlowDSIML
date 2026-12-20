@@ -1,3 +1,4 @@
+import { hiddenByShadow, hideInCopy } from './htmlShadow';
 import type { LiveRaw } from './liveCapture';
 import { frameImage, videoFrames } from './videoFrames';
 import { isVisible, openMenu, screenName } from './screenChange';
@@ -151,8 +152,15 @@ export async function captureHtml(
     }
   }
 
+  // Composants à shadow DOM : ce qu'ils n'affichent pas (menu replié) est relevé avant la copie
+  const unslotted = hiddenByShadow(document);
+
   const clone = live.cloneNode(true) as HTMLElement;
   const map = mapClone(live, clone);
+  for (const el of unslotted) {
+    const copy = map.get(el) as Element | undefined;
+    if (copy) hideInCopy(copy);
+  }
 
   // Données repérées : texte remplacé dans la source et flou
   const blurredEls = new Set<Element>();

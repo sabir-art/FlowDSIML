@@ -110,6 +110,9 @@ const WS = '11111111-1111-1111-1111-111111111111';
       .join(' → ')} », avec l’aide`,
   );
   ok(opened, `l’éditeur s’ouvre dans l’onglet TutoClick déjà ouvert (${app.url()})`);
+  // L'onglet d'envoi se ferme juste APRÈS avoir ouvert l'éditeur : on attend sa fermeture (3 s au plus),
+  // au lieu de regarder à l'instant même où l'éditeur apparaît
+  await until(async () => !ctx.pages().some((p) => p.url().includes('/review.html')), 3000);
   const pages = ctx.pages().map((p) => p.url());
   ok(
     !pages.some((u) => u.includes('/review.html')),
