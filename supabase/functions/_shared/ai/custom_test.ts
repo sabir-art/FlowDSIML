@@ -1,7 +1,7 @@
 // r103 : fournisseurs compatibles OpenAI. Aucune connexion réelle : résolveur, envoi et base simulés.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { baseUrlOf, customAction, type CustomDeps, type CustomRow } from './custom.ts';
-import { endpoint, probe, text, type Probe } from './providers/openaiCompat.ts';
+import { endpoint, ping, probe, text, type Probe } from './providers/openaiCompat.ts';
 import type { Resolver } from '../safeFetch.ts';
 import type { PinnedFetcher } from '../pinnedFetch.ts';
 
@@ -59,7 +59,13 @@ Deno.test('openaiCompat : refus nommés (clé, adresse privée, réponse non com
     resolve: PUBLIC,
     send: () => Promise.resolve(new Response('<html>')),
   });
-  assertEquals(html.ok ? '' : html.cause, 'NOT_COMPATIBLE');
+  // Recette UX (20/12) : réponse illisible ou 404 sur /models : pas de liste, saisie à la main (NO_LIST)
+  assertEquals(html.ok ? '' : html.cause, 'NO_LIST');
+  const none = await probe('https://llm.example.com/v1', KEY, {
+    resolve: PUBLIC,
+    send: () => Promise.resolve(new Response('', { status: 404 })),
+  });
+  assertEquals(none.ok ? '' : none.cause, 'NO_LIST');
   const empty = await probe('https://llm.example.com/v1', KEY, {
     resolve: PUBLIC,
     send: fakeServer(log, []),
@@ -106,11 +112,21 @@ function deps(admin: boolean | null, rows: CustomRow[] = []) {
     probe: (url, key): Promise<Probe> => {
       calls.probe.push(url);
       return Promise.resolve(
-        key === KEY
-          ? { ok: true, ms: 40, models: ['a-model', 'b-model'] }
-          : { ok: false, ms: 30, cause: 'KEY_REFUSED', status: 401 },
+        url.includes('sans-liste')
+          ? { ok: false, ms: 30, cause: 'NO_LIST', status: 404 }
+          : key === KEY
+            ? { ok: true, ms: 40, models: ['a-model', 'b-model'] }
+            : { ok: false, ms: 30, cause: 'KEY_REFUSED', status: 401 },
       );
     },
+    ping: (_url, key, model) =>
+      Promise.resolve(
+        key !== KEY
+          ? { ok: false, ms: 20, cause: 'KEY_REFUSED' }
+          : model.startsWith('inconnu')
+            ? { ok: false, ms: 20, cause: 'MODEL_UNKNOWN' }
+            : { ok: true, ms: 25 },
+      ),
     tested: () => {
       calls.tested++;
       return Promise.resolve();
@@ -221,3 +237,51 @@ Deno.test('custom : fournisseur existant, clé gardée ou remplacée, test enreg
     404,
   );
 });
+
+Deno.test('openaiCompat : ping d’un modèle saisi (1 jeton), nom refusé nommé', async () => {
+  const seen: Array<Record<string, unknown>> = [];
+  const send =
+    (status: number): PinnedFetcher =>
+    (_u, init) => {
+      seen.push(JSON.parse(String(init.body)));
+      return Promise.resolve(new Response('{}', { status }));
+    };
+  assertEquals(
+    (await ping('https://llm.example.com/v1', KEY, 'mon-modele', { resolve: PUBLIC, send: send(200) })).ok,
+    true,
+  );
+  assertEquals(seen[0], { model: 'mon-modele', max_tokens: 1, messages: [{ role: 'user', content: 'ok' }] });
+  const bad = await ping('https://llm.example.com/v1', KEY, 'inconnu', { resolve: PUBLIC, send: send(400) });
+  assertEquals(bad.ok ? '' : bad.cause, 'MODEL_UNKNOWN');
+  const key = await ping('https://llm.example.com/v1', KEY, 'x', { resolve: PUBLIC, send: send(401) });
+  assertEquals(key.ok ? '' : key.cause, 'KEY_REFUSED');
+});
+
+Deno.test(
+  'custom : fournisseur sans liste /models, modèles saisis vérifiés un par un (recette UX)',
+  async () => {
+    const { d, calls } = deps(true);
+    const base = {
+      action: 'console_custom_save',
+      name: 'Local',
+      url: 'https://sans-liste.example.com/v1',
+      key: KEY,
+    };
+    const probeR = await customAction({ action: 'console_custom_probe', url: base.url, key: KEY }, d);
+    assertEquals((probeR.body.result as { cause: string }).cause, 'NO_LIST');
+    const refused = await customAction({ ...base, models: ['mon-modele', 'inconnu-1'] }, d);
+    assertEquals(
+      [refused.status, refused.body.error, refused.body.model, refused.body.cause],
+      [422, 'MODEL_REFUSED', 'inconnu-1', 'MODEL_UNKNOWN'],
+    );
+    assertEquals(calls.save.length, 0);
+    const tooMany = await customAction(
+      { ...base, models: Array.from({ length: 11 }, (_, i) => `m-${i}`) },
+      d,
+    );
+    assertEquals([tooMany.status, tooMany.body.error], [400, 'BAD_MODELS']);
+    const ok = await customAction({ ...base, models: ['mon-modele', 'autre-modele'] }, d);
+    assertEquals(ok.status, 200);
+    assertEquals(calls.save.at(-1)!.models, ['mon-modele', 'autre-modele']);
+  },
+);

@@ -32,6 +32,7 @@ const CAUSES = [
   'BAD_PORT',
   'TOO_LARGE',
   'TOO_MANY_REDIRECTS',
+  'MODEL_UNKNOWN',
 ];
 export const customCause = (t: T, cause?: string | null) =>
   t(`console.ai.custom.cause.${CAUSES.includes(cause ?? '') ? cause : 'PROVIDER'}`);
@@ -121,7 +122,7 @@ export function CustomDialog({
   const [draft, setDraft] = useState('');
   const [listed, setListed] = useState<string[] | null>(null);
   const [busy, setBusy] = useState<'test' | 'load' | 'save' | null>(null);
-  const [probe, setProbe] = useState<{ ok: boolean; text: string } | null>(null);
+  const [probe, setProbe] = useState<{ ok: boolean; info?: boolean; text: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   const ready = !!name.trim() && !!url.trim() && !!key.trim() && models.length > 0;
@@ -152,6 +153,9 @@ export function CustomDialog({
     const r = await consoleAi<CustomProbe>('console_custom_probe', target());
     setBusy(null);
     if (!r.ok) return setErr(errorText(t, r.error));
+    // Recette UX (20/12) : pas de liste /models, la saisie à la main est acceptée (information, pas une erreur)
+    if (!r.result.ok && r.result.cause === 'NO_LIST')
+      return setProbe({ ok: true, info: true, text: t('console.ai.custom.noList') });
     if (!r.result.ok) return setProbe({ ok: false, text: customCause(t, r.result.cause) });
     setProbe({ ok: true, text: t('console.ai.custom.testOk', { count: r.result.models.length }) });
     if (kind === 'load') setListed(r.result.models);
@@ -174,6 +178,10 @@ export function CustomDialog({
       toast(t(replace ? 'console.ai.custom.replaced' : 'console.ai.custom.added', { name: name.trim() }));
       onSaved();
     } else if (r.error === 'TEST_FAILED') setErr(customCause(t, r.cause));
+    else if (r.error === 'MODEL_REFUSED')
+      setErr(
+        t('console.ai.custom.error.MODEL_REFUSED', { model: r.model ?? '', cause: customCause(t, r.cause) }),
+      );
     else setErr(errorText(t, r.error));
   }
 
@@ -279,6 +287,7 @@ export function CustomDialog({
             <input
               className="console-ai-cmp-chip-in"
               aria-label={t('console.ai.custom.modelInput')}
+              placeholder={t('console.ai.custom.modelPlaceholder')}
               aria-describedby="cmp-models-h"
               spellCheck={false}
               value={draft}
@@ -310,7 +319,13 @@ export function CustomDialog({
         </fieldset>
         {probe && (
           <p
-            className={probe.ok ? 'console-ai-cmp-probe is-ok' : 'console-ai-cmp-probe is-bad'}
+            className={
+              probe.info
+                ? 'console-ai-cmp-probe'
+                : probe.ok
+                  ? 'console-ai-cmp-probe is-ok'
+                  : 'console-ai-cmp-probe is-bad'
+            }
             role="status"
           >
             {probe.text}

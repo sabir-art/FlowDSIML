@@ -4,7 +4,7 @@
 // 4 derniers caractères. Aucun modèle n'est activé à l'ajout : il devient choisissable, sans plus.
 import { checkUrl, SafeFetchError } from '../safeFetch.ts';
 import type { ConsoleReply } from './console.ts';
-import { upstreamOk, type Probe } from './providers/openaiCompat.ts';
+import { MAX_MANUAL, upstreamOk, type Probe } from './providers/openaiCompat.ts';
 
 export const CUSTOM_ACTIONS = ['console_custom_list', 'console_custom_probe', 'console_custom_save'];
 
@@ -28,6 +28,12 @@ export interface CustomDeps {
   /** Clé enregistrée d'un fournisseur (coffre) ; null sans clé. */
   keyOf: (id: string) => Promise<string | null>;
   probe: (url: string, key: string) => Promise<Probe>;
+  /** Demande minimale à un modèle saisi à la main (fournisseur sans liste /models). */
+  ping: (
+    url: string,
+    key: string,
+    model: string,
+  ) => Promise<{ ok: true; ms: number } | { ok: false; ms: number; cause: string }>;
   tested: (id: string, r: Probe, uid: string) => Promise<void>;
   save: (p: {
     id: string | null;
@@ -102,7 +108,12 @@ export async function customAction(body: Record<string, unknown>, d: CustomDeps)
   if (!key) return fail(400, 'BAD_KEY');
 
   if (action === 'console_custom_probe') {
-    const r = await d.probe(url, key);
+    let r = await d.probe(url, key);
+    // Fournisseur enregistré sans liste /models : son premier modèle sert de test de la clé
+    if (!r.ok && r.cause === 'NO_LIST' && known?.models.length) {
+      const p = await d.ping(url, key, known.models[0]!.upstream);
+      r = p.ok ? { ok: true, ms: p.ms, models: [] } : { ...p, status: 0 };
+    }
     // Test d'un fournisseur enregistré, avec sa propre clé : l'état affiché suit
     if (id && pasted === null) await d.tested(id, r, who.uid);
     return {
@@ -120,13 +131,21 @@ export async function customAction(body: Record<string, unknown>, d: CustomDeps)
   if (!models.length || models.length > 50 || !models.every(upstreamOk)) return fail(400, 'BAD_MODELS');
   // Toujours testé juste avant l'enregistrement ; les modèles retenus doivent figurer dans la liste lue
   const r = await d.probe(url, key);
-  if (!r.ok) {
+  let ms = r.ms;
+  if (!r.ok && r.cause === 'NO_LIST') {
+    // Recette UX (20/12) : sans liste /models, chaque modèle saisi est vérifié par une demande minimale
+    if (models.length > MAX_MANUAL) return fail(400, 'BAD_MODELS');
+    for (const m of models as string[]) {
+      const p = await d.ping(url, key, m);
+      if (!p.ok) return fail(422, 'MODEL_REFUSED', { model: m, cause: p.cause });
+      ms = p.ms;
+    }
+  } else if (!r.ok) {
     if (id && pasted === null) await d.tested(id, r, who.uid);
     return fail(422, 'TEST_FAILED', { cause: r.cause });
-  }
-  if (!models.every((m) => r.models.includes(m))) return fail(400, 'BAD_MODELS');
+  } else if (!models.every((m) => r.models.includes(m))) return fail(400, 'BAD_MODELS');
   try {
-    const saved = await d.save({ id, name, url, key: pasted, models, uid: who.uid, ms: r.ms });
+    const saved = await d.save({ id, name, url, key: pasted, models, uid: who.uid, ms });
     return { status: 200, body: { result: saved } };
   } catch (e) {
     const code = e instanceof Error ? e.message : '';
