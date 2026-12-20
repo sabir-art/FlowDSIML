@@ -66,6 +66,9 @@ const fr = {
     dataReplaced_one: '1 donnée remplacée',
     dataReplaced_other: '{{n}} données remplacées',
     noData: 'aucune donnée personnelle',
+    // Lot 14 (décision UX du 20/12) : valeurs remplacées dans les données que la page a chargées, dites à part
+    dataLoaded_one: 'Et 1 valeur dans les données chargées par la page, remplacée par précaution.',
+    dataLoaded_other: 'Et {{n}} valeurs dans les données chargées par la page, remplacées par précaution.',
     piiState: 'Noms, e-mails, numéros… remplacés par des données fictives',
     formsState: 'Ils se remplissent comme sur le site\u202f; l’envoi est simulé, rien ne part',
     simulated: 'Simulé',
