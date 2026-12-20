@@ -1,0 +1,156 @@
+/* r107 (spec mes-demos-selection-vignettes §1 et §3, planche propositions/mes-demos-1912) : sélection multiple
+   de Mes démos. Case des cartes et de la liste, carte cochée, barre d'actions flottante. */
+
+/* ===== Case d'une carte ===== */
+/* Pastille de 32 px en haut à gauche de la vignette, case de 24 px. Visible au survol et au focus de la carte,
+   et sur toutes les cartes dès qu'une démo est sélectionnée (.sel-shown sur la carte). */
+.sel-pick {
+  position: absolute;
+  top: var(--fd-space-2);
+  left: var(--fd-space-2);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-xs);
+  opacity: 0;
+  transition: opacity var(--fd-motion-duration-fast, 120ms);
+}
+.sel-pick input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+.sel-shown .sel-pick,
+.sel-hover:hover .sel-pick,
+.sel-hover:focus-within .sel-pick {
+  opacity: 1;
+}
+/* Sur un écran tactile, pas de survol : la case reste visible */
+@media (hover: none) {
+  .sel-pick {
+    opacity: 1;
+  }
+}
+/* Carte cochée : contour de r095 (2 px focus, par-dessus la vignette) et voile primary-soft à 40 % */
+.sel-ring {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border: 2px solid var(--fd-color-focus);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sel-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--fd-color-primary-soft);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ===== Case de la liste ===== */
+/* Première colonne de 48 px ; l'en-tête porte « Tout sélectionner » à trois états */
+.demo-table .sel-col {
+  box-sizing: border-box;
+  width: 48px;
+  min-width: 48px;
+  padding-right: 0;
+  padding-left: 0;
+  text-align: center;
+}
+.sel-col input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* ===== Barre d'actions ===== */
+/* 56 px, rayon 16, surface-raised, ombre lg, 16 px au-dessus du bas de l'écran, centrée */
+.sel-bar {
+  position: fixed;
+  bottom: var(--fd-space-4);
+  left: var(--sel-x, 50%);
+  z-index: var(--fd-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--fd-space-1);
+  max-width: calc(100vw - 32px);
+  min-height: 56px;
+  padding: 0 var(--fd-space-2) 0 var(--fd-space-4);
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-overlay);
+  background: var(--fd-color-surface-raised);
+  box-shadow: var(--fd-shadow-lg);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.sel-count {
+  margin-right: var(--fd-space-1);
+  font-weight: 600;
+}
+.sel-all {
+  margin-right: var(--fd-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fd-color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sel-all:hover {
+  text-decoration: underline;
+}
+.sel-sep {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--fd-space-0-5);
+  background: var(--fd-color-border);
+}
+.sel-bar .sel-del {
+  color: var(--fd-color-danger);
+}
+.sel-close {
+  margin-left: auto;
+}
+/* À 390 px : la largeur moins 16 px de chaque côté, boutons de 44 px */
+@media (max-width: 639px) {
+  .sel-bar {
+    width: calc(100vw - 32px);
+    padding: 0 var(--fd-space-1) 0 var(--fd-space-3);
+  }
+  .sel-bar .fd-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+/* Tant que la barre est affichée, les toasts passent au-dessus d'elle */
+.sel-lift {
+  --fd-toast-bottom: 88px;
+}
+.sel-lift .mk .toasts {
+  bottom: 88px;
+}
+
+/* ===== Fenêtres ===== */
+/* Suppression : les titres des démos visées (5 au plus) */
+.sel-titles {
+  margin: 0 0 var(--fd-space-3);
+  padding-left: var(--fd-space-5);
+  font-weight: 600;
+}
+/* Étiquettes en groupe : liste des étiquettes à trois états */
+.sel-tags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-0-5);
+  max-height: 320px;
+  margin-top: var(--fd-space-2);
+  overflow-y: auto;
+}

@@ -3538,6 +3538,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`demos_status_restore`), « publiée » seulement si la démo a une version publiée.
 - Lot « démo HTML guidée en copie fixe » (chef, 20/12, spec UX eff7343a) : placé juste après r107, avant r108 + r125.
   Le Sandbox garde l'enregistrement vivant (D16).
+- r107, sélection (client) : le toast n'a qu'une action. Pour un résultat partiel, il garde « Annuler » (les démos
+  faites) et les refusées restent sélectionnées, elles seules, à la place du bouton « Voir » de la spec : le résultat
+  est le même sans second bouton. La barre et la case suivent la spec ; les boutons de la barre gardent leur icône
+  (spec §3), la planche les montrait en texte seul. La barre est centrée sur la zone de contenu, comme les toasts, et
+  les toasts passent au-dessus d'elle tant qu'elle est affichée. Échap et Ctrl + A agissent dans la liste et dans la
+  barre seulement, pas sur toute la page (un menu ouvert garde son Échap).
+- r107, étiquettes en groupe : une étiquette en tiret ne change pas tant qu'on n'y touche pas ; un clic la fait passer
+  à cochée, puis vide, puis cochée. Une démo qui a déjà 5 étiquettes est refusée pour l'ajout (« 5 étiquettes au plus
+  par démo »), les autres sont faites. Pas d'annulation pour les étiquettes (la spec n'en donne pas).
+- r113 : « Archiver » du menu d'une carte passe par la même RPC que le groupe (fenêtre si la démo est publiée, toast avec
+  « Annuler » 10 s) et ne touche pas à la sélection en cours.
 
 ## 20/12 · Extension, lot 14 « vrais sites » (dev extension, validé par le chef et la lead UX)
 

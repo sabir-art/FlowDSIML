@@ -185,7 +185,7 @@
   container-type: inline-size;
 }
 @media (max-width: 767px) {
-  .demo-table th:first-child {
+  .demo-table th.dt-title {
     min-width: 0;
   }
 }
@@ -203,7 +203,7 @@
   height: 7px;
 }
 /* Le nom garde la largeur : au moins 240 px, deux lignes au plus */
-.demo-table th:first-child {
+.demo-table th.dt-title {
   min-width: 200px;
 }
 .demo-table .dt-name a {
@@ -214,7 +214,7 @@
 }
 /* Tableau étroit (tablette) : le nom se resserre pour que tout tienne sans défilement */
 @container (max-width: 759px) {
-  .demo-table th:first-child {
+  .demo-table th.dt-title {
     min-width: 140px;
   }
   .demo-table :is(th, td) {
@@ -227,7 +227,7 @@
     padding-right: 6px;
     padding-left: 6px;
   }
-  .demo-table th:first-child {
+  .demo-table th.dt-title {
     min-width: 0;
   }
 }
@@ -235,6 +235,17 @@
   top: 10px;
   left: 10px;
   height: 24px;
+}
+/* r107 : la case de sélection prend le coin ; le badge se décale à sa droite quand elle est visible */
+.sel-shown > .ct-badge--cover,
+.sel-hover:hover > .ct-badge--cover,
+.sel-hover:focus-within > .ct-badge--cover {
+  left: 48px;
+}
+@media (hover: none) {
+  .sel-hover > .ct-badge--cover {
+    left: 48px;
+  }
 }
 /* Vue liste : type en icône et texte (sans pastille), statut comme sur les cartes */
 .demo-table .ct-badge {

@@ -2299,6 +2299,38 @@ async function install(page, state = seed()) {
           }
           return json(route, 200, id);
         }
+        // r107 : actions groupées (même contrat que la RPC : { done: [{ id, was, folder }], refused: [{ id, reason }] }).
+        // state.bulkRefuse : ids refusés pour « droits insuffisants » (résultat partiel)
+        case 'demos_bulk': {
+          const done = [];
+          const refused = [];
+          state.lastBulk = a;
+          for (const id of a.p_ids || []) {
+            const d = t.demos.find((x) => x.id === id);
+            if (!d || (a.p_action === 'restore') !== !!d.deleted_at) {
+              refused.push({ id, reason: 'not_found' });
+              continue;
+            }
+            if ((state.bulkRefuse || []).includes(id)) {
+              refused.push({ id, reason: 'forbidden' });
+              continue;
+            }
+            done.push({ id, was: d.status, folder: d.folder_id ?? null });
+            if (a.p_action === 'archive') d.status = 'archived';
+            else if (a.p_action === 'unarchive' && d.status === 'archived') d.status = 'draft';
+            else if (a.p_action === 'delete') d.deleted_at = new Date().toISOString();
+            else if (a.p_action === 'restore') d.deleted_at = null;
+            else if (a.p_action === 'move') d.folder_id = a.p_folder ?? null;
+          }
+          return json(route, 200, { done, refused });
+        }
+        case 'demos_status_restore': {
+          for (const it of a.p_items || []) {
+            const d = t.demos.find((x) => x.id === it.id);
+            if (d) d.status = it.status === 'published' && !d.current_version_id ? 'draft' : it.status;
+          }
+          return json(route, 200, null);
+        }
         case 'publish_demo': {
           const d = t.demos.find((x) => x.id === a.p_demo);
           const steps = t.steps.filter((s) => s.demo_id === d.id).sort((x, y) => x.position - y.position);

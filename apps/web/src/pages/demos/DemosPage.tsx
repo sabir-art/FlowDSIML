@@ -9,6 +9,7 @@ import {
   useState,
   type DragEvent,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
 import { useExtensionCardShown } from '../../components/ExtensionCard';
@@ -22,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { withRestLocale } from '../../i18n';
 import {
   Archive,
+  ArchiveRestore,
   ArrowUpDown,
   ArrowRight,
   BarChart3,
@@ -93,6 +95,10 @@ import { TagFilter, TagsDialog, useWorkspaceTags } from '../../components/Tags';
 import './demos.css';
 import { DEMO_DRAG, FolderColumn, type Scope } from './FolderColumn';
 import { DemoGrid, DemoTable, type DemoItemCtx } from './DemoList';
+import { useDemoSelection } from './useDemoSelection';
+import { useBulkDemoActions } from './useBulkDemoActions';
+import { SelectionBar } from './SelectionBar';
+import { BulkDialogs } from './BulkDialogs';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 import { useShiftFlip } from '../../lib/shiftFlip';
 
@@ -110,7 +116,6 @@ function colClosedByDefault(userId: string | undefined) {
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { LazyNotificationBell } from '../../components/notifications/LazyNotificationBell';
 import { usePublicPageList } from '../share/usePublicPageList';
-import { SHOW_SOON } from '../../lib/bientot';
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const CrumbLink = (p: { to: string; className?: string; title?: string; children?: ReactNode }) => (
@@ -432,6 +437,48 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     tagMode,
     tagStore.links,
   ]);
+
+  // ===== r107 : sélection multiple =====
+  const selection = useDemoSelection();
+  const order = visible.map((d) => d.id);
+  const orderKey = order.join(',');
+  /** Annonce aria-live : démos retirées de la sélection par un changement de filtre. */
+  const [selNote, setSelNote] = useState('');
+  useEffect(() => {
+    if (!demos) return;
+    const n = selection.prune(order);
+    setSelNote(n ? t('demos.sel.removed', { count: n }) : '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- suit la liste affichée (ordre et contenu)
+  }, [orderKey]);
+  const bulk = useBulkDemoActions({ demos: demos ?? [], selection, folders, tagStore, reload: load });
+  const selCount = selection.ids.size;
+  useEffect(() => {
+    // Les toasts passent au-dessus de la barre d'actions
+    document.body.classList.toggle('sel-lift', selCount > 0);
+    return () => document.body.classList.remove('sel-lift');
+  }, [selCount]);
+  /** Échap : vide la sélection ; le focus revient sur la dernière case touchée. */
+  const clearSelection = () => {
+    const last = selection.last();
+    selection.clear();
+    requestAnimationFrame(() => {
+      const box = last ? document.querySelector<HTMLInputElement>(`[data-pick="${last}"]`) : null;
+      box?.focus();
+    });
+  };
+  /** Ctrl + A (⌘ + A) hors d'un champ texte : tout le filtre en cours ; Échap : vide la sélection. */
+  const onListKey = (e: ReactKeyboardEvent) => {
+    if (!editable) return;
+    const el = e.target as HTMLElement;
+    const typing = !!el.closest('textarea, select, [contenteditable="true"], input:not([type="checkbox"])');
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && !typing) {
+      e.preventDefault();
+      selection.set(order);
+    } else if (e.key === 'Escape' && selCount > 0) {
+      e.preventDefault();
+      clearSelection();
+    }
+  };
 
   const [newOpen, setNewOpen] = useState(false);
   // Images déposées sur la page (voile plein contenu), passées à « Nouvelle démo »
@@ -804,18 +851,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           },
           { label: t('tags.title'), icon: <Tag />, onSelect: () => setTagging(d) },
           { label: t('demos.moveTo'), icon: <FolderInput />, onSelect: () => setMoving(d) },
-          // r113 : « Archiver » arrive avec r107 ; d'ici là, l'entrée n'est pas rendue
-          ...(SHOW_SOON
-            ? [
-                {
-                  label: t('demos.archive'),
-                  icon: <Archive />,
-                  disabled: true,
-                  end: <span className="soon-text">{t('shell.soon')}</span>,
-                  onSelect: () => {},
-                },
-              ]
-            : []),
+          // r113 (spec r107 §7) : Archiver une démo seule, même règle que le groupe ; « Désarchiver » si archivée
+          d.status === 'archived'
+            ? {
+                label: t('demos.sel.unarchive'),
+                icon: <ArchiveRestore />,
+                onSelect: () => bulk.actions.unarchiveOne(d),
+              }
+            : { label: t('demos.archive'), icon: <Archive />, onSelect: () => bulk.actions.archiveOne(d) },
           'separator',
           { label: t('common.delete'), icon: <Trash2 />, danger: true, onSelect: () => setToDelete(d) },
         ] as Array<MenuItem | 'separator'>)
@@ -861,7 +904,17 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     menuFor,
     demoDrag,
     duplicate,
+    // Un lecteur n'a pas de case (spec §3)
+    pick: editable
+      ? {
+          has: selection.has,
+          any: selCount > 0,
+          toggle: (id, range) => selection.toggle(id, range, order),
+          toggleAll: (on) => selection.set(on ? order : []),
+        }
+      : undefined,
   };
+  const picked = selCount ? bulk.picked() : [];
   const sortLabels: Record<Sort, string> = {
     updated: t('demos.sortUpdated'),
     created: t('demos.sortCreated'),
@@ -1041,7 +1094,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.demosDone')} />
             {error && <Alert kind="error">{error}</Alert>}
 
-            <section aria-labelledby="demos-list-title" className="demos-section">
+            <section aria-labelledby="demos-list-title" className="demos-section" onKeyDown={onListKey}>
               {/* PAGE-01 (COMP-01 §16) : le contenu ne répète pas le titre de la page ; le titre de la liste reste
                 pour les lecteurs d'écran, le nombre est dans le segmenté (« Toutes · 4 ») */}
               <h2 id="demos-list-title" className="sr-only">
@@ -1321,6 +1374,26 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               )}
             </section>
 
+            <p className="sr-only" aria-live="polite">
+              {selNote}
+            </p>
+            {editable && selCount > 0 && (
+              <div onKeyDown={onListKey}>
+                <SelectionBar
+                  count={selCount}
+                  total={visible.length}
+                  allArchived={picked.length > 0 && picked.every((d) => d.status === 'archived')}
+                  anyPublished={picked.some((d) => d.status === 'published')}
+                  canDelete={can('demo.delete')}
+                  actions={{
+                    ...bulk.actions,
+                    clear: clearSelection,
+                    selectAll: () => selection.set(order),
+                  }}
+                />
+              </div>
+            )}
+            <BulkDialogs bulk={bulk} folders={folders} hidden={hidden} tagStore={tagStore} />
             {tagging && <TagsDialog demo={tagging} store={tagStore} onClose={() => setTagging(null)} />}
             <Suspense fallback={null}>
               {/* L30-05 : démo générée depuis un plan texte (langue de l'interface) */}

@@ -36,6 +36,37 @@ export interface DemoItemCtx {
   menuFor: (d: Demo) => Array<MenuItem | 'separator'>;
   demoDrag: (d: Demo) => { draggable?: boolean; onDragStart?: (e: DragEvent) => void };
   duplicate: (d: Demo) => void;
+  /** r107 : sélection multiple ; absente pour un lecteur (aucune case). */
+  pick?: DemoPick;
+}
+
+/** r107 : état et gestes de la sélection, fournis par la page. */
+export interface DemoPick {
+  has: (id: string) => boolean;
+  /** Au moins une démo sélectionnée : les cases restent visibles sur toutes les cartes. */
+  any: boolean;
+  /** Case touchée ; `range` : Maj + clic (plage depuis la dernière case touchée). */
+  toggle: (id: string, range: boolean) => void;
+  /** En-tête de la liste : tout le filtre en cours, ou rien. */
+  toggleAll: (on: boolean) => void;
+}
+
+/** Case d'une démo (carte ou ligne). Maj + clic coche la plage ; Espace coche la seule case. */
+function PickBox({ d, pick }: { d: Demo; pick: DemoPick }) {
+  const { t } = useTranslation();
+  return (
+    <input
+      type="checkbox"
+      data-pick={d.id}
+      checked={pick.has(d.id)}
+      aria-label={t('demos.sel.select', { title: d.title })}
+      onClick={(e) => {
+        e.stopPropagation();
+        pick.toggle(d.id, e.shiftKey);
+      }}
+      onChange={() => undefined}
+    />
+  );
 }
 
 // ===== Vue liste =====
@@ -48,7 +79,14 @@ export function DemoTable({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
         <caption className="sr-only">{t('demos.listCaption')}</caption>
         <thead>
           <tr>
-            <th scope="col">{t('demos.colName')}</th>
+            {ctx.pick && (
+              <th scope="col" className="sel-col">
+                <HeadBox demos={demos} pick={ctx.pick} />
+              </th>
+            )}
+            <th scope="col" className="dt-title">
+              {t('demos.colName')}
+            </th>
             {!ctx.sandbox && (
               <th scope="col" className="dt-md">
                 {t('ctype.col')}
@@ -80,6 +118,11 @@ export function DemoTable({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
             const rate = s ? Math.round(completionRate(s.visitors, s.completions) * 100) : 0;
             return (
               <tr key={d.id} {...ctx.demoDrag(d)}>
+                {ctx.pick && (
+                  <td className="sel-col">
+                    <PickBox d={d} pick={ctx.pick} />
+                  </td>
+                )}
                 <td>
                   <span className="dt-name">
                     <span className="dt-thumb" aria-hidden="true">
@@ -145,11 +188,13 @@ export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
     <ul className="demo-grid">
       {demos.map((d) => {
         const s = ctx.stats[d.id];
+        const on = !!ctx.pick?.has(d.id);
+        const cls = ctx.pick ? (ctx.pick.any ? ' sel-shown' : ' sel-hover') : '';
         return (
           <li
             key={d.id}
             {...ctx.demoDrag(d)}
-            className="fd-card demo-card"
+            className={`fd-card demo-card${cls}`}
             onKeyDown={(e) => {
               // DSH-05 : ⌘D / Ctrl+D duplique la démo dont la carte a le focus
               if (ctx.editable && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
@@ -158,8 +203,15 @@ export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
               }
             }}
           >
+            {ctx.pick && (
+              <span className="sel-pick">
+                <PickBox d={d} pick={ctx.pick} />
+              </span>
+            )}
+            {on && <span className="sel-ring" aria-hidden="true" />}
             {!ctx.sandbox && <TypeBadge type={ctx.typeOf(d)} cover tone />}
             <div className={`demo-cover${ctx.covers[d.id] ? ' fd-player-scope' : ''}`} aria-hidden="true">
+              {on && <span className="sel-veil" />}
               {ctx.covers[d.id] ? (
                 <img src={ctx.covers[d.id]} alt="" loading="lazy" />
               ) : (
@@ -218,6 +270,24 @@ export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
         );
       })}
     </ul>
+  );
+}
+
+/** En-tête de la liste : « Tout sélectionner », à trois états (rien, partiel, tout). */
+function HeadBox({ demos, pick }: { demos: Demo[]; pick: DemoPick }) {
+  const { t } = useTranslation();
+  const n = demos.filter((d) => pick.has(d.id)).length;
+  const all = n > 0 && n === demos.length;
+  return (
+    <input
+      type="checkbox"
+      checked={all}
+      ref={(el) => {
+        if (el) el.indeterminate = n > 0 && !all;
+      }}
+      aria-label={t('demos.sel.selectAllAria')}
+      onChange={() => pick.toggleAll(!all)}
+    />
   );
 }
 
