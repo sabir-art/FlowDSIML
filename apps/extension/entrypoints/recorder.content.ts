@@ -1,3 +1,4 @@
+import { frameOffset, watchFrames } from '@/lib/frames';
 import { CAPTURE_MAX_MS } from '@/lib/captureQueue';
 import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { defineContentScript } from 'wxt/utils/define-content-script';
@@ -502,23 +503,31 @@ export default defineContentScript({
     document.addEventListener('pointermove', onPointerMove, true);
 
     let last = 0;
-    function onPointerDown(ev: PointerEvent) {
+    /** `inFrame` : l'appui vient d'un cadre du même site (positions à décaler de la place du cadre). */
+    function onPointerDown(ev: PointerEvent, inFrame?: HTMLIFrameElement) {
       // En pause, les clics ne sont pas capturés (L60 §2)
       if (!ev.isTrusted || ev.button !== 0 || tracing || ui.paused || ui.isSending) return;
       const now = Date.now();
       if (now - last < 400) return; // anti double-clic
-      const target = ev.target instanceof Element ? ev.target : null;
+      // Un élément d'un cadre vient d'une autre fenêtre : `instanceof Element` y est faux
+      const target = (ev.target as Node | null)?.nodeType === 1 ? (ev.target as Element) : null;
       if (target?.closest('[data-fd-ui]')) return;
       last = now;
       const el = pick(target);
+      const off = inFrame ? frameOffset(inFrame) : { left: 0, top: 0 };
+      const at = { x: ev.clientX + off.left, y: ev.clientY + off.top };
+      const box = (e: Element) => {
+        const r = rect(e);
+        return { ...r, left: r.left + off.left, top: r.top + off.top };
+      };
       // Annoncé tout de suite : si la page part avant la capture, l'étape ne se perd pas en silence
       const intent = crypto.randomUUID();
       void browser.runtime.sendMessage({ type: 'fd:click-intent', id: intent }).catch(() => undefined);
       const payload: ClickPayload = {
         type: 'fd:click',
         intent,
-        click: { x: ev.clientX, y: ev.clientY },
-        element: el ? rect(el) : null,
+        click: at,
+        element: el ? box(el) : null,
         label: el
           ? elementLabel({
               text: labelText(el),
@@ -564,7 +573,7 @@ export default defineContentScript({
             return missedNow().then((missed) => (missed?.id === intent ? tellMissed() : undefined));
           }
           // Hors de l'image : l'anneau et la carte arrivent une fois la capture prise
-          ring(ev.clientX, ev.clientY);
+          ring(at.x, at.y);
           card.show({
             n: got.n,
             id: got.id,
@@ -582,7 +591,23 @@ export default defineContentScript({
         });
     }
 
-    document.addEventListener('pointerdown', onPointerDown, true);
+    const onDown = (ev: PointerEvent) => onPointerDown(ev);
+    document.addEventListener('pointerdown', onDown, true);
+    // Cadres : ceux du même site sont capturés comme la page ; pour les autres, on le dit une fois
+    const stopFrames = watchFrames({
+      inside: onPointerDown,
+      outside: () => {
+        if (ui.paused || ui.isSending) return;
+        say(`${s.frameTitle}. ${s.frameSubClicks}`);
+        card.info({
+          title: s.frameTitle,
+          sub: s.frameSubClicks,
+          button: s.noticeOk,
+          onButton: () => undefined,
+          ms: 8000,
+        });
+      },
+    });
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as { type?: string })?.type === 'fd:paused')
         ui.setPaused(!!(msg as { paused?: boolean }).paused);
@@ -596,7 +621,8 @@ export default defineContentScript({
         ui.sending(p.done ?? 0, p.total ?? 0);
       }
       if ((msg as { type?: string })?.type === 'fd:recorder-stop') {
-        document.removeEventListener('pointerdown', onPointerDown, true);
+        document.removeEventListener('pointerdown', onDown, true);
+        stopFrames();
         document.removeEventListener('pointermove', onPointerMove, true);
         browser.storage.onChanged.removeListener(onStorage);
         host.remove();
