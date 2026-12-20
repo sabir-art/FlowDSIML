@@ -9,6 +9,7 @@ import {
   Globe,
   Images,
   Info,
+  LoaderCircle,
   LayoutTemplate,
   Palette,
   ShieldCheck,
@@ -571,7 +572,11 @@ export function CenterSettings() {
               </div>
               <span
                 className={
-                  slugState === 'ok' ? 'ok-line' : slugState === 'checkError' ? 'info-line' : 'err-line'
+                  slugState === 'ok'
+                    ? 'ok-line'
+                    : slugState === 'checkError' || slugState === 'checking'
+                      ? 'info-line'
+                      : 'err-line'
                 }
                 id="c-slug-h"
                 role="status"
@@ -580,7 +585,10 @@ export function CenterSettings() {
                   <CircleCheck aria-hidden="true" />
                 ) : slugState === 'checkError' ? (
                   <Info aria-hidden="true" />
-                ) : slugState === 'checking' ? null : (
+                ) : slugState === 'checking' ? (
+                  // r123 : vérification en cours, texte atténué avec une petite roue (ni vert ni rouge)
+                  <LoaderCircle className="spin" aria-hidden="true" />
+                ) : (
                   <CircleAlert aria-hidden="true" />
                 )}
                 {slugState === 'checkError' ? t('center.slugCheckError') : t(`center.slug_${slugState}`)}
