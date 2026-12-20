@@ -33,7 +33,7 @@ const SCREENS = process.env.ONLY
       'Assistance IA (activée)',
       'Glossaire',
       'Centre de formation (réglages)',
-      'Page publique',
+      'Centre · Catalogue (démos choisies, encart)',
       'Démos · export PDF',
       'Quiz (éditeur)',
       'Diffuser · SCORM',

@@ -450,6 +450,11 @@
   display: grid;
   gap: 4px;
 }
+/* La légende d'un fieldset n'est pas un élément de la grille : son écart avec la 1re ligne est porté ici */
+.cta14 > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
 
 /* Lot 2 (F4 §3) : actions de la carte « Sections » et fenêtre d'une Collection ou d'une Automatique */
 .sec14-acts {
