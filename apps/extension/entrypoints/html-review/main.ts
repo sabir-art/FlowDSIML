@@ -306,6 +306,9 @@ function responsesReplaced(p: PendingHtmlPage): number {
   ).piiReplaced;
 }
 
+/** Valeurs remplacées dans les données chargées par les pages gardées (0 hors enregistrement vivant). */
+const dataReplaced = () => (liveOn() ? livePages().reduce((n, p) => n + responsesReplaced(p), 0) : 0);
+
 /** Réponses du site : une ligne par page qui en a lu, sans action. */
 function responseRows(): Row[] {
   return livePages()
@@ -534,15 +537,31 @@ function renderGroup(v: GroupView) {
       focusKey(`gwhy:${g}`);
     });
   }
+  const inData = g === 'pii' ? dataReplaced() : 0;
   const kids: HTMLElement[] = [
     h(
       'div',
       { class: 'gh2 gr' },
       h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(GROUP_ICON[g], 20)),
-      h('div', { class: 'tx' }, h('h2', { id: `gt-${g}` }, title), h('span', { class: 'mu' }, stateOf(g))),
+      h(
+        'div',
+        { class: 'tx' },
+        h('h2', { id: `gt-${g}` }, title),
+        h('span', { class: 'mu' }, stateOf(g)),
+        ...(inData
+          ? [
+              h(
+                'span',
+                { class: 'mu', id: 'pii-data' },
+                fmt(inData === 1 ? s.live.dataLoaded_one : s.live.dataLoaded_other, { n: nb(inData) }),
+              ),
+            ]
+          : []),
+      ),
       h('span', { class: 'cnt' }, nb(count)),
       why,
-      toggle,
+      // Rien à déplier quand la carte ne porte que la ligne des données chargées
+      count ? toggle : h('span', {}),
     ),
   ];
   if (g !== 'pages' && v.whyOpen)
@@ -622,7 +641,10 @@ function renderSummary() {
  * copiées, scripts gardés et rejoués, données personnelles remplacées dans les copies et les réponses). Pas de note.
  */
 function renderLiveSummary() {
-  const replaced = countOf('pii') - keptIn('pii') + livePages().reduce((n, p) => n + responsesReplaced(p), 0);
+  // Décision UX du 20/12 : le chiffre ne compte que ce qui est visible dans les pages copiées. Les valeurs
+  // remplacées dans les données chargées par la page (souvent des noms de catalogue) sont dites à part,
+  // dans la carte « Données personnelles remplacées » ; le masquage, lui, ne change pas
+  const replaced = countOf('pii') - keptIn('pii');
   const L = s.live;
   const tile = (n: number, one: string, other: string, dOne: string, dOther: string) =>
     h(
@@ -752,7 +774,8 @@ function renderAll() {
     : ['pages', ...REVIEW_GROUPS];
   const kids: HTMLElement[] = [];
   for (const g of order) {
-    if (!sizeOf(g)) continue;
+    // La carte des données personnelles reste là pour dire les valeurs remplacées dans les données chargées
+    if (!sizeOf(g) && !(g === 'pii' && dataReplaced() > 0)) continue;
     let v = views.get(g);
     if (!v) {
       v = {
