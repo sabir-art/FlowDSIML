@@ -5,6 +5,9 @@
  * la page.
  *  1. Sur le site : le bouton du menu est visible, sa liste est repliée, le contenu sans emplacement est caché.
  *  2. Sur la copie relue sans script (comme le canevas de l'éditeur) : même chose, et le texte ordinaire reste.
+ *  3. Ce que le composant dessine lui-même dans son arbre caché (la pastille « Carte ») est dans la copie,
+ *     avec son style ; ce style ne déborde pas sur le reste de la page (décision du chef du 20/12 : arbre
+ *     caché recopié à plat, nettoyage commun inchangé).
  * Le test sert lui-même sa page (port 54422). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -40,7 +43,9 @@ const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>
   customElements.define('doc-carte', class extends HTMLElement {
     constructor() {
       super();
-      this.attachShadow({ mode: 'open' }).innerHTML = '<span>Carte</span>';
+      this.attachShadow({ mode: 'open' }).innerHTML =
+        '<style>:host{display:block}.pastille{background:rgb(0, 128, 0);color:#fff;padding:4px}p{color:rgb(255, 0, 0)}</style>' +
+        '<span class="pastille" id="pastille">Carte</span>';
     }
   });
 </script></body></html>`;
@@ -147,6 +152,22 @@ const pareil = (a) => JSON.stringify(a) === JSON.stringify(ATTENDU);
   ok(
     /Convertisseur de couleurs/.test(html) && /id="liste"[^>]*display:\s*none/.test(html),
     'la liste repliée reste dans la copie, cachée (elle n’est pas supprimée)',
+  );
+  const dessine = await copie.evaluate(() => {
+    const p = document.getElementById('pastille');
+    return {
+      pastille: !!p && p.getClientRects().length > 0,
+      fond: p ? getComputedStyle(p).backgroundColor : '',
+      texte: getComputedStyle(document.getElementById('texte')).color,
+    };
+  });
+  ok(
+    dessine.pastille && dessine.fond === 'rgb(0, 128, 0)',
+    `ce que le composant dessine dans son arbre caché est copié, avec son style (${JSON.stringify(dessine)})`,
+  );
+  ok(
+    dessine.texte !== 'rgb(255, 0, 0)',
+    `le style du composant ne déborde pas sur le reste de la page (texte ${dessine.texte})`,
   );
   if (SHOTS) await copie.screenshot({ path: `${SHOTS}/composants-copie.png` });
   await b.close();
