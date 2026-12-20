@@ -179,6 +179,14 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
           setupBusy: document.getElementById('setup').getAttribute('aria-busy'),
           back: document.getElementById('mv-back').disabled,
           rows: document.getElementById('mv-rows').inert,
+          // Recette UX : désactivés à l'œil (aria-disabled et opacité du style désactivé), pas seulement muets
+          grey: [
+            ...document.querySelectorAll(
+              '#mv-back, #dest-change, #mv-rows [role="switch"], #mv-rows .seg button',
+            ),
+          ]
+            .filter((e) => e.getClientRects().length)
+            .map((e) => `${e.getAttribute('aria-disabled')}:${getComputedStyle(e).opacity}`),
           error: vis('error') ? document.getElementById('error-text').textContent.trim() : '',
         };
       });
@@ -186,7 +194,7 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
     await popup.waitForTimeout(200);
     const early = await seen();
     ok(
-      early.start && !early.busy && early.setupBusy === null,
+      early.start && !early.busy && early.setupBusy === null && early.grey.every((g) => g === 'null:1'),
       `attente du démarrage : rien ne change avant 0,5 s (${JSON.stringify(early)})`,
     );
     await popup.waitForSelector('#perm-busy', { state: 'visible', timeout: 3000 }).catch(() => undefined);
@@ -198,7 +206,9 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
         waiting.ariaBusy === 'true' &&
         waiting.setupBusy === 'true' &&
         waiting.back &&
-        waiting.rows,
+        waiting.rows &&
+        waiting.grey.length >= 4 &&
+        waiting.grey.every((g) => g === 'true:0.45'),
       `attente du démarrage : bouton occupé « Démarrage… », vue du mode figée (${JSON.stringify(waiting)})`,
     );
     if (SHOTS) await popup.screenshot({ path: `${SHOTS}/demarrage-attente.png` });
@@ -206,7 +216,12 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
     await popup.waitForTimeout(300);
     const after = await seen();
     ok(
-      !after.busy && after.setupBusy === null && !after.back && !after.rows && after.error === SAID,
+      !after.busy &&
+        after.setupBusy === null &&
+        !after.back &&
+        !after.rows &&
+        after.grey.every((g) => g === 'null:1') &&
+        after.error === SAID,
       `attente du démarrage : à la fin, le message et la vue de nouveau utilisable (${JSON.stringify(after)})`,
     );
     await popup.evaluate(() => sessionStorage.removeItem('fd.e2e.fakeBar'));

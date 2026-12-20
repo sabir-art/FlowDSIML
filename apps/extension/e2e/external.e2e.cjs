@@ -121,6 +121,9 @@ const WS = '11111111-1111-4111-8111-111111111111';
       (await review.textContent('#h1')) === 'Vérifier les pages' &&
       /^Ajouter \d+ pages?$/.test((await review.textContent('#send')).trim()) &&
       !(await review.isVisible('#kind')) &&
+      // Recette UX : ligne seule (plus de libellé « Type »), icône « box » du Sandbox
+      !(await review.isVisible('#vk')) &&
+      (await review.innerHTML('#kline svg')).includes('M21 8a2 2 0 0 0-1-1.73') &&
       !(await review.isVisible('#vt')),
     `revue d’un ajout à un Sandbox : « Vérifier les pages », « Destination : pages ajoutées au Sandbox… », « Ajouter n pages », sans titre ni choix du type (${await review.textContent('#kline')} ; ${await review.textContent('#send')})`,
   );
