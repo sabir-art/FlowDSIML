@@ -172,3 +172,33 @@ Depuis la version 0.3.3, un clic sur une tuile ouvre la vue du mode. C'est le bo
 - **Après 0,5 s :** le bouton « Démarrer » devient le bouton occupé « Démarrage… » de l'encart d'autorisation (`loader-circle`, `aria-busy="true"`, fixe si mouvement réduit). La vue porte `aria-busy="true"`.
 - **Réglages de la vue et flèche « Retour » :** ils sont visiblement désactivés (style désactivé existant et `aria-disabled="true"`), pas seulement muets. Un contrôle qui a l'air actif mais ne répond pas fait croire à une panne.
 - **À la fin :** le message final s'affiche et la vue redevient utilisable.
+
+## Suite du lot 13 — f6c8aace et 239d6da1 (20/12)
+
+Verdict : **OK**, avec 1 reprise et 2 P3.
+
+Tests rejoués :
+- demarrage-sans-barre 25 ok ;
+- guided 19 ok ;
+- ajout-popup 4 ok ;
+- popup 157 ok ;
+- a11y 56 ok.
+
+Ce qui est conforme :
+- **Carte de fin de guidage :** `circle-check` vert.
+- **Vérification d'un ajout à une démo HTML guidée :** « Vérifier les étapes », « Destination : ajout à « … », à la fin », « Ajouter 1 étape ». Le mot « Sandbox » n'apparaît nulle part.
+- **Ajout à un Sandbox :** « Vérifier les pages », « Ajouter n pages ». J'ai lu le test external.e2e, je ne l'ai pas rejoué : il demande un build sans débogage.
+- **Attente :** rien avant 0,5 s, puis le bouton occupé « Démarrage… », et à la fin le message, avec la vue de nouveau utilisable.
+- **PDF sans titre :** « Sur guide.pdf · localhost:54400 ».
+
+![Attente du démarrage](lot13b-attente-demarrage.png)
+![Vérification d'un ajout à une démo HTML guidée](lot13b-verification-ajout-html.png)
+
+### Reprise — les réglages ne sont pas visiblement grisés pendant l'attente
+
+Ils ne répondent plus, mais ils ont l'air actifs : « Changer », les interrupteurs, la taille de l'onglet, le cadre et la flèche « Retour ». Il faut appliquer la demande du 19/12 : style désactivé existant (opacité des contrôles désactivés) et `aria-disabled="true"` sur chacun, pendant l'attente seulement.
+
+### P3
+
+- **Libellé « Type » :** sur l'écran de vérification d'un ajout, il surmonte la ligne « Destination : … ». Il ne correspond plus au contenu. Pour un ajout, retirer « Type » et garder la ligne seule.
+- **Icône de la ligne de destination :** c'est `box` (l'icône du Sandbox), y compris pour une démo HTML guidée. Prendre l'icône du type de la démo d'arrivée : `code` pour une démo HTML guidée, `box` pour un Sandbox.
