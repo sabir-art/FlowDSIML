@@ -618,9 +618,13 @@ export function CenterSettings() {
                 id="c-title"
                 className="fd-input"
                 maxLength={120}
+                aria-describedby="c-title-h"
                 value={draft.title ?? ''}
                 onChange={(e) => update({ title: e.target.value })}
               />
+              <span className="fd-help" id="c-title-h">
+                {t('center.titleHelp')}
+              </span>
             </div>
             <div className="fd-field">
               <label className="fd-label" htmlFor="c-intro">

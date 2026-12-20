@@ -268,9 +268,25 @@ const fixture = (center = {}) => ({
   ok(row().draft.kind === 'demo', 'type de centre enregistré');
   ok((await a.locator('#c-vis').count()) === 0, 'Catalogue de démos : formations masquées');
   ok(
-    (await a.getByLabel('Titre du héros', { exact: true }).getAttribute('placeholder')) ===
+    (await a.getByLabel('Titre de la page', { exact: true }).getAttribute('placeholder')) ===
       'Découvrez nos outils',
     'héros : valeur par défaut proposée',
+  );
+  // r120 : libellés sans jargon, groupe « Bouton de contact », aide du titre du centre.
+  ok(
+    (await a.getByLabel('Phrase d’accroche', { exact: true }).getAttribute('maxlength')) === '160' &&
+      (await a
+        .getByRole('group', { name: 'Bouton de contact', exact: true })
+        .getByLabel('Texte du bouton')
+        .count()) === 1 &&
+      (await a.getByText(/héros|Libellé/).count()) === 0,
+    'r120 : « Titre de la page », « Phrase d’accroche » (160), « Bouton de contact » › « Texte du bouton »',
+  );
+  ok(
+    (await a.locator('#c-title').getAttribute('aria-describedby')) === 'c-title-h' &&
+      (await a.locator('#c-title-h').innerText()) ===
+        'Nom affiché dans l’onglet du navigateur et dans l’en-tête.',
+    'r120 : aide du champ « Titre » du centre',
   );
   await a.getByLabel('Lien', { exact: true }).fill('http://acme.example');
   await a.getByLabel('Lien', { exact: true }).blur();
