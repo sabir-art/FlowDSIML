@@ -4,17 +4,19 @@ import { Check } from 'lucide-react';
 import { Button } from '@flowdsiml/ui';
 import './center-guide.css';
 
-/** État d'une étape du guide : faite, à faire maintenant, ou plus tard. */
-export type GuideStep = 'done' | 'now' | 'later';
+/** État d'une étape du guide : faite, à faire maintenant, plus tard, ou à surveiller (r126). */
+export type GuideStep = 'done' | 'now' | 'later' | 'warn';
 
 /**
  * Centre de formation, guide v2 (centre-formation-clarte §2.4 et §2.4 bis) : les 3 étapes du cycle (créer une
  * formation, la rendre visible, publier le centre). La première étape non faite est « à faire maintenant ».
  */
 export function guideSteps(s: { courses: number; publishable: boolean; published: boolean }): GuideStep[] {
-  const done = [s.courses > 0, s.publishable, s.published];
+  const visible = s.courses > 0 && s.publishable;
+  // r126 : « Publiez le centre » n'est fait qu'avec au moins une formation visible
+  const done = [s.courses > 0, s.publishable, s.published && visible];
   const now = done.indexOf(false);
-  return done.map((d, i) => (d ? 'done' : i === now ? 'now' : 'later'));
+  return done.map((d, i) => (d ? 'done' : i === 2 && s.published ? 'warn' : i === now ? 'now' : 'later'));
 }
 
 const hiddenKey = (user: string, ws: string) => `fd.center.guide.hidden.${user}.${ws}`;
@@ -113,7 +115,13 @@ export function CenterGuide({
                   <span className="sr-only">{t('center.guide.later')}</span>
                 ) : (
                   <span className={`cfg-guide__state is-${s}`}>
-                    {t(s === 'done' ? 'center.guide.done' : 'center.guide.now')}
+                    {t(
+                      s === 'done'
+                        ? 'center.guide.done'
+                        : s === 'warn'
+                          ? 'center.guide.warnEmpty'
+                          : 'center.guide.now',
+                    )}
                   </span>
                 )}
                 <span className="cfg-guide__help">

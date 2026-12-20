@@ -57,6 +57,11 @@
   background: var(--fd-color-success-soft);
   color: var(--fd-color-success);
 }
+/* r126 : centre publié sans formation visible, ton attention */
+.cfg-guide__step.is-warn .cfg-guide__num {
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+}
 .cfg-guide__num svg,
 .cfg-guide__ok svg {
   width: 16px;
@@ -90,6 +95,14 @@
 .cfg-guide__state.is-done {
   background: var(--fd-color-success-soft);
   color: var(--fd-color-success);
+}
+.cfg-guide__state.is-warn {
+  height: auto;
+  min-height: 22px;
+  padding-block: 3px;
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+  line-height: 16px;
 }
 .cfg-guide__help {
   font: 400 13.5px / 20px var(--fd-font-sans);

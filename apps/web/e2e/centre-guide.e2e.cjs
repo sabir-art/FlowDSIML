@@ -49,7 +49,7 @@ function measure() {
       const o = s.getBoundingClientRect();
       return r.left >= o.left && r.right <= o.right && r.top >= o.top && r.bottom <= o.bottom;
     }),
-    states: steps.map((s) => s.className.match(/is-(done|now|later)/)[1]),
+    states: steps.map((s) => s.className.match(/is-(done|now|later|warn)/)[1]),
     labels: steps.map((s) => s.querySelector('.cfg-guide__state')?.textContent ?? ''),
     sr: steps.map((s) => s.querySelector('.sr-only')?.textContent ?? ''),
     above:
@@ -96,7 +96,11 @@ function measure() {
       new MutationObserver(scan).observe(document, { subtree: true, childList: true, attributes: true });
     });
     const s = seed();
-    seedCenterTables(s, { empty: mode === 'empty', published: mode === 'done' });
+    seedCenterTables(s, {
+      empty: mode === 'empty' || mode === 'pubEmpty',
+      published: mode === 'done' || mode === 'pubEmpty',
+      publishedEmpty: mode === 'pubEmpty',
+    });
     // La langue suit le profil de la personne
     if (lang === 'en') s.tables.profiles[0].locale = 'en';
     await install(p, s);
@@ -128,6 +132,35 @@ function measure() {
       `r112 390 ${theme} : la raison passe sous le titre, sans défilement horizontal (${JSON.stringify(r)})`,
     );
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `r112-390-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== r126 : centre publié sans formation, l'étape 3 n'est pas « Fait » =====
+  for (const [width, theme] of [
+    [1440, 'light'],
+    [1440, 'dark'],
+    [390, 'light'],
+    [390, 'dark'],
+  ]) {
+    const { p, ctx } = await open('pubEmpty', { width, theme });
+    const m = await p.evaluate(measure);
+    const tone = await p.evaluate(() => {
+      const st = document.querySelectorAll('.cfg-guide__step')[2].querySelector('.cfg-guide__state');
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--fd-color-warning)';
+      document.body.append(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      return getComputedStyle(st).color === want;
+    });
+    ok(
+      m.states.join() === 'now,later,warn' &&
+        norm(m.labels[2]) === 'En ligne, mais vide : créez une formation.' &&
+        tone &&
+        !m.labels.some((l) => norm(l) === 'Fait'),
+      `r126 ${width} ${theme} : étape 3 en attention, jamais « Fait » (${m.states.join(', ')} · ${norm(m.labels[2])})`,
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `r126-${width}-${theme}.png`) });
     await ctx.close();
   }
 
