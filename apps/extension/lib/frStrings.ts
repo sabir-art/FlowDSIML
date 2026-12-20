@@ -481,6 +481,8 @@ export const fr = {
   destChangeLabel: 'Changer la destination',
   destTitle: 'Destination',
   modesHelp: 'Choisissez un mode pour voir ses réglages. Entrée ouvre votre dernier choix.',
+  htmlTip:
+    'Acceptez les cookies et fermez les fenêtres avant de démarrer : la première page est copiée telle quelle.',
   modesHelpFirst: 'Choisissez un mode pour voir ses réglages.',
   prefsTitle: 'Réglages de capture',
   prefsSaved: 'Réglages mémorisés pour les prochaines captures.',

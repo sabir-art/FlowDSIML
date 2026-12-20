@@ -42,6 +42,7 @@ import {
   EyeOff,
   Folder,
   Globe,
+  Info,
   Layers,
   ListPlus,
   LoaderCircle,
@@ -105,6 +106,7 @@ const ICONS = {
   EyeOff,
   Folder,
   Globe,
+  Info,
   Layers,
   ListPlus,
   LoaderCircle,
@@ -317,6 +319,8 @@ function openMode(k: TypeKey) {
     icon: icon(m.icon, 20),
     page: pageText,
   });
+  // Vues HTML et Sandbox : rappel avant de démarrer (la première page est copiée telle quelle)
+  show('mv-tip', k === 'html' || k === 'sandbox');
   setModeState(true);
   syncModeStart();
   // Entrée ouvre la vue, un second Entrée démarre
