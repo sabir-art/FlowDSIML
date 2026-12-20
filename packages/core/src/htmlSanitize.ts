@@ -144,11 +144,11 @@ export function sanitizeDom(root: Element, pageUrl?: string): HtmlSecurityCounts
       c.externalLinks++;
     if (tag === 'input') {
       const type = (el.getAttribute('type') ?? 'text').toLowerCase();
+      // Données tapées retirées (mots de passe possibles) ; l'état affiché, `checked`, est gardé (décision du 20/12)
       if (!['button', 'submit', 'reset', 'image'].includes(type)) el.removeAttribute('value');
-      el.removeAttribute('checked');
     }
     if (tag === 'textarea') el.textContent = '';
-    if (tag === 'option') el.removeAttribute('selected');
+    // `selected` des <option> gardé : c'est l'état affiché de la liste, pas une donnée tapée
     if (tag === 'style') {
       c.other += cssHits(el.textContent ?? '');
       el.textContent = sanitizeCss(el.textContent ?? '');

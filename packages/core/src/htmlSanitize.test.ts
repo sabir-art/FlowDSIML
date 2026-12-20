@@ -29,7 +29,24 @@ describe('sanitizeDom', () => {
     expect(html).toContain('value="Envoyer"');
     expect(html).toContain('data:image/webp;base64,AAAA');
     expect(doc.querySelector('form')!.hasAttribute('action')).toBe(false);
-    expect(doc.querySelector('option')!.hasAttribute('selected')).toBe(false);
+    expect(doc.querySelector('option')!.hasAttribute('selected')).toBe(true);
+  });
+  it('20/12 : état affiché gardé (checked, selected), données tapées retirées (value, textarea)', () => {
+    const doc = new DOMParser().parseFromString(
+      `<body><form><input type="checkbox" name="a" value="oui" checked onclick="x()"><input type="radio" name="t" value="clair" checked>
+      <input type="radio" name="t" value="sombre"><input type="text" value="Camille"><input type="password" value="secret">
+      <textarea onfocus="x()">notes</textarea><select onchange="x()"><option>Standard</option><option selected>Clair</option></select></form>
+      <script>alert(1)</script></body>`,
+      'text/html',
+    );
+    sanitizeDom(doc.documentElement);
+    const html = doc.documentElement.outerHTML;
+    expect(doc.querySelector('input[type=checkbox]')!.hasAttribute('checked')).toBe(true);
+    expect(doc.querySelectorAll('input[type=radio][checked]')).toHaveLength(1);
+    expect(doc.querySelector('input[type=radio][checked]')!.getAttribute('name')).toBe('t');
+    expect([...doc.querySelectorAll('option')].map((o) => o.selected)).toEqual([false, true]);
+    expect(html).not.toMatch(/Camille|secret|notes|value="oui"|value="clair"/);
+    expect(html).not.toMatch(/\son\w+=|<script/i);
   });
   it('CSS sans @import ni exécution', () => {
     expect(

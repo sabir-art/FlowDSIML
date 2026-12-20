@@ -27,15 +27,31 @@ Deno.test('retire scripts, cadres, gestionnaires, URL dangereuses et saisies', (
     /@import/i,
     /Camille|secret|notes/,
     /data:text\/html/,
-    /selected/,
     /target=/,
   ])
     assert(!bad.test(out), `${bad} : ${out}`);
   assertMatch(out, /^<!doctype html>/);
   assertMatch(out, /href="https:\/\/acme\.example\/ok"/);
   assertMatch(out, /value="Envoyer"/);
+  // 20/12 : l'état affiché de la liste est gardé
+  assertMatch(out, /<option selected[^>]*>Paris/);
   assertMatch(out, /data:image\/webp;base64,AAAA/);
   assertMatch(out, /\.a\{color:red;/);
+});
+
+Deno.test('20/12 : état affiché gardé (checked, selected), données tapées retirées (value, textarea)', () => {
+  const out = sanitizePage(
+    `<form><input type="checkbox" name="a" value="oui" checked onclick="x()"><input type="radio" name="t" value="clair" checked>
+    <input type="radio" name="t" value="sombre"><input type="text" value="Camille"><input type="password" value="secret">
+    <textarea onfocus="x()">notes</textarea><select onchange="x()"><option>Standard</option><option selected>Clair</option></select></form>
+    <script>alert(1)</script>`,
+  );
+  assertMatch(out, /<input type="checkbox" name="a" checked/);
+  assertMatch(out, /<input type="radio" name="t" checked/);
+  assertEquals(out.match(/ checked/g)?.length, 2);
+  assertMatch(out, /<option>Standard<\/option><option selected[^>]*>Clair/);
+  for (const bad of [/Camille|secret|notes/, /value="oui"|value="clair"/, /\son\w+=/i, /<script/i])
+    assert(!bad.test(out), `${bad} : ${out}`);
 });
 
 Deno.test('garde le texte, les styles et la structure', () => {
