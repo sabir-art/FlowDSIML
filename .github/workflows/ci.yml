@@ -1331,6 +1331,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/capture-page-quittee.e2e.cjs | tee /tmp/e2e-ext-capture-page-quittee.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-capture-page-quittee.log
+      - name: 'État des cases, boutons radio et listes (vrais sites) : gardé dans la copie HTML, jamais le texte tapé'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-etat-formulaire.e2e.cjs | tee /tmp/e2e-ext-html-etat-formulaire.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-etat-formulaire.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:

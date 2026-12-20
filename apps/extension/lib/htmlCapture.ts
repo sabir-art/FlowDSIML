@@ -1,3 +1,4 @@
+import { freezeFormState } from './htmlFormState';
 import { hiddenByShadow, hideInCopy } from './htmlShadow';
 import type { LiveRaw } from './liveCapture';
 import { frameImage, videoFrames } from './videoFrames';
@@ -157,6 +158,8 @@ export async function captureHtml(
 
   const clone = live.cloneNode(true) as HTMLElement;
   const map = mapClone(live, clone);
+  // Cases, boutons radio, listes : l'état affiché, pas seulement les attributs d'origine
+  freezeFormState(map);
   for (const el of unslotted) {
     const copy = map.get(el) as Element | undefined;
     if (copy) hideInCopy(copy);

@@ -40,7 +40,7 @@ mesurent 1 280 × 657 au lieu de 800 de haut : c'est la fenêtre du navigateur s
 
 | Site | Page | Élément | Zone | Guidée | Ajout | HTML guidée | Sandbox | Vidéo | Vidéo + micro |
 |---|---|---|---|---|---|---|---|---|---|
-| Wikipédia | OK | OK | OK | OK | OK | OK (L1) | OK (L1) | OK | OK |
+| Wikipédia | OK | OK | OK | OK | OK | Corrigé (D6) | Corrigé (D6) | OK | OK |
 | MDN | OK | Corrigé (D4) | OK | Corrigé (D4) | Corrigé (D4) | Corrigé (D2), L2 | Corrigé (D2), L2 | OK | OK |
 | TodoMVC | OK | OK | OK | OK | OK | OK (L3, L4) | OK (L3, L4) | OK | OK |
 | Excalidraw | OK | OK | OK | OK | OK | Limite (L5) | Limite (L5) | OK (L6) | OK (L6) |
@@ -73,6 +73,7 @@ passe de test tapé sur SauceDemo n'est dans aucun champ envoyé ni dans aucune 
 | D3 | Un bouton écrit en `<input type="submit">` n'avait **pas de nom** : étape et repère vidéo sans titre. | SauceDemo (« Login ») | Le libellé du bouton est lu ; un champ de saisie reste sans nom. `lib/labelText.ts` | `lib/labelText.test.ts` |
 | D4 | Si la page changeait **pendant** que Chrome prenait l'image d'une étape, Chrome ne répondait jamais : toutes les captures suivantes attendaient derrière. Sur la page d'arrivée, la barre **disparaissait** au premier clic et plus rien n'était capturé. | MDN, dans 3 modes sur 5 | Une capture sans réponse est abandonnée après 8 s ; la barre ne reste jamais masquée ; l'étape manquée est annoncée tout de suite. `lib/captureQueue.ts`, `entrypoints/recorder.content.ts` | `e2e/capture-page-quittee.e2e.cjs` (rouge 3 fois sur 3 avant), `lib/captureQueue.test.ts` |
 | D5 | La capture de la page entière partait **pendant l'appui** de la souris : une fois sur quatre, le clic était avalé (le lien n'était pas suivi). | Page longue avec lien (reproduit en local, 2 fois sur 8) | Elle attend le relâchement (250 ms), n'est pas tentée si la page est déjà partie, et est abandonnée après 3 s : l'étape garde l'image de la fenêtre. `lib/trackedTabs.ts` | `e2e/capture-page-quittee.e2e.cjs` (12 passages verts sur 12 après) |
+| D6 | Cases, boutons radio et listes : la copie HTML perdait l'état **coché ou choisi** (posé par un script ou par la personne). | Wikipédia : « Standard » et « Clair » décochés dans la copie | L'état vivant est recopié avant la copie (`lib/htmlFormState.ts`) ; le nettoyage commun le garde depuis le 20/12 (`packages/core`, fait par le dev principal). Le texte tapé reste retiré. | `e2e/html-etat-formulaire.e2e.cjs`, `lib/htmlFormState.test.ts` |
 
 D4 et D5 ne touchent que la construction **avec** le protocole de débogage (`WXT_DEBUGGER=1`, celle des
 tests et de l'option A). La version de la boutique (option B, sans débogage) prend l'image autrement et
@@ -82,7 +83,6 @@ n'a pas ces deux défauts ; D1, D2 et D3 la concernent.
 
 | | Limite | Ce que voit la personne | Suite possible |
 |---|---|---|---|
-| L1 | Cases, boutons radio et listes : la copie fixe perd l'état **coché ou choisi**. | Wikipédia : « Standard » et « Clair » décochés dans la copie. L'enregistrement vivant (ce que joue le lecteur) est juste. | Voulu par le nettoyage commun (`packages/core/src/htmlSanitize.ts` et la fonction `html-ingest`) : hors du périmètre de l'extension. Proposition remise au chef : garder `checked` et `selected`, continuer à retirer le texte tapé. |
 | L2 | Ce qu'un composant dessine dans son arbre caché n'est pas copié. | MDN : la recherche, « Thème » et « Français » manquent dans la copie fixe ; le bouton « View in English » perd son style. Fidélité mesurée : 66 à 72 % pour la copie fixe, 87 à 93 % pour l'enregistrement vivant. | Copier les arbres cachés demande d'ouvrir le nettoyage commun aux `<template shadowrootmode>` : chantier à part. |
 | L3 | Sur une application d'une page, l'enregistrement vivant **repart de zéro** : il rejoue les scripts, pas ce que la personne a fait. | TodoMVC : la tâche ajoutée et cochée est dans la copie fixe, pas dans l'enregistrement vivant rejoué (liste vide). | Par conception (D16). À dire dans l'aide : un Sandbox montre le site, pas l'état créé pendant la capture. |
 | L4 | Le compte « données personnelles remplacées » gonfle sur des données de catalogue. | TodoMVC : **423** annoncées, pour une liste de bibliothèques (clés `name` d'un fichier de données). Rien de visible n'est abîmé. | Affiner la détection dans les réponses (`lib/liveCapture.ts`) : à décider, la règle actuelle préfère masquer trop que pas assez. |
@@ -102,7 +102,7 @@ profil du banc) ; un clic de script instantané (0 ms) part avant la prise d'ima
 
 - **Wikipédia.** Captures Page : l'article entier, net, sans la barre. Élément : le cadre entoure le titre,
   puis le paragraphe. Zone : la zone tracée ; un clic hors de la zone garde la page entière (voulu). La
-  copie fixe est identique au site à 99,9 %, aux boutons radio près (L1). La vérification annonce 2 pages,
+  copie fixe est identique au site à 99,9 % ; les boutons radio « Standard » et « Clair », décochés avant le correctif D6, y sont maintenant cochés (vérifié par le test local). La vérification annonce 2 pages,
   9 scripts, 10 données remplacées (noms de personnes de l'article).
 - **MDN.** Captures nettes. Copie fixe après correctif : l'article est lisible, le menu est replié ; il
   manque ce que les composants dessinent eux-mêmes (L2). L'enregistrement vivant est conforme, publicité
