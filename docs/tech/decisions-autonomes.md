@@ -3482,3 +3482,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`20261219190000_centre_demos_dossiers_restreints.sql`) et son test pgTAP, intégrable seul ; contact e-mail : lien
   d'aide en mailto, sans bouton ; `save_public_page` retiré par la migration r119 (aucun appel dans l'app ni les
   fonctions Edge).
+- r121 : le modèle T5 (contour 2 px couleur du texte, fond surface) s'applique aux trois groupes de cartes de choix du
+  Centre (type, style, accès). Les cartes de choix de Partager (`shd-card`) et la vignette `l11-opt` n'ont pas de
+  remplissage rose : rien à changer, signalé à l'UX.
+- r120 : la « Phrase d'accroche » est limitée à 160 caractères dans le champ, comme l'ancienne page publique ; la base
+  garde sa limite de 240 (une valeur plus longue déjà enregistrée n'est pas coupée).
+- r126 : l'étape 3 du guide prend le ton attention dès que le centre est publié sans formation visible (aucune
+  formation, ou aucune rendue visible). Elle ne passe à « Fait » qu'avec au moins une formation visible.
+- Découpage de `CenterSettings.tsx` (rangement, après r123) : quatre cartes (Adresse, Identité, Style, Accès), balisage
+  déplacé tel quel ; preuve « zéro changement visuel » par `styles-instantane.cjs` entre la base et la branche.
