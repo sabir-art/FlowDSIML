@@ -1131,11 +1131,29 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension
-          node e2e/banc/serveur.cjs > /tmp/banc.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:54410/menu >/dev/null && break
-            sleep 1
+          # Serveur des sites fictifs du banc : s'il ne répond pas en 30 s, on le relance une fois ; s'il ne
+          # répond toujours pas, l'étape échoue TOUT DE SUITE en affichant son journal (au lieu de laisser
+          # chaque test échouer sur « connexion refusée » sans dire pourquoi)
+          pret=0
+          for essai in 1 2; do
+            node e2e/banc/serveur.cjs >> /tmp/banc.log 2>&1 &
+            banc=$!
+            for i in $(seq 1 30); do
+              if curl -sf http://localhost:54410/menu >/dev/null; then pret=1; break; fi
+              # Processus déjà mort : inutile d'attendre la fin des 30 s
+              kill -0 "$banc" 2>/dev/null || break
+              sleep 1
+            done
+            [ "$pret" = 1 ] && break
+            echo "::warning::Serveur du banc (port 54410) sans réponse à l'essai $essai"
+            kill "$banc" 2>/dev/null || true
+            sleep 2
           done
+          if [ "$pret" != 1 ]; then
+            echo "::error::Le serveur du banc (port 54410) n'a pas démarré. Journal /tmp/banc.log :"
+            cat /tmp/banc.log || true
+            exit 1
+          fi
           node e2e/banc/etat-html.cjs > /tmp/banc-etat.json
           # Même détection en mode captures d'écran : données fictives repérées, aucun bouton flouté à tort
           node e2e/banc/etat-captures.cjs | tee /tmp/banc-captures.log
