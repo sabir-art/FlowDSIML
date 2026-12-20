@@ -3535,3 +3535,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   par démo »), les autres sont faites. Pas d'annulation pour les étiquettes (la spec n'en donne pas).
 - r113 : « Archiver » du menu d'une carte passe par la même RPC que le groupe (fenêtre si la démo est publiée, toast avec
   « Annuler » 10 s) et ne touche pas à la sélection en cours.
+- Démo HTML guidée en copie fixe (spec UX eff7343a) : la décision se prend dans le lecteur (`HtmlStep`, `Player`) et
+  dans l'éditeur, pas à la publication. Le manifeste garde l'adresse de l'enregistrement vivant, et le lecteur ne la lit
+  que pour un Sandbox. Les démos déjà publiées passent donc à la copie fixe dès la lecture suivante, sans republier. Dans
+  l'éditeur, la bande r076 (« Cette page demande une connexion… ») et la ligne « n scripts rejoués » ne concernent plus
+  que le Sandbox ; le rappel de l'outil Étape a une version « démo guidée » (texte proposé, à valider par l'UX). Clic à
+  côté de la cible dans une démo guidée : plus de « Aucun lien à cet endroit », la bulle rebondit (4 px, durée lente des
+  jetons, rien si le mouvement est réduit). L'UX doit dire si les démos par captures, qui ne rebondissent pas
+  aujourd'hui, reçoivent le même rebond.

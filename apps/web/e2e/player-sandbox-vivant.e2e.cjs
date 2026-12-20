@@ -306,9 +306,9 @@ const ok = (c, l) => {
   );
   await ctx2.close();
 
-  // ===== D16 : démo guidée vivante. Page rendue par son script, deux fois (comme une application qui
-  // redessine) ; bulle ancrée sur l'élément rendu ; élément masqué par l'auteur qui reste masqué ; clic sur
-  // l'élément visé : étape suivante =====
+  // ===== Démo guidée : copie fixe de chaque étape (spec html-guidee-copie-fixe, 20/12 ; avant : vivante, D16).
+  // L'enregistrement vivant existe mais n'est jamais lu ; la copie fixe montre l'état capturé ; bulle ancrée sur
+  // l'élément ; élément masqué par l'auteur ; clic sur l'élément visé : étape suivante =====
   const G1 = '0b5c1f0e-0000-4000-8000-0000000003e1';
   const G2 = '0b5c1f0e-0000-4000-8000-0000000003e2';
   const GDEMO = '0b5c1f0e-0000-4000-8000-0000000003e9';
@@ -377,15 +377,18 @@ const ok = (c, l) => {
     }),
   );
   await p3.route('**/functions/v1/track', (r) => r.fulfill({ status: 200, headers: cors, body: '{}' }));
+  let guideRead = 0;
   await p3.route('**/assets/*', (r) => {
     const name = r.request().url().split('/').pop();
+    if (name === 'guide.json') guideRead++;
     if (name === 'guide.json')
       return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify(guideRecord) });
     if (name === 'g1.html')
       return r.fulfill({
         contentType: 'text/html',
         headers: cors,
-        body: '<!doctype html><html><body><h1>Copie fixe</h1></body></html>',
+        // État capturé : le tableau tel qu'il était à la capture (le script ne tourne pas)
+        body: '<!doctype html><html><body><main id="racine"><h1>Tableau capturé</h1><p id="perso" class="carte">Camille Durand</p><button id="exporter">Exporter</button></main></body></html>',
       });
     if (name === 'g2.html')
       return r.fulfill({
@@ -398,17 +401,24 @@ const ok = (c, l) => {
   await p3.goto(`${PLAYER}/#/d/${GDEMO}`);
   const g = p3.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
   await g
-    .getByRole('heading', { name: 'Tableau 2' })
+    .getByRole('heading', { name: 'Tableau capturé' })
     .waitFor({ timeout: 8000 })
     .catch(() => null);
   ok(
-    (await g.getByRole('heading', { name: 'Tableau 2' }).count()) === 1,
-    'démo guidée : page vivante, rendue par son script',
+    (await g.getByRole('heading', { name: 'Tableau capturé' }).count()) === 1,
+    'démo guidée : copie fixe de la capture (état capturé)',
   );
-  await p3.waitForTimeout(400);
+  // Plus que le temps des deux rendus du script : il ne tourne pas, l'enregistrement n'est pas lu
+  await p3.waitForTimeout(1500);
+  ok(
+    (await g.getByRole('heading', { name: /Tableau [12]/ }).count()) === 0 &&
+      guideRead === 0 &&
+      (await p3.locator('iframe[data-fd-probe]').count()) === 0,
+    'démo guidée : enregistrement vivant jamais lu ni essayé',
+  );
   ok(
     (await g.locator('#perso').count()) === 1 && !(await g.locator('#perso').isVisible()),
-    'démo guidée vivante : élément masqué par l’auteur, toujours masqué après un nouveau rendu de la page',
+    'démo guidée : élément masqué par l’auteur',
   );
   const tip = p3.locator('.p-stage > .p-tip[role="dialog"]');
   await tip.waitFor();
@@ -418,10 +428,18 @@ const ok = (c, l) => {
     const btn = await g.locator('#exporter').boundingBox();
     ok(
       ring && btn && Math.abs(ring.x - btn.x) < 3 && Math.abs(ring.y - btn.y) < 3,
-      `démo guidée vivante : bulle ancrée sur l’élément rendu par le script (${JSON.stringify(ring)} / ${JSON.stringify(btn)})`,
+      `démo guidée : bulle ancrée sur l’élément de la copie fixe (${JSON.stringify(ring)} / ${JSON.stringify(btn)})`,
     );
   }
-  if (SHOTS) await p3.screenshot({ path: `${SHOTS}/guide-vivant${sfx}.png` });
+  if (SHOTS) await p3.screenshot({ path: `${SHOTS}/guide-copie-fixe${sfx}.png` });
+  // Clic hors de l'élément montré : aucun message, la bulle se rappelle par un léger rebond
+  await g.getByRole('heading', { name: 'Tableau capturé' }).click();
+  await p3.waitForTimeout(80);
+  ok(
+    (await tip.getAttribute('class')).includes('p-tip--nudge') &&
+      !(await p3.locator('body').innerText()).includes('Aucun lien'),
+    'démo guidée : clic à côté, la bulle rebondit, aucun message « Aucun lien à cet endroit »',
+  );
   await g.locator('#exporter').click();
   await g
     .getByRole('heading', { name: 'Agenda' })
@@ -429,7 +447,7 @@ const ok = (c, l) => {
     .catch(() => null);
   ok(
     (await g.getByRole('heading', { name: 'Agenda' }).count()) === 1,
-    'démo guidée vivante : clic sur l’élément visé, étape suivante',
+    'démo guidée : clic sur l’élément visé, étape suivante',
   );
   await ctx3.close();
 

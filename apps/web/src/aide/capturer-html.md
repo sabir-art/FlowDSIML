@@ -19,6 +19,8 @@ Chaque page copiée devient une étape. Un changement à l’intérieur de la pa
 
 Le bandeau de cookies fait partie de la page copiée. Acceptez-le avant de démarrer la capture.
 
+Une démo guidée montre chaque page telle qu’elle était à la capture. Pour laisser explorer le site librement, choisissez un Sandbox.
+
 Un Sandbox montre le site lui-même, tel qu’il se charge. Ce que vous avez saisi pendant la capture (une tâche ajoutée, un panier rempli) n’y est pas repris.
 
 ## Ce qui est retiré de chaque page

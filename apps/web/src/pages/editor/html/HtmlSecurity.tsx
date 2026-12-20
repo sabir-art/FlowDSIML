@@ -33,13 +33,13 @@ function replayedScripts(step: Pick<StepRow, 'html_meta' | 'html_live_path'>): n
  * L49 §3 : section « Sécurité de la page » de l'outil Étape (page HTML). Statut écrit (point de 8 px,
  * jamais la couleur seule), une phrase, puis « Détail » qui déplie les compteurs du serveur.
  */
-export function HtmlSecurity({ step }: { step: StepRow }) {
+export function HtmlSecurity({ step, replay = true }: { step: StepRow; replay?: boolean }) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
   const r = stepSecurity(step);
   const status = r && pageSecurityStatus(r);
-  const replayed = replayedScripts(step);
+  const replayed = replay ? replayedScripts(step) : null;
   return (
     <div className="sec hsec" role="group" aria-labelledby={`${id}-t`}>
       <div className="sec-title" id={`${id}-t`}>

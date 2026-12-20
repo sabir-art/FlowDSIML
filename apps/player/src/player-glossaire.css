@@ -362,3 +362,19 @@
     box-shadow: 0 0 0 0 rgb(214 11 82 / 0);
   }
 }
+/* Démo HTML guidée (spec html-guidee-copie-fixe) : un clic hors de l'élément montré rappelle la bulle par un léger
+   rebond ; rien si le mouvement est réduit */
+@media (prefers-reduced-motion: no-preference) {
+  .p-tip--nudge {
+    animation: p-tip-nudge var(--p-motion-duration-slow) var(--p-motion-ease-standard);
+  }
+}
+@keyframes p-tip-nudge {
+  25%,
+  75% {
+    translate: 0 -4px;
+  }
+  50% {
+    translate: 0;
+  }
+}

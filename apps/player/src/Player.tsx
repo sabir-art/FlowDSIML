@@ -1,7 +1,7 @@
 import { APP_ORIGIN } from './config';
 import { openExternal } from './openExternal';
 import { ModalBox } from './modalFocus';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   DEFAULT_FRAME,
   freeSpotlightRadius,
@@ -507,10 +507,11 @@ export function Player({
 
   // ===== A8 : Sandbox (navigation libre entre pages HTML reliées) =====
   const sandbox = m.kind === 'sandbox' ? m.sandbox : null;
-  // Pages vivantes de la démo (étape et enregistrement publié) ; D16 : démos guidées comprises
+  // Pages vivantes de la démo (étape et enregistrement publié), Sandbox seulement : une démo HTML guidée montre la
+  // copie fixe de chaque étape (spec html-guidee-copie-fixe, 20/12)
   const livePages = useMemo(
-    () => m.steps.flatMap((x) => (x.html?.live ? [{ id: x.id, url: x.html.live.url }] : [])),
-    [m.steps],
+    () => (sandbox ? m.steps.flatMap((x) => (x.html?.live ? [{ id: x.id, url: x.html.live.url }] : [])) : []),
+    [m.steps, sandbox],
   );
   /** Pages clés : choisies dans l'éditeur, sinon toutes les pages reliées. */
   const keyPages = useMemo(
@@ -585,6 +586,18 @@ export function Player({
       ? { page: step.id, advance: 'click' as const, hotspot: step.hotspots[0] }
       : null;
   const point = gBubble ?? htmlBubble;
+  /**
+   * Démo HTML guidée (spec html-guidee-copie-fixe) : clic hors de l'élément montré, la bulle de l'étape se rappelle
+   * par un léger rebond (classe relancée à chaque clic ; rien si le mouvement est réduit, voir la feuille).
+   */
+  const nudgeTip = useCallback(() => {
+    const tip = document.querySelector<HTMLElement>('.p-stage > .p-tip[role="dialog"]');
+    if (!tip) return;
+    tip.classList.remove('p-tip--nudge');
+    void tip.offsetWidth;
+    tip.classList.add('p-tip--nudge');
+    tip.addEventListener('animationend', () => tip.classList.remove('p-tip--nudge'), { once: true });
+  }, []);
   useEffect(() => {
     if (gBubble && !shownSteps.current.has(gs.k)) {
       shownSteps.current.add(gs.k);
@@ -1278,6 +1291,7 @@ export function Player({
                         )
                     : undefined
                 }
+                onMiss={htmlBubble ? nudgeTip : undefined}
                 onHit={() => {
                   if (gBubble?.advance === 'click') guideNext();
                   // L30-05 : démo guidée, clic sur l'élément visé : étape suivante

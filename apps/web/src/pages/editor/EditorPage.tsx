@@ -425,8 +425,9 @@ export function EditorPage() {
   const navigate = useNavigate();
 
   const step = editor.steps[Math.min(index, editor.steps.length - 1)];
-  // r076 : la page vivante de l'étape montre-t-elle l'écran capturé ? (bande « Cette page demande une connexion »)
-  const liveFixed = useLiveFixed(editor, step);
+  // r076 : la page vivante de l'étape montre-t-elle l'écran capturé ? (bande « Cette page demande une connexion »).
+  // Sandbox seulement : une démo HTML guidée montre toujours la copie fixe (spec html-guidee-copie-fixe)
+  const liveFixed = useLiveFixed(editor, sandbox ? step : undefined);
   // EXT-02 §6.3 : projecteur libre de la démo (aperçu dans le canevas quand l'outil est ouvert)
   const freeSpot = freeSpotlightOf(asSettings(editor.demo?.settings));
   // MEDIA-01 : remplacer la capture d'une étape (menu, bouton du panneau, dépôt sur la carte ou le canevas)
