@@ -145,6 +145,12 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     'L13-02 : source affichée (lien personnalisé)',
   );
   ok((await drawer.locator('.l13-mods li').count()) === 2, 'L13-02 : une ligne par formation suivie');
+  // La frise arrive après l'ouverture du tiroir (lecture à part) : on l'attend avant de la lire
+  await drawer
+    .getByText('Module « Fiches usagers » ouvert')
+    .first()
+    .waitFor({ timeout: 5000 })
+    .catch(() => undefined);
   ok((await drawer.textContent()).includes('Module « Fiches usagers » ouvert'), 'L13-02 : frise d’activité');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
