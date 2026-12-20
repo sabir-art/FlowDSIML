@@ -23,7 +23,7 @@ Il n'y a **pas d'option pour l'auteur**, ni de règle « vivant si aucun état c
 | Survols par script (infobulle, sous-menu) | Ne s'ouvrent pas | Hors du chemin, sans importance. Sur le chemin, l'état capturé les montre déjà. |
 | Champs de saisie | Vides (le texte tapé n'est jamais copié). On peut taper dedans, sans validation. | Une étape de saisie montre le champ vide, avec la bulle de l'étape. Un clic ou Entrée passe à l'étape suivante, quel que soit le texte. C'est déjà la règle des démos guidées. |
 | Onglets, accordéons, carrousels par script | Figés | Hors du chemin, sans effet. |
-| Clic hors de l'élément montré | Ne fait rien. Les liens de la copie ne mènent nulle part. | Même règle que les démos par captures : la bulle de l'étape se rappelle par un léger rebond (fixe si mouvement réduit). Aucun message d'erreur. |
+| Clic hors de l'élément montré | Ne fait rien. Les liens de la copie ne mènent nulle part. | La bulle de l'étape se rappelle par un léger rebond : translateY 4 px, 2 allers-retours en 300 ms environ, rien si le mouvement est réduit. Le message « Aucun lien à cet endroit » est retiré. **Le même rebond est ajouté aux démos par captures dans le même lot**, où un clic hors du point chaud ne fait rien aujourd'hui. |
 | Animations, vidéos, canevas | Image figée (canevas copié en image) | Acceptable pour une étape. |
 | Défilement dans la page | Marche | L'élément montré est amené à l'écran comme aujourd'hui. |
 
